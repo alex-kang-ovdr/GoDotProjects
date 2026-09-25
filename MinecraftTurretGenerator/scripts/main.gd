@@ -82,7 +82,7 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_RIGHT:
 			_select_index(selected_index + 1)
 		elif event.keycode >= KEY_1 and event.keycode <= KEY_9:
-			var number := event.keycode - KEY_1
+			var number: int = event.keycode - KEY_1
 			if number < TURRETS.size():
 				_select_index(number)
 		return

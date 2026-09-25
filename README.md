@@ -10,6 +10,12 @@ Open `MinecraftTurretGenerator/project.godot` in Godot 4.7+ and press **Play**, 
 godot --path MinecraftTurretGenerator
 ```
 
+Windows launchers are included:
+
+- `MinecraftTurretGenerator\Run-Game.bat`: launch the project normally.
+- `MinecraftTurretGenerator\Run-Autotest-Silent.bat`: run the headless smoke test and write `Saved\autotest.log`.
+- `MinecraftTurretGenerator\Run-Manual-Test.bat`: print the manual checklist, then launch the game.
+
 ## Generator controls
 
 - Click a catalog tile to load one of the 20 blueprint concepts.
@@ -22,3 +28,4 @@ The catalog includes fan-made, procedural concepts inspired by Naruto, One Piece
 
 The project is intentionally asset-free: names, palettes, stats, and descriptions are data, while every preview shape is drawn with Godot primitives. That makes it easy to replace the inspiration labels with original IP, add more entries, or connect the catalog to a real tower-defense build system later.
 
+See [project documentation](MinecraftTurretGenerator/docs/README.md) and [references](MinecraftTurretGenerator/References/README.md) for the design notes, test plan, and inspiration map.
