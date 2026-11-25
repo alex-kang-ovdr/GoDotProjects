@@ -491,6 +491,14 @@
       "priority": 70,
       "kind": "imported",
       "displayName": "FTL: Faster Than Light (Godot 4 Restoration) (Forge)"
+    },
+    {
+      "id": "forge-megabonk",
+      "path": "forge-megabonk",
+      "enabled": true,
+      "priority": 70,
+      "kind": "imported",
+      "displayName": "MEGABONK · Wildrun Expedition (Forge)"
     }
   ]
 }
