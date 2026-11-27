@@ -12,6 +12,10 @@ extends CanvasLayer
 var sim: DSTWorldSim
 var action_callback: Callable
 
+var postprocess_rect: ColorRect
+var postprocess_mat: ShaderMaterial
+var _pp_time: float = 0.0
+var _zoomblur_amt: float = 0.0
 var vignette_ctrl: Control
 var boss_panel: PanelContainer
 var boss_label: Label
@@ -217,11 +221,21 @@ func toggle_minimap() -> void:
 
 
 func _build_ui() -> void:
-	# 0. 전체 화면 상태 비네트 (마우스 통과)
+	# 0. 원작 70종 셰이더 포스트프로세스 레이어 (3D 월드 위, HUD UI 아래에서 마우스 통과)
+	postprocess_rect = ColorRect.new()
+	postprocess_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	postprocess_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	postprocess_rect.color = Color(1.0, 1.0, 1.0, 1.0)
+	postprocess_mat = DSTShaders.make_postprocess_material()
+	postprocess_rect.material = postprocess_mat
+	add_child(postprocess_rect)
+
+	# 0a. 보조 비네트 컨트롤 (postprocess_mat 폴백용)
 	var vig: StatusVignette = StatusVignette.new()
 	vig.sim = sim
 	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vig.visible = false
 	add_child(vig)
 	vignette_ctrl = vig
 
@@ -528,6 +542,88 @@ func _add_small_btn(parent: HBoxContainer, label: String, action: String) -> voi
 	b.add_theme_font_size_override("font_size", 11)
 	b.pressed.connect(func() -> void: action_callback.call(action, ""))
 	parent.add_child(b)
+
+
+func trigger_zoomblur(strength: float = 0.55) -> void:
+	_zoomblur_amt = max(_zoomblur_amt, clamp(strength, 0.0, 1.0))
+
+
+func update_postprocess(dt: float, impact_pulse: float = 0.0) -> void:
+	if sim == null or postprocess_mat == null:
+		return
+	_pp_time += dt
+	if impact_pulse > 0.0:
+		_zoomblur_amt = max(_zoomblur_amt, clamp(impact_pulse, 0.0, 1.0))
+	_zoomblur_amt = max(0.0, _zoomblur_amt - dt * 2.2)
+
+	var san_pct: float = sim.sanity / max(1.0, sim.max_sanity)
+	var insanity_amt: float = 0.0
+	var lunacy_amt: float = 0.0
+	if sim.sanity_mode == 0:
+		if sim.is_insane():
+			insanity_amt = 1.0
+		elif san_pct < 0.40:
+			insanity_amt = clamp((0.40 - san_pct) / 0.25, 0.0, 0.78)
+	else:
+		lunacy_amt = 1.0 if sim.is_enlightened() else clamp((san_pct - 0.35) / 0.50, 0.25, 0.85)
+
+	var moonstorm_amt: float = 0.0
+	var on_moon: bool = sim.get_biome_at(sim.player_pos) == "moon_island"
+	var boss: Dictionary = sim.get_active_boss()
+	if on_moon and (sim.is_raining or str(boss.get("kind", "")) == "celestial_champion"):
+		moonstorm_amt = 0.72
+	elif str(boss.get("kind", "")) == "celestial_champion":
+		moonstorm_amt = 0.42
+
+	var overheat_amt: float = clamp((sim.temperature - 58.0) / 14.0, 0.0, 1.0)
+	var freeze_amt: float = 1.0 if sim.freeze_timer > 0.0 else clamp((10.0 - sim.temperature) / 12.0, 0.0, 0.90)
+	var darkness_amt: float = 0.0
+	if sim.shard == "caves":
+		darkness_amt = 0.42
+	elif sim.phase == "night" and sim.moon_phase != "full" and sim.character_id != "willow":
+		darkness_amt = 0.85 if sim.dark_exposure_timer > 0.4 else 0.52
+	elif sim.phase == "dusk":
+		darkness_amt = 0.16
+
+	var nightmare_amt: float = 0.0
+	if sim.shard == "caves":
+		if sim.nightmare_phase == "wild":
+			nightmare_amt = 0.85
+		elif sim.nightmare_phase == "warn":
+			nightmare_amt = 0.35
+
+	# 원작 postprocess_colourcube 계절·시간대·동굴 컬러 그레이딩
+	var g_tint: Vector3 = Vector3(1.0, 0.99, 0.96)
+	var g_str: float = 0.18
+	if sim.shard == "caves":
+		g_tint = Vector3(0.76, 0.80, 0.95)
+		g_str = 0.32
+	elif sim.phase == "dusk":
+		g_tint = Vector3(1.08, 0.78, 0.62)
+		g_str = 0.30
+	elif sim.phase == "night":
+		g_tint = Vector3(0.62, 0.74, 0.98) if sim.moon_phase == "full" else Vector3(0.42, 0.50, 0.74)
+		g_str = 0.36
+	else:
+		var sname: String = sim.get_season_name()
+		if sname == "winter":
+			g_tint = Vector3(0.84, 0.94, 1.08)
+			g_str = 0.28
+		elif sname == "summer":
+			g_tint = Vector3(1.10, 0.92, 0.74)
+			g_str = 0.26
+
+	postprocess_mat.set_shader_parameter("fx_time", _pp_time)
+	postprocess_mat.set_shader_parameter("insanity_amt", insanity_amt)
+	postprocess_mat.set_shader_parameter("lunacy_amt", lunacy_amt)
+	postprocess_mat.set_shader_parameter("moonstorm_amt", moonstorm_amt)
+	postprocess_mat.set_shader_parameter("overheat_amt", overheat_amt)
+	postprocess_mat.set_shader_parameter("freeze_amt", freeze_amt)
+	postprocess_mat.set_shader_parameter("darkness_amt", darkness_amt)
+	postprocess_mat.set_shader_parameter("nightmare_amt", nightmare_amt)
+	postprocess_mat.set_shader_parameter("zoomblur_amt", _zoomblur_amt)
+	postprocess_mat.set_shader_parameter("grade_tint", g_tint)
+	postprocess_mat.set_shader_parameter("grade_strength", g_str)
 
 
 func refresh() -> void:

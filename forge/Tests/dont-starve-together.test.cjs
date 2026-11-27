@@ -26,6 +26,7 @@ test('DST Godot template exposes valid PlayForge metadata and ready/guided proje
   const ready = store.createProject({ name: 'DST Ready', template: 'dont-starve-together', mode: 'ready' });
   assert.match(ready.files['scenes/main.tscn'], /type="Node3D"/);
   assert.ok(ready.files['scripts/dst_media.gd']);
+  assert.ok(ready.files['scripts/dst_shaders.gd']);
   assert.ok(ready.files['scripts/dst_logic_engine.gd']);
   assert.ok(ready.files['scripts/dst_database.gd']);
   assert.ok(ready.files['scripts/dst_world_sim.gd']);
@@ -151,6 +152,21 @@ test('DST static catalog JSON contains verified full counts from local installat
   assert.equal(catalog.counts.wx78_modules, 23);
 });
 
+test('DST extracted 70-shader catalog maps 43 core shaders to 9 Godot 4.7.2 ports with verified GLSL formulas', () => {
+  const shPath = path.join(templateDir, 'data', 'dst_shaders_extracted.txt');
+  assert.ok(fs.existsSync(shPath), 'data/dst_shaders_extracted.txt must exist');
+  const sh = JSON.parse(fs.readFileSync(shPath, 'utf8'));
+  assert.equal(sh.shader_count, 70);
+  assert.equal(sh.shaders.length, 70);
+  assert.ok(sh.ported_source_shader_count >= 40);
+  assert.equal(sh.godot_port_modules.length, 9);
+  assert.equal(sh.extracted_formulas.postprocess_distort.RANGE, 0.00625);
+  assert.equal(sh.extracted_formulas.postprocess_distort.TIME_SCALE, 50.0);
+  assert.equal(sh.extracted_formulas.anim_bloom_ghost.BLOOM_STRENGTH, 0.4);
+  assert.equal(sh.extracted_formulas.anim_haunted.plasma_waves, 4);
+  assert.equal(sh.extracted_formulas.ocean_combined.noise_layers, 3);
+});
+
 test('DST Godot 4.7.2 restoration passes QA-01~QA-10 formulas, 3-day simulation, and main scene checks', {
   skip: engine.available ? false : engine.error || 'Godot editor unavailable',
 }, t => {
@@ -184,5 +200,5 @@ test('DST Godot 4.7.2 restoration passes QA-01~QA-10 formulas, 3-day simulation,
   assert.ok(m, `Missing DST_TEST_RESULT:\n${out}`);
   const summary = JSON.parse(m[1]);
   assert.equal(summary.failed, 0, out);
-  assert.ok(summary.passed >= 173, `expected >= 173 checks, got ${summary.passed}\n${out}`);
+  assert.ok(summary.passed >= 180, `expected >= 180 checks, got ${summary.passed}\n${out}`);
 });

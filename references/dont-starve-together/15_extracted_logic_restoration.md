@@ -71,3 +71,17 @@
   - 17종 월터 새총 평면 탄약(`lunarplanthusk`=68), 37종 장신구 돼지왕 금화(`trinket_26`=9G), 계절 조류(`robin_winter`/`puffin`/`canary`), 여름 들불 `>80°C`, 균열 상한(1), 비 연료 3.5× 가속, 그로기 `0.4×` 감속·`10s` 기절 검증
   - 9종 웬디 유령 비약(`fastregen`=600HP), 워톡스 영혼 치유(완다 제외 18HP)·20과부하(-20정신력), 우디 보름달 비버/거위(`8.4`), 맥스웰 분신 예산(`90%`), 모래폭풍 `0.4×`·고글 면역, 개미사자 분노(`1612.8s`), 97종 도구 내구도(`goldenaxe`=400) 검증
   - 18인 선호 음식(`baconeggs` +15), 왈리 기억 감쇠(`1.0→0.9→0.8`), 20종 건조대 비 일시정지, 보온석 5단계(`HOT`/`60°C`/`0.875`), 웜우드 봄 만개(`1.2×`), 어인왕 3버프, 35+ 보스·몬스터 및 20+ 방어구 마스터 검증
+
+## 10. 이펙트 셰이더 70종(`.ksh`→`.glsl`) 역공학 추출 및 Godot 4.7.2 복원
+- **추출 도구**: `forge/Templates/dont-starve-together/tools/extract_dst_shaders.py` → `data/dst_shaders_extracted.txt`
+  - 원작 `extracted_assets/shaders/`의 **70종 전체** `.glsl` (Vertex + Fragment 2스테이지)에서 유니폼·`#define` 매크로·상수·색상 벡터를 자동 파싱하고 핵심 이펙트 셰이더 **43종**을 **9개 Godot 4.7.2 GL Compatibility/WebGL2 런타임 셰이더 포트**(`scripts/dst_shaders.gd`)로 매핑·복원
+- **9종 Godot 4.7.2 런타임 셰이더 포트 (`DSTShaders`)**:
+  1. `postprocess_master` (`canvas_item`, `hint_screen_texture`): `postprocess_colourcube` + `postprocess_distort`(`RANGE=0.00625`, `TIME_SCALE=50.0`) + `postprocess_lunacy`(`Overlay`) + `postprocess_moonpulse`(`vec3(0.64,0.90,0.98)`) + `moonstorm`(`CENTER_COLOR/CORNER_COLOR/DUST_COLOR`, `7Hz` 스토브) + `overheat`(`sin(freq*y - t*vel)*amp` 열기 아지랑이) + `postprocess_zoomblur`(8-tap 방사형 줌블러) + 겨울 서리·밤/동굴 어둠·악몽 야생 붉은 맥동
+  2. `ground_ocean_snow` (`spatial`): `ground` + `ground_overlay`(3중 겨울 적설) + `ocean_combined`(3중 카우스틱 `sin(n0+n1+n2)*0.5+0.5`) + `waves`(해안선 포말 파도) + `lighting`(모닥불 지면 방사형 플리커 조명)
+  3. `entity_ghost_bloom` (`spatial`): `anim_bloom_ghost`(`BLOOM_STRENGTH=0.4` 영혼 발광 림 + `sin(wx+wz+t*3)` 부유 파동 → 아비게일/플레이어 유령)
+  4. `entity_haunted_plasma` (`spatial`): `anim_haunted`/`anim_bloom_haunted`(원작 4파동 플라즈마 간섭 `0.5+0.5*sin(PI*(...)/4)` + RGB 펄스 → 그림자 생물/연료직공)
+  5. `entity_holo_planar` (`spatial`): `anim_holo`(`filmSkipRand()` 12스텝 글리치 + 스캔라인 + 10fps 그레인 → 천상의 대변자/변이 외눈사슴/달 수정)
+  6. `entity_anim_fx` (`spatial`): `anim`/`anim_bloom`/`anim_fade`(모닥불/발광꽃/용파리 열기 발광 플리커 + 피격 플래시 + 동결 서리 틴트)
+  7. `vfx_particle_add` (`spatial`, `blend_add`): `vfx_particle_add`/`vfx_particle`(모닥불 불티, 타격 스파크, 빙결 파편, 평면/그림자 위습)
+  8. `vfx_particle_reveal` (`spatial`, `blend_add`): `vfx_particle_reveal`(수명 기반 방사형 충격파 리빌 링)
+  9. `boss_telegraph_ring` (`spatial`): `splat`(보스 AoE 경고 진행도 스윕 링 + 완료 시 충격파·파티클·줌블러 연동)

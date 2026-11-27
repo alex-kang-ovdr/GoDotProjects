@@ -36,6 +36,15 @@ var tex_cache: Dictionary = {}
 var _shadow_mesh: CylinderMesh
 var _shadow_mat: StandardMaterial3D
 var _ground_mat: ShaderMaterial
+var _player_fx_mat: ShaderMaterial
+var _player_ghost_mat: ShaderMaterial
+var _abigail_ghost_mat: ShaderMaterial
+var _vfx_quad_mesh: QuadMesh
+var _vfx_ring_mesh: PlaneMesh
+var _vfx_particles: Array = [] # Array of Dictionary { node, mat, vel, age, max_age, base_scale }
+var _vfx_rings: Array = [] # Array of Dictionary { node, mat, age, max_age, max_radius }
+var _ember_accum: float = 0.0
+var _impact_pulse: float = 0.0
 var _weather_drops: Array = [] # Array of Dictionary { node, vel }
 var _floating_popups: Array = [] # Array of Dictionary { node, age, max_age }
 var _anim_time: float = 0.0
@@ -47,6 +56,7 @@ func setup(world_sim: DSTWorldSim) -> void:
 	_weather_rng.seed = 777123
 	DSTMedia.ensure_loaded()
 	_init_shared_shadow()
+	_init_vfx_meshes()
 	_build_environment()
 	_build_ground()
 	_build_player_visual()
@@ -56,6 +66,136 @@ func setup(world_sim: DSTWorldSim) -> void:
 	_build_click_ring()
 	_build_weather_pool()
 	sync_visuals(0.0)
+
+
+func _init_vfx_meshes() -> void:
+	_vfx_quad_mesh = QuadMesh.new()
+	_vfx_quad_mesh.size = Vector2(1.0, 1.0)
+	_vfx_ring_mesh = PlaneMesh.new()
+	_vfx_ring_mesh.size = Vector2(2.0, 2.0)
+
+
+func consume_impact_pulse() -> float:
+	var v: float = _impact_pulse
+	_impact_pulse = 0.0
+	return v
+
+
+func spawn_vfx_burst(pos: Vector2, kind: String = "spark", count: int = 8) -> void:
+	if _vfx_quad_mesh == null:
+		_init_vfx_meshes()
+	var col: Color = Color(1.0, 0.72, 0.25, 0.95)
+	var shape_mode: float = 1.0
+	var spd_min: float = 1.8
+	var spd_max: float = 4.5
+	var base_sc: float = 0.45
+	var max_age: float = 0.55
+	match kind:
+		"ember":
+			col = Color(1.0, 0.58, 0.14, 0.92)
+			shape_mode = 0.0
+			spd_min = 0.6; spd_max = 1.6; base_sc = 0.28; max_age = 0.95
+		"frost":
+			col = Color(0.56, 0.92, 1.0, 0.95)
+			shape_mode = 2.0
+			spd_min = 2.0; spd_max = 5.2; base_sc = 0.48; max_age = 0.62
+		"lunar":
+			col = Color(0.58, 0.96, 1.0, 0.95)
+			shape_mode = 3.0
+			spd_min = 1.6; spd_max = 4.2; base_sc = 0.54; max_age = 0.68
+		"shadow":
+			col = Color(0.76, 0.30, 0.96, 0.92)
+			shape_mode = 3.0
+			spd_min = 1.5; spd_max = 3.8; base_sc = 0.52; max_age = 0.65
+		"gather":
+			col = Color(0.62, 0.92, 0.45, 0.88)
+			shape_mode = 0.0
+			spd_min = 1.2; spd_max = 2.8; base_sc = 0.32; max_age = 0.48
+		"hit":
+			col = Color(1.0, 0.42, 0.22, 0.96)
+			shape_mode = 1.0
+			spd_min = 2.2; spd_max = 5.4; base_sc = 0.52; max_age = 0.42
+
+	var allowed: int = min(count, max(0, 72 - _vfx_particles.size()))
+	for _i in range(allowed):
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = _vfx_quad_mesh
+		var mat: ShaderMaterial = DSTShaders.make_vfx_add_material(col, shape_mode)
+		mi.material_override = mat
+		var ang: float = _weather_rng.randf_range(0.0, TAU)
+		var spd: float = _weather_rng.randf_range(spd_min, spd_max)
+		var up_v: float = _weather_rng.randf_range(2.2, 4.6) if kind != "ember" else _weather_rng.randf_range(1.6, 2.8)
+		mi.position = Vector3(pos.x + _weather_rng.randf_range(-0.35, 0.35), 0.75 if kind != "ember" else 0.55, pos.y + _weather_rng.randf_range(-0.35, 0.35))
+		mi.scale = Vector3.ONE * base_sc
+		add_child(mi)
+		_vfx_particles.append({
+			"node": mi,
+			"mat": mat,
+			"vel": Vector3(cos(ang) * spd, up_v, sin(ang) * spd),
+			"gravity": -0.6 if kind == "ember" else 8.5,
+			"age": 0.0,
+			"max_age": max_age * _weather_rng.randf_range(0.8, 1.2),
+			"base_scale": base_sc,
+		})
+
+
+func spawn_reveal_ring(pos: Vector2, col: Color, max_radius: float = 3.2, duration: float = 0.52) -> void:
+	if _vfx_ring_mesh == null:
+		_init_vfx_meshes()
+	if _vfx_rings.size() >= 18:
+		return
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	mi.mesh = _vfx_ring_mesh
+	var mat: ShaderMaterial = DSTShaders.make_vfx_reveal_material(col)
+	mi.material_override = mat
+	mi.position = Vector3(pos.x, 0.08, pos.y)
+	mi.scale = Vector3(max_radius, 1.0, max_radius)
+	add_child(mi)
+	_vfx_rings.append({
+		"node": mi,
+		"mat": mat,
+		"age": 0.0,
+		"max_age": duration,
+	})
+
+
+func _step_vfx_pools(dt: float) -> void:
+	# 모닥불 불티(vfx_particle_add) 지속 생성
+	_ember_accum += dt
+	if _ember_accum >= 0.18:
+		_ember_accum = 0.0
+		for s in sim.structures:
+			if str(s["kind"]) == "campfire" and float(s["fuel"]) > 0.0:
+				spawn_vfx_burst(s["pos"], "ember", 2)
+
+	for i in range(_vfx_particles.size() - 1, -1, -1):
+		var vp: Dictionary = _vfx_particles[i]
+		vp["age"] = float(vp["age"]) + dt
+		var ratio: float = clamp(float(vp["age"]) / max(0.01, float(vp["max_age"])), 0.0, 1.0)
+		var mi: MeshInstance3D = vp["node"]
+		var vel: Vector3 = vp["vel"]
+		vel.y -= float(vp["gravity"]) * dt
+		vp["vel"] = vel
+		mi.position += vel * dt
+		if mi.position.y < 0.08:
+			mi.position.y = 0.08
+		var sc: float = float(vp["base_scale"]) * (1.0 + ratio * 0.45)
+		mi.scale = Vector3(sc, sc, sc)
+		var mat: ShaderMaterial = vp["mat"]
+		mat.set_shader_parameter("life_ratio", ratio)
+		if ratio >= 1.0:
+			mi.queue_free()
+			_vfx_particles.remove_at(i)
+
+	for ri in range(_vfx_rings.size() - 1, -1, -1):
+		var vr: Dictionary = _vfx_rings[ri]
+		vr["age"] = float(vr["age"]) + dt
+		var ratio: float = clamp(float(vr["age"]) / max(0.01, float(vr["max_age"])), 0.0, 1.0)
+		var mat: ShaderMaterial = vr["mat"]
+		mat.set_shader_parameter("life_ratio", ratio)
+		if ratio >= 1.0:
+			vr["node"].queue_free()
+			_vfx_rings.remove_at(ri)
 
 
 func _init_shared_shadow() -> void:
@@ -103,26 +243,7 @@ func _build_environment() -> void:
 
 
 func _build_ground() -> void:
-	# 원작 KTEX 512×512 지형 타일 텍스처를 바이옴 스플랫 셰이더로 28× 타일링 (고선명·초고속)
-	var map_sz: int = 256
-	var bmap_img: Image = Image.create(map_sz, map_sz, false, Image.FORMAT_RGBA8)
-	for py in range(map_sz):
-		for px in range(map_sz):
-			var wx: float = ((float(px) / float(map_sz)) - 0.5) * 150.0
-			var wz: float = ((float(py) / float(map_sz)) - 0.5) * 150.0
-			var b: String = sim.get_biome_at(Vector2(wx, wz))
-			var bid: float = 0.0 # grass
-			match b:
-				"forest": bid = 1.0 / 5.0
-				"savanna": bid = 2.0 / 5.0
-				"rocky": bid = 3.0 / 5.0
-				"moon_island": bid = 4.0 / 5.0
-				"ocean": bid = 5.0 / 5.0
-			var rad: float = Vector2(wx, wz).length()
-			var foam: float = 1.0 if (rad > 53.4 and rad < 55.2) else 0.0
-			bmap_img.set_pixel(px, py, Color(bid, foam, 0.0, 1.0))
-
-	var bmap_tex: ImageTexture = ImageTexture.create_from_image(bmap_img)
+	# 원작 ground.glsl + ground_overlay.glsl + ocean_combined.glsl + waves.glsl 통합 셰이더 지면
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(150.0, 150.0)
 	var ground: MeshInstance3D = MeshInstance3D.new()
@@ -130,53 +251,17 @@ func _build_ground() -> void:
 
 	var t_grass: Texture2D = DSTMedia.terrain_tiles.get("grass", null)
 	if t_grass != null:
-		var sh: Shader = Shader.new()
-		sh.code = """
-shader_type spatial;
-uniform float is_caves = 0.0;
-uniform sampler2D biome_map : filter_nearest;
-uniform sampler2D tex_grass : repeat_enable, filter_linear_mipmap;
-uniform sampler2D tex_forest : repeat_enable, filter_linear_mipmap;
-uniform sampler2D tex_savanna : repeat_enable, filter_linear_mipmap;
-uniform sampler2D tex_rocky : repeat_enable, filter_linear_mipmap;
-uniform sampler2D tex_moon : repeat_enable, filter_linear_mipmap;
-uniform sampler2D tex_ocean : repeat_enable, filter_linear_mipmap;
-uniform sampler2D tex_cave : repeat_enable, filter_linear_mipmap;
-uniform sampler2D tex_ruins : repeat_enable, filter_linear_mipmap;
-void fragment() {
-	vec2 tuv = UV * 26.0;
-	if (is_caves > 0.5) {
-		float wx = (UV.x - 0.5) * 150.0;
-		vec3 ccol = (wx > 6.0) ? (texture(tex_ruins, tuv).rgb * vec3(0.68, 0.56, 0.42)) : (texture(tex_cave, tuv).rgb * vec3(0.42, 0.44, 0.48));
-		ALBEDO = ccol;
-		ROUGHNESS = 0.96;
-	} else {
-		vec4 bm = texture(biome_map, UV);
-		int bid = int(round(bm.r * 5.0));
-		vec3 col = texture(tex_grass, tuv).rgb * vec3(0.46, 0.54, 0.34);
-		if (bid == 1) col = texture(tex_forest, tuv).rgb * vec3(0.36, 0.44, 0.30);
-		else if (bid == 2) col = texture(tex_savanna, tuv).rgb * vec3(0.68, 0.56, 0.32);
-		else if (bid == 3) col = texture(tex_rocky, tuv).rgb * vec3(0.56, 0.54, 0.50);
-		else if (bid == 4) col = texture(tex_moon, tuv).rgb * vec3(0.66, 0.76, 0.82);
-		else if (bid == 5) col = mix(texture(tex_ocean, tuv * 0.6 + vec2(TIME * 0.02, TIME * 0.015)).rgb, vec3(0.08, 0.24, 0.37), 0.72);
-		col = mix(col, vec3(0.76, 0.86, 0.90), bm.g * 0.40);
-		ALBEDO = col;
-		ROUGHNESS = 0.96;
-	}
-}
-"""
-		var smat: ShaderMaterial = ShaderMaterial.new()
-		smat.shader = sh
+		var smat: ShaderMaterial = DSTShaders.make_ground_material({
+			"tex_grass": t_grass,
+			"tex_forest": DSTMedia.terrain_tiles.get("forest", t_grass),
+			"tex_savanna": DSTMedia.terrain_tiles.get("yellowgrass", t_grass),
+			"tex_rocky": DSTMedia.terrain_tiles.get("rocky", t_grass),
+			"tex_moon": DSTMedia.terrain_tiles.get("meteor", t_grass),
+			"tex_ocean": DSTMedia.terrain_tiles.get("ocean_ice", t_grass),
+			"tex_cave": DSTMedia.terrain_tiles.get("cave", t_grass),
+			"tex_ruins": DSTMedia.terrain_tiles.get("ruins", t_grass),
+		})
 		smat.set_shader_parameter("is_caves", 0.0)
-		smat.set_shader_parameter("biome_map", bmap_tex)
-		smat.set_shader_parameter("tex_grass", t_grass)
-		smat.set_shader_parameter("tex_forest", DSTMedia.terrain_tiles.get("forest", t_grass))
-		smat.set_shader_parameter("tex_savanna", DSTMedia.terrain_tiles.get("yellowgrass", t_grass))
-		smat.set_shader_parameter("tex_rocky", DSTMedia.terrain_tiles.get("rocky", t_grass))
-		smat.set_shader_parameter("tex_moon", DSTMedia.terrain_tiles.get("meteor", t_grass))
-		smat.set_shader_parameter("tex_ocean", DSTMedia.terrain_tiles.get("ocean_ice", t_grass))
-		smat.set_shader_parameter("tex_cave", DSTMedia.terrain_tiles.get("cave", t_grass))
-		smat.set_shader_parameter("tex_ruins", DSTMedia.terrain_tiles.get("ruins", t_grass))
 		_ground_mat = smat
 		ground.material_override = smat
 	else:
@@ -194,7 +279,11 @@ func _build_player_visual() -> void:
 	player_shadow = _make_shadow(1.1)
 	player_root.add_child(player_shadow)
 
-	player_sprite = _make_billboard(_get_sprite_tex("player", Color(0.84, 0.27, 0.23)), 2.6)
+	var init_ptex: Texture2D = _get_sprite_tex("player", Color(0.84, 0.27, 0.23))
+	player_sprite = _make_billboard(init_ptex, 2.6)
+	_player_fx_mat = DSTShaders.make_entity_material("entity_anim_fx", init_ptex, Color(1.0, 1.0, 1.0, 1.0))
+	_player_ghost_mat = DSTShaders.make_entity_material("entity_ghost_bloom", _get_sprite_tex("ghost", Color(0.75, 0.92, 0.98)), Color(0.72, 0.94, 1.0, 0.88))
+	player_sprite.material_override = _player_fx_mat
 	player_root.add_child(player_sprite)
 
 	var cyl: CylinderMesh = CylinderMesh.new()
@@ -265,8 +354,11 @@ func _build_abigail_visual() -> void:
 	abigail_root = Node3D.new()
 	abigail_root.visible = false
 	add_child(abigail_root)
-	abigail_sprite = _make_billboard(_get_sprite_tex("ghost", Color(0.96, 0.64, 0.88)), 1.9)
-	abigail_sprite.modulate = Color(1.0, 0.78, 0.94, 0.82)
+	var ab_tex: Texture2D = _get_sprite_tex("ghost", Color(0.96, 0.64, 0.88))
+	abigail_sprite = _make_billboard(ab_tex, 1.9)
+	_abigail_ghost_mat = DSTShaders.make_entity_material("entity_ghost_bloom", ab_tex, Color(1.0, 0.78, 0.94, 0.88))
+	_abigail_ghost_mat.set_shader_parameter("bloom_strength", 0.55)
+	abigail_sprite.material_override = _abigail_ghost_mat
 	abigail_root.add_child(abigail_sprite)
 
 
@@ -440,8 +532,16 @@ func sync_visuals(dt: float) -> void:
 
 	env_node.environment.ambient_light_color = amb_col
 	sun_light.light_energy = sun_e
+	if _ground_mat != null:
+		var season_name: String = sim.get_season_name()
+		var snow_lvl: float = 0.88 if (season_name == "winter" and sim.shard != "caves") else (0.22 if (season_name == "spring" and sim.day_in_season <= 3 and sim.shard != "caves") else 0.0)
+		var wet_lvl: float = clamp((sim.moisture / 75.0) + (0.45 if sim.is_raining else 0.0), 0.0, 1.0)
+		var g_tint: Color = amb_col * clamp(0.42 + sun_e * 0.58, 0.32, 1.15)
+		_ground_mat.set_shader_parameter("ambient_tint", Vector3(g_tint.r, g_tint.g, g_tint.b))
+		_ground_mat.set_shader_parameter("snow_level", snow_lvl)
+		_ground_mat.set_shader_parameter("wetness", wet_lvl)
 
-	# 2. 플레이어 위치·걷기 바운스·공격 런지·피격 적색 플래시
+	# 2. 플레이어 위치·걷기 바운스·공격 런지·셰이더 피격/동결/유령 블룸
 	var ccol: Color = Color.from_string(str(sim.db.data["characters"][sim.character_id]["color"]), Color(0.84, 0.27, 0.23))
 	var pkey: String = "ghost" if sim.is_ghost else sim.character_id
 	var ptex: Texture2D = _get_sprite_tex(pkey, Color(0.75, 0.92, 0.98) if sim.is_ghost else ccol)
@@ -459,15 +559,23 @@ func sync_visuals(dt: float) -> void:
 
 	player_root.position = Vector3(sim.player_pos.x, 0.0, sim.player_pos.y)
 	player_sprite.position = Vector3(lunge_off.x, walk_bob + ghost_bob + boat_elev + atk_bump, lunge_off.y)
-	player_sprite.flip_h = sim.player_facing.x < -0.15
-	if sim.player_hit_flash > 0.0:
-		player_sprite.modulate = Color(1.0, 0.35, 0.35, 1.0)
-	elif sim.freeze_timer > 0.0:
-		player_sprite.modulate = Color(0.55, 0.90, 1.0, 1.0)
-	elif sim.is_ghost:
-		player_sprite.modulate = Color(0.72, 0.94, 1.0, 0.82)
+	var flip_flag: float = 1.0 if sim.player_facing.x < -0.15 else 0.0
+	player_sprite.flip_h = flip_flag > 0.5
+	if sim.is_ghost:
+		if player_sprite.material_override != _player_ghost_mat:
+			player_sprite.material_override = _player_ghost_mat
+		_player_ghost_mat.set_shader_parameter("albedo_tex", ptex)
+		_player_ghost_mat.set_shader_parameter("flip_h", flip_flag)
 	else:
-		player_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		if player_sprite.material_override != _player_fx_mat:
+			player_sprite.material_override = _player_fx_mat
+		_player_fx_mat.set_shader_parameter("albedo_tex", ptex)
+		_player_fx_mat.set_shader_parameter("flip_h", flip_flag)
+		_player_fx_mat.set_shader_parameter("hit_flash", 1.0 if sim.player_hit_flash > 0.0 else 0.0)
+		_player_fx_mat.set_shader_parameter("freeze_tint", 1.0 if sim.freeze_timer > 0.0 else (clamp((10.0 - sim.temperature) / 10.0, 0.0, 0.55) if sim.temperature < 10.0 else 0.0))
+		_player_fx_mat.set_shader_parameter("glow_strength", 0.55 if (sim.character_id == "willow" or sim.equip_hands == "torch") else 0.0)
+	if sim.player_hit_flash > 0.14:
+		_impact_pulse = max(_impact_pulse, 0.45)
 
 	# 2b. 협동 AI 동료(Wigfrid) 동기화
 	ally_root.visible = sim.coop_ally_active
@@ -519,6 +627,9 @@ func sync_visuals(dt: float) -> void:
 	var flicker: float = 1.0 + sin(_anim_time * 14.0) * 0.09 + cos(_anim_time * 23.0) * 0.05
 	fire_light.position = fire_pos
 	fire_light.light_energy = best_fire_energy * flicker
+	if _ground_mat != null:
+		_ground_mat.set_shader_parameter("fire_pos", fire_pos)
+		_ground_mat.set_shader_parameter("fire_radius", 14.5 if best_fire_energy >= 4.0 else (8.5 if best_fire_energy > 0.5 else 0.0))
 
 	# 6. 날씨(비/겨울 눈) 3D 파티클 업데이트
 	var show_snow: bool = sim.get_season_name() == "winter"
@@ -541,10 +652,26 @@ func sync_visuals(dt: float) -> void:
 		mi.scale = Vector3(1.8, 0.25, 1.8) if show_snow else Vector3(1.0, 1.0, 1.0)
 		mi.position = Vector3(sim.player_pos.x + off.x, off.y, sim.player_pos.y + off.z)
 
-	# 7. 플로팅 텍스트 이벤트 소비 및 애니메이션
+	# 7. 플로팅 텍스트 이벤트 소비 + 가산 셰이더 3D VFX 파티클/충격파 스폰
 	while sim.floating_events.size() > 0:
 		var ev: Dictionary = sim.floating_events.pop_front()
-		_spawn_floating_popup(ev["pos"], str(ev["text"]), ev["color"])
+		var ev_text: String = str(ev["text"])
+		var ev_pos: Vector2 = ev["pos"]
+		var ev_col: Color = ev["color"]
+		_spawn_floating_popup(ev_pos, ev_text, ev_col)
+		if ev_text.find("동결") != -1 or ev_text.find("얼음") != -1 or ev_text.find("냉기") != -1:
+			spawn_vfx_burst(ev_pos, "frost", 10)
+			spawn_reveal_ring(ev_pos, Color(0.56, 0.92, 1.0, 0.9), 3.6, 0.50)
+		elif ev_text.find("평면") != -1 or ev_text.find("아비게일") != -1 or ev_text.find("달") != -1:
+			spawn_vfx_burst(ev_pos, "lunar", 9)
+			spawn_reveal_ring(ev_pos, Color(0.62, 0.95, 1.0, 0.85), 3.2, 0.48)
+		elif ev_text.find("-") != -1 or ev_text.find("치명") != -1 or ev_text.find("강타") != -1:
+			spawn_vfx_burst(ev_pos, "hit", 8)
+			spawn_reveal_ring(ev_pos, Color(1.0, 0.56, 0.24, 0.85), 2.4, 0.38)
+		else:
+			spawn_vfx_burst(ev_pos, "gather", 5)
+
+	_step_vfx_pools(dt)
 	for pi in range(_floating_popups.size() - 1, -1, -1):
 		var fp: Dictionary = _floating_popups[pi]
 		fp["age"] = float(fp["age"]) + dt
@@ -557,21 +684,22 @@ func sync_visuals(dt: float) -> void:
 			lbl.queue_free()
 			_floating_popups.remove_at(pi)
 
-	# 8. 자원/구조물/농장/생물 동기화 (접지 그림자 + 생물 HP바 + 피격 플래시)
+	# 8. 자원/구조물/농장/생물 동기화 (접지 그림자 + 원작 셰이더 머티리얼 + 생물 HP바)
 	_sync_entities(sim.resources, resource_nodes, func(r: Dictionary) -> Dictionary:
 		var k: String = str(r["kind"])
 		var col: Color = Color(0.18, 0.42, 0.20)
 		var h: float = 3.6
 		var sh_s: float = 1.2
+		var fx_port: String = ""
 		match k:
 			"boulder": col = Color(0.55, 0.54, 0.50); h = 2.0; sh_s = 1.1
 			"sapling": col = Color(0.54, 0.40, 0.22); h = 1.6; sh_s = 0.65
 			"grass_tuft": col = Color(0.72, 0.66, 0.24); h = 1.3; sh_s = 0.65
 			"berrybush": col = Color(0.24, 0.50, 0.24); h = 1.8; sh_s = 0.95
-			"lunar_crystal": col = Color(0.55, 0.92, 0.96); h = 2.6; sh_s = 1.0
+			"lunar_crystal": col = Color(0.55, 0.92, 0.96); h = 2.6; sh_s = 1.0; fx_port = "entity_holo_planar"
 			"mushtree": col = Color(0.28, 0.62, 0.78); h = 3.5; sh_s = 1.2
-			"lightflower": col = Color(0.95, 0.92, 0.42); h = 1.8; sh_s = 0.7
-		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, false)
+			"lightflower": col = Color(0.95, 0.92, 0.42); h = 1.8; sh_s = 0.7; fx_port = "entity_anim_fx"
+		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, false, fx_port, int(r["id"]))
 	, true, false)
 
 	_sync_entities(sim.structures, structure_nodes, func(s: Dictionary) -> Dictionary:
@@ -579,17 +707,18 @@ func sync_visuals(dt: float) -> void:
 		var col: Color = Color(0.85, 0.55, 0.25)
 		var h: float = 2.6
 		var sh_s: float = 1.25
+		var fx_port: String = ""
 		match k:
-			"campfire": col = Color(1.0, 0.52, 0.15); h = 2.1; sh_s = 1.15
+			"campfire": col = Color(1.0, 0.52, 0.15); h = 2.1; sh_s = 1.15; fx_port = "entity_anim_fx"
 			"researchlab": col = Color(0.72, 0.58, 0.34); h = 3.4; sh_s = 1.35
 			"cookpot": col = Color(0.28, 0.28, 0.32); h = 2.6; sh_s = 1.15
 			"cave_entrance": col = Color(0.32, 0.30, 0.28); h = 2.9; sh_s = 1.8
-			"ancient_altar": col = Color(0.86, 0.72, 0.30); h = 3.6; sh_s = 1.6
-		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, false)
+			"ancient_altar": col = Color(0.86, 0.72, 0.30); h = 3.6; sh_s = 1.6; fx_port = "entity_anim_fx"
+		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, false, fx_port, int(s["id"]))
 	, false, false)
 
-	_sync_entities(sim.farm_plots, farm_nodes, func(_fp: Dictionary) -> Dictionary:
-		return _make_entity_bundle(_get_sprite_tex("farm_plot", Color(0.48, 0.34, 0.18)), 1.9, 1.3, false)
+	_sync_entities(sim.farm_plots, farm_nodes, func(fp: Dictionary) -> Dictionary:
+		return _make_entity_bundle(_get_sprite_tex("farm_plot", Color(0.48, 0.34, 0.18)), 1.9, 1.3, false, "", int(fp["id"]))
 	, false, false)
 
 	_sync_entities(sim.creatures, creature_nodes, func(c: Dictionary) -> Dictionary:
@@ -597,26 +726,38 @@ func sync_visuals(dt: float) -> void:
 		var col: Color = Color(0.16, 0.15, 0.18)
 		var h: float = 1.8
 		var sh_s: float = 0.9
+		var fx_port: String = ""
 		match k:
 			"hound": col = Color(0.38, 0.26, 0.22); h = 1.9; sh_s = 0.95
-			"crawlinghorror": col = Color(0.12, 0.08, 0.16); h = 2.4; sh_s = 1.0
-			"terrorbeak": col = Color(0.20, 0.06, 0.14); h = 2.8; sh_s = 1.1
-			"deerclops": col = Color(0.76, 0.80, 0.86); h = 5.4; sh_s = 2.1
-			"mutated_deerclops": col = Color(0.52, 0.84, 0.94); h = 5.8; sh_s = 2.2
-			"bearger": col = Color(0.45, 0.42, 0.38); h = 5.6; sh_s = 2.3
-			"dragonfly": col = Color(0.88, 0.42, 0.22); h = 5.5; sh_s = 2.1
-			"moose": col = Color(0.68, 0.66, 0.62); h = 5.4; sh_s = 2.1
-			"fuelweaver": col = Color(0.28, 0.16, 0.36); h = 6.2; sh_s = 2.2
-			"celestial_champion": col = Color(0.58, 0.90, 0.98); h = 6.4; sh_s = 2.4
-		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, true)
+			"crawlinghorror": col = Color(0.12, 0.08, 0.16); h = 2.4; sh_s = 1.0; fx_port = "entity_haunted_plasma"
+			"terrorbeak": col = Color(0.20, 0.06, 0.14); h = 2.8; sh_s = 1.1; fx_port = "entity_haunted_plasma"
+			"deerclops": col = Color(0.76, 0.80, 0.86); h = 5.4; sh_s = 2.1; fx_port = "entity_anim_fx"
+			"mutated_deerclops": col = Color(0.52, 0.84, 0.94); h = 5.8; sh_s = 2.2; fx_port = "entity_holo_planar"
+			"bearger": col = Color(0.45, 0.42, 0.38); h = 5.6; sh_s = 2.3; fx_port = "entity_anim_fx"
+			"dragonfly": col = Color(0.88, 0.42, 0.22); h = 5.5; sh_s = 2.1; fx_port = "entity_anim_fx"
+			"moose": col = Color(0.68, 0.66, 0.62); h = 5.4; sh_s = 2.1; fx_port = "entity_anim_fx"
+			"fuelweaver": col = Color(0.28, 0.16, 0.36); h = 6.2; sh_s = 2.2; fx_port = "entity_haunted_plasma"
+			"celestial_champion": col = Color(0.58, 0.90, 0.98); h = 6.4; sh_s = 2.4; fx_port = "entity_holo_planar"
+		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, true, fx_port, int(c["id"]))
 	, false, true)
 
 
-func _make_entity_bundle(tex: Texture2D, height_m: float, shadow_scale: float, with_hp_label: bool) -> Dictionary:
+func _make_entity_bundle(tex: Texture2D, height_m: float, shadow_scale: float, with_hp_label: bool, fx_port: String = "", uid: int = 0) -> Dictionary:
 	var root: Node3D = Node3D.new()
 	var sh: MeshInstance3D = _make_shadow(shadow_scale)
 	root.add_child(sh)
 	var sp: Sprite3D = _make_billboard(tex, height_m)
+	var fx_mat: ShaderMaterial = null
+	if not fx_port.is_empty():
+		fx_mat = DSTShaders.make_entity_material(fx_port, tex, Color(1.0, 1.0, 1.0, 1.0))
+		if fx_port == "entity_haunted_plasma":
+			fx_mat.set_shader_parameter("haunt_seed", float(uid % 37) * 0.37)
+			fx_mat.set_shader_parameter("haunt_strength", 0.68)
+		elif fx_port == "entity_holo_planar":
+			fx_mat.set_shader_parameter("holo_lerp", 0.62)
+		elif fx_port == "entity_anim_fx":
+			fx_mat.set_shader_parameter("glow_strength", 1.15 if not with_hp_label else 0.0)
+		sp.material_override = fx_mat
 	root.add_child(sp)
 	var hp_lbl: Label3D = null
 	if with_hp_label:
@@ -629,7 +770,7 @@ func _make_entity_bundle(tex: Texture2D, height_m: float, shadow_scale: float, w
 		hp_lbl.position = Vector3(0.0, height_m + 0.45, 0.0)
 		hp_lbl.visible = false
 		root.add_child(hp_lbl)
-	return {"root": root, "sprite": sp, "hp_label": hp_lbl}
+	return {"root": root, "sprite": sp, "hp_label": hp_lbl, "fx_mat": fx_mat, "fx_port": fx_port}
 
 
 func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_when_zero_hp: bool, is_creature: bool) -> void:
@@ -646,6 +787,8 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 			cache[uid] = bundle
 		var root: Node3D = bundle["root"]
 		var sp: Sprite3D = bundle["sprite"]
+		var fx_mat: ShaderMaterial = bundle.get("fx_mat", null)
+		var fx_port: String = str(bundle.get("fx_port", ""))
 		var p: Vector2 = it["pos"]
 		root.position = Vector3(p.x, 0.0, p.y)
 		if hide_when_zero_hp:
@@ -653,17 +796,41 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 		else:
 			root.visible = true
 
+		if not is_creature and fx_mat != null and fx_port == "entity_anim_fx":
+			var kind_s: String = str(it.get("kind", ""))
+			if kind_s == "campfire":
+				fx_mat.set_shader_parameter("glow_strength", 1.35 if float(it.get("fuel", 0.0)) > 0.0 else 0.0)
+				fx_mat.set_shader_parameter("glow_color", Vector3(1.0, 0.56, 0.14))
+			elif kind_s == "lightflower":
+				fx_mat.set_shader_parameter("glow_strength", 1.1)
+				fx_mat.set_shader_parameter("glow_color", Vector3(0.95, 0.92, 0.42))
+			elif kind_s == "ancient_altar":
+				fx_mat.set_shader_parameter("glow_strength", 0.85)
+				fx_mat.set_shader_parameter("glow_color", Vector3(0.92, 0.72, 0.25))
+
 		if is_creature:
 			var aggro: bool = bool(it.get("aggro", false))
 			var bob: float = abs(sin(_anim_time * 8.5 + float(uid))) * 0.14 if aggro else 0.0
 			sp.position.y = bob
-			sp.flip_h = (sim.player_pos.x < p.x)
-			if float(it.get("hit_flash", 0.0)) > 0.0:
-				sp.modulate = Color(1.0, 0.35, 0.35, 1.0)
-			elif float(it.get("shield_timer", 0.0)) > 0.0:
-				sp.modulate = Color(0.76, 0.42, 1.0, 1.0)
+			var is_flip: bool = sim.player_pos.x < p.x
+			sp.flip_h = is_flip
+			var hf: float = 1.0 if float(it.get("hit_flash", 0.0)) > 0.0 else 0.0
+			var shielded: bool = float(it.get("shield_timer", 0.0)) > 0.0
+			if fx_mat != null:
+				fx_mat.set_shader_parameter("flip_h", 1.0 if is_flip else 0.0)
+				fx_mat.set_shader_parameter("hit_flash", hf)
+				if fx_port == "entity_haunted_plasma":
+					fx_mat.set_shader_parameter("haunt_strength", 0.95 if shielded else 0.65)
+				elif fx_port == "entity_anim_fx":
+					fx_mat.set_shader_parameter("glow_strength", 1.25 if str(it.get("kind", "")) == "dragonfly" else 0.0)
+					fx_mat.set_shader_parameter("glow_color", Vector3(1.0, 0.42, 0.12))
 			else:
-				sp.modulate = Color(1.0, 1.0, 1.0, 1.0)
+				if hf > 0.5:
+					sp.modulate = Color(1.0, 0.35, 0.35, 1.0)
+				elif shielded:
+					sp.modulate = Color(0.76, 0.42, 1.0, 1.0)
+				else:
+					sp.modulate = Color(1.0, 1.0, 1.0, 1.0)
 			var hp_lbl: Label3D = bundle.get("hp_label", null)
 			if hp_lbl != null:
 				var cur_hp: float = float(it["hp"])
@@ -692,38 +859,31 @@ func _sync_telegraphs() -> void:
 		if telegraph_nodes.has(uid):
 			entry = telegraph_nodes[uid]
 		else:
-			var rnode: Node3D = Node3D.new()
+			var rnode: MeshInstance3D = MeshInstance3D.new()
 			var col: Color = tg["color"]
-			var om: CylinderMesh = CylinderMesh.new()
-			om.top_radius = 1.0; om.bottom_radius = 1.0; om.height = 0.04
-			var omat: StandardMaterial3D = StandardMaterial3D.new()
-			omat.albedo_color = Color(col.r, col.g, col.b, 0.25)
-			omat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			omat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			var outer: MeshInstance3D = MeshInstance3D.new()
-			outer.mesh = om; outer.material_override = omat
-			rnode.add_child(outer)
-
-			var imat: StandardMaterial3D = StandardMaterial3D.new()
-			imat.albedo_color = Color(col.r, col.g, col.b, 0.52)
-			imat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			imat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			var inner: MeshInstance3D = MeshInstance3D.new()
-			inner.mesh = om; inner.material_override = imat
-			inner.position.y = 0.02
-			rnode.add_child(inner)
+			var pm: PlaneMesh = PlaneMesh.new()
+			pm.size = Vector2(2.0, 2.0)
+			var tmat: ShaderMaterial = DSTShaders.make_telegraph_material(Color(col.r, col.g, col.b, 0.88))
+			rnode.mesh = pm
+			rnode.material_override = tmat
 			add_child(rnode)
-			entry = {"root": rnode, "outer": outer, "inner": inner}
+			entry = {"root": rnode, "mat": tmat, "pos": tg["pos"], "color": col, "radius": float(tg["radius"])}
 			telegraph_nodes[uid] = entry
 
 		var p: Vector2 = tg["pos"]
 		var rad: float = float(tg["radius"])
-		var prog: float = clamp(1.0 - float(tg["timer"]) / max(0.01, float(tg["max_timer"])), 0.1, 1.0)
-		entry["root"].position = Vector3(p.x, 0.05, p.y)
-		entry["outer"].scale = Vector3(rad, 1.0, rad)
-		entry["inner"].scale = Vector3(rad * prog, 1.0, rad * prog)
+		var prog: float = clamp(1.0 - float(tg["timer"]) / max(0.01, float(tg["max_timer"])), 0.08, 1.0)
+		entry["pos"] = p
+		entry["radius"] = rad
+		entry["root"].position = Vector3(p.x, 0.06, p.y)
+		entry["root"].scale = Vector3(rad, 1.0, rad)
+		entry["mat"].set_shader_parameter("progress", prog)
 
 	for uid in telegraph_nodes.keys():
 		if not seen.has(uid):
-			telegraph_nodes[uid]["root"].queue_free()
+			var old: Dictionary = telegraph_nodes[uid]
+			spawn_reveal_ring(old["pos"], old["color"], float(old["radius"]) * 1.15, 0.58)
+			spawn_vfx_burst(old["pos"], "frost" if old["color"].b > 0.7 else "hit", 12)
+			_impact_pulse = max(_impact_pulse, 0.65)
+			old["root"].queue_free()
 			telegraph_nodes.erase(uid)

@@ -600,13 +600,43 @@ func _run() -> void:
 	var kr_font: Font = DSTMedia.get_ui_font()
 	_check(kr_font is FontFile and kr_font.has_char("한".unicode_at(0)) and kr_font.has_char("글".unicode_at(0)), "KR_UI_FONT_LOADED_AND_GLYPHS_OK")
 
-	# 메인 씬 로드/인스턴스화 검증
+	# 원작 70종 .ksh/.glsl 이펙트 셰이더 추출 및 Godot 4.7.2 런타임 포트 9종 검증
+	var sh_ver: Dictionary = DSTShaders.verify_all_shaders()
+	_check(bool(sh_ver["all_ok"]) and int(sh_ver["compiled"]) == 9, "SHADERS_9_PORTS_COMPILED", str(sh_ver))
+	_check(int(DSTMedia.shader_catalog.get("shader_count", 0)) == 70 and int(DSTMedia.shader_catalog.get("ported_source_shader_count", 0)) >= 40, "SHADER_CATALOG_70_EXTRACTED", str(DSTMedia.shader_catalog.get("ported_source_shader_count", 0)))
+	var pp_mat: ShaderMaterial = DSTShaders.make_postprocess_material()
+	var haunt_mat: ShaderMaterial = DSTShaders.make_entity_material("entity_haunted_plasma", null)
+	var holo_mat: ShaderMaterial = DSTShaders.make_entity_material("entity_holo_planar", null)
+	var ghost_mat: ShaderMaterial = DSTShaders.make_entity_material("entity_ghost_bloom", null)
+	var vfx_add_mat: ShaderMaterial = DSTShaders.make_vfx_add_material(Color(1.0, 0.6, 0.2, 1.0), 1.0)
+	var vfx_rev_mat: ShaderMaterial = DSTShaders.make_vfx_reveal_material(Color(0.5, 0.9, 1.0, 1.0))
+	var tg_mat: ShaderMaterial = DSTShaders.make_telegraph_material(Color(1.0, 0.25, 0.15, 0.85))
+	_check(pp_mat.shader != null and haunt_mat.shader != null and holo_mat.shader != null and ghost_mat.shader != null and vfx_add_mat.shader != null and vfx_rev_mat.shader != null and tg_mat.shader != null, "SHADERS_ALL_MATERIALS_VALID")
+
+	# 메인 씬 로드/인스턴스화 + 포스트프로세스/VFX 통합 동작 검증
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	_check(packed != null, "MAIN_SCENE_LOAD")
 	if packed != null:
 		var inst: Node = packed.instantiate()
 		root.add_child(inst)
-		_check(inst.get("sim") != null and inst.get("cam") != null and inst.get("hud") != null, "MAIN_SCENE_READY")
+		_check(inst.get("sim") != null and inst.get("cam") != null and inst.get("hud") != null and inst.get("renderer") != null, "MAIN_SCENE_READY")
+		var main_hud: DSTHud = inst.get("hud")
+		var main_ren: DSTRenderer = inst.get("renderer")
+		var main_sim: DSTWorldSim = inst.get("sim")
+		_check(main_hud.postprocess_mat != null and main_hud.postprocess_rect != null, "HUD_POSTPROCESS_ATTACHED")
+		# 광기/과열/겨울/달계몽/VFX 버스트 실시간 파라미터 반영 확인
+		main_sim.sanity = 10.0
+		main_sim.delta_sanity(0.0)
+		main_sim.temperature = 72.0
+		main_hud.trigger_zoomblur(0.6)
+		main_hud.update_postprocess(0.05, 0.4)
+		_check(float(main_hud.postprocess_mat.get_shader_parameter("insanity_amt")) >= 0.99, "HUD_PP_INSANITY_ACTIVE")
+		_check(float(main_hud.postprocess_mat.get_shader_parameter("overheat_amt")) >= 0.95, "HUD_PP_OVERHEAT_ACTIVE")
+		_check(float(main_hud.postprocess_mat.get_shader_parameter("zoomblur_amt")) > 0.3, "HUD_PP_ZOOMBLUR_ACTIVE")
+		main_ren.spawn_vfx_burst(Vector2.ZERO, "frost", 6)
+		main_ren.spawn_reveal_ring(Vector2.ZERO, Color(0.5, 0.9, 1.0, 0.9), 3.0, 0.4)
+		main_ren.sync_visuals(0.1)
+		_check(main_ren._vfx_particles.size() >= 6 and main_ren._vfx_rings.size() >= 1, "RENDERER_VFX_POOLS_ACTIVE")
 		inst.queue_free()
 
 	var summary: Dictionary = {"passed": passed, "failed": failed, "errors": errors}

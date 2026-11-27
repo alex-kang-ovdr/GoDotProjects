@@ -21,6 +21,7 @@
     "data/dst_tuning.json",
     "data/dst_logic_extracted.json",
     "scripts/dst_media.gd",
+    "scripts/dst_shaders.gd",
     "scripts/dst_logic_engine.gd",
     "scripts/dst_database.gd",
     "scripts/dst_world_sim.gd",

@@ -16,6 +16,7 @@ static var kanim_sprites: Dictionary = {} # key -> ImageTexture
 static var sfx_streams: Dictionary = {} # sfx_key -> AudioStreamWAV
 static var audio_summary: Dictionary = {}
 static var shader_count: int = 0
+static var shader_catalog: Dictionary = {}
 static var total_inventory_atlas_elements: int = 0
 static var ui_font: FontFile = null
 static var ui_theme: Theme = null
@@ -73,6 +74,7 @@ static func ensure_loaded() -> void:
 	var sh_doc: Variant = _load_json("res://data/dst_shaders_extracted.txt")
 	if sh_doc is Dictionary:
 		shader_count = int(sh_doc.get("shader_count", 0))
+		shader_catalog = sh_doc
 
 
 static func _load_json(path: String) -> Variant:

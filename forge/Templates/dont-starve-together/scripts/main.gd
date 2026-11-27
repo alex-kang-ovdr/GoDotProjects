@@ -72,6 +72,7 @@ func _process(dt: float) -> void:
 
 	cam.update_camera(dt, sim.player_pos)
 	renderer.sync_visuals(dt)
+	hud.update_postprocess(dt, renderer.consume_impact_pulse())
 
 	_hud_accum += dt
 	if _hud_accum >= 0.1:
@@ -190,6 +191,8 @@ func _on_hud_action(action: String, arg: String) -> void:
 			_play_sfx("ui_click")
 		"toggle_shard":
 			sim.toggle_shard()
+			hud.trigger_zoomblur(0.75)
+			renderer.spawn_reveal_ring(sim.player_pos, Color(0.78, 0.42, 0.98, 0.9), 4.2, 0.55)
 			_play_sfx("magic")
 		"toggle_ally":
 			sim.toggle_coop_ally()
@@ -201,6 +204,8 @@ func _on_hud_action(action: String, arg: String) -> void:
 			else:
 				sim.player_pos = Vector2(34.0, -26.0)
 				sim.push_log("달섬으로 이동했습니다 (달 계몽 모드 활성).")
+			hud.trigger_zoomblur(0.65)
+			renderer.spawn_reveal_ring(sim.player_pos, Color(0.58, 0.95, 1.0, 0.92), 4.4, 0.55)
 			_play_sfx("magic")
 		"play_sfx":
 			_play_sfx(arg)
