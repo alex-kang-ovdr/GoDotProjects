@@ -20,6 +20,7 @@ gdscript/warnings/treat_warnings_as_errors=false
 
 window/size/viewport_width=1240
 window/size/viewport_height=800
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 

@@ -138,6 +138,37 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
     assert.ok(battlePng.length > 15000, `battle screenshot unexpectedly small (${battlePng.length} bytes)`);
     assert.ok(!shipyardPng.equals(battlePng), 'Launching battle and flying should visibly update the Web Godot canvas');
 
+    // Verify Landscape Lock in a Mobile Portrait viewport (390x844): auto-rotates 90° CW into full-width landscape
+    const portraitPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    portraitPage.on('pageerror', error => pageErrors.push('portrait: ' + error.message));
+    portraitPage.on('console', message => {
+      if (/PlayForgeAvatarCatalog:|PlayForgeAvatarRig:/.test(message.text())) return;
+      if (/SCRIPT ERROR:|ERROR:|Parse Error|Failed loading resource/i.test(message.text())) {
+        runtimeErrors.push(`portrait ${message.type()}: ${message.text()}`);
+      }
+    });
+    let portraitBytes = 0;
+    try {
+      await portraitPage.goto(base + build.previewUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      const pCanvas = portraitPage.locator('canvas').first();
+      await pCanvas.waitFor({ state: 'visible', timeout: 90000 });
+      await portraitPage.locator('#status').waitFor({ state: 'hidden', timeout: 90000 }).catch(() => {});
+      await wait(2400);
+      const portraitBeforePng = await pCanvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-portrait-shipyard.png') });
+      assert.ok(portraitBeforePng.length > 12000, `portrait screenshot unexpectedly small (${portraitBeforePng.length} bytes)`);
+      // Click rotated "무기 목록표" header tab in 390x844 screen coords (x ~370, y ~586)
+      await pCanvas.click({ position: { x: 370, y: 586 } });
+      await wait(1400);
+      const portraitWeaponsPng = await pCanvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-portrait-landscape-lock.png') });
+      portraitBytes = portraitWeaponsPng.length;
+      assert.ok(portraitWeaponsPng.length > 12000, `portrait weapons screenshot unexpectedly small (${portraitWeaponsPng.length} bytes)`);
+      assert.ok(!portraitBeforePng.equals(portraitWeaponsPng), 'Clicking rotated Weapon Showcase tab in 390x844 portrait should update the canvas');
+      const orientMeta = await portraitPage.evaluate(() => document.querySelector('meta[name="screen-orientation"]')?.content || '');
+      assert.equal(orientMeta, 'landscape', 'Web page should install screen-orientation=landscape meta tag');
+    } finally {
+      await portraitPage.close();
+    }
+
     assert.deepEqual(pageErrors, [], `browser page errors:\n${pageErrors.join('\n')}`);
     assert.deepEqual(runtimeErrors, [], `Godot WASM runtime errors:\n${runtimeErrors.join('\n')}`);
     assert.equal(externalAssetRequests, 0, 'Web Godot runtime should load internalized res://assets/bundled/ with zero /cosmoteer-assets/ HTTP fetches');
@@ -151,6 +182,7 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
       shipyardBytes: shipyardPng.length,
       weaponsBytes: weaponsPng.length,
       battleBytes: battlePng.length,
+      portraitLandscapeLockBytes: portraitBytes,
       consoleLines: consoleLog.length,
     }, null, 2) + '\n');
   } finally {

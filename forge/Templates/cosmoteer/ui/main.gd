@@ -2,6 +2,7 @@ extends Control
 
 const Simulation = preload("res://sim/power_range.gd")
 const AssetLoader = preload("res://sim/asset_loader.gd")
+const LandscapeLock = preload("res://sim/landscape_lock.gd")
 const RangeView = preload("res://ui/range_view.gd")
 const CatalogView = preload("res://ui/catalog.gd")
 const ShipyardView = preload("res://ui/shipyard.gd")
@@ -19,6 +20,9 @@ const EVENT_NAMES := {"pickup":"반응로에서 전력 수령", "delivery":"레�
 
 var sim = Simulation.new()
 var asset_loader
+var landscape_lock
+var landscape_badge: Label
+var fullscreen_landscape_btn: Button
 var running := false
 var speed := 1
 var stage: VBoxContainer
@@ -86,6 +90,16 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	root.add_child(header)
 	header.add_child(label("COSMOTEER   /   함선 실험실",23,WHITE))
+	landscape_badge = label("가로모드 고정",13,GREEN)
+	landscape_badge.visible = false
+	header.add_child(landscape_badge)
+	fullscreen_landscape_btn = button("전체 화면", func():
+		if landscape_lock != null:
+			landscape_lock.request_fullscreen_landscape())
+	fullscreen_landscape_btn.visible = false
+	fullscreen_landscape_btn.add_theme_font_size_override("font_size", 13)
+	fullscreen_landscape_btn.add_theme_stylebox_override("normal", box(Color("#153d34"), GREEN, 6))
+	header.add_child(fullscreen_landscape_btn)
 	header.add_spacer(false)
 	shipyard_tab = button("조선소 · 전투",func(): _show_tab(shipyard))
 	weapons_tab = button("무기 목록표",func(): _show_tab(weapons))
@@ -118,6 +132,17 @@ func _ready() -> void:
 	_show_tab(shipyard)
 	if sim.load_error.is_empty():
 		_refresh()
+	landscape_lock = LandscapeLock.new()
+	add_child(landscape_lock)
+	landscape_lock.orientation_changed.connect(_on_orientation_changed)
+	landscape_lock.attach(self)
+
+
+func _on_orientation_changed(portrait_rotated: bool) -> void:
+	if landscape_badge != null:
+		landscape_badge.visible = portrait_rotated
+	if fullscreen_landscape_btn != null:
+		fullscreen_landscape_btn.visible = portrait_rotated
 
 
 func _on_assets_ready(_count: int) -> void:
