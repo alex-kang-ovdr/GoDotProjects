@@ -394,6 +394,7 @@ class GameDeployService {
         platforms: job.targetPlatforms,
         sourceZipSha256: extracted.sourceZipSha256,
         controls: job.controls,
+        orientation: job.orientation,
         unlimitedSize: this.unlimitedSize,
         exporter: this.exporter,
         onProgress: (_stage, msg) => {

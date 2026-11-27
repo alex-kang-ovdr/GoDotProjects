@@ -348,17 +348,80 @@ function verifyPckHeader(pckPath) {
   }
 }
 
-function injectPlayHubShell(outputDir) {
+function detectProjectOrientation(projectDir, explicitOrientation = '') {
+  const norm = String(explicitOrientation || '').trim().toLowerCase();
+  if (norm === 'landscape' || norm === 'portrait' || norm === 'any') return norm;
+  if (projectDir) {
+    try {
+      const metaPath = path.join(projectDir, 'metadata.json');
+      if (fs.existsSync(metaPath)) {
+        const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8').replace(/^\uFEFF/, ''));
+        const mo = String(meta?.publishDefaults?.gameMetadata?.viewport?.orientation || '').trim().toLowerCase();
+        if (mo === 'landscape' || mo === 'portrait' || mo === 'any') return mo;
+      }
+    } catch {}
+    try {
+      const pgPath = path.join(projectDir, 'project.godot');
+      if (fs.existsSync(pgPath)) {
+        const pg = fs.readFileSync(pgPath, 'utf8');
+        const orientMatch = pg.match(/window\/handheld\/orientation\s*=\s*(\d+)/);
+        if (orientMatch) {
+          const code = Number(orientMatch[1]);
+          if (code === 0 || code === 2 || code === 4) return 'landscape';
+          if (code === 1 || code === 3 || code === 5) return 'portrait';
+        }
+      }
+    } catch {}
+  }
+  return '';
+}
+
+const LANDSCAPE_BOOT_STYLE = `<style id="playhub-landscape-boot-style">
+html, body { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #05080c !important; touch-action: none !important; overscroll-behavior: none !important; }
+#canvas { display: block !important; touch-action: none !important; }
+#status { position: fixed !important; top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; margin: 0 !important; padding: 0 !important; background: radial-gradient(ellipse at center, #0f1b2a 0%, #05080c 100%) !important; display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: center !important; gap: 14px !important; z-index: 20 !important; visibility: visible; }
+#status-splash { position: relative !important; inset: auto !important; width: auto !important; height: auto !important; max-width: 56% !important; max-height: 52% !important; object-fit: contain !important; margin: 0 !important; }
+#status-progress { position: relative !important; inset: auto !important; width: 52% !important; max-width: 440px !important; height: 10px !important; margin: 4px 0 0 !important; accent-color: #66d9ff; }
+#playhub-loading-caption { color: #b8dcff; font: 600 13px/1.35 system-ui, -apple-system, sans-serif; letter-spacing: 0.04em; text-align: center; text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
+@media (orientation: portrait) {
+  html:not(.ph-landscape-js) #status { top: 50% !important; left: 50% !important; width: 100vh !important; width: 100dvh !important; height: 100vw !important; transform-origin: center center !important; transform: translate(-50%, -50%) rotate(90deg) !important; }
+  html:not(.ph-landscape-js) #canvas { position: fixed !important; top: 50% !important; left: 50% !important; margin: 0 !important; transform-origin: center center !important; transform: translate(-50%, -50%) rotate(90deg) !important; }
+}
+html.ph-virtual-landscape #status { top: 50% !important; left: 50% !important; width: 100vh !important; width: 100dvh !important; height: 100vw !important; transform-origin: center center !important; transform: translate(-50%, -50%) rotate(90deg) !important; }
+html.ph-virtual-landscape #canvas { position: fixed !important; top: 50% !important; left: 50% !important; margin: 0 !important; transform-origin: center center !important; transform: translate(-50%, -50%) rotate(90deg) !important; }
+html.ph-landscape-js:not(.ph-virtual-landscape) #status { top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; transform: none !important; }
+html.ph-landscape-js:not(.ph-virtual-landscape) #canvas { position: fixed !important; top: 0 !important; left: 0 !important; margin: 0 !important; transform: none !important; }
+</style>`;
+
+function injectPlayHubShell(outputDir, { orientation = '' } = {}) {
   const indexPath = path.join(outputDir, 'index.html');
   if (!fs.existsSync(indexPath) || !fs.existsSync(PLAYHUB_SHELL_PATH)) return false;
   fs.copyFileSync(PLAYHUB_SHELL_PATH, path.join(outputDir, 'playhub-godot-shell.js'));
-  const html = fs.readFileSync(indexPath, 'utf8');
-  if (html.includes('playhub-godot-shell.js')) return true;
+  let html = fs.readFileSync(indexPath, 'utf8');
+  const isLandscape = String(orientation || '').trim().toLowerCase() === 'landscape';
+  if (isLandscape) {
+    html = html.replace(
+      /<meta\s+name=["']viewport["'][^>]*>/i,
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">'
+    );
+  }
+  const headParts = [];
+  if (isLandscape && !html.includes('name="playhub-orientation"')) {
+    headParts.push('  <meta name="playhub-orientation" content="landscape">');
+  }
+  if (isLandscape && !html.includes('playhub-landscape-boot-style')) {
+    headParts.push(LANDSCAPE_BOOT_STYLE);
+  }
+  if (!html.includes('playhub-godot-shell.js')) {
+    headParts.push(`  ${PLAYHUB_SHELL_TAG}`);
+  }
+  if (!headParts.length) return true;
+  const snippet = headParts.join('\n');
   const patched = /<\/head>/i.test(html)
-    ? html.replace(/<\/head>/i, `  ${PLAYHUB_SHELL_TAG}\n</head>`)
+    ? html.replace(/<\/head>/i, `${snippet}\n</head>`)
     : /<\/body>/i.test(html)
-      ? html.replace(/<\/body>/i, `  ${PLAYHUB_SHELL_TAG}\n</body>`)
-      : `${html}\n${PLAYHUB_SHELL_TAG}\n`;
+      ? html.replace(/<\/body>/i, `${snippet}\n</body>`)
+      : `${html}\n${snippet}\n`;
   fs.writeFileSync(indexPath, patched, 'utf8');
   return true;
 }
@@ -418,6 +481,7 @@ async function packageProjectForPlatforms({
   platforms = DEFAULT_PLATFORMS,
   sourceZipSha256 = '',
   controls = [],
+  orientation = '',
   unlimitedSize = false,
   godotBin = null,
   exporter = null,
@@ -454,10 +518,11 @@ async function packageProjectForPlatforms({
     logs.push(await runGodot(bin, ['--headless', '--path', projectDir, '--editor', '--import', '--quit'], { cwd: projectDir, timeoutMs: 120000 }));
     timings.importMs = Date.now() - t0;
 
+    const resolvedOrientation = detectProjectOrientation(projectDir, orientation);
     onProgress('packaging_web', 'Web 플랫폼 패키징 중…');
     t0 = Date.now();
     logs.push(await runGodot(bin, ['--headless', '--path', projectDir, '--export-release', 'Web', path.join(outputDir, 'index.html')], { cwd: projectDir, timeoutMs: 180000 }));
-    injectPlayHubShell(outputDir);
+    injectPlayHubShell(outputDir, { orientation: resolvedOrientation });
     timings.webMs = Date.now() - t0;
 
     const needsMobilePck = targetPlatforms.includes('android') || targetPlatforms.includes('ios');
@@ -635,6 +700,8 @@ module.exports = {
   MAX_PROJECT_ZIP_BYTES,
   normalizePlatforms,
   extractProjectZip,
+  detectProjectOrientation,
+  injectPlayHubShell,
   verifyPckHeader,
   packageProjectForPlatforms,
 };

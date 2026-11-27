@@ -25,7 +25,7 @@ const {
   normalizeFarmUrl,
   resolveTargetFarm,
 } = require('../../forge/Tools/farm-targets.cjs');
-const { extractProjectZip } = require('../../forge/Tools/project-zip-packager.cjs');
+const { extractProjectZip, injectPlayHubShell, detectProjectOrientation } = require('../../forge/Tools/project-zip-packager.cjs');
 
 const HUB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = path.resolve(HUB_ROOT, '..');
@@ -511,4 +511,39 @@ test('Dev/Local unlimitedSize bypasses 64MB/128MB caps while Live keeps strict l
     () => extractProjectZip(traversalZip, path.join(tmp, 'evil'), { unlimitedSize: true }),
     /안전하지 않은 ZIP|허용되지 않는 ZIP/
   );
+});
+
+test('injectPlayHubShell embeds pre-boot virtual landscape CSS/meta for landscape games only', (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'playforge-shell-orient-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 }));
+
+  const landDir = path.join(tmp, 'land');
+  const portDir = path.join(tmp, 'port');
+  fs.mkdirSync(landDir, { recursive: true });
+  fs.mkdirSync(portDir, { recursive: true });
+  const baseHtml = '<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body><canvas id="canvas"></canvas><div id="status"></div></body></html>';
+  fs.writeFileSync(path.join(landDir, 'index.html'), baseHtml, 'utf8');
+  fs.writeFileSync(path.join(portDir, 'index.html'), baseHtml, 'utf8');
+
+  injectPlayHubShell(landDir, { orientation: 'landscape' });
+  const landHtml = fs.readFileSync(path.join(landDir, 'index.html'), 'utf8');
+  assert.match(landHtml, /<meta name="playhub-orientation" content="landscape">/);
+  assert.match(landHtml, /id="playhub-landscape-boot-style"/);
+  assert.match(landHtml, /viewport-fit=cover/);
+  assert.match(landHtml, /rotate\(90deg\)/);
+  assert.match(landHtml, /playhub-godot-shell\.js/);
+  assert.ok(fs.existsSync(path.join(landDir, 'playhub-godot-shell.js')));
+
+  injectPlayHubShell(portDir, { orientation: 'portrait' });
+  const portHtml = fs.readFileSync(path.join(portDir, 'index.html'), 'utf8');
+  assert.doesNotMatch(portHtml, /playhub-landscape-boot-style/);
+  assert.doesNotMatch(portHtml, /name="playhub-orientation"/);
+  assert.match(portHtml, /playhub-godot-shell\.js/);
+
+  // detectProjectOrientation falls back to project.godot handheld orientation
+  const pgDir = path.join(tmp, 'pg');
+  fs.mkdirSync(pgDir, { recursive: true });
+  fs.writeFileSync(path.join(pgDir, 'project.godot'), '[display]\nwindow/handheld/orientation=0\n', 'utf8');
+  assert.equal(detectProjectOrientation(pgDir, ''), 'landscape');
+  assert.equal(detectProjectOrientation(pgDir, 'portrait'), 'portrait');
 });
