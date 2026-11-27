@@ -243,6 +243,7 @@ func _build_flight_page() -> void:
 func _build_sonar_popup() -> void:
 	sonar_popup = PanelContainer.new()
 	sonar_popup.visible = false
+	sonar_popup.z_index = 5
 	sonar_popup.mouse_filter = Control.MOUSE_FILTER_STOP
 	sonar_popup.anchor_left = 0.5
 	sonar_popup.anchor_right = 0.5

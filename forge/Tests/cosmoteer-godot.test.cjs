@@ -40,6 +40,7 @@ const GODOT_TEST_SCRIPTS = [
   'tests/test_statuses_commands_career.gd',
   'tests/test_dll_mechanics.gd',
   'tests/test_sonar.gd',
+  'tests/test_effect_shaders.gd',
 ];
 
 test('Cosmoteer Godot template exposes valid PlayForge metadata and ready/guided project files', t => {

@@ -7,6 +7,7 @@ signal target_selected(uid: int)
 const SPACE := Color("#07101b")
 const AssetLoader := preload("res://sim/asset_loader.gd")
 const CombatSystems := preload("res://sim/combat_systems.gd")
+const ShaderFx := preload("res://sim/shader_fx.gd")
 const GRID := Color("#173143")
 const AXIS := Color("#25455a")
 const TEXT := Color("#c5d9e1")
@@ -27,6 +28,7 @@ var _drag_last := Vector2.ZERO
 var _shake := 0.0
 var _last_shake_time := -1.0
 var _stars: Array[Vector3] = []
+var shader_fx: Control = null
 
 
 func _ready() -> void:
@@ -36,6 +38,9 @@ func _ready() -> void:
 	rng.seed = 0x5A17_2026
 	for i in 260:
 		_stars.append(Vector3(rng.randf(), rng.randf(), rng.randf_range(0.18, 0.72)))
+	shader_fx = ShaderFx.new()
+	add_child(shader_fx)
+	move_child(shader_fx, 0)
 
 
 func _process(delta: float) -> void:
@@ -71,6 +76,8 @@ func _process(delta: float) -> void:
 	_last_shake_time = newest_t
 	if _shake > 0.01:
 		_shake = maxf(0.0, _shake - delta * 14.0)
+	if shader_fx != null:
+		shader_fx.sync(self)
 	queue_redraw()
 
 
@@ -171,6 +178,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(mx, 10), Vector2(mw, 22)), Color("#ffe36e", 0.72), false, 1.2)
 		draw_string(ThemeDB.fallback_font, Vector2(mx + 8, 25), mtext, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ffe36e"))
 	_draw_tactical_inset()
+	if shader_fx != null:
+		shader_fx.sync(self)
 
 
 func part_screen_position(ship: Dictionary, uid: int) -> Vector2:
