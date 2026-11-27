@@ -1,0 +1,915 @@
+{
+  "schema_version": 1,
+  "format": "godot-rim-defs-json",
+  "generated_at_utc": "2026-11-27T12:13:03Z",
+  "source": {
+    "archive": "C:/Temp/R_world/Defs.zip",
+    "bytes": 994425,
+    "sha256": "f09f2b94da407381dd226f3fc5f238e2644c49035a7525a098431c7c769fbc64"
+  },
+  "options": {
+    "include_dlc": false,
+    "include_abstract": true,
+    "compact_by_type": false,
+    "inheritance_resolved": true
+  },
+  "stats": {
+    "xml_files": 550,
+    "raw_def_nodes": 6394,
+    "abstract_defs": 290,
+    "concrete_defs": 6093,
+    "filtered_dlc_defs": 11,
+    "filtered_dlc_child_nodes": 1098,
+    "generated_def_names": 40,
+    "def_types": 164,
+    "catalog_domains": 10,
+    "total_output_bytes": 8250588
+  },
+  "extras": {
+    "abstract_templates": {
+      "file": "abstract_templates.json",
+      "count": 290,
+      "bytes": 381519
+    },
+    "dlc_gated_defs": {
+      "file": "dlc_gated_defs.json",
+      "top_level_count": 11,
+      "child_node_count": 1098,
+      "bytes": 396494
+    }
+  },
+  "catalogs": {
+    "buildings": {
+      "file": "catalog/buildings.json",
+      "count": 257,
+      "bytes": 339184
+    },
+    "resources": {
+      "file": "catalog/resources.json",
+      "count": 169,
+      "bytes": 173705
+    },
+    "weapons": {
+      "file": "catalog/weapons.json",
+      "count": 49,
+      "bytes": 87019
+    },
+    "apparel": {
+      "file": "catalog/apparel.json",
+      "count": 35,
+      "bytes": 80756
+    },
+    "plants": {
+      "file": "catalog/plants.json",
+      "count": 52,
+      "bytes": 76179
+    },
+    "races": {
+      "file": "catalog/races.json",
+      "count": 69,
+      "bytes": 62260
+    },
+    "recipes": {
+      "file": "catalog/recipes.json",
+      "count": 172,
+      "bytes": 142707
+    },
+    "research": {
+      "file": "catalog/research.json",
+      "count": 77,
+      "bytes": 33314
+    },
+    "terrains": {
+      "file": "catalog/terrains.json",
+      "count": 46,
+      "bytes": 25039
+    },
+    "biomes": {
+      "file": "catalog/biomes.json",
+      "count": 15,
+      "bytes": 32016
+    }
+  },
+  "by_type": {
+    "ApparelLayerDef": {
+      "file": "by_type/ApparelLayerDef.json",
+      "count": 6,
+      "bytes": 1491
+    },
+    "BackstoryDef": {
+      "file": "by_type/BackstoryDef.json",
+      "count": 784,
+      "bytes": 731751
+    },
+    "BeardDef": {
+      "file": "by_type/BeardDef.json",
+      "count": 31,
+      "bytes": 12357
+    },
+    "BillRepeatModeDef": {
+      "file": "by_type/BillRepeatModeDef.json",
+      "count": 3,
+      "bytes": 820
+    },
+    "BillStoreModeDef": {
+      "file": "by_type/BillStoreModeDef.json",
+      "count": 3,
+      "bytes": 898
+    },
+    "BiomeDef": {
+      "file": "by_type/BiomeDef.json",
+      "count": 15,
+      "bytes": 46860
+    },
+    "BodyDef": {
+      "file": "by_type/BodyDef.json",
+      "count": 20,
+      "bytes": 110716
+    },
+    "BodyPartDef": {
+      "file": "by_type/BodyPartDef.json",
+      "count": 88,
+      "bytes": 36193
+    },
+    "BodyPartGroupDef": {
+      "file": "by_type/BodyPartGroupDef.json",
+      "count": 30,
+      "bytes": 6850
+    },
+    "BodyPartTagDef": {
+      "file": "by_type/BodyPartTagDef.json",
+      "count": 25,
+      "bytes": 5259
+    },
+    "BodyTypeDef": {
+      "file": "by_type/BodyTypeDef.json",
+      "count": 5,
+      "bytes": 34977
+    },
+    "ChemicalDef": {
+      "file": "by_type/ChemicalDef.json",
+      "count": 7,
+      "bytes": 3137
+    },
+    "ClamorDef": {
+      "file": "by_type/ClamorDef.json",
+      "count": 5,
+      "bytes": 932
+    },
+    "ColorDef": {
+      "file": "by_type/ColorDef.json",
+      "count": 81,
+      "bytes": 31695
+    },
+    "ComplexThreatDef": {
+      "file": "by_type/ComplexThreatDef.json",
+      "count": 2,
+      "bytes": 1877
+    },
+    "ConceptDef": {
+      "file": "by_type/ConceptDef.json",
+      "count": 63,
+      "bytes": 38153
+    },
+    "CultureDef": {
+      "file": "by_type/CultureDef.json",
+      "count": 4,
+      "bytes": 4320
+    },
+    "DamageArmorCategoryDef": {
+      "file": "by_type/DamageArmorCategoryDef.json",
+      "count": 3,
+      "bytes": 926
+    },
+    "DamageDef": {
+      "file": "by_type/DamageDef.json",
+      "count": 36,
+      "bytes": 28159
+    },
+    "DebugTabMenuDef": {
+      "file": "by_type/DebugTabMenuDef.json",
+      "count": 3,
+      "bytes": 927
+    },
+    "DesignationCategoryDef": {
+      "file": "by_type/DesignationCategoryDef.json",
+      "count": 12,
+      "bytes": 5727
+    },
+    "DesignationDef": {
+      "file": "by_type/DesignationDef.json",
+      "count": 27,
+      "bytes": 7250
+    },
+    "DesignatorDropdownGroupDef": {
+      "file": "by_type/DesignatorDropdownGroupDef.json",
+      "count": 7,
+      "bytes": 2119
+    },
+    "DifficultyDef": {
+      "file": "by_type/DifficultyDef.json",
+      "count": 7,
+      "bytes": 8353
+    },
+    "DrawStyleCategoryDef": {
+      "file": "by_type/DrawStyleCategoryDef.json",
+      "count": 19,
+      "bytes": 7246
+    },
+    "DrawStyleDef": {
+      "file": "by_type/DrawStyleDef.json",
+      "count": 6,
+      "bytes": 2155
+    },
+    "DrugPolicyDef": {
+      "file": "by_type/DrugPolicyDef.json",
+      "count": 4,
+      "bytes": 1468
+    },
+    "DutyDef": {
+      "file": "by_type/DutyDef.json",
+      "count": 54,
+      "bytes": 44711
+    },
+    "EffecterDef": {
+      "file": "by_type/EffecterDef.json",
+      "count": 90,
+      "bytes": 109574
+    },
+    "ExpansionDef": {
+      "file": "by_type/ExpansionDef.json",
+      "count": 6,
+      "bytes": 9813
+    },
+    "ExpectationDef": {
+      "file": "by_type/ExpectationDef.json",
+      "count": 8,
+      "bytes": 2879
+    },
+    "FactionDef": {
+      "file": "by_type/FactionDef.json",
+      "count": 12,
+      "bytes": 48355
+    },
+    "FeatureDef": {
+      "file": "by_type/FeatureDef.json",
+      "count": 20,
+      "bytes": 7796
+    },
+    "FleckDef": {
+      "file": "by_type/FleckDef.json",
+      "count": 101,
+      "bytes": 77088
+    },
+    "FleshTypeDef": {
+      "file": "by_type/FleshTypeDef.json",
+      "count": 3,
+      "bytes": 3791
+    },
+    "GameConditionDef": {
+      "file": "by_type/GameConditionDef.json",
+      "count": 13,
+      "bytes": 11019
+    },
+    "GameSetupStepDef": {
+      "file": "by_type/GameSetupStepDef.json",
+      "count": 3,
+      "bytes": 955
+    },
+    "GatheringDef": {
+      "file": "by_type/GatheringDef.json",
+      "count": 2,
+      "bytes": 1050
+    },
+    "GenStepDef": {
+      "file": "by_type/GenStepDef.json",
+      "count": 42,
+      "bytes": 14833
+    },
+    "GeneCategoryDef": {
+      "file": "by_type/GeneCategoryDef.json",
+      "count": 4,
+      "bytes": 1200
+    },
+    "GeneDef": {
+      "file": "by_type/GeneDef.json",
+      "count": 27,
+      "bytes": 23687
+    },
+    "GlobalWorldDrawLayerDef": {
+      "file": "by_type/GlobalWorldDrawLayerDef.json",
+      "count": 2,
+      "bytes": 587
+    },
+    "GoodwillSituationDef": {
+      "file": "by_type/GoodwillSituationDef.json",
+      "count": 3,
+      "bytes": 1001
+    },
+    "GraphicStateDef": {
+      "file": "by_type/GraphicStateDef.json",
+      "count": 2,
+      "bytes": 455
+    },
+    "HairDef": {
+      "file": "by_type/HairDef.json",
+      "count": 51,
+      "bytes": 19163
+    },
+    "HeadTypeDef": {
+      "file": "by_type/HeadTypeDef.json",
+      "count": 14,
+      "bytes": 8372
+    },
+    "HediffDef": {
+      "file": "by_type/HediffDef.json",
+      "count": 126,
+      "bytes": 196381
+    },
+    "HediffGiverSetDef": {
+      "file": "by_type/HediffGiverSetDef.json",
+      "count": 2,
+      "bytes": 7211
+    },
+    "HibernatableStateDef": {
+      "file": "by_type/HibernatableStateDef.json",
+      "count": 3,
+      "bytes": 710
+    },
+    "HistoryAutoRecorderDef": {
+      "file": "by_type/HistoryAutoRecorderDef.json",
+      "count": 11,
+      "bytes": 5038
+    },
+    "HistoryAutoRecorderGroupDef": {
+      "file": "by_type/HistoryAutoRecorderGroupDef.json",
+      "count": 4,
+      "bytes": 1676
+    },
+    "HistoryEventDef": {
+      "file": "by_type/HistoryEventDef.json",
+      "count": 95,
+      "bytes": 22805
+    },
+    "ImpactSoundTypeDef": {
+      "file": "by_type/ImpactSoundTypeDef.json",
+      "count": 6,
+      "bytes": 1362
+    },
+    "ImplementOwnerTypeDef": {
+      "file": "by_type/ImplementOwnerTypeDef.json",
+      "count": 5,
+      "bytes": 1472
+    },
+    "IncidentCategoryDef": {
+      "file": "by_type/IncidentCategoryDef.json",
+      "count": 13,
+      "bytes": 3074
+    },
+    "IncidentDef": {
+      "file": "by_type/IncidentDef.json",
+      "count": 57,
+      "bytes": 40334
+    },
+    "IncidentTargetTagDef": {
+      "file": "by_type/IncidentTargetTagDef.json",
+      "count": 6,
+      "bytes": 1356
+    },
+    "InfectionPathwayDef": {
+      "file": "by_type/InfectionPathwayDef.json",
+      "count": 1,
+      "bytes": 344
+    },
+    "InspirationDef": {
+      "file": "by_type/InspirationDef.json",
+      "count": 8,
+      "bytes": 6929
+    },
+    "InstructionDef": {
+      "file": "by_type/InstructionDef.json",
+      "count": 37,
+      "bytes": 36403
+    },
+    "InteractionDef": {
+      "file": "by_type/InteractionDef.json",
+      "count": 16,
+      "bytes": 24105
+    },
+    "InventoryStockGroupDef": {
+      "file": "by_type/InventoryStockGroupDef.json",
+      "count": 1,
+      "bytes": 464
+    },
+    "IssueDef": {
+      "file": "by_type/IssueDef.json",
+      "count": 12,
+      "bytes": 3109
+    },
+    "JobDef": {
+      "file": "by_type/JobDef.json",
+      "count": 196,
+      "bytes": 65471
+    },
+    "JoyGiverDef": {
+      "file": "by_type/JoyGiverDef.json",
+      "count": 20,
+      "bytes": 7796
+    },
+    "JoyKindDef": {
+      "file": "by_type/JoyKindDef.json",
+      "count": 10,
+      "bytes": 2099
+    },
+    "KeyBindingCategoryDef": {
+      "file": "by_type/KeyBindingCategoryDef.json",
+      "count": 9,
+      "bytes": 3943
+    },
+    "KeyBindingDef": {
+      "file": "by_type/KeyBindingDef.json",
+      "count": 59,
+      "bytes": 22072
+    },
+    "LayoutRoomDef": {
+      "file": "by_type/LayoutRoomDef.json",
+      "count": 1,
+      "bytes": 353
+    },
+    "LetterDef": {
+      "file": "by_type/LetterDef.json",
+      "count": 17,
+      "bytes": 7290
+    },
+    "LifeStageDef": {
+      "file": "by_type/LifeStageDef.json",
+      "count": 12,
+      "bytes": 7973
+    },
+    "LogEntryDef": {
+      "file": "by_type/LogEntryDef.json",
+      "count": 2,
+      "bytes": 721
+    },
+    "MainButtonDef": {
+      "file": "by_type/MainButtonDef.json",
+      "count": 13,
+      "bytes": 5619
+    },
+    "ManeuverDef": {
+      "file": "by_type/ManeuverDef.json",
+      "count": 10,
+      "bytes": 6130
+    },
+    "MapGeneratorDef": {
+      "file": "by_type/MapGeneratorDef.json",
+      "count": 4,
+      "bytes": 3213
+    },
+    "MapMeshFlagDef": {
+      "file": "by_type/MapMeshFlagDef.json",
+      "count": 13,
+      "bytes": 2410
+    },
+    "MechWeightClassDef": {
+      "file": "by_type/MechWeightClassDef.json",
+      "count": 4,
+      "bytes": 983
+    },
+    "MeditationFocusDef": {
+      "file": "by_type/MeditationFocusDef.json",
+      "count": 6,
+      "bytes": 1862
+    },
+    "MentalBreakDef": {
+      "file": "by_type/MentalBreakDef.json",
+      "count": 21,
+      "bytes": 7184
+    },
+    "MentalStateDef": {
+      "file": "by_type/MentalStateDef.json",
+      "count": 29,
+      "bytes": 30215
+    },
+    "MessageTypeDef": {
+      "file": "by_type/MessageTypeDef.json",
+      "count": 12,
+      "bytes": 2804
+    },
+    "NeedDef": {
+      "file": "by_type/NeedDef.json",
+      "count": 17,
+      "bytes": 10713
+    },
+    "OptionCategoryDef": {
+      "file": "by_type/OptionCategoryDef.json",
+      "count": 8,
+      "bytes": 2244
+    },
+    "OrderedTakeGroupDef": {
+      "file": "by_type/OrderedTakeGroupDef.json",
+      "count": 2,
+      "bytes": 537
+    },
+    "PathGridDef": {
+      "file": "by_type/PathGridDef.json",
+      "count": 3,
+      "bytes": 748
+    },
+    "PawnCapacityDef": {
+      "file": "by_type/PawnCapacityDef.json",
+      "count": 11,
+      "bytes": 4838
+    },
+    "PawnColumnDef": {
+      "file": "by_type/PawnColumnDef.json",
+      "count": 39,
+      "bytes": 13148
+    },
+    "PawnGroupKindDef": {
+      "file": "by_type/PawnGroupKindDef.json",
+      "count": 5,
+      "bytes": 1312
+    },
+    "PawnKindDef": {
+      "file": "by_type/PawnKindDef.json",
+      "count": 107,
+      "bytes": 211329
+    },
+    "PawnRelationDef": {
+      "file": "by_type/PawnRelationDef.json",
+      "count": 26,
+      "bytes": 16087
+    },
+    "PawnRenderNodeTagDef": {
+      "file": "by_type/PawnRenderNodeTagDef.json",
+      "count": 5,
+      "bytes": 1062
+    },
+    "PawnRenderTreeDef": {
+      "file": "by_type/PawnRenderTreeDef.json",
+      "count": 3,
+      "bytes": 7775
+    },
+    "PawnTableDef": {
+      "file": "by_type/PawnTableDef.json",
+      "count": 5,
+      "bytes": 2646
+    },
+    "PawnsArrivalModeDef": {
+      "file": "by_type/PawnsArrivalModeDef.json",
+      "count": 10,
+      "bytes": 8907
+    },
+    "PlanetLayerDef": {
+      "file": "by_type/PlanetLayerDef.json",
+      "count": 1,
+      "bytes": 1512
+    },
+    "PlanetLayerSettingsDef": {
+      "file": "by_type/PlanetLayerSettingsDef.json",
+      "count": 1,
+      "bytes": 449
+    },
+    "PreceptDef": {
+      "file": "by_type/PreceptDef.json",
+      "count": 11,
+      "bytes": 9005
+    },
+    "PrefabDef": {
+      "file": "by_type/PrefabDef.json",
+      "count": 12,
+      "bytes": 7886
+    },
+    "PrisonerInteractionModeDef": {
+      "file": "by_type/PrisonerInteractionModeDef.json",
+      "count": 5,
+      "bytes": 2299
+    },
+    "QuestScriptDef": {
+      "file": "by_type/QuestScriptDef.json",
+      "count": 23,
+      "bytes": 67665
+    },
+    "RaidStrategyDef": {
+      "file": "by_type/RaidStrategyDef.json",
+      "count": 9,
+      "bytes": 10767
+    },
+    "RecipeDef": {
+      "file": "by_type/RecipeDef.json",
+      "count": 80,
+      "bytes": 118253
+    },
+    "RecordDef": {
+      "file": "by_type/RecordDef.json",
+      "count": 67,
+      "bytes": 22639
+    },
+    "RenderSkipFlagDef": {
+      "file": "by_type/RenderSkipFlagDef.json",
+      "count": 6,
+      "bytes": 1167
+    },
+    "ResearchProjectDef": {
+      "file": "by_type/ResearchProjectDef.json",
+      "count": 77,
+      "bytes": 86763
+    },
+    "ResearchProjectTagDef": {
+      "file": "by_type/ResearchProjectTagDef.json",
+      "count": 5,
+      "bytes": 1204
+    },
+    "ResearchTabDef": {
+      "file": "by_type/ResearchTabDef.json",
+      "count": 1,
+      "bytes": 472
+    },
+    "ReservationLayerDef": {
+      "file": "by_type/ReservationLayerDef.json",
+      "count": 3,
+      "bytes": 682
+    },
+    "RitualOutcomeEffectDef": {
+      "file": "by_type/RitualOutcomeEffectDef.json",
+      "count": 1,
+      "bytes": 2547
+    },
+    "RitualVisualEffectDef": {
+      "file": "by_type/RitualVisualEffectDef.json",
+      "count": 1,
+      "bytes": 842
+    },
+    "RiverDef": {
+      "file": "by_type/RiverDef.json",
+      "count": 4,
+      "bytes": 2165
+    },
+    "RoadDef": {
+      "file": "by_type/RoadDef.json",
+      "count": 5,
+      "bytes": 10939
+    },
+    "RoadPathingDef": {
+      "file": "by_type/RoadPathingDef.json",
+      "count": 2,
+      "bytes": 430
+    },
+    "RoadWorldLayerDef": {
+      "file": "by_type/RoadWorldLayerDef.json",
+      "count": 5,
+      "bytes": 1387
+    },
+    "RoofDef": {
+      "file": "by_type/RoofDef.json",
+      "count": 3,
+      "bytes": 1115
+    },
+    "RoomRoleDef": {
+      "file": "by_type/RoomRoleDef.json",
+      "count": 15,
+      "bytes": 4825
+    },
+    "RoomStatDef": {
+      "file": "by_type/RoomStatDef.json",
+      "count": 11,
+      "bytes": 8505
+    },
+    "RuleDef": {
+      "file": "by_type/RuleDef.json",
+      "count": 87,
+      "bytes": 31693
+    },
+    "RulePackDef": {
+      "file": "by_type/RulePackDef.json",
+      "count": 151,
+      "bytes": 226802
+    },
+    "ScatterableDef": {
+      "file": "by_type/ScatterableDef.json",
+      "count": 6,
+      "bytes": 2330
+    },
+    "ScenPartDef": {
+      "file": "by_type/ScenPartDef.json",
+      "count": 32,
+      "bytes": 12959
+    },
+    "ScenarioDef": {
+      "file": "by_type/ScenarioDef.json",
+      "count": 5,
+      "bytes": 20921
+    },
+    "ShaderTypeDef": {
+      "file": "by_type/ShaderTypeDef.json",
+      "count": 71,
+      "bytes": 17550
+    },
+    "ShipJobDef": {
+      "file": "by_type/ShipJobDef.json",
+      "count": 7,
+      "bytes": 1653
+    },
+    "SitePartDef": {
+      "file": "by_type/SitePartDef.json",
+      "count": 12,
+      "bytes": 10522
+    },
+    "SketchResolverDef": {
+      "file": "by_type/SketchResolverDef.json",
+      "count": 12,
+      "bytes": 3460
+    },
+    "SkillDef": {
+      "file": "by_type/SkillDef.json",
+      "count": 12,
+      "bytes": 10773
+    },
+    "SongDef": {
+      "file": "by_type/SongDef.json",
+      "count": 42,
+      "bytes": 12667
+    },
+    "SoundDef": {
+      "file": "by_type/SoundDef.json",
+      "count": 596,
+      "bytes": 444774
+    },
+    "SpecialThingFilterDef": {
+      "file": "by_type/SpecialThingFilterDef.json",
+      "count": 38,
+      "bytes": 19367
+    },
+    "StatCategoryDef": {
+      "file": "by_type/StatCategoryDef.json",
+      "count": 36,
+      "bytes": 8813
+    },
+    "StatDef": {
+      "file": "by_type/StatDef.json",
+      "count": 169,
+      "bytes": 145785
+    },
+    "StorytellerDef": {
+      "file": "by_type/StorytellerDef.json",
+      "count": 4,
+      "bytes": 37972
+    },
+    "StuffAppearanceDef": {
+      "file": "by_type/StuffAppearanceDef.json",
+      "count": 4,
+      "bytes": 854
+    },
+    "StuffCategoryDef": {
+      "file": "by_type/StuffCategoryDef.json",
+      "count": 5,
+      "bytes": 2045
+    },
+    "StyleItemCategoryDef": {
+      "file": "by_type/StyleItemCategoryDef.json",
+      "count": 10,
+      "bytes": 2215
+    },
+    "SubcameraDef": {
+      "file": "by_type/SubcameraDef.json",
+      "count": 1,
+      "bytes": 342
+    },
+    "SurgeryOutcomeEffectDef": {
+      "file": "by_type/SurgeryOutcomeEffectDef.json",
+      "count": 2,
+      "bytes": 5503
+    },
+    "TaleDef": {
+      "file": "by_type/TaleDef.json",
+      "count": 87,
+      "bytes": 159412
+    },
+    "TattooDef": {
+      "file": "by_type/TattooDef.json",
+      "count": 2,
+      "bytes": 921
+    },
+    "TerrainAffordanceDef": {
+      "file": "by_type/TerrainAffordanceDef.json",
+      "count": 11,
+      "bytes": 3417
+    },
+    "TerrainDef": {
+      "file": "by_type/TerrainDef.json",
+      "count": 46,
+      "bytes": 64176
+    },
+    "TerrainTemplateDef": {
+      "file": "by_type/TerrainTemplateDef.json",
+      "count": 1,
+      "bytes": 1040
+    },
+    "ThingCategoryDef": {
+      "file": "by_type/ThingCategoryDef.json",
+      "count": 74,
+      "bytes": 19885
+    },
+    "ThingDef": {
+      "file": "by_type/ThingDef.json",
+      "count": 797,
+      "bytes": 1926606
+    },
+    "ThingSetMakerDef": {
+      "file": "by_type/ThingSetMakerDef.json",
+      "count": 17,
+      "bytes": 33879
+    },
+    "ThinkTreeDef": {
+      "file": "by_type/ThinkTreeDef.json",
+      "count": 26,
+      "bytes": 83673
+    },
+    "ThoughtDef": {
+      "file": "by_type/ThoughtDef.json",
+      "count": 281,
+      "bytes": 188247
+    },
+    "TileMutatorDef": {
+      "file": "by_type/TileMutatorDef.json",
+      "count": 5,
+      "bytes": 2008
+    },
+    "TimeAssignmentDef": {
+      "file": "by_type/TimeAssignmentDef.json",
+      "count": 4,
+      "bytes": 1241
+    },
+    "TipSetDef": {
+      "file": "by_type/TipSetDef.json",
+      "count": 1,
+      "bytes": 10418
+    },
+    "ToolCapacityDef": {
+      "file": "by_type/ToolCapacityDef.json",
+      "count": 10,
+      "bytes": 2147
+    },
+    "TraderKindDef": {
+      "file": "by_type/TraderKindDef.json",
+      "count": 16,
+      "bytes": 67773
+    },
+    "TrainabilityDef": {
+      "file": "by_type/TrainabilityDef.json",
+      "count": 3,
+      "bytes": 829
+    },
+    "TrainableDef": {
+      "file": "by_type/TrainableDef.json",
+      "count": 5,
+      "bytes": 2971
+    },
+    "TraitDef": {
+      "file": "by_type/TraitDef.json",
+      "count": 43,
+      "bytes": 35118
+    },
+    "TransferableSorterDef": {
+      "file": "by_type/TransferableSorterDef.json",
+      "count": 7,
+      "bytes": 2104
+    },
+    "WeaponClassDef": {
+      "file": "by_type/WeaponClassDef.json",
+      "count": 10,
+      "bytes": 2211
+    },
+    "WeatherDef": {
+      "file": "by_type/WeatherDef.json",
+      "count": 9,
+      "bytes": 18116
+    },
+    "WorkGiverDef": {
+      "file": "by_type/WorkGiverDef.json",
+      "count": 105,
+      "bytes": 52638
+    },
+    "WorkGiverEquivalenceGroupDef": {
+      "file": "by_type/WorkGiverEquivalenceGroupDef.json",
+      "count": 3,
+      "bytes": 829
+    },
+    "WorkTypeDef": {
+      "file": "by_type/WorkTypeDef.json",
+      "count": 20,
+      "bytes": 11386
+    },
+    "WorldGenStepDef": {
+      "file": "by_type/WorldGenStepDef.json",
+      "count": 10,
+      "bytes": 2997
+    },
+    "WorldObjectDef": {
+      "file": "by_type/WorldObjectDef.json",
+      "count": 15,
+      "bytes": 12634
+    }
+  }
+}

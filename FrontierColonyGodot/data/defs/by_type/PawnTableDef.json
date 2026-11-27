@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "def_type": "PawnTableDef",
+  "count": 5,
+  "defs": {
+    "Animals": {
+      "defName": "Animals",
+      "workerClass": "PawnTable_Animals",
+      "columns": [
+        "LabelWithIcon",
+        "Gender",
+        "Age",
+        "LifeStage",
+        "Pregnant",
+        "GapTiny",
+        "GapTiny",
+        "FollowDrafted",
+        "FollowFieldwork",
+        "GapTiny",
+        "Master",
+        "MentalState",
+        "Bond",
+        "Sterile",
+        "Slaughter",
+        "MedicalCare",
+        "ReleaseAnimalToWild",
+        "GapTiny",
+        "AllowedAreaWide",
+        "RemainingSpace"
+      ],
+      "_meta": {
+        "defType": "PawnTableDef",
+        "sourceFile": "Defs/Misc/PawnTableDefs/PawnTables.xml"
+      }
+    },
+    "Assign": {
+      "defName": "Assign",
+      "workerClass": "PawnTable_PlayerPawns",
+      "columns": [
+        "LabelShortWithIcon",
+        "HostilityResponse",
+        "MedicalCare",
+        "GapTiny",
+        "Outfit",
+        "GapTiny",
+        "FoodRestriction",
+        "GapTiny",
+        "DrugPolicy",
+        "GapTiny",
+        "Reading",
+        "GapTiny",
+        "Carry",
+        "RemainingSpace"
+      ],
+      "_meta": {
+        "defType": "PawnTableDef",
+        "sourceFile": "Defs/Misc/PawnTableDefs/PawnTables.xml"
+      }
+    },
+    "Restrict": {
+      "defName": "Restrict",
+      "workerClass": "PawnTable_PlayerPawnsTimetable",
+      "columns": [
+        "LabelShortWithIcon",
+        "CopyPasteTimetable",
+        "Timetable",
+        "GapTiny",
+        "AllowedArea",
+        "RemainingSpace"
+      ],
+      "_meta": {
+        "defType": "PawnTableDef",
+        "sourceFile": "Defs/Misc/PawnTableDefs/PawnTables.xml"
+      }
+    },
+    "Wildlife": {
+      "defName": "Wildlife",
+      "workerClass": "PawnTable_Wildlife",
+      "columns": [
+        "LabelWithIcon",
+        "Gender",
+        "GapTiny",
+        "LifeStage",
+        "GapTiny",
+        "GapTiny",
+        "Hunt",
+        "ManhunterOnDamageChance",
+        "Tame",
+        "ManhunterOnTameFailChance",
+        "Predator",
+        "MentalState",
+        "Info",
+        "RemainingSpace"
+      ],
+      "minWidth": 0,
+      "_meta": {
+        "defType": "PawnTableDef",
+        "sourceFile": "Defs/Misc/PawnTableDefs/PawnTables.xml"
+      }
+    },
+    "Work": {
+      "defName": "Work",
+      "workerClass": "PawnTable_PlayerPawns",
+      "columns": [
+        "LabelWithIcon",
+        "Faction",
+        "CopyPasteWorkPriorities",
+        "RemainingSpace"
+      ],
+      "_meta": {
+        "defType": "PawnTableDef",
+        "sourceFile": "Defs/Misc/PawnTableDefs/PawnTables.xml"
+      }
+    }
+  }
+}

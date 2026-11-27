@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "def_type": "BodyPartTagDef",
+  "count": 25,
+  "defs": {
+    "BloodFiltrationKidney": {
+      "defName": "BloodFiltrationKidney",
+      "vital": true,
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "BloodFiltrationLiver": {
+      "defName": "BloodFiltrationLiver",
+      "vital": true,
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "BloodFiltrationSource": {
+      "defName": "BloodFiltrationSource",
+      "vital": true,
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "BloodPumpingSource": {
+      "defName": "BloodPumpingSource",
+      "vital": true,
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "BreathingPathway": {
+      "defName": "BreathingPathway",
+      "vital": true,
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "BreathingSource": {
+      "defName": "BreathingSource",
+      "vital": true,
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "BreathingSourceCage": {
+      "defName": "BreathingSourceCage",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "ConsciousnessSource": {
+      "defName": "ConsciousnessSource",
+      "vital": true,
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "EatingPathway": {
+      "defName": "EatingPathway",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "EatingSource": {
+      "defName": "EatingSource",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "HearingSource": {
+      "defName": "HearingSource",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "ManipulationLimbCore": {
+      "defName": "ManipulationLimbCore",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "ManipulationLimbDigit": {
+      "defName": "ManipulationLimbDigit",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "ManipulationLimbSegment": {
+      "defName": "ManipulationLimbSegment",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "MetabolismSource": {
+      "defName": "MetabolismSource",
+      "vital": true,
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "Mirrored": {
+      "defName": "Mirrored",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "MovingLimbCore": {
+      "defName": "MovingLimbCore",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "MovingLimbDigit": {
+      "defName": "MovingLimbDigit",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "MovingLimbSegment": {
+      "defName": "MovingLimbSegment",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "Pelvis": {
+      "defName": "Pelvis",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "SightSource": {
+      "defName": "SightSource",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "Spine": {
+      "defName": "Spine",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "TalkingPathway": {
+      "defName": "TalkingPathway",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "TalkingSource": {
+      "defName": "TalkingSource",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    },
+    "Tongue": {
+      "defName": "Tongue",
+      "_meta": {
+        "defType": "BodyPartTagDef",
+        "sourceFile": "Defs/Misc/BodyPartTagDefs/BodyPartTagDefs.xml"
+      }
+    }
+  }
+}

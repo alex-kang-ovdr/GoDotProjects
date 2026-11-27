@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "def_type": "GoodwillSituationDef",
+  "count": 3,
+  "defs": {
+    "AttackingSettlement": {
+      "defName": "AttackingSettlement",
+      "label": "attacking settlement",
+      "workerClass": "GoodwillSituationWorker_AttackingSettlement",
+      "_meta": {
+        "defType": "GoodwillSituationDef",
+        "sourceFile": "Defs/Goodwill/GoodwillSituations_Misc.xml"
+      }
+    },
+    "NaturalEnemy": {
+      "defName": "NaturalEnemy",
+      "label": "natural enemy",
+      "workerClass": "GoodwillSituationWorker_NaturalEnemy",
+      "_meta": {
+        "defType": "GoodwillSituationDef",
+        "sourceFile": "Defs/Goodwill/GoodwillSituations_Misc.xml"
+      }
+    },
+    "PermanentEnemy": {
+      "defName": "PermanentEnemy",
+      "label": "permanently hostile",
+      "workerClass": "GoodwillSituationWorker_PermanentEnemy",
+      "_meta": {
+        "defType": "GoodwillSituationDef",
+        "sourceFile": "Defs/Goodwill/GoodwillSituations_Misc.xml"
+      }
+    }
+  }
+}

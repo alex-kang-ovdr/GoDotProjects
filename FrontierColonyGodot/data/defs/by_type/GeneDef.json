@@ -1,0 +1,795 @@
+{
+  "schema_version": 1,
+  "def_type": "GeneDef",
+  "count": 27,
+  "defs": {
+    "Hair_Blonde": {
+      "label": "blonde hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_Blonde",
+      "hairColorOverride": [
+        237,
+        202,
+        156
+      ],
+      "selectionWeightFactorDarkSkin": 0,
+      "displayOrderInCategory": 50,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_BrightRed": {
+      "label": "red hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_BrightRed",
+      "hairColorOverride": [
+        191,
+        86,
+        86
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 190,
+      "selectionWeightCultist": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_DarkBlack": {
+      "label": "dark-black hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_DarkBlack",
+      "hairColorOverride": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "selectionWeight": 1.5,
+      "displayOrderInCategory": 120,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_DarkBrown": {
+      "label": "brown hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_DarkBrown",
+      "hairColorOverride": [
+        90,
+        58,
+        32
+      ],
+      "displayOrderInCategory": 80,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_DarkReddish": {
+      "label": "dark-reddish hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_DarkReddish",
+      "hairColorOverride": [
+        0.25,
+        0.2,
+        0.15
+      ],
+      "selectionWeight": 1.5,
+      "displayOrderInCategory": 100,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_DarkSaturatedReddish": {
+      "label": "dark-brown hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_DarkSaturatedReddish",
+      "hairColorOverride": [
+        56,
+        36,
+        18
+      ],
+      "selectionWeight": 1.5,
+      "displayOrderInCategory": 90,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_Gray": {
+      "label": "gray hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_Gray",
+      "hairColorOverride": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "selectionWeight": 0.02,
+      "displayOrderInCategory": 10,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_InkBlack": {
+      "label": "ink-black hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_InkBlack",
+      "hairColorOverride": [
+        25,
+        25,
+        25
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 130,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_LightBlue": {
+      "label": "blue hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_LightBlue",
+      "hairColorOverride": [
+        34,
+        63,
+        227
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 140,
+      "selectionWeightCultist": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_LightGreen": {
+      "label": "green hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_LightGreen",
+      "hairColorOverride": [
+        72,
+        201,
+        40
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 160,
+      "selectionWeightCultist": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_LightOrange": {
+      "label": "orange hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_LightOrange",
+      "hairColorOverride": [
+        189,
+        133,
+        49
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 70,
+      "selectionWeightCultist": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_LightPurple": {
+      "label": "purple hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_LightPurple",
+      "hairColorOverride": [
+        227,
+        115,
+        255
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 180,
+      "selectionWeightCultist": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_LightTeal": {
+      "label": "teal hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_LightTeal",
+      "hairColorOverride": [
+        52,
+        191,
+        182
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 150,
+      "selectionWeightCultist": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_MidBlack": {
+      "label": "mid-black hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_MidBlack",
+      "hairColorOverride": [
+        0.31,
+        0.28,
+        0.26
+      ],
+      "selectionWeight": 1.5,
+      "displayOrderInCategory": 110,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_Pink": {
+      "label": "pink hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_Pink",
+      "hairColorOverride": [
+        191,
+        86,
+        149
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 170,
+      "selectionWeightCultist": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_ReddishBrown": {
+      "label": "reddish-brown hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_ReddishBrown",
+      "hairColorOverride": [
+        132,
+        83,
+        47
+      ],
+      "displayOrderInCategory": 75,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_SandyBlonde": {
+      "label": "sandy-blonde hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0.12,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_SandyBlonde",
+      "hairColorOverride": [
+        193,
+        146,
+        85
+      ],
+      "selectionWeightFactorDarkSkin": 0,
+      "displayOrderInCategory": 60,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Hair_SnowWhite": {
+      "label": "snow-white hair",
+      "description": "Carriers of this gene have a particular hair color. With multiple hair color genes, one is randomly selected.",
+      "biostatCpx": 0,
+      "endogeneCategory": "HairColor",
+      "iconPath": "UI/Icons/Genes/Gene_HairColor",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Hair",
+      "randomBrightnessFactor": 0,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "HairColor"
+      ],
+      "defName": "Hair_SnowWhite",
+      "hairColorOverride": [
+        250,
+        250,
+        250
+      ],
+      "selectionWeight": 0.05,
+      "displayOrderInCategory": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneHairColorBase"
+        ]
+      }
+    },
+    "Skin_Melanin1": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0.2,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin1",
+      "skinColorBase": [
+        242,
+        237,
+        224
+      ],
+      "minMelanin": 0,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    },
+    "Skin_Melanin2": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0.5,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin2",
+      "skinColorBase": [
+        255,
+        239,
+        213
+      ],
+      "minMelanin": 0.1,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    },
+    "Skin_Melanin3": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0.5,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin3",
+      "skinColorBase": [
+        255,
+        239,
+        201
+      ],
+      "minMelanin": 0.25,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    },
+    "Skin_Melanin4": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0.5,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin4",
+      "skinColorBase": [
+        255,
+        239,
+        189
+      ],
+      "minMelanin": 0.45,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    },
+    "Skin_Melanin5": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin5",
+      "skinColorBase": [
+        249,
+        219,
+        165
+      ],
+      "minMelanin": 0.58,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    },
+    "Skin_Melanin6": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin6",
+      "skinColorBase": [
+        242,
+        199,
+        140
+      ],
+      "minMelanin": 0.63,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    },
+    "Skin_Melanin7": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin7",
+      "skinColorBase": [
+        228,
+        158,
+        90
+      ],
+      "minMelanin": 0.75,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    },
+    "Skin_Melanin8": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0.5,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin8",
+      "skinColorBase": [
+        130,
+        91,
+        48
+      ],
+      "minMelanin": 0.83,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    },
+    "Skin_Melanin9": {
+      "label": "skin color",
+      "description": "Carriers of this gene have a particular skin color. With multiple skin color genes, one is randomly selected.",
+      "selectionWeight": 0.2,
+      "biostatCpx": 0,
+      "endogeneCategory": "Melanin",
+      "iconPath": "UI/Icons/Genes/Gene_SkinColorOverride",
+      "canGenerateInGeneSet": false,
+      "displayCategory": "Cosmetic_Skin",
+      "displayOrderInCategory": 20,
+      "passOnDirectly": false,
+      "exclusionTags": [
+        "SkinColor"
+      ],
+      "defName": "Skin_Melanin9",
+      "skinColorBase": [
+        99,
+        70,
+        36
+      ],
+      "minMelanin": 0.9,
+      "_meta": {
+        "defType": "GeneDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml",
+        "parentChain": [
+          "GeneSkinColorMelanin"
+        ]
+      }
+    }
+  }
+}

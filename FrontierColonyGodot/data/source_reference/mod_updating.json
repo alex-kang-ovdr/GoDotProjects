@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "source_file": "C:/Temp/R_world/ModUpdating.txt",
+  "bytes": 17464,
+  "lines": 404,
+  "sha256": "54a3d37389aa25c27ab217c277be876e07b20c0972eb88576f6f0d218d6f6322",
+  "sections": [
+    {
+      "title": "CHANGELOG",
+      "startLine": 1,
+      "endLine": 63,
+      "text": "1.0 -> 1.1\n-------------------\n\n- Backstory categories reorganized to be more meaningful.\n-- \"Civil\" backstory category renamed to \"Offworld\"\n-- \"Raider\" renamed to \"Pirate\".\n-- \"Outlander\" category added.\n-- \"Slave\", \"Traveler\", and \"Trader\" categories removed.\n- Backstory references to 'hiveworld' changed to 'urbworld'.\n\n- CellRect.GetIterator() is now deprecated, use CellRect.GetEnumerable() instead (foreach)\n- Refactored Toils_LayDown.GroundRestEffectiveness -> StatDefOf.BedRestEffectiveness.valueIfMissing\n- Arresting chance is a stat now, StatDefOf.ArrestSuccessChance\n- All stats were reordered in the UI\n\n- Filth acceptance rules were changed\n-- TerrainDef.acceptTerrainSourceFilth is gone, it has been replaced with TerrainDef.filthAcceptanceMask\n--- The acceptance mask lets you define more specific rules for which filth your terrain will be accepting\n--- We divide filth into these categories: Terrain, Natural and Unnatural (FilthSourceFlags enum)\n--- Every TerrainDef can decide which categories it will accept by combining the enum values using the | operator. In XML the flags can be assigned like list items.\n-- FilthProperties got the placementMask field, this is the counterpart to TerrainDef.filthAcceptanceMask\n-- It is possible to specify additional placementMask flags at runtime, we do this for pawn filth which additionally sets the Natural (for wild animals) or Unnatural (for all other pawns) flag.\n\n- AltitudeLayer.Conduits was added for conduits\n-- All conduits should use this layer instead FloorEmplacement\n\n- Debug output attributes HasDebugOutputAttribute, CategoryAttribute and ModeRestrictionPlay have been deprecated\n-- The functionality has been merged into DebugOutputAttribute, use its fields instead of the other attributes.\n\n- Collapsed SculptingSpeed, SmeltingSpeed, SmithingSpeed and TailorSpeed to UnskilledLaborSpeed\n- Renamed UnskilledLaborSpeed -> GeneralLaborSpeed\n\n- Parties and marriages were generalized to gatherings\n-- PartyUtility -> GatheringsUtility, JoyGiver.TryGiveJobInPartyArea->JoyGiver.TryGiveJobInGatheringArea\n-- JobGiver_EatInPartyArea->JobGiver_EatInGatheringArea, ThinkNode_ConditionalInPartyArea->ThinkNode_ConditionalInGatheringArea, JobGiver_GetJoyInPartyArea->JobGiver_GetJoyInGatheringArea, JobGiver_WanderInPartyArea->JobGiver_WanderInGatheringArea\n\n- Backstory categories(List<string>) have been replaced with filters(BackstoryCategoryFilter), the old fields are still available and will be loaded into the new format, but they may be removed in the future.\n-- FactionDef.backstoryCategories -> FactionDef.backstoryFilters\n-- PawnKindDef.backstoryCategories -> PawnKindDef.backstoryFilters\n\n- Rotated turret tops to point to the right, making them consistent and interchangeable with weapon art\n\n- Renamed PoisonSpreader -> Defoliator\n- Renamed PoisonSpreaderShipPart -> DefoliatorShipPart\n\n- Jobs are now instantiated by using JobMaker.MakeJob() instead of new Job()\n\n- Added ModMetaData.packageId - a unique identifier by which other mods and the game will refer to a mod. Refer to \"MOD METADATA\" section for more info.\n\n- Added Mod Requirements - a unified way for mod creators to specify how their content interacts with other mods. Following new fields are now a part of ModMetaData:\n-- modDependencies\n-- incompatibleWith\n-- loadBefore\n-- loadAfter\n- Refer to \"MOD METADATA\" section for more info.\n\n- Recommended mod Preview image aspect ratio changed to 2.468:1, it takes less space on info screen. All preview images will be automatically fit into this space.\n- Added LoadFolders.xml that allows to have different sets of folders to load content from per each game version. More in 'LOAD FOLDERS XML' section."
+    },
+    {
+      "title": "MOD FILE STRUCTURE",
+      "startLine": 64,
+      "endLine": 205,
+      "text": "Mods are located in the 'Mods/' folder relative to your RimWorld install folder. Such as:\n\n-RimWorld/\n  -Mods/\n    -YourMod/\n\nMods can have very different inner structure depending on what they do and what version(s) of the game they support.\nBut every mod must define an 'About' sub-folder, that contains an 'About.xml' file:\n\n-YourMod/\n  -About/\n    -About.xml\n\n'About.xml' is the place to define all meta-data(name, packageId, description, dependencies etc.) for your mod. This file is vital for the game to be able to load your mod.\nYou can learn more about writing 'About.xml' in 'MOD METADATA' section.\n\nAbout folder also allows you to place a preview image for your mod:\n\n-YourMod/\n  -About/\n    -Preview.png\n\nThis image will show up on your mod's info page in game. It can be any size, but recommended aspect ratio is 2.468:1.\n\n------------------------\n-------Mod content------\n------------------------\n\nMod content structure is defined by some combination of these sub-folders:\n\nDefs/       - If your mod adds new XML definitions (ThingDef, PawnKindDef, JobDef etc.), this is the place for them.\n              There's no strict rules on naming or folder layout for Defs, but generally it's best to keep it consistent with the base game:\n                -Defs/\n                  -RecipeDefs/\n                    -Recipes_Production.xml\n                  -Bodies/\n                    -BodyParts_Humanoid.xml\n                  -SoundDefs/\n                    -YourModNewSoundDefs.xml\n\nTextures/   - Your mod's graphic content.\n\nSounds/     - Your mod's audio content.\n\nPatches/    - Modifications to other mod's XML or Defs via PatchOperations API.\n\nLanguages/  - Custom translation keys. Some cases when you'd to define them:\n\n                A) You're making a C# mod and want to add translatable keyed strings to use in your code. Example structure:\n                   -Languages/\n                     -English/\n                       -Keyed/\n                         -Keys.xml(can use any name)\n\n                B) Translating Defs, for example:\n                   -Languages/\n                     -Non-English/\n                       -DefInjected/\n                         -SkillDef/\n                           -Skills.xml\n\n                C) Randomly generating names from your own dictionary.\n                   -Languages/\n                     -English/\n                       -Strings/\n                         -NameBanks/\n                           -X.txt\n                   Where X.txt can be a .txt file with any name, containing a word on each line.\n\n              Make sure you use UTF-8 encoding when saving language files, or special characters won't show up properly in-game.\n\nSource/ and Assemblies/ - If you're making a C# mod, you'll want to have your C# project(s) in the 'Source' folder and compile the resulting class libraries(*.dll) into the 'Assemblies' folder.\n                          Your folder structure will look something like this:\n\n                          -Assemblies/\n                            -ProjectNameA.dll\n                            -ProjectNameB.dll\n                          -Source/\n                            -ProjectNameA/\n                              -SolutionNameA.sln\n                              -...\n                            -ProjectNameB/\n                              -SolutionNameB.sln\n                              -...\n\n\nIt is important to know that when the game is scanning for your mod's content, it goes through a list of load folders. You don't have to put all your mod's content in the root directory.\nEach of load folders can hold its own content structure, like this:\n\n-YourMod/\n  -Common/\n    -Patches/\n      -ReplaceTreeTextures.xml\n    -Textures/\n      -...\n  -1.5/\n    -Patches/\n      -ReplaceTreeTextures_1_5_Specific.xml\n    -Textures/\n      -...\n\nThis allows you to have different sets of content per each game version but also share content between versions if needed.\nList of load folders can be defined per each game version in LoadFolders.xml (you can learn more about writing 'LoadFolders.xml' in 'MOD LOAD FOLDERS' section).\n\n\nComplete mod folder structure example:\n\n-YourMod/\n  -About/\n    -About.xml\n    -Preview.png\n  -Assemblies/\n    -ProjectName.dll\n  -Source/\n    -ProjectName.sln\n    -...\n  -Common/\n    -Patches/\n      -ReplaceTreeTextures.xml\n    -Defs/\n      -\n    -Textures/\n      -...\n    -Sounds/\n      -...\n  -1.1/\n    -Patches/\n      -ReplaceTreeTextures_1_1_Specific.xml\n      -...\n    -Textures/\n      -...\n  -1.5/\n    -Patches/\n      -ReplaceTreeTextures_1_5_Specific.xml\n      -...\n    -Textures/\n      -..."
+    },
+    {
+      "title": "SUPPORTING MULTIPLE GAME VERSIONS",
+      "startLine": 206,
+      "endLine": 214,
+      "text": "Before loading content for your mod, the game will first check if there is LoadFolders.xml defined, that has a list of folders for current version.\nIf not defined, the game will try to fallback to previous version or whatever available.\n\nTo learn more on how to setup multi-version support, refer to this page: https://docs.google.com/document/d/1_DmcLpIvHIQ5AxVLYrn9_iwkOqArlgcWcyE_6RSDG6M"
+    },
+    {
+      "title": "MOD METADATA",
+      "startLine": 215,
+      "endLine": 404,
+      "text": "Each mod must include an \"About.xml\" file located in mod's \"About\" folder(So the full path is \"About/About.xml\").\nAbout.xml defines a single ModMetaData structure, containing following fields:\n\n-------------------------------------------------------------------------------------------------------------\n- <name> (string, required)\n  A mod name of your choosing. It's best to keep it descriptive and short.\n-------------------------------------------------------------------------------------------------------------\n- <author> (string, optional) \n  Your name/nickname. This may help people find your other content or recognize you. If this field is not specified, game will use \"Anonymous\".\n-------------------------------------------------------------------------------------------------------------\n- <packageId> (string, required)\n  A unique identifier by which other mods and the game will refer to a mod.\n  <packageId> must follow a specific format:\n     * Alphanumeric characters and dot only.\n     * No spaces.\n     * At least one dot.\n     * No repeated dots in a row, or starting or ending with a dot.\n     * 60 characters or less.\n     * Cannot contain word \"Ludeon\".\n   \n  Examples: \n  <packageId>AuthorName.ModName</packageId>\n  <packageId>AuthorName.ModSeriesName.ModName</packageId>.\n\n  For backwards compatibility, if no packageId is defined, it will be auto-generated from \"Author\" and \"Name\" fields.\n  Game won't load two mods with the same packageId. The only exception is if one of them is a workshop mod and the other one is local, then you can have both of them installed and one of them active.\n-------------------------------------------------------------------------------------------------------------\n- <description> (string, optional)\n  Anything you think player needs to know about your mod.\n  Avoid using the <size> tag, this is not currently supported and may render a part of your description invisible.\n-------------------------------------------------------------------------------------------------------------\n- <url> (string, optional)\n  Example: https://rimworldgame.com/\n-------------------------------------------------------------------------------------------------------------\n- <supportedVersions> (list, required)\n  A list of game versions mod is compatible with. Entries must be in \"X.Y\" format, where X is major version and Y is minor version.\n\n  Examples:\n    <supportedVersions>\n        <li>1.0</li>\n        <li>1.1</li>\n    </supportedVersions>\n\n    <supportedVersions>\n        <li>1.0</li>\n    </supportedVersions>\n-------------------------------------------------------------------------------------------------------------\n- <modDependencies> (list, optional)\n  A list of mods that have to be installed and active in order for your mod to function.\n  This allows player to easily view and resolve dependencies on the mod info page.\n  Consists of:\n     * packageId(required)\n     * displayName(required)    - A player-facing name of the required mod.\n     * downloadUrl              - A page where player can get this mod. \n     * steamWorkshopUrl         - This is preferred over downloadUrl in the Steam version of the game.\n\n  Either downloadUrl or steamWorkshopUrl has to be specified, if one is not specified the other one is used automatically.\n\n  Example:\n    <modDependencies>\n      <li>\n        <packageId>ModderName.ModSeries.ModName</packageId>\n        <displayName>ModName</displayName>\n        <steamWorkshopUrl>steam://url/CommunityFilePage/123456789</steamWorkshopUrl>\n      </li>\n      <li>\n        <packageId>ModderName.ModSeries.OtherModName</packageId>\n        <displayName>Other Mod Name</displayName>\n        <downloadUrl>https://moddername.com/modname</downloadUrl>\n      </li>\n    </modDependencies>\n-------------------------------------------------------------------------------------------------------------\n- <incompatibleWith> (list, optional)\n  A list of mod packageIds that cannot be active at the same time as your mod. They still can be installed, but not active.\n\n  Example:\n    <incompatibleWith>\n      <li>Ludeon.Rimworld.Royalty</li>\n      <li>ModderName.ModSeries.ModName</li>\n    </incompatibleWith>\n-------------------------------------------------------------------------------------------------------------\n- <loadBefore> (list, optional)\n  A list of mod packageIds that this mod must precede in load order to work correctly. Player can use Auto-sort button to resolve these automatically.\n\n  Example:\n    <loadBefore>\n      <li>ModderName.ModSeries.ModName</li>\n    </loadBefore>\n-------------------------------------------------------------------------------------------------------------\n- <loadAfter> (list, optional)\n  A list of mod packageIds that this mod must be after in load order to work correctly. Player can use Auto-sort button to resolve these automatically.\n\n  Example:\n    <loadAfter>\n      <li>ModderName.ModSeries.ModName</li>\n    </loadAfter>\n-------------------------------------------------------------------------------------------------------------\n\nFull example of About.xml:\n\n<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<ModMetaData>\n  <name>Cargo Pod Mimics</name>\n  <author>Randy</author>\n  <packageId>Randy.Essential.CargoPodMimics</packageId>\n  <description>A must-have mod to keep you on the edge of your seat.</description>\n  <url>https://www.randyrandom.org/</url>\n  <supportedVersions>\n    <li>1.0</li>\n    <li>1.1</li>\n  </supportedVersions>\n  <modDependencies>\n    <li>\n      <packageId>Randy.Essential.Tornados</packageId>\n      <displayName>Return Tornados</displayName>\n      <steamWorkshopUrl>steam://url/CommunityFilePage/123456789</steamWorkshopUrl>\n    </li>\n    <li>\n      <packageId>Randy.Essential.MoreBoomrats</packageId>\n      <displayName>More Manhunter Boomrats</displayName>\n      <downloadUrl>https://www.randyrandom.org/boomrats</downloadUrl>\n    </li>\n  </modDependencies>\n  <loadBefore>\n    <li>Randy.Essential.Zzztt</li>\n  </loadBefore>\n  <loadAfter>\n    <li>Randy.Essential.MoreBoomrats</li>\n    <li>Randy.Essential.Tornados</li>\n  </loadAfter>\n  <incompatibleWith>\n    <li>Phoebe.PeacefulExperience</li>\n  </incompatibleWith>\n</ModMetaData>\n\n-------------------------------------------------------------------------------------------------------------\n\nYou can add custom fields to About.xml that aren't present in the game's code but may be parsed by other means.\nTo avoid getting errors about these fields when game is loaded, you can use IgnoreIfNoMatchingField XML attribute like so:\n\n<customData IgnoreIfNoMatchingField=\"True\"></customData>\n\n-------------------------------------------------------------------------------------------------------------\n\n----------------------------------------\n------ Versioned About.xml fields ------\n----------------------------------------\n\nA number of About.xml fields have a versioned counterpart to allow you to override data on a game version-specific basis. This is a full list of them:\n\n  description       -> descriptionsByVersion\n  modDependencies   -> modDependenciesByVersion\n  incompatibleWith  -> incompatibleWithByVersion\n  loadBefore        -> loadBeforeByVersion\n  loadAfter         -> loadAfterByVersion\n\nThe syntax is similar to LoadFolders:\n\n  <descriptionsByVersion>\n    <v1.1>Some description that will appear only for 1.1.</v1.1>\n    <v1.2>Some description that will appear only for 1.2.</v1.2>\n  </descriptionsByVersion>\n\n  <modDependenciesByVersion>\n    <v1.1>\n      <li>\n        <packageId>modder.firstmod</packageId>\n        <displayName>First Mod</displayName>\n        <downloadUrl>google.com</downloadUrl>\n      </li>\n    </v1.1>\n    <v1.2>\n      <li>\n        <packageId>modder.firstmod</packageId>\n        <displayName>First Mod</displayName>\n        <downloadUrl>google.com</downloadUrl>\n      </li>\n      <li>\n        <packageId>modder.secondmod</packageId>\n        <displayName>Second Mod</displayName>\n        <downloadUrl>google.com</downloadUrl>\n      </li>\n    </v1.2>\n  </modDependenciesByVersion>\n\nIf there's a versioned field with data defined for the current version, it will override the base field's value. Otherwise, the base field will stay the same."
+    }
+  ],
+  "aboutXmlSchema": [
+    {
+      "tag": "name",
+      "spec": "string, required",
+      "line": 223
+    },
+    {
+      "tag": "author",
+      "spec": "string, optional",
+      "line": 226
+    },
+    {
+      "tag": "packageId",
+      "spec": "string, required",
+      "line": 229
+    },
+    {
+      "tag": "description",
+      "spec": "string, optional",
+      "line": 246
+    },
+    {
+      "tag": "url",
+      "spec": "string, optional",
+      "line": 250
+    },
+    {
+      "tag": "supportedVersions",
+      "spec": "list, required",
+      "line": 253
+    },
+    {
+      "tag": "modDependencies",
+      "spec": "list, optional",
+      "line": 266
+    },
+    {
+      "tag": "incompatibleWith",
+      "spec": "list, optional",
+      "line": 291
+    },
+    {
+      "tag": "loadBefore",
+      "spec": "list, optional",
+      "line": 300
+    },
+    {
+      "tag": "loadAfter",
+      "spec": "list, optional",
+      "line": 308
+    }
+  ],
+  "versionedAboutFields": {
+    "description": "descriptionsByVersion",
+    "modDependencies": "modDependenciesByVersion",
+    "incompatibleWith": "incompatibleWithByVersion",
+    "loadBefore": "loadBeforeByVersion",
+    "loadAfter": "loadAfterByVersion"
+  },
+  "renamesAndMigrations": [
+    {
+      "from": "1.0",
+      "to": "1.1",
+      "context": "1.0 -> 1.1"
+    },
+    {
+      "from": "Toils_LayDown.GroundRestEffectiveness",
+      "to": "StatDefOf.BedRestEffectiveness.valueIfMissing",
+      "context": "- Refactored Toils_LayDown.GroundRestEffectiveness -> StatDefOf.BedRestEffectiveness.valueIfMissing"
+    },
+    {
+      "from": "UnskilledLaborSpeed",
+      "to": "GeneralLaborSpeed",
+      "context": "- Renamed UnskilledLaborSpeed -> GeneralLaborSpeed"
+    },
+    {
+      "from": "PartyUtility",
+      "to": "GatheringsUtility",
+      "context": "-- PartyUtility -> GatheringsUtility, JoyGiver.TryGiveJobInPartyArea->JoyGiver.TryGiveJobInGatheringArea"
+    },
+    {
+      "from": "JoyGiver.TryGiveJobInPartyArea",
+      "to": "JoyGiver.TryGiveJobInGatheringArea",
+      "context": "-- PartyUtility -> GatheringsUtility, JoyGiver.TryGiveJobInPartyArea->JoyGiver.TryGiveJobInGatheringArea"
+    },
+    {
+      "from": "JobGiver_EatInPartyArea",
+      "to": "JobGiver_EatInGatheringArea",
+      "context": "-- JobGiver_EatInPartyArea->JobGiver_EatInGatheringArea, ThinkNode_ConditionalInPartyArea->ThinkNode_ConditionalInGatheringArea, JobGiver_GetJoyInPartyArea->JobGiver_GetJoyInGatheringArea, JobGiver_WanderInPartyArea->JobGiver_WanderInGatheringArea"
+    },
+    {
+      "from": "ThinkNode_ConditionalInPartyArea",
+      "to": "ThinkNode_ConditionalInGatheringArea",
+      "context": "-- JobGiver_EatInPartyArea->JobGiver_EatInGatheringArea, ThinkNode_ConditionalInPartyArea->ThinkNode_ConditionalInGatheringArea, JobGiver_GetJoyInPartyArea->JobGiver_GetJoyInGatheringArea, JobGiver_WanderInPartyArea->JobGiver_WanderInGatheringArea"
+    },
+    {
+      "from": "JobGiver_GetJoyInPartyArea",
+      "to": "JobGiver_GetJoyInGatheringArea",
+      "context": "-- JobGiver_EatInPartyArea->JobGiver_EatInGatheringArea, ThinkNode_ConditionalInPartyArea->ThinkNode_ConditionalInGatheringArea, JobGiver_GetJoyInPartyArea->JobGiver_GetJoyInGatheringArea, JobGiver_WanderInPartyArea->JobGiver_WanderInGatheringArea"
+    },
+    {
+      "from": "JobGiver_WanderInPartyArea",
+      "to": "JobGiver_WanderInGatheringArea",
+      "context": "-- JobGiver_EatInPartyArea->JobGiver_EatInGatheringArea, ThinkNode_ConditionalInPartyArea->ThinkNode_ConditionalInGatheringArea, JobGiver_GetJoyInPartyArea->JobGiver_GetJoyInGatheringArea, JobGiver_WanderInPartyArea->JobGiver_WanderInGatheringArea"
+    },
+    {
+      "from": "FactionDef.backstoryCategories",
+      "to": "FactionDef.backstoryFilters",
+      "context": "-- FactionDef.backstoryCategories -> FactionDef.backstoryFilters"
+    },
+    {
+      "from": "PawnKindDef.backstoryCategories",
+      "to": "PawnKindDef.backstoryFilters",
+      "context": "-- PawnKindDef.backstoryCategories -> PawnKindDef.backstoryFilters"
+    },
+    {
+      "from": "PoisonSpreader",
+      "to": "Defoliator",
+      "context": "- Renamed PoisonSpreader -> Defoliator"
+    },
+    {
+      "from": "PoisonSpreaderShipPart",
+      "to": "DefoliatorShipPart",
+      "context": "- Renamed PoisonSpreaderShipPart -> DefoliatorShipPart"
+    },
+    {
+      "from": "description",
+      "to": "descriptionsByVersion",
+      "context": "description       -> descriptionsByVersion"
+    },
+    {
+      "from": "modDependencies",
+      "to": "modDependenciesByVersion",
+      "context": "modDependencies   -> modDependenciesByVersion"
+    },
+    {
+      "from": "incompatibleWith",
+      "to": "incompatibleWithByVersion",
+      "context": "incompatibleWith  -> incompatibleWithByVersion"
+    },
+    {
+      "from": "loadBefore",
+      "to": "loadBeforeByVersion",
+      "context": "loadBefore        -> loadBeforeByVersion"
+    },
+    {
+      "from": "loadAfter",
+      "to": "loadAfterByVersion",
+      "context": "loadAfter         -> loadAfterByVersion"
+    }
+  ]
+}

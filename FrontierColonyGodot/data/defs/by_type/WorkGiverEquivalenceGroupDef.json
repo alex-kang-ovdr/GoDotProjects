@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "def_type": "WorkGiverEquivalenceGroupDef",
+  "count": 3,
+  "defs": {
+    "AssistInConstruction": {
+      "defName": "AssistInConstruction",
+      "_meta": {
+        "defType": "WorkGiverEquivalenceGroupDef",
+        "sourceFile": "Defs/Misc/WorkGiverEquivalenceGroupDef/WorkGiverEquivalenceGroup.xml"
+      }
+    },
+    "FeedPatientAnimals": {
+      "defName": "FeedPatientAnimals",
+      "_meta": {
+        "defType": "WorkGiverEquivalenceGroupDef",
+        "sourceFile": "Defs/Misc/WorkGiverEquivalenceGroupDef/WorkGiverEquivalenceGroup.xml"
+      }
+    },
+    "ReleasePrisoner": {
+      "defName": "ReleasePrisoner",
+      "_meta": {
+        "defType": "WorkGiverEquivalenceGroupDef",
+        "sourceFile": "Defs/Misc/WorkGiverEquivalenceGroupDef/WorkGiverEquivalenceGroup.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,975 @@
+{
+  "schema_version": 1,
+  "def_type": "WeatherDef",
+  "count": 9,
+  "defs": {
+    "Clear": {
+      "defName": "Clear",
+      "label": "clear",
+      "description": "A clear day. No penalties or modifiers.",
+      "repeatable": true,
+      "favorability": "Good",
+      "perceivePriority": 0,
+      "ambientSounds": [
+        "Ambient_Wind_Clear"
+      ],
+      "skyColorsDay": {
+        "sky": [
+          1,
+          1,
+          1
+        ],
+        "shadow": [
+          0.718,
+          0.745,
+          0.757
+        ],
+        "overlay": [
+          1,
+          1,
+          1
+        ],
+        "saturation": 1.25
+      },
+      "skyColorsDusk": {
+        "sky": [
+          0.858,
+          0.65,
+          0.423
+        ],
+        "shadow": [
+          0.955,
+          0.886,
+          0.914
+        ],
+        "overlay": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "saturation": 1.25
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.482,
+          0.603,
+          0.682
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 1.25
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.482,
+          0.603,
+          0.682
+        ],
+        "shadow": [
+          0.85,
+          0.85,
+          0.85
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 1.25
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml"
+      }
+    },
+    "DryThunderstorm": {
+      "defName": "DryThunderstorm",
+      "label": "dry thunderstorm",
+      "isBad": false,
+      "description": "Dry thunderstorms are dangerous because the lightning can start fires and there is no rain to put them out.",
+      "temperatureRange": {
+        "min": 0,
+        "max": 999
+      },
+      "windSpeedFactor": 1.5,
+      "windSpeedOffset": 1.25,
+      "favorability": "VeryBad",
+      "perceivePriority": 2,
+      "ambientSounds": [
+        "Ambient_Wind_Storm"
+      ],
+      "durationRange": {
+        "min": 15000,
+        "max": 40000
+      },
+      "eventMakers": [
+        {
+          "averageInterval": 1200,
+          "eventClass": "WeatherEvent_LightningFlash"
+        },
+        {
+          "averageInterval": 1200,
+          "eventClass": "WeatherEvent_LightningStrike"
+        }
+      ],
+      "skyColorsDay": {
+        "sky": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.7,
+          0.7,
+          0.7
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsDusk": {
+        "sky": [
+          1,
+          1,
+          1
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml"
+      }
+    },
+    "Fog": {
+      "defName": "Fog",
+      "label": "fog",
+      "isBad": true,
+      "description": "Fog reduces the accuracy of ranged weapons.",
+      "windSpeedFactor": 0.5,
+      "accuracyMultiplier": 0.5,
+      "favorability": "Neutral",
+      "perceivePriority": 1,
+      "ambientSounds": [
+        "Ambient_Wind_Fog"
+      ],
+      "overlayClasses": [
+        "WeatherOverlay_Fog"
+      ],
+      "commonalityRainfallFactor": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1300,
+            1
+          ]
+        ]
+      },
+      "skyColorsDay": {
+        "sky": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.7,
+          0.7,
+          0.7
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsDusk": {
+        "sky": [
+          1,
+          1,
+          1
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml"
+      }
+    },
+    "FoggyRain": {
+      "defName": "FoggyRain",
+      "label": "foggy rain",
+      "isBad": true,
+      "description": "Reduces accuracy and movement speed.",
+      "temperatureRange": {
+        "min": 0,
+        "max": 999
+      },
+      "windSpeedFactor": 1.5,
+      "favorability": "Neutral",
+      "perceivePriority": 1,
+      "weatherThought": "SoakingWet",
+      "accuracyMultiplier": 0.5,
+      "rainRate": 1,
+      "moveSpeedMultiplier": 0.9,
+      "ambientSounds": [
+        "Ambient_Wind_Fog",
+        "Ambient_Rain"
+      ],
+      "overlayClasses": [
+        "WeatherOverlay_Fog",
+        "WeatherOverlay_Rain"
+      ],
+      "commonalityRainfallFactor": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1300,
+            1
+          ]
+        ]
+      },
+      "skyColorsDay": {
+        "sky": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.7,
+          0.7,
+          0.7
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsDusk": {
+        "sky": [
+          1,
+          1,
+          1
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml"
+      }
+    },
+    "Rain": {
+      "defName": "Rain",
+      "label": "rain",
+      "description": "Rain reduces the accuracy of ranged weapons, extinguishes fire, and slows people down.",
+      "temperatureRange": {
+        "min": 0,
+        "max": 100
+      },
+      "windSpeedFactor": 1.5,
+      "accuracyMultiplier": 0.8,
+      "favorability": "Neutral",
+      "perceivePriority": 1,
+      "weatherThought": "SoakingWet",
+      "rainRate": 1,
+      "moveSpeedMultiplier": 0.9,
+      "ambientSounds": [
+        "Ambient_Rain"
+      ],
+      "overlayClasses": [
+        "WeatherOverlay_Rain"
+      ],
+      "commonalityRainfallFactor": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1300,
+            1
+          ],
+          [
+            4000,
+            3.0
+          ]
+        ]
+      },
+      "skyColorsDay": {
+        "sky": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.7,
+          0.7,
+          0.7
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsDusk": {
+        "sky": [
+          1,
+          1,
+          1
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml"
+      }
+    },
+    "RainyThunderstorm": {
+      "defName": "RainyThunderstorm",
+      "label": "rainy thunderstorm",
+      "isBad": true,
+      "description": "The lightning will start fires, but the rain will put it out. The rain also reduces movement speed and shooting accuracy.",
+      "temperatureRange": {
+        "min": 0,
+        "max": 999
+      },
+      "windSpeedFactor": 1.5,
+      "windSpeedOffset": 1.25,
+      "favorability": "Bad",
+      "perceivePriority": 2,
+      "weatherThought": "SoakingWet",
+      "accuracyMultiplier": 0.8,
+      "rainRate": 1,
+      "moveSpeedMultiplier": 0.8,
+      "ambientSounds": [
+        "Ambient_Wind_Storm",
+        "Ambient_Rain"
+      ],
+      "durationRange": {
+        "min": 15000,
+        "max": 40000
+      },
+      "eventMakers": [
+        {
+          "averageInterval": 1200,
+          "eventClass": "WeatherEvent_LightningFlash"
+        },
+        {
+          "averageInterval": 1200,
+          "eventClass": "WeatherEvent_LightningStrike"
+        }
+      ],
+      "overlayClasses": [
+        "WeatherOverlay_Rain"
+      ],
+      "commonalityRainfallFactor": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1300,
+            1
+          ],
+          [
+            4000,
+            2.0
+          ]
+        ]
+      },
+      "skyColorsDay": {
+        "sky": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.7,
+          0.7,
+          0.7
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsDusk": {
+        "sky": [
+          1,
+          1,
+          1
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml"
+      }
+    },
+    "SnowGentle": {
+      "defName": "SnowGentle",
+      "label": "gentle snow",
+      "description": "Snow reduces the accuracy of ranged weapons, extinguishes fire, and slows people down.",
+      "temperatureRange": {
+        "min": -999,
+        "max": -0.5
+      },
+      "snowRate": 0.8,
+      "windSpeedFactor": 1.5,
+      "accuracyMultiplier": 0.8,
+      "favorability": "Neutral",
+      "perceivePriority": 1,
+      "rainRate": 1,
+      "commonalityRainfallFactor": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            300,
+            0.5
+          ],
+          [
+            1300,
+            1
+          ]
+        ]
+      },
+      "ambientSounds": [
+        "Ambient_Wind_Clear"
+      ],
+      "overlayClasses": [
+        "WeatherOverlay_SnowGentle"
+      ],
+      "skyColorsDay": {
+        "sky": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.7,
+          0.7,
+          0.7
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsDusk": {
+        "sky": [
+          1,
+          1,
+          1
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml"
+      }
+    },
+    "SnowHard": {
+      "defName": "SnowHard",
+      "label": "hard snow",
+      "description": "Snow reduces the accuracy of ranged weapons, extinguishes fire, and slows people down.",
+      "temperatureRange": {
+        "min": -999,
+        "max": -0.5
+      },
+      "snowRate": 1.2,
+      "windSpeedFactor": 1.5,
+      "accuracyMultiplier": 0.8,
+      "favorability": "Neutral",
+      "perceivePriority": 1,
+      "rainRate": 1,
+      "moveSpeedMultiplier": 0.8,
+      "commonalityRainfallFactor": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            300,
+            0.5
+          ],
+          [
+            1300,
+            1
+          ]
+        ]
+      },
+      "ambientSounds": [
+        "Ambient_Wind_Storm"
+      ],
+      "overlayClasses": [
+        "WeatherOverlay_SnowHard"
+      ],
+      "skyColorsDay": {
+        "sky": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.7,
+          0.7,
+          0.7
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsDusk": {
+        "sky": [
+          1,
+          1,
+          1
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.35,
+          0.4,
+          0.45
+        ],
+        "shadow": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "overlay": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "saturation": 0.9
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml"
+      }
+    },
+    "Underground": {
+      "defName": "Underground",
+      "label": "underground",
+      "description": "There is no weather underground.",
+      "repeatable": true,
+      "favorability": "Good",
+      "perceivePriority": 0,
+      "skyColorsDay": {
+        "sky": [
+          0.3,
+          0.4,
+          0.4
+        ],
+        "shadow": [
+          0.85,
+          0.85,
+          0.85
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 1.25
+      },
+      "skyColorsDusk": {
+        "sky": [
+          0.3,
+          0.4,
+          0.4
+        ],
+        "shadow": [
+          0.85,
+          0.85,
+          0.85
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 1.25
+      },
+      "skyColorsNightEdge": {
+        "sky": [
+          0.3,
+          0.4,
+          0.4
+        ],
+        "shadow": [
+          0.85,
+          0.85,
+          0.85
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 1.25
+      },
+      "skyColorsNightMid": {
+        "sky": [
+          0.3,
+          0.4,
+          0.4
+        ],
+        "shadow": [
+          0.85,
+          0.85,
+          0.85
+        ],
+        "overlay": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "saturation": 1.25
+      },
+      "_meta": {
+        "defType": "WeatherDef",
+        "sourceFile": "Defs/WeatherDefs/Weathers.xml",
+        "name": "Weather_Underground"
+      }
+    }
+  }
+}

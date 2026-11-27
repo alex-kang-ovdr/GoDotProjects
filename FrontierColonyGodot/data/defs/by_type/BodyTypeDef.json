@@ -1,0 +1,1804 @@
+{
+  "schema_version": 1,
+  "def_type": "BodyTypeDef",
+  "count": 5,
+  "defs": {
+    "Fat": {
+      "defName": "Fat",
+      "headOffset": [
+        0.09,
+        0.34
+      ],
+      "bodyNakedGraphicPath": "Things/Pawn/Humanlike/Bodies/Naked_Fat",
+      "bodyDessicatedGraphicPath": "Things/Pawn/Humanlike/Bodies/Dessicated/Dessicated_Male",
+      "bodyGraphicScale": [
+        1.5,
+        1
+      ],
+      "woundAnchors": [
+        {
+          "rotation": "South",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.12
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftLeg",
+          "offset": [
+            0.19,
+            0,
+            -0.27
+          ],
+          "range": 0.25,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightLeg",
+          "offset": [
+            -0.19,
+            0,
+            -0.27
+          ],
+          "range": 0.25,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftShoulder",
+          "offset": [
+            0.25,
+            0,
+            0.05
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightShoulder",
+          "offset": [
+            -0.25,
+            0,
+            0.05
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.2,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            -0.095,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            0.095,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.2,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.12
+          ],
+          "range": 0.35,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftShoulder",
+          "offset": [
+            0,
+            0,
+            0.15
+          ],
+          "range": 0.3,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "LeftLeg",
+          "offset": [
+            0,
+            0,
+            -0.4
+          ],
+          "range": 0.2,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightShoulder",
+          "offset": [
+            0,
+            0,
+            0.15
+          ],
+          "range": 0.3,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "RightLeg",
+          "offset": [
+            0,
+            0,
+            -0.4
+          ],
+          "range": 0.2,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            0.18,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            -0.18,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            -0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "attachPoints": [
+        {
+          "offset": "(-.35, 0, .2)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.35, 0, .2)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.4, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.4, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "attachPointsDessicated": [
+        {
+          "offset": "(-.3, 0, .16)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.3, 0, .16)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.15, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.15, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "_meta": {
+        "defType": "BodyTypeDef",
+        "sourceFile": "Defs/Misc/BodyTypeDefs/BodyTypes.xml"
+      }
+    },
+    "Female": {
+      "defName": "Female",
+      "headOffset": [
+        0.1,
+        0.34
+      ],
+      "bodyNakedGraphicPath": "Things/Pawn/Humanlike/Bodies/Naked_Female",
+      "bodyDessicatedGraphicPath": "Things/Pawn/Humanlike/Bodies/Dessicated/Dessicated_Thin",
+      "bodyGraphicScale": [
+        1,
+        1
+      ],
+      "woundAnchors": [
+        {
+          "rotation": "South",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.06
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftLeg",
+          "offset": [
+            0.12,
+            0,
+            -0.34
+          ],
+          "range": 0.125,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightLeg",
+          "offset": [
+            -0.12,
+            0,
+            -0.34
+          ],
+          "range": 0.125,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftShoulder",
+          "offset": [
+            0.12,
+            0,
+            0.01
+          ],
+          "range": 0.125,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightShoulder",
+          "offset": [
+            -0.12,
+            0,
+            0.01
+          ],
+          "range": 0.125,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.18,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            -0.095,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            0.095,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.2,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.13
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftShoulder",
+          "offset": [
+            -0.05,
+            0,
+            0.1
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "LeftLeg",
+          "offset": [
+            -0.05,
+            0,
+            -0.35
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightShoulder",
+          "offset": [
+            0.05,
+            0,
+            0.1
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "RightLeg",
+          "offset": [
+            0.05,
+            0,
+            -0.35
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            0.135,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            -0.135,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            -0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "attachPoints": [
+        {
+          "offset": "(-.2, 0, .05)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.2, 0, .05)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.2, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.2, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "attachPointsDessicated": [
+        {
+          "offset": "(-.2, 0, .05)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.2, 0, .05)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.1, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.1, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "_meta": {
+        "defType": "BodyTypeDef",
+        "sourceFile": "Defs/Misc/BodyTypeDefs/BodyTypes.xml"
+      }
+    },
+    "Hulk": {
+      "defName": "Hulk",
+      "headOffset": [
+        0.1,
+        0.34
+      ],
+      "bodyNakedGraphicPath": "Things/Pawn/Humanlike/Bodies/Naked_Hulk",
+      "bodyDessicatedGraphicPath": "Things/Pawn/Humanlike/Bodies/Dessicated/Dessicated_Male",
+      "bodyGraphicScale": [
+        1,
+        1.25
+      ],
+      "woundAnchors": [
+        {
+          "rotation": "South",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.12
+          ],
+          "range": 0.33,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftLeg",
+          "offset": [
+            0.2,
+            0,
+            -0.45
+          ],
+          "range": 0.2,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightLeg",
+          "offset": [
+            -0.2,
+            0,
+            -0.45
+          ],
+          "range": 0.2,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftShoulder",
+          "offset": [
+            0.35,
+            0,
+            0.025
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightShoulder",
+          "offset": [
+            -0.35,
+            0,
+            0.025
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.2,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            -0.095,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            0.095,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.21,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.12
+          ],
+          "range": 0.35,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftShoulder",
+          "offset": [
+            -0.075,
+            0,
+            0.125
+          ],
+          "range": 0.2,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "LeftLeg",
+          "offset": [
+            -0.15,
+            0,
+            -0.475
+          ],
+          "range": 0.22,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightShoulder",
+          "offset": [
+            0.075,
+            0,
+            0.125
+          ],
+          "range": 0.2,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "RightLeg",
+          "offset": [
+            0.15,
+            0,
+            -0.475
+          ],
+          "range": 0.22,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            0.175,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            -0.175,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            -0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "attachPoints": [
+        {
+          "offset": "(-.32, 0, .2)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.32, 0, .2)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.2, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.2, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "_meta": {
+        "defType": "BodyTypeDef",
+        "sourceFile": "Defs/Misc/BodyTypeDefs/BodyTypes.xml"
+      }
+    },
+    "Male": {
+      "defName": "Male",
+      "headOffset": [
+        0.04,
+        0.34
+      ],
+      "bodyNakedGraphicPath": "Things/Pawn/Humanlike/Bodies/Naked_Male",
+      "bodyDessicatedGraphicPath": "Things/Pawn/Humanlike/Bodies/Dessicated/Dessicated_Male",
+      "bodyGraphicScale": [
+        1,
+        0.9
+      ],
+      "woundAnchors": [
+        {
+          "rotation": "South",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.1
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftLeg",
+          "offset": [
+            0.12,
+            0,
+            -0.325
+          ],
+          "range": 0.125,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightLeg",
+          "offset": [
+            -0.12,
+            0,
+            -0.325
+          ],
+          "range": 0.125,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftShoulder",
+          "offset": [
+            0.22,
+            0,
+            0
+          ],
+          "range": 0.15,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightShoulder",
+          "offset": [
+            -0.22,
+            0,
+            0
+          ],
+          "range": 0.15,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.15,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            -0.095,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            0.095,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.2,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.13
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftShoulder",
+          "offset": [
+            -0.05,
+            0,
+            0.1
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "LeftLeg",
+          "offset": [
+            -0.05,
+            0,
+            -0.3
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightShoulder",
+          "offset": [
+            0.05,
+            0,
+            0.1
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "RightLeg",
+          "offset": [
+            0.05,
+            0,
+            -0.3
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            -0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            0.15,
+            0,
+            0.16
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            -0.15,
+            0,
+            0.16
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "attachPoints": [
+        {
+          "offset": "(-.3, 0, .1)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.3, 0, .1)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.2, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.2, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "attachPointsDessicated": [
+        {
+          "offset": "(-.3, 0, .1)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.3, 0, .1)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.1, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.1, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "_meta": {
+        "defType": "BodyTypeDef",
+        "sourceFile": "Defs/Misc/BodyTypeDefs/BodyTypes.xml"
+      }
+    },
+    "Thin": {
+      "defName": "Thin",
+      "headOffset": [
+        0.09,
+        0.34
+      ],
+      "bodyNakedGraphicPath": "Things/Pawn/Humanlike/Bodies/Naked_Thin",
+      "bodyDessicatedGraphicPath": "Things/Pawn/Humanlike/Bodies/Dessicated/Dessicated_Thin",
+      "bodyGraphicScale": [
+        0.6,
+        1
+      ],
+      "woundAnchors": [
+        {
+          "rotation": "South",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.15
+          ],
+          "range": 0.15,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftLeg",
+          "offset": [
+            0.075,
+            0,
+            -0.375
+          ],
+          "range": 0.1,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightLeg",
+          "offset": [
+            -0.075,
+            0,
+            -0.375
+          ],
+          "range": 0.1,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftShoulder",
+          "offset": [
+            0.1,
+            0,
+            0.05
+          ],
+          "range": 0.075,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightShoulder",
+          "offset": [
+            -0.1,
+            0,
+            0.05
+          ],
+          "range": 0.075,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.18,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            -0.092,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "South",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            0.092,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "FullHead",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "range": 0.2,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "group": "Torso",
+          "offset": [
+            0,
+            0,
+            -0.13
+          ],
+          "range": 0.2,
+          "debugColor": [
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftShoulder",
+          "offset": [
+            -0.05,
+            0,
+            0.1
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "LeftLeg",
+          "offset": [
+            -0.05,
+            0,
+            -0.3
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightShoulder",
+          "offset": [
+            0.05,
+            0,
+            0.1
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "RightLeg",
+          "offset": [
+            0.05,
+            0,
+            -0.3
+          ],
+          "range": 0.15,
+          "canMirror": false,
+          "debugColor": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "offset": [
+            0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "East",
+          "tag": "RightEye",
+          "canMirror": false,
+          "narrowCrown": true,
+          "offset": [
+            0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            -0.1,
+            0,
+            0.18
+          ],
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "rotation": "West",
+          "tag": "LeftEye",
+          "canMirror": false,
+          "offset": [
+            -0.1,
+            0,
+            0.18
+          ],
+          "narrowCrown": true,
+          "range": 0,
+          "layer": "Head",
+          "debugColor": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "attachPoints": [
+        {
+          "offset": "(-.15, 0, 0)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.15, 0, 0)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.1, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.1, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "attachPointsDessicated": [
+        {
+          "offset": "(-.15, 0, 0)",
+          "type": "PlatformRestraint0"
+        },
+        {
+          "offset": "(.15, 0, 0)",
+          "type": "PlatformRestraint1"
+        },
+        {
+          "offset": "(.1, 0, -.5)",
+          "type": "PlatformRestraint2"
+        },
+        {
+          "offset": "(-.1, 0, -.5)",
+          "type": "PlatformRestraint3"
+        }
+      ],
+      "_meta": {
+        "defType": "BodyTypeDef",
+        "sourceFile": "Defs/Misc/BodyTypeDefs/BodyTypes.xml"
+      }
+    }
+  }
+}

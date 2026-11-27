@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "def_type": "GraphicStateDef",
+  "count": 2,
+  "defs": {
+    "Stationary": {
+      "defName": "Stationary",
+      "_meta": {
+        "defType": "GraphicStateDef",
+        "sourceFile": "Defs/GraphicStateDefs/GraphicStates.xml"
+      }
+    },
+    "Swimming": {
+      "defName": "Swimming",
+      "_meta": {
+        "defType": "GraphicStateDef",
+        "sourceFile": "Defs/GraphicStateDefs/GraphicStates.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "def_type": "IssueDef",
+  "count": 12,
+  "defs": {
+    "Cannibalism": {
+      "defName": "Cannibalism",
+      "label": "cannibalism",
+      "iconPath": "UI/Issues/Cannibalism",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Cannibalism.xml"
+      }
+    },
+    "Corpses": {
+      "defName": "Corpses",
+      "label": "corpses",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Corpses.xml"
+      }
+    },
+    "Execution": {
+      "defName": "Execution",
+      "label": "execution",
+      "iconPath": "UI/Issues/Execution",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_PrisonerExecution.xml"
+      }
+    },
+    "InsectMeat": {
+      "defName": "InsectMeat",
+      "label": "insect meat",
+      "iconPath": "UI/Issues/InsectMeat",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_InsectMeat.xml"
+      }
+    },
+    "Lovin": {
+      "defName": "Lovin",
+      "label": "physical love",
+      "iconPath": "UI/Issues/PhysicalLove",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "MarriageName": {
+      "defName": "MarriageName",
+      "label": "marriage name",
+      "iconPath": "UI/Issues/MarriageName",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_MarriageName.xml"
+      }
+    },
+    "NutrientPasteEating": {
+      "defName": "NutrientPasteEating",
+      "label": "eating nutrient paste",
+      "iconPath": "UI/Issues/EatingNutrientPaste",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_AteNutrientPaste.xml"
+      }
+    },
+    "OrganUse": {
+      "defName": "OrganUse",
+      "label": "organ use",
+      "iconPath": "UI/Issues/OrganUse",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_OrganUse.xml"
+      }
+    },
+    "Ritual": {
+      "defName": "Ritual",
+      "label": "ritual",
+      "allowMultiplePrecepts": true,
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Ritual.xml"
+      }
+    },
+    "SlaveTrading": {
+      "defName": "SlaveTrading",
+      "label": "slave trading",
+      "iconPath": "UI/Issues/SlaveTrading",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Slavery.xml"
+      }
+    },
+    "SpouseCount_Female": {
+      "defName": "SpouseCount_Female",
+      "label": "Women's spouses",
+      "iconPath": "UI/Issues/SpouseCountFemale",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_SpouseCount.xml"
+      }
+    },
+    "SpouseCount_Male": {
+      "defName": "SpouseCount_Male",
+      "label": "Men's spouses",
+      "iconPath": "UI/Issues/SpouseCountMale",
+      "_meta": {
+        "defType": "IssueDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_SpouseCount.xml"
+      }
+    }
+  }
+}

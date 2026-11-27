@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "def_type": "InspirationDef",
+  "count": 8,
+  "defs": {
+    "Frenzy_Go": {
+      "defName": "Frenzy_Go",
+      "label": "go frenzy",
+      "allowedOnDownedPawns": false,
+      "baseDurationDays": 8,
+      "beginLetter": "[PAWN_pronoun] will move faster for the next 8 days.",
+      "beginLetterDef": "PositiveEvent",
+      "endMessage": "{0} is no longer inspired (go frenzy).",
+      "baseInspectLine": "Inspired: Go frenzy",
+      "statFactors": {
+        "MoveSpeed": 1.4
+      },
+      "requiredCapacities": [
+        "Moving"
+      ],
+      "_meta": {
+        "defType": "InspirationDef",
+        "sourceFile": "Defs/InspirationDefs/Inspirations.xml"
+      }
+    },
+    "Frenzy_Shoot": {
+      "defName": "Frenzy_Shoot",
+      "label": "shoot frenzy",
+      "baseDurationDays": 8,
+      "beginLetter": "[PAWN_pronoun] will shoot more accurately for the next 8 days.",
+      "beginLetterDef": "PositiveEvent",
+      "endMessage": "{0} is no longer inspired (shoot frenzy).",
+      "baseInspectLine": "Inspired: Shoot frenzy",
+      "minAge": 8,
+      "requiredNonDisabledStats": [
+        "ShootingAccuracyPawn"
+      ],
+      "statOffsets": {
+        "ShootingAccuracyPawn": 8
+      },
+      "associatedSkills": [
+        "Shooting"
+      ],
+      "_meta": {
+        "defType": "InspirationDef",
+        "sourceFile": "Defs/InspirationDefs/Inspirations.xml"
+      }
+    },
+    "Frenzy_Work": {
+      "defName": "Frenzy_Work",
+      "label": "work frenzy",
+      "baseDurationDays": 8,
+      "beginLetter": "[PAWN_pronoun] will work faster for the next 8 days.",
+      "beginLetterDef": "PositiveEvent",
+      "endMessage": "{0} is no longer inspired (work frenzy).",
+      "baseInspectLine": "Inspired: Work frenzy",
+      "requiredNonDisabledWorkTags": "AllWork",
+      "minAge": 10,
+      "statFactors": {
+        "WorkSpeedGlobal": 1.8
+      },
+      "_meta": {
+        "defType": "InspirationDef",
+        "sourceFile": "Defs/InspirationDefs/Inspirations.xml"
+      }
+    },
+    "Inspired_Creativity": {
+      "defName": "Inspired_Creativity",
+      "label": "inspired creativity",
+      "baseDurationDays": 8,
+      "beginLetter": "The next item, art, or furniture [PAWN_pronoun] creates will be two quality levels higher than it would otherwise be. This even allows the creation of legendary items.\\n\\nThe inspiration will end after 8 days, or when the creation is completed.",
+      "beginLetterDef": "PositiveEvent",
+      "endMessage": "{0} is no longer inspired (inspired creativity).",
+      "baseInspectLine": "Inspired: Inspired creativity",
+      "minAge": 13,
+      "requiredAnyNonDisabledWorkType": [
+        "Art",
+        "Smithing",
+        "Construction",
+        "Tailoring"
+      ],
+      "associatedSkills": [
+        "Artistic"
+      ],
+      "requiredAnySkill": {
+        "Construction": 3,
+        "Artistic": 3,
+        "Crafting": 3
+      },
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "InspirationDef",
+        "sourceFile": "Defs/InspirationDefs/Inspirations.xml"
+      }
+    },
+    "Inspired_Recruitment": {
+      "defName": "Inspired_Recruitment",
+      "label": "inspired recruitment",
+      "baseDurationDays": 8,
+      "beginLetter": "[PAWN_pronoun] will successfully recruit the next prisoner regardless of difficulty or resistance, as long as they are not unwaveringly loyal.\\n\\nThe inspiration will end after 8 days, or when the prisoner is recruited.",
+      "beginLetterDef": "PositiveEvent",
+      "endMessage": "{0} is no longer inspired (inspired recruitment).",
+      "baseInspectLine": "Inspired: Inspired recruitment",
+      "minAge": 10,
+      "requiredNonDisabledStats": [
+        "NegotiationAbility"
+      ],
+      "requiredNonDisabledWorkTypes": [
+        "Warden"
+      ],
+      "requiredSkills": {
+        "Social": 3
+      },
+      "associatedSkills": [
+        "Social"
+      ],
+      "requiredCapacities": [
+        "Talking"
+      ],
+      "_meta": {
+        "defType": "InspirationDef",
+        "sourceFile": "Defs/InspirationDefs/Inspirations.xml"
+      }
+    },
+    "Inspired_Surgery": {
+      "defName": "Inspired_Surgery",
+      "label": "inspired surgery",
+      "baseDurationDays": 8,
+      "beginLetter": "The next time [PAWN_pronoun] performs a surgery, [PAWN_possessive] chance of success will be doubled. A small minimum chance of failure still applies.\\n\\nThe inspiration will end after 8 days, or when the surgery is performed.",
+      "beginLetterDef": "PositiveEvent",
+      "endMessage": "{0} is no longer inspired (inspired surgery).",
+      "baseInspectLine": "Inspired: Inspired surgery",
+      "minAge": 13,
+      "requiredNonDisabledStats": [
+        "MedicalSurgerySuccessChance"
+      ],
+      "requiredNonDisabledWorkTypes": [
+        "Doctor"
+      ],
+      "requiredSkills": {
+        "Medicine": 3
+      },
+      "associatedSkills": [
+        "Medicine"
+      ],
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "InspirationDef",
+        "sourceFile": "Defs/InspirationDefs/Inspirations.xml"
+      }
+    },
+    "Inspired_Taming": {
+      "defName": "Inspired_Taming",
+      "label": "inspired taming",
+      "baseDurationDays": 8,
+      "beginLetter": "[PAWN_pronoun] will successfully tame the next animal regardless of difficulty.\\n\\nThe inspiration will end after 8 days, or when an animal was tamed.",
+      "beginLetterDef": "PositiveEvent",
+      "endMessage": "{0} is no longer inspired (inspired taming).",
+      "baseInspectLine": "Inspired: Inspired taming",
+      "requiredNonDisabledStats": [
+        "TameAnimalChance"
+      ],
+      "requiredNonDisabledWorkTypes": [
+        "Handling"
+      ],
+      "requiredSkills": {
+        "Animals": 3
+      },
+      "associatedSkills": [
+        "Animals"
+      ],
+      "requiredCapacities": [
+        "Talking"
+      ],
+      "_meta": {
+        "defType": "InspirationDef",
+        "sourceFile": "Defs/InspirationDefs/Inspirations.xml"
+      }
+    },
+    "Inspired_Trade": {
+      "defName": "Inspired_Trade",
+      "label": "inspired trade",
+      "baseDurationDays": 8,
+      "beginLetter": "[PAWN_pronoun] will get a significant trade price bonus when closing [PAWN_possessive] next trade deal.\\n\\nThe inspiration will expire after 8 days, or when the deal is done.",
+      "beginLetterDef": "PositiveEvent",
+      "endMessage": "{0} is no longer inspired (inspired trade).",
+      "baseInspectLine": "Inspired: Inspired trade",
+      "minAge": 6,
+      "requiredNonDisabledStats": [
+        "TradePriceImprovement"
+      ],
+      "requiredSkills": {
+        "Social": 3
+      },
+      "associatedSkills": [
+        "Social"
+      ],
+      "statOffsets": {
+        "TradePriceImprovement": 0.18
+      },
+      "_meta": {
+        "defType": "InspirationDef",
+        "sourceFile": "Defs/InspirationDefs/Inspirations.xml"
+      }
+    }
+  }
+}

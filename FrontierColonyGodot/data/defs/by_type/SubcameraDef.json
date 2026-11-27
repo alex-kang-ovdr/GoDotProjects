@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "def_type": "SubcameraDef",
+  "count": 1,
+  "defs": {
+    "WaterDepth": {
+      "defName": "WaterDepth",
+      "layer": "WaterDepth",
+      "depth": 100,
+      "format": "RFloat",
+      "_meta": {
+        "defType": "SubcameraDef",
+        "sourceFile": "Defs/Misc/SubcameraDefs/Subcameras.xml"
+      }
+    }
+  }
+}

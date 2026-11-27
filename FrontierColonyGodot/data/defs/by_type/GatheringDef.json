@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "def_type": "GatheringDef",
+  "count": 2,
+  "defs": {
+    "MarriageCeremony": {
+      "defName": "MarriageCeremony",
+      "label": "marriage ceremony",
+      "respectTimetable": false,
+      "workerClass": "GatheringWorker_MarriageCeremony",
+      "_meta": {
+        "defType": "GatheringDef",
+        "sourceFile": "Defs/GatheringDefs/Gatherings.xml"
+      }
+    },
+    "Party": {
+      "defName": "Party",
+      "label": "party",
+      "randomSelectionWeight": 1,
+      "letterTitle": "Party",
+      "letterText": "{ORGANIZER_labelShort} is throwing a party! Everyone who goes will gain recreation and social energy, and a lasting positive mood boost.",
+      "calledOffMessage": "The party has been called off.",
+      "finishedMessage": "The party has finished.",
+      "duty": "Party",
+      "workerClass": "GatheringWorker_Party",
+      "gatherSpotDefs": [
+        "PartySpot"
+      ],
+      "_meta": {
+        "defType": "GatheringDef",
+        "sourceFile": "Defs/GatheringDefs/Gatherings.xml"
+      }
+    }
+  }
+}

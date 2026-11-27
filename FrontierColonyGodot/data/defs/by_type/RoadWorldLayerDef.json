@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "def_type": "RoadWorldLayerDef",
+  "count": 5,
+  "defs": {
+    "Asphalt": {
+      "defName": "Asphalt",
+      "order": 400,
+      "color": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "_meta": {
+        "defType": "RoadWorldLayerDef",
+        "sourceFile": "Defs/RoadDefs/RoadWorldLayerDefs.xml"
+      }
+    },
+    "Dirt": {
+      "defName": "Dirt",
+      "order": 100,
+      "color": [
+        0.5,
+        0.4,
+        0.3
+      ],
+      "_meta": {
+        "defType": "RoadWorldLayerDef",
+        "sourceFile": "Defs/RoadDefs/RoadWorldLayerDefs.xml"
+      }
+    },
+    "Gravel": {
+      "defName": "Gravel",
+      "order": 300,
+      "color": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "_meta": {
+        "defType": "RoadWorldLayerDef",
+        "sourceFile": "Defs/RoadDefs/RoadWorldLayerDefs.xml"
+      }
+    },
+    "Outline": {
+      "defName": "Outline",
+      "order": 0,
+      "color": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "_meta": {
+        "defType": "RoadWorldLayerDef",
+        "sourceFile": "Defs/RoadDefs/RoadWorldLayerDefs.xml"
+      }
+    },
+    "Stone": {
+      "defName": "Stone",
+      "order": 200,
+      "color": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "_meta": {
+        "defType": "RoadWorldLayerDef",
+        "sourceFile": "Defs/RoadDefs/RoadWorldLayerDefs.xml"
+      }
+    }
+  }
+}

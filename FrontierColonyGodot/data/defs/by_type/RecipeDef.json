@@ -1,0 +1,4528 @@
+{
+  "schema_version": 1,
+  "def_type": "RecipeDef",
+  "count": 80,
+  "defs": {
+    "AdministerMechSerumHealer": {
+      "defName": "AdministerMechSerumHealer",
+      "label": "administer healer mech serum",
+      "description": "Administer a healer mech serum.",
+      "workerClass": "Recipe_AdministerUsableItem",
+      "jobString": "Administering healer mech serum.",
+      "targetsBodyPart": false,
+      "anesthetize": false,
+      "workAmount": 600,
+      "dontShowIfAnyIngredientMissing": true,
+      "surgeryOutcomeEffect": null,
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "MechSerumHealer"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "MechSerumHealer"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/ThingDefs_Items/Items_Exotic.xml"
+      }
+    },
+    "Anesthetize": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "defName": "Anesthetize",
+      "label": "anesthetize",
+      "description": "Render a creature unconscious by administering general anesthetic.",
+      "workerClass": "Recipe_Surgery",
+      "jobString": "Anesthetizing.",
+      "workAmount": 0,
+      "hideBodyPartNames": true,
+      "targetsBodyPart": false,
+      "surgerySuccessChanceFactor": 2,
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Surgery_Misc.xml",
+        "parentChain": [
+          "SurgeryFlesh"
+        ]
+      }
+    },
+    "BurnApparel": {
+      "defName": "BurnApparel",
+      "label": "burn apparel",
+      "description": "Burn unwanted apparel to completely destroy it.",
+      "jobString": "Burning apparel.",
+      "workAmount": 60,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "requiredGiverWorkType": "Hauling",
+      "effectWorking": "Cremate",
+      "soundWorking": "Recipe_Cremate",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Apparel"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Apparel"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowNonBurnableApparel"
+        ]
+      },
+      "forceHiddenSpecialFilters": [
+        "AllowBurnableApparel",
+        "AllowSmeltableApparel",
+        "AllowNonSmeltableApparel"
+      ],
+      "defaultIngredientFilter": {
+        "categories": [
+          "Apparel"
+        ],
+        "disallowedThingDefs": [
+          "Apparel_ShieldBelt",
+          "Apparel_SmokepopBelt"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Cremation.xml"
+      }
+    },
+    "BurnDrugs": {
+      "defName": "BurnDrugs",
+      "label": "burn drugs",
+      "description": "Burn unwanted drugs to completely destroy them.",
+      "jobString": "Burning drugs.",
+      "workAmount": 60,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "requiredGiverWorkType": "Hauling",
+      "effectWorking": "BurnDrug",
+      "soundWorking": "Recipe_Cremate",
+      "conceptLearned": "DrugBurning",
+      "ignoreIngredientCountTakeEntireStacks": true,
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Drugs"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Drugs"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "Drugs"
+        ],
+        "disallowMedicalDrugs": true
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Cremation.xml"
+      }
+    },
+    "BurnWeapon": {
+      "defName": "BurnWeapon",
+      "label": "burn weapon",
+      "description": "Burn unwanted weapon to completely destroy it.",
+      "jobString": "Burning weapon.",
+      "workAmount": 60,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "requiredGiverWorkType": "Hauling",
+      "effectWorking": "Cremate",
+      "soundWorking": "Recipe_Cremate",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Weapons"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Weapons"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowNonBurnableWeapons"
+        ]
+      },
+      "forceHiddenSpecialFilters": [
+        "AllowBurnableWeapons",
+        "AllowSmeltable",
+        "AllowNonSmeltableWeapons"
+      ],
+      "defaultIngredientFilter": {
+        "categories": [
+          "Weapons"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Cremation.xml"
+      }
+    },
+    "ButcherCorpseFlesh": {
+      "defName": "ButcherCorpseFlesh",
+      "label": "butcher creature",
+      "description": "Butcher a creature to obtain its meat, leather, and other body products.",
+      "workerCounterClass": "RecipeWorkerCounter_ButcherAnimals",
+      "jobString": "Butchering.",
+      "workAmount": 450,
+      "workSpeedStat": "ButcheryFleshSpeed",
+      "workSkill": "Cooking",
+      "efficiencyStat": "ButcheryFleshEfficiency",
+      "effectWorking": "ButcherFlesh",
+      "soundWorking": "Recipe_ButcherCorpseFlesh",
+      "interruptIfIngredientIsRotting": true,
+      "uiIconThing": "Meat_Muffalo",
+      "forceHiddenSpecialFilters": [
+        "AllowFresh"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Corpses"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "specialProducts": [
+        "Butchery"
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Corpses"
+        ],
+        "disallowedCategories": [
+          "CorpsesMechanoid"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowRotten"
+        ],
+        "disallowDoesntProduceMeat": true
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "CorpsesAnimal"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Butchery.xml"
+      }
+    },
+    "ButcherCorpseMechanoid": {
+      "workSpeedStat": "ButcheryMechanoidSpeed",
+      "workSkill": "Crafting",
+      "efficiencyStat": "ButcheryMechanoidEfficiency",
+      "effectWorking": "ButcherMechanoid",
+      "uiIconThing": "Steel",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Corpses"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "specialProducts": [
+        "Butchery"
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "CorpsesMechanoid"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "CorpsesMechanoid"
+        ],
+        "specialFiltersToDisallow": null,
+        "specialFiltersToAllow": null
+      },
+      "displayPriority": 0,
+      "defName": "ButcherCorpseMechanoid",
+      "label": "shred mechanoid",
+      "description": "Shred a dead mechanoid to try to salvage usable material.",
+      "jobString": "Shredding mechanoid.",
+      "workAmount": 300,
+      "soundWorking": "Recipe_ButcherCorpseMechanoid",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Butchery.xml",
+        "parentChain": [
+          "ButcherCorpseMechanoidBase"
+        ]
+      }
+    },
+    "CookMealFine": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 6
+      },
+      "defName": "CookMealFine",
+      "label": "cook fine meal",
+      "description": "Cook a somewhat complex meal from a combination of meat and plant ingredients.",
+      "jobString": "Cooking fine meal.",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "protein",
+            "categories": [
+              "MeatRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 0.25
+        },
+        {
+          "filter": {
+            "categories": [
+              "PlantFoodRaw"
+            ]
+          },
+          "count": 0.25
+        }
+      ],
+      "products": {
+        "MealFine": 1
+      },
+      "displayPriority": 200,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealFineBase"
+        ]
+      }
+    },
+    "CookMealFineBulk": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workAmount": 1800,
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 6
+      },
+      "defName": "CookMealFineBulk",
+      "label": "cook fine meal x4",
+      "description": "Cook 4 somewhat complex meals from a combination of meat and plant ingredients. Some of the ingredients are wasted in order to create a good eating experience.",
+      "jobString": "Cooking 4 fine meals.",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "protein",
+            "categories": [
+              "MeatRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 1.0
+        },
+        {
+          "filter": {
+            "categories": [
+              "PlantFoodRaw"
+            ]
+          },
+          "count": 1.0
+        }
+      ],
+      "products": {
+        "MealFine": 4
+      },
+      "displayPriority": 210,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealFineBulkBase"
+        ]
+      }
+    },
+    "CookMealFineBulk_Meat": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ],
+        "disallowedCategories": [
+          "PlantFoodRaw",
+          "AnimalProductRaw"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workAmount": 1800,
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 6
+      },
+      "defName": "CookMealFineBulk_Meat",
+      "label": "cook carnivore fine meal x4",
+      "description": "Cook 4 somewhat complex meals from meat ingredients. Some of the ingredients are wasted in order to create a good eating experience. Producing varied flavors with meat alone introduces extra inefficiencies.",
+      "jobString": "Cooking 4 carnivore fine meals.",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "MeatRaw"
+            ]
+          },
+          "count": 3.0
+        }
+      ],
+      "products": {
+        "MealFine_Meat": 4
+      },
+      "displayPriority": 1110,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealFineBulkBase"
+        ]
+      }
+    },
+    "CookMealFineBulk_Veg": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ],
+        "disallowedCategories": [
+          "MeatRaw"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workAmount": 1800,
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 6
+      },
+      "defName": "CookMealFineBulk_Veg",
+      "label": "cook vegetarian fine meal x4",
+      "description": "Cook 4 somewhat complex meals from plant ingredients. Some of the ingredients are wasted in order to create a good eating experience. Producing varied flavors with plants alone introduces extra inefficiencies.",
+      "jobString": "Cooking 4 vegetarian fine meals.",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "vegetarian ingredients",
+            "categories": [
+              "PlantFoodRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 3.0
+        }
+      ],
+      "products": {
+        "MealFine_Veg": 4
+      },
+      "displayPriority": 710,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealFineBulkBase"
+        ]
+      }
+    },
+    "CookMealFine_Meat": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ],
+        "disallowedCategories": [
+          "PlantFoodRaw",
+          "AnimalProductRaw"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 6
+      },
+      "defName": "CookMealFine_Meat",
+      "label": "cook carnivore fine meal",
+      "description": "Cook a somewhat complex meal from meat ingredients.",
+      "jobString": "Cooking carnivore fine meal.",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "MeatRaw"
+            ]
+          },
+          "count": 0.75
+        }
+      ],
+      "products": {
+        "MealFine_Meat": 1
+      },
+      "displayPriority": 1100,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealFineBase"
+        ]
+      }
+    },
+    "CookMealFine_Veg": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ],
+        "disallowedCategories": [
+          "MeatRaw"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 6
+      },
+      "defName": "CookMealFine_Veg",
+      "label": "cook vegetarian fine meal",
+      "description": "Cook a somewhat complex meal from plant ingredients.",
+      "jobString": "Cooking vegetarian fine meal.",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "vegetarian ingredients",
+            "categories": [
+              "PlantFoodRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 0.75
+        }
+      ],
+      "products": {
+        "MealFine_Veg": 1
+      },
+      "displayPriority": 700,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealFineBase"
+        ]
+      }
+    },
+    "CookMealLavish": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 8
+      },
+      "defName": "CookMealLavish",
+      "label": "cook lavish meal",
+      "description": "Cook a very complex meal from a combination of meat and plant ingredients. Much of the ingredients are wasted in order to create the best eating experience.",
+      "jobString": "Cooking lavish meal.",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "protein",
+            "categories": [
+              "MeatRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 0.5
+        },
+        {
+          "filter": {
+            "categories": [
+              "PlantFoodRaw"
+            ]
+          },
+          "count": 0.5
+        }
+      ],
+      "products": {
+        "MealLavish": 1
+      },
+      "displayPriority": 300,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealLavishBase"
+        ]
+      }
+    },
+    "CookMealLavishBulk": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workAmount": 3200,
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 8
+      },
+      "defName": "CookMealLavishBulk",
+      "label": "cook lavish meal x4",
+      "description": "Cook 4 very complex meals from a combination of meat and plant ingredients. Much of the ingredients are wasted in order to create the best eating experience.",
+      "jobString": "Cooking 4 lavish meals.",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "protein",
+            "categories": [
+              "MeatRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 2.0
+        },
+        {
+          "filter": {
+            "categories": [
+              "PlantFoodRaw"
+            ]
+          },
+          "count": 2.0
+        }
+      ],
+      "products": {
+        "MealLavish": 4
+      },
+      "displayPriority": 310,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealLavishBulkBase"
+        ]
+      }
+    },
+    "CookMealLavishBulk_Meat": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ],
+        "disallowedCategories": [
+          "PlantFoodRaw",
+          "AnimalProductRaw"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workAmount": 3200,
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 8
+      },
+      "defName": "CookMealLavishBulk_Meat",
+      "label": "cook carnivore lavish meal x4",
+      "description": "Cook 4 very complex meals from meat ingredients. Much of the ingredients are wasted in order to create the best eating experience. Producing varied flavors with meat alone introduces extra inefficiencies.",
+      "jobString": "Cooking 4 carnivore lavish meals.",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "MeatRaw"
+            ]
+          },
+          "count": 5.0
+        }
+      ],
+      "products": {
+        "MealLavish_Meat": 4
+      },
+      "displayPriority": 1210,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealLavishBulkBase"
+        ]
+      }
+    },
+    "CookMealLavishBulk_Veg": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ],
+        "disallowedCategories": [
+          "MeatRaw"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workAmount": 3200,
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 8
+      },
+      "defName": "CookMealLavishBulk_Veg",
+      "label": "cook vegetarian lavish meal x4",
+      "description": "Cook 4 very complex meals from plant ingredients. Much of the ingredients are wasted in order to create the best eating experience. Producing varied flavors with plants alone introduces extra inefficiencies.",
+      "jobString": "Cooking 4 vegetarian lavish meals.",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "vegetarian ingredients",
+            "categories": [
+              "PlantFoodRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 5.0
+        }
+      ],
+      "products": {
+        "MealLavish_Veg": 4
+      },
+      "displayPriority": 1000,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealLavishBulkBase"
+        ]
+      }
+    },
+    "CookMealLavish_Meat": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ],
+        "disallowedCategories": [
+          "PlantFoodRaw",
+          "AnimalProductRaw"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 8
+      },
+      "defName": "CookMealLavish_Meat",
+      "label": "cook carnivore lavish meal",
+      "description": "Cook a very complex meal from meat ingredients. Much of the ingredients are wasted in order to create the best eating experience. Producing varied flavors with meat alone introduces extra inefficiencies.",
+      "jobString": "Cooking carnivore lavish meal.",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "MeatRaw"
+            ]
+          },
+          "count": 1.25
+        }
+      ],
+      "products": {
+        "MealLavish_Meat": 1
+      },
+      "displayPriority": 1200,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealLavishBase"
+        ]
+      }
+    },
+    "CookMealLavish_Veg": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ],
+        "disallowedCategories": [
+          "MeatRaw"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "skillRequirements": {
+        "Cooking": 8
+      },
+      "defName": "CookMealLavish_Veg",
+      "label": "cook vegetarian lavish meal",
+      "description": "Cook a very complex meal from plant ingredients. Much of the ingredients are wasted in order to create the best eating experience. Producing varied flavors with plants alone introduces extra inefficiencies.",
+      "jobString": "Cooking vegetarian lavish meal.",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "vegetarian ingredients",
+            "categories": [
+              "PlantFoodRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 1.25
+        }
+      ],
+      "products": {
+        "MealLavish_Veg": 1
+      },
+      "displayPriority": 800,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase",
+          "CookMealLavishBase"
+        ]
+      }
+    },
+    "CookMealSimple": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "defName": "CookMealSimple",
+      "label": "cook simple meal",
+      "description": "Cook a straightforward meal from one ingredient.",
+      "jobString": "Cooking simple meal.",
+      "workSpeedStat": "CookSpeed",
+      "requiredGiverWorkType": "Cooking",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "FoodRaw"
+            ]
+          },
+          "count": 0.5
+        }
+      ],
+      "products": {
+        "MealSimple": 1
+      },
+      "displayPriority": 100,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase"
+        ]
+      }
+    },
+    "CookMealSimpleBulk": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "defName": "CookMealSimpleBulk",
+      "label": "cook simple meal x4",
+      "description": "Cook 4 straightforward meals from one ingredient.",
+      "jobString": "Cooking 4 simple meals.",
+      "workAmount": 1200,
+      "workSpeedStat": "CookSpeed",
+      "requiredGiverWorkType": "Cooking",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "FoodRaw"
+            ]
+          },
+          "count": 2.0
+        }
+      ],
+      "products": {
+        "MealSimple": 4
+      },
+      "displayPriority": 110,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase"
+        ]
+      }
+    },
+    "CookMealSurvival": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "defName": "CookMealSurvival",
+      "label": "cook packaged survival meal",
+      "description": "Prepare a packaged survival meal from a combination of meat and plant ingredients. Much of the ingredients are wasted in the preservation process.",
+      "jobString": "Cooking survival meal.",
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "protein",
+            "categories": [
+              "MeatRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 0.3
+        },
+        {
+          "filter": {
+            "categories": [
+              "PlantFoodRaw"
+            ]
+          },
+          "count": 0.3
+        }
+      ],
+      "products": {
+        "MealSurvivalPack": 1
+      },
+      "skillRequirements": {
+        "Cooking": 8
+      },
+      "researchPrerequisite": "PackagedSurvivalMeal",
+      "displayPriority": 1410,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase"
+        ]
+      }
+    },
+    "CookMealSurvivalBulk": {
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider",
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "defName": "CookMealSurvivalBulk",
+      "label": "cook packaged survival meal x4",
+      "description": "Prepare 4 packaged survival meals from a combination of meat and plant ingredients. Much of the ingredients are wasted in the preservation process.",
+      "jobString": "Cooking 4 survival meals.",
+      "workAmount": 1440,
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "protein",
+            "categories": [
+              "MeatRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 1.2
+        },
+        {
+          "filter": {
+            "categories": [
+              "PlantFoodRaw"
+            ]
+          },
+          "count": 1.2
+        }
+      ],
+      "products": {
+        "MealSurvivalPack": 4
+      },
+      "skillRequirements": {
+        "Cooking": 8
+      },
+      "researchPrerequisite": "PackagedSurvivalMeal",
+      "displayPriority": 1420,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Meals.xml",
+        "parentChain": [
+          "CookMealBase"
+        ]
+      }
+    },
+    "CremateCorpse": {
+      "defName": "CremateCorpse",
+      "label": "cremate corpse",
+      "description": "Cremate a corpse to completely destroy it.",
+      "jobString": "Cremating.",
+      "workAmount": 180,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "Cremate",
+      "soundWorking": "Recipe_Cremate",
+      "autoStripCorpses": false,
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Corpses"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Corpses"
+        ],
+        "disallowedCategories": [
+          "CorpsesMechanoid"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "thingDefs": [
+          "Corpse_Human"
+        ],
+        "specialFiltersToAllow": [
+          "AllowCorpsesColonist",
+          "AllowCorpsesStranger"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Cremation.xml"
+      }
+    },
+    "CureScaria": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "defName": "CureScaria",
+      "label": "cure scaria",
+      "description": "This special medical operation cures scaria.",
+      "workerClass": "Recipe_RemoveHediff",
+      "jobString": "Curing scaria.",
+      "workAmount": 4500,
+      "hideBodyPartNames": true,
+      "isViolation": false,
+      "targetsBodyPart": false,
+      "removesHediff": "Scaria",
+      "successfullyRemovedHediffMessage": "{0} has successfully cured {1}'s scaria.",
+      "skillRequirements": {
+        "Medicine": 8
+      },
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 3
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "disallowedThingDefs": [
+          "MedicineHerbal"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/Hediffs_Local_Misc.xml",
+        "parentChain": [
+          "SurgeryFlesh"
+        ]
+      }
+    },
+    "DestroyApparel": {
+      "defName": "DestroyApparel",
+      "label": "destroy apparel",
+      "description": "Use heat to destroy unwanted apparel. This process is faster than smelting, and works on non-smeltable items, but yields no resources.",
+      "jobString": "Destroying apparel.",
+      "workAmount": 400,
+      "workSpeedStat": "SmeltingSpeed",
+      "effectWorking": "Smelt",
+      "soundWorking": "Recipe_Smelt",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Apparel"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Apparel"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "Apparel"
+        ],
+        "disallowedThingDefs": [
+          "OrbitalTargeterPowerBeam",
+          "OrbitalTargeterBombardment"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "DestroyWeapon": {
+      "defName": "DestroyWeapon",
+      "label": "destroy weapon",
+      "description": "Use heat to destroy unwanted weapons. This process is faster than smelting, and works on non-smeltable items, but yields no resources.",
+      "jobString": "Destroying weapon.",
+      "workAmount": 400,
+      "workSpeedStat": "SmeltingSpeed",
+      "effectWorking": "Smelt",
+      "soundWorking": "Recipe_Smelt",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Weapons"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Weapons"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "Weapons"
+        ],
+        "disallowedThingDefs": [
+          "Gun_DoomsdayRocket",
+          "Gun_TripleRocket",
+          "TornadoGenerator"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "Euthanize": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "defName": "Euthanize",
+      "label": "euthanize by cut",
+      "description": "Euthanize a creature by cutting.",
+      "workerClass": "Recipe_ExecuteByCut",
+      "jobString": "Euthanizing by cutting.",
+      "workAmount": 500,
+      "hideBodyPartNames": true,
+      "isViolation": true,
+      "targetsBodyPart": false,
+      "surgerySuccessChanceFactor": 5,
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Surgery_Misc.xml",
+        "parentChain": [
+          "SurgeryFlesh"
+        ]
+      }
+    },
+    "ExciseCarcinoma": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "defName": "ExciseCarcinoma",
+      "label": "excise carcinoma",
+      "description": "Excise a carcinoma.",
+      "workerClass": "Recipe_RemoveHediff",
+      "jobString": "Excising carcinoma.",
+      "workAmount": 4500,
+      "removesHediff": "Carcinoma",
+      "successfullyRemovedHediffMessage": "{0} has successfully excised {1}'s carcinoma.",
+      "deathOnFailedSurgeryChance": 0.25,
+      "skillRequirements": {
+        "Medicine": 10
+      },
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 4
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "disallowedThingDefs": [
+          "MedicineHerbal"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/Hediffs_Local_Chronic.xml",
+        "parentChain": [
+          "SurgeryFlesh"
+        ]
+      }
+    },
+    "ExtractMetalFromSlag": {
+      "defName": "ExtractMetalFromSlag",
+      "label": "smelt metal from slag",
+      "description": "Use heat and strong electromagnets to extract useful metal from slag chunks.",
+      "jobString": "Smelting metal from slag.",
+      "workAmount": 400,
+      "workSpeedStat": "SmeltingSpeed",
+      "effectWorking": "Smelt",
+      "soundWorking": "Recipe_Smelt",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "ChunkSlagSteel",
+              "ChunkMechanoidSlag"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "products": {
+        "Steel": 15
+      },
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "ChunkSlagSteel",
+          "ChunkMechanoidSlag"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "InstallArchotechArm": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "ArchotechArm"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "ArchotechArm"
+        ]
+      },
+      "defName": "InstallArchotechArm",
+      "label": "install archotech arm",
+      "description": "Install an archotech arm.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "ArchotechArm"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "ArchotechArm"
+        }
+      ],
+      "jobString": "Installing archotech arm.",
+      "appliedOnFixedBodyParts": [
+        "Shoulder"
+      ],
+      "addsHediff": "ArchotechArm",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Archotech.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallArchotechEye": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "ArchotechEye"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "ArchotechEye"
+        ]
+      },
+      "defName": "InstallArchotechEye",
+      "label": "install archotech eye",
+      "description": "Install an archotech eye.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "ArchotechEye"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "ArchotechEye"
+        }
+      ],
+      "jobString": "Installing archotech eye.",
+      "appliedOnFixedBodyParts": [
+        "Eye"
+      ],
+      "addsHediff": "ArchotechEye",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Archotech.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallArchotechLeg": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "ArchotechLeg"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "ArchotechLeg"
+        ]
+      },
+      "defName": "InstallArchotechLeg",
+      "label": "install archotech leg",
+      "description": "Install an archotech leg.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "ArchotechLeg"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "ArchotechLeg"
+        }
+      ],
+      "jobString": "Installing archotech leg.",
+      "appliedOnFixedBodyParts": [
+        "Leg"
+      ],
+      "addsHediff": "ArchotechLeg",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Archotech.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicArm": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicArm"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicArm"
+        ]
+      },
+      "defName": "InstallBionicArm",
+      "label": "install bionic arm",
+      "description": "Install a bionic arm.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "BionicArm"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "BionicArm"
+        }
+      ],
+      "jobString": "Installing bionic arm.",
+      "appliedOnFixedBodyParts": [
+        "Shoulder"
+      ],
+      "addsHediff": "BionicArm",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicEar": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicEar"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicEar"
+        ]
+      },
+      "defName": "InstallBionicEar",
+      "label": "install bionic ear",
+      "description": "Install a bionic ear.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "BionicEar"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "BionicEar"
+        }
+      ],
+      "jobString": "Installing bionic ear.",
+      "appliedOnFixedBodyParts": [
+        "Ear"
+      ],
+      "addsHediff": "BionicEar",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicEye": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicEye"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicEye"
+        ]
+      },
+      "defName": "InstallBionicEye",
+      "label": "install bionic eye",
+      "description": "Install a bionic eye.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "BionicEye"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "BionicEye"
+        }
+      ],
+      "jobString": "Installing bionic eye.",
+      "appliedOnFixedBodyParts": [
+        "Eye"
+      ],
+      "addsHediff": "BionicEye",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicHeart": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicHeart"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicHeart"
+        ]
+      },
+      "defName": "InstallBionicHeart",
+      "label": "install bionic heart",
+      "description": "Install a bionic heart.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "BionicHeart"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "BionicHeart"
+        }
+      ],
+      "jobString": "Installing bionic heart.",
+      "appliedOnFixedBodyParts": [
+        "Heart"
+      ],
+      "addsHediff": "BionicHeart",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicJaw": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicJaw"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicJaw"
+        ]
+      },
+      "defName": "InstallBionicJaw",
+      "label": "Install bionic jaw",
+      "description": "Install bionic jaw.",
+      "jobString": "Installing bionic jaw.",
+      "appliedOnFixedBodyParts": [
+        "Jaw"
+      ],
+      "addsHediff": "BionicJaw",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicLeg": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicLeg"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicLeg"
+        ]
+      },
+      "defName": "InstallBionicLeg",
+      "label": "install bionic leg",
+      "description": "Install a bionic leg.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "BionicLeg"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "BionicLeg"
+        }
+      ],
+      "jobString": "Installing bionic leg.",
+      "appliedOnFixedBodyParts": [
+        "Leg"
+      ],
+      "addsHediff": "BionicLeg",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicSpine": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicSpine"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicSpine"
+        ]
+      },
+      "defName": "InstallBionicSpine",
+      "label": "install bionic spine",
+      "description": "Install a bionic spine.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "BionicSpine"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "BionicSpine"
+        }
+      ],
+      "jobString": "Installing bionic spine.",
+      "appliedOnFixedBodyParts": [
+        "Spine"
+      ],
+      "addsHediff": "BionicSpine",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicStomach": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicStomach"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicStomach"
+        ]
+      },
+      "defName": "InstallBionicStomach",
+      "label": "install bionic stomach",
+      "description": "Install a bionic stomach.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "BionicStomach"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "BionicStomach"
+        }
+      ],
+      "jobString": "Installing bionic stomach.",
+      "appliedOnFixedBodyParts": [
+        "Stomach"
+      ],
+      "addsHediff": "BionicStomach",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallBionicTongue": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "BionicTongue"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "BionicTongue"
+        ]
+      },
+      "defName": "InstallBionicTongue",
+      "label": "install bionic tongue",
+      "description": "Install a bionic tongue.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "BionicTongue"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "BionicTongue"
+        }
+      ],
+      "jobString": "Installing bionic tongue.",
+      "appliedOnFixedBodyParts": [
+        "Tongue"
+      ],
+      "addsHediff": "BionicTongue",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallCochlearImplant": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 4
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "CochlearImplant"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "CochlearImplant"
+        ]
+      },
+      "defName": "InstallCochlearImplant",
+      "label": "install cochlear implant",
+      "description": "Install a cochlear implant.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "CochlearImplant"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "CochlearImplant"
+        }
+      ],
+      "jobString": "Installing cochlear implant.",
+      "appliedOnFixedBodyParts": [
+        "Ear"
+      ],
+      "addsHediff": "CochlearImplant",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Prosthetic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase",
+          "SurgeryInstallBodyPartProstheticBase"
+        ]
+      }
+    },
+    "InstallDeathAcidifier": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallImplant",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "DeathAcidifier"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "DeathAcidifier"
+        ]
+      },
+      "defName": "InstallDeathAcidifier",
+      "label": "install death acidifier",
+      "description": "Install a death acidifier.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "DeathAcidifier"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "DeathAcidifier"
+        }
+      ],
+      "jobString": "Installing death acidifier.",
+      "appliedOnFixedBodyParts": [
+        "Torso"
+      ],
+      "addsHediff": "DeathAcidifier",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase"
+        ]
+      }
+    },
+    "InstallDenture": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 1500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 3
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ]
+      },
+      "defName": "InstallDenture",
+      "label": "install denture",
+      "description": "Install a denture.",
+      "jobString": "Installing denture.",
+      "appliedOnFixedBodyParts": [
+        "Jaw"
+      ],
+      "addsHediff": "Denture",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Medieval.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase"
+        ]
+      }
+    },
+    "InstallJoywire": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallImplant",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Joywire"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "Joywire"
+        ]
+      },
+      "defName": "InstallJoywire",
+      "label": "install joywire",
+      "description": "Install a joywire.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "Joywire"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "Joywire"
+        }
+      ],
+      "jobString": "Installing joywire.",
+      "appliedOnFixedBodyParts": [
+        "Brain"
+      ],
+      "addsHediff": "Joywire",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Prosthetic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase"
+        ]
+      }
+    },
+    "InstallNaturalHeart": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallNaturalBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 8
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Heart"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "Heart"
+        ]
+      },
+      "defName": "InstallNaturalHeart",
+      "label": "install heart",
+      "description": "Install a biological heart.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "Heart"
+        }
+      ],
+      "jobString": "Installing heart.",
+      "deathOnFailedSurgeryChance": 0.25,
+      "appliedOnFixedBodyParts": [
+        "Heart"
+      ],
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Natural.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartNaturalBase"
+        ]
+      }
+    },
+    "InstallNaturalKidney": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallNaturalBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Kidney"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "Kidney"
+        ]
+      },
+      "defName": "InstallNaturalKidney",
+      "label": "install kidney",
+      "description": "Install a biological kidney.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "Kidney"
+        }
+      ],
+      "jobString": "Installing kidney.",
+      "appliedOnFixedBodyParts": [
+        "Kidney"
+      ],
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Natural.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartNaturalBase"
+        ]
+      }
+    },
+    "InstallNaturalLiver": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallNaturalBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Liver"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "Liver"
+        ]
+      },
+      "defName": "InstallNaturalLiver",
+      "label": "install liver",
+      "description": "Install a biological liver.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "Liver"
+        }
+      ],
+      "jobString": "Installing liver.",
+      "appliedOnFixedBodyParts": [
+        "Liver"
+      ],
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Natural.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartNaturalBase"
+        ]
+      }
+    },
+    "InstallNaturalLung": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallNaturalBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Lung"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "Lung"
+        ]
+      },
+      "defName": "InstallNaturalLung",
+      "label": "install lung",
+      "description": "Install a lung.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "Lung"
+        }
+      ],
+      "jobString": "Installing lung.",
+      "appliedOnFixedBodyParts": [
+        "Lung"
+      ],
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Natural.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartNaturalBase"
+        ]
+      }
+    },
+    "InstallPainstopper": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallImplant",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Painstopper"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "Painstopper"
+        ]
+      },
+      "defName": "InstallPainstopper",
+      "label": "install painstopper",
+      "description": "Install a painstopper.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "Painstopper"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "Painstopper"
+        }
+      ],
+      "jobString": "Installing painstopper.",
+      "appliedOnFixedBodyParts": [
+        "Brain"
+      ],
+      "addsHediff": "Painstopper",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Prosthetic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase"
+        ]
+      }
+    },
+    "InstallPegLeg": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 1500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 3
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "WoodLog"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "WoodLog"
+        ]
+      },
+      "defName": "InstallPegLeg",
+      "label": "install peg leg",
+      "description": "Install a peg leg.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "WoodLog"
+        }
+      ],
+      "jobString": "Installing peg leg.",
+      "appliedOnFixedBodyParts": [
+        "Leg"
+      ],
+      "addsHediff": "PegLeg",
+      "uiIconThing": "WoodLog",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Medieval.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase",
+          "SurgeryInstallWoodenPartBase"
+        ]
+      }
+    },
+    "InstallPowerClaw": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 4
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "PowerClaw"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "PowerClaw"
+        ]
+      },
+      "defName": "InstallPowerClaw",
+      "label": "install power claw",
+      "description": "Install a power claw.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "PowerClaw"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "PowerClaw"
+        }
+      ],
+      "jobString": "Installing power claw.",
+      "appliedOnFixedBodyParts": [
+        "Hand"
+      ],
+      "addsHediff": "PowerClaw",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Prosthetic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase",
+          "SurgeryInstallBodyPartProstheticBase"
+        ]
+      }
+    },
+    "InstallSimpleProstheticArm": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 4
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "SimpleProstheticArm"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "SimpleProstheticArm"
+        ]
+      },
+      "defName": "InstallSimpleProstheticArm",
+      "label": "install prosthetic arm",
+      "description": "Install a prosthetic arm.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "SimpleProstheticArm"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "SimpleProstheticArm"
+        }
+      ],
+      "jobString": "Installing prosthetic arm.",
+      "appliedOnFixedBodyParts": [
+        "Shoulder"
+      ],
+      "addsHediff": "SimpleProstheticArm",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Prosthetic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase",
+          "SurgeryInstallBodyPartProstheticBase"
+        ]
+      }
+    },
+    "InstallSimpleProstheticHeart": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 4
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "SimpleProstheticHeart"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "SimpleProstheticHeart"
+        ]
+      },
+      "defName": "InstallSimpleProstheticHeart",
+      "label": "install prosthetic heart",
+      "description": "Install a prosthetic heart.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "SimpleProstheticHeart"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "SimpleProstheticHeart"
+        }
+      ],
+      "jobString": "Installing prosthetic heart.",
+      "deathOnFailedSurgeryChance": 0.25,
+      "appliedOnFixedBodyParts": [
+        "Heart"
+      ],
+      "addsHediff": "SimpleProstheticHeart",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Prosthetic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase",
+          "SurgeryInstallBodyPartProstheticBase"
+        ]
+      }
+    },
+    "InstallSimpleProstheticLeg": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 2500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 4
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "SimpleProstheticLeg"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "SimpleProstheticLeg"
+        ]
+      },
+      "defName": "InstallSimpleProstheticLeg",
+      "label": "install prosthetic leg",
+      "description": "Install a prosthetic leg.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "SimpleProstheticLeg"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "SimpleProstheticLeg"
+        }
+      ],
+      "jobString": "Installing prosthetic leg.",
+      "appliedOnFixedBodyParts": [
+        "Leg"
+      ],
+      "addsHediff": "SimpleProstheticLeg",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Prosthetic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase",
+          "SurgeryInstallBodyPartProstheticBase"
+        ]
+      }
+    },
+    "InstallWoodenFoot": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 1000,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 3
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "WoodLog"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "WoodLog"
+        ]
+      },
+      "defName": "InstallWoodenFoot",
+      "label": "install wooden foot",
+      "description": "Install a wooden foot.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "WoodLog"
+        }
+      ],
+      "jobString": "Installing wooden foot.",
+      "appliedOnFixedBodyParts": [
+        "Foot"
+      ],
+      "addsHediff": "WoodenFoot",
+      "uiIconThing": "WoodLog",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Medieval.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase",
+          "SurgeryInstallWoodenPartBase"
+        ]
+      }
+    },
+    "InstallWoodenHand": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_InstallArtificialBodyPart",
+      "workAmount": 1500,
+      "developmentalStageFilter": "Child, Adult",
+      "skillRequirements": {
+        "Medicine": 3
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 2
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "WoodLog"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ],
+        "thingDefs": [
+          "WoodLog"
+        ]
+      },
+      "defName": "InstallWoodenHand",
+      "label": "install wooden hand",
+      "description": "Install a wooden hand.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "WoodLog"
+        }
+      ],
+      "jobString": "Installing wooden hand.",
+      "appliedOnFixedBodyParts": [
+        "Hand"
+      ],
+      "addsHediff": "WoodenHand",
+      "uiIconThing": "WoodLog",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Medieval.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryInstallImplantBase",
+          "SurgeryInstallBodyPartArtificialBase",
+          "SurgeryInstallWoodenPartBase"
+        ]
+      }
+    },
+    "Make_ChemfuelFromOrganics": {
+      "defName": "Make_ChemfuelFromOrganics",
+      "label": "make chemfuel from organics",
+      "description": "Make a batch of chemfuel by extracting biofuel from organic feedstocks.",
+      "jobString": "Refining chemfuel from organics.",
+      "effectWorking": "Cremate",
+      "soundWorking": "Recipe_Cremate",
+      "workAmount": 2500,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "feedstock",
+            "categories": [
+              "Foods",
+              "PlantMatter"
+            ],
+            "disallowedThingDefs": [
+              "Hay",
+              "Dye"
+            ],
+            "disallowedCategories": [
+              "FoodMeals"
+            ]
+          },
+          "count": 3.5
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Foods",
+          "PlantMatter"
+        ],
+        "disallowedThingDefs": [
+          "Hay",
+          "Dye"
+        ],
+        "disallowedCategories": [
+          "FoodMeals"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "MeatRaw",
+          "AnimalProductRaw"
+        ]
+      },
+      "products": {
+        "Chemfuel": 35
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "Make_ChemfuelFromWood": {
+      "defName": "Make_ChemfuelFromWood",
+      "label": "make chemfuel from wood",
+      "description": "Make a batch of chemfuel by extracting and condensing wood gas from logs.",
+      "jobString": "Refining chemfuel from wood.",
+      "effectWorking": "Cremate",
+      "soundWorking": "Recipe_Cremate",
+      "workAmount": 2000,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "WoodLog"
+            ]
+          },
+          "count": 70
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "WoodLog"
+        ]
+      },
+      "products": {
+        "Chemfuel": 35
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "Make_ComponentIndustrial": {
+      "defName": "Make_ComponentIndustrial",
+      "label": "make component",
+      "description": "Make a component.",
+      "jobString": "Making component.",
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_Machining",
+      "workAmount": 5000,
+      "unfinishedThingDef": "UnfinishedComponent",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "Steel"
+            ]
+          },
+          "count": 12
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "Steel"
+        ]
+      },
+      "products": {
+        "ComponentIndustrial": 1
+      },
+      "skillRequirements": {
+        "Crafting": 8
+      },
+      "workSkill": "Crafting",
+      "displayPriority": 0,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "Make_ComponentSpacer": {
+      "defName": "Make_ComponentSpacer",
+      "label": "make advanced component",
+      "description": "Make an advanced component.",
+      "jobString": "Making advanced component.",
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_Machining",
+      "workAmount": 10000,
+      "unfinishedThingDef": "UnfinishedComponent",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "ComponentIndustrial"
+            ]
+          },
+          "count": 1
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Steel"
+            ]
+          },
+          "count": 20
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Plasteel"
+            ]
+          },
+          "count": 10
+        },
+        {
+          "filter": {
+            "thingDefs": [
+              "Gold"
+            ]
+          },
+          "count": 0.3
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "ComponentIndustrial",
+          "Steel",
+          "Plasteel",
+          "Gold"
+        ]
+      },
+      "products": {
+        "ComponentSpacer": 1
+      },
+      "researchPrerequisite": "AdvancedFabrication",
+      "skillRequirements": {
+        "Crafting": 8
+      },
+      "workSkill": "Crafting",
+      "displayPriority": 10,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "Make_Kibble": {
+      "defName": "Make_Kibble",
+      "label": "make kibble",
+      "description": "Make animal kibble by combining raw meat and plants.",
+      "jobString": "Making kibble.",
+      "workAmount": 450,
+      "workSpeedStat": "CookSpeed",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "ingredients": [
+        {
+          "filter": {
+            "customSummary": "protein",
+            "categories": [
+              "MeatRaw",
+              "AnimalProductRaw"
+            ]
+          },
+          "count": 1
+        },
+        {
+          "filter": {
+            "customSummary": "greens",
+            "categories": [
+              "PlantFoodRaw"
+            ],
+            "thingDefs": [
+              "Hay"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "products": {
+        "Kibble": 50
+      },
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "thingDefs": [
+          "Hay"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "Foods"
+        ],
+        "disallowedCategories": [
+          "EggsFertilized"
+        ],
+        "disallowedThingDefs": [
+          "InsectJelly"
+        ]
+      },
+      "workSkill": "Cooking",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Food.xml"
+      }
+    },
+    "Make_Patchleather": {
+      "defName": "Make_Patchleather",
+      "label": "make patchleather",
+      "description": "Combine various types of leather to create weak patchleather.",
+      "jobString": "Making patchleather.",
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "Tailor",
+      "soundWorking": "Recipe_Tailor",
+      "workAmount": 900,
+      "allowMixingIngredients": true,
+      "targetCountAdjustment": 50,
+      "recipeUsers": [
+        "ElectricTailoringBench",
+        "HandTailoringBench"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Leathers"
+            ],
+            "disallowedThingDefs": [
+              "Leather_Thrumbo"
+            ]
+          },
+          "count": 50
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Leathers"
+        ],
+        "disallowedThingDefs": [
+          "Leather_Patch",
+          "Leather_Human"
+        ]
+      },
+      "products": {
+        "Leather_Patch": 50
+      },
+      "workSkill": "Crafting",
+      "displayPriority": 0,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "Make_Pemmican": {
+      "defName": "Make_Pemmican",
+      "label": "make pemmican",
+      "description": "Make pemmican, a preserved combination of meat and plant food. It doesn't taste amazing, but lasts a long time without refrigeration.",
+      "jobString": "Making pemmican.",
+      "workAmount": 700,
+      "workSpeedStat": "CookSpeed",
+      "requiredGiverWorkType": "Cooking",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "MeatRaw"
+            ]
+          },
+          "count": 0.25
+        },
+        {
+          "filter": {
+            "categories": [
+              "PlantFoodRaw"
+            ]
+          },
+          "count": 0.25
+        }
+      ],
+      "products": {
+        "Pemmican": 16
+      },
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "AnimalProductRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider"
+        ]
+      },
+      "workSkill": "Cooking",
+      "researchPrerequisite": "Pemmican",
+      "displayPriority": 1440,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Food.xml"
+      }
+    },
+    "Make_PemmicanBulk": {
+      "defName": "Make_PemmicanBulk",
+      "label": "make pemmican x4",
+      "description": "Make bulk pemmican, a preserved combination of meat and plant food. It doesn't taste amazing, but lasts a long time without refrigeration.",
+      "jobString": "Making bulk pemmican.",
+      "workAmount": 2800,
+      "workSpeedStat": "CookSpeed",
+      "requiredGiverWorkType": "Cooking",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_CookMeal",
+      "allowMixingIngredients": true,
+      "ingredientValueGetterClass": "IngredientValueGetter_Nutrition",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "MeatRaw"
+            ]
+          },
+          "count": 1.0
+        },
+        {
+          "filter": {
+            "categories": [
+              "PlantFoodRaw"
+            ]
+          },
+          "count": 1.0
+        }
+      ],
+      "products": {
+        "Pemmican": 64
+      },
+      "fixedIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedCategories": [
+          "AnimalProductRaw"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowPlantFood"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "FoodRaw"
+        ],
+        "disallowedThingDefs": [
+          "Meat_Human",
+          "Meat_Megaspider"
+        ]
+      },
+      "workSkill": "Cooking",
+      "researchPrerequisite": "Pemmican",
+      "displayPriority": 1450,
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Food.xml"
+      }
+    },
+    "Make_StoneBlocksAny": {
+      "jobString": "Cutting stone blocks from chunk.",
+      "workAmount": 1600,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "CutStone",
+      "soundWorking": "Recipe_MakeStoneBlocks",
+      "targetCountAdjustment": 20,
+      "workSkill": "Crafting",
+      "workSkillLearnFactor": 0,
+      "recipeUsers": [
+        "TableStonecutter"
+      ],
+      "defName": "Make_StoneBlocksAny",
+      "label": "make any stone blocks",
+      "description": "Cut rock chunks into usable stone blocks.",
+      "workerCounterClass": "RecipeWorkerCounter_MakeStoneBlocks",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "StoneChunks"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "StoneChunks"
+        ]
+      },
+      "specialProducts": [
+        "StoneBlocks"
+      ],
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml",
+        "parentChain": [
+          "MakeStoneBlocksBase"
+        ]
+      }
+    },
+    "Make_StoneBlocksGranite": {
+      "jobString": "Cutting stone blocks from chunk.",
+      "workAmount": 1600,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "CutStone",
+      "soundWorking": "Recipe_MakeStoneBlocks",
+      "targetCountAdjustment": 20,
+      "workSkill": "Crafting",
+      "workSkillLearnFactor": 0,
+      "recipeUsers": [
+        "TableStonecutter"
+      ],
+      "defName": "Make_StoneBlocksGranite",
+      "label": "make granite blocks",
+      "description": "Cuts granite chunks into usable blocks.",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "ChunkGranite"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "ChunkGranite"
+        ]
+      },
+      "products": {
+        "BlocksGranite": 20
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/ThingDefs_Misc/Various_Stone.xml",
+        "parentChain": [
+          "MakeStoneBlocksBase"
+        ]
+      }
+    },
+    "Make_StoneBlocksLimestone": {
+      "jobString": "Cutting stone blocks from chunk.",
+      "workAmount": 1600,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "CutStone",
+      "soundWorking": "Recipe_MakeStoneBlocks",
+      "targetCountAdjustment": 20,
+      "workSkill": "Crafting",
+      "workSkillLearnFactor": 0,
+      "recipeUsers": [
+        "TableStonecutter"
+      ],
+      "defName": "Make_StoneBlocksLimestone",
+      "label": "make limestone blocks",
+      "description": "Cuts limestone chunks into usable blocks.",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "ChunkLimestone"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "ChunkLimestone"
+        ]
+      },
+      "products": {
+        "BlocksLimestone": 20
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/ThingDefs_Misc/Various_Stone.xml",
+        "parentChain": [
+          "MakeStoneBlocksBase"
+        ]
+      }
+    },
+    "Make_StoneBlocksMarble": {
+      "jobString": "Cutting stone blocks from chunk.",
+      "workAmount": 1600,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "CutStone",
+      "soundWorking": "Recipe_MakeStoneBlocks",
+      "targetCountAdjustment": 20,
+      "workSkill": "Crafting",
+      "workSkillLearnFactor": 0,
+      "recipeUsers": [
+        "TableStonecutter"
+      ],
+      "defName": "Make_StoneBlocksMarble",
+      "label": "make marble blocks",
+      "description": "Cuts marble chunks into usable blocks.",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "ChunkMarble"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "ChunkMarble"
+        ]
+      },
+      "products": {
+        "BlocksMarble": 20
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/ThingDefs_Misc/Various_Stone.xml",
+        "parentChain": [
+          "MakeStoneBlocksBase"
+        ]
+      }
+    },
+    "Make_StoneBlocksSandstone": {
+      "jobString": "Cutting stone blocks from chunk.",
+      "workAmount": 1600,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "CutStone",
+      "soundWorking": "Recipe_MakeStoneBlocks",
+      "targetCountAdjustment": 20,
+      "workSkill": "Crafting",
+      "workSkillLearnFactor": 0,
+      "recipeUsers": [
+        "TableStonecutter"
+      ],
+      "defName": "Make_StoneBlocksSandstone",
+      "label": "make sandstone blocks",
+      "description": "Cuts sandstone chunks into usable blocks.",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "ChunkSandstone"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "ChunkSandstone"
+        ]
+      },
+      "products": {
+        "BlocksSandstone": 20
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/ThingDefs_Misc/Various_Stone.xml",
+        "parentChain": [
+          "MakeStoneBlocksBase"
+        ]
+      }
+    },
+    "Make_StoneBlocksSlate": {
+      "jobString": "Cutting stone blocks from chunk.",
+      "workAmount": 1600,
+      "workSpeedStat": "GeneralLaborSpeed",
+      "effectWorking": "CutStone",
+      "soundWorking": "Recipe_MakeStoneBlocks",
+      "targetCountAdjustment": 20,
+      "workSkill": "Crafting",
+      "workSkillLearnFactor": 0,
+      "recipeUsers": [
+        "TableStonecutter"
+      ],
+      "defName": "Make_StoneBlocksSlate",
+      "label": "make slate blocks",
+      "description": "Cuts slate chunks into usable blocks.",
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "ChunkSlate"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "ChunkSlate"
+        ]
+      },
+      "products": {
+        "BlocksSlate": 20
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/ThingDefs_Misc/Various_Stone.xml",
+        "parentChain": [
+          "MakeStoneBlocksBase"
+        ]
+      }
+    },
+    "Make_Wort": {
+      "defName": "Make_Wort",
+      "label": "make wort",
+      "description": "Make wort from hops.",
+      "jobString": "Making wort.",
+      "workSpeedStat": "DrugCookingSpeed",
+      "workSkill": "Cooking",
+      "effectWorking": "Cook",
+      "soundWorking": "Recipe_Brewing",
+      "allowMixingIngredients": true,
+      "workAmount": 1000,
+      "targetCountAdjustment": 1,
+      "ingredients": [
+        {
+          "filter": {
+            "thingDefs": [
+              "RawHops"
+            ]
+          },
+          "count": 25
+        }
+      ],
+      "fixedIngredientFilter": {
+        "thingDefs": [
+          "RawHops"
+        ]
+      },
+      "products": {
+        "Wort": 5
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/Drugs/Alcohol_Beer.xml"
+      }
+    },
+    "RemoveBodyPart": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "defName": "RemoveBodyPart",
+      "label": "remove part",
+      "description": "Remove a body part.",
+      "workerClass": "Recipe_RemoveBodyPart",
+      "jobString": "Removing body part.",
+      "workAmount": 2000,
+      "surgerySuccessChanceFactor": 1.2,
+      "developmentalStageFilter": "Child, Adult",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Surgery_Misc.xml",
+        "parentChain": [
+          "SurgeryFlesh"
+        ]
+      }
+    },
+    "RemovePainstopper": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "workerClass": "Recipe_RemoveImplant",
+      "workAmount": 2500,
+      "isViolation": true,
+      "skillRequirements": {
+        "Medicine": 5
+      },
+      "recipeUsers": [
+        "Human"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Medicine"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Medicine"
+        ]
+      },
+      "defName": "RemovePainstopper",
+      "label": "remove painstopper",
+      "description": "Remove the painstopper.",
+      "descriptionHyperlinks": [
+        {
+          "defType": "ThingDef",
+          "defName": "Painstopper"
+        },
+        {
+          "defType": "HediffDef",
+          "defName": "Painstopper"
+        }
+      ],
+      "jobString": "Removing painstopper.",
+      "removesHediff": "Painstopper",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Prosthetic.xml",
+        "parentChain": [
+          "SurgeryFlesh",
+          "SurgeryRemoveImplantBase"
+        ]
+      }
+    },
+    "SmashCorpseMechanoid": {
+      "workSpeedStat": "ButcheryMechanoidSpeed",
+      "workSkill": "Crafting",
+      "efficiencyStat": "ButcheryMechanoidEfficiency",
+      "effectWorking": "ButcherMechanoid",
+      "uiIconThing": "Steel",
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Corpses"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "specialProducts": [
+        "Butchery"
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "CorpsesMechanoid"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "CorpsesMechanoid"
+        ],
+        "specialFiltersToDisallow": null,
+        "specialFiltersToAllow": null
+      },
+      "displayPriority": 0,
+      "defName": "SmashCorpseMechanoid",
+      "label": "smash mechanoid",
+      "description": "Smash a dead mechanoid with simple hand tools to salvage usable material.",
+      "jobString": "Smashing mechanoid.",
+      "workAmount": 450,
+      "soundWorking": "Recipe_SmashCorpseMechanoid",
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Butchery.xml",
+        "parentChain": [
+          "ButcherCorpseMechanoidBase"
+        ]
+      }
+    },
+    "SmeltApparel": {
+      "defName": "SmeltApparel",
+      "label": "smelt apparel",
+      "description": "Use heat and strong electromagnets to break down metallic apparel like armor into useful resources.",
+      "jobString": "Smelting apparel.",
+      "workAmount": 1600,
+      "workSpeedStat": "SmeltingSpeed",
+      "effectWorking": "Smelt",
+      "soundWorking": "Recipe_Smelt",
+      "specialProducts": [
+        "Smelted"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Apparel"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Apparel"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowNonSmeltableApparel"
+        ]
+      },
+      "forceHiddenSpecialFilters": [
+        "AllowSmeltableApparel",
+        "AllowBurnableApparel",
+        "AllowNonBurnableApparel"
+      ],
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "SmeltOrDestroyThing": {
+      "defName": "SmeltOrDestroyThing",
+      "label": "smelt or destroy thing",
+      "description": "Use heat and strong electromagnets to break down metallic things like weapons and armor into useful resources, or destroy them if they are not smeltable.",
+      "jobString": "Smelting/destroying things.",
+      "workAmount": 400,
+      "smeltingWorkAmount": 1600,
+      "workSpeedStat": "SmeltingSpeed",
+      "effectWorking": "Smelt",
+      "soundWorking": "Recipe_Smelt",
+      "specialProducts": [
+        "Smelted"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Weapons",
+              "Apparel"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Weapons",
+          "Apparel"
+        ]
+      },
+      "defaultIngredientFilter": {
+        "categories": [
+          "Weapons",
+          "Apparel"
+        ],
+        "disallowedThingDefs": [
+          "Gun_DoomsdayRocket",
+          "Gun_TripleRocket",
+          "TornadoGenerator",
+          "OrbitalTargeterPowerBeam",
+          "OrbitalTargeterBombardment"
+        ]
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "SmeltWeapon": {
+      "defName": "SmeltWeapon",
+      "label": "smelt weapon",
+      "description": "Use heat and strong electromagnets to break down weapons into useful resources.",
+      "jobString": "Smelting weapon.",
+      "workAmount": 1600,
+      "workSpeedStat": "SmeltingSpeed",
+      "effectWorking": "Smelt",
+      "soundWorking": "Recipe_Smelt",
+      "specialProducts": [
+        "Smelted"
+      ],
+      "ingredients": [
+        {
+          "filter": {
+            "categories": [
+              "Weapons"
+            ]
+          },
+          "count": 1
+        }
+      ],
+      "fixedIngredientFilter": {
+        "categories": [
+          "Weapons"
+        ],
+        "specialFiltersToDisallow": [
+          "AllowNonSmeltableWeapons"
+        ]
+      },
+      "forceHiddenSpecialFilters": [
+        "AllowSmeltable",
+        "AllowBurnableWeapons",
+        "AllowNonBurnableWeapons"
+      ],
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/RecipeDefs/Recipes_Production.xml"
+      }
+    },
+    "Sterilize": {
+      "effectWorking": "Surgery",
+      "soundWorking": "Recipe_Surgery",
+      "workSpeedStat": "MedicalOperationSpeed",
+      "workSkill": "Medicine",
+      "workSkillLearnFactor": 16,
+      "surgeryOutcomeEffect": "SurgeryOutcomeBase",
+      "defName": "Sterilize",
+      "label": "sterilize",
+      "description": "Sterilize a creature so it can no longer reproduce.",
+      "workerClass": "Recipe_AddHediff",
+      "jobString": "sterilizing TargetA.",
+      "workAmount": 500,
+      "hideBodyPartNames": true,
+      "isViolation": true,
+      "targetsBodyPart": false,
+      "addsHediff": "Sterilized",
+      "successfullyRemovedHediffMessage": "{0} has successfully sterilized {1}.",
+      "surgeryIgnoreEnvironment": true,
+      "skillRequirements": {
+        "Medicine": 3
+      },
+      "_meta": {
+        "defType": "RecipeDef",
+        "sourceFile": "Defs/HediffDefs/Hediffs_Local_Misc.xml",
+        "parentChain": [
+          "SurgeryFlesh"
+        ]
+      }
+    }
+  }
+}

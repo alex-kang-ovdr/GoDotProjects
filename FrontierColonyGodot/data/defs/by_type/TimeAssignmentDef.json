@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "def_type": "TimeAssignmentDef",
+  "count": 4,
+  "defs": {
+    "Anything": {
+      "defName": "Anything",
+      "label": "anything",
+      "color": [
+        114,
+        114,
+        114
+      ],
+      "_meta": {
+        "defType": "TimeAssignmentDef",
+        "sourceFile": "Defs/Misc/TimeAssignmentDefs/TimeAssignments.xml"
+      }
+    },
+    "Joy": {
+      "defName": "Joy",
+      "label": "recreation",
+      "color": [
+        115,
+        74,
+        138
+      ],
+      "_meta": {
+        "defType": "TimeAssignmentDef",
+        "sourceFile": "Defs/Misc/TimeAssignmentDefs/TimeAssignments.xml"
+      }
+    },
+    "Sleep": {
+      "defName": "Sleep",
+      "label": "sleep",
+      "color": [
+        51,
+        51,
+        127
+      ],
+      "_meta": {
+        "defType": "TimeAssignmentDef",
+        "sourceFile": "Defs/Misc/TimeAssignmentDefs/TimeAssignments.xml"
+      }
+    },
+    "Work": {
+      "defName": "Work",
+      "label": "work",
+      "color": [
+        133,
+        133,
+        61
+      ],
+      "allowRest": false,
+      "allowJoy": false,
+      "_meta": {
+        "defType": "TimeAssignmentDef",
+        "sourceFile": "Defs/Misc/TimeAssignmentDefs/TimeAssignments.xml"
+      }
+    }
+  }
+}

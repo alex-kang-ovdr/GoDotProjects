@@ -1,0 +1,174 @@
+extends SceneTree
+
+var checks := 0
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	# 1. Verify reverse-engineering metadata JSONs (11,524/11,524 types classified, 0 omitted)
+	var tax: Dictionary = _load_json("res://data/logic_analysis/subsystem_taxonomy.json")
+	var spec: Dictionary = _load_json("res://data/logic_analysis/subsystems_spec.json")
+	var gap: Dictionary = _load_json("res://data/logic_analysis/gap_matrix.json")
+	_check(int(tax.get("total_types", 0)) == 11524 and int(tax.get("unclassified_count", -1)) == 0, "Assembly-CSharp 11,524/11,524 타입 18개 도메인 완전 분류 (누락 0건)")
+	_check(spec.get("subsystems", {}).size() == 10 and gap.get("domains", []).size() == 18, "서브시스템 공식 스펙(10) 및 18개 도메인 갭 매트릭스 JSON 파싱 확인")
+
+	# 2. Initialize full RWorldSimulation & crashlanded colony
+	var sim := RWorldSimulation.new(314159, 32, 24, "TemperateForest")
+	sim.setup_crashlanded_colony()
+	_check(sim.colonists.size() == 3 and sim.env.rooms.size() >= 2, "RWorldSimulation 초기화 (주민 3명, 실내/실외 방 %d개)" % sim.env.rooms.size())
+
+	# 3. Clock & Calendar (GenDate)
+	_check(sim.clock.hour_of_day() == 6 and sim.clock.current_year() == 5500, "GenDate 시작 시각 5500년 06:00 확인")
+	_check(sim.clock.advance_real_seconds(1.0) == 60, "TickManager 1x = 60 ticks/sec 확인")
+
+	# 4. Stats, Stuff & QualityUtility
+	var wood_wall_hp := sim.stats.get_thing_stat("Wall", "MaxHitPoints", "WoodLog")
+	var steel_wall_hp := sim.stats.get_thing_stat("Wall", "MaxHitPoints", "Steel")
+	var granite_wall_hp := sim.stats.get_thing_stat("Wall", "MaxHitPoints", "BlocksGranite")
+	_check(wood_wall_hp < steel_wall_hp and steel_wall_hp < granite_wall_hp, "StatWorker 재질(Stuff) HP 스케일링 확인 (목재 %.0f < 강철 %.0f < 화강암 %.0f)" % [wood_wall_hp, steel_wall_hp, granite_wall_hp])
+	var leg_found := false
+	for _q in range(40):
+		if sim.stats.generate_quality_by_pawn(20, true, sim.clock) == "Legendary":
+			leg_found = true
+			break
+	_check(leg_found, "QualityUtility 영감+고숙련 Legendary 생성 확인")
+
+	# 5. Map Grid, Door Ticks & 8-way A* PathFinder
+	var path := sim.map.find_path(Vector2i(12, 12), Vector2i(13, 16))
+	_check(not path.is_empty() and Vector2i(13, 14) in path, "8방향 A* 경로탐색 (벽 우회 및 문 (13,14) 통과 확인)")
+	var door_unpowered := sim.map.door_ticks_to_open({"defName": "Door", "stuff": "WoodLog", "powered": false})
+	var door_powered := sim.map.door_ticks_to_open({"defName": "Autodoor", "stuff": "Steel", "powered": true})
+	_check(door_unpowered > door_powered and door_powered > 0, "Building_Door 개폐 틱 공식 확인 (수동 %dt > 전동 %dt)" % [door_unpowered, door_powered])
+
+	# 6. Rooms, Thermodynamics (Cooler/Heater) & PowerNet (Solar + Battery)
+	sim.clock.ticks_abs_offset = 12 * RWorldClock.TICKS_PER_HOUR # Noon -> full sky glow
+	sim.map.update_glow_grid(sim.clock.cur_sky_glow())
+	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
+	_check(sim.env.power_nets.size() >= 1 and float(sim.env.power_nets[0]["generation_w"]) > 1000.0, "PowerNet 태양광 정오 발전 확인 (%.0fW)" % (float(sim.env.power_nets[0]["generation_w"]) if not sim.env.power_nets.is_empty() else 0.0))
+	_check(float(sim.env.power_nets[0]["stored_wd"]) > 0.0, "CompPowerBattery 잉여 전력 충전 확인 (%.2f Wd)" % float(sim.env.power_nets[0]["stored_wd"]))
+
+	# Heater warms cold room
+	var indoor_rid := sim.map.room_id_grid[sim.map.idx(Vector2i(13, 12))]
+	sim.env.rooms[indoor_rid]["temp"] = 5.0
+	sim.map.temp_grid[sim.map.idx(Vector2i(15, 13))] = 5.0
+	sim.env.step_temperature_rare(sim.map, sim.clock)
+	_check(float(sim.env.rooms[indoor_rid]["temp"]) > 5.0, "Building_Heater 저온 실내 가열 확인 (5.0°C -> %.2f°C)" % float(sim.env.rooms[indoor_rid]["temp"]))
+
+	# 7. Needs, Mood, Thoughts, Skills (Passion + Saturation + Decay) & MentalBreaker
+	var p0: Dictionary = sim.colonists[0]
+	var food_before := float(p0["needs"]["food"])
+	sim.mind.step_needs_interval(p0, sim.clock)
+	_check(float(p0["needs"]["food"]) < food_before, "Need_Food 150틱 감소 확인")
+	sim.mind.add_memory_thought(p0, "AteFineMeal", sim.clock)
+	_check(p0["thoughts"].size() >= 1, "ThoughtDef 메모리 추가 확인")
+	var xp_before := float(p0["skills"]["Construction"]["xp"])
+	sim.mind.learn_skill(p0, "Construction", 500.0)
+	_check(float(p0["skills"]["Construction"]["xp"]) > xp_before, "SkillRecord 열정 XP 학습 확인")
+	var th := sim.mind.break_thresholds(p0)
+	_check(is_equal_approx(float(th["Major"]) / float(th["Minor"]), 4.0 / 7.0) and is_equal_approx(float(th["Extreme"]) / float(th["Minor"]), 1.0 / 7.0), "MentalBreaker 임계 비율 (1 : 4/7 : 1/7) 정확 확인")
+
+	# 8. Health, BodyParts, Immunity, TendUtility, ShotReport, Cover, ArmorUtility
+	var p1: Dictionary = sim.colonists[1]
+	_check(p1["body_parts"].size() > 15, "BodyDef Human 계층 신체부위 생성 확인 (%d부위)" % p1["body_parts"].size())
+	var q_no_med := sim.health.calculate_base_tend_quality(sim.colonists[2], p1, "")
+	var q_ind_med := sim.health.calculate_base_tend_quality(sim.colonists[2], p1, "MedicineIndustrial")
+	var q_self := sim.health.calculate_base_tend_quality(sim.colonists[2], sim.colonists[2], "MedicineIndustrial")
+	_check(q_no_med <= 0.7 and q_ind_med > q_no_med and q_self < q_ind_med, "TendUtility 품질 공식 확인 (무약품 %.2f < 공업약품 %.2f, 자가치료 %.2f)" % [q_no_med, q_ind_med, q_self])
+
+	# ArmorUtility deflect / halve / wear check
+	var deflected := 0
+	var halved_blunt := 0
+	for _k in range(120):
+		var ar := sim.health.apply_armor(20.0, 0.1, 1.0, "Bullet", sim.clock)
+		if ar["outcome"] == "deflected" and float(ar["damage"]) == 0.0:
+			deflected += 1
+		elif ar["outcome"] == "halved" and float(ar["damage"]) == 10.0 and ar["damageDef"] == "Blunt":
+			halved_blunt += 1
+	_check(deflected > 10 and halved_blunt > 10, "ArmorUtility 방어/반감+둔기전환 판정 확인 (완전방어 %d, 반감둔기 %d / 120)" % [deflected, halved_blunt])
+
+	var sr_open := sim.health.compute_shot_report(p0, Vector2i(6, 12), "Gun_BoltActionRifle", sim.map)
+	var sr_cover := sim.health.compute_shot_report(p0, Vector2i(9, 12), "Gun_BoltActionRifle", sim.map)
+	_check(float(sr_open["totalHitChance"]) > 0.02 and float(sr_cover["coverBlockChance"]) > 0.0, "ShotReport 사격 명중 + CoverUtility 벽 엄폐 차단(%.0f%%) 확인" % (float(sr_cover["coverBlockChance"]) * 100.0))
+
+	# Disease immunity race
+	p1["hediffs"].append({"defName": "Flu", "part": "WholeBody", "severity": 0.1, "bleedRate": 0.0, "injury": false, "tended": true, "tendQuality": 0.9, "immunity": 0.0, "seed": 42})
+	sim.health.step_health_interval(p1, sim.clock, 6000)
+	var flu_imm := 0.0
+	for h in p1["hediffs"]:
+		if h.get("defName") == "Flu":
+			flu_imm = float(h.get("immunity", 0.0))
+	_check(flu_imm > 0.0, "ImmunityRecord 질병 면역 경주 진행 확인 (%.3f)" % flu_imm)
+
+	# 9. Ecology: Plant growth, RotRateAtTemperature, Fire
+	var g_opt := sim.ecology.plant_growth_rate("Plant_Rice", 1.0, 22.0, 1.0)
+	var g_cold := sim.ecology.plant_growth_rate("Plant_Rice", 1.0, -5.0, 1.0)
+	var g_dark := sim.ecology.plant_growth_rate("Plant_Rice", 1.0, 22.0, 0.0)
+	_check(is_equal_approx(g_opt, 1.0) and is_zero_approx(g_cold) and is_zero_approx(g_dark), "PlantUtility 성장 공식 (최적 1.0 / 한파 0.0 / 암흑 0.0) 확인")
+	_check(is_zero_approx(sim.ecology.rot_rate_at_temperature(-5.0)) and is_equal_approx(sim.ecology.rot_rate_at_temperature(5.0), 0.5) and is_equal_approx(sim.ecology.rot_rate_at_temperature(20.0), 1.0), "RotRateAtTemperature (-5°C=0, 5°C=0.5, 20°C=1.0) 확인")
+	_check(sim.ecology.ignite_cell(sim.map, Vector2i(10, 10), 0.4), "Fire 점화 확인 (가연성 목재 벽)")
+	sim.ecology.step_fire_interval(sim.map, sim.env, sim.clock, 300)
+	_check(sim.map.fire_grid.has(sim.map.idx(Vector2i(10, 10))) and float(sim.map.fire_grid[sim.map.idx(Vector2i(10, 10))]["size"]) > 0.4, "Fire 성장 및 열방출 확인")
+
+	# 10. Production: Research prerequisite gate, Blueprint -> Frame -> Building, Bills, ResearchManager
+	var bp_blocked := sim.production.place_blueprint(sim.map, Vector2i(12, 16), "TableMachining", "")
+	_check(not bool(bp_blocked.get("ok", true)), "미해금 연구 건물(TableMachining) 청사진 차단 확인")
+	var bp_res := sim.production.place_blueprint(sim.map, Vector2i(12, 15), "TableButcher", "WoodLog")
+	_check(bool(bp_res.get("ok", false)), "Blueprint 청사진 배치 (TableButcher) 확인")
+	var res_prog := sim.production.perform_research(200000.0, 1.0)
+	_check(bool(res_prog.get("completed", false)) and sim.production.unlocked_research.has("Electricity"), "ResearchManager 0.00825 공식으로 Electricity 연구 완료 확인")
+
+	var stove := sim._spawn_building(Vector2i(14, 13), "ElectricStove", "")
+	var bill_res := sim.production.add_bill(str(stove["id"]), "CookMealSimple", "DoXTimes", 2)
+	_check(bool(bill_res.get("ok", false)), "Bill_Production 레시피 주문(CookMealSimple) 등록 확인")
+	var prod_res := sim.production.execute_bill_work(bill_res["bill"], Vector2i(14, 13), 1000.0, 8, sim.map, sim.clock)
+	_check(bool(prod_res.get("completed", false)) and sim.map.count_item_everywhere("MealSimple") >= 1, "GenRecipe 주문 완료 및 MealSimple 산출 확인")
+
+	# 11. Storyteller, WealthWatcher, Factions, Tradeable, Caravan
+	var wealth := sim.story.compute_colony_wealth(sim.map, sim.colonists)
+	var pts := sim.story.default_threat_points(sim.map, sim.colonists)
+	_check(float(wealth["total"]) > 1000.0 and pts >= 35.0 and pts <= 10000.0, "WealthWatcher(%.0f) + Storyteller 위협점수(%.1f) 공식 확인" % [float(wealth["total"]), pts])
+	var buy_p := sim.story.compute_trade_price("Steel", "buy", p1)
+	var sell_p := sim.story.compute_trade_price("Steel", "sell", p1)
+	_check(buy_p > sell_p and sell_p > 0.0, "Tradeable 가격 공식 확인 (매입 %.2f > 매각 %.2f)" % [buy_p, sell_p])
+	sim.story.spawn_trader("Caravan_Outlander_BulkGoods", sim.clock)
+	var tr_res := sim.story.execute_trade("buy", "ComponentIndustrial", 2, p1, sim.map, Vector2i(12, 12), sim.clock)
+	_check(bool(tr_res.get("ok", false)), "원자적 상인 교역(ComponentIndustrial 2개 구매) 확인")
+	var gw_after := sim.story.adjust_goodwill("OutlanderCivil", 70)
+	_check(str(gw_after.get("relation", "")) == "Ally", "Faction 우호도 동맹 전환 확인")
+	var cv := sim.story.form_caravan(100, 105, 2.0, [str(p0["id"])], {"Silver": 100}, sim.clock)
+	_check(not cv.is_empty() and not bool(cv["arrived"]), "Caravan 월드 상단 편성 확인")
+
+	# 12. Autonomous AI multi-tick simulation (firefighting + sowing + constructing)
+	sim.step_ticks(2200)
+	_check(sim.map.fire_grid.is_empty(), "AI ThinkTree 자율 소방으로 화재 진압 확인")
+	_check(sim.map.plants.size() >= 1 or sim.map.buildings.has(sim.map.idx(Vector2i(12, 15))), "AI WorkGiver 자율 파종/건설 진행 확인")
+
+	# 13. Deterministic Save / Load JSON round-trip
+	var saved_json := JSON.stringify(sim.to_dict())
+	var clone := RWorldSimulation.new(1, 32, 24)
+	clone.from_dict(JSON.parse_string(saved_json))
+	sim.step_ticks(500)
+	clone.step_ticks(500)
+	_check(sim.clock.ticks_game == clone.clock.ticks_game and sim.clock.rng_state == clone.clock.rng_state, "결정론적 JSON 저장/복원 후 500틱 RNG·상태 완전 일치 확인")
+
+	print("RWorld logic reverse-engineering reproduction: %d checks, %d failures" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+
+func _load_json(path: String) -> Dictionary:
+	var txt := FileAccess.get_file_as_string(path)
+	var parsed: Variant = JSON.parse_string(txt)
+	return parsed if parsed is Dictionary else {}
+
+
+func _check(condition: bool, label: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("[FAIL] %s" % label)
+	else:
+		print("[PASS] %s" % label)

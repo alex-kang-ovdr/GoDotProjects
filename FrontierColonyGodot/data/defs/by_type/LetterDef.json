@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "def_type": "LetterDef",
+  "count": 17,
+  "defs": {
+    "AcceptJoiner": {
+      "letterClass": "ChoiceLetter_AcceptJoiner",
+      "color": [
+        95,
+        151,
+        191
+      ],
+      "flashInterval": -1,
+      "defName": "AcceptJoiner",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomChoiceLetters.xml",
+        "parentChain": [
+          "CustomChoiceLetterBase"
+        ]
+      }
+    },
+    "AcceptVisitors": {
+      "letterClass": "ChoiceLetter_AcceptVisitors",
+      "color": [
+        95,
+        151,
+        191
+      ],
+      "flashInterval": -1,
+      "defName": "AcceptVisitors",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomChoiceLetters.xml",
+        "parentChain": [
+          "CustomChoiceLetterBase"
+        ]
+      }
+    },
+    "BetrayVisitors": {
+      "letterClass": "ChoiceLetter_BetrayVisitors",
+      "color": [
+        95,
+        151,
+        191
+      ],
+      "flashInterval": -1,
+      "defName": "BetrayVisitors",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomChoiceLetters.xml",
+        "parentChain": [
+          "CustomChoiceLetterBase"
+        ]
+      }
+    },
+    "BundleLetter": {
+      "defName": "BundleLetter",
+      "letterClass": "BundleLetter",
+      "color": [
+        175,
+        176,
+        185
+      ],
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/MiscLetters.xml"
+      }
+    },
+    "ChoosePawn": {
+      "letterClass": "ChoiceLetter_ChoosePawn",
+      "color": [
+        95,
+        151,
+        191
+      ],
+      "flashInterval": -1,
+      "defName": "ChoosePawn",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomChoiceLetters.xml",
+        "parentChain": [
+          "CustomChoiceLetterBase"
+        ]
+      }
+    },
+    "Death": {
+      "defName": "Death",
+      "color": [
+        204,
+        196,
+        135
+      ],
+      "flashColor": [
+        210,
+        198,
+        106
+      ],
+      "flashInterval": 40,
+      "arriveSound": "LetterArrive_BadUrgentSmall",
+      "letterClass": "DeathLetter",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomNotificationLetters.xml",
+        "parentChain": [
+          "NegativeEvent"
+        ]
+      }
+    },
+    "GameEnded": {
+      "letterClass": "ChoiceLetter_GameEnded",
+      "color": [
+        95,
+        151,
+        191
+      ],
+      "flashInterval": -1,
+      "defName": "GameEnded",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomChoiceLetters.xml",
+        "parentChain": [
+          "CustomChoiceLetterBase"
+        ]
+      }
+    },
+    "NegativeEvent": {
+      "defName": "NegativeEvent",
+      "color": [
+        204,
+        196,
+        135
+      ],
+      "flashColor": [
+        210,
+        198,
+        106
+      ],
+      "flashInterval": 40,
+      "arriveSound": "LetterArrive_BadUrgentSmall",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/StandardLetters.xml",
+        "name": "NegativeEvent"
+      }
+    },
+    "NeutralEvent": {
+      "defName": "NeutralEvent",
+      "color": [
+        175,
+        176,
+        185
+      ],
+      "flashColor": [
+        160,
+        170,
+        180
+      ],
+      "flashInterval": 90,
+      "arriveSound": "LetterArrive",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/StandardLetters.xml"
+      }
+    },
+    "NewQuest": {
+      "defName": "NewQuest",
+      "color": [
+        120,
+        176,
+        216
+      ],
+      "flashColor": [
+        106,
+        179,
+        231
+      ],
+      "flashInterval": 90,
+      "arriveSound": "LetterArrive_Good",
+      "letterClass": "NewQuestLetter",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomNotificationLetters.xml",
+        "parentChain": [
+          "PositiveEvent"
+        ]
+      }
+    },
+    "NewQuest_ThreatBig": {
+      "defName": "NewQuest_ThreatBig",
+      "color": [
+        204,
+        115,
+        115
+      ],
+      "flashColor": [
+        255,
+        85,
+        85
+      ],
+      "flashInterval": 6,
+      "bounce": true,
+      "arriveSound": "LetterArrive_BadUrgentBig",
+      "pauseMode": "MajorThreat",
+      "letterClass": "NewQuestLetter",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomNotificationLetters.xml",
+        "parentChain": [
+          "ThreatBig"
+        ]
+      }
+    },
+    "PositiveEvent": {
+      "defName": "PositiveEvent",
+      "color": [
+        120,
+        176,
+        216
+      ],
+      "flashColor": [
+        106,
+        179,
+        231
+      ],
+      "flashInterval": 90,
+      "arriveSound": "LetterArrive_Good",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/StandardLetters.xml",
+        "name": "PositiveEvent"
+      }
+    },
+    "RansomDemand": {
+      "letterClass": "ChoiceLetter_RansomDemand",
+      "color": [
+        95,
+        151,
+        191
+      ],
+      "flashInterval": -1,
+      "defName": "RansomDemand",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomChoiceLetters.xml",
+        "parentChain": [
+          "CustomChoiceLetterBase"
+        ]
+      }
+    },
+    "RitualOutcomeNegative": {
+      "defName": "RitualOutcomeNegative",
+      "color": [
+        204,
+        196,
+        135
+      ],
+      "flashColor": [
+        210,
+        198,
+        106
+      ],
+      "flashInterval": 40,
+      "arriveSound": "RitualConclusion_Negative",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomNotificationLetters.xml"
+      }
+    },
+    "RitualOutcomePositive": {
+      "defName": "RitualOutcomePositive",
+      "color": [
+        120,
+        176,
+        216
+      ],
+      "flashColor": [
+        106,
+        179,
+        231
+      ],
+      "flashInterval": 90,
+      "arriveSound": "RitualConclusion_Positive",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/CustomNotificationLetters.xml"
+      }
+    },
+    "ThreatBig": {
+      "defName": "ThreatBig",
+      "color": [
+        204,
+        115,
+        115
+      ],
+      "flashColor": [
+        255,
+        85,
+        85
+      ],
+      "flashInterval": 6,
+      "bounce": true,
+      "arriveSound": "LetterArrive_BadUrgentBig",
+      "pauseMode": "MajorThreat",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/StandardLetters.xml",
+        "name": "ThreatBig"
+      }
+    },
+    "ThreatSmall": {
+      "defName": "ThreatSmall",
+      "color": [
+        204,
+        155,
+        125
+      ],
+      "flashColor": [
+        255,
+        155,
+        95
+      ],
+      "flashInterval": 16,
+      "bounce": true,
+      "arriveSound": "LetterArrive_BadUrgent",
+      "pauseMode": "AnyThreat",
+      "_meta": {
+        "defType": "LetterDef",
+        "sourceFile": "Defs/Misc/LetterDefs/StandardLetters.xml"
+      }
+    }
+  }
+}

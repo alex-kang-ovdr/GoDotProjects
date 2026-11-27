@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "def_type": "MainButtonDef",
+  "count": 13,
+  "defs": {
+    "Animals": {
+      "defName": "Animals",
+      "label": "animals",
+      "description": "Configure how the colony's tame animals should be treated.",
+      "tabWindowClass": "MainTabWindow_Animals",
+      "order": 40,
+      "defaultHotKey": "F4",
+      "closesWorldView": true,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Architect": {
+      "defName": "Architect",
+      "label": "architect",
+      "description": "Designate where to build, farm, store items, and so on.",
+      "tabWindowClass": "MainTabWindow_Architect",
+      "order": 1,
+      "defaultHotKey": "Tab",
+      "closesWorldView": true,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Assign": {
+      "defName": "Assign",
+      "label": "assign",
+      "description": "Assign behaviors to colonists like what they should wear, what drugs to take, or how to respond to enemies.",
+      "tabWindowClass": "MainTabWindow_Assign",
+      "order": 30,
+      "defaultHotKey": "F3",
+      "closesWorldView": true,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Factions": {
+      "defName": "Factions",
+      "label": "factions",
+      "description": "Review the other factions on this world and their relationships.",
+      "tabWindowClass": "MainTabWindow_Factions",
+      "order": 90,
+      "validWithoutMap": true,
+      "minimized": true,
+      "iconPath": "UI/Buttons/MainButtons/Factions",
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "History": {
+      "defName": "History",
+      "label": "history",
+      "description": "Review historical records.",
+      "tabWindowClass": "MainTabWindow_History",
+      "order": 80,
+      "defaultHotKey": "F9",
+      "validWithoutMap": true,
+      "minimized": true,
+      "iconPath": "UI/Buttons/MainButtons/History",
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Inspect": {
+      "defName": "Inspect",
+      "label": "inspect",
+      "tabWindowClass": "MainTabWindow_Inspect",
+      "buttonVisible": false,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Menu": {
+      "defName": "Menu",
+      "label": "menu",
+      "description": "Change options, save, load, or quit the game.",
+      "tabWindowClass": "MainTabWindow_Menu",
+      "canBeTutorDenied": false,
+      "order": 500,
+      "validWithoutMap": true,
+      "minimized": true,
+      "iconPath": "UI/Buttons/MainButtons/Menu",
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Quests": {
+      "defName": "Quests",
+      "label": "quests",
+      "description": "View available, active, and historical quests.",
+      "tabWindowClass": "MainTabWindow_Quests",
+      "order": 65,
+      "defaultHotKey": "F7",
+      "validWithoutMap": true,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Research": {
+      "defName": "Research",
+      "label": "research",
+      "description": "Examine and decide on research projects.",
+      "workerClass": "MainButtonWorker_ToggleResearchTab",
+      "tabWindowClass": "MainTabWindow_Research",
+      "order": 60,
+      "defaultHotKey": "F6",
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Schedule": {
+      "defName": "Schedule",
+      "label": "schedule",
+      "description": "Schedule colonists' activities to certain times of day, and set their allowed areas.",
+      "tabWindowClass": "MainTabWindow_Schedule",
+      "order": 20,
+      "defaultHotKey": "F2",
+      "closesWorldView": true,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Wildlife": {
+      "defName": "Wildlife",
+      "label": "wildlife",
+      "description": "List wild animals in the area and designate them for hunting or taming.",
+      "tabWindowClass": "MainTabWindow_Wildlife",
+      "order": 50,
+      "defaultHotKey": "F5",
+      "closesWorldView": true,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "Work": {
+      "defName": "Work",
+      "label": "work",
+      "description": "Choose which colonist does what kinds of work, and in what order.",
+      "tabWindowClass": "MainTabWindow_Work",
+      "order": 10,
+      "defaultHotKey": "F1",
+      "closesWorldView": true,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    },
+    "World": {
+      "defName": "World",
+      "label": "world",
+      "description": "Examine the world map, form, and manage caravans.",
+      "workerClass": "MainButtonWorker_ToggleWorld",
+      "order": 70,
+      "defaultHotKey": "F8",
+      "validWithoutMap": true,
+      "closesWorldView": true,
+      "_meta": {
+        "defType": "MainButtonDef",
+        "sourceFile": "Defs/Misc/MainButtonDefs/MainButtons.xml"
+      }
+    }
+  }
+}

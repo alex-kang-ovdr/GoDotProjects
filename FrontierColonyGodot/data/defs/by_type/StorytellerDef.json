@@ -1,0 +1,1589 @@
+{
+  "schema_version": 1,
+  "def_type": "StorytellerDef",
+  "count": 4,
+  "defs": {
+    "Cassandra": {
+      "populationIntentFactorFromPopCurve": {
+        "points": [
+          "0,  8.0",
+          "1,  2.0",
+          "4,  1.0",
+          "7,  0.35",
+          "11, 0.0",
+          "20,-1.0"
+        ]
+      },
+      "populationIntentFactorFromPopAdaptDaysCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ]
+        ]
+      },
+      "pointsFactorFromDaysPassed": {
+        "points": [
+          [
+            10,
+            0.7
+          ],
+          [
+            40,
+            1.0
+          ]
+        ]
+      },
+      "adaptDaysMin": -60,
+      "adaptDaysMax": 100,
+      "adaptDaysGameStartGraceDays": 30,
+      "adaptDaysLossFromColonistLostByPostPopulation": {
+        "points": [
+          [
+            0,
+            30
+          ],
+          [
+            11,
+            30
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "adaptDaysLossFromColonistViolentlyDownedByPopulation": {
+        "points": [
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            11,
+            5
+          ],
+          [
+            20,
+            3.5
+          ]
+        ]
+      },
+      "adaptDaysGrowthRateCurve": {
+        "points": [
+          [
+            -30.01,
+            6
+          ],
+          [
+            -30,
+            3
+          ],
+          [
+            -0.01,
+            3
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            59.99,
+            1
+          ],
+          [
+            60,
+            0.5
+          ],
+          [
+            119.99,
+            0.5
+          ],
+          [
+            120,
+            0.25
+          ]
+        ]
+      },
+      "pointsFactorFromAdaptDays": {
+        "points": [
+          [
+            -30,
+            0.4
+          ],
+          [
+            0,
+            0.8
+          ],
+          [
+            30,
+            1.0
+          ],
+          [
+            60,
+            1.2
+          ],
+          [
+            120,
+            1.6
+          ],
+          [
+            180,
+            2.0
+          ]
+        ]
+      },
+      "comps": [
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 20,
+          "incident": "GiveQuest_EndGame_ShipEscape",
+          "allowedTargetTags": [
+            "World"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RefiringUniqueQuest",
+          "minColonyWealth": 150000,
+          "minDaysPassed": 0,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Ideology"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RefiringUniqueQuest",
+          "minDaysPassed": 35,
+          "refireEveryDays": 22,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_DeepDrillInfestation",
+          "baseMtbDaysPerDrill": 20,
+          "allowedTargetTags": [
+            "Map_PlayerHome",
+            "Map_TempIncident",
+            "Map_Misc",
+            "Map_RaidBeacon"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_WorkSite"
+        },
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 8,
+          "skipIfOnExtremeBiome": true,
+          "minColonistCount": 3,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 26,
+          "skipIfOnExtremeBiome": true,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_ImportantQuest",
+          "fireAfterDaysPassed": 6,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Odyssey"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "minDaysPassed": 20,
+          "baseIncidentsPerYear": 2,
+          "minSpacingDays": 30,
+          "minWealth": 20000,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "onDays": 15,
+          "offDays": 15,
+          "numIncidentsRange": 1,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomEpicQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 40,
+          "offDays": 0,
+          "minDaysPassed": 30,
+          "numIncidentsRange": 1,
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Ideology"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "onDays": 15,
+          "offDays": 15,
+          "numIncidentsRange": 1,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_ClassicIntro"
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "category": "ThreatBig",
+          "minDaysPassed": 11.0,
+          "onDays": 4.6,
+          "offDays": 6.0,
+          "minSpacingDays": 1.9,
+          "numIncidentsRange": {
+            "min": 1,
+            "max": 2
+          },
+          "forceRaidEnemyBeforeDaysPassed": 20,
+          "disallowedTargetTags": [
+            "Map_RaidBeacon"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_ThreatsGenerator",
+          "allowedTargetTags": [
+            "Map_RaidBeacon"
+          ],
+          "parms": {
+            "allowedThreats": "Raids",
+            "onDays": 1.0,
+            "offDays": 0.5,
+            "minSpacingDays": 0.04,
+            "numIncidentsRange": {
+              "min": 1,
+              "max": 2
+            },
+            "minThreatPoints": 500
+          }
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "category": "ThreatSmall",
+          "minDaysPassed": 11.0,
+          "onDays": 4.6,
+          "offDays": 6.0,
+          "numIncidentsRange": {
+            "min": 0.2,
+            "max": 1
+          },
+          "acceptPercentFactorPerThreatPointsCurve": {
+            "points": [
+              [
+                800,
+                1
+              ],
+              [
+                2800,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryMTB",
+          "category": "Misc",
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "minDaysPassed": 5,
+          "mtbDays": 4.8
+        },
+        {
+          "_class": "StorytellerCompProperties_ShipChunkDrop"
+        },
+        {
+          "_class": "StorytellerCompProperties_Disease",
+          "category": "DiseaseHuman",
+          "minDaysPassed": 9
+        },
+        {
+          "_class": "StorytellerCompProperties_Disease",
+          "category": "DiseaseAnimal",
+          "minDaysPassed": 9
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "RaidFriendly",
+          "baseIncidentsPerYear": 15,
+          "minSpacingDays": 0.4,
+          "fullAlliesOnly": true,
+          "minDanger": "High"
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "TraderCaravanArrival",
+          "minDaysPassed": 5,
+          "baseIncidentsPerYear": 5,
+          "minSpacingDays": 6,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "VisitorGroup",
+          "minDaysPassed": 3,
+          "baseIncidentsPerYear": 4,
+          "minSpacingDays": 5,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "TravelerGroup",
+          "minDaysPassed": 1,
+          "baseIncidentsPerYear": 6,
+          "minSpacingDays": 1,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "Misc",
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "ThreatSmall",
+          "applyCaravanVisibility": true,
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "ThreatBig",
+          "applyCaravanVisibility": true,
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 10,
+          "numIncidentsRange": 1,
+          "acceptFractionByDaysPassedCurve": {
+            "points": [
+              [
+                8,
+                0
+              ],
+              [
+                15,
+                1
+              ]
+            ]
+          },
+          "minSpacingDays": 3,
+          "disableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 12,
+          "numIncidentsRange": 2,
+          "acceptFractionByDaysPassedCurve": {
+            "points": [
+              [
+                8,
+                0
+              ],
+              [
+                15,
+                1
+              ]
+            ]
+          },
+          "minSpacingDays": 3,
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryMTB",
+          "category": "Misc",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "minDaysPassed": 15,
+          "mtbDays": 15
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "incident": "OrbitalTraderArrival",
+          "onDays": 7,
+          "offDays": 8,
+          "numIncidentsRange": 1
+        },
+        {
+          "_class": "StorytellerCompProperties_Triggered",
+          "incident": "StrangerInBlackJoin",
+          "delayTicks": 180
+        }
+      ],
+      "defName": "Cassandra",
+      "label": "Cassandra Classic",
+      "description": "Cassandra creates story events on a classic increasing curve of challenge and tension. She'll push you with dangerous events, then give breathing room, then come back to push once more.",
+      "portraitLarge": "UI/HeroArt/Storytellers/CassandraClassic",
+      "portraitTiny": "UI/HeroArt/Storytellers/CassandraClassicTiny",
+      "listOrder": 20,
+      "_meta": {
+        "defType": "StorytellerDef",
+        "sourceFile": "Defs/Storyteller/Storytellers.xml",
+        "parentChain": [
+          "BaseStoryteller"
+        ]
+      }
+    },
+    "Phoebe": {
+      "populationIntentFactorFromPopCurve": {
+        "points": [
+          "0,  8.0",
+          "1,  2.0",
+          "4,  1.0",
+          "7,  0.35",
+          "11, 0.0",
+          "20,-1.0"
+        ]
+      },
+      "populationIntentFactorFromPopAdaptDaysCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ]
+        ]
+      },
+      "pointsFactorFromDaysPassed": {
+        "points": [
+          [
+            10,
+            0.7
+          ],
+          [
+            40,
+            1.0
+          ]
+        ]
+      },
+      "adaptDaysMin": -60,
+      "adaptDaysMax": 100,
+      "adaptDaysGameStartGraceDays": 30,
+      "adaptDaysLossFromColonistLostByPostPopulation": {
+        "points": [
+          [
+            0,
+            30
+          ],
+          [
+            11,
+            30
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "adaptDaysLossFromColonistViolentlyDownedByPopulation": {
+        "points": [
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            11,
+            5
+          ],
+          [
+            20,
+            3.5
+          ]
+        ]
+      },
+      "adaptDaysGrowthRateCurve": {
+        "points": [
+          [
+            -30.01,
+            6
+          ],
+          [
+            -30,
+            3
+          ],
+          [
+            -0.01,
+            3
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            59.99,
+            1
+          ],
+          [
+            60,
+            0.5
+          ],
+          [
+            119.99,
+            0.5
+          ],
+          [
+            120,
+            0.25
+          ]
+        ]
+      },
+      "pointsFactorFromAdaptDays": {
+        "points": [
+          [
+            -30,
+            0.4
+          ],
+          [
+            0,
+            0.8
+          ],
+          [
+            30,
+            1.0
+          ],
+          [
+            60,
+            1.2
+          ],
+          [
+            120,
+            1.6
+          ],
+          [
+            180,
+            2.0
+          ]
+        ]
+      },
+      "comps": [
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 20,
+          "incident": "GiveQuest_EndGame_ShipEscape",
+          "allowedTargetTags": [
+            "World"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RefiringUniqueQuest",
+          "minColonyWealth": 150000,
+          "minDaysPassed": 0,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Ideology"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RefiringUniqueQuest",
+          "minDaysPassed": 35,
+          "refireEveryDays": 22,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_DeepDrillInfestation",
+          "baseMtbDaysPerDrill": 20,
+          "allowedTargetTags": [
+            "Map_PlayerHome",
+            "Map_TempIncident",
+            "Map_Misc",
+            "Map_RaidBeacon"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_WorkSite"
+        },
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 8,
+          "skipIfOnExtremeBiome": true,
+          "minColonistCount": 3,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 26,
+          "skipIfOnExtremeBiome": true,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_ImportantQuest",
+          "fireAfterDaysPassed": 6,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Odyssey"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "minDaysPassed": 20,
+          "baseIncidentsPerYear": 2,
+          "minSpacingDays": 30,
+          "minWealth": 20000,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "onDays": 15,
+          "offDays": 15,
+          "numIncidentsRange": 1,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomEpicQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 40,
+          "offDays": 0,
+          "minDaysPassed": 30,
+          "numIncidentsRange": 1,
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Ideology"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "onDays": 15,
+          "offDays": 15,
+          "numIncidentsRange": 1,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_ClassicIntro"
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "category": "ThreatBig",
+          "minDaysPassed": 13.0,
+          "onDays": 8.0,
+          "offDays": 8.0,
+          "numIncidentsRange": {
+            "min": 1,
+            "max": 1
+          },
+          "forceRaidEnemyBeforeDaysPassed": 20,
+          "disallowedTargetTags": [
+            "Map_RaidBeacon"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_ThreatsGenerator",
+          "allowedTargetTags": [
+            "Map_RaidBeacon"
+          ],
+          "parms": {
+            "allowedThreats": "Raids",
+            "onDays": 1.0,
+            "offDays": 0.5,
+            "minSpacingDays": 0.04,
+            "numIncidentsRange": {
+              "min": 1,
+              "max": 2
+            },
+            "minThreatPoints": 500
+          }
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "category": "ThreatSmall",
+          "minDaysPassed": 13.0,
+          "onDays": 8.0,
+          "offDays": 8.0,
+          "numIncidentsRange": {
+            "min": 0.2,
+            "max": 1
+          },
+          "acceptPercentFactorPerThreatPointsCurve": {
+            "points": [
+              [
+                800,
+                1
+              ],
+              [
+                2800,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryMTB",
+          "category": "Misc",
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "minDaysPassed": 5,
+          "mtbDays": 4.8
+        },
+        {
+          "_class": "StorytellerCompProperties_ShipChunkDrop"
+        },
+        {
+          "_class": "StorytellerCompProperties_Disease",
+          "category": "DiseaseHuman",
+          "minDaysPassed": 12
+        },
+        {
+          "_class": "StorytellerCompProperties_Disease",
+          "category": "DiseaseAnimal",
+          "minDaysPassed": 12
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "RaidFriendly",
+          "baseIncidentsPerYear": 15,
+          "minSpacingDays": 0.4,
+          "fullAlliesOnly": true,
+          "minDanger": "High"
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "TraderCaravanArrival",
+          "minDaysPassed": 5,
+          "baseIncidentsPerYear": 5,
+          "minSpacingDays": 6,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "VisitorGroup",
+          "minDaysPassed": 3,
+          "baseIncidentsPerYear": 4,
+          "minSpacingDays": 5,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "TravelerGroup",
+          "minDaysPassed": 1,
+          "baseIncidentsPerYear": 6,
+          "minSpacingDays": 1,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "Misc",
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "ThreatSmall",
+          "applyCaravanVisibility": true,
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "ThreatBig",
+          "applyCaravanVisibility": true,
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 10,
+          "numIncidentsRange": 1,
+          "acceptFractionByDaysPassedCurve": {
+            "points": [
+              [
+                8,
+                0
+              ],
+              [
+                15,
+                1
+              ]
+            ]
+          },
+          "minSpacingDays": 3,
+          "disableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 12,
+          "numIncidentsRange": 2,
+          "acceptFractionByDaysPassedCurve": {
+            "points": [
+              [
+                8,
+                0
+              ],
+              [
+                15,
+                1
+              ]
+            ]
+          },
+          "minSpacingDays": 3,
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryMTB",
+          "category": "Misc",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "minDaysPassed": 15,
+          "mtbDays": 15
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "incident": "OrbitalTraderArrival",
+          "onDays": 7,
+          "offDays": 8,
+          "numIncidentsRange": 1
+        },
+        {
+          "_class": "StorytellerCompProperties_Triggered",
+          "incident": "StrangerInBlackJoin",
+          "delayTicks": 180
+        }
+      ],
+      "defName": "Phoebe",
+      "label": "Phoebe Chillax",
+      "description": "Phoebe gives lots of time between disasters to build your colony. But beware - at high difficulties, she'll hit as hard as anyone.",
+      "portraitLarge": "UI/HeroArt/Storytellers/PhoebeFriendly",
+      "portraitTiny": "UI/HeroArt/Storytellers/PhoebeFriendlyTiny",
+      "listOrder": 30,
+      "_meta": {
+        "defType": "StorytellerDef",
+        "sourceFile": "Defs/Storyteller/Storytellers.xml",
+        "parentChain": [
+          "BaseStoryteller"
+        ]
+      }
+    },
+    "Randy": {
+      "populationIntentFactorFromPopCurve": {
+        "points": [
+          "0,  8.0",
+          "1,  2.0",
+          "4,  1.0",
+          "7,  0.35",
+          "11, 0.0",
+          "20,-1.0"
+        ]
+      },
+      "populationIntentFactorFromPopAdaptDaysCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ]
+        ]
+      },
+      "pointsFactorFromDaysPassed": {
+        "points": [
+          [
+            10,
+            0.7
+          ],
+          [
+            40,
+            1.0
+          ]
+        ]
+      },
+      "adaptDaysMin": -60,
+      "adaptDaysMax": 100,
+      "adaptDaysGameStartGraceDays": 30,
+      "adaptDaysLossFromColonistLostByPostPopulation": {
+        "points": [
+          [
+            0,
+            30
+          ],
+          [
+            11,
+            30
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "adaptDaysLossFromColonistViolentlyDownedByPopulation": {
+        "points": [
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            11,
+            5
+          ],
+          [
+            20,
+            3.5
+          ]
+        ]
+      },
+      "adaptDaysGrowthRateCurve": {
+        "points": [
+          [
+            -30.01,
+            6
+          ],
+          [
+            -30,
+            3
+          ],
+          [
+            -0.01,
+            3
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            59.99,
+            1
+          ],
+          [
+            60,
+            0.5
+          ],
+          [
+            119.99,
+            0.5
+          ],
+          [
+            120,
+            0.25
+          ]
+        ]
+      },
+      "pointsFactorFromAdaptDays": {
+        "points": [
+          [
+            -30,
+            0.4
+          ],
+          [
+            0,
+            0.8
+          ],
+          [
+            30,
+            1.0
+          ],
+          [
+            60,
+            1.2
+          ],
+          [
+            120,
+            1.6
+          ],
+          [
+            180,
+            2.0
+          ]
+        ]
+      },
+      "comps": [
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 20,
+          "incident": "GiveQuest_EndGame_ShipEscape",
+          "allowedTargetTags": [
+            "World"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RefiringUniqueQuest",
+          "minColonyWealth": 150000,
+          "minDaysPassed": 0,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Ideology"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RefiringUniqueQuest",
+          "minDaysPassed": 35,
+          "refireEveryDays": 22,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_DeepDrillInfestation",
+          "baseMtbDaysPerDrill": 20,
+          "allowedTargetTags": [
+            "Map_PlayerHome",
+            "Map_TempIncident",
+            "Map_Misc",
+            "Map_RaidBeacon"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_WorkSite"
+        },
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 8,
+          "skipIfOnExtremeBiome": true,
+          "minColonistCount": 3,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_SingleOnceFixed",
+          "fireAfterDaysPassed": 26,
+          "skipIfOnExtremeBiome": true,
+          "allowedTargetTags": [
+            "World"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_ImportantQuest",
+          "fireAfterDaysPassed": 6,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Odyssey"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "minDaysPassed": 20,
+          "baseIncidentsPerYear": 2,
+          "minSpacingDays": 30,
+          "minWealth": 20000,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "onDays": 15,
+          "offDays": 15,
+          "numIncidentsRange": 1,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomEpicQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 40,
+          "offDays": 0,
+          "minDaysPassed": 30,
+          "numIncidentsRange": 1,
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Ideology"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_OnOffCycle",
+          "onDays": 15,
+          "offDays": 15,
+          "numIncidentsRange": 1,
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomMain",
+          "allowedTargetTags": [
+            "Map_PlayerHome"
+          ],
+          "minDaysPassed": 1,
+          "spaceMtbDayFactor": 2,
+          "spaceMinSpacingDays": 2,
+          "mtbDays": 1.35,
+          "maxThreatBigIntervalDays": 13,
+          "minIncChancePopulationIntentFactor": 0.2,
+          "randomPointsFactorRange": {
+            "min": 0.5,
+            "max": 1.5
+          },
+          "skipThreatBigIfRaidBeacon": true,
+          "categoryWeights": {
+            "Misc": 3.5,
+            "ThreatBig": 1.4,
+            "OrbitalVisitor": 1.1,
+            "FactionArrival": 2.4,
+            "ThreatSmall": 0.6,
+            "ShipChunkDrop": 0.22
+          }
+        },
+        {
+          "_class": "StorytellerCompProperties_Disease",
+          "category": "DiseaseHuman",
+          "minDaysPassed": 0
+        },
+        {
+          "_class": "StorytellerCompProperties_Disease",
+          "category": "DiseaseAnimal",
+          "minDaysPassed": 0
+        },
+        {
+          "_class": "StorytellerCompProperties_ThreatsGenerator",
+          "allowedTargetTags": [
+            "Map_RaidBeacon"
+          ],
+          "parms": {
+            "allowedThreats": "Raids",
+            "onDays": 1.0,
+            "offDays": 0.5,
+            "minSpacingDays": 0.04,
+            "numIncidentsRange": {
+              "min": 1,
+              "max": 2
+            },
+            "minThreatPoints": 500
+          }
+        },
+        {
+          "_class": "StorytellerCompProperties_FactionInteraction",
+          "incident": "RaidFriendly",
+          "baseIncidentsPerYear": 10,
+          "minSpacingDays": 0.4,
+          "fullAlliesOnly": true,
+          "minDanger": "High"
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "Misc",
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "ThreatSmall",
+          "applyCaravanVisibility": true,
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryIndividualMTBByBiome",
+          "category": "ThreatBig",
+          "applyCaravanVisibility": true,
+          "allowedTargetTags": [
+            "Caravan",
+            "Map_TempIncident"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 10,
+          "numIncidentsRange": 1,
+          "acceptFractionByDaysPassedCurve": {
+            "points": [
+              [
+                8,
+                0
+              ],
+              [
+                15,
+                1
+              ]
+            ]
+          },
+          "minSpacingDays": 0.2,
+          "disableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_RandomQuest",
+          "category": "GiveQuest",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "onDays": 12,
+          "numIncidentsRange": {
+            "min": 1,
+            "max": 3
+          },
+          "acceptFractionByDaysPassedCurve": {
+            "points": [
+              [
+                8,
+                0
+              ],
+              [
+                15,
+                1
+              ]
+            ]
+          },
+          "minSpacingDays": 0.2,
+          "enableIfAnyModActive": [
+            "Ludeon.RimWorld.Royalty"
+          ]
+        },
+        {
+          "_class": "StorytellerCompProperties_CategoryMTB",
+          "category": "Misc",
+          "allowedTargetTags": [
+            "World"
+          ],
+          "minDaysPassed": 1,
+          "mtbDays": 15
+        },
+        {
+          "_class": "StorytellerCompProperties_Triggered",
+          "incident": "StrangerInBlackJoin",
+          "delayTicks": 180
+        }
+      ],
+      "defName": "Randy",
+      "label": "Randy Random",
+      "description": "Randy doesn't follow rules. He'll generate random events, and he doesn't care if they make a story of triumph or utter hopelessness. It's all drama to him.\\n\\nWarning: Since Randy is truly random, he will sometimes send extremely difficult or unfair groups of events at you. It makes for high drama - and unavoidable sacrifices.",
+      "portraitLarge": "UI/HeroArt/Storytellers/RandyRandom",
+      "portraitTiny": "UI/HeroArt/Storytellers/RandyRandomTiny",
+      "listOrder": 40,
+      "_meta": {
+        "defType": "StorytellerDef",
+        "sourceFile": "Defs/Storyteller/Storytellers.xml",
+        "parentChain": [
+          "BaseStoryteller"
+        ]
+      }
+    },
+    "Tutor": {
+      "populationIntentFactorFromPopCurve": {
+        "points": [
+          "0,  8.0",
+          "1,  2.0",
+          "4,  1.0",
+          "7,  0.35",
+          "11, 0.0",
+          "20,-1.0",
+          "0, 0"
+        ]
+      },
+      "populationIntentFactorFromPopAdaptDaysCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ]
+        ]
+      },
+      "pointsFactorFromDaysPassed": {
+        "points": [
+          [
+            10,
+            0.7
+          ],
+          [
+            40,
+            1.0
+          ]
+        ]
+      },
+      "adaptDaysMin": -60,
+      "adaptDaysMax": 100,
+      "adaptDaysGameStartGraceDays": 30,
+      "adaptDaysLossFromColonistLostByPostPopulation": {
+        "points": [
+          [
+            0,
+            30
+          ],
+          [
+            11,
+            30
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "adaptDaysLossFromColonistViolentlyDownedByPopulation": {
+        "points": [
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            11,
+            5
+          ],
+          [
+            20,
+            3.5
+          ]
+        ]
+      },
+      "adaptDaysGrowthRateCurve": {
+        "points": [
+          [
+            -30.01,
+            6
+          ],
+          [
+            -30,
+            3
+          ],
+          [
+            -0.01,
+            3
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            59.99,
+            1
+          ],
+          [
+            60,
+            0.5
+          ],
+          [
+            119.99,
+            0.5
+          ],
+          [
+            120,
+            0.25
+          ]
+        ]
+      },
+      "pointsFactorFromAdaptDays": {
+        "points": [
+          [
+            -30,
+            0.4
+          ],
+          [
+            0,
+            0.8
+          ],
+          [
+            30,
+            1.0
+          ],
+          [
+            60,
+            1.2
+          ],
+          [
+            120,
+            1.6
+          ],
+          [
+            180,
+            2.0
+          ]
+        ]
+      },
+      "comps": [],
+      "defName": "Tutor",
+      "label": "Tutor Hidden",
+      "listVisible": false,
+      "listOrder": 1000,
+      "tutorialMode": true,
+      "disableAdaptiveTraining": true,
+      "disableAlerts": true,
+      "disablePermadeath": true,
+      "forcedDifficulty": "Easy",
+      "_meta": {
+        "defType": "StorytellerDef",
+        "sourceFile": "Defs/Storyteller/Storytellers.xml",
+        "parentChain": [
+          "BaseStoryteller"
+        ]
+      }
+    }
+  }
+}

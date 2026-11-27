@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "def_type": "LifeStageDef",
+  "count": 12,
+  "defs": {
+    "AnimalAdult": {
+      "defName": "AnimalAdult",
+      "label": "adult",
+      "visible": false,
+      "reproductive": true,
+      "milkable": true,
+      "shearable": true,
+      "caravanRideable": true,
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml"
+      }
+    },
+    "AnimalBaby": {
+      "defName": "AnimalBaby",
+      "label": "baby",
+      "voxPitch": 1.6,
+      "voxVolume": 0.8,
+      "bodySizeFactor": 0.2,
+      "foodMaxFactor": 3,
+      "healthScaleFactor": 0.25,
+      "hungerRateFactor": 0.4,
+      "marketValueFactor": 0.4,
+      "meleeDamageFactor": 0.5,
+      "statFactors": {
+        "MoveSpeed": 0.5
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml",
+        "name": "AnimalBaby"
+      }
+    },
+    "AnimalBabyTiny": {
+      "defName": "AnimalBabyTiny",
+      "label": "baby",
+      "voxPitch": 1.6,
+      "voxVolume": 0.8,
+      "bodySizeFactor": 0.1,
+      "foodMaxFactor": 6,
+      "healthScaleFactor": 0.25,
+      "hungerRateFactor": 0.4,
+      "marketValueFactor": 0.4,
+      "meleeDamageFactor": 0.5,
+      "statFactors": {
+        "MoveSpeed": 0.5
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml",
+        "parentChain": [
+          "AnimalBaby"
+        ]
+      }
+    },
+    "AnimalJuvenile": {
+      "defName": "AnimalJuvenile",
+      "label": "juvenile",
+      "voxPitch": 1.2,
+      "bodySizeFactor": 0.5,
+      "foodMaxFactor": 1.5,
+      "healthScaleFactor": 0.6,
+      "hungerRateFactor": 0.75,
+      "marketValueFactor": 0.75,
+      "meleeDamageFactor": 0.75,
+      "statFactors": {
+        "MoveSpeed": 0.9
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml"
+      }
+    },
+    "EusocialInsectAdult": {
+      "defName": "EusocialInsectAdult",
+      "label": "adult",
+      "visible": false,
+      "milkable": true,
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml"
+      }
+    },
+    "EusocialInsectJuvenile": {
+      "defName": "EusocialInsectJuvenile",
+      "label": "immature",
+      "voxPitch": 1.2,
+      "bodySizeFactor": 0.5,
+      "foodMaxFactor": 1.5,
+      "healthScaleFactor": 0.6,
+      "hungerRateFactor": 0.75,
+      "marketValueFactor": 0.75,
+      "meleeDamageFactor": 0.75,
+      "statFactors": {
+        "MoveSpeed": 0.9
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml"
+      }
+    },
+    "EusocialInsectLarva": {
+      "defName": "EusocialInsectLarva",
+      "label": "larva",
+      "voxPitch": 1.6,
+      "voxVolume": 0.4,
+      "bodySizeFactor": 0.2,
+      "foodMaxFactor": 2,
+      "healthScaleFactor": 0.25,
+      "hungerRateFactor": 0.4,
+      "marketValueFactor": 0.4,
+      "meleeDamageFactor": 0.5,
+      "statFactors": {
+        "MoveSpeed": 0.5
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml"
+      }
+    },
+    "HumanlikeAdult": {
+      "defName": "HumanlikeAdult",
+      "label": "adult",
+      "visible": false,
+      "reproductive": true,
+      "sittingOffset": 0.18,
+      "silhouetteGraphicData": {
+        "texPath": "Things/Pawn/Humanlike/Silhouettes/Silhouette_HumanAdult",
+        "graphicClass": "Graphic_Single",
+        "drawSize": 1
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml"
+      }
+    },
+    "HumanlikeBaby": {
+      "hairStyleFilter": {
+        "whitelist": false,
+        "tags": [
+          "Balding"
+        ]
+      },
+      "defName": "HumanlikeBaby",
+      "label": "baby",
+      "bodySizeFactor": 0.2,
+      "bodyWidth": 0.95,
+      "bodyDrawOffset": [
+        0,
+        0,
+        -0.03
+      ],
+      "voxPitch": 1.6,
+      "headSizeFactor": 0.5,
+      "eyeSizeFactor": 0.7,
+      "foodMaxFactor": 0.625,
+      "hungerRateFactor": 0.125,
+      "healthScaleFactor": 0.2,
+      "marketValueFactor": 0.5,
+      "meleeDamageFactor": 0.5,
+      "developmentalStage": "Baby",
+      "fallAsleepMaxThresholdOverride": ".60",
+      "naturalWakeThresholdOverride": 1.0,
+      "alwaysDowned": true,
+      "claimable": true,
+      "involuntarySleepIsNegativeEvent": false,
+      "canDoRandomMentalBreaks": false,
+      "canSleepWhileHeld": true,
+      "canVoluntarilySleep": false,
+      "canSleepWhenStarving": false,
+      "canInitiateSocialInteraction": false,
+      "customMoodTipString": "Mood represents how happy or stressed someone is. Babies with low mood are more likely to cry, while babies with a high mood are more likely to giggle.",
+      "silhouetteGraphicData": {
+        "texPath": "Things/Pawn/Humanlike/Silhouettes/Silhouette_HumanBaby",
+        "graphicClass": "Graphic_Single",
+        "drawSize": 1
+      },
+      "statFactors": {
+        "MoveSpeed": 0.2
+      },
+      "statOffsets": {
+        "ComfyTemperatureMin": -46,
+        "ComfyTemperatureMax": 4
+      },
+      "involuntarySleepMTBDaysFromRest": {
+        "points": [
+          "(.00, 0)",
+          "(.01, .01)",
+          "(.15, .166)",
+          "(.30, 1)",
+          "(.59, 10)",
+          "(.60, Infinity)"
+        ]
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml",
+        "parentChain": [
+          "HumanlikeAdolescent"
+        ]
+      }
+    },
+    "HumanlikeChild": {
+      "hairStyleFilter": {
+        "whitelist": false,
+        "tags": [
+          "Balding"
+        ]
+      },
+      "defName": "HumanlikeChild",
+      "label": "child",
+      "bodySizeFactor": 0.35,
+      "bodyWidth": 1.125,
+      "bodyDrawOffset": [
+        0,
+        0,
+        -0.1
+      ],
+      "voxPitch": 1.2,
+      "headSizeFactor": 0.75,
+      "eyeSizeFactor": 0.85,
+      "healthScaleFactor": 0.5,
+      "foodMaxFactor": 2.286,
+      "hungerRateFactor": 0.8,
+      "marketValueFactor": 0.9,
+      "meleeDamageFactor": 0.7,
+      "developmentalStage": "Child",
+      "equipmentDrawDistanceFactor": 0.55,
+      "sittingOffset": 0.3,
+      "silhouetteGraphicData": {
+        "texPath": "Things/Pawn/Humanlike/Silhouettes/Silhouette_HumanChild",
+        "graphicClass": "Graphic_Single",
+        "drawSize": 1
+      },
+      "statFactors": {
+        "MoveSpeed": 0.75
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml",
+        "name": "LifeStageHumanlikeChild",
+        "parentChain": [
+          "HumanlikeAdolescent"
+        ]
+      }
+    },
+    "HumanlikeTeenager": {
+      "hairStyleFilter": {
+        "whitelist": false,
+        "tags": [
+          "Balding"
+        ]
+      },
+      "defName": "HumanlikeTeenager",
+      "label": "teenager",
+      "adjective": "teenage",
+      "reproductive": true,
+      "bodySizeFactor": 0.8,
+      "healthScaleFactor": 0.9,
+      "foodMaxFactor": 1.25,
+      "meleeDamageFactor": 0.75,
+      "equipmentDrawDistanceFactor": 0.65,
+      "sittingOffset": 0.23,
+      "silhouetteGraphicData": {
+        "texPath": "Things/Pawn/Humanlike/Silhouettes/Silhouette_HumanChild",
+        "graphicClass": "Graphic_Single",
+        "drawSize": 1
+      },
+      "statFactors": {
+        "MoveSpeed": 0.95
+      },
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml",
+        "parentChain": [
+          "HumanlikeAdolescent"
+        ]
+      }
+    },
+    "MechanoidFullyFormed": {
+      "defName": "MechanoidFullyFormed",
+      "label": "fully-formed",
+      "visible": false,
+      "_meta": {
+        "defType": "LifeStageDef",
+        "sourceFile": "Defs/Misc/LifeStageDefs/LifeStages.xml"
+      }
+    }
+  }
+}

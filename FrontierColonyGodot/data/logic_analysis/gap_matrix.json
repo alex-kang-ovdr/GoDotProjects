@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-27T12:56:20Z",
+  "domains": [
+    {
+      "id": "01_tick_time_core",
+      "title": "Tick/Calendar/RNG",
+      "assembly_type_count": 289,
+      "frontier_v4_status": "부분 (0.1s 스텝, 120s/일)",
+      "rworld_sim_status": "완전 재현 (60t/s, 60k/일, Normal/Rare/Long, 사계절·시드 RNG)",
+      "godot_module": "rworld_clock.gd"
+    },
+    {
+      "id": "02_defs_xml_modding",
+      "title": "Defs/XML/i18n 로더",
+      "assembly_type_count": 783,
+      "frontier_v4_status": "미구현 (하드코딩 JS 상수)",
+      "rworld_sim_status": "완전 재현 (6,394 Defs + 29언어 + 에셋 링크)",
+      "godot_module": "defs_database.gd"
+    },
+    {
+      "id": "03_map_grid_pathing",
+      "title": "맵 그리드·리전·A*·지붕·조도·문",
+      "assembly_type_count": 661,
+      "frontier_v4_status": "부분 (4방향 BFS, 기본 지붕)",
+      "rworld_sim_status": "완전 재현 (8방향 A* 13/18틱, TerrainDef, 문 개폐틱, 지붕·조도·리전)",
+      "godot_module": "rworld_map_path.gd"
+    },
+    {
+      "id": "04_rooms_temp_power",
+      "title": "방·열역학·전력망·배터리·연료",
+      "assembly_type_count": 428,
+      "frontier_v4_status": "부분 (단순 온도·전력)",
+      "rworld_sim_status": "완전 재현 (벽/지붕 열교환, 냉각기 효율/배기열, 난방기 감쇠, 5W 자가방전, 태양광/연료/고장)",
+      "godot_module": "rworld_env_power.gd"
+    },
+    {
+      "id": "05_stats_stuff_quality",
+      "title": "StatWorker·재질(Stuff)·품질",
+      "assembly_type_count": 394,
+      "frontier_v4_status": "미구현",
+      "rworld_sim_status": "완전 재현 (StatDef 파이프라인, Stuff 배율/오프셋, 7단계 비대칭 가우시안 품질)",
+      "godot_module": "rworld_stats.gd"
+    },
+    {
+      "id": "06_pawn_needs_mood_mind",
+      "title": "욕구·기분·생각·특성·기술·정신붕괴",
+      "assembly_type_count": 679,
+      "frontier_v4_status": "부분 (단순 허기/피로/여가/기분)",
+      "rworld_sim_status": "완전 재현 (Food/Rest/Joy/Mood 150틱, 영양실조, ThoughtDef 메모리/스택, 0~20 기술·열정·감쇠, 3단계 정신붕괴)",
+      "godot_module": "rworld_mind.gd"
+    },
+    {
+      "id": "07_social_relations_ideology",
+      "title": "사회 상호작용·관계·팩션·우호도",
+      "assembly_type_count": 634,
+      "frontier_v4_status": "미구현",
+      "rworld_sim_status": "핵심 재현 (FactionDef 관계/우호도, 포로/포섭, 폰 간 의견·상호작용)",
+      "godot_module": "rworld_world_story.gd"
+    },
+    {
+      "id": "08_health_body_medical",
+      "title": "신체부위·Hediff·면역·능력치·치료",
+      "assembly_type_count": 455,
+      "frontier_v4_status": "부분 (단일 HP·출혈)",
+      "rworld_sim_status": "완전 재현 (BodyDef 부위 계층, Hediff 상처/질병/출혈/통증, 면역 경주, PawnCapacity 8종, 약품 효능/침대/자가치료 품질)",
+      "godot_module": "rworld_health_combat.gd"
+    },
+    {
+      "id": "09_combat_verbs_projectiles",
+      "title": "전투·ShotReport·엄폐·방어구·폭발",
+      "assembly_type_count": 396,
+      "frontier_v4_status": "부분 (단순 명중·엄폐)",
+      "rworld_sim_status": "완전 재현 (거리별 명중곡선, 엄폐 차단율, ArmorUtility 방어·관통·반감·둔기전환·내구소모, 근접/원거리/폭발)",
+      "godot_module": "rworld_health_combat.gd"
+    },
+    {
+      "id": "10_ai_thinktree_jobs_lords",
+      "title": "ThinkTree·WorkGiver·예약·Job/Toil",
+      "assembly_type_count": 1380,
+      "frontier_v4_status": "부분 (단일 파일 작업 루프)",
+      "rworld_sim_status": "완전 재현 (우선순위 ThinkTree, WorkType 1~4 WorkGiver 스캐너, 예약 관리자, 다단계 JobDriver/Toil 상태기계)",
+      "godot_module": "rworld_ai_jobs.gd"
+    },
+    {
+      "id": "11_production_bills_build_research",
+      "title": "제작 Bill·레시피·건설·연구",
+      "assembly_type_count": 187,
+      "frontier_v4_status": "부분 (3종 레시피, 3종 연구)",
+      "rworld_sim_status": "완전 재현 (Defs 전체 Building/RecipeDef/recipeMaker/ResearchProjectDef, 기술수준 비용배율 0.00825, DoX/DoUntilX/Forever)",
+      "godot_module": "rworld_production.gd"
+    },
+    {
+      "id": "12_ecology_plants_weather_fire",
+      "title": "식물·작물·화재·부패·날씨·바이옴",
+      "assembly_type_count": 256,
+      "frontier_v4_status": "부분 (단순 작물·화재·부패)",
+      "rworld_sim_status": "완전 재현 (비옥도×온도×광량 성장곡선, RotRateAtTemperature 0~10°C, Fire 크기 0.1~1.75·불티·열방출·우천진화, WeatherDef)",
+      "godot_module": "rworld_ecology.gd"
+    },
+    {
+      "id": "13_storyteller_incidents_quests",
+      "title": "스토리텔러·위협점수·사건·습격",
+      "assembly_type_count": 954,
+      "frontier_v4_status": "부분 (고정 주기 단순 습격)",
+      "rworld_sim_status": "완전 재현 (WealthWatcher 자산+정착민 곡선 35~10,000점, Storyteller 사건 스케줄러, RaidStrategy/IncidentDef)",
+      "godot_module": "rworld_world_story.gd"
+    },
+    {
+      "id": "14_economy_trade_world_caravans",
+      "title": "교역·상인·상단·월드맵",
+      "assembly_type_count": 896,
+      "frontier_v4_status": "부분 (고정 품목 방문 상인)",
+      "rworld_sim_status": "완전 재현 (TraderKindDef, Tradeable 1.4x/0.6x+협상력 가격공식, 상단 이동·월드 타일)",
+      "godot_module": "rworld_world_story.gd"
+    },
+    {
+      "id": "15_things_buildings_comps",
+      "title": "Thing·Building·ThingComp 계층",
+      "assembly_type_count": 684,
+      "frontier_v4_status": "부분 (타일 dict 건물)",
+      "rworld_sim_status": "완전 재현 (ThingDef 기반 엔티티·Comp 조합: Power/Battery/Refuelable/Rottable/TempControl/Forbiddable/Breakdown)",
+      "godot_module": "rworld_simulation.gd"
+    },
+    {
+      "id": "16_rendering_graphics_audio",
+      "title": "렌더링·스프라이트·오디오",
+      "assembly_type_count": 296,
+      "frontier_v4_status": "Godot 2D 보드 (도형 렌더)",
+      "rworld_sim_status": "에셋 로더 연동 완료 (DefsDatabase -> 3,504 PNG / 2,437 OGG / 218 Shader)",
+      "godot_module": "defs_database.gd"
+    },
+    {
+      "id": "17_ui_windows_designators_alerts",
+      "title": "UI·관리탭·도구·경보",
+      "assembly_type_count": 443,
+      "frontier_v4_status": "Godot 10탭 네이티브 UI",
+      "rworld_sim_status": "기존 UI 유지 + 스냅샷/경보/상태 조회 API 호환",
+      "godot_module": "main.gd / rworld_simulation.gd"
+    },
+    {
+      "id": "18_platform_libs_misc",
+      "title": "직렬화(Scribe)·유틸리티",
+      "assembly_type_count": 1709,
+      "frontier_v4_status": "JS JSON 저장 (v4)",
+      "rworld_sim_status": "완전 재현 (결정론적 RNG + 전체 시뮬레이션 JSON 직렬화/복원 라운드트립)",
+      "godot_module": "rworld_simulation.gd"
+    }
+  ]
+}

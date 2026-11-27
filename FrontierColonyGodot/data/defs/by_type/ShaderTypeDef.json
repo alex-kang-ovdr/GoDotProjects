@@ -1,0 +1,576 @@
+{
+  "schema_version": 1,
+  "def_type": "ShaderTypeDef",
+  "count": 71,
+  "defs": {
+    "AdditiveChangeHue": {
+      "defName": "AdditiveChangeHue",
+      "shaderPath": "Map/AdditiveChangeHue",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "BioferriteHarvestPulse": {
+      "defName": "BioferriteHarvestPulse",
+      "shaderPath": "Map/BioferriteHarvestPulse",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "Cutout": {
+      "defName": "Cutout",
+      "shaderPath": "Map/Cutout",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutAnimated": {
+      "defName": "CutoutAnimated",
+      "shaderPath": "Map/CutoutAnimated",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutComplex": {
+      "defName": "CutoutComplex",
+      "shaderPath": "Map/CutoutComplex",
+      "uiShaderPath": "Map/CutoutComplexUI",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutComplexBlend": {
+      "defName": "CutoutComplexBlend",
+      "shaderPath": "Map/CutoutComplexBlend",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutComplexUI": {
+      "defName": "CutoutComplexUI",
+      "shaderPath": "Map/CutoutComplexUI",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutFlying": {
+      "defName": "CutoutFlying",
+      "shaderPath": "Map/CutoutFlying",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutFlying01": {
+      "defName": "CutoutFlying01",
+      "shaderPath": "Map/CutoutFlying01",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutHair": {
+      "defName": "CutoutHair",
+      "shaderPath": "Map/CutoutHair",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutPlant": {
+      "defName": "CutoutPlant",
+      "shaderPath": "Map/CutoutPlant",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutSkin": {
+      "defName": "CutoutSkin",
+      "shaderPath": "Map/CutoutSkin",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutSkinOverlay": {
+      "defName": "CutoutSkinOverlay",
+      "shaderPath": "Map/CutoutSkinOverlay",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutTiling": {
+      "defName": "CutoutTiling",
+      "shaderPath": "Map/CutoutTiling",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "CutoutWithOverlay": {
+      "defName": "CutoutWithOverlay",
+      "shaderPath": "Map/CutoutWithOverlay",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "DarkHighlightRing": {
+      "defName": "DarkHighlightRing",
+      "shaderPath": "Map/HighlightRing",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "EdgeDetect": {
+      "defName": "EdgeDetect",
+      "shaderPath": "Map/EdgeDetect",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "ExpandingIcon": {
+      "defName": "ExpandingIcon",
+      "shaderPath": "Map/ExpandingIconUI",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "GlowAnimated": {
+      "defName": "GlowAnimated",
+      "shaderPath": "Map/GlowAnimated",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "Lightshaft": {
+      "defName": "Lightshaft",
+      "shaderPath": "Map/Lightshaft",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MetaOverlay": {
+      "defName": "MetaOverlay",
+      "shaderPath": "Map/MetaOverlay",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "Mote": {
+      "defName": "Mote",
+      "shaderPath": "Map/Mote",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteActivatedVoidStructure": {
+      "defName": "MoteActivatedVoidStructure",
+      "shaderPath": "Map/MoteActivatedVoidStructure",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteBeam": {
+      "defName": "MoteBeam",
+      "shaderPath": "Map/MoteBeam",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteBouncing": {
+      "defName": "MoteBouncing",
+      "shaderPath": "Map/MoteBouncing",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteChargingPulse": {
+      "defName": "MoteChargingPulse",
+      "shaderPath": "Map/MoteChargingPulse",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteCircularSparks": {
+      "defName": "MoteCircularSparks",
+      "shaderPath": "Map/MoteCircularSparks",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteDistorted": {
+      "defName": "MoteDistorted",
+      "shaderPath": "Map/MoteDistorted",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteGlow": {
+      "defName": "MoteGlow",
+      "shaderPath": "Map/MoteGlow",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteGlowCircularScrolling": {
+      "defName": "MoteGlowCircularScrolling",
+      "shaderPath": "Map/MoteGlowCircularScrolling",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteGlowDistortBackground": {
+      "defName": "MoteGlowDistortBackground",
+      "shaderPath": "Map/MoteGlowDistortBackground",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteGlowDistorted": {
+      "defName": "MoteGlowDistorted",
+      "shaderPath": "Map/MoteGlowDistorted",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteGlowPulse": {
+      "defName": "MoteGlowPulse",
+      "shaderPath": "Map/MoteGlowPulse",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteGlowPulseLink": {
+      "defName": "MoteGlowPulseLink",
+      "shaderPath": "Map/MoteGlowPulseLink",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteGlowPulseLow": {
+      "defName": "MoteGlowPulseLow",
+      "shaderPath": "Map/MoteGlowPulseLow",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteHeatDiffusion": {
+      "defName": "MoteHeatDiffusion",
+      "shaderPath": "Map/MoteHeatDiffusion",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteHellfireCannon_Aim": {
+      "defName": "MoteHellfireCannon_Aim",
+      "shaderPath": "Map/MoteHellfireCannon_Aim",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteHellfireCannon_Charge": {
+      "defName": "MoteHellfireCannon_Charge",
+      "shaderPath": "Map/MoteHellfireCannon_Charge",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteHellfireCannon_Target": {
+      "defName": "MoteHellfireCannon_Target",
+      "shaderPath": "Map/MoteHellfireCannon_Target",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteIncineratorBeam": {
+      "defName": "MoteIncineratorBeam",
+      "shaderPath": "Map/MoteIncineratorBeam",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteLargeDistortionWave": {
+      "defName": "MoteLargeDistortionWave",
+      "shaderPath": "Map/MoteLargeDistortionWave",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteMultiplyAddCircular": {
+      "defName": "MoteMultiplyAddCircular",
+      "shaderPath": "Map/MoteMultiplyAddCircular",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteMultiplyAddCircularGrayscale": {
+      "defName": "MoteMultiplyAddCircularGrayscale",
+      "shaderPath": "Map/MoteMultiplyAddCircularGrayscale",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteMultiplyAddScroll": {
+      "defName": "MoteMultiplyAddScroll",
+      "shaderPath": "Map/MoteMultiplyAddScroll",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteMultiplyCircularGrayscale": {
+      "defName": "MoteMultiplyCircularGrayscale",
+      "shaderPath": "Map/MoteMultiplyCircularGrayscale",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteProximityScannerRadius": {
+      "defName": "MoteProximityScannerRadius",
+      "shaderPath": "Map/MoteProximityScannerRadius",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MotePsychicConditionCauser": {
+      "defName": "MotePsychicConditionCauser",
+      "shaderPath": "Map/MotePsychicConditionCauser",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MotePsychicSkipFlash": {
+      "defName": "MotePsychicSkipFlash",
+      "shaderPath": "Map/MotePsychicSkipFlash",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MotePsychicSkipInner": {
+      "defName": "MotePsychicSkipInner",
+      "shaderPath": "Map/MotePsychicSkipInner",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MotePsychicSkipRing": {
+      "defName": "MotePsychicSkipRing",
+      "shaderPath": "Map/MotePsychicSkipRing",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MotePsychicWarmupNeuroquake": {
+      "defName": "MotePsychicWarmupNeuroquake",
+      "shaderPath": "Map/MotePsychicWarmupNeuroquake",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MotePsychicWarmupWordOf": {
+      "defName": "MotePsychicWarmupWordOf",
+      "shaderPath": "Map/MotePsychicWarmupWordOf",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MotePulse": {
+      "defName": "MotePulse",
+      "shaderPath": "Map/MotePulse",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "MoteWater": {
+      "defName": "MoteWater",
+      "shaderPath": "Map/MoteWater",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "OrbitalDebris": {
+      "defName": "OrbitalDebris",
+      "shaderPath": "Map/OrbitalDebris",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "PawnSilhouetteStencil": {
+      "defName": "PawnSilhouetteStencil",
+      "shaderPath": "Map/PawnSilhouetteStencil",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "PawnSilhouetteStencilColorAnimated": {
+      "defName": "PawnSilhouetteStencilColorAnimated",
+      "shaderPath": "Map/PawnSilhouetteStencilColorAnimated",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "PawnSilhouetteStencilGlow": {
+      "defName": "PawnSilhouetteStencilGlow",
+      "shaderPath": "Map/PawnSilhouetteStencilGlow",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "PsychicDistortionRibbon": {
+      "defName": "PsychicDistortionRibbon",
+      "shaderPath": "Map/PsychicDistortionRibbon",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "PsychicRitualCandleMote": {
+      "defName": "PsychicRitualCandleMote",
+      "shaderPath": "Map/PsychicRitualCandleMote",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "PsyfocusMeditationPulse": {
+      "defName": "PsyfocusMeditationPulse",
+      "shaderPath": "Map/PsyfocusMeditationPulse",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "RitualStencil": {
+      "defName": "RitualStencil",
+      "shaderPath": "Map/RitualStencil",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "ShadowMask": {
+      "defName": "ShadowMask",
+      "shaderPath": "Misc/ShadowMask",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "TerrainFadeRoughDifference": {
+      "defName": "TerrainFadeRoughDifference",
+      "shaderPath": "Map/TerrainFadeRoughDifference",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "TerrainFadeRoughLinearAdd": {
+      "defName": "TerrainFadeRoughLinearAdd",
+      "shaderPath": "Map/TerrainFadeRoughLinearAdd",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "TerrainFadeRoughSoftLight": {
+      "defName": "TerrainFadeRoughSoftLight",
+      "shaderPath": "Map/TerrainFadeRoughSoftLight",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "Transparent": {
+      "defName": "Transparent",
+      "shaderPath": "Map/Transparent",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "TransparentAnimated": {
+      "defName": "TransparentAnimated",
+      "shaderPath": "Map/TransparentAnimated",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "TransparentBelowSnow": {
+      "defName": "TransparentBelowSnow",
+      "shaderPath": "Map/TransparentBelowSnow",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "TransparentPlant": {
+      "defName": "TransparentPlant",
+      "shaderPath": "Map/TransparentPlant",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    },
+    "TransparentPostLight": {
+      "defName": "TransparentPostLight",
+      "shaderPath": "Map/TransparentPostLight",
+      "_meta": {
+        "defType": "ShaderTypeDef",
+        "sourceFile": "Defs/Misc/ShaderTypeDefs/ShaderTypes.xml"
+      }
+    }
+  }
+}

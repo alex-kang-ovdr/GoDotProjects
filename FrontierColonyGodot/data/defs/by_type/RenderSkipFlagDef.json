@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "def_type": "RenderSkipFlagDef",
+  "count": 6,
+  "defs": {
+    "Beard": {
+      "defName": "Beard",
+      "_meta": {
+        "defType": "RenderSkipFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/RenderSkipFlagDefs.xml"
+      }
+    },
+    "Body": {
+      "defName": "Body",
+      "_meta": {
+        "defType": "RenderSkipFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/RenderSkipFlagDefs.xml"
+      }
+    },
+    "Eyes": {
+      "defName": "Eyes",
+      "_meta": {
+        "defType": "RenderSkipFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/RenderSkipFlagDefs.xml"
+      }
+    },
+    "Hair": {
+      "defName": "Hair",
+      "_meta": {
+        "defType": "RenderSkipFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/RenderSkipFlagDefs.xml"
+      }
+    },
+    "Head": {
+      "defName": "Head",
+      "_meta": {
+        "defType": "RenderSkipFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/RenderSkipFlagDefs.xml"
+      }
+    },
+    "None": {
+      "defName": "None",
+      "_meta": {
+        "defType": "RenderSkipFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/RenderSkipFlagDefs.xml"
+      }
+    }
+  }
+}

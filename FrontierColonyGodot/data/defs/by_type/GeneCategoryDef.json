@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "def_type": "GeneCategoryDef",
+  "count": 4,
+  "defs": {
+    "Cosmetic": {
+      "defName": "Cosmetic",
+      "label": "cosmetic",
+      "displayPriorityInXenotype": 300,
+      "displayPriorityInGenepack": -100,
+      "_meta": {
+        "defType": "GeneCategoryDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml"
+      }
+    },
+    "Cosmetic_Hair": {
+      "defName": "Cosmetic_Hair",
+      "label": "cosmetic - hair",
+      "displayPriorityInXenotype": 285,
+      "_meta": {
+        "defType": "GeneCategoryDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml"
+      }
+    },
+    "Cosmetic_Skin": {
+      "defName": "Cosmetic_Skin",
+      "label": "cosmetic - skin",
+      "displayPriorityInXenotype": 280,
+      "displayPriorityInGenepack": -110,
+      "_meta": {
+        "defType": "GeneCategoryDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml"
+      }
+    },
+    "Miscellaneous": {
+      "defName": "Miscellaneous",
+      "label": "miscellaneous",
+      "displayPriorityInXenotype": 270,
+      "_meta": {
+        "defType": "GeneCategoryDef",
+        "sourceFile": "Defs/GeneDefs/GeneDefs_Endogenes.xml"
+      }
+    }
+  }
+}

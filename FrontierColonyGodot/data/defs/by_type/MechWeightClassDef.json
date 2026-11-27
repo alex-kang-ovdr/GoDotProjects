@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "def_type": "MechWeightClassDef",
+  "count": 4,
+  "defs": {
+    "Heavy": {
+      "defName": "Heavy",
+      "label": "heavy",
+      "_meta": {
+        "defType": "MechWeightClassDef",
+        "sourceFile": "Defs/MechWeightClassDefs/MechWeightClassDefs.xml"
+      }
+    },
+    "Light": {
+      "defName": "Light",
+      "label": "light",
+      "_meta": {
+        "defType": "MechWeightClassDef",
+        "sourceFile": "Defs/MechWeightClassDefs/MechWeightClassDefs.xml"
+      }
+    },
+    "Medium": {
+      "defName": "Medium",
+      "label": "medium",
+      "_meta": {
+        "defType": "MechWeightClassDef",
+        "sourceFile": "Defs/MechWeightClassDefs/MechWeightClassDefs.xml"
+      }
+    },
+    "UltraHeavy": {
+      "defName": "UltraHeavy",
+      "label": "ultraheavy",
+      "canResurrect": false,
+      "_meta": {
+        "defType": "MechWeightClassDef",
+        "sourceFile": "Defs/MechWeightClassDefs/MechWeightClassDefs.xml"
+      }
+    }
+  }
+}

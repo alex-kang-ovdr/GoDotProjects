@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "def_type": "IncidentTargetTagDef",
+  "count": 6,
+  "defs": {
+    "Caravan": {
+      "defName": "Caravan",
+      "_meta": {
+        "defType": "IncidentTargetTagDef",
+        "sourceFile": "Defs/Misc/IncidentTargetTypeDefs/IncidentTargetTagDefs.xml"
+      }
+    },
+    "Map_Misc": {
+      "defName": "Map_Misc",
+      "_meta": {
+        "defType": "IncidentTargetTagDef",
+        "sourceFile": "Defs/Misc/IncidentTargetTypeDefs/IncidentTargetTagDefs.xml"
+      }
+    },
+    "Map_PlayerHome": {
+      "defName": "Map_PlayerHome",
+      "_meta": {
+        "defType": "IncidentTargetTagDef",
+        "sourceFile": "Defs/Misc/IncidentTargetTypeDefs/IncidentTargetTagDefs.xml"
+      }
+    },
+    "Map_RaidBeacon": {
+      "defName": "Map_RaidBeacon",
+      "_meta": {
+        "defType": "IncidentTargetTagDef",
+        "sourceFile": "Defs/Misc/IncidentTargetTypeDefs/IncidentTargetTagDefs.xml"
+      }
+    },
+    "Map_TempIncident": {
+      "defName": "Map_TempIncident",
+      "_meta": {
+        "defType": "IncidentTargetTagDef",
+        "sourceFile": "Defs/Misc/IncidentTargetTypeDefs/IncidentTargetTagDefs.xml"
+      }
+    },
+    "World": {
+      "defName": "World",
+      "_meta": {
+        "defType": "IncidentTargetTagDef",
+        "sourceFile": "Defs/Misc/IncidentTargetTypeDefs/IncidentTargetTagDefs.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "def_type": "DesignationDef",
+  "count": 27,
+  "defs": {
+    "CutPlant": {
+      "defName": "CutPlant",
+      "texturePath": "Designations/CutPlant",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Deconstruct": {
+      "defName": "Deconstruct",
+      "texturePath": "Designations/Deconstruct",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "EjectFuel": {
+      "defName": "EjectFuel",
+      "texturePath": "Designations/EjectFuel",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "ExtractSkull": {
+      "defName": "ExtractSkull",
+      "texturePath": "Designations/ExtractSkull",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "ExtractTree": {
+      "defName": "ExtractTree",
+      "texturePath": "Designations/ExtractTree",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "FillIn": {
+      "defName": "FillIn",
+      "texturePath": "Designations/FillCrater",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Flick": {
+      "defName": "Flick",
+      "texturePath": "Designations/Flick",
+      "targetType": "Thing",
+      "designateCancelable": false,
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "HarvestPlant": {
+      "defName": "HarvestPlant",
+      "texturePath": "Designations/HarvestPlant",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Haul": {
+      "defName": "Haul",
+      "texturePath": "Designations/Haul",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Hunt": {
+      "defName": "Hunt",
+      "texturePath": "Designations/Hunt",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Mine": {
+      "defName": "Mine",
+      "texturePath": "Designations/Mine",
+      "targetType": "Cell",
+      "removeIfBuildingDespawned": true,
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "MineVein": {
+      "defName": "MineVein",
+      "texturePath": "Designations/MineVein",
+      "targetType": "Cell",
+      "removeIfBuildingDespawned": true,
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Open": {
+      "defName": "Open",
+      "texturePath": "Designations/Open",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "PaintBuilding": {
+      "defName": "PaintBuilding",
+      "texturePath": "Designations/Paint",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "PaintFloor": {
+      "defName": "PaintFloor",
+      "texturePath": "Designations/PaintFloor",
+      "targetType": "Cell",
+      "shouldBatchDraw": false,
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Plan": {
+      "defName": "Plan",
+      "texturePath": "Designations/Plan",
+      "targetType": "Cell",
+      "removeIfBuildingDespawned": true,
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "ReleaseAnimalToWild": {
+      "defName": "ReleaseAnimalToWild",
+      "texturePath": "Designations/ReleaseToTheWild",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "RemoveFloor": {
+      "defName": "RemoveFloor",
+      "texturePath": "Designations/RemoveFloor",
+      "targetType": "Cell",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "RemoveFoundation": {
+      "defName": "RemoveFoundation",
+      "texturePath": "Designations/RemoveFloor",
+      "targetType": "Cell",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "RemovePaintBuilding": {
+      "defName": "RemovePaintBuilding",
+      "texturePath": "Designations/RemovePaint",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "RemovePaintFloor": {
+      "defName": "RemovePaintFloor",
+      "texturePath": "Designations/RemovePaint",
+      "targetType": "Cell",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Slaughter": {
+      "defName": "Slaughter",
+      "texturePath": "Designations/Slaughter",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "SmoothFloor": {
+      "defName": "SmoothFloor",
+      "texturePath": "Designations/SmoothSurface",
+      "targetType": "Cell",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "SmoothWall": {
+      "defName": "SmoothWall",
+      "texturePath": "Designations/SmoothSurface",
+      "targetType": "Cell",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Strip": {
+      "defName": "Strip",
+      "texturePath": "Designations/Strip",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Tame": {
+      "defName": "Tame",
+      "texturePath": "Designations/Tame",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    },
+    "Uninstall": {
+      "defName": "Uninstall",
+      "texturePath": "Designations/Uninstall",
+      "targetType": "Thing",
+      "_meta": {
+        "defType": "DesignationDef",
+        "sourceFile": "Defs/Misc/Designations/Designations.xml"
+      }
+    }
+  }
+}

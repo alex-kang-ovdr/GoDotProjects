@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "def_type": "WeaponClassDef",
+  "count": 10,
+  "defs": {
+    "LongShots": {
+      "defName": "LongShots",
+      "label": "long shots",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "Melee": {
+      "defName": "Melee",
+      "label": "melee",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "MeleeBlunt": {
+      "defName": "MeleeBlunt",
+      "label": "melee blunt",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "MeleePiercer": {
+      "defName": "MeleePiercer",
+      "label": "melee piercer",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "Neolithic": {
+      "defName": "Neolithic",
+      "label": "neolithic",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "Ranged": {
+      "defName": "Ranged",
+      "label": "ranged",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "RangedHeavy": {
+      "defName": "RangedHeavy",
+      "label": "ranged heavy",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "RangedLight": {
+      "defName": "RangedLight",
+      "label": "ranged light",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "ShortShots": {
+      "defName": "ShortShots",
+      "label": "short shots",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    },
+    "Ultratech": {
+      "defName": "Ultratech",
+      "label": "ultratech",
+      "_meta": {
+        "defType": "WeaponClassDef",
+        "sourceFile": "Defs/WeaponClassDefs/WeaponClassDefs.xml"
+      }
+    }
+  }
+}

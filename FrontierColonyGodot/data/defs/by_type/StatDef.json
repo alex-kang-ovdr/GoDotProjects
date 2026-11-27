@@ -1,0 +1,4828 @@
+{
+  "schema_version": 1,
+  "def_type": "StatDef",
+  "count": 169,
+  "defs": {
+    "Ability_CastingTime": {
+      "defName": "Ability_CastingTime",
+      "label": "casting time",
+      "category": "Ability",
+      "description": "How long it takes to perform this ability.",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "formatString": "{0} s",
+      "toStringStyle": "FloatOne",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 1004,
+      "showIfModsLoaded": [
+        "ludeon.rimworld.royalty"
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "Ability_DetectChancePerEntropy": {
+      "defName": "Ability_DetectChancePerEntropy",
+      "label": "detection chance",
+      "category": "Ability",
+      "description": "The likelihood of this psychic power being detected when it is used.\\n\\nSome factions try to enforce laws which restrict some powers to those holding specific titles. When you use a power, there is a chance that the psychic signature will be detected at a distance, which leads to diplomatic consequences.",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "showIfUndefined": false,
+      "hideAtValue": 0,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 996,
+      "showIfModsLoaded": [
+        "ludeon.rimworld.royalty"
+      ],
+      "statFactors": [
+        "Ability_EntropyGain"
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "Ability_Duration": {
+      "defName": "Ability_Duration",
+      "label": "duration",
+      "category": "Ability",
+      "description": "How long the effects of this ability last.",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "hideAtValue": 0,
+      "formatString": "{0} s",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 999,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "Ability_EffectRadius": {
+      "defName": "Ability_EffectRadius",
+      "label": "effect radius",
+      "category": "Ability",
+      "description": "The radius of the area of effect of this ability.",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "hideAtValue": 0,
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 998,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "Ability_EntropyGain": {
+      "defName": "Ability_EntropyGain",
+      "label": "neural heat gain",
+      "category": "Ability",
+      "description": "How much neural heat will be added as a result of performing this ability.",
+      "defaultBaseValue": 5,
+      "minValue": 0,
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 1003,
+      "showIfModsLoaded": [
+        "ludeon.rimworld.royalty"
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "Ability_GoodwillImpact": {
+      "defName": "Ability_GoodwillImpact",
+      "label": "goodwill impact",
+      "category": "Ability",
+      "description": "How casting this ability on someone will impact relations with their faction.",
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 997,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "Ability_PsyfocusCost": {
+      "defName": "Ability_PsyfocusCost",
+      "label": "psyfocus cost",
+      "category": "Ability",
+      "description": "How much psyfocus must be spent to perform this ability.",
+      "workerClass": "StatWorker_PsyfocusCost",
+      "toStringStyle": "PercentOne",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 1002,
+      "showIfModsLoaded": [
+        "ludeon.rimworld.royalty"
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "Ability_Range": {
+      "defName": "Ability_Range",
+      "label": "range",
+      "category": "Ability",
+      "description": "The maximum distance to a target of this ability, or to the center of the target location.",
+      "defaultBaseValue": 25,
+      "minValue": 0,
+      "hideAtValue": 0,
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 1001,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "Ability_RequiredPsylink": {
+      "defName": "Ability_RequiredPsylink",
+      "label": "psylink level",
+      "category": "Ability",
+      "description": "The minimum psylink level required to use this ability.",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "hideAtValue": 0,
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 1005,
+      "showIfModsLoaded": [
+        "ludeon.rimworld.royalty"
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Abilities.xml"
+      }
+    },
+    "AccuracyLong": {
+      "category": "Weapon_Ranged",
+      "defaultBaseValue": 1,
+      "minValue": 0.01,
+      "maxValue": 1,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.8,
+          "factorPoor": 0.9,
+          "factorNormal": 1,
+          "factorGood": 1.1,
+          "factorExcellent": 1.2,
+          "factorMasterwork": 1.35,
+          "factorLegendary": 1.5
+        }
+      ],
+      "defName": "AccuracyLong",
+      "label": "Accuracy (long)",
+      "description": "The weapon's accuracy at a distance of 40 cells or more.\\n\\nAn actual shot's chance to hit will also be affected by other factors.",
+      "displayPriorityInCategory": 5107,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml",
+        "parentChain": [
+          "AccuracyBase"
+        ]
+      }
+    },
+    "AccuracyMedium": {
+      "category": "Weapon_Ranged",
+      "defaultBaseValue": 1,
+      "minValue": 0.01,
+      "maxValue": 1,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.8,
+          "factorPoor": 0.9,
+          "factorNormal": 1,
+          "factorGood": 1.1,
+          "factorExcellent": 1.2,
+          "factorMasterwork": 1.35,
+          "factorLegendary": 1.5
+        }
+      ],
+      "defName": "AccuracyMedium",
+      "label": "Accuracy (medium)",
+      "description": "The weapon's accuracy at a distance of 25 cells.\\n\\nAn actual shot's chance to hit will also be affected by other factors.",
+      "displayPriorityInCategory": 5108,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml",
+        "parentChain": [
+          "AccuracyBase"
+        ]
+      }
+    },
+    "AccuracyShort": {
+      "category": "Weapon_Ranged",
+      "defaultBaseValue": 1,
+      "minValue": 0.01,
+      "maxValue": 1,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.8,
+          "factorPoor": 0.9,
+          "factorNormal": 1,
+          "factorGood": 1.1,
+          "factorExcellent": 1.2,
+          "factorMasterwork": 1.35,
+          "factorLegendary": 1.5
+        }
+      ],
+      "defName": "AccuracyShort",
+      "label": "Accuracy (short)",
+      "description": "The weapon's accuracy at a distance of 12 cells.\\n\\nAn actual shot's chance to hit will also be affected by other factors.",
+      "displayPriorityInCategory": 5109,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml",
+        "parentChain": [
+          "AccuracyBase"
+        ]
+      }
+    },
+    "AccuracyTouch": {
+      "category": "Weapon_Ranged",
+      "defaultBaseValue": 1,
+      "minValue": 0.01,
+      "maxValue": 1,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.8,
+          "factorPoor": 0.9,
+          "factorNormal": 1,
+          "factorGood": 1.1,
+          "factorExcellent": 1.2,
+          "factorMasterwork": 1.35,
+          "factorLegendary": 1.5
+        }
+      ],
+      "defName": "AccuracyTouch",
+      "label": "Accuracy (close)",
+      "description": "The weapon's accuracy at a distance of 3 cells or less.\\n\\nAn actual shot's chance to hit will also be affected by other factors.",
+      "displayPriorityInCategory": 5110,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml",
+        "parentChain": [
+          "AccuracyBase"
+        ]
+      }
+    },
+    "AimingDelayFactor": {
+      "defName": "AimingDelayFactor",
+      "label": "aiming time",
+      "description": "How long it takes to shoot after choosing a target.",
+      "category": "PawnCombat",
+      "displayPriorityInCategory": 4040,
+      "defaultBaseValue": 1,
+      "minValue": 0.01,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "parts": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "AnimalGatherSpeed": {
+      "defName": "AnimalGatherSpeed",
+      "label": "animal gather speed",
+      "description": "The speed at which this person milks, shears, and otherwise gathers resources from animals.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Animals",
+          "baseValue": 0.04,
+          "bonusPerLevel": 0.12
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.5,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 4501,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "AnimalGatherYield": {
+      "defName": "AnimalGatherYield",
+      "label": "animal gather yield",
+      "description": "The percentage yield someone receives when they shear, milk, or otherwise gather resources from a living animal.\\n\\nHigher percentages reduce the chance of wasting the product.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_Direct",
+          "skill": "Animals",
+          "valuesPerLevel": [
+            0.6,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95,
+            0.975,
+            1,
+            1.01,
+            1.02,
+            1.03,
+            1.04,
+            1.05,
+            1.06,
+            1.07,
+            1.08,
+            1.09,
+            1.1,
+            1.12,
+            1.13
+          ]
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.3
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.2,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 4502,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "AnimalsLearningFactor": {
+      "defName": "AnimalsLearningFactor",
+      "label": "animals learning factor",
+      "description": "A multiplier on the learning rate for animals skill.",
+      "category": "PawnHealth",
+      "defaultBaseValue": 1.0,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "showOnDrones": false,
+      "hideAtValue": 1,
+      "minValue": 0,
+      "displayPriorityInCategory": 3500,
+      "scenarioRandomizable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "ArmorRating_Blunt": {
+      "category": "Apparel",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "hideAtValue": 0,
+      "maxValue": 2,
+      "toStringStyle": "PercentOne",
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.6,
+          "factorPoor": 0.8,
+          "factorNormal": 1.0,
+          "factorGood": 1.15,
+          "factorExcellent": 1.3,
+          "factorMasterwork": 1.45,
+          "factorLegendary": 1.8
+        },
+        {
+          "_class": "StatPart_Stuff",
+          "priority": 100,
+          "stuffPowerStat": "StuffPower_Armor_Blunt",
+          "multiplierStat": "StuffEffectMultiplierArmor"
+        }
+      ],
+      "defName": "ArmorRating_Blunt",
+      "label": "Armor - Blunt",
+      "labelForFullStatList": "Armor - Blunt (armor stat)",
+      "description": "The protection given against blunt damage like fists, club impacts and rock falls.\n\nUpon taking damage, first this armor rating is reduced by the attack's armor penetration value.\n\nThe remaining armor rating is then compared against a random number from 0 to 100.\n\n    - If the random number is under half the armor rating, the damage deflects harmlessly.\n    - If the random number is over half the armor rating, but not higher than the armor rating, the damage is reduced by half and changed to blunt.\n    - If the random number is greater than the armor rating, the armor has no effect.\n\nFor example, at 90% armor rating against an attack with 10% armor penetration, there is a 40% chance of deflecting the attack harmlessly, and a 40% chance of mitigating the damage.\n\nEach layer of armor is applied separately, from the outside in.",
+      "displayPriorityInCategory": 99,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml",
+        "parentChain": [
+          "ArmorRatingBase"
+        ]
+      }
+    },
+    "ArmorRating_Heat": {
+      "category": "Apparel",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "hideAtValue": 0,
+      "maxValue": 2,
+      "toStringStyle": "PercentOne",
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.6,
+          "factorPoor": 0.8,
+          "factorNormal": 1.0,
+          "factorGood": 1.15,
+          "factorExcellent": 1.3,
+          "factorMasterwork": 1.45,
+          "factorLegendary": 1.8
+        },
+        {
+          "_class": "StatPart_Stuff",
+          "priority": 100,
+          "stuffPowerStat": "StuffPower_Armor_Heat",
+          "multiplierStat": "StuffEffectMultiplierArmor"
+        }
+      ],
+      "defName": "ArmorRating_Heat",
+      "label": "Armor - Heat",
+      "labelForFullStatList": "Armor - Heat (armor stat)",
+      "description": "The protection given against temperature-related damage like burns.\n\nUpon taking damage, first this armor rating is reduced by the attack's armor penetration value.\n\nThe remaining armor rating is then compared against a random number from 0 to 100.\n\n    - If the random number is under half the armor rating, the damage deflects harmlessly.\n    - If the random number is over half the armor rating, but not higher than the armor rating, the damage is reduced by half and changed to blunt.\n    - If the random number is greater than the armor rating, the armor has no effect.\n\nFor example, at 90% armor rating against an attack with 10% armor penetration, there is a 40% chance of deflecting the attack harmlessly, and a 40% chance of mitigating the damage.\n\nEach layer of armor is applied separately, from the outside in.",
+      "displayPriorityInCategory": 98,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml",
+        "parentChain": [
+          "ArmorRatingBase"
+        ]
+      }
+    },
+    "ArmorRating_Sharp": {
+      "category": "Apparel",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "hideAtValue": 0,
+      "maxValue": 2,
+      "toStringStyle": "PercentOne",
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.6,
+          "factorPoor": 0.8,
+          "factorNormal": 1.0,
+          "factorGood": 1.15,
+          "factorExcellent": 1.3,
+          "factorMasterwork": 1.45,
+          "factorLegendary": 1.8
+        },
+        {
+          "_class": "StatPart_Stuff",
+          "priority": 100,
+          "stuffPowerStat": "StuffPower_Armor_Sharp",
+          "multiplierStat": "StuffEffectMultiplierArmor"
+        }
+      ],
+      "defName": "ArmorRating_Sharp",
+      "label": "Armor - Sharp",
+      "labelForFullStatList": "Armor - Sharp (armor stat)",
+      "description": "The protection given against sharp damage like bullets, knife stabs, explosions, and animal bites.\n\nUpon taking damage, first this armor rating is reduced by the attack's armor penetration value.\n\nThe remaining armor rating is then compared against a random number from 0 to 100.\n\n    - If the random number is under half the armor rating, the damage deflects harmlessly.\n    - If the random number is over half the armor rating, but not higher than the armor rating, the damage is reduced by half and changed to blunt.\n    - If the random number is greater than the armor rating, the armor has no effect.\n\nFor example, at 90% armor rating against an attack with 10% armor penetration, there is a 40% chance of deflecting the attack harmlessly, and a 40% chance of mitigating the damage.\n\nEach layer of armor is applied separately, from the outside in.",
+      "displayPriorityInCategory": 100,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml",
+        "parentChain": [
+          "ArmorRatingBase"
+        ]
+      }
+    },
+    "ArrestSuccessChance": {
+      "defName": "ArrestSuccessChance",
+      "label": "Arrest success chance",
+      "description": "How effective this person is in arresting people. This affects chance that this person will be able to arrest someone without resistance.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 1,
+      "minValue": 0.6,
+      "maxValue": 1,
+      "valueIfMissing": 0.4,
+      "toStringStyle": "PercentTwo",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Social",
+          "baseValue": 0.6,
+          "bonusPerLevel": 0.075
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.9,
+          "allowedDefect": 0.05,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 2000,
+      "parts": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "Beauty": {
+      "defName": "Beauty",
+      "label": "beauty",
+      "description": "How enjoyable an object is to look at.\\n\\nBeautiful objects fulfill characters' need for beauty.",
+      "category": "BasicsNonPawn",
+      "defaultBaseValue": 0,
+      "minValue": -1000,
+      "hideAtValue": 0,
+      "roundValue": true,
+      "toStringStyle": "Integer",
+      "roundToFiveOver": 100,
+      "applyFactorsIfNegative": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": -0.1,
+          "factorPoor": 0.5,
+          "factorNormal": 1,
+          "factorGood": 2,
+          "factorExcellent": 3,
+          "factorMasterwork": 5,
+          "factorLegendary": 8
+        },
+        {
+          "_class": "StatPart_ContentsBeauty"
+        }
+      ],
+      "displayPriorityInCategory": 3000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml",
+        "name": "Beauty"
+      }
+    },
+    "BeautyOutdoors": {
+      "defName": "BeautyOutdoors",
+      "label": "outdoor beauty",
+      "description": "How enjoyable something is to look at if it's outside.\\n\\nBeautiful objects fulfill peoples' need for beauty.",
+      "category": "BasicsNonPawn",
+      "defaultBaseValue": 0,
+      "minValue": -1000,
+      "hideAtValue": 0,
+      "roundValue": true,
+      "toStringStyle": "Integer",
+      "roundToFiveOver": 100,
+      "applyFactorsIfNegative": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": -0.1,
+          "factorPoor": 0.5,
+          "factorNormal": 1,
+          "factorGood": 2,
+          "factorExcellent": 3,
+          "factorMasterwork": 5,
+          "factorLegendary": 8
+        },
+        {
+          "_class": "StatPart_ContentsBeauty"
+        }
+      ],
+      "displayPriorityInCategory": 3000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml",
+        "parentChain": [
+          "Beauty"
+        ]
+      }
+    },
+    "BedHungerRateFactor": {
+      "defName": "BedHungerRateFactor",
+      "label": "bed hunger rate multiplier",
+      "alwaysHide": true,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "defaultBaseValue": 1.0,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "BedRestEffectiveness": {
+      "defName": "BedRestEffectiveness",
+      "label": "rest effectiveness",
+      "description": "How fast people sleeping on this gain rest.",
+      "category": "Building",
+      "defaultBaseValue": 0.0,
+      "minValue": 0.4,
+      "valueIfMissing": 0.8,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.86,
+          "factorPoor": 0.92,
+          "factorNormal": 1,
+          "factorGood": 1.08,
+          "factorExcellent": 1.14,
+          "factorMasterwork": 1.25,
+          "factorLegendary": 1.6
+        }
+      ],
+      "displayPriorityInCategory": 4000,
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "BluntDamageMultiplier": {
+      "defName": "BluntDamageMultiplier",
+      "label": "blunt damage",
+      "description": "A multiplier on damage from blunt-type attacks for weapons made of this material.",
+      "category": "StuffStatFactors",
+      "defaultBaseValue": 1,
+      "minValue": 0.05,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4506,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Melee.xml"
+      }
+    },
+    "BondAnimalChanceFactor": {
+      "defName": "BondAnimalChanceFactor",
+      "label": "bond chance factor",
+      "description": "A multiplier on the chance to bond with an animal when interacting with it.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentTwo",
+      "displayPriorityInCategory": 1890,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "ButcheryFleshEfficiency": {
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "maxValue": 1.5,
+      "toStringStyle": "PercentZero",
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.4,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 0.9
+        }
+      ],
+      "defName": "ButcheryFleshEfficiency",
+      "label": "butchery efficiency",
+      "description": "The amount of meat produced when butchering flesh creatures.\\n\\nThe actual amount is also related to the creature's size.",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Cooking",
+          "baseValue": 0.75,
+          "bonusPerLevel": 0.025
+        }
+      ],
+      "displayPriorityInCategory": 4522,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml",
+        "parentChain": [
+          "ButcheryEfficiencyBase"
+        ]
+      }
+    },
+    "ButcheryFleshSpeed": {
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.4,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "defName": "ButcheryFleshSpeed",
+      "label": "butchery speed",
+      "description": "The speed at which this person butchers flesh creatures.",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Cooking",
+          "baseValue": 0.4,
+          "bonusPerLevel": 0.06
+        }
+      ],
+      "displayPriorityInCategory": 4523,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml",
+        "parentChain": [
+          "ButcherySpeedBase"
+        ]
+      }
+    },
+    "ButcheryMechanoidEfficiency": {
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "maxValue": 1.5,
+      "toStringStyle": "PercentZero",
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.4,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 0.9
+        }
+      ],
+      "defName": "ButcheryMechanoidEfficiency",
+      "label": "mechanoid shredding efficiency",
+      "description": "The amount of materials yielded when this person shreds a dead mechanoid for resources.\\n\\nThe actual amount is also related to the mechanoid's size.",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Crafting",
+          "baseValue": 0.75,
+          "bonusPerLevel": 0.025
+        }
+      ],
+      "displayPriorityInCategory": 4520,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml",
+        "parentChain": [
+          "ButcheryEfficiencyBase"
+        ]
+      }
+    },
+    "ButcheryMechanoidSpeed": {
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.4,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "defName": "ButcheryMechanoidSpeed",
+      "label": "mechanoid shredding speed",
+      "description": "The speed at which this person can shred a mechanoid for resources.",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Crafting",
+          "baseValue": 0.4,
+          "bonusPerLevel": 0.06
+        }
+      ],
+      "displayPriorityInCategory": 4521,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml",
+        "parentChain": [
+          "ButcherySpeedBase"
+        ]
+      }
+    },
+    "CaravanBonusSpeedFactor": {
+      "defName": "CaravanBonusSpeedFactor",
+      "label": "caravan speed factor",
+      "description": "A multiplier applied to a caravan's speed when this person is part of a caravan.",
+      "category": "BasicsPawn",
+      "defaultBaseValue": 1.0,
+      "hideAtValue": 1.0,
+      "minValue": 1.0,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 2207,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "CaravanRidingSpeedFactor": {
+      "defName": "CaravanRidingSpeedFactor",
+      "label": "caravan riding speed",
+      "description": "The multiplier applied to a person's movement speed when they ride this animal as part of a caravan. Animals can only be ridden in caravans.",
+      "workerClass": "StatWorker_CaravanRidingSpeedFactor",
+      "category": "BasicsPawn",
+      "showIfUndefined": false,
+      "defaultBaseValue": 1.0,
+      "toStringStyle": "PercentZero",
+      "minValue": 1,
+      "displayPriorityInCategory": 2203,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "CarryingCapacity": {
+      "defName": "CarryingCapacity",
+      "label": "carrying capacity",
+      "description": "The amount of stuff this creature can carry in its hands, mouth, or other manipulators.\\n\\nThis is separate from the ability to carry cargo on long cross-world trips.",
+      "category": "BasicsPawn",
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "defaultBaseValue": 75,
+      "minValue": 1,
+      "toStringStyle": "Integer",
+      "parts": [
+        {
+          "_class": "StatPart_BodySize"
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1.0
+        }
+      ],
+      "displayPriorityInCategory": 2205,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "CleaningSpeed": {
+      "defName": "CleaningSpeed",
+      "label": "cleaning speed multiplier",
+      "description": "A multiplier on how fast this cleans up filth from the ground.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "minValue": 0.1,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "showOnPlayerMechanoids": true,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 2500,
+      "showOnPawnKind": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "CleaningTimeFactor": {
+      "defName": "CleaningTimeFactor",
+      "label": "cleaning time multiplier",
+      "description": "A multiplier on how long it takes to clean filth from this surface.",
+      "category": "Terrain",
+      "defaultBaseValue": 1,
+      "minValue": 0.001,
+      "showOnPawns": false,
+      "toStringStyle": "PercentZero",
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_Special.xml"
+      }
+    },
+    "Cleanliness": {
+      "defName": "Cleanliness",
+      "label": "cleanliness",
+      "description": "How much an object contributes to an area's cleanliness score.",
+      "category": "BasicsNonPawn",
+      "defaultBaseValue": 0,
+      "maxValue": 1000,
+      "minValue": -1000,
+      "hideAtValue": 0,
+      "toStringStyle": "FloatOne",
+      "applyFactorsIfNegative": false,
+      "displayPriorityInCategory": 3000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "Comfort": {
+      "defName": "Comfort",
+      "label": "comfort",
+      "description": "How comfortable an object is to sit or lay on.\\n\\nUsing comfortable objects fulfills a character's need for comfort.",
+      "category": "BasicsNonPawn",
+      "showIfUndefined": false,
+      "defaultBaseValue": 0,
+      "maxValue": 1000,
+      "minValue": -1000,
+      "toStringStyle": "FloatTwo",
+      "applyFactorsIfNegative": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.76,
+          "factorPoor": 0.88,
+          "factorNormal": 1,
+          "factorGood": 1.12,
+          "factorExcellent": 1.24,
+          "factorMasterwork": 1.45,
+          "factorLegendary": 1.7
+        }
+      ],
+      "displayPriorityInCategory": 3000,
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "ComfyTemperatureMax": {
+      "defName": "ComfyTemperatureMax",
+      "label": "max comfortable temperature",
+      "description": "Above this temperature, characters will be unhappy.\\n\\nSignificantly above this temperature, they will develop heatstroke and eventually die.",
+      "category": "PawnResistances",
+      "defaultBaseValue": 40,
+      "toStringStyle": "Temperature",
+      "minValue": -2000,
+      "maxValue": 2000,
+      "parts": [
+        {
+          "_class": "StatPart_GearStatOffset",
+          "apparelStat": "Insulation_Heat"
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4100,
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "ComfyTemperatureMin": {
+      "defName": "ComfyTemperatureMin",
+      "label": "min comfortable temperature",
+      "description": "Below this temperature, characters will be unhappy.\\n\\nSignificantly below this temperature, they will develop hypothermia and frostbite and eventually die.",
+      "category": "PawnResistances",
+      "defaultBaseValue": 0,
+      "toStringStyle": "Temperature",
+      "minValue": -2000,
+      "maxValue": 2000,
+      "parts": [
+        {
+          "_class": "StatPart_GearStatOffset",
+          "apparelStat": "Insulation_Cold",
+          "subtract": true
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4101,
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "ConstructSuccessChance": {
+      "defName": "ConstructSuccessChance",
+      "label": "construct success chance",
+      "description": "The chance that this person will succeed in constructing something.\\nFailing means wasting time and resources.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "maxValue": 1,
+      "toStringStyle": "PercentZero",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_Direct",
+          "skill": "Construction",
+          "valuesPerLevel": [
+            0.75,
+            0.8,
+            0.85,
+            0.875,
+            0.9,
+            0.925,
+            0.95,
+            0.975,
+            1,
+            1.01,
+            1.02,
+            1.03,
+            1.04,
+            1.05,
+            1.06,
+            1.07,
+            1.08,
+            1.09,
+            1.1,
+            1.12,
+            1.13
+          ]
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.3
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.2,
+          "max": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4601,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "ConstructionSpeed": {
+      "defName": "ConstructionSpeed",
+      "label": "construction speed",
+      "description": "The speed at which this person constructs and repairs buildings.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Construction",
+          "baseValue": 0.3,
+          "bonusPerLevel": 0.0875
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.2,
+          "max": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4602,
+      "showOnPawnKind": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "ConstructionSpeedFactor": {
+      "defName": "ConstructionSpeedFactor",
+      "label": "construction speed",
+      "labelForFullStatList": "construction speed (material factor)",
+      "description": "The speed at which buildings made of this are constructed is multiplied by this value.\\n\\nSome materials, like stone, are slow to build from, while others, like wood, are fast.",
+      "category": "BasicsNonPawn",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "hideAtValue": 1,
+      "displayPriorityInCategory": 2500,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_Special.xml"
+      }
+    },
+    "CookSpeed": {
+      "defName": "CookSpeed",
+      "label": "cooking speed",
+      "description": "The speed at which this person cooks meals.",
+      "category": "PawnWork",
+      "defaultBaseValue": 0,
+      "noSkillOffset": 20,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "toStringStyleUnfinalized": "FloatOne",
+      "postProcessStatFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedOffsets": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Cooking",
+          "baseValue": 0,
+          "bonusPerLevel": 1
+        }
+      ],
+      "capacityOffsets": [
+        {
+          "capacity": "Sight",
+          "scale": 4,
+          "max": 1.5
+        },
+        {
+          "capacity": "Manipulation",
+          "scale": 16,
+          "max": 1.5
+        }
+      ],
+      "postProcessCurve": {
+        "points": [
+          [
+            -20,
+            0.01
+          ],
+          [
+            0,
+            0.4
+          ],
+          [
+            20,
+            1.6
+          ]
+        ]
+      },
+      "displayPriorityInCategory": 4541,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml"
+      }
+    },
+    "CrawlSpeed": {
+      "defName": "CrawlSpeed",
+      "label": "crawl speed",
+      "description": "Speed of crawling in cells per second.",
+      "category": "BasicsPawn",
+      "defaultBaseValue": 0.6,
+      "minValue": 0,
+      "toStringStyle": "FloatTwo",
+      "showOnAnimals": false,
+      "showOnMechanoids": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "formatString": "{0} c/s",
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "displayPriorityInCategory": 2499,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "DeepDrillingSpeed": {
+      "defName": "DeepDrillingSpeed",
+      "label": "deep drilling speed",
+      "description": "A speed at which this person uses a deep drill to extract underground resources.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Mining",
+          "baseValue": 0.04,
+          "bonusPerLevel": 0.12
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.5,
+          "max": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4901,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "DeteriorationRate": {
+      "defName": "DeteriorationRate",
+      "label": "deterioration rate",
+      "description": "The rate at which this item deteriorates when left outside, in average hit points per day.\\n\\nDeterioration rate is also affected by things like weather, roofs, toxic fallout, or being left in shallow water.",
+      "category": "BasicsNonPawn",
+      "showIfUndefined": false,
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "FloatTwo",
+      "formatString": "{0} / day",
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 2,
+          "factorPoor": 1.5,
+          "factorNormal": 1,
+          "factorGood": 0.8,
+          "factorExcellent": 0.6,
+          "factorMasterwork": 0.3,
+          "factorLegendary": 0.1
+        },
+        {
+          "_class": "StatPart_EnvironmentalEffects",
+          "factorOffsetUnroofed": 0.5,
+          "factorOffsetOutdoors": 0.5,
+          "protectedByEdificeFactor": 0
+        },
+        {
+          "_class": "StatPart_ToxicFallout",
+          "multiplier": 3
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 2500,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "DoorOpenSpeed": {
+      "defName": "DoorOpenSpeed",
+      "label": "door opening speed",
+      "description": "The speed at which the door opens when unpowered.\\n\\nSlow doors will slow down everyone who uses them.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 0.2,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 3102,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "DrugCookingSpeed": {
+      "defName": "DrugCookingSpeed",
+      "label": "drug cooking speed",
+      "description": "The speed at which this person brews beer and tea, or makes simple drug products like smokeleaf joints.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Cooking",
+          "baseValue": 0.4,
+          "bonusPerLevel": 0.06
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.3,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "supressDisabledError": true,
+      "displayPriorityInCategory": 4510,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml"
+      }
+    },
+    "DrugHarvestYield": {
+      "defName": "DrugHarvestYield",
+      "label": "drug crop harvest yield",
+      "description": "The yield this person gets when harvesting drug crops.\\n\\nLow yields give a chance that this person will accidentally waste the harvest. High yields increase the yield from each plant.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "maxValue": 1.5,
+      "toStringStyle": "PercentZero",
+      "neverDisabled": true,
+      "statFactors": [
+        "PlantHarvestYield"
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4552,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "DrugSellPriceImprovement": {
+      "defName": "DrugSellPriceImprovement",
+      "label": "drug sell price improvement",
+      "description": "When this person sells non-medical drugs, prices are improved by this percentage.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "toStringStyle": "PercentTwo",
+      "disableIfSkillDisabled": "Social",
+      "displayPriorityInCategory": 2560,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "DrugSynthesisSpeed": {
+      "defName": "DrugSynthesisSpeed",
+      "label": "drug synthesis speed",
+      "description": "How fast this character synthesizes complex chemical drugs.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "supressDisabledError": true,
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Intellectual",
+          "baseValue": 0.3,
+          "bonusPerLevel": 0.0875,
+          "required": false
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.6,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "displayPriorityInCategory": 4511,
+      "disableIfSkillDisabled": "Crafting",
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml"
+      }
+    },
+    "EatingSpeed": {
+      "defName": "EatingSpeed",
+      "label": "eating speed",
+      "description": "A multiplier on eating speed.",
+      "category": "PawnFood",
+      "defaultBaseValue": 1,
+      "toStringStyle": "PercentZero",
+      "hideAtValue": 1,
+      "minValue": 0.15,
+      "showOnMechanoids": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "capacityFactors": [
+        {
+          "capacity": "Eating",
+          "weight": 0.95
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 0.3
+        }
+      ],
+      "displayPriorityInCategory": 1000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "EnergyShieldEnergyMax": {
+      "defName": "EnergyShieldEnergyMax",
+      "label": "Shield max energy",
+      "description": "The maximum energy a shield can have at one time.\\n\\nMore energy absorbs more damage.",
+      "category": "Apparel",
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 70,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.6,
+          "factorPoor": 0.8,
+          "factorNormal": 1,
+          "factorGood": 1.2,
+          "factorExcellent": 1.4,
+          "factorMasterwork": 1.7,
+          "factorLegendary": 2.1
+        }
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml"
+      }
+    },
+    "EnergyShieldRechargeRate": {
+      "defName": "EnergyShieldRechargeRate",
+      "label": "Shield recharge rate",
+      "description": "The rate at which a shield gains energy as long as it is not broken.",
+      "category": "Apparel",
+      "minValue": 0,
+      "defaultBaseValue": 0.45,
+      "toStringStyle": "PercentZero",
+      "formatString": "{0}/s",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 69,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.9,
+          "factorPoor": 0.95,
+          "factorNormal": 1,
+          "factorGood": 1.05,
+          "factorExcellent": 1.1,
+          "factorMasterwork": 1.2,
+          "factorLegendary": 1.3
+        }
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml"
+      }
+    },
+    "EquipDelay": {
+      "defName": "EquipDelay",
+      "label": "equip delay",
+      "description": "The time it takes to equip and unequip this item.",
+      "category": "Apparel",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "FloatMaxOne",
+      "formatString": "{0} s",
+      "showOnPawns": false,
+      "displayPriorityInCategory": 50,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml"
+      }
+    },
+    "FilthMultiplier": {
+      "defName": "FilthMultiplier",
+      "label": "filth multiplier",
+      "description": "How susceptible this surface is to filth. If this is less than 100%, some of the filth deposited here will disappear on contact. This only applies to organic filth.",
+      "category": "Terrain",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "showOnPawns": false,
+      "toStringStyle": "PercentZero",
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_Special.xml"
+      }
+    },
+    "FilthRate": {
+      "defName": "FilthRate",
+      "label": "filth rate",
+      "description": "How much filth this creature produces.\\n\\nIt's best to keep filth-producing animals outdoors or on straw matting where their filth won't be a problem.",
+      "category": "BasicsPawn",
+      "showOnMechanoids": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "FloatOne",
+      "displayPriorityInCategory": 2203,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "FixBrokenDownBuildingSuccessChance": {
+      "defName": "FixBrokenDownBuildingSuccessChance",
+      "label": "repair success chance",
+      "description": "The chance that this person will successfully repair a broken down building using a component.\\n\\nFailing means wasting time and resources.\\nNote that this only applies to repairing breakdowns, which is different from repairing damage.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "maxValue": 1,
+      "toStringStyle": "PercentZero",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_Direct",
+          "skill": "Construction",
+          "valuesPerLevel": [
+            0.75,
+            0.8,
+            0.85,
+            0.875,
+            0.9,
+            0.925,
+            0.95,
+            0.975,
+            1,
+            1.01,
+            1.02,
+            1.03,
+            1.04,
+            1.05,
+            1.06,
+            1.07,
+            1.08,
+            1.09,
+            1.1,
+            1.12,
+            1.13
+          ]
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.3
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.2,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 4600,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "Flammability": {
+      "defName": "Flammability",
+      "label": "flammability",
+      "description": "How easily an object catches fire and how quickly a fire will grow as it burns.",
+      "category": "Basics",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "maxValue": 2,
+      "toStringStyle": "PercentZero",
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 3000,
+      "minifiedThingInherits": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "FlightCooldown": {
+      "defName": "FlightCooldown",
+      "label": "flight cooldown",
+      "description": "The rest time needed before this creature can fly again.",
+      "category": "BasicsPawn",
+      "toStringStyle": "FloatMaxOne",
+      "showIfUndefined": false,
+      "defaultBaseValue": 0,
+      "formatString": "{0}s",
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "FoodPoisonChance": {
+      "defName": "FoodPoisonChance",
+      "label": "food poison chance",
+      "labelForFullStatList": "food poison chance (chance to poison a meal)",
+      "description": "The probability that this character will inadvertently poison a meal they cook.\\n\\nAnyone who eats a food-poisoned meal will be temporarily debilitated with pain, weakness, and vomiting.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentTwo",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_Direct",
+          "skill": "Cooking",
+          "valuesPerLevel": [
+            0.05,
+            0.04,
+            0.03,
+            0.02,
+            0.015,
+            0.01,
+            0.005,
+            0.0025,
+            0.0015,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ]
+        }
+      ],
+      "displayPriorityInCategory": 4542,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml"
+      }
+    },
+    "FoodPoisonChanceFixedHuman": {
+      "defName": "FoodPoisonChanceFixedHuman",
+      "label": "food poison chance",
+      "labelForFullStatList": "food poison chance (food stat)",
+      "description": "The chance this food will cause food poisoning.",
+      "category": "BasicsNonPawn",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "hideAtValue": 0,
+      "toStringStyle": "PercentZero",
+      "parts": [
+        {
+          "_class": "StatPart_MaxChanceIfRotting"
+        }
+      ],
+      "displayPriorityInCategory": 4000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "ForagedNutritionPerDay": {
+      "defName": "ForagedNutritionPerDay",
+      "label": "foraged food amount",
+      "description": "The amount of nutrition this person will automatically forage per day while traveling by caravan.",
+      "category": "PawnFood",
+      "minValue": 0,
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "toStringStyle": "FloatMaxTwo",
+      "workerClass": "StatWorker_ForagedNutritionPerDay",
+      "showOnAnimals": true,
+      "showOnMechanoids": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "skillNeedOffsets": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Plants",
+          "baseValue": 0,
+          "bonusPerLevel": 0.09
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.5,
+          "max": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.9
+        }
+      ],
+      "displayPriorityInCategory": 1000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "GeneralLaborSpeed": {
+      "defName": "GeneralLaborSpeed",
+      "label": "general labor speed",
+      "description": "The speed at which this person carries out general labor like making stone blocks, making chemfuel at a refinery, burning items, tailoring clothes, creating art, smithing armor and weapons or smelting slag. This stat applies both to activities that involve no skill, as well as those where the skill affects the quality of the product instead of the speed of production.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.5,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 4999,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml"
+      }
+    },
+    "GlobalLearningFactor": {
+      "defName": "GlobalLearningFactor",
+      "label": "global learning factor",
+      "description": "A multiplier on the learning rate for all skills.",
+      "category": "PawnHealth",
+      "defaultBaseValue": 1.0,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "showOnDrones": false,
+      "hideAtValue": 1,
+      "minValue": 0,
+      "displayPriorityInCategory": 3500,
+      "scenarioRandomizable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "HackingSpeed": {
+      "defName": "HackingSpeed",
+      "label": "hacking speed",
+      "description": "How fast this person can hack into computer terminals.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Intellectual",
+          "baseValue": 0.75,
+          "bonusPerLevel": 0.025
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.5,
+          "max": 1.1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.5,
+          "max": 1.1
+        },
+        {
+          "capacity": "Consciousness",
+          "weight": 1.0,
+          "max": 1.2
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4510,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "HackingStealth": {
+      "defName": "HackingStealth",
+      "label": "hacking stealth",
+      "description": "How much hacking progress can be made on average before this person is temporarily locked out of a computer system. Only certain systems are capable of detecting hacking.",
+      "category": "PawnWork",
+      "defaultBaseValue": 100,
+      "minValue": 10,
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_Curve",
+          "skill": "Intellectual",
+          "curve": {
+            "points": [
+              [
+                0,
+                1
+              ],
+              [
+                10,
+                2
+              ],
+              [
+                20,
+                3.5
+              ]
+            ]
+          }
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4509,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "HuntingStealth": {
+      "defName": "HuntingStealth",
+      "label": "hunting stealth",
+      "description": "This stat reduces the chance of hunted animals attacking the hunter.\\n\\nA 0% score means no reduction.\\nA 100% score means animals never attack.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "neverDisabled": true,
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Shooting",
+          "baseValue": 0,
+          "bonusPerLevel": 0.05
+        },
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Animals",
+          "baseValue": 0,
+          "bonusPerLevel": 0.05
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Moving",
+          "weight": 1
+        }
+      ],
+      "postProcessCurve": {
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.1,
+            0.5
+          ],
+          [
+            0.2,
+            0.75
+          ],
+          [
+            0.5,
+            0.8
+          ],
+          [
+            1.0,
+            0.9
+          ]
+        ]
+      },
+      "displayPriorityInCategory": 4500,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "ImmunityGainSpeed": {
+      "defName": "ImmunityGainSpeed",
+      "label": "immunity gain speed",
+      "description": "The speed at which this character gains immunity to diseases.\\n\\nIf this is too slow, the character will die from a disease before developing immunity.",
+      "category": "PawnHealth",
+      "showOnEntities": false,
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "capacityFactors": [
+        {
+          "capacity": "BloodFiltration",
+          "weight": 0.5
+        }
+      ],
+      "parts": [
+        {
+          "_class": "StatPart_Food",
+          "factorUrgentlyHungry": 0.9,
+          "factorStarving": 0.7
+        },
+        {
+          "_class": "StatPart_Rest",
+          "factorTired": 0.96,
+          "factorVeryTired": 0.92,
+          "factorExhausted": 0.8
+        },
+        {
+          "_class": "StatPart_BedStat",
+          "stat": "ImmunityGainSpeedFactor"
+        },
+        {
+          "_class": "StatPart_Resting",
+          "factor": 1.1
+        },
+        {
+          "_class": "StatPart_Age",
+          "curve": {
+            "points": [
+              [
+                0.65,
+                1
+              ],
+              [
+                0.8,
+                0.95
+              ],
+              [
+                1.0,
+                0.9
+              ],
+              [
+                1.2,
+                0.8
+              ],
+              [
+                1.5,
+                0.5
+              ]
+            ]
+          }
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 2000,
+      "showOnMechanoids": false,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "ImmunityGainSpeedFactor": {
+      "defName": "ImmunityGainSpeedFactor",
+      "label": "immunity gain speed factor",
+      "description": "Immunity gain speed is multiplied by this value.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 0.5,
+      "toStringStyle": "PercentZero",
+      "hideAtValue": 1,
+      "displayPriorityInCategory": 4000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "IncomingDamageFactor": {
+      "defName": "IncomingDamageFactor",
+      "label": "incoming damage multiplier",
+      "description": "A multiplier on all incoming damage.",
+      "category": "PawnCombat",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 4048,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "InjuryHealingFactor": {
+      "defName": "InjuryHealingFactor",
+      "label": "injury healing factor",
+      "description": "The multiplier applied to a person's injury healing rate.",
+      "category": "PawnHealth",
+      "defaultBaseValue": 1.0,
+      "toStringStyle": "PercentZero",
+      "minValue": 0,
+      "displayPriorityInCategory": 2201,
+      "hideAtValue": 1,
+      "parts": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "Insulation_Cold": {
+      "category": "Apparel",
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "minValue": -9999,
+      "maxValue": 9999,
+      "toStringStyle": "TemperatureOffset",
+      "showOnPawns": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.8,
+          "factorPoor": 0.9,
+          "factorNormal": 1,
+          "factorGood": 1.1,
+          "factorExcellent": 1.2,
+          "factorMasterwork": 1.5,
+          "factorLegendary": 1.8,
+          "applyToNegativeValues": true
+        },
+        {
+          "_class": "StatPart_Stuff",
+          "priority": 100,
+          "stuffPowerStat": "StuffPower_Insulation_Cold",
+          "multiplierStat": "StuffEffectMultiplierInsulation_Cold"
+        }
+      ],
+      "defName": "Insulation_Cold",
+      "label": "Insulation - Cold",
+      "labelForFullStatList": "Insulation - Cold (armor stat)",
+      "description": "How much this apparel improves a wearer's minimum comfortable temperature.\\n\\nGreater values allow surviving in colder temperatures.",
+      "displayPriorityInCategory": 90,
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml",
+        "parentChain": [
+          "InsulationBase"
+        ]
+      }
+    },
+    "Insulation_Heat": {
+      "category": "Apparel",
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "minValue": -9999,
+      "maxValue": 9999,
+      "toStringStyle": "TemperatureOffset",
+      "showOnPawns": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.8,
+          "factorPoor": 0.9,
+          "factorNormal": 1,
+          "factorGood": 1.1,
+          "factorExcellent": 1.2,
+          "factorMasterwork": 1.5,
+          "factorLegendary": 1.8,
+          "applyToNegativeValues": true
+        },
+        {
+          "_class": "StatPart_Stuff",
+          "priority": 100,
+          "stuffPowerStat": "StuffPower_Insulation_Heat",
+          "multiplierStat": "StuffEffectMultiplierInsulation_Heat"
+        }
+      ],
+      "defName": "Insulation_Heat",
+      "label": "Insulation - Heat",
+      "labelForFullStatList": "Insulation - Heat (armor stat)",
+      "description": "How much this apparel improves a wearer's maximum comfortable temperature.\\n\\nGreater values allow surviving in warmer temperatures.",
+      "displayPriorityInCategory": 89,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml",
+        "parentChain": [
+          "InsulationBase"
+        ]
+      }
+    },
+    "JoyFallRateFactor": {
+      "defName": "JoyFallRateFactor",
+      "label": "recreation fall rate",
+      "description": "A multiplier on the speed that a person's recreation need falls.",
+      "category": "PawnHealth",
+      "toStringStyle": "PercentZero",
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "minValue": 0.0001,
+      "showOnAnimals": false,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "JoyGainFactor": {
+      "defName": "JoyGainFactor",
+      "label": "recreation power",
+      "description": "How effectively this item entertains people and fulfills the need for recreation.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 0.3,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.76,
+          "factorPoor": 0.88,
+          "factorNormal": 1,
+          "factorGood": 1.12,
+          "factorExcellent": 1.24,
+          "factorMasterwork": 1.4,
+          "factorLegendary": 1.8
+        }
+      ],
+      "displayPriorityInCategory": 4010,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "LeatherAmount": {
+      "defName": "LeatherAmount",
+      "label": "leather amount",
+      "description": "The amount of leather yielded when butchering this creature. This value is reduced if the creature is not slaughtered cleanly, or if it is wounded when killed.",
+      "category": "BasicsPawn",
+      "defaultBaseValue": 0,
+      "workerClass": "StatWorker_LeatherAmount",
+      "minValue": 0,
+      "toStringStyle": "Integer",
+      "hideAtValue": 0,
+      "parts": [
+        {
+          "_class": "StatPart_BodySize"
+        },
+        {
+          "_class": "StatPart_NaturalNotMissingBodyPartsCoverage"
+        },
+        {
+          "_class": "StatPart_Difficulty_ButcherYield"
+        },
+        {
+          "_class": "StatPart_NotCarefullySlaughtered",
+          "factor": 0.66
+        }
+      ],
+      "postProcessCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            14
+          ],
+          [
+            40,
+            40
+          ],
+          [
+            100000,
+            100000
+          ]
+        ]
+      },
+      "displayPriorityInCategory": 3551,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "LifespanFactor": {
+      "defName": "LifespanFactor",
+      "label": "lifespan factor",
+      "description": "Lifespan factor alters the effective lifespan of a creature by shortening or lengthening the time until they develop age-related diseases. A lifespan factor over 100% delays disease onset and increases overall lifespan, while a lifespan factor under 100% speeds up disease onset and reduces lifespan.",
+      "category": "PawnHealth",
+      "toStringStyle": "PercentZero",
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "minValue": 0.01,
+      "showOnAnimals": false,
+      "showOnMechanoids": false,
+      "showOnDrones": false,
+      "displayPriorityInCategory": 4299,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "MarketValue": {
+      "workerClass": "StatWorker_MarketValue",
+      "category": "BasicsImportant",
+      "minValue": 0,
+      "toStringStyle": "Money",
+      "roundToFiveOver": 200,
+      "displayPriorityInCategory": 2510,
+      "minifiedThingInherits": true,
+      "showOnUntradeables": false,
+      "scenarioRandomizable": true,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.5,
+          "factorPoor": 0.75,
+          "factorNormal": 1,
+          "factorGood": 1.25,
+          "maxGainGood": 500,
+          "factorExcellent": 1.5,
+          "maxGainExcellent": 1000,
+          "factorMasterwork": 2.5,
+          "maxGainMasterwork": 2000,
+          "factorLegendary": 5,
+          "maxGainLegendary": 3000
+        },
+        {
+          "_class": "StatPart_WornByCorpse"
+        },
+        {
+          "_class": "StatPart_IsCorpseFresh"
+        },
+        {
+          "_class": "StatPart_WeaponTraitsMarketValueOffset"
+        },
+        {
+          "_class": "StatPart_Biocoded"
+        },
+        {
+          "_class": "StatPart_ReloadMarketValue"
+        },
+        {
+          "_class": "StatPart_Health",
+          "curve": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.5,
+                0.1
+              ],
+              [
+                0.6,
+                0.5
+              ],
+              [
+                0.9,
+                1.0
+              ]
+            ]
+          }
+        }
+      ],
+      "defName": "MarketValue",
+      "label": "market value",
+      "description": "The market value of an object.\\n\\nThe actual trade price will be adjusted by negotiation skill, relationship status, and other contextual factors.",
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml",
+        "parentChain": [
+          "MarketValueBase"
+        ]
+      }
+    },
+    "MarketValueIgnoreHp": {
+      "workerClass": "StatWorker_MarketValue",
+      "category": "BasicsImportant",
+      "minValue": 0,
+      "toStringStyle": "Money",
+      "roundToFiveOver": 200,
+      "displayPriorityInCategory": 2510,
+      "minifiedThingInherits": true,
+      "showOnUntradeables": false,
+      "scenarioRandomizable": true,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.5,
+          "factorPoor": 0.75,
+          "factorNormal": 1,
+          "factorGood": 1.25,
+          "maxGainGood": 500,
+          "factorExcellent": 1.5,
+          "maxGainExcellent": 1000,
+          "factorMasterwork": 2.5,
+          "maxGainMasterwork": 2000,
+          "factorLegendary": 5,
+          "maxGainLegendary": 3000
+        },
+        {
+          "_class": "StatPart_WornByCorpse"
+        },
+        {
+          "_class": "StatPart_IsCorpseFresh"
+        },
+        {
+          "_class": "StatPart_WeaponTraitsMarketValueOffset"
+        },
+        {
+          "_class": "StatPart_Biocoded"
+        },
+        {
+          "_class": "StatPart_ReloadMarketValue"
+        }
+      ],
+      "defName": "MarketValueIgnoreHp",
+      "label": "market value ignoring hitpoints",
+      "alwaysHide": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml",
+        "parentChain": [
+          "MarketValueBase"
+        ]
+      }
+    },
+    "Mass": {
+      "defName": "Mass",
+      "label": "mass",
+      "description": "The physical mass of an object or creature.",
+      "category": "Basics",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "FloatTwoOrThree",
+      "formatString": "{0} kg",
+      "minifiedThingInherits": true,
+      "displayPriorityInCategory": 1500,
+      "showOnUnhaulables": false,
+      "parts": [
+        {
+          "_class": "StatPart_BodySize"
+        },
+        {
+          "_class": "StatPart_NaturalNotMissingBodyPartsCoverage"
+        },
+        {
+          "_class": "StatPart_GearAndInventoryMass"
+        },
+        {
+          "_class": "StatPart_UnfinishedThingIngredientsMass"
+        },
+        {
+          "_class": "StatPart_AddedBodyPartsMass"
+        }
+      ],
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "MaxFlightTime": {
+      "defName": "MaxFlightTime",
+      "label": "max flight time",
+      "description": "The maximum amount of time this creature can stay in flight before landing.",
+      "category": "BasicsPawn",
+      "toStringStyle": "FloatMaxOne",
+      "showIfUndefined": false,
+      "defaultBaseValue": 0,
+      "formatString": "{0}s",
+      "cacheable": true,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "MaxHitPoints": {
+      "defName": "MaxHitPoints",
+      "label": "max hit points",
+      "description": "The maximum hit points of an object.\\n\\nThis represents how much damage it can take before being destroyed.",
+      "category": "BasicsNonPawnImportant",
+      "defaultBaseValue": 100,
+      "minValue": 1,
+      "roundValue": true,
+      "toStringStyle": "Integer",
+      "roundToFiveOver": 200,
+      "showNonAbstract": true,
+      "scenarioRandomizable": true,
+      "showOnPawns": false,
+      "displayPriorityInCategory": 99997,
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "MaxNutrition": {
+      "defName": "MaxNutrition",
+      "label": "max nutrition",
+      "description": "The amount of nutrition needed to completely fill this creature's stomach.",
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "minValue": 0.01,
+      "category": "PawnFood",
+      "toStringStyle": "FloatMaxTwo",
+      "showOnMechanoids": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "displayPriorityInCategory": 2501,
+      "parts": [
+        {
+          "_class": "StatPart_BodySize"
+        },
+        {
+          "_class": "StatPart_LifeStageMaxFood"
+        }
+      ],
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "MeatAmount": {
+      "defName": "MeatAmount",
+      "label": "meat amount",
+      "description": "The amount of meat yielded when butchering this creature. This value is reduced if the creature is not slaughtered cleanly, or if it is wounded when killed.",
+      "category": "BasicsPawn",
+      "defaultBaseValue": 140,
+      "workerClass": "StatWorker_MeatAmount",
+      "minValue": 0,
+      "showOnMechanoids": false,
+      "showOnDrones": false,
+      "toStringStyle": "Integer",
+      "parts": [
+        {
+          "_class": "StatPart_BodySize"
+        },
+        {
+          "_class": "StatPart_NaturalNotMissingBodyPartsCoverage"
+        },
+        {
+          "_class": "StatPart_NotCarefullySlaughtered",
+          "factor": 0.66
+        },
+        {
+          "_class": "StatPart_Difficulty_ButcherYield"
+        },
+        {
+          "_class": "StatPart_Malnutrition",
+          "curve": {
+            "points": [
+              {
+                "loc": {
+                  "x": 0,
+                  "y": 1
+                }
+              },
+              {
+                "loc": {
+                  "x": 1,
+                  "y": 0.4
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "postProcessCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            14
+          ],
+          [
+            40,
+            40
+          ],
+          [
+            100000,
+            100000
+          ]
+        ]
+      },
+      "displayPriorityInCategory": 3552,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "MedicalOperationSpeed": {
+      "defName": "MedicalOperationSpeed",
+      "label": "medical operation speed",
+      "description": "The speed at which the character performs medical operations.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Medicine",
+          "baseValue": 0.4,
+          "bonusPerLevel": 0.06
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.7,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "displayPriorityInCategory": 4652,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkMedical.xml"
+      }
+    },
+    "MedicalPotency": {
+      "defName": "MedicalPotency",
+      "label": "medical potency",
+      "description": "How effective this is when used to tend wounds and diseases, or do surgery.\\n\\nHigher medical potency improves the quality of tending, and acts as a multiplier on the chance of success during surgery.\\nMedical potency is just one factor in medical outcomes, among many others, including doctor ability, equipment, cleanliness, and luck.",
+      "category": "BasicsNonPawnImportant",
+      "defaultBaseValue": 0.0,
+      "minValue": 0.2,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_Special.xml"
+      }
+    },
+    "MedicalQualityMax": {
+      "defName": "MedicalQualityMax",
+      "label": "medical tend quality maximum",
+      "description": "The maximum quality of medical tending that can be achieved while using this.\\n\\nBetter tend quality allows skilled doctors to treat wounds better, as well as more reliably.",
+      "category": "BasicsNonPawnImportant",
+      "defaultBaseValue": 1.0,
+      "minValue": 0.0,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4010,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_Special.xml"
+      }
+    },
+    "MedicalSurgerySuccessChance": {
+      "defName": "MedicalSurgerySuccessChance",
+      "label": "medical surgery success chance",
+      "description": "The base chance that a character will succeed when performing a medical operation.\\n\\nThe actual success chance is also affected by factors like facilities, room cleanliness, medicine used, the difficulty of the surgery, and inspirations.\\n\\nNo matter how high this stat is, there is always a small chance of failure on any operation.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1.0,
+      "minValue": 0.01,
+      "toStringStyle": "PercentZero",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_Direct",
+          "skill": "Medicine",
+          "valuesPerLevel": [
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.92,
+            0.94,
+            0.96,
+            0.98,
+            1.0,
+            1.02,
+            1.04,
+            1.06,
+            1.08,
+            1.1
+          ]
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.4,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4653,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkMedical.xml"
+      }
+    },
+    "MedicalTendQuality": {
+      "defName": "MedicalTendQuality",
+      "label": "medical tend quality",
+      "description": "The base quality of tending given when tending wounds and illnesses.\\n\\nThe actual tend quality will also be affected by factors like medicine used, facilities, luck, and so on.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "neverDisabled": true,
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Medicine",
+          "baseValue": 0.2,
+          "bonusPerLevel": 0.1
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.7,
+          "max": 1.4
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1,
+          "max": 1.4
+        }
+      ],
+      "postProcessCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1.0,
+            1.0
+          ],
+          [
+            2.0,
+            1.5
+          ],
+          [
+            4.0,
+            2.0
+          ]
+        ]
+      },
+      "displayPriorityInCategory": 4651,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkMedical.xml"
+      }
+    },
+    "MedicalTendQualityOffset": {
+      "defName": "MedicalTendQualityOffset",
+      "label": "medical tend quality offset",
+      "description": "Medical tend quality is offset by this value.",
+      "category": "Building",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "hideAtValue": 0,
+      "displayPriorityInCategory": 2000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "MedicalTendSpeed": {
+      "defName": "MedicalTendSpeed",
+      "label": "medical tend speed",
+      "description": "Speed at which the character tends to wounds and illnesses.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "neverDisabled": true,
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Medicine",
+          "baseValue": 0.4,
+          "bonusPerLevel": 0.06
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.8,
+          "max": 1.3
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4650,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkMedical.xml"
+      }
+    },
+    "MeditationFocusStrength": {
+      "formatString": "{0} / day",
+      "formatStringUnfinalized": "{0} / day",
+      "toStringStyle": "PercentZero",
+      "showIfModsLoadedAny": [
+        "ludeon.rimworld.royalty"
+      ],
+      "defName": "MeditationFocusStrength",
+      "label": "meditation psyfocus bonus",
+      "description": "The amount of extra psyfocus someone gains by focusing on this object during meditation, in addition to their own base rate of meditation psyfocus gain.\\n\\nFor some objects, this number can change depending on the surroundings and the person doing the meditating.",
+      "workerClass": "StatWorker_PossibleCompOffsets",
+      "category": "Meditation",
+      "defaultBaseValue": 0,
+      "minValue": 0.0,
+      "showIfUndefined": false,
+      "showZeroBaseValue": true,
+      "displayPriorityInCategory": 4010,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_Special.xml",
+        "parentChain": [
+          "MeditationFocusBase"
+        ]
+      }
+    },
+    "MeleeArmorPenetration": {
+      "defName": "MeleeArmorPenetration",
+      "workerClass": "StatWorker_MeleeArmorPenetration",
+      "label": "melee armor penetration",
+      "description": "Average armor penetration of all attacks in melee combat.\\n\\nThis stat includes currently used weapon.",
+      "category": "PawnCombat",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "forInformationOnly": true,
+      "displayPriorityInCategory": 4100,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "MeleeCooldownFactor": {
+      "defName": "MeleeCooldownFactor",
+      "label": "melee cooldown",
+      "description": "A multiplier on the time this creature takes to recover after making a melee attack.",
+      "category": "PawnCombat",
+      "defaultBaseValue": 1,
+      "minValue": 0.05,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 5201,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "MeleeDPS": {
+      "defName": "MeleeDPS",
+      "workerClass": "StatWorker_MeleeDPS",
+      "label": "melee DPS",
+      "description": "Average damage per second in melee combat.\\n\\nThis stat ignores target defenses like dodging and armor.",
+      "category": "PawnCombat",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "FloatTwo",
+      "forInformationOnly": true,
+      "displayPriorityInCategory": 5100,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "MeleeDamageFactor": {
+      "defName": "MeleeDamageFactor",
+      "label": "melee damage factor",
+      "description": "A multiplier on the amount of melee damage inflicted by this person.",
+      "category": "PawnCombat",
+      "toStringStyle": "PercentZero",
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "minValue": 0.0001,
+      "displayPriorityInCategory": 5200,
+      "parts": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "MeleeDodgeChance": {
+      "defName": "MeleeDodgeChance",
+      "label": "melee dodge chance",
+      "description": "Chance to dodge a melee attack that would've otherwise hit.\\n\\nCharacters will not dodge while aiming or firing a ranged weapon.",
+      "category": "PawnCombat",
+      "neverDisabled": true,
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "toStringStyleUnfinalized": "FloatOne",
+      "noSkillOffset": 0,
+      "skillNeedOffsets": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Melee",
+          "baseValue": 0,
+          "bonusPerLevel": 1
+        }
+      ],
+      "capacityOffsets": [
+        {
+          "capacity": "Moving",
+          "scale": 18
+        },
+        {
+          "capacity": "Sight",
+          "scale": 8,
+          "max": 1.4
+        }
+      ],
+      "postProcessCurve": {
+        "points": [
+          [
+            5,
+            0
+          ],
+          [
+            20,
+            0.3
+          ],
+          [
+            60,
+            0.5
+          ]
+        ]
+      },
+      "displayPriorityInCategory": 4100,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "MeleeHitChance": {
+      "defName": "MeleeHitChance",
+      "label": "melee hit chance",
+      "description": "Chance to hit a target in melee.\\n\\nThe target can still dodge even if we would've hit.",
+      "category": "PawnCombat",
+      "neverDisabled": true,
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "showOnPawns": false,
+      "toStringStyle": "PercentZero",
+      "toStringStyleUnfinalized": "FloatOne",
+      "finalizeEquippedStatOffset": false,
+      "noSkillOffset": 4,
+      "skillNeedOffsets": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Melee",
+          "baseValue": 0,
+          "bonusPerLevel": 1
+        }
+      ],
+      "capacityOffsets": [
+        {
+          "capacity": "Manipulation",
+          "scale": 12,
+          "max": 1.5
+        },
+        {
+          "capacity": "Sight",
+          "scale": 12,
+          "max": 1.5
+        }
+      ],
+      "postProcessCurve": {
+        "points": [
+          [
+            -20,
+            0.05
+          ],
+          [
+            -10,
+            0.1
+          ],
+          [
+            0.0,
+            0.5
+          ],
+          [
+            10,
+            0.8
+          ],
+          [
+            20,
+            0.9
+          ],
+          [
+            40,
+            0.96
+          ],
+          [
+            60,
+            0.98
+          ]
+        ]
+      },
+      "parts": null,
+      "displayPriorityInCategory": 4100,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "MeleeWeapon_AverageArmorPenetration": {
+      "defName": "MeleeWeapon_AverageArmorPenetration",
+      "workerClass": "StatWorker_MeleeAverageArmorPenetration",
+      "label": "melee armor penetration",
+      "description": "Average armor penetration in melee combat.",
+      "category": "Weapon_Melee",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 5009,
+      "forInformationOnly": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Melee.xml"
+      }
+    },
+    "MeleeWeapon_AverageDPS": {
+      "defName": "MeleeWeapon_AverageDPS",
+      "workerClass": "StatWorker_MeleeAverageDPS",
+      "label": "melee damage per second",
+      "description": "Average damage dealt per second in melee combat, if all attacks hit.",
+      "category": "Weapon_Melee",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "FloatTwo",
+      "forInformationOnly": true,
+      "displayPriorityInCategory": 5010,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Melee.xml"
+      }
+    },
+    "MeleeWeapon_CooldownMultiplier": {
+      "defName": "MeleeWeapon_CooldownMultiplier",
+      "label": "melee cooldown",
+      "description": "A multiplier on attack delay for weapons made of this material.",
+      "category": "StuffStatFactors",
+      "defaultBaseValue": 1,
+      "minValue": 0.05,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4504,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Melee.xml"
+      }
+    },
+    "MeleeWeapon_DamageMultiplier": {
+      "defName": "MeleeWeapon_DamageMultiplier",
+      "label": "melee damage multiplier",
+      "description": "A damage multiplier applied to melee combat.",
+      "category": "Weapon_Melee",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 5008,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.8,
+          "factorPoor": 0.9,
+          "factorNormal": 1,
+          "factorGood": 1.1,
+          "factorExcellent": 1.2,
+          "factorMasterwork": 1.45,
+          "factorLegendary": 1.65
+        }
+      ],
+      "scenarioRandomizable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Melee.xml"
+      }
+    },
+    "MentalBreakThreshold": {
+      "defName": "MentalBreakThreshold",
+      "label": "mental break threshold",
+      "description": "As long as someone's mood is below this level, they are in danger of having a mental break.\\n\\nThe severity of the mental break will depend on how far below the threshold they are.",
+      "category": "PawnResistances",
+      "defaultBaseValue": 0.35,
+      "minValue": 0.01,
+      "maxValue": 0.5,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "showOnMechanoids": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "displayPriorityInCategory": 2000,
+      "scenarioRandomizable": true,
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "MinimumHandlingSkill": {
+      "defName": "MinimumHandlingSkill",
+      "workerClass": "StatWorker_MinimumHandlingSkill",
+      "label": "minimum handling skill",
+      "description": "This creature cannot be tamed, trained, or commanded by anyone with less than this skill in animals.",
+      "category": "Animals",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "roundValue": true,
+      "toStringStyle": "Integer",
+      "showOnMechanoids": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "showOnNonWildManHumanlikes": false,
+      "parts": [
+        {
+          "_class": "StatPart_WildManOffset",
+          "offset": 7
+        }
+      ],
+      "displayPriorityInCategory": 1500,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "MiningSpeed": {
+      "defName": "MiningSpeed",
+      "label": "mining speed",
+      "description": "A speed at which this person mines away walls.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Mining",
+          "baseValue": 0.04,
+          "bonusPerLevel": 0.12
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.5,
+          "max": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4900,
+      "parts": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "MiningYield": {
+      "defName": "MiningYield",
+      "label": "mining yield",
+      "description": "The percentage of mined resources a miner will produce.\\n\\nThis applies to both wall mining and deep drill mining.\\nThis doesn't affect the production rate of rock chunks from deep drills.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "maxValue": 1.25,
+      "toStringStyle": "PercentZero",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_Direct",
+          "skill": "Mining",
+          "valuesPerLevel": [
+            0.6,
+            0.7,
+            0.8,
+            0.85,
+            0.9,
+            0.925,
+            0.95,
+            0.975,
+            1,
+            1.01,
+            1.02,
+            1.03,
+            1.04,
+            1.05,
+            1.06,
+            1.07,
+            1.08,
+            1.09,
+            1.1,
+            1.12,
+            1.13
+          ]
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.3,
+          "max": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.2,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 4902,
+      "parts": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "MortarMissRadiusFactor": {
+      "defName": "MortarMissRadiusFactor",
+      "label": "Mortar miss radius multiplier",
+      "labelForFullStatList": "Mortar miss radius multiplier",
+      "description": "A multiplier on the miss radius of a mortar used by this person. Smaller numbers means more accurate mortar shells.",
+      "category": "PawnCombat",
+      "showOnAnimals": false,
+      "showOnMechanoids": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "toStringStyleUnfinalized": "FloatOne",
+      "finalizeEquippedStatOffset": false,
+      "noSkillOffset": 0,
+      "skillNeedOffsets": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Shooting",
+          "baseValue": 0.2,
+          "bonusPerLevel": -0.025
+        }
+      ],
+      "capacityOffsets": [
+        {
+          "capacity": "Sight",
+          "max": 1,
+          "scale": -1
+        },
+        {
+          "capacity": "Manipulation",
+          "scale": -0.5
+        }
+      ],
+      "displayPriorityInCategory": 4060,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "MoveSpeed": {
+      "defName": "MoveSpeed",
+      "label": "move speed",
+      "description": "Speed of movement in cells per second.",
+      "category": "BasicsPawn",
+      "defaultBaseValue": 3.0,
+      "minValue": 0.15,
+      "toStringStyle": "FloatTwo",
+      "formatString": "{0} c/s",
+      "capacityFactors": [
+        {
+          "capacity": "Moving",
+          "weight": 1
+        }
+      ],
+      "parts": [
+        {
+          "_class": "StatPart_Glow",
+          "pawnOnly": true,
+          "humanlikeOnly": true,
+          "factorFromGlowCurve": {
+            "points": [
+              [
+                0,
+                0.8
+              ],
+              [
+                0.3,
+                1.0
+              ]
+            ]
+          },
+          "ignoreIfIncapableOfSight": true,
+          "ignoreIfPrefersDarkness": true
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 2500,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "NegotiationAbility": {
+      "defName": "NegotiationAbility",
+      "label": "negotiation ability",
+      "description": "How effective this person is as a negotiator.\\n\\nThis affects the speed of prisoner recruitment, impact on faction relations when giving gifts, and the outcome of peace talks.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 1,
+      "minValue": 0.4,
+      "toStringStyle": "PercentTwo",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Social",
+          "baseValue": 0.4,
+          "bonusPerLevel": 0.075
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Talking",
+          "weight": 0.9,
+          "allowedDefect": 0.05,
+          "max": 1
+        },
+        {
+          "capacity": "Hearing",
+          "weight": 0.9,
+          "allowedDefect": 0.2,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 2600,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "Nutrition": {
+      "defName": "Nutrition",
+      "label": "nutrition",
+      "description": "How nutritious this food is.",
+      "category": "BasicsNonPawnImportant",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "showIfUndefined": false,
+      "toStringStyle": "FloatTwo",
+      "parts": [
+        {
+          "_class": "StatPart_BodySize"
+        },
+        {
+          "_class": "StatPart_NaturalNotMissingBodyPartsCoverage"
+        },
+        {
+          "_class": "StatPart_PlantGrowthNutritionFactor"
+        },
+        {
+          "_class": "StatPart_IsFlesh"
+        },
+        {
+          "_class": "StatPart_IsCorpseFresh"
+        }
+      ],
+      "displayPriorityInCategory": 3000,
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "PackRadius": {
+      "defName": "PackRadius",
+      "label": "Effect radius",
+      "description": "The area affected when this pack detonates.",
+      "category": "Apparel",
+      "minValue": 0,
+      "toStringStyle": "FloatOne",
+      "formatString": "{0} c",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 60,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.84,
+          "factorPoor": 0.92,
+          "factorNormal": 1,
+          "factorGood": 1.08,
+          "factorExcellent": 1.16,
+          "factorMasterwork": 1.3,
+          "factorLegendary": 1.5
+        }
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml"
+      }
+    },
+    "PainShockThreshold": {
+      "defName": "PainShockThreshold",
+      "label": "pain shock threshold",
+      "description": "The pain level at which this creature is downed from pain.",
+      "category": "PawnResistances",
+      "minValue": 0.01,
+      "maxValue": 0.99,
+      "defaultBaseValue": 0.8,
+      "toStringStyle": "PercentZero",
+      "showOnMechanoids": false,
+      "showOnDrones": false,
+      "displayPriorityInCategory": 2000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "PawnBeauty": {
+      "defName": "PawnBeauty",
+      "label": "beauty",
+      "description": "How physically attractive this person is. This affects social interactions.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 0,
+      "toStringStyle": "FloatOne",
+      "displayPriorityInCategory": 2000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "PawnTrapSpringChance": {
+      "defName": "PawnTrapSpringChance",
+      "label": "trap spring chance",
+      "description": "Chance to spring a trap the character is unaware of.",
+      "category": "PawnCombat",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4047,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "PlantHarvestYield": {
+      "defName": "PlantHarvestYield",
+      "label": "plant harvest yield",
+      "description": "The yield this person gets when harvesting plants.\\n\\nLow yields give a chance that this person will accidentally waste the harvest.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "maxValue": 1.5,
+      "toStringStyle": "PercentZero",
+      "neverDisabled": true,
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_Direct",
+          "skill": "Plants",
+          "valuesPerLevel": [
+            0.6,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95,
+            0.975,
+            1,
+            1.01,
+            1.02,
+            1.03,
+            1.04,
+            1.05,
+            1.06,
+            1.07,
+            1.08,
+            1.09,
+            1.1,
+            1.12,
+            1.13
+          ]
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.3
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.2,
+          "max": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 4551,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "PlantWorkSpeed": {
+      "defName": "PlantWorkSpeed",
+      "label": "plant work speed",
+      "description": "The speed at which this person sows and harvests plants.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "neverDisabled": true,
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Plants",
+          "baseValue": 0.08,
+          "bonusPerLevel": 0.115
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.3,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 4550,
+      "showOnPawnKind": null,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "PowerPlantMaxPowerOuput": {
+      "defName": "PowerPlantMaxPowerOuput",
+      "workerClass": "StatWorker_MaxPowerOutput",
+      "label": "max power output",
+      "description": "The maximum power that this generator can output in ideal conditions.",
+      "category": "Building",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "formatString": "{0} W",
+      "toStringStyle": "Integer",
+      "showOnNonPowerPlants": false,
+      "displayPriorityInCategory": 1000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "PsychicSensitivity": {
+      "defName": "PsychicSensitivity",
+      "label": "psychic sensitivity",
+      "description": "More sensitive people suffer more from negative psychic effects, and benefit more from positive ones. Higher psychic sensitivity also increases neural heat limit.",
+      "category": "PawnResistances",
+      "defaultBaseValue": 1,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "minValue": 0,
+      "displayPriorityInCategory": 4012,
+      "scenarioRandomizable": true,
+      "parts": [
+        {
+          "_class": "StatPart_GearStatOffset",
+          "apparelStat": "PsychicSensitivityOffset",
+          "includeWeapon": true
+        },
+        {
+          "_class": "StatPart_GearStatFactor",
+          "apparelStat": "PsychicSensitivityFactor",
+          "includeWeapon": true
+        },
+        {
+          "_class": "StatPart_SightPsychicSensitivityOffset"
+        }
+      ],
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "PsychicSensitivityFactor": {
+      "defName": "PsychicSensitivityFactor",
+      "label": "psychic sensitivity factor",
+      "description": "A factor applied to the user's psychic sensitivity.",
+      "category": "Basics",
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "displayPriorityInCategory": 3500,
+      "showIfUndefined": false,
+      "showOnPawns": false,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_Special.xml"
+      }
+    },
+    "PsychicSensitivityOffset": {
+      "defName": "PsychicSensitivityOffset",
+      "label": "psychic sensitivity offset",
+      "description": "An offset applied to the user's psychic sensitivity.",
+      "category": "Basics",
+      "defaultBaseValue": 0,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "displayPriorityInCategory": 3500,
+      "showIfUndefined": false,
+      "showOnPawns": false,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.5,
+          "factorPoor": 0.66,
+          "factorNormal": 0.83,
+          "factorGood": 1.0,
+          "factorExcellent": 1.16,
+          "factorMasterwork": 1.32,
+          "factorLegendary": 1.5,
+          "applyToNegativeValues": true
+        }
+      ],
+      "cacheable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_Special.xml"
+      }
+    },
+    "RangedCooldownFactor": {
+      "defName": "RangedCooldownFactor",
+      "label": "ranged cooldown multiplier",
+      "description": "A multiplier on the cooldown between bursts when using a ranged weapon.",
+      "category": "PawnCombat",
+      "toStringStyle": "PercentZero",
+      "defaultBaseValue": 1,
+      "minValue": 0.01,
+      "hideAtValue": 1,
+      "displayPriorityInCategory": 1205,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "RangedWeapon_ArmorPenetrationMultiplier": {
+      "defName": "RangedWeapon_ArmorPenetrationMultiplier",
+      "label": "armor penetration multiplier",
+      "description": "A multiplier applied to armor penetration.",
+      "category": "Weapon_Ranged",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "alwaysHide": true,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 5399,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.9,
+          "factorPoor": 1,
+          "factorNormal": 1,
+          "factorGood": 1,
+          "factorExcellent": 1,
+          "factorMasterwork": 1.25,
+          "factorLegendary": 1.5
+        }
+      ],
+      "scenarioRandomizable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml"
+      }
+    },
+    "RangedWeapon_Cooldown": {
+      "defName": "RangedWeapon_Cooldown",
+      "label": "ranged cooldown",
+      "description": "How long it takes to recover after firing this weapon.",
+      "category": "Weapon_Ranged",
+      "defaultBaseValue": 1,
+      "minValue": 0.01,
+      "toStringStyle": "FloatTwo",
+      "formatString": "{0} s",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 5106,
+      "scenarioRandomizable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml"
+      }
+    },
+    "RangedWeapon_DamageMultiplier": {
+      "defName": "RangedWeapon_DamageMultiplier",
+      "label": "damage multiplier",
+      "description": "A multiplier applied to this weapon's damage.",
+      "category": "Weapon_Ranged",
+      "defaultBaseValue": 1,
+      "alwaysHide": true,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 5499,
+      "parts": [
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.9,
+          "factorPoor": 1,
+          "factorNormal": 1,
+          "factorGood": 1,
+          "factorExcellent": 1,
+          "factorMasterwork": 1.25,
+          "factorLegendary": 1.5
+        }
+      ],
+      "scenarioRandomizable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml"
+      }
+    },
+    "RangedWeapon_RangeMultiplier": {
+      "defName": "RangedWeapon_RangeMultiplier",
+      "label": "range multiplier",
+      "description": "A multiplier applied to this weapon's range.",
+      "category": "Weapon_Ranged",
+      "defaultBaseValue": 1,
+      "alwaysHide": true,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 5389,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml"
+      }
+    },
+    "RangedWeapon_WarmupMultiplier": {
+      "defName": "RangedWeapon_WarmupMultiplier",
+      "label": "aiming time multiplier",
+      "description": "A multiplier applied to this weapon's aiming time.",
+      "category": "Weapon_Ranged",
+      "alwaysHide": true,
+      "minValue": 0.01,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 3554,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Ranged.xml"
+      }
+    },
+    "ReadingSpeed": {
+      "defName": "ReadingSpeed",
+      "label": "reading speed",
+      "description": "A multiplier on how fast this person can read.",
+      "category": "PawnWork",
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "defaultBaseValue": 0.8,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Intellectual",
+          "baseValue": 1,
+          "required": false,
+          "bonusPerLevel": 0.02
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Consciousness",
+          "weight": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 1,
+          "max": 1
+        }
+      ],
+      "parts": [
+        {
+          "_class": "StatPart_Glow",
+          "humanlikeOnly": true,
+          "factorFromGlowCurve": {
+            "points": [
+              [
+                0,
+                0.8
+              ],
+              [
+                0.3,
+                1.0
+              ]
+            ]
+          },
+          "ignoreIfIncapableOfSight": true,
+          "ignoreIfPrefersDarkness": true
+        }
+      ],
+      "displayPriorityInCategory": 4600,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "ResearchSpeed": {
+      "defaultBaseValue": 1,
+      "toStringStyle": "PercentZero",
+      "category": "PawnWork",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Intellectual",
+          "baseValue": 0.08,
+          "bonusPerLevel": 0.115
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 0.5,
+          "max": 1.1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.5,
+          "max": 1.1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "defName": "ResearchSpeed",
+      "label": "research speed",
+      "description": "How fast this person performs research and how quickly they can find things using scanning equipment.",
+      "minValue": 0.1,
+      "displayPriorityInCategory": 4500,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml",
+        "parentChain": [
+          "IntellectualSkillBase"
+        ]
+      }
+    },
+    "ResearchSpeedFactor": {
+      "defName": "ResearchSpeedFactor",
+      "label": "research speed factor",
+      "description": "The speed at which people do research is multiplied by this value.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 0.25,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "parts": [
+        {
+          "_class": "StatPart_Outdoors",
+          "factorIndoors": 1.0,
+          "factorOutdoors": 0.75
+        },
+        {
+          "_class": "StatPart_WorkTableRoomRole"
+        },
+        {
+          "_class": "StatPart_WorkTableTemperature"
+        },
+        {
+          "_class": "StatPart_RoomStat",
+          "roomStat": "ResearchSpeedFactor",
+          "customLabel": "Room cleanliness"
+        },
+        {
+          "_class": "StatPart_RoomStat",
+          "roomStat": "ReadingBonus",
+          "customLabel": "Reading bonus"
+        }
+      ],
+      "displayPriorityInCategory": 1000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "RestFallRateFactor": {
+      "defName": "RestFallRateFactor",
+      "label": "sleep fall rate",
+      "description": "A multiplier on the speed that a person's sleep need falls.",
+      "category": "PawnHealth",
+      "toStringStyle": "PercentZero",
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "minValue": 0.0001,
+      "showOnAnimals": false,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "RestRateMultiplier": {
+      "defName": "RestRateMultiplier",
+      "label": "rest rate multiplier",
+      "description": "A multiplier on how quickly a creature rests while sleeping.",
+      "category": "PawnHealth",
+      "defaultBaseValue": 1.0,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "hideAtValue": 1,
+      "minValue": 0.05,
+      "displayPriorityInCategory": 2501,
+      "scenarioRandomizable": true,
+      "showOnMechanoids": false,
+      "showOnDrones": false,
+      "capacityFactors": [
+        {
+          "capacity": "BloodPumping",
+          "weight": 0.3
+        },
+        {
+          "capacity": "Metabolism",
+          "weight": 0.3
+        },
+        {
+          "capacity": "Breathing",
+          "weight": 0.3
+        }
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "RoomReadingBonus": {
+      "defName": "RoomReadingBonus",
+      "label": "reading bonus",
+      "description": "Provides a bonus to research speed, XP gained from reading, and recreation gained from reading in the same room as the bookcase. This is increased by placing more and higher quality books in the bookcase.",
+      "workerClass": "StatWorker_RoomReadingBonus",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 1,
+      "toStringStyle": "PercentZero",
+      "parts": [
+        {
+          "_class": "StatPart_RoomStat",
+          "roomStat": "ReadingBonus",
+          "customLabel": "Reading bonus"
+        }
+      ],
+      "displayPriorityInCategory": 4200,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "RoyalFavorValue": {
+      "defName": "RoyalFavorValue",
+      "label": "honor value",
+      "description": "The amount of honor your trader will earn for giving this to a tribute collector.",
+      "category": "BasicsImportant",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "FloatMaxThree",
+      "showIfUndefined": false,
+      "showIfModsLoaded": [
+        "ludeon.rimworld.royalty"
+      ],
+      "displayPriorityInCategory": 2508,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "SellPriceFactor": {
+      "defName": "SellPriceFactor",
+      "label": "sell price multiplier",
+      "description": "A multiplier on the price at which you can sell items.",
+      "category": "BasicsNonPawn",
+      "showIfUndefined": false,
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 2509,
+      "showOnUntradeables": false,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "SharpDamageMultiplier": {
+      "defName": "SharpDamageMultiplier",
+      "label": "sharp damage",
+      "description": "A multiplier on damage from sharp-type attacks for weapons made of this material.",
+      "category": "StuffStatFactors",
+      "defaultBaseValue": 1,
+      "minValue": 0.05,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4505,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Weapons_Melee.xml"
+      }
+    },
+    "ShootingAccuracyFactor_Long": {
+      "category": "PawnCombat",
+      "minValue": 0.01,
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "defName": "ShootingAccuracyFactor_Long",
+      "label": "accuracy factor (long)",
+      "description": "A multiplier on accuracy at a distance of 40 cells or more.",
+      "displayPriorityInCategory": 4046,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml",
+        "parentChain": [
+          "ShootingAccuracyFactorBase"
+        ]
+      }
+    },
+    "ShootingAccuracyFactor_Medium": {
+      "category": "PawnCombat",
+      "minValue": 0.01,
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "defName": "ShootingAccuracyFactor_Medium",
+      "label": "accuracy factor (medium)",
+      "description": "A multiplier on accuracy at a distance of 25 cells.",
+      "displayPriorityInCategory": 4047,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml",
+        "parentChain": [
+          "ShootingAccuracyFactorBase"
+        ]
+      }
+    },
+    "ShootingAccuracyFactor_Short": {
+      "category": "PawnCombat",
+      "minValue": 0.01,
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "defName": "ShootingAccuracyFactor_Short",
+      "label": "accuracy factor (short)",
+      "description": "A multiplier on accuracy at a distance of 12 cells.",
+      "displayPriorityInCategory": 4048,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml",
+        "parentChain": [
+          "ShootingAccuracyFactorBase"
+        ]
+      }
+    },
+    "ShootingAccuracyFactor_Touch": {
+      "category": "PawnCombat",
+      "minValue": 0.01,
+      "defaultBaseValue": 1,
+      "hideAtValue": 1,
+      "toStringStyle": "PercentZero",
+      "showOnAnimals": false,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "defName": "ShootingAccuracyFactor_Touch",
+      "label": "accuracy factor (close)",
+      "description": "A multiplier on accuracy at a distance of 3 cells or less.",
+      "displayPriorityInCategory": 4049,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml",
+        "parentChain": [
+          "ShootingAccuracyFactorBase"
+        ]
+      }
+    },
+    "ShootingAccuracyPawn": {
+      "defName": "ShootingAccuracyPawn",
+      "label": "shooting accuracy",
+      "labelForFullStatList": "shooting accuracy (people)",
+      "description": "Base chance to not miss per cell of shot distance.\\n\\nChance to hit is also affected by many other factors.\\n\\nA hit chance explanation for any shot can be seen by selecting a shooter and mousing over a target.",
+      "category": "PawnCombat",
+      "workerClass": "StatWorker_ShootingAccuracy",
+      "showOnAnimals": false,
+      "showOnEntities": false,
+      "showOnDrones": false,
+      "showDevelopmentalStageFilter": "Child, Adult",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "PercentOne",
+      "toStringStyleUnfinalized": "FloatOne",
+      "finalizeEquippedStatOffset": false,
+      "noSkillOffset": 8,
+      "skillNeedOffsets": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Shooting",
+          "baseValue": 0,
+          "bonusPerLevel": 1
+        }
+      ],
+      "capacityOffsets": [
+        {
+          "capacity": "Sight",
+          "scale": 12,
+          "max": 2
+        },
+        {
+          "capacity": "Manipulation",
+          "scale": 8,
+          "max": 1
+        }
+      ],
+      "postProcessCurve": {
+        "points": [
+          [
+            -20,
+            0.7
+          ],
+          [
+            -10,
+            0.8
+          ],
+          [
+            -6,
+            0.83
+          ],
+          [
+            -4,
+            0.85
+          ],
+          [
+            -2,
+            0.87
+          ],
+          [
+            0,
+            0.89
+          ],
+          [
+            2,
+            0.93
+          ],
+          [
+            4,
+            0.94
+          ],
+          [
+            6,
+            0.95
+          ],
+          [
+            8,
+            0.96
+          ],
+          [
+            10,
+            0.97
+          ],
+          [
+            12,
+            0.975
+          ],
+          [
+            14,
+            0.98
+          ],
+          [
+            16,
+            0.98333
+          ],
+          [
+            18,
+            0.98666
+          ],
+          [
+            20,
+            0.99
+          ],
+          [
+            22,
+            0.9925
+          ],
+          [
+            26,
+            0.995
+          ],
+          [
+            30,
+            0.9965
+          ],
+          [
+            40,
+            0.998
+          ],
+          [
+            60,
+            0.999
+          ]
+        ]
+      },
+      "postProcessStatFactors": null,
+      "displayPriorityInCategory": 4050,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "ShootingAccuracyTurret": {
+      "defName": "ShootingAccuracyTurret",
+      "label": "shooting accuracy",
+      "labelForFullStatList": "shooting accuracy (turrets)",
+      "description": "Base chance to not miss per cell of shot distance.\\n\\nChance to hit is also affected by many other factors. A hit chance explanation for any shot can be seen by selecting a shooter and mousing over a target.",
+      "category": "BasicsNonPawn",
+      "workerClass": "StatWorker_ShootingAccuracy",
+      "defaultBaseValue": 0.96,
+      "toStringStyle": "PercentOne",
+      "toStringStyleUnfinalized": "FloatOne",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    },
+    "SmeltingSpeed": {
+      "defName": "SmeltingSpeed",
+      "label": "smelting speed",
+      "description": "The speed at which this person smelts things.\\n\\nSince smelting is dumb labor, smelting speed is not affected by any skill.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Sight",
+          "weight": 0.3,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        }
+      ],
+      "displayPriorityInCategory": 4500,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkRecipes.xml"
+      }
+    },
+    "SmoothingSpeed": {
+      "defName": "SmoothingSpeed",
+      "label": "smoothing speed",
+      "description": "A multiplier on the speed at which this person smooths rough stone floors and walls.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "statFactors": [
+        "WorkSpeedGlobal"
+      ],
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Construction",
+          "baseValue": 0.3,
+          "bonusPerLevel": 0.0875
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Manipulation",
+          "weight": 1
+        },
+        {
+          "capacity": "Sight",
+          "weight": 0.3,
+          "max": 1
+        }
+      ],
+      "displayPriorityInCategory": 4500,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "SocialImpact": {
+      "defName": "SocialImpact",
+      "label": "social impact",
+      "description": "A multiplier on how much other people are affected by this person's social interactions.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 1,
+      "minValue": 0.2,
+      "toStringStyle": "PercentTwo",
+      "displayPriorityInCategory": 2000,
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Social",
+          "baseValue": 0.82,
+          "bonusPerLevel": 0.0275
+        }
+      ],
+      "neverDisabled": true,
+      "capacityFactors": [
+        {
+          "capacity": "Talking",
+          "weight": 0.9,
+          "allowedDefect": 0.05,
+          "max": 1
+        },
+        {
+          "capacity": "Hearing",
+          "weight": 0.3,
+          "allowedDefect": 0.05,
+          "max": 1
+        }
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "StaggerDurationFactor": {
+      "defName": "StaggerDurationFactor",
+      "label": "stagger time multiplier",
+      "description": "A multiplier on the duration of the stagger-slowdown that occurs when damage is taken.",
+      "category": "PawnCombat",
+      "toStringStyle": "PercentZero",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "hideAtValue": 1,
+      "displayPriorityInCategory": 1200,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Combat.xml"
+      }
+    },
+    "StuffEffectMultiplierArmor": {
+      "defName": "StuffEffectMultiplierArmor",
+      "label": "Armor - Material effect multiplier",
+      "category": "Apparel",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "alwaysHide": true,
+      "displayPriorityInCategory": 1,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml"
+      }
+    },
+    "StuffEffectMultiplierInsulation_Cold": {
+      "defName": "StuffEffectMultiplierInsulation_Cold",
+      "label": "Insulation - Cold - Material effect multiplier",
+      "category": "Apparel",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "alwaysHide": true,
+      "displayPriorityInCategory": 2,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml"
+      }
+    },
+    "StuffEffectMultiplierInsulation_Heat": {
+      "defName": "StuffEffectMultiplierInsulation_Heat",
+      "label": "Insulation - Heat - Material effect multiplier",
+      "category": "Apparel",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "alwaysHide": true,
+      "displayPriorityInCategory": 3,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Apparel.xml"
+      }
+    },
+    "StuffPower_Armor_Blunt": {
+      "defName": "StuffPower_Armor_Blunt",
+      "label": "Armor - Blunt",
+      "labelForFullStatList": "Armor - Blunt (material factor)",
+      "description": "Armor against blunt damage like club impacts, rock falls, and explosions.",
+      "category": "StuffStatFactors",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4509,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Stuff.xml"
+      }
+    },
+    "StuffPower_Armor_Heat": {
+      "defName": "StuffPower_Armor_Heat",
+      "label": "Armor - Heat",
+      "labelForFullStatList": "Armor - Heat (material factor)",
+      "description": "Armor against temperature-related damage like burns.",
+      "category": "StuffStatFactors",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4508,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Stuff.xml"
+      }
+    },
+    "StuffPower_Armor_Sharp": {
+      "defName": "StuffPower_Armor_Sharp",
+      "label": "Armor - Sharp",
+      "labelForFullStatList": "Armor - Sharp (material factor)",
+      "description": "Armor against sharp damage like bullets, knife stabs, and animal bites.",
+      "category": "StuffStatFactors",
+      "defaultBaseValue": 0,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 4510,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Stuff.xml"
+      }
+    },
+    "StuffPower_Insulation_Cold": {
+      "defName": "StuffPower_Insulation_Cold",
+      "label": "Insulation - Cold",
+      "labelForFullStatList": "Insulation - Cold (material factor)",
+      "description": "How much an apparel made of this material improves a wearer's minimum comfortable temperature when worn.",
+      "category": "StuffStatFactors",
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "toStringStyle": "TemperatureOffset",
+      "displayPriorityInCategory": 4507,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Stuff.xml"
+      }
+    },
+    "StuffPower_Insulation_Heat": {
+      "defName": "StuffPower_Insulation_Heat",
+      "label": "Insulation - Heat",
+      "labelForFullStatList": "Insulation - Heat (material factor)",
+      "description": "How much an apparel made of this material improves a wearer's maximum comfortable temperature when worn.",
+      "category": "StuffStatFactors",
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "toStringStyle": "TemperatureOffset",
+      "displayPriorityInCategory": 4506,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Stuff.xml"
+      }
+    },
+    "SurgerySuccessChanceFactor": {
+      "defName": "SurgerySuccessChanceFactor",
+      "label": "surgery success chance factor",
+      "description": "A multiplier to the chance that a surgery will succeed when performed here.\\n\\nSurgery success chances are also affected by many other factors, including the surgeon's ability and medicine used.",
+      "workerClass": "StatWorker_SurgerySuccessChanceFactor",
+      "category": "Building",
+      "defaultBaseValue": 1.0,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "parts": [
+        {
+          "_class": "StatPart_RoomStat",
+          "roomStat": "SurgerySuccessChanceCleanlinessFactor",
+          "customLabel": "Room cleanliness"
+        },
+        {
+          "_class": "StatPart_Glow",
+          "factorFromGlowCurve": {
+            "points": [
+              [
+                0,
+                0.75
+              ],
+              [
+                0.5,
+                1.0
+              ]
+            ]
+          },
+          "ignoreIfIncapableOfSight": true,
+          "ignoreIfPrefersDarkness": true
+        },
+        {
+          "_class": "StatPart_Outdoors",
+          "factorIndoors": 1,
+          "factorOutdoors": 0.85
+        },
+        {
+          "_class": "StatPart_Quality",
+          "factorAwful": 0.9,
+          "factorPoor": 0.95,
+          "factorNormal": 1,
+          "factorGood": 1.05,
+          "factorExcellent": 1.1,
+          "factorMasterwork": 1.15,
+          "factorLegendary": 1.3
+        }
+      ],
+      "displayPriorityInCategory": 4100,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "TameAnimalChance": {
+      "defName": "TameAnimalChance",
+      "label": "tame animal chance",
+      "description": "The base chance this person will successfully tame an animal on any given attempt.\\n\\nThe actual chance is also affected by the animal's wildness.\\nFailed tame attempt can induce animal attacks, especially for more vicious animals.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 1,
+      "minValue": 0.01,
+      "toStringStyle": "PercentTwo",
+      "displayPriorityInCategory": 1901,
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Animals",
+          "baseValue": 0.04,
+          "bonusPerLevel": 0.03
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Talking",
+          "weight": 0.9,
+          "allowedDefect": 0.2,
+          "max": 1
+        },
+        {
+          "capacity": "Hearing",
+          "weight": 0.3,
+          "allowedDefect": 0.05,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 0.5,
+          "allowedDefect": 0.2,
+          "max": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "ToxicEnvironmentResistance": {
+      "defName": "ToxicEnvironmentResistance",
+      "label": "toxic environment resistance",
+      "description": "How resistant this creature is to the effects of environmental toxins. This protects against toxic fallout and rot stink exposure, but not against direct attacks with venom or injected poison.",
+      "category": "PawnResistances",
+      "toStringStyle": "PercentZero",
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "minValue": 0,
+      "maxValue": 1,
+      "displayPriorityInCategory": 3450,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "ToxicResistance": {
+      "defName": "ToxicResistance",
+      "label": "toxic resistance",
+      "description": "How well this creature resists toxic buildup.",
+      "category": "PawnResistances",
+      "defaultBaseValue": 0,
+      "hideAtValue": 0,
+      "maxValue": 1,
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 3451,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "TradePriceImprovement": {
+      "defName": "TradePriceImprovement",
+      "label": "trade price improvement",
+      "description": "When this person acts as a trade negotiator, buy and sell prices are improved by this percentage.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "maxValue": 0.395,
+      "displayMaxWhenAboveOrEqual": true,
+      "toStringStyle": "PercentTwo",
+      "displayPriorityInCategory": 2599,
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Social",
+          "baseValue": 0,
+          "bonusPerLevel": 0.015
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Talking",
+          "weight": 0.9,
+          "allowedDefect": 0.05,
+          "max": 1
+        },
+        {
+          "capacity": "Hearing",
+          "weight": 0.9,
+          "allowedDefect": 0.2,
+          "max": 1
+        }
+      ],
+      "parts": [
+        {
+          "_class": "StatPart_PlayerFactionLeader",
+          "offset": 0.02
+        }
+      ],
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "TrainAnimalChance": {
+      "defName": "TrainAnimalChance",
+      "label": "train animal chance",
+      "description": "The base chance this person will make progress training an animal on a given attempt.\\n\\nThe actual chance for a given attempt will also depend on the animal's wildness, whether it is bonded with the trainer, and so on.",
+      "category": "PawnSocial",
+      "defaultBaseValue": 1.0,
+      "minValue": 0.01,
+      "toStringStyle": "PercentTwo",
+      "displayPriorityInCategory": 1900,
+      "skillNeedFactors": [
+        {
+          "_class": "SkillNeed_BaseBonus",
+          "skill": "Animals",
+          "baseValue": 0.1,
+          "bonusPerLevel": 0.05
+        }
+      ],
+      "capacityFactors": [
+        {
+          "capacity": "Talking",
+          "weight": 0.7,
+          "allowedDefect": 0.2,
+          "max": 1
+        },
+        {
+          "capacity": "Hearing",
+          "weight": 0.3,
+          "allowedDefect": 0.05,
+          "max": 1
+        },
+        {
+          "capacity": "Manipulation",
+          "weight": 0.5,
+          "allowedDefect": 0.2,
+          "max": 1
+        }
+      ],
+      "scenarioRandomizable": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_Social.xml"
+      }
+    },
+    "TrapMeleeDamage": {
+      "defName": "TrapMeleeDamage",
+      "workerClass": "StatWorker_MeleeDamageAmountTrap",
+      "label": "trap melee damage",
+      "description": "How much damage this trap does on average per hit. Each trap hits multiple times.\\n\\nThe actual damage in any instance will vary randomly.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 1,
+      "toStringStyle": "Integer",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 5001,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "TrapSpringChance": {
+      "defName": "TrapSpringChance",
+      "label": "trap spring chance",
+      "description": "The likelihood that the trap will spring when an unaware creature passes over it.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "PercentZero",
+      "showIfUndefined": false,
+      "displayPriorityInCategory": 5000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "Wildness": {
+      "defName": "Wildness",
+      "label": "wildness",
+      "description": "Wilder creatures are naturally more difficult to tame, train, and handle.",
+      "category": "Animals",
+      "workerClass": "StatWorker_Wildness",
+      "toStringStyle": "PercentZero",
+      "displayPriorityInCategory": 2050,
+      "defaultBaseValue": -1,
+      "minValue": 0,
+      "maxValue": 1,
+      "showOnMechanoids": false,
+      "showIfUndefined": false,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_General.xml"
+      }
+    },
+    "WorkSpeedGlobal": {
+      "defName": "WorkSpeedGlobal",
+      "label": "global work speed",
+      "description": "A multiplier on a character's speed at doing any kind of work.",
+      "category": "PawnWork",
+      "defaultBaseValue": 1,
+      "minValue": 0.3,
+      "toStringStyle": "PercentZero",
+      "parts": [
+        {
+          "_class": "StatPart_Glow",
+          "humanlikeOnly": true,
+          "factorFromGlowCurve": {
+            "points": [
+              [
+                0,
+                0.8
+              ],
+              [
+                0.3,
+                1.0
+              ]
+            ]
+          },
+          "ignoreIfIncapableOfSight": true,
+          "ignoreIfPrefersDarkness": true
+        }
+      ],
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 5000,
+      "showOnPlayerMechanoids": true,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Pawns_WorkGeneral.xml"
+      }
+    },
+    "WorkTableEfficiencyFactor": {
+      "defName": "WorkTableEfficiencyFactor",
+      "label": "work efficiency factor",
+      "description": "Work efficiency is multiplied by this value.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "showOnNonWorkTables": false,
+      "hideAtValue": 1,
+      "displayPriorityInCategory": 3000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "WorkTableWorkSpeedFactor": {
+      "defName": "WorkTableWorkSpeedFactor",
+      "label": "work speed factor",
+      "description": "Work speed is multiplied by this value.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 0.1,
+      "toStringStyle": "PercentZero",
+      "showOnNonWorkTables": false,
+      "parts": [
+        {
+          "_class": "StatPart_WorkTableUnpowered"
+        },
+        {
+          "_class": "StatPart_WorkTableRoomRole"
+        },
+        {
+          "_class": "StatPart_WorkTableTemperature"
+        },
+        {
+          "_class": "StatPart_WorkTableOutdoors"
+        }
+      ],
+      "displayPriorityInCategory": 3000,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "WorkToBuild": {
+      "defName": "WorkToBuild",
+      "label": "work to build",
+      "description": "The base amount of work it takes to build a structure, once all materials are gathered.\\n\\nThe work required to deconstruct the structure is also based on this.",
+      "category": "Building",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "WorkAmount",
+      "roundToFiveOver": 300,
+      "showIfUndefined": false,
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 3101,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Building_Special.xml"
+      }
+    },
+    "WorkToMake": {
+      "defName": "WorkToMake",
+      "label": "work to make",
+      "description": "The base amount of work it takes to make an item, once all materials are gathered.",
+      "category": "BasicsNonPawn",
+      "defaultBaseValue": 1,
+      "minValue": 0,
+      "toStringStyle": "WorkAmount",
+      "roundToFiveOver": 300,
+      "showIfUndefined": false,
+      "scenarioRandomizable": true,
+      "displayPriorityInCategory": 3100,
+      "_meta": {
+        "defType": "StatDef",
+        "sourceFile": "Defs/Stats/Stats_Basics_General.xml"
+      }
+    }
+  }
+}

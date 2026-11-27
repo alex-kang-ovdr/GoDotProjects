@@ -1,0 +1,5959 @@
+{
+  "schema_version": 1,
+  "catalog": "resources",
+  "count": 169,
+  "items": {
+    "AIPersonaCore": {
+      "defName": "AIPersonaCore",
+      "label": "persona core",
+      "description": "A hyper-advanced computer core that houses a peak-human-equivalent machine persona. In its isolated state, the core is dormant. Installed in a proper support structure, however, it can become a mind of great power.",
+      "category": "Item",
+      "thingCategories": [
+        "ItemsMisc"
+      ],
+      "stackLimit": 1,
+      "marketValue": 4000,
+      "mass": 2,
+      "maxHitPoints": 100,
+      "flammability": 0.2,
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 4000,
+        "MaxHitPoints": 100,
+        "Mass": 2,
+        "Flammability": 0.2
+      }
+    },
+    "ActiveDropPod": {
+      "defName": "ActiveDropPod",
+      "label": "drop pod",
+      "category": "Item",
+      "maxHitPoints": 500,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 500,
+        "Flammability": 0
+      }
+    },
+    "ActiveDropPodMechanoid": {
+      "defName": "ActiveDropPodMechanoid",
+      "label": "drop pod",
+      "category": "Item",
+      "maxHitPoints": 500,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 500,
+        "Flammability": 0
+      }
+    },
+    "Ambrosia": {
+      "defName": "Ambrosia",
+      "label": "ambrosia",
+      "description": "A soft, rare fruit. Ambrosia tastes wonderful and produces a subtle mood-increasing chemical high. However, if eaten too often, it can generate a mild addiction.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 15,
+      "mass": 0.1,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 4,
+      "nutrition": 0.2,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "DeteriorationRate": 4,
+        "Beauty": -4,
+        "MarketValue": 15,
+        "Mass": 0.1,
+        "Nutrition": 0.2
+      },
+      "ingestible": {
+        "preferability": "DesperateOnly",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 4,
+        "baseIngestTicks": 80,
+        "tasteThought": null,
+        "foodType": "VegetableOrFruit",
+        "joyKind": "Chemical",
+        "joy": 0.5,
+        "nurseable": true,
+        "drugCategory": "Social",
+        "canAutoSelectAsFoodForCaravan": false,
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "AmbrosiaHigh",
+            "severity": 0.5,
+            "toleranceChemical": "Ambrosia"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "AmbrosiaTolerance",
+            "toleranceChemical": "Ambrosia",
+            "severity": 0.032,
+            "divideByBodySize": true,
+            "multiplyByGeneToleranceFactors": true
+          }
+        ]
+      }
+    },
+    "ArchotechArm": {
+      "defName": "ArchotechArm",
+      "label": "archotech arm",
+      "description": "An artificial arm built by an archotech. It's strong enough to crush a thick hardwood branch in its hand, and precise enough to write a sonnet on a grain of rice. It looks and feels like natural flesh, but it's harder to damage than plasteel. Even if it is harmed, it repairs itself over time. Its internal workings are a mystery to all human minds.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsArchotech"
+      ],
+      "marketValue": 2800,
+      "mass": 4,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 0,
+        "Mass": 4,
+        "MarketValue": 2800
+      }
+    },
+    "ArchotechEye": {
+      "defName": "ArchotechEye",
+      "label": "archotech eye",
+      "description": "An artificial eye built by an archotech. It perceives every type of electromagnetic radiation, including radio waves, infrared, light, x-rays, and gamma rays. Its visual acuity is precise enough to read handwriting from twenty meters away. It can emit various wavelengths of radiation like a flashlight, and has an internal subpersona AI which helps highlight useful visual information. Its internal workings are a mystery to human minds.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsArchotech"
+      ],
+      "marketValue": 2800,
+      "mass": 0.3,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 0,
+        "Mass": 0.3,
+        "MarketValue": 2800
+      }
+    },
+    "ArchotechLeg": {
+      "defName": "ArchotechLeg",
+      "label": "archotech leg",
+      "description": "An artificial leg built by an archotech. It looks and feels like natural flesh, but a pair of these can move the user as fast as a decent car, and it's harder to damage than plasteel. Even if it is harmed, it repairs itself over time. Its internal workings are a mystery to all human minds.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsArchotech"
+      ],
+      "marketValue": 2800,
+      "mass": 7,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 0,
+        "Mass": 7,
+        "MarketValue": 2800
+      }
+    },
+    "BionicArm": {
+      "defName": "BionicArm",
+      "label": "bionic arm",
+      "description": "An advanced artificial arm. Silenced mini-servos give great strength, while the biogel nerve-link gives exquisite control. A lattice-dust healing system allows it to recover from damage. It is better than a biological arm in almost every way.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 5,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 5,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 15,
+        "ComponentSpacer": 4
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BionicEar": {
+      "defName": "BionicEar",
+      "label": "bionic ear",
+      "description": "An advanced artificial ear implant. A collection of invisible subdermal microphones capture sound and transmit it to a biogel nerve interface that links directly with the auditory nerve. It's sensitive enough to hear a cat before you see it, can't be damaged by loud noise, and automatically tunes itself to pick out meaningful sounds in noisy environments.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 1,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 10,
+        "ComponentSpacer": 3
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BionicEye": {
+      "defName": "BionicEye",
+      "label": "bionic eye",
+      "description": "An advanced artificial eye. With its biogel nerve-link, internal signal pre-processor, and wide-spectrum sensors, it is better than a biological eye in almost every way. A lattice-dust healing system allows it to recover from damage.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 0.3,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 0.3,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 15,
+        "ComponentSpacer": 4
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BionicHeart": {
+      "defName": "BionicHeart",
+      "label": "bionic heart",
+      "description": "An advanced artificial heart. It has synthetic muscle fibers for a realistic heartbeat, plus a high-flow pump for rapid circulation during high stress. It is better than a biological heart in almost every way.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 1,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 15,
+        "ComponentSpacer": 4
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BionicJaw": {
+      "defName": "BionicJaw",
+      "label": "bionic jaw",
+      "description": "An artificial jaw replacement. Made out of biosynthetic bone, with plasteel tooth replacements and a set of micro servomotors for the full range of motion.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 1.5,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 1.5,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 10,
+        "ComponentSpacer": 3
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BionicLeg": {
+      "defName": "BionicLeg",
+      "label": "bionic leg",
+      "description": "An advanced artificial leg. With its biogel nerve-link, powerful mini-servos, and lattice-dust healing system, it is better than a biological leg in almost every way.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 8,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 8,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 15,
+        "ComponentSpacer": 4
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BionicSpine": {
+      "defName": "BionicSpine",
+      "label": "bionic spine",
+      "description": "An advanced artificial spine. A biogel nerve bundle runs down an articulated plasteel core, surrounded by a lattice-dust healing system. It matches the performance of a biological spine.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 2,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 2,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 15,
+        "ComponentSpacer": 4
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BionicStomach": {
+      "defName": "BionicStomach",
+      "label": "bionic stomach",
+      "description": "An advanced artificial stomach with sensors and chemical synthesizers that efficiently digest nearly any energy-bearing foodstuff. A person with this has a much lower chance of getting food poisoning, and is immune to some stomach diseases. An integrated lattice-dust healing system automatically repairs any damage to the artificial organ. It is better than a biological stomach in almost every way.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 2,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 2,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 10,
+        "ComponentSpacer": 3
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BionicTongue": {
+      "defName": "BionicTongue",
+      "label": "bionic tongue",
+      "description": "An artificial tongue replacement. Made of synthetic smooth-fibers and connected through a neurogel interface, it can match the performance of a natural tongue in speaking, eating, and tasting.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 1,
+        "WorkToMake": 26000
+      },
+      "costList": {
+        "Plasteel": 8,
+        "ComponentSpacer": 2
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "unfinishedThingDef": "UnfinishedHealthItemBionic",
+        "skillRequirements": {
+          "Crafting": 8
+        },
+        "researchPrerequisite": "Bionics",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "displayPriority": 300
+      }
+    },
+    "BlocksGranite": {
+      "defName": "BlocksGranite",
+      "label": "granite blocks",
+      "description": "Blocks of solid granite. Granite is a very hard stone.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneBlocks"
+      ],
+      "stackLimit": 75,
+      "marketValue": 0.9,
+      "mass": 1.25,
+      "maxHitPoints": 200,
+      "statBases": {
+        "Beauty": -12,
+        "MaxHitPoints": 200,
+        "MarketValue": 0.9,
+        "SharpDamageMultiplier": 0.65,
+        "BluntDamageMultiplier": 1.0,
+        "ConstructionSpeedFactor": 0.8,
+        "Mass": 1.25
+      },
+      "stuffProps": {
+        "categories": [
+          "Stony"
+        ],
+        "commonality": 0.2,
+        "appearance": "Bricks",
+        "statOffsets": {
+          "WorkToBuild": 140
+        },
+        "statFactors": {
+          "MarketValue": 0.4,
+          "MaxHitPoints": 1.7,
+          "Flammability": 0,
+          "WorkToBuild": 6.0,
+          "WorkToMake": 1.3,
+          "DoorOpenSpeed": 0.45,
+          "BedRestEffectiveness": 0.9,
+          "MeleeWeapon_CooldownMultiplier": 1.3
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          105,
+          95,
+          97
+        ],
+        "soundImpactBullet": "BulletImpact_Ground",
+        "soundMeleeHitSharp": "MeleeHit_Stone",
+        "soundMeleeHitBlunt": "MeleeHit_Stone",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Stone",
+        "stuffAdjective": "granite"
+      }
+    },
+    "BlocksLimestone": {
+      "defName": "BlocksLimestone",
+      "label": "limestone blocks",
+      "description": "Blocks of solid limestone.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneBlocks"
+      ],
+      "stackLimit": 75,
+      "marketValue": 0.9,
+      "mass": 1.1,
+      "maxHitPoints": 200,
+      "statBases": {
+        "Beauty": -12,
+        "MaxHitPoints": 200,
+        "MarketValue": 0.9,
+        "SharpDamageMultiplier": 0.6,
+        "BluntDamageMultiplier": 1.0,
+        "ConstructionSpeedFactor": 0.8,
+        "Mass": 1.1
+      },
+      "stuffProps": {
+        "categories": [
+          "Stony"
+        ],
+        "commonality": 0.2,
+        "appearance": "Bricks",
+        "statOffsets": {
+          "WorkToBuild": 140
+        },
+        "statFactors": {
+          "MarketValue": 0.4,
+          "MaxHitPoints": 1.55,
+          "Flammability": 0,
+          "WorkToBuild": 6.0,
+          "WorkToMake": 1.3,
+          "DoorOpenSpeed": 0.45,
+          "BedRestEffectiveness": 0.9,
+          "MeleeWeapon_CooldownMultiplier": 1.3
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          158,
+          153,
+          135
+        ],
+        "soundImpactBullet": "BulletImpact_Ground",
+        "soundMeleeHitSharp": "MeleeHit_Stone",
+        "soundMeleeHitBlunt": "MeleeHit_Stone",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Stone",
+        "stuffAdjective": "limestone"
+      }
+    },
+    "BlocksMarble": {
+      "defName": "BlocksMarble",
+      "label": "marble blocks",
+      "description": "Blocks of solid marble. Marble is a soft, beautiful stone, known for being easy to sculpt.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneBlocks"
+      ],
+      "stackLimit": 75,
+      "marketValue": 0.9,
+      "mass": 1.25,
+      "maxHitPoints": 200,
+      "statBases": {
+        "Beauty": -12,
+        "MaxHitPoints": 200,
+        "MarketValue": 0.9,
+        "SharpDamageMultiplier": 0.6,
+        "BluntDamageMultiplier": 1.0,
+        "ConstructionSpeedFactor": 0.8,
+        "Mass": 1.25
+      },
+      "stuffProps": {
+        "categories": [
+          "Stony"
+        ],
+        "commonality": 0.2,
+        "appearance": "Bricks",
+        "statOffsets": {
+          "WorkToBuild": 140,
+          "Beauty": 1
+        },
+        "statFactors": {
+          "MarketValue": 0.4,
+          "MaxHitPoints": 1.2,
+          "Flammability": 0,
+          "WorkToBuild": 5.5,
+          "WorkToMake": 1.15,
+          "DoorOpenSpeed": 0.45,
+          "BedRestEffectiveness": 0.9,
+          "MeleeWeapon_CooldownMultiplier": 1.3,
+          "Beauty": 1.35
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          132,
+          135,
+          132
+        ],
+        "soundImpactBullet": "BulletImpact_Ground",
+        "soundMeleeHitSharp": "MeleeHit_Stone",
+        "soundMeleeHitBlunt": "MeleeHit_Stone",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Stone",
+        "stuffAdjective": "marble"
+      }
+    },
+    "BlocksSandstone": {
+      "defName": "BlocksSandstone",
+      "label": "sandstone blocks",
+      "description": "Blocks of solid sandstone. Sandstone is a relatively soft rock and chips easily.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneBlocks"
+      ],
+      "stackLimit": 75,
+      "marketValue": 0.9,
+      "mass": 1,
+      "maxHitPoints": 200,
+      "statBases": {
+        "Beauty": -12,
+        "MaxHitPoints": 200,
+        "MarketValue": 0.9,
+        "SharpDamageMultiplier": 0.5,
+        "BluntDamageMultiplier": 1.0,
+        "ConstructionSpeedFactor": 0.8,
+        "Mass": 1
+      },
+      "stuffProps": {
+        "categories": [
+          "Stony"
+        ],
+        "commonality": 0.2,
+        "appearance": "Bricks",
+        "statOffsets": {
+          "WorkToBuild": 140
+        },
+        "statFactors": {
+          "MarketValue": 0.4,
+          "MaxHitPoints": 1.4,
+          "Flammability": 0,
+          "WorkToBuild": 5.0,
+          "WorkToMake": 1.1,
+          "DoorOpenSpeed": 0.45,
+          "BedRestEffectiveness": 0.9,
+          "MeleeWeapon_CooldownMultiplier": 1.3,
+          "Beauty": 1.1
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          126,
+          104,
+          94
+        ],
+        "soundImpactBullet": "BulletImpact_Ground",
+        "soundMeleeHitSharp": "MeleeHit_Stone",
+        "soundMeleeHitBlunt": "MeleeHit_Stone",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Stone",
+        "stuffAdjective": "sandstone"
+      }
+    },
+    "BlocksSlate": {
+      "defName": "BlocksSlate",
+      "label": "slate blocks",
+      "description": "Blocks of solid slate. A dull-looking rock that chips easily.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneBlocks"
+      ],
+      "stackLimit": 75,
+      "marketValue": 0.9,
+      "mass": 0.9,
+      "maxHitPoints": 200,
+      "statBases": {
+        "Beauty": -12,
+        "MaxHitPoints": 200,
+        "MarketValue": 0.9,
+        "SharpDamageMultiplier": 0.6,
+        "BluntDamageMultiplier": 1.0,
+        "ConstructionSpeedFactor": 0.8,
+        "Mass": 0.9
+      },
+      "stuffProps": {
+        "categories": [
+          "Stony"
+        ],
+        "commonality": 0.2,
+        "appearance": "Bricks",
+        "statOffsets": {
+          "WorkToBuild": 140
+        },
+        "statFactors": {
+          "MarketValue": 0.4,
+          "MaxHitPoints": 1.3,
+          "Flammability": 0,
+          "WorkToBuild": 6.0,
+          "WorkToMake": 1.3,
+          "DoorOpenSpeed": 0.45,
+          "BedRestEffectiveness": 0.9,
+          "MeleeWeapon_CooldownMultiplier": 1.3,
+          "Beauty": 1.1
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          70,
+          70,
+          70
+        ],
+        "soundImpactBullet": "BulletImpact_Ground",
+        "soundMeleeHitSharp": "MeleeHit_Stone",
+        "soundMeleeHitBlunt": "MeleeHit_Stone",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Stone",
+        "stuffAdjective": "slate"
+      }
+    },
+    "Chemfuel": {
+      "defName": "Chemfuel",
+      "label": "chemfuel",
+      "description": "A volatile liquid chemical. Used to fuel engines and rockets, or to transmute into propellant for projectiles, or as an incendiary weapon.",
+      "category": "Item",
+      "thingCategories": [
+        "Manufactured"
+      ],
+      "stackLimit": 150,
+      "marketValue": 2.3,
+      "mass": 0.05,
+      "maxHitPoints": 50,
+      "flammability": 2.0,
+      "deteriorationRate": 1.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 50,
+        "MarketValue": 2.3,
+        "Mass": 0.05,
+        "Flammability": 2.0,
+        "DeteriorationRate": 1.0
+      }
+    },
+    "Chocolate": {
+      "defName": "Chocolate",
+      "label": "chocolate",
+      "description": "A delicious preparation of cocoa seeds ground together with sugar and vanilla. It fulfills the need for recreation, but it is not very nutritious.",
+      "category": "Item",
+      "thingCategories": [
+        "Foods"
+      ],
+      "stackLimit": 75,
+      "marketValue": 3,
+      "mass": 0.075,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 8,
+      "nutrition": 0.1,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 3,
+        "Mass": 0.075,
+        "Flammability": 1.0,
+        "DeteriorationRate": 8,
+        "Nutrition": 0.1
+      },
+      "ingestible": {
+        "preferability": "DesperateOnly",
+        "foodType": "Processed",
+        "joy": 0.1,
+        "joyKind": "Gluttonous",
+        "maxNumToIngestAtOnce": 4,
+        "defaultNumToIngestAtOnce": 4,
+        "ingestSound": "Meal_Eat"
+      }
+    },
+    "ChunkGranite": {
+      "defName": "ChunkGranite",
+      "label": "granite chunk",
+      "description": "A chunk of rock. Can be cut into usable stone blocks.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneChunks"
+      ],
+      "stackLimit": 1,
+      "mass": 25,
+      "maxHitPoints": 300,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 300,
+        "Flammability": 0,
+        "Beauty": -8,
+        "Cleanliness": -2,
+        "BeautyOutdoors": 0,
+        "Mass": 25
+      }
+    },
+    "ChunkLimestone": {
+      "defName": "ChunkLimestone",
+      "label": "limestone chunk",
+      "description": "A chunk of rock. Can be cut into usable stone blocks.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneChunks"
+      ],
+      "stackLimit": 1,
+      "mass": 22,
+      "maxHitPoints": 300,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 300,
+        "Flammability": 0,
+        "Beauty": -8,
+        "Cleanliness": -2,
+        "BeautyOutdoors": 0,
+        "Mass": 22
+      }
+    },
+    "ChunkMarble": {
+      "defName": "ChunkMarble",
+      "label": "marble chunk",
+      "description": "A chunk of rock. Can be cut into usable stone blocks.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneChunks"
+      ],
+      "stackLimit": 1,
+      "mass": 25,
+      "maxHitPoints": 300,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 300,
+        "Flammability": 0,
+        "Beauty": -8,
+        "Cleanliness": -2,
+        "BeautyOutdoors": 0,
+        "Mass": 25
+      }
+    },
+    "ChunkMechanoidSlag": {
+      "defName": "ChunkMechanoidSlag",
+      "label": "mechanoid slag chunk",
+      "description": "The remains of a smashed mechanoid. While useless in its current form, it can be smelted to recover steel.",
+      "category": "Item",
+      "thingCategories": [
+        "Chunks"
+      ],
+      "stackLimit": 1,
+      "mass": 8,
+      "maxHitPoints": 300,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 300,
+        "Flammability": 0,
+        "Beauty": -8,
+        "Cleanliness": -2,
+        "Mass": 8
+      }
+    },
+    "ChunkSandstone": {
+      "defName": "ChunkSandstone",
+      "label": "sandstone chunk",
+      "description": "A chunk of rock. Can be cut into usable stone blocks.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneChunks"
+      ],
+      "stackLimit": 1,
+      "mass": 20,
+      "maxHitPoints": 300,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 300,
+        "Flammability": 0,
+        "Beauty": -8,
+        "Cleanliness": -2,
+        "BeautyOutdoors": 0,
+        "Mass": 20
+      }
+    },
+    "ChunkSlagSteel": {
+      "defName": "ChunkSlagSteel",
+      "label": "steel slag chunk",
+      "description": "A chunk of steel slag. While it's useless in its current form, it can be smelted to recover steel.",
+      "category": "Item",
+      "thingCategories": [
+        "Chunks"
+      ],
+      "stackLimit": 1,
+      "mass": 8,
+      "maxHitPoints": 300,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 300,
+        "Flammability": 0,
+        "Beauty": -8,
+        "Cleanliness": -2,
+        "Mass": 8
+      }
+    },
+    "ChunkSlate": {
+      "defName": "ChunkSlate",
+      "label": "slate chunk",
+      "description": "A chunk of rock. Can be cut into usable stone blocks.",
+      "category": "Item",
+      "thingCategories": [
+        "StoneChunks"
+      ],
+      "stackLimit": 1,
+      "mass": 18,
+      "maxHitPoints": 300,
+      "flammability": 0,
+      "statBases": {
+        "MaxHitPoints": 300,
+        "Flammability": 0,
+        "Beauty": -8,
+        "Cleanliness": -2,
+        "BeautyOutdoors": 0,
+        "Mass": 18
+      }
+    },
+    "Cloth": {
+      "defName": "Cloth",
+      "label": "cloth",
+      "description": "Cloth woven from organic fibers.",
+      "category": "Item",
+      "thingCategories": [
+        "Textiles"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.5,
+      "mass": 0.026,
+      "maxHitPoints": 80,
+      "flammability": 1.2,
+      "deteriorationRate": 4,
+      "statBases": {
+        "Beauty": -4,
+        "StuffPower_Armor_Sharp": 0.36,
+        "StuffPower_Armor_Blunt": 0,
+        "StuffPower_Armor_Heat": 0.18,
+        "StuffPower_Insulation_Cold": 18,
+        "StuffPower_Insulation_Heat": 18,
+        "MaxHitPoints": 80,
+        "MarketValue": 1.5,
+        "Mass": 0.026,
+        "Flammability": 1.2,
+        "DeteriorationRate": 4
+      },
+      "stuffProps": {
+        "statFactors": {
+          "Flammability": 1.2,
+          "Beauty": 1
+        },
+        "categories": [
+          "Fabric"
+        ],
+        "color": [
+          162,
+          157,
+          152
+        ],
+        "commonality": 1.4,
+        "allowColorGenerators": true,
+        "canSuggestUseDefaultStuff": true
+      }
+    },
+    "CochlearImplant": {
+      "defName": "CochlearImplant",
+      "label": "cochlear implant",
+      "description": "An implant which replaces normal hearing. An external microphone transmits a sound signal to electrodes wrapped around the inner ear's auditory sensing nerves. The electrodes stimulate the nerves according to the sound, creating a sensation of hearing. It's not as good as a natural ear, but it's a lot better than being deaf.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsProsthetic"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 1,
+        "WorkToMake": 15000
+      },
+      "costList": {
+        "Steel": 20,
+        "ComponentIndustrial": 4
+      },
+      "recipeMaker": {
+        "displayPriority": 600,
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "unfinishedThingDef": "UnfinishedHealthItemProsthetic",
+        "researchPrerequisite": "Prosthetics"
+      }
+    },
+    "ComponentIndustrial": {
+      "defName": "ComponentIndustrial",
+      "label": "component",
+      "description": "Miscellaneous gears, capacitors, circuit boards, tubes, wheels, sensors, wires, chips, processors, and other electronic and industrial parts. Necessary for assembling complex machines or electronics.",
+      "category": "Item",
+      "thingCategories": [
+        "Manufactured"
+      ],
+      "stackLimit": 50,
+      "marketValue": 32,
+      "mass": 0.6,
+      "maxHitPoints": 70,
+      "flammability": 0.6,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 70,
+        "MarketValue": 32,
+        "Mass": 0.6,
+        "Flammability": 0.6,
+        "DeteriorationRate": 2.0
+      },
+      "stuffProps": {
+        "color": [
+          112,
+          89,
+          43
+        ]
+      }
+    },
+    "ComponentSpacer": {
+      "defName": "ComponentSpacer",
+      "label": "advanced component",
+      "description": "Advanced computing and energy-directing machinery, miniaturized and hardened for the most demanding applications.",
+      "category": "Item",
+      "thingCategories": [
+        "Manufactured"
+      ],
+      "stackLimit": 50,
+      "marketValue": 200,
+      "mass": 0.6,
+      "maxHitPoints": 70,
+      "flammability": 0.6,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 70,
+        "MarketValue": 200,
+        "Mass": 0.6,
+        "Flammability": 0.6,
+        "DeteriorationRate": 2.0
+      }
+    },
+    "DeathAcidifier": {
+      "defName": "DeathAcidifier",
+      "label": "death acidifier",
+      "description": "A chest implant for preventing enemy use of captured equipment. Upon the user's death, it releases powerful chemicals that dissolve gear in contact with the user's body. It doesn't damage others.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsBionic"
+      ],
+      "marketValue": 400,
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 1,
+        "MarketValue": 400
+      }
+    },
+    "DevilstrandCloth": {
+      "defName": "DevilstrandCloth",
+      "label": "devilstrand",
+      "description": "Fabric spun from microfibers extracted from devilstrand mushrooms. It is very tough, good at insulating, and protects exceptionally well against flame.",
+      "category": "Item",
+      "thingCategories": [
+        "Textiles"
+      ],
+      "stackLimit": 75,
+      "marketValue": 5.5,
+      "mass": 0.032,
+      "maxHitPoints": 100,
+      "flammability": 0.4,
+      "deteriorationRate": 3,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 100,
+        "MarketValue": 5.5,
+        "Mass": 0.032,
+        "Flammability": 0.4,
+        "DeteriorationRate": 3,
+        "StuffPower_Armor_Sharp": 1.4,
+        "StuffPower_Armor_Blunt": 0.36,
+        "StuffPower_Armor_Heat": 3.0,
+        "StuffPower_Insulation_Cold": 20,
+        "StuffPower_Insulation_Heat": 24
+      },
+      "stuffProps": {
+        "categories": [
+          "Fabric"
+        ],
+        "commonality": 0.2,
+        "color": [
+          180,
+          60,
+          60
+        ],
+        "statFactors": {
+          "Flammability": 0.4,
+          "MaxHitPoints": 1.3,
+          "Beauty": 3.2
+        }
+      }
+    },
+    "Dye": {
+      "defName": "Dye",
+      "label": "dye",
+      "description": "Dye extracted from a tinctoria plant. It can be used to change the color of walls, buildings, and more.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantMatter"
+      ],
+      "stackLimit": 75,
+      "marketValue": 2.65,
+      "mass": 0.3,
+      "maxHitPoints": 50,
+      "flammability": 1,
+      "deteriorationRate": 1,
+      "statBases": {
+        "Beauty": 0,
+        "MaxHitPoints": 50,
+        "MarketValue": 2.65,
+        "Mass": 0.3,
+        "DeteriorationRate": 1,
+        "Flammability": 1
+      }
+    },
+    "EggCassowaryFertilized": {
+      "defName": "EggCassowaryFertilized",
+      "label": "cassowary egg (fert.)",
+      "description": "A fertilized cassowary egg. If all goes well, it should hatch into a baby cassowary. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 19.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 19.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggCassowaryUnfertilized": {
+      "defName": "EggCassowaryUnfertilized",
+      "label": "cassowary egg (unfert.)",
+      "description": "An unfertilized cassowary egg. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 14.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 14.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggChickenFertilized": {
+      "defName": "EggChickenFertilized",
+      "label": "chicken egg (fert.)",
+      "description": "A fertilized chicken egg. If all goes well, it should hatch into a chick. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 7.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 7.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggChickenUnfertilized": {
+      "defName": "EggChickenUnfertilized",
+      "label": "chicken egg (unfert.)",
+      "description": "An unfertilized chicken egg. It can be eaten raw, but it's much, much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 7.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 7.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggCobraFertilized": {
+      "defName": "EggCobraFertilized",
+      "label": "cobra egg (fert.)",
+      "description": "A fertilized cobra egg. If all goes well, it should hatch into a baby cobra. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 20.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 20.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggCobraUnfertilized": {
+      "defName": "EggCobraUnfertilized",
+      "label": "cobra egg (unfert.)",
+      "description": "An unfertilized cobra egg. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 14.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 14.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggDuckFertilized": {
+      "defName": "EggDuckFertilized",
+      "label": "duck egg (fert.)",
+      "description": "A fertilized duck egg. If all goes well, it should hatch into a duckling. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 7.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 7.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggDuckUnfertilized": {
+      "defName": "EggDuckUnfertilized",
+      "label": "duck egg (unfert.)",
+      "description": "An unfertilized duck egg. It can be eaten raw, but it's much, much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 7.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 7.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggEmuFertilized": {
+      "defName": "EggEmuFertilized",
+      "label": "emu egg (fert.)",
+      "description": "A fertilized emu egg. If all goes well, it should hatch into a baby emu. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 18.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 18.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggEmuUnfertilized": {
+      "defName": "EggEmuUnfertilized",
+      "label": "emu egg (unfert.)",
+      "description": "An unfertilized emu egg. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 12.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 12.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggGooseFertilized": {
+      "defName": "EggGooseFertilized",
+      "label": "goose egg (fert.)",
+      "description": "A fertilized goose egg. If all goes well, it should hatch into a baby goose. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 11.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 11.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggGooseUnfertilized": {
+      "defName": "EggGooseUnfertilized",
+      "label": "goose egg (unfert.)",
+      "description": "An unfertilized goose egg. It can be eaten raw, but it's much, much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 9.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 9.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggIguanaFertilized": {
+      "defName": "EggIguanaFertilized",
+      "label": "iguana egg (fert.)",
+      "description": "A fertilized iguana egg. If all goes well, it should hatch into a baby iguana. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 25.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 25.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggIguanaUnfertilized": {
+      "defName": "EggIguanaUnfertilized",
+      "label": "iguana egg (unfert.)",
+      "description": "An unfertilized iguana egg. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 17.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 17.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggOstrichFertilized": {
+      "defName": "EggOstrichFertilized",
+      "label": "ostrich egg (fert.)",
+      "description": "A fertilized ostrich egg. If all goes well, it should hatch into a baby ostrich. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 23.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.6,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.6,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 23.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggOstrichUnfertilized": {
+      "defName": "EggOstrichUnfertilized",
+      "label": "ostrich egg (unfert.)",
+      "description": "An unfertilized ostrich egg. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 15.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 15.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggTortoiseFertilized": {
+      "defName": "EggTortoiseFertilized",
+      "label": "tortoise egg (fert.)",
+      "description": "A fertilized tortoise egg. If all goes well, it should hatch into a baby tortoise. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 23.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 23.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggTortoiseUnfertilized": {
+      "defName": "EggTortoiseUnfertilized",
+      "label": "tortoise egg (unfert.)",
+      "description": "An unfertilized tortoise egg. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 17.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.25,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 17.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "EggTurkeyFertilized": {
+      "defName": "EggTurkeyFertilized",
+      "label": "turkey egg (fert.)",
+      "description": "A fertilized turkey egg. If all goes well, it should hatch into a baby turkey. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsFertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 11.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 11.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "DesperateOnly"
+      }
+    },
+    "EggTurkeyUnfertilized": {
+      "defName": "EggTurkeyUnfertilized",
+      "label": "turkey egg (unfert.)",
+      "description": "An unfertilized turkey egg. It can be eaten raw, but it's much better cooked.",
+      "category": "Item",
+      "thingCategories": [
+        "EggsUnfertilized"
+      ],
+      "stackLimit": 75,
+      "marketValue": 7.0,
+      "mass": 0.15,
+      "maxHitPoints": 20,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "nutrition": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 20,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Mass": 0.15,
+        "Nutrition": 0.5,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 7.0
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "ingestEffect": "EatMeat",
+        "ingestSound": "RawMeat_Eat",
+        "tasteThought": "AteRawFood",
+        "preferability": "RawBad"
+      }
+    },
+    "Flake": {
+      "defName": "Flake",
+      "label": "flake",
+      "description": "A flaky white preparation of psychite that can be smoked to induce a short but powerful euphoric state. While it is cheap to produce and extremely pleasurable to use, it is exceptionally addictive. Flake is known for destroying lives, communities, and entire societies.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 14,
+      "mass": 0.05,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 2,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -4,
+        "WorkToMake": 250,
+        "MarketValue": 14,
+        "Mass": 0.05
+      },
+      "ingestible": {
+        "preferability": "NeverForNutrition",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 8,
+        "foodType": "Processed",
+        "joyKind": "Chemical",
+        "joy": 0.7,
+        "baseIngestTicks": 650,
+        "nurseable": true,
+        "drugCategory": "Hard",
+        "ingestSound": "Ingest_Smoke",
+        "ingestEffect": "Smoke_Flake",
+        "ingestEffectEat": "EatVegetarian",
+        "ingestHoldOffsetStanding": {
+          "northDefault": {
+            "offset": [
+              0.23,
+              0,
+              0.065
+            ]
+          }
+        },
+        "ingestHoldUsesTable": false,
+        "ingestCommandString": "Smoke {0}",
+        "ingestReportString": "Smoking {0}.",
+        "useEatingSpeedStat": false,
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "FlakeHigh",
+            "severity": 0.75,
+            "toleranceChemical": "Psychite"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_OffsetNeed",
+            "need": "Rest",
+            "offset": 0.2,
+            "toleranceChemical": "Psychite"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "PsychiteTolerance",
+            "toleranceChemical": "Psychite",
+            "severity": 0.04,
+            "divideByBodySize": true,
+            "multiplyByGeneToleranceFactors": true
+          }
+        ]
+      },
+      "costList": {
+        "PsychoidLeaves": 4
+      },
+      "recipeMaker": {
+        "workSpeedStat": "DrugSynthesisSpeed",
+        "workSkill": "Intellectual",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_Drug",
+        "bulkRecipeCount": 4,
+        "researchPrerequisite": "PsychiteRefining",
+        "recipeUsers": [
+          "DrugLab"
+        ],
+        "displayPriority": 1600
+      }
+    },
+    "GoJuice": {
+      "defName": "GoJuice",
+      "label": "go-juice",
+      "description": "A synthetic performance-enhancing drug developed for space marines during the early days of interplanetary warfare. Go-juice blocks pain, increases movement speed, and improves the user's melee and shooting abilities.\\n\\nThe military chemists who created it were never able to remove its addictiveness. Some saw this as a downside; others saw it as a benefit.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 53,
+      "mass": 0.1,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 2,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -4,
+        "WorkToMake": 600,
+        "MarketValue": 53,
+        "Mass": 0.1
+      },
+      "ingestible": {
+        "preferability": "NeverForNutrition",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 0,
+        "joyKind": "Chemical",
+        "joy": 0.4,
+        "drugCategory": "Hard",
+        "foodType": "Processed, Fluid",
+        "baseIngestTicks": 80,
+        "ingestSound": "Ingest_Inject",
+        "ingestHoldOffsetStanding": {
+          "northDefault": {
+            "offset": [
+              0.18,
+              0,
+              0
+            ]
+          }
+        },
+        "ingestCommandString": "Inject {0}",
+        "ingestReportString": "Injecting {0}.",
+        "useEatingSpeedStat": false,
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "GoJuiceHigh",
+            "severity": 0.5,
+            "toleranceChemical": "GoJuice"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_OffsetNeed",
+            "need": "Rest",
+            "offset": 0.4,
+            "toleranceChemical": "GoJuice"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_OffsetPsyfocus",
+            "offset": 0.15
+          }
+        ]
+      },
+      "costList": {
+        "Neutroamine": 2,
+        "Yayo": 1
+      },
+      "recipeMaker": {
+        "workSpeedStat": "DrugSynthesisSpeed",
+        "workSkill": "Intellectual",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_Drug",
+        "bulkRecipeCount": 4,
+        "researchPrerequisite": "GoJuiceProduction",
+        "recipeUsers": [
+          "DrugLab"
+        ],
+        "displayPriority": 1500
+      }
+    },
+    "Gold": {
+      "defName": "Gold",
+      "label": "gold",
+      "description": "The most seductive metal of them all. While it is too soft to be of much practical use, it is strikingly beautiful and never tarnishes. Millions have died in attempting to feed the endless human thirst for gold.",
+      "category": "Item",
+      "thingCategories": [
+        "ResourcesRaw"
+      ],
+      "stackLimit": 500,
+      "marketValue": 10,
+      "mass": 0.008,
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 10,
+        "RoyalFavorValue": 0.015,
+        "Mass": 0.008,
+        "StuffPower_Armor_Sharp": 0.72,
+        "StuffPower_Armor_Blunt": 0.36,
+        "StuffPower_Armor_Heat": 0.36,
+        "StuffPower_Insulation_Cold": 3,
+        "StuffPower_Insulation_Heat": 0,
+        "SharpDamageMultiplier": 0.75,
+        "BluntDamageMultiplier": 1.0
+      },
+      "stuffProps": {
+        "stuffAdjective": "golden",
+        "categories": [
+          "Metallic"
+        ],
+        "appearance": "Metal",
+        "commonality": 0.02,
+        "isAirtight": true,
+        "color": [
+          255,
+          235,
+          122
+        ],
+        "constructEffect": "ConstructMetal",
+        "soundImpactBullet": "BulletImpact_Metal",
+        "soundMeleeHitSharp": "MeleeHit_Metal_Sharp",
+        "soundMeleeHitBlunt": "MeleeHit_Metal_Blunt",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Metal",
+        "statOffsets": {
+          "Beauty": 20
+        },
+        "statFactors": {
+          "MaxHitPoints": 0.6,
+          "Flammability": 0.4,
+          "Beauty": 4,
+          "WorkToMake": 0.9,
+          "WorkToBuild": 0.9,
+          "MeleeWeapon_CooldownMultiplier": 1.0
+        }
+      }
+    },
+    "Hay": {
+      "defName": "Hay",
+      "label": "hay",
+      "description": "Nutrient-rich grasses and shoots, harvested and compacted for storage. Hay is good animal feed, but inedible for humans.",
+      "category": "Item",
+      "thingCategories": [
+        "Foods"
+      ],
+      "stackLimit": 200,
+      "marketValue": 0.6,
+      "mass": 0.014,
+      "maxHitPoints": 60,
+      "flammability": 1.5,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.5,
+        "DeteriorationRate": 6,
+        "Mass": 0.014,
+        "Nutrition": 0.05,
+        "MarketValue": 0.6
+      },
+      "ingestible": {
+        "foodType": "Plant",
+        "preferability": "DesperateOnlyForHumanlikes",
+        "optimalityOffsetFeedingAnimals": 7
+      }
+    },
+    "Heart": {
+      "defName": "Heart",
+      "label": "heart",
+      "description": "A biological human heart. Pumps blood around the body.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsNatural"
+      ],
+      "marketValue": 1200,
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 4.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 4.0,
+        "Mass": 1,
+        "MarketValue": 1200
+      }
+    },
+    "Hyperweave": {
+      "defName": "Hyperweave",
+      "label": "hyperweave",
+      "description": "Nano-fibers woven into sheets molecule-by-molecule using specialized production mechanites. While it flexes freely most of the time, it stiffens to absorb blows as they land, and is incredibly difficult to break. The secrets of its production are known only to the most advanced glitterworld cultures.",
+      "category": "Item",
+      "thingCategories": [
+        "Textiles"
+      ],
+      "stackLimit": 75,
+      "marketValue": 9,
+      "mass": 0.038,
+      "maxHitPoints": 200,
+      "flammability": 0.4,
+      "deteriorationRate": 1.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 200,
+        "MarketValue": 9,
+        "Mass": 0.038,
+        "Flammability": 0.4,
+        "DeteriorationRate": 1.0,
+        "StuffPower_Armor_Sharp": 2.0,
+        "StuffPower_Armor_Blunt": 0.54,
+        "StuffPower_Armor_Heat": 2.88,
+        "StuffPower_Insulation_Cold": 26,
+        "StuffPower_Insulation_Heat": 26
+      },
+      "stuffProps": {
+        "categories": [
+          "Fabric"
+        ],
+        "commonality": 0.1,
+        "color": [
+          0,
+          106,
+          126
+        ],
+        "statFactors": {
+          "Flammability": 0.4,
+          "MaxHitPoints": 2.4,
+          "Beauty": 5.5
+        }
+      }
+    },
+    "InsectJelly": {
+      "defName": "InsectJelly",
+      "label": "insect jelly",
+      "description": "Jelly stored and used as food by oversized insects. It is smooth, rich, and fulfills the recreation need of those who consume it. Because of its unique biological properties, it can nourish almost any creature and never rots.",
+      "category": "Item",
+      "thingCategories": [
+        "AnimalProductRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 8.0,
+      "mass": 0.025,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.025,
+        "MarketValue": 8.0,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02
+      },
+      "ingestible": {
+        "foodType": "AnimalProduct",
+        "preferability": "MealFine",
+        "joy": 0.08,
+        "joyKind": "Gluttonous",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "lowPriorityCaravanFood": true,
+        "babiesCanIngest": true
+      }
+    },
+    "Jade": {
+      "defName": "Jade",
+      "label": "jade",
+      "description": "A hard, green stone. Because of its beauty and rarity, jade is often used for ornaments and decorations. Its hardness and density also makes it a good material for blunt weapons.",
+      "category": "Item",
+      "thingCategories": [
+        "ResourcesRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 5,
+      "mass": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 5,
+        "Mass": 0.5,
+        "StuffPower_Armor_Sharp": 0.9,
+        "StuffPower_Armor_Blunt": 0.45,
+        "StuffPower_Armor_Heat": 0.54,
+        "StuffPower_Insulation_Cold": 3,
+        "StuffPower_Insulation_Heat": 0,
+        "BluntDamageMultiplier": 1.5
+      },
+      "stuffProps": {
+        "categories": [
+          "Stony"
+        ],
+        "commonality": 0.05,
+        "color": [
+          85,
+          118,
+          69
+        ],
+        "constructEffect": "ConstructMetal",
+        "soundImpactBullet": "BulletImpact_Ground",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Stone",
+        "soundMeleeHitSharp": "MeleeHit_Stone",
+        "soundMeleeHitBlunt": "MeleeHit_Stone",
+        "statOffsets": {
+          "Beauty": 10
+        },
+        "statFactors": {
+          "MaxHitPoints": 0.5,
+          "WorkToMake": 1.4,
+          "WorkToBuild": 5.0,
+          "Beauty": 2.5,
+          "Flammability": 0,
+          "MeleeWeapon_CooldownMultiplier": 1.3
+        }
+      }
+    },
+    "Joywire": {
+      "defName": "Joywire",
+      "label": "joywire",
+      "description": "A brain implant that stimulates the brain's pleasure centers. While it dramatically improves a user's mood, the blanket of happiness makes it hard to concentrate on anything real. Joywires are illegal on many worlds, and are known for destroying whole cultures.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsProsthetic"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 1,
+        "WorkToMake": 15000
+      },
+      "costList": {
+        "Steel": 20,
+        "ComponentIndustrial": 4
+      },
+      "recipeMaker": {
+        "displayPriority": 600
+      }
+    },
+    "Kibble": {
+      "defName": "Kibble",
+      "label": "kibble",
+      "description": "Animal feed made from mixed meat and plant sources. Humans can eat it, but they really, really don't like it.",
+      "category": "Item",
+      "thingCategories": [
+        "Foods"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.1,
+      "mass": 0.015,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.015,
+        "MarketValue": 1.1,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02
+      },
+      "ingestible": {
+        "foodType": "Kibble",
+        "preferability": "RawBad",
+        "tasteThought": "AteKibble",
+        "optimalityOffsetHumanlikes": -30,
+        "optimalityOffsetFeedingAnimals": 100,
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "RawVegetable_Eat"
+      }
+    },
+    "Kidney": {
+      "defName": "Kidney",
+      "label": "kidney",
+      "description": "A biological human kidney. Filters and removes waste products from the blood.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsNatural"
+      ],
+      "marketValue": 900,
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 4.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 4.0,
+        "Mass": 1,
+        "MarketValue": 900
+      }
+    },
+    "Leather_Bear": {
+      "defName": "Leather_Bear",
+      "label": "bearskin",
+      "description": "The strong furry leather of a bear. Compared to most leather, it is quite a bit tougher and a bit better at all kinds of temperature regulation.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 3.4,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 3.4,
+        "StuffPower_Armor_Sharp": 1.12,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 20,
+        "StuffPower_Insulation_Heat": 20
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.05,
+        "statFactors": {
+          "MaxHitPoints": 1.3,
+          "Beauty": 1.9
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          112,
+          82,
+          65
+        ]
+      }
+    },
+    "Leather_Bird": {
+      "defName": "Leather_Bird",
+      "label": "birdskin",
+      "description": "Tanned, dried, scraped bird skin. It is quite delicate. Without its feathers, it provides little protection from heat or cold.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.8,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 1.8,
+        "StuffPower_Armor_Sharp": 0.67,
+        "StuffPower_Armor_Blunt": 0.14,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 10,
+        "StuffPower_Insulation_Heat": 10
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.1,
+        "statFactors": {
+          "MaxHitPoints": 1.0
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          76,
+          83,
+          99
+        ]
+      }
+    },
+    "Leather_Bluefur": {
+      "defName": "Leather_Bluefur",
+      "label": "bluefur",
+      "description": "The furry pelt of muffalo. Recognizable by its distinctive blue tint. Good at temperature regulation in cold climates.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 2.3,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 2.3,
+        "StuffPower_Armor_Sharp": 0.81,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 20,
+        "StuffPower_Insulation_Heat": 16
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.025,
+        "statFactors": {
+          "MaxHitPoints": 1.3,
+          "Beauty": 1.3
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          152,
+          170,
+          174
+        ]
+      }
+    },
+    "Leather_Camel": {
+      "defName": "Leather_Camel",
+      "label": "camelhide",
+      "description": "Tanned, dried, scraped camel skin. Good at temperature regulation in hot climates.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 2.3,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 2.3,
+        "StuffPower_Armor_Sharp": 0.81,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 16,
+        "StuffPower_Insulation_Heat": 24
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.05,
+        "statFactors": {
+          "MaxHitPoints": 1.3,
+          "Beauty": 1.3
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          204,
+          180,
+          150
+        ]
+      }
+    },
+    "Leather_Chinchilla": {
+      "defName": "Leather_Chinchilla",
+      "label": "chinchilla fur",
+      "description": "Tanned, dried, scraped chinchilla skin. Known as an extremely luxurious and insulating fur, it is exceptionally valuable.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 6.5,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 6.5,
+        "StuffPower_Armor_Sharp": 0.67,
+        "StuffPower_Armor_Blunt": 0.14,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 30,
+        "StuffPower_Insulation_Heat": 16
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.025,
+        "statFactors": {
+          "MaxHitPoints": 1.0,
+          "Beauty": 3.6
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          178,
+          170,
+          158
+        ]
+      }
+    },
+    "Leather_Dog": {
+      "defName": "Leather_Dog",
+      "label": "dog leather",
+      "description": "Tanned, dried, scraped skin. A good traditional material for making clothes and bags.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 2.0,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 2.0,
+        "StuffPower_Armor_Sharp": 0.81,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 14,
+        "StuffPower_Insulation_Heat": 16
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.075,
+        "statFactors": {
+          "MaxHitPoints": 1.3
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          209,
+          168,
+          39
+        ]
+      }
+    },
+    "Leather_Elephant": {
+      "defName": "Leather_Elephant",
+      "label": "elephant leather",
+      "description": "Tanned, dried, scraped elephant skin. While quite tough, it is a poor insulator.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 3.0,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 3.0,
+        "StuffPower_Armor_Sharp": 1.12,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 14,
+        "StuffPower_Insulation_Heat": 12
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.025,
+        "statFactors": {
+          "MaxHitPoints": 1.5,
+          "Beauty": 1.6
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          130,
+          126,
+          119
+        ]
+      }
+    },
+    "Leather_Fox": {
+      "defName": "Leather_Fox",
+      "label": "foxfur",
+      "description": "The pelt of a fox. It protects well from the cold and is quite luxurious, fetching a high price.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 3.5,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 3.5,
+        "StuffPower_Armor_Sharp": 0.81,
+        "StuffPower_Armor_Blunt": 0.21,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 20,
+        "StuffPower_Insulation_Heat": 16
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.075,
+        "statFactors": {
+          "MaxHitPoints": 1.0,
+          "Beauty": 2.0
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          178,
+          100,
+          34
+        ]
+      }
+    },
+    "Leather_GuineaPig": {
+      "defName": "Leather_GuineaPig",
+      "label": "guinea pig fur",
+      "description": "Sheets of guinea pig fur. It is delicate, but luxurious.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 5,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 5,
+        "StuffPower_Armor_Sharp": 0.67,
+        "StuffPower_Armor_Blunt": 0.14,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 38,
+        "StuffPower_Insulation_Heat": 18
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.025,
+        "statFactors": {
+          "MaxHitPoints": 0.6,
+          "Beauty": 2.8
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          179,
+          125,
+          55
+        ]
+      }
+    },
+    "Leather_Heavy": {
+      "defName": "Leather_Heavy",
+      "label": "heavy fur",
+      "description": "Thick leather covered in a long, rugged mat of fur. Harvested from a large, hardy animal. This thick skin insulates and protects very well.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 3.3,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 3.3,
+        "StuffPower_Armor_Sharp": 1.24,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 30,
+        "StuffPower_Insulation_Heat": 14
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.025,
+        "statFactors": {
+          "MaxHitPoints": 1.5,
+          "Beauty": 1.85
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          189,
+          161,
+          116
+        ]
+      }
+    },
+    "Leather_Human": {
+      "defName": "Leather_Human",
+      "label": "human leather",
+      "description": "Tanned, dried, scraped human skin. Most people find this material horrifying. Some find it fascinating. While a decent leather, it neither protects nor insulates particularly well.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 4.2,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 4.2,
+        "StuffPower_Armor_Sharp": 0.64,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 12,
+        "StuffPower_Insulation_Heat": 12
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.0025,
+        "statFactors": {
+          "MaxHitPoints": 1.3
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          211,
+          194,
+          143
+        ]
+      }
+    },
+    "Leather_Light": {
+      "defName": "Leather_Light",
+      "label": "lightleather",
+      "description": "Lightweight, thin leather. Probably harvested from a small animal. Not as protective as thicker leathers.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.9,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 1.9,
+        "StuffPower_Armor_Sharp": 0.54,
+        "StuffPower_Armor_Blunt": 0.14,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 12,
+        "StuffPower_Insulation_Heat": 12
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.25,
+        "statFactors": {
+          "MaxHitPoints": 1.0
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          140,
+          85,
+          36
+        ]
+      }
+    },
+    "Leather_Lizard": {
+      "defName": "Leather_Lizard",
+      "label": "lizardskin",
+      "description": "The tanned skin of a cold-blooded reptile. Lizardskin is reasonably tough, but does not insulate well at all.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 2.1,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 2.1,
+        "StuffPower_Armor_Sharp": 0.81,
+        "StuffPower_Armor_Blunt": 0.27,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 12,
+        "StuffPower_Insulation_Heat": 12
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.075,
+        "statFactors": {
+          "MaxHitPoints": 1.0,
+          "Beauty": 1.2
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          101,
+          116,
+          58
+        ]
+      }
+    },
+    "Leather_Panthera": {
+      "defName": "Leather_Panthera",
+      "label": "panthera fur",
+      "description": "A soft furry pelt harvested from a big cat. It is difficult to pierce and insulates well against heat.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 3.0,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 3.0,
+        "StuffPower_Armor_Sharp": 0.93,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 16,
+        "StuffPower_Insulation_Heat": 24
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.075,
+        "statFactors": {
+          "MaxHitPoints": 1.3,
+          "Beauty": 1.7
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          60,
+          60,
+          60
+        ]
+      }
+    },
+    "Leather_Patch": {
+      "defName": "Leather_Patch",
+      "label": "patchleather",
+      "description": "A weak textile created by cutting up and sewing together various types of leathers. Regardless of what kind of leather is used to create it, patchleather's irregular seams make it less tough and less insulating than any intact leather.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.5,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 1.5,
+        "StuffPower_Armor_Sharp": 0.45,
+        "StuffPower_Armor_Blunt": 0.19,
+        "StuffPower_Armor_Heat": 0.9,
+        "StuffPower_Insulation_Cold": 9,
+        "StuffPower_Insulation_Heat": 9
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.075,
+        "statFactors": {
+          "MaxHitPoints": 1.0
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          90,
+          75,
+          60
+        ]
+      }
+    },
+    "Leather_Pig": {
+      "defName": "Leather_Pig",
+      "label": "pigskin",
+      "description": "Tanned, dried, scraped pig skin. While a decent leather, it neither protects nor insulates particularly well.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.9,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 1.9,
+        "StuffPower_Armor_Sharp": 0.64,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 12,
+        "StuffPower_Insulation_Heat": 12
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.05,
+        "statFactors": {
+          "MaxHitPoints": 1.3
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          174,
+          150,
+          126
+        ]
+      }
+    },
+    "Leather_Plain": {
+      "defName": "Leather_Plain",
+      "label": "plainleather",
+      "description": "Tanned, dried, scraped skin. A good traditional material for making clothes and bags.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 2.1,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 2.1,
+        "StuffPower_Armor_Sharp": 0.81,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 16,
+        "StuffPower_Insulation_Heat": 16
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.2,
+        "statFactors": {
+          "MaxHitPoints": 1.3
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          162,
+          106,
+          57
+        ]
+      }
+    },
+    "Leather_Rhinoceros": {
+      "defName": "Leather_Rhinoceros",
+      "label": "rhinoceros leather",
+      "description": "Tanned, dried, scraped rhinoceros skin. It is exceptionally durable in combat, but provides little protection from weather.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 4.2,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 4.2,
+        "StuffPower_Armor_Sharp": 1.29,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 14,
+        "StuffPower_Insulation_Heat": 14
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.025,
+        "statFactors": {
+          "MaxHitPoints": 1.5,
+          "Beauty": 2.4
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          150,
+          150,
+          150
+        ]
+      }
+    },
+    "Leather_Thrumbo": {
+      "defName": "Leather_Thrumbo",
+      "label": "thrumbofur",
+      "description": "Furry pelt of a thrumbo. Luxurious and extraordinarily durable. Used for the highest-quality crafts for its insulation and strength.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 14.0,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 14.0,
+        "StuffPower_Armor_Sharp": 2.08,
+        "StuffPower_Armor_Blunt": 0.36,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 34,
+        "StuffPower_Insulation_Heat": 22
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.0025,
+        "statFactors": {
+          "MaxHitPoints": 2.0,
+          "Beauty": 8
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          233,
+          233,
+          233
+        ]
+      }
+    },
+    "Leather_Wolf": {
+      "defName": "Leather_Wolf",
+      "label": "wolfskin",
+      "description": "A soft furry pelt harvested from a wolf-like creature. It is difficult to pierce and insulates well against cold.",
+      "category": "Item",
+      "thingCategories": [
+        "Leathers"
+      ],
+      "stackLimit": 75,
+      "marketValue": 3.0,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 2,
+        "Mass": 0.03,
+        "Flammability": 1,
+        "MarketValue": 3.0,
+        "StuffPower_Armor_Sharp": 1.02,
+        "StuffPower_Armor_Blunt": 0.24,
+        "StuffPower_Armor_Heat": 1.5,
+        "StuffPower_Insulation_Cold": 24,
+        "StuffPower_Insulation_Heat": 16
+      },
+      "stuffProps": {
+        "categories": [
+          "Leathery"
+        ],
+        "commonality": 0.075,
+        "statFactors": {
+          "MaxHitPoints": 1.3,
+          "Beauty": 1.7
+        },
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          115,
+          110,
+          100
+        ]
+      }
+    },
+    "Liver": {
+      "defName": "Liver",
+      "label": "liver",
+      "description": "A biological human liver. Plays an important role in metabolism.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsNatural"
+      ],
+      "marketValue": 1200,
+      "mass": 2,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 4.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 4.0,
+        "Mass": 2,
+        "MarketValue": 1200
+      }
+    },
+    "Luciferium": {
+      "defName": "Luciferium",
+      "label": "luciferium",
+      "description": "A concoction of mechanites that dramatically improve the body's functioning in all respects. Over time, it can even heal old scarred-over wounds or brain damage, though it cannot regenerate lost limbs. Unfortunately, without the moderating effects of regular doses every five or six days, the mechanites lose cohesion, causing continuous berserk rages and, eventually, death.\\n\\nAfter the first dose, there is no way to get the mechanites out, ever.\\n\\nOn the urbworlds, they call Luciferium the 'Devil's Bargain'. Many have been forced to kill friends when no more of the seductive red pills could be found.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 70,
+      "mass": 0.01,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 2,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -4,
+        "MarketValue": 70,
+        "Mass": 0.01
+      },
+      "ingestible": {
+        "preferability": "NeverForNutrition",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 0,
+        "foodType": "Processed",
+        "baseIngestTicks": 100,
+        "ingestSound": "Ingest_Pill",
+        "ingestHoldUsesTable": false,
+        "ingestCommandString": "Take {0}",
+        "ingestReportString": "Taking {0}.",
+        "drugCategory": "Medical",
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "LuciferiumHigh",
+            "severity": 1.0,
+            "doToGeneratedPawnIfAddicted": true
+          }
+        ]
+      }
+    },
+    "Lung": {
+      "defName": "Lung",
+      "label": "lung",
+      "description": "A biological human lung. A pair of these form the core of the human respiratory system.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsNatural"
+      ],
+      "marketValue": 1000,
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 4.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 4.0,
+        "Mass": 1,
+        "MarketValue": 1000
+      }
+    },
+    "MealFine": {
+      "defName": "MealFine",
+      "label": "fine meal",
+      "description": "A complex dish assembled with care from a variety of ingredients.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 20,
+      "mass": 0.44,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 10,
+      "nutrition": 0.9,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.44,
+        "DeteriorationRate": 10,
+        "MarketValue": 20,
+        "WorkToMake": 450,
+        "Nutrition": 0.9
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": 16,
+        "preferability": "MealFine",
+        "tasteThought": "AteFineMeal",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "optimalityOffsetFeedingAnimals": -75
+      }
+    },
+    "MealFine_Meat": {
+      "defName": "MealFine_Meat",
+      "label": "carnivore fine meal",
+      "description": "A complex dish assembled with care from meat ingredients.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 20,
+      "mass": 0.44,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 10,
+      "nutrition": 0.9,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.44,
+        "DeteriorationRate": 10,
+        "MarketValue": 20,
+        "WorkToMake": 450,
+        "Nutrition": 0.9
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": 16,
+        "preferability": "MealFine",
+        "tasteThought": "AteFineMeal",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "optimalityOffsetFeedingAnimals": -75
+      }
+    },
+    "MealFine_Veg": {
+      "defName": "MealFine_Veg",
+      "label": "vegetarian fine meal",
+      "description": "A complex dish assembled with care from vegetarian ingredients.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 20,
+      "mass": 0.44,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 10,
+      "nutrition": 0.9,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.44,
+        "DeteriorationRate": 10,
+        "MarketValue": 20,
+        "WorkToMake": 450,
+        "Nutrition": 0.9
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": 16,
+        "preferability": "MealFine",
+        "tasteThought": "AteFineMeal",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "optimalityOffsetFeedingAnimals": -75
+      }
+    },
+    "MealLavish": {
+      "defName": "MealLavish",
+      "label": "lavish meal",
+      "description": "A masterpiece of the culinary arts, this meal nourishes the body, mind, and soul.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 40,
+      "mass": 0.44,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 10,
+      "nutrition": 1,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.44,
+        "DeteriorationRate": 10,
+        "MarketValue": 40,
+        "WorkToMake": 800,
+        "Nutrition": 1
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": 16,
+        "preferability": "MealLavish",
+        "tasteThought": "AteLavishMeal",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "optimalityOffsetFeedingAnimals": -100
+      }
+    },
+    "MealLavish_Meat": {
+      "defName": "MealLavish_Meat",
+      "label": "carnivore lavish meal",
+      "description": "A masterpiece of the culinary arts, this meal nourishes the body, mind, and soul.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 40,
+      "mass": 0.44,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 10,
+      "nutrition": 1,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.44,
+        "DeteriorationRate": 10,
+        "MarketValue": 40,
+        "WorkToMake": 800,
+        "Nutrition": 1
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": 16,
+        "preferability": "MealLavish",
+        "tasteThought": "AteLavishMeal",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "optimalityOffsetFeedingAnimals": -100
+      }
+    },
+    "MealLavish_Veg": {
+      "defName": "MealLavish_Veg",
+      "label": "vegetarian lavish meal",
+      "description": "A masterpiece of the culinary arts, this meal nourishes the body, mind, and soul.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 40,
+      "mass": 0.44,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 10,
+      "nutrition": 1,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.44,
+        "DeteriorationRate": 10,
+        "MarketValue": 40,
+        "WorkToMake": 800,
+        "Nutrition": 1
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": 16,
+        "preferability": "MealLavish",
+        "tasteThought": "AteLavishMeal",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "optimalityOffsetFeedingAnimals": -100
+      }
+    },
+    "MealNutrientPaste": {
+      "defName": "MealNutrientPaste",
+      "label": "nutrient paste meal",
+      "description": "A synthetic mixture of protein, carbohydrates, and vitamins, amino acids and minerals. Everything the body needs, and absolutely disgusting.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 10,
+      "mass": 0.44,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 10,
+      "nutrition": 0.9,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.44,
+        "DeteriorationRate": 10,
+        "MarketValue": 10,
+        "Nutrition": 0.9
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": 16,
+        "optimalityOffsetFeedingAnimals": -25,
+        "preferability": "MealAwful",
+        "ateEvent": "AteNutrientPaste",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat"
+      }
+    },
+    "MealSimple": {
+      "defName": "MealSimple",
+      "label": "simple meal",
+      "description": "A simple meal quickly cooked from one main ingredient.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 15,
+      "mass": 0.44,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 10,
+      "nutrition": 0.9,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.44,
+        "DeteriorationRate": 10,
+        "MarketValue": 15,
+        "WorkToMake": 300,
+        "Nutrition": 0.9
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": 16,
+        "preferability": "MealSimple",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "optimalityOffsetFeedingAnimals": -25
+      }
+    },
+    "MealSurvivalPack": {
+      "defName": "MealSurvivalPack",
+      "label": "packaged survival meal",
+      "description": "A high-quality packaged meal, manufactured for use in survival situations. While it never rots, it can still deteriorate if left outside. Great for traveling.",
+      "category": "Item",
+      "thingCategories": [
+        "FoodMeals"
+      ],
+      "stackLimit": 10,
+      "marketValue": 24,
+      "mass": 0.3,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 0.25,
+      "nutrition": 0.9,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "Beauty": 0,
+        "Mass": 0.3,
+        "DeteriorationRate": 0.25,
+        "MarketValue": 24,
+        "WorkToMake": 450,
+        "Nutrition": 0.9
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "optimalityOffsetHumanlikes": -5,
+        "optimalityOffsetFeedingAnimals": -100,
+        "preferability": "MealSimple",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat"
+      }
+    },
+    "MechSerumHealer": {
+      "defName": "MechSerumHealer",
+      "label": "healer mech serum",
+      "description": "A one-use super-dose of mechanites tuned to heal health conditions. The mechanites will target and heal the single worst health condition affecting someone at any given time. Works even on health conditions that would otherwise be incurable. The mechanites can even transmute themselves into organic matter, forming new limbs or organs as needed.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 10,
+      "marketValue": 1300,
+      "mass": 0.2,
+      "maxHitPoints": 80,
+      "flammability": 0.2,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 80,
+        "Mass": 0.2,
+        "DeteriorationRate": 2.0,
+        "Flammability": 0.2,
+        "MarketValue": 1300
+      }
+    },
+    "MechSerumResurrector": {
+      "defName": "MechSerumResurrector",
+      "label": "resurrector mech serum",
+      "description": "A one-use super-dose of mechanites tuned to resurrect the dead. Administered to a corpse, mechanites repair broken-down tissues and kickstart the body back to life. Unfortunately, the resurrected sometimes come back with brain damage, blindness, or progressive psychosis. Outcomes are better when the mechanites are administered to a fresher body. If a body is preserved, it can even be resurrected long after death.\\n\\nThe resurrected also experience limited retrograde amnesia, forgetting some recent memories and social interactions.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 10,
+      "marketValue": 1700,
+      "mass": 0.2,
+      "maxHitPoints": 80,
+      "flammability": 0.2,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 80,
+        "Mass": 0.2,
+        "DeteriorationRate": 2.0,
+        "Flammability": 0.2,
+        "MarketValue": 1700
+      }
+    },
+    "MedicineHerbal": {
+      "defName": "MedicineHerbal",
+      "label": "herbal medicine",
+      "description": "A pack of herbal concoctions extracted from the healroot plant. It is less potent than industrial pharmaceuticals, but much better than nothing.",
+      "category": "Item",
+      "thingCategories": [
+        "Medicine"
+      ],
+      "stackLimit": 25,
+      "marketValue": 10,
+      "mass": 0.35,
+      "maxHitPoints": 60,
+      "flammability": 1.3,
+      "deteriorationRate": 6,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 10,
+        "Mass": 0.35,
+        "Flammability": 1.3,
+        "MedicalPotency": 0.6,
+        "MedicalQualityMax": 0.7,
+        "DeteriorationRate": 6
+      }
+    },
+    "MedicineIndustrial": {
+      "defName": "MedicineIndustrial",
+      "label": "medicine",
+      "description": "A kit of industrial-era medical equipment. It contains basic drugs, tools for suturing and bone setting, diagnostic devices, and various pads and fluids.",
+      "category": "Item",
+      "thingCategories": [
+        "Medicine"
+      ],
+      "stackLimit": 25,
+      "marketValue": 18,
+      "mass": 0.5,
+      "maxHitPoints": 60,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 18,
+        "Mass": 0.5,
+        "Flammability": 0.7,
+        "MedicalPotency": 1.0,
+        "MedicalQualityMax": 1.0,
+        "DeteriorationRate": 2,
+        "WorkToMake": 700
+      },
+      "costList": {
+        "MedicineHerbal": 1,
+        "Neutroamine": 1,
+        "Cloth": 3
+      },
+      "recipeMaker": {
+        "workSpeedStat": "DrugSynthesisSpeed",
+        "workSkill": "Intellectual",
+        "recipeUsers": [
+          "DrugLab"
+        ],
+        "researchPrerequisite": "MedicineProduction",
+        "skillRequirements": {
+          "Crafting": 4,
+          "Intellectual": 4
+        },
+        "bulkRecipeCount": 4,
+        "displayPriority": 2000
+      }
+    },
+    "MedicineUltratech": {
+      "defName": "MedicineUltratech",
+      "label": "glitterworld medicine",
+      "description": "A kit of advanced ultra-tech medical supplies, probably manufactured on a distant glitterworld. It contains advanced polymorphic drugs, nanite diagnostic and healing assisters, a mini-imager, and various multi-use tools.",
+      "category": "Item",
+      "thingCategories": [
+        "Medicine"
+      ],
+      "stackLimit": 25,
+      "marketValue": 50,
+      "mass": 0.5,
+      "maxHitPoints": 60,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 50,
+        "Mass": 0.5,
+        "Flammability": 0.7,
+        "MedicalPotency": 1.6,
+        "MedicalQualityMax": 1.3,
+        "DeteriorationRate": 2.0
+      }
+    },
+    "Milk": {
+      "defName": "Milk",
+      "label": "milk",
+      "description": "Milk from an animal.",
+      "category": "Item",
+      "thingCategories": [
+        "AnimalProductRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.9,
+      "mass": 0.045,
+      "maxHitPoints": 60,
+      "flammability": 0.2,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 0.2,
+        "DeteriorationRate": 6,
+        "Mass": 0.045,
+        "MarketValue": 1.9,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02
+      },
+      "ingestible": {
+        "preferability": "RawTasty",
+        "foodType": "AnimalProduct, Fluid",
+        "babiesCanIngest": true
+      }
+    },
+    "MinifiedThing": {
+      "defName": "MinifiedThing",
+      "label": "minified thing",
+      "category": "Item"
+    },
+    "MinifiedThingRealtimeDraw": {
+      "defName": "MinifiedThingRealtimeDraw",
+      "label": "minified thing",
+      "category": "Item"
+    },
+    "MinifiedTree": {
+      "defName": "MinifiedTree",
+      "label": "minified tree",
+      "category": "Item"
+    },
+    "Neutroamine": {
+      "defName": "Neutroamine",
+      "label": "neutroamine",
+      "description": "A synthetic precursor chemical. While it is useless on its own, many drugs require neutroamine as an ingredient.",
+      "category": "Item",
+      "thingCategories": [
+        "Manufactured"
+      ],
+      "stackLimit": 150,
+      "marketValue": 6,
+      "mass": 0.02,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 1.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 50,
+        "MarketValue": 6,
+        "Mass": 0.02,
+        "Flammability": 0.7,
+        "DeteriorationRate": 1.0
+      }
+    },
+    "Novel": {
+      "defName": "Novel",
+      "label": "novel",
+      "description": "A book containing fictional or true stories for the pleasure and edification of the reader.",
+      "category": "Item",
+      "thingCategories": [
+        "Books"
+      ],
+      "stackLimit": 1,
+      "marketValue": 160,
+      "mass": 0.5,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 5,
+      "statBases": {
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 5,
+        "Mass": 0.5,
+        "Flammability": 1,
+        "Beauty": 1,
+        "MarketValue": 160
+      }
+    },
+    "Painstopper": {
+      "defName": "Painstopper",
+      "label": "painstopper",
+      "description": "A brain implant which inhibits nociception, or pain sensation. While it does allow the user to accomplish more, it turns out pain has a purpose. When you don't feel it, you can get hurt really bad really easily.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsProsthetic"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 1,
+        "WorkToMake": 15000
+      },
+      "costList": {
+        "Steel": 20,
+        "ComponentIndustrial": 4
+      },
+      "recipeMaker": {
+        "displayPriority": 600
+      }
+    },
+    "Pemmican": {
+      "defName": "Pemmican",
+      "label": "pemmican",
+      "description": "A preserved mashed mixture of fat and plant food. Tastes bland, but not offensive. It lasts a very long time without refrigeration. Great for traveling.",
+      "category": "Item",
+      "thingCategories": [
+        "Foods"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.4,
+      "mass": 0.018,
+      "maxHitPoints": 60,
+      "flammability": 0.6,
+      "deteriorationRate": 2,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 0.6,
+        "DeteriorationRate": 2,
+        "Mass": 0.018,
+        "MarketValue": 1.4,
+        "WorkToMake": 700,
+        "Nutrition": 0.05
+      },
+      "ingestible": {
+        "foodType": "Meal",
+        "preferability": "MealSimple",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "Meal_Eat",
+        "optimalityOffsetHumanlikes": 6
+      }
+    },
+    "Penoxycyline": {
+      "defName": "Penoxycyline",
+      "label": "penoxycyline",
+      "description": "A drug for preventing infections before they take hold. Blocks malaria, sleeping sickness, plague. Must be taken every five days to remain effective.\\n\\nThis drug only prevents new infections. It does not cure existing infections - even those that are not yet discovered.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 18,
+      "mass": 0.005,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "DeteriorationRate": 2,
+        "Beauty": -4,
+        "WorkToMake": 600,
+        "MarketValue": 18,
+        "Mass": 0.005
+      },
+      "ingestible": {
+        "preferability": "NeverForNutrition",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 0,
+        "foodType": "Processed",
+        "baseIngestTicks": 100,
+        "ingestSound": "Ingest_Pill",
+        "ingestHoldUsesTable": false,
+        "ingestCommandString": "Take {0}",
+        "ingestReportString": "Taking {0}.",
+        "drugCategory": "Medical",
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "PenoxycylineHigh",
+            "severity": 1.0
+          }
+        ]
+      },
+      "costList": {
+        "Neutroamine": 2
+      },
+      "recipeMaker": {
+        "workSpeedStat": "DrugSynthesisSpeed",
+        "workSkill": "Intellectual",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_CookMeal",
+        "bulkRecipeCount": 4,
+        "researchPrerequisite": "PenoxycylineProduction",
+        "recipeUsers": [
+          "DrugLab"
+        ],
+        "displayPriority": 2100
+      }
+    },
+    "Plasteel": {
+      "defName": "Plasteel",
+      "label": "plasteel",
+      "description": "Advanced spacer tech structural material. Plasteel is extremely strong due to its unique molecular structure.",
+      "category": "Item",
+      "thingCategories": [
+        "ResourcesRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 9,
+      "mass": 0.25,
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 9,
+        "Mass": 0.25,
+        "StuffPower_Armor_Sharp": 1.14,
+        "StuffPower_Armor_Blunt": 0.55,
+        "StuffPower_Armor_Heat": 0.65,
+        "StuffPower_Insulation_Cold": 3,
+        "StuffPower_Insulation_Heat": 0,
+        "SharpDamageMultiplier": 1.1,
+        "BluntDamageMultiplier": 0.9
+      },
+      "stuffProps": {
+        "categories": [
+          "Metallic"
+        ],
+        "appearance": "Metal",
+        "commonality": 0.05,
+        "constructEffect": "ConstructMetal",
+        "isAirtight": true,
+        "color": [
+          160,
+          178,
+          181
+        ],
+        "soundImpactBullet": "BulletImpact_Metal",
+        "soundMeleeHitSharp": "MeleeHit_Metal_Sharp",
+        "soundMeleeHitBlunt": "MeleeHit_Metal_Blunt",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Metal",
+        "statFactors": {
+          "MaxHitPoints": 2.8,
+          "Beauty": 1,
+          "Flammability": 0,
+          "WorkToMake": 2.2,
+          "WorkToBuild": 2.2,
+          "MeleeWeapon_CooldownMultiplier": 0.8
+        }
+      }
+    },
+    "PowerClaw": {
+      "defName": "PowerClaw",
+      "label": "power claw",
+      "description": "A combat-oriented hand replacement consisting of a mechanical hand with a hooked claw on each finger. It cuts deep, and it is strong enough to crush a skull like a hand crushes an egg. The claws can be retracted, making it as useful as a natural hand for non-combat tasks, however its overall ungainliness slows down movement slightly.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsProsthetic"
+      ],
+      "mass": 4,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 4,
+        "WorkToMake": 15000
+      },
+      "costList": {
+        "Steel": 40,
+        "ComponentIndustrial": 8
+      },
+      "recipeMaker": {
+        "displayPriority": 600
+      }
+    },
+    "PsychicAnimalPulser": {
+      "defName": "PsychicAnimalPulser",
+      "label": "psychic animal pulser",
+      "description": "A one-use broad-wave psychic effector. The psychic pulse fills lower minds with terrifying imagery, driving all animals in the region into a manhunting rage. Animals currently under your control will not be affected.",
+      "category": "Item",
+      "thingCategories": [
+        "Artifacts"
+      ],
+      "stackLimit": 1,
+      "marketValue": 700,
+      "mass": 0.5,
+      "maxHitPoints": 80,
+      "statBases": {
+        "Beauty": -4,
+        "Mass": 0.5,
+        "MarketValue": 700,
+        "MaxHitPoints": 80
+      }
+    },
+    "PsychicSoothePulser": {
+      "defName": "PsychicSoothePulser",
+      "label": "psychic soothe pulser",
+      "description": "A one-use broad-wave psychic effector. The psychic pulse induces self-satisfying perceptual distortions, giving a temporary mood boost to everyone in the region.",
+      "category": "Item",
+      "thingCategories": [
+        "Artifacts"
+      ],
+      "stackLimit": 1,
+      "marketValue": 600,
+      "mass": 0.5,
+      "maxHitPoints": 80,
+      "statBases": {
+        "Beauty": -4,
+        "Mass": 0.5,
+        "MarketValue": 600,
+        "MaxHitPoints": 80
+      }
+    },
+    "PsychiteTea": {
+      "defName": "PsychiteTea",
+      "label": "psychite tea",
+      "description": "A fragrant tea infused with leaves of the psychoid plant. Drinking it induces a subtle psychite euphoria. This tea is easy to produce at cooking facilities, but can produce psychite addiction if consumed too often.\\n\\nMany tribes use psychoid tea, both as a daily energizer and as part of social and religious rituals.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 10,
+      "mass": 0.05,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Beauty": -4,
+        "WorkToMake": 400,
+        "MarketValue": 10,
+        "Mass": 0.05
+      },
+      "ingestible": {
+        "preferability": "NeverForNutrition",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 8,
+        "foodType": "Fluid, Processed",
+        "joyKind": "Chemical",
+        "joy": 0.4,
+        "baseIngestTicks": 210,
+        "nurseable": true,
+        "drugCategory": "Social",
+        "ingestSound": "Ingest_Drink",
+        "ingestHoldOffsetStanding": {
+          "northDefault": {
+            "offset": [
+              0.18,
+              0,
+              0
+            ]
+          }
+        },
+        "ingestHoldUsesTable": false,
+        "ingestCommandString": "Drink {0}",
+        "ingestReportString": "Drinking {0}.",
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "PsychiteTeaHigh",
+            "severity": 0.75,
+            "toleranceChemical": "Psychite"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_OffsetNeed",
+            "need": "Rest",
+            "offset": 0.1,
+            "toleranceChemical": "Psychite"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "PsychiteTolerance",
+            "toleranceChemical": "Psychite",
+            "severity": 0.03,
+            "divideByBodySize": true,
+            "multiplyByGeneToleranceFactors": true
+          }
+        ]
+      },
+      "costList": {
+        "PsychoidLeaves": 4
+      },
+      "recipeMaker": {
+        "workSpeedStat": "DrugCookingSpeed",
+        "workSkill": "Cooking",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_CookMeal",
+        "bulkRecipeCount": 4,
+        "researchPrerequisite": "PsychoidBrewing",
+        "recipeUsers": [
+          "Campfire",
+          "ElectricStove",
+          "FueledStove"
+        ],
+        "skillRequirements": {
+          "Cooking": 2
+        },
+        "requiredGiverWorkType": "Cooking",
+        "displayPriority": 1460
+      }
+    },
+    "PsychoidLeaves": {
+      "defName": "PsychoidLeaves",
+      "label": "psychoid leaves",
+      "description": "Raw cut leaves of a psychoid plant. Can be refined into various form of the stimulant drug psychite.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantMatter"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.9,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1.3,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.3,
+        "DeteriorationRate": 6,
+        "Mass": 0.03,
+        "Nutrition": 0.05,
+        "MarketValue": 1.9
+      },
+      "ingestible": {
+        "foodType": "Plant",
+        "preferability": "DesperateOnly",
+        "canAutoSelectAsFoodForCaravan": false
+      }
+    },
+    "RawAgave": {
+      "defName": "RawAgave",
+      "label": "agave fruit",
+      "description": "Raw agave fruit.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantFoodRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.1,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.03,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 1.1
+      },
+      "ingestible": {
+        "preferability": "RawBad",
+        "tasteThought": "AteRawFood",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "RawVegetable_Eat",
+        "foodType": "VegetableOrFruit"
+      }
+    },
+    "RawBerries": {
+      "defName": "RawBerries",
+      "label": "berries",
+      "description": "Assorted berries. Nice to eat, even when raw.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantFoodRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.2,
+      "mass": 0.027,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.027,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 1.2
+      },
+      "ingestible": {
+        "preferability": "RawTasty",
+        "tasteThought": null,
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "RawVegetable_Eat",
+        "foodType": "VegetableOrFruit"
+      }
+    },
+    "RawCorn": {
+      "defName": "RawCorn",
+      "label": "corn",
+      "description": "Raw corn.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantFoodRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.1,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.03,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 1.1
+      },
+      "ingestible": {
+        "preferability": "RawBad",
+        "tasteThought": "AteRawFood",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "RawVegetable_Eat",
+        "foodType": "VegetableOrFruit"
+      }
+    },
+    "RawFungus": {
+      "defName": "RawFungus",
+      "label": "raw fungus",
+      "description": "Raw fungus.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantFoodRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.1,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.03,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 1.1
+      },
+      "ingestible": {
+        "preferability": "RawBad",
+        "tasteThought": "AteRawFood",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "RawVegetable_Eat",
+        "foodType": "Fungus"
+      }
+    },
+    "RawHops": {
+      "defName": "RawHops",
+      "label": "hops",
+      "description": "Raw hops. A flavoring and preserving agent that is necessary for making beer.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantMatter"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.3,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.03,
+        "Nutrition": 0.05,
+        "MarketValue": 1.3
+      },
+      "ingestible": {
+        "foodType": "Plant",
+        "preferability": "DesperateOnly",
+        "canAutoSelectAsFoodForCaravan": false
+      }
+    },
+    "RawPotatoes": {
+      "defName": "RawPotatoes",
+      "label": "potatoes",
+      "description": "Raw potatoes.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantFoodRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.1,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.03,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 1.1
+      },
+      "ingestible": {
+        "preferability": "RawBad",
+        "tasteThought": "AteRawFood",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "RawVegetable_Eat",
+        "foodType": "VegetableOrFruit"
+      }
+    },
+    "RawRice": {
+      "defName": "RawRice",
+      "label": "rice",
+      "description": "Raw rice.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantFoodRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.1,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.0,
+        "DeteriorationRate": 6,
+        "Mass": 0.03,
+        "Nutrition": 0.05,
+        "FoodPoisonChanceFixedHuman": 0.02,
+        "MarketValue": 1.1
+      },
+      "ingestible": {
+        "preferability": "RawBad",
+        "tasteThought": "AteRawFood",
+        "ingestEffect": "EatVegetarian",
+        "ingestSound": "RawVegetable_Eat",
+        "foodType": "Seed"
+      }
+    },
+    "ReinforcedBarrel": {
+      "defName": "ReinforcedBarrel",
+      "label": "reinforced barrel",
+      "description": "A large barrel for projectile-based weapons like mortars. In order to hold the high launch pressures, it is specially reinforced and cannot be manufactured at a small scale.",
+      "category": "Item",
+      "thingCategories": [
+        "ItemsMisc"
+      ],
+      "stackLimit": 25,
+      "marketValue": 600,
+      "mass": 10,
+      "maxHitPoints": 75,
+      "flammability": 0.1,
+      "deteriorationRate": 1.0,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 75,
+        "MarketValue": 600,
+        "Mass": 10,
+        "Flammability": 0.1,
+        "DeteriorationRate": 1.0
+      }
+    },
+    "Schematic": {
+      "defName": "Schematic",
+      "label": "schematic",
+      "description": "A book which describes technology and methods for using it. Reading schematics can help unlock new technologies.",
+      "category": "Item",
+      "thingCategories": [
+        "Books"
+      ],
+      "stackLimit": 1,
+      "marketValue": 150,
+      "mass": 0.5,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 5,
+      "statBases": {
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 5,
+        "Mass": 0.5,
+        "Flammability": 1,
+        "Beauty": 1,
+        "MarketValue": 150
+      }
+    },
+    "Shell_AntigrainWarhead": {
+      "defName": "Shell_AntigrainWarhead",
+      "label": "antigrain warhead",
+      "description": "An ultra-tech warhead powered by a grain of antimatter. Usually used by spacecraft or glitterworld war machines, it creates a huge explosion and starts fires around the target. Can be fired from mortars or installed as a trap. Explodes when damaged.",
+      "category": "Item",
+      "thingCategories": [
+        "MortarShells"
+      ],
+      "stackLimit": 25,
+      "marketValue": 1200,
+      "mass": 1.25,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 1.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 1200,
+        "Mass": 1.25,
+        "Flammability": 1.0,
+        "DeteriorationRate": 1.5
+      }
+    },
+    "Shell_EMP": {
+      "defName": "Shell_EMP",
+      "label": "EMP shell",
+      "description": "A shell filled with batteries and antennas, for generating an electromagnetic pulse when detonated. Electromagnetic pulses temporarily disable electrical devices and mechanoids. Can be fired from mortars or installed as a trap. Explodes when damaged.",
+      "category": "Item",
+      "thingCategories": [
+        "MortarShells"
+      ],
+      "stackLimit": 25,
+      "marketValue": 55,
+      "mass": 1.25,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 1.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 55,
+        "Mass": 1.25,
+        "Flammability": 1.0,
+        "DeteriorationRate": 1.5
+      },
+      "costList": {
+        "Steel": 15,
+        "ComponentIndustrial": 2
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_Machining",
+        "workAmount": 800,
+        "targetCountAdjustment": 5,
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 100,
+        "researchPrerequisite": "MicroelectronicsBasics"
+      }
+    },
+    "Shell_Firefoam": {
+      "defName": "Shell_Firefoam",
+      "label": "firefoam shell",
+      "description": "A pressurized shell filled with fire-retardant foam. Can be fired from mortars or installed as a trap. Explodes when damaged.",
+      "category": "Item",
+      "thingCategories": [
+        "MortarShells"
+      ],
+      "stackLimit": 25,
+      "marketValue": 55,
+      "mass": 1.25,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 1.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 55,
+        "Mass": 1.25,
+        "Flammability": 1.0,
+        "DeteriorationRate": 1.5
+      },
+      "costList": {
+        "Steel": 25
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_Machining",
+        "workAmount": 800,
+        "targetCountAdjustment": 5,
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 100,
+        "researchPrerequisite": "Firefoam"
+      }
+    },
+    "Shell_HighExplosive": {
+      "defName": "Shell_HighExplosive",
+      "label": "high-explosive shell",
+      "description": "A shell filled with high explosives. Can be fired from mortars or installed as a trap. Explodes when damaged.",
+      "category": "Item",
+      "thingCategories": [
+        "MortarShells"
+      ],
+      "stackLimit": 25,
+      "marketValue": 55,
+      "mass": 1.25,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 1.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 55,
+        "Mass": 1.25,
+        "Flammability": 1.0,
+        "DeteriorationRate": 1.5
+      },
+      "costList": {
+        "Steel": 15,
+        "Chemfuel": 15
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_Machining",
+        "workAmount": 800,
+        "targetCountAdjustment": 5,
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 100,
+        "researchPrerequisite": "Mortars"
+      }
+    },
+    "Shell_Incendiary": {
+      "defName": "Shell_Incendiary",
+      "label": "incendiary shell",
+      "description": "A shell filled with flammable gel and a small explosive charge. Starts fires when detonated. Can be fired from mortars or installed as a trap. Explodes when damaged.",
+      "category": "Item",
+      "thingCategories": [
+        "MortarShells"
+      ],
+      "stackLimit": 25,
+      "marketValue": 55,
+      "mass": 1.25,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 1.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 55,
+        "Mass": 1.25,
+        "Flammability": 1.0,
+        "DeteriorationRate": 1.5
+      },
+      "costList": {
+        "Steel": 10,
+        "Chemfuel": 20
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_Machining",
+        "workAmount": 800,
+        "targetCountAdjustment": 5,
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 100,
+        "researchPrerequisite": "Mortars"
+      }
+    },
+    "Shell_Smoke": {
+      "defName": "Shell_Smoke",
+      "label": "smoke shell",
+      "description": "A shell that generates a cloud of smoke when detonated, obscuring incoming shots and preventing turrets from locking on. Can be fired from mortars or installed as a trap. Explodes when damaged.",
+      "category": "Item",
+      "thingCategories": [
+        "MortarShells"
+      ],
+      "stackLimit": 25,
+      "marketValue": 55,
+      "mass": 1.25,
+      "maxHitPoints": 60,
+      "flammability": 1.0,
+      "deteriorationRate": 1.5,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "MarketValue": 55,
+        "Mass": 1.25,
+        "Flammability": 1.0,
+        "DeteriorationRate": 1.5
+      },
+      "costList": {
+        "Steel": 25
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_Machining",
+        "workAmount": 800,
+        "targetCountAdjustment": 5,
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 110,
+        "researchPrerequisite": "Mortars"
+      }
+    },
+    "Silver": {
+      "defName": "Silver",
+      "label": "silver",
+      "description": "This metal is mostly used as a commodity currency. It can also be used for making decorations.",
+      "category": "Item",
+      "thingCategories": [
+        "ResourcesRaw"
+      ],
+      "stackLimit": 500,
+      "marketValue": 1,
+      "mass": 0.008,
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 1,
+        "Mass": 0.008,
+        "StuffPower_Armor_Sharp": 0.72,
+        "StuffPower_Armor_Blunt": 0.36,
+        "StuffPower_Armor_Heat": 0.36,
+        "StuffPower_Insulation_Cold": 3,
+        "StuffPower_Insulation_Heat": 0,
+        "SharpDamageMultiplier": 0.85,
+        "BluntDamageMultiplier": 1.0
+      },
+      "stuffProps": {
+        "categories": [
+          "Metallic"
+        ],
+        "appearance": "Metal",
+        "color": [
+          180,
+          173,
+          150
+        ],
+        "commonality": 0.05,
+        "constructEffect": "ConstructMetal",
+        "isAirtight": true,
+        "soundImpactBullet": "BulletImpact_Metal",
+        "soundMeleeHitSharp": "MeleeHit_Metal_Sharp",
+        "soundMeleeHitBlunt": "MeleeHit_Metal_Blunt",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Metal",
+        "statOffsets": {
+          "Beauty": 6
+        },
+        "statFactors": {
+          "MaxHitPoints": 0.7,
+          "Flammability": 0.4,
+          "Beauty": 2
+        }
+      }
+    },
+    "SimpleProstheticArm": {
+      "defName": "SimpleProstheticArm",
+      "label": "prosthetic arm",
+      "description": "An arm prosthesis. While it lacks a neural interface, its complex arrangement of internal joints allows it to mimic natural movement quite convincingly. Still, it is inferior to a real arm.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsProsthetic"
+      ],
+      "mass": 5,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 5,
+        "WorkToMake": 15000
+      },
+      "costList": {
+        "Steel": 40,
+        "ComponentIndustrial": 4
+      },
+      "recipeMaker": {
+        "displayPriority": 600,
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "unfinishedThingDef": "UnfinishedHealthItemProsthetic",
+        "researchPrerequisite": "Prosthetics"
+      }
+    },
+    "SimpleProstheticHeart": {
+      "defName": "SimpleProstheticHeart",
+      "label": "prosthetic heart",
+      "description": "A heart prosthesis. It contains an electric motor that pumps blood smoothly around the body. Users often report feeling tired, but it's better than the alternative.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsProsthetic"
+      ],
+      "mass": 2,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 2,
+        "WorkToMake": 15000
+      },
+      "costList": {
+        "Steel": 25,
+        "ComponentIndustrial": 4
+      },
+      "recipeMaker": {
+        "displayPriority": 600,
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "unfinishedThingDef": "UnfinishedHealthItemProsthetic",
+        "researchPrerequisite": "Prosthetics"
+      }
+    },
+    "SimpleProstheticLeg": {
+      "defName": "SimpleProstheticLeg",
+      "label": "prosthetic leg",
+      "description": "A leg prosthesis. While it lacks a neural interface, its complex arrangement of internal joints allows it to mimic natural movement quite convincingly. Still, it is inferior to a real leg.",
+      "category": "Item",
+      "thingCategories": [
+        "BodyPartsProsthetic"
+      ],
+      "mass": 8,
+      "maxHitPoints": 50,
+      "flammability": 0.7,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.7,
+        "Beauty": -4,
+        "DeteriorationRate": 2.0,
+        "Mass": 8,
+        "WorkToMake": 15000
+      },
+      "costList": {
+        "Steel": 40,
+        "ComponentIndustrial": 4
+      },
+      "recipeMaker": {
+        "displayPriority": 600,
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "unfinishedThingDef": "UnfinishedHealthItemProsthetic",
+        "researchPrerequisite": "Prosthetics"
+      }
+    },
+    "Skull": {
+      "defName": "Skull",
+      "label": "skull",
+      "description": "A human skull.",
+      "category": "Item",
+      "thingCategories": [
+        "ItemsMisc"
+      ],
+      "stackLimit": 25,
+      "marketValue": 5,
+      "mass": 1.5,
+      "maxHitPoints": 100,
+      "deteriorationRate": 1,
+      "statBases": {
+        "Beauty": -4,
+        "Mass": 1.5,
+        "MaxHitPoints": 100,
+        "MarketValue": 5,
+        "DeteriorationRate": 1
+      }
+    },
+    "SmokeleafJoint": {
+      "defName": "SmokeleafJoint",
+      "label": "smokeleaf joint",
+      "description": "Smokeleaf leaves prepared in small rolls for smoking. The drug improves mood, but also increases appetite, reduces focus and slows movement. Smokeleaf use can produce a dependency.\\n\\nJoints can be produced at a crafting spot without equipment, and are a fixture in many traditional low-industriousness cultures.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 11,
+      "mass": 0.05,
+      "maxHitPoints": 50,
+      "flammability": 1.3,
+      "deteriorationRate": 6,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.3,
+        "DeteriorationRate": 6,
+        "Beauty": -4,
+        "WorkToMake": 450,
+        "MarketValue": 11,
+        "Mass": 0.05
+      },
+      "ingestible": {
+        "preferability": "NeverForNutrition",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 8,
+        "foodType": "Plant, Processed",
+        "joyKind": "Chemical",
+        "joy": 0.8,
+        "baseIngestTicks": 720,
+        "nurseable": true,
+        "drugCategory": "Social",
+        "ingestSound": "Ingest_Smoke",
+        "ingestEffect": "Smoke_Joint",
+        "ingestEffectEat": "EatVegetarian",
+        "ingestHoldOffsetStanding": {
+          "northDefault": {
+            "offset": [
+              0.27,
+              0,
+              0.08
+            ],
+            "behind": true
+          },
+          "east": {
+            "offset": [
+              0.45,
+              0,
+              0.08
+            ]
+          },
+          "south": {
+            "offset": [
+              0.27,
+              0,
+              0.08
+            ]
+          },
+          "west": {
+            "offset": [
+              -0.5,
+              0,
+              0.08
+            ],
+            "flip": true
+          }
+        },
+        "ingestHoldUsesTable": false,
+        "ingestCommandString": "Smoke {0}",
+        "ingestReportString": "Smoking {0}.",
+        "ingestReportStringEat": "Consuming {0}.",
+        "useEatingSpeedStat": false,
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "SmokeleafHigh",
+            "severity": 0.5,
+            "toleranceChemical": "Smokeleaf"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_OffsetNeed",
+            "need": "Rest",
+            "offset": -0.1
+          },
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "SmokeleafTolerance",
+            "toleranceChemical": "Smokeleaf",
+            "severity": 0.03,
+            "divideByBodySize": true,
+            "multiplyByGeneToleranceFactors": true
+          }
+        ]
+      },
+      "costList": {
+        "SmokeleafLeaves": 4
+      },
+      "recipeMaker": {
+        "workSpeedStat": "DrugCookingSpeed",
+        "workSkill": "Cooking",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_CookMeal",
+        "bulkRecipeCount": 4,
+        "recipeUsers": [
+          "CraftingSpot",
+          "DrugLab"
+        ],
+        "displayPriority": 1400
+      }
+    },
+    "SmokeleafLeaves": {
+      "defName": "SmokeleafLeaves",
+      "label": "smokeleaf leaves",
+      "description": "Raw cut leaves of a smokeleaf plant. Can be rolled into smokeable joints at a crafting spot.",
+      "category": "Item",
+      "thingCategories": [
+        "PlantMatter"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.6,
+      "mass": 0.03,
+      "maxHitPoints": 60,
+      "flammability": 1.3,
+      "deteriorationRate": 6,
+      "nutrition": 0.05,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 60,
+        "Flammability": 1.3,
+        "DeteriorationRate": 6,
+        "Mass": 0.03,
+        "Nutrition": 0.05,
+        "MarketValue": 1.6
+      },
+      "ingestible": {
+        "foodType": "Plant",
+        "preferability": "DesperateOnly",
+        "canAutoSelectAsFoodForCaravan": false
+      }
+    },
+    "Steel": {
+      "defName": "Steel",
+      "label": "steel",
+      "description": "An iron-carbon metal alloy used for building a huge variety of structures, weapons, and machines.",
+      "category": "Item",
+      "thingCategories": [
+        "ResourcesRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 1.9,
+      "mass": 0.5,
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 1.9,
+        "Mass": 0.5,
+        "StuffPower_Armor_Sharp": 0.9,
+        "StuffPower_Armor_Blunt": 0.45,
+        "StuffPower_Armor_Heat": 0.6,
+        "StuffPower_Insulation_Cold": 3,
+        "StuffPower_Insulation_Heat": 0,
+        "SharpDamageMultiplier": 1,
+        "BluntDamageMultiplier": 1
+      },
+      "stuffProps": {
+        "categories": [
+          "Metallic"
+        ],
+        "appearance": "Metal",
+        "commonality": 1.0,
+        "constructEffect": "ConstructMetal",
+        "isAirtight": true,
+        "color": [
+          105,
+          105,
+          105
+        ],
+        "soundImpactBullet": "BulletImpact_Metal",
+        "soundMeleeHitSharp": "MeleeHit_Metal_Sharp",
+        "soundMeleeHitBlunt": "MeleeHit_Metal_Blunt",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Metal",
+        "statFactors": {
+          "MaxHitPoints": 1,
+          "Beauty": 1,
+          "Flammability": 0.4
+        },
+        "canSuggestUseDefaultStuff": true
+      }
+    },
+    "Synthread": {
+      "defName": "Synthread",
+      "label": "synthread",
+      "description": "Spacer-tech synthetic fabric designed for making ordinary clothes. It is soft, light, strong, and insulates well.",
+      "category": "Item",
+      "thingCategories": [
+        "Textiles"
+      ],
+      "stackLimit": 75,
+      "marketValue": 4,
+      "mass": 0.025,
+      "maxHitPoints": 150,
+      "flammability": 0.7,
+      "deteriorationRate": 3,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 150,
+        "MarketValue": 4,
+        "Mass": 0.025,
+        "Flammability": 0.7,
+        "DeteriorationRate": 3,
+        "StuffPower_Armor_Sharp": 0.94,
+        "StuffPower_Armor_Blunt": 0.26,
+        "StuffPower_Armor_Heat": 0.9,
+        "StuffPower_Insulation_Cold": 22,
+        "StuffPower_Insulation_Heat": 22
+      },
+      "stuffProps": {
+        "categories": [
+          "Fabric"
+        ],
+        "commonality": 0.15,
+        "color": [
+          174,
+          219,
+          228
+        ],
+        "statFactors": {
+          "Flammability": 0.7,
+          "MaxHitPoints": 1.3,
+          "Beauty": 2.3
+        }
+      }
+    },
+    "TechprofSubpersonaCore": {
+      "defName": "TechprofSubpersonaCore",
+      "label": "techprof subpersona core",
+      "description": "A small AI core housing a low-grade subpersona specialized in teaching technology. When used, the AI will teach you the technology you're currently researching, instantly and for free. Can only be used once.",
+      "category": "Item",
+      "thingCategories": [
+        "ItemsMisc"
+      ],
+      "stackLimit": 1,
+      "marketValue": 1000,
+      "mass": 2.0,
+      "maxHitPoints": 100,
+      "flammability": 0.2,
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 1000,
+        "MaxHitPoints": 100,
+        "Mass": 2.0,
+        "Flammability": 0.2
+      }
+    },
+    "TextBook": {
+      "defName": "TextBook",
+      "label": "textbook",
+      "description": "A book which focuses on teaching skills.",
+      "category": "Item",
+      "thingCategories": [
+        "Books"
+      ],
+      "stackLimit": 1,
+      "marketValue": 160,
+      "mass": 0.5,
+      "maxHitPoints": 60,
+      "flammability": 1,
+      "deteriorationRate": 5,
+      "statBases": {
+        "MaxHitPoints": 60,
+        "DeteriorationRate": 5,
+        "Mass": 0.5,
+        "Flammability": 1,
+        "Beauty": 1,
+        "MarketValue": 160
+      }
+    },
+    "UnfinishedApparel": {
+      "defName": "UnfinishedApparel",
+      "label": "unfinished apparel",
+      "description": "An unfinished piece of an apparel.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1
+      }
+    },
+    "UnfinishedArmor": {
+      "defName": "UnfinishedArmor",
+      "label": "unfinished simple armor",
+      "description": "An unfinished piece of simple armor.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1
+      }
+    },
+    "UnfinishedBelt": {
+      "defName": "UnfinishedBelt",
+      "label": "unfinished belt",
+      "description": "An unfinished piece of a belt.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.5,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1,
+        "Flammability": 0.5
+      }
+    },
+    "UnfinishedComponent": {
+      "defName": "UnfinishedComponent",
+      "label": "unfinished component",
+      "description": "An unfinished component.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.5,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1,
+        "Flammability": 0.5
+      }
+    },
+    "UnfinishedGun": {
+      "defName": "UnfinishedGun",
+      "label": "unfinished gun",
+      "description": "An unfinished gun of some kind.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.5,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1,
+        "Flammability": 0.5
+      }
+    },
+    "UnfinishedHealthItemBionic": {
+      "defName": "UnfinishedHealthItemBionic",
+      "label": "unfinished bionic",
+      "description": "An unfinished bionic.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.5,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1,
+        "Flammability": 0.5
+      }
+    },
+    "UnfinishedHealthItemProsthetic": {
+      "defName": "UnfinishedHealthItemProsthetic",
+      "label": "unfinished prosthetic",
+      "description": "An unfinished prosthetic.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.5,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1,
+        "Flammability": 0.5
+      }
+    },
+    "UnfinishedMask": {
+      "defName": "UnfinishedMask",
+      "label": "unfinished mask",
+      "description": "An unfinished mask.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1
+      }
+    },
+    "UnfinishedMetallicTechArmor": {
+      "defName": "UnfinishedMetallicTechArmor",
+      "label": "unfinished metal armor",
+      "description": "An unfinished piece of metal armor.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.4,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1,
+        "Flammability": 0.4
+      }
+    },
+    "UnfinishedMusicalInstrument": {
+      "defName": "UnfinishedMusicalInstrument",
+      "label": "unfinished musical instrument",
+      "description": "An unfinished musical instrument.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1
+      }
+    },
+    "UnfinishedPack": {
+      "defName": "UnfinishedPack",
+      "label": "unfinished pack",
+      "description": "An unfinished piece of a pack.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.5,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1,
+        "Flammability": 0.5
+      }
+    },
+    "UnfinishedSculpture": {
+      "defName": "UnfinishedSculpture",
+      "label": "unfinished sculpture",
+      "description": "An unfinished sculpture.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1
+      }
+    },
+    "UnfinishedTechArmor": {
+      "defName": "UnfinishedTechArmor",
+      "label": "unfinished advanced armor",
+      "description": "An unfinished piece of high-tech armor.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "flammability": 0.4,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1,
+        "Flammability": 0.4
+      }
+    },
+    "UnfinishedWeapon": {
+      "defName": "UnfinishedWeapon",
+      "label": "unfinished weapon",
+      "description": "An unfinished weapon.",
+      "category": "Item",
+      "thingCategories": [
+        "Unfinished"
+      ],
+      "mass": 1,
+      "maxHitPoints": 50,
+      "deteriorationRate": 2.0,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "DeteriorationRate": 2.0,
+        "Beauty": -8,
+        "Mass": 1
+      }
+    },
+    "Uranium": {
+      "defName": "Uranium",
+      "label": "uranium",
+      "description": "A dark, heavy metal. While it is best known as a fuel for nuclear devices, its extreme density and hardness also make it good for making certain weapons, armor, and ammunition.",
+      "category": "Item",
+      "thingCategories": [
+        "ResourcesRaw"
+      ],
+      "stackLimit": 75,
+      "marketValue": 6,
+      "mass": 1,
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 6,
+        "Mass": 1,
+        "StuffPower_Armor_Sharp": 1.08,
+        "StuffPower_Armor_Blunt": 0.54,
+        "StuffPower_Armor_Heat": 0.65,
+        "StuffPower_Insulation_Cold": 3,
+        "StuffPower_Insulation_Heat": 0,
+        "SharpDamageMultiplier": 1.1,
+        "BluntDamageMultiplier": 1.5
+      },
+      "stuffProps": {
+        "categories": [
+          "Metallic"
+        ],
+        "appearance": "Metal",
+        "commonality": 0.05,
+        "color": [
+          100,
+          100,
+          100
+        ],
+        "constructEffect": "ConstructMetal",
+        "isAirtight": true,
+        "soundImpactBullet": "BulletImpact_Metal",
+        "soundMeleeHitSharp": "MeleeHit_Metal_Sharp",
+        "soundMeleeHitBlunt": "MeleeHit_Metal_Blunt",
+        "soundImpactMelee": "Pawn_Melee_Punch_HitBuilding_Metal",
+        "statFactors": {
+          "MaxHitPoints": 2.5,
+          "WorkToMake": 1.9,
+          "WorkToBuild": 1.9,
+          "Beauty": 0.5,
+          "Flammability": 0.0,
+          "DoorOpenSpeed": 0.75,
+          "MeleeWeapon_CooldownMultiplier": 1.1
+        }
+      }
+    },
+    "WakeUp": {
+      "defName": "WakeUp",
+      "label": "wake-up",
+      "description": "A synthetic stimulant. Wake-up fills the user's need for rest, allowing them to work for extended periods without getting tired. However, taking wake-up runs the risk of developing an addiction.\\n\\nIn the most competitive universities and companies of many worlds, high-achievers are sometimes called 'wake-ups' because of the association with this drug.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 35,
+      "mass": 0.005,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 2,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -4,
+        "WorkToMake": 900,
+        "MarketValue": 35,
+        "Mass": 0.005
+      },
+      "ingestible": {
+        "preferability": "NeverForNutrition",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 0,
+        "foodType": "Processed",
+        "baseIngestTicks": 100,
+        "ingestSound": "Ingest_Pill",
+        "ingestHoldUsesTable": false,
+        "ingestCommandString": "Take {0}",
+        "ingestReportString": "Taking {0}.",
+        "joyKind": "Chemical",
+        "joy": 0.4,
+        "drugCategory": "Hard",
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "WakeUpHigh",
+            "severity": 0.75,
+            "toleranceChemical": "WakeUp"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_OffsetNeed",
+            "need": "Rest",
+            "offset": 1.0,
+            "toleranceChemical": "WakeUp"
+          }
+        ]
+      },
+      "costList": {
+        "Neutroamine": 2
+      },
+      "recipeMaker": {
+        "workSpeedStat": "DrugSynthesisSpeed",
+        "workSkill": "Intellectual",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_CookMeal",
+        "bulkRecipeCount": 4,
+        "researchPrerequisite": "WakeUpProduction",
+        "recipeUsers": [
+          "DrugLab"
+        ],
+        "displayPriority": 1800
+      }
+    },
+    "WoolAlpaca": {
+      "defName": "WoolAlpaca",
+      "label": "alpaca wool",
+      "description": "The remarkably soft wool of an alpaca. It is warm, protects well from heat, and fetches a high price.",
+      "category": "Item",
+      "thingCategories": [
+        "Wools"
+      ],
+      "stackLimit": 100,
+      "marketValue": 3.8,
+      "mass": 0.028,
+      "maxHitPoints": 90,
+      "flammability": 0.4,
+      "deteriorationRate": 3.4,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 90,
+        "MarketValue": 3.8,
+        "Mass": 0.028,
+        "Flammability": 0.4,
+        "DeteriorationRate": 3.4,
+        "StuffPower_Armor_Sharp": 0.36,
+        "StuffPower_Armor_Blunt": 0.0,
+        "StuffPower_Armor_Heat": 1.1,
+        "StuffPower_Insulation_Cold": 30,
+        "StuffPower_Insulation_Heat": 16
+      },
+      "stuffProps": {
+        "commonality": 0.12,
+        "statFactors": {
+          "Flammability": 1.7,
+          "Beauty": 1.5
+        },
+        "categories": [
+          "Fabric"
+        ],
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          180,
+          148,
+          109
+        ]
+      }
+    },
+    "WoolBison": {
+      "defName": "WoolBison",
+      "label": "bison wool",
+      "description": "Thick and coarse wool of a bison. Quite warm.",
+      "category": "Item",
+      "thingCategories": [
+        "Wools"
+      ],
+      "stackLimit": 100,
+      "marketValue": 2.7,
+      "mass": 0.028,
+      "maxHitPoints": 90,
+      "flammability": 0.4,
+      "deteriorationRate": 3.4,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 90,
+        "MarketValue": 2.7,
+        "Mass": 0.028,
+        "Flammability": 0.4,
+        "DeteriorationRate": 3.4,
+        "StuffPower_Armor_Sharp": 0.36,
+        "StuffPower_Armor_Blunt": 0.0,
+        "StuffPower_Armor_Heat": 1.1,
+        "StuffPower_Insulation_Cold": 26,
+        "StuffPower_Insulation_Heat": 12
+      },
+      "stuffProps": {
+        "commonality": 0.12,
+        "statFactors": {
+          "Flammability": 1.7,
+          "Beauty": 1.5
+        },
+        "categories": [
+          "Fabric"
+        ],
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          104,
+          69,
+          45
+        ]
+      }
+    },
+    "WoolMegasloth": {
+      "defName": "WoolMegasloth",
+      "label": "megasloth wool",
+      "description": "While somewhat coarse, megasloth wool's long fibers make it very strong. It is exceptionally warm.",
+      "category": "Item",
+      "thingCategories": [
+        "Wools"
+      ],
+      "stackLimit": 100,
+      "marketValue": 2.7,
+      "mass": 0.028,
+      "maxHitPoints": 90,
+      "flammability": 0.4,
+      "deteriorationRate": 3.4,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 90,
+        "MarketValue": 2.7,
+        "Mass": 0.028,
+        "Flammability": 0.4,
+        "DeteriorationRate": 3.4,
+        "StuffPower_Armor_Sharp": 0.8,
+        "StuffPower_Armor_Blunt": 0.0,
+        "StuffPower_Armor_Heat": 1.1,
+        "StuffPower_Insulation_Cold": 34,
+        "StuffPower_Insulation_Heat": 12
+      },
+      "stuffProps": {
+        "commonality": 0.12,
+        "statFactors": {
+          "Flammability": 1.7,
+          "Beauty": 1.5
+        },
+        "categories": [
+          "Fabric"
+        ],
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          189,
+          161,
+          116
+        ]
+      }
+    },
+    "WoolMuffalo": {
+      "defName": "WoolMuffalo",
+      "label": "muffalo wool",
+      "description": "Soft, light and provides very good insulation. Muffalo wool clothes can keep the body warm even in very cold conditions.",
+      "category": "Item",
+      "thingCategories": [
+        "Wools"
+      ],
+      "stackLimit": 100,
+      "marketValue": 2.7,
+      "mass": 0.028,
+      "maxHitPoints": 90,
+      "flammability": 0.4,
+      "deteriorationRate": 3.4,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 90,
+        "MarketValue": 2.7,
+        "Mass": 0.028,
+        "Flammability": 0.4,
+        "DeteriorationRate": 3.4,
+        "StuffPower_Armor_Sharp": 0.36,
+        "StuffPower_Armor_Blunt": 0.0,
+        "StuffPower_Armor_Heat": 1.1,
+        "StuffPower_Insulation_Cold": 28,
+        "StuffPower_Insulation_Heat": 12
+      },
+      "stuffProps": {
+        "commonality": 0.12,
+        "statFactors": {
+          "Flammability": 1.7,
+          "Beauty": 1.5
+        },
+        "categories": [
+          "Fabric"
+        ],
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          179,
+          192,
+          186
+        ]
+      }
+    },
+    "WoolSheep": {
+      "defName": "WoolSheep",
+      "label": "sheep wool",
+      "description": "Sheep's wool. It provides good insulation.",
+      "category": "Item",
+      "thingCategories": [
+        "Wools"
+      ],
+      "stackLimit": 100,
+      "marketValue": 2.7,
+      "mass": 0.028,
+      "maxHitPoints": 90,
+      "flammability": 0.4,
+      "deteriorationRate": 3.4,
+      "statBases": {
+        "Beauty": -4,
+        "MaxHitPoints": 90,
+        "MarketValue": 2.7,
+        "Mass": 0.028,
+        "Flammability": 0.4,
+        "DeteriorationRate": 3.4,
+        "StuffPower_Armor_Sharp": 0.36,
+        "StuffPower_Armor_Blunt": 0.0,
+        "StuffPower_Armor_Heat": 1.1,
+        "StuffPower_Insulation_Cold": 26,
+        "StuffPower_Insulation_Heat": 10
+      },
+      "stuffProps": {
+        "commonality": 0.24,
+        "statFactors": {
+          "Flammability": 1.7,
+          "Beauty": 1.5
+        },
+        "categories": [
+          "Fabric"
+        ],
+        "canSuggestUseDefaultStuff": true,
+        "color": [
+          219,
+          214,
+          209
+        ]
+      }
+    },
+    "Wort": {
+      "defName": "Wort",
+      "label": "wort",
+      "description": "Un-fermented beer. This substance needs to ferment in a fermenting barrel before it becomes drinkable beer.",
+      "category": "Item",
+      "thingCategories": [
+        "Manufactured"
+      ],
+      "stackLimit": 25,
+      "marketValue": 2.5,
+      "mass": 0.8,
+      "maxHitPoints": 60,
+      "flammability": 0.2,
+      "deteriorationRate": 1.0,
+      "statBases": {
+        "Beauty": -4,
+        "DeteriorationRate": 1.0,
+        "MarketValue": 2.5,
+        "Mass": 0.8,
+        "Flammability": 0.2,
+        "MaxHitPoints": 60
+      }
+    },
+    "Yayo": {
+      "defName": "Yayo",
+      "label": "yayo",
+      "description": "A refined powdery preparation of the psychite drug. When snorted, it produces a rapid euphoric high, dramatically reduces the user's need for rest, and suppresses pain. Like all forms of psychite, it is addictive, though it is not as addictive as the cruder flake.\\n\\nBecause of its high cost and refined appearance, many cultures associate yayo with degenerate wealth. Whether in the throneroom or the boardroom, many hare-brained policy schemes have been developed during yayo-fueled binge parties.",
+      "category": "Item",
+      "thingCategories": [
+        "Drugs"
+      ],
+      "stackLimit": 150,
+      "marketValue": 21,
+      "mass": 0.05,
+      "maxHitPoints": 50,
+      "flammability": 1.0,
+      "deteriorationRate": 2,
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -4,
+        "WorkToMake": 350,
+        "MarketValue": 21,
+        "Mass": 0.05
+      },
+      "ingestible": {
+        "preferability": "NeverForNutrition",
+        "maxNumToIngestAtOnce": 1,
+        "defaultNumToIngestAtOnce": 1,
+        "chairSearchRadius": 8,
+        "foodType": "Processed",
+        "joyKind": "Chemical",
+        "joy": 0.8,
+        "drugCategory": "Hard",
+        "baseIngestTicks": 150,
+        "ingestSound": "Ingest_Snort",
+        "ingestHoldOffsetStanding": {
+          "northDefault": {
+            "offset": [
+              0.21,
+              0,
+              0.05
+            ]
+          }
+        },
+        "ingestHoldUsesTable": false,
+        "ingestCommandString": "Snort {0}",
+        "ingestReportString": "Snorting {0}.",
+        "useEatingSpeedStat": false,
+        "outcomeDoers": [
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "YayoHigh",
+            "severity": 0.75,
+            "toleranceChemical": "Psychite"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_OffsetNeed",
+            "need": "Rest",
+            "offset": 0.4,
+            "toleranceChemical": "Psychite"
+          },
+          {
+            "_class": "IngestionOutcomeDoer_GiveHediff",
+            "hediffDef": "PsychiteTolerance",
+            "toleranceChemical": "Psychite",
+            "severity": 0.04,
+            "divideByBodySize": true,
+            "multiplyByGeneToleranceFactors": true
+          }
+        ]
+      },
+      "costList": {
+        "PsychoidLeaves": 8
+      },
+      "recipeMaker": {
+        "workSpeedStat": "DrugSynthesisSpeed",
+        "workSkill": "Intellectual",
+        "effectWorking": "Cook",
+        "soundWorking": "Recipe_Drug",
+        "bulkRecipeCount": 4,
+        "researchPrerequisite": "PsychiteRefining",
+        "recipeUsers": [
+          "DrugLab"
+        ],
+        "displayPriority": 1700
+      }
+    }
+  }
+}

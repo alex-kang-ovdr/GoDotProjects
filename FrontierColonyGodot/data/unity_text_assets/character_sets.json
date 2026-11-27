@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "sets": {
+    "linebreaking following characters": ")]｝〕〉》」』】〙〗〟’”｠»ヽヾーァィゥェォッャュョヮヵヶぁぃぅぇぉっゃゅょゎゕゖㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜?!‼⁇⁈⁉・、%,.:;。！？］）：；＝}¢°\"†‡℃〆％，．",
+    "linebreaking leading characters": "([｛〔〈《「『【〘〖〝‘“｟«$—…‥〳〴〵\\［（{£¥\"々〇〉》」＄｠￥￦ #",
+    "misc non-english characters": "Characters used, so it's easier to regenerate the texture later if needed:\n\nąćęłńóśźżùûüÿàâæçéèêëïîôœúůýžáčďěíňřšťäößåøőűðþòãõășşțţñğıİĄĆĘŁŃÓŚŹŻÙÛÜŸÀÂÆÇÉÈÊËÏÎÔŒÚŮÝŽÁČĎĚÍŇŘŠŤÄÖßÅØŐŰÐÞÒÃÕĂȘŞȚŢÑĞıİ",
+    "russian characters": "Characters used, so it's easier to regenerate the texture later if needed:\n\nёъяшертыуиопющэасдфгчйкльжзхцвбнмЁЪЯШЕРТЫУИОПЮЩЭАСДФГЧЙКЛЬЖЗХЦВБНМ№́"
+  }
+}

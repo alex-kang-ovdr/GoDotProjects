@@ -1,0 +1,2990 @@
+{
+  "schema_version": 1,
+  "def_type": "FleckDef",
+  "count": 101,
+  "defs": {
+    "AcidCloud": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Smoke",
+        "color": [
+          0.56,
+          1,
+          0.03
+        ],
+        "drawSize": [
+          2.5,
+          2.5
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "AcidCloud",
+      "fadeInTime": 0.5,
+      "solidTime": 3,
+      "fadeOutTime": 3,
+      "growthRate": 0.025,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/HediffDefs/BodyParts/Hediffs_BodyParts_Bionic.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "AcidSpray": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/AcidSpray",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "AcidSpray",
+      "fadeInTime": 0.04,
+      "solidTime": 0.2,
+      "fadeOutTime": 1,
+      "growthRate": 0.9,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "ActivatorCountdownFlash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "drawSize": 0.32,
+        "color": [
+          135,
+          215,
+          40,
+          200
+        ],
+        "texPath": "Things/Mote/BrightFlash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "ActivatorCountdownFlash",
+      "solidTime": 0.15,
+      "fadeOutTime": 0.1,
+      "growthRate": 37,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "AirPuff": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/AirPuff",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "AirPuff",
+      "fadeInTime": 0.04,
+      "solidTime": 0.03,
+      "fadeOutTime": 1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "ArcLargeEMP_A": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "TransparentPostLight",
+        "texPath": "Things/Mote/ArcLargeEMP_A",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "ArcLargeEMP_A",
+      "solidTime": 0,
+      "fadeOutTime": 0.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "ArcLargeEMP_B": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "TransparentPostLight",
+        "texPath": "Things/Mote/ArcLargeEMP_B",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "ArcLargeEMP_B",
+      "solidTime": 0,
+      "fadeOutTime": 0.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "BlastDry": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "TransparentPostLight",
+        "texPath": "Things/Mote/BlastDry",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "BlastDry",
+      "solidTime": 0,
+      "fadeOutTime": 0.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "BlastEMP": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "TransparentPostLight",
+        "texPath": "Things/Mote/BlastEMP",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "BlastEMP",
+      "solidTime": 0,
+      "fadeOutTime": 0.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "BlastExtinguisher": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "TransparentPostLight",
+        "texPath": "Things/Mote/BlastExtinguisher"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "BlastExtinguisher",
+      "solidTime": 0,
+      "fadeOutTime": 0.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "BlastFlame": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "TransparentPostLight",
+        "texPath": "Things/Mote/BlastFlame",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "BlastFlame",
+      "solidTime": 0,
+      "fadeOutTime": 0.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "BloodSplash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/BloodSplash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "BloodSplash",
+      "solidTime": 0.07,
+      "fadeOutTime": 0.08,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "BloodSplashLong": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/BloodSplash",
+        "color": [
+          0.9,
+          0,
+          0,
+          0.8
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "BloodSplashLong",
+      "solidTime": 0.5,
+      "fadeOutTime": 0.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "BodyImpact": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/BodyImpact"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "BodyImpact",
+      "solidTime": 0.07,
+      "fadeOutTime": 0.05,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "CocoonDestroyedSlime": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "altitudeLayer": "MoteLow",
+      "defName": "CocoonDestroyedSlime",
+      "solidTime": 3,
+      "fadeOutTime": 1,
+      "randomGraphics": [
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Filth/Spatter/SpatterA",
+          "shaderType": "Transparent",
+          "color": [
+            130,
+            142,
+            120,
+            170
+          ],
+          "drawSize": [
+            1.5,
+            1.5
+          ]
+        },
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Filth/Spatter/SpatterB",
+          "shaderType": "Transparent",
+          "color": [
+            130,
+            142,
+            120,
+            170
+          ],
+          "drawSize": [
+            1.5,
+            1.5
+          ]
+        },
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Filth/Spatter/SpatterC",
+          "shaderType": "Transparent",
+          "color": [
+            130,
+            142,
+            120,
+            170
+          ],
+          "drawSize": [
+            1.5,
+            1.5
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase_RandomGraphic"
+        ]
+      }
+    },
+    "CocoonPulse": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlowDistortBackground",
+        "shaderParameters": {
+          "_DistortionTex": "/Things/Mote/PsycastDistortionMask",
+          "_distortionIntensity": 0.01,
+          "_brightnessMultiplier": 1
+        },
+        "texPath": "Things/Mote/Black",
+        "drawSize": 2
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "CocoonPulse",
+      "fadeInTime": 0.01,
+      "fadeOutTime": 0.1,
+      "solidTime": 0.0,
+      "growthRate": -2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckGlowDistortBackground"
+        ]
+      }
+    },
+    "CraterFilledInDust": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/DustPuff",
+        "renderInstanced": true,
+        "color": "(.42, .33, .27, 1)"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "CraterFilledInDust",
+      "fadeInTime": 0.4,
+      "solidTime": 0.1,
+      "fadeOutTime": 2,
+      "growthRate": 2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "CraterFilledInDustThick": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/DustPuff",
+        "renderInstanced": true,
+        "color": "(.42, .33, .27, 1)"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "CraterFilledInDustThick",
+      "fadeInTime": 0.25,
+      "solidTime": 1,
+      "fadeOutTime": 1.4,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "CraterFilledInDustVeryFine": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "altitudeLayer": "MoteOverhead",
+      "defName": "CraterFilledInDustVeryFine",
+      "randomGraphics": [
+        {
+          "shaderType": "Mote",
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/DustVeryFineA",
+          "renderInstanced": true,
+          "color": "(.21, .17, .13, 1)"
+        },
+        {
+          "shaderType": "Mote",
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/DustVeryFineB",
+          "renderInstanced": true,
+          "color": "(.21, .17, .13, 1)"
+        },
+        {
+          "shaderType": "Mote",
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/DustVeryFineC",
+          "renderInstanced": true,
+          "color": "(.21, .17, .13, 1)"
+        },
+        {
+          "shaderType": "Mote",
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/DustVeryFineD",
+          "renderInstanced": true,
+          "color": "(.21, .17, .13, 1)"
+        }
+      ],
+      "fadeInTime": 0.25,
+      "solidTime": 2,
+      "fadeOutTime": 1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase_RandomGraphic",
+          "FleckBase_RandomGraphic_Thrown"
+        ]
+      }
+    },
+    "DirtBits": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/WoodBit"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "DirtBits",
+      "fadeInTime": 0.04,
+      "solidTime": 0.15,
+      "fadeOutTime": 0.1,
+      "speedPerTime": -40,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "DirtBitsArching": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/WoodBit"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "DirtBitsArching",
+      "fadeInTime": 0.1,
+      "solidTime": 0.3,
+      "fadeOutTime": 0.1,
+      "archHeight": ".5",
+      "archDuration": ".5",
+      "speedPerTime": -2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "DustPuff": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/DustPuff",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "DustPuff",
+      "fadeInTime": 0.04,
+      "solidTime": 0.03,
+      "fadeOutTime": 1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "DustPuffLong": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/DustPuff",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "DustPuffLong",
+      "fadeInTime": 1.5,
+      "solidTime": 3,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "DustPuffThick": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/DustPuff",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "DustPuffThick",
+      "fadeInTime": 0.1,
+      "solidTime": 0.6,
+      "fadeOutTime": 1.4,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "DustSlow": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/DustPuff",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "DustSlow",
+      "fadeInTime": 0.4,
+      "solidTime": 2,
+      "fadeOutTime": 2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "ElectricalSpark": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/ElectricalSpark"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "ElectricalSpark",
+      "fadeInTime": 0.04,
+      "solidTime": 0.08,
+      "fadeOutTime": 0.13,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "ExplosionFlash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/ExplosionFlash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "ExplosionFlash",
+      "solidTime": 0.05,
+      "fadeOutTime": 0.1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "FeedbackEquip": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "drawSize": 1.25,
+        "texPath": "Things/Mote/FeedbackEquip"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "realTime": true,
+      "solidTime": 0.25,
+      "fadeOutTime": 0.15,
+      "growthRate": -0.3,
+      "defName": "FeedbackEquip",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Meta.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckFeedbackBase"
+        ]
+      }
+    },
+    "FeedbackExtinguish": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "drawSize": 1.25,
+        "texPath": "Things/Mote/FeedbackExtinguish"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "realTime": true,
+      "solidTime": 0.25,
+      "fadeOutTime": 0.15,
+      "growthRate": -0.3,
+      "defName": "FeedbackExtinguish",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Meta.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckFeedbackBase"
+        ]
+      }
+    },
+    "FeedbackGoto": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "drawSize": 1.25,
+        "texPath": "Things/Mote/FeedbackGoto"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "realTime": true,
+      "solidTime": 0.25,
+      "fadeOutTime": 0.15,
+      "growthRate": -0.3,
+      "defName": "FeedbackGoto",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Meta.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckFeedbackBase"
+        ]
+      }
+    },
+    "FeedbackMelee": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "drawSize": 1.25,
+        "texPath": "Things/Mote/FeedbackMelee"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "realTime": true,
+      "solidTime": 0.25,
+      "fadeOutTime": 0.15,
+      "growthRate": -0.3,
+      "defName": "FeedbackMelee",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Meta.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckFeedbackBase"
+        ]
+      }
+    },
+    "FeedbackShoot": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "drawSize": 1.25,
+        "texPath": "Things/Mote/FeedbackShoot"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "realTime": true,
+      "solidTime": 0.25,
+      "fadeOutTime": 0.15,
+      "growthRate": -0.3,
+      "defName": "FeedbackShoot",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Meta.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckFeedbackBase"
+        ]
+      }
+    },
+    "FireGlow": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/FireGlow"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "FireGlow",
+      "fadeInTime": 0.75,
+      "solidTime": 1.08,
+      "fadeOutTime": 0.8,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Flash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/Flash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Flash",
+      "solidTime": 0.05,
+      "fadeOutTime": 0.05,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "FlashPowerCell": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/Flash",
+        "color": [
+          255,
+          150,
+          140,
+          70
+        ],
+        "drawSize": [
+          1.33,
+          1.33
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "FlashPowerCell",
+      "solidTime": 0.09,
+      "fadeOutTime": 0.35,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "FlashPowerCellIntense": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/Flash",
+        "color": [
+          255,
+          150,
+          140,
+          140
+        ],
+        "drawSize": [
+          1.33,
+          1.33
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "FlashPowerCellIntense",
+      "solidTime": 0.09,
+      "fadeOutTime": 0.25,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "FlashRed": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "UI/Misc/Flash",
+        "color": [
+          0.9,
+          0.2,
+          0.2
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "FlashRed",
+      "fadeInTime": 0.01,
+      "solidTime": 0.07,
+      "fadeOutTime": 0.01,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "Fleck_BeamSpark": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/SparkThrownBlue",
+        "drawSize": 0.08,
+        "color": [
+          0.7,
+          0.9,
+          1.0,
+          1.0
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_BeamSpark",
+      "fadeInTime": 0.03,
+      "solidTime": 0.1,
+      "fadeOutTime": 0.5,
+      "acceleration": [
+        0,
+        0,
+        0.5
+      ],
+      "speedPerTime": {
+        "min": 0.2,
+        "max": 0.5
+      },
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Fleck_HeatDiffusion": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MoteHeatDiffusion",
+        "texPath": "Things/Mote/HeatDiffusion",
+        "color": [
+          0.85,
+          0.3,
+          0.14,
+          1.0
+        ],
+        "shaderParameters": {
+          "_MultiplyTex": "/Things/Mote/RadiationDistortion_A",
+          "_texBScale": 0.2,
+          "_texBScrollSpeed": -0.5,
+          "_Intensity": 13,
+          "_Clip": 0
+        },
+        "drawSize": [
+          9,
+          9
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_HeatDiffusion",
+      "fadeInTime": 0.2,
+      "fadeOutTime": 0.3,
+      "solidTime": 0.25,
+      "growthRate": 1.25,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Fleck_HeatWaveDistortion": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlowDistortBackground",
+        "shaderParameters": {
+          "_DistortionTex": "/Things/Mote/MoteHellfireCannon_HeatWaveDistortion",
+          "_distortionIntensity": 0.03,
+          "_brightnessMultiplier": 1.0
+        },
+        "texPath": "Things/Mote/Black",
+        "drawSize": [
+          3,
+          3
+        ]
+      },
+      "altitudeLayer": "MoteOverheadLow",
+      "defName": "Fleck_HeatWaveDistortion",
+      "fadeInTime": 0.075,
+      "solidTime": 0.3,
+      "fadeOutTime": 0.35,
+      "growthRate": 11,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckGlowDistortBackground"
+        ]
+      }
+    },
+    "Fleck_RadialSparks": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MoteCircularSparks",
+        "texPath": "Things/Mote/Sparks_Radial_A",
+        "shaderParameters": {
+          "_ExtraTex": "/Things/Mote/Sparks_Radial_B",
+          "_texScale": 0.2,
+          "_texAScrollSpeed": -0.75,
+          "_texBScrollSpeed": 1.25,
+          "_Intensity": 1
+        },
+        "drawSize": [
+          8,
+          8
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_RadialSparks",
+      "fadeInTime": 0.1,
+      "fadeOutTime": 0.1,
+      "solidTime": 0.6,
+      "growthRate": 0.33,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Fleck_ToxGasSmall": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "TransparentPostLight",
+        "texPath": "Things/Gas/GasCloudThickA",
+        "color": [
+          180,
+          214,
+          24,
+          64
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_ToxGasSmall",
+      "fadeInTime": 0.3,
+      "solidTime": 0,
+      "fadeOutTime": 0.3,
+      "growthRate": 0.8,
+      "acceleration": [
+        0,
+        0,
+        2
+      ],
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Fleck_Vaporize": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_Vaporize",
+      "randomGraphics": [
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/Vaporize_A",
+          "shaderType": "MoteGlow",
+          "renderInstanced": true,
+          "drawSize": [
+            1.52,
+            1.52
+          ]
+        },
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/Vaporize_B",
+          "shaderType": "MoteGlow",
+          "renderInstanced": true,
+          "drawSize": [
+            1.52,
+            1.52
+          ]
+        },
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/Vaporize_C",
+          "shaderType": "MoteGlow",
+          "renderInstanced": true,
+          "drawSize": [
+            1.52,
+            1.52
+          ]
+        }
+      ],
+      "fadeInTime": 0.25,
+      "solidTime": 0.3,
+      "fadeOutTime": 0.7,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase_RandomGraphic"
+        ]
+      }
+    },
+    "Fleck_VaporizeCenterFlash": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/VaporizeExplosion_Center",
+        "drawSize": [
+          7,
+          7
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_VaporizeCenterFlash",
+      "fadeInTime": 0.05,
+      "fadeOutTime": 0.1,
+      "solidTime": 0.1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Fleck_VaporizeGlow": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/VaporizeExplosionGlow",
+        "drawSize": [
+          4.5,
+          4.5
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_VaporizeGlow",
+      "fadeInTime": 0.1,
+      "fadeOutTime": 0.55,
+      "solidTime": 0.4,
+      "growthRate": 2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Fleck_VaporizeRays_A": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/VaporizeExplosionRays_A",
+        "drawSize": [
+          14,
+          14
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_VaporizeRays_A",
+      "fadeInTime": 0.2,
+      "fadeOutTime": 0.6,
+      "solidTime": 0.4,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Fleck_VaporizeRays_B": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/VaporizeExplosionRays_A",
+        "drawSize": [
+          14,
+          14
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Fleck_VaporizeRays_B",
+      "fadeInTime": 0.2,
+      "fadeOutTime": 0.6,
+      "solidTime": 0.4,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "FoamSpray": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "altitudeLayer": "MoteOverhead",
+      "defName": "FoamSpray",
+      "randomGraphics": [
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/FoamSpray/Foam_A",
+          "shaderType": "TransparentPostLight",
+          "renderInstanced": true
+        },
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/FoamSpray/Foam_B",
+          "shaderType": "TransparentPostLight",
+          "renderInstanced": true
+        },
+        {
+          "graphicClass": "Graphic_Fleck",
+          "texPath": "Things/Mote/FoamSpray/Foam_C",
+          "shaderType": "TransparentPostLight",
+          "renderInstanced": true
+        }
+      ],
+      "fadeInTime": 0,
+      "solidTime": 0.6,
+      "fadeOutTime": 0.35,
+      "growthRate": 0.6,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase_RandomGraphic",
+          "FleckBase_RandomGraphic_Thrown"
+        ]
+      }
+    },
+    "Footprint": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Footprint",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteLow",
+      "defName": "Footprint",
+      "fadeInTime": 0.08,
+      "solidTime": 2.2,
+      "fadeOutTime": 2.6,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Special.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "GroundCrack": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "altitudeLayer": "Filth",
+      "defName": "GroundCrack",
+      "randomGraphics": [
+        {
+          "texPath": "Things/Mote/GroundCracks/GroundCrackA",
+          "shaderType": "Mote",
+          "renderInstanced": false,
+          "graphicClass": "Graphic_Fleck"
+        },
+        {
+          "texPath": "Things/Mote/GroundCracks/GroundCrackB",
+          "shaderType": "Mote",
+          "renderInstanced": false,
+          "graphicClass": "Graphic_Fleck"
+        },
+        {
+          "texPath": "Things/Mote/GroundCracks/GroundCrackC",
+          "shaderType": "Mote",
+          "renderInstanced": false,
+          "graphicClass": "Graphic_Fleck"
+        },
+        {
+          "texPath": "Things/Mote/GroundCracks/GroundCrackD",
+          "shaderType": "Mote",
+          "renderInstanced": false,
+          "graphicClass": "Graphic_Fleck"
+        }
+      ],
+      "growthRate": 0,
+      "fadeInTime": ".2",
+      "solidTime": 5,
+      "fadeOutTime": 3,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase_RandomGraphic"
+        ]
+      }
+    },
+    "GroundWaterSplash": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "altitudeLayer": "MoteOverhead",
+      "defName": "GroundWaterSplash",
+      "randomGraphics": [
+        {
+          "graphicClass": "Graphic_FleckPulse",
+          "shaderType": "Mote",
+          "texPath": "Things/Mote/GroundSplash/GroundSplashA",
+          "drawSize": [
+            1,
+            1
+          ],
+          "color": "(0.53, 0.69, 0.74, .5)"
+        },
+        {
+          "graphicClass": "Graphic_FleckPulse",
+          "shaderType": "Mote",
+          "texPath": "Things/Mote/GroundSplash/GroundSplashB",
+          "drawSize": [
+            1,
+            1
+          ],
+          "color": "(0.53, 0.69, 0.74, .5)"
+        }
+      ],
+      "unattachedDrawOffset": [
+        0,
+        0,
+        0
+      ],
+      "fadeInTime": 0,
+      "solidTime": ".3",
+      "fadeOutTime": ".35",
+      "archHeight": 0,
+      "growthRate": 1,
+      "scalingAnchor": "(.5, .2, 0)",
+      "scalers": [
+        {
+          "scaleAmt": 1,
+          "scaleTime": ".65",
+          "axisMask": [
+            1,
+            0,
+            0
+          ],
+          "curve": {
+            "points": [
+              [
+                0,
+                0.5
+              ],
+              [
+                0.04,
+                0.4548468
+              ],
+              [
+                0.08,
+                0.402833
+              ],
+              [
+                0.12,
+                0.3486849
+              ],
+              [
+                0.16,
+                0.2971286
+              ],
+              [
+                0.2,
+                0.2528901
+              ],
+              [
+                0.24,
+                0.2206958
+              ],
+              [
+                0.28,
+                0.2052717
+              ],
+              [
+                0.32,
+                0.2082831
+              ],
+              [
+                0.36,
+                0.2212332
+              ],
+              [
+                0.3999999,
+                0.2424916
+              ],
+              [
+                0.4399999,
+                0.2712372
+              ],
+              [
+                0.4799999,
+                0.3066487
+              ],
+              [
+                0.5199999,
+                0.3479051
+              ],
+              [
+                0.5599999,
+                0.3941854
+              ],
+              [
+                0.6,
+                0.4446683
+              ],
+              [
+                0.64,
+                0.4985328
+              ],
+              [
+                0.68,
+                0.5549577
+              ],
+              [
+                0.72,
+                0.613122
+              ],
+              [
+                0.7600001,
+                0.6722045
+              ],
+              [
+                0.8000001,
+                0.7313842
+              ],
+              [
+                0.8400001,
+                0.7898397
+              ],
+              [
+                0.8800001,
+                0.8467504
+              ],
+              [
+                0.9200001,
+                0.9012946
+              ],
+              [
+                0.9600002,
+                0.9526517
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "scaleAmt": 1,
+          "scaleTime": ".65",
+          "axisMask": [
+            0,
+            0,
+            1
+          ],
+          "curve": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.04,
+                0.08772291
+              ],
+              [
+                0.08,
+                0.1736811
+              ],
+              [
+                0.12,
+                0.2568415
+              ],
+              [
+                0.16,
+                0.3361711
+              ],
+              [
+                0.2,
+                0.4106368
+              ],
+              [
+                0.24,
+                0.4792057
+              ],
+              [
+                0.28,
+                0.5408444
+              ],
+              [
+                0.32,
+                0.5945203
+              ],
+              [
+                0.36,
+                0.6392
+              ],
+              [
+                0.3999999,
+                0.6738507
+              ],
+              [
+                0.4399999,
+                0.6974391
+              ],
+              [
+                0.4799999,
+                0.7089323
+              ],
+              [
+                0.5199999,
+                0.7097846
+              ],
+              [
+                0.5599999,
+                0.7065364
+              ],
+              [
+                0.6,
+                0.6982319
+              ],
+              [
+                0.64,
+                0.683339
+              ],
+              [
+                0.68,
+                0.6603254
+              ],
+              [
+                0.72,
+                0.6276588
+              ],
+              [
+                0.7600001,
+                0.5838069
+              ],
+              [
+                0.8000001,
+                0.5272376
+              ],
+              [
+                0.8400001,
+                0.4564185
+              ],
+              [
+                0.8800001,
+                0.3698174
+              ],
+              [
+                0.9200001,
+                0.265902
+              ],
+              [
+                0.9600002,
+                0.1431402
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase_RandomGraphic",
+          "FleckBase_RandomGraphic_Thrown"
+        ]
+      }
+    },
+    "GrowingFlash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/PlainFlash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "GrowingFlash",
+      "solidTime": 0.2,
+      "fadeOutTime": 0.3,
+      "growthRate": 57,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "GrowingFlashSmall": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/BrightFlash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "GrowingFlashSmall",
+      "solidTime": 0.2,
+      "fadeOutTime": 0.3,
+      "growthRate": 20,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "HarvestWood": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/WoodBit"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "HarvestWood",
+      "fadeInTime": 0.04,
+      "solidTime": 0.15,
+      "fadeOutTime": 0.1,
+      "speedPerTime": -40,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "HealingCross": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/HealingCross"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "defName": "HealingCross",
+      "fadeInTime": 0.08,
+      "solidTime": 1.4,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_MetaStatus.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Heart": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Heart"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "defName": "Heart",
+      "fadeInTime": 0.08,
+      "solidTime": 1.4,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_MetaStatus.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "HeatGlow": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/FireGlow"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "HeatGlow",
+      "fadeInTime": 2.6,
+      "solidTime": 1.5,
+      "fadeOutTime": 3.3,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "HeatGlow_Intense": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/HeatGlow"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "HeatGlow_Intense",
+      "fadeInTime": 0.2,
+      "solidTime": 0.3,
+      "fadeOutTime": 0.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Horseshoe": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Horseshoe"
+      },
+      "altitudeLayer": "MoteLow",
+      "defName": "Horseshoe",
+      "solidTime": 10,
+      "fadeOutTime": 4,
+      "landSound": "HorseshoeImpact",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Special.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "IncapIcon": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/IncapIcon"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "defName": "IncapIcon",
+      "fadeInTime": 0.08,
+      "solidTime": 1.4,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_MetaStatus.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "JumpSmoke": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Smoke"
+      },
+      "altitudeLayer": "Projectile",
+      "defName": "JumpSmoke",
+      "solidTime": 0.2,
+      "fadeOutTime": 0.2,
+      "growthRate": 1.2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "JumpWarmupSmoke": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Smoke",
+        "drawSize": [
+          2,
+          2
+        ]
+      },
+      "altitudeLayer": "Projectile",
+      "defName": "JumpWarmupSmoke",
+      "fadeInTime": 0.02,
+      "solidTime": 0.8,
+      "fadeOutTime": 0.2,
+      "growthRate": 3,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "LightningGlow": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/LightningGlow"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "LightningGlow",
+      "fadeInTime": 0.08,
+      "solidTime": 0.08,
+      "fadeOutTime": 0.35,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Lightshaft": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "Lightshaft",
+        "texPath": "Things/Mote/Lightshaft",
+        "renderQueue": 4000,
+        "shaderParameters": {
+          "_dayColor": "(1, .73, .56, .8)",
+          "_nightColor": "(.37, .8, .89, .8)",
+          "_DustTex1": "/Things/Mote/LightshaftNoise"
+        },
+        "drawSize": 10.0
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Lightshaft",
+      "fadeInTime": 3,
+      "solidTime": 1,
+      "fadeOutTime": 3,
+      "scalers": [
+        {
+          "scaleAmt": ".2~1",
+          "scaleTime": 7,
+          "axisMask": [
+            1,
+            0,
+            0
+          ],
+          "curve": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.04,
+                0.1647907
+              ],
+              [
+                0.08,
+                0.3134471
+              ],
+              [
+                0.12,
+                0.4462824
+              ],
+              [
+                0.16,
+                0.5636099
+              ],
+              [
+                0.2,
+                0.6657428
+              ],
+              [
+                0.24,
+                0.7529945
+              ],
+              [
+                0.28,
+                0.8256782
+              ],
+              [
+                0.32,
+                0.8841072
+              ],
+              [
+                0.36,
+                0.9285948
+              ],
+              [
+                0.3999999,
+                0.9594542
+              ],
+              [
+                0.4399999,
+                0.9769989
+              ],
+              [
+                0.4799999,
+                0.981542
+              ],
+              [
+                0.5199999,
+                0.9733967
+              ],
+              [
+                0.5599999,
+                0.9528764
+              ],
+              [
+                0.6,
+                0.9202945
+              ],
+              [
+                0.64,
+                0.875964
+              ],
+              [
+                0.68,
+                0.8201982
+              ],
+              [
+                0.72,
+                0.7533107
+              ],
+              [
+                0.7600001,
+                0.6756145
+              ],
+              [
+                0.8000001,
+                0.587423
+              ],
+              [
+                0.8400001,
+                0.4890493
+              ],
+              [
+                0.8800001,
+                0.3808068
+              ],
+              [
+                0.9200001,
+                0.2630088
+              ],
+              [
+                0.9600002,
+                0.1359687
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "LineEMP": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "TransparentPostLight",
+        "texPath": "Things/Mote/LineEMP",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "LineEMP",
+      "solidTime": 0,
+      "fadeOutTime": 0.4,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "Meditating": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Meditate",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MetaOverlays",
+      "defName": "Meditating",
+      "fadeInTime": 0.08,
+      "solidTime": 1.4,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_MetaStatus.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "MetaPuff": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/MetaPuff",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "MetaPuff",
+      "realTime": true,
+      "fadeInTime": 0.04,
+      "solidTime": 0.03,
+      "fadeOutTime": 1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "MicroSparks": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/MicroSparks"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "MicroSparks",
+      "fadeInTime": 0.75,
+      "solidTime": 0.5,
+      "fadeOutTime": 0.65,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "name": "MicroSparks",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "MicroSparksFast": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/MicroSparks"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "MicroSparksFast",
+      "fadeInTime": 0.15,
+      "solidTime": 0.3,
+      "fadeOutTime": 0.45,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown",
+          "MicroSparks"
+        ]
+      }
+    },
+    "Music": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/MusicNote"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "defName": "Music",
+      "fadeInTime": 0.08,
+      "solidTime": 1.4,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "PlainFlash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/PlainFlash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "PlainFlash",
+      "solidTime": 0.05,
+      "fadeOutTime": 0.05,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "PsycastAreaEffect": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlowDistortBackground",
+        "shaderParameters": {
+          "_DistortionTex": "/Things/Mote/PsycastDistortionMask",
+          "_distortionIntensity": 0.05,
+          "_brightnessMultiplier": 1.15
+        },
+        "texPath": "Things/Mote/Black",
+        "drawSize": 2.3
+      },
+      "altitudeLayer": "MoteLow",
+      "defName": "PsycastAreaEffect",
+      "fadeInTime": 0.02,
+      "fadeOutTime": 0.6,
+      "solidTime": 0.12,
+      "growthRate": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "name": "FleckPsycastAreaEffect",
+        "parentChain": [
+          "FleckBase",
+          "FleckGlowDistortBackground"
+        ]
+      }
+    },
+    "PsycastPsychicEffect": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlowDistortBackground",
+        "shaderParameters": {
+          "_DistortionTex": "/Things/Mote/PsycastDistortionMask",
+          "_distortionIntensity": 0.024,
+          "_brightnessMultiplier": 1.1
+        },
+        "texPath": "Things/Mote/Black",
+        "drawSize": 2.5
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "PsycastPsychicEffect",
+      "fadeInTime": 0.03,
+      "fadeOutTime": 0.05,
+      "solidTime": 0.15,
+      "growthRate": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckGlowDistortBackground"
+        ]
+      }
+    },
+    "PsycastPsychicLine": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlowDistortBackground",
+        "shaderParameters": {
+          "_DistortionTex": "/Things/Mote/PsycastPsychicLineMask",
+          "_distortionIntensity": 0.15
+        },
+        "texPath": "Things/Mote/PsycastPsychicLine"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "PsycastPsychicLine",
+      "fadeInTime": 0.04,
+      "fadeOutTime": 0.1,
+      "solidTime": 0.0,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckGlowDistortBackground"
+        ]
+      }
+    },
+    "PsycastSkipFlashEntry": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MotePsychicSkipFlash",
+        "texPath": "Things/Mote/PsycastSkipFlash",
+        "shaderParameters": {
+          "_Noise": "/Things/Mote/SkipFlashNoise"
+        },
+        "drawSize": 2.6
+      },
+      "altitudeLayer": "VisEffects",
+      "defName": "PsycastSkipFlashEntry",
+      "fadeInTime": 0.15,
+      "fadeOutTime": 0.15,
+      "solidTime": 0.08,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "PsycastSkipFlashExit": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MotePsychicSkipFlash",
+        "texPath": "Things/Mote/PsycastSkipFlash",
+        "shaderParameters": {
+          "_Noise": "/Things/Mote/SkipFlashNoise"
+        },
+        "drawSize": 2.6
+      },
+      "altitudeLayer": "VisEffects",
+      "defName": "PsycastSkipFlashExit",
+      "fadeInTime": 0.03,
+      "fadeOutTime": 1.3,
+      "solidTime": 0.08,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "PsycastSkipInnerEntry": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MotePsychicSkipInner",
+        "texPath": "Things/Mote/SkipInnerDimension",
+        "shaderParameters": {
+          "_innerRingSize": 0.65,
+          "_inTime": 0.0,
+          "_solidTime": 0.2,
+          "_outTime": 0.1
+        },
+        "drawSize": 3.4
+      },
+      "altitudeLayer": "MoteOverhead",
+      "solidTime": 0.4,
+      "defName": "PsycastSkipInnerEntry",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown",
+          "PsycastSkipInner"
+        ]
+      }
+    },
+    "PsycastSkipInnerExit": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MotePsychicSkipInner",
+        "texPath": "Things/Mote/SkipInnerDimension",
+        "shaderParameters": {
+          "_innerRingSize": 0.65,
+          "_inTime": 0.2,
+          "_solidTime": 0.2,
+          "_outTime": 0.1,
+          "_AgeOffset": 0.07
+        },
+        "drawSize": 3.4
+      },
+      "altitudeLayer": "MoteOverhead",
+      "solidTime": 0.4,
+      "defName": "PsycastSkipInnerExit",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown",
+          "PsycastSkipInner"
+        ]
+      }
+    },
+    "PsycastSkipOuterRingEntry": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MotePsychicSkipRing",
+        "texPath": "Things/Mote/Black",
+        "shaderParameters": {
+          "_innerRingSize": 0.55,
+          "_outerRingSize": 1.0,
+          "_distortionIntensity": 0.01,
+          "_brightnessMultiplier": 1.1,
+          "_solidTime": 0.2,
+          "_outTime": 0.1,
+          "_AgeOffset": 0.07,
+          "_inTime": 0.0
+        },
+        "drawSize": 4
+      },
+      "altitudeLayer": "MoteOverheadLow",
+      "solidTime": 0.4,
+      "defName": "PsycastSkipOuterRingEntry",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown",
+          "PsycastSkipOuterRing"
+        ]
+      }
+    },
+    "PsycastSkipOuterRingExit": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MotePsychicSkipRing",
+        "texPath": "Things/Mote/Black",
+        "shaderParameters": {
+          "_innerRingSize": 0.55,
+          "_outerRingSize": 1.0,
+          "_distortionIntensity": 0.01,
+          "_brightnessMultiplier": 1.1,
+          "_solidTime": 0.2,
+          "_outTime": 0.1,
+          "_AgeOffset": 0.07,
+          "_inTime": 0.2
+        },
+        "drawSize": 4
+      },
+      "altitudeLayer": "MoteOverheadLow",
+      "solidTime": 0.4,
+      "defName": "PsycastSkipOuterRingExit",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown",
+          "PsycastSkipOuterRing"
+        ]
+      }
+    },
+    "ResearchPage": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/ResearchPage"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "ResearchPage",
+      "fadeInTime": 0.04,
+      "solidTime": 1,
+      "fadeOutTime": 0.1,
+      "speedPerTime": -40,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "SandInEyes": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/SandInEyes"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "SandInEyes",
+      "fadeInTime": 0.04,
+      "solidTime": 0.5,
+      "fadeOutTime": 2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "ShockwaveFast": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckPulse",
+        "shaderType": "MoteLargeDistortionWave",
+        "texPath": "Things/Mote/Black",
+        "shaderParameters": {
+          "_DistortionTex": "/Things/Mote/PsychicDistortionCurrents",
+          "_NoiseTex": "/Things/Mote/PsycastNoise",
+          "_distortionIntensity": 0.2,
+          "_brightnessMultiplier": 5.15
+        },
+        "drawSize": 1.0
+      },
+      "altitudeLayer": "MoteLow",
+      "defName": "ShockwaveFast",
+      "fadeInTime": 0.0,
+      "solidTime": 0.0,
+      "fadeOutTime": 0.4,
+      "growthRate": 100.0,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "ShotFlash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/ShotFlash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "ShotFlash",
+      "solidTime": 0.05,
+      "fadeOutTime": 0.05,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "ShotHit_Dirt": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Transparent",
+        "texPath": "Things/Mote/ShotHit_Dirt"
+      },
+      "altitudeLayer": "MoteLow",
+      "defName": "ShotHit_Dirt",
+      "solidTime": 0.03,
+      "fadeOutTime": 0.1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "SleepZ": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/SleepZ"
+      },
+      "altitudeLayer": "MetaOverlays",
+      "defName": "SleepZ",
+      "fadeInTime": 0.08,
+      "solidTime": 1.4,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_MetaStatus.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "SleepZ_Small": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/SleepZ",
+        "drawSize": 0.75
+      },
+      "altitudeLayer": "MetaOverlays",
+      "defName": "SleepZ_Small",
+      "fadeInTime": 0.08,
+      "solidTime": 1.4,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_MetaStatus.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "SleepZ_Tiny": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/SleepZ",
+        "drawSize": 0.5
+      },
+      "altitudeLayer": "MetaOverlays",
+      "defName": "SleepZ_Tiny",
+      "fadeInTime": 0.08,
+      "solidTime": 1.4,
+      "fadeOutTime": 1.5,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_MetaStatus.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "Smoke": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Smoke",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "Smoke",
+      "fadeInTime": 0.5,
+      "solidTime": 6,
+      "fadeOutTime": 3.2,
+      "growthRate": 0.005,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "SmokeGrowing": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Smoke",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "SmokeGrowing",
+      "fadeInTime": 0.5,
+      "solidTime": 6,
+      "fadeOutTime": 3.2,
+      "growthRate": 0.04,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "SnowBits": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/SnowBit"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "SnowBits",
+      "fadeInTime": 0.04,
+      "solidTime": 0.15,
+      "fadeOutTime": 0.1,
+      "speedPerTime": -40,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "SparkFlash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/SparkFlash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "SparkFlash",
+      "solidTime": 0.05,
+      "fadeOutTime": 0.1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "SpeechLines": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/RitualEffects/SpeechLines",
+        "drawSize": [
+          0.7,
+          0.7
+        ]
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "SpeechLines",
+      "solidTime": 0.2,
+      "fadeInTime": 0.03,
+      "fadeOutTime": 0.02,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Special.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "Stone": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/Stone"
+      },
+      "altitudeLayer": "MoteLow",
+      "defName": "Stone",
+      "solidTime": 10,
+      "fadeOutTime": 4,
+      "landSound": "StoneImpact",
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Special.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "TerminalScreenLensFlare": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "color": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "texPath": "Things/Mote/TerminalScreenLensFlare",
+        "drawSize": [
+          1,
+          1
+        ]
+      },
+      "altitudeLayer": "LightingOverlay",
+      "defName": "TerminalScreenLensFlare",
+      "fadeInTime": 0.6,
+      "solidTime": 0.1,
+      "fadeOutTime": 0.6,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "ThrownDebris": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/ThrownDebris",
+        "renderInstanced": false
+      },
+      "altitudeLayer": "Terrain",
+      "defName": "ThrownDebris",
+      "fadeInTime": ".2",
+      "solidTime": 1,
+      "fadeOutTime": 0,
+      "growthRate": "-.5",
+      "archHeight": ".5~2",
+      "archDuration": 1.2,
+      "archCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.04,
+            0.1279548
+          ],
+          [
+            0.08,
+            0.2692297
+          ],
+          [
+            0.12,
+            0.4009928
+          ],
+          [
+            0.16,
+            0.5004116
+          ],
+          [
+            0.2,
+            0.5456898
+          ],
+          [
+            0.24,
+            0.5447004
+          ],
+          [
+            0.28,
+            0.5114149
+          ],
+          [
+            0.32,
+            0.4533074
+          ],
+          [
+            0.36,
+            0.3778524
+          ],
+          [
+            0.3999999,
+            0.2925241
+          ],
+          [
+            0.4399999,
+            0.2047971
+          ],
+          [
+            0.4799999,
+            0.1221454
+          ],
+          [
+            0.5199999,
+            0.05204353
+          ],
+          [
+            0.5599999,
+            0.001965821
+          ],
+          [
+            0.6,
+            0.0494144
+          ],
+          [
+            0.64,
+            0.07938939
+          ],
+          [
+            0.68,
+            0.08880626
+          ],
+          [
+            0.72,
+            0.07998239
+          ],
+          [
+            0.7600001,
+            0.05523518
+          ],
+          [
+            0.8000001,
+            0.01688196
+          ],
+          [
+            0.8400001,
+            0.009637574
+          ],
+          [
+            0.8800001,
+            0.02145397
+          ],
+          [
+            0.9200001,
+            0.02456769
+          ],
+          [
+            0.9600002,
+            0.0142423
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "TornadoDustPuff": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/MetaPuff",
+        "renderInstanced": true
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "TornadoDustPuff",
+      "fadeInTime": 0.04,
+      "solidTime": 0.03,
+      "fadeOutTime": 1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "WaterChurnNoise": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Mote",
+        "texPath": "Things/Mote/WaterChurnNoise",
+        "renderInstanced": true,
+        "shaderParameters": {
+          "_Color2": "(0.84, 1.00, 1.00, .6)"
+        }
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "WaterChurnNoise",
+      "fadeInTime": 0.04,
+      "solidTime": 1,
+      "fadeOutTime": 2,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Thrown"
+        ]
+      }
+    },
+    "WaterRipple": {
+      "fleckSystemClass": "FleckSystemThrown",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckSplash",
+        "shaderType": "Transparent",
+        "texPath": "Things/Mote/WaterRipple",
+        "color": [
+          1.0,
+          1.0,
+          1.0,
+          0.2
+        ]
+      },
+      "altitudeLayer": "MoteLow",
+      "defName": "WaterRipple",
+      "fadeInTime": 0.1,
+      "solidTime": 0.0,
+      "fadeOutTime": 4.0,
+      "growthRate": 1.66,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Water.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "WaterSplash": {
+      "fleckSystemClass": "FleckSystemSplash",
+      "graphicData": {
+        "graphicClass": "Graphic_FleckSplash",
+        "shaderType": "MoteWater",
+        "texPath": "Things/Mote/Horseshoe"
+      },
+      "altitudeLayer": "MoteLow",
+      "defName": "WaterSplash",
+      "fadeInTime": 0,
+      "solidTime": 500,
+      "fadeOutTime": 0,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Water.xml",
+        "parentChain": [
+          "FleckBase",
+          "FleckBase_Water"
+        ]
+      }
+    },
+    "WoodBit": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "Transparent",
+        "texPath": "Things/Mote/WoodBit"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "WoodBit",
+      "fadeInTime": 0.04,
+      "solidTime": 0.15,
+      "fadeOutTime": 0.1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    },
+    "YellowSparkFlash": {
+      "fleckSystemClass": "FleckSystemStatic",
+      "graphicData": {
+        "graphicClass": "Graphic_Fleck",
+        "shaderType": "MoteGlow",
+        "texPath": "Things/Mote/YellowSparkFlash"
+      },
+      "altitudeLayer": "MoteOverhead",
+      "defName": "YellowSparkFlash",
+      "solidTime": 0.05,
+      "fadeOutTime": 0.1,
+      "_meta": {
+        "defType": "FleckDef",
+        "sourceFile": "Defs/Effects/Fleck_Visual.xml",
+        "parentChain": [
+          "FleckBase"
+        ]
+      }
+    }
+  }
+}

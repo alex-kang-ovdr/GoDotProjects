@@ -1,6 +1,7 @@
 extends Control
 
 const AUTO_SAVE := "user://frontier_colony_save.json"
+const RWORLD_AUTO_SAVE := "user://rworld_colony_save.json"
 const PAPER := Color("#e9e0ce")
 const MUTED := Color("#a9b5a7")
 const ACCENT := Color("#e5b773")
@@ -11,7 +12,8 @@ const RESOURCES := ["wood", "steel", "rawfood", "meals", "medicine", "silver"]
 const TERRAIN_NAMES := {"grass": "초지", "soil": "흙", "stone": "암반", "water": "물"}
 const FEATURE_NAMES := {"tree": "나무", "berry": "열매", "ore": "광맥"}
 
-var runtime: ColonyRuntime
+var runtime: Node
+var engine_mode := "web_v4"
 var board: ColonyBoard
 var state: Dictionary = {}
 var summary: Dictionary = {}
@@ -50,14 +52,42 @@ var settlement_menu: MenuButton
 
 func _ready() -> void:
 	_create_interface()
-	runtime = ColonyRuntime.new()
+	var use_rworld := "--rworld" in OS.get_cmdline_user_args()
+	_attach_runtime("rworld" if use_rworld else "web_v4", false)
+	var save_file := _active_save_path()
+	if FileAccess.file_exists(save_file) and not "--fresh" in OS.get_cmdline_user_args():
+		runtime.request("load", {"path": save_file})
+	else:
+		_start("standard")
+
+
+func _active_save_path() -> String:
+	return RWORLD_AUTO_SAVE if engine_mode == "rworld" else AUTO_SAVE
+
+
+func _attach_runtime(mode: String, start_fresh: bool = true) -> void:
+	_set_speed(0)
+	tick_pending = false
+	if runtime != null:
+		runtime.queue_free()
+		remove_child(runtime)
+		runtime = null
+	engine_mode = mode
+	state.clear()
+	summary.clear()
+	catalog.clear()
+	selected.clear()
+	selected_cell = Vector2i(-1, -1)
+	interface_key = ""
+	runtime = RWorldRuntime.new() if mode == "rworld" else ColonyRuntime.new()
 	runtime.snapshot_received.connect(_on_snapshot)
 	runtime.command_finished.connect(_on_result)
 	runtime.failed.connect(_on_failure)
 	add_child(runtime)
-	if FileAccess.file_exists(AUTO_SAVE) and not "--fresh" in OS.get_cmdline_user_args():
-		runtime.request("load", {"path": AUTO_SAVE})
-	else:
+	var popup := settlement_menu.get_popup()
+	if popup.get_item_count() > 7:
+		popup.set_item_text(7, "엔진 전환: 웹 v4 호환" if mode == "rworld" else "엔진 전환: R_world 네이티브")
+	if start_fresh:
 		_start("standard")
 
 
@@ -73,7 +103,7 @@ func _process(delta: float) -> void:
 		save_clock += delta
 		if save_clock >= 20.0:
 			save_clock = 0
-			runtime.request("save", {"path": AUTO_SAVE, "quiet": true})
+			runtime.request("save", {"path": _active_save_path(), "quiet": true})
 
 
 func _create_interface() -> void:
@@ -123,6 +153,7 @@ func _create_interface() -> void:
 		menu_popup.add_item(item)
 	menu_popup.add_check_item("위기 시 자동 정지", 6)
 	menu_popup.set_item_checked(6, auto_pause)
+	menu_popup.add_item("엔진 전환: R_world 네이티브", 7)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -895,10 +926,10 @@ func _journal() -> void:
 
 func _menu_action(id: int) -> void:
 	match id:
-		0: runtime.request("save", {"path": AUTO_SAVE})
+		0: runtime.request("save", {"path": _active_save_path()})
 		1:
 			_set_speed(0)
-			runtime.request("load", {"path": AUTO_SAVE})
+			runtime.request("load", {"path": _active_save_path()})
 		2, 3:
 			_set_speed(0)
 			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE if id == 2 else FileDialog.FILE_MODE_SAVE_FILE
@@ -909,6 +940,8 @@ func _menu_action(id: int) -> void:
 		6:
 			auto_pause = not auto_pause
 			settlement_menu.get_popup().set_item_checked(6, auto_pause)
+		7:
+			_attach_runtime("web_v4" if engine_mode == "rworld" else "rworld", true)
 
 
 func _file_chosen(path: String) -> void:
@@ -966,4 +999,4 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_select_all()
 		KEY_S:
 			if event.ctrl_pressed:
-				runtime.request("save", {"path": AUTO_SAVE})
+				runtime.request("save", {"path": _active_save_path()})

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "def_type": "TerrainAffordanceDef",
+  "count": 11,
+  "defs": {
+    "Bridgeable": {
+      "defName": "Bridgeable",
+      "label": "bridgeable",
+      "order": 2400,
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "Diggable": {
+      "defName": "Diggable",
+      "label": "diggable",
+      "order": 3300,
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "GrowSoil": {
+      "defName": "GrowSoil",
+      "label": "growable",
+      "order": 3200,
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "Heavy": {
+      "defName": "Heavy",
+      "label": "heavy",
+      "order": 1400,
+      "blockAffordanceOverlay": true,
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "Light": {
+      "defName": "Light",
+      "label": "light",
+      "order": 1200,
+      "visualizeOnAffordanceOverlay": true,
+      "affordanceOverlayColor": [
+        255,
+        130,
+        0
+      ],
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "Medium": {
+      "defName": "Medium",
+      "label": "medium",
+      "order": 1300,
+      "visualizeOnAffordanceOverlay": true,
+      "affordanceOverlayColor": [
+        255,
+        255,
+        0
+      ],
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "MovingFluid": {
+      "defName": "MovingFluid",
+      "label": "moving water",
+      "order": 2300,
+      "visualizeOnAffordanceOverlay": true,
+      "affordanceOverlayColor": [
+        0,
+        0,
+        200
+      ],
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "ShallowWater": {
+      "defName": "ShallowWater",
+      "label": "shallow water",
+      "order": 2200,
+      "visualizeOnAffordanceOverlay": true,
+      "affordanceOverlayColor": [
+        0,
+        0,
+        100
+      ],
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "SmoothableStone": {
+      "defName": "SmoothableStone",
+      "label": "smoothable",
+      "order": 3400,
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "Walkable": {
+      "defName": "Walkable",
+      "label": "walkable",
+      "order": 3500,
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    },
+    "WaterproofConduitable": {
+      "defName": "WaterproofConduitable",
+      "label": "waterproof conduit",
+      "order": 3600,
+      "_meta": {
+        "defType": "TerrainAffordanceDef",
+        "sourceFile": "Defs/Misc/TerrainAffordanceDefs/TerrainAffordances.xml"
+      }
+    }
+  }
+}

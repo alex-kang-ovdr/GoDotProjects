@@ -1,0 +1,780 @@
+{
+  "schema_version": 1,
+  "def_type": "HairDef",
+  "count": 51,
+  "defs": {
+    "Afro": {
+      "defName": "Afro",
+      "label": "afro",
+      "styleGender": "Any",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Afro",
+      "category": "Urban",
+      "styleTags": [
+        "Urban"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Bald": {
+      "defName": "Bald",
+      "label": "bald",
+      "styleGender": "Any",
+      "category": "Minimal",
+      "noGraphic": true,
+      "styleTags": [
+        "Bald",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Bob": {
+      "defName": "Bob",
+      "label": "bob",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Bob",
+      "category": "Urban",
+      "styleTags": [
+        "Soldier"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Bowlcut": {
+      "defName": "Bowlcut",
+      "label": "bowlcut",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Bowlcut",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "Rural"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "BraidedKnot": {
+      "defName": "BraidedKnot",
+      "label": "braided knot",
+      "styleGender": "Any",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Braidbun",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal",
+        "HairShort",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Bravo": {
+      "defName": "Bravo",
+      "label": "bravo",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Bravo",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "Rural"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "BriefPonytail": {
+      "defName": "BriefPonytail",
+      "label": "brief ponytail",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Gaston",
+      "category": "Rural",
+      "styleTags": [
+        "Rural",
+        "HairShort",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Burgundy": {
+      "defName": "Burgundy",
+      "label": "burgundy",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Burgundy",
+      "category": "Urban",
+      "styleTags": [
+        "Urban"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Cleopatra": {
+      "defName": "Cleopatra",
+      "label": "cleopatra",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Cleopatra",
+      "category": "Urban",
+      "styleTags": [
+        "Soldier"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Curly": {
+      "defName": "Curly",
+      "label": "curly",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Curly",
+      "category": "Rural",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairShort",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Cute": {
+      "defName": "Cute",
+      "label": "cute",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Cute",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Decent": {
+      "defName": "Decent",
+      "label": "decent",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Decent",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Elder": {
+      "defName": "Elder",
+      "label": "elder",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Elder",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal",
+        "HairShort",
+        "Balding"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "FancyBun": {
+      "defName": "FancyBun",
+      "label": "fancy bun",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/FancyBun",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Firestarter": {
+      "defName": "Firestarter",
+      "label": "firestarter",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Firestarter",
+      "category": "Punk",
+      "styleTags": [
+        "Punk"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Flowy": {
+      "defName": "Flowy",
+      "label": "flowy",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Flowy",
+      "category": "Rural",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Fringe": {
+      "defName": "Fringe",
+      "label": "fringe",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Fringe",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Frozen": {
+      "defName": "Frozen",
+      "label": "frozen",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Frozen",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "GreasySwoop": {
+      "defName": "GreasySwoop",
+      "label": "greasy swoop",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/GreasySwoop",
+      "category": "Urban",
+      "styleTags": [
+        "Urban"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Junkie": {
+      "defName": "Junkie",
+      "label": "junkie",
+      "styleGender": "FemaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Junkie",
+      "category": "Punk",
+      "styleTags": [
+        "Punk"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Keeper": {
+      "defName": "Keeper",
+      "label": "keeper",
+      "styleGender": "FemaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Keeper",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Lackland": {
+      "defName": "Lackland",
+      "label": "lackland",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Lackland",
+      "category": "Urban",
+      "styleTags": [
+        "Urban"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Locks": {
+      "defName": "Locks",
+      "label": "locks",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Locks",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Long": {
+      "defName": "Long",
+      "label": "long",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Long",
+      "category": "Rural",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Messy": {
+      "defName": "Messy",
+      "label": "messy",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Mess",
+      "category": "Rural",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Mohawk": {
+      "defName": "Mohawk",
+      "label": "mohawk",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Mohawk",
+      "category": "Punk",
+      "styleTags": [
+        "Urban",
+        "Punk",
+        "Wild"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Mop": {
+      "defName": "Mop",
+      "label": "mop",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Mop",
+      "category": "Rural",
+      "styleTags": [
+        "Urban",
+        "Rural"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Pigtails": {
+      "defName": "Pigtails",
+      "label": "pigtails",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Pigtails",
+      "category": "Urban",
+      "styleTags": [
+        "Urban"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Ponytails": {
+      "defName": "Ponytails",
+      "label": "ponytails",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Ponytails",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Primal": {
+      "defName": "Primal",
+      "label": "primal",
+      "styleGender": "FemaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Primal",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Princess": {
+      "defName": "Princess",
+      "label": "princess",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Princess",
+      "category": "Rural",
+      "styleTags": [
+        "Rural",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Randy": {
+      "defName": "Randy",
+      "label": "randy",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Randy",
+      "category": "Punk",
+      "styleTags": [
+        "Punk",
+        "HairShort",
+        "Wild"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Recruit": {
+      "defName": "Recruit",
+      "label": "recruit",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Recruit",
+      "category": "Soldier",
+      "styleTags": [
+        "Soldier",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Revolt": {
+      "defName": "Revolt",
+      "label": "revolt",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Revolt",
+      "category": "Urban",
+      "styleTags": [
+        "Urban"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Rockstar": {
+      "defName": "Rockstar",
+      "label": "rockstar",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Rockstar",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Rookie": {
+      "defName": "Rookie",
+      "label": "rookie",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Rookie",
+      "category": "Punk",
+      "styleTags": [
+        "Punk",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Savage": {
+      "defName": "Savage",
+      "label": "savage",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Savage",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Scatman": {
+      "defName": "Scatman",
+      "label": "scatman",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Scat",
+      "category": "Rural",
+      "styleTags": [
+        "Soldier",
+        "Balding"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "ScorpionTail": {
+      "defName": "ScorpionTail",
+      "label": "scorpion tail",
+      "styleGender": "Any",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Scorpiontail",
+      "category": "Tribal",
+      "styleTags": [
+        "Punk",
+        "Tribal",
+        "Wild"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Scrapper": {
+      "defName": "Scrapper",
+      "label": "scrapper",
+      "styleGender": "FemaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Scrapper",
+      "category": "Punk",
+      "styleTags": [
+        "Punk",
+        "Wild"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Senorita": {
+      "defName": "Senorita",
+      "label": "senorita",
+      "styleGender": "Female",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Senorita",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "ShaveTopBraid": {
+      "defName": "ShaveTopBraid",
+      "label": "shave top braid",
+      "styleGender": "Any",
+      "texPath": "Things/Pawn/Humanlike/Hairs/ShaveTopBraid",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Shaved": {
+      "defName": "Shaved",
+      "label": "shaved",
+      "styleGender": "Any",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Shaved",
+      "category": "Minimal",
+      "styleTags": [
+        "Shaved",
+        "Urban",
+        "Punk",
+        "Rural",
+        "Tribal",
+        "Soldier",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Snazzy": {
+      "defName": "Snazzy",
+      "label": "snazzy",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Snazzy",
+      "category": "Urban",
+      "styleTags": [
+        "Urban",
+        "Rural",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Spikes": {
+      "defName": "Spikes",
+      "label": "spikes",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Spikes",
+      "category": "Punk",
+      "styleTags": [
+        "Punk",
+        "Wild"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Sticky": {
+      "defName": "Sticky",
+      "label": "sticky",
+      "styleGender": "Any",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Sticky",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal",
+        "HairLong"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Topdog": {
+      "defName": "Topdog",
+      "label": "topdog",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Topdog",
+      "category": "Soldier",
+      "styleTags": [
+        "Soldier",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Troubadour": {
+      "defName": "Troubadour",
+      "label": "troubadour",
+      "styleGender": "Male",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Troubadour",
+      "category": "Urban",
+      "styleTags": [
+        "Urban"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Tuft": {
+      "defName": "Tuft",
+      "label": "tuft",
+      "styleGender": "MaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Tuft",
+      "category": "Tribal",
+      "styleTags": [
+        "Punk",
+        "Tribal",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Warden": {
+      "defName": "Warden",
+      "label": "warden",
+      "styleGender": "FemaleUsually",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Warden",
+      "category": "Tribal",
+      "styleTags": [
+        "Tribal",
+        "HairShort"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    },
+    "Wavy": {
+      "defName": "Wavy",
+      "label": "wavy",
+      "styleGender": "Any",
+      "texPath": "Things/Pawn/Humanlike/Hairs/Wavy",
+      "category": "Rural",
+      "styleTags": [
+        "Urban",
+        "Rural"
+      ],
+      "_meta": {
+        "defType": "HairDef",
+        "sourceFile": "Defs/Misc/HairDefs/HairsGeneral.xml"
+      }
+    }
+  }
+}

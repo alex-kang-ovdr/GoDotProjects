@@ -1,0 +1,543 @@
+{
+  "schema_version": 1,
+  "def_type": "InteractionDef",
+  "count": 16,
+  "defs": {
+    "AnimalChat": {
+      "defName": "AnimalChat",
+      "label": "animal chat",
+      "symbol": "Things/Mote/SpeechSymbols/AnimalChat",
+      "initiatorXpGainSkill": "Animals",
+      "initiatorXpGainAmount": 70,
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry(p=5)->[INITIATOR_nameDef] [tamed] [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] sat near [RECIPIENT_nameDef] and talked to [INITIATOR_objective]self about [TalkTopicAny].",
+          "r_logentry->[INITIATOR_nameDef] approached [RECIPIENT_nameDef] while whispering to [INITIATOR_objective]self about [TalkTopicAny].",
+          "r_logentry->[INITIATOR_nameDef] came near [RECIPIENT_nameDef] while talking to [INITIATOR_objective]self about [TalkTopicAny].",
+          "tamed->made calming noises towards",
+          "tamed->offered slow, friendly gestures to",
+          "tamed->made shushing noises at",
+          "tamed->made happy clicking noises at",
+          "tamed->gestured gently and approached",
+          "tamed->slowly approached",
+          "tamed->gently touched",
+          "tamed->calmed and encouraged",
+          "tamed->matched breathing with",
+          "tamed->took a low stance while approaching",
+          "tamed->showed no fear or anger to",
+          "tamed->feigned inattention towards",
+          "tamed->gently hummed a song at",
+          "tamed->sang an old lullaby at",
+          "tamed->firmly yet softly touched",
+          "tamed->showed a relaxed attitude towards",
+          "tamed->sat patiently near",
+          "tamed->whispered a story about [TalkTopicAny] to"
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Animal.xml"
+      }
+    },
+    "Breakup": {
+      "defName": "Breakup",
+      "label": "breakup",
+      "workerClass": "InteractionWorker_Breakup",
+      "symbol": "Things/Mote/SpeechSymbols/Breakup",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] for a break.",
+          "r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] for some space.",
+          "r_logentry->[INITIATOR_nameDef] told [RECIPIENT_nameDef] that it's not working out.",
+          "r_logentry->[INITIATOR_nameDef] told [RECIPIENT_nameDef] that it would be best to see other people."
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Romance.xml"
+      }
+    },
+    "BuildRapport": {
+      "defName": "BuildRapport",
+      "label": "try to get to know",
+      "symbol": "Things/Mote/SpeechSymbols/BuildRapport",
+      "initiatorXpGainSkill": "Social",
+      "initiatorXpGainAmount": 45,
+      "recipientThought": "RapportBuilt",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] [toldastoryabout] [subject] to [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] told [RECIPIENT_nameDef] about [subject].",
+          "r_logentry->[INITIATOR_nameDef] described [subject] to [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] encouraged [RECIPIENT_nameDef] to [talkabout] [subject].",
+          "r_logentry->[INITIATOR_nameDef] offered a chance for [RECIPIENT_nameDef] to [talkabout] [subject].",
+          "r_logentry->[INITIATOR_nameDef] expressed interest in [RECIPIENT_nameDef]'s [PersonalCharacteristic].",
+          "r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] about [RECIPIENT_possessive] [PersonalCharacteristic].",
+          "toldastoryabout(p=2)->told a story about",
+          "toldastoryabout->told a funny story about",
+          "toldastoryabout->told a heartfelt story about",
+          "toldastoryabout->told an old story about",
+          "toldastoryabout->told a family story about",
+          "toldastoryabout->told a childhood story about",
+          "toldastoryabout->mentioned an anecdote about",
+          "talkabout->talk about",
+          "talkabout->discuss",
+          "talkabout->have a discussion about",
+          "talkabout->ask about",
+          "talkabout->think about",
+          "talkabout->find common ground around",
+          "subject->the colony",
+          "subject->the community",
+          "subject->joining the colony",
+          "subject->changing teams",
+          "subject->finding friends",
+          "subject->meeting new people",
+          "subject->reconsidering [RECIPIENT_possessive] ideas",
+          "subject->rethinking [RECIPIENT_possessive] loyalties",
+          "subject->health",
+          "subject->the future",
+          "subject->letting go",
+          "subject(p=4)->[ConceptPositive]",
+          "subject(p=2)->[INITIATOR_possessive] [PersonalCharacteristic]",
+          "subject(p=8)->[TalkTopicLight]"
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Prisoner.xml"
+      }
+    },
+    "Chitchat": {
+      "defName": "Chitchat",
+      "label": "chitchat",
+      "workerClass": "InteractionWorker_Chitchat",
+      "symbol": "Things/Mote/SpeechSymbols/Chitchat",
+      "initiatorThought": "Chitchat",
+      "initiatorXpGainSkill": "Social",
+      "initiatorXpGainAmount": 4,
+      "recipientThought": "Chitchat",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] [talkedabout] [subject].",
+          "r_logentry->[INITIATOR_nameDef] [talkedabout] [subject] with [RECIPIENT_nameDef].",
+          "r_logentry(p=0.8)->[INITIATOR_nameDef] [commentedabout] [subject] to [RECIPIENT_nameDef].",
+          "subject(INITIATOR_cubeInterest==false)->[TalkTopicLight]",
+          "subject(INITIATOR_cubeInterest==true)->[TalkTopicCube]",
+          "talkedabout(p=4)->chatted about",
+          "talkedabout->shared a word about",
+          "talkedabout->spoke about",
+          "talkedabout->gabbed about",
+          "talkedabout->talked about",
+          "talkedabout->joked about",
+          "talkedabout->quipped about",
+          "commentedabout->said something about",
+          "commentedabout->said a word about",
+          "commentedabout->made a comment about",
+          "commentedabout->commented about",
+          "commentedabout->told a joke about"
+        ],
+        "include": null
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Social.xml"
+      }
+    },
+    "DeepTalk": {
+      "defName": "DeepTalk",
+      "label": "deep talk",
+      "workerClass": "InteractionWorker_DeepTalk",
+      "symbol": "Things/Mote/SpeechSymbols/DeepTalk",
+      "initiatorThought": "DeepTalk",
+      "initiatorXpGainSkill": "Social",
+      "initiatorXpGainAmount": 10,
+      "recipientThought": "DeepTalk",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] and [RECIPIENT_nameDef] [talkedabout] [subject].",
+          "r_logentry->[INITIATOR_nameDef] [talkedabout] [subject] with [RECIPIENT_nameDef].",
+          "talkedabout->communicated thoughts about",
+          "talkedabout->exchanged thoughts about",
+          "talkedabout->exchanged ideas about",
+          "talkedabout->shared views on",
+          "talkedabout->shared beliefs on",
+          "talkedabout->discussed the topic of",
+          "talkedabout->had a heartfelt conversation about",
+          "talkedabout->talked quietly about",
+          "talkedabout->talked deeply about",
+          "talkedabout->connected on the topic of",
+          "subject(INITIATOR_cubeInterest==false)->[TalkTopicHeavy]",
+          "subject(INITIATOR_cubeInterest==true)->[TalkTopicCube]"
+        ],
+        "include": null
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Social.xml"
+      }
+    },
+    "Insult": {
+      "defName": "Insult",
+      "label": "insult",
+      "workerClass": "InteractionWorker_Insult",
+      "symbol": "Things/Mote/SpeechSymbols/Insult",
+      "socialFightBaseChance": 0.04,
+      "recipientThought": "Insulted",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry(p=3)->[INITIATOR_nameDef] [insulted] [target]'s [characteristic].",
+          "r_logentry->[INITIATOR_nameDef] compared [target] to [insultcomparison].",
+          "r_logentry->[INITIATOR_nameDef] called [target] [insultcomparison].",
+          "r_logentry(INITIATOR_cubeInterest==false,RECIPIENT_cubeInterest==true)->[INITIATOR_nameDef] called [target] a false idol worshipper.",
+          "r_logentry(INITIATOR_cubeInterest==false,RECIPIENT_cubeInterest==true)->[INITIATOR_nameDef] implied that [target] had been driven insane by the golden cube.",
+          "r_logentry(INITIATOR_cubeInterest==false,RECIPIENT_cubeInterest==true)->[INITIATOR_nameDef] [insulted] the golden cube.",
+          "characteristic(INITIATOR_cubeInterest==false)->[PersonalCharacteristic]",
+          "characteristic(INITIATOR_cubeInterest==true)->[PersonalCharacteristicCube]",
+          "target(p=4)->[RECIPIENT_nameDef]",
+          "target->[RECIPIENT_nameDef]'s [PersonFamily]",
+          "insulted(p=3)->insulted",
+          "insulted->openly insulted",
+          "insulted->loudly insulted",
+          "insulted->flagrantly insulted",
+          "insulted->directly insulted",
+          "insulted->viciously insulted",
+          "insulted->flagrantly disrespected",
+          "insulted->slandered",
+          "insulted->hurled invective about",
+          "insulted->derided",
+          "insultcomparison(INITIATOR_cubeInterest==false,p=2)->a [Animal]",
+          "insultcomparison(INITIATOR_cubeInterest==false)->a [Enemy]",
+          "insultcomparison(INITIATOR_cubeInterest==true)->a sphere",
+          "insultcomparison(INITIATOR_cubeInterest==true)->something totally pointless",
+          "insultcomparison(INITIATOR_cubeInterest==true)->a non-cubic platonic object"
+        ],
+        "include": null
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Social.xml"
+      }
+    },
+    "KindWords": {
+      "defName": "KindWords",
+      "label": "kind words",
+      "workerClass": "InteractionWorker_KindWords",
+      "symbol": "Things/Mote/SpeechSymbols/KindWords",
+      "recipientThought": "KindWords",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] [complimented] [RECIPIENT_nameDef]'s [characteristic].",
+          "characteristic(INITIATOR_cubeInterest==false)->[PersonalCharacteristic]",
+          "characteristic(INITIATOR_cubeInterest==true)->[PersonalCharacteristicCube]",
+          "complimented(p=3)->complimented",
+          "complimented->praised",
+          "complimented->commended",
+          "complimented->lauded",
+          "complimented->applauded",
+          "complimented->celebrated",
+          "complimented->saluted",
+          "complimented->spoke kindly of",
+          "complimented->expressed good things about",
+          "complimented->offered kinds words about",
+          "complimented->verbally appreciated",
+          "complimented->expressed appreciation for",
+          "complimented->said good things about"
+        ],
+        "include": null
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Social.xml"
+      }
+    },
+    "MarriageProposal": {
+      "defName": "MarriageProposal",
+      "label": "marriage proposal",
+      "workerClass": "InteractionWorker_MarriageProposal",
+      "symbol": "Things/Mote/SpeechSymbols/MarriageProposal",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] proposed marriage to [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] proposed a lifelong commitment to [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] told [RECIPIENT_nameDef] that [INITIATOR_pronoun] wants to spend [INITIATOR_possessive] life with [RECIPIENT_objective]."
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Romance.xml"
+      }
+    },
+    "Nuzzle": {
+      "defName": "Nuzzle",
+      "label": "nuzzle",
+      "interactionMote": "Mote_Thought",
+      "symbol": "Things/Mote/SpeechSymbols/Nuzzle",
+      "workerClass": "InteractionWorker_Nuzzle",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry(p=2)->[INITIATOR_nameDef] [nuzzleadverb] [nuzzled] [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] [nuzzleadverb] rubbed [INITIATOR_possessive] nose against [RECIPIENT_nameDef]'s [rubbedpart].",
+          "nuzzled(p=2)->nuzzled",
+          "nuzzled->snuggled up to",
+          "nuzzleadverb(p=4)->",
+          "nuzzleadverb->gently",
+          "nuzzleadverb->encouragingly",
+          "nuzzleadverb->happily",
+          "nuzzleadverb->softly",
+          "nuzzleadverb->supportively",
+          "nuzzleadverb->lightly",
+          "nuzzleadverb->warmly",
+          "nuzzleadverb->plaintively",
+          "nuzzleadverb->lovingly",
+          "nuzzleadverb->affectionately",
+          "rubbedpart->leg",
+          "rubbedpart->knee",
+          "rubbedpart->foot",
+          "rubbedpart->elbow",
+          "rubbedpart->hip",
+          "rubbedpart->shoulder",
+          "rubbedpart->hand",
+          "rubbedpart->side",
+          "rubbedpart->arm"
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Animal.xml"
+      }
+    },
+    "RecruitAttempt": {
+      "defName": "RecruitAttempt",
+      "label": "recruit attempt",
+      "symbolSource": "InitiatorFaction",
+      "workerClass": "InteractionWorker_RecruitAttempt",
+      "initiatorXpGainSkill": "Social",
+      "initiatorXpGainAmount": 230,
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] asked [RECIPIENT_nameDef] to join.",
+          "r_logentry->[INITIATOR_nameDef] promised [goodthing] to [RECIPIENT_nameDef], and asked [RECIPIENT_objective] to join.",
+          "goodthing(p=15)->[ConceptPositive]",
+          "goodthing->free, fresh [Vegetable]s"
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Prisoner.xml"
+      }
+    },
+    "ReleaseToWild": {
+      "defName": "ReleaseToWild",
+      "label": "release to the wild",
+      "symbol": "UI/Designators/ReleaseToTheWild",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[farewell] [released]",
+          "farewell->[INITIATOR_nameDef] gently pet [RECIPIENT_nameDef] one last time",
+          "farewell->[INITIATOR_nameDef] said some warm words to [RECIPIENT_nameDef]",
+          "farewell->[INITIATOR_nameDef] removed [RECIPIENT_nameDef]'s collar",
+          "farewell->[INITIATOR_nameDef] reminisced about the good time [INITIATOR_pronoun] had with [RECIPIENT_nameDef]",
+          "released->and released [RECIPIENT_objective] to the wild.",
+          "released->and set [RECIPIENT_objective] free.",
+          "released->and sent [RECIPIENT_objective] off.",
+          "released->and let [RECIPIENT_objective] go.",
+          "released->then turned away and let [RECIPIENT_objective] leave the colony.",
+          "released->before letting [RECIPIENT_objective] go to live in freedom."
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Animal.xml"
+      }
+    },
+    "RomanceAttempt": {
+      "defName": "RomanceAttempt",
+      "label": "romance attempt",
+      "workerClass": "InteractionWorker_RomanceAttempt",
+      "symbol": "Things/Mote/SpeechSymbols/Romance",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] [wooed] [RECIPIENT_nameDef] by [wootactic].",
+          "wooed->tried to flirt with",
+          "wooed->flirted with",
+          "wooed->tried to attract",
+          "wooed->tried to romance",
+          "wooed->tried to woo",
+          "wooed->wooed",
+          "wooed->pursued",
+          "wooed->charmed",
+          "wooed->courted",
+          "wootactic(p=4)->[complimenting] [RECIPIENT_possessive] [PersonalCharacteristic]",
+          "wootactic->telling a story about [TalkTopicAny]",
+          "wootactic->telling a tale about [TalkTopicAny]",
+          "wootactic->joking about [TalkTopicAny]",
+          "wootactic->making an observation about [TalkTopicAny]",
+          "wootactic(p=2)->[boasting] [INITIATOR_possessive] own [PersonalCharacteristic]",
+          "wootactic->comparing [RECIPIENT_objective] to a [romantic_adj] [romantic_noun]",
+          "wootactic->describing [RECIPIENT_objective] as a [romantic_adj] [romantic_noun]",
+          "boasting->boasting about",
+          "boasting->mentioning",
+          "boasting->implying good things about",
+          "boasting->exaggerating",
+          "boasting->talking about",
+          "boasting->drawing attention to",
+          "complimenting(p=3)->complimenting",
+          "complimenting->subtly complimenting",
+          "complimenting->lauding",
+          "complimenting->commending",
+          "complimenting->saying good things about",
+          "complimenting(p=2)->playfully making fun of",
+          "complimenting->jokingly poking at",
+          "complimenting->jokingly half-complimenting",
+          "complimenting->impishly questioning",
+          "complimenting->cheerfully making fun of",
+          "romantic_adj->beautiful",
+          "romantic_adj->shining",
+          "romantic_adj->glimmering",
+          "romantic_adj->heavenly",
+          "romantic_adj->golden",
+          "romantic_adj->bright",
+          "romantic_adj->breathtaking",
+          "romantic_adj->charming",
+          "romantic_adj->dazzling",
+          "romantic_adj->delicate",
+          "romantic_adj->fine",
+          "romantic_adj->magnificent",
+          "romantic_adj->lovely",
+          "romantic_adj->wonderful",
+          "romantic_adj(p=3)->[AdjectiveBadass]",
+          "romantic_noun->flower",
+          "romantic_noun->spring",
+          "romantic_noun->river",
+          "romantic_noun->star",
+          "romantic_noun->moon",
+          "romantic_noun->sun",
+          "romantic_noun->house",
+          "romantic_noun->aurora",
+          "romantic_noun->[TreeType] tree",
+          "romantic_noun(p=2)->[TerrainFeature]",
+          "romantic_noun(p=2)->[NaturalObject]"
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Romance.xml"
+      }
+    },
+    "Slight": {
+      "defName": "Slight",
+      "label": "slight",
+      "workerClass": "InteractionWorker_Slight",
+      "symbol": "Things/Mote/SpeechSymbols/Slight",
+      "socialFightBaseChance": 0.005,
+      "recipientThought": "Slighted",
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] [madefunof] [target]'s [characteristic].",
+          "characteristic(INITIATOR_cubeInterest==false)->[PersonalCharacteristic]",
+          "characteristic(INITIATOR_cubeInterest==true)->[PersonalCharacteristicCube]",
+          "target(p=4)->[RECIPIENT_nameDef]",
+          "target->[RECIPIENT_nameDef]'s [PersonFamily]",
+          "madefunof->made fun of",
+          "madefunof->disrespected",
+          "madefunof->subtly scorned",
+          "madefunof->subtly shamed",
+          "madefunof->spoke badly of",
+          "madefunof->spoke negatively of",
+          "madefunof->laughed at",
+          "madefunof->sniggered at",
+          "madefunof->implied negative things about",
+          "madefunof->belittled",
+          "madefunof->made a contemptuous remark about",
+          "madefunof->offered a backhanded compliment about"
+        ],
+        "include": null
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Social.xml"
+      }
+    },
+    "SparkJailbreak": {
+      "defName": "SparkJailbreak",
+      "label": "spark jailbreak",
+      "symbol": "Things/Mote/SpeechSymbols/SparkJailbreak",
+      "workerClass": "InteractionWorker_SparkJailbreak",
+      "initiatorXpGainSkill": "Social",
+      "initiatorXpGainAmount": 230,
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] spoke about the joy of [freedom], and offered a means of escape.",
+          "r_logentry->[INITIATOR_nameDef] talked about how beautiful the [TerrainFeature] is, and offered freedom.",
+          "r_logentry->[INITIATOR_nameDef] demonstrated a means of escape to [RECIPIENT_nameDef], and promised [freedom].",
+          "r_logentry->[INITIATOR_nameDef] told [RECIPIENT_nameDef] that security is lax, and encouraged escape.",
+          "freedom->freedom",
+          "freedom->opportunity",
+          "freedom->home",
+          "freedom->self-determination"
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Prisoner.xml"
+      }
+    },
+    "TameAttempt": {
+      "defName": "TameAttempt",
+      "label": "tame attempt",
+      "symbol": "Things/Mote/SpeechSymbols/PrisonerRecruit",
+      "workerClass": "InteractionWorker_RecruitAttempt",
+      "initiatorXpGainSkill": "Animals",
+      "initiatorXpGainAmount": 90,
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] tried to tame [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] tried to bring [RECIPIENT_nameDef] under control.",
+          "r_logentry->[INITIATOR_nameDef] attempted to collar [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] demanded obedience from [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] called [RECIPIENT_nameDef] to come to [INITIATOR_objective].",
+          "r_logentry->[INITIATOR_nameDef] tried to make [RECIPIENT_nameDef] sit still.",
+          "r_logentry->[INITIATOR_nameDef] seized [RECIPIENT_nameDef] sharply and barked a command.",
+          "r_logentry->[INITIATOR_nameDef] attempted to hold [RECIPIENT_nameDef] still.",
+          "r_logentry->[INITIATOR_nameDef] shouted a command at [RECIPIENT_nameDef].",
+          "r_logentry->[INITIATOR_nameDef] slapped [RECIPIENT_nameDef] in a show of dominance.",
+          "r_logentry->[INITIATOR_nameDef] directed [RECIPIENT_nameDef] back towards the community.",
+          "r_logentry->[INITIATOR_nameDef] called [RECIPIENT_nameDef] to come back to the community.",
+          "r_logentry->[INITIATOR_nameDef] touched a vulnerable body part of [RECIPIENT_nameDef], demanding obedience.",
+          "r_logentry->[INITIATOR_nameDef] pointed at the ground, demanding that [RECIPIENT_nameDef] come.",
+          "r_logentry->[INITIATOR_nameDef] gave [RECIPIENT_nameDef] a first command."
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Animal.xml"
+      }
+    },
+    "TrainAttempt": {
+      "defName": "TrainAttempt",
+      "label": "train attempt",
+      "symbol": "Things/Mote/SpeechSymbols/TrainAttempt",
+      "initiatorXpGainSkill": "Animals",
+      "initiatorXpGainAmount": 70,
+      "logRulesInitiator": {
+        "rulesStrings": [
+          "r_logentry->[INITIATOR_nameDef] [trained] [RECIPIENT_nameDef].",
+          "trained(p=2)->[tried] to train",
+          "trained->[tried] to show a new trick to",
+          "trained->[tried] to discipline",
+          "trained->[tried] to instruct",
+          "trained->[tried] to encourage a new skill in",
+          "trained->demonstrated a skill to",
+          "trained->encouraged a new response from",
+          "tried->tried",
+          "tried->attempted"
+        ]
+      },
+      "_meta": {
+        "defType": "InteractionDef",
+        "sourceFile": "Defs/InteractionDefs/Interactions_Animal.xml"
+      }
+    }
+  }
+}

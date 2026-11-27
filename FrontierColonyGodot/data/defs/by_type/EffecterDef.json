@@ -1,0 +1,4296 @@
+{
+  "schema_version": 1,
+  "def_type": "EffecterDef",
+  "count": 90,
+  "defs": {
+    "AcidSpray_Directional": {
+      "defName": "AcidSpray_Directional",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.15,
+          "fleckDef": "AcidSpray",
+          "burstCount": {
+            "min": 10,
+            "max": 15
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 3.0
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 1.2
+          },
+          "angle": {
+            "min": -15,
+            "max": 15
+          },
+          "positionLerpFactor": 0.8,
+          "fleckUsesAngleForVelocity": true
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Berserk": {
+      "defName": "Berserk",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_DrifterEmoteChance",
+          "scale": {
+            "min": 0.5,
+            "max": 0.7
+          },
+          "chancePerTick": 0.02,
+          "positionRadius": 0.3,
+          "moteDef": "Mote_BerserkBit",
+          "speed": {
+            "min": 0.18,
+            "max": 0.18
+          },
+          "angle": {
+            "min": 10,
+            "max": 80
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_PawnStates.xml"
+      }
+    },
+    "Bridge_Collapse": {
+      "defName": "Bridge_Collapse",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "Bridge_Collapse"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "DustPuff",
+          "burstCount": {
+            "min": 4,
+            "max": 7
+          },
+          "speed": {
+            "min": 0.8,
+            "max": 1.4
+          },
+          "scale": {
+            "min": 2,
+            "max": 2.5
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "Bridge_CollapseWater": {
+      "defName": "Bridge_CollapseWater",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "Bridge_CollapseWater"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "DustPuff",
+          "burstCount": {
+            "min": 2,
+            "max": 2
+          },
+          "speed": {
+            "min": 0.8,
+            "max": 1.4
+          },
+          "scale": {
+            "min": 2,
+            "max": 2.5
+          }
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_Splash",
+          "burstCount": {
+            "min": 6,
+            "max": 8
+          },
+          "speed": {
+            "min": 4.3,
+            "max": 5.9
+          },
+          "scale": {
+            "min": 1.3,
+            "max": 1.6
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "BulletShieldGenerator_Reactivate": {
+      "defName": "BulletShieldGenerator_Reactivate",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "BulletShieldGenerator_Reactivate",
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "GrowingFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "BurnDrug": {
+      "defName": "BurnDrug",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_CookBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "BuryPawn": {
+      "defName": "BuryPawn",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_GraveDig"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "DustPuff",
+          "chancePerTick": 0.035,
+          "scale": {
+            "min": 0.9,
+            "max": 1.2
+          },
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1.8
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "ButcherFlesh": {
+      "defName": "ButcherFlesh",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_FoodBitMeat"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "ButcherMechanoid": {
+      "defName": "ButcherMechanoid",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "Clean": {
+      "defName": "Clean",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_InteractSymbol",
+          "moteDef": "Mote_Clean"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "fleckDef": "DustPuffThick",
+          "spawnLocType": "RandomCellOnTarget",
+          "ticksBetweenMotes": 17,
+          "scale": {
+            "min": 1.0,
+            "max": 1.6
+          },
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "rotationRate": {
+            "min": -15,
+            "max": 25
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": {
+            "min": 0.1,
+            "max": 0.3
+          },
+          "positionRadius": 0.5
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "ClearSnow": {
+      "defName": "ClearSnow",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_InteractSymbol",
+          "moteDef": "Mote_ClearSnow"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "SnowBits",
+          "spawnLocType": "RandomCellOnTarget",
+          "chancePerTick": 0.06,
+          "burstCount": 5,
+          "scale": {
+            "min": 0.5,
+            "max": 0.6
+          },
+          "fleckUsesAngleForVelocity": true,
+          "angle": {
+            "min": -25,
+            "max": 25
+          },
+          "speed": 5
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "CocoonDestroyed": {
+      "defName": "CocoonDestroyed",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "CocoonDestroyed",
+          "spawnLocType": "OnTarget"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "CocoonDestroyedSlime",
+          "burstCount": 5,
+          "rotation": {
+            "min": -150,
+            "max": 150
+          },
+          "positionRadius": 1.3,
+          "speed": {
+            "min": 0.6,
+            "max": 1.1
+          },
+          "fleckUsesAngleForVelocity": true,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_CocoonDestroyedMist",
+          "burstCount": 12,
+          "rotation": {
+            "min": -150,
+            "max": 150
+          },
+          "positionRadius": 1.3,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_CocoonDestroyedFlyingSlime",
+          "burstCount": 3,
+          "rotation": {
+            "min": -150,
+            "max": 150
+          },
+          "positionRadius": 0.6,
+          "speed": {
+            "min": 0.8,
+            "max": 1.2
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_CocoonDestroyedFlyingPiece",
+          "burstCount": 5,
+          "rotation": {
+            "min": -150,
+            "max": 150
+          },
+          "positionRadius": 0.5,
+          "speed": {
+            "min": 2,
+            "max": 3
+          },
+          "fleckUsesAngleForVelocity": true,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "CocoonWakingUp": {
+      "defName": "CocoonWakingUp",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "CocoonWakingUp"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "moteDef": "Mote_CocoonBreaking",
+          "burstCount": 7,
+          "initialDelayTicks": 5,
+          "ticksBetweenMotes": 43,
+          "rotation": {
+            "min": -150,
+            "max": 150
+          },
+          "positionRadius": 0.66,
+          "speed": {
+            "min": 0.6,
+            "max": 1.1
+          },
+          "spawnLocType": "OnSource",
+          "maxMoteCount": 3
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "fleckDef": "CocoonPulse",
+          "burstCount": 1,
+          "ticksBetweenMotes": 43,
+          "rotation": {
+            "min": -150,
+            "max": 150
+          },
+          "positionRadius": 0,
+          "speed": 0,
+          "spawnLocType": "OnSource",
+          "maxMoteCount": 3
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "ConstructDirt": {
+      "defName": "ConstructDirt",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_ConstructDirt"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "DustPuff",
+          "chancePerTick": 0.035,
+          "scale": {
+            "min": 0.9,
+            "max": 1.2
+          },
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1.8
+          }
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "DirtBits",
+          "spawnLocType": "BetweenPositions",
+          "chancePerTick": 0.05,
+          "scale": {
+            "min": 0.5,
+            "max": 0.6
+          },
+          "fleckUsesAngleForVelocity": true,
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "speed": 5
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Construction.xml"
+      }
+    },
+    "ConstructMetal": {
+      "defName": "ConstructMetal",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_ConstructMetal"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "DustPuff",
+          "chancePerTick": 0.035,
+          "scale": {
+            "min": 0.9,
+            "max": 1.3
+          },
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1.8
+          }
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "SparkFlash",
+          "spawnLocType": "BetweenTouchingCells",
+          "positionLerpFactor": 0.49,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 2.5,
+            "max": 3.5
+          }
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "moteDef": "Mote_SparkThrown",
+          "spawnLocType": "BetweenTouchingCells",
+          "positionLerpFactor": 0.49,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 0.24,
+            "max": 0.34
+          },
+          "airTime": {
+            "min": 0.08,
+            "max": 0.16
+          },
+          "rotationRate": {
+            "min": -240,
+            "max": 240
+          },
+          "speed": {
+            "min": 7.2,
+            "max": 24
+          },
+          "angle": {
+            "min": 135,
+            "max": 225
+          },
+          "positionRadius": 0.02
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Construction.xml"
+      }
+    },
+    "ConstructWood": {
+      "defName": "ConstructWood",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_ConstructWood"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "DustPuff",
+          "chancePerTick": 0.035,
+          "scale": {
+            "min": 0.9,
+            "max": 1.2
+          },
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1.8
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Construction.xml"
+      }
+    },
+    "Cook": {
+      "defName": "Cook",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_CookBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "Cremate": {
+      "defName": "Cremate",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "CutStone": {
+      "defName": "CutStone",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "DamageDiminished_General": {
+      "defName": "DamageDiminished_General",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 3,
+            "max": 4
+          },
+          "speed": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 0.8
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "moteDef": "Mote_SparkThrownFast",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 3.3,
+            "max": 5
+          },
+          "scale": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_SparkThrown",
+          "burstCount": {
+            "min": 3,
+            "max": 3
+          },
+          "scale": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "airTime": {
+            "min": 0.08,
+            "max": 0.1
+          },
+          "speed": {
+            "min": 2,
+            "max": 4
+          },
+          "positionRadius": 0.02,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.31,
+        "max": 0.31
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "DamageDiminished_Metal": {
+      "defName": "DamageDiminished_Metal",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 3,
+            "max": 4
+          },
+          "speed": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 0.8
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "moteDef": "Mote_SparkThrownFast",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 3.3,
+            "max": 5
+          },
+          "scale": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "fleckDef": "MicroSparksFast",
+          "burstCount": {
+            "min": 1,
+            "max": 2
+          },
+          "speed": {
+            "min": 0.3,
+            "max": 0.4
+          },
+          "rotationRate": {
+            "min": 5,
+            "max": 10
+          },
+          "scale": {
+            "min": 0.3,
+            "max": 0.5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_SparkThrown",
+          "burstCount": {
+            "min": 3,
+            "max": 3
+          },
+          "scale": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "airTime": {
+            "min": 0.08,
+            "max": 0.1
+          },
+          "speed": {
+            "min": 2,
+            "max": 4
+          },
+          "positionRadius": 0.02,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.31,
+        "max": 0.31
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "Damage_HitFlesh": {
+      "defName": "Damage_HitFlesh",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.4,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 0.4,
+            "max": 0.8
+          },
+          "scale": {
+            "min": 1.0,
+            "max": 1.1
+          },
+          "color": [
+            120,
+            18,
+            0
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.1,
+          "fleckDef": "BloodSplash",
+          "burstCount": {
+            "min": 2,
+            "max": 3
+          },
+          "scale": {
+            "min": 1.1,
+            "max": 1.4
+          },
+          "color": [
+            210,
+            50,
+            0
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.0,
+          "fleckDef": "BodyImpact",
+          "burstCount": 1,
+          "scale": 0.4,
+          "color": [
+            255,
+            120,
+            30,
+            60
+          ],
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.25,
+        "max": 0.25
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "Damage_HitInsect": {
+      "defName": "Damage_HitInsect",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.4,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 0.4,
+            "max": 0.8
+          },
+          "scale": {
+            "min": 1.0,
+            "max": 1.3
+          },
+          "color": [
+            200,
+            180,
+            30
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.1,
+          "fleckDef": "BloodSplash",
+          "burstCount": {
+            "min": 2,
+            "max": 3
+          },
+          "scale": {
+            "min": 1.6,
+            "max": 2.1
+          },
+          "color": [
+            236,
+            228,
+            20
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.0,
+          "fleckDef": "BodyImpact",
+          "burstCount": 1,
+          "scale": 0.55,
+          "color": [
+            200,
+            200,
+            10,
+            60
+          ],
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.25,
+        "max": 0.25
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "Damage_HitMechanoid": {
+      "defName": "Damage_HitMechanoid",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.4,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 2,
+            "max": 3
+          },
+          "speed": {
+            "min": 0.4,
+            "max": 0.8
+          },
+          "scale": {
+            "min": 0.8,
+            "max": 1.1
+          },
+          "color": [
+            0.7,
+            0.8,
+            1,
+            0.7
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "moteDef": "Mote_SparkThrownFastBlue",
+          "burstCount": {
+            "min": 7,
+            "max": 10
+          },
+          "speed": {
+            "min": 3.3,
+            "max": 5
+          },
+          "scale": {
+            "min": 0.2,
+            "max": 0.3
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.05,
+          "fleckDef": "PlainFlash",
+          "burstCount": 1,
+          "scale": {
+            "min": 2.5,
+            "max": 3.25
+          },
+          "spawnLocType": "OnSource",
+          "color": [
+            0.7,
+            0.8,
+            1.0,
+            0.6
+          ]
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.0,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": 1,
+          "scale": 0.83,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.25,
+        "max": 0.25
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "Deflect_General": {
+      "defName": "Deflect_General",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "Deflect_General",
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "YellowSparkFlash",
+          "positionLerpFactor": 0.6,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 2.5,
+            "max": 4.5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 0.4,
+            "max": 0.8
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 0.8
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "moteDef": "Mote_SparkThrownFast",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 3.3,
+            "max": 5
+          },
+          "scale": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.1,
+          "fleckDef": "YellowSparkFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 0.9,
+            "max": 1.3
+          },
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.25,
+        "max": 0.25
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml",
+        "name": "Deflect_General"
+      }
+    },
+    "Deflect_General_Bullet": {
+      "defName": "Deflect_General_Bullet",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "Deflect_General",
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "YellowSparkFlash",
+          "positionLerpFactor": 0.6,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 2.5,
+            "max": 4.5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 0.4,
+            "max": 0.8
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 0.8
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "moteDef": "Mote_SparkThrownFast",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 3.3,
+            "max": 5
+          },
+          "scale": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.1,
+          "fleckDef": "YellowSparkFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 0.9,
+            "max": 1.3
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_LongSparkThrown",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 0.38,
+            "max": 0.6
+          },
+          "speed": {
+            "min": 7,
+            "max": 14
+          },
+          "angle": {
+            "min": 135,
+            "max": 225
+          },
+          "positionRadius": 0.01,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.25,
+        "max": 0.25
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml",
+        "parentChain": [
+          "Deflect_General"
+        ]
+      }
+    },
+    "Deflect_Metal": {
+      "defName": "Deflect_Metal",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "Deflect_Metal",
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "SparkFlash",
+          "positionLerpFactor": 0.6,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 2.5,
+            "max": 4.5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 0.4,
+            "max": 0.8
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 0.8
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "moteDef": "Mote_SparkThrownFast",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 3.3,
+            "max": 5
+          },
+          "scale": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "fleckDef": "MicroSparksFast",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "speed": {
+            "min": 0.3,
+            "max": 0.4
+          },
+          "rotationRate": {
+            "min": 5,
+            "max": 10
+          },
+          "scale": {
+            "min": 0.3,
+            "max": 0.5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.1,
+          "fleckDef": "SparkFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 0.9,
+            "max": 1.3
+          },
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.25,
+        "max": 0.25
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml",
+        "name": "Deflect_Metal"
+      }
+    },
+    "Deflect_Metal_Bullet": {
+      "defName": "Deflect_Metal_Bullet",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "Deflect_Metal",
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "SparkFlash",
+          "positionLerpFactor": 0.6,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 2.5,
+            "max": 4.5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "AirPuff",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 0.4,
+            "max": 0.8
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 0.8
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "moteDef": "Mote_SparkThrownFast",
+          "burstCount": {
+            "min": 4,
+            "max": 5
+          },
+          "speed": {
+            "min": 3.3,
+            "max": 5
+          },
+          "scale": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.02,
+          "fleckDef": "MicroSparksFast",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "speed": {
+            "min": 0.3,
+            "max": 0.4
+          },
+          "rotationRate": {
+            "min": 5,
+            "max": 10
+          },
+          "scale": {
+            "min": 0.3,
+            "max": 0.5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.1,
+          "fleckDef": "SparkFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 0.9,
+            "max": 1.3
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_LongSparkThrown",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 0.38,
+            "max": 0.6
+          },
+          "speed": {
+            "min": 7,
+            "max": 14
+          },
+          "angle": {
+            "min": 135,
+            "max": 225
+          },
+          "positionRadius": 0.01,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "offsetTowardsTarget": {
+        "min": 0.25,
+        "max": 0.25
+      },
+      "positionRadius": 0.1,
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml",
+        "parentChain": [
+          "Deflect_Metal"
+        ]
+      }
+    },
+    "DisabledByEMP": {
+      "defName": "DisabledByEMP",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "EmpDisabled"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "GrowingFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 5,
+            "max": 5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "BlastEMP",
+          "scale": {
+            "min": 0.6,
+            "max": 1
+          },
+          "spawnLocType": "RandomCellOnTarget",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "chancePerTick": 0.052,
+          "positionRadius": 0.25
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "fleckDef": "Smoke",
+          "ticksBetweenMotes": 30,
+          "scale": {
+            "min": 0.6,
+            "max": 1.1
+          },
+          "spawnLocType": "OnSource",
+          "absoluteAngle": true,
+          "angle": {
+            "min": 30,
+            "max": 70
+          },
+          "speed": {
+            "min": 0.2,
+            "max": 0.35
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "DisabledByEMPLarge": {
+      "defName": "DisabledByEMPLarge",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "EmpDisabled"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "GrowingFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 5,
+            "max": 5
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "ArcLargeEMP_A",
+          "scale": {
+            "min": 0.5,
+            "max": 1.0
+          },
+          "spawnLocType": "RandomCellOnTarget",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "chancePerTick": 0.06
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "ArcLargeEMP_B",
+          "scale": {
+            "min": 0.6,
+            "max": 1.8
+          },
+          "spawnLocType": "RandomCellOnTarget",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "chancePerTick": 0.06
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "fleckDef": "Smoke",
+          "ticksBetweenMotes": 30,
+          "scale": {
+            "min": 0.6,
+            "max": 1.1
+          },
+          "spawnLocType": "OnSource",
+          "absoluteAngle": true,
+          "angle": {
+            "min": 30,
+            "max": 70
+          },
+          "speed": {
+            "min": 0.2,
+            "max": 0.35
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Drill": {
+      "defName": "Drill",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_Drill"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "DustSlow",
+          "ticksBetweenMotes": 60,
+          "scale": {
+            "min": 1.6,
+            "max": 2.0
+          },
+          "rotationRate": {
+            "min": -5,
+            "max": 5
+          },
+          "angle": {
+            "min": 30,
+            "max": 60
+          },
+          "speed": {
+            "min": 0.4,
+            "max": 0.9
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "Drunk": {
+      "defName": "Drunk",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_DrifterEmoteChance",
+          "scale": {
+            "min": 0.5,
+            "max": 0.7
+          },
+          "chancePerTick": 0.03,
+          "positionRadius": 0.3,
+          "moteDef": "Mote_DrunkBubble",
+          "speed": {
+            "min": 0.18,
+            "max": 0.18
+          },
+          "angle": {
+            "min": 10,
+            "max": 80
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_PawnStates.xml"
+      }
+    },
+    "EatMeat": {
+      "defName": "EatMeat",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.25,
+            "max": 0.4
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.35,
+          "moteDef": "Mote_FoodBitMeat"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Ingest.xml"
+      }
+    },
+    "EatVegetarian": {
+      "defName": "EatVegetarian",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.5,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.35,
+          "moteDef": "Mote_FoodBitVegetarian"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Ingest.xml"
+      }
+    },
+    "EmergencePointComplete2X2": {
+      "defName": "EmergencePointComplete2X2",
+      "maintainTicks": 300,
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_CameraShakeSingle",
+          "cameraShake": ".1",
+          "distanceAttenuationScale": 1,
+          "distanceAttenuationMax": 100
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "DustPuffThick",
+          "burstCount": 20,
+          "spawnLocType": "OnSource",
+          "positionRadius": 3,
+          "scale": {
+            "min": 1.5,
+            "max": 3
+          },
+          "rotation": 0,
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "absoluteAngle": false,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": ".6~.75"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "ThrownDebris",
+          "initialDelayTicks": 0,
+          "chancePerTick": 1,
+          "chancePeriodTicks": 3,
+          "burstCount": {
+            "min": 2,
+            "max": 5
+          },
+          "lifespanMaxTicks": 40,
+          "spawnLocType": "OnSource",
+          "rotationRate": {
+            "min": 100,
+            "max": 200
+          },
+          "positionRadius": 2,
+          "positionRadiusMin": 2,
+          "scale": {
+            "min": 1,
+            "max": 1.5
+          },
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "absoluteAngle": false,
+          "positionOffset": "(-.5, 0, -.5)",
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": ".5~3"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "EmergencePointComplete3X3": {
+      "defName": "EmergencePointComplete3X3",
+      "maintainTicks": 300,
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_CameraShakeSingle",
+          "cameraShake": ".2",
+          "distanceAttenuationScale": 1,
+          "distanceAttenuationMax": 100
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "DustPuffThick",
+          "burstCount": 20,
+          "spawnLocType": "OnSource",
+          "positionRadius": 3,
+          "scale": {
+            "min": 1.5,
+            "max": 3
+          },
+          "rotation": 0,
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "absoluteAngle": false,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": ".6~.75"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "ThrownDebris",
+          "initialDelayTicks": 0,
+          "chancePerTick": 1,
+          "chancePeriodTicks": 3,
+          "burstCount": {
+            "min": 2,
+            "max": 5
+          },
+          "lifespanMaxTicks": 40,
+          "spawnLocType": "OnSource",
+          "rotationRate": {
+            "min": 100,
+            "max": 200
+          },
+          "positionRadius": 2,
+          "positionRadiusMin": 2,
+          "scale": {
+            "min": 1,
+            "max": 1.5
+          },
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "absoluteAngle": false,
+          "positionOffset": "(-.5, 0, -.5)",
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": ".5~4"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "EmergencePointComplete8X8": {
+      "defName": "EmergencePointComplete8X8",
+      "maintainTicks": 300,
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_CameraShakeSingle",
+          "cameraShake": ".25",
+          "distanceAttenuationScale": 1,
+          "distanceAttenuationMax": 100
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "ShockwaveFast",
+          "burstCount": 1,
+          "spawnLocType": "OnSource",
+          "positionRadius": 0,
+          "scale": ".01",
+          "rotation": 0,
+          "rotationRate": 0,
+          "absoluteAngle": true,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "angle": 0,
+          "fleckUsesAngleForVelocity": false,
+          "speed": 0
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "DustPuffThick",
+          "burstCount": {
+            "min": 30,
+            "max": 40
+          },
+          "spawnLocType": "OnSource",
+          "positionRadius": 8,
+          "scale": {
+            "min": 1.5,
+            "max": 3
+          },
+          "rotation": 0,
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "absoluteAngle": false,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": ".6~.75"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "ThrownDebris",
+          "initialDelayTicks": 0,
+          "chancePerTick": 1,
+          "chancePeriodTicks": 3,
+          "burstCount": {
+            "min": 2,
+            "max": 6
+          },
+          "lifespanMaxTicks": 40,
+          "spawnLocType": "OnSource",
+          "rotationRate": {
+            "min": 100,
+            "max": 200
+          },
+          "positionRadius": 4,
+          "positionRadiusMin": 4,
+          "scale": {
+            "min": 1.5,
+            "max": 2
+          },
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "absoluteAngle": false,
+          "positionOffset": "(-.5, 0, -.5)",
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": ".5~5"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "EmergencePointSustained2X2": {
+      "defName": "EmergencePointSustained2X2",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_GroupedChance",
+          "chancePerTick": ".01",
+          "chancePeriodTicks": 20,
+          "children": [
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "fleckDef": "DustPuffThick",
+              "initialDelayTicks": 0,
+              "burstCount": {
+                "min": 1,
+                "max": 2
+              },
+              "spawnLocType": "OnSource",
+              "positionRadius": 1.5,
+              "scale": {
+                "min": 1.5,
+                "max": 3
+              },
+              "rotation": 0,
+              "rotationRate": {
+                "min": -60,
+                "max": 60
+              },
+              "absoluteAngle": false,
+              "positionOffset": [
+                0,
+                0,
+                0
+              ],
+              "angle": {
+                "min": 0,
+                "max": 360
+              },
+              "fleckUsesAngleForVelocity": true,
+              "speed": ".1~.3",
+              "makeMoteOnSubtrigger": true
+            },
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "avoidLastPositionRadius": 1,
+              "fleckDef": "GroundCrack",
+              "initialDelayTicks": 0,
+              "burstCount": 1,
+              "color": "(1, 1, 1, .75)",
+              "spawnLocType": "OnSource",
+              "positionRadius": ".75",
+              "positionRadiusMin": ".75",
+              "scale": ".5~1.2",
+              "rotation": {
+                "min": 0,
+                "max": 360
+              },
+              "rotationRate": 0,
+              "absoluteAngle": true,
+              "positionOffset": "(-.25, 0, -.25)",
+              "angle": 0,
+              "fleckUsesAngleForVelocity": false,
+              "speed": 0,
+              "makeMoteOnSubtrigger": true
+            },
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "avoidLastPositionRadius": 1,
+              "fleckDef": "ThrownDebris",
+              "initialDelayTicks": 0,
+              "burstCount": {
+                "min": 5,
+                "max": 10
+              },
+              "spawnLocType": "OnSource",
+              "rotationRate": {
+                "min": 100,
+                "max": 200
+              },
+              "positionRadius": 1,
+              "positionRadiusMin": 0,
+              "scale": ".5~1",
+              "rotation": {
+                "min": 0,
+                "max": 360
+              },
+              "absoluteAngle": false,
+              "positionOffset": "(-.5, 0, -.5)",
+              "angle": {
+                "min": 0,
+                "max": 360
+              },
+              "fleckUsesAngleForVelocity": true,
+              "speed": {
+                "min": 1,
+                "max": 3
+              },
+              "makeMoteOnSubtrigger": true
+            }
+          ]
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "GroundCrackHuge",
+          "initialDelayTicks": 0,
+          "destroyMoteOnCleanup": true,
+          "burstCount": 1,
+          "color": "(1, 1, 1, .75)",
+          "spawnLocType": "OnSource",
+          "scale": 2.25,
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "rotationRate": 0,
+          "absoluteAngle": true,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "angle": 0,
+          "fleckUsesAngleForVelocity": false,
+          "speed": 0,
+          "makeMoteOnSubtrigger": true
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "EmergencePointSustained3X3": {
+      "defName": "EmergencePointSustained3X3",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_GroupedChance",
+          "chancePerTick": ".01",
+          "chancePeriodTicks": 20,
+          "children": [
+            {
+              "subEffecterClass": "SubEffecter_CameraShakeSingle",
+              "cameraShake": ".1~.2",
+              "soundDef": "Emergence_Quake",
+              "distanceAttenuationScale": 1,
+              "distanceAttenuationMax": 20
+            },
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "fleckDef": "DustPuffThick",
+              "burstCount": {
+                "min": 1,
+                "max": 3
+              },
+              "spawnLocType": "OnSource",
+              "positionRadius": 2,
+              "scale": {
+                "min": 1.5,
+                "max": 3
+              },
+              "rotation": 0,
+              "rotationRate": {
+                "min": -10,
+                "max": 10
+              },
+              "absoluteAngle": false,
+              "positionOffset": [
+                0,
+                0,
+                0
+              ],
+              "angle": {
+                "min": 0,
+                "max": 360
+              },
+              "fleckUsesAngleForVelocity": true,
+              "speed": ".2~.3",
+              "makeMoteOnSubtrigger": true
+            },
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "avoidLastPositionRadius": 1,
+              "fleckDef": "GroundCrack",
+              "initialDelayTicks": 0,
+              "burstCount": 1,
+              "color": "(1, 1, 1, .75)",
+              "spawnLocType": "OnSource",
+              "positionRadius": 1,
+              "positionRadiusMin": 1,
+              "scale": ".5~1.5",
+              "rotation": {
+                "min": 0,
+                "max": 360
+              },
+              "rotationRate": 0,
+              "absoluteAngle": true,
+              "positionOffset": "(-.25, 0, -.25)",
+              "angle": 0,
+              "fleckUsesAngleForVelocity": false,
+              "speed": 0,
+              "makeMoteOnSubtrigger": true
+            },
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "avoidLastPositionRadius": 1,
+              "fleckDef": "ThrownDebris",
+              "initialDelayTicks": 0,
+              "burstCount": {
+                "min": 2,
+                "max": 6
+              },
+              "spawnLocType": "OnSource",
+              "rotationRate": {
+                "min": 100,
+                "max": 200
+              },
+              "positionRadius": 2,
+              "positionRadiusMin": 0,
+              "scale": ".5~1",
+              "rotation": {
+                "min": 0,
+                "max": 360
+              },
+              "absoluteAngle": false,
+              "positionOffset": "(-.5, 0, -.5)",
+              "angle": {
+                "min": 0,
+                "max": 360
+              },
+              "fleckUsesAngleForVelocity": true,
+              "speed": ".1~1",
+              "makeMoteOnSubtrigger": true
+            }
+          ]
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "GroundCrackHuge",
+          "destroyMoteOnCleanup": true,
+          "initialDelayTicks": 0,
+          "burstCount": 1,
+          "color": "(1, 1, 1, .75)",
+          "spawnLocType": "OnSource",
+          "scale": 2.25,
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "rotationRate": 0,
+          "absoluteAngle": true,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "angle": 0,
+          "fleckUsesAngleForVelocity": false,
+          "speed": 0,
+          "makeMoteOnSubtrigger": true
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "EmergencePointSustained8X8": {
+      "defName": "EmergencePointSustained8X8",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_GroupedChance",
+          "chancePerTick": ".01",
+          "chancePeriodTicks": 20,
+          "children": [
+            {
+              "subEffecterClass": "SubEffecter_CameraShakeSingle",
+              "cameraShake": ".1~.3",
+              "distanceAttenuationScale": 1,
+              "distanceAttenuationMax": 30,
+              "soundDef": "Emergence_Quake"
+            },
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "fleckDef": "DustPuffThick",
+              "initialDelayTicks": 0,
+              "burstCount": {
+                "min": 2,
+                "max": 4
+              },
+              "spawnLocType": "OnSource",
+              "positionRadius": 4,
+              "scale": {
+                "min": 1.5,
+                "max": 3
+              },
+              "rotation": 0,
+              "rotationRate": {
+                "min": -60,
+                "max": 60
+              },
+              "absoluteAngle": false,
+              "positionOffset": [
+                0,
+                0,
+                0
+              ],
+              "angle": {
+                "min": 0,
+                "max": 360
+              },
+              "fleckUsesAngleForVelocity": true,
+              "speed": ".6~.75",
+              "makeMoteOnSubtrigger": true
+            },
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "avoidLastPositionRadius": 1,
+              "fleckDef": "GroundCrack",
+              "initialDelayTicks": 0,
+              "burstCount": 1,
+              "color": "(1, 1, 1, .75)",
+              "spawnLocType": "OnSource",
+              "positionRadius": 4,
+              "positionRadiusMin": 3,
+              "scale": ".75~2",
+              "rotation": {
+                "min": 0,
+                "max": 360
+              },
+              "rotationRate": 0,
+              "absoluteAngle": true,
+              "positionOffset": "(-.5, 0, -.5)",
+              "angle": 0,
+              "fleckUsesAngleForVelocity": false,
+              "speed": 0,
+              "makeMoteOnSubtrigger": true
+            },
+            {
+              "subEffecterClass": "SubEffecter_SprayerTriggered",
+              "avoidLastPositionRadius": 1,
+              "fleckDef": "ThrownDebris",
+              "initialDelayTicks": 0,
+              "burstCount": {
+                "min": 5,
+                "max": 10
+              },
+              "spawnLocType": "OnSource",
+              "rotationRate": {
+                "min": 100,
+                "max": 200
+              },
+              "positionRadius": 4,
+              "positionRadiusMin": 0,
+              "scale": ".5~1",
+              "rotation": {
+                "min": 0,
+                "max": 360
+              },
+              "absoluteAngle": false,
+              "positionOffset": "(-.5, 0, -.5)",
+              "angle": {
+                "min": 0,
+                "max": 360
+              },
+              "fleckUsesAngleForVelocity": true,
+              "speed": {
+                "min": 1,
+                "max": 3
+              },
+              "makeMoteOnSubtrigger": true
+            }
+          ]
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "GroundCrackHuge",
+          "destroyMoteOnCleanup": true,
+          "initialDelayTicks": 0,
+          "burstCount": 1,
+          "color": "(1, 1, 1, .65)",
+          "spawnLocType": "OnSource",
+          "scale": 6,
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "rotationRate": 0,
+          "absoluteAngle": true,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "angle": 0,
+          "fleckUsesAngleForVelocity": false,
+          "speed": 0,
+          "makeMoteOnSubtrigger": true
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "ExtinguisherExplosion": {
+      "defName": "ExtinguisherExplosion",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "moteDef": "Mote_ExtinguisherPuff",
+          "burstCount": {
+            "min": 10,
+            "max": 15
+          },
+          "speed": {
+            "min": 4.8,
+            "max": 8.4
+          },
+          "scale": {
+            "min": 4,
+            "max": 5
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "ExtinguisherPuffSmall": {
+      "defName": "ExtinguisherPuffSmall",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "moteDef": "Mote_ExtinguisherPuff",
+          "burstCount": {
+            "min": 5,
+            "max": 10
+          },
+          "speed": {
+            "min": 0.8,
+            "max": 1.5
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 0.8
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "FillingInCrater": {
+      "defName": "FillingInCrater",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_GraveDig"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "CraterFilledInDust",
+          "chancePerTick": 0.2,
+          "chancePeriodTicks": 100,
+          "positionLerpFactor": ".3",
+          "scale": {
+            "min": 0.4,
+            "max": 1.2
+          },
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1
+          }
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "CraterFilledInDustThick",
+          "chancePerTick": 0.1,
+          "chancePeriodTicks": 100,
+          "positionLerpFactor": ".3",
+          "scale": {
+            "min": 0.4,
+            "max": 1.2
+          },
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1
+          }
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "DirtBitsArching",
+          "spawnLocType": "OnSource",
+          "chancePerTick": 0.05,
+          "scale": {
+            "min": 0.5,
+            "max": 1
+          },
+          "fleckUsesAngleForVelocity": true,
+          "angle": {
+            "min": -10,
+            "max": 10
+          },
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "positionOffset": "(0, 0, -.2)",
+          "speed": {
+            "min": 5,
+            "max": 6
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "FoamSpray_Directional": {
+      "defName": "FoamSpray_Directional",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.15,
+          "fleckDef": "FoamSpray",
+          "burstCount": {
+            "min": 2,
+            "max": 4
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 3.3
+          },
+          "scale": {
+            "min": 0.8,
+            "max": 1.25
+          },
+          "angle": {
+            "min": -24,
+            "max": 24
+          },
+          "positionLerpFactor": 0.85,
+          "fleckUsesAngleForVelocity": true
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "ForcedVisible": {
+      "defName": "ForcedVisible",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_ForcedVisible",
+          "scale": ".2",
+          "spawnLocType": "OnTarget",
+          "absoluteAngle": true,
+          "angle": 0,
+          "speed": 0,
+          "rotation": 0
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "GiantExplosion": {
+      "defName": "GiantExplosion",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_GiantExplosion",
+          "scale": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_GiantExplosionInner",
+          "scale": {
+            "min": 5,
+            "max": 5
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Hacking": {
+      "defName": "Hacking",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "moteDef": "Mote_Hacking",
+          "spawnLocType": "BetweenTouchingCells",
+          "positionLerpFactor": 0.6,
+          "scale": {
+            "min": 0.3,
+            "max": 0.5
+          },
+          "color": [
+            0,
+            255,
+            0
+          ],
+          "positionRadius": 0.4,
+          "ticksBetweenMotes": 20
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "HackingTerminal": {
+      "defName": "HackingTerminal",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "Flash",
+          "spawnLocType": "BetweenPositions",
+          "chancePerTick": 0.08,
+          "color": [
+            1,
+            1,
+            1,
+            0.1
+          ],
+          "scale": {
+            "min": 1,
+            "max": 2
+          },
+          "positionRadius": 0.1,
+          "positionLerpFactor": 0.3
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Harvest_MetaOnly": {
+      "defName": "Harvest_MetaOnly",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_InteractSymbol",
+          "moteDef": "Mote_Harvest"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "Harvest_Plant": {
+      "defName": "Harvest_Plant",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_InteractSymbol",
+          "moteDef": "Mote_Harvest"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "fleckDef": "DirtBits",
+          "spawnLocType": "RandomCellOnTarget",
+          "ticksBetweenMotes": 14,
+          "scale": {
+            "min": 0.5,
+            "max": 0.7
+          },
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": {
+            "min": 3,
+            "max": 5
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "Harvest_Tree": {
+      "defName": "Harvest_Tree",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_InteractSymbol",
+          "moteDef": "Mote_Harvest"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "fleckDef": "HarvestWood",
+          "spawnLocType": "RandomCellOnTarget",
+          "ticksBetweenMotes": 60,
+          "burstCount": {
+            "min": 5,
+            "max": 7
+          },
+          "scale": {
+            "min": 0.5,
+            "max": 0.6
+          },
+          "fleckUsesAngleForVelocity": true,
+          "angle": {
+            "min": -25,
+            "max": 25
+          },
+          "speed": 5
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "HermeticCrateOpened": {
+      "defName": "HermeticCrateOpened",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "AncientHermeticCrate_Opened"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "DustPuff",
+          "spawnLocType": "OnSource",
+          "rotationRate": {
+            "min": -10,
+            "max": 10
+          },
+          "speed": {
+            "min": 0.1,
+            "max": 0.2
+          },
+          "scale": {
+            "min": 0.8,
+            "max": 2
+          },
+          "positionRadius": 0.75,
+          "burstCount": {
+            "min": 10,
+            "max": 20
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "ImpactSmallDustCloud": {
+      "defName": "ImpactSmallDustCloud",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "DustPuff",
+          "burstCount": 15,
+          "positionRadius": 2,
+          "scale": 1,
+          "rotationRate": {
+            "min": -5,
+            "max": 5
+          },
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": {
+            "min": 0.5,
+            "max": 1.0
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Impact_Toxic": {
+      "defName": "Impact_Toxic",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "Mote_ToxicDamage",
+          "positionRadius": 0.1,
+          "burstCount": 3,
+          "scale": {
+            "min": 1,
+            "max": 1.4
+          },
+          "color": [
+            0.1,
+            1,
+            0.1,
+            1
+          ],
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "Interceptor_BlockedProjectile": {
+      "defName": "Interceptor_BlockedProjectile",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "Interceptor_BlockProjectile",
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "DustPuff",
+          "positionRadius": 0.1,
+          "burstCount": {
+            "min": 3,
+            "max": 5
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 0.75
+          },
+          "scale": {
+            "min": 1.5,
+            "max": 2.3
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "ExplosionFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 3.0,
+            "max": 3.0
+          },
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Damage.xml"
+      }
+    },
+    "MakeWoodPlanks_Electric": {
+      "defName": "MakeWoodPlanks_Electric",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 5,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "MakeWoodPlanks_Hand": {
+      "defName": "MakeWoodPlanks_Hand",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "Mine": {
+      "defName": "Mine",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "PickHit"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "SparkFlash",
+          "spawnLocType": "BetweenTouchingCells",
+          "positionLerpFactor": 0.6,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 2.5,
+            "max": 4.5
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "MortarShieldGenerator_Reactivate": {
+      "defName": "MortarShieldGenerator_Reactivate",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "MortarShieldGenerator_Reactivate",
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "GrowingFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Paint": {
+      "defName": "Paint",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_InteractSymbol",
+          "moteDef": "Mote_Paint"
+        },
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_Paint"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "PawnEmergeFromWater": {
+      "defName": "PawnEmergeFromWater",
+      "maintainTicks": 60,
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "chancePeriodTicks": 7,
+          "lifespanMaxTicks": 14,
+          "chancePerTick": ".3",
+          "fleckDef": "GroundWaterSplash",
+          "burstCount": {
+            "min": 2,
+            "max": 3
+          },
+          "spawnLocType": "OnSource",
+          "positionRadius": 0,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "scale": {
+            "min": 1,
+            "max": 2
+          },
+          "absoluteAngle": true,
+          "rotationRate": 0,
+          "rotation": 0,
+          "speed": 0
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "WaterChurnNoise",
+          "burstCount": {
+            "min": 10,
+            "max": 12
+          },
+          "spawnLocType": "OnSource",
+          "positionRadius": ".5",
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "scale": {
+            "min": 4,
+            "max": 10
+          },
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "absoluteAngle": false,
+          "rotationRate": {
+            "min": 30,
+            "max": 50
+          },
+          "rotation": 0,
+          "speed": {
+            "min": -3,
+            "max": 3
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "PawnEmergeFromWaterLarge": {
+      "defName": "PawnEmergeFromWaterLarge",
+      "maintainTicks": 60,
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "chancePeriodTicks": 7,
+          "lifespanMaxTicks": 14,
+          "chancePerTick": 1,
+          "fleckDef": "GroundWaterSplash",
+          "burstCount": {
+            "min": 2,
+            "max": 3
+          },
+          "spawnLocType": "OnSource",
+          "positionRadius": 0,
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "scale": {
+            "min": 5,
+            "max": 7
+          },
+          "absoluteAngle": true,
+          "rotationRate": 0,
+          "rotation": 0,
+          "speed": 0
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "WaterChurnNoise",
+          "burstCount": {
+            "min": 10,
+            "max": 12
+          },
+          "spawnLocType": "OnSource",
+          "positionRadius": ".75",
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "scale": {
+            "min": 4,
+            "max": 10
+          },
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "absoluteAngle": false,
+          "rotationRate": {
+            "min": 30,
+            "max": 50
+          },
+          "rotation": 0,
+          "speed": {
+            "min": -3,
+            "max": 3
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "PlayPoker": {
+      "defName": "PlayPoker",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_InteractSymbol",
+          "moteDef": "Mote_Cards"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SoundIntermittent",
+          "soundDef": "PokerChips",
+          "intermittentSoundInterval": {
+            "min": 750,
+            "max": 4300
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Power_Cell_Burning": {
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "positionRadius": 0.15,
+          "moteDef": "Mote_PowerCellBurning",
+          "ticksBetweenMotes": 50,
+          "scale": {
+            "min": 0.9,
+            "max": 1.1
+          },
+          "angle": 0,
+          "rotation": {
+            "min": -15,
+            "max": 15
+          },
+          "positionOffset": [
+            0,
+            0,
+            0.4
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "SmokeGrowing",
+          "chancePerTick": 0.05,
+          "scale": {
+            "min": 1.1,
+            "max": 1.5
+          },
+          "rotationRate": {
+            "min": 15,
+            "max": 30
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1.8
+          },
+          "angle": {
+            "min": 32,
+            "max": 40
+          },
+          "fleckUsesAngleForVelocity": true,
+          "positionOffset": [
+            0,
+            0,
+            0.4
+          ]
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "positionRadius": 0.2,
+          "fleckDef": "FlashPowerCell",
+          "ticksBetweenMotes": 15,
+          "scale": {
+            "min": 4,
+            "max": 5
+          },
+          "angle": 0,
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "positionOffset": [
+            0,
+            0,
+            0.35
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "BurningPowerCell_Start",
+          "spawnLocType": "OnTarget"
+        },
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "BurningPowerCell_Loop",
+          "spawnLocType": "OnTarget"
+        }
+      ],
+      "defName": "Power_Cell_Burning",
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml",
+        "parentChain": [
+          "Power_Cell_Burning_Base"
+        ]
+      }
+    },
+    "Power_Cell_Sparks": {
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "positionRadius": 0.15,
+          "moteDef": "Mote_PowerCellBurning",
+          "ticksBetweenMotes": 50,
+          "scale": {
+            "min": 0.9,
+            "max": 1.1
+          },
+          "angle": 0,
+          "rotation": {
+            "min": -15,
+            "max": 15
+          },
+          "positionOffset": [
+            0,
+            0,
+            0.4
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "SmokeGrowing",
+          "chancePerTick": 0.05,
+          "scale": {
+            "min": 1.1,
+            "max": 1.5
+          },
+          "rotationRate": {
+            "min": 15,
+            "max": 30
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1.8
+          },
+          "angle": {
+            "min": 32,
+            "max": 40
+          },
+          "fleckUsesAngleForVelocity": true,
+          "positionOffset": [
+            0,
+            0,
+            0.4
+          ]
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "positionRadius": 0.2,
+          "fleckDef": "FlashPowerCellIntense",
+          "ticksBetweenMotes": 13,
+          "scale": {
+            "min": 4,
+            "max": 6
+          },
+          "angle": 0,
+          "rotation": {
+            "min": 0,
+            "max": 360
+          },
+          "positionOffset": [
+            0,
+            0,
+            0.35
+          ],
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "moteDef": "Mote_SparkThrownFastBright",
+          "chancePerTick": 0.7,
+          "scale": {
+            "min": 0.2,
+            "max": 0.25
+          },
+          "airTime": {
+            "min": 0.08,
+            "max": 0.16
+          },
+          "rotationRate": {
+            "min": -240,
+            "max": 240
+          },
+          "speed": {
+            "min": 9,
+            "max": 15
+          },
+          "angle": {
+            "min": -30,
+            "max": 30
+          },
+          "positionOffset": [
+            0,
+            0,
+            0.4
+          ],
+          "positionRadius": 0.01
+        },
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "BurningPowerCell_End",
+          "spawnLocType": "OnTarget"
+        }
+      ],
+      "defName": "Power_Cell_Sparks",
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml",
+        "parentChain": [
+          "Power_Cell_Burning_Base"
+        ]
+      }
+    },
+    "ProgressBar": {
+      "defName": "ProgressBar",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_ProgressBar",
+          "moteDef": "Mote_ProgressBar"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "ProgressBarAlwaysVisible": {
+      "defName": "ProgressBarAlwaysVisible",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_ProgressBar",
+          "moteDef": "Mote_ProgressBarAlwaysVisible"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "RaisedRock_Collapse": {
+      "defName": "RaisedRock_Collapse",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 0.2,
+          "fleckDef": "DustPuff",
+          "burstCount": {
+            "min": 4,
+            "max": 7
+          },
+          "speed": {
+            "min": 0.8,
+            "max": 1.4
+          },
+          "scale": {
+            "min": 2,
+            "max": 2.5
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Repair": {
+      "defName": "Repair",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_Repair",
+          "ticksBeforeSustainerStart": 35
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "SparkFlash",
+          "spawnLocType": "BetweenTouchingCells",
+          "positionLerpFactor": 0.49,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 2.5,
+            "max": 3.5
+          }
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "moteDef": "Mote_SparkThrown",
+          "spawnLocType": "BetweenTouchingCells",
+          "positionLerpFactor": 0.49,
+          "chancePerTick": 0.2,
+          "scale": {
+            "min": 0.24,
+            "max": 0.34
+          },
+          "airTime": {
+            "min": 0.08,
+            "max": 0.16
+          },
+          "rotationRate": {
+            "min": -240,
+            "max": 240
+          },
+          "speed": {
+            "min": 7.2,
+            "max": 24
+          },
+          "angle": {
+            "min": 135,
+            "max": 225
+          },
+          "positionRadius": 0.02
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "Research": {
+      "defName": "Research",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Interact_Research"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "burstCount": {
+            "min": 2,
+            "max": 4
+          },
+          "positionRadius": 0.5,
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "ticksBetweenMotes": 500,
+          "positionLerpFactor": 1,
+          "fleckDef": "AirPuff"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "spawnLocType": "OnTarget",
+          "positionRadius": 0.5,
+          "scale": 0.5,
+          "fleckUsesAngleForVelocity": true,
+          "ticksBetweenMotes": 40,
+          "positionLerpFactor": 1,
+          "fleckDef": "ResearchPage",
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "speed": 5
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "RoofWork": {
+      "defName": "RoofWork",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "DustPuff",
+          "chancePerTick": 0.07,
+          "scale": {
+            "min": 0.9,
+            "max": 1.3
+          },
+          "rotationRate": {
+            "min": -60,
+            "max": 60
+          },
+          "speed": {
+            "min": 0.6,
+            "max": 1.8
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Construction.xml"
+      }
+    },
+    "Sculpt": {
+      "defName": "Sculpt",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "Shield_Break": {
+      "defName": "Shield_Break",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SoundTriggered",
+          "soundDef": "EnergyShield_Broken",
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "FlashShieldBreak",
+          "scale": 2,
+          "burstCount": 1,
+          "spawnLocType": "OnSource",
+          "attachToSpawnThing": true
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "moteDef": "CracksShieldBreak",
+          "scale": 2,
+          "burstCount": 1,
+          "spawnLocType": "OnSource",
+          "attachToSpawnThing": true
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Skip_Entry": {
+      "defName": "Skip_Entry",
+      "maintainTicks": 180,
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PlainFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 7.0,
+            "max": 7.0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PsycastSkipInnerEntry",
+          "initialDelayTicks": 11,
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PsycastSkipOuterRingEntry",
+          "initialDelayTicks": 11,
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 1.3,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 7,
+            "max": 9
+          },
+          "scale": 2.5,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 5,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 5,
+            "max": 7
+          },
+          "scale": 2.5,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 10,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 3,
+            "max": 7
+          },
+          "scale": 1.5,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Skip_EntryNoDelay": {
+      "defName": "Skip_EntryNoDelay",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "PsycastSkipFlashEntry",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "PlainFlash",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 7.0,
+            "max": 7.0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PsycastSkipInnerEntry",
+          "initialDelayTicks": 11,
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PsycastSkipOuterRingEntry",
+          "initialDelayTicks": 11,
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "positionRadius": 1.3,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 7,
+            "max": 9
+          },
+          "scale": 2.5,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 5,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 5,
+            "max": 7
+          },
+          "scale": 2.5,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 10,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 3,
+            "max": 7
+          },
+          "scale": 1.5,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Skip_Exit": {
+      "defName": "Skip_Exit",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PsycastSkipFlashExit",
+          "initialDelayTicks": 12,
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PlainFlash",
+          "initialDelayTicks": 14,
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 7.0,
+            "max": 7.0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 16,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 7,
+            "max": 9
+          },
+          "scale": 2.5,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 24,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 5,
+            "max": 7
+          },
+          "scale": 2.5,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 32,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 3,
+            "max": 7
+          },
+          "scale": 1.5,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Skip_ExitNoDelay": {
+      "defName": "Skip_ExitNoDelay",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "PsycastSkipInnerExit",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "PsycastSkipOuterRingExit",
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PsycastSkipFlashExit",
+          "initialDelayTicks": 12,
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 1,
+            "max": 1
+          },
+          "rotation": {
+            "min": 0,
+            "max": 0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "fleckDef": "PlainFlash",
+          "initialDelayTicks": 14,
+          "burstCount": {
+            "min": 1,
+            "max": 1
+          },
+          "scale": {
+            "min": 7.0,
+            "max": 7.0
+          },
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 16,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 7,
+            "max": 9
+          },
+          "scale": 2.5,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 24,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 5,
+            "max": 7
+          },
+          "scale": 2.5,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggeredDelayed",
+          "positionRadius": 1.3,
+          "initialDelayTicks": 32,
+          "fleckDef": "ElectricalSpark",
+          "burstCount": {
+            "min": 3,
+            "max": 7
+          },
+          "scale": 1.5,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Smelt": {
+      "defName": "Smelt",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 5,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "Smith": {
+      "defName": "Smith",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "Smoke_Flake": {
+      "defName": "Smoke_Flake",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "moteDef": "Mote_SmokeFlake",
+          "ticksBetweenMotes": 30,
+          "scale": {
+            "min": 0.4,
+            "max": 0.5
+          },
+          "absoluteAngle": true,
+          "angle": {
+            "min": 30,
+            "max": 70
+          },
+          "speed": {
+            "min": 0.18,
+            "max": 0.3
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Ingest.xml"
+      }
+    },
+    "Smoke_Joint": {
+      "defName": "Smoke_Joint",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "moteDef": "Mote_SmokeJoint",
+          "ticksBetweenMotes": 30,
+          "scale": {
+            "min": 0.35,
+            "max": 0.45
+          },
+          "absoluteAngle": true,
+          "angle": {
+            "min": 30,
+            "max": 70
+          },
+          "speed": {
+            "min": 0.18,
+            "max": 0.3
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Ingest.xml"
+      }
+    },
+    "Sow": {
+      "defName": "Sow",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_InteractSymbol",
+          "moteDef": "Mote_Sow"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "fleckDef": "DustPuffThick",
+          "spawnLocType": "RandomCellOnTarget",
+          "ticksBetweenMotes": 17,
+          "scale": {
+            "min": 1.0,
+            "max": 1.6
+          },
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "rotationRate": {
+            "min": -15,
+            "max": 25
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": {
+            "min": 0.1,
+            "max": 0.3
+          },
+          "positionRadius": 0.5
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "fleckDef": "DirtBits",
+          "spawnLocType": "RandomCellOnTarget",
+          "ticksBetweenMotes": 14,
+          "scale": {
+            "min": 0.5,
+            "max": 0.7
+          },
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "speed": {
+            "min": 3,
+            "max": 5
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_WorkGeneral.xml"
+      }
+    },
+    "Surgery": {
+      "defName": "Surgery",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_FoodBitMeat"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "Tailor": {
+      "defName": "Tailor",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.6,
+          "positionRadius": 0.6,
+          "moteDef": "Mote_StoneBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Recipes.xml"
+      }
+    },
+    "ToxGasReleasing": {
+      "defName": "ToxGasReleasing",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "GasReleasing"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "positionRadius": 0.3,
+          "fleckDef": "Fleck_ToxGasSmall",
+          "chancePerTick": 0.1,
+          "scale": {
+            "min": 0.5,
+            "max": 1
+          },
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "UndercaveMapExitLightshafts": {
+      "maintainTicks": 9999,
+      "defName": "UndercaveMapExitLightshafts",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "Lightshaft",
+          "burstCount": 1,
+          "spawnLocType": "OnSource",
+          "positionRadius": 6,
+          "positionOffset": [
+            1,
+            0,
+            8
+          ],
+          "scale": 2,
+          "absoluteAngle": true,
+          "rotationRate": 0,
+          "rotation": 15,
+          "chancePerTick": ".25",
+          "chancePeriodTicks": 30,
+          "speed": 0
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Vaporize_Heatwave": {
+      "defName": "Vaporize_Heatwave",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "Fleck_HeatWaveDistortion",
+          "burstCount": 1,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "Fleck_HeatDiffusion",
+          "burstCount": 1,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "Fleck_RadialSparks",
+          "burstCount": 1,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "Fleck_VaporizeGlow",
+          "burstCount": 1,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "Fleck_VaporizeRays_A",
+          "burstCount": 1,
+          "rotationRate": 30,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "Fleck_VaporizeRays_B",
+          "burstCount": 1,
+          "rotationRate": -20,
+          "spawnLocType": "OnSource"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerTriggered",
+          "fleckDef": "Fleck_VaporizeCenterFlash",
+          "burstCount": 1,
+          "spawnLocType": "OnSource"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "Vomit": {
+      "defName": "Vomit",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerContinuous",
+          "scale": {
+            "min": 0.5,
+            "max": 0.7
+          },
+          "ticksBetweenMotes": 20,
+          "positionLerpFactor": 0.35,
+          "positionRadius": 0.2,
+          "moteDef": "Mote_VomitBit"
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "WatchingTelevision": {
+      "defName": "WatchingTelevision",
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_Sustainer",
+          "soundDef": "Television_Ambience"
+        },
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "PlainFlash",
+          "spawnLocType": "RandomCellOnTarget",
+          "chancePerTick": 0.05,
+          "color": [
+            1,
+            1,
+            1,
+            0.1
+          ],
+          "scale": {
+            "min": 1.5,
+            "max": 3
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    },
+    "WaterMist": {
+      "defName": "WaterMist",
+      "maintainTicks": 40,
+      "children": [
+        {
+          "subEffecterClass": "SubEffecter_SprayerChance",
+          "fleckDef": "WaterChurnNoise",
+          "burstCount": {
+            "min": 1,
+            "max": 2
+          },
+          "spawnLocType": "OnSource",
+          "positionRadius": ".75",
+          "positionOffset": [
+            0,
+            0,
+            0
+          ],
+          "scale": {
+            "min": 4,
+            "max": 10
+          },
+          "angle": {
+            "min": 0,
+            "max": 360
+          },
+          "fleckUsesAngleForVelocity": true,
+          "absoluteAngle": false,
+          "rotationRate": {
+            "min": 30,
+            "max": 50
+          },
+          "rotation": 0,
+          "speed": {
+            "min": -3,
+            "max": 3
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "EffecterDef",
+        "sourceFile": "Defs/Effects/Effecter_Misc.xml"
+      }
+    }
+  }
+}

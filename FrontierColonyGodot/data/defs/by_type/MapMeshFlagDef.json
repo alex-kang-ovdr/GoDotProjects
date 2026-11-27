@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "def_type": "MapMeshFlagDef",
+  "count": 13,
+  "defs": {
+    "Buildings": {
+      "defName": "Buildings",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "BuildingsDamage": {
+      "defName": "BuildingsDamage",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "FogOfWar": {
+      "defName": "FogOfWar",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "Gas": {
+      "defName": "Gas",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "GroundGlow": {
+      "defName": "GroundGlow",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "None": {
+      "defName": "None",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "Plan": {
+      "defName": "Plan",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "PowerGrid": {
+      "defName": "PowerGrid",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "Roofs": {
+      "defName": "Roofs",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "Snow": {
+      "defName": "Snow",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "Terrain": {
+      "defName": "Terrain",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "Things": {
+      "defName": "Things",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    },
+    "Zone": {
+      "defName": "Zone",
+      "_meta": {
+        "defType": "MapMeshFlagDef",
+        "sourceFile": "Defs/MapMeshFlagDefs/MapMeshFlagDefs.xml"
+      }
+    }
+  }
+}

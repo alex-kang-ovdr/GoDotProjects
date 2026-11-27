@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "def_type": "BeardDef",
+  "count": 31,
+  "defs": {
+    "Anchor": {
+      "defName": "Anchor",
+      "label": "anchor",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardAnchor",
+      "styleGender": "Male",
+      "category": "Punk",
+      "styleTags": [
+        "BeardPunk",
+        "BeardShort"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "BeardCurly": {
+      "defName": "BeardCurly",
+      "label": "curly",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardCurly",
+      "styleGender": "Male",
+      "category": "Tribal",
+      "styleTags": [
+        "BeardTribal",
+        "BeardBushy",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Boxed": {
+      "defName": "Boxed",
+      "label": "boxed",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardBoxed",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban",
+        "BeardRural",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Braided": {
+      "defName": "Braided",
+      "label": "braided",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardKhal",
+      "styleGender": "Male",
+      "category": "Tribal",
+      "styleTags": [
+        "BeardTribal",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Bushy": {
+      "defName": "Bushy",
+      "label": "bushy",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardBalin",
+      "styleGender": "Male",
+      "category": "Tribal",
+      "styleTags": [
+        "BeardTribal",
+        "Bushy",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "BushyStyled": {
+      "defName": "BushyStyled",
+      "label": "bushy styled",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardDori",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban",
+        "BeardRural",
+        "BeardTribal",
+        "BeardBushy",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Circle": {
+      "defName": "Circle",
+      "label": "circle",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardCircle",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban",
+        "BeardRural"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Classy": {
+      "defName": "Classy",
+      "label": "classy",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardImperial",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Curtain": {
+      "defName": "Curtain",
+      "label": "curtain",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardCurtain",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban",
+        "BeardRural"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Ducktail": {
+      "defName": "Ducktail",
+      "label": "ducktail",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardDucktail",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban",
+        "BeardRural",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Fork": {
+      "defName": "Fork",
+      "label": "fork",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardFork",
+      "styleGender": "Male",
+      "category": "Punk",
+      "styleTags": [
+        "BeardPunk",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "French": {
+      "defName": "French",
+      "label": "french",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardFrench",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Full": {
+      "defName": "Full",
+      "label": "full",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardFull",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Goatee": {
+      "defName": "Goatee",
+      "label": "goatee",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardGoatee",
+      "styleGender": "Male",
+      "offsetNarrowEast": [
+        -0.01,
+        0,
+        0.03
+      ],
+      "offsetNarrowSouth": [
+        0,
+        0,
+        0.05
+      ],
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban",
+        "BeardShort"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Lincoln": {
+      "defName": "Lincoln",
+      "label": "lincoln",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardLincoln",
+      "styleGender": "Male",
+      "offsetNarrowEast": [
+        -0.05,
+        0,
+        0
+      ],
+      "category": "Rural",
+      "styleTags": [
+        "BeardRural"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "LongDutch": {
+      "defName": "LongDutch",
+      "label": "long dutch",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardLongDutch",
+      "styleGender": "Male",
+      "category": "Rural",
+      "styleTags": [
+        "BeardRural",
+        "BeardBushy",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Machete": {
+      "defName": "Machete",
+      "label": "machete",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardMachete",
+      "styleGender": "Male",
+      "category": "Moustache",
+      "styleTags": [
+        "BeardPunk",
+        "MoustacheOnly"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Moustache": {
+      "defName": "Moustache",
+      "label": "moustache",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardMoustache",
+      "styleGender": "Male",
+      "category": "Moustache",
+      "styleTags": [
+        "BeardUrban",
+        "MoustacheOnly"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "MuttonChops": {
+      "defName": "MuttonChops",
+      "label": "mutton chops",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardMuttonChops",
+      "styleGender": "Male",
+      "category": "Rural",
+      "styleTags": [
+        "BeardRural"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "NoBeard": {
+      "defName": "NoBeard",
+      "label": "no beard",
+      "noGraphic": true,
+      "category": "Minimal",
+      "styleTags": [
+        "NoBeard"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Norse": {
+      "defName": "Norse",
+      "label": "norse",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardBifur",
+      "styleGender": "Male",
+      "category": "Tribal",
+      "styleTags": [
+        "BeardTribal",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "OldDutch": {
+      "defName": "OldDutch",
+      "label": "old dutch",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardOldDutch",
+      "styleGender": "Male",
+      "offsetNarrowEast": [
+        -0.05,
+        0,
+        0
+      ],
+      "category": "Rural",
+      "styleTags": [
+        "BeardRural"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Seer": {
+      "defName": "Seer",
+      "label": "seer",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardSeer",
+      "styleGender": "Male",
+      "category": "Tribal",
+      "styleTags": [
+        "BeardTribal",
+        "BeardBushy",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "SideWhiskers": {
+      "defName": "SideWhiskers",
+      "label": "side whiskers",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardSideWhiskers",
+      "styleGender": "Male",
+      "category": "Rural",
+      "styleTags": [
+        "BeardRural"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "SoulPatch": {
+      "defName": "SoulPatch",
+      "label": "soul patch",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardSoulPatch",
+      "styleGender": "Male",
+      "offsetNarrowEast": [
+        -0.04,
+        0,
+        0
+      ],
+      "offsetNarrowSouth": [
+        0,
+        0,
+        0.02
+      ],
+      "category": "Punk",
+      "styleTags": [
+        "BeardPunk"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "StacheAndChops": {
+      "defName": "StacheAndChops",
+      "label": "stache and chops",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardDwalin",
+      "styleGender": "Male",
+      "category": "Tribal",
+      "styleTags": [
+        "BeardTribal",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Stubble": {
+      "defName": "Stubble",
+      "label": "stubble",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardStubble",
+      "styleGender": "Male",
+      "offsetNarrowSouth": [
+        0,
+        0,
+        0.02
+      ],
+      "category": "Minimal",
+      "styleTags": [
+        "BeardPunk",
+        "BeardUrban",
+        "BeardRural"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "TriBraid": {
+      "defName": "TriBraid",
+      "label": "tri-braid",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardNori",
+      "styleGender": "Male",
+      "category": "Tribal",
+      "styleTags": [
+        "BeardTribal",
+        "BeardBushy",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Urist": {
+      "defName": "Urist",
+      "label": "urist",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardUrist",
+      "styleGender": "Male",
+      "category": "Tribal",
+      "styleTags": [
+        "BeardTribal",
+        "BeardBushy",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "VanDyke": {
+      "defName": "VanDyke",
+      "label": "VanDyke",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardVanDyke",
+      "styleGender": "Male",
+      "category": "Urban",
+      "styleTags": [
+        "BeardUrban",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    },
+    "Wizard": {
+      "defName": "Wizard",
+      "label": "wizard",
+      "texPath": "Things/Pawn/Humanlike/Beards/BeardWizard",
+      "styleGender": "Male",
+      "category": "Rural",
+      "styleTags": [
+        "BeardRural",
+        "BeardBushy",
+        "BeardLong"
+      ],
+      "_meta": {
+        "defType": "BeardDef",
+        "sourceFile": "Defs/BeardDefs/BeardDefs.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,6326 @@
+{
+  "schema_version": 1,
+  "def_type": "ThoughtDef",
+  "count": 281,
+  "defs": {
+    "Affair": {
+      "defName": "Affair",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_Affair",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "affair",
+          "baseOpinionOffset": -70
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "AlcoholWithdrawal": {
+      "defName": "AlcoholWithdrawal",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "AlcoholAddiction",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "visible": false
+        },
+        {
+          "label": "alcohol withdrawal",
+          "description": "Feeling shaky. Everything pisses me off. I keep thinking of drinking.",
+          "baseMoodEffect": -35
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Alcohol_Beer.xml"
+      }
+    },
+    "AmbrosiaHigh": {
+      "defName": "AmbrosiaHigh",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "AmbrosiaHigh",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "ambrosia warmth",
+          "description": "That ambrosia makes me feel more relaxed, and gives me energy at the same time.",
+          "baseMoodEffect": 5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Ambrosia.xml"
+      }
+    },
+    "AmbrosiaWithdrawal": {
+      "defName": "AmbrosiaWithdrawal",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "AmbrosiaAddiction",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "visible": false
+        },
+        {
+          "label": "ambrosia withdrawal",
+          "description": "I feel heavy and cold all the time. I never thought I'd want a piece of fruit so much.",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Ambrosia.xml"
+      }
+    },
+    "AnestheticHigh": {
+      "defName": "AnestheticHigh",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "Anesthetic",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "visible": false
+        },
+        {
+          "label": "anesthetic wooziness",
+          "description": "I feel so heavy... and so relaxed...",
+          "baseMoodEffect": 10
+        },
+        {
+          "visible": false
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Anesthetic.xml"
+      }
+    },
+    "AnnoyingVoice": {
+      "defName": "AnnoyingVoice",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_AnnoyingVoice",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "annoying voice",
+          "baseOpinionOffset": -25
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "ApparelDamaged": {
+      "defName": "ApparelDamaged",
+      "workerClass": "ThoughtWorker_ApparelDamaged",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "ratty apparel",
+          "description": "The holes in my outfit are annoyingly large. Can't I get something new to wear?",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "tattered apparel",
+          "description": "This thing looks like it's about to fall apart. Can't I wear something that doesn't belong in a trash heap?",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "ArtifactMoodBoost": {
+      "defName": "ArtifactMoodBoost",
+      "durationDays": 1.0,
+      "stackLimit": 3,
+      "effectMultiplyingStat": "PsychicSensitivity",
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "strange feeling",
+          "description": "I feel strange, but also very relaxed.",
+          "baseMoodEffect": 15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Special.xml"
+      }
+    },
+    "Ascetic": {
+      "defName": "Ascetic",
+      "workerClass": "ThoughtWorker_Ascetic",
+      "requiredTraits": [
+        "Ascetic"
+      ],
+      "stages": [
+        {
+          "label": "ascetic has awful bedroom",
+          "description": "My bedroom is just how I want it to be. Very humble and simple.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "ascetic has dull bedroom",
+          "description": "My bedroom is just how I want it to be. Very humble and simple.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "ascetic has mediocre bedroom",
+          "description": "My bedroom is very humble and simple. I like it.",
+          "baseMoodEffect": 3
+        },
+        null,
+        null,
+        {
+          "label": "ascetic has impressive bedroom",
+          "description": "I don't like having an impressive bedroom.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "ascetic has impressive bedroom",
+          "description": "I don't like having an impressive bedroom.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "ascetic has impressive bedroom",
+          "description": "I don't like having an impressive bedroom.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "ascetic has impressive bedroom",
+          "description": "I don't like having an impressive bedroom.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "ascetic has impressive bedroom",
+          "description": "I don't like having an impressive bedroom.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "ascetic has impressive bedroom",
+          "description": "I don't like having an impressive bedroom.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "ascetic has impressive bedroom",
+          "description": "I don't like having an impressive bedroom.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "AteCorpse": {
+      "defName": "AteCorpse",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "stages": [
+        {
+          "label": "ate corpse",
+          "description": "I had to eat the flesh of a dead creature without even butchering or cooking it.",
+          "baseMoodEffect": -12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteFineMeal": {
+      "defName": "AteFineMeal",
+      "durationDays": 1,
+      "stages": [
+        {
+          "label": "ate fine meal",
+          "description": "I ate a really tasty fine meal. Yum!",
+          "baseMoodEffect": 5
+        }
+      ],
+      "replaceThoughts": [
+        "AteLavishMeal"
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteHumanlikeMeatAsIngredient": {
+      "defName": "AteHumanlikeMeatAsIngredient",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "nullifyingTraits": [
+        "Cannibal"
+      ],
+      "stages": [
+        {
+          "label": "cooked cannibalism",
+          "description": "I ate a meal made from the meat of another human. This is horrible.",
+          "baseMoodEffect": -15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteHumanlikeMeatAsIngredientCannibal": {
+      "defName": "AteHumanlikeMeatAsIngredientCannibal",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "requiredTraits": [
+        "Cannibal"
+      ],
+      "stages": [
+        {
+          "label": "cooked cannibalism",
+          "description": "I ate a meal made from the meat of another human. So pleasurable. If only I had some fava beans and a nice chianti.",
+          "baseMoodEffect": 15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteHumanlikeMeatDirect": {
+      "defName": "AteHumanlikeMeatDirect",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "nullifyingTraits": [
+        "Cannibal"
+      ],
+      "stages": [
+        {
+          "label": "raw cannibalism",
+          "description": "I ate the meat of another human, raw, like an animal. This is a nightmare.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteHumanlikeMeatDirectCannibal": {
+      "defName": "AteHumanlikeMeatDirectCannibal",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "requiredTraits": [
+        "Cannibal"
+      ],
+      "stages": [
+        {
+          "label": "raw cannibalism",
+          "description": "I ate the meat of another human, raw, like an animal. It was so... succulent.",
+          "baseMoodEffect": 20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteInImpressiveDiningRoom": {
+      "defName": "AteInImpressiveDiningRoom",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "stages": [
+        null,
+        null,
+        null,
+        {
+          "label": "decent dining room",
+          "description": "I ate my meal in a decent dining room.",
+          "baseMoodEffect": 2
+        },
+        {
+          "label": "slightly impressive dining room",
+          "description": "I ate my meal in a slightly impressive dining room.",
+          "baseMoodEffect": 3
+        },
+        {
+          "label": "somewhat impressive dining room",
+          "description": "I ate my meal in an impressive dining room.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "very impressive dining room",
+          "description": "I ate my meal in a very impressive dining room.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "extremely impressive dining room",
+          "description": "I ate my meal in an extremely impressive dining room. I could stay there forever.",
+          "baseMoodEffect": 6
+        },
+        {
+          "label": "unbelievably impressive dining room",
+          "description": "I ate my meal in an unbelievably impressive dining room. I could stay there forever.",
+          "baseMoodEffect": 7
+        },
+        {
+          "label": "wondrously impressive dining room",
+          "description": "I ate my meal in a wonderful dining room. I could stay there forever.",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_RoomStats.xml"
+      }
+    },
+    "AteInsectMeatAsIngredient": {
+      "defName": "AteInsectMeatAsIngredient",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "stages": [
+        {
+          "label": "ate cooked insect meat",
+          "description": "I ate a meal cooked from gray, slimy insect meat. The seasoning partly covered the taste, but there were glands and fluid pockets in there that I can't identify.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteInsectMeatDirect": {
+      "defName": "AteInsectMeatDirect",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "stages": [
+        {
+          "label": "ate insect meat",
+          "description": "I ate some gray, slimy insect meat. It was, possibly, the most disgusting thing I've ever tasted.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteKibble": {
+      "defName": "AteKibble",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "stages": [
+        {
+          "label": "ate kibble",
+          "description": "I had to eat animal kibble. It's like I don't get to be human any more.",
+          "baseMoodEffect": -12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteLavishMeal": {
+      "defName": "AteLavishMeal",
+      "durationDays": 1,
+      "stages": [
+        {
+          "label": "ate lavish meal",
+          "description": "That lavish meal was amazing. It nourished my body and my soul.",
+          "baseMoodEffect": 12
+        }
+      ],
+      "replaceThoughts": [
+        "AteFineMeal"
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteNutrientPasteMeal": {
+      "defName": "AteNutrientPasteMeal",
+      "durationDays": 1,
+      "nullifyingTraits": [
+        "Ascetic"
+      ],
+      "stages": [
+        {
+          "label": "ate nutrient paste meal",
+          "description": "I had to eat a disgusting, tasteless meal. I know it keeps you alive, but nobody wants to swallow that glop.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_AteNutrientPaste.xml"
+      }
+    },
+    "AteRawFood": {
+      "defName": "AteRawFood",
+      "thoughtClass": "Thought_FoodEaten",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "nullifyingGenes": null,
+      "stages": [
+        {
+          "label": "ate raw food",
+          "description": "I had to eat raw food. We should be cooking that kind of food before eating it. We're not animals.",
+          "baseMoodEffect": -7
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteRawHumanlikeMeat": {
+      "defName": "AteRawHumanlikeMeat",
+      "thoughtClass": "Thought_MemorySocial",
+      "validWhileDespawned": true,
+      "durationDays": 5,
+      "stages": [
+        {
+          "label": "ate raw humanlike meat",
+          "baseOpinionOffset": -5
+        }
+      ],
+      "nullifyingTraits": [
+        "Cannibal"
+      ],
+      "nullifyingOwnTales": [
+        "ButcheredHumanlikeCorpse",
+        "AteRawHumanlikeMeat"
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "AteRottenFood": {
+      "defName": "AteRottenFood",
+      "showBubble": true,
+      "icon": "Things/Mote/ThoughtSymbol/Food",
+      "durationDays": 1,
+      "stages": [
+        {
+          "label": "ate rotten food",
+          "description": "I ate some disgusting, putrid food. It was melting in my mouth - but not in a good way.",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Eating.xml"
+      }
+    },
+    "AteWithoutTable": {
+      "defName": "AteWithoutTable",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "nullifyingTraits": [
+        "Ascetic"
+      ],
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "ate without table",
+          "description": "I had to eat a meal off the ground. Can't we get a table around here?",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "AttendedConcert": {
+      "defName": "AttendedConcert",
+      "durationDays": 10,
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "attended concert",
+          "description": "I enjoyed listening to that performance.",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "AttendedParty": {
+      "defName": "AttendedParty",
+      "durationDays": 10,
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "attended party",
+          "description": "I had a good time at that party.",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "AttendedWedding": {
+      "defName": "AttendedWedding",
+      "durationDays": 10.0,
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "attended wedding",
+          "description": "It was great to see two people come together to build a future like that.",
+          "baseMoodEffect": 20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "Aurora": {
+      "defName": "Aurora",
+      "workerClass": "ThoughtWorker_Aurora",
+      "gameCondition": "Aurora",
+      "stages": [
+        {
+          "label": "beautiful aurora",
+          "description": "The view is amazing.",
+          "baseMoodEffect": 14
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "BodyPuristDisgust": {
+      "defName": "BodyPuristDisgust",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_BodyPuristDisgust",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "body purist disgust",
+          "baseOpinionOffset": -8
+        },
+        {
+          "label": "body purist disgust",
+          "baseOpinionOffset": -16
+        },
+        {
+          "label": "body purist disgust",
+          "baseOpinionOffset": -24
+        },
+        {
+          "label": "body purist disgust",
+          "baseOpinionOffset": -32
+        },
+        {
+          "label": "body purist disgust",
+          "baseOpinionOffset": -40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "BondedAnimalBanished": {
+      "defName": "BondedAnimalBanished",
+      "thoughtClass": "Thought_Banished",
+      "durationDays": 6,
+      "stackLimit": 5,
+      "showBubble": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "bonded animal {0} banished",
+          "description": "My bonded animal was banished!",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "BondedAnimalDied": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "BondedAnimalDied",
+      "showBubble": true,
+      "durationDays": 20,
+      "stackLimitForSameOtherPawn": 1,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "stages": [
+        {
+          "label": "bonded animal {0} died",
+          "description": "Such a tender, unique animal. This universe is evil!",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory"
+        ]
+      }
+    },
+    "BondedAnimalLost": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "BondedAnimalLost",
+      "showBubble": true,
+      "durationDays": 20,
+      "stackLimitForSameOtherPawn": 1,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "stages": [
+        {
+          "label": "bonded animal {0} lost",
+          "description": "Such a tender, unique animal. This universe is evil!",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory"
+        ]
+      }
+    },
+    "BondedAnimalMaster": {
+      "defName": "BondedAnimalMaster",
+      "thoughtClass": "Thought_BondedAnimalMaster",
+      "workerClass": "ThoughtWorker_BondedAnimalMaster",
+      "validWhileDespawned": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "{0}'s master",
+          "description": "Being together with my bonded animal makes me feel better.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "master of {0}",
+          "description": "Being together with my bonded animals makes me feel better.",
+          "baseMoodEffect": 5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "BondedAnimalReleased": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "BondedAnimalReleased",
+      "showBubble": true,
+      "durationDays": 15,
+      "stackLimitForSameOtherPawn": 1,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "stages": [
+        {
+          "label": "bonded animal {0} released",
+          "description": "Such a tender, unique animal. Why did it have to go?",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory"
+        ]
+      }
+    },
+    "BotchedMySurgery": {
+      "defName": "BotchedMySurgery",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 90,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 5,
+      "stackedEffectMultiplier": 0.9,
+      "stages": [
+        {
+          "label": "botched my surgery",
+          "baseOpinionOffset": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "BrawlerUnhappy": {
+      "defName": "BrawlerUnhappy",
+      "workerClass": "ThoughtWorker_IsCarryingRangedWeapon",
+      "validWhileDespawned": true,
+      "requiredTraits": [
+        "Brawler"
+      ],
+      "stages": [
+        {
+          "label": "brawler has ranged weapon",
+          "description": "I hate shooting from a distance. I want to get up close and personal!",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "BrokeUpWithMe": {
+      "defName": "BrokeUpWithMe",
+      "thoughtClass": "Thought_MemorySocial",
+      "developmentalStageFilter": "Adult",
+      "durationDays": 60,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "broke up with me",
+          "baseOpinionOffset": -50
+        }
+      ],
+      "thoughtToMake": "BrokeUpWithMeMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "BrokeUpWithMeMood": {
+      "defName": "BrokeUpWithMeMood",
+      "durationDays": 25.0,
+      "stackLimit": 2,
+      "developmentalStageFilter": "Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "broken up with by {0}",
+          "description": "I was just dumped like a load of garbage.",
+          "baseMoodEffect": -15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "ButcheredHumanlikeCorpse": {
+      "defName": "ButcheredHumanlikeCorpse",
+      "durationDays": 6,
+      "stackLimit": 10,
+      "stackedEffectMultiplier": 0.75,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust",
+        "Cannibal"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "I butchered humanlike",
+          "description": "I butchered someone up like an animal.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "ButcheredHumanlikeCorpseOpinion": {
+      "defName": "ButcheredHumanlikeCorpseOpinion",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 5,
+      "stackLimit": 100,
+      "stackLimitForSameOtherPawn": 3,
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "butchered humanlike corpse",
+          "baseOpinionOffset": -10
+        }
+      ],
+      "nullifyingTraits": [
+        "Cannibal",
+        "Bloodlust",
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "nullifyingOwnTales": [
+        "ButcheredHumanlikeCorpse",
+        "AteRawHumanlikeMeat"
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "Catharsis": {
+      "defName": "Catharsis",
+      "durationDays": 3,
+      "stackLimit": 5,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "catharsis",
+          "description": "It felt good to finally unbottle my feelings.",
+          "baseMoodEffect": 40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "CheatedOnMe": {
+      "defName": "CheatedOnMe",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "cheated on me",
+          "baseOpinionOffset": -70
+        }
+      ],
+      "thoughtToMake": "CheatedOnMeMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "CheatedOnMeMood": {
+      "defName": "CheatedOnMeMood",
+      "durationDays": 25.0,
+      "stackLimit": 2,
+      "developmentalStageFilter": "Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "cheated on by {0}",
+          "description": "How could someone cheat on me!",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "ChemicalInterestVsTeetotaler": {
+      "defName": "ChemicalInterestVsTeetotaler",
+      "thoughtClass": "Thought_ChemicalInterestVsTeetotaler",
+      "workerClass": "ThoughtWorker_ChemicalInterestVsTeetotaler",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "chemical interest vs teetotaler"
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "Chitchat": {
+      "defName": "Chitchat",
+      "thoughtClass": "Thought_MemorySocialCumulative",
+      "stackLimit": 300,
+      "maxCumulatedOpinionOffset": 10,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "socialTargetDevelopmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "chitchat",
+          "baseOpinionOffset": 0.66
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "ClothedNudist": {
+      "defName": "ClothedNudist",
+      "workerClass": "ThoughtWorker_NudistNude",
+      "validWhileDespawned": true,
+      "invert": true,
+      "requiredTraits": [
+        "Nudist"
+      ],
+      "stages": [
+        {
+          "label": "constraining clothes",
+          "description": "I'm a nudist but I have to wear these clothes. It's not unbearable - but I still feel constrained and uncomfortable.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "ColonistBanished": {
+      "defName": "ColonistBanished",
+      "thoughtClass": "Thought_Banished",
+      "durationDays": 6,
+      "stackLimit": 5,
+      "showBubble": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "colonist banished",
+          "description": "We just banished someone. I hope they make it, but I'm worried.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "ColonistBanishedToDie": {
+      "defName": "ColonistBanishedToDie",
+      "thoughtClass": "Thought_Banished",
+      "durationDays": 6,
+      "stackLimit": 5,
+      "showBubble": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "colonist banished to death",
+          "description": "We banished someone in such a way that there's almost no way they'll survive.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "ColonistLeftUnburied": {
+      "defName": "ColonistLeftUnburied",
+      "workerClass": "ThoughtWorker_ColonistLeftUnburied",
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "colonist left unburied",
+          "description": "One of us died and we're just leaving them lying in the open. Nobody should be left like that. People deserve a decent burial.",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "ColonistLost": {
+      "defName": "ColonistLost",
+      "durationDays": 6,
+      "stackLimit": 5,
+      "showBubble": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "stages": [
+        {
+          "label": "colonist lost",
+          "description": "We just lost someone of our colony in a tragic way.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml"
+      }
+    },
+    "ColonyPrisonerEscaped": {
+      "defName": "ColonyPrisonerEscaped",
+      "durationDays": 6,
+      "stackLimit": 5,
+      "showBubble": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "Colonist prisoner escaped",
+          "description": "Can't we keep control of our own people? I feel like anything could happen to me here.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "CrashedTogether": {
+      "defName": "CrashedTogether",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 20,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "crashed together",
+          "baseOpinionOffset": 25
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "CreepyBreathing": {
+      "defName": "CreepyBreathing",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_CreepyBreathing",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "creepy breathing",
+          "baseOpinionOffset": -25
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "DeadMansApparel": {
+      "defName": "DeadMansApparel",
+      "workerClass": "ThoughtWorker_DeadMansApparel",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "tainted {0}",
+          "description": "I am wearing a piece of apparel that someone died in. It creeps me out and feels dirty.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "tainted {0} (+1)",
+          "description": "I am wearing two pieces of apparel that someone died in. It creeps me out and feels dirty.",
+          "baseMoodEffect": -8
+        },
+        {
+          "label": "tainted {0} (+2)",
+          "description": "I am wearing three pieces of apparel that someone died in. It creeps me out and feels dirty.",
+          "baseMoodEffect": -11
+        },
+        {
+          "label": "tainted {0} etc",
+          "description": "I am wearing four or more pieces of apparel that someone died in. It creeps me out and feels dirty.",
+          "baseMoodEffect": -14
+        }
+      ],
+      "nullifyingTraits": [
+        "Bloodlust"
+      ],
+      "nullifyingHediffs": null,
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "DebugBad": {
+      "defName": "DebugBad",
+      "showBubble": true,
+      "durationDays": 1.0,
+      "stackLimit": 100,
+      "stackedEffectMultiplier": 1,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "debug bad thought",
+          "description": "Test thought for debugging.",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Debug.xml"
+      }
+    },
+    "DebugGood": {
+      "defName": "DebugGood",
+      "showBubble": true,
+      "durationDays": 1.0,
+      "stackLimit": 100,
+      "stackedEffectMultiplier": 1,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "debug good thought",
+          "description": "Test thought for debugging.",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Debug.xml"
+      }
+    },
+    "DeepTalk": {
+      "defName": "DeepTalk",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 20,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "socialTargetDevelopmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "deep talk",
+          "baseOpinionOffset": 15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "DefeatedHostileFactionLeader": {
+      "defName": "DefeatedHostileFactionLeader",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "durationDays": 6,
+      "stackLimit": 5,
+      "stages": [
+        {
+          "label": "defeated hostile leader {0}",
+          "description": "They were leading efforts to destroy us, and I took them down!",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "DefeatedHostileFactionLeaderOpinion": {
+      "defName": "DefeatedHostileFactionLeaderOpinion",
+      "thoughtClass": "Thought_Tale",
+      "workerClass": "ThoughtWorker_Tale",
+      "taleDef": "DefeatedHostileFactionLeader",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "defeated hostile leader",
+          "baseOpinionOffset": 20
+        }
+      ],
+      "nullifiedIfNotColonist": true,
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "DefeatedInsectHive": {
+      "defName": "DefeatedInsectHive",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "durationDays": 10,
+      "stackLimit": 5,
+      "stages": [
+        {
+          "label": "defeated insect hive",
+          "description": "The only good bug is a dead bug!",
+          "baseMoodEffect": 4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "DefeatedMechCluster": {
+      "defName": "DefeatedMechCluster",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "durationDays": 10,
+      "stackLimit": 5,
+      "stages": [
+        {
+          "label": "defeated mech cluster",
+          "description": "Blood beats metal, you damn machines!",
+          "baseMoodEffect": 4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "DeniedJoining": {
+      "defName": "DeniedJoining",
+      "thoughtClass": "Thought_Banished",
+      "durationDays": 6,
+      "stackLimit": 5,
+      "showBubble": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "denied joining",
+          "description": "We just denied someone's request to join us. I hope they make it.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "Disfigured": {
+      "defName": "Disfigured",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_Disfigured",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "disfigured",
+          "baseOpinionOffset": -15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "DivorcedMe": {
+      "defName": "DivorcedMe",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 180,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "divorced me",
+          "baseOpinionOffset": -70
+        }
+      ],
+      "thoughtToMake": "DivorcedMeMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "DivorcedMeMood": {
+      "defName": "DivorcedMeMood",
+      "durationDays": 30.0,
+      "stackLimit": 2,
+      "developmentalStageFilter": "Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "divorced by {0}",
+          "description": "We made a commitment, and they just tore it apart.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "DoingPassionateWork": {
+      "defName": "DoingPassionateWork",
+      "workerClass": "ThoughtWorker_PassionateWork",
+      "stages": [
+        {
+          "label": "minor passion for my work",
+          "description": "I enjoy my work.",
+          "baseMoodEffect": 8
+        },
+        {
+          "label": "burning passion for my work",
+          "description": "I love my work. I could do this all day, every day.",
+          "baseMoodEffect": 14
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "DrugDesireFascination": {
+      "defName": "DrugDesireFascination",
+      "workerClass": "ThoughtWorker_DrugDesireUnsatisfied",
+      "requiredTraits": [
+        "DrugDesire"
+      ],
+      "requiredTraitsDegree": 2,
+      "stages": [
+        {
+          "label": "chemical want",
+          "description": "I'm fascinated by drugs. I want to experience them more.",
+          "baseMoodEffect": -4
+        },
+        {
+          "label": "chemical hunger",
+          "description": "I'm fascinated by drugs. I want to experience them a lot harder.",
+          "baseMoodEffect": -8
+        },
+        {
+          "label": "chemical starvation",
+          "description": "I'm fascinated by drugs. I want them! More intensity!",
+          "baseMoodEffect": -12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "DrugDesireFascinationSatisfied": {
+      "defName": "DrugDesireFascinationSatisfied",
+      "workerClass": "ThoughtWorker_DrugDesireSatisfied",
+      "requiredTraits": [
+        "DrugDesire"
+      ],
+      "requiredTraitsDegree": 2,
+      "stages": [
+        {
+          "label": "chemical comfort",
+          "description": "I'm fascinated by drugs, and I love satisfying my desires.",
+          "baseMoodEffect": 3
+        },
+        {
+          "label": "chemical satisfaction",
+          "description": "I'm fascinated by drugs, and I am fully satisfied with my drug consumption.",
+          "baseMoodEffect": 6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "DrugDesireInterest": {
+      "defName": "DrugDesireInterest",
+      "workerClass": "ThoughtWorker_DrugDesireUnsatisfied",
+      "requiredTraits": [
+        "DrugDesire"
+      ],
+      "requiredTraitsDegree": 1,
+      "stages": [
+        {
+          "label": "chemical want",
+          "description": "I'm interested in drugs. I want to try more.",
+          "baseMoodEffect": -2
+        },
+        {
+          "label": "chemical hunger",
+          "description": "I'm interested in drugs. I want to experience a lot more.",
+          "baseMoodEffect": -4
+        },
+        {
+          "label": "chemical starvation",
+          "description": "I'm interested in drugs. I want to consume drugs really badly.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "DrugDesireInterestSatisfied": {
+      "defName": "DrugDesireInterestSatisfied",
+      "workerClass": "ThoughtWorker_DrugDesireSatisfied",
+      "requiredTraits": [
+        "DrugDesire"
+      ],
+      "requiredTraitsDegree": 1,
+      "stages": [
+        {
+          "label": "chemical comfort",
+          "description": "I'm interested in drugs. I enjoyed satisfying my desire.",
+          "baseMoodEffect": 1
+        },
+        {
+          "label": "chemical satisfaction",
+          "description": "I'm interested in drugs. I am really satisfied with all the drugs I've gotten recently.",
+          "baseMoodEffect": 3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "Drunk": {
+      "defName": "Drunk",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_Drunk",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "drunk",
+          "baseOpinionOffset": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "EncouragingSpeech": {
+      "defName": "EncouragingSpeech",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 8,
+      "stackLimit": 10,
+      "stages": [
+        {
+          "label": "encouraging speech",
+          "description": "That speech made me feel like we have a solid path forward.",
+          "baseMoodEffect": 5,
+          "baseOpinionOffset": 20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "EnvironmentCold": {
+      "defName": "EnvironmentCold",
+      "workerClass": "ThoughtWorker_Cold",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "chilly",
+          "description": "I'm uncomfortably cold.",
+          "baseMoodEffect": -4
+        },
+        {
+          "label": "cold",
+          "description": "I'm so cold, I'm shivering.",
+          "baseMoodEffect": -8
+        },
+        {
+          "label": "numbing cold",
+          "description": "I can't stop shivering. My teeth are chattering. All I can think of is getting warm.",
+          "baseMoodEffect": -12
+        },
+        {
+          "label": "absolutely freezing",
+          "description": "My teeth are chattering so hard I can barely speak. My toes are numb. I need to get warm.",
+          "baseMoodEffect": -16
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "EnvironmentDark": {
+      "defName": "EnvironmentDark",
+      "workerClass": "ThoughtWorker_Dark",
+      "nullifyingTraits": [
+        "NightOwl",
+        "Undergrounder"
+      ],
+      "nullifyingGenes": null,
+      "stages": [
+        {
+          "label": "darkness",
+          "description": "I've been in the dark for a while. I don't like it.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "EnvironmentHot": {
+      "defName": "EnvironmentHot",
+      "workerClass": "ThoughtWorker_Hot",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "sweaty",
+          "description": "It's too hot here. I'm sweating.",
+          "baseMoodEffect": -4
+        },
+        {
+          "label": "hot",
+          "description": "It's way too hot here. If I could just have a breath of cool air...",
+          "baseMoodEffect": -8
+        },
+        {
+          "label": "sweltering hot",
+          "description": "I feel like I'm in an oven! I'm not sure how long I can handle this.",
+          "baseMoodEffect": -12
+        },
+        {
+          "label": "blistering hot",
+          "description": "This place is searing hot. I think I could die from this heat!",
+          "baseMoodEffect": -16
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "ExecutedPrisoner": {
+      "defName": "ExecutedPrisoner",
+      "thoughtClass": "Thought_Tale",
+      "workerClass": "ThoughtWorker_Tale",
+      "taleDef": "ExecutedPrisoner",
+      "validWhileDespawned": true,
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "executed prisoner",
+          "baseOpinionOffset": -8
+        }
+      ],
+      "nullifiedIfNotColonist": true,
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "Expectations": {
+      "defName": "Expectations",
+      "workerClass": "ThoughtWorker_Expectations",
+      "stages": [
+        {
+          "label": "sky-high expectations",
+          "description": "I should be made very comfortable here.",
+          "baseMoodEffect": 0
+        },
+        {
+          "label": "high expectations",
+          "description": "There's no reason I shouldn't have the things I want.",
+          "baseMoodEffect": 6
+        },
+        {
+          "label": "moderate expectations",
+          "description": "I can't expect to be totally pampered.",
+          "baseMoodEffect": 12
+        },
+        {
+          "label": "low expectations",
+          "description": "I can't expect great comforts.",
+          "baseMoodEffect": 18
+        },
+        {
+          "label": "very low expectations",
+          "description": "I need to keep myself strong to survive.",
+          "baseMoodEffect": 24
+        },
+        {
+          "label": "extremely low expectations",
+          "description": "I'd better steel myself to survive.",
+          "baseMoodEffect": 30
+        },
+        {
+          "label": "noble expectations",
+          "description": "I am above the little people and should be made happy every moment.",
+          "baseMoodEffect": -6
+        },
+        {
+          "label": "royal expectations",
+          "description": "My majesty... I can hardly believe it myself. A moment's discomfort is below me.",
+          "baseMoodEffect": -12
+        },
+        {
+          "label": "elite expectations",
+          "description": "I shouldn't have to endure any inconveniences that distract me from my important role.",
+          "baseMoodEffect": -6
+        },
+        {
+          "label": "supreme expectations",
+          "description": "My importance here is uncontested, so my comfort must be a critical priority for my people.",
+          "baseMoodEffect": -12
+        }
+      ],
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    },
+    "FailedRomanceAttemptOnMe": {
+      "defName": "FailedRomanceAttemptOnMe",
+      "thoughtClass": "Thought_MemorySocial",
+      "developmentalStageFilter": "Adult",
+      "durationDays": 10,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 5,
+      "stackedEffectMultiplier": 0.9,
+      "stages": [
+        {
+          "label": "failed to romance me",
+          "baseOpinionOffset": -15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "FailedRomanceAttemptOnMeLowOpinionMood": {
+      "defName": "FailedRomanceAttemptOnMeLowOpinionMood",
+      "durationDays": 3.0,
+      "stackLimit": 5,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "had to rebuff {0}",
+          "description": "Someone I don't like tried to romance me.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "FailedToRescueRelative": {
+      "defName": "FailedToRescueRelative",
+      "durationDays": 30,
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "showBubble": true,
+      "stages": [
+        {
+          "label": "failed to rescue {0}",
+          "description": "We had a chance to rescue my relative, and failed. I could have helped!",
+          "baseMoodEffect": -18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "FlakeHigh": {
+      "defName": "FlakeHigh",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "FlakeHigh",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "high on flake",
+          "description": "So good, so good.",
+          "baseMoodEffect": 35
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Psychite_Flake.xml"
+      }
+    },
+    "ForcedMeToTakeDrugs": {
+      "defName": "ForcedMeToTakeDrugs",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 60,
+      "stackLimit": 10,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "forced me to take drugs",
+          "baseOpinionOffset": -30
+        }
+      ],
+      "thoughtToMake": "ForcedMeToTakeDrugsMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "ForcedMeToTakeDrugsMood": {
+      "defName": "ForcedMeToTakeDrugsMood",
+      "durationDays": 6.0,
+      "stages": [
+        {
+          "label": "forced to take drugs",
+          "description": "I'm a teetotaler; I would never take drugs by choice. But I was forced! I feel unclean.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "ForcedMeToTakeLuciferium": {
+      "defName": "ForcedMeToTakeLuciferium",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 10,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "forced me to take luciferium",
+          "baseOpinionOffset": -30
+        }
+      ],
+      "thoughtToMake": "ForcedMeToTakeLuciferiumMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "ForcedMeToTakeLuciferiumMood": {
+      "defName": "ForcedMeToTakeLuciferiumMood",
+      "durationDays": 6.0,
+      "stages": [
+        {
+          "label": "forced to take luciferium",
+          "description": "I'm a body purist; I would never take luciferium by choice. But I was forced! I feel unclean.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "FreedFromSlavery": {
+      "defName": "FreedFromSlavery",
+      "durationDays": 20,
+      "stackLimit": 1,
+      "stages": [
+        {
+          "label": "freed from slavery",
+          "description": "I have been freed from slavery. I'm so thankful!",
+          "baseMoodEffect": 15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "GoJuiceHigh": {
+      "defName": "GoJuiceHigh",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "GoJuiceHigh",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "high on go-juice",
+          "description": "I feel pumped but steady. I am the bullet in flight, ready to cut through you.",
+          "baseMoodEffect": 5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/GoJuice.xml"
+      }
+    },
+    "GoJuiceWithdrawal": {
+      "defName": "GoJuiceWithdrawal",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "GoJuiceAddiction",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "visible": false
+        },
+        {
+          "label": "go-juice withdrawal",
+          "description": "I'm all fuzzy and can't think straight. My limbs feel heavy, I'm tired and hungry, everything hurts. And why won't my eyes focus properly?",
+          "baseMoodEffect": -22
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/GoJuice.xml"
+      }
+    },
+    "GotMarried": {
+      "defName": "GotMarried",
+      "durationDays": 30.0,
+      "stackLimit": 1,
+      "developmentalStageFilter": "Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "got married to {0}",
+          "description": "I got married! It's so wonderful to be starting a new life together!",
+          "baseMoodEffect": 40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "GotSomeLovin": {
+      "defName": "GotSomeLovin",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 3,
+      "stackLimit": 10,
+      "stackedEffectMultiplier": 0.6,
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "got some lovin'",
+          "description": "There's nothing like a tumble between the sheets to lift the mood.",
+          "baseMoodEffect": 8,
+          "baseOpinionOffset": 6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "Greedy": {
+      "defName": "Greedy",
+      "workerClass": "ThoughtWorker_Greedy",
+      "requiredTraits": [
+        "Greedy"
+      ],
+      "stages": [
+        {
+          "label": "greedy for impressive bedroom",
+          "description": "I'm greedy. I want a really impressive bedroom.",
+          "baseMoodEffect": -8
+        },
+        {
+          "label": "greedy for impressive bedroom",
+          "description": "I'm greedy. My room is pathetic! I want a really impressive bedroom.",
+          "baseMoodEffect": -8
+        },
+        {
+          "label": "greedy for impressive bedroom",
+          "description": "I'm greedy. My room isn't nearly good enough. I want a really impressive bedroom.",
+          "baseMoodEffect": -8
+        },
+        {
+          "label": "greedy for impressive bedroom",
+          "description": "I'm greedy. My room isn't good enough. I want a really impressive bedroom.",
+          "baseMoodEffect": -6
+        },
+        {
+          "label": "greedy for impressive bedroom",
+          "description": "I'm greedy. My room isn't quite good enough. I want a really impressive bedroom.",
+          "baseMoodEffect": -4
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "HadAngeringFight": {
+      "defName": "HadAngeringFight",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 20,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 5,
+      "stackedEffectMultiplier": 0.9,
+      "stages": [
+        {
+          "label": "angering fight",
+          "baseOpinionOffset": -22
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "HadCatharticFight": {
+      "defName": "HadCatharticFight",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 20,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 5,
+      "stackedEffectMultiplier": 0.9,
+      "stages": [
+        {
+          "label": "cathartic fight",
+          "baseOpinionOffset": 38
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "HappyNude": {
+      "defName": "HappyNude",
+      "workerClass": "ThoughtWorker_NudistNude",
+      "validWhileDespawned": true,
+      "requiredTraits": [
+        "Nudist"
+      ],
+      "stages": [
+        {
+          "label": "happily nude",
+          "description": "I'm nude and loving it! I feel so free and unconstrained and in touch with my surroundings!",
+          "baseMoodEffect": 20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "HardWorkerVsLazy": {
+      "defName": "HardWorkerVsLazy",
+      "thoughtClass": "Thought_HardWorkerVsLazy",
+      "workerClass": "ThoughtWorker_HardWorkerVsLazy",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "hard worker vs lazy"
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "HarmedMe": {
+      "defName": "HarmedMe",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 10,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "harmed me",
+          "baseOpinionOffset": -15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "HarvestedOrgan_Bloodlust": {
+      "defName": "HarvestedOrgan_Bloodlust",
+      "durationDays": 4,
+      "requiredTraits": [
+        "Bloodlust"
+      ],
+      "stages": [
+        {
+          "label": "bloodlust organ harvested",
+          "description": "Extracting the flesh from their bodies is so bloody and satisfying.",
+          "baseMoodEffect": 4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "HeldConcert": {
+      "defName": "HeldConcert",
+      "durationDays": 10,
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "held concert",
+          "description": "They loved me. They really loved me.",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "HoldingMePrisoner": {
+      "defName": "HoldingMePrisoner",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_ImprisonedByFaction",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "holding me prisoner",
+          "baseOpinionOffset": -25
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "HoneymoonPhase": {
+      "defName": "HoneymoonPhase",
+      "thoughtClass": "Thought_MemorySocial",
+      "developmentalStageFilter": "Adult",
+      "durationDays": 30,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "honeymoon phase",
+          "baseOpinionOffset": 40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "HospitalPatientRoomStats": {
+      "defName": "HospitalPatientRoomStats",
+      "workerClass": "ThoughtWorker_HospitalPatientRoomStats",
+      "stages": [
+        {
+          "label": "awful hospital",
+          "description": "This hospital is awful.",
+          "baseMoodEffect": -4
+        },
+        {
+          "label": "dull hospital",
+          "description": "I'm stuck in a dull hospital.",
+          "baseMoodEffect": -2
+        },
+        null,
+        null,
+        {
+          "label": "slightly impressive hospital",
+          "description": "My hospital is slightly impressive. It makes me feel a bit better.",
+          "baseMoodEffect": 1
+        },
+        {
+          "label": "somewhat impressive hospital",
+          "description": "My hospital is impressive. It makes me feel better.",
+          "baseMoodEffect": 2
+        },
+        {
+          "label": "very impressive hospital",
+          "description": "My hospital is very impressive. It makes me feel better.",
+          "baseMoodEffect": 3
+        },
+        {
+          "label": "extremely impressive hospital",
+          "description": "My hospital is extremely impressive. It makes me feel better already.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "unbelievably impressive hospital",
+          "description": "My hospital is unbelievably impressive. It makes me feel better already.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "wondrously impressive hospital",
+          "description": "My hospital is wonderful! It makes me feel better already.",
+          "baseMoodEffect": 6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_RoomStats.xml"
+      }
+    },
+    "HumanLeatherApparelHappy": {
+      "defName": "HumanLeatherApparelHappy",
+      "workerClass": "ThoughtWorker_HumanLeatherApparel",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "human leather {0}",
+          "description": "I enjoy wearing the suffering of others.",
+          "baseMoodEffect": 2
+        },
+        {
+          "label": "human leather {0} (+1)",
+          "description": "This will scare them. All will know my power.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "human leather {0} (+2)",
+          "description": "The faces on my clothes aren't smiling, but they make *me* happy.",
+          "baseMoodEffect": 6
+        },
+        {
+          "label": "human leather {0} etc",
+          "description": "The flesh! The flesh signals my triumph!",
+          "baseMoodEffect": 8
+        }
+      ],
+      "requiredTraits": [
+        "Bloodlust",
+        "Cannibal"
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "HumanLeatherApparelSad": {
+      "defName": "HumanLeatherApparelSad",
+      "workerClass": "ThoughtWorker_Precept_HumanLeatherApparel",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "human leather {0}",
+          "description": "Wearing parts of someone's body is... disturbing.",
+          "baseMoodEffect": -2
+        },
+        {
+          "label": "human leather {0} (+1)",
+          "description": "I'm dressed like an insane person.",
+          "baseMoodEffect": -4
+        },
+        {
+          "label": "human leather {0} (+2)",
+          "description": "I think there may be a face on my clothes. Oh no... my clothes *are* a face.",
+          "baseMoodEffect": -6
+        },
+        {
+          "label": "human leather {0} etc",
+          "description": "I look like a freak from a horror show, and I feel like I'm living in a horror show.",
+          "baseMoodEffect": -8
+        }
+      ],
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust",
+        "Cannibal"
+      ],
+      "nullifyingHediffs": null,
+      "nullifyingPrecepts": null,
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "Hungover": {
+      "defName": "Hungover",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "Hangover",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "mild hangover",
+          "description": "The headache is almost gone.",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "serious hangover",
+          "description": "My head hurts from all that liquor.",
+          "baseMoodEffect": -6
+        },
+        {
+          "label": "pounding hangover",
+          "description": "It feels like a gaggle of geese are pecking at my skull.",
+          "baseMoodEffect": -12
+        },
+        {
+          "visible": false
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Alcohol_Beer.xml"
+      }
+    },
+    "IRejectedTheirProposal": {
+      "defName": "IRejectedTheirProposal",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 60,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "I rejected their proposal",
+          "baseOpinionOffset": -15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "Incestuous": {
+      "defName": "Incestuous",
+      "thoughtClass": "Thought_Incestuous",
+      "workerClass": "ThoughtWorker_Incestuous",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "incestuous"
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "Inebriated": {
+      "defName": "Inebriated",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "AlcoholHigh",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "alcohol warmth",
+          "description": "I just feel a bit more relaxed after that drink. That's good.",
+          "baseMoodEffect": 10
+        },
+        {
+          "label": "quite inebriated",
+          "description": "I'm a bit wobbly! And this is quite enjoyable.",
+          "baseMoodEffect": 14
+        },
+        {
+          "label": "drunk",
+          "description": "I feel so uninhibited and unafraid! This is a great time!",
+          "baseMoodEffect": 20
+        },
+        {
+          "label": "hammered",
+          "description": "Wooo! What's going on?",
+          "baseMoodEffect": 26
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Alcohol_Beer.xml"
+      }
+    },
+    "InspirationalSpeech": {
+      "defName": "InspirationalSpeech",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 8,
+      "stackLimit": 10,
+      "stages": [
+        {
+          "label": "inspirational speech",
+          "description": "That speech was moving emotionally and intellectually. I am filled with purpose.",
+          "baseMoodEffect": 10,
+          "baseOpinionOffset": 40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "Insulted": {
+      "defName": "Insulted",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 20,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "socialTargetDevelopmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "insulted",
+          "baseOpinionOffset": -15
+        }
+      ],
+      "thoughtToMake": "InsultedMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "InsultedMood": {
+      "defName": "InsultedMood",
+      "durationDays": 2,
+      "stackLimit": 10,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "insulted",
+          "description": "I've been directly insulted! What an awful person!",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "Jealous": {
+      "defName": "Jealous",
+      "workerClass": "ThoughtWorker_BedroomJealous",
+      "requiredTraits": [
+        "Jealous"
+      ],
+      "stages": [
+        {
+          "label": "jealous of {0}'s bedroom",
+          "description": "I need to have the best one!",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "JoyActivityInImpressiveRecRoom": {
+      "defName": "JoyActivityInImpressiveRecRoom",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "stages": [
+        null,
+        null,
+        null,
+        {
+          "label": "decent rec room",
+          "description": "I had fun in a decent rec room.",
+          "baseMoodEffect": 2
+        },
+        {
+          "label": "slightly impressive rec room",
+          "description": "I had fun in a nice rec room.",
+          "baseMoodEffect": 3
+        },
+        {
+          "label": "somewhat impressive rec room",
+          "description": "I had a great time in an impressive rec room.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "very impressive rec room",
+          "description": "I had a great time in a very impressive rec room.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "extremely impressive rec room",
+          "description": "I had a great time in an extremely impressive rec room. I could stay there forever.",
+          "baseMoodEffect": 6
+        },
+        {
+          "label": "unbelievably impressive rec room",
+          "description": "I had a great time in an unbelievably impressive rec room. I could stay there forever.",
+          "baseMoodEffect": 7
+        },
+        {
+          "label": "wondrously impressive rec room",
+          "description": "I had a great time in a wonderful rec room. I could stay there forever.",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_RoomStats.xml"
+      }
+    },
+    "Joywire": {
+      "defName": "Joywire",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "Joywire",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "joywire",
+          "description": "It feels amazing.",
+          "baseMoodEffect": 30
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "KilledColonist": {
+      "defName": "KilledColonist",
+      "thoughtClass": "Thought_Tale",
+      "workerClass": "ThoughtWorker_Tale",
+      "taleDef": "KilledColonist",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "killed colonist",
+          "baseOpinionOffset": -10
+        }
+      ],
+      "nullifiedIfNotColonist": true,
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "KilledColonyAnimal": {
+      "defName": "KilledColonyAnimal",
+      "thoughtClass": "Thought_Tale",
+      "workerClass": "ThoughtWorker_Tale",
+      "taleDef": "KilledColonyAnimal",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "killed colony animal",
+          "baseOpinionOffset": -5
+        }
+      ],
+      "nullifiedIfNotColonist": true,
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "KilledHumanlikeBloodlust": {
+      "defName": "KilledHumanlikeBloodlust",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "durationDays": 4,
+      "stackLimit": 5,
+      "requiredTraits": [
+        "Bloodlust"
+      ],
+      "stages": [
+        {
+          "label": "killed someone",
+          "description": "I killed someone! What a rush!",
+          "baseMoodEffect": 12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "KilledMyBondedAnimal": {
+      "defName": "KilledMyBondedAnimal",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 60,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my bonded animal",
+          "baseOpinionOffset": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyBrother": {
+      "defName": "KilledMyBrother",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my brother",
+          "baseOpinionOffset": -80
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyDaughter": {
+      "defName": "KilledMyDaughter",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my daughter",
+          "baseOpinionOffset": -80
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyFather": {
+      "defName": "KilledMyFather",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my father",
+          "baseOpinionOffset": -80
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyFiance": {
+      "defName": "KilledMyFiance",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my fiance",
+          "baseOpinionOffset": -65
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyFriend": {
+      "defName": "KilledMyFriend",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 60,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my friend",
+          "baseOpinionOffset": -35
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyKin": {
+      "defName": "KilledMyKin",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 60,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my kin",
+          "baseOpinionOffset": -15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyLover": {
+      "defName": "KilledMyLover",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my lover",
+          "baseOpinionOffset": -50
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyMother": {
+      "defName": "KilledMyMother",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my mother",
+          "baseOpinionOffset": -80
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMyRival": {
+      "defName": "KilledMyRival",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 60,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my rival",
+          "baseOpinionOffset": 35
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMySister": {
+      "defName": "KilledMySister",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my sister",
+          "baseOpinionOffset": -80
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMySon": {
+      "defName": "KilledMySon",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my son",
+          "baseOpinionOffset": -80
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KilledMySpouse": {
+      "defName": "KilledMySpouse",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stages": [
+        {
+          "label": "killed my spouse",
+          "baseOpinionOffset": -65
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KindWords": {
+      "defName": "KindWords",
+      "showBubble": true,
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 20,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "socialTargetDevelopmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "kind words",
+          "baseOpinionOffset": 15
+        }
+      ],
+      "thoughtToMake": "KindWordsMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KindWordsMood": {
+      "defName": "KindWordsMood",
+      "durationDays": 2,
+      "stackLimit": 10,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "kind words",
+          "description": "I've been bestowed with kind words! What a nice person!",
+          "baseMoodEffect": 5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "KnowBuriedInSarcophagus": {
+      "defName": "KnowBuriedInSarcophagus",
+      "durationDays": 8,
+      "stackLimit": 4,
+      "stackedEffectMultiplier": 0.5,
+      "stages": [
+        {
+          "label": "buried in sarcophagus",
+          "description": "This colony buried someone in an ornamented sarcophagus. May their soul rest in peace.",
+          "baseMoodEffect": 4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "KnowButcheredHumanlikeCorpse": {
+      "defName": "KnowButcheredHumanlikeCorpse",
+      "durationDays": 6,
+      "stackLimit": 1,
+      "doNotApplyToQuestLodgers": true,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust",
+        "Cannibal"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "we butchered humanlike",
+          "description": "We butchered someone up like an animal.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "KnowColonistDied": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "KnowColonistDied",
+      "durationDays": 6,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust"
+      ],
+      "stages": [
+        {
+          "label": "colonist died",
+          "description": "One of our people died. We should be able to take care of our people.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory"
+        ]
+      }
+    },
+    "KnowColonistExecuted": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "KnowColonistExecuted",
+      "durationDays": 6,
+      "doNotApplyToQuestLodgers": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "stages": [
+        {
+          "label": "justified execution of colonist",
+          "description": "A guilty colonist was executed. It was justified, but still sad.",
+          "baseMoodEffect": -2
+        },
+        {
+          "label": "colonist euthanized",
+          "description": "A colonist was euthanized. It was humane, but still sad.",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "colonist executed",
+          "description": "A colonist was killed in cold blood. It seemed a bit evil.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "colonist organ-harvested",
+          "description": "A colonist died because someone took body parts from them. It's horrible.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory"
+        ]
+      }
+    },
+    "KnowColonistOrganHarvested": {
+      "defName": "KnowColonistOrganHarvested",
+      "durationDays": 8,
+      "stackLimit": 5,
+      "doNotApplyToQuestLodgers": true,
+      "stackedEffectMultiplier": 0.75,
+      "nullifyingTraits": [
+        "Bloodlust",
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "colonist's organ harvested",
+          "description": "Someone took body parts from a colonist. It's horrible, breaking someone down for parts when they have no choice.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "KnowGuestExecuted": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "KnowGuestExecuted",
+      "durationDays": 6,
+      "doNotApplyToQuestLodgers": true,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust",
+        "Cannibal"
+      ],
+      "stages": [
+        {
+          "label": "justified execution",
+          "description": "A guilty prisoner or guest was executed. It was justified, but still sad.",
+          "baseMoodEffect": -2
+        },
+        {
+          "label": "someone was euthanized",
+          "description": "A prisoner or guest was euthanized. It was humane, but still sad.",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "someone was executed",
+          "description": "A prisoner or guest was killed in cold blood. It seemed a bit evil.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "someone was organ-murdered",
+          "description": "A prisoner or guest died because the colony took body parts from them. It's horrible.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory"
+        ]
+      }
+    },
+    "KnowGuestOrganHarvested": {
+      "defName": "KnowGuestOrganHarvested",
+      "durationDays": 8,
+      "stackLimit": 5,
+      "doNotApplyToQuestLodgers": true,
+      "stackedEffectMultiplier": 0.75,
+      "nullifyingTraits": [
+        "Bloodlust",
+        "Psychopath",
+        "Cannibal"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "someone's organ harvested",
+          "description": "The colony took body parts from a guest or prisoner. It's horrible, breaking someone down for parts when they have no choice.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "KnowPrisonerDiedInnocent": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "KnowPrisonerDiedInnocent",
+      "durationDays": 6,
+      "doNotApplyToQuestLodgers": true,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust"
+      ],
+      "stages": [
+        {
+          "label": "innocent prisoner died",
+          "description": "One of our prisoners died despite being harmless. We should be able to take care of our prisoners. If we wanted them dead, we could have at least conducted an orderly execution rather than permit that barbarism.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory"
+        ]
+      }
+    },
+    "KnowPrisonerSold": {
+      "defName": "KnowPrisonerSold",
+      "durationDays": 4,
+      "stackLimit": 5,
+      "doNotApplyToQuestLodgers": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "prisoner sold",
+          "description": "This colony sold a prisoner into slavery. That's a worrying thought.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "LoveReading": {
+      "defName": "LoveReading",
+      "workerClass": "ThoughtWorker_LoveReading",
+      "stages": [
+        {
+          "label": "I love reading",
+          "description": "Reading really engages my intellectual passions.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "I really love reading",
+          "description": "Reading excites my burning intellectual passions! I just love learning this way.",
+          "baseMoodEffect": 6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "Man": {
+      "defName": "Man",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_Man",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "man",
+          "baseOpinionOffset": -25
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "MasochistPain": {
+      "defName": "MasochistPain",
+      "workerClass": "ThoughtWorker_Pain",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "requiredTraits": [
+        "Masochist"
+      ],
+      "stages": [
+        {
+          "label": "masochist in minor pain",
+          "description": "Ow... Heh heh heh... I could get used to this!",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "masochist in serious pain",
+          "description": "Ughhh... It hurts, but I love it! Keep it coming!",
+          "baseMoodEffect": 10
+        },
+        {
+          "label": "masochist in intense pain",
+          "description": "Ouch... I think something's broken... But what an exquisite feeling!",
+          "baseMoodEffect": 15
+        },
+        {
+          "label": "masochist in mind-shattering pain",
+          "description": "Ahhh... Am I in heaven?",
+          "baseMoodEffect": 20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "MissingTongue": {
+      "defName": "MissingTongue",
+      "workerClass": "ThoughtWorker_MissingTongue",
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "missing tongue",
+          "description": "I am missing my tongue. It is so frustrating not being able to speak!",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "MoodOffsetDepressive": {
+      "defName": "MoodOffsetDepressive",
+      "workerClass": "ThoughtWorker_AlwaysActive",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "requiredTraits": [
+        "NaturalMood"
+      ],
+      "requiredTraitsDegree": -2,
+      "stages": [
+        {
+          "label": "depressive",
+          "description": "Natural penalty from 'depressive' trait.",
+          "baseMoodEffect": -12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_TraitsPerm.xml"
+      }
+    },
+    "MoodOffsetOptimist": {
+      "defName": "MoodOffsetOptimist",
+      "workerClass": "ThoughtWorker_AlwaysActive",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "requiredTraits": [
+        "NaturalMood"
+      ],
+      "requiredTraitsDegree": 1,
+      "stages": [
+        {
+          "label": "optimist",
+          "description": "Natural bonus from 'optimist' trait.",
+          "baseMoodEffect": 6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_TraitsPerm.xml"
+      }
+    },
+    "MoodOffsetPessimist": {
+      "defName": "MoodOffsetPessimist",
+      "workerClass": "ThoughtWorker_AlwaysActive",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "requiredTraits": [
+        "NaturalMood"
+      ],
+      "requiredTraitsDegree": -1,
+      "stages": [
+        {
+          "label": "pessimist",
+          "description": "Natural penalty from 'pessimist' trait.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_TraitsPerm.xml"
+      }
+    },
+    "MoodOffsetSanguine": {
+      "defName": "MoodOffsetSanguine",
+      "workerClass": "ThoughtWorker_AlwaysActive",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "requiredTraits": [
+        "NaturalMood"
+      ],
+      "requiredTraitsDegree": 2,
+      "stages": [
+        {
+          "label": "sanguine",
+          "description": "Natural bonus from 'sanguine' trait.",
+          "baseMoodEffect": 12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_TraitsPerm.xml"
+      }
+    },
+    "MoodOffsetTorturedArtist": {
+      "defName": "MoodOffsetTorturedArtist",
+      "workerClass": "ThoughtWorker_AlwaysActive",
+      "validWhileDespawned": true,
+      "requiredTraits": [
+        "TorturedArtist"
+      ],
+      "stages": [
+        {
+          "label": "Tortured artist",
+          "description": "Natural penalty from 'tortured artist' trait.",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_TraitsPerm.xml"
+      }
+    },
+    "MyAuntDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyAuntDied",
+      "stages": [
+        {
+          "label": "my aunt {0} died",
+          "description": "My aunt died.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyAuntLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyAuntLost",
+      "stages": [
+        {
+          "label": "my aunt {0} lost",
+          "description": "My aunt has gone lost. I hope she will get back to us someday.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyBrotherDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyBrotherDied",
+      "stages": [
+        {
+          "label": "my brother {0} died",
+          "description": "My brother died. My own flesh and blood...",
+          "baseMoodEffect": -14
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyBrotherLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyBrotherLost",
+      "stages": [
+        {
+          "label": "my brother {0} lost",
+          "description": "My brother has gone lost. I hope he will get back to us someday.",
+          "baseMoodEffect": -14
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyCousinDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyCousinDied",
+      "stages": [
+        {
+          "label": "my cousin {0} died",
+          "description": "My cousin died. My own flesh and blood...",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyCousinLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyCousinLost",
+      "stages": [
+        {
+          "label": "my cousin {0} lost",
+          "description": "My cousin has gone lost.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyDaughterDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyDaughterDied",
+      "stages": [
+        {
+          "label": "my daughter {0} died",
+          "description": "My daughter is dead. My own flesh and blood...",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyDaughterLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyDaughterLost",
+      "stages": [
+        {
+          "label": "my daughter {0} lost",
+          "description": "My daughter has gone lost. I hope she will get back to us someday.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyFatherDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyFatherDied",
+      "stages": [
+        {
+          "label": "my father {0} died",
+          "description": "My father died. He's gone forever.",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyFatherLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyFatherLost",
+      "stages": [
+        {
+          "label": "my father {0} lost",
+          "description": "My father has gone lost. I hope he will get back to us someday.",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyFianceDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyFianceDied",
+      "stages": [
+        {
+          "label": "my fiance {0} died",
+          "description": "My fiance died. Such a man... my future is gone.",
+          "baseMoodEffect": -18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyFianceLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyFianceLost",
+      "stages": [
+        {
+          "label": "my fiance {0} lost",
+          "description": "My fiance has gone lost. I hope he will get back to us someday.",
+          "baseMoodEffect": -18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyFianceeDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyFianceeDied",
+      "stages": [
+        {
+          "label": "my fiancée {0} died",
+          "description": "My fiancée died. Such a woman... my future is gone.",
+          "baseMoodEffect": -18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyFianceeLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyFianceeLost",
+      "stages": [
+        {
+          "label": "my fiancée {0} lost",
+          "description": "My fiancée has gone lost. I hope she will get back to us someday.",
+          "baseMoodEffect": -18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyGrandchildDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyGrandchildDied",
+      "stages": [
+        {
+          "label": "my grandchild {0} died",
+          "description": "My grandchild died. My own flesh and blood...",
+          "baseMoodEffect": -12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyGrandchildLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyGrandchildLost",
+      "stages": [
+        {
+          "label": "my grandchild {0} lost",
+          "description": "My grandchild has gone lost. I hope they will get back to us someday.",
+          "baseMoodEffect": -12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyGrandparentDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyGrandparentDied",
+      "stages": [
+        {
+          "label": "my grandparent {0} died",
+          "description": "My grandparent died.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyGrandparentLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyGrandparentLost",
+      "stages": [
+        {
+          "label": "my grandparent {0} lost",
+          "description": "My grandparent has gone lost.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyHalfSiblingDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyHalfSiblingDied",
+      "stages": [
+        {
+          "label": "my half-sibling {0} died",
+          "description": "My half-sibling died. My own flesh and blood...",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyHalfSiblingLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyHalfSiblingLost",
+      "stages": [
+        {
+          "label": "my half-sibling {0} lost",
+          "description": "My half-sibling has gone lost.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyHusbandDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyHusbandDied",
+      "stages": [
+        {
+          "label": "my husband {0} died",
+          "description": "My husband is dead. I am alone.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyHusbandLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyHusbandLost",
+      "stages": [
+        {
+          "label": "my husband {0} lost",
+          "description": "My husband has gone lost. I hope he will get back to us someday.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyKinDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyKinDied",
+      "stages": [
+        {
+          "label": "my kin {0} died",
+          "description": "My kin died.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyKinLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyKinLost",
+      "stages": [
+        {
+          "label": "my kin {0} lost",
+          "description": "My kin has gone lost.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyLoverDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyLoverDied",
+      "stages": [
+        {
+          "label": "my lover {0} died",
+          "description": "My lover died. I am so alone.",
+          "baseMoodEffect": -16
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyLoverLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyLoverLost",
+      "stages": [
+        {
+          "label": "my lover {0} lost",
+          "description": "My lover has gone lost. I hope he will get back to us someday.",
+          "baseMoodEffect": -16
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyMotherDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyMotherDied",
+      "stages": [
+        {
+          "label": "my mother {0} died",
+          "description": "My mother died. She's gone forever.",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyMotherLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyMotherLost",
+      "stages": [
+        {
+          "label": "my mother {0} lost",
+          "description": "My mother has gone lost. I hope she will get back to us someday.",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyNephewDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyNephewDied",
+      "stages": [
+        {
+          "label": "my nephew {0} died",
+          "description": "My nephew died. Such a wonderful child.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyNephewLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyNephewLost",
+      "stages": [
+        {
+          "label": "my nephew {0} lost",
+          "description": "My nephew has gone lost. I hope he will get back to us someday.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyNieceDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyNieceDied",
+      "stages": [
+        {
+          "label": "my niece {0} died",
+          "description": "My niece died. Such a wonderful child.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyNieceLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyNieceLost",
+      "stages": [
+        {
+          "label": "my niece {0} lost",
+          "description": "My niece has gone lost. I hope she will get back to us someday.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyOrganHarvested": {
+      "defName": "MyOrganHarvested",
+      "durationDays": 8,
+      "stackLimit": 5,
+      "stages": [
+        {
+          "label": "my organ harvested",
+          "description": "The colony harvested body parts from me! They're breaking me down like an old engine!",
+          "baseMoodEffect": -30
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "MySisterDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MySisterDied",
+      "stages": [
+        {
+          "label": "my sister {0} died",
+          "description": "My sister died. My own flesh and blood...",
+          "baseMoodEffect": -14
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MySisterLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MySisterLost",
+      "stages": [
+        {
+          "label": "my sister {0} lost",
+          "description": "My sister has gone lost. I hope she will get back to us someday.",
+          "baseMoodEffect": -14
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MySonDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MySonDied",
+      "stages": [
+        {
+          "label": "my son {0} died",
+          "description": "My son is dead. My own flesh and blood...",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MySonLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MySonLost",
+      "stages": [
+        {
+          "label": "my son {0} lost",
+          "description": "My son has gone lost. I hope he will get back to us someday.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyUncleDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyUncleDied",
+      "stages": [
+        {
+          "label": "my uncle {0} died",
+          "description": "My uncle died.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyUncleLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyUncleLost",
+      "stages": [
+        {
+          "label": "my uncle {0} lost",
+          "description": "My uncle has gone lost. I hope he will get back to us someday.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "MyWifeDied": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyWifeDied",
+      "stages": [
+        {
+          "label": "my wife {0} died",
+          "description": "My wife is dead. I am alone.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory",
+          "DeathMemoryFamily"
+        ]
+      }
+    },
+    "MyWifeLost": {
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "durationDays": 30.0,
+      "showBubble": true,
+      "stackLimitForSameOtherPawn": 1,
+      "defName": "MyWifeLost",
+      "stages": [
+        {
+          "label": "my wife {0} lost",
+          "description": "My wife has gone lost. I hope she will get back to us someday.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory",
+          "LostMemoryFamily"
+        ]
+      }
+    },
+    "Naked": {
+      "defName": "Naked",
+      "workerClass": "ThoughtWorker_PsychologicallyNude",
+      "validWhileDespawned": true,
+      "nullifyingTraits": [
+        "Nudist"
+      ],
+      "nullifyingGenes": null,
+      "stages": [
+        {
+          "label": "naked",
+          "description": "I'm naked. This is humiliating.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "NeedBeauty": {
+      "defName": "NeedBeauty",
+      "workerClass": "ThoughtWorker_NeedBeauty",
+      "stages": [
+        {
+          "label": "hideous environment",
+          "description": "This place is unbearably grotesque. I can't look at this any more.",
+          "baseMoodEffect": -15
+        },
+        {
+          "label": "ugly environment",
+          "description": "This place is really ugly. I wish I didn't have to look at this any more.",
+          "baseMoodEffect": -10
+        },
+        {
+          "label": "unsightly environment",
+          "description": "This place is kind of unsightly. I wish I didn't have to look at all this.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "pretty environment",
+          "description": "This place looks nice.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "beautiful environment",
+          "description": "I really like this place. It's beautiful.",
+          "baseMoodEffect": 10
+        },
+        {
+          "label": "gorgeous environment",
+          "description": "This place is beautiful. It lifts me up and makes me love life.",
+          "baseMoodEffect": 15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "NeedComfort": {
+      "defName": "NeedComfort",
+      "workerClass": "ThoughtWorker_NeedComfort",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "uncomfortable",
+          "description": "I've been kind of uncomfortable recently. We need to get something soft to sit on around here.",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "comfortable",
+          "description": "I've been comfortable recently.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "quite comfortable",
+          "description": "I've been very comfortable recently.",
+          "baseMoodEffect": 6
+        },
+        {
+          "label": "extremely comfortable",
+          "description": "I've been extremely comfortable recently. This place is so cushy!",
+          "baseMoodEffect": 8
+        },
+        {
+          "label": "luxuriantly comfortable",
+          "description": "I am resting on clouds of heaven.",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "NeedFood": {
+      "defName": "NeedFood",
+      "workerClass": "ThoughtWorker_NeedFood",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "hungry",
+          "description": "I'm really hungry.",
+          "baseMoodEffect": -6
+        },
+        {
+          "label": "ravenously hungry",
+          "description": "These hunger pangs are hard to ignore.",
+          "baseMoodEffect": -12
+        },
+        {
+          "label": "malnourished",
+          "description": "It's been so long since I ate. I'm all fuzzy and it's hard to focus. My body is starting to waste away.",
+          "baseMoodEffect": -20
+        },
+        {
+          "label": "badly malnourished",
+          "description": "I can feel my body wasting away. My stomach hurts like never before.",
+          "baseMoodEffect": -26
+        },
+        {
+          "label": "starving",
+          "description": "I can barely think about anything but food. My skin is stretching over my bones. Am I going to die?",
+          "baseMoodEffect": -32
+        },
+        {
+          "label": "advanced starvation",
+          "description": "I can barely move or think about anything but food. My stomach hurts like never before. I feel like I'm going to pass out.",
+          "baseMoodEffect": -38
+        },
+        {
+          "label": "extreme starvation",
+          "description": "Food... food... anything... please...",
+          "baseMoodEffect": -44
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "NeedIndoors": {
+      "defName": "NeedIndoors",
+      "workerClass": "ThoughtWorker_NeedIndoors",
+      "stages": [
+        {
+          "label": "just outdoors",
+          "description": "I shouldn't be outdoors.",
+          "baseMoodEffect": -1
+        },
+        {
+          "label": "outdoors",
+          "description": "I've been outside too much recently.",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "long outdoors",
+          "description": "Being outside so much is wrong for me.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "very long outdoors",
+          "description": "I've been outside way too much recently. This open space is so disturbing.",
+          "baseMoodEffect": -7
+        },
+        {
+          "label": "brutal outdoors",
+          "description": "These open spaces are driving me insane!",
+          "baseMoodEffect": -8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "NeedJoy": {
+      "defName": "NeedJoy",
+      "workerClass": "ThoughtWorker_NeedJoy",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "recreation-starved",
+          "description": "It's been so long since I did anything for fun on my own time.",
+          "baseMoodEffect": -20
+        },
+        {
+          "label": "recreation-deprived",
+          "description": "We need more variation in recreation activities, and I need time to enjoy them. This place is really dull.",
+          "baseMoodEffect": -10
+        },
+        {
+          "label": "recreation unfulfilled",
+          "description": "We need more variation in the recreation activities, and I need time to enjoy them.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "recreation satisfied",
+          "description": "I've been having a great time doing various things I like to do.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "recreation fully satisfied",
+          "description": "I've been enjoying myself so much, I love it!",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "NeedOutdoors": {
+      "defName": "NeedOutdoors",
+      "workerClass": "ThoughtWorker_NeedOutdoors",
+      "stages": [
+        {
+          "label": "entombed underground",
+          "description": "I've been underground too long. I feel like the weight of this mountain is crushing me. I need to see the sky and feel the wind.",
+          "baseMoodEffect": -9
+        },
+        {
+          "label": "trapped underground",
+          "description": "How long have I been underground? I need to get out in the fresh air and spend some time under the sky.",
+          "baseMoodEffect": -7
+        },
+        {
+          "label": "cabin fever",
+          "description": "I've spent so long indoors I feel like the roof is pressing in. I need to get out and see the sky.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "trapped indoors",
+          "description": "It's been too long since I've seen the sky.",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "stuck indoors",
+          "description": "I'd like to go outside and get some fresh air.",
+          "baseMoodEffect": -1
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "NeedRest": {
+      "defName": "NeedRest",
+      "workerClass": "ThoughtWorker_NeedRest",
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "drowsy",
+          "description": "I haven't slept in a while. It's hard to keep focus.",
+          "baseMoodEffect": -6
+        },
+        {
+          "label": "tired",
+          "description": "I'm so tired. I just want to lay down and rest for a few minutes...",
+          "baseMoodEffect": -12
+        },
+        {
+          "label": "exhausted",
+          "description": "I'm so exhausted I can barely stand. My eyelids have lead weights on them. Let me sleep...",
+          "baseMoodEffect": -18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "NeedRoomSize": {
+      "defName": "NeedRoomSize",
+      "workerClass": "ThoughtWorker_NeedRoomSize",
+      "stages": [
+        {
+          "label": "confined interior",
+          "description": "This space is so tiny. I feel like a rat in a cage.",
+          "baseMoodEffect": -10
+        },
+        {
+          "label": "cramped interior",
+          "description": "This room is too small. I wish I had more space to move around and breathe.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "spacious interior",
+          "description": "This room is so expansive, I feel free.",
+          "baseMoodEffect": 5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Needs.xml"
+      }
+    },
+    "NewColonyHope": {
+      "defName": "NewColonyHope",
+      "durationDays": 8,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "initial hope",
+          "description": "I'm getting used to this, but it's still an exciting new situation. I hope this works out...",
+          "baseMoodEffect": 5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "NewColonyOptimism": {
+      "defName": "NewColonyOptimism",
+      "durationDays": 8,
+      "nextThought": "NewColonyHope",
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "initial optimism",
+          "description": "It's a tough situation, but I'm excited to be founding a new settlement.",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "NightOwlDuringTheDay": {
+      "defName": "NightOwlDuringTheDay",
+      "workerClass": "ThoughtWorker_IsDayForNightOwl",
+      "requiredTraits": [
+        "NightOwl"
+      ],
+      "stages": [
+        {
+          "label": "night owl in daytime",
+          "description": "I don't like working during the day.",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "NightOwlDuringTheNight": {
+      "defName": "NightOwlDuringTheNight",
+      "workerClass": "ThoughtWorker_IsNightForNightOwl",
+      "requiredTraits": [
+        "NightOwl"
+      ],
+      "stages": [
+        {
+          "label": "night owl at night",
+          "description": "I feel much better at night.",
+          "baseMoodEffect": 16
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "NotBondedAnimalMaster": {
+      "defName": "NotBondedAnimalMaster",
+      "thoughtClass": "Thought_NotBondedAnimalMaster",
+      "workerClass": "ThoughtWorker_NotBondedAnimalMaster",
+      "validWhileDespawned": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "not {0}'s master",
+          "description": "I should be together with my bonded animal.",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "not master of {0}",
+          "description": "I should be together with my bonded animals.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "Nuzzled": {
+      "defName": "Nuzzled",
+      "durationDays": 1,
+      "stackLimit": 3,
+      "stackedEffectMultiplier": 0.5,
+      "stagesStack": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "nuzzled",
+          "description": "A cute animal nuzzled me.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "nuzzled",
+          "description": "It is so cute, and supportive, and loving... I feel fulfilled and refreshed.",
+          "baseMoodEffect": 6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "ObservedLayingCorpse": {
+      "defName": "ObservedLayingCorpse",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "thoughtClass": "Thought_MemoryObservation",
+      "durationDays": 0.5,
+      "stackedEffectMultiplier": 0.5,
+      "stackLimit": 3,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust",
+        "Cannibal"
+      ],
+      "nullifyingHediffs": null,
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "observed corpse",
+          "description": "I saw a dead body laying on the ground. It was disturbing.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "ObservedLayingRottingCorpse": {
+      "defName": "ObservedLayingRottingCorpse",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "thoughtClass": "Thought_MemoryObservation",
+      "durationDays": 0.5,
+      "stackedEffectMultiplier": 0.5,
+      "stackLimit": 5,
+      "nullifyingTraits": [
+        "Bloodlust"
+      ],
+      "stages": [
+        {
+          "label": "observed rotting corpse",
+          "description": "I saw a rotting corpse laying on the ground. It was disgusting.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "OnDuty": {
+      "defName": "OnDuty",
+      "durationDays": 25,
+      "stackLimit": 1,
+      "showBubble": true,
+      "stages": [
+        {
+          "label": "on duty",
+          "description": "I have a job to do.",
+          "baseMoodEffect": 12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "OpinionOfMyLover": {
+      "defName": "OpinionOfMyLover",
+      "thoughtClass": "Thought_OpinionOfMyLover",
+      "workerClass": "ThoughtWorker_OpinionOfMyLover",
+      "developmentalStageFilter": "Adult",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "opinion of my {0} {1}",
+          "description": "Being with them makes me feel this way."
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "Pain": {
+      "defName": "Pain",
+      "workerClass": "ThoughtWorker_Pain",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingTraits": [
+        "Masochist"
+      ],
+      "neverNullifyIfAnyTrait": [
+        "Wimp"
+      ],
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "minor pain",
+          "description": "Ow... That hurts.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "serious pain",
+          "description": "Ughhh... When will it end?",
+          "baseMoodEffect": -10
+        },
+        {
+          "label": "intense pain",
+          "description": "Make it stop... make it stop... make it stop...",
+          "baseMoodEffect": -15
+        },
+        {
+          "label": "mind-shattering pain",
+          "description": "AAAAAHHH!",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "PawnWithBadOpinionDied": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "PawnWithBadOpinionDied",
+      "durationDays": 10,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "my rival {0} died",
+          "description": "Serves them right. At least there's some justice in this world.",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory"
+        ]
+      }
+    },
+    "PawnWithBadOpinionLost": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "PawnWithBadOpinionLost",
+      "durationDays": 10,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "my rival {0} lost",
+          "description": "Serves them right. At least there's some justice in this world.",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory"
+        ]
+      }
+    },
+    "PawnWithGoodOpinionDied": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "PawnWithGoodOpinionDied",
+      "durationDays": 20,
+      "stackLimitForSameOtherPawn": 1,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "stages": [
+        {
+          "label": "my friend {0} died",
+          "description": "Such a wonderful person, gone forever. The universe gets darker every day.",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Death.xml",
+        "parentChain": [
+          "DeathMemory"
+        ]
+      }
+    },
+    "PawnWithGoodOpinionLost": {
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "defName": "PawnWithGoodOpinionLost",
+      "durationDays": 20,
+      "stackLimitForSameOtherPawn": 1,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "stages": [
+        {
+          "label": "my friend {0} lost",
+          "description": "Such a wonderful person, lost. The universe gets darker every day.",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Lost.xml",
+        "parentChain": [
+          "LostMemory"
+        ]
+      }
+    },
+    "Pretty": {
+      "defName": "Pretty",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_Pretty",
+      "validWhileDespawned": true,
+      "nullifyingTraits": [
+        "Ascetic",
+        "Kind"
+      ],
+      "stages": [
+        {
+          "label": "physically appealing",
+          "baseOpinionOffset": 20
+        },
+        {
+          "label": "physically stunning",
+          "baseOpinionOffset": 40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "PrisonBarracks": {
+      "defName": "PrisonBarracks",
+      "workerClass": "ThoughtWorker_PrisonBarracksImpressiveness",
+      "stages": [
+        {
+          "label": "awful barracks",
+          "description": "My prison barracks is an awful place.",
+          "baseMoodEffect": -4
+        },
+        {
+          "label": "dull barracks",
+          "description": "I'm living in a dull barracks.",
+          "baseMoodEffect": -2
+        },
+        null,
+        null,
+        {
+          "label": "slightly impressive barracks",
+          "description": "My prison barracks is slightly impressive.",
+          "baseMoodEffect": 1
+        },
+        {
+          "label": "somewhat impressive barracks",
+          "description": "My prison barracks is impressive. I like it.",
+          "baseMoodEffect": 2
+        },
+        {
+          "label": "very impressive barracks",
+          "description": "My prison barracks is very impressive. I like it.",
+          "baseMoodEffect": 3
+        },
+        {
+          "label": "extremely impressive barracks",
+          "description": "My prison barracks is extremely impressive. I can't believe they are keeping me in a place like this.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "unbelievably impressive barracks",
+          "description": "My prison barracks is unbelievably impressive. I can't believe they are keeping me in a place like this.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "wondrously impressive barracks",
+          "description": "My prison barracks is wonderful! I can't believe they are keeping me in a place like this.",
+          "baseMoodEffect": 6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_RoomStats.xml"
+      }
+    },
+    "PrisonCell": {
+      "defName": "PrisonCell",
+      "workerClass": "ThoughtWorker_PrisonCellImpressiveness",
+      "stages": [
+        {
+          "label": "awful prison cell",
+          "description": "My prison cell is an awful place.",
+          "baseMoodEffect": -2
+        },
+        null,
+        {
+          "label": "mediocre prison cell",
+          "description": "My prison cell is dull. Still, could be worse.",
+          "baseMoodEffect": 1
+        },
+        {
+          "label": "decent prison cell",
+          "description": "My prison cell is pretty decent.",
+          "baseMoodEffect": 2
+        },
+        {
+          "label": "slightly impressive prison cell",
+          "description": "My prison cell seems to be a nice place.",
+          "baseMoodEffect": 3
+        },
+        {
+          "label": "impressive prison cell",
+          "description": "My prison cell is impressive. I can't believe they are keeping me in a room like this.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "very impressive prison cell",
+          "description": "My prison cell is very impressive. I can't believe they are keeping me in a room like this. I love it!",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "extremely impressive prison cell",
+          "description": "My prison cell is extremely impressive. I can't believe they are keeping me in a room like this. I love it!",
+          "baseMoodEffect": 6
+        },
+        {
+          "label": "unbelievably impressive prison cell",
+          "description": "My prison cell is unbelievably impressive. This is the best place ever!",
+          "baseMoodEffect": 7
+        },
+        {
+          "label": "wondrously impressive prison cell",
+          "description": "My prison cell is the best place one can ever imagine. I can stay here forever.",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_RoomStats.xml"
+      }
+    },
+    "PrisonerBanishedToDie": {
+      "defName": "PrisonerBanishedToDie",
+      "durationDays": 6,
+      "stackLimit": 5,
+      "showBubble": true,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "prisoner banished to death",
+          "description": "We banished a prisoner in such a way that there's almost no way they'll survive.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "ProsthophileHappy": {
+      "defName": "ProsthophileHappy",
+      "workerClass": "ThoughtWorker_HasAddedBodyPart",
+      "validWhileDespawned": true,
+      "requiredTraits": [
+        "Transhumanist"
+      ],
+      "stages": [
+        {
+          "label": "body modder pleased",
+          "description": "This artificial enhancement is cool. I want more.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "body modder quite pleased",
+          "description": "Two artificial enhancements are better than one. I wish I had more.",
+          "baseMoodEffect": 7
+        },
+        {
+          "label": "body modder delighted",
+          "description": "Three artificial enhancements, and my weak human flesh is receding. But I still want more machine power.",
+          "baseMoodEffect": 9
+        },
+        {
+          "label": "body modder enchanted",
+          "description": "Four artificial enhancements and I am becoming more than human. But there's still some flesh that needs replacing.",
+          "baseMoodEffect": 11
+        },
+        {
+          "label": "body modder overjoyed",
+          "description": "Five artificial enhancements! How could an enhanced being like me ever feel sad?",
+          "baseMoodEffect": 12
+        },
+        {
+          "label": "machine body is complete",
+          "description": "I asked for this.",
+          "baseMoodEffect": 13
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "ProsthophileNoProsthetic": {
+      "defName": "ProsthophileNoProsthetic",
+      "workerClass": "ThoughtWorker_HasAddedBodyPart",
+      "validWhileDespawned": true,
+      "invert": true,
+      "requiredTraits": [
+        "Transhumanist"
+      ],
+      "stages": [
+        {
+          "label": "body modder frustrated",
+          "description": "Flesh is so limiting. I wish I had some kind of artificial body part.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "ProsthophobeUnhappy": {
+      "defName": "ProsthophobeUnhappy",
+      "workerClass": "ThoughtWorker_HasAddedBodyPart",
+      "validWhileDespawned": true,
+      "requiredTraits": [
+        "BodyPurist"
+      ],
+      "stages": [
+        {
+          "label": "body purist squeamish",
+          "description": "I hate having this unnatural enhancement. I feel filthy!",
+          "baseMoodEffect": -10
+        },
+        {
+          "label": "body purist disgusted",
+          "description": "Two artificial enhancements are sullying my natural, pure body. It makes me sick to think of it.",
+          "baseMoodEffect": -15
+        },
+        {
+          "label": "body purist violated",
+          "description": "Three artificial enhancements violate my body's pure flesh. I shudder when I think of it... and these objects shudder with me.",
+          "baseMoodEffect": -20
+        },
+        {
+          "label": "body purist horrified",
+          "description": "I have four artificial enhancements; it's like I'm becoming a robot. What a horrifying sensation.",
+          "baseMoodEffect": -25
+        },
+        {
+          "label": "body purist nightmare",
+          "description": "Five artificial enhancements... Is there anything left of me? Or am I just a robot that thinks it's human?",
+          "baseMoodEffect": -30
+        },
+        {
+          "label": "I have become what I hate",
+          "description": "I asked for the exact opposite of this!",
+          "baseMoodEffect": -35
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "PsychicDrone": {
+      "defName": "PsychicDrone",
+      "workerClass": "ThoughtWorker_PsychicDrone",
+      "effectMultiplyingStat": "PsychicSensitivity",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "psychic soothe",
+          "description": "It's like a calming voice at the back of my mind, soothing me, settling my nerves.",
+          "baseMoodEffect": 16
+        },
+        {
+          "label": "low psychic drone",
+          "description": "It's like a scratching at the back of my mind. A voice, whispering. I can only make out a few words, and I don't like them.",
+          "baseMoodEffect": -12
+        },
+        {
+          "label": "moderate psychic drone",
+          "description": "I feel like someone is always just out of sight, speaking to me. The voice changes but the message doesn't. I'm supposed to hurt people. Make it go away!",
+          "baseMoodEffect": -22
+        },
+        {
+          "label": "high psychic drone",
+          "description": "The voice is unbearably loud. It's hard to concentrate. I find myself talking back to it, yelling at it. But it just keeps shouting!",
+          "baseMoodEffect": -30
+        },
+        {
+          "label": "extreme psychic drone",
+          "description": "My heart pounds and I'm sweating. All I can think of is hurting and suffering and all these enemies around me. They're my nightmare, my nightmare, my nightmare...",
+          "baseMoodEffect": -40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "PsychicEmanatorSoothe": {
+      "defName": "PsychicEmanatorSoothe",
+      "workerClass": "ThoughtWorker_PsychicEmanatorSoothe",
+      "effectMultiplyingStat": "PsychicSensitivity",
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "psychic emanator soothe",
+          "description": "The psychic emanator makes me feel strange, but also very relaxed.",
+          "baseMoodEffect": 5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "PsychiteTeaHigh": {
+      "defName": "PsychiteTeaHigh",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "PsychiteTeaHigh",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "psychite tea",
+          "description": "Drinking that tea made me feel great. I love having this energy!",
+          "baseMoodEffect": 12
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Psychite_Tea.xml"
+      }
+    },
+    "PsychiteWithdrawal": {
+      "defName": "PsychiteWithdrawal",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "PsychiteAddiction",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "visible": false
+        },
+        {
+          "label": "psychite withdrawal",
+          "description": "God I'm tired. Everything's so slow and boring. Especially me.",
+          "baseMoodEffect": -35
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Psychite_Yayo.xml"
+      }
+    },
+    "PyroUsed": {
+      "defName": "PyroUsed",
+      "thoughtClass": "Thought_Memory",
+      "validWhileDespawned": true,
+      "durationDays": 0.333,
+      "stackLimit": 1,
+      "requiredTraits": [
+        "Pyromaniac"
+      ],
+      "stages": [
+        {
+          "label": "used flame weapon",
+          "description": "The searing heat will make my foes beautiful!",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "PyromaniacHappy": {
+      "defName": "PyromaniacHappy",
+      "workerClass": "ThoughtWorker_IsCarryingIncendiaryWeapon",
+      "validWhileDespawned": true,
+      "requiredTraits": [
+        "Pyromaniac"
+      ],
+      "stages": [
+        {
+          "label": "pyromaniac has incendiary weapon",
+          "description": "It makes me think of flame and fire. I can't wait to use it.",
+          "baseMoodEffect": 2
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "PyromaniacNearFire": {
+      "defName": "PyromaniacNearFire",
+      "workerClass": "ThoughtWorker_PyromaniacNearFlames",
+      "stackLimit": 4,
+      "requiredTraits": [
+        "Pyromaniac"
+      ],
+      "stages": [
+        {
+          "label": "beautiful fire",
+          "description": "The sinuous flame dances, warm like love, bright like freedom, all-consuming.",
+          "baseMoodEffect": 2
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "RapportBuilt": {
+      "defName": "RapportBuilt",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 20,
+      "stackedEffectMultiplier": 1,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 50,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "socialTargetDevelopmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "rapport built",
+          "baseOpinionOffset": 2
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "RebuffedMyRomanceAttempt": {
+      "defName": "RebuffedMyRomanceAttempt",
+      "thoughtClass": "Thought_MemorySocial",
+      "developmentalStageFilter": "Adult",
+      "durationDays": 10,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 5,
+      "stackedEffectMultiplier": 0.9,
+      "stages": [
+        {
+          "label": "rebuffed me",
+          "baseOpinionOffset": -10
+        }
+      ],
+      "thoughtToMake": "RebuffedMyRomanceAttemptMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "RebuffedMyRomanceAttemptMood": {
+      "defName": "RebuffedMyRomanceAttemptMood",
+      "durationDays": 3.0,
+      "stackLimit": 5,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "rebuffed by {0}",
+          "description": "I attempted to create a romance, but I got the cold shoulder. Feels bad man.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "RecruitedMe": {
+      "defName": "RecruitedMe",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 1,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "recruited me",
+          "baseOpinionOffset": 20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "RejectedMyProposal": {
+      "defName": "RejectedMyProposal",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 60,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "stackedEffectMultiplier": 0.5,
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "rejected my proposal",
+          "baseOpinionOffset": -30
+        }
+      ],
+      "thoughtToMake": "RejectedMyProposalMood",
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "RejectedMyProposalMood": {
+      "defName": "RejectedMyProposalMood",
+      "durationDays": 25.0,
+      "stackLimit": 5,
+      "stackedEffectMultiplier": 0.5,
+      "developmentalStageFilter": "Adult",
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "my proposal was rejected by {0}",
+          "description": "I thought we were meant to marry. But I was just shot down.",
+          "baseMoodEffect": -18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "ReleasedHealthyPrisoner": {
+      "defName": "ReleasedHealthyPrisoner",
+      "durationDays": 6,
+      "stackLimit": 5,
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "stackLimitForSameOtherPawn": 1,
+      "stages": [
+        {
+          "label": "prisoner released",
+          "description": "We released a healthy prisoner. It feels good to know we even treat prisoners well.",
+          "baseMoodEffect": 2
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "Rescued": {
+      "defName": "Rescued",
+      "durationDays": 30,
+      "stackLimit": 5,
+      "showBubble": true,
+      "stages": [
+        {
+          "label": "rescued",
+          "description": "I was rescued! I almost thought I was done for back there. I'm so thankful.",
+          "baseMoodEffect": 18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "RescuedMe": {
+      "defName": "RescuedMe",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 30,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 3,
+      "stackedEffectMultiplier": 0.9,
+      "stages": [
+        {
+          "label": "rescued me",
+          "baseOpinionOffset": 15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "RescuedMeByOfferingHelp": {
+      "defName": "RescuedMeByOfferingHelp",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 30,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 1,
+      "showBubble": true,
+      "stages": [
+        {
+          "label": "rescued me",
+          "description": "I was rescued by someone! I almost thought I was done for back there. I'm so thankful.",
+          "baseOpinionOffset": 25
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "RescuedRelative": {
+      "defName": "RescuedRelative",
+      "durationDays": 30,
+      "stackLimit": 5,
+      "nullifyingHediffs": null,
+      "showBubble": true,
+      "stages": [
+        {
+          "label": "rescued {0}",
+          "description": "We rescued one of my relatives. Finally, I can breathe a sigh of relief.",
+          "baseMoodEffect": 18
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "RotStink": {
+      "defName": "RotStink",
+      "workerClass": "ThoughtWorker_RotStink",
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "rot stink",
+          "description": "A rotten stink invades my nostrils and sticks to my skin. It makes me sick.",
+          "baseMoodEffect": -10
+        },
+        {
+          "label": "awful rot stink",
+          "description": "The stench of rot is so thick I almost feel like I'm swimming in it. I can hardly breathe in this filth!",
+          "baseMoodEffect": -16
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "RotStinkLingering": {
+      "defName": "RotStinkLingering",
+      "workerClass": "ThoughtWorker_RotStinkLingering",
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "rot stink lingering",
+          "description": "That rot stink was horrible - and it feels like it's still stuck to me.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "SharedBed": {
+      "defName": "SharedBed",
+      "thoughtClass": "Thought_SharedBed",
+      "workerClass": "ThoughtWorker_SharedBed",
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "sharing bed",
+          "description": "I have to share a bed with someone who I don't particularly want to."
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "Sick": {
+      "defName": "Sick",
+      "workerClass": "ThoughtWorker_Sick",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "sick",
+          "description": "I don't feel very well.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "SkillBookPassion": {
+      "defName": "SkillBookPassion",
+      "workerClass": "ThoughtWorker_SkillBookPassion",
+      "stages": [
+        {
+          "label": "interesting textbook",
+          "description": "This book covers a topic I'm passionate about. It's interesting.",
+          "baseMoodEffect": 6
+        },
+        {
+          "label": "amazing textbook",
+          "description": "This book covers a topic I'm very passionate about. It's captivating.",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "SleepDisturbed": {
+      "defName": "SleepDisturbed",
+      "icon": "Things/Mote/ThoughtSymbol/SleepZ",
+      "showBubble": true,
+      "durationDays": 1,
+      "stackLimit": 3,
+      "stackedEffectMultiplier": 1,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "disturbed sleep",
+          "description": "I was disturbed during sleep by people moving around nearby. A private room would solve this.",
+          "baseMoodEffect": -1
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "SleptInBarracks": {
+      "defName": "SleptInBarracks",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "stages": [
+        {
+          "label": "awful barracks",
+          "description": "I had to sleep in an awful barracks. Not only was it a horrible room, but I also had to share it!",
+          "baseMoodEffect": -7
+        },
+        {
+          "label": "dull barracks",
+          "description": "I had to sleep in a dull barracks. Not only that, but I also had to share it with other people.",
+          "baseMoodEffect": -5
+        },
+        {
+          "label": "mediocre barracks",
+          "description": "I had to sleep in a mediocre barracks with other people around. I really don't like this.",
+          "baseMoodEffect": -4
+        },
+        {
+          "label": "decent barracks",
+          "description": "I slept in a decent barracks, but I really dislike sharing a sleeping space.",
+          "baseMoodEffect": -3
+        },
+        {
+          "label": "slightly impressive barracks",
+          "description": "I got to sleep in a pretty nice barracks. But I really don't like sharing a room with others.",
+          "baseMoodEffect": -2
+        },
+        {
+          "label": "impressive barracks",
+          "description": "I got to sleep in an impressive barracks. It sucks that I had to share it, though.",
+          "baseMoodEffect": -1
+        },
+        {
+          "label": "very impressive barracks",
+          "description": "I slept in a very impressive barracks. I don't even mind sharing it.",
+          "baseMoodEffect": 1
+        },
+        {
+          "label": "extremely impressive barracks",
+          "description": "I slept in an extremely impressive barracks. I don't even mind sharing it.",
+          "baseMoodEffect": 2
+        },
+        {
+          "label": "unbelievably impressive barracks",
+          "description": "The barracks I slept in was so impressive that I don't even mind sharing it.",
+          "baseMoodEffect": 3
+        },
+        {
+          "label": "wondrously impressive barracks",
+          "description": "I slept in a barracks that was simply wondrous. Even sharing such a space makes me happy.",
+          "baseMoodEffect": 4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_RoomStats.xml"
+      }
+    },
+    "SleptInBedroom": {
+      "defName": "SleptInBedroom",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "stages": [
+        {
+          "label": "awful bedroom",
+          "description": "I had to sleep in an awful room.",
+          "baseMoodEffect": -2
+        },
+        null,
+        {
+          "label": "mediocre bedroom",
+          "description": "I slept in a mediocre bedroom. Better than the alternative.",
+          "baseMoodEffect": 1
+        },
+        {
+          "label": "decent bedroom",
+          "description": "I got to sleep in a pretty decent bedroom.",
+          "baseMoodEffect": 2
+        },
+        {
+          "label": "slightly impressive bedroom",
+          "description": "I got to sleep in a slightly impressive bedroom. I like it.",
+          "baseMoodEffect": 3
+        },
+        {
+          "label": "impressive bedroom",
+          "description": "I slept in an impressive bedroom. It was great.",
+          "baseMoodEffect": 4
+        },
+        {
+          "label": "very impressive bedroom",
+          "description": "I slept in a very impressive bedroom. I love it.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "extremely impressive bedroom",
+          "description": "I slept in an extremely impressive bedroom. It was marvelous.",
+          "baseMoodEffect": 6
+        },
+        {
+          "label": "unbelievably impressive bedroom",
+          "description": "I slept in an unbelievably impressive bedroom. It was truly astounding.",
+          "baseMoodEffect": 7
+        },
+        {
+          "label": "wondrously impressive bedroom",
+          "description": "I slept in a heavenly bedroom. It was wondrous.",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_RoomStats.xml"
+      }
+    },
+    "SleptInCold": {
+      "defName": "SleptInCold",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "slept in the cold",
+          "description": "I had to sleep in the cold. We really need some heaters.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "SleptInHeat": {
+      "defName": "SleptInHeat",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "slept in the heat",
+          "description": "I had to sleep in unbearable heat. Can't we have air conditioning?",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "SleptOnGround": {
+      "defName": "SleptOnGround",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "slept on ground",
+          "description": "I had to sleep on the ground like an animal.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "SleptOutside": {
+      "defName": "SleptOutside",
+      "durationDays": 1,
+      "stackLimit": 1,
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "slept outside",
+          "description": "I had to sleep outdoors without any protection from the elements.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "Slighted": {
+      "defName": "Slighted",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 20,
+      "stackLimit": 300,
+      "stackLimitForSameOtherPawn": 10,
+      "stackedEffectMultiplier": 0.9,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "socialTargetDevelopmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "slighted",
+          "baseOpinionOffset": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "SmokeleafHigh": {
+      "defName": "SmokeleafHigh",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "SmokeleafHigh",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "high on smokeleaf",
+          "description": "I'm, like, stoned, man.",
+          "baseMoodEffect": 13
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Smokeleaf.xml"
+      }
+    },
+    "SmokeleafWithdrawal": {
+      "defName": "SmokeleafWithdrawal",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "SmokeleafAddiction",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "visible": false
+        },
+        {
+          "label": "smokeleaf withdrawal",
+          "description": "I really wish I could smoke. I feel jittery, and my gut has that anxious sensation all the time.",
+          "baseMoodEffect": -20
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Smokeleaf.xml"
+      }
+    },
+    "SoakingWet": {
+      "defName": "SoakingWet",
+      "durationDays": 0.1,
+      "stackLimit": 1,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "nullifyingPrecepts": null,
+      "stages": [
+        {
+          "label": "soaking wet",
+          "description": "I'm soaking wet.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "SoldMyBondedAnimal": {
+      "defName": "SoldMyBondedAnimal",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 60,
+      "stackLimit": 10,
+      "stackLimitForSameOtherPawn": 2,
+      "stages": [
+        {
+          "label": "bonded animal given away",
+          "labelSocial": "gave away my bonded animal",
+          "description": "My special bonded animal was given away!",
+          "baseOpinionOffset": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "SoldMyBondedAnimalMood": {
+      "defName": "SoldMyBondedAnimalMood",
+      "durationDays": 60,
+      "stackLimit": 10,
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "bonded animal given away",
+          "labelSocial": "gave away my bonded animal",
+          "description": "My special bonded animal was given away!",
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "SoldMyLovedOne": {
+      "defName": "SoldMyLovedOne",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 120,
+      "stackLimit": 10,
+      "stackLimitForSameOtherPawn": 2,
+      "stages": [
+        {
+          "label": "loved one sold",
+          "labelSocial": "sold my loved one",
+          "description": "Someone I love was sold to a trader like a piece of meat!",
+          "baseOpinionOffset": -10,
+          "baseMoodEffect": -10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Social.xml"
+      }
+    },
+    "SoldPrisoner": {
+      "defName": "SoldPrisoner",
+      "thoughtClass": "Thought_Tale",
+      "workerClass": "ThoughtWorker_Tale",
+      "taleDef": "SoldPrisoner",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "sold prisoner to slavery",
+          "baseOpinionOffset": -15
+        }
+      ],
+      "nullifyingTraits": [
+        "Psychopath"
+      ],
+      "nullifyingHediffs": null,
+      "nullifyingPrecepts": null,
+      "nullifiedIfNotColonist": true,
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "TeetotalerVsAddict": {
+      "defName": "TeetotalerVsAddict",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_TeetotalerVsAddict",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "teetotaler vs addict",
+          "baseOpinionOffset": -25
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "TeetotalerVsChemicalInterest": {
+      "defName": "TeetotalerVsChemicalInterest",
+      "thoughtClass": "Thought_TeetotalerVsChemicalInterest",
+      "workerClass": "ThoughtWorker_TeetotalerVsChemicalInterest",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "teetotaler vs chemical interest"
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "TerribleSpeech": {
+      "defName": "TerribleSpeech",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 8,
+      "stackLimit": 10,
+      "stages": [
+        {
+          "label": "terrible speech",
+          "description": "That speech was atrocious. It made me realize how little hope we really have.",
+          "baseMoodEffect": -8,
+          "baseOpinionOffset": -30
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "ToxicFallout": {
+      "defName": "ToxicFallout",
+      "validWhileDespawned": true,
+      "workerClass": "ThoughtWorker_ToxicFallout",
+      "nullifyingGenes": null,
+      "stages": [
+        {
+          "label": "toxic fallout",
+          "description": "Sickly yellow toxic flakes drift around me like snow. The air burns my skin, throat, and lungs everywhere it touches.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Special.xml"
+      }
+    },
+    "TranshumanistAppreciation": {
+      "defName": "TranshumanistAppreciation",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_TranshumanistAppreciation",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "body modder appreciation",
+          "baseOpinionOffset": 8
+        },
+        {
+          "label": "body modder appreciation",
+          "baseOpinionOffset": 16
+        },
+        {
+          "label": "body modder appreciation",
+          "baseOpinionOffset": 24
+        },
+        {
+          "label": "body modder appreciation",
+          "baseOpinionOffset": 32
+        },
+        {
+          "label": "body modder appreciation",
+          "baseOpinionOffset": 40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "TravelAnticipation": {
+      "defName": "TravelAnticipation",
+      "workerClass": "ThoughtWorker_TravelAnticipation",
+      "stages": [
+        {
+          "label": "eager to travel",
+          "description": "I've been preparing this caravan for a while. I'm looking forward to the upcoming journey.",
+          "baseMoodEffect": 5
+        },
+        {
+          "label": "excited to travel",
+          "description": "So much thought and preparation have gone into this adventure. I can't wait to set off!",
+          "baseMoodEffect": 10
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "Ugly": {
+      "defName": "Ugly",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_Ugly",
+      "validWhileDespawned": true,
+      "nullifyingTraits": [
+        "Ascetic",
+        "Kind"
+      ],
+      "stages": [
+        {
+          "label": "physically unsightly",
+          "baseOpinionOffset": -20
+        },
+        {
+          "label": "physically hideous",
+          "baseOpinionOffset": -40
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "UndergrounderIndoors": {
+      "defName": "UndergrounderIndoors",
+      "workerClass": "ThoughtWorker_IsIndoorsForUndergrounder",
+      "requiredTraits": [
+        "Undergrounder"
+      ],
+      "stages": [
+        {
+          "label": "undergrounder indoors",
+          "description": "I like working or simply being indoors.",
+          "baseMoodEffect": 3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "UndergrounderOutdoors": {
+      "defName": "UndergrounderOutdoors",
+      "workerClass": "ThoughtWorker_IsOutdoorsForUndergrounder",
+      "requiredTraits": [
+        "Undergrounder"
+      ],
+      "stages": [
+        {
+          "label": "undergrounder outdoors",
+          "description": "I don't like being outside. I want to get back to the underground.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "UndergrounderUnderground": {
+      "defName": "UndergrounderUnderground",
+      "workerClass": "ThoughtWorker_IsUndergroundForUndergrounder",
+      "requiredTraits": [
+        "Undergrounder"
+      ],
+      "stages": [
+        {
+          "label": "underground",
+          "description": "I love working or simply being in the underground.",
+          "baseMoodEffect": 4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Traits.xml"
+      }
+    },
+    "UninspiringSpeech": {
+      "defName": "UninspiringSpeech",
+      "thoughtClass": "Thought_MemorySocial",
+      "durationDays": 8,
+      "stackLimit": 10,
+      "stages": [
+        {
+          "label": "uninspiring speech",
+          "description": "That speech was more awkward than inspiring. If that's who we're listening to, I'm worried.",
+          "baseMoodEffect": -4,
+          "baseOpinionOffset": -15
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Gatherings.xml"
+      }
+    },
+    "WakeUpWithdrawal": {
+      "defName": "WakeUpWithdrawal",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "WakeUpAddiction",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "visible": false
+        },
+        {
+          "label": "wake-up withdrawal",
+          "description": "I feel all fuzzy and unfocused. And I'm so tired.",
+          "baseMoodEffect": -22
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/WakeUp.xml"
+      }
+    },
+    "WantToSleepWithSpouseOrLover": {
+      "defName": "WantToSleepWithSpouseOrLover",
+      "workerClass": "ThoughtWorker_WantToSleepWithSpouseOrLover",
+      "developmentalStageFilter": "Adult",
+      "stages": [
+        {
+          "label": "sleeping alone",
+          "description": "I should be sleeping with a lover or spouse.",
+          "baseMoodEffect": -4
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "WasImprisoned": {
+      "defName": "WasImprisoned",
+      "durationDays": 12,
+      "stackLimit": 1,
+      "stages": [
+        {
+          "label": "was imprisoned",
+          "description": "The colony had me in jail for a while, like a caged animal.",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "WitnessedDeathAlly": {
+      "defName": "WitnessedDeathAlly",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "durationDays": 2,
+      "stackLimit": 5,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "witnessed ally's death",
+          "description": "I saw one of my people die. They were alive one moment, and dead the next.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "WitnessedDeathBloodlust": {
+      "defName": "WitnessedDeathBloodlust",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "durationDays": 4,
+      "stackLimit": 5,
+      "requiredTraits": [
+        "Bloodlust"
+      ],
+      "stages": [
+        {
+          "label": "witnessed death with bloodlust",
+          "description": "I saw someone die! That was intense!",
+          "baseMoodEffect": 8
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "WitnessedDeathFamily": {
+      "defName": "WitnessedDeathFamily",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "durationDays": 6,
+      "stackLimit": 1,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "witnessed family member's death",
+          "description": "I saw a member of my family die. My own flesh and blood...",
+          "baseMoodEffect": -6
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "WitnessedDeathNonAlly": {
+      "defName": "WitnessedDeathNonAlly",
+      "icon": "Things/Mote/ThoughtSymbol/Skull",
+      "showBubble": true,
+      "durationDays": 1,
+      "stackLimit": 1,
+      "nullifyingTraits": [
+        "Psychopath",
+        "Bloodlust"
+      ],
+      "nullifyingHediffs": null,
+      "stages": [
+        {
+          "label": "witnessed outsider's death",
+          "description": "I saw someone die. They were alive one moment, and dead the next.",
+          "baseMoodEffect": -3
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Memory_Misc.xml"
+      }
+    },
+    "Woman": {
+      "defName": "Woman",
+      "thoughtClass": "Thought_SituationalSocial",
+      "workerClass": "ThoughtWorker_Woman",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "woman",
+          "baseOpinionOffset": -25
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_Social.xml"
+      }
+    },
+    "WrongApparelGender": {
+      "defName": "WrongApparelGender",
+      "workerClass": "ThoughtWorker_WrongApparelGender",
+      "validWhileDespawned": true,
+      "stages": [
+        {
+          "label": "wearing {0} apparel",
+          "description": "I'm wearing apparel that was clearly made for {0}s! This is embarrassing.",
+          "baseMoodEffect": -5
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/ThoughtDefs/Thoughts_Situation_General.xml"
+      }
+    },
+    "YayoHigh": {
+      "defName": "YayoHigh",
+      "workerClass": "ThoughtWorker_Hediff",
+      "hediff": "YayoHigh",
+      "validWhileDespawned": true,
+      "developmentalStageFilter": "Baby, Child, Adult",
+      "stages": [
+        {
+          "label": "high on yayo",
+          "description": "Feeling pumped! Let's do this!",
+          "baseMoodEffect": 35
+        }
+      ],
+      "_meta": {
+        "defType": "ThoughtDef",
+        "sourceFile": "Defs/Drugs/Psychite_Yayo.xml"
+      }
+    }
+  }
+}

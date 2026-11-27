@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "def_type": "GenStepDef",
+  "count": 42,
+  "defs": {
+    "AmbushEdge": {
+      "defName": "AmbushEdge",
+      "linkWithSite": "AmbushEdge",
+      "order": 1600,
+      "genStep": {
+        "_class": "GenStep_Ambush_Edge"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/AmbushEdge.xml"
+      }
+    },
+    "AmbushHidden": {
+      "defName": "AmbushHidden",
+      "linkWithSite": "AmbushHidden",
+      "order": 1600,
+      "genStep": {
+        "_class": "GenStep_Ambush_Hidden"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/AmbushHidden.xml"
+      }
+    },
+    "Animals": {
+      "defName": "Animals",
+      "order": 1200,
+      "genStep": {
+        "_class": "GenStep_Animals"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "BanditCamp": {
+      "defName": "BanditCamp",
+      "linkWithSite": "BanditCamp",
+      "order": 400,
+      "genStep": {
+        "_class": "GenStep_Outpost"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/BanditCamp.xml"
+      }
+    },
+    "BanditCampPower": {
+      "defName": "BanditCampPower",
+      "linkWithSite": "BanditCamp",
+      "order": 401,
+      "genStep": {
+        "_class": "GenStep_Power"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/BanditCamp.xml"
+      }
+    },
+    "CaveHives": {
+      "defName": "CaveHives",
+      "order": 1120,
+      "genStep": {
+        "_class": "GenStep_CaveHives"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/BasePlayerMapGenerator.xml"
+      }
+    },
+    "DownedRefugee": {
+      "defName": "DownedRefugee",
+      "linkWithSite": "DownedRefugee",
+      "order": 1600,
+      "genStep": {
+        "_class": "GenStep_DownedRefugee",
+        "count": 1,
+        "nearMapCenter": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/DownedRefugee.xml"
+      }
+    },
+    "ElevationFertility": {
+      "defName": "ElevationFertility",
+      "order": 10,
+      "genStep": {
+        "_class": "GenStep_ElevationFertility"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "EscapeShip": {
+      "defName": "EscapeShip",
+      "order": 400,
+      "genStep": {
+        "_class": "GenStep_EscapeShip",
+        "count": 1,
+        "nearMapCenter": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/EscapeShipMapGenerator.xml"
+      }
+    },
+    "FindPlayerStartSpot": {
+      "defName": "FindPlayerStartSpot",
+      "order": 850,
+      "genStep": {
+        "_class": "GenStep_FindPlayerStartSpot"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "Fog": {
+      "defName": "Fog",
+      "order": 1500,
+      "genStep": {
+        "_class": "GenStep_Fog"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "ItemStash": {
+      "defName": "ItemStash",
+      "linkWithSite": "ItemStash",
+      "order": 400,
+      "genStep": {
+        "_class": "GenStep_ItemStash",
+        "count": 1,
+        "nearMapCenter": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/ItemStash.xml"
+      }
+    },
+    "Manhunters": {
+      "defName": "Manhunters",
+      "linkWithSite": "Manhunters",
+      "order": 1600,
+      "genStep": {
+        "_class": "GenStep_ManhunterPack"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/Manhunters.xml"
+      }
+    },
+    "MutatorCriticalStructures": {
+      "defName": "MutatorCriticalStructures",
+      "order": 500,
+      "genStep": {
+        "_class": "GenStep_MutatorCriticalStructures"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "MutatorFinal": {
+      "defName": "MutatorFinal",
+      "order": 1600,
+      "genStep": {
+        "_class": "GenStep_MutatorFinal"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "MutatorNonCriticalStructures": {
+      "defName": "MutatorNonCriticalStructures",
+      "order": 700,
+      "genStep": {
+        "_class": "GenStep_MutatorNonCriticalStructures"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "MutatorPostElevationFertility": {
+      "defName": "MutatorPostElevationFertility",
+      "order": 20,
+      "genStep": {
+        "_class": "GenStep_MutatorPostElevationFertility"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "MutatorPostTerrain": {
+      "defName": "MutatorPostTerrain",
+      "order": 220,
+      "genStep": {
+        "_class": "GenStep_MutatorPostTerrain"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "Outpost": {
+      "defName": "Outpost",
+      "linkWithSite": "Outpost",
+      "order": 400,
+      "genStep": {
+        "_class": "GenStep_Outpost"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/Outpost.xml"
+      }
+    },
+    "OutpostPower": {
+      "defName": "OutpostPower",
+      "linkWithSite": "Outpost",
+      "order": 401,
+      "genStep": {
+        "_class": "GenStep_Power"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/Outpost.xml"
+      }
+    },
+    "PlaceCaveExit": {
+      "defName": "PlaceCaveExit",
+      "order": 400,
+      "genStep": {
+        "_class": "GenStep_PlaceCaveExit"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "Plants": {
+      "defName": "Plants",
+      "order": 900,
+      "genStep": {
+        "_class": "GenStep_Plants"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "PreciousLump": {
+      "defName": "PreciousLump",
+      "linkWithSite": "PreciousLump",
+      "order": 900,
+      "genStep": {
+        "_class": "GenStep_PreciousLump",
+        "mineables": [
+          "MineableGold",
+          "MineableSilver",
+          "MineableSteel",
+          "MineablePlasteel",
+          "MineableComponentsIndustrial",
+          "MineableUranium",
+          "MineableJade"
+        ],
+        "totalValueRange": {
+          "min": 3500,
+          "max": 5000
+        },
+        "nearMapCenter": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/PreciousLump.xml"
+      }
+    },
+    "PrisonerWillingToJoin": {
+      "defName": "PrisonerWillingToJoin",
+      "linkWithSite": "PrisonerWillingToJoin",
+      "order": 1600,
+      "genStep": {
+        "_class": "GenStep_PrisonerWillingToJoin",
+        "count": 1,
+        "nearMapCenter": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/PrisonerWillingToJoin.xml"
+      }
+    },
+    "RemoveTinyIslands": {
+      "defName": "RemoveTinyIslands",
+      "order": 240,
+      "genStep": {
+        "_class": "GenStep_RemoveTinyIslands"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "Roads": {
+      "defName": "Roads",
+      "order": 390,
+      "genStep": {
+        "_class": "GenStep_Roads"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "RockChunks": {
+      "defName": "RockChunks",
+      "order": 970,
+      "genStep": {
+        "_class": "GenStep_RockChunks"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "RocksFromGrid": {
+      "defName": "RocksFromGrid",
+      "order": 200,
+      "genStep": {
+        "_class": "GenStep_RocksFromGrid"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "RocksFromGrid_NoMinerals": {
+      "defName": "RocksFromGrid_NoMinerals",
+      "order": 200,
+      "genStep": {
+        "_class": "GenStep_RocksFromGrid",
+        "maxMineableValue": 0,
+        "ignoreMaxIfGravship": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "ScatterRuinsSimple": {
+      "defName": "ScatterRuinsSimple",
+      "order": 750,
+      "genStep": {
+        "_class": "GenStep_ScatterRuinsSimple",
+        "allowInWaterBiome": false,
+        "countPer10kCellsRange": {
+          "min": 0,
+          "max": 3
+        },
+        "canBeOnEdge": true,
+        "ignoreUsedRects": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "ScatterShrines": {
+      "defName": "ScatterShrines",
+      "order": 750,
+      "genStep": {
+        "_class": "GenStep_ScatterShrines",
+        "allowInWaterBiome": false,
+        "countPer10kCellsRange": {
+          "min": 0.12,
+          "max": 0.25
+        }
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/BasePlayerMapGenerator.xml"
+      }
+    },
+    "ScenParts": {
+      "defName": "ScenParts",
+      "order": 875,
+      "genStep": {
+        "_class": "GenStep_ScenParts"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "Settlement": {
+      "defName": "Settlement",
+      "order": 400,
+      "genStep": {
+        "_class": "GenStep_Settlement",
+        "count": 1,
+        "nearMapCenter": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/BaseFactionMapGenerator.xml"
+      }
+    },
+    "SettlementPower": {
+      "defName": "SettlementPower",
+      "order": 401,
+      "genStep": {
+        "_class": "GenStep_Power"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/BaseFactionMapGenerator.xml"
+      }
+    },
+    "SleepingMechanoids": {
+      "defName": "SleepingMechanoids",
+      "linkWithSite": "SleepingMechanoids",
+      "order": 1600,
+      "genStep": {
+        "_class": "GenStep_SleepingMechanoids"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/SleepingMechanoids.xml"
+      }
+    },
+    "Snow": {
+      "defName": "Snow",
+      "order": 1150,
+      "genStep": {
+        "_class": "GenStep_Snow"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "SteamGeysers": {
+      "defName": "SteamGeysers",
+      "order": 950,
+      "genStep": {
+        "_class": "GenStep_ScatterGeysers",
+        "thingDef": "SteamGeyser",
+        "allowInWaterBiome": false,
+        "minSpacing": 25,
+        "extraNoBuildEdgeDist": 4,
+        "countPer10kCellsRange": {
+          "min": 0.7,
+          "max": 1
+        },
+        "clearSpaceSize": 30,
+        "terrainValidationRadius": 4,
+        "terrainValidationDisallowed": [
+          "Road"
+        ],
+        "validators": [
+          {
+            "_class": "ScattererValidator_Buildable",
+            "radius": 4,
+            "affordance": "Heavy"
+          },
+          {
+            "_class": "ScattererValidator_NoNonNaturalEdifices",
+            "radius": 4
+          },
+          {
+            "_class": "ScattererValidator_AvoidSpecialThings"
+          },
+          {
+            "_class": "ScatterValidator_AvoidUsedRects",
+            "size": [
+              6,
+              6
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "Terrain": {
+      "defName": "Terrain",
+      "order": 210,
+      "genStep": {
+        "_class": "GenStep_Terrain"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "Turrets": {
+      "defName": "Turrets",
+      "linkWithSite": "Turrets",
+      "order": 420,
+      "genStep": {
+        "_class": "GenStep_Turrets",
+        "widthRange": {
+          "min": 3,
+          "max": 4
+        },
+        "guardsCountRange": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/Turrets.xml"
+      }
+    },
+    "TurretsPower": {
+      "defName": "TurretsPower",
+      "linkWithSite": "Turrets",
+      "order": 421,
+      "genStep": {
+        "_class": "GenStep_Power"
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/Sites/Parts/Turrets.xml"
+      }
+    },
+    "Underground_RocksFromGrid": {
+      "defName": "Underground_RocksFromGrid",
+      "order": 200,
+      "genStep": {
+        "_class": "GenStep_RocksFromGrid",
+        "overrideBlotchesPer10kCells": 10
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    },
+    "Underground_ScatterRuinsSimple": {
+      "defName": "Underground_ScatterRuinsSimple",
+      "order": 700,
+      "genStep": {
+        "_class": "GenStep_ScatterRuinsSimple",
+        "allowInWaterBiome": false,
+        "countPer10kCellsRange": {
+          "min": 2,
+          "max": 3
+        },
+        "mustBeStandable": true,
+        "canBeOnEdge": true,
+        "ignoreUsedRects": true,
+        "ruinSizeChanceCurve": {
+          "points": [
+            [
+              6,
+              0
+            ],
+            [
+              6.001,
+              4
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        },
+        "destroyChanceExp": 3,
+        "clearSurroundingArea": true
+      },
+      "_meta": {
+        "defType": "GenStepDef",
+        "sourceFile": "Defs/MapGeneration/CommonMapGenerator.xml"
+      }
+    }
+  }
+}

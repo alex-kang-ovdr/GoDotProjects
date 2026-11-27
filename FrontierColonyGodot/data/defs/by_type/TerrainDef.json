@@ -1,0 +1,2543 @@
+{
+  "schema_version": 1,
+  "def_type": "TerrainDef",
+  "count": 46,
+  "defs": {
+    "AncientBridge": {
+      "layerable": true,
+      "bridge": true,
+      "isFoundation": true,
+      "isPaintable": true,
+      "designationCategory": null,
+      "fertility": 0,
+      "terrainAffordanceNeeded": "Bridgeable",
+      "preventCraters": true,
+      "edgeType": "Hard",
+      "renderPrecedence": 400,
+      "autoRebuildable": true,
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Foundations",
+      "destroyBuildingsOnDestroyed": true,
+      "destroyEffect": "Bridge_Collapse",
+      "destroyEffectWater": "Bridge_CollapseWater",
+      "cropIcon": false,
+      "defName": "AncientBridge",
+      "label": "ancient bridge",
+      "description": "An ancient bridge made of wood. You can build light structures on bridges, but be careful - bridges are fragile. If a bridge falls, buildings on top of it fall as well.",
+      "texturePath": "Terrain/Surfaces/AncientWoodBridgeFloor",
+      "bridgePropsPath": "Terrain/Misc/AncientWoodBridgeProps",
+      "spaceBridgePropsPath": "Terrain/Misc/BridgeSpaceProps",
+      "color": [
+        92,
+        65,
+        44
+      ],
+      "uiIconPath": "Terrain/Surfaces/Bridge_MenuIcon",
+      "affordances": [
+        "Light"
+      ],
+      "constructEffect": "ConstructWood",
+      "statBases": {
+        "WorkToBuild": 1500,
+        "Flammability": 0.8,
+        "MarketValue": 0
+      },
+      "costList": {
+        "WoodLog": 12
+      },
+      "designationHotKey": "Misc4",
+      "destroyOnBombDamageThreshold": 35,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Special.xml",
+        "parentChain": [
+          "BridgeBase",
+          "Bridge"
+        ]
+      }
+    },
+    "AncientConcrete": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": null,
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "defName": "AncientConcrete",
+      "label": "ancient concrete",
+      "description": "Ancient concrete flooring.",
+      "statBases": {
+        "MarketValue": 0,
+        "Beauty": -1,
+        "CleaningTimeFactor": 0.8
+      },
+      "renderPrecedence": 70,
+      "texturePath": "Terrain/Surfaces/AncientConcrete",
+      "color": [
+        140,
+        140,
+        140
+      ],
+      "isPaintable": true,
+      "edgeType": "Hard",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Special.xml",
+        "parentChain": [
+          "FloorBase"
+        ]
+      }
+    },
+    "AncientTile": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": null,
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "defName": "AncientTile",
+      "label": "ancient tile",
+      "description": "Ancient metal tiles.",
+      "statBases": {
+        "MarketValue": 0,
+        "Beauty": 0,
+        "Cleanliness": 0.2,
+        "CleaningTimeFactor": 0.6
+      },
+      "renderPrecedence": 240,
+      "texturePath": "Terrain/Surfaces/AncientTile",
+      "isPaintable": true,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Special.xml",
+        "parentChain": [
+          "FloorBase"
+        ]
+      }
+    },
+    "AncientWoodPlankFloor": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": null,
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "defName": "AncientWoodPlankFloor",
+      "label": "ancient wood floor",
+      "renderPrecedence": 250,
+      "texturePath": "Terrain/Surfaces/WoodFloor",
+      "burnedDef": "BurnedWoodPlankFloor",
+      "color": [
+        92,
+        65,
+        44
+      ],
+      "isPaintable": true,
+      "statBases": {
+        "MarketValue": 0,
+        "Flammability": 0.22
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Special.xml",
+        "parentChain": [
+          "FloorBase"
+        ]
+      }
+    },
+    "Bridge": {
+      "layerable": true,
+      "bridge": true,
+      "isFoundation": true,
+      "isPaintable": true,
+      "designationCategory": "Structure",
+      "fertility": 0,
+      "terrainAffordanceNeeded": "Bridgeable",
+      "preventCraters": true,
+      "edgeType": "Hard",
+      "renderPrecedence": 400,
+      "autoRebuildable": true,
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Foundations",
+      "destroyBuildingsOnDestroyed": true,
+      "destroyEffect": "Bridge_Collapse",
+      "destroyEffectWater": "Bridge_CollapseWater",
+      "cropIcon": false,
+      "defName": "Bridge",
+      "label": "bridge",
+      "description": "A flat wooden surface on supportive beams which can be built over water. You can build light structures on bridges, but be careful - bridges are fragile. If a bridge falls, buildings on top of it fall as well.",
+      "texturePath": "Terrain/Surfaces/WoodFloor",
+      "bridgePropsPath": "Terrain/Misc/BridgeProps",
+      "spaceBridgePropsPath": "Terrain/Misc/BridgeSpaceProps",
+      "color": [
+        108,
+        78,
+        55
+      ],
+      "uiIconPath": "Terrain/Surfaces/Bridge_MenuIcon",
+      "affordances": [
+        "Light"
+      ],
+      "constructEffect": "ConstructWood",
+      "statBases": {
+        "WorkToBuild": 1500,
+        "Flammability": 0.8
+      },
+      "costList": {
+        "WoodLog": 12
+      },
+      "designationHotKey": "Misc4",
+      "destroyOnBombDamageThreshold": 35,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Foundation.xml",
+        "name": "Bridge",
+        "parentChain": [
+          "BridgeBase"
+        ]
+      }
+    },
+    "BrokenAsphalt": {
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy"
+      ],
+      "defName": "BrokenAsphalt",
+      "label": "broken asphalt",
+      "texturePath": "Terrain/Surfaces/BrokenAsphalt",
+      "layerable": true,
+      "edgeType": "FadeRough",
+      "renderPrecedence": 370,
+      "pathCost": 0,
+      "resourcesFractionWhenDeconstructed": 0,
+      "statBases": {
+        "Beauty": -1,
+        "Cleanliness": -2
+      },
+      "scatterType": "Rocky",
+      "fertility": 0.0,
+      "tags": [
+        "Road"
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Road.xml",
+        "parentChain": [
+          "TerrainRoadBase"
+        ]
+      }
+    },
+    "BurnedCarpet": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy"
+      ],
+      "pathCost": 1,
+      "fertility": 0,
+      "statBases": {
+        "Beauty": -6
+      },
+      "defName": "BurnedCarpet",
+      "label": "burned carpet",
+      "renderPrecedence": 201,
+      "description": "Burned-out carpet.",
+      "texturePath": "Terrain/Surfaces/BurnedCarpet",
+      "edgeType": "FadeRough",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_Burned.xml",
+        "parentChain": [
+          "BurnedFloorBase"
+        ]
+      }
+    },
+    "BurnedStrawMatting": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy"
+      ],
+      "pathCost": 1,
+      "fertility": 0,
+      "statBases": {
+        "Beauty": -6
+      },
+      "defName": "BurnedStrawMatting",
+      "label": "burned straw matting",
+      "renderPrecedence": 240,
+      "description": "Straw matting that has been burned in a fire.",
+      "texturePath": "Terrain/Surfaces/BurnedStrawmatting",
+      "edgeType": "FadeRough",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_Burned.xml",
+        "parentChain": [
+          "BurnedFloorBase"
+        ]
+      }
+    },
+    "BurnedWoodPlankFloor": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy"
+      ],
+      "pathCost": 1,
+      "fertility": 0,
+      "statBases": {
+        "Beauty": -6
+      },
+      "defName": "BurnedWoodPlankFloor",
+      "label": "burned wood floor",
+      "renderPrecedence": 251,
+      "description": "Burned-out wood plank flooring.",
+      "texturePath": "Terrain/Surfaces/BurnedWoodFloor",
+      "edgeType": "FadeRough",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_Burned.xml",
+        "parentChain": [
+          "BurnedFloorBase"
+        ]
+      }
+    },
+    "Concrete": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "defName": "Concrete",
+      "label": "concrete",
+      "description": "Rough concrete. It is cheap and quick to build, but is also quite ugly.",
+      "texturePath": "Terrain/Surfaces/Concrete",
+      "color": [
+        140,
+        140,
+        140
+      ],
+      "edgeType": "Hard",
+      "renderPrecedence": 70,
+      "isPaintable": true,
+      "statBases": {
+        "Beauty": -1,
+        "WorkToBuild": 100,
+        "CleaningTimeFactor": 0.8
+      },
+      "costList": {
+        "Steel": 1
+      },
+      "designationHotKey": "Misc6",
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "uiOrder": 2020,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml",
+        "parentChain": [
+          "FloorBase"
+        ]
+      }
+    },
+    "FlagstoneGranite": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor",
+        "Road"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "resourcesFractionWhenDeconstructed": 0,
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Flagstone",
+      "uiOrder": 2070,
+      "defName": "FlagstoneGranite",
+      "label": "granite flagstone",
+      "color": [
+        105,
+        95,
+        97
+      ],
+      "costList": {
+        "BlocksGranite": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "FlagstoneBase"
+        ]
+      }
+    },
+    "FlagstoneLimestone": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor",
+        "Road"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "resourcesFractionWhenDeconstructed": 0,
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Flagstone",
+      "uiOrder": 2070,
+      "defName": "FlagstoneLimestone",
+      "label": "limestone flagstone",
+      "color": [
+        158,
+        153,
+        135
+      ],
+      "costList": {
+        "BlocksLimestone": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "FlagstoneBase"
+        ]
+      }
+    },
+    "FlagstoneMarble": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor",
+        "Road"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "resourcesFractionWhenDeconstructed": 0,
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Flagstone",
+      "uiOrder": 2070,
+      "defName": "FlagstoneMarble",
+      "label": "marble flagstone",
+      "color": [
+        132,
+        135,
+        132
+      ],
+      "costList": {
+        "BlocksMarble": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "FlagstoneBase"
+        ]
+      }
+    },
+    "FlagstoneSandstone": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor",
+        "Road"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "resourcesFractionWhenDeconstructed": 0,
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Flagstone",
+      "uiOrder": 2070,
+      "defName": "FlagstoneSandstone",
+      "label": "sandstone flagstone",
+      "color": [
+        126,
+        104,
+        94
+      ],
+      "costList": {
+        "BlocksSandstone": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "FlagstoneBase"
+        ]
+      }
+    },
+    "FlagstoneSlate": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor",
+        "Road"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "resourcesFractionWhenDeconstructed": 0,
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Flagstone",
+      "uiOrder": 2070,
+      "defName": "FlagstoneSlate",
+      "label": "slate flagstone",
+      "color": [
+        105,
+        105,
+        105
+      ],
+      "costList": {
+        "BlocksSlate": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "FlagstoneBase"
+        ]
+      }
+    },
+    "GoldTile": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor",
+        "FineFloor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructMetal",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "texturePath": "Terrain/Surfaces/GenericFloorTile",
+      "designatorDropdown": "Floor_Tile_Metal",
+      "isPaintable": true,
+      "researchPrerequisites": [
+        "Smithing"
+      ],
+      "constructionSkillPrerequisite": 3,
+      "defName": "GoldTile",
+      "label": "gold tile",
+      "renderPrecedence": 242,
+      "description": "For overbearing extravagance, nothing beats gold tiles. They are exceptionally expensive, and exceptionally beautiful, and people will think you're exceptionally snobbish if you actually live on them.",
+      "color": [
+        0.65,
+        0.65,
+        0.35
+      ],
+      "statBases": {
+        "Beauty": 11,
+        "WorkToBuild": 800,
+        "Cleanliness": 0.2,
+        "CleaningTimeFactor": 0.6
+      },
+      "costList": {
+        "Gold": 70
+      },
+      "designationHotKey": "Misc3",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml",
+        "parentChain": [
+          "FloorBase",
+          "TileMetalBase"
+        ]
+      }
+    },
+    "Gravel": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/RoughStonePollutionOverlay",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.43
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "Gravel",
+      "label": "stony soil",
+      "texturePath": "Terrain/Surfaces/Gravel",
+      "pollutedTexturePath": "Terrain/Surfaces/GravelPolluted",
+      "edgeType": "FadeRough",
+      "renderPrecedence": 320,
+      "pathCost": 2,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "scatterType": "Rocky",
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 0.7,
+      "takeFootprints": true,
+      "tools": [
+        {
+          "label": "gravel",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "GravelInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "tags": [
+        "Soil"
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "Ice": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "Diggable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionIce",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "Ice",
+      "label": "Ice",
+      "texturePath": "Terrain/Surfaces/Ice",
+      "edgeType": "FadeRough",
+      "renderPrecedence": 350,
+      "pathCost": 14,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0
+      },
+      "scatterType": "SoftGray",
+      "tags": [
+        "Ice"
+      ],
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 0.0,
+      "takeFootprints": true,
+      "pollutedTexturePath": "Terrain/Surfaces/IcePolluted",
+      "pollutionCloudColor": [
+        1,
+        1,
+        1,
+        0.66
+      ],
+      "canEverTerraform": false,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "name": "Ice",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "Marsh": {
+      "edgeType": "FadeRough",
+      "fertility": 0,
+      "natural": true,
+      "avoidWander": true,
+      "holdSnowOrSand": false,
+      "takeSplashes": true,
+      "extinguishesFire": true,
+      "extraDeteriorationFactor": 3,
+      "traversedThought": "SoakingWet",
+      "extraNonDraftedPerceivedPathCost": 180,
+      "extraDraftedPerceivedPathCost": 18,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/MarshPollutionOverlay",
+      "canFreeze": true,
+      "waterBodyType": "Freshwater",
+      "filthAcceptanceMask": [
+        "None"
+      ],
+      "tags": [
+        "Water",
+        "WaterMarshy"
+      ],
+      "tools": [
+        {
+          "label": "water",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "WaterInEyes",
+          "cooldownTime": 1.5
+        },
+        {
+          "label": "mud",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "MudInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "pathCost": 30,
+      "affordances": [
+        "ShallowWater",
+        "WaterproofConduitable",
+        "Bridgeable",
+        "Walkable"
+      ],
+      "defName": "Marsh",
+      "label": "marsh",
+      "texturePath": "Terrain/Surfaces/Marsh",
+      "pollutedTexturePath": "Terrain/Surfaces/MarshPolluted",
+      "pollutionOverlayScrollSpeed": 0.007,
+      "pollutionOverlayScale": [
+        0.8,
+        0.8
+      ],
+      "renderPrecedence": 325,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -2
+      },
+      "generatedFilth": "Filth_Dirt",
+      "takeFootprints": true,
+      "driesTo": "Soil",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Water.xml",
+        "name": "MarshBase",
+        "parentChain": [
+          "WaterBase",
+          "WaterShallowBase"
+        ]
+      }
+    },
+    "MarshyTerrain": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "GrowSoil",
+        "Diggable",
+        "Bridgeable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionMarsh",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.15
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "MarshyTerrain",
+      "label": "marshy soil",
+      "texturePath": "Terrain/Surfaces/MarshyTerrain",
+      "edgeType": "FadeRough",
+      "categoryType": "Soil",
+      "renderPrecedence": 337,
+      "pathCost": 14,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -2
+      },
+      "scatterType": "Rocky",
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 1.0,
+      "takeFootprints": true,
+      "driesTo": "Soil",
+      "tools": [
+        {
+          "label": "mud",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "MudInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "tags": [
+        "Soil"
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "MetalTile": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructMetal",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "texturePath": "Terrain/Surfaces/GenericFloorTile",
+      "designatorDropdown": "Floor_Tile_Metal",
+      "isPaintable": true,
+      "researchPrerequisites": [
+        "Smithing"
+      ],
+      "constructionSkillPrerequisite": 3,
+      "defName": "MetalTile",
+      "label": "steel tile",
+      "renderPrecedence": 240,
+      "description": "Steel tiles, for that spaceship look. They are quick to clean and get a bonus to cleanliness for use in medical settings.",
+      "color": [
+        0.369,
+        0.369,
+        0.369
+      ],
+      "statBases": {
+        "WorkToBuild": 800,
+        "Beauty": 0,
+        "Cleanliness": 0.2,
+        "CleaningTimeFactor": 0.6
+      },
+      "costList": {
+        "Steel": 7
+      },
+      "designationHotKey": "Misc7",
+      "uiOrder": 2040,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml",
+        "parentChain": [
+          "FloorBase",
+          "TileMetalBase"
+        ]
+      }
+    },
+    "MossyTerrain": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionMossy",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "MossyTerrain",
+      "label": "lichen-covered soil",
+      "texturePath": "Terrain/Surfaces/Mossy",
+      "pollutedTexturePath": "Terrain/Surfaces/MossyPolluted",
+      "edgeType": "FadeRough",
+      "categoryType": "Soil",
+      "renderPrecedence": 315,
+      "pathCost": 3,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 1,
+      "takeFootprints": true,
+      "avoidWander": false,
+      "tags": [
+        "Soil"
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "Mud": {
+      "affordances": [
+        "Walkable",
+        "Bridgeable",
+        "WaterproofConduitable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionMud",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "Mud",
+      "label": "mud",
+      "texturePath": "Terrain/Surfaces/Mud",
+      "pollutedTexturePath": "Terrain/Surfaces/MudPolluted",
+      "edgeType": "FadeRough",
+      "categoryType": "Soil",
+      "renderPrecedence": 330,
+      "pathCost": 14,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -2
+      },
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 0,
+      "takeFootprints": true,
+      "avoidWander": true,
+      "driesTo": "Soil",
+      "tools": [
+        {
+          "label": "mud",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "MudInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "tags": [
+        "Mud"
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "PackedDirt": {
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "Diggable"
+      ],
+      "defName": "PackedDirt",
+      "label": "packed dirt",
+      "texturePath": "Terrain/Surfaces/PackedDirt",
+      "edgeType": "FadeRough",
+      "categoryType": "Soil",
+      "renderPrecedence": 360,
+      "pathCost": 1,
+      "resourcesFractionWhenDeconstructed": 0,
+      "statBases": {
+        "Beauty": -1,
+        "Cleanliness": -1
+      },
+      "scatterType": "Rocky",
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 0.0,
+      "tags": [
+        "Road"
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Road.xml",
+        "parentChain": [
+          "TerrainRoadBase"
+        ]
+      }
+    },
+    "PavedTile": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "defName": "PavedTile",
+      "label": "paved tile",
+      "renderPrecedence": 230,
+      "description": "Concrete tiles. Cheap, but neutral in terms of looks and slow to build.",
+      "texturePath": "Terrain/Surfaces/PavedTile",
+      "color": [
+        140,
+        140,
+        140
+      ],
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 300,
+        "CleaningTimeFactor": 0.8
+      },
+      "costList": {
+        "Steel": 2
+      },
+      "designationHotKey": "Misc8",
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "uiOrder": 2030,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml",
+        "parentChain": [
+          "FloorBase"
+        ]
+      }
+    },
+    "Riverbank": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionSoil",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.43
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "Riverbank",
+      "label": "riverbank",
+      "texturePath": "Terrain/Surfaces/Riverbank",
+      "pollutedTexturePath": "Terrain/Surfaces/RiverbankPolluted",
+      "edgeType": "FadeRough",
+      "categoryType": "Soil",
+      "renderPrecedence": 339,
+      "pathCost": 4,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "scatterType": "Rocky",
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 1.4,
+      "takeFootprints": true,
+      "tools": [
+        {
+          "label": "dirt",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "DirtInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "tags": [
+        "Soil"
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "Sand": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "Diggable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionSand",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.25
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "Sand",
+      "label": "sand",
+      "texturePath": "Terrain/Surfaces/Sand",
+      "pollutedTexturePath": "Terrain/Surfaces/SandPolluted",
+      "edgeType": "FadeRough",
+      "categoryType": "Sand",
+      "renderPrecedence": 350,
+      "pathCost": 4,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "scatterType": "SoftDry",
+      "generatedFilth": "Filth_Sand",
+      "fertility": 0.1,
+      "takeFootprints": true,
+      "tools": [
+        {
+          "label": "sand",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "SandInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "name": "Sand",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "SilverTile": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor",
+        "FineFloor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructMetal",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "texturePath": "Terrain/Surfaces/GenericFloorTile",
+      "designatorDropdown": "Floor_Tile_Metal",
+      "isPaintable": true,
+      "researchPrerequisites": [
+        "Smithing"
+      ],
+      "constructionSkillPrerequisite": 3,
+      "defName": "SilverTile",
+      "label": "silver tile",
+      "renderPrecedence": 241,
+      "description": "For a futuristic but royal look, silver tiles fit perfectly into luxurious rooms. They are quick to clean and get a bonus to cleanliness.",
+      "color": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "statBases": {
+        "Beauty": 4,
+        "WorkToBuild": 800,
+        "Cleanliness": 0.2,
+        "CleaningTimeFactor": 0.6
+      },
+      "costList": {
+        "Silver": 70
+      },
+      "designationHotKey": "Misc2",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml",
+        "parentChain": [
+          "FloorBase",
+          "TileMetalBase"
+        ]
+      }
+    },
+    "SoftSand": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Diggable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionSoil",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.25
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "SoftSand",
+      "label": "soft sand",
+      "texturePath": "Terrain/Surfaces/SoftSand",
+      "edgeType": "FadeRough",
+      "renderPrecedence": 352,
+      "pathCost": 14,
+      "driesTo": "Sand",
+      "categoryType": "Sand",
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "generatedFilth": "Filth_Sand",
+      "fertility": 0,
+      "takeFootprints": true,
+      "tools": [
+        {
+          "label": "sand",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "SandInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "Soil": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionSoil",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.43
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "Soil",
+      "label": "soil",
+      "texturePath": "Terrain/Surfaces/Soil",
+      "pollutedTexturePath": "Terrain/Surfaces/SoilPolluted",
+      "edgeType": "FadeRough",
+      "categoryType": "Soil",
+      "renderPrecedence": 340,
+      "pathCost": 2,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "scatterType": "Rocky",
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 1.0,
+      "takeFootprints": true,
+      "tools": [
+        {
+          "label": "dirt",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "DirtInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "tags": [
+        "Soil"
+      ],
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "SoilRich": {
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "filthAcceptanceMask": [
+        "Unnatural"
+      ],
+      "natural": true,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionSoil",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.43
+      ],
+      "pollutionOverlayScale": [
+        0.66,
+        0.66
+      ],
+      "defName": "SoilRich",
+      "label": "rich soil",
+      "texturePath": "Terrain/Surfaces/SoilRich",
+      "pollutedTexturePath": "Terrain/Surfaces/SoilRichPolluted",
+      "edgeType": "FadeRough",
+      "categoryType": "Soil",
+      "renderPrecedence": 335,
+      "pathCost": 2,
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "generatedFilth": "Filth_Dirt",
+      "fertility": 1.4,
+      "takeFootprints": true,
+      "tools": [
+        {
+          "label": "dirt",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "DirtInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "tags": [
+        "Soil"
+      ],
+      "spaceEdgeGraphicData": {
+        "overrideColor": [
+          0.27,
+          0.22,
+          0.18,
+          1
+        ]
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Natural.xml",
+        "parentChain": [
+          "NaturalTerrainBase"
+        ]
+      }
+    },
+    "SterileTile": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructMetal",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "defName": "SterileTile",
+      "label": "sterile tile",
+      "renderPrecedence": 243,
+      "description": "Sterile tiles with special cleanliness-enhancing properties. Extra-clean rooms improve outcomes in hospitals and research labs. This tile is very slow to build, but quick to clean.",
+      "texturePath": "Terrain/Surfaces/GenericFloorTile",
+      "color": [
+        0.71,
+        0.71,
+        0.71
+      ],
+      "pollutionTintColor": [
+        0.95,
+        0.95,
+        0.93,
+        1
+      ],
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 1600,
+        "Cleanliness": 0.6,
+        "CleaningTimeFactor": 0.6,
+        "Beauty": -1
+      },
+      "costList": {
+        "Steel": 3,
+        "Silver": 12
+      },
+      "designationHotKey": "Misc4",
+      "constructionSkillPrerequisite": 6,
+      "researchPrerequisites": [
+        "SterileMaterials"
+      ],
+      "uiOrder": 2050,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml",
+        "parentChain": [
+          "FloorBase"
+        ]
+      }
+    },
+    "StrawMatting": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": null,
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "defName": "StrawMatting",
+      "label": "straw matting",
+      "description": "Rough straw matting for use in animal barns. It is cheap and accepts very little filth.",
+      "texturePath": "Terrain/Surfaces/StrawMatting",
+      "pollutedTexturePath": "Terrain/Surfaces/StrawMattingPolluted",
+      "pollutionTintColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "edgeType": "Hard",
+      "renderPrecedence": 240,
+      "burnedDef": "BurnedStrawMatting",
+      "pathCost": 1,
+      "statBases": {
+        "Beauty": -1,
+        "Cleanliness": -0.1,
+        "WorkToBuild": 120,
+        "FilthMultiplier": 0.05,
+        "Flammability": 1.5
+      },
+      "costList": {
+        "Hay": 2
+      },
+      "designationHotKey": "Misc6",
+      "uiOrder": 2010,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml",
+        "parentChain": [
+          "FloorBase"
+        ]
+      }
+    },
+    "TileGranite": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Tile",
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "constructionSkillPrerequisite": 3,
+      "uiOrder": 2060,
+      "defName": "TileGranite",
+      "label": "granite tile",
+      "color": [
+        105,
+        95,
+        97
+      ],
+      "costList": {
+        "BlocksGranite": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "TileStoneBase"
+        ]
+      }
+    },
+    "TileLimestone": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Tile",
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "constructionSkillPrerequisite": 3,
+      "uiOrder": 2060,
+      "defName": "TileLimestone",
+      "label": "limestone tile",
+      "color": [
+        158,
+        153,
+        135
+      ],
+      "costList": {
+        "BlocksLimestone": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "TileStoneBase"
+        ]
+      }
+    },
+    "TileMarble": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Tile",
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "constructionSkillPrerequisite": 3,
+      "uiOrder": 2060,
+      "defName": "TileMarble",
+      "label": "marble tile",
+      "color": [
+        132,
+        135,
+        132
+      ],
+      "costList": {
+        "BlocksMarble": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "TileStoneBase"
+        ]
+      }
+    },
+    "TileSandstone": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Tile",
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "constructionSkillPrerequisite": 3,
+      "uiOrder": 2060,
+      "defName": "TileSandstone",
+      "label": "sandstone tile",
+      "color": [
+        126,
+        104,
+        94
+      ],
+      "costList": {
+        "BlocksSandstone": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "TileStoneBase"
+        ]
+      }
+    },
+    "TileSlate": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructDirt",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "renderPrecedence": 220,
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "designatorDropdown": "Floor_Tile",
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "constructionSkillPrerequisite": 3,
+      "uiOrder": 2060,
+      "defName": "TileSlate",
+      "label": "slate tile",
+      "color": [
+        100,
+        100,
+        100
+      ],
+      "costList": {
+        "BlocksSlate": 4
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors_StoneTile.xml",
+        "parentChain": [
+          "FloorBase",
+          "TileStoneBase"
+        ]
+      }
+    },
+    "Underwall": {
+      "defName": "Underwall",
+      "label": "underwall",
+      "texturePath": "Terrain/Surfaces/Underwall",
+      "edgeType": "Hard",
+      "renderPrecedence": 0,
+      "fertility": 0,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Special.xml"
+      }
+    },
+    "WaterDeep": {
+      "edgeType": "Water",
+      "fertility": 0,
+      "natural": true,
+      "avoidWander": true,
+      "holdSnowOrSand": false,
+      "takeSplashes": true,
+      "extinguishesFire": true,
+      "extraDeteriorationFactor": 3,
+      "traversedThought": "SoakingWet",
+      "extraNonDraftedPerceivedPathCost": 180,
+      "extraDraftedPerceivedPathCost": 18,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/MarshPollutionOverlay",
+      "canFreeze": false,
+      "waterBodyType": "Freshwater",
+      "filthAcceptanceMask": [
+        "None"
+      ],
+      "tags": [
+        "Water"
+      ],
+      "tools": [
+        {
+          "label": "water",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "WaterInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "texturePath": "Terrain/Surfaces/WaterDeepRamp",
+      "waterDepthShader": "Map/WaterDepth",
+      "passability": "Impassable",
+      "pathCost": 300,
+      "changeable": false,
+      "defName": "WaterDeep",
+      "label": "deep water",
+      "renderPrecedence": 395,
+      "pollutedTexturePath": "Terrain/Surfaces/WaterDeepRampPolluted",
+      "forcePassableByFlyingPawns": true,
+      "gravshipReplacementTerrain": "WaterShallow",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Water.xml",
+        "parentChain": [
+          "WaterBase",
+          "WaterDeepBase"
+        ]
+      }
+    },
+    "WaterMovingChestDeep": {
+      "edgeType": "Water",
+      "fertility": 0,
+      "natural": true,
+      "avoidWander": true,
+      "holdSnowOrSand": false,
+      "takeSplashes": true,
+      "extinguishesFire": true,
+      "extraDeteriorationFactor": 3,
+      "traversedThought": "SoakingWet",
+      "extraNonDraftedPerceivedPathCost": 180,
+      "extraDraftedPerceivedPathCost": 18,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/MarshPollutionOverlay",
+      "canFreeze": true,
+      "waterBodyType": "Freshwater",
+      "filthAcceptanceMask": [
+        "None"
+      ],
+      "tags": [
+        "Water",
+        "River"
+      ],
+      "tools": [
+        {
+          "label": "water",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "WaterInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "texturePath": "Terrain/Surfaces/WaterChestDeepRamp",
+      "pollutedTexturePath": "Terrain/Surfaces/WaterChestDeepRampPolluted",
+      "waterDepthShader": "Map/WaterDepth",
+      "pathCost": 42,
+      "affordances": [
+        "Bridgeable",
+        "Walkable",
+        "MovingFluid"
+      ],
+      "defName": "WaterMovingChestDeep",
+      "label": "chest-deep moving water",
+      "renderPrecedence": 399,
+      "waterDepthShaderParameters": {
+        "_UseWaterOffset": 1
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Water.xml",
+        "parentChain": [
+          "WaterBase",
+          "WaterChestDeepBase"
+        ]
+      }
+    },
+    "WaterMovingShallow": {
+      "edgeType": "Water",
+      "fertility": 0,
+      "natural": true,
+      "avoidWander": true,
+      "holdSnowOrSand": false,
+      "takeSplashes": true,
+      "extinguishesFire": true,
+      "extraDeteriorationFactor": 3,
+      "traversedThought": "SoakingWet",
+      "extraNonDraftedPerceivedPathCost": 180,
+      "extraDraftedPerceivedPathCost": 18,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/MarshPollutionOverlay",
+      "canFreeze": true,
+      "waterBodyType": "Freshwater",
+      "filthAcceptanceMask": [
+        "None"
+      ],
+      "tags": [
+        "Water",
+        "River",
+        "WaterFreshShallow",
+        "WaterFreshShallowMoving"
+      ],
+      "tools": [
+        {
+          "label": "water",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "WaterInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "pathCost": 30,
+      "affordances": [
+        "ShallowWater",
+        "WaterproofConduitable",
+        "Bridgeable",
+        "Walkable",
+        "MovingFluid"
+      ],
+      "defName": "WaterMovingShallow",
+      "label": "shallow moving water",
+      "texturePath": "Terrain/Surfaces/WaterShallowRamp",
+      "pollutedTexturePath": "Terrain/Surfaces/WaterShallowRampPolluted",
+      "waterDepthShader": "Map/WaterDepth",
+      "renderPrecedence": 398,
+      "waterDepthShaderParameters": {
+        "_UseWaterOffset": 1
+      },
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Water.xml",
+        "parentChain": [
+          "WaterBase",
+          "WaterShallowBase"
+        ]
+      }
+    },
+    "WaterOceanDeep": {
+      "edgeType": "Water",
+      "fertility": 0,
+      "natural": true,
+      "avoidWander": true,
+      "holdSnowOrSand": false,
+      "takeSplashes": true,
+      "extinguishesFire": true,
+      "extraDeteriorationFactor": 3,
+      "traversedThought": "SoakingWet",
+      "extraNonDraftedPerceivedPathCost": 180,
+      "extraDraftedPerceivedPathCost": 18,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/MarshPollutionOverlay",
+      "canFreeze": false,
+      "waterBodyType": "Saltwater",
+      "filthAcceptanceMask": [
+        "None"
+      ],
+      "tags": [
+        "Water",
+        "Ocean"
+      ],
+      "tools": [
+        {
+          "label": "water",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "WaterInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "texturePath": "Terrain/Surfaces/WaterDeepRamp",
+      "waterDepthShader": "Map/WaterDepth",
+      "passability": "Impassable",
+      "pathCost": 300,
+      "changeable": false,
+      "defName": "WaterOceanDeep",
+      "label": "deep ocean water",
+      "renderPrecedence": 397,
+      "gravshipReplacementTerrain": "WaterOceanShallow",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Water.xml",
+        "parentChain": [
+          "WaterBase",
+          "WaterDeepBase"
+        ]
+      }
+    },
+    "WaterOceanShallow": {
+      "edgeType": "Water",
+      "fertility": 0,
+      "natural": true,
+      "avoidWander": true,
+      "holdSnowOrSand": false,
+      "takeSplashes": true,
+      "extinguishesFire": true,
+      "extraDeteriorationFactor": 3,
+      "traversedThought": "SoakingWet",
+      "extraNonDraftedPerceivedPathCost": 180,
+      "extraDraftedPerceivedPathCost": 18,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/MarshPollutionOverlay",
+      "canFreeze": false,
+      "waterBodyType": "Saltwater",
+      "filthAcceptanceMask": [
+        "None"
+      ],
+      "tags": [
+        "Water",
+        "Ocean"
+      ],
+      "tools": [
+        {
+          "label": "water",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "WaterInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "pathCost": 30,
+      "affordances": [
+        "ShallowWater",
+        "WaterproofConduitable",
+        "Bridgeable",
+        "Walkable"
+      ],
+      "defName": "WaterOceanShallow",
+      "label": "shallow ocean water",
+      "texturePath": "Terrain/Surfaces/WaterShallowRamp",
+      "pollutedTexturePath": "Terrain/Surfaces/WaterShallowRampPolluted",
+      "waterDepthShader": "Map/WaterDepth",
+      "renderPrecedence": 396,
+      "driesTo": "Gravel",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Water.xml",
+        "parentChain": [
+          "WaterBase",
+          "WaterShallowBase"
+        ]
+      }
+    },
+    "WaterShallow": {
+      "edgeType": "Water",
+      "fertility": 0,
+      "natural": true,
+      "avoidWander": true,
+      "holdSnowOrSand": false,
+      "takeSplashes": true,
+      "extinguishesFire": true,
+      "extraDeteriorationFactor": 3,
+      "traversedThought": "SoakingWet",
+      "extraNonDraftedPerceivedPathCost": 180,
+      "extraDraftedPerceivedPathCost": 18,
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/MarshPollutionOverlay",
+      "canFreeze": true,
+      "waterBodyType": "Freshwater",
+      "filthAcceptanceMask": [
+        "None"
+      ],
+      "tags": [
+        "Water",
+        "WaterFreshShallow",
+        "WaterFreshShallowStill"
+      ],
+      "tools": [
+        {
+          "label": "water",
+          "capacities": [
+            "KickMaterialInEyes"
+          ],
+          "hediff": "WaterInEyes",
+          "cooldownTime": 1.5
+        }
+      ],
+      "pathCost": 30,
+      "affordances": [
+        "ShallowWater",
+        "WaterproofConduitable",
+        "Bridgeable",
+        "Walkable"
+      ],
+      "defName": "WaterShallow",
+      "label": "shallow water",
+      "texturePath": "Terrain/Surfaces/WaterShallowRamp",
+      "pollutedTexturePath": "Terrain/Surfaces/WaterShallowRampPolluted",
+      "waterDepthShader": "Map/WaterDepth",
+      "renderPrecedence": 394,
+      "driesTo": "Gravel",
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Water.xml",
+        "name": "WaterShallow",
+        "parentChain": [
+          "WaterBase",
+          "WaterShallowBase"
+        ]
+      }
+    },
+    "WoodPlankFloor": {
+      "layerable": true,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "tags": [
+        "Floor"
+      ],
+      "drawStyleCategory": "Floors",
+      "designationCategory": "Floors",
+      "fertility": 0,
+      "constructEffect": "ConstructWood",
+      "terrainAffordanceNeeded": "Heavy",
+      "pollutionOverlayTexturePath": "Terrain/Surfaces/PollutionFloorSmooth",
+      "pollutionColor": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "pollutionOverlayScale": [
+        0.75,
+        0.75
+      ],
+      "canEverTerraform": false,
+      "defName": "WoodPlankFloor",
+      "label": "wood floor",
+      "renderPrecedence": 250,
+      "description": "Wood plank flooring for that warm, homey feeling. While it is quick to lay, it is also very flammable.",
+      "texturePath": "Terrain/Surfaces/WoodFloor",
+      "burnedDef": "BurnedWoodPlankFloor",
+      "color": [
+        108,
+        78,
+        55
+      ],
+      "isPaintable": true,
+      "statBases": {
+        "WorkToBuild": 85,
+        "Flammability": 0.22
+      },
+      "costList": {
+        "WoodLog": 3
+      },
+      "designationHotKey": "Misc9",
+      "uiOrder": 2000,
+      "_meta": {
+        "defType": "TerrainDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml",
+        "parentChain": [
+          "FloorBase"
+        ]
+      }
+    }
+  }
+}

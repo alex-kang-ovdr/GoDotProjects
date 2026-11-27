@@ -1,0 +1,1892 @@
+{
+  "schema_version": 1,
+  "def_type": "QuestScriptDef",
+  "count": 23,
+  "defs": {
+    "DelayedRewardDropPods": {
+      "defName": "DelayedRewardDropPods",
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->delayed reward"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->delayed reward"
+        ]
+      },
+      "defaultHidden": true,
+      "root": {
+        "_class": "QuestNode_Root_DelayedRewardDropPods"
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_DelayedRewardDropPods.xml"
+      }
+    },
+    "EndGame_ShipEscape": {
+      "defName": "EndGame_ShipEscape",
+      "autoAccept": true,
+      "defaultChallengeRating": 4,
+      "isRootSpecial": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->Ship to the Stars"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->A friendly AI from your past named (*Name)Charlon Whitestone(/Name) has sent you a message!\n\\nHe reveals that he has a starship hidden on this planet, and sends you its world coordinates.\n\\nThe starship is in deep hibernation mode. You'll have to start it up when you arrive, then defend it from raiders trying to steal it until the startup sequence completes. It will be a long, difficult series of battles.\n\\nIf you can get the ship off the ground, (*Name)Charlon Whitestone(/Name) will take you off this rimworld, to the stars."
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_QuestUnique",
+            "tag": "EndGame_ShipEscape"
+          },
+          {
+            "_class": "QuestNode_AddPassageOffworldReward",
+            "inSignalChoiceUsed": "escapeShip.LaunchedShip"
+          },
+          {
+            "_class": "QuestNode_EndGame_ShipEscape_FindShipTile",
+            "storeAs": "tile"
+          },
+          {
+            "_class": "QuestNode_GenerateWorldObject",
+            "def": "EscapeShip",
+            "storeAs": "escapeShip"
+          },
+          {
+            "_class": "QuestNode_SpawnWorldObjects",
+            "worldObjects": "$escapeShip",
+            "tile": "$tile"
+          },
+          {
+            "_class": "QuestNode_NoWorldObject",
+            "worldObject": "$escapeShip",
+            "node": {
+              "_class": "QuestNode_End",
+              "outcome": "Fail"
+            }
+          },
+          {
+            "_class": "QuestNode_Signal",
+            "inSignal": "escapeShip.ReactorDestroyed",
+            "node": {
+              "_class": "QuestNode_End",
+              "outcome": "Fail"
+            }
+          },
+          {
+            "_class": "QuestNode_End",
+            "inSignal": "escapeShip.LaunchedShip",
+            "outcome": "Success"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_EndGame_ShipEscape.xml"
+      }
+    },
+    "LongRangeMineralScannerLump": {
+      "defName": "LongRangeMineralScannerLump",
+      "autoAccept": true,
+      "defaultChallengeRating": 1,
+      "isRootSpecial": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->[lump] of [targetMineableThing_label]",
+          "questName->[targetMineableThing_label] [lump]",
+          "questName->The [targetMineableThing_label] [lump]",
+          "questName->[adj] [targetMineableThing_label]",
+          "questName->[targetMineableThing_label] [discovered]",
+          "lump->lump",
+          "lump->pile",
+          "lump->deposit",
+          "lump->seam",
+          "lump->chunk",
+          "lump->pile",
+          "adj->distant",
+          "adj->far",
+          "adj->unknown",
+          "adj->scanned",
+          "discovered->discovered",
+          "discovered->detected",
+          "discovered->found",
+          "discovered->scanned"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->Using your long-range mineral scanner, [worker_definite] has found a lump of [targetMineable_label] nearby.\\n\\nUnfortunately, it won't last - others will mine it first in [timeoutTicks_duration] if we don't.[lumpThreatDescription]"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_AdjustPointsForDistantFight"
+          },
+          {
+            "_class": "QuestNode_GetSiteTile",
+            "storeAs": "siteTile",
+            "preferCloserTiles": true,
+            "selectLandmarkChance": 0.05,
+            "allowedLandmarks": null
+          },
+          {
+            "_class": "QuestNode_ViolentQuestsAllowed",
+            "node": {
+              "_class": "QuestNode_Set",
+              "name": "siteThreatChance",
+              "value": 0.5
+            },
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "siteThreatChance",
+              "value": 0
+            }
+          },
+          {
+            "_class": "QuestNode_GetSitePartDefsByTagsAndFaction",
+            "storeAs": "sitePartDefs",
+            "storeFactionAs": "siteFaction",
+            "sitePartsTags": [
+              {
+                "tag": "PreciousLump"
+              },
+              {
+                "tag": "MineralScannerPreciousLumpThreat",
+                "chance": "$siteThreatChance"
+              }
+            ]
+          },
+          {
+            "_class": "QuestNode_GetDefaultSitePartsParams",
+            "tile": "$siteTile",
+            "faction": "$siteFaction",
+            "sitePartDefs": "$sitePartDefs",
+            "storeSitePartsParamsAs": "sitePartsParams"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_GenerateSite"
+          },
+          {
+            "_class": "QuestNode_SpawnWorldObjects",
+            "worldObjects": "$site"
+          },
+          {
+            "_class": "QuestNode_Set",
+            "name": "timeoutTicks",
+            "value": "$(30*60000)"
+          },
+          {
+            "_class": "QuestNode_WorldObjectTimeout",
+            "worldObject": "$site",
+            "delayTicks": "$timeoutTicks",
+            "isQuestTimeout": true,
+            "inSignalDisable": "site.MapGenerated",
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_Letter",
+                  "label": "Quest expired: [resolvedQuestName]",
+                  "text": "Others have mined the lump of [targetMineable_label]. The quest [resolvedQuestName] has expired."
+                },
+                {
+                  "_class": "QuestNode_End",
+                  "outcome": "Fail"
+                }
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_NoWorldObject",
+            "worldObject": "$site",
+            "node": {
+              "_class": "QuestNode_End"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_LongRangeMineralScannerLump.xml"
+      }
+    },
+    "OpportunitySite_BanditCamp": {
+      "defName": "OpportunitySite_BanditCamp",
+      "rootSelectionWeight": 1.0,
+      "rootMinPoints": 350,
+      "canGiveRoyalFavor": true,
+      "expireDaysRange": {
+        "min": 4,
+        "max": 8
+      },
+      "everAcceptableInSpace": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->The [bandit] [camp]",
+          "questName->[bandit] [camp]",
+          "questName->[asker_nameDef] and the [camp]",
+          "camp->Camp",
+          "camp->Outpost",
+          "camp->Lair",
+          "camp->Encampment",
+          "bandit->Bandit",
+          "bandit->Raider",
+          "bandit->Outlaw",
+          "bandit->Desperado",
+          "bandit->Fugitive",
+          "bandit->Marauder",
+          "bandit->Robber",
+          "bandit->Brigand"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->[asker_nameFull], [asker_faction_leaderTitle] of [asker_faction_name], has sent us a message. Apparently, [siteFaction_pawnsPlural] based in a nearby camp have been raiding their caravans. The camp is controlled by [siteFaction_name].\n\\n[asker_nameDef] is asking us to destroy the camp, which means eliminating all enemies and turrets. [asker_label] says that [sitePart0_description]."
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_RandomizePointsChallengeRating",
+            "parms": {
+              "pointsFactorTwoStar": 1.5,
+              "pointsFactorThreeStar": 2
+            }
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_AdjustPointsForDistantFight"
+          },
+          {
+            "_class": "QuestNode_GetMap",
+            "canBeSpace": true
+          },
+          {
+            "_class": "QuestNode_GetPawn",
+            "storeAs": "asker",
+            "mustBeFactionLeader": true,
+            "allowPermanentEnemyFaction": false,
+            "hostileWeight": 0.15
+          },
+          {
+            "_class": "QuestNode_GetSiteTile",
+            "storeAs": "siteTile",
+            "preferCloserTiles": true,
+            "selectLandmarkChance": 0.5,
+            "allowedLandmarks": null
+          },
+          {
+            "_class": "QuestNode_GetSitePartDefsByTagsAndFaction",
+            "storeAs": "sitePartDefs",
+            "storeFactionAs": "siteFaction",
+            "sitePartsTags": [
+              {
+                "tag": "BanditCamp"
+              }
+            ],
+            "mustBeHostileToFactionOf": "$asker"
+          },
+          {
+            "_class": "QuestNode_GetDefaultSitePartsParams",
+            "tile": "$siteTile",
+            "faction": "$siteFaction",
+            "sitePartDefs": "$sitePartDefs",
+            "storeSitePartsParamsAs": "sitePartsParams"
+          },
+          {
+            "_class": "QuestNode_GetSiteThreatPoints",
+            "storeAs": "sitePoints",
+            "sitePartsParams": "$sitePartsParams"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_GetDefaultRewardValueFromPoints",
+            "parms": {
+              "points": "$sitePoints"
+            }
+          },
+          {
+            "_class": "QuestNode_Multiply",
+            "value1": "$rewardValue",
+            "value2": 1.75,
+            "storeAs": "rewardValue"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_GenerateSite"
+          },
+          {
+            "_class": "QuestNode_SpawnWorldObjects",
+            "worldObjects": "$site"
+          },
+          {
+            "_class": "QuestNode_WorldObjectTimeout",
+            "worldObject": "$site",
+            "isQuestTimeout": true,
+            "delayTicks": "$(randInt(12,28)*60000)",
+            "inSignalDisable": "site.MapGenerated",
+            "destroyOnCleanup": true,
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_Letter",
+                  "label": "Quest expired: [resolvedQuestName]",
+                  "text": "The bandit camp has packed up and moved on. The quest [resolvedQuestName] has expired."
+                },
+                {
+                  "_class": "QuestNode_End",
+                  "outcome": "Fail"
+                }
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_Signal",
+            "inSignal": "site.Destroyed",
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_Letter",
+                  "label": "Quest failed: [resolvedQuestName]",
+                  "text": "After being discovered, the bandit camp has dispersed. The quest [resolvedQuestName] has ended."
+                },
+                {
+                  "_class": "QuestNode_End",
+                  "outcome": "Fail"
+                }
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_Signal",
+            "inSignal": "site.AllEnemiesDefeated",
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_Notify_PlayerRaidedSomeone",
+                  "getRaidersFromMapParent": "$site"
+                },
+                {
+                  "_class": "QuestNode_GiveRewards",
+                  "parms": {
+                    "allowGoodwill": true,
+                    "allowRoyalFavor": true,
+                    "chosenPawnSignal": "ChosenPawnForReward"
+                  },
+                  "addCampLootReward": true,
+                  "customLetterLabel": "Payment arrived",
+                  "customLetterText": "You have defeated the bandit camp!\\n\\nThe payment from [asker_faction_name] has arrived.",
+                  "nodeIfChosenPawnSignalUsed": {
+                    "_class": "QuestNode_Letter",
+                    "letterDef": "ChoosePawn",
+                    "label": "[asker_faction_royalFavorLabel]",
+                    "text": "These colonists participated in the victory for the quest [resolvedQuestName]. [asker_definite] wants to know who should receive the [royalFavorReward_amount] [asker_faction_royalFavorLabel] for this service.",
+                    "useColonistsOnMap": "$site",
+                    "chosenPawnSignal": "ChosenPawnForReward"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_End",
+            "inSignal": "site.AllEnemiesDefeated",
+            "outcome": "Success"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_BanditCamp.xml"
+      }
+    },
+    "OpportunitySite_DownedRefugee": {
+      "defName": "OpportunitySite_DownedRefugee",
+      "rootSelectionWeight": 1,
+      "rootMinPoints": 0,
+      "rootIncreasesPopulation": true,
+      "autoAccept": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->Saving [refugee_nameDef]",
+          "questName->The Rescue of [refugee_nameDef]",
+          "questName->[refugee_nameDef]'s Rescue",
+          "questName->[refugee_nameDef]'s Salvation"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription(askerIsNull==true)->[refugee_nameDef] contacts you and requests help. [refugee_pronoun] is wounded and unable to move.\n\\n[refugee_nameDef] is a [refugee_age]-year-old [refugee_title]. [refugee_pronoun] promises to join you if you rescue [refugee_objective].\n\\n[refugee_nameDef] says that [allSitePartsDescriptionsExceptFirst][pawnInvolvedInQuestInfo]",
+          "questDescription(asker_factionLeader==True)->[asker_nameDef], [asker_faction_leaderTitle] of [asker_faction_name], says that [asker_possessive] friend has been wounded while traveling. The victim is [refugee_nameIndef], a [refugee_age]-year-old [refugee_title].\n\\n[asker_nameDef] has nobody to spare to rescue [refugee_nameDef], but says that if you can make it to [refugee_nameDef]'s position and rescue [refugee_objective], [refugee_pronoun] will join you.\n\\n[asker_nameDef] says that [allSitePartsDescriptionsExceptFirst][pawnInvolvedInQuestInfo]",
+          "pawnInvolvedInQuestInfo(priority=1)->[refugee_pawnInvolvedInQuestInfo]",
+          "pawnInvolvedInQuestInfo->"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_RandomizePointsChallengeRating",
+            "parms": {
+              "pointsFactorTwoStar": 1.5,
+              "pointsFactorThreeStar": 2
+            }
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_GetDefaultRewardValueFromPoints"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_AdjustPointsForDistantFight"
+          },
+          {
+            "_class": "QuestNode_GetMap",
+            "canBeSpace": true
+          },
+          {
+            "_class": "QuestNode_RandomNode",
+            "nodes": [
+              {
+                "_class": "QuestNode_Set",
+                "name": "askerIsNull",
+                "value": true,
+                "selectionWeight": 0.2
+              },
+              {
+                "_class": "QuestNode_GetPawn",
+                "storeAs": "asker",
+                "mustBeFactionLeader": true,
+                "mustBeNonHostileToPlayer": true,
+                "hostileWeight": 0.15,
+                "selectionWeight": 0.3
+              }
+            ]
+          },
+          {
+            "_class": "QuestNode_GetSiteTile",
+            "storeAs": "siteTile",
+            "preferCloserTiles": true,
+            "selectLandmarkChance": 0.5,
+            "allowedLandmarks": null
+          },
+          {
+            "_class": "QuestNode_ViolentQuestsAllowed",
+            "node": {
+              "_class": "QuestNode_Set",
+              "name": "siteThreatChance",
+              "value": 0.7
+            },
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "siteThreatChance",
+              "value": 0
+            }
+          },
+          {
+            "_class": "QuestNode_GetSitePartDefsByTagsAndFaction",
+            "storeAs": "sitePartDefs",
+            "storeFactionAs": "siteFaction",
+            "sitePartsTags": [
+              {
+                "tag": "DownedRefugee"
+              },
+              {
+                "tag": "DownedRefugeeQuestThreat",
+                "chance": "$siteThreatChance"
+              }
+            ]
+          },
+          {
+            "_class": "QuestNode_GetDefaultSitePartsParams",
+            "tile": "$siteTile",
+            "faction": "$siteFaction",
+            "sitePartDefs": "$sitePartDefs",
+            "storeSitePartsParamsAs": "sitePartsParams"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_GenerateSite",
+            "parms": {
+              "hiddenSitePartsPossible": true
+            }
+          },
+          {
+            "_class": "QuestNode_SpawnWorldObjects",
+            "worldObjects": "$site"
+          },
+          {
+            "_class": "QuestNode_WorldObjectTimeout",
+            "worldObject": "$site",
+            "isQuestTimeout": true,
+            "delayTicks": "$(randInt(7,15)*60000)",
+            "inSignalDisable": "site.MapGenerated",
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_Letter",
+                  "label": "Quest expired: [resolvedQuestName]",
+                  "text": "[refugee_nameDef]'s signal has been lost, and [refugee_pronoun] can no longer be rescued. The quest [resolvedQuestName] has expired."
+                },
+                {
+                  "_class": "QuestNode_End",
+                  "outcome": "Fail"
+                }
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_AddPawnReward",
+            "pawn": "$refugee",
+            "inSignalChoiceUsed": "site.MapGenerated",
+            "rewardDetailsHidden": true
+          },
+          {
+            "_class": "QuestNode_NoWorldObject",
+            "worldObject": "$site",
+            "node": {
+              "_class": "QuestNode_End"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_DownedRefugee.xml"
+      }
+    },
+    "OpportunitySite_ItemStash": {
+      "defName": "OpportunitySite_ItemStash",
+      "rootSelectionWeight": 1.0,
+      "rootMinPoints": 0,
+      "autoAccept": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName(priority=1)->[asker_nameDef]'s [stash] of [treasure]",
+          "questName->[stash] of [treasure]",
+          "stash->Stash",
+          "stash->Cache",
+          "stash->Collection",
+          "stash->Shack",
+          "treasure->Treasure",
+          "treasure->Valuables",
+          "treasure->Fortune",
+          "treasure->Goodies",
+          "treasure->Supplies"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription(askerIsNull==true)->We've intercepted messages about a collection of valuable items worth [itemStashContentsValue] not far from [map_definite]. The collection consists of:\\n\\n[itemStashContents]\\n\\nIt seems that [allSitePartsDescriptionsExceptFirst]",
+          "questDescription(asker_factionLeader==True)->[asker_nameDef], [asker_faction_leaderTitle] of [asker_faction_name], has informed us of a collection of valuable items worth [itemStashContentsValue] not far from us. The collection consists of:\\n\\n[itemStashContents]\\n\\n[asker_label] says that [allSitePartsDescriptionsExceptFirst]"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_RandomizePointsChallengeRating",
+            "parms": {
+              "pointsFactorTwoStar": 1.5,
+              "pointsFactorThreeStar": 2
+            }
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_GetDefaultRewardValueFromPoints"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_AdjustPointsForDistantFight"
+          },
+          {
+            "_class": "QuestNode_GetMap",
+            "canBeSpace": true
+          },
+          {
+            "_class": "QuestNode_IsSet",
+            "name": "asker",
+            "elseNode": {
+              "_class": "QuestNode_RandomNode",
+              "nodes": [
+                {
+                  "_class": "QuestNode_Set",
+                  "name": "askerIsNull",
+                  "value": true,
+                  "selectionWeight": 0.4
+                },
+                {
+                  "_class": "QuestNode_GetPawn",
+                  "storeAs": "asker",
+                  "mustBeFactionLeader": true,
+                  "mustBeNonHostileToPlayer": true,
+                  "hostileWeight": 0.15,
+                  "selectionWeight": 0.6
+                }
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_GetSiteTile",
+            "storeAs": "siteTile",
+            "preferCloserTiles": true,
+            "selectLandmarkChance": 0.5,
+            "allowedLandmarks": null
+          },
+          {
+            "_class": "QuestNode_ViolentQuestsAllowed",
+            "node": {
+              "_class": "QuestNode_Set",
+              "name": "siteThreatChance",
+              "value": 0.85
+            },
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "siteThreatChance",
+              "value": 0
+            }
+          },
+          {
+            "_class": "QuestNode_GetSitePartDefsByTagsAndFaction",
+            "storeAs": "sitePartDefs",
+            "storeFactionAs": "siteFaction",
+            "sitePartsTags": [
+              {
+                "tag": "ItemStash"
+              },
+              {
+                "tag": "ItemStashQuestThreat",
+                "chance": "$siteThreatChance"
+              }
+            ]
+          },
+          {
+            "_class": "QuestNode_GetDefaultSitePartsParams",
+            "tile": "$siteTile",
+            "faction": "$siteFaction",
+            "sitePartDefs": "$sitePartDefs",
+            "storeSitePartsParamsAs": "sitePartsParams"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_GenerateSite",
+            "parms": {
+              "hiddenSitePartsPossible": true
+            }
+          },
+          {
+            "_class": "QuestNode_SpawnWorldObjects",
+            "worldObjects": "$site"
+          },
+          {
+            "_class": "QuestNode_WorldObjectTimeout",
+            "worldObject": "$site",
+            "isQuestTimeout": true,
+            "delayTicks": "$(randInt(12,28)*60000)",
+            "inSignalDisable": "site.MapGenerated",
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_Letter",
+                  "label": "Quest expired: [resolvedQuestName]",
+                  "text": "Intercepted communications indicate the item stash has been claimed by others. The quest [resolvedQuestName] has expired."
+                },
+                {
+                  "_class": "QuestNode_End",
+                  "outcome": "Fail"
+                }
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_AddItemsReward",
+            "items": "$generatedItemStashThings",
+            "inSignalChoiceUsed": "site.MapGenerated",
+            "generateQuestParts": false
+          },
+          {
+            "_class": "QuestNode_NoWorldObject",
+            "worldObject": "$site",
+            "node": {
+              "_class": "QuestNode_End"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_ItemStash.xml"
+      }
+    },
+    "OpportunitySite_PeaceTalks": {
+      "defName": "OpportunitySite_PeaceTalks",
+      "rootSelectionWeight": 1,
+      "rootMinProgressScore": 10,
+      "autoAccept": true,
+      "defaultChallengeRating": 1,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->[faction_leader_nameDef]'s [peaceTalks]",
+          "questName->[peaceTalks] with [faction_leader_nameDef]",
+          "questName->The [peaceTalks]",
+          "questName->[peaceTalks]",
+          "peaceTalks->Peace Talks",
+          "peaceTalks->Diplomacy",
+          "peaceTalks->Meeting"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->[faction_leader_nameFull], [faction_leaderTitle] of [faction_name], has sent us a message. [faction_leader_pronoun] wants to talk with us in a nearby location.\n\\nIt could be a great opportunity to improve relations with their faction and receive gifts, but beware - a poor negotiator can cause more harm than good and may even anger them.[extraLeaderPart][favorRewardDetails]",
+          "favorRewardDetails(faction_leader_royalInCurrentFaction==True,priority=1)->\\n\\nSuccessful peace talks can earn your negotiator a small amount of personal [faction_royalFavorLabel] with [faction_name].",
+          "favorRewardDetails->",
+          "extraLeaderPart->",
+          "leaderRoleEffect->Other factions will respect you more if you send your leader to handle the negotiations",
+          "leaderPawnInfo(playerFaction_hasLeader==True,priority=1)-> [playerFaction_leaderTitle] [playerFaction_leader_nameFull] will get a bonus to the chance of a successful outcome.",
+          "leaderPawnInfo->"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_Set",
+            "name": "siteDistRange",
+            "value": {
+              "min": 5,
+              "max": 13
+            }
+          },
+          {
+            "_class": "QuestNode_GetMap",
+            "canBeSpace": true
+          },
+          {
+            "_class": "QuestNode_GetFaction",
+            "storeAs": "faction",
+            "allowEnemy": true,
+            "allowPermanentEnemy": false,
+            "playerCantBeAttackingCurrently": true,
+            "peaceTalksCantExist": true,
+            "leaderMustBeSafe": true,
+            "mustHaveGoodwillRewardsEnabled": true
+          },
+          {
+            "_class": "QuestNode_GetPlayerFaction",
+            "storeAs": "playerFaction"
+          },
+          {
+            "_class": "QuestNode_QuestUnique",
+            "tag": "PeaceTalks",
+            "faction": "$faction"
+          },
+          {
+            "_class": "QuestNode_GetSiteTile",
+            "storeAs": "tile",
+            "selectLandmarkChance": 0
+          },
+          {
+            "_class": "QuestNode_GenerateWorldObject",
+            "def": "PeaceTalks",
+            "tile": "$tile",
+            "faction": "$faction",
+            "storeAs": "peaceTalks"
+          },
+          {
+            "_class": "QuestNode_SpawnWorldObjects",
+            "worldObjects": "$peaceTalks",
+            "tile": "$tile"
+          },
+          {
+            "_class": "QuestNode_Delay",
+            "delayTicks": "$(randInt(12,28)*60000)",
+            "outSignalComplete": "PeaceTalksTimeout"
+          },
+          {
+            "_class": "QuestNode_DestroyWorldObject",
+            "inSignal": "PeaceTalksTimeout",
+            "worldObject": "$peaceTalks"
+          },
+          {
+            "_class": "QuestNode_Signal",
+            "inSignal": "PeaceTalksTimeout",
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_Letter",
+                  "label": "Quest expired: [resolvedQuestName]",
+                  "text": "The offer of peace talks with [faction_name] has expired. You have failed the quest [resolvedQuestName]."
+                },
+                {
+                  "_class": "QuestNode_End",
+                  "outcome": "Fail"
+                }
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_End",
+            "inSignal": "peaceTalks.Resolved",
+            "outcome": "Success"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_PeaceTalks.xml"
+      }
+    },
+    "OpportunitySite_PrisonerWillingToJoin": {
+      "defName": "OpportunitySite_PrisonerWillingToJoin",
+      "rootSelectionWeight": 1,
+      "rootMinPoints": 0,
+      "rootIncreasesPopulation": true,
+      "autoAccept": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->[prisoner_nameDef]'s Salvation",
+          "questName->[prisoner_nameDef]'s Rescue",
+          "questName->[prisoner_nameDef]'s Breakout",
+          "questName->Rescuing [prisoner_nameDef]",
+          "questName->Saving [prisoner_nameDef]",
+          "questName->Breaking [prisoner_nameDef] Out"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->A prisoner being held by [siteFaction_name] has managed to steal a radio and call you!\n\\n[prisoner_nameDef] is being held at a camp near [map_definite][underArmedGuard]. Rescue [prisoner_objective], and [prisoner_pronoun] will join your colony. [prisoner_pronoun] is a [prisoner_age]-year-old [prisoner_title]. [prisoner_pronoun] says that [allSitePartsDescriptionsExceptFirst][formerColonistInfo][prisonerFullRelationInfo]\n\\nIf you miss this opportunity, you may never hear from [prisoner_nameDef] again.",
+          "formerColonistInfo(priority=1)->\\n\\n[prisoner_formerlyColonistInfo]",
+          "formerColonistInfo->",
+          "underArmedGuard(allowViolentQuests==true,priority=1)-> under armed guard",
+          "underArmedGuard->"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_RandomizePointsChallengeRating",
+            "parms": {
+              "pointsFactorTwoStar": 1.5,
+              "pointsFactorThreeStar": 2
+            }
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_AdjustPointsForDistantFight"
+          },
+          {
+            "_class": "QuestNode_GetMap",
+            "canBeSpace": true
+          },
+          {
+            "_class": "QuestNode_GetSiteTile",
+            "storeAs": "siteTile",
+            "preferCloserTiles": true,
+            "selectLandmarkChance": 0.5,
+            "allowedLandmarks": null
+          },
+          {
+            "_class": "QuestNode_ViolentQuestsAllowed",
+            "node": {
+              "_class": "QuestNode_Set",
+              "name": "siteThreatChance",
+              "value": 1
+            },
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "siteThreatChance",
+              "value": 0
+            }
+          },
+          {
+            "_class": "QuestNode_GetSitePartDefsByTagsAndFaction",
+            "storeAs": "sitePartDefs",
+            "storeFactionAs": "siteFaction",
+            "sitePartsTags": [
+              {
+                "tag": "PrisonerWillingToJoin"
+              },
+              {
+                "tag": "PrisonerRescueQuestThreat",
+                "chance": "$siteThreatChance"
+              }
+            ]
+          },
+          {
+            "_class": "QuestNode_GetDefaultSitePartsParams",
+            "tile": "$siteTile",
+            "faction": "$siteFaction",
+            "sitePartDefs": "$sitePartDefs",
+            "storeSitePartsParamsAs": "sitePartsParams"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_GenerateSite",
+            "parms": {
+              "hiddenSitePartsPossible": true
+            }
+          },
+          {
+            "_class": "QuestNode_SpawnWorldObjects",
+            "worldObjects": "$site",
+            "defsToExcludeFromHyperlinks": "Human"
+          },
+          {
+            "_class": "QuestNode_WorldObjectTimeout",
+            "worldObject": "$site",
+            "isQuestTimeout": true,
+            "delayTicks": "$(randInt(12,28)*60000)",
+            "inSignalDisable": "site.MapGenerated",
+            "node": {
+              "_class": "QuestNode_End",
+              "outcome": "Fail",
+              "sendStandardLetter": true
+            }
+          },
+          {
+            "_class": "QuestNode_AddPawnReward",
+            "pawn": "$prisoner",
+            "inSignalChoiceUsed": "site.MapGenerated",
+            "rewardDetailsHidden": true
+          },
+          {
+            "_class": "QuestNode_NoWorldObject",
+            "worldObject": "$site",
+            "node": {
+              "_class": "QuestNode_End"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_PrisonerWillingToJoin.xml"
+      }
+    },
+    "RefugeePodCrash": {
+      "defName": "RefugeePodCrash",
+      "autoAccept": true,
+      "defaultCharity": true,
+      "defaultHidden": true,
+      "isRootSpecial": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->Transport pod crash"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->A transport pod crashes with a refugee"
+        ]
+      },
+      "everAcceptableInSpace": true,
+      "root": {
+        "_class": "QuestNode_Root_RefugeePodCrash"
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_TransportPodCrash.xml"
+      }
+    },
+    "ThreatReward_Raid_Joiner": {
+      "defName": "ThreatReward_Raid_Joiner",
+      "rootSelectionWeight": 0.6,
+      "rootMinPoints": 0,
+      "expireDaysRange": 0.3,
+      "rootIncreasesPopulation": true,
+      "defaultCharity": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->Saving [runnerIndef]",
+          "questName->The Salvation of [runnerIndef]",
+          "questName->Helping [runnerIndef]",
+          "questName->Accepting [runnerIndef]",
+          "questName->[enemyFaction_pawnsPlural] hunting [runnerIndef]",
+          "questName->[runnerIndef] on the Run",
+          "questName->[runnerIndef] Seeks a Home",
+          "questName->[runnerIndef] Chased by [enemyFaction_pawnsPlural]",
+          "questName->[runnerIndef] and [enemyFaction_pawnsPlural]",
+          "runnerIndef->[joiner_titleIndef]",
+          "runnerIndef->[joiner_nameIndef]",
+          "runnerIndef->a Refugee",
+          "runnerIndef(childCount==1,priority=1)->a child"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->[introduction] named [joiner_nameDef] is calling from nearby. [joiner_pronoun] is being chased by [enemyFaction_pawnsPlural] from [enemyFaction_name]!\n\\n[joiner_pronoun] begs for safety and offers to join you at [map_definite].[joiner_relationInfo]\n\\nIf you accept, you'll have to fight off [enemyFaction_pawnsPluralDef] on [joiner_possessive] tail. The group of [enemyFaction_pawnsPlural] is composed of: \\n\\n[raid/raidPawnKinds]\n\\n[joiner_nameDef] is too frantic to offer more information.",
+          "introduction(childCount==1,priority=1)->A [joiner_age]-year-old child",
+          "introduction->A [joiner_age]-year-old [joiner_title]"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_RandomizePointsChallengeRating"
+          },
+          {
+            "_class": "QuestNode_GetMap"
+          },
+          {
+            "_class": "QuestNode_GetWalkInSpot"
+          },
+          {
+            "_class": "QuestNode_GetFaction",
+            "allowEnemy": true,
+            "mustBePermanentEnemy": true,
+            "storeAs": "enemyFaction"
+          },
+          {
+            "_class": "QuestNode_SubScript",
+            "def": "Util_JoinerThreat_Joiner"
+          },
+          {
+            "_class": "QuestNode_Set",
+            "name": "raidDelayTicks",
+            "value": "$(roundToTicksRough(randInt(1800, 2400)))"
+          },
+          {
+            "_class": "QuestNode_Delay",
+            "delayTicks": "$raidDelayTicks",
+            "node": {
+              "_class": "QuestNode_SubScript",
+              "def": "Util_Raid",
+              "prefix": "raid",
+              "parms": {
+                "inSignal": "$inSignal",
+                "map": "$map",
+                "points": "$points",
+                "enemyFaction": "$enemyFaction",
+                "walkInSpot": "$walkInSpot",
+                "customLetterLabel": "{BASELABEL} chasing [../joiner_nameDef]",
+                "customLetterText": "{BASETEXT}\n              \\nThe [enemyFaction_pawnsPlural] have come to get [../joiner_nameDef]."
+              }
+            }
+          },
+          {
+            "_class": "QuestNode_Delay",
+            "delayTicks": "$($raidDelayTicks+600)",
+            "node": {
+              "_class": "QuestNode_End"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_JoinerThreatCore.xml"
+      }
+    },
+    "TradeRequest": {
+      "defName": "TradeRequest",
+      "rootSelectionWeight": 1.1,
+      "rootMinProgressScore": 8,
+      "defaultChallengeRating": 1,
+      "expireDaysRange": {
+        "min": 4,
+        "max": 8
+      },
+      "everAcceptableInSpace": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->Caravan to [settlement_label]",
+          "questName->Trade with [settlement_label]",
+          "questName->Selling to [settlement_label]",
+          "questName->Supplies for [settlement_label]",
+          "questName->A [special] [trade]",
+          "special->Special",
+          "special->Unique",
+          "special->Non-traditional",
+          "trade->Trade",
+          "trade->Exchange",
+          "trade->Deal",
+          "trade->Offer"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->A nearby settlement, [settlement_label], has a special trade request. They would like to purchase:\n\\n  [requestedThingCount]x [requestedThing_label] [qualityInfo](worth [requestedThingMarketValue_money])\n\\nIf you want to make the trade, send a caravan with the requested items.[travelTime]",
+          "qualityInfo(requestedThingHasQuality==True,priority=1)->of normal+ quality",
+          "qualityInfo->",
+          "travelTime(canCaravan==True,priority=1)-> The estimated travel time is [estimatedTravelTime_duration].",
+          "travelTime->"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_GetMap",
+            "canBeSpace": true
+          },
+          {
+            "_class": "QuestNode_GetNearbySettlement",
+            "allowActiveTradeRequest": false,
+            "maxTileDistance": 32,
+            "storeAs": "settlement",
+            "storeFactionLeaderAs": "asker",
+            "storeCanCaravanAs": "canCaravan",
+            "canBeSpace": false
+          },
+          {
+            "_class": "QuestNode_GetFactionOf",
+            "thing": "$asker",
+            "storeAs": "faction"
+          },
+          {
+            "_class": "QuestNode_Letter",
+            "inSignal": "faction.BecameHostileToPlayer",
+            "label": "Quest failed: [resolvedQuestName]",
+            "text": "[faction_name] became hostile to you."
+          },
+          {
+            "_class": "QuestNode_End",
+            "inSignal": "faction.BecameHostileToPlayer",
+            "outcome": "Fail"
+          },
+          {
+            "_class": "QuestNode_TradeRequest_RandomOfferDuration",
+            "settlement": "$settlement",
+            "storeAs": "timeout",
+            "storeEstimatedTravelTimeAs": "estimatedTravelTime"
+          },
+          {
+            "_class": "QuestNode_TradeRequest_GetRequestedThing",
+            "storeThingAs": "requestedThing",
+            "storeThingCountAs": "requestedThingCount",
+            "storeMarketValueAs": "requestedThingMarketValue",
+            "storeHasQualityAs": "requestedThingHasQuality",
+            "dontRequest": [
+              "Leather_Patch"
+            ]
+          },
+          {
+            "_class": "QuestNode_TradeRequest_Initiate",
+            "settlement": "$settlement",
+            "requestedThingDef": "$requestedThing",
+            "requestedThingCount": "$requestedThingCount",
+            "duration": "$timeout"
+          },
+          {
+            "_class": "QuestNode_GetMapWealth",
+            "map": "$map",
+            "storeAs": "mapWealth"
+          },
+          {
+            "_class": "QuestNode_EvaluateSimpleCurve",
+            "value": "$mapWealth",
+            "storeAs": "wealthRewardValueFactor",
+            "curve": {
+              "points": [
+                "0, 1.15",
+                "50000, 1",
+                "300000, 0.85"
+              ]
+            }
+          },
+          {
+            "_class": "QuestNode_Set",
+            "name": "rewardValue",
+            "value": "$($requestedThingMarketValue * $wealthRewardValueFactor * randFloat(1.5, 2.1))"
+          },
+          {
+            "_class": "QuestNode_Equal",
+            "value1": "$requestedThing",
+            "value2": "Leather_Human",
+            "node": {
+              "_class": "QuestNode_Multiply",
+              "value1": "$rewardValue",
+              "value2": 1.7,
+              "storeAs": "rewardValue"
+            }
+          },
+          {
+            "_class": "QuestNode_GiveRewards",
+            "inSignal": "settlement.TradeRequestFulfilled",
+            "parms": {
+              "allowGoodwill": true,
+              "allowRoyalFavor": true,
+              "chosenPawnSignal": "ChosenPawnForReward",
+              "giveToCaravan": true,
+              "disallowedThingDefs": [
+                "$requestedThing"
+              ]
+            },
+            "useDifficultyFactor": false,
+            "nodeIfChosenPawnSignalUsed": {
+              "_class": "QuestNode_Letter",
+              "letterDef": "ChoosePawn",
+              "label": "[asker_faction_royalFavorLabel]",
+              "text": "Who should be credited with [asker_faction_royalFavorLabel] for fulfilling the trade request?",
+              "chosenPawnSignal": "ChosenPawnForReward",
+              "useColonistsFromCaravanArg": true
+            }
+          },
+          {
+            "_class": "QuestNode_Delay",
+            "delayTicks": "$timeout",
+            "isQuestTimeout": true,
+            "outSignalComplete": "TradeRequestTimeout"
+          },
+          {
+            "_class": "QuestNode_End",
+            "inSignal": "settlement.TradeRequestFulfilled",
+            "outcome": "Success",
+            "sendStandardLetter": true
+          },
+          {
+            "_class": "QuestNode_End",
+            "inSignal": "TradeRequestTimeout",
+            "outcome": "Fail"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_TradeRequest.xml"
+      }
+    },
+    "Util_AdjustPointsForDistantFight": {
+      "defName": "Util_AdjustPointsForDistantFight",
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_HasGravEngine",
+            "node": {
+              "_class": "QuestNode_EvaluateSimpleCurve",
+              "value": "$points",
+              "storeAs": "points",
+              "curve": {
+                "points": [
+                  "35,   35",
+                  "400,  300",
+                  "1000,  600",
+                  "2000,  1000",
+                  "3000,  1400",
+                  "4000,  1800",
+                  "5000,  2000",
+                  "10000,  2500"
+                ]
+              }
+            },
+            "elseNode": {
+              "_class": "QuestNode_EvaluateSimpleCurve",
+              "value": "$points",
+              "storeAs": "points",
+              "curve": {
+                "points": [
+                  "35,   35",
+                  "400,  175",
+                  "1000,  300",
+                  "2000,  425",
+                  "3000,  700",
+                  "4000,  800",
+                  "5000,  900",
+                  "10000, 1250"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_ThreatsCore.xml"
+      }
+    },
+    "Util_GenerateSite": {
+      "defName": "Util_GenerateSite",
+      "root": {
+        "_class": "QuestNode_GenerateSite",
+        "sitePartsParams": "$sitePartsParams",
+        "hiddenSitePartsPossible": "$hiddenSitePartsPossible",
+        "storeAs": "site",
+        "faction": "$siteFaction",
+        "tile": "$siteTile",
+        "singleSitePartRules": {
+          "rulesStrings": [
+            "root(priority=1,sitePart==ClimateAdjuster)->there's (*Threat)a climate adjuster machine(/Threat) there shifting the regional temperature by [temperatureOffset]",
+            "root(priority=1,sitePart==PsychicDroner)->there's (*Threat)a psychic droner machine(/Threat) there tuned to the [affectedGender] gender",
+            "root(priority=1,sitePart==PsychicSuppressor)->there's (*Threat)a psychic suppressor machine(/Threat) there tuned to the [affectedGender] gender",
+            "root(priority=1,sitePart==WeatherController)->there's (*Threat)a weather controller machine(/Threat) there forcing weather in the whole region to [weather_label]",
+            "root(priority=1,sitePart==SmokeSpewer)->there's (*Threat)a smoke spewer machine(/Threat) there belching smoke over the whole region",
+            "root(priority=1,sitePart==SunBlocker)->there's (*Threat)a sun blocker machine(/Threat) there shadowing the whole region",
+            "root(priority=1,sitePart==EMIDynamo)->there's (*Threat)an EMI dynamo machine(/Threat) there which can disable electrical devices across the region",
+            "root(priority=1,sitePart==ToxicSpewer)->there's (*Threat)a toxic spewer machine(/Threat) there blanketing the whole region in poison",
+            "root(priority=1,sitePart==RaidSource)->there's a military staging area guarded by (*Threat)[enemiesCount] [enemiesLabel](/Threat) that will launch raids on you every [mtbDays]",
+            "root(priority=1,sitePart==Outpost)->there's an enemy outpost at the site guarded by (*Threat)[enemiesCount] [enemiesLabel](/Threat)",
+            "root(priority=1,sitePart==BanditCamp)->there's a bandit camp at the site guarded by (*Threat)[enemiesCount] [enemiesLabel](/Threat)",
+            "root(priority=1,sitePart==Manhunters,count==1)->(*Threat)a manhunting [kindLabel](/Threat) is wandering nearby",
+            "root(priority=1,sitePart==Manhunters,count>1)->(*Threat)[count] manhunting [kindLabel](/Threat) are wandering nearby",
+            "root(priority=1,sitePart==SleepingMechanoids,count==1)->(*Threat)a mechanoid(/Threat) is sleeping nearby",
+            "root(priority=1,sitePart==SleepingMechanoids,count>1)->(*Threat)[count] mechanoids(/Threat) are sleeping nearby",
+            "root(priority=1,sitePart==Turrets)->(*Threat)[threatsInfo](/Threat) defend the site",
+            "root(priority=1,sitePart==AmbushEdge)->(*Threat)an enemy force(/Threat) is waiting to ambush anyone who comes near",
+            "root(priority=1,sitePart==AmbushHidden)->(*Threat)an enemy force(/Threat) is waiting to ambush anyone who comes near",
+            "root(priority=1,sitePart==MechCluster)->there's (*Threat)a cluster of hostile mechanoid structures(/Threat)",
+            "root(priority=1,sitePart==PossibleUnknownThreatMarker)->there may be an (*Threat)unknown threat(/Threat)",
+            "root->there's a [label]"
+          ]
+        }
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_ThreatsCore.xml"
+      }
+    },
+    "Util_GetDefaultRewardValueFromPoints": {
+      "defName": "Util_GetDefaultRewardValueFromPoints",
+      "root": {
+        "_class": "QuestNode_EvaluateSimpleCurve",
+        "value": "$points",
+        "storeAs": "rewardValue",
+        "curve": {
+          "points": [
+            "200, 550",
+            "400, 1100",
+            "800, 1600",
+            "1600, 2600",
+            "3200, 3600",
+            "20000, 20000"
+          ]
+        }
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_RewardsCore.xml"
+      }
+    },
+    "Util_JoinerDropIn": {
+      "defName": "Util_JoinerDropIn",
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "rewardDescription->a [joiner_age]-year-old [joiner_title] named [joiner_nameDef] will arrive in a transport pod.[joinerFactionInfo][joiner_relationInfo]",
+          "joinerFactionInfo(priority=1)-> [joiner_pronoun] is a member of [joiner_factionName].",
+          "joinerFactionInfo->"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_GeneratePawn",
+            "storeAs": "joiner",
+            "kindDef": "SpaceRefugee",
+            "allowPregnant": true
+          },
+          {
+            "_class": "QuestNode_PawnsArrive",
+            "pawns": "$joiner",
+            "joinPlayer": true,
+            "arrivalMode": "RandomDrop",
+            "customLetterLabel": "$customLetterLabel",
+            "customLetterText": "$customLetterText",
+            "customLetterLabelRules": "$customLetterLabelRules",
+            "customLetterTextRules": "$customLetterTextRules"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_RewardsCore.xml"
+      }
+    },
+    "Util_JoinerThreat_Joiner": {
+      "defName": "Util_JoinerThreat_Joiner",
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_Delay",
+            "delayTicks": "$(randInt(600,1200))",
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_SubScript",
+                  "def": "Util_JoinerWalkIn"
+                },
+                {
+                  "_class": "QuestNode_SendSignals",
+                  "outSignals": "JoinerArrived"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_JoinerThreatCore.xml"
+      }
+    },
+    "Util_JoinerWalkIn": {
+      "defName": "Util_JoinerWalkIn",
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "rewardDescription->a [joiner_age]-year-old [joiner_title] named [joiner_nameDef] will arrive and join you. [joiner_relationInfo]"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_GeneratePawnRandDevelopmentStage",
+            "storeAs": "joiner",
+            "kindDef": "SpaceRefugee",
+            "childChance": 0.5,
+            "adultChance": 0.5
+          },
+          {
+            "_class": "QuestNode_SetChildCount",
+            "pawns": "$joiner"
+          },
+          {
+            "_class": "QuestNode_PawnsArrive",
+            "pawns": "$joiner",
+            "joinPlayer": true,
+            "customLetterLabel": "$customLetterLabel",
+            "customLetterText": "$customLetterText",
+            "customLetterLabelRules": "$customLetterLabelRules",
+            "customLetterTextRules": "$customLetterTextRules",
+            "isSingleReward": true,
+            "rewardDetailsHidden": true
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_RewardsCore.xml"
+      }
+    },
+    "Util_MechCluster": {
+      "defName": "Util_MechCluster",
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "threatDescription->a mech cluster will land at [map_definite] containing:\\n\\n[allThreats]"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_SpawnMechCluster"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_ThreatsCore.xml"
+      }
+    },
+    "Util_Raid": {
+      "defName": "Util_Raid",
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "threatDescription->[enemyFaction_pawnsPlural] from [enemyFaction_name] will attack you. Their group is composed of:\\n\\n[raidPawnKinds]\\n\\n[raidArrivalModeInfo]"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_Raid",
+            "tag": "$tag",
+            "customLetterLabel": "$customLetterLabel",
+            "customLetterText": "$customLetterText",
+            "customLetterLabelRules": "$customLetterLabelRules",
+            "customLetterTextRules": "$customLetterTextRules",
+            "arrivalMode": "$arrivalMode",
+            "canTimeoutOrFlee": "$canTimeoutOrFlee",
+            "raidPawnKind": "$raidPawnKind",
+            "inSignalLeave": "EndRaid"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_ThreatsCore.xml"
+      }
+    },
+    "Util_RaidDelayRepeatable": {
+      "defName": "Util_RaidDelayRepeatable",
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "pawnKindsParagraph(raidCount==1)->The group of [enemyFaction_pawnsPlural] is composed of: \\n\\n[raid0/raidPawnKinds]\\n\\n[raid0/raidArrivalModeInfo]",
+          "pawnKindsParagraph(raidCount==2)->The first group of [enemyFaction_pawnsPlural] is composed of: \\n\\n[raid0/raidPawnKinds]\\n\\nThe second similar-sized group will follow soon after.",
+          "pawnKindsParagraph(raidCount==3)->The first group of [enemyFaction_pawnsPlural] is composed of: \\n\\n[raid0/raidPawnKinds]\\n\\nTwo similar-sized groups will follow soon after.",
+          "pawnKindsParagraph(raidCount>=4)->The first group of [enemyFaction_pawnsPlural] is composed of: \\n\\n[raid0/raidPawnKinds]\\n\\n[raidCountMinusOne] similar-sized groups will follow soon after.",
+          "numGroupsOf(raidCount==1)->",
+          "numGroupsOf(raidCount==2)->two groups of",
+          "numGroupsOf(raidCount==3)->three groups of",
+          "numGroupsOf(raidCount>=4)->[raidCount] groups of"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_GetFaction",
+            "allowEnemy": true,
+            "mustBePermanentEnemy": true,
+            "storeAs": "enemyFaction"
+          },
+          {
+            "_class": "QuestNode_Set",
+            "name": "nextRaidDelayTicks",
+            "value": "$firstRaidDelayTicks"
+          },
+          {
+            "_class": "QuestNode_Set",
+            "name": "raidCountMinusOne",
+            "value": "$raidCount"
+          },
+          {
+            "_class": "QuestNode_Subtract",
+            "value1": "$raidCountMinusOne",
+            "value2": 1,
+            "storeAs": "raidCountMinusOne"
+          },
+          {
+            "_class": "QuestNode_LoopCount",
+            "loopCount": "$raidCount",
+            "storeLoopCounterAs": "raidLoopCounter",
+            "node": {
+              "_class": "QuestNode_Sequence",
+              "nodes": [
+                {
+                  "_class": "QuestNode_IsNull",
+                  "value": "$raid(($raidLoopCounter))/raidDelayTicks",
+                  "elseNode": {
+                    "_class": "QuestNode_Set",
+                    "name": "nextRaidDelayTicks",
+                    "value": "$raid(($raidLoopCounter))/raidDelayTicks"
+                  }
+                },
+                {
+                  "_class": "QuestNode_Delay",
+                  "delayTicks": "$nextRaidDelayTicks",
+                  "waitUntilPlayerHasHomeMap": true,
+                  "node": {
+                    "_class": "QuestNode_Sequence",
+                    "nodes": [
+                      {
+                        "_class": "QuestNode_SubScript",
+                        "prefix": "raid$raidLoopCounter",
+                        "def": "Util_Raid",
+                        "parms": {
+                          "tag": "lord",
+                          "inSignal": "$inSignal",
+                          "map": "$map",
+                          "enemyFaction": "$enemyFaction",
+                          "points": "$points",
+                          "walkInSpot": "$walkInSpot",
+                          "customLetterLabel": "$customLetterLabel",
+                          "customLetterText": "$customLetterText",
+                          "customLetterLabelRules": "$customLetterLabelRules",
+                          "customLetterTextRules": "$customLetterTextRules"
+                        }
+                      },
+                      {
+                        "_class": "QuestNode_Equal",
+                        "value1": "$raidLoopCounter",
+                        "value2": "$($raidCount - 1)",
+                        "compareAs": "int",
+                        "node": {
+                          "_class": "QuestNode_SendSignals",
+                          "outSignals": "AllRaidsSent"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_class": "QuestNode_Add",
+                  "value1": "$nextRaidDelayTicks",
+                  "value2": 9000,
+                  "storeAs": "nextRaidDelayTicks"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_ThreatsCore.xml"
+      }
+    },
+    "Util_RandomizePointsChallengeRating": {
+      "defName": "Util_RandomizePointsChallengeRating",
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_Set",
+            "name": "pointsOriginal",
+            "value": "$points"
+          },
+          {
+            "_class": "QuestNode_IsSet",
+            "name": "pointsFactorTwoStar",
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "pointsFactorTwoStar",
+              "value": 2
+            }
+          },
+          {
+            "_class": "QuestNode_IsSet",
+            "name": "pointsFactorThreeStar",
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "pointsFactorThreeStar",
+              "value": 3
+            }
+          },
+          {
+            "_class": "QuestNode_IsSet",
+            "name": "selectionWeightOneStar",
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "selectionWeightOneStar",
+              "value": 0.6
+            }
+          },
+          {
+            "_class": "QuestNode_IsSet",
+            "name": "selectionWeightTwoStar",
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "selectionWeightTwoStar",
+              "value": 0.25
+            }
+          },
+          {
+            "_class": "QuestNode_IsSet",
+            "name": "selectionWeightThreeStar",
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "selectionWeightThreeStar",
+              "value": 0.15
+            }
+          },
+          {
+            "_class": "QuestNode_IsSet",
+            "name": "minPointsTwoStar",
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "minPointsTwoStar",
+              "value": 0
+            }
+          },
+          {
+            "_class": "QuestNode_IsSet",
+            "name": "minPointsThreeStar",
+            "elseNode": {
+              "_class": "QuestNode_Set",
+              "name": "minPointsThreeStar",
+              "value": 0
+            }
+          },
+          {
+            "_class": "QuestNode_Less",
+            "value1": "$points",
+            "value2": "$minPointsThreeStar",
+            "node": {
+              "_class": "QuestNode_Set",
+              "name": "selectionWeightThreeStar",
+              "value": 0
+            }
+          },
+          {
+            "_class": "QuestNode_Less",
+            "value1": "$points",
+            "value2": "$minPointsTwoStar",
+            "node": {
+              "_class": "QuestNode_Set",
+              "name": "selectionWeightTwoStar",
+              "value": 0
+            }
+          },
+          {
+            "_class": "QuestNode_RandomNode",
+            "nodes": [
+              {
+                "_class": "QuestNode_Sequence",
+                "selectionWeight": "$selectionWeightOneStar",
+                "nodes": [
+                  {
+                    "_class": "QuestNode_Set",
+                    "name": "challengeRating",
+                    "value": 1
+                  },
+                  {
+                    "_class": "QuestNode_Set",
+                    "name": "pointsFactor",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "_class": "QuestNode_Sequence",
+                "selectionWeight": "$selectionWeightTwoStar",
+                "nodes": [
+                  {
+                    "_class": "QuestNode_Set",
+                    "name": "challengeRating",
+                    "value": 2
+                  },
+                  {
+                    "_class": "QuestNode_Set",
+                    "name": "pointsFactor",
+                    "value": "$pointsFactorTwoStar"
+                  }
+                ]
+              },
+              {
+                "_class": "QuestNode_Sequence",
+                "selectionWeight": "$selectionWeightThreeStar",
+                "nodes": [
+                  {
+                    "_class": "QuestNode_Set",
+                    "name": "challengeRating",
+                    "value": 3
+                  },
+                  {
+                    "_class": "QuestNode_Set",
+                    "name": "pointsFactor",
+                    "value": "$pointsFactorThreeStar"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "QuestNode_ViolentQuestsAllowed",
+            "elseNode": {
+              "_class": "QuestNode_IsSet",
+              "name": "peacefulChallengeRating",
+              "node": {
+                "_class": "QuestNode_Set",
+                "name": "challengeRating",
+                "value": "$peacefulChallengeRating"
+              }
+            }
+          },
+          {
+            "_class": "QuestNode_Multiply",
+            "value1": "$points",
+            "value2": "$pointsFactor",
+            "storeAs": "points"
+          },
+          {
+            "_class": "QuestNode_SetChallengeRating",
+            "challengeRating": "$challengeRating"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_ThreatsCore.xml"
+      }
+    },
+    "Util_SendItemPods": {
+      "defName": "Util_SendItemPods",
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "rewardDescription->transport pods with the following resources will arrive (total value [itemPodsTotalMarketValue_money]):\n\\n[itemPodsContents]"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Sequence",
+        "nodes": [
+          {
+            "_class": "QuestNode_MultiplyRange",
+            "range": {
+              "min": 0.7,
+              "max": 1.3
+            },
+            "value": "$rewardValue",
+            "storeAs": "itemPodsTotalMarketValueRange"
+          },
+          {
+            "_class": "QuestNode_GenerateThingSet",
+            "thingSetMaker": "Reward_ItemsStandard",
+            "totalMarketValueRange": "$itemPodsTotalMarketValueRange",
+            "storeAs": "itemPodsContents",
+            "factionOf": "$asker",
+            "qualityGenerator": "Reward"
+          },
+          {
+            "_class": "QuestNode_GetMarketValue",
+            "things": "$itemPodsContents",
+            "storeAs": "itemPodsTotalMarketValue"
+          },
+          {
+            "_class": "QuestNode_DropPods",
+            "contents": "$itemPodsContents",
+            "canRetargetAnyMap": true,
+            "customLetterLabel": "$customLetterLabel",
+            "customLetterText": "$customLetterText",
+            "customLetterLabelRules": "$customLetterLabelRules",
+            "customLetterTextRules": "$customLetterTextRules"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Scripts_Utility_RewardsCore.xml"
+      }
+    },
+    "WandererJoins": {
+      "defName": "WandererJoins",
+      "autoAccept": true,
+      "defaultHidden": true,
+      "isRootSpecial": true,
+      "questNameRules": {
+        "rulesStrings": [
+          "questName->Wanderer joins"
+        ]
+      },
+      "questDescriptionRules": {
+        "rulesStrings": [
+          "questDescription->"
+        ]
+      },
+      "root": {
+        "_class": "QuestNode_Root_WandererJoin_WalkIn"
+      },
+      "_meta": {
+        "defType": "QuestScriptDef",
+        "sourceFile": "Defs/QuestScriptDefs/Script_WandererJoins.xml"
+      }
+    }
+  }
+}

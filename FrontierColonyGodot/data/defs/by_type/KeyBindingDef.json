@@ -1,0 +1,812 @@
+{
+  "schema_version": 1,
+  "def_type": "KeyBindingDef",
+  "count": 59,
+  "defs": {
+    "Accept": {
+      "category": "Game",
+      "defName": "Accept",
+      "label": "accept",
+      "defaultKeyCodeA": "Return",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "Cancel": {
+      "category": "Game",
+      "defName": "Cancel",
+      "label": "cancel",
+      "defaultKeyCodeA": "Escape",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "Command_ColonistDraft": {
+      "category": "SelectionSpecial",
+      "defName": "Command_ColonistDraft",
+      "label": "draft",
+      "defaultKeyCodeA": "R",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "SelectionSpecialKeyBinding"
+        ]
+      }
+    },
+    "Command_ItemForbid": {
+      "category": "SelectionSpecial",
+      "defName": "Command_ItemForbid",
+      "label": "toggle forbidden",
+      "defaultKeyCodeA": "F",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "SelectionSpecialKeyBinding"
+        ]
+      }
+    },
+    "Command_TogglePower": {
+      "category": "SelectionSpecial",
+      "defName": "Command_TogglePower",
+      "label": "toggle power",
+      "defaultKeyCodeA": "V",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "SelectionSpecialKeyBinding"
+        ]
+      }
+    },
+    "Designator_Cancel": {
+      "category": "Architect",
+      "defName": "Designator_Cancel",
+      "label": "cancel",
+      "defaultKeyCodeA": "C",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ArchitectBase"
+        ]
+      }
+    },
+    "Designator_Deconstruct": {
+      "category": "Architect",
+      "defName": "Designator_Deconstruct",
+      "label": "deconstruct",
+      "defaultKeyCodeA": "X",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ArchitectBase"
+        ]
+      }
+    },
+    "Designator_NextDrawStyle": {
+      "category": "Architect",
+      "defName": "Designator_NextDrawStyle",
+      "label": "next draw style",
+      "defaultKeyCodeA": "E",
+      "ignoreConflictsWith": [
+        "Designator_RotateLeft",
+        "Designator_RotateRight"
+      ],
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ArchitectBase"
+        ]
+      }
+    },
+    "Designator_PreviousDrawStyle": {
+      "category": "Architect",
+      "defName": "Designator_PreviousDrawStyle",
+      "label": "previous draw style",
+      "defaultKeyCodeA": "Q",
+      "ignoreConflictsWith": [
+        "Designator_RotateLeft",
+        "Designator_RotateRight"
+      ],
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ArchitectBase"
+        ]
+      }
+    },
+    "Designator_RotateLeft": {
+      "category": "Architect",
+      "defName": "Designator_RotateLeft",
+      "label": "rotate left",
+      "defaultKeyCodeA": "Q",
+      "ignoreConflictsWith": [
+        "Designator_PreviousDrawStyle",
+        "Designator_NextDrawStyle"
+      ],
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ArchitectBase"
+        ]
+      }
+    },
+    "Designator_RotateRight": {
+      "category": "Architect",
+      "defName": "Designator_RotateRight",
+      "label": "rotate right",
+      "defaultKeyCodeA": "E",
+      "ignoreConflictsWith": [
+        "Designator_PreviousDrawStyle",
+        "Designator_NextDrawStyle"
+      ],
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ArchitectBase"
+        ]
+      }
+    },
+    "Designator_ShapeSnap": {
+      "category": "Architect",
+      "defName": "Designator_ShapeSnap",
+      "label": "force square dimensions",
+      "defaultKeyCodeA": "LeftControl",
+      "defaultKeyCodeB": "RightControl",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ArchitectBase"
+        ]
+      }
+    },
+    "Dev_ChangeSelectedDebugAction": {
+      "defName": "Dev_ChangeSelectedDebugAction",
+      "label": "change selected debug action",
+      "category": "DebugMenu",
+      "defaultKeyCodeA": "Tab",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml"
+      }
+    },
+    "Dev_TickOnce": {
+      "category": "Development",
+      "defName": "Dev_TickOnce",
+      "label": "tick once",
+      "defaultKeyCodeA": "KeypadPlus",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "DevelopmentKeyBinding"
+        ]
+      }
+    },
+    "Dev_ToggleDebugActionsMenu": {
+      "category": "Development",
+      "defName": "Dev_ToggleDebugActionsMenu",
+      "label": "toggle debug actions menu",
+      "defaultKeyCodeA": "Slash",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "DevelopmentKeyBinding"
+        ]
+      }
+    },
+    "Dev_ToggleDebugInspector": {
+      "category": "Development",
+      "defName": "Dev_ToggleDebugInspector",
+      "label": "toggle debug inspector",
+      "defaultKeyCodeA": "Quote",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "DevelopmentKeyBinding"
+        ]
+      }
+    },
+    "Dev_ToggleDebugLog": {
+      "category": "Development",
+      "defName": "Dev_ToggleDebugLog",
+      "label": "toggle debug log",
+      "defaultKeyCodeA": "BackQuote",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "DevelopmentKeyBinding"
+        ]
+      }
+    },
+    "Dev_ToggleDebugLogMenu": {
+      "category": "Development",
+      "defName": "Dev_ToggleDebugLogMenu",
+      "label": "toggle debug log menu",
+      "defaultKeyCodeA": "Insert",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "DevelopmentKeyBinding"
+        ]
+      }
+    },
+    "Dev_ToggleDebugSettingsMenu": {
+      "category": "Development",
+      "defName": "Dev_ToggleDebugSettingsMenu",
+      "label": "toggle debug settings menu",
+      "defaultKeyCodeA": "RightBracket",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "DevelopmentKeyBinding"
+        ]
+      }
+    },
+    "Dev_ToggleDevPalette": {
+      "category": "Development",
+      "defName": "Dev_ToggleDevPalette",
+      "label": "toggle dev palette",
+      "defaultKeyCodeA": "LeftBracket",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "DevelopmentKeyBinding"
+        ]
+      }
+    },
+    "Dev_ToggleGodMode": {
+      "category": "Development",
+      "defName": "Dev_ToggleGodMode",
+      "label": "toggle god mode",
+      "defaultKeyCodeA": "Semicolon",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "DevelopmentKeyBinding"
+        ]
+      }
+    },
+    "MapDolly_Down": {
+      "category": "GameMapCamera",
+      "defName": "MapDolly_Down",
+      "label": "dolly down",
+      "defaultKeyCodeA": "S",
+      "defaultKeyCodeB": "DownArrow",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameMapKeyBinding"
+        ]
+      }
+    },
+    "MapDolly_Left": {
+      "category": "GameMapCamera",
+      "defName": "MapDolly_Left",
+      "label": "dolly left",
+      "defaultKeyCodeA": "A",
+      "defaultKeyCodeB": "LeftArrow",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameMapKeyBinding"
+        ]
+      }
+    },
+    "MapDolly_Right": {
+      "category": "GameMapCamera",
+      "defName": "MapDolly_Right",
+      "label": "dolly right",
+      "defaultKeyCodeA": "D",
+      "defaultKeyCodeB": "RightArrow",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameMapKeyBinding"
+        ]
+      }
+    },
+    "MapDolly_Up": {
+      "category": "GameMapCamera",
+      "defName": "MapDolly_Up",
+      "label": "dolly up",
+      "defaultKeyCodeA": "W",
+      "defaultKeyCodeB": "UpArrow",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameMapKeyBinding"
+        ]
+      }
+    },
+    "MapZoom_In": {
+      "category": "GameMapCamera",
+      "defName": "MapZoom_In",
+      "label": "zoom in",
+      "defaultKeyCodeA": "PageDown",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameMapKeyBinding"
+        ]
+      }
+    },
+    "MapZoom_Out": {
+      "category": "GameMapCamera",
+      "defName": "MapZoom_Out",
+      "label": "zoom out",
+      "defaultKeyCodeA": "PageUp",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameMapKeyBinding"
+        ]
+      }
+    },
+    "Misc1": {
+      "category": "SelectionMisc",
+      "defName": "Misc1",
+      "label": "Misc 1",
+      "defaultKeyCodeA": "B",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc10": {
+      "category": "SelectionMisc",
+      "defName": "Misc10",
+      "label": "Misc 10",
+      "defaultKeyCodeA": "L",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc11": {
+      "category": "SelectionMisc",
+      "defName": "Misc11",
+      "label": "Misc 11",
+      "defaultKeyCodeA": "O",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc12": {
+      "category": "SelectionMisc",
+      "defName": "Misc12",
+      "label": "Misc 12",
+      "defaultKeyCodeA": "P",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc2": {
+      "category": "SelectionMisc",
+      "defName": "Misc2",
+      "label": "Misc 2",
+      "defaultKeyCodeA": "H",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc3": {
+      "category": "SelectionMisc",
+      "defName": "Misc3",
+      "label": "Misc 3",
+      "defaultKeyCodeA": "Y",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc4": {
+      "category": "SelectionMisc",
+      "defName": "Misc4",
+      "label": "Misc 4",
+      "defaultKeyCodeA": "N",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc5": {
+      "category": "SelectionMisc",
+      "defName": "Misc5",
+      "label": "Misc 5",
+      "defaultKeyCodeA": "J",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc6": {
+      "category": "SelectionMisc",
+      "defName": "Misc6",
+      "label": "Misc 6",
+      "defaultKeyCodeA": "U",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc7": {
+      "category": "SelectionMisc",
+      "defName": "Misc7",
+      "label": "Misc 7",
+      "defaultKeyCodeA": "M",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc8": {
+      "category": "SelectionMisc",
+      "defName": "Misc8",
+      "label": "Misc 8",
+      "defaultKeyCodeA": "K",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "Misc9": {
+      "category": "SelectionMisc",
+      "defName": "Misc9",
+      "label": "Misc 9",
+      "defaultKeyCodeA": "I",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "MiscKeyBinding"
+        ]
+      }
+    },
+    "ModifierIncrement_100x": {
+      "category": "Modifiers",
+      "defName": "ModifierIncrement_100x",
+      "label": "increment 100x",
+      "defaultKeyCodeA": "LeftShift",
+      "defaultKeyCodeB": "RightShift",
+      "extraConflictTags": [
+        "ModifierIncrement"
+      ],
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ModifierKeyBinding"
+        ]
+      }
+    },
+    "ModifierIncrement_10x": {
+      "category": "Modifiers",
+      "defName": "ModifierIncrement_10x",
+      "label": "increment 10x",
+      "defaultKeyCodeA": "LeftControl",
+      "defaultKeyCodeB": "RightControl",
+      "extraConflictTags": [
+        "ModifierIncrement"
+      ],
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ModifierKeyBinding"
+        ]
+      }
+    },
+    "NextColonist": {
+      "category": "Game",
+      "defName": "NextColonist",
+      "label": "next colonist",
+      "defaultKeyCodeA": "Period",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "OpenMapSearch": {
+      "category": "Game",
+      "defName": "OpenMapSearch",
+      "label": "open search window",
+      "defaultKeyCodeA": "Z",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "PreviousColonist": {
+      "category": "Game",
+      "defName": "PreviousColonist",
+      "label": "previous colonist",
+      "defaultKeyCodeA": "Comma",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "QueueOrder": {
+      "category": "Modifiers",
+      "defName": "QueueOrder",
+      "label": "queue order",
+      "defaultKeyCodeA": "LeftShift",
+      "defaultKeyCodeB": "RightShift",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "ModifierKeyBinding"
+        ]
+      }
+    },
+    "SelectNextInCell": {
+      "category": "Game",
+      "defName": "SelectNextInCell",
+      "label": "select next in cell",
+      "defaultKeyCodeA": "KeypadMultiply",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "ShowCellInspector": {
+      "category": "Game",
+      "defName": "ShowCellInspector",
+      "label": "show cell inspector",
+      "defaultKeyCodeA": "LeftAlt",
+      "defaultKeyCodeB": "RightAlt",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "ShowEyedropper": {
+      "category": "SelectionSpecial",
+      "defName": "ShowEyedropper",
+      "label": "show eyedropper",
+      "defaultKeyCodeA": "LeftControl",
+      "defaultKeyCodeB": "RightControl",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "TakeScreenshot": {
+      "category": "Game",
+      "defName": "TakeScreenshot",
+      "label": "take screenshot",
+      "defaultKeyCodeA": "F10",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "TimeSpeed_Fast": {
+      "category": "Game",
+      "defName": "TimeSpeed_Fast",
+      "label": "game speed: Fast",
+      "defaultKeyCodeA": "Alpha2",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "TimeSpeed_Faster": {
+      "category": "Game",
+      "defName": "TimeSpeed_Faster",
+      "label": "game speed: Faster",
+      "defaultKeyCodeA": "Home",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "TimeSpeed_Normal": {
+      "category": "Game",
+      "defName": "TimeSpeed_Normal",
+      "label": "game speed: Normal",
+      "defaultKeyCodeA": "Alpha1",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "TimeSpeed_Slower": {
+      "category": "Game",
+      "defName": "TimeSpeed_Slower",
+      "label": "game speed: Slower",
+      "defaultKeyCodeA": "End",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "TimeSpeed_Superfast": {
+      "category": "Game",
+      "defName": "TimeSpeed_Superfast",
+      "label": "game speed: Super fast",
+      "defaultKeyCodeA": "Alpha3",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "TimeSpeed_Ultrafast": {
+      "category": "Game",
+      "defName": "TimeSpeed_Ultrafast",
+      "label": "game speed: Ultra fast (debug)",
+      "defaultKeyCodeA": "Alpha4",
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "ToggleBeautyDisplay": {
+      "category": "Game",
+      "defName": "ToggleBeautyDisplay",
+      "label": "toggle beauty display",
+      "defaultKeyCodeA": "T",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "TogglePause": {
+      "category": "Game",
+      "defName": "TogglePause",
+      "label": "pause/resume game",
+      "defaultKeyCodeA": "Space",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "ToggleRoomStatsDisplay": {
+      "category": "Game",
+      "defName": "ToggleRoomStatsDisplay",
+      "label": "toggle room stats display",
+      "defaultKeyCodeA": "G",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    },
+    "ToggleScreenshotMode": {
+      "category": "Game",
+      "defName": "ToggleScreenshotMode",
+      "label": "toggle screenshot mode",
+      "defaultKeyCodeA": "F11",
+      "_meta": {
+        "defType": "KeyBindingDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindings.xml",
+        "parentChain": [
+          "GameKeyBinding"
+        ]
+      }
+    }
+  }
+}

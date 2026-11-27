@@ -1,0 +1,1342 @@
+{
+  "schema_version": 1,
+  "def_type": "RuleDef",
+  "count": 87,
+  "defs": {
+    "AddWortToFermentingBarrels": {
+      "defName": "AddWortToFermentingBarrels",
+      "symbol": "addWortToFermentingBarrels",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_AddWortToFermentingBarrels"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "AncientComplexSketch": {
+      "defName": "AncientComplexSketch",
+      "symbol": "ancientComplexSketch",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_AncientComplex_Sketch",
+          "minRectSize": [
+            10,
+            10
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_AncientComplex.xml"
+      }
+    },
+    "AncientCryptosleepCasket": {
+      "defName": "AncientCryptosleepCasket",
+      "symbol": "ancientCryptosleepCasket",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_AncientCryptosleepCasket"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "AncientRuins": {
+      "defName": "AncientRuins",
+      "symbol": "ancientRuins",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_AncientRuins",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "AncientShrine": {
+      "defName": "AncientShrine",
+      "symbol": "ancientShrine",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_AncientShrine",
+          "minRectSize": [
+            4,
+            3
+          ],
+          "techprintChance": 0.033,
+          "bladelinkChance": 0.02,
+          "psychicChance": 0.02
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "AncientShrinesGroup": {
+      "defName": "AncientShrinesGroup",
+      "symbol": "ancientShrinesGroup",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_AncientShrinesGroup",
+          "minRectSize": [
+            4,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "AncientTemple": {
+      "defName": "AncientTemple",
+      "symbol": "ancientTemple",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_AncientTemple",
+          "minRectSize": [
+            6,
+            5
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Barracks": {
+      "defName": "Barracks",
+      "symbol": "barracks",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_GenericRoom",
+          "minRectSize": [
+            3,
+            3
+          ],
+          "interior": "interior_barracks"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "BasePart": {
+      "defName": "BasePart",
+      "symbol": "basePart_indoors",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_BasePart_Indoors"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_BasePart_Indoors.xml"
+      }
+    },
+    "BasePart_Indoors_Division": {
+      "defName": "BasePart_Indoors_Division",
+      "symbol": "basePart_indoors_division",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_BasePart_Indoors_Division_Split",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_BasePart_Indoors.xml"
+      }
+    },
+    "BasePart_Indoors_Leaf": {
+      "defName": "BasePart_Indoors_Leaf",
+      "symbol": "basePart_indoors_leaf",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_BasePart_Indoors_Leaf_Barracks",
+          "minRectSize": [
+            3,
+            3
+          ],
+          "selectionWeight": 1.25
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Indoors_Leaf_WorshippedTerminal",
+          "minRectSize": [
+            5,
+            7
+          ],
+          "selectionWeight": 1.25
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Indoors_Leaf_Brewery",
+          "minRectSize": [
+            4,
+            4
+          ],
+          "selectionWeight": 0.75
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Indoors_Leaf_DiningRoom",
+          "minRectSize": [
+            5,
+            5
+          ],
+          "selectionWeight": 1.25
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Indoors_Leaf_BatteryRoom",
+          "minRectSize": [
+            4,
+            4
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_BasePart_Indoors.xml"
+      }
+    },
+    "BasePart_Outdoors": {
+      "defName": "BasePart_Outdoors",
+      "symbol": "basePart_outdoors",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_BasePart_Outdoors.xml"
+      }
+    },
+    "BasePart_Outdoors_Division": {
+      "defName": "BasePart_Outdoors_Division",
+      "symbol": "basePart_outdoors_division",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_Division_Grid",
+          "minRectSize": [
+            12,
+            12
+          ]
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_Division_Split",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_BasePart_Outdoors.xml"
+      }
+    },
+    "BasePart_Outdoors_Leaf": {
+      "defName": "BasePart_Outdoors_Leaf",
+      "symbol": "basePart_outdoors_leaf",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_Leaf_Empty",
+          "selectionWeight": 0.01
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_Leaf_Farm",
+          "selectionWeight": 0.65
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_Leaf_PowerPlant",
+          "selectionWeight": 0.3
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_Leaf_Building",
+          "minRectSize": [
+            4,
+            4
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_BasePart_Outdoors.xml"
+      }
+    },
+    "BasePart_Outdoors_LeafDecorated": {
+      "defName": "BasePart_Outdoors_LeafDecorated",
+      "symbol": "basePart_outdoors_leafDecorated",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_LeafDecorated_EdgeStreet",
+          "minRectSize": [
+            3,
+            3
+          ]
+        },
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_LeafDecorated_RandomInnerRect",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_BasePart_Outdoors.xml"
+      }
+    },
+    "BasePart_Outdoors_LeafPossiblyDecorated": {
+      "defName": "BasePart_Outdoors_LeafPossiblyDecorated",
+      "symbol": "basePart_outdoors_leafPossiblyDecorated",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_BasePart_Outdoors_LeafPossiblyDecorated"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_BasePart_Outdoors.xml"
+      }
+    },
+    "BatteryRoom": {
+      "defName": "BatteryRoom",
+      "symbol": "batteryRoom",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_GenericRoom",
+          "minRectSize": [
+            4,
+            4
+          ],
+          "interior": "interior_batteryRoom"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Bed": {
+      "defName": "Bed",
+      "symbol": "bed",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Bed"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "Brewery": {
+      "defName": "Brewery",
+      "symbol": "brewery",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_GenericRoom",
+          "minRectSize": [
+            4,
+            4
+          ],
+          "interior": "interior_brewery"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "ChargeBatteries": {
+      "defName": "ChargeBatteries",
+      "symbol": "chargeBatteries",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_ChargeBatteries"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Clear": {
+      "defName": "Clear",
+      "symbol": "clear",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Clear"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "ContainerEmptiedTrigger": {
+      "defName": "ContainerEmptiedTrigger",
+      "symbol": "containerEmptiedTrigger",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_TriggerContainerEmptied"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "CultivatedPlants": {
+      "defName": "CultivatedPlants",
+      "symbol": "cultivatedPlants",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_CultivatedPlants"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "DiningRoom": {
+      "defName": "DiningRoom",
+      "symbol": "diningRoom",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_GenericRoom",
+          "minRectSize": [
+            5,
+            5
+          ],
+          "interior": "interior_diningRoom"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Doors": {
+      "defName": "Doors",
+      "symbol": "doors",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Doors"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "EdgeDefense": {
+      "defName": "EdgeDefense",
+      "symbol": "edgeDefense",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EdgeDefense",
+          "minRectSize": [
+            2,
+            2
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "EdgeFloor": {
+      "defName": "EdgeFloor",
+      "symbol": "edgeFloor",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EdgeFloor"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "EdgeMannedMortar": {
+      "defName": "EdgeMannedMortar",
+      "symbol": "edgeMannedMortar",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EdgeMannedMortar",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "EdgeSandbags": {
+      "defName": "EdgeSandbags",
+      "symbol": "edgeSandbags",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EdgeSandbags"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "EdgeStreet": {
+      "defName": "EdgeStreet",
+      "symbol": "edgeStreet",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EdgeStreet"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "EdgeThing": {
+      "defName": "EdgeThing",
+      "symbol": "edgeThing",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EdgeThing"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "EdgeWalls": {
+      "defName": "EdgeWalls",
+      "symbol": "edgeWalls",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EdgeWalls"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "EmptyRoom": {
+      "defName": "EmptyRoom",
+      "symbol": "emptyRoom",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EmptyRoom",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "EmptyRoomRounded": {
+      "defName": "EmptyRoomRounded",
+      "symbol": "emptyRoomRounded",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EmptyRoomRounded",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "EnsureCanHoldRoof": {
+      "defName": "EnsureCanHoldRoof",
+      "symbol": "ensureCanHoldRoof",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EnsureCanHoldRoof",
+          "minRectSize": [
+            0,
+            0
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "EnsureCanReachMapEdge": {
+      "defName": "EnsureCanReachMapEdge",
+      "symbol": "ensureCanReachMapEdge",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_EnsureCanReachMapEdge",
+          "minRectSize": [
+            0,
+            0
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "ExtraDoor": {
+      "defName": "ExtraDoor",
+      "symbol": "extraDoor",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_ExtraDoor"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "Farm": {
+      "defName": "Farm",
+      "symbol": "farm",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Farm"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "FillWithBeds": {
+      "defName": "FillWithBeds",
+      "symbol": "fillWithBeds",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_FillWithBeds"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "FillWithThings": {
+      "defName": "FillWithThings",
+      "symbol": "fillWithThings",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_FillWithThings"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Filth": {
+      "defName": "Filth",
+      "symbol": "filth",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Filth"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "FirefoamPopper": {
+      "defName": "FirefoamPopper",
+      "symbol": "firefoamPopper",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_FirefoamPopper"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "FloorFill": {
+      "defName": "FloorFill",
+      "symbol": "floor",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_FloorFill"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "Hives": {
+      "defName": "Hives",
+      "symbol": "hives",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Hives",
+          "minRectSize": [
+            2,
+            2
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "IndoorLighting": {
+      "defName": "IndoorLighting",
+      "symbol": "indoorLighting",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_IndoorLighting"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "InnerStockpile": {
+      "defName": "InnerStockpile",
+      "symbol": "innerStockpile",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_InnerStockpile"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Interior_AncientTemple": {
+      "defName": "Interior_AncientTemple",
+      "symbol": "interior_ancientTemple",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Interior_AncientTemple",
+          "minRectSize": [
+            1,
+            1
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Interior.xml"
+      }
+    },
+    "Interior_Barracks": {
+      "defName": "Interior_Barracks",
+      "symbol": "interior_barracks",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Interior_Barracks"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Interior.xml"
+      }
+    },
+    "Interior_BatteryRoom": {
+      "defName": "Interior_BatteryRoom",
+      "symbol": "interior_batteryRoom",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Interior_BatteryRoom",
+          "minRectSize": [
+            2,
+            2
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Interior.xml"
+      }
+    },
+    "Interior_Brewery": {
+      "defName": "Interior_Brewery",
+      "symbol": "interior_brewery",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Interior_Brewery",
+          "minRectSize": [
+            2,
+            2
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Interior.xml"
+      }
+    },
+    "Interior_DiningRoom": {
+      "defName": "Interior_DiningRoom",
+      "symbol": "interior_diningRoom",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Interior_DiningRoom",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Interior.xml"
+      }
+    },
+    "Interior_PrisonCell": {
+      "defName": "Interior_PrisonCell",
+      "symbol": "interior_prisonCell",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Interior_PrisonCell"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Interior.xml"
+      }
+    },
+    "Interior_Storage": {
+      "defName": "Interior_Storage",
+      "symbol": "interior_storage",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Interior_Storage"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Interior.xml"
+      }
+    },
+    "Interior_WorshippedTerminal": {
+      "defName": "Interior_WorshippedTerminal",
+      "symbol": "interior_worshippedTerminal",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Interior_WorshippedTerminal",
+          "minRectSize": [
+            3,
+            5
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Interior.xml"
+      }
+    },
+    "LootScatter": {
+      "defName": "LootScatter",
+      "symbol": "lootScatter",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_LootScatter"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "MannedMortar": {
+      "defName": "MannedMortar",
+      "symbol": "mannedMortar",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_MannedMortar",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Message": {
+      "defName": "Message",
+      "symbol": "message",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Message"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "OpenDoorAction": {
+      "defName": "OpenDoorAction",
+      "symbol": "openDoorAction",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_OpenDoorAction"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "OutdoorLighting": {
+      "defName": "OutdoorLighting",
+      "symbol": "outdoorLighting",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_OutdoorLighting"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "OutdoorsCampfire": {
+      "defName": "OutdoorsCampfire",
+      "symbol": "outdoorsCampfire",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_OutdoorsCampfire"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "OutdoorsPath": {
+      "defName": "OutdoorsPath",
+      "symbol": "outdoorsPath",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_OutdoorsPath",
+          "minRectSize": [
+            10,
+            10
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_AncientComplex.xml"
+      }
+    },
+    "PawnGroup": {
+      "defName": "PawnGroup",
+      "symbol": "pawnGroup",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_PawnGroup"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "PlaceChairsNearTables": {
+      "defName": "PlaceChairsNearTables",
+      "symbol": "placeChairsNearTables",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_PlaceChairsNearTables"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "PrisonCell": {
+      "defName": "PrisonCell",
+      "symbol": "prisonCell",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_GenericRoom",
+          "minRectSize": [
+            3,
+            3
+          ],
+          "interior": "interior_prisonCell"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "PrisonerBed": {
+      "defName": "PrisonerBed",
+      "symbol": "prisonerBed",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_PrisonerBed"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "RandomMechanoidGroup": {
+      "defName": "RandomMechanoidGroup",
+      "symbol": "randomMechanoidGroup",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_RandomMechanoidGroup"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "RandomlyPlaceMealsOnTables": {
+      "defName": "RandomlyPlaceMealsOnTables",
+      "symbol": "randomlyPlaceMealsOnTables",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_RandomlyPlaceMealsOnTables"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "RectTrigger": {
+      "defName": "RectTrigger",
+      "symbol": "rectTrigger",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_TriggerRect",
+          "minRectSize": [
+            3,
+            3
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "Refuel": {
+      "defName": "Refuel",
+      "symbol": "refuel",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Refuel"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "RemoveDangerousTerrain": {
+      "defName": "RemoveDangerousTerrain",
+      "symbol": "removeDangerousTerrain",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_RemoveDangerousTerrain"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "Roof": {
+      "defName": "Roof",
+      "symbol": "roof",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Roof"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "Settlement": {
+      "defName": "Settlement",
+      "symbol": "settlement",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Settlement",
+          "minRectSize": [
+            12,
+            12
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Ship_Core": {
+      "defName": "Ship_Core",
+      "symbol": "ship_core",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Ship_Core"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Ship.xml"
+      }
+    },
+    "Ship_Populate": {
+      "defName": "Ship_Populate",
+      "symbol": "ship_populate",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Ship_Populate"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Ship.xml"
+      }
+    },
+    "Ship_Pregen": {
+      "defName": "Ship_Pregen",
+      "symbol": "ship_pregen",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Ship_Pregen"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Ship.xml"
+      }
+    },
+    "Ship_Spine": {
+      "defName": "Ship_Spine",
+      "symbol": "ship_spine",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Ship_Spine"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Ship.xml"
+      }
+    },
+    "SinglePawn": {
+      "defName": "SinglePawn",
+      "symbol": "pawn",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_SinglePawn"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "SingleThing": {
+      "defName": "SingleThing",
+      "symbol": "thing",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_SingleThing"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "SleepingMechanoids": {
+      "defName": "SleepingMechanoids",
+      "symbol": "sleepingMechanoids",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_SleepingMechanoids"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "SoundOneShotAction": {
+      "defName": "SoundOneShotAction",
+      "symbol": "soundOneShotAction",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_SoundOneShotAction"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "Stockpile": {
+      "defName": "Stockpile",
+      "symbol": "stockpile",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Stockpile"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Storage": {
+      "defName": "Storage",
+      "symbol": "storage",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_GenericRoom",
+          "minRectSize": [
+            3,
+            3
+          ],
+          "interior": "interior_storage"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "Street": {
+      "defName": "Street",
+      "symbol": "street",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_Street"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "TerrorBuildings": {
+      "defName": "TerrorBuildings",
+      "symbol": "terrorBuildings",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_TerrorBuildings",
+          "minRectSize": [
+            5,
+            5
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    },
+    "ThingSet": {
+      "defName": "ThingSet",
+      "symbol": "thingSet",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_ThingSet"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "UnfoggedTrigger": {
+      "defName": "UnfoggedTrigger",
+      "symbol": "unfoggedTrigger",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_TriggerUnfogged"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Basic.xml"
+      }
+    },
+    "WorshippedTerminal": {
+      "defName": "WorshippedTerminal",
+      "symbol": "worshippedTerminal",
+      "resolvers": [
+        {
+          "_class": "SymbolResolver_GenericRoom",
+          "minRectSize": [
+            5,
+            7
+          ],
+          "interior": "interior_worshippedTerminal"
+        }
+      ],
+      "_meta": {
+        "defType": "RuleDef",
+        "sourceFile": "Defs/RuleDefs/Rules_Complex.xml"
+      }
+    }
+  }
+}

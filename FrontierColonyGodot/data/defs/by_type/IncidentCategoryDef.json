@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "def_type": "IncidentCategoryDef",
+  "count": 13,
+  "defs": {
+    "AllyAssistance": {
+      "defName": "AllyAssistance",
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "DeepDrillInfestation": {
+      "defName": "DeepDrillInfestation",
+      "needsParmsPoints": true,
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "DiseaseAnimal": {
+      "defName": "DiseaseAnimal",
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "DiseaseHuman": {
+      "defName": "DiseaseHuman",
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "EndGame_ShipEscape": {
+      "defName": "EndGame_ShipEscape",
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "FactionArrival": {
+      "defName": "FactionArrival",
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "GiveQuest": {
+      "defName": "GiveQuest",
+      "needsParmsPoints": true,
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "Misc": {
+      "defName": "Misc",
+      "needsParmsPoints": true,
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "OrbitalVisitor": {
+      "defName": "OrbitalVisitor",
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "ShipChunkDrop": {
+      "defName": "ShipChunkDrop",
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "Special": {
+      "defName": "Special",
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "ThreatBig": {
+      "defName": "ThreatBig",
+      "needsParmsPoints": true,
+      "tale": "MajorThreat",
+      "canUseAnomalyChance": true,
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    },
+    "ThreatSmall": {
+      "defName": "ThreatSmall",
+      "needsParmsPoints": true,
+      "canUseAnomalyChance": true,
+      "_meta": {
+        "defType": "IncidentCategoryDef",
+        "sourceFile": "Defs/Misc/IncidentCategoryDefs/IncidentCategoryDefs.xml"
+      }
+    }
+  }
+}

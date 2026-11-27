@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "def_type": "BodyPartGroupDef",
+  "count": 30,
+  "defs": {
+    "Arms": {
+      "defName": "Arms",
+      "label": "arms",
+      "listOrder": 90,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Beak": {
+      "defName": "Beak",
+      "label": "beak",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Eyes": {
+      "defName": "Eyes",
+      "label": "eyes",
+      "listOrder": 198,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Feet": {
+      "defName": "Feet",
+      "label": "feet",
+      "listOrder": 9,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "FrontLeftClaws": {
+      "defName": "FrontLeftClaws",
+      "label": "front left claws",
+      "labelShort": "claws",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "FrontLeftLeg": {
+      "defName": "FrontLeftLeg",
+      "label": "front left leg",
+      "labelShort": "leg",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "FrontLeftPaw": {
+      "defName": "FrontLeftPaw",
+      "label": "front left paw",
+      "labelShort": "paw",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "FrontRightClaws": {
+      "defName": "FrontRightClaws",
+      "label": "front right claws",
+      "labelShort": "claws",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "FrontRightLeg": {
+      "defName": "FrontRightLeg",
+      "label": "front right leg",
+      "labelShort": "leg",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "FrontRightPaw": {
+      "defName": "FrontRightPaw",
+      "label": "front right paw",
+      "labelShort": "paw",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "FullHead": {
+      "defName": "FullHead",
+      "label": "full head",
+      "listOrder": 199,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Hands": {
+      "defName": "Hands",
+      "label": "hands",
+      "listOrder": 80,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "HeadAttackTool": {
+      "defName": "HeadAttackTool",
+      "label": "head",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "HeadClaw": {
+      "defName": "HeadClaw",
+      "label": "claw",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "HornAttackTool": {
+      "defName": "HornAttackTool",
+      "label": "horn",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "LeftBlade": {
+      "defName": "LeftBlade",
+      "label": "left blade",
+      "labelShort": "blade",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "LeftHand": {
+      "defName": "LeftHand",
+      "label": "left fist",
+      "labelShort": "fist",
+      "listOrder": 79,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Legs": {
+      "defName": "Legs",
+      "label": "legs",
+      "listOrder": 10,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "MiddleFingers": {
+      "defName": "MiddleFingers",
+      "label": "middle finger",
+      "labelShort": "finger",
+      "listOrder": 77,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Mouth": {
+      "defName": "Mouth",
+      "label": "mouth",
+      "listOrder": 196,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Neck": {
+      "defName": "Neck",
+      "label": "neck",
+      "listOrder": 180,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "RightBlade": {
+      "defName": "RightBlade",
+      "label": "right blade",
+      "labelShort": "blade",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "RightHand": {
+      "defName": "RightHand",
+      "label": "right fist",
+      "labelShort": "fist",
+      "listOrder": 78,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Shoulders": {
+      "defName": "Shoulders",
+      "label": "shoulders",
+      "listOrder": 85,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Teeth": {
+      "defName": "Teeth",
+      "label": "teeth",
+      "listOrder": 197,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Torso": {
+      "defName": "Torso",
+      "label": "torso",
+      "listOrder": 100,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "TurtleBeakAttackTool": {
+      "defName": "TurtleBeakAttackTool",
+      "label": "beak",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "TuskAttackTool": {
+      "defName": "TuskAttackTool",
+      "label": "tusks",
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "UpperHead": {
+      "defName": "UpperHead",
+      "label": "upper head",
+      "listOrder": 200,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    },
+    "Waist": {
+      "defName": "Waist",
+      "label": "utility slot",
+      "listOrder": 50,
+      "_meta": {
+        "defType": "BodyPartGroupDef",
+        "sourceFile": "Defs/Bodies/BodyPartGroups.xml"
+      }
+    }
+  }
+}

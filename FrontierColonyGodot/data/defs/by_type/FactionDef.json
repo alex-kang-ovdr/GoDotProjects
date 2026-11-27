@@ -1,0 +1,1911 @@
+{
+  "schema_version": 1,
+  "def_type": "FactionDef",
+  "count": 12,
+  "defs": {
+    "Ancients": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "Ancient soldiers are attacking.",
+      "pawnSingular": "ancient",
+      "pawnsPlural": "ancients",
+      "categoryTag": "Ancient",
+      "requiredCountAtGameStart": 1,
+      "maxConfigurableAtWorldCreation": 1,
+      "configurationListOrderPriority": 2000,
+      "displayInFactionSelection": false,
+      "fixedName": "Ancients",
+      "canGenerateQuestSites": false,
+      "factionIconPath": "World/WorldObjects/Expanding/Sites/DownedRefugee",
+      "techLevel": "Spacer",
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Offworld"
+          ]
+        }
+      ],
+      "hidden": true,
+      "rescueesCanJoin": true,
+      "autoFlee": false,
+      "apparelStuffFilter": {
+        "thingDefs": [
+          "Synthread",
+          "Hyperweave",
+          "Plasteel"
+        ]
+      },
+      "allowedMemes": null,
+      "requiredMemes": null,
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            100,
+            100
+          ],
+          [
+            10000,
+            10000
+          ]
+        ]
+      },
+      "raidsForbidden": true,
+      "raidCommonalityFromPointsCurve": {
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "commonality": 100,
+          "options": {
+            "AncientSoldier": 1
+          }
+        }
+      ],
+      "defName": "Ancients",
+      "label": "neutral ancients",
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Hidden.xml",
+        "parentChain": [
+          "FactionBase",
+          "AncientsBase"
+        ]
+      }
+    },
+    "AncientsHostile": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "Ancient soldiers are attacking.",
+      "pawnSingular": "ancient",
+      "pawnsPlural": "ancients",
+      "categoryTag": "Ancient",
+      "requiredCountAtGameStart": 1,
+      "maxConfigurableAtWorldCreation": 1,
+      "configurationListOrderPriority": 2000,
+      "displayInFactionSelection": false,
+      "fixedName": "Ancients",
+      "canGenerateQuestSites": false,
+      "factionIconPath": "World/WorldObjects/Expanding/Sites/DownedRefugee",
+      "techLevel": "Spacer",
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Offworld"
+          ]
+        }
+      ],
+      "hidden": true,
+      "rescueesCanJoin": true,
+      "autoFlee": false,
+      "apparelStuffFilter": {
+        "thingDefs": [
+          "Synthread",
+          "Hyperweave",
+          "Plasteel"
+        ]
+      },
+      "allowedMemes": null,
+      "requiredMemes": null,
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            100,
+            100
+          ],
+          [
+            10000,
+            10000
+          ]
+        ]
+      },
+      "raidsForbidden": true,
+      "raidCommonalityFromPointsCurve": {
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "commonality": 100,
+          "options": {
+            "AncientSoldier": 1
+          }
+        }
+      ],
+      "defName": "AncientsHostile",
+      "label": "hostile ancients",
+      "permanentEnemy": true,
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Hidden.xml",
+        "parentChain": [
+          "FactionBase",
+          "AncientsBase"
+        ]
+      }
+    },
+    "Insect": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "defName": "Insect",
+      "label": "insect geneline",
+      "description": "These giant insect-like creatures live underground and burrow up to attack when attracted by noise or pheromone signals. Originally from the planet Sorne, interstellar entrepreneurs managed to capture, genetically-modify, and vat-grow the insect colonies for use as weapons. It's not clear who placed Sorne insects on this planet, but they are here and as dangerous as ever.",
+      "pawnSingular": "insect",
+      "pawnsPlural": "insects",
+      "requiredCountAtGameStart": 1,
+      "fixedName": "Sorne Geneline",
+      "factionIconPath": "World/WorldObjects/Expanding/Insects",
+      "colorSpectrum": [
+        [
+          0.44,
+          0.41,
+          0.32
+        ],
+        [
+          0.61,
+          0.58,
+          0.49
+        ],
+        [
+          0.6,
+          0.49,
+          0.36
+        ]
+      ],
+      "raidCommonalityFromPointsCurve": {
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            100,
+            100
+          ],
+          [
+            10000,
+            10000
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "commonality": 1,
+          "options": {
+            "Spelopede": 2,
+            "Megascarab": 2,
+            "Megaspider": 1
+          }
+        }
+      ],
+      "humanlikeFaction": false,
+      "hidden": true,
+      "autoFlee": false,
+      "canUseAvoidGrid": false,
+      "techLevel": "Animal",
+      "animalsFleeDanger": false,
+      "permanentEnemyToEveryoneExcept": null,
+      "settlementTexturePath": "World/WorldObjects/DefaultSettlement",
+      "allowedArrivalTemperatureRange": {
+        "min": 0,
+        "max": 45
+      },
+      "maxConfigurableAtWorldCreation": 1,
+      "configurationListOrderPriority": 1000,
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Hidden.xml",
+        "parentChain": [
+          "FactionBase"
+        ]
+      }
+    },
+    "Mechanoid": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ],
+          [
+            35,
+            8
+          ],
+          [
+            100,
+            60
+          ],
+          [
+            1000,
+            250
+          ],
+          [
+            2000,
+            400
+          ],
+          [
+            4000,
+            500
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "defName": "Mechanoid",
+      "label": "mechanoid hive",
+      "description": "Killer machines of unknown origin. Hidden in ancient structures, under mounds of dust, or at the bottom of the ocean, mechanoids can self-maintain for thousands of years. This group of mechs seems to be unified in purpose, but not well-coordinated in action. While local scholars believe they're autonomous weapons left over from an ancient war, tribal legends describe them as the demonic servants of a sleeping god.",
+      "pawnSingular": "mechanoid",
+      "pawnsPlural": "mechanoids",
+      "requiredCountAtGameStart": 1,
+      "factionNameMaker": "NamerFactionMechanoid",
+      "factionIconPath": "World/WorldObjects/Expanding/Mechanoids",
+      "canStageAttacks": true,
+      "arrivalLayerWhitelist": [
+        "Surface"
+      ],
+      "colorSpectrum": [
+        [
+          0.78,
+          0.79,
+          0.71
+        ]
+      ],
+      "raidCommonalityFromPointsCurve": {
+        "points": [
+          [
+            300,
+            0
+          ],
+          [
+            700,
+            1
+          ],
+          [
+            1400,
+            1.8
+          ],
+          [
+            2800,
+            2.2
+          ],
+          [
+            4000,
+            2.6
+          ]
+        ]
+      },
+      "raidLootMaker": "MechanoidRaidLootMaker",
+      "humanlikeFaction": false,
+      "hidden": true,
+      "autoFlee": false,
+      "canUseAvoidGrid": false,
+      "techLevel": "Ultra",
+      "earliestRaidDays": 45,
+      "permanentEnemy": true,
+      "hostileToFactionlessHumanlikes": true,
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            400,
+            200
+          ],
+          [
+            900,
+            300
+          ],
+          [
+            100000,
+            10000
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "commonality": 100,
+          "options": {
+            "Mech_Scyther": 10,
+            "Mech_Pikeman": 10,
+            "Mech_Lancer": 10,
+            "Mech_CentipedeBlaster": 10
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 80,
+          "options": {
+            "Mech_Pikeman": 10,
+            "Mech_Lancer": 10
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 70,
+          "options": {
+            "Mech_Scyther": 10
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 30,
+          "options": {
+            "Mech_CentipedeBlaster": 10,
+            "Mech_CentipedeGunner": 5,
+            "Mech_CentipedeBurner": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 1,
+          "options": {
+            "Mech_Pikeman": 10,
+            "Mech_Scyther": 10,
+            "Mech_Lancer": 10,
+            "Mech_CentipedeBlaster": 10,
+            "Mech_Termite_Breach": 1
+          }
+        }
+      ],
+      "settlementTexturePath": "World/WorldObjects/DefaultSettlement",
+      "allowedArrivalTemperatureRange": {
+        "min": -100,
+        "max": 200
+      },
+      "maxConfigurableAtWorldCreation": 1,
+      "configurationListOrderPriority": 900,
+      "dropPodActive": "ActiveDropPodMechanoid",
+      "dropPodIncoming": "DropPodIncomingMechanoidRapid",
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Hidden.xml",
+        "parentChain": [
+          "FactionBase"
+        ]
+      }
+    },
+    "OutlanderCivil": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "pawnSingular": "outlander",
+      "pawnsPlural": "outlanders",
+      "categoryTag": "Outlander",
+      "listOrderPriority": 30,
+      "settlementGenerationWeight": 1,
+      "requiredCountAtGameStart": 1,
+      "canSiege": true,
+      "canStageAttacks": true,
+      "leaderTitle": "prime councilor",
+      "factionIconPath": "World/WorldObjects/Expanding/Town",
+      "techLevel": "Industrial",
+      "factionNameMaker": "NamerFactionOutlander",
+      "settlementNameMaker": "NamerSettlementOutlander",
+      "allowedCultures": [
+        "Rustican"
+      ],
+      "disallowedMemes": null,
+      "structureMemeWeights": null,
+      "xenotypeSet": {
+        "xenotypeChances": null
+      },
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Outlander"
+          ],
+          "commonality": 0.95
+        },
+        {
+          "categories": [
+            "Offworld"
+          ],
+          "commonality": 0.05
+        }
+      ],
+      "caravanTraderKinds": [
+        "Caravan_Outlander_BulkGoods",
+        "Caravan_Outlander_CombatSupplier",
+        "Caravan_Outlander_Exotic",
+        "Caravan_Outlander_PirateMerchant"
+      ],
+      "visitorTraderKinds": [
+        "Visitor_Outlander_Standard"
+      ],
+      "baseTraderKinds": [
+        "Base_Outlander_Standard"
+      ],
+      "allowedArrivalTemperatureRange": {
+        "min": -40,
+        "max": 45
+      },
+      "raidLootMaker": "OutlanderRaidLootMaker",
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            0,
+            35
+          ],
+          [
+            70,
+            50
+          ],
+          [
+            700,
+            100
+          ],
+          [
+            1300,
+            150
+          ],
+          [
+            100000,
+            10000
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "options": {
+            "Villager": 5,
+            "Town_Guard": 10,
+            "Grenadier_Destructive": 1.5,
+            "Mercenary_Slasher": 7,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Elite": 10,
+            "Town_Councilman": 10
+          }
+        },
+        {
+          "kindDef": "Peaceful",
+          "options": {
+            "Villager": 20,
+            "Town_Guard": 10,
+            "Town_Councilman": 10
+          }
+        },
+        {
+          "kindDef": "Trader",
+          "traders": {
+            "Town_Trader": 1
+          },
+          "carriers": {
+            "Muffalo": 6,
+            "Dromedary": 5,
+            "Alpaca": 2,
+            "Elephant": 1
+          },
+          "guards": {
+            "Villager": 3,
+            "Town_Guard": 10,
+            "Grenadier_Destructive": 1.5,
+            "Mercenary_Slasher": 7,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Elite": 10
+          }
+        },
+        {
+          "kindDef": "Settlement",
+          "options": {
+            "Villager": 10,
+            "Town_Guard": 10,
+            "Grenadier_Destructive": 1.5,
+            "Mercenary_Slasher": 7,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Elite": 10,
+            "Town_Councilman": 10
+          }
+        }
+      ],
+      "settlementTexturePath": "World/WorldObjects/DefaultSettlement",
+      "defName": "OutlanderCivil",
+      "label": "civil outlander union",
+      "description": "These people have lived here for decades or centuries, and have lost most of the technology that brought them to this world. They usually work with simple machinery and defend themselves with advanced gunpowder weapons.\\n\\nThey are concerned with the practical matters of trade, trust, and survival.\\n\\nThis particular group holds civil behavior in high regard.",
+      "colorSpectrum": [
+        [
+          0.35,
+          0.3,
+          0.6
+        ],
+        [
+          0.45,
+          0.4,
+          0.9
+        ]
+      ],
+      "classicIdeo": true,
+      "maxConfigurableAtWorldCreation": 9999,
+      "configurationListOrderPriority": 10,
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml",
+        "parentChain": [
+          "FactionBase",
+          "OutlanderFactionBase"
+        ]
+      }
+    },
+    "OutlanderRough": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "pawnSingular": "outlander",
+      "pawnsPlural": "outlanders",
+      "categoryTag": "Outlander",
+      "listOrderPriority": 30,
+      "settlementGenerationWeight": 1,
+      "requiredCountAtGameStart": 1,
+      "canSiege": true,
+      "canStageAttacks": true,
+      "leaderTitle": "prime councilor",
+      "factionIconPath": "World/WorldObjects/Expanding/TownRough",
+      "techLevel": "Industrial",
+      "factionNameMaker": "NamerFactionOutlander",
+      "settlementNameMaker": "NamerSettlementOutlander",
+      "allowedCultures": [
+        "Rustican"
+      ],
+      "disallowedMemes": null,
+      "structureMemeWeights": null,
+      "xenotypeSet": {
+        "xenotypeChances": null
+      },
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Outlander"
+          ],
+          "commonality": 0.95
+        },
+        {
+          "categories": [
+            "Offworld"
+          ],
+          "commonality": 0.05
+        }
+      ],
+      "caravanTraderKinds": [
+        "Caravan_Outlander_BulkGoods",
+        "Caravan_Outlander_CombatSupplier",
+        "Caravan_Outlander_Exotic",
+        "Caravan_Outlander_PirateMerchant"
+      ],
+      "visitorTraderKinds": [
+        "Visitor_Outlander_Standard"
+      ],
+      "baseTraderKinds": [
+        "Base_Outlander_Standard"
+      ],
+      "allowedArrivalTemperatureRange": {
+        "min": -40,
+        "max": 45
+      },
+      "raidLootMaker": "OutlanderRaidLootMaker",
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            0,
+            35
+          ],
+          [
+            70,
+            50
+          ],
+          [
+            700,
+            100
+          ],
+          [
+            1300,
+            150
+          ],
+          [
+            100000,
+            10000
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "options": {
+            "Villager": 5,
+            "Town_Guard": 10,
+            "Grenadier_Destructive": 1.5,
+            "Mercenary_Slasher": 7,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Elite": 10,
+            "Town_Councilman": 10
+          }
+        },
+        {
+          "kindDef": "Peaceful",
+          "options": {
+            "Villager": 20,
+            "Town_Guard": 10,
+            "Town_Councilman": 10
+          }
+        },
+        {
+          "kindDef": "Trader",
+          "traders": {
+            "Town_Trader": 1
+          },
+          "carriers": {
+            "Muffalo": 6,
+            "Dromedary": 5,
+            "Alpaca": 2,
+            "Elephant": 1
+          },
+          "guards": {
+            "Villager": 3,
+            "Town_Guard": 10,
+            "Grenadier_Destructive": 1.5,
+            "Mercenary_Slasher": 7,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Elite": 10
+          }
+        },
+        {
+          "kindDef": "Settlement",
+          "options": {
+            "Villager": 10,
+            "Town_Guard": 10,
+            "Grenadier_Destructive": 1.5,
+            "Mercenary_Slasher": 7,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Elite": 10,
+            "Town_Councilman": 10
+          }
+        }
+      ],
+      "settlementTexturePath": "World/WorldObjects/DefaultSettlement",
+      "colorSpectrum": [
+        [
+          0,
+          0.4,
+          0.94
+        ],
+        [
+          0.64,
+          0.8,
+          1
+        ]
+      ],
+      "naturalEnemy": true,
+      "requiredMemes": null,
+      "maxConfigurableAtWorldCreation": 9999,
+      "configurationListOrderPriority": 20,
+      "defName": "OutlanderRough",
+      "label": "rough outlander union",
+      "description": "These people have lived here for decades or centuries, and have lost most of the technology that brought them to this world. They usually work with simple machinery and defend themselves with advanced gunpowder weapons.\\n\\nThey are concerned with the practical matters of trade, trust, and survival.\\n\\nThis particular group has a streak of barbarity in them.",
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml",
+        "parentChain": [
+          "FactionBase",
+          "OutlanderFactionBase",
+          "OutlanderRoughBase"
+        ]
+      }
+    },
+    "Pirate": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "defName": "Pirate",
+      "label": "pirate gang",
+      "description": "A loose confederation of pirate gangs who've agreed to mostly fight outsiders instead of fighting each other.\\n\\nPirates don't sow, they don't build, and they rarely trade. Driven by a blood-and-honor culture that values personal strength and ruthlessness, they enrich themselves by raiding and robbing their more productive neighbors.\\n\\nTheir technology level depends mostly on who they've managed to steal from recently. Mostly they carry gunpowder weapons, though some prefer to stab victims at close range.",
+      "pawnSingular": "pirate",
+      "pawnsPlural": "pirates",
+      "listOrderPriority": 10,
+      "settlementGenerationWeight": 1,
+      "requiredCountAtGameStart": 1,
+      "canSiege": true,
+      "canStageAttacks": true,
+      "leaderTitle": "boss",
+      "factionIconPath": "World/WorldObjects/Expanding/PirateOutpost",
+      "factionNameMaker": "NamerFactionPirate",
+      "settlementNameMaker": "NamerSettlementPirate",
+      "colorSpectrum": [
+        [
+          0.78,
+          0,
+          0.27
+        ],
+        [
+          1,
+          0.74,
+          0.83
+        ]
+      ],
+      "permanentEnemy": true,
+      "techLevel": "Spacer",
+      "allowedCultures": [
+        "Kriminul"
+      ],
+      "requiredMemes": null,
+      "allowedMemes": null,
+      "structureMemeWeights": null,
+      "xenotypeSet": {
+        "xenotypeChances": null
+      },
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Pirate"
+          ]
+        }
+      ],
+      "allowedArrivalTemperatureRange": {
+        "min": -40,
+        "max": 45
+      },
+      "raidLootMaker": "PirateRaidLootMaker",
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            0,
+            35
+          ],
+          [
+            70,
+            50
+          ],
+          [
+            700,
+            100
+          ],
+          [
+            1300,
+            150
+          ],
+          [
+            100000,
+            10000
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "commonality": 100,
+          "options": {
+            "Drifter": 10,
+            "Thrasher": 3,
+            "Scavenger": 10,
+            "Pirate": 10,
+            "Grenadier_EMP": 0.25,
+            "Grenadier_Smoke": 0.25,
+            "Grenadier_Destructive": 2,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Heavy": 6,
+            "Mercenary_Slasher": 3,
+            "Mercenary_Sniper": 7,
+            "Mercenary_Elite": 10,
+            "PirateBoss": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 30,
+          "disallowedStrategies": [
+            "Siege"
+          ],
+          "options": {
+            "Thrasher": 10,
+            "Mercenary_Slasher": 10,
+            "PirateBoss": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 20,
+          "options": {
+            "Scavenger": 10,
+            "Pirate": 10,
+            "Grenadier_EMP": 0.25,
+            "Grenadier_Smoke": 0.25,
+            "Grenadier_Destructive": 2,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Heavy": 6,
+            "Mercenary_Sniper": 7,
+            "Mercenary_Elite": 10,
+            "PirateBoss": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 15,
+          "disallowedStrategies": [
+            "Siege"
+          ],
+          "options": {
+            "Grenadier_EMP": 0.5,
+            "Grenadier_Smoke": 0.5,
+            "Grenadier_Destructive": 10,
+            "Mercenary_Gunner": 1,
+            "Mercenary_Heavy": 10,
+            "Mercenary_Elite": 1,
+            "PirateBoss": 1
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 10,
+          "options": {
+            "Mercenary_Sniper": 10
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 2.5,
+          "maxTotalPoints": 1000,
+          "options": {
+            "Drifter": 10
+          }
+        },
+        {
+          "kindDef": "Settlement",
+          "options": {
+            "Thrasher": 3,
+            "Pirate": 10,
+            "Grenadier_Destructive": 2,
+            "Mercenary_Slasher": 3,
+            "Mercenary_Sniper": 10,
+            "Mercenary_Gunner": 10,
+            "Mercenary_Elite": 10,
+            "PirateBoss": 10
+          }
+        }
+      ],
+      "settlementTexturePath": "World/WorldObjects/DefaultSettlement",
+      "maxConfigurableAtWorldCreation": 9999,
+      "configurationListOrderPriority": 60,
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml",
+        "name": "PirateBandBase",
+        "parentChain": [
+          "FactionBase"
+        ]
+      }
+    },
+    "PlayerColony": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "settlementTexturePath": "World/WorldObjects/DefaultSettlement",
+      "playerInitialSettlementNameMaker": "NamerInitialSettlementColony",
+      "colorSpectrum": [
+        [
+          0,
+          0.737,
+          0.847
+        ]
+      ],
+      "defName": "PlayerColony",
+      "label": "New Arrivals",
+      "description": "A colony of recently-arrived off-worlders.",
+      "isPlayer": true,
+      "basicMemberKind": "Colonist",
+      "pawnSingular": "colonist",
+      "pawnsPlural": "colonists",
+      "techLevel": "Industrial",
+      "factionNameMaker": "NamerFactionOutlander",
+      "settlementNameMaker": "NamerSettlementOutlander",
+      "allowedCultures": [
+        "Astropolitan"
+      ],
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Offworld"
+          ]
+        }
+      ],
+      "factionIconPath": "World/WorldObjects/Expanding/Town",
+      "startingResearchTags": [
+        "ClassicStart"
+      ],
+      "startingTechprintsResearchTags": [
+        "ClassicStart",
+        "ClassicStartTechprints"
+      ],
+      "apparelStuffFilter": {
+        "thingDefs": [
+          "Synthread"
+        ]
+      },
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Player.xml",
+        "parentChain": [
+          "FactionBase",
+          "PlayerFactionBase"
+        ]
+      }
+    },
+    "PlayerTribe": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "settlementTexturePath": "World/WorldObjects/TribalSettlement",
+      "playerInitialSettlementNameMaker": "NamerInitialSettlementColony",
+      "colorSpectrum": [
+        [
+          0,
+          0.737,
+          0.847
+        ]
+      ],
+      "defName": "PlayerTribe",
+      "label": "New Tribe",
+      "description": "A small tribe.",
+      "isPlayer": true,
+      "categoryTag": "Tribal",
+      "pawnSingular": "tribesman",
+      "pawnsPlural": "tribespeople",
+      "basicMemberKind": "Tribesperson",
+      "techLevel": "Neolithic",
+      "factionNameMaker": "NamerFactionTribal",
+      "settlementNameMaker": "NamerSettlementTribal",
+      "allowedCultures": [
+        "Corunan"
+      ],
+      "disallowedMemes": null,
+      "disallowedPrecepts": null,
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Tribal"
+          ]
+        }
+      ],
+      "factionIconPath": "World/WorldObjects/Expanding/Village",
+      "forageabilityFactor": 1.7,
+      "startingResearchTags": [
+        "TribalStart"
+      ],
+      "startingTechprintsResearchTags": [
+        "TribalStart",
+        "TribalStartTechprints"
+      ],
+      "apparelStuffFilter": {
+        "thingDefs": [
+          "Cloth"
+        ]
+      },
+      "recipePrerequisiteTags": [
+        "Tribal"
+      ],
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Player.xml",
+        "parentChain": [
+          "FactionBase",
+          "PlayerFactionBase"
+        ]
+      }
+    },
+    "TribeCivil": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "pawnSingular": "tribesman",
+      "pawnsPlural": "tribespeople",
+      "categoryTag": "Tribal",
+      "listOrderPriority": 20,
+      "settlementGenerationWeight": 1,
+      "requiredCountAtGameStart": 1,
+      "canStageAttacks": true,
+      "factionIconPath": "World/WorldObjects/Expanding/Village",
+      "techLevel": "Neolithic",
+      "factionNameMaker": "NamerFactionTribal",
+      "settlementNameMaker": "NamerSettlementTribal",
+      "allowedCultures": [
+        "Corunan"
+      ],
+      "disallowedMemes": null,
+      "disallowedPrecepts": null,
+      "structureMemeWeights": null,
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Tribal"
+          ]
+        }
+      ],
+      "leaderTitle": "chief",
+      "caravanTraderKinds": [
+        "Caravan_Neolithic_BulkGoods",
+        "Caravan_Neolithic_WarMerchant",
+        "Caravan_Neolithic_Slaver",
+        "Caravan_Neolithic_ShamanMerchant"
+      ],
+      "visitorTraderKinds": [
+        "Visitor_Neolithic_Standard"
+      ],
+      "baseTraderKinds": [
+        "Base_Neolithic_Standard"
+      ],
+      "allowedArrivalTemperatureRange": {
+        "min": -40,
+        "max": 45
+      },
+      "raidCommonalityFromPointsCurve": {
+        "points": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "raidLootMaker": "TribeRaidLootMaker",
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            0,
+            35
+          ],
+          [
+            70,
+            50
+          ],
+          [
+            800,
+            100
+          ],
+          [
+            1300,
+            150
+          ],
+          [
+            100000,
+            10000
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "commonality": 100,
+          "options": {
+            "Tribal_Penitent": 5,
+            "Tribal_Warrior": 5,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 60,
+          "options": {
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_ChiefRanged": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 60,
+          "options": {
+            "Tribal_Penitent": 10,
+            "Tribal_Warrior": 10,
+            "Tribal_Berserker": 10,
+            "Tribal_ChiefMelee": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 5,
+          "options": {
+            "Tribal_Breacher": 5,
+            "Tribal_Penitent": 5,
+            "Tribal_Warrior": 5,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Peaceful",
+          "options": {
+            "Tribal_Warrior": 20,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Trader",
+          "traders": {
+            "Tribal_Trader": 1
+          },
+          "carriers": {
+            "Muffalo": 6,
+            "Dromedary": 5,
+            "Alpaca": 2.5,
+            "Elephant": 2
+          },
+          "guards": {
+            "Tribal_Warrior": 7,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 7
+          }
+        },
+        {
+          "kindDef": "Settlement",
+          "options": {
+            "Tribal_Warrior": 7,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 7,
+            "Tribal_ChiefRanged": 10
+          }
+        },
+        {
+          "kindDef": "Settlement_RangedOnly",
+          "options": {
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_ChiefRanged": 10
+          }
+        }
+      ],
+      "settlementTexturePath": "World/WorldObjects/TribalSettlement",
+      "defName": "TribeCivil",
+      "label": "gentle tribe",
+      "description": "These people have been here a very long time. Maybe their ancestors crashed here a thousand years ago. Maybe they survived some cataclysm that destroyed a technological civilization here. In any case, the tribals are mostly nomadic people who live off the land using primitive tools and weapons.\\n\\nDespite their apparent technological weakness, the tribals can be dangerous enemies and valuable friends because of their skill with low-tech warfare, their numbers, and their hardiness.\\n\\nThis particular tribe pursues a gentle way of life where they can. They are quite open to trade and alliances, even with strange peoples.",
+      "colorSpectrum": [
+        [
+          0.85,
+          0.75,
+          0.37
+        ],
+        [
+          0.94,
+          0.61,
+          0.06
+        ]
+      ],
+      "maxConfigurableAtWorldCreation": 9999,
+      "configurationListOrderPriority": 30,
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml",
+        "parentChain": [
+          "FactionBase",
+          "TribeBase"
+        ]
+      }
+    },
+    "TribeRough": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "pawnSingular": "tribesman",
+      "pawnsPlural": "tribespeople",
+      "categoryTag": "Tribal",
+      "listOrderPriority": 20,
+      "settlementGenerationWeight": 1,
+      "requiredCountAtGameStart": 1,
+      "canStageAttacks": true,
+      "factionIconPath": "World/WorldObjects/Expanding/VillageRough",
+      "techLevel": "Neolithic",
+      "factionNameMaker": "NamerFactionTribal",
+      "settlementNameMaker": "NamerSettlementTribal",
+      "allowedCultures": [
+        "Corunan"
+      ],
+      "disallowedMemes": null,
+      "disallowedPrecepts": null,
+      "structureMemeWeights": null,
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Tribal"
+          ]
+        }
+      ],
+      "leaderTitle": "chief",
+      "caravanTraderKinds": [
+        "Caravan_Neolithic_BulkGoods",
+        "Caravan_Neolithic_WarMerchant",
+        "Caravan_Neolithic_Slaver",
+        "Caravan_Neolithic_ShamanMerchant"
+      ],
+      "visitorTraderKinds": [
+        "Visitor_Neolithic_Standard"
+      ],
+      "baseTraderKinds": [
+        "Base_Neolithic_Standard"
+      ],
+      "allowedArrivalTemperatureRange": {
+        "min": -40,
+        "max": 45
+      },
+      "raidCommonalityFromPointsCurve": {
+        "points": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "raidLootMaker": "TribeRaidLootMaker",
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            0,
+            35
+          ],
+          [
+            70,
+            50
+          ],
+          [
+            800,
+            100
+          ],
+          [
+            1300,
+            150
+          ],
+          [
+            100000,
+            10000
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "commonality": 100,
+          "options": {
+            "Tribal_Penitent": 5,
+            "Tribal_Warrior": 5,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 60,
+          "options": {
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_ChiefRanged": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 60,
+          "options": {
+            "Tribal_Penitent": 10,
+            "Tribal_Warrior": 10,
+            "Tribal_Berserker": 10,
+            "Tribal_ChiefMelee": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 5,
+          "options": {
+            "Tribal_Breacher": 5,
+            "Tribal_Penitent": 5,
+            "Tribal_Warrior": 5,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Peaceful",
+          "options": {
+            "Tribal_Warrior": 20,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Trader",
+          "traders": {
+            "Tribal_Trader": 1
+          },
+          "carriers": {
+            "Muffalo": 6,
+            "Dromedary": 5,
+            "Alpaca": 2.5,
+            "Elephant": 2
+          },
+          "guards": {
+            "Tribal_Warrior": 7,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 7
+          }
+        },
+        {
+          "kindDef": "Settlement",
+          "options": {
+            "Tribal_Warrior": 7,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 7,
+            "Tribal_ChiefRanged": 10
+          }
+        },
+        {
+          "kindDef": "Settlement_RangedOnly",
+          "options": {
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_ChiefRanged": 10
+          }
+        }
+      ],
+      "settlementTexturePath": "World/WorldObjects/TribalSettlement",
+      "naturalEnemy": true,
+      "colorSpectrum": [
+        [
+          0.03,
+          0.47,
+          0.16
+        ],
+        [
+          0.49,
+          0.96,
+          0.51
+        ]
+      ],
+      "maxConfigurableAtWorldCreation": 9999,
+      "configurationListOrderPriority": 40,
+      "defName": "TribeRough",
+      "label": "fierce tribe",
+      "description": "These people have been here a very long time. Maybe their ancestors crashed here a thousand years ago. Maybe they survived some cataclysm that destroyed a technological civilization here. In any case, the tribals are mostly nomadic people who live off the land using primitive tools and weapons.\\n\\nDespite their apparent technological weakness, the tribals can be dangerous enemies and valuable friends because of their skill with low-tech warfare, their numbers, and their hardiness.\\n\\nThis particular tribe values warlike dominance; it may be difficult to turn them into an ally.",
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml",
+        "parentChain": [
+          "FactionBase",
+          "TribeBase",
+          "TribeRoughBase"
+        ]
+      }
+    },
+    "TribeSavage": {
+      "raidLootValueFromPointsCurve": {
+        "points": [
+          [
+            35,
+            15
+          ],
+          [
+            100,
+            120
+          ],
+          [
+            1000,
+            500
+          ],
+          [
+            2000,
+            800
+          ],
+          [
+            4000,
+            1000
+          ]
+        ]
+      },
+      "messageDefendersAttacking": "{0} from {1} are attacking your {2}.",
+      "pawnSingular": "tribesman",
+      "pawnsPlural": "tribespeople",
+      "categoryTag": "Tribal",
+      "listOrderPriority": 20,
+      "settlementGenerationWeight": 1,
+      "requiredCountAtGameStart": 1,
+      "canStageAttacks": true,
+      "factionIconPath": "World/WorldObjects/Expanding/VillageSavage",
+      "techLevel": "Neolithic",
+      "factionNameMaker": "NamerFactionTribal",
+      "settlementNameMaker": "NamerSettlementTribal",
+      "allowedCultures": [
+        "Corunan"
+      ],
+      "disallowedMemes": null,
+      "disallowedPrecepts": null,
+      "structureMemeWeights": null,
+      "backstoryFilters": [
+        {
+          "categories": [
+            "Tribal"
+          ]
+        }
+      ],
+      "leaderTitle": "chief",
+      "caravanTraderKinds": [
+        "Caravan_Neolithic_BulkGoods",
+        "Caravan_Neolithic_WarMerchant",
+        "Caravan_Neolithic_Slaver",
+        "Caravan_Neolithic_ShamanMerchant"
+      ],
+      "visitorTraderKinds": [
+        "Visitor_Neolithic_Standard"
+      ],
+      "baseTraderKinds": [
+        "Base_Neolithic_Standard"
+      ],
+      "allowedArrivalTemperatureRange": {
+        "min": -40,
+        "max": 45
+      },
+      "raidCommonalityFromPointsCurve": {
+        "points": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "raidLootMaker": "TribeRaidLootMaker",
+      "maxPawnCostPerTotalPointsCurve": {
+        "points": [
+          [
+            0,
+            35
+          ],
+          [
+            70,
+            50
+          ],
+          [
+            800,
+            100
+          ],
+          [
+            1300,
+            150
+          ],
+          [
+            100000,
+            10000
+          ]
+        ]
+      },
+      "pawnGroupMakers": [
+        {
+          "kindDef": "Combat",
+          "commonality": 100,
+          "options": {
+            "Tribal_Penitent": 5,
+            "Tribal_Warrior": 5,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 60,
+          "options": {
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_ChiefRanged": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 60,
+          "options": {
+            "Tribal_Penitent": 10,
+            "Tribal_Warrior": 10,
+            "Tribal_Berserker": 10,
+            "Tribal_ChiefMelee": 5
+          }
+        },
+        {
+          "kindDef": "Combat",
+          "commonality": 5,
+          "options": {
+            "Tribal_Breacher": 5,
+            "Tribal_Penitent": 5,
+            "Tribal_Warrior": 5,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Peaceful",
+          "options": {
+            "Tribal_Warrior": 20,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 5,
+            "Tribal_ChiefRanged": 3,
+            "Tribal_ChiefMelee": 1.5
+          }
+        },
+        {
+          "kindDef": "Trader",
+          "traders": {
+            "Tribal_Trader": 1
+          },
+          "carriers": {
+            "Muffalo": 6,
+            "Dromedary": 5,
+            "Alpaca": 2.5,
+            "Elephant": 2
+          },
+          "guards": {
+            "Tribal_Warrior": 7,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 7
+          }
+        },
+        {
+          "kindDef": "Settlement",
+          "options": {
+            "Tribal_Warrior": 7,
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_Berserker": 7,
+            "Tribal_ChiefRanged": 10
+          }
+        },
+        {
+          "kindDef": "Settlement_RangedOnly",
+          "options": {
+            "Tribal_Archer": 10,
+            "Tribal_Hunter": 10,
+            "Tribal_HeavyArcher": 10,
+            "Tribal_ChiefRanged": 10
+          }
+        }
+      ],
+      "settlementTexturePath": "World/WorldObjects/TribalSettlement",
+      "permanentEnemy": true,
+      "requiredMemes": null,
+      "colorSpectrum": [
+        [
+          0.85,
+          0,
+          0
+        ],
+        [
+          0.85,
+          0.7,
+          0.7
+        ]
+      ],
+      "maxConfigurableAtWorldCreation": 9999,
+      "configurationListOrderPriority": 50,
+      "defName": "TribeSavage",
+      "label": "savage tribe",
+      "description": "These people have been here a very long time. Maybe their ancestors crashed here a thousand years ago. Maybe they survived some cataclysm that destroyed a technological civilization here. In any case, the tribals are mostly nomadic people who live off the land using primitive tools and weapons.\\n\\nDespite their apparent technological weakness, the tribals can be dangerous enemies because of their skill with low-tech warfare, their numbers, and their hardiness.\\n\\nThis particular tribe is driven by a blood-and-honor culture; you will not be able to ally with them!",
+      "_meta": {
+        "defType": "FactionDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml",
+        "parentChain": [
+          "FactionBase",
+          "TribeBase",
+          "TribeSavageBase"
+        ]
+      }
+    }
+  }
+}

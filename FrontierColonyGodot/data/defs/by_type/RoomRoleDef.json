@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "def_type": "RoomRoleDef",
+  "count": 15,
+  "defs": {
+    "Barn": {
+      "defName": "Barn",
+      "label": "barn",
+      "workerClass": "RoomRoleWorker_Barn",
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Barracks": {
+      "defName": "Barracks",
+      "label": "barracks",
+      "workerClass": "RoomRoleWorker_Barracks",
+      "avoidViewingArtIfUnowned": true,
+      "relatedStats": [
+        "Beauty",
+        "Cleanliness",
+        "Wealth",
+        "Space",
+        "Impressiveness"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Bedroom": {
+      "defName": "Bedroom",
+      "label": "bedroom",
+      "workerClass": "RoomRoleWorker_Bedroom",
+      "avoidViewingArtIfUnowned": true,
+      "relatedStats": [
+        "Beauty",
+        "Cleanliness",
+        "Wealth",
+        "Space",
+        "Impressiveness"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "DiningRoom": {
+      "defName": "DiningRoom",
+      "label": "dining room",
+      "workerClass": "RoomRoleWorker_DiningRoom",
+      "relatedStats": [
+        "Beauty",
+        "Cleanliness",
+        "Wealth",
+        "Space",
+        "Impressiveness"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Hospital": {
+      "defName": "Hospital",
+      "label": "hospital",
+      "workerClass": "RoomRoleWorker_Hospital",
+      "avoidViewingArtIfUnowned": true,
+      "relatedStats": [
+        "Beauty",
+        "Cleanliness",
+        "Space"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Kitchen": {
+      "defName": "Kitchen",
+      "label": "kitchen",
+      "workerClass": "RoomRoleWorker_Kitchen",
+      "relatedStats": [
+        "Cleanliness"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Laboratory": {
+      "defName": "Laboratory",
+      "label": "laboratory",
+      "workerClass": "RoomRoleWorker_Laboratory",
+      "relatedStats": [
+        "Cleanliness"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "None": {
+      "defName": "None",
+      "label": "none",
+      "workerClass": "RoomRoleWorker_None",
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "PrisonBarracks": {
+      "defName": "PrisonBarracks",
+      "label": "prison barracks",
+      "workerClass": "RoomRoleWorker_PrisonBarracks",
+      "avoidViewingArtIfUnowned": true,
+      "relatedStats": [
+        "Beauty",
+        "Cleanliness",
+        "Wealth",
+        "Space",
+        "Impressiveness"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "PrisonCell": {
+      "defName": "PrisonCell",
+      "label": "prison cell",
+      "workerClass": "RoomRoleWorker_PrisonCell",
+      "avoidViewingArtIfUnowned": true,
+      "relatedStats": [
+        "Beauty",
+        "Cleanliness",
+        "Wealth",
+        "Space",
+        "Impressiveness"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "RecRoom": {
+      "defName": "RecRoom",
+      "label": "rec room",
+      "workerClass": "RoomRoleWorker_RecRoom",
+      "relatedStats": [
+        "Beauty",
+        "Cleanliness",
+        "Wealth",
+        "Space",
+        "Impressiveness"
+      ],
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Room": {
+      "defName": "Room",
+      "label": "room",
+      "workerClass": "RoomRoleWorker_Room",
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Storeroom": {
+      "defName": "Storeroom",
+      "label": "storeroom",
+      "workerClass": "RoomRoleWorker_StoreRoom",
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Tomb": {
+      "defName": "Tomb",
+      "label": "tomb",
+      "workerClass": "RoomRoleWorker_Tomb",
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    },
+    "Workshop": {
+      "defName": "Workshop",
+      "label": "workshop",
+      "workerClass": "RoomRoleWorker_Workshop",
+      "_meta": {
+        "defType": "RoomRoleDef",
+        "sourceFile": "Defs/Rooms/RoomRoles.xml"
+      }
+    }
+  }
+}

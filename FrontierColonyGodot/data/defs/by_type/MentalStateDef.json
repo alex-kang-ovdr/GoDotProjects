@@ -1,0 +1,956 @@
+{
+  "schema_version": 1,
+  "def_type": "MentalStateDef",
+  "count": 29,
+  "defs": {
+    "BedroomTantrum": {
+      "minTicksBeforeRecovery": 8000,
+      "recoveryMtbDays": 0.033,
+      "defName": "BedroomTantrum",
+      "stateClass": "MentalState_BedroomTantrum",
+      "workerClass": "MentalStateWorker_BedroomTantrum",
+      "label": "tantrum",
+      "category": "Aggro",
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 12000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.98,
+        0.48,
+        0.16
+      ],
+      "recoveryMessage": "{0} is no longer having a tantrum.",
+      "beginLetter": "{0} is having a tantrum.\\n\\n[PAWN_pronoun] is going to smash things in [PAWN_possessive] room.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Tantrum",
+      "allowBeatfire": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState",
+          "Tantrum"
+        ]
+      }
+    },
+    "Berserk": {
+      "minTicksBeforeRecovery": 40000,
+      "recoveryMtbDays": 0.166,
+      "defName": "Berserk",
+      "stateClass": "MentalState_Berserk",
+      "label": "berserk",
+      "category": "Aggro",
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.9,
+        0.2,
+        0.5
+      ],
+      "beginLetter": "{0} has gone berserk.\\n\\n[PAWN_pronoun] will attack anyone [PAWN_pronoun] sees.",
+      "beginLetterDef": "ThreatSmall",
+      "maxTicksBeforeRecovery": 60000,
+      "recoveryMessage": "{0}'s berserk rage has come to an end.",
+      "baseInspectLine": "Mental state: Berserk",
+      "stateEffecter": "Berserk",
+      "tale": "MentalStateBerserk",
+      "recoverFromSleep": true,
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "name": "Berserk",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "BerserkMechanoid": {
+      "minTicksBeforeRecovery": 40000,
+      "recoveryMtbDays": 0.166,
+      "defName": "BerserkMechanoid",
+      "stateClass": "MentalState_Berserk",
+      "label": "aggression judgement scramble",
+      "category": "Aggro",
+      "nameColor": [
+        0.9,
+        0.2,
+        0.5
+      ],
+      "maxTicksBeforeRecovery": 60000,
+      "baseInspectLine": "Aggression judgment scrambled",
+      "stateEffecter": "Berserk",
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Special.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "BerserkPermanent": {
+      "minTicksBeforeRecovery": 99999999,
+      "recoveryMtbDays": 0.166,
+      "defName": "BerserkPermanent",
+      "stateClass": "MentalState_Berserk",
+      "label": "berserk",
+      "category": "Aggro",
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.9,
+        0.2,
+        0.5
+      ],
+      "beginLetter": "{0} has gone berserk.\\n\\n[PAWN_pronoun] will attack anyone [PAWN_pronoun] sees.",
+      "beginLetterDef": "ThreatSmall",
+      "maxTicksBeforeRecovery": 60000,
+      "recoveryMessage": "{0}'s berserk rage has come to an end.",
+      "baseInspectLine": "Mental state: Berserk",
+      "stateEffecter": "Berserk",
+      "tale": "MentalStateBerserk",
+      "recoverFromSleep": true,
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState",
+          "Berserk"
+        ]
+      }
+    },
+    "Binging_DrugExtreme": {
+      "minTicksBeforeRecovery": 40000,
+      "recoveryMtbDays": 0.133,
+      "defName": "Binging_DrugExtreme",
+      "stateClass": "MentalState_BingingDrug",
+      "workerClass": "MentalStateWorker_BingingDrug",
+      "label": "binging on drug",
+      "category": "Misc",
+      "prisonersCanDo": false,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 60000,
+      "recoverFromSleep": true,
+      "nameColor": [
+        0.5,
+        0.9,
+        0.5
+      ],
+      "moodRecoveryThought": "Catharsis",
+      "baseInspectLine": "Mental state: Binging on {0}",
+      "allowBeatfire": true,
+      "drugCategory": "Hard",
+      "ignoreDrugPolicy": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "name": "Binging_DrugExtremeState",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "Binging_DrugMajor": {
+      "minTicksBeforeRecovery": 40000,
+      "recoveryMtbDays": 0.133,
+      "defName": "Binging_DrugMajor",
+      "stateClass": "MentalState_BingingDrug",
+      "workerClass": "MentalStateWorker_BingingDrug",
+      "label": "binging on drug",
+      "category": "Misc",
+      "prisonersCanDo": false,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 60000,
+      "recoverFromSleep": true,
+      "nameColor": [
+        0.5,
+        0.9,
+        0.5
+      ],
+      "moodRecoveryThought": "Catharsis",
+      "baseInspectLine": "Mental state: Binging on {0}",
+      "allowBeatfire": true,
+      "drugCategory": "Social",
+      "ignoreDrugPolicy": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState",
+          "Binging_DrugExtremeState"
+        ]
+      }
+    },
+    "Binging_Food": {
+      "minTicksBeforeRecovery": 25000,
+      "recoveryMtbDays": 0.166,
+      "defName": "Binging_Food",
+      "stateClass": "MentalState_Binging",
+      "workerClass": "MentalStateWorker_BingingFood",
+      "label": "binging on food",
+      "category": "Misc",
+      "prisonersCanDo": false,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 45000,
+      "recoverFromSleep": true,
+      "nameColor": [
+        0.5,
+        0.9,
+        0.5
+      ],
+      "beginLetterLabel": "food binge",
+      "beginLetter": "{0} is pigging out on food.",
+      "beginLetterDef": "NegativeEvent",
+      "moodRecoveryThought": "Catharsis",
+      "recoveryMessage": "{0} is no longer pigging out on food.",
+      "baseInspectLine": "Mental state: Pigging out",
+      "allowBeatfire": true,
+      "escapingPrisonersIgnore": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "CocoonDisturbed": {
+      "minTicksBeforeRecovery": 99999999,
+      "recoveryMtbDays": 0.3,
+      "defName": "CocoonDisturbed",
+      "stateClass": "MentalState_CocoonDisturbed",
+      "label": "cocoon disturbed",
+      "category": "Aggro",
+      "nameColor": [
+        0.9,
+        0.2,
+        0.5
+      ],
+      "baseInspectLine": "Enraged: Cocoon disturbed",
+      "stateEffecter": "Berserk",
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Special.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "CorpseObsession": {
+      "minTicksBeforeRecovery": 50000,
+      "recoveryMtbDays": 0.166,
+      "defName": "CorpseObsession",
+      "stateClass": "MentalState_CorpseObsession",
+      "workerClass": "MentalStateWorker_CorpseObsession",
+      "label": "corpse obsession",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "category": "Misc",
+      "prisonersCanDo": false,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 70000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "nameColor": [
+        0.8,
+        0.36,
+        1
+      ],
+      "recoveryMessage": "{0} is no longer having a corpse obsession.",
+      "beginLetter": "{0} has broken inside and become obsessed with corpses.\\n\\n[PAWN_pronoun] is going to find a corpse and present it for all to see.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Corpse obsession",
+      "allowBeatfire": true,
+      "escapingPrisonersIgnore": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "FireStartingSpree": {
+      "minTicksBeforeRecovery": 6000,
+      "recoveryMtbDays": 0.033,
+      "defName": "FireStartingSpree",
+      "stateClass": "MentalState_FireStartingSpree",
+      "label": "fire starting spree",
+      "category": "Malicious",
+      "blockInteractionInitiationExcept": [],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "prisonersCanDo": false,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 10000,
+      "nameColor": [
+        0.5,
+        0.9,
+        0.5
+      ],
+      "beginLetter": "{0} is on a fire starting spree.\\n\\n[PAWN_pronoun] will wander around for a while, randomly starting fires.",
+      "beginLetterDef": "ThreatSmall",
+      "moodRecoveryThought": "Catharsis",
+      "recoveryMessage": "{0} is no longer on a fire starting spree.",
+      "baseInspectLine": "Mental state: Fire starting spree",
+      "recoverFromSleep": true,
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "GiveUpExit": {
+      "minTicksBeforeRecovery": 10000,
+      "recoveryMtbDays": 0.3,
+      "defName": "GiveUpExit",
+      "label": "giving up and leaving",
+      "stateClass": "MentalState_GiveUpExit",
+      "category": "Misc",
+      "prisonersCanDo": false,
+      "slavesCanDo": false,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.65,
+        0.9,
+        0.93
+      ],
+      "beginLetterLabel": "gave up",
+      "beginLetter": "{0} has given up on this community.\\n\\n[PAWN_pronoun] has decided to leave and pursue a better life elsewhere. You can try to arrest [PAWN_objective] as [PAWN_pronoun] leaves. Otherwise, you may still see [PAWN_objective] again some day.",
+      "beginLetterDef": "NegativeEvent",
+      "recoveryMessage": "{0} has had a change of heart and is coming back to the colony.",
+      "baseInspectLine": "Mental state: Given up and leaving",
+      "tale": "MentalStateGaveUp",
+      "allowBeatfire": true,
+      "escapingPrisonersIgnore": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "InsultingSpree": {
+      "minTicksBeforeRecovery": 25000,
+      "recoveryMtbDays": 0.166,
+      "defName": "InsultingSpree",
+      "stateClass": "MentalState_InsultingSpreeAll",
+      "workerClass": "MentalStateWorker_InsultingSpreeAll",
+      "label": "insulting spree",
+      "category": "Malicious",
+      "colonistsOnly": true,
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "requiredCapacities": [
+        "Talking"
+      ],
+      "maxTicksBeforeRecovery": 45000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.98,
+        0.48,
+        0.16
+      ],
+      "recoveryMessage": "{0} is no longer on an insulting spree.",
+      "beginLetter": "{0} is on an insulting spree.\\n\\n[PAWN_pronoun] will wander around, randomly insulting others.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Insulting spree",
+      "allowBeatfire": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "name": "InsultingSpree",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "Jailbreaker": {
+      "minTicksBeforeRecovery": 60000,
+      "recoveryMtbDays": 0.3,
+      "defName": "Jailbreaker",
+      "stateClass": "MentalState_Jailbreaker",
+      "workerClass": "MentalStateWorker_Jailbreaker",
+      "label": "inducing prisoner to escape",
+      "category": "Malicious",
+      "colonistsOnly": true,
+      "prisonersCanDo": false,
+      "maxTicksBeforeRecovery": 60000,
+      "recoverFromSleep": true,
+      "nameColor": [
+        0.8,
+        0.36,
+        1
+      ],
+      "moodRecoveryThought": "Catharsis",
+      "recoveryMessage": "{0} is no longer inducing prisoners to escape.",
+      "beginLetterLabel": "jailbreaker",
+      "beginLetter": "{0} has had a mental breakdown and is going to induce prisoners to escape.",
+      "beginLetterDef": "ThreatSmall",
+      "baseInspectLine": "Mental state: Jailbreaker",
+      "allowBeatfire": true,
+      "escapingPrisonersIgnore": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "Manhunter": {
+      "minTicksBeforeRecovery": 10000,
+      "recoveryMtbDays": 0.3,
+      "defName": "Manhunter",
+      "stateClass": "MentalState_Manhunter",
+      "label": "manhunter",
+      "category": "Aggro",
+      "nameColor": [
+        0.9,
+        0.2,
+        0.5
+      ],
+      "beginLetter": "{0} has become a manhunter!",
+      "recoveryMessage": "{0}'s manhunting bloodlust has come to an end.",
+      "baseInspectLine": "Maddened: Manhunter",
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Special.xml",
+        "name": "Manhunter",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "ManhunterPermanent": {
+      "minTicksBeforeRecovery": 99999999,
+      "recoveryMtbDays": 0.3,
+      "defName": "ManhunterPermanent",
+      "stateClass": "MentalState_Manhunter",
+      "label": "manhunter",
+      "category": "Aggro",
+      "nameColor": [
+        0.9,
+        0.2,
+        0.5
+      ],
+      "beginLetter": "{0} has become a manhunter!",
+      "recoveryMessage": "{0}'s manhunting bloodlust has come to an end.",
+      "baseInspectLine": "Maddened: Manhunter",
+      "inCaravanCanDo": true,
+      "recoverFromSleep": false,
+      "recoverFromDowned": false,
+      "recoverFromCollapsingExhausted": false,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Special.xml",
+        "parentChain": [
+          "BaseMentalState",
+          "Manhunter"
+        ]
+      }
+    },
+    "MurderousRage": {
+      "minTicksBeforeRecovery": 100000,
+      "recoveryMtbDays": 0.3,
+      "defName": "MurderousRage",
+      "stateClass": "MentalState_MurderousRage",
+      "workerClass": "MentalStateWorker_MurderousRage",
+      "label": "murderous rage",
+      "category": "Aggro",
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 100000,
+      "recoverFromSleep": true,
+      "nameColor": [
+        0.9,
+        0.2,
+        0.5
+      ],
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "recoveryMessage": "{0} is no longer in a murderous rage.",
+      "beginLetter": "{0} has flown into a murderous rage.\\n\\n[PAWN_pronoun] has decided to kill {1}.",
+      "beginLetterDef": "ThreatSmall",
+      "baseInspectLine": "Mental state: Murderous rage",
+      "allowBeatfire": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "PanicFlee": {
+      "minTicksBeforeRecovery": 10000,
+      "recoveryMtbDays": 0.3,
+      "defName": "PanicFlee",
+      "label": "panic fleeing",
+      "stateClass": "MentalState_PanicFlee",
+      "category": "Misc",
+      "nameColor": [
+        0.65,
+        0.9,
+        0.93
+      ],
+      "beginLetterLabel": "flee",
+      "beginLetter": "{0} is fleeing in panic.",
+      "recoveryMessage": "{0} is no longer fleeing in panic.",
+      "baseInspectLine": "Mental state: Fleeing in panic",
+      "blockNormalThoughts": true,
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Special.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "Roaming": {
+      "minTicksBeforeRecovery": 99999999,
+      "recoveryMtbDays": 0.3,
+      "defName": "Roaming",
+      "stateClass": "MentalState_Roaming",
+      "workerClass": "MentalStateWorker_Roaming",
+      "label": "roaming",
+      "category": "Misc",
+      "nameColor": [
+        0.65,
+        0.9,
+        0.93
+      ],
+      "baseInspectLine": "Mental state: Roaming",
+      "inCaravanCanDo": false,
+      "recoverFromSleep": false,
+      "recoverFromDowned": false,
+      "recoverFromCollapsingExhausted": false,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Special.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "SadisticRage": {
+      "minTicksBeforeRecovery": 8000,
+      "recoveryMtbDays": 0.033,
+      "defName": "SadisticRage",
+      "stateClass": "MentalState_SadisticRageTantrum",
+      "workerClass": "MentalStateWorker_SadisticRageTantrum",
+      "label": "sadistic rage",
+      "category": "Aggro",
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 30000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.98,
+        0.48,
+        0.16
+      ],
+      "recoveryMessage": "{0} is no longer in a sadistic rage.",
+      "beginLetter": "{0} has flown into a sadistic rage.\\n\\n[PAWN_pronoun] is going to vent [PAWN_possessive] anger on the prisoners.",
+      "beginLetterDef": "ThreatSmall",
+      "baseInspectLine": "Mental state: Sadistic rage",
+      "allowBeatfire": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState",
+          "Tantrum"
+        ]
+      }
+    },
+    "Slaughterer": {
+      "minTicksBeforeRecovery": 8000,
+      "recoveryMtbDays": 0.033,
+      "defName": "Slaughterer",
+      "stateClass": "MentalState_Slaughterer",
+      "workerClass": "MentalStateWorker_Slaughterer",
+      "label": "slaughterer",
+      "category": "Aggro",
+      "blockInteractionInitiationExcept": [],
+      "blockInteractionRecipientExcept": [],
+      "blockRandomInteraction": true,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 12000,
+      "recoverFromSleep": true,
+      "nameColor": [
+        0.88,
+        0.48,
+        0.16
+      ],
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "recoveryMessage": "{0} is no longer slaughtering random animals.",
+      "beginLetter": "{0} has had a mental breakdown and is going to vent [PAWN_possessive] anger on your animals.",
+      "beginLetterDef": "ThreatSmall",
+      "baseInspectLine": "Mental state: Slaughterer",
+      "allowBeatfire": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "SocialFighting": {
+      "minTicksBeforeRecovery": 420,
+      "recoveryMtbDays": 0.02,
+      "defName": "SocialFighting",
+      "stateClass": "MentalState_SocialFighting",
+      "label": "social fighting",
+      "category": "Aggro",
+      "nameColor": [
+        0.88,
+        0.48,
+        0.16
+      ],
+      "baseInspectLine": "Mental state: Social fighting",
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Special.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "Tantrum": {
+      "minTicksBeforeRecovery": 8000,
+      "recoveryMtbDays": 0.033,
+      "defName": "Tantrum",
+      "stateClass": "MentalState_TantrumAll",
+      "workerClass": "MentalStateWorker_TantrumAll",
+      "label": "tantrum",
+      "category": "Aggro",
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 12000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.98,
+        0.48,
+        0.16
+      ],
+      "recoveryMessage": "{0} is no longer having a tantrum.",
+      "beginLetter": "{0} is having a tantrum.\\n\\n[PAWN_pronoun] will smash up random furniture, items and structures.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Tantrum",
+      "allowBeatfire": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "name": "Tantrum",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "TargetedInsultingSpree": {
+      "minTicksBeforeRecovery": 25000,
+      "recoveryMtbDays": 0.166,
+      "defName": "TargetedInsultingSpree",
+      "stateClass": "MentalState_TargetedInsultingSpree",
+      "workerClass": "MentalStateWorker_TargetedInsultingSpree",
+      "label": "insulting spree",
+      "category": "Malicious",
+      "colonistsOnly": true,
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "requiredCapacities": [
+        "Talking"
+      ],
+      "maxTicksBeforeRecovery": 45000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.98,
+        0.48,
+        0.16
+      ],
+      "recoveryMessage": null,
+      "beginLetter": "{0} has fixated [PAWN_possessive] rage on {1}.\\n\\n[PAWN_pronoun] will follow {1} around, hurling insults.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Insulting spree against {0}",
+      "allowBeatfire": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState",
+          "InsultingSpree"
+        ]
+      }
+    },
+    "TargetedTantrum": {
+      "minTicksBeforeRecovery": 40000,
+      "recoveryMtbDays": 0.166,
+      "defName": "TargetedTantrum",
+      "stateClass": "MentalState_TargetedTantrum",
+      "workerClass": "MentalStateWorker_TargetedTantrum",
+      "label": "tantrum",
+      "category": "Aggro",
+      "blockInteractionInitiationExcept": [
+        "Insult"
+      ],
+      "blockInteractionRecipientExcept": [
+        "Insult"
+      ],
+      "blockRandomInteraction": true,
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 60000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.98,
+        0.48,
+        0.16
+      ],
+      "recoveryMessage": "{0} is no longer having a tantrum.",
+      "beginLetter": "{0} is having a tantrum.\\n\\n[PAWN_pronoun] is going to destroy {1}.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Tantrum",
+      "allowBeatfire": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState",
+          "Tantrum"
+        ]
+      }
+    },
+    "WanderConfused": {
+      "minTicksBeforeRecovery": 3500,
+      "recoveryMtbDays": 0.2,
+      "defName": "WanderConfused",
+      "label": "confused wandering",
+      "stateClass": "MentalState_WanderConfused",
+      "category": "Misc",
+      "maxTicksBeforeRecovery": 120000,
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.65,
+        0.9,
+        0.93
+      ],
+      "beginLetterLabel": "confusion",
+      "beginLetter": "{0} has broken down and is wandering around confused.",
+      "beginLetterDef": "NegativeEvent",
+      "recoveryMessage": "{0} is no longer confused.",
+      "baseInspectLine": "Mental state: Confused and wandering",
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Special.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "Wander_OwnRoom": {
+      "minTicksBeforeRecovery": 40000,
+      "recoveryMtbDays": 0.166,
+      "defName": "Wander_OwnRoom",
+      "stateClass": "MentalState_WanderOwnRoom",
+      "workerClass": "MentalStateWorker_WanderOwnRoom",
+      "label": "sitting alone",
+      "category": "Misc",
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 60000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.65,
+        0.9,
+        0.93
+      ],
+      "recoveryMessage": "{0} is no longer hiding in [PAWN_possessive] room.",
+      "beginLetterLabel": "hide in room",
+      "beginLetter": "{0} is hiding in [PAWN_possessive] room.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Hiding in room",
+      "allowBeatfire": true,
+      "escapingPrisonersIgnore": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "Wander_Psychotic": {
+      "minTicksBeforeRecovery": 70000,
+      "recoveryMtbDays": 0.166,
+      "defName": "Wander_Psychotic",
+      "stateClass": "MentalState_WanderPsychotic",
+      "label": "wandering in psychosis",
+      "category": "Misc",
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.65,
+        0.9,
+        0.93
+      ],
+      "maxTicksBeforeRecovery": 90000,
+      "recoveryMessage": "{0} is no longer wandering in a psychotic state.",
+      "beginLetterLabel": "daze",
+      "beginLetter": "{0} is wandering around in a psychotic state.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Psychotic wandering",
+      "tale": "MentalStateGaveUp",
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "name": "WanderPsychotic",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    },
+    "Wander_Psychotic_Short": {
+      "minTicksBeforeRecovery": 2500,
+      "recoveryMtbDays": 0.166,
+      "defName": "Wander_Psychotic_Short",
+      "stateClass": "MentalState_WanderPsychotic",
+      "label": "wandering in psychosis",
+      "category": "Misc",
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.65,
+        0.9,
+        0.93
+      ],
+      "maxTicksBeforeRecovery": 90000,
+      "recoveryMessage": "{0} is no longer wandering in a psychotic state.",
+      "beginLetterLabel": "daze",
+      "beginLetter": "{0} is wandering around in a psychotic state.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Psychotic wandering",
+      "tale": "MentalStateGaveUp",
+      "inCaravanCanDo": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState",
+          "WanderPsychotic"
+        ]
+      }
+    },
+    "Wander_Sad": {
+      "minTicksBeforeRecovery": 40000,
+      "recoveryMtbDays": 0.166,
+      "defName": "Wander_Sad",
+      "stateClass": "MentalState_WanderSad",
+      "label": "sad wandering",
+      "category": "Misc",
+      "colonistsOnly": true,
+      "maxTicksBeforeRecovery": 60000,
+      "recoverFromSleep": true,
+      "moodRecoveryThought": "Catharsis",
+      "blockNormalThoughts": true,
+      "nameColor": [
+        0.65,
+        0.9,
+        0.93
+      ],
+      "recoveryMessage": "{0} is no longer wandering in sadness.",
+      "beginLetterLabel": "sad wander",
+      "beginLetter": "{0} has broken down and is wandering around in sadness.",
+      "beginLetterDef": "NegativeEvent",
+      "baseInspectLine": "Mental state: Sad wandering",
+      "allowBeatfire": true,
+      "inCaravanCanDo": true,
+      "escapingPrisonersIgnore": true,
+      "_meta": {
+        "defType": "MentalStateDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "BaseMentalState"
+        ]
+      }
+    }
+  }
+}

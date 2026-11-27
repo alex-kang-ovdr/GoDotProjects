@@ -1,0 +1,701 @@
+{
+  "schema_version": 1,
+  "def_type": "ThingCategoryDef",
+  "count": 74,
+  "defs": {
+    "AnimalProductRaw": {
+      "defName": "AnimalProductRaw",
+      "label": "animal products",
+      "parent": "FoodRaw",
+      "iconPath": "UI/Icons/ThingCategories/AnimalProductRaw",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Animals": {
+      "defName": "Animals",
+      "label": "animals",
+      "parent": "Root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Apparel": {
+      "defName": "Apparel",
+      "label": "apparel",
+      "parent": "Root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "ApparelArmor": {
+      "defName": "ApparelArmor",
+      "label": "armor",
+      "parent": "Apparel",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "ApparelMisc": {
+      "defName": "ApparelMisc",
+      "label": "misc",
+      "parent": "Apparel",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "ApparelNoble": {
+      "defName": "ApparelNoble",
+      "label": "noble apparel",
+      "parent": "Apparel",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "ApparelUtility": {
+      "defName": "ApparelUtility",
+      "label": "utility",
+      "parent": "Apparel",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "ArmorHeadgear": {
+      "defName": "ArmorHeadgear",
+      "label": "headgear",
+      "parent": "ApparelArmor",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Artifacts": {
+      "defName": "Artifacts",
+      "label": "artifacts",
+      "parent": "Items",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BodyParts": {
+      "defName": "BodyParts",
+      "label": "body parts",
+      "parent": "Items",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BodyPartsArchotech": {
+      "defName": "BodyPartsArchotech",
+      "label": "archotech",
+      "parent": "BodyParts",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BodyPartsBionic": {
+      "defName": "BodyPartsBionic",
+      "label": "bionic",
+      "parent": "BodyParts",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BodyPartsMechtech": {
+      "defName": "BodyPartsMechtech",
+      "label": "mechtech",
+      "parent": "BodyParts",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BodyPartsNatural": {
+      "defName": "BodyPartsNatural",
+      "label": "natural",
+      "parent": "BodyParts",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BodyPartsProsthetic": {
+      "defName": "BodyPartsProsthetic",
+      "label": "prosthetic",
+      "parent": "BodyParts",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BodyPartsSimple": {
+      "defName": "BodyPartsSimple",
+      "label": "simple parts",
+      "parent": "BodyParts",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BodyPartsUltra": {
+      "defName": "BodyPartsUltra",
+      "label": "ultratech",
+      "parent": "BodyParts",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BookEffects": {
+      "defName": "BookEffects",
+      "label": "bookEffects",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Books": {
+      "defName": "Books",
+      "label": "books",
+      "parent": "Items",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Buildings": {
+      "defName": "Buildings",
+      "label": "buildings",
+      "parent": "Root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsArt": {
+      "defName": "BuildingsArt",
+      "label": "art",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsFurniture": {
+      "defName": "BuildingsFurniture",
+      "label": "furniture",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsJoy": {
+      "defName": "BuildingsJoy",
+      "label": "recreation",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsMisc": {
+      "defName": "BuildingsMisc",
+      "label": "misc",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsPower": {
+      "defName": "BuildingsPower",
+      "label": "power",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsProduction": {
+      "defName": "BuildingsProduction",
+      "label": "production",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsSecurity": {
+      "defName": "BuildingsSecurity",
+      "label": "security",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsSpecial": {
+      "defName": "BuildingsSpecial",
+      "label": "special",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "BuildingsTemperature": {
+      "defName": "BuildingsTemperature",
+      "label": "temperature",
+      "parent": "Buildings",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Chunks": {
+      "defName": "Chunks",
+      "label": "chunks",
+      "parent": "Root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Corpses": {
+      "defName": "Corpses",
+      "label": "corpses",
+      "parent": "Root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "CorpsesAnimal": {
+      "defName": "CorpsesAnimal",
+      "label": "animal corpses",
+      "parent": "Corpses",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "CorpsesHumanlike": {
+      "defName": "CorpsesHumanlike",
+      "label": "humanlike corpses",
+      "parent": "Corpses",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "CorpsesInsect": {
+      "defName": "CorpsesInsect",
+      "label": "insect corpses",
+      "parent": "CorpsesAnimal",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "CorpsesMechanoid": {
+      "defName": "CorpsesMechanoid",
+      "label": "mechanoid corpses",
+      "parent": "Corpses",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Drugs": {
+      "defName": "Drugs",
+      "label": "drugs",
+      "parent": "Manufactured",
+      "resourceReadoutRoot": true,
+      "iconPath": "UI/Icons/ThingCategories/Drugs",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "EggsFertilized": {
+      "defName": "EggsFertilized",
+      "label": "eggs (fert.)",
+      "parent": "AnimalProductRaw",
+      "iconPath": "UI/Icons/ThingCategories/EggsFertilized",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "EggsUnfertilized": {
+      "defName": "EggsUnfertilized",
+      "label": "eggs (unfert.)",
+      "parent": "AnimalProductRaw",
+      "iconPath": "UI/Icons/ThingCategories/EggsUnfertilized",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "FoodMeals": {
+      "defName": "FoodMeals",
+      "label": "meals",
+      "parent": "Foods",
+      "resourceReadoutRoot": true,
+      "iconPath": "UI/Icons/ThingCategories/FoodMeals",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "FoodRaw": {
+      "defName": "FoodRaw",
+      "label": "raw food",
+      "parent": "Foods",
+      "resourceReadoutRoot": true,
+      "iconPath": "UI/Icons/ThingCategories/FoodRaw",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Foods": {
+      "defName": "Foods",
+      "label": "foods",
+      "parent": "Root",
+      "resourceReadoutRoot": true,
+      "iconPath": "UI/Icons/ThingCategories/Foods",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Grenades": {
+      "defName": "Grenades",
+      "label": "grenades",
+      "parent": "WeaponsRanged",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Headgear": {
+      "defName": "Headgear",
+      "label": "headgear",
+      "parent": "Apparel",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "HeadgearNoble": {
+      "defName": "HeadgearNoble",
+      "label": "headgear",
+      "parent": "ApparelNoble",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "InertRelics": {
+      "defName": "InertRelics",
+      "label": "inert relics",
+      "parent": "Items",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Items": {
+      "defName": "Items",
+      "label": "items",
+      "parent": "Root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "ItemsMisc": {
+      "defName": "ItemsMisc",
+      "label": "misc",
+      "parent": "Items",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Leathers": {
+      "defName": "Leathers",
+      "label": "leathers",
+      "parent": "Textiles",
+      "iconPath": "UI/Icons/ThingCategories/Leathers",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Manufactured": {
+      "defName": "Manufactured",
+      "label": "manufactured",
+      "parent": "Root",
+      "iconPath": "UI/Icons/ThingCategories/Manufactured",
+      "resourceReadoutRoot": true,
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "MeatRaw": {
+      "defName": "MeatRaw",
+      "label": "meat",
+      "parent": "FoodRaw",
+      "iconPath": "UI/Icons/ThingCategories/MeatRaw",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Medicine": {
+      "defName": "Medicine",
+      "label": "medicine",
+      "parent": "Manufactured",
+      "resourceReadoutRoot": true,
+      "iconPath": "UI/Icons/ThingCategories/Medicine",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "MortarShells": {
+      "defName": "MortarShells",
+      "label": "mortar shells",
+      "parent": "Manufactured",
+      "iconPath": "UI/Icons/ThingCategories/MortarShells",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Neurotrainers": {
+      "defName": "Neurotrainers",
+      "label": "neurotrainers",
+      "parent": "Items",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "NeurotrainersPsycast": {
+      "defName": "NeurotrainersPsycast",
+      "label": "psytrainers",
+      "parent": "Neurotrainers",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "NeurotrainersSkill": {
+      "defName": "NeurotrainersSkill",
+      "label": "skilltrainers",
+      "parent": "Neurotrainers",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "PlantFoodRaw": {
+      "defName": "PlantFoodRaw",
+      "label": "vegetarian",
+      "parent": "FoodRaw",
+      "iconPath": "UI/Icons/ThingCategories/PlantFoodRaw",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "PlantMatter": {
+      "defName": "PlantMatter",
+      "label": "plant matter",
+      "parent": "ResourcesRaw",
+      "iconPath": "UI/Icons/ThingCategories/PlantMatter",
+      "resourceReadoutRoot": true,
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Plants": {
+      "defName": "Plants",
+      "label": "plants",
+      "parent": "Root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "ResearchGain": {
+      "defName": "ResearchGain",
+      "label": "research",
+      "parent": "BookEffects",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "ResourcesRaw": {
+      "defName": "ResourcesRaw",
+      "label": "raw resources",
+      "parent": "Root",
+      "resourceReadoutRoot": true,
+      "iconPath": "UI/Icons/ThingCategories/ResourcesRaw",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Root": {
+      "defName": "Root",
+      "label": "root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "SkillGain": {
+      "defName": "SkillGain",
+      "label": "skill gain",
+      "parent": "BookEffects",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "StoneBlocks": {
+      "defName": "StoneBlocks",
+      "label": "stone blocks",
+      "parent": "ResourcesRaw",
+      "iconPath": "UI/Icons/ThingCategories/StoneBlocks",
+      "resourceReadoutRoot": true,
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "StoneChunks": {
+      "defName": "StoneChunks",
+      "label": "stone chunks",
+      "parent": "Chunks",
+      "resourceReadoutRoot": true,
+      "iconPath": "UI/Icons/ThingCategories/StoneChunks",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Stumps": {
+      "defName": "Stumps",
+      "label": "stumps",
+      "parent": "Plants",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Techprints": {
+      "defName": "Techprints",
+      "label": "techprints",
+      "parent": "Items",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Textiles": {
+      "defName": "Textiles",
+      "label": "textiles",
+      "parent": "Manufactured",
+      "iconPath": "UI/Icons/ThingCategories/Textiles",
+      "resourceReadoutRoot": true,
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Unfinished": {
+      "defName": "Unfinished",
+      "label": "unfinished",
+      "parent": "Items",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Weapons": {
+      "defName": "Weapons",
+      "label": "weapons",
+      "parent": "Root",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "WeaponsMelee": {
+      "defName": "WeaponsMelee",
+      "label": "melee weapons",
+      "parent": "Weapons",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "WeaponsMeleeBladelink": {
+      "defName": "WeaponsMeleeBladelink",
+      "label": "persona weapons",
+      "parent": "Weapons",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "WeaponsRanged": {
+      "defName": "WeaponsRanged",
+      "label": "ranged weapons",
+      "parent": "Weapons",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "WeaponsUnique": {
+      "defName": "WeaponsUnique",
+      "label": "unique weapons",
+      "parent": "Weapons",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    },
+    "Wools": {
+      "defName": "Wools",
+      "label": "wools",
+      "parent": "Textiles",
+      "iconPath": "UI/Icons/ThingCategories/Wools",
+      "_meta": {
+        "defType": "ThingCategoryDef",
+        "sourceFile": "Defs/ThingCategoryDefs/ThingCategories.xml"
+      }
+    }
+  }
+}

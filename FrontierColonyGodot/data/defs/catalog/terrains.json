@@ -1,0 +1,1021 @@
+{
+  "schema_version": 1,
+  "catalog": "terrains",
+  "count": 46,
+  "items": {
+    "AncientBridge": {
+      "defName": "AncientBridge",
+      "label": "ancient bridge",
+      "description": "An ancient bridge made of wood. You can build light structures on bridges, but be careful - bridges are fragile. If a bridge falls, buildings on top of it fall as well.",
+      "texturePath": "Terrain/Surfaces/AncientWoodBridgeFloor",
+      "color": [
+        92,
+        65,
+        44
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light"
+      ],
+      "costList": {
+        "WoodLog": 12
+      },
+      "statBases": {
+        "WorkToBuild": 1500,
+        "Flammability": 0.8,
+        "MarketValue": 0
+      }
+    },
+    "AncientConcrete": {
+      "defName": "AncientConcrete",
+      "label": "ancient concrete",
+      "description": "Ancient concrete flooring.",
+      "texturePath": "Terrain/Surfaces/AncientConcrete",
+      "color": [
+        140,
+        140,
+        140
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "statBases": {
+        "MarketValue": 0,
+        "Beauty": -1,
+        "CleaningTimeFactor": 0.8
+      }
+    },
+    "AncientTile": {
+      "defName": "AncientTile",
+      "label": "ancient tile",
+      "description": "Ancient metal tiles.",
+      "texturePath": "Terrain/Surfaces/AncientTile",
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "statBases": {
+        "MarketValue": 0,
+        "Beauty": 0,
+        "Cleanliness": 0.2,
+        "CleaningTimeFactor": 0.6
+      }
+    },
+    "AncientWoodPlankFloor": {
+      "defName": "AncientWoodPlankFloor",
+      "label": "ancient wood floor",
+      "texturePath": "Terrain/Surfaces/WoodFloor",
+      "color": [
+        92,
+        65,
+        44
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "statBases": {
+        "MarketValue": 0,
+        "Flammability": 0.22
+      }
+    },
+    "Bridge": {
+      "defName": "Bridge",
+      "label": "bridge",
+      "description": "A flat wooden surface on supportive beams which can be built over water. You can build light structures on bridges, but be careful - bridges are fragile. If a bridge falls, buildings on top of it fall as well.",
+      "texturePath": "Terrain/Surfaces/WoodFloor",
+      "color": [
+        108,
+        78,
+        55
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light"
+      ],
+      "costList": {
+        "WoodLog": 12
+      },
+      "statBases": {
+        "WorkToBuild": 1500,
+        "Flammability": 0.8
+      },
+      "designationCategory": "Structure"
+    },
+    "BrokenAsphalt": {
+      "defName": "BrokenAsphalt",
+      "label": "broken asphalt",
+      "texturePath": "Terrain/Surfaces/BrokenAsphalt",
+      "fertility": 0.0,
+      "pathCost": 0,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy"
+      ],
+      "statBases": {
+        "Beauty": -1,
+        "Cleanliness": -2
+      }
+    },
+    "BurnedCarpet": {
+      "defName": "BurnedCarpet",
+      "label": "burned carpet",
+      "description": "Burned-out carpet.",
+      "texturePath": "Terrain/Surfaces/BurnedCarpet",
+      "fertility": 0,
+      "pathCost": 1,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy"
+      ],
+      "statBases": {
+        "Beauty": -6
+      }
+    },
+    "BurnedStrawMatting": {
+      "defName": "BurnedStrawMatting",
+      "label": "burned straw matting",
+      "description": "Straw matting that has been burned in a fire.",
+      "texturePath": "Terrain/Surfaces/BurnedStrawmatting",
+      "fertility": 0,
+      "pathCost": 1,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy"
+      ],
+      "statBases": {
+        "Beauty": -6
+      }
+    },
+    "BurnedWoodPlankFloor": {
+      "defName": "BurnedWoodPlankFloor",
+      "label": "burned wood floor",
+      "description": "Burned-out wood plank flooring.",
+      "texturePath": "Terrain/Surfaces/BurnedWoodFloor",
+      "fertility": 0,
+      "pathCost": 1,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy"
+      ],
+      "statBases": {
+        "Beauty": -6
+      }
+    },
+    "Concrete": {
+      "defName": "Concrete",
+      "label": "concrete",
+      "description": "Rough concrete. It is cheap and quick to build, but is also quite ugly.",
+      "texturePath": "Terrain/Surfaces/Concrete",
+      "color": [
+        140,
+        140,
+        140
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "Steel": 1
+      },
+      "statBases": {
+        "Beauty": -1,
+        "WorkToBuild": 100,
+        "CleaningTimeFactor": 0.8
+      },
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "designationCategory": "Floors"
+    },
+    "FlagstoneGranite": {
+      "defName": "FlagstoneGranite",
+      "label": "granite flagstone",
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "color": [
+        105,
+        95,
+        97
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksGranite": 4
+      },
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designationCategory": "Floors"
+    },
+    "FlagstoneLimestone": {
+      "defName": "FlagstoneLimestone",
+      "label": "limestone flagstone",
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "color": [
+        158,
+        153,
+        135
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksLimestone": 4
+      },
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designationCategory": "Floors"
+    },
+    "FlagstoneMarble": {
+      "defName": "FlagstoneMarble",
+      "label": "marble flagstone",
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "color": [
+        132,
+        135,
+        132
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksMarble": 4
+      },
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designationCategory": "Floors"
+    },
+    "FlagstoneSandstone": {
+      "defName": "FlagstoneSandstone",
+      "label": "sandstone flagstone",
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "color": [
+        126,
+        104,
+        94
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksSandstone": 4
+      },
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designationCategory": "Floors"
+    },
+    "FlagstoneSlate": {
+      "defName": "FlagstoneSlate",
+      "label": "slate flagstone",
+      "description": "Roughly-cut stone tiles. These are not beautiful, but they make good surfaces for roads and outdoor walkways. Deconstructing flagstone yields no resources.",
+      "texturePath": "Terrain/Surfaces/Flagstone",
+      "color": [
+        105,
+        105,
+        105
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksSlate": 4
+      },
+      "statBases": {
+        "WorkToBuild": 500,
+        "Beauty": 0,
+        "CleaningTimeFactor": 0.8
+      },
+      "designationCategory": "Floors"
+    },
+    "GoldTile": {
+      "defName": "GoldTile",
+      "label": "gold tile",
+      "description": "For overbearing extravagance, nothing beats gold tiles. They are exceptionally expensive, and exceptionally beautiful, and people will think you're exceptionally snobbish if you actually live on them.",
+      "texturePath": "Terrain/Surfaces/GenericFloorTile",
+      "color": [
+        0.65,
+        0.65,
+        0.35
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "Gold": 70
+      },
+      "statBases": {
+        "Beauty": 11,
+        "WorkToBuild": 800,
+        "Cleanliness": 0.2,
+        "CleaningTimeFactor": 0.6
+      },
+      "researchPrerequisites": [
+        "Smithing"
+      ],
+      "designationCategory": "Floors"
+    },
+    "Gravel": {
+      "defName": "Gravel",
+      "label": "stony soil",
+      "texturePath": "Terrain/Surfaces/Gravel",
+      "fertility": 0.7,
+      "pathCost": 2,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "takeFootprints": true
+    },
+    "Ice": {
+      "defName": "Ice",
+      "label": "Ice",
+      "texturePath": "Terrain/Surfaces/Ice",
+      "fertility": 0.0,
+      "pathCost": 14,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0
+      },
+      "takeFootprints": true
+    },
+    "Marsh": {
+      "defName": "Marsh",
+      "label": "marsh",
+      "texturePath": "Terrain/Surfaces/Marsh",
+      "fertility": 0,
+      "pathCost": 30,
+      "affordances": [
+        "ShallowWater",
+        "WaterproofConduitable",
+        "Bridgeable",
+        "Walkable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -2
+      },
+      "takeFootprints": true,
+      "avoidWander": true
+    },
+    "MarshyTerrain": {
+      "defName": "MarshyTerrain",
+      "label": "marshy soil",
+      "texturePath": "Terrain/Surfaces/MarshyTerrain",
+      "fertility": 1.0,
+      "pathCost": 14,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "GrowSoil",
+        "Diggable",
+        "Bridgeable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -2
+      },
+      "takeFootprints": true
+    },
+    "MetalTile": {
+      "defName": "MetalTile",
+      "label": "steel tile",
+      "description": "Steel tiles, for that spaceship look. They are quick to clean and get a bonus to cleanliness for use in medical settings.",
+      "texturePath": "Terrain/Surfaces/GenericFloorTile",
+      "color": [
+        0.369,
+        0.369,
+        0.369
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "Steel": 7
+      },
+      "statBases": {
+        "WorkToBuild": 800,
+        "Beauty": 0,
+        "Cleanliness": 0.2,
+        "CleaningTimeFactor": 0.6
+      },
+      "researchPrerequisites": [
+        "Smithing"
+      ],
+      "designationCategory": "Floors"
+    },
+    "MossyTerrain": {
+      "defName": "MossyTerrain",
+      "label": "lichen-covered soil",
+      "texturePath": "Terrain/Surfaces/Mossy",
+      "fertility": 1,
+      "pathCost": 3,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "takeFootprints": true,
+      "avoidWander": false
+    },
+    "Mud": {
+      "defName": "Mud",
+      "label": "mud",
+      "texturePath": "Terrain/Surfaces/Mud",
+      "fertility": 0,
+      "pathCost": 14,
+      "affordances": [
+        "Walkable",
+        "Bridgeable",
+        "WaterproofConduitable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -2
+      },
+      "takeFootprints": true,
+      "avoidWander": true
+    },
+    "PackedDirt": {
+      "defName": "PackedDirt",
+      "label": "packed dirt",
+      "texturePath": "Terrain/Surfaces/PackedDirt",
+      "fertility": 0.0,
+      "pathCost": 1,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -1,
+        "Cleanliness": -1
+      }
+    },
+    "PavedTile": {
+      "defName": "PavedTile",
+      "label": "paved tile",
+      "description": "Concrete tiles. Cheap, but neutral in terms of looks and slow to build.",
+      "texturePath": "Terrain/Surfaces/PavedTile",
+      "color": [
+        140,
+        140,
+        140
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "Steel": 2
+      },
+      "statBases": {
+        "WorkToBuild": 300,
+        "CleaningTimeFactor": 0.8
+      },
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "designationCategory": "Floors"
+    },
+    "Riverbank": {
+      "defName": "Riverbank",
+      "label": "riverbank",
+      "texturePath": "Terrain/Surfaces/Riverbank",
+      "fertility": 1.4,
+      "pathCost": 4,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "takeFootprints": true
+    },
+    "Sand": {
+      "defName": "Sand",
+      "label": "sand",
+      "texturePath": "Terrain/Surfaces/Sand",
+      "fertility": 0.1,
+      "pathCost": 4,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "takeFootprints": true
+    },
+    "SilverTile": {
+      "defName": "SilverTile",
+      "label": "silver tile",
+      "description": "For a futuristic but royal look, silver tiles fit perfectly into luxurious rooms. They are quick to clean and get a bonus to cleanliness.",
+      "texturePath": "Terrain/Surfaces/GenericFloorTile",
+      "color": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "Silver": 70
+      },
+      "statBases": {
+        "Beauty": 4,
+        "WorkToBuild": 800,
+        "Cleanliness": 0.2,
+        "CleaningTimeFactor": 0.6
+      },
+      "researchPrerequisites": [
+        "Smithing"
+      ],
+      "designationCategory": "Floors"
+    },
+    "SoftSand": {
+      "defName": "SoftSand",
+      "label": "soft sand",
+      "texturePath": "Terrain/Surfaces/SoftSand",
+      "fertility": 0,
+      "pathCost": 14,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "takeFootprints": true
+    },
+    "Soil": {
+      "defName": "Soil",
+      "label": "soil",
+      "texturePath": "Terrain/Surfaces/Soil",
+      "fertility": 1.0,
+      "pathCost": 2,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "takeFootprints": true
+    },
+    "SoilRich": {
+      "defName": "SoilRich",
+      "label": "rich soil",
+      "texturePath": "Terrain/Surfaces/SoilRich",
+      "fertility": 1.4,
+      "pathCost": 2,
+      "affordances": [
+        "Walkable",
+        "Light",
+        "Medium",
+        "Heavy",
+        "GrowSoil",
+        "Diggable"
+      ],
+      "statBases": {
+        "Beauty": -3,
+        "BeautyOutdoors": 0,
+        "Cleanliness": -1
+      },
+      "takeFootprints": true
+    },
+    "SterileTile": {
+      "defName": "SterileTile",
+      "label": "sterile tile",
+      "description": "Sterile tiles with special cleanliness-enhancing properties. Extra-clean rooms improve outcomes in hospitals and research labs. This tile is very slow to build, but quick to clean.",
+      "texturePath": "Terrain/Surfaces/GenericFloorTile",
+      "color": [
+        0.71,
+        0.71,
+        0.71
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "Steel": 3,
+        "Silver": 12
+      },
+      "statBases": {
+        "WorkToBuild": 1600,
+        "Cleanliness": 0.6,
+        "CleaningTimeFactor": 0.6,
+        "Beauty": -1
+      },
+      "researchPrerequisites": [
+        "SterileMaterials"
+      ],
+      "designationCategory": "Floors"
+    },
+    "StrawMatting": {
+      "defName": "StrawMatting",
+      "label": "straw matting",
+      "description": "Rough straw matting for use in animal barns. It is cheap and accepts very little filth.",
+      "texturePath": "Terrain/Surfaces/StrawMatting",
+      "fertility": 0,
+      "pathCost": 1,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "Hay": 2
+      },
+      "statBases": {
+        "Beauty": -1,
+        "Cleanliness": -0.1,
+        "WorkToBuild": 120,
+        "FilthMultiplier": 0.05,
+        "Flammability": 1.5
+      },
+      "designationCategory": "Floors"
+    },
+    "TileGranite": {
+      "defName": "TileGranite",
+      "label": "granite tile",
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "color": [
+        105,
+        95,
+        97
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksGranite": 4
+      },
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "designationCategory": "Floors"
+    },
+    "TileLimestone": {
+      "defName": "TileLimestone",
+      "label": "limestone tile",
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "color": [
+        158,
+        153,
+        135
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksLimestone": 4
+      },
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "designationCategory": "Floors"
+    },
+    "TileMarble": {
+      "defName": "TileMarble",
+      "label": "marble tile",
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "color": [
+        132,
+        135,
+        132
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksMarble": 4
+      },
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "designationCategory": "Floors"
+    },
+    "TileSandstone": {
+      "defName": "TileSandstone",
+      "label": "sandstone tile",
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "color": [
+        126,
+        104,
+        94
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksSandstone": 4
+      },
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "designationCategory": "Floors"
+    },
+    "TileSlate": {
+      "defName": "TileSlate",
+      "label": "slate tile",
+      "description": "Carefully-cut and fit stone tiles for a castle feeling. They are pretty to look at, but they take a long time to lay.",
+      "texturePath": "Terrain/Surfaces/TileStone",
+      "color": [
+        100,
+        100,
+        100
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "BlocksSlate": 4
+      },
+      "statBases": {
+        "WorkToBuild": 1100,
+        "Beauty": 1,
+        "CleaningTimeFactor": 0.8
+      },
+      "researchPrerequisites": [
+        "Stonecutting"
+      ],
+      "designationCategory": "Floors"
+    },
+    "Underwall": {
+      "defName": "Underwall",
+      "label": "underwall",
+      "texturePath": "Terrain/Surfaces/Underwall",
+      "fertility": 0
+    },
+    "WaterDeep": {
+      "defName": "WaterDeep",
+      "label": "deep water",
+      "texturePath": "Terrain/Surfaces/WaterDeepRamp",
+      "fertility": 0,
+      "pathCost": 300,
+      "passability": "Impassable",
+      "avoidWander": true
+    },
+    "WaterMovingChestDeep": {
+      "defName": "WaterMovingChestDeep",
+      "label": "chest-deep moving water",
+      "texturePath": "Terrain/Surfaces/WaterChestDeepRamp",
+      "fertility": 0,
+      "pathCost": 42,
+      "affordances": [
+        "Bridgeable",
+        "Walkable",
+        "MovingFluid"
+      ],
+      "avoidWander": true
+    },
+    "WaterMovingShallow": {
+      "defName": "WaterMovingShallow",
+      "label": "shallow moving water",
+      "texturePath": "Terrain/Surfaces/WaterShallowRamp",
+      "fertility": 0,
+      "pathCost": 30,
+      "affordances": [
+        "ShallowWater",
+        "WaterproofConduitable",
+        "Bridgeable",
+        "Walkable",
+        "MovingFluid"
+      ],
+      "avoidWander": true
+    },
+    "WaterOceanDeep": {
+      "defName": "WaterOceanDeep",
+      "label": "deep ocean water",
+      "texturePath": "Terrain/Surfaces/WaterDeepRamp",
+      "fertility": 0,
+      "pathCost": 300,
+      "passability": "Impassable",
+      "avoidWander": true
+    },
+    "WaterOceanShallow": {
+      "defName": "WaterOceanShallow",
+      "label": "shallow ocean water",
+      "texturePath": "Terrain/Surfaces/WaterShallowRamp",
+      "fertility": 0,
+      "pathCost": 30,
+      "affordances": [
+        "ShallowWater",
+        "WaterproofConduitable",
+        "Bridgeable",
+        "Walkable"
+      ],
+      "avoidWander": true
+    },
+    "WaterShallow": {
+      "defName": "WaterShallow",
+      "label": "shallow water",
+      "texturePath": "Terrain/Surfaces/WaterShallowRamp",
+      "fertility": 0,
+      "pathCost": 30,
+      "affordances": [
+        "ShallowWater",
+        "WaterproofConduitable",
+        "Bridgeable",
+        "Walkable"
+      ],
+      "avoidWander": true
+    },
+    "WoodPlankFloor": {
+      "defName": "WoodPlankFloor",
+      "label": "wood floor",
+      "description": "Wood plank flooring for that warm, homey feeling. While it is quick to lay, it is also very flammable.",
+      "texturePath": "Terrain/Surfaces/WoodFloor",
+      "color": [
+        108,
+        78,
+        55
+      ],
+      "fertility": 0,
+      "affordances": [
+        "Light",
+        "Medium",
+        "Heavy",
+        "Walkable"
+      ],
+      "costList": {
+        "WoodLog": 3
+      },
+      "statBases": {
+        "WorkToBuild": 85,
+        "Flammability": 0.22
+      },
+      "designationCategory": "Floors"
+    }
+  }
+}

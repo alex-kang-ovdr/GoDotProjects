@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "def_type": "ApparelLayerDef",
+  "count": 6,
+  "defs": {
+    "Belt": {
+      "defName": "Belt",
+      "label": "utility",
+      "drawOrder": 300,
+      "_meta": {
+        "defType": "ApparelLayerDef",
+        "sourceFile": "Defs/Misc/ApparelLayerDefs/ApparelLayerDefs.xml"
+      }
+    },
+    "EyeCover": {
+      "defName": "EyeCover",
+      "label": "eyes",
+      "drawOrder": 500,
+      "_meta": {
+        "defType": "ApparelLayerDef",
+        "sourceFile": "Defs/Misc/ApparelLayerDefs/ApparelLayerDefs.xml"
+      }
+    },
+    "Middle": {
+      "defName": "Middle",
+      "label": "middle",
+      "drawOrder": 100,
+      "_meta": {
+        "defType": "ApparelLayerDef",
+        "sourceFile": "Defs/Misc/ApparelLayerDefs/ApparelLayerDefs.xml"
+      }
+    },
+    "OnSkin": {
+      "defName": "OnSkin",
+      "label": "skin",
+      "drawOrder": 0,
+      "_meta": {
+        "defType": "ApparelLayerDef",
+        "sourceFile": "Defs/Misc/ApparelLayerDefs/ApparelLayerDefs.xml"
+      }
+    },
+    "Overhead": {
+      "defName": "Overhead",
+      "label": "headgear",
+      "drawOrder": 400,
+      "_meta": {
+        "defType": "ApparelLayerDef",
+        "sourceFile": "Defs/Misc/ApparelLayerDefs/ApparelLayerDefs.xml"
+      }
+    },
+    "Shell": {
+      "defName": "Shell",
+      "label": "outer",
+      "drawOrder": 200,
+      "_meta": {
+        "defType": "ApparelLayerDef",
+        "sourceFile": "Defs/Misc/ApparelLayerDefs/ApparelLayerDefs.xml"
+      }
+    }
+  }
+}

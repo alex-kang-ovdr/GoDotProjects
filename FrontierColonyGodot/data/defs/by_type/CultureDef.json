@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "def_type": "CultureDef",
+  "count": 4,
+  "defs": {
+    "Astropolitan": {
+      "defName": "Astropolitan",
+      "label": "astropolitan",
+      "description": "A broad collection of cultures common among frequent space travelers.",
+      "allowedPlaceTags": [
+        "OriginSpacer"
+      ],
+      "iconPath": "UI/Cultures/Astropolitan",
+      "styleItemTags": [
+        {
+          "tag": "Urban",
+          "baseWeight": 1,
+          "weightFactor": 1
+        },
+        {
+          "tag": "NoBeard",
+          "baseWeight": 10,
+          "weightFactor": 1
+        },
+        {
+          "tag": "BeardRural",
+          "baseWeight": 0.1,
+          "weightFactor": 1
+        },
+        {
+          "tag": "BeardUrban",
+          "baseWeight": 0.2,
+          "weightFactor": 1
+        },
+        {
+          "tag": "NoTattoo",
+          "baseWeight": 1,
+          "weightFactor": 1
+        }
+      ],
+      "_meta": {
+        "defType": "CultureDef",
+        "sourceFile": "Defs/CultureDefs/Cultures.xml"
+      }
+    },
+    "Corunan": {
+      "defName": "Corunan",
+      "label": "corunan",
+      "description": "An ancient culture common among rimworld tribes.",
+      "pawnNameMaker": "NamerPersonCorunan",
+      "allowedPlaceTags": [
+        "OriginTribal"
+      ],
+      "iconPath": "World/WorldObjects/Expanding/Village",
+      "preferredWeaponClasses": {
+        "noble": "Neolithic",
+        "despised": "Ultratech"
+      },
+      "thingStyleCategories": null,
+      "styleItemTags": [
+        {
+          "tag": "Tribal",
+          "baseWeight": 1,
+          "weightFactor": 1
+        },
+        {
+          "tag": "NoBeard",
+          "baseWeight": 10,
+          "weightFactor": 1
+        },
+        {
+          "tag": "BeardTribal",
+          "baseWeight": 0.3,
+          "weightFactor": 1
+        },
+        {
+          "tag": "TattooFaceTribal",
+          "baseWeight": 0.4,
+          "weightFactor": 1
+        },
+        {
+          "tag": "TattooBodyTribal",
+          "baseWeight": 0.4,
+          "weightFactor": 1
+        },
+        {
+          "tag": "NoTattoo",
+          "baseWeight": 1,
+          "weightFactor": 1
+        }
+      ],
+      "_meta": {
+        "defType": "CultureDef",
+        "sourceFile": "Defs/CultureDefs/Cultures.xml"
+      }
+    },
+    "Kriminul": {
+      "defName": "Kriminul",
+      "label": "kriminul",
+      "description": "A broad category describing the styles and practices of many pirate groups.",
+      "allowedPlaceTags": [
+        "OriginSpacer"
+      ],
+      "iconPath": "World/WorldObjects/Expanding/PirateOutpost",
+      "thingStyleCategories": null,
+      "styleItemTags": [
+        {
+          "tag": "Punk",
+          "baseWeight": 1,
+          "weightFactor": 1
+        },
+        {
+          "tag": "NoBeard",
+          "baseWeight": 10,
+          "weightFactor": 1
+        },
+        {
+          "tag": "BeardPunk",
+          "baseWeight": 0.1,
+          "weightFactor": 1
+        },
+        {
+          "tag": "NoTattoo",
+          "baseWeight": 1,
+          "weightFactor": 1
+        },
+        {
+          "tag": "TattooFacePunk",
+          "baseWeight": 0.4,
+          "weightFactor": 1
+        },
+        {
+          "tag": "TattooBodyPunk",
+          "baseWeight": 0.4,
+          "weightFactor": 1
+        }
+      ],
+      "_meta": {
+        "defType": "CultureDef",
+        "sourceFile": "Defs/CultureDefs/Cultures.xml"
+      }
+    },
+    "Rustican": {
+      "defName": "Rustican",
+      "label": "rustican",
+      "description": "A hardy industrial culture common among rimworld outlanders.",
+      "allowedPlaceTags": [
+        "OriginSpacer"
+      ],
+      "iconPath": "World/WorldObjects/Expanding/Town",
+      "thingStyleCategories": null,
+      "styleItemTags": [
+        {
+          "tag": "Rural",
+          "baseWeight": 1,
+          "weightFactor": 1
+        },
+        {
+          "tag": "NoBeard",
+          "baseWeight": 10,
+          "weightFactor": 1
+        },
+        {
+          "tag": "BeardRural",
+          "baseWeight": 0.25,
+          "weightFactor": 1
+        },
+        {
+          "tag": "NoTattoo",
+          "baseWeight": 1,
+          "weightFactor": 1
+        }
+      ],
+      "_meta": {
+        "defType": "CultureDef",
+        "sourceFile": "Defs/CultureDefs/Cultures.xml"
+      }
+    }
+  }
+}

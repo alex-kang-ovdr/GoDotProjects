@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "def_type": "MapGeneratorDef",
+  "count": 4,
+  "defs": {
+    "Base_Faction": {
+      "genSteps": [
+        "ElevationFertility",
+        "MutatorPostElevationFertility",
+        "Terrain",
+        "MutatorPostTerrain",
+        "Roads",
+        "RockChunks",
+        "MutatorCriticalStructures",
+        "MutatorNonCriticalStructures",
+        "ScatterRuinsSimple",
+        "SteamGeysers",
+        "FindPlayerStartSpot",
+        "ScenParts",
+        "Plants",
+        "Snow",
+        "MutatorFinal",
+        "Animals",
+        "Fog",
+        "RocksFromGrid",
+        "Settlement",
+        "SettlementPower"
+      ],
+      "defName": "Base_Faction",
+      "_meta": {
+        "defType": "MapGeneratorDef",
+        "sourceFile": "Defs/MapGeneration/BaseFactionMapGenerator.xml",
+        "parentChain": [
+          "MapCommonBase"
+        ]
+      }
+    },
+    "Base_Player": {
+      "genSteps": [
+        "ElevationFertility",
+        "MutatorPostElevationFertility",
+        "Terrain",
+        "MutatorPostTerrain",
+        "Roads",
+        "RockChunks",
+        "MutatorCriticalStructures",
+        "MutatorNonCriticalStructures",
+        "ScatterRuinsSimple",
+        "SteamGeysers",
+        "FindPlayerStartSpot",
+        "ScenParts",
+        "Plants",
+        "Snow",
+        "MutatorFinal",
+        "Animals",
+        "Fog",
+        "RocksFromGrid",
+        "ScatterShrines",
+        "CaveHives"
+      ],
+      "defName": "Base_Player",
+      "_meta": {
+        "defType": "MapGeneratorDef",
+        "sourceFile": "Defs/MapGeneration/BasePlayerMapGenerator.xml",
+        "name": "Base_Player",
+        "parentChain": [
+          "MapCommonBase"
+        ]
+      }
+    },
+    "Encounter": {
+      "genSteps": [
+        "ElevationFertility",
+        "MutatorPostElevationFertility",
+        "Terrain",
+        "MutatorPostTerrain",
+        "Roads",
+        "RockChunks",
+        "MutatorCriticalStructures",
+        "MutatorNonCriticalStructures",
+        "ScatterRuinsSimple",
+        "SteamGeysers",
+        "FindPlayerStartSpot",
+        "ScenParts",
+        "Plants",
+        "Snow",
+        "MutatorFinal",
+        "Animals",
+        "Fog",
+        "RocksFromGrid_NoMinerals"
+      ],
+      "defName": "Encounter",
+      "_meta": {
+        "defType": "MapGeneratorDef",
+        "sourceFile": "Defs/MapGeneration/EncounterMapGenerator.xml",
+        "parentChain": [
+          "MapCommonBase"
+        ]
+      }
+    },
+    "EscapeShip": {
+      "genSteps": [
+        "ElevationFertility",
+        "MutatorPostElevationFertility",
+        "Terrain",
+        "MutatorPostTerrain",
+        "Roads",
+        "RockChunks",
+        "MutatorCriticalStructures",
+        "MutatorNonCriticalStructures",
+        "ScatterRuinsSimple",
+        "SteamGeysers",
+        "FindPlayerStartSpot",
+        "ScenParts",
+        "Plants",
+        "Snow",
+        "MutatorFinal",
+        "Animals",
+        "Fog",
+        "RocksFromGrid",
+        "EscapeShip"
+      ],
+      "defName": "EscapeShip",
+      "_meta": {
+        "defType": "MapGeneratorDef",
+        "sourceFile": "Defs/MapGeneration/EscapeShipMapGenerator.xml",
+        "parentChain": [
+          "MapCommonBase"
+        ]
+      }
+    }
+  }
+}

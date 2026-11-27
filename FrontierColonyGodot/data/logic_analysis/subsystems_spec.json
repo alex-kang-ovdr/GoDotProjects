@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "format": "godot-rworld-logic-spec",
+  "generated_at_utc": "2026-11-27T12:56:20Z",
+  "verified_from": [
+    "C:/Temp/R_world/RimWorldWin64_Data/Managed/Assembly-CSharp.dll",
+    "C:/Temp/R_world/Source/RWorld/*.cs",
+    "C:/Temp/R_world/Source/Verse/*.cs",
+    "C:/Temp/R_world/Defs.zip"
+  ],
+  "subsystems": {
+    "clock_and_calendar": {
+      "source_classes": [
+        "Verse.TickManager",
+        "RimWorld.GenDate"
+      ],
+      "ticks_per_real_second_1x": 60,
+      "tick_rate_multipliers": {
+        "paused": 0,
+        "normal": 1,
+        "fast": 3,
+        "superfast": 6,
+        "ultrafast": 15
+      },
+      "ticker_intervals": {
+        "Normal": 1,
+        "Rare": 250,
+        "Long": 2000
+      },
+      "ticks_per_hour": 2500,
+      "hours_per_day": 24,
+      "ticks_per_day": 60000,
+      "days_per_quadrum": 15,
+      "ticks_per_quadrum": 900000,
+      "days_per_year": 60,
+      "ticks_per_year": 3600000,
+      "game_start_hour": 6,
+      "default_starting_year": 5500
+    },
+    "pathfinding_and_doors": {
+      "source_classes": [
+        "Verse.PathFinder",
+        "Verse.AI.PathGrid",
+        "RimWorld.Building_Door"
+      ],
+      "default_move_ticks_cardinal": 13,
+      "default_move_ticks_diagonal": 18,
+      "diagonal_move_factor": 1.41421,
+      "door_open_ticks_formula": "round((45 / DoorOpenSpeed) * (powered ? 0.25 * poweredDoorOpenSpeedFactor : unpoweredDoorOpenSpeedFactor))",
+      "friendly_door_auto_close_ticks": 120
+    },
+    "thermodynamics_and_rooms": {
+      "source_classes": [
+        "Verse.Room",
+        "Verse.RoomTempTracker",
+        "Verse.GenTemperature",
+        "RimWorld.Building_Cooler",
+        "RimWorld.Building_Heater",
+        "RimWorld.Building_Vent"
+      ],
+      "sun_cycle_offset_formula": "cos(2*pi * (dayPct + 0.32)) * 7.0",
+      "season_cycle_offset_formula": "cos(2*pi * (yearPct - winterMidPct)) * (-seasonalAmplitude)",
+      "wall_equalize_fraction_cells": 0.2,
+      "wall_equalize_factor": 0.00017,
+      "thin_roof_equalize_rate": 5e-05,
+      "no_roof_equalize_rate": 0.0007,
+      "deep_equalize_rate": 5e-05,
+      "cooler_efficiency_loss_per_deg": 0.007692307692307693,
+      "cooler_exhaust_heat_factor": 1.25,
+      "cooler_rare_tick_seconds": 4.166666666666667,
+      "heater_full_efficiency_below_c": 20.0,
+      "heater_zero_efficiency_above_c": 120.0,
+      "heater_falloff_span_c": 100.0
+    },
+    "power_and_fuel": {
+      "source_classes": [
+        "RimWorld.PowerNet",
+        "RimWorld.CompPowerTrader",
+        "RimWorld.CompPowerBattery",
+        "RimWorld.CompPowerPlantSolar",
+        "RimWorld.CompRefuelable",
+        "RimWorld.CompBreakdownable"
+      ],
+      "watts_to_watt_days_per_tick": 1.6666666666666667e-05,
+      "battery_self_discharge_watts": 5.0,
+      "battery_min_stored_to_turn_on": 5.0,
+      "power_net_restart_min_fraction": 0.05,
+      "power_net_shutdown_interval_ticks": 20,
+      "solar_output_formula": "lerp(0, -basePowerConsumption, curSkyGlow) * roofedFactor"
+    },
+    "stats_stuff_and_quality": {
+      "source_classes": [
+        "RimWorld.StatWorker",
+        "RimWorld.QualityUtility"
+      ],
+      "quality_categories": [
+        "Awful",
+        "Poor",
+        "Normal",
+        "Good",
+        "Excellent",
+        "Masterwork",
+        "Legendary"
+      ],
+      "quality_pawn_gaussian_sigma_left": 0.6,
+      "quality_pawn_gaussian_sigma_right": 0.8,
+      "quality_inspiration_level_bonus": 2,
+      "stat_pipeline": "baseValue * stuffFactor + stuffOffset + partOffsets -> * partFactors -> clamp(minValue, maxValue)"
+    },
+    "needs_mood_skills_mental": {
+      "source_classes": [
+        "RimWorld.Need_Food",
+        "RimWorld.Need_Rest",
+        "RimWorld.Need_Joy",
+        "RimWorld.Need_Mood",
+        "RimWorld.SkillRecord",
+        "Verse.AI.MentalBreaker"
+      ],
+      "need_interval_ticks": 150,
+      "food_base_fall_per_tick": 2.6666667e-05,
+      "food_thresh_hungry_factor": 0.8,
+      "food_thresh_urgently_hungry_factor": 0.4,
+      "malnutrition_severity_per_day": 0.453,
+      "malnutrition_severity_per_interval": 0.0011325,
+      "rest_full_sleep_hours": 10.5,
+      "rest_base_gain_per_tick": 3.809524e-05,
+      "rest_base_fall_per_tick": 1.5833333e-05,
+      "rest_thresh_tired": 0.28,
+      "rest_thresh_very_tired": 0.14,
+      "rest_fall_multipliers": {
+        "Rested": 1.0,
+        "Tired": 0.7,
+        "VeryTired": 0.3,
+        "Exhausted": 0.6
+      },
+      "skill_max_level": 20,
+      "skill_daily_xp_saturation": 4000.0,
+      "skill_passion_learn_factors": {
+        "None": 0.35,
+        "Minor": 1.0,
+        "Major": 1.5
+      },
+      "skill_decay_per_200_ticks": {
+        "10": -0.1,
+        "11": -0.2,
+        "12": -0.4,
+        "13": -0.6,
+        "14": -1.0,
+        "15": -1.8,
+        "16": -2.8,
+        "17": -4.0,
+        "18": -6.0,
+        "19": -8.0,
+        "20": -12.0
+      },
+      "mental_break_threshold_factors": {
+        "Minor": 1.0,
+        "Major": 0.5714285714285714,
+        "Extreme": 0.14285714285714285
+      }
+    },
+    "health_immunity_and_medical": {
+      "source_classes": [
+        "Verse.Pawn_HealthTracker",
+        "Verse.HediffSet",
+        "Verse.PawnCapacitiesHandler",
+        "Verse.ImmunityRecord",
+        "RimWorld.TendUtility"
+      ],
+      "no_medicine_potency": 0.3,
+      "no_medicine_quality_max": 0.7,
+      "no_doctor_tend_quality": 0.75,
+      "self_tend_quality_factor": 0.7,
+      "tend_quality_formula": "clamp((doctorMedicalTendQuality * medicinePotency + bedOffset) * (selfTend ? 0.7 : 1.0), 0, medicineQualityMax)",
+      "immunity_per_tick_formula": "(immunityPerDaySick * ImmunityGainSpeed * seededRand(0.8..1.2)) / 60000"
+    },
+    "combat_cover_and_armor": {
+      "source_classes": [
+        "Verse.ShotReport",
+        "Verse.CoverUtility",
+        "Verse.ArmorUtility",
+        "Verse.DamageWorker_AddInjury",
+        "Verse.Explosion"
+      ],
+      "shot_min_chance": 0.0201,
+      "shot_shooter_formula": "max(pow(ShootingAccuracyPawn, distance) * rangeBracketFactor, 0.0201)",
+      "shot_aim_formula": "max(shooter * weapon * weather * gas * execution + darknessOffset, 0.0201) * targetSize * posture",
+      "shot_total_formula": "clamp01(aimOnTargetChance * (1 - coverOverallBlockChance))",
+      "armor_wear_fraction": 0.25,
+      "armor_deflect_rule": "effective = max(armorRating - armorPenetration, 0); roll u in [0,1): u < 0.5*effective => 0 dmg; u < effective => dmg/2 and Sharp->Blunt; else full dmg"
+    },
+    "ecology_plants_fire_rotting": {
+      "source_classes": [
+        "RimWorld.Plant",
+        "RimWorld.PlantUtility",
+        "RimWorld.Fire",
+        "RimWorld.CompRottable",
+        "Verse.GenTemperature"
+      ],
+      "plant_growth_rate_formula": "fertilityFactor * temperatureFactor * lightFactor",
+      "plant_fertility_formula": "cellFertility * fertilitySensitivity + (1 - fertilitySensitivity)",
+      "plant_light_formula": "inverseLerp(growMinGlow, growOptimalGlow, cellGlow)",
+      "plant_temp_formula": "1.0 in [minOptimal, maxOptimal], linear falloff to 0 at [minGrowth, maxGrowth]",
+      "rot_rate_formula": "temp < 0 => 0.0; temp >= 10 => 1.0; else temp / 10.0",
+      "fire_min_size": 0.1,
+      "fire_max_size": 1.75,
+      "fire_base_growth_per_tick": 0.00055,
+      "fire_min_size_for_spark": 1.0,
+      "fire_spark_interval_formula": "max(75, 150 - 40 * fireSize)",
+      "fire_heat_per_size_per_150_ticks": 160.0,
+      "fire_rain_extinguish_chance": 0.04,
+      "fire_rain_extinguish_damage": 10
+    },
+    "research_storyteller_and_trade": {
+      "source_classes": [
+        "RimWorld.ResearchManager",
+        "RimWorld.StorytellerUtility",
+        "RimWorld.Tradeable",
+        "RimWorld.WealthWatcher"
+      ],
+      "research_base_work_factor": 0.00825,
+      "research_progress_formula": "amount * 0.00825 * difficulty.researchSpeedFactor / proj.CostFactor(factionTechLevel)",
+      "storyteller_points_min": 35.0,
+      "storyteller_points_max": 10000.0,
+      "storyteller_building_wealth_factor": 0.5,
+      "storyteller_points_per_wealth_curve": [
+        [
+          0,
+          0
+        ],
+        [
+          14000,
+          0
+        ],
+        [
+          400000,
+          2400
+        ],
+        [
+          700000,
+          3600
+        ],
+        [
+          1000000,
+          4200
+        ]
+      ],
+      "storyteller_points_per_colonist_curve": [
+        [
+          0,
+          15
+        ],
+        [
+          10000,
+          15
+        ],
+        [
+          400000,
+          140
+        ],
+        [
+          1000000,
+          200
+        ]
+      ],
+      "trade_base_buy_multiplier": 1.4,
+      "trade_base_sell_multiplier": 0.6
+    }
+  }
+}

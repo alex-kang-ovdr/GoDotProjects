@@ -1,0 +1,3291 @@
+{
+  "schema_version": 1,
+  "catalog": "weapons",
+  "count": 49,
+  "items": {
+    "Artillery_AutoMortar": {
+      "defName": "Artillery_AutoMortar",
+      "label": "auto-mortar",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "Artillery",
+        "Artillery_BaseDestroyer"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "defaultProjectile": "Bullet_Shell_HighExplosive",
+          "forcedMissRadius": 10,
+          "ai_AvoidFriendlyFireRadius": 3,
+          "warmupTime": 4,
+          "minRange": 29.9,
+          "range": 500,
+          "burstShotCount": 1,
+          "soundCast": "Mortar_LaunchA",
+          "soundCastTail": "GunTail_Light",
+          "muzzleFlashScale": 16,
+          "requireLineOfSight": false,
+          "targetParams": {
+            "canTargetLocations": true
+          }
+        }
+      ]
+    },
+    "Beer": {
+      "defName": "Beer",
+      "label": "beer",
+      "description": "The first beverage besides water ever consumed by mankind. Beer can taste good, but its main effect is intoxication. Excessive consumption can lead to alcohol blackouts and, over time, addiction.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleeBlunt"
+      ],
+      "thingCategories": [
+        "Drugs"
+      ],
+      "statBases": {
+        "MaxHitPoints": 50,
+        "Flammability": 0.5,
+        "DeteriorationRate": 0.5,
+        "Beauty": -4,
+        "MarketValue": 12,
+        "Mass": 0.3,
+        "Nutrition": 0.08
+      },
+      "tools": [
+        {
+          "label": "bottle",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "neck",
+          "capacities": [
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ]
+    },
+    "Bow_Great": {
+      "defName": "Bow_Great",
+      "label": "greatbow",
+      "description": "A powerful greatbow. Fires a heavy arrow long distances.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Neolithic",
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Neolithic",
+        "NeolithicRangedHeavy",
+        "NeolithicRangedChief"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "WoodLog": 60
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 9000,
+        "Mass": 3.0,
+        "AccuracyTouch": 0.65,
+        "AccuracyShort": 0.85,
+        "AccuracyMedium": 0.75,
+        "AccuracyLong": 0.5,
+        "RangedWeapon_Cooldown": 1.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Arrow_Great",
+          "warmupTime": 2.0,
+          "range": 29.9,
+          "soundCast": "Bow_Large"
+        }
+      ],
+      "tools": [
+        {
+          "label": "limb",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy",
+          "CraftingSpot"
+        ],
+        "effectWorking": "Smelt",
+        "soundWorking": "Recipe_MakeBow",
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "researchPrerequisite": "Greatbow",
+        "skillRequirements": {
+          "Crafting": 6
+        },
+        "displayPriority": 530
+      }
+    },
+    "Bow_Recurve": {
+      "defName": "Bow_Recurve",
+      "label": "recurve bow",
+      "description": "A recurve bow. Its construction behaves like a tuned spring, storing energy more efficiently and delivering a faster shot.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Neolithic",
+        "Ranged",
+        "RangedLight"
+      ],
+      "weaponTags": [
+        "Neolithic",
+        "NeolithicRangedDecent"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "WoodLog": 40
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 5000,
+        "Mass": 1.3,
+        "AccuracyTouch": 0.7,
+        "AccuracyShort": 0.78,
+        "AccuracyMedium": 0.65,
+        "AccuracyLong": 0.35,
+        "RangedWeapon_Cooldown": 1.65
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Arrow_Recurve",
+          "warmupTime": 1.45,
+          "range": 25.9,
+          "soundCast": "Bow_Recurve"
+        }
+      ],
+      "tools": [
+        {
+          "label": "limb",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy",
+          "CraftingSpot"
+        ],
+        "effectWorking": "Smelt",
+        "soundWorking": "Recipe_MakeBow",
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "researchPrerequisite": "RecurveBow",
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "displayPriority": 520
+      }
+    },
+    "Bow_Short": {
+      "defName": "Bow_Short",
+      "label": "short bow",
+      "description": "A simple short selfbow made from a single piece of wood.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Neolithic",
+        "Ranged",
+        "RangedLight"
+      ],
+      "weaponTags": [
+        "Neolithic",
+        "NeolithicRangedBasic"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "WoodLog": 30
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 2400,
+        "Mass": 0.8,
+        "AccuracyTouch": 0.75,
+        "AccuracyShort": 0.65,
+        "AccuracyMedium": 0.45,
+        "AccuracyLong": 0.25,
+        "RangedWeapon_Cooldown": 1.65
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Arrow_Short",
+          "warmupTime": 1.35,
+          "range": 22.9,
+          "soundCast": "Bow_Small"
+        }
+      ],
+      "tools": [
+        {
+          "label": "limb",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy",
+          "CraftingSpot"
+        ],
+        "effectWorking": "Smelt",
+        "soundWorking": "Recipe_MakeBow",
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "skillRequirements": {
+          "Crafting": 2
+        },
+        "displayPriority": 510
+      }
+    },
+    "ElephantTusk": {
+      "defName": "ElephantTusk",
+      "label": "elephant tusk",
+      "description": "An elephant's tusk. It is very durable and valuable. While somewhat unwieldy as a melee weapon, it can still be deadly.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleePiercer"
+      ],
+      "thingCategories": [
+        "ItemsMisc"
+      ],
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 80,
+        "MaxHitPoints": 150,
+        "Mass": 1.8,
+        "Flammability": 0.9,
+        "DeteriorationRate": 0.5
+      },
+      "tools": [
+        {
+          "label": "point",
+          "capacities": [
+            "Scratch",
+            "Stab"
+          ],
+          "power": 18.2,
+          "cooldownTime": 2.6
+        },
+        {
+          "label": "base",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2,
+          "chanceFactor": 0.5
+        }
+      ]
+    },
+    "Gun_AssaultRifle": {
+      "defName": "Gun_AssaultRifle",
+      "label": "assault rifle",
+      "description": "A general-purpose gas-operated assault rifle for field or urban combat. It has good range, decent power, and good accuracy.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "Gun",
+        "IndustrialGunAdvanced",
+        "AssaultRifle"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 60,
+        "ComponentIndustrial": 7
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 40000,
+        "Mass": 3.5,
+        "AccuracyTouch": 0.6,
+        "AccuracyShort": 0.7,
+        "AccuracyMedium": 0.65,
+        "AccuracyLong": 0.55,
+        "RangedWeapon_Cooldown": 1.7
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_AssaultRifle",
+          "warmupTime": 1.0,
+          "range": 30.9,
+          "burstShotCount": 3,
+          "ticksBetweenBurstShots": 10,
+          "soundCast": "Shot_AssaultRifle",
+          "soundCastTail": "GunTail_Medium",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "PrecisionRifling",
+        "skillRequirements": {
+          "Crafting": 6
+        },
+        "displayPriority": 420
+      }
+    },
+    "Gun_AutocannonTurret": {
+      "defName": "Gun_AutocannonTurret",
+      "label": "autocannon",
+      "description": "A self-loading large-bore cannon designed to attach to a turret.",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "TurretGun"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0,
+        "DeteriorationRate": 0,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "AccuracyTouch": 0.28,
+        "AccuracyShort": 0.72,
+        "AccuracyMedium": 0.66,
+        "AccuracyLong": 0.5,
+        "RangedWeapon_Cooldown": 3.5,
+        "Mass": 40
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "defaultProjectile": "Bullet_AutocannonTurret",
+          "warmupTime": 0,
+          "minRange": 8.9,
+          "range": 32.9,
+          "ticksBetweenBurstShots": 17,
+          "burstShotCount": 3,
+          "soundCast": "Shot_Autocannon",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 12,
+          "consumeFuelPerShot": 1
+        }
+      ]
+    },
+    "Gun_Autopistol": {
+      "defName": "Gun_Autopistol",
+      "label": "autopistol",
+      "description": "An ancient pattern blowback-operated self-loading pistol. It lacks stopping power and range, but is quick to fire.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedLight"
+      ],
+      "weaponTags": [
+        "Gun",
+        "SimpleGun",
+        "Autopistol"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 30,
+        "ComponentIndustrial": 2
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 5000,
+        "Mass": 1.2,
+        "AccuracyTouch": 0.8,
+        "AccuracyShort": 0.7,
+        "AccuracyMedium": 0.4,
+        "AccuracyLong": 0.3,
+        "RangedWeapon_Cooldown": 1
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_Autopistol",
+          "warmupTime": 0.3,
+          "range": 25.9,
+          "soundCast": "Shot_Autopistol",
+          "soundCastTail": "GunTail_Light",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "grip",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "BlowbackOperation",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 405
+      }
+    },
+    "Gun_BoltActionRifle": {
+      "defName": "Gun_BoltActionRifle",
+      "label": "bolt-action rifle",
+      "description": "An ancient pattern bolt-action rifle. With its long range, and low fire rate, it is unlikely to drive animals to revenge, which makes it a favorite weapon for hunting.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "LongShots"
+      ],
+      "weaponTags": [
+        "Gun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 60,
+        "ComponentIndustrial": 3
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 12000,
+        "Mass": 3.5,
+        "AccuracyTouch": 0.65,
+        "AccuracyShort": 0.8,
+        "AccuracyMedium": 0.9,
+        "AccuracyLong": 0.8,
+        "RangedWeapon_Cooldown": 1.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_BoltActionRifle",
+          "warmupTime": 1.7,
+          "range": 36.9,
+          "soundCast": "Shot_BoltActionRifle",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "Gunsmithing",
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "displayPriority": 415
+      }
+    },
+    "Gun_ChainShotgun": {
+      "defName": "Gun_ChainShotgun",
+      "label": "chain shotgun",
+      "description": "A magazine-fed fully automatic shotgun. It is even shorter-ranged than a typical shotgun, but is extraordinarily dangerous due to burst fire.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "ShortShots"
+      ],
+      "weaponTags": [
+        "Gun",
+        "IndustrialGunAdvanced",
+        "ShortShots"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 70,
+        "ComponentIndustrial": 5
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 31000,
+        "Mass": 4.5,
+        "AccuracyTouch": 0.57,
+        "AccuracyShort": 0.64,
+        "AccuracyMedium": 0.55,
+        "AccuracyLong": 0.45,
+        "RangedWeapon_Cooldown": 1.35
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_Shotgun",
+          "warmupTime": 1.2,
+          "range": 12.9,
+          "burstShotCount": 3,
+          "ticksBetweenBurstShots": 10,
+          "soundCast": "Shot_Shotgun",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "GasOperation",
+        "skillRequirements": {
+          "Crafting": 6
+        },
+        "displayPriority": 435
+      }
+    },
+    "Gun_ChargeBlasterHeavy": {
+      "defName": "Gun_ChargeBlasterHeavy",
+      "label": "heavy charge blaster",
+      "description": "A pulse-charged rapid-fire blaster for area suppressive fire. Heavy cooling allows long, deadly bursts.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "MechanoidGunHeavy",
+        "ChargeBlasterHeavyGun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "MarketValue": 1400,
+        "Mass": 22,
+        "AccuracyTouch": 0.18,
+        "AccuracyShort": 0.26,
+        "AccuracyMedium": 0.26,
+        "AccuracyLong": 0.18,
+        "RangedWeapon_Cooldown": 7.4
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_ChargeBlasterHeavy",
+          "warmupTime": 1.25,
+          "range": 26.9,
+          "ticksBetweenBurstShots": 5,
+          "burstShotCount": 24,
+          "soundCast": "Shot_ChargeBlaster",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 11.7,
+          "cooldownTime": 2.6
+        }
+      ]
+    },
+    "Gun_ChargeBlasterHeavyTurret": {
+      "defName": "Gun_ChargeBlasterHeavyTurret",
+      "label": "light charge blaster",
+      "description": "A pulse-charged rapid-fire blaster for area fire.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "MarketValue": 1400,
+        "Mass": 22,
+        "AccuracyTouch": 0.18,
+        "AccuracyShort": 0.26,
+        "AccuracyMedium": 0.26,
+        "AccuracyLong": 0.08,
+        "RangedWeapon_Cooldown": 7.4
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_ChargeBlasterHeavy",
+          "warmupTime": 1.25,
+          "minRange": 3.9,
+          "range": 45.9,
+          "ticksBetweenBurstShots": 7,
+          "burstShotCount": 9,
+          "soundCast": "Shot_ChargeBlaster",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 11.7,
+          "cooldownTime": 2.6
+        }
+      ]
+    },
+    "Gun_ChargeLance": {
+      "defName": "Gun_ChargeLance",
+      "label": "charge lance",
+      "description": "A pulse-charged rail-assisted lance weapon. It fires a single shot at high velocity, charging it with unstable energy as it leaves the acceleration rail.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Gun",
+        "MechanoidGunMedium",
+        "SpacerGun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Plasteel": 60,
+        "ComponentSpacer": 3
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "Mass": 8,
+        "AccuracyTouch": 0.65,
+        "AccuracyShort": 0.85,
+        "AccuracyMedium": 0.85,
+        "AccuracyLong": 0.75,
+        "RangedWeapon_Cooldown": 2.7,
+        "WorkToMake": 60000
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_ChargeLance",
+          "warmupTime": 1.7,
+          "range": 32.9,
+          "soundCast": "ChargeLance_Fire",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "ChargedShot",
+        "skillRequirements": {
+          "Crafting": 9
+        },
+        "displayPriority": 210
+      }
+    },
+    "Gun_ChargeRifle": {
+      "defName": "Gun_ChargeRifle",
+      "label": "charge rifle",
+      "description": "A charged-shot assault rifle. Pulse-charge technology charges each shot with unstable energy as it leaves the barrel. Released on impact, the charged energy greatly increases the damage done.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedLight"
+      ],
+      "weaponTags": [
+        "Gun",
+        "SpacerGun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Plasteel": 50,
+        "ComponentSpacer": 2
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 45000,
+        "Mass": 4.6,
+        "AccuracyTouch": 0.55,
+        "AccuracyShort": 0.64,
+        "AccuracyMedium": 0.55,
+        "AccuracyLong": 0.45,
+        "RangedWeapon_Cooldown": 2.0
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_ChargeRifle",
+          "warmupTime": 1.0,
+          "range": 27.9,
+          "ticksBetweenBurstShots": 12,
+          "burstShotCount": 3,
+          "soundCast": "Shot_ChargeRifle",
+          "soundCastTail": "GunTail_Medium",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "ChargedShot",
+        "skillRequirements": {
+          "Crafting": 7
+        },
+        "displayPriority": 200
+      }
+    },
+    "Gun_DoomsdayRocket": {
+      "defName": "Gun_DoomsdayRocket",
+      "label": "doomsday rocket launcher",
+      "description": "A single-use rocket launcher that fires a massive explosive projectile. Good against large groups of soft targets. Starts fires.\\n\\nBecause of its unwieldiness, single-use limitation, and the massive destruction it causes, it's said that one must be slightly crazy to use this weapon.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Gun",
+        "GunSingleUse"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "MarketValue": 1000,
+        "Mass": 8,
+        "RangedWeapon_Cooldown": 4.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_ShootOneUse",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_DoomsdayRocket",
+          "forcedMissRadius": 1.9,
+          "warmupTime": 4.5,
+          "ai_AvoidFriendlyFireRadius": 8,
+          "range": 35.9,
+          "burstShotCount": 1,
+          "soundCast": "InfernoCannon_Fire",
+          "soundCastTail": "GunTail_Heavy",
+          "onlyManualCast": true,
+          "targetParams": {
+            "canTargetLocations": true
+          },
+          "muzzleFlashScale": 14
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 11.7,
+          "cooldownTime": 2.6
+        }
+      ]
+    },
+    "Gun_EmpLauncher": {
+      "defName": "Gun_EmpLauncher",
+      "label": "EMP launcher",
+      "description": "A wide-barreled EMP shell launcher. The shell will upon impact release a burst of electromagnetic energy, stunning mechanical targets (mechanoids, turrets, mortars) and depleting shields in the area of effect.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Gun",
+        "GrenadeEMP"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 75,
+        "ComponentIndustrial": 8
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 30000,
+        "Mass": 3.4,
+        "RangedWeapon_Cooldown": 3.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_EMPLauncher",
+          "warmupTime": 3.5,
+          "range": 23.9,
+          "forcedMissRadius": 1.9,
+          "burstShotCount": 1,
+          "soundCast": "Shot_IncendiaryLauncher",
+          "soundCastTail": "GunTail_Medium",
+          "muzzleFlashScale": 14,
+          "targetParams": {
+            "canTargetLocations": true
+          }
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "MicroelectronicsBasics",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 460
+      }
+    },
+    "Gun_HeavySMG": {
+      "defName": "Gun_HeavySMG",
+      "label": "heavy SMG",
+      "description": "A compact, wide-caliber slug-thrower. It's got a very short range, but it packs a punch and handles quite well.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "ShortShots",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Gun",
+        "IndustrialGunAdvanced",
+        "ShortShots"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 75,
+        "ComponentIndustrial": 4
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 24000,
+        "Mass": 3.5,
+        "AccuracyTouch": 0.85,
+        "AccuracyShort": 0.65,
+        "AccuracyMedium": 0.35,
+        "AccuracyLong": 0.2,
+        "RangedWeapon_Cooldown": 1.65
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_HeavySMG",
+          "warmupTime": 0.9,
+          "range": 22.9,
+          "burstShotCount": 3,
+          "ticksBetweenBurstShots": 11,
+          "soundCast": "Shot_HeavySMG",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "grip",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "GasOperation",
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "displayPriority": 440
+      }
+    },
+    "Gun_IncendiaryLauncher": {
+      "defName": "Gun_IncendiaryLauncher",
+      "label": "incendiary launcher",
+      "description": "A wide-barreled incendiary bolt launcher. The bolts create small incendiary explosions on impact, starting fires.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Gun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 75,
+        "ComponentIndustrial": 4
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 20000,
+        "Mass": 3.4,
+        "RangedWeapon_Cooldown": 3.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_IncendiaryLauncher",
+          "warmupTime": 3.5,
+          "range": 23.9,
+          "forcedMissRadius": 1.9,
+          "burstShotCount": 1,
+          "soundCast": "Shot_IncendiaryLauncher",
+          "soundCastTail": "GunTail_Medium",
+          "muzzleFlashScale": 14,
+          "targetParams": {
+            "canTargetLocations": true
+          }
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "Gunsmithing",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 455
+      }
+    },
+    "Gun_InfernoCannon": {
+      "defName": "Gun_InfernoCannon",
+      "label": "inferno cannon",
+      "description": "An incendiary-shot mini-artillery device. It fires a large incendiary warhead.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "MechanoidGunHeavy",
+        "InfernoCannonGun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "MarketValue": 1400,
+        "Mass": 18,
+        "RangedWeapon_Cooldown": 8.4
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_InfernoCannon",
+          "forcedMissRadius": 3.5,
+          "ai_AvoidFriendlyFireRadius": 3,
+          "warmupTime": 1.25,
+          "range": 26.9,
+          "burstShotCount": 1,
+          "soundCast": "InfernoCannon_Fire",
+          "soundCastTail": "GunTail_Light",
+          "muzzleFlashScale": 14
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 11.7,
+          "cooldownTime": 2.6
+        }
+      ]
+    },
+    "Gun_InfernoCannonTurret": {
+      "defName": "Gun_InfernoCannonTurret",
+      "label": "inferno cannon",
+      "description": "An incendiary-shot mini-artillery device. It fires a large incendiary warhead.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "TurretGun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "MarketValue": 1400,
+        "Mass": 18,
+        "RangedWeapon_Cooldown": 8.4,
+        "AccuracyLong": 0.66
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_InfernoCannon",
+          "forcedMissRadius": 4.6,
+          "ai_AvoidFriendlyFireRadius": 3,
+          "warmupTime": 1.25,
+          "minRange": 3.9,
+          "range": 45.9,
+          "burstShotCount": 1,
+          "soundCast": "InfernoCannon_Fire",
+          "soundCastTail": "GunTail_Light",
+          "muzzleFlashScale": 14
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 11.7,
+          "cooldownTime": 2.6
+        }
+      ]
+    },
+    "Gun_LMG": {
+      "defName": "Gun_LMG",
+      "label": "LMG",
+      "description": "A gas-operated light machine gun. While it is somewhat unwieldy and inaccurate, its long bursts of fire are effective against groups of enemies.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Gun",
+        "IndustrialGunAdvanced"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 75,
+        "ComponentIndustrial": 5
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 34000,
+        "Mass": 8.5,
+        "AccuracyTouch": 0.4,
+        "AccuracyShort": 0.48,
+        "AccuracyMedium": 0.35,
+        "AccuracyLong": 0.26,
+        "RangedWeapon_Cooldown": 1.6
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_LMG",
+          "warmupTime": 1.8,
+          "range": 25.9,
+          "ticksBetweenBurstShots": 7,
+          "burstShotCount": 6,
+          "soundCast": "Shot_Minigun",
+          "soundCastTail": "GunTail_Medium",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "GasOperation",
+        "skillRequirements": {
+          "Crafting": 6
+        },
+        "displayPriority": 445
+      }
+    },
+    "Gun_MachinePistol": {
+      "defName": "Gun_MachinePistol",
+      "label": "machine pistol",
+      "description": "A micro-submachine gun. It is short-ranged, but very light in the hands. Its rate of fire tends to make up for its weakness.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedLight",
+        "ShortShots"
+      ],
+      "weaponTags": [
+        "Gun",
+        "ShortShots"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 45,
+        "ComponentIndustrial": 3
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 11000,
+        "Mass": 2.5,
+        "AccuracyTouch": 0.9,
+        "AccuracyShort": 0.65,
+        "AccuracyMedium": 0.35,
+        "AccuracyLong": 0.15,
+        "RangedWeapon_Cooldown": 0.9
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_MachinePistol",
+          "warmupTime": 0.5,
+          "range": 19.9,
+          "burstShotCount": 3,
+          "ticksBetweenBurstShots": 7,
+          "soundCast": "Shot_MachinePistol",
+          "soundCastTail": "GunTail_Light",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "grip",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "BlowbackOperation",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 410
+      }
+    },
+    "Gun_MiniTurret": {
+      "defName": "Gun_MiniTurret",
+      "label": "mini-turret gun",
+      "description": "A simple automatic gun made to be mounted on a turret.",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "TurretGun"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0,
+        "DeteriorationRate": 0,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "AccuracyTouch": 0.77,
+        "AccuracyShort": 0.7,
+        "AccuracyMedium": 0.45,
+        "AccuracyLong": 0.24,
+        "RangedWeapon_Cooldown": 4.8,
+        "Mass": 5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "defaultProjectile": "Bullet_MiniTurret",
+          "warmupTime": 0,
+          "range": 28.9,
+          "ticksBetweenBurstShots": 8,
+          "burstShotCount": 2,
+          "soundCast": "GunShotA",
+          "soundCastTail": "GunTail_Light",
+          "muzzleFlashScale": 9,
+          "consumeFuelPerShot": 1
+        }
+      ]
+    },
+    "Gun_MiniTurretMech": {
+      "defName": "Gun_MiniTurretMech",
+      "label": "mini-slugger",
+      "description": "An automatic turret-mounted slug-thrower.",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "TurretGun"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0,
+        "DeteriorationRate": 0,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "AccuracyTouch": 0.8,
+        "AccuracyShort": 0.55,
+        "AccuracyMedium": 0.35,
+        "AccuracyLong": 0.1,
+        "RangedWeapon_Cooldown": 5.1,
+        "Mass": 5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "defaultProjectile": "Bullet_MiniSlug",
+          "range": 45.9,
+          "soundCast": "Shot_MiniSlug",
+          "soundCastTail": "GunTail_Light",
+          "muzzleFlashScale": 9,
+          "burstShotCount": 1
+        }
+      ]
+    },
+    "Gun_Minigun": {
+      "defName": "Gun_Minigun",
+      "label": "minigun",
+      "description": "A multi-barrel machine gun. It's unwieldy, but once it starts firing it fires very fast. Where most self-loading guns are powered by the energy from the gunpowder, the minigun uses an electric motor to rapidly cycle cartridges through the weapon.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Gun",
+        "GunHeavy",
+        "Minigun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 160,
+        "ComponentIndustrial": 20
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 60000,
+        "Mass": 10,
+        "AccuracyTouch": 0.2,
+        "AccuracyShort": 0.25,
+        "AccuracyMedium": 0.25,
+        "AccuracyLong": 0.18,
+        "RangedWeapon_Cooldown": 1.5
+      },
+      "equippedStatOffsets": {
+        "MoveSpeed": -0.25
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_Minigun",
+          "warmupTime": 2.5,
+          "range": 30.9,
+          "burstShotCount": 25,
+          "ticksBetweenBurstShots": 5,
+          "soundCast": "Shot_Minigun",
+          "soundCastTail": "GunTail_Medium",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrels",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 11.7,
+          "cooldownTime": 2.6
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "MultibarrelWeapons",
+        "skillRequirements": {
+          "Crafting": 7
+        },
+        "displayPriority": 450
+      }
+    },
+    "Gun_Needle": {
+      "defName": "Gun_Needle",
+      "label": "needle gun",
+      "description": "A long-range weapon used by mechanoids. Named after its needle-like projectiles, it fires single shots with great accuracy. While it does less damage than charge weapons, it can reach over very long distances.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy",
+        "LongShots"
+      ],
+      "weaponTags": [
+        "MechanoidGunLongRange"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "MarketValue": 1400,
+        "Mass": 2.6,
+        "AccuracyTouch": 0.6,
+        "AccuracyShort": 0.8,
+        "AccuracyMedium": 0.9,
+        "AccuracyLong": 0.85,
+        "RangedWeapon_Cooldown": 2.1
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_NeedleGun",
+          "warmupTime": 2.5,
+          "range": 44.9,
+          "soundCast": "Shot_NeedleGun",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2.6
+        }
+      ]
+    },
+    "Gun_PumpShotgun": {
+      "defName": "Gun_PumpShotgun",
+      "label": "pump shotgun",
+      "description": "An ancient design of shotgun that emits a tight-packed spray of pellets. Deadly, but short range.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "ShortShots"
+      ],
+      "weaponTags": [
+        "Gun",
+        "ShortShots",
+        "PumpShotgun"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 60,
+        "ComponentIndustrial": 3
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 12000,
+        "Mass": 3.4,
+        "AccuracyTouch": 0.8,
+        "AccuracyShort": 0.87,
+        "AccuracyMedium": 0.77,
+        "AccuracyLong": 0.64,
+        "RangedWeapon_Cooldown": 1.25
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_Shotgun",
+          "warmupTime": 0.9,
+          "range": 15.9,
+          "soundCast": "Shot_Shotgun",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "Gunsmithing",
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "displayPriority": 430
+      }
+    },
+    "Gun_Revolver": {
+      "defName": "Gun_Revolver",
+      "label": "revolver",
+      "description": "An ancient pattern double-action revolver. It's not very powerful, but has a decent range for a pistol and is quick on the draw.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedLight"
+      ],
+      "weaponTags": [
+        "Gun",
+        "SimpleGun",
+        "Revolver"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 30,
+        "ComponentIndustrial": 2
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 4000,
+        "Mass": 1.4,
+        "AccuracyTouch": 0.8,
+        "AccuracyShort": 0.75,
+        "AccuracyMedium": 0.55,
+        "AccuracyLong": 0.4,
+        "RangedWeapon_Cooldown": 1.6
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_Revolver",
+          "warmupTime": 0.3,
+          "range": 25.9,
+          "soundCast": "Shot_Revolver",
+          "soundCastTail": "GunTail_Light",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "grip",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "Gunsmithing",
+        "skillRequirements": {
+          "Crafting": 3
+        },
+        "displayPriority": 400
+      }
+    },
+    "Gun_SmokeLauncher": {
+      "defName": "Gun_SmokeLauncher",
+      "label": "smoke launcher",
+      "description": "A wide-barreled smoke shell launcher. The shell will upon impact release a cloud of smoke, obscuring incoming shots and preventing turrets from locking on.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "GrenadeSmoke"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 75,
+        "ComponentIndustrial": 4
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 30000,
+        "Mass": 3.4,
+        "RangedWeapon_Cooldown": 4.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_SmokeLauncher",
+          "warmupTime": 3.5,
+          "range": 23.9,
+          "forcedMissRadius": 1.9,
+          "burstShotCount": 1,
+          "soundCast": "Shot_IncendiaryLauncher",
+          "soundCastTail": "GunTail_Medium",
+          "muzzleFlashScale": 14,
+          "targetParams": {
+            "canTargetLocations": true
+          }
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "Gunsmithing",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 465
+      }
+    },
+    "Gun_SniperRifle": {
+      "defName": "Gun_SniperRifle",
+      "label": "sniper rifle",
+      "description": "An ancient design of precision sniper rifle. Bolt action. It has an exceptionally long range, great accuracy and good power. Because it's so unwieldy, other weapons outclass it at close range.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "LongShots",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "SniperRifle"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "Steel": 60,
+        "ComponentIndustrial": 8
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 45000,
+        "Mass": 4,
+        "AccuracyTouch": 0.5,
+        "AccuracyShort": 0.7,
+        "AccuracyMedium": 0.88,
+        "AccuracyLong": 0.9,
+        "RangedWeapon_Cooldown": 1.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_SniperRifle",
+          "warmupTime": 3.5,
+          "range": 44.9,
+          "soundCast": "Shot_SniperRifle",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9
+        }
+      ],
+      "tools": [
+        {
+          "label": "stock",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "researchPrerequisite": "PrecisionRifling",
+        "skillRequirements": {
+          "Crafting": 7
+        },
+        "displayPriority": 425
+      }
+    },
+    "Gun_ThumpCannon": {
+      "defName": "Gun_ThumpCannon",
+      "label": "thump cannon",
+      "description": "A breaching explosive launcher used by mechanoids. It fires a concussion bomb that is extremely effective against walls and structures, but does much less damage to small targets.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "MechanoidGunBreach"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "MarketValue": 1400,
+        "Mass": 20,
+        "AccuracyTouch": 0.8,
+        "AccuracyShort": 0.87,
+        "AccuracyMedium": 0.77,
+        "AccuracyLong": 0.64,
+        "RangedWeapon_Cooldown": 4
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_ThumpCannon",
+          "ai_IsBuildingDestroyer": true,
+          "forcedMissRadius": 1.9,
+          "warmupTime": 1,
+          "range": 24.9,
+          "targetParams": {
+            "canTargetLocations": true
+          },
+          "soundCast": "ThumpCannon_Fire",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 9,
+          "noiseRadius": 4
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2.6
+        }
+      ]
+    },
+    "Gun_TripleRocket": {
+      "defName": "Gun_TripleRocket",
+      "label": "triple rocket launcher",
+      "description": "A single-use rocket launcher that fires three large-bore explosive rockets. Good against small groups of tough targets.\\n\\nBecause of its unwieldiness, single-use limitation, and the massive destruction it causes, it's said that one must be slightly crazy to use this weapon.",
+      "techLevel": "Spacer",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged",
+        "RangedHeavy"
+      ],
+      "weaponTags": [
+        "Gun",
+        "GunSingleUse"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "MarketValue": 1000,
+        "Mass": 7,
+        "RangedWeapon_Cooldown": 4.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_ShootOneUse",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Bullet_Rocket",
+          "forcedMissRadius": 2.9,
+          "warmupTime": 4.5,
+          "ai_AvoidFriendlyFireRadius": 5,
+          "range": 35.9,
+          "ticksBetweenBurstShots": 20,
+          "burstShotCount": 3,
+          "soundCast": "InfernoCannon_Fire",
+          "soundCastTail": "GunTail_Heavy",
+          "onlyManualCast": true,
+          "stopBurstWithoutLos": false,
+          "targetParams": {
+            "canTargetLocations": true
+          },
+          "muzzleFlashScale": 14
+        }
+      ],
+      "tools": [
+        {
+          "label": "barrel",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 11.7,
+          "cooldownTime": 2.6
+        }
+      ]
+    },
+    "Gun_TurretFoam": {
+      "defName": "Gun_TurretFoam",
+      "label": "foam sprayer",
+      "description": "A high-pressure firefoam sprayer usually mounted on a turret.",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "TurretGun"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0,
+        "DeteriorationRate": 0,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "AccuracyTouch": 1,
+        "AccuracyShort": 1,
+        "AccuracyMedium": 1,
+        "AccuracyLong": 1,
+        "RangedWeapon_Cooldown": 0.1,
+        "Mass": 5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_ArcSprayProjectile",
+          "defaultProjectile": "Proj_Foam",
+          "warmupTime": 0,
+          "range": 19.9,
+          "consumeFuelPerBurst": 1,
+          "ticksBetweenBurstShots": 2,
+          "burstShotCount": 41,
+          "sprayWidth": 5.5,
+          "sprayArching": 1.5,
+          "sprayThicknessCells": 4,
+          "sprayNumExtraCells": 40,
+          "sprayEffecterDef": "FoamSpray_Directional"
+        }
+      ]
+    },
+    "Gun_TurretSniper": {
+      "defName": "Gun_TurretSniper",
+      "label": "uranium slug cannon",
+      "description": "A self-loading uranium slug cannon designed to attach to a turret.",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "TurretGun"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0,
+        "DeteriorationRate": 0,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "AccuracyTouch": 0.22,
+        "AccuracyShort": 0.33,
+        "AccuracyMedium": 0.44,
+        "AccuracyLong": 0.95,
+        "RangedWeapon_Cooldown": 3.2,
+        "Mass": 40
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "defaultProjectile": "Bullet_TurretSniper",
+          "warmupTime": 0,
+          "minRange": 11.9,
+          "range": 45.9,
+          "burstShotCount": 1,
+          "soundCast": "Shot_TurretSniper",
+          "soundCastTail": "GunTail_Heavy",
+          "muzzleFlashScale": 18,
+          "consumeFuelPerShot": 1
+        }
+      ]
+    },
+    "MeleeWeapon_BreachAxe": {
+      "defName": "MeleeWeapon_BreachAxe",
+      "label": "breach axe",
+      "description": "A combined blade and tool-head attached to a sturdy haft. While slightly less effective than other weapons against human enemies, it excels at tearing down walls, doors, and other structures thanks to its integrated tool-head.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "MeleeBlunt"
+      ],
+      "weaponTags": [
+        "NeolithicMeleeDestructive"
+      ],
+      "thingCategories": [
+        "WeaponsMelee"
+      ],
+      "costStuffCount": 50,
+      "stuffCategories": [
+        "Metallic"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 5000,
+        "Mass": 1.1
+      },
+      "tools": [
+        {
+          "label": "handle",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "head",
+          "capacities": [
+            "Demolish"
+          ],
+          "power": 7.5,
+          "cooldownTime": 1
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Silver",
+            "Gold",
+            "WoodLog"
+          ]
+        },
+        "researchPrerequisite": "Smithing",
+        "skillRequirements": {
+          "Crafting": 3
+        },
+        "displayPriority": 450
+      }
+    },
+    "MeleeWeapon_Club": {
+      "defName": "MeleeWeapon_Club",
+      "label": "club",
+      "description": "A shaped stick, heavy at one end, for bashing enemies to death. This weapon is so old it's part of human biology. Evolutionary biologists say that a major reason humans can tilt our wrists side-to-side (instead of just forward-and-back like other primates) is to be able to better swing a club.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleeBlunt",
+        "Neolithic"
+      ],
+      "weaponTags": [
+        "NeolithicMeleeBasic"
+      ],
+      "thingCategories": [
+        "WeaponsMelee"
+      ],
+      "costStuffCount": 40,
+      "stuffCategories": [
+        "Metallic",
+        "Woody",
+        "Stony"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 1200,
+        "Mass": 2
+      },
+      "tools": [
+        {
+          "label": "handle",
+          "capacities": [
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "head",
+          "labelUsedInLogging": false,
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 14,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy",
+          "CraftingSpot"
+        ],
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Silver",
+            "Gold"
+          ]
+        },
+        "displayPriority": 300
+      }
+    },
+    "MeleeWeapon_Gladius": {
+      "defName": "MeleeWeapon_Gladius",
+      "label": "gladius",
+      "description": "A short sword of ancient design. Good for stabbing or slashing. It's light and nimble, which sometimes lets it beat bigger, heavier weapons.",
+      "techLevel": "Medieval",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleePiercer"
+      ],
+      "weaponTags": [
+        "MedievalMeleeDecent"
+      ],
+      "thingCategories": [
+        "WeaponsMelee"
+      ],
+      "costStuffCount": 50,
+      "stuffCategories": [
+        "Metallic",
+        "Woody"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 12000,
+        "Mass": 0.85
+      },
+      "tools": [
+        {
+          "label": "handle",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "point",
+          "capacities": [
+            "Stab"
+          ],
+          "power": 16,
+          "cooldownTime": 2
+        },
+        {
+          "label": "edge",
+          "capacities": [
+            "Cut"
+          ],
+          "power": 16,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Silver",
+            "Gold",
+            "WoodLog"
+          ]
+        },
+        "researchPrerequisite": "Smithing",
+        "skillRequirements": {
+          "Crafting": 3
+        },
+        "displayPriority": 410
+      }
+    },
+    "MeleeWeapon_Ikwa": {
+      "defName": "MeleeWeapon_Ikwa",
+      "label": "ikwa",
+      "description": "A short spearhandle attached to a long bladed point, designed to be driven into vital organs with a quick thrust.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleePiercer",
+        "Neolithic"
+      ],
+      "weaponTags": [
+        "NeolithicMeleeDecent"
+      ],
+      "thingCategories": [
+        "WeaponsMelee"
+      ],
+      "costStuffCount": 50,
+      "stuffCategories": [
+        "Metallic",
+        "Woody"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 5000,
+        "Mass": 1.1
+      },
+      "tools": [
+        {
+          "label": "handle",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "head",
+          "capacities": [
+            "Stab"
+          ],
+          "power": 15,
+          "cooldownTime": 2
+        },
+        {
+          "label": "edge",
+          "capacities": [
+            "Cut"
+          ],
+          "power": 15,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Silver",
+            "Gold",
+            "WoodLog"
+          ]
+        },
+        "researchPrerequisite": "Smithing",
+        "skillRequirements": {
+          "Crafting": 3
+        },
+        "displayPriority": 320
+      }
+    },
+    "MeleeWeapon_Knife": {
+      "defName": "MeleeWeapon_Knife",
+      "label": "knife",
+      "description": "One of mankind's oldest manufactured objects. The knife has taken many forms, but the concept has always remained the same: A handle for holding and a sharp edge for cutting.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleePiercer",
+        "Neolithic"
+      ],
+      "weaponTags": [
+        "MedievalMeleeBasic",
+        "NeolithicMeleeBasic"
+      ],
+      "thingCategories": [
+        "WeaponsMelee"
+      ],
+      "costStuffCount": 30,
+      "stuffCategories": [
+        "Metallic"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 1800,
+        "Mass": 0.5
+      },
+      "tools": [
+        {
+          "label": "handle",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "blade",
+          "capacities": [
+            "Cut"
+          ],
+          "power": 12,
+          "cooldownTime": 1.5
+        },
+        {
+          "label": "point",
+          "capacities": [
+            "Stab"
+          ],
+          "power": 13,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy",
+          "CraftingSpot"
+        ],
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Silver",
+            "Gold",
+            "WoodLog"
+          ]
+        },
+        "displayPriority": 310
+      }
+    },
+    "MeleeWeapon_LongSword": {
+      "defName": "MeleeWeapon_LongSword",
+      "label": "longsword",
+      "description": "The ancient weapon of kings, the longsword can be used for slashing or stabbing.",
+      "techLevel": "Medieval",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleePiercer"
+      ],
+      "weaponTags": [
+        "MedievalMeleeAdvanced",
+        "LongSword"
+      ],
+      "thingCategories": [
+        "WeaponsMelee"
+      ],
+      "costStuffCount": 100,
+      "stuffCategories": [
+        "Metallic",
+        "Woody"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 18000,
+        "Mass": 2
+      },
+      "tools": [
+        {
+          "label": "handle",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "point",
+          "capacities": [
+            "Stab"
+          ],
+          "power": 23,
+          "cooldownTime": 2.6
+        },
+        {
+          "label": "edge",
+          "capacities": [
+            "Cut"
+          ],
+          "power": 23,
+          "cooldownTime": 2.6
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Silver",
+            "Gold",
+            "WoodLog"
+          ]
+        },
+        "researchPrerequisite": "LongBlades",
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "displayPriority": 420
+      }
+    },
+    "MeleeWeapon_Mace": {
+      "defName": "MeleeWeapon_Mace",
+      "label": "mace",
+      "description": "A refined club, engineered for efficient swinging and deadly impacts.",
+      "techLevel": "Medieval",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "MeleeBlunt",
+        "Melee"
+      ],
+      "weaponTags": [
+        "MedievalMeleeDecent"
+      ],
+      "thingCategories": [
+        "WeaponsMelee"
+      ],
+      "costStuffCount": 50,
+      "stuffCategories": [
+        "Metallic",
+        "Woody"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 6000,
+        "Mass": 1.25
+      },
+      "tools": [
+        {
+          "label": "handle",
+          "capacities": [
+            "Poke"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "head",
+          "labelUsedInLogging": false,
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 15.7,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Silver",
+            "Gold",
+            "WoodLog"
+          ]
+        },
+        "researchPrerequisite": "Smithing",
+        "skillRequirements": {
+          "Crafting": 3
+        },
+        "displayPriority": 400
+      }
+    },
+    "MeleeWeapon_Spear": {
+      "defName": "MeleeWeapon_Spear",
+      "label": "spear",
+      "description": "A polearm tipped with a sharp point for stabbing opponents.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleePiercer",
+        "Neolithic"
+      ],
+      "weaponTags": [
+        "NeolithicMeleeAdvanced",
+        "MedievalMeleeAdvanced",
+        "Spear"
+      ],
+      "thingCategories": [
+        "WeaponsMelee"
+      ],
+      "costStuffCount": 75,
+      "stuffCategories": [
+        "Metallic",
+        "Woody"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 12000,
+        "Mass": 2
+      },
+      "tools": [
+        {
+          "label": "shaft",
+          "capacities": [
+            "Blunt",
+            "Poke"
+          ],
+          "power": 13,
+          "cooldownTime": 2.6
+        },
+        {
+          "label": "point",
+          "capacities": [
+            "Stab"
+          ],
+          "power": 23,
+          "armorPenetration": 0.5,
+          "cooldownTime": 2.6
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Silver",
+            "Gold",
+            "WoodLog"
+          ]
+        },
+        "researchPrerequisite": "LongBlades",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 330
+      }
+    },
+    "Pila": {
+      "defName": "Pila",
+      "label": "pila",
+      "description": "Pila are spears for throwing. They take a long time to throw, but one hit can do heavy damage. This weapon represents a bundle of pila and can be thrown over and over. The singular of pila is pilum.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Neolithic",
+        "Ranged"
+      ],
+      "weaponTags": [
+        "Neolithic",
+        "NeolithicRangedHeavy",
+        "NoRelic"
+      ],
+      "thingCategories": [
+        "WeaponsRanged"
+      ],
+      "costList": {
+        "WoodLog": 70
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "WorkToMake": 7000,
+        "Mass": 4,
+        "AccuracyTouch": 0.8,
+        "AccuracyShort": 0.71,
+        "AccuracyMedium": 0.5,
+        "AccuracyLong": 0.32,
+        "RangedWeapon_Cooldown": 2.5
+      },
+      "verbs": [
+        {
+          "verbClass": "Verb_Shoot",
+          "hasStandardCommand": true,
+          "defaultProjectile": "Pilum_Thrown",
+          "warmupTime": 4,
+          "range": 18.9,
+          "soundCast": "Interact_BeatFire",
+          "rangedFireRulepack": "Combat_RangedFire_Thrown"
+        }
+      ],
+      "tools": [
+        {
+          "label": "shaft",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        },
+        {
+          "label": "point",
+          "capacities": [
+            "Stab"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "effectWorking": "Smelt",
+        "soundWorking": "Recipe_MakeBow",
+        "unfinishedThingDef": "UnfinishedWeapon",
+        "skillRequirements": {
+          "Crafting": 3
+        },
+        "displayPriority": 500
+      }
+    },
+    "ThrumboHorn": {
+      "defName": "ThrumboHorn",
+      "label": "thrumbo horn",
+      "description": "A thrumbo's horn. It's razor-sharp, rock-hard, and priceless in most markets. This is a true trophy, as well as a deadly melee weapon.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleePiercer"
+      ],
+      "thingCategories": [
+        "ItemsMisc"
+      ],
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 800,
+        "MaxHitPoints": 150,
+        "Mass": 3,
+        "Flammability": 0.4,
+        "DeteriorationRate": 0.5
+      },
+      "tools": [
+        {
+          "label": "point",
+          "capacities": [
+            "Scratch",
+            "Stab"
+          ],
+          "power": 28,
+          "cooldownTime": 2.6
+        },
+        {
+          "label": "base",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 9,
+          "cooldownTime": 2
+        }
+      ]
+    },
+    "Weapon_GrenadeEMP": {
+      "defName": "Weapon_GrenadeEMP",
+      "label": "EMP grenades",
+      "description": "Electromagnetic pulse grenades damaging to electronic equipment.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "GrenadeEMP"
+      ],
+      "thingCategories": [
+        "Grenades"
+      ],
+      "costList": {
+        "Steel": 20,
+        "ComponentIndustrial": 6
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "Mass": 1,
+        "RangedWeapon_Cooldown": 2.66,
+        "WorkToMake": 24000
+      },
+      "verbs": [
+        {
+          "label": "throw EMP grenade",
+          "verbClass": "Verb_LaunchProjectile",
+          "hasStandardCommand": true,
+          "range": 12.9,
+          "forcedMissRadius": 1.9,
+          "warmupTime": 1.5,
+          "noiseRadius": 4,
+          "ai_IsBuildingDestroyer": false,
+          "soundCast": "ThrowGrenade",
+          "targetParams": {
+            "canTargetLocations": true
+          },
+          "defaultProjectile": "Proj_GrenadeEMP",
+          "rangedFireRulepack": "Combat_RangedFire_Thrown"
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "displayPriority": 500,
+        "researchPrerequisite": "MicroelectronicsBasics"
+      }
+    },
+    "Weapon_GrenadeFrag": {
+      "defName": "Weapon_GrenadeFrag",
+      "label": "frag grenades",
+      "description": "Old-school fragmentation grenades. They can be thrown a short distance, where they'll explode, damaging anything and anyone nearby.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "GrenadeDestructive",
+        "EmpireGrenadeDestructive"
+      ],
+      "thingCategories": [
+        "Grenades"
+      ],
+      "costList": {
+        "Steel": 20,
+        "Chemfuel": 80
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "Mass": 1,
+        "RangedWeapon_Cooldown": 2.66,
+        "WorkToMake": 12000
+      },
+      "verbs": [
+        {
+          "label": "throw frag grenade",
+          "verbClass": "Verb_LaunchProjectile",
+          "hasStandardCommand": true,
+          "range": 12.9,
+          "forcedMissRadius": 1.9,
+          "warmupTime": 1.5,
+          "noiseRadius": 4,
+          "ai_IsBuildingDestroyer": true,
+          "soundCast": "ThrowGrenade",
+          "targetParams": {
+            "canTargetLocations": true
+          },
+          "defaultProjectile": "Proj_GrenadeFrag",
+          "rangedFireRulepack": "Combat_RangedFire_Thrown"
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "displayPriority": 500,
+        "researchPrerequisite": "Machining"
+      }
+    },
+    "Weapon_GrenadeMolotov": {
+      "defName": "Weapon_GrenadeMolotov",
+      "label": "molotov cocktails",
+      "description": "Glass bottles filled with flammable liquid, with a burning cloth in the neck. A favorite weapon of hooligans and desperate warriors from rim to rim.",
+      "techLevel": "Industrial",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Ranged"
+      ],
+      "weaponTags": [
+        "GrenadeDestructive",
+        "GrenadeFlame"
+      ],
+      "thingCategories": [
+        "Grenades"
+      ],
+      "costList": {
+        "Cloth": 25,
+        "Chemfuel": 80
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "SellPriceFactor": 0.2,
+        "Mass": 1,
+        "RangedWeapon_Cooldown": 2.66,
+        "WorkToMake": 6000
+      },
+      "verbs": [
+        {
+          "label": "throw molotov",
+          "verbClass": "Verb_LaunchProjectile",
+          "hasStandardCommand": true,
+          "range": 12.9,
+          "forcedMissRadius": 1.9,
+          "warmupTime": 1.5,
+          "noiseRadius": 4,
+          "soundCast": "ThrowMolotovCocktail",
+          "targetParams": {
+            "canTargetLocations": true
+          },
+          "defaultProjectile": "Proj_GrenadeMolotov",
+          "rangedFireRulepack": "Combat_RangedFire_Thrown"
+        }
+      ],
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedGun",
+        "displayPriority": 500,
+        "researchPrerequisite": "Machining"
+      }
+    },
+    "WoodLog": {
+      "defName": "WoodLog",
+      "label": "wood",
+      "description": "Wood from trees or other fibrous plants. Useful for building structures and weapons. It is a good fuel for campfires and generators, and can be refined into chemfuel. In a pinch, a piece of wood can be used as a weapon or a leg.",
+      "techLevel": "Neolithic",
+      "equipmentType": "Primary",
+      "weaponClasses": [
+        "Melee",
+        "MeleeBlunt",
+        "Neolithic"
+      ],
+      "thingCategories": [
+        "ResourcesRaw"
+      ],
+      "statBases": {
+        "Beauty": -4,
+        "MarketValue": 1.2,
+        "MaxHitPoints": 150,
+        "Mass": 0.4,
+        "Flammability": 1.0,
+        "DeteriorationRate": 0.5,
+        "StuffPower_Armor_Sharp": 0.54,
+        "StuffPower_Armor_Blunt": 0.54,
+        "StuffPower_Armor_Heat": 0.4,
+        "StuffPower_Insulation_Cold": 8,
+        "StuffPower_Insulation_Heat": 4,
+        "SharpDamageMultiplier": 0.4,
+        "BluntDamageMultiplier": 0.9
+      },
+      "tools": [
+        {
+          "label": "log",
+          "capacities": [
+            "Blunt"
+          ],
+          "power": 10,
+          "cooldownTime": 2
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "def_type": "TerrainTemplateDef",
+  "count": 1,
+  "defs": {
+    "Carpet": {
+      "defName": "Carpet",
+      "label": "carpet ({0})",
+      "description": "Soft carpet made from fibers dyed a single color. It's welcoming, cozy, and boosts the beauty of the room it's in. It's also quite flammable, and cleaning it is a laborious process.",
+      "texturePath": "Terrain/Surfaces/Carpet",
+      "researchPrerequisites": [
+        "CarpetMaking"
+      ],
+      "ignoreIllegalLabelCharacterConfigError": true,
+      "burnedDef": "BurnedCarpet",
+      "designatorDropdown": "Floor_Carpet",
+      "costList": {
+        "Cloth": 7
+      },
+      "tags": [
+        "Floor"
+      ],
+      "statBases": {
+        "Beauty": 2,
+        "Flammability": 0.32,
+        "WorkToBuild": 800,
+        "CleaningTimeFactor": 2
+      },
+      "uiOrder": 2100,
+      "renderPrecedenceStart": 200,
+      "_meta": {
+        "defType": "TerrainTemplateDef",
+        "sourceFile": "Defs/TerrainDefs/Terrain_Floors.xml"
+      }
+    }
+  }
+}

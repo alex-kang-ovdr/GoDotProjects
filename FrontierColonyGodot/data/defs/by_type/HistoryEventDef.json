@@ -1,0 +1,767 @@
+{
+  "schema_version": 1,
+  "def_type": "HistoryEventDef",
+  "count": 95,
+  "defs": {
+    "AcceptedDeserter": {
+      "defName": "AcceptedDeserter",
+      "label": "accepted deserter",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "AdministeredDrug": {
+      "defName": "AdministeredDrug",
+      "label": "administered drug",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "AdministeredHardDrug": {
+      "defName": "AdministeredHardDrug",
+      "label": "administered hard drug",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "AdministeredRecreationalDrug": {
+      "defName": "AdministeredRecreationalDrug",
+      "label": "administered recreational drug",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "AteHumanMeat": {
+      "defName": "AteHumanMeat",
+      "label": "ate human meat",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "AteHumanMeatAsIngredient": {
+      "defName": "AteHumanMeatAsIngredient",
+      "label": "ate meal made from human meat",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Cannibalism.xml"
+      }
+    },
+    "AteHumanMeatDirect": {
+      "defName": "AteHumanMeatDirect",
+      "label": "ate human meat",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Cannibalism.xml"
+      }
+    },
+    "AteInsectMeatAsIngredient": {
+      "defName": "AteInsectMeatAsIngredient",
+      "label": "ate meal with insect meat",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_InsectMeat.xml"
+      }
+    },
+    "AteInsectMeatDirect": {
+      "defName": "AteInsectMeatDirect",
+      "label": "ate insect meat",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_InsectMeat.xml"
+      }
+    },
+    "AteNutrientPaste": {
+      "defName": "AteNutrientPaste",
+      "label": "ate nutrient paste",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_AteNutrientPaste.xml"
+      }
+    },
+    "AttackedBuilding": {
+      "defName": "AttackedBuilding",
+      "label": "attacked building",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Misc.xml"
+      }
+    },
+    "AttackedCaravan": {
+      "defName": "AttackedCaravan",
+      "label": "attacked caravan",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_World.xml"
+      }
+    },
+    "AttackedMember": {
+      "defName": "AttackedMember",
+      "label": "attacked member",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "AttackedSettlement": {
+      "defName": "AttackedSettlement",
+      "label": "attacked settlement",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_World.xml"
+      }
+    },
+    "Bonded": {
+      "defName": "Bonded",
+      "label": "bonded",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_Misc.xml"
+      }
+    },
+    "BuildSpecificDef": {
+      "defName": "BuildSpecificDef",
+      "label": "build building",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "ButcheredHuman": {
+      "defName": "ButcheredHuman",
+      "label": "butchered human",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Cannibalism.xml"
+      }
+    },
+    "CharityRefused_ThreatReward_Joiner": {
+      "defName": "CharityRefused_ThreatReward_Joiner",
+      "label": "joiner refused",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "CutTree": {
+      "defName": "CutTree",
+      "label": "cut tree",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "DebugGoodwill": {
+      "defName": "DebugGoodwill",
+      "label": "debug event",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Misc.xml"
+      }
+    },
+    "DestroyedEnemyBase": {
+      "defName": "DestroyedEnemyBase",
+      "label": "destroyed enemy base",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_World.xml"
+      }
+    },
+    "DestroyedMineable": {
+      "defName": "DestroyedMineable",
+      "label": "destroyed natural wall",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "ExecutedColonist": {
+      "defName": "ExecutedColonist",
+      "label": "executed colonist",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_PrisonerExecution.xml"
+      }
+    },
+    "ExecutedGuest": {
+      "defName": "ExecutedGuest",
+      "label": "executed guest",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_PrisonerExecution.xml"
+      }
+    },
+    "ExecutedPrisoner": {
+      "defName": "ExecutedPrisoner",
+      "label": "executed prisoner",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_PrisonerExecution.xml"
+      }
+    },
+    "ExecutedPrisonerGuilty": {
+      "defName": "ExecutedPrisonerGuilty",
+      "label": "executed guilty prisoner",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_PrisonerExecution.xml"
+      }
+    },
+    "ExecutedPrisonerInnocent": {
+      "defName": "ExecutedPrisonerInnocent",
+      "label": "executed innocent prisoner",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_PrisonerExecution.xml"
+      }
+    },
+    "FailedToKeepLodgersHappy": {
+      "defName": "FailedToKeepLodgersHappy",
+      "label": "failed to keep guests happy",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "FriendlyExitedMapTended": {
+      "defName": "FriendlyExitedMapTended",
+      "label": "tended to member",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "GaveGift": {
+      "defName": "GaveGift",
+      "label": "gave gift",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "GotLovin": {
+      "defName": "GotLovin",
+      "label": "got some lovin'",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "GotLovin_NonSpouse": {
+      "defName": "GotLovin_NonSpouse",
+      "label": "lovin' outside marriage",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "GotLovin_Spouse": {
+      "defName": "GotLovin_Spouse",
+      "label": "lovin' with spouse",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "GotMarried_KeptName": {
+      "defName": "GotMarried_KeptName",
+      "label": "keeping name",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_MarriageName.xml"
+      }
+    },
+    "GotMarried_SpouseCount_OneOrFewer": {
+      "defName": "GotMarried_SpouseCount_OneOrFewer",
+      "label": "married to one or fewer spouses",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_SpouseCount.xml"
+      }
+    },
+    "GotMarried_SpouseCount_Two": {
+      "defName": "GotMarried_SpouseCount_Two",
+      "label": "married to two or more spouses",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_SpouseCount.xml"
+      }
+    },
+    "GotMarried_TookMansName": {
+      "defName": "GotMarried_TookMansName",
+      "label": "taking man's name",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_MarriageName.xml"
+      }
+    },
+    "GotMarried_TookWomansName": {
+      "defName": "GotMarried_TookWomansName",
+      "label": "taking woman's name",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_MarriageName.xml"
+      }
+    },
+    "GuiltyPrisonerDied": {
+      "defName": "GuiltyPrisonerDied",
+      "label": "guilty prisoner died",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "HarvestedOrganFromColonist": {
+      "defName": "HarvestedOrganFromColonist",
+      "label": "harvested colonist organ",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_OrganUse.xml"
+      }
+    },
+    "HarvestedOrganFromGuest": {
+      "defName": "HarvestedOrganFromGuest",
+      "label": "harvested guest organ",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_OrganUse.xml"
+      }
+    },
+    "IngestedDrug": {
+      "defName": "IngestedDrug",
+      "label": "used drug",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "IngestedHardDrug": {
+      "defName": "IngestedHardDrug",
+      "label": "used hard drug",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "IngestedRecreationalDrug": {
+      "defName": "IngestedRecreationalDrug",
+      "label": "used recreational drug",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "InitiatedLovin": {
+      "defName": "InitiatedLovin",
+      "label": "initiated lovin'",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "InnocentPrisonerDied": {
+      "defName": "InnocentPrisonerDied",
+      "label": "innocent prisoner died",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "InstalledProsthetic": {
+      "defName": "InstalledProsthetic",
+      "label": "installed prosthetic",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "LaborersMissedShuttle": {
+      "defName": "LaborersMissedShuttle",
+      "label": "laborers missed shuttle",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Misc.xml"
+      }
+    },
+    "MemberCaptured": {
+      "defName": "MemberCaptured",
+      "label": "member captured",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "MemberCrushed": {
+      "defName": "MemberCrushed",
+      "label": "member crushed",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "MemberExitedMapHealthy": {
+      "defName": "MemberExitedMapHealthy",
+      "label": "member exited map healthy",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "MemberKilled": {
+      "defName": "MemberKilled",
+      "label": "member killed",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "MemberMissedShuttle": {
+      "defName": "MemberMissedShuttle",
+      "label": "member missed shuttle",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "MemberNeutrallyDied": {
+      "defName": "MemberNeutrallyDied",
+      "label": "member died",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "MemberSold": {
+      "defName": "MemberSold",
+      "label": "member sold",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "MemberStripped": {
+      "defName": "MemberStripped",
+      "label": "member stripped",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "Mined": {
+      "defName": "Mined",
+      "label": "mined",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "MinifiedTreeDied": {
+      "defName": "MinifiedTreeDied",
+      "label": "tree died",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "MonumentConstructionExpired": {
+      "defName": "MonumentConstructionExpired",
+      "label": "monument construction expired",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "MonumentConstructionMapRemoved": {
+      "defName": "MonumentConstructionMapRemoved",
+      "label": "monument construction abandoned",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "MonumentDestroyed": {
+      "defName": "MonumentDestroyed",
+      "label": "destroyed monument",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "ObservedLayingCorpse": {
+      "defName": "ObservedLayingCorpse",
+      "label": "observed corpse",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Corpses.xml"
+      }
+    },
+    "ObservedLayingRottingCorpse": {
+      "defName": "ObservedLayingRottingCorpse",
+      "label": "observed rotten corpse",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Corpses.xml"
+      }
+    },
+    "PeaceTalksBackfire": {
+      "defName": "PeaceTalksBackfire",
+      "label": "peace talks backfired",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "PeaceTalksDisaster": {
+      "defName": "PeaceTalksDisaster",
+      "label": "peace talks disaster",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "PeaceTalksSuccess": {
+      "defName": "PeaceTalksSuccess",
+      "label": "peace talks success",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "PeaceTalksTriumph": {
+      "defName": "PeaceTalksTriumph",
+      "label": "peace talks triumph",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "PerformedHarmfulSurgery": {
+      "defName": "PerformedHarmfulSurgery",
+      "label": "harmful surgery on member",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "PrisonerDied": {
+      "defName": "PrisonerDied",
+      "label": "prisoner died",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "QuestGoodwillReward": {
+      "defName": "QuestGoodwillReward",
+      "label": "quest completed",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "QuestPawnArrested": {
+      "defName": "QuestPawnArrested",
+      "label": "member arrested",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "QuestPawnLost": {
+      "defName": "QuestPawnLost",
+      "label": "member lost at colony",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "QuestPrisonerEnslaved": {
+      "defName": "QuestPrisonerEnslaved",
+      "label": "enslaved lent prisoner",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "QuestPrisonerRecruited": {
+      "defName": "QuestPrisonerRecruited",
+      "label": "recruited lent prisoner",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "ReachNaturalGoodwill": {
+      "defName": "ReachNaturalGoodwill",
+      "label": "tendency to move toward natural goodwill",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Misc.xml"
+      }
+    },
+    "RequestedMilitaryAid": {
+      "defName": "RequestedMilitaryAid",
+      "label": "requested military aid",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "RequestedOrbitalTrader": {
+      "defName": "RequestedOrbitalTrader",
+      "label": "requested orbital trader",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "RequestedTrader": {
+      "defName": "RequestedTrader",
+      "label": "requested trader",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "Researching": {
+      "defName": "Researching",
+      "label": "researching",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "RitualDone": {
+      "defName": "RitualDone",
+      "label": "ritual done",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Misc.xml"
+      }
+    },
+    "SettlementProximity": {
+      "defName": "SettlementProximity",
+      "label": "settlement proximity",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_World.xml"
+      }
+    },
+    "SharedBed": {
+      "defName": "SharedBed",
+      "label": "shared bed",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "SharedBed_NonSpouse": {
+      "defName": "SharedBed_NonSpouse",
+      "label": "shared bed outside marriage",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "SharedBed_Spouse": {
+      "defName": "SharedBed_Spouse",
+      "label": "shared bed with spouse",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "ShuttleCommanderMissedShuttle": {
+      "defName": "ShuttleCommanderMissedShuttle",
+      "label": "shuttle commander missed shuttle",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "ShuttleDestroyed": {
+      "defName": "ShuttleDestroyed",
+      "label": "shuttle destroyed",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Misc.xml"
+      }
+    },
+    "ShuttleGuardsMissedShuttle": {
+      "defName": "ShuttleGuardsMissedShuttle",
+      "label": "shuttle guards missed shuttle",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Quests.xml"
+      }
+    },
+    "SoldSlave": {
+      "defName": "SoldSlave",
+      "label": "sold slave",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Slavery.xml"
+      }
+    },
+    "SowedHumanFoodPlant": {
+      "defName": "SowedHumanFoodPlant",
+      "label": "sowed food plant",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "SowedPlant": {
+      "defName": "SowedPlant",
+      "label": "sowed plant",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/HistoryEventDefs/HistoryEventDefs.xml"
+      }
+    },
+    "Traded": {
+      "defName": "Traded",
+      "label": "traded",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Diplomatic.xml"
+      }
+    },
+    "UsedForbiddenThing": {
+      "defName": "UsedForbiddenThing",
+      "label": "used forbidden thing",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Misc.xml"
+      }
+    },
+    "UsedHarmfulAbility": {
+      "defName": "UsedHarmfulAbility",
+      "label": "used harmful ability",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Misc.xml"
+      }
+    },
+    "UsedHarmfulItem": {
+      "defName": "UsedHarmfulItem",
+      "label": "harmed member",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/Goodwill/GoodwillEvents_Pawns.xml"
+      }
+    },
+    "XenogermAbsorbed": {
+      "defName": "XenogermAbsorbed",
+      "label": "member's xenogerm absorbed",
+      "_meta": {
+        "defType": "HistoryEventDef",
+        "sourceFile": "Defs/GoodwillEvents/GoodwillEvents_Pawns.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,522 @@
+{
+  "schema_version": 1,
+  "def_type": "PawnRelationDef",
+  "count": 26,
+  "defs": {
+    "Bond": {
+      "defName": "Bond",
+      "label": "bond",
+      "importance": 85,
+      "diedThought": "BondedAnimalDied",
+      "soldThoughts": [
+        "SoldMyBondedAnimal",
+        "SoldMyBondedAnimalMood"
+      ],
+      "lostThought": "BondedAnimalLost",
+      "killedThought": "KilledMyBondedAnimal",
+      "opinionOffset": 50,
+      "implied": false,
+      "reflexive": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_Misc.xml"
+      }
+    },
+    "Child": {
+      "workerClass": "PawnRelationWorker_Child",
+      "defName": "Child",
+      "label": "son",
+      "labelFemale": "daughter",
+      "importance": 190,
+      "diedThought": "MySonDied",
+      "diedThoughtFemale": "MyDaughterDied",
+      "killedThought": "KilledMySon",
+      "killedThoughtFemale": "KilledMyDaughter",
+      "lostThought": "MySonLost",
+      "lostThoughtFemale": "MyDaughterLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 30,
+      "generationChanceFactor": 1.0,
+      "romanceChanceFactor": 0.03,
+      "incestOpinionOffset": -30,
+      "inbredChanceOnChild": 0.8,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "ChildInLaw": {
+      "workerClass": "PawnRelationWorker_ChildInLaw",
+      "defName": "ChildInLaw",
+      "label": "son-in-law",
+      "labelFemale": "daughter-in-law",
+      "importance": 135,
+      "opinionOffset": 5,
+      "implied": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "Cousin": {
+      "workerClass": "PawnRelationWorker_Cousin",
+      "defName": "Cousin",
+      "label": "cousin",
+      "importance": 155,
+      "diedThought": "MyCousinDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyCousinLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 10,
+      "romanceChanceFactor": 0.25,
+      "incestOpinionOffset": -15,
+      "inbredChanceOnChild": 0.2,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "CousinOnceRemoved": {
+      "workerClass": "PawnRelationWorker_CousinOnceRemoved",
+      "defName": "CousinOnceRemoved",
+      "label": "cousin once removed",
+      "importance": 100,
+      "diedThought": "MyKinDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyKinLost",
+      "opinionOffset": 5,
+      "romanceChanceFactor": 0.5,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.1,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "ExLover": {
+      "defName": "ExLover",
+      "workerClass": "PawnRelationWorker_ExLover",
+      "label": "ex-lover",
+      "importance": 125,
+      "opinionOffset": -15,
+      "generationChanceFactor": 0.1,
+      "implied": false,
+      "reflexive": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "ExSpouse": {
+      "defName": "ExSpouse",
+      "workerClass": "PawnRelationWorker_ExSpouse",
+      "label": "ex-husband",
+      "labelFemale": "ex-wife",
+      "importance": 130,
+      "opinionOffset": -15,
+      "generationChanceFactor": 0.09,
+      "implied": false,
+      "reflexive": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "Fiance": {
+      "workerClass": "PawnRelationWorker_Fiance",
+      "defName": "Fiance",
+      "label": "fiance",
+      "labelFemale": "fiancée",
+      "importance": 205,
+      "diedThought": "MyFianceDied",
+      "diedThoughtFemale": "MyFianceeDied",
+      "killedThought": "KilledMyFiance",
+      "lostThought": "MyFianceLost",
+      "lostThoughtFemale": "MyFianceeLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 35,
+      "generationChanceFactor": 0.08,
+      "implied": false,
+      "reflexive": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "Grandchild": {
+      "workerClass": "PawnRelationWorker_Grandchild",
+      "defName": "Grandchild",
+      "label": "grandson",
+      "labelFemale": "granddaughter",
+      "importance": 170,
+      "diedThought": "MyGrandchildDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyGrandchildLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 15,
+      "romanceChanceFactor": 0.25,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.4,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "GrandnephewOrGrandniece": {
+      "workerClass": "PawnRelationWorker_GrandnephewOrGrandniece",
+      "defName": "GrandnephewOrGrandniece",
+      "label": "grandnephew",
+      "labelFemale": "grandniece",
+      "importance": 105,
+      "diedThought": "MyKinDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyKinLost",
+      "opinionOffset": 5,
+      "romanceChanceFactor": 0.5,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.1,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "Grandparent": {
+      "workerClass": "PawnRelationWorker_Grandparent",
+      "defName": "Grandparent",
+      "label": "grandfather",
+      "labelFemale": "grandmother",
+      "importance": 175,
+      "diedThought": "MyGrandparentDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyGrandparentLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 15,
+      "romanceChanceFactor": 0.25,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.4,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "GranduncleOrGrandaunt": {
+      "workerClass": "PawnRelationWorker_GranduncleOrGrandaunt",
+      "defName": "GranduncleOrGrandaunt",
+      "label": "granduncle",
+      "labelFemale": "grandaunt",
+      "importance": 110,
+      "diedThought": "MyKinDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyKinLost",
+      "opinionOffset": 5,
+      "romanceChanceFactor": 0.5,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.1,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "GreatGrandchild": {
+      "workerClass": "PawnRelationWorker_GreatGrandchild",
+      "defName": "GreatGrandchild",
+      "label": "great grandson",
+      "labelFemale": "great granddaughter",
+      "importance": 115,
+      "diedThought": "MyKinDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyKinLost",
+      "opinionOffset": 5,
+      "romanceChanceFactor": 0.5,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.1,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "GreatGrandparent": {
+      "workerClass": "PawnRelationWorker_GreatGrandparent",
+      "defName": "GreatGrandparent",
+      "label": "great grandfather",
+      "labelFemale": "great grandmother",
+      "importance": 120,
+      "diedThought": "MyKinDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyKinLost",
+      "opinionOffset": 5,
+      "romanceChanceFactor": 0.5,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.1,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "HalfSibling": {
+      "workerClass": "PawnRelationWorker_HalfSibling",
+      "defName": "HalfSibling",
+      "label": "brother",
+      "labelFemale": "sister",
+      "importance": 180,
+      "diedThought": "MyHalfSiblingDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyHalfSiblingLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 15,
+      "romanceChanceFactor": 0.03,
+      "incestOpinionOffset": -15,
+      "inbredChanceOnChild": 0.4,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "Kin": {
+      "workerClass": "PawnRelationWorker_Kin",
+      "defName": "Kin",
+      "label": "kin",
+      "importance": 90,
+      "diedThought": "MyKinDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyKinLost",
+      "opinionOffset": 5,
+      "romanceChanceFactor": 0.5,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "Lover": {
+      "workerClass": "PawnRelationWorker_Lover",
+      "defName": "Lover",
+      "label": "lover",
+      "importance": 200,
+      "diedThought": "MyLoverDied",
+      "killedThought": "KilledMyLover",
+      "lostThought": "MyLoverLost",
+      "lostThoughtFemale": "MyLoverLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 35,
+      "generationChanceFactor": 0.35,
+      "implied": false,
+      "reflexive": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "NephewOrNiece": {
+      "workerClass": "PawnRelationWorker_NephewOrNiece",
+      "defName": "NephewOrNiece",
+      "label": "nephew",
+      "labelFemale": "niece",
+      "importance": 165,
+      "diedThought": "MyNephewDied",
+      "diedThoughtFemale": "MyNieceDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyNephewLost",
+      "lostThoughtFemale": "MyNieceLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 10,
+      "romanceChanceFactor": 0.25,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.4,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "Parent": {
+      "workerClass": "PawnRelationWorker_Parent",
+      "defName": "Parent",
+      "label": "father",
+      "labelFemale": "mother",
+      "importance": 195,
+      "diedThought": "MyFatherDied",
+      "diedThoughtFemale": "MyMotherDied",
+      "killedThought": "KilledMyFather",
+      "killedThoughtFemale": "KilledMyMother",
+      "lostThought": "MyFatherLost",
+      "lostThoughtFemale": "MyMotherLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 30,
+      "generationChanceFactor": 1.0,
+      "romanceChanceFactor": 0.03,
+      "incestOpinionOffset": -30,
+      "inbredChanceOnChild": 0.8,
+      "implied": false,
+      "familyByBloodRelation": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "ParentInLaw": {
+      "workerClass": "PawnRelationWorker_ParentInLaw",
+      "defName": "ParentInLaw",
+      "label": "father-in-law",
+      "labelFemale": "mother-in-law",
+      "importance": 140,
+      "opinionOffset": 5,
+      "implied": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "SecondCousin": {
+      "workerClass": "PawnRelationWorker_SecondCousin",
+      "defName": "SecondCousin",
+      "label": "second cousin",
+      "importance": 95,
+      "diedThought": "MyKinDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyKinLost",
+      "opinionOffset": 5,
+      "romanceChanceFactor": 0.5,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.1,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "Sibling": {
+      "workerClass": "PawnRelationWorker_Sibling",
+      "defName": "Sibling",
+      "label": "brother",
+      "labelFemale": "sister",
+      "importance": 185,
+      "diedThought": "MyBrotherDied",
+      "diedThoughtFemale": "MySisterDied",
+      "killedThought": "KilledMyBrother",
+      "killedThoughtFemale": "KilledMySister",
+      "lostThought": "MyBrotherLost",
+      "lostThoughtFemale": "MySisterLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 20,
+      "generationChanceFactor": 0.4,
+      "romanceChanceFactor": 0.03,
+      "incestOpinionOffset": -15,
+      "inbredChanceOnChild": 0.8,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    },
+    "Spouse": {
+      "workerClass": "PawnRelationWorker_Spouse",
+      "defName": "Spouse",
+      "label": "husband",
+      "labelFemale": "wife",
+      "importance": 210,
+      "diedThought": "MyHusbandDied",
+      "diedThoughtFemale": "MyWifeDied",
+      "killedThought": "KilledMySpouse",
+      "lostThought": "MyHusbandLost",
+      "lostThoughtFemale": "MyWifeLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 30,
+      "generationChanceFactor": 0.4,
+      "implied": false,
+      "reflexive": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "Stepchild": {
+      "workerClass": "PawnRelationWorker_Stepchild",
+      "defName": "Stepchild",
+      "label": "stepson",
+      "labelFemale": "stepdaughter",
+      "importance": 145,
+      "opinionOffset": 5,
+      "implied": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "Stepparent": {
+      "workerClass": "PawnRelationWorker_Stepparent",
+      "defName": "Stepparent",
+      "label": "stepfather",
+      "labelFemale": "stepmother",
+      "importance": 150,
+      "opinionOffset": 5,
+      "implied": true,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByChoice.xml"
+      }
+    },
+    "UncleOrAunt": {
+      "workerClass": "PawnRelationWorker_UncleOrAunt",
+      "defName": "UncleOrAunt",
+      "label": "uncle",
+      "labelFemale": "aunt",
+      "importance": 160,
+      "diedThought": "MyUncleDied",
+      "diedThoughtFemale": "MyAuntDied",
+      "killedThought": "KilledMyKin",
+      "lostThought": "MyUncleLost",
+      "lostThoughtFemale": "MyAuntLost",
+      "soldThoughts": [
+        "SoldMyLovedOne"
+      ],
+      "opinionOffset": 10,
+      "romanceChanceFactor": 0.25,
+      "incestOpinionOffset": -15,
+      "implied": true,
+      "familyByBloodRelation": true,
+      "inbredChanceOnChild": 0.4,
+      "_meta": {
+        "defType": "PawnRelationDef",
+        "sourceFile": "Defs/PawnRelationDefs/PawnRelations_FamilyByBlood.xml"
+      }
+    }
+  }
+}

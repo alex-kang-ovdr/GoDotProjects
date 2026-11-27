@@ -1,0 +1,532 @@
+{
+  "schema_version": 1,
+  "def_type": "SpecialThingFilterDef",
+  "count": 38,
+  "defs": {
+    "AllowAdultOnlyApparel": {
+      "defName": "AllowAdultOnlyApparel",
+      "label": "allow adult-only apparel",
+      "description": "Allow clothing that can only be worn by adults.",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "configurable": false,
+      "saveKey": "allowAdultOnlyApparel",
+      "workerClass": "SpecialThingFilterWorker_AdultOnlyApparel",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowBiocodedApparel": {
+      "defName": "AllowBiocodedApparel",
+      "label": "allow biocoded apparel",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "saveKey": "allowBiocodedApparel",
+      "workerClass": "SpecialThingFilterWorker_BiocodedApparel",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowBiocodedWeapons": {
+      "defName": "AllowBiocodedWeapons",
+      "label": "allow biocoded weapons",
+      "parentCategory": "Weapons",
+      "allowedByDefault": true,
+      "saveKey": "allowBiocodedWeapons",
+      "workerClass": "SpecialThingFilterWorker_BiocodedWeapons",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowBookAnimals": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookAnimals",
+      "label": "animals",
+      "description": "Allow books which teach animal-related skills.",
+      "saveKey": "allowBookAnimals",
+      "workerClass": "SpecialThingFilterWorker_AllowBookAnimals",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookArtistic": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookArtistic",
+      "label": "artistic",
+      "description": "Allow books which teach art skills.",
+      "saveKey": "allowBookArtistic",
+      "workerClass": "SpecialThingFilterWorker_AllowBookArtistic",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookConstruction": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookConstruction",
+      "label": "construction",
+      "description": "Allow books which teach construction skills.",
+      "saveKey": "allowBookConstruction",
+      "workerClass": "SpecialThingFilterWorker_AllowBookConstruction",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookCooking": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookCooking",
+      "label": "cooking",
+      "description": "Allow books which teach cooking skills.",
+      "saveKey": "allowBookCooking",
+      "workerClass": "SpecialThingFilterWorker_AllowBookCooking",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookCrafting": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookCrafting",
+      "label": "crafting",
+      "description": "Allow books which teach crafting skills.",
+      "saveKey": "allowBookCrafting",
+      "workerClass": "SpecialThingFilterWorker_AllowBookCrafting",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookIntellectual": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookIntellectual",
+      "label": "intellectual",
+      "description": "Allow books which teach intellectual skills.",
+      "saveKey": "allowBookIntellectual",
+      "workerClass": "SpecialThingFilterWorker_AllowBookIntellectual",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookMedicine": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookMedicine",
+      "label": "medical",
+      "description": "Allow books which teach medical skills.",
+      "saveKey": "allowBookMedicine",
+      "workerClass": "SpecialThingFilterWorker_AllowBookMedicine",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookMelee": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookMelee",
+      "label": "melee",
+      "description": "Allow books which teach melee skills.",
+      "saveKey": "allowBookMelee",
+      "workerClass": "SpecialThingFilterWorker_AllowBookMelee",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookMining": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookMining",
+      "label": "mining",
+      "description": "Allow books which teach mining skills.",
+      "saveKey": "allowBookMining",
+      "workerClass": "SpecialThingFilterWorker_AllowBookMining",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookPlants": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookPlants",
+      "label": "plants",
+      "description": "Allow books which teach plant-related skills.",
+      "saveKey": "allowBookPlants",
+      "workerClass": "SpecialThingFilterWorker_AllowBookPlants",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookShooting": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookShooting",
+      "label": "shooting",
+      "description": "Allow books which teach shooting skills.",
+      "saveKey": "allowBookShooting",
+      "workerClass": "SpecialThingFilterWorker_AllowBookShooting",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBookSocial": {
+      "parentCategory": "SkillGain",
+      "allowedByDefault": true,
+      "defName": "AllowBookSocial",
+      "label": "social",
+      "description": "Allow books which teach social skills.",
+      "saveKey": "allowBookSocial",
+      "workerClass": "SpecialThingFilterWorker_AllowBookSocial",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookSkillFilter"
+        ]
+      }
+    },
+    "AllowBurnableApparel": {
+      "defName": "AllowBurnableApparel",
+      "label": "allow burnable",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "saveKey": "allowBurnableApparel",
+      "workerClass": "SpecialThingFilterWorker_Burnable",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowBurnableWeapons": {
+      "defName": "AllowBurnableWeapons",
+      "label": "allow burnable",
+      "parentCategory": "Weapons",
+      "allowedByDefault": true,
+      "saveKey": "allowBurnableWeapons",
+      "workerClass": "SpecialThingFilterWorker_Burnable",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowChildOnlyApparel": {
+      "defName": "AllowChildOnlyApparel",
+      "label": "allow child-only apparel",
+      "description": "Allow clothing that can only be worn by children.",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "configurable": false,
+      "saveKey": "allowChildOnlyApparel",
+      "workerClass": "SpecialThingFilterWorker_ChildOnlyApparel",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowCorpsesColonist": {
+      "defName": "AllowCorpsesColonist",
+      "label": "allow colonist corpses",
+      "description": "Allow the dead bodies of colonists.",
+      "parentCategory": "CorpsesHumanlike",
+      "allowedByDefault": false,
+      "saveKey": "allowCorpsesColonist",
+      "workerClass": "SpecialThingFilterWorker_CorpsesColonist",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowCorpsesStranger": {
+      "defName": "AllowCorpsesStranger",
+      "label": "allow stranger corpses",
+      "description": "Allow the dead bodies of strangers and enemies.",
+      "parentCategory": "CorpsesHumanlike",
+      "allowedByDefault": false,
+      "saveKey": "allowCorpsesStranger",
+      "workerClass": "SpecialThingFilterWorker_CorpsesStranger",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowDeadmansApparel": {
+      "defName": "AllowDeadmansApparel",
+      "label": "allow tainted apparel",
+      "description": "Allow clothing that was once worn by a corpse. Most humans find corpse-tainted clothing to be disturbing, and traders will not accept it.",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "saveKey": "allowDeadmansApparel",
+      "workerClass": "SpecialThingFilterWorker_DeadmansApparel",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowFemaleGender": {
+      "defName": "AllowFemaleGender",
+      "label": "allow females",
+      "description": "Allow female individuals.",
+      "parentCategory": "Animals",
+      "allowedByDefault": true,
+      "saveKey": "allowFemaleGender",
+      "workerClass": "SpecialThingFilterWorker_AllowFemales",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowFresh": {
+      "defName": "AllowFresh",
+      "label": "allow fresh",
+      "description": "Allow organic things which haven't started to rot yet.",
+      "parentCategory": "Root",
+      "allowedByDefault": true,
+      "saveKey": "allowFresh",
+      "workerClass": "SpecialThingFilterWorker_Fresh",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowLargeCorpses": {
+      "defName": "AllowLargeCorpses",
+      "label": "allow large corpses",
+      "description": "Allow large, dead bodies.",
+      "parentCategory": "Corpses",
+      "allowedByDefault": true,
+      "saveKey": "allowLargeCorpses",
+      "configurable": true,
+      "workerClass": "SpecialThingFilterWorker_CorpsesLarge",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowMainResearch": {
+      "parentCategory": "ResearchGain",
+      "allowedByDefault": true,
+      "defName": "AllowMainResearch",
+      "label": "normal research",
+      "description": "Allow books which advance research of normal research projects.",
+      "saveKey": "allowMainResearch",
+      "workerClass": "SpecialThingFilterWorker_AllowMainResearch",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml",
+        "parentChain": [
+          "BaseBookResearchFilter"
+        ]
+      }
+    },
+    "AllowMaleGender": {
+      "defName": "AllowMaleGender",
+      "label": "allow males",
+      "description": "Allow male individuals.",
+      "parentCategory": "Animals",
+      "allowedByDefault": true,
+      "saveKey": "allowMaleGender",
+      "workerClass": "SpecialThingFilterWorker_AllowMales",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowNonBiocodedApparel": {
+      "defName": "AllowNonBiocodedApparel",
+      "label": "allow non-biocoded apparel",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "saveKey": "allowNonBiocodedApparel",
+      "workerClass": "SpecialThingFilterWorker_NonBiocodedApparel",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowNonBiocodedWeapons": {
+      "defName": "AllowNonBiocodedWeapons",
+      "label": "allow non-biocoded weapons",
+      "parentCategory": "Weapons",
+      "allowedByDefault": true,
+      "saveKey": "allowNonBiocodedWeapons",
+      "workerClass": "SpecialThingFilterWorker_NonBiocodedWeapons",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowNonBurnableApparel": {
+      "defName": "AllowNonBurnableApparel",
+      "label": "allow non-burnable",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "saveKey": "allowNonBurnableApparel",
+      "workerClass": "SpecialThingFilterWorker_NonBurnable",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowNonBurnableWeapons": {
+      "defName": "AllowNonBurnableWeapons",
+      "label": "allow non-burnable",
+      "parentCategory": "Weapons",
+      "allowedByDefault": true,
+      "saveKey": "allowNonBurnableWeapons",
+      "workerClass": "SpecialThingFilterWorker_NonBurnableWeapons",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowNonDeadmansApparel": {
+      "defName": "AllowNonDeadmansApparel",
+      "label": "allow clean apparel",
+      "description": "Allow clothing that was never worn by a corpse. Most humans find corpse-tainted clothing to be disturbing, and traders will not accept it.",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "saveKey": "allowNonDeadmansApparel",
+      "workerClass": "SpecialThingFilterWorker_NonDeadmansApparel",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowNonSmeltableApparel": {
+      "defName": "AllowNonSmeltableApparel",
+      "label": "allow non-smeltable",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "saveKey": "allowNonSmeltableApparel",
+      "workerClass": "SpecialThingFilterWorker_NonSmeltable",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowNonSmeltableWeapons": {
+      "defName": "AllowNonSmeltableWeapons",
+      "label": "allow non-smeltable",
+      "parentCategory": "Weapons",
+      "allowedByDefault": true,
+      "saveKey": "allowNonSmeltableWeapons",
+      "workerClass": "SpecialThingFilterWorker_NonSmeltableWeapons",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowPlantFood": {
+      "defName": "AllowPlantFood",
+      "label": "allow plant food",
+      "description": "Allow foods that are of quality equivalent to unharvested plants, like hay.",
+      "parentCategory": "Foods",
+      "allowedByDefault": true,
+      "saveKey": "allowPlantFood",
+      "configurable": false,
+      "workerClass": "SpecialThingFilterWorker_PlantFood",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowRotten": {
+      "defName": "AllowRotten",
+      "label": "allow rotten",
+      "description": "Allow organic things which have started to rot.",
+      "parentCategory": "Root",
+      "allowedByDefault": true,
+      "saveKey": "allowRotten",
+      "workerClass": "SpecialThingFilterWorker_Rotten",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowSmeltable": {
+      "defName": "AllowSmeltable",
+      "label": "allow smeltable",
+      "parentCategory": "Weapons",
+      "allowedByDefault": true,
+      "saveKey": "allowSmeltable",
+      "workerClass": "SpecialThingFilterWorker_Smeltable",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowSmeltableApparel": {
+      "defName": "AllowSmeltableApparel",
+      "label": "allow smeltable",
+      "parentCategory": "Apparel",
+      "allowedByDefault": true,
+      "saveKey": "allowSmeltableApparel",
+      "workerClass": "SpecialThingFilterWorker_Smeltable",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    },
+    "AllowUnfinished": {
+      "defName": "AllowUnfinished",
+      "label": "allow unfinished",
+      "description": "Allow unfinished items.",
+      "parentCategory": "ItemsMisc",
+      "allowedByDefault": true,
+      "saveKey": "allowUnfinished",
+      "workerClass": "SpecialThingFilterWorker_Unfinished",
+      "_meta": {
+        "defType": "SpecialThingFilterDef",
+        "sourceFile": "Defs/Misc/SpecialThingFilterDefs/SpecialThingFilters.xml"
+      }
+    }
+  }
+}

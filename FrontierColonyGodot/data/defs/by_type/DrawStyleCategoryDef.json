@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "def_type": "DrawStyleCategoryDef",
+  "count": 19,
+  "defs": {
+    "Areas": {
+      "defName": "Areas",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "Cancel": {
+      "defName": "Cancel",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "Conduits": {
+      "defName": "Conduits",
+      "styles": [
+        "Line",
+        "AngledLine",
+        "EmptyRectangle",
+        "EmptyOval"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default1D"
+        ]
+      }
+    },
+    "Default1D": {
+      "defName": "Default1D",
+      "styles": [
+        "Line",
+        "AngledLine",
+        "EmptyRectangle",
+        "EmptyOval"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "name": "Default1D"
+      }
+    },
+    "Default2D": {
+      "defName": "Default2D",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "name": "Default2D"
+      }
+    },
+    "Defenses": {
+      "defName": "Defenses",
+      "styles": [
+        "Line",
+        "AngledLine",
+        "EmptyRectangle",
+        "EmptyOval"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default1D"
+        ]
+      }
+    },
+    "Fill2D": {
+      "defName": "Fill2D",
+      "styles": [
+        "FilledRectangle",
+        "FilledOval"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "name": "Fill2D"
+      }
+    },
+    "FilledRectangle": {
+      "defName": "FilledRectangle",
+      "styles": [
+        "FilledRectangle"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml"
+      }
+    },
+    "Floors": {
+      "defName": "Floors",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "Foundations": {
+      "defName": "Foundations",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "Mine": {
+      "defName": "Mine",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "Orders": {
+      "defName": "Orders",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "Paint": {
+      "defName": "Paint",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "Plans": {
+      "defName": "Plans",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "Plants": {
+      "defName": "Plants",
+      "styles": [
+        "FilledRectangle",
+        "FilledOval"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Fill2D"
+        ]
+      }
+    },
+    "RemovePlans": {
+      "defName": "RemovePlans",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    },
+    "RemoveZones": {
+      "defName": "RemoveZones",
+      "styles": [
+        "FilledRectangle",
+        "FilledOval"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Fill2D"
+        ]
+      }
+    },
+    "Walls": {
+      "defName": "Walls",
+      "styles": [
+        "Line",
+        "AngledLine",
+        "EmptyRectangle",
+        "EmptyOval"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default1D"
+        ]
+      }
+    },
+    "Zones": {
+      "defName": "Zones",
+      "styles": [
+        "FilledRectangle",
+        "EmptyRectangle",
+        "FilledOval",
+        "EmptyOval",
+        "Line",
+        "AngledLine"
+      ],
+      "_meta": {
+        "defType": "DrawStyleCategoryDef",
+        "sourceFile": "Defs/DrawStyleCategoryDefs/DrawStyleCategories.xml",
+        "parentChain": [
+          "Default2D"
+        ]
+      }
+    }
+  }
+}

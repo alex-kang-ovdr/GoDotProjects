@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "def_type": "JoyKindDef",
+  "count": 10,
+  "defs": {
+    "Chemical": {
+      "defName": "Chemical",
+      "label": "chemical consumption",
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "Gaming_Cerebral": {
+      "defName": "Gaming_Cerebral",
+      "label": "cerebral play",
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "Gaming_Dexterity": {
+      "defName": "Gaming_Dexterity",
+      "label": "dexterity play",
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "Gluttonous": {
+      "defName": "Gluttonous",
+      "label": "food consumption",
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "HighCulture": {
+      "defName": "HighCulture",
+      "label": "music",
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "Meditative": {
+      "defName": "Meditative",
+      "label": "solitary relaxation",
+      "needsThing": false,
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "Reading": {
+      "defName": "Reading",
+      "label": "reading",
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "Social": {
+      "defName": "Social",
+      "label": "social interaction",
+      "needsThing": false,
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "Telescope": {
+      "defName": "Telescope",
+      "label": "telescope study",
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    },
+    "Television": {
+      "defName": "Television",
+      "label": "television watching",
+      "_meta": {
+        "defType": "JoyKindDef",
+        "sourceFile": "Defs/Joy/JoyKinds.xml"
+      }
+    }
+  }
+}

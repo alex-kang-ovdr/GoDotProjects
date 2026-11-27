@@ -1,0 +1,7836 @@
+{
+  "schema_version": 1,
+  "group": "Verse",
+  "file_count": 25,
+  "files": [
+    {
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Equip.cs",
+      "bytes": 4850,
+      "lines": 127,
+      "sha256": "3cc7d296d8de5b3db8d77bdad4abee8800b5ec9aa968479376fdf59c6af2b3dd",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "Verse.Sound",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_Equip",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver"
+          ],
+          "line": 7
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "EquippableIndex",
+          "type": "TargetIndex",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 10,
+          "default": "TargetIndex.A"
+        },
+        {
+          "name": "OutfitStandIndex",
+          "type": "TargetIndex",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 11,
+          "default": "TargetIndex.B"
+        }
+      ],
+      "fields": [
+        {
+          "name": "Target",
+          "type": "Thing",
+          "modifiers": [
+            "private"
+          ],
+          "line": 12,
+          "default": "> job.GetTarget(TargetIndex.A).Thing"
+        },
+        {
+          "name": "TargetIsOnOutfitStand",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 14,
+          "default": "> Target is { Spawned: false, ParentHolder: Building_OutfitStand }"
+        },
+        {
+          "name": "OutfitStand",
+          "type": "Building_OutfitStand",
+          "modifiers": [
+            "private"
+          ],
+          "line": 15,
+          "default": "> (Building_OutfitStand) job.GetTarget(OutfitStandIndex).Thing"
+        }
+      ],
+      "properties": [
+        {
+          "name": "Target",
+          "type": "Thing",
+          "modifiers": [
+            "private"
+          ],
+          "line": 12
+        },
+        {
+          "name": "TargetIsOnOutfitStand",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 14
+        },
+        {
+          "name": "OutfitStand",
+          "type": "Building_OutfitStand",
+          "modifiers": [
+            "private"
+          ],
+          "line": 15
+        }
+      ],
+      "methods": [
+        {
+          "name": "Notify_Starting",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 17
+        },
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 25
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 48
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Basics/JobDriver_Equip.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Goto.cs",
+      "bytes": 4045,
+      "lines": 111,
+      "sha256": "522776811745b473b505061351825a969bf6645384218c176cdea176ba3f4b61",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "RimWorld",
+        "RimWorld.Planet",
+        "Verse.AI.Group"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_Goto",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver"
+          ],
+          "line": 8
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 10
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 16
+        },
+        {
+          "name": "TryExitMap",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 95
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Basics/JobDriver_Goto.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Wait.cs",
+      "bytes": 7072,
+      "lines": 212,
+      "sha256": "af36a0560a48c9f5c639653b6bac37c8c70ac7c3c5093c0df5bf3d3b61fd7081",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_Wait",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver"
+          ],
+          "line": 6
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "TargetSearchInterval",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 9,
+          "default": "4"
+        }
+      ],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "GetReport",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 11
+        },
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 24
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 32
+        },
+        {
+          "name": "DecorateWaitToil",
+          "returnType": "void",
+          "params": "Toil wait",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 86
+        },
+        {
+          "name": "Notify_StanceChanged",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 91
+        },
+        {
+          "name": "CheckForAutoAttack",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 97
+        }
+      ],
+      "defOfReferences": {
+        "JobDefOf": [
+          "Wait_Combat"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Basics/JobDriver_Wait.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_AttackStatic.cs",
+      "bytes": 4298,
+      "lines": 146,
+      "sha256": "9524e9530d8a4c533f7ddd15672a6ceadb71805902109dc4232049637a7488df",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_AttackStatic",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver"
+          ],
+          "line": 8
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "AutotargetRadius",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 11,
+          "default": "4"
+        }
+      ],
+      "fields": [
+        {
+          "name": "startedIncapacitated",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 13
+        },
+        {
+          "name": "numAttacksMade",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 16
+        }
+      ],
+      "properties": [],
+      "methods": [
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 17
+        },
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 25
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 30
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Casting/JobDriver_AttackStatic.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_Kill.cs",
+      "bytes": 999,
+      "lines": 34,
+      "sha256": "29d3b9f2a299157f6d2d4f37e4ec1e9dbc02b152c000baae3b6e71ebc26b96c4",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_Kill",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver"
+          ],
+          "line": 8
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "VictimInd",
+          "type": "TargetIndex",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 10,
+          "default": "TargetIndex.A"
+        }
+      ],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 12
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 17
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Casting/JobDriver_Kill.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_UseVerb.cs",
+      "bytes": 1447,
+      "lines": 59,
+      "sha256": "8c930f7673facc30a92b8ca6fe646ec42dfcd9908b068fe233072e2ecd004c80",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "UnityEngine",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_CastVerbOnce",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver"
+          ],
+          "line": 9
+        },
+        {
+          "kind": "class",
+          "name": "JobDriver_CastVerbOnceStatic",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver_CastVerbOnce"
+          ],
+          "line": 39
+        },
+        {
+          "kind": "class",
+          "name": "JobDriver_CastVerbOnceStaticReserve",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver_CastVerbOnceStatic"
+          ],
+          "line": 51
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "GetReport",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 11
+        },
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 24
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 29
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 42
+        },
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 54
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Casting/JobDriver_UseVerb.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/DoBill/JobDriver_DoBill.cs",
+      "bytes": 11368,
+      "lines": 303,
+      "sha256": "58b3762e7cf53ce905184858d69272c05a7e07960212b3acc1b2acfd7dfaac5c",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System.Collections",
+        "System.Collections.Generic",
+        "System",
+        "System.Linq",
+        "Verse",
+        "RimWorld",
+        "UnityEngine"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_DoBill",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver"
+          ],
+          "line": 12
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "GotoIngredientPathEndMode",
+          "type": "PathEndMode",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 17,
+          "default": "PathEndMode.ClosestTouch"
+        },
+        {
+          "name": "BillGiverInd",
+          "type": "TargetIndex",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 18,
+          "default": "TargetIndex.A"
+        },
+        {
+          "name": "IngredientInd",
+          "type": "TargetIndex",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 20,
+          "default": "TargetIndex.B"
+        },
+        {
+          "name": "IngredientPlaceCellInd",
+          "type": "TargetIndex",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 21,
+          "default": "TargetIndex.C"
+        },
+        {
+          "name": "MaxDist",
+          "type": "float",
+          "modifiers": [
+            "const"
+          ],
+          "line": 231,
+          "default": "8"
+        }
+      ],
+      "fields": [
+        {
+          "name": "workLeft",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 14
+        },
+        {
+          "name": "billStartTick",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 15
+        },
+        {
+          "name": "ticksSpentDoingRecipeWork",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 16
+        },
+        {
+          "name": "AnyIngredientsQueued",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45,
+          "default": "> !job.GetTargetQueue(IngredientInd).NullOrEmpty()"
+        }
+      ],
+      "properties": [
+        {
+          "name": "BillGiver",
+          "type": "IBillGiver",
+          "modifiers": [
+            "public"
+          ],
+          "line": 32
+        },
+        {
+          "name": "AnyIngredientsQueued",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45
+        }
+      ],
+      "methods": [
+        {
+          "name": "GetReport",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 22
+        },
+        {
+          "name": "IsContinuation",
+          "returnType": "bool",
+          "params": "Job j",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 47
+        },
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 52
+        },
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 60
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 74
+        },
+        {
+          "name": "CollectIngredientsToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "TargetIndex ingredientInd, TargetIndex billGiverInd, TargetIndex ingredientPlaceCellInd, bool subtractNumTakenFromJobCount = false, bool failIfStackCountLessThanJobCount = true, bool placeInBillGiver = false",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 155
+        },
+        {
+          "name": "JumpIfTargetInsideBillGiver",
+          "returnType": "Toil",
+          "params": "Toil jumpToil, TargetIndex ingredient, TargetIndex billGiver",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 204
+        },
+        {
+          "name": "JumpToCollectNextIntoHandsForBill",
+          "returnType": "Toil",
+          "params": "Toil gotoGetTargetToil, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 228
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/DoBill/JobDriver_DoBill.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/DoBill/Toils_Recipe.cs",
+      "bytes": 19432,
+      "lines": 502,
+      "sha256": "cc665753414448630f914849d8ef0af8f486cc21697d16581db817cc52d3bdf4",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "System.Linq",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Toils_Recipe",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 7
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "LongCraftingProjectThreshold",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 9,
+          "default": "10000"
+        },
+        {
+          "name": "MinWorkDuration",
+          "type": "int",
+          "modifiers": [
+            "const"
+          ],
+          "line": 69,
+          "default": "3000"
+        },
+        {
+          "name": "CheckOverrideInterval",
+          "type": "int",
+          "modifiers": [
+            "const"
+          ],
+          "line": 70,
+          "default": "1000"
+        }
+      ],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "MakeUnfinishedThingIfNeeded",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 10
+        },
+        {
+          "name": "DoRecipeWork",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 66
+        },
+        {
+          "name": "FinishRecipeAndStartStoringProduct",
+          "returnType": "Toil",
+          "params": "TargetIndex productIndex = TargetIndex.A",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 227
+        },
+        {
+          "name": "CalculateIngredients",
+          "returnType": "List<Thing>",
+          "params": "Job job, Pawn actor",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 375
+        },
+        {
+          "name": "CalculateDominantIngredient",
+          "returnType": "Thing",
+          "params": "Job job, List<Thing> ingredients",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 454
+        },
+        {
+          "name": "ConsumeIngredients",
+          "returnType": "void",
+          "params": "List<Thing> ingredients, RecipeDef recipe, Map map",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 479
+        },
+        {
+          "name": "CheckIfRecipeCanFinishNow",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 487
+        }
+      ],
+      "defOfReferences": {
+        "BillRepeatModeDefOf": [
+          "TargetCount"
+        ],
+        "BillStoreModeDefOf": [
+          "BestStockpile",
+          "DropOnFloor",
+          "SpecificStockpile"
+        ],
+        "TaleDefOf": [
+          "CompletedLongCraftingProject"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/DoBill/Toils_Recipe.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToCell.cs",
+      "bytes": 7057,
+      "lines": 196,
+      "sha256": "7fa7db02fa00b3619a6959faaac6ab5bd22e355aa918036a17b38d510e7fc775",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "RimWorld",
+        "Verse.AI.Group"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_HaulToCell",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver"
+          ],
+          "line": 7
+        },
+        {
+          "kind": "class",
+          "name": "JobDriver_GatherDownedPawnToCell",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver_HaulToCell"
+          ],
+          "line": 178
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "HaulableInd",
+          "type": "TargetIndex",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 12,
+          "default": "TargetIndex.A"
+        },
+        {
+          "name": "StoreCellInd",
+          "type": "TargetIndex",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 15,
+          "default": "TargetIndex.B"
+        },
+        {
+          "name": "MinimumHaulingJobTicks",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 16,
+          "default": "GenTicks.TicksPerRealSecond / 2"
+        }
+      ],
+      "fields": [
+        {
+          "name": "forbiddenInitially",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 10
+        },
+        {
+          "name": "ToHaul",
+          "type": "Thing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 17,
+          "default": "> job.GetTarget(HaulableInd).Thing"
+        },
+        {
+          "name": "DropCarriedThingIfNotTarget",
+          "type": "virtual bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 19,
+          "default": "> false"
+        },
+        {
+          "name": "DropCarriedThingIfNotTarget",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 181,
+          "default": "> true"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ToHaul",
+          "type": "Thing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 17
+        },
+        {
+          "name": "DropCarriedThingIfNotTarget",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 19
+        },
+        {
+          "name": "DropCarriedThingIfNotTarget",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 181
+        }
+      ],
+      "methods": [
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 21
+        },
+        {
+          "name": "GetReport",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 28
+        },
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 52
+        },
+        {
+          "name": "Notify_Starting",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 58
+        },
+        {
+          "name": "BeforeDrop",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 64
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 69
+        },
+        {
+          "name": "PossiblyDelay",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 164
+        },
+        {
+          "name": "BeforeDrop",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 182
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Haul/JobDriver_HaulToCell.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToContainer.cs",
+      "bytes": 9872,
+      "lines": 264,
+      "sha256": "6e177cb9f0a83bb170fa600ea8350e5a2da9bd1d484c1c26c810d677d798f33c",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "UnityEngine",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "JobDriver_HaulToContainer",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "JobDriver",
+            "IBuildableDriver"
+          ],
+          "line": 8
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "CarryThingIndex",
+          "type": "TargetIndex",
+          "modifiers": [
+            "protected",
+            "const"
+          ],
+          "line": 13,
+          "default": "TargetIndex.A"
+        },
+        {
+          "name": "DestIndex",
+          "type": "TargetIndex",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 16,
+          "default": "TargetIndex.B"
+        },
+        {
+          "name": "PrimaryDestIndex",
+          "type": "TargetIndex",
+          "modifiers": [
+            "protected",
+            "const"
+          ],
+          "line": 17,
+          "default": "TargetIndex.C"
+        },
+        {
+          "name": "DiggingEffectInterval",
+          "type": "int",
+          "modifiers": [
+            "protected",
+            "const"
+          ],
+          "line": 18,
+          "default": "80"
+        }
+      ],
+      "fields": [
+        {
+          "name": "graveDigEffect",
+          "type": "Effecter",
+          "modifiers": [
+            "private"
+          ],
+          "line": 11
+        },
+        {
+          "name": "ThingToCarry",
+          "type": "Thing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 19,
+          "default": "> (Thing)job.GetTarget(CarryThingIndex)"
+        },
+        {
+          "name": "Container",
+          "type": "Thing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 21,
+          "default": "> (Thing)job.GetTarget(DestIndex)"
+        },
+        {
+          "name": "ThingDef",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 23,
+          "default": "> ThingToCarry.def"
+        },
+        {
+          "name": "Duration",
+          "type": "virtual int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 25,
+          "default": "> Container != null && Container is Building b ? b.HaulToContainerDuration(ThingToCarry) : 0"
+        },
+        {
+          "name": "WorkEffecter",
+          "type": "virtual EffecterDef",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 27,
+          "default": "> null"
+        },
+        {
+          "name": "WorkSustainer",
+          "type": "virtual SoundDef",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 29,
+          "default": "> null"
+        }
+      ],
+      "properties": [
+        {
+          "name": "ThingToCarry",
+          "type": "Thing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 19
+        },
+        {
+          "name": "Container",
+          "type": "Thing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 21
+        },
+        {
+          "name": "ThingDef",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 23
+        },
+        {
+          "name": "Duration",
+          "type": "int",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 25
+        },
+        {
+          "name": "WorkEffecter",
+          "type": "EffecterDef",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 27
+        },
+        {
+          "name": "WorkSustainer",
+          "type": "SoundDef",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 29
+        }
+      ],
+      "methods": [
+        {
+          "name": "TryGetBuildableRect",
+          "returnType": "bool",
+          "params": "out CellRect rect",
+          "modifiers": [
+            "public"
+          ],
+          "line": 31
+        },
+        {
+          "name": "GetReport",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 43
+        },
+        {
+          "name": "TryMakePreToilReservations",
+          "returnType": "bool",
+          "params": "bool errorOnFailed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 61
+        },
+        {
+          "name": "ModifyPrepareToil",
+          "returnType": "void",
+          "params": "Toil toil",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 81
+        },
+        {
+          "name": "TryReplaceWithFrame",
+          "returnType": "bool",
+          "params": "TargetIndex index",
+          "modifiers": [
+            "private"
+          ],
+          "line": 83
+        },
+        {
+          "name": "MakeNewToils",
+          "returnType": "IEnumerable<Toil>",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 98
+        },
+        {
+          "name": "UpdateEnrouteTrackers",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 213
+        },
+        {
+          "name": "TryReserveEnroute",
+          "returnType": "void",
+          "params": "Thing thing, ref int count",
+          "modifiers": [
+            "private"
+          ],
+          "line": 234
+        },
+        {
+          "name": "UpdateTracker",
+          "returnType": "void",
+          "params": "IHaulEnroute container, ref int count",
+          "modifiers": [
+            "private"
+          ],
+          "line": 240
+        }
+      ],
+      "defOfReferences": {
+        "EffecterDefOf": [
+          "BuryPawn"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Haul/JobDriver_HaulToContainer.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Toils/ToilFailConditions.cs",
+      "bytes": 16257,
+      "lines": 456,
+      "sha256": "6685ecf1f7d5b768e34746c308a0531d0c7d2cc2f123fd3f548b18cf3572b255",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "Verse",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "ToilFailConditions",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 12
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "FailOn",
+          "returnType": "Toil",
+          "params": "this Toil toil, Func<Toil, bool> condition",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 14
+        },
+        {
+          "name": "FailOn<T>",
+          "returnType": "T",
+          "params": "this T f, Func<bool> condition",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 24
+        },
+        {
+          "name": "FailOnDestroyedOrNull<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 35
+        },
+        {
+          "name": "FailOnInvalidOrDestroyed<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 46
+        },
+        {
+          "name": "DespawnedOrNull",
+          "returnType": "bool",
+          "params": "LocalTargetInfo target, Pawn actor",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 58
+        },
+        {
+          "name": "FailOnDespawnedOrNull<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 73
+        },
+        {
+          "name": "SelfAndParentsDespawnedOrNull",
+          "returnType": "bool",
+          "params": "LocalTargetInfo target, Pawn actor",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 85
+        },
+        {
+          "name": "FailOnSelfAndParentsDespawnedOrNull<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 100
+        },
+        {
+          "name": "EndOnDespawnedOrNull<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind, JobCondition endCondition = JobCondition.Incompletable",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 112
+        },
+        {
+          "name": "EndOnNoTargetInQueue<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind, JobCondition endCondition = JobCondition.Incompletable",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 124
+        },
+        {
+          "name": "FailOnDowned<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 140
+        },
+        {
+          "name": "FailOnMobile<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 152
+        },
+        {
+          "name": "FailOnNotDowned<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 164
+        },
+        {
+          "name": "FailOnNotAwake<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 176
+        },
+        {
+          "name": "FailOnNotCasualInterruptible<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 188
+        },
+        {
+          "name": "FailOnMentalState<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 200
+        },
+        {
+          "name": "FailOnAggroMentalState<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 212
+        },
+        {
+          "name": "FailOnAggroMentalStateAndHostile<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 224
+        },
+        {
+          "name": "FailOnSomeonePhysicallyInteracting<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 236
+        },
+        {
+          "name": "FailOnForbidden<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 256
+        },
+        {
+          "name": "FailOnDespawnedNullOrForbidden<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 285
+        },
+        {
+          "name": "FailOnDestroyedNullOrForbidden<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 292
+        },
+        {
+          "name": "FailOnThingMissingDesignation<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind, DesignationDef desDef",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 299
+        },
+        {
+          "name": "FailOnThingHavingDesignation<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind, DesignationDef desDef",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 320
+        },
+        {
+          "name": "FailOnCellMissingDesignation<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind, DesignationDef desDef",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 341
+        },
+        {
+          "name": "FailOnBurningImmobile<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 357
+        },
+        {
+          "name": "FailOnCannotReach<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind, PathEndMode mode",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 370
+        },
+        {
+          "name": "FailOnCannotTouch<T>",
+          "returnType": "T",
+          "params": "this T f, TargetIndex ind, PathEndMode peMode",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 386
+        },
+        {
+          "name": "FailOnIncapable<T>",
+          "returnType": "T",
+          "params": "this T f, PawnCapacityDef pawnCapacity",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 397
+        },
+        {
+          "name": "FailOnChildLearningConditions<T>",
+          "returnType": "T",
+          "params": "this T f",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 408
+        },
+        {
+          "name": "FailOnDespawnedNullOrForbiddenPlacedThings",
+          "returnType": "Toil",
+          "params": "this Toil toil, TargetIndex containerIndex = TargetIndex.None",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 422
+        }
+      ],
+      "defOfReferences": {
+        "HediffDefOf": [
+          "Scaria"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Toils/ToilFailConditions.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Toils/ToilJumpConditions.cs",
+      "bytes": 1839,
+      "lines": 75,
+      "sha256": "3352bdffff2bce67b70a5b550b666e187dd175553d708c65c8e776c299c8b61b",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "ToilJumpConditions",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 6
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "JumpIf",
+          "returnType": "Toil",
+          "params": "this Toil toil, Func<bool> jumpCondition, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 9
+        },
+        {
+          "name": "JumpIfDespawnedOrNull",
+          "returnType": "Toil",
+          "params": "this Toil toil, TargetIndex ind, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 20
+        },
+        {
+          "name": "JumpIfDespawnedOrNullOrForbidden",
+          "returnType": "Toil",
+          "params": "this Toil toil, TargetIndex ind, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 31
+        },
+        {
+          "name": "JumpIfOutsideHomeArea",
+          "returnType": "Toil",
+          "params": "this Toil toil, TargetIndex ind, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 42
+        },
+        {
+          "name": "JumpIfThingMissingDesignation",
+          "returnType": "Toil",
+          "params": "this Toil toil, TargetIndex ind, DesignationDef desDef, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 56
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Toils/ToilJumpConditions.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Toils/Toils_Combat.cs",
+      "bytes": 7087,
+      "lines": 193,
+      "sha256": "229f7082bcd547b4c0197ce4a6a4e74a1d9fb9916b90933b6d01ac7e768cb93c",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System",
+        "RimWorld",
+        "UnityEngine"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Toils_Combat",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 7
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "TrySetJobToUseAttackVerb",
+          "returnType": "Toil",
+          "params": "TargetIndex targetInd",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 10
+        },
+        {
+          "name": "GotoCastPosition",
+          "returnType": "Toil",
+          "params": "TargetIndex targetInd, TargetIndex castPositionInd = TargetIndex.None, bool closeIfDowned = false, float maxRangeFactor = 1f",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 31
+        },
+        {
+          "name": "CastVerb",
+          "returnType": "Toil",
+          "params": "TargetIndex targetInd, bool canHitNonTargetPawns = true",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 86
+        },
+        {
+          "name": "CastVerb",
+          "returnType": "Toil",
+          "params": "TargetIndex targetInd, TargetIndex destInd, bool canHitNonTargetPawns = true",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 91
+        },
+        {
+          "name": "GetActiveSkillForToil",
+          "returnType": "SkillDef",
+          "params": "Toil toil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 105
+        },
+        {
+          "name": "FollowAndMeleeAttack",
+          "returnType": "Toil",
+          "params": "TargetIndex targetInd, Action hitAction",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 119
+        },
+        {
+          "name": "FollowAndMeleeAttack",
+          "returnType": "Toil",
+          "params": "TargetIndex targetInd, TargetIndex standPositionInd, Action hitAction",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 124
+        }
+      ],
+      "defOfReferences": {
+        "SkillDefOf": [
+          "Melee",
+          "Shooting"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Toils/Toils_Combat.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Toils/Toils_Effects.cs",
+      "bytes": 439,
+      "lines": 21,
+      "sha256": "ce89561fe074aa30110f3d7dd8f67d76d7ea6bdd446d7926b0ef5dfd62a76606",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "Verse",
+        "Verse.Sound"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Toils_Effects",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 9
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "MakeSound",
+          "returnType": "Toil",
+          "params": "SoundDef soundDef",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 11
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Toils/Toils_Effects.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Toils/Toils_General.cs",
+      "bytes": 5976,
+      "lines": 178,
+      "sha256": "1cb999e02db685ea80f5089dc0adda9ffc05dc338b62ebe09478483b87fd03d9",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Toils_General",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 6
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "StopDead",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 9
+        },
+        {
+          "name": "Wait",
+          "returnType": "Toil",
+          "params": "int ticks, TargetIndex face = TargetIndex.None",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 20
+        },
+        {
+          "name": "WaitWith",
+          "returnType": "Toil",
+          "params": "TargetIndex targetInd, int ticks, bool useProgressBar = false, bool maintainPosture = false, bool maintainSleep = false, TargetIndex face = TargetIndex.None, PathEndMode pathEndMode = PathEndMode.Touch",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 39
+        },
+        {
+          "name": "RemoveDesignationsOnThing",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, DesignationDef def",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 71
+        },
+        {
+          "name": "ClearTarget",
+          "returnType": "Toil",
+          "params": "TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 82
+        },
+        {
+          "name": "PutCarriedThingInInventory",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 92
+        },
+        {
+          "name": "Do",
+          "returnType": "Toil",
+          "params": "Action action",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 111
+        },
+        {
+          "name": "DoAtomic",
+          "returnType": "Toil",
+          "params": "Action action",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 118
+        },
+        {
+          "name": "Open",
+          "returnType": "Toil",
+          "params": "TargetIndex openableInd",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 126
+        },
+        {
+          "name": "Label",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 150
+        },
+        {
+          "name": "WaitWhileExtractingContents",
+          "returnType": "Toil",
+          "params": "TargetIndex containerInd, TargetIndex contentsInd, int openTicks",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 159
+        }
+      ],
+      "defOfReferences": {
+        "DesignationDefOf": [
+          "Open"
+        ],
+        "RecordDefOf": [
+          "ContainersOpened"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Toils/Toils_General.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Toils/Toils_Jump.cs",
+      "bytes": 2971,
+      "lines": 121,
+      "sha256": "bba7a9e0f06847e6f2cbeede28234b05e3831d827819d43699fc8c118fa60df8",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "Verse",
+        "UnityEngine"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Toils_Jump",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 10
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "Jump",
+          "returnType": "Toil",
+          "params": "Toil jumpTarget",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 12
+        },
+        {
+          "name": "JumpIf",
+          "returnType": "Toil",
+          "params": "Toil jumpTarget, Func<bool> condition",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 21
+        },
+        {
+          "name": "JumpIfTargetDespawnedOrNull",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 32
+        },
+        {
+          "name": "JumpIfTargetInvalid",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 44
+        },
+        {
+          "name": "JumpIfTargetNotHittable",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 56
+        },
+        {
+          "name": "JumpIfTargetDowned",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 76
+        },
+        {
+          "name": "JumpIfHaveTargetInQueue",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 91
+        },
+        {
+          "name": "JumpIfCannotTouch",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, PathEndMode peMode, Toil jumpToil",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 106
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Toils/Toils_Jump.cs"
+    },
+    {
+      "file": "Verse/AI/JobDrivers/Toils/Toils_Reserve.cs",
+      "bytes": 4086,
+      "lines": 127,
+      "sha256": "d7cc07335f147fc0018f2d1229e62a1815d321bb878da812de1da9d546e22196",
+      "namespaces": [
+        "Verse.AI"
+      ],
+      "usings": [
+        "RimWorld",
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "UnityEngine",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Toils_Reserve",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 11
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "ReserveDestination",
+          "returnType": "Toil",
+          "params": "TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 14
+        },
+        {
+          "name": "Reserve",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, int maxPawns = 1, int stackCount = ReservationManager.StackCount_All, ReservationLayerDef layer = null, bool ignoreOtherReservations = false",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 26
+        },
+        {
+          "name": "ReserveDestinationOrThing",
+          "returnType": "Toil",
+          "params": "TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 39
+        },
+        {
+          "name": "ReserveQueue",
+          "returnType": "Toil",
+          "params": "TargetIndex ind, int maxPawns = 1, int stackCount = ReservationManager.StackCount_All, ReservationLayerDef layer = null",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 59
+        },
+        {
+          "name": "Release",
+          "returnType": "Toil",
+          "params": "TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 79
+        },
+        {
+          "name": "ReleaseDestination",
+          "returnType": "Toil",
+          "params": "",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 93
+        },
+        {
+          "name": "ReleaseDestinationOrThing",
+          "returnType": "Toil",
+          "params": "TargetIndex ind",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 105
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/AI/JobDrivers/Toils/Toils_Reserve.cs"
+    },
+    {
+      "file": "Verse/Defs/DefTypes/JobDef.cs",
+      "bytes": 2610,
+      "lines": 78,
+      "sha256": "238b420fa010d80bdd8a370b9e7c80267145a318f68ee027e04c944228ef9f5e",
+      "namespaces": [
+        "Verse"
+      ],
+      "usings": [
+        "UnityEngine",
+        "System.Collections",
+        "System.Collections.Generic",
+        "System",
+        "Verse.AI",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "enum",
+          "name": "CheckJobOverrideOnDamageMode",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 10
+        },
+        {
+          "kind": "class",
+          "name": "JobDef",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Def"
+          ],
+          "line": 16
+        }
+      ],
+      "enums": [
+        {
+          "name": "CheckJobOverrideOnDamageMode",
+          "underlyingType": null,
+          "members": [
+            {
+              "name": "Never"
+            },
+            {
+              "name": "OnlyIfInstigatorNotJobTarget"
+            },
+            {
+              "name": "Always"
+            }
+          ],
+          "line": 10
+        }
+      ],
+      "constants": [],
+      "fields": [
+        {
+          "name": "driverClass",
+          "type": "Type",
+          "modifiers": [
+            "public"
+          ],
+          "line": 19
+        },
+        {
+          "name": "playerInterruptible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 22,
+          "default": "true"
+        },
+        {
+          "name": "forceCompleteBeforeNextJob",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 23,
+          "default": "false"
+        },
+        {
+          "name": "checkOverrideOnDamage",
+          "type": "CheckJobOverrideOnDamageMode",
+          "modifiers": [
+            "public"
+          ],
+          "line": 24,
+          "default": "CheckJobOverrideOnDamageMode.Always"
+        },
+        {
+          "name": "alwaysShowWeapon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 25,
+          "default": "false"
+        },
+        {
+          "name": "neverShowWeapon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 26,
+          "default": "false"
+        },
+        {
+          "name": "suspendable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 27,
+          "default": "true"
+        },
+        {
+          "name": "casualInterruptible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 28,
+          "default": "true"
+        },
+        {
+          "name": "allowOpportunisticPrefix",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 29,
+          "default": "false"
+        },
+        {
+          "name": "collideWithPawns",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 30,
+          "default": "false"
+        },
+        {
+          "name": "isIdle",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 31,
+          "default": "false"
+        },
+        {
+          "name": "taleOnCompletion",
+          "type": "TaleDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 32,
+          "default": "null"
+        },
+        {
+          "name": "neverFleeFromEnemies",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 33
+        },
+        {
+          "name": "sleepCanInterrupt",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 34,
+          "default": "true"
+        },
+        {
+          "name": "makeTargetPrisoner",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 35,
+          "default": "false"
+        },
+        {
+          "name": "waitAfterArriving",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 38,
+          "default": "0"
+        },
+        {
+          "name": "carryThingAfterJob",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 39,
+          "default": "false"
+        },
+        {
+          "name": "dropThingBeforeJob",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 40,
+          "default": "true"
+        },
+        {
+          "name": "isCrawlingIfDowned",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 41,
+          "default": "true"
+        },
+        {
+          "name": "alwaysShowReport",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42,
+          "default": "false"
+        },
+        {
+          "name": "abilityCasting",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 43,
+          "default": "false"
+        },
+        {
+          "name": "tryStartFlying",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 44,
+          "default": "false"
+        },
+        {
+          "name": "ifFlyingKeepFlying",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45,
+          "default": "false"
+        },
+        {
+          "name": "overrideFlyChance",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 46,
+          "default": "-1f"
+        },
+        {
+          "name": "displayAsAreaInFloatMenu",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 47,
+          "default": "true"
+        },
+        {
+          "name": "ignoreFenceBlocked",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 48,
+          "default": "false"
+        },
+        {
+          "name": "joyDuration",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 49,
+          "default": "4000"
+        },
+        {
+          "name": "joyMaxParticipants",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 52,
+          "default": "1"
+        },
+        {
+          "name": "joyGainRate",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 53,
+          "default": "1"
+        },
+        {
+          "name": "joySkill",
+          "type": "SkillDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 54,
+          "default": "null"
+        },
+        {
+          "name": "joyXpPerTick",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 55,
+          "default": "0"
+        },
+        {
+          "name": "joyKind",
+          "type": "JoyKindDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 56,
+          "default": "null"
+        },
+        {
+          "name": "faceDir",
+          "type": "Rot4",
+          "modifiers": [
+            "public"
+          ],
+          "line": 57,
+          "default": "Rot4.Invalid"
+        },
+        {
+          "name": "learningDuration",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 58,
+          "default": "GenDate.TicksPerHour * 8"
+        },
+        {
+          "name": "containerReservationLayer",
+          "type": "ReservationLayerDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 61
+        },
+        {
+          "name": "boardingGravship",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 64,
+          "default": "false"
+        }
+      ],
+      "properties": [],
+      "methods": [
+        {
+          "name": "ConfigErrors",
+          "returnType": "IEnumerable<string>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 67
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/Defs/DefTypes/JobDef.cs"
+    },
+    {
+      "file": "Verse/Defs/DefTypes/RoofDef.cs",
+      "bytes": 490,
+      "lines": 23,
+      "sha256": "63ba3bf5e478312a1164a79502c57668fd4c1505c5afa88d37af80f69001fbb2",
+      "namespaces": [
+        "Verse"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "UnityEngine"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "RoofDef",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Def"
+          ],
+          "line": 9
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "isNatural",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 12,
+          "default": "false"
+        },
+        {
+          "name": "isThickRoof",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 13,
+          "default": "false"
+        },
+        {
+          "name": "collapseLeavingThingDef",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 14,
+          "default": "null"
+        },
+        {
+          "name": "filthLeaving",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 15,
+          "default": "null"
+        },
+        {
+          "name": "soundPunchThrough",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 16
+        },
+        {
+          "name": "canCollapse",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 17,
+          "default": "true"
+        }
+      ],
+      "properties": [
+        {
+          "name": "VanishOnCollapse",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 18
+        }
+      ],
+      "methods": [],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/Defs/DefTypes/RoofDef.cs"
+    },
+    {
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "bytes": 83707,
+      "lines": 2043,
+      "sha256": "93d5cbdece16bc8e367baa3dd71f2be83fec50f63e21239c1a10e009e659731b",
+      "namespaces": [
+        "Verse"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "System.Linq",
+        "System",
+        "System.Text",
+        "UnityEngine",
+        "Verse.AI",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "enum",
+          "name": "FillCategory",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "byte"
+          ],
+          "line": 11
+        },
+        {
+          "kind": "enum",
+          "name": "DrawerType",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "byte"
+          ],
+          "line": 18
+        },
+        {
+          "kind": "enum",
+          "name": "ResourceCountPriority",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "byte"
+          ],
+          "line": 26
+        },
+        {
+          "kind": "enum",
+          "name": "SurfaceType",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "byte"
+          ],
+          "line": 35
+        },
+        {
+          "kind": "class",
+          "name": "DamageMultiplier",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 42
+        },
+        {
+          "kind": "class",
+          "name": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "BuildableDef"
+          ],
+          "line": 48
+        }
+      ],
+      "enums": [
+        {
+          "name": "FillCategory",
+          "underlyingType": "byte",
+          "members": [
+            {
+              "name": "None"
+            },
+            {
+              "name": "Partial"
+            },
+            {
+              "name": "Full"
+            }
+          ],
+          "line": 12
+        },
+        {
+          "name": "DrawerType",
+          "underlyingType": "byte",
+          "members": [
+            {
+              "name": "None"
+            },
+            {
+              "name": "RealtimeOnly"
+            },
+            {
+              "name": "MapMeshOnly"
+            },
+            {
+              "name": "MapMeshAndRealTime"
+            }
+          ],
+          "line": 19
+        },
+        {
+          "name": "ResourceCountPriority",
+          "underlyingType": "byte",
+          "members": [
+            {
+              "name": "Uncounted"
+            },
+            {
+              "name": "Last"
+            },
+            {
+              "name": "Middle"
+            },
+            {
+              "name": "First"
+            }
+          ],
+          "line": 27
+        },
+        {
+          "name": "SurfaceType",
+          "underlyingType": "byte",
+          "members": [
+            {
+              "name": "None"
+            },
+            {
+              "name": "Item"
+            },
+            {
+              "name": "Eat"
+            }
+          ],
+          "line": 36
+        }
+      ],
+      "constants": [
+        {
+          "name": "SmallUnitPerVolume",
+          "type": "int",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 295,
+          "default": "10"
+        },
+        {
+          "name": "SmallVolumePerUnit",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 298,
+          "default": "0.1f"
+        },
+        {
+          "name": "ArchonexusMaxItemStackMass",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 299,
+          "default": "5f"
+        },
+        {
+          "name": "ArchonexusMaxItemStackCount",
+          "type": "int",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 300,
+          "default": "25"
+        },
+        {
+          "name": "ArchonexusMaxItemStackValue",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 301,
+          "default": "2000f"
+        },
+        {
+          "name": "ArchonexusAutoCalculateValue",
+          "type": "int",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 302,
+          "default": "-1"
+        }
+      ],
+      "fields": [
+        {
+          "name": "damageDef",
+          "type": "DamageDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45,
+          "default": "null"
+        },
+        {
+          "name": "multiplier",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 46,
+          "default": "1f"
+        },
+        {
+          "name": "thingClass",
+          "type": "Type",
+          "modifiers": [
+            "public"
+          ],
+          "line": 51
+        },
+        {
+          "name": "category",
+          "type": "ThingCategory",
+          "modifiers": [
+            "public"
+          ],
+          "line": 53
+        },
+        {
+          "name": "tickerType",
+          "type": "TickerType",
+          "modifiers": [
+            "public"
+          ],
+          "line": 54,
+          "default": "TickerType.Never"
+        },
+        {
+          "name": "stackLimit",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 55,
+          "default": "1"
+        },
+        {
+          "name": "size",
+          "type": "IntVec2",
+          "modifiers": [
+            "public"
+          ],
+          "line": 56,
+          "default": "IntVec2.One"
+        },
+        {
+          "name": "destroyable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 57,
+          "default": "true"
+        },
+        {
+          "name": "rotatable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 58,
+          "default": "true"
+        },
+        {
+          "name": "smallVolume",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 59
+        },
+        {
+          "name": "useHitPoints",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 60,
+          "default": "true"
+        },
+        {
+          "name": "receivesSignals",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 61
+        },
+        {
+          "name": "comps",
+          "type": "List<CompProperties>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 62,
+          "default": "new List<CompProperties>()"
+        },
+        {
+          "name": "virtualDefs",
+          "type": "List<ThingDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 63,
+          "default": "new List<ThingDef>()"
+        },
+        {
+          "name": "virtualDefParent",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 66
+        },
+        {
+          "name": "killedLeavingsRanges",
+          "type": "List<ThingDefCountRangeClass>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 70
+        },
+        {
+          "name": "killedLeavings",
+          "type": "List<ThingDefCountClass>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 73
+        },
+        {
+          "name": "killedLeavingsPlayerHostile",
+          "type": "List<ThingDefCountClass>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 74
+        },
+        {
+          "name": "killedLeavingsChance",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 75,
+          "default": "1f"
+        },
+        {
+          "name": "forceLeavingsAllowed",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 76,
+          "default": "false"
+        },
+        {
+          "name": "butcherProducts",
+          "type": "List<ThingDefCountClass>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 77
+        },
+        {
+          "name": "smeltProducts",
+          "type": "List<ThingDefCountClass>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 78
+        },
+        {
+          "name": "smeltable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 79
+        },
+        {
+          "name": "burnableByRecipe",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 80
+        },
+        {
+          "name": "randomizeRotationOnSpawn",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 81
+        },
+        {
+          "name": "damageMultipliers",
+          "type": "List<DamageMultiplier>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 82
+        },
+        {
+          "name": "isTechHediff",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 83
+        },
+        {
+          "name": "recipeMaker",
+          "type": "RecipeMakerProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 84
+        },
+        {
+          "name": "minifiedDef",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 85
+        },
+        {
+          "name": "isUnfinishedThing",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 86
+        },
+        {
+          "name": "leaveResourcesWhenKilled",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 87
+        },
+        {
+          "name": "slagDef",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 88
+        },
+        {
+          "name": "isFrameInt",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 89
+        },
+        {
+          "name": "multipleInteractionCellOffsets",
+          "type": "List<IntVec3>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 90
+        },
+        {
+          "name": "interactionCellOffset",
+          "type": "IntVec3",
+          "modifiers": [
+            "public"
+          ],
+          "line": 91,
+          "default": "IntVec3.Zero"
+        },
+        {
+          "name": "hasInteractionCell",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 92
+        },
+        {
+          "name": "interactionCellIcon",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 93
+        },
+        {
+          "name": "interactionCellIconReverse",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 94
+        },
+        {
+          "name": "filthLeaving",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 95
+        },
+        {
+          "name": "forceDebugSpawnable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 96
+        },
+        {
+          "name": "intricate",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 97
+        },
+        {
+          "name": "scatterableOnMapGen",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 98,
+          "default": "true"
+        },
+        {
+          "name": "deepCommonality",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 99,
+          "default": "0"
+        },
+        {
+          "name": "deepCountPerCell",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 100,
+          "default": "300"
+        },
+        {
+          "name": "deepCountPerPortion",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 101,
+          "default": "-1"
+        },
+        {
+          "name": "deepLumpSizeRange",
+          "type": "IntRange",
+          "modifiers": [
+            "public"
+          ],
+          "line": 102,
+          "default": "IntRange.Zero"
+        },
+        {
+          "name": "generateCommonality",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 103,
+          "default": "1f"
+        },
+        {
+          "name": "generateAllowChance",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 104,
+          "default": "1f"
+        },
+        {
+          "name": "canOverlapZones",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 105,
+          "default": "true"
+        },
+        {
+          "name": "startingHpRange",
+          "type": "FloatRange",
+          "modifiers": [
+            "public"
+          ],
+          "line": 106,
+          "default": "FloatRange.One"
+        },
+        {
+          "name": "alwaysFlee",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 108
+        },
+        {
+          "name": "recipes",
+          "type": "List<RecipeDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 109
+        },
+        {
+          "name": "messageOnDeteriorateInStorage",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 110,
+          "default": "true"
+        },
+        {
+          "name": "deteriorateFromEnvironmentalEffects",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 111,
+          "default": "true"
+        },
+        {
+          "name": "canDeteriorateUnspawned",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 112,
+          "default": "false"
+        },
+        {
+          "name": "canLoadIntoCaravan",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 113,
+          "default": "true"
+        },
+        {
+          "name": "isMechClusterThreat",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 114
+        },
+        {
+          "name": "displayNumbersBetweenSameDefDistRange",
+          "type": "FloatRange",
+          "modifiers": [
+            "public"
+          ],
+          "line": 115,
+          "default": "FloatRange.Zero"
+        },
+        {
+          "name": "minRewardCount",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 116,
+          "default": "1"
+        },
+        {
+          "name": "preventSkyfallersLandingOn",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 117
+        },
+        {
+          "name": "requiresFactionToAcquire",
+          "type": "FactionDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 118
+        },
+        {
+          "name": "relicChance",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 119,
+          "default": "0"
+        },
+        {
+          "name": "orderedTakeGroup",
+          "type": "OrderedTakeGroupDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 120
+        },
+        {
+          "name": "allowedArchonexusCount",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 121,
+          "default": "0"
+        },
+        {
+          "name": "possessionCount",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 122,
+          "default": "0"
+        },
+        {
+          "name": "notifyMapRemoved",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 123,
+          "default": "false"
+        },
+        {
+          "name": "canScatterOver",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 124,
+          "default": "true"
+        },
+        {
+          "name": "genericMarketSellable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 125,
+          "default": "true"
+        },
+        {
+          "name": "drawHighlight",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 126,
+          "default": "false"
+        },
+        {
+          "name": "highlightColor",
+          "type": "Color?",
+          "modifiers": [
+            "public"
+          ],
+          "line": 127,
+          "default": "null"
+        },
+        {
+          "name": "drawHighlightOnlyForHostile",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 128,
+          "default": "false"
+        },
+        {
+          "name": "autoTargetNearbyIdenticalThings",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 129,
+          "default": "false"
+        },
+        {
+          "name": "preventDroppingThingsOn",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 130,
+          "default": "false"
+        },
+        {
+          "name": "hiddenWhileUndiscovered",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 131,
+          "default": "false"
+        },
+        {
+          "name": "disableImpassableShotOverConfigError",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 132,
+          "default": "false"
+        },
+        {
+          "name": "showInSearch",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 133,
+          "default": "true"
+        },
+        {
+          "name": "bringAlongOnGravship",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 134,
+          "default": "true"
+        },
+        {
+          "name": "dropPodFaller",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 135
+        },
+        {
+          "name": "dropPodActive",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 136
+        },
+        {
+          "name": "preventSpawningInResourcePod",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 137,
+          "default": "false"
+        },
+        {
+          "name": "pathfinderDangerous",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 138,
+          "default": "false"
+        },
+        {
+          "name": "noRightClickDraftAttack",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 139,
+          "default": "false"
+        },
+        {
+          "name": "gravshipSpawnPriority",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 140,
+          "default": "1"
+        },
+        {
+          "name": "replaceTags",
+          "type": "List<string>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 141
+        },
+        {
+          "name": "preventGravshipLandingOn",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 142,
+          "default": "false"
+        },
+        {
+          "name": "canInteractThroughCorners",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 143,
+          "default": "false"
+        },
+        {
+          "name": "graphicData",
+          "type": "GraphicData",
+          "modifiers": [
+            "public"
+          ],
+          "line": 144
+        },
+        {
+          "name": "drawerType",
+          "type": "DrawerType",
+          "modifiers": [
+            "public"
+          ],
+          "line": 147,
+          "default": "DrawerType.RealtimeOnly"
+        },
+        {
+          "name": "drawOffscreen",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 148
+        },
+        {
+          "name": "colorGenerator",
+          "type": "ColorGenerator",
+          "modifiers": [
+            "public"
+          ],
+          "line": 149
+        },
+        {
+          "name": "hideAtSnowOrSandDepth",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 150,
+          "default": "99999f"
+        },
+        {
+          "name": "drawDamagedOverlay",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 151,
+          "default": "true"
+        },
+        {
+          "name": "castEdgeShadows",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 152
+        },
+        {
+          "name": "staticSunShadowHeight",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 153
+        },
+        {
+          "name": "useSameGraphicForGhost",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 154
+        },
+        {
+          "name": "useBlueprintGraphicAsGhost",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 155
+        },
+        {
+          "name": "randomStyle",
+          "type": "List<ThingStyleChance>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 156
+        },
+        {
+          "name": "randomStyleChance",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 157
+        },
+        {
+          "name": "canEditAnyStyle",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 158
+        },
+        {
+          "name": "dontPrint",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 159
+        },
+        {
+          "name": "defaultStuff",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 160
+        },
+        {
+          "name": "killedLeavingsExpandRect",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 161
+        },
+        {
+          "name": "minifiedManualDraw",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 162,
+          "default": "false"
+        },
+        {
+          "name": "minifiedDrawScale",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 163,
+          "default": "1"
+        },
+        {
+          "name": "overrideMinifiedRot",
+          "type": "Rot4",
+          "modifiers": [
+            "public"
+          ],
+          "line": 164,
+          "default": "Rot4.Invalid"
+        },
+        {
+          "name": "minifiedDrawOffset",
+          "type": "Vector3",
+          "modifiers": [
+            "public"
+          ],
+          "line": 165,
+          "default": "Vector3.zero"
+        },
+        {
+          "name": "deselectedSelectionBracketFactor",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 166,
+          "default": "1"
+        },
+        {
+          "name": "selectable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 167
+        },
+        {
+          "name": "containedPawnsSelectable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 170,
+          "default": "false"
+        },
+        {
+          "name": "containedItemsSelectable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 171,
+          "default": "false"
+        },
+        {
+          "name": "neverMultiSelect",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 172
+        },
+        {
+          "name": "isAutoAttackableMapObject",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 173
+        },
+        {
+          "name": "hasTooltip",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 174
+        },
+        {
+          "name": "inspectorTabs",
+          "type": "List<Type>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 175
+        },
+        {
+          "name": "seeThroughFog",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 177
+        },
+        {
+          "name": "drawGUIOverlay",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 178
+        },
+        {
+          "name": "drawGUIOverlayQuality",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 179,
+          "default": "true"
+        },
+        {
+          "name": "resourceReadoutPriority",
+          "type": "ResourceCountPriority",
+          "modifiers": [
+            "public"
+          ],
+          "line": 180,
+          "default": "ResourceCountPriority.Uncounted"
+        },
+        {
+          "name": "resourceReadoutAlwaysShow",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 181
+        },
+        {
+          "name": "drawPlaceWorkersWhileSelected",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 182
+        },
+        {
+          "name": "drawPlaceWorkersWhileInstallBlueprintSelected",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 183
+        },
+        {
+          "name": "storedConceptLearnOpportunity",
+          "type": "ConceptDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 184
+        },
+        {
+          "name": "uiIconScale",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 185,
+          "default": "1f"
+        },
+        {
+          "name": "hasCustomRectForSelector",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 186
+        },
+        {
+          "name": "hideStats",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 187,
+          "default": "false"
+        },
+        {
+          "name": "hideInspect",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 188,
+          "default": "false"
+        },
+        {
+          "name": "onlyShowInspectString",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 189,
+          "default": "false"
+        },
+        {
+          "name": "hideMainDesc",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 190,
+          "default": "false"
+        },
+        {
+          "name": "alwaysHaulable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 191
+        },
+        {
+          "name": "designateHaulable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 194
+        },
+        {
+          "name": "thingCategories",
+          "type": "List<ThingCategoryDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 195
+        },
+        {
+          "name": "mineable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 196
+        },
+        {
+          "name": "socialPropernessMatters",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 197
+        },
+        {
+          "name": "stealable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 198,
+          "default": "true"
+        },
+        {
+          "name": "soundSpawned",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 199
+        },
+        {
+          "name": "soundDrop",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 202
+        },
+        {
+          "name": "soundPickup",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 203
+        },
+        {
+          "name": "soundInteract",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 204
+        },
+        {
+          "name": "soundImpactDefault",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 205
+        },
+        {
+          "name": "soundPlayInstrument",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 206
+        },
+        {
+          "name": "soundOpen",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 207
+        },
+        {
+          "name": "saveCompressible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 208
+        },
+        {
+          "name": "isSaveable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 211,
+          "default": "true"
+        },
+        {
+          "name": "holdsRoof",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 212
+        },
+        {
+          "name": "fillPercent",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 215
+        },
+        {
+          "name": "coversFloor",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 216
+        },
+        {
+          "name": "neverOverlapFloors",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 217
+        },
+        {
+          "name": "surfaceType",
+          "type": "SurfaceType",
+          "modifiers": [
+            "public"
+          ],
+          "line": 218,
+          "default": "SurfaceType.None"
+        },
+        {
+          "name": "wipesPlants",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 219
+        },
+        {
+          "name": "blockPlants",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 220
+        },
+        {
+          "name": "blockLight",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 221
+        },
+        {
+          "name": "blockWind",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 222
+        },
+        {
+          "name": "blockWeather",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 223
+        },
+        {
+          "name": "tradeability",
+          "type": "Tradeability",
+          "modifiers": [
+            "public"
+          ],
+          "line": 224,
+          "default": "Tradeability.All"
+        },
+        {
+          "name": "tradeNeverStack",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 228
+        },
+        {
+          "name": "tradeNeverGenerateStacked",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 229
+        },
+        {
+          "name": "healthAffectsPrice",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 230,
+          "default": "true"
+        },
+        {
+          "name": "colorGeneratorInTraderStock",
+          "type": "ColorGenerator",
+          "modifiers": [
+            "public"
+          ],
+          "line": 231
+        },
+        {
+          "name": "verbs",
+          "type": "List<VerbProperties>",
+          "modifiers": [
+            "private"
+          ],
+          "line": 232,
+          "default": "null"
+        },
+        {
+          "name": "tools",
+          "type": "List<Tool>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 235
+        },
+        {
+          "name": "equippedAngleOffset",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 236
+        },
+        {
+          "name": "equippedDistanceOffset",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 239
+        },
+        {
+          "name": "equipmentType",
+          "type": "EquipmentType",
+          "modifiers": [
+            "public"
+          ],
+          "line": 240,
+          "default": "EquipmentType.None"
+        },
+        {
+          "name": "techLevel",
+          "type": "TechLevel",
+          "modifiers": [
+            "public"
+          ],
+          "line": 241,
+          "default": "TechLevel.Undefined"
+        },
+        {
+          "name": "weaponClasses",
+          "type": "List<WeaponClassDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 242
+        },
+        {
+          "name": "violentTechHediff",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 245
+        },
+        {
+          "name": "destroyOnDrop",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 246
+        },
+        {
+          "name": "equippedStatOffsets",
+          "type": "List<StatModifier>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 247
+        },
+        {
+          "name": "meleeHitSound",
+          "type": "SoundDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 248
+        },
+        {
+          "name": "recoilPower",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 249,
+          "default": "1f"
+        },
+        {
+          "name": "recoilRelaxation",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 250,
+          "default": "10f"
+        },
+        {
+          "name": "rotateInShelves",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 251,
+          "default": "true"
+        },
+        {
+          "name": "mergeVerbGizmos",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 252,
+          "default": "true"
+        },
+        {
+          "name": "entityDefToBuild",
+          "type": "BuildableDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 253
+        },
+        {
+          "name": "projectileWhenLoaded",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 256
+        },
+        {
+          "name": "ideoBuildingNamerBase",
+          "type": "RulePackDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 259
+        },
+        {
+          "name": "entityCodexEntry",
+          "type": "EntityCodexEntryDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 262
+        },
+        {
+          "name": "ingestible",
+          "type": "IngestibleProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 265
+        },
+        {
+          "name": "filth",
+          "type": "FilthProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 268
+        },
+        {
+          "name": "gas",
+          "type": "GasProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 269
+        },
+        {
+          "name": "building",
+          "type": "BuildingProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 270
+        },
+        {
+          "name": "race",
+          "type": "RaceProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 271
+        },
+        {
+          "name": "apparel",
+          "type": "ApparelProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 272
+        },
+        {
+          "name": "mote",
+          "type": "MoteProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 273
+        },
+        {
+          "name": "plant",
+          "type": "PlantProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 274
+        },
+        {
+          "name": "projectile",
+          "type": "ProjectileProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 275
+        },
+        {
+          "name": "stuffProps",
+          "type": "StuffProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 276
+        },
+        {
+          "name": "skyfaller",
+          "type": "SkyfallerProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 277
+        },
+        {
+          "name": "pawnFlyer",
+          "type": "PawnFlyerProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 278
+        },
+        {
+          "name": "ritualFocus",
+          "type": "RitualFocusProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 279
+        },
+        {
+          "name": "ingredient",
+          "type": "IngredientProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 280
+        },
+        {
+          "name": "portal",
+          "type": "MapPortalProperties",
+          "modifiers": [
+            "public"
+          ],
+          "line": 281
+        },
+        {
+          "name": "canBeUsedUnderRoof",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 282,
+          "default": "true"
+        },
+        {
+          "name": "EverHaulable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 303,
+          "default": "> alwaysHaulable || designateHaulable"
+        },
+        {
+          "name": "EverPollutable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 307,
+          "default": "> !building.isNaturalRock"
+        },
+        {
+          "name": "VolumePerUnit",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 308,
+          "default": "> !smallVolume ? 1 : SmallVolumePerUnit"
+        },
+        {
+          "name": "Size",
+          "type": "IntVec2",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 309,
+          "default": "> size"
+        },
+        {
+          "name": "DiscardOnDestroyed",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 310,
+          "default": "> race == null"
+        },
+        {
+          "name": "BaseMaxHitPoints",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 311,
+          "default": "> Mathf.RoundToInt(this.GetStatValueAbstract( StatDefOf.MaxHitPoints ))"
+        },
+        {
+          "name": "BaseFlammability",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 312,
+          "default": "> this.GetStatValueAbstract( StatDefOf.Flammability )"
+        },
+        {
+          "name": "BaseMass",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 318,
+          "default": "> this.GetStatValueAbstract( StatDefOf.Mass )"
+        },
+        {
+          "name": "Minifiable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 360,
+          "default": "> minifiedDef != null"
+        },
+        {
+          "name": "HasThingIDNumber",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 361,
+          "default": "> category != ThingCategory.Mote"
+        },
+        {
+          "name": "allRecipesCached",
+          "type": "List<RecipeDef>",
+          "modifiers": [
+            "private"
+          ],
+          "line": 362,
+          "default": "null"
+        },
+        {
+          "name": "CoexistsWithFloors",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 407,
+          "default": "> !neverOverlapFloors && !coversFloor"
+        },
+        {
+          "name": "MakeFog",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 420,
+          "default": "> Fillage == FillCategory.Full"
+        },
+        {
+          "name": "EmptyVerbPropertiesList",
+          "type": "List<VerbProperties>",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 454,
+          "default": "new List<VerbProperties>()"
+        },
+        {
+          "name": "Claimable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 480,
+          "default": "> building != null && building.claimable && !building.isNaturalRock"
+        },
+        {
+          "name": "MedicineTendXpGainFactor",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 491,
+          "default": "> Mathf.Clamp( this.GetStatValueAbstract(StatDefOf.MedicalPotency)*0.7f, SkillTuning.XpPerTendFactor_NoMedicine, 1.0f )"
+        },
+        {
+          "name": "HasSingleOrMultipleInteractionCells",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 634,
+          "default": "> hasInteractionCell || !multipleInteractionCellOffsets.NullOrEmpty()"
+        },
+        {
+          "name": "IsApparel",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 636,
+          "default": "> apparel != null"
+        },
+        {
+          "name": "IsBed",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 639,
+          "default": "> typeof(Building_Bed).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsWall",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 640,
+          "default": "> building != null && building.isWall"
+        },
+        {
+          "name": "IsCorpse",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 641,
+          "default": "> typeof(Corpse).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsFrame",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 642,
+          "default": "> isFrameInt"
+        },
+        {
+          "name": "IsBlueprint",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 643,
+          "default": "> entityDefToBuild != null && category == ThingCategory.Ethereal"
+        },
+        {
+          "name": "IsStuff",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 644,
+          "default": "> stuffProps != null"
+        },
+        {
+          "name": "IsMedicine",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 645,
+          "default": "> statBases.StatListContains(StatDefOf.MedicalPotency)"
+        },
+        {
+          "name": "IsDoor",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 646,
+          "default": "> typeof(Building_Door).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsFence",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 647,
+          "default": "> building != null && building.isFence"
+        },
+        {
+          "name": "IsFilth",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 648,
+          "default": "> filth != null"
+        },
+        {
+          "name": "IsIngestible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 649,
+          "default": "> ingestible != null"
+        },
+        {
+          "name": "IsNutritionGivingIngestible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 650,
+          "default": "> IsIngestible && ingestible.CachedNutrition > 0"
+        },
+        {
+          "name": "IsNutritionGivingIngestibleForHumanlikeBabies",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 651,
+          "default": "> IsNutritionGivingIngestible && ingestible.HumanEdible && ingestible.babiesCanIngest"
+        },
+        {
+          "name": "IsWeapon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 652,
+          "default": "> category == ThingCategory.Item && (!verbs.NullOrEmpty() || !tools.NullOrEmpty()) && !IsApparel"
+        },
+        {
+          "name": "IsCommsConsole",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 653,
+          "default": "> typeof(Building_CommsConsole).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsOrbitalTradeBeacon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 654,
+          "default": "> typeof(Building_OrbitalTradeBeacon).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsFoodDispenser",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 655,
+          "default": "> typeof(Building_NutrientPasteDispenser).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsDrug",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 656,
+          "default": "> ingestible != null && ingestible.drugCategory != DrugCategory.None"
+        },
+        {
+          "name": "IsPleasureDrug",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 657,
+          "default": "> IsDrug && ingestible.joy > 0"
+        },
+        {
+          "name": "IsNonMedicalDrug",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 658,
+          "default": "> IsDrug && ingestible.drugCategory != DrugCategory.Medical"
+        },
+        {
+          "name": "IsTable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 659,
+          "default": "> surfaceType == SurfaceType.Eat && HasComp(typeof(CompGatherSpot))"
+        },
+        {
+          "name": "IsWorkTable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 660,
+          "default": "> typeof(Building_WorkTable).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsShell",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 661,
+          "default": "> projectileWhenLoaded != null"
+        },
+        {
+          "name": "IsArt",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 662,
+          "default": "> IsWithinCategory(ThingCategoryDefOf.BuildingsArt)"
+        },
+        {
+          "name": "IsSmoothable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 663,
+          "default": "> building?.smoothedThing != null"
+        },
+        {
+          "name": "IsSmoothed",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 664,
+          "default": "> building?.unsmoothedThing != null"
+        },
+        {
+          "name": "IsMetal",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 665,
+          "default": "> stuffProps != null && stuffProps.categories.Contains(StuffCategoryDefOf.Metallic)"
+        },
+        {
+          "name": "IsCryptosleepCasket",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 666,
+          "default": "> typeof(Building_CryptosleepCasket).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsGibbetCage",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 667,
+          "default": "> typeof(Building_GibbetCage).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsMechGestator",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 668,
+          "default": "> typeof(Building_MechGestator).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsMechRecharger",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 669,
+          "default": "> typeof(Building_MechCharger).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsMeleeWeapon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 733,
+          "default": "> IsWeapon && !IsRangedWeapon"
+        },
+        {
+          "name": "IsShieldThatBlocksRanged",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 753,
+          "default": "> HasComp(typeof(CompShield)) && GetCompProperties<CompProperties_Shield>().blocksRangedWeapons"
+        },
+        {
+          "name": "IsFungus",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 812,
+          "default": "> ingestible != null && ingestible.foodType.HasFlag(FoodTypeFlags.Fungus)"
+        },
+        {
+          "name": "IsAnimalProduct",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 813,
+          "default": "> ingestible != null && ingestible.foodType.HasFlag(FoodTypeFlags.AnimalProduct)"
+        },
+        {
+          "name": "IsProcessedFood",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 814,
+          "default": "> ingestible != null && ingestible.foodType.HasFlag(FoodTypeFlags.Processed)"
+        },
+        {
+          "name": "CanAffectLinker",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 815,
+          "default": "> graphicData != null && graphicData.Linked || IsDoor"
+        },
+        {
+          "name": "IsNonDeconstructibleAttackableBuilding",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 816,
+          "default": "> IsBuildingArtificial && !building.IsDeconstructible && destroyable && !mineable && building.isTargetable && building.draftAttackNonDeconstructable"
+        },
+        {
+          "name": "IsPlant",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 817,
+          "default": "> typeof(Plant).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsDeadPlant",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 818,
+          "default": "> typeof(DeadPlant).IsAssignableFrom(thingClass)"
+        },
+        {
+          "name": "IsStudiable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 819,
+          "default": "> HasAssignableCompFrom(typeof(CompStudiable))"
+        },
+        {
+          "name": "concreteExamplesInt",
+          "type": "Dictionary<ThingDef, Thing>",
+          "modifiers": [
+            "private"
+          ],
+          "line": 898
+        }
+      ],
+      "properties": [
+        {
+          "name": "EverHaulable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 303
+        },
+        {
+          "name": "EverPollutable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 307
+        },
+        {
+          "name": "VolumePerUnit",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 308
+        },
+        {
+          "name": "Size",
+          "type": "IntVec2",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 309
+        },
+        {
+          "name": "DiscardOnDestroyed",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 310
+        },
+        {
+          "name": "BaseMaxHitPoints",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 311
+        },
+        {
+          "name": "BaseFlammability",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 312
+        },
+        {
+          "name": "BaseMarketValue",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 313
+        },
+        {
+          "name": "BaseMass",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 318
+        },
+        {
+          "name": "ArchonexusMaxAllowedCount",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 319
+        },
+        {
+          "name": "PlayerAcquirable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 332
+        },
+        {
+          "name": "EverTransmitsPower",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 348
+        },
+        {
+          "name": "Minifiable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 360
+        },
+        {
+          "name": "HasThingIDNumber",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 361
+        },
+        {
+          "name": "AllRecipes",
+          "type": "List<RecipeDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 363
+        },
+        {
+          "name": "ConnectToPower",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 389
+        },
+        {
+          "name": "CoexistsWithFloors",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 407
+        },
+        {
+          "name": "Fillage",
+          "type": "FillCategory",
+          "modifiers": [
+            "public"
+          ],
+          "line": 408
+        },
+        {
+          "name": "MakeFog",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 420
+        },
+        {
+          "name": "CanOverlapZones",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 421
+        },
+        {
+          "name": "CountAsResource",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 453
+        },
+        {
+          "name": "Verbs",
+          "type": "List<VerbProperties>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 455
+        },
+        {
+          "name": "CanHaveFaction",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 464
+        },
+        {
+          "name": "Claimable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 480
+        },
+        {
+          "name": "FirstThingCategory",
+          "type": "ThingCategoryDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 481
+        },
+        {
+          "name": "MedicineTendXpGainFactor",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 491
+        },
+        {
+          "name": "CanEverDeteriorate",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 492
+        },
+        {
+          "name": "CanInteractThroughCorners",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 502
+        },
+        {
+          "name": "AffectsRegions",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 526
+        },
+        {
+          "name": "AffectsReachability",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 537
+        },
+        {
+          "name": "DescriptionDetailed",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 560
+        },
+        {
+          "name": "CanBenefitFromCover",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 597
+        },
+        {
+          "name": "PotentiallySmeltable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 610
+        },
+        {
+          "name": "HasSingleOrMultipleInteractionCells",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 634
+        },
+        {
+          "name": "IsApparel",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 636
+        },
+        {
+          "name": "IsBed",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 639
+        },
+        {
+          "name": "IsWall",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 640
+        },
+        {
+          "name": "IsCorpse",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 641
+        },
+        {
+          "name": "IsFrame",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 642
+        },
+        {
+          "name": "IsBlueprint",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 643
+        },
+        {
+          "name": "IsStuff",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 644
+        },
+        {
+          "name": "IsMedicine",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 645
+        },
+        {
+          "name": "IsDoor",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 646
+        },
+        {
+          "name": "IsFence",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 647
+        },
+        {
+          "name": "IsFilth",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 648
+        },
+        {
+          "name": "IsIngestible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 649
+        },
+        {
+          "name": "IsNutritionGivingIngestible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 650
+        },
+        {
+          "name": "IsNutritionGivingIngestibleForHumanlikeBabies",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 651
+        },
+        {
+          "name": "IsWeapon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 652
+        },
+        {
+          "name": "IsCommsConsole",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 653
+        },
+        {
+          "name": "IsOrbitalTradeBeacon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 654
+        },
+        {
+          "name": "IsFoodDispenser",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 655
+        },
+        {
+          "name": "IsDrug",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 656
+        },
+        {
+          "name": "IsPleasureDrug",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 657
+        },
+        {
+          "name": "IsNonMedicalDrug",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 658
+        },
+        {
+          "name": "IsTable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 659
+        },
+        {
+          "name": "IsWorkTable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 660
+        },
+        {
+          "name": "IsShell",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 661
+        },
+        {
+          "name": "IsArt",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 662
+        },
+        {
+          "name": "IsSmoothable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 663
+        },
+        {
+          "name": "IsSmoothed",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 664
+        },
+        {
+          "name": "IsMetal",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 665
+        },
+        {
+          "name": "IsCryptosleepCasket",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 666
+        },
+        {
+          "name": "IsGibbetCage",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 667
+        },
+        {
+          "name": "IsMechGestator",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 668
+        },
+        {
+          "name": "IsMechRecharger",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 669
+        },
+        {
+          "name": "IsAddictiveDrug",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 670
+        },
+        {
+          "name": "IsMeat",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 678
+        },
+        {
+          "name": "IsEgg",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 687
+        },
+        {
+          "name": "IsLeather",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 696
+        },
+        {
+          "name": "IsWool",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 705
+        },
+        {
+          "name": "IsRangedWeapon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 714
+        },
+        {
+          "name": "IsMeleeWeapon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 733
+        },
+        {
+          "name": "IsWeaponUsingProjectiles",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 734
+        },
+        {
+          "name": "IsShieldThatBlocksRanged",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 753
+        },
+        {
+          "name": "IsBuildingArtificial",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 754
+        },
+        {
+          "name": "IsNonResourceNaturalRock",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 763
+        },
+        {
+          "name": "HasSunShadows",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 774
+        },
+        {
+          "name": "IsNaturalOrgan",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 785
+        },
+        {
+          "name": "IsFungus",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 812
+        },
+        {
+          "name": "IsAnimalProduct",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 813
+        },
+        {
+          "name": "IsProcessedFood",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 814
+        },
+        {
+          "name": "CanAffectLinker",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 815
+        },
+        {
+          "name": "IsNonDeconstructibleAttackableBuilding",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 816
+        },
+        {
+          "name": "IsPlant",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 817
+        },
+        {
+          "name": "IsDeadPlant",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 818
+        },
+        {
+          "name": "IsStudiable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 819
+        },
+        {
+          "name": "RelevantStyleCategories",
+          "type": "List<StyleCategoryDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 820
+        },
+        {
+          "name": "LabelAsStuff",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 1465
+        }
+      ],
+      "methods": [
+        {
+          "name": "BlocksPlanting",
+          "returnType": "bool",
+          "params": "bool canWipePlants = false",
+          "modifiers": [
+            "public"
+          ],
+          "line": 847
+        },
+        {
+          "name": "CanSpawnAt",
+          "returnType": "bool",
+          "params": "IntVec3 pos, Rot4 rot, Map map",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 876
+        },
+        {
+          "name": "EverStorable",
+          "returnType": "bool",
+          "params": "bool willMinifyIfPossible",
+          "modifiers": [
+            "public"
+          ],
+          "line": 878
+        },
+        {
+          "name": "GetConcreteExample",
+          "returnType": "Thing",
+          "params": "ThingDef stuff = null",
+          "modifiers": [
+            "public"
+          ],
+          "line": 900
+        },
+        {
+          "name": "CompDefFor<T>",
+          "returnType": "CompProperties",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 918
+        },
+        {
+          "name": "CompDefForAssignableFrom<T>",
+          "returnType": "CompProperties",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 931
+        },
+        {
+          "name": "HasComp",
+          "returnType": "bool",
+          "params": "Type compType",
+          "modifiers": [
+            "public"
+          ],
+          "line": 942
+        },
+        {
+          "name": "HasComp<T>",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 952
+        },
+        {
+          "name": "HasAssignableCompFrom",
+          "returnType": "bool",
+          "params": "Type compType",
+          "modifiers": [
+            "public"
+          ],
+          "line": 967
+        },
+        {
+          "name": "GetCompProperties<T>",
+          "returnType": "T",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 977
+        },
+        {
+          "name": "PostLoad",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 988
+        },
+        {
+          "name": "ResolveIcon",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 1052
+        },
+        {
+          "name": "ResolveReferences",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 1109
+        },
+        {
+          "name": "ConfigErrors",
+          "returnType": "IEnumerable<string>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 1162
+        },
+        {
+          "name": "Named",
+          "returnType": "ThingDef",
+          "params": "string defName",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 1460
+        },
+        {
+          "name": "IsWithinCategory",
+          "returnType": "bool",
+          "params": "ThingCategoryDef category",
+          "modifiers": [
+            "public"
+          ],
+          "line": 1482
+        },
+        {
+          "name": "Notify_UnlockedByResearch",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 1502
+        },
+        {
+          "name": "SpecialDisplayStats",
+          "returnType": "IEnumerable<StatDrawEntry>",
+          "params": "StatRequest req",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 1513
+        }
+      ],
+      "defOfReferences": {
+        "BodyDefOf": [
+          "Human"
+        ],
+        "ShaderTypeDefOf": [
+          "Cutout"
+        ],
+        "SkillDefOf": [
+          "Artistic",
+          "Construction"
+        ],
+        "SoundDefOf": [
+          "BulletImpact_Ground",
+          "Standard_Drop",
+          "Standard_Pickup"
+        ],
+        "StatCategoryDefOf": [
+          "Apparel",
+          "Basics",
+          "BasicsImportant",
+          "BasicsPawn",
+          "Building",
+          "EquippedStatOffsets",
+          "PawnCombat",
+          "Weapon_Ranged"
+        ],
+        "StatDefOf": [
+          "Beauty",
+          "BeautyOutdoors",
+          "BedRestEffectiveness",
+          "DeteriorationRate",
+          "Flammability",
+          "MarketValue",
+          "Mass",
+          "MaxHitPoints",
+          "MedicalPotency",
+          "Nutrition",
+          "RangedWeapon_RangeMultiplier",
+          "RangedWeapon_WarmupMultiplier",
+          "Wildness"
+        ],
+        "StuffCategoryDefOf": [
+          "Metallic"
+        ],
+        "ThingCategoryDefOf": [
+          "BuildingsArt",
+          "EggsFertilized",
+          "EggsUnfertilized",
+          "Leathers",
+          "MeatRaw",
+          "Wools"
+        ],
+        "ThingDefOf": [
+          "ReinforcedBarrel",
+          "Steel"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/Defs/DefTypes/ThingDef.cs"
+    },
+    {
+      "file": "Verse/Defs/DefTypes/WeatherDef.cs",
+      "bytes": 3082,
+      "lines": 94,
+      "sha256": "733983849c8f1e43795eb5280c2d6a0f887491e07245e5caee561d12b6c5fc88",
+      "namespaces": [
+        "Verse"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "Verse.Sound",
+        "UnityEngine",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "enum",
+          "name": "Favorability",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "byte"
+          ],
+          "line": 10
+        },
+        {
+          "kind": "class",
+          "name": "WeatherDef",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Def"
+          ],
+          "line": 19
+        }
+      ],
+      "enums": [
+        {
+          "name": "Favorability",
+          "underlyingType": "byte",
+          "members": [
+            {
+              "name": "VeryBad"
+            },
+            {
+              "name": "Bad"
+            },
+            {
+              "name": "Neutral"
+            },
+            {
+              "name": "Good"
+            },
+            {
+              "name": "VeryGood"
+            }
+          ],
+          "line": 11
+        }
+      ],
+      "constants": [],
+      "fields": [
+        {
+          "name": "durationRange",
+          "type": "IntRange",
+          "modifiers": [
+            "public"
+          ],
+          "line": 22,
+          "default": "new IntRange(16000, 160000)"
+        },
+        {
+          "name": "repeatable",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 24,
+          "default": "false"
+        },
+        {
+          "name": "isBad",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 25,
+          "default": "false"
+        },
+        {
+          "name": "canOccurAsRandomForcedEvent",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 26,
+          "default": "true"
+        },
+        {
+          "name": "favorability",
+          "type": "Favorability",
+          "modifiers": [
+            "public"
+          ],
+          "line": 27,
+          "default": "Favorability.Neutral"
+        },
+        {
+          "name": "temperatureRange",
+          "type": "FloatRange",
+          "modifiers": [
+            "public"
+          ],
+          "line": 28,
+          "default": "new FloatRange(-999f, 999f)"
+        },
+        {
+          "name": "commonalityRainfallFactor",
+          "type": "SimpleCurve",
+          "modifiers": [
+            "public"
+          ],
+          "line": 29,
+          "default": "null"
+        },
+        {
+          "name": "transitionTicksOverride",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 30,
+          "default": "int.MaxValue"
+        },
+        {
+          "name": "minMonolithLevel",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 31
+        },
+        {
+          "name": "canOccurInAmbientHorror",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 32
+        },
+        {
+          "name": "letterDef",
+          "type": "LetterDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 37
+        },
+        {
+          "name": "rainRate",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 38,
+          "default": "0"
+        },
+        {
+          "name": "snowRate",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 41,
+          "default": "0"
+        },
+        {
+          "name": "sandRate",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42,
+          "default": "0"
+        },
+        {
+          "name": "windSpeedFactor",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 43,
+          "default": "1"
+        },
+        {
+          "name": "windSpeedOffset",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 44,
+          "default": "0f"
+        },
+        {
+          "name": "moveSpeedMultiplier",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45,
+          "default": "1f"
+        },
+        {
+          "name": "accuracyMultiplier",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 46,
+          "default": "1f"
+        },
+        {
+          "name": "maxRangeCap",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 47,
+          "default": "-1f"
+        },
+        {
+          "name": "perceivePriority",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 48
+        },
+        {
+          "name": "doToxicBuildup",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 49,
+          "default": "false"
+        },
+        {
+          "name": "weatherThought",
+          "type": "ThoughtDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 50
+        },
+        {
+          "name": "maxGlow",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 51,
+          "default": "1f"
+        },
+        {
+          "name": "preventSkygaze",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 52,
+          "default": "false"
+        },
+        {
+          "name": "preventsShuttleLaunch",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 53,
+          "default": "false"
+        },
+        {
+          "name": "ambientSounds",
+          "type": "List<SoundDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 54,
+          "default": "new List<SoundDef>()"
+        },
+        {
+          "name": "eventMakers",
+          "type": "List<WeatherEventMaker>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 57,
+          "default": "new List<WeatherEventMaker>()"
+        },
+        {
+          "name": "overlayClasses",
+          "type": "List<Type>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 58,
+          "default": "new List<Type>()"
+        },
+        {
+          "name": "skyColorsNightMid",
+          "type": "SkyColorSet",
+          "modifiers": [
+            "public"
+          ],
+          "line": 59
+        },
+        {
+          "name": "skyColorsNightEdge",
+          "type": "SkyColorSet",
+          "modifiers": [
+            "public"
+          ],
+          "line": 62
+        },
+        {
+          "name": "skyColorsDay",
+          "type": "SkyColorSet",
+          "modifiers": [
+            "public"
+          ],
+          "line": 63
+        },
+        {
+          "name": "skyColorsDusk",
+          "type": "SkyColorSet",
+          "modifiers": [
+            "public"
+          ],
+          "line": 64
+        },
+        {
+          "name": "workerClass",
+          "type": "Type",
+          "modifiers": [
+            "public"
+          ],
+          "line": 65,
+          "default": "typeof(WeatherWorker)"
+        }
+      ],
+      "properties": [
+        {
+          "name": "Worker",
+          "type": "WeatherWorker",
+          "modifiers": [
+            "public"
+          ],
+          "line": 69
+        }
+      ],
+      "methods": [
+        {
+          "name": "ConfigErrors",
+          "returnType": "IEnumerable<string>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 80
+        },
+        {
+          "name": "Named",
+          "returnType": "WeatherDef",
+          "params": "string defName",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 86
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/Defs/DefTypes/WeatherDef.cs"
+    },
+    {
+      "file": "Verse/Thing/Building/Building.cs",
+      "bytes": 23023,
+      "lines": 663,
+      "sha256": "1d2d3c650860756053389bca9c5fe88f6c53e691e605dd1610b8bfc6f592db25",
+      "namespaces": [
+        "Verse"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "System.Linq",
+        "Verse.Sound",
+        "UnityEngine",
+        "RimWorld",
+        "Verse.AI.Group",
+        "System.Text",
+        "RimWorld.Planet"
+      ],
+      "types": [
+        {
+          "kind": "enum",
+          "name": "BuildingSizeCategory",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 12
+        },
+        {
+          "kind": "class",
+          "name": "Building",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingWithComps"
+          ],
+          "line": 20
+        }
+      ],
+      "enums": [
+        {
+          "name": "BuildingSizeCategory",
+          "underlyingType": null,
+          "members": [
+            {
+              "name": "None"
+            },
+            {
+              "name": "Small"
+            },
+            {
+              "name": "Medium"
+            },
+            {
+              "name": "Large"
+            }
+          ],
+          "line": 13
+        }
+      ],
+      "constants": [
+        {
+          "name": "ShakeAmountPerAreaCurve",
+          "type": "SimpleCurve",
+          "modifiers": [
+            "private",
+            "static",
+            "readonly"
+          ],
+          "line": 28,
+          "default": "new SimpleCurve() { new CurvePoint(1f, 0.07f), new CurvePoint(2f, 0.07f), new CurvePoint(4f, 0.1f), new CurvePoint(9f, 0.2f), new CurvePoint(16f, 0.5f) }"
+        },
+        {
+          "name": "ChanceToGeneratePaintedFromTrader",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 38,
+          "default": "0.1f"
+        },
+        {
+          "name": "BuildingMinTickRate",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 40,
+          "default": "6"
+        },
+        {
+          "name": "SizeSmall",
+          "type": "int",
+          "modifiers": [
+            "const"
+          ],
+          "line": 571,
+          "default": "1"
+        },
+        {
+          "name": "SizeMedium",
+          "type": "int",
+          "modifiers": [
+            "const"
+          ],
+          "line": 572,
+          "default": "4"
+        }
+      ],
+      "fields": [
+        {
+          "name": "paintColorDef",
+          "type": "ColorDef",
+          "modifiers": [
+            "private"
+          ],
+          "line": 23
+        },
+        {
+          "name": "canChangeTerrainOnDestroyed",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 25,
+          "default": "true"
+        },
+        {
+          "name": "PowerComp",
+          "type": "CompPower",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42,
+          "default": "> GetComp<CompPower>()"
+        },
+        {
+          "name": "PaintColorDef",
+          "type": "ColorDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45,
+          "default": "> paintColorDef"
+        },
+        {
+          "name": "MaxItemsInCell",
+          "type": "virtual int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 78,
+          "default": "> def.building.maxItemsInCell"
+        },
+        {
+          "name": "IsClearableFreeBuilding",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 80,
+          "default": "> def.useHitPoints == false && def.scatterableOnMapGen == false && def.passability == Traversability.Standable && this.GetStatValue(StatDefOf.WorkToBuild) == 0f"
+        },
+        {
+          "name": "ExchangeVacuum",
+          "type": "virtual bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 97,
+          "default": "> !IsAirtight || def.building.alwaysExchangeVacuum"
+        },
+        {
+          "name": "MinTickIntervalRate",
+          "type": "int",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 99,
+          "default": "> BuildingMinTickRate"
+        }
+      ],
+      "properties": [
+        {
+          "name": "PowerComp",
+          "type": "CompPower",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42
+        },
+        {
+          "name": "PaintColorDef",
+          "type": "ColorDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45
+        },
+        {
+          "name": "DrawColor",
+          "type": "Color",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 46
+        },
+        {
+          "name": "TransmitsPowerNow",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 55
+        },
+        {
+          "name": "HitPoints",
+          "type": "int",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 65
+        },
+        {
+          "name": "MaxItemsInCell",
+          "type": "int",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 78
+        },
+        {
+          "name": "IsClearableFreeBuilding",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 80
+        },
+        {
+          "name": "IsAirtight",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 83
+        },
+        {
+          "name": "ExchangeVacuum",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 97
+        },
+        {
+          "name": "MinTickIntervalRate",
+          "type": "int",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 99
+        }
+      ],
+      "methods": [
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 101
+        },
+        {
+          "name": "SpawnSetup",
+          "returnType": "void",
+          "params": "Map map, bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 109
+        },
+        {
+          "name": "DeSpawn",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 174
+        },
+        {
+          "name": "Destroy",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 308
+        },
+        {
+          "name": "SetFaction",
+          "returnType": "void",
+          "params": "Faction newFaction, Pawn recruiter = null",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 345
+        },
+        {
+          "name": "PreApplyDamage",
+          "returnType": "void",
+          "params": "ref DamageInfo dinfo, out bool absorbed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 369
+        },
+        {
+          "name": "PostApplyDamage",
+          "returnType": "void",
+          "params": "DamageInfo dinfo, float totalDamageDealt",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 396
+        },
+        {
+          "name": "DrawExtraSelectionOverlays",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 404
+        },
+        {
+          "name": "GetGizmos",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 414
+        },
+        {
+          "name": "SpecialDisplayStats",
+          "returnType": "IEnumerable<StatDrawEntry>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 463
+        },
+        {
+          "name": "ClaimableBy",
+          "returnType": "AcceptanceReport",
+          "params": "Faction by",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 474
+        },
+        {
+          "name": "DeconstructibleBy",
+          "returnType": "AcceptanceReport",
+          "params": "Faction faction",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 496
+        },
+        {
+          "name": "PathWalkCostFor",
+          "returnType": "ushort",
+          "params": "Pawn p",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 519
+        },
+        {
+          "name": "IsDangerousFor",
+          "returnType": "bool",
+          "params": "Pawn p",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 524
+        },
+        {
+          "name": "IsWorking",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 529
+        },
+        {
+          "name": "DoDestroyEffects",
+          "returnType": "void",
+          "params": "Map map",
+          "modifiers": [
+            "private"
+          ],
+          "line": 531
+        },
+        {
+          "name": "GetDestroySound",
+          "returnType": "SoundDef",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 568
+        },
+        {
+          "name": "PostGeneratedForTrader",
+          "returnType": "void",
+          "params": "TraderKindDef trader, PlanetTile forTile, Faction forFaction",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 614
+        },
+        {
+          "name": "GetInspectStringLowPriority",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 624
+        },
+        {
+          "name": "ChangePaint",
+          "returnType": "void",
+          "params": "ColorDef colorDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 639
+        },
+        {
+          "name": "SelectContainedItemGizmo",
+          "returnType": "Gizmo",
+          "params": "Thing container, Thing item",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 648
+        },
+        {
+          "name": "HaulToContainerDuration",
+          "returnType": "int",
+          "params": "Thing thing",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 656
+        }
+      ],
+      "defOfReferences": {
+        "MapMeshFlagDefOf": [
+          "Buildings",
+          "PowerGrid",
+          "Roofs",
+          "Sand",
+          "Snow",
+          "Terrain"
+        ],
+        "SoundDefOf": [
+          "Building_Deconstructed"
+        ],
+        "StatCategoryDefOf": [
+          "Building"
+        ],
+        "StatDefOf": [
+          "WorkToBuild"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/Thing/Building/Building.cs"
+    },
+    {
+      "file": "Verse/Thing/Corpse.cs",
+      "bytes": 17378,
+      "lines": 541,
+      "sha256": "f88a10d872132db89d67a62e220777cdc1c7aa0e6cfabc978c7527a4b6258464",
+      "namespaces": [
+        "Verse"
+      ],
+      "usings": [
+        "UnityEngine",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "RimWorld",
+        "Verse.AI.Group"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Corpse",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingWithComps",
+            "IThingHolder",
+            "IThingHolderTickable",
+            "IStrippable",
+            "IBillGiver",
+            "IObservedThoughtGiver"
+          ],
+          "line": 10
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "DontCauseObservedCorpseThoughtAfterRitualExecutionTicks",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 23,
+          "default": "1 * GenDate.TicksPerDay"
+        },
+        {
+          "name": "ExplodeFilthCountRange",
+          "type": "IntRange",
+          "modifiers": [
+            "private",
+            "static",
+            "readonly"
+          ],
+          "line": 26,
+          "default": "new IntRange(2, 5)"
+        }
+      ],
+      "fields": [
+        {
+          "name": "innerContainer",
+          "type": "ThingOwner<Pawn>",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 13
+        },
+        {
+          "name": "timeOfDeath",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 15,
+          "default": "-1"
+        },
+        {
+          "name": "vanishAfterTimestamp",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 18,
+          "default": "-1"
+        },
+        {
+          "name": "operationsBillStack",
+          "type": "BillStack",
+          "modifiers": [
+            "private"
+          ],
+          "line": 19,
+          "default": "null"
+        },
+        {
+          "name": "everBuriedInSarcophagus",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 20
+        },
+        {
+          "name": "BillStack",
+          "type": "BillStack",
+          "modifiers": [
+            "public"
+          ],
+          "line": 125,
+          "default": "> operationsBillStack"
+        },
+        {
+          "name": "ShouldTickContents",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 127,
+          "default": "> false"
+        }
+      ],
+      "properties": [
+        {
+          "name": "InnerPawn",
+          "type": "Pawn",
+          "modifiers": [
+            "public"
+          ],
+          "line": 27
+        },
+        {
+          "name": "Age",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 48
+        },
+        {
+          "name": "LabelNoCount",
+          "type": "string",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 53
+        },
+        {
+          "name": "IngestibleNow",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 71
+        },
+        {
+          "name": "CurRotDrawMode",
+          "type": "RotDrawMode",
+          "modifiers": [
+            "public"
+          ],
+          "line": 93
+        },
+        {
+          "name": "ShouldVanish",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 113
+        },
+        {
+          "name": "BillStack",
+          "type": "BillStack",
+          "modifiers": [
+            "public"
+          ],
+          "line": 125
+        },
+        {
+          "name": "IngredientStackCells",
+          "type": "IEnumerable <IntVec3>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 126
+        },
+        {
+          "name": "ShouldTickContents",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 127
+        },
+        {
+          "name": "Bugged",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 128
+        }
+      ],
+      "methods": [
+        {
+          "name": "CurrentlyUsableForBills",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 145
+        },
+        {
+          "name": "UsableForBillsAfterFueling",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 150
+        },
+        {
+          "name": "AnythingToStrip",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 155
+        },
+        {
+          "name": "GetDirectlyHeldThings",
+          "returnType": "ThingOwner",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 160
+        },
+        {
+          "name": "GetChildHolders",
+          "returnType": "void",
+          "params": "List<IThingHolder> outChildren",
+          "modifiers": [
+            "public"
+          ],
+          "line": 165
+        },
+        {
+          "name": "PostMake",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 170
+        },
+        {
+          "name": "SpawnSetup",
+          "returnType": "void",
+          "params": "Map map, bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 177
+        },
+        {
+          "name": "Kill",
+          "returnType": "void",
+          "params": "DamageInfo? dinfo = null, Hediff exactCulprit = null",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 198
+        },
+        {
+          "name": "DeSpawn",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 222
+        },
+        {
+          "name": "Destroy",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 230
+        },
+        {
+          "name": "PostCorpseDestroy",
+          "returnType": "void",
+          "params": "Pawn pawn, bool discarded = false",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 248
+        },
+        {
+          "name": "TickRare",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 268
+        },
+        {
+          "name": "TickRareInt",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 306
+        },
+        {
+          "name": "IngestedCalculateAmounts",
+          "returnType": "void",
+          "params": "Pawn ingester, float nutritionWanted, out int numTaken, out float nutritionIngested",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 325
+        },
+        {
+          "name": "ButcherProducts",
+          "returnType": "IEnumerable<Thing>",
+          "params": "Pawn butcher, float efficiency",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 362
+        },
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 381
+        },
+        {
+          "name": "Strip",
+          "returnType": "void",
+          "params": "bool notifyFaction = true",
+          "modifiers": [
+            "public"
+          ],
+          "line": 396
+        },
+        {
+          "name": "DynamicDrawPhaseAt",
+          "returnType": "void",
+          "params": "DrawPhase phase, Vector3 drawLoc, bool flip = false",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 401
+        },
+        {
+          "name": "GiveObservedThought",
+          "returnType": "Thought_Memory",
+          "params": "Pawn observer",
+          "modifiers": [
+            "public"
+          ],
+          "line": 408
+        },
+        {
+          "name": "GiveObservedHistoryEvent",
+          "returnType": "HistoryEventDef",
+          "params": "Pawn observer",
+          "modifiers": [
+            "public"
+          ],
+          "line": 410
+        },
+        {
+          "name": "GetInspectString",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 432
+        },
+        {
+          "name": "SpecialDisplayStats",
+          "returnType": "IEnumerable<StatDrawEntry>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 456
+        },
+        {
+          "name": "RotStageChanged",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 477
+        },
+        {
+          "name": "GetBestBodyPartToEat",
+          "returnType": "BodyPartRecord",
+          "params": "float nutritionWanted",
+          "modifiers": [
+            "public"
+          ],
+          "line": 485
+        },
+        {
+          "name": "NotifyColonistBar",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 497
+        },
+        {
+          "name": "Notify_BillDeleted",
+          "returnType": "void",
+          "params": "Bill bill",
+          "modifiers": [
+            "public"
+          ],
+          "line": 503
+        },
+        {
+          "name": "GetGizmos",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 507
+        }
+      ],
+      "defOfReferences": {
+        "DamageDefOf": [
+          "Bomb"
+        ],
+        "HediffDefOf": [
+          "Bite",
+          "MissingBodyPart"
+        ],
+        "HistoryEventDefOf": [
+          "ButcheredHuman",
+          "ObservedLayingCorpse",
+          "ObservedLayingRottingCorpse"
+        ],
+        "MessageTypeDefOf": [
+          "NegativeEvent"
+        ],
+        "StatCategoryDefOf": [
+          "Basics"
+        ],
+        "StatDefOf": [
+          "LeatherAmount",
+          "MeatAmount"
+        ],
+        "TaleDefOf": [
+          "ButcheredHumanlikeCorpse"
+        ],
+        "ThingDefOf": [
+          "Filth_CorpseBile",
+          "Filth_TwistedFlesh"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/Verse/Thing/Corpse.cs"
+    },
+    {
+      "file": "Verse/Thing/Projectile_Explosive.cs",
+      "bytes": 3584,
+      "lines": 97,
+      "sha256": "ced8c9953852733c679218cfea66a6dd6ac0086c3ac12be792bb290897635e0b",
+      "namespaces": [
+        "Verse"
+      ],
+      "usings": [
+        "UnityEngine",
+        "System.Collections",
+        "System.Collections.Generic",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Projectile_Explosive",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Projectile"
+          ],
+          "line": 7
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "ticksToDetonation",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 9,
+          "default": "0"
+        }
+      ],
+      "properties": [],
+      "methods": [
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 10
+        },
+        {
+          "name": "TickInterval",
+          "returnType": "void",
+          "params": "int delta",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 17
+        },
+        {
+          "name": "Impact",
+          "returnType": "void",
+          "params": "Thing hitThing, bool blockedByShield = false",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 31
+        },
+        {
+          "name": "Explode",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 46
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/Thing/Projectile_Explosive.cs"
+    },
+    {
+      "file": "Verse/ThingComps/CompLifespan.cs",
+      "bytes": 1535,
+      "lines": 62,
+      "sha256": "566e5d191d427184adef1a6a9570b8218c6dcd46713216808fd9ec0e68d74870",
+      "namespaces": [
+        "Verse"
+      ],
+      "usings": [
+        "UnityEngine",
+        "System.Collections",
+        "Verse",
+        "RimWorld"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "CompLifespan",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingComp"
+          ],
+          "line": 7
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "age",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 9,
+          "default": "-1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "Props",
+          "type": "CompProperties_Lifespan",
+          "modifiers": [
+            "public"
+          ],
+          "line": 10
+        }
+      ],
+      "methods": [
+        {
+          "name": "PostExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 12
+        },
+        {
+          "name": "CompTick",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 18
+        },
+        {
+          "name": "CompTickRare",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 25
+        },
+        {
+          "name": "CompInspectStringExtra",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 32
+        },
+        {
+          "name": "Expire",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 48
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/Verse/ThingComps/CompLifespan.cs"
+    }
+  ]
+}

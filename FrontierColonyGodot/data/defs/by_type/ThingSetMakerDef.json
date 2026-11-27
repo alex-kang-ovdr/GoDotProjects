@@ -1,0 +1,1158 @@
+{
+  "schema_version": 1,
+  "def_type": "ThingSetMakerDef",
+  "count": 17,
+  "defs": {
+    "DebugCaravanInventory": {
+      "defName": "DebugCaravanInventory",
+      "root": {
+        "_class": "ThingSetMaker_Sum",
+        "options": [
+          {
+            "chance": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Silver"
+                  ]
+                },
+                "countRange": {
+                  "min": 100,
+                  "max": 4000
+                }
+              }
+            }
+          },
+          {
+            "chance": 0.7,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_RandomGeneralGoods"
+            }
+          },
+          {
+            "chance": 0.7,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "Apparel"
+                  ],
+                  "thingSetMakerTagsToDisallow": [
+                    "RewardStandardHighFreq",
+                    "RewardStandardCore"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "chance": 0.7,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "ResourcesRaw"
+                  ],
+                  "thingSetMakerTagsToDisallow": [
+                    "RewardStandardHighFreq",
+                    "RewardStandardCore"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "chance": 0.6,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "Weapons"
+                  ],
+                  "disallowedThingDefs": [
+                    "WoodLog"
+                  ],
+                  "thingSetMakerTagsToDisallow": [
+                    "RewardStandardHighFreq",
+                    "RewardStandardCore"
+                  ]
+                },
+                "totalMarketValueRange": {
+                  "min": 1000,
+                  "max": 2000
+                }
+              }
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_Misc.xml"
+      }
+    },
+    "DebugQuestDropPodsContents": {
+      "defName": "DebugQuestDropPodsContents",
+      "root": {
+        "_class": "ThingSetMaker_Sum",
+        "options": [
+          {
+            "chance": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Silver"
+                  ]
+                },
+                "countRange": {
+                  "min": 100,
+                  "max": 4000
+                }
+              }
+            }
+          },
+          {
+            "chance": 0.7,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_RandomGeneralGoods"
+            }
+          },
+          {
+            "chance": 0.7,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "ResourcesRaw"
+                  ],
+                  "thingSetMakerTagsToDisallow": [
+                    "RewardStandardHighFreq",
+                    "RewardStandardCore"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "chance": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_RefugeePod"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_Misc.xml"
+      }
+    },
+    "MapGen_AncientComplexRoomLoot_Default": {
+      "defName": "MapGen_AncientComplexRoomLoot_Default",
+      "root": {
+        "_class": "ThingSetMaker_RandomOption",
+        "options": [
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "MealSurvivalPack"
+                  ]
+                },
+                "countRange": {
+                  "min": 2,
+                  "max": 6
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "MedicineIndustrial",
+                    "MedicineHerbal"
+                  ]
+                },
+                "countRange": {
+                  "min": 3,
+                  "max": 6
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Luciferium"
+                  ]
+                },
+                "countRange": {
+                  "min": 5,
+                  "max": 12
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Joywire"
+                  ]
+                },
+                "countRange": 1
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Silver"
+                  ]
+                },
+                "countRange": {
+                  "min": 30,
+                  "max": 100
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Chemfuel"
+                  ]
+                },
+                "countRange": {
+                  "min": 10,
+                  "max": 30
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Uranium"
+                  ]
+                },
+                "countRange": {
+                  "min": 30,
+                  "max": 50
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Plasteel",
+                    "Hyperweave"
+                  ]
+                },
+                "countRange": {
+                  "min": 10,
+                  "max": 20
+                }
+              }
+            }
+          },
+          {
+            "weight": 0.15,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "ComponentSpacer"
+                  ]
+                },
+                "countRange": {
+                  "min": 1,
+                  "max": 3
+                }
+              }
+            }
+          },
+          {
+            "weight": 0.15,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "MedicineUltratech"
+                  ]
+                },
+                "countRange": {
+                  "min": 1,
+                  "max": 3
+                }
+              }
+            }
+          },
+          {
+            "weight": 0.05,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_Techprints",
+              "weightAccordingToPlayerNeeds": false,
+              "fixedParams": {
+                "countRange": 1
+              }
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_MapGen.xml"
+      }
+    },
+    "MapGen_AncientPodContents": {
+      "defName": "MapGen_AncientPodContents",
+      "root": {
+        "_class": "ThingSetMaker_MapGen_AncientPodContents"
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_MapGen.xml"
+      }
+    },
+    "MapGen_AncientTempleContents": {
+      "defName": "MapGen_AncientTempleContents",
+      "root": {
+        "_class": "ThingSetMaker_Sum",
+        "options": [
+          {
+            "chance": 0.7,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_Count",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "Artifacts"
+                  ]
+                },
+                "countRange": {
+                  "min": 1,
+                  "max": 2
+                }
+              }
+            }
+          },
+          {
+            "chance": 0.5,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_Count",
+              "fixedParams": {
+                "qualityGenerator": "Reward",
+                "filter": {
+                  "thingDefs": [
+                    "Apparel_PowerArmor",
+                    "Apparel_PowerArmorHelmet",
+                    "Gun_ChargeRifle",
+                    "Gun_ChargeLance",
+                    "Gun_AssaultRifle",
+                    "TechprofSubpersonaCore",
+                    "ArchotechEye",
+                    "ArchotechArm",
+                    "ArchotechLeg",
+                    "PowerClaw",
+                    "BionicEye",
+                    "BionicArm",
+                    "BionicLeg",
+                    "BionicSpine",
+                    "BionicHeart",
+                    "Joywire",
+                    "Painstopper",
+                    "Shell_AntigrainWarhead",
+                    "MechSerumHealer",
+                    "MechSerumResurrector",
+                    "FlatscreenTelevision",
+                    "MegascreenTelevision",
+                    "SculptureGrand"
+                  ],
+                  "thingSetMakerTagsToAllow": [
+                    "SingleUseWeapon",
+                    "SkillNeurotrainer"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "chance": 0.5,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_Techprints",
+              "weightAccordingToPlayerNeeds": false,
+              "fixedParams": {
+                "countRange": 1
+              }
+            }
+          },
+          {
+            "chance": 0.35,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Luciferium"
+                  ]
+                },
+                "countRange": {
+                  "min": 5,
+                  "max": 20
+                }
+              }
+            }
+          },
+          {
+            "chance": 0.35,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "ComponentSpacer"
+                  ]
+                },
+                "countRange": {
+                  "min": 1,
+                  "max": 4
+                }
+              }
+            }
+          },
+          {
+            "chance": 0.35,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_StackCount",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "MedicineUltratech"
+                  ]
+                },
+                "countRange": {
+                  "min": 2,
+                  "max": 8
+                }
+              }
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_MapGen.xml"
+      }
+    },
+    "MapGen_DefaultStockpile": {
+      "defName": "MapGen_DefaultStockpile",
+      "debugParams": {
+        "countRange": {
+          "min": 8,
+          "max": 8
+        },
+        "totalMarketValueRange": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "root": {
+        "_class": "ThingSetMaker_Sum",
+        "options": [
+          {
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_RandomOption",
+              "options": [
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "maxThingMarketValue": 300,
+                      "filter": {
+                        "categories": [
+                          "Weapons"
+                        ],
+                        "disallowedThingDefs": [
+                          "WoodLog",
+                          "ElephantTusk"
+                        ],
+                        "thingSetMakerTagsToDisallow": [
+                          "RewardStandardHighFreq",
+                          "RewardStandardCore"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "maxThingMarketValue": 300,
+                      "filter": {
+                        "categories": [
+                          "Apparel"
+                        ],
+                        "thingSetMakerTagsToDisallow": [
+                          "RewardStandardHighFreq",
+                          "RewardStandardCore"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "maxThingMarketValue": 300,
+                      "filter": {
+                        "categories": [
+                          "ResourcesRaw"
+                        ],
+                        "thingSetMakerTagsToDisallow": [
+                          "RewardStandardHighFreq",
+                          "RewardStandardCore"
+                        ],
+                        "disallowedThingDefs": null
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_RandomGeneralGoods"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_Conditional_MakingFaction",
+              "requireNonNull": true,
+              "thingSetMaker": {
+                "_class": "ThingSetMaker_Count",
+                "fixedParams": {
+                  "filter": {
+                    "thingSetMakerTagsToAllow": [
+                      "ImplantEmpireRoyal",
+                      "WeaponBladelink"
+                    ],
+                    "thingSetMakerTagsToDisallow": [
+                      "RewardNonEmpireFactionsOnly"
+                    ],
+                    "tradeTagsToAllow": [
+                      "PsychicWeapon",
+                      "PsychicApparel"
+                    ]
+                  },
+                  "countRange": {
+                    "min": 2,
+                    "max": 3
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_MapGen.xml"
+      }
+    },
+    "MapGen_PrisonCellStockpile": {
+      "defName": "MapGen_PrisonCellStockpile",
+      "debugParams": {
+        "countRange": {
+          "min": 8,
+          "max": 8
+        }
+      },
+      "root": {
+        "_class": "ThingSetMaker_Sum",
+        "options": [
+          {
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_Nutrition",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "Foods"
+                  ],
+                  "disallowedThingDefs": [
+                    "InsectJelly"
+                  ],
+                  "disallowWorsePreferability": "RawBad",
+                  "disallowWithComp": "CompHatcher",
+                  "disallowInedibleByHuman": true
+                },
+                "totalNutritionRange": {
+                  "min": 4,
+                  "max": 8
+                }
+              }
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_MapGen.xml"
+      }
+    },
+    "MechanoidRaidLootMaker": {
+      "defName": "MechanoidRaidLootMaker",
+      "root": {
+        "_class": "ThingSetMaker_MarketValue",
+        "fixedParams": {
+          "filter": {
+            "thingDefs": [
+              "Plasteel",
+              "ComponentIndustrial"
+            ]
+          }
+        }
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Hidden.xml"
+      }
+    },
+    "Meteorite": {
+      "defName": "Meteorite",
+      "root": {
+        "_class": "ThingSetMaker_Meteorite"
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_Misc.xml"
+      }
+    },
+    "OutlanderRaidLootMaker": {
+      "defName": "OutlanderRaidLootMaker",
+      "root": {
+        "_class": "ThingSetMaker_MarketValue",
+        "fixedParams": {
+          "filter": {
+            "thingDefs": [
+              "Silver",
+              "MedicineIndustrial",
+              "ComponentIndustrial",
+              "MealSurvivalPack",
+              "Neutroamine"
+            ]
+          }
+        }
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml"
+      }
+    },
+    "PirateRaidLootMaker": {
+      "defName": "PirateRaidLootMaker",
+      "root": {
+        "_class": "ThingSetMaker_MarketValue",
+        "fixedParams": {
+          "filter": {
+            "thingDefs": [
+              "Silver",
+              "MedicineIndustrial",
+              "MealSurvivalPack",
+              "Flake",
+              "Yayo",
+              "GoJuice",
+              "WakeUp",
+              "SmokeleafJoint",
+              "Luciferium"
+            ]
+          }
+        }
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml"
+      }
+    },
+    "RefugeePod": {
+      "defName": "RefugeePod",
+      "root": {
+        "_class": "ThingSetMaker_RefugeePod"
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_Misc.xml"
+      }
+    },
+    "ResourcePod": {
+      "defName": "ResourcePod",
+      "root": {
+        "_class": "ThingSetMaker_ResourcePod"
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_Misc.xml"
+      }
+    },
+    "Reward_ItemsStandard": {
+      "defName": "Reward_ItemsStandard",
+      "debugParams": {
+        "totalMarketValueRange": {
+          "min": 500,
+          "max": 5000
+        }
+      },
+      "root": {
+        "_class": "ThingSetMaker_Sum",
+        "resolveInOrder": true,
+        "options": [
+          {
+            "maxMarketValue": 5500,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_RandomOption",
+              "fixedParams": {
+                "minSingleItemMarketValuePct": 0.15
+              },
+              "options": [
+                {
+                  "weight": 3,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "qualityGenerator": "Reward",
+                      "allowNonStackableDuplicates": false,
+                      "filter": {
+                        "thingSetMakerTagsToAllow": [
+                          "RewardStandardCore"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 5,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "qualityGenerator": "Reward",
+                      "allowNonStackableDuplicates": false,
+                      "filter": {
+                        "thingSetMakerTagsToAllow": [
+                          "RewardStandardHighFreq"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 2.5,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "qualityGenerator": "Reward",
+                      "allowNonStackableDuplicates": false,
+                      "filter": {
+                        "thingSetMakerTagsToAllow": [
+                          "RewardStandardMidFreq"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "qualityGenerator": "Reward",
+                      "allowNonStackableDuplicates": false,
+                      "filter": {
+                        "thingSetMakerTagsToAllow": [
+                          "RewardStandardLowFreq"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 1.5,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "qualityGenerator": "Super",
+                      "allowNonStackableDuplicates": false,
+                      "filter": {
+                        "thingSetMakerTagsToAllow": [
+                          "RewardStandardQualitySuper"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_Techprints",
+                    "marketValueFactor": 1.4
+                  }
+                },
+                {
+                  "weight": 1.5,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_Books",
+                    "marketValueFactor": 1.4,
+                    "fixedParams": {
+                      "qualityGenerator": "Reward",
+                      "allowNonStackableDuplicates": false,
+                      "filter": {
+                        "thingSetMakerTagsToAllow": [
+                          "RewardStandardHighFreq"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 0.5,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "filter": {
+                        "categories": [
+                          "ResourcesRaw"
+                        ],
+                        "disallowCheaperThan": 7,
+                        "thingSetMakerTagsToDisallow": [
+                          "RewardStandardHighFreq",
+                          "RewardStandardCore",
+                          "NonStandardReward"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 0.2,
+                  "weightIfPlayerHasNoItem": 1,
+                  "weightIfPlayerHasNoItemItem": "AIPersonaCore",
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_Conditional_MinMaxTotalMarketValue",
+                    "minMaxTotalMarketValue": 2500,
+                    "thingSetMaker": {
+                      "_class": "ThingSetMaker_Conditional_ResearchFinished",
+                      "researchProject": "MultiAnalyzer",
+                      "thingSetMaker": {
+                        "_class": "ThingSetMaker_Count",
+                        "fixedParams": {
+                          "filter": {
+                            "thingDefs": [
+                              "AIPersonaCore"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 4,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_Conditional_MakingFaction",
+                    "requireNonNull": true,
+                    "thingSetMaker": {
+                      "_class": "ThingSetMaker_MarketValue",
+                      "fixedParams": {
+                        "qualityGenerator": "Reward",
+                        "allowNonStackableDuplicates": false,
+                        "filter": {
+                          "thingSetMakerTagsToAllow": [
+                            "ImplantEmpireRoyal",
+                            "WeaponBladelink"
+                          ],
+                          "thingSetMakerTagsToDisallow": [
+                            "RewardNonEmpireFactionsOnly"
+                          ],
+                          "tradeTagsToAllow": [
+                            "PsychicWeapon",
+                            "PsychicApparel"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 0,
+                  "weightIfPlayerHasXenotype": 20,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_Conditional_MakingFaction",
+                    "requireNonNull": true,
+                    "thingSetMaker": {
+                      "_class": "ThingSetMaker_Count",
+                      "fixedParams": {
+                        "filter": {
+                          "thingDefs": null
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 10,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_Conditional_MakingFaction",
+                    "makingFactionCategories": [
+                      "Tribal"
+                    ],
+                    "requireNonNull": true,
+                    "thingSetMaker": {
+                      "_class": "ThingSetMaker_MarketValue",
+                      "fixedParams": {
+                        "filter": {
+                          "thingDefs": null
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "minMarketValue": 150,
+            "minTotalMarketValue": 5500,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_RandomOption",
+              "options": [
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "filter": {
+                        "thingDefs": [
+                          "Gold"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "filter": {
+                        "thingDefs": [
+                          "Plasteel"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "weight": 1,
+                  "thingSetMaker": {
+                    "_class": "ThingSetMaker_MarketValue",
+                    "fixedParams": {
+                      "filter": {
+                        "thingDefs": [
+                          "Uranium"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_Reward.xml"
+      }
+    },
+    "TraderStock": {
+      "defName": "TraderStock",
+      "root": {
+        "_class": "ThingSetMaker_TraderStock",
+        "fixedParams": {
+          "qualityGenerator": "Trader"
+        }
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_Misc.xml"
+      }
+    },
+    "TribeRaidLootMaker": {
+      "defName": "TribeRaidLootMaker",
+      "root": {
+        "_class": "ThingSetMaker_MarketValue",
+        "fixedParams": {
+          "filter": {
+            "thingDefs": [
+              "Silver",
+              "Jade",
+              "MedicineHerbal",
+              "Pemmican"
+            ]
+          }
+        }
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/FactionDefs/Factions_Misc.xml"
+      }
+    },
+    "VisitorGift": {
+      "defName": "VisitorGift",
+      "debugParams": {
+        "totalMarketValueRange": {
+          "min": 100,
+          "max": 500
+        }
+      },
+      "root": {
+        "_class": "ThingSetMaker_RandomOption",
+        "fixedParams": {
+          "qualityGenerator": "Gift"
+        },
+        "options": [
+          {
+            "weight": 0.8,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "Silver"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "ResourcesRaw"
+                  ],
+                  "disallowCheaperThan": 6
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "thingDefs": [
+                    "MedicineIndustrial",
+                    "MedicineUltratech",
+                    "ComponentIndustrial",
+                    "ComponentSpacer"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "Apparel"
+                  ],
+                  "disallowedThingDefs": [
+                    "Apparel_SmokepopBelt"
+                  ],
+                  "thingSetMakerTagsToDisallow": [
+                    "RewardStandardHighFreq",
+                    "RewardStandardCore"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "weight": 1,
+            "thingSetMaker": {
+              "_class": "ThingSetMaker_MarketValue",
+              "fixedParams": {
+                "filter": {
+                  "categories": [
+                    "Weapons"
+                  ],
+                  "thingSetMakerTagsToDisallow": [
+                    "RewardStandardHighFreq",
+                    "RewardStandardCore"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThingSetMakerDef",
+        "sourceFile": "Defs/ThingSetMakerDefs/ThingSetMakers_Misc.xml"
+      }
+    }
+  }
+}

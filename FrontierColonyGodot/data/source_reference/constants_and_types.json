@@ -1,0 +1,2224 @@
+{
+  "schema_version": 1,
+  "type_count": 72,
+  "enum_count": 12,
+  "constant_count": 89,
+  "types": {
+    "RWorld.Apparel": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Misc/Apparel.cs",
+      "kind": "class",
+      "name": "Apparel",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingWithComps"
+      ],
+      "line": 9
+    },
+    "RWorld.ArtGenerationContext": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompArt.cs",
+      "kind": "enum",
+      "name": "ArtGenerationContext",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "byte"
+      ],
+      "line": 10
+    },
+    "RWorld.Building_Door": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "kind": "class",
+      "name": "Building_Door",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Building"
+      ],
+      "line": 9
+    },
+    "RWorld.Building_Storage": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Storage/Building_Storage.cs",
+      "kind": "class",
+      "name": "Building_Storage",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Building",
+        "ISlotGroupParent",
+        "IStorageGroupMember",
+        "IHaulEnroute"
+      ],
+      "line": 12
+    },
+    "RWorld.Bullet": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Projectile/Bullet.cs",
+      "kind": "class",
+      "name": "Bullet",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Projectile"
+      ],
+      "line": 16
+    },
+    "RWorld.BulletImpactData": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Projectile/Bullet.cs",
+      "kind": "struct",
+      "name": "BulletImpactData",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 9
+    },
+    "RWorld.CompArt": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompArt.cs",
+      "kind": "class",
+      "name": "CompArt",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingComp"
+      ],
+      "line": 15
+    },
+    "RWorld.CompExplosive": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompExplosive.cs",
+      "kind": "class",
+      "name": "CompExplosive",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingComp"
+      ],
+      "line": 8
+    },
+    "RWorld.CompForbiddable": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompForbiddable.cs",
+      "kind": "class",
+      "name": "CompForbiddable",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingComp"
+      ],
+      "line": 7
+    },
+    "RWorld.CompGatherSpot": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompGatherSpot.cs",
+      "kind": "class",
+      "name": "CompGatherSpot",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingComp"
+      ],
+      "line": 11
+    },
+    "RWorld.CompRottable": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompRottable.cs",
+      "kind": "class",
+      "name": "CompRottable",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingComp"
+      ],
+      "line": 53
+    },
+    "RWorld.DeityPreset": {
+      "group": "RWorld",
+      "file": "RWorld/Defs/DefTypes/FactionDef.cs",
+      "kind": "class",
+      "name": "DeityPreset",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 72
+    },
+    "RWorld.DoorsDebugDrawer": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "kind": "class",
+      "name": "DoorsDebugDrawer",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 551
+    },
+    "RWorld.FactionDef": {
+      "group": "RWorld",
+      "file": "RWorld/Defs/DefTypes/FactionDef.cs",
+      "kind": "class",
+      "name": "FactionDef",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Def"
+      ],
+      "line": 79
+    },
+    "RWorld.Fire": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "kind": "class",
+      "name": "Fire",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "AttachableThing",
+        "ISizeReporter"
+      ],
+      "line": 9
+    },
+    "RWorld.ForbidUtility": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompForbiddable.cs",
+      "kind": "class",
+      "name": "ForbidUtility",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 150
+    },
+    "RWorld.GatherSpotLister": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompGatherSpot.cs",
+      "kind": "class",
+      "name": "GatherSpotLister",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 81
+    },
+    "RWorld.IncidentWorker_AnimalInsanityMass": {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_AnimalInsanity.cs",
+      "kind": "class",
+      "name": "IncidentWorker_AnimalInsanityMass",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "IncidentWorker"
+      ],
+      "line": 65
+    },
+    "RWorld.IncidentWorker_AnimalInsanitySingle": {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_AnimalInsanity.cs",
+      "kind": "class",
+      "name": "IncidentWorker_AnimalInsanitySingle",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "IncidentWorker"
+      ],
+      "line": 13
+    },
+    "RWorld.IncidentWorker_ColdSnap": {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_HeatWave.cs",
+      "kind": "class",
+      "name": "IncidentWorker_ColdSnap",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "IncidentWorker_MakeGameCondition"
+      ],
+      "line": 25
+    },
+    "RWorld.IncidentWorker_CrashedShipPart": {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CrashedShipPart.cs",
+      "kind": "class",
+      "name": "IncidentWorker_CrashedShipPart",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "IncidentWorker"
+      ],
+      "line": 10
+    },
+    "RWorld.IncidentWorker_CropBlight": {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CropBlight.cs",
+      "kind": "class",
+      "name": "IncidentWorker_CropBlight",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "IncidentWorker"
+      ],
+      "line": 9
+    },
+    "RWorld.IncidentWorker_HeatWave": {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_HeatWave.cs",
+      "kind": "class",
+      "name": "IncidentWorker_HeatWave",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "IncidentWorker_MakeGameCondition"
+      ],
+      "line": 9
+    },
+    "RWorld.IncidentWorker_ResourcePodCrash": {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_ResourcePodCrash.cs",
+      "kind": "class",
+      "name": "IncidentWorker_ResourcePodCrash",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "IncidentWorker"
+      ],
+      "line": 11
+    },
+    "RWorld.LeaflessCause": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "kind": "enum",
+      "name": "LeaflessCause",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 594
+    },
+    "RWorld.MemeWeight": {
+      "group": "RWorld",
+      "file": "RWorld/Defs/DefTypes/FactionDef.cs",
+      "kind": "class",
+      "name": "MemeWeight",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 60
+    },
+    "RWorld.PawnGenOption": {
+      "group": "RWorld",
+      "file": "RWorld/Defs/DefTypes/FactionDef.cs",
+      "kind": "class",
+      "name": "PawnGenOption",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 12
+    },
+    "RWorld.PawnGenOptionWithXenotype": {
+      "group": "RWorld",
+      "file": "RWorld/Defs/DefTypes/FactionDef.cs",
+      "kind": "struct",
+      "name": "PawnGenOptionWithXenotype",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 33
+    },
+    "RWorld.Plant": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "kind": "class",
+      "name": "Plant",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingWithComps"
+      ],
+      "line": 28
+    },
+    "RWorld.PlantDestructionMode": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "kind": "enum",
+      "name": "PlantDestructionMode",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 18
+    },
+    "RWorld.PlantLifeStage": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "kind": "enum",
+      "name": "PlantLifeStage",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "byte"
+      ],
+      "line": 11
+    },
+    "RWorld.PlantPosIndices": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "kind": "class",
+      "name": "PlantPosIndices",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 1159
+    },
+    "RWorld.RotStage": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompRottable.cs",
+      "kind": "enum",
+      "name": "RotStage",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "byte"
+      ],
+      "line": 7
+    },
+    "RWorld.RottableUtility": {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompRottable.cs",
+      "kind": "class",
+      "name": "RottableUtility",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 14
+    },
+    "RWorld.RoyalImplantRule": {
+      "group": "RWorld",
+      "file": "RWorld/Defs/DefTypes/FactionDef.cs",
+      "kind": "class",
+      "name": "RoyalImplantRule",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 53
+    },
+    "RWorld.Spark": {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Projectile/Spark.cs",
+      "kind": "class",
+      "name": "Spark",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Projectile"
+      ],
+      "line": 9
+    },
+    "Verse.Building": {
+      "group": "Verse",
+      "file": "Verse/Thing/Building/Building.cs",
+      "kind": "class",
+      "name": "Building",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingWithComps"
+      ],
+      "line": 20
+    },
+    "Verse.BuildingSizeCategory": {
+      "group": "Verse",
+      "file": "Verse/Thing/Building/Building.cs",
+      "kind": "enum",
+      "name": "BuildingSizeCategory",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 12
+    },
+    "Verse.CheckJobOverrideOnDamageMode": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/JobDef.cs",
+      "kind": "enum",
+      "name": "CheckJobOverrideOnDamageMode",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 10
+    },
+    "Verse.CompLifespan": {
+      "group": "Verse",
+      "file": "Verse/ThingComps/CompLifespan.cs",
+      "kind": "class",
+      "name": "CompLifespan",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingComp"
+      ],
+      "line": 7
+    },
+    "Verse.Corpse": {
+      "group": "Verse",
+      "file": "Verse/Thing/Corpse.cs",
+      "kind": "class",
+      "name": "Corpse",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "ThingWithComps",
+        "IThingHolder",
+        "IThingHolderTickable",
+        "IStrippable",
+        "IBillGiver",
+        "IObservedThoughtGiver"
+      ],
+      "line": 10
+    },
+    "Verse.DamageMultiplier": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "kind": "class",
+      "name": "DamageMultiplier",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [],
+      "line": 42
+    },
+    "Verse.DrawerType": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "kind": "enum",
+      "name": "DrawerType",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "byte"
+      ],
+      "line": 18
+    },
+    "Verse.Favorability": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/WeatherDef.cs",
+      "kind": "enum",
+      "name": "Favorability",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "byte"
+      ],
+      "line": 10
+    },
+    "Verse.FillCategory": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "kind": "enum",
+      "name": "FillCategory",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "byte"
+      ],
+      "line": 11
+    },
+    "Verse.JobDef": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/JobDef.cs",
+      "kind": "class",
+      "name": "JobDef",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Def"
+      ],
+      "line": 16
+    },
+    "Verse.JobDriver_AttackStatic": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_AttackStatic.cs",
+      "kind": "class",
+      "name": "JobDriver_AttackStatic",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver"
+      ],
+      "line": 8
+    },
+    "Verse.JobDriver_CastVerbOnce": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_UseVerb.cs",
+      "kind": "class",
+      "name": "JobDriver_CastVerbOnce",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver"
+      ],
+      "line": 9
+    },
+    "Verse.JobDriver_CastVerbOnceStatic": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_UseVerb.cs",
+      "kind": "class",
+      "name": "JobDriver_CastVerbOnceStatic",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver_CastVerbOnce"
+      ],
+      "line": 39
+    },
+    "Verse.JobDriver_CastVerbOnceStaticReserve": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_UseVerb.cs",
+      "kind": "class",
+      "name": "JobDriver_CastVerbOnceStaticReserve",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver_CastVerbOnceStatic"
+      ],
+      "line": 51
+    },
+    "Verse.JobDriver_DoBill": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/JobDriver_DoBill.cs",
+      "kind": "class",
+      "name": "JobDriver_DoBill",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver"
+      ],
+      "line": 12
+    },
+    "Verse.JobDriver_Equip": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Equip.cs",
+      "kind": "class",
+      "name": "JobDriver_Equip",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver"
+      ],
+      "line": 7
+    },
+    "Verse.JobDriver_GatherDownedPawnToCell": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToCell.cs",
+      "kind": "class",
+      "name": "JobDriver_GatherDownedPawnToCell",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver_HaulToCell"
+      ],
+      "line": 178
+    },
+    "Verse.JobDriver_Goto": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Goto.cs",
+      "kind": "class",
+      "name": "JobDriver_Goto",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver"
+      ],
+      "line": 8
+    },
+    "Verse.JobDriver_HaulToCell": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToCell.cs",
+      "kind": "class",
+      "name": "JobDriver_HaulToCell",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver"
+      ],
+      "line": 7
+    },
+    "Verse.JobDriver_HaulToContainer": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToContainer.cs",
+      "kind": "class",
+      "name": "JobDriver_HaulToContainer",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver",
+        "IBuildableDriver"
+      ],
+      "line": 8
+    },
+    "Verse.JobDriver_Kill": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_Kill.cs",
+      "kind": "class",
+      "name": "JobDriver_Kill",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver"
+      ],
+      "line": 8
+    },
+    "Verse.JobDriver_Wait": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Wait.cs",
+      "kind": "class",
+      "name": "JobDriver_Wait",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "JobDriver"
+      ],
+      "line": 6
+    },
+    "Verse.Projectile_Explosive": {
+      "group": "Verse",
+      "file": "Verse/Thing/Projectile_Explosive.cs",
+      "kind": "class",
+      "name": "Projectile_Explosive",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Projectile"
+      ],
+      "line": 7
+    },
+    "Verse.ResourceCountPriority": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "kind": "enum",
+      "name": "ResourceCountPriority",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "byte"
+      ],
+      "line": 26
+    },
+    "Verse.RoofDef": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/RoofDef.cs",
+      "kind": "class",
+      "name": "RoofDef",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Def"
+      ],
+      "line": 9
+    },
+    "Verse.SurfaceType": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "kind": "enum",
+      "name": "SurfaceType",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "byte"
+      ],
+      "line": 35
+    },
+    "Verse.ThingDef": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "kind": "class",
+      "name": "ThingDef",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "BuildableDef"
+      ],
+      "line": 48
+    },
+    "Verse.ToilFailConditions": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Toils/ToilFailConditions.cs",
+      "kind": "class",
+      "name": "ToilFailConditions",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 12
+    },
+    "Verse.ToilJumpConditions": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Toils/ToilJumpConditions.cs",
+      "kind": "class",
+      "name": "ToilJumpConditions",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 6
+    },
+    "Verse.Toils_Combat": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Toils/Toils_Combat.cs",
+      "kind": "class",
+      "name": "Toils_Combat",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 7
+    },
+    "Verse.Toils_Effects": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Toils/Toils_Effects.cs",
+      "kind": "class",
+      "name": "Toils_Effects",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 9
+    },
+    "Verse.Toils_General": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Toils/Toils_General.cs",
+      "kind": "class",
+      "name": "Toils_General",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 6
+    },
+    "Verse.Toils_Jump": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Toils/Toils_Jump.cs",
+      "kind": "class",
+      "name": "Toils_Jump",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 10
+    },
+    "Verse.Toils_Recipe": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/Toils_Recipe.cs",
+      "kind": "class",
+      "name": "Toils_Recipe",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 7
+    },
+    "Verse.Toils_Reserve": {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Toils/Toils_Reserve.cs",
+      "kind": "class",
+      "name": "Toils_Reserve",
+      "modifiers": [
+        "public",
+        "static"
+      ],
+      "bases": [],
+      "line": 11
+    },
+    "Verse.WeatherDef": {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/WeatherDef.cs",
+      "kind": "class",
+      "name": "WeatherDef",
+      "modifiers": [
+        "public"
+      ],
+      "bases": [
+        "Def"
+      ],
+      "line": 19
+    }
+  },
+  "enums": [
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "PlantLifeStage",
+      "underlyingType": "byte",
+      "members": [
+        {
+          "name": "Sowing"
+        },
+        {
+          "name": "Growing"
+        },
+        {
+          "name": "Mature"
+        }
+      ],
+      "line": 12
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "PlantDestructionMode",
+      "underlyingType": null,
+      "members": [
+        {
+          "name": "Smash"
+        },
+        {
+          "name": "Flame"
+        },
+        {
+          "name": "Chop"
+        },
+        {
+          "name": "Cut"
+        }
+      ],
+      "line": 19
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "LeaflessCause",
+      "underlyingType": null,
+      "members": [
+        {
+          "name": "Cold"
+        },
+        {
+          "name": "Poison"
+        },
+        {
+          "name": "Pollution"
+        },
+        {
+          "name": "NoPollution"
+        }
+      ],
+      "line": 595
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompArt.cs",
+      "name": "ArtGenerationContext",
+      "underlyingType": "byte",
+      "members": [
+        {
+          "name": "Outsider"
+        },
+        {
+          "name": "Colony"
+        }
+      ],
+      "line": 10
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/ThingComps/CompRottable.cs",
+      "name": "RotStage",
+      "underlyingType": "byte",
+      "members": [
+        {
+          "name": "Fresh"
+        },
+        {
+          "name": "Rotting"
+        },
+        {
+          "name": "Dessicated"
+        }
+      ],
+      "line": 8
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/JobDef.cs",
+      "name": "CheckJobOverrideOnDamageMode",
+      "underlyingType": null,
+      "members": [
+        {
+          "name": "Never"
+        },
+        {
+          "name": "OnlyIfInstigatorNotJobTarget"
+        },
+        {
+          "name": "Always"
+        }
+      ],
+      "line": 10
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "FillCategory",
+      "underlyingType": "byte",
+      "members": [
+        {
+          "name": "None"
+        },
+        {
+          "name": "Partial"
+        },
+        {
+          "name": "Full"
+        }
+      ],
+      "line": 12
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "DrawerType",
+      "underlyingType": "byte",
+      "members": [
+        {
+          "name": "None"
+        },
+        {
+          "name": "RealtimeOnly"
+        },
+        {
+          "name": "MapMeshOnly"
+        },
+        {
+          "name": "MapMeshAndRealTime"
+        }
+      ],
+      "line": 19
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "ResourceCountPriority",
+      "underlyingType": "byte",
+      "members": [
+        {
+          "name": "Uncounted"
+        },
+        {
+          "name": "Last"
+        },
+        {
+          "name": "Middle"
+        },
+        {
+          "name": "First"
+        }
+      ],
+      "line": 27
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "SurfaceType",
+      "underlyingType": "byte",
+      "members": [
+        {
+          "name": "None"
+        },
+        {
+          "name": "Item"
+        },
+        {
+          "name": "Eat"
+        }
+      ],
+      "line": 36
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/WeatherDef.cs",
+      "name": "Favorability",
+      "underlyingType": "byte",
+      "members": [
+        {
+          "name": "VeryBad"
+        },
+        {
+          "name": "Bad"
+        },
+        {
+          "name": "Neutral"
+        },
+        {
+          "name": "Good"
+        },
+        {
+          "name": "VeryGood"
+        }
+      ],
+      "line": 11
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Thing/Building/Building.cs",
+      "name": "BuildingSizeCategory",
+      "underlyingType": null,
+      "members": [
+        {
+          "name": "None"
+        },
+        {
+          "name": "Small"
+        },
+        {
+          "name": "Medium"
+        },
+        {
+          "name": "Large"
+        }
+      ],
+      "line": 13
+    }
+  ],
+  "constants": [
+    {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_AnimalInsanity.cs",
+      "name": "FixedPoints",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 18,
+      "default": "30"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CrashedShipPart.cs",
+      "name": "ShipPointsFactor",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 12,
+      "default": "0.9f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CrashedShipPart.cs",
+      "name": "IncidentMinimumPoints",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 14,
+      "default": "300"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CrashedShipPart.cs",
+      "name": "DefendRadius",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 15,
+      "default": "28f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CrashedShipPart.cs",
+      "name": "Tries",
+      "type": "int",
+      "modifiers": [
+        "const"
+      ],
+      "line": 102,
+      "default": "200"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CropBlight.cs",
+      "name": "Radius",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 12,
+      "default": "11f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CropBlight.cs",
+      "name": "BlightChancePerRadius",
+      "type": "SimpleCurve",
+      "modifiers": [
+        "private",
+        "static",
+        "readonly"
+      ],
+      "line": 14,
+      "default": "new SimpleCurve() { new CurvePoint(0, 1f), new CurvePoint(8, 1f), new CurvePoint(Radius, 0.3f) }"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CropBlight.cs",
+      "name": "RadiusFactorPerPointsCurve",
+      "type": "SimpleCurve",
+      "modifiers": [
+        "private",
+        "static",
+        "readonly"
+      ],
+      "line": 20,
+      "default": "new SimpleCurve() { new CurvePoint(100, 0.6f), new CurvePoint(500, 1.0f), new CurvePoint(2000, 2.0f) }"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "OpenTicks",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 25,
+      "default": "45"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "CloseDelayTicks",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 28,
+      "default": "110"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "ApproachCloseDelayTicks",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 29,
+      "default": "300"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "MaxTicksSinceFriendlyTouchToAutoClose",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 30,
+      "default": "120"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "PowerOffDoorOpenSpeedFactor",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 31,
+      "default": "0.25f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "VisualDoorOffsetStart",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 32,
+      "default": "0.0f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "VisualDoorOffsetEnd",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 33,
+      "default": "0.45f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "NotifyFogGridDoorOpenPct",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 34,
+      "default": "0.4f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "name": "TicksOpenToBreach",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 35,
+      "default": "GenTicks.TicksPerRealSecond * 10"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "MinFireSize",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 27,
+      "default": "0.1f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "MinSizeForSpark",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 31,
+      "default": "1f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "TicksBetweenSparksBase",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 32,
+      "default": "150"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "TicksBetweenSparksReductionPerFireSize",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 33,
+      "default": "40"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "MinTicksBetweenSparks",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 34,
+      "default": "75"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "MaxFireSize",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 35,
+      "default": "1.75f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "TicksToBurnFloor",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 36,
+      "default": "GenDate.TicksPerHour * 3"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "ComplexCalcsInterval",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 37,
+      "default": "150"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "MinSizeForIgniteMovables",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 39,
+      "default": "0.4f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "FireBaseGrowthPerTick",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 40,
+      "default": "0.00055f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "SmokeIntervalRandomAddon",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 43,
+      "default": "10"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "BaseSkyExtinguishChance",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 44,
+      "default": "0.04f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "BaseSkyExtinguishDamage",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 46,
+      "default": "10"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "VacuumExtinguishDamage",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 47,
+      "default": "20"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "HeatPerFireSizePerInterval",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 48,
+      "default": "160f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "HeatFactorWhenDoorPresent",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 50,
+      "default": "0.15f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "SnowClearRadiusPerFireSize",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 51,
+      "default": "3f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "SnowClearDepthFactor",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 53,
+      "default": "0.1f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "name": "FireCountParticlesOff",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 54,
+      "default": "15"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "BaseGrowthPercent",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 42,
+      "default": "0.15f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "BaseSownGrowthPercent",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 45,
+      "default": "0.0001f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "MinGrowthForAnimalIngestion",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 46,
+      "default": "0.1f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "BaseDyingDamagePerTick",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 47,
+      "default": "1f/200f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "GridPosRandomnessFactor",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 48,
+      "default": "0.30f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "TicksWithoutLightBeforeStartDying",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 49,
+      "default": "(int)(GenDate.TicksPerDay * 7.5f)"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "LeaflessMinRecoveryTicks",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 50,
+      "default": "60000"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "DefaultMinGrowthTemperature",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 51,
+      "default": "0"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "DefaultMinOptimalGrowthTemperature",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 52,
+      "default": "6f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "DefaultMaxOptimalGrowthTemperature",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 53,
+      "default": "42f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "DefaultMaxGrowthTemperature",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 54,
+      "default": "58"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "MinLeaflessTemperatureOffset",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 55,
+      "default": "-18"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "MaxLeaflessTemperatureOffset",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 56,
+      "default": "-10"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "TopVerticesAltitudeBias",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 57,
+      "default": "0.1f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "DyingDamagePerTickBecauseExposedToLight",
+      "type": "FloatRange",
+      "modifiers": [
+        "private",
+        "static",
+        "readonly"
+      ],
+      "line": 59,
+      "default": "new FloatRange(0.02f / 200f, 0.2f / 200f)"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "PollutionDamagePerTickRange",
+      "type": "FloatRange",
+      "modifiers": [
+        "private",
+        "static",
+        "readonly"
+      ],
+      "line": 61,
+      "default": "new FloatRange(1f / GenDate.TicksPerDay, 10f / GenDate.TicksPerDay)"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "VacuumDamagePerTick",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 62,
+      "default": "1f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "CutAllBlightTex",
+      "type": "Texture2D",
+      "modifiers": [
+        "private",
+        "static",
+        "readonly"
+      ],
+      "line": 63,
+      "default": "ContentFinder<Texture2D>.Get(\"UI/Commands/CutAllBlightedPlants\")"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "PositionVariance",
+      "type": "float",
+      "modifiers": [
+        "const"
+      ],
+      "line": 867,
+      "default": "0.05f"
+    },
+    {
+      "group": "RWorld",
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "name": "ListCount",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 1167,
+      "default": "8"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Equip.cs",
+      "name": "EquippableIndex",
+      "type": "TargetIndex",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 10,
+      "default": "TargetIndex.A"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Equip.cs",
+      "name": "OutfitStandIndex",
+      "type": "TargetIndex",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 11,
+      "default": "TargetIndex.B"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Basics/JobDriver_Wait.cs",
+      "name": "TargetSearchInterval",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 9,
+      "default": "4"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_AttackStatic.cs",
+      "name": "AutotargetRadius",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 11,
+      "default": "4"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Casting/JobDriver_Kill.cs",
+      "name": "VictimInd",
+      "type": "TargetIndex",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 10,
+      "default": "TargetIndex.A"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/JobDriver_DoBill.cs",
+      "name": "GotoIngredientPathEndMode",
+      "type": "PathEndMode",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 17,
+      "default": "PathEndMode.ClosestTouch"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/JobDriver_DoBill.cs",
+      "name": "BillGiverInd",
+      "type": "TargetIndex",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 18,
+      "default": "TargetIndex.A"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/JobDriver_DoBill.cs",
+      "name": "IngredientInd",
+      "type": "TargetIndex",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 20,
+      "default": "TargetIndex.B"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/JobDriver_DoBill.cs",
+      "name": "IngredientPlaceCellInd",
+      "type": "TargetIndex",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 21,
+      "default": "TargetIndex.C"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/JobDriver_DoBill.cs",
+      "name": "MaxDist",
+      "type": "float",
+      "modifiers": [
+        "const"
+      ],
+      "line": 231,
+      "default": "8"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/Toils_Recipe.cs",
+      "name": "LongCraftingProjectThreshold",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 9,
+      "default": "10000"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/Toils_Recipe.cs",
+      "name": "MinWorkDuration",
+      "type": "int",
+      "modifiers": [
+        "const"
+      ],
+      "line": 69,
+      "default": "3000"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/DoBill/Toils_Recipe.cs",
+      "name": "CheckOverrideInterval",
+      "type": "int",
+      "modifiers": [
+        "const"
+      ],
+      "line": 70,
+      "default": "1000"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToCell.cs",
+      "name": "HaulableInd",
+      "type": "TargetIndex",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 12,
+      "default": "TargetIndex.A"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToCell.cs",
+      "name": "StoreCellInd",
+      "type": "TargetIndex",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 15,
+      "default": "TargetIndex.B"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToCell.cs",
+      "name": "MinimumHaulingJobTicks",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 16,
+      "default": "GenTicks.TicksPerRealSecond / 2"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToContainer.cs",
+      "name": "CarryThingIndex",
+      "type": "TargetIndex",
+      "modifiers": [
+        "protected",
+        "const"
+      ],
+      "line": 13,
+      "default": "TargetIndex.A"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToContainer.cs",
+      "name": "DestIndex",
+      "type": "TargetIndex",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 16,
+      "default": "TargetIndex.B"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToContainer.cs",
+      "name": "PrimaryDestIndex",
+      "type": "TargetIndex",
+      "modifiers": [
+        "protected",
+        "const"
+      ],
+      "line": 17,
+      "default": "TargetIndex.C"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/AI/JobDrivers/Haul/JobDriver_HaulToContainer.cs",
+      "name": "DiggingEffectInterval",
+      "type": "int",
+      "modifiers": [
+        "protected",
+        "const"
+      ],
+      "line": 18,
+      "default": "80"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "SmallUnitPerVolume",
+      "type": "int",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 295,
+      "default": "10"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "SmallVolumePerUnit",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 298,
+      "default": "0.1f"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "ArchonexusMaxItemStackMass",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 299,
+      "default": "5f"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "ArchonexusMaxItemStackCount",
+      "type": "int",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 300,
+      "default": "25"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "ArchonexusMaxItemStackValue",
+      "type": "float",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 301,
+      "default": "2000f"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Defs/DefTypes/ThingDef.cs",
+      "name": "ArchonexusAutoCalculateValue",
+      "type": "int",
+      "modifiers": [
+        "public",
+        "const"
+      ],
+      "line": 302,
+      "default": "-1"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Thing/Building/Building.cs",
+      "name": "ShakeAmountPerAreaCurve",
+      "type": "SimpleCurve",
+      "modifiers": [
+        "private",
+        "static",
+        "readonly"
+      ],
+      "line": 28,
+      "default": "new SimpleCurve() { new CurvePoint(1f, 0.07f), new CurvePoint(2f, 0.07f), new CurvePoint(4f, 0.1f), new CurvePoint(9f, 0.2f), new CurvePoint(16f, 0.5f) }"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Thing/Building/Building.cs",
+      "name": "ChanceToGeneratePaintedFromTrader",
+      "type": "float",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 38,
+      "default": "0.1f"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Thing/Building/Building.cs",
+      "name": "BuildingMinTickRate",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 40,
+      "default": "6"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Thing/Building/Building.cs",
+      "name": "SizeSmall",
+      "type": "int",
+      "modifiers": [
+        "const"
+      ],
+      "line": 571,
+      "default": "1"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Thing/Building/Building.cs",
+      "name": "SizeMedium",
+      "type": "int",
+      "modifiers": [
+        "const"
+      ],
+      "line": 572,
+      "default": "4"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Thing/Corpse.cs",
+      "name": "DontCauseObservedCorpseThoughtAfterRitualExecutionTicks",
+      "type": "int",
+      "modifiers": [
+        "private",
+        "const"
+      ],
+      "line": 23,
+      "default": "1 * GenDate.TicksPerDay"
+    },
+    {
+      "group": "Verse",
+      "file": "Verse/Thing/Corpse.cs",
+      "name": "ExplodeFilthCountRange",
+      "type": "IntRange",
+      "modifiers": [
+        "private",
+        "static",
+        "readonly"
+      ],
+      "line": 26,
+      "default": "new IntRange(2, 5)"
+    }
+  ]
+}

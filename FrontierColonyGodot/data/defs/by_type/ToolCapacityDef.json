@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "def_type": "ToolCapacityDef",
+  "count": 10,
+  "defs": {
+    "Bite": {
+      "defName": "Bite",
+      "label": "bite",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "Blunt": {
+      "defName": "Blunt",
+      "label": "blunt",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "Cut": {
+      "defName": "Cut",
+      "label": "cut",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "Demolish": {
+      "defName": "Demolish",
+      "label": "demolish",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "KickMaterialInEyes": {
+      "defName": "KickMaterialInEyes",
+      "label": "kick material in eyes",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "Poke": {
+      "defName": "Poke",
+      "label": "poke",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "Scratch": {
+      "defName": "Scratch",
+      "label": "scratch",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "ScratchToxic": {
+      "defName": "ScratchToxic",
+      "label": "toxic scratch",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "Stab": {
+      "defName": "Stab",
+      "label": "stab",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    },
+    "ToxicBite": {
+      "defName": "ToxicBite",
+      "label": "toxic bite",
+      "_meta": {
+        "defType": "ToolCapacityDef",
+        "sourceFile": "Defs/ToolCapacityDefs/ToolCapacity.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "def_type": "HeadTypeDef",
+  "count": 14,
+  "defs": {
+    "Female_AverageNormal": {
+      "hairMeshSize": [
+        1.5,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.5,
+        1.5
+      ],
+      "defName": "Female_AverageNormal",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Female/Female_Average_Normal",
+      "gender": "Female",
+      "eyeOffsetEastWest": [
+        0.13,
+        0,
+        0.17
+      ],
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "AverageBase"
+        ]
+      }
+    },
+    "Female_AveragePointy": {
+      "hairMeshSize": [
+        1.5,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.5,
+        1.5
+      ],
+      "defName": "Female_AveragePointy",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Female/Female_Average_Pointy",
+      "gender": "Female",
+      "eyeOffsetEastWest": [
+        0.13,
+        0,
+        0.17
+      ],
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "AverageBase"
+        ]
+      }
+    },
+    "Female_AverageWide": {
+      "hairMeshSize": [
+        1.5,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.5,
+        1.5
+      ],
+      "defName": "Female_AverageWide",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Female/Female_Average_Wide",
+      "gender": "Female",
+      "eyeOffsetEastWest": [
+        0.13,
+        0,
+        0.17
+      ],
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "AverageBase"
+        ]
+      }
+    },
+    "Female_NarrowNormal": {
+      "hairMeshSize": [
+        1.3,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.2,
+        1.5
+      ],
+      "beardOffset": [
+        0,
+        0,
+        -0.05
+      ],
+      "beardOffsetXEast": -0.05,
+      "eyeOffsetEastWest": [
+        0.1,
+        0,
+        0.17
+      ],
+      "narrow": true,
+      "defName": "Female_NarrowNormal",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Female/Female_Narrow_Normal",
+      "gender": "Female",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "NarrowBase"
+        ]
+      }
+    },
+    "Female_NarrowPointy": {
+      "hairMeshSize": [
+        1.3,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.2,
+        1.5
+      ],
+      "beardOffset": [
+        0,
+        0,
+        -0.05
+      ],
+      "beardOffsetXEast": -0.05,
+      "eyeOffsetEastWest": [
+        0.1,
+        0,
+        0.17
+      ],
+      "narrow": true,
+      "defName": "Female_NarrowPointy",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Female/Female_Narrow_Pointy",
+      "gender": "Female",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "NarrowBase"
+        ]
+      }
+    },
+    "Female_NarrowWide": {
+      "hairMeshSize": [
+        1.3,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.2,
+        1.5
+      ],
+      "beardOffset": [
+        0,
+        0,
+        -0.05
+      ],
+      "beardOffsetXEast": -0.05,
+      "eyeOffsetEastWest": [
+        0.1,
+        0,
+        0.17
+      ],
+      "narrow": true,
+      "defName": "Female_NarrowWide",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Female/Female_Narrow_Wide",
+      "gender": "Female",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "NarrowBase"
+        ]
+      }
+    },
+    "Male_AverageNormal": {
+      "hairMeshSize": [
+        1.5,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.5,
+        1.5
+      ],
+      "defName": "Male_AverageNormal",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Male/Male_Average_Normal",
+      "gender": "Male",
+      "eyeOffsetEastWest": [
+        0.18,
+        0,
+        0.17
+      ],
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "AverageBase"
+        ]
+      }
+    },
+    "Male_AveragePointy": {
+      "hairMeshSize": [
+        1.5,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.5,
+        1.5
+      ],
+      "defName": "Male_AveragePointy",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Male/Male_Average_Pointy",
+      "eyeOffsetEastWest": [
+        0.18,
+        0,
+        0.17
+      ],
+      "gender": "Male",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "AverageBase"
+        ]
+      }
+    },
+    "Male_AverageWide": {
+      "hairMeshSize": [
+        1.5,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.5,
+        1.5
+      ],
+      "defName": "Male_AverageWide",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Male/Male_Average_Wide",
+      "gender": "Male",
+      "eyeOffsetEastWest": [
+        0.18,
+        0,
+        0.17
+      ],
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "AverageBase"
+        ]
+      }
+    },
+    "Male_NarrowNormal": {
+      "hairMeshSize": [
+        1.3,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.2,
+        1.5
+      ],
+      "beardOffset": [
+        0,
+        0,
+        -0.05
+      ],
+      "beardOffsetXEast": -0.05,
+      "eyeOffsetEastWest": [
+        0.1,
+        0,
+        0.17
+      ],
+      "narrow": true,
+      "defName": "Male_NarrowNormal",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Male/Male_Narrow_Normal",
+      "gender": "Male",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "NarrowBase"
+        ]
+      }
+    },
+    "Male_NarrowPointy": {
+      "hairMeshSize": [
+        1.3,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.2,
+        1.5
+      ],
+      "beardOffset": [
+        0,
+        0,
+        -0.05
+      ],
+      "beardOffsetXEast": -0.05,
+      "eyeOffsetEastWest": [
+        0.1,
+        0,
+        0.17
+      ],
+      "narrow": true,
+      "defName": "Male_NarrowPointy",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Male/Male_Narrow_Pointy",
+      "gender": "Male",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "NarrowBase"
+        ]
+      }
+    },
+    "Male_NarrowWide": {
+      "hairMeshSize": [
+        1.3,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.2,
+        1.5
+      ],
+      "beardOffset": [
+        0,
+        0,
+        -0.05
+      ],
+      "beardOffsetXEast": -0.05,
+      "eyeOffsetEastWest": [
+        0.1,
+        0,
+        0.17
+      ],
+      "narrow": true,
+      "defName": "Male_NarrowWide",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/Male/Male_Narrow_Wide",
+      "gender": "Male",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "NarrowBase"
+        ]
+      }
+    },
+    "Skull": {
+      "hairMeshSize": [
+        1.5,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.5,
+        1.5
+      ],
+      "defName": "Skull",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/None_Average_Skull",
+      "selectionWeight": 0,
+      "randomChosen": false,
+      "gender": "None",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "AverageBase"
+        ]
+      }
+    },
+    "Stump": {
+      "hairMeshSize": [
+        1.5,
+        1.5
+      ],
+      "beardMeshSize": [
+        1.5,
+        1.5
+      ],
+      "defName": "Stump",
+      "graphicPath": "Things/Pawn/Humanlike/Heads/None_Average_Stump",
+      "selectionWeight": 0,
+      "randomChosen": false,
+      "gender": "None",
+      "_meta": {
+        "defType": "HeadTypeDef",
+        "sourceFile": "Defs/HeadTypeDefs/HeadTypeDefs.xml",
+        "parentChain": [
+          "AverageBase"
+        ]
+      }
+    }
+  }
+}

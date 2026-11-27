@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "def_type": "ExpectationDef",
+  "count": 8,
+  "defs": {
+    "ExtremelyLow": {
+      "defName": "ExtremelyLow",
+      "label": "extremely low",
+      "order": 0,
+      "thoughtStage": 5,
+      "maxMapWealth": 15000,
+      "joyKindsNeeded": 2,
+      "joyToleranceDropPerDay": 0.18,
+      "ritualQualityOffset": 0.5,
+      "_meta": {
+        "defType": "ExpectationDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    },
+    "High": {
+      "defName": "High",
+      "label": "high",
+      "order": 4,
+      "thoughtStage": 1,
+      "maxMapWealth": 308000,
+      "joyKindsNeeded": 5,
+      "joyToleranceDropPerDay": 0.08,
+      "_meta": {
+        "defType": "ExpectationDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    },
+    "Low": {
+      "defName": "Low",
+      "label": "low",
+      "order": 2,
+      "thoughtStage": 3,
+      "maxMapWealth": 81000,
+      "joyKindsNeeded": 3,
+      "joyToleranceDropPerDay": 0.11,
+      "ritualQualityOffset": 0.15,
+      "_meta": {
+        "defType": "ExpectationDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    },
+    "Moderate": {
+      "defName": "Moderate",
+      "label": "moderate",
+      "order": 3,
+      "thoughtStage": 2,
+      "maxMapWealth": 182000,
+      "joyKindsNeeded": 4,
+      "joyToleranceDropPerDay": 0.1,
+      "_meta": {
+        "defType": "ExpectationDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    },
+    "Noble": {
+      "defName": "Noble",
+      "label": "noble",
+      "order": 8,
+      "thoughtStage": 6,
+      "joyKindsNeeded": 6,
+      "joyToleranceDropPerDay": 0.07,
+      "_meta": {
+        "defType": "ExpectationDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    },
+    "Royal": {
+      "defName": "Royal",
+      "label": "royal",
+      "order": 9,
+      "thoughtStage": 7,
+      "joyKindsNeeded": 6,
+      "joyToleranceDropPerDay": 0.07,
+      "_meta": {
+        "defType": "ExpectationDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    },
+    "SkyHigh": {
+      "defName": "SkyHigh",
+      "label": "sky high",
+      "order": 5,
+      "thoughtStage": 0,
+      "maxMapWealth": 1000000000,
+      "joyKindsNeeded": 6,
+      "joyToleranceDropPerDay": 0.07,
+      "_meta": {
+        "defType": "ExpectationDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    },
+    "VeryLow": {
+      "defName": "VeryLow",
+      "label": "very low",
+      "order": 1,
+      "thoughtStage": 4,
+      "maxMapWealth": 31000,
+      "joyKindsNeeded": 3,
+      "joyToleranceDropPerDay": 0.13,
+      "ritualQualityOffset": 0.3,
+      "_meta": {
+        "defType": "ExpectationDef",
+        "sourceFile": "Defs/Misc/ExpectationDefs/Expectations.xml"
+      }
+    }
+  }
+}

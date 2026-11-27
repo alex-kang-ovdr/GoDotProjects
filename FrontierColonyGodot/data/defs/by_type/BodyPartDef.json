@@ -1,0 +1,1455 @@
+{
+  "schema_version": 1,
+  "def_type": "BodyPartDef",
+  "count": 88,
+  "defs": {
+    "AnimalJaw": {
+      "defName": "AnimalJaw",
+      "label": "jaw",
+      "hitPoints": 10,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "EatingSource",
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Antenna": {
+      "defName": "Antenna",
+      "label": "antenna",
+      "hitPoints": 10,
+      "frostbiteVulnerability": 10,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "alive": false,
+      "bleedRate": 0.3,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Arm": {
+      "defName": "Arm",
+      "label": "arm",
+      "hitPoints": 30,
+      "skinCovered": true,
+      "canScarify": true,
+      "tags": [
+        "ManipulationLimbCore",
+        "Mirrored"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "ArtificialBrain": {
+      "defName": "ArtificialBrain",
+      "label": "artificial brain",
+      "hitPoints": 10,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "ConsciousnessSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "Beak": {
+      "defName": "Beak",
+      "label": "beak",
+      "hitPoints": 20,
+      "frostbiteVulnerability": 1.5,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "EatingSource",
+        "TalkingSource",
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Blade": {
+      "defName": "Blade",
+      "label": "blade",
+      "hitPoints": 20,
+      "frostbiteVulnerability": 5,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "Body": {
+      "defName": "Body",
+      "label": "body",
+      "hitPoints": 40,
+      "skinCovered": true,
+      "executionPartPriority": 500,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Brain": {
+      "defName": "Brain",
+      "label": "brain",
+      "hitPoints": 10,
+      "permanentInjuryChanceFactor": 9999999,
+      "delicate": true,
+      "skinCovered": false,
+      "tags": [
+        "ConsciousnessSource"
+      ],
+      "canSuggestAmputation": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Clavicle": {
+      "defName": "Clavicle",
+      "label": "clavicle",
+      "hitPoints": 25,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "ManipulationLimbSegment",
+        "Mirrored"
+      ],
+      "destroyableByDamage": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Ear": {
+      "defName": "Ear",
+      "label": "ear",
+      "hitPoints": 12,
+      "frostbiteVulnerability": 5,
+      "skinCovered": true,
+      "beautyRelated": true,
+      "tags": [
+        "HearingSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Elytra": {
+      "defName": "Elytra",
+      "label": "elytra",
+      "hitPoints": 30,
+      "frostbiteVulnerability": 0.5,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Eye": {
+      "defName": "Eye",
+      "label": "eye",
+      "hitPoints": 10,
+      "permanentInjuryChanceFactor": 15,
+      "delicate": true,
+      "skinCovered": false,
+      "canScarify": true,
+      "socketed": true,
+      "beautyRelated": true,
+      "tags": [
+        "SightSource"
+      ],
+      "hitChanceFactors": [
+        {
+          "key": "Blunt",
+          "value": 0
+        }
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Femur": {
+      "defName": "Femur",
+      "label": "femur",
+      "hitPoints": 25,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbSegment",
+        "Mirrored"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Finger": {
+      "defName": "Finger",
+      "label": "finger",
+      "hitPoints": 8,
+      "frostbiteVulnerability": 8,
+      "pawnGeneratorCanAmputate": true,
+      "skinCovered": true,
+      "canBeVacuumBurnt": false,
+      "tags": [
+        "ManipulationLimbDigit",
+        "Mirrored"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "FluidReprocessor": {
+      "defName": "FluidReprocessor",
+      "label": "fluid reprocessor",
+      "hitPoints": 15,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "BloodFiltrationSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "Foot": {
+      "defName": "Foot",
+      "label": "foot",
+      "hitPoints": 25,
+      "frostbiteVulnerability": 0.5,
+      "skinCovered": true,
+      "canBeVacuumBurnt": false,
+      "tags": [
+        "MovingLimbSegment"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "FrontClaw": {
+      "hitPoints": 7,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "frostbiteVulnerability": 10,
+      "pawnGeneratorCanAmputate": true,
+      "defName": "FrontClaw",
+      "label": "front claw",
+      "labelShort": "claw",
+      "tags": [
+        "MovingLimbDigit",
+        "ManipulationLimbDigit"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml",
+        "parentChain": [
+          "ClawBase"
+        ]
+      }
+    },
+    "Hand": {
+      "defName": "Hand",
+      "label": "hand",
+      "hitPoints": 20,
+      "frostbiteVulnerability": 0.5,
+      "skinCovered": true,
+      "canBeVacuumBurnt": false,
+      "tags": [
+        "ManipulationLimbSegment"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Head": {
+      "defName": "Head",
+      "label": "head",
+      "hitPoints": 25,
+      "skinCovered": true,
+      "canScarify": true,
+      "canSuggestAmputation": false,
+      "bleedRate": 2,
+      "executionPartPriority": 500,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "HeadClaw": {
+      "defName": "HeadClaw",
+      "label": "head claw",
+      "hitPoints": 15,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "HeadWithEarHoles": {
+      "defName": "HeadWithEarHoles",
+      "label": "head",
+      "hitPoints": 25,
+      "bleedRate": 2,
+      "skinCovered": true,
+      "tags": [
+        "HearingSource"
+      ],
+      "executionPartPriority": 500,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "HearingSensor": {
+      "defName": "HearingSensor",
+      "label": "sound sensor",
+      "hitPoints": 10,
+      "frostbiteVulnerability": 2,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "HearingSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "Heart": {
+      "defName": "Heart",
+      "label": "heart",
+      "hitPoints": 15,
+      "bleedRate": 5,
+      "skinCovered": false,
+      "tags": [
+        "BloodPumpingSource"
+      ],
+      "spawnThingOnRemoved": "Heart",
+      "canSuggestAmputation": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Organs.xml"
+      }
+    },
+    "Hoof": {
+      "defName": "Hoof",
+      "label": "hoof",
+      "hitPoints": 10,
+      "frostbiteVulnerability": 6,
+      "skinCovered": true,
+      "alive": false,
+      "bleedRate": 0,
+      "solid": true,
+      "permanentInjuryChanceFactor": 0,
+      "tags": [
+        "MovingLimbSegment"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Horn": {
+      "defName": "Horn",
+      "label": "horn",
+      "hitPoints": 20,
+      "skinCovered": false,
+      "solid": true,
+      "permanentInjuryChanceFactor": 0,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Humerus": {
+      "defName": "Humerus",
+      "label": "humerus",
+      "hitPoints": 25,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "ManipulationLimbSegment",
+        "Mirrored"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Hump": {
+      "defName": "Hump",
+      "label": "hump",
+      "hitPoints": 20,
+      "skinCovered": true,
+      "solid": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "InsectHead": {
+      "defName": "InsectHead",
+      "label": "head",
+      "hitPoints": 30,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "executionPartPriority": 500,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "InsectHeart": {
+      "defName": "InsectHeart",
+      "label": "heart",
+      "hitPoints": 20,
+      "bleedRate": 5,
+      "skinCovered": false,
+      "tags": [
+        "BloodPumpingSource",
+        "BloodFiltrationSource",
+        "MetabolismSource",
+        "BreathingSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "InsectLeg": {
+      "defName": "InsectLeg",
+      "label": "leg",
+      "hitPoints": 20,
+      "frostbiteVulnerability": 0.1,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "InsectMouth": {
+      "defName": "InsectMouth",
+      "label": "mouth",
+      "hitPoints": 10,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "tags": [
+        "EatingSource",
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "InsectNostril": {
+      "defName": "InsectNostril",
+      "label": "nostril",
+      "hitPoints": 10,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Jaw": {
+      "defName": "Jaw",
+      "label": "jaw",
+      "hitPoints": 20,
+      "frostbiteVulnerability": 2,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "beautyRelated": true,
+      "bleedRate": 0,
+      "tags": [
+        "EatingSource",
+        "TalkingSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Jowl": {
+      "defName": "Jowl",
+      "label": "jowl",
+      "hitPoints": 20,
+      "skinCovered": true,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Kidney": {
+      "defName": "Kidney",
+      "label": "kidney",
+      "hitPoints": 15,
+      "skinCovered": false,
+      "tags": [
+        "BloodFiltrationKidney"
+      ],
+      "spawnThingOnRemoved": "Kidney",
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Organs.xml"
+      }
+    },
+    "Leg": {
+      "defName": "Leg",
+      "label": "leg",
+      "hitPoints": 30,
+      "skinCovered": true,
+      "canScarify": true,
+      "tags": [
+        "MovingLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Liver": {
+      "defName": "Liver",
+      "label": "liver",
+      "hitPoints": 20,
+      "skinCovered": false,
+      "tags": [
+        "BloodFiltrationLiver",
+        "MetabolismSource"
+      ],
+      "spawnThingOnRemoved": "Liver",
+      "canSuggestAmputation": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Organs.xml"
+      }
+    },
+    "Lung": {
+      "defName": "Lung",
+      "label": "lung",
+      "hitPoints": 15,
+      "skinCovered": false,
+      "tags": [
+        "BreathingSource"
+      ],
+      "spawnThingOnRemoved": "Lung",
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Organs.xml"
+      }
+    },
+    "MechanicalArm": {
+      "defName": "MechanicalArm",
+      "label": "arm",
+      "hitPoints": 30,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "MechanicalCentipedeBodyFifthRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalCentipedeBodyFifthRing",
+      "label": "fifth body ring",
+      "hitPoints": 25,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalCentipedeRingBase"
+        ]
+      }
+    },
+    "MechanicalCentipedeBodyFirstRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalCentipedeBodyFirstRing",
+      "label": "first body ring",
+      "hitPoints": 45,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalCentipedeRingBase"
+        ]
+      }
+    },
+    "MechanicalCentipedeBodyFourthRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalCentipedeBodyFourthRing",
+      "label": "fourth body ring",
+      "hitPoints": 30,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalCentipedeRingBase"
+        ]
+      }
+    },
+    "MechanicalCentipedeBodySecondRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalCentipedeBodySecondRing",
+      "label": "second body ring",
+      "hitPoints": 40,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalCentipedeRingBase"
+        ]
+      }
+    },
+    "MechanicalCentipedeBodySixthRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalCentipedeBodySixthRing",
+      "label": "sixth body ring",
+      "hitPoints": 20,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalCentipedeRingBase"
+        ]
+      }
+    },
+    "MechanicalCentipedeBodyThirdRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalCentipedeBodyThirdRing",
+      "label": "third body ring",
+      "hitPoints": 35,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalCentipedeRingBase"
+        ]
+      }
+    },
+    "MechanicalFinger": {
+      "defName": "MechanicalFinger",
+      "label": "finger",
+      "hitPoints": 7,
+      "frostbiteVulnerability": 10,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "pawnGeneratorCanAmputate": true,
+      "tags": [
+        "ManipulationLimbDigit"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "MechanicalFoot": {
+      "defName": "MechanicalFoot",
+      "label": "foot",
+      "hitPoints": 20,
+      "frostbiteVulnerability": 2,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbSegment"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "MechanicalHand": {
+      "defName": "MechanicalHand",
+      "label": "hand",
+      "hitPoints": 20,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "ManipulationLimbSegment"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "MechanicalHead": {
+      "defName": "MechanicalHead",
+      "label": "head",
+      "hitPoints": 30,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "alive": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "MechanicalLeg": {
+      "defName": "MechanicalLeg",
+      "label": "leg",
+      "hitPoints": 30,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "MechanicalNeck": {
+      "defName": "MechanicalNeck",
+      "label": "neck",
+      "hitPoints": 30,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "alive": false,
+      "tags": [
+        "BreathingPathway",
+        "EatingPathway",
+        "TalkingPathway"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "MechanicalShoulder": {
+      "defName": "MechanicalShoulder",
+      "label": "shoulder",
+      "hitPoints": 25,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "ManipulationLimbSegment"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "MechanicalTermiteBodyFirstRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalTermiteBodyFirstRing",
+      "label": "first body ring",
+      "hitPoints": 50,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/Bodies_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalTermiteRingBase"
+        ]
+      }
+    },
+    "MechanicalTermiteBodySecondRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalTermiteBodySecondRing",
+      "label": "second body ring",
+      "hitPoints": 40,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/Bodies_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalTermiteRingBase"
+        ]
+      }
+    },
+    "MechanicalTermiteBodyThirdRing": {
+      "labelShort": "body ring",
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbCore",
+        "ManipulationLimbCore"
+      ],
+      "defName": "MechanicalTermiteBodyThirdRing",
+      "label": "third body ring",
+      "hitPoints": 35,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/Bodies_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalTermiteRingBase"
+        ]
+      }
+    },
+    "MechanicalThorax": {
+      "defName": "MechanicalThorax",
+      "label": "thorax",
+      "hitPoints": 40,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml",
+        "name": "MechanicalThorax"
+      }
+    },
+    "MechanicalThoraxCanManipulate": {
+      "defName": "MechanicalThoraxCanManipulate",
+      "label": "thorax",
+      "hitPoints": 40,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml",
+        "parentChain": [
+          "MechanicalThorax"
+        ]
+      }
+    },
+    "Neck": {
+      "defName": "Neck",
+      "label": "neck",
+      "hitPoints": 25,
+      "bleedRate": 4,
+      "skinCovered": true,
+      "tags": [
+        "BreathingPathway",
+        "EatingPathway",
+        "TalkingPathway"
+      ],
+      "canSuggestAmputation": false,
+      "executionPartPriority": 1000,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Nose": {
+      "defName": "Nose",
+      "label": "nose",
+      "hitPoints": 10,
+      "frostbiteVulnerability": 5,
+      "skinCovered": true,
+      "canScarify": true,
+      "beautyRelated": true,
+      "solid": true,
+      "bleedRate": 0,
+      "permanentInjuryChanceFactor": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Paw": {
+      "defName": "Paw",
+      "label": "paw",
+      "hitPoints": 10,
+      "frostbiteVulnerability": 6,
+      "skinCovered": true,
+      "tags": [
+        "MovingLimbSegment"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Pelvis": {
+      "defName": "Pelvis",
+      "label": "pelvis",
+      "hitPoints": 25,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "Pelvis"
+      ],
+      "destroyableByDamage": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Plastron": {
+      "defName": "Plastron",
+      "label": "plastron",
+      "hitPoints": 20,
+      "skinCovered": false,
+      "solid": true,
+      "permanentInjuryChanceFactor": 0,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Pronotum": {
+      "defName": "Pronotum",
+      "label": "pronotum",
+      "hitPoints": 20,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "BreathingPathway",
+        "EatingPathway",
+        "TalkingPathway"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Radius": {
+      "defName": "Radius",
+      "label": "radius",
+      "hitPoints": 20,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "ManipulationLimbSegment",
+        "Mirrored"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Reactor": {
+      "defName": "Reactor",
+      "label": "reactor",
+      "hitPoints": 20,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "tags": [
+        "BloodPumpingSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "RearClaw": {
+      "hitPoints": 7,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "frostbiteVulnerability": 10,
+      "pawnGeneratorCanAmputate": true,
+      "defName": "RearClaw",
+      "label": "rear claw",
+      "labelShort": "claw",
+      "tags": [
+        "MovingLimbDigit"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml",
+        "parentChain": [
+          "ClawBase"
+        ]
+      }
+    },
+    "Ribcage": {
+      "defName": "Ribcage",
+      "label": "ribcage",
+      "hitPoints": 30,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "BreathingSourceCage"
+      ],
+      "destroyableByDamage": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Shell": {
+      "defName": "Shell",
+      "label": "shell",
+      "hitPoints": 30,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "alive": false,
+      "bleedRate": 0,
+      "solid": true,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Shoulder": {
+      "defName": "Shoulder",
+      "label": "shoulder",
+      "hitPoints": 30,
+      "skinCovered": true,
+      "tags": [
+        "ManipulationLimbSegment",
+        "Mirrored"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "SightSensor": {
+      "defName": "SightSensor",
+      "label": "visual sensor",
+      "hitPoints": 10,
+      "frostbiteVulnerability": 2,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "socketed": true,
+      "bleedRate": 0,
+      "tags": [
+        "SightSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "Skull": {
+      "defName": "Skull",
+      "label": "skull",
+      "hitPoints": 25,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "canSuggestAmputation": false,
+      "bleedRate": 0,
+      "destroyableByDamage": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "SmellSensor": {
+      "defName": "SmellSensor",
+      "label": "chemical analyzer",
+      "hitPoints": 10,
+      "frostbiteVulnerability": 2,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Mechanoid.xml"
+      }
+    },
+    "SnakeBody": {
+      "defName": "SnakeBody",
+      "label": "body",
+      "hitPoints": 30,
+      "skinCovered": true,
+      "tags": [
+        "MovingLimbCore"
+      ],
+      "executionPartPriority": 500,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "SnakeHead": {
+      "defName": "SnakeHead",
+      "label": "head",
+      "hitPoints": 30,
+      "skinCovered": true,
+      "tags": [
+        "HearingSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "SnakeMouth": {
+      "defName": "SnakeMouth",
+      "label": "mouth",
+      "hitPoints": 20,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": true,
+      "tags": [
+        "EatingSource",
+        "TalkingSource",
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Spine": {
+      "defName": "Spine",
+      "label": "spine",
+      "hitPoints": 25,
+      "permanentInjuryChanceFactor": 6,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "canSuggestAmputation": false,
+      "tags": [
+        "Spine"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Sternum": {
+      "defName": "Sternum",
+      "label": "sternum",
+      "hitPoints": 20,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "BreathingSourceCage"
+      ],
+      "destroyableByDamage": false,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Stomach": {
+      "defName": "Stomach",
+      "label": "stomach",
+      "hitPoints": 20,
+      "skinCovered": false,
+      "tags": [
+        "MetabolismSource"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Organs.xml"
+      }
+    },
+    "Tail": {
+      "defName": "Tail",
+      "label": "tail",
+      "hitPoints": 10,
+      "frostbiteVulnerability": 8,
+      "skinCovered": true,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Tibia": {
+      "defName": "Tibia",
+      "label": "tibia",
+      "hitPoints": 25,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "bleedRate": 0,
+      "tags": [
+        "MovingLimbSegment",
+        "Mirrored"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Toe": {
+      "defName": "Toe",
+      "label": "toe",
+      "hitPoints": 8,
+      "frostbiteVulnerability": 10,
+      "pawnGeneratorCanAmputate": true,
+      "skinCovered": true,
+      "canBeVacuumBurnt": false,
+      "tags": [
+        "MovingLimbDigit",
+        "Mirrored"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Tongue": {
+      "defName": "Tongue",
+      "label": "tongue",
+      "skinCovered": false,
+      "bleedRate": 0,
+      "beautyRelated": true,
+      "forceAlwaysRemovable": true,
+      "removeRecipeLabelOverride": "remove",
+      "tags": [
+        "Tongue"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_General.xml"
+      }
+    },
+    "Torso": {
+      "defName": "Torso",
+      "label": "torso",
+      "hitPoints": 40,
+      "skinCovered": true,
+      "canScarify": true,
+      "canSuggestAmputation": false,
+      "executionPartPriority": 400,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    },
+    "Trunk": {
+      "defName": "Trunk",
+      "label": "trunk",
+      "hitPoints": 15,
+      "frostbiteVulnerability": 5,
+      "skinCovered": true,
+      "tags": [
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "TurtleBeak": {
+      "defName": "TurtleBeak",
+      "label": "beak",
+      "hitPoints": 10,
+      "skinCovered": true,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "permanentInjuryChanceFactor": 0,
+      "tags": [
+        "EatingSource",
+        "ManipulationLimbCore"
+      ],
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "TurtleShell": {
+      "defName": "TurtleShell",
+      "label": "shell",
+      "hitPoints": 50,
+      "permanentInjuryChanceFactor": 0,
+      "skinCovered": false,
+      "solid": true,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Tusk": {
+      "defName": "Tusk",
+      "label": "tusk",
+      "hitPoints": 20,
+      "skinCovered": false,
+      "solid": true,
+      "permanentInjuryChanceFactor": 0,
+      "alive": false,
+      "bleedRate": 0,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Animal.xml"
+      }
+    },
+    "Waist": {
+      "defName": "Waist",
+      "label": "utility slot",
+      "conceptual": true,
+      "_meta": {
+        "defType": "BodyPartDef",
+        "sourceFile": "Defs/Bodies/BodyParts_Humanoid.xml"
+      }
+    }
+  }
+}

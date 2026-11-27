@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "packageId": "Ludeon.RimWorld",
+  "author": "Ludeon Studios",
+  "forceLoadBefore": [
+    "Ludeon.RimWorld.Ideology",
+    "Ludeon.RimWorld.Royalty"
+  ],
+  "previewImage": "res://assets/r_world/about/Preview.png",
+  "previewBytes": 2092356
+}

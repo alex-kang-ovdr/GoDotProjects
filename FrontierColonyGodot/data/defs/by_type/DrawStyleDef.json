@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "def_type": "DrawStyleDef",
+  "count": 6,
+  "defs": {
+    "AngledLine": {
+      "defName": "AngledLine",
+      "label": "angled line",
+      "uiIconPath": "UI/Widgets/DrawStyles/AngledLine",
+      "drawStyleType": "DrawStyle_AngledLine",
+      "_meta": {
+        "defType": "DrawStyleDef",
+        "sourceFile": "Defs/DrawStyleDefs/DrawStyles.xml"
+      }
+    },
+    "EmptyOval": {
+      "defName": "EmptyOval",
+      "label": "empty oval",
+      "uiIconPath": "UI/Widgets/DrawStyles/OvalEmpty",
+      "drawStyleType": "DrawStyle_EmptyOval",
+      "drawOutline": true,
+      "_meta": {
+        "defType": "DrawStyleDef",
+        "sourceFile": "Defs/DrawStyleDefs/DrawStyles.xml"
+      }
+    },
+    "EmptyRectangle": {
+      "defName": "EmptyRectangle",
+      "label": "empty rectangle",
+      "uiIconPath": "UI/Widgets/DrawStyles/RectangleEmpty",
+      "drawStyleType": "DrawStyle_EmptyRectangle",
+      "drawOutline": true,
+      "_meta": {
+        "defType": "DrawStyleDef",
+        "sourceFile": "Defs/DrawStyleDefs/DrawStyles.xml"
+      }
+    },
+    "FilledOval": {
+      "defName": "FilledOval",
+      "label": "filled oval",
+      "uiIconPath": "UI/Widgets/DrawStyles/OvalFilled",
+      "drawStyleType": "DrawStyle_FilledOval",
+      "drawOutline": true,
+      "_meta": {
+        "defType": "DrawStyleDef",
+        "sourceFile": "Defs/DrawStyleDefs/DrawStyles.xml"
+      }
+    },
+    "FilledRectangle": {
+      "defName": "FilledRectangle",
+      "label": "filled rectangle",
+      "uiIconPath": "UI/Widgets/DrawStyles/RectangleFilled",
+      "drawStyleType": "DrawStyle_FilledRectangle",
+      "drawOutline": true,
+      "_meta": {
+        "defType": "DrawStyleDef",
+        "sourceFile": "Defs/DrawStyleDefs/DrawStyles.xml"
+      }
+    },
+    "Line": {
+      "defName": "Line",
+      "label": "line",
+      "uiIconPath": "UI/Widgets/DrawStyles/StraightLine",
+      "drawStyleType": "DrawStyle_Line",
+      "drawArea": false,
+      "drawShortSideMeasurement": false,
+      "canSnap": false,
+      "_meta": {
+        "defType": "DrawStyleDef",
+        "sourceFile": "Defs/DrawStyleDefs/DrawStyles.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "def_type": "WorldGenStepDef",
+  "count": 10,
+  "defs": {
+    "AncientRoads": {
+      "defName": "AncientRoads",
+      "order": 400,
+      "worldGenStep": {
+        "_class": "WorldGenStep_AncientRoads",
+        "maximumSiteCurve": 15,
+        "maximumSegmentCurviness": 1.5
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "AncientSites": {
+      "defName": "AncientSites",
+      "order": 300,
+      "worldGenStep": {
+        "_class": "WorldGenStep_AncientSites",
+        "ancientSitesPer100kTiles": {
+          "min": 10,
+          "max": 20
+        }
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "Factions": {
+      "defName": "Factions",
+      "order": 500,
+      "worldGenStep": {
+        "_class": "WorldGenStep_Factions"
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "Features": {
+      "defName": "Features",
+      "order": 1000,
+      "worldGenStep": {
+        "_class": "WorldGenStep_Features"
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "Lakes": {
+      "defName": "Lakes",
+      "order": 150,
+      "worldGenStep": {
+        "_class": "WorldGenStep_Lakes"
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "Mutators": {
+      "defName": "Mutators",
+      "order": 700,
+      "worldGenStep": {
+        "_class": "WorldGenStep_Mutators"
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "Rivers": {
+      "defName": "Rivers",
+      "order": 200,
+      "worldGenStep": {
+        "_class": "WorldGenStep_Rivers"
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "Roads": {
+      "defName": "Roads",
+      "order": 600,
+      "worldGenStep": {
+        "_class": "WorldGenStep_Roads"
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "Terrain": {
+      "defName": "Terrain",
+      "order": 0,
+      "worldGenStep": {
+        "_class": "WorldGenStep_Terrain"
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    },
+    "Tiles": {
+      "defName": "Tiles",
+      "order": 5,
+      "worldGenStep": {
+        "_class": "WorldGenStep_Tiles"
+      },
+      "_meta": {
+        "defType": "WorldGenStepDef",
+        "sourceFile": "Defs/WorldGeneration/WorldGenerator.xml"
+      }
+    }
+  }
+}

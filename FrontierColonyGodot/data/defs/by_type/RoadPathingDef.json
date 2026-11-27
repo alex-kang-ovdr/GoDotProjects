@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "def_type": "RoadPathingDef",
+  "count": 2,
+  "defs": {
+    "Avoid": {
+      "defName": "Avoid",
+      "_meta": {
+        "defType": "RoadPathingDef",
+        "sourceFile": "Defs/RoadDefs/RoadPathingDefs.xml"
+      }
+    },
+    "Bulldoze": {
+      "defName": "Bulldoze",
+      "_meta": {
+        "defType": "RoadPathingDef",
+        "sourceFile": "Defs/RoadDefs/RoadPathingDefs.xml"
+      }
+    }
+  }
+}

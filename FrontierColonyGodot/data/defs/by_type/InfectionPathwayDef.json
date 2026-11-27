@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "def_type": "InfectionPathwayDef",
+  "count": 1,
+  "defs": {
+    "PrearrivalGeneric": {
+      "defName": "PrearrivalGeneric",
+      "label": "prearrival generic",
+      "_meta": {
+        "defType": "InfectionPathwayDef",
+        "sourceFile": "Defs/InfectionPathwayDefs/InfectionPathwayDefs.xml"
+      }
+    }
+  }
+}

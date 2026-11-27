@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "def_type": "HibernatableStateDef",
+  "count": 3,
+  "defs": {
+    "Hibernating": {
+      "defName": "Hibernating",
+      "_meta": {
+        "defType": "HibernatableStateDef",
+        "sourceFile": "Defs/Misc/HibernatableStateDefs/HibernatableStateDefs.xml"
+      }
+    },
+    "Running": {
+      "defName": "Running",
+      "_meta": {
+        "defType": "HibernatableStateDef",
+        "sourceFile": "Defs/Misc/HibernatableStateDefs/HibernatableStateDefs.xml"
+      }
+    },
+    "Starting": {
+      "defName": "Starting",
+      "_meta": {
+        "defType": "HibernatableStateDef",
+        "sourceFile": "Defs/Misc/HibernatableStateDefs/HibernatableStateDefs.xml"
+      }
+    }
+  }
+}

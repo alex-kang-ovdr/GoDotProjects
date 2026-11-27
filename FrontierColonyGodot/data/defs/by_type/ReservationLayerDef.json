@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "def_type": "ReservationLayerDef",
+  "count": 3,
+  "defs": {
+    "Ceiling": {
+      "defName": "Ceiling",
+      "_meta": {
+        "defType": "ReservationLayerDef",
+        "sourceFile": "Defs/Misc/ReservationLayerDefs/ReservationLayerDefs.xml"
+      }
+    },
+    "Empty": {
+      "defName": "Empty",
+      "_meta": {
+        "defType": "ReservationLayerDef",
+        "sourceFile": "Defs/Misc/ReservationLayerDefs/ReservationLayerDefs.xml"
+      }
+    },
+    "Floor": {
+      "defName": "Floor",
+      "_meta": {
+        "defType": "ReservationLayerDef",
+        "sourceFile": "Defs/Misc/ReservationLayerDefs/ReservationLayerDefs.xml"
+      }
+    }
+  }
+}

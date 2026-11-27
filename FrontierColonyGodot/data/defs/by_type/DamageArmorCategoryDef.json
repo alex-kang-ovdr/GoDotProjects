@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "def_type": "DamageArmorCategoryDef",
+  "count": 3,
+  "defs": {
+    "Blunt": {
+      "defName": "Blunt",
+      "multStat": "BluntDamageMultiplier",
+      "armorRatingStat": "ArmorRating_Blunt",
+      "_meta": {
+        "defType": "DamageArmorCategoryDef",
+        "sourceFile": "Defs/Misc/DamageArmorCategoryDef/DamageArmorCategoryDefs.xml"
+      }
+    },
+    "Heat": {
+      "defName": "Heat",
+      "armorRatingStat": "ArmorRating_Heat",
+      "_meta": {
+        "defType": "DamageArmorCategoryDef",
+        "sourceFile": "Defs/Misc/DamageArmorCategoryDef/DamageArmorCategoryDefs.xml"
+      }
+    },
+    "Sharp": {
+      "defName": "Sharp",
+      "multStat": "SharpDamageMultiplier",
+      "armorRatingStat": "ArmorRating_Sharp",
+      "_meta": {
+        "defType": "DamageArmorCategoryDef",
+        "sourceFile": "Defs/Misc/DamageArmorCategoryDef/DamageArmorCategoryDefs.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,2837 @@
+{
+  "schema_version": 1,
+  "def_type": "TraderKindDef",
+  "count": 16,
+  "defs": {
+    "Base_Neolithic_Standard": {
+      "defName": "Base_Neolithic_Standard",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 800,
+            "max": 3000
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": 3,
+            "max": 10
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Steel",
+          "countRange": {
+            "min": 200,
+            "max": 300
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "WoodLog",
+          "countRange": {
+            "min": 500,
+            "max": 600
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Cloth",
+          "countRange": {
+            "min": 200,
+            "max": 300
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Gold",
+          "countRange": {
+            "min": -40,
+            "max": 120
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Pemmican",
+          "countRange": {
+            "min": 500,
+            "max": 1000
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineHerbal",
+          "countRange": {
+            "min": 15,
+            "max": 30
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Textiles",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "totalPriceRange": {
+            "min": 300,
+            "max": 700
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "ResourcesRaw",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 3
+          },
+          "totalPriceRange": {
+            "min": 200,
+            "max": 600
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "FoodRaw",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 5
+          },
+          "totalPriceRange": {
+            "min": 300,
+            "max": 800
+          },
+          "excludedCategories": [
+            "EggsFertilized"
+          ]
+        },
+        {
+          "_class": "StockGenerator_MultiDef",
+          "thingDefs": [
+            "Chocolate",
+            "Kibble"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "maxTechLevelGenerate": "Neolithic",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "totalPriceRange": {
+            "min": 400,
+            "max": 1000
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 2,
+              "chance": 0.5
+            },
+            {
+              "count": 3,
+              "chance": 0.5
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Books",
+          "excludedThingDefs": null,
+          "thingDefCountRange": 2,
+          "countRange": {
+            "min": -2,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "WeaponRanged",
+          "maxTechLevelGenerate": "Neolithic",
+          "countRange": {
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "WeaponsMelee",
+          "maxTechLevelGenerate": "Neolithic",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "countRange": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "BasicClothing",
+          "maxTechLevelGenerate": "Neolithic",
+          "countRange": {
+            "min": 3,
+            "max": 9
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Clothing",
+          "maxTechLevelGenerate": "Neolithic",
+          "countRange": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Artifact",
+          "thingDefCountRange": {
+            "min": 0,
+            "max": 3
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Slaves",
+          "respectPopulationIntent": true,
+          "countRange": {
+            "min": -1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "maxWildness": 0.7,
+          "tradeTagsSell": [
+            "AnimalFarm",
+            "AnimalPet"
+          ],
+          "tradeTagsBuy": [
+            "AnimalUncommon",
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 3,
+            "max": 4
+          },
+          "countRange": {
+            "min": 2,
+            "max": 4
+          },
+          "createMatingPair": [
+            "AnimalFarm"
+          ]
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Base_Neolithic.xml"
+      }
+    },
+    "Base_Outlander_Standard": {
+      "defName": "Base_Outlander_Standard",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 800,
+            "max": 3000
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": 20,
+            "max": 70
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentSpacer",
+          "countRange": {
+            "min": 1,
+            "max": 6
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Steel",
+          "countRange": {
+            "min": 500,
+            "max": 800
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "WoodLog",
+          "countRange": {
+            "min": 400,
+            "max": 700
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Plasteel",
+          "countRange": {
+            "min": 100,
+            "max": 250
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Uranium",
+          "countRange": {
+            "min": 40,
+            "max": 200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Cloth",
+          "countRange": {
+            "min": 400,
+            "max": 600
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Gold",
+          "countRange": {
+            "min": 100,
+            "max": 200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Neutroamine",
+          "countRange": {
+            "min": 50,
+            "max": 200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Chemfuel",
+          "countRange": {
+            "min": 300,
+            "max": 500
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Chocolate",
+          "countRange": {
+            "min": -30,
+            "max": 70
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Beer",
+          "countRange": {
+            "min": -40,
+            "max": 100
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineIndustrial",
+          "countRange": {
+            "min": 25,
+            "max": 50
+          }
+        },
+        {
+          "_class": "StockGenerator_ReinforcedBarrels",
+          "countRange": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "MortarShell",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 20,
+            "max": 40
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Textiles",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "totalPriceRange": {
+            "min": 400,
+            "max": 800
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "ResourcesRaw",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 400,
+            "max": 800
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "FoodRaw",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 400,
+            "max": 800
+          },
+          "excludedCategories": [
+            "EggsFertilized"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "FoodMeals",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 12,
+            "max": 50
+          }
+        },
+        {
+          "_class": "StockGenerator_MultiDef",
+          "thingDefs": [
+            "Kibble",
+            "Pemmican"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 700,
+            "max": 1500
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 2,
+              "chance": 0.5
+            },
+            {
+              "count": 3,
+              "chance": 0.5
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Books",
+          "excludedThingDefs": null,
+          "thingDefCountRange": 2,
+          "countRange": {
+            "min": -2,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Schematic",
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "WeaponRanged",
+          "countRange": {
+            "min": 3,
+            "max": 6
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "WeaponsMelee",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 4
+          },
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "BasicClothing",
+          "countRange": {
+            "min": 8,
+            "max": 12
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Clothing",
+          "countRange": {
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Armor",
+          "countRange": {
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "TechHediff",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "BuildingsFurniture",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 4
+          },
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Art",
+          "countRange": {
+            "min": 5,
+            "max": 10
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Television",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Telescope",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Artifact",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 4
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "ExoticMisc",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 4
+          },
+          "countRange": {
+            "min": 1,
+            "max": 2
+          },
+          "excludedThingDefs": [
+            "Luciferium",
+            "ComponentSpacer"
+          ],
+          "customCountRanges": {
+            "MedicineUltratech": {
+              "min": 2,
+              "max": 15
+            },
+            "Hyperweave": {
+              "min": 50,
+              "max": 200
+            }
+          }
+        },
+        {
+          "_class": "StockGenerator_Slaves",
+          "respectPopulationIntent": true,
+          "countRange": {
+            "min": -1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "tradeTagsSell": [
+            "AnimalFarm",
+            "AnimalPet"
+          ],
+          "tradeTagsBuy": [
+            "AnimalUncommon",
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "countRange": {
+            "min": 3,
+            "max": 8
+          },
+          "createMatingPair": [
+            "AnimalFarm"
+          ]
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ImplantEmpireCommon"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ImplantEmpireRoyal"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "UtilitySpecial"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Base_Outlander.xml"
+      }
+    },
+    "Caravan_Neolithic_BulkGoods": {
+      "defName": "Caravan_Neolithic_BulkGoods",
+      "label": "bulk goods trader",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 750,
+            "max": 1200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "WoodLog",
+          "countRange": {
+            "min": 100,
+            "max": 350
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Cloth",
+          "countRange": {
+            "min": 100,
+            "max": 350
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Pemmican",
+          "countRange": {
+            "min": 250,
+            "max": 300
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineHerbal",
+          "countRange": {
+            "min": 0,
+            "max": 10
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Dye",
+          "countRange": {
+            "min": 20,
+            "max": 30
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Textiles",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 2
+          },
+          "totalPriceRange": {
+            "min": 200,
+            "max": 600
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "FoodRaw",
+          "thingDefCountRange": {
+            "min": 4,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 400,
+            "max": 600
+          },
+          "excludedCategories": [
+            "EggsFertilized"
+          ]
+        },
+        {
+          "_class": "StockGenerator_MultiDef",
+          "thingDefs": [
+            "Chocolate",
+            "Kibble"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "maxTechLevelGenerate": "Neolithic"
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "BasicClothing",
+          "countRange": {
+            "min": 7,
+            "max": 7
+          },
+          "maxTechLevelGenerate": "Neolithic"
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Clothing",
+          "countRange": {
+            "min": 3,
+            "max": 3
+          },
+          "maxTechLevelGenerate": "Neolithic"
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "maxWildness": 0.7,
+          "tradeTagsSell": [
+            "AnimalFarm"
+          ],
+          "tradeTagsBuy": [
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 2,
+            "max": 2
+          },
+          "countRange": {
+            "min": 3,
+            "max": 4
+          },
+          "createMatingPair": [
+            "AnimalFarm"
+          ]
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Caravan_Neolithic.xml"
+      }
+    },
+    "Caravan_Neolithic_ShamanMerchant": {
+      "defName": "Caravan_Neolithic_ShamanMerchant",
+      "label": "shaman merchant",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 750,
+            "max": 1200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Pemmican",
+          "countRange": {
+            "min": 150,
+            "max": 300
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Plasteel",
+          "countRange": {
+            "min": 50,
+            "max": 150
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Gold",
+          "countRange": {
+            "min": 30,
+            "max": 60
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Neutroamine",
+          "countRange": {
+            "min": 25,
+            "max": 100
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Medicine",
+          "maxTechLevelGenerate": "Neolithic",
+          "maxTechLevelBuy": "Ultra",
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "maxTechLevelGenerate": "Neolithic",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 1
+          },
+          "totalPriceRange": {
+            "min": 300,
+            "max": 700
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 1,
+              "chance": 1
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Artifact",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 3
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "tradeTagsSell": [
+            "AnimalFarm"
+          ],
+          "tradeTagsBuy": [
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 3,
+            "max": 4
+          },
+          "createMatingPair": [
+            "AnimalFarm"
+          ]
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "AnimalPart"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "UtilitySpecial"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Caravan_Neolithic.xml"
+      }
+    },
+    "Caravan_Neolithic_Slaver": {
+      "defName": "Caravan_Neolithic_Slaver",
+      "label": "slaver",
+      "requestable": false,
+      "category": "Slaver",
+      "commonalityMultFromPopulationIntent": {
+        "points": [
+          [
+            0.2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 750,
+            "max": 1200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Pemmican",
+          "countRange": {
+            "min": 150,
+            "max": 300
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineHerbal",
+          "countRange": {
+            "min": 10,
+            "max": 20
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 1,
+              "chance": 1
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_Slaves",
+          "countRange": {
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Caravan_Neolithic.xml"
+      }
+    },
+    "Caravan_Neolithic_WarMerchant": {
+      "defName": "Caravan_Neolithic_WarMerchant",
+      "label": "war merchant",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 750,
+            "max": 1200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Pemmican",
+          "countRange": {
+            "min": 150,
+            "max": 300
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineHerbal",
+          "countRange": {
+            "min": 15,
+            "max": 30
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "maxTechLevelGenerate": "Neolithic"
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 1,
+              "chance": 1
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "maxTechLevelGenerate": "Neolithic",
+          "categoryDef": "WeaponsMelee",
+          "thingDefCountRange": {
+            "min": 4,
+            "max": 4
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "WeaponRanged",
+          "maxTechLevelGenerate": "Neolithic",
+          "countRange": {
+            "min": 4,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "BasicClothing",
+          "maxTechLevelGenerate": "Neolithic",
+          "countRange": {
+            "min": 7,
+            "max": 7
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Clothing",
+          "maxTechLevelGenerate": "Neolithic",
+          "countRange": {
+            "min": 3,
+            "max": 3
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "tradeTagsSell": [
+            "AnimalFighter"
+          ],
+          "tradeTagsBuy": [
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 2,
+            "max": 2
+          },
+          "countRange": {
+            "min": 3,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Caravan_Neolithic.xml"
+      }
+    },
+    "Caravan_Outlander_BulkGoods": {
+      "defName": "Caravan_Outlander_BulkGoods",
+      "label": "bulk goods trader",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 750,
+            "max": 1200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": 30,
+            "max": 40
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentSpacer",
+          "countRange": {
+            "min": -10,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Steel",
+          "countRange": {
+            "min": 250,
+            "max": 400
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Cloth",
+          "countRange": {
+            "min": 250,
+            "max": 400
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Chemfuel",
+          "countRange": {
+            "min": 250,
+            "max": 400
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Neutroamine",
+          "countRange": {
+            "min": 70,
+            "max": 160
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Beer",
+          "totalPriceRange": {
+            "min": -100,
+            "max": 100
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Chocolate",
+          "totalPriceRange": {
+            "min": 10,
+            "max": 40
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Dye",
+          "countRange": {
+            "min": 15,
+            "max": 20
+          }
+        },
+        {
+          "_class": "StockGenerator_ReinforcedBarrels",
+          "countRange": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "FoodRaw",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 3
+          },
+          "totalPriceRange": {
+            "min": 150,
+            "max": 600
+          },
+          "excludedCategories": [
+            "EggsFertilized"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Textiles",
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_MultiDef",
+          "thingDefs": [
+            "Chocolate",
+            "Kibble",
+            "Pemmican"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs"
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "TextBook",
+          "countRange": {
+            "min": 0,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Schematic",
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Novel",
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "BasicClothing",
+          "countRange": {
+            "min": 7,
+            "max": 7
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Clothing",
+          "countRange": {
+            "min": 3,
+            "max": 3
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "BuildingsFurniture",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 3
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "maxWildness": 0.7,
+          "tradeTagsSell": [
+            "AnimalFarm"
+          ],
+          "tradeTagsBuy": [
+            "AnimalExotic"
+          ],
+          "kindCountRange": 1,
+          "countRange": {
+            "min": 3,
+            "max": 4
+          },
+          "createMatingPair": [
+            "AnimalFarm"
+          ]
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Caravan_Outlander.xml"
+      }
+    },
+    "Caravan_Outlander_CombatSupplier": {
+      "defName": "Caravan_Outlander_CombatSupplier",
+      "label": "combat supplier",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 750,
+            "max": 1200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineIndustrial",
+          "countRange": {
+            "min": 10,
+            "max": 20
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 1,
+              "chance": 1
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "WeaponRanged",
+          "countRange": {
+            "min": 5,
+            "max": 5
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "WeaponsMelee",
+          "thingDefCountRange": {
+            "min": 6,
+            "max": 6
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "MortarShell",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 3,
+            "max": 15
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Armor",
+          "countRange": {
+            "min": 5,
+            "max": 5
+          }
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "HiTechArmor"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Drugs"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "HoraxWeapon"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Caravan_Outlander.xml"
+      }
+    },
+    "Caravan_Outlander_Exotic": {
+      "defName": "Caravan_Outlander_Exotic",
+      "label": "exotic goods trader",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 750,
+            "max": 1200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": 6,
+            "max": 20
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentSpacer",
+          "countRange": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Plasteel",
+          "countRange": {
+            "min": 50,
+            "max": 150
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Gold",
+          "countRange": {
+            "min": 40,
+            "max": 80
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineUltratech",
+          "countRange": {
+            "min": 2,
+            "max": 8
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 3,
+              "chance": 1
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "TextBook",
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Schematic",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Novel",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "TechHediff",
+          "thingDefCountRange": 3,
+          "countRange": 1
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Television",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Telescope",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "ExoticMisc",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 3
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          },
+          "excludedThingDefs": [
+            "MedicineUltratech",
+            "ComponentSpacer"
+          ],
+          "customCountRanges": {
+            "Luciferium": {
+              "min": 7,
+              "max": 25
+            },
+            "Hyperweave": {
+              "min": 40,
+              "max": 120
+            }
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Artifact",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 2
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "tradeTagsSell": [
+            "AnimalUncommon",
+            "AnimalFighter",
+            "AnimalFarm",
+            "AnimalPet"
+          ],
+          "tradeTagsBuy": [
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 3,
+            "max": 3
+          },
+          "countRange": {
+            "min": 1,
+            "max": 3
+          },
+          "createMatingPair": [
+            "AnimalFarm"
+          ]
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ImplantEmpireCommon"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ImplantEmpireRoyal"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "PsylinkNeuroformer"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ExoticBuilding"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "UtilitySpecial"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Caravan_Outlander.xml"
+      }
+    },
+    "Caravan_Outlander_PirateMerchant": {
+      "defName": "Caravan_Outlander_PirateMerchant",
+      "label": "slaver",
+      "requestable": false,
+      "category": "Slaver",
+      "commonalityMultFromPopulationIntent": {
+        "points": [
+          [
+            0.2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 750,
+            "max": 1200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineIndustrial",
+          "countRange": {
+            "min": 2,
+            "max": 5
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 600,
+            "max": 1000
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "MortarShell",
+          "thingDefCountRange": {
+            "min": -1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 1,
+            "max": 10
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_Slaves",
+          "countRange": {
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "tradeTagsSell": [
+            "AnimalFighter"
+          ],
+          "tradeTagsBuy": [
+            "AnimalUncommon",
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Caravan_Outlander.xml"
+      }
+    },
+    "Orbital_BulkGoods": {
+      "defName": "Orbital_BulkGoods",
+      "label": "bulk goods trader",
+      "orbital": true,
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 2000,
+            "max": 4000
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": 15,
+            "max": 30
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentSpacer",
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Steel",
+          "countRange": {
+            "min": 500,
+            "max": 800
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "WoodLog",
+          "countRange": {
+            "min": 500,
+            "max": 800
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Plasteel",
+          "countRange": {
+            "min": 100,
+            "max": 400
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Cloth",
+          "countRange": {
+            "min": 200,
+            "max": 600
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineIndustrial",
+          "countRange": {
+            "min": 20,
+            "max": 30
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Gold",
+          "countRange": {
+            "min": 50,
+            "max": 200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Neutroamine",
+          "countRange": {
+            "min": 100,
+            "max": 200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Chemfuel",
+          "countRange": {
+            "min": 200,
+            "max": 600
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Chocolate",
+          "totalPriceRange": {
+            "min": -70,
+            "max": 100
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Beer",
+          "totalPriceRange": {
+            "min": -70,
+            "max": 200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Dye",
+          "countRange": {
+            "min": 30,
+            "max": 60
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Textiles",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "totalPriceRange": {
+            "min": 2200,
+            "max": 4000
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "ResourcesRaw",
+          "excludedThingDefs": [
+            "Silver"
+          ],
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 800,
+            "max": 1500
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "FoodRaw",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 800,
+            "max": 1500
+          },
+          "excludedCategories": [
+            "EggsFertilized"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "FoodMeals",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 15,
+            "max": 30
+          }
+        },
+        {
+          "_class": "StockGenerator_MultiDef",
+          "thingDefs": [
+            "Kibble",
+            "Chocolate",
+            "Pemmican"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 1000,
+            "max": 2000
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "TextBook",
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Schematic",
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Novel",
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "BasicClothing",
+          "countRange": {
+            "min": 7,
+            "max": 15
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Clothing",
+          "countRange": {
+            "min": 3,
+            "max": 5
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "BuildingsFurniture",
+          "thingDefCountRange": {
+            "min": 0,
+            "max": 3
+          },
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "maxWildness": 0.7,
+          "checkTemperature": false,
+          "tradeTagsSell": [
+            "AnimalFarm",
+            "AnimalPet"
+          ],
+          "tradeTagsBuy": [
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "countRange": {
+            "min": 10,
+            "max": 20
+          },
+          "createMatingPair": [
+            "AnimalFarm"
+          ]
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "GravshipUpgrade"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Orbital_Misc.xml"
+      }
+    },
+    "Orbital_CombatSupplier": {
+      "defName": "Orbital_CombatSupplier",
+      "label": "combat supplier",
+      "orbital": true,
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 2000,
+            "max": 4000
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": 5,
+            "max": 10
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineIndustrial",
+          "countRange": {
+            "min": 30,
+            "max": 50
+          }
+        },
+        {
+          "_class": "StockGenerator_ReinforcedBarrels",
+          "countRange": {
+            "min": 5,
+            "max": 10
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs"
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 1,
+              "chance": 1
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "WeaponRanged",
+          "countRange": {
+            "min": 10,
+            "max": 14
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "WeaponsMelee",
+          "thingDefCountRange": {
+            "min": 5,
+            "max": 6
+          },
+          "countRange": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "MortarShell",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 20,
+            "max": 40
+          },
+          "excludedThingDefs": null
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Armor",
+          "countRange": {
+            "min": 8,
+            "max": 10
+          }
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "HoraxWeapon"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "GravshipUpgrade"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Orbital_Misc.xml"
+      }
+    },
+    "Orbital_Exotic": {
+      "defName": "Orbital_Exotic",
+      "label": "exotic goods trader",
+      "orbital": true,
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 2000,
+            "max": 4000
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": 5,
+            "max": 30
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentSpacer",
+          "countRange": {
+            "min": 3,
+            "max": 8
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Gold",
+          "countRange": {
+            "min": 200,
+            "max": 400
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Plasteel",
+          "countRange": {
+            "min": 100,
+            "max": 400
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineUltratech",
+          "countRange": {
+            "min": 5,
+            "max": 30
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Neutroamine",
+          "countRange": {
+            "min": 100,
+            "max": 500
+          }
+        },
+        {
+          "_class": "StockGenerator_MultiDef",
+          "thingDefs": [
+            "Chocolate"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 4
+          },
+          "totalPriceRange": {
+            "min": 2000,
+            "max": 3000
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 3,
+              "chance": 1
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "TextBook",
+          "countRange": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Schematic",
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Novel",
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "TechHediff",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 5
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Television",
+          "thingDefCountRange": {
+            "min": 1,
+            "max": 3
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Telescope",
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Art",
+          "countRange": {
+            "min": 4,
+            "max": 8
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "ExoticMisc",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 5
+          },
+          "countRange": {
+            "min": 1,
+            "max": 2
+          },
+          "excludedThingDefs": [
+            "Luciferium",
+            "MedicineUltratech",
+            "ComponentSpacer"
+          ],
+          "customCountRanges": {
+            "Hyperweave": {
+              "min": 50,
+              "max": 200
+            }
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Artifact",
+          "thingDefCountRange": {
+            "min": 2,
+            "max": 4
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "checkTemperature": false,
+          "tradeTagsSell": [
+            "AnimalUncommon",
+            "AnimalFighter",
+            "AnimalFarm"
+          ],
+          "tradeTagsBuy": [
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 2,
+            "max": 3
+          },
+          "createMatingPair": [
+            "AnimalFarm"
+          ]
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ImplantEmpireCommon"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ImplantEmpireRoyal"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "PsylinkNeuroformer"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ExoticBuilding"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "UtilitySpecial"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "GravshipUpgrade"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Orbital_Misc.xml"
+      }
+    },
+    "Orbital_PirateMerchant": {
+      "defName": "Orbital_PirateMerchant",
+      "label": "slave ship",
+      "orbital": true,
+      "requestable": false,
+      "category": "Slaver",
+      "commonalityMultFromPopulationIntent": {
+        "points": [
+          [
+            0.2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 2000,
+            "max": 4000
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": 5,
+            "max": 10
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Beer",
+          "totalPriceRange": {
+            "min": -300,
+            "max": 300
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineIndustrial",
+          "countRange": {
+            "min": 5,
+            "max": 15
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Neutroamine",
+          "countRange": {
+            "min": 100,
+            "max": 400
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Chemfuel",
+          "countRange": {
+            "min": 50,
+            "max": 200
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Chocolate",
+          "countRange": {
+            "min": 50,
+            "max": 200
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "thingDefCountRange": {
+            "min": 3,
+            "max": 6
+          },
+          "totalPriceRange": {
+            "min": 2000,
+            "max": 3000
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "WeaponRanged",
+          "countRange": {
+            "min": -1,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Armor",
+          "countRange": {
+            "min": -2,
+            "max": 2
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "TechHediff",
+          "thingDefCountRange": {
+            "min": -4,
+            "max": 5
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Tag",
+          "tradeTag": "Artifact",
+          "thingDefCountRange": {
+            "min": -5,
+            "max": 1
+          },
+          "countRange": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Slaves",
+          "countRange": {
+            "min": 2,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_Animals",
+          "checkTemperature": false,
+          "tradeTagsSell": [
+            "AnimalFighter"
+          ],
+          "tradeTagsBuy": [
+            "AnimalUncommon",
+            "AnimalExotic"
+          ],
+          "kindCountRange": {
+            "min": 1,
+            "max": 2
+          },
+          "countRange": {
+            "min": 1,
+            "max": 3
+          }
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ImplantEmpireCommon"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "ImplantEmpireRoyal"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "PsylinkNeuroformer"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "GravshipUpgrade"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Orbital_Misc.xml"
+      }
+    },
+    "Visitor_Neolithic_Standard": {
+      "defName": "Visitor_Neolithic_Standard",
+      "label": "trader",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 50,
+            "max": 250
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Pemmican",
+          "countRange": {
+            "min": 40,
+            "max": 80
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineHerbal",
+          "countRange": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_MultiDef",
+          "thingDefs": [
+            "Cloth",
+            "Chocolate"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "maxTechLevelGenerate": "Neolithic",
+          "thingDefCountRange": {
+            "min": -1,
+            "max": 1
+          },
+          "totalPriceRange": {
+            "min": 200,
+            "max": 400
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 1,
+              "chance": 0.5
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "WeaponRanged",
+          "maxTechLevelGenerate": "Neolithic",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "maxTechLevelGenerate": "Neolithic",
+          "categoryDef": "WeaponsMelee",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Clothing",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          },
+          "maxTechLevelGenerate": "Neolithic"
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Visitor_Neolithic.xml"
+      }
+    },
+    "Visitor_Outlander_Standard": {
+      "defName": "Visitor_Outlander_Standard",
+      "label": "trader",
+      "stockGenerators": [
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "Silver",
+          "countRange": {
+            "min": 50,
+            "max": 250
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "ComponentIndustrial",
+          "countRange": {
+            "min": -2,
+            "max": 5
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MealSurvivalPack",
+          "countRange": {
+            "min": 3,
+            "max": 6
+          }
+        },
+        {
+          "_class": "StockGenerator_SingleDef",
+          "thingDef": "MedicineIndustrial",
+          "countRange": {
+            "min": 1,
+            "max": 6
+          }
+        },
+        {
+          "_class": "StockGenerator_ReinforcedBarrels",
+          "countRange": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "_class": "StockGenerator_MultiDef",
+          "thingDefs": [
+            "Cloth",
+            "Chocolate"
+          ]
+        },
+        {
+          "_class": "StockGenerator_Category",
+          "categoryDef": "Drugs",
+          "thingDefCountRange": {
+            "min": -1,
+            "max": 1
+          },
+          "totalPriceRange": {
+            "min": 100,
+            "max": 300
+          }
+        },
+        {
+          "_class": "StockGenerator_Techprints",
+          "countChances": [
+            {
+              "count": 1,
+              "chance": 0.5
+            }
+          ]
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "WeaponRanged",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_MarketValue",
+          "tradeTag": "Clothing",
+          "countRange": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        {
+          "_class": "StockGenerator_BuyExpensiveSimple"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "Art"
+        },
+        {
+          "_class": "StockGenerator_BuyTradeTag",
+          "tag": "MusicalInstrument"
+        }
+      ],
+      "_meta": {
+        "defType": "TraderKindDef",
+        "sourceFile": "Defs/TraderKindDefs/TraderKinds_Visitor_Outlander.xml"
+      }
+    }
+  }
+}

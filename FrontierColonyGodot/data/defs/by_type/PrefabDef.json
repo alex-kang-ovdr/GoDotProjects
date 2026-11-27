@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "def_type": "PrefabDef",
+  "count": 12,
+  "defs": {
+    "AncientBarrel_Cluster": {
+      "defName": "AncientBarrel_Cluster",
+      "size": [
+        3,
+        2
+      ],
+      "things": [
+        {
+          "thingDef": "AncientBarrel",
+          "chance": 0.75,
+          "positions": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientDisplayBank_Edge": {
+      "defName": "AncientDisplayBank_Edge",
+      "edgeOnly": true,
+      "size": [
+        3,
+        1
+      ],
+      "things": [
+        {
+          "thingDef": "AncientDisplayBank",
+          "position": [
+            1,
+            0,
+            0
+          ],
+          "relativeRotation": "Opposite"
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientEquipmentBlocks_Rows": {
+      "defName": "AncientEquipmentBlocks_Rows",
+      "size": [
+        4,
+        4
+      ],
+      "things": [
+        {
+          "thingDef": "AncientEquipmentBlocks",
+          "positions": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              2
+            ]
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientGenerator_SmallCluster": {
+      "defName": "AncientGenerator_SmallCluster",
+      "size": [
+        5,
+        3
+      ],
+      "things": [
+        {
+          "thingDef": "AncientGenerator",
+          "positions": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "thingDef": "AncientBarrel",
+          "rects": [
+            [
+              2,
+              0,
+              2,
+              2
+            ],
+            [
+              4,
+              0,
+              4,
+              0
+            ]
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientLamp_Single": {
+      "defName": "AncientLamp_Single",
+      "size": [
+        1,
+        1
+      ],
+      "things": [
+        {
+          "thingDef": "AncientLamp",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientLockerBank_Row": {
+      "defName": "AncientLockerBank_Row",
+      "edgeOnly": true,
+      "size": [
+        6,
+        1
+      ],
+      "things": [
+        {
+          "thingDef": "AncientLockerBank",
+          "positions": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0
+            ]
+          ],
+          "relativeRotation": "Opposite"
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientMachine_Rows": {
+      "defName": "AncientMachine_Rows",
+      "size": [
+        5,
+        7
+      ],
+      "things": [
+        {
+          "thingDef": "AncientMachine",
+          "positions": [
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              5
+            ]
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientStorageCylinder_Edge": {
+      "defName": "AncientStorageCylinder_Edge",
+      "edgeOnly": true,
+      "size": [
+        2,
+        1
+      ],
+      "things": [
+        {
+          "thingDef": "AncientStorageCylinder",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientSystemRack": {
+      "defName": "AncientSystemRack",
+      "rotations": "North",
+      "size": [
+        2,
+        4
+      ],
+      "things": [
+        {
+          "thingDef": "AncientSystemRack",
+          "position": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "AncientSystemRacks_Rows": {
+      "defName": "AncientSystemRacks_Rows",
+      "rotations": "North",
+      "size": [
+        5,
+        3
+      ],
+      "things": [
+        {
+          "thingDef": "AncientSystemRack",
+          "positions": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              4,
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "OperatingTables": {
+      "defName": "OperatingTables",
+      "rotations": "North",
+      "size": [
+        5,
+        5
+      ],
+      "things": [
+        {
+          "thingDef": "AncientOperatingTable",
+          "positions": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              3
+            ],
+            [
+              4,
+              0,
+              3
+            ]
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    },
+    "Shelves_Rows": {
+      "defName": "Shelves_Rows",
+      "size": [
+        4,
+        5
+      ],
+      "things": [
+        {
+          "thingDef": "Shelf",
+          "positions": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              3
+            ],
+            [
+              3,
+              0,
+              3
+            ]
+          ],
+          "relativeRotation": "Opposite",
+          "stuff": "Steel"
+        },
+        {
+          "thingDef": "Shelf",
+          "positions": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              2,
+              0,
+              4
+            ]
+          ],
+          "stuff": "Steel"
+        }
+      ],
+      "_meta": {
+        "defType": "PrefabDef",
+        "sourceFile": "Defs/PrefabDefs/CommonRoomPrefabs.xml"
+      }
+    }
+  }
+}

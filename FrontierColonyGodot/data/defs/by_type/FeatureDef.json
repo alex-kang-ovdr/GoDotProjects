@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "def_type": "FeatureDef",
+  "count": 20,
+  "defs": {
+    "Archipelago": {
+      "defName": "Archipelago",
+      "workerClass": "FeatureWorker_Archipelago",
+      "order": 20,
+      "minRootGroupSize": 3,
+      "maxRootGroupSize": 75,
+      "nameMaker": "NamerArchipelago",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "AridShrubland": {
+      "defName": "AridShrubland",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 430,
+      "rootBiomes": [
+        "AridShrubland"
+      ],
+      "acceptableBiomes": [
+        "Tundra",
+        "Desert",
+        "ExtremeDesert"
+      ],
+      "nameMaker": "NamerAridShrubland",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "Bay": {
+      "defName": "Bay",
+      "workerClass": "FeatureWorker_Bay",
+      "order": 100,
+      "minSize": 30,
+      "maxSize": 1500,
+      "canTouchWorldEdge": false,
+      "nameMaker": "NamerBay",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "BorealForest": {
+      "defName": "BorealForest",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 420,
+      "rootBiomes": [
+        "BorealForest"
+      ],
+      "acceptableBiomes": [
+        "TemperateForest",
+        "TemperateSwamp"
+      ],
+      "nameMaker": "NamerBorealForest",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "ColdBog": {
+      "defName": "ColdBog",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 330,
+      "rootBiomes": [
+        "ColdBog"
+      ],
+      "acceptableBiomes": [
+        "TemperateSwamp",
+        "TropicalSwamp"
+      ],
+      "nameMaker": "NamerSwamp",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "Desert": {
+      "defName": "Desert",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 300,
+      "rootBiomes": [
+        "Desert",
+        "ExtremeDesert"
+      ],
+      "acceptableBiomes": [
+        "AridShrubland"
+      ],
+      "nameMaker": "NamerDesert",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "IceSheet": {
+      "defName": "IceSheet",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 440,
+      "rootBiomes": [
+        "IceSheet",
+        "SeaIce"
+      ],
+      "acceptableBiomes": [
+        "Tundra"
+      ],
+      "nameMaker": "NamerIceSheet",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "Island": {
+      "defName": "Island",
+      "workerClass": "FeatureWorker_Island",
+      "order": 10,
+      "minSize": 15,
+      "maxSize": 350,
+      "nameMaker": "NamerIsland",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "Lake": {
+      "defName": "Lake",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 110,
+      "minSize": 3,
+      "rootBiomes": [
+        "Lake"
+      ],
+      "nameMaker": "NamerLake",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "MountainRange": {
+      "defName": "MountainRange",
+      "workerClass": "FeatureWorker_MountainRange",
+      "order": 200,
+      "minRootGroupSize": 3,
+      "minRootGroupsInCluster": 1,
+      "maxSpaceBetweenRootGroups": 1,
+      "minSize": 150,
+      "nameMaker": "NamerMountainRange",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "Ocean": {
+      "defName": "Ocean",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 140,
+      "minSize": 1500,
+      "rootBiomes": [
+        "Ocean"
+      ],
+      "nameMaker": "NamerOcean",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "OceanBay": {
+      "defName": "OceanBay",
+      "workerClass": "FeatureWorker_Bay",
+      "order": 130,
+      "minSize": 8000,
+      "maxPctOfWholeArea": 0.5,
+      "maxPassageWidth": 12,
+      "rootBiomes": [
+        "Ocean"
+      ],
+      "nameMaker": "NamerOcean",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "OuterOcean": {
+      "defName": "OuterOcean",
+      "workerClass": "FeatureWorker_OuterOcean",
+      "order": 150,
+      "minSize": 15,
+      "nameMaker": "NamerOcean",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "Peninsula": {
+      "defName": "Peninsula",
+      "workerClass": "FeatureWorker_Peninsula",
+      "order": 30,
+      "minSize": 30,
+      "maxSize": 400,
+      "nameMaker": "NamerPeninsula",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "Sea": {
+      "defName": "Sea",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 120,
+      "minSize": 15,
+      "maxSize": 1500,
+      "rootBiomes": [
+        "Ocean"
+      ],
+      "canTouchWorldEdge": false,
+      "nameMaker": "NamerSea",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "TemperateForest": {
+      "defName": "TemperateForest",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 400,
+      "rootBiomes": [
+        "TemperateForest",
+        "TemperateSwamp"
+      ],
+      "acceptableBiomes": [
+        "BorealForest",
+        "TropicalRainforest",
+        "TropicalSwamp"
+      ],
+      "nameMaker": "NamerForest",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "TemperateSwamp": {
+      "defName": "TemperateSwamp",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 310,
+      "rootBiomes": [
+        "TemperateSwamp"
+      ],
+      "acceptableBiomes": [
+        "TropicalSwamp",
+        "ColdBog"
+      ],
+      "nameMaker": "NamerSwamp",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "TropicalRainforest": {
+      "defName": "TropicalRainforest",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 410,
+      "rootBiomes": [
+        "TropicalRainforest",
+        "TropicalSwamp"
+      ],
+      "acceptableBiomes": [
+        "TemperateForest",
+        "TemperateSwamp"
+      ],
+      "nameMaker": "NamerTropicalRainforest",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "TropicalSwamp": {
+      "defName": "TropicalSwamp",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 320,
+      "rootBiomes": [
+        "TropicalSwamp"
+      ],
+      "acceptableBiomes": [
+        "TemperateSwamp",
+        "ColdBog"
+      ],
+      "nameMaker": "NamerSwamp",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    },
+    "Tundra": {
+      "defName": "Tundra",
+      "workerClass": "FeatureWorker_Biome",
+      "order": 450,
+      "rootBiomes": [
+        "Tundra"
+      ],
+      "acceptableBiomes": [
+        "AridShrubland",
+        "IceSheet",
+        "SeaIce"
+      ],
+      "nameMaker": "NamerTundra",
+      "_meta": {
+        "defType": "FeatureDef",
+        "sourceFile": "Defs/Misc/FeatureDefs/Features.xml"
+      }
+    }
+  }
+}

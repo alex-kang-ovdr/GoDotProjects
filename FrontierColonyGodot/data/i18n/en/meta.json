@@ -1,0 +1,11 @@
+{
+  "languageInfo": {
+    "friendlyNameNative": "English",
+    "friendlyNameEnglish": "English",
+    "canBeTiny": "true",
+    "languageWorkerClass": "LanguageWorker_English",
+    "credits": ""
+  },
+  "about": "This is the default language data written by Tynan Sylvester.\n\nThis is just example data. The default English data is in the main XML data for the core mod.\n  \nIf you want to make another language, just write all the strings in all defs in this format:\n\n<defName.fieldName>Translation</defName.fieldName>\n\nTo do other def types, make other directories under DefLinked named after the type of def you want to modify.\ne.g. to modify the FactionDefs, make a folder called FactionDef and put your translations in it.\n\nFor a full translation, you'll have to make a directory for every type of def with a player-visible string field (that's most of them).\n\nSee the German translation for reference - it's always well-formatted.\n\nTy",
+  "iconExtracted": true
+}

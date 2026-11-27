@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "def_type": "PawnCapacityDef",
+  "count": 11,
+  "defs": {
+    "BloodFiltration": {
+      "defName": "BloodFiltration",
+      "label": "blood filtration",
+      "labelMechanoids": "fluid reprocessing",
+      "labelDrones": "pneumatics",
+      "listOrder": 90,
+      "workerClass": "PawnCapacityWorker_BloodFiltration",
+      "lethalFlesh": true,
+      "lethalMechanoids": true,
+      "showOnMechanoids": true,
+      "showOnAnomalyEntities": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "BloodPumping": {
+      "defName": "BloodPumping",
+      "label": "blood pumping",
+      "labelMechanoids": "power generation",
+      "labelDrones": "battery integrity",
+      "listOrder": 100,
+      "workerClass": "PawnCapacityWorker_BloodPumping",
+      "lethalFlesh": true,
+      "lethalMechanoids": true,
+      "showOnAnomalyEntities": false,
+      "showOnMechanoids": true,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Breathing": {
+      "defName": "Breathing",
+      "label": "breathing",
+      "listOrder": 80,
+      "workerClass": "PawnCapacityWorker_Breathing",
+      "lethalFlesh": true,
+      "showOnMechanoids": false,
+      "showOnAnomalyEntities": false,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Consciousness": {
+      "defName": "Consciousness",
+      "label": "consciousness",
+      "listOrder": 10,
+      "workerClass": "PawnCapacityWorker_Consciousness",
+      "labelMechanoids": "Data processing",
+      "labelAnomalyEntity": "Sentience",
+      "labelDrones": "Performance",
+      "lethalFlesh": true,
+      "lethalMechanoids": true,
+      "showOnCaravanHealthTab": true,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Eating": {
+      "defName": "Eating",
+      "label": "eating",
+      "listOrder": 50,
+      "workerClass": "PawnCapacityWorker_Eating",
+      "minValue": 0.1,
+      "zeroIfCannotBeAwake": true,
+      "showOnMechanoids": false,
+      "showOnAnomalyEntities": false,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Hearing": {
+      "defName": "Hearing",
+      "label": "hearing",
+      "listOrder": 70,
+      "workerClass": "PawnCapacityWorker_Hearing",
+      "showOnAnomalyEntities": false,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Manipulation": {
+      "defName": "Manipulation",
+      "label": "manipulation",
+      "listOrder": 30,
+      "workerClass": "PawnCapacityWorker_Manipulation",
+      "zeroIfCannotBeAwake": true,
+      "showOnCaravanHealthTab": true,
+      "showOnAnomalyEntities": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Metabolism": {
+      "defName": "Metabolism",
+      "label": "digestion",
+      "listOrder": 110,
+      "workerClass": "PawnCapacityWorker_Metabolism",
+      "lethalFlesh": true,
+      "showOnMechanoids": false,
+      "showOnAnomalyEntities": false,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Moving": {
+      "defName": "Moving",
+      "label": "moving",
+      "listOrder": 20,
+      "workerClass": "PawnCapacityWorker_Moving",
+      "minForCapable": 0.15,
+      "zeroIfCannotBeAwake": true,
+      "showOnCaravanHealthTab": true,
+      "showOnAnomalyEntities": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Sight": {
+      "defName": "Sight",
+      "label": "sight",
+      "listOrder": 60,
+      "workerClass": "PawnCapacityWorker_Sight",
+      "showOnAnomalyEntities": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    },
+    "Talking": {
+      "defName": "Talking",
+      "label": "talking",
+      "listOrder": 40,
+      "workerClass": "PawnCapacityWorker_Talking",
+      "zeroIfCannotBeAwake": true,
+      "labelMechanoids": "Communication",
+      "showOnAnimals": false,
+      "showOnAnomalyEntities": false,
+      "showOnDrones": false,
+      "_meta": {
+        "defType": "PawnCapacityDef",
+        "sourceFile": "Defs/PawnCapacityDefs/PawnCapacity.xml"
+      }
+    }
+  }
+}

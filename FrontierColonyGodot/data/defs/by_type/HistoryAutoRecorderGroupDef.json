@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "def_type": "HistoryAutoRecorderGroupDef",
+  "count": 4,
+  "defs": {
+    "ColonistMood": {
+      "defName": "ColonistMood",
+      "label": "colonist mood",
+      "useFixedScale": true,
+      "fixedScale": [
+        0,
+        100
+      ],
+      "historyAutoRecorderDefs": [
+        "ColonistMood"
+      ],
+      "_meta": {
+        "defType": "HistoryAutoRecorderGroupDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorderGroups.xml"
+      }
+    },
+    "Debug": {
+      "defName": "Debug",
+      "label": "debug",
+      "historyAutoRecorderDefs": [
+        "Adaptation",
+        "ThreatPoints",
+        "PopAdaptation",
+        "PopIntent"
+      ],
+      "onlyPositiveValues": false,
+      "devModeOnly": true,
+      "_meta": {
+        "defType": "HistoryAutoRecorderGroupDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorderGroups.xml"
+      }
+    },
+    "Population": {
+      "defName": "Population",
+      "label": "population",
+      "integersOnly": true,
+      "historyAutoRecorderDefs": [
+        "FreeColonists",
+        "Prisoners"
+      ],
+      "_meta": {
+        "defType": "HistoryAutoRecorderGroupDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorderGroups.xml"
+      }
+    },
+    "Wealth": {
+      "defName": "Wealth",
+      "label": "wealth",
+      "historyAutoRecorderDefs": [
+        "Wealth_Total",
+        "Wealth_Items",
+        "Wealth_Buildings",
+        "Wealth_Pawns"
+      ],
+      "_meta": {
+        "defType": "HistoryAutoRecorderGroupDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorderGroups.xml"
+      }
+    }
+  }
+}

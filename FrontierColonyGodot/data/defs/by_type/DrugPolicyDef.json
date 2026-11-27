@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "def_type": "DrugPolicyDef",
+  "count": 4,
+  "defs": {
+    "NoDrugs": {
+      "defName": "NoDrugs",
+      "label": "no drugs",
+      "_meta": {
+        "defType": "DrugPolicyDef",
+        "sourceFile": "Defs/DrugPolicyDefs/DrugPolicyDefs.xml"
+      }
+    },
+    "OneDrinkPerDay": {
+      "defName": "OneDrinkPerDay",
+      "label": "one drink per day",
+      "entries": [
+        {
+          "drug": "Beer",
+          "allowedForJoy": true,
+          "allowScheduled": true,
+          "takeToInventory": 1,
+          "daysFrequency": 1
+        },
+        {
+          "drug": "SmokeleafJoint",
+          "allowedForJoy": true
+        }
+      ],
+      "_meta": {
+        "defType": "DrugPolicyDef",
+        "sourceFile": "Defs/DrugPolicyDefs/DrugPolicyDefs.xml"
+      }
+    },
+    "SocialDrugs": {
+      "defName": "SocialDrugs",
+      "label": "social drugs",
+      "entries": [
+        {
+          "drug": "Beer",
+          "allowedForJoy": true
+        },
+        {
+          "drug": "SmokeleafJoint",
+          "allowedForJoy": true
+        }
+      ],
+      "_meta": {
+        "defType": "DrugPolicyDef",
+        "sourceFile": "Defs/DrugPolicyDefs/DrugPolicyDefs.xml"
+      }
+    },
+    "Unrestricted": {
+      "defName": "Unrestricted",
+      "label": "unrestricted",
+      "allowPleasureDrugs": true,
+      "_meta": {
+        "defType": "DrugPolicyDef",
+        "sourceFile": "Defs/DrugPolicyDefs/DrugPolicyDefs.xml"
+      }
+    }
+  }
+}

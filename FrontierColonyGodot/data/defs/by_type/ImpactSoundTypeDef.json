@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "def_type": "ImpactSoundTypeDef",
+  "count": 6,
+  "defs": {
+    "Blunt": {
+      "defName": "Blunt",
+      "_meta": {
+        "defType": "ImpactSoundTypeDef",
+        "sourceFile": "Defs/Misc/ImpactSoundTypeDefs/ImpactSoundTypeDefs.xml"
+      }
+    },
+    "Bullet": {
+      "defName": "Bullet",
+      "_meta": {
+        "defType": "ImpactSoundTypeDef",
+        "sourceFile": "Defs/Misc/ImpactSoundTypeDefs/ImpactSoundTypeDefs.xml"
+      }
+    },
+    "Electric": {
+      "defName": "Electric",
+      "_meta": {
+        "defType": "ImpactSoundTypeDef",
+        "sourceFile": "Defs/Misc/ImpactSoundTypeDefs/ImpactSoundTypeDefs.xml"
+      }
+    },
+    "Slice": {
+      "defName": "Slice",
+      "_meta": {
+        "defType": "ImpactSoundTypeDef",
+        "sourceFile": "Defs/Misc/ImpactSoundTypeDefs/ImpactSoundTypeDefs.xml"
+      }
+    },
+    "Tornado": {
+      "defName": "Tornado",
+      "playOnlyIfHitPawn": true,
+      "_meta": {
+        "defType": "ImpactSoundTypeDef",
+        "sourceFile": "Defs/Misc/ImpactSoundTypeDefs/ImpactSoundTypeDefs.xml"
+      }
+    },
+    "Toxic": {
+      "defName": "Toxic",
+      "playOnlyIfHitPawn": true,
+      "soundDef": "ToxicBuildupGained",
+      "_meta": {
+        "defType": "ImpactSoundTypeDef",
+        "sourceFile": "Defs/Misc/ImpactSoundTypeDefs/ImpactSoundTypeDefs.xml"
+      }
+    }
+  }
+}

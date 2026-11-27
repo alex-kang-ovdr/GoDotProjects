@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "def_type": "StuffAppearanceDef",
+  "count": 4,
+  "defs": {
+    "Bricks": {
+      "defName": "Bricks",
+      "_meta": {
+        "defType": "StuffAppearanceDef",
+        "sourceFile": "Defs/Misc/StuffAppearanceDefs/StuffAppearances.xml"
+      }
+    },
+    "Metal": {
+      "defName": "Metal",
+      "_meta": {
+        "defType": "StuffAppearanceDef",
+        "sourceFile": "Defs/Misc/StuffAppearanceDefs/StuffAppearances.xml"
+      }
+    },
+    "Planks": {
+      "defName": "Planks",
+      "_meta": {
+        "defType": "StuffAppearanceDef",
+        "sourceFile": "Defs/Misc/StuffAppearanceDefs/StuffAppearances.xml"
+      }
+    },
+    "Smooth": {
+      "defName": "Smooth",
+      "_meta": {
+        "defType": "StuffAppearanceDef",
+        "sourceFile": "Defs/Misc/StuffAppearanceDefs/StuffAppearances.xml"
+      }
+    }
+  }
+}

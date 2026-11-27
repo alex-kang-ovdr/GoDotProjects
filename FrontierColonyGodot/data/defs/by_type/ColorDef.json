@@ -1,0 +1,1448 @@
+{
+  "schema_version": 1,
+  "def_type": "ColorDef",
+  "count": 81,
+  "defs": {
+    "Blonde": {
+      "colorType": "Hair",
+      "defName": "Blonde",
+      "color": [
+        237,
+        202,
+        156
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "HairColorDefBase"
+        ]
+      }
+    },
+    "DarkBlack": {
+      "colorType": "Hair",
+      "defName": "DarkBlack",
+      "color": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "HairColorDefBase"
+        ]
+      }
+    },
+    "DarkBrown": {
+      "colorType": "Hair",
+      "defName": "DarkBrown",
+      "color": [
+        90,
+        58,
+        32
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "HairColorDefBase"
+        ]
+      }
+    },
+    "DarkReddish": {
+      "colorType": "Hair",
+      "defName": "DarkReddish",
+      "color": [
+        0.25,
+        0.2,
+        0.15
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "HairColorDefBase"
+        ]
+      }
+    },
+    "DarkSaturatedReddish": {
+      "colorType": "Hair",
+      "defName": "DarkSaturatedReddish",
+      "color": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "HairColorDefBase"
+        ]
+      }
+    },
+    "MidBlack": {
+      "colorType": "Hair",
+      "defName": "MidBlack",
+      "color": [
+        0.31,
+        0.28,
+        0.26
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "HairColorDefBase"
+        ]
+      }
+    },
+    "PitchBlack": {
+      "colorType": "Hair",
+      "defName": "PitchBlack",
+      "color": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "HairColorDefBase"
+        ]
+      }
+    },
+    "PlanBlue": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanBlue",
+      "color": [
+        0.2,
+        0.4,
+        0.9,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "PlanCyan": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanCyan",
+      "color": [
+        0.4,
+        0.9,
+        0.9,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "PlanGray": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanGray",
+      "color": [
+        0.68,
+        0.68,
+        0.68,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "PlanGreen": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanGreen",
+      "color": [
+        0.4,
+        0.9,
+        0.4,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "PlanOrange": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanOrange",
+      "color": [
+        0.9,
+        0.7,
+        0.4,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "PlanPink": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanPink",
+      "color": [
+        0.9,
+        0.4,
+        0.9,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "PlanPurple": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanPurple",
+      "color": [
+        0.6,
+        0.2,
+        0.9,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "PlanRed": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanRed",
+      "color": [
+        0.9,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "PlanYellow": {
+      "colorType": "Planning",
+      "displayInStylingStationUI": false,
+      "defName": "PlanYellow",
+      "color": [
+        0.9,
+        0.9,
+        0.4,
+        0.4
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "PlanningColorDefBase"
+        ]
+      }
+    },
+    "ReddishBrown": {
+      "defName": "ReddishBrown",
+      "color": [
+        132,
+        83,
+        47
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml"
+      }
+    },
+    "SandyBlonde": {
+      "colorType": "Hair",
+      "defName": "SandyBlonde",
+      "color": [
+        193,
+        146,
+        85
+      ],
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "HairColorDefBase"
+        ]
+      }
+    },
+    "Structure_Auburn": {
+      "colorType": "Structure",
+      "defName": "Structure_Auburn",
+      "label": "auburn",
+      "color": [
+        138,
+        51,
+        36
+      ],
+      "displayOrder": 20,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Black": {
+      "colorType": "Structure",
+      "defName": "Structure_Black",
+      "label": "black",
+      "color": [
+        60,
+        60,
+        60
+      ],
+      "displayOrder": 620,
+      "displayInStylingStationUI": false,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Blue": {
+      "colorType": "Structure",
+      "defName": "Structure_Blue",
+      "label": "blue",
+      "color": [
+        24,
+        65,
+        121
+      ],
+      "displayOrder": 160,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BlueIce": {
+      "colorType": "Structure",
+      "defName": "Structure_BlueIce",
+      "label": "ice blue",
+      "color": [
+        140,
+        148,
+        174
+      ],
+      "displayOrder": 180,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BluePastel": {
+      "colorType": "Structure",
+      "defName": "Structure_BluePastel",
+      "label": "pastel blue",
+      "color": [
+        126,
+        164,
+        204
+      ],
+      "displayOrder": 490,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BlueSky": {
+      "colorType": "Structure",
+      "defName": "Structure_BlueSky",
+      "label": "sky blue",
+      "color": [
+        95,
+        133,
+        191
+      ],
+      "displayOrder": 200,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BlueSubtle": {
+      "colorType": "Structure",
+      "defName": "Structure_BlueSubtle",
+      "label": "subtle blue",
+      "color": [
+        67,
+        81,
+        101
+      ],
+      "displayOrder": 170,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BrownDark": {
+      "colorType": "Structure",
+      "defName": "Structure_BrownDark",
+      "label": "dark brown",
+      "color": [
+        90,
+        69,
+        38
+      ],
+      "displayOrder": 420,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BrownDirt": {
+      "colorType": "Structure",
+      "defName": "Structure_BrownDirt",
+      "label": "dirt brown",
+      "color": [
+        119,
+        91,
+        50
+      ],
+      "displayOrder": 430,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BrownFaded": {
+      "colorType": "Structure",
+      "defName": "Structure_BrownFaded",
+      "label": "faded brown",
+      "color": [
+        86,
+        76,
+        57
+      ],
+      "displayOrder": 390,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BrownLight": {
+      "colorType": "Structure",
+      "defName": "Structure_BrownLight",
+      "label": "light brown",
+      "color": [
+        131,
+        110,
+        78
+      ],
+      "displayOrder": 410,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BrownSubtle": {
+      "colorType": "Structure",
+      "defName": "Structure_BrownSubtle",
+      "label": "subtle brown",
+      "color": [
+        101,
+        88,
+        67
+      ],
+      "displayOrder": 400,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_BrownWood": {
+      "colorType": "Structure",
+      "defName": "Structure_BrownWood",
+      "label": "wood brown",
+      "color": [
+        108,
+        78,
+        55
+      ],
+      "displayOrder": 450,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Burgundy": {
+      "colorType": "Structure",
+      "defName": "Structure_Burgundy",
+      "label": "burgundy",
+      "color": [
+        91,
+        41,
+        45
+      ],
+      "displayOrder": 40,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Cream": {
+      "colorType": "Structure",
+      "defName": "Structure_Cream",
+      "label": "cream",
+      "color": [
+        195,
+        192,
+        176
+      ],
+      "displayOrder": 540,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_DarkMauve": {
+      "colorType": "Structure",
+      "defName": "Structure_DarkMauve",
+      "label": "dark mauve",
+      "color": [
+        131,
+        78,
+        101
+      ],
+      "displayOrder": 60,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Dusk": {
+      "colorType": "Structure",
+      "defName": "Structure_Dusk",
+      "label": "dusk",
+      "color": [
+        78,
+        100,
+        131
+      ],
+      "displayOrder": 210,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Granite": {
+      "colorType": "Structure",
+      "defName": "Structure_Granite",
+      "label": "granite",
+      "color": [
+        105,
+        95,
+        97
+      ],
+      "displayOrder": 590,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Grape": {
+      "colorType": "Structure",
+      "defName": "Structure_Grape",
+      "label": "grape",
+      "color": [
+        108,
+        52,
+        97
+      ],
+      "displayOrder": 130,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GrayLight": {
+      "colorType": "Structure",
+      "defName": "Structure_GrayLight",
+      "label": "light gray",
+      "color": [
+        166,
+        166,
+        166
+      ],
+      "displayOrder": 550,
+      "displayInStylingStationUI": false,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Green": {
+      "colorType": "Structure",
+      "defName": "Structure_Green",
+      "label": "green",
+      "color": [
+        89,
+        105,
+        62
+      ],
+      "displayOrder": 250,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GreenFaded": {
+      "colorType": "Structure",
+      "defName": "Structure_GreenFaded",
+      "label": "faded green",
+      "color": [
+        86,
+        93,
+        76
+      ],
+      "displayOrder": 270,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GreenForest": {
+      "colorType": "Structure",
+      "defName": "Structure_GreenForest",
+      "label": "forest green",
+      "color": [
+        78,
+        131,
+        105
+      ],
+      "displayOrder": 280,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GreenMarsh": {
+      "colorType": "Structure",
+      "defName": "Structure_GreenMarsh",
+      "label": "marsh green",
+      "color": [
+        130,
+        131,
+        78
+      ],
+      "displayOrder": 320,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GreenMuddy": {
+      "colorType": "Structure",
+      "defName": "Structure_GreenMuddy",
+      "label": "muddy green",
+      "color": [
+        96,
+        97,
+        72
+      ],
+      "displayOrder": 310,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GreenPastel": {
+      "colorType": "Structure",
+      "defName": "Structure_GreenPastel",
+      "label": "pastel green",
+      "color": [
+        161,
+        213,
+        180
+      ],
+      "displayOrder": 500,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GreenPine": {
+      "colorType": "Structure",
+      "defName": "Structure_GreenPine",
+      "label": "pine green",
+      "color": [
+        38,
+        90,
+        64
+      ],
+      "displayOrder": 290,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GreenSwamp": {
+      "colorType": "Structure",
+      "defName": "Structure_GreenSwamp",
+      "label": "swamp green",
+      "color": [
+        112,
+        131,
+        78
+      ],
+      "displayOrder": 300,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_GreyDark": {
+      "colorType": "Structure",
+      "defName": "Structure_GreyDark",
+      "label": "dark grey",
+      "color": [
+        81,
+        81,
+        81
+      ],
+      "displayOrder": 600,
+      "displayInStylingStationUI": false,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Indigo": {
+      "colorType": "Structure",
+      "defName": "Structure_Indigo",
+      "label": "indigo",
+      "color": [
+        125,
+        73,
+        125
+      ],
+      "displayOrder": 140,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_IndigoLight": {
+      "colorType": "Structure",
+      "defName": "Structure_IndigoLight",
+      "label": "light indigo",
+      "color": [
+        144,
+        86,
+        139
+      ],
+      "displayOrder": 150,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_LimePale": {
+      "colorType": "Structure",
+      "defName": "Structure_LimePale",
+      "label": "pale lime",
+      "color": [
+        166,
+        166,
+        90
+      ],
+      "displayOrder": 380,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Limestone": {
+      "colorType": "Structure",
+      "defName": "Structure_Limestone",
+      "label": "limestone",
+      "color": [
+        158,
+        153,
+        135
+      ],
+      "displayOrder": 560,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Magenta": {
+      "colorType": "Structure",
+      "defName": "Structure_Magenta",
+      "label": "magenta",
+      "color": [
+        119,
+        50,
+        80
+      ],
+      "displayOrder": 70,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_MagentaSubtle": {
+      "colorType": "Structure",
+      "defName": "Structure_MagentaSubtle",
+      "label": "subtle magenta",
+      "color": [
+        101,
+        67,
+        82
+      ],
+      "displayOrder": 80,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Marble": {
+      "colorType": "Structure",
+      "defName": "Structure_Marble",
+      "label": "marble",
+      "color": [
+        132,
+        135,
+        132
+      ],
+      "displayOrder": 570,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Marine": {
+      "colorType": "Structure",
+      "defName": "Structure_Marine",
+      "label": "marine",
+      "color": [
+        38,
+        59,
+        90
+      ],
+      "displayOrder": 190,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Moss": {
+      "colorType": "Structure",
+      "defName": "Structure_Moss",
+      "label": "moss",
+      "color": [
+        38,
+        89,
+        90
+      ],
+      "displayOrder": 220,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_MossBright": {
+      "colorType": "Structure",
+      "defName": "Structure_MossBright",
+      "label": "bright moss",
+      "color": [
+        78,
+        130,
+        131
+      ],
+      "displayOrder": 230,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Mustard": {
+      "colorType": "Structure",
+      "defName": "Structure_Mustard",
+      "label": "mustard",
+      "color": [
+        163,
+        131,
+        49
+      ],
+      "displayOrder": 370,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Olive": {
+      "colorType": "Structure",
+      "defName": "Structure_Olive",
+      "label": "olive",
+      "color": [
+        118,
+        119,
+        50
+      ],
+      "displayOrder": 350,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_OliveDark": {
+      "colorType": "Structure",
+      "defName": "Structure_OliveDark",
+      "label": "dark olive",
+      "color": [
+        69,
+        88,
+        36
+      ],
+      "displayOrder": 360,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Orange": {
+      "colorType": "Structure",
+      "defName": "Structure_Orange",
+      "label": "orange",
+      "color": [
+        167,
+        96,
+        39
+      ],
+      "displayOrder": 460,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_OrangePastel": {
+      "colorType": "Structure",
+      "defName": "Structure_OrangePastel",
+      "label": "pastel orange",
+      "color": [
+        191,
+        137,
+        33
+      ],
+      "displayOrder": 520,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Pink": {
+      "colorType": "Structure",
+      "defName": "Structure_Pink",
+      "label": "pastel pink",
+      "color": [
+        241,
+        192,
+        218
+      ],
+      "displayOrder": 480,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Plum": {
+      "colorType": "Structure",
+      "defName": "Structure_Plum",
+      "label": "plum",
+      "color": [
+        90,
+        38,
+        60
+      ],
+      "displayOrder": 50,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Purple": {
+      "colorType": "Structure",
+      "defName": "Structure_Purple",
+      "label": "purple",
+      "color": [
+        99,
+        50,
+        119
+      ],
+      "displayOrder": 90,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_PurpleDeep": {
+      "colorType": "Structure",
+      "defName": "Structure_PurpleDeep",
+      "label": "deep purple",
+      "color": [
+        75,
+        38,
+        90
+      ],
+      "displayOrder": 120,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_PurpleMuted": {
+      "colorType": "Structure",
+      "defName": "Structure_PurpleMuted",
+      "label": "muted purple",
+      "color": [
+        116,
+        78,
+        131
+      ],
+      "displayOrder": 110,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_PurpleSubtle": {
+      "colorType": "Structure",
+      "defName": "Structure_PurpleSubtle",
+      "label": "subtle purple",
+      "color": [
+        90,
+        72,
+        97
+      ],
+      "displayOrder": 100,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Red": {
+      "colorType": "Structure",
+      "defName": "Structure_Red",
+      "label": "red",
+      "color": [
+        118,
+        49,
+        57
+      ],
+      "displayOrder": 0,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_RedPastel": {
+      "colorType": "Structure",
+      "defName": "Structure_RedPastel",
+      "label": "pastel red",
+      "color": [
+        201,
+        112,
+        112
+      ],
+      "displayOrder": 470,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_RedSubtle": {
+      "colorType": "Structure",
+      "defName": "Structure_RedSubtle",
+      "label": "subtle red",
+      "color": [
+        132,
+        84,
+        72
+      ],
+      "displayOrder": 10,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Sage": {
+      "colorType": "Structure",
+      "defName": "Structure_Sage",
+      "label": "sage",
+      "color": [
+        74,
+        110,
+        80
+      ],
+      "displayOrder": 260,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Sandstone": {
+      "colorType": "Structure",
+      "defName": "Structure_Sandstone",
+      "label": "sandstone",
+      "color": [
+        126,
+        104,
+        94
+      ],
+      "displayOrder": 580,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Scarlet": {
+      "colorType": "Structure",
+      "defName": "Structure_Scarlet",
+      "label": "scarlet",
+      "color": [
+        163,
+        41,
+        42
+      ],
+      "displayOrder": 30,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Slate": {
+      "colorType": "Structure",
+      "defName": "Structure_Slate",
+      "label": "slate",
+      "color": [
+        70,
+        70,
+        70
+      ],
+      "displayOrder": 610,
+      "displayInStylingStationUI": false,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Teal": {
+      "colorType": "Structure",
+      "defName": "Structure_Teal",
+      "label": "teal",
+      "color": [
+        50,
+        118,
+        119
+      ],
+      "displayOrder": 240,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_UmberBurnt": {
+      "colorType": "Structure",
+      "defName": "Structure_UmberBurnt",
+      "label": "burnt umber",
+      "color": [
+        90,
+        58,
+        32
+      ],
+      "displayOrder": 440,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_Viridian": {
+      "colorType": "Structure",
+      "defName": "Structure_Viridian",
+      "label": "viridian",
+      "color": [
+        50,
+        119,
+        84
+      ],
+      "displayOrder": 330,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_ViridianSubtle": {
+      "colorType": "Structure",
+      "defName": "Structure_ViridianSubtle",
+      "label": "subtle viridian",
+      "color": [
+        74,
+        94,
+        84
+      ],
+      "displayOrder": 340,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_White": {
+      "colorType": "Structure",
+      "defName": "Structure_White",
+      "label": "white",
+      "color": [
+        184,
+        184,
+        184
+      ],
+      "displayOrder": 530,
+      "displayInStylingStationUI": false,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    },
+    "Structure_YellowPastel": {
+      "colorType": "Structure",
+      "defName": "Structure_YellowPastel",
+      "label": "pastel yellow",
+      "color": [
+        204,
+        204,
+        100
+      ],
+      "displayOrder": 510,
+      "_meta": {
+        "defType": "ColorDef",
+        "sourceFile": "Defs/ColorDefs/ColorDefs.xml",
+        "parentChain": [
+          "StructureColorBase"
+        ]
+      }
+    }
+  }
+}

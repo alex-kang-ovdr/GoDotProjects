@@ -1,0 +1,773 @@
+{
+  "schema_version": 1,
+  "executable": {
+    "file": "C:/Temp/R_world/RWorldWin64.exe",
+    "bytes": 666624,
+    "sha256": "4c30e2105b49f2d0130f5d861947fbe82b866042299da48ef1c8cf6979a8564d",
+    "pe": {
+      "machine": "x86_64 (AMD64)",
+      "sections": 7,
+      "timestampUtc": "2024-06-26T10:54:17Z",
+      "characteristics": "0x22"
+    },
+    "versionInfo": {
+      "FileVersion": "2022.3.35.70150",
+      "ProductVersion": "2022.3.35f1 (011206c7a712)",
+      "LegalCopyright": "(c) 2005-2024 Unity Technologies. All rights reserved."
+    },
+    "embeddedResources": {
+      "icons": [
+        {
+          "groupId": 103,
+          "file": "res://assets/r_world/exe_resources/RWorldWin64.ico",
+          "bytes": 562718,
+          "frames": [
+            {
+              "width": 256,
+              "height": 256,
+              "bitCount": 32,
+              "bytes": 270376
+            },
+            {
+              "width": 192,
+              "height": 192,
+              "bitCount": 32,
+              "bytes": 152104
+            },
+            {
+              "width": 128,
+              "height": 128,
+              "bitCount": 32,
+              "bytes": 67624
+            },
+            {
+              "width": 96,
+              "height": 96,
+              "bitCount": 32,
+              "bytes": 38056
+            },
+            {
+              "width": 64,
+              "height": 64,
+              "bitCount": 32,
+              "bytes": 16936
+            },
+            {
+              "width": 48,
+              "height": 48,
+              "bitCount": 32,
+              "bytes": 9640
+            },
+            {
+              "width": 32,
+              "height": 32,
+              "bitCount": 32,
+              "bytes": 4264
+            },
+            {
+              "width": 24,
+              "height": 24,
+              "bitCount": 32,
+              "bytes": 2440
+            },
+            {
+              "width": 16,
+              "height": 16,
+              "bitCount": 32,
+              "bytes": 1128
+            }
+          ],
+          "previewPng": "res://assets/r_world/exe_resources/RWorldWin64.png",
+          "previewSize": [
+            256,
+            256
+          ]
+        }
+      ],
+      "manifests": [
+        {
+          "id": 1,
+          "file": "res://assets/r_world/exe_resources/RWorldWin64.manifest.xml",
+          "bytes": 1729,
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<assembly xmlns=\"urn:schemas-microsoft-com:asm.v1\" manifestVersion=\"1.0\">\r\n\t<assemblyIdentity version=\"1.0.0.0\" processorArchitecture=\"*\" name=\"UnityTechnologies.Unity.UnityPlayer\" type=\"win32\"/>\r\n\t<description>Unity</description>\r\n\t<dependency>\r\n\t\t<dependentAssembly>\r\n\t\t\t<assemblyIdentity\r\n\t\t\t\t\ttype=\"win32\" name=\"Microsoft.Windows.Common-Controls\"\r\n\t\t\t\t\tversion=\"6.0.0.0\" processorArchitecture=\"*\" publicKeyToken=\"6595b64144ccf1df\"\r\n\t\t\t\t\tlanguage=\"*\"\r\n        />\r\n\t\t</dependentAssembly>\r\n\t</dependency>\r\n\t<trustInfo xmlns=\"urn:schemas-microsoft-com:asm.v3\">\r\n\t\t<security>\r\n\t\t\t<requestedPrivileges>\r\n\t\t\t\t<requestedExecutionLevel\r\n\t\t\t\t\t\tlevel=\"asInvoker\"\r\n\t\t\t\t\t\tuiAccess=\"false\"\r\n\t\t\t\t\t\t\t\t\t/>\r\n\t\t\t</requestedPrivileges>\r\n\t\t</security>\r\n\t</trustInfo>\r\n\t<!-- From MSDN: Note that Windows XP and Windows Vista ignore this manifest section and it has no impact on them. -->\r\n\t<compatibility xmlns=\"urn:schemas-microsoft-com:compatibility.v1\">\r\n\t\t<application>\r\n\t\t\t<!-- Windows 10 -->\r\n\t\t\t<supportedOS Id=\"{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}\"/>\r\n\t\t\t<!-- Windows 8.1 -->\r\n\t\t\t<supportedOS Id=\"{1f676c76-80e1-4239-95bb-83d0f6d0da78}\"/>\r\n\t\t\t<!-- Windows 8 -->\r\n\t\t\t<supportedOS Id=\"{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}\"/>\r\n\t\t\t<!-- Windows 7 -->\r\n\t\t\t<supportedOS Id=\"{35138b9a-5d96-4fbd-8e2d-a2440225f93a}\"/>\r\n\t\t</application>\r\n\t</compatibility>\r\n\t<application xmlns=\"urn:schemas-microsoft-com:asm.v3\">\r\n\t\t<windowsSettings>\r\n\t\t\t<dpiAware xmlns=\"http://schemas.microsoft.com/SMI/2005/WindowsSettings\">True/PM</dpiAware>\r\n\t\t\t<dpiAwareness xmlns=\"http://schemas.microsoft.com/SMI/2016/WindowsSettings\">PerMonitorV2</dpiAwareness>\r\n\t\t</windowsSettings>\r\n\t</application>\r\n</assembly>"
+        }
+      ]
+    }
+  },
+  "unityData": {
+    "dataDir": "C:/Temp/R_world/RimWorldWin64_Data",
+    "appInfo": {
+      "company": "Ludeon Studios",
+      "product": "RimWorld by Ludeon Studios"
+    },
+    "bootConfig": {
+      "wait-for-native-debugger": "0",
+      "hdr-display-enabled": "0",
+      "gc-max-time-slice": "3",
+      "build-guid": "dc0abc7e86014b128f3eba6239b303c6"
+    },
+    "ScriptingAssemblies": {
+      "names": [
+        "UnityEngine.dll",
+        "UnityEngine.AIModule.dll",
+        "UnityEngine.ARModule.dll",
+        "UnityEngine.AccessibilityModule.dll",
+        "UnityEngine.AndroidJNIModule.dll",
+        "UnityEngine.AnimationModule.dll",
+        "UnityEngine.AssetBundleModule.dll",
+        "UnityEngine.AudioModule.dll",
+        "UnityEngine.ClothModule.dll",
+        "UnityEngine.ClusterInputModule.dll",
+        "UnityEngine.ClusterRendererModule.dll",
+        "UnityEngine.ContentLoadModule.dll",
+        "UnityEngine.CoreModule.dll",
+        "UnityEngine.CrashReportingModule.dll",
+        "UnityEngine.DSPGraphModule.dll",
+        "UnityEngine.DirectorModule.dll",
+        "UnityEngine.GIModule.dll",
+        "UnityEngine.GameCenterModule.dll",
+        "UnityEngine.GridModule.dll",
+        "UnityEngine.HotReloadModule.dll",
+        "UnityEngine.IMGUIModule.dll",
+        "UnityEngine.ImageConversionModule.dll",
+        "UnityEngine.InputModule.dll",
+        "UnityEngine.InputLegacyModule.dll",
+        "UnityEngine.JSONSerializeModule.dll",
+        "UnityEngine.LocalizationModule.dll",
+        "UnityEngine.NVIDIAModule.dll",
+        "UnityEngine.ParticleSystemModule.dll",
+        "UnityEngine.PerformanceReportingModule.dll",
+        "UnityEngine.PhysicsModule.dll",
+        "UnityEngine.Physics2DModule.dll",
+        "UnityEngine.ProfilerModule.dll",
+        "UnityEngine.PropertiesModule.dll",
+        "UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+        "UnityEngine.ScreenCaptureModule.dll",
+        "UnityEngine.SharedInternalsModule.dll",
+        "UnityEngine.SpriteMaskModule.dll",
+        "UnityEngine.SpriteShapeModule.dll",
+        "UnityEngine.StreamingModule.dll",
+        "UnityEngine.SubstanceModule.dll",
+        "UnityEngine.SubsystemsModule.dll",
+        "UnityEngine.TLSModule.dll",
+        "UnityEngine.TerrainModule.dll",
+        "UnityEngine.TerrainPhysicsModule.dll",
+        "UnityEngine.TextCoreFontEngineModule.dll",
+        "UnityEngine.TextCoreTextEngineModule.dll",
+        "UnityEngine.TextRenderingModule.dll",
+        "UnityEngine.TilemapModule.dll",
+        "UnityEngine.UIModule.dll",
+        "UnityEngine.UIElementsModule.dll",
+        "UnityEngine.UmbraModule.dll",
+        "UnityEngine.UnityAnalyticsModule.dll",
+        "UnityEngine.UnityAnalyticsCommonModule.dll",
+        "UnityEngine.UnityConnectModule.dll",
+        "UnityEngine.UnityCurlModule.dll",
+        "UnityEngine.UnityTestProtocolModule.dll",
+        "UnityEngine.UnityWebRequestModule.dll",
+        "UnityEngine.UnityWebRequestAssetBundleModule.dll",
+        "UnityEngine.UnityWebRequestAudioModule.dll",
+        "UnityEngine.UnityWebRequestTextureModule.dll",
+        "UnityEngine.UnityWebRequestWWWModule.dll",
+        "UnityEngine.VFXModule.dll",
+        "UnityEngine.VRModule.dll",
+        "UnityEngine.VehiclesModule.dll",
+        "UnityEngine.VideoModule.dll",
+        "UnityEngine.VirtualTexturingModule.dll",
+        "UnityEngine.WindModule.dll",
+        "UnityEngine.XRModule.dll",
+        "Assembly-CSharp-firstpass.dll",
+        "Assembly-CSharp.dll",
+        "Unity.MemoryProfiler.dll",
+        "Unity.AI.Navigation.dll",
+        "Unity.Burst.dll",
+        "UnityEngine.UI.dll",
+        "Unity.Collections.dll",
+        "Unity.Mathematics.dll",
+        "Unity.TextMeshPro.dll",
+        "com.rlabrecque.steamworks.net.dll",
+        "Unity.Profiling.Core.dll",
+        "ISharpZipLib.dll",
+        "Unity.Collections.LowLevel.ILSupport.dll",
+        "NAudio.dll",
+        "Unity.Burst.Unsafe.dll",
+        "NVorbis.dll"
+      ],
+      "types": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "RuntimeInitializeOnLoads": {
+      "root": [
+        {
+          "assemblyName": "Assembly-CSharp",
+          "nameSpace": "",
+          "className": "__JobReflectionRegistrationOutput__11384282734611763473",
+          "methodName": "EarlyInit",
+          "loadTypes": 2,
+          "isUnityClass": false
+        },
+        {
+          "assemblyName": "Assembly-CSharp",
+          "nameSpace": "",
+          "className": "$BurstDirectCallInitializer",
+          "methodName": "Initialize",
+          "loadTypes": 2,
+          "isUnityClass": false
+        },
+        {
+          "assemblyName": "Unity.Collections",
+          "nameSpace": "",
+          "className": "__JobReflectionRegistrationOutput__1652832624114795843",
+          "methodName": "EarlyInit",
+          "loadTypes": 2,
+          "isUnityClass": true
+        },
+        {
+          "assemblyName": "Unity.Collections",
+          "nameSpace": "",
+          "className": "$BurstDirectCallInitializer",
+          "methodName": "Initialize",
+          "loadTypes": 2,
+          "isUnityClass": true
+        },
+        {
+          "assemblyName": "Unity.MemoryProfiler",
+          "nameSpace": "Unity.MemoryProfiler",
+          "className": "MetadataInjector",
+          "methodName": "PlayerInitMetadata",
+          "loadTypes": 3,
+          "isUnityClass": true
+        }
+      ]
+    },
+    "managedAssemblyCount": 106,
+    "managedAssemblies": [
+      {
+        "name": "Assembly-CSharp-firstpass.dll",
+        "bytes": 80384
+      },
+      {
+        "name": "Assembly-CSharp.dll",
+        "bytes": 15777280
+      },
+      {
+        "name": "ISharpZipLib.dll",
+        "bytes": 54272
+      },
+      {
+        "name": "Mono.Security.dll",
+        "bytes": 241152
+      },
+      {
+        "name": "NAudio.dll",
+        "bytes": 451072
+      },
+      {
+        "name": "NVorbis.dll",
+        "bytes": 68096
+      },
+      {
+        "name": "System.ComponentModel.Composition.dll",
+        "bytes": 257024
+      },
+      {
+        "name": "System.Configuration.dll",
+        "bytes": 124928
+      },
+      {
+        "name": "System.Core.dll",
+        "bytes": 1113088
+      },
+      {
+        "name": "System.Data.DataSetExtensions.dll",
+        "bytes": 29696
+      },
+      {
+        "name": "System.Data.dll",
+        "bytes": 2125312
+      },
+      {
+        "name": "System.Drawing.dll",
+        "bytes": 489984
+      },
+      {
+        "name": "System.EnterpriseServices.dll",
+        "bytes": 44544
+      },
+      {
+        "name": "System.IO.Compression.FileSystem.dll",
+        "bytes": 18432
+      },
+      {
+        "name": "System.IO.Compression.dll",
+        "bytes": 114688
+      },
+      {
+        "name": "System.Net.Http.dll",
+        "bytes": 122880
+      },
+      {
+        "name": "System.Numerics.dll",
+        "bytes": 119296
+      },
+      {
+        "name": "System.Runtime.Serialization.dll",
+        "bytes": 934400
+      },
+      {
+        "name": "System.Runtime.dll",
+        "bytes": 12288
+      },
+      {
+        "name": "System.Security.dll",
+        "bytes": 320000
+      },
+      {
+        "name": "System.ServiceModel.Internals.dll",
+        "bytes": 215040
+      },
+      {
+        "name": "System.Transactions.dll",
+        "bytes": 35328
+      },
+      {
+        "name": "System.Xml.Linq.dll",
+        "bytes": 136704
+      },
+      {
+        "name": "System.Xml.dll",
+        "bytes": 3160064
+      },
+      {
+        "name": "System.dll",
+        "bytes": 2637824
+      },
+      {
+        "name": "Unity.AI.Navigation.dll",
+        "bytes": 20480
+      },
+      {
+        "name": "Unity.Burst.Unsafe.dll",
+        "bytes": 5632
+      },
+      {
+        "name": "Unity.Burst.dll",
+        "bytes": 301056
+      },
+      {
+        "name": "Unity.Collections.LowLevel.ILSupport.dll",
+        "bytes": 5120
+      },
+      {
+        "name": "Unity.Collections.dll",
+        "bytes": 452096
+      },
+      {
+        "name": "Unity.Mathematics.dll",
+        "bytes": 735232
+      },
+      {
+        "name": "Unity.MemoryProfiler.dll",
+        "bytes": 6656
+      },
+      {
+        "name": "Unity.Profiling.Core.dll",
+        "bytes": 10240
+      },
+      {
+        "name": "Unity.TextMeshPro.dll",
+        "bytes": 379392
+      },
+      {
+        "name": "UnityEngine.AIModule.dll",
+        "bytes": 57024
+      },
+      {
+        "name": "UnityEngine.ARModule.dll",
+        "bytes": 19648
+      },
+      {
+        "name": "UnityEngine.AccessibilityModule.dll",
+        "bytes": 22208
+      },
+      {
+        "name": "UnityEngine.AndroidJNIModule.dll",
+        "bytes": 93376
+      },
+      {
+        "name": "UnityEngine.AnimationModule.dll",
+        "bytes": 162496
+      },
+      {
+        "name": "UnityEngine.AssetBundleModule.dll",
+        "bytes": 31424
+      },
+      {
+        "name": "UnityEngine.AudioModule.dll",
+        "bytes": 69312
+      },
+      {
+        "name": "UnityEngine.ClothModule.dll",
+        "bytes": 24768
+      },
+      {
+        "name": "UnityEngine.ClusterInputModule.dll",
+        "bytes": 20160
+      },
+      {
+        "name": "UnityEngine.ClusterRendererModule.dll",
+        "bytes": 20672
+      },
+      {
+        "name": "UnityEngine.ContentLoadModule.dll",
+        "bytes": 25792
+      },
+      {
+        "name": "UnityEngine.CoreModule.dll",
+        "bytes": 1386688
+      },
+      {
+        "name": "UnityEngine.CrashReportingModule.dll",
+        "bytes": 19648
+      },
+      {
+        "name": "UnityEngine.DSPGraphModule.dll",
+        "bytes": 27840
+      },
+      {
+        "name": "UnityEngine.DirectorModule.dll",
+        "bytes": 23232
+      },
+      {
+        "name": "UnityEngine.GIModule.dll",
+        "bytes": 18624
+      },
+      {
+        "name": "UnityEngine.GameCenterModule.dll",
+        "bytes": 38592
+      },
+      {
+        "name": "UnityEngine.GridModule.dll",
+        "bytes": 23744
+      },
+      {
+        "name": "UnityEngine.HotReloadModule.dll",
+        "bytes": 18624
+      },
+      {
+        "name": "UnityEngine.IMGUIModule.dll",
+        "bytes": 188608
+      },
+      {
+        "name": "UnityEngine.ImageConversionModule.dll",
+        "bytes": 22720
+      },
+      {
+        "name": "UnityEngine.InputLegacyModule.dll",
+        "bytes": 37568
+      },
+      {
+        "name": "UnityEngine.InputModule.dll",
+        "bytes": 22208
+      },
+      {
+        "name": "UnityEngine.JSONSerializeModule.dll",
+        "bytes": 20672
+      },
+      {
+        "name": "UnityEngine.LocalizationModule.dll",
+        "bytes": 19648
+      },
+      {
+        "name": "UnityEngine.NVIDIAModule.dll",
+        "bytes": 32448
+      },
+      {
+        "name": "UnityEngine.ParticleSystemModule.dll",
+        "bytes": 159424
+      },
+      {
+        "name": "UnityEngine.PerformanceReportingModule.dll",
+        "bytes": 19136
+      },
+      {
+        "name": "UnityEngine.Physics2DModule.dll",
+        "bytes": 139968
+      },
+      {
+        "name": "UnityEngine.PhysicsModule.dll",
+        "bytes": 136896
+      },
+      {
+        "name": "UnityEngine.ProfilerModule.dll",
+        "bytes": 18624
+      },
+      {
+        "name": "UnityEngine.PropertiesModule.dll",
+        "bytes": 153792
+      },
+      {
+        "name": "UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+        "bytes": 18624
+      },
+      {
+        "name": "UnityEngine.ScreenCaptureModule.dll",
+        "bytes": 19648
+      },
+      {
+        "name": "UnityEngine.SharedInternalsModule.dll",
+        "bytes": 31424
+      },
+      {
+        "name": "UnityEngine.SpriteMaskModule.dll",
+        "bytes": 20160
+      },
+      {
+        "name": "UnityEngine.SpriteShapeModule.dll",
+        "bytes": 24768
+      },
+      {
+        "name": "UnityEngine.StreamingModule.dll",
+        "bytes": 19136
+      },
+      {
+        "name": "UnityEngine.SubstanceModule.dll",
+        "bytes": 23232
+      },
+      {
+        "name": "UnityEngine.SubsystemsModule.dll",
+        "bytes": 33472
+      },
+      {
+        "name": "UnityEngine.TLSModule.dll",
+        "bytes": 25280
+      },
+      {
+        "name": "UnityEngine.TerrainModule.dll",
+        "bytes": 99520
+      },
+      {
+        "name": "UnityEngine.TerrainPhysicsModule.dll",
+        "bytes": 19648
+      },
+      {
+        "name": "UnityEngine.TextCoreFontEngineModule.dll",
+        "bytes": 70848
+      },
+      {
+        "name": "UnityEngine.TextCoreTextEngineModule.dll",
+        "bytes": 247488
+      },
+      {
+        "name": "UnityEngine.TextRenderingModule.dll",
+        "bytes": 37568
+      },
+      {
+        "name": "UnityEngine.TilemapModule.dll",
+        "bytes": 45248
+      },
+      {
+        "name": "UnityEngine.UI.dll",
+        "bytes": 251392
+      },
+      {
+        "name": "UnityEngine.UIElementsModule.dll",
+        "bytes": 1526464
+      },
+      {
+        "name": "UnityEngine.UIModule.dll",
+        "bytes": 35008
+      },
+      {
+        "name": "UnityEngine.UmbraModule.dll",
+        "bytes": 18624
+      },
+      {
+        "name": "UnityEngine.UnityAnalyticsCommonModule.dll",
+        "bytes": 19648
+      },
+      {
+        "name": "UnityEngine.UnityAnalyticsModule.dll",
+        "bytes": 43200
+      },
+      {
+        "name": "UnityEngine.UnityConnectModule.dll",
+        "bytes": 20160
+      },
+      {
+        "name": "UnityEngine.UnityCurlModule.dll",
+        "bytes": 20160
+      },
+      {
+        "name": "UnityEngine.UnityTestProtocolModule.dll",
+        "bytes": 18624
+      },
+      {
+        "name": "UnityEngine.UnityWebRequestAssetBundleModule.dll",
+        "bytes": 21696
+      },
+      {
+        "name": "UnityEngine.UnityWebRequestAudioModule.dll",
+        "bytes": 21184
+      },
+      {
+        "name": "UnityEngine.UnityWebRequestModule.dll",
+        "bytes": 56512
+      },
+      {
+        "name": "UnityEngine.UnityWebRequestTextureModule.dll",
+        "bytes": 20160
+      },
+      {
+        "name": "UnityEngine.UnityWebRequestWWWModule.dll",
+        "bytes": 29888
+      },
+      {
+        "name": "UnityEngine.VFXModule.dll",
+        "bytes": 57024
+      },
+      {
+        "name": "UnityEngine.VRModule.dll",
+        "bytes": 25280
+      },
+      {
+        "name": "UnityEngine.VehiclesModule.dll",
+        "bytes": 22720
+      },
+      {
+        "name": "UnityEngine.VideoModule.dll",
+        "bytes": 39616
+      },
+      {
+        "name": "UnityEngine.VirtualTexturingModule.dll",
+        "bytes": 34496
+      },
+      {
+        "name": "UnityEngine.WindModule.dll",
+        "bytes": 19648
+      },
+      {
+        "name": "UnityEngine.XRModule.dll",
+        "bytes": 69312
+      },
+      {
+        "name": "UnityEngine.dll",
+        "bytes": 125120
+      },
+      {
+        "name": "com.rlabrecque.steamworks.net.dll",
+        "bytes": 396800
+      },
+      {
+        "name": "mscorlib.dll",
+        "bytes": 4631552
+      },
+      {
+        "name": "netstandard.dll",
+        "bytes": 90112
+      }
+    ],
+    "gameAssemblies": [
+      "Assembly-CSharp-firstpass.dll",
+      "Assembly-CSharp.dll",
+      "ISharpZipLib.dll",
+      "NAudio.dll",
+      "NVorbis.dll",
+      "com.rlabrecque.steamworks.net.dll"
+    ],
+    "nativePlugins": [
+      {
+        "file": "x86_64/lib_burst_generated.dll",
+        "bytes": 113664
+      },
+      {
+        "file": "x86_64/steam_api64.dll",
+        "bytes": 295336
+      }
+    ]
+  }
+}

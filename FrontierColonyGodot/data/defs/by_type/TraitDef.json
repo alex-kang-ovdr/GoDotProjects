@@ -1,0 +1,1119 @@
+{
+  "schema_version": 1,
+  "def_type": "TraitDef",
+  "count": 43,
+  "defs": {
+    "Abrasive": {
+      "defName": "Abrasive",
+      "degreeDatas": [
+        {
+          "label": "abrasive",
+          "description": "{PAWN_nameDef} always says exactly what's on {PAWN_possessive} mind, especially if it's bugging {PAWN_objective}. That tends to rub people the wrong way.",
+          "marketValueFactorOffset": -0.15,
+          "statFactors": null
+        }
+      ],
+      "requiredWorkTags": [
+        "Social"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "AnnoyingVoice": {
+      "defName": "AnnoyingVoice",
+      "commonality": 0.5,
+      "degreeDatas": [
+        {
+          "label": "annoying voice",
+          "description": "{PAWN_nameDef}'s voice has a particularly grating, nasal quality to it, and {PAWN_pronoun} tends to talk in barked, garbled phrases. This predisposes others to dislike {PAWN_objective}.",
+          "marketValueFactorOffset": -0.2
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Ascetic": {
+      "defName": "Ascetic",
+      "commonality": 0.7,
+      "degreeDatas": [
+        {
+          "label": "ascetic",
+          "description": "{PAWN_nameDef} has forsaken physical comforts and enjoyments in favor of a simple, pure lifestyle. {PAWN_pronoun} will become unhappy if {PAWN_pronoun} has a bedroom that's too impressive. {PAWN_pronoun} also dislikes fancy food and prefers to eat raw. {PAWN_pronoun} never judges others by their appearance.",
+          "allowedMeditationFocusTypes": [
+            "Minimal"
+          ],
+          "disallowedMeditationFocusTypes": [
+            "Artistic"
+          ],
+          "statFactors": null
+        }
+      ],
+      "conflictingTraits": [
+        "Greedy",
+        "Jealous",
+        "Gourmand"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Asexual": {
+      "defName": "Asexual",
+      "commonality": 0.2,
+      "degreeDatas": [
+        {
+          "label": "asexual",
+          "description": "{PAWN_nameDef} has no sexual attraction to anyone at all."
+        }
+      ],
+      "exclusionTags": [
+        "SexualOrientation"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Beauty": {
+      "defName": "Beauty",
+      "commonality": 2,
+      "degreeDatas": [
+        {
+          "label": "beautiful",
+          "description": "[PAWN_nameDef] is exceptionally beautiful, with an exotic-yet-familiar facial structure and an arresting gaze. People are attracted to [PAWN_objective] before [PAWN_pronoun] even opens [PAWN_possessive] mouth.",
+          "degree": 2,
+          "statOffsets": {
+            "PawnBeauty": 2
+          }
+        },
+        {
+          "label": "pretty",
+          "description": "[PAWN_nameDef] has a pretty face, which predisposes people to like [PAWN_objective].",
+          "degree": 1,
+          "statOffsets": {
+            "PawnBeauty": 1
+          }
+        },
+        {
+          "label": "ugly",
+          "description": "[PAWN_nameDef] is somewhat ugly. This subtly repels others during social interactions.",
+          "degree": -1,
+          "statOffsets": {
+            "PawnBeauty": -1
+          }
+        },
+        {
+          "label": "staggeringly ugly",
+          "description": "[PAWN_nameDef] is staggeringly ugly. [PAWN_possessive] face looks like a cross between a drawing by an untalented child, a malformed fetus in a jar of formaldehyde, and a piece of modern art. Others must exert conscious effort to look at [PAWN_objective] while conversing.",
+          "degree": -2,
+          "statOffsets": {
+            "PawnBeauty": -2
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "Bisexual": {
+      "defName": "Bisexual",
+      "commonality": 0.2,
+      "degreeDatas": [
+        {
+          "label": "bisexual",
+          "description": "{PAWN_nameDef} is romantically attracted to both men and women."
+        }
+      ],
+      "exclusionTags": [
+        "SexualOrientation"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Bloodlust": {
+      "defName": "Bloodlust",
+      "commonality": 0.8,
+      "degreeDatas": [
+        {
+          "label": "bloodlust",
+          "description": "{PAWN_nameDef} gets a rush from hurting people, and never minds the sight of blood or death. {PAWN_pronoun} is four times as likely to start a social fight as others.",
+          "socialFightChanceFactor": 4,
+          "allowedMeditationFocusTypes": [
+            "Morbid"
+          ],
+          "possessions": {
+            "MeleeWeapon_LongSword": null
+          }
+        }
+      ],
+      "requiredWorkTags": [
+        "Violent"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "BodyPurist": {
+      "defName": "BodyPurist",
+      "commonality": 0.7,
+      "degreeDatas": [
+        {
+          "label": "body purist",
+          "description": "{PAWN_nameDef} believes the human body is limited for a reason. To {PAWN_objective}, artificial body parts and xenogenes are unethical and disgusting."
+        }
+      ],
+      "conflictingTraits": [
+        "Transhumanist"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Brawler": {
+      "defName": "Brawler",
+      "degreeDatas": [
+        {
+          "label": "brawler",
+          "description": "{PAWN_nameDef} likes to fight up close and personal. {PAWN_possessive} accuracy is greatly increased in melee combat, but {PAWN_pronoun}'ll be very unhappy if asked to carry a ranged weapon.",
+          "statOffsets": {
+            "MeleeHitChance": 4
+          },
+          "skillGains": {
+            "Melee": 4,
+            "Shooting": -10
+          },
+          "disallowedInspirations": [
+            "Frenzy_Shoot"
+          ],
+          "possessions": {
+            "MeleeWeapon_Knife": null
+          }
+        }
+      ],
+      "conflictingTraits": [
+        "ShootingAccuracy",
+        "Wimp"
+      ],
+      "requiredWorkTags": [
+        "Violent"
+      ],
+      "conflictingPassions": [
+        "Shooting"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Cannibal": {
+      "defName": "Cannibal",
+      "commonality": 0.6,
+      "degreeDatas": [
+        {
+          "label": "cannibal",
+          "description": "{PAWN_nameDef} was taught that eating human meat is wrong and horrible. But one time, long ago, {PAWN_pronoun} tried it... and {PAWN_pronoun} liked it.",
+          "allowedMeditationFocusTypes": [
+            "Morbid"
+          ],
+          "disallowedThoughtsFromIngestion": [
+            {
+              "meatSource": "Humanlike",
+              "thoughts": [
+                "AteRawFood",
+                "AteHumanlikeMeatDirect",
+                "AteHumanlikeMeatAsIngredient"
+              ]
+            }
+          ],
+          "extraThoughtsFromIngestion": [
+            {
+              "meatSource": "Humanlike",
+              "thoughtsDirect": [
+                "AteHumanlikeMeatDirectCannibal"
+              ],
+              "thoughtsAsIngredient": [
+                "AteHumanlikeMeatAsIngredientCannibal"
+              ]
+            }
+          ],
+          "possessions": {
+            "Meat_Human": {
+              "min": 30,
+              "max": 60
+            }
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "CreepyBreathing": {
+      "defName": "CreepyBreathing",
+      "commonality": 0.5,
+      "degreeDatas": [
+        {
+          "label": "creepy breathing",
+          "description": "{PAWN_nameDef} breathes heavily all the time, and sweats constantly. People find it creepy.",
+          "marketValueFactorOffset": -0.1
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "DislikesMen": {
+      "defName": "DislikesMen",
+      "commonality": 0.3,
+      "commonalityFemale": 1.7,
+      "degreeDatas": [
+        {
+          "label": "misandrist",
+          "description": "{PAWN_nameDef} really dislikes and distrusts men."
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "DislikesWomen": {
+      "defName": "DislikesWomen",
+      "commonality": 1.7,
+      "commonalityFemale": 0.3,
+      "degreeDatas": [
+        {
+          "label": "misogynist",
+          "description": "{PAWN_nameDef} really dislikes and distrusts women."
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "DrugDesire": {
+      "defName": "DrugDesire",
+      "commonality": 3,
+      "degreeDatas": [
+        {
+          "label": "chemical fascination",
+          "description": "[PAWN_nameDef] is utterly fascinated with chemical sources of enjoyment. Consuming recreational drugs will create a good mood, while abstaining will lead to increasing frustration over time and possibly drug binges. [PAWN_pronoun] will ignore directives to not use recreational drugs, and will consume more than a normal person.",
+          "degree": 2,
+          "marketValueFactorOffset": -0.15
+        },
+        {
+          "label": "chemical interest",
+          "description": "[PAWN_nameDef] has an unusual interest in chemical sources of enjoyment. Consuming recreational drugs will create a good mood, while abstaining will lead to increasing frustration over time and possible drug binges. [PAWN_pronoun] will ignore directives to not use recreational drugs, and will consume more than a normal person.",
+          "degree": 1,
+          "marketValueFactorOffset": -0.1
+        },
+        {
+          "label": "teetotaler",
+          "description": "[PAWN_nameDef] abhors the idea of gaining pleasure from chemicals. [PAWN_pronoun] strictly avoids alcohol and recreational drugs.",
+          "degree": -1,
+          "disallowedMentalStates": [
+            "Binging_DrugExtreme",
+            "Binging_DrugMajor"
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "FastLearner": {
+      "defName": "FastLearner",
+      "exclusionTags": [
+        "SlowFastLearner"
+      ],
+      "degreeDatas": [
+        {
+          "label": "fast learner",
+          "description": "{PAWN_nameDef} has a knack for learning. {PAWN_pronoun} picks things up much faster than others.",
+          "statOffsets": {
+            "GlobalLearningFactor": 0.75
+          },
+          "possessions": {
+            "TextBook": null
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Gay": {
+      "defName": "Gay",
+      "commonality": 0.3,
+      "degreeDatas": [
+        {
+          "label": "gay",
+          "description": "{PAWN_nameDef} is romantically attracted to people of {PAWN_possessive} own gender."
+        }
+      ],
+      "exclusionTags": [
+        "SexualOrientation"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Gourmand": {
+      "defName": "Gourmand",
+      "commonality": 1.0,
+      "degreeDatas": [
+        {
+          "label": "gourmand",
+          "description": "{PAWN_nameDef}'s life revolves around food. {PAWN_pronoun} gets hungry quickly, and will occasionally be overcome with the urge to eat ravenously, even when not hungry.",
+          "theOnlyAllowedMentalBreaks": [
+            "Binging_Food"
+          ],
+          "randomMentalState": "Binging_Food",
+          "randomMentalStateMtbDaysMoodCurve": {
+            "points": [
+              [
+                0,
+                50
+              ]
+            ]
+          },
+          "skillGains": {
+            "Cooking": 4
+          },
+          "hungerRateFactor": 1.5,
+          "possessions": {
+            "MealFine": {
+              "min": 1,
+              "max": 3
+            }
+          }
+        }
+      ],
+      "conflictingTraits": [
+        "Ascetic"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "GreatMemory": {
+      "defName": "GreatMemory",
+      "commonality": 1.1,
+      "degreeDatas": [
+        {
+          "label": "great memory",
+          "description": "{PAWN_nameDef} has a fantastic memory for detail. {PAWN_pronoun} will lose unused skills at half the rate of other people."
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Greedy": {
+      "defName": "Greedy",
+      "degreeDatas": [
+        {
+          "label": "greedy",
+          "description": "{PAWN_nameDef} needs a really impressive bedroom. {PAWN_pronoun} gets a mood loss if {PAWN_pronoun} doesn't get what {PAWN_pronoun} wants.",
+          "possessions": {
+            "Gold": {
+              "min": 10,
+              "max": 20
+            }
+          }
+        }
+      ],
+      "conflictingTraits": [
+        "Ascetic",
+        "Jealous"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Immunity": {
+      "defName": "Immunity",
+      "degreeDatas": [
+        {
+          "label": "super-immune",
+          "description": "[PAWN_nameDef] has a naturally powerful immune system. [PAWN_pronoun] will gain immunity much faster than a normal person would, and can survive illnesses that would kill others.",
+          "degree": 1,
+          "statOffsets": {
+            "ImmunityGainSpeed": 0.3
+          }
+        },
+        {
+          "label": "sickly",
+          "description": "[PAWN_nameDef] has an awful immune system. [PAWN_pronoun] gets sick more often than usual, frequently with illnesses that nobody in the colony has been afflicted by.",
+          "degree": -1,
+          "randomDiseaseMtbDays": 30,
+          "skillGains": {
+            "Medicine": 4
+          },
+          "possessions": {
+            "MedicineIndustrial": {
+              "min": 2,
+              "max": 5
+            },
+            "Penoxycyline": {
+              "min": 5,
+              "max": 10
+            }
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "Industriousness": {
+      "defName": "Industriousness",
+      "commonality": 2,
+      "degreeDatas": [
+        {
+          "label": "industrious",
+          "description": "[PAWN_nameDef] has an easy time staying on-task and focused, and gets things done much faster than the average person.",
+          "degree": 2,
+          "statOffsets": {
+            "WorkSpeedGlobal": 0.35
+          }
+        },
+        {
+          "label": "hard worker",
+          "description": "[PAWN_nameDef] is a natural hard worker and will finish tasks faster than most.",
+          "degree": 1,
+          "statOffsets": {
+            "WorkSpeedGlobal": 0.2
+          }
+        },
+        {
+          "label": "lazy",
+          "description": "[PAWN_nameDef] is a little bit lazy.",
+          "degree": -1,
+          "statOffsets": {
+            "WorkSpeedGlobal": -0.2
+          }
+        },
+        {
+          "label": "slothful",
+          "description": "[PAWN_nameDef] loves idleness and hates anything productive. [PAWN_pronoun] moves slowly and rarely stays focused on a task.",
+          "degree": -2,
+          "statOffsets": {
+            "WorkSpeedGlobal": -0.35
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "Jealous": {
+      "defName": "Jealous",
+      "degreeDatas": [
+        {
+          "label": "jealous",
+          "description": "For {PAWN_nameDef}, it's degrading to have a less impressive bedroom than someone else. {PAWN_pronoun} gets a mood loss if any colonist has a more impressive bedroom.",
+          "allowedMeditationFocusTypes": [
+            "Morbid"
+          ]
+        }
+      ],
+      "conflictingTraits": [
+        "Ascetic",
+        "Greedy"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Kind": {
+      "defName": "Kind",
+      "commonality": 2,
+      "degreeDatas": [
+        {
+          "label": "kind",
+          "description": "{PAWN_nameDef} is an exceptionally agreeable and giving person. {PAWN_pronoun} rarely insults others or starts fights, and will sometimes offer kind words to brighten the moods of those around {PAWN_objective}. {PAWN_pronoun} also never judges people by their appearance.",
+          "statFactors": null
+        }
+      ],
+      "conflictingTraits": [
+        "Abrasive",
+        "Psychopath"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Masochist": {
+      "defName": "Masochist",
+      "commonality": 0.5,
+      "degreeDatas": [
+        {
+          "label": "masochist",
+          "description": "For {PAWN_nameDef}, there's something exciting about getting hurt. {PAWN_pronoun} doesn't know why, {PAWN_pronoun}'s just wired differently.",
+          "allowedMeditationFocusTypes": [
+            "Morbid"
+          ]
+        }
+      ],
+      "conflictingTraits": [
+        "Wimp"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "NaturalMood": {
+      "defName": "NaturalMood",
+      "commonality": 2,
+      "degreeDatas": [
+        {
+          "label": "sanguine",
+          "description": "[PAWN_nameDef] is just naturally upbeat about [PAWN_possessive] situation, pretty much all the time, no matter what it is.",
+          "degree": 2
+        },
+        {
+          "label": "optimist",
+          "description": "[PAWN_nameDef] is naturally optimistic about life. It's hard to get [PAWN_objective] down.",
+          "degree": 1
+        },
+        {
+          "label": "pessimist",
+          "description": "[PAWN_nameDef] tends to look on the bad side of life.",
+          "degree": -1
+        },
+        {
+          "label": "depressive",
+          "description": "[PAWN_nameDef] is perenially unhappy. [PAWN_pronoun] has trouble sustaining a good mood even when everything is fine.",
+          "degree": -2
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "Nerves": {
+      "defName": "Nerves",
+      "commonality": 2,
+      "degreeDatas": [
+        {
+          "label": "iron-willed",
+          "description": "[PAWN_nameDef]'s will is an iron shield. [PAWN_pronoun] keeps going through thick and thin, when others broke down long before.",
+          "degree": 2,
+          "statOffsets": {
+            "MentalBreakThreshold": -0.18
+          },
+          "statFactors": null
+        },
+        {
+          "label": "steadfast",
+          "description": "[PAWN_nameDef] is mentally tough and won't break down under stresses that would crack most people.",
+          "degree": 1,
+          "statOffsets": {
+            "MentalBreakThreshold": -0.09
+          },
+          "statFactors": null
+        },
+        {
+          "label": "nervous",
+          "description": "[PAWN_nameDef] tends to crack under pressure.",
+          "degree": -1,
+          "statOffsets": {
+            "MentalBreakThreshold": 0.08
+          },
+          "statFactors": null
+        },
+        {
+          "label": "volatile",
+          "description": "[PAWN_nameDef] is on a hair-trigger all the time. [PAWN_pronoun] is the first to break in any tough situation.",
+          "degree": -2,
+          "statOffsets": {
+            "MentalBreakThreshold": 0.15
+          },
+          "statFactors": null
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "Neurotic": {
+      "defName": "Neurotic",
+      "commonality": 1,
+      "degreeDatas": [
+        {
+          "label": "neurotic",
+          "description": "[PAWN_nameDef] likes to have things squared away. [PAWN_pronoun] will work harder than most to attain this state of affairs, but [PAWN_possessive] nerves can get the better of [PAWN_objective].",
+          "degree": 1,
+          "statOffsets": {
+            "WorkSpeedGlobal": 0.2,
+            "MentalBreakThreshold": 0.08
+          }
+        },
+        {
+          "label": "very neurotic",
+          "description": "[PAWN_nameDef] feels constantly nervous about everything that has to get done. [PAWN_pronoun] will work extremely hard to attain this state of affairs, but [PAWN_possessive] nerves can easily get the better of [PAWN_objective].",
+          "degree": 2,
+          "statOffsets": {
+            "WorkSpeedGlobal": 0.4,
+            "MentalBreakThreshold": 0.14
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "NightOwl": {
+      "defName": "NightOwl",
+      "commonality": 1.3,
+      "degreeDatas": [
+        {
+          "label": "night owl",
+          "description": "{PAWN_nameDef} likes to be up during the night, and sleep during the day.\\n\\n{PAWN_pronoun} gets a mood bonus if awake at night (23h-6h) and mood loss if awake during the day (11h-18h).\\n\\n{PAWN_pronoun} doesn't get a mood penalty for being in the dark.",
+          "possessions": {
+            "WakeUp": {
+              "min": 5,
+              "max": 10
+            }
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Nimble": {
+      "defName": "Nimble",
+      "degreeDatas": [
+        {
+          "label": "nimble",
+          "description": "{PAWN_nameDef} has remarkable kinesthetic intelligence. {PAWN_pronoun} seems to dance around danger with preternatural grace.",
+          "statOffsets": {
+            "MeleeDodgeChance": 15
+          },
+          "statFactors": {
+            "PawnTrapSpringChance": 0.1
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Nudist": {
+      "defName": "Nudist",
+      "commonality": 0.7,
+      "degreeDatas": [
+        {
+          "label": "nudist",
+          "description": "{PAWN_nameDef} enjoys the feeling of freedom that comes from being nude. {PAWN_pronoun} can handle clothing, but will be happier without it."
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "PsychicSensitivity": {
+      "defName": "PsychicSensitivity",
+      "commonality": 2,
+      "degreeDatas": [
+        {
+          "label": "psychically hypersensitive",
+          "description": "[PAWN_nameDef]'s mind is like a psychic tuning fork. [PAWN_pronoun] is extremely sensitive to psychic phenomena.",
+          "degree": 2,
+          "statOffsets": {
+            "PsychicSensitivity": 0.8
+          },
+          "possessions": {
+            "Apparel_PsychicFoilHelmet": null
+          }
+        },
+        {
+          "label": "psychically sensitive",
+          "description": "[PAWN_nameDef]'s mind is unusually sensitive to psychic phenomena.",
+          "degree": 1,
+          "statOffsets": {
+            "PsychicSensitivity": 0.4
+          },
+          "possessions": {
+            "Apparel_PsychicFoilHelmet": null
+          }
+        },
+        {
+          "label": "psychically dull",
+          "description": "[PAWN_nameDef]'s mind is psychically out of tune with others. [PAWN_pronoun] isn't as affected by psychic phenomena.",
+          "degree": -1,
+          "statOffsets": {
+            "PsychicSensitivity": -0.5
+          }
+        },
+        {
+          "label": "psychically deaf",
+          "description": "[PAWN_nameDef]'s mind works on a psychic frequency different from everyone else. [PAWN_pronoun] just isn't affected by psychic phenomena.",
+          "degree": -2,
+          "statOffsets": {
+            "PsychicSensitivity": -1
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "Psychopath": {
+      "defName": "Psychopath",
+      "degreeDatas": [
+        {
+          "label": "psychopath",
+          "description": "{PAWN_nameDef} has no empathy. The suffering of others doesn't bother {PAWN_objective} at all. {PAWN_pronoun} doesn't mind if others are butchered, left unburied, imprisoned, or sold to slavery - unless it affects {PAWN_objective}. {PAWN_pronoun} also feels no mood boost from socializing.",
+          "allowedMeditationFocusTypes": [
+            "Morbid"
+          ],
+          "statFactors": null,
+          "possessions": {
+            "Skull": null,
+            "Heart": null
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Pyromaniac": {
+      "defName": "Pyromaniac",
+      "commonality": 0.8,
+      "disabledWorkTags": "Firefighting",
+      "degreeDatas": [
+        {
+          "label": "pyromaniac",
+          "description": "{PAWN_nameDef} loves fire. {PAWN_pronoun} will never extinguish fires, and will occasionally go on random fire starting sprees. {PAWN_pronoun} will be happy around flames, and happier when wielding an incendiary weapon.",
+          "theOnlyAllowedMentalBreaks": [
+            "FireStartingSpree"
+          ],
+          "randomMentalState": "FireStartingSpree",
+          "randomMentalStateMtbDaysMoodCurve": {
+            "points": [
+              [
+                0,
+                50
+              ]
+            ]
+          },
+          "marketValueFactorOffset": -0.2,
+          "allowedMeditationFocusTypes": [
+            "Flame"
+          ],
+          "possessions": {
+            "Weapon_GrenadeMolotov": null,
+            "Chemfuel": {
+              "min": 10,
+              "max": 20
+            }
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "QuickSleeper": {
+      "defName": "QuickSleeper",
+      "degreeDatas": [
+        {
+          "label": "quick sleeper",
+          "description": "{PAWN_nameDef} doesn't need as much sleep as the average person. Whether {PAWN_pronoun}'s sleeping on a bed or on the ground, {PAWN_pronoun} will be fully rested in about two thirds the usual time.",
+          "statOffsets": {
+            "RestRateMultiplier": 0.5
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "ShootingAccuracy": {
+      "defName": "ShootingAccuracy",
+      "commonality": 2,
+      "degreeDatas": [
+        {
+          "label": "careful shooter",
+          "description": "[PAWN_nameDef] takes more time to aim when shooting. [PAWN_pronoun] shoots less often than others, but with more accuracy.",
+          "degree": 1,
+          "statOffsets": {
+            "AimingDelayFactor": 0.25,
+            "ShootingAccuracyPawn": 5
+          },
+          "possessions": {
+            "Gun_BoltActionRifle": null
+          }
+        },
+        {
+          "label": "trigger-happy",
+          "description": "Pew! Pew! Pew! [PAWN_nameDef] just likes pulling the trigger. [PAWN_pronoun] shoots faster than others, but less accurately.",
+          "degree": -1,
+          "statOffsets": {
+            "AimingDelayFactor": -0.5,
+            "ShootingAccuracyPawn": -5
+          },
+          "possessions": {
+            "Gun_Autopistol": null
+          }
+        }
+      ],
+      "conflictingTraits": [
+        "Brawler"
+      ],
+      "requiredWorkTags": [
+        "Violent"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "SlowLearner": {
+      "defName": "SlowLearner",
+      "exclusionTags": [
+        "SlowFastLearner"
+      ],
+      "degreeDatas": [
+        {
+          "label": "slow learner",
+          "description": "{PAWN_nameDef} is slow on the uptake. {PAWN_pronoun} learns much slower than others.",
+          "statOffsets": {
+            "GlobalLearningFactor": -0.75
+          },
+          "statFactors": null
+        }
+      ],
+      "conflictingTraits": [
+        "TooSmart"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "SpeedOffset": {
+      "defName": "SpeedOffset",
+      "commonality": 2,
+      "degreeDatas": [
+        {
+          "label": "slowpoke",
+          "description": "[PAWN_nameDef] is always falling behind the group whenever [PAWN_pronoun] goes anywhere.",
+          "degree": -1,
+          "statOffsets": {
+            "MoveSpeed": -0.2
+          },
+          "disallowedInspirations": [
+            "Frenzy_Go"
+          ]
+        },
+        {
+          "label": "fast walker",
+          "description": "[PAWN_nameDef] likes to be where [PAWN_pronoun]'s going. [PAWN_pronoun] walks quicker than most people.",
+          "degree": 1,
+          "statOffsets": {
+            "MoveSpeed": 0.2
+          }
+        },
+        {
+          "label": "jogger",
+          "description": "[PAWN_nameDef] always moves with a sense of urgency - so much so that others often fail to keep up.",
+          "degree": 2,
+          "statOffsets": {
+            "MoveSpeed": 0.4
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Spectrum.xml"
+      }
+    },
+    "TooSmart": {
+      "defName": "TooSmart",
+      "degreeDatas": [
+        {
+          "label": "too smart",
+          "description": "{PAWN_nameDef} is too smart for {PAWN_possessive} own good. {PAWN_pronoun} learns everything much faster than everyone, but can be quite eccentric.",
+          "statOffsets": {
+            "GlobalLearningFactor": 0.75,
+            "MentalBreakThreshold": 0.12
+          },
+          "statFactors": null,
+          "possessions": {
+            "Schematic": null
+          }
+        }
+      ],
+      "conflictingTraits": [
+        "Nerves",
+        "SlowLearner"
+      ],
+      "requiredWorkTags": [
+        "Intellectual"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "TorturedArtist": {
+      "defName": "TorturedArtist",
+      "commonality": 0.6,
+      "forcedPassions": [
+        "Artistic"
+      ],
+      "degreeDatas": [
+        {
+          "label": "tortured artist",
+          "description": "{PAWN_nameDef} feels alienated and misunderstood by other human beings. {PAWN_pronoun} will have a constant mood debuff, but gain a chance (50%) to get a creativity inspiration after a mental break.",
+          "mentalBreakInspirationGainSet": [
+            "Inspired_Creativity"
+          ],
+          "mentalBreakInspirationGainReasonText": "As a suffering tortured artist, [PAWN_nameIndef] has experienced an inspiration.",
+          "mentalBreakInspirationGainChance": 0.5,
+          "allowedMeditationFocusTypes": [
+            "Morbid"
+          ],
+          "possessions": {
+            "Dye": {
+              "min": 10,
+              "max": 20
+            }
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Tough": {
+      "defName": "Tough",
+      "commonality": 1.1,
+      "degreeDatas": [
+        {
+          "label": "tough",
+          "description": "{PAWN_nameDef} has thick skin, dense flesh, and durable bones. {PAWN_pronoun} takes much less damage than other people from the same blows. {PAWN_pronoun} is extremely hard to kill.",
+          "statFactors": {
+            "IncomingDamageFactor": 0.5
+          }
+        }
+      ],
+      "exclusionTags": [
+        "Toughness"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Transhumanist": {
+      "defName": "Transhumanist",
+      "commonality": 0.9,
+      "degreeDatas": [
+        {
+          "label": "body modder",
+          "description": "{PAWN_nameDef} feels limited in {PAWN_possessive} feeble human body. {PAWN_pronoun} often dreams of being enhanced with artificial body parts or xenogenetics."
+        }
+      ],
+      "conflictingTraits": [
+        "BodyPurist"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Undergrounder": {
+      "defName": "Undergrounder",
+      "commonality": 0.2,
+      "degreeDatas": [
+        {
+          "label": "undergrounder",
+          "description": "{PAWN_nameDef} has no need to experience the outdoors or light. {PAWN_pronoun} will never feel cooped up or get cabin fever and is not bothered by darkness. However, {PAWN_nameDef} will be unhappy while outdoors.",
+          "allowedMeditationFocusTypes": [
+            "Morbid"
+          ],
+          "enablesNeeds": [
+            "Indoors"
+          ],
+          "disablesNeeds": [
+            "Outdoors"
+          ],
+          "possessions": {
+            "RawFungus": {
+              "min": 30,
+              "max": 60
+            }
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    },
+    "Wimp": {
+      "defName": "Wimp",
+      "allowOnHostileSpawn": false,
+      "degreeDatas": [
+        {
+          "label": "wimp",
+          "description": "{PAWN_nameDef} is weak and cowardly. Even a little pain will immobilize {PAWN_objective}.",
+          "statOffsets": {
+            "PainShockThreshold": -0.5
+          },
+          "statFactors": null,
+          "marketValueFactorOffset": -0.15
+        }
+      ],
+      "conflictingTraits": [
+        "Brawler",
+        "Masochist"
+      ],
+      "_meta": {
+        "defType": "TraitDef",
+        "sourceFile": "Defs/TraitDefs/Traits_Singular.xml"
+      }
+    }
+  }
+}

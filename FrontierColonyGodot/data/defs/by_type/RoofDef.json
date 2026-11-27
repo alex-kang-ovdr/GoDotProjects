@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "def_type": "RoofDef",
+  "count": 3,
+  "defs": {
+    "RoofConstructed": {
+      "defName": "RoofConstructed",
+      "label": "constructed roof",
+      "isThickRoof": false,
+      "filthLeaving": "Filth_RubbleBuilding",
+      "soundPunchThrough": "PunchThroughRoofMetal",
+      "_meta": {
+        "defType": "RoofDef",
+        "sourceFile": "Defs/Misc/RoofDefs/Roofs.xml"
+      }
+    },
+    "RoofRockThick": {
+      "defName": "RoofRockThick",
+      "label": "overhead mountain",
+      "isThickRoof": true,
+      "isNatural": true,
+      "collapseLeavingThingDef": "CollapsedRocks",
+      "filthLeaving": "Filth_RubbleRock",
+      "_meta": {
+        "defType": "RoofDef",
+        "sourceFile": "Defs/Misc/RoofDefs/Roofs.xml"
+      }
+    },
+    "RoofRockThin": {
+      "defName": "RoofRockThin",
+      "label": "rock roof (thin)",
+      "isThickRoof": false,
+      "isNatural": true,
+      "filthLeaving": "Filth_RubbleRock",
+      "soundPunchThrough": "Roof_Collapse",
+      "_meta": {
+        "defType": "RoofDef",
+        "sourceFile": "Defs/Misc/RoofDefs/Roofs.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "def_type": "PreceptDef",
+  "count": 11,
+  "defs": {
+    "Cannibalism_Classic": {
+      "defName": "Cannibalism_Classic",
+      "issue": "Cannibalism",
+      "classic": true,
+      "impact": "Medium",
+      "visible": false,
+      "comps": [
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "AteHumanMeatDirect",
+          "thought": "AteHumanlikeMeatDirect"
+        },
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "AteHumanMeatAsIngredient",
+          "thought": "AteHumanlikeMeatAsIngredient"
+        },
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "AteHumanMeatDirect",
+          "thought": "AteRawHumanlikeMeat"
+        },
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "ButcheredHuman",
+          "thought": "ButcheredHumanlikeCorpse"
+        },
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "ButcheredHuman",
+          "thought": "KnowButcheredHumanlikeCorpse"
+        },
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "ButcheredHuman",
+          "thought": "ButcheredHumanlikeCorpseOpinion"
+        },
+        {
+          "_class": "PreceptComp_SituationalThought",
+          "thought": "HumanLeatherApparelSad",
+          "description": "Humanleather apparel",
+          "tooltipShowMoodRange": true
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Cannibalism.xml"
+      }
+    },
+    "Corpses_Ugly": {
+      "defName": "Corpses_Ugly",
+      "issue": "Corpses",
+      "label": "ugly",
+      "description": "The sight of a dead person is horrible.",
+      "impact": "Low",
+      "classic": true,
+      "displayOrderInIssue": 10,
+      "defaultSelectionWeight": 1,
+      "comps": [
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "ObservedLayingCorpse",
+          "thought": "ObservedLayingCorpse"
+        },
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "ObservedLayingRottingCorpse",
+          "thought": "ObservedLayingRottingCorpse"
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Corpses.xml"
+      }
+    },
+    "Execution_Classic": {
+      "defName": "Execution_Classic",
+      "issue": "Execution",
+      "impact": "Low",
+      "classic": true,
+      "visible": false,
+      "comps": [
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "InnocentPrisonerDied",
+          "thought": "KnowPrisonerDiedInnocent"
+        },
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "ExecutedColonist",
+          "thought": "KnowColonistExecuted"
+        },
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "ExecutedGuest",
+          "thought": "KnowGuestExecuted"
+        },
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "ExecutedPrisoner",
+          "thought": "KnowGuestExecuted"
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_PrisonerExecution.xml"
+      }
+    },
+    "InsectMeatEating_Despised_Classic": {
+      "defName": "InsectMeatEating_Despised_Classic",
+      "issue": "InsectMeat",
+      "label": "despised",
+      "description": "Insect meat is disgusting to even look at, much less eat. Slimy!",
+      "impact": "Low",
+      "classic": true,
+      "displayOrderInIssue": 10,
+      "defaultSelectionWeight": 1,
+      "comps": [
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "AteInsectMeatDirect",
+          "thought": "AteInsectMeatDirect"
+        },
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "AteInsectMeatAsIngredient",
+          "thought": "AteInsectMeatAsIngredient"
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_InsectMeat.xml"
+      }
+    },
+    "Lovin_Free": {
+      "defName": "Lovin_Free",
+      "issue": "Lovin",
+      "label": "free",
+      "description": "Physical intimacy is a natural part of life, with any partner, married or not.",
+      "impact": "Low",
+      "displayOrderInIssue": 0,
+      "displayOrderInImpact": -100,
+      "classic": true,
+      "defaultSelectionWeight": 1,
+      "associatedMemes": null,
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Lovin.xml"
+      }
+    },
+    "MarriageName_UsuallyMans": {
+      "defName": "MarriageName_UsuallyMans",
+      "issue": "MarriageName",
+      "label": "usually man's",
+      "description": "Most couples share the man's name.",
+      "impact": "Low",
+      "classic": true,
+      "displayOrderInIssue": 0,
+      "defaultSelectionWeight": 1,
+      "comps": [
+        {
+          "_class": "PreceptComp_UnwillingToDo_Chance",
+          "eventDef": "GotMarried_TookWomansName",
+          "chance": 0.95
+        },
+        {
+          "_class": "PreceptComp_UnwillingToDo_Chance",
+          "eventDef": "GotMarried_KeptName",
+          "chance": 0.75
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_MarriageName.xml"
+      }
+    },
+    "NutrientPasteEating_Disgusting": {
+      "defName": "NutrientPasteEating_Disgusting",
+      "issue": "NutrientPasteEating",
+      "label": "disgusting",
+      "description": "Nutrient paste is disgusting.",
+      "impact": "Low",
+      "displayOrderInIssue": 10,
+      "defaultSelectionWeight": 1,
+      "classic": true,
+      "comps": [
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "AteNutrientPaste",
+          "thought": "AteNutrientPasteMeal"
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_AteNutrientPaste.xml"
+      }
+    },
+    "OrganUse_Classic": {
+      "defName": "OrganUse_Classic",
+      "issue": "OrganUse",
+      "impact": "Low",
+      "classic": true,
+      "visible": false,
+      "comps": [
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "HarvestedOrganFromColonist",
+          "thought": "KnowColonistOrganHarvested"
+        },
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "HarvestedOrganFromColonist",
+          "thought": "KnowColonistOrganHarvested"
+        },
+        {
+          "_class": "PreceptComp_SelfTookMemoryThought",
+          "eventDef": "HarvestedOrganFromGuest",
+          "thought": "KnowGuestOrganHarvested"
+        },
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "HarvestedOrganFromGuest",
+          "thought": "KnowGuestOrganHarvested"
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_OrganUse.xml"
+      }
+    },
+    "Slavery_Classic": {
+      "defName": "Slavery_Classic",
+      "issue": "SlaveTrading",
+      "impact": "Low",
+      "classic": true,
+      "visible": false,
+      "approvesOfSlavery": true,
+      "comps": [
+        {
+          "_class": "PreceptComp_KnowsMemoryThought",
+          "eventDef": "SoldSlave",
+          "thought": "KnowPrisonerSold"
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_Slavery.xml"
+      }
+    },
+    "SpouseCount_Female_MaxOne": {
+      "defName": "SpouseCount_Female_MaxOne",
+      "issue": "SpouseCount_Female",
+      "label": "one only",
+      "description": "Women may have one spouse only.",
+      "impact": "Low",
+      "displayOrderInIssue": 0,
+      "displayOrderInImpact": -100,
+      "defaultSelectionWeight": 1,
+      "classic": true,
+      "comps": [
+        {
+          "_class": "PreceptComp_UnwillingToDo_Gendered",
+          "eventDef": "GotMarried_SpouseCount_Two",
+          "gender": "Female"
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_SpouseCount.xml"
+      }
+    },
+    "SpouseCount_Male_MaxOne": {
+      "defName": "SpouseCount_Male_MaxOne",
+      "issue": "SpouseCount_Male",
+      "label": "one only",
+      "description": "Men may have one spouse only.",
+      "impact": "Low",
+      "displayOrderInIssue": 0,
+      "displayOrderInImpact": -100,
+      "defaultSelectionWeight": 1,
+      "classic": true,
+      "comps": [
+        {
+          "_class": "PreceptComp_UnwillingToDo_Gendered",
+          "eventDef": "GotMarried_SpouseCount_Two",
+          "gender": "Male"
+        }
+      ],
+      "_meta": {
+        "defType": "PreceptDef",
+        "sourceFile": "Defs/PreceptDefs/Precepts_SpouseCount.xml"
+      }
+    }
+  }
+}

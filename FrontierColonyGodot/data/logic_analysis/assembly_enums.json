@@ -1,0 +1,2771 @@
+{
+  "AgeReversalReason": {
+    "Initial": 0,
+    "Recruited": 1,
+    "ViaTreatment": 2
+  },
+  "ArrivalMode": {
+    "WalkIn": 0,
+    "DropPod": 1
+  },
+  "AttachmentColorType": {
+    "Custom": 0,
+    "Hair": 1,
+    "Skin": 2
+  },
+  "AutoUseMode": {
+    "NoAutoUse": 0,
+    "AutoUseWithDesire": 1,
+    "AutoUseForEveryone": 2
+  },
+  "BindingSlot": {
+    "A": 0,
+    "B": 1
+  },
+  "BreastfeedFailReason": {
+    "MomNotEnoughMilk": 0,
+    "MomInMentalState": 1,
+    "BabyTooFull": 2,
+    "BabyForbiddenToMom": 3,
+    "BabyForbiddenToHauler": 4,
+    "MomForbiddenToHauler": 5,
+    "MomIsMobile": 6,
+    "HaulerCannotReachBaby": 7,
+    "HaulerCannotReachMom": 8,
+    "NoMomsAssignedToBaby": 9,
+    "MomNotAssignedToChildcare": 10,
+    "MomInsideContainer": 11,
+    "MomBeingCarried": 12,
+    "NoBiotechMod": 13,
+    "MomNull": 14,
+    "BabyNull": 15,
+    "HaulerNull": 16,
+    "BabyNotHumanlike": 17,
+    "MomNotHumanLike": 18,
+    "BabyDead": 19,
+    "MomDead": 20,
+    "BabyTooOld": 21,
+    "HaulerDowned": 22,
+    "HaulerDead": 23,
+    "MomNotLactating": 24,
+    "BabyNotHungry": 25,
+    "BabyNotOnMap": 26,
+    "MomNotOnMap": 27,
+    "HaulerNotOnMap": 28,
+    "HaulerNotOnBabyMap": 29,
+    "HaulerNotOnMomMap": 30,
+    "MomNotAssignedToBaby": 31,
+    "BabyInIncompatibleFactionToMom": 32,
+    "BabyInIncompatibleFactionToHauler": 33,
+    "MomInIncompatibleFactionToHauler": 34,
+    "HaulerCannotReserveBaby": 35,
+    "HaulerCannotReserveMom": 36,
+    "HaulerIncapableOfManipulation": 37,
+    "BabyShambler": 38
+  },
+  "CacheStatus": {
+    "Uncached": 0,
+    "Caching": 1,
+    "Cached": 2
+  },
+  "CaptureStage": {
+    "Tag": 0,
+    "Arg": 1,
+    "Result": 2
+  },
+  "ClearMode": {
+    "All": 0,
+    "AllButNonTreePlants": 1,
+    "BlockingBuildingsOnly": 2,
+    "NaturalRockOnly": 3
+  },
+  "CloseActionKey": {
+    "None": 0,
+    "ArchonexusVictorySound2nd": 1,
+    "ArchonexusVictorySound3rd": 2
+  },
+  "CoastRotateMode": {
+    "None": 0,
+    "ToCoast": 1,
+    "AwayFromCoast": 2
+  },
+  "ColorComponents": {
+    "Red": 1,
+    "Green": 2,
+    "Blue": 4,
+    "Hue": 8,
+    "Sat": 16,
+    "Value": 32,
+    "None": 0,
+    "All": 63
+  },
+  "Condition": {
+    "None": 0,
+    "Dead": 1,
+    "Downed": 2,
+    "Drafted": 4,
+    "Sleeping": 8,
+    "Bleeding": 16,
+    "Burning": 32,
+    "MentalState": 64,
+    "ExtremeTemperature": 128,
+    "Humanlike": 256,
+    "NonHumanlike": 512,
+    "Prisoner": 1024,
+    "Slave": 2048,
+    "Freeman": 4096,
+    "InsideBuilding": 8192,
+    "NonPlayerFaction": 16384,
+    "NotOnMap": 32768,
+    "HasAnotherLord": 65536,
+    "LeftVoluntarily": 131072,
+    "Vanished": 262144,
+    "Baby": 524288,
+    "Child": 1048576,
+    "Adult": 2097152,
+    "NoPath": 4194304,
+    "SubHuman": 8388608,
+    "IdeoUnwilling": 16777216,
+    "NoPsychicSensitivity": 33554432,
+    "TemporaryFactionMember": 67108864,
+    "Error": 134217728,
+    "All": 4294967295,
+    "Default": 70260992,
+    "DefaultInvoker": 3152128
+  },
+  "Context": {
+    "InvokePsychicRitualGizmo": 0,
+    "Dialog_BeginPsychicRitual": 1,
+    "Runtime": 2,
+    "NonPlayerFaction": 3
+  },
+  "CornerDirections": {
+    "None": 0,
+    "SouthWest": 1,
+    "NorthWest": 2,
+    "NorthEast": 4,
+    "SouthEast": 8
+  },
+  "CornerType": {
+    "None": 0,
+    "Corner_NW": 1,
+    "Corner_NE": 2,
+    "Corner_SW": 3,
+    "Corner_SE": 4,
+    "Diagonal_NW": 5,
+    "Diagonal_NE": 6,
+    "Diagonal_SW": 7,
+    "Diagonal_SE": 8
+  },
+  "CubeMaterial": {
+    "Dirt": 0,
+    "Stone": 1,
+    "Sand": 2,
+    "Scrap": 3
+  },
+  "DeathRefusalTargetReason": {
+    "None": 0,
+    "MaxDeathRefusal": 1
+  },
+  "DelayedActionType": {
+    "RegisterTransmitter": 0,
+    "DeregisterTransmitter": 1,
+    "RegisterConnector": 2,
+    "DeregisterConnector": 3
+  },
+  "DraggableResult": {
+    "Idle": 0,
+    "Pressed": 1,
+    "Dragged": 2,
+    "DraggedThenPressed": 3
+  },
+  "EdgeDirections": {
+    "None": 0,
+    "North": 1,
+    "East": 2,
+    "South": 4,
+    "West": 8
+  },
+  "EdgeType": {
+    "OShape": 0,
+    "UShape": 1,
+    "CornerInner": 2,
+    "CornerOuter": 3,
+    "Flat": 4,
+    "LoopLeft": 5,
+    "LoopRight": 6,
+    "LoopSingle": 7,
+    "Loop": 8
+  },
+  "FactionType": {
+    "Temporary": 0,
+    "Enemy": 1,
+    "AllyOrNeutral": 2
+  },
+  "FlightState": {
+    "Grounded": 0,
+    "Flying": 1,
+    "TakingOff": 2,
+    "Landing": 3
+  },
+  "GeneTemplateType": {
+    "Skill": 0,
+    "Chemical": 1
+  },
+  "GlowerColorChangeType": {
+    "None": 0,
+    "ColorPickerEnabled": 1,
+    "DarklightToggle": 2,
+    "AllGlowers": 3
+  },
+  "GoodsType": {
+    "None": 0,
+    "Meals": 1,
+    "RawFood": 2,
+    "Medicine": 3,
+    "Drugs": 4,
+    "Resources": 5
+  },
+  "HateAuraLevel": {
+    "None": 0,
+    "Intense": 1,
+    "Strong": 2,
+    "Distant": 3
+  },
+  "HistoryTab": {
+    "Graph": 0,
+    "Messages": 1,
+    "Statistics": 2
+  },
+  "IconSource": {
+    "Cost": 0,
+    "Placed": 1
+  },
+  "InfectionLuck": {
+    "Bad": 0,
+    "Normal": 1,
+    "Good": 2
+  },
+  "InflateBlockMode": {
+    "TYPE": 0,
+    "LENS": 1,
+    "STORED": 2,
+    "TABLE": 3,
+    "BTREE": 4,
+    "DTREE": 5,
+    "CODES": 6,
+    "DRY": 7,
+    "DONE": 8,
+    "BAD": 9
+  },
+  "InflateManagerMode": {
+    "METHOD": 0,
+    "FLAG": 1,
+    "DICT4": 2,
+    "DICT3": 3,
+    "DICT2": 4,
+    "DICT1": 5,
+    "DICT0": 6,
+    "BLOCKS": 7,
+    "CHECK4": 8,
+    "CHECK3": 9,
+    "CHECK2": 10,
+    "CHECK1": 11,
+    "DONE": 12,
+    "BAD": 13
+  },
+  "InfoCardTab": {
+    "Stats": 0,
+    "Character": 1,
+    "Health": 2,
+    "Records": 3,
+    "Permits": 4
+  },
+  "InteractionResponseType": {
+    "AssaultColony": 0,
+    "Leave": 1,
+    "BadThought": 2
+  },
+  "InvalidTargetReasonEnum": {
+    "None": 0,
+    "AreaNotClear": 1
+  },
+  "Ionic.Zlib.BlockState": {
+    "NeedMore": 0,
+    "BlockDone": 1,
+    "FinishStarted": 2,
+    "FinishDone": 3
+  },
+  "Ionic.Zlib.CompressionLevel": {
+    "None": 0,
+    "Level0": 0,
+    "BestSpeed": 1,
+    "Level1": 1,
+    "Level2": 2,
+    "Level3": 3,
+    "Level4": 4,
+    "Level5": 5,
+    "Default": 6,
+    "Level6": 6,
+    "Level7": 7,
+    "Level8": 8,
+    "BestCompression": 9,
+    "Level9": 9
+  },
+  "Ionic.Zlib.CompressionMode": {
+    "Compress": 0,
+    "Decompress": 1
+  },
+  "Ionic.Zlib.CompressionStrategy": {
+    "Default": 0,
+    "Filtered": 1,
+    "HuffmanOnly": 2
+  },
+  "Ionic.Zlib.DeflateFlavor": {
+    "Store": 0,
+    "Fast": 1,
+    "Slow": 2
+  },
+  "Ionic.Zlib.FlushType": {
+    "None": 0,
+    "Partial": 1,
+    "Sync": 2,
+    "Full": 3,
+    "Finish": 4
+  },
+  "Ionic.Zlib.ZlibStreamFlavor": {
+    "ZLIB": 1950,
+    "DEFLATE": 1951,
+    "GZIP": 1952
+  },
+  "ItemType": {
+    "Hair": 0,
+    "Beard": 1,
+    "FaceTattoo": 2,
+    "BodyTattoo": 3
+  },
+  "JetterState": {
+    "Resting": 0,
+    "WickBurning": 1,
+    "Jetting": 2
+  },
+  "LandmarkDrawType": {
+    "Standard": 0,
+    "TerrainMask": 1
+  },
+  "LandmarkMode": {
+    "Any": 0,
+    "Required": 1,
+    "Forbidden": 2
+  },
+  "LeaflessCause": {
+    "Cold": 0,
+    "Poison": 1,
+    "Pollution": 2,
+    "NoPollution": 3
+  },
+  "LeftOrCanceled": {
+    "Invalid": 0,
+    "Left": 1,
+    "Canceled": 2
+  },
+  "LightType": {
+    "Shadow": 0,
+    "LightingSun": 1,
+    "LightingMoon": 2
+  },
+  "LudeonTK.AllowedGameStates": {
+    "Invalid": 0,
+    "Entry": 1,
+    "Playing": 2,
+    "WorldRenderedNow": 4,
+    "IsCurrentlyOnMap": 8,
+    "HasGameCondition": 16,
+    "PlayingOnMap": 10,
+    "PlayingOnWorld": 6
+  },
+  "LudeonTK.DebugActionButtonResult": {
+    "None": 0,
+    "ButtonPressed": 1,
+    "PinPressed": 2
+  },
+  "LudeonTK.DebugActionType": {
+    "Action": 0,
+    "ToolMap": 1,
+    "ToolMapForPawns": 2,
+    "ToolWorld": 3
+  },
+  "LudeonTK.DebugMenuOptionMode": {
+    "Action": 0,
+    "Tool": 1
+  },
+  "MaskOverrideMode": {
+    "None": 0,
+    "Shadow": 1,
+    "Gravship": 2
+  },
+  "MeatExplosionSize": {
+    "Small": 0,
+    "Normal": 1,
+    "Large": 2
+  },
+  "MiscPOIType": {
+    "EggSacs": 0,
+    "BoomShrooms": 1,
+    "Mushrooms": 2,
+    "Corpses": 3,
+    "HermeticCrate": 4
+  },
+  "MoodBuff": {
+    "ExtremelyNegative": 0,
+    "VeryNegative": 1,
+    "Negative": 2,
+    "Neutral": 3,
+    "Positive": 4,
+    "VeryPositive": 5
+  },
+  "MovementMode": {
+    "Pan": 0,
+    "Cut": 1
+  },
+  "MusicManagerState": {
+    "Normal": 0,
+    "Sequence": 1,
+    "Fadeout": 2
+  },
+  "OffsetMode": {
+    "TrueCenterCompensated": 0,
+    "Free": 1
+  },
+  "Order": {
+    "Append": 0,
+    "Prepend": 1
+  },
+  "OverlayLayer": {
+    "Body": 0,
+    "Head": 1
+  },
+  "PassionModType": {
+    "None": 0,
+    "AddOneLevel": 1,
+    "DropAll": 2
+  },
+  "PawnConversionCategory": {
+    "Colonist": 0,
+    "NPC_Free": 1,
+    "NPC_Prisoner": 2,
+    "Slave": 3
+  },
+  "PlaceSpotQuality": {
+    "Unusable": 0,
+    "Awful": 1,
+    "Bad": 2,
+    "Okay": 3,
+    "Perfect": 4
+  },
+  "PresetSelection": {
+    "Classic": 0,
+    "CustomFluid": 1,
+    "CustomFixed": 2,
+    "Load": 3,
+    "Preset": 4
+  },
+  "PropertyType": {
+    "Float": 0,
+    "Color": 1,
+    "Vector": 2
+  },
+  "QuestsTab": {
+    "Available": 0,
+    "Active": 1,
+    "Historical": 2
+  },
+  "RangeEnd": {
+    "None": 0,
+    "Min": 1,
+    "Max": 2
+  },
+  "RenderNodePawnType": {
+    "Any": 0,
+    "HumanlikeOnly": 1,
+    "NonHumanlikeOnly": 2
+  },
+  "RimWorld.AbilityEffectDestination": {
+    "Caster": 0,
+    "RandomInRange": 1,
+    "Selected": 2
+  },
+  "RimWorld.ActivityState": {
+    "Passive": 0,
+    "Active": 1
+  },
+  "RimWorld.AdaptationEvent": {
+    "Downed": 0,
+    "Died": 1,
+    "Kidnapped": 2,
+    "LostBecauseMapClosed": 3
+  },
+  "RimWorld.AlertPriority": {
+    "Medium": 0,
+    "High": 1,
+    "Critical": 2
+  },
+  "RimWorld.AllowedThreatsGeneratorThreats": {
+    "None": 0,
+    "Raids": 1,
+    "MechClusters": 2,
+    "All": 3
+  },
+  "RimWorld.ApparelRequirementSource": {
+    "Invalid": 0,
+    "Title": 1,
+    "Role": 2
+  },
+  "RimWorld.ArtGenerationContext": {
+    "Outsider": 0,
+    "Colony": 1
+  },
+  "RimWorld.AttachPointType": {
+    "RootNone": 0,
+    "CableConnection0": 1,
+    "CableConnection1": 2,
+    "CableConnection2": 3,
+    "CableConnection3": 4,
+    "PlatformRestraint0": 5,
+    "PlatformRestraint1": 6,
+    "PlatformRestraint2": 7,
+    "PlatformRestraint3": 8,
+    "Exhaust": 9
+  },
+  "RimWorld.AuthorityCategory": {
+    "Total": 0,
+    "Strong": 1,
+    "Uncertain": 2,
+    "Weak": 3,
+    "Gone": 4,
+    "Normal": 2147483647
+  },
+  "RimWorld.BackstorySlot": {
+    "Childhood": 0,
+    "Adulthood": 1
+  },
+  "RimWorld.BandNodeState": {
+    "Untuned": 0,
+    "Tuning": 1,
+    "Retuning": 2,
+    "Tuned": 3
+  },
+  "RimWorld.BeautyCategory": {
+    "Hideous": 0,
+    "VeryUgly": 1,
+    "Ugly": 2,
+    "Neutral": 3,
+    "Pretty": 4,
+    "VeryPretty": 5,
+    "Beautiful": 6
+  },
+  "RimWorld.BedOwnerType": {
+    "Colonist": 0,
+    "Prisoner": 1,
+    "Slave": 2
+  },
+  "RimWorld.BiosculpterPodState": {
+    "LoadingNutrition": 0,
+    "SelectingCycle": 1,
+    "Occupied": 2
+  },
+  "RimWorld.BreastfeedMotherState": {
+    "Unset": 0,
+    "Downed": 1,
+    "Normal": 2
+  },
+  "RimWorld.BuySellMode": {
+    "Buying": 0,
+    "Selling": 1
+  },
+  "RimWorld.ColonyMakerFlag": {
+    "Animals": 0,
+    "ConduitGrid": 1,
+    "PowerPlants": 2,
+    "Batteries": 3,
+    "WorkTables": 4,
+    "AllBuildings": 5,
+    "ItemsWall": 6,
+    "AllItems": 7,
+    "ItemsRawFood": 8,
+    "Filth": 9,
+    "Fire": 10,
+    "ColonistOne": 11,
+    "ColonistsMany": 12,
+    "ColonistsHungry": 13,
+    "ColonistsTired": 14,
+    "ColonistsInjured": 15,
+    "ColonistsDiseased": 16,
+    "Stockpiles": 17,
+    "GrowingZones": 18,
+    "Beds": 19,
+    "AllAncientJunk": 20
+  },
+  "RimWorld.ColorType": {
+    "Misc": 0,
+    "Ideo": 1,
+    "Hair": 2,
+    "Structure": 3,
+    "Weapon": 4,
+    "Planning": 5
+  },
+  "RimWorld.ComfortCategory": {
+    "Uncomfortable": 0,
+    "Normal": 1,
+    "Comfortable": 2,
+    "VeryComfortable": 3,
+    "ExtremelyComfortable": 4,
+    "LuxuriantlyComfortable": 5
+  },
+  "RimWorld.ConditionCauserSiteLinkState": {
+    "NULL": 0,
+    "LINKED": 1,
+    "UNLINKED": 2
+  },
+  "RimWorld.CorridorShape": {
+    "Straight": 1,
+    "Cross": 2,
+    "T": 4,
+    "H": 8,
+    "AsymmetricCross": 16,
+    "All": 31
+  },
+  "RimWorld.DeathrestStartReason": {
+    "PlayerForced": 0,
+    "LethalDamage": 1
+  },
+  "RimWorld.DesignateMode": {
+    "Add": 0,
+    "Remove": 1
+  },
+  "RimWorld.Direction8Way": {
+    "North": 0,
+    "NorthEast": 1,
+    "East": 2,
+    "SouthEast": 3,
+    "South": 4,
+    "SouthWest": 5,
+    "West": 6,
+    "NorthWest": 7,
+    "Invalid": 8
+  },
+  "RimWorld.DrugCategory": {
+    "None": 0,
+    "Medical": 1,
+    "Social": 2,
+    "Hard": 3,
+    "Any": 4
+  },
+  "RimWorld.DrugDesireCategory": {
+    "Withdrawal": 0,
+    "Desire": 1,
+    "Satisfied": 2
+  },
+  "RimWorld.DuelBehaviorStage": {
+    "Attack": 0,
+    "Move": 1
+  },
+  "RimWorld.EfficiencyEstimate": {
+    "None": 0,
+    "VeryPoor": 1,
+    "Poor": 2,
+    "Weakened": 3,
+    "GoodCondition": 4,
+    "Enhanced": 5
+  },
+  "RimWorld.EntityContainmentMode": {
+    "MaintainOnly": 0,
+    "Study": 1,
+    "Release": 2,
+    "Execute": 3
+  },
+  "RimWorld.EntityDiscoveryType": {
+    "Spawn": 0,
+    "Unfog": 1,
+    "BecameVisible": 2
+  },
+  "RimWorld.EntityQueryType": {
+    "Any": 0,
+    "ForSlaughter": 1,
+    "ForRelease": 2
+  },
+  "RimWorld.ExpansionStatus": {
+    "Active": 0,
+    "Installed": 1,
+    "NotInstalled": 2
+  },
+  "RimWorld.ExtraFactionType": {
+    "HomeFaction": 0,
+    "HostFaction": 1,
+    "MiniFaction": 2
+  },
+  "RimWorld.FactionRelationKind": {
+    "Hostile": 0,
+    "Neutral": 1,
+    "Ally": 2
+  },
+  "RimWorld.FilthSourceFlags": {
+    "None": 0,
+    "Terrain": 1,
+    "Natural": 2,
+    "Unnatural": 4,
+    "Pawn": 8,
+    "Any": 15
+  },
+  "RimWorld.FishRepeatMode": {
+    "RepeatCount": 0,
+    "TargetCount": 1,
+    "DoForever": 2
+  },
+  "RimWorld.FoodKind": {
+    "Meat": 0,
+    "NonMeat": 1,
+    "Any": 2
+  },
+  "RimWorld.FoodPoisonCause": {
+    "Unknown": 0,
+    "IncompetentCook": 1,
+    "FilthyKitchen": 2,
+    "Rotten": 3,
+    "DangerousFoodType": 4
+  },
+  "RimWorld.FoodPreferability": {
+    "Undefined": 0,
+    "NeverForNutrition": 1,
+    "DesperateOnly": 2,
+    "DesperateOnlyForHumanlikes": 3,
+    "RawBad": 4,
+    "RawTasty": 5,
+    "MealTerrible": 6,
+    "MealAwful": 7,
+    "MealSimple": 8,
+    "MealFine": 9,
+    "MealLavish": 10
+  },
+  "RimWorld.FoodTypeFlags": {
+    "None": 0,
+    "VegetableOrFruit": 1,
+    "Meat": 2,
+    "Fluid": 4,
+    "Corpse": 8,
+    "Seed": 16,
+    "AnimalProduct": 32,
+    "Plant": 64,
+    "Tree": 128,
+    "Meal": 256,
+    "Processed": 512,
+    "Liquor": 1024,
+    "Kibble": 2048,
+    "Fungus": 4097,
+    "VegetarianAnimal": 7953,
+    "VegetarianRoughAnimal": 8017,
+    "CarnivoreAnimal": 2826,
+    "CarnivoreAnimalStrict": 10,
+    "OmnivoreAnimal": 7963,
+    "OmnivoreRoughAnimal": 8027,
+    "DendrovoreAnimal": 6801,
+    "OvivoreAnimal": 2848,
+    "OmnivoreHuman": 7999
+  },
+  "RimWorld.FormingState": {
+    "Gathering": 0,
+    "Preparing": 1,
+    "Forming": 2,
+    "Formed": 3
+  },
+  "RimWorld.GenderPossibility": {
+    "Male": 0,
+    "Female": 1,
+    "Either": 2
+  },
+  "RimWorld.GeneType": {
+    "Endogene": 0,
+    "Xenogene": 1
+  },
+  "RimWorld.GuestStatus": {
+    "Guest": 0,
+    "Prisoner": 1,
+    "Slave": 2
+  },
+  "RimWorld.HateChantDroneLevel": {
+    "None": 0,
+    "VeryLow": 1,
+    "Low": 2,
+    "Medium": 3,
+    "High": 4,
+    "Extreme": 5
+  },
+  "RimWorld.HostilityResponseMode": {
+    "Ignore": 0,
+    "Attack": 1,
+    "Flee": 2
+  },
+  "RimWorld.HungerCategory": {
+    "Fed": 0,
+    "Hungry": 1,
+    "UrgentlyHungry": 2,
+    "Starving": 3
+  },
+  "RimWorld.IdeoApparelGender": {
+    "Any": 0,
+    "SupremeGender": 1,
+    "SubordinateGender": 2
+  },
+  "RimWorld.IdeoEditMode": {
+    "None": 0,
+    "GameStart": 1,
+    "Dev": 2,
+    "Reform": 3
+  },
+  "RimWorld.IdeoReformStage": {
+    "MemesAndStyles": 0,
+    "PreceptsNarrativeAndDeities": 1
+  },
+  "RimWorld.IdeoWeaponDisposition": {
+    "None": 0,
+    "Noble": 1,
+    "Despised": 2
+  },
+  "RimWorld.IgnorePawnsInventoryMode": {
+    "Ignore": 0,
+    "IgnoreIfAssignedToUnload": 1,
+    "IgnoreIfAssignedToUnloadOrPlayerPawn": 2,
+    "DontIgnore": 3
+  },
+  "RimWorld.IncidentPopulationEffect": {
+    "None": 0,
+    "IncreaseHard": 1,
+    "IncreaseMedium": 2,
+    "IncreaseEasy": 3
+  },
+  "RimWorld.IndoorsCategory": {
+    "ComfortablyIndoors": 0,
+    "JustOutdoors": 1,
+    "Outdoors": 2,
+    "LongOutdoors": 3,
+    "VeryLongOutdoors": 4,
+    "BrutalOutdoors": 5
+  },
+  "RimWorld.InteractionSymbolSource": {
+    "Def": 0,
+    "InitiatorIdeo": 1,
+    "InitiatorFaction": 2
+  },
+  "RimWorld.JoinStatus": {
+    "Undefined": 0,
+    "JoinAsColonist": 1,
+    "JoinAsSlave": 2
+  },
+  "RimWorld.JoyCategory": {
+    "Empty": 0,
+    "VeryLow": 1,
+    "Low": 2,
+    "Satisfied": 3,
+    "High": 4,
+    "Extreme": 5
+  },
+  "RimWorld.JoyTickFullJoyAction": {
+    "EndJob": 0,
+    "GoToNextToil": 1,
+    "None": 2
+  },
+  "RimWorld.KnowledgeAmount": {
+    "None": 0,
+    "FrameDisplayed": 1,
+    "FrameInteraction": 2,
+    "TinyInteraction": 3,
+    "SmallInteraction": 4,
+    "SpecificInteraction": 5,
+    "Total": 6,
+    "NoteClosed": 7,
+    "NoteTaught": 8
+  },
+  "RimWorld.LatitudeSection": {
+    "Undefined": 0,
+    "Equatorial": 1,
+    "Seasonal": 2,
+    "Polar": 3
+  },
+  "RimWorld.LearningCategory": {
+    "Empty": 0,
+    "VeryLow": 1,
+    "Low": 2,
+    "Satisfied": 3,
+    "High": 4,
+    "Extreme": 5
+  },
+  "RimWorld.MainTabWindowAnchor": {
+    "Left": 0,
+    "Right": 1
+  },
+  "RimWorld.MaintainableStage": {
+    "Healthy": 0,
+    "NeedsMaintenance": 1,
+    "Damaging": 2
+  },
+  "RimWorld.MarriageNameChange": {
+    "NoChange": 0,
+    "WomansName": 1,
+    "MansName": 2
+  },
+  "RimWorld.MeatSourceCategory": {
+    "NotMeat": 0,
+    "Undefined": 1,
+    "Insect": 2,
+    "Humanlike": 4
+  },
+  "RimWorld.MedicalCareCategory": {
+    "NoCare": 0,
+    "NoMeds": 1,
+    "HerbalOrWorse": 2,
+    "NormalOrWorse": 3,
+    "Best": 4
+  },
+  "RimWorld.MemeCategory": {
+    "Normal": 0,
+    "Structure": 1
+  },
+  "RimWorld.MonolithGenerationMethod": {
+    "Disabled": 0,
+    "NearColonists": 1
+  },
+  "RimWorld.MoodThreshold": {
+    "None": 0,
+    "Minor": 1,
+    "Major": 2,
+    "Extreme": 3
+  },
+  "RimWorld.MusicDangerRequirement": {
+    "None": 0,
+    "RequiresDanger": 1,
+    "RequiresNoDanger": 2
+  },
+  "RimWorld.NameStyle": {
+    "Full": 0,
+    "Numeric": 1
+  },
+  "RimWorld.NeededWarmth": {
+    "Any": 0,
+    "Warm": 1,
+    "Cool": 2
+  },
+  "RimWorld.OpportunityType": {
+    "GoodToKnow": 0,
+    "Important": 1,
+    "Critical": 2
+  },
+  "RimWorld.OutdoorsCategory": {
+    "Entombed": 0,
+    "Trapped": 1,
+    "CabinFeverSevere": 2,
+    "CabinFeverLight": 3,
+    "NeedFreshAir": 4,
+    "Free": 5
+  },
+  "RimWorld.OverlayTypes": {
+    "None": 0,
+    "NeedsPower": 1,
+    "PowerOff": 2,
+    "BurningWick": 4,
+    "Forbidden": 8,
+    "ForbiddenBig": 16,
+    "QuestionMark": 32,
+    "BrokenDown": 64,
+    "OutOfFuel": 128,
+    "ForbiddenRefuel": 256,
+    "SelfShutdown": 512,
+    "ForbiddenAtomizer": 1024
+  },
+  "RimWorld.OverseerSubjectState": {
+    "RequiresOverseer": 0,
+    "RequiresBandwidth": 1,
+    "Overseen": 2
+  },
+  "RimWorld.Passion": {
+    "None": 0,
+    "Minor": 1,
+    "Major": 2
+  },
+  "RimWorld.PawnBioType": {
+    "Undefined": 0,
+    "BackstoryInGame": 1,
+    "PirateKing": 2
+  },
+  "RimWorld.PawnDiedOrDownedThoughtsKind": {
+    "Died": 0,
+    "Banished": 1,
+    "BanishedToDie": 2,
+    "Downed": 3,
+    "Lost": 4,
+    "DeniedJoining": 5,
+    "ReleasedToWild": 6
+  },
+  "RimWorld.PawnExecutionKind": {
+    "GenericBrutal": 0,
+    "GenericHumane": 1,
+    "OrganHarvesting": 2,
+    "Ripscanned": 3
+  },
+  "RimWorld.PawnGenerationContext": {
+    "All": 0,
+    "PlayerStarter": 1,
+    "NonPlayer": 2
+  },
+  "RimWorld.PawnNameCategory": {
+    "NoName": 0,
+    "HumanStandard": 1
+  },
+  "RimWorld.PawnNameSlot": {
+    "First": 0,
+    "Last": 1,
+    "Nick": 2,
+    "Only": 3
+  },
+  "RimWorld.PawnPosture": {
+    "Standing": 0,
+    "LayingOnGroundFaceUp": 3,
+    "LayingOnGroundNormal": 1,
+    "LayingInBed": 5,
+    "LayingInBedFaceUp": 7,
+    "LayingMask": 1,
+    "FaceUpMask": 2,
+    "InBedMask": 4
+  },
+  "RimWorld.Planet.CaravanDropInventoryMode": {
+    "DoNotDrop": 0,
+    "DropInstantly": 1,
+    "UnloadIndividually": 2
+  },
+  "RimWorld.Planet.CaravanEnterMode": {
+    "None": 0,
+    "Edge": 1,
+    "Center": 2
+  },
+  "RimWorld.Planet.Hilliness": {
+    "Undefined": 0,
+    "Flat": 1,
+    "SmallHills": 2,
+    "LargeHills": 3,
+    "Mountainous": 4,
+    "Impassable": 5
+  },
+  "RimWorld.Planet.LandmarkDensity": {
+    "Sparse": 0,
+    "SlightlyMoreSparse": 1,
+    "SlightlySparse": 2,
+    "Normal": 3,
+    "SlightlyCrowded": 4,
+    "SlightlyMoreCrowded": 5,
+    "Crowded": 6
+  },
+  "RimWorld.Planet.OverallPopulation": {
+    "AlmostNone": 0,
+    "Little": 1,
+    "LittleBitLess": 2,
+    "Normal": 3,
+    "LittleBitMore": 4,
+    "High": 5,
+    "VeryHigh": 6
+  },
+  "RimWorld.Planet.OverallRainfall": {
+    "AlmostNone": 0,
+    "Little": 1,
+    "LittleBitLess": 2,
+    "Normal": 3,
+    "LittleBitMore": 4,
+    "High": 5,
+    "VeryHigh": 6
+  },
+  "RimWorld.Planet.OverallTemperature": {
+    "VeryCold": 0,
+    "Cold": 1,
+    "LittleBitColder": 2,
+    "Normal": 3,
+    "LittleBitWarmer": 4,
+    "Hot": 5,
+    "VeryHot": 6
+  },
+  "RimWorld.Planet.PawnDiscardDecideMode": {
+    "Decide": 0,
+    "KeepForever": 1,
+    "Discard": 2
+  },
+  "RimWorld.Planet.TileFinderMode": {
+    "Random": 0,
+    "Near": 1,
+    "Furthest": 2
+  },
+  "RimWorld.Planet.WorldCameraZoomRange": {
+    "VeryClose": 0,
+    "Close": 1,
+    "Far": 2,
+    "VeryFar": 3
+  },
+  "RimWorld.Planet.WorldPawnSituation": {
+    "None": 0,
+    "Free": 1,
+    "Dead": 2,
+    "FactionLeader": 3,
+    "Kidnapped": 4,
+    "Borrowed": 5,
+    "CaravanMember": 6,
+    "InTravelingTransportPod": 7,
+    "ForSaleBySettlement": 8,
+    "ReservedByQuest": 9,
+    "Teleporting": 10,
+    "StartingPawnLeftBehind": 11
+  },
+  "RimWorld.Planet.WorldRenderMode": {
+    "None": 0,
+    "Planet": 1,
+    "Background": 2
+  },
+  "RimWorld.PlantDestructionMode": {
+    "Smash": 0,
+    "Flame": 1,
+    "Chop": 2,
+    "Cut": 3
+  },
+  "RimWorld.PlantLifeStage": {
+    "Sowing": 0,
+    "Growing": 1,
+    "Mature": 2
+  },
+  "RimWorld.PlantPurpose": {
+    "Food": 0,
+    "Health": 1,
+    "Beauty": 2,
+    "Misc": 3
+  },
+  "RimWorld.PlayCategory": {
+    "Empty": 0,
+    "VeryLow": 1,
+    "Low": 2,
+    "Satisfied": 3,
+    "High": 4,
+    "Extreme": 5
+  },
+  "RimWorld.PlayerPawnsArriveMethod": {
+    "Standing": 0,
+    "DropPods": 1,
+    "Gravship": 2
+  },
+  "RimWorld.PodContentsType": {
+    "Empty": 0,
+    "AncientFriendly": 1,
+    "AncientIncapped": 2,
+    "AncientHalfEaten": 3,
+    "AncientHostile": 4,
+    "Slave": 5
+  },
+  "RimWorld.Pollution": {
+    "CleanOnly": 0,
+    "PollutedOnly": 1,
+    "Any": 2
+  },
+  "RimWorld.PopAdaptationEvent": {
+    "GainedColonist": 0
+  },
+  "RimWorld.PreceptImpact": {
+    "Low": 0,
+    "Medium": 1,
+    "High": 2
+  },
+  "RimWorld.PregnancyApproach": {
+    "Normal": 0,
+    "AvoidPregnancy": 1,
+    "TryForBaby": 2
+  },
+  "RimWorld.PrepareCaravanGatherState": {
+    "Unset": 0,
+    "Haul": 1,
+    "Carry": 2
+  },
+  "RimWorld.PriceType": {
+    "Undefined": 0,
+    "VeryCheap": 1,
+    "Cheap": 2,
+    "Normal": 3,
+    "Expensive": 4,
+    "Exorbitant": 5
+  },
+  "RimWorld.PsychicDroneLevel": {
+    "None": 0,
+    "GoodMedium": 1,
+    "BadLow": 2,
+    "BadMedium": 3,
+    "BadHigh": 4,
+    "BadExtreme": 5
+  },
+  "RimWorld.PsychicEntropySeverity": {
+    "Safe": 0,
+    "Overloaded": 1,
+    "VeryOverloaded": 2,
+    "Extreme": 3,
+    "Overwhelming": 4
+  },
+  "RimWorld.Quadrum": {
+    "Aprimay": 0,
+    "Jugust": 1,
+    "Septober": 2,
+    "Decembary": 3,
+    "Undefined": 4
+  },
+  "RimWorld.QualityCategory": {
+    "Awful": 0,
+    "Poor": 1,
+    "Normal": 2,
+    "Good": 3,
+    "Excellent": 4,
+    "Masterwork": 5,
+    "Legendary": 6
+  },
+  "RimWorld.QualityGenerator": {
+    "BaseGen": 0,
+    "Reward": 1,
+    "Gift": 2,
+    "Super": 3,
+    "Trader": 4
+  },
+  "RimWorld.QuestEndOutcome": {
+    "Unknown": 0,
+    "Success": 1,
+    "Fail": 2,
+    "InvalidPreAcceptance": 3
+  },
+  "RimWorld.QuestGen.QuestAskerType": {
+    "Nobody": 0,
+    "FactionLeader": 1,
+    "FactionMember": 2,
+    "FactionlessWorldPawn": 3,
+    "ColonistOrPrisoner": 4
+  },
+  "RimWorld.QuestGen.TextRulesTarget": {
+    "Description": 0,
+    "Name": 1,
+    "DecriptionAndName": 2
+  },
+  "RimWorld.QuestGiverTag": {
+    "Traders": 0,
+    "OrbitalScanner": 1,
+    "Reading": 2,
+    "Beggars": 3
+  },
+  "RimWorld.QuestPartState": {
+    "NeverEnabled": 0,
+    "Enabled": 1,
+    "Disabled": 2
+  },
+  "RimWorld.QuestState": {
+    "NotYetAccepted": 0,
+    "Ongoing": 1,
+    "EndedUnknownOutcome": 2,
+    "EndedOfferExpired": 3,
+    "EndedSuccess": 4,
+    "EndedFailed": 5,
+    "EndedInvalid": 6
+  },
+  "RimWorld.RandomSocialMode": {
+    "Off": 0,
+    "Quiet": 1,
+    "Normal": 2,
+    "SuperActive": 3
+  },
+  "RimWorld.RecordType": {
+    "Time": 0,
+    "Int": 1,
+    "Float": 2
+  },
+  "RimWorld.ResourceReadoutMode": {
+    "Simple": 0,
+    "Categorized": 1
+  },
+  "RimWorld.RestCategory": {
+    "Rested": 0,
+    "Tired": 1,
+    "VeryTired": 2,
+    "Exhausted": 3
+  },
+  "RimWorld.RevenantState": {
+    "Wander": 0,
+    "Attack": 1,
+    "Escape": 2,
+    "Sleep": 3
+  },
+  "RimWorld.RoomLayoutCellType": {
+    "Empty": 0,
+    "Floor": 1,
+    "Wall": 2,
+    "Door": 3
+  },
+  "RimWorld.RoomSizeCategory": {
+    "VeryCramped": 0,
+    "Cramped": 1,
+    "Normal": 2,
+    "Spacious": 3
+  },
+  "RimWorld.RotStage": {
+    "Fresh": 0,
+    "Rotting": 1,
+    "Dessicated": 2
+  },
+  "RimWorld.ScenarioCategory": {
+    "Undefined": 0,
+    "FromDef": 1,
+    "CustomLocal": 2,
+    "SteamWorkshop": 3
+  },
+  "RimWorld.ScenPartCategory": {
+    "Undefined": 0,
+    "Fixed": 1,
+    "StartingImportant": 2,
+    "PlayerPawnFilter": 3,
+    "PlayerPawnModifier": 4,
+    "GameCondition": 5,
+    "Rule": 6,
+    "StartingItem": 7,
+    "WorldThing": 8,
+    "Misc": 9
+  },
+  "RimWorld.Season": {
+    "Undefined": 0,
+    "Spring": 1,
+    "Summer": 2,
+    "Fall": 3,
+    "Winter": 4,
+    "PermanentSummer": 5,
+    "PermanentWinter": 6
+  },
+  "RimWorld.ShieldState": {
+    "Active": 0,
+    "Resetting": 1,
+    "Disabled": 2
+  },
+  "RimWorld.ShipJobStartMode": {
+    "Queue": 0,
+    "Instant": 1,
+    "Force": 2,
+    "Force_DelayCurrent": 3
+  },
+  "RimWorld.ShipJobState": {
+    "Uninitialized": 0,
+    "Working": 1,
+    "Ended": 2
+  },
+  "RimWorld.SignalActionAmbushType": {
+    "Normal": 0,
+    "Manhunters": 1,
+    "Mechanoids": 2
+  },
+  "RimWorld.SpawnLocationType": {
+    "Anywhere": 0,
+    "Indoors": 1,
+    "Outdoors": 2
+  },
+  "RimWorld.SpectateRectSide": {
+    "None": 0,
+    "Up": 1,
+    "Right": 2,
+    "Down": 4,
+    "Left": 8,
+    "Vertical": 5,
+    "Horizontal": 10,
+    "All": 15
+  },
+  "RimWorld.StoragePriority": {
+    "Unstored": 0,
+    "Low": 1,
+    "Normal": 2,
+    "Preferred": 3,
+    "Important": 4,
+    "Critical": 5
+  },
+  "RimWorld.StorageSettingsPreset": {
+    "DefaultStockpile": 0,
+    "DumpingStockpile": 1,
+    "CorpseStockpile": 2
+  },
+  "RimWorld.StoryDanger": {
+    "None": 0,
+    "Low": 1,
+    "High": 2
+  },
+  "RimWorld.StyleGender": {
+    "Male": 0,
+    "MaleUsually": 1,
+    "Any": 2,
+    "FemaleUsually": 3,
+    "Female": 4
+  },
+  "RimWorld.StyleItemFrequency": {
+    "Never": 0,
+    "Rare": 1,
+    "Uncommon": 2,
+    "Normal": 3,
+    "Common": 4,
+    "Frequent": 5
+  },
+  "RimWorld.StyleItemTab": {
+    "HairAndBeard": 0,
+    "Tattoo": 1
+  },
+  "RimWorld.SubcoreScannerState": {
+    "Inactive": 0,
+    "WaitingForIngredients": 1,
+    "WaitingForOccupant": 2,
+    "Occupied": 3
+  },
+  "RimWorld.SurgicalInspectionOutcome": {
+    "Nothing": 0,
+    "Detected": 1,
+    "DetectedNoLetter": 2
+  },
+  "RimWorld.TaleType": {
+    "Volatile": 0,
+    "Expirable": 1,
+    "PermanentHistorical": 2
+  },
+  "RimWorld.TattooType": {
+    "Face": 0,
+    "Body": 1
+  },
+  "RimWorld.TechLevel": {
+    "Undefined": 0,
+    "Animal": 1,
+    "Neolithic": 2,
+    "Medieval": 3,
+    "Industrial": 4,
+    "Spacer": 5,
+    "Ultra": 6,
+    "Archotech": 7
+  },
+  "RimWorld.TextGenerationPurpose": {
+    "ArtDescription": 0,
+    "ArtName": 1
+  },
+  "RimWorld.Tradeability": {
+    "None": 0,
+    "Sellable": 1,
+    "Buyable": 2,
+    "All": 3
+  },
+  "RimWorld.TradeAction": {
+    "None": 0,
+    "PlayerBuys": 1,
+    "PlayerSells": 2
+  },
+  "RimWorld.TradeCurrency": {
+    "Silver": 0,
+    "Favor": 1
+  },
+  "RimWorld.TraderCaravanRole": {
+    "None": 0,
+    "Trader": 1,
+    "Carrier": 2,
+    "Guard": 3,
+    "Chattel": 4
+  },
+  "RimWorld.Transactor": {
+    "Colony": 0,
+    "Trader": 1
+  },
+  "RimWorld.TransferablePositiveCountDirection": {
+    "Source": 0,
+    "Destination": 1
+  },
+  "RimWorld.TransferAsOneMode": {
+    "Normal": 0,
+    "PodsOrCaravanPacking": 1,
+    "InactiveTradeable": 2
+  },
+  "RimWorld.TransportShipDropMode": {
+    "None": 0,
+    "All": 1,
+    "NonRequired": 2,
+    "PawnsOnly": 3
+  },
+  "RimWorld.TreeCategory": {
+    "None": 0,
+    "Mini": 1,
+    "Full": 2,
+    "Super": 3
+  },
+  "RimWorld.Twelfth": {
+    "First": 0,
+    "Second": 1,
+    "Third": 2,
+    "Fourth": 3,
+    "Fifth": 4,
+    "Sixth": 5,
+    "Seventh": 6,
+    "Eighth": 7,
+    "Ninth": 8,
+    "Tenth": 9,
+    "Eleventh": 10,
+    "Twelfth": 11,
+    "Undefined": 12
+  },
+  "RuntimeAudioClipLoader.AudioFormat": {
+    "wav": 0,
+    "mp3": 1,
+    "aiff": 2,
+    "ogg": 3,
+    "unknown": -1
+  },
+  "ScribeHeaderMode": {
+    "None": 0,
+    "Map": 1,
+    "World": 2,
+    "Scenario": 3,
+    "Ideo": 4,
+    "Xenotype": 5,
+    "Xenogerm": 6,
+    "ModList": 7,
+    "CameraConfig": 8
+  },
+  "SearchWeightMode": {
+    "None": 0,
+    "Largest": 1,
+    "Center": 2
+  },
+  "SentryDroneMode": {
+    "Patrol": 0,
+    "Attack": 1
+  },
+  "Side": {
+    "Center": 0,
+    "Left": 1,
+    "Right": 2
+  },
+  "SignalListenMode": {
+    "OngoingOnly": 0,
+    "NotYetAcceptedOnly": 1,
+    "OngoingOrNotYetAccepted": 2,
+    "HistoricalOnly": 3,
+    "Always": 4
+  },
+  "SkillDrawMode": {
+    "Gameplay": 0,
+    "Menu": 1
+  },
+  "SlaveRebellionType": {
+    "GrandRebellion": 0,
+    "LocalRebellion": 1,
+    "SingleRebellion": 2
+  },
+  "SortMode": {
+    "Off": 0,
+    "Ascending": 1,
+    "Descending": 2
+  },
+  "SourceCategory": {
+    "ThingOrUnknown": 0,
+    "Collapse": 1
+  },
+  "SpawnMode": {
+    "Blueprint": 0,
+    "Normal": 1,
+    "TransportPod": 2
+  },
+  "SpawnPosType": {
+    "Unchanged": 0,
+    "OccupiedCenter": 1,
+    "OccupiedBotLeft": 2
+  },
+  "StartingConditions": {
+    "Invalid": 0,
+    "GotoBaby": 1,
+    "PickupBaby": 2
+  },
+  "State": {
+    "Dormant": 0,
+    "Proximity": 1,
+    "Empty": 2
+  },
+  "Status": {
+    "None": 0,
+    "Open": 1,
+    "Closed": 2
+  },
+  "StockpileType": {
+    "Medicine": 0,
+    "Chemfuel": 1,
+    "Component": 2,
+    "Weapons": 3,
+    "Gravcore": 4,
+    "Drugs": 5
+  },
+  "StreamMode": {
+    "Writer": 0,
+    "Reader": 1,
+    "Undefined": 2
+  },
+  "StylingTab": {
+    "Hair": 0,
+    "Beard": 1,
+    "TattooFace": 2,
+    "TattooBody": 3,
+    "ApparelColor": 4,
+    "BodyType": 5,
+    "HeadType": 6
+  },
+  "Success": {
+    "Normal": 0,
+    "Invert": 1,
+    "Always": 2,
+    "Never": 3
+  },
+  "SymbolSource": {
+    "Pack": 0,
+    "Deity": 1
+  },
+  "Tab": {
+    "Pawns": 0,
+    "Items": 1,
+    "FoodAndMedicine": 2
+  },
+  "TankState": {
+    "Empty": 0,
+    "Dormant": 1,
+    "Proximity": 2
+  },
+  "TerrainCategoryType": {
+    "Misc": 0,
+    "Soil": 1,
+    "Stone": 2,
+    "Sand": 3
+  },
+  "TerrainEdgeType": {
+    "Hard": 0,
+    "Fade": 1,
+    "FadeRough": 2,
+    "Water": 3
+  },
+  "ThreatPOIType": {
+    "InsectHives": 0,
+    "InsectCocoons": 1,
+    "Ambush": 2
+  },
+  "TraceBits": {
+    "None": 0,
+    "NotUsed1": 1,
+    "EmitLock": 2,
+    "EmitEnter": 4,
+    "EmitBegin": 8,
+    "EmitDone": 16,
+    "EmitSkip": 32,
+    "EmitAll": 58,
+    "Flush": 64,
+    "Lifecycle": 128,
+    "Session": 256,
+    "Synch": 512,
+    "Instance": 1024,
+    "Compress": 2048,
+    "Write": 4096,
+    "WriteEnter": 8192,
+    "WriteTake": 16384,
+    "All": 4294967295
+  },
+  "TransferableCategory": {
+    "Pawn": 0,
+    "Item": 1,
+    "TravelSupplies": 2
+  },
+  "Type": {
+    "Equal": 0,
+    "NotEqual": 1,
+    "Less": 2,
+    "Greater": 3,
+    "LessOrEqual": 4,
+    "GreaterOrEqual": 5
+  },
+  "UnderCaveInterestKind": {
+    "MushroomPatch": 0,
+    "ChemfuelGenerator": 1,
+    "InsectHive": 2,
+    "CorpseGear": 3,
+    "CorpsePile": 4,
+    "SleepingFleshbeasts": 5
+  },
+  "Verse.AI.Group.PawnLostCondition": {
+    "Undefined": 0,
+    "Vanished": 1,
+    "Incapped": 2,
+    "Killed": 3,
+    "MadePrisoner": 4,
+    "ChangedFaction": 5,
+    "ExitedMap": 6,
+    "LeftVoluntarily": 7,
+    "Drafted": 8,
+    "ForcedToJoinOtherLord": 9,
+    "ForcedByPlayerAction": 10,
+    "ForcedByQuest": 11,
+    "NoLongerEnteringTransportPods": 12,
+    "MadeSlave": 13,
+    "InMentalState": 14,
+    "LordRejected": 15
+  },
+  "Verse.AI.Group.TriggerSignalType": {
+    "Undefined": 0,
+    "Tick": 1,
+    "Memo": 2,
+    "PawnDamaged": 3,
+    "PawnArrestAttempted": 4,
+    "PawnLost": 5,
+    "BuildingDamaged": 6,
+    "BuildingLost": 7,
+    "FactionRelationsChanged": 8,
+    "DormancyWakeup": 9,
+    "Clamor": 10,
+    "MechClusterDefeated": 11,
+    "Signal": 12,
+    "CorpseLost": 13,
+    "AcquiredTarget": 14
+  },
+  "Verse.AI.HaulMode": {
+    "Undefined": 0,
+    "ToCellStorage": 1,
+    "ToCellNonStorage": 2,
+    "ToContainer": 3
+  },
+  "Verse.AI.JobCondition": {
+    "None": 0,
+    "Ongoing": 1,
+    "Succeeded": 2,
+    "Incompletable": 4,
+    "InterruptOptional": 8,
+    "InterruptForced": 16,
+    "QueuedNoLongerValid": 32,
+    "Errored": 64,
+    "ErroredPather": 128
+  },
+  "Verse.AI.JobTag": {
+    "Misc": 0,
+    "MiscWork": 1,
+    "Fieldwork": 2,
+    "Idle": 3,
+    "InMentalState": 4,
+    "SatisfyingNeeds": 5,
+    "DraftedOrder": 6,
+    "UnspecifiedLordDuty": 7,
+    "WaitingForOthersToFinishGatheringItems": 8,
+    "TuckedIntoBed": 9,
+    "RestingForMedicalReasons": 10,
+    "ChangingApparel": 11,
+    "Escaping": 12,
+    "JoiningCaravan": 13,
+    "TrainedAnimalBehavior": 14,
+    "UnloadingOwnInventory": 15,
+    "TakeForInventoryStock": 16
+  },
+  "Verse.AI.LocomotionUrgency": {
+    "None": 0,
+    "Amble": 1,
+    "Walk": 2,
+    "Jog": 3,
+    "Sprint": 4
+  },
+  "Verse.AI.PathEndMode": {
+    "None": 0,
+    "OnCell": 1,
+    "Touch": 2,
+    "ClosestTouch": 3,
+    "InteractionCell": 4
+  },
+  "Verse.AI.TargetIndex": {
+    "None": 0,
+    "A": 1,
+    "B": 2,
+    "C": 3
+  },
+  "Verse.AI.TargetScanFlags": {
+    "None": 0,
+    "NeedLOSToPawns": 1,
+    "NeedLOSToNonPawns": 2,
+    "NeedLOSToAll": 3,
+    "NeedReachable": 4,
+    "NeedReachableIfCantHitFromMyPos": 8,
+    "NeedNonBurning": 16,
+    "NeedThreat": 32,
+    "NeedActiveThreat": 64,
+    "LOSBlockableByGas": 128,
+    "NeedAutoTargetable": 256,
+    "NeedNotUnderThickRoof": 512,
+    "IgnoreNonCombatants": 1024
+  },
+  "Verse.AI.ThinkTreeDutyHook": {
+    "None": 0,
+    "HighPriority": 1,
+    "MediumPriority": 2
+  },
+  "Verse.AI.ToilCompleteMode": {
+    "Undefined": 0,
+    "Instant": 1,
+    "PatherArrival": 2,
+    "Delay": 3,
+    "FinishedBusy": 4,
+    "Never": 5
+  },
+  "Verse.AltitudeLayer": {
+    "BelowTerrain": 0,
+    "TerrainEdges": 1,
+    "Terrain": 2,
+    "TerrainScatter": 3,
+    "Floor": 4,
+    "Conduits": 5,
+    "FloorCoverings": 6,
+    "FloorEmplacement": 7,
+    "Filth": 8,
+    "Zone": 9,
+    "SmallWire": 10,
+    "LowPlant": 11,
+    "MoteLow": 12,
+    "Shadows": 13,
+    "DoorMoveable": 14,
+    "Building": 15,
+    "BuildingBelowTop": 16,
+    "BuildingOnTop": 17,
+    "Item": 18,
+    "ItemImportant": 19,
+    "LayingPawn": 20,
+    "PawnRope": 21,
+    "Projectile": 22,
+    "Pawn": 23,
+    "PawnUnused": 24,
+    "PawnState": 25,
+    "Blueprint": 26,
+    "MoteOverheadLow": 27,
+    "MoteOverhead": 28,
+    "Gas": 29,
+    "Skyfaller": 30,
+    "Weather": 31,
+    "LightingOverlay": 32,
+    "VisEffects": 33,
+    "FogOfWar": 34,
+    "Darkness": 35,
+    "WorldClipper": 36,
+    "Silhouettes": 37,
+    "MapDataOverlay": 38,
+    "MetaOverlays": 39,
+    "_Count": 40
+  },
+  "Verse.AnimalNameDisplayMode": {
+    "None": 0,
+    "TameNamed": 1,
+    "TameAll": 2
+  },
+  "Verse.AnimalType": {
+    "None": 0,
+    "Canine": 1,
+    "Dryad": 2
+  },
+  "Verse.AreaOverlap": {
+    "None": 0,
+    "Entire": 1,
+    "Partial": 2
+  },
+  "Verse.AutofeedMode": {
+    "Never": 0,
+    "Childcare": 1,
+    "Urgent": 2
+  },
+  "Verse.AutomaticPauseMode": {
+    "Never": 0,
+    "MajorThreat": 1,
+    "AnyThreat": 2,
+    "AnyLetter": 3
+  },
+  "Verse.BodyPartDepth": {
+    "Undefined": 0,
+    "Inside": 1,
+    "Outside": 2
+  },
+  "Verse.BodyPartHeight": {
+    "Undefined": 0,
+    "Bottom": 1,
+    "Middle": 2,
+    "Top": 3
+  },
+  "Verse.BodyPartRemovalIntent": {
+    "Harvest": 0,
+    "Amputate": 1
+  },
+  "Verse.BoolUnknown": {
+    "True": 0,
+    "False": 1,
+    "Unknown": 2
+  },
+  "Verse.BuildingSizeCategory": {
+    "None": 0,
+    "Small": 1,
+    "Medium": 2,
+    "Large": 3
+  },
+  "Verse.CameraZoomRange": {
+    "Closest": 0,
+    "Close": 1,
+    "Middle": 2,
+    "Far": 3,
+    "Furthest": 4
+  },
+  "Verse.CellConnection": {
+    "Self": 0,
+    "North": 1,
+    "South": 2,
+    "East": 4,
+    "West": 8,
+    "NorthEast": 16,
+    "SouthEast": 32,
+    "SouthWest": 64,
+    "NorthWest": 128,
+    "CardinalNeighbors": 15,
+    "DiagonalNeighbors": 240,
+    "NorthNeighbours": 145,
+    "EastNeighbours": 52,
+    "SouthNeighbours": 98,
+    "WestNeighbours": 200,
+    "AllNeighbours": 255
+  },
+  "Verse.CheckJobOverrideOnDamageMode": {
+    "Never": 0,
+    "OnlyIfInstigatorNotJobTarget": 1,
+    "Always": 2
+  },
+  "Verse.ContentSource": {
+    "Undefined": 0,
+    "OfficialModsFolder": 1,
+    "ModsFolder": 2,
+    "SteamWorkshop": 3
+  },
+  "Verse.DamageOverlay": {
+    "Scratch": 0,
+    "TopLeftCorner": 1,
+    "TopRightCorner": 2,
+    "BotLeftCorner": 3,
+    "BotRightCorner": 4,
+    "LeftEdge": 5,
+    "RightEdge": 6,
+    "TopEdge": 7,
+    "BotEdge": 8
+  },
+  "Verse.Danger": {
+    "Unspecified": 0,
+    "None": 1,
+    "Some": 2,
+    "Deadly": 3
+  },
+  "Verse.DdsHeaderFlags": {
+    "Caps": 1,
+    "Height": 2,
+    "Width": 4,
+    "PitchOrLinearSize": 8,
+    "PixelFormat": 4096,
+    "MipMapCount": 131072,
+    "LinearSize": 524288,
+    "Depth": 8388608
+  },
+  "Verse.DdsPixelFormatFlags": {
+    "None": 0,
+    "AlphaPixels": 1,
+    "Alpha": 2,
+    "FourCC": 4,
+    "RGB": 64,
+    "YUV": 512,
+    "Luminance": 131072
+  },
+  "Verse.DefInjectionPathPartKind": {
+    "Field": 0,
+    "ListIndex": 1,
+    "ListHandle": 2,
+    "ListHandleWithIndex": 3
+  },
+  "Verse.DestroyMode": {
+    "Vanish": 0,
+    "WillReplace": 1,
+    "KillFinalize": 2,
+    "KillFinalizeLeavingsOnly": 3,
+    "Deconstruct": 4,
+    "FailConstruction": 5,
+    "Cancel": 6,
+    "Refund": 7,
+    "QuestLogic": 8
+  },
+  "Verse.DevelopmentalStage": {
+    "None": 0,
+    "Newborn": 1,
+    "Baby": 2,
+    "Child": 4,
+    "Adult": 8
+  },
+  "Verse.DiaNodeType": {
+    "Undefined": 0,
+    "Special": 1,
+    "BaseEncounters": 2,
+    "InsanityBattles": 3
+  },
+  "Verse.DietCategory": {
+    "NeverEats": 0,
+    "Herbivorous": 1,
+    "Dendrovorous": 2,
+    "Ovivorous": 3,
+    "Omnivorous": 4,
+    "Carnivorous": 5
+  },
+  "Verse.DotHighlightDisplayMode": {
+    "None": 0,
+    "HighlightHostiles": 1,
+    "HighlightAll": 2
+  },
+  "Verse.DrawerType": {
+    "None": 0,
+    "RealtimeOnly": 1,
+    "MapMeshOnly": 2,
+    "MapMeshAndRealTime": 3
+  },
+  "Verse.DrawPhase": {
+    "EnsureInitialized": 0,
+    "ParallelPreDraw": 1,
+    "Draw": 2
+  },
+  "Verse.EditTreeNodeType": {
+    "ComplexObject": 0,
+    "ListRoot": 1,
+    "TerminalValue": 2
+  },
+  "Verse.EndogeneCategory": {
+    "None": 0,
+    "Melanin": 1,
+    "HairColor": 2,
+    "Ears": 3,
+    "Nose": 4,
+    "Jaw": 5,
+    "Hands": 6,
+    "Headbone": 7,
+    "Head": 8,
+    "BodyType": 9,
+    "Voice": 10
+  },
+  "Verse.EquipmentType": {
+    "None": 0,
+    "Primary": 1
+  },
+  "Verse.FailMode": {
+    "Silent": 0,
+    "LogErrors": 1
+  },
+  "Verse.Favorability": {
+    "VeryBad": 0,
+    "Bad": 1,
+    "Neutral": 2,
+    "Good": 3,
+    "VeryGood": 4
+  },
+  "Verse.FillCategory": {
+    "None": 0,
+    "Partial": 1,
+    "Full": 2
+  },
+  "Verse.FloatMenuSizeMode": {
+    "Undefined": 0,
+    "Normal": 1,
+    "Tiny": 2
+  },
+  "Verse.GameFont": {
+    "Tiny": 0,
+    "Small": 1,
+    "Medium": 2
+  },
+  "Verse.GasType": {
+    "BlindSmoke": 0,
+    "ToxGas": 8,
+    "RotStink": 16,
+    "DeadlifeDust": 24
+  },
+  "Verse.GasTypeMask": {
+    "BlindSmoke": 255,
+    "ToxGas": 65280,
+    "RotStink": 16711680,
+    "DeadlifeDust": 4278190080
+  },
+  "Verse.Gender": {
+    "None": 0,
+    "Male": 1,
+    "Female": 2
+  },
+  "Verse.GeneticBodyType": {
+    "Fat": 0,
+    "Thin": 1,
+    "Hulk": 2,
+    "Standard": 3
+  },
+  "Verse.GizmoState": {
+    "Clear": 0,
+    "Mouseover": 1,
+    "Interacted": 2,
+    "OpenedFloatMenu": 3
+  },
+  "Verse.Glow.GlowCellStatus": {
+    "Unvisited": 0,
+    "Open": 1,
+    "Finalized": 2
+  },
+  "Verse.HediffGrowthMode": {
+    "Growing": 0,
+    "Stable": 1,
+    "Remission": 2
+  },
+  "Verse.HighlightStyleMode": {
+    "Dots": 0,
+    "Silhouettes": 1
+  },
+  "Verse.HorizontalJustification": {
+    "Left": 0,
+    "Right": 1
+  },
+  "Verse.Intelligence": {
+    "Animal": 0,
+    "ToolUser": 1,
+    "Humanlike": 2
+  },
+  "Verse.LinkDirections": {
+    "None": 0,
+    "Up": 1,
+    "Right": 2,
+    "Down": 4,
+    "Left": 8
+  },
+  "Verse.LinkDrawerType": {
+    "None": 0,
+    "Basic": 1,
+    "CornerFiller": 2,
+    "CornerOverlay": 3,
+    "Transmitter": 4,
+    "TransmitterOverlay": 5,
+    "Asymmetric": 6
+  },
+  "Verse.LinkFlags": {
+    "None": 0,
+    "MapEdge": 1,
+    "Rock": 2,
+    "Wall": 4,
+    "Sandbags": 8,
+    "PowerConduit": 16,
+    "Barricades": 32,
+    "Fences": 64,
+    "Fleshmass": 128,
+    "SolidIce": 256,
+    "BurrowWall": 512,
+    "Custom1": 131072,
+    "Custom2": 262144,
+    "Custom3": 524288,
+    "Custom4": 1048576,
+    "Custom5": 2097152,
+    "Custom6": 4194304,
+    "Custom7": 8388608,
+    "Custom8": 16777216,
+    "Custom9": 33554432,
+    "Custom10": 67108864
+  },
+  "Verse.ListerThingsUse": {
+    "Undefined": 0,
+    "Global": 1,
+    "Region": 2
+  },
+  "Verse.LoadSaveMode": {
+    "Inactive": 0,
+    "Saving": 1,
+    "LoadingVars": 2,
+    "ResolvingCrossRefs": 3,
+    "PostLoadInit": 4
+  },
+  "Verse.LogMessageType": {
+    "Message": 0,
+    "Warning": 1,
+    "Error": 2
+  },
+  "Verse.LookMode": {
+    "Undefined": 0,
+    "Value": 1,
+    "Deep": 2,
+    "Reference": 3,
+    "Def": 4,
+    "LocalTargetInfo": 5,
+    "TargetInfo": 6,
+    "GlobalTargetInfo": 7,
+    "BodyPart": 8
+  },
+  "Verse.LoopMode": {
+    "Loop": 0,
+    "Clamp": 1,
+    "End": 2
+  },
+  "Verse.MechNameDisplayMode": {
+    "None": 0,
+    "WhileDrafted": 1,
+    "Always": 2
+  },
+  "Verse.MentalBreakIntensity": {
+    "None": 0,
+    "Minor": 1,
+    "Major": 2,
+    "Extreme": 3
+  },
+  "Verse.MentalStateCategory": {
+    "Undefined": 0,
+    "Aggro": 1,
+    "Malicious": 2,
+    "Misc": 3
+  },
+  "Verse.MenuOptionPriority": {
+    "DisabledOption": 0,
+    "GoHere": 1,
+    "VeryLow": 2,
+    "Low": 3,
+    "Default": 4,
+    "High": 5,
+    "AttackEnemy": 6,
+    "InitiateSocial": 7,
+    "RescueOrCapture": 8,
+    "SummonThreat": 9
+  },
+  "Verse.MeshParts": {
+    "None": 0,
+    "Verts": 1,
+    "Tris": 2,
+    "Colors": 4,
+    "UVs1": 8,
+    "UVs2": 16,
+    "Normals": 32,
+    "All": 63
+  },
+  "Verse.MoteSpawnLocType": {
+    "OnSource": 0,
+    "BetweenPositions": 1,
+    "BetweenTouchingCells": 2,
+    "RandomCellOnTarget": 3,
+    "RandomDrawPosOnTarget": 4,
+    "OnTarget": 5
+  },
+  "Verse.MultiCheckboxState": {
+    "On": 0,
+    "Off": 1,
+    "Partial": 2
+  },
+  "Verse.NameFilter": {
+    "None": 0,
+    "First": 1,
+    "Nick": 2,
+    "Last": 4,
+    "Title": 8
+  },
+  "Verse.Noise.QualityMode": {
+    "Low": 0,
+    "Medium": 1,
+    "High": 2
+  },
+  "Verse.PainCategory": {
+    "Painless": 0,
+    "LowPain": 1,
+    "MediumPain": 3,
+    "HighPain": 6
+  },
+  "Verse.PawnDrawMode": {
+    "BodyAndHead": 0,
+    "HeadOnly": 1
+  },
+  "Verse.PawnHealthState": {
+    "Dead": 0,
+    "Down": 1,
+    "Mobile": 2
+  },
+  "Verse.PawnRenderFlags": {
+    "None": 0,
+    "Portrait": 1,
+    "HeadStump": 2,
+    "Invisible": 4,
+    "DrawNow": 8,
+    "Cache": 16,
+    "Headgear": 32,
+    "Clothes": 64,
+    "NeverAimWeapon": 128,
+    "StylingStation": 256,
+    "NoBody": 512,
+    "Statue": 1024
+  },
+  "Verse.PollutionLevel": {
+    "None": 0,
+    "Light": 1,
+    "Moderate": 2,
+    "Extreme": 3
+  },
+  "Verse.PregnancyAttitude": {
+    "Positive": 0,
+    "Negative": 1
+  },
+  "Verse.ProgramState": {
+    "Entry": 0,
+    "MapInitializing": 1,
+    "Playing": 2
+  },
+  "Verse.ProjectileHitFlags": {
+    "None": 0,
+    "IntendedTarget": 1,
+    "NonTargetPawns": 2,
+    "NonTargetWorld": 4,
+    "All": -1
+  },
+  "Verse.PsychGlow": {
+    "Dark": 0,
+    "Lit": 1,
+    "Overlit": 2
+  },
+  "Verse.RangeCategory": {
+    "Touch": 0,
+    "Short": 1,
+    "Medium": 2,
+    "Long": 3
+  },
+  "Verse.RegionType": {
+    "None": 0,
+    "ImpassableFreeAirExchange": 1,
+    "Normal": 2,
+    "Portal": 4,
+    "Fence": 8,
+    "Set_Passable": 14,
+    "Set_Impassable": 1,
+    "Set_All": 15
+  },
+  "Verse.ReorderableDirection": {
+    "Horizontal": 0,
+    "Vertical": 1
+  },
+  "Verse.ReorderDirection": {
+    "Up": 0,
+    "Down": 1
+  },
+  "Verse.ResourceCountPriority": {
+    "Uncounted": 0,
+    "Last": 1,
+    "Middle": 2,
+    "First": 3
+  },
+  "Verse.RoofCollapseResponse": {
+    "None": 0,
+    "RemoveThing": 1
+  },
+  "Verse.RopingPriority": {
+    "Closest": 0,
+    "Balanced": 1
+  },
+  "Verse.RotationDirection": {
+    "None": 0,
+    "Clockwise": 1,
+    "Opposite": 2,
+    "Counterclockwise": 3
+  },
+  "Verse.RotationMode": {
+    "None": 0,
+    "OneD": 1,
+    "TwoD": 2,
+    "PawnAimTarget": 3
+  },
+  "Verse.RotDrawMode": {
+    "Fresh": 1,
+    "Rotting": 2,
+    "Dessicated": 4
+  },
+  "Verse.RotEnum": {
+    "North": 1,
+    "East": 2,
+    "South": 4,
+    "West": 8,
+    "All": 15
+  },
+  "Verse.ShowWeaponsUnderPortraitMode": {
+    "Never": 0,
+    "WhileDrafted": 1,
+    "Always": 2
+  },
+  "Verse.SimpleColor": {
+    "White": 0,
+    "Red": 1,
+    "Green": 2,
+    "Blue": 3,
+    "Magenta": 4,
+    "Yellow": 5,
+    "Cyan": 6,
+    "Orange": 7
+  },
+  "Verse.SkyfallerMovementType": {
+    "Accelerate": 0,
+    "ConstantSpeed": 1,
+    "Decelerate": 2
+  },
+  "Verse.Sound.EchoFilterProperty": {
+    "Delay": 0,
+    "DecayRatio": 1,
+    "WetMix": 2,
+    "DryMix": 3
+  },
+  "Verse.Sound.HighPassFilterProperty": {
+    "Cutoff": 0,
+    "Resonance": 1
+  },
+  "Verse.Sound.LowPassFilterProperty": {
+    "Cutoff": 0,
+    "Resonance": 1
+  },
+  "Verse.Sound.MaintenanceType": {
+    "None": 0,
+    "PerTick": 1,
+    "PerFrame": 2,
+    "PerTickRare": 3
+  },
+  "Verse.Sound.PerlinMappingSyncType": {
+    "Sync": 0,
+    "Desync": 1
+  },
+  "Verse.Sound.PitchParamType": {
+    "Multiply": 0,
+    "Semitones": 1
+  },
+  "Verse.Sound.RepeatSelectMode": {
+    "Any": 0,
+    "NeverTwice": 1,
+    "NeverLastHalf": 2
+  },
+  "Verse.Sound.SoundContext": {
+    "Any": 0,
+    "MapOnly": 1,
+    "WorldOnly": 2
+  },
+  "Verse.Sound.SoundParamUpdateMode": {
+    "Constant": 0,
+    "OncePerSample": 1
+  },
+  "Verse.Sound.TimeType": {
+    "Ticks": 0,
+    "RealtimeSeconds": 1
+  },
+  "Verse.Sound.VoicePriorityMode": {
+    "PrioritizeNewest": 0,
+    "PrioritizeExisting": 1,
+    "PrioritizeNearest": 2
+  },
+  "Verse.SpanDirection": {
+    "North": 0,
+    "East": 1
+  },
+  "Verse.SpecialProductType": {
+    "Butchery": 0,
+    "Smelted": 1,
+    "StoneBlocks": 2
+  },
+  "Verse.Steam.WorkshopInteractStage": {
+    "None": 0,
+    "CreatingItem": 1,
+    "SubmittingItem": 2
+  },
+  "Verse.SurfaceType": {
+    "None": 0,
+    "Item": 1,
+    "Eat": 2
+  },
+  "Verse.TagType": {
+    "Undefined": 0,
+    "Name": 1,
+    "Faction": 2,
+    "Settlement": 3,
+    "DateTime": 4,
+    "ColonistCount": 5,
+    "Threat": 6,
+    "Ideo": 7,
+    "SectionTitle": 8,
+    "Red": 9,
+    "Reward": 10,
+    "Gray": 11
+  },
+  "Verse.TargetType": {
+    "Thing": 0,
+    "Cell": 1
+  },
+  "Verse.TemperatureDisplayMode": {
+    "Celsius": 0,
+    "Fahrenheit": 1,
+    "Kelvin": 2
+  },
+  "Verse.TemperatureInjuryStage": {
+    "Hidden": 0,
+    "Initial": 1,
+    "Minor": 2,
+    "Serious": 3,
+    "Extreme": 4,
+    "Deadly": 5
+  },
+  "Verse.TextureAtlasGroup": {
+    "Misc": 0,
+    "Plant": 1,
+    "Item": 2,
+    "Building": 3,
+    "Filth": 4,
+    "Terrain": 5,
+    "Meta": 6
+  },
+  "Verse.ThingCategory": {
+    "None": 0,
+    "Pawn": 1,
+    "Item": 2,
+    "Building": 3,
+    "Plant": 4,
+    "Projectile": 5,
+    "Filth": 6,
+    "Gas": 7,
+    "Attachment": 8,
+    "Mote": 9,
+    "Ethereal": 10,
+    "PsychicEmitter": 11
+  },
+  "Verse.ThingPlaceMode": {
+    "Direct": 0,
+    "Near": 1,
+    "Radius": 2
+  },
+  "Verse.ThingRequestGroup": {
+    "Undefined": 0,
+    "Nothing": 1,
+    "Everything": 2,
+    "HaulableEver": 3,
+    "HaulableAlways": 4,
+    "FoodSource": 5,
+    "MechCharger": 6,
+    "FoodSourceNotPlantOrTree": 7,
+    "Corpse": 8,
+    "Blueprint": 9,
+    "BuildingArtificial": 10,
+    "BuildingFrame": 11,
+    "Pawn": 12,
+    "PotentialBillGiver": 13,
+    "Medicine": 14,
+    "Filth": 15,
+    "AttackTarget": 16,
+    "Weapon": 17,
+    "Apparel": 18,
+    "Refuelable": 19,
+    "Styleable": 20,
+    "HaulableEverOrMinifiable": 21,
+    "Drug": 22,
+    "Shell": 23,
+    "HarvestablePlant": 24,
+    "Fire": 25,
+    "Bed": 26,
+    "Plant": 27,
+    "NonStumpPlant": 28,
+    "WasteProducer": 29,
+    "Book": 30,
+    "HoldingPlatformTarget": 31,
+    "PsychicRitualSpot": 32,
+    "EntityHolder": 33,
+    "SubstructureFootprint": 34,
+    "PassengerShuttle": 35,
+    "Fish": 36,
+    "Construction": 37,
+    "HasGUIOverlay": 38,
+    "MinifiedThing": 39,
+    "Grave": 40,
+    "Art": 41,
+    "ThingHolder": 42,
+    "ActiveTransporter": 43,
+    "Transporter": 44,
+    "LongRangeMineralScanner": 45,
+    "AffectsSky": 46,
+    "WindSource": 47,
+    "AlwaysFlee": 48,
+    "ResearchBench": 49,
+    "Facility": 50,
+    "AffectedByFacilities": 51,
+    "CreatesInfestations": 52,
+    "WithCustomRectForSelector": 53,
+    "ProjectileInterceptor": 54,
+    "ConditionCauser": 55,
+    "MusicalInstrument": 56,
+    "MusicSource": 57,
+    "Throne": 58,
+    "FoodDispenser": 59,
+    "Projectile": 60,
+    "Chunk": 61,
+    "MeditationFocus": 62,
+    "Seed": 63,
+    "DryadSpawner": 64,
+    "Studiable": 65,
+    "Suppressable": 66,
+    "ActionDelay": 67,
+    "MechGestator": 68,
+    "GenepackHolder": 69,
+    "Dissolving": 70,
+    "SubcoreScanner": 71,
+    "BossgroupCaller": 72,
+    "WakeUpDormant": 73,
+    "Atomizer": 74,
+    "PowerTrader": 75,
+    "MapPortal": 76,
+    "BuildingGroundSpawner": 77,
+    "Hackable": 78,
+    "Door": 79,
+    "CostProvider": 80,
+    "ApparelSource": 81
+  },
+  "Verse.TickerType": {
+    "Never": 0,
+    "Normal": 1,
+    "Rare": 2,
+    "Long": 3
+  },
+  "Verse.TimeOfDay": {
+    "Night": 0,
+    "Day": 1,
+    "Any": 2
+  },
+  "Verse.TimeSpeed": {
+    "Paused": 0,
+    "Normal": 1,
+    "Fast": 2,
+    "Superfast": 3,
+    "Ultrafast": 4
+  },
+  "Verse.TooltipPriority": {
+    "Default": 0,
+    "Pawn": 1,
+    "Ideo": 2
+  },
+  "Verse.ToStringNumberSense": {
+    "Undefined": 0,
+    "Absolute": 1,
+    "Factor": 2,
+    "Offset": 3
+  },
+  "Verse.ToStringStyle": {
+    "Integer": 0,
+    "FloatOne": 1,
+    "FloatTwo": 2,
+    "FloatThree": 3,
+    "FloatMaxOne": 4,
+    "FloatMaxTwo": 5,
+    "FloatMaxThree": 6,
+    "FloatTwoOrThree": 7,
+    "PercentZero": 8,
+    "PercentOne": 9,
+    "PercentTwo": 10,
+    "Temperature": 11,
+    "TemperatureOffset": 12,
+    "WorkAmount": 13,
+    "Money": 14
+  },
+  "Verse.Traversability": {
+    "Standable": 0,
+    "PassThroughOnly": 1,
+    "Impassable": 2
+  },
+  "Verse.TraverseMode": {
+    "ByPawn": 0,
+    "PassDoors": 1,
+    "NoPassClosedDoors": 2,
+    "PassAllDestroyableThings": 3,
+    "PassAllDestroyablePlayerOwnedThings": 4,
+    "NoPassClosedDoorsOrWater": 5,
+    "PassAllDestroyableThingsNotWater": 6
+  },
+  "Verse.UIDirection": {
+    "LeftThenUp": 0,
+    "LeftThenDown": 1,
+    "RightThenUp": 2,
+    "RightThenDown": 3
+  },
+  "Verse.VerbCategory": {
+    "Undefined": 0,
+    "BeatFire": 1,
+    "Ignite": 2,
+    "Misc": 3
+  },
+  "Verse.VerbSelectionCategory": {
+    "Best": 0,
+    "Mid": 1,
+    "Worst": 2
+  },
+  "Verse.VerbState": {
+    "Idle": 0,
+    "Bursting": 1
+  },
+  "Verse.VerticalJustification": {
+    "Top": 0,
+    "Bottom": 1
+  },
+  "Verse.WaterBodyType": {
+    "None": 0,
+    "Freshwater": 1,
+    "Saltwater": 2,
+    "Other": 3
+  },
+  "Verse.WeatherBuildupCategory": {
+    "None": 0,
+    "Dusting": 1,
+    "Thin": 2,
+    "Medium": 3,
+    "Thick": 4
+  },
+  "Verse.WindowLayer": {
+    "GameUI": 0,
+    "Dialog": 1,
+    "SubSuper": 2,
+    "Super": 3
+  },
+  "Verse.WipeMode": {
+    "Vanish": 0,
+    "FullRefund": 1,
+    "VanishOrMoveAside": 2
+  },
+  "Verse.WorkTags": {
+    "None": 0,
+    "ManualDumb": 2,
+    "ManualSkilled": 4,
+    "Violent": 8,
+    "Caring": 16,
+    "Social": 32,
+    "Commoner": 64,
+    "Intellectual": 128,
+    "Animals": 256,
+    "Artistic": 512,
+    "Crafting": 1024,
+    "Cooking": 2048,
+    "Firefighting": 4096,
+    "Cleaning": 8192,
+    "Hauling": 16384,
+    "PlantWork": 32768,
+    "Mining": 65536,
+    "Hunting": 131072,
+    "Constructing": 262144,
+    "Shooting": 524288,
+    "AllWork": 1048576
+  },
+  "WaveType": {
+    "Fleshbeast": 0,
+    "Twisted": 1,
+    "NoctolSightstealer": 2,
+    "DevourerGorehulk": 3,
+    "ShamblerGorehulk": 4
+  },
+  "Winner": {
+    "Other": 0,
+    "Lhs": 1,
+    "Rhs": 2
+  },
+  "ZoomMode": {
+    "None": 0,
+    "ZoomIn": 1,
+    "ZoomOut": 2
+  }
+}

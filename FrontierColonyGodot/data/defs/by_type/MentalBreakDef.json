@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "def_type": "MentalBreakDef",
+  "count": 21,
+  "defs": {
+    "BedroomTantrum": {
+      "defName": "BedroomTantrum",
+      "mentalState": "BedroomTantrum",
+      "baseCommonality": 0.333,
+      "intensity": "Major",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Berserk": {
+      "defName": "Berserk",
+      "mentalState": "Berserk",
+      "baseCommonality": 1,
+      "intensity": "Extreme",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Binging_DrugExtreme": {
+      "defName": "Binging_DrugExtreme",
+      "workerClass": "MentalBreakWorker_BingingDrug",
+      "mentalState": "Binging_DrugExtreme",
+      "baseCommonality": 1,
+      "intensity": "Extreme",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "name": "Binging_DrugExtremeBreak"
+      }
+    },
+    "Binging_DrugMajor": {
+      "defName": "Binging_DrugMajor",
+      "workerClass": "MentalBreakWorker_BingingDrug",
+      "mentalState": "Binging_DrugMajor",
+      "baseCommonality": 1,
+      "intensity": "Major",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml",
+        "parentChain": [
+          "Binging_DrugExtremeBreak"
+        ]
+      }
+    },
+    "Binging_Food": {
+      "defName": "Binging_Food",
+      "mentalState": "Binging_Food",
+      "baseCommonality": 0.8,
+      "intensity": "Minor",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Catatonic": {
+      "defName": "Catatonic",
+      "label": "catatonic",
+      "baseCommonality": 1,
+      "intensity": "Extreme",
+      "workerClass": "MentalBreakWorker_Catatonic",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "CorpseObsession": {
+      "defName": "CorpseObsession",
+      "mentalState": "CorpseObsession",
+      "baseCommonality": 0.4,
+      "intensity": "Major",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "FireStartingSpree": {
+      "defName": "FireStartingSpree",
+      "mentalState": "FireStartingSpree",
+      "baseCommonality": 1,
+      "intensity": "Extreme",
+      "requiredTrait": "Pyromaniac",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "GiveUpExit": {
+      "defName": "GiveUpExit",
+      "mentalState": "GiveUpExit",
+      "intensity": "Extreme",
+      "baseCommonality": 1,
+      "questLodgersCanDo": false,
+      "commonalityFactorPerPopulationCurve": {
+        "points": [
+          [
+            7,
+            0
+          ],
+          [
+            12,
+            1
+          ]
+        ]
+      },
+      "layerWhitelist": [
+        "Surface"
+      ],
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "InsultingSpree": {
+      "defName": "InsultingSpree",
+      "mentalState": "InsultingSpree",
+      "baseCommonality": 0.5,
+      "intensity": "Minor",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Jailbreaker": {
+      "defName": "Jailbreaker",
+      "mentalState": "Jailbreaker",
+      "baseCommonality": 1,
+      "intensity": "Extreme",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "MurderousRage": {
+      "defName": "MurderousRage",
+      "mentalState": "MurderousRage",
+      "intensity": "Extreme",
+      "baseCommonality": 1,
+      "commonalityFactorPerPopulationCurve": {
+        "points": [
+          [
+            2,
+            0.1
+          ],
+          [
+            7,
+            1
+          ]
+        ]
+      },
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "RunWild": {
+      "defName": "RunWild",
+      "label": "run wild",
+      "intensity": "Extreme",
+      "workerClass": "MentalBreakWorker_RunWild",
+      "baseCommonality": 0.5,
+      "commonalityFactorPerPopulationCurve": {
+        "points": [
+          [
+            2,
+            0.1
+          ],
+          [
+            7,
+            1
+          ]
+        ]
+      },
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "SadisticRage": {
+      "defName": "SadisticRage",
+      "mentalState": "SadisticRage",
+      "baseCommonality": 1,
+      "intensity": "Major",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Slaughterer": {
+      "defName": "Slaughterer",
+      "mentalState": "Slaughterer",
+      "baseCommonality": 0.75,
+      "intensity": "Extreme",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Tantrum": {
+      "defName": "Tantrum",
+      "mentalState": "Tantrum",
+      "baseCommonality": 0.333,
+      "intensity": "Major",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "TargetedInsultingSpree": {
+      "defName": "TargetedInsultingSpree",
+      "mentalState": "TargetedInsultingSpree",
+      "baseCommonality": 0.5,
+      "intensity": "Minor",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "TargetedTantrum": {
+      "defName": "TargetedTantrum",
+      "mentalState": "TargetedTantrum",
+      "baseCommonality": 0.333,
+      "intensity": "Major",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Wander_OwnRoom": {
+      "defName": "Wander_OwnRoom",
+      "mentalState": "Wander_OwnRoom",
+      "baseCommonality": 0.5,
+      "intensity": "Minor",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Wander_Psychotic": {
+      "defName": "Wander_Psychotic",
+      "mentalState": "Wander_Psychotic",
+      "baseCommonality": 1,
+      "intensity": "Major",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    },
+    "Wander_Sad": {
+      "defName": "Wander_Sad",
+      "mentalState": "Wander_Sad",
+      "baseCommonality": 0.5,
+      "intensity": "Minor",
+      "_meta": {
+        "defType": "MentalBreakDef",
+        "sourceFile": "Defs/MentalStateDefs/MentalStates_Mood.xml"
+      }
+    }
+  }
+}

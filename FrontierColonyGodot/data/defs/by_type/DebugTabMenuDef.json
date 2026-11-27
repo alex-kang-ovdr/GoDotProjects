@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "def_type": "DebugTabMenuDef",
+  "count": 3,
+  "defs": {
+    "Actions": {
+      "defName": "Actions",
+      "label": "actions/tools",
+      "menuClass": "DebugTabMenu_Actions",
+      "displayOrder": 0,
+      "_meta": {
+        "defType": "DebugTabMenuDef",
+        "sourceFile": "Defs/DebugTabMenuDefs/DebugTabMenuDefs.xml"
+      }
+    },
+    "Output": {
+      "defName": "Output",
+      "label": "output",
+      "menuClass": "DebugTabMenu_Output",
+      "displayOrder": 200,
+      "_meta": {
+        "defType": "DebugTabMenuDef",
+        "sourceFile": "Defs/DebugTabMenuDefs/DebugTabMenuDefs.xml"
+      }
+    },
+    "Settings": {
+      "defName": "Settings",
+      "label": "settings",
+      "menuClass": "DebugTabMenu_Settings",
+      "displayOrder": 100,
+      "_meta": {
+        "defType": "DebugTabMenuDef",
+        "sourceFile": "Defs/DebugTabMenuDefs/DebugTabMenuDefs.xml"
+      }
+    }
+  }
+}

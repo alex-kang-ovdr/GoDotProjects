@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "def_type": "LayoutRoomDef",
+  "count": 1,
+  "defs": {
+    "ComplexCorridor": {
+      "defName": "ComplexCorridor",
+      "roomContentsWorkerType": "RoomContents_ComplexCorridor",
+      "_meta": {
+        "defType": "LayoutRoomDef",
+        "sourceFile": "Defs/LayoutRoomDefs/LayoutRooms_AncientRuins.xml"
+      }
+    }
+  }
+}

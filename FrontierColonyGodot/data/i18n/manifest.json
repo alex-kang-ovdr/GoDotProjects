@@ -1,0 +1,1245 @@
+{
+  "schema_version": 1,
+  "format": "godot-rworld-i18n-json",
+  "generated_at_utc": "2026-11-27T12:15:29Z",
+  "stats": {
+    "primary_languages": 2,
+    "extra_languages": 27,
+    "total_languages": 29,
+    "word_info_banks_total": 93,
+    "legacy_backstories_total": 4508,
+    "recovered_malformed_xml": 14
+  },
+  "languages": {
+    "en": {
+      "code": "en",
+      "friendlyNameNative": "English",
+      "friendlyNameEnglish": "English",
+      "source": "C:/Temp/R_world/Data/Core/Languages/English",
+      "keyed_count": 4876,
+      "strings_banks": 70,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 2,
+      "def_injected_entries": 0,
+      "def_label_defs": 0,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://data/i18n/en/meta.json",
+          "bytes": 979
+        },
+        "keyed": {
+          "file": "res://data/i18n/en/keyed.json",
+          "bytes": 338281
+        },
+        "strings": {
+          "file": "res://data/i18n/en/strings.json",
+          "bytes": 82642
+        },
+        "def_injected": {
+          "file": "res://data/i18n/en/def_injected.json",
+          "bytes": 41
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/en.png",
+          "bytes": 7188
+        }
+      }
+    },
+    "ko": {
+      "code": "ko",
+      "friendlyNameNative": "한국어",
+      "friendlyNameEnglish": "Korean",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Korean (한국어).tar",
+      "keyed_count": 4876,
+      "strings_banks": 70,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 10874,
+      "def_label_defs": 4536,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://data/i18n/ko/meta.json",
+          "bytes": 478
+        },
+        "keyed": {
+          "file": "res://data/i18n/ko/keyed.json",
+          "bytes": 370608
+        },
+        "strings": {
+          "file": "res://data/i18n/ko/strings.json",
+          "bytes": 94930
+        },
+        "def_injected": {
+          "file": "res://data/i18n/ko/def_injected.json",
+          "bytes": 1485780
+        },
+        "def_labels": {
+          "file": "res://data/i18n/ko/def_labels.json",
+          "bytes": 1495506
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/ko.png",
+          "bytes": 21416
+        }
+      }
+    }
+  },
+  "extra_languages": {
+    "catalan": {
+      "code": "catalan",
+      "friendlyNameNative": "Català",
+      "friendlyNameEnglish": "Catalan",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Catalan (Català).tar",
+      "keyed_count": 4885,
+      "strings_banks": 100,
+      "word_info_banks": 8,
+      "legacy_backstories": 0,
+      "def_injected_types": 112,
+      "def_injected_entries": 13556,
+      "def_label_defs": 4571,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/catalan/meta.json",
+          "bytes": 248
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/catalan/keyed.json",
+          "bytes": 346821
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/catalan/strings.json",
+          "bytes": 55340
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/catalan/def_injected.json",
+          "bytes": 1451977
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/catalan/def_labels.json",
+          "bytes": 1345203
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/catalan/word_info.json",
+          "bytes": 32706
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/catalan.png",
+          "bytes": 371
+        }
+      }
+    },
+    "chinesesimplified": {
+      "code": "chinesesimplified",
+      "friendlyNameNative": "简体中文",
+      "friendlyNameEnglish": "Simplified Chinese",
+      "source": "C:/Temp/R_world/Data/Core/Languages/ChineseSimplified (简体中文).tar",
+      "keyed_count": 4876,
+      "strings_banks": 94,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 13492,
+      "def_label_defs": 4673,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/chinesesimplified/meta.json",
+          "bytes": 391
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/chinesesimplified/keyed.json",
+          "bytes": 306535
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/chinesesimplified/strings.json",
+          "bytes": 118475
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/chinesesimplified/def_injected.json",
+          "bytes": 1513918
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/chinesesimplified/def_labels.json",
+          "bytes": 1410308
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/chinesesimplified.png",
+          "bytes": 4364
+        }
+      }
+    },
+    "chinesetraditional": {
+      "code": "chinesetraditional",
+      "friendlyNameNative": "繁體中文",
+      "friendlyNameEnglish": "Traditional Chinese",
+      "source": "C:/Temp/R_world/Data/Core/Languages/ChineseTraditional (繁體中文).tar",
+      "keyed_count": 4969,
+      "strings_banks": 66,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 113,
+      "def_injected_entries": 13763,
+      "def_label_defs": 5155,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/chinesetraditional/meta.json",
+          "bytes": 282
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/chinesetraditional/keyed.json",
+          "bytes": 302331
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/chinesetraditional/strings.json",
+          "bytes": 64641
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/chinesetraditional/def_injected.json",
+          "bytes": 1492853
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/chinesetraditional/def_labels.json",
+          "bytes": 1391000
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/chinesetraditional.png",
+          "bytes": 1160
+        }
+      }
+    },
+    "czech": {
+      "code": "czech",
+      "friendlyNameNative": "Čeština",
+      "friendlyNameEnglish": "Czech",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Czech (Čeština).tar",
+      "keyed_count": 4878,
+      "strings_banks": 334,
+      "word_info_banks": 21,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 14047,
+      "def_label_defs": 4706,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/czech/meta.json",
+          "bytes": 276
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/czech/keyed.json",
+          "bytes": 368214
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/czech/strings.json",
+          "bytes": 209168
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/czech/def_injected.json",
+          "bytes": 1746832
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/czech/def_labels.json",
+          "bytes": 1633308
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/czech/word_info.json",
+          "bytes": 1078907
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/czech.png",
+          "bytes": 3803
+        }
+      }
+    },
+    "danish": {
+      "code": "danish",
+      "friendlyNameNative": "Dansk",
+      "friendlyNameEnglish": "Danish",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Danish (Dansk).tar",
+      "keyed_count": 2813,
+      "strings_banks": 56,
+      "word_info_banks": 0,
+      "legacy_backstories": 639,
+      "def_injected_types": 89,
+      "def_injected_entries": 8780,
+      "def_label_defs": 3568,
+      "recovered_malformed_xml": 12,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/danish/meta.json",
+          "bytes": 281
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/danish/keyed.json",
+          "bytes": 179152
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/danish/strings.json",
+          "bytes": 45133
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/danish/def_injected.json",
+          "bytes": 715885
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/danish/def_labels.json",
+          "bytes": 661241
+        },
+        "backstories": {
+          "file": "res://assets/r_world/i18n_extra/danish/backstories.json",
+          "bytes": 197758
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/danish.png",
+          "bytes": 3080
+        }
+      }
+    },
+    "dutch": {
+      "code": "dutch",
+      "friendlyNameNative": "Nederlands",
+      "friendlyNameEnglish": "Dutch",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Dutch (Nederlands).tar",
+      "keyed_count": 3978,
+      "strings_banks": 157,
+      "word_info_banks": 3,
+      "legacy_backstories": 823,
+      "def_injected_types": 95,
+      "def_injected_entries": 7310,
+      "def_label_defs": 3249,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/dutch/meta.json",
+          "bytes": 337
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/dutch/keyed.json",
+          "bytes": 289029
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/dutch/strings.json",
+          "bytes": 95709
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/dutch/def_injected.json",
+          "bytes": 830771
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/dutch/def_labels.json",
+          "bytes": 785003
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/dutch/word_info.json",
+          "bytes": 152
+        },
+        "backstories": {
+          "file": "res://assets/r_world/i18n_extra/dutch/backstories.json",
+          "bytes": 313648
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/dutch.png",
+          "bytes": 344
+        }
+      }
+    },
+    "estonian": {
+      "code": "estonian",
+      "friendlyNameNative": "Eesti",
+      "friendlyNameEnglish": "Estonian",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Estonian (Eesti).tar",
+      "keyed_count": 1642,
+      "strings_banks": 0,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 16,
+      "def_injected_entries": 330,
+      "def_label_defs": 282,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/estonian/meta.json",
+          "bytes": 184
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/estonian/keyed.json",
+          "bytes": 92895
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/estonian/strings.json",
+          "bytes": 2
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/estonian/def_injected.json",
+          "bytes": 12112
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/estonian/def_labels.json",
+          "bytes": 12684
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/estonian.png",
+          "bytes": 275
+        }
+      }
+    },
+    "finnish": {
+      "code": "finnish",
+      "friendlyNameNative": "Suomi",
+      "friendlyNameEnglish": "Finnish",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Finnish (Suomi).tar",
+      "keyed_count": 3990,
+      "strings_banks": 73,
+      "word_info_banks": 0,
+      "legacy_backstories": 823,
+      "def_injected_types": 95,
+      "def_injected_entries": 7677,
+      "def_label_defs": 3353,
+      "recovered_malformed_xml": 1,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/finnish/meta.json",
+          "bytes": 223
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/finnish/keyed.json",
+          "bytes": 286557
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/finnish/strings.json",
+          "bytes": 56470
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/finnish/def_injected.json",
+          "bytes": 574820
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/finnish/def_labels.json",
+          "bytes": 526289
+        },
+        "backstories": {
+          "file": "res://assets/r_world/i18n_extra/finnish/backstories.json",
+          "bytes": 80827
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/finnish.png",
+          "bytes": 2884
+        }
+      }
+    },
+    "french": {
+      "code": "french",
+      "friendlyNameNative": "Français",
+      "friendlyNameEnglish": "French",
+      "source": "C:/Temp/R_world/Data/Core/Languages/French (Français).tar",
+      "keyed_count": 4876,
+      "strings_banks": 184,
+      "word_info_banks": 5,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 13479,
+      "def_label_defs": 4666,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/french/meta.json",
+          "bytes": 589
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/french/keyed.json",
+          "bytes": 365871
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/french/strings.json",
+          "bytes": 103834
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/french/def_injected.json",
+          "bytes": 1645727
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/french/def_labels.json",
+          "bytes": 1539515
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/french/word_info.json",
+          "bytes": 104668
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/french.png",
+          "bytes": 2975
+        }
+      }
+    },
+    "german": {
+      "code": "german",
+      "friendlyNameNative": "Deutsch",
+      "friendlyNameEnglish": "German",
+      "source": "C:/Temp/R_world/Data/Core/Languages/German (Deutsch).tar",
+      "keyed_count": 4876,
+      "strings_banks": 338,
+      "word_info_banks": 12,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 12322,
+      "def_label_defs": 4548,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/german/meta.json",
+          "bytes": 316
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/german/keyed.json",
+          "bytes": 367685
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/german/strings.json",
+          "bytes": 190283
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/german/def_injected.json",
+          "bytes": 1857797
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/german/def_labels.json",
+          "bytes": 1762304
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/german/word_info.json",
+          "bytes": 302770
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/german.png",
+          "bytes": 311
+        }
+      }
+    },
+    "greek": {
+      "code": "greek",
+      "friendlyNameNative": "Ελληνικά",
+      "friendlyNameEnglish": "Greek",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Greek (Ελληνικά).tar",
+      "keyed_count": 2694,
+      "strings_banks": 79,
+      "word_info_banks": 0,
+      "legacy_backstories": 699,
+      "def_injected_types": 76,
+      "def_injected_entries": 6456,
+      "def_label_defs": 2728,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/greek/meta.json",
+          "bytes": 245
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/greek/keyed.json",
+          "bytes": 291130
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/greek/strings.json",
+          "bytes": 101289
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/greek/def_injected.json",
+          "bytes": 1022243
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/greek/def_labels.json",
+          "bytes": 980793
+        },
+        "backstories": {
+          "file": "res://assets/r_world/i18n_extra/greek/backstories.json",
+          "bytes": 200677
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/greek.png",
+          "bytes": 1905
+        }
+      }
+    },
+    "hungarian": {
+      "code": "hungarian",
+      "friendlyNameNative": "Magyar",
+      "friendlyNameEnglish": "Hungarian",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Hungarian (Magyar).tar",
+      "keyed_count": 4623,
+      "strings_banks": 75,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 107,
+      "def_injected_entries": 12496,
+      "def_label_defs": 4458,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/hungarian/meta.json",
+          "bytes": 271
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/hungarian/keyed.json",
+          "bytes": 323365
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/hungarian/strings.json",
+          "bytes": 48874
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/hungarian/def_injected.json",
+          "bytes": 1411897
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/hungarian/def_labels.json",
+          "bytes": 1317776
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/hungarian.png",
+          "bytes": 161
+        }
+      }
+    },
+    "italian": {
+      "code": "italian",
+      "friendlyNameNative": "Italiano",
+      "friendlyNameEnglish": "Italian",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Italian (Italiano).tar",
+      "keyed_count": 4954,
+      "strings_banks": 258,
+      "word_info_banks": 4,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 12748,
+      "def_label_defs": 4554,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/italian/meta.json",
+          "bytes": 339
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/italian/keyed.json",
+          "bytes": 356916
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/italian/strings.json",
+          "bytes": 113039
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/italian/def_injected.json",
+          "bytes": 1659387
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/italian/def_labels.json",
+          "bytes": 1558055
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/italian/word_info.json",
+          "bytes": 62852
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/italian.png",
+          "bytes": 1355
+        }
+      }
+    },
+    "japanese": {
+      "code": "japanese",
+      "friendlyNameNative": "日本語",
+      "friendlyNameEnglish": "Japanese",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Japanese (日本語).tar",
+      "keyed_count": 4876,
+      "strings_banks": 89,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 11690,
+      "def_label_defs": 4538,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/japanese/meta.json",
+          "bytes": 279
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/japanese/keyed.json",
+          "bytes": 375354
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/japanese/strings.json",
+          "bytes": 108037
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/japanese/def_injected.json",
+          "bytes": 1719347
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/japanese/def_labels.json",
+          "bytes": 1632571
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/japanese.png",
+          "bytes": 35621
+        }
+      }
+    },
+    "norwegian": {
+      "code": "norwegian",
+      "friendlyNameNative": "Norsk Bokmal",
+      "friendlyNameEnglish": "Norwegian",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Norwegian (Norsk Bokmål).tar",
+      "keyed_count": 4342,
+      "strings_banks": 72,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 103,
+      "def_injected_entries": 10171,
+      "def_label_defs": 4310,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/norwegian/meta.json",
+          "bytes": 301
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/norwegian/keyed.json",
+          "bytes": 195188
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/norwegian/strings.json",
+          "bytes": 41147
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/norwegian/def_injected.json",
+          "bytes": 524203
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/norwegian/def_labels.json",
+          "bytes": 455245
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/norwegian.png",
+          "bytes": 333
+        }
+      }
+    },
+    "polish": {
+      "code": "polish",
+      "friendlyNameNative": "Polski",
+      "friendlyNameEnglish": "Polish",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Polish (Polski).tar",
+      "keyed_count": 4659,
+      "strings_banks": 190,
+      "word_info_banks": 5,
+      "legacy_backstories": 831,
+      "def_injected_types": 104,
+      "def_injected_entries": 12819,
+      "def_label_defs": 4877,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/polish/meta.json",
+          "bytes": 293
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/polish/keyed.json",
+          "bytes": 337588
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/polish/strings.json",
+          "bytes": 110534
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/polish/def_injected.json",
+          "bytes": 1219339
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/polish/def_labels.json",
+          "bytes": 1123332
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/polish/word_info.json",
+          "bytes": 76713
+        },
+        "backstories": {
+          "file": "res://assets/r_world/i18n_extra/polish/backstories.json",
+          "bytes": 391114
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/polish.png",
+          "bytes": 257
+        }
+      }
+    },
+    "portuguese": {
+      "code": "portuguese",
+      "friendlyNameNative": "Português",
+      "friendlyNameEnglish": "Portuguese",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Portuguese (Português).tar",
+      "keyed_count": 1586,
+      "strings_banks": 30,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 59,
+      "def_injected_entries": 4271,
+      "def_label_defs": 2092,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/portuguese/meta.json",
+          "bytes": 289
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/portuguese/keyed.json",
+          "bytes": 95950
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/portuguese/strings.json",
+          "bytes": 32865
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/portuguese/def_injected.json",
+          "bytes": 302611
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/portuguese/def_labels.json",
+          "bytes": 282578
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/portuguese.png",
+          "bytes": 7344
+        }
+      }
+    },
+    "portuguesebrazilian": {
+      "code": "portuguesebrazilian",
+      "friendlyNameNative": "Português Brasileiro",
+      "friendlyNameEnglish": "Portuguese Brazilian",
+      "source": "C:/Temp/R_world/Data/Core/Languages/PortugueseBrazilian (Português Brasileiro).tar",
+      "keyed_count": 4876,
+      "strings_banks": 130,
+      "word_info_banks": 5,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 11493,
+      "def_label_defs": 4891,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/portuguesebrazilian/meta.json",
+          "bytes": 478
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/portuguesebrazilian/keyed.json",
+          "bytes": 345770
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/portuguesebrazilian/strings.json",
+          "bytes": 71595
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/portuguesebrazilian/def_injected.json",
+          "bytes": 1355327
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/portuguesebrazilian/def_labels.json",
+          "bytes": 1277814
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/portuguesebrazilian/word_info.json",
+          "bytes": 53809
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/portuguesebrazilian.png",
+          "bytes": 4098
+        }
+      }
+    },
+    "romanian": {
+      "code": "romanian",
+      "friendlyNameNative": "Română",
+      "friendlyNameEnglish": "Romanian",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Romanian (Română).tar",
+      "keyed_count": 4360,
+      "strings_banks": 530,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 103,
+      "def_injected_entries": 10744,
+      "def_label_defs": 4221,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/romanian/meta.json",
+          "bytes": 241
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/romanian/keyed.json",
+          "bytes": 310797
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/romanian/strings.json",
+          "bytes": 133990
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/romanian/def_injected.json",
+          "bytes": 1348368
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/romanian/def_labels.json",
+          "bytes": 1268837
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/romanian.png",
+          "bytes": 2948
+        }
+      }
+    },
+    "russian": {
+      "code": "russian",
+      "friendlyNameNative": "Русский",
+      "friendlyNameEnglish": "Russian / Русский",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Russian (Русский).tar",
+      "keyed_count": 4845,
+      "strings_banks": 169,
+      "word_info_banks": 8,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 12109,
+      "def_label_defs": 4714,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/russian/meta.json",
+          "bytes": 342
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/russian/keyed.json",
+          "bytes": 501411
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/russian/strings.json",
+          "bytes": 151768
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/russian/def_injected.json",
+          "bytes": 2124933
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/russian/def_labels.json",
+          "bytes": 2036480
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/russian/word_info.json",
+          "bytes": 351759
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/russian.png",
+          "bytes": 350
+        }
+      }
+    },
+    "slovak": {
+      "code": "slovak",
+      "friendlyNameNative": "Slovenčina",
+      "friendlyNameEnglish": "Slovak",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Slovak (Slovenčina).tar",
+      "keyed_count": 1057,
+      "strings_banks": 0,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 31,
+      "def_injected_entries": 1633,
+      "def_label_defs": 976,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/slovak/meta.json",
+          "bytes": 231
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/slovak/keyed.json",
+          "bytes": 60941
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/slovak/strings.json",
+          "bytes": 2
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/slovak/def_injected.json",
+          "bytes": 95065
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/slovak/def_labels.json",
+          "bytes": 90245
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/slovak.png",
+          "bytes": 4697
+        }
+      }
+    },
+    "spanish": {
+      "code": "spanish",
+      "friendlyNameNative": "Español (Castellano)",
+      "friendlyNameEnglish": "Spanish",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Spanish (Español(Castellano)).tar",
+      "keyed_count": 4876,
+      "strings_banks": 157,
+      "word_info_banks": 10,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 13732,
+      "def_label_defs": 5089,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/spanish/meta.json",
+          "bytes": 402
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/spanish/keyed.json",
+          "bytes": 351557
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/spanish/strings.json",
+          "bytes": 90715
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/spanish/def_injected.json",
+          "bytes": 1587532
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/spanish/def_labels.json",
+          "bytes": 1483886
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/spanish/word_info.json",
+          "bytes": 151159
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/spanish.png",
+          "bytes": 27429
+        }
+      }
+    },
+    "spanishlatin": {
+      "code": "spanishlatin",
+      "friendlyNameNative": "Español (Latino)",
+      "friendlyNameEnglish": "Latin American Spanish",
+      "source": "C:/Temp/R_world/Data/Core/Languages/SpanishLatin (Español(Latinoamérica)).tar",
+      "keyed_count": 4876,
+      "strings_banks": 157,
+      "word_info_banks": 8,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 14196,
+      "def_label_defs": 5100,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/spanishlatin/meta.json",
+          "bytes": 323
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/spanishlatin/keyed.json",
+          "bytes": 352915
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/spanishlatin/strings.json",
+          "bytes": 92715
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/spanishlatin/def_injected.json",
+          "bytes": 1606799
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/spanishlatin/def_labels.json",
+          "bytes": 1496700
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/spanishlatin/word_info.json",
+          "bytes": 96426
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/spanishlatin.png",
+          "bytes": 2994
+        }
+      }
+    },
+    "swedish": {
+      "code": "swedish",
+      "friendlyNameNative": "Svenska",
+      "friendlyNameEnglish": "Swedish",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Swedish (Svenska).tar",
+      "keyed_count": 4627,
+      "strings_banks": 70,
+      "word_info_banks": 0,
+      "legacy_backstories": 693,
+      "def_injected_types": 77,
+      "def_injected_entries": 7841,
+      "def_label_defs": 2811,
+      "recovered_malformed_xml": 1,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/swedish/meta.json",
+          "bytes": 357
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/swedish/keyed.json",
+          "bytes": 322134
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/swedish/strings.json",
+          "bytes": 67966
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/swedish/def_injected.json",
+          "bytes": 616051
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/swedish/def_labels.json",
+          "bytes": 561733
+        },
+        "backstories": {
+          "file": "res://assets/r_world/i18n_extra/swedish/backstories.json",
+          "bytes": 104806
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/swedish.png",
+          "bytes": 545
+        }
+      }
+    },
+    "turkish": {
+      "code": "turkish",
+      "friendlyNameNative": "Türkçe",
+      "friendlyNameEnglish": "Turkish",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Turkish (Türkçe).tar",
+      "keyed_count": 4876,
+      "strings_banks": 100,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 12494,
+      "def_label_defs": 4636,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/turkish/meta.json",
+          "bytes": 399
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/turkish/keyed.json",
+          "bytes": 341358
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/turkish/strings.json",
+          "bytes": 82490
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/turkish/def_injected.json",
+          "bytes": 1386111
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/turkish/def_labels.json",
+          "bytes": 1290010
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/turkish.png",
+          "bytes": 20121
+        }
+      }
+    },
+    "ukrainian": {
+      "code": "ukrainian",
+      "friendlyNameNative": "Українська",
+      "friendlyNameEnglish": "Ukrainian",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Ukrainian (Українська).tar",
+      "keyed_count": 4876,
+      "strings_banks": 123,
+      "word_info_banks": 4,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 10827,
+      "def_label_defs": 4535,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/ukrainian/meta.json",
+          "bytes": 500
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/ukrainian/keyed.json",
+          "bytes": 487501
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/ukrainian/strings.json",
+          "bytes": 135381
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/ukrainian/def_injected.json",
+          "bytes": 1627284
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/ukrainian/def_labels.json",
+          "bytes": 1552950
+        },
+        "word_info": {
+          "file": "res://assets/r_world/i18n_extra/ukrainian/word_info.json",
+          "bytes": 582520
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/ukrainian.png",
+          "bytes": 300
+        }
+      }
+    },
+    "vietnamese": {
+      "code": "vietnamese",
+      "friendlyNameNative": "Tiếng Việt",
+      "friendlyNameEnglish": "Vietnamese",
+      "source": "C:/Temp/R_world/Data/Core/Languages/Vietnamese (tiếng Việt).tar",
+      "keyed_count": 4876,
+      "strings_banks": 75,
+      "word_info_banks": 0,
+      "legacy_backstories": 0,
+      "def_injected_types": 111,
+      "def_injected_entries": 12859,
+      "def_label_defs": 4549,
+      "recovered_malformed_xml": 0,
+      "files": {
+        "meta": {
+          "file": "res://assets/r_world/i18n_extra/vietnamese/meta.json",
+          "bytes": 331
+        },
+        "keyed": {
+          "file": "res://assets/r_world/i18n_extra/vietnamese/keyed.json",
+          "bytes": 394719
+        },
+        "strings": {
+          "file": "res://assets/r_world/i18n_extra/vietnamese/strings.json",
+          "bytes": 63427
+        },
+        "def_injected": {
+          "file": "res://assets/r_world/i18n_extra/vietnamese/def_injected.json",
+          "bytes": 1797931
+        },
+        "def_labels": {
+          "file": "res://assets/r_world/i18n_extra/vietnamese/def_labels.json",
+          "bytes": 1701117
+        },
+        "icon": {
+          "file": "res://assets/r_world/languages/icons/vietnamese.png",
+          "bytes": 3147
+        }
+      }
+    }
+  }
+}

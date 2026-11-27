@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "def_type": "MeditationFocusDef",
+  "count": 6,
+  "defs": {
+    "Artistic": {
+      "defName": "Artistic",
+      "label": "artistic",
+      "incompatibleBackstoriesAny": [
+        {
+          "categoryName": "Tribal",
+          "slot": "Childhood"
+        }
+      ],
+      "_meta": {
+        "defType": "MeditationFocusDef",
+        "sourceFile": "Defs/MeditationFocusDefs/MeditationFocuses.xml"
+      }
+    },
+    "Dignified": {
+      "defName": "Dignified",
+      "label": "dignified",
+      "requiresRoyalTitle": true,
+      "_meta": {
+        "defType": "MeditationFocusDef",
+        "sourceFile": "Defs/MeditationFocusDefs/MeditationFocuses.xml"
+      }
+    },
+    "Flame": {
+      "defName": "Flame",
+      "label": "flame",
+      "_meta": {
+        "defType": "MeditationFocusDef",
+        "sourceFile": "Defs/MeditationFocusDefs/MeditationFocuses.xml"
+      }
+    },
+    "Minimal": {
+      "defName": "Minimal",
+      "label": "minimal",
+      "_meta": {
+        "defType": "MeditationFocusDef",
+        "sourceFile": "Defs/MeditationFocusDefs/MeditationFocuses.xml"
+      }
+    },
+    "Morbid": {
+      "defName": "Morbid",
+      "label": "morbid",
+      "_meta": {
+        "defType": "MeditationFocusDef",
+        "sourceFile": "Defs/MeditationFocusDefs/MeditationFocuses.xml"
+      }
+    },
+    "Natural": {
+      "defName": "Natural",
+      "label": "natural",
+      "requiredBackstoriesAny": [
+        {
+          "categoryName": "Tribal",
+          "slot": "Childhood"
+        },
+        {
+          "categoryName": "AdultTribal",
+          "slot": "Childhood"
+        },
+        {
+          "categoryName": "ChildTribal",
+          "slot": "Childhood"
+        }
+      ],
+      "_meta": {
+        "defType": "MeditationFocusDef",
+        "sourceFile": "Defs/MeditationFocusDefs/MeditationFocuses.xml"
+      }
+    }
+  }
+}

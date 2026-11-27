@@ -1,0 +1,1243 @@
+{
+  "schema_version": 1,
+  "catalog": "biomes",
+  "count": 15,
+  "items": {
+    "AridShrubland": {
+      "defName": "AridShrubland",
+      "label": "arid shrubland",
+      "description": "A dry region, but not dry enough to become a true desert. Open plains with grasses and bushes give way to scattered groves of trees. Plants are hardy and there is a moderate density of animals, but arable soil is hard to find.",
+      "workerClass": "BiomeWorker_AridShrubland",
+      "animalDensity": 1.8,
+      "plantDensity": 0.24,
+      "diseaseMtbDays": 65,
+      "forageability": 0.5,
+      "foragedFood": "RawAgave",
+      "movementDifficulty": 1,
+      "wildPlantRegrowDays": 27,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Fog": 1,
+        "Rain": 2,
+        "DryThunderstorm": 1,
+        "RainyThunderstorm": 1,
+        "FoggyRain": 0.5,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Sand",
+          "min": -999,
+          "max": 0.45
+        },
+        {
+          "terrain": "Soil",
+          "min": 0.45,
+          "max": 0.9
+        },
+        {
+          "terrain": "SoilRich",
+          "min": 0.9,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_Grass": 7.0,
+        "Plant_Dandelion": 0.8,
+        "Plant_Bush": 0.7,
+        "Plant_PincushionCactus": 0.6,
+        "Plant_Agave": 0.2,
+        "Plant_SaguaroCactus": 0.26,
+        "Plant_TreeDrago": 0.2,
+        "Plant_Berry": 0.1
+      },
+      "wildAnimals": {
+        "Donkey": 0.2,
+        "GuineaPig": 0.017,
+        "Horse": 0.1,
+        "Bison": 0.1,
+        "Rat": 1.3,
+        "Hare": 1.3,
+        "Iguana": 0.7,
+        "Gazelle": 0.7,
+        "Ostrich": 0.7,
+        "Emu": 0.7,
+        "Dromedary": 0.7,
+        "Boomrat": 0.5,
+        "Elephant": 0.5,
+        "Rhinoceros": 0.5,
+        "Boomalope": 0.5,
+        "Cougar": 0.15,
+        "Fox_Fennec": 0.15,
+        "Megasloth": 0.1
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 60
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 60
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "BorealForest": {
+      "defName": "BorealForest",
+      "label": "boreal forest",
+      "description": "Forests of coniferous trees. Despite the harsh winters, boreal forests sustain a diverse population of small and large animals, and have warm summers.",
+      "workerClass": "BiomeWorker_BorealForest",
+      "animalDensity": 2.8,
+      "plantDensity": 0.4,
+      "diseaseMtbDays": 60,
+      "forageability": 0.75,
+      "foragedFood": "RawBerries",
+      "movementDifficulty": 1,
+      "wildPlantRegrowDays": 25,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Fog": 1,
+        "Rain": 2,
+        "DryThunderstorm": 1,
+        "RainyThunderstorm": 1,
+        "FoggyRain": 1,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Soil",
+          "min": -999,
+          "max": 0.87
+        },
+        {
+          "terrain": "SoilRich",
+          "min": 0.87,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_Grass": 9.0,
+        "Plant_TreePine": 5.0,
+        "Plant_Moss": 4.0,
+        "Plant_Bush": 3.0,
+        "Plant_Brambles": 2.0,
+        "Plant_TreeBirch": 1.5,
+        "Plant_TreePoplar": 1.2,
+        "Plant_Berry": 0.16,
+        "Plant_HealrootWild": 0.16
+      },
+      "wildAnimals": {
+        "Yak": 0.12,
+        "Horse": 0.15,
+        "Squirrel": 1,
+        "Hare": 1,
+        "Rat": 1,
+        "Elk": 0.5,
+        "Caribou": 0.5,
+        "Muffalo": 0.5,
+        "WildBoar": 0.5,
+        "Ibex": 0.5,
+        "Raccoon": 0.5,
+        "Turkey": 0.5,
+        "Deer": 0.5,
+        "Megasloth": 0.1,
+        "Fox_Red": 0.07,
+        "Fox_Arctic": 0.07,
+        "Bear_Grizzly": 0.07,
+        "Wolf_Timber": 0.07,
+        "Wolf_Arctic": 0.07,
+        "Cougar": 0.07,
+        "Lynx": 0.07,
+        "Warg": 0.07
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 50
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 50
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "ColdBog": {
+      "defName": "ColdBog",
+      "label": "cold bog",
+      "description": "A wetland packed with trees and vines. Much of the marshy land here can't support heavy structures, moving around is slow due to choking vegetation. Disease is endemic in this dense, wet ecosystem.",
+      "workerClass": "BiomeWorker_ColdBog",
+      "animalDensity": 3.3,
+      "plantDensity": 0.6,
+      "diseaseMtbDays": 45,
+      "forageability": 0.5,
+      "foragedFood": "RawBerries",
+      "movementDifficulty": 4,
+      "wildPlantRegrowDays": 20,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Fog": 1,
+        "Rain": 2,
+        "DryThunderstorm": 1,
+        "RainyThunderstorm": 1,
+        "FoggyRain": 1,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Soil",
+          "min": -999,
+          "max": 0.87
+        },
+        {
+          "terrain": "SoilRich",
+          "min": 0.87,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_Chokevine": 3.0,
+        "Plant_TallGrass": 2.4,
+        "Plant_Moss": 0.5,
+        "Plant_Bush": 0.3,
+        "Plant_Astragalus": 0.1,
+        "Plant_TreeWillow": 1.2,
+        "Plant_TreeMaple": 0.6,
+        "Plant_Berry": 0.07,
+        "Plant_HealrootWild": 0.05
+      },
+      "wildAnimals": {
+        "GuineaPig": 0.07,
+        "Yak": 0.2,
+        "Squirrel": 1,
+        "Hare": 1,
+        "Rat": 1,
+        "Elk": 0.5,
+        "Caribou": 0.5,
+        "Muffalo": 0.5,
+        "WildBoar": 0.5,
+        "Ibex": 0.5,
+        "Raccoon": 0.5,
+        "Turkey": 0.5,
+        "Deer": 0.5,
+        "Megasloth": 0.1,
+        "Fox_Red": 0.07,
+        "Fox_Arctic": 0.07,
+        "Wolf_Timber": 0.07,
+        "Wolf_Arctic": 0.07,
+        "Cougar": 0.07,
+        "Lynx": 0.07,
+        "Warg": 0.07,
+        "Bear_Polar": 0.07,
+        "Bear_Grizzly": 0.07,
+        "Duck": 0.5
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 40
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 40
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "Desert": {
+      "defName": "Desert",
+      "label": "desert",
+      "description": "A very dry area which supports little life. There is very little arable land, and animal life is very sparse. Deserts can be hot, or quite cold.",
+      "workerClass": "BiomeWorker_Desert",
+      "animalDensity": 0.4,
+      "plantDensity": 0.05,
+      "diseaseMtbDays": 90,
+      "forageability": 0.25,
+      "foragedFood": "RawAgave",
+      "movementDifficulty": 1,
+      "wildPlantRegrowDays": 35,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Rain": 2,
+        "DryThunderstorm": 1,
+        "RainyThunderstorm": 1,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Sand",
+          "min": -999,
+          "max": 0.8
+        },
+        {
+          "terrain": "Soil",
+          "min": 0.8,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_Grass": 6,
+        "Plant_PincushionCactus": 1,
+        "Plant_SaguaroCactus": 1.0,
+        "Plant_Dandelion": 0.5,
+        "Plant_TreeDrago": 0.45,
+        "Plant_Agave": 0.25,
+        "Plant_Bush": 0.25
+      },
+      "wildAnimals": {
+        "Donkey": 0.15,
+        "GuineaPig": 0.01,
+        "Iguana": 1.2,
+        "Dromedary": 0.7,
+        "Boomalope": 0.6,
+        "Ostrich": 0.6,
+        "Emu": 0.6,
+        "Gazelle": 0.6,
+        "Cougar": 0.07,
+        "Fox_Fennec": 0.07
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 60
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 60
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "ExtremeDesert": {
+      "defName": "ExtremeDesert",
+      "label": "extreme desert",
+      "description": "An extremely hot, dry area, devoid of almost all life. Searing heat and a near total lack of arable land make it very difficult to survive here.",
+      "workerClass": "BiomeWorker_ExtremeDesert",
+      "animalDensity": 0.1,
+      "plantDensity": 0.002,
+      "diseaseMtbDays": 90,
+      "forageability": 0,
+      "movementDifficulty": 1,
+      "wildPlantRegrowDays": 35,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Rain": 1,
+        "DryThunderstorm": 1,
+        "RainyThunderstorm": 1,
+        "SnowGentle": 1.5,
+        "SnowHard": 1
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Sand",
+          "min": -999,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_Grass": 6,
+        "Plant_SaguaroCactus": 1,
+        "Plant_Agave": 0.25
+      },
+      "wildAnimals": {
+        "Donkey": 0.2,
+        "GuineaPig": 0.002,
+        "Iguana": 1.5,
+        "Dromedary": 0.2,
+        "Fox_Fennec": 0.1
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 40
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 40
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "IceSheet": {
+      "defName": "IceSheet",
+      "label": "ice sheet",
+      "description": "Sheets of ice which can be kilometers thick. There is no soil for plants to grow in. The only animals here are migrating to somewhere else - or badly lost.",
+      "workerClass": "BiomeWorker_IceSheet",
+      "animalDensity": 0.2,
+      "plantDensity": 0,
+      "diseaseMtbDays": 90,
+      "forageability": 0,
+      "movementDifficulty": 1.5,
+      "baseWeatherCommonalities": {
+        "Clear": 12,
+        "Fog": 0,
+        "Rain": 0,
+        "DryThunderstorm": 2,
+        "RainyThunderstorm": 0,
+        "FoggyRain": 0,
+        "SnowGentle": 20,
+        "SnowHard": 40
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Ice",
+          "min": -999,
+          "max": 999
+        }
+      ],
+      "wildAnimals": {
+        "Snowhare": 2,
+        "Muffalo": 0.1,
+        "Bear_Polar": 0.1,
+        "Wolf_Arctic": 0.1,
+        "Fox_Arctic": 0.1,
+        "Lynx": 0.1,
+        "Megasloth": 0.1
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "Lake": {
+      "defName": "Lake",
+      "label": "lake",
+      "description": "A large lake. Beautiful to live next to. Not so beautiful to live in.",
+      "workerClass": "BiomeWorker_Ocean"
+    },
+    "Ocean": {
+      "defName": "Ocean",
+      "label": "ocean",
+      "description": "Open ocean. Great for fish. Not so great for you.",
+      "workerClass": "BiomeWorker_Ocean"
+    },
+    "SeaIce": {
+      "defName": "SeaIce",
+      "label": "sea ice",
+      "description": "Permanent ice sheets floating on water. There is no soil for plants to grow, no minerals to mine, and almost no animal life.",
+      "workerClass": "BiomeWorker_SeaIce",
+      "animalDensity": 0.1,
+      "plantDensity": 0,
+      "diseaseMtbDays": 90,
+      "forageability": 0,
+      "movementDifficulty": 1.5,
+      "baseWeatherCommonalities": {
+        "Clear": 12,
+        "Fog": 0,
+        "Rain": 0,
+        "DryThunderstorm": 2,
+        "RainyThunderstorm": 0,
+        "FoggyRain": 0,
+        "SnowGentle": 8,
+        "SnowHard": 8
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Ice",
+          "min": -999,
+          "max": 999
+        }
+      ],
+      "wildAnimals": {
+        "Snowhare": 2,
+        "Muffalo": 0.1,
+        "Bear_Polar": 0.1,
+        "Wolf_Arctic": 0.1,
+        "Fox_Arctic": 0.1
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "TemperateForest": {
+      "defName": "TemperateForest",
+      "label": "temperate forest",
+      "description": "Forests of deciduous trees interspersed with fertile clearings. Many species of animals move around among the trees and on the plains.",
+      "workerClass": "BiomeWorker_TemperateForest",
+      "animalDensity": 3.7,
+      "plantDensity": 0.65,
+      "diseaseMtbDays": 50,
+      "forageability": 1,
+      "foragedFood": "RawBerries",
+      "movementDifficulty": 1,
+      "wildPlantRegrowDays": 20,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Fog": 1,
+        "Rain": 2,
+        "DryThunderstorm": 1,
+        "RainyThunderstorm": 1,
+        "FoggyRain": 1,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Soil",
+          "min": -999,
+          "max": 0.87
+        },
+        {
+          "terrain": "SoilRich",
+          "min": 0.87,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_Grass": 5.0,
+        "Plant_TallGrass": 2.0,
+        "Plant_Brambles": 1.0,
+        "Plant_Dandelion": 0.5,
+        "Plant_Bush": 0.6,
+        "Plant_TreeOak": 0.5,
+        "Plant_TreePoplar": 0.5,
+        "Plant_Berry": 0.05,
+        "Plant_HealrootWild": 0.05
+      },
+      "wildAnimals": {
+        "Donkey": 0.2,
+        "GuineaPig": 0.45,
+        "Yak": 0.06,
+        "Bison": 0.07,
+        "Horse": 0.2,
+        "Hare": 1.0,
+        "Squirrel": 1.0,
+        "Rat": 1.0,
+        "Deer": 0.5,
+        "WildBoar": 0.5,
+        "Turkey": 0.5,
+        "Raccoon": 0.5,
+        "Ibex": 0.5,
+        "Muffalo": 0.5,
+        "Alpaca": 0.5,
+        "Boomalope": 0.4,
+        "Boomrat": 0.4,
+        "Tortoise": 0.3,
+        "Gazelle": 0.3,
+        "Megasloth": 0.2,
+        "Rhinoceros": 0.1,
+        "Bear_Grizzly": 0.07,
+        "Wolf_Timber": 0.07,
+        "Fox_Red": 0.07,
+        "Cougar": 0.07,
+        "Lynx": 0.07,
+        "Warg": 0.07
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Malaria",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 50
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 50
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "TemperateSwamp": {
+      "defName": "TemperateSwamp",
+      "label": "temperate swamp",
+      "description": "Wetlands choked with vegetation and disease. Dense overgrowth makes it hard to move around, and clearing areas for building takes a long time. Much of the terrain is too marshy to support heavy structures.",
+      "workerClass": "BiomeWorker_TemperateSwamp",
+      "animalDensity": 4.3,
+      "plantDensity": 0.8,
+      "diseaseMtbDays": 40,
+      "forageability": 0.75,
+      "foragedFood": "RawBerries",
+      "movementDifficulty": 4,
+      "wildPlantRegrowDays": 15,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Fog": 1,
+        "Rain": 2,
+        "DryThunderstorm": 1,
+        "RainyThunderstorm": 1,
+        "FoggyRain": 1,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Soil",
+          "min": -999,
+          "max": 0.87
+        },
+        {
+          "terrain": "SoilRich",
+          "min": 0.87,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_TallGrass": 3.2,
+        "Plant_Chokevine": 0.8,
+        "Plant_Bush": 0.2,
+        "Plant_TreeWillow": 1.0,
+        "Plant_TreeCypress": 1.0,
+        "Plant_TreeMaple": 1.0,
+        "Plant_Berry": 0.05,
+        "Plant_HealrootWild": 0.05
+      },
+      "wildAnimals": {
+        "GuineaPig": 0.15,
+        "Yak": 0.04,
+        "Horse": 0.2,
+        "Hare": 1.0,
+        "Squirrel": 1.0,
+        "Rat": 1.0,
+        "Tortoise": 0.6,
+        "Deer": 0.5,
+        "WildBoar": 0.5,
+        "Turkey": 0.5,
+        "Raccoon": 0.5,
+        "Ibex": 0.5,
+        "Muffalo": 0.5,
+        "Alpaca": 0.5,
+        "Boomalope": 0.4,
+        "Boomrat": 0.4,
+        "Megasloth": 0.2,
+        "Rhinoceros": 0.1,
+        "Bear_Grizzly": 0.07,
+        "Wolf_Timber": 0.07,
+        "Fox_Red": 0.07,
+        "Cougar": 0.07,
+        "Lynx": 0.07,
+        "Warg": 0.07,
+        "Duck": 0.5
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Malaria",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 50
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 50
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "TropicalRainforest": {
+      "defName": "TropicalRainforest",
+      "label": "tropical rainforest",
+      "description": "A thick, moist jungle, buzzing with animal life and infested with disease. Despite its visual beauty, this is a very dangerous biome. Choking overgrowth, aggressive animals, and constant sickness are why some explorers call this the \"green hell\".",
+      "workerClass": "BiomeWorker_TropicalRainforest",
+      "animalDensity": 5.4,
+      "plantDensity": 0.9,
+      "diseaseMtbDays": 35,
+      "forageability": 1,
+      "foragedFood": "RawBerries",
+      "movementDifficulty": 2,
+      "wildPlantRegrowDays": 15,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Fog": 1,
+        "Rain": 2,
+        "DryThunderstorm": 0.3,
+        "RainyThunderstorm": 1.7,
+        "FoggyRain": 1,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Soil",
+          "min": -999,
+          "max": 0.87
+        },
+        {
+          "terrain": "SoilRich",
+          "min": 0.87,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_Grass": 3.0,
+        "Plant_TallGrass": 2.0,
+        "Plant_ShrubLow": 2.0,
+        "Plant_Alocasia": 0.8,
+        "Plant_TreeCecropia": 0.3,
+        "Plant_TreePalm": 0.3,
+        "Plant_TreeBamboo": 0.3,
+        "Plant_TreeTeak": 0.2,
+        "Plant_Bush": 0.15,
+        "Plant_Clivia": 0.07,
+        "Plant_Berry": 0.05,
+        "Plant_Rafflesia": 0.0008
+      },
+      "wildAnimals": {
+        "GuineaPig": 0.25,
+        "Rat": 1,
+        "Monkey": 1,
+        "Boomalope": 0.5,
+        "Capybara": 0.5,
+        "Cassowary": 0.5,
+        "Tortoise": 0.5,
+        "Chinchilla": 0.5,
+        "WildBoar": 0.5,
+        "Elephant": 0.5,
+        "Rhinoceros": 0.5,
+        "Alpaca": 0.5,
+        "Cobra": 0.15,
+        "Panther": 0.15
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Malaria",
+          "commonality": 160
+        },
+        {
+          "diseaseInc": "Disease_SleepingSickness",
+          "commonality": 140
+        },
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "TropicalSwamp": {
+      "defName": "TropicalSwamp",
+      "label": "tropical swamp",
+      "description": "A plant-choked, steamy swamp seething with parasites and pathogens. Much of the land is too marshy to build on. Difficult movement, aggressive animals, and rampant disease make living here a nightmare.",
+      "workerClass": "BiomeWorker_TropicalSwamp",
+      "animalDensity": 6.5,
+      "plantDensity": 0.99,
+      "diseaseMtbDays": 30,
+      "forageability": 0.75,
+      "foragedFood": "RawBerries",
+      "movementDifficulty": 4,
+      "wildPlantRegrowDays": 13,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Fog": 1,
+        "Rain": 2,
+        "DryThunderstorm": 0.3,
+        "RainyThunderstorm": 1.7,
+        "FoggyRain": 1,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Soil",
+          "min": -999,
+          "max": 0.87
+        },
+        {
+          "terrain": "SoilRich",
+          "min": 0.87,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_TallGrass": 4.8,
+        "Plant_ShrubLow": 2.0,
+        "Plant_TreeWillow": 1.72,
+        "Plant_TreeCypress": 1.72,
+        "Plant_TreeMaple": 1.72,
+        "Plant_Chokevine": 0.8,
+        "Plant_Alocasia": 0.8,
+        "Plant_Bush": 0.15,
+        "Plant_Clivia": 0.07,
+        "Plant_Berry": 0.05,
+        "Plant_Rafflesia": 0.0008
+      },
+      "wildAnimals": {
+        "GuineaPig": 0.18,
+        "Rat": 1,
+        "Monkey": 1,
+        "Boomalope": 0.5,
+        "Capybara": 0.5,
+        "Cassowary": 0.5,
+        "Tortoise": 0.5,
+        "Chinchilla": 0.5,
+        "WildBoar": 0.5,
+        "Elephant": 0.5,
+        "Rhinoceros": 0.5,
+        "Alpaca": 0.5,
+        "Cobra": 0.15,
+        "Panther": 0.15
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Malaria",
+          "commonality": 160
+        },
+        {
+          "diseaseInc": "Disease_SleepingSickness",
+          "commonality": 140
+        },
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "Tundra": {
+      "defName": "Tundra",
+      "label": "tundra",
+      "description": "These mostly-frozen plains bear almost no trees and little vegetation. There are a few small animals interspersed with large herds of migratory grazers and their predators.",
+      "workerClass": "BiomeWorker_Tundra",
+      "animalDensity": 1.1,
+      "plantDensity": 0.19,
+      "diseaseMtbDays": 80,
+      "forageability": 0.5,
+      "foragedFood": "RawBerries",
+      "movementDifficulty": 1,
+      "wildPlantRegrowDays": 28,
+      "baseWeatherCommonalities": {
+        "Clear": 18,
+        "Fog": 1,
+        "Rain": 2,
+        "DryThunderstorm": 1,
+        "RainyThunderstorm": 1,
+        "FoggyRain": 1,
+        "SnowGentle": 4,
+        "SnowHard": 4
+      },
+      "terrainsByFertility": [
+        {
+          "terrain": "Soil",
+          "min": -999,
+          "max": 0.87
+        },
+        {
+          "terrain": "SoilRich",
+          "min": 0.87,
+          "max": 999
+        }
+      ],
+      "wildPlants": {
+        "Plant_Grass": 3.6,
+        "Plant_Moss": 0.5,
+        "Plant_Bush": 0.3,
+        "Plant_Astragalus": 0.1,
+        "Plant_Dandelion": 0.1,
+        "Plant_TreePine": 0.08,
+        "Plant_TreeBirch": 0.08,
+        "Plant_Berry": 0.07,
+        "Plant_HealrootWild": 0.05
+      },
+      "wildAnimals": {
+        "Hare": 2,
+        "Snowhare": 2,
+        "Caribou": 2,
+        "Elk": 2,
+        "Muffalo": 1,
+        "Ibex": 2,
+        "Megasloth": 0.2,
+        "Fox_Arctic": 0.07,
+        "Wolf_Arctic": 0.07,
+        "Wolf_Timber": 0.07,
+        "Lynx": 0.07,
+        "Warg": 0.07,
+        "Bear_Polar": 0.07,
+        "Bear_Grizzly": 0.07
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 40
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 40
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_OrganDecay",
+          "commonality": 10
+        }
+      ]
+    },
+    "Underground": {
+      "defName": "Underground",
+      "label": "underground",
+      "description": "A dark expanse of interconnected caves and tunnels.",
+      "animalDensity": 0,
+      "plantDensity": 0.2,
+      "diseaseMtbDays": 80,
+      "baseWeatherCommonalities": {
+        "Underground": 1
+      },
+      "diseases": [
+        {
+          "diseaseInc": "Disease_Flu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_Plague",
+          "commonality": 80
+        },
+        {
+          "diseaseInc": "Disease_FibrousMechanites",
+          "commonality": 40
+        },
+        {
+          "diseaseInc": "Disease_SensoryMechanites",
+          "commonality": 40
+        },
+        {
+          "diseaseInc": "Disease_GutWorms",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_MuscleParasites",
+          "commonality": 30
+        },
+        {
+          "diseaseInc": "Disease_AnimalFlu",
+          "commonality": 100
+        },
+        {
+          "diseaseInc": "Disease_AnimalPlague",
+          "commonality": 80
+        }
+      ]
+    }
+  }
+}

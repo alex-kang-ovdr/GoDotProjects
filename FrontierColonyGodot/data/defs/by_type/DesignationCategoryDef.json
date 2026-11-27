@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "def_type": "DesignationCategoryDef",
+  "count": 12,
+  "defs": {
+    "Floors": {
+      "defName": "Floors",
+      "label": "floors",
+      "order": 200,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_RemoveFloor",
+        "Designator_RemoveFoundation",
+        "Designator_SmoothFloors",
+        "Designator_PaintFloor",
+        "Designator_RemoveFloorPaint"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Furniture": {
+      "defName": "Furniture",
+      "label": "furniture",
+      "order": 500,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Joy": {
+      "defName": "Joy",
+      "label": "recreation",
+      "order": 100,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Misc": {
+      "defName": "Misc",
+      "label": "misc",
+      "order": 250,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Orders": {
+      "defName": "Orders",
+      "label": "orders",
+      "order": 900,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct",
+        "Designator_Mine",
+        "Designator_PlantsHarvestWood",
+        "Designator_PlantsCut",
+        "Designator_PlantsHarvest",
+        "Designator_Hunt",
+        "Designator_Slaughter",
+        "Designator_Tame",
+        "Designator_Haul",
+        "Designator_Unforbid",
+        "Designator_Forbid",
+        "Designator_Claim",
+        "Designator_SmoothSurface",
+        "Designator_PaintBuilding",
+        "Designator_PaintFloor",
+        "Designator_RemovePaint",
+        "Designator_Plan_Add",
+        "Designator_Plan_Remove"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Power": {
+      "defName": "Power",
+      "label": "power",
+      "order": 400,
+      "showPowerGrid": true,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct",
+        "Designator_DeconstructConduit"
+      ],
+      "researchPrerequisites": [
+        "Electricity"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Production": {
+      "defName": "Production",
+      "label": "production",
+      "order": 600,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Security": {
+      "defName": "Security",
+      "label": "security",
+      "order": 300,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Ship": {
+      "defName": "Ship",
+      "label": "ship",
+      "order": 50,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct"
+      ],
+      "researchPrerequisites": [
+        "ShipBasics"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Structure": {
+      "defName": "Structure",
+      "label": "structure",
+      "order": 700,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct",
+        "Designator_SmoothWalls",
+        "Designator_RemoveFoundation"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Temperature": {
+      "defName": "Temperature",
+      "label": "temperature",
+      "order": 25,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    },
+    "Zone": {
+      "defName": "Zone",
+      "label": "zone",
+      "order": 800,
+      "specialDesignatorClasses": [
+        "Designator_Cancel",
+        "Designator_Deconstruct",
+        "Designator_ZoneAddStockpile_Resources",
+        "Designator_ZoneAddStockpile_Dumping",
+        "Designator_ZoneAdd_Growing",
+        "Designator_ZoneDelete",
+        "Designator_AreaHomeExpand",
+        "Designator_AreaHomeClear",
+        "Designator_AreaAllowedExpand",
+        "Designator_AreaAllowedClear",
+        "Designator_AreaBuildRoof",
+        "Designator_AreaNoRoof",
+        "Designator_AreaIgnoreRoof",
+        "Designator_AreaSnowClearExpand",
+        "Designator_AreaSnowClearClear"
+      ],
+      "_meta": {
+        "defType": "DesignationCategoryDef",
+        "sourceFile": "Defs/Misc/Designations/DesignationCategories.xml"
+      }
+    }
+  }
+}

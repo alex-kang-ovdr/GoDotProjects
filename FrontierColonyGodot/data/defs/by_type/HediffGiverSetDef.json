@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "def_type": "HediffGiverSetDef",
+  "count": 2,
+  "defs": {
+    "Human": {
+      "defName": "Human",
+      "hediffGivers": [
+        {
+          "_class": "HediffGiver_BrainInjury",
+          "hediff": "TraumaSavant",
+          "partsToAffect": [
+            "Brain"
+          ],
+          "chancePerDamagePct": 0.12,
+          "letterLabel": "Trauma savant",
+          "letter": "[PAWN_nameDef]'s brain injury has caused [PAWN_objective] to develop strange savant-like abilities."
+        }
+      ],
+      "_meta": {
+        "defType": "HediffGiverSetDef",
+        "sourceFile": "Defs/HediffGiverSetDefs/HediffGiverSets.xml"
+      }
+    },
+    "OrganicStandard": {
+      "defName": "OrganicStandard",
+      "hediffGivers": [
+        {
+          "_class": "HediffGiver_Bleeding",
+          "hediff": "BloodLoss"
+        },
+        {
+          "_class": "HediffGiver_Hypothermia",
+          "hediff": "Hypothermia",
+          "hediffInsectoid": "HypothermicSlowdown"
+        },
+        {
+          "_class": "HediffGiver_Heat",
+          "hediff": "Heatstroke"
+        },
+        {
+          "_class": "HediffGiver_Terrain"
+        },
+        {
+          "_class": "HediffGiver_RandomAgeCurved",
+          "hediff": "HeartAttack",
+          "partsToAffect": [
+            "Heart"
+          ],
+          "allowOnLodgers": false,
+          "allowOnQuestRewardPawns": false,
+          "allowOnQuestReservedPawns": false,
+          "allowOnBeggars": false,
+          "minPlayerPopulation": 2,
+          "ageFractionMtbDaysCurve": {
+            "points": [
+              [
+                0.6,
+                9999999
+              ],
+              [
+                0.8,
+                2500
+              ],
+              [
+                1,
+                300
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "Carcinoma",
+          "canAffectAnyLivePart": true,
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0.28,
+                0
+              ],
+              [
+                1,
+                0.0011
+              ],
+              [
+                1.5,
+                0.0015
+              ]
+            ]
+          },
+          "averageSeverityPerDayBeforeGeneration": 0.0005
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "BadBack",
+          "partsToAffect": [
+            "Spine"
+          ],
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0.5,
+                0
+              ],
+              [
+                0.625,
+                0.0093
+              ],
+              [
+                0.75,
+                0.01395
+              ],
+              [
+                0.875,
+                0.01395
+              ],
+              [
+                1,
+                0.0186
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "Frail",
+          "partsToAffect": [
+            "Torso"
+          ],
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0.625,
+                0
+              ],
+              [
+                0.75,
+                0.01395
+              ],
+              [
+                0.875,
+                0.02604
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "Cataract",
+          "partsToAffect": [
+            "Eye"
+          ],
+          "countToAffect": 2,
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0.6,
+                0
+              ],
+              [
+                0.75,
+                0.0053
+              ],
+              [
+                0.875,
+                0.011045
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "HearingLoss",
+          "partsToAffect": [
+            "Ear"
+          ],
+          "countToAffect": 2,
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0.6,
+                0
+              ],
+              [
+                0.75,
+                0.0053
+              ],
+              [
+                0.875,
+                0.011045
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "Dementia",
+          "partsToAffect": [
+            "Brain"
+          ],
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0.85,
+                0
+              ],
+              [
+                0.95,
+                0.0093
+              ],
+              [
+                1.15,
+                0.093
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "Alzheimers",
+          "partsToAffect": [
+            "Brain"
+          ],
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0.42,
+                0
+              ],
+              [
+                0.7,
+                0.00061
+              ],
+              [
+                0.9,
+                0.0012
+              ],
+              [
+                1,
+                0.002
+              ],
+              [
+                1.5,
+                0.003
+              ]
+            ]
+          },
+          "averageSeverityPerDayBeforeGeneration": 0.001
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "Asthma",
+          "partsToAffect": [
+            "Lung"
+          ],
+          "countToAffect": 2,
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.2,
+                0.00048
+              ],
+              [
+                0.3,
+                0.00096
+              ],
+              [
+                0.5,
+                0.001344
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "HediffGiver_Birthday",
+          "hediff": "HeartArteryBlockage",
+          "partsToAffect": [
+            "Heart"
+          ],
+          "allowOnLodgers": false,
+          "allowOnQuestRewardPawns": false,
+          "allowOnQuestReservedPawns": false,
+          "allowOnBeggars": false,
+          "ageFractionChanceCurve": {
+            "points": [
+              [
+                0.25,
+                0
+              ],
+              [
+                0.3,
+                0.001
+              ],
+              [
+                0.5,
+                0.00145
+              ],
+              [
+                1,
+                0.0016
+              ],
+              [
+                1.5,
+                0.0017
+              ]
+            ]
+          },
+          "averageSeverityPerDayBeforeGeneration": 0.00025
+        }
+      ],
+      "_meta": {
+        "defType": "HediffGiverSetDef",
+        "sourceFile": "Defs/HediffGiverSetDefs/HediffGiverSets.xml"
+      }
+    }
+  }
+}

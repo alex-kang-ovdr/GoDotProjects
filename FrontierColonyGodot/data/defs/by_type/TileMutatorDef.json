@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "def_type": "TileMutatorDef",
+  "count": 5,
+  "defs": {
+    "Caves": {
+      "defName": "Caves",
+      "label": "caves",
+      "description": "Small cave networks can be found within the rocks.",
+      "categories": [
+        "Caves",
+        "BaseCaves"
+      ],
+      "workerClass": "TileMutatorWorker_Caves",
+      "genOrder": -100,
+      "_meta": {
+        "defType": "TileMutatorDef",
+        "sourceFile": "Defs/MapGeneration/TileMutators.xml"
+      }
+    },
+    "Coast": {
+      "defName": "Coast",
+      "label": "coast",
+      "description": "This tile borders the coast.",
+      "categories": [
+        "Coast"
+      ],
+      "workerClass": "TileMutatorWorker_Coast",
+      "genOrder": 100,
+      "_meta": {
+        "defType": "TileMutatorDef",
+        "sourceFile": "Defs/MapGeneration/TileMutators.xml"
+      }
+    },
+    "Mountain": {
+      "defName": "Mountain",
+      "label": "mountain",
+      "description": "A mountain fills one side of this tile.",
+      "categories": [
+        "Mountain"
+      ],
+      "workerClass": "TileMutatorWorker_Mountain",
+      "genOrder": -200,
+      "_meta": {
+        "defType": "TileMutatorDef",
+        "sourceFile": "Defs/MapGeneration/TileMutators.xml"
+      }
+    },
+    "River": {
+      "defName": "River",
+      "label": "river",
+      "description": "A stream of fresh water flows through here.",
+      "categories": [
+        "River"
+      ],
+      "workerClass": "TileMutatorWorker_River",
+      "genOrder": 50,
+      "_meta": {
+        "defType": "TileMutatorDef",
+        "sourceFile": "Defs/MapGeneration/TileMutators.xml"
+      }
+    },
+    "UndergroundCave": {
+      "defName": "UndergroundCave",
+      "label": "underground cave",
+      "categories": [
+        "Caves"
+      ],
+      "priority": 5,
+      "workerClass": "TileMutatorWorker_UndergroundCave",
+      "genOrder": -100,
+      "_meta": {
+        "defType": "TileMutatorDef",
+        "sourceFile": "Defs/MapGeneration/TileMutators.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "def_type": "ChemicalDef",
+  "count": 7,
+  "defs": {
+    "Alcohol": {
+      "defName": "Alcohol",
+      "label": "alcohol",
+      "addictionHediff": "AlcoholAddiction",
+      "toleranceHediff": "AlcoholTolerance",
+      "onGeneratedAddictedToleranceChance": 0.8,
+      "onGeneratedAddictedEvents": [
+        {
+          "hediff": "Cirrhosis",
+          "chance": 0.15,
+          "partsToAffect": [
+            "Liver"
+          ]
+        }
+      ],
+      "geneToleranceBuildupFactorResist": 0.5,
+      "geneToleranceBuildupFactorImmune": 0,
+      "_meta": {
+        "defType": "ChemicalDef",
+        "sourceFile": "Defs/Drugs/Alcohol_Beer.xml"
+      }
+    },
+    "Ambrosia": {
+      "defName": "Ambrosia",
+      "label": "ambrosia",
+      "addictionHediff": "AmbrosiaAddiction",
+      "toleranceHediff": "AmbrosiaTolerance",
+      "onGeneratedAddictedToleranceChance": 0.8,
+      "generateAddictionGenes": false,
+      "_meta": {
+        "defType": "ChemicalDef",
+        "sourceFile": "Defs/Drugs/Ambrosia.xml"
+      }
+    },
+    "GoJuice": {
+      "defName": "GoJuice",
+      "label": "go-juice",
+      "addictionHediff": "GoJuiceAddiction",
+      "geneOverdoseChanceFactorResist": 0.5,
+      "geneOverdoseChanceFactorImmune": 0,
+      "_meta": {
+        "defType": "ChemicalDef",
+        "sourceFile": "Defs/Drugs/GoJuice.xml"
+      }
+    },
+    "Luciferium": {
+      "defName": "Luciferium",
+      "label": "luciferium",
+      "addictionHediff": "LuciferiumAddiction",
+      "canBinge": false,
+      "generateAddictionGenes": false,
+      "_meta": {
+        "defType": "ChemicalDef",
+        "sourceFile": "Defs/Drugs/Luciferium.xml"
+      }
+    },
+    "Psychite": {
+      "defName": "Psychite",
+      "label": "psychite",
+      "addictionHediff": "PsychiteAddiction",
+      "toleranceHediff": "PsychiteTolerance",
+      "onGeneratedAddictedToleranceChance": 0.8,
+      "onGeneratedAddictedEvents": [
+        {
+          "hediff": "ChemicalDamageSevere",
+          "chance": 0.15,
+          "partsToAffect": [
+            "Kidney"
+          ]
+        }
+      ],
+      "geneToleranceBuildupFactorResist": 0.5,
+      "geneToleranceBuildupFactorImmune": 0,
+      "geneOverdoseChanceFactorResist": 0.5,
+      "geneOverdoseChanceFactorImmune": 0,
+      "_meta": {
+        "defType": "ChemicalDef",
+        "sourceFile": "Defs/Drugs/Psychite_Yayo.xml"
+      }
+    },
+    "Smokeleaf": {
+      "defName": "Smokeleaf",
+      "label": "Smokeleaf",
+      "addictionHediff": "SmokeleafAddiction",
+      "toleranceHediff": "SmokeleafTolerance",
+      "onGeneratedAddictedToleranceChance": 0.8,
+      "geneToleranceBuildupFactorResist": 0.5,
+      "geneToleranceBuildupFactorImmune": 0,
+      "_meta": {
+        "defType": "ChemicalDef",
+        "sourceFile": "Defs/Drugs/Smokeleaf.xml"
+      }
+    },
+    "WakeUp": {
+      "defName": "WakeUp",
+      "label": "wake-up",
+      "addictionHediff": "WakeUpAddiction",
+      "geneOverdoseChanceFactorResist": 0.5,
+      "geneOverdoseChanceFactorImmune": 0,
+      "_meta": {
+        "defType": "ChemicalDef",
+        "sourceFile": "Defs/Drugs/WakeUp.xml"
+      }
+    }
+  }
+}

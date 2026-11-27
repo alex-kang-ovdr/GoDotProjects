@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "def_type": "ScenPartDef",
+  "count": 32,
+  "defs": {
+    "ConfigPage_ConfigureStartingPawns": {
+      "defName": "ConfigPage_ConfigureStartingPawns",
+      "label": "starting people",
+      "category": "Fixed",
+      "scenPartClass": "ScenPart_ConfigPage_ConfigureStartingPawns",
+      "pageClass": "Page_ConfigureStartingPawns",
+      "summaryPriority": 500,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Fixed.xml"
+      }
+    },
+    "CreateIncident": {
+      "defName": "CreateIncident",
+      "label": "create incident",
+      "scenPartClass": "ScenPart_CreateIncident",
+      "category": "Rule",
+      "selectionWeight": 1.0,
+      "summaryPriority": 361,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "CreateQuest": {
+      "defName": "CreateQuest",
+      "label": "create quest",
+      "scenPartClass": "ScenPart_CreateQuest",
+      "category": "Rule",
+      "selectionWeight": 1.0,
+      "summaryPriority": 361,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "DisableIncident": {
+      "defName": "DisableIncident",
+      "label": "disable incident",
+      "scenPartClass": "ScenPart_DisableIncident",
+      "category": "Rule",
+      "selectionWeight": 1.0,
+      "summaryPriority": 360,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "DisableQuest": {
+      "defName": "DisableQuest",
+      "label": "disable quest",
+      "scenPartClass": "ScenPart_DisableQuest",
+      "category": "Rule",
+      "selectionWeight": 1.0,
+      "summaryPriority": 360,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "ForcedHediff": {
+      "defName": "ForcedHediff",
+      "label": "forced health condition",
+      "scenPartClass": "ScenPart_ForcedHediff",
+      "category": "PlayerPawnModifier",
+      "selectionWeight": 1.0,
+      "summaryPriority": 459,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "ForcedMap": {
+      "defName": "ForcedMap",
+      "label": "forced map",
+      "category": "Fixed",
+      "scenPartClass": "ScenPart_ForcedMap",
+      "summaryPriority": 400,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Fixed.xml"
+      }
+    },
+    "ForcedTrait": {
+      "defName": "ForcedTrait",
+      "label": "forced trait",
+      "scenPartClass": "ScenPart_ForcedTrait",
+      "category": "PlayerPawnModifier",
+      "selectionWeight": 1.0,
+      "summaryPriority": 460,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "GameCondition_Planetkiller": {
+      "defName": "GameCondition_Planetkiller",
+      "label": "planetkiller weapon incoming",
+      "scenPartClass": "ScenPart_GameCondition",
+      "category": "GameCondition",
+      "selectionWeight": 0.8,
+      "summaryPriority": 400,
+      "maxUses": 1,
+      "gameCondition": "Planetkiller",
+      "gameConditionTargetsWorld": true,
+      "durationRandomRange": {
+        "min": 90,
+        "max": 500
+      },
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "GameStartDialog": {
+      "defName": "GameStartDialog",
+      "label": "game start dialog",
+      "category": "Misc",
+      "scenPartClass": "ScenPart_GameStartDialog",
+      "maxUses": 1,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "Naked": {
+      "defName": "Naked",
+      "label": "naked",
+      "scenPartClass": "ScenPart_Naked",
+      "category": "PlayerPawnModifier",
+      "selectionWeight": 1.0,
+      "summaryPriority": 458,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "NoPossessions": {
+      "defName": "NoPossessions",
+      "label": "no possessions",
+      "scenPartClass": "ScenPart_NoPossessions",
+      "category": "Rule",
+      "maxUses": 1,
+      "selectionWeight": 0.1,
+      "summaryPriority": 390,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "OnPawnDeathExplode": {
+      "defName": "OnPawnDeathExplode",
+      "label": "characters explode on death",
+      "scenPartClass": "ScenPart_OnPawnDeathExplode",
+      "category": "PlayerPawnModifier",
+      "selectionWeight": 0.7,
+      "summaryPriority": 461,
+      "maxUses": 1,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "PawnFilter_Age": {
+      "defName": "PawnFilter_Age",
+      "label": "allowed age range",
+      "scenPartClass": "ScenPart_PawnFilter_Age",
+      "category": "PlayerPawnFilter",
+      "selectionWeight": 1.0,
+      "summaryPriority": 475,
+      "maxUses": 1,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "PermanentGameCondition": {
+      "defName": "PermanentGameCondition",
+      "label": "permanent game condition",
+      "scenPartClass": "ScenPart_PermaGameCondition",
+      "category": "GameCondition",
+      "selectionWeight": 1.0,
+      "summaryPriority": 350,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "PlanetLayer": {
+      "defName": "PlanetLayer",
+      "label": "planet layer type",
+      "scenPartClass": "ScenPart_PlanetLayer",
+      "selectionWeight": 1.0,
+      "summaryPriority": 100,
+      "canBeRandomlyAdded": false,
+      "canBePlayerAddedRemoved": false,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "PlanetLayerFixed": {
+      "defName": "PlanetLayerFixed",
+      "label": "planet layer type",
+      "scenPartClass": "ScenPart_PlanetLayerFixed",
+      "category": "Fixed",
+      "summaryPriority": 100,
+      "canBeRandomlyAdded": false,
+      "canBePlayerAddedRemoved": false,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Fixed.xml"
+      }
+    },
+    "PlayerFaction": {
+      "defName": "PlayerFaction",
+      "label": "Player faction",
+      "category": "Fixed",
+      "scenPartClass": "ScenPart_PlayerFaction",
+      "summaryPriority": 1000,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Fixed.xml"
+      }
+    },
+    "PlayerPawnsArriveMethod": {
+      "defName": "PlayerPawnsArriveMethod",
+      "label": "arrival method",
+      "category": "Fixed",
+      "scenPartClass": "ScenPart_PlayerPawnsArriveMethod",
+      "summaryPriority": 470,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Fixed.xml"
+      }
+    },
+    "Rule_DisallowBuilding": {
+      "defName": "Rule_DisallowBuilding",
+      "label": "disallow building",
+      "scenPartClass": "ScenPart_DisallowBuilding",
+      "category": "Rule",
+      "selectionWeight": 1.0,
+      "summaryPriority": 359,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "Rule_DisallowDesignator_Hunt": {
+      "scenPartClass": "ScenPart_Rule_DisallowDesignator",
+      "category": "Rule",
+      "selectionWeight": 0.25,
+      "summaryPriority": 380,
+      "maxUses": 1,
+      "defName": "Rule_DisallowDesignator_Hunt",
+      "label": "cannot hunt",
+      "description": "Cannot hunt.",
+      "designatorType": "Designator_Hunt",
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml",
+        "parentChain": [
+          "DisallowDesignatorBase"
+        ]
+      }
+    },
+    "Rule_DisallowDesignator_Mine": {
+      "scenPartClass": "ScenPart_Rule_DisallowDesignator",
+      "category": "Rule",
+      "selectionWeight": 0.25,
+      "summaryPriority": 380,
+      "maxUses": 1,
+      "defName": "Rule_DisallowDesignator_Mine",
+      "label": "cannot mine",
+      "description": "Cannot mine.",
+      "designatorType": "Designator_Mine",
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml",
+        "parentChain": [
+          "DisallowDesignatorBase"
+        ]
+      }
+    },
+    "Rule_DisallowDesignator_Tame": {
+      "scenPartClass": "ScenPart_Rule_DisallowDesignator",
+      "category": "Rule",
+      "selectionWeight": 0.25,
+      "summaryPriority": 380,
+      "maxUses": 1,
+      "defName": "Rule_DisallowDesignator_Tame",
+      "label": "cannot tame",
+      "description": "Cannot tame animals.",
+      "designatorType": "Designator_Tame",
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml",
+        "parentChain": [
+          "DisallowDesignatorBase"
+        ]
+      }
+    },
+    "Rule_DisallowDesignator_ZoneAdd_Growing": {
+      "scenPartClass": "ScenPart_Rule_DisallowDesignator",
+      "category": "Rule",
+      "selectionWeight": 0.25,
+      "summaryPriority": 380,
+      "maxUses": 1,
+      "defName": "Rule_DisallowDesignator_ZoneAdd_Growing",
+      "label": "cannot sow",
+      "description": "Cannot sow plants on the ground.",
+      "designatorType": "Designator_ZoneAdd_Growing",
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml",
+        "parentChain": [
+          "DisallowDesignatorBase"
+        ]
+      }
+    },
+    "ScatterThingsAnywhere": {
+      "defName": "ScatterThingsAnywhere",
+      "label": "scattered randomly",
+      "scenPartClass": "ScenPart_ScatterThingsAnywhere",
+      "category": "WorldThing",
+      "selectionWeight": 1.0,
+      "summaryPriority": 100,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "ScatterThingsNearPlayerStart": {
+      "defName": "ScatterThingsNearPlayerStart",
+      "label": "start near",
+      "scenPartClass": "ScenPart_ScatterThingsNearPlayerStart",
+      "category": "StartingItem",
+      "selectionWeight": 1.0,
+      "summaryPriority": 295,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "SetNeedLevel": {
+      "defName": "SetNeedLevel",
+      "label": "set need level",
+      "scenPartClass": "ScenPart_SetNeedLevel",
+      "category": "PlayerPawnModifier",
+      "selectionWeight": 1.0,
+      "summaryPriority": 457,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "StartingAnimal": {
+      "defName": "StartingAnimal",
+      "label": "start with animal(s)",
+      "scenPartClass": "ScenPart_StartingAnimal",
+      "category": "StartingImportant",
+      "selectionWeight": 1.0,
+      "summaryPriority": 305,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "StartingResearch": {
+      "defName": "StartingResearch",
+      "label": "start with research",
+      "scenPartClass": "ScenPart_StartingResearch",
+      "category": "StartingImportant",
+      "selectionWeight": 0.2,
+      "summaryPriority": 400,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "StartingThing_Defined": {
+      "defName": "StartingThing_Defined",
+      "label": "start with",
+      "scenPartClass": "ScenPart_StartingThing_Defined",
+      "category": "StartingItem",
+      "selectionWeight": 1.0,
+      "summaryPriority": 300,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "StatFactor": {
+      "defName": "StatFactor",
+      "label": "stat multiplier",
+      "scenPartClass": "ScenPart_StatFactor",
+      "category": "Rule",
+      "selectionWeight": 1.0,
+      "summaryPriority": 379,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Various.xml"
+      }
+    },
+    "SurfaceLayerFixed": {
+      "defName": "SurfaceLayerFixed",
+      "label": "surface layer type",
+      "scenPartClass": "ScenPart_PlanetLayerFixed",
+      "category": "Fixed",
+      "summaryPriority": 100,
+      "canBeRandomlyAdded": false,
+      "canBePlayerAddedRemoved": false,
+      "_meta": {
+        "defType": "ScenPartDef",
+        "sourceFile": "Defs/Scenarios/ScenParts_Fixed.xml"
+      }
+    }
+  }
+}

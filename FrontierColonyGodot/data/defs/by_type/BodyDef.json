@@ -1,0 +1,3960 @@
+{
+  "schema_version": 1,
+  "def_type": "BodyDef",
+  "count": 20,
+  "defs": {
+    "BeetleLike": {
+      "defName": "BeetleLike",
+      "label": "beetle-like",
+      "corePart": {
+        "def": "Shell",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Elytra",
+            "coverage": 0.05,
+            "customLabel": "left elytra"
+          },
+          {
+            "def": "Elytra",
+            "coverage": 0.05,
+            "customLabel": "right elytra"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.05,
+            "depth": "Inside"
+          },
+          {
+            "def": "InsectHeart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Pronotum",
+            "coverage": 0.18,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "InsectHead",
+                "coverage": 0.65,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Brain",
+                    "coverage": 0.2,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.15
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.15
+                  },
+                  {
+                    "def": "Antenna",
+                    "coverage": 0.1,
+                    "customLabel": "left antenna"
+                  },
+                  {
+                    "def": "Antenna",
+                    "coverage": 0.1,
+                    "customLabel": "right antenna"
+                  },
+                  {
+                    "def": "InsectNostril",
+                    "coverage": 0.07
+                  },
+                  {
+                    "def": "InsectMouth",
+                    "coverage": 0.1,
+                    "groups": [
+                      "Mouth"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "front left leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "front right leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "middle left leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "middle right leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "rear left leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "rear right leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Insect.xml"
+      }
+    },
+    "BeetleLikeWithClaw": {
+      "defName": "BeetleLikeWithClaw",
+      "label": "beetle-like with claw",
+      "corePart": {
+        "def": "Shell",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Elytra",
+            "customLabel": "left elytra",
+            "coverage": 0.05
+          },
+          {
+            "def": "Elytra",
+            "customLabel": "right elytra",
+            "coverage": 0.05
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.05,
+            "depth": "Inside"
+          },
+          {
+            "def": "InsectHeart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Pronotum",
+            "coverage": 0.18,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "InsectHead",
+                "coverage": 0.65,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Brain",
+                    "coverage": 0.2,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Antenna",
+                    "customLabel": "left antenna",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Antenna",
+                    "customLabel": "right antenna",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "InsectNostril",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "InsectMouth",
+                    "coverage": 0.08,
+                    "groups": [
+                      "Mouth"
+                    ]
+                  },
+                  {
+                    "def": "HeadClaw",
+                    "coverage": 0.15,
+                    "groups": [
+                      "HeadClaw"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "front left leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "front right leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "middle left leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "middle right leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "rear left leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "InsectLeg",
+            "customLabel": "rear right leg",
+            "coverage": 0.06,
+            "height": "Bottom"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Insect.xml"
+      }
+    },
+    "Bird": {
+      "defName": "Bird",
+      "label": "bird",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Tail",
+            "coverage": 0.1
+          },
+          {
+            "def": "Spine",
+            "coverage": 0.05,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.04,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.04,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.04,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.05,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.2,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "HeadWithEarHoles",
+                "coverage": 0.75,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.3,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.6,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Beak",
+                    "coverage": 0.25,
+                    "groups": [
+                      "Beak"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "left leg",
+            "coverage": 0.1,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Foot",
+                "customLabel": "left foot",
+                "coverage": 0.5,
+                "groups": [
+                  "Feet"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "right leg",
+            "coverage": 0.1,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Foot",
+                "customLabel": "right foot",
+                "coverage": 0.5,
+                "groups": [
+                  "Feet"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Bird.xml"
+      }
+    },
+    "Human": {
+      "defName": "Human",
+      "label": "human",
+      "corePart": {
+        "def": "Torso",
+        "height": "Middle",
+        "depth": "Outside",
+        "groups": [
+          "Torso"
+        ],
+        "parts": [
+          {
+            "def": "Ribcage",
+            "coverage": 0.036,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Sternum",
+            "coverage": 0.015,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Pelvis",
+            "coverage": 0.025,
+            "height": "Bottom",
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Spine",
+            "coverage": 0.025,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.025,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.02,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.025,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.025,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.017,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.017,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.025,
+            "depth": "Inside",
+            "groups": [
+              "Torso"
+            ]
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.075,
+            "height": "Top",
+            "groups": [
+              "Neck"
+            ],
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.8,
+                "groups": [
+                  "UpperHead",
+                  "FullHead",
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.18,
+                    "depth": "Inside",
+                    "groups": [
+                      "UpperHead",
+                      "Eyes",
+                      "FullHead"
+                    ],
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.8,
+                        "groups": [
+                          "UpperHead",
+                          "Eyes",
+                          "FullHead"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.07,
+                    "groups": [
+                      "FullHead",
+                      "Eyes"
+                    ],
+                    "woundAnchorTag": "LeftEye",
+                    "flipGraphic": true,
+                    "visibleHediffRots": [
+                      "South",
+                      "West"
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.07,
+                    "groups": [
+                      "FullHead",
+                      "Eyes"
+                    ],
+                    "woundAnchorTag": "RightEye",
+                    "visibleHediffRots": [
+                      "South",
+                      "East"
+                    ]
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.07,
+                    "flipGraphic": true,
+                    "groups": [
+                      "UpperHead",
+                      "FullHead"
+                    ]
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.07,
+                    "groups": [
+                      "UpperHead",
+                      "FullHead"
+                    ]
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.1,
+                    "groups": [
+                      "FullHead"
+                    ]
+                  },
+                  {
+                    "def": "Jaw",
+                    "coverage": 0.15,
+                    "groups": [
+                      "Teeth",
+                      "FullHead",
+                      "Mouth"
+                    ],
+                    "parts": [
+                      {
+                        "def": "Tongue",
+                        "coverage": 0.001,
+                        "depth": "Inside",
+                        "groups": [
+                          "FullHead"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Shoulder",
+            "customLabel": "left shoulder",
+            "coverage": 0.12,
+            "woundAnchorTag": "LeftShoulder",
+            "flipGraphic": true,
+            "groups": [
+              "Shoulders"
+            ],
+            "parts": [
+              {
+                "def": "Clavicle",
+                "customLabel": "left clavicle",
+                "coverage": 0.09,
+                "height": "Top",
+                "depth": "Inside",
+                "flipGraphic": true,
+                "groups": [
+                  "Torso"
+                ]
+              },
+              {
+                "def": "Arm",
+                "customLabel": "left arm",
+                "coverage": 0.77,
+                "flipGraphic": true,
+                "groups": [
+                  "Arms"
+                ],
+                "parts": [
+                  {
+                    "def": "Humerus",
+                    "customLabel": "left humerus",
+                    "coverage": 0.1,
+                    "depth": "Inside",
+                    "groups": [
+                      "Arms"
+                    ]
+                  },
+                  {
+                    "def": "Radius",
+                    "customLabel": "left radius",
+                    "coverage": 0.1,
+                    "depth": "Inside",
+                    "groups": [
+                      "Arms"
+                    ]
+                  },
+                  {
+                    "def": "Hand",
+                    "customLabel": "left hand",
+                    "coverage": 0.14,
+                    "height": "Bottom",
+                    "flipGraphic": true,
+                    "groups": [
+                      "Hands"
+                    ],
+                    "parts": [
+                      {
+                        "def": "Finger",
+                        "customLabel": "left pinky",
+                        "coverage": 0.06,
+                        "groups": [
+                          "Hands",
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "left ring finger",
+                        "coverage": 0.07,
+                        "groups": [
+                          "Hands",
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "left middle finger",
+                        "coverage": 0.08,
+                        "groups": [
+                          "Hands",
+                          "LeftHand",
+                          "MiddleFingers"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "left index finger",
+                        "coverage": 0.07,
+                        "groups": [
+                          "Hands",
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "left thumb",
+                        "coverage": 0.08,
+                        "groups": [
+                          "Hands",
+                          "LeftHand"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Shoulder",
+            "customLabel": "right shoulder",
+            "coverage": 0.12,
+            "woundAnchorTag": "RightShoulder",
+            "groups": [
+              "Shoulders"
+            ],
+            "parts": [
+              {
+                "def": "Clavicle",
+                "customLabel": "right clavicle",
+                "coverage": 0.09,
+                "height": "Top",
+                "depth": "Inside",
+                "groups": [
+                  "Torso"
+                ]
+              },
+              {
+                "def": "Arm",
+                "customLabel": "right arm",
+                "coverage": 0.77,
+                "groups": [
+                  "Arms"
+                ],
+                "parts": [
+                  {
+                    "def": "Humerus",
+                    "customLabel": "right humerus",
+                    "coverage": 0.1,
+                    "depth": "Inside",
+                    "groups": [
+                      "Arms"
+                    ]
+                  },
+                  {
+                    "def": "Radius",
+                    "customLabel": "right radius",
+                    "coverage": 0.1,
+                    "depth": "Inside",
+                    "groups": [
+                      "Arms"
+                    ]
+                  },
+                  {
+                    "def": "Hand",
+                    "customLabel": "right hand",
+                    "coverage": 0.14,
+                    "height": "Bottom",
+                    "groups": [
+                      "Hands"
+                    ],
+                    "parts": [
+                      {
+                        "def": "Finger",
+                        "customLabel": "right pinky",
+                        "coverage": 0.06,
+                        "groups": [
+                          "Hands",
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "right ring finger",
+                        "coverage": 0.07,
+                        "groups": [
+                          "Hands",
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "right middle finger",
+                        "coverage": 0.08,
+                        "groups": [
+                          "Hands",
+                          "RightHand",
+                          "MiddleFingers"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "right index finger",
+                        "coverage": 0.07,
+                        "groups": [
+                          "Hands",
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "right thumb",
+                        "coverage": 0.08,
+                        "groups": [
+                          "Hands",
+                          "RightHand"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Waist",
+            "coverage": 0,
+            "height": "Bottom",
+            "groups": [
+              "Waist"
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "left leg",
+            "coverage": 0.14,
+            "height": "Bottom",
+            "groups": [
+              "Legs"
+            ],
+            "woundAnchorTag": "LeftLeg",
+            "flipGraphic": true,
+            "parts": [
+              {
+                "def": "Femur",
+                "customLabel": "left femur",
+                "coverage": 0.1,
+                "depth": "Inside",
+                "groups": [
+                  "Legs"
+                ]
+              },
+              {
+                "def": "Tibia",
+                "customLabel": "left tibia",
+                "coverage": 0.1,
+                "depth": "Inside",
+                "groups": [
+                  "Legs"
+                ]
+              },
+              {
+                "def": "Foot",
+                "customLabel": "left foot",
+                "coverage": 0.1,
+                "flipGraphic": true,
+                "groups": [
+                  "Feet"
+                ],
+                "parts": [
+                  {
+                    "def": "Toe",
+                    "customLabel": "left little toe",
+                    "coverage": 0.06,
+                    "groups": [
+                      "Feet"
+                    ]
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "left fourth toe",
+                    "coverage": 0.07,
+                    "groups": [
+                      "Feet"
+                    ]
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "left middle toe",
+                    "coverage": 0.08,
+                    "groups": [
+                      "Feet"
+                    ]
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "left second toe",
+                    "coverage": 0.09,
+                    "groups": [
+                      "Feet"
+                    ]
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "left big toe",
+                    "coverage": 0.09,
+                    "groups": [
+                      "Feet"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "right leg",
+            "coverage": 0.14,
+            "height": "Bottom",
+            "groups": [
+              "Legs"
+            ],
+            "woundAnchorTag": "RightLeg",
+            "parts": [
+              {
+                "def": "Femur",
+                "customLabel": "right femur",
+                "coverage": 0.1,
+                "depth": "Inside",
+                "groups": [
+                  "Legs"
+                ]
+              },
+              {
+                "def": "Tibia",
+                "customLabel": "right tibia",
+                "coverage": 0.1,
+                "depth": "Inside",
+                "groups": [
+                  "Legs"
+                ]
+              },
+              {
+                "def": "Foot",
+                "customLabel": "right foot",
+                "coverage": 0.1,
+                "groups": [
+                  "Feet"
+                ],
+                "parts": [
+                  {
+                    "def": "Toe",
+                    "customLabel": "right little toe",
+                    "coverage": 0.06,
+                    "groups": [
+                      "Feet"
+                    ]
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "right fourth toe",
+                    "coverage": 0.07,
+                    "groups": [
+                      "Feet"
+                    ]
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "right middle toe",
+                    "coverage": 0.08,
+                    "groups": [
+                      "Feet"
+                    ]
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "right second toe",
+                    "coverage": 0.09,
+                    "groups": [
+                      "Feet"
+                    ]
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "right big toe",
+                    "coverage": 0.09,
+                    "groups": [
+                      "Feet"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Humanlike.xml"
+      }
+    },
+    "Lancer": {
+      "defName": "Lancer",
+      "label": "lancer",
+      "corePart": {
+        "def": "MechanicalThorax",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "MechanicalNeck",
+            "coverage": 0.1,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "MechanicalHead",
+                "coverage": 0.8,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "ArtificialBrain",
+                    "coverage": 0.1,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "SightSensor",
+                    "customLabel": "left sight sensor",
+                    "coverage": 0.13
+                  },
+                  {
+                    "def": "SightSensor",
+                    "customLabel": "right sight sensor",
+                    "coverage": 0.13
+                  },
+                  {
+                    "def": "HearingSensor",
+                    "customLabel": "left hearing sensor",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "HearingSensor",
+                    "customLabel": "right hearing sensor",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "SmellSensor",
+                    "coverage": 0.1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalShoulder",
+            "customLabel": "left mechanical shoulder",
+            "coverage": 0.17,
+            "parts": [
+              {
+                "def": "MechanicalArm",
+                "customLabel": "left arm",
+                "coverage": 0.85,
+                "parts": [
+                  {
+                    "def": "MechanicalHand",
+                    "customLabel": "left hand",
+                    "coverage": 0.2,
+                    "height": "Bottom",
+                    "parts": [
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "left pinky",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "left middle finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand",
+                          "MiddleFingers"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "left index finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "left thumb",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalShoulder",
+            "customLabel": "right mechanical shoulder",
+            "coverage": 0.17,
+            "parts": [
+              {
+                "def": "MechanicalArm",
+                "customLabel": "right arm",
+                "coverage": 0.85,
+                "parts": [
+                  {
+                    "def": "MechanicalHand",
+                    "customLabel": "right hand",
+                    "coverage": 0.2,
+                    "height": "Bottom",
+                    "parts": [
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "right pinky",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "right middle finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand",
+                          "MiddleFingers"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "right index finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "right thumb",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalLeg",
+            "customLabel": "left leg",
+            "coverage": 0.2,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "MechanicalFoot",
+                "customLabel": "left foot",
+                "coverage": 0.2
+              }
+            ]
+          },
+          {
+            "def": "MechanicalLeg",
+            "customLabel": "right leg",
+            "coverage": 0.2,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "MechanicalFoot",
+                "customLabel": "right foot",
+                "coverage": 0.2
+              }
+            ]
+          },
+          {
+            "def": "Reactor",
+            "coverage": 0.06,
+            "depth": "Inside"
+          },
+          {
+            "def": "FluidReprocessor",
+            "coverage": 0.04,
+            "depth": "Inside"
+          },
+          {
+            "def": "FluidReprocessor",
+            "coverage": 0.04,
+            "depth": "Inside"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Mechanoid.xml"
+      }
+    },
+    "MechanicalCentipede": {
+      "defName": "MechanicalCentipede",
+      "label": "mechanical centipede",
+      "corePart": {
+        "def": "MechanicalCentipedeBodyFirstRing",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "MechanicalHead",
+            "coverage": 0.15,
+            "height": "Top",
+            "groups": [
+              "HeadAttackTool"
+            ],
+            "parts": [
+              {
+                "def": "ArtificialBrain",
+                "coverage": 0.05,
+                "depth": "Inside"
+              },
+              {
+                "def": "SightSensor",
+                "customLabel": "left sight sensor",
+                "coverage": 0.08
+              },
+              {
+                "def": "SightSensor",
+                "customLabel": "right sight sensor",
+                "coverage": 0.08
+              },
+              {
+                "def": "HearingSensor",
+                "customLabel": "left hearing sensor",
+                "coverage": 0.08
+              },
+              {
+                "def": "HearingSensor",
+                "customLabel": "right hearing sensor",
+                "coverage": 0.08
+              },
+              {
+                "def": "SmellSensor",
+                "coverage": 0.08
+              }
+            ]
+          },
+          {
+            "def": "MechanicalCentipedeBodySecondRing",
+            "coverage": 0.71,
+            "parts": [
+              {
+                "def": "Reactor",
+                "coverage": 0.05,
+                "depth": "Inside"
+              },
+              {
+                "def": "MechanicalCentipedeBodyThirdRing",
+                "coverage": 0.8,
+                "parts": [
+                  {
+                    "def": "FluidReprocessor",
+                    "coverage": 0.05,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "MechanicalCentipedeBodyFourthRing",
+                    "coverage": 0.75,
+                    "parts": [
+                      {
+                        "def": "FluidReprocessor",
+                        "coverage": 0.06,
+                        "depth": "Inside"
+                      },
+                      {
+                        "def": "MechanicalCentipedeBodyFifthRing",
+                        "coverage": 0.66,
+                        "parts": [
+                          {
+                            "def": "MechanicalCentipedeBodySixthRing",
+                            "coverage": 0.5
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Mechanoid.xml"
+      }
+    },
+    "MechanicalTermite": {
+      "defName": "MechanicalTermite",
+      "label": "mechanical termite",
+      "corePart": {
+        "def": "MechanicalTermiteBodyFirstRing",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "MechanicalHead",
+            "coverage": 0.15,
+            "height": "Top",
+            "groups": [
+              "HeadAttackTool"
+            ],
+            "parts": [
+              {
+                "def": "ArtificialBrain",
+                "coverage": 0.05,
+                "depth": "Inside"
+              },
+              {
+                "def": "SightSensor",
+                "customLabel": "left sight sensor",
+                "coverage": 0.08
+              },
+              {
+                "def": "SightSensor",
+                "customLabel": "right sight sensor",
+                "coverage": 0.08
+              },
+              {
+                "def": "HearingSensor",
+                "customLabel": "left hearing sensor",
+                "coverage": 0.08
+              },
+              {
+                "def": "HearingSensor",
+                "customLabel": "right hearing sensor",
+                "coverage": 0.08
+              },
+              {
+                "def": "SmellSensor",
+                "coverage": 0.08
+              }
+            ]
+          },
+          {
+            "def": "MechanicalTermiteBodySecondRing",
+            "coverage": 0.71,
+            "parts": [
+              {
+                "def": "Reactor",
+                "coverage": 0.05,
+                "depth": "Inside"
+              },
+              {
+                "def": "MechanicalTermiteBodyThirdRing",
+                "coverage": 0.8,
+                "parts": [
+                  {
+                    "def": "FluidReprocessor",
+                    "coverage": 0.05,
+                    "depth": "Inside"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Mechanoid.xml"
+      }
+    },
+    "Monkey": {
+      "defName": "Monkey",
+      "label": "monkey",
+      "corePart": {
+        "def": "Torso",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Tail",
+            "coverage": 0.02,
+            "height": "Bottom"
+          },
+          {
+            "def": "Clavicle",
+            "customLabel": "left clavicle",
+            "coverage": 0.01,
+            "height": "Top",
+            "depth": "Inside"
+          },
+          {
+            "def": "Clavicle",
+            "customLabel": "right clavicle",
+            "coverage": 0.01,
+            "height": "Top",
+            "depth": "Inside"
+          },
+          {
+            "def": "Ribcage",
+            "coverage": 0.045,
+            "depth": "Inside"
+          },
+          {
+            "def": "Sternum",
+            "coverage": 0.005,
+            "depth": "Inside"
+          },
+          {
+            "def": "Pelvis",
+            "coverage": 0.01,
+            "height": "Bottom",
+            "depth": "Inside"
+          },
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.04,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.1,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.72,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.18,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.1,
+                    "groups": [
+                      "Teeth"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Shoulder",
+            "customLabel": "left shoulder",
+            "coverage": 0.1,
+            "parts": [
+              {
+                "def": "Arm",
+                "customLabel": "left arm",
+                "coverage": 0.85,
+                "parts": [
+                  {
+                    "def": "Humerus",
+                    "customLabel": "left humerus",
+                    "coverage": 0.1,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "Radius",
+                    "customLabel": "left radius",
+                    "coverage": 0.1,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "Hand",
+                    "customLabel": "left hand",
+                    "coverage": 0.25,
+                    "height": "Bottom",
+                    "parts": [
+                      {
+                        "def": "Finger",
+                        "customLabel": "left pinky",
+                        "coverage": 0.11,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "left ring finger",
+                        "coverage": 0.13,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "left middle finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand",
+                          "MiddleFingers"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "left index finger",
+                        "coverage": 0.14,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "left thumb",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Shoulder",
+            "customLabel": "right shoulder",
+            "coverage": 0.1,
+            "parts": [
+              {
+                "def": "Arm",
+                "customLabel": "right arm",
+                "coverage": 0.85,
+                "parts": [
+                  {
+                    "def": "Humerus",
+                    "customLabel": "right humerus",
+                    "coverage": 0.1,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "Radius",
+                    "customLabel": "right radius",
+                    "coverage": 0.1,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "Hand",
+                    "customLabel": "right hand",
+                    "coverage": 0.25,
+                    "height": "Bottom",
+                    "parts": [
+                      {
+                        "def": "Finger",
+                        "customLabel": "right pinky",
+                        "coverage": 0.11,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "right ring finger",
+                        "coverage": 0.13,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "right middle finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand",
+                          "MiddleFingers"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "right index finger",
+                        "coverage": 0.14,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "Finger",
+                        "customLabel": "right thumb",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "left leg",
+            "coverage": 0.1,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Femur",
+                "customLabel": "left femur",
+                "coverage": 0.1,
+                "depth": "Inside"
+              },
+              {
+                "def": "Tibia",
+                "customLabel": "left tibia",
+                "coverage": 0.1,
+                "depth": "Inside"
+              },
+              {
+                "def": "Foot",
+                "customLabel": "left foot",
+                "coverage": 0.2,
+                "parts": [
+                  {
+                    "def": "Toe",
+                    "customLabel": "left little toe",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "left fourth toe",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "left middle toe",
+                    "coverage": 0.14
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "left second toe",
+                    "coverage": 0.15
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "left big toe",
+                    "coverage": 0.16
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "right leg",
+            "coverage": 0.1,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Femur",
+                "customLabel": "right femur",
+                "coverage": 0.1,
+                "depth": "Inside"
+              },
+              {
+                "def": "Tibia",
+                "customLabel": "right tibia",
+                "coverage": 0.1,
+                "depth": "Inside"
+              },
+              {
+                "def": "Foot",
+                "customLabel": "right foot",
+                "coverage": 0.2,
+                "parts": [
+                  {
+                    "def": "Toe",
+                    "customLabel": "right little toe",
+                    "coverage": 0.11
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "right fourth toe",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "right middle toe",
+                    "coverage": 0.14
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "right second toe",
+                    "coverage": 0.15
+                  },
+                  {
+                    "def": "Toe",
+                    "customLabel": "right big toe",
+                    "coverage": 0.16
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "Pikeman": {
+      "defName": "Pikeman",
+      "label": "pikeman",
+      "corePart": {
+        "def": "MechanicalThoraxCanManipulate",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "MechanicalNeck",
+            "coverage": 0.1,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "MechanicalHead",
+                "coverage": 0.8,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "ArtificialBrain",
+                    "coverage": 0.1,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "SightSensor",
+                    "customLabel": "left sight sensor",
+                    "coverage": 0.2
+                  },
+                  {
+                    "def": "SightSensor",
+                    "customLabel": "right sight sensor",
+                    "coverage": 0.2
+                  },
+                  {
+                    "def": "HearingSensor",
+                    "customLabel": "left hearing sensor",
+                    "coverage": 0.05
+                  },
+                  {
+                    "def": "HearingSensor",
+                    "customLabel": "right hearing sensor",
+                    "coverage": 0.05
+                  },
+                  {
+                    "def": "SmellSensor",
+                    "coverage": 0.06
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalLeg",
+            "customLabel": "front left leg",
+            "coverage": 0.18,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "MechanicalFoot",
+                "customLabel": "front left foot",
+                "coverage": 0.5,
+                "groups": [
+                  "FrontLeftLeg"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalLeg",
+            "customLabel": "front right leg",
+            "coverage": 0.18,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "MechanicalFoot",
+                "customLabel": "front right foot",
+                "coverage": 0.5,
+                "groups": [
+                  "FrontRightLeg"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalLeg",
+            "customLabel": "rear left leg",
+            "coverage": 0.18,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "MechanicalFoot",
+                "customLabel": "rear left foot",
+                "coverage": 0.5
+              }
+            ]
+          },
+          {
+            "def": "MechanicalLeg",
+            "customLabel": "rear right leg",
+            "coverage": 0.18,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "MechanicalFoot",
+                "customLabel": "rear right foot",
+                "coverage": 0.5
+              }
+            ]
+          },
+          {
+            "def": "Reactor",
+            "coverage": 0.06,
+            "depth": "Inside"
+          },
+          {
+            "def": "FluidReprocessor",
+            "coverage": 0.04,
+            "depth": "Inside"
+          },
+          {
+            "def": "FluidReprocessor",
+            "coverage": 0.04,
+            "depth": "Inside"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Mechanoid.xml"
+      }
+    },
+    "QuadrupedAnimalWithClawsTailAndJowl": {
+      "defName": "QuadrupedAnimalWithClawsTailAndJowl",
+      "label": "quadruped animal",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Tail",
+            "coverage": 0.05
+          },
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.24,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.75,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.24,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.09
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.09
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.1,
+                    "groups": [
+                      "Teeth"
+                    ]
+                  },
+                  {
+                    "def": "Jowl",
+                    "coverage": 0.1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "FrontClaw",
+                "customLabel": "front left leg first claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontLeftClaws"
+                ]
+              },
+              {
+                "def": "FrontClaw",
+                "customLabel": "front left leg second claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontLeftClaws"
+                ]
+              },
+              {
+                "def": "FrontClaw",
+                "customLabel": "front left leg third claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontLeftClaws"
+                ]
+              },
+              {
+                "def": "FrontClaw",
+                "customLabel": "front left leg fourth claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontLeftClaws"
+                ]
+              },
+              {
+                "def": "FrontClaw",
+                "customLabel": "front left leg fifth claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontLeftClaws"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "FrontClaw",
+                "customLabel": "front right leg first claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontRightClaws"
+                ]
+              },
+              {
+                "def": "FrontClaw",
+                "customLabel": "front right leg second claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontRightClaws"
+                ]
+              },
+              {
+                "def": "FrontClaw",
+                "customLabel": "front right leg third claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontRightClaws"
+                ]
+              },
+              {
+                "def": "FrontClaw",
+                "customLabel": "front right leg fourth claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontRightClaws"
+                ]
+              },
+              {
+                "def": "FrontClaw",
+                "customLabel": "front right leg fifth claw",
+                "coverage": 0.05,
+                "groups": [
+                  "FrontRightClaws"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "RearClaw",
+                "customLabel": "rear left leg first claw",
+                "coverage": 0.05
+              },
+              {
+                "def": "RearClaw",
+                "customLabel": "rear left leg second claw",
+                "coverage": 0.05
+              },
+              {
+                "def": "RearClaw",
+                "customLabel": "rear left leg third claw",
+                "coverage": 0.05
+              },
+              {
+                "def": "RearClaw",
+                "customLabel": "rear left leg fourth claw",
+                "coverage": 0.05
+              },
+              {
+                "def": "RearClaw",
+                "customLabel": "rear left leg fifth claw",
+                "coverage": 0.05
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "RearClaw",
+                "customLabel": "rear right leg first claw",
+                "coverage": 0.05
+              },
+              {
+                "def": "RearClaw",
+                "customLabel": "rear right leg second claw",
+                "coverage": 0.05
+              },
+              {
+                "def": "RearClaw",
+                "customLabel": "rear right leg third claw",
+                "coverage": 0.05
+              },
+              {
+                "def": "RearClaw",
+                "customLabel": "rear right leg fourth claw",
+                "coverage": 0.05
+              },
+              {
+                "def": "RearClaw",
+                "customLabel": "rear right leg fifth claw",
+                "coverage": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "QuadrupedAnimalWithHooves": {
+      "defName": "QuadrupedAnimalWithHooves",
+      "label": "quadruped animal",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.22,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.75,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.25,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.1,
+                    "groups": [
+                      "Teeth"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "groups": [
+              "FrontLeftLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "groups": [
+              "FrontRightLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front right hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear right hoof",
+                "coverage": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "QuadrupedAnimalWithHoovesAndHorn": {
+      "defName": "QuadrupedAnimalWithHoovesAndHorn",
+      "label": "quadruped animal",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.28,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.75,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.15,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.09
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.09
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.35,
+                    "parts": [
+                      {
+                        "def": "Horn",
+                        "coverage": 0.85,
+                        "groups": [
+                          "HornAttackTool"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.1,
+                    "groups": [
+                      "Teeth"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "groups": [
+              "FrontLeftLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "groups": [
+              "FrontRightLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front right hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear right hoof",
+                "coverage": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "QuadrupedAnimalWithHoovesAndHump": {
+      "defName": "QuadrupedAnimalWithHoovesAndHump",
+      "label": "quadruped animal",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Hump",
+            "coverage": 0.1,
+            "height": "Top"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.18,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.75,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.25,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.1,
+                    "groups": [
+                      "Teeth"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "groups": [
+              "FrontLeftLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "groups": [
+              "FrontRightLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front right hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear right hoof",
+                "coverage": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "QuadrupedAnimalWithHoovesAndTusks": {
+      "defName": "QuadrupedAnimalWithHoovesAndTusks",
+      "label": "quadruped animal",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.26,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.8,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.2,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.09
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.09
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.3,
+                    "groups": [
+                      "Teeth"
+                    ],
+                    "parts": [
+                      {
+                        "def": "Tusk",
+                        "coverage": 0.4,
+                        "customLabel": "left tusk",
+                        "groups": [
+                          "TuskAttackTool"
+                        ]
+                      },
+                      {
+                        "def": "Tusk",
+                        "coverage": 0.4,
+                        "customLabel": "right tusk",
+                        "groups": [
+                          "TuskAttackTool"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "groups": [
+              "FrontLeftLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "groups": [
+              "FrontRightLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front right hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.065,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear right hoof",
+                "coverage": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "QuadrupedAnimalWithHoovesTusksAndTrunk": {
+      "defName": "QuadrupedAnimalWithHoovesTusksAndTrunk",
+      "label": "quadruped animal",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.32,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.8,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.15,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.06
+                  },
+                  {
+                    "def": "Trunk",
+                    "coverage": 0.28
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.28,
+                    "groups": [
+                      "Teeth"
+                    ],
+                    "parts": [
+                      {
+                        "def": "Tusk",
+                        "customLabel": "left tusk",
+                        "coverage": 0.4,
+                        "groups": [
+                          "TuskAttackTool"
+                        ]
+                      },
+                      {
+                        "def": "Tusk",
+                        "customLabel": "right tusk",
+                        "coverage": 0.4,
+                        "groups": [
+                          "TuskAttackTool"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.06,
+            "height": "Bottom",
+            "groups": [
+              "FrontLeftLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.06,
+            "height": "Bottom",
+            "groups": [
+              "FrontRightLeg"
+            ],
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "front right hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.06,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear left hoof",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.06,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Hoof",
+                "customLabel": "rear right hoof",
+                "coverage": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "QuadrupedAnimalWithPaws": {
+      "defName": "QuadrupedAnimalWithPaws",
+      "label": "quadruped animal",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.22,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.75,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.25,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.1,
+                    "groups": [
+                      "Teeth"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Paw",
+                "customLabel": "front left paw",
+                "coverage": 0.15,
+                "groups": [
+                  "FrontLeftPaw"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Paw",
+                "customLabel": "front right paw",
+                "coverage": 0.15,
+                "groups": [
+                  "FrontRightPaw"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Paw",
+                "customLabel": "rear left paw",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Paw",
+                "customLabel": "rear right paw",
+                "coverage": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "QuadrupedAnimalWithPawsAndTail": {
+      "defName": "QuadrupedAnimalWithPawsAndTail",
+      "label": "quadruped animal",
+      "corePart": {
+        "def": "Body",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Tail",
+            "coverage": 0.07
+          },
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Neck",
+            "coverage": 0.2,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "Head",
+                "coverage": 0.75,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "Skull",
+                    "coverage": 0.25,
+                    "depth": "Inside",
+                    "parts": [
+                      {
+                        "def": "Brain",
+                        "coverage": 0.7,
+                        "depth": "Inside"
+                      }
+                    ]
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "left eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Eye",
+                    "customLabel": "right eye",
+                    "coverage": 0.12
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "left ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Ear",
+                    "customLabel": "right ear",
+                    "coverage": 0.08
+                  },
+                  {
+                    "def": "Nose",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "AnimalJaw",
+                    "coverage": 0.1,
+                    "groups": [
+                      "Teeth"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Paw",
+                "customLabel": "front left paw",
+                "coverage": 0.15,
+                "groups": [
+                  "FrontLeftPaw"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Paw",
+                "customLabel": "front right paw",
+                "coverage": 0.15,
+                "groups": [
+                  "FrontRightPaw"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Paw",
+                "customLabel": "rear left paw",
+                "coverage": 0.15
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.07,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "Paw",
+                "customLabel": "rear right paw",
+                "coverage": 0.15
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    },
+    "Scyther": {
+      "defName": "Scyther",
+      "label": "scyther",
+      "corePart": {
+        "def": "MechanicalThorax",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "MechanicalNeck",
+            "coverage": 0.1,
+            "height": "Top",
+            "parts": [
+              {
+                "def": "MechanicalHead",
+                "coverage": 0.8,
+                "groups": [
+                  "HeadAttackTool"
+                ],
+                "parts": [
+                  {
+                    "def": "ArtificialBrain",
+                    "coverage": 0.1,
+                    "depth": "Inside"
+                  },
+                  {
+                    "def": "SightSensor",
+                    "customLabel": "left sight sensor",
+                    "coverage": 0.13
+                  },
+                  {
+                    "def": "SightSensor",
+                    "customLabel": "right sight sensor",
+                    "coverage": 0.13
+                  },
+                  {
+                    "def": "HearingSensor",
+                    "customLabel": "left hearing sensor",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "HearingSensor",
+                    "customLabel": "right hearing sensor",
+                    "coverage": 0.1
+                  },
+                  {
+                    "def": "SmellSensor",
+                    "coverage": 0.1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalShoulder",
+            "customLabel": "left shoulder",
+            "coverage": 0.17,
+            "parts": [
+              {
+                "def": "MechanicalArm",
+                "customLabel": "left arm",
+                "coverage": 0.85,
+                "parts": [
+                  {
+                    "def": "Blade",
+                    "customLabel": "left blade",
+                    "coverage": 0.3,
+                    "groups": [
+                      "LeftBlade"
+                    ]
+                  },
+                  {
+                    "def": "MechanicalHand",
+                    "customLabel": "left hand",
+                    "coverage": 0.2,
+                    "height": "Bottom",
+                    "parts": [
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "left pinky",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "left middle finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand",
+                          "MiddleFingers"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "left index finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "left thumb",
+                        "coverage": 0.15,
+                        "groups": [
+                          "LeftHand"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalShoulder",
+            "customLabel": "right shoulder",
+            "coverage": 0.17,
+            "parts": [
+              {
+                "def": "MechanicalArm",
+                "customLabel": "right arm",
+                "coverage": 0.85,
+                "parts": [
+                  {
+                    "def": "Blade",
+                    "customLabel": "right blade",
+                    "coverage": 0.3,
+                    "groups": [
+                      "RightBlade"
+                    ]
+                  },
+                  {
+                    "def": "MechanicalHand",
+                    "customLabel": "right hand",
+                    "coverage": 0.2,
+                    "height": "Bottom",
+                    "parts": [
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "right pinky",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "right middle finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand",
+                          "MiddleFingers"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "right index finger",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      },
+                      {
+                        "def": "MechanicalFinger",
+                        "customLabel": "right thumb",
+                        "coverage": 0.15,
+                        "groups": [
+                          "RightHand"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "def": "MechanicalLeg",
+            "customLabel": "left leg",
+            "coverage": 0.2,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "MechanicalFoot",
+                "customLabel": "left foot",
+                "coverage": 0.2
+              }
+            ]
+          },
+          {
+            "def": "MechanicalLeg",
+            "customLabel": "right leg",
+            "coverage": 0.2,
+            "height": "Bottom",
+            "parts": [
+              {
+                "def": "MechanicalFoot",
+                "customLabel": "right foot",
+                "coverage": 0.2
+              }
+            ]
+          },
+          {
+            "def": "Reactor",
+            "coverage": 0.06,
+            "depth": "Inside"
+          },
+          {
+            "def": "FluidReprocessor",
+            "coverage": 0.04,
+            "depth": "Inside"
+          },
+          {
+            "def": "FluidReprocessor",
+            "coverage": 0.04,
+            "depth": "Inside"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Mechanoid.xml"
+      }
+    },
+    "Snake": {
+      "defName": "Snake",
+      "label": "snake",
+      "corePart": {
+        "def": "SnakeBody",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Stomach",
+            "coverage": 0.05,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.05,
+            "depth": "Inside"
+          },
+          {
+            "def": "SnakeHead",
+            "coverage": 0.2,
+            "groups": [
+              "HeadAttackTool"
+            ],
+            "parts": [
+              {
+                "def": "Skull",
+                "coverage": 0.3,
+                "depth": "Inside",
+                "parts": [
+                  {
+                    "def": "Brain",
+                    "coverage": 0.5,
+                    "depth": "Inside"
+                  }
+                ]
+              },
+              {
+                "def": "Eye",
+                "customLabel": "left eye",
+                "coverage": 0.1
+              },
+              {
+                "def": "Eye",
+                "customLabel": "right eye",
+                "coverage": 0.1
+              },
+              {
+                "def": "Nose",
+                "coverage": 0.15
+              },
+              {
+                "def": "SnakeMouth",
+                "coverage": 0.15,
+                "groups": [
+                  "Mouth"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Snake.xml"
+      }
+    },
+    "TurtleLike": {
+      "defName": "TurtleLike",
+      "label": "turtle-like",
+      "corePart": {
+        "def": "TurtleShell",
+        "height": "Middle",
+        "depth": "Outside",
+        "parts": [
+          {
+            "def": "Plastron",
+            "coverage": 0.06,
+            "height": "Bottom"
+          },
+          {
+            "def": "Tail",
+            "coverage": 0.05
+          },
+          {
+            "def": "Spine",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Stomach",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Heart",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "left lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Lung",
+            "customLabel": "right lung",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "left kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Kidney",
+            "customLabel": "right kidney",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "Liver",
+            "coverage": 0.03,
+            "depth": "Inside"
+          },
+          {
+            "def": "HeadWithEarHoles",
+            "coverage": 0.17,
+            "groups": [
+              "HeadAttackTool"
+            ],
+            "parts": [
+              {
+                "def": "Brain",
+                "coverage": 0.18,
+                "depth": "Inside"
+              },
+              {
+                "def": "Eye",
+                "customLabel": "left eye",
+                "coverage": 0.15
+              },
+              {
+                "def": "Eye",
+                "customLabel": "right eye",
+                "coverage": 0.15
+              },
+              {
+                "def": "Nose",
+                "coverage": 0.15
+              },
+              {
+                "def": "TurtleBeak",
+                "coverage": 0.2,
+                "groups": [
+                  "TurtleBeakAttackTool"
+                ]
+              }
+            ]
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front left leg",
+            "coverage": 0.05,
+            "height": "Bottom"
+          },
+          {
+            "def": "Leg",
+            "customLabel": "front right leg",
+            "coverage": 0.05,
+            "height": "Bottom"
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear left leg",
+            "coverage": 0.05,
+            "height": "Bottom"
+          },
+          {
+            "def": "Leg",
+            "customLabel": "rear right leg",
+            "coverage": 0.05,
+            "height": "Bottom"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "BodyDef",
+        "sourceFile": "Defs/Bodies/Bodies_Animal_Quadruped.xml"
+      }
+    }
+  }
+}

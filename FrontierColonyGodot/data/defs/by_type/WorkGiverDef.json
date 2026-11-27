@@ -1,0 +1,1870 @@
+{
+  "schema_version": 1,
+  "def_type": "WorkGiverDef",
+  "count": 105,
+  "defs": {
+    "BasicReleasePrisoner": {
+      "defName": "BasicReleasePrisoner",
+      "label": "release prisoners",
+      "giverClass": "WorkGiver_Warden_ReleasePrisoner",
+      "workType": "BasicWorker",
+      "verb": "release",
+      "gerund": "releasing",
+      "priorityInType": 100,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "equivalenceGroup": "ReleasePrisoner",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "parentChain": [
+          "ReleasePrisoner"
+        ]
+      }
+    },
+    "BuildRoofs": {
+      "defName": "BuildRoofs",
+      "label": "build roofs",
+      "giverClass": "WorkGiver_BuildRoof",
+      "workType": "Construction",
+      "priorityInType": 100,
+      "verb": "build roof",
+      "gerund": "building roof",
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ChatWithPrisoner": {
+      "defName": "ChatWithPrisoner",
+      "label": "chat with prisoners",
+      "giverClass": "WorkGiver_Warden_Chat",
+      "workType": "Warden",
+      "verb": "chat with",
+      "gerund": "chatting with",
+      "priorityInType": 60,
+      "requiredCapacities": [
+        "Talking"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "CleanClearSnow": {
+      "defName": "CleanClearSnow",
+      "label": "clear snow",
+      "giverClass": "WorkGiver_ClearSnowOrSand",
+      "workType": "Cleaning",
+      "verb": "clear snow",
+      "gerund": "clearing snow",
+      "priorityInType": 10,
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "CleanFilth": {
+      "defName": "CleanFilth",
+      "label": "clean filth",
+      "giverClass": "WorkGiver_CleanFilth",
+      "workType": "Cleaning",
+      "verb": "clean",
+      "gerund": "cleaning",
+      "priorityInType": 5,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ConstructDeliverResourcesToBlueprints": {
+      "defName": "ConstructDeliverResourcesToBlueprints",
+      "label": "deliver resources to blueprints",
+      "giverClass": "WorkGiver_ConstructDeliverResourcesToBlueprints",
+      "workType": "Construction",
+      "priorityInType": 60,
+      "verb": "work on",
+      "gerund": "working on",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "nonColonistsCanDo": true,
+      "prioritizeSustains": true,
+      "equivalenceGroup": "AssistInConstruction",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ConstructDeliverResourcesToFrames": {
+      "defName": "ConstructDeliverResourcesToFrames",
+      "label": "deliver resources to frames",
+      "giverClass": "WorkGiver_ConstructDeliverResourcesToFrames",
+      "workType": "Construction",
+      "priorityInType": 70,
+      "verb": "work on",
+      "gerund": "working on",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "nonColonistsCanDo": true,
+      "prioritizeSustains": true,
+      "equivalenceGroup": "AssistInConstruction",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ConstructFinishFrames": {
+      "defName": "ConstructFinishFrames",
+      "label": "construct placed frames",
+      "giverClass": "WorkGiver_ConstructFinishFrames",
+      "workType": "Construction",
+      "priorityInType": 80,
+      "verb": "construct",
+      "gerund": "constructing",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "nonColonistsCanDo": true,
+      "prioritizeSustains": true,
+      "equivalenceGroup": "AssistInConstruction",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ConstructRemoveFloors": {
+      "defName": "ConstructRemoveFloors",
+      "label": "remove floors",
+      "giverClass": "WorkGiver_ConstructRemoveFloor",
+      "workType": "Construction",
+      "priorityInType": 30,
+      "verb": "remove floor",
+      "gerund": "removing floor",
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ConstructRemoveFoundations": {
+      "defName": "ConstructRemoveFoundations",
+      "label": "remove bridges",
+      "giverClass": "WorkGiver_ConstructRemoveFoundation",
+      "workType": "Construction",
+      "priorityInType": 30,
+      "verb": "remove bridge",
+      "gerund": "removing bridge",
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ConstructSmoothFloors": {
+      "defName": "ConstructSmoothFloors",
+      "label": "smooth floors",
+      "giverClass": "WorkGiver_ConstructSmoothFloor",
+      "workType": "Construction",
+      "priorityInType": 20,
+      "verb": "smooth",
+      "gerund": "smoothing",
+      "scanThings": false,
+      "scanCells": true,
+      "doesSmoothing": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ConstructSmoothWalls": {
+      "defName": "ConstructSmoothWalls",
+      "label": "smooth walls",
+      "giverClass": "WorkGiver_ConstructSmoothWall",
+      "workType": "Construction",
+      "priorityInType": 10,
+      "verb": "smooth",
+      "gerund": "smoothing",
+      "scanThings": false,
+      "scanCells": true,
+      "doesSmoothing": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "CookFillHopper": {
+      "defName": "CookFillHopper",
+      "label": "fill food hoppers",
+      "giverClass": "WorkGiver_CookFillHopper",
+      "workType": "Hauling",
+      "priorityInType": 50,
+      "verb": "fill",
+      "gerund": "filling",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Deconstruct": {
+      "defName": "Deconstruct",
+      "label": "deconstruct structures",
+      "giverClass": "WorkGiver_Deconstruct",
+      "workType": "Construction",
+      "priorityInType": 50,
+      "verb": "deconstruct",
+      "gerund": "deconstructing",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DeconstructForBlueprint": {
+      "defName": "DeconstructForBlueprint",
+      "label": "deconstruct structures for blueprints",
+      "giverClass": "WorkGiver_DeconstructForBlueprint",
+      "workType": "Construction",
+      "priorityInType": 85,
+      "verb": "deconstruct",
+      "gerund": "deconstructing",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DeliverFoodToPrisoner": {
+      "defName": "DeliverFoodToPrisoner",
+      "label": "deliver food to prisoners",
+      "giverClass": "WorkGiver_Warden_DeliverFood",
+      "workType": "Warden",
+      "verb": "deliver food for",
+      "gerund": "delivering food for",
+      "priorityInType": 70,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DeliverResourcesToBlueprints": {
+      "defName": "DeliverResourcesToBlueprints",
+      "label": "deliver resources to blueprints",
+      "giverClass": "WorkGiver_ConstructDeliverResourcesToBlueprints",
+      "workType": "Hauling",
+      "priorityInType": 9,
+      "verb": "deliver to",
+      "gerund": "delivering to",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "nonColonistsCanDo": true,
+      "prioritizeSustains": true,
+      "equivalenceGroup": "AssistInConstruction",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DeliverResourcesToFrames": {
+      "defName": "DeliverResourcesToFrames",
+      "label": "deliver resources to frames",
+      "giverClass": "WorkGiver_ConstructDeliverResourcesToFrames",
+      "workType": "Hauling",
+      "priorityInType": 10,
+      "verb": "deliver to",
+      "gerund": "delivering to",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "nonColonistsCanDo": true,
+      "prioritizeSustains": true,
+      "equivalenceGroup": "AssistInConstruction",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsBrew": {
+      "defName": "DoBillsBrew",
+      "label": "brew liquors",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Cooking",
+      "priorityInType": 30,
+      "fixedBillGiverDefs": [
+        "Brewery"
+      ],
+      "verb": "brew at",
+      "gerund": "brewing at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsButcherFlesh": {
+      "defName": "DoBillsButcherFlesh",
+      "label": "butcher creatures",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Cooking",
+      "priorityInType": 90,
+      "fixedBillGiverDefs": [
+        "TableButcher",
+        "ButcherSpot"
+      ],
+      "verb": "butcher at",
+      "gerund": "butchering at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsCook": {
+      "defName": "DoBillsCook",
+      "label": "cook meals at stove",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Cooking",
+      "priorityInType": 100,
+      "fixedBillGiverDefs": [
+        "ElectricStove",
+        "FueledStove"
+      ],
+      "verb": "cook at",
+      "gerund": "cooking at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsCookCampfire": {
+      "defName": "DoBillsCookCampfire",
+      "label": "cook meals at campfire",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Cooking",
+      "priorityInType": 97,
+      "fixedBillGiverDefs": [
+        "Campfire"
+      ],
+      "verb": "cook at",
+      "gerund": "cooking at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsCremate": {
+      "defName": "DoBillsCremate",
+      "label": "do cremation bills",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Hauling",
+      "priorityInType": 40,
+      "fixedBillGiverDefs": [
+        "ElectricCrematorium"
+      ],
+      "verb": "cremate at",
+      "gerund": "cremating at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsFabricationBench": {
+      "defName": "DoBillsFabricationBench",
+      "label": "fabricate things",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Smithing",
+      "priorityInType": 50,
+      "fixedBillGiverDefs": [
+        "FabricationBench"
+      ],
+      "verb": "fabricate things at",
+      "gerund": "fabricating things at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsHaulCampfire": {
+      "defName": "DoBillsHaulCampfire",
+      "label": "do bills at campfire",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Hauling",
+      "priorityInType": 30,
+      "fixedBillGiverDefs": [
+        "Campfire"
+      ],
+      "verb": "work at",
+      "gerund": "working at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsMachiningTable": {
+      "defName": "DoBillsMachiningTable",
+      "label": "make things at machining table",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Smithing",
+      "priorityInType": 75,
+      "fixedBillGiverDefs": [
+        "TableMachining"
+      ],
+      "verb": "work at",
+      "gerund": "working at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsMakeApparel": {
+      "defName": "DoBillsMakeApparel",
+      "label": "make apparel",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Tailoring",
+      "priorityInType": 110,
+      "fixedBillGiverDefs": [
+        "ElectricTailoringBench",
+        "HandTailoringBench"
+      ],
+      "verb": "tailor at",
+      "gerund": "tailoring at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsMakeWeapons": {
+      "defName": "DoBillsMakeWeapons",
+      "label": "make weapons",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Smithing",
+      "priorityInType": 115,
+      "fixedBillGiverDefs": [
+        "ElectricSmithy",
+        "FueledSmithy"
+      ],
+      "verb": "smith at",
+      "gerund": "smithing at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsMedicalAnimalOperation": {
+      "defName": "DoBillsMedicalAnimalOperation",
+      "label": "operate on animals",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Doctor",
+      "priorityInType": 30,
+      "billGiversAllAnimals": true,
+      "billGiversAllAnimalsCorpses": true,
+      "verb": "operate on",
+      "gerund": "operating on",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsMedicalHumanOperation": {
+      "defName": "DoBillsMedicalHumanOperation",
+      "label": "operate on humanlikes",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Doctor",
+      "priorityInType": 70,
+      "billGiversAllHumanlikes": true,
+      "billGiversAllHumanlikesCorpses": true,
+      "verb": "operate on",
+      "gerund": "operating on",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsProduceDrugs": {
+      "defName": "DoBillsProduceDrugs",
+      "label": "synthesize drugs",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Crafting",
+      "workTags": [
+        "Intellectual"
+      ],
+      "priorityInType": 95,
+      "fixedBillGiverDefs": [
+        "DrugLab"
+      ],
+      "verb": "produce drugs at",
+      "gerund": "producing drugs at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsRefinery": {
+      "defName": "DoBillsRefinery",
+      "label": "work at refinery",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Crafting",
+      "priorityInType": 97,
+      "fixedBillGiverDefs": [
+        "BiofuelRefinery"
+      ],
+      "verb": "refine chemicals at",
+      "gerund": "refining chemicals at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsSculpt": {
+      "defName": "DoBillsSculpt",
+      "label": "make things at art bench",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Art",
+      "priorityInType": 100,
+      "fixedBillGiverDefs": [
+        "TableSculpting"
+      ],
+      "verb": "sculpt at",
+      "gerund": "sculpting at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsSmelter": {
+      "defName": "DoBillsSmelter",
+      "label": "smelt items",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Crafting",
+      "priorityInType": 80,
+      "fixedBillGiverDefs": [
+        "ElectricSmelter"
+      ],
+      "verb": "refine at",
+      "gerund": "refining at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsStonecut": {
+      "defName": "DoBillsStonecut",
+      "label": "make stone blocks",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Crafting",
+      "priorityInType": 90,
+      "fixedBillGiverDefs": [
+        "TableStonecutter"
+      ],
+      "verb": "cut stone blocks at",
+      "gerund": "cutting stone blocks at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoBillsUseCraftingSpot": {
+      "defName": "DoBillsUseCraftingSpot",
+      "label": "make things at crafting spot",
+      "giverClass": "WorkGiver_DoBill",
+      "workType": "Crafting",
+      "priorityInType": 100,
+      "fixedBillGiverDefs": [
+        "CraftingSpot"
+      ],
+      "verb": "craft at",
+      "gerund": "crafting at",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoExecution": {
+      "defName": "DoExecution",
+      "label": "execute prisoners",
+      "giverClass": "WorkGiver_Warden_DoExecution",
+      "workType": "Warden",
+      "verb": "execute",
+      "gerund": "executing",
+      "priorityInType": 110,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoctorFeedAnimals": {
+      "defName": "DoctorFeedAnimals",
+      "label": "feed animals",
+      "giverClass": "WorkGiver_FeedPatient",
+      "workType": "Doctor",
+      "verb": "feed",
+      "gerund": "feeding",
+      "priorityInType": 40,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "feedAnimalsOnly": true,
+      "equivalenceGroup": "FeedPatientAnimals",
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "name": "FeedAnimals"
+      }
+    },
+    "DoctorFeedHumanlikes": {
+      "defName": "DoctorFeedHumanlikes",
+      "label": "feed patients",
+      "giverClass": "WorkGiver_FeedPatient",
+      "workType": "Doctor",
+      "verb": "feed",
+      "gerund": "feeding",
+      "priorityInType": 80,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "feedHumanlikesOnly": true,
+      "canBeDoneByMechs": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoctorRescue": {
+      "defName": "DoctorRescue",
+      "label": "rescue downed allies to bed",
+      "giverClass": "WorkGiver_RescueDowned",
+      "workType": "Doctor",
+      "verb": "rescue",
+      "gerund": "rescuing",
+      "priorityInType": 60,
+      "directOrderable": false,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoctorTendEmergency": {
+      "defName": "DoctorTendEmergency",
+      "label": "tend to patients with urgent needs",
+      "giverClass": "WorkGiver_TendOtherUrgent",
+      "workType": "Doctor",
+      "emergency": true,
+      "verb": "tend to",
+      "gerund": "tending to",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "priorityInType": 110,
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoctorTendToAnimals": {
+      "defName": "DoctorTendToAnimals",
+      "label": "tend to animals",
+      "giverClass": "WorkGiver_TendOther_Animal",
+      "workType": "Doctor",
+      "verb": "tend to",
+      "gerund": "tending to",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "priorityInType": 50,
+      "prioritizeSustains": true,
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoctorTendToHumanlikes": {
+      "defName": "DoctorTendToHumanlikes",
+      "label": "tend to patients",
+      "giverClass": "WorkGiver_TendOther_Humanlike",
+      "workType": "Doctor",
+      "verb": "tend to",
+      "gerund": "tending to",
+      "priorityInType": 100,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "DoctorTendToSelf": {
+      "defName": "DoctorTendToSelf",
+      "label": "tend to self",
+      "giverClass": "WorkGiver_TendSelf",
+      "workType": "Doctor",
+      "verb": "tend to",
+      "gerund": "tending to",
+      "priorityInType": 90,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "name": "DoctorTendToSelf"
+      }
+    },
+    "DoctorTendToSelfEmergency": {
+      "defName": "DoctorTendToSelfEmergency",
+      "label": "tend to self",
+      "giverClass": "WorkGiver_TendSelfEmergency",
+      "workType": "Doctor",
+      "verb": "tend to",
+      "gerund": "tending to",
+      "priorityInType": 95,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "canBeDoneByMechs": false,
+      "emergency": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "parentChain": [
+          "DoctorTendToSelf"
+        ]
+      }
+    },
+    "Drill": {
+      "defName": "Drill",
+      "label": "drill at deep drill",
+      "giverClass": "WorkGiver_DeepDrill",
+      "workType": "Mining",
+      "priorityInType": 50,
+      "verb": "drill",
+      "gerund": "drilling",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "EjectFuel": {
+      "defName": "EjectFuel",
+      "label": "eject fuel",
+      "giverClass": "WorkGiver_EjectFuel",
+      "workType": "BasicWorker",
+      "verb": "eject fuel",
+      "gerund": "ejecting fuel from",
+      "priorityInType": 50,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "EmptyEggBox": {
+      "defName": "EmptyEggBox",
+      "label": "empty egg box",
+      "giverClass": "WorkGiver_EmptyEggBox",
+      "workType": "Hauling",
+      "verb": "empty",
+      "gerund": "emptying",
+      "priorityInType": 20,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ExecuteGuiltyColonist": {
+      "defName": "ExecuteGuiltyColonist",
+      "label": "execute guilty colonists",
+      "giverClass": "WorkGiver_ExecuteGuiltyColonist",
+      "workType": "Warden",
+      "verb": "execute",
+      "gerund": "executing",
+      "priorityInType": 110,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ExtractSkull": {
+      "defName": "ExtractSkull",
+      "label": "extract skull",
+      "giverClass": "WorkGiver_ExtractSkull",
+      "workType": "BasicWorker",
+      "verb": "extract",
+      "gerund": "extracting skull of",
+      "priorityInType": 20,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ExtractTree": {
+      "defName": "ExtractTree",
+      "label": "extract trees",
+      "giverClass": "WorkGiver_ExtractTree",
+      "workType": "PlantCutting",
+      "priorityInType": 110,
+      "verb": "extract",
+      "gerund": "extracting",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "FeedPrisoner": {
+      "defName": "FeedPrisoner",
+      "label": "feed prisoners",
+      "giverClass": "WorkGiver_Warden_Feed",
+      "workType": "Warden",
+      "verb": "feed",
+      "gerund": "feeding",
+      "priorityInType": 80,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "FightFires": {
+      "defName": "FightFires",
+      "label": "fight fires",
+      "giverClass": "WorkGiver_FightFires",
+      "workType": "Firefighter",
+      "emergency": true,
+      "verb": "extinguish",
+      "gerund": "extinguishing",
+      "canBeDoneWhileDrafted": true,
+      "autoTakeablePriorityDrafted": 20,
+      "forceFleck": "FeedbackExtinguish",
+      "directOrderable": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "FillFermentingBarrel": {
+      "defName": "FillFermentingBarrel",
+      "label": "fill fermenting barrels",
+      "giverClass": "WorkGiver_FillFermentingBarrel",
+      "workType": "Hauling",
+      "verb": "fill",
+      "gerund": "filling",
+      "priorityInType": 19,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "FillIn": {
+      "defName": "FillIn",
+      "label": "fill in",
+      "giverClass": "WorkGiver_FillIn",
+      "workType": "Construction",
+      "priorityInType": 51,
+      "verb": "fill",
+      "gerund": "filling in",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "FixBrokenDownBuilding": {
+      "defName": "FixBrokenDownBuilding",
+      "label": "fix broken-down buildings",
+      "giverClass": "WorkGiver_FixBrokenDownBuilding",
+      "workType": "Construction",
+      "priorityInType": 120,
+      "verb": "replace broken components in",
+      "gerund": "replacing broken components in",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Flick": {
+      "defName": "Flick",
+      "label": "flick switches",
+      "giverClass": "WorkGiver_Flick",
+      "workType": "BasicWorker",
+      "verb": "flick switch on",
+      "gerund": "flicking switch on",
+      "canBeDoneWhileDrafted": true,
+      "priorityInType": 500,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "GroundPenetratingScan": {
+      "defName": "GroundPenetratingScan",
+      "label": "operate ground penetrating scanner",
+      "giverClass": "WorkGiver_OperateScanner",
+      "workType": "Research",
+      "priorityInType": 50,
+      "verb": "scan at",
+      "gerund": "scanning at",
+      "scannerDef": "GroundPenetratingScanner",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "GrowerHarvest": {
+      "defName": "GrowerHarvest",
+      "label": "harvest crops",
+      "giverClass": "WorkGiver_GrowerHarvest",
+      "workType": "Growing",
+      "priorityInType": 100,
+      "verb": "harvest",
+      "gerund": "harvesting",
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "GrowerSow": {
+      "defName": "GrowerSow",
+      "label": "sow crops",
+      "giverClass": "WorkGiver_GrowerSow",
+      "workType": "Growing",
+      "priorityInType": 50,
+      "verb": "sow",
+      "gerund": "sowing",
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Hack": {
+      "defName": "Hack",
+      "label": "hack buildings",
+      "giverClass": "WorkGiver_Hack",
+      "workType": "Research",
+      "priorityInType": 130,
+      "canBeDoneWhileDrafted": true,
+      "verb": "hack",
+      "gerund": "hacking",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "HandlingFeedPatientAnimals": {
+      "defName": "HandlingFeedPatientAnimals",
+      "label": "feed animals",
+      "giverClass": "WorkGiver_FeedPatient",
+      "workType": "Handling",
+      "verb": "feed",
+      "gerund": "feeding",
+      "priorityInType": 150,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "feedAnimalsOnly": true,
+      "equivalenceGroup": "FeedPatientAnimals",
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "parentChain": [
+          "FeedAnimals"
+        ]
+      }
+    },
+    "HaulCorpses": {
+      "defName": "HaulCorpses",
+      "label": "haul corpses",
+      "giverClass": "WorkGiver_HaulCorpses",
+      "workType": "Hauling",
+      "verb": "haul",
+      "gerund": "hauling",
+      "priorityInType": 90,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "HaulGeneral": {
+      "defName": "HaulGeneral",
+      "label": "haul general things",
+      "giverClass": "WorkGiver_HaulGeneral",
+      "workType": "Hauling",
+      "verb": "haul",
+      "gerund": "hauling",
+      "priorityInType": 15,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "HaulMerge": {
+      "defName": "HaulMerge",
+      "label": "merge things",
+      "giverClass": "WorkGiver_Merge",
+      "workType": "Hauling",
+      "verb": "merge",
+      "gerund": "merging",
+      "priorityInType": 5,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "HaulToPortal": {
+      "defName": "HaulToPortal",
+      "label": "haul to map",
+      "giverClass": "WorkGiver_HaulToPortal",
+      "workType": "Hauling",
+      "verb": "load",
+      "gerund": "loading",
+      "priorityInType": 105,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "HelpGatheringItemsForCaravan": {
+      "defName": "HelpGatheringItemsForCaravan",
+      "label": "load caravan",
+      "giverClass": "WorkGiver_HelpGatheringItemsForCaravan",
+      "workType": "Hauling",
+      "verb": "load",
+      "gerund": "loading",
+      "priorityInType": 120,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "HunterHunt": {
+      "defName": "HunterHunt",
+      "label": "hunt",
+      "giverClass": "WorkGiver_HunterHunt",
+      "workType": "Hunting",
+      "verb": "hunt",
+      "gerund": "hunting",
+      "tagToGive": "Fieldwork",
+      "priorityInType": 100,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "LoadTransporters": {
+      "defName": "LoadTransporters",
+      "label": "load transporters",
+      "giverClass": "WorkGiver_LoadTransporters",
+      "workType": "Hauling",
+      "verb": "load",
+      "gerund": "loading",
+      "priorityInType": 110,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "LongRangeScan": {
+      "defName": "LongRangeScan",
+      "label": "operate long range scanner",
+      "giverClass": "WorkGiver_OperateScanner",
+      "workType": "Research",
+      "priorityInType": 50,
+      "verb": "scan at",
+      "gerund": "scanning at",
+      "scannerDef": "LongRangeMineralScanner",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Milk": {
+      "defName": "Milk",
+      "label": "milk animals",
+      "giverClass": "WorkGiver_Milk",
+      "workType": "Handling",
+      "verb": "milk",
+      "gerund": "milking",
+      "priorityInType": 90,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Mine": {
+      "defName": "Mine",
+      "label": "mine",
+      "giverClass": "WorkGiver_Miner",
+      "workType": "Mining",
+      "priorityInType": 100,
+      "verb": "mine",
+      "gerund": "mining",
+      "tagToGive": "Fieldwork",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Open": {
+      "defName": "Open",
+      "label": "open containers",
+      "giverClass": "WorkGiver_Open",
+      "workType": "BasicWorker",
+      "verb": "open",
+      "gerund": "opening",
+      "priorityInType": 50,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "PaintBuilding": {
+      "defName": "PaintBuilding",
+      "label": "paint buildings",
+      "giverClass": "WorkGiver_PaintBuilding",
+      "workType": "Art",
+      "priorityInType": 200,
+      "verb": "paint",
+      "gerund": "painting",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "PaintFloor": {
+      "defName": "PaintFloor",
+      "label": "paint floor",
+      "giverClass": "WorkGiver_PaintFloor",
+      "workType": "Art",
+      "priorityInType": 200,
+      "verb": "paint",
+      "gerund": "painting",
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "PatientGoToBedEmergencyTreatment": {
+      "defName": "PatientGoToBedEmergencyTreatment",
+      "label": "go to bed for emergency treatment",
+      "giverClass": "WorkGiver_PatientGoToBedEmergencyTreatment",
+      "workType": "Patient",
+      "emergency": true,
+      "verb": "receive treatment in",
+      "gerund": "receiving treatment in",
+      "tagToGive": "RestingForMedicalReasons",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "PatientGoToBedRecuperate": {
+      "defName": "PatientGoToBedRecuperate",
+      "label": "recuperate in bed",
+      "giverClass": "WorkGiver_PatientGoToBedRecuperate",
+      "workType": "PatientBedRest",
+      "verb": "get bed rest in",
+      "gerund": "getting bed rest in",
+      "tagToGive": "RestingForMedicalReasons",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "PatientGoToBedTreatment": {
+      "defName": "PatientGoToBedTreatment",
+      "label": "go to bed for treatment",
+      "giverClass": "WorkGiver_PatientGoToBedTreatment",
+      "workType": "Patient",
+      "verb": "receive treatment in",
+      "gerund": "receiving treatment in",
+      "tagToGive": "RestingForMedicalReasons",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "PlantSeed": {
+      "defName": "PlantSeed",
+      "label": "plant seeds",
+      "giverClass": "WorkGiver_PlantSeed",
+      "workType": "Growing",
+      "verb": "plant",
+      "gerund": "planting",
+      "priorityInType": 80,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "PlantsCut": {
+      "defName": "PlantsCut",
+      "label": "cut plants",
+      "giverClass": "WorkGiver_PlantsCut",
+      "workType": "PlantCutting",
+      "verb": "cut",
+      "gerund": "cutting",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "RearmTurrets": {
+      "defName": "RearmTurrets",
+      "label": "rearm turrets",
+      "giverClass": "WorkGiver_Refuel_Turret",
+      "workType": "Hauling",
+      "verb": "rearm",
+      "gerund": "rearming",
+      "priorityInType": 150,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "canBeDoneWhileDrafted": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "RebalanceAnimalsInPens": {
+      "defName": "RebalanceAnimalsInPens",
+      "label": "rebalance penned animals",
+      "giverClass": "WorkGiver_RebalanceAnimalsInPens",
+      "workType": "Handling",
+      "verb": "rope",
+      "gerund": "roping",
+      "priorityInType": 60,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "parentChain": [
+          "TakeToPen"
+        ]
+      }
+    },
+    "Refuel": {
+      "defName": "Refuel",
+      "label": "refuel buildings",
+      "giverClass": "WorkGiver_Refuel",
+      "workType": "Hauling",
+      "verb": "refuel",
+      "gerund": "refueling",
+      "priorityInType": 140,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "ReleasePrisoner": {
+      "defName": "ReleasePrisoner",
+      "label": "release prisoners",
+      "giverClass": "WorkGiver_Warden_ReleasePrisoner",
+      "workType": "Warden",
+      "verb": "release",
+      "gerund": "releasing",
+      "priorityInType": 100,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "equivalenceGroup": "ReleasePrisoner",
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "name": "ReleasePrisoner"
+      }
+    },
+    "ReleaseToWild": {
+      "defName": "ReleaseToWild",
+      "label": "release to wild",
+      "giverClass": "WorkGiver_ReleaseAnimalsToWild",
+      "workType": "Handling",
+      "verb": "release",
+      "gerund": "releasing",
+      "priorityInType": 100,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "RemovePaintBuilding": {
+      "defName": "RemovePaintBuilding",
+      "label": "remove paint",
+      "giverClass": "WorkGiver_RemovePaintBuilding",
+      "workType": "Art",
+      "priorityInType": 202,
+      "verb": "remove paint",
+      "gerund": "removing paint from",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "RemovePaintFloor": {
+      "defName": "RemovePaintFloor",
+      "label": "remove floor paint",
+      "giverClass": "WorkGiver_RemovePaintFloor",
+      "workType": "Art",
+      "priorityInType": 202,
+      "verb": "remove paint",
+      "gerund": "removing paint from",
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "RemoveRoofs": {
+      "defName": "RemoveRoofs",
+      "label": "remove roofs",
+      "giverClass": "WorkGiver_RemoveRoof",
+      "workType": "Construction",
+      "priorityInType": 90,
+      "verb": "remove roof",
+      "gerund": "removing roof",
+      "scanThings": false,
+      "scanCells": true,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Repair": {
+      "defName": "Repair",
+      "label": "repair damaged things",
+      "giverClass": "WorkGiver_Repair",
+      "workType": "Construction",
+      "priorityInType": 40,
+      "verb": "repair",
+      "gerund": "repairing",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "nonColonistsCanDo": true,
+      "canBeDoneByMechs": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Replant": {
+      "defName": "Replant",
+      "label": "replant tree",
+      "giverClass": "WorkGiver_Replant",
+      "workType": "Growing",
+      "priorityInType": 60,
+      "verb": "replant",
+      "gerund": "replanting",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "nonColonistsCanDo": true,
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Research": {
+      "defName": "Research",
+      "label": "do research",
+      "giverClass": "WorkGiver_Researcher",
+      "workType": "Research",
+      "verb": "research at",
+      "gerund": "researching at",
+      "priorityInType": 100,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Shear": {
+      "defName": "Shear",
+      "label": "shear animals",
+      "giverClass": "WorkGiver_Shear",
+      "workType": "Handling",
+      "verb": "shear",
+      "gerund": "shearing",
+      "priorityInType": 85,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Slaughter": {
+      "defName": "Slaughter",
+      "label": "slaughter animals",
+      "giverClass": "WorkGiver_Slaughter",
+      "workType": "Handling",
+      "verb": "slaughter",
+      "gerund": "slaughtering",
+      "priorityInType": 100,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Strip": {
+      "defName": "Strip",
+      "label": "strip corpses",
+      "giverClass": "WorkGiver_Strip",
+      "workType": "Hauling",
+      "verb": "strip",
+      "gerund": "stripping",
+      "priorityInType": 100,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "StudyArchotechStructures": {
+      "defName": "StudyArchotechStructures",
+      "label": "study archotech structures",
+      "giverClass": "WorkGiver_StudyInteract",
+      "workType": "Research",
+      "verb": "study",
+      "gerund": "studying",
+      "priorityInType": 110,
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "TakeBeerOutOfFermentingBarrel": {
+      "defName": "TakeBeerOutOfFermentingBarrel",
+      "label": "take beer out of fermenting barrels",
+      "giverClass": "WorkGiver_TakeBeerOutOfFermentingBarrel",
+      "workType": "Hauling",
+      "verb": "take beer",
+      "gerund": "taking beer from",
+      "priorityInType": 20,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "TakePrisonerToBed": {
+      "defName": "TakePrisonerToBed",
+      "label": "take prisoners to bed",
+      "giverClass": "WorkGiver_Warden_TakeToBed",
+      "workType": "Warden",
+      "verb": "take to bed",
+      "gerund": "taking to bed",
+      "priorityInType": 90,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "TakeRoamingAnimalsToPen": {
+      "defName": "TakeRoamingAnimalsToPen",
+      "label": "rope roaming animals",
+      "giverClass": "WorkGiver_TakeRoamingAnimalsToPen",
+      "workType": "Handling",
+      "verb": "rope",
+      "gerund": "roping",
+      "priorityInType": 160,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "parentChain": [
+          "TakeToPen"
+        ]
+      }
+    },
+    "TakeToBedToOperate": {
+      "defName": "TakeToBedToOperate",
+      "label": "take patients to bed for operations",
+      "giverClass": "WorkGiver_TakeToBedToOperate",
+      "workType": "Doctor",
+      "priorityInType": 20,
+      "verb": "take to operate",
+      "gerund": "taking to operate",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "TakeToPen": {
+      "defName": "TakeToPen",
+      "label": "rope animals",
+      "giverClass": "WorkGiver_TakeToPen",
+      "workType": "Handling",
+      "verb": "rope",
+      "gerund": "roping",
+      "priorityInType": 130,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml",
+        "name": "TakeToPen"
+      }
+    },
+    "Tame": {
+      "defName": "Tame",
+      "label": "tame animals",
+      "giverClass": "WorkGiver_Tame",
+      "workType": "Handling",
+      "verb": "tame",
+      "gerund": "taming",
+      "priorityInType": 80,
+      "tagToGive": "Fieldwork",
+      "requiredCapacities": [
+        "Talking",
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Train": {
+      "defName": "Train",
+      "label": "train animals",
+      "giverClass": "WorkGiver_Train",
+      "workType": "Handling",
+      "verb": "train",
+      "gerund": "training",
+      "priorityInType": 70,
+      "requiredCapacities": [
+        "Talking",
+        "Manipulation"
+      ],
+      "prioritizeSustains": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "Uninstall": {
+      "defName": "Uninstall",
+      "label": "uninstall structures",
+      "giverClass": "WorkGiver_Uninstall",
+      "workType": "Construction",
+      "priorityInType": 110,
+      "verb": "uninstall",
+      "gerund": "uninstalling",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "UnloadCarriers": {
+      "defName": "UnloadCarriers",
+      "label": "unload carriers",
+      "giverClass": "WorkGiver_UnloadCarriers",
+      "workType": "Hauling",
+      "verb": "unload",
+      "gerund": "unloading",
+      "priorityInType": 130,
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "canBeDoneByMechs": true,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    },
+    "VisitSickPawn": {
+      "defName": "VisitSickPawn",
+      "label": "visit sick people",
+      "giverClass": "WorkGiver_VisitSickPawn",
+      "workType": "Doctor",
+      "priorityInType": 10,
+      "verb": "visit",
+      "gerund": "visiting",
+      "workTags": [
+        "Social"
+      ],
+      "canBeDoneByMechs": false,
+      "_meta": {
+        "defType": "WorkGiverDef",
+        "sourceFile": "Defs/WorkGiverDefs/WorkGivers.xml"
+      }
+    }
+  }
+}

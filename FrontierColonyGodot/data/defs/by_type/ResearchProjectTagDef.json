@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "def_type": "ResearchProjectTagDef",
+  "count": 5,
+  "defs": {
+    "ClassicStart": {
+      "defName": "ClassicStart",
+      "_meta": {
+        "defType": "ResearchProjectTagDef",
+        "sourceFile": "Defs/Misc/ResearchProjectTagDefs/ResearchProjectTagDefs.xml"
+      }
+    },
+    "ClassicStartTechprints": {
+      "defName": "ClassicStartTechprints",
+      "_meta": {
+        "defType": "ResearchProjectTagDef",
+        "sourceFile": "Defs/Misc/ResearchProjectTagDefs/ResearchProjectTagDefs.xml"
+      }
+    },
+    "ShipRelated": {
+      "defName": "ShipRelated",
+      "_meta": {
+        "defType": "ResearchProjectTagDef",
+        "sourceFile": "Defs/Misc/ResearchProjectTagDefs/ResearchProjectTagDefs.xml"
+      }
+    },
+    "TribalStart": {
+      "defName": "TribalStart",
+      "_meta": {
+        "defType": "ResearchProjectTagDef",
+        "sourceFile": "Defs/Misc/ResearchProjectTagDefs/ResearchProjectTagDefs.xml"
+      }
+    },
+    "TribalStartTechprints": {
+      "defName": "TribalStartTechprints",
+      "_meta": {
+        "defType": "ResearchProjectTagDef",
+        "sourceFile": "Defs/Misc/ResearchProjectTagDefs/ResearchProjectTagDefs.xml"
+      }
+    }
+  }
+}

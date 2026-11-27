@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "def_type": "StuffCategoryDef",
+  "count": 5,
+  "defs": {
+    "Fabric": {
+      "defName": "Fabric",
+      "label": "fabric",
+      "noun": "fabric",
+      "destroySoundSmall": "BuildingDestroyed_Soft_Small",
+      "destroySoundMedium": "BuildingDestroyed_Soft_Medium",
+      "_meta": {
+        "defType": "StuffCategoryDef",
+        "sourceFile": "Defs/Misc/StuffCategoryDefs/StuffCategories.xml"
+      }
+    },
+    "Leathery": {
+      "defName": "Leathery",
+      "label": "leathery",
+      "noun": "leather",
+      "destroySoundSmall": "BuildingDestroyed_Soft_Small",
+      "destroySoundMedium": "BuildingDestroyed_Soft_Medium",
+      "_meta": {
+        "defType": "StuffCategoryDef",
+        "sourceFile": "Defs/Misc/StuffCategoryDefs/StuffCategories.xml"
+      }
+    },
+    "Metallic": {
+      "defName": "Metallic",
+      "label": "metallic",
+      "noun": "metal",
+      "destroySoundSmall": "BuildingDestroyed_Metal_Small",
+      "destroySoundMedium": "BuildingDestroyed_Metal_Medium",
+      "destroySoundLarge": "BuildingDestroyed_Metal_Big",
+      "_meta": {
+        "defType": "StuffCategoryDef",
+        "sourceFile": "Defs/Misc/StuffCategoryDefs/StuffCategories.xml"
+      }
+    },
+    "Stony": {
+      "defName": "Stony",
+      "label": "stony",
+      "noun": "stone",
+      "destroySoundSmall": "BuildingDestroyed_Stone_Small",
+      "destroySoundMedium": "BuildingDestroyed_Stone_Medium",
+      "destroySoundLarge": "BuildingDestroyed_Stone_Big",
+      "_meta": {
+        "defType": "StuffCategoryDef",
+        "sourceFile": "Defs/Misc/StuffCategoryDefs/StuffCategories.xml"
+      }
+    },
+    "Woody": {
+      "defName": "Woody",
+      "label": "woody",
+      "noun": "wood",
+      "destroySoundSmall": "BuildingDestroyed_Wood_Small",
+      "destroySoundMedium": "BuildingDestroyed_Wood_Medium",
+      "destroySoundLarge": "BuildingDestroyed_Wood_Big",
+      "_meta": {
+        "defType": "StuffCategoryDef",
+        "sourceFile": "Defs/Misc/StuffCategoryDefs/StuffCategories.xml"
+      }
+    }
+  }
+}

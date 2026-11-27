@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "def_type": "ManeuverDef",
+  "count": 10,
+  "defs": {
+    "Bite": {
+      "defName": "Bite",
+      "requiredCapacity": "Bite",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "Bite",
+        "commonalityVsEdificeFactor": 0.01
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Bite_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Bite_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Bite_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Bite_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    },
+    "Demolish": {
+      "defName": "Demolish",
+      "requiredCapacity": "Demolish",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "Demolish",
+        "ai_IsBuildingDestroyer": true
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Smash_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Smash_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Smash_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Smash_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml",
+        "name": "Demolish"
+      }
+    },
+    "KickMaterialInEyes": {
+      "defName": "KickMaterialInEyes",
+      "requiredCapacity": "KickMaterialInEyes",
+      "verb": {
+        "verbClass": "Verb_MeleeApplyHediff",
+        "bodypartTagTarget": "SightSource",
+        "minIntelligence": "ToolUser",
+        "impactFleck": "SandInEyes",
+        "linkedBodyPartsGroup": "Feet"
+      },
+      "logEntryDef": "SandInEyes",
+      "combatLogRulesHit": "Maneuver_KickMaterialInEyes_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_KickMaterialInEyes_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_KickMaterialInEyes_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_KickMaterialInEyes_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    },
+    "Poke": {
+      "defName": "Poke",
+      "requiredCapacity": "Poke",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "Poke"
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Poke_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Poke_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Poke_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Poke_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    },
+    "Scratch": {
+      "defName": "Scratch",
+      "requiredCapacity": "Scratch",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "Scratch"
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Scratch_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Scratch_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Scratch_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Scratch_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    },
+    "ScratchToxic": {
+      "defName": "ScratchToxic",
+      "requiredCapacity": "ScratchToxic",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "ScratchToxic"
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Scratch_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Scratch_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Scratch_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Scratch_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    },
+    "Slash": {
+      "defName": "Slash",
+      "requiredCapacity": "Cut",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "Cut"
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Slash_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Slash_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Slash_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Slash_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    },
+    "Smash": {
+      "defName": "Smash",
+      "requiredCapacity": "Blunt",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "Blunt"
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Smash_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Smash_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Smash_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Smash_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    },
+    "Stab": {
+      "defName": "Stab",
+      "requiredCapacity": "Stab",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "Stab"
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Stab_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Stab_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Stab_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Stab_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    },
+    "ToxicBite": {
+      "defName": "ToxicBite",
+      "requiredCapacity": "ToxicBite",
+      "verb": {
+        "verbClass": "Verb_MeleeAttackDamage",
+        "meleeDamageDef": "ToxicBite"
+      },
+      "logEntryDef": "MeleeAttack",
+      "combatLogRulesHit": "Maneuver_Bite_MeleeHit",
+      "combatLogRulesDeflect": "Maneuver_Bite_MeleeDeflect",
+      "combatLogRulesMiss": "Maneuver_Bite_MeleeMiss",
+      "combatLogRulesDodge": "Maneuver_Bite_MeleeDodge",
+      "_meta": {
+        "defType": "ManeuverDef",
+        "sourceFile": "Defs/Maneuvers/Maneuvers.xml"
+      }
+    }
+  }
+}

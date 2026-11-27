@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "def_type": "SketchResolverDef",
+  "count": 12,
+  "defs": {
+    "AddColumns": {
+      "defName": "AddColumns",
+      "resolver": {
+        "_class": "SketchResolver_AddColumns"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "AddCornerThings": {
+      "defName": "AddCornerThings",
+      "resolver": {
+        "_class": "SketchResolver_AddCornerThings"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "AddInnerMonuments": {
+      "defName": "AddInnerMonuments",
+      "resolver": {
+        "_class": "SketchResolver_AddInnerMonuments"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "AddThingsCentral": {
+      "defName": "AddThingsCentral",
+      "resolver": {
+        "_class": "SketchResolver_AddThingsCentral"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "AddWallEdgeThings": {
+      "defName": "AddWallEdgeThings",
+      "resolver": {
+        "_class": "SketchResolver_AddWallEdgeThings"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "AssignRandomStuff": {
+      "defName": "AssignRandomStuff",
+      "resolver": {
+        "_class": "SketchResolver_AssignRandomStuff"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "DamageBuildings": {
+      "defName": "DamageBuildings",
+      "resolver": {
+        "_class": "SketchResolver_DamageBuildings"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "DamageBuildingsLight": {
+      "defName": "DamageBuildingsLight",
+      "resolver": {
+        "_class": "SketchResolver_DamageBuildingsLight"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "FloorFill": {
+      "defName": "FloorFill",
+      "resolver": {
+        "_class": "SketchResolver_FloorFill"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "Monument": {
+      "defName": "Monument",
+      "isRoot": true,
+      "resolver": {
+        "_class": "SketchResolver_Monument"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "MonumentRuin": {
+      "defName": "MonumentRuin",
+      "isRoot": true,
+      "resolver": {
+        "_class": "SketchResolver_MonumentRuin"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    },
+    "Symmetry": {
+      "defName": "Symmetry",
+      "resolver": {
+        "_class": "SketchResolver_Symmetry"
+      },
+      "_meta": {
+        "defType": "SketchResolverDef",
+        "sourceFile": "Defs/SketchResolverDefs/SketchResolvers.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "def_type": "ScenarioDef",
+  "count": 5,
+  "defs": {
+    "Crashlanded": {
+      "scenario": {
+        "playerFaction": {
+          "def": "PlayerFaction",
+          "factionDef": "PlayerColony"
+        },
+        "surfaceLayer": {
+          "def": "SurfaceLayerFixed",
+          "tag": "Surface",
+          "layer": "Surface",
+          "settingsDef": "Surface",
+          "hide": true,
+          "connections": null
+        },
+        "parts": [
+          {
+            "_class": "ScenPart_ConfigPage_ConfigureStartingPawns",
+            "def": "ConfigPage_ConfigureStartingPawns",
+            "pawnCount": 3,
+            "pawnChoiceCount": 8
+          },
+          {
+            "_class": "ScenPart_PlayerPawnsArriveMethod",
+            "def": "PlayerPawnsArriveMethod",
+            "method": "DropPods",
+            "visible": false
+          },
+          {
+            "_class": "ScenPart_ForcedHediff",
+            "def": "ForcedHediff",
+            "visible": false,
+            "context": "PlayerStarter",
+            "chance": 0.5,
+            "hediff": "CryptosleepSickness",
+            "hideOffMap": true,
+            "severityRange": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Silver",
+            "count": 800
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MealSurvivalPack",
+            "count": 50
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MedicineIndustrial",
+            "count": 30
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "ComponentIndustrial",
+            "count": 30
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Gun_BoltActionRifle"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Gun_Revolver"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MeleeWeapon_Knife",
+            "stuff": "Plasteel"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Apparel_FlakPants"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Apparel_FlakVest"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Apparel_AdvancedHelmet",
+            "stuff": "Plasteel"
+          },
+          {
+            "_class": "ScenPart_StartingAnimal",
+            "def": "StartingAnimal",
+            "count": 1,
+            "bondToRandomPlayerPawnChance": 1.0
+          },
+          {
+            "_class": "ScenPart_ScatterThingsNearPlayerStart",
+            "def": "ScatterThingsNearPlayerStart",
+            "thingDef": "Steel",
+            "count": 450
+          },
+          {
+            "_class": "ScenPart_ScatterThingsNearPlayerStart",
+            "def": "ScatterThingsNearPlayerStart",
+            "thingDef": "WoodLog",
+            "count": 300
+          },
+          {
+            "_class": "ScenPart_ScatterThingsAnywhere",
+            "def": "ScatterThingsAnywhere",
+            "thingDef": "ShipChunk",
+            "allowRoofed": false,
+            "count": 3
+          },
+          {
+            "_class": "ScenPart_ScatterThingsAnywhere",
+            "def": "ScatterThingsAnywhere",
+            "thingDef": "Steel",
+            "count": 720
+          },
+          {
+            "_class": "ScenPart_ScatterThingsAnywhere",
+            "def": "ScatterThingsAnywhere",
+            "thingDef": "MealSurvivalPack",
+            "count": 7
+          },
+          {
+            "_class": "ScenPart_GameStartDialog",
+            "def": "GameStartDialog",
+            "textKey": "GameStartDialog",
+            "closeSound": "GameStartSting"
+          }
+        ],
+        "summary": "Three crashlanded survivors - the classic RimWorld experience."
+      },
+      "defName": "Crashlanded",
+      "label": "Crashlanded",
+      "description": "The three of you awake in your cryptosleep sarcophagi to the sound of sirens and ripping metal. You barely get to the escape pods before the ship is torn apart. Some time later, you land on this unknown rimworld.",
+      "_meta": {
+        "defType": "ScenarioDef",
+        "sourceFile": "Defs/Scenarios/Scenarios_Classic.xml",
+        "name": "Crashlanded",
+        "parentChain": [
+          "ScenarioBase"
+        ]
+      }
+    },
+    "LostTribe": {
+      "scenario": {
+        "playerFaction": {
+          "def": "PlayerFaction",
+          "factionDef": "PlayerTribe"
+        },
+        "surfaceLayer": {
+          "def": "SurfaceLayerFixed",
+          "tag": "Surface",
+          "layer": "Surface",
+          "settingsDef": "Surface",
+          "hide": true,
+          "connections": null
+        },
+        "parts": [
+          {
+            "_class": "ScenPart_ConfigPage_ConfigureStartingPawns",
+            "def": "ConfigPage_ConfigureStartingPawns",
+            "pawnCount": 5,
+            "pawnChoiceCount": 8
+          },
+          {
+            "_class": "ScenPart_PlayerPawnsArriveMethod",
+            "def": "PlayerPawnsArriveMethod",
+            "method": "Standing"
+          },
+          {
+            "_class": "ScenPart_ForcedHediff",
+            "def": "ForcedHediff",
+            "visible": false,
+            "context": "PlayerStarter",
+            "chance": 0.5,
+            "hediff": "Malnutrition",
+            "severityRange": {
+              "min": 0.2,
+              "max": 0.4
+            }
+          },
+          {
+            "_class": "ScenPart_SetNeedLevel",
+            "def": "SetNeedLevel",
+            "visible": false,
+            "context": "PlayerStarter",
+            "chance": 1.0,
+            "need": "Food",
+            "levelRange": {
+              "min": 0,
+              "max": 0.1
+            }
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Silver",
+            "count": 200
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Pemmican",
+            "count": 400
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MedicineHerbal",
+            "count": 20
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MeleeWeapon_Club",
+            "stuff": "WoodLog"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MeleeWeapon_Ikwa",
+            "stuff": "Steel"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MeleeWeapon_Knife",
+            "stuff": "Jade"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Bow_Short",
+            "count": 2
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Pila"
+          },
+          {
+            "_class": "ScenPart_StartingAnimal",
+            "def": "StartingAnimal",
+            "count": 3,
+            "bondToRandomPlayerPawnChance": 1.0
+          },
+          {
+            "_class": "ScenPart_ScatterThingsNearPlayerStart",
+            "def": "ScatterThingsNearPlayerStart",
+            "thingDef": "WoodLog",
+            "count": 500
+          },
+          {
+            "_class": "ScenPart_GameStartDialog",
+            "def": "GameStartDialog",
+            "text": "The gods were very angry. The blood machines came at night. They swept through your village, cutting and burning your people with their blades and devil-fire.\\n\\nOnly a few of you escaped.\\n\\nNow, after a harrowing journey, with no friends to turn to, you must build a new home in the wilderness - like your ancestors did.",
+            "closeSound": "GameStartSting"
+          }
+        ],
+        "summary": "Five lost tribespeople attempt to rebuild. Difficult."
+      },
+      "defName": "LostTribe",
+      "label": "Lost Tribe",
+      "description": "Your tribe was destroyed by the great blood machines sent by the gods. Five of you managed to escape. Now, it's time to build up a new home.\\n\\nNote: Since you'll start poor and lack technology, this is a difficult scenario.",
+      "_meta": {
+        "defType": "ScenarioDef",
+        "sourceFile": "Defs/Scenarios/Scenarios_Classic.xml",
+        "parentChain": [
+          "ScenarioBase"
+        ]
+      }
+    },
+    "NakedBrutality": {
+      "scenario": {
+        "playerFaction": {
+          "def": "PlayerFaction",
+          "factionDef": "PlayerColony"
+        },
+        "surfaceLayer": {
+          "def": "SurfaceLayerFixed",
+          "tag": "Surface",
+          "layer": "Surface",
+          "settingsDef": "Surface",
+          "hide": true,
+          "connections": null
+        },
+        "parts": [
+          {
+            "_class": "ScenPart_ConfigPage_ConfigureStartingPawns",
+            "def": "ConfigPage_ConfigureStartingPawns",
+            "pawnCount": 1,
+            "pawnChoiceCount": 8
+          },
+          {
+            "_class": "ScenPart_PlayerPawnsArriveMethod",
+            "def": "PlayerPawnsArriveMethod",
+            "visible": false,
+            "method": "DropPods"
+          },
+          {
+            "_class": "ScenPart_Naked",
+            "def": "Naked",
+            "context": "PlayerStarter"
+          },
+          {
+            "_class": "ScenPart_NoPossessions",
+            "def": "NoPossessions"
+          },
+          {
+            "_class": "ScenPart_GameStartDialog",
+            "def": "GameStartDialog",
+            "text": "It was supposed to be a minor surgery. Just an hour under anesthetic. You felt totally safe.\\n\\nNow you've awoken inside a drop pod punching through the atmosphere of a distant rimworld.\\n\\nAside from a slick of mysterious goo all over your body, you are totally naked. With no preparation, no supplies, and no tools, can you survive?",
+            "closeSound": "GameStartSting"
+          }
+        ],
+        "summary": "Naked, alone, and utterly unprepared. Can you survive? Extremely difficult and unfair."
+      },
+      "defName": "NakedBrutality",
+      "label": "Naked Brutality",
+      "description": "You went under anesthetic for a minor surgery. Now you've awoken in a drop pod crashing into a distant planet. You're naked, alone, and totally unprepared. Can you survive?\\n\\nWarning: There is nothing fair about this scenario - it is extremely difficult and death can happen for any reason.",
+      "_meta": {
+        "defType": "ScenarioDef",
+        "sourceFile": "Defs/Scenarios/Scenarios_Classic.xml",
+        "parentChain": [
+          "ScenarioBase"
+        ]
+      }
+    },
+    "TheRichExplorer": {
+      "scenario": {
+        "playerFaction": {
+          "def": "PlayerFaction",
+          "factionDef": "PlayerColony"
+        },
+        "surfaceLayer": {
+          "def": "SurfaceLayerFixed",
+          "tag": "Surface",
+          "layer": "Surface",
+          "settingsDef": "Surface",
+          "hide": true,
+          "connections": null
+        },
+        "parts": [
+          {
+            "_class": "ScenPart_ConfigPage_ConfigureStartingPawns",
+            "def": "ConfigPage_ConfigureStartingPawns",
+            "pawnCount": 1,
+            "pawnChoiceCount": 8
+          },
+          {
+            "_class": "ScenPart_PlayerPawnsArriveMethod",
+            "def": "PlayerPawnsArriveMethod",
+            "visible": false,
+            "method": "DropPods"
+          },
+          {
+            "_class": "ScenPart_StartingResearch",
+            "def": "StartingResearch",
+            "project": "GunTurrets"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Silver",
+            "count": 2000
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Gold",
+            "count": 30
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MealSurvivalPack",
+            "count": 40
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MedicineUltratech",
+            "count": 30
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "ComponentIndustrial",
+            "count": 30
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Gun_ChargeRifle"
+          },
+          {
+            "_class": "ScenPart_StartingAnimal",
+            "def": "StartingAnimal",
+            "count": 1,
+            "bondToRandomPlayerPawnChance": 1.0
+          },
+          {
+            "_class": "ScenPart_ScatterThingsNearPlayerStart",
+            "def": "ScatterThingsNearPlayerStart",
+            "thingDef": "Steel",
+            "count": 450
+          },
+          {
+            "_class": "ScenPart_ScatterThingsNearPlayerStart",
+            "def": "ScatterThingsNearPlayerStart",
+            "thingDef": "WoodLog",
+            "count": 300
+          },
+          {
+            "_class": "ScenPart_GameStartDialog",
+            "def": "GameStartDialog",
+            "text": "The neurosimulations, holo-games, and free-orgies were never enough for you. You wanted more - the grit and consequence of real life, like they talk about in the history books. You wanted to know what real challenge and consequence feel like.\\n\\nNow, after a journey of decades in cryptosleep, you're landing on this unknown rimworld. Real consequences await you.",
+            "closeSound": "GameStartSting"
+          }
+        ],
+        "summary": "One rich explorer out to experience the universe. Extra difficult."
+      },
+      "defName": "TheRichExplorer",
+      "label": "The Rich Explorer",
+      "description": "People called you crazy for leaving your glitterworld home, but you always yearned to explore the stars - outside the neurosimulator. Now you're at the end of your long journey in cryptosleep, landing on an unknown rimworld to see what it's like.\\n\\nNote: Since your starting character will lack some skills, this is an especially difficult scenario in the early game.",
+      "_meta": {
+        "defType": "ScenarioDef",
+        "sourceFile": "Defs/Scenarios/Scenarios_Classic.xml",
+        "parentChain": [
+          "ScenarioBase"
+        ]
+      }
+    },
+    "Tutorial": {
+      "scenario": {
+        "playerFaction": {
+          "def": "PlayerFaction",
+          "factionDef": "PlayerColony"
+        },
+        "surfaceLayer": {
+          "def": "SurfaceLayerFixed",
+          "tag": "Surface",
+          "layer": "Surface",
+          "settingsDef": "Surface",
+          "hide": true,
+          "connections": null
+        },
+        "parts": [
+          {
+            "_class": "ScenPart_ConfigPage_ConfigureStartingPawns",
+            "def": "ConfigPage_ConfigureStartingPawns",
+            "pawnCount": 3,
+            "pawnChoiceCount": 8
+          },
+          {
+            "_class": "ScenPart_PlayerPawnsArriveMethod",
+            "def": "PlayerPawnsArriveMethod",
+            "method": "DropPods",
+            "visible": false
+          },
+          {
+            "_class": "ScenPart_ForcedHediff",
+            "def": "ForcedHediff",
+            "visible": false,
+            "context": "PlayerStarter",
+            "chance": 0.5,
+            "hediff": "CryptosleepSickness",
+            "hideOffMap": true,
+            "severityRange": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Silver",
+            "count": 800
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MealSurvivalPack",
+            "count": 50
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MedicineIndustrial",
+            "count": 30
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "ComponentIndustrial",
+            "count": 30
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Gun_BoltActionRifle"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Gun_Revolver"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "MeleeWeapon_Knife",
+            "stuff": "Plasteel"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Apparel_FlakPants"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Apparel_FlakVest"
+          },
+          {
+            "_class": "ScenPart_StartingThing_Defined",
+            "def": "StartingThing_Defined",
+            "thingDef": "Apparel_AdvancedHelmet",
+            "stuff": "Plasteel"
+          },
+          {
+            "_class": "ScenPart_StartingAnimal",
+            "def": "StartingAnimal",
+            "count": 1,
+            "bondToRandomPlayerPawnChance": 1.0
+          },
+          {
+            "_class": "ScenPart_ScatterThingsNearPlayerStart",
+            "def": "ScatterThingsNearPlayerStart",
+            "thingDef": "Steel",
+            "count": 450
+          },
+          {
+            "_class": "ScenPart_ScatterThingsNearPlayerStart",
+            "def": "ScatterThingsNearPlayerStart",
+            "thingDef": "WoodLog",
+            "count": 300
+          },
+          {
+            "_class": "ScenPart_ScatterThingsAnywhere",
+            "def": "ScatterThingsAnywhere",
+            "thingDef": "ShipChunk",
+            "allowRoofed": false,
+            "count": 3
+          },
+          {
+            "_class": "ScenPart_ScatterThingsAnywhere",
+            "def": "ScatterThingsAnywhere",
+            "thingDef": "Steel",
+            "count": 720
+          },
+          {
+            "_class": "ScenPart_ScatterThingsAnywhere",
+            "def": "ScatterThingsAnywhere",
+            "thingDef": "MealSurvivalPack",
+            "count": 7
+          },
+          {
+            "_class": "ScenPart_GameStartDialog",
+            "def": "GameStartDialog",
+            "textKey": "GameStartDialog",
+            "closeSound": "GameStartSting"
+          },
+          {
+            "_class": "ScenPart_ScatterThingsNearPlayerStart",
+            "def": "ScatterThingsAnywhere",
+            "thingDef": "Cloth",
+            "count": 300
+          }
+        ],
+        "summary": "Three crashlanded survivors - the classic RimWorld experience.",
+        "showInUI": false
+      },
+      "defName": "Tutorial",
+      "label": "tutorial",
+      "description": "The three of you awake in your cryptosleep sarcophagi to the sound of sirens and ripping metal. You barely get to the escape pods before the ship is torn apart. Some time later, you land on this unknown rimworld.",
+      "_meta": {
+        "defType": "ScenarioDef",
+        "sourceFile": "Defs/Scenarios/Scenarios_Classic.xml",
+        "parentChain": [
+          "ScenarioBase",
+          "Crashlanded"
+        ]
+      }
+    }
+  }
+}

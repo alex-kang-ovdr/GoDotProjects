@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "def_type": "TattooDef",
+  "count": 2,
+  "defs": {
+    "NoTattoo_Body": {
+      "defName": "NoTattoo_Body",
+      "label": "none",
+      "texPath": "Things/Mote/Transparent",
+      "iconPath": "Things/Mote/Transparent",
+      "tattooType": "Body",
+      "category": "Minimal",
+      "noGraphic": true,
+      "styleTags": [
+        "NoTattoo"
+      ],
+      "_meta": {
+        "defType": "TattooDef",
+        "sourceFile": "Defs/TattooDefs/TattooDefs.xml"
+      }
+    },
+    "NoTattoo_Face": {
+      "defName": "NoTattoo_Face",
+      "label": "none",
+      "texPath": "Things/Mote/Transparent",
+      "iconPath": "Things/Mote/Transparent",
+      "tattooType": "Face",
+      "category": "Minimal",
+      "noGraphic": true,
+      "styleTags": [
+        "NoTattoo"
+      ],
+      "_meta": {
+        "defType": "TattooDef",
+        "sourceFile": "Defs/TattooDefs/TattooDefs.xml"
+      }
+    }
+  }
+}

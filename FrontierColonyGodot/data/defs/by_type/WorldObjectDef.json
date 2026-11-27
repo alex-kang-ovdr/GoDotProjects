@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "def_type": "WorldObjectDef",
+  "count": 15,
+  "defs": {
+    "AbandonedCamp": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "AbandonedCamp",
+      "label": "abandoned camp",
+      "description": "An abandoned camp.",
+      "texture": "World/WorldObjects/AbandonedCamp",
+      "canHaveMap": false,
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_Timeout"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "AbandonedSettlement": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "AbandonedSettlement",
+      "label": "abandoned settlement",
+      "description": "An abandoned settlement.",
+      "texture": "World/WorldObjects/TribalSettlement",
+      "worldObjectClass": "AbandonedSettlement",
+      "canHaveMap": false,
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "Ambush": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "Ambush",
+      "label": "ambush",
+      "description": "An ongoing ambush battle.",
+      "worldObjectClass": "CaravansBattlefield",
+      "texture": "World/WorldObjects/Ambush",
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/Ambush",
+      "expandingIconPriority": 80,
+      "expandMore": true,
+      "blockExitGridUntilBattleIsWon": true,
+      "isTempIncidentMapOwner": true,
+      "IncidentTargetTags": [
+        "Map_TempIncident"
+      ],
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_FormCaravan"
+        },
+        {
+          "_class": "WorldObjectCompProperties_TimedDetectionRaids"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/Storyteller/Incidents_Caravan_All.xml",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "AttackedNonPlayerCaravan": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "AttackedNonPlayerCaravan",
+      "label": "attacked caravan",
+      "description": "A caravan under attack.",
+      "worldObjectClass": "CaravansBattlefield",
+      "texture": "World/WorldObjects/Ambush",
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/Ambush",
+      "expandingIconPriority": 80,
+      "expandMore": true,
+      "isTempIncidentMapOwner": true,
+      "IncidentTargetTags": [
+        "Map_TempIncident"
+      ],
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_FormCaravan"
+        },
+        {
+          "_class": "WorldObjectCompProperties_TimedDetectionRaids"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "Camp": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "Camp",
+      "label": "camp",
+      "worldObjectClass": "Camp",
+      "description": "A caravan has set up camp here temporarily.",
+      "texture": "World/WorldObjects/Camp",
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/Camp",
+      "expandingIconPriority": 80,
+      "expandMore": true,
+      "isTempIncidentMapOwner": true,
+      "overrideMapSize": [
+        200,
+        1,
+        200
+      ],
+      "IncidentTargetTags": [
+        "Map_TempIncident"
+      ],
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_FormCaravan"
+        },
+        {
+          "_class": "WorldObjectCompProperties_TimedDetectionRaids"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "Caravan": {
+      "defName": "Caravan",
+      "label": "caravan",
+      "description": "A group of traveling people.",
+      "worldObjectClass": "Caravan",
+      "texture": "World/WorldObjects/Caravan",
+      "useDynamicDrawer": true,
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/Caravan",
+      "expandingIconPriority": 100,
+      "expandMore": true,
+      "allowCaravanIncidentsWhichGenerateMap": true,
+      "IncidentTargetTags": [
+        "Caravan"
+      ],
+      "inspectorTabs": [
+        "WITab_Caravan_Health",
+        "WITab_Caravan_Needs",
+        "WITab_Caravan_Gear",
+        "WITab_Caravan_Social",
+        "WITab_Caravan_Items",
+        "WITab_Caravan_Feeding"
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml"
+      }
+    },
+    "Debug_Arena": {
+      "defName": "Debug_Arena",
+      "label": "debug arena",
+      "worldObjectClass": "MapParent",
+      "texture": "World/WorldObjects/Ambush",
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_DebugArena"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects_Debug.xml"
+      }
+    },
+    "DestroyedSettlement": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "DestroyedSettlement",
+      "label": "destroyed settlement",
+      "description": "A destroyed settlement.",
+      "worldObjectClass": "DestroyedSettlement",
+      "texture": "World/WorldObjects/TribalSettlement",
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/DestroyedSettlement",
+      "expandingIconPriority": 20,
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_FormCaravan"
+        },
+        {
+          "_class": "WorldObjectCompProperties_TimedDetectionRaids"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "EscapeShip": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "EscapeShip",
+      "label": "landed ship",
+      "description": "The location of a hidden ship which can help you escape the planet.",
+      "worldObjectClass": "EscapeShip",
+      "texture": "World/WorldObjects/JourneyDestination",
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/JourneyDestination",
+      "expandingIconPriority": 50,
+      "expandMore": true,
+      "IncidentTargetTags": [
+        "Map_PlayerHome"
+      ],
+      "mapGenerator": "EscapeShip",
+      "canBePlayerHome": true,
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_Abandon"
+        },
+        {
+          "_class": "WorldObjectCompProperties_EscapeShip"
+        },
+        {
+          "_class": "WorldObjectCompProperties_FormCaravan"
+        },
+        {
+          "_class": "WorldObjectCompProperties_EnterCooldown"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "PeaceTalks": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "PeaceTalks",
+      "label": "peace talks",
+      "description": "A site designated for peace talks.",
+      "worldObjectClass": "PeaceTalks",
+      "texture": "World/WorldObjects/PeaceTalks",
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/PeaceTalks",
+      "expandingIconPriority": 70,
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_Timeout"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "PocketMap": {
+      "defName": "PocketMap",
+      "label": "pocket map",
+      "worldObjectClass": "PocketMapParent",
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml"
+      }
+    },
+    "RoutePlannerWaypoint": {
+      "defName": "RoutePlannerWaypoint",
+      "label": "waypoint",
+      "description": "A temporary waypoint.",
+      "worldObjectClass": "RoutePlannerWaypoint",
+      "texture": "World/WorldObjects/RoutePlannerWaypoint",
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/RoutePlannerWaypoint",
+      "expandingIconPriority": 1000,
+      "allowCaravanIncidentsWhichGenerateMap": true,
+      "saved": false,
+      "drawAltitudeOffset": 0.01,
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml"
+      }
+    },
+    "Settlement": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "Settlement",
+      "label": "settlement",
+      "description": "A base of one of the factions.",
+      "worldObjectClass": "Settlement",
+      "fullyExpandedInSpace": true,
+      "expandingIcon": true,
+      "expandingIconPriority": 10,
+      "canBePlayerHome": true,
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_Abandon"
+        },
+        {
+          "_class": "WorldObjectCompProperties_TradeRequest"
+        },
+        {
+          "_class": "WorldObjectCompProperties_FormCaravan"
+        },
+        {
+          "_class": "WorldObjectCompProperties_TimedDetectionRaids"
+        },
+        {
+          "_class": "WorldObjectCompProperties_EnterCooldown"
+        }
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "name": "Settlement",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "Site": {
+      "inspectorTabs": [
+        "WITab_Terrain",
+        "WITab_Planet",
+        "WITab_Orbit"
+      ],
+      "defName": "Site",
+      "label": "site",
+      "worldObjectClass": "Site",
+      "expandingIcon": true,
+      "expandingIconPriority": 70,
+      "comps": [
+        {
+          "_class": "WorldObjectCompProperties_Timeout"
+        },
+        {
+          "_class": "WorldObjectCompProperties_DefeatAllEnemiesQuest"
+        },
+        {
+          "_class": "WorldObjectCompProperties_ItemStashContents"
+        },
+        {
+          "_class": "WorldObjectCompProperties_DownedRefugee"
+        },
+        {
+          "_class": "WorldObjectCompProperties_PrisonerWillingToJoin"
+        },
+        {
+          "_class": "WorldObjectCompProperties_FormCaravan"
+        },
+        {
+          "_class": "WorldObjectCompProperties_TimedDetectionRaids"
+        },
+        {
+          "_class": "WorldObjectCompProperties_EnterCooldown"
+        },
+        {
+          "_class": "WorldObjectCompProperties_TimedMakeFactionHostile"
+        }
+      ],
+      "IncidentTargetTags": [
+        "Map_Misc"
+      ],
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml",
+        "name": "Site",
+        "parentChain": [
+          "StaticWorldObjectBase"
+        ]
+      }
+    },
+    "TravellingTransporters": {
+      "defName": "TravellingTransporters",
+      "label": "transport pods",
+      "description": "Transport pods in flight.",
+      "worldObjectClass": "TravellingTransporters",
+      "texture": "World/WorldObjects/TravelingTransportPods",
+      "useDynamicDrawer": true,
+      "expandingIcon": true,
+      "expandingIconTexture": "World/WorldObjects/Expanding/TravelingTransportPods",
+      "expandingIconPriority": 60,
+      "expandMore": true,
+      "allowCaravanIncidentsWhichGenerateMap": true,
+      "fullyExpandedInSpace": true,
+      "validLaunchTarget": false,
+      "_meta": {
+        "defType": "WorldObjectDef",
+        "sourceFile": "Defs/WorldObjectDefs/WorldObjects.xml"
+      }
+    }
+  }
+}

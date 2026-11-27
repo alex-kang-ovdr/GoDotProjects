@@ -1,0 +1,1686 @@
+{
+  "schema_version": 1,
+  "def_type": "DutyDef",
+  "count": 54,
+  "defs": {
+    "ArriveToCell": {
+      "defName": "ArriveToCell",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_GotoTravelDestination",
+            "exactCell": true,
+            "locomotionUrgency": "Jog",
+            "ritualTagOnArrival": "Arrived"
+          },
+          {
+            "_class": "JobGiver_Idle",
+            "ticks": 60
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Rituals.xml"
+      }
+    },
+    "AssaultColony": {
+      "defName": "AssaultColony",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Abilities_Aggressive"
+          },
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 65,
+            "targetKeepRadius": 72
+          },
+          {
+            "_class": "JobGiver_AITrashColonyClose"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant"
+          },
+          {
+            "_class": "JobGiver_AIGotoNearestHostile"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant",
+            "attackAllInert": true
+          },
+          {
+            "_class": "JobGiver_AISapper",
+            "canMineNonMineables": false
+          }
+        ]
+      },
+      "constantThinkNode": {
+        "_class": "ThinkNode_ConditionalCanPickupOpportunisticWeapon",
+        "subNodes": [
+          {
+            "_class": "JobGiver_PickUpOpportunisticWeapon"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "AssaultThing": {
+      "defName": "AssaultThing",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Abilities_Aggressive"
+          },
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 20,
+            "targetKeepRadius": 23
+          },
+          {
+            "_class": "JobGiver_AITrashDutyFocus"
+          },
+          {
+            "_class": "JobGiver_AISapper"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "BestowingCeremony_MoveInPlace": {
+      "defName": "BestowingCeremony_MoveInPlace",
+      "socialModeMax": "Off",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_GotoTravelDestination",
+            "exactCell": true,
+            "locomotionUrgency": "Jog"
+          },
+          {
+            "_class": "ThinkNode_ConditionalAtDutyLocation",
+            "subNodes": [
+              {
+                "_class": "JobGiver_Idle",
+                "ticks": 60
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Gatherings.xml"
+      }
+    },
+    "Breaching": {
+      "defName": "Breaching",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug"
+          },
+          {
+            "_class": "ThinkNode_HarmedRecently",
+            "thresholdTicks": 600,
+            "subNodes": [
+              {
+                "_class": "JobGiver_AIFightEnemies",
+                "targetAcquireRadius": 65,
+                "targetKeepRadius": 72,
+                "needLOSToAcquireNonPawnTargets": true
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 12,
+            "targetKeepRadius": 15,
+            "needLOSToAcquireNonPawnTargets": true
+          },
+          {
+            "_class": "JobGiver_AIBreaching"
+          },
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 65,
+            "targetKeepRadius": 72
+          },
+          {
+            "_class": "JobGiver_WanderNearBreacher",
+            "wanderRadius": 5,
+            "expiryInterval": 120
+          },
+          {
+            "_class": "JobGiver_AITrashColonyClose"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant"
+          },
+          {
+            "_class": "JobGiver_AIGotoNearestHostile"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant",
+            "attackAllInert": true
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "Build": {
+      "defName": "Build",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_FightFiresNearPoint",
+            "maxDistFromPoint": 25
+          },
+          {
+            "_class": "ThinkNode_ForbidOutsideFlagRadius",
+            "maxDistToSquadFlag": 16,
+            "subNodes": [
+              {
+                "_class": "JobGiver_Work"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_AIDefendPoint",
+            "targetAcquireRadius": 35,
+            "targetKeepRadius": 40
+          },
+          {
+            "_class": "ThinkNode_ForbidOutsideFlagRadius",
+            "maxDistToSquadFlag": 16,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "SatisfyBasicNeedsAndWork"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_ManTurretsNearPoint",
+            "maxDistFromPoint": 25
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 8,
+            "locomotionUrgencyOutsideRadius": "Sprint"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "Defend": {
+      "defName": "Defend",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug",
+            "onlyIfInDanger": true
+          },
+          {
+            "_class": "JobGiver_AIDefendPoint",
+            "targetAcquireRadius": 65,
+            "targetKeepRadius": 72
+          },
+          {
+            "_class": "ThinkNode_ForbidOutsideFlagRadius",
+            "maxDistToSquadFlag": 16,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "SatisfyBasicNeedsAndWork"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 8,
+            "locomotionUrgencyOutsideRadius": "Sprint"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "DefendAndExpandHive": {
+      "defName": "DefendAndExpandHive",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_HiveDefense",
+            "needLOSToAcquireNonPawnTargets": true,
+            "targetAcquireRadius": 30,
+            "chaseTarget": false
+          },
+          {
+            "_class": "ThinkNode_ChancePerHour_Constant",
+            "mtbHours": 2.5,
+            "subNodes": [
+              {
+                "_class": "JobGiver_MaintainHives"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_MaintainHives",
+            "onlyIfDamagingState": true
+          },
+          {
+            "_class": "ThinkNode_ConditionalBodySize",
+            "min": 0.7,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalHiveCanReproduce",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ChancePerHour_InsectDigChance",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_MineRandom"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Tagger",
+            "tagToGive": "SatisfyingNeeds",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood"
+                  },
+                  {
+                    "_class": "JobGiver_GetRest"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderHive",
+            "maxDanger": "Deadly"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "DefendBase": {
+      "defName": "DefendBase",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug",
+            "onlyIfInDanger": true
+          },
+          {
+            "_class": "JobGiver_AIDefendPoint",
+            "targetAcquireRadius": 25,
+            "targetKeepRadius": 30,
+            "needLOSToAcquireNonPawnTargets": true
+          },
+          {
+            "_class": "ThinkNode_ForbidOutsideFlagRadius",
+            "maxDistToSquadFlag": 16,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "SatisfyBasicNeeds"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_SeekSafeTemperature"
+          },
+          {
+            "_class": "ThinkNode_ConditionalCloseToDutyTarget",
+            "maxDistToDutyTarget": 12,
+            "subNodes": [
+              {
+                "_class": "JobGiver_WanderAnywhere",
+                "wanderRadius": 12
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "locomotionUrgencyOutsideRadius": "Sprint"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_NonPlayerHome.xml"
+      }
+    },
+    "DefendHiveAggressively": {
+      "defName": "DefendHiveAggressively",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_HiveDefense",
+            "needLOSToAcquireNonPawnTargets": true,
+            "targetAcquireRadius": 50,
+            "chaseTarget": false
+          },
+          {
+            "_class": "JobGiver_WanderHive",
+            "maxDanger": "Deadly"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "DeliverPawnToCell": {
+      "defName": "DeliverPawnToCell",
+      "hook": "HighPriority",
+      "socialModeMax": "Off",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_DeliverPawnToCell",
+            "exactCell": true,
+            "locomotionUrgency": "Jog"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Rituals.xml"
+      }
+    },
+    "EnterTransporter": {
+      "defName": "EnterTransporter",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_EnterTransporter"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "EnterTransporterAndDefendSelf": {
+      "defName": "EnterTransporterAndDefendSelf",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_AIDefendSelf",
+            "targetAcquireRadius": 35,
+            "targetKeepRadius": 40
+          },
+          {
+            "_class": "JobGiver_EnterTransporter"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "Escort": {
+      "defName": "Escort",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug",
+            "onlyIfInDanger": true
+          },
+          {
+            "_class": "JobGiver_AIDefendEscortee",
+            "targetAcquireRadius": 65,
+            "targetKeepRadius": 72
+          },
+          {
+            "_class": "JobGiver_AIFollowEscortee"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 8
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "ExitMapBest": {
+      "defName": "ExitMapBest",
+      "thinkNode": {
+        "_class": "JobGiver_ExitMapBest",
+        "defaultLocomotion": "Walk",
+        "canFlyOutOfMap": false
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "ExitMapBestAndDefendSelf": {
+      "defName": "ExitMapBestAndDefendSelf",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_AIDefendSelf",
+            "targetAcquireRadius": 35,
+            "targetKeepRadius": 40
+          },
+          {
+            "_class": "JobGiver_ExitMapBest",
+            "defaultLocomotion": "Walk",
+            "jobMaxDuration": 120,
+            "canFlyOutOfMap": false
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "ExitMapNearDutyTarget": {
+      "defName": "ExitMapNearDutyTarget",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_ExitMapNearDutyTarget",
+            "defaultLocomotion": "Walk",
+            "canFlyOutOfMap": false
+          },
+          {
+            "_class": "JobGiver_ExitMapBest",
+            "defaultLocomotion": "Walk",
+            "canFlyOutOfMap": false
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "ExitMapRandom": {
+      "defName": "ExitMapRandom",
+      "thinkNode": {
+        "_class": "JobGiver_ExitMapRandom",
+        "defaultLocomotion": "Walk",
+        "canFlyOutOfMap": false
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "Follow": {
+      "defName": "Follow",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_AIFollowEscortee"
+          },
+          {
+            "_class": "ThinkNode_ForbidOutsideFlagRadius",
+            "maxDistToSquadFlag": 16,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "SatisfyBasicNeedsAndWork"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 5
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "GiveSpeech": {
+      "defName": "GiveSpeech",
+      "hook": "HighPriority",
+      "socialModeMax": "Off",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_GotoTravelDestination",
+            "exactCell": true,
+            "locomotionUrgency": "Jog",
+            "ritualTagOnArrival": "Arrived"
+          },
+          {
+            "_class": "ThinkNode_ConditionalAtDutyLocation",
+            "subNodes": [
+              {
+                "_class": "JobGiver_GiveSpeech",
+                "soundDefMale": "Speech_Throne_Male",
+                "soundDefFemale": "Speech_Throne_Female"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Gatherings.xml"
+      }
+    },
+    "GoToBed": {
+      "defName": "GoToBed",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalInBed",
+            "subNodes": [
+              {
+                "_class": "JobGiver_KeepLyingDown",
+                "useBed": true
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalDowned",
+            "subNodes": [
+              {
+                "_class": "JobGiver_KeepLyingDown",
+                "useBed": true
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_GotoTravelDestination",
+            "exactCell": true,
+            "jobDef": "LayDown",
+            "destinationFocusIndex": 3,
+            "locomotionUrgency": "Jog",
+            "ritualTagOnArrival": "Arrived"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Rituals.xml"
+      }
+    },
+    "HuntDownColonists": {
+      "defName": "HuntDownColonists",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Abilities_Aggressive"
+          },
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 65,
+            "targetKeepRadius": 72,
+            "needLOSToAcquireNonPawnTargets": true
+          },
+          {
+            "_class": "JobGiver_AITrashColonyClose"
+          },
+          {
+            "_class": "JobGiver_AIGotoNearestHostile"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant",
+            "attackAllInert": true
+          },
+          {
+            "_class": "JobGiver_AISapper",
+            "canMineNonMineables": false
+          }
+        ]
+      },
+      "constantThinkNode": {
+        "_class": "ThinkNode_ConditionalCanPickupOpportunisticWeapon",
+        "subNodes": [
+          {
+            "_class": "JobGiver_PickUpOpportunisticWeapon"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "HuntEnemiesIndividual": {
+      "defName": "HuntEnemiesIndividual",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug"
+          },
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 65,
+            "targetKeepRadius": 72
+          },
+          {
+            "_class": "JobGiver_AITrashColonyClose"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant"
+          },
+          {
+            "_class": "JobGiver_AIGotoNearestHostile"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "Idle": {
+      "defName": "Idle",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_Idle"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "IdleNoInteraction": {
+      "defName": "IdleNoInteraction",
+      "socialModeMax": "Off",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_Idle"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "Kidnap": {
+      "defName": "Kidnap",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_Kidnap"
+          },
+          {
+            "_class": "JobGiver_ExitMapBest",
+            "defaultLocomotion": "Jog",
+            "jobMaxDuration": 200,
+            "forceCanDigIfCantReachMapEdge": true
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "LayDownAwake": {
+      "defName": "LayDownAwake",
+      "hook": "HighPriority",
+      "socialModeMax": "Off",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_LayDownAwake"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "LoadAndEnterPortal": {
+      "defName": "LoadAndEnterPortal",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "JobGiver_HaulToPortal"
+          },
+          {
+            "_class": "JobGiver_UnloadYourInventory"
+          },
+          {
+            "_class": "JobGiver_EnterPortal"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "LoadAndEnterTransporters": {
+      "defName": "LoadAndEnterTransporters",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "JobGiver_LoadTransporters"
+          },
+          {
+            "_class": "JobGiver_UnloadYourInventory"
+          },
+          {
+            "_class": "JobGiver_EnterTransporter"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "ManClosestTurret": {
+      "defName": "ManClosestTurret",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyBasicNeeds"
+          },
+          {
+            "_class": "JobGiver_ManTurretsNearSelf",
+            "maxDistFromPoint": 50
+          },
+          {
+            "_class": "JobGiver_AIDefendPoint",
+            "targetAcquireRadius": 35,
+            "targetKeepRadius": 40
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 12,
+            "locomotionUrgencyOutsideRadius": "Sprint"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "MarryPawn": {
+      "defName": "MarryPawn",
+      "socialModeMax": "Off",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_GotoTravelDestination",
+            "exactCell": true,
+            "locomotionUrgency": "Jog"
+          },
+          {
+            "_class": "ThinkNode_ConditionalAtDutyLocation",
+            "subNodes": [
+              {
+                "_class": "JobGiver_MarryAdjacentPawn"
+              },
+              {
+                "_class": "JobGiver_Idle",
+                "ticks": 50
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Gatherings.xml"
+      }
+    },
+    "NestAssault": {
+      "defName": "NestAssault",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Abilities_Aggressive"
+          },
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 65,
+            "targetKeepRadius": 72
+          },
+          {
+            "_class": "JobGiver_AITrashColonyClose"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant"
+          },
+          {
+            "_class": "JobGiver_AIGotoNearestHostile"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant",
+            "attackAllInert": true
+          }
+        ]
+      },
+      "constantThinkNode": {
+        "_class": "ThinkNode_ConditionalCanPickupOpportunisticWeapon",
+        "subNodes": [
+          {
+            "_class": "JobGiver_PickUpOpportunisticWeapon"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "Party": {
+      "defName": "Party",
+      "label": "party",
+      "hook": "MediumPriority",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalInGatheringArea",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalRandom",
+                "chance": 0.05,
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_EatInGatheringArea"
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ConditionalRandom",
+                "chance": 0.35,
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_StandAndBeSociallyActive",
+                    "ticksRange": {
+                      "min": 350,
+                      "max": 750
+                    }
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ConditionalRandom",
+                "chance": 0.1,
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetJoyInGatheringArea"
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderInGatheringArea",
+                "ticksBetweenWandersRange": {
+                  "min": 50,
+                  "max": 250
+                }
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderInGatheringArea",
+            "ticksBetweenWandersRange": {
+              "min": 50,
+              "max": 250
+            },
+            "locomotionUrgency": "Jog"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Gatherings.xml"
+      }
+    },
+    "PrepareCaravan_CollectAnimals": {
+      "defName": "PrepareCaravan_CollectAnimals",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "subNodes": [
+              {
+                "_class": "JobGiver_PrepareCaravan_CollectPawns"
+              },
+              {
+                "_class": "JobGiver_GotoTravelDestination",
+                "locomotionUrgency": "Jog"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderAnywhere"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Caravan.xml"
+      }
+    },
+    "PrepareCaravan_GatherAnimals": {
+      "defName": "PrepareCaravan_GatherAnimals",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "subNodes": [
+              {
+                "_class": "JobGiver_PrepareCaravan_GatherPawns"
+              },
+              {
+                "_class": "JobGiver_GotoTravelDestination",
+                "locomotionUrgency": "Jog"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderAnywhere"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Caravan.xml"
+      }
+    },
+    "PrepareCaravan_GatherDownedPawns": {
+      "defName": "PrepareCaravan_GatherDownedPawns",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "JobGiver_PrepareCaravan_GatherDownedPawns"
+          },
+          {
+            "_class": "JobGiver_GotoTravelDestination",
+            "destinationFocusIndex": 2
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Caravan.xml"
+      }
+    },
+    "PrepareCaravan_GatherItems": {
+      "defName": "PrepareCaravan_GatherItems",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_PrioritySorter",
+            "subNodes": [
+              {
+                "_class": "JobGiver_GetFood",
+                "minCategory": "Hungry"
+              },
+              {
+                "_class": "JobGiver_GetRest",
+                "minCategory": "VeryTired"
+              },
+              {
+                "_class": "JobGiver_SatisfyChemicalNeed"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_UnloadYourInventory"
+          },
+          {
+            "_class": "JobGiver_UnloadMyLordCarriers"
+          },
+          {
+            "_class": "JobGiver_PrepareCaravan_GatherItems"
+          },
+          {
+            "_class": "ThinkNode_Tagger",
+            "tagToGive": "WaitingForOthersToFinishGatheringItems",
+            "subNodes": [
+              {
+                "_class": "JobGiver_WanderAnywhere"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Caravan.xml"
+      }
+    },
+    "PrepareCaravan_Pause": {
+      "defName": "PrepareCaravan_Pause",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "MainColonistBehaviorCore"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "SatisfyVeryUrgentNeeds"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalPrisonerInPrisonCell",
+            "subNodes": [
+              {
+                "_class": "JobGiver_WanderCurrentRoom"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderAnywhere"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Caravan.xml"
+      }
+    },
+    "PrepareCaravan_Wait": {
+      "defName": "PrepareCaravan_Wait",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "ThinkNode_ConditionalPackAnimalHasColonistToFollowWhilePacking",
+            "subNodes": [
+              {
+                "_class": "JobGiver_PackAnimalFollowColonists"
+              },
+              {
+                "_class": "JobGiver_WanderAnywhere"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalHasDutyTarget",
+            "subNodes": [
+              {
+                "_class": "JobGiver_WanderNearDutyLocation",
+                "wanderRadius": 5,
+                "expiryInterval": 120
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderAnywhere"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Caravan.xml"
+      }
+    },
+    "PrisonerAssaultColony": {
+      "defName": "PrisonerAssaultColony",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 65,
+            "targetKeepRadius": 72
+          },
+          {
+            "_class": "JobGiver_AITrashColonyClose"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant"
+          },
+          {
+            "_class": "JobGiver_AIGotoNearestHostile"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant"
+          },
+          {
+            "_class": "JobGiver_AISapper",
+            "canMineNonMineables": false
+          }
+        ]
+      },
+      "constantThinkNode": {
+        "_class": "ThinkNode_Tagger",
+        "subNodes": [
+          {
+            "_class": "JobGiver_PickUpOpportunisticWeapon"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "PrisonerEscape": {
+      "defName": "PrisonerEscape",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "Escaping",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug"
+          },
+          {
+            "_class": "ThinkNode_ConditionalHasDutyPawnTarget",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalCapableOfWorkTag",
+                "workTags": [
+                  "Violent"
+                ],
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_AIDefendEscortee",
+                    "targetAcquireRadius": 15,
+                    "targetKeepRadius": 18,
+                    "needLOSToAcquireNonPawnTargets": true
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_AIFollowEscortee"
+              },
+              {
+                "_class": "JobGiver_WanderNearDutyLocation",
+                "wanderRadius": 3
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalCapableOfWorkTag",
+            "workTags": [
+              "Violent"
+            ],
+            "subNodes": [
+              {
+                "_class": "JobGiver_AIFightEnemies",
+                "targetAcquireRadius": 14,
+                "targetKeepRadius": 17,
+                "needLOSToAcquireNonPawnTargets": true
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_GotoTravelDestination",
+            "locomotionUrgency": "Jog",
+            "jobMaxDuration": 500
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 3
+          }
+        ]
+      },
+      "constantThinkNode": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "Escaping",
+        "subNodes": [
+          {
+            "_class": "JobGiver_PickUpOpportunisticWeapon",
+            "pickUpUtilityItems": true
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "PrisonerEscapeSapper": {
+      "defName": "PrisonerEscapeSapper",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "Escaping",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug"
+          },
+          {
+            "_class": "ThinkNode_ConditionalCapableOfWorkTag",
+            "workTags": [
+              "Violent"
+            ],
+            "subNodes": [
+              {
+                "_class": "JobGiver_AIFightEnemies",
+                "targetAcquireRadius": 12,
+                "targetKeepRadius": 15,
+                "needLOSToAcquireNonPawnTargets": true
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_AISapper"
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 3
+          }
+        ]
+      },
+      "constantThinkNode": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "Escaping",
+        "subNodes": [
+          {
+            "_class": "JobGiver_PickUpOpportunisticWeapon",
+            "preferBuildingDestroyers": true,
+            "pickUpUtilityItems": true
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "ReturnedCaravan_PenAnimals": {
+      "defName": "ReturnedCaravan_PenAnimals",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "subNodes": [
+              {
+                "_class": "JobGiver_ReturnedCaravan_PenAnimals"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_WanderAnywhere"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Caravan.xml"
+      }
+    },
+    "Sapper": {
+      "defName": "Sapper",
+      "alwaysShowWeapon": true,
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeCombatEnhancingDrug"
+          },
+          {
+            "_class": "JobGiver_AIFightEnemies",
+            "targetAcquireRadius": 12,
+            "targetKeepRadius": 15,
+            "needLOSToAcquireNonPawnTargets": true
+          },
+          {
+            "_class": "JobGiver_AISapper"
+          },
+          {
+            "_class": "JobGiver_AITrashColonyClose"
+          },
+          {
+            "_class": "JobGiver_AITrashBuildingsDistant"
+          },
+          {
+            "_class": "JobGiver_AIGotoNearestHostile"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "SleepForever": {
+      "defName": "SleepForever",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_PrioritySorter",
+            "subNodes": [
+              {
+                "_class": "JobGiver_GetFood",
+                "minCategory": "Starving"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_ForceSleepNow"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "Spectate": {
+      "defName": "Spectate",
+      "hook": "HighPriority",
+      "socialModeMax": "Off",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_SpectateDutySpectateRect"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Gatherings.xml"
+      }
+    },
+    "SpectateCircle": {
+      "defName": "SpectateCircle",
+      "hook": "HighPriority",
+      "socialModeMax": "Off",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_SpectateInCircleDuty"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Gatherings.xml"
+      }
+    },
+    "SpectateSocial": {
+      "defName": "SpectateSocial",
+      "hook": "HighPriority",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_SpectateInCircleDuty"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Gatherings.xml"
+      }
+    },
+    "Steal": {
+      "defName": "Steal",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_Steal"
+          },
+          {
+            "_class": "JobGiver_ExitMapBest",
+            "defaultLocomotion": "Jog",
+            "jobMaxDuration": 200,
+            "forceCanDig": true
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "TakeWoundedGuest": {
+      "defName": "TakeWoundedGuest",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_TakeWoundedGuest"
+          },
+          {
+            "_class": "JobGiver_ExitMapBest",
+            "defaultLocomotion": "Jog",
+            "jobMaxDuration": 500,
+            "forceCanDigIfAnyHostileActiveThreat": true,
+            "forceCanDigIfCantReachMapEdge": true
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "TravelOrLeave": {
+      "defName": "TravelOrLeave",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_GotoTravelDestination"
+          },
+          {
+            "_class": "JobGiver_ExitMapRandom",
+            "defaultLocomotion": "Walk"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "TravelOrWait": {
+      "defName": "TravelOrWait",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_GotoTravelDestination"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyVeryUrgentNeeds"
+          },
+          {
+            "_class": "JobGiver_WanderAnywhere"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "WanderClose": {
+      "defName": "WanderClose",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_GetFood",
+            "minCategory": "UrgentlyHungry"
+          },
+          {
+            "_class": "JobGiver_GetRest",
+            "minCategory": "VeryTired"
+          },
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 3
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    },
+    "WanderClose_NoNeeds": {
+      "defName": "WanderClose_NoNeeds",
+      "thinkNode": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "JobGiver_WanderNearDutyLocation",
+            "wanderRadius": 3
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "DutyDef",
+        "sourceFile": "Defs/DutyDefs/Duties_Misc.xml"
+      }
+    }
+  }
+}

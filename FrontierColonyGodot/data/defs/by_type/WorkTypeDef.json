@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "def_type": "WorkTypeDef",
+  "count": 20,
+  "defs": {
+    "Art": {
+      "defName": "Art",
+      "labelShort": "art",
+      "pawnLabel": "Artist",
+      "gerundLabel": "art",
+      "description": "Create beautiful works of art from raw materials.",
+      "verb": "Do art at",
+      "naturalPriority": 430,
+      "disabledForSlaves": true,
+      "relevantSkills": [
+        "Artistic"
+      ],
+      "workTags": [
+        "Artistic",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "BasicWorker": {
+      "defName": "BasicWorker",
+      "labelShort": "basic",
+      "pawnLabel": "Worker",
+      "gerundLabel": "basic tasks",
+      "description": "Unskilled and easy tasks. Release prisoners and flick switches on machines.",
+      "verb": "Deal with",
+      "naturalPriority": 1150,
+      "alwaysStartActive": true,
+      "workTags": [
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Cleaning": {
+      "defName": "Cleaning",
+      "labelShort": "clean",
+      "pawnLabel": "Cleaner",
+      "gerundLabel": "cleaning",
+      "description": "Clear snow and clean the floor in the home area.",
+      "verb": "Clean",
+      "naturalPriority": 200,
+      "alwaysStartActive": true,
+      "requireCapableColonist": true,
+      "workTags": [
+        "ManualDumb",
+        "Cleaning",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Construction": {
+      "defName": "Construction",
+      "labelShort": "construct",
+      "pawnLabel": "Constructor",
+      "gerundLabel": "constructing",
+      "description": "Build things that you've designated, and fix damaged or broken-down buildings.",
+      "verb": "Construct",
+      "naturalPriority": 900,
+      "requireCapableColonist": true,
+      "relevantSkills": [
+        "Construction"
+      ],
+      "workTags": [
+        "ManualSkilled",
+        "Commoner",
+        "Constructing",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Cooking": {
+      "defName": "Cooking",
+      "labelShort": "cook",
+      "pawnLabel": "Cook",
+      "gerundLabel": "cooking",
+      "description": "Prepare meals and butcher meat.",
+      "verb": "Cook",
+      "naturalPriority": 1000,
+      "relevantSkills": [
+        "Cooking"
+      ],
+      "workTags": [
+        "Cooking",
+        "ManualSkilled",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Crafting": {
+      "defName": "Crafting",
+      "labelShort": "craft",
+      "pawnLabel": "Crafter",
+      "gerundLabel": "crafting",
+      "description": "Do general low-skilled labor at work stations. This includes stonecutting, smelting, and more.",
+      "verb": "Craft at",
+      "naturalPriority": 400,
+      "relevantSkills": [
+        "Crafting"
+      ],
+      "requireCapableColonist": true,
+      "workTags": [
+        "Crafting",
+        "ManualSkilled",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Doctor": {
+      "defName": "Doctor",
+      "labelShort": "doctor",
+      "pawnLabel": "Doctor",
+      "gerundLabel": "doctoring",
+      "description": "Treat the sick, bring them food, cheer them up, and perform assigned surgeries. Doctors will care for both colonists and prisoners.",
+      "verb": "Care for",
+      "naturalPriority": 1300,
+      "relevantSkills": [
+        "Medicine"
+      ],
+      "workTags": [
+        "Caring",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Firefighter": {
+      "defName": "Firefighter",
+      "labelShort": "firefight",
+      "pawnLabel": "Firefighter",
+      "gerundLabel": "firefighting",
+      "description": "Extinguish fires in the colony.",
+      "verb": "Extinguish",
+      "naturalPriority": 1400,
+      "alwaysStartActive": true,
+      "requireCapableColonist": true,
+      "workTags": [
+        "Firefighting",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Growing": {
+      "defName": "Growing",
+      "labelShort": "grow",
+      "pawnLabel": "Grower",
+      "gerundLabel": "growing",
+      "description": "Plant seeds, harvest crops, and forage for wild plants.",
+      "verb": "Grow",
+      "naturalPriority": 700,
+      "requireCapableColonist": true,
+      "relevantSkills": [
+        "Plants"
+      ],
+      "workTags": [
+        "ManualSkilled",
+        "PlantWork",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Handling": {
+      "defName": "Handling",
+      "labelShort": "handle",
+      "pawnLabel": "Handler",
+      "gerundLabel": "handling",
+      "description": "Tame, train, harvest resources from and slaughter animals.",
+      "verb": "Handle",
+      "naturalPriority": 1050,
+      "relevantSkills": [
+        "Animals"
+      ],
+      "workTags": [
+        "Animals",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Hauling": {
+      "defName": "Hauling",
+      "labelShort": "haul",
+      "pawnLabel": "Hauler",
+      "gerundLabel": "hauling",
+      "description": "Carry things to where they need to be.",
+      "verb": "Haul",
+      "naturalPriority": 300,
+      "alwaysStartActive": true,
+      "requireCapableColonist": true,
+      "workTags": [
+        "ManualDumb",
+        "Hauling",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Hunting": {
+      "defName": "Hunting",
+      "labelShort": "hunt",
+      "pawnLabel": "Hunter",
+      "gerundLabel": "hunting",
+      "description": "Kill animals which are designated to be hunted.",
+      "verb": "Hunt",
+      "naturalPriority": 950,
+      "disabledForSlaves": true,
+      "relevantSkills": [
+        "Shooting",
+        "Animals"
+      ],
+      "workTags": [
+        "Violent",
+        "Hunting",
+        "Commoner",
+        "Shooting",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Mining": {
+      "defName": "Mining",
+      "labelShort": "mine",
+      "pawnLabel": "Miner",
+      "gerundLabel": "mining",
+      "description": "Digging and drilling.",
+      "verb": "Mine",
+      "naturalPriority": 600,
+      "requireCapableColonist": true,
+      "relevantSkills": [
+        "Mining"
+      ],
+      "workTags": [
+        "ManualSkilled",
+        "Mining",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Patient": {
+      "defName": "Patient",
+      "labelShort": "patient",
+      "pawnLabel": "Patient",
+      "gerundLabel": "patienting",
+      "description": "Go to a medical bed for treatment if you have an immediately life-threatening health condition.",
+      "verb": "Become patient",
+      "naturalPriority": 1350,
+      "alwaysStartActive": true,
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "PatientBedRest": {
+      "defName": "PatientBedRest",
+      "labelShort": "bed rest",
+      "pawnLabel": "Bed rester",
+      "gerundLabel": "resting in bed",
+      "description": "Rest in bed to recuperate from not-immediately-life-threatening medical problems.",
+      "verb": "Become patient",
+      "naturalPriority": 1200,
+      "alwaysStartActive": true,
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "PlantCutting": {
+      "defName": "PlantCutting",
+      "labelShort": "plant cut",
+      "pawnLabel": "Plant cutter",
+      "gerundLabel": "plant cutting",
+      "description": "Cut or harvest plants as designated.",
+      "verb": "Cut",
+      "naturalPriority": 500,
+      "requireCapableColonist": true,
+      "relevantSkills": [
+        "Plants"
+      ],
+      "workTags": [
+        "ManualSkilled",
+        "PlantWork",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Research": {
+      "defName": "Research",
+      "labelShort": "research",
+      "pawnLabel": "Researcher",
+      "gerundLabel": "researching",
+      "description": "Perform research work.",
+      "verb": "Research at",
+      "naturalPriority": 100,
+      "disabledForSlaves": true,
+      "relevantSkills": [
+        "Intellectual"
+      ],
+      "workTags": [
+        "Intellectual",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Smithing": {
+      "defName": "Smithing",
+      "labelShort": "smith",
+      "pawnLabel": "Smith",
+      "gerundLabel": "smithing",
+      "description": "Create weapons and tools from raw materials, either as a blacksmith or by machining.",
+      "verb": "Smith at",
+      "naturalPriority": 470,
+      "relevantSkills": [
+        "Crafting"
+      ],
+      "workTags": [
+        "Crafting",
+        "ManualSkilled",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Tailoring": {
+      "defName": "Tailoring",
+      "labelShort": "tailor",
+      "pawnLabel": "Tailor",
+      "gerundLabel": "tailoring",
+      "description": "Create apparel from raw materials.",
+      "verb": "Tailor at",
+      "naturalPriority": 450,
+      "relevantSkills": [
+        "Crafting"
+      ],
+      "workTags": [
+        "Crafting",
+        "ManualSkilled",
+        "Commoner",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    },
+    "Warden": {
+      "defName": "Warden",
+      "labelShort": "warden",
+      "pawnLabel": "Warden",
+      "gerundLabel": "wardening",
+      "description": "Manage, feed, chat with, and recruit prisoners.",
+      "verb": "Handle",
+      "naturalPriority": 1100,
+      "requireCapableColonist": true,
+      "disabledForSlaves": true,
+      "relevantSkills": [
+        "Social"
+      ],
+      "workTags": [
+        "Social",
+        "AllWork"
+      ],
+      "_meta": {
+        "defType": "WorkTypeDef",
+        "sourceFile": "Defs/WorkTypeDefs/WorkTypes.xml"
+      }
+    }
+  }
+}

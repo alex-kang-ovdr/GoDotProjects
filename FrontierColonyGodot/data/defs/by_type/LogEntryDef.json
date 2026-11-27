@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "def_type": "LogEntryDef",
+  "count": 2,
+  "defs": {
+    "MeleeAttack": {
+      "defName": "MeleeAttack",
+      "iconDamaged": "Things/Mote/BattleSymbols/Blood",
+      "iconDamagedFromInstigator": "Things/Mote/BattleSymbols/BloodTarget",
+      "_meta": {
+        "defType": "LogEntryDef",
+        "sourceFile": "Defs/Misc/LogEntryDefs/LogEntryDef.xml"
+      }
+    },
+    "SandInEyes": {
+      "defName": "SandInEyes",
+      "iconDamaged": "Things/Mote/BattleSymbols/SandInEyes",
+      "iconDamagedFromInstigator": "Things/Mote/BattleSymbols/SandInEyesTarget",
+      "_meta": {
+        "defType": "LogEntryDef",
+        "sourceFile": "Defs/Misc/LogEntryDefs/LogEntryDef.xml"
+      }
+    }
+  }
+}

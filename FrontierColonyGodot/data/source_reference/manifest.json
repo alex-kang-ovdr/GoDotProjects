@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "format": "godot-rworld-source-reference-json",
+  "generated_at_utc": "2026-11-27T12:13:05Z",
+  "source_root": "C:/Temp/R_world",
+  "stats": {
+    "rworld_cs_files": 18,
+    "verse_cs_files": 25,
+    "total_cs_files": 43,
+    "total_types": 72,
+    "total_enums": 12,
+    "total_constants": 89,
+    "mod_updating_sections": 4,
+    "mod_updating_renames": 18,
+    "exe_icons_extracted": 1,
+    "exe_manifests_extracted": 1,
+    "has_core_preview_png": true
+  },
+  "files": {
+    "rworld_source": {
+      "file": "rworld_source.json",
+      "bytes": 146090
+    },
+    "verse_source": {
+      "file": "verse_source.json",
+      "bytes": 179339
+    },
+    "constants_and_types": {
+      "file": "constants_and_types.json",
+      "bytes": 49335
+    },
+    "mod_updating": {
+      "file": "mod_updating.json",
+      "bytes": 22988
+    },
+    "core_about": {
+      "file": "core_about.json",
+      "bytes": 267
+    },
+    "runtime_metadata": {
+      "file": "runtime_metadata.json",
+      "bytes": 20618
+    }
+  }
+}

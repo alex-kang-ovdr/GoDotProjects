@@ -1,0 +1,2180 @@
+{
+  "schema_version": 1,
+  "def_type": "ResearchProjectDef",
+  "count": 77,
+  "defs": {
+    "AdvancedFabrication": {
+      "defName": "AdvancedFabrication",
+      "label": "advanced fabrication",
+      "description": "Fabricate advanced components from standard components and other materials.",
+      "baseCost": 4000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Fabrication"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 18.0,
+      "researchViewY": 3.0,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->advanced component fabrication",
+          "subject_story->traded advanced components to desperate rimworlders",
+          "subject_story->learned the secrets of fabricating advanced components and died without revealing them",
+          "subject_story->balked at the extreme cost of crafting advanced components and chose a simpler lifestyle",
+          "subject_gerund->fabricating advanced components"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "AirConditioning": {
+      "defName": "AirConditioning",
+      "label": "air conditioning",
+      "description": "Build coolers to make people comfortable in hot weather, or to construct freezers for storing perishable goods.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "tags": [
+        "ClassicStart"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 2.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->air conditioning",
+          "subject_story->visited the hottest town on the planet",
+          "subject_story->worked at the ice caps, in an interstellar warehouse kept near to absolute zero",
+          "subject_story->learned all about air conditioning and freezers, then returned home",
+          "subject_gerund->building air conditioning units"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "Autodoors": {
+      "defName": "Autodoors",
+      "label": "autodoor",
+      "description": "Build autodoors which automatically open when someone approaches, without slowing anyone down.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 0.3,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->autodoors",
+          "subject->automatic doors",
+          "subject_story->was recruited by a robotics security firm, opening the door to a career as an automation tester",
+          "subject_story->prototyped unique models of autodoors",
+          "subject_story->worked very hard to ensure the doors made a satisfying 'hiss' when they opened or closed",
+          "subject_gerund->constructing autodoors"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "Batteries": {
+      "defName": "Batteries",
+      "label": "battery",
+      "description": "Build batteries for storing electricity.",
+      "baseCost": 400,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 0.9,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->batteries",
+          "subject_story->discovered that an acid lake on the leaden shores of a deathworld worked as a natural battery",
+          "subject_story->was in charge of maintaining the life support if the colony lost power",
+          "subject_story->worked in the scrapworlds, repairing machines and batteries",
+          "subject_gerund->building batteries"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "BiofuelRefining": {
+      "defName": "BiofuelRefining",
+      "label": "biofuel refining",
+      "description": "Build biofuel refineries to make chemfuel from biological matter like wood or foodstuffs.",
+      "baseCost": 700,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 2.7,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->biofuel",
+          "subject_story->was trapped when a generation ship lost power. [ANYPAWN_pronoun] used [ANYPAWN_possessive] knowledge of refining to turn human remains into biofuel and restart the engines",
+          "subject_story->used automated biorefineries to begin the long terraforming process on an iceworld",
+          "subject_story->started a distillery to make moonshine but, realizing it was undrinkable, sold it as chemfuel instead",
+          "subject_gerund->refining biofuel"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "Bionics": {
+      "defName": "Bionics",
+      "label": "bionic replacements",
+      "description": "Build high-tech bionic body parts to replace lost limbs and eyes. Requires a skilled doctor to attach.",
+      "baseCost": 2000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "Fabrication"
+      ],
+      "hiddenPrerequisites": [
+        "Prosthetics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 17.0,
+      "researchViewY": 3.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->bionic prosthesis",
+          "subject_story->worked primarily with disfigured soldiers, crafting bespoke bionic facial elements so they could return to their loved ones",
+          "subject_story->studied slowed vids of human motion to better craft bionic prosthetics",
+          "subject_story->was volunteered to have the various prototype bionics  implanted, ending up as more machine than man",
+          "subject_gerund->constructing bionic prosthetics",
+          "subject_gerund->utilizing bionic body parts"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "BlowbackOperation": {
+      "defName": "BlowbackOperation",
+      "label": "blowback operation",
+      "description": "Craft low-power blowback-operated guns like autopistols and machine pistols.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Gunsmithing"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 3.4,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->pistols",
+          "subject->blowback firearms",
+          "subject_story->utilized machine pistols in the trench fighting that overtook the planet",
+          "subject_story->sold low-powered autopistols to law enforcement in the orbitals",
+          "subject_story->crafted blowback-operated guns for near-sighted conscripts",
+          "subject_gerund->crafting blowback firearms"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "Brewing": {
+      "defName": "Brewing",
+      "label": "beer brewing",
+      "description": "Build a brewery and fermenting vats to transform hops into tasty, tasty beer.",
+      "baseCost": 400,
+      "techLevel": "Neolithic",
+      "researchViewX": 0.0,
+      "researchViewY": 3.5,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->brewing",
+          "subject_story->brewed a unique stout that became famous across the system",
+          "subject_story->retired to run a public house on an animal world",
+          "subject_story->specialized in climate-controlled fermentation techniques",
+          "subject_gerund->constructing breweries",
+          "subject_gerund->brewing beer"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "CarpetMaking": {
+      "defName": "CarpetMaking",
+      "label": "carpet-making",
+      "description": "Weave beautiful carpets from cloth.",
+      "baseCost": 800,
+      "techLevel": "Medieval",
+      "researchViewX": 1.0,
+      "researchViewY": 2.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->carpet-making",
+          "subject_story->learned to weave carpets from hair, for a distant Emperor",
+          "subject_story->left behind an unparalleled collection of carpets and tapestries",
+          "subject_story->settled on a medieval moon, where the carpetweaving craft was truly appreciated",
+          "subject_gerund->weaving carpets"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "ChargedShot": {
+      "defName": "ChargedShot",
+      "label": "pulse-charged munitions",
+      "description": "Build weapons which fire pulse-charged munitions for extra damage. Note that these also require advanced components.",
+      "baseCost": 3000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "Fabrication"
+      ],
+      "hiddenPrerequisites": [
+        "PrecisionRifling"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 18.0,
+      "researchViewY": 1.8,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->pulse munitions",
+          "subject_story->studied glitterworld monorails and modified the tech for weapons",
+          "subject_story->killed a mechanical crawler by kiting it with a charge lance",
+          "subject_story->learned how to imbue rifle ammunition with retained charge, heavily increasing its lethality",
+          "subject_gerund->constructing pulse munitions",
+          "subject_gerund->utilising pulse munitions"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "Cocoa": {
+      "defName": "Cocoa",
+      "label": "cocoa",
+      "description": "Sow cocoa trees to create your own delicious chocolate. Eating chocolate fulfills the need for recreation and it's a valuable trade good too.",
+      "baseCost": 1000,
+      "techLevel": "Neolithic",
+      "researchViewX": 1.0,
+      "researchViewY": 0.0,
+      "prerequisites": [
+        "TreeSowing"
+      ],
+      "generalRules": {
+        "rulesStrings": [
+          "subject->cocoa",
+          "subject->chocolate",
+          "subject_story->became obsessed with chocolate and had to be restrained",
+          "subject_story->studied the fermentation process of cocoa for a thesis",
+          "subject_story->set up the best chocolate shop in the sector",
+          "subject_gerund->producing chocolate",
+          "subject_gerund->cultivating cocoa"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "ColoredLights": {
+      "defName": "ColoredLights",
+      "label": "advanced lights",
+      "description": "Build powerful outdoors lights. Additionally, customize the color of electric lights and reduce their power consumption by half. This does not affect sun lamps.",
+      "baseCost": 300,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "recalculatePower": true,
+      "researchViewX": 6.0,
+      "researchViewY": 2.7,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->advanced lighting",
+          "subject_story->installed floodlights all around the prison world's many security perimeters",
+          "subject_story->made sure that the planet's dark side was well-lit",
+          "subject_story->moved into running concerts for interstellar troubadours, specializing in controlling the ship's massive lighting rigs",
+          "subject_gerund->building advanced lights"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "ComplexClothing": {
+      "defName": "ComplexClothing",
+      "label": "complex clothing",
+      "description": "Tailor complicated garments like pants, dusters, and cowboy hats.",
+      "baseCost": 600,
+      "techLevel": "Medieval",
+      "researchViewX": 0.0,
+      "researchViewY": 4.9,
+      "tags": [
+        "ClassicStart"
+      ],
+      "generalRules": {
+        "rulesStrings": [
+          "subject->complex tailoring",
+          "subject_story->tailored hard-wearing clothes for urbworld cityfolk",
+          "subject_story->would relax by sewing and telling stories to the village children",
+          "subject_story->learned to craft clothing to be worn at [ANYPAWN_possessive] troupe's grand performances",
+          "subject_gerund->tailoring complex clothes"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "ComplexFurniture": {
+      "defName": "ComplexFurniture",
+      "label": "complex furniture",
+      "description": "Build complex furniture like beds, end tables, dining chairs, armchairs, dressers, tool cabinets, billiards tables, and poker tables, vents, sarcophagi, and more.",
+      "baseCost": 300,
+      "techLevel": "Medieval",
+      "researchViewX": 0.0,
+      "researchViewY": 4.2,
+      "tags": [
+        "ClassicStart"
+      ],
+      "generalRules": {
+        "rulesStrings": [
+          "subject->carpentry",
+          "subject_story->studied woodcarving under a master carpenter",
+          "subject_story->built a town of log-cabins singlehandedly",
+          "subject_story->established a factory, selling high-quality furniture to passing traders",
+          "subject_gerund->building complex furniture"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "Cryptosleep": {
+      "defName": "Cryptosleep",
+      "label": "cryptosleep casket",
+      "description": "Construct cryptosleep caskets, which can put living beings in a state of indefinite suspended animation.",
+      "baseCost": 2000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "MultiAnalyzer"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 15.0,
+      "researchViewY": 2.4,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->cryptosleep",
+          "subject_story->intended to test a prototype cryptosleep casket and woke a generation later, alone",
+          "subject_story->sentenced the system's worst criminal to indefinite cryptosleep rather than death",
+          "subject_story->used a cryptosleep capsule to suspend the terminally ill, so they could see their children once they'd grown up",
+          "subject_gerund->constructing cryptosleep caskets",
+          "subject_gerund->inducing cryptosleep"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "DeepDrilling": {
+      "defName": "DeepDrilling",
+      "label": "deep drilling",
+      "description": "Build deep drills for extracting resources from underground. You'll need a ground-penetrating scanner to find the resources.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 13.0,
+      "researchViewY": 4.2,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->deep mining",
+          "subject_story->moved in with a dirtmole-led corp, studying its deepest excavations",
+          "subject_story->drilled down to the ice cap's root to discover the world's extinct prehuman biome",
+          "subject_story->became wealthy from the resources dug out of the world's core",
+          "subject_gerund->mining deeply"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "Devilstrand": {
+      "defName": "Devilstrand",
+      "label": "devilstrand",
+      "description": "Plant devilstrand, a slow-growing mushroom that yields an exceptionally tough, heat-resistant plant fiber.",
+      "baseCost": 800,
+      "techLevel": "Neolithic",
+      "researchViewX": 0.0,
+      "researchViewY": 2.8,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->devilstrand cultivation",
+          "subject_story->used devilstrand as a natural firebreak",
+          "subject_story->established the techniques for cultivating devilstrand easily",
+          "subject_story->became obsessed with mushrooms and became the self-declared Princess of [ANYPAWN_possessive] kingdom",
+          "subject_gerund->cultivating devilstrand"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "DrugProduction": {
+      "defName": "DrugProduction",
+      "label": "drug production",
+      "description": "Build a drug lab for basic drug synthesis. Further research is required to make specific drugs.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "researchViewX": 2.0,
+      "researchViewY": 0.0,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->drug production",
+          "subject->drug synthesis",
+          "subject_story->worked in an asteroid lab on the edge of populated space",
+          "subject_story->learned how to craft drugs from recycled chemicals, leading to many years spent in prison",
+          "subject_story->worked as a chemist, but slipped into peddling illegal drugs on the side",
+          "subject_gerund->building drug labs",
+          "subject_gerund->producing drugs"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "Electricity": {
+      "defName": "Electricity",
+      "label": "electricity",
+      "description": "Harness the power of electricity for a hundred different tasks.",
+      "baseCost": 1600,
+      "techLevel": "Industrial",
+      "tags": [
+        "ClassicStart"
+      ],
+      "researchViewX": 4.0,
+      "researchViewY": 3.0,
+      "discoveredLetterTitle": "About: Electricity",
+      "discoveredLetterText": "Your colony has harnessed the power which outsiders call \"electricity\". It has the potential to transform every aspect of your people's way of life.\\n\\nYou have now unlocked the Power tab in the Architect menu from which you may build electric generators, power conduits, and other mechanisms to control this new force. The Power tab also displays the electric grid which connects electric generators and appliances.",
+      "generalRules": {
+        "rulesStrings": [
+          "subject->electricity",
+          "subject_story->was struck by lighting and became determined to harness it",
+          "subject_story->created the first generator and lightbulb on a medieval world",
+          "subject_story->was executed on a feudal world for the blasphemy of creating light",
+          "subject_gerund->harnessing electricity"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "Fabrication": {
+      "defName": "Fabrication",
+      "label": "fabrication",
+      "description": "Build fabrication benches, capable of high-tech projects ranging from component assembly to power armor construction.",
+      "baseCost": 4000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MultiAnalyzer"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 16.0,
+      "researchViewY": 3.0,
+      "discoveredLetterTitle": "About: Getting advanced components",
+      "discoveredLetterText": "You now have the technology to build a fabrication bench - but it also requires some advanced components to get started. You can collect advanced components several ways:\\n\\n  -All outlander settlements sell advanced components. Send a caravan to buy some.\\n  -Some visiting traders sell advanced components. Invite or wait for them.\\n  -Some quests are rewarded with advanced components.",
+      "generalRules": {
+        "rulesStrings": [
+          "subject->high-tech fabrication benches",
+          "subject_story->spent many years crafting advanced components, to make fabrication benches to make more advanced components",
+          "subject_story->traded everything to build a single fabrication bench",
+          "subject_story->constructed technological marvels which the feral villagers worshipped as magical",
+          "subject_gerund->constructing high-tech projects",
+          "subject_gerund->building high-tech fabrication stations"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "Firefoam": {
+      "defName": "Firefoam",
+      "label": "firefoam",
+      "description": "Construct firefoam poppers, automatic fire-safety devices which spread fire-retardant foam in response to encroaching flames.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 1.5,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->firefoam poppers",
+          "subject->fire safety devices",
+          "subject_story->headed up an agency promulgating fire safety to the whole population",
+          "subject_story->became a firefighter",
+          "subject_story->was saved by the poppers when an oil fire spiraled out of control",
+          "subject_gerund->constructing firefoam poppers",
+          "subject_gerund->suppressing fires with poppers"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "FlakArmor": {
+      "defName": "FlakArmor",
+      "label": "flak armor",
+      "description": "Craft clothing with metal armor sewn in to resist bullets and explosions. This weighty armor slows movement slightly.",
+      "baseCost": 1200,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Machining"
+      ],
+      "hiddenPrerequisites": [
+        "PlateArmor"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 4.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->flak armor",
+          "subject_story->supplied flak armor to the militias that ran the cities",
+          "subject_story->learned to sew metal plates into clothing, to protect kin from the roving gangs",
+          "subject_story->survived a rifle bullet thanks to the metal plate sewn into the breast pocket",
+          "subject_gerund->crafting flak armor"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "FlatscreenTelevision": {
+      "defName": "FlatscreenTelevision",
+      "label": "flatscreen television",
+      "description": "Produce high-resolution flatscreen televisions for greater enjoyment.",
+      "baseCost": 2000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "TubeTelevision",
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 0.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->flatscreen televisions",
+          "subject_story->experimented with removing tubes from televisions",
+          "subject_story->agitated for galaxy-wide, high-resolution broadcasts of [tv_content]",
+          "tv_content->soap operas",
+          "tv_content->news programmes",
+          "tv_content->revolutionary propaganda",
+          "tv_content->glitterworld fashion",
+          "tv_content->docartoons",
+          "subject_story->became a television executive, in charge of [tv_content]",
+          "subject_gerund->producing flatscreen televisions"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "FoamTurret": {
+      "defName": "FoamTurret",
+      "label": "foam turret",
+      "description": "Produce a turret which can be activated to spray fire-extinguishing foam.",
+      "baseCost": 800,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "GunTurrets"
+      ],
+      "hiddenPrerequisites": [
+        "Firefoam"
+      ],
+      "hideWhen": {
+        "turretsDisabled": true
+      },
+      "researchViewX": 9.0,
+      "researchViewY": 4.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->foam turrets",
+          "subject->fire suppression turrets",
+          "subject_story->redesigned gun turrets to put out fires, not create them",
+          "subject_story->incorporated heat sensors and foam ejectors into a standard turret chassis",
+          "subject_story->was praised after installing cheap foam turrets in public areas and saving many lives",
+          "subject_gerund->constructing fire suppression turrets",
+          "subject_gerund->suppressing fires with turrets"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "GasOperation": {
+      "defName": "GasOperation",
+      "label": "gas operation",
+      "description": "Craft high-power guns like chain shotguns, LMGs, and heavy SMGs.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "BlowbackOperation"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 3.4,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->heavy weaponry",
+          "subject->high-power firearms",
+          "subject_story->equipped the special weapons squads of the tyrant's guard with light machine guns",
+          "subject_story->supplied several planetary armies with heavy firearms",
+          "subject_story->designed new types of high-power gun, still known today",
+          "subject_gerund->crafting heavy firearms"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "GeothermalPower": {
+      "defName": "GeothermalPower",
+      "label": "geothermal power",
+      "description": "Build geothermal power plants on top of steam geysers, for uninterrupted power.",
+      "baseCost": 3200,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 2.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->geothermal power",
+          "subject_story->studied steam power and established geothermal plants throughout the region",
+          "subject_story->tapped the power of a dormant volcano to power the local grid",
+          "subject_story->argued with the local population who wanted to preserve the scenic geysers, not use them for power",
+          "subject_gerund->tapping geothermal energy",
+          "subject_gerund->building geothermal power plants"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "GoJuiceProduction": {
+      "defName": "GoJuiceProduction",
+      "label": "go-juice production",
+      "description": "Produce go-juice, a synthetic combat-performance-enhancing drug which improves shooting, melee, and movement ability, and dulls pain.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 2.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->go-juice production",
+          "subject_story->was expelled for taking go-juice during team sports matches",
+          "subject_story->found go-juice massively increased productivity in mines and lumberyards",
+          "subject_story->never went on a mission without go-juice or juggernaut in a pocket",
+          "subject_gerund->synthesizing go-juice"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "Greatbow": {
+      "defName": "Greatbow",
+      "label": "greatbow",
+      "description": "Craft greatbows for killing enemies at great range.",
+      "baseCost": 600,
+      "techLevel": "Medieval",
+      "prerequisites": [
+        "RecurveBow"
+      ],
+      "researchViewX": 1.0,
+      "researchViewY": 0.7,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->greatbows",
+          "subject_story->fired an arrow right through the iron helmet of a feudal king",
+          "subject_story->hunted muffalos for their fur on a feral world",
+          "subject_story->lived alone in the greenwood, a hail of arrows greeting anyone who approached within a mile of its edge",
+          "subject_gerund->crafting greatbows"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "GroundPenetratingScanner": {
+      "defName": "GroundPenetratingScanner",
+      "label": "ground-penetrating scanner",
+      "description": "Build ground-penetrating scanners that can detect drillable resources under the surface. Requires an advanced component to construct.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DeepDrilling"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 14.0,
+      "researchViewY": 4.2,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->geophysics",
+          "subject->ground-penetrating scanners",
+          "subject_story->discovered the bones of ancient giants, far below the planet's surface",
+          "subject_story->stumbled across a rich gold seam whilst scanning for tin and became fabulously wealthy",
+          "subject_story->scanned the ground for ancient minefields, to protect the people",
+          "subject_gerund->constructing geophysical scanners"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "GunTurrets": {
+      "defName": "GunTurrets",
+      "label": "gun turrets",
+      "description": "Produce simple automated gun turrets.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "BlowbackOperation"
+      ],
+      "hideWhen": {
+        "turretsDisabled": true
+      },
+      "researchViewX": 8.0,
+      "researchViewY": 4.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->gun turrets",
+          "subject_story->worked on AI routines, to enable gun turrets to identify friends and foes",
+          "subject_story->designed a modular gun turret holster, capable of taking any weapon type",
+          "subject_story->disabled the enemy's turrets remotely, before leading the charge",
+          "subject_gerund->constructing automated gun turrets"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "Gunsmithing": {
+      "defName": "Gunsmithing",
+      "label": "gunsmithing",
+      "description": "Craft simple manually-operated guns like revolvers, pump shotguns, bolt-action rifles, and incendiary launchers.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Machining"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 3.4,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->simple firearms",
+          "subject_story->built a unique 12-shot revolver and won shoot-out after shoot-out",
+          "subject_story->specialized in simple gunsmithing, providing shotguns and rifles for hunters",
+          "subject_story->set up as a gunsmith, achieving fame across the sector",
+          "subject_gerund->gunsmithing",
+          "subject_gerund->crafting firearms"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "HeavyTurrets": {
+      "defName": "HeavyTurrets",
+      "label": "autocannon turret",
+      "description": "Produce the heavy autocannon turret.",
+      "baseCost": 1600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "hiddenPrerequisites": [
+        "GunTurrets",
+        "GasOperation"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "hideWhen": {
+        "turretsDisabled": true
+      },
+      "researchViewX": 13.0,
+      "researchViewY": 3.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->autocannon turrets",
+          "subject_story->held off a cultist assault alone, hiding behind a wall of turrets",
+          "subject_story->was hired to establish a defensive perimeter of sandbags and turrets for the locals",
+          "subject_story->built turret after turret, never asking who was buying them",
+          "subject_gerund->crafting heavy autocannon turrets"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "HospitalBed": {
+      "defName": "HospitalBed",
+      "label": "hospital bed",
+      "description": "Construct hospital beds which improve medical outcomes.",
+      "baseCost": 1200,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "hiddenPrerequisites": [
+        "SterileMaterials",
+        "ComplexFurniture"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 13.0,
+      "researchViewY": 1.8,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->hospitalization",
+          "subject_story->oversaw a revolution in the standards of medical care",
+          "subject_story->constructed the first of the system's public hospitals",
+          "subject_story->focused on profit, selling [ANYPAWN_pronoun] superior medical suites to the wealthy",
+          "subject_gerund->constructing hospital beds"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "Hydroponics": {
+      "defName": "Hydroponics",
+      "label": "hydroponics",
+      "description": "Build hydroponics basins to rapidly grow crops indoors regardless of the terrain or weather outside.",
+      "baseCost": 700,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 1.5,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->hydroponics",
+          "subject_story->joined a generation ship crew as their crop specialist",
+          "subject_story->established a hydroponics facility to feed the hungry",
+          "subject_story->traveled around, teaching artificial plant growth to new colonists",
+          "subject_gerund->building hydroponics",
+          "subject_gerund->growing plants indoors"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "IEDs": {
+      "defName": "IEDs",
+      "label": "IEDs",
+      "description": "Build improvised traps from any kind of mortar shell.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "hideWhen": {
+        "trapsDisabled": true
+      },
+      "researchViewX": 7.0,
+      "researchViewY": 0.9,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->improvised explosive traps",
+          "subject_story->disarmed the leftover shells of the war, sending them onto the new frontline as mines",
+          "subject_story->came under mortar fire, only surviving by crafting traps from the enemy's many dud shells",
+          "subject_story->advocated for the rights of small settlements, where unexploded munitions were a constant peril",
+          "subject_gerund->crafting improvised explosive traps"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "LongBlades": {
+      "defName": "LongBlades",
+      "label": "long blades",
+      "description": "Craft longswords and spears.",
+      "baseCost": 400,
+      "techLevel": "Medieval",
+      "prerequisites": [
+        "Smithing"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 5.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->medieval weaponry",
+          "subject_story->rode with the Betaduke's Fifth Light Cavalry as they conquered the sector",
+          "subject_story->was enslaved as a weaponsmith beneath the arena on an iron age planet",
+          "subject_story->trained the hoplites on a warworld to use their weapons' reach",
+          "subject_gerund->smithing medieval weapons"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "LongRangeMineralScanner": {
+      "defName": "LongRangeMineralScanner",
+      "label": "long-range mineral scanner",
+      "description": "Construct long-range mineral scanners your researchers can use to detect precious minerals across the planet. Can be tuned to find a specific mineral. Requires advanced components to construct.",
+      "baseCost": 2000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "hiddenPrerequisites": [
+        "Machining"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 12.0,
+      "researchViewY": 4.2,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->long-range mineral detection",
+          "subject_story->built so many scanners that the planet's entire geology was revealed",
+          "subject_story->discovered with a scanner what the other settlements were mining and made huge profits through trading",
+          "subject_story->mined out the entirety of the planet's jade for religious effigies",
+          "subject_gerund->constructing long-range mineral scanners"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "Machining": {
+      "defName": "Machining",
+      "label": "machining",
+      "description": "Build machining tables to craft guns, grenades, flak armor, and to shred dead mechanoids for resources.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity",
+        "Smithing"
+      ],
+      "researchViewX": 5.0,
+      "researchViewY": 3.5,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->machining",
+          "subject_story->gathered the remains of dead mechanoids and shredded them for resources",
+          "subject_story->quietly built an arsenal of self-made weapons in the basement of a suburban home",
+          "subject_story->built machining tables for many gunsmiths, despite being a pacifist",
+          "subject_gerund->building machining equipment",
+          "subject_gerund->machining"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "MedicineProduction": {
+      "defName": "MedicineProduction",
+      "label": "medicine production",
+      "description": "Produce standard industrial-tech medicine by combining herbal medicine, neutroamine, and cloth.",
+      "baseCost": 1500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction",
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 0.0,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->medical synthesis",
+          "subject->medicine production",
+          "subject_story->researched urbworld medicine, aiming to distribute the knowledge more widely",
+          "subject_story->was puzzled by the origins of neutroamine and determined to find out more",
+          "subject_story->seized the resources of a drug-dealer and produced useful medicines instead",
+          "subject_gerund->producing industrial-tech medicine"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "MicroelectronicsBasics": {
+      "defName": "MicroelectronicsBasics",
+      "label": "microelectronics",
+      "description": "Work with complex microelectronics. This unlocks the hi-tech research bench and comms console.",
+      "baseCost": 3000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 10.0,
+      "researchViewY": 3.0,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->microelectronics",
+          "subject_story->moved into the development of microelectronics",
+          "subject_story->constructed the first of many research bench variants",
+          "subject_story->moved from town to town, praising the virtues of pure research",
+          "subject_gerund->crafting microelectronics"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "MoisturePump": {
+      "defName": "MoisturePump",
+      "label": "moisture pump",
+      "description": "Construct moisture pumps, which very slowly normalize the moisture in the ground around them. They can turn wet ground dry and convert soft sand into normal sand.",
+      "baseCost": 1200,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "hiddenPrerequisites": [
+        "Machining"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 4.2,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->moisture pumps",
+          "subject_story->studied the ancient windmill moisture pumps of Earth",
+          "subject_story->drained the great swamps that bred disease",
+          "subject_story->tried to drain the seas, foolishly",
+          "subject_gerund->constructing moisture pumps"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "Mortars": {
+      "defName": "Mortars",
+      "label": "mortars",
+      "description": "Build mortars which can lob shells long distances - even over walls.",
+      "baseCost": 2000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Gunsmithing"
+      ],
+      "hideWhen": {
+        "mortarsDisabled": true
+      },
+      "researchViewX": 7.0,
+      "researchViewY": 4.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->artillery",
+          "subject->mortars",
+          "subject_story->was instrumental in the glasshouse siege that overthrew the town council",
+          "subject_story->developed a collapsible, lightweight mortar tube for the local police",
+          "subject_story->demolished the many derelict buildings from a distance, with explosive shells",
+          "subject_gerund->crafting mortars",
+          "subject_gerund->constructing simple artillery"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "MultiAnalyzer": {
+      "defName": "MultiAnalyzer",
+      "label": "multi-analyzer",
+      "description": "Build multi-analyzers which increase research speed and allow higher-level research projects.",
+      "baseCost": 4000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "hiddenPrerequisites": [
+        "Machining"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 14.0,
+      "researchViewY": 3.0,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->multi-analysis",
+          "subject_story->automated a research laboratory",
+          "subject_story->unlocked the trans-spectrum secrets of the universe",
+          "subject_story->helped identify new stable isotopes",
+          "subject_gerund->constructing multi-analyzers"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "MultibarrelWeapons": {
+      "defName": "MultibarrelWeapons",
+      "label": "multibarrel weapons",
+      "description": "Assemble miniguns.",
+      "baseCost": 2600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "hiddenPrerequisites": [
+        "GasOperation"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 12.0,
+      "researchViewY": 3.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->miniguns",
+          "subject_story->constructed a unique portable minigun, which was the only thing found after the squad's disappearance",
+          "subject_story->designed massive hoppers to ensure the minigun ammo didn't run out",
+          "subject_story->built guns explicitly to kill every last person in a room",
+          "subject_gerund->crafting multibarrel weapons"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "NutrientPaste": {
+      "defName": "NutrientPaste",
+      "label": "nutrient paste",
+      "description": "Build nutrient paste dispensers which efficiently produce edible meals from raw nutritive feedstocks, while requiring no labor at all.",
+      "baseCost": 400,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 8.0,
+      "researchViewY": 1.5,
+      "tags": [
+        "ClassicStart"
+      ],
+      "generalRules": {
+        "rulesStrings": [
+          "subject->nutrient paste",
+          "subject_story->worked in a factory canteen and devised nutrient paste as a way to avoid all labor",
+          "subject_story->lost [ANYPAWN_possessive] taste of smell to disease, so devised a cheap, flavorless nutrient paste",
+          "subject_story->advocated for the recycling of all organic matter into nutrient paste, even corpses",
+          "subject_gerund->building nutrient paste dispensers"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "PackagedSurvivalMeal": {
+      "defName": "PackagedSurvivalMeal",
+      "label": "packaged survival meal",
+      "description": "Produce packaged survival meals which never go bad. Great for traveling.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "NutrientPaste"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 1.5,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->packaged survival meals",
+          "subject->non-perishable food",
+          "subject_story-> knew, when disaster struck, there were enough packaged meals to survive until rescuers arrived",
+          "subject_story->established a social kitchen, which donated survival meals to all outgoing vessels",
+          "subject_story->discovered survival meals in the mountains that were hundreds of years old",
+          "subject_gerund->preparing survival meals"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "PassiveCooler": {
+      "defName": "PassiveCooler",
+      "label": "passive cooler",
+      "description": "Make passive coolers, to cool indoor spaces without using electricity.",
+      "baseCost": 400,
+      "techLevel": "Neolithic",
+      "tags": [
+        "ClassicStart",
+        "TribalStart"
+      ],
+      "researchViewX": 0.0,
+      "researchViewY": 2.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->evaporation",
+          "subject->passive coolers",
+          "subject_story->moved to a sweltering tropical world and developed unique techniques for staying cool",
+          "subject_story->researched primitive techniques for cooling areas in the comfort of a coreworld's libraries",
+          "subject_story->noticed, on the shores of an oceanic planet, that it was cooler where the sea spray settled",
+          "subject_gerund->building passive coolers"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "Pemmican": {
+      "defName": "Pemmican",
+      "label": "pemmican",
+      "description": "Make pemmican, a preserved mixture of meat and plant matter that doesn't go bad for a long time. Great for traveling.",
+      "baseCost": 500,
+      "techLevel": "Neolithic",
+      "tags": [
+        "TribalStart"
+      ],
+      "researchViewX": 1.0,
+      "researchViewY": 1.4,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->pemmican production",
+          "subject_story->mastered pemmican production during a long pilgrimage to the planet's Spire",
+          "subject_story->survived solely on pemmican when a passenger liner crashed on a glassworld",
+          "subject_story->taught pemmican production to feral tribes",
+          "subject_gerund->making pemmican"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "PenoxycylineProduction": {
+      "defName": "PenoxycylineProduction",
+      "label": "penoxycyline production",
+      "description": "Produce penoxycyline, a disease prevention drug which blocks plague, malaria, and more before they start.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 2.8,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->penoxycyline production",
+          "subject_story->lectured to the United Planets about preventative medicine",
+          "subject_story->was driven out of Dawn Falls as a quack, for selling a medicine that \"doesn't do anything\"",
+          "subject_story->prevented an outbreak of malaria from spreading through careful penoxycyline dosage",
+          "subject_gerund->synthesizing penoxycyline"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "PlateArmor": {
+      "defName": "PlateArmor",
+      "label": "plate armor",
+      "description": "Smith suits of plate armor from metal or wood. This heavy armor noticeably slows movement, but protects very effectively.",
+      "baseCost": 600,
+      "techLevel": "Medieval",
+      "prerequisites": [
+        "Smithing",
+        "ComplexClothing"
+      ],
+      "researchViewX": 2.0,
+      "researchViewY": 5.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->plate armor",
+          "subject_story->crafted armor from scrap, when the authorities surrounded [ANYPAWN_possessive] family's shack",
+          "subject_story->became known as the Green Smith, when moss grew on the wooden armor",
+          "subject_story->started the first armorworker's collective on an urbworld",
+          "subject_gerund->smithing plate armor"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "PoweredArmor": {
+      "defName": "PoweredArmor",
+      "label": "marine armor",
+      "description": "Build marine armor, a general-use powered armor suit used by high-tech shock troops. Note that these also require advanced components.",
+      "baseCost": 6000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ReconArmor"
+      ],
+      "hiddenPrerequisites": [
+        "ComplexClothing"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 18.0,
+      "researchViewY": 1.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->marine armor",
+          "subject_story->was employed by the shock troops to maintain their armor",
+          "subject_story->tested the armor by walking, unarmed, through a hostile feral village without receiving a scratch",
+          "subject_story->intended the armor as protection against the planet's hostile weather, but it worked well against the pirates too",
+          "subject_gerund->constructing shock troop armor",
+          "subject_gerund->constructing marine armor",
+          "subject_gerund->constructing general-use advanced armor"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "PrecisionRifling": {
+      "defName": "PrecisionRifling",
+      "label": "precision rifling",
+      "description": "Craft precisely-machined guns like assault rifles and sniper rifles.",
+      "baseCost": 1400,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "GasOperation",
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 3.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->rifles",
+          "subject_story->improved the tolerances of a foundry's processes, enabling the production of quality rifling",
+          "subject_story->was hunted by neanderthals but constructed a sniper rifle to safely kill their leader",
+          "subject_story->became briefly famous for shooting an ambrosia fruit out of the overlord's hand",
+          "subject_gerund->crafting rifles"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "Prosthetics": {
+      "defName": "Prosthetics",
+      "label": "prosthetics",
+      "description": "Build inexpensive prosthetic body parts to replace lost limbs. Requires a skilled doctor to attach.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Machining"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 4.8,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->prosthesis",
+          "subject_story->had a limb replaced with a prosthetic, to show how easy it was",
+          "subject_story->opened a prosthetics clinic",
+          "subject_story->began crafting bespoke fake limbs for the many war veterans in the area",
+          "subject_gerund->crafting prosthetics"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "PsychiteRefining": {
+      "defName": "PsychiteRefining",
+      "label": "psychite refining",
+      "description": "Refine psychoid leaves into flake and yayo, different forms of the euphoric psychite drug.",
+      "baseCost": 400,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 0.7,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->psychite production",
+          "subject_story->used [ANYPAWN_possessive] university job as cover for [ANYPAWN_possessive] drug-dealing",
+          "subject_story->started a commune where low-dose flake was mixed into the food",
+          "subject_story->campaigned for the legalisation of yayo on a nearby urbworld",
+          "subject_gerund->refining psychite"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "PsychoidBrewing": {
+      "defName": "PsychoidBrewing",
+      "label": "psychoid brewing",
+      "description": "Prepare psychoid leaves into a mildly euphoria-inducing and addictive tea at the campfire or cooking stove.",
+      "baseCost": 500,
+      "techLevel": "Neolithic",
+      "tags": [
+        "TribalStart"
+      ],
+      "researchViewX": 2.0,
+      "researchViewY": 0.7,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->psychoid",
+          "subject_story->joined a short-lived psychoid commune on a cult world",
+          "subject_story->experimented with psychoid to help traumatized soldiers",
+          "subject_story->legalized psychoid for mass production across several coreworlds, when [ANYPAWN_pronoun] had the power to do so",
+          "subject_gerund->brewing psychoid"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "ReconArmor": {
+      "defName": "ReconArmor",
+      "label": "recon armor",
+      "description": "Craft recon armor, a light powered armor suit used by scout troops who need protection on the move. Note that these also require advanced components.",
+      "baseCost": 6000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "Fabrication"
+      ],
+      "hiddenPrerequisites": [
+        "ComplexClothing"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 17.0,
+      "researchViewY": 1.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->recon armor",
+          "subject_story->led the rebel scouts against the Imperial forces, until captured",
+          "subject_story->crafted powered armor light and resilient enough for the hammer-users to close with the enemy",
+          "subject_story->intended recon armor more for hunters than soldiers. It sold well, regardless",
+          "subject_gerund->crafting recon armor",
+          "subject_gerund->reducing armor weight"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "RecurveBow": {
+      "defName": "RecurveBow",
+      "label": "recurve bow",
+      "description": "Build the recurve bow, an effective and inexpensive ranged weapon.",
+      "baseCost": 400,
+      "techLevel": "Neolithic",
+      "tags": [
+        "TribalStart"
+      ],
+      "researchViewX": 0.0,
+      "researchViewY": 0.7,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->bowyery",
+          "subject->bow-making",
+          "subject_story->tracked a rabid boomalope for four days before killing it with a single arrow",
+          "subject_story->settled near a yew forest to secure the perfect materials for bows",
+          "subject_story->raised the colony children as hunter-gatherers, with every one a master archer",
+          "subject_gerund->crafting bows"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "RocketswarmLauncher": {
+      "defName": "RocketswarmLauncher",
+      "label": "rocketswarm launcher",
+      "description": "Produce rocketswarm launchers, single-burst turrets which can devastate a wide area at a key moment in battle.",
+      "baseCost": 3000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MultiAnalyzer",
+        "HeavyTurrets"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "hideWhen": {
+        "turretsDisabled": true
+      },
+      "researchViewX": 15.0,
+      "researchViewY": 4.2,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->rocket turrets",
+          "subject_story->testified about the use of rocketswarm launchers against civilian targets",
+          "subject_story->constructed last-ditch defenses, including traps and launchers, in case the settlement was ever threatened",
+          "subject_story->started by constructing primitive rockets to reach space, but the high failure rate led to them being repurposed as weapons",
+          "subject_gerund->constructing rocket turrets"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "ShieldBelt": {
+      "defName": "ShieldBelt",
+      "label": "shields",
+      "description": "Build wearable shield gear. Shields use momentum-repulsion technology to prevent projectiles from traversing the field boundary.",
+      "baseCost": 1000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "hiddenPrerequisites": [
+        "ComplexClothing"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 1.2,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->personal shielding",
+          "subject_story->survived an assassination attempt, thanks to a prototype shield",
+          "subject_story->hustled at billiards, using a hidden momentum repeller",
+          "subject_story->killed an enemy by advancing a blade slowly enough to bypass their shield",
+          "subject_gerund->crafting personal shields"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "ShipBasics": {
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "tags": [
+        "ShipRelated"
+      ],
+      "defName": "ShipBasics",
+      "label": "starflight basics",
+      "description": "Construct the structural and supportive elements of a starship. This is the first step in building a ship to leave this star system.",
+      "baseCost": 4000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "AdvancedFabrication"
+      ],
+      "researchViewX": 20.0,
+      "researchViewY": 3.0,
+      "discoveredLetterTitle": "About: Launching the ship",
+      "discoveredLetterText": "Escaping from this planet - it would be freedom at last, and maybe a return home.\\n\\nBut also incredibly dangerous.\\n\\nA new Ship category is available in the Architect menu from which you may build ship parts once the appropriate technology is researched. Ships require several different parts in order to launch, including a ship reactor.\\n\\nShip reactors take 15 days to charge up and many desperate souls want off this planet. Once you begin that process, the ship reactor will emit an energy signature detectable from thousands of kilometers away. Raiders will flock to attack you in waves, with an intensity you've never seen. Mechanoids are also known to be attracted to such energy signatures.\\n\\nIt won't start until you activate your ship's reactor, but when it does, it'll be ferocious. You'll need to stockpile resources, weapons, and defenses for the onslaught if you hope to escape alive.",
+      "discoveredLetterDisabledWhen": {
+        "bigThreatsDisabled": true
+      },
+      "generalRules": {
+        "rulesStrings": [
+          "subject->starship structural engineering",
+          "subject_story->recruited starship engineers for a glitterworld fleet",
+          "subject_story->was a structural designer in an urbworld skyripper district",
+          "subject_story->harvested shipwrecks in the debris belt of a deadworld",
+          "subject_gerund->constructing starship structures"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_5_Ship.xml",
+        "parentChain": [
+          "ShipResearchProjectBase"
+        ]
+      }
+    },
+    "ShipComputerCore": {
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "tags": [
+        "ShipRelated"
+      ],
+      "defName": "ShipComputerCore",
+      "label": "machine persuasion",
+      "description": "Build a reward-signal system to persuade an existing persona core into serving as a ship's machine captain. Since people sleep during interstellar travel, a persona core is necessary to handle the complex decisions of a years-long starflight.",
+      "baseCost": 3000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 1.8,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->persona core incentivization",
+          "subject->starship AI sanity maintenance",
+          "subject_story->regained control of an aberrant ship's core with careful reconditioning",
+          "subject_story->set up colony-management simulations to occupy the ship's core during the many years of interstellar travel",
+          "subject_story->kept a ship's core company during a 'short' interstellar trip, learning much about cores in the process",
+          "subject_gerund->incentivizing persona cores",
+          "subject_gerund->maintaining starship AI sanity",
+          "subject_gerund->constructing reward-signal systems"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_5_Ship.xml",
+        "parentChain": [
+          "ShipResearchProjectBase"
+        ]
+      }
+    },
+    "ShipCryptosleep": {
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "tags": [
+        "ShipRelated"
+      ],
+      "defName": "ShipCryptosleep",
+      "label": "vacuum cryptosleep casket",
+      "description": "Construct hardened cryptosleep caskets tough enough to be exposed to vacuum, for transporting people on the years-long journey between stars.",
+      "baseCost": 2800,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "hiddenPrerequisites": [
+        "Cryptosleep"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 3.0,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->starship-grade cryptosleep caskets",
+          "subject_story->replaced the failed cryptosleep caskets on the CMC Celeste, so the old generation ship could be used again",
+          "subject_story->was accidentally ejected in deep space, surviving in a self-designed casket for two months",
+          "subject_story->lectured on the differences between planetary- and starship-grade equipment",
+          "subject_gerund->constructing hardened cryptosleep caskets"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_5_Ship.xml",
+        "parentChain": [
+          "ShipResearchProjectBase"
+        ]
+      }
+    },
+    "ShipEngine": {
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "tags": [
+        "ShipRelated"
+      ],
+      "defName": "ShipEngine",
+      "label": "Johnson-Tanaka drive",
+      "description": "Construct a Johnson-Tanaka drive for a ship. The JT drive can push you to other stars by leveraging quantum scale effects to beam momentum to distant stars. Of course, as with all starships, it still takes many years to get anywhere.",
+      "baseCost": 6000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 5.4,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->Johnson-Tanaka theory",
+          "subject->exotic momentum transfer",
+          "subject_story->lectured in the university on Johnson, Tanaka and quantum-scale effects",
+          "subject_story->constructed a Johnson-Tanaka drive from first principles for a thesis",
+          "subject_story->maintained a Johnson-Tanaka drive for two decades, as the ship traveled between the stars",
+          "subject_gerund->constructing starship drives"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_5_Ship.xml",
+        "parentChain": [
+          "ShipResearchProjectBase"
+        ]
+      }
+    },
+    "ShipReactor": {
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "tags": [
+        "ShipRelated"
+      ],
+      "defName": "ShipReactor",
+      "label": "starship reactor",
+      "description": "Build a long-duration nuclear reactor to power a starship. Note that reactors have a long startup process that will attract raiders.",
+      "baseCost": 6000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 4.3,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->starship nuclear reactor",
+          "subject_story->constructed a new reactor for a colony ship, but never lived to see it lift off",
+          "subject_story->defended the ship whilst the reactor span up, against raiders desperate to get off-world",
+          "subject_story->used a starship reactor as the back-up power for a genebank buried beneath the planet's ice-cap",
+          "subject_gerund->constructing starship reactors"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_5_Ship.xml",
+        "parentChain": [
+          "ShipResearchProjectBase"
+        ]
+      }
+    },
+    "ShipSensorCluster": {
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "tags": [
+        "ShipRelated"
+      ],
+      "defName": "ShipSensorCluster",
+      "label": "starflight sensors",
+      "description": "Construct long-range sensors for a starship. These sensors are essential for navigation, communication, and threat avoidance.",
+      "baseCost": 4000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "hiddenPrerequisites": [
+        "LongRangeMineralScanner"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 0.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->interstellar navigation",
+          "subject_story->used prototype starship sensors to detect an incoming extinction-level asteroid and evacuate the planet",
+          "subject_story->was employed as navigator and cook on a Glitterworld star-yacht",
+          "subject_story->refined the design of long-range sensors, improving their utility",
+          "subject_gerund->navigating interstellar space",
+          "subject_gerund->constructing starship sensors"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_5_Ship.xml",
+        "parentChain": [
+          "ShipResearchProjectBase"
+        ]
+      }
+    },
+    "Smithing": {
+      "defName": "Smithing",
+      "label": "smithing",
+      "description": "Build smithies for crafting metal weapons like knives, gladii, and maces. Work metal into clean, beautiful floor tiles.",
+      "baseCost": 700,
+      "techLevel": "Medieval",
+      "researchViewX": 1.0,
+      "researchViewY": 3.5,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->blacksmithing",
+          "subject_story->settled in a medieval hamlet and mastered simple metal crafting",
+          "subject_story->built glitterworld smithies for the Renaissance reenactment guilds",
+          "subject_gerund->smithing"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "SmokepopBelt": {
+      "defName": "SmokepopBelt",
+      "label": "smokepop packs",
+      "description": "Build smokepop packs which allow the wearer to deploy a defensive smokescreen.",
+      "baseCost": 300,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Machining"
+      ],
+      "hiddenPrerequisites": [
+        "ComplexClothing"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 4.8,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->smokescreen",
+          "subject_story->worked as a hauler for bands, using smokepops for special effects",
+          "subject_story->established a defensive smokepop perimeter around the local towns, to keep the wildlife back",
+          "subject_story->used smokepop packs to train new firefighters, without the peril of actual fire",
+          "subject_gerund->building smokepop packs",
+          "subject_gerund->deploying smokescreens"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "SniperTurret": {
+      "defName": "SniperTurret",
+      "label": "uranium slug turret",
+      "description": "Produce the armor-penetrating uranium slug turret. It fires uranium slugs which tear through plasteel like paper, but it's less effective at close range.",
+      "baseCost": 3000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MultiAnalyzer",
+        "HeavyTurrets"
+      ],
+      "hiddenPrerequisites": [
+        "PrecisionRifling"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "hideWhen": {
+        "turretsDisabled": true
+      },
+      "researchViewX": 15.0,
+      "researchViewY": 3.6,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->sniper turrets",
+          "subject_story->led the clean-up after the war, collecting spent radioactive uranium slugs from the front line",
+          "subject_story->saw a turret shoot straight through an assault mechanoid and needed to understand how",
+          "subject_story->researched the effects of ammunition density on armor",
+          "subject_gerund->constructing sniper turrets"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "SolarPanels": {
+      "defName": "SolarPanels",
+      "label": "solar panel",
+      "description": "Build solar panels for electricity generation.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 2.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->solar panels",
+          "subject->solar energy",
+          "subject_story->established a multi-spectrum solar farm",
+          "subject_story->studied ways of maximizing the percentage of solar energy captured",
+          "subject_story->left on a sundiver to see a fly-by of a star's photosphere",
+          "subject_gerund->building solar panels"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "SterileMaterials": {
+      "defName": "SterileMaterials",
+      "label": "sterile materials",
+      "description": "Construct sterile tiles to make cleanrooms for safer and more effective medical treatment, research, and cooking.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 8.0,
+      "researchViewY": 0.9,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->sterile surfaces",
+          "subject_story->prevented many deaths by insisting on effective, consistent sterilization of all equipment",
+          "subject_story->started a kibble kitchen which, uniquely for the system, was known to be free of food poisoning",
+          "subject_story->established a decorative tile factory, with a sideline in medical equipment and sterile tiles",
+          "subject_gerund->sterilizing surfaces",
+          "subject_gerund->constructing sterilized surfaces"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "Stonecutting": {
+      "defName": "Stonecutting",
+      "label": "stonecutting",
+      "description": "Cut rock chunks into stone blocks for use in construction. Build beautiful stone tile floors or ugly concrete walkways.",
+      "baseCost": 300,
+      "techLevel": "Medieval",
+      "tags": [
+        "ClassicStart"
+      ],
+      "researchViewX": 0.0,
+      "researchViewY": 1.4,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->masonry",
+          "subject_story->was the first in a line of temple designers, all sharing the same name",
+          "subject_story->developed unique techniques for cutting the hardest rock with basic tools",
+          "subject_story->tiled the entirety of the viceroy's palace on a medieval world",
+          "subject_gerund->stonecutting",
+          "subject_gerund->cutting stones"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "TransportPod": {
+      "defName": "TransportPod",
+      "label": "transport pod",
+      "description": "Construct launchable transport pods that you can use to send people and supplies long distances across the planet's surface. Can be used for raiding, travel, sending gifts, and more.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "hiddenPrerequisites": [
+        "BiofuelRefining",
+        "Machining"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 13.0,
+      "researchViewY": 1.2,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->transport pods",
+          "subject_story->landed a pod in the middle of a feral tribe and barely escaped alive",
+          "subject_story->spent a fortune sending a transport pod to the object of [ANYPAWN_possessive] affection, carrying a single wedding ring",
+          "subject_story->staved off famine through judicious pod deployment",
+          "subject_gerund->constructing transport pods"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_3_Microelectronics.xml"
+      }
+    },
+    "TreeSowing": {
+      "defName": "TreeSowing",
+      "label": "tree sowing",
+      "description": "Sow the local biome's natural trees in your fields.",
+      "baseCost": 1000,
+      "techLevel": "Neolithic",
+      "researchViewX": 0.0,
+      "researchViewY": 0.0,
+      "tags": [
+        "TribalStart"
+      ],
+      "generalRules": {
+        "rulesStrings": [
+          "subject->tree sowing",
+          "subject_story->propagated trees across a long-dead planetoid, trying to bring life back",
+          "subject_story->published a paper about maintaining natural ecosystems",
+          "subject_story->worked in a tree nursery on an animal world",
+          "subject_gerund->sowing trees"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "TubeTelevision": {
+      "defName": "TubeTelevision",
+      "label": "tube television",
+      "description": "Produce tube televisions for recreational watching.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "hiddenPrerequisites": [
+        "ComplexFurniture"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 0.9,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->tube televisions",
+          "subject_story->designed a faux-retro television set that could pick up interstellar signals",
+          "subject_story->moved into broadcasting, producing programmes just for the archaic tube televisions",
+          "subject_story->ensured that everyone knew the dangers of cathode ray tubes",
+          "subject_gerund->producing tube televisions"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    },
+    "VitalsMonitor": {
+      "defName": "VitalsMonitor",
+      "label": "vitals monitor",
+      "description": "Build vitals monitors which improve medical outcomes when placed next to hospital beds.",
+      "baseCost": 2500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MultiAnalyzer",
+        "HospitalBed"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 15.0,
+      "researchViewY": 1.8,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->vital signs monitoring",
+          "subject_story->struggled in an overcrowded hospital and vowed to work for change",
+          "subject_story->nursed a glassworld survivor back to health",
+          "subject_story->monitored the isolation ward remotely, sending mechanoids in for treatments",
+          "subject_gerund->monitoring vital signs",
+          "subject_gerund->constructing vital signs monitors"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_4_MultiAnalyzer.xml"
+      }
+    },
+    "WakeUpProduction": {
+      "defName": "WakeUpProduction",
+      "label": "wake-up production",
+      "description": "Synthesize wake-up, a work performance-enhancing drug which replaces the need for sleep.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 1.4,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->wake-up production",
+          "subject_story->tried to overcome caffeine addiction by taking wake-up",
+          "subject_story->treated narcoleptics and sleepwalkers with carefully timed wake-up doses",
+          "subject_story->moved everyone to the dark side of an asteroid and used wake-up to maintain their biorhythms",
+          "subject_gerund->synthesizing wake-up"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_1.xml"
+      }
+    },
+    "WatermillGenerator": {
+      "defName": "WatermillGenerator",
+      "label": "watermill generator",
+      "description": "Build watermill generators on rivers to generate a steady supply of power.",
+      "baseCost": 700,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 8.0,
+      "researchViewY": 2.1,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->watermill generators",
+          "subject_story->watched twigs and leaves get pulled downstream and envisioned the power there",
+          "subject_story->hooked cabling up to an ancient flour mill on a feudalworld",
+          "subject_story->beached a paddle steamer on a ruinworld's shores and converted it into a watermill",
+          "subject_gerund->watermill generators"
+        ]
+      },
+      "_meta": {
+        "defType": "ResearchProjectDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchProjects_2_Electricity.xml"
+      }
+    }
+  }
+}

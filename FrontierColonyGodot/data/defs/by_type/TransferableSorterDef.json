@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "def_type": "TransferableSorterDef",
+  "count": 7,
+  "defs": {
+    "Category": {
+      "defName": "Category",
+      "label": "category",
+      "comparerClass": "TransferableComparer_Category",
+      "_meta": {
+        "defType": "TransferableSorterDef",
+        "sourceFile": "Defs/Misc/TradeDialogSorterDefs/TransferableSorters.xml"
+      }
+    },
+    "HitPointsPercentage": {
+      "defName": "HitPointsPercentage",
+      "label": "hit points percentage",
+      "comparerClass": "TransferableComparer_HitPointsPercentage",
+      "_meta": {
+        "defType": "TransferableSorterDef",
+        "sourceFile": "Defs/Misc/TradeDialogSorterDefs/TransferableSorters.xml"
+      }
+    },
+    "MarketValue": {
+      "defName": "MarketValue",
+      "label": "market value",
+      "comparerClass": "TransferableComparer_MarketValue",
+      "_meta": {
+        "defType": "TransferableSorterDef",
+        "sourceFile": "Defs/Misc/TradeDialogSorterDefs/TransferableSorters.xml"
+      }
+    },
+    "Mass": {
+      "defName": "Mass",
+      "label": "mass",
+      "comparerClass": "TransferableComparer_Mass",
+      "_meta": {
+        "defType": "TransferableSorterDef",
+        "sourceFile": "Defs/Misc/TradeDialogSorterDefs/TransferableSorters.xml"
+      }
+    },
+    "Name": {
+      "defName": "Name",
+      "label": "name",
+      "comparerClass": "TransferableComparer_Name",
+      "_meta": {
+        "defType": "TransferableSorterDef",
+        "sourceFile": "Defs/Misc/TradeDialogSorterDefs/TransferableSorters.xml"
+      }
+    },
+    "None": {
+      "defName": "None",
+      "label": "none",
+      "comparerClass": "TransferableComparer_None",
+      "_meta": {
+        "defType": "TransferableSorterDef",
+        "sourceFile": "Defs/Misc/TradeDialogSorterDefs/TransferableSorters.xml"
+      }
+    },
+    "Quality": {
+      "defName": "Quality",
+      "label": "quality",
+      "comparerClass": "TransferableComparer_Quality",
+      "_meta": {
+        "defType": "TransferableSorterDef",
+        "sourceFile": "Defs/Misc/TradeDialogSorterDefs/TransferableSorters.xml"
+      }
+    }
+  }
+}

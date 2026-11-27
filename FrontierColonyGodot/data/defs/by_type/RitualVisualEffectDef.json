@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "def_type": "RitualVisualEffectDef",
+  "count": 1,
+  "defs": {
+    "Speech": {
+      "defName": "Speech",
+      "comps": [
+        {
+          "_class": "CompProperties_RitualEffectSpawnOnPawn",
+          "fleckDef": "SpeechLines",
+          "compClass": "CompRitualEffect_SpawnOnOrganizer",
+          "requiredTag": "Arrived",
+          "eastRotationOffset": [
+            0.5,
+            0,
+            0.2
+          ],
+          "westRotationOffset": [
+            -0.5,
+            0,
+            0.2
+          ],
+          "northRotationOffset": [
+            0,
+            0,
+            0.5
+          ],
+          "spawnIntervalTicks": 45
+        }
+      ],
+      "_meta": {
+        "defType": "RitualVisualEffectDef",
+        "sourceFile": "Defs/RitualEffectDefs/RitualEffectDefs.xml"
+      }
+    }
+  }
+}

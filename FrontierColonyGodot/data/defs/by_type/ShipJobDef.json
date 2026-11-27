@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "def_type": "ShipJobDef",
+  "count": 7,
+  "defs": {
+    "Arrive": {
+      "defName": "Arrive",
+      "jobClass": "ShipJob_Arrive",
+      "_meta": {
+        "defType": "ShipJobDef",
+        "sourceFile": "Defs/ShipJobDefs/ShipJobDefs.xml"
+      }
+    },
+    "FlyAway": {
+      "defName": "FlyAway",
+      "jobClass": "ShipJob_FlyAway",
+      "blocksDisposalIfQueuedUnspawned": false,
+      "_meta": {
+        "defType": "ShipJobDef",
+        "sourceFile": "Defs/ShipJobDefs/ShipJobDefs.xml"
+      }
+    },
+    "Unload": {
+      "defName": "Unload",
+      "jobClass": "ShipJob_Unload",
+      "blocksDisposalIfQueuedUnspawned": false,
+      "_meta": {
+        "defType": "ShipJobDef",
+        "sourceFile": "Defs/ShipJobDefs/ShipJobDefs.xml"
+      }
+    },
+    "Unload_Destination": {
+      "defName": "Unload_Destination",
+      "jobClass": "ShipJob_Unload",
+      "_meta": {
+        "defType": "ShipJobDef",
+        "sourceFile": "Defs/ShipJobDefs/ShipJobDefs.xml"
+      }
+    },
+    "WaitForever": {
+      "defName": "WaitForever",
+      "jobClass": "ShipJob_WaitForever",
+      "_meta": {
+        "defType": "ShipJobDef",
+        "sourceFile": "Defs/ShipJobDefs/ShipJobDefs.xml"
+      }
+    },
+    "WaitSendable": {
+      "defName": "WaitSendable",
+      "jobClass": "ShipJob_WaitSendable",
+      "_meta": {
+        "defType": "ShipJobDef",
+        "sourceFile": "Defs/ShipJobDefs/ShipJobDefs.xml"
+      }
+    },
+    "WaitTime": {
+      "defName": "WaitTime",
+      "jobClass": "ShipJob_WaitTime",
+      "_meta": {
+        "defType": "ShipJobDef",
+        "sourceFile": "Defs/ShipJobDefs/ShipJobDefs.xml"
+      }
+    }
+  }
+}

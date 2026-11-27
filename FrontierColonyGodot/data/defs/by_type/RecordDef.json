@@ -1,0 +1,750 @@
+{
+  "schema_version": 1,
+  "def_type": "RecordDef",
+  "count": 67,
+  "defs": {
+    "AnimalsSlaughtered": {
+      "defName": "AnimalsSlaughtered",
+      "label": "animals slaughtered",
+      "description": "The number of animals I have slaughtered.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "AnimalsTamed": {
+      "defName": "AnimalsTamed",
+      "label": "animals tamed",
+      "description": "The number of animals I have tamed.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ArtifactsActivated": {
+      "defName": "ArtifactsActivated",
+      "label": "artifacts activated",
+      "description": "The number of artifacts I have activated.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "BodiesStripped": {
+      "defName": "BodiesStripped",
+      "label": "bodies stripped",
+      "description": "The number of bodies I have stripped.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "CellsMined": {
+      "defName": "CellsMined",
+      "label": "cells mined",
+      "description": "The number of cells I have mined out.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ContainersOpened": {
+      "defName": "ContainersOpened",
+      "label": "containers opened",
+      "description": "The number of containers I have opened.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "CorpsesBuried": {
+      "defName": "CorpsesBuried",
+      "label": "corpses buried",
+      "description": "The number of corpses I have buried.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "DamageDealt": {
+      "defName": "DamageDealt",
+      "label": "damage dealt",
+      "description": "The amount of damage I have dealt.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "DamageTaken": {
+      "defName": "DamageTaken",
+      "label": "damage taken",
+      "description": "The amount of damage I have taken.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "FiresExtinguished": {
+      "defName": "FiresExtinguished",
+      "label": "fires extinguished",
+      "description": "The number of fires I have extinguished.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "Headshots": {
+      "defName": "Headshots",
+      "label": "headshots",
+      "description": "The number of headshots I have made.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "Kills": {
+      "defName": "Kills",
+      "label": "kills",
+      "description": "The number of creatures I have killed.",
+      "type": "Int",
+      "displayOrder": 0,
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "KillsAnimals": {
+      "defName": "KillsAnimals",
+      "label": "kills (animals)",
+      "description": "The number of animals I have killed.",
+      "type": "Int",
+      "displayOrder": 0,
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "KillsHumanlikes": {
+      "defName": "KillsHumanlikes",
+      "label": "kills (humanlikes)",
+      "description": "The number of humanlike characters I have killed.",
+      "type": "Int",
+      "displayOrder": 0,
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "KillsMechanoids": {
+      "defName": "KillsMechanoids",
+      "label": "kills (mechanoids)",
+      "description": "The number of mechanoids I have killed.",
+      "type": "Int",
+      "displayOrder": 0,
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "MealsCooked": {
+      "defName": "MealsCooked",
+      "label": "meals cooked",
+      "description": "The number of meals I have cooked.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "MessesCleaned": {
+      "defName": "MessesCleaned",
+      "label": "messes cleaned",
+      "description": "The number of messes I have cleaned up.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "NutritionEaten": {
+      "defName": "NutritionEaten",
+      "label": "nutrition eaten",
+      "description": "The amount of nutrition I have eaten.",
+      "type": "Float",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "OperationsPerformed": {
+      "defName": "OperationsPerformed",
+      "label": "operations performed",
+      "description": "How many medical operations I have performed.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "OperationsReceived": {
+      "defName": "OperationsReceived",
+      "label": "operations received",
+      "description": "How many times I have been medically operated on.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PawnsDowned": {
+      "defName": "PawnsDowned",
+      "label": "enemies downed",
+      "description": "The number of creatures I have downed.",
+      "type": "Int",
+      "displayOrder": 1,
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PawnsDownedAnimals": {
+      "defName": "PawnsDownedAnimals",
+      "label": "enemies downed (animals)",
+      "description": "The number of animals I have downed, whether hunting or in combat.",
+      "type": "Int",
+      "displayOrder": 1,
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PawnsDownedHumanlikes": {
+      "defName": "PawnsDownedHumanlikes",
+      "label": "enemies downed (humanlikes)",
+      "description": "The number of humanlike creatures I have downed.",
+      "type": "Int",
+      "displayOrder": 1,
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PawnsDownedMechanoids": {
+      "defName": "PawnsDownedMechanoids",
+      "label": "enemies downed (mechanoids)",
+      "description": "The number of mechanoids I have downed.",
+      "type": "Int",
+      "displayOrder": 1,
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PeopleCaptured": {
+      "defName": "PeopleCaptured",
+      "label": "people captured",
+      "description": "The number of people I have captured.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PlantsHarvested": {
+      "defName": "PlantsHarvested",
+      "label": "plants harvested",
+      "description": "The number of plants I have harvested.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PlantsSown": {
+      "defName": "PlantsSown",
+      "label": "plants sown",
+      "description": "The number of plants I have sown.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PrisonersChatted": {
+      "defName": "PrisonersChatted",
+      "label": "prisoners chatted",
+      "description": "How many times I have chatted with prisoners.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "PrisonersRecruited": {
+      "defName": "PrisonersRecruited",
+      "label": "prisoners recruited",
+      "description": "The number of prisoners I have recruited.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ResearchPointsResearched": {
+      "defName": "ResearchPointsResearched",
+      "label": "research points researched",
+      "description": "The number of research points I have researched.",
+      "type": "Float",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ShotsFired": {
+      "defName": "ShotsFired",
+      "label": "shots fired",
+      "description": "The number of shots I have fired.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "SwitchesFlicked": {
+      "defName": "SwitchesFlicked",
+      "label": "switches flicked",
+      "description": "The number of switches I have flicked.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ThingsConstructed": {
+      "defName": "ThingsConstructed",
+      "label": "things constructed",
+      "description": "The number of things I have constructed.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ThingsCrafted": {
+      "defName": "ThingsCrafted",
+      "label": "things crafted",
+      "description": "The number of things I have crafted.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ThingsDeconstructed": {
+      "defName": "ThingsDeconstructed",
+      "label": "things deconstructed",
+      "description": "The number of things I have deconstructed.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ThingsHauled": {
+      "defName": "ThingsHauled",
+      "label": "things hauled",
+      "description": "The number of things I have hauled.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ThingsInstalled": {
+      "defName": "ThingsInstalled",
+      "label": "things installed",
+      "description": "The number of things I have installed.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ThingsRepaired": {
+      "defName": "ThingsRepaired",
+      "label": "things repaired",
+      "description": "The number of things I have repaired.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "ThingsUninstalled": {
+      "defName": "ThingsUninstalled",
+      "label": "things uninstalled",
+      "description": "The number of things I have uninstalled.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "TimeAsColonistOrColonyAnimal": {
+      "defName": "TimeAsColonistOrColonyAnimal",
+      "label": "time as a colonist",
+      "description": "Total time spent loyal to your community.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeAsColonistOrColonyAnimal",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeAsPrisoner": {
+      "defName": "TimeAsPrisoner",
+      "label": "time as a prisoner",
+      "description": "Total time spent as a prisoner.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeAsPrisoner",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeAsQuestLodger": {
+      "defName": "TimeAsQuestLodger",
+      "label": "time hosted",
+      "description": "Total time spent hosted by your community through a quest.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeAsQuestLodger",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeCleaning": {
+      "defName": "TimeCleaning",
+      "label": "time cleaning",
+      "description": "Total time spent cleaning.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "Clean"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeConstructing": {
+      "defName": "TimeConstructing",
+      "label": "time constructing",
+      "description": "Total time spent constructing and deconstructing buildings.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "FinishFrame",
+        "PlaceNoCostFrame",
+        "Deconstruct",
+        "Uninstall"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeDowned": {
+      "defName": "TimeDowned",
+      "label": "time downed",
+      "description": "Total time spent downed.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeDowned",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeDrafted": {
+      "defName": "TimeDrafted",
+      "label": "time drafted",
+      "description": "Total time spent drafted.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeDrafted",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeFirefighting": {
+      "defName": "TimeFirefighting",
+      "label": "time firefighting",
+      "description": "Total time spent firefighting.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "BeatFire",
+        "ExtinguishSelf"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeGettingFood": {
+      "defName": "TimeGettingFood",
+      "label": "time finding food and eating",
+      "description": "Total time spent on finding food and eating.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "Ingest",
+        "PredatorHunt"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeGettingJoy": {
+      "defName": "TimeGettingJoy",
+      "label": "time spent on entertainment",
+      "description": "Total time spent on entertainment.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeGettingJoy",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeHandlingAnimals": {
+      "defName": "TimeHandlingAnimals",
+      "label": "time handling animals",
+      "description": "Total time spent handling animals.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "Slaughter",
+        "Milk",
+        "Shear",
+        "Tame",
+        "Train"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeHauling": {
+      "defName": "TimeHauling",
+      "label": "time hauling",
+      "description": "Total time spent hauling things.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeHauling",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeHunting": {
+      "defName": "TimeHunting",
+      "label": "time hunting",
+      "description": "Total time spent hunting.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "Hunt",
+        "PredatorHunt"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeInBed": {
+      "defName": "TimeInBed",
+      "label": "time in a bed",
+      "description": "Total time spent in bed.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeInBed",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeInBedForMedicalReasons": {
+      "defName": "TimeInBedForMedicalReasons",
+      "label": "time in a bed for medical reasons",
+      "description": "Total time spent in bed for medical reasons: awaiting treatment, recovering from injuries or being operated on.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeInBedForMedicalReasons",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeInMentalState": {
+      "defName": "TimeInMentalState",
+      "label": "time in mental state",
+      "description": "Total time spent in an abnormal mental state.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeInMentalState",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeMining": {
+      "defName": "TimeMining",
+      "label": "time mining",
+      "description": "Total time spent mining.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "Mine"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeOnFire": {
+      "defName": "TimeOnFire",
+      "label": "time on fire",
+      "description": "Total time spent on fire.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeOnFire",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeRepairing": {
+      "defName": "TimeRepairing",
+      "label": "time repairing",
+      "description": "Total time spent repairing.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "Repair"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeResearching": {
+      "defName": "TimeResearching",
+      "label": "time researching",
+      "description": "Total time spent researching.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "Research"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeSowingAndHarvesting": {
+      "defName": "TimeSowingAndHarvesting",
+      "label": "time sowing and harvesting",
+      "description": "Total time spent sowing, harvesting and cutting plants.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "Sow",
+        "Harvest",
+        "CutPlant"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeTreatingAndFeeding": {
+      "defName": "TimeTreatingAndFeeding",
+      "label": "time treating and feeding",
+      "description": "Total time spent treating and feeding patients.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "TendPatient",
+        "FeedPatient"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeUnderRoof": {
+      "defName": "TimeUnderRoof",
+      "label": "time under a roof",
+      "description": "Total time spent under a roof.",
+      "type": "Time",
+      "workerClass": "RecordWorker_TimeUnderRoof",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimeWardening": {
+      "defName": "TimeWardening",
+      "label": "time wardening",
+      "description": "Total time spent wardening.",
+      "type": "Time",
+      "measuredTimeJobs": [
+        "PrisonerAttemptRecruit",
+        "PrisonerExecution",
+        "TakeWoundedPrisonerToBed",
+        "EscortPrisonerToBed",
+        "ReleasePrisoner"
+      ],
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Time.xml"
+      }
+    },
+    "TimesInMentalState": {
+      "defName": "TimesInMentalState",
+      "label": "times in mental state",
+      "description": "How many times I have suffered a mental break.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "TimesOnFire": {
+      "defName": "TimesOnFire",
+      "label": "times on fire",
+      "description": "How many times I have been on fire.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "TimesTendedOther": {
+      "defName": "TimesTendedOther",
+      "label": "tends given",
+      "description": "How many times I have tended to others' medical conditions.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    },
+    "TimesTendedTo": {
+      "defName": "TimesTendedTo",
+      "label": "tends received",
+      "description": "How many times I have had my medical conditions tended.",
+      "type": "Int",
+      "_meta": {
+        "defType": "RecordDef",
+        "sourceFile": "Defs/Misc/RecordDefs/Records_Misc.xml"
+      }
+    }
+  }
+}

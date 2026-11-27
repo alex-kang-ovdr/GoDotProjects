@@ -99,3 +99,6 @@ engine/godot/
 !.agents/skills/
 !.agents/rules/
 !.agents/hooks.json
+
+# Extracted third-party binary assets stay local (regenerable via FrontierColonyGodot/tools/).
+FrontierColonyGodot/assets/r_world/

@@ -1,0 +1,1026 @@
+{
+  "schema_version": 1,
+  "catalog": "research",
+  "count": 77,
+  "items": {
+    "AdvancedFabrication": {
+      "defName": "AdvancedFabrication",
+      "label": "advanced fabrication",
+      "description": "Fabricate advanced components from standard components and other materials.",
+      "baseCost": 4000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Fabrication"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 18.0,
+      "researchViewY": 3.0
+    },
+    "AirConditioning": {
+      "defName": "AirConditioning",
+      "label": "air conditioning",
+      "description": "Build coolers to make people comfortable in hot weather, or to construct freezers for storing perishable goods.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 2.1,
+      "tags": [
+        "ClassicStart"
+      ]
+    },
+    "Autodoors": {
+      "defName": "Autodoors",
+      "label": "autodoor",
+      "description": "Build autodoors which automatically open when someone approaches, without slowing anyone down.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 0.3
+    },
+    "Batteries": {
+      "defName": "Batteries",
+      "label": "battery",
+      "description": "Build batteries for storing electricity.",
+      "baseCost": 400,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 0.9
+    },
+    "BiofuelRefining": {
+      "defName": "BiofuelRefining",
+      "label": "biofuel refining",
+      "description": "Build biofuel refineries to make chemfuel from biological matter like wood or foodstuffs.",
+      "baseCost": 700,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 2.7
+    },
+    "Bionics": {
+      "defName": "Bionics",
+      "label": "bionic replacements",
+      "description": "Build high-tech bionic body parts to replace lost limbs and eyes. Requires a skilled doctor to attach.",
+      "baseCost": 2000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "Fabrication"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 17.0,
+      "researchViewY": 3.6
+    },
+    "BlowbackOperation": {
+      "defName": "BlowbackOperation",
+      "label": "blowback operation",
+      "description": "Craft low-power blowback-operated guns like autopistols and machine pistols.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Gunsmithing"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 3.4
+    },
+    "Brewing": {
+      "defName": "Brewing",
+      "label": "beer brewing",
+      "description": "Build a brewery and fermenting vats to transform hops into tasty, tasty beer.",
+      "baseCost": 400,
+      "techLevel": "Neolithic",
+      "researchViewX": 0.0,
+      "researchViewY": 3.5
+    },
+    "CarpetMaking": {
+      "defName": "CarpetMaking",
+      "label": "carpet-making",
+      "description": "Weave beautiful carpets from cloth.",
+      "baseCost": 800,
+      "techLevel": "Medieval",
+      "researchViewX": 1.0,
+      "researchViewY": 2.1
+    },
+    "ChargedShot": {
+      "defName": "ChargedShot",
+      "label": "pulse-charged munitions",
+      "description": "Build weapons which fire pulse-charged munitions for extra damage. Note that these also require advanced components.",
+      "baseCost": 3000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "Fabrication"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 18.0,
+      "researchViewY": 1.8
+    },
+    "Cocoa": {
+      "defName": "Cocoa",
+      "label": "cocoa",
+      "description": "Sow cocoa trees to create your own delicious chocolate. Eating chocolate fulfills the need for recreation and it's a valuable trade good too.",
+      "baseCost": 1000,
+      "techLevel": "Neolithic",
+      "prerequisites": [
+        "TreeSowing"
+      ],
+      "researchViewX": 1.0,
+      "researchViewY": 0.0
+    },
+    "ColoredLights": {
+      "defName": "ColoredLights",
+      "label": "advanced lights",
+      "description": "Build powerful outdoors lights. Additionally, customize the color of electric lights and reduce their power consumption by half. This does not affect sun lamps.",
+      "baseCost": 300,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 2.7
+    },
+    "ComplexClothing": {
+      "defName": "ComplexClothing",
+      "label": "complex clothing",
+      "description": "Tailor complicated garments like pants, dusters, and cowboy hats.",
+      "baseCost": 600,
+      "techLevel": "Medieval",
+      "researchViewX": 0.0,
+      "researchViewY": 4.9,
+      "tags": [
+        "ClassicStart"
+      ]
+    },
+    "ComplexFurniture": {
+      "defName": "ComplexFurniture",
+      "label": "complex furniture",
+      "description": "Build complex furniture like beds, end tables, dining chairs, armchairs, dressers, tool cabinets, billiards tables, and poker tables, vents, sarcophagi, and more.",
+      "baseCost": 300,
+      "techLevel": "Medieval",
+      "researchViewX": 0.0,
+      "researchViewY": 4.2,
+      "tags": [
+        "ClassicStart"
+      ]
+    },
+    "Cryptosleep": {
+      "defName": "Cryptosleep",
+      "label": "cryptosleep casket",
+      "description": "Construct cryptosleep caskets, which can put living beings in a state of indefinite suspended animation.",
+      "baseCost": 2000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "MultiAnalyzer"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 15.0,
+      "researchViewY": 2.4
+    },
+    "DeepDrilling": {
+      "defName": "DeepDrilling",
+      "label": "deep drilling",
+      "description": "Build deep drills for extracting resources from underground. You'll need a ground-penetrating scanner to find the resources.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 13.0,
+      "researchViewY": 4.2
+    },
+    "Devilstrand": {
+      "defName": "Devilstrand",
+      "label": "devilstrand",
+      "description": "Plant devilstrand, a slow-growing mushroom that yields an exceptionally tough, heat-resistant plant fiber.",
+      "baseCost": 800,
+      "techLevel": "Neolithic",
+      "researchViewX": 0.0,
+      "researchViewY": 2.8
+    },
+    "DrugProduction": {
+      "defName": "DrugProduction",
+      "label": "drug production",
+      "description": "Build a drug lab for basic drug synthesis. Further research is required to make specific drugs.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "researchViewX": 2.0,
+      "researchViewY": 0.0
+    },
+    "Electricity": {
+      "defName": "Electricity",
+      "label": "electricity",
+      "description": "Harness the power of electricity for a hundred different tasks.",
+      "baseCost": 1600,
+      "techLevel": "Industrial",
+      "researchViewX": 4.0,
+      "researchViewY": 3.0,
+      "tags": [
+        "ClassicStart"
+      ]
+    },
+    "Fabrication": {
+      "defName": "Fabrication",
+      "label": "fabrication",
+      "description": "Build fabrication benches, capable of high-tech projects ranging from component assembly to power armor construction.",
+      "baseCost": 4000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MultiAnalyzer"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 16.0,
+      "researchViewY": 3.0
+    },
+    "Firefoam": {
+      "defName": "Firefoam",
+      "label": "firefoam",
+      "description": "Construct firefoam poppers, automatic fire-safety devices which spread fire-retardant foam in response to encroaching flames.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 1.5
+    },
+    "FlakArmor": {
+      "defName": "FlakArmor",
+      "label": "flak armor",
+      "description": "Craft clothing with metal armor sewn in to resist bullets and explosions. This weighty armor slows movement slightly.",
+      "baseCost": 1200,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Machining"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 4.1
+    },
+    "FlatscreenTelevision": {
+      "defName": "FlatscreenTelevision",
+      "label": "flatscreen television",
+      "description": "Produce high-resolution flatscreen televisions for greater enjoyment.",
+      "baseCost": 2000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "TubeTelevision",
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 0.6
+    },
+    "FoamTurret": {
+      "defName": "FoamTurret",
+      "label": "foam turret",
+      "description": "Produce a turret which can be activated to spray fire-extinguishing foam.",
+      "baseCost": 800,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "GunTurrets"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 4.1
+    },
+    "GasOperation": {
+      "defName": "GasOperation",
+      "label": "gas operation",
+      "description": "Craft high-power guns like chain shotguns, LMGs, and heavy SMGs.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "BlowbackOperation"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 3.4
+    },
+    "GeothermalPower": {
+      "defName": "GeothermalPower",
+      "label": "geothermal power",
+      "description": "Build geothermal power plants on top of steam geysers, for uninterrupted power.",
+      "baseCost": 3200,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 2.1
+    },
+    "GoJuiceProduction": {
+      "defName": "GoJuiceProduction",
+      "label": "go-juice production",
+      "description": "Produce go-juice, a synthetic combat-performance-enhancing drug which improves shooting, melee, and movement ability, and dulls pain.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 2.1
+    },
+    "Greatbow": {
+      "defName": "Greatbow",
+      "label": "greatbow",
+      "description": "Craft greatbows for killing enemies at great range.",
+      "baseCost": 600,
+      "techLevel": "Medieval",
+      "prerequisites": [
+        "RecurveBow"
+      ],
+      "researchViewX": 1.0,
+      "researchViewY": 0.7
+    },
+    "GroundPenetratingScanner": {
+      "defName": "GroundPenetratingScanner",
+      "label": "ground-penetrating scanner",
+      "description": "Build ground-penetrating scanners that can detect drillable resources under the surface. Requires an advanced component to construct.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DeepDrilling"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 14.0,
+      "researchViewY": 4.2
+    },
+    "GunTurrets": {
+      "defName": "GunTurrets",
+      "label": "gun turrets",
+      "description": "Produce simple automated gun turrets.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "BlowbackOperation"
+      ],
+      "researchViewX": 8.0,
+      "researchViewY": 4.1
+    },
+    "Gunsmithing": {
+      "defName": "Gunsmithing",
+      "label": "gunsmithing",
+      "description": "Craft simple manually-operated guns like revolvers, pump shotguns, bolt-action rifles, and incendiary launchers.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Machining"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 3.4
+    },
+    "HeavyTurrets": {
+      "defName": "HeavyTurrets",
+      "label": "autocannon turret",
+      "description": "Produce the heavy autocannon turret.",
+      "baseCost": 1600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 13.0,
+      "researchViewY": 3.6
+    },
+    "HospitalBed": {
+      "defName": "HospitalBed",
+      "label": "hospital bed",
+      "description": "Construct hospital beds which improve medical outcomes.",
+      "baseCost": 1200,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 13.0,
+      "researchViewY": 1.8
+    },
+    "Hydroponics": {
+      "defName": "Hydroponics",
+      "label": "hydroponics",
+      "description": "Build hydroponics basins to rapidly grow crops indoors regardless of the terrain or weather outside.",
+      "baseCost": 700,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 1.5
+    },
+    "IEDs": {
+      "defName": "IEDs",
+      "label": "IEDs",
+      "description": "Build improvised traps from any kind of mortar shell.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 0.9
+    },
+    "LongBlades": {
+      "defName": "LongBlades",
+      "label": "long blades",
+      "description": "Craft longswords and spears.",
+      "baseCost": 400,
+      "techLevel": "Medieval",
+      "prerequisites": [
+        "Smithing"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 5.6
+    },
+    "LongRangeMineralScanner": {
+      "defName": "LongRangeMineralScanner",
+      "label": "long-range mineral scanner",
+      "description": "Construct long-range mineral scanners your researchers can use to detect precious minerals across the planet. Can be tuned to find a specific mineral. Requires advanced components to construct.",
+      "baseCost": 2000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 12.0,
+      "researchViewY": 4.2
+    },
+    "Machining": {
+      "defName": "Machining",
+      "label": "machining",
+      "description": "Build machining tables to craft guns, grenades, flak armor, and to shred dead mechanoids for resources.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity",
+        "Smithing"
+      ],
+      "researchViewX": 5.0,
+      "researchViewY": 3.5
+    },
+    "MedicineProduction": {
+      "defName": "MedicineProduction",
+      "label": "medicine production",
+      "description": "Produce standard industrial-tech medicine by combining herbal medicine, neutroamine, and cloth.",
+      "baseCost": 1500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction",
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 0.0
+    },
+    "MicroelectronicsBasics": {
+      "defName": "MicroelectronicsBasics",
+      "label": "microelectronics",
+      "description": "Work with complex microelectronics. This unlocks the hi-tech research bench and comms console.",
+      "baseCost": 3000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 10.0,
+      "researchViewY": 3.0
+    },
+    "MoisturePump": {
+      "defName": "MoisturePump",
+      "label": "moisture pump",
+      "description": "Construct moisture pumps, which very slowly normalize the moisture in the ground around them. They can turn wet ground dry and convert soft sand into normal sand.",
+      "baseCost": 1200,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 4.2
+    },
+    "Mortars": {
+      "defName": "Mortars",
+      "label": "mortars",
+      "description": "Build mortars which can lob shells long distances - even over walls.",
+      "baseCost": 2000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Gunsmithing"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 4.1
+    },
+    "MultiAnalyzer": {
+      "defName": "MultiAnalyzer",
+      "label": "multi-analyzer",
+      "description": "Build multi-analyzers which increase research speed and allow higher-level research projects.",
+      "baseCost": 4000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 14.0,
+      "researchViewY": 3.0
+    },
+    "MultibarrelWeapons": {
+      "defName": "MultibarrelWeapons",
+      "label": "multibarrel weapons",
+      "description": "Assemble miniguns.",
+      "baseCost": 2600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 12.0,
+      "researchViewY": 3.6
+    },
+    "NutrientPaste": {
+      "defName": "NutrientPaste",
+      "label": "nutrient paste",
+      "description": "Build nutrient paste dispensers which efficiently produce edible meals from raw nutritive feedstocks, while requiring no labor at all.",
+      "baseCost": 400,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 8.0,
+      "researchViewY": 1.5,
+      "tags": [
+        "ClassicStart"
+      ]
+    },
+    "PackagedSurvivalMeal": {
+      "defName": "PackagedSurvivalMeal",
+      "label": "packaged survival meal",
+      "description": "Produce packaged survival meals which never go bad. Great for traveling.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "NutrientPaste"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 1.5
+    },
+    "PassiveCooler": {
+      "defName": "PassiveCooler",
+      "label": "passive cooler",
+      "description": "Make passive coolers, to cool indoor spaces without using electricity.",
+      "baseCost": 400,
+      "techLevel": "Neolithic",
+      "researchViewX": 0.0,
+      "researchViewY": 2.1,
+      "tags": [
+        "ClassicStart",
+        "TribalStart"
+      ]
+    },
+    "Pemmican": {
+      "defName": "Pemmican",
+      "label": "pemmican",
+      "description": "Make pemmican, a preserved mixture of meat and plant matter that doesn't go bad for a long time. Great for traveling.",
+      "baseCost": 500,
+      "techLevel": "Neolithic",
+      "researchViewX": 1.0,
+      "researchViewY": 1.4,
+      "tags": [
+        "TribalStart"
+      ]
+    },
+    "PenoxycylineProduction": {
+      "defName": "PenoxycylineProduction",
+      "label": "penoxycyline production",
+      "description": "Produce penoxycyline, a disease prevention drug which blocks plague, malaria, and more before they start.",
+      "baseCost": 500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 2.8
+    },
+    "PlateArmor": {
+      "defName": "PlateArmor",
+      "label": "plate armor",
+      "description": "Smith suits of plate armor from metal or wood. This heavy armor noticeably slows movement, but protects very effectively.",
+      "baseCost": 600,
+      "techLevel": "Medieval",
+      "prerequisites": [
+        "Smithing",
+        "ComplexClothing"
+      ],
+      "researchViewX": 2.0,
+      "researchViewY": 5.6
+    },
+    "PoweredArmor": {
+      "defName": "PoweredArmor",
+      "label": "marine armor",
+      "description": "Build marine armor, a general-use powered armor suit used by high-tech shock troops. Note that these also require advanced components.",
+      "baseCost": 6000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ReconArmor"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 18.0,
+      "researchViewY": 1.1
+    },
+    "PrecisionRifling": {
+      "defName": "PrecisionRifling",
+      "label": "precision rifling",
+      "description": "Craft precisely-machined guns like assault rifles and sniper rifles.",
+      "baseCost": 1400,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "GasOperation",
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 3.6
+    },
+    "Prosthetics": {
+      "defName": "Prosthetics",
+      "label": "prosthetics",
+      "description": "Build inexpensive prosthetic body parts to replace lost limbs. Requires a skilled doctor to attach.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Machining"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 4.8
+    },
+    "PsychiteRefining": {
+      "defName": "PsychiteRefining",
+      "label": "psychite refining",
+      "description": "Refine psychoid leaves into flake and yayo, different forms of the euphoric psychite drug.",
+      "baseCost": 400,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 0.7
+    },
+    "PsychoidBrewing": {
+      "defName": "PsychoidBrewing",
+      "label": "psychoid brewing",
+      "description": "Prepare psychoid leaves into a mildly euphoria-inducing and addictive tea at the campfire or cooking stove.",
+      "baseCost": 500,
+      "techLevel": "Neolithic",
+      "researchViewX": 2.0,
+      "researchViewY": 0.7,
+      "tags": [
+        "TribalStart"
+      ]
+    },
+    "ReconArmor": {
+      "defName": "ReconArmor",
+      "label": "recon armor",
+      "description": "Craft recon armor, a light powered armor suit used by scout troops who need protection on the move. Note that these also require advanced components.",
+      "baseCost": 6000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "Fabrication"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 17.0,
+      "researchViewY": 1.1
+    },
+    "RecurveBow": {
+      "defName": "RecurveBow",
+      "label": "recurve bow",
+      "description": "Build the recurve bow, an effective and inexpensive ranged weapon.",
+      "baseCost": 400,
+      "techLevel": "Neolithic",
+      "researchViewX": 0.0,
+      "researchViewY": 0.7,
+      "tags": [
+        "TribalStart"
+      ]
+    },
+    "RocketswarmLauncher": {
+      "defName": "RocketswarmLauncher",
+      "label": "rocketswarm launcher",
+      "description": "Produce rocketswarm launchers, single-burst turrets which can devastate a wide area at a key moment in battle.",
+      "baseCost": 3000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MultiAnalyzer",
+        "HeavyTurrets"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 15.0,
+      "researchViewY": 4.2
+    },
+    "ShieldBelt": {
+      "defName": "ShieldBelt",
+      "label": "shields",
+      "description": "Build wearable shield gear. Shields use momentum-repulsion technology to prevent projectiles from traversing the field boundary.",
+      "baseCost": 1000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 11.0,
+      "researchViewY": 1.2
+    },
+    "ShipBasics": {
+      "defName": "ShipBasics",
+      "label": "starflight basics",
+      "description": "Construct the structural and supportive elements of a starship. This is the first step in building a ship to leave this star system.",
+      "baseCost": 4000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "AdvancedFabrication"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 20.0,
+      "researchViewY": 3.0,
+      "tags": [
+        "ShipRelated"
+      ]
+    },
+    "ShipComputerCore": {
+      "defName": "ShipComputerCore",
+      "label": "machine persuasion",
+      "description": "Build a reward-signal system to persuade an existing persona core into serving as a ship's machine captain. Since people sleep during interstellar travel, a persona core is necessary to handle the complex decisions of a years-long starflight.",
+      "baseCost": 3000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 1.8,
+      "tags": [
+        "ShipRelated"
+      ]
+    },
+    "ShipCryptosleep": {
+      "defName": "ShipCryptosleep",
+      "label": "vacuum cryptosleep casket",
+      "description": "Construct hardened cryptosleep caskets tough enough to be exposed to vacuum, for transporting people on the years-long journey between stars.",
+      "baseCost": 2800,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 3.0,
+      "tags": [
+        "ShipRelated"
+      ]
+    },
+    "ShipEngine": {
+      "defName": "ShipEngine",
+      "label": "Johnson-Tanaka drive",
+      "description": "Construct a Johnson-Tanaka drive for a ship. The JT drive can push you to other stars by leveraging quantum scale effects to beam momentum to distant stars. Of course, as with all starships, it still takes many years to get anywhere.",
+      "baseCost": 6000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 5.4,
+      "tags": [
+        "ShipRelated"
+      ]
+    },
+    "ShipReactor": {
+      "defName": "ShipReactor",
+      "label": "starship reactor",
+      "description": "Build a long-duration nuclear reactor to power a starship. Note that reactors have a long startup process that will attract raiders.",
+      "baseCost": 6000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 4.3,
+      "tags": [
+        "ShipRelated"
+      ]
+    },
+    "ShipSensorCluster": {
+      "defName": "ShipSensorCluster",
+      "label": "starflight sensors",
+      "description": "Construct long-range sensors for a starship. These sensors are essential for navigation, communication, and threat avoidance.",
+      "baseCost": 4000,
+      "techLevel": "Spacer",
+      "prerequisites": [
+        "ShipBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 21.0,
+      "researchViewY": 0.6,
+      "tags": [
+        "ShipRelated"
+      ]
+    },
+    "Smithing": {
+      "defName": "Smithing",
+      "label": "smithing",
+      "description": "Build smithies for crafting metal weapons like knives, gladii, and maces. Work metal into clean, beautiful floor tiles.",
+      "baseCost": 700,
+      "techLevel": "Medieval",
+      "researchViewX": 1.0,
+      "researchViewY": 3.5
+    },
+    "SmokepopBelt": {
+      "defName": "SmokepopBelt",
+      "label": "smokepop packs",
+      "description": "Build smokepop packs which allow the wearer to deploy a defensive smokescreen.",
+      "baseCost": 300,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Machining"
+      ],
+      "researchViewX": 6.0,
+      "researchViewY": 4.8
+    },
+    "SniperTurret": {
+      "defName": "SniperTurret",
+      "label": "uranium slug turret",
+      "description": "Produce the armor-penetrating uranium slug turret. It fires uranium slugs which tear through plasteel like paper, but it's less effective at close range.",
+      "baseCost": 3000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MultiAnalyzer",
+        "HeavyTurrets"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 15.0,
+      "researchViewY": 3.6
+    },
+    "SolarPanels": {
+      "defName": "SolarPanels",
+      "label": "solar panel",
+      "description": "Build solar panels for electricity generation.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 7.0,
+      "researchViewY": 2.1
+    },
+    "SterileMaterials": {
+      "defName": "SterileMaterials",
+      "label": "sterile materials",
+      "description": "Construct sterile tiles to make cleanrooms for safer and more effective medical treatment, research, and cooking.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 8.0,
+      "researchViewY": 0.9
+    },
+    "Stonecutting": {
+      "defName": "Stonecutting",
+      "label": "stonecutting",
+      "description": "Cut rock chunks into stone blocks for use in construction. Build beautiful stone tile floors or ugly concrete walkways.",
+      "baseCost": 300,
+      "techLevel": "Medieval",
+      "researchViewX": 0.0,
+      "researchViewY": 1.4,
+      "tags": [
+        "ClassicStart"
+      ]
+    },
+    "TransportPod": {
+      "defName": "TransportPod",
+      "label": "transport pod",
+      "description": "Construct launchable transport pods that you can use to send people and supplies long distances across the planet's surface. Can be used for raiding, travel, sending gifts, and more.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MicroelectronicsBasics"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "researchViewX": 13.0,
+      "researchViewY": 1.2
+    },
+    "TreeSowing": {
+      "defName": "TreeSowing",
+      "label": "tree sowing",
+      "description": "Sow the local biome's natural trees in your fields.",
+      "baseCost": 1000,
+      "techLevel": "Neolithic",
+      "researchViewX": 0.0,
+      "researchViewY": 0.0,
+      "tags": [
+        "TribalStart"
+      ]
+    },
+    "TubeTelevision": {
+      "defName": "TubeTelevision",
+      "label": "tube television",
+      "description": "Produce tube televisions for recreational watching.",
+      "baseCost": 1000,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 9.0,
+      "researchViewY": 0.9
+    },
+    "VitalsMonitor": {
+      "defName": "VitalsMonitor",
+      "label": "vitals monitor",
+      "description": "Build vitals monitors which improve medical outcomes when placed next to hospital beds.",
+      "baseCost": 2500,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "MultiAnalyzer",
+        "HospitalBed"
+      ],
+      "requiredResearchBuilding": "HiTechResearchBench",
+      "requiredResearchFacilities": [
+        "MultiAnalyzer"
+      ],
+      "researchViewX": 15.0,
+      "researchViewY": 1.8
+    },
+    "WakeUpProduction": {
+      "defName": "WakeUpProduction",
+      "label": "wake-up production",
+      "description": "Synthesize wake-up, a work performance-enhancing drug which replaces the need for sleep.",
+      "baseCost": 600,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "DrugProduction"
+      ],
+      "researchViewX": 3.0,
+      "researchViewY": 1.4
+    },
+    "WatermillGenerator": {
+      "defName": "WatermillGenerator",
+      "label": "watermill generator",
+      "description": "Build watermill generators on rivers to generate a steady supply of power.",
+      "baseCost": 700,
+      "techLevel": "Industrial",
+      "prerequisites": [
+        "Electricity"
+      ],
+      "researchViewX": 8.0,
+      "researchViewY": 2.1
+    }
+  }
+}

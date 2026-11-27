@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "def_type": "RitualOutcomeEffectDef",
+  "count": 1,
+  "defs": {
+    "AttendedSpeech": {
+      "defName": "AttendedSpeech",
+      "description": "Depending on ritual quality, participants will get between {MINMOOD} and {MAXMOOD} mood for {MOODDAYS} days.",
+      "workerClass": "RitualOutcomeEffectWorker_Speech",
+      "comps": [
+        {
+          "_class": "RitualOutcomeComp_PawnStatScaled",
+          "label": "{PAWN_labelShort}'s social impact",
+          "labelAbstract": "speaker's social impact",
+          "roleId": "speaker",
+          "statDef": "SocialImpact",
+          "curve": {
+            "points": [
+              [
+                0.2,
+                0.0
+              ],
+              [
+                0.6,
+                0.2
+              ],
+              [
+                1.0,
+                0.3
+              ],
+              [
+                1.5,
+                0.4
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "RitualOutcomeComp_ParticipantCount",
+          "label": "participant count",
+          "curve": {
+            "points": [
+              [
+                1,
+                0.07
+              ],
+              [
+                4,
+                0.22
+              ],
+              [
+                7,
+                0.33
+              ],
+              [
+                10,
+                0.4
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "RitualOutcomeComp_RoomStat",
+          "label": "room impressiveness",
+          "statDef": "Impressiveness",
+          "curve": {
+            "points": [
+              "0,  0",
+              "50,  0.1",
+              "120, 0.2"
+            ]
+          }
+        }
+      ],
+      "outcomeChances": [
+        {
+          "label": "Terrible",
+          "chance": 0.05,
+          "memory": "TerribleSpeech",
+          "positivityIndex": -2
+        },
+        {
+          "label": "Uninspiring",
+          "chance": 0.15,
+          "memory": "UninspiringSpeech",
+          "positivityIndex": -1
+        },
+        {
+          "label": "Encouraging",
+          "chance": 0.6,
+          "memory": "EncouragingSpeech",
+          "positivityIndex": 1
+        },
+        {
+          "label": "Inspirational",
+          "chance": 0.2,
+          "memory": "InspirationalSpeech",
+          "positivityIndex": 2
+        }
+      ],
+      "_meta": {
+        "defType": "RitualOutcomeEffectDef",
+        "sourceFile": "Defs/Rituals/Ritual_Outcomes.xml"
+      }
+    }
+  }
+}

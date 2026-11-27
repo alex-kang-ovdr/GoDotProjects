@@ -1,0 +1,3040 @@
+{
+  "schema_version": 1,
+  "def_type": "TaleDef",
+  "count": 87,
+  "defs": {
+    "AteRawHumanlikeMeat": {
+      "defName": "AteRawHumanlikeMeat",
+      "label": "raw humanlike meat eaten",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Expirable",
+      "baseInterest": 0.9,
+      "maxPerPawn": 1,
+      "expireDays": 20,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s eating of human meat",
+          "image->[PAWN_nameFull] [eat_gerund] the meat of a fellow humanoid [circumstance_group]",
+          "image->[PAWN_nameFull] [eat_gerund] meat from a humanlike arm [circumstance_group]",
+          "image->[PAWN_nameFull] [eat_gerund] flesh of a humanoid [circumstance_group]",
+          "eat_gerund->eating",
+          "eat_gerund->ingesting",
+          "eat_gerund->chewing",
+          "eat_gerund->chowing down on",
+          "eat_gerund->consuming",
+          "eat_gerund->swallowing",
+          "eat_gerund->cannibalizing",
+          "circumstance_phrase->with a sense of purpose",
+          "circumstance_phrase->with no hint of shame",
+          "circumstance_phrase->with a look of shame",
+          "circumstance_phrase->while others look on",
+          "circumstance_phrase->with gusto",
+          "circumstance_phrase->frantically, like [PAWN_possessive] life depended on it",
+          "desc_sentence->[PAWN_nameDef]'s face is covered with blood and fluid.",
+          "desc_sentence->[PAWN_nameDef] is licking [PAWN_possessive] fingers.",
+          "desc_sentence->[PAWN_nameDef] has blood and gore bits all down [PAWN_possessive] front.",
+          "desc_sentence->[PAWN_nameDef] is in the middle of a large pool of blood.",
+          "desc_sentence->[PAWN_nameDef] is eyeing someone else nearby with dark interest.",
+          "desc_sentence->The meat is glistening and appears very succulent.",
+          "desc_sentence->The meat is spilling all over [PAWN_nameDef]'s body."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "AttendedParty": {
+      "defName": "AttendedParty",
+      "label": "attended party",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "ATTENDER",
+      "secondPawnSymbol": "ORGANIZER",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[ATTENDER_nameDef] attending [ORGANIZER_nameDef]'s party",
+          "tale_noun->[ATTENDER_nameDef] relaxing with [ORGANIZER_nameDef] at a party",
+          "image->[ATTENDER_nameFull] having a conversation with [ORGANIZER_nameFull] [circumstance_group]",
+          "image->[ATTENDER_nameFull] getting a drink from [ORGANIZER_nameFull] [circumstance_group]",
+          "image->[ATTENDER_nameFull] chatting with [ORGANIZER_nameFull] [circumstance_group]",
+          "image->[ORGANIZER_nameFull] welcoming [ATTENDER_nameFull] [circumstance_group]",
+          "image->[ORGANIZER_nameFull] introducing [ATTENDER_nameFull] to a friend [circumstance_group]",
+          "circumstance_phrase->with a broad grin",
+          "circumstance_phrase->with a laugh",
+          "circumstance_phrase->with a [AdjectiveFriendly] smile",
+          "circumstance_phrase->while laughing uproariously",
+          "circumstance_phrase->while [AdjectiveFriendly]",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s are involved in the conversation.",
+          "desc_sentence->The area is decorated with [Color] and [Color].",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s play nearby."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "Aurora": {
+      "defName": "Aurora",
+      "label": "aurora",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 20,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->the time an aurora appeared over [PAWN_nameDef]'s [Community]",
+          "tale_noun->the time polar lights shone over [PAWN_nameDef]'s [Community]",
+          "tale_noun->[PAWN_nameDef]'s [Community] illuminated by the light of an aurora",
+          "image->the sky illuminated in [Color]s and [Color]s [circumstance_phrase]",
+          "image->a fabulous pattern of [Color] rays [circumstance_phrase]",
+          "image->a network of [Color] lights [circumstance_phrase]",
+          "image->[Color] swooping arcs with [Color] highlights [circumstance_phrase]",
+          "image->dancing [Color] lights [circumstance_group]",
+          "circumstance_phrase->over a [TerrainFeature]",
+          "circumstance_phrase->illuminating a [TerrainFeature]",
+          "circumstance_phrase->floating over a [Community]",
+          "circumstance_phrase->bracketed between a [TerrainFeature] and a [TerrainFeature]",
+          "desc_sentence->Below, [PAWN_nameDef] plays [Game] with a [AdjectiveFriendly] look.",
+          "desc_sentence->[PAWN_nameDef] watches with awe on [PAWN_possessive] face.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s watch from below.",
+          "desc_sentence->[PAWN_nameDef] sits near a [TerrainFeature], gazing at the sky.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s wander peacefully.",
+          "desc_sentence->There is no [Enemy] in sight."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "BecameLover": {
+      "defName": "BecameLover",
+      "label": "became lover",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "baseInterest": 10,
+      "firstPawnSymbol": "PURSUER",
+      "secondPawnSymbol": "ACCEPTER",
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PURSUER_nameDef] and [ACCEPTER_nameDef] becoming lovers",
+          "image->[PURSUER_nameFull] whispering sweet nothings into [ACCEPTER_nameFull]'s ear [circumstance_group]",
+          "image->[PURSUER_nameFull] leading [ACCEPTER_nameFull] by the hand into bed [circumstance_group]",
+          "image->[PURSUER_nameFull] gambolling in bed with [ACCEPTER_nameFull] [circumstance_group]",
+          "image->[PURSUER_nameFull] deeply kissing [ACCEPTER_nameFull] [circumstance_group]",
+          "circumstance_phrase->in an unrealistically large bed",
+          "circumstance_phrase->between the sheets",
+          "circumstance_phrase->with few clothes in sight",
+          "circumstance_phrase->while both are drenched in sweat",
+          "desc_sentence->[PURSUER_nameDef] is snuggling up against [ACCEPTER_nameDef].",
+          "desc_sentence->[PURSUER_nameDef] is locking eyes with [ACCEPTER_nameDef].",
+          "desc_sentence->[PURSUER_nameDef] is blowing air at [ACCEPTER_nameDef].",
+          "desc_sentence->[PURSUER_nameDef] is stylistically bonded with [ACCEPTER_nameDef].",
+          "desc_sentence->[PURSUER_nameDef] is a near-mirror image of [ACCEPTER_nameDef].",
+          "desc_sentence->[PURSUER_nameDef] is touching [ACCEPTER_nameDef] aggressively."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn_Relationships.xml"
+      }
+    },
+    "BondedWithAnimal": {
+      "defName": "BondedWithAnimal",
+      "label": "bond developed",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "HUMAN",
+      "secondPawnSymbol": "ANIMAL",
+      "baseInterest": 6,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[HUMAN_nameDef]'s bonding with [ANIMAL_nameDef]",
+          "image->[HUMAN_nameFull] bonding with [ANIMAL_nameFull] [circumstance_group]",
+          "image->[HUMAN_nameFull] forming a deep bond with [ANIMAL_nameFull] [circumstance_group]",
+          "image->[HUMAN_nameFull] realizing [HUMAN_possessive] truly loves [ANIMAL_nameFull] [circumstance_group]",
+          "circumstance_phrase->while other animals look on",
+          "circumstance_phrase->while looking into [ANIMAL_nameDef]'s eyes",
+          "circumstance_phrase->with a sense of satisfaction",
+          "desc_sentence->[ANIMAL_nameDef] is snuggling up against [HUMAN_nameDef].",
+          "desc_sentence->[ANIMAL_nameDef] looks sleepy and drunk with love.",
+          "desc_sentence->[ANIMAL_nameDef] stands tall and looks noble.",
+          "desc_sentence->[ANIMAL_nameDef] is responding positively."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn_Relationships.xml"
+      }
+    },
+    "Breakup": {
+      "defName": "Breakup",
+      "label": "breakup",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "baseInterest": 10,
+      "firstPawnSymbol": "DUMPER",
+      "secondPawnSymbol": "REJECTED",
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->the breakup of [DUMPER_nameDef] and [REJECTED_nameDef]",
+          "image->[DUMPER_nameFull] sitting [REJECTED_nameFull] down for an unpleasant talk [circumstance_group]",
+          "image->[DUMPER_nameFull] standing at a distance from [REJECTED_nameFull] [circumstance_group]",
+          "image->[DUMPER_nameFull] pushing [REJECTED_nameFull] out of bed [circumstance_group]",
+          "image->[DUMPER_nameFull] rejecting a hug from [REJECTED_nameFull] [circumstance_group]",
+          "circumstance_phrase->in a moment of great sadness",
+          "circumstance_phrase->as others look away awkwardly",
+          "circumstance_phrase->as others look on",
+          "desc_sentence->[REJECTED_nameDef] is sobbing uncontrollably.",
+          "desc_sentence->[REJECTED_nameDef] is sneering and crying at the same time.",
+          "desc_sentence->[REJECTED_nameDef] is stony-faced with shock.",
+          "desc_sentence->[DUMPER_nameDef] is stylistically separated from [REJECTED_nameDef].",
+          "desc_sentence->[REJECTED_nameDef] has collapsed on the floor in a quivering heap.",
+          "desc_sentence->[REJECTED_nameDef] is gesticulating angrily at [DUMPER_nameDef]."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn_Relationships.xml"
+      }
+    },
+    "BuiltSnowman": {
+      "defName": "BuiltSnowman",
+      "label": "built snowman",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] building a snowman",
+          "tale_noun->[PAWN_nameDef] playing in the snow",
+          "image->[PAWN_nameFull] forming a snowball [circumstance_group]",
+          "image->[PAWN_nameFull] rolling a giant ball of snow on the ground [circumstance_group]",
+          "image->[PAWN_nameFull] arranging [Vegetable]s into a rough human face [circumstance_group]",
+          "image->[PAWN_nameFull] lying down in the snow [circumstance_group]",
+          "circumstance_phrase->while enveloped in [Quantity_adjphrase] parkas",
+          "circumstance_phrase->while obscured in a light snowstorm",
+          "circumstance_phrase->while [PAWN_possessive] friends build a fort",
+          "circumstance_phrase->while [PAWN_possessive] friends build a snowman family",
+          "desc_sentence->A [Color] aurora shines in the background.",
+          "desc_sentence->In the distance, a [Community] is covered with snow.",
+          "desc_sentence->A field of [Vegetable]s is barely visible through the snow.",
+          "desc_sentence->A snow-covered [TerrainFeature] can be seen far away."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "BuriedCorpse": {
+      "defName": "BuriedCorpse",
+      "label": "buried corpse",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "baseInterest": 2,
+      "firstPawnSymbol": "DIGGER",
+      "secondPawnSymbol": "CORPSE",
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[DIGGER_nameDef] burying [CORPSE_nameDef]",
+          "tale_noun->[DIGGER_nameDef] laying [CORPSE_nameDef] to rest",
+          "image->[DIGGER_nameFull] standing next to [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[DIGGER_nameFull] sitting next to [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[DIGGER_nameFull] leaning against [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[DIGGER_nameFull] scribing text on [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[DIGGER_nameFull] drawing art on [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[DIGGER_nameFull] placing [CORPSE_nameFull]'s body within a grave [circumstance_group]",
+          "circumstance_phrase->with a [AdjectiveAngsty] expression",
+          "circumstance_phrase->and consumed in thought",
+          "circumstance_phrase->while gazing at a faraway [TerrainFeature]",
+          "circumstance_phrase->and talking quietly to the memorial",
+          "desc_sentence->A [Color] aurora shines in the background.",
+          "desc_sentence->In the distance, a [Community] is covered with snow.",
+          "desc_sentence->A spectral image of [CORPSE_nameDef] looks over the scene with a [AdjectiveFriendly] expression.",
+          "desc_sentence->A spectral image of [CORPSE_nameDef] stands next to [DIGGER_nameDef], wearing a [AdjectiveFriendly] expression.",
+          "desc_sentence->A spectral image of [CORPSE_nameDef] looks over the scene with a [AdjectiveAngsty] expression.",
+          "desc_sentence->A spectral image of [CORPSE_nameDef] stands next to [DIGGER_nameDef], wearing a [AdjectiveAngsty] expression.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s rest near the scene."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "ButcheredHumanlikeCorpse": {
+      "defName": "ButcheredHumanlikeCorpse",
+      "label": "humanlike corpse butchered",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Expirable",
+      "usableForArt": false,
+      "maxPerPawn": 1,
+      "expireDays": 20,
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "Captured": {
+      "defName": "Captured",
+      "label": "person captured",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "CAPTURER",
+      "secondPawnSymbol": "PRISONER",
+      "baseInterest": 3.5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[CAPTURER_nameDef] capturing [PRISONER_nameDef]",
+          "tale_noun->[PRISONER_nameDef] being captured by [CAPTURER_nameDef]",
+          "tale_noun->the capturing of [PRISONER_nameDef]",
+          "image->[CAPTURER_nameFull] capturing [PRISONER_nameFull] [circumstance_group]",
+          "image->[CAPTURER_nameFull] tying [PRISONER_nameFull]'s hands [circumstance_group]",
+          "image->[CAPTURER_nameFull] smacking [PRISONER_nameFull] while capturing [PRISONER_objective] [circumstance_group]",
+          "circumstance_phrase->as [PRISONER_pronoun] writhes on the ground",
+          "circumstance_phrase->as [PRISONER_pronoun] twists in pain",
+          "circumstance_phrase->with professional efficiency",
+          "circumstance_phrase->roughly and amateurishly",
+          "circumstance_phrase->with obviously excessive force",
+          "circumstance_phrase->with obvious pleasure",
+          "circumstance_phrase->while smiling with dominance",
+          "desc_sentence->[CAPTURER_nameDef] is looking into [PRISONER_nameDef]'s eyes with a sense of dominance.",
+          "desc_sentence->[PRISONER_nameDef] is injured and seems to be in pain.",
+          "desc_sentence->[PRISONER_nameDef] looks resigned to [PRISONER_possessive] fate.",
+          "desc_sentence->[PRISONER_nameDef] is snarling with the fury of defeat.",
+          "desc_sentence->[CAPTURER_nameDef] is slapping [PRISONER_nameDef] to subdue [PRISONER_objective].",
+          "desc_sentence->[CAPTURER_nameDef] is twisting [PRISONER_nameDef]'s ear.",
+          "desc_sentence->[CAPTURER_nameDef] is holding [PRISONER_nameDef] in a joint lock.",
+          "desc_sentence->[CAPTURER_nameDef] is spitting into [PRISONER_nameDef]'s face.",
+          "desc_sentence->[CAPTURER_nameDef] is laughing as tears well up in [PRISONER_nameDef]'s eyes.",
+          "desc_sentence->[CAPTURER_nameDef] is kicking [PRISONER_nameDef] for no obvious reason."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "CaravanAmbushDefeated": {
+      "defName": "CaravanAmbushDefeated",
+      "label": "caravan ambush defeated",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 20,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->a successful defense of [PAWN_nameDef]'s caravan",
+          "tale_noun->[PAWN_nameDef]'s caravan fighting off an ambush",
+          "image->[PAWN_nameFull] organizing resistance while [circumstance_group]",
+          "image->[PAWN_nameFull] wielding a [Weapon] defensively while [circumstance_group]",
+          "image->[PAWN_nameFull] retaliating with [PAWN_possessive] [Weapon] while [circumstance_group]",
+          "image->[PAWN_nameFull] standing as tall as a building while [circumstance_group]",
+          "image->[PAWN_nameFull] wearing a [AdjectiveBadass] expression while [circumstance_group]",
+          "image->[PAWN_nameFull] wearing a [AdjectiveAngsty] expression while [circumstance_group]",
+          "circumstance_phrase->bracing against the advancing horde",
+          "circumstance_phrase->circling the wagons",
+          "circumstance_phrase->roaring in victory",
+          "circumstance_phrase->brandishing [Weapon]s",
+          "circumstance_phrase->covered in [Gore]",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s advance, brandishing [Weapon]s.",
+          "desc_sentence->A huge [Enemy] advances, brandishing a [Weapon].",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s advance with a [AdjectiveBadass] look in their eyes.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s advance with a [AdjectiveAngsty] look in their eyes.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s advance with glowing [Color] eyes.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s advance, covered in [Gore].",
+          "desc_sentence->The ground is coated in [Gore].",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s flee the area.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Caravan.xml"
+      }
+    },
+    "CaravanAmbushedByHumanlike": {
+      "defName": "CaravanAmbushedByHumanlike",
+      "label": "caravan ambushed",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s caravan being ambushed",
+          "image->[PAWN_nameFull] cowering [circumstance_group]",
+          "image->[PAWN_nameFull] moving to protect an ally [circumstance_group]",
+          "image->[PAWN_nameFull] moving to attack [circumstance_group]",
+          "image->[PAWN_nameFull] attacking [circumstance_group]",
+          "image->[PAWN_nameFull] shouting loudly [circumstance_group]",
+          "image->[PAWN_nameFull] running [circumstance_group]",
+          "image->[PAWN_nameFull] grappling with an opponent [circumstance_group]",
+          "image->[PAWN_nameFull] defending [PAWN_objective]self [circumstance_group]",
+          "circumstance_phrase->with a [AdjectiveBadass] expression",
+          "circumstance_phrase->with a [AdjectiveBadass] expression",
+          "circumstance_phrase->while wielding [PAWN_possessive] weapon",
+          "circumstance_phrase->while sweating with exertion",
+          "desc_sentence->[Quantity_adjphrase] distant figures approaches from behind a [TerrainFeature].",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s can be seen in the distance.",
+          "desc_sentence->[PAWN_nameDef] is practically surrounded by [Enemy]s.",
+          "desc_sentence->[PAWN_nameDef] is confronted by a [Enemy].",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the scene of conflict in fear.",
+          "desc_sentence->In the distance, a [PersonJob] observes."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "CaravanAmbushedByManhunter": {
+      "defName": "CaravanAmbushedByManhunter",
+      "label": "caravan ambushed by manhunter",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s caravan being ambushed",
+          "image->[PAWN_nameFull] cowering [circumstance_group]",
+          "image->[PAWN_nameFull] moving to protect an ally [circumstance_group]",
+          "image->[PAWN_nameFull] moving to attack [circumstance_group]",
+          "image->[PAWN_nameFull] attacking [circumstance_group]",
+          "image->[PAWN_nameFull] shouting loudly [circumstance_group]",
+          "image->[PAWN_nameFull] running [circumstance_group]",
+          "circumstance_phrase->with a [AdjectiveBadass] expression",
+          "circumstance_phrase->with a [AdjectiveBadass] expression",
+          "circumstance_phrase->while wielding [PAWN_possessive] weapon",
+          "circumstance_phrase->while sweating with exertion",
+          "circumstance_phrase->while covered with [Gore]",
+          "desc_sentence->[Quantity_adjphrase] distant animals approach from behind a [TerrainFeature].",
+          "desc_sentence->[Gore] covers the ground.",
+          "desc_sentence->The ground has been trampled into a mess of [Gore].",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the scene of conflict in fear.",
+          "desc_sentence->In the distance, a [PersonJob] observes."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "CaravanAssaultSuccessful": {
+      "defName": "CaravanAssaultSuccessful",
+      "label": "caravan assault successful",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 50,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s caravan defeating an enemy stronghold",
+          "image->[PAWN_nameFull] running towards a [Enemy], [circumstance_group]",
+          "image->[PAWN_nameFull] wielding a [Weapon], [circumstance_group]",
+          "image->[PAWN_nameFull] swinging a [Weapon], [circumstance_group]",
+          "image->[PAWN_nameFull] standing as tall as a building, [circumstance_group]",
+          "circumstance_phrase->wearing a [AdjectiveBadass] look in [PAWN_possessive] eyes",
+          "circumstance_phrase->wearing a [AdjectiveAngsty] look in [PAWN_possessive] eyes",
+          "circumstance_phrase->roaring in victory",
+          "circumstance_phrase->covered in [Gore]",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s cower from the assault.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s flee the area.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s are visibly wounded.",
+          "desc_sentence->A [Community] burns in the distance.",
+          "desc_sentence->A [Community] smokes in the distance.",
+          "desc_sentence->The ground is coated in [Gore].",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s flee the area.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Caravan.xml"
+      }
+    },
+    "CaravanDemand": {
+      "defName": "CaravanDemand",
+      "label": "caravan demand",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s caravan receiving a demand",
+          "tale_noun->[PAWN_nameDef]'s caravan being threatened",
+          "image->[PAWN_nameFull] cowering [circumstance_group]",
+          "image->[PAWN_nameFull] shouting loudly [circumstance_group]",
+          "image->[PAWN_nameFull] thinking [circumstance_group]",
+          "image->[PAWN_nameFull] glaring [circumstance_group]",
+          "image->[PAWN_nameFull], threatened by a [PersonJob], [circumstance_group]",
+          "image->[PAWN_nameFull] brandishing a [Weapon] [circumstance_group]",
+          "circumstance_phrase->with a [AdjectiveBadass] expression",
+          "circumstance_phrase->with a [AdjectiveAngsty] expression",
+          "circumstance_phrase->as others look on",
+          "circumstance_phrase->while being threatened by [Enemy]s",
+          "desc_sentence->[PAWN_nameDef] is practically surrounded by [Enemy]s.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s are nearby, [action].",
+          "desc_sentence->The sun sets over a [TerrainFeature].",
+          "desc_sentence->The sun rises over a [TerrainFeature].",
+          "desc_sentence->In the distance, a [PersonJob] observes.",
+          "action->sharpening their weapons",
+          "action->watching for danger",
+          "action->guarding hostages",
+          "action->waiting for a decision",
+          "action->taunting [PAWN_nameDef]"
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "CaravanFled": {
+      "defName": "CaravanFled",
+      "label": "caravan fled",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 20,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s caravan fleeing danger",
+          "tale_noun->[PAWN_nameDef]'s caravan escaping danger",
+          "tale_noun->[PAWN_nameDef]'s caravan narrowly escaping danger",
+          "tale_noun->[PAWN_nameDef]'s caravan being chased away by enemies",
+          "image->[PAWN_nameFull] running frantically [circumstance_group]",
+          "image->[PAWN_nameFull] sprinting [circumstance_group]",
+          "image->[PAWN_nameFull] tucked behind a [TerrainFeature], hiding [circumstance_group]",
+          "image->[PAWN_nameFull] putting up a fighting retreat [circumstance_group]",
+          "image->[PAWN_nameFull] casually strolling away [circumstance_group]",
+          "circumstance_phrase->as [Quantity_adjphrase] [Enemy]s chase",
+          "circumstance_phrase->while [Quantity_adjphrase] [Enemy]s search",
+          "circumstance_phrase->from [Quantity_adjphrase] [Enemy]s",
+          "circumstance_phrase->from [Quantity_adjphrase] enemy [Animal]s",
+          "circumstance_phrase->from a [AdjectiveLarge] [Enemy]",
+          "desc_sentence->[PAWN_nameDef]'s pursuers are brandishing [Weapon]s.",
+          "desc_sentence->[PAWN_nameDef]'s pursuers are wreathed in [Color] smoke.",
+          "desc_sentence->[PAWN_nameDef]'s pursuers wear [AdjectiveAngsty] expressions.",
+          "desc_sentence->[PAWN_nameDef]'s pursuers are brandishing [Weapon]s.",
+          "desc_sentence->[PAWN_nameDef] is sweating.",
+          "desc_sentence->[PAWN_nameDef] is gasping for breath."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Caravan.xml"
+      }
+    },
+    "CaravanFormed": {
+      "defName": "CaravanFormed",
+      "label": "caravan formed",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] departing for adventure",
+          "tale_noun->[PAWN_nameDef] forming a caravan",
+          "image->[PAWN_nameFull] striding forward purposefully [circumstance_group]",
+          "image->[PAWN_nameFull] looking towards the horizon [circumstance_group]",
+          "image->[PAWN_nameFull] packing supplies for a journey [circumstance_group]",
+          "image->[PAWN_nameFull] planning a journey [circumstance_group]",
+          "circumstance_phrase->and equipped for a fight",
+          "circumstance_phrase->and equipped for survival",
+          "circumstance_phrase->and equipped for exploration",
+          "circumstance_phrase->with an eager look in [PAWN_possessive] eyes",
+          "circumstance_phrase->with a [AdjectiveAny] look in [PAWN_possessive] eyes",
+          "desc_sentence->[Quantity_adjphrase] [ally]s watch the preparations.",
+          "desc_sentence->[Quantity_adjphrase] [ally]s help with the preparations.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s shrink away from the scene.",
+          "desc_sentence->A [TerrainFeature] is visible in the distance.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s watch from a distance.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s wander peacefully."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Caravan.xml"
+      }
+    },
+    "CaravanMeeting": {
+      "defName": "CaravanMeeting",
+      "label": "caravan meeting",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s caravan being met by others",
+          "image->[PAWN_nameFull] greeting a [PersonJob] [circumstance_group]",
+          "image->[PAWN_nameFull] inspecting a [PersonJob] [circumstance_group]",
+          "image->[PAWN_nameFull] calling out to a [PersonJob] [circumstance_group]",
+          "image->[PAWN_nameFull] walking towards a [PersonJob] [circumstance_group]",
+          "image->[PAWN_nameFull] talking quietly [circumstance_group]",
+          "image->[PAWN_nameFull] shouting loudly [circumstance_group]",
+          "image->[PAWN_nameFull] playing [Game] with a [PersonJob] [circumstance_group]",
+          "circumstance_phrase->with a [AdjectiveFriendly] expression",
+          "circumstance_phrase->with a [AdjectiveFriendly] expression",
+          "circumstance_phrase->while [VerbFriendly]",
+          "circumstance_phrase->as others look on",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s are [event].",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s are [event].",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s surround the group.",
+          "desc_sentence->The sun sets over a [TerrainFeature].",
+          "desc_sentence->The sun rises over a [TerrainFeature].",
+          "desc_sentence->In the distance, a [PersonJob] observes.",
+          "event->throwing a party",
+          "event->eating a communal meal",
+          "event->discussing recent events",
+          "event->rekindling old friendships",
+          "event->talking hesitantly"
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "CaravanRemoteMining": {
+      "defName": "CaravanRemoteMining",
+      "label": "caravan remote mining",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "MATERIAL",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s caravan mining a rich vein of [MATERIAL_label] in a foreign land",
+          "image->[PAWN_nameFull] working a [MATERIAL_label] wall with mining tools, [circumstance_group]",
+          "image->[PAWN_nameFull] holding up a chunk of [MATERIAL_label], [circumstance_group]",
+          "image->[PAWN_nameFull] resting against a wall of [MATERIAL_label], [circumstance_group]",
+          "image->[PAWN_nameFull] coordinating an excavation team against a rich vein of [MATERIAL_label], [circumstance_group]",
+          "image->[PAWN_nameFull] carefully inspecting a rich vein of [MATERIAL_label], [circumstance_group]",
+          "circumstance_phrase->sweating heavily",
+          "circumstance_phrase->wearing a [AdjectiveFriendly] expression",
+          "circumstance_phrase->smiling proudly",
+          "circumstance_phrase->a satisfied expression on [PAWN_possessive] face",
+          "circumstance_phrase->looking around warily for danger",
+          "desc_sentence->[Quantity_adjphrase] [ally]s assist.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s wander the area.",
+          "desc_sentence->There is a makeshift shelter in the background.",
+          "desc_sentence->[Quantity_adjphrase] further veins are visible in the distance.",
+          "desc_sentence->A [TerrainFeature] is visible in the distance.",
+          "desc_sentence->[PAWN_nameDef] is sweaty and dirty from work."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Caravan.xml"
+      }
+    },
+    "CollapseDodged": {
+      "defName": "CollapseDodged",
+      "label": "collapse dodged",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] dodging a cave-in",
+          "tale_noun->[PAWN_nameDef] nearly crushed by falling objects",
+          "image->[PAWN_nameFull] leaping away from a collapse of debris [circumstance_group]",
+          "image->[PAWN_nameFull] narrowly avoiding a cave-in [circumstance_group]",
+          "image->[PAWN_nameFull] avoiding a falling ceiling [circumstance_group]",
+          "image->[PAWN_nameFull] avoiding certain death by a falling rock [circumstance_group]",
+          "circumstance_phrase->that vanishes behind a curtain of debris and dust",
+          "circumstance_phrase->that pulverizes everything beneath it",
+          "circumstance_phrase->which impacts with incredible force",
+          "desc_sentence->[PAWN_pronoun] is sweating with exertion.",
+          "desc_sentence->[PAWN_pronoun] appears to be terrified.",
+          "desc_sentence->[PAWN_pronoun] is scratched and bleeding.",
+          "desc_sentence->[PAWN_pronoun] has lost [PAWN_possessive] balance."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Event.xml"
+      }
+    },
+    "CompletedLongConstructionProject": {
+      "defName": "CompletedLongConstructionProject",
+      "label": "completed long construction project",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "OBJECT",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] finishing construction on a [OBJECT_label]",
+          "image->[PAWN_nameFull] building a [OBJECT_label] [circumstance_group]",
+          "image->[PAWN_nameFull] putting together a [OBJECT_label] [circumstance_group]",
+          "image->[PAWN_nameFull] polishing the surface of a [OBJECT_label] [circumstance_group]",
+          "image->[PAWN_nameFull] inscribing [PAWN_possessive] name on a [OBJECT_label] [circumstance_group]",
+          "circumstance_phrase->with a gleam in [PAWN_possessive] eye",
+          "circumstance_phrase->while wiping the sweat from [PAWN_possessive] forehead",
+          "circumstance_phrase->while covered in grime",
+          "circumstance_phrase->while smiling proudly",
+          "circumstance_phrase->with a satisfied expression on [PAWN_possessive] face",
+          "desc_sentence->The [OBJECT_label] appears to tower above [PAWN_nameDef].",
+          "desc_sentence->The [OBJECT_label] glows a soft [Color].",
+          "desc_sentence->The [OBJECT_label] is intricately detailed.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s marvel at the [OBJECT_label].",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s gaze in awe."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "CompletedLongCraftingProject": {
+      "defName": "CompletedLongCraftingProject",
+      "label": "completed long crafting project",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "OBJECT",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] completing work on a [OBJECT_label]",
+          "image->[PAWN_nameFull] working on a [OBJECT_label] [circumstance_group]",
+          "image->[PAWN_nameFull] polishing the surface of a [OBJECT_label] [circumstance_group]",
+          "image->[PAWN_nameFull] adding surface detail to a [OBJECT_label] [circumstance_group]",
+          "image->[PAWN_nameFull] inscribing [PAWN_possessive] name on a [OBJECT_label] [circumstance_group]",
+          "circumstance_phrase->with a gleam in [PAWN_possessive] eye",
+          "circumstance_phrase->while wiping the sweat from [PAWN_possessive] forehead",
+          "circumstance_phrase->while covered in grime",
+          "circumstance_phrase->while smiling proudly",
+          "circumstance_phrase->with a satisfied expression on [PAWN_possessive] face",
+          "desc_sentence->The [OBJECT_label] glows a soft [Color].",
+          "desc_sentence->The [OBJECT_label] is intricately detailed.",
+          "desc_sentence->[PAWN_nameDef] lifts the [OBJECT_label] seemingly without effort.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s marvel at the device.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s gaze in awe."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "CraftedArt": {
+      "defName": "CraftedArt",
+      "label": "art crafted",
+      "taleClass": "Tale_SinglePawnAndThing",
+      "type": "Volatile",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->the time [PAWN_nameDef] crafted [THING_indefinite]",
+          "image->[PAWN_nameFull] crafting [THING_indefinite] [circumstance_group]. [quality_sentence]. [title_sentence]",
+          "image->[PAWN_nameFull] completing [PAWN_possessive] work on [THING_indefinite] [circumstance_group]. [quality_sentence]. [title_sentence]",
+          "image->[PAWN_nameFull] working on [THING_indefinite] [circumstance_group]. [quality_sentence]. [title_sentence]",
+          "image->[PAWN_nameFull] making [THING_indefinite] [circumstance_group]. [quality_sentence]. [title_sentence]",
+          "circumstance_phrase->with total concentration",
+          "circumstance_phrase->with a look of satisfaction on [PAWN_possessive] face",
+          "circumstance_phrase->at [PAWN_possessive] work bench",
+          "circumstance_phrase->with great intensity",
+          "desc_sentence->There are tools scattered all around.",
+          "desc_sentence->[PAWN_pronoun] is scratched and scarred from work injuries.",
+          "desc_sentence->[PAWN_pronoun] is covered in sweat.",
+          "desc_sentence->The work area is highly organized, with every tool in its proper place.",
+          "desc_sentence->[PAWN_pronoun] is rendered in an exaggerated way to appear more powerful.",
+          "desc_sentence->The size of [THING_definite] is exaggerated to emphasize its importance.",
+          "desc_sentence->[THING_definite] has an artistic glow added to it. It seems almost angelic.",
+          "desc_sentence->[PAWN_nameDef] is faded into the background to emphasize [PAWN_possessive] new creation.",
+          "desc_sentence->[Quantity_adjphrase] onlookers surround [PAWN_objective].",
+          "desc_sentence->A crowd cheers from the background.",
+          "quality_sentence->[THING_definite] looks to be of [THING_quality] quality",
+          "quality_sentence->[THING_definite] is of [THING_quality] quality",
+          "quality_sentence->[PAWN_nameDef]'s work is of [THING_quality] quality",
+          "title_sentence->[PAWN_nameDef]'s title for [THING_definite] is written underneath: [THING_title]",
+          "title_sentence->[THING_definite] is emblazoned with its title: [THING_title]",
+          "title_sentence->The title of [THING_definite], [THING_title], hangs in the background"
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "DefeatedHostileFactionLeader": {
+      "defName": "DefeatedHostileFactionLeader",
+      "label": "defeated hostile leader",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Expirable",
+      "firstPawnSymbol": "KILLER",
+      "secondPawnSymbol": "COLONIST",
+      "usableForArt": false,
+      "maxPerPawn": 1,
+      "expireDays": 10,
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "DidSurgery": {
+      "defName": "DidSurgery",
+      "label": "surgery performed",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "SURGEON",
+      "secondPawnSymbol": "PATIENT",
+      "baseInterest": 2.5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[SURGEON_nameDef] operating on [PATIENT_nameDef]",
+          "tale_noun->[SURGEON_nameDef] performing a medical operation on [PATIENT_nameDef]",
+          "tale_noun->[PATIENT_nameDef]'s medical operation",
+          "image->[SURGEON_nameFull] putting [PATIENT_nameFull] to sleep with anesthetic [circumstance_group]",
+          "image->[SURGEON_nameFull] elbow-deep in [PATIENT_nameFull] during surgery [circumstance_group]",
+          "image->[SURGEON_nameFull] slicing into [PATIENT_nameFull] during surgery [circumstance_group]",
+          "circumstance_phrase->as [PATIENT_pronoun] trembles with fear",
+          "circumstance_phrase->as blood pools at [SURGEON_nameDef]'s feet",
+          "circumstance_phrase->while surrounded by scary-looking surgical tools",
+          "circumstance_phrase->with improvised but effective tools",
+          "desc_sentence->[SURGEON_nameDef] is sweating profusely.",
+          "desc_sentence->[SURGEON_nameDef] looks incredibly focused on the task.",
+          "desc_sentence->[SURGEON_nameDef] has blood smeared on [SURGEON_possessive] face.",
+          "desc_sentence->[PATIENT_nameDef] is shaking and writhing."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "Downed": {
+      "defName": "Downed",
+      "label": "downed",
+      "taleClass": "Tale_DoublePawnAndDef",
+      "type": "Volatile",
+      "firstPawnSymbol": "VICTIM",
+      "secondPawnSymbol": "KILLER",
+      "defSymbol": "WEAPON",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef]",
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] with a [WEAPON_label]",
+          "tale_noun->the [wound_name_present] of [VICTIM_nameDef] by [KILLER_nameDef]",
+          "tale_noun->the [wound_name_present] of [VICTIM_nameDef] with a [WEAPON_label]",
+          "tale_noun->the [wound_name_present] of [VICTIM_nameDef]",
+          "image->[VICTIM_nameFull] being [wound_name_past] by [KILLER_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] brutally [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[VICTIM_nameFull] being [wound_name_past] [with_weapon_optional]",
+          "wound_name_past->incapacitated",
+          "wound_name_past->crippled",
+          "wound_name_past->knocked unconscious",
+          "wound_name_past->disabled",
+          "wound_name_present->incapacitating",
+          "wound_name_present->harming",
+          "wound_name_present->knocking unconscious",
+          "wound_name_present->disabling",
+          "with_weapon_optional->with a [WEAPON_label] [circumstance_group]",
+          "with_weapon_optional->[circumstance_group]",
+          "circumstance_phrase->seemingly without remorse",
+          "circumstance_phrase->with cold efficiency",
+          "circumstance_phrase->with passionate rage",
+          "circumstance_phrase->with quick, efficient movements",
+          "circumstance_phrase->without emotion or expression",
+          "circumstance_phrase->out of bleak necessity",
+          "circumstance_phrase->in a cowardly, halfhearted way",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s look on.",
+          "desc_sentence->A [PersonJob] watches silently [side_position].",
+          "desc_sentence->[VICTIM_nameDef] looks [AdjectiveAngsty].",
+          "desc_sentence->[VICTIM_nameDef]'s eyes are closed.",
+          "desc_sentence->[KILLER_nameDef] is baring [KILLER_possessive] teeth.",
+          "desc_sentence->[KILLER_nameDef] seems satisfied.",
+          "desc_sentence->[KILLER_nameDef] looks distressed at what [KILLER_pronoun] is doing.",
+          "desc_sentence->[KILLER_nameDef] looks pleased with the situation.",
+          "desc_sentence->[KILLER_nameDef] looks triumphant."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "Drunk": {
+      "defName": "Drunk",
+      "label": "drunk",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 0.35,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s extreme drunkenness",
+          "tale_noun->[PAWN_nameDef] getting extremely drunk",
+          "image->[PAWN_nameFull] staggering around drunk [circumstance_group]",
+          "image->[PAWN_nameFull] tilting [PAWN_possessive] head back and guzzling liquor [circumstance_group]",
+          "image->[PAWN_nameFull] greedily collecting bottles of liquor [circumstance_group]",
+          "image->[PAWN_nameFull] drinking heavily [circumstance_group]",
+          "circumstance_phrase->oblivious to [PAWN_possessive] surroundings",
+          "circumstance_phrase->in a brooding stupor",
+          "circumstance_phrase->while questioning [PAWN_possessive] own existence",
+          "circumstance_phrase->with tears in [PAWN_possessive] eyes",
+          "circumstance_phrase->while chuckling madly",
+          "circumstance_phrase->while sobbing",
+          "circumstance_phrase->while looking pathetic",
+          "circumstance_phrase->while glaring angrily at people around [PAWN_objective]",
+          "circumstance_phrase->while leering at someone nearby",
+          "circumstance_phrase->while attempting to disrobe",
+          "circumstance_phrase->with a finger in [PAWN_possessive] mouth",
+          "circumstance_phrase->while holding back vomit",
+          "circumstance_phrase->without a care in the world",
+          "circumstance_phrase->with a lustful glint in [PAWN_possessive] eye",
+          "circumstance_phrase->while reviewing the ghosts of [PAWN_possessive] past",
+          "desc_sentence->[PAWN_pronoun] seems totally unaware of what is around [PAWN_objective].",
+          "desc_sentence->[PAWN_possessive] face itself seems to be swelling.",
+          "desc_sentence->[PAWN_pronoun] is nearly unconscious, [PAWN_possessive] tongue lolling out, drool dripping.",
+          "desc_sentence->[PAWN_pronoun] looks happy and sad at the same time.",
+          "desc_sentence->[PAWN_pronoun] has stains down [PAWN_possessive] front.",
+          "desc_sentence->There is a trail of discarded beverage containers behind [PAWN_objective].",
+          "desc_sentence->There is a white substance on [PAWN_possessive] pants.",
+          "desc_sentence->[PAWN_pronoun] seems to have lost a shoe.",
+          "desc_sentence->[PAWN_possessive] hair is totally mussed up."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "Eclipse": {
+      "defName": "Eclipse",
+      "label": "eclipse",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->an eclipse over [PAWN_nameDef]'s [Community]",
+          "image->an unnaturally dark sky, [circumstance_phrase]",
+          "image->a crepuscular sky, [circumstance_phrase]",
+          "image->a moon, ringed by a faint circle of sunlight, [circumstance_phrase]",
+          "image->[Quantity_adjphrase] [Animal]s milling around uncertainly in darkness, [circumstance_phrase]",
+          "circumstance_phrase->the air still and quiet",
+          "circumstance_phrase->twilight blanketing a nearby [TerrainFeature]",
+          "circumstance_phrase->twilight blanketing [Quantity_adjphrase] nearby [TerrainFeature]s",
+          "circumstance_phrase->with stars visible",
+          "desc_sentence->Below, [PAWN_nameDef] plays [Game] with a [AdjectiveFriendly] look.",
+          "desc_sentence->[PAWN_nameDef] watches with awe on [PAWN_possessive] face.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s watch from below.",
+          "desc_sentence->[PAWN_nameDef] sits near a [TerrainFeature], gazing at the sky.",
+          "desc_sentence->A [Community] of spectators watches the sky peacefully.",
+          "desc_sentence->There is no [Enemy] in sight."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "EndGame_ShipEscape": {
+      "defName": "EndGame_ShipEscape",
+      "label": "journey offer",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 20,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] receiving a message from an old friend",
+          "tale_noun->an opportunity arriving for [PAWN_nameDef]'s [Community]",
+          "image->[PAWN_nameDef] opening a letter delivered by [delivery_method] while [circumstance_group]",
+          "image->[PAWN_nameDef] using a datacrystal delivered by [delivery_method] while [circumstance_group]",
+          "image->[PAWN_nameDef] unrolling a scroll delivered by [delivery_method] while [circumstance_group]",
+          "image->[PAWN_nameDef] receiving a transmission from [transmission_source] while [circumstance_group]",
+          "image->[PAWN_nameDef] receiving a message from [transmission_source] while [circumstance_group]",
+          "image->[PAWN_nameDef] tuning in to a message from [transmission_source] while [circumstance_group]",
+          "delivery_method->a [Animal]",
+          "delivery_method->a [PersonJob]",
+          "delivery_method->[Quantity_adjphrase] [Animal]s",
+          "transmission_source->a rarely-used frequency",
+          "transmission_source->an ancient transmitter",
+          "transmission_source->a low-power signal",
+          "transmission_source->a long-range signal",
+          "transmission_source->a mysterious signal",
+          "circumstance_phrase->standing alone near a [TerrainFeature]",
+          "circumstance_phrase->exploring a [TerrainFeature]",
+          "circumstance_phrase->tending crops",
+          "circumstance_phrase->a [Animal] wanders past",
+          "circumstance_phrase->playing [Game]",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s wander nearby, unaware.",
+          "desc_sentence->As [PAWN_pronoun] reads, [PAWN_pronoun] starts [VerbFriendly].",
+          "desc_sentence->A spectral [PersonJob] watches from the clouds.",
+          "desc_sentence->[PAWN_nameDef] sits near a [TerrainFeature].",
+          "desc_sentence->A [Community] is visible in the far distance.",
+          "desc_sentence->A spaceship is visible in the far distance."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "EnteredCryptosleep": {
+      "defName": "EnteredCryptosleep",
+      "label": "entered cryptosleep",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] entering cryptosleep",
+          "image->[PAWN_nameFull] lying down inside a cryptosleep casket [circumstance_group]",
+          "image->[PAWN_nameFull] opening an empty cryptosleep casket [circumstance_group]",
+          "image->[PAWN_nameFull] sealing themselves inside a cryptosleep casket [circumstance_group]",
+          "image->[PAWN_nameFull] looking through the wall of a cryptosleep casket at a world they're about to leave [circumstance_group]",
+          "circumstance_phrase->with a [AdjectiveAngsty] expression",
+          "circumstance_phrase->while consumed in thought",
+          "circumstance_phrase->while gazing at a faraway [TerrainFeature]",
+          "circumstance_phrase->and talking quietly to themselves",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s rest near the scene.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s approach the area.",
+          "desc_sentence->[PAWN_nameDef] radiates determination.",
+          "desc_sentence->[PAWN_nameDef] is visibly wounded.",
+          "desc_sentence->A [Color] aurora shines in the background.",
+          "desc_sentence->[Quantity_adjphrase] filled cryptosleep caskets surround the scene."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "ExecutedPrisoner": {
+      "defName": "ExecutedPrisoner",
+      "label": "prisoner executed",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Expirable",
+      "firstPawnSymbol": "EXECUTIONER",
+      "secondPawnSymbol": "PRISONER",
+      "baseInterest": 4,
+      "maxPerPawn": 1,
+      "expireDays": 20,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[EXECUTIONER_nameDef] executing [PRISONER_nameDef]",
+          "tale_noun->[PRISONER_nameDef] being executed by [EXECUTIONER_nameDef]",
+          "tale_noun->the execution of [PRISONER_nameDef]",
+          "image->[EXECUTIONER_nameFull] executing [PRISONER_nameFull] [circumstance_group]",
+          "image->[EXECUTIONER_nameFull] putting [PRISONER_nameFull] to death [circumstance_group]",
+          "image->[EXECUTIONER_nameFull] preparing to execute [PRISONER_nameFull] [circumstance_group]",
+          "image->[EXECUTIONER_nameFull] entering a prison cell, going to execute [PRISONER_nameFull] [circumstance_group]",
+          "circumstance_phrase->as [PRISONER_pronoun] writhes on the ground",
+          "circumstance_phrase->as [PRISONER_pronoun] twists in pain",
+          "circumstance_phrase->as [PRISONER_pronoun] cries out in terror",
+          "circumstance_phrase->with professional efficiency",
+          "circumstance_phrase->roughly and amateurishly",
+          "circumstance_phrase->with obviously excessive force",
+          "circumstance_phrase->with obvious pleasure",
+          "circumstance_phrase->while smiling with dominance",
+          "circumstance_phrase->with tears in [EXECUTIONER_possessive] eyes",
+          "circumstance_phrase->with a look of utter indifference",
+          "circumstance_phrase->while inflicting unnecessary pain",
+          "circumstance_phrase->while thinking of something else",
+          "circumstance_phrase->for the greater good",
+          "desc_sentence->[EXECUTIONER_nameDef] is sweating profusely.",
+          "desc_sentence->[EXECUTIONER_nameDef] is drooling a little bit.",
+          "desc_sentence->[EXECUTIONER_nameDef] has blood smeared on [EXECUTIONER_possessive] face.",
+          "desc_sentence->[PRISONER_nameDef] is shaking and writhing.",
+          "desc_sentence->[PRISONER_nameDef] seems to have given up entirely.",
+          "desc_sentence->[PRISONER_nameDef] has closed [PRISONER_possessive] eyes, seeming to pray to a higher power.",
+          "desc_sentence->[PRISONER_nameDef] looks defiant."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "Exhausted": {
+      "defName": "Exhausted",
+      "label": "exhausted",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] collapsing from exhaustion",
+          "image->[PAWN_nameFull] collapsing on the ground [circumstance_group]",
+          "image->[PAWN_nameFull] lying on the ground [circumstance_group]",
+          "image->[PAWN_nameFull] lying in bed [circumstance_group]",
+          "image->[PAWN_nameFull] collapsed in a chair [circumstance_group]",
+          "image->[PAWN_nameFull] peacefully sleeping [circumstance_group]",
+          "circumstance_phrase->with eyes closed",
+          "circumstance_phrase->with a visible look of exhaustion",
+          "circumstance_phrase->while covered in sweat",
+          "circumstance_phrase->and unable to move a muscle",
+          "desc_sentence->[PAWN_nameDef]'s last project sits nearby, complete.",
+          "desc_sentence->A marvelous construction surrounds [PAWN_nameDef].",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s look grateful for [PAWN_nameDef]'s heroic effort.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s lie nearby in a similar state.",
+          "desc_sentence->The scene takes place inside a newly-built [Community]."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "FinishedResearchProject": {
+      "defName": "FinishedResearchProject",
+      "label": "research project finished",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "PROJECT",
+      "defType": "ResearchProjectDef",
+      "baseInterest": 1.5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] finishing research on [PROJECT_label]",
+          "image->[PAWN_nameFull] working on the [PROJECT_label] research project [circumstance_group]",
+          "image->[PAWN_nameFull] studying the secrets of [PROJECT_label] [circumstance_group]",
+          "image->[PAWN_nameFull] researching [PROJECT_label] [circumstance_group]",
+          "circumstance_phrase->with great intensity",
+          "circumstance_phrase->alone at [PAWN_possessive] bench",
+          "circumstance_phrase->while holding papers in [PAWN_possessive] hand",
+          "circumstance_phrase->with a look of gleeful fascination",
+          "desc_sentence->[PAWN_nameDef] is sweating.",
+          "desc_sentence->The work appears to be exceptionally complex.",
+          "desc_sentence->[PAWN_nameDef] is completely surrounded by an array of tools and apparatuses.",
+          "desc_sentence->[PAWN_nameDef] is staring at [PAWN_possessive] discovery with a sense of wonder."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "Flashstorm": {
+      "defName": "Flashstorm",
+      "label": "flashstorm",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 20,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->a flashstorm that threatened [PAWN_nameDef]'s [Community]",
+          "tale_noun->[PAWN_nameDef]'s [Community] being menaced by a deadly flashstorm",
+          "image->[Quantity_adjphrase] lightning strikes [circumstance_phrase]",
+          "image->[behavior] wall of flames [circumstance_phrase]",
+          "image->[behavior] wall of [Color] flames [circumstance_phrase]",
+          "image->[behavior] cloud of ash and smoke [circumstance_phrase]",
+          "image->[behavior] wave of flames [circumstance_phrase]",
+          "behavior->a",
+          "behavior->an advancing",
+          "behavior->an approaching",
+          "circumstance_phrase->advancing towards a [Community]",
+          "circumstance_phrase->underneath an intimidating cloud",
+          "circumstance_phrase->nearly enveloping a [TerrainFeature]",
+          "circumstance_phrase->nearly enveloping [Quantity_adjphrase] [TerrainFeature]s",
+          "desc_sentence->[PAWN_nameDef] watches with visible fright.",
+          "desc_sentence->[PAWN_nameDef] watches with awe on [PAWN_possessive] face.",
+          "desc_sentence->[PAWN_nameDef] is coordinating defensive measures.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s rush to prepare.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area.",
+          "desc_sentence->All animal life has left the area."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "GainedMasterSkillWithPassion": {
+      "defName": "GainedMasterSkillWithPassion",
+      "label": "gained master skill with passion",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "SKILL",
+      "defType": "SkillDef",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] becoming a master at [SKILL_label] tasks",
+          "image->[PAWN_nameFull] practicing [SKILL_label] skills [circumstance_group]",
+          "image->[PAWN_nameFull] reading a tome on [SKILL_label] methods [circumstance_group]",
+          "image->[PAWN_nameFull] receiving training for [SKILL_label] skills [circumstance_group]",
+          "image->[PAWN_nameFull] working feverishly [circumstance_group]",
+          "image->[PAWN_nameFull] finishing a project [circumstance_group]",
+          "circumstance_phrase->with a [AdjectiveFriendly] expression",
+          "circumstance_phrase->with a joyous expression",
+          "circumstance_phrase->while [VerbFriendly]",
+          "circumstance_phrase->with an exuberant shout",
+          "circumstance_phrase->while covered in sweat",
+          "circumstance_phrase->with visible exhaustion",
+          "desc_sentence->The subject is surrounded by the results of [Quantity_adjphrase] failed experiments.",
+          "desc_sentence->The subject is surrounded by [Quantity_adjphrase] books.",
+          "desc_sentence->[PAWN_possessive] skill is visible in the work.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s watch with amazement.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s watch with amazement.",
+          "desc_sentence->[Quantity_adjphrase] ethereal spirits of ancient masters watch from above."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "GainedMasterSkillWithoutPassion": {
+      "defName": "GainedMasterSkillWithoutPassion",
+      "label": "gained master skill",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "SKILL",
+      "defType": "SkillDef",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] becoming a master at [SKILL_label] tasks",
+          "image->[PAWN_nameFull] practicing [SKILL_label] skills [circumstance_group]",
+          "image->[PAWN_nameFull] reading a tome on [SKILL_label] methods [circumstance_group]",
+          "image->[PAWN_nameFull] receiving training in [SKILL_label] skills [circumstance_group]",
+          "image->[PAWN_nameFull] working feverishly [circumstance_group]",
+          "image->[PAWN_nameFull] finishing a project [circumstance_group]",
+          "circumstance_phrase->while covered in sweat",
+          "circumstance_phrase->with visible exhaustion",
+          "circumstance_phrase->with a [AdjectiveAngsty] expression",
+          "circumstance_phrase->with a bored expression",
+          "desc_sentence->The scene is surrounded by [Quantity_adjphrase] failed experiments.",
+          "desc_sentence->The scene is surrounded by [Quantity_adjphrase] books.",
+          "desc_sentence->[PAWN_possessive] skill is visible in the work.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s watch with amazement.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s watch with amazement.",
+          "desc_sentence->[Quantity_adjphrase] ethereal spirits of ancient masters watch from above."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "GaveBirth": {
+      "defName": "GaveBirth",
+      "label": "gave birth",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "MOTHER",
+      "secondPawnSymbol": "CHILD",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[MOTHER_nameDef] giving birth to [CHILD_nameDef]",
+          "image->[MOTHER_nameFull] giving birth to [circumstance_group]",
+          "image->[MOTHER_nameFull] holding [MOTHER_possessive] [baby], [circumstance_group]",
+          "image->[MOTHER_nameFull] lying in bed next to [MOTHER_possessive] [baby], [circumstance_group]",
+          "image->[MOTHER_nameFull] collapsed in a chair with [MOTHER_possessive] [baby] [circumstance_group]",
+          "baby->infant",
+          "baby->newborn",
+          "baby->baby",
+          "circumstance_phrase->[CHILD_nameFull], who is bloody and crying",
+          "circumstance_phrase->[CHILD_nameFull], who is glowing softly [Color]",
+          "circumstance_phrase->[CHILD_nameFull], who is already trying to pull [CHILD_objective]self around",
+          "circumstance_phrase->[CHILD_nameFull], who is looking around with an expression of serenity",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s sleep peacefully nearby.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s gaze upon the scene.",
+          "desc_sentence->A [PersonJob]s watches from a distance.",
+          "desc_sentence->The scene takes place inside a newly-built [Community]."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "HeatstrokeRevealed": {
+      "defName": "HeatstrokeRevealed",
+      "label": "heatstroke revealed",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "defSymbol": "ILLNESS",
+      "type": "Volatile",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] getting heatstroke",
+          "tale_noun->[PAWN_nameDef] overheating",
+          "image->[PAWN_nameFull] trudging through sand [circumstance_group]",
+          "image->[PAWN_nameFull] huddled in the shade of a [TerrainFeature] [circumstance_group]",
+          "image->[PAWN_nameFull] searching for water [circumstance_group]",
+          "image->[PAWN_nameFull] searching for shade [circumstance_group]",
+          "image->[PAWN_nameFull] crawling across sun-baked dirt [circumstance_group]",
+          "circumstance_phrase->with red dry skin",
+          "circumstance_phrase->and covered in sweat",
+          "circumstance_phrase->with cracked dry lips",
+          "circumstance_phrase->while vomiting",
+          "desc_sentence->[Quantity_adjphrase] desiccated [Animal] corpses surround the area.",
+          "desc_sentence->[PAWN_nameDef]'s clothes are tattered and torn.",
+          "desc_sentence->A blazing sun looms in the background.",
+          "desc_sentence->The scene takes place inside a blazing desert.",
+          "desc_sentence->The scene appears to take place inside, next to a heater.",
+          "desc_sentence->[Quantity_adjphrase] unmoving [Animal]s surround the scene.",
+          "desc_sentence->[Quantity_adjphrase] dying [Animal]s lay on the ground."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "Hunted": {
+      "defName": "Hunted",
+      "label": "animal hunted",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "HUNTER",
+      "secondPawnSymbol": "PREY",
+      "baseInterest": 0.2,
+      "ignoreChance": 0.5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[HUNTER_nameDef] hunting [PREY_nameDef]",
+          "tale_noun->[PREY_nameDef] being hunted by [HUNTER_nameDef]",
+          "tale_noun->[HUNTER_nameDef]'s successful hunt",
+          "image->[PREY_nameFull] being hunted by [HUNTER_nameFull] [circumstance_group]",
+          "image->[HUNTER_nameFull] stalking [PREY_nameFull] from afar [circumstance_group]",
+          "image->[HUNTER_nameFull] hunting [PREY_nameFull] [circumstance_group]",
+          "circumstance_phrase->as [PREY_nameDef] relaxes",
+          "circumstance_phrase->as [PREY_nameDef] travels",
+          "circumstance_phrase->as [PREY_nameDef] eats",
+          "desc_sentence->[PREY_nameDef] seems totally oblivious.",
+          "desc_sentence->[HUNTER_nameDef] is gripping [HUNTER_possessive] weapon tightly.",
+          "desc_sentence->[PREY_nameDef] is looking around as though [PREY_pronoun] senses that something is wrong."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "HypothermiaRevealed": {
+      "defName": "HypothermiaRevealed",
+      "label": "hypothermia revealed",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "defSymbol": "ILLNESS",
+      "type": "Volatile",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] getting hypothermia",
+          "image->[PAWN_nameFull] trudging through snow [circumstance_group]",
+          "image->[PAWN_nameFull] huddled beside a [TerrainFeature] [circumstance_group]",
+          "image->[PAWN_nameFull] searching for a warm [Apparel] [circumstance_group]",
+          "image->[PAWN_nameFull] crouching next to a fire [circumstance_group]",
+          "image->[PAWN_nameFull] trying to light a fire [circumstance_group]",
+          "circumstance_phrase->while [PAWN_possessive] face slowly turns blue",
+          "circumstance_phrase->and shivering uncontrollably",
+          "circumstance_phrase->while covered in frost",
+          "circumstance_phrase->while exhaling clouds of fog",
+          "desc_sentence->[Quantity_adjphrase] frozen [Animal] corpses surround the area.",
+          "desc_sentence->[PAWN_nameDef]'s clothes are tattered and worn.",
+          "desc_sentence->A cold blue moon looms in the background.",
+          "desc_sentence->The scene takes place inside a snow-covered [TreeType] forest.",
+          "desc_sentence->The scene appears to take place inside a freezer.",
+          "desc_sentence->[Quantity_adjphrase] shivering [Animal]s surround the scene.",
+          "desc_sentence->[Quantity_adjphrase] dying [Animal]s lay on the ground."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "IllnessRevealed": {
+      "defName": "IllnessRevealed",
+      "label": "illness revealed",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "ILLNESS",
+      "defType": "HediffDef",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] being stricken with [ILLNESS_label]",
+          "image->[PAWN_nameFull] staggering through a field [circumstance_group]",
+          "image->[PAWN_nameFull] lying on the ground [circumstance_group]",
+          "image->[PAWN_nameFull] lying in bed [circumstance_group]",
+          "image->[PAWN_nameFull] lying in a hospital bed [circumstance_group]",
+          "image->[PAWN_nameFull] collapsed in a chair [circumstance_group]",
+          "image->[PAWN_nameFull] crouching next to a fire [circumstance_group]",
+          "circumstance_phrase->and sweating uncontrollably",
+          "circumstance_phrase->and shivering uncontrollably",
+          "circumstance_phrase->while both sweating and shivering",
+          "circumstance_phrase->with cracked dry lips",
+          "circumstance_phrase->while vomiting",
+          "circumstance_phrase->with a visible rash",
+          "circumstance_phrase->while being tended to by a doctor",
+          "desc_sentence->[Quantity_adjphrase] fly-ridden [Animal] corpses surround the area.",
+          "desc_sentence->[Quantity_adjphrase] twisted [Color] [TerrainFeature]s surround the scene.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s are stricken with the same affliction.",
+          "desc_sentence->The scene takes place inside a [TreeType] forest.",
+          "desc_sentence->[Quantity_adjphrase] dying [Animal]s lay on the ground."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "IncreasedMenagerie": {
+      "defName": "IncreasedMenagerie",
+      "label": "increased menagerie",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "HUMAN",
+      "secondPawnSymbol": "ANIMAL",
+      "baseInterest": 2,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun(p=3)->[HUMAN_nameDef] recruiting yet another animal to [HUMAN_possessive] growing [AnimalGroup]",
+          "tale_noun->[HUMAN_nameDef] being followed around by a [AnimalGroup]",
+          "tale_noun->[HUMAN_nameDef]'s taming of [ANIMAL_nameDef]",
+          "image->[HUMAN_nameFull] taming [ANIMAL_nameFull] [circumstance_group]",
+          "image->[HUMAN_nameFull] offering a morsel of food to [ANIMAL_nameFull] [circumstance_group]",
+          "image->[HUMAN_nameFull] whispering to a skittish [ANIMAL_label] [circumstance_group]",
+          "image->[HUMAN_nameFull] calming a wild [ANIMAL_label] [circumstance_group]",
+          "circumstance_phrase->with great care and caution",
+          "circumstance_phrase->with a smile",
+          "circumstance_phrase->while exhausted but happy",
+          "circumstance_phrase->with a [AnimalGroup] in the background",
+          "desc_sentence->[HUMAN_nameDef] is surrounded by uncountable [Animal]s.",
+          "desc_sentence->[ANIMAL_nameDef] is moving to join a [AnimalGroup] of its kin.",
+          "desc_sentence->The scene is packed with [Animal]s and [Animal]s.",
+          "desc_sentence->A line of uncountable [Animal]s waits to be tamed by [HUMAN_nameDef]."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "Infestation": {
+      "defName": "Infestation",
+      "label": "infestation",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s [Community] being infested by giant insects",
+          "image->a swarm of beetles [circumstance_phrase]",
+          "image->[Quantity_adjphrase] megaspiders [circumstance_phrase]",
+          "image->an overwhelming tide of [Color] insects [circumstance_phrase]",
+          "image->a dense fog of black specks [circumstance_phrase]",
+          "circumstance_phrase->advancing over a [TerrainFeature]",
+          "circumstance_phrase->completely encircling a [Community]",
+          "circumstance_phrase->attacking [Quantity_adjphrase] [PersonJob]s",
+          "circumstance_phrase->bursting out of the ground",
+          "circumstance_phrase->slaughtering [Quantity_adjphrase] [Animal]s",
+          "desc_sentence->[PAWN_nameDef] organizes a resistance.",
+          "desc_sentence->[PAWN_nameDef] wields a [Weapon] defensively.",
+          "desc_sentence->[PAWN_nameDef] lies on the ground, wounded.",
+          "desc_sentence->[PAWN_nameDef] retaliates with [PAWN_possessive] [Weapon].",
+          "desc_sentence->[PAWN_nameDef] wears a [AdjectiveBadass] expression.",
+          "desc_sentence->[PAWN_nameDef] wears a [AdjectiveAngsty] expression.",
+          "desc_sentence->The ground is coated in [Gore].",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s flee the area.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area.",
+          "desc_sentence->All animal life has left the area."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "KidnappedColonist": {
+      "defName": "KidnappedColonist",
+      "label": "colonist kidnapped",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "KIDNAPPER",
+      "secondPawnSymbol": "VICTIM",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KIDNAPPER_nameDef] kidnapping [VICTIM_nameDef]",
+          "tale_noun->[VICTIM_nameDef] being kidnapped by [KIDNAPPER_nameDef]",
+          "tale_noun->the kidnapping of [VICTIM_nameDef]",
+          "image->[KIDNAPPER_nameFull] carrying [VICTIM_nameFull] away to [KIDNAPPER_factionName] [circumstance_group]",
+          "image->[KIDNAPPER_nameFull] of [KIDNAPPER_factionName] kidnapping [VICTIM_nameFull] [circumstance_group]",
+          "image->[KIDNAPPER_nameFull] kidnapping [VICTIM_nameFull] [circumstance_group]",
+          "circumstance_phrase->as [VICTIM_pronoun] twists in pain",
+          "circumstance_phrase->with professional efficiency",
+          "circumstance_phrase->roughly and amateurishly",
+          "circumstance_phrase->with obviously excessive force",
+          "circumstance_phrase->with obvious pleasure",
+          "circumstance_phrase->while smiling with dominance",
+          "circumstance_phrase->while covered in blood and filth",
+          "desc_sentence->[VICTIM_nameDef] seems to have given up entirely.",
+          "desc_sentence->[VICTIM_nameDef] has closed [VICTIM_possessive] eyes, seeming to pray to a higher power.",
+          "desc_sentence->[VICTIM_nameDef] looks defiant.",
+          "desc_sentence->[VICTIM_nameDef] is screaming with rage and terror.",
+          "desc_sentence->[VICTIM_nameDef] looks broken and exhausted.",
+          "desc_sentence->[VICTIM_nameDef] appears to be badly wounded."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "KilledBy": {
+      "defName": "KilledBy",
+      "label": "death",
+      "taleClass": "Tale_DoublePawnKilledBy",
+      "type": "Volatile",
+      "firstPawnSymbol": "VICTIM",
+      "secondPawnSymbol": "KILLER",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KILLER_nameDef] killing [VICTIM_nameDef]",
+          "tale_noun->[VICTIM_nameDef] being killed by [KILLER_nameDef]",
+          "tale_noun->the killing of [VICTIM_nameDef] by [KILLER_nameDef]",
+          "tale_noun->the killing of [VICTIM_nameDef]",
+          "image->[VICTIM_nameFull] being killed by [KILLER_nameFull] [circumstance_group]",
+          "image->[KILLER_nameFull] killing [VICTIM_nameFull] [circumstance_group]",
+          "image->[KILLER_nameFull] ending [VICTIM_nameFull]'s life [circumstance_group]",
+          "image->[KILLER_nameFull] brutally murdering [VICTIM_nameFull] [circumstance_group]",
+          "image->[VICTIM_nameFull] being killed [circumstance_group]",
+          "circumstance_phrase->seemingly without remorse",
+          "circumstance_phrase->with cold efficiency",
+          "circumstance_phrase->with passionate rage",
+          "circumstance_phrase->with quick, efficient movements",
+          "circumstance_phrase->without emotion or expression",
+          "circumstance_phrase->out of bleak necessity",
+          "circumstance_phrase->in a cowardly, halfhearted way",
+          "desc_sentence->The sun is setting behind them in a symbolic echo of the event.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s look on.",
+          "desc_sentence->A [PersonJob] watches silently [side_position].",
+          "desc_sentence->Blood is pooling around [VICTIM_nameDef]'s body.",
+          "desc_sentence->[VICTIM_nameDef]'s eyes are rendered in a realistically lifeless fashion.",
+          "desc_sentence->[KILLER_nameDef] is baring [KILLER_possessive] teeth.",
+          "desc_sentence->[KILLER_nameDef] seems satisfied.",
+          "desc_sentence->[KILLER_nameDef] looks distressed at what [KILLER_pronoun] is doing.",
+          "desc_sentence->[KILLER_nameDef] looks pleased with the situation.",
+          "desc_sentence->[KILLER_nameDef] looks triumphant."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "KilledCapacity": {
+      "defName": "KilledCapacity",
+      "label": "killed",
+      "taleClass": "Tale_DoublePawnAndDef",
+      "type": "Volatile",
+      "firstPawnSymbol": "KILLER",
+      "secondPawnSymbol": "VICTIM",
+      "defSymbol": "CAPACITY",
+      "defType": "PawnCapacityDef",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef]",
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] with a [WEAPON_label]",
+          "image->[KILLER_nameFull] [cap_removal] [VICTIM_nameFull]'s capacity for [CAPACITY_label] [with_weapon_optional]",
+          "image->[KILLER_nameFull] [wound_name_present] [VICTIM_nameFull] by [cap_removal] [VICTIM_possessive] [CAPACITY_label] [with_weapon_optional]",
+          "cap_removal->destroying",
+          "cap_removal->eliminating",
+          "cap_removal->ending",
+          "wound_name_past->slayed",
+          "wound_name_past->executed",
+          "wound_name_past->assassinated",
+          "wound_name_past->eliminated",
+          "wound_name_present->slaying",
+          "wound_name_present->executing",
+          "wound_name_present->assassinating",
+          "wound_name_present->eliminating",
+          "with_weapon_optional->with a [WEAPON_label] [circumstance_group]",
+          "with_weapon_optional->[circumstance_group]",
+          "circumstance_phrase->seemingly without remorse",
+          "circumstance_phrase->with cold efficiency",
+          "circumstance_phrase->with quick, efficient movements",
+          "circumstance_phrase->without emotion or expression",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s look on.",
+          "desc_sentence->A [PersonJob] watches silently [side_position].",
+          "desc_sentence->[VICTIM_nameDef] looks [AdjectiveAngsty].",
+          "desc_sentence->[VICTIM_nameDef]'s eyes are closed.",
+          "desc_sentence->[KILLER_nameDef] seems satisfied.",
+          "desc_sentence->[KILLER_nameDef] looks distressed at what [KILLER_pronoun] is doing.",
+          "desc_sentence->[KILLER_nameDef] looks pleased with the situation.",
+          "desc_sentence->[KILLER_nameDef] looks triumphant."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "KilledColonist": {
+      "defName": "KilledColonist",
+      "label": "colonist killed",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Expirable",
+      "firstPawnSymbol": "KILLER",
+      "secondPawnSymbol": "COLONIST",
+      "usableForArt": false,
+      "maxPerPawn": 1,
+      "expireDays": 50,
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "KilledColonyAnimal": {
+      "defName": "KilledColonyAnimal",
+      "label": "colony animal killed",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Expirable",
+      "firstPawnSymbol": "KILLER",
+      "secondPawnSymbol": "COLONIST",
+      "usableForArt": false,
+      "maxPerPawn": 1,
+      "expireDays": 25,
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "KilledLongRange": {
+      "defName": "KilledLongRange",
+      "label": "killed at distance",
+      "taleClass": "Tale_DoublePawnAndDef",
+      "type": "Volatile",
+      "firstPawnSymbol": "KILLER",
+      "secondPawnSymbol": "VICTIM",
+      "defSymbol": "WEAPON",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] at extreme distance",
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] at extreme distance with a [WEAPON_label]",
+          "tale_noun->the long distance [wound_name_present] of [VICTIM_nameDef] by [KILLER_nameDef]",
+          "tale_noun->the long distance [wound_name_present] of [VICTIM_nameDef] by [KILLER_nameDef] with a [WEAPON_label]",
+          "image->[KILLER_nameFull] aiming at [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] coldly [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "wound_name_past->murdered",
+          "wound_name_past->slain",
+          "wound_name_past->slaughtered",
+          "wound_name_past->eliminated",
+          "wound_name_present->murdering",
+          "wound_name_present->slaying",
+          "wound_name_present->slaughtering",
+          "wound_name_present->eliminating",
+          "with_weapon_optional->with a [WEAPON_label] [circumstance_group]",
+          "with_weapon_optional->[circumstance_group]",
+          "circumstance_phrase->seemingly without remorse",
+          "circumstance_phrase->with cold efficiency",
+          "circumstance_phrase->from a long distance",
+          "circumstance_phrase->from a great height",
+          "circumstance_phrase->without emotion or expression",
+          "circumstance_phrase->in a cowardly, halfhearted way",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s look on.",
+          "desc_sentence->A [PersonJob] watches silently [side_position].",
+          "desc_sentence->[VICTIM_nameDef] looks [AdjectiveAngsty].",
+          "desc_sentence->[VICTIM_nameDef]'s eyes are closed.",
+          "desc_sentence->[VICTIM_nameDef] is covered in [Gore].",
+          "desc_sentence->[KILLER_nameDef] is baring [KILLER_possessive] teeth.",
+          "desc_sentence->[KILLER_nameDef] seems satisfied.",
+          "desc_sentence->[KILLER_nameDef] looks distressed at what [KILLER_pronoun] is doing.",
+          "desc_sentence->[KILLER_nameDef] looks pleased with the situation.",
+          "desc_sentence->[KILLER_nameDef] looks triumphant."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "KilledMajorThreat": {
+      "defName": "KilledMajorThreat",
+      "label": "killed major threat",
+      "taleClass": "Tale_DoublePawnAndDef",
+      "type": "Volatile",
+      "firstPawnSymbol": "KILLER",
+      "secondPawnSymbol": "VICTIM",
+      "defSymbol": "WEAPON",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef]",
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] with a [WEAPON_label]",
+          "tale_noun->the [wound_name_present] of [VICTIM_nameDef] by [KILLER_nameDef]",
+          "tale_noun->the [wound_name_present] of [VICTIM_nameDef] by [KILLER_nameDef] with a [WEAPON_label]",
+          "image->[VICTIM_nameFull] being [wound_name_past] by [KILLER_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] brutally [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[VICTIM_nameFull] being [wound_name_past] [with_weapon_optional]",
+          "wound_name_past->slain",
+          "wound_name_past->defeated",
+          "wound_name_past->overcome",
+          "wound_name_present->slaying",
+          "wound_name_present->defeating",
+          "wound_name_present->overcoming",
+          "with_weapon_optional->with a [WEAPON_label] [circumstance_group]",
+          "with_weapon_optional->[circumstance_group]",
+          "circumstance_phrase->with cold efficiency",
+          "circumstance_phrase->with quick, efficient movements",
+          "circumstance_phrase->without emotion or expression",
+          "circumstance_phrase->with great heroism",
+          "circumstance_phrase->with incredible strength",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s look on.",
+          "desc_sentence->A [PersonJob] watches silently [side_position].",
+          "desc_sentence->[VICTIM_nameDef] looks [AdjectiveAngsty].",
+          "desc_sentence->[VICTIM_nameDef]'s eyes are closed.",
+          "desc_sentence->[VICTIM_nameDef] is covered in [Gore].",
+          "desc_sentence->[VICTIM_nameDef] and [KILLER_nameDef] are both covered in [Gore].",
+          "desc_sentence->[VICTIM_nameDef]'s corpse towers over [KILLER_nameDef].",
+          "desc_sentence->[VICTIM_nameDef]'s massive corpse covers a [TerrainFeature].",
+          "desc_sentence->[VICTIM_nameDef]'s eyes glow [Color].",
+          "desc_sentence->[KILLER_nameDef] is covered in [Gore].",
+          "desc_sentence->[KILLER_nameDef] is baring [KILLER_possessive] teeth.",
+          "desc_sentence->[KILLER_nameDef] seems satisfied.",
+          "desc_sentence->[KILLER_nameDef] looks triumphant.",
+          "desc_sentence->[KILLER_nameDef] looks [AdjectiveBadass].",
+          "desc_sentence->[KILLER_nameDef] is glowing with a heroic aura."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "KilledMelee": {
+      "defName": "KilledMelee",
+      "label": "killed in melee",
+      "taleClass": "Tale_DoublePawnAndDef",
+      "type": "Volatile",
+      "firstPawnSymbol": "KILLER",
+      "secondPawnSymbol": "VICTIM",
+      "defSymbol": "WEAPON",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] in close combat",
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] in melee with a [WEAPON_label]",
+          "tale_noun->the melee [wound_name_present] of [VICTIM_nameDef] by [KILLER_nameDef]",
+          "tale_noun->the close combat [wound_name_present] of [VICTIM_nameDef] by [KILLER_nameDef] with a [WEAPON_label]",
+          "image->[VICTIM_nameFull] being [wound_name_past] by [KILLER_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] brutally [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[VICTIM_nameFull] being [wound_name_past] [with_weapon_optional]",
+          "wound_name_past->murdered",
+          "wound_name_past->slain",
+          "wound_name_past->slaughtered",
+          "wound_name_past->mutilated",
+          "wound_name_present->murdering",
+          "wound_name_present->slaying",
+          "wound_name_present->slaughtering",
+          "wound_name_present->mutilating",
+          "with_weapon_optional->with a [WEAPON_label] [circumstance_group]",
+          "with_weapon_optional->[circumstance_group]",
+          "circumstance_phrase->seemingly without remorse",
+          "circumstance_phrase->with cold efficiency",
+          "circumstance_phrase->with quick, efficient movements",
+          "circumstance_phrase->without emotion or expression",
+          "circumstance_phrase->in a cowardly, halfhearted way",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s look on.",
+          "desc_sentence->A [PersonJob] watches silently [side_position].",
+          "desc_sentence->[VICTIM_nameDef] looks [AdjectiveAngsty].",
+          "desc_sentence->[VICTIM_nameDef]'s eyes are closed.",
+          "desc_sentence->[VICTIM_nameDef] is covered in [Gore].",
+          "desc_sentence->[VICTIM_nameDef] and [KILLER_nameDef] are both covered in [Gore].",
+          "desc_sentence->[KILLER_nameDef] is covered in [Gore].",
+          "desc_sentence->[KILLER_nameDef] is baring [KILLER_possessive] teeth.",
+          "desc_sentence->[KILLER_nameDef] seems satisfied.",
+          "desc_sentence->[KILLER_nameDef] looks distressed at what [KILLER_pronoun] is doing.",
+          "desc_sentence->[KILLER_nameDef] looks pleased with the situation.",
+          "desc_sentence->[KILLER_nameDef] looks triumphant.",
+          "desc_sentence->[KILLER_nameDef] wears a feral expression."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "KilledMortar": {
+      "defName": "KilledMortar",
+      "label": "killed with mortar",
+      "taleClass": "Tale_DoublePawnAndDef",
+      "type": "Volatile",
+      "firstPawnSymbol": "KILLER",
+      "secondPawnSymbol": "VICTIM",
+      "defSymbol": "WEAPON",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] with a mortar",
+          "tale_noun->[VICTIM_nameDef] being killed by [KILLER_nameDef]'s artillery",
+          "image->[KILLER_nameFull] carefully adjusting a firing tube [circumstance_group]",
+          "image->[KILLER_nameFull] looking into the distance [circumstance_group]",
+          "image->[KILLER_nameFull] doing calculations on paper [circumstance_group]",
+          "image->[KILLER_nameFull] testing wind direction [circumstance_group]",
+          "circumstance_phrase->while [VICTIM_nameFull] is consumed in a massive explosion",
+          "circumstance_phrase->as a shell arcs down towards [VICTIM_nameFull]",
+          "circumstance_phrase->while [VICTIM_nameFull] walks around obliviously",
+          "circumstance_phrase->as [VICTIM_nameFull] sprints",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s look on.",
+          "desc_sentence->A [PersonJob] watches silently [side_position].",
+          "desc_sentence->[VICTIM_nameDef] looks [AdjectiveAngsty].",
+          "desc_sentence->[VICTIM_nameDef] is covered in [Gore].",
+          "desc_sentence->[VICTIM_nameDef] is surrounded by explosions.",
+          "desc_sentence->[VICTIM_nameDef] is surrounded by craters.",
+          "desc_sentence->[KILLER_nameDef] seems satisfied.",
+          "desc_sentence->[KILLER_nameDef] looks distressed at what [KILLER_pronoun] is doing.",
+          "desc_sentence->[KILLER_nameDef] looks pleased with the situation.",
+          "desc_sentence->[KILLER_nameDef] looks triumphant."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "LandedInPod": {
+      "defName": "LandedInPod",
+      "label": "landed in pod",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 1.0,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s landing in a drop pod",
+          "image->[PAWN_nameFull] landing in a drop pod [circumstance_group]",
+          "image->[PAWN_nameFull] touching down in a drop pod [circumstance_group]",
+          "image->[PAWN_nameFull] striking earth in a drop pod [circumstance_group]",
+          "image->[PAWN_nameFull] riding in a drop pod [circumstance_group]",
+          "circumstance_phrase->in front of a [TerrainFeature]",
+          "circumstance_phrase->with incredible force",
+          "circumstance_phrase->in a plume of dust and rocks",
+          "circumstance_phrase->with retro-rockets firing dramatically",
+          "circumstance_phrase->in a precision landing",
+          "desc_sentence->[PAWN_pronoun] is concentrating intently on the controls.",
+          "desc_sentence->[PAWN_pronoun] has [PAWN_possessive] eyes closed and looks afraid.",
+          "desc_sentence->[PAWN_pronoun] is unconscious, [PAWN_possessive] tongue lolling out, drool dripping.",
+          "desc_sentence->[PAWN_pronoun] is smiling with grim joy.",
+          "desc_sentence->[PAWN_pronoun] seems to have no idea what [PAWN_pronoun] is doing.",
+          "desc_sentence->[PAWN_pronoun] is strapped in with [PAWN_possessive] eyes closed, totally helpless.",
+          "desc_sentence->There is a flame trail licking off the back of the pod.",
+          "desc_sentence->A nearby [Animal] is looking up, startled.",
+          "desc_sentence->A [Animal] is fleeing the impact in fear.",
+          "desc_sentence->There is a [TerrainFeature] in the background.",
+          "desc_sentence->A [PersonJob] watches silently from afar."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "LaunchedShip": {
+      "defName": "LaunchedShip",
+      "label": "launched ship",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 50,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] escaping the planet",
+          "tale_noun->[PAWN_nameDef] taking off in a spaceship",
+          "image->[PAWN_nameFull] being launched towards the stars [circumstance_group]",
+          "image->[PAWN_nameFull] racing towards the heavens [circumstance_group]",
+          "image->[PAWN_nameFull] accelerating to escape velocity [circumstance_group]",
+          "image->[PAWN_nameFull] piloting a rocket [circumstance_group]",
+          "circumstance_phrase->in front of a [TerrainFeature]",
+          "circumstance_phrase->with incredible force",
+          "circumstance_phrase->in a plume of dust and rocks",
+          "circumstance_phrase->with rockets firing dramatically",
+          "circumstance_phrase->in a precision takeoff",
+          "desc_sentence->[PAWN_pronoun] is concentrating intently on the controls.",
+          "desc_sentence->[PAWN_pronoun] has [PAWN_possessive] eyes closed and looks confident.",
+          "desc_sentence->[PAWN_pronoun] is sleeping, [PAWN_possessive] eyes closed peacefully.",
+          "desc_sentence->[PAWN_pronoun] is smiling with grim joy.",
+          "desc_sentence->[PAWN_pronoun] seems to be fully in control of the situation.",
+          "desc_sentence->There is a flame trail licking off the back of the ship.",
+          "desc_sentence->A nearby [Animal] is looking up, startled.",
+          "desc_sentence->A [Animal] is fleeing the launch in fear.",
+          "desc_sentence->There is a [TerrainFeature] in the background.",
+          "desc_sentence->A [PersonJob] watches silently from afar."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Event.xml"
+      }
+    },
+    "MajorThreat": {
+      "defName": "MajorThreat",
+      "taleClass": "Tale",
+      "type": "PermanentHistorical",
+      "usableForArt": false,
+      "historyGraphColor": [
+        0.8,
+        0.45,
+        0.45
+      ],
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_NoPawn.xml"
+      }
+    },
+    "ManhunterPack": {
+      "defName": "ManhunterPack",
+      "label": "manhunter pack",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->manhunting beasts menacing [PAWN_nameDef]'s [Community]",
+          "tale_noun->[PAWN_nameDef]'s [Community] being attacked by mad animals",
+          "image->a herd of [Animal]s [circumstance_phrase]",
+          "image->[Quantity_adjphrase] [Animal]s [circumstance_phrase]",
+          "image->a [AdjectiveLarge] [Animal] [circumstance_phrase]",
+          "image->[Quantity_adjphrase] shadowy figures [circumstance_phrase]",
+          "image->[Quantity_adjphrase] shadowy quadrupeds [circumstance_phrase]",
+          "circumstance_phrase->advancing over a [TerrainFeature]",
+          "circumstance_phrase->completely encircling a [Community]",
+          "circumstance_phrase->attacking [Quantity_adjphrase] [PersonJob]s",
+          "circumstance_phrase->slaughtering [Quantity_adjphrase] [Animal]s",
+          "circumstance_phrase->possessed by [hate_emotion]",
+          "circumstance_phrase->covered in [Gore]",
+          "hate_emotion->hatred",
+          "hate_emotion->anger",
+          "hate_emotion->fury",
+          "desc_sentence->[PAWN_nameDef] organizes a resistance.",
+          "desc_sentence->[PAWN_nameDef] wields a [Weapon] defensively.",
+          "desc_sentence->[PAWN_nameDef] lies on the ground, wounded.",
+          "desc_sentence->[PAWN_nameDef] retaliates with [PAWN_possessive] [Weapon].",
+          "desc_sentence->[PAWN_nameDef] wears a [AdjectiveBadass] expression.",
+          "desc_sentence->[PAWN_nameDef] wears a [AdjectiveAngsty] expression.",
+          "desc_sentence->The ground is coated in [Gore].",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s flee the area.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "Marriage": {
+      "defName": "Marriage",
+      "label": "marriage",
+      "taleClass": "Tale_DoublePawn",
+      "type": "PermanentHistorical",
+      "baseInterest": 16,
+      "historyGraphColor": [
+        1,
+        1,
+        1
+      ],
+      "firstPawnSymbol": "SPOUSE1",
+      "secondPawnSymbol": "SPOUSE2",
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->the marriage of [SPOUSE1_nameDef] and [SPOUSE2_nameDef]",
+          "image->[SPOUSE1_nameFull] marrying [SPOUSE2_nameFull] [circumstance_group]",
+          "image->[SPOUSE1_nameFull] saying [SPOUSE1_possessive] marriage vows to [SPOUSE2_nameFull] [circumstance_group]",
+          "image->[SPOUSE1_nameFull] walking down the aisle with [SPOUSE2_nameFull] [circumstance_group]",
+          "image->[SPOUSE1_nameFull] holding hands with [SPOUSE2_nameFull] during a marriage ceremony [circumstance_group]",
+          "circumstance_phrase->in a dignified ceremony",
+          "circumstance_phrase->while both laugh gaily",
+          "circumstance_phrase->while others look on solemnly",
+          "desc_sentence->[SPOUSE1_nameDef] is snuggling up against [SPOUSE2_nameDef].",
+          "desc_sentence->[SPOUSE1_nameDef] is locking eyes with [SPOUSE2_nameDef].",
+          "desc_sentence->[SPOUSE1_nameDef] is blowing air at [SPOUSE2_nameDef].",
+          "desc_sentence->[SPOUSE1_nameDef] is stylistically bonded with [SPOUSE2_nameDef].",
+          "desc_sentence->[SPOUSE1_nameDef] is a near-mirror image of [SPOUSE2_nameDef].",
+          "desc_sentence->[SPOUSE1_nameDef] is touching [SPOUSE2_nameDef] aggressively."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn_Relationships.xml"
+      }
+    },
+    "Meditated": {
+      "defName": "Meditated",
+      "label": "meditated",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] meditating",
+          "image->[PAWN_nameFull] sitting under a [TreeType] tree, [circumstance_group]",
+          "image->[PAWN_nameFull] sitting quietly, [circumstance_group]",
+          "image->[PAWN_nameFull] gazing into the distance and [circumstance_group]",
+          "image->[PAWN_nameFull] closing [PAWN_possessive] eyes and [circumstance_group]",
+          "circumstance_phrase->radiating serenity",
+          "circumstance_phrase->with a tranquil smile",
+          "circumstance_phrase->with a [VerbFriendly] smile",
+          "circumstance_phrase->glowing softly",
+          "circumstance_phrase->surrounded by a [Color] aura",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s gaze upon [PAWN_objective].",
+          "desc_sentence->[PAWN_pronoun] is surrounded by [Quantity_adjphrase] [Animal]s.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s rest peacefully.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s are awestruck by the scene."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "MentalStateBerserk": {
+      "defName": "MentalStateBerserk",
+      "label": "berserk rage",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] going berserk",
+          "image->[PAWN_nameFull] flying into a berserk rage [circumstance_group]",
+          "image->[PAWN_nameFull] becoming madly, violently insane [circumstance_group]",
+          "image->[PAWN_nameFull] stumbling forward with a psychotic look on [PAWN_possessive] face [circumstance_group]",
+          "circumstance_phrase->while attempting to disrobe",
+          "circumstance_phrase->seemingly without reason",
+          "circumstance_phrase->as others cower in fear",
+          "circumstance_phrase->as a friend flees",
+          "circumstance_phrase->because of the stress",
+          "circumstance_phrase->as a last step",
+          "desc_sentence->[PAWN_pronoun] is shaking with ungovernable rage.",
+          "desc_sentence->[PAWN_possessive] teeth are bared in a deadly snarl.",
+          "desc_sentence->[PAWN_possessive] eyes are dead pools of madness.",
+          "desc_sentence->Spittle is flying from [PAWN_possessive] mouth as [PAWN_possessive] screams with insane rage.",
+          "desc_sentence->[PAWN_pronoun] has lost part of [PAWN_possessive] clothing.",
+          "desc_sentence->[PAWN_pronoun] is grimacing in misery.",
+          "desc_sentence->[PAWN_pronoun] seems smiling maniacally.",
+          "desc_sentence->[PAWN_pronoun] is depicted with the snarling face of a [Animal].",
+          "desc_sentence->[Animal]s symbolically surround [PAWN_possessive] head.",
+          "desc_sentence->[PAWN_pronoun] has a murderous glint in [PAWN_possessive] eye.",
+          "desc_sentence->[PAWN_possessive] entire body seems to be trembling with hatred.",
+          "desc_sentence->[PAWN_possessive] face is set in a look of twisted serenity.",
+          "desc_sentence->A single tear rolls down [PAWN_possessive] face."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "MentalStateGaveUp": {
+      "defName": "MentalStateGaveUp",
+      "label": "gave up",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] giving up in despair",
+          "image->[PAWN_nameFull] finally giving up under stress [circumstance_group]",
+          "image->[PAWN_nameFull] sobbing uncontrollably [circumstance_group]",
+          "image->[PAWN_nameFull] stumbling around with a completely broken expression on [PAWN_possessive] face [circumstance_group]",
+          "circumstance_phrase->while attempting to disrobe",
+          "circumstance_phrase->seemingly without reason",
+          "circumstance_phrase->as others offer sympathy",
+          "circumstance_phrase->as a friend cries",
+          "circumstance_phrase->because of the stress",
+          "circumstance_phrase->as a last step",
+          "desc_sentence->[PAWN_pronoun] has tears streaming down [PAWN_possessive] face.",
+          "desc_sentence->[PAWN_pronoun] is laughing in the depths of [PAWN_possessive] depression.",
+          "desc_sentence->[PAWN_nameDef] is looking upward, as if to ask for help from above.",
+          "desc_sentence->[PAWN_pronoun] is tearing at [PAWN_possessive] own clothes.",
+          "desc_sentence->[PAWN_pronoun] seems totally unaware of what is around [PAWN_objective].",
+          "desc_sentence->[PAWN_pronoun] looks happy and sad at the same time.",
+          "desc_sentence->[PAWN_pronoun] has stains down [PAWN_possessive] front.",
+          "desc_sentence->[PAWN_pronoun] seems to have lost a shoe.",
+          "desc_sentence->[PAWN_possessive] hair is totally mussed up."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "MeteoriteImpact": {
+      "defName": "MeteoriteImpact",
+      "label": "meteorite impact",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 50,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->a meteorite falling near [PAWN_nameDef]'s [Community]",
+          "tale_noun->a meteorite impacting near [PAWN_nameDef]'s [Community]",
+          "image->a [AdjectiveLarge] rock trailing [Color] flames [airborne_circumstance]",
+          "image->a brightly-glowing spot [airborne_circumstance]",
+          "image->a [AdjectiveLarge] [Color] fireball [airborne_circumstance]",
+          "airborne_circumstance->blazing across the sky",
+          "airborne_circumstance->falling to the ground in a cloud of ash",
+          "airborne_circumstance->shedding rocks and debris as it flies",
+          "image->a [AdjectiveLarge] monolith, [ground_circumstance]",
+          "image->a [AdjectiveLarge] [Color] scorched stone, [ground_circumstance]",
+          "image->a [Color] pillar of rock, [ground_circumstance]",
+          "ground_circumstance->surrounded by smoke and ash",
+          "ground_circumstance->smoking from heat",
+          "ground_circumstance->surrounded by molten debris",
+          "ground_circumstance->partially embedded in the ground",
+          "ground_circumstance->lying in a cracked crater",
+          "desc_sentence->[PAWN_nameDef] looks on in surprise.",
+          "desc_sentence->[PAWN_nameDef] looks on with excitement.",
+          "desc_sentence->[PAWN_nameDef] looks on in shock.",
+          "desc_sentence->[Quantity_adjphrase] figures approach from a nearby [TerrainFeature].",
+          "desc_sentence->[Quantity_adjphrase] figures prepare tools and equipment.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s mill around uncertainly.",
+          "desc_sentence->The surroundings are muted and dull."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "MinedValuable": {
+      "defName": "MinedValuable",
+      "label": "mined valuable",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "MATERIAL",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] mining a rich vein of [MATERIAL_label]",
+          "image->[PAWN_nameFull] working a [MATERIAL_label] wall with mining tools, [circumstance_group]",
+          "image->[PAWN_nameFull] holding up a chunk of [MATERIAL_label], [circumstance_group]",
+          "image->[PAWN_nameFull] resting against a wall of [MATERIAL_label], [circumstance_group]",
+          "image->[PAWN_nameFull] coordinating an excavation team against a rich vein of [MATERIAL_label], [circumstance_group]",
+          "image->[PAWN_nameFull] carefully inspecting a rich vein of [MATERIAL_label], [circumstance_group]",
+          "circumstance_phrase->sweating heavily",
+          "circumstance_phrase->wearing a [AdjectiveFriendly] expression",
+          "circumstance_phrase->wearing a [AdjectiveFriendly] expression",
+          "circumstance_phrase->smiling proudly",
+          "circumstance_phrase->a satisfied expression on [PAWN_possessive] face",
+          "desc_sentence->[Quantity_adjphrase] [ally]s assist.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s wander the area.",
+          "desc_sentence->There is a [Community] in the background.",
+          "desc_sentence->[Quantity_adjphrase] further veins are visible in the distance.",
+          "desc_sentence->A [TerrainFeature] is visible in the distance.",
+          "desc_sentence->[PAWN_nameDef] is sweaty and dirty from work."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "PlayedGame": {
+      "defName": "PlayedGame",
+      "label": "played game",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "type": "Volatile",
+      "defSymbol": "OBJECT",
+      "baseInterest": 0.5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] relaxing at a [OBJECT_label]",
+          "tale_noun->[PAWN_nameDef] playing games at a [OBJECT_label]",
+          "tale_noun->[PAWN_nameDef] enjoying [PAWN_objective]self at a [OBJECT_label]",
+          "image->[PAWN_nameFull] waiting in a chair, [circumstance_group]",
+          "image->[PAWN_nameFull] poised over the [OBJECT_label], [circumstance_group]",
+          "image->[PAWN_nameFull] sitting next to the [OBJECT_label], [circumstance_group]",
+          "image->[PAWN_nameFull] winning at a [OBJECT_label], [circumstance_group]",
+          "image->[PAWN_nameFull] losing at a [OBJECT_label], [circumstance_group]",
+          "circumstance_phrase->tense with energy",
+          "circumstance_phrase->[PAWN_possessive] body loose and relaxed",
+          "circumstance_phrase->planning [PAWN_possessive] next action",
+          "circumstance_phrase->gently massaging [PAWN_possessive] wrists",
+          "circumstance_phrase->[angstyverb] with a [AdjectiveAngsty] expression",
+          "circumstance_phrase->wearing a [AdjectiveAngsty] look",
+          "circumstance_phrase->[angstyverb]",
+          "desc_sentence->A [Color] aurora shines in the background.",
+          "desc_sentence->In the distance, a [Community] is visible.",
+          "desc_sentence->In the distance, a [TerrainFeature] is visible.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s are playing as well.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s play nearby.",
+          "desc_sentence->[PAWN_nameDef] is glowing with a [Color] aura.",
+          "desc_sentence->[PAWN_nameDef]'s features are exaggerated.",
+          "desc_sentence->[PAWN_nameDef] towers above the scene.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s are slumped in defeat."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "Prayed": {
+      "defName": "Prayed",
+      "label": "prayed",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] praying",
+          "tale_noun->[PAWN_nameDef] praying to a higher power",
+          "image->[PAWN_nameFull] gazing into the distance and [circumstance_group]",
+          "image->[PAWN_nameFull] closing [PAWN_possessive] eyes and [circumstance_group]",
+          "image->[PAWN_nameFull] clasping [PAWN_possessive] hands and [circumstance_group]",
+          "image->[PAWN_nameFull] looking into the sky and [circumstance_group]",
+          "circumstance_phrase->radiating serenity",
+          "circumstance_phrase->whispering softly",
+          "circumstance_phrase->wearing a hopeful expression",
+          "circumstance_phrase->glowing softly",
+          "circumstance_phrase->surrounded by a [Color] aura",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s gaze upon [PAWN_objective].",
+          "desc_sentence->[PAWN_pronoun] is surrounded by [Quantity_adjphrase] [Animal]s.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s rest peacefully.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s are awestruck by the scene."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "PutIntoCryptosleep": {
+      "defName": "PutIntoCryptosleep",
+      "label": "put into cryptosleep",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "baseInterest": 5,
+      "firstPawnSymbol": "CARRIER",
+      "secondPawnSymbol": "SLEEPER",
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[CARRIER_nameDef] putting [SLEEPER_nameDef] into cryptosleep",
+          "image->[CARRIER_nameFull] placing [SLEEPER_nameDef] inside a cryptosleep casket [circumstance_group]",
+          "image->[CARRIER_nameFull] opening an empty cryptosleep casket while supporting [SLEEPER_nameDef] [circumstance_group]",
+          "image->[CARRIER_nameFull] sealing [SLEEPER_nameDef] inside a cryptosleep casket [circumstance_group]",
+          "image->[CARRIER_nameFull] walking away as [SLEEPER_nameDef] looks through the wall of a cryptosleep casket [circumstance_group]",
+          "circumstance_phrase(p=3)->with a [AdjectiveAny] expression",
+          "circumstance_phrase->while consumed in thought",
+          "circumstance_phrase->while gazing at a faraway [TerrainFeature]",
+          "circumstance_phrase->with visible tension between the two",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s rest near the scene.",
+          "desc_sentence->[Quantity_adjphrase] [Enemy]s approach the area.",
+          "desc_sentence->[CARRIER_nameDef] radiates determination.",
+          "desc_sentence->[SLEEPER_nameDef] is visibly wounded.",
+          "desc_sentence->[SLEEPER_nameDef] looks exhausted.",
+          "desc_sentence->[Quantity_adjphrase] filled cryptosleep caskets surround the scene."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "Raid": {
+      "defName": "Raid",
+      "label": "raid",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->an raid on [PAWN_nameDef]'s [Community]",
+          "tale_noun->an assault on [PAWN_nameDef]'s [Community]",
+          "tale_noun->[PAWN_nameDef]'s [Community] being attacked by [Enemy]s",
+          "image->[Quantity_adjphrase] [Enemy]s [circumstance_phrase]",
+          "image->an army [circumstance_phrase]",
+          "image->an overwhelming force [circumstance_phrase]",
+          "image->an invading force [circumstance_phrase]",
+          "image->stylized [Color] banners [circumstance_phrase]",
+          "image->an enormous [Enemy] [circumstance_phrase]",
+          "circumstance_phrase->advancing over a [TerrainFeature]",
+          "circumstance_phrase->completely encircling a [Community]",
+          "circumstance_phrase->attacking [Quantity_adjphrase] [PersonJob]s",
+          "circumstance_phrase->roaring in victory",
+          "circumstance_phrase->brandishing [Weapon]s",
+          "circumstance_phrase->covered in [Gore]",
+          "desc_sentence->[PAWN_nameDef] organizes a resistance while [defender_circumstance].",
+          "desc_sentence->[PAWN_nameDef] wields a [Weapon] defensively while [defender_circumstance].",
+          "desc_sentence->[PAWN_nameDef] lies on the ground, wounded.",
+          "desc_sentence->[PAWN_nameDef] retaliates with [PAWN_possessive] [Weapon] while [defender_circumstance].",
+          "desc_sentence->[PAWN_nameDef] stands as tall as a building, [defender_circumstance].",
+          "desc_sentence->[PAWN_nameDef] wears a [AdjectiveBadass] expression.",
+          "desc_sentence->[PAWN_nameDef] wears a [AdjectiveAngsty] expression.",
+          "desc_sentence->The ground is coated in [Gore].",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s flee the area.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area.",
+          "defender_circumstance->shouting triumphantly",
+          "defender_circumstance->glowing [Color]",
+          "defender_circumstance->raising a fist in defiance",
+          "defender_circumstance->flexing [PAWN_possessive] muscles"
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "ReadBook": {
+      "defName": "ReadBook",
+      "label": "read a book",
+      "taleClass": "Tale_SinglePawnAndThing",
+      "type": "Volatile",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] finishing [THING_title]",
+          "image->[PAWN_nameFull] closing [THING_title] for the last time, a satisfied smile gracing [PAWN_possessive] face [circumstance_group]",
+          "image->[PAWN_nameFull] turning the pages of [THING_title], absorbing the knowledge within [circumstance_group]",
+          "image->[PAWN_nameFull] placing [THING_title] back on the shelf, a sense of accomplishment radiating from [PAWN_objective] [circumstance_group]",
+          "image->[PAWN_nameFull] sitting in quiet contemplation, reflecting on the profound truths within [THING_title] [circumstance_group]",
+          "circumstance_phrase->while relaxing in [PAWN_possessive] favorite reading nook",
+          "circumstance_phrase->with a cup of tea by [PAWN_possessive] side",
+          "circumstance_phrase->under the soft glow of a reading lamp",
+          "desc_sentence->[PAWN_nameDef] is surrounded by [PAWN_possessive] notes on [THING_title].",
+          "desc_sentence->[PAWN_nameDef]'s eyes sparkle with newfound wisdom.",
+          "desc_sentence->[PAWN_nameDef] is forever changed by the teachings of [THING_title].",
+          "desc_sentence->There is a sense that some secrets are yet to be uncovered."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "Recruited": {
+      "defName": "Recruited",
+      "label": "person recruited",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "RECRUITER",
+      "secondPawnSymbol": "JOINER",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[RECRUITER_nameDef] recruiting [JOINER_nameDef]",
+          "tale_noun->[JOINER_nameDef] being recruited by [RECRUITER_nameDef]",
+          "tale_noun->the recruitment of [JOINER_nameDef]",
+          "image->[RECRUITER_nameFull] recruiting [JOINER_nameFull] [circumstance_group]",
+          "image->[RECRUITER_nameFull] welcoming [JOINER_nameFull] as [JOINER_pronoun] becomes a colonist [circumstance_group]",
+          "image->[RECRUITER_nameFull] speaking convincingly to [JOINER_nameFull] [circumstance_group]",
+          "circumstance_phrase->with obvious goodwill",
+          "circumstance_phrase->with a hearty handshake",
+          "circumstance_phrase->with smiles all around",
+          "circumstance_phrase->in front of the whole colony",
+          "circumstance_phrase->in a prison cell",
+          "desc_sentence->[JOINER_nameDef] is nodding in understanding.",
+          "desc_sentence->[JOINER_nameDef] is smiling and making eye contact.",
+          "desc_sentence->[JOINER_nameDef] looks relieved.",
+          "desc_sentence->[JOINER_nameDef] looks hopeful."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "ShipPartCrash": {
+      "defName": "ShipPartCrash",
+      "label": "ship part crash",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->an ancient ship part crashing near [PAWN_nameDef]'s [Community]",
+          "tale_noun->an ancient ship part landing near [PAWN_nameDef]'s [Community]",
+          "tale_noun->a damaged ship part landing near [PAWN_nameDef]'s [Community]",
+          "image->a swarm of [Mechanoid]s [circumstance_phrase]",
+          "image->an army of [Mechanoid]s [circumstance_phrase]",
+          "image->[Quantity_adjphrase] [Mechanoid]s [circumstance_phrase]",
+          "image->a [AdjectiveLarge] [Mechanoid] [circumstance_phrase]",
+          "image->[Quantity_adjphrase] [Mechanoid] silhouettes [circumstance_phrase]",
+          "image->[Quantity_adjphrase] [Mechanoid]s with glowing [Color] sensors [circumstance_phrase]",
+          "circumstance_phrase->advancing over a [TerrainFeature]",
+          "circumstance_phrase->completely encircling a [Community]",
+          "circumstance_phrase->attacking [Quantity_adjphrase] [PersonJob]s",
+          "circumstance_phrase->slaughtering [Quantity_adjphrase] [Animal]s",
+          "circumstance_phrase->covered in [Gore]",
+          "circumstance_phrase->dented and sparking",
+          "desc_sentence->[PAWN_nameDef] organizes a resistance while [defender_circumstance].",
+          "desc_sentence->[PAWN_nameDef] wields a [Weapon] defensively while [defender_circumstance].",
+          "desc_sentence->[PAWN_nameDef] lies on the ground, wounded.",
+          "desc_sentence->[PAWN_nameDef] retaliates with [PAWN_possessive] [Weapon] while [defender_circumstance].",
+          "desc_sentence->[PAWN_nameDef] stands as tall as a building, [defender_circumstance].",
+          "desc_sentence->[PAWN_nameDef] wears a [AdjectiveBadass] expression.",
+          "desc_sentence->[PAWN_nameDef] wears a [AdjectiveAngsty] expression.",
+          "desc_sentence->The ground is coated in [Gore].",
+          "desc_sentence->The ground is coated in scrap metal.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s flee the area.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area.",
+          "defender_circumstance->shouting triumphantly",
+          "defender_circumstance->glowing [Color]",
+          "defender_circumstance->raising a fist in defiance",
+          "defender_circumstance->flexing [PAWN_possessive] muscles"
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "SocialFight": {
+      "defName": "SocialFight",
+      "label": "social fight",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "INITIATOR",
+      "secondPawnSymbol": "RESPONDER",
+      "baseInterest": 10,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[INITIATOR_nameDef] [fight_name_present] [RESPONDER_nameDef]",
+          "image->[INITIATOR_nameFull] insulting [RESPONDER_nameFull] [circumstance_group]",
+          "image->[INITIATOR_nameFull] taunting [RESPONDER_nameFull] [circumstance_group]",
+          "image->[INITIATOR_nameFull] threatening [RESPONDER_nameFull] [circumstance_group]",
+          "image->[INITIATOR_nameFull] intimidating [RESPONDER_nameFull] [circumstance_group]",
+          "image->[INITIATOR_nameFull] attacking [RESPONDER_nameFull] [circumstance_group]",
+          "image->[INITIATOR_nameFull] assaulting [RESPONDER_nameFull] [circumstance_group]",
+          "image->[INITIATOR_nameFull] punching [RESPONDER_nameFull] [circumstance_group]",
+          "image->[INITIATOR_nameFull] kicking [RESPONDER_nameFull] [circumstance_group]",
+          "image->[INITIATOR_nameFull] cowering from [RESPONDER_nameFull] [circumstance_group]",
+          "fight_name_present->assaulting",
+          "fight_name_present->attacking",
+          "fight_name_present->fighting",
+          "circumstance_phrase->while [RESPONDER_nameDef] insults [INITIATOR_objective]",
+          "circumstance_phrase->while [RESPONDER_nameDef] taunts [INITIATOR_objective]",
+          "circumstance_phrase->while [RESPONDER_nameDef] threatens [INITIATOR_objective]",
+          "circumstance_phrase->while [RESPONDER_nameDef] intimidates [INITIATOR_objective]",
+          "circumstance_phrase->while [RESPONDER_nameDef] attacks [INITIATOR_objective]",
+          "circumstance_phrase->while [RESPONDER_nameDef] assaults [INITIATOR_objective]",
+          "circumstance_phrase->while [RESPONDER_nameDef] punches [INITIATOR_objective]",
+          "circumstance_phrase->while [RESPONDER_nameDef] kicks [INITIATOR_objective]",
+          "circumstance_phrase->while [RESPONDER_nameDef] cowers from [INITIATOR_objective]",
+          "desc_sentence->[target] appears without remorse.",
+          "desc_sentence->[target] is consumed with passionate rage.",
+          "desc_sentence->[target] has no emotion or expression.",
+          "desc_sentence->[target]'s body is covered in [Gore].",
+          "desc_sentence->[target] is screaming furiously.",
+          "desc_sentence->[target] is visibly wounded.",
+          "desc_sentence->[target]'s eyes are glowing [Color].",
+          "target->[INITIATOR_nameDef]",
+          "target->[RESPONDER_nameDef]"
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Event.xml"
+      }
+    },
+    "SoldPrisoner": {
+      "defName": "SoldPrisoner",
+      "label": "prisoner sold",
+      "taleClass": "Tale_DoublePawnAndTrader",
+      "type": "Expirable",
+      "firstPawnSymbol": "SELLER",
+      "secondPawnSymbol": "PRISONER",
+      "baseInterest": 3,
+      "maxPerPawn": 1,
+      "expireDays": 30,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->the selling of [PRISONER_nameDef] to a trader",
+          "tale_noun->[SELLER_nameDef] selling [PRISONER_nameDef] as a slave",
+          "tale_noun->[PRISONER_nameDef] being sold as a slave by [SELLER_nameDef]",
+          "image->[TRADER_nameFull] buying [PRISONER_nameFull] from [SELLER_nameFull] [circumstance_group]",
+          "image->[SELLER_nameFull] selling [PRISONER_nameFull] to [TRADER_nameFull] [circumstance_group]",
+          "circumstance_phrase->as the other colonists look on in disapproval",
+          "circumstance_phrase->while [SELLER_nameDef] counts [TRADER_possessive] money",
+          "circumstance_phrase->while [PRISONER_nameDef] moans plaintively",
+          "circumstance_phrase->to [PRISONER_nameDef]'s chagrin",
+          "desc_sentence->[TRADER_nameDef] is smiling devilishly.",
+          "desc_sentence->[SELLER_nameDef] is laughing maniacally.",
+          "desc_sentence->[SELLER_nameDef] reluctantly hands [PRISONER_nameDef] over to the trader.",
+          "desc_sentence->[PRISONER_nameDef] stares defiantly at [PRISONER_possessive] new master.",
+          "desc_sentence->[TRADER_nameDef] drags [PRISONER_nameDef] away by [PRISONER_possessive] chains.",
+          "desc_sentence->[PRISONER_nameDef] stares at [SELLER_nameDef], plotting [PRISONER_possessive] revenge.",
+          "desc_sentence->[PRISONER_nameDef] is crying.",
+          "desc_sentence->[PRISONER_nameDef] is spitting in [SELLER_nameDef]'s face.",
+          "desc_sentence->[PRISONER_nameDef] is melting into the ground.",
+          "desc_sentence->[SELLER_nameDef] is thrusting the chains of [PRISONER_nameDef] into [TRADER_nameDef]'s hands.",
+          "desc_sentence->An air of hopelessness pervades the situation."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "Stripped": {
+      "defName": "Stripped",
+      "label": "stripped",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "TAKER",
+      "secondPawnSymbol": "STRIPPED",
+      "baseInterest": 2,
+      "usableWithChildren": false,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[TAKER_nameDef] stripping [STRIPPED_nameDef]",
+          "image->[TAKER_nameFull] disrobing [STRIPPED_nameFull] in public [circumstance_group]",
+          "image->[TAKER_nameFull] removing the clothes of [STRIPPED_nameFull] [circumstance_group]",
+          "image->[TAKER_nameFull] holding an armful of [Apparel]s while standing next to [STRIPPED_nameFull], who is completely naked [circumstance_group]",
+          "image->[TAKER_nameFull] waiting patiently as [STRIPPED_nameFull] removes [STRIPPED_possessive] clothes [circumstance_group]",
+          "circumstance_phrase->with a sense of purpose",
+          "circumstance_phrase->with no hint of shame",
+          "circumstance_phrase->while others look on",
+          "circumstance_phrase->for no apparent reason",
+          "circumstance_phrase->while confused animals look on",
+          "desc_sentence->[STRIPPED_nameDef] is visibly aroused.",
+          "desc_sentence->[STRIPPED_nameDef] is covered in unexplained moisture.",
+          "desc_sentence->[STRIPPED_nameDef] is breathing heavily for no obvious reason.",
+          "desc_sentence->[STRIPPED_nameDef] is fondling a shrub.",
+          "desc_sentence->[STRIPPED_nameDef] wears only a [AdjectiveAngsty] expression."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "StruckMineable": {
+      "defName": "StruckMineable",
+      "label": "struck mineable",
+      "taleClass": "Tale_SinglePawnAndThing",
+      "type": "Volatile",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] striking [THING_label]",
+          "image->[PAWN_nameFull] striking [THING_label] [circumstance_group]",
+          "circumstance_phrase->while mining",
+          "circumstance_phrase->while digging",
+          "circumstance_phrase->while tunnelling",
+          "circumstance_phrase->with a look of surprise",
+          "circumstance_phrase->with a satisfied expression",
+          "desc_sentence->[PAWN_nameDef] is wiping [PAWN_possessive] brow.",
+          "desc_sentence->[PAWN_nameDef] is jumping for joy.",
+          "desc_sentence->[PAWN_nameDef] is high-fiving a friend.",
+          "desc_sentence->[PAWN_nameDef] is screaming with happiness.",
+          "desc_sentence->[PAWN_nameDef] is laughing uncontrollably.",
+          "desc_sentence->[PAWN_nameDef] is sweaty and dirty from work.",
+          "desc_sentence->[PAWN_nameDef] is sweaty and dirty from work."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "TamedAnimal": {
+      "defName": "TamedAnimal",
+      "label": "animal tamed",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "TAMER",
+      "secondPawnSymbol": "ANIMAL",
+      "baseInterest": 3,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->the taming of [ANIMAL_nameDef] by [TAMER_nameDef]",
+          "tale_noun->[TAMER_nameDef]'s taming of [ANIMAL_nameDef]",
+          "image->[TAMER_nameFull] taming [ANIMAL_nameFull] [circumstance_group]",
+          "image->[TAMER_nameFull] offering a morsel of food to [ANIMAL_nameFull] [circumstance_group]",
+          "image->[TAMER_nameFull] whispering to a skittish [ANIMAL_label] [circumstance_group]",
+          "image->[TAMER_nameFull] calming a wild [ANIMAL_label] [circumstance_group]",
+          "circumstance_phrase->with great care and caution",
+          "circumstance_phrase->with a smile",
+          "circumstance_phrase->while exhausted but happy",
+          "desc_sentence->[ANIMAL_nameDef] is snarling aggressively.",
+          "desc_sentence->[ANIMAL_nameDef] looks sleepy and drunk with love.",
+          "desc_sentence->[ANIMAL_nameDef] appears to be in some sort of hypnotic state.",
+          "desc_sentence->[ANIMAL_nameDef] looks scared but interested.",
+          "desc_sentence->[ANIMAL_nameDef] appears fascinated.",
+          "desc_sentence->[TAMER_nameDef] is projecting a powerful sense of love towards [ANIMAL_nameDef]."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "TileSettled": {
+      "defName": "TileSettled",
+      "taleClass": "Tale",
+      "type": "PermanentHistorical",
+      "usableForArt": false,
+      "historyGraphColor": [
+        0.46,
+        0.98,
+        0.97
+      ],
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_NoPawn.xml"
+      }
+    },
+    "Tornado": {
+      "defName": "Tornado",
+      "label": "tornado",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 50,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->a tornado that touched down near [PAWN_nameDef]'s [Community]",
+          "tale_noun->[PAWN_nameDef]'s [Community] being menaced by tornado",
+          "image->[behavior] cone of twisting air [circumstance_phrase]",
+          "image->[behavior] tornado [circumstance_phrase]",
+          "image->[behavior] hurricane [circumstance_phrase]",
+          "image->[behavior] [Color] cloud formation [circumstance_phrase]",
+          "behavior->an advancing",
+          "behavior->an approaching",
+          "behavior->a quickly-moving",
+          "behavior->a swirling",
+          "circumstance_phrase->carrying debris with it",
+          "circumstance_phrase->passing over a [TerrainFeature]",
+          "circumstance_phrase->obscuring a [TerrainFeature]",
+          "circumstance_phrase->enveloping a [TerrainFeature]",
+          "desc_sentence->[PAWN_nameDef] watches with visible fright.",
+          "desc_sentence->[PAWN_nameDef] watches with awe on [PAWN_possessive] face.",
+          "desc_sentence->[PAWN_nameDef] is coordinating defensive measures.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s rush to prepare.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area.",
+          "desc_sentence->All animal life has left the area."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "TornadoFromItem": {
+      "defName": "TornadoFromItem",
+      "label": "tornado",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "baseInterest": 50,
+      "firstPawnSymbol": "ATTACKER",
+      "secondPawnSymbol": "COLONIST",
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->a tornado that touched down near [COLONIST_nameDef]'s [Community]",
+          "tale_noun->[COLONIST_nameDef]'s [Community] menaced by a tornado",
+          "image->[behavior] cone of twisting air [circumstance_phrase]",
+          "image->[behavior] tornado [circumstance_phrase]",
+          "image->[behavior] hurricane [circumstance_phrase]",
+          "image->[behavior] [Color] cloud formation [circumstance_phrase]",
+          "behavior->an advancing",
+          "behavior->an approaching",
+          "behavior->a quickly-moving",
+          "behavior->a swirling",
+          "circumstance_phrase->carrying debris with it",
+          "circumstance_phrase->passing over a [TerrainFeature]",
+          "circumstance_phrase->obscuring a [TerrainFeature]",
+          "circumstance_phrase->enveloping a [TerrainFeature]",
+          "desc_sentence->[COLONIST_nameDef] watches with visible fright.",
+          "desc_sentence(p=0.5)->[COLONIST_nameDef] watches with awe on [COLONIST_possessive] face.",
+          "desc_sentence(p=0.5)->[ATTACKER_nameDef] watches with awe on [ATTACKER_possessive] face.",
+          "desc_sentence->[COLONIST_nameDef] is coordinating defensive measures.",
+          "desc_sentence->[ATTACKER_nameDef] cackles with glee.",
+          "desc_sentence->[Quantity_adjphrase] [PersonJob]s rush to prepare.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s flee the area.",
+          "desc_sentence->All animal life has left the area."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "ToxicFallout": {
+      "defName": "ToxicFallout",
+      "label": "toxic fallout",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 50,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->fallout settling over [PAWN_nameDef]'s [Community]",
+          "tale_noun->the atmosphere near [PAWN_nameDef]'s [Community] becoming toxic",
+          "image->an ominous sky, [circumstance_group]",
+          "image->the air becoming thick and [circumstance_group]",
+          "image->the ground glowing gently and [circumstance_group]",
+          "image->fields of dead plants [circumstance_group]",
+          "image->[Quantity_adjphrase] graves [circumstance_group]",
+          "circumstance_phrase->with no life in sight",
+          "circumstance_phrase->covered by a faint sheen of luminous dust",
+          "circumstance_phrase->arranged in a pattern that suggests bones",
+          "circumstance_phrase->waiting for the poison to stop",
+          "desc_sentence->[PAWN_nameDef] lies on the ground, [PAWN_possessive] body twisted at an unusual angle.",
+          "desc_sentence->[PAWN_nameDef] hides near a [TerrainFeature], gazing out with a [AdjectiveAngsty] look.",
+          "desc_sentence->[PAWN_nameDef] looks on in shock.",
+          "desc_sentence->[PAWN_nameDef] rests quietly with a layer of sweat upon [PAWN_possessive] face.",
+          "desc_sentence->[Quantity_adjphrase] dead [Animal]s lay on the ground.",
+          "desc_sentence->[Quantity_adjphrase] dying [Animal]s lay on the ground.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s mill around uncertainly."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "ToxicityRevealed": {
+      "defName": "ToxicityRevealed",
+      "label": "toxicity revealed",
+      "taleClass": "Tale_SinglePawnAndDef",
+      "defSymbol": "ILLNESS",
+      "type": "Volatile",
+      "baseInterest": 4,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s body becoming toxic",
+          "tale_noun->[PAWN_nameDef] being poisoned by toxins",
+          "image->[PAWN_nameFull] staggering through a field [circumstance_group]",
+          "image->[PAWN_nameFull] lying on the ground [circumstance_group]",
+          "image->[PAWN_nameFull] lying in bed [circumstance_group]",
+          "image->[PAWN_nameFull] crouching next to a fire [circumstance_group]",
+          "image->[PAWN_nameFull] trying to light a fire [circumstance_group]",
+          "image->[PAWN_nameFull] mindlessly removing [PAWN_possessive] clothes [circumstance_group]",
+          "circumstance_phrase->and sweating uncontrollably",
+          "circumstance_phrase->and shivering uncontrollably",
+          "circumstance_phrase->while both sweating and shivering",
+          "circumstance_phrase->with cracked dry lips",
+          "circumstance_phrase->while vomiting",
+          "circumstance_phrase->with a visible rash",
+          "desc_sentence->[Quantity_adjphrase] twisted [Animal] corpses surround the area.",
+          "desc_sentence->[PAWN_nameDef]'s clothes are falling apart.",
+          "desc_sentence->The sky is a murky [Color].",
+          "desc_sentence->[Quantity_adjphrase] twisted [Color] [TerrainFeature]s surround the scene.",
+          "desc_sentence->The scene takes place inside a twisted [TreeType] forest.",
+          "desc_sentence->[Quantity_adjphrase] dying [Animal]s lay on the ground."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    },
+    "TradedWith": {
+      "defName": "TradedWith",
+      "label": "traded with someone",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "BUYER",
+      "secondPawnSymbol": "SELLER",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->a trade between [SELLER_nameFull] and [BUYER_nameFull]",
+          "image->[BUYER_nameFull] buying goods from [SELLER_nameFull] [circumstance_group]",
+          "image->[SELLER_nameFull] selling goods to [BUYER_nameFull] [circumstance_group]",
+          "circumstance_phrase->with greedy intent",
+          "circumstance_phrase->while [SELLER_nameDef] smirks at [BUYER_shortNameDef]",
+          "desc_sentence->[BUYER_nameDef] is examining [SELLER_nameDef]'s wares.",
+          "desc_sentence->[SELLER_nameDef] considers an item.",
+          "desc_sentence->[SELLER_nameDef] starts haggling.",
+          "desc_sentence->[BUYER_nameDef] argues with [SELLER_nameDef].",
+          "desc_sentence->[SELLER_nameDef] and [BUYER_nameDef] agree on a price.",
+          "desc_sentence->[BUYER_nameDef] pays for the item.",
+          "desc_sentence->[SELLER_nameDef] is counting [SELLER_possessive] money.",
+          "desc_sentence->[BUYER_nameDef] is taking [BUYER_possessive] goods."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "TrainedAnimal": {
+      "defName": "TrainedAnimal",
+      "label": "animal trained",
+      "taleClass": "Tale_DoublePawnAndDef",
+      "type": "Volatile",
+      "firstPawnSymbol": "TRAINER",
+      "secondPawnSymbol": "ANIMAL",
+      "defSymbol": "TRAINABLE",
+      "defType": "TrainableDef",
+      "baseInterest": 0.5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[TRAINER_nameDef] training [ANIMAL_nameDef]",
+          "tale_noun->the training of [ANIMAL_nameDef]",
+          "tale_noun->the training of [ANIMAL_nameDef] by [TRAINER_nameDef]",
+          "image->[TRAINER_nameFull] [train_syn] [ANIMAL_nameFull] in [TRAINABLE_label] [circumstance_group]",
+          "image->[TRAINER_nameFull] teaching [TRAINABLE_label] to [ANIMAL_nameFull] [circumstance_group]",
+          "image->[TRAINER_nameFull] practicing [TRAINABLE_label] with [ANIMAL_nameFull] [circumstance_group]",
+          "train_syn->training",
+          "train_syn->drilling",
+          "train_syn->coaching",
+          "train_syn->indoctrinating",
+          "train_syn->educating",
+          "circumstance_phrase->as others look on",
+          "circumstance_phrase->as wild [Animal]s look on in disgust",
+          "circumstance_phrase->as [ANIMAL_nameDef] thinks of the simpler days when [ANIMAL_pronoun] was a feral beast",
+          "circumstance_phrase->as [TRAINER_nameDef] thinks of what's for lunch",
+          "circumstance_phrase->as the other colonists do actual work",
+          "desc_sentence->[TRAINER_nameDef] is showing pleasure.",
+          "desc_sentence->[TRAINER_nameDef] is smiling.",
+          "desc_sentence->[TRAINER_nameDef] looks bored.",
+          "desc_sentence->[TRAINER_nameDef] is threateningly brandishing [TRAINER_possessive] fist.",
+          "desc_sentence->[TRAINER_nameDef] is wrinkling [TRAINER_possessive] brow in concentration.",
+          "desc_sentence->[ANIMAL_nameDef] looks puzzled.",
+          "desc_sentence->[ANIMAL_nameDef] has a weapon in [ANIMAL_possessive] mouth.",
+          "desc_sentence->[ANIMAL_nameDef] is emitting effortful grunts.",
+          "desc_sentence->[TRAINER_nameDef] is shaking [TRAINER_possessive] head is frustration.",
+          "desc_sentence->[ANIMAL_nameDef] is trembling in fear.",
+          "desc_sentence->[ANIMAL_nameDef] appears to be morphing into a [Vegetable].",
+          "desc_sentence->[ANIMAL_nameDef] is represented as a pile of power tools.",
+          "desc_sentence->[ANIMAL_nameDef] is half [Color] and half [Color].",
+          "desc_sentence->[ANIMAL_nameDef] is covered in scales.",
+          "desc_sentence->[TRAINER_nameDef] is depicted with [Quantity_adjphrase] arms.",
+          "desc_sentence->[TRAINER_nameDef] is morphing into [ANIMAL_definite]."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_DoublePawn.xml"
+      }
+    },
+    "VisitedGrave": {
+      "defName": "VisitedGrave",
+      "label": "visited grave",
+      "taleClass": "Tale_DoublePawn",
+      "type": "Volatile",
+      "firstPawnSymbol": "VISITOR",
+      "secondPawnSymbol": "CORPSE",
+      "baseInterest": 1,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[VISITOR_nameDef] visiting the grave of [CORPSE_nameDef]",
+          "tale_noun->[VISITOR_nameDef] visiting [CORPSE_nameDef]'s grave",
+          "image->[VISITOR_nameFull] standing next to [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[VISITOR_nameFull] sitting next to [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[VISITOR_nameFull] leaning against [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[VISITOR_nameFull] reading the text on [CORPSE_nameFull]'s grave [circumstance_group]",
+          "image->[VISITOR_nameFull] looking at the art on [CORPSE_nameFull]'s grave [circumstance_group]",
+          "circumstance_phrase->with a [AdjectiveAngsty] expression",
+          "circumstance_phrase->and consumed in thought",
+          "circumstance_phrase->while gazing at a faraway [TerrainFeature]",
+          "circumstance_phrase->and talking quietly to the memorial",
+          "desc_sentence->A [Color] aurora shines in the background.",
+          "desc_sentence->In the distance, a [Community] is covered with snow.",
+          "desc_sentence->A spectral image of [CORPSE_nameDef] looks over the scene with a [AdjectiveFriendly] expression.",
+          "desc_sentence->A spectral image of [CORPSE_nameDef] stands next to [VISITOR_nameDef], wearing a [AdjectiveFriendly] expression.",
+          "desc_sentence->A spectral image of [CORPSE_nameDef] looks over the scene with a [AdjectiveAngsty] expression.",
+          "desc_sentence->A spectral image of [CORPSE_nameDef] stands next to [VISITOR_nameDef], wearing a [AdjectiveAngsty] expression.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s rest near the scene."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Job.xml"
+      }
+    },
+    "VolcanicWinter": {
+      "defName": "VolcanicWinter",
+      "label": "volcanic winter",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 50,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->volcanic winter beginning at [PAWN_nameDef]'s [Community]",
+          "image->a dark and cold sky, [circumstance_group]",
+          "image->the air filling with ash, [circumstance_group]",
+          "image->a frost-covered barren [TerrainFeature] [circumstance_group]",
+          "image->[Quantity_adjphrase] fields of ash-covered plants [circumstance_group]",
+          "circumstance_phrase->with no life in sight",
+          "circumstance_phrase->barely illuminated by thin shafts of light",
+          "circumstance_phrase->starkly illuminated with chilly blue light",
+          "desc_sentence->[PAWN_nameDef] huddles near a fire.",
+          "desc_sentence->To stay warm, [PAWN_nameDef] wears [Quantity_adjphrase] [Apparel]s.",
+          "desc_sentence->[PAWN_nameDef] sits nearby, visibly exhausted by the ordeal.",
+          "desc_sentence->[PAWN_nameDef] hides near a [TerrainFeature], gazing out with a [AdjectiveAngsty] look.",
+          "desc_sentence->[Quantity_adjphrase] starving [Animal]s surround the scene.",
+          "desc_sentence->[Quantity_adjphrase] shivering [Animal]s surround the scene.",
+          "desc_sentence->[Quantity_adjphrase] dying [Animal]s lay on the ground.",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s mill around uncertainly."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Incident.xml"
+      }
+    },
+    "Vomited": {
+      "defName": "Vomited",
+      "label": "vomited",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 0.2,
+      "ignoreChance": 0.5,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef]'s vomiting",
+          "image->[PAWN_nameFull] spewing vomit onto the ground [circumstance_group]",
+          "image->[PAWN_nameFull] looking disgusted while covered with dried vomit [circumstance_group]",
+          "image->[PAWN_nameFull] doubled over and retching onto the floor [circumstance_group]",
+          "image->[PAWN_nameFull] on [PAWN_possessive] knees, vomiting on the floor [circumstance_group]",
+          "circumstance_phrase->while looking pained",
+          "circumstance_phrase->with great shame",
+          "circumstance_phrase->as others look on",
+          "desc_sentence->[PAWN_pronoun] seems totally unaware of what is around [PAWN_objective].",
+          "desc_sentence->[PAWN_possessive] face itself seems to be swelling.",
+          "desc_sentence->[PAWN_pronoun] is nearly unconscious, [PAWN_possessive] tongue lolling out, drool dripping.",
+          "desc_sentence->[PAWN_pronoun] is convulsing violently.",
+          "desc_sentence->[PAWN_pronoun] looks ashamed.",
+          "desc_sentence->[PAWN_pronoun] seems to be trying to laugh, despite the circumstances.",
+          "desc_sentence->[PAWN_pronoun] looks almost deflated, as though totally emptied by the intense vomiting.",
+          "desc_sentence->[PAWN_pronoun] is surrounded by an artistically rendered halo of filth.",
+          "desc_sentence->A [Animal] is eating from the trail of vomit in the background."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "WalkedNaked": {
+      "defName": "WalkedNaked",
+      "label": "walked naked",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "ignoreChance": 0.5,
+      "baseInterest": 0.5,
+      "usableWithChildren": false,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] walking around naked",
+          "image->[PAWN_nameFull] [nude_action] while in a state of nature [circumstance_group]",
+          "image->[PAWN_nameFull] [nude_action] in the nude [circumstance_group]",
+          "image->[PAWN_nameFull] [nude_action], naked, [circumstance_group]",
+          "image->[PAWN_nameFull] [nude_action] without any clothes on [circumstance_group]",
+          "nude_action->prancing",
+          "nude_action->frolicking",
+          "nude_action->gambolling",
+          "nude_action->walking",
+          "nude_action->strutting [PAWN_possessive] stuff",
+          "nude_action->sashaying",
+          "nude_action->tiptoeing",
+          "nude_action->promenading",
+          "nude_action->surveying the area",
+          "circumstance_phrase->with a sense of purpose",
+          "circumstance_phrase->with no hint of shame",
+          "circumstance_phrase->while others look on",
+          "circumstance_phrase->for no apparent reason",
+          "circumstance_phrase->while confused animals look on",
+          "desc_sentence->[PAWN_nameDef] is visibly aroused.",
+          "desc_sentence->[PAWN_nameDef] is covered in unexplained moisture.",
+          "desc_sentence->[PAWN_nameDef] is breathing heavily for no obvious reason.",
+          "desc_sentence->[PAWN_nameDef] is fondling a shrub."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "WasOnFire": {
+      "defName": "WasOnFire",
+      "label": "on fire",
+      "taleClass": "Tale_SinglePawn",
+      "type": "Volatile",
+      "baseInterest": 0.6,
+      "ignoreChance": 0.5,
+      "colonistOnly": false,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[PAWN_nameDef] catching fire",
+          "image->[PAWN_nameFull] frantically beating out a fire attached to [PAWN_possessive] body [circumstance_group]",
+          "image->[PAWN_nameFull] enveloped by flame [circumstance_group]",
+          "image->[PAWN_nameFull] kneeling, hands over head, trying to extinguish flames on [PAWN_possessive] body [circumstance_group]",
+          "image->[PAWN_nameFull] rolling on the floor while burning [circumstance_group]",
+          "circumstance_phrase->while others look on",
+          "circumstance_phrase->while nearly naked",
+          "circumstance_phrase->with focused intent",
+          "desc_sentence->[PAWN_possessive] flesh is visibly charring.",
+          "desc_sentence->[PAWN_possessive] eyes are wide with panic.",
+          "desc_sentence->[PAWN_pronoun] seems to be barely conscious; [PAWN_possessive] eyes are lifeless.",
+          "desc_sentence->[PAWN_possessive] mouth is open as [PAWN_pronoun] screams for help.",
+          "desc_sentence->The flames are about to envelope [PAWN_possessive] head.",
+          "desc_sentence->A symbolic halo of fire surrounds [PAWN_possessive] face.",
+          "desc_sentence->[PAWN_pronoun] is laughing maniacally.",
+          "desc_sentence->[PAWN_pronoun] seems to be losing [PAWN_objective]self.",
+          "desc_sentence->A plume of smoke is rising off [PAWN_objective].",
+          "desc_sentence->[PAWN_pronoun] is rendered artistically in a corpse-like way."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_SinglePawn.xml"
+      }
+    },
+    "Wounded": {
+      "defName": "Wounded",
+      "label": "wounded",
+      "taleClass": "Tale_DoublePawnAndDef",
+      "type": "Volatile",
+      "firstPawnSymbol": "VICTIM",
+      "secondPawnSymbol": "KILLER",
+      "defSymbol": "WEAPON",
+      "baseInterest": 0.25,
+      "rulePack": {
+        "rulesStrings": [
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef]",
+          "tale_noun->[KILLER_nameDef] [wound_name_present] [VICTIM_nameDef] with a [WEAPON_label]",
+          "tale_noun->the [wound_name_present] of [VICTIM_nameDef] by [KILLER_nameDef]",
+          "tale_noun->the [wound_name_present] of [VICTIM_nameDef] with a [WEAPON_label]",
+          "tale_noun->the [wound_name_present] of [VICTIM_nameDef]",
+          "image->[VICTIM_nameFull] being [wound_name_past] by [KILLER_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[KILLER_nameFull] brutally [wound_name_present] [VICTIM_nameFull] [with_weapon_optional]",
+          "image->[VICTIM_nameFull] being [wound_name_past] [with_weapon_optional]",
+          "wound_name_past->wounded",
+          "wound_name_past->harmed",
+          "wound_name_past->hurt",
+          "wound_name_past->assaulted",
+          "wound_name_past->attacked",
+          "wound_name_present->wounding",
+          "wound_name_present->harming",
+          "wound_name_present->hurting",
+          "wound_name_present->assaulting",
+          "wound_name_present->attacking",
+          "with_weapon_optional->with a [WEAPON_label] [circumstance_group]",
+          "with_weapon_optional->[circumstance_group]",
+          "circumstance_phrase->seemingly without remorse",
+          "circumstance_phrase->with cold efficiency",
+          "circumstance_phrase->with passionate rage",
+          "circumstance_phrase->with quick, efficient movements",
+          "circumstance_phrase->without emotion or expression",
+          "circumstance_phrase->out of bleak necessity",
+          "circumstance_phrase->in a cowardly, halfhearted way",
+          "desc_sentence->[Quantity_adjphrase] [Animal]s look on.",
+          "desc_sentence->A [PersonJob] watches silently [side_position].",
+          "desc_sentence->Blood is pooling around [VICTIM_nameDef]'s body.",
+          "desc_sentence->[VICTIM_nameDef] is covered in [Gore].",
+          "desc_sentence->[VICTIM_nameDef] looks [AdjectiveAngsty].",
+          "desc_sentence->[VICTIM_nameDef] is wincing in pain.",
+          "desc_sentence->[VICTIM_nameDef] is wincing in agony.",
+          "desc_sentence->[KILLER_nameDef] is baring [KILLER_possessive] teeth.",
+          "desc_sentence->[KILLER_nameDef] seems satisfied.",
+          "desc_sentence->[KILLER_nameDef] looks distressed at what [KILLER_pronoun] is doing.",
+          "desc_sentence->[KILLER_nameDef] looks pleased with the situation.",
+          "desc_sentence->[KILLER_nameDef] looks triumphant."
+        ]
+      },
+      "_meta": {
+        "defType": "TaleDef",
+        "sourceFile": "Defs/TaleDefs/Tales_Health.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "def_type": "OptionCategoryDef",
+  "count": 8,
+  "defs": {
+    "Audio": {
+      "defName": "Audio",
+      "label": "audio",
+      "texPath": "UI/Icons/Options/OptionsAudio",
+      "_meta": {
+        "defType": "OptionCategoryDef",
+        "sourceFile": "Defs/Misc/OptionCategoryDefs/OptionCategories.xml"
+      }
+    },
+    "Controls": {
+      "defName": "Controls",
+      "label": "controls",
+      "texPath": "UI/Icons/Options/OptionsControls",
+      "_meta": {
+        "defType": "OptionCategoryDef",
+        "sourceFile": "Defs/Misc/OptionCategoryDefs/OptionCategories.xml"
+      }
+    },
+    "Dev": {
+      "defName": "Dev",
+      "label": "dev",
+      "texPath": "UI/Icons/Options/OptionsDev",
+      "isDev": true,
+      "_meta": {
+        "defType": "OptionCategoryDef",
+        "sourceFile": "Defs/Misc/OptionCategoryDefs/OptionCategories.xml"
+      }
+    },
+    "Gameplay": {
+      "defName": "Gameplay",
+      "label": "gameplay",
+      "texPath": "UI/Icons/Options/OptionsGameplay",
+      "_meta": {
+        "defType": "OptionCategoryDef",
+        "sourceFile": "Defs/Misc/OptionCategoryDefs/OptionCategories.xml"
+      }
+    },
+    "General": {
+      "defName": "General",
+      "label": "general",
+      "texPath": "UI/Icons/Options/OptionsGeneral",
+      "_meta": {
+        "defType": "OptionCategoryDef",
+        "sourceFile": "Defs/Misc/OptionCategoryDefs/OptionCategories.xml"
+      }
+    },
+    "Graphics": {
+      "defName": "Graphics",
+      "label": "graphics",
+      "texPath": "UI/Icons/Options/OptionsVideo",
+      "_meta": {
+        "defType": "OptionCategoryDef",
+        "sourceFile": "Defs/Misc/OptionCategoryDefs/OptionCategories.xml"
+      }
+    },
+    "Interface": {
+      "defName": "Interface",
+      "label": "interface",
+      "texPath": "UI/Icons/Options/OptionsUI",
+      "_meta": {
+        "defType": "OptionCategoryDef",
+        "sourceFile": "Defs/Misc/OptionCategoryDefs/OptionCategories.xml"
+      }
+    },
+    "Mods": {
+      "defName": "Mods",
+      "label": "mod options",
+      "texPath": "UI/Icons/Options/OptionsMod",
+      "_meta": {
+        "defType": "OptionCategoryDef",
+        "sourceFile": "Defs/Misc/OptionCategoryDefs/OptionCategories.xml"
+      }
+    }
+  }
+}

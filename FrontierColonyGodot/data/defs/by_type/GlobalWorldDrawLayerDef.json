@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "def_type": "GlobalWorldDrawLayerDef",
+  "count": 2,
+  "defs": {
+    "Stars": {
+      "defName": "Stars",
+      "worldDrawLayer": "GlobalDrawLayer_Stars",
+      "_meta": {
+        "defType": "GlobalWorldDrawLayerDef",
+        "sourceFile": "Defs/GlobalWorldDrawLayerDefs/GlobalWorldDrawLayers.xml"
+      }
+    },
+    "Sun": {
+      "defName": "Sun",
+      "worldDrawLayer": "GlobalDrawLayer_Sun",
+      "_meta": {
+        "defType": "GlobalWorldDrawLayerDef",
+        "sourceFile": "Defs/GlobalWorldDrawLayerDefs/GlobalWorldDrawLayers.xml"
+      }
+    }
+  }
+}

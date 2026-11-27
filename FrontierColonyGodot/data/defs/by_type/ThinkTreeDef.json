@@ -1,0 +1,2788 @@
+{
+  "schema_version": 1,
+  "def_type": "ThinkTreeDef",
+  "count": 26,
+  "defs": {
+    "Abilities_Aggressive": {
+      "defName": "Abilities_Aggressive",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "invert": true,
+            "subNodes": null
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Ability.xml"
+      }
+    },
+    "Abilities_Escape": {
+      "defName": "Abilities_Escape",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "invert": true,
+            "subNodes": null
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Ability.xml"
+      }
+    },
+    "Animal": {
+      "defName": "Animal",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalMustKeepLyingDown",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_QueuedJob",
+                "inBedOnly": true
+              },
+              {
+                "_class": "JobGiver_KeepLyingDown"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Downed"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "BurningResponse"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "MentalStateCritical"
+          },
+          {
+            "_class": "JobGiver_ReactToCloseMeleeThreat"
+          },
+          {
+            "_class": "ThinkNode_QueuedJob"
+          },
+          {
+            "_class": "ThinkNode_ConditionalHasFaction",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalStarving",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalBodySize",
+                    "min": 0.7,
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_Subtree",
+                        "treeDef": "DigOutIfCannotReachMapEdge"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalExitTimedOut",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ExitMapRandom",
+                    "defaultLocomotion": "Walk"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "MentalStateNonCritical"
+          },
+          {
+            "_class": "ThinkNode_ConditionalForcedGoto",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ForcedGoto"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "RopedPawn"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "LordDuty"
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Animal_PreMain"
+          },
+          {
+            "_class": "ThinkNode_ConditionalHasFaction",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "LeaveIfWrongSeason"
+              },
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "LeaveIfStarving"
+              },
+              {
+                "_class": "ThinkNode_ChancePerHour_Constant",
+                "mtbDays": 60,
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Misc",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_ExitMapRandom",
+                        "defaultLocomotion": "Walk"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalOfPlayerFaction",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalHasFaction",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalNoLord",
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_ChancePerHour_Constant",
+                        "mtbDays": 60,
+                        "subNodes": [
+                          {
+                            "_class": "ThinkNode_Tagger",
+                            "tagToGive": "Misc",
+                            "subNodes": [
+                              {
+                                "_class": "JobGiver_ExitMapRandom",
+                                "defaultLocomotion": "Walk"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_LayEgg"
+          },
+          {
+            "_class": "ThinkNode_ConditionalOfPlayerFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "TrainedAnimalBehavior",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalTrainableCompleted",
+                    "trainable": "Obedience",
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_ConditionalShouldFollowMaster",
+                        "subNodes": [
+                          {
+                            "_class": "JobGiver_AIDefendMaster",
+                            "attackMeleeThreatEvenIfNotHostile": true
+                          },
+                          {
+                            "_class": "JobGiver_AIFollowMaster"
+                          },
+                          {
+                            "_class": "JobGiver_WanderNearMaster"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_ConditionalTrainableCompleted",
+                    "trainable": "Rescue",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_RescueNearby",
+                        "radius": 75
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "RestingForMedicalReasons",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_PatientGoToBed"
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_SeekAllowedArea"
+              },
+              {
+                "_class": "JobGiver_SeekSafeTemperature"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ChancePerHour_Constant",
+            "mtbDays": 60,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "SatisfyingNeeds",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_EatRandom"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyBasicNeeds"
+          },
+          {
+            "_class": "ThinkNode_ConditionalHasFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ChancePerHour_Mate",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "SatisfyingNeeds",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_Mate"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ChancePerHour_Nuzzle",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Misc",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_Nuzzle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ChancePerDay_Roam",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Misc",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_StartRoaming"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ChancePerHour_Constant",
+                "mtbHours": 1.5,
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalRequireCapacities",
+                    "requiredCapacities": [
+                      "Manipulation"
+                    ],
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_ConditionalTrainableCompleted",
+                        "trainable": "Haul",
+                        "subNodes": [
+                          {
+                            "_class": "ThinkNode_Tagger",
+                            "tagToGive": "TrainedAnimalBehavior",
+                            "subNodes": [
+                              {
+                                "_class": "JobGiver_Haul"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Animal_PreWander"
+          },
+          {
+            "_class": "ThinkNode_ConditionalOfPlayerFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Idle",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalAnyEnemyInHostileMap",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_WanderAnywhere",
+                        "maxDanger": "None",
+                        "ticksBetweenWandersRange": {
+                          "min": 120,
+                          "max": 240
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_ConditionalRoamer",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_WanderInRoofedCellsInPen",
+                        "maxDanger": "None",
+                        "ticksBetweenWandersRange": {
+                          "min": 120,
+                          "max": 240
+                        },
+                        "expiryInterval": 500
+                      },
+                      {
+                        "_class": "ThinkNode_ConditionalRandom",
+                        "chance": 0.1,
+                        "subNodes": [
+                          {
+                            "_class": "JobGiver_WanderInPen",
+                            "maxDanger": "None",
+                            "ticksBetweenWandersRange": {
+                              "min": 120,
+                              "max": 240
+                            },
+                            "expiryInterval": 500
+                          }
+                        ]
+                      },
+                      {
+                        "_class": "JobGiver_WanderAnywhere",
+                        "maxDanger": "None",
+                        "ticksBetweenWandersRange": {
+                          "min": 120,
+                          "max": 240
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "JobGiver_WanderColony",
+                    "maxDanger": "None",
+                    "ticksBetweenWandersRange": {
+                      "min": 120,
+                      "max": 240
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalNonPlayerNonHostileFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "RestingForMedicalReasons",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_PatientGoToBed"
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ExitMapBest",
+                    "defaultLocomotion": "Walk"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Tagger",
+            "tagToGive": "Idle",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalHerdAnimal",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_WanderHerd",
+                    "maxDanger": "Deadly",
+                    "ticksBetweenWandersRange": {
+                      "min": 120,
+                      "max": 240
+                    }
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderAnywhere",
+                "maxDanger": "Deadly",
+                "ticksBetweenWandersRange": {
+                  "min": 120,
+                  "max": 240
+                }
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_IdleError"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/Animal.xml"
+      }
+    },
+    "AnimalConstant": {
+      "defName": "AnimalConstant",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Despawned"
+          },
+          {
+            "_class": "ThinkNode_ConditionalCanDoConstantThinkTreeJobNow",
+            "subNodes": [
+              {
+                "_class": "JobGiver_AnimalFlee"
+              },
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "JoinAutoJoinableCaravan"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_BoardOrLeaveGravship"
+          },
+          {
+            "_class": "ThinkNode_ConditionalCanDoLordJobNow",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "LordDutyConstant"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/Animal.xml"
+      }
+    },
+    "BurningResponse": {
+      "defName": "BurningResponse",
+      "thinkRoot": {
+        "_class": "ThinkNode_ConditionalBurning",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Priority",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalIntelligence",
+                "minIntelligence": "ToolUser",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_JumpInWater"
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_ExtinguishSelf"
+              },
+              {
+                "_class": "JobGiver_RunRandom",
+                "maxDanger": "Deadly"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "Despawned": {
+      "defName": "Despawned",
+      "thinkRoot": {
+        "_class": "ThinkNode_ConditionalSpawned",
+        "invert": true,
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalSpawnedOrAnyParentSpawned",
+            "subNodes": [
+              {
+                "_class": "JobGiver_Carried"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_IdleWhileDespawned"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "DigOutIfCannotReachMapEdge": {
+      "defName": "DigOutIfCannotReachMapEdge",
+      "thinkRoot": {
+        "_class": "ThinkNode_ConditionalCannotReachMapEdge",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Tagger",
+            "tagToGive": "Misc",
+            "subNodes": [
+              {
+                "_class": "JobGiver_ExitMapBest",
+                "defaultLocomotion": "Walk",
+                "forceCanDig": true,
+                "canBash": true
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "Downed": {
+      "defName": "Downed",
+      "thinkRoot": {
+        "_class": "ThinkNode_ConditionalDowned",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalCanCrawl",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_CrawlInterrupt",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_FleeDanger"
+                  },
+                  {
+                    "_class": "ThinkNode_ConditionalPlayerControlledColonist",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_PatientGoToBed"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_QueuedJob",
+            "inBedOnly": true
+          },
+          {
+            "_class": "JobGiver_IdleForever"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "Humanlike": {
+      "defName": "Humanlike",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalLyingDown",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ChancePerHour_Lovin",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "SatisfyingNeeds",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_DoLovin"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMustKeepLyingDown",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_QueuedJob",
+                "inBedOnly": true
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "SatisfyingNeeds",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_PrioritySorter",
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_Priority_GetJoy",
+                        "subNodes": [
+                          {
+                            "_class": "JobGiver_GetJoyInBed"
+                          }
+                        ]
+                      },
+                      {
+                        "_class": "JobGiver_MeditateInBed"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_KeepLyingDown"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Downed"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "BurningResponse"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "MentalStateCritical"
+          },
+          {
+            "_class": "JobGiver_ReactToCloseMeleeThreat"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "MentalStateNonCritical"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "RopedPawn"
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Humanlike_PostMentalState"
+          },
+          {
+            "_class": "ThinkNode_QueuedJob"
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "DraftedOrder",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_MoveToStandable"
+                  },
+                  {
+                    "_class": "JobGiver_Orders"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalNPCCanSelfTendNow",
+            "subNodes": [
+              {
+                "_class": "JobGiver_SelfTend"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_JoinVoluntarilyJoinableLord",
+            "dutyHook": "HighPriority",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "LordDuty"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Humanlike_PostDuty"
+          },
+          {
+            "_class": "ThinkNode_ConditionalPrisoner",
+            "leaveJoinableLordIfIssuesJob": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalInNonPlayerHomeMap",
+                "invert": true,
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Idle",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_PrisonerWaitInsteadOfEscaping",
+                        "maxDanger": "Deadly"
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Escaping",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_PrisonerEscape"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ConditionalReleased",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Misc",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_ExitMapBest",
+                        "defaultLocomotion": "Walk"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "RestingForMedicalReasons",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_PatientGoToBed"
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "ChangingApparel",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_PrisonerGetDressed"
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "SatisfyingNeeds",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_PrioritySorter",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetFood"
+                      },
+                      {
+                        "_class": "JobGiver_GetRest"
+                      },
+                      {
+                        "_class": "JobGiver_SatisfyChemicalNeed"
+                      },
+                      {
+                        "_class": "ThinkNode_Priority_GetJoy",
+                        "subNodes": [
+                          {
+                            "_class": "JobGiver_GetJoy"
+                          },
+                          {
+                            "_class": "JobGiver_GetJoyInBed"
+                          }
+                        ]
+                      },
+                      {
+                        "_class": "JobGiver_Meditate"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ConditionalInNonPlayerHomeMap",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalAnyUndownedColonistSpawnedNearby",
+                    "invert": true,
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_Tagger",
+                        "tagToGive": "Escaping",
+                        "subNodes": [
+                          {
+                            "_class": "JobGiver_PrisonerEscape"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Idle",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_WanderColony",
+                        "maxDanger": "Deadly"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Idle",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_WanderCurrentRoom",
+                    "maxDanger": "Deadly"
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_IdleError"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "subNodes": [
+              {
+                "_class": "JobGiver_SeekAllowedArea"
+              },
+              {
+                "_class": "JobGiver_BringBabyToSafety"
+              },
+              {
+                "_class": "JobGiver_SeekSafeTemperature"
+              },
+              {
+                "_class": "JobGiver_DropUnusedInventory"
+              },
+              {
+                "_class": "JobGiver_Work",
+                "leaveJoinableLordIfIssuesJob": true,
+                "emergency": true
+              },
+              {
+                "_class": "ThinkNode_ConditionalStarving",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "SatisfyingNeeds",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetFood",
+                        "leaveJoinableLordIfIssuesJob": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": null
+              },
+              {
+                "_class": "ThinkNode_JoinVoluntarilyJoinableLord",
+                "dutyHook": "MediumPriority",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Subtree",
+                    "treeDef": "LordDuty"
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_PickupDroppedWeapon",
+                "ignoreForbidden": true
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "ChangingApparel",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_OptimizeApparel",
+                    "leaveJoinableLordIfIssuesJob": true
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "TakeForInventoryStock",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_TakeForInventoryStock",
+                    "leaveJoinableLordIfIssuesJob": true
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "UnloadingOwnInventory",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_UnloadYourInventory"
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ConditionalNeedPercentageAbove",
+                "need": "Food",
+                "threshold": 0.6,
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_PackFood",
+                    "leaveJoinableLordIfIssuesJob": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_TraitBehaviors"
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Humanlike_PreMain"
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "MainColonistBehaviorCore",
+                "leaveJoinableLordIfIssuesJob": true
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalPawnKind",
+            "pawnKind": "WildMan",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "MainWildManBehaviorCore",
+                "leaveJoinableLordIfIssuesJob": true
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Humanlike_PostMain"
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Idle",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalNeedPercentageAbove",
+                    "need": "Joy",
+                    "threshold": 0.9,
+                    "invert": true,
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_IdleJoy"
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "JobGiver_WanderColony",
+                    "maxDanger": "None"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalPawnKind",
+            "pawnKind": "WildMan",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Idle",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_WanderAnywhere",
+                    "maxDanger": "Deadly",
+                    "ticksBetweenWandersRange": {
+                      "min": 120,
+                      "max": 240
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalGuest",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalNonPlayerNonHostileFactionOrFactionless",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "RestingForMedicalReasons",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_PatientGoToBed"
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Misc",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_ExitMapBest",
+                        "defaultLocomotion": "Walk"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalColonist",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ExitMapBest",
+                    "defaultLocomotion": "Walk"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Tagger",
+            "tagToGive": "Idle",
+            "subNodes": [
+              {
+                "_class": "JobGiver_WanderAnywhere",
+                "maxDanger": "Deadly"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_IdleError"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/Humanlike.xml"
+      }
+    },
+    "HumanlikeConstant": {
+      "defName": "HumanlikeConstant",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Despawned"
+          },
+          {
+            "_class": "ThinkNode_ConditionalCanDoConstantThinkTreeJobNow",
+            "subNodes": [
+              {
+                "_class": "JobGiver_FleePotentialExplosion"
+              },
+              {
+                "_class": "JobGiver_FindOxygen"
+              },
+              {
+                "_class": "JobGiver_BoardOrLeaveGravship"
+              },
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "JoinAutoJoinableCaravan"
+              },
+              {
+                "_class": "JobGiver_ConfigurableHostilityResponse"
+              },
+              {
+                "_class": "ThinkNode_ConditionalIsCrawling",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalCanCrawl",
+                    "invert": true,
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_IdleForever"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalCanDoLordJobNow",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "LordDutyConstant"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/Humanlike.xml"
+      }
+    },
+    "Insect": {
+      "defName": "Insect",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalMustKeepLyingDown",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_QueuedJob",
+                "inBedOnly": true
+              },
+              {
+                "_class": "JobGiver_KeepLyingDown"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Downed"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "BurningResponse"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "MentalStateCritical"
+          },
+          {
+            "_class": "JobGiver_ReactToCloseMeleeThreat"
+          },
+          {
+            "_class": "ThinkNode_QueuedJob"
+          },
+          {
+            "_class": "ThinkNode_ConditionalHasFaction",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalStarving",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalBodySize",
+                    "min": 0.7,
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_Subtree",
+                        "treeDef": "DigOutIfCannotReachMapEdge"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalExitTimedOut",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ExitMapRandom",
+                    "defaultLocomotion": "Walk"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "MentalStateNonCritical"
+          },
+          {
+            "_class": "ThinkNode_ConditionalForcedGoto",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ForcedGoto"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "RopedPawn"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "LordDuty"
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Animal_PreMain"
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Insect_PreMain"
+          },
+          {
+            "_class": "ThinkNode_ConditionalHasFaction",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "JobGiver_AIFightEnemies",
+                "targetAcquireRadius": 30,
+                "targetKeepRadius": 35
+              },
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "LeaveIfWrongSeason"
+              },
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "LeaveIfStarving"
+              },
+              {
+                "_class": "ThinkNode_ChancePerHour_Constant",
+                "mtbDays": 60,
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Misc",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_ExitMapRandom",
+                        "defaultLocomotion": "Walk"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalOfPlayerFaction",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalHasFaction",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalNoLord",
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_ChancePerHour_Constant",
+                        "mtbDays": 60,
+                        "subNodes": [
+                          {
+                            "_class": "ThinkNode_Tagger",
+                            "tagToGive": "Misc",
+                            "subNodes": [
+                              {
+                                "_class": "JobGiver_ExitMapRandom",
+                                "defaultLocomotion": "Walk"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalOfPlayerFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "TrainedAnimalBehavior",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalTrainableCompleted",
+                    "trainable": "Obedience",
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_ConditionalShouldFollowMaster",
+                        "subNodes": [
+                          {
+                            "_class": "JobGiver_AIDefendMaster",
+                            "attackMeleeThreatEvenIfNotHostile": true
+                          },
+                          {
+                            "_class": "JobGiver_AIFollowMaster"
+                          },
+                          {
+                            "_class": "JobGiver_WanderNearMaster"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_ConditionalTrainableCompleted",
+                    "trainable": "Rescue",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_RescueNearby",
+                        "radius": 75
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "RestingForMedicalReasons",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_PatientGoToBed"
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_SeekAllowedArea"
+              },
+              {
+                "_class": "JobGiver_SeekSafeTemperature"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ChancePerHour_Constant",
+            "mtbDays": 60,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "SatisfyingNeeds",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_EatRandom"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "SatisfyBasicNeeds"
+          },
+          {
+            "_class": "ThinkNode_ConditionalHasFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ChancePerHour_Mate",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "SatisfyingNeeds",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_Mate"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ChancePerHour_Nuzzle",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Misc",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_Nuzzle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ChancePerDay_Roam",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_Tagger",
+                    "tagToGive": "Misc",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_StartRoaming"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_ChancePerHour_Constant",
+                "mtbHours": 1.5,
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalRequireCapacities",
+                    "requiredCapacities": [
+                      "Manipulation"
+                    ],
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_ConditionalTrainableCompleted",
+                        "trainable": "Haul",
+                        "subNodes": [
+                          {
+                            "_class": "ThinkNode_Tagger",
+                            "tagToGive": "TrainedAnimalBehavior",
+                            "subNodes": [
+                              {
+                                "_class": "JobGiver_Haul"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Animal_PreWander"
+          },
+          {
+            "_class": "ThinkNode_SubtreesByTag",
+            "insertTag": "Insect_PreWander"
+          },
+          {
+            "_class": "ThinkNode_ConditionalOfPlayerFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Idle",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalAnyEnemyInHostileMap",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_WanderAnywhere",
+                        "maxDanger": "None",
+                        "ticksBetweenWandersRange": {
+                          "min": 120,
+                          "max": 240
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_ConditionalRoamer",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_WanderInRoofedCellsInPen",
+                        "maxDanger": "None",
+                        "ticksBetweenWandersRange": {
+                          "min": 120,
+                          "max": 240
+                        },
+                        "expiryInterval": 500
+                      },
+                      {
+                        "_class": "ThinkNode_ConditionalRandom",
+                        "chance": 0.1,
+                        "subNodes": [
+                          {
+                            "_class": "JobGiver_WanderInPen",
+                            "maxDanger": "None",
+                            "ticksBetweenWandersRange": {
+                              "min": 120,
+                              "max": 240
+                            },
+                            "expiryInterval": 500
+                          }
+                        ]
+                      },
+                      {
+                        "_class": "JobGiver_WanderAnywhere",
+                        "maxDanger": "None",
+                        "ticksBetweenWandersRange": {
+                          "min": 120,
+                          "max": 240
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "JobGiver_WanderColony",
+                    "maxDanger": "None",
+                    "ticksBetweenWandersRange": {
+                      "min": 120,
+                      "max": 240
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalNonPlayerNonHostileFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "RestingForMedicalReasons",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_PatientGoToBed"
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ExitMapBest",
+                    "defaultLocomotion": "Walk"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Tagger",
+            "tagToGive": "Idle",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalHerdAnimal",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_WanderHerd",
+                    "maxDanger": "Deadly",
+                    "ticksBetweenWandersRange": {
+                      "min": 120,
+                      "max": 240
+                    }
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderAnywhere",
+                "maxDanger": "Deadly",
+                "ticksBetweenWandersRange": {
+                  "min": 120,
+                  "max": 240
+                }
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_IdleError"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/Insect.xml"
+      }
+    },
+    "InsectConstant": {
+      "defName": "InsectConstant",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Despawned"
+          },
+          {
+            "_class": "ThinkNode_ConditionalCanDoConstantThinkTreeJobNow",
+            "subNodes": [
+              {
+                "_class": "JobGiver_AnimalFlee"
+              },
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "JoinAutoJoinableCaravan"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_BoardOrLeaveGravship"
+          },
+          {
+            "_class": "ThinkNode_ConditionalCanDoLordJobNow",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Subtree",
+                "treeDef": "LordDutyConstant"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/Insect.xml"
+      }
+    },
+    "JoinAutoJoinableCaravan": {
+      "defName": "JoinAutoJoinableCaravan",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "JoiningCaravan",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalInNonPlayerHomeMap",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalPlayerControlledColonist",
+                "invert": true,
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalOfPlayerFactionOrPlayerGuestOrPlayerPrisoner",
+                    "subNodes": [
+                      {
+                        "_class": "ThinkNode_ConditionalAnyAutoJoinableCaravan",
+                        "subNodes": [
+                          {
+                            "_class": "JobGiver_ExitMapBest",
+                            "failIfCantJoinOrCreateCaravan": true,
+                            "defaultLocomotion": "Sprint"
+                          }
+                        ]
+                      },
+                      {
+                        "_class": "ThinkNode_ConditionalAnyColonistTryingToExitMap",
+                        "subNodes": [
+                          {
+                            "_class": "ThinkNode_ConditionalShouldFollowMaster",
+                            "invert": true,
+                            "subNodes": [
+                              {
+                                "_class": "JobGiver_WanderMapEdge",
+                                "locomotionUrgency": "Jog",
+                                "maxDanger": "Deadly"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "LeaveIfStarving": {
+      "defName": "LeaveIfStarving",
+      "thinkRoot": {
+        "_class": "ThinkNode_ConditionalStarving",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalCanReachMapEdge",
+            "allowFlyOutInstead": true,
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "SatisfyingNeeds",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "forceScanWholeMap": true
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Misc",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ExitMapRandom",
+                    "defaultLocomotion": "Walk"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "LeaveIfWrongSeason": {
+      "defName": "LeaveIfWrongSeason",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "Misc",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalAnimalWrongSeason",
+            "subNodes": [
+              {
+                "_class": "JobGiver_ExitMapRandom",
+                "defaultLocomotion": "Walk"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalDangerousTemperature",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalOutdoorTemperature",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_ExitMapRandom",
+                    "defaultLocomotion": "Jog"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "LordDuty": {
+      "defName": "LordDuty",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "UnspecifiedLordDuty",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalHasLordDuty",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Duty"
+              },
+              {
+                "_class": "ThinkNode_ConditionalHasVoluntarilyJoinableLord",
+                "invert": true,
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "minCategory": "UrgentlyHungry"
+                  },
+                  {
+                    "_class": "ThinkNode_ConditionalHasFallbackLocation",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_WanderNearFallbackLocation",
+                        "expiryInterval": 120
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "JobGiver_WanderAnywhere"
+                  },
+                  {
+                    "_class": "JobGiver_IdleError"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Duty.xml"
+      }
+    },
+    "LordDutyConstant": {
+      "defName": "LordDutyConstant",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "UnspecifiedLordDuty",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalHasLordDuty",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_DutyConstant"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Duty.xml"
+      }
+    },
+    "MainColonistBehaviorCore": {
+      "defName": "MainColonistBehaviorCore",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "SatisfyingNeeds",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_PrioritySorter",
+            "subNodes": [
+              {
+                "_class": "JobGiver_GetFood"
+              },
+              {
+                "_class": "JobGiver_GetRest"
+              },
+              {
+                "_class": "JobGiver_SatisfyChemicalNeed"
+              },
+              {
+                "_class": "JobGiver_TakeDrugsForDrugPolicy"
+              },
+              {
+                "_class": "JobGiver_GetAgeReversal"
+              },
+              {
+                "_class": "JobGiver_MoveDrugsToInventory"
+              },
+              {
+                "_class": "JobGiver_GetNeuralSupercharge"
+              },
+              {
+                "_class": "JobGiver_MeditateInBed"
+              },
+              {
+                "_class": "ThinkNode_Priority_GetJoy",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetJoy"
+                  },
+                  {
+                    "_class": "JobGiver_GetJoyInBed"
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_Meditate"
+              },
+              {
+                "_class": "JobGiver_Reload"
+              },
+              {
+                "_class": "JobGiver_Work"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "MainWildManBehaviorCore": {
+      "defName": "MainWildManBehaviorCore",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalWildManNeedsToReachOutside",
+            "subNodes": [
+              {
+                "_class": "JobGiver_ReachOutside"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ChancePerHour_Constant",
+            "mtbHours": 10,
+            "subNodes": [
+              {
+                "_class": "JobGiver_DropRandomGearOrApparel"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Tagger",
+            "tagToGive": "SatisfyingNeeds",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood"
+                  },
+                  {
+                    "_class": "JobGiver_GetRest"
+                  },
+                  {
+                    "_class": "JobGiver_SatisfyChemicalNeed"
+                  },
+                  {
+                    "_class": "ThinkNode_Priority_GetJoy",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetJoy"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "Mechanoid": {
+      "defName": "Mechanoid",
+      "thinkRoot": {
+        "_class": "ThinkNode_Priority",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Despawned"
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "Downed"
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "BerserkMechanoid",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Priority",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_Berserk"
+                  },
+                  {
+                    "_class": "JobGiver_WanderAnywhere",
+                    "maxDanger": "Deadly"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_QueuedJob"
+          },
+          {
+            "_class": "ThinkNode_ConditionalOfPlayerFaction",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "DraftedOrder",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_MoveToStandable"
+                  },
+                  {
+                    "_class": "JobGiver_Orders"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Subtree",
+            "treeDef": "LordDuty"
+          },
+          {
+            "_class": "ThinkNode_ConditionalPlayerControlledMech",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalNotFormingCaravan",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalRecharging",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetEnergy_Charger"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalPlayerControlledMech",
+            "invert": true,
+            "subNodes": [
+              {
+                "_class": "JobGiver_AIFightEnemies",
+                "targetAcquireRadius": 30,
+                "targetKeepRadius": 35
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalPlayerControlledMech",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Tagger",
+                "tagToGive": "Idle",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_WanderColony",
+                    "maxDanger": "None"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_Tagger",
+            "tagToGive": "Idle",
+            "subNodes": [
+              {
+                "_class": "JobGiver_WanderAnywhere",
+                "maxDanger": "Deadly"
+              }
+            ]
+          },
+          {
+            "_class": "JobGiver_IdleError"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/Mechanoid.xml"
+      }
+    },
+    "MentalStateCritical": {
+      "defName": "MentalStateCritical",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "InMentalState",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "Berserk",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Priority",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_Berserk"
+                  },
+                  {
+                    "_class": "JobGiver_WanderAnywhere",
+                    "maxDanger": "Deadly"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "BerserkPermanent",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Priority",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_Berserk"
+                  },
+                  {
+                    "_class": "JobGiver_WanderAnywhere",
+                    "maxDanger": "Deadly"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "SocialFighting",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Priority",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_SocialFighting"
+                  },
+                  {
+                    "_class": "JobGiver_WanderAnywhere",
+                    "maxDanger": "Deadly"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "MentalStateNonCritical": {
+      "defName": "MentalStateNonCritical",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "InMentalState",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalMentalStates",
+            "states": [
+              "Wander_Psychotic",
+              "Wander_Sad",
+              "WanderConfused"
+            ],
+            "subNodes": [
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "maxLevelPercentage": 0.05
+                  },
+                  {
+                    "_class": "JobGiver_GetRest",
+                    "maxLevelPercentage": 0.15
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderAnywhere",
+                "maxDanger": "Deadly"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalStates",
+            "states": [
+              "Wander_OwnRoom"
+            ],
+            "subNodes": [
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "maxLevelPercentage": 0.05
+                  },
+                  {
+                    "_class": "JobGiver_GetRest",
+                    "maxLevelPercentage": 0.15
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderOwnRoom",
+                "maxDanger": "Deadly"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalStates",
+            "states": [
+              "Binging_DrugMajor",
+              "Binging_DrugExtreme"
+            ],
+            "subNodes": [
+              {
+                "_class": "ThinkNode_ConditionalExhausted",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetRest"
+                  }
+                ]
+              },
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "minPriority": 0.5,
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood"
+                  },
+                  {
+                    "_class": "JobGiver_SatisfyChemicalNeed"
+                  },
+                  {
+                    "_class": "ThinkNode_Priority_GetJoy",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetJoy"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_BingeDrug"
+              },
+              {
+                "_class": "JobGiver_WanderColony"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "Binging_Food",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "minPriority": 0.5,
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood"
+                  },
+                  {
+                    "_class": "JobGiver_SatisfyChemicalNeed"
+                  },
+                  {
+                    "_class": "ThinkNode_Priority_GetJoy",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetJoy"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_BingeFood"
+              },
+              {
+                "_class": "JobGiver_WanderColony"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalStateClass",
+            "stateClass": "MentalState_Manhunter",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Priority",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_PrioritySorter",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetFood",
+                        "minCategory": "Starving"
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "JobGiver_Manhunter"
+                  },
+                  {
+                    "_class": "JobGiver_WanderAnywhere",
+                    "maxDanger": "Deadly"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "PanicFlee",
+            "subNodes": [
+              {
+                "_class": "JobGiver_ExitMapPanic"
+              },
+              {
+                "_class": "JobGiver_WanderAnywhere",
+                "maxDanger": "Some",
+                "locomotionUrgency": "Jog"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "GiveUpExit",
+            "subNodes": [
+              {
+                "_class": "JobGiver_ExitMapRandom",
+                "defaultLocomotion": "Walk"
+              },
+              {
+                "_class": "JobGiver_WanderAnywhere",
+                "maxDanger": "Deadly"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "Roaming",
+            "subNodes": [
+              {
+                "_class": "ThinkNode_Priority",
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_ConditionalRoped",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_FollowRoper"
+                      },
+                      {
+                        "_class": "ThinkNode_ForbidOutsideFlagRadius",
+                        "maxDistToSquadFlag": 8,
+                        "subNodes": [
+                          {
+                            "_class": "ThinkNode_PrioritySorter",
+                            "subNodes": [
+                              {
+                                "_class": "JobGiver_GetFood"
+                              },
+                              {
+                                "_class": "JobGiver_GetRest",
+                                "minCategory": "Tired"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "_class": "JobGiver_WanderRoped"
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_PrioritySorter",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetFood",
+                        "minCategory": "UrgentlyHungry"
+                      },
+                      {
+                        "_class": "JobGiver_GetRest",
+                        "minCategory": "VeryTired"
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "ThinkNode_ConditionalRandom",
+                    "chance": 0.5,
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_WanderAnywhere",
+                        "locomotionUrgency": "Amble",
+                        "expiryInterval": 560,
+                        "ticksBetweenWandersRange": {
+                          "min": 125,
+                          "max": 200
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "_class": "JobGiver_WanderNearRoamingExit",
+                    "locomotionUrgency": "Amble",
+                    "ticksBetweenWandersRange": {
+                      "min": 125,
+                      "max": 200
+                    },
+                    "expiryInterval": 560
+                  },
+                  {
+                    "_class": "JobGiver_ExitMapBest",
+                    "defaultLocomotion": "Amble",
+                    "jobMaxDuration": 1200
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "FireStartingSpree",
+            "subNodes": [
+              {
+                "_class": "JobGiver_FireStartingSpree"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalStateClass",
+            "stateClass": "MentalState_InsultingSpree",
+            "subNodes": [
+              {
+                "_class": "JobGiver_InsultingSpree"
+              },
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "maxLevelPercentage": 0.05
+                  },
+                  {
+                    "_class": "JobGiver_GetRest",
+                    "maxLevelPercentage": 0.15
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderColony"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalStateClass",
+            "stateClass": "MentalState_Tantrum",
+            "subNodes": [
+              {
+                "_class": "JobGiver_Tantrum"
+              },
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "maxLevelPercentage": 0.05
+                  },
+                  {
+                    "_class": "JobGiver_GetRest",
+                    "maxLevelPercentage": 0.15
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderColony"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "CorpseObsession",
+            "subNodes": [
+              {
+                "_class": "JobGiver_HaulCorpseToPublicPlace"
+              },
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "maxLevelPercentage": 0.05
+                  },
+                  {
+                    "_class": "JobGiver_GetRest",
+                    "maxLevelPercentage": 0.15
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderColony"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "Jailbreaker",
+            "subNodes": [
+              {
+                "_class": "JobGiver_InducePrisonerToEscape"
+              },
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "maxLevelPercentage": 0.05
+                  },
+                  {
+                    "_class": "JobGiver_GetRest",
+                    "maxLevelPercentage": 0.15
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderColony"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "Slaughterer",
+            "subNodes": [
+              {
+                "_class": "JobGiver_SlaughterRandomAnimal"
+              },
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "maxLevelPercentage": 0.05
+                  },
+                  {
+                    "_class": "JobGiver_GetRest",
+                    "maxLevelPercentage": 0.15
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderColony"
+              }
+            ]
+          },
+          {
+            "_class": "ThinkNode_ConditionalMentalState",
+            "state": "MurderousRage",
+            "subNodes": [
+              {
+                "_class": "JobGiver_MurderousRage"
+              },
+              {
+                "_class": "ThinkNode_PrioritySorter",
+                "subNodes": [
+                  {
+                    "_class": "JobGiver_GetFood",
+                    "maxLevelPercentage": 0.05
+                  },
+                  {
+                    "_class": "JobGiver_GetRest",
+                    "maxLevelPercentage": 0.15
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderColony"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "RopedPawn": {
+      "defName": "RopedPawn",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "Misc",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_ConditionalRoped",
+            "subNodes": [
+              {
+                "_class": "JobGiver_FollowRoper"
+              },
+              {
+                "_class": "ThinkNode_ForbidOutsideFlagRadius",
+                "maxDistToSquadFlag": 8,
+                "subNodes": [
+                  {
+                    "_class": "ThinkNode_PrioritySorter",
+                    "subNodes": [
+                      {
+                        "_class": "JobGiver_GetFood"
+                      },
+                      {
+                        "_class": "JobGiver_GetRest",
+                        "minCategory": "Tired"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "_class": "JobGiver_WanderRoped"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "SatisfyBasicNeeds": {
+      "defName": "SatisfyBasicNeeds",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "SatisfyingNeeds",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_PrioritySorter",
+            "subNodes": [
+              {
+                "_class": "JobGiver_GetFood"
+              },
+              {
+                "_class": "JobGiver_GetRest"
+              },
+              {
+                "_class": "JobGiver_SatisfyChemicalNeed"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "SatisfyBasicNeedsAndWork": {
+      "defName": "SatisfyBasicNeedsAndWork",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "SatisfyingNeeds",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_PrioritySorter",
+            "subNodes": [
+              {
+                "_class": "JobGiver_GetFood"
+              },
+              {
+                "_class": "JobGiver_GetRest"
+              },
+              {
+                "_class": "JobGiver_SatisfyChemicalNeed"
+              },
+              {
+                "_class": "JobGiver_Work"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    },
+    "SatisfyVeryUrgentNeeds": {
+      "defName": "SatisfyVeryUrgentNeeds",
+      "thinkRoot": {
+        "_class": "ThinkNode_Tagger",
+        "tagToGive": "SatisfyingNeeds",
+        "subNodes": [
+          {
+            "_class": "ThinkNode_PrioritySorter",
+            "subNodes": [
+              {
+                "_class": "JobGiver_GetFood",
+                "minCategory": "UrgentlyHungry"
+              },
+              {
+                "_class": "JobGiver_GetRest",
+                "minCategory": "VeryTired"
+              },
+              {
+                "_class": "JobGiver_SatisfyChemicalNeed"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "ThinkTreeDef",
+        "sourceFile": "Defs/ThinkTreeDefs/SubTrees_Misc.xml"
+      }
+    }
+  }
+}

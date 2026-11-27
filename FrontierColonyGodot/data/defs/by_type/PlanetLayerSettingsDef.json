@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "def_type": "PlanetLayerSettingsDef",
+  "count": 1,
+  "defs": {
+    "Surface": {
+      "defName": "Surface",
+      "label": "Default surface",
+      "settings": {
+        "radius": 100,
+        "subdivisions": 10,
+        "useSurfaceViewAngle": true
+      },
+      "_meta": {
+        "defType": "PlanetLayerSettingsDef",
+        "sourceFile": "Defs/Misc/WorldLayerSettingsDefs/PlanetLayerSettings.xml"
+      }
+    }
+  }
+}

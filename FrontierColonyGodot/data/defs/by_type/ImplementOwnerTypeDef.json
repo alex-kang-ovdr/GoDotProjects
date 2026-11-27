@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "def_type": "ImplementOwnerTypeDef",
+  "count": 5,
+  "defs": {
+    "Bodypart": {
+      "defName": "Bodypart",
+      "implementOwnerTypeValue": "bodypart",
+      "_meta": {
+        "defType": "ImplementOwnerTypeDef",
+        "sourceFile": "Defs/Misc/ImplementOwnerTypeDefs/ImplementOwnerTypeDefs.xml"
+      }
+    },
+    "Hediff": {
+      "defName": "Hediff",
+      "implementOwnerRuleName": "WEAPON",
+      "implementOwnerTypeValue": "hediff",
+      "_meta": {
+        "defType": "ImplementOwnerTypeDef",
+        "sourceFile": "Defs/Misc/ImplementOwnerTypeDefs/ImplementOwnerTypeDefs.xml"
+      }
+    },
+    "NativeVerb": {
+      "defName": "NativeVerb",
+      "implementOwnerTypeValue": "nativeVerb",
+      "_meta": {
+        "defType": "ImplementOwnerTypeDef",
+        "sourceFile": "Defs/Misc/ImplementOwnerTypeDefs/ImplementOwnerTypeDefs.xml"
+      }
+    },
+    "Terrain": {
+      "defName": "Terrain",
+      "implementOwnerRuleName": "WEAPON",
+      "implementOwnerTypeValue": "terrain",
+      "_meta": {
+        "defType": "ImplementOwnerTypeDef",
+        "sourceFile": "Defs/Misc/ImplementOwnerTypeDefs/ImplementOwnerTypeDefs.xml"
+      }
+    },
+    "Weapon": {
+      "defName": "Weapon",
+      "implementOwnerRuleName": "WEAPON",
+      "implementOwnerTypeValue": "weapon",
+      "_meta": {
+        "defType": "ImplementOwnerTypeDef",
+        "sourceFile": "Defs/Misc/ImplementOwnerTypeDefs/ImplementOwnerTypeDefs.xml"
+      }
+    }
+  }
+}

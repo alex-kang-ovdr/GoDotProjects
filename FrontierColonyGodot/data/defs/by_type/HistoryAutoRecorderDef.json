@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "def_type": "HistoryAutoRecorderDef",
+  "count": 11,
+  "defs": {
+    "Adaptation": {
+      "defName": "Adaptation",
+      "label": "recovery",
+      "graphColor": [
+        0,
+        1,
+        0.7,
+        1
+      ],
+      "recordTicksFrequency": 60000,
+      "workerClass": "HistoryAutoRecorderWorker_Adaptation",
+      "valueFormat": "{0} days",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "ColonistMood": {
+      "defName": "ColonistMood",
+      "label": "mood",
+      "graphColor": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "recordTicksFrequency": 30000,
+      "workerClass": "HistoryAutoRecorderWorker_ColonistMood",
+      "valueFormat": "{0}%",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "FreeColonists": {
+      "defName": "FreeColonists",
+      "label": "free colonists",
+      "graphColor": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "recordTicksFrequency": 30000,
+      "workerClass": "HistoryAutoRecorderWorker_FreeColonists",
+      "valueFormat": "{0}",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "PopAdaptation": {
+      "defName": "PopAdaptation",
+      "label": "pop recovery",
+      "graphColor": [
+        0,
+        0.5,
+        1,
+        1
+      ],
+      "recordTicksFrequency": 60000,
+      "workerClass": "HistoryAutoRecorderWorker_PopAdaptation",
+      "valueFormat": "{0} days",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "PopIntent": {
+      "defName": "PopIntent",
+      "label": "pop intent x10",
+      "graphColor": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "recordTicksFrequency": 60000,
+      "workerClass": "HistoryAutoRecorderWorker_PopIntent",
+      "valueFormat": "{0} days",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "Prisoners": {
+      "defName": "Prisoners",
+      "label": "prisoners",
+      "graphColor": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "recordTicksFrequency": 30000,
+      "workerClass": "HistoryAutoRecorderWorker_Prisoners",
+      "valueFormat": "{0}",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "ThreatPoints": {
+      "defName": "ThreatPoints",
+      "label": "fun points /10",
+      "graphColor": [
+        1,
+        0.5,
+        0.5,
+        1
+      ],
+      "recordTicksFrequency": 30000,
+      "workerClass": "HistoryAutoRecorderWorker_ThreatPoints",
+      "valueFormat": "{0} points",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "Wealth_Buildings": {
+      "defName": "Wealth_Buildings",
+      "label": "wealth (buildings)",
+      "graphColor": [
+        0.5,
+        0.7,
+        0,
+        1
+      ],
+      "recordTicksFrequency": 30000,
+      "workerClass": "HistoryAutoRecorderWorker_WealthBuildings",
+      "valueFormat": "{0}",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "Wealth_Items": {
+      "defName": "Wealth_Items",
+      "label": "wealth (items)",
+      "graphColor": [
+        0.91,
+        0.68,
+        0,
+        1
+      ],
+      "recordTicksFrequency": 30000,
+      "workerClass": "HistoryAutoRecorderWorker_WealthItems",
+      "valueFormat": "{0}",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "Wealth_Pawns": {
+      "defName": "Wealth_Pawns",
+      "label": "wealth (creatures)",
+      "graphColor": [
+        0.3,
+        0.6,
+        0.48,
+        1
+      ],
+      "recordTicksFrequency": 30000,
+      "workerClass": "HistoryAutoRecorderWorker_WealthPawns",
+      "valueFormat": "{0}",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    },
+    "Wealth_Total": {
+      "defName": "Wealth_Total",
+      "label": "wealth (total)",
+      "graphColor": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "recordTicksFrequency": 30000,
+      "workerClass": "HistoryAutoRecorderWorker_WealthTotal",
+      "valueFormat": "${0}",
+      "_meta": {
+        "defType": "HistoryAutoRecorderDef",
+        "sourceFile": "Defs/Misc/HistoryAutoRecording/HistoryAutoRecorders.xml"
+      }
+    }
+  }
+}

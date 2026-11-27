@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "format": "godot-rworld-unity-text-assets-json",
+  "stats": {
+    "source_text_assets": 16,
+    "player_created_bios": 16445,
+    "pawn_name_banks": 6,
+    "total_pawn_names": 1711,
+    "character_sets": 4
+  },
+  "files": {
+    "player_created_bios": {
+      "file": "player_created_bios.json",
+      "bytes": 1246395
+    },
+    "pawn_names": {
+      "file": "pawn_names.json",
+      "bytes": 27363
+    },
+    "character_sets": {
+      "file": "character_sets.json",
+      "bytes": 1101
+    },
+    "performance_and_misc": {
+      "file": "performance_and_misc.json",
+      "bytes": 3064
+    }
+  }
+}

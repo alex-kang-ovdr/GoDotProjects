@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "def_type": "FleshTypeDef",
+  "count": 3,
+  "defs": {
+    "Insectoid": {
+      "defName": "Insectoid",
+      "corpseCategory": "CorpsesInsect",
+      "damageEffecter": "Damage_HitInsect",
+      "isOrganic": true,
+      "genericWounds": [
+        {
+          "texture": "Things/Pawn/Wounds/WoundA",
+          "color": "0.23,0.20,0.17"
+        },
+        {
+          "texture": "Things/Pawn/Wounds/WoundB",
+          "color": "0.23,0.20,0.17"
+        },
+        {
+          "texture": "Things/Pawn/Wounds/WoundC",
+          "color": "0.23,0.20,0.17"
+        }
+      ],
+      "_meta": {
+        "defType": "FleshTypeDef",
+        "sourceFile": "Defs/Misc/FleshTypeDefs/FleshType.xml"
+      }
+    },
+    "Mechanoid": {
+      "defName": "Mechanoid",
+      "corpseCategory": "CorpsesMechanoid",
+      "damageEffecter": "Damage_HitMechanoid",
+      "isOrganic": false,
+      "genericWounds": [
+        {
+          "texture": "Things/Pawn/Wounds/WoundMechA"
+        },
+        {
+          "texture": "Things/Pawn/Wounds/WoundMechB"
+        },
+        {
+          "texture": "Things/Pawn/Wounds/WoundMechC"
+        }
+      ],
+      "_meta": {
+        "defType": "FleshTypeDef",
+        "sourceFile": "Defs/Misc/FleshTypeDefs/FleshType.xml"
+      }
+    },
+    "Normal": {
+      "defName": "Normal",
+      "corpseCategory": "CorpsesAnimal",
+      "damageEffecter": "Damage_HitFlesh",
+      "isOrganic": true,
+      "genericWounds": [
+        {
+          "texture": "Things/Pawn/Wounds/WoundFleshA"
+        },
+        {
+          "texture": "Things/Pawn/Wounds/WoundFleshB"
+        },
+        {
+          "texture": "Things/Pawn/Wounds/WoundFleshC"
+        }
+      ],
+      "bandagedWounds": [
+        {
+          "texture": "Things/Pawn/Wounds/BandagedA"
+        },
+        {
+          "texture": "Things/Pawn/Wounds/BandagedB"
+        },
+        {
+          "texture": "Things/Pawn/Wounds/BandagedC"
+        }
+      ],
+      "hediffWounds": [
+        {
+          "hediff": "MissingBodyPart",
+          "wounds": [
+            {
+              "textureSouth": "Things/Pawn/Wounds/MissingEye_Scar_south",
+              "textureNorth": "Things/Pawn/Wounds/MissingEye_Scar_south",
+              "textureEast": "Things/Pawn/Wounds/MissingEye_Scar_east",
+              "textureWest": "Things/Pawn/Wounds/MissingEye_Scar_east",
+              "flipWest": true,
+              "onlyOnPart": "Eye",
+              "flipOnWoundAnchorTag": "LeftEye",
+              "flipOnRotation": "South",
+              "tintWithSkinColor": true,
+              "missingBodyPartFresh": false,
+              "scale": 0.7,
+              "drawOffsetSouth": [
+                0,
+                -0.001,
+                -0.24
+              ],
+              "drawOffsetEastWest": [
+                0,
+                -0.001,
+                -0.24
+              ]
+            },
+            {
+              "textureSouth": "Things/Pawn/Wounds/MissingEye_Fresh",
+              "textureNorth": "Things/Pawn/Wounds/MissingEye_Fresh",
+              "textureEast": "Things/Pawn/Wounds/MissingEye_Fresh",
+              "textureWest": "Things/Pawn/Wounds/MissingEye_Fresh",
+              "flipWest": true,
+              "onlyOnPart": "Eye",
+              "flipOnWoundAnchorTag": "LeftEye",
+              "flipOnRotation": "South",
+              "missingBodyPartFresh": true,
+              "scale": 0.7,
+              "drawOffsetSouth": [
+                0,
+                -0.001,
+                -0.24
+              ],
+              "drawOffsetEastWest": [
+                0,
+                -0.001,
+                -0.24
+              ]
+            }
+          ]
+        }
+      ],
+      "_meta": {
+        "defType": "FleshTypeDef",
+        "sourceFile": "Defs/Misc/FleshTypeDefs/FleshType.xml"
+      }
+    }
+  }
+}

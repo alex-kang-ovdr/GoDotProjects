@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "def_type": "PawnColumnDef",
+  "count": 39,
+  "defs": {
+    "Age": {
+      "defName": "Age",
+      "label": "age",
+      "workerClass": "PawnColumnWorker_Age",
+      "sortable": true,
+      "width": 30,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "AllowedArea": {
+      "defName": "AllowedArea",
+      "label": "allowed area",
+      "workerClass": "PawnColumnWorker_AllowedArea",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml",
+        "name": "AllowedArea"
+      }
+    },
+    "AllowedAreaWide": {
+      "defName": "AllowedAreaWide",
+      "label": "allowed area",
+      "workerClass": "PawnColumnWorker_AllowedAreaWide",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "Bond": {
+      "defName": "Bond",
+      "headerTip": "Bond",
+      "workerClass": "PawnColumnWorker_Bond",
+      "headerIcon": "UI/Icons/Animal/Bond",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Icon.xml"
+      }
+    },
+    "Carry": {
+      "defName": "Carry",
+      "label": "carry",
+      "workerClass": "PawnColumnWorker_Carry",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "CopyPasteTimetable": {
+      "defName": "CopyPasteTimetable",
+      "workerClass": "PawnColumnWorker_CopyPasteTimetable",
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_CopyPaste.xml"
+      }
+    },
+    "CopyPasteWorkPriorities": {
+      "defName": "CopyPasteWorkPriorities",
+      "workerClass": "PawnColumnWorker_CopyPasteWorkPriorities",
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_CopyPaste.xml"
+      }
+    },
+    "DrugPolicy": {
+      "defName": "DrugPolicy",
+      "label": "drug policy",
+      "workerClass": "PawnColumnWorker_DrugPolicy",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "Faction": {
+      "defName": "Faction",
+      "workerClass": "PawnColumnWorker_Faction",
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Icon.xml"
+      }
+    },
+    "FollowDrafted": {
+      "defName": "FollowDrafted",
+      "workerClass": "PawnColumnWorker_FollowDrafted",
+      "sortable": true,
+      "headerIcon": "UI/Icons/Animal/FollowDrafted",
+      "headerTip": "Follow master while the master is drafted.",
+      "paintable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Checkbox.xml"
+      }
+    },
+    "FollowFieldwork": {
+      "defName": "FollowFieldwork",
+      "workerClass": "PawnColumnWorker_FollowFieldwork",
+      "sortable": true,
+      "headerIcon": "UI/Icons/Animal/FollowFieldwork",
+      "headerTip": "Follow master while the master is doing field work (hunting or taming animals).",
+      "paintable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Checkbox.xml"
+      }
+    },
+    "FoodRestriction": {
+      "defName": "FoodRestriction",
+      "label": "food policy",
+      "workerClass": "PawnColumnWorker_FoodRestriction",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "Gap": {
+      "defName": "Gap",
+      "workerClass": "PawnColumnWorker_Gap",
+      "gap": 17,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Layout.xml"
+      }
+    },
+    "GapSmall": {
+      "defName": "GapSmall",
+      "workerClass": "PawnColumnWorker_Gap",
+      "gap": 10,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Layout.xml"
+      }
+    },
+    "GapTiny": {
+      "defName": "GapTiny",
+      "workerClass": "PawnColumnWorker_Gap",
+      "gap": 4,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Layout.xml"
+      }
+    },
+    "GapWide": {
+      "defName": "GapWide",
+      "workerClass": "PawnColumnWorker_Gap",
+      "gap": 26,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Layout.xml"
+      }
+    },
+    "Gender": {
+      "defName": "Gender",
+      "workerClass": "PawnColumnWorker_Gender",
+      "sortable": true,
+      "headerIcon": "UI/Icons/Gender/Genders",
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Icon.xml"
+      }
+    },
+    "HostilityResponse": {
+      "defName": "HostilityResponse",
+      "headerIcon": "UI/Icons/PawnHostility",
+      "workerClass": "PawnColumnWorker_HostilityResponse",
+      "headerTip": "Hostility response",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "Hunt": {
+      "defName": "Hunt",
+      "workerClass": "PawnColumnWorker_Hunt",
+      "sortable": true,
+      "headerIcon": "UI/Icons/Animal/Hunt",
+      "headerTip": "Mark animals to be hunted by your hunters.\\n\\nOnly hunters with suitable ranged weapons will hunt.",
+      "paintable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Checkbox.xml"
+      }
+    },
+    "Info": {
+      "defName": "Info",
+      "workerClass": "PawnColumnWorker_Info",
+      "headerTip": "Info",
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Icon.xml"
+      }
+    },
+    "Label": {
+      "defName": "Label",
+      "label": "name",
+      "workerClass": "PawnColumnWorker_Label",
+      "widthPriority": 100,
+      "headerTip": "Name",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml",
+        "name": "Label"
+      }
+    },
+    "LabelShortWithIcon": {
+      "defName": "LabelShortWithIcon",
+      "label": "name",
+      "workerClass": "PawnColumnWorker_Label",
+      "widthPriority": 100,
+      "headerTip": "Name",
+      "sortable": true,
+      "showIcon": true,
+      "useLabelShort": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml",
+        "parentChain": [
+          "Label",
+          "LabelWithIcon"
+        ]
+      }
+    },
+    "LabelWithIcon": {
+      "defName": "LabelWithIcon",
+      "label": "name",
+      "workerClass": "PawnColumnWorker_Label",
+      "widthPriority": 100,
+      "headerTip": "Name",
+      "sortable": true,
+      "showIcon": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml",
+        "name": "LabelWithIcon",
+        "parentChain": [
+          "Label"
+        ]
+      }
+    },
+    "LifeStage": {
+      "defName": "LifeStage",
+      "workerClass": "PawnColumnWorker_LifeStage",
+      "label": "Life stage",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Icon.xml"
+      }
+    },
+    "ManhunterOnDamageChance": {
+      "defName": "ManhunterOnDamageChance",
+      "workerClass": "PawnColumnWorker_ManhunterOnDamageChance",
+      "headerIcon": "World/WorldObjects/Expanding/Sites/Manhunters",
+      "headerTip": "The chance this creature will attack when harmed.\\n\\nThis chance increases up to three times if the attacker is closer.\\n\\nThis chance is applied each time damage is taken. This means that slower-firing, higher-damage weapons are less likely to trigger it while hunting.",
+      "width": 45,
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Text.xml"
+      }
+    },
+    "ManhunterOnTameFailChance": {
+      "defName": "ManhunterOnTameFailChance",
+      "workerClass": "PawnColumnWorker_ManhunterOnTameFailChance",
+      "headerIcon": "World/WorldObjects/Expanding/Sites/Manhunters",
+      "headerTip": "The chance that this creature will attack when a tamer tries to tame it and fails.",
+      "width": 45,
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Text.xml"
+      }
+    },
+    "Master": {
+      "defName": "Master",
+      "label": "master",
+      "workerClass": "PawnColumnWorker_Master",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "MedicalCare": {
+      "defName": "MedicalCare",
+      "headerIcon": "UI/Icons/ThingCategories/Medicine",
+      "workerClass": "PawnColumnWorker_MedicalCare",
+      "headerTip": "Medical care",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "MentalState": {
+      "defName": "MentalState",
+      "workerClass": "PawnColumnWorker_MentalState",
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Icon.xml"
+      }
+    },
+    "Outfit": {
+      "defName": "Outfit",
+      "label": "apparel policy",
+      "workerClass": "PawnColumnWorker_Outfit",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "Predator": {
+      "defName": "Predator",
+      "workerClass": "PawnColumnWorker_Predator",
+      "headerIcon": "UI/Icons/Animal/Predator",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Icon.xml"
+      }
+    },
+    "Pregnant": {
+      "defName": "Pregnant",
+      "workerClass": "PawnColumnWorker_Pregnant",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Icon.xml"
+      }
+    },
+    "Reading": {
+      "defName": "Reading",
+      "label": "reading policy",
+      "workerClass": "PawnColumnWorker_Reading",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    },
+    "ReleaseAnimalToWild": {
+      "defName": "ReleaseAnimalToWild",
+      "headerTip": "Release to wild",
+      "headerIcon": "UI/Designators/ReleaseToTheWild",
+      "workerClass": "PawnColumnWorker_ReleaseAnimalToWild",
+      "sortable": true,
+      "paintable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Checkbox.xml"
+      }
+    },
+    "RemainingSpace": {
+      "defName": "RemainingSpace",
+      "workerClass": "PawnColumnWorker_RemainingSpace",
+      "widthPriority": -1000,
+      "ignoreWhenCalculatingOptimalTableSize": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Layout.xml"
+      }
+    },
+    "Slaughter": {
+      "defName": "Slaughter",
+      "workerClass": "PawnColumnWorker_Slaughter",
+      "sortable": true,
+      "headerIcon": "UI/Icons/Animal/Slaughter",
+      "headerTip": "Slaughter",
+      "paintable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Checkbox.xml"
+      }
+    },
+    "Sterile": {
+      "defName": "Sterile",
+      "workerClass": "PawnColumnWorker_Sterilize",
+      "headerIcon": "UI/Icons/Animal/Sterile",
+      "headerTip": "Sterilize",
+      "sortable": true,
+      "paintable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Checkbox.xml"
+      }
+    },
+    "Tame": {
+      "defName": "Tame",
+      "workerClass": "PawnColumnWorker_Tame",
+      "sortable": true,
+      "headerIcon": "UI/Icons/Animal/Tame",
+      "headerTip": "Tame a wild animal.",
+      "paintable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Checkbox.xml"
+      }
+    },
+    "Timetable": {
+      "defName": "Timetable",
+      "workerClass": "PawnColumnWorker_Timetable",
+      "sortable": true,
+      "_meta": {
+        "defType": "PawnColumnDef",
+        "sourceFile": "Defs/Misc/PawnColumnDefs/PawnColumns_Misc.xml"
+      }
+    }
+  }
+}

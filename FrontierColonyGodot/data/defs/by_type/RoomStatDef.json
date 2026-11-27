@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "def_type": "RoomStatDef",
+  "count": 11,
+  "defs": {
+    "Beauty": {
+      "defName": "Beauty",
+      "label": "beauty",
+      "workerClass": "RoomStatWorker_Beauty",
+      "updatePriority": 2,
+      "roomlessScore": 0,
+      "scoreStages": [
+        {
+          "label": "hideous"
+        },
+        {
+          "minScore": -3.5,
+          "label": "ugly"
+        },
+        {
+          "minScore": 0.0,
+          "label": "neutral"
+        },
+        {
+          "minScore": 2.4,
+          "label": "pretty"
+        },
+        {
+          "minScore": 5.0,
+          "label": "beautiful"
+        },
+        {
+          "minScore": 15.0,
+          "label": "very beautiful"
+        },
+        {
+          "minScore": 50.0,
+          "label": "extremely beautiful"
+        },
+        {
+          "minScore": 100.0,
+          "label": "unbelievably beautiful"
+        }
+      ],
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "Cleanliness": {
+      "defName": "Cleanliness",
+      "label": "cleanliness",
+      "workerClass": "RoomStatWorker_Cleanliness",
+      "updatePriority": 2,
+      "roomlessScore": 0,
+      "scoreStages": [
+        {
+          "label": "very dirty"
+        },
+        {
+          "minScore": -1.1,
+          "label": "dirty"
+        },
+        {
+          "minScore": -0.4,
+          "label": "slightly dirty"
+        },
+        {
+          "minScore": -0.05,
+          "label": "clean"
+        },
+        {
+          "minScore": 0.4,
+          "label": "sterile"
+        }
+      ],
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "FoodPoisonChance": {
+      "defName": "FoodPoisonChance",
+      "label": "food poison chance",
+      "workerClass": "RoomStatWorker_FromStatByCurve",
+      "updatePriority": 0,
+      "isHidden": true,
+      "roomlessScore": 0.02,
+      "inputStat": "Cleanliness",
+      "curve": {
+        "points": [
+          [
+            -5,
+            0.05
+          ],
+          [
+            -3.5,
+            0.025
+          ],
+          [
+            -2,
+            0
+          ]
+        ]
+      },
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "GraveVisitingJoyGainFactor": {
+      "defName": "GraveVisitingJoyGainFactor",
+      "label": "grave visiting recreation factor",
+      "workerClass": "RoomStatWorker_FromStatByCurve",
+      "updatePriority": 0,
+      "isHidden": true,
+      "roomlessScore": 1,
+      "inputStat": "Impressiveness",
+      "curve": {
+        "points": [
+          [
+            -150,
+            1.0
+          ],
+          [
+            0,
+            1.0
+          ],
+          [
+            150,
+            1.4
+          ]
+        ]
+      },
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "Impressiveness": {
+      "defName": "Impressiveness",
+      "label": "impressiveness",
+      "workerClass": "RoomStatWorker_Impressiveness",
+      "updatePriority": 1,
+      "displayRounded": true,
+      "roomlessScore": 0,
+      "scoreStages": [
+        {
+          "label": "awful"
+        },
+        {
+          "minScore": 20,
+          "label": "dull"
+        },
+        {
+          "minScore": 30,
+          "label": "mediocre"
+        },
+        {
+          "minScore": 40,
+          "label": "decent"
+        },
+        {
+          "minScore": 50,
+          "label": "slightly impressive"
+        },
+        {
+          "minScore": 65,
+          "label": "somewhat impressive"
+        },
+        {
+          "minScore": 85,
+          "label": "very impressive"
+        },
+        {
+          "minScore": 120,
+          "label": "extremely impressive"
+        },
+        {
+          "minScore": 170,
+          "label": "unbelievably impressive"
+        },
+        {
+          "minScore": 240,
+          "label": "wondrously impressive"
+        }
+      ],
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "InfectionChanceFactor": {
+      "defName": "InfectionChanceFactor",
+      "label": "infection chance factor",
+      "workerClass": "RoomStatWorker_FromStatByCurve",
+      "updatePriority": 0,
+      "isHidden": true,
+      "roomlessScore": 1.0,
+      "inputStat": "Cleanliness",
+      "curve": {
+        "points": [
+          [
+            -5,
+            1.0
+          ],
+          [
+            0,
+            0.5
+          ],
+          [
+            1,
+            0.2
+          ]
+        ]
+      },
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "ReadingBonus": {
+      "defName": "ReadingBonus",
+      "label": "reading bonus",
+      "workerClass": "RoomStatWorker_ReadingBonus",
+      "roomlessScore": 1,
+      "updatePriority": 0,
+      "isHidden": true,
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "ResearchSpeedFactor": {
+      "defName": "ResearchSpeedFactor",
+      "label": "research speed factor",
+      "workerClass": "RoomStatWorker_FromStatByCurve",
+      "updatePriority": 0,
+      "isHidden": true,
+      "roomlessScore": 0.75,
+      "inputStat": "Cleanliness",
+      "curve": {
+        "points": [
+          [
+            -5.0,
+            0.75
+          ],
+          [
+            -2.5,
+            0.85
+          ],
+          [
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.15
+          ]
+        ]
+      },
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "Space": {
+      "defName": "Space",
+      "label": "space",
+      "workerClass": "RoomStatWorker_Space",
+      "updatePriority": 2,
+      "displayRounded": true,
+      "roomlessScore": 350,
+      "scoreStages": [
+        {
+          "label": "cramped"
+        },
+        {
+          "minScore": 12.5,
+          "label": "rather tight"
+        },
+        {
+          "minScore": 29,
+          "label": "average-sized"
+        },
+        {
+          "minScore": 55,
+          "label": "somewhat spacious"
+        },
+        {
+          "minScore": 70,
+          "label": "quite spacious"
+        },
+        {
+          "minScore": 130,
+          "label": "very spacious"
+        },
+        {
+          "minScore": 349.5,
+          "label": "extremely spacious"
+        }
+      ],
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "SurgerySuccessChanceCleanlinessFactor": {
+      "defName": "SurgerySuccessChanceCleanlinessFactor",
+      "label": "surgery success chance cleanliness factor",
+      "workerClass": "RoomStatWorker_FromStatByCurve",
+      "updatePriority": 0,
+      "isHidden": true,
+      "roomlessScore": 0.6,
+      "inputStat": "Cleanliness",
+      "curve": {
+        "points": [
+          [
+            -5,
+            0.6
+          ],
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.1
+          ],
+          [
+            5,
+            1.15
+          ]
+        ]
+      },
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    },
+    "Wealth": {
+      "defName": "Wealth",
+      "label": "wealth",
+      "workerClass": "RoomStatWorker_Wealth",
+      "updatePriority": 2,
+      "displayRounded": true,
+      "roomlessScore": 0,
+      "scoreStages": [
+        {
+          "label": "impoverished"
+        },
+        {
+          "minScore": 500,
+          "label": "somewhat poor"
+        },
+        {
+          "minScore": 700,
+          "label": "mediocre"
+        },
+        {
+          "minScore": 2000,
+          "label": "somewhat rich"
+        },
+        {
+          "minScore": 4000,
+          "label": "rich"
+        },
+        {
+          "minScore": 10000,
+          "label": "luxurious"
+        },
+        {
+          "minScore": 40000,
+          "label": "very luxurious"
+        },
+        {
+          "minScore": 100000,
+          "label": "extremely luxurious"
+        },
+        {
+          "minScore": 1000000,
+          "label": "unbelievably luxurious"
+        }
+      ],
+      "_meta": {
+        "defType": "RoomStatDef",
+        "sourceFile": "Defs/Rooms/RoomStats.xml"
+      }
+    }
+  }
+}

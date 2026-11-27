@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "def_type": "OrderedTakeGroupDef",
+  "count": 2,
+  "defs": {
+    "Drug": {
+      "defName": "Drug",
+      "label": "drug",
+      "_meta": {
+        "defType": "OrderedTakeGroupDef",
+        "sourceFile": "Defs/Misc/OrderedTakeGroupDefs/OrderedTakeGroupDefs.xml"
+      }
+    },
+    "Medicine": {
+      "defName": "Medicine",
+      "label": "medicine",
+      "_meta": {
+        "defType": "OrderedTakeGroupDef",
+        "sourceFile": "Defs/Misc/OrderedTakeGroupDefs/OrderedTakeGroupDefs.xml"
+      }
+    }
+  }
+}

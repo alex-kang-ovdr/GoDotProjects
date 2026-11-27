@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "def_type": "PrisonerInteractionModeDef",
+  "count": 5,
+  "defs": {
+    "AttemptRecruit": {
+      "defName": "AttemptRecruit",
+      "label": "recruit",
+      "listOrder": 10,
+      "allowOnWildMan": false,
+      "description": "Wardens will attempt to recruit the prisoner. If the prisoner still has resistance, wardens will speak to them to reduce it.",
+      "hideIfNotRecruitable": true,
+      "_meta": {
+        "defType": "PrisonerInteractionModeDef",
+        "sourceFile": "Defs/Misc/PrisonerInteractionModeDefs/PrisonerInteractionMode.xml"
+      }
+    },
+    "Execution": {
+      "defName": "Execution",
+      "label": "execute",
+      "listOrder": 40,
+      "description": "A warden will execute the prisoner on the spot by cutting. This can affect the mood of other prisoners and colonists.",
+      "mustBeAwake": false,
+      "_meta": {
+        "defType": "PrisonerInteractionModeDef",
+        "sourceFile": "Defs/Misc/PrisonerInteractionModeDefs/PrisonerInteractionMode.xml"
+      }
+    },
+    "MaintainOnly": {
+      "defName": "MaintainOnly",
+      "label": "maintain only",
+      "listOrder": 0,
+      "description": "Just feed the prisoner and provide for their basic needs, without attempting any other interaction.",
+      "_meta": {
+        "defType": "PrisonerInteractionModeDef",
+        "sourceFile": "Defs/Misc/PrisonerInteractionModeDefs/PrisonerInteractionMode.xml"
+      }
+    },
+    "ReduceResistance": {
+      "defName": "ReduceResistance",
+      "label": "reduce resistance only",
+      "isChildInteraction": true,
+      "listOrder": 11,
+      "allowOnWildMan": false,
+      "description": "If the prisoner still has resistance, wardens will speak to them to reduce it. No recruit attempts will be made.",
+      "hideIfNotRecruitable": true,
+      "_meta": {
+        "defType": "PrisonerInteractionModeDef",
+        "sourceFile": "Defs/Misc/PrisonerInteractionModeDefs/PrisonerInteractionMode.xml"
+      }
+    },
+    "Release": {
+      "defName": "Release",
+      "label": "release",
+      "listOrder": 35,
+      "description": "A warden will release the prisoner.",
+      "_meta": {
+        "defType": "PrisonerInteractionModeDef",
+        "sourceFile": "Defs/Misc/PrisonerInteractionModeDefs/PrisonerInteractionMode.xml"
+      }
+    }
+  }
+}

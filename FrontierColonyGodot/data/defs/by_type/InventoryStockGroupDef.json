@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "def_type": "InventoryStockGroupDef",
+  "count": 1,
+  "defs": {
+    "Medicine": {
+      "defName": "Medicine",
+      "thingDefs": [
+        "MedicineHerbal",
+        "MedicineIndustrial",
+        "MedicineUltratech"
+      ],
+      "defaultThingDef": "MedicineIndustrial",
+      "_meta": {
+        "defType": "InventoryStockGroupDef",
+        "sourceFile": "Defs/Misc/InventoryStockGroupDefs/InventoryStockGroups.xml"
+      }
+    }
+  }
+}

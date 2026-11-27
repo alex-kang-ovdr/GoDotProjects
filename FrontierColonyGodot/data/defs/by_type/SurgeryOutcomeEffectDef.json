@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "def_type": "SurgeryOutcomeEffectDef",
+  "count": 2,
+  "defs": {
+    "SurgeryOutcomeBase": {
+      "defName": "SurgeryOutcomeBase",
+      "outcomes": [
+        {
+          "_class": "SurgeryOutcomeSuccess"
+        },
+        {
+          "_class": "SurgeryOutcome_Death",
+          "failure": true,
+          "applyEffectsToPart": true,
+          "letterLabel": "Surgery failed on {PATIENT_labelShort}",
+          "letterText": "{SURGEON_labelShort} has committed a fatal error while operating on {PATIENT_labelShort} because of the special challenges of: {RECIPE_label}."
+        },
+        {
+          "_class": "SurgeryOutcome_Failure",
+          "chance": 0.45,
+          "failure": true,
+          "totalDamage": 65,
+          "applyEffectsToPart": true,
+          "letterLabel": "Surgery failed on {PATIENT_labelShort}",
+          "letterText": "{SURGEON_labelShort} has failed catastrophically while operating on {PATIENT_labelShort} ({RECIPE_label})."
+        },
+        {
+          "_class": "SurgeryOutcome_Failure",
+          "chance": 0.05,
+          "failure": true,
+          "totalDamage": 65,
+          "applyEffectsToPart": false,
+          "letterLabel": "Surgery failed on {PATIENT_labelShort}",
+          "letterText": "{SURGEON_labelShort} has failed in a ridiculous way while operating on {PATIENT_labelShort} ({RECIPE_label})."
+        },
+        {
+          "_class": "SurgeryOutcome_FailureWithHediff",
+          "chance": 0.03,
+          "applyToRecipes": null,
+          "failure": true,
+          "totalDamage": 10,
+          "applyEffectsToPart": true,
+          "letterLabel": "Surgery failed on {PATIENT_labelShort}: Sterilized",
+          "letterText": "{SURGEON_labelShort} has failed while operating on {PATIENT_labelShort} ({RECIPE_label}), leaving {PATIENT_objective} sterile."
+        },
+        {
+          "_class": "SurgeryOutcome_FailureWithHediff",
+          "chance": 0.05,
+          "applyToRecipes": null,
+          "failure": true,
+          "totalDamage": 10,
+          "applyEffectsToPart": true,
+          "letterLabel": "Surgery failed on {PATIENT_labelShort}: Sterilized",
+          "letterText": "{SURGEON_labelShort} has failed while operating on {PATIENT_labelShort} ({RECIPE_label}), leaving {PATIENT_objective} sterile."
+        },
+        {
+          "_class": "SurgeryOutcome_Failure",
+          "failure": true,
+          "chance": 1,
+          "totalDamage": 20,
+          "applyEffectsToPart": true,
+          "letterLabel": "Surgery failed on {PATIENT_labelShort}",
+          "letterText": "{SURGEON_labelShort} has failed in a minor way while operating on {PATIENT_labelShort} ({RECIPE_label})."
+        }
+      ],
+      "comps": [
+        {
+          "_class": "SurgeryOutcomeComp_SurgeonSuccessChance"
+        },
+        {
+          "_class": "SurgeryOutcomeComp_BedAndRoomQuality"
+        },
+        {
+          "_class": "SurgeryOutcomeComp_MedicineQuality",
+          "curve": {
+            "points": [
+              [
+                0,
+                0.7
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1.3
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "SurgeryOutcomeComp_RecipeSuccessChance"
+        },
+        {
+          "_class": "SurgeryOutcomeComp_Inspired",
+          "inspirationDef": "Inspired_Surgery",
+          "factor": 2
+        },
+        {
+          "_class": "SurgeryOutcomeComp_ClampToRange",
+          "range": {
+            "min": 0,
+            "max": 0.98
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "SurgeryOutcomeEffectDef",
+        "sourceFile": "Defs/RecipeDefs/SurgeryOutcomeEffectDefs.xml",
+        "name": "SurgeryOutcomeBase"
+      }
+    },
+    "SurgeryOutcomeMinorFailure": {
+      "defName": "SurgeryOutcomeMinorFailure",
+      "outcomes": [
+        {
+          "_class": "SurgeryOutcomeSuccess"
+        },
+        {
+          "_class": "SurgeryOutcome_Failure",
+          "failure": true,
+          "totalDamage": 20,
+          "applyEffectsToPart": true,
+          "letterLabel": "Surgery failed on {PATIENT_labelShort}",
+          "letterText": "{SURGEON_labelShort} has failed in a minor way while operating on {PATIENT_labelShort} ({RECIPE_label})."
+        }
+      ],
+      "comps": [
+        {
+          "_class": "SurgeryOutcomeComp_SurgeonSuccessChance"
+        },
+        {
+          "_class": "SurgeryOutcomeComp_BedAndRoomQuality"
+        },
+        {
+          "_class": "SurgeryOutcomeComp_MedicineQuality",
+          "curve": {
+            "points": [
+              [
+                0,
+                0.7
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1.3
+              ]
+            ]
+          }
+        },
+        {
+          "_class": "SurgeryOutcomeComp_RecipeSuccessChance"
+        },
+        {
+          "_class": "SurgeryOutcomeComp_Inspired",
+          "inspirationDef": "Inspired_Surgery",
+          "factor": 2
+        },
+        {
+          "_class": "SurgeryOutcomeComp_ClampToRange",
+          "range": {
+            "min": 0,
+            "max": 0.98
+          }
+        }
+      ],
+      "_meta": {
+        "defType": "SurgeryOutcomeEffectDef",
+        "sourceFile": "Defs/RecipeDefs/SurgeryOutcomeEffectDefs.xml",
+        "parentChain": [
+          "SurgeryOutcomeBase"
+        ]
+      }
+    }
+  }
+}

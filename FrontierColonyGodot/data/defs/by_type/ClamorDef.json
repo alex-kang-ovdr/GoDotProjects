@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "def_type": "ClamorDef",
+  "count": 5,
+  "defs": {
+    "Ability": {
+      "defName": "Ability",
+      "_meta": {
+        "defType": "ClamorDef",
+        "sourceFile": "Defs/Misc/ClamorDefs/ClamorDefs.xml"
+      }
+    },
+    "Construction": {
+      "defName": "Construction",
+      "_meta": {
+        "defType": "ClamorDef",
+        "sourceFile": "Defs/Misc/ClamorDefs/ClamorDefs.xml"
+      }
+    },
+    "Harm": {
+      "defName": "Harm",
+      "_meta": {
+        "defType": "ClamorDef",
+        "sourceFile": "Defs/Misc/ClamorDefs/ClamorDefs.xml"
+      }
+    },
+    "Impact": {
+      "defName": "Impact",
+      "_meta": {
+        "defType": "ClamorDef",
+        "sourceFile": "Defs/Misc/ClamorDefs/ClamorDefs.xml"
+      }
+    },
+    "Movement": {
+      "defName": "Movement",
+      "_meta": {
+        "defType": "ClamorDef",
+        "sourceFile": "Defs/Misc/ClamorDefs/ClamorDefs.xml"
+      }
+    }
+  }
+}

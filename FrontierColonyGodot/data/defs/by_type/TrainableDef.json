@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "def_type": "TrainableDef",
+  "count": 5,
+  "defs": {
+    "Haul": {
+      "defName": "Haul",
+      "label": "haul",
+      "description": "The animal will randomly haul items from time to time (though it can't be directed to haul specific items).",
+      "icon": "UI/Icons/Trainables/Haul",
+      "listPriority": 400,
+      "difficulty": 300,
+      "requiredTrainability": "Advanced",
+      "steps": 7,
+      "prerequisites": [
+        "Obedience"
+      ],
+      "minBodySize": 0.4,
+      "defaultTrainable": true,
+      "tags": [
+        "Work"
+      ],
+      "_meta": {
+        "defType": "TrainableDef",
+        "sourceFile": "Defs/TrainableDefs/Trainables.xml"
+      }
+    },
+    "Obedience": {
+      "defName": "Obedience",
+      "label": "guard",
+      "description": "The animal can be assigned a master whom it will follow and defend.",
+      "icon": "UI/Icons/Trainables/Obedience",
+      "listPriority": 1000,
+      "difficulty": 100,
+      "requiredTrainability": "Intermediate",
+      "steps": 3,
+      "prerequisites": [
+        "Tameness"
+      ],
+      "defaultTrainable": true,
+      "tags": [
+        "Basic"
+      ],
+      "_meta": {
+        "defType": "TrainableDef",
+        "sourceFile": "Defs/TrainableDefs/Trainables.xml"
+      }
+    },
+    "Release": {
+      "defName": "Release",
+      "label": "attack",
+      "description": "The animal can be released to attack distant targets instead of just guarding its master.",
+      "icon": "UI/Icons/Trainables/Release",
+      "listPriority": 800,
+      "difficulty": 100,
+      "requiredTrainability": "Intermediate",
+      "steps": 2,
+      "prerequisites": [
+        "Obedience"
+      ],
+      "defaultTrainable": true,
+      "tags": [
+        "Combat"
+      ],
+      "_meta": {
+        "defType": "TrainableDef",
+        "sourceFile": "Defs/TrainableDefs/Trainables.xml"
+      }
+    },
+    "Rescue": {
+      "defName": "Rescue",
+      "label": "rescue",
+      "description": "The animal will rescue wounded allies and drag them to safety.",
+      "icon": "UI/Icons/Trainables/Rescue",
+      "listPriority": 600,
+      "difficulty": 200,
+      "requiredTrainability": "Advanced",
+      "steps": 2,
+      "prerequisites": [
+        "Obedience"
+      ],
+      "minBodySize": 0.65,
+      "defaultTrainable": true,
+      "tags": [
+        "Combat",
+        "Help"
+      ],
+      "_meta": {
+        "defType": "TrainableDef",
+        "sourceFile": "Defs/TrainableDefs/Trainables.xml"
+      }
+    },
+    "Tameness": {
+      "defName": "Tameness",
+      "label": "tameness",
+      "description": "The animal can learn to consider itself a member of your colony.",
+      "icon": "UI/Icons/Trainables/Tameness",
+      "listPriority": 2000,
+      "difficulty": 100,
+      "requiredTrainability": "None",
+      "steps": 5,
+      "defaultTrainable": true,
+      "_meta": {
+        "defType": "TrainableDef",
+        "sourceFile": "Defs/TrainableDefs/Trainables.xml"
+      }
+    }
+  }
+}

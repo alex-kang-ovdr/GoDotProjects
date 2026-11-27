@@ -1,0 +1,3194 @@
+{
+  "schema_version": 1,
+  "catalog": "apparel",
+  "count": 35,
+  "items": {
+    "Apparel_AdvancedHelmet": {
+      "defName": "Apparel_AdvancedHelmet",
+      "label": "flak helmet",
+      "description": "A lightweight combat helmet with a complex design, reinforced with plasteel. Not effective against blunt weapons.",
+      "techLevel": "Industrial",
+      "thingCategories": [
+        "ArmorHeadgear"
+      ],
+      "costList": {
+        "ComponentIndustrial": 2,
+        "Plasteel": 10
+      },
+      "costStuffCount": 40,
+      "stuffCategories": [
+        "Metallic"
+      ],
+      "statBases": {
+        "MaxHitPoints": 120,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 8000,
+        "Mass": 1.2,
+        "StuffEffectMultiplierArmor": 0.7,
+        "StuffEffectMultiplierInsulation_Cold": 0.15,
+        "StuffEffectMultiplierInsulation_Heat": 0,
+        "EquipDelay": 1.5
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "UpperHead"
+      ],
+      "tags": [
+        "IndustrialMilitaryAdvanced"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "countsAsClothingForNudity": false,
+        "bodyPartGroups": [
+          "UpperHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/AdvancedHelmet/AdvancedHelmet",
+        "layers": [
+          "Overhead"
+        ],
+        "tags": [
+          "IndustrialMilitaryAdvanced"
+        ],
+        "defaultOutfitTags": [
+          "Soldier"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedMetallicTechArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "FlakArmor",
+        "skillRequirements": {
+          "Crafting": 5
+        },
+        "displayPriority": 205
+      }
+    },
+    "Apparel_ArmorHelmetRecon": {
+      "defName": "Apparel_ArmorHelmetRecon",
+      "label": "recon helmet",
+      "description": "A high-tech armored helmet with a built-in status computer and a protective plasteel-weave plate.\\n\\nArmor like this is often used by imperial scout troops or glitterworld police forces.",
+      "techLevel": "Spacer",
+      "thingCategories": [
+        "ArmorHeadgear"
+      ],
+      "costList": {
+        "ComponentSpacer": 1,
+        "Plasteel": 30
+      },
+      "statBases": {
+        "MaxHitPoints": 120,
+        "Flammability": 0.4,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 15750,
+        "Mass": 1,
+        "ArmorRating_Sharp": 0.92,
+        "ArmorRating_Blunt": 0.4,
+        "ArmorRating_Heat": 0.46,
+        "Insulation_Cold": 4,
+        "Insulation_Heat": 2,
+        "EquipDelay": 2
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "FullHead"
+      ],
+      "tags": [
+        "SpacerMilitary"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "bodyPartGroups": [
+          "FullHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/ReconArmorHelmet/ReconHelmet",
+        "layers": [
+          "Overhead"
+        ],
+        "defaultOutfitTags": [
+          "Soldier",
+          "Spacefarer"
+        ],
+        "useDeflectMetalEffect": true,
+        "tags": [
+          "SpacerMilitary"
+        ],
+        "forceEyesVisibleForRotations": [
+          1,
+          2,
+          3
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "unfinishedThingDef": "UnfinishedTechArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ReconArmor",
+        "skillRequirements": {
+          "Crafting": 6
+        },
+        "displayPriority": 110
+      }
+    },
+    "Apparel_ArmorRecon": {
+      "defName": "Apparel_ArmorRecon",
+      "label": "recon armor",
+      "description": "A suit of light partially-powered armor, designed to permit quick movement. Lightweight plasteel-weave plates block attacks without compromising mobility, and neuro-memetic assistors in the lower body allow a human to wear the armor and still move easily.\\n\\nArmor like this is often used by imperial scout troops and glitterworld police forces.",
+      "techLevel": "Spacer",
+      "thingCategories": [
+        "ApparelArmor"
+      ],
+      "costList": {
+        "ComponentSpacer": 3,
+        "Plasteel": 80,
+        "Uranium": 10
+      },
+      "statBases": {
+        "MaxHitPoints": 280,
+        "Flammability": 0.4,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 45000,
+        "Mass": 9,
+        "ArmorRating_Sharp": 0.92,
+        "ArmorRating_Blunt": 0.4,
+        "ArmorRating_Heat": 0.46,
+        "Insulation_Cold": 64,
+        "Insulation_Heat": 9,
+        "EquipDelay": 11
+      },
+      "layers": [
+        "Middle",
+        "Shell"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck",
+        "Shoulders",
+        "Arms",
+        "Legs"
+      ],
+      "tags": [
+        "SpacerMilitary"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck",
+          "Shoulders",
+          "Arms",
+          "Legs"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/ReconArmor/ReconArmor",
+        "layers": [
+          "Middle",
+          "Shell"
+        ],
+        "defaultOutfitTags": [
+          "Soldier",
+          "Spacefarer"
+        ],
+        "useDeflectMetalEffect": true,
+        "soundWear": "Wear_PowerArmor",
+        "soundRemove": "Remove_PowerArmor",
+        "tags": [
+          "SpacerMilitary"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "unfinishedThingDef": "UnfinishedTechArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ReconArmor",
+        "skillRequirements": {
+          "Crafting": 6
+        },
+        "displayPriority": 115
+      }
+    },
+    "Apparel_BasicShirt": {
+      "defName": "Apparel_BasicShirt",
+      "label": "T-shirt",
+      "description": "A simple T-shirt.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "ApparelMisc"
+      ],
+      "costStuffCount": 40,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 1600,
+        "Mass": 0.25,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.22,
+        "StuffEffectMultiplierInsulation_Heat": 0.1,
+        "EquipDelay": 1.5
+      },
+      "layers": [
+        "OnSkin"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Shoulders"
+      ],
+      "tags": [
+        "IndustrialBasic"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Shoulders"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/ShirtBasic/ShirtBasic",
+        "layers": [
+          "OnSkin"
+        ],
+        "tags": [
+          "IndustrialBasic"
+        ],
+        "defaultOutfitTags": [
+          "Worker",
+          "Soldier",
+          "Spacefarer"
+        ],
+        "canBeDesiredForIdeo": false
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 205
+      }
+    },
+    "Apparel_BowlerHat": {
+      "defName": "Apparel_BowlerHat",
+      "label": "bowler hat",
+      "description": "A good-looking hat which projects a slightly urban, money-loving style. Improves social impact.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "costStuffCount": 20,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 1800,
+        "Mass": 0.14,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.1,
+        "StuffEffectMultiplierInsulation_Heat": 0.4,
+        "EquipDelay": 0.8
+      },
+      "equippedStatOffsets": {
+        "SocialImpact": 0.15
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "UpperHead"
+      ],
+      "tags": [
+        "IndustrialBasic",
+        "Western"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "countsAsClothingForNudity": false,
+        "developmentalStageFilter": "Child, Adult",
+        "bodyPartGroups": [
+          "UpperHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/BowlerHat/BowlerHat",
+        "layers": [
+          "Overhead"
+        ],
+        "tags": [
+          "IndustrialBasic",
+          "Western"
+        ],
+        "defaultOutfitTags": [
+          "Worker"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 100
+      }
+    },
+    "Apparel_ClothMask": {
+      "defName": "Apparel_ClothMask",
+      "label": "face mask",
+      "description": "A piece of fabric which covers the wearer's mouth and nose with several layers of textile. It is remarkably effective in reducing the effects of environmental toxins.",
+      "techLevel": "Neolithic",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "costStuffCount": 10,
+      "stuffCategories": [
+        "Fabric"
+      ],
+      "statBases": {
+        "MaxHitPoints": 40,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 800,
+        "Mass": 0.04,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.02,
+        "StuffEffectMultiplierInsulation_Heat": 0.02,
+        "EquipDelay": 1
+      },
+      "equippedStatOffsets": {
+        "ToxicEnvironmentResistance": 0.5
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "Mouth"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "developmentalStageFilter": "Child, Adult",
+        "bodyPartGroups": [
+          "Mouth"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/ClothMask/ClothMask",
+        "renderSkipFlags": [
+          "None"
+        ],
+        "drawData": {
+          "dataNorth": {
+            "layer": -3
+          }
+        },
+        "countsAsClothingForNudity": false,
+        "layers": [
+          "Overhead"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench",
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 165
+      }
+    },
+    "Apparel_CollarShirt": {
+      "defName": "Apparel_CollarShirt",
+      "label": "button-down shirt",
+      "description": "A nice-looking collared shirt with buttons.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "ApparelMisc"
+      ],
+      "costStuffCount": 45,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 2700,
+        "Mass": 0.3,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.26,
+        "StuffEffectMultiplierInsulation_Heat": 0.1,
+        "EquipDelay": 1.5
+      },
+      "layers": [
+        "OnSkin"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck",
+        "Shoulders",
+        "Arms"
+      ],
+      "tags": [
+        "IndustrialBasic"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck",
+          "Shoulders",
+          "Arms"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/ShirtButton/ShirtButton",
+        "layers": [
+          "OnSkin"
+        ],
+        "tags": [
+          "IndustrialBasic"
+        ],
+        "defaultOutfitTags": [
+          "Worker",
+          "Soldier",
+          "Spacefarer"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 208
+      }
+    },
+    "Apparel_CowboyHat": {
+      "defName": "Apparel_CowboyHat",
+      "label": "cowboy hat",
+      "description": "Stylish yet rugged, this hat keeps the sun and rain off - and it gives anyone who wears it a bit of extra charm. It is the most important part of traditional western attire.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "costStuffCount": 25,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 1800,
+        "Mass": 0.14,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.1,
+        "StuffEffectMultiplierInsulation_Heat": 0.5,
+        "EquipDelay": 0.8
+      },
+      "equippedStatOffsets": {
+        "SocialImpact": 0.1
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "UpperHead"
+      ],
+      "tags": [
+        "IndustrialBasic",
+        "Western"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "countsAsClothingForNudity": false,
+        "developmentalStageFilter": "Child, Adult",
+        "bodyPartGroups": [
+          "UpperHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/CowboyHat/CowboyHat",
+        "layers": [
+          "Overhead"
+        ],
+        "tags": [
+          "IndustrialBasic",
+          "Western"
+        ],
+        "defaultOutfitTags": [
+          "Worker"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 100
+      }
+    },
+    "Apparel_Duster": {
+      "defName": "Apparel_Duster",
+      "label": "duster",
+      "description": "A long duster coat for blocking the sun and grit of the outdoors.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "ApparelMisc"
+      ],
+      "costStuffCount": 80,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 200,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 10000,
+        "Mass": 2,
+        "StuffEffectMultiplierArmor": 0.3,
+        "StuffEffectMultiplierInsulation_Cold": 0.6,
+        "StuffEffectMultiplierInsulation_Heat": 0.85,
+        "EquipDelay": 3
+      },
+      "layers": [
+        "Shell"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck",
+        "Shoulders",
+        "Arms",
+        "Legs"
+      ],
+      "tags": [
+        "IndustrialAdvanced"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck",
+          "Shoulders",
+          "Arms",
+          "Legs"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/Duster/Duster",
+        "layers": [
+          "Shell"
+        ],
+        "tags": [
+          "IndustrialAdvanced"
+        ],
+        "defaultOutfitTags": [
+          "Worker"
+        ],
+        "canBeDesiredForIdeo": false
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 215
+      }
+    },
+    "Apparel_FirefoampopPack": {
+      "defName": "Apparel_FirefoampopPack",
+      "label": "firefoam pop pack",
+      "description": "A utility pack made for firefighters. When triggered, a burst of fire-retardant foam is released, covering a wide circle around its wearer.",
+      "techLevel": "Industrial",
+      "thingCategories": [
+        "ApparelUtility"
+      ],
+      "costList": {
+        "ComponentIndustrial": 1,
+        "Steel": 20,
+        "Chemfuel": 30
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.4,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 3600,
+        "Mass": 3,
+        "PackRadius": 4.9,
+        "EquipDelay": 2
+      },
+      "layers": [
+        "Belt"
+      ],
+      "bodyPartGroups": [
+        "Waist"
+      ],
+      "tags": [
+        "BeltDefensePop"
+      ],
+      "apparel": {
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/FirefoamPack/FirefoamPack",
+        "wornGraphicData": {
+          "renderUtilityAsPack": true,
+          "north": {
+            "offset": [
+              0,
+              -0.15
+            ]
+          },
+          "south": {
+            "offset": [
+              0,
+              0.1
+            ],
+            "scale": [
+              1.3,
+              1
+            ]
+          },
+          "east": {
+            "offset": [
+              -0.35,
+              -0.05
+            ],
+            "thin": {
+              "offset": [
+                0.05,
+                0
+              ]
+            },
+            "hulk": {
+              "offset": [
+                -0.1,
+                0
+              ]
+            },
+            "fat": {
+              "offset": [
+                -0.15,
+                0
+              ]
+            }
+          },
+          "west": {
+            "offset": [
+              0.35,
+              -0.05
+            ],
+            "thin": {
+              "offset": [
+                -0.05,
+                0
+              ]
+            },
+            "hulk": {
+              "offset": [
+                0.1,
+                0
+              ]
+            },
+            "fat": {
+              "offset": [
+                0.15,
+                0
+              ]
+            }
+          },
+          "male": {
+            "scale": [
+              0.8,
+              0.8
+            ]
+          },
+          "female": {
+            "scale": [
+              0.75,
+              0.75
+            ]
+          },
+          "thin": {
+            "scale": [
+              0.7,
+              0.7
+            ]
+          },
+          "hulk": {
+            "scale": [
+              1.2,
+              1.2
+            ]
+          },
+          "fat": {
+            "scale": [
+              1.1,
+              1.1
+            ]
+          }
+        },
+        "countsAsClothingForNudity": false,
+        "careIfWornByCorpse": false,
+        "careIfDamaged": false,
+        "wearPerDay": 0,
+        "bodyPartGroups": [
+          "Waist"
+        ],
+        "layers": [
+          "Belt"
+        ],
+        "tags": [
+          "BeltDefensePop"
+        ]
+      },
+      "recipeMaker": {
+        "unfinishedThingDef": "UnfinishedPack",
+        "researchPrerequisite": "Firefoam",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "useIngredientsForColor": false,
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "skillRequirements": {
+          "Crafting": 3
+        },
+        "displayPriority": 320
+      }
+    },
+    "Apparel_FlakJacket": {
+      "defName": "Apparel_FlakJacket",
+      "label": "flak jacket",
+      "description": "A tough fabric jacket with armor plates sewn in. While it's not as good as solid armor, it offers effective protection against all manner of attacks while remaining quite comfortable.",
+      "techLevel": "Industrial",
+      "thingCategories": [
+        "ApparelArmor"
+      ],
+      "costList": {
+        "Cloth": 50,
+        "Steel": 70,
+        "ComponentIndustrial": 1
+      },
+      "statBases": {
+        "MaxHitPoints": 200,
+        "Flammability": 0.6,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 14000,
+        "Mass": 7,
+        "ArmorRating_Sharp": 0.55,
+        "ArmorRating_Blunt": 0.08,
+        "ArmorRating_Heat": 0.1,
+        "Insulation_Cold": 14.4,
+        "Insulation_Heat": 3,
+        "EquipDelay": 3
+      },
+      "equippedStatOffsets": {
+        "MoveSpeed": -0.12
+      },
+      "layers": [
+        "Shell"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck",
+        "Shoulders",
+        "Arms"
+      ],
+      "tags": [
+        "IndustrialAdvanced"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck",
+          "Shoulders",
+          "Arms"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/FlakJacket/FlakJacket",
+        "layers": [
+          "Shell"
+        ],
+        "tags": [
+          "IndustrialAdvanced"
+        ],
+        "defaultOutfitTags": [
+          "Soldier"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedTechArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "FlakArmor",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 225
+      }
+    },
+    "Apparel_FlakPants": {
+      "defName": "Apparel_FlakPants",
+      "label": "flak pants",
+      "description": "A pair of pants with armor plates sewn in. While it's not as good as solid armor, it offers effective protection against all manner of attacks while remaining quite comfortable.",
+      "techLevel": "Industrial",
+      "thingCategories": [
+        "ApparelArmor"
+      ],
+      "costList": {
+        "Cloth": 30,
+        "Steel": 60,
+        "ComponentIndustrial": 1
+      },
+      "statBases": {
+        "MaxHitPoints": 200,
+        "Flammability": 0.6,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 9000,
+        "Mass": 4,
+        "ArmorRating_Sharp": 0.55,
+        "ArmorRating_Blunt": 0.08,
+        "ArmorRating_Heat": 0.1,
+        "Insulation_Cold": 3.5,
+        "Insulation_Heat": 1,
+        "EquipDelay": 5
+      },
+      "equippedStatOffsets": {
+        "MoveSpeed": -0.12
+      },
+      "layers": [
+        "OnSkin",
+        "Middle"
+      ],
+      "bodyPartGroups": [
+        "Legs"
+      ],
+      "tags": [
+        "IndustrialMilitaryBasic"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Legs"
+        ],
+        "layers": [
+          "OnSkin",
+          "Middle"
+        ],
+        "tags": [
+          "IndustrialMilitaryBasic"
+        ],
+        "defaultOutfitTags": [
+          "Soldier"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedTechArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "FlakArmor",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 230
+      }
+    },
+    "Apparel_FlakVest": {
+      "defName": "Apparel_FlakVest",
+      "label": "flak vest",
+      "description": "A vest with armor plates inserted on the chest and back. While quite effective at deflecting gunshots and stabbing attacks against the chest, it does nothing to protect the limbs.",
+      "techLevel": "Industrial",
+      "thingCategories": [
+        "ApparelArmor"
+      ],
+      "costList": {
+        "Cloth": 30,
+        "Steel": 60,
+        "ComponentIndustrial": 1
+      },
+      "statBases": {
+        "MaxHitPoints": 200,
+        "Flammability": 0.6,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 9000,
+        "Mass": 4,
+        "ArmorRating_Sharp": 1.0,
+        "ArmorRating_Blunt": 0.36,
+        "ArmorRating_Heat": 0.27,
+        "Insulation_Cold": 1,
+        "EquipDelay": 5
+      },
+      "equippedStatOffsets": {
+        "MoveSpeed": -0.12
+      },
+      "layers": [
+        "Middle"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck"
+      ],
+      "tags": [
+        "IndustrialMilitaryBasic"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/FlakVest/FlakVest",
+        "layers": [
+          "Middle"
+        ],
+        "tags": [
+          "IndustrialMilitaryBasic"
+        ],
+        "defaultOutfitTags": [
+          "Soldier"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "unfinishedThingDef": "UnfinishedTechArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "FlakArmor",
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "displayPriority": 220
+      }
+    },
+    "Apparel_HatHood": {
+      "defName": "Apparel_HatHood",
+      "label": "hood",
+      "description": "A draped hood which covers the head and ears.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "costStuffCount": 50,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 6000,
+        "Mass": 0.1,
+        "EquipDelay": 0.8,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.1,
+        "StuffEffectMultiplierInsulation_Heat": 0.25
+      },
+      "equippedStatOffsets": {
+        "SocialImpact": 0.2
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "UpperHead"
+      ],
+      "tags": [
+        "BestowerHood"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "developmentalStageFilter": "Child, Adult",
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/Hood/Hood",
+        "bodyPartGroups": [
+          "UpperHead"
+        ],
+        "layers": [
+          "Overhead"
+        ],
+        "tags": [
+          "BestowerHood"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "displayPriority": 125
+      }
+    },
+    "Apparel_Jacket": {
+      "defName": "Apparel_Jacket",
+      "label": "jacket",
+      "description": "A tough jacket to stop scrapes and bruises, and to keep one warm in chilly weather.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "ApparelMisc"
+      ],
+      "costStuffCount": 70,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 160,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 7000,
+        "Mass": 1.7,
+        "StuffEffectMultiplierArmor": 0.3,
+        "StuffEffectMultiplierInsulation_Cold": 0.8,
+        "StuffEffectMultiplierInsulation_Heat": 0.3,
+        "EquipDelay": 1.5
+      },
+      "layers": [
+        "Shell"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck",
+        "Shoulders",
+        "Arms"
+      ],
+      "tags": [
+        "IndustrialAdvanced"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck",
+          "Shoulders",
+          "Arms"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/Jacket/Jacket",
+        "layers": [
+          "Shell"
+        ],
+        "tags": [
+          "IndustrialAdvanced"
+        ],
+        "defaultOutfitTags": [
+          "Worker"
+        ],
+        "canBeDesiredForIdeo": false
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 210
+      }
+    },
+    "Apparel_Pants": {
+      "defName": "Apparel_Pants",
+      "label": "pants",
+      "description": "A simple set of pants.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "ApparelMisc"
+      ],
+      "costStuffCount": 40,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 1600,
+        "Mass": 0.5,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.2,
+        "StuffEffectMultiplierInsulation_Heat": 0.08,
+        "EquipDelay": 2
+      },
+      "layers": [
+        "OnSkin"
+      ],
+      "bodyPartGroups": [
+        "Legs"
+      ],
+      "tags": [
+        "IndustrialBasic"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Legs"
+        ],
+        "layers": [
+          "OnSkin"
+        ],
+        "tags": [
+          "IndustrialBasic"
+        ],
+        "defaultOutfitTags": [
+          "Worker",
+          "Soldier",
+          "Spacefarer"
+        ],
+        "canBeDesiredForIdeo": false
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 265
+      }
+    },
+    "Apparel_Parka": {
+      "defName": "Apparel_Parka",
+      "label": "parka",
+      "description": "A parka for staying warm in even the coldest of temperatures.",
+      "techLevel": "Neolithic",
+      "thingCategories": [
+        "ApparelMisc"
+      ],
+      "costStuffCount": 80,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 180,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 8000,
+        "Mass": 2,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 2.0,
+        "StuffEffectMultiplierInsulation_Heat": 0.0,
+        "EquipDelay": 3
+      },
+      "layers": [
+        "Shell"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck",
+        "Shoulders",
+        "Arms"
+      ],
+      "tags": [
+        "IndustrialBasic",
+        "Neolithic"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck",
+          "Shoulders",
+          "Arms"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/Parka/Parka",
+        "anyTechLevelCanUseForWarmth": true,
+        "layers": [
+          "Shell"
+        ],
+        "tags": [
+          "IndustrialBasic",
+          "Neolithic"
+        ],
+        "defaultOutfitTags": [
+          "Worker",
+          "Soldier"
+        ],
+        "canBeDesiredForIdeo": false
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "displayPriority": 220
+      }
+    },
+    "Apparel_PlateArmor": {
+      "defName": "Apparel_PlateArmor",
+      "label": "plate armor",
+      "description": "Overlapping solid plates of armor covering the entire body from neck to feet.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "ApparelArmor"
+      ],
+      "costStuffCount": 170,
+      "stuffCategories": [
+        "Metallic",
+        "Woody"
+      ],
+      "statBases": {
+        "MaxHitPoints": 290,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 38000,
+        "Mass": 15,
+        "StuffEffectMultiplierArmor": 0.9,
+        "StuffEffectMultiplierInsulation_Cold": 1.0,
+        "StuffEffectMultiplierInsulation_Heat": 0,
+        "EquipDelay": 15
+      },
+      "equippedStatOffsets": {
+        "MoveSpeed": -0.8
+      },
+      "layers": [
+        "Middle",
+        "Shell"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck",
+        "Shoulders",
+        "Arms",
+        "Legs"
+      ],
+      "tags": [
+        "MedievalMilitary"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck",
+          "Shoulders",
+          "Arms",
+          "Legs"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/PlateArmor/PlateArmor",
+        "layers": [
+          "Middle",
+          "Shell"
+        ],
+        "tags": [
+          "MedievalMilitary"
+        ],
+        "defaultOutfitTags": [
+          "Soldier"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "recipeUsers": [
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "unfinishedThingDef": "UnfinishedMetallicTechArmor",
+        "researchPrerequisite": "PlateArmor",
+        "skillRequirements": {
+          "Crafting": 7
+        },
+        "displayPriority": 250
+      }
+    },
+    "Apparel_PowerArmor": {
+      "defName": "Apparel_PowerArmor",
+      "label": "marine armor",
+      "description": "A suit of powered armor. Layered plasteel-weave plates are very effective at stopping attacks, with few vulnerable joint sections. Neuro-memetic assistors allow a human to wear the armor and still move easily.\\n\\nArmor like this is often used by rapid-incursion space marines.",
+      "techLevel": "Spacer",
+      "thingCategories": [
+        "ApparelArmor"
+      ],
+      "costList": {
+        "ComponentSpacer": 4,
+        "Plasteel": 100,
+        "Uranium": 20
+      },
+      "statBases": {
+        "MaxHitPoints": 340,
+        "Flammability": 0.4,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 60000,
+        "Mass": 12,
+        "ArmorRating_Sharp": 1.06,
+        "ArmorRating_Blunt": 0.45,
+        "ArmorRating_Heat": 0.54,
+        "Insulation_Cold": 68,
+        "Insulation_Heat": 10,
+        "EquipDelay": 14
+      },
+      "equippedStatOffsets": {
+        "MoveSpeed": -0.25
+      },
+      "layers": [
+        "Middle",
+        "Shell"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Neck",
+        "Shoulders",
+        "Arms",
+        "Legs"
+      ],
+      "tags": [
+        "SpacerMilitary"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Neck",
+          "Shoulders",
+          "Arms",
+          "Legs"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/PowerArmor/PowerArmor",
+        "layers": [
+          "Middle",
+          "Shell"
+        ],
+        "defaultOutfitTags": [
+          "Soldier",
+          "Spacefarer"
+        ],
+        "useDeflectMetalEffect": true,
+        "soundWear": "Wear_PowerArmor",
+        "soundRemove": "Remove_PowerArmor",
+        "tags": [
+          "SpacerMilitary"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "unfinishedThingDef": "UnfinishedTechArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "PoweredArmor",
+        "skillRequirements": {
+          "Crafting": 7
+        },
+        "displayPriority": 105
+      }
+    },
+    "Apparel_PowerArmorHelmet": {
+      "defName": "Apparel_PowerArmorHelmet",
+      "label": "marine helmet",
+      "description": "A marine armor helmet, with a built-in status computer and layered plasteel-weave plates.\\n\\nArmor like this is often used by rapid-incursion space marines.",
+      "techLevel": "Spacer",
+      "thingCategories": [
+        "ArmorHeadgear"
+      ],
+      "costList": {
+        "ComponentSpacer": 1,
+        "Plasteel": 40
+      },
+      "statBases": {
+        "MaxHitPoints": 150,
+        "Flammability": 0.4,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 21000,
+        "Mass": 1.5,
+        "ArmorRating_Sharp": 1.06,
+        "ArmorRating_Blunt": 0.45,
+        "ArmorRating_Heat": 0.54,
+        "Insulation_Cold": 4,
+        "Insulation_Heat": 2,
+        "EquipDelay": 4
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "FullHead"
+      ],
+      "tags": [
+        "SpacerMilitary"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "bodyPartGroups": [
+          "FullHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/PowerArmorHelmet/PowerArmorHelmet",
+        "layers": [
+          "Overhead"
+        ],
+        "defaultOutfitTags": [
+          "Soldier",
+          "Spacefarer"
+        ],
+        "useDeflectMetalEffect": true,
+        "forceEyesVisibleForRotations": [
+          1,
+          2,
+          3
+        ],
+        "tags": [
+          "SpacerMilitary"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "FabricationBench"
+        ],
+        "unfinishedThingDef": "UnfinishedTechArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "PoweredArmor",
+        "skillRequirements": {
+          "Crafting": 7
+        },
+        "displayPriority": 100
+      }
+    },
+    "Apparel_PsychicFoilHelmet": {
+      "defName": "Apparel_PsychicFoilHelmet",
+      "label": "psychic foil helmet",
+      "description": "A thin helmet containing finely-tuned sheets of psychically-absorptive foil. Reduces the impact of psychic waves.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 0.4,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "MarketValue": 250,
+        "Mass": 1.0,
+        "ArmorRating_Sharp": 0.09,
+        "ArmorRating_Blunt": 0.09,
+        "ArmorRating_Heat": 0.27,
+        "Insulation_Cold": 2,
+        "Insulation_Heat": 1,
+        "EquipDelay": 1.5
+      },
+      "equippedStatOffsets": {
+        "PsychicSensitivity": -0.9
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "UpperHead"
+      ],
+      "tags": [
+        "IndustrialMilitaryBasic",
+        "IndustrialMilitaryAdvanced",
+        "SpacerMilitary"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "bodyPartGroups": [
+          "UpperHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/PsychicFoilHelmet/PsychicFoilHelmet",
+        "layers": [
+          "Overhead"
+        ],
+        "tags": [
+          "IndustrialMilitaryBasic",
+          "IndustrialMilitaryAdvanced",
+          "SpacerMilitary"
+        ]
+      }
+    },
+    "Apparel_PsychicInsanityLance": {
+      "defName": "Apparel_PsychicInsanityLance",
+      "label": "psychic insanity lance",
+      "description": "A limited-use psychic effector. It overwhelms the target's mind with terrifying perceptual distortions, driving them into a berserk state. There is a risk of brain damage. It has a long range, but requires line of sight.",
+      "techLevel": "Archotech",
+      "thingCategories": [
+        "ApparelUtility"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "Mass": 0.5,
+        "EquipDelay": 1,
+        "MarketValue": 650
+      },
+      "layers": [
+        "Belt"
+      ],
+      "bodyPartGroups": [
+        "Waist"
+      ],
+      "apparel": {
+        "countsAsClothingForNudity": false,
+        "scoreOffset": 4,
+        "careIfWornByCorpse": false,
+        "careIfDamaged": false,
+        "ignoredByNonViolent": true,
+        "wearPerDay": 0,
+        "bodyPartGroups": [
+          "Waist"
+        ],
+        "layers": [
+          "Belt"
+        ],
+        "wornGraphicPath": "Things/Item/Artifact/PsychicInsanityLance/PsychicInsanityLance",
+        "wornGraphicData": {
+          "renderUtilityAsPack": true,
+          "north": {
+            "scale": [
+              0.85,
+              0.85
+            ]
+          },
+          "south": {
+            "offset": [
+              0,
+              0.4
+            ],
+            "scale": [
+              0.85,
+              0.85
+            ]
+          },
+          "east": {
+            "offset": [
+              -0.35,
+              0
+            ],
+            "scale": [
+              0.85,
+              0.85
+            ],
+            "thin": {
+              "offset": [
+                0,
+                0.1
+              ]
+            },
+            "hulk": {
+              "offset": [
+                -0.15,
+                0
+              ]
+            },
+            "fat": {
+              "offset": [
+                -0.15,
+                0
+              ]
+            },
+            "male": {
+              "offset": [
+                0,
+                0.1
+              ]
+            }
+          },
+          "west": {
+            "offset": [
+              0.35,
+              0
+            ],
+            "scale": [
+              0.85,
+              0.85
+            ],
+            "thin": {
+              "offset": [
+                0,
+                0.1
+              ]
+            },
+            "hulk": {
+              "offset": [
+                0.15,
+                0
+              ]
+            },
+            "fat": {
+              "offset": [
+                0.15,
+                0
+              ]
+            },
+            "male": {
+              "offset": [
+                0,
+                0.1
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Apparel_PsychicShockLance": {
+      "defName": "Apparel_PsychicShockLance",
+      "label": "psychic shock lance",
+      "description": "A limited-use psychic effector. It shocks the target's mind with chaotic images, blocking coherent perception and dropping them into a state of psychic shock. There is a risk of brain damage. It has a long range, but requires line of sight.",
+      "techLevel": "Archotech",
+      "thingCategories": [
+        "ApparelUtility"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "Mass": 0.5,
+        "EquipDelay": 1,
+        "MarketValue": 550
+      },
+      "layers": [
+        "Belt"
+      ],
+      "bodyPartGroups": [
+        "Waist"
+      ],
+      "apparel": {
+        "countsAsClothingForNudity": false,
+        "scoreOffset": 4,
+        "careIfWornByCorpse": false,
+        "careIfDamaged": false,
+        "ignoredByNonViolent": true,
+        "wearPerDay": 0,
+        "bodyPartGroups": [
+          "Waist"
+        ],
+        "layers": [
+          "Belt"
+        ],
+        "wornGraphicPath": "Things/Item/Artifact/PsychicShockLance/PsychicShockLance",
+        "wornGraphicData": {
+          "renderUtilityAsPack": true,
+          "north": {
+            "scale": [
+              0.7,
+              0.7
+            ]
+          },
+          "south": {
+            "offset": [
+              0,
+              0.4
+            ],
+            "scale": [
+              0.7,
+              0.7
+            ]
+          },
+          "east": {
+            "offset": [
+              -0.35,
+              0
+            ],
+            "scale": [
+              0.85,
+              0.85
+            ],
+            "thin": {
+              "offset": [
+                0,
+                0.1
+              ]
+            },
+            "hulk": {
+              "offset": [
+                -0.15,
+                0
+              ]
+            },
+            "fat": {
+              "offset": [
+                -0.15,
+                0
+              ]
+            },
+            "male": {
+              "offset": [
+                0,
+                0.1
+              ]
+            }
+          },
+          "west": {
+            "offset": [
+              0.35,
+              0
+            ],
+            "scale": [
+              0.85,
+              0.85
+            ],
+            "thin": {
+              "offset": [
+                0,
+                0.1
+              ]
+            },
+            "hulk": {
+              "offset": [
+                0.15,
+                0
+              ]
+            },
+            "fat": {
+              "offset": [
+                0.15,
+                0
+              ]
+            },
+            "male": {
+              "offset": [
+                0,
+                0.1
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Apparel_Robe": {
+      "defName": "Apparel_Robe",
+      "label": "robe",
+      "description": "A long, flowing robe without a hood.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "ApparelMisc"
+      ],
+      "costStuffCount": 80,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 5000,
+        "Mass": 0.75,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.8,
+        "StuffEffectMultiplierInsulation_Heat": 0.25,
+        "EquipDelay": 1.5
+      },
+      "layers": [
+        "Shell"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Shoulders",
+        "Arms",
+        "Legs"
+      ],
+      "tags": [
+        "Robe"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Shoulders",
+          "Arms",
+          "Legs"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/Robe/Robe",
+        "layers": [
+          "Shell"
+        ],
+        "defaultOutfitTags": [
+          "Worker"
+        ],
+        "canBeGeneratedToSatisfyWarmth": false,
+        "canBeGeneratedToSatisfyToxicEnvironmentResistance": false,
+        "tags": [
+          "Robe"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "displayPriority": 240
+      }
+    },
+    "Apparel_ShieldBelt": {
+      "defName": "Apparel_ShieldBelt",
+      "label": "shield belt",
+      "description": "A projectile-repulsion device. It will attempt to stop incoming projectiles or shrapnel, but does nothing against melee attacks or heat. It prevents the wearer from firing out, and shuts down instantly if hit by EMP.",
+      "techLevel": "Spacer",
+      "thingCategories": [
+        "ApparelUtility"
+      ],
+      "costList": {
+        "ComponentIndustrial": 2,
+        "Steel": 50,
+        "Plasteel": 20
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.4,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "Mass": 3,
+        "WorkToMake": 14000,
+        "EnergyShieldRechargeRate": 0.13,
+        "EnergyShieldEnergyMax": 1.1,
+        "EquipDelay": 2
+      },
+      "layers": [
+        "Belt"
+      ],
+      "bodyPartGroups": [
+        "Waist"
+      ],
+      "tags": [
+        "BeltDefense"
+      ],
+      "apparel": {
+        "countsAsClothingForNudity": false,
+        "careIfWornByCorpse": false,
+        "careIfDamaged": false,
+        "wearPerDay": 0,
+        "bodyPartGroups": [
+          "Waist"
+        ],
+        "layers": [
+          "Belt"
+        ],
+        "tags": [
+          "BeltDefense"
+        ],
+        "developmentalStageFilter": "Child, Adult"
+      },
+      "recipeMaker": {
+        "unfinishedThingDef": "UnfinishedBelt",
+        "researchPrerequisite": "ShieldBelt",
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "useIngredientsForColor": false,
+        "skillRequirements": {
+          "Crafting": 6
+        },
+        "displayPriority": 300
+      }
+    },
+    "Apparel_SimpleHelmet": {
+      "defName": "Apparel_SimpleHelmet",
+      "label": "simple helmet",
+      "description": "A simple helmet which gives moderate protection against sharp attacks. Not effective against blunt weapons.",
+      "techLevel": "Industrial",
+      "thingCategories": [
+        "ArmorHeadgear"
+      ],
+      "costStuffCount": 40,
+      "stuffCategories": [
+        "Metallic"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 3200,
+        "Mass": 2,
+        "StuffEffectMultiplierArmor": 0.5,
+        "StuffEffectMultiplierInsulation_Cold": 0.15,
+        "StuffEffectMultiplierInsulation_Heat": 0,
+        "EquipDelay": 1.5
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "UpperHead"
+      ],
+      "tags": [
+        "IndustrialMilitaryBasic"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "countsAsClothingForNudity": false,
+        "bodyPartGroups": [
+          "UpperHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/SimpleHelmet/SimpleHelmet",
+        "layers": [
+          "Overhead"
+        ],
+        "tags": [
+          "IndustrialMilitaryBasic"
+        ],
+        "defaultOutfitTags": [
+          "Soldier"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Machining",
+        "recipeUsers": [
+          "TableMachining",
+          "ElectricSmithy",
+          "FueledSmithy"
+        ],
+        "unfinishedThingDef": "UnfinishedArmor",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "Smithing",
+        "displayPriority": 200
+      }
+    },
+    "Apparel_SmokepopBelt": {
+      "defName": "Apparel_SmokepopBelt",
+      "label": "smokepop pack",
+      "description": "A defensive smokescreen. When activated, it will release a cloud of smoke, obscuring incoming shots and preventing turrets from locking on.",
+      "techLevel": "Industrial",
+      "thingCategories": [
+        "ApparelUtility"
+      ],
+      "costList": {
+        "ComponentIndustrial": 1,
+        "Steel": 20,
+        "Chemfuel": 40
+      },
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.4,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 3600,
+        "Mass": 3,
+        "PackRadius": 4.9,
+        "EquipDelay": 2
+      },
+      "layers": [
+        "Belt"
+      ],
+      "bodyPartGroups": [
+        "Waist"
+      ],
+      "tags": [
+        "BeltDefensePop"
+      ],
+      "apparel": {
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/SmokepopPack/SmokepopPack",
+        "wornGraphicData": {
+          "renderUtilityAsPack": true,
+          "north": {
+            "offset": [
+              0,
+              -0.15
+            ]
+          },
+          "east": {
+            "offset": [
+              -0.35,
+              -0.05
+            ],
+            "thin": {
+              "offset": [
+                0.05,
+                0
+              ]
+            },
+            "hulk": {
+              "offset": [
+                -0.1,
+                0
+              ]
+            },
+            "fat": {
+              "offset": [
+                -0.15,
+                0
+              ]
+            }
+          },
+          "west": {
+            "offset": [
+              0.35,
+              -0.05
+            ],
+            "thin": {
+              "offset": [
+                -0.05,
+                0
+              ]
+            },
+            "hulk": {
+              "offset": [
+                0.1,
+                0
+              ]
+            },
+            "fat": {
+              "offset": [
+                0.15,
+                0
+              ]
+            }
+          },
+          "male": {
+            "scale": [
+              0.75,
+              0.75
+            ]
+          },
+          "female": {
+            "scale": [
+              0.75,
+              0.75
+            ]
+          },
+          "thin": {
+            "scale": [
+              0.7,
+              0.7
+            ]
+          },
+          "hulk": {
+            "scale": [
+              0.9,
+              0.9
+            ]
+          },
+          "fat": {
+            "scale": [
+              0.9,
+              0.9
+            ]
+          }
+        },
+        "countsAsClothingForNudity": false,
+        "careIfWornByCorpse": false,
+        "careIfDamaged": false,
+        "wearPerDay": 0,
+        "bodyPartGroups": [
+          "Waist"
+        ],
+        "layers": [
+          "Belt"
+        ],
+        "tags": [
+          "BeltDefensePop"
+        ]
+      },
+      "recipeMaker": {
+        "unfinishedThingDef": "UnfinishedPack",
+        "researchPrerequisite": "SmokepopBelt",
+        "recipeUsers": [
+          "TableMachining"
+        ],
+        "useIngredientsForColor": false,
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Smith",
+        "soundWorking": "Recipe_Smith",
+        "skillRequirements": {
+          "Crafting": 3
+        },
+        "displayPriority": 310
+      }
+    },
+    "Apparel_TribalA": {
+      "defName": "Apparel_TribalA",
+      "label": "tribalwear",
+      "description": "A full-body garment crafted using neolithic tools. While it may look primitive, it is effective at insulating the wearer.",
+      "techLevel": "Neolithic",
+      "thingCategories": [
+        "ApparelMisc"
+      ],
+      "costStuffCount": 60,
+      "stuffCategories": [
+        "Fabric",
+        "Leathery"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 1800,
+        "Mass": 0.5,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.55,
+        "StuffEffectMultiplierInsulation_Heat": 0.55,
+        "EquipDelay": 1.5
+      },
+      "layers": [
+        "OnSkin"
+      ],
+      "bodyPartGroups": [
+        "Torso",
+        "Legs"
+      ],
+      "tags": [
+        "Neolithic"
+      ],
+      "apparel": {
+        "bodyPartGroups": [
+          "Torso",
+          "Legs"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/TribalA/TribalA",
+        "layers": [
+          "OnSkin"
+        ],
+        "tags": [
+          "Neolithic"
+        ],
+        "canBeDesiredForIdeo": false,
+        "defaultOutfitTags": [
+          "Worker",
+          "Soldier",
+          "Spacefarer"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench",
+          "ElectricTailoringBench",
+          "HandTailoringBench",
+          "CraftingSpot"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "displayPriority": 200
+      }
+    },
+    "Apparel_TribalHeaddress": {
+      "defName": "Apparel_TribalHeaddress",
+      "label": "tribal headdress",
+      "description": "Elegant traditional garb, often with religious significance. Improves social impact.",
+      "techLevel": "Neolithic",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "costStuffCount": 50,
+      "stuffCategories": [
+        "Fabric"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 6000,
+        "Mass": 0.11,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.1,
+        "StuffEffectMultiplierInsulation_Heat": 0.15,
+        "EquipDelay": 1.5
+      },
+      "equippedStatOffsets": {
+        "SocialImpact": 0.15
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "UpperHead"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "countsAsClothingForNudity": false,
+        "developmentalStageFilter": "Child, Adult",
+        "bodyPartGroups": [
+          "UpperHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/TribalHeaddress/TribalHeaddress",
+        "ideoDesireAllowedFactionCategoryTags": [
+          "Tribal"
+        ],
+        "layers": [
+          "Overhead"
+        ],
+        "defaultOutfitTags": [
+          "Worker"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench",
+          "ElectricTailoringBench",
+          "HandTailoringBench",
+          "CraftingSpot"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": null,
+        "skillRequirements": {
+          "Crafting": 4
+        },
+        "factionPrerequisiteTags": [
+          "Tribal"
+        ]
+      }
+    },
+    "Apparel_Tuque": {
+      "defName": "Apparel_Tuque",
+      "label": "tuque",
+      "description": "A soft, thick cap. Great for keeping warm in winter.",
+      "techLevel": "Medieval",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "costStuffCount": 20,
+      "stuffCategories": [
+        "Fabric"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 1200,
+        "Mass": 0.07,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.5,
+        "StuffEffectMultiplierInsulation_Heat": 0,
+        "EquipDelay": 0.8
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "UpperHead"
+      ],
+      "tags": [
+        "IndustrialBasic"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "countsAsClothingForNudity": false,
+        "developmentalStageFilter": "Child, Adult",
+        "bodyPartGroups": [
+          "UpperHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/Tuque/Tuque",
+        "layers": [
+          "Overhead"
+        ],
+        "tags": [
+          "IndustrialBasic"
+        ],
+        "defaultOutfitTags": [
+          "Worker",
+          "Soldier"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "researchPrerequisite": "ComplexClothing",
+        "displayPriority": 105
+      }
+    },
+    "Apparel_WarMask": {
+      "defName": "Apparel_WarMask",
+      "label": "war mask",
+      "description": "An artistically terrifying war mask. It hides the wearer's face and makes them more confident.",
+      "techLevel": "Neolithic",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "costStuffCount": 25,
+      "stuffCategories": [
+        "Woody"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 3000,
+        "Mass": 1.4,
+        "StuffEffectMultiplierArmor": 0.3,
+        "StuffEffectMultiplierInsulation_Cold": 0.05,
+        "StuffEffectMultiplierInsulation_Heat": 0.05,
+        "EquipDelay": 1.5
+      },
+      "equippedStatOffsets": {
+        "PainShockThreshold": 0.1
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "FullHead"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "bodyPartGroups": [
+          "FullHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/WarMask/WarMask",
+        "renderSkipFlags": [
+          "None"
+        ],
+        "drawData": {
+          "dataNorth": {
+            "layer": -3
+          }
+        },
+        "ideoDesireAllowedFactionCategoryTags": [
+          "Tribal"
+        ],
+        "layers": [
+          "Overhead"
+        ],
+        "defaultOutfitTags": [
+          "Soldier"
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Sculpt",
+        "soundWorking": "Recipe_Sculpt",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench",
+          "CraftingSpot"
+        ],
+        "unfinishedThingDef": "UnfinishedSculpture",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "factionPrerequisiteTags": [
+          "Tribal"
+        ]
+      }
+    },
+    "Apparel_WarVeil": {
+      "defName": "Apparel_WarVeil",
+      "label": "veil",
+      "description": "A piece of fabric which covers the wearer's face.",
+      "techLevel": "Neolithic",
+      "thingCategories": [
+        "Headgear"
+      ],
+      "costStuffCount": 20,
+      "stuffCategories": [
+        "Fabric"
+      ],
+      "statBases": {
+        "MaxHitPoints": 80,
+        "Flammability": 1.0,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "WorkToMake": 1400,
+        "Mass": 0.08,
+        "StuffEffectMultiplierArmor": 0.2,
+        "StuffEffectMultiplierInsulation_Cold": 0.05,
+        "StuffEffectMultiplierInsulation_Heat": 0.05,
+        "EquipDelay": 1.5
+      },
+      "equippedStatOffsets": {
+        "PainShockThreshold": 0.05,
+        "ToxicEnvironmentResistance": 0.35
+      },
+      "layers": [
+        "Overhead"
+      ],
+      "bodyPartGroups": [
+        "FullHead"
+      ],
+      "apparel": {
+        "parentTagDef": "ApparelHead",
+        "bodyPartGroups": [
+          "FullHead"
+        ],
+        "wornGraphicPath": "Things/Pawn/Humanlike/Apparel/Veil/Veil",
+        "renderSkipFlags": [
+          "None"
+        ],
+        "drawData": {
+          "dataNorth": {
+            "layer": -3
+          }
+        },
+        "developmentalStageFilter": "Child, Adult",
+        "canBeGeneratedToSatisfyWarmth": false,
+        "layers": [
+          "Overhead"
+        ],
+        "defaultOutfitTags": [
+          "Soldier"
+        ],
+        "forceEyesVisibleForRotations": [
+          1,
+          2,
+          3
+        ]
+      },
+      "recipeMaker": {
+        "workSpeedStat": "GeneralLaborSpeed",
+        "workSkill": "Crafting",
+        "effectWorking": "Tailor",
+        "soundWorking": "Recipe_Tailor",
+        "recipeUsers": [
+          "ElectricTailoringBench",
+          "HandTailoringBench",
+          "CraftingSpot",
+          "ElectricTailoringBench",
+          "HandTailoringBench"
+        ],
+        "unfinishedThingDef": "UnfinishedApparel",
+        "defaultIngredientFilter": {
+          "categories": [
+            "Root"
+          ],
+          "disallowedThingDefs": [
+            "Gold",
+            "Silver",
+            "Plasteel",
+            "Jade",
+            "Uranium"
+          ]
+        },
+        "displayPriority": 160
+      }
+    },
+    "OrbitalTargeterBombardment": {
+      "defName": "OrbitalTargeterBombardment",
+      "label": "orbital bombardment targeter",
+      "description": "An ancient targeting apparatus for an orbital bombardment system. This unit designates a target and transmits the coordinates to a network of satellites, which then bombard the target area with kinetic impactors. This unit has been reprogrammed to accept unauthorized users, but once it is used, the network will detect the incursion and cut off the link permanently.",
+      "techLevel": "Spacer",
+      "thingCategories": [
+        "ApparelUtility"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "MarketValue": 1200,
+        "Mass": 0.2
+      },
+      "layers": [
+        "Belt"
+      ],
+      "bodyPartGroups": [
+        "Waist"
+      ],
+      "apparel": {
+        "countsAsClothingForNudity": false,
+        "scoreOffset": 4,
+        "careIfWornByCorpse": false,
+        "careIfDamaged": false,
+        "ignoredByNonViolent": true,
+        "wearPerDay": 0,
+        "bodyPartGroups": [
+          "Waist"
+        ],
+        "layers": [
+          "Belt"
+        ],
+        "ai_pickUpOpportunistically": true,
+        "wornGraphicPath": "Things/Item/Equipment/WeaponSpecial/OrbitalTargeterBombardment/OrbitalTargeterBombardment",
+        "wornGraphicData": {
+          "renderUtilityAsPack": true,
+          "north": {
+            "male": {
+              "offset": [
+                0.25,
+                -0.25
+              ]
+            },
+            "female": {
+              "offset": [
+                0.25,
+                -0.25
+              ]
+            },
+            "thin": {
+              "offset": [
+                0.15,
+                -0.25
+              ]
+            },
+            "hulk": {
+              "offset": [
+                0.25,
+                -0.3
+              ]
+            },
+            "fat": {
+              "offset": [
+                0.45,
+                -0.25
+              ]
+            }
+          },
+          "south": {
+            "male": {
+              "offset": [
+                -0.3,
+                -0.25
+              ]
+            },
+            "female": {
+              "offset": [
+                -0.3,
+                -0.25
+              ]
+            },
+            "thin": {
+              "offset": [
+                -0.2,
+                -0.25
+              ]
+            },
+            "hulk": {
+              "offset": [
+                -0.3,
+                -0.3
+              ]
+            },
+            "fat": {
+              "offset": [
+                -0.5,
+                -0.25
+              ]
+            }
+          },
+          "east": {
+            "offset": [
+              -0.05,
+              -0.3
+            ]
+          },
+          "male": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          },
+          "female": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          },
+          "thin": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          },
+          "hulk": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          },
+          "fat": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          }
+        }
+      }
+    },
+    "OrbitalTargeterPowerBeam": {
+      "defName": "OrbitalTargeterPowerBeam",
+      "label": "orbital power beam targeter",
+      "description": "An ancient targeting unit for a network of power-collection satellites. Once aimed at a target, it directs ancient satellites to begin beaming power down in a massive column of electromagnetic energy. This power can safely be collected in a giant absorption dish. Since you have no absorption dish, you'll be aiming it at enemies, at which point the power column will turn the area into a thousand-degree inferno. This will last until the satellites detect the unsafe targeting, shut themselves down, and permanently deactivate the targeter.",
+      "techLevel": "Spacer",
+      "thingCategories": [
+        "ApparelUtility"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "MarketValue": 1200,
+        "Mass": 0.2
+      },
+      "layers": [
+        "Belt"
+      ],
+      "bodyPartGroups": [
+        "Waist"
+      ],
+      "apparel": {
+        "countsAsClothingForNudity": false,
+        "scoreOffset": 4,
+        "careIfWornByCorpse": false,
+        "careIfDamaged": false,
+        "ignoredByNonViolent": true,
+        "wearPerDay": 0,
+        "bodyPartGroups": [
+          "Waist"
+        ],
+        "layers": [
+          "Belt"
+        ],
+        "ai_pickUpOpportunistically": true,
+        "wornGraphicPath": "Things/Item/Equipment/WeaponSpecial/OrbitalTargeterPowerBeam/OrbitalTargeterPowerBeam",
+        "wornGraphicData": {
+          "renderUtilityAsPack": true,
+          "north": {
+            "male": {
+              "offset": [
+                0.25,
+                -0.25
+              ]
+            },
+            "female": {
+              "offset": [
+                0.25,
+                -0.25
+              ]
+            },
+            "thin": {
+              "offset": [
+                0.15,
+                -0.25
+              ]
+            },
+            "hulk": {
+              "offset": [
+                0.25,
+                -0.3
+              ]
+            },
+            "fat": {
+              "offset": [
+                0.45,
+                -0.25
+              ]
+            }
+          },
+          "south": {
+            "male": {
+              "offset": [
+                -0.3,
+                -0.25
+              ]
+            },
+            "female": {
+              "offset": [
+                -0.3,
+                -0.25
+              ]
+            },
+            "thin": {
+              "offset": [
+                -0.2,
+                -0.25
+              ]
+            },
+            "hulk": {
+              "offset": [
+                -0.3,
+                -0.3
+              ]
+            },
+            "fat": {
+              "offset": [
+                -0.5,
+                -0.25
+              ]
+            }
+          },
+          "east": {
+            "offset": [
+              -0.05,
+              -0.3
+            ]
+          },
+          "male": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          },
+          "female": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          },
+          "thin": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          },
+          "hulk": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          },
+          "fat": {
+            "scale": [
+              0.4,
+              0.4
+            ]
+          }
+        }
+      }
+    },
+    "TornadoGenerator": {
+      "defName": "TornadoGenerator",
+      "label": "tornado generator",
+      "description": "An ancient control unit for a network of weather-control satellites. This device has had certain failsafes bypassed; it is capable of causing a massive air current disturbance, which will generate a tornado at a chosen location. The weather network will detect this unauthorized intrusion and lock out the device after use, but the tornado will be left to spend its energy normally.",
+      "techLevel": "Spacer",
+      "thingCategories": [
+        "ApparelUtility"
+      ],
+      "statBases": {
+        "MaxHitPoints": 100,
+        "Flammability": 0.5,
+        "DeteriorationRate": 2,
+        "Beauty": -3,
+        "MarketValue": 800,
+        "Mass": 0.2
+      },
+      "layers": [
+        "Belt"
+      ],
+      "bodyPartGroups": [
+        "Waist"
+      ],
+      "apparel": {
+        "countsAsClothingForNudity": false,
+        "scoreOffset": 4,
+        "careIfWornByCorpse": false,
+        "careIfDamaged": false,
+        "ignoredByNonViolent": true,
+        "wearPerDay": 0,
+        "bodyPartGroups": [
+          "Waist"
+        ],
+        "layers": [
+          "Belt"
+        ],
+        "ai_pickUpOpportunistically": true
+      }
+    }
+  }
+}

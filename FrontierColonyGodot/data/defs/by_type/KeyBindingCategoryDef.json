@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "def_type": "KeyBindingCategoryDef",
+  "count": 9,
+  "defs": {
+    "Architect": {
+      "defName": "Architect",
+      "label": "architect",
+      "description": "General-use controls for the architect mode menu.",
+      "checkForConflicts": [
+        "Development",
+        "GameMapCamera",
+        "Game"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    },
+    "DebugMenu": {
+      "defName": "DebugMenu",
+      "label": "debug menu",
+      "description": "Controls used in debug menus. Active in development mode only.",
+      "checkForConflicts": [
+        "Development"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    },
+    "Development": {
+      "defName": "Development",
+      "label": "developer tools",
+      "description": "Controls for developers and modders. Active in development mode only.",
+      "checkForConflicts": [
+        "GameMapCamera",
+        "Game"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    },
+    "Game": {
+      "defName": "Game",
+      "label": "in-game global",
+      "description": "Colony mode controls that apply in most situations.",
+      "isGameUniversal": true,
+      "checkForConflicts": [
+        "Development",
+        "GameMapCamera",
+        "SelectionMisc",
+        "MainTabs"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    },
+    "GameMapCamera": {
+      "defName": "GameMapCamera",
+      "label": "camera",
+      "description": "Controls for the camera.",
+      "isGameUniversal": true,
+      "checkForConflicts": [
+        "Development",
+        "Game",
+        "SelectionMisc",
+        "MainTabs"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    },
+    "MainTabs": {
+      "defName": "MainTabs",
+      "label": "main tabs",
+      "description": "Controls for the main tabs.",
+      "isGameUniversal": true,
+      "checkForConflicts": [
+        "Development",
+        "Game",
+        "GameMapCamera",
+        "SelectionMisc"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    },
+    "Modifiers": {
+      "defName": "Modifiers",
+      "label": "modifiers",
+      "description": "Controls used to modify other actions.",
+      "selfConflicting": false,
+      "checkForConflicts": [
+        "Development",
+        "SelectionMisc",
+        "GameMapCamera",
+        "Game"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    },
+    "SelectionMisc": {
+      "defName": "SelectionMisc",
+      "label": "misc",
+      "description": "Generic controls that are re-used by many items and objects throughout the game.",
+      "checkForConflicts": [
+        "Development",
+        "GameMapCamera",
+        "Game",
+        "MainTabs"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    },
+    "SelectionSpecial": {
+      "defName": "SelectionSpecial",
+      "label": "special",
+      "description": "Special controls reserved for specific functions on specific objects.",
+      "checkForConflicts": [
+        "Development",
+        "SelectionMisc",
+        "GameMapCamera",
+        "Game"
+      ],
+      "_meta": {
+        "defType": "KeyBindingCategoryDef",
+        "sourceFile": "Defs/Misc/KeyBindings/KeyBindingCategories.xml"
+      }
+    }
+  }
+}

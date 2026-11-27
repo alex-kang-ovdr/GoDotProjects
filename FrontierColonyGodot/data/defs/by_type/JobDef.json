@@ -1,0 +1,2177 @@
+{
+  "schema_version": 1,
+  "def_type": "JobDef",
+  "count": 196,
+  "defs": {
+    "AnalyzeItem": {
+      "defName": "AnalyzeItem",
+      "driverClass": "JobDriver_AnalyzeItem",
+      "allowOpportunisticPrefix": true,
+      "reportString": "Analyzing TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "ApplyTechprint": {
+      "defName": "ApplyTechprint",
+      "driverClass": "JobDriver_ApplyTechprint",
+      "reportString": "applying TargetB.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Arrest": {
+      "defName": "Arrest",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "arresting TargetA.",
+      "alwaysShowWeapon": true,
+      "makeTargetPrisoner": true,
+      "casualInterruptible": false,
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "AttackMelee": {
+      "defName": "AttackMelee",
+      "driverClass": "JobDriver_AttackMelee",
+      "reportString": "melee attacking TargetA.",
+      "alwaysShowWeapon": true,
+      "casualInterruptible": false,
+      "collideWithPawns": true,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "AttackStatic": {
+      "defName": "AttackStatic",
+      "driverClass": "JobDriver_AttackStatic",
+      "reportString": "attacking TargetA.",
+      "alwaysShowWeapon": true,
+      "casualInterruptible": false,
+      "collideWithPawns": true,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "BeatFire": {
+      "defName": "BeatFire",
+      "driverClass": "JobDriver_BeatFire",
+      "reportString": "beating fire out.",
+      "neverShowWeapon": true,
+      "casualInterruptible": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "BuildRoof": {
+      "defName": "BuildRoof",
+      "driverClass": "JobDriver_BuildRoof",
+      "reportString": "building roof.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "BuildSnowman": {
+      "defName": "BuildSnowman",
+      "driverClass": "JobDriver_BuildSnowman",
+      "reportString": "building snowman.",
+      "joyDuration": 8000,
+      "joyKind": "Meditative",
+      "taleOnCompletion": "BuiltSnowman",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Capture": {
+      "defName": "Capture",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "capturing TargetA.",
+      "alwaysShowWeapon": true,
+      "makeTargetPrisoner": true,
+      "casualInterruptible": false,
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Carried": {
+      "defName": "Carried",
+      "driverClass": "JobDriver_Carried",
+      "carryThingAfterJob": true,
+      "isCrawlingIfDowned": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "CarryDownedPawnDrafted": {
+      "defName": "CarryDownedPawnDrafted",
+      "driverClass": "JobDriver_CarryDownedPawn",
+      "reportString": "carrying TargetA.",
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "CarryDownedPawnToExit": {
+      "defName": "CarryDownedPawnToExit",
+      "driverClass": "JobDriver_Kidnap",
+      "reportString": "carrying TargetA.",
+      "casualInterruptible": false,
+      "checkOverrideOnDamage": "Never",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "CarryDownedPawnToPortal": {
+      "defName": "CarryDownedPawnToPortal",
+      "driverClass": "JobDriver_TakeAndEnterPortal",
+      "reportString": "carrying TargetA.",
+      "casualInterruptible": false,
+      "checkOverrideOnDamage": "Never",
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "CarryToCryptosleepCasket": {
+      "defName": "CarryToCryptosleepCasket",
+      "driverClass": "JobDriver_CarryToCryptosleepCasket",
+      "reportString": "carrying TargetA to cryptosleep casket.",
+      "casualInterruptible": false,
+      "taleOnCompletion": "PutIntoCryptosleep",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "CarryToCryptosleepCasketDrafted": {
+      "defName": "CarryToCryptosleepCasketDrafted",
+      "driverClass": "JobDriver_CarryToCryptosleepCasket",
+      "reportString": "carrying TargetA to cryptosleep casket.",
+      "casualInterruptible": false,
+      "taleOnCompletion": "PutIntoCryptosleep",
+      "dropThingBeforeJob": false,
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "CarryToPrisonerBedDrafted": {
+      "defName": "CarryToPrisonerBedDrafted",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "arresting TargetA.",
+      "alwaysShowWeapon": true,
+      "makeTargetPrisoner": true,
+      "casualInterruptible": false,
+      "dropThingBeforeJob": false,
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "CastAbilityOnThing": {
+      "defName": "CastAbilityOnThing",
+      "driverClass": "JobDriver_CastAbility",
+      "casualInterruptible": false,
+      "collideWithPawns": true,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml",
+        "name": "CastAbilityOnThing"
+      }
+    },
+    "CastAbilityOnThingMelee": {
+      "defName": "CastAbilityOnThingMelee",
+      "driverClass": "JobDriver_CastAbilityMelee",
+      "casualInterruptible": false,
+      "collideWithPawns": true,
+      "neverShowWeapon": true,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "CastAbilityOnThingUninterruptible": {
+      "defName": "CastAbilityOnThingUninterruptible",
+      "driverClass": "JobDriver_CastAbility",
+      "casualInterruptible": false,
+      "collideWithPawns": true,
+      "playerInterruptible": false,
+      "suspendable": false,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "CastAbilityOnWorldTile": {
+      "defName": "CastAbilityOnWorldTile",
+      "driverClass": "JobDriver_CastAbilityWorld",
+      "casualInterruptible": false,
+      "collideWithPawns": true,
+      "tryStartFlying": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "CastAbilityTouch": {
+      "defName": "CastAbilityTouch",
+      "driverClass": "JobDriver_CastAbilityTouch",
+      "casualInterruptible": false,
+      "collideWithPawns": true,
+      "neverShowWeapon": true,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "CastJump": {
+      "defName": "CastJump",
+      "driverClass": "JobDriver_CastJump",
+      "allowOpportunisticPrefix": false,
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Clean": {
+      "defName": "Clean",
+      "driverClass": "JobDriver_CleanFilth",
+      "reportString": "cleaning TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "ClearSnow": {
+      "defName": "ClearSnow",
+      "driverClass": "JobDriver_ClearSnowAndSand",
+      "reportString": "clearing snow.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "CutPlant": {
+      "defName": "CutPlant",
+      "driverClass": "JobDriver_PlantCut",
+      "reportString": "cutting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "CutPlantDesignated": {
+      "defName": "CutPlantDesignated",
+      "driverClass": "JobDriver_PlantCut_Designated",
+      "reportString": "cutting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Deconstruct": {
+      "defName": "Deconstruct",
+      "driverClass": "JobDriver_Deconstruct",
+      "reportString": "deconstructing TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "DeconstructForBlueprint": {
+      "defName": "DeconstructForBlueprint",
+      "driverClass": "JobDriver_DeconstructForBlueprint",
+      "reportString": "deconstructing TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "DeliverFood": {
+      "defName": "DeliverFood",
+      "driverClass": "JobDriver_FoodDeliver",
+      "reportString": "feeding TargetA to TargetB.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "DeliverToBed": {
+      "defName": "DeliverToBed",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "delivering TargetA.",
+      "casualInterruptible": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "DeliverToCell": {
+      "defName": "DeliverToCell",
+      "driverClass": "JobDriver_DeliverPawnToCell",
+      "reportString": "delivering TargetA.",
+      "casualInterruptible": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "DismissTrader": {
+      "defName": "DismissTrader",
+      "driverClass": "JobDriver_DismissTrader",
+      "reportString": "dismissing trader.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "DoBill": {
+      "defName": "DoBill",
+      "driverClass": "JobDriver_DoBill",
+      "reportString": "doing bill at TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "DropEquipment": {
+      "defName": "DropEquipment",
+      "driverClass": "JobDriver_DropEquipment",
+      "reportString": "dropping TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "EjectFuel": {
+      "defName": "EjectFuel",
+      "driverClass": "JobDriver_EjectFuel",
+      "reportString": "Ejecting fuel from TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "EmptyThingContainer": {
+      "defName": "EmptyThingContainer",
+      "driverClass": "JobDriver_EmptyThingContainer",
+      "reportString": "emptying TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "EnterCryptosleepCasket": {
+      "defName": "EnterCryptosleepCasket",
+      "driverClass": "JobDriver_EnterCryptosleepCasket",
+      "reportString": "entering cryptosleep casket.",
+      "taleOnCompletion": "EnteredCryptosleep",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "EnterPortal": {
+      "defName": "EnterPortal",
+      "driverClass": "JobDriver_EnterPortal",
+      "dropThingBeforeJob": false,
+      "carryThingAfterJob": true,
+      "reportString": "entering TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "EnterTransporter": {
+      "defName": "EnterTransporter",
+      "driverClass": "JobDriver_EnterTransporter",
+      "reportString": "entering TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Equip": {
+      "defName": "Equip",
+      "driverClass": "JobDriver_Equip",
+      "reportString": "equipping TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "EscortPrisonerToBed": {
+      "defName": "EscortPrisonerToBed",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "escorting prisoner TargetA.",
+      "makeTargetPrisoner": true,
+      "allowOpportunisticPrefix": true,
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "ExitMapFlying": {
+      "defName": "ExitMapFlying",
+      "driverClass": "JobDriver_ExitMapFlying",
+      "reportString": "fleeing.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Animal.xml"
+      }
+    },
+    "ExtinguishFiresNearby": {
+      "defName": "ExtinguishFiresNearby",
+      "driverClass": "JobDriver_ExtinguishFiresNearby",
+      "reportString": "extinguishing fires nearby.",
+      "neverShowWeapon": true,
+      "casualInterruptible": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "ExtinguishSelf": {
+      "defName": "ExtinguishSelf",
+      "driverClass": "JobDriver_ExtinguishSelf",
+      "reportString": "extinguishing self.",
+      "neverShowWeapon": true,
+      "casualInterruptible": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "ExtractSkull": {
+      "defName": "ExtractSkull",
+      "driverClass": "JobDriver_ExtractSkull",
+      "reportString": "extracting skull from TargetA.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "ExtractTree": {
+      "defName": "ExtractTree",
+      "driverClass": "JobDriver_ExtractTree",
+      "reportString": "extracting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "FeedPatient": {
+      "defName": "FeedPatient",
+      "driverClass": "JobDriver_FoodFeedPatient",
+      "reportString": "feeding TargetA to TargetB.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "FillFermentingBarrel": {
+      "defName": "FillFermentingBarrel",
+      "driverClass": "JobDriver_FillFermentingBarrel",
+      "reportString": "filling TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "FillIn": {
+      "defName": "FillIn",
+      "driverClass": "JobDriver_FillIn",
+      "reportString": "filling in TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "FinishFrame": {
+      "defName": "FinishFrame",
+      "driverClass": "JobDriver_ConstructFinishFrame",
+      "reportString": "building TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "FixBrokenDownBuilding": {
+      "defName": "FixBrokenDownBuilding",
+      "driverClass": "JobDriver_FixBrokenDownBuilding",
+      "reportString": "replacing broken components in TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Flee": {
+      "defName": "Flee",
+      "driverClass": "JobDriver_Flee",
+      "reportString": "fleeing.",
+      "checkOverrideOnDamage": "OnlyIfInstigatorNotJobTarget",
+      "isIdle": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "FleeAndCower": {
+      "defName": "FleeAndCower",
+      "driverClass": "JobDriver_FleeAndCower",
+      "reportString": "fleeing.",
+      "checkOverrideOnDamage": "OnlyIfInstigatorNotJobTarget",
+      "isIdle": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Flick": {
+      "defName": "Flick",
+      "driverClass": "JobDriver_Flick",
+      "reportString": "flicking switch.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Follow": {
+      "defName": "Follow",
+      "driverClass": "JobDriver_Follow",
+      "reportString": "following TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "FollowClose": {
+      "defName": "FollowClose",
+      "driverClass": "JobDriver_FollowClose",
+      "reportString": "following TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "FollowRoper": {
+      "defName": "FollowRoper",
+      "driverClass": "JobDriver_FollowRoper",
+      "reportString": "following TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "ForceTargetWear": {
+      "defName": "ForceTargetWear",
+      "driverClass": "JobDriver_ForceTargetWear",
+      "reportString": "making TargetA wear TargetB.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "GiveSpeech": {
+      "defName": "GiveSpeech",
+      "driverClass": "JobDriver_GiveSpeech",
+      "reportString": "talking.",
+      "casualInterruptible": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Gatherings.xml"
+      }
+    },
+    "GiveToPackAnimal": {
+      "defName": "GiveToPackAnimal",
+      "driverClass": "JobDriver_GiveToPackAnimal",
+      "reportString": "taking TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "GoForWalk": {
+      "defName": "GoForWalk",
+      "driverClass": "JobDriver_GoForWalk",
+      "reportString": "going for a walk.",
+      "joyDuration": 8000,
+      "joyKind": "Meditative",
+      "isCrawlingIfDowned": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Goto": {
+      "defName": "Goto",
+      "driverClass": "JobDriver_Goto",
+      "reportString": "moving.",
+      "allowOpportunisticPrefix": true,
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "GotoMindControlled": {
+      "defName": "GotoMindControlled",
+      "driverClass": "JobDriver_GotoMindControlled",
+      "reportString": "moving.",
+      "allowOpportunisticPrefix": true,
+      "waitAfterArriving": 2000,
+      "casualInterruptible": false,
+      "playerInterruptible": false,
+      "suspendable": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "GotoSafeTemperature": {
+      "defName": "GotoSafeTemperature",
+      "driverClass": "JobDriver_Goto",
+      "reportString": "seeking safe temperature.",
+      "casualInterruptible": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "GotoWander": {
+      "defName": "GotoWander",
+      "driverClass": "JobDriver_Goto",
+      "reportString": "wandering.",
+      "allowOpportunisticPrefix": true,
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "tryStartFlying": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "GuiltyColonistExecution": {
+      "defName": "GuiltyColonistExecution",
+      "driverClass": "JobDriver_ExecuteGuiltyColonist",
+      "reportString": "executing TargetA.",
+      "alwaysShowWeapon": true,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Hack": {
+      "defName": "Hack",
+      "driverClass": "JobDriver_Hack",
+      "reportString": "hacking TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Harvest": {
+      "defName": "Harvest",
+      "driverClass": "JobDriver_PlantHarvest",
+      "reportString": "harvesting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "HarvestDesignated": {
+      "defName": "HarvestDesignated",
+      "driverClass": "JobDriver_PlantHarvest_Designated",
+      "reportString": "harvesting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "HaulCorpseToPublicPlace": {
+      "defName": "HaulCorpseToPublicPlace",
+      "driverClass": "JobDriver_HaulCorpseToPublicPlace",
+      "reportString": "hauling TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "HaulToCell": {
+      "defName": "HaulToCell",
+      "driverClass": "JobDriver_HaulToCell",
+      "reportString": "hauling TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "HaulToContainer": {
+      "defName": "HaulToContainer",
+      "driverClass": "JobDriver_HaulToContainer",
+      "reportString": "hauling TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "HaulToPortal": {
+      "defName": "HaulToPortal",
+      "driverClass": "JobDriver_HaulToPortal",
+      "reportString": "hauling TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "HaulToTransporter": {
+      "defName": "HaulToTransporter",
+      "driverClass": "JobDriver_HaulToTransporter",
+      "reportString": "hauling TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Hunt": {
+      "defName": "Hunt",
+      "driverClass": "JobDriver_Hunt",
+      "reportString": "hunting TargetA.",
+      "alwaysShowWeapon": true,
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "IdleWhileDespawned": {
+      "defName": "IdleWhileDespawned",
+      "driverClass": "JobDriver_IdleWhileDespawned",
+      "reportString": "idling.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Ignite": {
+      "defName": "Ignite",
+      "driverClass": "JobDriver_Ignite",
+      "reportString": "igniting TargetA.",
+      "collideWithPawns": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "InducePrisonerToEscape": {
+      "defName": "InducePrisonerToEscape",
+      "driverClass": "JobDriver_SingleInteraction",
+      "reportString": "inducing TargetA to escape.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Ingest": {
+      "defName": "Ingest",
+      "driverClass": "JobDriver_Ingest",
+      "reportString": "consuming TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "InstallImplant": {
+      "defName": "InstallImplant",
+      "driverClass": "JobDriver_InstallImplant",
+      "reportString": "installing TargetB in TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Insult": {
+      "defName": "Insult",
+      "driverClass": "JobDriver_Insult",
+      "reportString": "insulting TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "InteractThing": {
+      "defName": "InteractThing",
+      "driverClass": "JobDriver_InteractThing",
+      "reportString": "activating TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Kidnap": {
+      "defName": "Kidnap",
+      "driverClass": "JobDriver_Kidnap",
+      "reportString": "kidnapping TargetA.",
+      "casualInterruptible": false,
+      "checkOverrideOnDamage": "Never",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "LayDown": {
+      "defName": "LayDown",
+      "driverClass": "JobDriver_LayDown",
+      "reportString": "lying down.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "neverShowWeapon": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "LayDownAwake": {
+      "defName": "LayDownAwake",
+      "driverClass": "JobDriver_LayDownAwake",
+      "reportString": "lying down.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "neverShowWeapon": true,
+      "isCrawlingIfDowned": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "LayDownResting": {
+      "defName": "LayDownResting",
+      "driverClass": "JobDriver_LayDownResting",
+      "reportString": "lying down.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "neverShowWeapon": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "LayEgg": {
+      "defName": "LayEgg",
+      "driverClass": "JobDriver_LayEgg",
+      "reportString": "laying egg.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Animal.xml"
+      }
+    },
+    "Lovin": {
+      "defName": "Lovin",
+      "driverClass": "JobDriver_Lovin",
+      "reportString": "lovin'.",
+      "casualInterruptible": false,
+      "suspendable": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Maintain": {
+      "defName": "Maintain",
+      "driverClass": "JobDriver_Maintain",
+      "reportString": "maintaining TargetA.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Animal.xml"
+      }
+    },
+    "ManTurret": {
+      "defName": "ManTurret",
+      "driverClass": "JobDriver_ManTurret",
+      "reportString": "operating turret.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "MarryAdjacentPawn": {
+      "defName": "MarryAdjacentPawn",
+      "driverClass": "JobDriver_MarryAdjacentPawn",
+      "reportString": "marrying TargetA.",
+      "casualInterruptible": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Gatherings.xml"
+      }
+    },
+    "Mate": {
+      "defName": "Mate",
+      "driverClass": "JobDriver_Mate",
+      "reportString": "mating with TargetA.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Animal.xml"
+      }
+    },
+    "Meditate": {
+      "defName": "Meditate",
+      "driverClass": "JobDriver_Meditate",
+      "reportString": "meditating.",
+      "joyDuration": 5000,
+      "joyKind": "Meditative",
+      "taleOnCompletion": "Meditated",
+      "isCrawlingIfDowned": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Milk": {
+      "defName": "Milk",
+      "driverClass": "JobDriver_Milk",
+      "reportString": "milking TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Mine": {
+      "defName": "Mine",
+      "driverClass": "JobDriver_Mine",
+      "reportString": "digging at TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Nuzzle": {
+      "defName": "Nuzzle",
+      "driverClass": "JobDriver_Nuzzle",
+      "reportString": "nuzzling TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Animal.xml"
+      }
+    },
+    "OfferHelp": {
+      "defName": "OfferHelp",
+      "driverClass": "JobDriver_OfferHelp",
+      "reportString": "helping TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Open": {
+      "defName": "Open",
+      "driverClass": "JobDriver_Open",
+      "reportString": "opening TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "OperateDeepDrill": {
+      "defName": "OperateDeepDrill",
+      "driverClass": "JobDriver_OperateDeepDrill",
+      "reportString": "drilling at TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "OperateScanner": {
+      "defName": "OperateScanner",
+      "driverClass": "JobDriver_OperateScanner",
+      "reportString": "scanning at TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "PaintBuilding": {
+      "defName": "PaintBuilding",
+      "driverClass": "JobDriver_PaintBuilding",
+      "reportString": "painting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "PaintFloor": {
+      "defName": "PaintFloor",
+      "driverClass": "JobDriver_PaintFloor",
+      "reportString": "painting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "PickupToHold": {
+      "defName": "PickupToHold",
+      "driverClass": "JobDriver_PickupToHold",
+      "reportString": "picking up TargetA.",
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "PlaceNoCostFrame": {
+      "defName": "PlaceNoCostFrame",
+      "driverClass": "JobDriver_PlaceNoCostFrame",
+      "reportString": "building TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "PlantSeed": {
+      "defName": "PlantSeed",
+      "driverClass": "JobDriver_PlantSeed",
+      "reportString": "planting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Play_Billiards": {
+      "defName": "Play_Billiards",
+      "driverClass": "JobDriver_PlayBilliards",
+      "reportString": "playing billiards.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 2,
+      "joySkill": "Shooting",
+      "joyXpPerTick": 0.004,
+      "joyKind": "Gaming_Dexterity",
+      "taleOnCompletion": "PlayedGame",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Play_Chess": {
+      "defName": "Play_Chess",
+      "driverClass": "JobDriver_SitFacingBuilding",
+      "reportString": "playing chess.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 2,
+      "joySkill": "Intellectual",
+      "joyXpPerTick": 0.002,
+      "joyKind": "Gaming_Cerebral",
+      "taleOnCompletion": "PlayedGame",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Play_GameOfUr": {
+      "defName": "Play_GameOfUr",
+      "driverClass": "JobDriver_SitFacingBuilding",
+      "reportString": "playing the game of Ur.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 2,
+      "joySkill": "Intellectual",
+      "joyXpPerTick": 0.0015,
+      "joyKind": "Gaming_Cerebral",
+      "taleOnCompletion": "PlayedGame",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Play_Hoopstone": {
+      "defName": "Play_Hoopstone",
+      "driverClass": "JobDriver_PlayHoopstone",
+      "reportString": "playing hoopstone.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 3,
+      "joySkill": "Shooting",
+      "joyXpPerTick": 0.003,
+      "joyKind": "Gaming_Dexterity",
+      "taleOnCompletion": "PlayedGame",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Play_Horseshoes": {
+      "defName": "Play_Horseshoes",
+      "driverClass": "JobDriver_PlayHorseshoes",
+      "reportString": "playing horseshoes.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 3,
+      "joySkill": "Shooting",
+      "joyXpPerTick": 0.003,
+      "joyKind": "Gaming_Dexterity",
+      "taleOnCompletion": "PlayedGame",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Play_MusicalInstrument": {
+      "defName": "Play_MusicalInstrument",
+      "driverClass": "JobDriver_PlayMusicalInstrument",
+      "reportString": "playing TargetA.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 1,
+      "joySkill": "Artistic",
+      "joyXpPerTick": 0.0015,
+      "joyKind": "HighCulture",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Play_Poker": {
+      "defName": "Play_Poker",
+      "driverClass": "JobDriver_PlayPoker",
+      "reportString": "playing poker.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 4,
+      "joySkill": "Intellectual",
+      "joyXpPerTick": 0.004,
+      "joyKind": "Gaming_Cerebral",
+      "taleOnCompletion": "PlayedGame",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Pray": {
+      "defName": "Pray",
+      "driverClass": "JobDriver_RelaxAlone",
+      "reportString": "praying.",
+      "joyDuration": 3000,
+      "joyKind": "Meditative",
+      "taleOnCompletion": "Prayed",
+      "isCrawlingIfDowned": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "PredatorHunt": {
+      "defName": "PredatorHunt",
+      "driverClass": "JobDriver_PredatorHunt",
+      "reportString": "hunting TargetA.",
+      "casualInterruptible": false,
+      "checkOverrideOnDamage": "OnlyIfInstigatorNotJobTarget",
+      "allowOpportunisticPrefix": true,
+      "neverFleeFromEnemies": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Animal.xml"
+      }
+    },
+    "PrepareCaravan_CollectAnimals": {
+      "defName": "PrepareCaravan_CollectAnimals",
+      "driverClass": "JobDriver_PrepareCaravan_CollectAnimals",
+      "reportString": "leading TargetA to exit.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Caravan.xml"
+      }
+    },
+    "PrepareCaravan_GatherAnimals": {
+      "defName": "PrepareCaravan_GatherAnimals",
+      "driverClass": "JobDriver_PrepareCaravan_GatherAnimals",
+      "reportString": "leading TargetA to caravan spot.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Caravan.xml"
+      }
+    },
+    "PrepareCaravan_GatherDownedPawns": {
+      "defName": "PrepareCaravan_GatherDownedPawns",
+      "driverClass": "JobDriver_GatherDownedPawnToCell",
+      "reportString": "preparing to leave.",
+      "allowOpportunisticPrefix": true,
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Caravan.xml"
+      }
+    },
+    "PrepareCaravan_GatherItems": {
+      "defName": "PrepareCaravan_GatherItems",
+      "driverClass": "JobDriver_PrepareCaravan_GatherItems",
+      "reportString": "gathering supplies.",
+      "suspendable": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Caravan.xml"
+      }
+    },
+    "PrisonerAttemptRecruit": {
+      "defName": "PrisonerAttemptRecruit",
+      "driverClass": "JobDriver_ChatWithPrisoner",
+      "reportString": "attempting to recruit TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "PrisonerExecution": {
+      "defName": "PrisonerExecution",
+      "driverClass": "JobDriver_Execute",
+      "reportString": "executing TargetA.",
+      "alwaysShowWeapon": true,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Reading": {
+      "defName": "Reading",
+      "driverClass": "JobDriver_Reading",
+      "casualInterruptible": false,
+      "joyDuration": 8000,
+      "joyKind": "Reading",
+      "reportString": "reading TargetA",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "RearmTurret": {
+      "defName": "RearmTurret",
+      "driverClass": "JobDriver_Refuel",
+      "reportString": "rearming TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "RearmTurretAtomic": {
+      "defName": "RearmTurretAtomic",
+      "driverClass": "JobDriver_RefuelAtomic",
+      "reportString": "rearming TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Refuel": {
+      "defName": "Refuel",
+      "driverClass": "JobDriver_Refuel",
+      "reportString": "refueling TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "RefuelAtomic": {
+      "defName": "RefuelAtomic",
+      "driverClass": "JobDriver_RefuelAtomic",
+      "reportString": "refueling TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "ReleaseAnimalToWild": {
+      "defName": "ReleaseAnimalToWild",
+      "driverClass": "JobDriver_ReleaseAnimalToWild",
+      "reportString": "releasing TargetA into the wild.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "ReleasePrisoner": {
+      "defName": "ReleasePrisoner",
+      "driverClass": "JobDriver_ReleasePrisoner",
+      "reportString": "releasing TargetA.",
+      "alwaysShowWeapon": true,
+      "allowOpportunisticPrefix": true,
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Reload": {
+      "defName": "Reload",
+      "driverClass": "JobDriver_Reload",
+      "reportString": "reloading TargetA.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "RemoveApparel": {
+      "defName": "RemoveApparel",
+      "driverClass": "JobDriver_RemoveApparel",
+      "reportString": "removing TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "RemoveFloor": {
+      "defName": "RemoveFloor",
+      "driverClass": "JobDriver_RemoveFloor",
+      "reportString": "removing floor.",
+      "allowOpportunisticPrefix": true,
+      "displayAsAreaInFloatMenu": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "RemoveFoundation": {
+      "defName": "RemoveFoundation",
+      "driverClass": "JobDriver_RemoveFoundation",
+      "reportString": "removing bridges.",
+      "allowOpportunisticPrefix": true,
+      "displayAsAreaInFloatMenu": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "RemovePaintBuilding": {
+      "defName": "RemovePaintBuilding",
+      "driverClass": "JobDriver_RemovePaintBuilding",
+      "reportString": "removing paint from TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "RemovePaintFloor": {
+      "defName": "RemovePaintFloor",
+      "driverClass": "JobDriver_RemovePaintFloor",
+      "reportString": "removing paint from TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "RemoveRoof": {
+      "defName": "RemoveRoof",
+      "driverClass": "JobDriver_RemoveRoof",
+      "reportString": "removing roof.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Repair": {
+      "defName": "Repair",
+      "driverClass": "JobDriver_Repair",
+      "reportString": "repairing TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Replant": {
+      "defName": "Replant",
+      "driverClass": "JobDriver_Replant",
+      "reportString": "replanting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Rescue": {
+      "defName": "Rescue",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "rescuing TargetA.",
+      "casualInterruptible": false,
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Research": {
+      "defName": "Research",
+      "driverClass": "JobDriver_Research",
+      "reportString": "researching.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Resurrect": {
+      "defName": "Resurrect",
+      "driverClass": "JobDriver_Resurrect",
+      "reportString": "resurrecting TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "ReturnedCaravan_PenAnimals": {
+      "defName": "ReturnedCaravan_PenAnimals",
+      "driverClass": "JobDriver_ReturnedCaravan_PenAnimals",
+      "reportString": "taking TargetA back to a pen.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Caravan.xml"
+      }
+    },
+    "RopeRoamerToHitchingPost": {
+      "defName": "RopeRoamerToHitchingPost",
+      "driverClass": "JobDriver_RopeRoamerToHitchingPost",
+      "reportString": "leading TargetA to hitching spot.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "RopeRoamerToUnenclosedPen": {
+      "defName": "RopeRoamerToUnenclosedPen",
+      "driverClass": "JobDriver_RopeRoamerToUnenclosedPen",
+      "reportString": "leading TargetA to TargetC.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "RopeToPen": {
+      "defName": "RopeToPen",
+      "driverClass": "JobDriver_RopeToPen",
+      "reportString": "leading TargetA to TargetC.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Shear": {
+      "defName": "Shear",
+      "driverClass": "JobDriver_Shear",
+      "reportString": "shearing TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Skygaze": {
+      "defName": "Skygaze",
+      "driverClass": "JobDriver_Skygaze",
+      "reportString": "skygazing.",
+      "joyDuration": 4000,
+      "joyKind": "Meditative",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Slaughter": {
+      "defName": "Slaughter",
+      "driverClass": "JobDriver_Slaughter",
+      "reportString": "slaughtering TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "SmoothFloor": {
+      "defName": "SmoothFloor",
+      "driverClass": "JobDriver_SmoothFloor",
+      "reportString": "smoothing floor.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "SmoothWall": {
+      "defName": "SmoothWall",
+      "driverClass": "JobDriver_SmoothWall",
+      "reportString": "smoothing wall.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "SocialFight": {
+      "defName": "SocialFight",
+      "driverClass": "JobDriver_AttackMelee",
+      "reportString": "fighting with TargetA.",
+      "casualInterruptible": false,
+      "neverShowWeapon": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "SocialRelax": {
+      "defName": "SocialRelax",
+      "driverClass": "JobDriver_SocialRelax",
+      "reportString": "relaxing socially.",
+      "joyDuration": 4000,
+      "joyKind": "Social",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Sow": {
+      "defName": "Sow",
+      "driverClass": "JobDriver_PlantSow",
+      "reportString": "sowing TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "SpectateCeremony": {
+      "defName": "SpectateCeremony",
+      "driverClass": "JobDriver_Spectate",
+      "reportString": "spectating.",
+      "neverShowWeapon": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Gatherings.xml"
+      }
+    },
+    "StandAndBeSociallyActive": {
+      "defName": "StandAndBeSociallyActive",
+      "driverClass": "JobDriver_StandAndBeSociallyActive",
+      "reportString": "relaxing socially.",
+      "neverShowWeapon": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Gatherings.xml"
+      }
+    },
+    "StandAndStare": {
+      "defName": "StandAndStare",
+      "driverClass": "JobDriver_Wait",
+      "reportString": "staring.",
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "ifFlyingKeepFlying": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Steal": {
+      "defName": "Steal",
+      "driverClass": "JobDriver_TakeAndExitMap",
+      "reportString": "stealing TargetA.",
+      "casualInterruptible": false,
+      "checkOverrideOnDamage": "Never",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Strip": {
+      "defName": "Strip",
+      "driverClass": "JobDriver_Strip",
+      "reportString": "stripping TargetA.",
+      "taleOnCompletion": "Stripped",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "StudyInteract": {
+      "defName": "StudyInteract",
+      "driverClass": "JobDriver_StudyInteract",
+      "reportString": "Studying TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "StudyItem": {
+      "defName": "StudyItem",
+      "driverClass": "JobDriver_StudyItem",
+      "allowOpportunisticPrefix": true,
+      "reportString": "Studying TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "TakeBeerOutOfFermentingBarrel": {
+      "defName": "TakeBeerOutOfFermentingBarrel",
+      "driverClass": "JobDriver_TakeBeerOutOfFermentingBarrel",
+      "reportString": "taking beer out of TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "TakeCountToInventory": {
+      "defName": "TakeCountToInventory",
+      "driverClass": "JobDriver_TakeCountToInventory",
+      "reportString": "taking TargetA to inventory.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "TakeDownedPawnToBedDrafted": {
+      "defName": "TakeDownedPawnToBedDrafted",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "taking TargetA to bed.",
+      "allowOpportunisticPrefix": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "TakeFromOtherInventory": {
+      "defName": "TakeFromOtherInventory",
+      "driverClass": "JobDriver_TakeFromOtherInventory",
+      "reportString": "grabbing TargetA from TargetB.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "TakeInventory": {
+      "defName": "TakeInventory",
+      "driverClass": "JobDriver_TakeInventory",
+      "reportString": "taking TargetA to inventory.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "TakeToBedToOperate": {
+      "defName": "TakeToBedToOperate",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "taking TargetA to bed.",
+      "allowOpportunisticPrefix": true,
+      "dropThingBeforeJob": false,
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "TakeWoundedPrisonerToBed": {
+      "defName": "TakeWoundedPrisonerToBed",
+      "driverClass": "JobDriver_TakeToBed",
+      "reportString": "taking wounded prisoner TargetA.",
+      "makeTargetPrisoner": true,
+      "allowOpportunisticPrefix": true,
+      "carryThingAfterJob": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "Tame": {
+      "defName": "Tame",
+      "driverClass": "JobDriver_Tame",
+      "reportString": "taming TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "TendPatient": {
+      "defName": "TendPatient",
+      "driverClass": "JobDriver_TendPatient",
+      "reportString": "tending to TargetA.",
+      "casualInterruptible": false,
+      "suspendable": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "TradeWithPawn": {
+      "defName": "TradeWithPawn",
+      "driverClass": "JobDriver_TradeWithPawn",
+      "reportString": "trading with TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Train": {
+      "defName": "Train",
+      "driverClass": "JobDriver_Train",
+      "reportString": "training TargetA.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "TriggerObject": {
+      "defName": "TriggerObject",
+      "driverClass": "JobDriver_UseItem",
+      "allowOpportunisticPrefix": true,
+      "reportString": "triggering TargetA.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Uninstall": {
+      "defName": "Uninstall",
+      "driverClass": "JobDriver_Uninstall",
+      "reportString": "uninstalling TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "UnloadInventory": {
+      "defName": "UnloadInventory",
+      "driverClass": "JobDriver_UnloadInventory",
+      "reportString": "unloading TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "UnloadYourInventory": {
+      "defName": "UnloadYourInventory",
+      "driverClass": "JobDriver_UnloadYourInventory",
+      "reportString": "unloading inventory.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Unrope": {
+      "defName": "Unrope",
+      "driverClass": "JobDriver_Unrope",
+      "reportString": "unroping TargetA.",
+      "casualInterruptible": false,
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "UseArtifact": {
+      "defName": "UseArtifact",
+      "driverClass": "JobDriver_UseItem",
+      "reportString": "activating artifact.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "UseCommsConsole": {
+      "defName": "UseCommsConsole",
+      "driverClass": "JobDriver_UseCommsConsole",
+      "reportString": "using comms console.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Work.xml"
+      }
+    },
+    "UseItem": {
+      "defName": "UseItem",
+      "driverClass": "JobDriver_UseItem",
+      "reportString": "using TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "UseNeurotrainer": {
+      "defName": "UseNeurotrainer",
+      "driverClass": "JobDriver_UseItem",
+      "reportString": "using neurotrainer.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "UseTelescope": {
+      "defName": "UseTelescope",
+      "driverClass": "JobDriver_WatchBuilding",
+      "reportString": "using telescope.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 1,
+      "joySkill": "Intellectual",
+      "joyXpPerTick": 0.004,
+      "joyKind": "Telescope",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "UseVerbOnThing": {
+      "defName": "UseVerbOnThing",
+      "driverClass": "JobDriver_CastVerbOnce",
+      "allowOpportunisticPrefix": true,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "UseVerbOnThingStatic": {
+      "defName": "UseVerbOnThingStatic",
+      "driverClass": "JobDriver_CastVerbOnceStatic",
+      "allowOpportunisticPrefix": false,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "UseVerbOnThingStaticReserve": {
+      "defName": "UseVerbOnThingStaticReserve",
+      "driverClass": "JobDriver_CastVerbOnceStaticReserve",
+      "allowOpportunisticPrefix": false,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "ViewArt": {
+      "defName": "ViewArt",
+      "driverClass": "JobDriver_ViewArt",
+      "reportString": "viewing art.",
+      "joyDuration": 4000,
+      "joyKind": "Meditative",
+      "isCrawlingIfDowned": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "VisitGrave": {
+      "defName": "VisitGrave",
+      "driverClass": "JobDriver_VisitGrave",
+      "reportString": "visiting grave.",
+      "joyDuration": 4000,
+      "joyKind": "Meditative",
+      "taleOnCompletion": "VisitedGrave",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "VisitSickPawn": {
+      "defName": "VisitSickPawn",
+      "driverClass": "JobDriver_VisitSickPawn",
+      "reportString": "cheering up patient TargetA.",
+      "joyDuration": 1500,
+      "joyKind": "Social",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Vomit": {
+      "defName": "Vomit",
+      "driverClass": "JobDriver_Vomit",
+      "playerInterruptible": false,
+      "casualInterruptible": false,
+      "reportString": "vomiting.",
+      "suspendable": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Wait": {
+      "defName": "Wait",
+      "driverClass": "JobDriver_Wait",
+      "reportString": "standing.",
+      "isIdle": true,
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Wait_Asleep": {
+      "defName": "Wait_Asleep",
+      "driverClass": "JobDriver_LayDown",
+      "reportString": "sleeping.",
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "isCrawlingIfDowned": false,
+      "neverShowWeapon": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Wait_AsleepDormancy": {
+      "defName": "Wait_AsleepDormancy",
+      "driverClass": "JobDriver_LayDownDormant",
+      "reportString": "sleeping.",
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "isCrawlingIfDowned": false,
+      "neverShowWeapon": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Wait_Combat": {
+      "defName": "Wait_Combat",
+      "driverClass": "JobDriver_Wait",
+      "reportString": "watching for targets.",
+      "alwaysShowWeapon": true,
+      "suspendable": false,
+      "isIdle": true,
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "tryStartFlying": true,
+      "overrideFlyChance": 1,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Wait_Downed": {
+      "defName": "Wait_Downed",
+      "driverClass": "JobDriver_WaitDowned",
+      "reportString": "downed.",
+      "isCrawlingIfDowned": false,
+      "alwaysShowReport": true,
+      "suspendable": false,
+      "neverShowWeapon": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Wait_MaintainPosture": {
+      "defName": "Wait_MaintainPosture",
+      "driverClass": "JobDriver_WaitMaintainPosture",
+      "reportString": "standing.",
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "ifFlyingKeepFlying": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Wait_SafeTemperature": {
+      "defName": "Wait_SafeTemperature",
+      "driverClass": "JobDriver_Wait",
+      "reportString": "waiting in safe temperature.",
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "Wait_Wander": {
+      "defName": "Wait_Wander",
+      "driverClass": "JobDriver_Wait",
+      "reportString": "wandering.",
+      "suspendable": false,
+      "allowOpportunisticPrefix": true,
+      "carryThingAfterJob": true,
+      "dropThingBeforeJob": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    },
+    "WatchTelevision": {
+      "defName": "WatchTelevision",
+      "driverClass": "JobDriver_WatchTelevision",
+      "reportString": "watching television.",
+      "joyDuration": 4000,
+      "joyMaxParticipants": 8,
+      "joyKind": "Television",
+      "allowOpportunisticPrefix": true,
+      "isCrawlingIfDowned": false,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Joy.xml"
+      }
+    },
+    "Wear": {
+      "defName": "Wear",
+      "driverClass": "JobDriver_Wear",
+      "reportString": "wearing TargetA.",
+      "allowOpportunisticPrefix": true,
+      "_meta": {
+        "defType": "JobDef",
+        "sourceFile": "Defs/JobDefs/Jobs_Misc.xml"
+      }
+    }
+  }
+}

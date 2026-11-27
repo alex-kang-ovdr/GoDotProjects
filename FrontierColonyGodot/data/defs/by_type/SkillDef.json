@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "def_type": "SkillDef",
+  "count": 12,
+  "defs": {
+    "Animals": {
+      "defName": "Animals",
+      "description": "Taming, training, and controlling animals.",
+      "skillLabel": "animals",
+      "usuallyDefinedInBackstories": false,
+      "listOrder": 60,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->animals",
+          "subject->herding",
+          "subject->taming",
+          "subject->livestock",
+          "subject->breeding",
+          "subject->zoology",
+          "subject->husbandry",
+          "subject->herding",
+          "subject->domestication",
+          "subject->fauna",
+          "subject->wildlife",
+          "subject->poultry"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Artistic": {
+      "defName": "Artistic",
+      "description": "Crafting art.",
+      "skillLabel": "artistic",
+      "listOrder": 40,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->art",
+          "subject->pottery",
+          "subject->sculpting",
+          "subject->painting",
+          "subject->creativity",
+          "subject->expression",
+          "subject->aesthetics",
+          "subject->design",
+          "subject->sculpture",
+          "subject->impressionism",
+          "subject->artistry"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Construction": {
+      "defName": "Construction",
+      "description": "Constructing and deconstructing structures and furniture.",
+      "skillLabel": "construction",
+      "pawnCreatorSummaryVisible": true,
+      "listOrder": 100,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->construction",
+          "subject->building",
+          "subject->architecture",
+          "subject->engineering",
+          "subject->design",
+          "subject->renovation",
+          "subject->structures",
+          "subject->foundation",
+          "subject->carpentry",
+          "subject->infrastructure"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Cooking": {
+      "defName": "Cooking",
+      "description": "Creating meals from raw ingredients quickly and without accidental food poisoning.",
+      "skillLabel": "cooking",
+      "pawnCreatorSummaryVisible": true,
+      "listOrder": 80,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->cooking",
+          "subject->food",
+          "subject->baking",
+          "subject->cuisine",
+          "subject->recipes",
+          "subject->gastronomy",
+          "subject->flavors",
+          "subject->ingredients",
+          "subject->spices",
+          "subject->nutrition",
+          "subject->taste",
+          "subject->sauces",
+          "subject->meals"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Crafting": {
+      "defName": "Crafting",
+      "description": "Crafting general items including weapons, components, and refined resources.",
+      "skillLabel": "crafting",
+      "listOrder": 50,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->crafting",
+          "subject->assembly",
+          "subject->manufacturing",
+          "subject->handcrafting",
+          "subject->fabrication",
+          "subject->production",
+          "subject->craftsmanship",
+          "subject->machining",
+          "subject->artisanry"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Intellectual": {
+      "defName": "Intellectual",
+      "description": "Researching and drug synthesis.",
+      "skillLabel": "intellectual",
+      "pawnCreatorSummaryVisible": true,
+      "listOrder": 10,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->physics",
+          "subject->chemistry",
+          "subject->orbital dynamics",
+          "subject->mathematics",
+          "subject->biology",
+          "subject->science",
+          "subject->research",
+          "subject->innovation",
+          "subject->discovery",
+          "subject->analysis",
+          "subject->experimentation",
+          "subject->knowledge",
+          "subject->exploration",
+          "subject->physics",
+          "subject->chemistry",
+          "subject->data analysis",
+          "subject->scientific inquiry",
+          "subject->intellectual growth",
+          "subject->academic pursuits",
+          "subject->quantitative analysis",
+          "subject->experiment design",
+          "subject->research methods",
+          "subject->intellectual inquiry"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Medicine": {
+      "defName": "Medicine",
+      "description": "Tending wounds and diseases and performing surgery.",
+      "skillLabel": "medical",
+      "pawnCreatorSummaryVisible": true,
+      "listOrder": 30,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->medicine",
+          "subject->surgery",
+          "subject->bacteria",
+          "subject->skin repair",
+          "subject->healthcare",
+          "subject->medical science",
+          "subject->physiology",
+          "subject->pharmacology",
+          "subject->treatment",
+          "subject->diagnosis",
+          "subject->surgery",
+          "subject->anatomy",
+          "subject->bacteria",
+          "subject->pathology",
+          "subject->disease management",
+          "subject->patient care",
+          "subject->emergency medicine",
+          "subject->nursing",
+          "subject->medical research",
+          "subject->public health",
+          "subject->virology",
+          "subject->health sciences"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Melee": {
+      "defName": "Melee",
+      "description": "Melee combat, both armed and unarmed.",
+      "skillLabel": "melee",
+      "disablingWorkTags": "Violent",
+      "neverDisabledBasedOnWorkTypes": true,
+      "pawnCreatorSummaryVisible": true,
+      "listOrder": 110,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->fighting",
+          "subject->melee",
+          "subject->combat",
+          "subject->martial arts",
+          "subject->swordplay",
+          "subject->weaponry",
+          "subject->brawling",
+          "subject->pugilism",
+          "subject->fencing",
+          "subject->knighthood",
+          "subject->dueling"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Mining": {
+      "defName": "Mining",
+      "description": "Digging tunnels and extracting buried resources.",
+      "skillLabel": "mining",
+      "pawnCreatorSummaryVisible": true,
+      "listOrder": 90,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->mining",
+          "subject->digging",
+          "subject->quarrying",
+          "subject->strip-mining",
+          "subject->excavation",
+          "subject->prospecting",
+          "subject->ore",
+          "subject->tunneling",
+          "subject->drilling",
+          "subject->minerals",
+          "subject->gemology",
+          "subject->geology",
+          "subject->earthmoving"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Plants": {
+      "defName": "Plants",
+      "description": "Sowing, caring for and harvesting crops, and foraging for food while traveling.",
+      "skillLabel": "plants",
+      "pawnCreatorSummaryVisible": true,
+      "listOrder": 70,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->plants",
+          "subject->herbs",
+          "subject->vegetables",
+          "subject->flora",
+          "subject->cultivation",
+          "subject->horticulture",
+          "subject->agriculture",
+          "subject->gardening",
+          "subject->farming",
+          "subject->harvesting",
+          "subject->permaculture",
+          "subject->botany",
+          "subject->crop management",
+          "subject->soil enrichment",
+          "subject->organic farming",
+          "subject->food production",
+          "subject->crop science"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Shooting": {
+      "defName": "Shooting",
+      "description": "Ranged combat, with both high-tech and low-tech weapons.",
+      "skillLabel": "shooting",
+      "pawnCreatorSummaryVisible": true,
+      "disablingWorkTags": "Violent",
+      "neverDisabledBasedOnWorkTypes": true,
+      "listOrder": 120,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->guns",
+          "subject->weapons",
+          "subject->aiming",
+          "subject->shooting",
+          "subject->gunplay",
+          "subject->marksmanship",
+          "subject->firearms",
+          "subject->sniping",
+          "subject->ballistics",
+          "subject->long-range combat",
+          "subject->precision shooting",
+          "subject->rifle mastery",
+          "subject->target practice",
+          "subject->sharpshooting",
+          "subject->ranged tactics",
+          "subject->shot placement",
+          "subject->gun handling",
+          "subject->distance shooting"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    },
+    "Social": {
+      "defName": "Social",
+      "description": "Negotiating, convincing, manipulating, leading, and cheering up others.",
+      "skillLabel": "social",
+      "listOrder": 20,
+      "generalRules": {
+        "rulesStrings": [
+          "subject->communication",
+          "subject->networking",
+          "subject->conflict resolution",
+          "subject->collaboration",
+          "subject->leadership",
+          "subject->empathy",
+          "subject->negotiation",
+          "subject->trade",
+          "subject->listening",
+          "subject->diplomacy",
+          "subject->teamwork",
+          "subject->etiquette",
+          "subject->charisma",
+          "subject->social intelligence",
+          "subject->assertiveness",
+          "subject->emotional intelligence",
+          "subject->communication skills"
+        ]
+      },
+      "_meta": {
+        "defType": "SkillDef",
+        "sourceFile": "Defs/SkillDefs/Skills.xml"
+      }
+    }
+  }
+}

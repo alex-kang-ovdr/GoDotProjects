@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "def_type": "ResearchTabDef",
+  "count": 1,
+  "defs": {
+    "Main": {
+      "defName": "Main",
+      "label": "Main",
+      "generalTitle": "Main research projects",
+      "generalDescription": "Unlock new technologies by researching at a research bench. You can only have one active project at a time.",
+      "_meta": {
+        "defType": "ResearchTabDef",
+        "sourceFile": "Defs/ResearchProjectDefs/ResearchTabs.xml"
+      }
+    }
+  }
+}

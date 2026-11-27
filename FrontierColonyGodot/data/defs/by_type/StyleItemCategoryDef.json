@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "def_type": "StyleItemCategoryDef",
+  "count": 10,
+  "defs": {
+    "Cannibal": {
+      "defName": "Cannibal",
+      "label": "cannibal",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Minimal": {
+      "defName": "Minimal",
+      "label": "minimal",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Misc": {
+      "defName": "Misc",
+      "label": "misc",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Moustache": {
+      "defName": "Moustache",
+      "label": "moustache",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Punk": {
+      "defName": "Punk",
+      "label": "punk",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Royal": {
+      "defName": "Royal",
+      "label": "royal",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Rural": {
+      "defName": "Rural",
+      "label": "rural",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Soldier": {
+      "defName": "Soldier",
+      "label": "soldier",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Tribal": {
+      "defName": "Tribal",
+      "label": "tribal",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    },
+    "Urban": {
+      "defName": "Urban",
+      "label": "urban",
+      "_meta": {
+        "defType": "StyleItemCategoryDef",
+        "sourceFile": "Defs/Misc/HairDefs/StyleItemCategoryDefs.xml"
+      }
+    }
+  }
+}

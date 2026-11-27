@@ -35,6 +35,8 @@ var _zone_end := NO_CELL
 var _panning := false
 var _clock := 0.0
 var _next_frame := 0.0
+var _defs_db: DefsDatabase
+var _def_tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -66,10 +68,31 @@ func set_selected(ids: Array) -> void:
 
 
 func center_colony() -> void:
-	_center = Vector2(23.5, 15.6)
+	if _state.get("engineMode") == "rworld":
+		_center = Vector2(13.5, 12.5)
+	else:
+		_center = Vector2(23.5, 15.6)
 	_zoom = 1.0
 	_clamp_camera()
 	queue_redraw()
+
+
+func _sprite_for_def(def_name: String) -> Texture2D:
+	if def_name.is_empty() or _state.get("engineMode") != "rworld":
+		return null
+	if _def_tex_cache.has(def_name):
+		return _def_tex_cache[def_name]
+	if _defs_db == null:
+		_defs_db = DefsDatabase.new()
+	var td := _defs_db.get_def("ThingDef", def_name)
+	var tp := str(td.get("graphicData", {}).get("texPath", ""))
+	var tex: Texture2D = null
+	if not tp.is_empty():
+		var paths := _defs_db.resolve_texture_paths(tp)
+		if not paths.is_empty():
+			tex = _defs_db.load_texture_from_path(paths[0])
+	_def_tex_cache[def_name] = tex
+	return tex
 
 
 func zoom_by(multiplier: float) -> void:
@@ -375,6 +398,13 @@ func _draw_crop(pos: Vector2, growth: float) -> void:
 			draw_circle(pos + plant + Vector2(0.02, -reach), 0.041, AMBER)
 
 func _draw_structure(pos: Vector2, building: Dictionary) -> void:
+	var sprite := _sprite_for_def(str(building.get("defName", "")))
+	if sprite != null:
+		draw_texture_rect(sprite, Rect2(pos + Vector2(0.03, 0.03), Vector2(0.94, 0.94)), false)
+		var hp_ratio := float(building.get("hp", 1.0)) / maxf(1.0, float(building.get("maxHp", 1.0)))
+		if hp_ratio < 0.96:
+			_bar(pos + Vector2(0.12, 0.9), 0.76, hp_ratio, Color("#c68a5c"))
+		return
 	var kind := str(building.get("type", "wall"))
 	match kind:
 		"wall":

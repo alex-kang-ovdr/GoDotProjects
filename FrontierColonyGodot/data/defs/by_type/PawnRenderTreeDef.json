@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "def_type": "PawnRenderTreeDef",
+  "count": 3,
+  "defs": {
+    "Animal": {
+      "defName": "Animal",
+      "root": {
+        "_class": "PawnRenderNodeProperties_Parent",
+        "debugLabel": "Root",
+        "tagDef": "Root",
+        "children": [
+          {
+            "debugLabel": "Body",
+            "tagDef": "Body",
+            "nodeClass": "PawnRenderNode_AnimalPart_Body",
+            "workerClass": "PawnRenderNodeWorker_AnimalBody",
+            "useRottenColor": true,
+            "children": [
+              {
+                "debugLabel": "Wounds",
+                "nodeClass": "PawnRenderNode_AnimalPart",
+                "workerClass": "PawnRenderNodeWorker_OverlayWounds",
+                "overlayLayer": "Body",
+                "useGraphic": false,
+                "baseLayer": 3
+              },
+              {
+                "debugLabel": "Pack",
+                "nodeClass": "PawnRenderNode_AnimalPack",
+                "workerClass": "PawnRenderNodeWorker_AnimalPack",
+                "rotDrawMode": "Fresh, Rotting",
+                "baseLayer": 5
+              },
+              {
+                "debugLabel": "Firefoam",
+                "nodeClass": "PawnRenderNode_AnimalPart",
+                "workerClass": "PawnRenderNodeWorker_OverlayFirefoam",
+                "overlayLayer": "Body",
+                "useGraphic": false,
+                "baseLayer": 10
+              }
+            ]
+          },
+          {
+            "_class": "PawnRenderNodeProperties_Carried",
+            "debugLabel": "Carried thing",
+            "workerClass": "PawnRenderNodeWorker_Carried"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "PawnRenderTreeDef",
+        "sourceFile": "Defs/PawnRenderTreeDefs/PawnRenderTreeDefs.xml"
+      }
+    },
+    "Humanlike": {
+      "defName": "Humanlike",
+      "root": {
+        "_class": "PawnRenderNodeProperties_Parent",
+        "debugLabel": "Root",
+        "tagDef": "Root",
+        "children": [
+          {
+            "debugLabel": "Body",
+            "nodeClass": "PawnRenderNode_Body",
+            "workerClass": "PawnRenderNodeWorker_Body",
+            "tagDef": "Body",
+            "skipFlag": "Body",
+            "colorType": "Skin",
+            "useRottenColor": true,
+            "useSkinShader": true,
+            "children": [
+              {
+                "_class": "PawnRenderNodeProperties_Overlay",
+                "debugLabel": "Wounds - pre apparel",
+                "workerClass": "PawnRenderNodeWorker_OverlayWounds",
+                "overlayLayer": "Body",
+                "baseLayer": 8
+              },
+              {
+                "_class": "PawnRenderNodeProperties_Parent",
+                "debugLabel": "Apparel root",
+                "tagDef": "ApparelBody",
+                "baseLayer": 20
+              },
+              {
+                "_class": "PawnRenderNodeProperties_Overlay",
+                "debugLabel": "Wounds - post apparel",
+                "workerClass": "PawnRenderNodeWorker_OverlayWounds",
+                "overlayOverApparel": true,
+                "overlayLayer": "Body",
+                "baseLayer": 30
+              },
+              {
+                "_class": "PawnRenderNodeProperties_Overlay",
+                "debugLabel": "Firefoam",
+                "workerClass": "PawnRenderNodeWorker_OverlayFirefoam",
+                "overlayLayer": "Body",
+                "baseLayer": 40
+              }
+            ]
+          },
+          {
+            "debugLabel": "Head stump",
+            "nodeClass": "PawnRenderNode_Stump",
+            "workerClass": "PawnRenderNodeWorker_Stump",
+            "texPath": "Things/Pawn/Humanlike/Heads/None_Average_Stump",
+            "baseLayer": 50,
+            "colorType": "Skin",
+            "skipFlag": "Head",
+            "useSkinShader": true,
+            "useRottenColor": true,
+            "rotDrawMode": "Fresh, Rotting"
+          },
+          {
+            "debugLabel": "Head",
+            "nodeClass": "PawnRenderNode_Head",
+            "workerClass": "PawnRenderNodeWorker_Head",
+            "tagDef": "Head",
+            "skipFlag": "Head",
+            "baseLayer": 50,
+            "colorType": "Skin",
+            "useRottenColor": true,
+            "useSkinShader": true,
+            "children": [
+              {
+                "debugLabel": "Beard",
+                "nodeClass": "PawnRenderNode_Beard",
+                "workerClass": "PawnRenderNodeWorker_Beard",
+                "rotDrawMode": "Fresh, Rotting",
+                "colorType": "Hair",
+                "skipFlag": "Beard",
+                "baseLayer": 60
+              },
+              {
+                "debugLabel": "Hair",
+                "nodeClass": "PawnRenderNode_Hair",
+                "workerClass": "PawnRenderNodeWorker_FlipWhenCrawling",
+                "rotDrawMode": "Fresh, Rotting",
+                "colorType": "Hair",
+                "skipFlag": "Hair",
+                "baseLayer": 62
+              },
+              {
+                "_class": "PawnRenderNodeProperties_Overlay",
+                "debugLabel": "Head wounds",
+                "workerClass": "PawnRenderNodeWorker_OverlayWounds",
+                "overlayLayer": "Head",
+                "baseLayer": 65
+              },
+              {
+                "_class": "PawnRenderNodeProperties_Parent",
+                "debugLabel": "Apparel root",
+                "tagDef": "ApparelHead",
+                "baseLayer": 70
+              },
+              {
+                "_class": "PawnRenderNodeProperties_Overlay",
+                "debugLabel": "Firefoam",
+                "workerClass": "PawnRenderNodeWorker_OverlayFirefoam",
+                "overlayLayer": "Head",
+                "baseLayer": 85
+              },
+              {
+                "_class": "PawnRenderNodeProperties_Overlay",
+                "debugLabel": "Status overlay",
+                "workerClass": "PawnRenderNodeWorker_OverlayStatus",
+                "baseLayer": 100
+              }
+            ]
+          },
+          {
+            "_class": "PawnRenderNodeProperties_Carried",
+            "debugLabel": "Weapon/carried thing",
+            "workerClass": "PawnRenderNodeWorker_Carried"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "PawnRenderTreeDef",
+        "sourceFile": "Defs/PawnRenderTreeDefs/PawnRenderTreeDefs.xml"
+      }
+    },
+    "Misc": {
+      "defName": "Misc",
+      "root": {
+        "_class": "PawnRenderNodeProperties_Parent",
+        "debugLabel": "Root",
+        "tagDef": "Root",
+        "children": [
+          {
+            "debugLabel": "Body",
+            "tagDef": "Body",
+            "nodeClass": "PawnRenderNode_AnimalPart",
+            "useRottenColor": true,
+            "children": [
+              {
+                "debugLabel": "Wounds",
+                "nodeClass": "PawnRenderNode_AnimalPart",
+                "workerClass": "PawnRenderNodeWorker_OverlayWounds",
+                "overlayLayer": "Body",
+                "useGraphic": false,
+                "baseLayer": 3
+              },
+              {
+                "debugLabel": "Firefoam",
+                "nodeClass": "PawnRenderNode_AnimalPart",
+                "workerClass": "PawnRenderNodeWorker_OverlayFirefoam",
+                "overlayLayer": "Body",
+                "useGraphic": false,
+                "baseLayer": 5
+              }
+            ]
+          },
+          {
+            "_class": "PawnRenderNodeProperties_Carried",
+            "debugLabel": "Weapon/carried thing",
+            "workerClass": "PawnRenderNodeWorker_Carried"
+          }
+        ]
+      },
+      "_meta": {
+        "defType": "PawnRenderTreeDef",
+        "sourceFile": "Defs/PawnRenderTreeDefs/PawnRenderTreeDefs.xml"
+      }
+    }
+  }
+}

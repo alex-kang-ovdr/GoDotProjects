@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "def_type": "JoyGiverDef",
+  "count": 20,
+  "defs": {
+    "BuildSnowman": {
+      "defName": "BuildSnowman",
+      "giverClass": "JoyGiver_BuildSnowman",
+      "baseChance": 0.75,
+      "jobDef": "BuildSnowman",
+      "joyKind": "Meditative",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "requiresEnjoyOutdoors": true,
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "EatChocolate": {
+      "defName": "EatChocolate",
+      "giverClass": "JoyGiver_Ingest",
+      "baseChance": 2.5,
+      "thingDefs": [
+        "Chocolate",
+        "InsectJelly"
+      ],
+      "joyKind": "Gluttonous",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "GoForWalk": {
+      "defName": "GoForWalk",
+      "giverClass": "JoyGiver_GoForWalk",
+      "baseChance": 1,
+      "jobDef": "GoForWalk",
+      "joyKind": "Meditative",
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Meditate": {
+      "defName": "Meditate",
+      "giverClass": "JoyGiver_Meditate",
+      "baseChance": 1,
+      "pctPawnsEverDo": 0.4,
+      "joyKind": "Meditative",
+      "canDoWhileInBed": true,
+      "jobDef": "Meditate",
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Play_Billiards": {
+      "defName": "Play_Billiards",
+      "giverClass": "JoyGiver_PlayBilliards",
+      "baseChance": 4,
+      "thingDefs": [
+        "BilliardsTable"
+      ],
+      "jobDef": "Play_Billiards",
+      "joyKind": "Gaming_Dexterity",
+      "requiredCapacities": [
+        "Sight",
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Play_Chess": {
+      "defName": "Play_Chess",
+      "giverClass": "JoyGiver_InteractBuildingSitAdjacent",
+      "baseChance": 2,
+      "thingDefs": [
+        "ChessTable"
+      ],
+      "jobDef": "Play_Chess",
+      "joyKind": "Gaming_Cerebral",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Play_GameOfUr": {
+      "defName": "Play_GameOfUr",
+      "giverClass": "JoyGiver_InteractBuildingSitAdjacent",
+      "baseChance": 2,
+      "requireChair": false,
+      "thingDefs": [
+        "GameOfUrBoard"
+      ],
+      "jobDef": "Play_GameOfUr",
+      "joyKind": "Gaming_Cerebral",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Play_Hoopstone": {
+      "defName": "Play_Hoopstone",
+      "giverClass": "JoyGiver_WatchBuilding",
+      "baseChance": 2,
+      "thingDefs": [
+        "HoopstoneRing"
+      ],
+      "jobDef": "Play_Hoopstone",
+      "desireSit": false,
+      "joyKind": "Gaming_Dexterity",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Play_Horseshoes": {
+      "defName": "Play_Horseshoes",
+      "giverClass": "JoyGiver_WatchBuilding",
+      "baseChance": 2.5,
+      "thingDefs": [
+        "HorseshoesPin"
+      ],
+      "jobDef": "Play_Horseshoes",
+      "desireSit": false,
+      "joyKind": "Gaming_Dexterity",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Play_Poker": {
+      "defName": "Play_Poker",
+      "giverClass": "JoyGiver_InteractBuildingSitAdjacent",
+      "baseChance": 4,
+      "thingDefs": [
+        "PokerTable"
+      ],
+      "jobDef": "Play_Poker",
+      "joyKind": "Gaming_Cerebral",
+      "requiredCapacities": [
+        "Sight",
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Pray": {
+      "defName": "Pray",
+      "giverClass": "JoyGiver_InPrivateRoom",
+      "baseChance": 1,
+      "pctPawnsEverDo": 0.5,
+      "jobDef": "Pray",
+      "joyKind": "Meditative",
+      "canDoWhileInBed": true,
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Reading": {
+      "defName": "Reading",
+      "giverClass": "JoyGiver_Read",
+      "baseChance": 3,
+      "jobDef": "Reading",
+      "joyKind": "Reading",
+      "requiredCapacities": [
+        "Sight",
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "Skygaze": {
+      "defName": "Skygaze",
+      "giverClass": "JoyGiver_Skygaze",
+      "baseChance": 1,
+      "jobDef": "Skygaze",
+      "joyKind": "Meditative",
+      "requiredCapacities": [
+        "Sight"
+      ],
+      "requiresEnjoyOutdoors": true,
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "SocialRelax": {
+      "defName": "SocialRelax",
+      "giverClass": "JoyGiver_SocialRelax",
+      "baseChance": 4,
+      "jobDef": "SocialRelax",
+      "joyKind": "Social",
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "TakeDrug": {
+      "defName": "TakeDrug",
+      "giverClass": "JoyGiver_TakeDrug",
+      "baseChance": 4,
+      "joyKind": "Chemical",
+      "requiredCapacities": [
+        "Manipulation"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "UseTelescope": {
+      "defName": "UseTelescope",
+      "giverClass": "JoyGiver_InteractBuildingInteractionCell",
+      "baseChance": 2,
+      "thingDefs": [
+        "Telescope"
+      ],
+      "jobDef": "UseTelescope",
+      "joyKind": "Telescope",
+      "unroofedOnly": true,
+      "requiredCapacities": [
+        "Sight"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "ViewArt": {
+      "defName": "ViewArt",
+      "giverClass": "JoyGiver_ViewArt",
+      "baseChance": 1,
+      "jobDef": "ViewArt",
+      "joyKind": "Meditative",
+      "canDoWhileInBed": true,
+      "requiredCapacities": [
+        "Sight"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "VisitGrave": {
+      "defName": "VisitGrave",
+      "giverClass": "JoyGiver_VisitGrave",
+      "baseChance": 1,
+      "jobDef": "VisitGrave",
+      "joyKind": "Meditative",
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "VisitSickPawn": {
+      "defName": "VisitSickPawn",
+      "giverClass": "JoyGiver_VisitSickPawn",
+      "baseChance": 3,
+      "jobDef": "VisitSickPawn",
+      "joyKind": "Social",
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    },
+    "WatchTelevision": {
+      "defName": "WatchTelevision",
+      "giverClass": "JoyGiver_WatchBuilding",
+      "baseChance": 3.5,
+      "canDoWhileInBed": true,
+      "thingDefs": [
+        "TubeTelevision",
+        "FlatscreenTelevision",
+        "MegascreenTelevision"
+      ],
+      "jobDef": "WatchTelevision",
+      "joyKind": "Television",
+      "requiredCapacities": [
+        "Sight"
+      ],
+      "_meta": {
+        "defType": "JoyGiverDef",
+        "sourceFile": "Defs/Joy/JoyGivers.xml"
+      }
+    }
+  }
+}

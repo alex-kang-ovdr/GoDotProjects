@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "def_type": "ComplexThreatDef",
+  "count": 2,
+  "defs": {
+    "MechDrop": {
+      "delayChance": 0.25,
+      "delayTickOptions": [
+        1800,
+        3600,
+        7200,
+        10800,
+        14800,
+        21600,
+        28800,
+        36000
+      ],
+      "threatFactorOverDelayTicksCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1800,
+            1.2
+          ],
+          [
+            36000,
+            1.5
+          ]
+        ]
+      },
+      "defName": "MechDrop",
+      "workerClass": "ComplexThreatWorker_Ambush",
+      "signalActionAmbushType": "Mechanoids",
+      "spawnAroundComplex": true,
+      "useDropPods": true,
+      "_meta": {
+        "defType": "ComplexThreatDef",
+        "sourceFile": "Defs/ComplexThreatDefs/ComplexThreats_Misx.xml",
+        "parentChain": [
+          "DelayedThreat"
+        ]
+      }
+    },
+    "SleepingMechanoids": {
+      "delayChance": 0.25,
+      "delayTickOptions": [
+        1800,
+        3600,
+        7200,
+        10800,
+        14800,
+        21600,
+        28800,
+        36000
+      ],
+      "threatFactorOverDelayTicksCurve": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1800,
+            1.2
+          ],
+          [
+            36000,
+            1.5
+          ]
+        ]
+      },
+      "postSpawnPassiveThreatFactor": 0.5,
+      "spawnInOtherRoomChance": 0.5,
+      "defName": "SleepingMechanoids",
+      "workerClass": "ComplexThreatWorker_SleepingMechanoids",
+      "faction": "Mechanoid",
+      "_meta": {
+        "defType": "ComplexThreatDef",
+        "sourceFile": "Defs/ComplexThreatDefs/ComplexThreats_Misx.xml",
+        "name": "SleepingMechanoids",
+        "parentChain": [
+          "DelayedThreat",
+          "SleepingThreat"
+        ]
+      }
+    }
+  }
+}

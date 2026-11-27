@@ -1,0 +1,438 @@
+{
+  "schema_version": 1,
+  "def_type": "SongDef",
+  "count": 42,
+  "defs": {
+    "A_New_Day": {
+      "clipPath": "Songs/Relax/A_New_Day",
+      "volume": 0.7,
+      "allowedTimeOfDay": "Day",
+      "defName": "A_New_Day",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Alpaca": {
+      "clipPath": "Songs/Relax/Alpaca",
+      "volume": 0.98,
+      "defName": "Alpaca",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Barnstar": {
+      "clipPath": "Songs/Relax/Barnstar",
+      "volume": 0.99,
+      "defName": "Barnstar",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Ceta": {
+      "clipPath": "Songs/Relax/Ceta",
+      "volume": 1.05,
+      "defName": "Ceta",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Chaos_Bringer": {
+      "clipPath": "Songs/Tension/Chaos_Bringer",
+      "volume": 1.0,
+      "tense": true,
+      "defName": "Chaos_Bringer",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Tension.xml",
+        "generatedDefName": true
+      }
+    },
+    "Close_The_Gates": {
+      "clipPath": "Songs/Tension/Close_The_Gates",
+      "volume": 1.0,
+      "tense": true,
+      "defName": "Close_The_Gates",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Tension.xml",
+        "generatedDefName": true
+      }
+    },
+    "Cruel_Sunrise": {
+      "clipPath": "Songs/Relax/Cruel_Sunrise",
+      "volume": 0.98,
+      "defName": "Cruel_Sunrise",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Dont_Freeze_Up": {
+      "clipPath": "Songs/Tension/Dont_Freeze_Up",
+      "volume": 1.0,
+      "tense": true,
+      "defName": "Dont_Freeze_Up",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Tension.xml",
+        "generatedDefName": true
+      }
+    },
+    "EndCreditsSong": {
+      "defName": "EndCreditsSong",
+      "playOnMap": false,
+      "clipPath": "Songs/Misc/End_Credits_Song",
+      "volume": 1.05,
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Misc.xml"
+      }
+    },
+    "EntrySong": {
+      "defName": "EntrySong",
+      "playOnMap": false,
+      "clipPath": "Songs/Entry/Entry_Ambience_Full",
+      "volume": 0.9,
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Entry.xml"
+      }
+    },
+    "Gathering_In": {
+      "clipPath": "Songs/Relax/Gathering_In",
+      "volume": 1.0,
+      "defName": "Gathering_In",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Here_It_Comes": {
+      "clipPath": "Songs/Tension/Here_It_Comes",
+      "volume": 1.0,
+      "tense": true,
+      "defName": "Here_It_Comes",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Tension.xml",
+        "generatedDefName": true
+      }
+    },
+    "I_Like_It_Here": {
+      "clipPath": "Songs/Relax/I_Like_It_Here",
+      "volume": 1.03,
+      "defName": "I_Like_It_Here",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Ice_Shaman": {
+      "clipPath": "Songs/Relax/Ice_Shaman",
+      "volume": 0.97,
+      "commonality": 2.0,
+      "allowedSeasons": [
+        "Winter"
+      ],
+      "defName": "Ice_Shaman",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Jovian_Cycle": {
+      "clipPath": "Songs/Relax/Jovian_Cycle",
+      "volume": 1.02,
+      "defName": "Jovian_Cycle",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Moon_Harvest": {
+      "clipPath": "Songs/Relax/Moon_Harvest",
+      "volume": 1.04,
+      "defName": "Moon_Harvest",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Moving_On": {
+      "clipPath": "Songs/Relax/Moving_On",
+      "volume": 1.0,
+      "defName": "Moving_On",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Night_And_Day": {
+      "clipPath": "Songs/Relax/Night_And_Day",
+      "volume": 0.97,
+      "defName": "Night_And_Day",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Mirage_b": {
+      "clipPath": "Songs/Relax/Noodles_Mirage/Noodle_Mirage_b",
+      "defName": "Noodle_Mirage_b",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Mirage_c": {
+      "clipPath": "Songs/Relax/Noodles_Mirage/Noodle_Mirage_c",
+      "defName": "Noodle_Mirage_c",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Mirage_d": {
+      "clipPath": "Songs/Relax/Noodles_Mirage/Noodle_Mirage_d",
+      "defName": "Noodle_Mirage_d",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Mirage_e": {
+      "clipPath": "Songs/Relax/Noodles_Mirage/Noodle_Mirage_e",
+      "defName": "Noodle_Mirage_e",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Planetfall_a": {
+      "clipPath": "Songs/Relax/Noodles_Planetfall/Noodle_Planetfall_a",
+      "volume": 0.65,
+      "allowedTimeOfDay": "Day",
+      "defName": "Noodle_Planetfall_a",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Planetfall_b": {
+      "clipPath": "Songs/Relax/Noodles_Planetfall/Noodle_Planetfall_b",
+      "volume": 0.65,
+      "allowedTimeOfDay": "Day",
+      "defName": "Noodle_Planetfall_b",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Planetfall_c": {
+      "clipPath": "Songs/Relax/Noodles_Planetfall/Noodle_Planetfall_c",
+      "volume": 0.65,
+      "allowedTimeOfDay": "Day",
+      "defName": "Noodle_Planetfall_c",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Planetfall_d": {
+      "clipPath": "Songs/Relax/Noodles_Planetfall/Noodle_Planetfall_d",
+      "volume": 0.65,
+      "allowedTimeOfDay": "Day",
+      "defName": "Noodle_Planetfall_d",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Planetfall_e": {
+      "clipPath": "Songs/Relax/Noodles_Planetfall/Noodle_Planetfall_e",
+      "volume": 0.65,
+      "allowedTimeOfDay": "Day",
+      "defName": "Noodle_Planetfall_e",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Starscape_a": {
+      "clipPath": "Songs/Relax/Noodles_Starscape/Noodle_Starscape_a",
+      "allowedTimeOfDay": "Night",
+      "defName": "Noodle_Starscape_a",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Starscape_b": {
+      "clipPath": "Songs/Relax/Noodles_Starscape/Noodle_Starscape_b",
+      "allowedTimeOfDay": "Night",
+      "defName": "Noodle_Starscape_b",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Starscape_c": {
+      "clipPath": "Songs/Relax/Noodles_Starscape/Noodle_Starscape_c",
+      "allowedTimeOfDay": "Night",
+      "defName": "Noodle_Starscape_c",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Starscape_d": {
+      "clipPath": "Songs/Relax/Noodles_Starscape/Noodle_Starscape_d",
+      "allowedTimeOfDay": "Night",
+      "defName": "Noodle_Starscape_d",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Starscape_e": {
+      "clipPath": "Songs/Relax/Noodles_Starscape/Noodle_Starscape_e",
+      "allowedTimeOfDay": "Night",
+      "defName": "Noodle_Starscape_e",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Noodle_Starscape_f": {
+      "clipPath": "Songs/Relax/Noodles_Starscape/Noodle_Starscape_f",
+      "allowedTimeOfDay": "Night",
+      "defName": "Noodle_Starscape_f",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Riding_Out": {
+      "clipPath": "Songs/Tension/Riding_Out",
+      "volume": 0.7,
+      "tense": true,
+      "defName": "Riding_Out",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Tension.xml",
+        "generatedDefName": true
+      }
+    },
+    "Rough_Trail": {
+      "clipPath": "Songs/Relax/Rough_Trail",
+      "volume": 1.0,
+      "defName": "Rough_Trail",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Seasons_Turn": {
+      "clipPath": "Songs/Relax/Seasons_Turn",
+      "volume": 1.0,
+      "defName": "Seasons_Turn",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Space_Junk": {
+      "clipPath": "Songs/Relax/Space_Junk",
+      "volume": 0.99,
+      "defName": "Space_Junk",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Terraformer": {
+      "clipPath": "Songs/Relax/Terraformer",
+      "volume": 0.7,
+      "defName": "Terraformer",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "These_Lands": {
+      "clipPath": "Songs/Relax/These_Lands",
+      "volume": 1.0,
+      "defName": "These_Lands",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Traces": {
+      "clipPath": "Songs/Relax/Traces",
+      "volume": 1.0,
+      "defName": "Traces",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "Tribal_Assembly": {
+      "clipPath": "Songs/Relax/Tribal_Assembly",
+      "volume": 0.95,
+      "defName": "Tribal_Assembly",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    },
+    "What_Gravity": {
+      "clipPath": "Songs/Relax/What_Gravity",
+      "volume": 1.0,
+      "defName": "What_Gravity",
+      "_meta": {
+        "defType": "SongDef",
+        "sourceFile": "Defs/Misc/SongDefs/Songs_Gameplay.xml",
+        "generatedDefName": true
+      }
+    }
+  }
+}

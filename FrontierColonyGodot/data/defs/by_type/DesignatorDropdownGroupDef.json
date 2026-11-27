@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "def_type": "DesignatorDropdownGroupDef",
+  "count": 7,
+  "defs": {
+    "Floor_Carpet": {
+      "defName": "Floor_Carpet",
+      "label": "carpet",
+      "iconSource": "Placed",
+      "useGridMenu": true,
+      "includeEyeDropperTool": true,
+      "_meta": {
+        "defType": "DesignatorDropdownGroupDef",
+        "sourceFile": "Defs/Misc/DesignatorDropdownGroupDef/DesignatorDropdownGroupDef.xml"
+      }
+    },
+    "Floor_Carpet_Fine": {
+      "defName": "Floor_Carpet_Fine",
+      "label": "fine carpet",
+      "iconSource": "Placed",
+      "useGridMenu": true,
+      "includeEyeDropperTool": true,
+      "_meta": {
+        "defType": "DesignatorDropdownGroupDef",
+        "sourceFile": "Defs/Misc/DesignatorDropdownGroupDef/DesignatorDropdownGroupDef.xml"
+      }
+    },
+    "Floor_Flagstone": {
+      "defName": "Floor_Flagstone",
+      "label": "flagstone",
+      "_meta": {
+        "defType": "DesignatorDropdownGroupDef",
+        "sourceFile": "Defs/Misc/DesignatorDropdownGroupDef/DesignatorDropdownGroupDef.xml"
+      }
+    },
+    "Floor_Tile": {
+      "defName": "Floor_Tile",
+      "label": "tile",
+      "_meta": {
+        "defType": "DesignatorDropdownGroupDef",
+        "sourceFile": "Defs/Misc/DesignatorDropdownGroupDef/DesignatorDropdownGroupDef.xml"
+      }
+    },
+    "Floor_Tile_Fine": {
+      "defName": "Floor_Tile_Fine",
+      "label": "fine tile",
+      "_meta": {
+        "defType": "DesignatorDropdownGroupDef",
+        "sourceFile": "Defs/Misc/DesignatorDropdownGroupDef/DesignatorDropdownGroupDef.xml"
+      }
+    },
+    "Floor_Tile_Metal": {
+      "defName": "Floor_Tile_Metal",
+      "label": "metal tile",
+      "_meta": {
+        "defType": "DesignatorDropdownGroupDef",
+        "sourceFile": "Defs/Misc/DesignatorDropdownGroupDef/DesignatorDropdownGroupDef.xml"
+      }
+    },
+    "StandingLampColored": {
+      "defName": "StandingLampColored",
+      "label": "standing lamp",
+      "_meta": {
+        "defType": "DesignatorDropdownGroupDef",
+        "sourceFile": "Defs/Misc/DesignatorDropdownGroupDef/DesignatorDropdownGroupDef.xml"
+      }
+    }
+  }
+}

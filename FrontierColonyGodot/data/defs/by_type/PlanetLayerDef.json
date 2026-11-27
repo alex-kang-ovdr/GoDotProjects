@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "def_type": "PlanetLayerDef",
+  "count": 1,
+  "defs": {
+    "Surface": {
+      "defName": "Surface",
+      "label": "planet",
+      "viewGizmoTooltip": "View locations that are on the surface.",
+      "viewGizmoTexPath": "UI/Commands/ViewPlanet",
+      "layerType": "SurfaceLayer",
+      "tileType": "SurfaceTile",
+      "elevationString": "{0}m",
+      "gerundLabel": "on the",
+      "backgroundBiome": "Ocean",
+      "worldGenSteps": [
+        "Terrain",
+        "Lakes",
+        "Rivers",
+        "Mutators",
+        "AncientSites",
+        "AncientRoads",
+        "Factions",
+        "Roads",
+        "Features"
+      ],
+      "worldDrawLayers": [
+        "WorldDrawLayer_CurrentMapTile",
+        "WorldDrawLayer_SelectedTile",
+        "WorldDrawLayer_SettleTile",
+        "WorldDrawLayer_MouseTile",
+        "WorldDrawLayer_ClosestTile",
+        "WorldDrawLayer_UngeneratedPlanetParts",
+        "WorldDrawLayer_WorldObjects_Expandable",
+        "WorldDrawLayer_WorldObjects_NonExpandable",
+        "WorldDrawLayer_DebugNoise",
+        "WorldDrawLayer_Landmarks",
+        "WorldDrawLayer_Glow",
+        "WorldDrawLayer_Hills",
+        "WorldDrawLayer_Rivers",
+        "WorldDrawLayer_Roads",
+        "WorldDrawLayer_Terrain",
+        "WorldDrawLayer_Clouds"
+      ],
+      "worldTabs": [
+        "WITab_Terrain",
+        "WITab_Planet"
+      ],
+      "_meta": {
+        "defType": "PlanetLayerDef",
+        "sourceFile": "Defs/PlanetLayerDefs/PlanetLayers.xml"
+      }
+    }
+  }
+}

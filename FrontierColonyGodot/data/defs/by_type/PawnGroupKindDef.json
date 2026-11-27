@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "def_type": "PawnGroupKindDef",
+  "count": 5,
+  "defs": {
+    "Combat": {
+      "defName": "Combat",
+      "workerClass": "PawnGroupKindWorker_Normal",
+      "_meta": {
+        "defType": "PawnGroupKindDef",
+        "sourceFile": "Defs/Misc/PawnGroupKindDefs/PawnGroupKinds.xml"
+      }
+    },
+    "Peaceful": {
+      "defName": "Peaceful",
+      "workerClass": "PawnGroupKindWorker_Normal",
+      "_meta": {
+        "defType": "PawnGroupKindDef",
+        "sourceFile": "Defs/Misc/PawnGroupKindDefs/PawnGroupKinds.xml"
+      }
+    },
+    "Settlement": {
+      "defName": "Settlement",
+      "workerClass": "PawnGroupKindWorker_Normal",
+      "_meta": {
+        "defType": "PawnGroupKindDef",
+        "sourceFile": "Defs/Misc/PawnGroupKindDefs/PawnGroupKinds.xml"
+      }
+    },
+    "Settlement_RangedOnly": {
+      "defName": "Settlement_RangedOnly",
+      "workerClass": "PawnGroupKindWorker_Normal",
+      "_meta": {
+        "defType": "PawnGroupKindDef",
+        "sourceFile": "Defs/Misc/PawnGroupKindDefs/PawnGroupKinds.xml"
+      }
+    },
+    "Trader": {
+      "defName": "Trader",
+      "workerClass": "PawnGroupKindWorker_Trader",
+      "_meta": {
+        "defType": "PawnGroupKindDef",
+        "sourceFile": "Defs/Misc/PawnGroupKindDefs/PawnGroupKinds.xml"
+      }
+    }
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "def_type": "GameConditionDef",
+  "count": 13,
+  "defs": {
+    "Aurora": {
+      "defName": "Aurora",
+      "conditionClass": "GameCondition_Aurora",
+      "label": "aurora",
+      "description": "An aurora is lighting up the sky. The breathtaking display will boost the mood of anyone outside to see it.",
+      "endMessage": "The aurora is ending.",
+      "letterText": "A beautiful aurora is lighting up the sky.\\n\\nThe undulating colors will boost the mood of anyone outside to see them, and make the night brighter.",
+      "letterDef": "PositiveEvent",
+      "canBePermanent": true,
+      "allowUnderground": false,
+      "canAffectAllPlanetLayers": true,
+      "silencedByConditions": null,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "ClimateCycle": {
+      "defName": "ClimateCycle",
+      "conditionClass": "GameCondition_ClimateCycle",
+      "label": "climate cycle",
+      "description": "A multi-year climate cycle due to an elliptical orbit.",
+      "canBePermanent": true,
+      "allowUnderground": false,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "ColdSnap": {
+      "defName": "ColdSnap",
+      "conditionClass": "GameCondition_ColdSnap",
+      "label": "cold snap",
+      "description": "An unusual cold snap is freezing the region.",
+      "descriptionFuture": "a front of cold air will cool the area around [map_definite] for [gameConditionDuration_duration], harming crops and any person or animal without adequate protection",
+      "endMessage": "The cold snap is over.",
+      "letterText": "An unusual cold snap has set in.\\n\\nCold snaps can quickly kill by hypothermia. Be sure to build a heated space to survive, wear appropriate apparel, and try to harvest crops before they freeze and die.",
+      "letterDef": "NegativeEvent",
+      "exclusiveConditions": [
+        "HeatWave"
+      ],
+      "allowUnderground": false,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "Eclipse": {
+      "defName": "Eclipse",
+      "conditionClass": "GameCondition_NoSunlight",
+      "label": "eclipse",
+      "description": "An eclipse is shadowing the surface. It will be dark, even during the daytime.",
+      "endMessage": "The eclipse is ending.",
+      "letterText": "One of the moons of this planet has orbited in front of the sun. An eclipse has begun.",
+      "letterDef": "NegativeEvent",
+      "canBePermanent": true,
+      "allowUnderground": false,
+      "canAffectAllPlanetLayers": true,
+      "silencedByConditions": null,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "Flashstorm": {
+      "defName": "Flashstorm",
+      "conditionClass": "GameCondition_Flashstorm",
+      "label": "flashstorm",
+      "description": "A freak localized storm is blasting a small area with repeated lightning strikes.",
+      "endMessage": "The flashstorm is over.",
+      "letterText": "A freak localized flashstorm is striking a small area with lightning. This can cause massive fires.",
+      "letterDef": "NegativeEvent",
+      "preventRain": true,
+      "canBePermanent": true,
+      "jumpToSourceKey": "ClickToJumpToFlashstorm",
+      "allowUnderground": false,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "HeatWave": {
+      "defName": "HeatWave",
+      "conditionClass": "GameCondition_HeatWave",
+      "label": "heat wave",
+      "description": "An extreme wave of heat is baking the area.",
+      "descriptionFuture": "a heat wave will bake the area around [map_definite] for [gameConditionDuration_duration], harming crops and possibly killing people or animals in uncooled areas",
+      "endMessage": "The heat wave is over.",
+      "letterText": "An unusual heat wave has begun.\\n\\nHeat waves can induce deadly heatstroke. Stay cool by building either a passive or electric cooler, or by getting deep underground where the rocks are naturally cool.",
+      "letterDef": "NegativeEvent",
+      "exclusiveConditions": [
+        "ColdSnap",
+        "VolcanicWinter"
+      ],
+      "letterHyperlinks": [
+        "PassiveCooler",
+        "Cooler"
+      ],
+      "allowUnderground": false,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "Planetkiller": {
+      "defName": "Planetkiller",
+      "conditionClass": "GameCondition_Planetkiller",
+      "label": "planetkiller",
+      "description": "An interstellar planetkiller weapon is approaching this planet. It will smash the planet apart like a rifle bullet hitting an egg, annihilating all life.",
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "PsychicDrone": {
+      "defName": "PsychicDrone",
+      "conditionClass": "GameCondition_PsychicEmanation",
+      "label": "psychic drone",
+      "description": "A distant archotech is emitting psychic signals through an orbital amplifier, driving people towards insanity.",
+      "descriptionFuture": "a [psychicDroneLevel] psychic drone will buzz the area around [map_definite] for [gameConditionDuration_duration], pushing all people of the [psychicDroneGender] gender towards insanity",
+      "defaultDroneLevel": "BadMedium",
+      "endMessage": "The psychic drone is ending.",
+      "letterText": "Every {0} colonist feels a wave of anxiety and anger!\\n\\nSome distant engine of hatred is stirring. It is projecting a psychic drone onto this site through an orbital amplifier, tuned to only affect {0}s. For a few days, some people's mood will be quite a bit worse.\\n\\nThe drone level is {1}.",
+      "letterDef": "NegativeEvent",
+      "exclusiveConditions": [
+        "PsychicSoothe"
+      ],
+      "canBePermanent": true,
+      "natural": false,
+      "canAffectAllPlanetLayers": true,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "PsychicDroner": {
+      "defName": "PsychicDroner",
+      "conditionClass": "GameCondition_PsychicEmanation",
+      "label": "psychic droner",
+      "description": "A psychic droner tuned to the {0} gender is driving {0}s mad.",
+      "letterText": "A psychic droner machine has begun affecting this region.",
+      "canBePermanent": false,
+      "natural": false,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/ThingDefs_Buildings/Buildings_Exotic.xml"
+      }
+    },
+    "PsychicSoothe": {
+      "defName": "PsychicSoothe",
+      "conditionClass": "GameCondition_PsychicEmanation",
+      "label": "psychic soothe",
+      "description": "A distant archotech is emitting psychic signals through an orbital amplifier, calming people and stabilizing their minds.",
+      "letterText": "Every {0} colonist smiles with contentment!\\n\\nSome distant engine of happiness is stirring. It is projecting a psychic drone onto this site through an orbital amplifier, tuned to only affect {0}s. For a few days, some people's mood will be quite a bit better.",
+      "defaultDroneLevel": "GoodMedium",
+      "endMessage": "The psychic soothe is ending.",
+      "letterDef": "PositiveEvent",
+      "exclusiveConditions": [
+        "PsychicDrone"
+      ],
+      "canBePermanent": true,
+      "natural": false,
+      "canAffectAllPlanetLayers": true,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "SolarFlare": {
+      "defName": "SolarFlare",
+      "conditionClass": "GameCondition_DisableElectricity",
+      "label": "solar flare",
+      "description": "A solar flare is blasting the planet. The electromagnetic interference will prevent most electrical devices from working.",
+      "endMessage": "The solar flare is ending.",
+      "letterText": "A solar flare has begun.\\n\\nThe intense radiation will shut down all electrical devices.\\n\\nIt should pass in about a day.",
+      "letterDef": "NegativeEvent",
+      "canBePermanent": true,
+      "allowUnderground": false,
+      "preventShuttleLaunch": true,
+      "silencedByConditions": null,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "ToxicFallout": {
+      "defName": "ToxicFallout",
+      "conditionClass": "GameCondition_ToxicFallout",
+      "label": "toxic fallout",
+      "description": "A plume of toxic dust is slowly settling over this entire region. Any living thing not under a roof will be slowly poisoned, and items left outside will corrode.",
+      "descriptionFuture": "a cloud of toxic fallout will blanket the area around [map_definite] for [gameConditionDuration_duration], killing outdoor plant and animal life",
+      "endMessage": "The worst of the toxic fallout has settled.",
+      "letterText": "A distant chemical fire has released a plume of poison over this entire region.\\n\\nAny person or creature not under a roof will be slowly sickened by the toxic dust settling out of the atmosphere.\\n\\nIt will last for anywhere between a few days to nearly a quadrum.",
+      "letterDef": "NegativeEvent",
+      "canBePermanent": true,
+      "allowUnderground": false,
+      "pennedAnimalsSeekShelter": true,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    },
+    "VolcanicWinter": {
+      "defName": "VolcanicWinter",
+      "conditionClass": "GameCondition_VolcanicWinter",
+      "label": "volcanic winter",
+      "description": "Some distant volcano or fire is choking the atmosphere with ash, significantly reducing the amount of light which reaches the surface. Temperatures will be colder and plants will grow slower.",
+      "descriptionFuture": "a layer of ash will be deposited in the upper atmosphere, reducing sunlight around [map_definite] for [gameConditionDuration_duration], seriously harming the local ecosystem",
+      "endMessage": "Most of the ash has settled.",
+      "letterText": "Some distant volcano or fire has begun spewing massive quantities of ash into the atmosphere.\\n\\nAsh in the atmosphere will obscure the sun. Temperatures will drop and plants will suffer for lack of sunlight. It could pass in a few weeks, or it might last many quadrums.",
+      "letterDef": "NegativeEvent",
+      "canBePermanent": true,
+      "allowUnderground": false,
+      "_meta": {
+        "defType": "GameConditionDef",
+        "sourceFile": "Defs/GameConditionDefs/GameConditions_Misc.xml"
+      }
+    }
+  }
+}

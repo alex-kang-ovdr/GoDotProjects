@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "def_type": "MessageTypeDef",
+  "count": 12,
+  "defs": {
+    "CautionInput": {
+      "defName": "CautionInput",
+      "sound": "Message_NeutralEvent",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "NegativeEvent": {
+      "defName": "NegativeEvent",
+      "sound": "Message_NegativeEvent",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "NegativeHealthEvent": {
+      "defName": "NegativeHealthEvent",
+      "sound": "Message_NegativeHealthEvent",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "NeutralEvent": {
+      "defName": "NeutralEvent",
+      "sound": "Message_NeutralEvent",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "PawnDeath": {
+      "defName": "PawnDeath",
+      "sound": "Message_PawnDeath",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "PositiveEvent": {
+      "defName": "PositiveEvent",
+      "sound": "Message_PositiveEvent",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "RejectInput": {
+      "defName": "RejectInput",
+      "sound": "ClickReject",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "SilentInput": {
+      "defName": "SilentInput",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "SituationResolved": {
+      "defName": "SituationResolved",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "TaskCompletion": {
+      "defName": "TaskCompletion",
+      "sound": "Message_TaskCompletion",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "ThreatBig": {
+      "defName": "ThreatBig",
+      "sound": "Message_ThreatBig",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    },
+    "ThreatSmall": {
+      "defName": "ThreatSmall",
+      "sound": "Message_ThreatSmall",
+      "_meta": {
+        "defType": "MessageTypeDef",
+        "sourceFile": "Defs/Misc/MessageTypeDefs/MessageTypeDef.xml"
+      }
+    }
+  }
+}

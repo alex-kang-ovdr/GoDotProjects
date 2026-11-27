@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "def_type": "BillStoreModeDef",
+  "count": 3,
+  "defs": {
+    "BestStockpile": {
+      "defName": "BestStockpile",
+      "label": "take to best stockpile",
+      "listOrder": 10,
+      "_meta": {
+        "defType": "BillStoreModeDef",
+        "sourceFile": "Defs/Misc/BillDefs/BillStoreModeDefs.xml"
+      }
+    },
+    "DropOnFloor": {
+      "defName": "DropOnFloor",
+      "label": "drop on floor",
+      "listOrder": 0,
+      "_meta": {
+        "defType": "BillStoreModeDef",
+        "sourceFile": "Defs/Misc/BillDefs/BillStoreModeDefs.xml"
+      }
+    },
+    "SpecificStockpile": {
+      "defName": "SpecificStockpile",
+      "label": "take to {0}",
+      "listOrder": 20,
+      "ignoreIllegalLabelCharacterConfigError": true,
+      "_meta": {
+        "defType": "BillStoreModeDef",
+        "sourceFile": "Defs/Misc/BillDefs/BillStoreModeDefs.xml"
+      }
+    }
+  }
+}

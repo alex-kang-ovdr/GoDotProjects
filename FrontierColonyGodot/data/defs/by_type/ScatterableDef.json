@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "def_type": "ScatterableDef",
+  "count": 6,
+  "defs": {
+    "DebrisStoneA": {
+      "minSize": 0.4,
+      "maxSize": 1.0,
+      "scatterType": "Rocky",
+      "defName": "DebrisStoneA",
+      "texturePath": "Terrain/Scatter/DebrisStoneA",
+      "_meta": {
+        "defType": "ScatterableDef",
+        "sourceFile": "Defs/Misc/ScatterableDefs/Scatterables.xml",
+        "parentChain": [
+          "StoneRoot"
+        ]
+      }
+    },
+    "DebrisStoneB": {
+      "minSize": 0.4,
+      "maxSize": 1.0,
+      "scatterType": "Rocky",
+      "defName": "DebrisStoneB",
+      "texturePath": "Terrain/Scatter/DebrisStoneB",
+      "_meta": {
+        "defType": "ScatterableDef",
+        "sourceFile": "Defs/Misc/ScatterableDefs/Scatterables.xml",
+        "parentChain": [
+          "StoneRoot"
+        ]
+      }
+    },
+    "DirtSmearA": {
+      "minSize": 1.5,
+      "maxSize": 7.0,
+      "defName": "DirtSmearA",
+      "texturePath": "Terrain/Scatter/DirtSmearA",
+      "scatterType": "SoftDry",
+      "_meta": {
+        "defType": "ScatterableDef",
+        "sourceFile": "Defs/Misc/ScatterableDefs/Scatterables.xml",
+        "parentChain": [
+          "SmearRoot"
+        ]
+      }
+    },
+    "DirtSmearB": {
+      "minSize": 1.5,
+      "maxSize": 7.0,
+      "defName": "DirtSmearB",
+      "texturePath": "Terrain/Scatter/DirtSmearB",
+      "scatterType": "SoftDry",
+      "_meta": {
+        "defType": "ScatterableDef",
+        "sourceFile": "Defs/Misc/ScatterableDefs/Scatterables.xml",
+        "parentChain": [
+          "SmearRoot"
+        ]
+      }
+    },
+    "GraySmearA": {
+      "minSize": 1.5,
+      "maxSize": 7.0,
+      "defName": "GraySmearA",
+      "texturePath": "Terrain/Scatter/GraySmearA",
+      "scatterType": "SoftGray",
+      "_meta": {
+        "defType": "ScatterableDef",
+        "sourceFile": "Defs/Misc/ScatterableDefs/Scatterables.xml",
+        "parentChain": [
+          "SmearRoot"
+        ]
+      }
+    },
+    "GraySmearB": {
+      "minSize": 1.5,
+      "maxSize": 7.0,
+      "defName": "GraySmearB",
+      "texturePath": "Terrain/Scatter/GraySmearB",
+      "scatterType": "SoftGray",
+      "_meta": {
+        "defType": "ScatterableDef",
+        "sourceFile": "Defs/Misc/ScatterableDefs/Scatterables.xml",
+        "parentChain": [
+          "SmearRoot"
+        ]
+      }
+    }
+  }
+}

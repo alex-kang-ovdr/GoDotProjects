@@ -1,0 +1,2405 @@
+{
+  "schema_version": 1,
+  "catalog": "plants",
+  "count": 52,
+  "items": {
+    "Agarilux": {
+      "defName": "Agarilux",
+      "label": "agarilux",
+      "description": "An enormous purple mushroom. Its size and glowing protrusions make this fungus beautiful to look at. It dies when exposed to light.",
+      "growDays": 60,
+      "harvestedThingDef": "RawFungus",
+      "harvestYield": 35,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.01,
+      "fertilitySensitivity": 0.15,
+      "purpose": "Food",
+      "maxHitPoints": 150,
+      "nutrition": 0.75,
+      "plant": {
+        "fertilityMin": 0.01,
+        "fertilitySensitivity": 0.15,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.9,
+          "max": 1.5
+        },
+        "topWindExposure": 0.1,
+        "neverBlightable": true,
+        "growMinGlow": 0,
+        "growOptimalGlow": 0,
+        "cavePlant": true,
+        "diesToLight": true,
+        "wildOrder": 1,
+        "wildEqualLocalDistribution": false,
+        "growDays": 60,
+        "dieIfLeafless": false,
+        "harvestYield": 35,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "RawFungus",
+        "cavePlantWeight": 0.17,
+        "purpose": "Food",
+        "pollution": "Any"
+      }
+    },
+    "Bryolux": {
+      "defName": "Bryolux",
+      "label": "bryolux",
+      "description": "A blue moss typically found in deep, dark caves. It is sticky, with tangled fibers, which slows anyone walking over it. Dies when exposed to light.",
+      "growDays": 60,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.01,
+      "fertilitySensitivity": 0.15,
+      "maxHitPoints": 100,
+      "nutrition": 0.3,
+      "plant": {
+        "fertilityMin": 0.01,
+        "fertilitySensitivity": 0.15,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.82,
+          "max": 0.95
+        },
+        "topWindExposure": 0.02,
+        "neverBlightable": true,
+        "growMinGlow": 0,
+        "growOptimalGlow": 0,
+        "cavePlant": true,
+        "diesToLight": true,
+        "wildOrder": 1,
+        "wildEqualLocalDistribution": false,
+        "growDays": 60,
+        "dieIfLeafless": true,
+        "maxMeshCount": 4,
+        "wildClusterRadius": 3,
+        "wildClusterWeight": 5,
+        "pollution": "Any"
+      }
+    },
+    "BurnedTree": {
+      "defName": "BurnedTree",
+      "label": "burned stump",
+      "description": "A burned tree stump. It's ugly and yields very little usable wood.",
+      "growDays": 30,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 4,
+      "harvestWork": 180,
+      "fertilityMin": 0.01,
+      "fertilitySensitivity": 0,
+      "maxHitPoints": 100,
+      "plant": {
+        "harvestWork": 180,
+        "harvestMinGrowth": 0,
+        "harvestYield": 4,
+        "fertilityMin": 0.01,
+        "fertilitySensitivity": 0,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "topWindExposure": 0.05,
+        "blockAdjacentSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestFailable": false,
+        "harvestTag": "Wood",
+        "growDays": 30,
+        "growMinGlow": 0,
+        "lifespanDaysPerGrowDays": 0,
+        "visualSizeRange": {
+          "min": 1.2,
+          "max": 1.9
+        },
+        "treeLoversCareIfChopped": false,
+        "canDeteriorate": true,
+        "isStump": true,
+        "neverBlightable": true
+      }
+    },
+    "ChoppedStump": {
+      "defName": "ChoppedStump",
+      "label": "chopped stump",
+      "description": "A stump left behind after a tree has been felled. The stump can be extracted but yields very little usable wood. Left outdoors, the stump will deteriorate in time.",
+      "growDays": 30,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 4,
+      "harvestWork": 90,
+      "fertilityMin": 0.01,
+      "fertilitySensitivity": 0,
+      "maxHitPoints": 100,
+      "plant": {
+        "harvestWork": 90,
+        "harvestMinGrowth": 0,
+        "harvestYield": 4,
+        "fertilityMin": 0.01,
+        "fertilitySensitivity": 0,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "topWindExposure": 0.05,
+        "blockAdjacentSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestFailable": false,
+        "harvestTag": "Wood",
+        "growDays": 30,
+        "growMinGlow": 0,
+        "lifespanDaysPerGrowDays": 0,
+        "visualSizeRange": {
+          "min": 1.2,
+          "max": 1.9
+        },
+        "treeLoversCareIfChopped": false,
+        "canDeteriorate": true,
+        "isStump": true,
+        "neverBlightable": true
+      }
+    },
+    "Glowstool": {
+      "defName": "Glowstool",
+      "label": "glowstool",
+      "description": "A small brown mushroom typically found in caves. It smells like an old, dirty rag pulled from the stomach of a rotting muffalo - but it tastes surprisingly good when cooked. Dies when exposed to light.",
+      "growDays": 40,
+      "harvestedThingDef": "RawFungus",
+      "harvestYield": 20,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.01,
+      "fertilitySensitivity": 0.15,
+      "purpose": "Food",
+      "maxHitPoints": 100,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.01,
+        "fertilitySensitivity": 0.15,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.4,
+          "max": 0.7
+        },
+        "topWindExposure": 0.05,
+        "neverBlightable": true,
+        "growMinGlow": 0,
+        "growOptimalGlow": 0,
+        "cavePlant": true,
+        "diesToLight": true,
+        "wildOrder": 1,
+        "wildEqualLocalDistribution": false,
+        "growDays": 40,
+        "dieIfLeafless": true,
+        "harvestYield": 20,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "RawFungus",
+        "maxMeshCount": 4,
+        "wildClusterRadius": 3,
+        "wildClusterWeight": 5,
+        "purpose": "Food",
+        "pollution": "Any"
+      }
+    },
+    "Plant_Agave": {
+      "defName": "Plant_Agave",
+      "label": "agave",
+      "description": "A large-leafed desert plant with edible flowers and stalks.",
+      "growDays": 6,
+      "harvestedThingDef": "RawAgave",
+      "harvestYield": 10,
+      "harvestWork": 300,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "purpose": "Food",
+      "maxHitPoints": 120,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 300,
+        "visualSizeRange": {
+          "min": 0.9,
+          "max": 1.4
+        },
+        "topWindExposure": 0.3,
+        "growDays": 6,
+        "harvestTag": "Standard",
+        "harvestAfterGrowth": 0.3,
+        "harvestedThingDef": "RawAgave",
+        "harvestYield": 10,
+        "wildClusterRadius": 8,
+        "wildClusterWeight": 300,
+        "wildOrder": 2,
+        "purpose": "Food",
+        "maxGrowthTemperature": 75
+      }
+    },
+    "Plant_Alocasia": {
+      "defName": "Plant_Alocasia",
+      "label": "alocasia",
+      "description": "A tropical plant. Its extremely broad leaves are a commonly-recognized signifier of tropical forests.",
+      "growDays": 3,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 120,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.7,
+          "max": 1.1
+        },
+        "topWindExposure": 0.2,
+        "growDays": 3,
+        "wildClusterRadius": 4,
+        "wildClusterWeight": 7.5,
+        "wildOrder": 2,
+        "leaflessGraphicPath": "Things/Plant/Alocasia_Leafless",
+        "maxGrowthTemperature": 75
+      }
+    },
+    "Plant_Ambrosia": {
+      "defName": "Plant_Ambrosia",
+      "label": "ambrosia bush",
+      "description": "A rare wild bush which yields the ambrosia fruit. Ambrosia fruit is delicious and produces a drug-like mood boost. Ambrosia cannot be farmed, which makes wild ambrosia groves very valuable.\\n\\nIts rarity, beauty, and desirability are why ambrosia was named after the food of the ancient Greek gods.",
+      "growDays": 6,
+      "harvestedThingDef": "Ambrosia",
+      "harvestYield": 4,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.15,
+      "purpose": "Food",
+      "maxHitPoints": 100,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.15,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.6,
+          "max": 1.1
+        },
+        "topWindExposure": 0.1,
+        "growDays": 6,
+        "leaflessGraphicPath": "Things/Plant/Ambrosia_Leafless",
+        "immatureGraphicPath": "Things/Plant/Ambrosia_Immature",
+        "harvestYield": 4,
+        "harvestTag": "Standard",
+        "harvestAfterGrowth": 0.3,
+        "harvestedThingDef": "Ambrosia",
+        "wildOrder": 2,
+        "purpose": "Food",
+        "allowAutoCut": false
+      }
+    },
+    "Plant_Astragalus": {
+      "defName": "Plant_Astragalus",
+      "label": "astragalus",
+      "description": "A small perennial wildflower that grows in alpine climates.",
+      "growDays": 2.5,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.05,
+      "fertilitySensitivity": 0,
+      "maxHitPoints": 85,
+      "nutrition": 0.25,
+      "plant": {
+        "fertilityMin": 0.05,
+        "fertilitySensitivity": 0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 0.4
+        },
+        "topWindExposure": 0.3,
+        "growDays": 2.5,
+        "maxMeshCount": 25,
+        "wildClusterRadius": 4,
+        "wildClusterWeight": 4,
+        "wildOrder": 1
+      }
+    },
+    "Plant_Berry": {
+      "defName": "Plant_Berry",
+      "label": "berry bush",
+      "description": "A bushy wild plant which yields delicious berries. Berries can be cooked, but they're also good to eat even when raw.",
+      "growDays": 6,
+      "harvestedThingDef": "RawBerries",
+      "harvestYield": 10,
+      "harvestWork": 250,
+      "sowWork": 170,
+      "fertilityMin": 0.5,
+      "fertilitySensitivity": 0.5,
+      "purpose": "Food",
+      "maxHitPoints": 120,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.5,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 250,
+        "visualSizeRange": {
+          "min": 0.95,
+          "max": 1.7
+        },
+        "topWindExposure": 0.3,
+        "growDays": 6,
+        "leaflessGraphicPath": "Things/Plant/BerryPlant_Leafless",
+        "immatureGraphicPath": "Things/Plant/BerryPlant_Immature",
+        "snowOverlayGraphicPath": "Things/Plant/BerryPlant_Snowy",
+        "harvestYield": 10,
+        "harvestTag": "Standard",
+        "harvestAfterGrowth": 0.3,
+        "harvestedThingDef": "RawBerries",
+        "wildClusterRadius": 5,
+        "wildClusterWeight": 250,
+        "wildOrder": 2,
+        "purpose": "Food"
+      }
+    },
+    "Plant_Brambles": {
+      "defName": "Plant_Brambles",
+      "label": "brambles",
+      "description": "Tangled, thorny, woody shoots covered with leaves. Brambles grow in clusters, and slow down anyone moving over them.",
+      "growDays": 3,
+      "harvestWork": 60,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.7,
+      "maxHitPoints": 100,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.7,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 60,
+        "visualSizeRange": {
+          "min": 0.7,
+          "max": 0.85
+        },
+        "topWindExposure": 0.15,
+        "growDays": 3,
+        "maxMeshCount": 4,
+        "leaflessGraphicPath": "Things/Plant/Brambles_Leafless",
+        "pollutedGraphicPath": "Things/Plant/Brambles_Polluted",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/Brambles_LeaflessSnowy",
+        "wildClusterRadius": 4,
+        "wildClusterWeight": 200,
+        "wildOrder": 1,
+        "wildEqualLocalDistribution": false,
+        "pollution": "Any"
+      }
+    },
+    "Plant_Bush": {
+      "defName": "Plant_Bush",
+      "label": "bush",
+      "description": "A short shrub. Does not typically talk.",
+      "growDays": 3,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 120,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.7,
+          "max": 1.1
+        },
+        "topWindExposure": 0.2,
+        "growDays": 3,
+        "wildClusterRadius": 4,
+        "wildClusterWeight": 5,
+        "wildOrder": 2,
+        "leaflessGraphicPath": "Things/Plant/Bush_Leafless",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/Bush_LeaflessSnowy"
+      }
+    },
+    "Plant_Chokevine": {
+      "defName": "Plant_Chokevine",
+      "label": "chokevine",
+      "description": "Tangled masses of cord-like, spiky vines which coil in great masses along the ground. Chokevine greatly slows down anyone who moves over it. Multiple tribes have independently generated stories of chokevine strangling children to death in the night, as a way to scare kids into coming home before dark.",
+      "growDays": 5,
+      "harvestWork": 150,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.7,
+      "maxHitPoints": 100,
+      "nutrition": 0.25,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.7,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 150,
+        "visualSizeRange": {
+          "min": 0.78,
+          "max": 0.88
+        },
+        "topWindExposure": 0.16,
+        "growDays": 5,
+        "maxMeshCount": 4,
+        "leaflessGraphicPath": "Things/Plant/Chokevine_Leafless",
+        "pollutedGraphicPath": "Things/Plant/Chokevine_Polluted",
+        "wildClusterRadius": 6,
+        "wildClusterWeight": 200,
+        "wildOrder": 1,
+        "wildEqualLocalDistribution": false,
+        "pollution": "Any"
+      }
+    },
+    "Plant_Clivia": {
+      "defName": "Plant_Clivia",
+      "label": "clivia",
+      "description": "An unusual plant with tall, pretty flowers. Some call it the 'bush lily'.",
+      "growDays": 3,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 120,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.7,
+          "max": 1.1
+        },
+        "topWindExposure": 0.2,
+        "growDays": 3,
+        "wildClusterRadius": 3,
+        "wildClusterWeight": 4,
+        "wildOrder": 2
+      }
+    },
+    "Plant_Corn": {
+      "defName": "Plant_Corn",
+      "label": "corn plant",
+      "description": "A tall grain plant which produces ears of soft, edible seeds. While corn takes a long time to grow, it yields lots of food compared to other crops. Harvested corn takes a long time to spoil.",
+      "growDays": 11.3,
+      "harvestedThingDef": "RawCorn",
+      "harvestYield": 22,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowTags": [
+        "Ground"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "purpose": "Food",
+      "maxHitPoints": 150,
+      "nutrition": 0.4,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.5,
+          "max": 1.4
+        },
+        "topWindExposure": 0.35,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "RawCorn",
+        "harvestYield": 22,
+        "sowTags": [
+          "Ground"
+        ],
+        "growDays": 11.3,
+        "immatureGraphicPath": "Things/Plant/CornPlant_Immature",
+        "wildOrder": 2,
+        "purpose": "Food",
+        "humanFoodPlant": true
+      }
+    },
+    "Plant_Cotton": {
+      "defName": "Plant_Cotton",
+      "label": "cotton plant",
+      "description": "A mid-size crop that yields fine white cotton fibers. These are used to make cloth.",
+      "growDays": 8,
+      "harvestedThingDef": "Cloth",
+      "harvestYield": 10,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "maxHitPoints": 85,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 1.05
+        },
+        "topWindExposure": 0.1,
+        "growDays": 8,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "Cloth",
+        "harvestYield": 10,
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ],
+        "immatureGraphicPath": "Things/Plant/CottonPlant_Immature",
+        "wildOrder": 2
+      }
+    },
+    "Plant_Dandelion": {
+      "defName": "Plant_Dandelion",
+      "label": "dandelions",
+      "description": "A tiny yellow flower which grows in large clusters. Though it is often considered a weed, dandelions in bloom are quite beautiful.",
+      "growDays": 2.5,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowTags": [
+        "Ground"
+      ],
+      "fertilityMin": 0.05,
+      "fertilitySensitivity": 0.0,
+      "purpose": "Beauty",
+      "maxHitPoints": 85,
+      "nutrition": 0.25,
+      "plant": {
+        "fertilityMin": 0.05,
+        "fertilitySensitivity": 0.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 0.4
+        },
+        "topWindExposure": 0.3,
+        "growDays": 2.5,
+        "sowTags": [
+          "Ground"
+        ],
+        "maxMeshCount": 25,
+        "wildClusterRadius": 4,
+        "wildClusterWeight": 8,
+        "wildOrder": 1,
+        "purpose": "Beauty"
+      }
+    },
+    "Plant_Daylily": {
+      "defName": "Plant_Daylily",
+      "label": "daylily",
+      "description": "A cultivated flower with wide petals and a short lifespan. Daylilies are very beautiful, but must be replanted often.",
+      "growDays": 1.5,
+      "harvestWork": 200,
+      "sowWork": 540,
+      "sowTags": [
+        "Ground",
+        "Decorative"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "purpose": "Beauty",
+      "maxHitPoints": 85,
+      "nutrition": 0.05,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 540,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 1.05
+        },
+        "topWindExposure": 0.1,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "sowTags": [
+          "Ground",
+          "Decorative"
+        ],
+        "growMinGlow": 0.3,
+        "growDays": 1.5,
+        "lifespanDaysPerGrowDays": 3,
+        "wildOrder": 1,
+        "purpose": "Beauty"
+      }
+    },
+    "Plant_Devilstrand": {
+      "defName": "Plant_Devilstrand",
+      "label": "devilstrand",
+      "description": "This fragile mushroom was genetically engineered to produce a silk net that is both difficult to tear and soft to the touch. While the mushroom takes a very long time to grow, only exotic ultra-tech fabrics outperform its devilstrand fibers.\\n\\nSome say it's called devilstrand because of its red color. Others think it owes its name to the greed it inspires in people.",
+      "growDays": 22.5,
+      "harvestedThingDef": "DevilstrandCloth",
+      "harvestYield": 6,
+      "harvestWork": 200,
+      "sowWork": 400,
+      "sowMinSkill": 10,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "Devilstrand"
+      ],
+      "fertilityMin": 0.5,
+      "fertilitySensitivity": 1.0,
+      "maxHitPoints": 85,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.5,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 400,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.5,
+          "max": 1.0
+        },
+        "topWindExposure": 0.1,
+        "immatureGraphicPath": "Things/Plant/Devilstrand_Immature",
+        "growDays": 22.5,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "DevilstrandCloth",
+        "harvestYield": 6,
+        "neverBlightable": true,
+        "sowTags": [
+          "Ground"
+        ],
+        "sowMinSkill": 10,
+        "sowResearchPrerequisites": [
+          "Devilstrand"
+        ],
+        "wildOrder": 2,
+        "wildClusterRadius": 5,
+        "wildClusterWeight": 250,
+        "pollution": "Any"
+      }
+    },
+    "Plant_Grass": {
+      "defName": "Plant_Grass",
+      "label": "grass",
+      "description": "Wild grass. Grows anywhere there is a little light and minimally fertile ground.",
+      "growDays": 2.5,
+      "harvestWork": 40,
+      "sowWork": 170,
+      "fertilityMin": 0.05,
+      "fertilitySensitivity": 0.3,
+      "maxHitPoints": 85,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.05,
+        "fertilitySensitivity": 0.3,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 40,
+        "visualSizeRange": {
+          "min": 0.4,
+          "max": 0.6
+        },
+        "topWindExposure": 0.4,
+        "growDays": 2.5,
+        "leaflessGraphicPath": "Things/Plant/Grass_Leafless",
+        "maxMeshCount": 9,
+        "wildOrder": 1,
+        "maxGrowthTemperature": 75
+      }
+    },
+    "Plant_Haygrass": {
+      "defName": "Plant_Haygrass",
+      "label": "haygrass",
+      "description": "A mixture of nutrient-rich grasses which yield large amounts of hay. Hay is edible for animals, but not humans.",
+      "growDays": 7,
+      "harvestedThingDef": "Hay",
+      "harvestYield": 18,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowTags": [
+        "Ground"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.6,
+      "purpose": "Food",
+      "maxHitPoints": 85,
+      "nutrition": 0.3,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.6,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.5,
+          "max": 0.8
+        },
+        "topWindExposure": 0.1,
+        "immatureGraphicPath": "Things/Plant/Haygrass_Immature",
+        "growDays": 7,
+        "dieIfLeafless": true,
+        "maxMeshCount": 4,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "Hay",
+        "harvestYield": 18,
+        "sowTags": [
+          "Ground"
+        ],
+        "wildOrder": 1,
+        "purpose": "Food"
+      }
+    },
+    "Plant_Healroot": {
+      "defName": "Plant_Healroot",
+      "label": "healroot",
+      "description": "A slow-growing plant which yields herbal medicine when harvested. Sowing and harvesting healroot are both very labor-intensive tasks because of its delicate shoots.\\n\\nHealroot was selectively bred for centuries by settlers. It is sometimes also called \"healer's hand\" by tribespeople - a nickname it owes to its five major medicinal virtues.",
+      "growDays": 7,
+      "harvestedThingDef": "MedicineHerbal",
+      "harvestYield": 1,
+      "harvestWork": 400,
+      "sowWork": 800,
+      "sowMinSkill": 8,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "purpose": "Health",
+      "maxHitPoints": 60,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 800,
+        "harvestWork": 400,
+        "visualSizeRange": {
+          "min": 0.5,
+          "max": 1.0
+        },
+        "topWindExposure": 0.1,
+        "immatureGraphicPath": "Things/Plant/Healroot_Immature",
+        "growDays": 7,
+        "dieIfLeafless": false,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "MedicineHerbal",
+        "harvestYield": 1,
+        "wildOrder": 2,
+        "allowAutoCut": false,
+        "sowMinSkill": 8,
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ],
+        "purpose": "Health"
+      }
+    },
+    "Plant_HealrootWild": {
+      "defName": "Plant_HealrootWild",
+      "label": "wild healroot",
+      "description": "A slow-growing plant which yields herbal medicine when harvested.\\n\\nThis wild breed of healroot is hardier than domesticated healroot, but too difficult to cultivate. It is prized by tribespeople in colder climates.",
+      "growDays": 10,
+      "harvestedThingDef": "MedicineHerbal",
+      "harvestYield": 1,
+      "harvestWork": 400,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "maxHitPoints": 60,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 400,
+        "visualSizeRange": {
+          "min": 0.5,
+          "max": 1.0
+        },
+        "topWindExposure": 0.1,
+        "immatureGraphicPath": "Things/Plant/Healroot_Immature",
+        "growDays": 10,
+        "dieIfLeafless": false,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "MedicineHerbal",
+        "harvestYield": 1,
+        "wildOrder": 2,
+        "allowAutoCut": false,
+        "wildClusterRadius": 4,
+        "wildClusterWeight": 80
+      }
+    },
+    "Plant_Hops": {
+      "defName": "Plant_Hops",
+      "label": "hop plant",
+      "description": "A flowering crop that yields hops, an essential ingredient in beer.",
+      "growDays": 5,
+      "harvestedThingDef": "RawHops",
+      "harvestYield": 8,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowMinSkill": 3,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.7,
+      "maxHitPoints": 85,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.7,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 1.05
+        },
+        "topWindExposure": 0.1,
+        "growDays": 5,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "RawHops",
+        "drugForHarvestPurposes": true,
+        "harvestYield": 8,
+        "sowMinSkill": 3,
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ],
+        "wildOrder": 2
+      }
+    },
+    "Plant_Moss": {
+      "defName": "Plant_Moss",
+      "label": "moss",
+      "description": "Wild moss that grows in clumps in areas of low light and cool temperatures. Moss takes a long time to grow, but is very frost-resistant.",
+      "growDays": 4,
+      "harvestWork": 60,
+      "sowWork": 170,
+      "fertilityMin": 0.05,
+      "fertilitySensitivity": 0,
+      "maxHitPoints": 120,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.05,
+        "fertilitySensitivity": 0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 60,
+        "visualSizeRange": {
+          "min": 0.4,
+          "max": 0.6
+        },
+        "topWindExposure": 0.0,
+        "growDays": 4,
+        "leaflessGraphicPath": "Things/Plant/Moss_Leafless",
+        "pollutedGraphicPath": "Things/Plant/Moss_Polluted",
+        "maxMeshCount": 9,
+        "wildOrder": 1,
+        "pollution": "Any"
+      }
+    },
+    "Plant_PincushionCactus": {
+      "defName": "Plant_PincushionCactus",
+      "label": "pincushion cactus",
+      "description": "A short cactus. It is so named because it resembles a pincushion.",
+      "growDays": 2.5,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.05,
+      "fertilitySensitivity": 0,
+      "maxHitPoints": 150,
+      "nutrition": 0.25,
+      "plant": {
+        "fertilityMin": 0.05,
+        "fertilitySensitivity": 0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.4,
+          "max": 0.65
+        },
+        "topWindExposure": 0.0,
+        "growDays": 2.5,
+        "wildClusterRadius": 4,
+        "wildClusterWeight": 4,
+        "maxMeshCount": 4,
+        "wildOrder": 2,
+        "maxGrowthTemperature": 75
+      }
+    },
+    "Plant_Potato": {
+      "defName": "Plant_Potato",
+      "label": "potato plant",
+      "description": "A highly nutritious tuber. Potatoes grow well even in somewhat poor soil, and form a delicious crispy outer coating when fried in oil.",
+      "growDays": 5.8,
+      "harvestedThingDef": "RawPotatoes",
+      "harvestYield": 11,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.4,
+      "purpose": "Food",
+      "maxHitPoints": 85,
+      "nutrition": 0.25,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.4,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.5,
+          "max": 1.05
+        },
+        "topWindExposure": 0.1,
+        "immatureGraphicPath": "Things/Plant/PotatoPlant_Immature",
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "RawPotatoes",
+        "harvestYield": 11,
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ],
+        "growDays": 5.8,
+        "wildOrder": 2,
+        "purpose": "Food",
+        "humanFoodPlant": true
+      }
+    },
+    "Plant_Psychoid": {
+      "defName": "Plant_Psychoid",
+      "label": "psychoid plant",
+      "description": "A leafy plant which generates the chemical compound psychite. Originally evolved as a defense mechanism to ward off plant-eating animals by overstimulating and sickening them, the psychite drug can be extracted and refined into various forms for recreational use. It is addictive.",
+      "growDays": 9.0,
+      "harvestedThingDef": "PsychoidLeaves",
+      "harvestYield": 8,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.5,
+      "fertilitySensitivity": 0.4,
+      "maxHitPoints": 85,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.5,
+        "fertilitySensitivity": 0.4,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.5,
+          "max": 1.0
+        },
+        "topWindExposure": 0.1,
+        "immatureGraphicPath": "Things/Plant/PsychoidPlant_Immature",
+        "growDays": 9.0,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "PsychoidLeaves",
+        "drugForHarvestPurposes": true,
+        "harvestYield": 8,
+        "sowMinSkill": 6,
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ],
+        "wildOrder": 2,
+        "pollution": "Any"
+      }
+    },
+    "Plant_Rafflesia": {
+      "defName": "Plant_Rafflesia",
+      "label": "giant rafflesia",
+      "description": "A rare, giant flower which can be found deep in steaming jungles. You would think a giant flower would be beautiful, but this one looks and smells like rotting flesh.",
+      "growDays": 3,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 120,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.7,
+          "max": 1.1
+        },
+        "topWindExposure": 0.07,
+        "growDays": 3,
+        "wildClusterRadius": -1,
+        "wildClusterWeight": 5,
+        "wildOrder": 2
+      }
+    },
+    "Plant_Rice": {
+      "defName": "Plant_Rice",
+      "label": "rice plant",
+      "description": "A short, fast-growing crop that yields small edible grains. Its great nutritional output and ease of cultivation has made it the economic core of many great civilizations. While rice grows quickly, it is sensitive to soil fertility and will not fare well in poor soil.",
+      "growDays": 3,
+      "harvestedThingDef": "RawRice",
+      "harvestYield": 6,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "purpose": "Food",
+      "maxHitPoints": 85,
+      "nutrition": 0.175,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.5,
+          "max": 0.8
+        },
+        "topWindExposure": 0.1,
+        "immatureGraphicPath": "Things/Plant/RicePlant_Immature",
+        "dieIfLeafless": true,
+        "maxMeshCount": 4,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "RawRice",
+        "harvestYield": 6,
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ],
+        "growDays": 3,
+        "wildOrder": 2,
+        "purpose": "Food",
+        "humanFoodPlant": true
+      }
+    },
+    "Plant_Rose": {
+      "defName": "Plant_Rose",
+      "label": "rose",
+      "description": "A beautiful cultivated flower, the rose has been a symbol of love since Earth's ancient era.",
+      "growDays": 1.5,
+      "harvestWork": 200,
+      "sowWork": 750,
+      "sowTags": [
+        "Ground",
+        "Decorative"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "purpose": "Beauty",
+      "maxHitPoints": 85,
+      "nutrition": 0.05,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 750,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 1.05
+        },
+        "topWindExposure": 0.1,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "sowTags": [
+          "Ground",
+          "Decorative"
+        ],
+        "growMinGlow": 0.3,
+        "growDays": 1.5,
+        "lifespanDaysPerGrowDays": 5,
+        "wildOrder": 1,
+        "purpose": "Beauty"
+      }
+    },
+    "Plant_SaguaroCactus": {
+      "defName": "Plant_SaguaroCactus",
+      "label": "saguaro cactus",
+      "description": "A large cactus native to arid Earth environments. Though it is not a tree, it yields a small amount of fibrous material that can be used like wood.",
+      "growDays": 5,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 15,
+      "harvestWork": 210,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.05,
+      "fertilitySensitivity": 0,
+      "maxHitPoints": 130,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.05,
+        "fertilitySensitivity": 0,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 210,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.08,
+        "lifespanDaysPerGrowDays": 40,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 15,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.2,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": false,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": -1,
+        "wildClusterWeight": 24,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 5,
+        "leaflessGraphicPath": "Things/Plant/SaguaroCactus_Leafless",
+        "snowOverlayGraphicPath": "Things/Plant/SaguaroCactus_Snowy",
+        "maxGrowthTemperature": 75
+      }
+    },
+    "Plant_ShrubLow": {
+      "defName": "Plant_ShrubLow",
+      "label": "low shrubs",
+      "description": "Various low broadleaf shrubs. These grow in clusters and slow down movement.",
+      "growDays": 3,
+      "harvestWork": 60,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.7,
+      "maxHitPoints": 90,
+      "nutrition": 0.25,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.7,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 60,
+        "visualSizeRange": {
+          "min": 0.85,
+          "max": 1.05
+        },
+        "topWindExposure": 0.2,
+        "growDays": 3,
+        "maxMeshCount": 4,
+        "wildClusterRadius": 3,
+        "wildClusterWeight": 40,
+        "wildOrder": 1,
+        "wildEqualLocalDistribution": false,
+        "pollutedGraphicPath": "Things/Plant/ShrubLow_Polluted"
+      }
+    },
+    "Plant_Smokeleaf": {
+      "defName": "Plant_Smokeleaf",
+      "label": "smokeleaf plant",
+      "description": "A leafy crop grown for the psychological effects of chemicals in its leaves. Smokeleaf leaves can be prepared into joints at the crafting spot. Smokeleaf makes a user feel relaxed, but reduces motivation, and can be addictive.",
+      "growDays": 7.5,
+      "harvestedThingDef": "SmokeleafLeaves",
+      "harvestYield": 9,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowMinSkill": 4,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "maxHitPoints": 85,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 1.0
+        },
+        "topWindExposure": 0.1,
+        "growDays": 7.5,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "drugForHarvestPurposes": true,
+        "harvestedThingDef": "SmokeleafLeaves",
+        "harvestYield": 9,
+        "sowMinSkill": 4,
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ],
+        "wildOrder": 2
+      }
+    },
+    "Plant_Strawberry": {
+      "defName": "Plant_Strawberry",
+      "label": "strawberry plant",
+      "description": "A low bush-like plant that yields fragile but delicious strawberries. While it isn't quite as productive calorie-for-calorie as other crops, strawberries are delicious even when raw.",
+      "growDays": 4.6,
+      "harvestedThingDef": "RawBerries",
+      "harvestYield": 8,
+      "harvestWork": 200,
+      "sowWork": 170,
+      "sowMinSkill": 5,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "purpose": "Food",
+      "maxHitPoints": 85,
+      "nutrition": 0.2,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 1.05
+        },
+        "topWindExposure": 0.1,
+        "growDays": 4.6,
+        "dieIfLeafless": true,
+        "harvestTag": "Standard",
+        "harvestedThingDef": "RawBerries",
+        "harvestYield": 8,
+        "sowMinSkill": 5,
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ],
+        "immatureGraphicPath": "Things/Plant/StrawberryPlant_Immature",
+        "wildOrder": 2,
+        "purpose": "Food",
+        "humanFoodPlant": true
+      }
+    },
+    "Plant_TallGrass": {
+      "defName": "Plant_TallGrass",
+      "label": "tall grass",
+      "description": "Wild tall grass. Slows down anyone moving over it.",
+      "growDays": 3,
+      "harvestWork": 60,
+      "sowWork": 170,
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.7,
+      "maxHitPoints": 90,
+      "nutrition": 0.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.7,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 170,
+        "harvestWork": 60,
+        "visualSizeRange": {
+          "min": 0.7,
+          "max": 0.85
+        },
+        "topWindExposure": 0.4,
+        "growDays": 3,
+        "maxMeshCount": 9,
+        "wildClusterRadius": 4,
+        "wildClusterWeight": 10,
+        "wildOrder": 1,
+        "pollutedGraphicPath": "Things/Plant/Grass_Polluted",
+        "maxGrowthTemperature": 75
+      }
+    },
+    "Plant_Timbershroom": {
+      "defName": "Plant_Timbershroom",
+      "label": "timbershroom",
+      "description": "A tall brown mushroom with a long stem. When harvested, it yields a wood-like substance.",
+      "growDays": 20,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 25,
+      "harvestWork": 800,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.01,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.01,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 800,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.1,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 25,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": false,
+        "burnedThingDef": null,
+        "choppedThingDef": null,
+        "smashedThingDef": null,
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 8,
+        "wildClusterWeight": 0,
+        "wildOrder": 1,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 20,
+        "neverBlightable": true,
+        "growMinGlow": 0,
+        "growOptimalGlow": 0,
+        "cavePlant": true,
+        "diesToLight": true,
+        "pollution": "Any",
+        "mustBePermanentDarknessToSow": true
+      }
+    },
+    "Plant_Tinctoria": {
+      "defName": "Plant_Tinctoria",
+      "label": "tinctoria",
+      "description": "A genetically-engineered flower-like crop which secretes a self-altering dye. Tinctoria dye can be coaxed into different colors and used to change the color of walls, buildings, and more.",
+      "growDays": 2,
+      "harvestedThingDef": "Dye",
+      "harvestYield": 1,
+      "harvestWork": 200,
+      "sowWork": 540,
+      "sowTags": [
+        "Ground",
+        "Hydroponic"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 1.0,
+      "purpose": "Misc",
+      "maxHitPoints": 100,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 1.0,
+        "soundHarvesting": "Harvest_Standard",
+        "soundHarvestFinish": "Harvest_Standard_Finish",
+        "sowWork": 540,
+        "harvestWork": 200,
+        "visualSizeRange": {
+          "min": 0.3,
+          "max": 1.0
+        },
+        "topWindExposure": 0.1,
+        "dieIfLeafless": true,
+        "growMinGlow": 0.3,
+        "growDays": 2,
+        "lifespanDaysPerGrowDays": 6,
+        "allowAutoCut": false,
+        "harvestedThingDef": "Dye",
+        "harvestYield": 1,
+        "harvestTag": "Standard",
+        "purpose": "Misc",
+        "sowTags": [
+          "Ground",
+          "Hydroponic"
+        ]
+      }
+    },
+    "Plant_TreeBamboo": {
+      "defName": "Plant_TreeBamboo",
+      "label": "bamboo tree",
+      "description": "A fast-growing tree-like plant that grows in dense groves. Bamboo can be harvested for a wood-like material. The plant itself is not beautiful.",
+      "growDays": 12,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 10,
+      "harvestWork": 460,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 1.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 460,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 10,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 5,
+        "wildClusterWeight": 15,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 12,
+        "leaflessGraphicPath": "Things/Plant/TreeBamboo_Leafless",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/TreeBamboo_LeaflessSnowy"
+      }
+    },
+    "Plant_TreeBirch": {
+      "defName": "Plant_TreeBirch",
+      "label": "birch tree",
+      "description": "A temperate-biome tree known for its thin, white, paper-like bark.",
+      "growDays": 20,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 27,
+      "harvestWork": 800,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 800,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 27,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 8,
+        "wildClusterWeight": 24,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 20,
+        "immatureGraphicPath": "Things/Plant/TreeBirch_Immature",
+        "leaflessGraphicPath": "Things/Plant/TreeBirch_Leafless",
+        "leaflessImmatureGraphicPath": "Things/Plant/TreeBirch_LeaflessImmature",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/TreeBirch_LeaflessSnowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreeBirch_LeaflessSnowyImmature"
+      }
+    },
+    "Plant_TreeCecropia": {
+      "defName": "Plant_TreeCecropia",
+      "label": "cecropia tree",
+      "description": "One of the most common rainforest trees. Cecropia grows very fast, but yields little usable wood.",
+      "growDays": 14,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 18,
+      "harvestWork": 510,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 1.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 510,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 18,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 10,
+        "wildClusterWeight": 11,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 14,
+        "leaflessGraphicPath": "Things/Plant/TreeCecropia_Leafless",
+        "immatureGraphicPath": "Things/Plant/TreeCecropia_Immature",
+        "leaflessImmatureGraphicPath": "Things/Plant/TreeCecropia_LeaflessImmature",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/TreeCecropia_LeaflessSnowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreeCecropia_LeaflessSnowyImmature"
+      }
+    },
+    "Plant_TreeCocoa": {
+      "defName": "Plant_TreeCocoa",
+      "label": "cocoa tree",
+      "description": "A tropical tree that produces chocolate, genetically engineered to sweeten its own product, and survive in slightly less-warm climates.",
+      "growDays": 16,
+      "harvestedThingDef": "Chocolate",
+      "harvestYield": 20,
+      "harvestWork": 310,
+      "sowWork": 4000,
+      "sowMinSkill": 8,
+      "sowTags": [
+        "Ground",
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "Cocoa"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 1.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 310,
+        "visualSizeRange": {
+          "min": 1,
+          "max": 2
+        },
+        "topWindExposure": 0.15,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 8,
+        "sowResearchPrerequisites": [
+          "Cocoa"
+        ],
+        "mustBeWildToSow": false,
+        "harvestedThingDef": "Chocolate",
+        "harvestYield": 20,
+        "harvestTag": "Standard",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": true,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground",
+          "Ground"
+        ],
+        "wildClusterRadius": 8,
+        "wildClusterWeight": 24,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "dieIfLeafless": true,
+        "growDays": 16,
+        "immatureGraphicPath": "Things/Plant/TreeCocoa_Immature",
+        "snowOverlayGraphicPath": "Things/Plant/TreeCocoa_Snowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreeCocoa_LeaflessImmatureSnowy",
+        "forceIsTree": true
+      }
+    },
+    "Plant_TreeCypress": {
+      "defName": "Plant_TreeCypress",
+      "label": "cypress tree",
+      "description": "A tall coniferous tree often found in swamps. Despite its slow growth, planting these trees can be profitable as a low-effort, long-term investment because they yield so much usable wood.",
+      "growDays": 35,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 60,
+      "harvestWork": 1800,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 1800,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.3
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 60,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 17,
+        "wildClusterWeight": 25,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 35,
+        "leaflessGraphicPath": "Things/Plant/TreeCypress_Leafless",
+        "immatureGraphicPath": "Things/Plant/TreeCypress_Immature",
+        "leaflessImmatureGraphicPath": "Things/Plant/TreeCypress_LeaflessImmature",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/TreeCypress_LeaflessSnowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreeCypress_LeaflessSnowyImmature",
+        "wildPlantUseDistanceToShore": true,
+        "wildTerrainTags": [
+          "Mud",
+          "WaterMarshy"
+        ],
+        "completelyIgnoreFertility": true
+      }
+    },
+    "Plant_TreeDrago": {
+      "defName": "Plant_TreeDrago",
+      "label": "drago tree",
+      "description": "A hardy desert tree topped with thick, pointed leaves.",
+      "growDays": 15,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 25,
+      "harvestWork": 660,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 660,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 25,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 6,
+        "wildClusterWeight": 3,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 15,
+        "immatureGraphicPath": "Things/Plant/TreeDrago_Immature",
+        "maxGrowthTemperature": 75
+      }
+    },
+    "Plant_TreeMaple": {
+      "defName": "Plant_TreeMaple",
+      "label": "maple tree",
+      "description": "A common medium-sized tree, easily identifiable by its distinct three-pointed leaf.",
+      "growDays": 27,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 27,
+      "harvestWork": 800,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 800,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 27,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 17,
+        "wildClusterWeight": 25,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 27,
+        "leaflessGraphicPath": "Things/Plant/TreeMaple_Leafless",
+        "immatureGraphicPath": "Things/Plant/TreeMaple_Immature",
+        "leaflessImmatureGraphicPath": "Things/Plant/TreeMaple_LeaflessImmature",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/TreeMaple_LeaflessSnowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreeMaple_LeaflessSnowyImmature"
+      }
+    },
+    "Plant_TreeOak": {
+      "defName": "Plant_TreeOak",
+      "label": "oak tree",
+      "description": "A hardwood tree. Oaks take a long time to grow, but their wood is so strong that 'oak' is used as a metaphor for strength across many cultures.",
+      "growDays": 30,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 46,
+      "harvestWork": 1400,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 1400,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 46,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 8,
+        "wildClusterWeight": 35,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 30,
+        "leaflessGraphicPath": "Things/Plant/TreeOak_Leafless",
+        "immatureGraphicPath": "Things/Plant/TreeOak_Immature",
+        "leaflessImmatureGraphicPath": "Things/Plant/TreeOak_LeaflessImmature",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/TreeOak_LeaflessSnowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreeOak_LeaflessSnowyImmature"
+      }
+    },
+    "Plant_TreePalm": {
+      "defName": "Plant_TreePalm",
+      "label": "palm tree",
+      "description": "A tropical tree with a tall, naked trunk topped by a cluster of very broad leaves. Unfortunately, this variety doesn't produce any edible coconuts.",
+      "growDays": 14,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 18,
+      "harvestWork": 510,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 1.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 510,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 18,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 10,
+        "wildClusterWeight": 11,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 14,
+        "immatureGraphicPath": "Things/Plant/TreePalm_Immature",
+        "maxGrowthTemperature": 75
+      }
+    },
+    "Plant_TreePine": {
+      "defName": "Plant_TreePine",
+      "label": "pine tree",
+      "description": "A large conifer covered with prickly pine cones. It grows in a distinctive conical shape.",
+      "growDays": 20,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 27,
+      "harvestWork": 710,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 710,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 3.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 27,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 8,
+        "wildClusterWeight": 24,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 20,
+        "pollutedGraphicPath": "Things/Plant/TreePine_Polluted",
+        "immatureGraphicPath": "Things/Plant/TreePine_Immature",
+        "snowOverlayGraphicPath": "Things/Plant/TreePine_Snowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreePine_ImmatureSnowy"
+      }
+    },
+    "Plant_TreePoplar": {
+      "defName": "Plant_TreePoplar",
+      "label": "poplar tree",
+      "description": "A softwood tree that grows very fast. Unfortunately, its wood is weak and so it yields less useful material than hardwood trees.",
+      "growDays": 15.05,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 27,
+      "harvestWork": 800,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 1.5,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 800,
+        "visualSizeRange": {
+          "min": 1.5,
+          "max": 2.0
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 27,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 8,
+        "wildClusterWeight": 35,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 15.05,
+        "leaflessGraphicPath": "Things/Plant/TreePoplar_Leafless",
+        "immatureGraphicPath": "Things/Plant/TreePoplar_Immature",
+        "leaflessImmatureGraphicPath": "Things/Plant/TreePoplar_LeaflessImmature",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/TreePoplar_LeaflessSnowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreePoplar_LeaflessSnowyImmature"
+      }
+    },
+    "Plant_TreeTeak": {
+      "defName": "Plant_TreeTeak",
+      "label": "teak tree",
+      "description": "An exceptionally strong hardwood tree that grows in warm climates. Because teak wood is so durable and water-resistant, it was used to form the keel of wooden sailing ships in ancient times.",
+      "growDays": 32.5,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 60,
+      "harvestWork": 1800,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 1800,
+        "visualSizeRange": {
+          "min": 1.3,
+          "max": 2.4
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 60,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 8,
+        "wildClusterWeight": 24,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 32.5,
+        "leaflessGraphicPath": "Things/Plant/TreeOak_Leafless",
+        "immatureGraphicPath": "Things/Plant/TreeTeak_Immature"
+      }
+    },
+    "Plant_TreeWillow": {
+      "defName": "Plant_TreeWillow",
+      "label": "willow tree",
+      "description": "One of the fastest growing shade trees, willows provide a beautiful, leafy canopy. It doesn't yield much usable wood.",
+      "growDays": 13,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 27,
+      "harvestWork": 800,
+      "sowWork": 4000,
+      "sowMinSkill": 6,
+      "sowTags": [
+        "Ground"
+      ],
+      "sowResearchPrerequisites": [
+        "TreeSowing"
+      ],
+      "fertilityMin": 0.7,
+      "fertilitySensitivity": 0.5,
+      "maxHitPoints": 200,
+      "nutrition": 2.0,
+      "plant": {
+        "fertilityMin": 0.7,
+        "fertilitySensitivity": 0.5,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "sowWork": 4000,
+        "harvestWork": 800,
+        "visualSizeRange": {
+          "min": 1.1,
+          "max": 1.8
+        },
+        "topWindExposure": 0.25,
+        "lifespanDaysPerGrowDays": 9,
+        "sowMinSkill": 6,
+        "sowResearchPrerequisites": [
+          "TreeSowing"
+        ],
+        "mustBeWildToSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestYield": 27,
+        "harvestTag": "Wood",
+        "harvestMinGrowth": 0.4,
+        "harvestFailable": false,
+        "blockAdjacentSow": true,
+        "treeLoversCareIfChopped": true,
+        "burnedThingDef": "BurnedTree",
+        "choppedThingDef": "ChoppedStump",
+        "smashedThingDef": "SmashedStump",
+        "treeCategory": "Full",
+        "sowTags": [
+          "Ground"
+        ],
+        "wildClusterRadius": 17,
+        "wildClusterWeight": 25,
+        "wildOrder": 3,
+        "interferesWithRoof": true,
+        "destroyedByFlooding": false,
+        "growDays": 13,
+        "leaflessGraphicPath": "Things/Plant/TreeWillow_Leafless",
+        "immatureGraphicPath": "Things/Plant/TreeWillow_Immature",
+        "leaflessImmatureGraphicPath": "Things/Plant/TreeWillow_LeaflessImmature",
+        "leaflessSnowOverlayGraphicPath": "Things/Plant/TreeWillow_LeaflessSnowy",
+        "immatureSnowOverlayGraphicPath": "Things/Plant/TreeWillow_LeaflessSnowyImmature"
+      }
+    },
+    "SmashedStump": {
+      "defName": "SmashedStump",
+      "label": "smashed stump",
+      "description": "The remnants of a tree destroyed by damage. It's ugly. The stump can be extracted but yields very little usable wood. Left outdoors, the stump will deteriorate in time.",
+      "growDays": 30,
+      "harvestedThingDef": "WoodLog",
+      "harvestYield": 4,
+      "harvestWork": 180,
+      "fertilityMin": 0.01,
+      "fertilitySensitivity": 0,
+      "maxHitPoints": 100,
+      "plant": {
+        "harvestWork": 180,
+        "harvestMinGrowth": 0,
+        "harvestYield": 4,
+        "fertilityMin": 0.01,
+        "fertilitySensitivity": 0,
+        "soundHarvesting": "Harvest_Tree",
+        "soundHarvestFinish": "Harvest_Tree_Finish",
+        "topWindExposure": 0.05,
+        "blockAdjacentSow": true,
+        "harvestedThingDef": "WoodLog",
+        "harvestFailable": false,
+        "harvestTag": "Wood",
+        "growDays": 30,
+        "growMinGlow": 0,
+        "lifespanDaysPerGrowDays": 0,
+        "visualSizeRange": {
+          "min": 1.2,
+          "max": 1.9
+        },
+        "treeLoversCareIfChopped": false,
+        "canDeteriorate": true,
+        "isStump": true,
+        "neverBlightable": true
+      }
+    }
+  }
+}

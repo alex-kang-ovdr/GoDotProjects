@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "def_type": "RiverDef",
+  "count": 4,
+  "defs": {
+    "Creek": {
+      "defName": "Creek",
+      "label": "creek",
+      "degradeThreshold": 20000,
+      "widthOnWorld": 0.2,
+      "widthOnMap": 4,
+      "debugOpacity": 0.05,
+      "_meta": {
+        "defType": "RiverDef",
+        "sourceFile": "Defs/RiverDefs/RiverDefs.xml"
+      }
+    },
+    "HugeRiver": {
+      "defName": "HugeRiver",
+      "label": "huge river",
+      "spawnFlowThreshold": 1000000,
+      "spawnChance": 1,
+      "degradeThreshold": 500000,
+      "degradeChild": "LargeRiver",
+      "branches": [
+        {
+          "minFlow": 750000,
+          "child": "HugeRiver",
+          "chance": 0.6
+        },
+        {
+          "minFlow": 125000,
+          "child": "LargeRiver",
+          "chance": 0.3
+        },
+        {
+          "minFlow": 75000,
+          "child": "River",
+          "chance": 0.3
+        }
+      ],
+      "widthOnWorld": 0.8,
+      "widthOnMap": 30,
+      "debugOpacity": 0.8,
+      "_meta": {
+        "defType": "RiverDef",
+        "sourceFile": "Defs/RiverDefs/RiverDefs.xml"
+      }
+    },
+    "LargeRiver": {
+      "defName": "LargeRiver",
+      "label": "large river",
+      "spawnFlowThreshold": 500000,
+      "spawnChance": 0.75,
+      "degradeThreshold": 250000,
+      "degradeChild": "River",
+      "branches": [
+        {
+          "minFlow": 100000,
+          "child": "River",
+          "chance": 0.3
+        }
+      ],
+      "widthOnWorld": 0.6,
+      "widthOnMap": 14,
+      "debugOpacity": 0.4,
+      "_meta": {
+        "defType": "RiverDef",
+        "sourceFile": "Defs/RiverDefs/RiverDefs.xml"
+      }
+    },
+    "River": {
+      "defName": "River",
+      "label": "river",
+      "spawnFlowThreshold": 100000,
+      "spawnChance": 0.5,
+      "degradeThreshold": 50000,
+      "degradeChild": "Creek",
+      "branches": [
+        {
+          "minFlow": 50000,
+          "child": "Creek",
+          "chance": 0.3
+        }
+      ],
+      "widthOnWorld": 0.4,
+      "widthOnMap": 6,
+      "debugOpacity": 0.2,
+      "_meta": {
+        "defType": "RiverDef",
+        "sourceFile": "Defs/RiverDefs/RiverDefs.xml"
+      }
+    }
+  }
+}

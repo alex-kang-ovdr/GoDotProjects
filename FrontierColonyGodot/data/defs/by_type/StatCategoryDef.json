@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "def_type": "StatCategoryDef",
+  "count": 36,
+  "defs": {
+    "Ability": {
+      "defName": "Ability",
+      "label": "Ability",
+      "displayOrder": 60,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "AnimalProductivity": {
+      "defName": "AnimalProductivity",
+      "label": "animal productivity",
+      "displayOrder": 26,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Animals": {
+      "defName": "Animals",
+      "label": "animal",
+      "displayOrder": 25,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Apparel": {
+      "defName": "Apparel",
+      "label": "Apparel",
+      "displayOrder": 30,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Basics": {
+      "defName": "Basics",
+      "label": "Basics",
+      "displayOrder": 10,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "BasicsImportant": {
+      "defName": "BasicsImportant",
+      "label": "Basics",
+      "displayOrder": 1,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "BasicsNonPawn": {
+      "defName": "BasicsNonPawn",
+      "label": "Basics",
+      "displayOrder": 12,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "BasicsNonPawnImportant": {
+      "defName": "BasicsNonPawnImportant",
+      "label": "Basics",
+      "displayOrder": 2,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "BasicsPawn": {
+      "defName": "BasicsPawn",
+      "label": "Basics",
+      "displayOrder": 11,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "BasicsPawnImportant": {
+      "defName": "BasicsPawnImportant",
+      "label": "Basics",
+      "displayOrder": 2,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Building": {
+      "defName": "Building",
+      "label": "Building",
+      "displayOrder": 50,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "CapacityEffects": {
+      "defName": "CapacityEffects",
+      "label": "effects",
+      "displayOrder": 100,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Drug": {
+      "defName": "Drug",
+      "label": "Drug",
+      "displayOrder": 30,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "DrugAddiction": {
+      "defName": "DrugAddiction",
+      "label": "drug addiction",
+      "displayOrder": 110,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "EquippedStatOffsets": {
+      "defName": "EquippedStatOffsets",
+      "label": "Offsets when equipped",
+      "displayOrder": 70,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Genetics": {
+      "defName": "Genetics",
+      "label": "Genetics",
+      "displayOrder": 200,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Implant": {
+      "defName": "Implant",
+      "label": "Implant",
+      "displayOrder": 30,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Mechanoid": {
+      "defName": "Mechanoid",
+      "label": "Mechanoid",
+      "displayOrder": 13,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Meditation": {
+      "defName": "Meditation",
+      "label": "Meditation",
+      "displayOrder": 13,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "PawnCombat": {
+      "defName": "PawnCombat",
+      "label": "Combat",
+      "displayOrder": 110,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "PawnFood": {
+      "defName": "PawnFood",
+      "label": "Food",
+      "displayOrder": 18,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "PawnHealth": {
+      "defName": "PawnHealth",
+      "label": "Health",
+      "displayOrder": 17,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "PawnMisc": {
+      "defName": "PawnMisc",
+      "label": "Misc",
+      "displayOrder": 130,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "PawnPsyfocus": {
+      "defName": "PawnPsyfocus",
+      "label": "Psyfocus",
+      "displayOrder": 13,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "PawnResistances": {
+      "defName": "PawnResistances",
+      "label": "Resistances and sensitivities",
+      "displayOrder": 15,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "PawnSocial": {
+      "defName": "PawnSocial",
+      "label": "Social",
+      "displayOrder": 120,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "PawnWork": {
+      "defName": "PawnWork",
+      "label": "Work",
+      "displayOrder": 140,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Source": {
+      "defName": "Source",
+      "label": "content source",
+      "displayOrder": 999,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "StuffOfEquipmentStatFactors": {
+      "defName": "StuffOfEquipmentStatFactors",
+      "label": "Multipliers when equipment made of this",
+      "displayOrder": 80,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "StuffStatFactors": {
+      "defName": "StuffStatFactors",
+      "label": "Multipliers when made of this",
+      "displayOrder": 74,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "StuffStatOffsets": {
+      "defName": "StuffStatOffsets",
+      "label": "Offsets when made of this",
+      "displayOrder": 77,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Surgery": {
+      "defName": "Surgery",
+      "label": "Surgical",
+      "displayOrder": 90,
+      "displayAllByDefault": true,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Terrain": {
+      "defName": "Terrain",
+      "label": "terrain",
+      "displayOrder": 13,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Weapon": {
+      "defName": "Weapon",
+      "label": "Weapon",
+      "displayOrder": 40,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Weapon_Melee": {
+      "defName": "Weapon_Melee",
+      "label": "Weapon (melee)",
+      "displayOrder": 48,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    },
+    "Weapon_Ranged": {
+      "defName": "Weapon_Ranged",
+      "label": "Weapon (ranged)",
+      "displayOrder": 44,
+      "_meta": {
+        "defType": "StatCategoryDef",
+        "sourceFile": "Defs/Stats/StatCategories.xml"
+      }
+    }
+  }
+}

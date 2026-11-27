@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "def_type": "PawnRenderNodeTagDef",
+  "count": 5,
+  "defs": {
+    "ApparelBody": {
+      "defName": "ApparelBody",
+      "_meta": {
+        "defType": "PawnRenderNodeTagDef",
+        "sourceFile": "Defs/PawnRenderTreeDefs/PawnRenderNodeTagDefs.xml"
+      }
+    },
+    "ApparelHead": {
+      "defName": "ApparelHead",
+      "_meta": {
+        "defType": "PawnRenderNodeTagDef",
+        "sourceFile": "Defs/PawnRenderTreeDefs/PawnRenderNodeTagDefs.xml"
+      }
+    },
+    "Body": {
+      "defName": "Body",
+      "_meta": {
+        "defType": "PawnRenderNodeTagDef",
+        "sourceFile": "Defs/PawnRenderTreeDefs/PawnRenderNodeTagDefs.xml"
+      }
+    },
+    "Head": {
+      "defName": "Head",
+      "_meta": {
+        "defType": "PawnRenderNodeTagDef",
+        "sourceFile": "Defs/PawnRenderTreeDefs/PawnRenderNodeTagDefs.xml"
+      }
+    },
+    "Root": {
+      "defName": "Root",
+      "_meta": {
+        "defType": "PawnRenderNodeTagDef",
+        "sourceFile": "Defs/PawnRenderTreeDefs/PawnRenderNodeTagDefs.xml"
+      }
+    }
+  }
+}

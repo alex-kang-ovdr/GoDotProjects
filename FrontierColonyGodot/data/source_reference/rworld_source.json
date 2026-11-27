@@ -1,0 +1,6414 @@
+{
+  "schema_version": 1,
+  "group": "RWorld",
+  "file_count": 18,
+  "files": [
+    {
+      "file": "RWorld/Defs/DefTypes/FactionDef.cs",
+      "bytes": 17335,
+      "lines": 498,
+      "sha256": "bd1f0df219dcc376832d3fd2f533ddd9ed3201fb4d1b42e17629147e9c6cf67c",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Xml",
+        "RimWorld.Planet",
+        "Verse",
+        "UnityEngine"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "PawnGenOption",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 12
+        },
+        {
+          "kind": "struct",
+          "name": "PawnGenOptionWithXenotype",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 33
+        },
+        {
+          "kind": "class",
+          "name": "RoyalImplantRule",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 53
+        },
+        {
+          "kind": "class",
+          "name": "MemeWeight",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 60
+        },
+        {
+          "kind": "class",
+          "name": "DeityPreset",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 72
+        },
+        {
+          "kind": "class",
+          "name": "FactionDef",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Def"
+          ],
+          "line": 79
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "PawnKindDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 15
+        },
+        {
+          "name": "selectionWeight",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 17
+        },
+        {
+          "name": "Cost",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 18,
+          "default": "> kind.combatPower"
+        },
+        {
+          "name": "option",
+          "type": "PawnGenOption",
+          "modifiers": [
+            "private"
+          ],
+          "line": 36
+        },
+        {
+          "name": "xenotype",
+          "type": "XenotypeDef",
+          "modifiers": [
+            "private"
+          ],
+          "line": 37
+        },
+        {
+          "name": "selectionWeight",
+          "type": "float",
+          "modifiers": [
+            "private"
+          ],
+          "line": 38
+        },
+        {
+          "name": "Option",
+          "type": "PawnGenOption",
+          "modifiers": [
+            "public"
+          ],
+          "line": 39,
+          "default": "> option"
+        },
+        {
+          "name": "Xenotype",
+          "type": "XenotypeDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 41,
+          "default": "> xenotype"
+        },
+        {
+          "name": "SelectionWeight",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42,
+          "default": "> selectionWeight"
+        },
+        {
+          "name": "Cost",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 50,
+          "default": "> xenotype != null ? option.Cost * xenotype.combatPowerFactor : option.Cost"
+        },
+        {
+          "name": "implantHediff",
+          "type": "HediffDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 56
+        },
+        {
+          "name": "minTitle",
+          "type": "RoyalTitleDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 57
+        },
+        {
+          "name": "maxLevel",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 58
+        },
+        {
+          "name": "meme",
+          "type": "MemeDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 63
+        },
+        {
+          "name": "selectionWeight",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 64
+        },
+        {
+          "name": "nameType",
+          "type": "DeityNameType",
+          "modifiers": [
+            "public"
+          ],
+          "line": 75
+        },
+        {
+          "name": "gender",
+          "type": "Gender",
+          "modifiers": [
+            "public"
+          ],
+          "line": 76
+        },
+        {
+          "name": "iconPath",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 77
+        },
+        {
+          "name": "isPlayer",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 82,
+          "default": "false"
+        },
+        {
+          "name": "factionNameMaker",
+          "type": "RulePackDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 84
+        },
+        {
+          "name": "settlementNameMaker",
+          "type": "RulePackDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 85
+        },
+        {
+          "name": "playerInitialSettlementNameMaker",
+          "type": "RulePackDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 86
+        },
+        {
+          "name": "humanlikeFaction",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 88,
+          "default": "true"
+        },
+        {
+          "name": "hidden",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 89,
+          "default": "false"
+        },
+        {
+          "name": "listOrderPriority",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 90,
+          "default": "0f"
+        },
+        {
+          "name": "pawnGroupMakers",
+          "type": "List<PawnGroupMaker>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 91,
+          "default": "null"
+        },
+        {
+          "name": "raidCommonalityFromPointsCurve",
+          "type": "SimpleCurve",
+          "modifiers": [
+            "public"
+          ],
+          "line": 92,
+          "default": "null"
+        },
+        {
+          "name": "autoFlee",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 93,
+          "default": "true"
+        },
+        {
+          "name": "attackersDownPercentageRangeForAutoFlee",
+          "type": "FloatRange",
+          "modifiers": [
+            "public"
+          ],
+          "line": 94,
+          "default": "new FloatRange(.4f, .7f)"
+        },
+        {
+          "name": "canSiege",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 95,
+          "default": "false"
+        },
+        {
+          "name": "canStageAttacks",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 96,
+          "default": "false"
+        },
+        {
+          "name": "canUseAvoidGrid",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 97,
+          "default": "true"
+        },
+        {
+          "name": "canPsychicRitualSiege",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 98,
+          "default": "false"
+        },
+        {
+          "name": "earliestRaidDays",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 99,
+          "default": "0"
+        },
+        {
+          "name": "allowedArrivalTemperatureRange",
+          "type": "FloatRange",
+          "modifiers": [
+            "public"
+          ],
+          "line": 100,
+          "default": "new FloatRange(-1000, 1000)"
+        },
+        {
+          "name": "minSettlementTemperatureChanceCurve",
+          "type": "SimpleCurve",
+          "modifiers": [
+            "public"
+          ],
+          "line": 101,
+          "default": "null"
+        },
+        {
+          "name": "basicMemberKind",
+          "type": "PawnKindDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 102
+        },
+        {
+          "name": "startingResearchTags",
+          "type": "List<ResearchProjectTagDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 103,
+          "default": "null"
+        },
+        {
+          "name": "startingTechprintsResearchTags",
+          "type": "List<ResearchProjectTagDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 104,
+          "default": "null"
+        },
+        {
+          "name": "rescueesCanJoin",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 106,
+          "default": "false"
+        },
+        {
+          "name": "fixedLeaderKinds",
+          "type": "List<PawnKindDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 113,
+          "default": "null"
+        },
+        {
+          "name": "leaderForceGenerateNewPawn",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 114
+        },
+        {
+          "name": "forageabilityFactor",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 115,
+          "default": "1f"
+        },
+        {
+          "name": "maxPawnCostPerTotalPointsCurve",
+          "type": "SimpleCurve",
+          "modifiers": [
+            "public"
+          ],
+          "line": 116,
+          "default": "null"
+        },
+        {
+          "name": "royalTitleTags",
+          "type": "List<string>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 117
+        },
+        {
+          "name": "hostileToFactionlessHumanlikes",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 119
+        },
+        {
+          "name": "dropPodActive",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 120
+        },
+        {
+          "name": "dropPodIncoming",
+          "type": "ThingDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 121
+        },
+        {
+          "name": "raidsForbidden",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 122
+        },
+        {
+          "name": "animalsFleeDanger",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 123,
+          "default": "true"
+        },
+        {
+          "name": "defaultSettlementGroupKindDef",
+          "type": "PawnGroupKindDef",
+          "modifiers": [
+            "private"
+          ],
+          "line": 124
+        },
+        {
+          "name": "canRequestTraders",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 125,
+          "default": "true"
+        },
+        {
+          "name": "canRequestMilitaryAid",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 126,
+          "default": "true"
+        },
+        {
+          "name": "canRequestOrbitalTrader",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 127,
+          "default": "false"
+        },
+        {
+          "name": "canGenerateQuestSites",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 128,
+          "default": "true"
+        },
+        {
+          "name": "hideGiftingInHostilityText",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 129,
+          "default": "false"
+        },
+        {
+          "name": "arrivalModeWhitelist",
+          "type": "List<PawnsArrivalModeDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 130,
+          "default": "new()"
+        },
+        {
+          "name": "arrivalModeBlacklist",
+          "type": "List<PawnsArrivalModeDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 131,
+          "default": "new()"
+        },
+        {
+          "name": "layerWhitelist",
+          "type": "List<PlanetLayerDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 132,
+          "default": "new()"
+        },
+        {
+          "name": "layerBlacklist",
+          "type": "List<PlanetLayerDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 134,
+          "default": "new()"
+        },
+        {
+          "name": "arrivalLayerWhitelist",
+          "type": "List<PlanetLayerDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 135,
+          "default": "new()"
+        },
+        {
+          "name": "arrivalLayerBlacklist",
+          "type": "List<PlanetLayerDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 137,
+          "default": "new()"
+        },
+        {
+          "name": "neutralArrivalLayerWhitelist",
+          "type": "List<PlanetLayerDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 138,
+          "default": "new()"
+        },
+        {
+          "name": "neutralArrivalLayerBlacklist",
+          "type": "List<PlanetLayerDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 140,
+          "default": "new()"
+        },
+        {
+          "name": "raidArrivalLayerWhitelist",
+          "type": "List<PlanetLayerDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 141,
+          "default": "new()"
+        },
+        {
+          "name": "raidArrivalLayerBlacklist",
+          "type": "List<PlanetLayerDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 143,
+          "default": "new()"
+        },
+        {
+          "name": "requiredCountAtGameStart",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 144,
+          "default": "0"
+        },
+        {
+          "name": "settlementGenerationWeight",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 147,
+          "default": "0f"
+        },
+        {
+          "name": "generateNewLeaderFromMapMembersOnly",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 148,
+          "default": "false"
+        },
+        {
+          "name": "maxConfigurableAtWorldCreation",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 149,
+          "default": "-1"
+        },
+        {
+          "name": "startingCountAtWorldCreation",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 150,
+          "default": "1"
+        },
+        {
+          "name": "configurationListOrderPriority",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 151
+        },
+        {
+          "name": "replacesFaction",
+          "type": "FactionDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 152
+        },
+        {
+          "name": "displayInFactionSelection",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 153,
+          "default": "true"
+        },
+        {
+          "name": "techLevel",
+          "type": "TechLevel",
+          "modifiers": [
+            "public"
+          ],
+          "line": 154,
+          "default": "TechLevel.Undefined"
+        },
+        {
+          "name": "apparelStuffFilter",
+          "type": "ThingFilter",
+          "modifiers": [
+            "public"
+          ],
+          "line": 159,
+          "default": "null"
+        },
+        {
+          "name": "settlementLootMaker",
+          "type": "ThingSetMakerDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 160,
+          "default": "null"
+        },
+        {
+          "name": "raidLootMaker",
+          "type": "ThingSetMakerDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 161,
+          "default": "null"
+        },
+        {
+          "name": "raidLootValueFromPointsCurve",
+          "type": "SimpleCurve",
+          "modifiers": [
+            "public"
+          ],
+          "line": 162
+        },
+        {
+          "name": "caravanTraderKinds",
+          "type": "List<TraderKindDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 163,
+          "default": "new List<TraderKindDef>()"
+        },
+        {
+          "name": "orbitalTraderKinds",
+          "type": "List<TraderKindDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 164,
+          "default": "new List<TraderKindDef>()"
+        },
+        {
+          "name": "visitorTraderKinds",
+          "type": "List<TraderKindDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 165,
+          "default": "new List<TraderKindDef>()"
+        },
+        {
+          "name": "baseTraderKinds",
+          "type": "List<TraderKindDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 166,
+          "default": "new List<TraderKindDef>()"
+        },
+        {
+          "name": "xenotypeSet",
+          "type": "XenotypeSet",
+          "modifiers": [
+            "public"
+          ],
+          "line": 167
+        },
+        {
+          "name": "melaninRange",
+          "type": "FloatRange",
+          "modifiers": [
+            "public"
+          ],
+          "line": 168,
+          "default": "FloatRange.ZeroToOne"
+        },
+        {
+          "name": "disallowedRaidStrategies",
+          "type": "List<RaidStrategyDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 169
+        },
+        {
+          "name": "disallowedRaidAgeRestrictions",
+          "type": "List<RaidAgeRestrictionDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 170
+        },
+        {
+          "name": "mustStartOneEnemy",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 171,
+          "default": "false"
+        },
+        {
+          "name": "naturalEnemy",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 174,
+          "default": "false"
+        },
+        {
+          "name": "permanentEnemy",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 175,
+          "default": "false"
+        },
+        {
+          "name": "permanentEnemyToEveryoneExceptPlayer",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 176,
+          "default": "false"
+        },
+        {
+          "name": "permanentEnemyToEveryoneExcept",
+          "type": "List<FactionDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 177
+        },
+        {
+          "name": "colorSpectrum",
+          "type": "List<Color>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 182
+        },
+        {
+          "name": "royalTitleInheritanceRelations",
+          "type": "List<PawnRelationDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 183
+        },
+        {
+          "name": "royalTitleInheritanceWorkerClass",
+          "type": "Type",
+          "modifiers": [
+            "public"
+          ],
+          "line": 186,
+          "default": "null"
+        },
+        {
+          "name": "royalImplantRules",
+          "type": "List<RoyalImplantRule>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 187
+        },
+        {
+          "name": "renounceTitleMessage",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 188
+        },
+        {
+          "name": "allowedCultures",
+          "type": "List<CultureDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 189
+        },
+        {
+          "name": "requiredMemes",
+          "type": "List<MemeDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 192
+        },
+        {
+          "name": "allowedMemes",
+          "type": "List<MemeDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 193
+        },
+        {
+          "name": "disallowedMemes",
+          "type": "List<MemeDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 194
+        },
+        {
+          "name": "disallowedPrecepts",
+          "type": "List<PreceptDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 195
+        },
+        {
+          "name": "structureMemeWeights",
+          "type": "List<MemeWeight>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 196
+        },
+        {
+          "name": "classicIdeo",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 197
+        },
+        {
+          "name": "fixedIdeo",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 198
+        },
+        {
+          "name": "ideoName",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 201
+        },
+        {
+          "name": "hiddenIdeo",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 202
+        },
+        {
+          "name": "styles",
+          "type": "List<StyleCategoryDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 204
+        },
+        {
+          "name": "deityPresets",
+          "type": "List<DeityPreset>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 205
+        },
+        {
+          "name": "forcedMemes",
+          "type": "List<MemeDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 206
+        },
+        {
+          "name": "requiredPreceptsOnly",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 207
+        },
+        {
+          "name": "maxCountAtGameStart",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 210
+        },
+        {
+          "name": "canMakeRandomly",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 212
+        },
+        {
+          "name": "BaselinerChance",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 350,
+          "default": "> xenotypeSet == null ? 1f : xenotypeSet.BaselinerChance"
+        }
+      ],
+      "properties": [
+        {
+          "name": "Cost",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 18
+        },
+        {
+          "name": "Option",
+          "type": "PawnGenOption",
+          "modifiers": [
+            "public"
+          ],
+          "line": 39
+        },
+        {
+          "name": "Xenotype",
+          "type": "XenotypeDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 41
+        },
+        {
+          "name": "SelectionWeight",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42
+        },
+        {
+          "name": "Cost",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 50
+        },
+        {
+          "name": "RoyalTitlesAwardableInSeniorityOrderForReading",
+          "type": "List<RoyalTitleDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 233
+        },
+        {
+          "name": "RoyalTitlesAllInSeniorityOrderForReading",
+          "type": "List<RoyalTitleDef>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 258
+        },
+        {
+          "name": "RoyalTitleInheritanceWorker",
+          "type": "RoyalTitleInheritanceWorker",
+          "modifiers": [
+            "public"
+          ],
+          "line": 280
+        },
+        {
+          "name": "CanEverBeNonHostile",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 289
+        },
+        {
+          "name": "SettlementTexture",
+          "type": "Texture2D",
+          "modifiers": [
+            "public"
+          ],
+          "line": 296
+        },
+        {
+          "name": "FactionIcon",
+          "type": "Texture2D",
+          "modifiers": [
+            "public"
+          ],
+          "line": 311
+        },
+        {
+          "name": "RoyalFavorIcon",
+          "type": "Texture2D",
+          "modifiers": [
+            "public"
+          ],
+          "line": 326
+        },
+        {
+          "name": "HasRoyalTitles",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 336
+        },
+        {
+          "name": "DefaultColor",
+          "type": "Color",
+          "modifiers": [
+            "public"
+          ],
+          "line": 340
+        },
+        {
+          "name": "BaselinerChance",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 350
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 352
+        }
+      ],
+      "methods": [
+        {
+          "name": "ToString",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 21
+        },
+        {
+          "name": "LoadDataFromXmlCustom",
+          "returnType": "void",
+          "params": "XmlNode xmlRoot",
+          "modifiers": [
+            "public"
+          ],
+          "line": 26
+        },
+        {
+          "name": "LoadDataFromXmlCustom",
+          "returnType": "void",
+          "params": "XmlNode xmlRoot",
+          "modifiers": [
+            "public"
+          ],
+          "line": 65
+        },
+        {
+          "name": "PermanentlyHostileTo",
+          "returnType": "bool",
+          "params": "FactionDef otherFactionDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 391
+        },
+        {
+          "name": "MinPointsToGeneratePawnGroup",
+          "returnType": "float",
+          "params": "PawnGroupKindDef groupKind, PawnGroupMakerParms parms = null",
+          "modifiers": [
+            "public"
+          ],
+          "line": 405
+        },
+        {
+          "name": "CanUseStuffForApparel",
+          "returnType": "bool",
+          "params": "ThingDef stuffDef",
+          "modifiers": [
+            "public"
+          ],
+          "line": 418
+        },
+        {
+          "name": "RaidCommonalityFromPoints",
+          "returnType": "float",
+          "params": "float points",
+          "modifiers": [
+            "public"
+          ],
+          "line": 426
+        },
+        {
+          "name": "ResolveReferences",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 434
+        },
+        {
+          "name": "PostLoad",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 442
+        },
+        {
+          "name": "ConfigErrors",
+          "returnType": "IEnumerable<string>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 452
+        },
+        {
+          "name": "Named",
+          "returnType": "FactionDef",
+          "params": "string defName",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 492
+        }
+      ],
+      "defOfReferences": {
+        "XenotypeDefOf": [
+          "Baseliner"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Defs/DefTypes/FactionDef.cs"
+    },
+    {
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_AnimalInsanity.cs",
+      "bytes": 4565,
+      "lines": 170,
+      "sha256": "1024852a7bd45df904296f287b89b7e0ef9cc81487b17475c6f77a0449ecc2d8",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "UnityEngine",
+        "Verse",
+        "Verse.AI",
+        "Verse.Sound"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "IncidentWorker_AnimalInsanitySingle",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "IncidentWorker"
+          ],
+          "line": 13
+        },
+        {
+          "kind": "class",
+          "name": "IncidentWorker_AnimalInsanityMass",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "IncidentWorker"
+          ],
+          "line": 65
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "FixedPoints",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 18,
+          "default": "30"
+        }
+      ],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanFireNowSub",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 19
+        },
+        {
+          "name": "TryExecuteWorker",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 29
+        },
+        {
+          "name": "TryFindRandomAnimal",
+          "returnType": "bool",
+          "params": "Map map, out Pawn animal",
+          "modifiers": [
+            "private"
+          ],
+          "line": 51
+        },
+        {
+          "name": "AnimalUsable",
+          "returnType": "bool",
+          "params": "Pawn p",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 73
+        },
+        {
+          "name": "DriveInsane",
+          "returnType": "void",
+          "params": "Pawn p",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 81
+        },
+        {
+          "name": "TryExecuteWorker",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 86
+        }
+      ],
+      "defOfReferences": {
+        "LetterDefOf": [
+          "ThreatBig",
+          "ThreatSmall"
+        ],
+        "MentalStateDefOf": [
+          "Manhunter"
+        ],
+        "SoundDefOf": [
+          "PsychicPulseGlobal"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_AnimalInsanity.cs"
+    },
+    {
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CrashedShipPart.cs",
+      "bytes": 4244,
+      "lines": 116,
+      "sha256": "c0271a697d43363b35ed2e65ca8cd3007ee7f2498cda078766194d44a8efbb6d",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System.Collections",
+        "System.Collections.Generic",
+        "System.Linq",
+        "UnityEngine",
+        "Verse",
+        "Verse.AI.Group"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "IncidentWorker_CrashedShipPart",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "IncidentWorker"
+          ],
+          "line": 10
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "ShipPointsFactor",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 12,
+          "default": "0.9f"
+        },
+        {
+          "name": "IncidentMinimumPoints",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 14,
+          "default": "300"
+        },
+        {
+          "name": "DefendRadius",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 15,
+          "default": "28f"
+        },
+        {
+          "name": "Tries",
+          "type": "int",
+          "modifiers": [
+            "const"
+          ],
+          "line": 102,
+          "default": "200"
+        }
+      ],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanFireNowSub",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 16
+        },
+        {
+          "name": "TryExecuteWorker",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 30
+        },
+        {
+          "name": "FindDropPodLocation",
+          "returnType": "IntVec3",
+          "params": "Map map, System.Predicate<IntVec3> validator",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 99
+        }
+      ],
+      "defOfReferences": {
+        "PawnGroupKindDefOf": [
+          "Combat"
+        ],
+        "ThingDefOf": [
+          "CrashedShipPartIncoming"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CrashedShipPart.cs"
+    },
+    {
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CropBlight.cs",
+      "bytes": 2461,
+      "lines": 88,
+      "sha256": "5eda40890fdb45df35e6ebbc2cff842b5f31b323fdefa2d0ece72b14f4f8f05f",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System.Collections",
+        "System.Collections.Generic",
+        "System.Linq",
+        "UnityEngine",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "IncidentWorker_CropBlight",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "IncidentWorker"
+          ],
+          "line": 9
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "Radius",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 12,
+          "default": "11f"
+        },
+        {
+          "name": "BlightChancePerRadius",
+          "type": "SimpleCurve",
+          "modifiers": [
+            "private",
+            "static",
+            "readonly"
+          ],
+          "line": 14,
+          "default": "new SimpleCurve() { new CurvePoint(0, 1f), new CurvePoint(8, 1f), new CurvePoint(Radius, 0.3f) }"
+        },
+        {
+          "name": "RadiusFactorPerPointsCurve",
+          "type": "SimpleCurve",
+          "modifiers": [
+            "private",
+            "static",
+            "readonly"
+          ],
+          "line": 20,
+          "default": "new SimpleCurve() { new CurvePoint(100, 0.6f), new CurvePoint(500, 1.0f), new CurvePoint(2000, 2.0f) }"
+        }
+      ],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanFireNowSub",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 27
+        },
+        {
+          "name": "TryExecuteWorker",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 33
+        },
+        {
+          "name": "TryFindRandomBlightablePlant",
+          "returnType": "bool",
+          "params": "Map map, out Plant plant",
+          "modifiers": [
+            "private"
+          ],
+          "line": 67
+        },
+        {
+          "name": "BlightChance",
+          "returnType": "float",
+          "params": "IntVec3 c, IntVec3 root, float radiusFactor",
+          "modifiers": [
+            "private"
+          ],
+          "line": 80
+        }
+      ],
+      "defOfReferences": {
+        "LetterDefOf": [
+          "NegativeEvent"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_CropBlight.cs"
+    },
+    {
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_HeatWave.cs",
+      "bytes": 960,
+      "lines": 42,
+      "sha256": "841e7f26e42f279765e18977518115e675589a0657c0067f9038b16b35fec0c7",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "UnityEngine",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "IncidentWorker_HeatWave",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "IncidentWorker_MakeGameCondition"
+          ],
+          "line": 9
+        },
+        {
+          "kind": "class",
+          "name": "IncidentWorker_ColdSnap",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "IncidentWorker_MakeGameCondition"
+          ],
+          "line": 25
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanFireNowSub",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 11
+        },
+        {
+          "name": "IsTemperatureAppropriate",
+          "returnType": "bool",
+          "params": "Map map",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 19
+        },
+        {
+          "name": "CanFireNowSub",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 28
+        },
+        {
+          "name": "IsTemperatureAppropriate",
+          "returnType": "bool",
+          "params": "Map map",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 36
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_HeatWave.cs"
+    },
+    {
+      "file": "RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_ResourcePodCrash.cs",
+      "bytes": 785,
+      "lines": 33,
+      "sha256": "bb1f18b00bec63bd7d97bc1f9ab7a47fef13b715f33a15eadddf806dfd942693",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System",
+        "System.Collections",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "UnityEngine",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "IncidentWorker_ResourcePodCrash",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "IncidentWorker"
+          ],
+          "line": 11
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "TryExecuteWorker",
+          "returnType": "bool",
+          "params": "IncidentParms parms",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 14
+        }
+      ],
+      "defOfReferences": {
+        "LetterDefOf": [
+          "PositiveEvent"
+        ],
+        "ThingSetMakerDefOf": [
+          "ResourcePod"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Game/Storyteller/Incidents/Workers/Map/IncidentWorker_ResourcePodCrash.cs"
+    },
+    {
+      "file": "RWorld/Thing/Building/Storage/Building_Storage.cs",
+      "bytes": 8291,
+      "lines": 244,
+      "sha256": "8985a44598b91ca44f5e209c0afad5cca7207d7de22a11b088796f4482a04059",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Building_Storage",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Building",
+            "ISlotGroupParent",
+            "IStorageGroupMember",
+            "IHaulEnroute"
+          ],
+          "line": 12
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "settings",
+          "type": "StorageSettings",
+          "modifiers": [
+            "public"
+          ],
+          "line": 14
+        },
+        {
+          "name": "storageGroup",
+          "type": "StorageGroup",
+          "modifiers": [
+            "public"
+          ],
+          "line": 16
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 17
+        },
+        {
+          "name": "slotGroup",
+          "type": "SlotGroup",
+          "modifiers": [
+            "public"
+          ],
+          "line": 18
+        },
+        {
+          "name": "cachedOccupiedCells",
+          "type": "List<IntVec3>",
+          "modifiers": [
+            "private"
+          ],
+          "line": 21,
+          "default": "null"
+        },
+        {
+          "name": "StorageTabVisible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45,
+          "default": "> true"
+        },
+        {
+          "name": "IgnoreStoredThingsBeauty",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 51,
+          "default": "> def.building.ignoreStoredThingsBeauty"
+        },
+        {
+          "name": "GroupingLabel",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 102,
+          "default": "> def.building.groupingLabel"
+        },
+        {
+          "name": "GroupingOrder",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 104,
+          "default": "> def.building.groupingOrder"
+        },
+        {
+          "name": "HaulDestinationEnabled",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 106,
+          "default": "> true"
+        },
+        {
+          "name": "sb",
+          "type": "StringBuilder",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 181,
+          "default": "new StringBuilder()"
+        }
+      ],
+      "properties": [
+        {
+          "name": "StorageTabVisible",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 45
+        },
+        {
+          "name": "IgnoreStoredThingsBeauty",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 51
+        },
+        {
+          "name": "GroupingLabel",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 102
+        },
+        {
+          "name": "GroupingOrder",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 104
+        },
+        {
+          "name": "HaulDestinationEnabled",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 106
+        }
+      ],
+      "methods": [
+        {
+          "name": "GetSlotGroup",
+          "returnType": "SlotGroup",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 52
+        },
+        {
+          "name": "Notify_ReceivedThing",
+          "returnType": "void",
+          "params": "Thing newItem",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 53
+        },
+        {
+          "name": "Notify_LostThing",
+          "returnType": "void",
+          "params": "Thing newItem",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 59
+        },
+        {
+          "name": "AllSlotCells",
+          "returnType": "IEnumerable<IntVec3>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 61
+        },
+        {
+          "name": "AllSlotCellsList",
+          "returnType": "List<IntVec3>",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 72
+        },
+        {
+          "name": "GetStoreSettings",
+          "returnType": "StorageSettings",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 77
+        },
+        {
+          "name": "GetParentStoreSettings",
+          "returnType": "StorageSettings",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 84
+        },
+        {
+          "name": "Notify_SettingsChanged",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 94
+        },
+        {
+          "name": "SlotYielderLabel",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 100
+        },
+        {
+          "name": "Accepts",
+          "returnType": "bool",
+          "params": "Thing t",
+          "modifiers": [
+            "public"
+          ],
+          "line": 108
+        },
+        {
+          "name": "SpaceRemainingFor",
+          "returnType": "int",
+          "params": "ThingDef _",
+          "modifiers": [
+            "public"
+          ],
+          "line": 113
+        },
+        {
+          "name": "PostMake",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 118
+        },
+        {
+          "name": "SpawnSetup",
+          "returnType": "void",
+          "params": "Map map, bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 132
+        },
+        {
+          "name": "DeSpawn",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 147
+        },
+        {
+          "name": "Destroy",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 153
+        },
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 166
+        },
+        {
+          "name": "DrawExtraSelectionOverlays",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 175
+        },
+        {
+          "name": "GetInspectString",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 183
+        },
+        {
+          "name": "GetGizmos",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 212
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Thing/Building/Storage/Building_Storage.cs"
+    },
+    {
+      "file": "RWorld/Thing/Building/Various/Building_Door.cs",
+      "bytes": 17478,
+      "lines": 589,
+      "sha256": "3941142f73c31f73b9075b6d39a85cf9643beef27b4591f373f8d6fa4579c6ef",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "UnityEngine",
+        "System.Collections.Generic",
+        "Verse",
+        "Verse.Sound",
+        "Verse.AI",
+        "Verse.AI.Group"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Building_Door",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Building"
+          ],
+          "line": 9
+        },
+        {
+          "kind": "class",
+          "name": "DoorsDebugDrawer",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 551
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "OpenTicks",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 25,
+          "default": "45"
+        },
+        {
+          "name": "CloseDelayTicks",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 28,
+          "default": "110"
+        },
+        {
+          "name": "ApproachCloseDelayTicks",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 29,
+          "default": "300"
+        },
+        {
+          "name": "MaxTicksSinceFriendlyTouchToAutoClose",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 30,
+          "default": "120"
+        },
+        {
+          "name": "PowerOffDoorOpenSpeedFactor",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 31,
+          "default": "0.25f"
+        },
+        {
+          "name": "VisualDoorOffsetStart",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 32,
+          "default": "0.0f"
+        },
+        {
+          "name": "VisualDoorOffsetEnd",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 33,
+          "default": "0.45f"
+        },
+        {
+          "name": "NotifyFogGridDoorOpenPct",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 34,
+          "default": "0.4f"
+        },
+        {
+          "name": "TicksOpenToBreach",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 35,
+          "default": "GenTicks.TicksPerRealSecond * 10"
+        }
+      ],
+      "fields": [
+        {
+          "name": "powerComp",
+          "type": "CompPowerTrader",
+          "modifiers": [
+            "public"
+          ],
+          "line": 11
+        },
+        {
+          "name": "openInt",
+          "type": "bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 13,
+          "default": "false"
+        },
+        {
+          "name": "holdOpenInt",
+          "type": "bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 16,
+          "default": "false"
+        },
+        {
+          "name": "lastFriendlyTouchTick",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 17,
+          "default": "-9999"
+        },
+        {
+          "name": "ticksUntilClose",
+          "type": "int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 18,
+          "default": "0"
+        },
+        {
+          "name": "approachingPawn",
+          "type": "Pawn",
+          "modifiers": [
+            "private"
+          ],
+          "line": 19
+        },
+        {
+          "name": "ticksOpen",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 20
+        },
+        {
+          "name": "ticksSinceOpen",
+          "type": "int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 21,
+          "default": "0"
+        },
+        {
+          "name": "freePassageWhenClearedReachabilityCache",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 24
+        },
+        {
+          "name": "CloseDelayAdjusted",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 36,
+          "default": "> Mathf.FloorToInt(CloseDelayTicks * (DoorPowerOn ? def.building.poweredDoorCloseSpeedFactor : def.building.unpoweredDoorCloseSpeedFactor))"
+        },
+        {
+          "name": "WillCloseSoonThreshold",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 39,
+          "default": "> CloseDelayAdjusted + 1"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 40,
+          "default": "> openInt"
+        },
+        {
+          "name": "HoldOpen",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42,
+          "default": "> holdOpenInt"
+        },
+        {
+          "name": "CheckFaction",
+          "type": "virtual bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 43,
+          "default": "> true"
+        },
+        {
+          "name": "CanDrawMovers",
+          "type": "virtual bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 45,
+          "default": "> true"
+        },
+        {
+          "name": "ExchangeVacuum",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 47,
+          "default": "> base.ExchangeVacuum || Open"
+        },
+        {
+          "name": "TempEqualizeRate",
+          "type": "virtual float",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 49,
+          "default": "> def.building.doorTempEqualizeRate"
+        },
+        {
+          "name": "ContainmentBreached",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 124,
+          "default": "> openInt && ticksOpen >= TicksOpenToBreach"
+        },
+        {
+          "name": "AlwaysOpen",
+          "type": "virtual bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 150,
+          "default": "> false"
+        },
+        {
+          "name": "DoorPowerOn",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 172,
+          "default": "> powerComp != null && powerComp.PowerOn"
+        },
+        {
+          "name": "SlowsPawns",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 173,
+          "default": "> !DoorPowerOn || TicksToOpenNow > 20"
+        },
+        {
+          "name": "CanTryCloseAutomatically",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 188,
+          "default": "> !AlwaysOpen && FriendlyTouchedRecently && !HoldOpen"
+        },
+        {
+          "name": "FriendlyTouchedRecently",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 189,
+          "default": "> Find.TickManager.TicksGame < lastFriendlyTouchTick + MaxTicksSinceFriendlyTouchToAutoClose"
+        },
+        {
+          "name": "FireBulwark",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 190,
+          "default": "> !Open && base.FireBulwark"
+        },
+        {
+          "name": "OpenPct",
+          "type": "virtual float",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 191,
+          "default": "> Mathf.Clamp01(ticksSinceOpen / (float)TicksToOpenNow)"
+        }
+      ],
+      "properties": [
+        {
+          "name": "CloseDelayAdjusted",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 36
+        },
+        {
+          "name": "WillCloseSoonThreshold",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 39
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 40
+        },
+        {
+          "name": "HoldOpen",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42
+        },
+        {
+          "name": "CheckFaction",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 43
+        },
+        {
+          "name": "CanDrawMovers",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 45
+        },
+        {
+          "name": "ExchangeVacuum",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 47
+        },
+        {
+          "name": "TempEqualizeRate",
+          "type": "float",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 49
+        },
+        {
+          "name": "FreePassage",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 50
+        },
+        {
+          "name": "TicksTillFullyOpened",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 62
+        },
+        {
+          "name": "WillCloseSoon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 73
+        },
+        {
+          "name": "ContainmentBreached",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 124
+        },
+        {
+          "name": "BlockedOpenMomentary",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 125
+        },
+        {
+          "name": "AlwaysOpen",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 150
+        },
+        {
+          "name": "StuckOpen",
+          "type": "bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 152
+        },
+        {
+          "name": "DoorPowerOn",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 172
+        },
+        {
+          "name": "SlowsPawns",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 173
+        },
+        {
+          "name": "TicksToOpenNow",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 174
+        },
+        {
+          "name": "CanTryCloseAutomatically",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 188
+        },
+        {
+          "name": "FriendlyTouchedRecently",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 189
+        },
+        {
+          "name": "FireBulwark",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 190
+        },
+        {
+          "name": "OpenPct",
+          "type": "float",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 191
+        }
+      ],
+      "methods": [
+        {
+          "name": "PostMake",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 192
+        },
+        {
+          "name": "SpawnSetup",
+          "returnType": "void",
+          "params": "Map map, bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 199
+        },
+        {
+          "name": "DeSpawn",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 211
+        },
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 220
+        },
+        {
+          "name": "SetFaction",
+          "returnType": "void",
+          "params": "Faction newFaction, Pawn recruiter = null",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 235
+        },
+        {
+          "name": "Tick",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 243
+        },
+        {
+          "name": "CheckFriendlyTouched",
+          "returnType": "void",
+          "params": "Pawn p",
+          "modifiers": [
+            "public"
+          ],
+          "line": 322
+        },
+        {
+          "name": "Notify_PawnApproaching",
+          "returnType": "void",
+          "params": "Pawn p, float moveCost",
+          "modifiers": [
+            "public"
+          ],
+          "line": 328
+        },
+        {
+          "name": "CanPhysicallyPass",
+          "returnType": "bool",
+          "params": "Pawn p",
+          "modifiers": [
+            "public"
+          ],
+          "line": 345
+        },
+        {
+          "name": "PawnCanOpen",
+          "returnType": "bool",
+          "params": "Pawn p",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 355
+        },
+        {
+          "name": "BlocksPawn",
+          "returnType": "bool",
+          "params": "Pawn p",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 387
+        },
+        {
+          "name": "DoorOpen",
+          "returnType": "void",
+          "params": "int ticksToClose = CloseDelayTicks",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 395
+        },
+        {
+          "name": "DoorTryClose",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 417
+        },
+        {
+          "name": "StartManualOpenBy",
+          "returnType": "void",
+          "params": "Pawn opener",
+          "modifiers": [
+            "public"
+          ],
+          "line": 435
+        },
+        {
+          "name": "StartManualCloseBy",
+          "returnType": "void",
+          "params": "Pawn closer",
+          "modifiers": [
+            "public"
+          ],
+          "line": 440
+        },
+        {
+          "name": "DrawAt",
+          "returnType": "void",
+          "params": "Vector3 drawLoc, bool flip = false",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 445
+        },
+        {
+          "name": "DrawMovers",
+          "returnType": "void",
+          "params": "Vector3 drawPos, float offsetDist, Graphic graphic, float altitude, Vector3 drawScaleFactor, Graphic_Shadow shadowGraphic",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 459
+        },
+        {
+          "name": "GetGizmos",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 496
+        },
+        {
+          "name": "ClearReachabilityCache",
+          "returnType": "void",
+          "params": "Map map",
+          "modifiers": [
+            "private"
+          ],
+          "line": 516
+        },
+        {
+          "name": "CheckClearReachabilityCacheBecauseOpenedOrClosed",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 522
+        },
+        {
+          "name": "DoorPreDraw",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 528
+        },
+        {
+          "name": "GetInspectString",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 537
+        },
+        {
+          "name": "DrawDebug",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 554
+        }
+      ],
+      "defOfReferences": {
+        "KeyBindingDefOf": [
+          "Misc3"
+        ],
+        "StatDefOf": [
+          "DoorOpenSpeed"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Thing/Building/Various/Building_Door.cs"
+    },
+    {
+      "file": "RWorld/Thing/Fire/Fire.cs",
+      "bytes": 16018,
+      "lines": 458,
+      "sha256": "3e94e28eed127494a6c6f9cc14c4d2d1cb4808edc77e3eb42cf8e3b5169541bd",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "UnityEngine",
+        "UnityEngine.Profiling",
+        "System.Collections.Generic",
+        "Verse",
+        "Verse.Sound"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Fire",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "AttachableThing",
+            "ISizeReporter"
+          ],
+          "line": 9
+        }
+      ],
+      "enums": [],
+      "constants": [
+        {
+          "name": "MinFireSize",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 27,
+          "default": "0.1f"
+        },
+        {
+          "name": "MinSizeForSpark",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 31,
+          "default": "1f"
+        },
+        {
+          "name": "TicksBetweenSparksBase",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 32,
+          "default": "150"
+        },
+        {
+          "name": "TicksBetweenSparksReductionPerFireSize",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 33,
+          "default": "40"
+        },
+        {
+          "name": "MinTicksBetweenSparks",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 34,
+          "default": "75"
+        },
+        {
+          "name": "MaxFireSize",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 35,
+          "default": "1.75f"
+        },
+        {
+          "name": "TicksToBurnFloor",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 36,
+          "default": "GenDate.TicksPerHour * 3"
+        },
+        {
+          "name": "ComplexCalcsInterval",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 37,
+          "default": "150"
+        },
+        {
+          "name": "MinSizeForIgniteMovables",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 39,
+          "default": "0.4f"
+        },
+        {
+          "name": "FireBaseGrowthPerTick",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 40,
+          "default": "0.00055f"
+        },
+        {
+          "name": "SmokeIntervalRandomAddon",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 43,
+          "default": "10"
+        },
+        {
+          "name": "BaseSkyExtinguishChance",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 44,
+          "default": "0.04f"
+        },
+        {
+          "name": "BaseSkyExtinguishDamage",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 46,
+          "default": "10"
+        },
+        {
+          "name": "VacuumExtinguishDamage",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 47,
+          "default": "20"
+        },
+        {
+          "name": "HeatPerFireSizePerInterval",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 48,
+          "default": "160f"
+        },
+        {
+          "name": "HeatFactorWhenDoorPresent",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 50,
+          "default": "0.15f"
+        },
+        {
+          "name": "SnowClearRadiusPerFireSize",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 51,
+          "default": "3f"
+        },
+        {
+          "name": "SnowClearDepthFactor",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 53,
+          "default": "0.1f"
+        },
+        {
+          "name": "FireCountParticlesOff",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 54,
+          "default": "15"
+        }
+      ],
+      "fields": [
+        {
+          "name": "ticksSinceSpawn",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 12
+        },
+        {
+          "name": "fireSize",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 14,
+          "default": "MinFireSize"
+        },
+        {
+          "name": "ticksSinceSpread",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 15
+        },
+        {
+          "name": "flammabilityMax",
+          "type": "float",
+          "modifiers": [
+            "private"
+          ],
+          "line": 16,
+          "default": "0.5f"
+        },
+        {
+          "name": "instigator",
+          "type": "Thing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 17
+        },
+        {
+          "name": "ticksUntilSmoke",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 18,
+          "default": "0"
+        },
+        {
+          "name": "sustainer",
+          "type": "Sustainer",
+          "modifiers": [
+            "private"
+          ],
+          "line": 21,
+          "default": "null"
+        },
+        {
+          "name": "flammableList",
+          "type": "List<Thing>",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 22,
+          "default": "new List<Thing>()"
+        },
+        {
+          "name": "fireCount",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 25
+        },
+        {
+          "name": "lastFireCountUpdateTick",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 26
+        },
+        {
+          "name": "SmokeIntervalRange",
+          "type": "IntRange",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 41,
+          "default": "new IntRange(130,200)"
+        },
+        {
+          "name": "TicksSinceSpawn",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 56,
+          "default": "> ticksSinceSpawn"
+        },
+        {
+          "name": "InspectStringAddon",
+          "type": "string",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 70,
+          "default": "> \"Burning\".Translate() + \" (\" + \"FireSizeLower\".Translate( (fireSize*100).ToString(\"F0\") ) + \")\""
+        },
+        {
+          "name": "UpdateRateTicks",
+          "type": "int",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 85,
+          "default": "> GenTicks.MaxTickInterval"
+        }
+      ],
+      "properties": [
+        {
+          "name": "TicksSinceSpawn",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 56
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 59
+        },
+        {
+          "name": "InspectStringAddon",
+          "type": "string",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 70
+        },
+        {
+          "name": "SpreadInterval",
+          "type": "float",
+          "modifiers": [
+            "private"
+          ],
+          "line": 72
+        },
+        {
+          "name": "UpdateRateTicks",
+          "type": "int",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 85
+        }
+      ],
+      "methods": [
+        {
+          "name": "ShouldBeLitNow",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 87
+        },
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 90
+        },
+        {
+          "name": "SpawnSetup",
+          "returnType": "void",
+          "params": "Map map, bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 99
+        },
+        {
+          "name": "CurrentSize",
+          "returnType": "float",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 108
+        },
+        {
+          "name": "DeSpawn",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 113
+        },
+        {
+          "name": "RecalcPathsOnAndAroundMe",
+          "returnType": "void",
+          "params": "Map map",
+          "modifiers": [
+            "private"
+          ],
+          "line": 130
+        },
+        {
+          "name": "AttachTo",
+          "returnType": "void",
+          "params": "Thing newParent",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 145
+        },
+        {
+          "name": "Tick",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 153
+        },
+        {
+          "name": "TickInterval",
+          "returnType": "void",
+          "params": "int delta",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 160
+        },
+        {
+          "name": "SpawnSmokeParticles",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 215
+        },
+        {
+          "name": "DoComplexCalcs",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 230
+        },
+        {
+          "name": "TryBurnFloor",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 358
+        },
+        {
+          "name": "VulnerableToRain",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 367
+        },
+        {
+          "name": "DoFireDamage",
+          "returnType": "void",
+          "params": "Thing targ",
+          "modifiers": [
+            "private"
+          ],
+          "line": 387
+        },
+        {
+          "name": "TrySpread",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 414
+        }
+      ],
+      "defOfReferences": {
+        "ConceptDefOf": [
+          "HomeArea"
+        ],
+        "DamageDefOf": [
+          "Extinguish",
+          "Flame"
+        ],
+        "RulePackDefOf": [
+          "DamageEvent_Fire"
+        ],
+        "SoundDefOf": [
+          "FireBurning"
+        ],
+        "StatDefOf": [
+          "Flammability"
+        ],
+        "TaleDefOf": [
+          "WasOnFire"
+        ],
+        "ThingDefOf": [
+          "Spark"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Thing/Fire/Fire.cs"
+    },
+    {
+      "file": "RWorld/Thing/Misc/Apparel.cs",
+      "bytes": 8934,
+      "lines": 325,
+      "sha256": "8d536cd57a8475e18f0a55e690ae92914d21cb8466e0b5c9d8b15b718055e378",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "System.Linq",
+        "UnityEngine",
+        "Verse",
+        "LudeonTK"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Apparel",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingWithComps"
+          ],
+          "line": 9
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "wornByCorpseInt",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 12
+        },
+        {
+          "name": "abilities",
+          "type": "List<Ability>",
+          "modifiers": [
+            "private"
+          ],
+          "line": 14
+        },
+        {
+          "name": "Wearer",
+          "type": "Pawn",
+          "modifiers": [
+            "public"
+          ],
+          "line": 15,
+          "default": "> ParentHolder is Pawn_ApparelTracker apparelTracker ? apparelTracker.pawn : null"
+        }
+      ],
+      "properties": [
+        {
+          "name": "Wearer",
+          "type": "Pawn",
+          "modifiers": [
+            "public"
+          ],
+          "line": 15
+        },
+        {
+          "name": "WornByCorpse",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 18
+        },
+        {
+          "name": "WornGraphicPath",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 24
+        },
+        {
+          "name": "DescriptionDetailed",
+          "type": "string",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 37
+        },
+        {
+          "name": "DrawColor",
+          "type": "Color",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 48
+        },
+        {
+          "name": "DesiredColor",
+          "type": "Color?",
+          "modifiers": [
+            "public"
+          ],
+          "line": 69
+        },
+        {
+          "name": "AllAbilitiesForReading",
+          "type": "IEnumerable<Ability>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 81
+        }
+      ],
+      "methods": [
+        {
+          "name": "GetInspectStringLowPriority",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 98
+        },
+        {
+          "name": "PawnCanWear",
+          "returnType": "bool",
+          "params": "Pawn pawn, bool ignoreGender = false",
+          "modifiers": [
+            "public"
+          ],
+          "line": 120
+        },
+        {
+          "name": "GetColorIgnoringTainted",
+          "returnType": "Color",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 131
+        },
+        {
+          "name": "Notify_PawnKilled",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 140
+        },
+        {
+          "name": "Notify_PawnResurrected",
+          "returnType": "void",
+          "params": "Pawn pawn",
+          "modifiers": [
+            "public"
+          ],
+          "line": 151
+        },
+        {
+          "name": "Notify_ColorChanged",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 159
+        },
+        {
+          "name": "Notify_Equipped",
+          "returnType": "void",
+          "params": "Pawn pawn",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 167
+        },
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 178
+        },
+        {
+          "name": "FillOrUpdateAbilities",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 190
+        },
+        {
+          "name": "DrawWornExtras",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 212
+        },
+        {
+          "name": "CheckPreAbsorbDamage",
+          "returnType": "bool",
+          "params": "DamageInfo dinfo",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 221
+        },
+        {
+          "name": "AllowVerbCast",
+          "returnType": "bool",
+          "params": "Verb verb",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 235
+        },
+        {
+          "name": "GetWornGizmos",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 247
+        },
+        {
+          "name": "SpecialDisplayStats",
+          "returnType": "IEnumerable<StatDrawEntry>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 260
+        },
+        {
+          "name": "GetInspectString",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 285
+        },
+        {
+          "name": "GetSpecialApparelScoreOffset",
+          "returnType": "float",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 300
+        },
+        {
+          "name": "ApparelValidLifeStages",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 315
+        }
+      ],
+      "defOfReferences": {
+        "StatCategoryDefOf": [
+          "Apparel"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Thing/Misc/Apparel.cs"
+    },
+    {
+      "file": "RWorld/Thing/Plant/Plant.cs",
+      "bytes": 46705,
+      "lines": 1199,
+      "sha256": "a8122b1c7db800e9ff62ff17d647232155c512085a864454ee744b3b34d03848",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System",
+        "System.Buffers",
+        "UnityEngine",
+        "System.Collections.Generic",
+        "System.Text",
+        "Verse",
+        "LudeonTK"
+      ],
+      "types": [
+        {
+          "kind": "enum",
+          "name": "PlantLifeStage",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "byte"
+          ],
+          "line": 11
+        },
+        {
+          "kind": "enum",
+          "name": "PlantDestructionMode",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 18
+        },
+        {
+          "kind": "class",
+          "name": "Plant",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingWithComps"
+          ],
+          "line": 28
+        },
+        {
+          "kind": "enum",
+          "name": "LeaflessCause",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 594
+        },
+        {
+          "kind": "class",
+          "name": "PlantPosIndices",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 1159
+        }
+      ],
+      "enums": [
+        {
+          "name": "PlantLifeStage",
+          "underlyingType": "byte",
+          "members": [
+            {
+              "name": "Sowing"
+            },
+            {
+              "name": "Growing"
+            },
+            {
+              "name": "Mature"
+            }
+          ],
+          "line": 12
+        },
+        {
+          "name": "PlantDestructionMode",
+          "underlyingType": null,
+          "members": [
+            {
+              "name": "Smash"
+            },
+            {
+              "name": "Flame"
+            },
+            {
+              "name": "Chop"
+            },
+            {
+              "name": "Cut"
+            }
+          ],
+          "line": 19
+        },
+        {
+          "name": "LeaflessCause",
+          "underlyingType": null,
+          "members": [
+            {
+              "name": "Cold"
+            },
+            {
+              "name": "Poison"
+            },
+            {
+              "name": "Pollution"
+            },
+            {
+              "name": "NoPollution"
+            }
+          ],
+          "line": 595
+        }
+      ],
+      "constants": [
+        {
+          "name": "BaseGrowthPercent",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 42,
+          "default": "0.15f"
+        },
+        {
+          "name": "BaseSownGrowthPercent",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 45,
+          "default": "0.0001f"
+        },
+        {
+          "name": "MinGrowthForAnimalIngestion",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 46,
+          "default": "0.1f"
+        },
+        {
+          "name": "BaseDyingDamagePerTick",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 47,
+          "default": "1f/200f"
+        },
+        {
+          "name": "GridPosRandomnessFactor",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 48,
+          "default": "0.30f"
+        },
+        {
+          "name": "TicksWithoutLightBeforeStartDying",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 49,
+          "default": "(int)(GenDate.TicksPerDay * 7.5f)"
+        },
+        {
+          "name": "LeaflessMinRecoveryTicks",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 50,
+          "default": "60000"
+        },
+        {
+          "name": "DefaultMinGrowthTemperature",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 51,
+          "default": "0"
+        },
+        {
+          "name": "DefaultMinOptimalGrowthTemperature",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 52,
+          "default": "6f"
+        },
+        {
+          "name": "DefaultMaxOptimalGrowthTemperature",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 53,
+          "default": "42f"
+        },
+        {
+          "name": "DefaultMaxGrowthTemperature",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 54,
+          "default": "58"
+        },
+        {
+          "name": "MinLeaflessTemperatureOffset",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 55,
+          "default": "-18"
+        },
+        {
+          "name": "MaxLeaflessTemperatureOffset",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 56,
+          "default": "-10"
+        },
+        {
+          "name": "TopVerticesAltitudeBias",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "const"
+          ],
+          "line": 57,
+          "default": "0.1f"
+        },
+        {
+          "name": "DyingDamagePerTickBecauseExposedToLight",
+          "type": "FloatRange",
+          "modifiers": [
+            "private",
+            "static",
+            "readonly"
+          ],
+          "line": 59,
+          "default": "new FloatRange(0.02f / 200f, 0.2f / 200f)"
+        },
+        {
+          "name": "PollutionDamagePerTickRange",
+          "type": "FloatRange",
+          "modifiers": [
+            "private",
+            "static",
+            "readonly"
+          ],
+          "line": 61,
+          "default": "new FloatRange(1f / GenDate.TicksPerDay, 10f / GenDate.TicksPerDay)"
+        },
+        {
+          "name": "VacuumDamagePerTick",
+          "type": "float",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 62,
+          "default": "1f"
+        },
+        {
+          "name": "CutAllBlightTex",
+          "type": "Texture2D",
+          "modifiers": [
+            "private",
+            "static",
+            "readonly"
+          ],
+          "line": 63,
+          "default": "ContentFinder<Texture2D>.Get(\"UI/Commands/CutAllBlightedPlants\")"
+        },
+        {
+          "name": "PositionVariance",
+          "type": "float",
+          "modifiers": [
+            "const"
+          ],
+          "line": 867,
+          "default": "0.05f"
+        },
+        {
+          "name": "ListCount",
+          "type": "int",
+          "modifiers": [
+            "private",
+            "const"
+          ],
+          "line": 1167,
+          "default": "8"
+        }
+      ],
+      "fields": [
+        {
+          "name": "growthInt",
+          "type": "float",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 30,
+          "default": "BaseGrowthPercent"
+        },
+        {
+          "name": "ageInt",
+          "type": "int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 32,
+          "default": "0"
+        },
+        {
+          "name": "unlitTicks",
+          "type": "int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 33,
+          "default": "0"
+        },
+        {
+          "name": "madeLeaflessTick",
+          "type": "int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 34,
+          "default": "-99999"
+        },
+        {
+          "name": "sown",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 35,
+          "default": "false"
+        },
+        {
+          "name": "cachedLabelMouseover",
+          "type": "string",
+          "modifiers": [
+            "private"
+          ],
+          "line": 36,
+          "default": "null"
+        },
+        {
+          "name": "workingColors",
+          "type": "Color32[]",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 39,
+          "default": "new Color32[4]"
+        },
+        {
+          "name": "GraphicSowing",
+          "type": "Graphic",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 58,
+          "default": "GraphicDatabase.Get<Graphic_Single>(\"Things/Plant/Plant_Sowing\", ShaderDatabase.Cutout, Vector2.one, Color.white)"
+        },
+        {
+          "name": "HarvestableNow",
+          "type": "virtual bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 89,
+          "default": "> def.plant.Harvestable && growthInt > def.plant.harvestMinGrowth"
+        },
+        {
+          "name": "BlightableNow",
+          "type": "virtual bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 111,
+          "default": "> !Blighted && def.plant.Blightable && sown && LifeStage != PlantLifeStage.Sowing && !Map.wildPlantSpawner.AllWildPlants.Contains(def)"
+        },
+        {
+          "name": "Blighted",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 128,
+          "default": "> Blight != null"
+        },
+        {
+          "name": "DyingBecauseExposedToLight",
+          "type": "virtual bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 190,
+          "default": "> def.plant.diesToLight && Spawned && Map.glowGrid.GroundGlowAt(Position, ignoreCavePlants: true) > 0f"
+        },
+        {
+          "name": "DyingBecauseExposedToVacuum",
+          "type": "virtual bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 192,
+          "default": "> !def.plant.vacuumResistant && Spawned && Position.GetVacuum(Map) >= VacuumUtility.MinVacuumForDamage"
+        },
+        {
+          "name": "DyingBecauseOfTerrainTags",
+          "type": "virtual bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 193,
+          "default": "> def.plant.WildTerrainTags.Count > 0 && !def.plant.WildTerrainTags.Overlaps(Position.GetTerrain(Map).tags.OrElseEmptyEnumerable())"
+        },
+        {
+          "name": "Dying",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 194,
+          "default": "> CurrentDyingDamagePerTick > 0f"
+        },
+        {
+          "name": "Resting",
+          "type": "virtual bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 196,
+          "default": "> GenLocalDate.DayPercent(this) < 0.25f || GenLocalDate.DayPercent(this) > 0.8f"
+        },
+        {
+          "name": "GrowthRateFactor_Fertility",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 250,
+          "default": "> PlantUtility.GrowthRateFactorFor_Fertility(def, Map.fertilityGrid.FertilityAt(Position))"
+        },
+        {
+          "name": "GrowthPercentString",
+          "type": "string",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 319,
+          "default": "> (Mathf.Floor((growthInt + 0.0001f) * 100f) / 100f).ToStringPercent()"
+        },
+        {
+          "name": "HasEnoughLightToGrow",
+          "type": "virtual bool",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 341,
+          "default": "> GrowthRateFactor_Light > 0.001f"
+        },
+        {
+          "name": "LeaflessTemperatureThresh",
+          "type": "virtual float",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 403,
+          "default": "> def.plant.minGrowthTemperature + Rand.RangeSeeded(MinLeaflessTemperatureOffset, MaxLeaflessTemperatureOffset, thingIDNumber ^ 838051265)"
+        },
+        {
+          "name": "DyingFromPollution",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 421,
+          "default": "> def.plant.RequiresNoPollution && Position.IsPolluted(Map)"
+        },
+        {
+          "name": "DyingFromNoPollution",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 422,
+          "default": "> def.plant.RequiresPollution && !Position.IsPolluted(Map)"
+        },
+        {
+          "name": "rootList",
+          "type": "int[][][]",
+          "modifiers": [
+            "private",
+            "static"
+          ],
+          "line": 1162,
+          "default": "null"
+        }
+      ],
+      "properties": [
+        {
+          "name": "Growth",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 69
+        },
+        {
+          "name": "Age",
+          "type": "int",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 80
+        },
+        {
+          "name": "HarvestableNow",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 89
+        },
+        {
+          "name": "HarvestableSoon",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 90
+        },
+        {
+          "name": "BlightableNow",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 111
+        },
+        {
+          "name": "Blight",
+          "type": "Blight",
+          "modifiers": [
+            "public"
+          ],
+          "line": 117
+        },
+        {
+          "name": "Blighted",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 128
+        },
+        {
+          "name": "IngestibleNow",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 129
+        },
+        {
+          "name": "CurrentDyingDamagePerTick",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 157
+        },
+        {
+          "name": "DyingBecauseExposedToLight",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 190
+        },
+        {
+          "name": "DyingBecauseExposedToVacuum",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 192
+        },
+        {
+          "name": "DyingBecauseOfTerrainTags",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 193
+        },
+        {
+          "name": "Dying",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 194
+        },
+        {
+          "name": "Resting",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 196
+        },
+        {
+          "name": "GrowthRate",
+          "type": "float",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 198
+        },
+        {
+          "name": "GrowthRateCalcDesc",
+          "type": "string",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 212
+        },
+        {
+          "name": "GrowthPerTick",
+          "type": "float",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 236
+        },
+        {
+          "name": "GrowthRateFactor_Fertility",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 250
+        },
+        {
+          "name": "GrowthRateFactor_Light",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 251
+        },
+        {
+          "name": "GrowthRateFactor_Temperature",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 261
+        },
+        {
+          "name": "GrowthRateFactor_NoxiousHaze",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 271
+        },
+        {
+          "name": "GrowthRateFactor_Drought",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 281
+        },
+        {
+          "name": "TicksUntilFullyGrown",
+          "type": "int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 303
+        },
+        {
+          "name": "GrowthPercentString",
+          "type": "string",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 319
+        },
+        {
+          "name": "LabelMouseover",
+          "type": "string",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 320
+        },
+        {
+          "name": "HasEnoughLightToGrow",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 341
+        },
+        {
+          "name": "LifeStage",
+          "type": "PlantLifeStage",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 342
+        },
+        {
+          "name": "Graphic",
+          "type": "Graphic",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 356
+        },
+        {
+          "name": "SnowOverlayGraphic",
+          "type": "Graphic",
+          "modifiers": [
+            "public"
+          ],
+          "line": 379
+        },
+        {
+          "name": "LeaflessNow",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 393
+        },
+        {
+          "name": "LeaflessTemperatureThresh",
+          "type": "float",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 403
+        },
+        {
+          "name": "IsCrop",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 404
+        },
+        {
+          "name": "DyingFromPollution",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 421
+        },
+        {
+          "name": "DyingFromNoPollution",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 422
+        }
+      ],
+      "methods": [
+        {
+          "name": "SpawnSetup",
+          "returnType": "void",
+          "params": "Map map, bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 423
+        },
+        {
+          "name": "DeSpawn",
+          "returnType": "void",
+          "params": "DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 432
+        },
+        {
+          "name": "ExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 442
+        },
+        {
+          "name": "PostMapInit",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 453
+        },
+        {
+          "name": "IngestedCalculateAmounts",
+          "returnType": "void",
+          "params": "Pawn ingester, float nutritionWanted, out int numTaken, out float nutritionIngested",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 458
+        },
+        {
+          "name": "PlantCollected",
+          "returnType": "void",
+          "params": "Pawn by, PlantDestructionMode plantDestructionMode",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 479
+        },
+        {
+          "name": "TrySpawnStump",
+          "returnType": "Thing",
+          "params": "PlantDestructionMode treeDestructionMode",
+          "modifiers": [
+            "public"
+          ],
+          "line": 534
+        },
+        {
+          "name": "Kill",
+          "returnType": "void",
+          "params": "DamageInfo? dinfo = null, Hediff exactCulprit = null",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 568
+        },
+        {
+          "name": "CheckMakeLeafless",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 584
+        },
+        {
+          "name": "MakeLeafless",
+          "returnType": "void",
+          "params": "LeaflessCause cause, bool sendMessage = true",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 596
+        },
+        {
+          "name": "TickInterval",
+          "returnType": "void",
+          "params": "int delta",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 649
+        },
+        {
+          "name": "TickLong",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 657
+        },
+        {
+          "name": "CurrentlyCultivated",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 762
+        },
+        {
+          "name": "DeliberatelyCultivated",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 781
+        },
+        {
+          "name": "CanYieldNow",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 798
+        },
+        {
+          "name": "YieldNow",
+          "returnType": "int",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 813
+        },
+        {
+          "name": "Print",
+          "returnType": "void",
+          "params": "SectionLayer layer",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 836
+        },
+        {
+          "name": "GetInspectString",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 985
+        },
+        {
+          "name": "AddCondition",
+          "returnType": "void",
+          "params": "string[] conditions, ref int count, string condition",
+          "modifiers": [
+            "static"
+          ],
+          "line": 1001
+        },
+        {
+          "name": "CropBlighted",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 1062
+        },
+        {
+          "name": "GetGizmos",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 1068
+        },
+        {
+          "name": "SpecialDisplayStats",
+          "returnType": "IEnumerable<StatDrawEntry>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 1128
+        },
+        {
+          "name": "GetPositionIndices",
+          "returnType": "int[]",
+          "params": "Plant p",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 1190
+        }
+      ],
+      "defOfReferences": {
+        "DamageDefOf": [
+          "Flame",
+          "Rotting"
+        ],
+        "DesignationDefOf": [
+          "CutPlant"
+        ],
+        "GameConditionDefOf": [
+          "Drought",
+          "NoxiousHaze"
+        ],
+        "HistoryEventDefOf": [
+          "CutTree"
+        ],
+        "MapMeshFlagDefOf": [
+          "Things"
+        ],
+        "MessageTypeDefOf": [
+          "NegativeEvent"
+        ],
+        "StatCategoryDefOf": [
+          "Basics"
+        ],
+        "StatDefOf": [
+          "Nutrition"
+        ],
+        "ThingDefOf": [
+          "Blight",
+          "Mote_Leaf"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Thing/Plant/Plant.cs"
+    },
+    {
+      "file": "RWorld/Thing/Projectile/Bullet.cs",
+      "bytes": 3240,
+      "lines": 97,
+      "sha256": "406121a0ed78334daf020a80c4ef565d0c6f7b6902a2fd01084b6cffee8dfa55",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "UnityEngine",
+        "System.Collections.Generic",
+        "System.Linq",
+        "Verse.Sound",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "struct",
+          "name": "BulletImpactData",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 9
+        },
+        {
+          "kind": "class",
+          "name": "Bullet",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Projectile"
+          ],
+          "line": 16
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "impactPosition",
+          "type": "IntVec3",
+          "modifiers": [
+            "public"
+          ],
+          "line": 12
+        },
+        {
+          "name": "bullet",
+          "type": "Bullet",
+          "modifiers": [
+            "public"
+          ],
+          "line": 13
+        },
+        {
+          "name": "hitThing",
+          "type": "Thing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 14
+        },
+        {
+          "name": "AnimalsFleeImpact",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 19,
+          "default": "> true"
+        }
+      ],
+      "properties": [
+        {
+          "name": "AnimalsFleeImpact",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 19
+        }
+      ],
+      "methods": [
+        {
+          "name": "Impact",
+          "returnType": "void",
+          "params": "Thing hitThing, bool blockedByShield = false",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 20
+        },
+        {
+          "name": "NotifyImpact",
+          "returnType": "void",
+          "params": "Thing hitThing, Map map, IntVec3 position",
+          "modifiers": [
+            "private"
+          ],
+          "line": 74
+        }
+      ],
+      "defOfReferences": {
+        "FleckDefOf": [
+          "ShotHit_Dirt"
+        ],
+        "SoundDefOf": [
+          "BulletImpact_Ground"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Thing/Projectile/Bullet.cs"
+    },
+    {
+      "file": "RWorld/Thing/Projectile/Spark.cs",
+      "bytes": 551,
+      "lines": 23,
+      "sha256": "79cee767ce49425d06a8cd019d01e10b031ec55f1fe7ba03f86ed00f2d8f3a3a",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "UnityEngine",
+        "System.Collections",
+        "System.Collections.Generic",
+        "System.Linq",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "Spark",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "Projectile"
+          ],
+          "line": 9
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "Impact",
+          "returnType": "void",
+          "params": "Thing hitThing, bool blockedByShield = false",
+          "modifiers": [
+            "protected",
+            "override"
+          ],
+          "line": 11
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/Thing/Projectile/Spark.cs"
+    },
+    {
+      "file": "RWorld/ThingComps/CompArt.cs",
+      "bytes": 5272,
+      "lines": 214,
+      "sha256": "852fd0b72a7bbb48078cb5d1abd5448b191ff7559f641259c18a57f9d093fe4d",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "Verse",
+        "Verse.Grammar"
+      ],
+      "types": [
+        {
+          "kind": "enum",
+          "name": "ArtGenerationContext",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "byte"
+          ],
+          "line": 10
+        },
+        {
+          "kind": "class",
+          "name": "CompArt",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingComp"
+          ],
+          "line": 15
+        }
+      ],
+      "enums": [
+        {
+          "name": "ArtGenerationContext",
+          "underlyingType": "byte",
+          "members": [
+            {
+              "name": "Outsider"
+            },
+            {
+              "name": "Colony"
+            }
+          ],
+          "line": 10
+        }
+      ],
+      "constants": [],
+      "fields": [
+        {
+          "name": "authorNameInt",
+          "type": "TaggedString",
+          "modifiers": [
+            "private"
+          ],
+          "line": 18,
+          "default": "null"
+        },
+        {
+          "name": "titleInt",
+          "type": "TaggedString",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 20,
+          "default": "null"
+        },
+        {
+          "name": "taleRef",
+          "type": "TaleReference",
+          "modifiers": [
+            "private"
+          ],
+          "line": 21,
+          "default": "null"
+        },
+        {
+          "name": "Active",
+          "type": "virtual bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 71,
+          "default": "> taleRef != null"
+        },
+        {
+          "name": "Props",
+          "type": "CompProperties_Art",
+          "modifiers": [
+            "public"
+          ],
+          "line": 72,
+          "default": "> (CompProperties_Art)props"
+        }
+      ],
+      "properties": [
+        {
+          "name": "AuthorName",
+          "type": "TaggedString",
+          "modifiers": [
+            "public"
+          ],
+          "line": 22
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "modifiers": [
+            "public"
+          ],
+          "line": 34
+        },
+        {
+          "name": "TaleRef",
+          "type": "TaleReference",
+          "modifiers": [
+            "public"
+          ],
+          "line": 50
+        },
+        {
+          "name": "CanShowArt",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 52
+        },
+        {
+          "name": "Active",
+          "type": "bool",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 71
+        },
+        {
+          "name": "Props",
+          "type": "CompProperties_Art",
+          "modifiers": [
+            "public"
+          ],
+          "line": 72
+        }
+      ],
+      "methods": [
+        {
+          "name": "TransformLabel",
+          "returnType": "string",
+          "params": "string label",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 73
+        },
+        {
+          "name": "InitializeArt",
+          "returnType": "void",
+          "params": "ArtGenerationContext source",
+          "modifiers": [
+            "public"
+          ],
+          "line": 81
+        },
+        {
+          "name": "InitializeArt",
+          "returnType": "void",
+          "params": "Thing relatedThing",
+          "modifiers": [
+            "public"
+          ],
+          "line": 84
+        },
+        {
+          "name": "InitializeArtInternal",
+          "returnType": "void",
+          "params": "Thing relatedThing, ArtGenerationContext source",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 87
+        },
+        {
+          "name": "JustCreatedBy",
+          "returnType": "void",
+          "params": "Pawn pawn",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 123
+        },
+        {
+          "name": "Clear",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 129
+        },
+        {
+          "name": "PostExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 141
+        },
+        {
+          "name": "CompInspectStringExtra",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 149
+        },
+        {
+          "name": "PostDestroy",
+          "returnType": "void",
+          "params": "DestroyMode mode, Map previousMap",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 159
+        },
+        {
+          "name": "GetDescriptionPart",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 170
+        },
+        {
+          "name": "AllowStackWith",
+          "returnType": "bool",
+          "params": "Thing other",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 184
+        },
+        {
+          "name": "GenerateImageDescription",
+          "returnType": "TaggedString",
+          "params": "",
+          "modifiers": [
+            "public",
+            "virtual"
+          ],
+          "line": 192
+        },
+        {
+          "name": "GenerateTitle",
+          "returnType": "string",
+          "params": "ArtGenerationContext context",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 203
+        }
+      ],
+      "defOfReferences": {},
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/ThingComps/CompArt.cs"
+    },
+    {
+      "file": "RWorld/ThingComps/CompExplosive.cs",
+      "bytes": 13498,
+      "lines": 357,
+      "sha256": "d6b13bb2d7ffa82524d0915636b4eae17a5269119f7860eb0b8c2c0ac4f410b3",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "UnityEngine",
+        "Verse",
+        "Verse.Sound",
+        "System.Collections.Generic"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "CompExplosive",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingComp"
+          ],
+          "line": 8
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "wickStarted",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 11,
+          "default": "false"
+        },
+        {
+          "name": "wickTicksLeft",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 13,
+          "default": "0"
+        },
+        {
+          "name": "instigator",
+          "type": "Thing",
+          "modifiers": [
+            "private"
+          ],
+          "line": 14
+        },
+        {
+          "name": "countdownTicksLeft",
+          "type": "int",
+          "modifiers": [
+            "private"
+          ],
+          "line": 15,
+          "default": "-1"
+        },
+        {
+          "name": "destroyedThroughDetonation",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 16
+        },
+        {
+          "name": "thingsIgnoredByExplosion",
+          "type": "List<Thing>",
+          "modifiers": [
+            "private"
+          ],
+          "line": 17
+        },
+        {
+          "name": "customExplosiveRadius",
+          "type": "float?",
+          "modifiers": [
+            "public"
+          ],
+          "line": 18
+        },
+        {
+          "name": "wickSoundSustainer",
+          "type": "Sustainer",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 19,
+          "default": "null"
+        },
+        {
+          "name": "Props",
+          "type": "CompProperties_Explosive",
+          "modifiers": [
+            "public"
+          ],
+          "line": 22,
+          "default": "> (CompProperties_Explosive)props"
+        },
+        {
+          "name": "StartWickThreshold",
+          "type": "int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 25,
+          "default": "> Mathf.RoundToInt(Props.startWickHitPointsPercent * parent.MaxHitPoints)"
+        },
+        {
+          "name": "overlayBurningWick",
+          "type": "OverlayHandle?",
+          "modifiers": [
+            "private"
+          ],
+          "line": 125
+        }
+      ],
+      "properties": [
+        {
+          "name": "Props",
+          "type": "CompProperties_Explosive",
+          "modifiers": [
+            "public"
+          ],
+          "line": 22
+        },
+        {
+          "name": "StartWickThreshold",
+          "type": "int",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 25
+        },
+        {
+          "name": "CanEverExplodeFromDamage",
+          "type": "bool",
+          "modifiers": [
+            "protected",
+            "virtual"
+          ],
+          "line": 26
+        }
+      ],
+      "methods": [
+        {
+          "name": "AddThingsIgnoredByExplosion",
+          "returnType": "void",
+          "params": "List<Thing> things",
+          "modifiers": [
+            "public"
+          ],
+          "line": 42
+        },
+        {
+          "name": "PostExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 50
+        },
+        {
+          "name": "PostSpawnSetup",
+          "returnType": "void",
+          "params": "bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 63
+        },
+        {
+          "name": "CompTick",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 71
+        },
+        {
+          "name": "StartWickSustainer",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 109
+        },
+        {
+          "name": "EndWickSustainer",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 116
+        },
+        {
+          "name": "UpdateOverlays",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 127
+        },
+        {
+          "name": "PostDestroy",
+          "returnType": "void",
+          "params": "DestroyMode mode, Map previousMap",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 137
+        },
+        {
+          "name": "PostDeSpawn",
+          "returnType": "void",
+          "params": "Map map, DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 146
+        },
+        {
+          "name": "PostPreApplyDamage",
+          "returnType": "void",
+          "params": "ref DamageInfo dinfo, out bool absorbed",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 158
+        },
+        {
+          "name": "PostPostApplyDamage",
+          "returnType": "void",
+          "params": "DamageInfo dinfo, float totalDamageDealt",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 186
+        },
+        {
+          "name": "StartWick",
+          "returnType": "void",
+          "params": "Thing instigator = null",
+          "modifiers": [
+            "public"
+          ],
+          "line": 206
+        },
+        {
+          "name": "StopWick",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 224
+        },
+        {
+          "name": "ExplosiveRadius",
+          "returnType": "float",
+          "params": "",
+          "modifiers": [
+            "public"
+          ],
+          "line": 233
+        },
+        {
+          "name": "Detonate",
+          "returnType": "void",
+          "params": "Map map, bool ignoreUnspawned = false",
+          "modifiers": [
+            "protected"
+          ],
+          "line": 247
+        },
+        {
+          "name": "CanExplodeFromDamageType",
+          "returnType": "bool",
+          "params": "DamageDef damage",
+          "modifiers": [
+            "private"
+          ],
+          "line": 325
+        },
+        {
+          "name": "CompInspectStringExtra",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 330
+        },
+        {
+          "name": "CompGetGizmosExtra",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 343
+        }
+      ],
+      "defOfReferences": {
+        "DamageDefOf": [
+          "Stun"
+        ],
+        "MessageTypeDefOf": [
+          "NeutralEvent"
+        ],
+        "SoundDefOf": [
+          "HissSmall",
+          "MetalHitImportant"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/ThingComps/CompExplosive.cs"
+    },
+    {
+      "file": "RWorld/ThingComps/CompForbiddable.cs",
+      "bytes": 11343,
+      "lines": 383,
+      "sha256": "0d52d1f0f9015be6fe188ef549b94a05206630fb130d43d5cf4fc81fb9af1ac1",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System.Collections.Generic",
+        "Verse",
+        "Verse.AI.Group"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "CompForbiddable",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingComp"
+          ],
+          "line": 7
+        },
+        {
+          "kind": "class",
+          "name": "ForbidUtility",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 150
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "forbiddenInt",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 10,
+          "default": "false"
+        },
+        {
+          "name": "overlayHandle",
+          "type": "OverlayHandle?",
+          "modifiers": [
+            "private"
+          ],
+          "line": 12
+        },
+        {
+          "name": "Props",
+          "type": "CompProperties_Forbiddable",
+          "modifiers": [
+            "public"
+          ],
+          "line": 13,
+          "default": "> (CompProperties_Forbiddable)props"
+        }
+      ],
+      "properties": [
+        {
+          "name": "Props",
+          "type": "CompProperties_Forbiddable",
+          "modifiers": [
+            "public"
+          ],
+          "line": 13
+        },
+        {
+          "name": "Forbidden",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 16
+        },
+        {
+          "name": "MyOverlayType",
+          "type": "OverlayTypes",
+          "modifiers": [
+            "private"
+          ],
+          "line": 49
+        }
+      ],
+      "methods": [
+        {
+          "name": "UpdateOverlayHandle",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 67
+        },
+        {
+          "name": "PostPostMake",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 78
+        },
+        {
+          "name": "PostSpawnSetup",
+          "returnType": "void",
+          "params": "bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 89
+        },
+        {
+          "name": "PostExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 94
+        },
+        {
+          "name": "PostSplitOff",
+          "returnType": "void",
+          "params": "Thing piece",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 99
+        },
+        {
+          "name": "CompGetGizmosExtra",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 104
+        },
+        {
+          "name": "TrySetForbidden",
+          "returnType": "void",
+          "params": "this Thing t, bool value",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 154
+        },
+        {
+          "name": "SetForbidden",
+          "returnType": "void",
+          "params": "this Thing t, bool value, bool warnOnFail = true",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 159
+        },
+        {
+          "name": "SetForbiddenIfOutsideHomeArea",
+          "returnType": "void",
+          "params": "this Thing t",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 188
+        },
+        {
+          "name": "CaresAboutForbidden",
+          "returnType": "bool",
+          "params": "Pawn pawn, bool cellTarget, bool bypassDraftedCheck = false",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 197
+        },
+        {
+          "name": "InAllowedArea",
+          "returnType": "bool",
+          "params": "this IntVec3 c, Pawn forPawn",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 239
+        },
+        {
+          "name": "IsForbiddenHeld",
+          "returnType": "bool",
+          "params": "this Thing t, Pawn pawn",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 254
+        },
+        {
+          "name": "IsForbidden",
+          "returnType": "bool",
+          "params": "this Thing t, Pawn pawn",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 259
+        },
+        {
+          "name": "IsForbiddenToPass",
+          "returnType": "bool",
+          "params": "this Building_Door t, Pawn pawn",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 298
+        },
+        {
+          "name": "IsForbidden",
+          "returnType": "bool",
+          "params": "this IntVec3 c, Pawn pawn",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 318
+        },
+        {
+          "name": "IsForbiddenEntirely",
+          "returnType": "bool",
+          "params": "this Region r, Pawn pawn",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 338
+        },
+        {
+          "name": "IsForbidden",
+          "returnType": "bool",
+          "params": "this Thing t, Faction faction",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 357
+        }
+      ],
+      "defOfReferences": {
+        "ConceptDefOf": [
+          "Forbidding",
+          "ForbiddingDoors"
+        ],
+        "KeyBindingDefOf": [
+          "Command_ItemForbid"
+        ],
+        "PawnKindDefOf": [
+          "Revenant"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/ThingComps/CompForbiddable.cs"
+    },
+    {
+      "file": "RWorld/ThingComps/CompGatherSpot.cs",
+      "bytes": 2085,
+      "lines": 99,
+      "sha256": "96b9d07eab4fd40ca22cd4cdaf8e64e30d4fa918dfb27f7b4fbc3e43bedde28d",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "UnityEngine",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "class",
+          "name": "CompGatherSpot",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingComp"
+          ],
+          "line": 11
+        },
+        {
+          "kind": "class",
+          "name": "GatherSpotLister",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [],
+          "line": 81
+        }
+      ],
+      "enums": [],
+      "constants": [],
+      "fields": [
+        {
+          "name": "active",
+          "type": "bool",
+          "modifiers": [
+            "private"
+          ],
+          "line": 13,
+          "default": "true"
+        },
+        {
+          "name": "activeSpots",
+          "type": "List<CompGatherSpot>",
+          "modifiers": [
+            "public"
+          ],
+          "line": 86,
+          "default": "new List<CompGatherSpot>()"
+        }
+      ],
+      "properties": [
+        {
+          "name": "Active",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 15
+        }
+      ],
+      "methods": [
+        {
+          "name": "PostExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 38
+        },
+        {
+          "name": "PostSpawnSetup",
+          "returnType": "void",
+          "params": "bool respawningAfterLoad",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 44
+        },
+        {
+          "name": "PostDeSpawn",
+          "returnType": "void",
+          "params": "Map map, DestroyMode mode = DestroyMode.Vanish",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 55
+        },
+        {
+          "name": "CompGetGizmosExtra",
+          "returnType": "IEnumerable<Gizmo>",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 63
+        },
+        {
+          "name": "RegisterActivated",
+          "returnType": "void",
+          "params": "CompGatherSpot spot",
+          "modifiers": [
+            "public"
+          ],
+          "line": 87
+        },
+        {
+          "name": "RegisterDeactivated",
+          "returnType": "void",
+          "params": "CompGatherSpot spot",
+          "modifiers": [
+            "public"
+          ],
+          "line": 93
+        }
+      ],
+      "defOfReferences": {
+        "KeyBindingDefOf": [
+          "Command_TogglePower"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/ThingComps/CompGatherSpot.cs"
+    },
+    {
+      "file": "RWorld/ThingComps/CompRottable.cs",
+      "bytes": 8659,
+      "lines": 296,
+      "sha256": "0c707429af46b578c080921ab03cd1350ee2a55438bb51e23666fa7a689b7243",
+      "namespaces": [
+        "RimWorld"
+      ],
+      "usings": [
+        "System.Text",
+        "RimWorld.Planet",
+        "UnityEngine",
+        "Verse"
+      ],
+      "types": [
+        {
+          "kind": "enum",
+          "name": "RotStage",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "byte"
+          ],
+          "line": 7
+        },
+        {
+          "kind": "class",
+          "name": "RottableUtility",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "bases": [],
+          "line": 14
+        },
+        {
+          "kind": "class",
+          "name": "CompRottable",
+          "modifiers": [
+            "public"
+          ],
+          "bases": [
+            "ThingComp"
+          ],
+          "line": 53
+        }
+      ],
+      "enums": [
+        {
+          "name": "RotStage",
+          "underlyingType": "byte",
+          "members": [
+            {
+              "name": "Fresh"
+            },
+            {
+              "name": "Rotting"
+            },
+            {
+              "name": "Dessicated"
+            }
+          ],
+          "line": 8
+        }
+      ],
+      "constants": [],
+      "fields": [
+        {
+          "name": "rotProgressInt",
+          "type": "float",
+          "modifiers": [
+            "private"
+          ],
+          "line": 57,
+          "default": "0f"
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 59
+        }
+      ],
+      "properties": [
+        {
+          "name": "PropsRot",
+          "type": "CompProperties_Rottable",
+          "modifiers": [
+            "public"
+          ],
+          "line": 60
+        },
+        {
+          "name": "RotProgressPct",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 63
+        },
+        {
+          "name": "RotProgress",
+          "type": "float",
+          "modifiers": [
+            "public"
+          ],
+          "line": 64
+        },
+        {
+          "name": "Stage",
+          "type": "RotStage",
+          "modifiers": [
+            "public"
+          ],
+          "line": 77
+        },
+        {
+          "name": "TicksUntilRotAtCurrentTemp",
+          "type": "int",
+          "modifiers": [
+            "public"
+          ],
+          "line": 89
+        },
+        {
+          "name": "Active",
+          "type": "bool",
+          "modifiers": [
+            "public"
+          ],
+          "line": 99
+        }
+      ],
+      "methods": [
+        {
+          "name": "IsNotFresh",
+          "returnType": "bool",
+          "params": "this Thing t",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 17
+        },
+        {
+          "name": "IsDessicated",
+          "returnType": "bool",
+          "params": "this Thing t",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 22
+        },
+        {
+          "name": "GetRotStage",
+          "returnType": "RotStage",
+          "params": "this Thing t",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 28
+        },
+        {
+          "name": "GetRotDrawMode",
+          "returnType": "RotDrawMode",
+          "params": "RotStage stage",
+          "modifiers": [
+            "public",
+            "static"
+          ],
+          "line": 38
+        },
+        {
+          "name": "PostExposeData",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 113
+        },
+        {
+          "name": "CompTickInterval",
+          "returnType": "void",
+          "params": "int delta",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 121
+        },
+        {
+          "name": "CompTickRare",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 126
+        },
+        {
+          "name": "TickInterval",
+          "returnType": "void",
+          "params": "int delta",
+          "modifiers": [
+            "private"
+          ],
+          "line": 131
+        },
+        {
+          "name": "ShouldTakeRotDamage",
+          "returnType": "bool",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 176
+        },
+        {
+          "name": "PreAbsorbStack",
+          "returnType": "void",
+          "params": "Thing otherStack, int count",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 186
+        },
+        {
+          "name": "PostSplitOff",
+          "returnType": "void",
+          "params": "Thing piece",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 196
+        },
+        {
+          "name": "PostIngested",
+          "returnType": "void",
+          "params": "Pawn ingester",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 202
+        },
+        {
+          "name": "CompInspectStringExtra",
+          "returnType": "string",
+          "params": "",
+          "modifiers": [
+            "public",
+            "override"
+          ],
+          "line": 208
+        },
+        {
+          "name": "ApproxTicksUntilRotWhenAtTempOfTile",
+          "returnType": "int",
+          "params": "PlanetTile tile, int ticksAbs",
+          "modifiers": [
+            "public"
+          ],
+          "line": 255
+        },
+        {
+          "name": "TicksUntilRotAtTemp",
+          "returnType": "int",
+          "params": "float temp",
+          "modifiers": [
+            "public"
+          ],
+          "line": 263
+        },
+        {
+          "name": "StageChanged",
+          "returnType": "void",
+          "params": "",
+          "modifiers": [
+            "private"
+          ],
+          "line": 280
+        },
+        {
+          "name": "RotImmediately",
+          "returnType": "void",
+          "params": "RotStage stage = RotStage.Rotting",
+          "modifiers": [
+            "public"
+          ],
+          "line": 286
+        }
+      ],
+      "defOfReferences": {
+        "ConceptDefOf": [
+          "SpoilageAndFreezers"
+        ],
+        "DamageDefOf": [
+          "Rotting"
+        ],
+        "MessageTypeDefOf": [
+          "NegativeEvent"
+        ],
+        "ThingCategoryDefOf": [
+          "MeatRaw"
+        ]
+      },
+      "rawCopy": "res://assets/r_world/source_raw/RWorld/ThingComps/CompRottable.cs"
+    }
+  ]
+}

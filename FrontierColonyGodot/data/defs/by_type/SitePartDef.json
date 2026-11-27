@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "def_type": "SitePartDef",
+  "count": 12,
+  "defs": {
+    "AmbushEdge": {
+      "defName": "AmbushEdge",
+      "label": "ambush",
+      "description": "An ambush.",
+      "workerClass": "SitePartWorker_Ambush",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/Ambush",
+      "defaultHidden": true,
+      "wantsThreatPoints": true,
+      "tags": [
+        "MineralScannerPreciousLumpThreat",
+        "ItemStashQuestThreat",
+        "DownedRefugeeQuestThreat",
+        "QuestActiveThreatDefense"
+      ],
+      "excludesTags": [
+        "MechCluster",
+        "MechClusterForceNoConditionCauser",
+        "SleepingMechanoids",
+        "Manhunters"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/AmbushEdge.xml"
+      }
+    },
+    "AmbushHidden": {
+      "defName": "AmbushHidden",
+      "label": "ambush",
+      "description": "An ambush.",
+      "workerClass": "SitePartWorker_Ambush",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/Ambush",
+      "defaultHidden": true,
+      "wantsThreatPoints": true,
+      "tags": [
+        "MineralScannerPreciousLumpThreat",
+        "ItemStashQuestThreat",
+        "DownedRefugeeQuestThreat",
+        "QuestActiveThreatDefense"
+      ],
+      "excludesTags": [
+        "MechCluster",
+        "MechClusterForceNoConditionCauser",
+        "SleepingMechanoids",
+        "Manhunters"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/AmbushHidden.xml"
+      }
+    },
+    "BanditCamp": {
+      "defName": "BanditCamp",
+      "label": "bandit camp",
+      "description": "A bandit camp.",
+      "workerClass": "SitePartWorker_Outpost",
+      "siteTexture": "World/WorldObjects/Sites/Outpost",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/Outpost",
+      "applyFactionColorToSiteTexture": true,
+      "showFactionInInspectString": true,
+      "requiresFaction": true,
+      "approachOrderString": "Attack {0}",
+      "approachingReportString": "Attacking {0}.",
+      "arrivedLetter": "There is an enemy outpost in this area.",
+      "arrivedLetterDef": "NegativeEvent",
+      "wantsThreatPoints": true,
+      "gravShipsCanLandOn": true,
+      "minThreatPoints": 300,
+      "tags": [
+        "BanditCamp"
+      ],
+      "excludesTags": [
+        "MechCluster",
+        "MechClusterForceNoConditionCauser",
+        "SleepingMechanoids",
+        "Manhunters"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/BanditCamp.xml",
+        "parentChain": [
+          "Outpost"
+        ]
+      }
+    },
+    "DownedRefugee": {
+      "defName": "DownedRefugee",
+      "label": "incapacitated refugee",
+      "description": "A stranded, incapacitated refugee begging for help.",
+      "workerClass": "SitePartWorker_DownedRefugee",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/DownedRefugee",
+      "forceExitAndRemoveMapCountdownDurationDays": 16,
+      "increasesPopulation": true,
+      "handlesWorldObjectTimeoutInspectString": true,
+      "gravShipsCanLandOn": true,
+      "tags": [
+        "DownedRefugee"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/DownedRefugee.xml"
+      }
+    },
+    "ItemStash": {
+      "defName": "ItemStash",
+      "label": "item stash",
+      "description": "A stash of valuable items.",
+      "workerClass": "SitePartWorker_ItemStash",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/ItemStash",
+      "handlesWorldObjectTimeoutInspectString": true,
+      "gravShipsCanLandOn": true,
+      "tags": [
+        "ItemStash"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/ItemStash.xml"
+      }
+    },
+    "Manhunters": {
+      "defName": "Manhunters",
+      "label": "manhunter pack",
+      "description": "A pack of manhunting animals.",
+      "workerClass": "SitePartWorker_Manhunters",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/Manhunters",
+      "arrivedLetter": "There are scaria-infected manhunting animals in this area.",
+      "arrivedLetterDef": "NegativeEvent",
+      "wantsThreatPoints": true,
+      "tags": [
+        "MineralScannerPreciousLumpThreat",
+        "ItemStashQuestThreat",
+        "DownedRefugeeQuestThreat",
+        "QuestActiveThreatDefense",
+        "QuestActiveThreatDefenseNoHidden",
+        "Manhunters"
+      ],
+      "arrivedLetterHediffHyperlinks": [
+        "Scaria"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/Manhunters.xml"
+      }
+    },
+    "Outpost": {
+      "defName": "Outpost",
+      "label": "outpost",
+      "description": "A small, guarded outpost.",
+      "workerClass": "SitePartWorker_Outpost",
+      "siteTexture": "World/WorldObjects/Sites/Outpost",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/Outpost",
+      "applyFactionColorToSiteTexture": true,
+      "showFactionInInspectString": true,
+      "requiresFaction": true,
+      "approachOrderString": "Attack {0}",
+      "approachingReportString": "Attacking {0}.",
+      "arrivedLetter": "There is an enemy outpost in this area.",
+      "arrivedLetterDef": "NegativeEvent",
+      "wantsThreatPoints": true,
+      "gravShipsCanLandOn": true,
+      "minThreatPoints": 300,
+      "tags": [
+        "Outpost",
+        "MineralScannerPreciousLumpThreat",
+        "ItemStashQuestThreat",
+        "DownedRefugeeQuestThreat",
+        "PrisonerRescueQuestThreat",
+        "QuestActiveThreatDefense",
+        "QuestActiveThreatDefenseNoHidden"
+      ],
+      "excludesTags": [
+        "MechCluster",
+        "MechClusterForceNoConditionCauser",
+        "SleepingMechanoids",
+        "Manhunters"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/Outpost.xml",
+        "name": "Outpost"
+      }
+    },
+    "PossibleUnknownThreatMarker": {
+      "defName": "PossibleUnknownThreatMarker",
+      "label": "possible unknown threat",
+      "workerClass": "SitePartWorker_UnknownThreatMarker",
+      "description": "A possible, unknown threat.",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/Ambush",
+      "tags": [
+        "PossibleUnknownThreatMarker"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/PossibleUnknownThreatMarker.xml"
+      }
+    },
+    "PreciousLump": {
+      "defName": "PreciousLump",
+      "label": "lump of precious resources",
+      "workerClass": "SitePartWorker_PreciousLump",
+      "description": "A mineable lump of precious resources.",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/PreciousLump",
+      "forceExitAndRemoveMapCountdownDurationDays": 11,
+      "mainPartAllThreatsLabel": "Hostile activity detected.",
+      "gravShipsCanLandOn": true,
+      "tags": [
+        "PreciousLump"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/PreciousLump.xml"
+      }
+    },
+    "PrisonerWillingToJoin": {
+      "defName": "PrisonerWillingToJoin",
+      "label": "prisoner camp",
+      "description": "A prisoner being held by enemies. Rescue them and they will join you.",
+      "workerClass": "SitePartWorker_PrisonerWillingToJoin",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/Prisoner",
+      "forceExitAndRemoveMapCountdownDurationDays": 6,
+      "requiresFaction": true,
+      "increasesPopulation": true,
+      "handlesWorldObjectTimeoutInspectString": true,
+      "gravShipsCanLandOn": true,
+      "tags": [
+        "PrisonerWillingToJoin"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/PrisonerWillingToJoin.xml"
+      }
+    },
+    "SleepingMechanoids": {
+      "defName": "SleepingMechanoids",
+      "label": "sleeping mechanoids",
+      "description": "A group of sleeping mechanoids.",
+      "workerClass": "SitePartWorker_SleepingMechanoids",
+      "siteTexture": "World/WorldObjects/Sites/GenericSite",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/SleepingPawns",
+      "arrivedLetter": "There are a few sleeping hostile mechanoids in this area.\\n\\nThe mechanoids may or may not wake up when you approach them, so beware.",
+      "arrivedLetterDef": "NegativeEvent",
+      "wantsThreatPoints": true,
+      "minThreatPoints": 400,
+      "tags": [
+        "MineralScannerPreciousLumpThreat",
+        "ItemStashQuestThreat",
+        "DownedRefugeeQuestThreat",
+        "QuestActiveThreatDefense",
+        "QuestActiveThreatDefenseNoHidden",
+        "SleepingMechanoids"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/SleepingMechanoids.xml"
+      }
+    },
+    "Turrets": {
+      "defName": "Turrets",
+      "label": "turrets",
+      "description": "A group of turrets.",
+      "workerClass": "SitePartWorker_Turrets",
+      "siteTexture": "World/WorldObjects/Sites/Outpost",
+      "expandingIconTexture": "World/WorldObjects/Expanding/Sites/Turrets",
+      "applyFactionColorToSiteTexture": true,
+      "showFactionInInspectString": true,
+      "requiresFaction": true,
+      "minFactionTechLevel": "Industrial",
+      "arrivedLetter": "There are enemy turrets in this area.",
+      "arrivedLetterDef": "NegativeEvent",
+      "wantsThreatPoints": true,
+      "minThreatPoints": 300,
+      "tags": [
+        "MineralScannerPreciousLumpThreat",
+        "ItemStashQuestThreat",
+        "DownedRefugeeQuestThreat",
+        "PrisonerRescueQuestThreat",
+        "QuestActiveThreatDefense",
+        "QuestActiveThreatDefenseNoHidden",
+        "Electrical"
+      ],
+      "excludesTags": [
+        "MechCluster",
+        "MechClusterForceNoConditionCauser",
+        "SleepingMechanoids",
+        "Manhunters"
+      ],
+      "_meta": {
+        "defType": "SitePartDef",
+        "sourceFile": "Defs/Sites/Parts/Turrets.xml"
+      }
+    }
+  }
+}
