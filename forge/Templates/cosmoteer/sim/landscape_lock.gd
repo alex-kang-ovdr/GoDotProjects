@@ -1,19 +1,20 @@
 extends Node
 
-## Enforces Landscape-Only presentation ("가로모드 고정") across Desktop, Mobile Native, and Web:
-## 1. Requests OS sensor-landscape orientation via DisplayServer.screen_set_orientation().
-## 2. On Web, installs landscape meta hints, touch-action guards, and screen.orientation.lock('landscape').
-## 3. Whenever the physical viewport is portrait (height > width), rotates the root UI Control
-##    90 degrees clockwise inside an 800x1240 logical canvas so mobile screens always present a
-##    full-width, 100% interactive 1240x800 landscape layout even with OS rotation lock enabled.
+## Full-Width Non-Rotating Landscape Lock ("회전 없이 가로 가득차게"):
+## 1. Never rotates the UI (rotation stays 0 rad across all desktop & mobile viewports).
+## 2. Uses CONTENT_SCALE_ASPECT_EXPAND on a 1240x800 base canvas so widescreen monitors,
+##    mobile landscape (e.g. 844x390), and portrait screens all fill 100% of horizontal width
+##    with zero side letterbox bars.
+## 3. Requests OS/browser landscape orientation via DisplayServer (Android/iOS) and
+##    screen.orientation.lock('landscape') + viewport-fit=cover on Web.
 
 const BASE_LANDSCAPE := Vector2i(1240, 800)
-const ROTATED_PORTRAIT := Vector2i(800, 1240)
 
-signal orientation_changed(portrait_rotated: bool)
+signal orientation_changed(portrait_viewport: bool)
 
 var target_control: Control = null
 var is_portrait_rotated := false
+var is_portrait_viewport := false
 var lock_enabled := true
 var _last_phys_size := Vector2i.ZERO
 var _poll_accum := 0.0
@@ -50,17 +51,27 @@ func _install_web_landscape_lock() -> void:
 				}
 				el.content = content;
 			};
+			ensureMeta('viewport', 'width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover');
 			ensureMeta('screen-orientation', 'landscape');
 			ensureMeta('x5-orientation', 'landscape');
 			if (document.documentElement) {
 				document.documentElement.style.overscrollBehavior = 'none';
+				document.documentElement.style.width = '100%';
+				document.documentElement.style.height = '100%';
 			}
 			if (document.body) {
 				document.body.style.overscrollBehavior = 'none';
+				document.body.style.width = '100%';
+				document.body.style.height = '100%';
+				document.body.style.margin = '0';
+				document.body.style.overflow = 'hidden';
 			}
 			var canvas = document.getElementById('canvas') || document.querySelector('canvas');
 			if (canvas) {
 				canvas.style.touchAction = 'none';
+				canvas.style.width = '100vw';
+				canvas.style.height = '100vh';
+				canvas.style.display = 'block';
 			}
 			window.__cosmoteerRequestLandscapeLock = function(withFullscreen) {
 				try {
@@ -152,34 +163,26 @@ func _process(delta: float) -> void:
 func apply_viewport_size(phys_size: Vector2i, force: bool = false) -> bool:
 	if target_control == null:
 		return false
-	var want_portrait: bool = lock_enabled and phys_size.x > 0 and phys_size.y > 0 and phys_size.y > phys_size.x
-	if not force and want_portrait == is_portrait_rotated and phys_size == _last_phys_size:
-		return is_portrait_rotated
+	var portrait: bool = phys_size.x > 0 and phys_size.y > 0 and phys_size.y > phys_size.x
+	if not force and portrait == is_portrait_viewport and phys_size == _last_phys_size:
+		return is_portrait_viewport
 	_last_phys_size = phys_size
-	var changed: bool = (want_portrait != is_portrait_rotated) or force
-	is_portrait_rotated = want_portrait
+	var changed: bool = (portrait != is_portrait_viewport) or force
+	is_portrait_viewport = portrait
+	is_portrait_rotated = false
 
 	var tree := get_tree()
 	var root_win: Window = tree.root if tree != null else null
 	if root_win != null:
 		root_win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		root_win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
-		root_win.content_scale_size = ROTATED_PORTRAIT if want_portrait else BASE_LANDSCAPE
+		root_win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		root_win.content_scale_size = BASE_LANDSCAPE
 
-	if want_portrait:
-		target_control.anchor_left = 0.0
-		target_control.anchor_top = 0.0
-		target_control.anchor_right = 0.0
-		target_control.anchor_bottom = 0.0
-		target_control.pivot_offset = Vector2.ZERO
-		target_control.position = Vector2(float(BASE_LANDSCAPE.y), 0.0)
-		target_control.size = Vector2(float(BASE_LANDSCAPE.x), float(BASE_LANDSCAPE.y))
-		target_control.rotation = PI * 0.5
-	else:
-		target_control.rotation = 0.0
-		target_control.pivot_offset = Vector2.ZERO
-		target_control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Always keep zero rotation and stretch across the full viewport width & height.
+	target_control.rotation = 0.0
+	target_control.pivot_offset = Vector2.ZERO
+	target_control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	if changed:
-		orientation_changed.emit(is_portrait_rotated)
-	return is_portrait_rotated
+		orientation_changed.emit(is_portrait_viewport)
+	return is_portrait_viewport

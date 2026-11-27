@@ -164,11 +164,11 @@ func measured_dps() -> float:
 
 
 func _weapon_screen_pos() -> Vector2:
-	return Vector2(maxf(72.0, size.x * 0.14), size.y * 0.54)
+	return Vector2(maxf(72.0, size.x * 0.12), size.y * 0.54)
 
 
 func _px_per_meter() -> float:
-	return clampf((size.x - 160.0) / 360.0, 1.15, 2.8)
+	return clampf((size.x - 160.0) / 360.0, 1.15, 4.2)
 
 
 func _target_screen_pos() -> Vector2:

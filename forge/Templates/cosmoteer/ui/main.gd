@@ -138,11 +138,11 @@ func _ready() -> void:
 	landscape_lock.attach(self)
 
 
-func _on_orientation_changed(portrait_rotated: bool) -> void:
+func _on_orientation_changed(portrait_viewport: bool) -> void:
 	if landscape_badge != null:
-		landscape_badge.visible = portrait_rotated
+		landscape_badge.visible = false
 	if fullscreen_landscape_btn != null:
-		fullscreen_landscape_btn.visible = portrait_rotated
+		fullscreen_landscape_btn.visible = portrait_viewport
 
 
 func _on_assets_ready(_count: int) -> void:

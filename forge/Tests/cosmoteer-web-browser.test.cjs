@@ -138,7 +138,40 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
     assert.ok(battlePng.length > 15000, `battle screenshot unexpectedly small (${battlePng.length} bytes)`);
     assert.ok(!shipyardPng.equals(battlePng), 'Launching battle and flying should visibly update the Web Godot canvas');
 
-    // Verify Landscape Lock in a Mobile Portrait viewport (390x844): auto-rotates 90° CW into full-width landscape
+    // Verify Full-Width Non-Rotating Landscape across Mobile Landscape (844x390) & Mobile Portrait (390x844)
+    const widePage = await browser.newPage({ viewport: { width: 844, height: 390 } });
+    widePage.on('pageerror', error => pageErrors.push('wide: ' + error.message));
+    widePage.on('console', message => {
+      if (/PlayForgeAvatarCatalog:|PlayForgeAvatarRig:/.test(message.text())) return;
+      if (/SCRIPT ERROR:|ERROR:|Parse Error|Failed loading resource/i.test(message.text())) {
+        runtimeErrors.push(`wide ${message.type()}: ${message.text()}`);
+      }
+    });
+    let wideBytes = 0;
+    try {
+      await widePage.goto(base + build.previewUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      const wCanvas = widePage.locator('canvas').first();
+      await wCanvas.waitFor({ state: 'visible', timeout: 90000 });
+      await widePage.locator('#status').waitFor({ state: 'hidden', timeout: 90000 }).catch(() => {});
+      await wait(2400);
+      const wBounds = await wCanvas.boundingBox();
+      assert.ok(wBounds && Math.abs(wBounds.width - 844) <= 2 && Math.abs(wBounds.height - 390) <= 2,
+        `mobile landscape canvas should fill full 844x390 viewport (got ${JSON.stringify(wBounds)})`);
+      const wideShipyardPng = await wCanvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-mobile-landscape-wide.png') });
+      assert.ok(wideShipyardPng.length > 12000, `wide mobile landscape screenshot unexpectedly small (${wideShipyardPng.length} bytes)`);
+      // Click "무기 목록표" tab on expanded 844x390 widescreen header (right-aligned: 3rd button from right)
+      await wCanvas.click({ position: { x: 844 - 140, y: 20 } });
+      await wait(1400);
+      const wideWeaponsPng = await wCanvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-mobile-landscape-weapons.png') });
+      wideBytes = wideWeaponsPng.length;
+      assert.ok(wideWeaponsPng.length > 12000, `wide weapons screenshot unexpectedly small (${wideWeaponsPng.length} bytes)`);
+      assert.ok(!wideShipyardPng.equals(wideWeaponsPng), 'Clicking Weapon Showcase tab on 844x390 mobile landscape should update canvas');
+      const orientMeta = await widePage.evaluate(() => document.querySelector('meta[name="screen-orientation"]')?.content || '');
+      assert.equal(orientMeta, 'landscape', 'Web page should install screen-orientation=landscape meta tag');
+    } finally {
+      await widePage.close();
+    }
+
     const portraitPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
     portraitPage.on('pageerror', error => pageErrors.push('portrait: ' + error.message));
     portraitPage.on('console', message => {
@@ -153,18 +186,12 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
       const pCanvas = portraitPage.locator('canvas').first();
       await pCanvas.waitFor({ state: 'visible', timeout: 90000 });
       await portraitPage.locator('#status').waitFor({ state: 'hidden', timeout: 90000 }).catch(() => {});
-      await wait(2400);
-      const portraitBeforePng = await pCanvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-portrait-shipyard.png') });
-      assert.ok(portraitBeforePng.length > 12000, `portrait screenshot unexpectedly small (${portraitBeforePng.length} bytes)`);
-      // Click rotated "무기 목록표" header tab in 390x844 screen coords (x ~370, y ~586)
-      await pCanvas.click({ position: { x: 370, y: 586 } });
-      await wait(1400);
-      const portraitWeaponsPng = await pCanvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-portrait-landscape-lock.png') });
-      portraitBytes = portraitWeaponsPng.length;
-      assert.ok(portraitWeaponsPng.length > 12000, `portrait weapons screenshot unexpectedly small (${portraitWeaponsPng.length} bytes)`);
-      assert.ok(!portraitBeforePng.equals(portraitWeaponsPng), 'Clicking rotated Weapon Showcase tab in 390x844 portrait should update the canvas');
-      const orientMeta = await portraitPage.evaluate(() => document.querySelector('meta[name="screen-orientation"]')?.content || '');
-      assert.equal(orientMeta, 'landscape', 'Web page should install screen-orientation=landscape meta tag');
+      await wait(2200);
+      const pBounds = await pCanvas.boundingBox();
+      assert.ok(pBounds && Math.abs(pBounds.width - 390) <= 2, `portrait canvas should fill 100% horizontal width (got ${JSON.stringify(pBounds)})`);
+      const portraitPng = await pCanvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-portrait-fullwidth.png') });
+      portraitBytes = portraitPng.length;
+      assert.ok(portraitPng.length > 12000, `portrait fullwidth screenshot unexpectedly small (${portraitPng.length} bytes)`);
     } finally {
       await portraitPage.close();
     }
@@ -182,7 +209,8 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
       shipyardBytes: shipyardPng.length,
       weaponsBytes: weaponsPng.length,
       battleBytes: battlePng.length,
-      portraitLandscapeLockBytes: portraitBytes,
+      mobileLandscapeWideBytes: wideBytes,
+      portraitFullwidthBytes: portraitBytes,
       consoleLines: consoleLog.length,
     }, null, 2) + '\n');
   } finally {
