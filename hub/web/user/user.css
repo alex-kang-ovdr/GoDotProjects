@@ -1235,8 +1235,27 @@ p { overflow-wrap: anywhere; word-break: keep-all; }
 .platform-core-menu-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; }
 .platform-core-menu-head span { font-size: 11px; color: #B4C5FF; }
 .platform-core-menu-actions { display: grid; gap: 8px; }
-.fullscreen-player:fullscreen { display: grid; width: 100%; height: 100%; }
-.fullscreen-player:fullscreen .game-frame, .fullscreen-player:fullscreen .player-poster { width: 100%; height: 100%; }
+.fullscreen-player:fullscreen,
+.fullscreen-player:-webkit-full-screen {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #05080c;
+}
+.fullscreen-player:fullscreen .game-frame,
+.fullscreen-player:-webkit-full-screen .game-frame,
+.fullscreen-player:fullscreen .player-poster,
+.fullscreen-player:-webkit-full-screen .player-poster {
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
 
 .player-tools {
   display: flex;

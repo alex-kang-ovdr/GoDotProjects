@@ -22,6 +22,39 @@
   state.locale=initialLocale();
   state.localeRevision=0;
   let toastTimer;
+  let desiredFullscreenOrientation='';
+  function lockFixedOrientation(orientation){
+    const target=orientation||desiredFullscreenOrientation;
+    if(!target)return;
+    try{
+      if(screen&&screen.orientation&&typeof screen.orientation.lock==='function'){
+        screen.orientation.lock(target).catch(()=>{
+          if(target==='landscape-primary'){try{screen.orientation.lock('landscape').catch(()=>{});}catch(_){}}
+        });
+      }
+    }catch(_){}
+  }
+  async function enterFixedFullscreen(panel,orientation=''){
+    if(orientation)desiredFullscreenOrientation=orientation;
+    const el=panel||$('player-panel')||document.documentElement;
+    if(!el)return;
+    const req=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;
+    if(!(document.fullscreenElement||document.webkitFullscreenElement)&&typeof req==='function'){
+      try{await req.call(el,{navigationUI:'hide'});}catch(_){try{await req.call(el);}catch(__){}}
+    }
+    lockFixedOrientation(orientation);
+  }
+  async function exitFixedFullscreen(){
+    try{if(screen&&screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock();}catch(_){}
+    const ex=document.exitFullscreen||document.webkitExitFullscreen;
+    if((document.fullscreenElement||document.webkitFullscreenElement)&&typeof ex==='function'){
+      try{await ex.call(document);}catch(_){}
+    }
+  }
+  document.addEventListener('fullscreenchange',()=>{
+    if(document.fullscreenElement||document.webkitFullscreenElement)lockFixedOrientation();
+    else{try{if(screen&&screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock();}catch(_){}}
+  });
   function toast(message,options){
     const el=$('toast');
     if(!el||!message)return;
@@ -658,7 +691,7 @@
     $('player-tools-right').prepend(playerLanguage);
     for(const tab of $('app').querySelectorAll('[data-detail-panel]'))tab.onclick=()=>selectDetailPanel(tab.dataset.detailPanel,id);
     if(location.hash==='#community')selectDetailPanel('community',id);
-    $('play-button').onclick=()=>startPlay(game);$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('player-panel').requestFullscreen();}catch(_){toast('이 브라우저에서는 전체 화면을 사용할 수 없어요.');}};
+    $('play-button').onclick=()=>{if(game.orientation==='landscape')enterFixedFullscreen($('player-panel'),'landscape-primary');void startPlay(game);};$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement)await exitFixedFullscreen();else await enterFixedFullscreen($('player-panel'),game.orientation==='landscape'?'landscape-primary':(game.orientation==='portrait'?'portrait-primary':''));}catch(_){toast('이 브라우저에서는 전체 화면을 사용할 수 없어요.');}};
     $('close-game').onclick=async()=>{await teardown('user_close');await renderRoute();};$('backup-download').onclick=()=>downloadBackup(id);$('saves-open').onclick=()=>openSaveManager(game);$('save-retry').onclick=()=>retrySave();
     const detailParams=new URLSearchParams(location.search);
     const cpRoom=detailParams.get('room')||'';
@@ -1025,7 +1058,7 @@
         catch(error){if(!Rules.allowsLocal(error))throw error;await allowLocal(game);local=true;state.limited=true;if(state.session?.kind==='anonymous')state.authStale=false;state.events=[];banner('서버 연결 또는 쿠키를 사용할 수 없어 로컬 모드로 제공합니다. 이 탭의 임시 기록은 서버에 자동 연결되지 않습니다.');updateAccount();play={id:'local-'+uuid(),gameId:game.id,kind:'local'};toast('로컬 모드로 시작합니다. 서버 저장·게임 통계 없이 이 탭에만 임시 저장됩니다.');}}
       if(!play.id||play.gameId!==game.id)throw new Error('플레이 세션을 만들지 못했습니다.');if(state.session&&!local){state.session.kind=play.kind||'guest';updateAccount();}
       if(route!==state.route||!document.contains(button)){if(!local)event('game_end',game.id,{reason:'launch_cancelled'},{play_session_id:play.id});return;}
-      const iframe=document.createElement('iframe');iframe.className='game-frame'+(game.id==='falling-blocks'?' tall':nativeGames.has(game.id)?'':' imported');iframe.title=game.title+' 게임 실행 화면';iframe.setAttribute('data-testid','game-frame');iframe.sandbox='allow-scripts'+(game.pointerLock===true?' allow-pointer-lock':'');iframe.referrerPolicy='no-referrer';
+      const iframe=document.createElement('iframe');iframe.className='game-frame'+(game.id==='falling-blocks'?' tall':nativeGames.has(game.id)?'':' imported');iframe.title=game.title+' 게임 실행 화면';iframe.setAttribute('data-testid','game-frame');iframe.allowFullscreen=true;iframe.setAttribute('allow','fullscreen; autoplay; gamepad');iframe.sandbox='allow-scripts'+(game.pointerLock===true?' allow-pointer-lock':'');iframe.referrerPolicy='no-referrer';
       const nonce=uuid().replace(/-/g,'');
       const rawEntryUrl=(typeof play.entryUrl==='string'&&play.entryUrl)||(typeof game.entryUrl==='string'&&game.entryUrl)||`/games/${encodeURIComponent(game.id)}/index.html`;
       const sep=rawEntryUrl.includes('?')?'&':'?';
@@ -1055,7 +1088,15 @@
     }catch(error){button.disabled=false;button.textContent='다시 시도';reportError(error,{fallback:'게임을 시작하지 못했습니다.'});saveStatus(error.message,true);}
   }
   const allowedGameEvents=new Set(['round_start','round_complete','game_pause','game_resume','runtime_error']);
-  window.addEventListener('message',e=>{const a=state.active,d=e.data;if(!Rules.trustedConnect(e,a))return;
+  window.addEventListener('message',e=>{
+    const a=state.active,d=e.data;
+    if(a&&d&&typeof d==='object'&&d.type==='playhub:request_fullscreen'&&e.source===a.iframe?.contentWindow){
+      const ori=typeof d.orientation==='string'?d.orientation:(a.game?.orientation==='landscape'?'landscape-primary':'');
+      if(d.action==='exit')void exitFixedFullscreen();
+      else void enterFixedFullscreen($('player-panel'),ori);
+      return;
+    }
+    if(!Rules.trustedConnect(e,a))return;
     const channel=new MessageChannel();a.port=channel.port1;a.port.onmessage=async({data})=>{
       if(a.closed||!data||typeof data!=='object')return;
       if(data.type==='host_snapshot_result'){const job=a.hostPending.get(data.id);if(job){a.hostPending.delete(data.id);clearTimeout(job.timer);job.resolve(data.payload);}return;}
@@ -1084,6 +1125,7 @@
   });
   function requestSnapshot(a){if(!a?.port)return Promise.resolve(null);return new Promise(resolve=>{const id='host-'+uuid();const timer=setTimeout(()=>{a.hostPending.delete(id);resolve(null);},800);a.hostPending.set(id,{resolve,timer});a.port.postMessage({type:'host_snapshot',id});});}
   async function teardown(reason,{persist=true,sendEvents=true}={}){if(state.closing)return state.closing;const a=state.active;if(!a)return;
+    void exitFixedFullscreen();
     state.closing=(async()=>{if(persist)saveStatus('마지막 진행을 저장하고 있어요…');if(sendEvents)heartbeat(a);a.paused=true;try{if(persist){const snapshot=await requestSnapshot(a);if(snapshot)await writeSave(a,snapshot);else await a.saveChain;}else await a.saveChain;}catch(_){}if(sendEvents){playEvent(a,'game_end',{reason});flushEvents();}a.closed=true;clearTimeout(a.timer);a.hudHide?.dispose();a.observer?.disconnect();a.port?.close();for(const p of a.hostPending.values()){clearTimeout(p.timer);p.resolve(null);}a.iframe.remove();if(state.active===a)state.active=null;})().finally(()=>state.closing=null);return state.closing;
   }
   function tabCandidate(gameId){
