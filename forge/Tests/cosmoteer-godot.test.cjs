@@ -39,7 +39,6 @@ const GODOT_TEST_SCRIPTS = [
   'tests/test_full_catalog_and_mining.gd',
   'tests/test_statuses_commands_career.gd',
   'tests/test_dll_mechanics.gd',
-  'tests/test_sonar.gd',
   'tests/test_effect_shaders.gd',
   'tests/test_weapon_showcase.gd',
   'tests/test_landscape_lock.gd',
@@ -78,7 +77,7 @@ test('Cosmoteer Godot template exposes valid PlayForge metadata and ready/guided
   }
 });
 
-test('Cosmoteer Godot 4.7.2 template passes import and all 31 headless simulation & UI tests', {
+test('Cosmoteer Godot 4.7.2 template passes import and all 30 headless simulation & UI tests', {
   skip: engine.available ? false : engine.error || 'Godot editor unavailable',
 }, t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'playforge-cosmoteer-run-'));

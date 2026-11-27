@@ -46,7 +46,6 @@ func test() -> void:
 	enemy_design.shield_missile_cruiser()
 	var battle := ShipBattle.new()
 	_check(battle.start(player_design, enemy_design, {"nebula": "ion_storm", "planet": "planet_gas_ringed", "distance": 130.0}), "ion storm dreadnought battle starts for shader sync test")
-	battle.trigger_sonar("player", true)
 	battle.set_flight_input(Vector2.RIGHT, 0.0)
 	battle.step(0.6)
 
@@ -64,7 +63,7 @@ func test() -> void:
 	view.shader_fx.sync(view)
 
 	var counts: Dictionary = view.shader_fx.active_counts
-	_check(int(counts.get("nebula_shroud", 0)) == 1, "nebula_shroud.gdshader active for Ion Storm + Sonar sweep")
+	_check(int(counts.get("nebula_shroud", 0)) == 1, "nebula_shroud.gdshader active for Ion Storm nebula")
 	_check(int(counts.get("planet_halo", 0)) == 1, "planet_halo.gdshader active for planet_gas_ringed")
 	_check(int(counts.get("thruster_plume", 0)) >= 1, "thruster_plume.gdshader active on firing thrusters: %d" % int(counts.get("thruster_plume", 0)))
 	_check(int(counts.get("shield_arc", 0)) >= 1, "shield_arc.gdshader active on dreadnought/cruiser shields: %d" % int(counts.get("shield_arc", 0)))

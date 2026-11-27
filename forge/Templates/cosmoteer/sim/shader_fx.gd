@@ -102,8 +102,8 @@ func sync(view: Control) -> void:
 	var zoom: float = float(view._zoom)
 	var vp_center: Vector2 = view.size * 0.5
 
-	# 1. Nebula clouds + Voronoi Ion Storm arcs + circular GPU Sonar Shroud sweep
-	_sync_nebula_shroud(battle, view, cam, zoom, vp_center)
+	# 1. Nebula clouds + Voronoi Ion Storm arcs
+	_sync_nebula_shroud(battle, view)
 	# 2. 3D Hemisphere-Lit Planet Halo
 	_sync_planet_halo(battle, view, cam, zoom)
 	# 3. Thruster Exhaust Plumes
@@ -122,15 +122,14 @@ func _world_to_screen(pt: Vector2, cam: Vector2, zoom: float, vp_center: Vector2
 	return vp_center + (pt - cam) * zoom
 
 
-func _sync_nebula_shroud(battle: Variant, view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
+func _sync_nebula_shroud(battle: Variant, view: Control) -> void:
 	var mat: ShaderMaterial = nebula_rect.material as ShaderMaterial
 	if mat == null:
 		nebula_rect.visible = false
 		return
 	var env_info := CombatSystems.nebula_environment(battle.mission if battle.mission is Dictionary else {})
 	var has_neb := not str(env_info.id).is_empty()
-	var ill := clampf(float(battle.get("sonar_map_illumination")), 0.0, 1.0)
-	if not has_neb and ill <= 0.01:
+	if not has_neb:
 		nebula_rect.visible = false
 		active_counts["nebula_shroud"] = 0
 		return
@@ -138,16 +137,10 @@ func _sync_nebula_shroud(battle: Variant, view: Control, cam: Vector2, zoom: flo
 	active_counts["nebula_shroud"] = 1
 	var aspect := view.size.x / maxf(1.0, view.size.y)
 	mat.set_shader_parameter("viewport_aspect", aspect)
-	mat.set_shader_parameter("nebula_strength", 0.85 if has_neb else 0.0)
+	mat.set_shader_parameter("nebula_strength", 0.85)
 	mat.set_shader_parameter("ion_storm_active", 1.0 if bool(env_info.lightning) else 0.0)
-	if has_neb:
-		mat.set_shader_parameter("nebula_color", Color(str(env_info.color)))
-	var orig_s := _world_to_screen(Vector2(battle.sonar_last_origin), cam, zoom, vp_center)
-	var orig_uv := Vector2(orig_s.x / maxf(1.0, view.size.x), orig_s.y / maxf(1.0, view.size.y))
-	var r_uv := float(battle.sonar_last_radius) * zoom / maxf(1.0, view.size.y)
-	mat.set_shader_parameter("sonar_origin_uv", orig_uv)
-	mat.set_shader_parameter("sonar_radius_uv", r_uv)
-	mat.set_shader_parameter("sonar_illumination", ill)
+	mat.set_shader_parameter("nebula_color", Color(str(env_info.color)))
+	mat.set_shader_parameter("sonar_illumination", 0.0)
 
 
 func _sync_planet_halo(battle: Variant, view: Control, cam: Vector2, zoom: float) -> void:

@@ -26,13 +26,6 @@ var projectiles: Array[Dictionary] = []
 var pd_beams: Array[Dictionary] = []
 var ion_beams: Array[Dictionary] = []
 var asteroids: Array[Dictionary] = []
-var sonar_pulses: Array[Dictionary] = []
-var sonar_reports: Array[Dictionary] = []
-var sonar_next_id := 1
-var sonar_map_illumination := 0.0
-var sonar_last_origin := Vector2.ZERO
-var sonar_last_radius := 0.0
-var auto_enemy_sonar := true
 var cargo: Dictionary = {}
 var cargo_total := 0
 var cargo_capacity := 25
@@ -70,13 +63,6 @@ func start(design, opponent = null, operation: Dictionary = {}) -> bool:
 	pd_beams.clear()
 	ion_beams.clear()
 	asteroids.clear()
-	sonar_pulses.clear()
-	sonar_reports.clear()
-	sonar_next_id = 1
-	sonar_map_illumination = 0.0
-	sonar_last_origin = Vector2.ZERO
-	sonar_last_radius = 0.0
-	auto_enemy_sonar = bool(mission.get("auto_enemy_sonar", true))
 	cargo.clear()
 	cargo_total = 0
 	cargo_capacity = 25
@@ -114,22 +100,6 @@ func start(design, opponent = null, operation: Dictionary = {}) -> bool:
 	for s_ref in [player, enemy]:
 		s_ref["nebula_linear_damping"] = float(start_env.get("linear_damping_factor", 1.0))
 		s_ref["nebula_angular_damping"] = float(start_env.get("angular_damping_factor", 1.0))
-	player["hostility"] = "friendly"
-	player["alert_state"] = "attack"
-	player["detected_by_player"] = true
-	player["detected_by_enemy"] = false
-	player["sonar_cooldown"] = 0.0
-	player["sonar_reveal"] = 12.0
-	player["sonar_ping_flash"] = 0.0
-	enemy["hostility"] = str(mission.get("hostility", "hostile"))
-	enemy["alert_state"] = "patrol"
-	enemy["detected_by_player"] = false
-	enemy["detected_by_enemy"] = true
-	enemy["sonar_cooldown"] = 0.25
-	enemy["sonar_reveal"] = 0.0
-	enemy["sonar_ping_flash"] = 0.0
-	sonar_last_origin = Vector2(player.position)
-	sonar_last_radius = 55.0
 	_prepare_engines(player)
 	_prepare_engines(enemy)
 	cargo_capacity = CombatSystems.cargo_capacity(player)
@@ -155,209 +125,6 @@ func set_player_command(cmd: String) -> bool:
 		return false
 	player_command = cmd
 	return true
-
-
-func trigger_sonar(side: String = "player", force: bool = false) -> Dictionary:
-	if result != "active":
-		return {}
-	var ship: Dictionary = player if side == "player" else enemy
-	if ship.is_empty():
-		return {}
-	if not force and float(ship.get("sonar_cooldown", 0.0)) > 0.0:
-		return {}
-	var env_info := CombatSystems.nebula_environment(mission)
-	var max_r := clampf(290.0 * CombatSystems.sensor_range_mult(ship) * float(env_info.range_mult), 190.0, 460.0)
-	var speed := 185.0
-	var max_age := max_r / speed + 0.65
-	ship["sonar_cooldown"] = 3.5 if side == "player" else 6.5
-	var pulse := {
-		"id": sonar_next_id,
-		"side": side,
-		"origin": Vector2(ship.position),
-		"radius": 6.0,
-		"max_radius": max_r,
-		"speed": speed,
-		"age": 0.0,
-		"max_age": max_age,
-		"swept_ships": {},
-		"swept_asteroids": {},
-		"detected_count": 0,
-	}
-	sonar_next_id += 1
-	sonar_pulses.append(pulse)
-	if side == "player":
-		sonar_map_illumination = 1.0
-		sonar_last_origin = Vector2(ship.position)
-		sonar_last_radius = 6.0
-	_record("sonar_ping", side, 0, 0)
-	events[-1].pos = Vector2(ship.position)
-	return pulse
-
-
-func sonar_state() -> Dictionary:
-	var p_cd := maxf(0.0, float(player.get("sonar_cooldown", 0.0)))
-	return {
-		"player_cooldown": p_cd,
-		"player_ready": result == "active" and p_cd <= 0.01,
-		"enemy_detected": bool(enemy.get("detected_by_player", false)),
-		"player_detected": bool(player.get("detected_by_enemy", false)),
-		"enemy_alert": str(enemy.get("alert_state", "patrol")),
-		"enemy_hostility": str(enemy.get("hostility", "hostile")),
-		"active_pulses": sonar_pulses.size(),
-		"illumination": sonar_map_illumination,
-		"report_count": sonar_reports.size(),
-		"latest_report": sonar_reports[-1] if not sonar_reports.is_empty() else {},
-	}
-
-
-func _ship_display_label(ship: Dictionary) -> String:
-	if ship == player:
-		return "내 함선"
-	if mission is Dictionary and mission.has("faction"):
-		var fac: Dictionary = CombatSystems.get_faction(str(mission.faction))
-		if not fac.is_empty():
-			return "적함 · " + str(fac.get("name_en", ""))
-	if str(ship.get("hostility", "hostile")) == "neutral":
-		return "중립 함선"
-	return "적대 함선"
-
-
-func _emit_sonar_detection(emitter_side: String, target_ship: Dictionary, asteroids_found: int, alert_changed: bool) -> void:
-	var is_enemy_target := target_ship == enemy
-	var dist := Vector2(player.position).distance_to(Vector2(enemy.position))
-	var bearing_rad := wrapf((Vector2(enemy.position) - Vector2(player.position)).angle() - float(player.heading), -PI, PI)
-	var bearing_deg := roundi(absf(rad_to_deg(bearing_rad)))
-	var bearing_side := "우현" if bearing_rad >= 0.0 else "좌현"
-	var hostility := str(enemy.get("hostility", "hostile"))
-	var alert_now := str(enemy.get("alert_state", "patrol"))
-	var fp := CombatSystems.ship_firepower_rating(enemy)
-	var def := CombatSystems.shield_summary(enemy)
-	var alive_parts := 0
-	for p in enemy.parts.values():
-		if float(p.hp) > 0.0:
-			alive_parts += 1
-	var target_name := _ship_display_label(enemy)
-	var src_label := "아군 소나 탐지" if emitter_side == "player" else "상대 소나 역탐지"
-	var status_line := "적대 함선 포착 → 공격 모드 전환!" if (hostility == "hostile" and alert_now == "attack") else "중립 함선 포착 · 순찰 유지"
-	var mutual_line := "상호 탐지 완료 (아군·상대 함선 서로 포착)" if (bool(enemy.get("detected_by_player", false)) and bool(player.get("detected_by_enemy", false))) else "일방 탐지"
-	var report := {
-		"id": sonar_next_id,
-		"time": elapsed,
-		"emitter_side": emitter_side,
-		"source_label": src_label,
-		"target_label": target_name,
-		"hostility": hostility,
-		"alert_state": alert_now,
-		"alert_changed": alert_changed,
-		"mutual_detected": bool(enemy.get("detected_by_player", false)) and bool(player.get("detected_by_enemy", false)),
-		"distance": dist,
-		"bearing_deg": bearing_deg,
-		"bearing_side": bearing_side,
-		"firepower_dps": fp,
-		"shield_hp": roundi(float(def.shield_hp)),
-		"part_count": alive_parts,
-		"asteroids_found": asteroids_found,
-		"status_line": status_line,
-		"mutual_line": mutual_line,
-		"is_enemy_target": is_enemy_target,
-	}
-	sonar_next_id += 1
-	sonar_reports.append(report)
-	if sonar_reports.size() > 16:
-		sonar_reports.pop_front()
-	_record("sonar_detect", emitter_side, 0, 0)
-	events[-1].pos = Vector2(target_ship.position)
-
-
-func _on_mutual_detect(emitter_side: String, target_ship: Dictionary, asteroids_found: int, always_report: bool) -> void:
-	var was_enemy_det := bool(enemy.get("detected_by_player", false))
-	var was_player_det := bool(player.get("detected_by_enemy", false))
-	enemy["detected_by_player"] = true
-	player["detected_by_enemy"] = true
-	enemy["sonar_reveal"] = maxf(float(enemy.get("sonar_reveal", 0.0)), 12.0)
-	target_ship["sonar_ping_flash"] = 1.0
-	var alert_changed := false
-	if str(enemy.get("hostility", "hostile")) == "hostile" and str(enemy.get("alert_state", "patrol")) != "attack":
-		enemy["alert_state"] = "attack"
-		alert_changed = true
-		_record("alert_attack", "enemy", 0, 0)
-		events[-1].pos = Vector2(enemy.position)
-	if always_report or alert_changed or (not was_enemy_det) or (not was_player_det):
-		_emit_sonar_detection(emitter_side, target_ship, asteroids_found, alert_changed)
-
-
-func _tick_sonar() -> void:
-	for s_ref in [player, enemy]:
-		if s_ref.is_empty():
-			continue
-		s_ref["sonar_cooldown"] = maxf(0.0, float(s_ref.get("sonar_cooldown", 0.0)) - DT)
-		s_ref["sonar_reveal"] = maxf(0.0, float(s_ref.get("sonar_reveal", 0.0)) - DT)
-		s_ref["sonar_ping_flash"] = maxf(0.0, float(s_ref.get("sonar_ping_flash", 0.0)) - DT * 1.4)
-	for ast in asteroids:
-		if float(ast.get("sonar_ping", 0.0)) > 0.0:
-			ast["sonar_ping"] = maxf(0.0, float(ast.get("sonar_ping", 0.0)) - DT * 0.65)
-	if sonar_map_illumination > 0.0:
-		sonar_map_illumination = maxf(0.0, sonar_map_illumination - DT * 0.14)
-	# Periodic autonomous enemy sonar scan
-	if auto_enemy_sonar and float(enemy.get("sonar_cooldown", 0.0)) <= 0.0 and _choose_target(enemy, CombatSystems.BRIDGE_IDS) >= 0:
-		trigger_sonar("enemy", true)
-	# Close visual-range mutual detection (< 55m)
-	if Vector2(player.position).distance_to(Vector2(enemy.position)) <= 55.0:
-		if (not bool(enemy.get("detected_by_player", false))) or (not bool(player.get("detected_by_enemy", false))):
-			_on_mutual_detect("player", enemy, 0, false)
-	# Advance expanding circular sonar wavefronts
-	for i in range(sonar_pulses.size() - 1, -1, -1):
-		var pulse: Dictionary = sonar_pulses[i]
-		pulse["age"] = float(pulse.age) + DT
-		pulse["radius"] = minf(float(pulse.max_radius), float(pulse.radius) + float(pulse.speed) * DT)
-		var origin: Vector2 = pulse.origin
-		var r: float = float(pulse.radius)
-		var pside := str(pulse.side)
-		if pside == "player":
-			sonar_last_origin = origin
-			sonar_last_radius = maxf(sonar_last_radius, r)
-			sonar_map_illumination = maxf(sonar_map_illumination, clampf(1.0 - float(pulse.age) / maxf(0.1, float(pulse.max_age)) * 0.45, 0.35, 1.0))
-			for ast in asteroids:
-				if float(ast.hp) <= 0.0:
-					continue
-				var auid := int(ast.uid)
-				if not pulse.swept_asteroids.has(auid) and Vector2(ast.pos).distance_to(origin) <= r:
-					pulse.swept_asteroids[auid] = true
-					ast["sonar_ping"] = 1.0
-		var target_ship: Dictionary = enemy if pside == "player" else player
-		var tkey := "enemy" if pside == "player" else "player"
-		if not pulse.swept_ships.has(tkey) and Vector2(target_ship.position).distance_to(origin) <= r:
-			pulse.swept_ships[tkey] = true
-			pulse["detected_count"] = int(pulse.get("detected_count", 0)) + 1
-			_on_mutual_detect(pside, target_ship, pulse.swept_asteroids.size(), pside == "player")
-		if float(pulse.age) >= float(pulse.max_age):
-			if pside == "player" and int(pulse.get("detected_count", 0)) == 0:
-				var empty_report := {
-					"id": sonar_next_id,
-					"time": elapsed,
-					"emitter_side": "player",
-					"source_label": "아군 소나 탐지",
-					"target_label": "포착된 함선 없음",
-					"hostility": "none",
-					"alert_state": str(enemy.get("alert_state", "patrol")),
-					"alert_changed": false,
-					"mutual_detected": false,
-					"distance": float(pulse.max_radius),
-					"bearing_deg": 0,
-					"bearing_side": "전방",
-					"firepower_dps": 0.0,
-					"shield_hp": 0,
-					"part_count": 0,
-					"asteroids_found": pulse.swept_asteroids.size(),
-					"status_line": "반경 %dm 내 함선 미포착" % roundi(float(pulse.max_radius)),
-					"mutual_line": "소행성 %d개 탐지" % pulse.swept_asteroids.size() if pulse.swept_asteroids.size() > 0 else "주변 구역 이상 없음",
-					"is_enemy_target": false,
-				}
-				sonar_next_id += 1
-				sonar_reports.append(empty_report)
-				if sonar_reports.size() > 16:
-					sonar_reports.pop_front()
-			sonar_pulses.remove_at(i)
 
 
 static func _ids_of(ship: Dictionary, id_list: Array) -> Array:
@@ -719,11 +486,8 @@ func step(seconds: float) -> void:
 			break
 		_tick += 1
 		elapsed = _tick * DT
-		_tick_sonar()
 		var ai_mode := str(mission.get("ai", "balanced"))
-		if str(enemy.get("alert_state", "patrol")) != "attack":
-			ai_mode = "patrol"
-		elif (ai_mode in ["skirmish", "evasive", "cautious"] or bool(mission.get("allow_flee", false))) and CombatSystems.should_ai_flee(enemy):
+		if (ai_mode in ["skirmish", "evasive", "cautious"] or bool(mission.get("allow_flee", false))) and CombatSystems.should_ai_flee(enemy):
 			ai_mode = "flee"
 		var orders := Flight.ai_orders(enemy, player, elapsed, ai_mode)
 		var p_move := _move
@@ -778,12 +542,11 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 		ship.command = ship.command or part.energy > 0
 	var env_info := CombatSystems.nebula_environment(mission)
 	var range_mult := CombatSystems.sensor_range_mult(ship) * float(env_info.range_mult)
-	var hold_fire := (side == "enemy" and str(ship.get("alert_state", "patrol")) != "attack")
 	for uid in _ids_of(ship, CombatSystems.PROJECTILE_WEAPON_IDS):
 		var gun: Dictionary = ship.parts[uid]
 		var need_crew := int(gun.stats.get("crew_required", 1))
-		if hold_fire or gun.hp <= 0 or bool(gun.get("severed", false)) or gun.staffed < need_crew or not ship.command or gun.energy < gun.stats.min_resources_used or not _alive(other, target):
-			gun.aim_status = "standby" if hold_fire else "offline"
+		if gun.hp <= 0 or bool(gun.get("severed", false)) or gun.staffed < need_crew or not ship.command or gun.energy < gun.stats.min_resources_used or not _alive(other, target):
+			gun.aim_status = "offline"
 			gun.release = -1
 			if gun.id == CombatSystems.CHAINGUN:
 				gun.chaingun_spin = maxf(0.0, float(gun.get("chaingun_spin", 0.0)) - float(gun.stats.get("spin_down_rate", 0.3)) * DT)
@@ -865,10 +628,8 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			})
 			CombatSystems.apply_weapon_recoil(ship, muzzle, direction, bolt_kind, dmg_mult)
 			_record("shot", side, uid, target)
-	var active_ions: Array[Dictionary] = []
-	if not hold_fire:
-		active_ions = CombatSystems.tick_ion_beams(ship, other, side, target, DT)
-		active_ions.append_array(CombatSystems.tick_tractor_beams(ship, other, side, DT))
+	var active_ions := CombatSystems.tick_ion_beams(ship, other, side, target, DT)
+	active_ions.append_array(CombatSystems.tick_tractor_beams(ship, other, side, DT))
 	active_ions.append_array(CombatSystems.tick_manipulator_beams(ship, side, DT))
 	if side == "player" and not asteroids.is_empty():
 		var mine_rep := CombatSystems.tick_asteroid_mining(ship, asteroids, side, DT, mission.get("objective") == "mine")
@@ -1182,8 +943,6 @@ func _fly() -> void:
 			projectiles.remove_at(i)
 		actor.hits += 1
 		_last_hit = _tick
-		if victim == enemy and str(enemy.get("alert_state", "patrol")) != "attack":
-			_on_mutual_detect("player", enemy, 0, false)
 		_record("hit", bolt.side, uid, bolt.target_uid)
 		events[-1].pos = contact.pos
 		var ignite := float(bolt.get("ignite", 0.0))
