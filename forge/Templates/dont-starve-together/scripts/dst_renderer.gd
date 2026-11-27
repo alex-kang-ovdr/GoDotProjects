@@ -278,6 +278,7 @@ func _build_ally_visual() -> void:
 	ally_sprite = _make_billboard(_get_sprite_tex("wathgrithr", Color(0.78, 0.28, 0.28)), 2.55)
 	ally_root.add_child(ally_sprite)
 	var lbl: Label3D = Label3D.new()
+	lbl.font = DSTMedia.get_ui_font()
 	lbl.text = "동료: Wigfrid (P2)"
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.font_size = 26
@@ -392,6 +393,7 @@ func _get_sprite_tex(kind: String, primary: Color) -> Texture2D:
 
 func _spawn_floating_popup(pos: Vector2, text: String, col: Color) -> void:
 	var lbl: Label3D = Label3D.new()
+	lbl.font = DSTMedia.get_ui_font()
 	lbl.text = text
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.font_size = 38
@@ -619,6 +621,7 @@ func _make_entity_bundle(tex: Texture2D, height_m: float, shadow_scale: float, w
 	var hp_lbl: Label3D = null
 	if with_hp_label:
 		hp_lbl = Label3D.new()
+		hp_lbl.font = DSTMedia.get_ui_font()
 		hp_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		hp_lbl.font_size = 28
 		hp_lbl.pixel_size = 0.011

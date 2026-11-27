@@ -114,7 +114,7 @@ class BadgesWidget extends Control:
 		var r: float = 24.0
 		var y: float = size.y * 0.5
 		var spacing: float = size.x / 3.0
-		var font: Font = ThemeDB.fallback_font
+		var font: Font = DSTMedia.get_ui_font()
 		for i in range(3):
 			var sp: Dictionary = specs[i]
 			var cx: float = spacing * (float(i) + 0.5)
@@ -187,6 +187,11 @@ func setup(world_sim: DSTWorldSim, on_action: Callable) -> void:
 	sim = world_sim
 	action_callback = on_action
 	_build_ui()
+	var kr_theme: Theme = DSTMedia.get_ui_theme()
+	if kr_theme != null:
+		for ch in get_children():
+			if ch is Control:
+				ch.theme = kr_theme
 	refresh()
 
 

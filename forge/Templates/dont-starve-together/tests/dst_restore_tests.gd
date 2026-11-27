@@ -596,6 +596,10 @@ func _run() -> void:
 	_check(_approx(float(mk["triple_hit_chance"]), 0.33) and _approx(float(mk["damage_reduction"]), 0.15), "LOGIC_WURT_MERMKING_3BUFFS")
 	_check(db.logic.creature_stats.size() >= 35 and int(db.logic.gear_master.get("armor_count", 0)) >= 20, "LOGIC_35_CREATURES_20_ARMORS_MASTER", "cr=%d ar=%d" % [db.logic.creature_stats.size(), int(db.logic.gear_master.get("armor_count", 0))])
 
+	# 한글 웹 기본 폰트(NotoSansKR 서브셋) 로드 및 한글 글리프 검증
+	var kr_font: Font = DSTMedia.get_ui_font()
+	_check(kr_font is FontFile and kr_font.has_char("한".unicode_at(0)) and kr_font.has_char("글".unicode_at(0)), "KR_UI_FONT_LOADED_AND_GLYPHS_OK")
+
 	# 메인 씬 로드/인스턴스화 검증
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	_check(packed != null, "MAIN_SCENE_LOAD")

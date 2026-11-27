@@ -41,6 +41,7 @@ test('DST Godot template exposes valid PlayForge metadata and ready/guided proje
   assert.ok(ready.files['data/dst_kanim_sprites_extracted.txt']);
   assert.ok(ready.files['data/dst_audio_extracted.txt']);
   assert.ok(ready.files['data/dst_shaders_extracted.txt']);
+  assert.ok(ready.files['data/dst_ui_font_kr.txt']);
   assert.ok(ready.files['data/full_asset_index.json']);
 
   const guided = store.createProject({ name: 'DST Guided', template: 'dont-starve-together', mode: 'guided' });

@@ -14,7 +14,8 @@
     "data/dst_textures_extracted.txt",
     "data/dst_kanim_sprites_extracted.txt",
     "data/dst_audio_extracted.txt",
-    "data/dst_shaders_extracted.txt"
+    "data/dst_shaders_extracted.txt",
+    "data/dst_ui_font_kr.txt"
   ],
   "guideOrder": [
     "data/dst_tuning.json",

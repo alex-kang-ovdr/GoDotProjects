@@ -17,12 +17,25 @@ static var sfx_streams: Dictionary = {} # sfx_key -> AudioStreamWAV
 static var audio_summary: Dictionary = {}
 static var shader_count: int = 0
 static var total_inventory_atlas_elements: int = 0
+static var ui_font: FontFile = null
+static var ui_theme: Theme = null
 
 
 static func ensure_loaded() -> void:
 	if _loaded:
 		return
 	_loaded = true
+
+	if FileAccess.file_exists("res://data/dst_ui_font_kr.txt"):
+		var f_b64: String = FileAccess.get_file_as_string("res://data/dst_ui_font_kr.txt").strip_edges()
+		if not f_b64.is_empty():
+			var ff: FontFile = FontFile.new()
+			ff.data = Marshalls.base64_to_raw(f_b64)
+			ff.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+			ui_font = ff
+			ui_theme = Theme.new()
+			ui_theme.default_font = ui_font
+			ui_theme.default_font_size = 13
 
 	var tex_doc: Variant = _load_json("res://data/dst_textures_extracted.txt")
 	if tex_doc is Dictionary:
@@ -105,3 +118,13 @@ static func get_portrait_texture(char_id: String) -> Texture2D:
 static func get_sfx(key: String) -> AudioStreamWAV:
 	ensure_loaded()
 	return sfx_streams.get(key, null)
+
+
+static func get_ui_font() -> Font:
+	ensure_loaded()
+	return ui_font if ui_font != null else ThemeDB.fallback_font
+
+
+static func get_ui_theme() -> Theme:
+	ensure_loaded()
+	return ui_theme
