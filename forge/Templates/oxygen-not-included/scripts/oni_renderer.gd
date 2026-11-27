@@ -1,41 +1,79 @@
 extends Node2D
 class_name OniRenderer
 
-# 원작 ONI 6-레이어 렌더링 파이프라인 1:1 복원:
-#   Layer 0 (self): 바이옴 천연 배경벽 + 수중 커스틱/파동 액체
-#   Layer 1 (_gas_sprite, 온도모드 시 z=3): 48x32 GPU 바이리니어 기체 볼륨 구름 (1셀 엣지 팽창 -> 벽면 번짐 0%)
-#   Layer 2 (_terrain_fg_node): 4x4 월드-연속 심리스 암반 + 유기적 동굴 잉크 크러스트/AO + Klei 16상태 오토타일 바닥
-#   Layer 4 (_fg_node): 접촉 그림자 + 원작 KAnim 건물/로켓/간헐천/생물/대원 + 실시간 FX 파티클
-#   Layer 6 (_light_sprite): 48x32 GPU 실시간 2D 라이트맵 합성 셰이더 (oni_light_compositor.gdshader, blend_mul)
-#   Layer 7 (_conduit_fg_node): 상단 발광 블룸 + 배관(P) 발광 배관·전선·패킷 + 채굴/건설/선택 UI
+# 원작 ONI 10-레이어 GPU 이펙트 셰이더 렌더링 파이프라인 1:1 복원:
+#   Layer -1 (_sky_sprite): oni_space_sky.gdshader (Klei/Stars 3층 패럴랙스 + Klei/NorthernLights 오로라)
+#   Layer  0 (self): 바이옴 천연 배경벽
+#   Layer  1 (_gas_sprite, 온도모드 시 z=3): oni_gas_volume.gdshader (Klei/GasTest gasSteam01+skullgas + GridCompositor)
+#   Layer  1 (_liquid_sprite): oni_water_surface.gdshader (Klei/Liquid Water 89상수·커스틱·2층 기포·노멀굴절·마그마)
+#   Layer  2 (_terrain_fg_node + _tile_sheen_sprite): 심리스 암반·오토타일 + oni_tile_surface.gdshader (금속/유리 광택)
+#   Layer  3 (_biome_fx_sprite): oni_biome_fx.gdshader (3층 방사선안개·비등기포·3층 불씨·3층 서리)
+#   Layer  4 (_fg_node): 접촉 그림자 + 원작 KAnim 건물/로켓/간헐천/생물/대원
+#   Layer  5 (_fx_add_node): oni_bloomed_particles.gdshader (2x 가산 블룸 파티클·light_cone·smoke_trail·sparkle)
+#   Layer  6 (_light_sprite): oni_light_compositor.gdshader (동적 라이트맵 + FogOfWar, blend_mul)
+#   Layer  7 (_bloom_sprite): oni_bloom_lights.gdshader (5탭 가우시안 블룸 + luma^3 3층 동굴 먼지 + lightrays, blend_add)
+#   Layer  8 (_overlay_fx_sprite): oni_overlay_fx.gdshader (Klei/Stipple 세균 + ScannerNetwork 해칭 + 방사선 파동)
+#   Layer  9 (_conduit_fg_node): 선명한 배관(P)·전력(E)·자동화(L)·방(M)·채굴/건설/선택/상태 배지 UI
 
 var world: OniWorld
-var overlay_mode := "normal" # normal, gas, temp, pipe
+var overlay_mode := "normal" # normal, gas, temp, pipe, power, room, germ, logic, decor, rad
 var hover_cell := Vector2i(-1, -1)
 var selected_cell := Vector2i(-1, -1)
 var drag_active := false
 var drag_start := Vector2i.ZERO
 var drag_end := Vector2i.ZERO
 var active_tool := "select"
+var camera_world_pos := Vector2(768.0, 496.0)
 
 var _anim_time := 0.0
 var _gpu_accum := 0.0
 var _fx_particles: Array[Dictionary] = []
 
+var _sky_tex: ImageTexture
+var _sky_mat: ShaderMaterial
+var _sky_sprite: Sprite2D
+
 var _gas_img: Image
 var _gas_tex: ImageTexture
+var _gas_danger_img: Image
+var _gas_danger_tex: ImageTexture
 var _gas_mat: ShaderMaterial
 var _gas_sprite: Sprite2D
+
+var _liquid_img: Image
+var _liquid_tex: ImageTexture
+var _liquid_meta_img: Image
+var _liquid_meta_tex: ImageTexture
+var _liquid_mat: ShaderMaterial
+var _liquid_sprite: Sprite2D
+
+var _tile_sheen_img: Image
+var _tile_sheen_tex: ImageTexture
+var _tile_sheen_mat: ShaderMaterial
+var _tile_sheen_sprite: Sprite2D
 
 var _biome_fx_img: Image
 var _biome_fx_tex: ImageTexture
 var _biome_fx_mat: ShaderMaterial
 var _biome_fx_sprite: Sprite2D
 
+var _fx_add_mat: ShaderMaterial
+var _fx_add_node: Node2D
+
 var _light_img: Image
 var _light_tex: ImageTexture
 var _light_mat: ShaderMaterial
 var _light_sprite: Sprite2D
+
+var _bloom_img: Image
+var _bloom_tex: ImageTexture
+var _bloom_mat: ShaderMaterial
+var _bloom_sprite: Sprite2D
+
+var _overlay_fx_img: Image
+var _overlay_fx_tex: ImageTexture
+var _overlay_fx_mat: ShaderMaterial
+var _overlay_fx_sprite: Sprite2D
 
 var _terrain_fg_node: Node2D
 var _fg_node: Node2D
@@ -43,15 +81,61 @@ var _conduit_fg_node: Node2D
 var _cavity_dist: PackedByteArray = PackedByteArray()
 
 func _ready() -> void:
+	OniMedia.ensure_loaded()
 	_setup_render_layers()
+
+func _load_shader_mat(path: String) -> ShaderMaterial:
+	if ResourceLoader.exists(path):
+		var sh: Variant = load(path)
+		if sh is Shader:
+			var sm := ShaderMaterial.new()
+			sm.shader = sh
+			return sm
+	return null
+
+func get_active_shader_materials() -> Dictionary:
+	return {
+		"space_sky": _sky_mat,
+		"gas_volume": _gas_mat,
+		"water_surface": _liquid_mat,
+		"tile_surface": _tile_sheen_mat,
+		"biome_fx": _biome_fx_mat,
+		"bloomed_particles": _fx_add_mat,
+		"light_compositor": _light_mat,
+		"bloom_lights": _bloom_mat,
+		"overlay_fx": _overlay_fx_mat,
+	}
 
 func _setup_render_layers() -> void:
 	var ts_f := float(OniWorld.TILE_SIZE)
+	var total_w := float(OniWorld.WIDTH) * ts_f
 
-	# Layer 1: GPU 바이리니어 기체 볼륨 / 열화상 셰이더 (고체 암반 뒤 z=1, 온도 오버레이 시 z=3 승격)
+	# Layer -1: Klei/Stars + Klei/NorthernLights 심우주 하늘 & 오로라 커튼 (우주 상공 + 상위 4행)
+	var sky_img := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+	sky_img.fill(Color.WHITE)
+	_sky_tex = ImageTexture.create_from_image(sky_img)
+	_sky_sprite = Sprite2D.new()
+	_sky_sprite.centered = false
+	_sky_sprite.position = Vector2(-480.0, -520.0)
+	_sky_sprite.scale = Vector2(total_w + 960.0, 520.0 + ts_f * 4.5)
+	_sky_sprite.texture = _sky_tex
+	_sky_sprite.z_index = -1
+	_sky_mat = _load_shader_mat("res://shaders/oni_space_sky.gdshader")
+	if _sky_mat != null:
+		_sky_mat.set_shader_parameter("stars_night_tex", OniMedia.get_shader_texture("stars_night"))
+		_sky_mat.set_shader_parameter("stars_travel_tex", OniMedia.get_shader_texture("stars_travel"))
+		_sky_mat.set_shader_parameter("aurora_0_tex", OniMedia.get_shader_texture("aurora_0"))
+		_sky_mat.set_shader_parameter("aurora_1_tex", OniMedia.get_shader_texture("aurora_1"))
+		_sky_sprite.material = _sky_mat
+	add_child(_sky_sprite)
+
+	# Layer 1a: Klei/GasTest + Flow + GridCompositor GPU 기체 볼륨 / 열화상 셰이더
 	_gas_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
 	_gas_img.fill(Color(0.0, 0.0, 0.0, 0.0))
 	_gas_tex = ImageTexture.create_from_image(_gas_img)
+	_gas_danger_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_gas_danger_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_gas_danger_tex = ImageTexture.create_from_image(_gas_danger_img)
 	_gas_sprite = Sprite2D.new()
 	_gas_sprite.centered = false
 	_gas_sprite.position = Vector2.ZERO
@@ -60,21 +144,62 @@ func _setup_render_layers() -> void:
 	_gas_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_gas_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
 	_gas_sprite.z_index = 1
-	if ResourceLoader.exists("res://shaders/oni_gas_volume.gdshader"):
-		var gsh: Variant = load("res://shaders/oni_gas_volume.gdshader")
-		if gsh is Shader:
-			_gas_mat = ShaderMaterial.new()
-			_gas_mat.shader = gsh
-			_gas_sprite.material = _gas_mat
+	_gas_mat = _load_shader_mat("res://shaders/oni_gas_volume.gdshader")
+	if _gas_mat != null:
+		_gas_mat.set_shader_parameter("gas_detail_tex", OniMedia.get_shader_texture("gas_detail"))
+		_gas_mat.set_shader_parameter("bad_gas_tex", OniMedia.get_shader_texture("bad_gas"))
+		_gas_mat.set_shader_parameter("danger_tex", _gas_danger_tex)
+		_gas_sprite.material = _gas_mat
 	add_child(_gas_sprite)
 
-	# Layer 2: 고체 심리스 암반 + 동굴 잉크 크러스트·AO + Klei 16상태 오토타일 바닥 (기체 구름을 암반 경계로 완벽 마스킹)
+	# Layer 1b: Klei/Liquid + Bubbles GPU 다중 액체 볼륨 (암반 경계 뒤 z=1 -> 암반 잉크 외곽선과 완벽 결합)
+	_liquid_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_liquid_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_liquid_tex = ImageTexture.create_from_image(_liquid_img)
+	_liquid_meta_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_liquid_meta_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_liquid_meta_tex = ImageTexture.create_from_image(_liquid_meta_img)
+	_liquid_sprite = Sprite2D.new()
+	_liquid_sprite.centered = false
+	_liquid_sprite.position = Vector2.ZERO
+	_liquid_sprite.scale = Vector2(ts_f, ts_f)
+	_liquid_sprite.texture = _liquid_tex
+	_liquid_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_liquid_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_liquid_sprite.z_index = 1
+	_liquid_mat = _load_shader_mat("res://shaders/oni_water_surface.gdshader")
+	if _liquid_mat != null:
+		_liquid_mat.set_shader_parameter("liquid_meta_tex", _liquid_meta_tex)
+		_liquid_mat.set_shader_parameter("liquid_bubbles_tex", OniMedia.get_shader_texture("liquid_bubbles"))
+		_liquid_mat.set_shader_parameter("normal_noise_tex", OniMedia.get_shader_texture("normal_noise"))
+		_liquid_sprite.material = _liquid_mat
+	add_child(_liquid_sprite)
+
+	# Layer 2a: 고체 심리스 암반 + 동굴 잉크 크러스트·AO + Klei 16상태 오토타일 바닥
 	_terrain_fg_node = Node2D.new()
 	_terrain_fg_node.z_index = 2
 	_terrain_fg_node.draw.connect(_draw_terrain_foreground)
 	add_child(_terrain_fg_node)
 
-	# Layer 3: GPU Klei/Liquid 커스틱·끓는 기포 + _FrostTex 결빙 광채 + _EmberTex 열기 아지랑이 (48x32 필드)
+	# Layer 2b: Klei/BatchedAnimationShine 금속 광석·금속/유리 타일 광택 & 초고온 발광 림 (blend_add)
+	_tile_sheen_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_tile_sheen_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_tile_sheen_tex = ImageTexture.create_from_image(_tile_sheen_img)
+	_tile_sheen_sprite = Sprite2D.new()
+	_tile_sheen_sprite.centered = false
+	_tile_sheen_sprite.position = Vector2.ZERO
+	_tile_sheen_sprite.scale = Vector2(ts_f, ts_f)
+	_tile_sheen_sprite.texture = _tile_sheen_tex
+	_tile_sheen_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_tile_sheen_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_tile_sheen_sprite.z_index = 2
+	_tile_sheen_mat = _load_shader_mat("res://shaders/oni_tile_surface.gdshader")
+	if _tile_sheen_mat != null:
+		_tile_sheen_mat.set_shader_parameter("normal_noise_tex", OniMedia.get_shader_texture("normal_noise"))
+		_tile_sheen_sprite.material = _tile_sheen_mat
+	add_child(_tile_sheen_sprite)
+
+	# Layer 3: Klei/PostFX/LightBufferCompositor 3층 방사선안개 + 비등기포 + 3층 불씨 + 3층 서리
 	_biome_fx_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
 	_biome_fx_img.fill(Color(0.0, 0.0, 0.0, 0.0))
 	_biome_fx_tex = ImageTexture.create_from_image(_biome_fx_img)
@@ -86,21 +211,30 @@ func _setup_render_layers() -> void:
 	_biome_fx_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_biome_fx_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
 	_biome_fx_sprite.z_index = 3
-	if ResourceLoader.exists("res://shaders/oni_biome_fx.gdshader"):
-		var bsh: Variant = load("res://shaders/oni_biome_fx.gdshader")
-		if bsh is Shader:
-			_biome_fx_mat = ShaderMaterial.new()
-			_biome_fx_mat.shader = bsh
-			_biome_fx_sprite.material = _biome_fx_mat
+	_biome_fx_mat = _load_shader_mat("res://shaders/oni_biome_fx.gdshader")
+	if _biome_fx_mat != null:
+		_biome_fx_mat.set_shader_parameter("bubbles_tex", OniMedia.get_shader_texture("liquid_bubbles"))
+		_biome_fx_mat.set_shader_parameter("gas_detail_tex", OniMedia.get_shader_texture("gas_detail"))
+		_biome_fx_mat.set_shader_parameter("normal_noise_tex", OniMedia.get_shader_texture("normal_noise"))
+		_biome_fx_sprite.material = _biome_fx_mat
 	add_child(_biome_fx_sprite)
 
-	# Layer 4: 전경 오브젝트 (건물·생물·대원·파티클)
+	# Layer 4: 전경 오브젝트 (건물·생물·대원·비발광 파티클)
 	_fg_node = Node2D.new()
 	_fg_node.z_index = 4
 	_fg_node.draw.connect(_draw_foreground)
 	add_child(_fg_node)
 
-	# Layer 6: GPU 실시간 2D 라이트맵 합성 (blend_mul, Sprite2D TEXTURE 네이티브 바인딩)
+	# Layer 5: Klei/BloomedParticleShader 가산 이펙트 (light_cone, sparkle_strip, smoke_trail, falling_water, bubbles)
+	_fx_add_node = Node2D.new()
+	_fx_add_node.z_index = 5
+	_fx_add_mat = _load_shader_mat("res://shaders/oni_bloomed_particles.gdshader")
+	if _fx_add_mat != null:
+		_fx_add_node.material = _fx_add_mat
+	_fx_add_node.draw.connect(_draw_fx_add)
+	add_child(_fx_add_node)
+
+	# Layer 6: GPU 실시간 2D 라이트맵 + FogOfWar 합성 (blend_mul)
 	_light_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
 	_light_img.fill(Color(1, 1, 1, 1))
 	_light_tex = ImageTexture.create_from_image(_light_img)
@@ -112,17 +246,52 @@ func _setup_render_layers() -> void:
 	_light_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_light_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
 	_light_sprite.z_index = 6
-	if ResourceLoader.exists("res://shaders/oni_light_compositor.gdshader"):
-		var lsh: Variant = load("res://shaders/oni_light_compositor.gdshader")
-		if lsh is Shader:
-			_light_mat = ShaderMaterial.new()
-			_light_mat.shader = lsh
-			_light_sprite.material = _light_mat
+	_light_mat = _load_shader_mat("res://shaders/oni_light_compositor.gdshader")
+	if _light_mat != null:
+		_light_sprite.material = _light_mat
 	add_child(_light_sprite)
 
-	# Layer 7: 상단 발광 블룸 + 배관(P) 오버레이 + 채굴/건설/선택 UI
+	# Layer 7: Klei/PostFX/Blur 5탭 가우시안 블룸 + luma^3 3층 동굴 먼지 + lightrays (blend_add)
+	_bloom_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_bloom_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_bloom_tex = ImageTexture.create_from_image(_bloom_img)
+	_bloom_sprite = Sprite2D.new()
+	_bloom_sprite.centered = false
+	_bloom_sprite.position = Vector2.ZERO
+	_bloom_sprite.scale = Vector2(ts_f, ts_f)
+	_bloom_sprite.texture = _bloom_tex
+	_bloom_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_bloom_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_bloom_sprite.z_index = 7
+	_bloom_mat = _load_shader_mat("res://shaders/oni_bloom_lights.gdshader")
+	if _bloom_mat != null:
+		_bloom_mat.set_shader_parameter("light_buf_tex", _light_tex)
+		_bloom_mat.set_shader_parameter("light_rays_tex", OniMedia.get_shader_texture("light_rays"))
+		_bloom_sprite.material = _bloom_mat
+	add_child(_bloom_sprite)
+
+	# Layer 8: Klei/Stipple(세균) + ScannerNetwork/SkyVisibility(해칭) + 방사선 체렌코프 GPU 오버레이
+	_overlay_fx_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_overlay_fx_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_overlay_fx_tex = ImageTexture.create_from_image(_overlay_fx_img)
+	_overlay_fx_sprite = Sprite2D.new()
+	_overlay_fx_sprite.centered = false
+	_overlay_fx_sprite.position = Vector2.ZERO
+	_overlay_fx_sprite.scale = Vector2(ts_f, ts_f)
+	_overlay_fx_sprite.texture = _overlay_fx_tex
+	_overlay_fx_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_overlay_fx_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_overlay_fx_sprite.z_index = 8
+	_overlay_fx_mat = _load_shader_mat("res://shaders/oni_overlay_fx.gdshader")
+	if _overlay_fx_mat != null:
+		_overlay_fx_mat.set_shader_parameter("stipple_tex", OniMedia.get_shader_texture("bad_gas"))
+		_overlay_fx_mat.set_shader_parameter("detail_tex", OniMedia.get_shader_texture("gas_detail"))
+		_overlay_fx_sprite.material = _overlay_fx_mat
+	add_child(_overlay_fx_sprite)
+
+	# Layer 9: 배관(P)·전력(E)·자동화(L)·방(M) 오버레이 + 채굴/건설/선택/상태 배지 UI
 	_conduit_fg_node = Node2D.new()
-	_conduit_fg_node.z_index = 7
+	_conduit_fg_node.z_index = 9
 	_conduit_fg_node.draw.connect(_draw_overlay_front)
 	add_child(_conduit_fg_node)
 
@@ -132,6 +301,8 @@ func request_redraw() -> void:
 		_terrain_fg_node.queue_redraw()
 	if _fg_node != null:
 		_fg_node.queue_redraw()
+	if _fx_add_node != null:
+		_fx_add_node.queue_redraw()
 	if _conduit_fg_node != null:
 		_conduit_fg_node.queue_redraw()
 
@@ -142,6 +313,19 @@ func tick_fx(delta: float) -> void:
 		_gpu_accum = 0.0
 		_update_gpu_textures()
 
+	var is_normal := overlay_mode == "normal"
+	var solar_f := world.get_solar_factor() if world != null else 0.8
+	var tod := fmod(world.sim_time, OniElements.CYCLE_SECONDS) / OniElements.CYCLE_SECONDS if world != null else 0.35
+	var night_f := 1.0 if (world != null and world.is_night()) else clampf(1.0 - solar_f, 0.0, 1.0) * 0.45
+	var rocket_tr := 1.0 if (world != null and world.rocket_state in ["LAUNCHING", "IN_SPACE", "LANDING"]) else 0.0
+
+	if _sky_mat != null:
+		_sky_mat.set_shader_parameter("time_sec", _anim_time)
+		_sky_mat.set_shader_parameter("time_of_day", tod)
+		_sky_mat.set_shader_parameter("solar_factor", solar_f)
+		_sky_mat.set_shader_parameter("rocket_travel", rocket_tr)
+		_sky_mat.set_shader_parameter("camera_world_pos", camera_world_pos)
+
 	if _gas_mat != null:
 		_gas_mat.set_shader_parameter("time_sec", _anim_time)
 		var m := 0
@@ -149,18 +333,46 @@ func tick_fx(delta: float) -> void:
 			m = 1
 		elif overlay_mode == "temp":
 			m = 2
-		elif overlay_mode in ["pipe", "room", "germ", "logic", "decor", "power"]:
+		elif overlay_mode in ["pipe", "room", "germ", "logic", "decor", "power", "rad"]:
 			m = 3
 		_gas_mat.set_shader_parameter("mode", m)
+		var cpos := Vector2(float(hover_cell.x) + 0.5, float(hover_cell.y) + 0.5) if (world != null and world.in_bounds(hover_cell.x, hover_cell.y)) else Vector2(24.0, 16.0)
+		_gas_mat.set_shader_parameter("cursor_cell", cpos)
 	if _gas_sprite != null:
 		# 온도 오버레이는 암반 위(z=3), 나머지 모드는 암반 뒤(z=1)에 배치해 동굴 벽면 밖 번짐을 0%로 차단
 		_gas_sprite.z_index = 3 if overlay_mode == "temp" else 1
 
+	if _liquid_mat != null:
+		_liquid_mat.set_shader_parameter("time_sec", _anim_time)
+		var la := 0.38 if overlay_mode == "pipe" else (0.55 if overlay_mode in ["gas", "germ", "rad", "power", "logic", "room", "decor"] else 1.0)
+		_liquid_mat.set_shader_parameter("overlay_alpha", la)
+
+	if _tile_sheen_mat != null:
+		_tile_sheen_mat.set_shader_parameter("time_sec", _anim_time)
+		_tile_sheen_mat.set_shader_parameter("camera_world_pos", camera_world_pos)
+		_tile_sheen_mat.set_shader_parameter("fx_opacity", 1.0 if is_normal else 0.15)
+
 	if _light_mat != null:
-		_light_mat.set_shader_parameter("overlay_bypass", 0.0 if overlay_mode == "normal" else 0.88)
+		_light_mat.set_shader_parameter("overlay_bypass", 0.0 if is_normal else 0.88)
+		_light_mat.set_shader_parameter("night_factor", night_f)
+
 	if _biome_fx_mat != null:
 		_biome_fx_mat.set_shader_parameter("time_sec", _anim_time)
-		_biome_fx_mat.set_shader_parameter("fx_opacity", 1.0 if overlay_mode == "normal" else 0.12)
+		_biome_fx_mat.set_shader_parameter("camera_world_pos", camera_world_pos)
+		_biome_fx_mat.set_shader_parameter("fx_opacity", 1.0 if is_normal else (0.45 if overlay_mode == "rad" else 0.12))
+
+	if _bloom_mat != null:
+		_bloom_mat.set_shader_parameter("time_sec", _anim_time)
+		_bloom_mat.set_shader_parameter("overlay_fade", 1.0 if is_normal else 0.15)
+
+	if _overlay_fx_mat != null:
+		_overlay_fx_mat.set_shader_parameter("time_sec", _anim_time)
+		var okind := 0
+		if overlay_mode == "germ":
+			okind = 1
+		elif overlay_mode == "rad":
+			okind = 2
+		_overlay_fx_mat.set_shader_parameter("overlay_kind", okind)
 
 	var alive: Array[Dictionary] = []
 	for p: Dictionary in _fx_particles:
@@ -205,16 +417,35 @@ func tick_fx(delta: float) -> void:
 							"spark",
 							Color(1.0, 0.38, 0.14, 0.95)
 						)
-				elif world.machine_running[i] == 1 and world.building[i] in ["diffuser", "electrolyzer", "geyser_steam", "geyser_hydrogen"]:
+				elif world.machine_running[i] == 1 and world.building[i] in ["diffuser", "electrolyzer", "geyser_steam", "geyser_hydrogen", "geyser_water", "aetn"]:
 					if randf() < 0.35:
-						var bcol := Color(0.92, 0.58, 0.98, 0.85) if world.building[i] == "geyser_hydrogen" else (Color(0.90, 0.94, 0.98, 0.85) if world.building[i] == "geyser_steam" else Color(0.55, 0.94, 1.0, 0.85))
-						spawn_fx(
-							Vector2((float(x) + 0.5) * ts + randf_range(-8, 8), (float(y) + 0.2) * ts),
-							Vector2(randf_range(-8, 8), randf_range(-28, -14)),
-							0.95,
-							"bubble",
-							bcol
-						)
+						var bid := world.building[i]
+						if bid == "geyser_water" or bid == "aetn":
+							spawn_fx(
+								Vector2((float(x) + 0.5) * ts + randf_range(-8, 8), (float(y) + 0.5) * ts),
+								Vector2(randf_range(-8, 8), randf_range(12, 28)),
+								0.85,
+								"drip",
+								Color(0.45, 0.88, 1.0, 0.88)
+							)
+						else:
+							var bcol := Color(0.92, 0.58, 0.98, 0.85) if bid == "geyser_hydrogen" else (Color(0.90, 0.94, 0.98, 0.85) if bid == "geyser_steam" else Color(0.55, 0.94, 1.0, 0.85))
+							spawn_fx(
+								Vector2((float(x) + 0.5) * ts + randf_range(-8, 8), (float(y) + 0.2) * ts),
+								Vector2(randf_range(-8, 8), randf_range(-28, -14)),
+								0.95,
+								"bubble",
+								bcol
+							)
+	# 로켓 분사 배기 연기 & 낙하 운석 스파크 파티클
+	if world.rocket_state in ["LAUNCHING", "LANDING"] and randf() < delta * 24.0:
+		var rx := 23.5 * ts + randf_range(-10, 10)
+		var ry := 4.0 * ts + world.rocket_y_offset + 12.0
+		spawn_fx(Vector2(rx, ry), Vector2(randf_range(-26, 26), randf_range(42, 85)), 0.72, "smoke", Color(1.0, 0.62, 0.20, 0.90))
+	for m: Dictionary in world.meteors:
+		if randf() < delta * 18.0:
+			var mp: Vector2 = m["pos"]
+			spawn_fx(Vector2(mp.x * ts, mp.y * ts), Vector2(randf_range(-22, 22), randf_range(-26, -6)), 0.48, "spark", Color(1.0, 0.76, 0.26, 0.95))
 
 func spawn_fx(pos: Vector2, vel: Vector2, life: float, kind: String, col: Color) -> void:
 	if _fx_particles.size() > 90:
@@ -298,20 +529,89 @@ func _update_gpu_textures() -> void:
 				elif b == "geyser_steam" or b == "geyser_water" or b == "geyser_hydrogen":
 					lights.append({"pos": Vector2(x + 0.5, y + 0.5), "radius": 5.0, "color": Color(0.26, 0.22, 0.30)})
 
-	# 2) 기체/온도 GPU 텍스처 + 라이트맵 GPU 텍스처 픽셀 채우기
+	# 2) 48x32 GPU 필드 텍스처 전체 갱신 (기체+불쾌기체, 액체+메타, 금속광택, 바이옴FX, 라이트+FoW, 5탭 블룸, 오버레이FX)
+	var sky_vis_center := Vector2i(-1, -1)
+	if overlay_mode == "normal":
+		if world.in_bounds(selected_cell.x, selected_cell.y) and world.building[world.idx(selected_cell.x, selected_cell.y)] in ["space_scanner", "telescope", "solar_panel"]:
+			sky_vis_center = selected_cell
+		elif active_tool in ["space_scanner", "telescope", "solar_panel"] and world.in_bounds(hover_cell.x, hover_cell.y):
+			sky_vis_center = hover_cell
+
+	var sky_occ_row: Array[int] = []
+	if sky_vis_center.x >= 0:
+		sky_occ_row.resize(w)
+		sky_occ_row.fill(-1)
+		var x0_s := maxi(1, sky_vis_center.x - 4)
+		var x1_s := mini(w - 2, sky_vis_center.x + 4)
+		for sx in range(x0_s, x1_s + 1):
+			var first_blk := -1
+			for sy in range(sky_vis_center.y - 1, -1, -1):
+				var ci := world.idx(sx, sy)
+				var b_s := world.building[ci]
+				if not world.solid_el[ci].is_empty() or b_s in ["tile", "insulated_tile", "farm_tile", "hydroponic_tile", "bunker_tile", "metal_tile"] or (b_s == "bunker_door" and world.bunker_closed):
+					first_blk = sy
+					break
+			sky_occ_row[sx] = first_blk
+
+	var bloom_accum := PackedFloat32Array()
+	bloom_accum.resize(total * 3)
+	bloom_accum.fill(0.0)
+	# 동적 에미터 블룸 누적 (인쇄기, 빛벌레, 운석, 로켓 분사)
+	var pod_pulse := 0.80 + 0.20 * sin(_anim_time * 2.4)
+	for py_b in [15, 16]:
+		for px_b in [23, 24]:
+			var bi := world.idx(px_b, py_b) * 3
+			bloom_accum[bi] += 0.34 * pod_pulse
+			bloom_accum[bi + 1] += 0.78 * pod_pulse
+			bloom_accum[bi + 2] += 1.00 * pod_pulse
+	for cr: Dictionary in world.critters:
+		if String(cr["id"]) == "critter_lightbug":
+			var cp: Vector2 = cr["pos"]
+			var cx_i := clampi(int(round(cp.x)), 0, w - 1)
+			var cy_i := clampi(int(round(cp.y)), 0, h - 1)
+			var lg := 0.82 + 0.18 * sin(_anim_time * 4.5)
+			var bi := world.idx(cx_i, cy_i) * 3
+			bloom_accum[bi] += 1.00 * lg
+			bloom_accum[bi + 1] += 0.90 * lg
+			bloom_accum[bi + 2] += 0.42 * lg
+	for m: Dictionary in world.meteors:
+		var mp: Vector2 = m["pos"]
+		var mx_i := clampi(int(mp.x), 0, w - 1)
+		var my_i := clampi(int(mp.y), 0, h - 1)
+		var bi := world.idx(mx_i, my_i) * 3
+		bloom_accum[bi] += 1.0
+		bloom_accum[bi + 1] += 0.56
+		bloom_accum[bi + 2] += 0.14
+	if world.rocket_state in ["LAUNCHING", "LANDING"]:
+		var ry_i := clampi(int(round(4.0 + world.rocket_y_offset / float(OniWorld.TILE_SIZE))), 0, h - 1)
+		var bi := world.idx(23, ry_i) * 3
+		bloom_accum[bi] += 1.0
+		bloom_accum[bi + 1] += 0.62
+		bloom_accum[bi + 2] += 0.18
+
 	for y in range(h):
 		for x in range(w):
 			var i := world.idx(x, y)
-			# 기체 / 온도 데이터 픽셀 (고체 경계 1셀 엣지 팽창 -> 바이리니어 보간 시 동굴 내부 벽면 끝까지 균일하게 채움)
+			var sol_el := world.solid_el[i]
+			var b_id := world.building[i]
+			var lm_v := world.liquid_mass[i]
+			var lel_v := world.liquid_el[i]
+			var tc_v := world.temp_c[i]
+			var is_sol_cell := world.is_solid_cell(x, y)
+
+			# 2a) 기체 + 불쾌 기체(skullgas) 1셀 팽창
 			if overlay_mode == "temp":
-				var tc := _temp_color(world.temp_c[i])
+				var tc := _temp_color(tc_v)
 				_gas_img.set_pixel(x, y, Color(tc.r, tc.g, tc.b, 0.85))
+				if _gas_danger_img != null:
+					_gas_danger_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
 			else:
-				if world.is_solid_cell(x, y) or world.liquid_mass[i] > 50.0:
+				if is_sol_cell or lm_v > 50.0:
 					var sum_r := 0.0
 					var sum_g := 0.0
 					var sum_b := 0.0
 					var sum_a := 0.0
+					var sum_d := 0.0
 					var cnt := 0
 					for d: Vector2i in dirs:
 						var nx: int = x + d.x
@@ -319,34 +619,97 @@ func _update_gpu_textures() -> void:
 						if world.in_bounds(nx, ny):
 							var ni := world.idx(nx, ny)
 							if not world.is_solid_cell(nx, ny) and world.liquid_mass[ni] <= 50.0 and world.gas_el[ni] != "Vacuum" and world.gas_mass[ni] >= 0.005:
-								var nec := OniElements.get_element_color(world.gas_el[ni])
+								var ngel := world.gas_el[ni]
+								var nec := OniElements.get_element_color(ngel)
 								sum_r += nec.r
 								sum_g += nec.g
 								sum_b += nec.b
 								sum_a += clampf(world.gas_mass[ni] / 1.65, 0.22, 1.0)
+								if ngel != "Oxygen":
+									sum_d += 1.0
 								cnt += 1
 					if cnt > 0:
 						var inv := 1.0 / float(cnt)
 						_gas_img.set_pixel(x, y, Color(sum_r * inv, sum_g * inv, sum_b * inv, sum_a * inv))
+						if _gas_danger_img != null:
+							_gas_danger_img.set_pixel(x, y, Color(sum_d * inv, 0.0, 0.0, 1.0))
 					else:
 						_gas_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+						if _gas_danger_img != null:
+							_gas_danger_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
 				else:
 					var gel := world.gas_el[i]
 					var gm := world.gas_mass[i]
 					if gel == "Vacuum" or gm < 0.005:
 						_gas_img.set_pixel(x, y, Color(0.04, 0.05, 0.08, 0.12 if overlay_mode == "gas" else 0.0))
+						if _gas_danger_img != null:
+							_gas_danger_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
 					else:
 						var ec := OniElements.get_element_color(gel)
 						var dens := clampf(gm / 1.65, 0.22, 1.0)
 						_gas_img.set_pixel(x, y, Color(ec.r, ec.g, ec.b, dens))
+						if _gas_danger_img != null:
+							var is_bad := 0.0 if gel == "Oxygen" else (0.55 if gel == "ContaminatedOxygen" else 1.0)
+							_gas_danger_img.set_pixel(x, y, Color(is_bad, 0.0, 0.0, 1.0))
 
-			# 라이트맵 픽셀: 동굴 깊이 기본 조도 + 야간 분위기 감쇠 + 포인트 라이트 가산
+			# 2b) Klei/Liquid GPU 다중 액체 텍스처 + 메타 텍스처
+			if _liquid_img != null and _liquid_meta_img != null:
+				if sol_el.is_empty() and lm_v > 5.0:
+					var lel := lel_v if not lel_v.is_empty() else "Water"
+					var h_ratio := clampf(lm_v / 1000.0, 0.18, 1.0)
+					var has_above := 1.0 if (world.in_bounds(x, y - 1) and world.liquid_mass[world.idx(x, y - 1)] > 160.0) else 0.0
+					var l_col := Color(0.16, 0.58, 0.88, h_ratio)
+					var l_kind := 0.0
+					var boil_p := 100.0
+					var frz_p := 0.0
+					if lel == "DirtyWater":
+						l_col = Color(0.46, 0.60, 0.18, h_ratio)
+						boil_p = 119.0
+						frz_p = -20.0
+					elif lel == "CrudeOil":
+						l_col = Color(0.14, 0.11, 0.16, h_ratio)
+						l_kind = 0.5
+						boil_p = 399.0
+						frz_p = -40.0
+					elif lel == "Petroleum":
+						l_col = Color(0.92, 0.62, 0.14, h_ratio)
+						l_kind = 0.5
+						boil_p = 538.0
+						frz_p = -57.0
+					elif lel == "Magma":
+						l_col = Color(0.98, 0.42, 0.07, h_ratio)
+						l_kind = 1.0
+						boil_p = 2356.0
+						frz_p = 1409.0
+					var boil_f := clampf((tc_v - (boil_p - 32.0)) / 32.0, 0.0, 1.0) if l_kind < 0.75 else 0.0
+					var frz_f := clampf(((frz_p + 10.0) - tc_v) / 14.0, 0.0, 1.0) if l_kind < 0.75 else 0.0
+					_liquid_img.set_pixel(x, y, l_col)
+					_liquid_meta_img.set_pixel(x, y, Color(boil_f, frz_f, l_kind, has_above))
+				else:
+					_liquid_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+					_liquid_meta_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+
+			# 2c) Klei/BatchedAnimationShine 고체 광석·금속타일·유리 광택 & 초고온 발광 림
+			if _tile_sheen_img != null:
+				var m_sh := 0.0
+				var h_gl := 0.0
+				var c_sp := 0.0
+				if sol_el in ["Cuprite", "GoldAmalgam", "IronOre", "Wolframite", "AluminumOre", "Lead", "Steel", "Niobium"] or b_id in ["metal_tile", "bunker_tile", "bunker_door"]:
+					m_sh = 1.0
+				if sol_el in ["Ice", "Snow", "PollutedIce", "Diamond"] or b_id in ["glass_tile", "solar_panel"]:
+					c_sp = 1.0
+				if (not sol_el.is_empty() or not b_id.is_empty()) and tc_v > 85.0:
+					h_gl = clampf((tc_v - 85.0) / 120.0, 0.0, 1.0)
+				_tile_sheen_img.set_pixel(x, y, Color(m_sh, h_gl, c_sp, 1.0))
+
+			# 2d) 라이트맵 + FogOfWar(alpha) + 동적 에미터 블룸 수집
 			var cd: int = _cavity_dist[i]
+			var is_open_space := world.is_space_cell(x, y) and cd == 0
 			var night_m := 0.84 if world.is_night() else 1.0
-			var base_l := (0.86 if world.is_space_cell(x, y) else (0.80 * night_m)) if cd == 0 else clampf(0.79 - float(cd - 1) * 0.088, 0.42, 0.79)
-			var lr := base_l * (0.92 if world.is_night() else 0.98)
-			var lg := base_l * (0.96 if world.is_night() else 1.00)
-			var lb := base_l * (1.10 if world.is_night() else 1.05)
+			var base_l := 1.0 if is_open_space else ((0.80 * night_m) if cd == 0 else clampf(0.79 - float(cd - 1) * 0.088, 0.42, 0.79))
+			var lr := 1.0 if is_open_space else base_l * (0.92 if world.is_night() else 0.98)
+			var lg := 1.0 if is_open_space else base_l * (0.96 if world.is_night() else 1.00)
+			var lb := 1.0 if is_open_space else base_l * (1.10 if world.is_night() else 1.05)
 			var cell_v := Vector2(float(x) + 0.5, float(y) + 0.5)
 			for lt: Dictionary in lights:
 				var lp: Vector2 = lt["pos"]
@@ -359,23 +722,99 @@ func _update_gpu_textures() -> void:
 					lr += lc.r * att
 					lg += lc.g * att
 					lb += lc.b * att
-			_light_img.set_pixel(x, y, Color(clampf(lr, 0.0, 1.0), clampf(lg, 0.0, 1.0), clampf(lb, 0.0, 1.0), 1.0))
+			var fow_a := 1.0 if cd <= 1 else clampf(1.0 - float(cd - 1) * 0.17, 0.28, 1.0)
+			_light_img.set_pixel(x, y, Color(clampf(lr, 0.0, 1.0), clampf(lg, 0.0, 1.0), clampf(lb, 0.0, 1.0), fow_a))
 
-			# Klei/Liquid + _FrostTex + _EmberTex 48x32 GPU 바이옴 FX 필드 갱신
+			# 2e) Klei/PostFX/Blur 5탭 가우시안 블룸용 에미터 맵
+			if _bloom_img != null:
+				var bi := i * 3
+				var er := bloom_accum[bi]
+				var eg := bloom_accum[bi + 1]
+				var eb := bloom_accum[bi + 2]
+				if lm_v > 40.0 and lel_v == "Magma":
+					er += 0.95
+					eg += 0.34
+					eb += 0.05
+				if world.machine_running[i] == 1:
+					if b_id == "ceiling_light":
+						er += 0.95
+						eg += 0.92
+						eb += 0.58
+					elif b_id in ["coal_gen", "electric_grill", "kiln", "metal_refinery", "petrol_gen"]:
+						er += 0.72
+						eg += 0.32
+						eb += 0.08
+					elif b_id in ["research_station", "super_computer", "diffuser", "electrolyzer", "aetn", "travel_tube_entrance"]:
+						er += 0.18
+						eg += 0.62
+						eb += 0.78
+					elif b_id in ["planetarium", "jukebot", "arcade_cabinet"]:
+						er += 0.62
+						eg += 0.32
+						eb += 0.92
+				if b_id == "wheezewort":
+					er += 0.16
+					eg += 0.56
+					eb += 0.42
+				elif (b_id == "logic_alarm" and (world.logic_alarm_active or world.meteor_shower_active)) or world.building_status[i] in ["OVERHEAT", "BROKEN"]:
+					var ap := 0.55 + 0.45 * sin(_anim_time * 9.0)
+					er += 0.95 * ap
+					eg += 0.18 * ap
+					eb += 0.12 * ap
+				_bloom_img.set_pixel(x, y, Color(clampf(er, 0.0, 1.0), clampf(eg, 0.0, 1.0), clampf(eb, 0.0, 1.0), 1.0))
+
+			# 2f) Klei/PostFX/LightBufferCompositor 3층 방사선안개(R) + 비등기포(G) + 3층 불씨(B) + 3층 서리(A)
 			if _biome_fx_img != null:
-				var lm_v := world.liquid_mass[i]
-				var lel_v := world.liquid_el[i]
-				var tc_v := world.temp_c[i]
-				var r_caustic := clampf(lm_v / 600.0, 0.0, 1.0) if (lm_v > 15.0 and lel_v != "Magma") else 0.0
+				var rv_f := world.rads[i]
+				var r_rad := clampf((rv_f - 25.0) / 220.0, 0.0, 0.95) if (rv_f > 25.0 and not world.is_space_cell(x, y)) else 0.0
 				var g_boil := clampf((tc_v - 68.0) / 40.0, 0.0, 1.0) if (lm_v > 15.0 and tc_v > 68.0) else 0.0
 				var b_ember := 1.0 if (lm_v > 15.0 and lel_v == "Magma") else (clampf((tc_v - 70.0) / 55.0, 0.0, 0.85) if tc_v > 70.0 else 0.0)
 				var a_frost := clampf((2.0 - tc_v) / 20.0, 0.0, 1.0) if (tc_v < 2.0 and not world.is_space_cell(x, y)) else 0.0
-				_biome_fx_img.set_pixel(x, y, Color(r_caustic, g_boil, b_ember, a_frost))
+				_biome_fx_img.set_pixel(x, y, Color(r_rad, g_boil, b_ember, a_frost))
+
+			# 2g) Klei/Stipple(세균) + ScannerNetwork/SkyVisibility + 방사선 체렌코프 GPU 오버레이 필드
+			if _overlay_fx_img != null:
+				if overlay_mode == "germ":
+					var gc := world.germ_count[i]
+					if gc >= 20.0:
+						var d_g := clampf(gc / 90000.0, 0.18, 1.0)
+						if world.germ_type[i] == "SlimeLung":
+							_overlay_fx_img.set_pixel(x, y, Color(0.0, d_g, 0.0, 1.0))
+						else:
+							_overlay_fx_img.set_pixel(x, y, Color(d_g, 0.0, 0.0, 1.0))
+					else:
+						_overlay_fx_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+				elif overlay_mode == "rad":
+					var rv := world.rads[i]
+					if rv >= 6.0:
+						_overlay_fx_img.set_pixel(x, y, Color(clampf(rv / 250.0, 0.12, 1.0), 0.0, 0.0, 1.0))
+					else:
+						_overlay_fx_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+				elif sky_vis_center.x >= 0 and abs(x - sky_vis_center.x) <= 4 and y < sky_vis_center.y:
+					var blk_y := sky_occ_row[x]
+					if blk_y < 0:
+						_overlay_fx_img.set_pixel(x, y, Color(1.0, 0.0, 0.0, 1.0))
+					else:
+						_overlay_fx_img.set_pixel(x, y, Color(0.0, 1.0, 0.0, 1.0))
+				else:
+					_overlay_fx_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
 
 	_gas_tex.update(_gas_img)
+	if _gas_danger_tex != null and _gas_danger_img != null:
+		_gas_danger_tex.update(_gas_danger_img)
+	if _liquid_tex != null and _liquid_img != null:
+		_liquid_tex.update(_liquid_img)
+	if _liquid_meta_tex != null and _liquid_meta_img != null:
+		_liquid_meta_tex.update(_liquid_meta_img)
+	if _tile_sheen_tex != null and _tile_sheen_img != null:
+		_tile_sheen_tex.update(_tile_sheen_img)
 	_light_tex.update(_light_img)
+	if _bloom_tex != null and _bloom_img != null:
+		_bloom_tex.update(_bloom_img)
 	if _biome_fx_tex != null and _biome_fx_img != null:
 		_biome_fx_tex.update(_biome_fx_img)
+	if _overlay_fx_tex != null and _overlay_fx_img != null:
+		_overlay_fx_tex.update(_overlay_fx_img)
 
 func _biome_backwall_element(x: int, y: int) -> String:
 	if Vector2(x - 7, y - 14).length() < 6.8:
@@ -395,53 +834,18 @@ func _draw() -> void:
 	var ts := OniWorld.TILE_SIZE
 	var total_w := OniWorld.WIDTH * ts
 	var total_h := OniWorld.HEIGHT * ts
-	# 행성 외곽 및 상단 개방 우주 하늘(y < 0) 심우주 별빛 + Klei/NorthernLights 오로라 커튼
-	draw_rect(Rect2(-480.0, -520.0, float(total_w) + 960.0, 524.0), Color(0.025, 0.035, 0.085, 1.0), true)
-	for ai in range(3):
-		var a_pts := PackedVector2Array()
-		var a_y0 := -165.0 + float(ai) * 48.0
-		var a_col := Color(0.16, 0.88, 0.68, 0.075) if ai == 0 else (Color(0.26, 0.68, 0.98, 0.065) if ai == 1 else Color(0.62, 0.36, 0.96, 0.055))
-		for seg in range(19):
-			var px_a := -120.0 + float(seg) * (float(total_w) + 240.0) / 18.0
-			var wave := sin(_anim_time * (0.45 + float(ai) * 0.16) + float(seg) * 0.55 + float(ai) * 1.9) * 26.0
-			a_pts.append(Vector2(px_a, a_y0 + wave))
-		for seg in range(18, -1, -1):
-			var px_a := -120.0 + float(seg) * (float(total_w) + 240.0) / 18.0
-			var wave := sin(_anim_time * (0.45 + float(ai) * 0.16) + float(seg) * 0.55 + float(ai) * 1.9) * 26.0
-			a_pts.append(Vector2(px_a, a_y0 + wave + 76.0))
-		draw_colored_polygon(a_pts, a_col)
-	for si in range(95):
-		var sh1 := absf(fmod(sin(float(si * 47 + 13)) * 43758.5453, 1.0))
-		var sh2 := absf(fmod(sin(float(si * 83 + 29)) * 24634.6345, 1.0))
-		var sx := -240.0 + sh1 * (float(total_w) + 480.0)
-		var sy := -440.0 + sh2 * 436.0
-		var tw := 0.42 + 0.58 * sin(_anim_time * (1.4 + float(si % 4) * 0.5) + float(si))
-		var sc := Color(0.86, 0.94, 1.0, tw) if (si % 3 != 0) else Color(1.0, 0.90, 0.72, tw * 0.85)
-		draw_circle(Vector2(sx, sy), 1.6 if (si % 5 == 0) else 1.0, sc)
-	draw_rect(Rect2(0, 0, total_w, total_h), Color(0.05, 0.06, 0.09, 1.0), true)
+	# 지하 구역 어두운 배경 (y < 4*ts 우주 상공은 Layer -1 oni_space_sky.gdshader가 직접 투과 렌더)
+	draw_rect(Rect2(0, 4 * ts, total_w, total_h - 4 * ts), Color(0.05, 0.06, 0.09, 1.0), true)
 
 	var dim_world := overlay_mode in ["gas", "pipe", "room", "germ", "logic", "decor", "power", "rad"]
 
-	# Layer 0: 우주 표면 별빛 배경(y<=3) + 열린 동굴의 바이옴 천연 배경벽 + 다중 액체(물·오염수·원유·마그마)
-	for y in range(OniWorld.HEIGHT):
+	# Layer 0: 열린 동굴의 바이옴 천연 배경벽 (우주 y<=3은 oni_space_sky.gdshader, 액체는 Layer 1b oni_water_surface.gdshader 전담)
+	for y in range(4, OniWorld.HEIGHT):
 		for x in range(OniWorld.WIDTH):
 			var i := world.idx(x, y)
 			if not world.solid_el[i].is_empty():
 				continue
 			var rect := Rect2(x * ts, y * ts, ts, ts)
-			if world.is_space_cell(x, y):
-				# 원작 Klei/Stars 스타일 심우주 진공 배경 + 반짝이는 다중 별빛
-				draw_rect(rect, Color(0.025, 0.035, 0.085, 1.0), true)
-				for sk in range(3):
-					var h1 := fmod(sin(float(x * 37 + y * 91 + sk * 53)) * 43758.5453, 1.0)
-					var h2 := fmod(sin(float(x * 73 + y * 19 + sk * 29)) * 24634.6345, 1.0)
-					var sx := rect.position.x + absf(h1) * float(ts - 4) + 2.0
-					var sy := rect.position.y + absf(h2) * float(ts - 4) + 2.0
-					var tw := 0.45 + 0.55 * sin(_anim_time * (1.8 + float(sk)) + float(x + y * 5 + sk * 7))
-					var sr := 1.4 if sk == 0 else 0.9
-					var sc := Color(0.86, 0.93, 1.0, tw) if sk != 2 else Color(1.0, 0.90, 0.72, tw * 0.85)
-					draw_circle(Vector2(sx, sy), sr, sc)
-				continue
 			var bw_el := _biome_backwall_element(x, y)
 			var bw_tex := OniMedia.get_element_texture(bw_el)
 			var bw_mod := Color(0.14, 0.16, 0.20, 1.0) if dim_world else Color(0.24, 0.28, 0.34, 1.0)
@@ -449,41 +853,6 @@ func _draw() -> void:
 				_draw_seamless_tile_on(self, bw_tex, rect, x, y, bw_mod)
 			else:
 				draw_rect(rect, Color(0.11, 0.14, 0.18, 1.0), true)
-
-			# 다중 액체 (Water / DirtyWater / CrudeOil / Magma) + 커스틱 리플 + 수면 파동
-			var lm := world.liquid_mass[i]
-			if lm > 5.0:
-				var lel := world.liquid_el[i] if not world.liquid_el[i].is_empty() else "Water"
-				var h_ratio := clampf(lm / 1000.0, 0.18, 1.0)
-				var lh := float(ts) * h_ratio
-				var top_y := float((y + 1) * ts) - lh
-				var has_liq_above := world.in_bounds(x, y - 1) and world.liquid_mass[world.idx(x, y - 1)] > 200.0
-				var alpha_m := 0.35 if overlay_mode == "pipe" else 0.88
-				var w_col := Color(0.08, 0.36, 0.66, alpha_m) if has_liq_above else Color(0.16, 0.56, 0.86, alpha_m)
-				var foam_c := Color(0.76, 0.96, 1.0, alpha_m)
-				var rip_c := Color(0.62, 0.92, 1.0, alpha_m * 0.24)
-				if lel == "DirtyWater":
-					w_col = Color(0.32, 0.40, 0.12, alpha_m) if has_liq_above else Color(0.46, 0.58, 0.18, alpha_m)
-					foam_c = Color(0.78, 0.88, 0.42, alpha_m)
-					rip_c = Color(0.72, 0.84, 0.36, alpha_m * 0.24)
-				elif lel == "CrudeOil":
-					w_col = Color(0.09, 0.08, 0.10, 0.94) if has_liq_above else Color(0.15, 0.12, 0.15, 0.92)
-					foam_c = Color(0.42, 0.34, 0.46, alpha_m)
-					rip_c = Color(0.38, 0.28, 0.42, alpha_m * 0.22)
-				elif lel == "Magma":
-					var mp := 0.85 + 0.15 * sin(_anim_time * 3.8 + float(x))
-					w_col = Color(0.95 * mp, 0.28, 0.05, 0.96) if has_liq_above else Color(1.0 * mp, 0.48, 0.08, 0.96)
-					foam_c = Color(1.0, 0.88, 0.36, 0.96)
-					rip_c = Color(1.0, 0.78, 0.25, 0.45)
-				draw_rect(Rect2(float(x * ts), top_y, float(ts), lh), w_col, true)
-				var cx_w := float(x * ts) + 5.0 + sin(_anim_time * 2.1 + float(x) * 1.7 + float(y) * 0.9) * 3.5
-				var cy_w := top_y + lh * 0.55
-				draw_line(Vector2(cx_w, cy_w), Vector2(cx_w + 13.0, cy_w - 2.0), rip_c, 1.8)
-				if not has_liq_above:
-					var w1 := sin(_anim_time * 3.2 + float(x) * 1.1) * 1.4
-					var w2 := sin(_anim_time * 3.2 + float(x + 1) * 1.1) * 1.4
-					draw_line(Vector2(float(x * ts), top_y + w1), Vector2(float((x + 1) * ts), top_y + w2), foam_c, 2.4)
-					draw_line(Vector2(float(x * ts), top_y + 3.0 + w1 * 0.5), Vector2(float((x + 1) * ts), top_y + 3.0 + w2 * 0.5), Color(foam_c.r, foam_c.g, foam_c.b, alpha_m * 0.45), 1.6)
 
 func _draw_terrain_foreground() -> void:
 	if world == null or _terrain_fg_node == null:
@@ -645,39 +1014,89 @@ func _draw_foreground() -> void:
 	for dupe in world.duplicants:
 		_draw_duplicant_on(_fg_node, dupe, ts)
 
-	# 실시간 FX 파티클
+	# 비발광 먼지 파티클 (발광 파티클·빛 원뿔·연기는 Layer 5 _fx_add_node가 Klei/BloomedParticleShader로 가산 렌더)
 	_draw_fx_particles_on(_fg_node)
+
+func _draw_fx_add() -> void:
+	if world == null or _fx_add_node == null:
+		return
+	var c := _fx_add_node
+	var ts := OniWorld.TILE_SIZE
+	var cone_tex := OniMedia.get_shader_texture("light_cone")
+	var spark_tex := OniMedia.get_shader_texture("sparkle_strip")
+	var smoke_tex := OniMedia.get_shader_texture("smoke_trail")
+	var drip_tex := OniMedia.get_shader_texture("falling_water")
+	var bub_tex := OniMedia.get_shader_texture("liquid_bubbles")
+
+	if overlay_mode == "normal":
+		# 1) Klei LightCone 원뿔 스포트라이트 (가동 천장 조명)
+		if cone_tex != null:
+			for y in range(1, OniWorld.HEIGHT - 1):
+				for x in range(1, OniWorld.WIDTH - 1):
+					var i := world.idx(x, y)
+					if world.building[i] == "ceiling_light" and world.machine_running[i] == 1:
+						var lcx := (float(x) + 0.5) * float(ts)
+						var lcy := (float(y) + 0.35) * float(ts)
+						c.draw_texture_rect(cone_tex, Rect2(lcx - 58.0, lcy, 116.0, 96.0), false, Color(1.0, 0.94, 0.62, 0.36))
+
+		# 2) Klei sparkle_strip (4프레임 애니메이션) — 인쇄기·빛벌레·플라네타륨 반짝임
+		if spark_tex != null:
+			var fw := float(spark_tex.get_width()) / 4.0
+			var fh := float(spark_tex.get_height())
+			var f_pod := int(floor(_anim_time * 5.0)) % 4
+			var pod_c := Vector2(24.0 * float(ts), 15.6 * float(ts))
+			c.draw_texture_rect_region(spark_tex, Rect2(pod_c.x - 16.0, pod_c.y - 16.0, 32.0, 32.0), Rect2(float(f_pod) * fw, 0.0, fw, fh), Color(0.45, 0.94, 1.0, 0.55))
+			for cr: Dictionary in world.critters:
+				if String(cr["id"]) == "critter_lightbug":
+					var cp: Vector2 = cr["pos"]
+					var lx := (cp.x + 0.5) * float(ts)
+					var ly := (cp.y + 0.5) * float(ts) - 5.0
+					var f_lb := int(floor(_anim_time * 7.0 + cp.x)) % 4
+					c.draw_texture_rect_region(spark_tex, Rect2(lx - 14.0, ly - 14.0, 28.0, 28.0), Rect2(float(f_lb) * fw, 0.0, fw, fh), Color(1.0, 0.92, 0.45, 0.62))
+
+		# 3) 로켓 분사 및 운석 플라즈마 smoke_trail 가산
+		if smoke_tex != null and world.rocket_state in ["LAUNCHING", "LANDING"]:
+			var rcx := 23.5 * float(ts)
+			var rcy := 4.2 * float(ts) + world.rocket_y_offset
+			var pulse := 0.85 + 0.15 * sin(_anim_time * 30.0)
+			c.draw_texture_rect(smoke_tex, Rect2(rcx - 42.0, rcy, 84.0, 44.0 * pulse), false, Color(1.0, 0.62, 0.18, 0.62))
+
+	# 4) 실시간 가산 이펙트 파티클 (스파크·버블·물방울·연기·버스트)
+	for p: Dictionary in _fx_particles:
+		var kind := String(p["kind"])
+		if kind == "dust":
+			continue
+		var pos: Vector2 = p["pos"]
+		var ratio := clampf(float(p["life"]) / maxf(0.01, float(p["max_life"])), 0.0, 1.0)
+		var col: Color = p["color"]
+		var pc := Color(col.r, col.g, col.b, col.a * ratio)
+		if kind == "spark" and spark_tex != null:
+			var fw := float(spark_tex.get_width()) / 4.0
+			var fh := float(spark_tex.get_height())
+			var fi := int(floor((1.0 - ratio) * 4.0)) % 4
+			var r := 6.0 + (1.0 - ratio) * 5.0
+			c.draw_texture_rect_region(spark_tex, Rect2(pos.x - r, pos.y - r, r * 2.0, r * 2.0), Rect2(float(fi) * fw, 0.0, fw, fh), pc)
+		elif kind == "smoke" and smoke_tex != null:
+			var rw := 18.0 + (1.0 - ratio) * 26.0
+			var rh := 10.0 + (1.0 - ratio) * 14.0
+			c.draw_texture_rect(smoke_tex, Rect2(pos.x - rw * 0.5, pos.y - rh * 0.5, rw, rh), false, Color(pc.r, pc.g, pc.b, pc.a * 0.72))
+		elif kind == "drip" and drip_tex != null:
+			var r := 5.5 + (1.0 - ratio) * 3.0
+			c.draw_texture_rect(drip_tex, Rect2(pos.x - r, pos.y - r, r * 2.0, r * 2.0), false, pc)
+		elif kind == "bubble" and bub_tex != null:
+			var r := 5.0 + (1.0 - ratio) * 5.5
+			c.draw_texture_rect(bub_tex, Rect2(pos.x - r, pos.y - r, r * 2.0, r * 2.0), false, Color(pc.r, pc.g, pc.b, pc.a * 0.85))
+		elif kind == "burst" and spark_tex != null:
+			var fw := float(spark_tex.get_width()) / 4.0
+			var fh := float(spark_tex.get_height())
+			var fi := int(floor((1.0 - ratio) * 4.0)) % 4
+			var r := 10.0 + (1.0 - ratio) * 14.0
+			c.draw_texture_rect_region(spark_tex, Rect2(pos.x - r, pos.y - r, r * 2.0, r * 2.0), Rect2(float(fi) * fw, 0.0, fw, fh), pc)
 
 func _draw_overlay_front() -> void:
 	if world == null or _conduit_fg_node == null:
 		return
 	var ts := OniWorld.TILE_SIZE
-
-	# 기본 모드: 라이트맵 위에서 인쇄기·빛벌레·천장조명 발광 블룸(Bloom)을 은은하게 가산 표현
-	if overlay_mode == "normal":
-		var pod_pulse := 0.80 + 0.20 * sin(_anim_time * 2.4)
-		var pod_center := Vector2(24.0 * float(ts), 15.8 * float(ts))
-		_conduit_fg_node.draw_circle(pod_center, 82.0, Color(0.36, 0.84, 1.0, 0.055 * pod_pulse))
-		_conduit_fg_node.draw_circle(pod_center, 44.0, Color(0.58, 0.94, 1.0, 0.095 * pod_pulse))
-		for cr: Dictionary in world.critters:
-			if String(cr["id"]) == "critter_lightbug":
-				var cp: Vector2 = cr["pos"]
-				var lx := cp.x * float(ts) + float(ts) * 0.5
-				var ly := cp.y * float(ts) + float(ts) * 0.5 - 4.0
-				var lglow := 0.78 + 0.22 * sin(_anim_time * 4.5)
-				_conduit_fg_node.draw_circle(Vector2(lx, ly), 54.0, Color(1.0, 0.92, 0.45, 0.08 * lglow))
-				_conduit_fg_node.draw_circle(Vector2(lx, ly), 24.0, Color(1.0, 0.97, 0.68, 0.14 * lglow))
-		for y in range(1, OniWorld.HEIGHT - 1):
-			for x in range(1, OniWorld.WIDTH - 1):
-				var i := world.idx(x, y)
-				if world.building[i] == "ceiling_light" and world.machine_running[i] == 1:
-					var lcx := (float(x) + 0.5) * float(ts)
-					var lcy := (float(y) + 0.4) * float(ts)
-					_conduit_fg_node.draw_colored_polygon(
-						PackedVector2Array([Vector2(lcx - 10, lcy), Vector2(lcx + 10, lcy), Vector2(lcx + 48, lcy + 88), Vector2(lcx - 48, lcy + 88)]),
-						Color(1.0, 0.96, 0.68, 0.075)
-					)
-					_conduit_fg_node.draw_circle(Vector2(lcx, lcy + 4), 16.0, Color(1.0, 0.97, 0.72, 0.16))
 
 	# 방(M) 오버레이: 구획된 원작 방(막사/식당/화장실/연구실/발전실) 색상 채움 + 중앙 배지
 	if overlay_mode == "room":
@@ -703,7 +1122,7 @@ func _draw_overlay_front() -> void:
 				_conduit_fg_node.draw_rect(Rect2(bx - bw * 0.5, by - 11.0, bw, 22.0), Color(bcol.r, bcol.g, bcol.b, 0.95), false, 1.5)
 				_conduit_fg_node.draw_string(rfont, Vector2(bx - bw * 0.5 + 6.0, by + 4.0), lbl, HORIZONTAL_ALIGNMENT_CENTER, int(bw - 12.0), 11, Color(0.98, 0.99, 1.0, 1.0))
 
-	# 세균(J) 오버레이: 식중독균(라임녹색) · 점액폐균(청록황색) 부유 포자 + 밀도 글로우
+	# 세균(J) 오버레이: GPU Klei/Stipple(Layer 8) 위에 선명한 부유 포자 핵만 보강
 	if overlay_mode == "germ":
 		for y in range(1, OniWorld.HEIGHT - 1):
 			for x in range(1, OniWorld.WIDTH - 1):
@@ -715,13 +1134,11 @@ func _draw_overlay_front() -> void:
 				var dens := clampf(gc / 90000.0, 0.20, 0.95)
 				var gcol := Color(0.76, 0.96, 0.22, dens) if gt == "SlimeLung" else Color(0.28, 0.94, 0.42, dens)
 				var rect := Rect2(x * ts, y * ts, ts, ts)
-				_conduit_fg_node.draw_rect(rect, Color(gcol.r, gcol.g, gcol.b, dens * 0.36), true)
-				for k in range(3):
+				for k in range(2):
 					var ang := _anim_time * (1.8 + float(k) * 0.5) + float(x * 7 + y * 13 + k * 5)
 					var gx := rect.position.x + 16.0 + cos(ang) * (6.0 + float(k) * 2.5)
 					var gy := rect.position.y + 16.0 + sin(ang * 1.2) * (6.0 + float(k) * 2.0)
-					_conduit_fg_node.draw_circle(Vector2(gx, gy), 2.5 + dens * 1.5, Color(gcol.r, gcol.g, gcol.b, 0.85))
-					_conduit_fg_node.draw_arc(Vector2(gx, gy), 4.0 + dens * 2.0, 0.0, TAU, 8, Color(gcol.r, gcol.g, gcol.b, 0.55), 1.0)
+					_conduit_fg_node.draw_circle(Vector2(gx, gy), 2.2 + dens * 1.4, Color(gcol.r, gcol.g, gcol.b, 0.85))
 
 	# 배관(P) 오버레이: 라이트맵 위에서 선명하게 전선·액체관·기체관·패킷 표시
 	if overlay_mode == "pipe":
@@ -848,20 +1265,8 @@ func _draw_overlay_front() -> void:
 					var k := clampf(-dv / 40.0, 0.16, 0.72)
 					_conduit_fg_node.draw_rect(rect, Color(0.96, 0.24, 0.28, k * 0.68), true)
 
-	# 방사선(X) 오버레이: 우주 태양 방사선 + 씨근풀·가상 플라네타륨 방사장 네온 그린/라임 히트맵
+	# 방사선(X) 오버레이: GPU 체렌코프 방사장(Layer 8) 위에 발원지 파동 링 + 안내 배지 표시
 	if overlay_mode == "rad":
-		for y in range(0, OniWorld.HEIGHT - 1):
-			for x in range(1, OniWorld.WIDTH - 1):
-				var rv := world.rads[world.idx(x, y)]
-				if rv < 6.0:
-					continue
-				var k := clampf(rv / 250.0, 0.14, 0.95)
-				var rcol := Color(0.32 + k * 0.50, 0.98, 0.22 + (1.0 - k) * 0.45, k * 0.56)
-				var rect := Rect2(x * ts, y * ts, ts, ts)
-				_conduit_fg_node.draw_rect(rect, rcol, true)
-				if rv > 80.0 and ((x + y) % 2 == 0):
-					var pulse := 0.55 + 0.45 * sin(_anim_time * 4.2 + float(x + y))
-					_conduit_fg_node.draw_circle(rect.get_center(), 3.2 * pulse, Color(0.75, 1.0, 0.35, 0.65 * k))
 		for y in range(1, OniWorld.HEIGHT - 1):
 			for x in range(1, OniWorld.WIDTH - 1):
 				var b := world.building[world.idx(x, y)]
@@ -1023,15 +1428,20 @@ func _draw_conduit_layers_on(c: Node2D, ts: int, bright: bool) -> void:
 						lcol = Color(0.98, 0.68, 0.18, 0.96)
 					elif lpel == "Magma":
 						lcol = Color(1.0, 0.42, 0.12, 0.98)
-					# Klei/ConduitBall 유동 패킷 애니메이션
+					# Klei/ConduitBall 원작 utilities_gas_ball 유동 패킷 스프라이트
 					var pflow := fmod(_anim_time * 1.15 + float(x + y) * 0.37, 1.0)
 					var foff := Vector2.ZERO
 					for d2: Vector2i in dirs:
 						if world.in_bounds(x + d2.x, y + d2.y) and world.has_liquid_pipe[world.idx(x + d2.x, y + d2.y)] == 1:
 							foff = Vector2(float(d2.x), float(d2.y)) * float(ts) * 0.42 * (pflow - 0.5)
 							break
-					c.draw_circle(Vector2(cx, cy) + offset + foff, 4.8, lcol)
-					c.draw_circle(Vector2(cx, cy) + offset + foff + Vector2(-1.2, -1.2), 1.6, Color(1.0, 1.0, 1.0, 0.65))
+					var ball_tex := OniMedia.get_shader_texture("conduit_ball")
+					var bp := Vector2(cx, cy) + offset + foff
+					if ball_tex != null:
+						c.draw_texture_rect_region(ball_tex, Rect2(bp.x - 6.0, bp.y - 6.0, 12.0, 12.0), Rect2(0.0, 0.0, float(ball_tex.get_width()) * 0.5, float(ball_tex.get_height())), lcol)
+					else:
+						c.draw_circle(bp, 4.8, lcol)
+					c.draw_circle(bp + Vector2(-1.4, -1.4), 1.5, Color(1.0, 1.0, 1.0, 0.75))
 
 			if world.has_gas_pipe[i] == 1:
 				var gp_dmg := world.gpipe_hp[i] < 95.0
@@ -1054,8 +1464,14 @@ func _draw_conduit_layers_on(c: Node2D, ts: int, bright: bool) -> void:
 						if world.in_bounds(x + d2.x, y + d2.y) and world.has_gas_pipe[world.idx(x + d2.x, y + d2.y)] == 1:
 							goff = Vector2(float(d2.x), float(d2.y)) * float(ts) * 0.42 * (gflow - 0.5)
 							break
-					c.draw_circle(Vector2(cx, cy) + offset + goff, 4.6, pec)
-					c.draw_arc(Vector2(cx, cy) + offset + goff, 4.6, 0.0, TAU, 10, Color(1.0, 1.0, 1.0, 0.55), 1.0)
+					var ball_tex_g := OniMedia.get_shader_texture("conduit_ball")
+					var gp_pos := Vector2(cx, cy) + offset + goff
+					if ball_tex_g != null:
+						var bw_g := float(ball_tex_g.get_width()) * 0.5
+						c.draw_texture_rect_region(ball_tex_g, Rect2(gp_pos.x - 6.0, gp_pos.y - 6.0, 12.0, 12.0), Rect2(bw_g, 0.0, bw_g, float(ball_tex_g.get_height())), pec)
+					else:
+						c.draw_circle(gp_pos, 4.6, pec)
+					c.draw_arc(gp_pos, 4.8, 0.0, TAU, 10, Color(1.0, 1.0, 1.0, 0.60), 1.0)
 
 func _draw_building_on(c: Node2D, x: int, y: int, i: int, b: String, ts: int) -> void:
 	var rect := Rect2(x * ts, y * ts, ts, ts)
@@ -1394,30 +1810,18 @@ func _draw_conveyor_packets_on(c: Node2D, ts: int) -> void:
 		c.draw_circle(Vector2(px, py), 3.0, Color(0.92, 0.78, 0.36, 1.0))
 
 func _draw_fx_particles_on(c: Node2D) -> void:
-	var bub_tex := OniMedia.get_fx_texture("liquid_surface_bubble_fx_0")
+	# 비발광 채굴 먼지 파티클만 전경 Layer 4에 렌더 (발광 스파크·버블·물방울·연기는 Layer 5 _fx_add_node 전담)
 	var dust_tex := OniMedia.get_fx_texture("contact_dust_fx_0")
-	var burst_tex := OniMedia.get_fx_texture("building_upgrade_fx_0")
 	for p: Dictionary in _fx_particles:
+		var kind := String(p["kind"])
+		if kind != "dust":
+			continue
 		var pos: Vector2 = p["pos"]
 		var ratio := clampf(float(p["life"]) / maxf(0.01, float(p["max_life"])), 0.0, 1.0)
 		var col: Color = p["color"]
 		var pc := Color(col.r, col.g, col.b, col.a * ratio)
-		var kind := String(p["kind"])
-		if kind == "bubble":
-			var r := 4.0 + (1.0 - ratio) * 4.5
-			if bub_tex != null:
-				c.draw_texture_rect(bub_tex, Rect2(pos.x - r, pos.y - r, r * 2.0, r * 2.0), false, pc)
-			else:
-				c.draw_circle(pos, r, Color(pc.r, pc.g, pc.b, pc.a * 0.40))
-				c.draw_arc(pos, r, 0.0, TAU, 10, pc, 1.2)
-		elif kind == "burst":
-			var r := 6.0 + (1.0 - ratio) * 10.0
-			if burst_tex != null:
-				c.draw_texture_rect(burst_tex, Rect2(pos.x - r, pos.y - r, r * 2.0, r * 2.0), false, pc)
-			else:
-				c.draw_arc(pos, r, 0.0, TAU, 12, pc, 1.8)
-		elif kind == "dust" and dust_tex != null:
-			var r := 4.5 + (1.0 - ratio) * 4.0
+		var r := 4.5 + (1.0 - ratio) * 4.0
+		if dust_tex != null:
 			c.draw_texture_rect(dust_tex, Rect2(pos.x - r, pos.y - r, r * 2.0, r * 2.0), false, pc)
 		else:
 			c.draw_circle(pos, 2.2 + ratio * 1.8, pc)

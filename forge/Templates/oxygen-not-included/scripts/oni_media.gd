@@ -29,6 +29,10 @@ static var world_codex_summary: Dictionary = {}
 static var world_codex_doc: Dictionary = {}
 static var fmod_events_summary: Dictionary = {}
 static var klei_shader_names: Array = []
+static var shader_textures: Dictionary = {}
+static var effect_materials: Dictionary = {}
+static var effect_shader_specs: Array = []
+static var effect_shaders_meta: Dictionary = {}
 
 static func ensure_loaded() -> void:
 	if _loaded:
@@ -118,6 +122,23 @@ static func ensure_loaded() -> void:
 		var ks_v: Variant = sh_doc.get("klei_shaders", [])
 		if ks_v is Array:
 			klei_shader_names = ks_v
+
+	var ef_doc: Variant = _load_json("res://data/effect_shaders_extracted.txt")
+	if ef_doc is Dictionary:
+		_decode_tex_dict(ef_doc.get("shader_textures", {}), shader_textures)
+		var em_v: Variant = ef_doc.get("materials", {})
+		if em_v is Dictionary:
+			effect_materials = em_v
+		var es_v: Variant = ef_doc.get("shader_specs", [])
+		if es_v is Array:
+			effect_shader_specs = es_v
+		effect_shaders_meta = {
+			"textures": shader_textures.size(),
+			"materials": effect_materials.size(),
+			"glsl_specs": effect_shader_specs.size(),
+			"blur_weights": ef_doc.get("klei_blur_weights", {}),
+			"luma_weights": ef_doc.get("klei_luma_weights", []),
+		}
 
 	var wc_doc: Variant = _load_json("res://data/world_codex_extracted.txt")
 	if wc_doc is Dictionary:
@@ -295,6 +316,20 @@ static func get_fx_texture(fx_name: String) -> Texture2D:
 		return t
 	return null
 
+static func get_shader_texture(key: String) -> Texture2D:
+	ensure_loaded()
+	var t: Variant = shader_textures.get(key, null)
+	if t is Texture2D:
+		return t
+	return null
+
+static func get_effect_material(mat_name: String) -> Dictionary:
+	ensure_loaded()
+	var m: Variant = effect_materials.get(mat_name, {})
+	if m is Dictionary:
+		return m
+	return {}
+
 static func get_sfx_stream(sfx_key: String) -> AudioStreamWAV:
 	ensure_loaded()
 	var s: Variant = sfx_streams.get(sfx_key, null)
@@ -311,11 +346,11 @@ static func get_bgm_stream(bgm_key: String) -> AudioStreamWAV:
 
 static func get_media_summary() -> String:
 	ensure_loaded()
-	var tex_n: int = element_textures.size() + building_textures.size() + fx_textures.size()
+	var tex_n: int = element_textures.size() + building_textures.size() + fx_textures.size() + shader_textures.size()
 	var spr_n: int = kanim_building_idle.size() + kanim_dupes.size() + (0 if kanim_atmosuit_dupe.is_empty() else 1) + (0 if kanim_jetsuit_dupe.is_empty() else 1)
 	var sfx_n: int = sfx_streams.size()
 	var bgm_n: int = bgm_streams.size()
-	return "텍%d·KAnim%d·SFX%d·BGM%d" % [tex_n, spr_n, sfx_n, bgm_n]
+	return "텍%d·셰10·KAnim%d·SFX%d·BGM%d" % [tex_n, spr_n, sfx_n, bgm_n]
 
 static func get_complete_audit_lines() -> Array[String]:
 	ensure_loaded()
@@ -349,15 +384,18 @@ static func get_complete_audit_lines() -> Array[String]:
 		int(world_codex_summary.get("space_destinations", 0)),
 	])
 	lines.append("[텍스처/메시] 임베딩 타일·FX %d종 (전체 %d) · 조립 KAnim %d종 (전체 %d)" % [
-		element_textures.size() + building_textures.size() + fx_textures.size(),
+		element_textures.size() + building_textures.size() + fx_textures.size() + shader_textures.size(),
 		int(rendering_inventory.get("textures_total", 0)),
 		kanim_building_idle.size() + kanim_dupes.size() + (0 if kanim_atmosuit_dupe.is_empty() else 1) + (0 if kanim_jetsuit_dupe.is_empty() else 1),
 		int(rendering_inventory.get("kanim_textassets_total", 0)),
 	])
-	lines.append("[셰이더/머티리얼] Unity 셰이더 %d종 (Klei 전용 %d) · 머티리얼 %d종 · Godot 포팅 6종" % [
+	lines.append("[셰이더/머티리얼] Unity 셰이더 %d종 (Klei %d · GLSL 역컴파일 %d) · 머티리얼 %d종 (상수추출 %d) · FX텍스처 %d종 · Godot WebGL2 포팅 10종" % [
 		int(shaders_summary.get("shaders", 0)),
 		klei_shader_names.size(),
+		effect_shader_specs.size(),
 		int(shaders_summary.get("materials", 0)),
+		effect_materials.size(),
+		shader_textures.size(),
 	])
 	var cs_stats: Dictionary = OniElements.csharp_logic.get("assembly_stats", {}) as Dictionary
 	if not cs_stats.is_empty():
@@ -466,8 +504,34 @@ static func get_codex_tab_lines(tab_id: String) -> Array[String]:
 			var fk := String(fk_v)
 			lines.append("• [음식] %s (%s)" % [String(fd[fk]), fk])
 	elif tab_id == "shaders":
-		lines.append("=== 원작 Unity 6 Klei 셰이더 (%d종 / 전체 %d종 · Godot GPU 포팅 6종) ===" % [klei_shader_names.size(), int(shaders_summary.get("shaders", 0))])
-		lines.append("★ 활성 Godot 포팅: oni_gas_volume(Klei/GasTest+Grid), oni_biome_fx(Liquid+Frost+Ember), oni_light_compositor, oni_atmosphere_fx, oni_water_surface, oni_tile_surface")
+		lines.append("=== 원작 Unity 6 Klei 이펙트 셰이더 역공학 (%d GLSL · %d 머티리얼 · %d FX텍스처 · Godot WebGL2 10종) ===" % [
+			effect_shader_specs.size(), effect_materials.size(), shader_textures.size()
+		])
+		lines.append("★ 활성 Godot WebGL2 이펙트 셰이더 10종:")
+		lines.append("  1) oni_space_sky.gdshader ← Klei/Stars + Klei/NorthernLights (stars_night/stars_travel/aurora_0/aurora_1)")
+		lines.append("  2) oni_gas_volume.gdshader ← Klei/GasTest + Klei/Flow + GridCompositor (gasSteam01 + skullgas)")
+		lines.append("  3) oni_water_surface.gdshader ← Klei/Liquid + Klei/Bubbles (Water 89상수 · bubbles · normal_metal)")
+		lines.append("  4) oni_tile_surface.gdshader ← Klei/BatchedAnimationShine + Klei/Substance (금속·광석·유리 광택)")
+		lines.append("  5) oni_biome_fx.gdshader ← LightBufferCompositor (3층 방사선안개·3층 서리·3층 불씨·비등기포)")
+		lines.append("  6) oni_bloomed_particles.gdshader ← Klei/BloomedParticleShader + ConduitBall + FallingWater (2x 가산)")
+		lines.append("  7) oni_light_compositor.gdshader ← LightBufferCompositor + FogOfWar (동적 라이트맵·주야간)")
+		lines.append("  8) oni_bloom_lights.gdshader ← PostFX/Blur 5탭 가우시안 블룸 + luma^3 동굴 먼지 + lightrays")
+		lines.append("  9) oni_overlay_fx.gdshader ← Klei/Stipple(세균) + ScannerNetwork/SkyVisibility(해칭) + 방사선 파동")
+		lines.append(" 10) oni_atmosphere_fx.gdshader ← Hidden/ColorCorrection3DLut (cc_day_desat/cc_night 3D LUT)")
+		var tkeys: Array = shader_textures.keys()
+		tkeys.sort()
+		var tkeys_s: Array[String] = []
+		for tk_v in tkeys:
+			tkeys_s.append(String(tk_v))
+		lines.append("★ 원작 추출 FX 텍스처 (%d종): %s" % [tkeys_s.size(), ", ".join(tkeys_s)])
+		for sp_v in effect_shader_specs:
+			if sp_v is Dictionary:
+				var sp: Dictionary = sp_v
+				lines.append("• [GLSL:%d] %s (%d유니폼·%d샘플러) → %s" % [
+					int(sp.get("glsl_frags", 0)), String(sp.get("name", "")),
+					(sp.get("uniforms", []) as Array).size(), (sp.get("samplers", []) as Array).size(),
+					String(sp.get("godot_port", ""))
+				])
 		for sh_v in klei_shader_names:
 			lines.append("• " + String(sh_v))
 	elif tab_id == "csharp":

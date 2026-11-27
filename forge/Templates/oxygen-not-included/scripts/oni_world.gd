@@ -6649,4 +6649,43 @@ static func run_logic_self_test() -> Dictionary:
 		failed += 1
 		details.append("FAIL [44/44] 밸브/게이트/속성 (sh=%s/%s xor=%s/%s flt=%s/%s/%s attr=%.2f sun=%s binge=%s)" % [str(shut_blk), str(shut_open), str(xor_10), str(xor_11), str(flt_2s), str(flt_5s), str(flt_rst), spd_ratio, str(sun_ok), str(binge_ok)])
 
+	# 45) 원작 Unity 6 Klei 이펙트 셰이더 역공학 추출물 + 10종 WebGL2 .gdshader 리소스 무결성 검증
+	OniMedia.ensure_loaded()
+	var fx_req_tex: Array[String] = ["gas_detail", "bad_gas", "liquid_bubbles", "light_cone", "light_rays", "stars_night", "stars_travel", "aurora_0", "aurora_1", "conduit_ball", "falling_water", "lut_day", "lut_night", "smoke_trail", "sparkle_strip", "normal_noise"]
+	var fx_tex_ok := 0
+	for fx_tk: String in fx_req_tex:
+		if OniMedia.get_shader_texture(fx_tk) != null:
+			fx_tex_ok += 1
+	var fx_water_mat: Dictionary = OniMedia.get_effect_material("Water")
+	var fx_nl_mat: Dictionary = OniMedia.get_effect_material("NorthernLights")
+	var fx_gas_mat: Dictionary = OniMedia.get_effect_material("GasTest")
+	var fx_wf_d: Dictionary = fx_water_mat.get("floats", {}) as Dictionary
+	var fx_nlf_d: Dictionary = fx_nl_mat.get("floats", {}) as Dictionary
+	var fx_gf_d: Dictionary = fx_gas_mat.get("floats", {}) as Dictionary
+	var fx_mat_const_ok := absf(float(fx_wf_d.get("_CausticCount", 0.0)) - 4.0) < 0.01 and absf(float(fx_nlf_d.get("_Frequency", 0.0)) - 2.5) < 0.01 and absf(float(fx_gf_d.get("_Alpha", 0.0)) - 0.5) < 0.01
+	var fx_req_shaders: Array[String] = [
+		"res://shaders/oni_space_sky.gdshader",
+		"res://shaders/oni_gas_volume.gdshader",
+		"res://shaders/oni_water_surface.gdshader",
+		"res://shaders/oni_tile_surface.gdshader",
+		"res://shaders/oni_biome_fx.gdshader",
+		"res://shaders/oni_bloomed_particles.gdshader",
+		"res://shaders/oni_light_compositor.gdshader",
+		"res://shaders/oni_bloom_lights.gdshader",
+		"res://shaders/oni_overlay_fx.gdshader",
+		"res://shaders/oni_atmosphere_fx.gdshader",
+	]
+	var fx_sh_ok := 0
+	for fx_sp: String in fx_req_shaders:
+		if ResourceLoader.exists(fx_sp):
+			var fx_sh_res: Variant = load(fx_sp)
+			if fx_sh_res is Shader:
+				fx_sh_ok += 1
+	if fx_tex_ok == 16 and OniMedia.effect_materials.size() >= 21 and OniMedia.effect_shader_specs.size() >= 21 and fx_mat_const_ok and fx_sh_ok == 10:
+		passed += 1
+		details.append("PASS [45/46] Klei 이펙트 셰이더 역공학 추출 (FX텍%d/16 · 머티리얼%d · GLSL%d · Godot셰이더%d/10)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
+	else:
+		failed += 1
+		details.append("FAIL [45/46] 이펙트 셰이더 검증 (tex=%d/16 mat=%d glsl=%d const=%s sh=%d/10)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
+
 	return {"passed": passed, "failed": failed, "total": passed + failed, "details": details}

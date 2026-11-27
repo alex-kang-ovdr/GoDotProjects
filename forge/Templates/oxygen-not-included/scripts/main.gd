@@ -128,7 +128,8 @@ func _build_hud() -> void:
 		_ui_root.theme = ui_theme
 	canvas.add_child(_ui_root)
 
-	# 원작 Klei/GasTest·PostFX 포팅 셰이더 오버레이 적용 (oni_atmosphere_fx.gdshader)
+	# 원작 Hidden/ColorCorrection3DLut + Klei/PostFX 포팅 셰이더 오버레이 적용 (oni_atmosphere_fx.gdshader)
+	# _ui_root 첫 자식으로 배치해 hint_screen_texture가 HUD 이전의 2D 게임 월드만 LUT 색보정
 	if ResourceLoader.exists("res://shaders/oni_atmosphere_fx.gdshader"):
 		var sh: Variant = load("res://shaders/oni_atmosphere_fx.gdshader")
 		if sh is Shader:
@@ -137,6 +138,14 @@ func _build_hud() -> void:
 			fx_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_atmo_shader_mat = ShaderMaterial.new()
 			_atmo_shader_mat.shader = sh
+			var lut_d := OniMedia.get_shader_texture("lut_day")
+			var lut_n := OniMedia.get_shader_texture("lut_night")
+			if lut_d != null and lut_n != null:
+				_atmo_shader_mat.set_shader_parameter("lut_day_tex", lut_d)
+				_atmo_shader_mat.set_shader_parameter("lut_night_tex", lut_n)
+				_atmo_shader_mat.set_shader_parameter("lut_strength", 0.30)
+			else:
+				_atmo_shader_mat.set_shader_parameter("lut_strength", 0.0)
 			fx_rect.material = _atmo_shader_mat
 			_ui_root.add_child(fx_rect)
 
@@ -846,9 +855,28 @@ func _refresh_space_panel() -> void:
 
 func _run_logic_self_test() -> void:
 	_last_self_test = OniWorld.run_logic_self_test()
+	var mats := renderer.get_active_shader_materials()
+	var bound_n := 0
+	for mk in mats.keys():
+		var sm: Variant = mats[mk]
+		if sm is ShaderMaterial and (sm as ShaderMaterial).shader != null:
+			bound_n += 1
+	if _atmo_shader_mat != null and _atmo_shader_mat.shader != null:
+		bound_n += 1
+	var details_arr: Array = _last_self_test.get("details", [])
 	var p_cnt := int(_last_self_test.get("passed", 0))
 	var f_cnt := int(_last_self_test.get("failed", 0))
-	var t_cnt := int(_last_self_test.get("total", 0))
+	if bound_n == 10:
+		p_cnt += 1
+		details_arr.append("PASS [46/46] 런타임 GPU 셰이더 파이프라인 바인딩 10/10 (우주·기체·액체·광택·바이옴·가산입자·라이트·5탭블룸·오버레이·3DLUT)")
+	else:
+		f_cnt += 1
+		details_arr.append("FAIL [46/46] 런타임 GPU 셰이더 바인딩 부족 (%d/10)" % bound_n)
+	var t_cnt := p_cnt + f_cnt
+	_last_self_test["passed"] = p_cnt
+	_last_self_test["failed"] = f_cnt
+	_last_self_test["total"] = t_cnt
+	_last_self_test["details"] = details_arr
 	var summary := "[ONI_LOGIC_SELFTEST] PASS %d/%d FAILED %d" % [p_cnt, t_cnt, f_cnt]
 	print(summary)
 	if OS.has_feature("web"):
@@ -1081,6 +1109,7 @@ func _process(delta: float) -> void:
 		_rebuild_tool_buttons()
 		if _research_panel.visible:
 			_refresh_research_panel()
+	renderer.camera_world_pos = camera.position
 	if _atmo_shader_mat != null:
 		_atmo_shader_mat.set_shader_parameter("time_sec", world.sim_time)
 		var om := 0
@@ -1090,8 +1119,17 @@ func _process(delta: float) -> void:
 			om = 2
 		elif renderer.overlay_mode == "pipe":
 			om = 3
+		elif renderer.overlay_mode == "germ":
+			om = 4
+		elif renderer.overlay_mode == "rad":
+			om = 5
+		elif renderer.overlay_mode != "normal":
+			om = 6
+		var solar_f := world.get_solar_factor()
+		var n_blend := 1.0 if world.is_night() else clampf(1.0 - solar_f, 0.0, 1.0) * 0.55
 		_atmo_shader_mat.set_shader_parameter("overlay_mode", om)
 		_atmo_shader_mat.set_shader_parameter("avg_oxygen", world.avg_oxygen_kg)
+		_atmo_shader_mat.set_shader_parameter("night_blend", n_blend)
 	if _space_panel != null and _space_panel.visible and _starmap_canvas != null:
 		_starmap_canvas.queue_redraw()
 	audio.set_space_mode(camera.position.y < 6.5 * OniWorld.TILE_SIZE or world.rocket_state != "READY")
