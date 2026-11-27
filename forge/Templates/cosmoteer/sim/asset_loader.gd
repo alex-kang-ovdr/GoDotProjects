@@ -9,10 +9,14 @@ signal assets_ready(part_count: int)
 signal sfx_ready(kind: String, stream: AudioStreamWAV)
 
 const INDEX_PATH := "res://data/asset_index.json"
+const BUNDLED_DIR := "res://assets/bundled"
+const BUNDLED_ATLAS_JSON := "res://assets/bundled/web_atlas.json"
+const BUNDLED_SFX_DIR := "res://assets/bundled/sfx"
 
 static var instance: Node = null
 
 var index: Dictionary = {}
+var source_mode := "none"
 var data_root := ""
 var extracted_root := ""
 var atlas_texture: Texture2D = null
@@ -34,11 +38,45 @@ var _pending_meta: Dictionary = {}
 func _ready() -> void:
 	instance = self
 	load_index()
+	if _load_bundled_atlas():
+		source_mode = "bundled"
+		if not OS.has_feature("web"):
+			_discover_local_roots()
+		return
 	if OS.has_feature("web"):
+		source_mode = "web_http"
 		_start_web_atlas_fetch()
 	else:
+		source_mode = "local"
 		_discover_local_roots()
 		_load_local_atlas()
+
+
+func _load_bundled_atlas() -> bool:
+	if not FileAccess.file_exists(BUNDLED_ATLAS_JSON):
+		return false
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(BUNDLED_ATLAS_JSON))
+	if not meta is Dictionary or not meta.has("parts"):
+		return false
+	var chunks: Array = meta.get("chunks", [])
+	if chunks.is_empty():
+		return false
+	var parts := PackedStringArray()
+	for cname in chunks:
+		var cpath := BUNDLED_DIR.path_join(str(cname))
+		if not FileAccess.file_exists(cpath):
+			return false
+		parts.append(FileAccess.get_file_as_string(cpath).strip_edges())
+	var raw := Marshalls.base64_to_raw("".join(parts))
+	if raw.is_empty():
+		return false
+	var img := Image.new()
+	var fmt := str(meta.get("format", "webp")).to_lower()
+	var err := img.load_webp_from_buffer(raw) if fmt == "webp" else img.load_png_from_buffer(raw)
+	if err != OK:
+		return false
+	_apply_atlas(img, meta)
+	return loaded_count > 0
 
 
 func load_index() -> void:
@@ -247,6 +285,14 @@ func resolve_part_texture(part_id: String, variant: String = "cutaway") -> Textu
 func load_sfx_wav(kind: String) -> AudioStreamWAV:
 	if wav_cache.has(kind):
 		return wav_cache[kind]
+	var bundled_sfx := BUNDLED_SFX_DIR.path_join(kind + ".txt")
+	if FileAccess.file_exists(bundled_sfx):
+		var raw_b64 := FileAccess.get_file_as_string(bundled_sfx).strip_edges()
+		if not raw_b64.is_empty():
+			var bwav := _parse_wav_bytes(Marshalls.base64_to_raw(raw_b64))
+			if bwav != null:
+				wav_cache[kind] = bwav
+				return bwav
 	if data_root.is_empty() or index.is_empty():
 		return null
 	var rel: String = str(index.get("audio_sfx", {}).get(kind, ""))

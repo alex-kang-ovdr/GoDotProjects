@@ -50,30 +50,10 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
     platformWorkspace: path.join(runDirectory, 'platform'),
     buildDirectory: path.join(runDirectory, 'builds'),
   });
-  const extractedAssetsDir = path.join(root, 'Templates', 'cosmoteer', 'extracted_assets');
-  let webAtlasFetched = false;
-  if (fs.existsSync(path.join(extractedAssetsDir, 'web_atlas.png'))) {
-    const prevListeners = server.listeners('request').slice();
-    server.removeAllListeners('request');
-    server.on('request', (req, res) => {
-      if (req.url && req.url.startsWith('/cosmoteer-assets/')) {
-        const sub = decodeURIComponent(req.url.slice('/cosmoteer-assets/'.length).split('?')[0]);
-        const full = path.resolve(extractedAssetsDir, sub);
-        if (full.startsWith(path.resolve(extractedAssetsDir)) && fs.existsSync(full) && fs.statSync(full).isFile()) {
-          if (sub === 'web_atlas.png') webAtlasFetched = true;
-          const ext = path.extname(full).toLowerCase();
-          const ct = ext === '.png' ? 'image/png' : ext === '.json' ? 'application/json; charset=utf-8' : ext === '.wav' ? 'audio/wav' : 'application/octet-stream';
-          res.writeHead(200, {
-            'Content-Type': ct,
-            'Cross-Origin-Resource-Policy': 'same-origin',
-          });
-          fs.createReadStream(full).pipe(res);
-          return;
-        }
-      }
-      for (const fn of prevListeners) fn.call(server, req, res);
-    });
-  }
+  let externalAssetRequests = 0;
+  server.on('request', req => {
+    if (req.url && req.url.startsWith('/cosmoteer-assets/')) externalAssetRequests += 1;
+  });
   let browser;
   let passed = false;
   const closeServer = () => new Promise(resolve => {
@@ -148,9 +128,7 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
 
     assert.deepEqual(pageErrors, [], `browser page errors:\n${pageErrors.join('\n')}`);
     assert.deepEqual(runtimeErrors, [], `Godot WASM runtime errors:\n${runtimeErrors.join('\n')}`);
-    if (fs.existsSync(path.join(extractedAssetsDir, 'web_atlas.png'))) {
-      assert.equal(webAtlasFetched, true, 'Web Godot runtime should fetch /cosmoteer-assets/web_atlas.png when present');
-    }
+    assert.equal(externalAssetRequests, 0, 'Web Godot runtime should load internalized res://assets/bundled/ with zero /cosmoteer-assets/ HTTP fetches');
 
     fs.writeFileSync(path.join(evidenceDirectory, 'cosmoteer-runtime.json'), JSON.stringify({
       passed: true,

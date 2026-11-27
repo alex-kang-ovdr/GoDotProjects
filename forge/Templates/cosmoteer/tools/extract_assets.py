@@ -10,7 +10,9 @@ Git-tracked metadata index to data/asset_index.json.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -30,6 +32,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCE = Path(r"C:\Temp\Cosmoteer")
 DEFAULT_OUT = ROOT / "extracted_assets"
+DEFAULT_BUNDLED = ROOT / "assets" / "bundled"
 DEFAULT_INDEX = ROOT / "data" / "asset_index.json"
 CATALOG_PATH = ROOT / "data" / "catalog.json"
 
@@ -615,6 +618,83 @@ def build_web_sfx(data_root: Path, audio_map: dict[str, str], out_dir: Path, tar
     return {"count": len(exported), "total_bytes": sum(exported.values()), "files": exported}
 
 
+def build_bundled_assets(
+    out_dir: Path,
+    bundled_dir: Path = DEFAULT_BUNDLED,
+    webp_quality: int = 90,
+    chunk_chars: int = 560000,
+) -> dict[str, Any]:
+    """Internalize restored HD visual atlas (WebP) & compact SFX (WAV) as Godot res:// text bundles.
+
+    Every chunk is kept well under PlayForge's 1 MB per-file text limit so exported
+    Godot Web (WASM), desktop, and PlayHub standalone builds load all 305 sprites and
+    17 combat SFX directly out of res://assets/bundled/ with zero external HTTP calls.
+    """
+    if Image is None:
+        return {"generated": False, "reason": "Pillow not installed"}
+    atlas_png = out_dir / "web_atlas.png"
+    atlas_json = out_dir / "web_atlas.json"
+    if not atlas_png.is_file() or not atlas_json.is_file():
+        return {"generated": False, "reason": "extracted web_atlas missing"}
+
+    bundled_dir.mkdir(parents=True, exist_ok=True)
+    for old_chunk in bundled_dir.glob("web_atlas_*.txt"):
+        old_chunk.unlink()
+
+    img = Image.open(atlas_png).convert("RGBA")
+    buf = io.BytesIO()
+    img.save(buf, format="WEBP", quality=webp_quality, method=6)
+    webp_bytes = buf.getvalue()
+    webp_sha = hashlib.sha256(webp_bytes).hexdigest()
+    b64_text = base64.b64encode(webp_bytes).decode("ascii")
+
+    chunk_names: list[str] = []
+    for idx, start in enumerate(range(0, len(b64_text), chunk_chars)):
+        cname = f"web_atlas_{idx:02d}.txt"
+        (bundled_dir / cname).write_text(b64_text[start : start + chunk_chars], encoding="ascii")
+        chunk_names.append(cname)
+
+    meta = json.loads(atlas_json.read_text(encoding="utf-8"))
+    meta["format"] = "webp"
+    meta["webp_quality"] = webp_quality
+    meta["webp_bytes"] = len(webp_bytes)
+    meta["webp_sha256"] = webp_sha
+    meta["chunks"] = chunk_names
+    (bundled_dir / "web_atlas.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+
+    sfx_src_dir = out_dir / "web_sfx"
+    sfx_dst_dir = bundled_dir / "sfx"
+    sfx_dst_dir.mkdir(parents=True, exist_ok=True)
+    for old_sfx in sfx_dst_dir.glob("*.txt"):
+        old_sfx.unlink()
+    sfx_manifest: dict[str, dict[str, Any]] = {}
+    if sfx_src_dir.is_dir():
+        for wav_path in sorted(sfx_src_dir.glob("*.wav")):
+            raw_wav = wav_path.read_bytes()
+            kind = wav_path.stem
+            dst_txt = sfx_dst_dir / f"{kind}.txt"
+            encoded = base64.b64encode(raw_wav).decode("ascii")
+            dst_txt.write_text(encoded, encoding="ascii")
+            sfx_manifest[kind] = {
+                "file": f"{kind}.txt",
+                "wav_bytes": len(raw_wav),
+                "sha256": hashlib.sha256(raw_wav).hexdigest(),
+            }
+    (sfx_dst_dir / "manifest.json").write_text(
+        json.dumps({"count": len(sfx_manifest), "files": sfx_manifest}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return {
+        "generated": True,
+        "format": "webp",
+        "webp_bytes": len(webp_bytes),
+        "webp_sha256": webp_sha,
+        "chunks": chunk_names,
+        "sfx_count": len(sfx_manifest),
+        "sfx_total_b64_bytes": sum((sfx_dst_dir / v["file"]).stat().st_size for v in sfx_manifest.values()),
+    }
+
+
 def extract_all(
     source_root: Path,
     out_dir: Path,
@@ -695,6 +775,7 @@ def extract_all(
     audio_map = build_audio_map(data_out)
     atlas_info = build_web_atlas(data_out, part_sprites, out_dir)
     web_sfx_info = build_web_sfx(data_out, audio_map, out_dir)
+    bundled_info = build_bundled_assets(out_dir, DEFAULT_BUNDLED)
 
     summary = {
         "source_root": str(source_root),
@@ -749,7 +830,19 @@ def main() -> int:
     parser.add_argument("--include-bin", action="store_true", help="Also mirror Bin/ binaries")
     parser.add_argument("--force", action="store_true", help="Re-copy all files even if size & mtime match")
     parser.add_argument("--skip-hash", action="store_true", help="Skip SHA-256 verification")
+    parser.add_argument("--bundle-only", action="store_true", help="Rebuild res://assets/bundled/ from extracted_assets/")
     args = parser.parse_args()
+
+    if args.bundle_only:
+        b = build_bundled_assets(args.out, DEFAULT_BUNDLED)
+        if not b.get("generated"):
+            print(f"Failed to build bundled assets: {b}")
+            return 1
+        print(
+            f"Built bundled res://assets/bundled/: WebP {b['webp_bytes'] / 1024:.1f} KB "
+            f"({len(b['chunks'])} chunks) + {b['sfx_count']} SFX ({b['sfx_total_b64_bytes'] / 1024:.1f} KB b64)"
+        )
+        return 0
 
     summary = extract_all(
         args.source,

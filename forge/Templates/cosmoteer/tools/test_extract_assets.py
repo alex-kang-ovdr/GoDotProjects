@@ -32,6 +32,27 @@ class AssetIndexTests(unittest.TestCase):
 
         self.assertGreaterEqual(len(idx["audio_sfx"]), 14)
 
+        # Verify internalized res://assets/bundled/ WebP atlas chunks & SFX bundles exist and obey < 1MB file limit
+        bundled = ROOT / "assets" / "bundled"
+        bjson = bundled / "web_atlas.json"
+        self.assertTrue(bjson.is_file(), "assets/bundled/web_atlas.json must exist")
+        bmeta = json.loads(bjson.read_text(encoding="utf-8"))
+        self.assertEqual(bmeta["part_count"], 96)
+        self.assertEqual(bmeta["format"], "webp")
+        self.assertGreaterEqual(len(bmeta["chunks"]), 1)
+        for cname in bmeta["chunks"]:
+            cpath = bundled / cname
+            self.assertTrue(cpath.is_file(), f"missing bundled atlas chunk: {cname}")
+            self.assertLess(cpath.stat().st_size, 1024 * 1024, f"bundled chunk exceeds 1MB limit: {cname}")
+        sfx_manifest = bundled / "sfx" / "manifest.json"
+        self.assertTrue(sfx_manifest.is_file(), "assets/bundled/sfx/manifest.json must exist")
+        sm = json.loads(sfx_manifest.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(sm["count"], 17)
+        for kind, entry in sm["files"].items():
+            spath = bundled / "sfx" / entry["file"]
+            self.assertTrue(spath.is_file(), f"missing bundled sfx: {kind}")
+            self.assertLess(spath.stat().st_size, 1024 * 1024, f"bundled sfx exceeds 1MB: {kind}")
+
     @unittest.skipUnless(
         SOURCE_ROOT.is_dir() and (EXTRACTED_ROOT / "full_manifest.json").is_file(),
         "Local Cosmoteer source and extracted_assets required for full disk parity check",
