@@ -174,9 +174,89 @@ func _configure_fixed_landscape_fullscreen() -> void:
 		var js := """
 (function () {
   if (window.__FTL_FULLSCREEN_CTRL__) {
-    window.__FTL_FULLSCREEN_CTRL__.lockLandscape();
+    window.__FTL_FULLSCREEN_CTRL__.refresh();
     return;
   }
+  var iwDesc = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+  var ihDesc = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+  var origInnerW = function () {
+    var v = (iwDesc && iwDesc.get) ? iwDesc.get.call(window) : document.documentElement.clientWidth;
+    return Math.max(1, Math.round(v || window.screen.width || 1280));
+  };
+  var origInnerH = function () {
+    var v = (ihDesc && ihDesc.get) ? ihDesc.get.call(window) : document.documentElement.clientHeight;
+    return Math.max(1, Math.round(v || window.screen.height || 720));
+  };
+  function isVirtualLandscape() {
+    return origInnerH() > origInnerW();
+  }
+
+  // Expose virtual landscape innerWidth/innerHeight to Godot's GodotDisplayScreen.updateSize()
+  try {
+    if (!iwDesc || iwDesc.configurable) {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        get: function () { return isVirtualLandscape() ? origInnerH() : origInnerW(); }
+      });
+    }
+    if (!ihDesc || ihDesc.configurable) {
+      Object.defineProperty(window, 'innerHeight', {
+        configurable: true,
+        get: function () { return isVirtualLandscape() ? origInnerW() : origInnerH(); }
+      });
+    }
+  } catch (_) {}
+
+  // Exact 90deg clockwise inverse mapping for MouseEvent / PointerEvent / Touch coordinates
+  // Visual transform: canvas (L=realH x S=realW) centered + rotate(90deg)
+  // Screen (cx, cy) -> Canvas unrotated (u, v) = (cy, realW - cx)
+  try {
+    var meX = Object.getOwnPropertyDescriptor(MouseEvent.prototype, 'clientX');
+    var meY = Object.getOwnPropertyDescriptor(MouseEvent.prototype, 'clientY');
+    if (meX && meY && meX.configurable && meY.configurable && !window.__FTL_MOUSE_PATCHED__) {
+      window.__FTL_MOUSE_PATCHED__ = true;
+      Object.defineProperty(MouseEvent.prototype, 'clientX', {
+        configurable: true,
+        get: function () { return isVirtualLandscape() ? meY.get.call(this) : meX.get.call(this); }
+      });
+      Object.defineProperty(MouseEvent.prototype, 'clientY', {
+        configurable: true,
+        get: function () { return isVirtualLandscape() ? (origInnerW() - meX.get.call(this)) : meY.get.call(this); }
+      });
+    }
+    var mvX = Object.getOwnPropertyDescriptor(MouseEvent.prototype, 'movementX');
+    var mvY = Object.getOwnPropertyDescriptor(MouseEvent.prototype, 'movementY');
+    if (mvX && mvY && mvX.configurable && mvY.configurable && !window.__FTL_MOVE_PATCHED__) {
+      window.__FTL_MOVE_PATCHED__ = true;
+      Object.defineProperty(MouseEvent.prototype, 'movementX', {
+        configurable: true,
+        get: function () { return isVirtualLandscape() ? mvY.get.call(this) : mvX.get.call(this); }
+      });
+      Object.defineProperty(MouseEvent.prototype, 'movementY', {
+        configurable: true,
+        get: function () { return isVirtualLandscape() ? (-mvX.get.call(this)) : mvY.get.call(this); }
+      });
+    }
+  } catch (_) {}
+
+  try {
+    if (typeof Touch !== 'undefined' && Touch.prototype && !window.__FTL_TOUCH_PATCHED__) {
+      var tX = Object.getOwnPropertyDescriptor(Touch.prototype, 'clientX');
+      var tY = Object.getOwnPropertyDescriptor(Touch.prototype, 'clientY');
+      if (tX && tY && tX.configurable && tY.configurable) {
+        window.__FTL_TOUCH_PATCHED__ = true;
+        Object.defineProperty(Touch.prototype, 'clientX', {
+          configurable: true,
+          get: function () { return isVirtualLandscape() ? tY.get.call(this) : tX.get.call(this); }
+        });
+        Object.defineProperty(Touch.prototype, 'clientY', {
+          configurable: true,
+          get: function () { return isVirtualLandscape() ? (origInnerW() - tX.get.call(this)) : tY.get.call(this); }
+        });
+      }
+    }
+  } catch (_) {}
+
   try {
     var vp = document.querySelector('meta[name="viewport"]');
     if (!vp) {
@@ -190,11 +270,57 @@ func _configure_fixed_landscape_fullscreen() -> void:
       st.id = 'ftl-fixed-landscape-style';
       st.textContent = [
         'html, body { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #05080c !important; touch-action: none !important; overscroll-behavior: none !important; }',
-        '#canvas { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; display: block !important; transform: none !important; }'
+        '#canvas { display: block !important; touch-action: none !important; }'
       ].join('\\n');
       document.head.appendChild(st);
     }
   } catch (_) {}
+
+  var canvas = document.getElementById('canvas');
+  if (canvas && !canvas.__ftlBcrPatched) {
+    canvas.__ftlBcrPatched = true;
+    var origBcr = canvas.getBoundingClientRect.bind(canvas);
+    canvas.getBoundingClientRect = function () {
+      if (isVirtualLandscape()) {
+        var lw = origInnerH();
+        var lh = origInnerW();
+        return { x: 0, y: 0, left: 0, top: 0, width: lw, height: lh, right: lw, bottom: lh, toJSON: function () { return this; } };
+      }
+      return origBcr();
+    };
+  }
+
+  var applying = false;
+  function applyCanvasLayout(triggerResize) {
+    var c = document.getElementById('canvas');
+    if (!c) return;
+    var rw = origInnerW();
+    var rh = origInnerH();
+    // Do NOT overwrite c.width/c.height/c.style.width/c.style.height here!
+    // Let GodotDisplayScreen.updateSize() read our virtual innerWidth/innerHeight,
+    // resize canvas + WebGL viewport (_updateGL), and keep Godot DisplayServer in sync.
+    if (rh > rw) {
+      // Portrait browser (e.g. mobile in-app / Chrome Custom Tab): rotate landscape canvas 90deg CW to fill 100%!
+      c.style.position = 'fixed';
+      c.style.top = '50%';
+      c.style.left = '50%';
+      c.style.margin = '0';
+      c.style.transformOrigin = 'center center';
+      c.style.transform = 'translate(-50%, -50%) rotate(90deg)';
+    } else {
+      c.style.position = 'fixed';
+      c.style.top = '0';
+      c.style.left = '0';
+      c.style.margin = '0';
+      c.style.transformOrigin = 'center center';
+      c.style.transform = 'none';
+    }
+    if (triggerResize && !applying) {
+      applying = true;
+      try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+      setTimeout(function () { applying = false; }, 30);
+    }
+  }
 
   function isFs() {
     return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
@@ -207,6 +333,7 @@ func _configure_fixed_landscape_fullscreen() -> void:
         });
       }
     } catch (_) {}
+    applyCanvasLayout(true);
   }
   function notifyParent(action) {
     try {
@@ -247,6 +374,7 @@ func _configure_fixed_landscape_fullscreen() -> void:
         if (r && typeof r.catch === 'function') r.catch(function () {});
       }
     } catch (_) {}
+    setTimeout(function () { applyCanvasLayout(true); }, 60);
   }
   function toggle() {
     if (isFs()) exit();
@@ -257,7 +385,9 @@ func _configure_fixed_landscape_fullscreen() -> void:
     exit: exit,
     toggle: toggle,
     lockLandscape: lockLandscape,
-    isFullscreen: isFs
+    refresh: function () { applyCanvasLayout(true); },
+    isFullscreen: isFs,
+    isVirtualLandscape: isVirtualLandscape
   };
   var armed = true;
   function onFirstGesture() {
@@ -271,16 +401,35 @@ func _configure_fixed_landscape_fullscreen() -> void:
   window.addEventListener('pointerdown', onFirstGesture, true);
   window.addEventListener('touchstart', onFirstGesture, true);
   window.addEventListener('keydown', onFirstGesture, true);
+  window.addEventListener('resize', function () {
+    if (!applying) applyCanvasLayout(false);
+  });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { applyCanvasLayout(true); }, 80);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      applyCanvasLayout(true);
+    });
+  }
   document.addEventListener('fullscreenchange', function () {
     if (isFs()) lockLandscape();
+    else setTimeout(function () { applyCanvasLayout(true); }, 60);
   });
   document.addEventListener('webkitfullscreenchange', function () {
     if (isFs()) lockLandscape();
+    else setTimeout(function () { applyCanvasLayout(true); }, 60);
   });
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && isFs()) lockLandscape();
+    if (!document.hidden) {
+      if (isFs()) lockLandscape();
+      else applyCanvasLayout(true);
+    }
   });
-  lockLandscape();
+  // Apply immediately on boot + after Godot first frame so portrait browsers snap to full landscape right away!
+  applyCanvasLayout(true);
+  setTimeout(function () { applyCanvasLayout(true); }, 120);
+  setTimeout(function () { applyCanvasLayout(true); }, 500);
 })();
 """
 		JavaScriptBridge.eval(js, true)
