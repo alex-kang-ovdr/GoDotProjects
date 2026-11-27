@@ -118,6 +118,41 @@ const PAINT_LIVERIES := {
 
 static var _extracted_cache: Dictionary = {}
 static var _dll_mechanics_cache: Dictionary = {}
+static var weapon_overrides: Dictionary = {}
+
+
+static func set_weapon_override(part_id: String, overrides: Dictionary) -> void:
+	if part_id.is_empty():
+		return
+	if overrides.is_empty():
+		weapon_overrides.erase(part_id)
+	else:
+		weapon_overrides[part_id] = overrides.duplicate(true)
+
+
+static func clear_weapon_override(part_id: String = "") -> void:
+	if part_id.is_empty():
+		weapon_overrides.clear()
+	else:
+		weapon_overrides.erase(part_id)
+
+
+static func get_weapon_override(part_id: String) -> Dictionary:
+	var ov = weapon_overrides.get(part_id, {})
+	return ov.duplicate(true) if ov is Dictionary else {}
+
+
+static func apply_weapon_overrides(part: Dictionary) -> void:
+	if weapon_overrides.is_empty():
+		return
+	var pid := str(part.get("id", ""))
+	if not weapon_overrides.has(pid):
+		return
+	var ov: Dictionary = weapon_overrides[pid]
+	var st: Dictionary = part.get("stats", {}).duplicate(true)
+	for key in ov:
+		st[key] = ov[key]
+	part["stats"] = st
 
 const EXTRA_STATS := {
 	LASER_LARGE: {

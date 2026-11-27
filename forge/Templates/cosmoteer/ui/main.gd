@@ -5,6 +5,7 @@ const AssetLoader = preload("res://sim/asset_loader.gd")
 const RangeView = preload("res://ui/range_view.gd")
 const CatalogView = preload("res://ui/catalog.gd")
 const ShipyardView = preload("res://ui/shipyard.gd")
+const WeaponShowcase = preload("res://ui/weapon_showcase.gd")
 const SURFACE := Color("#13232f")
 const EDGE := Color("#324751")
 const WHITE := Color("#e1eae7")
@@ -24,6 +25,8 @@ var stage: VBoxContainer
 var library: VBoxContainer
 var shipyard: VBoxContainer
 var shipyard_tab: Button
+var weapons: VBoxContainer
+var weapons_tab: Button
 var board: Control
 var run_button: Button
 var range_tab: Button
@@ -85,9 +88,11 @@ func _ready() -> void:
 	header.add_child(label("COSMOTEER   /   함선 실험실",23,WHITE))
 	header.add_spacer(false)
 	shipyard_tab = button("조선소 · 전투",func(): _show_tab(shipyard))
+	weapons_tab = button("무기 목록표",func(): _show_tab(weapons))
 	range_tab = button("실험 조종석",func(): _show_tab(stage))
 	catalog_tab = button("추출 데이터",func(): _show_tab(library))
 	header.add_child(shipyard_tab)
+	header.add_child(weapons_tab)
 	header.add_child(range_tab)
 	header.add_child(catalog_tab)
 	root.add_child(HSeparator.new())
@@ -104,6 +109,9 @@ func _ready() -> void:
 	library = CatalogView.new()
 	root.add_child(library)
 	library.build(self)
+	weapons = WeaponShowcase.new()
+	root.add_child(weapons)
+	weapons.build(self)
 	shipyard = ShipyardView.new()
 	root.add_child(shipyard)
 	shipyard.build(self)
@@ -117,6 +125,8 @@ func _on_assets_ready(_count: int) -> void:
 		board.queue_redraw()
 	if library != null and library.has_method("refresh_visuals"):
 		library.refresh_visuals()
+	if weapons != null and weapons.has_method("refresh_visuals"):
+		weapons.refresh_visuals()
 	if shipyard != null:
 		if shipyard.has_method("_refresh_palette_icons"):
 			shipyard._refresh_palette_icons()
@@ -210,7 +220,7 @@ func _add_meter(parent: Control, caption: String, color: Color) -> void:
 	meters.append({"text":value,"bar":bar})
 
 func _show_tab(page: Control) -> void:
-	for pair in [[shipyard,shipyard_tab],[stage,range_tab],[library,catalog_tab]]:
+	for pair in [[shipyard,shipyard_tab],[weapons,weapons_tab],[stage,range_tab],[library,catalog_tab]]:
 		pair[0].visible = pair[0] == page
 		pair[1].modulate = GREEN if pair[0] == page else SOFT
 

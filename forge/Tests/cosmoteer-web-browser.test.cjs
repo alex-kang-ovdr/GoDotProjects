@@ -111,9 +111,21 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
     const shipyardPng = await canvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-shipyard.png') });
     assert.ok(shipyardPng.length > 15000, `shipyard screenshot unexpectedly small (${shipyardPng.length} bytes)`);
 
-    // Click "전투 출격 →" button in top-right header (x ~93%, y ~14.5% in 1240x800).
+    // Click "무기 목록표" header tab (x ~77.1%, y ~5.1% in 1240x800) to verify live weapon demo & sliders on WebGL2.
     const bounds = await canvas.boundingBox();
     assert.ok(bounds && bounds.width > 100 && bounds.height > 100, 'canvas has valid bounding box');
+    await canvas.click({ position: { x: bounds.width * 0.771, y: bounds.height * 0.051 } });
+    await wait(1400);
+    // Select Ion Beam Emitter (4th row in weapon list, x ~14%, y ~34%) so live GPU beam + shield shaders render.
+    await canvas.click({ position: { x: bounds.width * 0.14, y: bounds.height * 0.34 } });
+    await wait(1100);
+    const weaponsPng = await canvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-weapons.png') });
+    assert.ok(weaponsPng.length > 15000, `weapons screenshot unexpectedly small (${weaponsPng.length} bytes)`);
+    assert.ok(!shipyardPng.equals(weaponsPng), 'Opening Weapon Showcase tab should visibly update the Web Godot canvas');
+
+    // Return to "조선소 · 전투" tab (x ~68.5%, y ~5.1%) and click "전투 출격 →" button (x ~93%, y ~14.5%).
+    await canvas.click({ position: { x: bounds.width * 0.685, y: bounds.height * 0.051 } });
+    await wait(500);
     await canvas.click({ position: { x: bounds.width * 0.93, y: bounds.height * 0.145 } });
     await canvas.focus();
     await wait(1400);
@@ -137,6 +149,7 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
       buildId: build.id,
       previewUrl: build.previewUrl,
       shipyardBytes: shipyardPng.length,
+      weaponsBytes: weaponsPng.length,
       battleBytes: battlePng.length,
       consoleLines: consoleLog.length,
     }, null, 2) + '\n');

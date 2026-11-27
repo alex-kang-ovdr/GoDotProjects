@@ -525,6 +525,7 @@ static func _build_ship(design) -> Dictionary:
 			part.energy = part.capacity
 		Flight.prepare_part(part, row)
 		CombatSystems.prepare_part(part)
+		CombatSystems.apply_weapon_overrides(part)
 		if part.id in [Special.ROCKET, Special.EXTENDER]:
 			part.seats = []
 			var source: Dictionary = part.stats.special_propulsion
@@ -788,10 +789,11 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 				gun.chaingun_spin = maxf(0.0, float(gun.get("chaingun_spin", 0.0)) - float(gun.stats.get("spin_down_rate", 0.3)) * DT)
 			continue
 		var is_homing := bool(gun.stats.get("homing", false))
+		var custom_ov := bool(gun.stats.get("_custom_override", false))
 		var eff_range := float(gun.stats.range) * float(gun.get("rail_range_mult", 1.0)) * range_mult
 		var active_mode := missile_mode if side == "player" else ("mine" if not ship.ids.get(CombatSystems.FACTORY_MINE, []).is_empty() else "he")
 		var warhead := CombatSystems.missile_warhead_profile(active_mode, ship) if gun.id == CombatSystems.MISSILE_LAUNCHER else {}
-		if not warhead.is_empty():
+		if not warhead.is_empty() and not custom_ov:
 			eff_range = float(warhead.range) * range_mult
 		if is_homing:
 			var muzzle_pos := grid_world(ship, gun.mount_local)
@@ -829,7 +831,8 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			gun.energy -= spent
 			gun.shots += 1
 			ship.shots += 1
-			var eff_speed := float(warhead.speed) if not warhead.is_empty() else float(gun.stats.projectile_speed) * float(gun.get("rail_speed_mult", 1.0))
+			var use_wh := (not warhead.is_empty()) and (not custom_ov)
+			var eff_speed := float(warhead.speed) if use_wh else float(gun.stats.projectile_speed) * float(gun.get("rail_speed_mult", 1.0))
 			var dmg_mult := float(gun.get("rail_damage_mult", 1.0))
 			var bolt_kind := str(warhead.kind) if not warhead.is_empty() else str(gun.stats.get("weapon_kind", "laser"))
 			var m_accel := CombatSystems.missile_acceleration(bolt_kind)
@@ -842,14 +845,14 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 				"proximity": float(warhead.get("proximity", 0.0)),
 				"turn_rate": deg_to_rad(float(gun.stats.get("turn_rate_deg", 0.0))),
 				"hp": float(gun.stats.get("missile_hp", 0.0)),
-				"shield_damage_mult": float(warhead.shield_damage_mult) if not warhead.is_empty() else float(gun.stats.get("shield_damage_mult", 1.0)),
+				"shield_damage_mult": float(warhead.shield_damage_mult) if use_wh else float(gun.stats.get("shield_damage_mult", 1.0)),
 				"shield_energy_drain": int(warhead.shield_energy_drain) if not warhead.is_empty() else int(gun.stats.get("shield_energy_drain", 0)),
 				"emp_aoe": bool(warhead.get("emp_aoe", false)),
 				"pierce": int(gun.stats.get("pierce", 0)),
-				"penetration": CombatSystems.projectile_penetration(bolt_kind, dmg_mult),
-				"aoe_radius": float(warhead.aoe_radius) if not warhead.is_empty() else float(gun.stats.get("aoe_radius", 0.0)),
+				"penetration": float(gun.stats.get("penetration", CombatSystems.projectile_penetration(bolt_kind, dmg_mult))),
+				"aoe_radius": float(warhead.aoe_radius) if use_wh else float(gun.stats.get("aoe_radius", 0.0)),
 				"hit_uids": {},
-				"ignite": float(warhead.ignite) if not warhead.is_empty() else float(gun.stats.get("ignite_intensity", 0.0)),
+				"ignite": float(warhead.ignite) if use_wh else float(gun.stats.get("ignite_intensity", 0.0)),
 				"pos": muzzle, "previous_pos": muzzle,
 				"velocity": Flight.point_velocity(ship, muzzle) + direction * init_speed,
 				"travelled": 0.0, "range": eff_range,
@@ -857,8 +860,8 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 				"max_speed": eff_speed,
 				"accel": m_accel,
 				"power": float(spent) / gun.stats.battery_per_shot,
-				"damage": float(warhead.damage) if not warhead.is_empty() else float(gun.stats.damage) * dmg_mult,
-				"structural_damage": float(warhead.structural_damage) if not warhead.is_empty() else float(gun.stats.structural_damage) * dmg_mult,
+				"damage": float(warhead.damage) if use_wh else float(gun.stats.damage) * dmg_mult,
+				"structural_damage": float(warhead.structural_damage) if use_wh else float(gun.stats.structural_damage) * dmg_mult,
 			})
 			CombatSystems.apply_weapon_recoil(ship, muzzle, direction, bolt_kind, dmg_mult)
 			_record("shot", side, uid, target)

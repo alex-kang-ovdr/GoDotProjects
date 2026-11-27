@@ -61,6 +61,8 @@
     "sim/operations.gd",
     "ui/range_view.gd",
     "ui/catalog.gd",
+    "ui/weapon_demo_arena.gd",
+    "ui/weapon_showcase.gd",
     "ui/ship_grid.gd",
     "ui/flight_view.gd",
     "ui/engagement.gd",
