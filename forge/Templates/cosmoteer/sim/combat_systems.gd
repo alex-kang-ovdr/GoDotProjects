@@ -614,15 +614,18 @@ static func get_sector(sector_id: String) -> Dictionary:
 
 static func nebula_environment(mission: Dictionary) -> Dictionary:
 	var nid := str(mission.get("nebula", ""))
+	var neb_cfg: Dictionary = get_dll_mechanics().get("nebula_physics", {})
 	match nid:
 		"cloudy":
-			return {"id": "cloudy", "label": "성운 지대 (시계 -10%)", "range_mult": 0.90, "shield_drain_dps": 0.0, "lightning": false, "color": "#5f8cc4"}
+			var c: Dictionary = neb_cfg.get("cloudy", {})
+			return {"id": "cloudy", "label": "성운 지대 (시계 -10%)", "range_mult": 0.90, "shield_drain_dps": 0.0, "lightning": false, "linear_damping_factor": float(c.get("linear_damping_factor", 1.0)), "angular_damping_factor": float(c.get("angular_damping_factor", 1.0)), "color": "#5f8cc4"}
 		"electron":
-			return {"id": "electron", "label": "전자 성운 (시계 -15% · 방어막 간섭)", "range_mult": 0.85, "shield_drain_dps": 140.0, "lightning": false, "color": "#58d4ff"}
+			var e: Dictionary = neb_cfg.get("electron", {})
+			return {"id": "electron", "label": "전자 성운 (관성 감쇠 50% · 방어막 간섭)", "range_mult": 0.85, "shield_drain_dps": 140.0, "lightning": false, "linear_damping_factor": float(e.get("linear_damping_factor", 0.5)), "angular_damping_factor": float(e.get("angular_damping_factor", 0.5)), "color": "#58d4ff"}
 		"ion_storm":
-			return {"id": "ion_storm", "label": "이온 폭풍 (시계 -20% · 방어막 교란)", "range_mult": 0.80, "shield_drain_dps": 220.0, "lightning": true, "color": "#b26eff"}
+			return {"id": "ion_storm", "label": "이온 폭풍 (연쇄 낙뢰 · 방어막 교란)", "range_mult": 0.80, "shield_drain_dps": 220.0, "lightning": true, "linear_damping_factor": 1.0, "angular_damping_factor": 1.0, "color": "#b26eff"}
 		_:
-			return {"id": "", "label": "", "range_mult": 1.0, "shield_drain_dps": 0.0, "lightning": false, "color": ""}
+			return {"id": "", "label": "", "range_mult": 1.0, "shield_drain_dps": 0.0, "lightning": false, "linear_damping_factor": 1.0, "angular_damping_factor": 1.0, "color": ""}
 
 
 static func get_part_spec(part_id: String) -> Dictionary:
@@ -1130,11 +1133,134 @@ static func apply_emp_drain(victim: Dictionary, center_world: Vector2, aoe_radiu
 			var collapsed := apply_shield_damage(part, drain_amt * shield_ratio, 0)
 			if collapsed:
 				shields_collapsed.append(uid)
+	apply_shield_area_status(victim, center_world, radius, 3.5)
 	return {
 		"parts_drained": parts_drained,
 		"energy_drained": energy_drained,
 		"shields_collapsed": shields_collapsed,
 	}
+
+
+## Cosmoteer.Simulation.HitEffects.AreaShieldStatusApplicationEffectRules:
+## Inflict shield disruption status & reboot delay penalty across shields within radius.
+static func apply_shield_area_status(victim: Dictionary, center_world: Vector2, radius: float, duration: float = 3.0) -> int:
+	if radius <= 0.1 or duration <= 0.0:
+		return 0
+	var cfg: Dictionary = get_dll_mechanics().get("shield_status_application", {})
+	var reboot_bonus := float(cfg.get("reboot_delay_bonus", 1.25))
+	var affected := 0
+	for sid in SHIELD_IDS:
+		for uid in victim.get("ids", {}).get(sid, []):
+			var sp: Dictionary = victim.parts[uid]
+			if float(sp.get("hp", 0.0)) <= 0.0:
+				continue
+			var pcenter: Vector2 = Vector2(victim.position) + (Vector2(sp.cell) + Vector2(sp.size) * 0.5 - Vector2(victim.center_of_mass)).rotated(float(victim.heading))
+			if pcenter.distance_to(center_world) <= radius:
+				sp["shield_disrupted"] = maxf(float(sp.get("shield_disrupted", 0.0)), duration)
+				if float(sp.get("shield_reboot", 0.0)) > 0.0:
+					sp["shield_reboot"] = float(sp.shield_reboot) + reboot_bonus
+				affected += 1
+	return affected
+
+
+## Cosmoteer.Simulation.HitEffects.ChainLightningEffectRules + nebula_ion_storm.rules:
+## Deterministic Ion Storm lightning strike hitting shields first or chaining across hull parts.
+static func tick_ion_storm_lightning(ship: Dictionary, side: String, dt: float, tick: int, force_strike: bool = false) -> Dictionary:
+	var out := {"struck": false, "arcs": [], "destroyed": [], "shields_collapsed": []}
+	var cfg: Dictionary = get_dll_mechanics().get("nebula_physics", {}).get("ion_storm", {})
+	var chance_per_tile := float(cfg.get("lightning_chance_per_tile_per_sec", 0.006))
+	var base_dmg := float(cfg.get("sim_strike_damage", 650.0))
+	var chain_jumps := int(cfg.get("chain_jumps", 2))
+	var chain_falloff := float(cfg.get("chain_falloff", 0.60))
+	var chain_range := float(cfg.get("chain_range", 4.5))
+	var alive_uids: Array[int] = []
+	var tile_count := 0
+	for uid_key in ship.get("parts", {}):
+		var p: Dictionary = ship.parts[uid_key]
+		if float(p.get("hp", 0.0)) > 0.0:
+			alive_uids.append(int(uid_key))
+			var sz: Vector2i = p.get("size", Vector2i.ONE)
+			tile_count += maxi(1, sz.x * sz.y)
+	if alive_uids.is_empty():
+		return out
+	var seed_val: int = absi((tick * 1103515245 + (12345 if side == "player" else 67891)) & 0x7fffffff)
+	var roll := float(seed_val % 100000) / 100000.0
+	var strike_prob := clampf(float(tile_count) * chance_per_tile * dt, 0.0, 0.25)
+	if not force_strike and roll >= strike_prob:
+		return out
+	out["struck"] = true
+	# DoInitialStrikes: prioritize active shields if any are up
+	var active_shields: Array[int] = []
+	for sid in SHIELD_IDS:
+		for suid in ship.get("ids", {}).get(sid, []):
+			var sp: Dictionary = ship.parts[suid]
+			if float(sp.get("hp", 0.0)) > 0.0 and bool(sp.get("shield_active", false)):
+				active_shields.append(int(suid))
+	if not active_shields.is_empty():
+		var suid: int = active_shields[seed_val % active_shields.size()]
+		var sp: Dictionary = ship.parts[suid]
+		var scenter := shield_world_center(ship, sp)
+		var sky_pt := scenter + Vector2(0.0, -28.0)
+		var collapsed := apply_shield_damage(sp, base_dmg * 1.4, 240)
+		sp["shield_disrupted"] = maxf(float(sp.get("shield_disrupted", 0.0)), 2.5)
+		out.arcs.append({"from": sky_pt, "to": scenter, "side": "ion_storm", "ttl": 0.22})
+		if collapsed:
+			out.shields_collapsed.append(suid)
+		return out
+	# Unshielded hull strike + DoChainStrikes hopping to adjacent parts
+	var first_uid: int = alive_uids[seed_val % alive_uids.size()]
+	var cur_uid := first_uid
+	var cur_pos := shield_world_center(ship, ship.parts[cur_uid])
+	var sky_from := cur_pos + Vector2(0.0, -28.0)
+	var cur_dmg := base_dmg
+	var visited := {}
+	for hop in range(chain_jumps + 1):
+		if not ship.parts.has(cur_uid) or visited.has(cur_uid):
+			break
+		visited[cur_uid] = true
+		var part: Dictionary = ship.parts[cur_uid]
+		if float(part.get("hp", 0.0)) <= 0.0:
+			break
+		var prev_hp := float(part.hp)
+		part.hp = maxf(0.0, prev_hp - cur_dmg)
+		part["disruptor_drain"] = maxf(float(part.get("disruptor_drain", 0.0)), 2.5)
+		if prev_hp > 0.0 and float(part.hp) <= 0.0:
+			out.destroyed.append(cur_uid)
+		var dest_pos := shield_world_center(ship, part)
+		out.arcs.append({"from": sky_from if hop == 0 else cur_pos, "to": dest_pos, "side": "ion_storm", "ttl": 0.22})
+		cur_pos = dest_pos
+		cur_dmg *= chain_falloff
+		# Find closest unvisited alive part within chain_range
+		var next_uid := -1
+		var best_d := chain_range + 0.01
+		for cand_uid in alive_uids:
+			if visited.has(cand_uid):
+				continue
+			var cp: Dictionary = ship.parts[cand_uid]
+			if float(cp.get("hp", 0.0)) <= 0.0:
+				continue
+			var d := cur_pos.distance_to(shield_world_center(ship, cp))
+			if d < best_d:
+				best_d = d
+				next_uid = cand_uid
+		if next_uid < 0:
+			break
+		cur_uid = next_uid
+	return out
+
+
+## Cosmoteer.Ships.Crew.Jobs.SalvageJob.CanAssistWithManipulator:
+## Manipulator beams boost combat wreckage salvage credit yield.
+static func salvage_multiplier(ship: Dictionary) -> float:
+	var cfg: Dictionary = get_dll_mechanics().get("manipulator_salvage", {})
+	var per_beam := float(cfg.get("bonus_per_manipulator", 0.35))
+	var max_mult := float(cfg.get("max_salvage_mult", 2.0))
+	var count := 0
+	for uid in ship.get("ids", {}).get(MANIPULATOR_BEAM, []):
+		var mp: Dictionary = ship.parts[uid]
+		if float(mp.get("hp", 0.0)) > 0.0 and not bool(mp.get("severed", false)):
+			count += 1
+	return minf(max_mult, 1.0 + float(count) * per_beam)
 
 
 ## Cosmoteer.Simulation.HitEffects.AreaImpulseEffectRules (PushShip / ApplyFalloff):
@@ -1990,6 +2116,13 @@ static func tick_shields(ship: Dictionary, dt: float) -> void:
 				part.shield_reboot = maxf(0.0, part.shield_reboot - dt)
 				part.shield_active = false
 				continue
+			var s_disrupt := float(part.get("shield_disrupted", 0.0))
+			if s_disrupt > 0.0:
+				part["shield_disrupted"] = maxf(0.0, s_disrupt - dt)
+				var bleed := float(get_dll_mechanics().get("shield_status_application", {}).get("status_drain_dps", 160.0)) * dt
+				if float(part.shield_hp) > 0.0:
+					part.shield_hp = maxf(0.0, float(part.shield_hp) - bleed)
+					part.shield_flash = maxf(float(part.shield_flash), 0.35)
 			if part.energy <= 0:
 				if part.shield_hp <= 0.0:
 					part.shield_active = false

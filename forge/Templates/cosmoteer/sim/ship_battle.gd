@@ -96,6 +96,10 @@ func start(design, opponent = null, operation: Dictionary = {}) -> bool:
 	var half_distance := float(mission.get("distance", 120.0)) * 0.5
 	Flight.deploy(player, Vector2(-half_distance, 0), 0.0, design.ship_physics)
 	Flight.deploy(enemy, Vector2(half_distance, 0), PI, opponent.ship_physics)
+	var start_env := CombatSystems.nebula_environment(mission)
+	for s_ref in [player, enemy]:
+		s_ref["nebula_linear_damping"] = float(start_env.get("linear_damping_factor", 1.0))
+		s_ref["nebula_angular_damping"] = float(start_env.get("angular_damping_factor", 1.0))
 	_prepare_engines(player)
 	_prepare_engines(enemy)
 	cargo_capacity = CombatSystems.cargo_capacity(player)
@@ -675,6 +679,17 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			var sp: Dictionary = ship.parts[suid]
 			if sp.get("shield_active", false):
 				CombatSystems.apply_shield_damage(sp, neb_drain * DT)
+	if bool(env_info.get("lightning", false)):
+		var strike := CombatSystems.tick_ion_storm_lightning(ship, side, DT, _tick)
+		if bool(strike.get("struck", false)):
+			for arc in strike.get("arcs", []):
+				pd_beams.append(arc)
+			var storm_attacker := "enemy" if side == "player" else "player"
+			for suid in strike.get("shields_collapsed", []):
+				_record("shield_down", storm_attacker, int(suid), int(suid))
+				events[-1].pos = part_world(ship, int(suid))
+			for duid in strike.get("destroyed", []):
+				_on_part_destroyed(ship, int(duid), storm_attacker, int(duid), part_world(ship, int(duid)))
 	var pd_shots := CombatSystems.tick_point_defense(ship, side, projectiles, DT)
 	pd_shots.append_array(CombatSystems.tick_flak_defense(ship, side, projectiles, DT))
 	if not pd_shots.is_empty():
@@ -981,7 +996,7 @@ func _on_part_destroyed(victim: Dictionary, uid: int, attacker_side: String, tar
 	Flight.refresh_mass(victim)
 	if victim == enemy and attacker_side == "player":
 		var row: Dictionary = victim.design.by_id.get(part.id, {})
-		salvage_credits += CombatSystems.part_salvage_value(row)
+		salvage_credits += roundi(float(CombatSystems.part_salvage_value(row)) * CombatSystems.salvage_multiplier(player))
 	_record("destroyed", attacker_side, uid, target)
 	events[-1].pos = pos
 	if part.id == CombatSystems.EXPLOSIVE_CHARGE:

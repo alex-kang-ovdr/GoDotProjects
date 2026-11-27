@@ -22,9 +22,9 @@ func _check(ok: bool, label: String) -> void:
 func test() -> void:
 	# 1. Verify reverse-engineered logic_trace.json & dll_mechanics.json load cleanly
 	var trace = JSON.parse_string(FileAccess.get_file_as_string("res://data/logic_trace.json"))
-	_check(trace is Dictionary and trace.get("methods", []).size() >= 115, "expanded logic_trace.json traces >= 115 Cosmoteer.dll methods")
+	_check(trace is Dictionary and trace.get("methods", []).size() >= 130, "expanded logic_trace.json traces >= 130 Cosmoteer.dll methods")
 	var mech := CombatSystems.get_dll_mechanics()
-	_check(not mech.is_empty() and int(mech.get("traced_methods", 0)) >= 115, "dll_mechanics.json v7 loads reverse-engineered constants")
+	_check(not mech.is_empty() and int(mech.get("traced_methods", 0)) >= 130, "dll_mechanics.json v8 loads reverse-engineered constants")
 
 	# 2. BulletPenetratingHit: exact projectile penetration & part resistance
 	_check(is_equal_approx(CombatSystems.projectile_penetration("cannon"), 5.0), "medium cannon penetration == 5.0")
@@ -338,6 +338,62 @@ func test() -> void:
 	var eff_large := CombatSystems.ftl_jump_efficiency(ftl_large)
 	_check(float(eff_none.efficiency) == 0.0 and is_equal_approx(float(eff_large.efficiency), 0.5), "FtlManager computes exact 50% jump efficiency inside hyperdrive_large range")
 	_check(CombatSystems.ftl_local_jump_fuel_cost(ftl_large, 500.0) < CombatSystems.ftl_local_jump_fuel_cost(ftl_none, 500.0), "Hyperdrive coverage lowers FTL local jump fuel cost")
+
+	# 27. ShipNebulasTracker: Electron Nebula halves linear & angular drag in Flight.advance
+	var neb_elec := CombatSystems.nebula_environment({"nebula": "electron"})
+	_check(is_equal_approx(float(neb_elec.linear_damping_factor), 0.5) and is_equal_approx(float(neb_elec.angular_damping_factor), 0.5), "Electron nebula exposes 50% linear & angular damping factors")
+	var b_norm := ShipBattle.new()
+	b_norm.start(design)
+	var b_elec := ShipBattle.new()
+	b_elec.start(design, null, {"nebula": "electron"})
+	b_norm.player.velocity = Vector2(30.0, 0.0)
+	b_elec.player.velocity = Vector2(30.0, 0.0)
+	Flight2.advance(b_norm.player, Vector2.ZERO, 0.0, 0.5)
+	Flight2.advance(b_elec.player, Vector2.ZERO, 0.0, 0.5)
+	_check(Vector2(b_elec.player.velocity).x > Vector2(b_norm.player.velocity).x + 0.2, "ShipNebulasTracker electron nebula reduces velocity damping during Flight.advance")
+
+	# 28. ChainLightningEffectRules: Ion Storm lightning hits active shield first or chains across hull parts
+	var storm_ship := {
+		"position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0,
+		"ids": {},
+		"parts": {
+			401: {"id": "cosmoteer.corridor", "hp": 1000.0, "cell": Vector2i(0, 0), "size": Vector2i(1, 1)},
+			402: {"id": "cosmoteer.corridor", "hp": 1000.0, "cell": Vector2i(2, 0), "size": Vector2i(1, 1)},
+			403: {"id": "cosmoteer.corridor", "hp": 1000.0, "cell": Vector2i(4, 0), "size": Vector2i(1, 1)},
+		},
+	}
+	var strike_hull := CombatSystems.tick_ion_storm_lightning(storm_ship, "player", 0.016, 42, true)
+	_check(bool(strike_hull.struck) and strike_hull.arcs.size() >= 2, "ChainLightningEffectRules arcs across multiple adjacent hull parts (%d arcs)" % strike_hull.arcs.size())
+	var dmg_count := 0
+	for p_storm in storm_ship.parts.values():
+		if float(p_storm.hp) < 1000.0:
+			dmg_count += 1
+	_check(dmg_count >= 2, "ChainLightningEffectRules damages primary & chained modules (%d damaged)" % dmg_count)
+
+	# 29. AreaShieldStatusApplicationEffectRules: disrupted shield bleeds HP over tick_shields
+	var sd_ship := {
+		"command": true, "overclock": false, "position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0,
+		"ids": {CombatSystems.SHIELD_SMALL: [501]},
+		"parts": {
+			501: {"id": CombatSystems.SHIELD_SMALL, "hp": 2000.0, "energy": 0, "capacity": 6000, "clock": 0, "cell": Vector2i.ZERO, "size": Vector2i(1, 1), "shield_hp": 3000.0, "shield_max_hp": 6000.0, "shield_active": true, "shield_reboot": 0.0, "shield_flash": 0.0, "shield_radius": 7.5, "stats": {"shield_radius": 7.5, "drain_interval": 1.0, "drain_quantity": 100, "recharge_rate": 600.0, "power_per_hp": 0.5}},
+		},
+	}
+	var aff_sh := CombatSystems.apply_shield_area_status(sd_ship, Vector2.ZERO, 10.0, 3.0)
+	sd_ship.parts[501].energy = 1
+	CombatSystems.tick_shields(sd_ship, 0.5)
+	_check(aff_sh == 1 and float(sd_ship.parts[501].shield_hp) < 2990.0, "AreaShieldStatusApplicationEffectRules disrupts shield and bleeds shield HP")
+
+	# 30. SalvageJob.CanAssistWithManipulator: manipulator beams scale combat salvage multiplier
+	var sal_plain := {"ids": {}, "parts": {}}
+	var sal_manip := {
+		"ids": {CombatSystems.MANIPULATOR_BEAM: [601, 602]},
+		"parts": {
+			601: {"id": CombatSystems.MANIPULATOR_BEAM, "hp": 1000.0, "severed": false},
+			602: {"id": CombatSystems.MANIPULATOR_BEAM, "hp": 1000.0, "severed": false},
+		},
+	}
+	_check(is_equal_approx(CombatSystems.salvage_multiplier(sal_plain), 1.0), "Ship without manipulator beams has 1.0x salvage yield")
+	_check(is_equal_approx(CombatSystems.salvage_multiplier(sal_manip), 1.7), "2 live manipulator beams grant 1.7x salvage yield multiplier")
 
 	print("DLL mechanics checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

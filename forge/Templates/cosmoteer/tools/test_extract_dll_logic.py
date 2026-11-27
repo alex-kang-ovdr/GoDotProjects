@@ -16,7 +16,7 @@ class DllLogicExtractionTests(unittest.TestCase):
 
         trace = json.loads(LOGIC_TRACE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(trace["assembly"], "Cosmoteer")
-        self.assertGreaterEqual(len(trace["methods"]), 115)
+        self.assertGreaterEqual(len(trace["methods"]), 130)
         method_keys = {(m["type"], m["name"]) for m in trace["methods"]}
         for required in [
             ("Cosmoteer.Ships.Parts.Weapons.BulletEmitter", "Emit"),
@@ -54,6 +54,10 @@ class DllLogicExtractionTests(unittest.TestCase):
             ("Cosmoteer.Simulation.HitEffects.AreaImpulseEffectRules", "PushShip"),
             ("Cosmoteer.Ships.Parts.Ftl.FtlManager", "CalculateJumpCostFactor"),
             ("Cosmoteer.Ships.Parts.Weapons.RailgunProjectile", "OnUpdateProjectile"),
+            ("Cosmoteer.Ships.ShipNebulasTracker", "GetNebulaStrength"),
+            ("Cosmoteer.Simulation.HitEffects.ChainLightningEffectRules", "DoChainStrikes"),
+            ("Cosmoteer.Simulation.HitEffects.AreaShieldStatusApplicationEffectRules", "AffectShieldParts"),
+            ("Cosmoteer.Ships.Crew.Jobs.SalvageJob", "CanAssistWithManipulator"),
         ]:
             self.assertIn(required, method_keys, f"missing traced DLL method: {required}")
 
@@ -88,6 +92,10 @@ class DllLogicExtractionTests(unittest.TestCase):
         self.assertEqual(mech["emp_drain"]["missile_emp_total_drain"], 18000.0)
         self.assertEqual(mech["emp_drain"]["missile_emp_radius"], 18.0)
         self.assertGreaterEqual(mech["explosive_slices"]["slice_count"], 16)
+        self.assertAlmostEqual(mech["nebula_physics"]["electron"]["linear_damping_factor"], 0.5, places=4)
+        self.assertAlmostEqual(mech["nebula_physics"]["electron"]["angular_damping_factor"], 0.5, places=4)
+        self.assertAlmostEqual(mech["nebula_physics"]["ion_storm"]["lightning_chance_per_tile_per_sec"], 0.006, places=4)
+        self.assertEqual(mech["nebula_physics"]["ion_storm"]["raw_strike_damage"], 5000.0)
 
     @unittest.skipUnless(
         (COSMOTEER_ROOT / "Bin" / "Cosmoteer.dll").is_file(),

@@ -252,11 +252,13 @@ static func advance(ship: Dictionary, move: Vector2, turn: float, dt: float) -> 
 		force += applied * fraction * hyperdrive_mult
 		torque += moment * fraction * hyperdrive_mult
 	var physics: Dictionary = ship.physics
+	var lin_damp_f := clampf(float(ship.get("nebula_linear_damping", 1.0)), 0.1, 2.0)
+	var ang_damp_f := clampf(float(ship.get("nebula_angular_damping", 1.0)), 0.1, 2.0)
 	var v: Vector2 = ship.velocity + force.rotated(ship.heading) / float(ship.mass) * dt
 	var speed := v.length()
-	var drag := maxf(physics.linear_min_damping * speed, physics.linear_drag_coefficient * pow(speed, physics.linear_drag_exponent))
+	var drag := maxf(physics.linear_min_damping * speed, physics.linear_drag_coefficient * pow(speed, physics.linear_drag_exponent)) * lin_damp_f
 	ship.velocity = v.move_toward(Vector2.ZERO, drag * dt)
-	var omega: float = (ship.angular_velocity + torque / ship.inertia * dt) * exp(-physics.angular_drag_coefficient * dt)
+	var omega: float = (ship.angular_velocity + torque / ship.inertia * dt) * exp(-physics.angular_drag_coefficient * ang_damp_f * dt)
 	ship.angular_velocity = clampf(omega, -physics.max_abs_angular_velocity, physics.max_abs_angular_velocity)
 	ship.position += Vector2(ship.velocity) * dt
 	ship.heading = wrapf(ship.heading + ship.angular_velocity * dt, -PI, PI)

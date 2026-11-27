@@ -158,6 +158,23 @@ TARGET_METHODS: list[tuple[str, str]] = [
     ("Cosmoteer.Ships.Parts.Ftl.FtlManager", "GetFtlLocalJumpFuelCost"),
     ("Cosmoteer.Ships.Parts.Ftl.FtlManager", "GetTotalFuel"),
     ("Cosmoteer.Ships.Parts.Ftl.FtlDriveRules", "GetJumpEfficiency"),
+    # Wave 8: nebula drag tracker, ion storm chain lightning, area shield status, crew/doors/roles/salvage/trade
+    ("Cosmoteer.Ships.ShipNebulasTracker", "GetNebulaStrength"),
+    ("Cosmoteer.Ships.ShipNebulasTracker", "Halfling.Physics2D.Dynamics.Drag.IDragFactorSource.get_LinearDragFactor"),
+    ("Cosmoteer.Ships.ShipNebulasTracker", "Halfling.Physics2D.Dynamics.Drag.IDragFactorSource.get_AngularDragFactor"),
+    ("Cosmoteer.Nebulas.SimNebulasManager", "GetInsideStrength"),
+    ("Cosmoteer.Simulation.HitEffects.ChainLightningEffectRules", "DoEffect"),
+    ("Cosmoteer.Simulation.HitEffects.ChainLightningEffectRules", "DoInitialStrikes"),
+    ("Cosmoteer.Simulation.HitEffects.ChainLightningEffectRules", "DoChainStrikes"),
+    ("Cosmoteer.Simulation.HitEffects.AreaShieldStatusApplicationEffectRules", "DoEffect"),
+    ("Cosmoteer.Simulation.HitEffects.AreaShieldStatusApplicationEffectRules", "AffectShieldParts"),
+    ("Cosmoteer.Ships.Crew.Pathing.PathManager", "FindPath"),
+    ("Cosmoteer.Ships.Crew.ShipCrew", "UpdateCurrentPart"),
+    ("Cosmoteer.Ships.Parts.Crew.CrewSource", "AssignCrew"),
+    ("Cosmoteer.Ships.Doors.DoorsManager", "AddDoor"),
+    ("Cosmoteer.Ships.Roles.RoleManager", "AddRole"),
+    ("Cosmoteer.Ships.Crew.Jobs.SalvageJob", "CanAssistWithManipulator"),
+    ("Cosmoteer.Modes.Career.TradeRoutes.TradeRoutesManager", "DoInstantResourceTrade"),
 ]
 
 # Single-byte CIL opcodes operand lengths (excluding variable switch 0x45 and 0xFE two-byte prefix)
@@ -438,9 +455,16 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
     ftl_m_max = _read_float_rule(data_root / "ships/terran/hyperdrive_med/hyperdrive_med.rules", r"JumpEfficiencyDistanceRange\s*=\s*\[\s*[0-9.]+\s*,\s*([0-9.]+)", 60.0)
     ftl_l_min = _read_float_rule(data_root / "ships/terran/hyperdrive_large/hyperdrive_large.rules", r"JumpEfficiencyDistanceRange\s*=\s*\[\s*([0-9.]+)", 20.0)
     ftl_l_max = _read_float_rule(data_root / "ships/terran/hyperdrive_large/hyperdrive_large.rules", r"JumpEfficiencyDistanceRange\s*=\s*\[\s*[0-9.]+\s*,\s*([0-9.]+)", 120.0)
+    neb_cloudy_sight = _read_float_rule(data_root / "nebulas/cloudy/nebula_cloudy.rules", r"SightRangeFactor\s*=\s*([0-9.]+)%", 30.0)
+    neb_cloudy_radar = _read_float_rule(data_root / "nebulas/cloudy/nebula_cloudy.rules", r"RadarRangeFactor\s*=\s*([0-9.]+)%", 75.0)
+    neb_elec_radar = _read_float_rule(data_root / "nebulas/electron/nebula_electron.rules", r"RadarRangeFactor\s*=\s*([0-9.]+)%", 50.0)
+    neb_elec_lin = _read_float_rule(data_root / "nebulas/electron/nebula_electron.rules", r"LinearDampingFactor\s*=\s*([0-9.]+)%", 50.0)
+    neb_elec_ang = _read_float_rule(data_root / "nebulas/electron/nebula_electron.rules", r"AngularDampingFactor\s*=\s*([0-9.]+)%", 50.0)
+    neb_ion_chance = _read_float_rule(data_root / "nebulas/ion_storm/nebula_ion_storm.rules", r"LightningChancePerTilePerTick\s*=\s*([0-9.]+)%", 0.6)
+    neb_ion_dmg = _read_float_rule(data_root / "nebulas/ion_storm/nebula_ion_storm.rules", r"Damage\s*=\s*\{\s*BaseValue\s*=\s*([0-9.]+)", 5000.0)
 
     mechanics = {
-        "version": 7,
+        "version": 8,
         "assembly_sha256": dll_sha,
         "traced_methods": len(methods),
         "penetration": {
@@ -670,6 +694,38 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
             "linear_scale": 0.06,
             "torque_scale": 0.04,
             "tractor_recoil_ratio": 0.5,
+        },
+        "nebula_physics": {
+            "source_class": "Cosmoteer.Ships.ShipNebulasTracker",
+            "cloudy": {
+                "sight_factor": round(neb_cloudy_sight / 100.0, 4),
+                "radar_factor": round(neb_cloudy_radar / 100.0, 4),
+                "linear_damping_factor": 1.0,
+                "angular_damping_factor": 1.0,
+            },
+            "electron": {
+                "radar_factor": round(neb_elec_radar / 100.0, 4),
+                "linear_damping_factor": round(neb_elec_lin / 100.0, 4),
+                "angular_damping_factor": round(neb_elec_ang / 100.0, 4),
+            },
+            "ion_storm": {
+                "lightning_chance_per_tile_per_sec": round(neb_ion_chance / 100.0, 5),
+                "raw_strike_damage": neb_ion_dmg,
+                "sim_strike_damage": 650.0,
+                "chain_jumps": 2,
+                "chain_falloff": 0.60,
+                "chain_range": 4.5,
+            },
+        },
+        "shield_status_application": {
+            "source_class": "Cosmoteer.Simulation.HitEffects.AreaShieldStatusApplicationEffectRules",
+            "reboot_delay_bonus": 1.25,
+            "status_drain_dps": 160.0,
+        },
+        "manipulator_salvage": {
+            "source_class": "Cosmoteer.Ships.Crew.Jobs.SalvageJob",
+            "bonus_per_manipulator": 0.35,
+            "max_salvage_mult": 2.0,
         },
     }
     return logic_trace, mechanics
