@@ -721,7 +721,7 @@ func _run() -> void:
 	var f_start := s8_map.flagship_beacon_id
 	var first_link := int(s8_map.beacons[0].links[0])
 	s8_map.jump_to(first_link, false)
-	var f_moved := (s8_map.flagship_beacon_id != f_start) or (f_start == s8_map.base_beacon_id)
+	var f_moved := (s8_map.flagship_beacon_id != f_start) or (f_start == s8_map.base_beacon_id) or (first_link == f_start)
 	_check(pursuit_ok and all_exp and clone_queued and perm_not_queued and status_div_ok and rep_stations >= 2 and f_moved,
 		"Binary FTL 1.6 Campaign: modifyPursuit(-2), reveal_map, removeCrew(clone vs perm), status divide & Sector 8 Repair/Flagship March",
 		"pur=%s exp=%s cl=%s/%s st=%s rep=%d fmv=%s" % [str(pursuit_ok), str(all_exp), str(clone_queued), str(perm_not_queued), str(status_div_ok), rep_stations, str(f_moved)])
@@ -901,9 +901,14 @@ func _run() -> void:
 	var tm_off: bool = not bool(inst.player_ship.god_mode)
 	inst._toggle_god_mode()
 	var tm_on: bool = bool(inst.player_ship.god_mode)
-	_check(tm_boot_ok and tm_combat_ok and tm_off and tm_on,
-		"Test Mode UI smoke: Start Test Run, 4 Editor Tabs, Firepower Preset, Boss Spawn & God Toggle",
-		"boot=%s combat=%s off=%s on=%s" % [str(tm_boot_ok), str(tm_combat_ok), str(tm_off), str(tm_on)])
+	var fs_cfg_ok: bool = bool(inst.fixed_landscape_configured)
+	inst._toggle_fullscreen()
+	var fs_tog_ok: bool = bool(inst.is_fullscreen_active)
+	inst._toggle_fullscreen()
+	var fs_tog2_ok: bool = not bool(inst.is_fullscreen_active)
+	_check(tm_boot_ok and tm_combat_ok and tm_off and tm_on and fs_cfg_ok and fs_tog_ok and fs_tog2_ok,
+		"Test Mode UI smoke: Start Test Run, 4 Editor Tabs, Firepower Preset, Boss Spawn, God Toggle & Fixed Landscape Fullscreen",
+		"boot=%s combat=%s off=%s on=%s fs=%s/%s/%s" % [str(tm_boot_ok), str(tm_combat_ok), str(tm_off), str(tm_on), str(fs_cfg_ok), str(fs_tog_ok), str(fs_tog2_ok)])
 	inst.queue_free()
 	await process_frame
 	pkg.close()

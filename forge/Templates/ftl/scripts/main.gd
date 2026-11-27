@@ -43,6 +43,8 @@ var test_search: String = ""
 var test_weapon_type_filter: String = "ALL"
 var test_enemy_sector_scale: int = 3
 var test_replace_when_full: bool = true
+var fixed_landscape_configured: bool = false
+var is_fullscreen_active: bool = false
 
 # UI nodes
 var ui_layer: CanvasLayer
@@ -62,6 +64,7 @@ var _hud_accum: float = 0.0
 func _ready() -> void:
 	if get_tree() != null and get_tree().root != null:
 		get_tree().root.set_meta("playhub_native_touch_controls", true)
+	_configure_fixed_landscape_fullscreen()
 	_install_ui_font()
 
 	pkg = FTLPkg.new()
@@ -158,6 +161,181 @@ func _exit_tree() -> void:
 		pkg.close()
 	if ThemeDB.fallback_font == ui_font:
 		ThemeDB.fallback_font = null
+
+
+func _configure_fixed_landscape_fullscreen() -> void:
+	fixed_landscape_configured = true
+	var ds_name := DisplayServer.get_name().to_lower()
+	var is_headless := ds_name.contains("headless")
+	# Lock fixed primary landscape on mobile/handheld (no sensor auto-rotation)
+	if not is_headless and DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+	if OS.has_feature("web"):
+		var js := """
+(function () {
+  if (window.__FTL_FULLSCREEN_CTRL__) {
+    window.__FTL_FULLSCREEN_CTRL__.lockLandscape();
+    return;
+  }
+  try {
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (!vp) {
+      vp = document.createElement('meta');
+      vp.name = 'viewport';
+      document.head.appendChild(vp);
+    }
+    vp.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+    if (!document.getElementById('ftl-fixed-landscape-style')) {
+      var st = document.createElement('style');
+      st.id = 'ftl-fixed-landscape-style';
+      st.textContent = [
+        'html, body { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #05080c !important; touch-action: none !important; overscroll-behavior: none !important; }',
+        '#canvas { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; display: block !important; transform: none !important; }'
+      ].join('\\n');
+      document.head.appendChild(st);
+    }
+  } catch (_) {}
+
+  function isFs() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function lockLandscape() {
+    try {
+      if (screen && screen.orientation && typeof screen.orientation.lock === 'function') {
+        screen.orientation.lock('landscape-primary').catch(function () {
+          try { screen.orientation.lock('landscape').catch(function () {}); } catch (_) {}
+        });
+      }
+    } catch (_) {}
+  }
+  function notifyParent(action) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'playhub:request_fullscreen',
+          action: action,
+          orientation: 'landscape-primary'
+        }, '*');
+      }
+    } catch (_) {}
+  }
+  function enter() {
+    notifyParent('enter');
+    try {
+      var el = document.documentElement || document.getElementById('canvas') || document.body;
+      var req = el && (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen);
+      if (!isFs() && typeof req === 'function') {
+        var res = req.call(el, { navigationUI: 'hide' });
+        if (res && typeof res.then === 'function') {
+          res.then(lockLandscape).catch(lockLandscape);
+        } else {
+          lockLandscape();
+        }
+      } else {
+        lockLandscape();
+      }
+    } catch (_) {
+      lockLandscape();
+    }
+  }
+  function exit() {
+    notifyParent('exit');
+    try {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (isFs() && typeof ex === 'function') {
+        var r = ex.call(document);
+        if (r && typeof r.catch === 'function') r.catch(function () {});
+      }
+    } catch (_) {}
+  }
+  function toggle() {
+    if (isFs()) exit();
+    else enter();
+  }
+  window.__FTL_FULLSCREEN_CTRL__ = {
+    enter: enter,
+    exit: exit,
+    toggle: toggle,
+    lockLandscape: lockLandscape,
+    isFullscreen: isFs
+  };
+  var armed = true;
+  function onFirstGesture() {
+    if (!armed) return;
+    armed = false;
+    enter();
+    window.removeEventListener('pointerdown', onFirstGesture, true);
+    window.removeEventListener('touchstart', onFirstGesture, true);
+    window.removeEventListener('keydown', onFirstGesture, true);
+  }
+  window.addEventListener('pointerdown', onFirstGesture, true);
+  window.addEventListener('touchstart', onFirstGesture, true);
+  window.addEventListener('keydown', onFirstGesture, true);
+  document.addEventListener('fullscreenchange', function () {
+    if (isFs()) lockLandscape();
+  });
+  document.addEventListener('webkitfullscreenchange', function () {
+    if (isFs()) lockLandscape();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && isFs()) lockLandscape();
+  });
+  lockLandscape();
+})();
+"""
+		JavaScriptBridge.eval(js, true)
+	elif not is_headless and not OS.has_feature("editor"):
+		var has_res_arg := false
+		for arg in OS.get_cmdline_args():
+			if str(arg).begins_with("--resolution") or str(arg) == "--windowed":
+				has_res_arg = true
+				break
+		if not has_res_arg:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+			is_fullscreen_active = true
+
+
+func _request_fixed_landscape_fullscreen() -> void:
+	var ds_name := DisplayServer.get_name().to_lower()
+	if ds_name.contains("headless"):
+		return
+	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.__FTL_FULLSCREEN_CTRL__ && window.__FTL_FULLSCREEN_CTRL__.enter();", true)
+		is_fullscreen_active = true
+	else:
+		var has_res_arg := false
+		for arg in OS.get_cmdline_args():
+			if str(arg).begins_with("--resolution") or str(arg) == "--windowed":
+				has_res_arg = true
+				break
+		if not has_res_arg and not OS.has_feature("editor"):
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+			is_fullscreen_active = true
+
+
+func _toggle_fullscreen() -> void:
+	var ds_name := DisplayServer.get_name().to_lower()
+	if ds_name.contains("headless"):
+		is_fullscreen_active = not is_fullscreen_active
+		return
+	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.__FTL_FULLSCREEN_CTRL__ && window.__FTL_FULLSCREEN_CTRL__.toggle();", true)
+		is_fullscreen_active = not is_fullscreen_active
+		_banner("가로모드 고정 전체화면 전환 (F11)")
+	else:
+		var cur_mode := DisplayServer.window_get_mode()
+		if cur_mode == DisplayServer.WINDOW_MODE_FULLSCREEN or cur_mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			is_fullscreen_active = false
+			_banner("창 모드 전환 (F11로 전체화면)")
+		else:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+			is_fullscreen_active = true
+			_banner("가로모드 고정 전체화면 (F11로 해제)")
 
 
 func _install_ui_font() -> void:
@@ -325,9 +503,12 @@ func _build_hangar_ui() -> void:
 	var hint := _mk_label("Space 정지 · 1-4 무기 · G 불사신 · F9 테스트 · T/Y 보딩 · H 해킹 · N 마인드 · Z/X 문 · J 지도", 12, Color("8da8c2"))
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(hint)
-	var prof_btn := _mk_btn("프로필 (PROFILE)", _open_profile_modal)
+	var prof_btn := _mk_btn("프로필", _open_profile_modal)
 	foot.add_child(prof_btn)
 	hangar_refs["prof_btn"] = prof_btn
+	var fs_h_btn := _mk_btn("전체화면(F11)", _toggle_fullscreen)
+	foot.add_child(fs_h_btn)
+	hangar_refs["fs_btn"] = fs_h_btn
 	var cont_btn := _mk_btn("이어하기", _continue_saved_run)
 	foot.add_child(cont_btn)
 	hangar_refs["cont_btn"] = cont_btn
@@ -506,6 +687,9 @@ func _build_hud_ui() -> void:
 	var btn_pause := _mk_btn("PAUSE", _toggle_pause)
 	top_h.add_child(btn_pause)
 	hud_refs["btn_pause"] = btn_pause
+	var btn_fs := _mk_btn("FS", _toggle_fullscreen)
+	top_h.add_child(btn_fs)
+	hud_refs["btn_fs"] = btn_fs
 	top_h.add_child(_mk_btn("HANGAR", _show_hangar))
 
 	# LEFT CREW PANEL
@@ -688,6 +872,7 @@ func _close_modal() -> void:
 
 # ==================== RUN LIFECYCLE ====================
 func _start_new_run() -> void:
+	_request_fixed_landscape_fullscreen()
 	test_mode = false
 	var sid := db.player_ship_ids[selected_hangar_idx] if not db.player_ship_ids.is_empty() else "PLAYER_SHIP_HARD"
 	player_ship = FTLShip.new()
@@ -730,6 +915,7 @@ func _start_new_run() -> void:
 
 
 func _start_test_run() -> void:
+	_request_fixed_landscape_fullscreen()
 	test_mode = true
 	var sid := db.player_ship_ids[selected_hangar_idx] if not db.player_ship_ids.is_empty() else "PLAYER_SHIP_HARD"
 	player_ship = FTLShip.new()
@@ -1057,6 +1243,9 @@ func _check_combat_outcome() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+		_toggle_fullscreen()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if not modal_kind.is_empty() and modal_kind != "event":
 			_close_modal()
