@@ -1,6 +1,7 @@
 extends VBoxContainer
 
 const AssetLoader := preload("res://sim/asset_loader.gd")
+const KineticScroll := preload("res://ui/kinetic_scroll.gd")
 
 var lab
 var records: Dictionary
@@ -79,6 +80,7 @@ func build(host) -> void:
 	listing.add_theme_constant_override("v_separation",6)
 	listing.item_selected.connect(_select)
 	left.add_child(listing)
+	KineticScroll.attach(listing)
 	counter = lab.label("",14,lab.SOFT)
 	left.add_child(counter)
 	var right: VBoxContainer = lab.panel_column(body)
@@ -89,9 +91,10 @@ func build(host) -> void:
 	preview_row.visible = false
 	right.add_child(preview_row)
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	detail.selection_enabled = true
+	detail.selection_enabled = false
 	detail.add_theme_color_override("default_color",lab.WHITE)
 	right.add_child(detail)
+	KineticScroll.attach(detail)
 	_filter("")
 
 func refresh_visuals() -> void:

@@ -8,6 +8,7 @@ const RocketNetwork = preload("res://sim/rocket_network.gd")
 const EngineRoom = preload("res://sim/engine_room.gd")
 const CombatSystems = preload("res://sim/combat_systems.gd")
 const AssetLoader = preload("res://sim/asset_loader.gd")
+const KineticScroll = preload("res://ui/kinetic_scroll.gd")
 const Operations = preload("res://sim/operations.gd")
 const RESULTS := {"win":"승리", "loss":"패배", "draw":"무승부"}
 const OUTCOMES := {"own_bridge":"아군 함교 파괴", "enemy_bridge":"적 함교 제압", "protected_bridge":"보호 대상 함교 파괴",
@@ -194,11 +195,12 @@ func build(host) -> void:
 	search.text_changed.connect(func(_s): _populate())
 	palette.add_child(search)
 	parts_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	parts_list.fixed_column_width = 235
+	parts_list.fixed_column_width = 248
 	parts_list.fixed_icon_size = Vector2i(22, 22)
 	parts_list.add_theme_constant_override("v_separation",5)
 	parts_list.item_selected.connect(_pick_part)
 	palette.add_child(parts_list)
+	KineticScroll.attach(parts_list)
 	part_info = _wrap("",14,lab.SOFT)
 	part_info.custom_minimum_size.y = 63
 	palette.add_child(part_info)

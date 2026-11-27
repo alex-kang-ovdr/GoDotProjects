@@ -79,6 +79,10 @@ func _ready() -> void:
 		theme.set_stylebox("hover",kind,box(Color("#213947"),SOFT,10))
 		theme.set_stylebox("pressed",kind,box(Color("#20483e"),GREEN,10))
 		theme.set_color("font_color",kind,WHITE)
+	var empty_sb := StyleBoxEmpty.new()
+	for sb_kind in ["VScrollBar", "HScrollBar"]:
+		for st_name in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+			theme.set_stylebox(st_name, sb_kind, empty_sb)
 	var margin := MarginContainer.new()
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

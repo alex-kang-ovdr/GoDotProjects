@@ -111,9 +111,21 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
     const shipyardPng = await canvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-shipyard.png') });
     assert.ok(shipyardPng.length > 15000, `shipyard screenshot unexpectedly small (${shipyardPng.length} bytes)`);
 
-    // Click "무기 목록표" header tab (x ~77.1%, y ~5.1% in 1240x800) to verify live weapon demo & sliders on WebGL2.
+    // Verify drag & flick scrolling on Shipyard parts list (right column x ~1070, y ~540 -> drag up to y ~320)
     const bounds = await canvas.boundingBox();
     assert.ok(bounds && bounds.width > 100 && bounds.height > 100, 'canvas has valid bounding box');
+    await page.mouse.move(bounds.x + bounds.width * 0.86, bounds.y + bounds.height * 0.68);
+    await page.mouse.down();
+    for (let s = 1; s <= 6; s++) {
+      await page.mouse.move(bounds.x + bounds.width * 0.86, bounds.y + bounds.height * (0.68 - 0.045 * s));
+      await wait(16);
+    }
+    await page.mouse.up();
+    await wait(650);
+    const dragScrollPng = await canvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-drag-scroll.png') });
+    assert.ok(!shipyardPng.equals(dragScrollPng), 'Dragging & flicking parts_list without scrollbar should visibly scroll items');
+
+    // Click "무기 목록표" header tab (x ~77.1%, y ~5.1% in 1240x800) to verify live weapon demo & sliders on WebGL2.
     await canvas.click({ position: { x: bounds.width * 0.771, y: bounds.height * 0.051 } });
     await wait(1400);
     // Select Ion Beam Emitter (4th row in weapon list, x ~14%, y ~34%) so live GPU beam + shield shaders render.

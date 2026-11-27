@@ -6,6 +6,7 @@ const AssetLoader := preload("res://sim/asset_loader.gd")
 const CombatSystems := preload("res://sim/combat_systems.gd")
 const ShipDesign := preload("res://sim/ship_design.gd")
 const DemoArena := preload("res://ui/weapon_demo_arena.gd")
+const KineticScroll := preload("res://ui/kinetic_scroll.gd")
 const SfxBank := preload("res://sim/sfx.gd")
 
 var lab
@@ -74,6 +75,7 @@ func build(host) -> void:
 	weapon_list.add_theme_constant_override("v_separation", 4)
 	weapon_list.item_selected.connect(_on_weapon_selected)
 	left.add_child(weapon_list)
+	KineticScroll.attach(weapon_list)
 
 	roster_summary = lab.label("", 12, lab.SOFT)
 	roster_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

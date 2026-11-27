@@ -61,6 +61,7 @@
     "sim/ship_battle.gd",
     "sim/operations.gd",
     "ui/range_view.gd",
+    "ui/kinetic_scroll.gd",
     "ui/catalog.gd",
     "ui/weapon_demo_arena.gd",
     "ui/weapon_showcase.gd",
