@@ -1,0 +1,90 @@
+class_name RWorldAudio
+extends Node
+
+## Lightweight audio controller for R_world native mode using extracted RimWorld OGG clips.
+## Automatically stays silent in headless mode so automated tests run without audio warnings.
+
+const SFX_CLIPS := {
+	"click": "res://assets/r_world/audio/ui/click.ogg",
+	"draft": "res://assets/r_world/audio/ui/draftoff.ogg",
+	"buy": "res://assets/r_world/audio/ui/buything.ogg",
+	"build": "res://assets/r_world/audio/interact/buildingcomplete.ogg",
+	"shot": "res://assets/r_world/audio/weapon/gunshota.ogg",
+	"hit": "res://assets/r_world/audio/impact/bionicpunch_hit/pawn_melee_bionicpunch_hit_01a.ogg",
+	"raid": "res://assets/r_world/audio/ui/letterarrivebadurgent.ogg",
+	"trader": "res://assets/r_world/audio/ui/letterarrivegood.ogg",
+	"fire_beat": "res://assets/r_world/audio/impact/beatfire/beatfirea.ogg",
+	"chop": "res://assets/r_world/audio/impact/buildingdestroyed/soft/medium/buildingdestroyed_soft_medium_01a.ogg",
+	"mine": "res://assets/r_world/audio/impact/buildingdestroyed/metal/small/buildingdestroyed_metal_small_01a.ogg",
+}
+const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
+
+var muted: bool = false
+var _headless: bool = false
+var _stream_cache: Dictionary = {}
+var _sfx_players: Array[AudioStreamPlayer] = []
+var _sfx_cursor: int = 0
+var _music_player: AudioStreamPlayer
+
+
+func _ready() -> void:
+	_headless = DisplayServer.get_name() == "headless"
+	if _headless:
+		return
+	for _i in range(6):
+		var p := AudioStreamPlayer.new()
+		p.volume_db = -8.0
+		add_child(p)
+		_sfx_players.append(p)
+	_music_player = AudioStreamPlayer.new()
+	_music_player.volume_db = -18.0
+	add_child(_music_player)
+
+
+func play_sfx(event_name: String) -> void:
+	if _headless or muted or _sfx_players.is_empty():
+		return
+	var res_path := str(SFX_CLIPS.get(event_name, ""))
+	if res_path.is_empty():
+		return
+	var stream := _load_ogg(res_path)
+	if stream == null:
+		return
+	var player := _sfx_players[_sfx_cursor % _sfx_players.size()]
+	_sfx_cursor += 1
+	player.stream = stream
+	player.play()
+
+
+func set_music_enabled(enabled: bool) -> void:
+	if _headless or _music_player == null:
+		return
+	if not enabled or muted:
+		_music_player.stop()
+		return
+	if not _music_player.playing:
+		var stream := _load_ogg(MUSIC_CLIP)
+		if stream != null:
+			if stream is AudioStreamOggVorbis:
+				stream.loop = true
+			_music_player.stream = stream
+			_music_player.play()
+
+
+func toggle_mute() -> bool:
+	muted = not muted
+	if muted and _music_player != null:
+		_music_player.stop()
+	return muted
+
+
+func _load_ogg(res_path: String) -> AudioStream:
+	if _stream_cache.has(res_path):
+		return _stream_cache[res_path]
+	var abs_path := ProjectSettings.globalize_path(res_path)
+	if not FileAccess.file_exists(abs_path):
+		_stream_cache[res_path] = null
+		return null
+	var stream := AudioStreamOggVorbis.load_from_file(abs_path)
+	_stream_cache[res_path] = stream
+	return stream

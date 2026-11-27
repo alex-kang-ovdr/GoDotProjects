@@ -46,6 +46,9 @@ const DEF_TO_BUILDING_KEY := {
 	"Cooler": "cooler",
 	"Heater": "heater",
 	"OrbitalTradeBeacon": "beacon",
+	"Granite": "rock",
+	"MineableSteel": "ore",
+	"MineableComponentsIndustrial": "ore",
 }
 const RESOURCE_KEY_TO_DEF := {
 	"wood": "WoodLog",
@@ -71,6 +74,49 @@ const JOB_KEY_TO_WORKTYPE := {
 	"research": "Research",
 	"craft": "Crafting",
 }
+const JOB_TYPE_KO := {
+	"FightFire": "화재 진압",
+	"Doctor": "치료",
+	"Construct": "건설",
+	"Mine": "채광",
+	"CutPlant": "벌목·채집",
+	"Haul": "운반",
+	"DoBill": "조리·제작",
+	"Research": "연구",
+	"Sow": "파종",
+	"Harvest": "수확",
+	"Eat": "식사",
+	"Sleep": "수면",
+	"Joy": "여가",
+	"Goto": "이동",
+	"Wander": "산책",
+	"Wait": "대기",
+	"Assault": "습격 중",
+}
+const SKILL_KO := {
+	"Shooting": "사격",
+	"Melee": "격투",
+	"Construction": "건설",
+	"Mining": "채광",
+	"Cooking": "요리",
+	"Plants": "원예",
+	"Animals": "조련",
+	"Crafting": "제작",
+	"Artistic": "예술",
+	"Medicine": "의학",
+	"Social": "사교",
+	"Intellectual": "지식",
+}
+const TRAIT_KO := {
+	"Industriousness": "근면함",
+	"GreatMemory": "기억력 우수",
+	"Sanguine": "낙천적",
+	"Bloodlust": "피의 갈망",
+	"Optimist": "긍정적",
+	"Pessimist": "비관적",
+	"FastLearner": "빠른 학습",
+	"Tough": "강인함",
+}
 const RECIPE_KEY_TO_DEF := {
 	"tool": "Make_ComponentIndustrial",
 	"armor": "Make_Apparel_FlakVest",
@@ -81,7 +127,7 @@ const RESEARCH_IDS := ["Electricity", "SolarPanels", "Batteries", "AirConditioni
 var sim: RWorldSimulation
 var _logs: Array = []
 var _auto_cook: bool = true
-var _meal_target: int = 20
+var _meal_target: int = 16
 var _auto_repair: bool = true
 var _catalog_cache: Dictionary = {}
 var _queue: Array[Dictionary] = []
@@ -109,12 +155,14 @@ func _process_request(action: String, payload: Dictionary) -> void:
 	match action:
 		"start":
 			var seed_val := int(payload.get("seed", 314159))
-			sim = RWorldSimulation.new(seed_val, 32, 24, "TemperateForest")
+			sim = RWorldSimulation.new(seed_val, 44, 30, "TemperateForest")
+			sim.auto_cook_enabled = _auto_cook
+			sim.meal_target_count = _meal_target
 			sim.setup_crashlanded_colony()
 			if str(payload.get("difficulty", "standard")) == "relaxed":
 				sim.story.threat_scale = 0.6
 			_logs.clear()
-			_add_log("info", "R_world 네이티브 정착지 시작", "Godot 4 GDScript 엔진과 6,394개 Defs 데이터로 정착지를 시작했습니다.")
+			_add_log("info", "R_world 네이티브 정착지 시작", "Godot 4 GDScript 엔진과 6,394개 Defs · 추출 스프라이트 · 오디오로 정착지를 시작했습니다.")
 			_catalog_cache = _build_catalog()
 			_emit_result("start", {"ok": true, "message": "R_world 네이티브 엔진이 준비됐습니다."}, _build_snapshot())
 		"tick":
@@ -182,6 +230,7 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(res.get("ok", false)):
 				var lbl := sim.db.get_def_label("ThingDef", def_name, "ko")
 				_add_log("info", "건설 계획", "(%d, %d)에 %s 청사진을 배치했습니다." % [cell.x, cell.y, lbl])
+				sim.push_audio("click")
 				return {"ok": true, "message": "%s 건설 계획을 배치했습니다." % lbl}
 			return {"ok": false, "message": str(res.get("message", "건설할 수 없는 위치입니다."))}
 		"zone":
@@ -212,10 +261,22 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			return {"ok": false, "message": "철거할 건물이 없습니다."}
 		"designate":
 			var cell := Vector2i(int(p.get("x", -1)), int(p.get("y", -1)))
-			if sim.map.in_bounds(cell):
-				sim.map.designations[sim.map.idx(cell)] = "HarvestPlant"
-				return {"ok": true, "message": "채집을 지정했습니다."}
-			return {"ok": false, "message": "지도 밖 좌표입니다."}
+			if not sim.map.in_bounds(cell):
+				return {"ok": false, "message": "지도 밖 좌표입니다."}
+			var ci := sim.map.idx(cell)
+			if sim.map.buildings.has(ci):
+				var dn := str(sim.map.buildings[ci].get("defName", ""))
+				if dn == "Granite" or dn.begins_with("Mineable"):
+					sim.map.designations[ci] = "Mine"
+					sim.push_audio("click")
+					return {"ok": true, "message": "채광을 지정했습니다."}
+			if sim.map.plants.has(ci):
+				var pdn := str(sim.map.plants[ci].get("defName", ""))
+				sim.map.designations[ci] = "CutPlant" if "Tree" in pdn else "HarvestPlant"
+				sim.push_audio("click")
+				return {"ok": true, "message": "벌목·채집을 지정했습니다."}
+			sim.map.designations[ci] = "HarvestPlant"
+			return {"ok": true, "message": "채집을 지정했습니다."}
 		"priority":
 			var pawn := _find_pawn(str(p.get("id", "")))
 			if pawn.is_empty():
@@ -233,6 +294,7 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			sim.production.current_research = rid
 			var lbl := sim.db.get_def_label("ResearchProjectDef", rid, "ko")
 			_add_log("info", "연구 변경", "%s 연구를 시작합니다." % lbl)
+			sim.push_audio("click")
 			return {"ok": true, "message": "%s 연구를 선택했습니다." % lbl}
 		"draft":
 			var pawn := _find_pawn(str(p.get("id", "")))
@@ -241,7 +303,15 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			pawn["drafted"] = bool(p.get("value", not bool(pawn.get("drafted", false))))
 			sim.ai.release_all_for(str(pawn["id"]))
 			pawn["job"] = null
+			pawn["attack_target_id"] = ""
+			sim.push_audio("draft")
 			return {"ok": true, "message": "%s 징집 상태 전환" % str(pawn["name"])}
+		"attack":
+			var pawn := _find_pawn(str(p.get("id", "")))
+			if pawn.is_empty():
+				return {"ok": false, "message": "주민을 찾을 수 없습니다."}
+			pawn["attack_target_id"] = str(p.get("targetId", ""))
+			return {"ok": true, "message": "%s 사격 목표를 지정했습니다." % str(pawn["name"])}
 		"moveGroup", "move":
 			var ids: Array = p.get("ids", [str(p.get("id", ""))])
 			var target := Vector2i(int(p.get("x", 0)), int(p.get("y", 0)))
@@ -255,7 +325,7 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 					dest = target
 				var start := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
 				var path := sim.map.find_path(start, dest, false)
-				pawn["job"] = {"type": "Goto", "stage": "goto", "target_cell": dest, "path": path, "progress": 0.0}
+				pawn["job"] = {"type": "Goto", "stage": "goto", "target_cell": dest, "path": path, "progress": 0.0, "total": 1.0}
 				moved += 1
 			return {"ok": moved > 0, "count": moved, "message": "%d명 이동 명령을 내렸습니다." % moved}
 		"hold":
@@ -264,6 +334,48 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 				pawn["job"] = null
 				return {"ok": true, "message": "현재 위치를 사수합니다."}
 			return {"ok": false, "message": "주민을 찾을 수 없습니다."}
+		"raid":
+			var spawned := sim.spawn_raid(float(p.get("points", 120.0)))
+			_add_log("alert", "해적 습격 발생!", "동쪽 경계에서 해적 습격자 %d명이 침입했습니다. 주민을 징집해 방어하세요." % spawned.size())
+			return {"ok": true, "count": spawned.size(), "message": "해적 습격자 %d명이 접근 중입니다!" % spawned.size()}
+		"ignite":
+			var cell := Vector2i(int(p.get("x", 10)), int(p.get("y", 10)))
+			var ok := sim.ecology.ignite_cell(sim.map, cell, float(p.get("size", 0.75)))
+			if ok:
+				_add_log("alert", "화재 발생!", "(%d, %d) 지점에 화재가 발생했습니다. 소방 우선순위 주민이 진화에 나섭니다." % [cell.x, cell.y])
+				sim.push_audio("raid")
+				return {"ok": true, "message": "(%d, %d)에 화재가 발생했습니다." % [cell.x, cell.y]}
+			return {"ok": false, "message": "가연성 물체가 없는 칸입니다."}
+		"spawnTrader":
+			var tr := sim.story.spawn_trader("Caravan_Outlander_BulkGoods", sim.clock)
+			tr["x"] = 14.5
+			tr["y"] = 19.2
+			_add_log("info", "교역 상단 도착", "%s 상단이 남쪽 광장에 도착했습니다. 교역 탭에서 은화로 거래할 수 있습니다." % str(tr["label"]))
+			sim.push_audio("trader")
+			return {"ok": true, "message": "교역 상단이 도착했습니다."}
+		"equip":
+			var pawn := _find_pawn(str(p.get("id", "")))
+			var item_k := str(p.get("item", ""))
+			if pawn.is_empty():
+				return {"ok": false, "message": "주민을 찾을 수 없습니다."}
+			var def_n := str(RESOURCE_KEY_TO_DEF.get(item_k, item_k))
+			if item_k == "rifle":
+				pawn["equipment"]["primary"] = {"defName": def_n, "stuff": "", "quality": "Normal", "hp": 100.0}
+				return {"ok": true, "message": "%s 무기를 장착했습니다." % sim.db.get_def_label("ThingDef", def_n, "ko")}
+			elif item_k == "armor":
+				pawn["equipment"]["apparel"] = [{"defName": def_n, "stuff": "", "quality": "Normal", "hp": 200.0}]
+				return {"ok": true, "message": "%s 방어구를 착용했습니다." % sim.db.get_def_label("ThingDef", def_n, "ko")}
+			return {"ok": true, "message": "장비를 확인했습니다."}
+		"unequip":
+			var pawn := _find_pawn(str(p.get("id", "")))
+			var slot := str(p.get("slot", ""))
+			if pawn.is_empty():
+				return {"ok": false, "message": "주민을 찾을 수 없습니다."}
+			if slot == "weapon":
+				pawn["equipment"]["primary"] = null
+			elif slot == "armor":
+				pawn["equipment"]["apparel"] = []
+			return {"ok": true, "message": "장비를 해제했습니다."}
 		"medicalBed":
 			var cell := Vector2i(int(p.get("x", -1)), int(p.get("y", -1)))
 			var ci := sim.map.idx(cell)
@@ -307,6 +419,8 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			_auto_cook = bool(p.get("value", _auto_cook))
 			if p.has("target"):
 				_meal_target = clampi(int(p["target"]), 1, 100)
+			sim.auto_cook_enabled = _auto_cook
+			sim.meal_target_count = _meal_target
 			return {"ok": true, "message": "자동 조리 설정을 반영했습니다."}
 		"autoRepair":
 			_auto_repair = bool(p.get("value", _auto_repair))
@@ -335,9 +449,37 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			var cnt := int(p.get("count", 1))
 			var neg: Dictionary = sim.colonists[0] if not sim.colonists.is_empty() else {}
 			if sim.story.active_trader.is_empty():
-				sim.story.spawn_trader("Caravan_Outlander_BulkGoods", sim.clock)
-			return sim.story.execute_trade(side, def_name, cnt, neg, sim.map, Vector2i(12, 12), sim.clock)
+				var tr := sim.story.spawn_trader("Caravan_Outlander_BulkGoods", sim.clock)
+				tr["x"] = 14.5
+				tr["y"] = 19.2
+			var tr_res := sim.story.execute_trade(side, def_name, cnt, neg, sim.map, Vector2i(13, 15), sim.clock)
+			if bool(tr_res.get("ok", false)):
+				sim.push_audio("buy")
+				var lbl := sim.db.get_def_label("ThingDef", def_name, "ko")
+				_add_log("info", "교역 완료", "%s %d개 %s (은화 %+d)" % [lbl, cnt, "구매" if side == "buy" else "판매", int(tr_res.get("silverDelta", 0))])
+			return tr_res
 		"prioritize":
+			var pawn := _find_pawn(str(p.get("id", "")))
+			var cell := Vector2i(int(p.get("x", -1)), int(p.get("y", -1)))
+			if pawn.is_empty() or not sim.map.in_bounds(cell):
+				return {"ok": false, "message": "주민 또는 위치가 올바르지 않습니다."}
+			var ci := sim.map.idx(cell)
+			var start := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
+			sim.ai.release_all_for(str(pawn["id"]))
+			if sim.map.fire_grid.has(ci):
+				pawn["job"] = {"type": "FightFire", "stage": "goto", "target_cell": cell, "path": sim.map.find_path(start, cell, true, true, false), "progress": 0.0, "total": 100.0}
+				return {"ok": true, "message": "%s에게 화재 진압을 우선 지시했습니다." % str(pawn["name"])}
+			if sim.map.blueprints.has(ci):
+				pawn["job"] = {"type": "Construct", "stage": "goto", "target_cell": cell, "path": sim.map.find_path(start, cell, true), "progress": 0.0, "total": 100.0}
+				return {"ok": true, "message": "%s에게 건설을 우선 지시했습니다." % str(pawn["name"])}
+			if sim.map.buildings.has(ci) and (str(sim.map.buildings[ci].get("defName", "")) == "Granite" or str(sim.map.buildings[ci].get("defName", "")).begins_with("Mineable")):
+				sim.map.designations[ci] = "Mine"
+				pawn["job"] = {"type": "Mine", "stage": "goto", "target_cell": cell, "path": sim.map.find_path(start, cell, true), "progress": 0.0, "total": 180.0}
+				return {"ok": true, "message": "%s에게 채광을 우선 지시했습니다." % str(pawn["name"])}
+			if sim.map.plants.has(ci):
+				sim.map.designations[ci] = "CutPlant"
+				pawn["job"] = {"type": "CutPlant", "stage": "goto", "target_cell": cell, "path": sim.map.find_path(start, cell, false), "progress": 0.0, "total": 140.0}
+				return {"ok": true, "message": "%s에게 벌목·채집을 우선 지시했습니다." % str(pawn["name"])}
 			return {"ok": true, "message": "우선 작업을 요청했습니다."}
 		_:
 			return {"ok": true, "message": "명령을 처리했습니다."}
@@ -439,17 +581,23 @@ func _build_snapshot() -> Dictionary:
 			var c := Vector2i(x, y)
 			var ci := sim.map.idx(c)
 			var b_out: Variant = null
+			var feat_out: Variant = null
+			var amt_out := 0
 			if sim.map.buildings.has(ci):
 				var b: Dictionary = sim.map.buildings[ci]
 				var bdn := str(b["defName"])
 				var btype := str(DEF_TO_BUILDING_KEY.get(bdn, "wall"))
 				if btype == "bed" and sim.map.is_roofed(c):
 					indoor_beds += 1
+				if bdn.begins_with("Mineable"):
+					feat_out = "ore"
+					amt_out = 40 if bdn == "MineableSteel" else 2
 				b_out = {
 					"id": str(b["id"]),
 					"type": btype,
 					"defName": bdn,
 					"stuff": str(b.get("stuff", "")),
+					"rotation": int(b.get("rotation", 0)),
 					"hp": float(b.get("hp", 100.0)),
 					"maxHp": float(b.get("maxHp", 100.0)),
 					"complete": true,
@@ -466,6 +614,7 @@ func _build_snapshot() -> Dictionary:
 					"id": "bp_%d" % ci,
 					"type": str(DEF_TO_BUILDING_KEY.get(bdn, "wall")),
 					"defName": bdn,
+					"stuff": str(bp.get("stuff", "")),
 					"hp": 10.0,
 					"maxHp": 100.0,
 					"complete": false,
@@ -475,18 +624,50 @@ func _build_snapshot() -> Dictionary:
 			var zone_out: Variant = "farm" if zone_s == "growing" else ("stockpile" if zone_s == "stockpile" else null)
 			if zone_out == "stockpile" and sim.map.temp_grid[ci] < 10.0:
 				cold_storage = true
-			var crop_out: Variant = {"growth": float(sim.map.plants[ci]["growth"])} if sim.map.plants.has(ci) else null
+
+			var plant_def := ""
+			var plant_growth := 0.0
+			var crop_out: Variant = null
+			if sim.map.plants.has(ci):
+				plant_def = str(sim.map.plants[ci].get("defName", ""))
+				plant_growth = float(sim.map.plants[ci].get("growth", 0.0))
+				if plant_def == "Plant_TreeOak":
+					feat_out = "tree"
+					amt_out = 25
+				elif plant_def == "Plant_Berry":
+					feat_out = "berry"
+					amt_out = 8
+				else:
+					crop_out = {"growth": plant_growth, "defName": plant_def}
+
+			var t_def := sim.map.terrain_grid[ci]
+			var t_simple := "soil"
+			if t_def == "WaterShallow":
+				t_simple = "water"
+			elif t_def == "Gravel":
+				t_simple = "stone"
+			elif t_def == "Soil" or t_def == "MossyTerrain":
+				t_simple = "grass"
+
+			var des_out: Variant = null
+			if sim.map.designations.has(ci):
+				var dv := str(sim.map.designations[ci])
+				des_out = "mine" if dv == "Mine" else ("chop" if dv == "CutPlant" else "harvest")
+
 			var fire_val := float(sim.map.fire_grid[ci]["size"]) / RWorldEcology.FIRE_MAX_SIZE if sim.map.fire_grid.has(ci) else 0.0
 			tiles.append({
 				"x": x,
 				"y": y,
-				"terrain": "soil" if sim.map.terrain_grid[ci] == "Soil" else "grass",
-				"feature": null,
-				"amount": 0,
+				"terrain": t_simple,
+				"terrainDef": t_def,
+				"feature": feat_out,
+				"amount": amt_out,
 				"zone": zone_out,
 				"crop": crop_out,
+				"plantDef": plant_def,
+				"plantGrowth": plant_growth,
 				"building": b_out,
-				"designation": "harvest" if sim.map.designations.has(ci) else null,
+				"designation": des_out,
 				"roofed": sim.map.is_roofed(c),
 				"temperature": sim.map.temp_grid[ci],
 				"fire": fire_val,
@@ -510,6 +691,8 @@ func _build_snapshot() -> Dictionary:
 	var res_counts: Dictionary = {}
 	for rk in RESOURCE_KEY_TO_DEF.keys():
 		res_counts[rk] = sim.map.count_item_everywhere(str(RESOURCE_KEY_TO_DEF[rk]))
+	res_counts["meals"] = int(res_counts["meals"]) + sim.map.count_item_everywhere("MealSimple") + sim.map.count_item_everywhere("MealFine")
+	res_counts["rawfood"] = int(res_counts["rawfood"]) + sim.map.count_item_everywhere("RawBerries")
 
 	var col_out: Array = []
 	var mood_factors_out: Dictionary = {}
@@ -520,51 +703,20 @@ func _build_snapshot() -> Dictionary:
 		var caps := sim.health.evaluate_capacities(p)
 		if bool(p.get("downed", false)):
 			downed_cnt += 1
-		var prios: Dictionary = {}
-		for jk in JOB_KEY_TO_WORKTYPE.keys():
-			prios[jk] = int(p.get("work_priorities", {}).get(str(JOB_KEY_TO_WORKTYPE[jk]), 0))
-		var sched: Array = []
-		for mode_s in p.get("timetable", []):
-			var low := str(mode_s).to_lower()
-			sched.append("recreation" if low == "joy" else low)
-		var path_out: Array = []
-		if p.get("job") is Dictionary and p["job"].get("path") is Array:
-			for pt in p["job"]["path"]:
-				if pt is Vector2i:
-					path_out.append({"x": pt.x, "y": pt.y})
-		var jtype := str(p["job"].get("type", "대기")) if p.get("job") is Dictionary else "대기"
-		var status_str := "징집됨" if bool(p.get("drafted", false)) else jtype
-		col_out.append({
-			"id": str(p["id"]),
-			"name": str(p["name"]),
-			"role": "R_world 정착민",
-			"color": palette[i % palette.size()],
-			"x": float(p["x"]),
-			"y": float(p["y"]),
-			"health": int(round(clampf(float(caps["Consciousness"]) * 100.0, 0.0, 100.0))),
-			"hunger": int(round(float(p["needs"]["food"]) * 100.0)),
-			"energy": int(round(float(p["needs"]["rest"]) * 100.0)),
-			"mood": int(round(float(p["needs"]["mood"]) * 100.0)),
-			"recreation": int(round(float(p["needs"]["joy"]) * 100.0)),
-			"bleed": float(caps["_bleed"]),
-			"dead": bool(p.get("dead", false)),
-			"drafted": bool(p.get("drafted", false)),
-			"status": status_str,
-			"priorities": prios,
-			"schedule": sched,
-			"equipment": {"weapon": "rifle", "armor": "armor", "tool": null},
-			"job": p.get("job"),
-			"path": path_out,
-			"carry": null,
-			"carriedBy": null,
-			"carryingPawnId": null,
-			"patientBedId": null,
-		})
+		col_out.append(_format_pawn_snapshot(p, caps, palette[i % palette.size()], false))
 		mood_factors_out[str(p["id"])] = [
 			{"id": "base", "label": "기본 기분", "value": 50.0},
 			{"id": "pain", "label": "통증", "value": -float(caps["_pain"]) * 25.0},
 			{"id": "thoughts", "label": "기억(%d건)" % p.get("thoughts", []).size(), "value": (sim.mind.compute_target_mood(p, caps) - 0.5) * 100.0},
 		]
+
+	var raiders_out: Array = []
+	var active_raiders := 0
+	for r in sim.raiders:
+		var rcaps := sim.health.evaluate_capacities(r)
+		if not bool(r.get("dead", false)) and not bool(r.get("downed", false)):
+			active_raiders += 1
+		raiders_out.append(_format_pawn_snapshot(r, rcaps, "#c85b4b", true))
 
 	var gen_w := 0.0
 	var dem_w := 0.0
@@ -596,10 +748,12 @@ func _build_snapshot() -> Dictionary:
 			t_stock[rk] = int(t.get("stock", {}).get(str(RESOURCE_KEY_TO_DEF[rk]), 0))
 		visitor_out = {
 			"id": str(t["id"]),
-			"name": str(t["label"]),
+			"name": sim.db.get_def_label("TraderKindDef", str(t.get("defName", "Caravan_Outlander_BulkGoods")), "ko"),
 			"phase": "trading",
 			"silver": int(t["silver"]),
 			"stock": t_stock,
+			"x": float(t.get("x", 14.5)),
+			"y": float(t.get("y", 19.2)),
 		}
 
 	var wealth := sim.story.compute_colony_wealth(sim.map, sim.colonists)
@@ -613,19 +767,21 @@ func _build_snapshot() -> Dictionary:
 		"width": sim.map.width,
 		"height": sim.map.height,
 		"time": float(sim.clock.ticks_game) / float(RWorldClock.TICKS_PER_REAL_SECOND),
+		"skyGlow": sim.clock.cur_sky_glow(),
 		"weather": weather_key,
 		"outsideTemperature": sim.env.outdoor_temp,
 		"tiles": tiles,
 		"colonists": col_out,
-		"raiders": [],
+		"raiders": raiders_out,
 		"items": items_out,
 		"resources": res_counts,
-		"effects": [],
+		"effects": sim.effects.duplicate(true),
+		"audioEvents": sim.drain_audio_events(),
 		"logs": _logs,
 		"beaconProgress": float(sim.production.unlocked_research.size()) / float(RESEARCH_IDS.size()),
 		"victory": false,
 		"gameOver": false,
-		"activeRaid": false,
+		"activeRaid": active_raiders > 0,
 		"autoCook": _auto_cook,
 		"mealTarget": _meal_target,
 		"autoRepair": _auto_repair,
@@ -638,11 +794,12 @@ func _build_snapshot() -> Dictionary:
 		"trade": {"nextVisitAt": float(sim.story.next_incident_tick) / 60.0, "visitor": visitor_out},
 	}
 
+	var threat_label := "습격 경보! 해적 %d명 교전 중" % active_raiders if active_raiders > 0 else "R_world · 자산 %d · 위협 %.0f" % [int(wealth["total"]), threat_pts]
 	var summary := {
 		"day": sim.clock.day_of_quadrum(),
 		"hour": sim.clock.day_percent() * 24.0,
 		"temperature": int(round(sim.env.outdoor_temp)),
-		"threat": "R_world · 자산 %d · 위협 %.0f" % [int(wealth["total"]), threat_pts],
+		"threat": threat_label,
 		"foodDays": float(res_counts["meals"] + res_counts["rawfood"]) / maxf(float(sim.colonists.size()) * 2.0, 1.0),
 		"powerGeneration": int(round(gen_w)),
 		"powerDemand": int(round(dem_w)),
@@ -658,8 +815,8 @@ func _build_snapshot() -> Dictionary:
 	var objectives := [
 		{"done": indoor_beds >= 3, "label": "실내 침대 3개 확보", "detail": "현재 실내 침대 %d개 · Defs 방 판정 연동" % indoor_beds},
 		{"done": gen_w > 0.0, "label": "태양광 발전·축전지 가동", "detail": "발전 %.0fW · 수요 %.0fW · 저장 %.1f/%.0f Wd" % [gen_w, dem_w, sto_wd, max_wd]},
-		{"done": sim.production.unlocked_research.has("Electricity"), "label": "전기(Electricity) 연구 완료", "detail": "진행 %.0f · 현재 연구: %s" % [float(sim.production.research_progress.get(sim.production.current_research, 0.0)), sim.production.current_research]},
-		{"done": sim.map.plants.size() >= 4, "label": "작물 파종 및 생장", "detail": "현재 작물 %d포기 · 비옥도×온도×광량 공식 적용" % sim.map.plants.size()},
+		{"done": sim.production.unlocked_research.has("Electricity"), "label": "전기(Electricity) 연구 완료", "detail": "진행 %.0f · 현재 연구: %s" % [float(sim.production.research_progress.get(sim.production.current_research, 0.0)), sim.db.get_def_label("ResearchProjectDef", sim.production.current_research, "ko")]},
+		{"done": sim.map.plants.size() >= 4, "label": "작물 파종 및 생장", "detail": "현재 식생 %d포기 · 비옥도×온도×광량 공식 적용" % sim.map.plants.size()},
 	]
 
 	return {
@@ -668,6 +825,119 @@ func _build_snapshot() -> Dictionary:
 		"objectives": objectives,
 		"catalog": _catalog_cache,
 		"mood_factors": mood_factors_out,
+	}
+
+
+func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: String, hostile: bool) -> Dictionary:
+	var prios: Dictionary = {}
+	for jk in JOB_KEY_TO_WORKTYPE.keys():
+		prios[jk] = int(p.get("work_priorities", {}).get(str(JOB_KEY_TO_WORKTYPE[jk]), 0))
+	var sched: Array = []
+	for mode_s in p.get("timetable", []):
+		var low := str(mode_s).to_lower()
+		sched.append("recreation" if low == "joy" else low)
+	var path_out: Array = []
+	if p.get("job") is Dictionary and p["job"].get("path") is Array:
+		for pt in p["job"]["path"]:
+			if pt is Vector2i:
+				path_out.append({"x": pt.x, "y": pt.y})
+	var jtype := str(p["job"].get("type", "Wait")) if p.get("job") is Dictionary else "Wait"
+	var status_ko := str(JOB_TYPE_KO.get(jtype, jtype))
+	var status_str := "사망" if bool(p.get("dead", false)) else ("쓰러짐" if bool(p.get("downed", false)) else ("징집됨" if bool(p.get("drafted", false)) else status_ko))
+
+	# Rich RimWorld Skills, Traits, Hediffs, Capacities, Equipment
+	var skills_list: Array = []
+	var raw_skills: Dictionary = p.get("skills", {})
+	for sk in ["Shooting", "Melee", "Construction", "Mining", "Cooking", "Plants", "Crafting", "Medicine", "Social", "Intellectual"]:
+		if raw_skills.has(sk):
+			var sd: Dictionary = raw_skills[sk]
+			skills_list.append({
+				"id": sk,
+				"label": str(SKILL_KO.get(sk, sk)),
+				"level": int(sd.get("level", 0)),
+				"passion": str(sd.get("passion", "None")),
+			})
+
+	var traits_list: Array = []
+	for tr in p.get("traits", []):
+		if tr is Dictionary:
+			var tdn := str(tr.get("defName", ""))
+			var t_ko := str(TRAIT_KO.get(tdn, ""))
+			if t_ko.is_empty():
+				t_ko = sim.db.get_def_label("TraitDef", tdn, "ko")
+			traits_list.append(t_ko)
+
+	var hediffs_list: Array = []
+	for h in p.get("hediffs", []):
+		if h is Dictionary:
+			var hdn := str(h.get("defName", ""))
+			var part_n := str(h.get("part", "WholeBody"))
+			hediffs_list.append({
+				"label": sim.db.get_def_label("DamageDef", hdn, "ko") if bool(h.get("injury", false)) else sim.db.get_def_label("HediffDef", hdn, "ko"),
+				"part": sim.db.get_def_label("BodyPartDef", part_n, "ko") if part_n != "WholeBody" else "전신",
+				"severity": float(h.get("severity", 0.0)),
+				"bleed": float(h.get("bleedRate", 0.0)),
+				"tended": bool(h.get("tended", false)),
+			})
+
+	var pri_w: Variant = p.get("equipment", {}).get("primary")
+	var weapon_def := str(pri_w.get("defName", "")) if pri_w is Dictionary else ""
+	var apparel_defs: Array = []
+	for ap in p.get("equipment", {}).get("apparel", []):
+		if ap is Dictionary:
+			apparel_defs.append(str(ap.get("defName", "")))
+
+	var carry_out: Variant = null
+	if p.get("carry") is Dictionary:
+		var cr: Dictionary = p["carry"]
+		carry_out = {"type": _rev_res(str(cr.get("defName", ""))), "defName": str(cr.get("defName", "")), "count": int(cr.get("count", 1))}
+
+	var app: Dictionary = p.get("appearance", {})
+	return {
+		"id": str(p["id"]),
+		"name": str(p["name"]),
+		"role": str(app.get("role", "해적 습격자" if hostile else "R_world 정착민")),
+		"color": str(app.get("apparel_color", fallback_color)),
+		"appearance": app,
+		"x": float(p["x"]),
+		"y": float(p["y"]),
+		"health": int(round(clampf(float(caps["Consciousness"]) * 100.0, 0.0, 100.0))),
+		"maxHp": 100.0,
+		"hunger": int(round(float(p.get("needs", {}).get("food", 1.0)) * 100.0)),
+		"energy": int(round(float(p.get("needs", {}).get("rest", 1.0)) * 100.0)),
+		"mood": int(round(float(p.get("needs", {}).get("mood", 0.7)) * 100.0)),
+		"recreation": int(round(float(p.get("needs", {}).get("joy", 0.7)) * 100.0)),
+		"bleed": float(caps["_bleed"]),
+		"pain": float(caps["_pain"]),
+		"dead": bool(p.get("dead", false)),
+		"downed": bool(p.get("downed", false)),
+		"drafted": bool(p.get("drafted", false)),
+		"status": status_str,
+		"priorities": prios,
+		"schedule": sched,
+		"equipment": {
+			"weapon": "rifle" if not weapon_def.is_empty() else null,
+			"armor": "armor" if not apparel_defs.is_empty() else null,
+			"tool": null,
+		},
+		"weaponDef": weapon_def,
+		"weaponLabel": sim.db.get_def_label("ThingDef", weapon_def, "ko") if not weapon_def.is_empty() else "맨손",
+		"apparelDefs": apparel_defs,
+		"skills": skills_list,
+		"traits": traits_list,
+		"hediffs": hediffs_list,
+		"capacities": {
+			"Consciousness": int(round(float(caps["Consciousness"]) * 100.0)),
+			"Moving": int(round(float(caps["Moving"]) * 100.0)),
+			"Manipulation": int(round(float(caps["Manipulation"]) * 100.0)),
+			"Sight": int(round(float(caps["Sight"]) * 100.0)),
+		},
+		"job": p.get("job"),
+		"path": path_out,
+		"carry": carry_out,
+		"carriedBy": null,
+		"carryingPawnId": null,
+		"patientBedId": null,
 	}
 
 
@@ -692,8 +962,12 @@ func _rev_res(def_name: String) -> String:
 			return k
 	if def_name == "MealSimple" or def_name == "MealFine":
 		return "meals"
+	if def_name == "RawBerries":
+		return "rawfood"
 	if def_name == "MedicineHerbal":
 		return "medicine"
+	if def_name == "ChunkGranite":
+		return "steel"
 	return "wood"
 
 

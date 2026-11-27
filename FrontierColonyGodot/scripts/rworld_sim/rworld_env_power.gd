@@ -20,18 +20,18 @@ const WATTS_TO_WATT_DAYS_PER_TICK := 1.0 / 60000.0
 const BATTERY_SELF_DISCHARGE_WATTS := 5.0
 const BATTERY_MIN_STORED_TO_TURN_ON := 5.0
 
-var base_tile_temp: float = 16.0
-var seasonal_amplitude: float = 14.0
+var base_tile_temp: float = 19.5
+var seasonal_amplitude: float = 12.0
 var outdoor_temp: float = 21.0
 var rooms: Dictionary = {}      # room_id -> {id, cells, outdoor, temp, roof_thin, roof_thick, roof_none, role, impressiveness}
 var power_nets: Array = []      # Array[{id, cells, generation_w, demand_w, stored_wd, max_wd}]
 
 
 func compute_outdoor_temp(clock: RWorldClock, weather_temp_offset: float = 0.0) -> float:
-	# Exact Verse.GenTemperature sun + seasonal cycles
-	var sun_offset := cos(TAU * (clock.day_percent() + 0.32)) * 7.0
-	var winter_mid := 0.875
-	var season_offset := cos(TAU * (clock.year_percent() - winter_mid)) * (-seasonal_amplitude)
+	# RimWorld GenTemperature sun + seasonal cycles (Day 1 = Aprimay mild spring, midday peak ~21-24°C)
+	var sun_offset := -cos(TAU * (clock.day_percent() - 0.08)) * 6.5
+	var spring_start := 0.25
+	var season_offset := sin(TAU * (clock.year_percent() + spring_start - 0.25)) * seasonal_amplitude
 	outdoor_temp = base_tile_temp + season_offset + sun_offset + weather_temp_offset
 	return outdoor_temp
 

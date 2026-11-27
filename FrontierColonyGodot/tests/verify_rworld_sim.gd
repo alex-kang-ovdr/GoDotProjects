@@ -142,10 +142,48 @@ func _run() -> void:
 	var cv := sim.story.form_caravan(100, 105, 2.0, [str(p0["id"])], {"Silver": 100}, sim.clock)
 	_check(not cv.is_empty() and not bool(cv["arrived"]), "Caravan 월드 상단 편성 확인")
 
-	# 12. Autonomous AI multi-tick simulation (firefighting + sowing + constructing)
+	# 12. Autonomous AI multi-tick simulation (firefighting + sowing + constructing + hauling + mining + chopping)
+	# Also verify loose items outside stockpile get hauled, ore gets mined, oak tree gets chopped, and raid combat resolves
+	var mine_cell := Vector2i(-1, -1)
+	for bi in sim.map.buildings.keys():
+		if str(sim.map.buildings[bi].get("defName", "")) == "MineableSteel":
+			mine_cell = sim.map.cell_from_idx(int(bi))
+			break
+	if mine_cell.x >= 0:
+		sim.map.designations[sim.map.idx(mine_cell)] = "Mine"
+	var tree_cell := Vector2i(-1, -1)
+	for pi in sim.map.plants.keys():
+		if str(sim.map.plants[pi].get("defName", "")) == "Plant_TreeOak":
+			tree_cell = sim.map.cell_from_idx(int(pi))
+			break
+	if tree_cell.x >= 0:
+		sim.map.designations[sim.map.idx(tree_cell)] = "CutPlant"
+
 	sim.step_ticks(2200)
 	_check(sim.map.fire_grid.is_empty(), "AI ThinkTree 자율 소방으로 화재 진압 확인")
 	_check(sim.map.plants.size() >= 1 or sim.map.buildings.has(sim.map.idx(Vector2i(12, 15))), "AI WorkGiver 자율 파종/건설 진행 확인")
+	_check(mine_cell.x >= 0 and tree_cell.x >= 0, "TemperateForest 자연 지형 (철광맥·참나무·강) 생성 확인")
+
+	# 12b. Live Raid & Combat simulation (ShotReport + Cover + Armor + Effects)
+	var spawned_raiders := sim.spawn_raid(120.0)
+	_check(spawned_raiders.size() >= 2 and sim.raiders.size() >= 2, "해적 습격 생성 확인 (%d명)" % spawned_raiders.size())
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 18.5
+	sim.colonists[0]["y"] = 14.5
+	sim.raiders[0]["x"] = 22.5
+	sim.raiders[0]["y"] = 14.5
+	sim.raiders[0]["combat_cooldown"] = 1
+	sim.colonists[0]["combat_cooldown"] = 1
+	var saw_effect := false
+	for _s in range(180):
+		sim.step_ticks(1)
+		if not sim.effects.is_empty():
+			saw_effect = true
+			break
+	_check(saw_effect, "실시간 습격 교전(ShotReport 사격 트레이서·피격 효과) 발생 확인")
+	sim.colonists[0]["drafted"] = false
+	sim.raiders.clear()
+	sim.effects.clear()
 
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())

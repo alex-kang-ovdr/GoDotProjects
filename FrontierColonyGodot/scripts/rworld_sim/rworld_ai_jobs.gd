@@ -2,7 +2,8 @@ class_name RWorldAI
 extends RefCounted
 
 ## Reproduces Verse.AI ThinkTree priority hierarchy, RimWorld.JobGiver_Work (WorkType 1..4 scanner),
-## Verse.AI.ReservationManager, and JobDriver/Toil multi-stage execution state machine.
+## Verse.AI.ReservationManager, and JobDriver/Toil multi-stage execution state machine
+## including Firefighting, Doctor, Construction, Growing, Mining, PlantCutting, Cooking/Crafting, Hauling, Research.
 
 const WORK_ORDER := [
 	"Firefighter", "Doctor", "BasicWorker", "Construction", "Growing",
@@ -36,7 +37,7 @@ func is_reserved_by_other(key: String, pawn_id: String, clock: RWorldClock) -> b
 
 func assign_next_job(pawn: Dictionary, sim: Object) -> Dictionary:
 	# ThinkTree priority root:
-	# 1. Dead/Downed/MentalState -> no work
+	# 1. Dead/Downed/MentalState/Drafted -> no autonomous work
 	if bool(pawn.get("dead", false)) or bool(pawn.get("downed", false)):
 		return {}
 	if pawn.get("mental_state") != null:
@@ -82,6 +83,7 @@ func assign_next_job(pawn: Dictionary, sim: Object) -> Dictionary:
 func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 	if bool(pawn.get("dead", false)) or bool(pawn.get("downed", false)):
 		if pawn.get("job") != null:
+			_drop_carried_if_any(pawn, sim.map)
 			release_all_for(str(pawn["id"]))
 			pawn["job"] = null
 		return
@@ -97,9 +99,9 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 	var stage := str(job.get("stage", "goto"))
 	var path: Array = job.get("path", [])
 
-	if stage == "goto":
+	if stage == "goto" or stage == "haul_carry":
 		if path.is_empty():
-			job["stage"] = "work"
+			job["stage"] = "drop" if stage == "haul_carry" else "work"
 			return
 		var caps: Dictionary = sim.health.evaluate_capacities(pawn)
 		var move_speed := maxf(sim.stats.get_pawn_stat(pawn, "MoveSpeed", caps), 0.5)
@@ -120,7 +122,7 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 				pawn["y"] = cur_v.y + dir.y * travel
 				travel = 0.0
 		if path.is_empty():
-			job["stage"] = "work"
+			job["stage"] = "drop" if stage == "haul_carry" else "work"
 		return
 
 	# Execute Toil work stage
@@ -135,6 +137,8 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			map.fire_grid[ci]["size"] = float(map.fire_grid[ci]["size"]) - 0.025 * float(ticks)
 			if float(map.fire_grid[ci]["size"]) <= RWorldEcology.FIRE_MIN_SIZE:
 				map.fire_grid.erase(ci)
+				sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#8ec5c8", "진화!", 0.75)
+				sim.push_audio("fire_beat")
 				_finish_job(pawn)
 		"Doctor":
 			var patient := _find_pawn(sim.colonists, str(job.get("target_pawn_id", "")))
@@ -146,8 +150,9 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 				var med := "MedicineIndustrial" if map.count_item_everywhere("MedicineIndustrial") > 0 else ("MedicineHerbal" if map.count_item_everywhere("MedicineHerbal") > 0 else "")
 				if not med.is_empty():
 					map.consume_items(med, 1)
-				sim.health.tend_pawn(pawn, patient, med)
+				var q: float = sim.health.tend_pawn(pawn, patient, med)
 				sim.mind.learn_skill(pawn, "Medicine", 120.0)
+				sim.push_effect("hit", float(patient["x"]), float(patient["y"]), "#8dd4b2", "치료 %d%%" % int(q * 100.0), 0.9)
 				_finish_job(pawn)
 		"Construct":
 			var ci := map.idx(target_cell)
@@ -162,8 +167,84 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			var c_skill := int(pawn.get("skills", {}).get("Construction", {}).get("level", 5))
 			var work_speed := maxf(sim.stats.get_pawn_stat(pawn, "ConstructionSpeed", sim.health.evaluate_capacities(pawn)), 0.25)
 			var res: Dictionary = sim.production.work_blueprint(map, target_cell, work_speed * float(ticks) * 1.5, c_skill, clock, sim.env)
+			job["progress"] = float(bp.get("workDone", 0.0))
+			job["total"] = maxf(float(bp.get("workTotal", 100.0)), 1.0)
 			sim.mind.learn_skill(pawn, "Construction", 0.25 * float(ticks))
-			if bool(res.get("completed", false)) or res.get("reason") == "missing_materials":
+			if bool(res.get("completed", false)):
+				sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#e8d294", "완공!", 0.85)
+				sim.push_audio("build")
+				_finish_job(pawn)
+			elif res.get("reason") == "missing_materials":
+				_finish_job(pawn)
+		"Mine":
+			var ci := map.idx(target_cell)
+			if not map.buildings.has(ci):
+				map.designations.erase(ci)
+				_finish_job(pawn)
+				return
+			var m_skill := int(pawn.get("skills", {}).get("Mining", {}).get("level", 5))
+			var m_speed := 0.65 + float(m_skill) * 0.08
+			job["progress"] = float(job.get("progress", 0.0)) + float(ticks) * m_speed
+			sim.mind.learn_skill(pawn, "Mining", 0.3 * float(ticks))
+			if float(job["progress"]) >= float(job.get("total", 180.0)):
+				var b: Dictionary = map.buildings[ci]
+				var bdef := map.db.get_def("ThingDef", str(b.get("defName", "")))
+				var bprops: Dictionary = bdef.get("building", {}) if bdef.get("building") is Dictionary else {}
+				var drop_def := str(bprops.get("mineableThing", "ChunkGranite"))
+				var drop_cnt := maxi(1, int(bprops.get("mineableYield", 1)))
+				map.buildings.erase(ci)
+				map.designations.erase(ci)
+				map.add_item_at(target_cell, {"id": clock.next_id("itm"), "defName": drop_def, "count": drop_cnt, "rot_progress": 0.0})
+				sim.env.rebuild_rooms(map)
+				var lbl := map.db.get_def_label("ThingDef", drop_def, "ko")
+				sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#d8c89e", "+%d %s" % [drop_cnt, lbl], 0.9)
+				sim.push_audio("mine")
+				_finish_job(pawn)
+		"CutPlant":
+			var ci := map.idx(target_cell)
+			if not map.plants.has(ci):
+				map.designations.erase(ci)
+				_finish_job(pawn)
+				return
+			var p_skill := int(pawn.get("skills", {}).get("Plants", {}).get("level", 5))
+			var p_speed := 0.7 + float(p_skill) * 0.06
+			job["progress"] = float(job.get("progress", 0.0)) + float(ticks) * p_speed
+			sim.mind.learn_skill(pawn, "Plants", 0.25 * float(ticks))
+			if float(job["progress"]) >= float(job.get("total", 140.0)):
+				var p_dn := str(map.plants[ci]["defName"])
+				var ptd := map.db.get_def("ThingDef", p_dn)
+				var p_props: Dictionary = ptd.get("plant", {}) if ptd.get("plant") is Dictionary else {}
+				var yield_def := str(p_props.get("harvestedThingDef", "WoodLog"))
+				var base_yield := float(p_props.get("harvestYield", 25.0))
+				var yield_cnt := maxi(1, int(round(base_yield * maxf(float(map.plants[ci].get("growth", 0.5)), 0.35))))
+				map.add_item_at(target_cell, {"id": clock.next_id("itm"), "defName": yield_def, "count": yield_cnt, "rot_progress": 0.0})
+				map.plants.erase(ci)
+				map.designations.erase(ci)
+				var lbl := map.db.get_def_label("ThingDef", yield_def, "ko")
+				sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#b2d084", "+%d %s" % [yield_cnt, lbl], 0.85)
+				sim.push_audio("chop")
+				_finish_job(pawn)
+		"Haul":
+			if stage == "work":
+				var src_ci := map.idx(target_cell)
+				var arr: Array = map.items_by_cell.get(src_ci, [])
+				if arr.is_empty():
+					_finish_job(pawn)
+					return
+				var taken: Dictionary = arr.pop_back()
+				if arr.is_empty():
+					map.items_by_cell.erase(src_ci)
+				pawn["carry"] = taken
+				var dest_cell: Vector2i = job.get("dest_cell", Vector2i(12, 12))
+				var start := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
+				job["path"] = map.find_path(start, dest_cell, false)
+				job["stage"] = "haul_carry"
+			elif stage == "drop":
+				var carried: Variant = pawn.get("carry")
+				if carried is Dictionary:
+					var dest_cell: Vector2i = job.get("dest_cell", Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"])))))
+					map.add_item_at(dest_cell, carried)
+					pawn["carry"] = null
 				_finish_job(pawn)
 		"DoBill":
 			var bench_id := str(job.get("bench_id", ""))
@@ -172,10 +253,25 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			if b_idx >= bills.size():
 				_finish_job(pawn)
 				return
-			var c_skill := int(pawn.get("skills", {}).get("Crafting", {}).get("level", 5))
-			var res: Dictionary = sim.production.execute_bill_work(bills[b_idx], target_cell, float(ticks) * 1.5, c_skill, map, clock)
-			sim.mind.learn_skill(pawn, "Crafting", 0.2 * float(ticks))
-			if bool(res.get("completed", false)) or res.get("reason") == "missing_ingredients":
+			var bill: Dictionary = bills[b_idx]
+			var is_cook := "Cook" in str(bill.get("recipeId", ""))
+			var sk_name := "Cooking" if is_cook else "Crafting"
+			if is_cook and map.count_item_everywhere("RawRice") < 10 and map.count_item_everywhere("RawBerries") < 10:
+				_finish_job(pawn)
+				return
+			var c_skill := int(pawn.get("skills", {}).get(sk_name, {}).get("level", 5))
+			var res: Dictionary = sim.production.execute_bill_work(bill, target_cell, float(ticks) * 1.6, c_skill, map, clock)
+			job["progress"] = float(bill.get("workDone", 0.0))
+			job["total"] = 450.0
+			sim.mind.learn_skill(pawn, sk_name, 0.22 * float(ticks))
+			if bool(res.get("completed", false)):
+				if is_cook:
+					var taken := map.consume_items("RawRice", 10)
+					if taken < 10:
+						map.consume_items("RawBerries", 10 - taken)
+				sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#ecd28f", "조리 완료" if is_cook else "제작 완료", 0.85)
+				_finish_job(pawn)
+			elif res.get("reason") == "missing_ingredients":
 				_finish_job(pawn)
 		"Research":
 			var r_speed := maxf(sim.stats.get_pawn_stat(pawn, "ResearchSpeed", sim.health.evaluate_capacities(pawn)), 0.25)
@@ -183,6 +279,9 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			sim.mind.learn_skill(pawn, "Intellectual", 0.15 * float(ticks))
 			job["progress"] = float(job.get("progress", 0.0)) + float(ticks)
 			if bool(res.get("completed", false)) or float(job["progress"]) >= 1200.0:
+				if bool(res.get("completed", false)):
+					sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#8ed8d2", "연구 완료!", 1.2)
+					sim.push_audio("build")
 				_finish_job(pawn)
 		"Sow":
 			job["progress"] = float(job.get("progress", 0.0)) + float(ticks)
@@ -247,7 +346,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 				var p := map.find_path(start, c, true, true, false)
 				if not p.is_empty() or start.distance_to(c) <= 1.5:
 					reserve(key, str(pawn["id"]), clock)
-					return {"type": "FightFire", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0}
+					return {"type": "FightFire", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 100.0}
 		"Doctor":
 			for other in sim.colonists:
 				if bool(other.get("dead", false)):
@@ -266,7 +365,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 				var p := map.find_path(start, c, other["id"] != pawn["id"])
 				if not p.is_empty() or start.distance_to(c) <= 1.5:
 					reserve(key, str(pawn["id"]), clock)
-					return {"type": "Doctor", "stage": "goto", "target_cell": c, "target_pawn_id": str(other["id"]), "path": p, "progress": 0.0}
+					return {"type": "Doctor", "stage": "goto", "target_cell": c, "target_pawn_id": str(other["id"]), "path": p, "progress": 0.0, "total": 180.0}
 		"Construction":
 			for ci in map.blueprints.keys():
 				var key := "bp:%d" % int(ci)
@@ -285,7 +384,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 				var p := map.find_path(start, c, true)
 				if not p.is_empty() or start.distance_to(c) <= 1.5:
 					reserve(key, str(pawn["id"]), clock)
-					return {"type": "Construct", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0}
+					return {"type": "Construct", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": maxf(float(bp.get("workTotal", 100.0)), 1.0)}
 		"Growing":
 			for i in range(map.zone_grid.size()):
 				if map.zone_grid[i] != "growing":
@@ -299,19 +398,59 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 						var p := map.find_path(start, c, false)
 						if not p.is_empty() or start == c:
 							reserve(key, str(pawn["id"]), clock)
-							return {"type": "Harvest", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0}
+							return {"type": "Harvest", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 150.0}
 				elif not map.buildings.has(i):
 					var p := map.find_path(start, c, false)
 					if not p.is_empty() or start == c:
 						reserve(key, str(pawn["id"]), clock)
-						return {"type": "Sow", "stage": "goto", "target_cell": c, "plant_def": "Plant_Rice", "path": p, "progress": 0.0}
-		"Crafting", "Cooking":
+						return {"type": "Sow", "stage": "goto", "target_cell": c, "plant_def": "Plant_Rice", "path": p, "progress": 0.0, "total": 120.0}
+		"Mining":
+			for ci in map.designations.keys():
+				var des := str(map.designations[ci])
+				if des != "Mine" and not (des == "HarvestPlant" and map.buildings.has(ci)):
+					continue
+				if not map.buildings.has(ci):
+					continue
+				var dn := str(map.buildings[ci].get("defName", ""))
+				if not (dn == "Granite" or dn.begins_with("Mineable")):
+					continue
+				var key := "mine:%d" % int(ci)
+				if is_reserved_by_other(key, str(pawn["id"]), clock):
+					continue
+				var c := map.cell_from_idx(int(ci))
+				var p := map.find_path(start, c, true)
+				if not p.is_empty() or start.distance_to(c) <= 1.5:
+					reserve(key, str(pawn["id"]), clock)
+					return {"type": "Mine", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 180.0}
+		"PlantCutting":
+			for ci in map.designations.keys():
+				var des := str(map.designations[ci])
+				if des != "CutPlant" and des != "HarvestPlant":
+					continue
+				if not map.plants.has(ci):
+					continue
+				var key := "cut:%d" % int(ci)
+				if is_reserved_by_other(key, str(pawn["id"]), clock):
+					continue
+				var c := map.cell_from_idx(int(ci))
+				var p := map.find_path(start, c, false)
+				if not p.is_empty() or start == c:
+					reserve(key, str(pawn["id"]), clock)
+					return {"type": "CutPlant", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 140.0}
+		"Cooking", "Crafting":
 			for bi in map.buildings.keys():
 				var b: Dictionary = map.buildings[bi]
+				var bdn := str(b.get("defName", ""))
+				var is_stove := ("Stove" in bdn)
+				if (wtype == "Cooking") != is_stove:
+					continue
 				var bid := str(b.get("id", ""))
 				var bills: Array = sim.production.bills_by_bench.get(bid, [])
 				for b_idx in range(bills.size()):
-					if not sim.production.should_do_bill(bills[b_idx], map):
+					var bill: Dictionary = bills[b_idx]
+					if not sim.production.should_do_bill(bill, map):
+						continue
+					if is_stove and map.count_item_everywhere("RawRice") < 10 and map.count_item_everywhere("RawBerries") < 10:
 						continue
 					var key := "bench:%s" % bid
 					if is_reserved_by_other(key, str(pawn["id"]), clock):
@@ -320,7 +459,25 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 					var p := map.find_path(start, c, true)
 					if not p.is_empty() or start.distance_to(c) <= 1.5:
 						reserve(key, str(pawn["id"]), clock)
-						return {"type": "DoBill", "stage": "goto", "target_cell": c, "bench_id": bid, "bill_index": b_idx, "path": p, "progress": 0.0}
+						return {"type": "DoBill", "stage": "goto", "target_cell": c, "bench_id": bid, "bill_index": b_idx, "path": p, "progress": 0.0, "total": 450.0}
+		"Hauling":
+			var stock_cell := _find_stockpile_dest(map)
+			if stock_cell.x >= 0:
+				for ci in map.items_by_cell.keys():
+					var idx_i := int(ci)
+					if map.zone_grid[idx_i] == "stockpile":
+						continue
+					var arr: Array = map.items_by_cell[ci]
+					if arr.is_empty():
+						continue
+					var key := "haul:%d" % idx_i
+					if is_reserved_by_other(key, str(pawn["id"]), clock):
+						continue
+					var c := map.cell_from_idx(idx_i)
+					var p := map.find_path(start, c, false)
+					if not p.is_empty() or start == c:
+						reserve(key, str(pawn["id"]), clock)
+						return {"type": "Haul", "stage": "goto", "target_cell": c, "dest_cell": stock_cell, "path": p, "progress": 0.0, "total": 1.0}
 		"Research":
 			if not sim.production.current_research.is_empty() and not sim.production.unlocked_research.has(sim.production.current_research):
 				for bi in map.buildings.keys():
@@ -332,11 +489,35 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 						var p := map.find_path(start, c, true)
 						if not p.is_empty() or start.distance_to(c) <= 1.5:
 							reserve(key, str(pawn["id"]), clock)
-							return {"type": "Research", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0}
+							return {"type": "Research", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 1200.0}
 	return {}
 
 
-func _find_eat_job(pawn: Dictionary, map: RWorldMap, clock: RWorldClock) -> Dictionary:
+func _find_stockpile_dest(map: RWorldMap) -> Vector2i:
+	var fallback := Vector2i(-1, -1)
+	for i in range(map.zone_grid.size()):
+		if map.zone_grid[i] != "stockpile":
+			continue
+		var c := map.cell_from_idx(i)
+		if not map.is_passable(c):
+			continue
+		if fallback.x < 0:
+			fallback = c
+		var arr: Array = map.items_by_cell.get(i, [])
+		if arr.size() < 2:
+			return c
+	return fallback
+
+
+func _drop_carried_if_any(pawn: Dictionary, map: RWorldMap) -> void:
+	var carried: Variant = pawn.get("carry")
+	if carried is Dictionary:
+		var c := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
+		map.add_item_at(c, carried)
+		pawn["carry"] = null
+
+
+func _find_eat_job(pawn: Dictionary, map: RWorldMap, _clock: RWorldClock) -> Dictionary:
 	var start := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
 	for food_def in ["MealFine", "MealSimple", "MealSurvivalPack", "Pemmican", "RawBerries", "RawRice"]:
 		for ci in map.items_by_cell.keys():
@@ -345,7 +526,7 @@ func _find_eat_job(pawn: Dictionary, map: RWorldMap, clock: RWorldClock) -> Dict
 					var c := map.cell_from_idx(int(ci))
 					var p := map.find_path(start, c, false)
 					if not p.is_empty() or start == c:
-						return {"type": "Eat", "stage": "goto", "target_cell": c, "food_def": food_def, "path": p, "progress": 0.0}
+						return {"type": "Eat", "stage": "goto", "target_cell": c, "food_def": food_def, "path": p, "progress": 0.0, "total": 90.0}
 	return {}
 
 
@@ -360,19 +541,19 @@ func _find_sleep_job(pawn: Dictionary, map: RWorldMap, clock: RWorldClock) -> Di
 			var p := map.find_path(start, c, false)
 			if not p.is_empty() or start == c:
 				reserve(key, str(pawn["id"]), clock)
-				return {"type": "Sleep", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0}
-	return {"type": "Sleep", "stage": "work", "target_cell": start, "path": [], "progress": 0.0}
+				return {"type": "Sleep", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 100.0}
+	return {"type": "Sleep", "stage": "work", "target_cell": start, "path": [], "progress": 0.0, "total": 100.0}
 
 
-func _make_joy_job(pawn: Dictionary, map: RWorldMap, clock: RWorldClock) -> Dictionary:
+func _make_joy_job(pawn: Dictionary, map: RWorldMap, _clock: RWorldClock) -> Dictionary:
 	var start := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
 	for bi in map.buildings.keys():
 		if str(map.buildings[bi].get("defName", "")) == "HorseshoesPin":
 			var c := map.cell_from_idx(int(bi))
 			var p := map.find_path(start, c, true)
 			if not p.is_empty() or start.distance_to(c) <= 2.0:
-				return {"type": "Joy", "stage": "goto", "target_cell": c, "joy_kind": "Gaming_Dexterity", "path": p, "progress": 0.0}
-	return {"type": "Joy", "stage": "work", "target_cell": start, "joy_kind": "Meditative", "path": [], "progress": 0.0}
+				return {"type": "Joy", "stage": "goto", "target_cell": c, "joy_kind": "Gaming_Dexterity", "path": p, "progress": 0.0, "total": 600.0}
+	return {"type": "Joy", "stage": "work", "target_cell": start, "joy_kind": "Meditative", "path": [], "progress": 0.0, "total": 600.0}
 
 
 func _make_wander_job(pawn: Dictionary, sim: Object) -> Dictionary:
@@ -384,8 +565,8 @@ func _make_wander_job(pawn: Dictionary, sim: Object) -> Dictionary:
 		if map.is_passable(c):
 			var p := map.find_path(start, c, false)
 			if not p.is_empty():
-				return {"type": "Wander", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0}
-	return {"type": "Wait", "stage": "work", "target_cell": start, "path": [], "progress": 0.0}
+				return {"type": "Wander", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 120.0}
+	return {"type": "Wait", "stage": "work", "target_cell": start, "path": [], "progress": 0.0, "total": 120.0}
 
 
 func _finish_job(pawn: Dictionary) -> void:

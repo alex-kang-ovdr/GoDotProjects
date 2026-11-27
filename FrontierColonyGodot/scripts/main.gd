@@ -48,9 +48,13 @@ var live_labels: Array = []
 var signal_meter: ProgressBar
 var file_dialog: FileDialog
 var settlement_menu: MenuButton
+var engine_button: Button
+var rworld_audio: RWorldAudio
 
 
 func _ready() -> void:
+	rworld_audio = RWorldAudio.new()
+	add_child(rworld_audio)
 	_create_interface()
 	var use_rworld := "--rworld" in OS.get_cmdline_user_args()
 	_attach_runtime("rworld" if use_rworld else "web_v4", false)
@@ -87,6 +91,9 @@ func _attach_runtime(mode: String, start_fresh: bool = true) -> void:
 	var popup := settlement_menu.get_popup()
 	if popup.get_item_count() > 7:
 		popup.set_item_text(7, "엔진 전환: 웹 v4 호환" if mode == "rworld" else "엔진 전환: R_world 네이티브")
+	if engine_button != null:
+		engine_button.text = "R_world" if mode == "rworld" else "웹 v4"
+		engine_button.set_pressed_no_signal(mode == "rworld")
 	if start_fresh:
 		_start("standard")
 
@@ -145,6 +152,9 @@ func _create_interface() -> void:
 		var btn := _button(time_controls, "정지" if value == 0 else "%d×" % value, _set_speed.bind(value))
 		btn.toggle_mode = true
 		speed_buttons[value] = btn
+	engine_button = _button(time_controls, "웹 v4", func() -> void: _attach_runtime("web_v4" if engine_mode == "rworld" else "rworld", true))
+	engine_button.toggle_mode = true
+	engine_button.tooltip_text = "R_world 네이티브 엔진과 웹 v4 호환 엔진을 전환합니다."
 	settlement_menu = MenuButton.new()
 	settlement_menu.text = "정착지"
 	time_controls.add_child(settlement_menu)
@@ -154,6 +164,10 @@ func _create_interface() -> void:
 	menu_popup.add_check_item("위기 시 자동 정지", 6)
 	menu_popup.set_item_checked(6, auto_pause)
 	menu_popup.add_item("엔진 전환: R_world 네이티브", 7)
+	menu_popup.add_item("습격 테스트 (R_world)", 8)
+	menu_popup.add_item("상단 호출 (R_world)", 9)
+	menu_popup.add_item("화재 테스트 (R_world)", 10)
+	menu_popup.add_item("사운드 켜기/끄기", 11)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -360,6 +374,9 @@ func _on_snapshot(snapshot: Dictionary) -> void:
 		_rebuild_tools()
 	board.set_state(state)
 	board.set_selected(selected)
+	if engine_mode == "rworld" and rworld_audio != null:
+		for ev in state.get("audioEvents", []):
+			rworld_audio.play_sfx(str(ev))
 	if old_time < 0 or float(state.get("time", 0)) < old_time:
 		selected.clear()
 		selected_cell = Vector2i(-1, -1)
@@ -691,6 +708,45 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				if absf(float(factor.value)) > 0.01:
 					parts.append("%s %+.1f" % [factor.label, factor.value])
 			return " · ".join(parts))
+		if engine_mode == "rworld":
+			_line()
+			_text(panel_body, "신체 능력 · 장비 · 특성", 16, PAPER)
+			_live(panel_body, func() -> String:
+				var p := _pawn(id)
+				var caps: Dictionary = p.get("capacities", {})
+				var trs: Array = p.get("traits", [])
+				var tr_str := "없음" if trs.is_empty() else ", ".join(PackedStringArray(trs))
+				var w_lbl := str(p.get("weaponLabel", "맨손"))
+				return "의식 %d%% · 이동 %d%% · 조작 %d%% · 시야 %d%%\n무기: %s · 특성: %s" % [int(caps.get("Consciousness", 100)), int(caps.get("Moving", 100)), int(caps.get("Manipulation", 100)), int(caps.get("Sight", 100)), w_lbl, tr_str], PAPER, 13)
+			_line()
+			_text(panel_body, "기술 (0–20 · ★ 열정)", 16, PAPER)
+			_live(panel_body, func() -> String:
+				var p := _pawn(id)
+				var lines := PackedStringArray()
+				var sks: Array = p.get("skills", [])
+				var i := 0
+				while i < sks.size():
+					var row_parts := PackedStringArray()
+					for k in range(2):
+						if i + k < sks.size():
+							var s: Dictionary = sks[i + k]
+							var star := "★★" if s.passion == "Major" else ("★" if s.passion == "Minor" else "")
+							row_parts.append("%s %2d%s" % [s.label, int(s.level), star])
+					lines.append("   │   ".join(row_parts))
+					i += 2
+				return "\n".join(lines), GREEN, 13)
+			_line()
+			_text(panel_body, "건강 상태 (Hediffs)", 16, PAPER)
+			_live(panel_body, func() -> String:
+				var p := _pawn(id)
+				var hs: Array = p.get("hediffs", [])
+				if hs.is_empty():
+					return "건강함 (부상·질병 없음)"
+				var lines := PackedStringArray()
+				for h in hs:
+					var status_tag := "처치됨" if bool(h.get("tended", false)) else ("출혈 %.2f" % float(h.get("bleed", 0.0)) if float(h.get("bleed", 0.0)) > 0.0 else "미처치")
+					lines.append("• %s (%s) 강도 %.1f · %s" % [str(h.get("label", "")), str(h.get("part", "")), float(h.get("severity", 0.0)), status_tag])
+				return "\n".join(lines), ALERT if not pawn.get("hediffs", []).is_empty() else MUTED, 13)
 		_button(panel_body, "장비 관리", func() -> void: tabs.current_tab = 7)
 	elif not tile.is_empty():
 		var cell := selected_cell
@@ -709,12 +765,20 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 func _tile_details(cell: Vector2i) -> String:
 	var tile := _tile(cell)
 	var lines := PackedStringArray(["%s · %.1f°C" % ["실내" if tile.get("roofed", false) else "실외", tile.get("temperature", 0)]])
+	if engine_mode == "rworld" and not str(tile.get("terrainDef", "")).is_empty():
+		lines.append("지형 Def: %s" % str(tile.get("terrainDef", "")))
 	if tile.building is Dictionary:
 		var b: Dictionary = tile.building
-		lines.append("%s · %s · 내구도 %d" % [catalog.buildings.get(b.type, {}).get("label", b.type), "완공" if b.complete else "건설 중", b.hp])
+		var b_lbl := str(catalog.buildings.get(b.type, {}).get("label", b.get("defName", b.type)))
+		var stuff_tag := " (%s)" % str(b.get("stuff", "")) if not str(b.get("stuff", "")).is_empty() else ""
+		lines.append("%s%s · %s · 내구도 %d/%d" % [b_lbl, stuff_tag, "완공" if b.complete else "건설 중", int(b.hp), int(b.get("maxHp", b.hp))])
 		if b.get("medical", false):
 			lines.append("의료 침상")
-	if tile.feature != null:
+		if engine_mode == "rworld" and b.get("networkId") != null:
+			lines.append("전력망 #%d · %s" % [int(b.networkId), "전력 공급 중" if bool(b.get("powered", false)) else "대기"])
+	if engine_mode == "rworld" and not str(tile.get("plantDef", "")).is_empty():
+		lines.append("식생: %s (생장 %d%%)" % [str(tile.get("plantDef", "")), int(round(float(tile.get("plantGrowth", 0.0)) * 100.0))])
+	elif tile.feature != null:
 		lines.append("%s %d" % [FEATURE_NAMES.get(tile.feature, tile.feature), tile.amount])
 	if tile.zone != null:
 		lines.append("경작 구역" if tile.zone == "farm" else "창고 구역")
@@ -942,6 +1006,25 @@ func _menu_action(id: int) -> void:
 			settlement_menu.get_popup().set_item_checked(6, auto_pause)
 		7:
 			_attach_runtime("web_v4" if engine_mode == "rworld" else "rworld", true)
+		8:
+			if engine_mode == "rworld":
+				_command("raid", {"points": 130.0})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		9:
+			if engine_mode == "rworld":
+				_command("spawnTrader", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		10:
+			if engine_mode == "rworld":
+				_command("ignite", {"x": 10, "y": 10, "size": 0.85})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		11:
+			if rworld_audio != null:
+				var is_muted := rworld_audio.toggle_mute()
+				_notice("사운드를 음소거했습니다." if is_muted else "사운드를 켰습니다.", GREEN)
 
 
 func _file_chosen(path: String) -> void:
