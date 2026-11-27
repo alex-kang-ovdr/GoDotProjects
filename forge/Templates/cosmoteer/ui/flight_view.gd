@@ -106,6 +106,7 @@ func _draw() -> void:
 	if _shake > 0.05:
 		var st := float(battle.elapsed) * 57.0
 		viewport_center += Vector2(sin(st) * _shake, cos(st * 1.3) * _shake)
+	_draw_sonar_illumination(_camera_center, _zoom, viewport_center)
 	_draw_asteroids(_camera_center, _zoom, viewport_center)
 	_draw_ship_lights(battle.player, _camera_center, _zoom, viewport_center)
 	_draw_ship_lights(battle.enemy, _camera_center, _zoom, viewport_center)
@@ -122,6 +123,7 @@ func _draw() -> void:
 	_draw_pd_beams(_camera_center, _zoom, viewport_center)
 	_draw_projectiles(_camera_center, _zoom, viewport_center)
 	_draw_effects(_camera_center, _zoom, viewport_center)
+	_draw_sonar_waves(_camera_center, _zoom, viewport_center)
 	_draw_target(battle.player, int(battle.enemy_target_uid), _camera_center, _zoom, viewport_center, ENEMY)
 	_draw_target(battle.enemy, int(battle.target_uid), _camera_center, _zoom, viewport_center, AMBER)
 	_draw_heading(battle.player, _camera_center, _zoom, viewport_center, MINT)
@@ -136,6 +138,17 @@ func _draw() -> void:
 		if not fac.is_empty():
 			enemy_caption = "적함 · " + str(fac.get("name_en", ""))
 			enemy_color = Color(str(fac.get("color", "#ff8f85"))).lightened(0.22)
+	var e_alert := str(battle.enemy.get("alert_state", "patrol"))
+	var e_hostile := str(battle.enemy.get("hostility", "hostile")) == "hostile"
+	if not bool(battle.enemy.get("detected_by_player", false)):
+		enemy_caption += "  [미탐지]"
+		enemy_color = Color("#8aa4b3")
+	elif e_hostile and e_alert == "attack":
+		enemy_caption += "  [공격 모드]"
+		enemy_color = Color("#ff6b6b")
+	else:
+		enemy_caption += "  [순찰]"
+		enemy_color = AMBER
 	_draw_ship_name(enemy_caption, enemy_bounds, player_bounds, enemy_color, player_name)
 	var grid_step := _grid_pitch(_zoom)
 	draw_line(Vector2(14, size.y - 15), Vector2(14 + grid_step * _zoom, size.y - 15), AXIS, 2.0, true)
@@ -324,6 +337,100 @@ func _draw_asteroids(camera: Vector2, zoom: float, viewport_center: Vector2) -> 
 		var ratio := clampf(float(ast.hp) / maxf(1.0, float(ast.max_hp)), 0.0, 1.0)
 		if ratio < 0.999:
 			draw_arc(center, r + 3.0, -PI * 0.5, -PI * 0.5 + TAU * ratio, 20, vein_col, 1.8, true)
+		var aping := float(ast.get("sonar_ping", 0.0))
+		if aping > 0.02:
+			draw_arc(center, r + 4.0 + (1.0 - aping) * 14.0, 0.0, TAU, 24, Color("#60ffe8", aping * 0.85), 1.8, true)
+
+
+func _draw_sonar_illumination(camera: Vector2, zoom: float, viewport_center: Vector2) -> void:
+	var ill := clampf(float(battle.get("sonar_map_illumination")) if battle != null else 0.0, 0.0, 1.0)
+	# Subtle tactical darkness veil outside illuminated sonar zones
+	var fog_alpha := lerpf(0.30, 0.12, ill)
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#020812", fog_alpha), true)
+	# Local visual sight halo around player ship
+	var p_scr := _world_to_screen(Vector2(battle.player.position), camera, zoom, viewport_center)
+	var sight_r := maxf(24.0, 55.0 * zoom)
+	draw_circle(p_scr, sight_r, Color("#24d4c6", 0.06))
+	draw_arc(p_scr, sight_r, 0.0, TAU, 48, Color("#4be8d8", 0.18), 1.1, true)
+	# Persistent circular illumination left behind by expanding player sonar wave
+	if ill > 0.01:
+		var l_orig := _world_to_screen(Vector2(battle.sonar_last_origin), camera, zoom, viewport_center)
+		var l_rad := maxf(8.0, float(battle.sonar_last_radius) * zoom)
+		draw_circle(l_orig, l_rad, Color("#17ccb8", 0.075 * ill))
+		draw_circle(l_orig, l_rad * 0.72, Color("#2ae8d4", 0.045 * ill))
+		# Illuminate tactical grid intersections inside the circular sonar sweep
+		var step := _grid_pitch(zoom)
+		var w_orig := Vector2(battle.sonar_last_origin)
+		var w_rad := float(battle.sonar_last_radius)
+		var left := maxf(camera.x - size.x / (2.0 * zoom), w_orig.x - w_rad)
+		var right := minf(camera.x + size.x / (2.0 * zoom), w_orig.x + w_rad)
+		var top := maxf(camera.y - size.y / (2.0 * zoom), w_orig.y - w_rad)
+		var bottom := minf(camera.y + size.y / (2.0 * zoom), w_orig.y + w_rad)
+		var fx := floori(left / step)
+		var lx := ceili(right / step)
+		var fy := floori(top / step)
+		var ly := ceili(bottom / step)
+		if (lx - fx) * (ly - fy) <= 420:
+			for gx in range(fx, lx + 1):
+				var wx := float(gx) * step
+				for gy in range(fy, ly + 1):
+					var wy := float(gy) * step
+					var d := Vector2(wx, wy).distance_to(w_orig)
+					if d <= w_rad:
+						var edge_boost := clampf(1.0 - absf(w_rad - d) / maxf(14.0, w_rad * 0.22), 0.0, 1.0)
+						var node_a := (0.20 + 0.55 * edge_boost) * ill
+						var gp := _world_to_screen(Vector2(wx, wy), camera, zoom, viewport_center)
+						var tc := Color("#6efce8", node_a)
+						draw_line(gp + Vector2(-4.0, 0.0), gp + Vector2(4.0, 0.0), tc, 1.2)
+						draw_line(gp + Vector2(0.0, -4.0), gp + Vector2(0.0, 4.0), tc, 1.2)
+
+
+func _draw_sonar_waves(camera: Vector2, zoom: float, viewport_center: Vector2) -> void:
+	var font := ThemeDB.fallback_font
+	for pulse in battle.sonar_pulses:
+		var is_p := str(pulse.get("side", "player")) == "player"
+		var orig_s := _world_to_screen(Vector2(pulse.origin), camera, zoom, viewport_center)
+		var r_px := maxf(4.0, float(pulse.radius) * zoom)
+		var age_frac := clampf(float(pulse.age) / maxf(0.1, float(pulse.max_age)), 0.0, 1.0)
+		var alpha := clampf(1.0 - age_frac * 0.82, 0.0, 1.0)
+		var base_col := Color("#45f7df") if is_p else Color("#ff7366")
+		# Soft illuminated inner sweep glow behind the leading circular wavefront
+		draw_circle(orig_s, r_px, Color(base_col, (0.09 if is_p else 0.055) * alpha))
+		var segs := clampi(int(r_px * 0.45), 36, 96)
+		# Trailing echo rings + crisp bright wavefront ring
+		if r_px > 26.0:
+			draw_arc(orig_s, r_px - 22.0, 0.0, TAU, segs, Color(base_col, 0.16 * alpha), 5.0, true)
+		if r_px > 12.0:
+			draw_arc(orig_s, r_px - 9.0, 0.0, TAU, segs, Color(base_col, 0.34 * alpha), 3.4, true)
+		draw_arc(orig_s, r_px, 0.0, TAU, segs, Color(base_col.lightened(0.28), 0.92 * alpha), 2.8, true)
+		# Cardinal radar compass ticks along the expanding circle
+		for k in 4:
+			var ang := float(k) * PI * 0.5 + age_frac * 0.35
+			var dir := Vector2.from_angle(ang)
+			draw_line(orig_s + dir * maxf(2.0, r_px - 7.0), orig_s + dir * (r_px + 5.0), Color(base_col.lightened(0.4), 0.85 * alpha), 1.6, true)
+		if r_px > 28.0:
+			var tag := ("소나 %dm" if is_p else "적 탐지 %dm") % roundi(float(pulse.radius))
+			draw_string(font, orig_s + Vector2(r_px * 0.72, -r_px * 0.72), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(base_col.lightened(0.35), alpha))
+	# Target detection echo bursts & hostile attack alert lock rings around ships
+	for s_info in [[battle.player, false], [battle.enemy, true]]:
+		var ship: Dictionary = s_info[0]
+		var is_e: bool = s_info[1]
+		var s_pos := _world_to_screen(Vector2(ship.position), camera, zoom, viewport_center)
+		var base_r := maxf(16.0, float(ship.get("radius", 10.0)) * zoom + 6.0)
+		var flash := float(ship.get("sonar_ping_flash", 0.0))
+		if flash > 0.01:
+			var ring_col := Color("#ff5a5f") if (is_e and str(ship.get("hostility", "hostile")) == "hostile") else Color("#5efce8")
+			var exp_r := base_r + (1.0 - flash) * 44.0
+			draw_arc(s_pos, exp_r, 0.0, TAU, 36, Color(ring_col, flash * 0.95), 2.8, true)
+			draw_arc(s_pos, base_r + (1.0 - flash) * 22.0, 0.0, TAU, 28, Color(ring_col.lightened(0.35), flash * 0.75), 1.6, true)
+		if is_e and bool(ship.get("detected_by_player", false)) and str(ship.get("alert_state", "patrol")) == "attack":
+			var pulse_w := 0.5 + 0.5 * sin(float(battle.elapsed) * 6.0)
+			var br := base_r + 4.0
+			var c := Color("#ff6b6b", 0.45 + 0.35 * pulse_w)
+			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				var pt: Vector2 = s_pos + corner * br
+				draw_line(pt, pt - Vector2(corner.x * 8.0, 0.0), c, 2.0, true)
+				draw_line(pt, pt - Vector2(0.0, corner.y * 8.0), c, 2.0, true)
 
 
 func _draw_ship_lights(ship: Dictionary, camera: Vector2, zoom: float, viewport_center: Vector2) -> void:
@@ -391,6 +498,9 @@ func _draw_ship(ship: Dictionary, camera: Vector2, zoom: float, viewport_center:
 	var livery := _ship_livery(ship)
 	var paint_id := str(livery.get("id", "default"))
 	var base_tint := Color(str(livery.get("tint", "#ffffff")))
+	if ship == battle.enemy and not bool(ship.get("detected_by_player", false)):
+		base_tint = base_tint.darkened(0.42)
+		base_tint.a = 0.62
 	var trim_col := Color(str(livery.get("trim", "#70edc6")))
 	for part in ship.parts.values():
 		var quad := _part_quad(ship, part, camera, zoom, viewport_center)

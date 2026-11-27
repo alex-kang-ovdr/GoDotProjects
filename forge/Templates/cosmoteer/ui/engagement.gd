@@ -17,8 +17,9 @@ const ACTIONS := {
 	"shot":"발사", "hit":"명중", "destroyed":"부품 파괴", "delivery":"전력 전달",
 	"shield_hit":"방어막 요격", "shield_down":"방어막 붕괴", "intercept":"미사일 요격",
 	"fire_start":"화재 발생", "fire_out":"화재 진압", "blast":"광역 폭발", "mine":"자원 채굴",
+	"sonar_ping":"소나 발사", "sonar_detect":"함선 탐지", "alert_attack":"공격 모드 전환",
 }
-const AIM := {"offline":"동력·인원 대기","out_of_range":"사거리 밖","out_of_arc":"포탑 사각","tracking":"조준 중","ready":"사격 가능"}
+const AIM := {"offline":"동력·인원 대기","standby":"순찰 대기","out_of_range":"사거리 밖","out_of_arc":"포탑 사각","tracking":"조준 중","ready":"사격 가능"}
 
 var lab
 var battle
@@ -55,6 +56,12 @@ var fleet_readout: Label
 var shield_target_button: Button
 var missile_mode_button: Button
 var command_button: Button
+var sonar_button: Button
+var sonar_popup: PanelContainer
+var sonar_popup_badge: Label
+var sonar_popup_body: Label
+var sonar_attack_button: Button
+var _last_sonar_report_id := 0
 var sfx_button: Button
 var sfx
 var _sfx_event_time := -1.0
@@ -78,6 +85,11 @@ func build(host) -> void:
 	header.add_child(clock_label)
 	sfx_button = lab.button("음향 켬",_toggle_sfx)
 	header.add_child(sfx_button)
+	sonar_button = lab.button("P  소나 탐지",_trigger_sonar)
+	sonar_button.focus_mode = Control.FOCUS_NONE
+	sonar_button.add_theme_stylebox_override("normal",lab.box(Color("#12333b"),Color("#45f7df"),8))
+	sonar_button.add_theme_stylebox_override("hover",lab.box(Color("#194852"),Color("#7bfce9"),8))
+	header.add_child(sonar_button)
 	command_button = lab.button("명령: 수동",_cycle_command)
 	command_button.focus_mode = Control.FOCUS_NONE
 	header.add_child(command_button)
@@ -186,6 +198,7 @@ func _build_flight_page() -> void:
 	flight_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	flight_view.target_selected.connect(_select_uid)
 	radar.add_child(flight_view)
+	_build_sonar_popup()
 	var console: VBoxContainer = lab.panel_column(flight_page)
 	console.get_parent().custom_minimum_size.x = 255
 	console.get_parent().size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -227,12 +240,108 @@ func _build_flight_page() -> void:
 	fleet_readout = lab.label("",15,lab.WHITE)
 	console.add_child(fleet_readout)
 
+func _build_sonar_popup() -> void:
+	sonar_popup = PanelContainer.new()
+	sonar_popup.visible = false
+	sonar_popup.mouse_filter = Control.MOUSE_FILTER_STOP
+	sonar_popup.anchor_left = 0.5
+	sonar_popup.anchor_right = 0.5
+	sonar_popup.anchor_top = 0.0
+	sonar_popup.anchor_bottom = 0.0
+	sonar_popup.offset_left = -225
+	sonar_popup.offset_right = 225
+	sonar_popup.offset_top = 38
+	sonar_popup.offset_bottom = 190
+	sonar_popup.add_theme_stylebox_override("panel", lab.box(Color("#0a1924", 0.94), Color("#45f7df"), 12))
+	flight_view.add_child(sonar_popup)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	sonar_popup.add_child(box)
+	var head := HBoxContainer.new()
+	box.add_child(head)
+	head.add_child(lab.label("소나 탐지 결과", 17, Color("#70edc6")))
+	head.add_spacer(false)
+	sonar_popup_badge = lab.label("", 13, Color("#ff857a"))
+	head.add_child(sonar_popup_badge)
+	sonar_popup_body = lab.label("", 13, lab.WHITE)
+	sonar_popup_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(sonar_popup_body)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	box.add_child(actions)
+	actions.add_spacer(false)
+	sonar_attack_button = lab.button("자동 공격 전환", _engage_from_sonar_popup)
+	sonar_attack_button.focus_mode = Control.FOCUS_NONE
+	sonar_attack_button.add_theme_font_size_override("font_size", 13)
+	sonar_attack_button.add_theme_stylebox_override("normal", lab.box(Color("#3b1a1f"), Color("#ff7b72"), 6))
+	actions.add_child(sonar_attack_button)
+	var ok_btn: Button = lab.button("확인", _close_sonar_popup)
+	ok_btn.focus_mode = Control.FOCUS_NONE
+	ok_btn.add_theme_font_size_override("font_size", 13)
+	ok_btn.add_theme_stylebox_override("normal", lab.box(lab.SURFACE, lab.EDGE, 6))
+	actions.add_child(ok_btn)
+
+
+func _trigger_sonar() -> void:
+	if battle == null or paused or battle.result != "active":
+		return
+	var pulse: Dictionary = battle.trigger_sonar("player")
+	if not pulse.is_empty():
+		if sfx != null:
+			sfx.play("sonar_ping")
+		_refresh()
+
+
+func _close_sonar_popup() -> void:
+	if sonar_popup != null:
+		sonar_popup.visible = false
+
+
+func _engage_from_sonar_popup() -> void:
+	if battle != null and battle.result == "active":
+		battle.set_player_command("attack")
+	_close_sonar_popup()
+	_refresh()
+
+
+func _show_sonar_report(rep: Dictionary) -> void:
+	if sonar_popup == null or rep.is_empty():
+		return
+	var hostile_attack := str(rep.get("hostility", "")) == "hostile" and str(rep.get("alert_state", "")) == "attack"
+	var border_col := Color("#ff6b6b") if hostile_attack else Color("#45f7df")
+	sonar_popup.add_theme_stylebox_override("panel", lab.box(Color("#0a1924", 0.94), border_col, 12))
+	sonar_popup_badge.text = str(rep.get("status_line", "탐지 완료"))
+	sonar_popup_badge.add_theme_color_override("font_color", Color("#ff857a") if hostile_attack else Color("#70edc6"))
+	var lines := PackedStringArray()
+	lines.append("%s  ·  대상: %s" % [str(rep.get("source_label", "소나 탐지")), str(rep.get("target_label", "미상"))])
+	lines.append(str(rep.get("mutual_line", "")))
+	if str(rep.get("hostility", "none")) != "none":
+		lines.append("거리 %.1f m  ·  방위 %s %d°  ·  추정 화력 %d  ·  방어막 %d" % [
+			float(rep.get("distance", 0.0)), str(rep.get("bearing_side", "전방")), int(rep.get("bearing_deg", 0)),
+			roundi(float(rep.get("firepower_dps", 0.0))), int(rep.get("shield_hp", 0))
+		])
+	if int(rep.get("asteroids_found", 0)) > 0:
+		lines.append("탐지 소행성: %d개" % int(rep.get("asteroids_found", 0)))
+	sonar_popup_body.text = "\n".join(lines)
+	sonar_attack_button.visible = hostile_attack and battle != null and battle.result == "active"
+	sonar_popup.visible = true
+
+
 func _set_held(action: String,pressed: bool) -> void:
 	held[action] = pressed
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_P:
+			_trigger_sonar()
+			get_viewport().set_input_as_handled()
+			return
+		elif event.keycode == KEY_ESCAPE and sonar_popup != null and sonar_popup.visible:
+			_close_sonar_popup()
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("flight_boost") and boost_button.visible:
 		_toggle_boost()
 		get_viewport().set_input_as_handled()
@@ -289,6 +398,10 @@ func _play_new_sfx() -> void:
 			sfx.play("fire_ignite")
 		elif kind == "blast" and str(ev.get("blast_kind", "")) == "meltdown":
 			sfx.play("reactor_meltdown")
+		elif kind == "sonar_ping":
+			sfx.play("sonar_ping")
+		elif kind in ["sonar_detect", "alert_attack"]:
+			sfx.play("sonar_alert")
 		elif kind in ["shield_hit", "shield_down", "intercept", "destroyed"]:
 			sfx.play(kind)
 	_sfx_event_time = newest
@@ -342,9 +455,13 @@ func launch(design, mission: Dictionary = {}) -> bool:
 	held.clear()
 	telemetry_age = 0
 	_sfx_event_time = -1.0
+	_last_sonar_report_id = 0
+	if sonar_popup != null:
+		sonar_popup.visible = false
 	paused = false
 	speed = 1
 	speed_button.select(0)
+	battle.trigger_sonar("player", true)
 	_refresh()
 	return true
 
@@ -440,6 +557,15 @@ func _refresh() -> void:
 	missile_mode_button.text = "탄두: " + battle.missile_mode.to_upper()
 	var cmd_labels := {"manual":"수동", "attack":"공격", "standoff":"원거리", "orbit":"선회", "salvage":"채굴·인양"}
 	command_button.text = "명령: " + str(cmd_labels.get(battle.player_command, "수동"))
+	var sst: Dictionary = battle.sonar_state()
+	if sonar_button != null:
+		var cd := float(sst.get("player_cooldown", 0.0))
+		sonar_button.disabled = paused or not active or cd > 0.05
+		sonar_button.text = "P  소나 탐지" if cd <= 0.05 else "소나 %.1fs" % cd
+	var latest_rep: Dictionary = sst.get("latest_report", {})
+	if not latest_rep.is_empty() and int(latest_rep.get("id", 0)) > _last_sonar_report_id:
+		_last_sonar_report_id = int(latest_rep.get("id", 0))
+		_show_sonar_report(latest_rep)
 	var target: Dictionary = battle.enemy.parts.get(battle.target_uid,{})
 	var focus := "없음" if target.is_empty() else "%s  ·  HP %d / %d" % [lab.shipyard.display_name(target.id),target.hp,target.max_hp]
 	var goal := "적 함교 제압"

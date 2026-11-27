@@ -280,6 +280,14 @@ static func ai_orders(ship: Dictionary, other: Dictionary, time: float, behavior
 		"orbit":
 			preferred_range = 100.0
 			lateral_speed = 11.0
+		"patrol":
+			var p_lateral := lateral * (7.5 * cos(time * 0.45))
+			var p_radial := forward * clampf((delta.length() - 135.0) * 0.08, -3.5, 3.5)
+			var p_vel := p_lateral + p_radial
+			var p_move := ((p_vel - Vector2(ship.velocity)).rotated(-ship.heading) / 8.0).limit_length(0.65)
+			var p_heading := wrapf(forward.angle() + 0.35 * sin(time * 0.45), -PI, PI)
+			var p_turn := clampf(angle_difference(ship.heading, p_heading) * 1.4 - ship.angular_velocity * 1.15, -0.5, 0.5)
+			return Vector3(p_move.x, p_move.y, p_turn)
 		"flee":
 			var away := -forward
 			var flee_vel := away * 22.0 + lateral * (6.0 * sin(time * 0.35))
