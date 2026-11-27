@@ -201,9 +201,26 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
       await wait(2200);
       const pBounds = await pCanvas.boundingBox();
       assert.ok(pBounds && Math.abs(pBounds.width - 390) <= 2, `portrait canvas should fill 100% horizontal width (got ${JSON.stringify(pBounds)})`);
-      const portraitPng = await pCanvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-portrait-fullwidth.png') });
+      // Verify real DOM landscape-lock gate (#cosmoteer-landscape-gate) activates in portrait mode
+      const gateDisplay = await portraitPage.evaluate(() => {
+        const el = document.getElementById('cosmoteer-landscape-gate');
+        return el ? getComputedStyle(el).display : 'missing';
+      });
+      assert.equal(gateDisplay, 'flex', 'Portrait mobile browser should display #cosmoteer-landscape-gate for one-tap OS Fullscreen Landscape Lock');
+      const portraitPng = await portraitPage.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-portrait-landscape-gate.png') });
       portraitBytes = portraitPng.length;
-      assert.ok(portraitPng.length > 12000, `portrait fullwidth screenshot unexpectedly small (${portraitPng.length} bytes)`);
+      assert.ok(portraitPng.length > 8000, `portrait gate screenshot unexpectedly small (${portraitPng.length} bytes)`);
+      // Click the DOM button (real user gesture invoking requestFullscreen + screen.orientation.lock('landscape'))
+      await portraitPage.locator('#cosmoteer-landscape-btn').click();
+      await wait(400);
+      // Simulate device transitioning to native landscape (844x390) -> gate hides automatically, full-width canvas active
+      await portraitPage.setViewportSize({ width: 844, height: 390 });
+      await wait(600);
+      const gateAfterLandscape = await portraitPage.evaluate(() => {
+        const el = document.getElementById('cosmoteer-landscape-gate');
+        return el ? getComputedStyle(el).display : 'missing';
+      });
+      assert.equal(gateAfterLandscape, 'none', 'Landscape viewport should automatically hide #cosmoteer-landscape-gate');
     } finally {
       await portraitPage.close();
     }
