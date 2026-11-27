@@ -49,6 +49,7 @@ const BUILDING_TEX_MAP := {
 	"HorseshoesPin": "things/building/joy/horseshoespin.png",
 	"OrbitalTradeBeacon": "things/building/misc/orbitaltradebeacon.png",
 	"Turret_MiniTurret": "things/building/security/turretmini_base.png",
+	"Turret_Mortar": "things/building/security/turretmortar_base.png",
 	"TrapSpike": "things/building/security/trapspikearmed.png",
 	"TorchLamp": "things/building/misc/torchlamp.png",
 	"Campfire": "things/building/misc/campfire.png",
@@ -67,6 +68,7 @@ const ITEM_TEX_MAP := {
 	"Leather_Plain": "things/item/resource/leather/leather_b.png",
 	"MedicineIndustrial": "things/item/resource/medicine/medicineindustrial/medicineindustrial_b.png",
 	"MedicineHerbal": "things/item/resource/medicine/medicineherbal/medicineherbal_b.png",
+	"Shell_HighExplosive": "things/projectile/shellhighexplosive.png",
 	"Gun_BoltActionRifle": "things/item/equipment/weaponranged/boltactionrifle.png",
 	"Gun_AssaultRifle": "things/item/equipment/weaponranged/assaultrifle.png",
 	"Gun_Autopistol": "things/item/equipment/weaponranged/autopistol.png",
@@ -377,13 +379,15 @@ func _draw() -> void:
 		else:
 			_draw_resource(Vector2(cell) + Vector2(0.52, 0.56), str(item.get("type", "")), 0.26)
 
-	# Pass 5: Y-Sorted Actors (Colonists, Raiders, Animals, Visiting Trader + Pack Muffalo)
+	# Pass 5: Y-Sorted Actors (Colonists, Raiders/Mechanoids, Prisoners, Animals, Visiting Trader + Pack Muffalo)
 	var actors: Array = []
 	for c in _state.get("colonists", []):
 		actors.append({"data": c, "kind": "colonist"})
 	for r in _state.get("raiders", []):
 		actors.append({"data": r, "kind": "raider"})
 	if _is_rworld():
+		for pr in _state.get("prisoners", []):
+			actors.append({"data": pr, "kind": "prisoner"})
 		for a in _state.get("animals", []):
 			actors.append({"data": a, "kind": "animal"})
 		var visitor: Variant = _state.get("trade", {}).get("visitor")
@@ -403,21 +407,30 @@ func _draw() -> void:
 		if _is_rworld():
 			if kind == "animal":
 				_draw_rworld_animal(actor, location)
+			elif bool(actor.get("isMechanoid", false)):
+				_draw_rworld_mechanoid(actor, location)
 			else:
 				_draw_rworld_pawn(actor, location, kind)
 		else:
 			_draw_pawn(actor, location, kind == "raider")
 
-	# Pass 6: Combat & Action Effects
+	# Pass 5b: Arcing Mortar Shells in flight
+	if _is_rworld():
+		for proj in _state.get("projectiles", []):
+			_draw_rworld_projectile(proj)
+
+	# Pass 6: Combat & Explosion Effects
 	for effect in _state.get("effects", []):
 		_draw_effect(effect)
 
 	_draw_target()
 	draw_set_transform(Vector2.ZERO)
 
-	# Pass 7: Screen-space Rain Weather Overlay in R_world mode
+	# Pass 7: Screen-space Rain Weather & RimWorld Letter Envelope Stack
 	if _is_rworld() and _state.get("weather") == "rain":
 		_draw_rworld_rain()
+	if _is_rworld():
+		_draw_rworld_letters()
 
 	if Rect2i(Vector2i.ZERO, dims).has_point(_hover):
 		_draw_coordinate(_hover, tiles[_hover.y * dims.x + _hover.x])
@@ -434,17 +447,64 @@ func _water_at(cell: Vector2i, tiles: Array, dims: Vector2i) -> bool:
 
 
 func _draw_rworld_filth(cell: Vector2i, fl: Dictionary) -> void:
+	var pos := Vector2(cell)
+	var kind := str(fl.get("kind", "blood"))
+	var alpha := clampf(0.45 + float(fl.get("count", 1)) * 0.12, 0.45, 0.85)
+	if kind == "rubble":
+		var rtex := _load_rw_tex("things/filth/rubblerock/rubblea.png")
+		if rtex != null:
+			draw_texture_rect(rtex, Rect2(pos + Vector2(0.06, 0.06), Vector2(0.88, 0.88)), false, Color(0.28, 0.26, 0.24, alpha * 0.85))
+		else:
+			draw_circle(pos + Vector2(0.5, 0.5), 0.28, Color(0.24, 0.22, 0.20, alpha * 0.8))
+		return
 	var variants: Array[String] = ["things/filth/spatter/spattera.png", "things/filth/spatter/spatterb.png", "things/filth/spatter/spatterc.png"]
 	var v_idx := int(fl.get("variant", 0)) % variants.size()
 	var tex := _load_rw_tex(variants[v_idx])
-	var pos := Vector2(cell)
-	var is_blood := str(fl.get("kind", "blood")) == "blood"
-	var alpha := clampf(0.45 + float(fl.get("count", 1)) * 0.12, 0.45, 0.85)
-	var tint := Color(0.56, 0.06, 0.06, alpha) if is_blood else Color(0.42, 0.36, 0.28, alpha * 0.7)
+	var tint := Color(0.56, 0.06, 0.06, alpha)
 	if tex != null:
 		draw_texture_rect(tex, Rect2(pos + Vector2(0.08, 0.08), Vector2(0.84, 0.84)), false, tint)
 	else:
 		draw_circle(pos + Vector2(0.5, 0.5), 0.24, tint)
+
+
+func _draw_rworld_letters() -> void:
+	var letters: Array = _state.get("letters", [])
+	if letters.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	var box_w := 134.0
+	var box_h := 30.0
+	var x0 := size.x - box_w - 12.0
+	var y0 := 12.0
+	for i in range(mini(letters.size(), 5)):
+		var ltr: Dictionary = letters[i]
+		var kind := str(ltr.get("kind", "info"))
+		var bg := Color("#233b4a")
+		var border := Color("#8cc4de")
+		var fg := Color("#ebf4fa")
+		match kind:
+			"threat":
+				bg = Color("#6e211b")
+				border = Color("#f07665")
+				fg = Color("#ffded8")
+			"warning":
+				bg = Color("#634418")
+				border = Color("#ebb860")
+				fg = Color("#fff0cf")
+			"positive":
+				bg = Color("#1b4d34")
+				border = Color("#7ae0a5")
+				fg = Color("#ddfbe8")
+		var rect := Rect2(Vector2(x0, y0 + float(i) * (box_h + 6.0)), Vector2(box_w, box_h))
+		draw_rect(Rect2(rect.position + Vector2(2.0, 2.0), rect.size), Color(0.0, 0.0, 0.0, 0.35))
+		draw_rect(rect, bg)
+		draw_rect(rect, border, false, 1.5)
+		# Tiny RimWorld envelope glyph on the left
+		var env_p := rect.position + Vector2(8.0, 8.0)
+		draw_rect(Rect2(env_p, Vector2(18.0, 14.0)), border, false, 1.2)
+		draw_line(env_p, env_p + Vector2(9.0, 8.0), border, 1.2, true)
+		draw_line(env_p + Vector2(18.0, 0.0), env_p + Vector2(9.0, 8.0), border, 1.2, true)
+		draw_string(font, rect.position + Vector2(32.0, 20.0), str(ltr.get("label", "알림")), HORIZONTAL_ALIGNMENT_LEFT, box_w - 38.0, 13, fg)
 
 
 func _draw_rworld_rain() -> void:
@@ -761,6 +821,24 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 		_draw_building_hp(pos, building)
 		return
 
+	# 2b. RimWorld Turret_Mortar (heavy 6-leg base + rotating mortar barrel!)
+	if def_name == "Turret_Mortar":
+		var m_base := _load_rw_tex("things/building/security/turretmortar_base.png")
+		var m_top := _load_rw_tex("things/building/security/turretmortar_top.png")
+		draw_circle(pos + Vector2(0.50, 0.56), 0.52, Color(0.08, 0.10, 0.08, 0.36), true, -1.0, true)
+		if m_base != null:
+			draw_texture_rect(m_base, Rect2(pos + Vector2(-0.56, -0.56), Vector2(2.12, 2.12)), false, Color("#d4dad4"))
+		if m_top != null:
+			var aim := float(building.get("aimAngle", 0.0))
+			var world_scale := _scale()
+			var origin := size * 0.5 - _center * world_scale
+			var center_px := origin + (pos + Vector2(0.50, 0.48)) * world_scale
+			draw_set_transform(center_px, aim, Vector2.ONE * world_scale)
+			draw_texture_rect(m_top, Rect2(Vector2(-1.02, -1.02), Vector2(2.04, 2.04)), false)
+			draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+		_draw_building_hp(pos, building)
+		return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -771,7 +849,7 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 				draw_rect(Rect2(pos, Vector2.ONE), Color(0.28, 0.22, 0.16, 0.85))
 				tint = Color("#d7b081")
 			"Bed":
-				tint = Color("#e3caa0")
+				tint = Color("#e09952") if bool(building.get("prisoner", false)) else Color("#e3caa0")
 			"SimpleResearchBench", "TableButcher":
 				draw_rect(Rect2(pos + Vector2(0.04, 0.14), Vector2(0.94, 0.84)), Color(0.08, 0.10, 0.08, 0.26))
 				draw_rect_box = Rect2(pos + Vector2(-0.04, 0.04), Vector2(1.08, 0.92))
@@ -800,6 +878,10 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 		if def_name == "Bed" and bool(building.get("medical", false)):
 			draw_circle(pos + Vector2(0.5, 0.58), 0.18, Color("#c94c4c"))
 			_cross(pos + Vector2(0.5, 0.58), 0.11, IVORY)
+		elif def_name == "Bed" and bool(building.get("prisoner", false)):
+			draw_rect(Rect2(pos + Vector2(0.32, 0.46), Vector2(0.36, 0.24)), Color("#5a3210"))
+			for bx in [0.39, 0.50, 0.61]:
+				_stroke(pos, Vector2(bx, 0.47), Vector2(bx, 0.69), Color("#f5c273"), 0.032)
 		elif def_name == "Battery":
 			var charge := clampf(float(building.get("charge", 0.0)) / BATTERY_CAPACITY, 0.0, 1.0)
 			_bar(pos + Vector2(0.18, 0.78), 0.64, charge, Color("#7dd4a0"))
@@ -898,11 +980,62 @@ func _draw_rworld_animal(animal: Dictionary, pos: Vector2) -> void:
 		_draw_name_pill(pos + Vector2(0.0, 0.44), str(animal.get("name", sp)), bg, fg)
 
 
+func _draw_rworld_mechanoid(actor: Dictionary, pos: Vector2) -> void:
+	var dead := bool(actor.get("dead", false))
+	var sprite_name := str(actor.get("mechSprite", "scyther"))
+	var facing := str(actor.get("facing", "west"))
+	var flip_x := (facing == "west")
+	var dir_suf := "east" if (facing == "east" or facing == "west") else facing
+	var tex := _load_rw_tex("things/pawn/mechanoid/%s_%s.png" % [sprite_name, dir_suf])
+	if tex == null:
+		tex = _load_rw_tex("things/pawn/mechanoid/%s_south.png" % sprite_name)
+	var sz := 1.65 if "centipede" in sprite_name else (1.22 if "scyther" in sprite_name else 1.12)
+	draw_circle(pos + Vector2(0.02, 0.20), 0.36 * sz, Color(0.06, 0.09, 0.12, 0.46), true, -1.0, true)
+	var fade := 0.45 if dead else 1.0
+	_draw_tex_flipped(tex, Rect2(pos - Vector2(sz * 0.5, sz * 0.55), Vector2(sz, sz)), flip_x, Color(fade, fade, fade, 1.0))
+	if dead:
+		_cross(pos, 0.18, Color("#7de6ff"))
+	else:
+		var hp := float(actor.get("health", 100.0))
+		_bar(pos + Vector2(-0.32, -0.58 * sz * 0.8), 0.64, hp / 100.0, Color("#6be0ff"))
+	_draw_name_pill(pos + Vector2(0.0, 0.48 * maxf(1.0, sz * 0.72)), str(actor.get("name", "메카노이드")), Color(0.08, 0.18, 0.28, 0.86), Color("#8beaff"))
+
+
+func _draw_rworld_projectile(proj: Dictionary) -> void:
+	var sx := float(proj.get("start_x", 0.0))
+	var sy := float(proj.get("start_y", 0.0))
+	var tx := float(proj.get("tx", 0.0))
+	var ty := float(proj.get("ty", 0.0))
+	var x := float(proj.get("x", 0.0))
+	var y := float(proj.get("y", 0.0))
+	var z := float(proj.get("z", 0.0))
+	# Faint parabolic target arc + ground target reticle
+	draw_dashed_line(Vector2(sx, sy), Vector2(tx, ty), Color(0.95, 0.72, 0.35, 0.32), 0.035, 0.25, true, true)
+	draw_arc(Vector2(tx, ty), 0.55, 0.0, TAU, 24, Color(0.98, 0.52, 0.32, 0.65), 0.045, true)
+	# Ground shadow & elevated flying mortar shell
+	draw_circle(Vector2(x, y + 0.10), 0.22, Color(0.05, 0.06, 0.05, 0.35), true, -1.0, true)
+	var draw_pos := Vector2(x, y - z * 0.45)
+	var smoke_pos := draw_pos - (Vector2(tx, ty) - Vector2(sx, sy)).normalized() * 0.45
+	draw_circle(smoke_pos, 0.16, Color(0.85, 0.82, 0.76, 0.45), true, -1.0, true)
+	var stex := _load_rw_tex("things/projectile/shellhighexplosive.png")
+	if stex != null:
+		var ang := (Vector2(tx, ty) - Vector2(sx, sy)).angle() + PI * 0.5
+		var world_scale := _scale()
+		var origin := size * 0.5 - _center * world_scale
+		var px := origin + draw_pos * world_scale
+		draw_set_transform(px, ang, Vector2.ONE * world_scale)
+		draw_texture_rect(stex, Rect2(Vector2(-0.42, -0.42), Vector2(0.84, 0.84)), false)
+		draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+	else:
+		draw_circle(draw_pos, 0.16, Color("#ffaa44"))
+
+
 func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	if actor.get("carriedBy") != null:
 		return
 	var hostile := (kind == "raider")
 	var is_trader := (kind == "trader")
+	var is_prisoner := (kind == "prisoner")
 	var selected := _selected.has(actor.get("id"))
 	var dead := bool(actor.get("dead", false))
 	var downed := bool(actor.get("downed", false))
@@ -982,10 +1115,10 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	if not dead and not is_trader and (health < max_health - 1.0 or hostile):
 		_bar(pos + Vector2(-0.28, -0.62), 0.56, health / maxf(1.0, max_health), Color("#e56d57") if hostile else Color("#90cf89"))
 
-	var label_name := "상단 상인" if is_trader else str(actor.get("name", ""))
+	var label_name := "상단 상인" if is_trader else (("%s (저항 %.1f)" % [str(actor.get("name", "")), float(actor.get("resistance", 0.0))]) if is_prisoner else str(actor.get("name", "")))
 	if not label_name.is_empty():
-		var pill_bg := Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80))
-		var pill_fg := Color("#ffb4a4") if hostile else (Color("#9be6b2") if is_trader else Color("#f4ecd6"))
+		var pill_bg := Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.36, 0.21, 0.06, 0.86) if is_prisoner else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80)))
+		var pill_fg := Color("#ffb4a4") if hostile else (Color("#ffd285") if is_prisoner else (Color("#9be6b2") if is_trader else Color("#f4ecd6")))
 		_draw_name_pill(pos + Vector2(0.0, 0.52), label_name, pill_bg, pill_fg)
 
 
@@ -1281,6 +1414,13 @@ func _draw_effect(effect: Dictionary) -> void:
 			draw_line(pos, target, color, 0.085, true)
 			draw_circle(pos, 0.14, Color(1.0, 0.94, 0.65, color.a), true, -1.0, true)
 			draw_circle(target, 0.10, color, true, -1.0, true)
+		"explosion":
+			var max_r := float(effect.get("radius", 3.2))
+			var cur_r := lerpf(0.4, max_r, progress)
+			draw_circle(pos, cur_r * 0.85, Color(1.0, 0.55, 0.16, (1.0 - progress) * 0.42), true, -1.0, true)
+			draw_circle(pos, cur_r * 0.45, Color(1.0, 0.88, 0.46, (1.0 - progress) * 0.68), true, -1.0, true)
+			draw_arc(pos, cur_r, 0.0, TAU, 36, Color(1.0, 0.72, 0.30, (1.0 - progress) * 0.95), 0.14, true)
+			_draw_world_text(pos + Vector2(0.0, -0.5 - progress * 0.5), str(effect.get("text", "폭발!")), Color("#ffe39b"), 26)
 		_:
 			draw_arc(pos - Vector2.UP * 0.025, 0.14 + progress * 0.42, 0.0, TAU, 20, color, 0.045, true)
 			var message := str(effect.get("text", ""))

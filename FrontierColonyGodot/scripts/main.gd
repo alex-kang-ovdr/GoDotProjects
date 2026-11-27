@@ -174,6 +174,9 @@ func _create_interface() -> void:
 	menu_popup.add_item("사운드 켜기/끄기", 11)
 	menu_popup.add_item("날씨 전환: 비/맑음 (R_world)", 12)
 	menu_popup.add_item("독감(Flu) 테스트 (R_world)", 13)
+	menu_popup.add_item("메카노이드 습격 (R_world)", 14)
+	menu_popup.add_item("박격포 포격 (R_world)", 15)
+	menu_popup.add_item("포로 생포 (R_world)", 16)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -445,7 +448,7 @@ func _repaint_residents() -> void:
 func _rebuild_tools() -> void:
 	tool_picker.clear()
 	tool_ids.clear()
-	for pair in [["select", "선택 / 지휘"], ["gather", "채집 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
+	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
 		_add_tool(pair[0], pair[1])
 	if not catalog.get("buildings", {}).is_empty():
 		tool_picker.add_separator("건설")
@@ -625,6 +628,8 @@ func _map_click(cell: Vector2i, button: int, additive: bool) -> void:
 			_command(tool, _with_cell(cell))
 		"prioritize":
 			_priority_order(cell)
+		"mortar":
+			_command("fireMortar", _with_cell(cell))
 		_:
 			if tool.begins_with("build:"):
 				_command("build", _with_cell(cell, {"kind": tool.trim_prefix("build:"), "rotation": build_rotation}))
@@ -687,7 +692,7 @@ func _refresh_panel(force := false) -> void:
 	var tile := _tile(selected_cell)
 	var bed: Variant = tile.get("building")
 	var resident_ids: Array = state.get("colonists", []).map(func(person: Dictionary) -> String: return person.id)
-	var key := "%d/%s/%s/%s/%s/%s" % [tab, selected, selected_cell, selected_animal_id, bed.get("type") if bed is Dictionary else "", resident_ids]
+	var key := "%d/%s/%s/%s/%s/%s/%d/%d" % [tab, selected, selected_cell, selected_animal_id, bed.get("type") if bed is Dictionary else "", resident_ids, state.get("prisoners", []).size(), state.get("raiders", []).size()]
 	if force or key != interface_key:
 		interface_key = key
 		for child in panel_body.get_children():
@@ -817,7 +822,10 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 		_button(buttons, "취소", _command.bind("cancel", _with_cell(cell)))
 		_button(buttons, "철거", _command.bind("demolish", _with_cell(cell)))
 		if tile.building is Dictionary and tile.building.type == "bed":
-			_button(panel_body, "의료 침상 전환", _toggle_medical_bed.bind(cell))
+			var bed_row := _row(panel_body)
+			_button(bed_row, "의료 침상 전환", _toggle_medical_bed.bind(cell))
+			if engine_mode == "rworld":
+				_button(bed_row, "포로 침대 전환", _command.bind("prisonerBed", _with_cell(cell, {"value": not bool(tile.building.get("prisoner", false))})))
 	else:
 		_text(panel_body, "지도에서 주민이나 칸을 선택하세요. Shift로 주민을 추가 선택합니다.", 14, MUTED, true)
 
@@ -890,10 +898,14 @@ func _systems() -> void:
 	var controls := _row(panel_body)
 	_button(controls, "전력망", _overlay.bind("power"))
 	_button(controls, "온도", _overlay.bind("temperature"))
-	for id in ["solar", "battery", "conduit", "heater", "cooler", "beacon"]:
+	for id in ["solar", "battery", "conduit", "heater", "cooler", "turret", "mortar", "trap", "beacon"]:
 		var def: Dictionary = catalog.get("buildings", {}).get(id, {})
 		if not def.is_empty():
 			_button(panel_body, "%s 건설" % def.label, _set_tool.bind("build:" + id))
+	if engine_mode == "rworld":
+		_line()
+		_live(panel_body, func() -> String: return "박격포 고폭 포탄: %d발 보유" % int(state.get("shellCount", 0)), ACCENT, 14)
+		_button(panel_body, "박격포 조준 포격 도구", _set_tool.bind("mortar"))
 	_line()
 	_live(panel_body, func() -> String: return "자동 조리 %s · 목표 %d / 자동 수리 %s" % ["켜짐" if state.autoCook else "꺼짐", state.mealTarget, "켜짐" if state.autoRepair else "꺼짐"])
 	var cook_row := _row(panel_body)
@@ -916,6 +928,24 @@ func _care() -> void:
 		var row := _row(panel_body)
 		_button(row, "구조 지시", _care_order.bind("rescue", id))
 		_button(row, "치료 지시", _care_order.bind("tend", id))
+	if engine_mode == "rworld":
+		_line()
+		_text(panel_body, "포로 수용소 · 포섭 (Prisoners)", 17, ACCENT)
+		var prs: Array = state.get("prisoners", [])
+		if prs.is_empty():
+			_text(panel_body, "현재 수용 중인 포로가 없습니다. 인간 습격자를 생포해 정착민으로 포섭할 수 있습니다.", 13, MUTED, true)
+		for pr in prs:
+			var pr_id: String = str(pr.get("id", ""))
+			_live(panel_body, func() -> String:
+				for cur_p in state.get("prisoners", []):
+					if str(cur_p.get("id", "")) == pr_id:
+						return "%s · 잔여 저항 %.1f" % [str(cur_p.get("name", "")), float(cur_p.get("resistance", 0.0))]
+				return "포섭 완료", PAPER, 14)
+			var prow := _row(panel_body)
+			_button(prow, "간수 설득", _command.bind("wardenChat", {"prisonerId": pr_id}))
+			_button(prow, "정착민 포섭", _command.bind("recruit", {"prisonerId": pr_id}))
+		if not state.get("raiders", []).is_empty():
+			_button(panel_body, "습격자 생포 -> 감방 이송", _command.bind("capture", {}))
 
 
 func _care_order(action: String, target: String) -> void:
@@ -1125,6 +1155,27 @@ func _menu_action(id: int) -> void:
 			if engine_mode == "rworld":
 				var pid := str(selected[0]) if not selected.is_empty() else ""
 				_command("disease", {"id": pid, "defName": "Flu"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		14:
+			if engine_mode == "rworld":
+				_command("mechRaid", {"points": 240.0})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		15:
+			if engine_mode == "rworld":
+				var tx := 24
+				var ty := 13
+				var rs: Array = state.get("raiders", [])
+				if not rs.is_empty():
+					tx = int(floor(float(rs[0].get("x", 24))))
+					ty = int(floor(float(rs[0].get("y", 13))))
+				_command("fireMortar", {"x": tx, "y": ty})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		16:
+			if engine_mode == "rworld":
+				_command("capture", {})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

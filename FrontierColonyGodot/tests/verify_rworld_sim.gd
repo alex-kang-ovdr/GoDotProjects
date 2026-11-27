@@ -203,6 +203,26 @@ func _run() -> void:
 	sim.step_ticks(2)
 	_check(had_trap and not sim.map.buildings.has(trap_ci) and sim.map.blueprints.has(trap_ci) and not sim.map.filth_grid.is_empty(), "가시 함정(TrapSpike) 발동·피해·재설치 청사진 및 혈흔 생성 확인")
 
+	# 12d. Phase 3 checks: Prisoner Capture -> Warden -> Recruitment, Mechanoid Raid, Mortar Arc -> Explosion, Letter Stack
+	var cap_res := sim.capture_raider(str(sim.raiders[0]["id"]))
+	_check(bool(cap_res.get("ok", false)) and sim.prisoners.size() == 1, "인간 습격자 생포 및 감방 침대 수용 확인")
+	var col_before := sim.colonists.size()
+	var pr_id := str(sim.prisoners[0]["id"])
+	for _w in range(5):
+		if sim.prisoners.is_empty():
+			break
+		sim.warden_chat(sim.colonists[1], sim.prisoners[0])
+	_check(sim.prisoners.is_empty() and sim.colonists.size() == col_before + 1, "간수 설득(Warden) 저항 감소 및 정착민 포섭 합류 확인 (%d -> %d명)" % [col_before, sim.colonists.size()])
+	# Remove recruited pawn before deterministic save test so roster stays tidy, or keep it — deterministic test works either way!
+
+	var mechs := sim.spawn_mechanoid_raid(240.0)
+	_check(mechs.size() >= 3 and bool(mechs[0].get("is_mechanoid", false)), "메카노이드 군집 습격(사이더·랜서·센티피드) 생성 확인 (%d기)" % mechs.size())
+	var m_target := Vector2i(int(floor(float(mechs[0]["x"]))), int(floor(float(mechs[0]["y"]))))
+	var m_res := sim.fire_mortar(m_target)
+	_check(bool(m_res.get("ok", false)) and sim.projectiles.size() == 1, "박격포(Turret_Mortar) 고폭 포탄 발사 및 포물선 비행 생성 확인")
+	sim.step_ticks(90) # 1.5s flight -> shell detonates!
+	_check(sim.projectiles.is_empty() and not sim.letters.is_empty(), "박격포탄 착탄 폭발(Explosion) 및 우측 알림 편지 스택(%d건) 확인" % sim.letters.size())
+
 	sim.colonists[0]["drafted"] = false
 	sim.raiders.clear()
 	sim.effects.clear()

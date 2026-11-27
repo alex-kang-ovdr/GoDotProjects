@@ -20,6 +20,9 @@ const SFX_CLIPS := {
 	"trap": "res://assets/r_world/audio/ui/crunch.ogg",
 	"explosion": "res://assets/r_world/audio/explosion/giantexplosion.ogg",
 	"tame": "res://assets/r_world/audio/ui/letterarrivegood.ogg",
+	"charge_shot": "res://assets/r_world/audio/weapon/chargeshota.ogg",
+	"mortar": "res://assets/r_world/audio/weapon/artillery/artillery_load/artillery_load_1a.ogg",
+	"raid_big": "res://assets/r_world/audio/ui/letterarrivebadurgentbig.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

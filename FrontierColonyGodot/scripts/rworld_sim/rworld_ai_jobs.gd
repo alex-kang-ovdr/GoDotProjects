@@ -7,8 +7,8 @@ extends RefCounted
 ## Hunting, Taming/Handling, Cooking/Crafting, Hauling, Research, and 4-way Pawn Facing.
 
 const WORK_ORDER := [
-	"Firefighter", "Doctor", "BasicWorker", "Construction", "Growing",
-	"Mining", "PlantCutting", "Hunting", "Handling", "Cooking", "Crafting", "Hauling", "Research",
+	"Firefighter", "Doctor", "Warden", "BasicWorker", "Construction", "Growing",
+	"Mining", "PlantCutting", "Hunting", "Handling", "Cooking", "Crafting", "Hauling", "Cleaning", "Research",
 ]
 
 var reservations: Dictionary = {}   # target_key -> {owner, expiry}
@@ -177,6 +177,25 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			pawn["sleeping"] = true
 			if not _needs_medical_rest(pawn):
 				pawn["sleeping"] = false
+				_finish_job(pawn)
+		"Warden":
+			var pr := _find_pawn(sim.prisoners, str(job.get("target_prisoner_id", "")))
+			if pr.is_empty() or bool(pr.get("dead", false)):
+				_finish_job(pawn)
+				return
+			job["progress"] = float(job.get("progress", 0.0)) + float(ticks)
+			if float(job["progress"]) >= 150.0:
+				sim.warden_chat(pawn, pr)
+				_finish_job(pawn)
+		"Clean":
+			var ci := map.idx(target_cell)
+			if not map.filth_grid.has(ci):
+				_finish_job(pawn)
+				return
+			job["progress"] = float(job.get("progress", 0.0)) + float(ticks)
+			if float(job["progress"]) >= 90.0:
+				map.filth_grid.erase(ci)
+				sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#a8dcd2", "청소 완료", 0.65)
 				_finish_job(pawn)
 		"Hunt":
 			var animal := _find_pawn(sim.animals, str(job.get("target_animal_id", "")))
@@ -458,6 +477,18 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 				if not p.is_empty() or start.distance_to(c) <= 1.5:
 					reserve(key, str(pawn["id"]), clock)
 					return {"type": "Doctor", "stage": "goto", "target_cell": c, "target_pawn_id": str(other["id"]), "path": p, "progress": 0.0, "total": 180.0}
+		"Warden":
+			for pr in sim.prisoners:
+				if bool(pr.get("dead", false)):
+					continue
+				var key := "warden:%s" % str(pr["id"])
+				if is_reserved_by_other(key, str(pawn["id"]), clock):
+					continue
+				var c := Vector2i(int(floor(float(pr["x"]))), int(floor(float(pr["y"]))))
+				var p := map.find_path(start, c, true)
+				if not p.is_empty() or start.distance_to(c) <= 1.5:
+					reserve(key, str(pawn["id"]), clock)
+					return {"type": "Warden", "stage": "goto", "target_cell": c, "target_prisoner_id": str(pr["id"]), "path": p, "progress": 0.0, "total": 150.0}
 		"Construction":
 			for ci in map.blueprints.keys():
 				var key := "bp:%d" % int(ci)
@@ -594,6 +625,17 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 					if not p.is_empty() or start == c:
 						reserve(key, str(pawn["id"]), clock)
 						return {"type": "Haul", "stage": "goto", "target_cell": c, "dest_cell": stock_cell, "path": p, "progress": 0.0, "total": 1.0}
+		"Cleaning":
+			for ci in map.filth_grid.keys():
+				var idx_i := int(ci)
+				var key := "clean:%d" % idx_i
+				if is_reserved_by_other(key, str(pawn["id"]), clock):
+					continue
+				var c := map.cell_from_idx(idx_i)
+				var p := map.find_path(start, c, false)
+				if not p.is_empty() or start == c:
+					reserve(key, str(pawn["id"]), clock)
+					return {"type": "Clean", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 90.0}
 		"Research":
 			if not sim.production.current_research.is_empty() and not sim.production.unlocked_research.has(sim.production.current_research):
 				for bi in map.buildings.keys():

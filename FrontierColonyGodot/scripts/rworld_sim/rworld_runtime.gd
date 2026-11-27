@@ -18,6 +18,7 @@ const BUILDING_KEY_TO_DEF := {
 	"stove": "ElectricStove",
 	"sandbag": "Sandbags",
 	"turret": "Turret_MiniTurret",
+	"mortar": "Turret_Mortar",
 	"trap": "TrapSpike",
 	"torch": "TorchLamp",
 	"campfire": "Campfire",
@@ -40,6 +41,7 @@ const DEF_TO_BUILDING_KEY := {
 	"FueledStove": "stove",
 	"Sandbags": "sandbag",
 	"Turret_MiniTurret": "turret",
+	"Turret_Mortar": "mortar",
 	"TrapSpike": "trap",
 	"TorchLamp": "torch",
 	"Campfire": "campfire",
@@ -71,12 +73,14 @@ const RESOURCE_KEY_TO_DEF := {
 }
 const JOB_KEY_TO_WORKTYPE := {
 	"doctor": "Doctor",
+	"warden": "Warden",
 	"rescue": "BasicWorker",
 	"firefight": "Firefighter",
 	"build": "Construction",
 	"grow": "Growing",
 	"cook": "Cooking",
 	"haul": "Hauling",
+	"clean": "Cleaning",
 	"harvest": "PlantCutting",
 	"mine": "Mining",
 	"hunt": "Hunting",
@@ -87,6 +91,8 @@ const JOB_KEY_TO_WORKTYPE := {
 const JOB_TYPE_KO := {
 	"FightFire": "화재 진압",
 	"Doctor": "치료",
+	"Warden": "포로 포섭",
+	"Clean": "청소",
 	"RestMedical": "병상 요양",
 	"Construct": "건설",
 	"Mine": "채광",
@@ -421,6 +427,47 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			var spawned := sim.spawn_raid(float(p.get("points", 120.0)))
 			_add_log("alert", "해적 습격 발생!", "동쪽 경계에서 해적 습격자 %d명이 침입했습니다. 포탑·함정 방어선 뒤로 주민을 배치하세요." % spawned.size())
 			return {"ok": true, "count": spawned.size(), "message": "해적 습격자 %d명이 접근 중입니다!" % spawned.size()}
+		"mechRaid":
+			var spawned := sim.spawn_mechanoid_raid(float(p.get("points", 240.0)))
+			_add_log("alert", "메카노이드 군집 습격!", "사이더·랜서·센티피드 %d기가 침입했습니다! 박격포 포격을 지시하세요." % spawned.size())
+			return {"ok": true, "count": spawned.size(), "message": "메카노이드 %d기가 접근 중입니다!" % spawned.size()}
+		"fireMortar":
+			var tx := int(p.get("x", 24))
+			var ty := int(p.get("y", 13))
+			var mres := sim.fire_mortar(Vector2i(tx, ty))
+			if bool(mres.get("ok", false)):
+				_add_log("info", "박격포 포격", "(%d, %d) 지점으로 고폭 포탄을 발사했습니다." % [tx, ty])
+			return mres
+		"capture":
+			var cres := sim.capture_raider(str(p.get("raiderId", "")))
+			if bool(cres.get("ok", false)):
+				_add_log("info", "포로 생포", str(cres.get("message", "")))
+			return cres
+		"recruit":
+			var rres := sim.recruit_prisoner(str(p.get("prisonerId", "")))
+			if bool(rres.get("ok", false)):
+				_add_log("info", "포로 포섭 완료", str(rres.get("message", "")))
+			return rres
+		"wardenChat":
+			var pr_id := str(p.get("prisonerId", ""))
+			var warden: Dictionary = sim.colonists[1] if sim.colonists.size() > 1 else (sim.colonists[0] if not sim.colonists.is_empty() else {})
+			for pr in sim.prisoners:
+				if str(pr.get("id", "")) == pr_id:
+					return sim.warden_chat(warden, pr)
+			return {"ok": false, "message": "포로를 찾을 수 없습니다."}
+		"prisonerBed":
+			var cell := Vector2i(int(p.get("x", -1)), int(p.get("y", -1)))
+			var ci := sim.map.idx(cell)
+			if sim.map.buildings.has(ci):
+				var val := bool(p.get("value", true))
+				sim.map.buildings[ci]["prisoner"] = val
+				if val:
+					sim.map.buildings[ci]["medical"] = false
+				return {"ok": true, "message": "포로 침대로 지정했습니다." if val else "일반 침대로 변경했습니다."}
+			return {"ok": false, "message": "침대가 없습니다."}
+		"dismissLetter":
+			sim.dismiss_letter(str(p.get("id", "")))
+			return {"ok": true, "message": "알림 편지를 닫았습니다."}
 		"ignite":
 			var cell := Vector2i(int(p.get("x", 10)), int(p.get("y", 10)))
 			var ok := sim.ecology.ignite_cell(sim.map, cell, float(p.get("size", 0.75)))
@@ -635,8 +682,8 @@ func _build_catalog() -> Dictionary:
 		"research": research_cat,
 		"resources": res_cat,
 		"jobs": {
-			"doctor": "치료", "rescue": "기본", "firefight": "소방", "build": "건설",
-			"grow": "농사", "cook": "조리", "haul": "운반", "harvest": "벌목·채집",
+			"doctor": "치료", "warden": "간수", "rescue": "기본", "firefight": "소방", "build": "건설",
+			"grow": "농사", "cook": "조리", "haul": "운반", "clean": "청소", "harvest": "벌목·채집",
 			"mine": "채광", "hunt": "사냥", "handle": "조련", "research": "연구", "craft": "제작",
 		},
 		"recipes": recipes_cat,
@@ -693,6 +740,7 @@ func _build_snapshot() -> Dictionary:
 					"networkId": cell_to_net.get(ci, null),
 					"charge": float(b.get("stored_energy", 0.0)) * 30.0,
 					"medical": bool(b.get("medical", false)),
+					"prisoner": bool(b.get("prisoner", false)),
 				}
 			elif sim.map.blueprints.has(ci):
 				var bp: Dictionary = sim.map.blueprints[ci]
@@ -833,6 +881,17 @@ func _build_snapshot() -> Dictionary:
 			"designatedTame": bool(a.get("designated_tame", false)),
 		})
 
+	var prisoners_out: Array = []
+	for pr in sim.prisoners:
+		var pcaps := sim.health.evaluate_capacities(pr)
+		var pout := _format_pawn_snapshot(pr, pcaps, "#d4843b", false)
+		pout["prisoner"] = true
+		pout["resistance"] = float(pr.get("resistance", 6.0))
+		prisoners_out.append(pout)
+
+	var projectiles_out: Array = sim.projectiles.duplicate(true)
+	var letters_out: Array = sim.letters.duplicate(true)
+
 	var gen_w := 0.0
 	var dem_w := 0.0
 	var sto_wd := 0.0
@@ -913,9 +972,13 @@ func _build_snapshot() -> Dictionary:
 		"tiles": tiles,
 		"colonists": col_out,
 		"raiders": raiders_out,
+		"prisoners": prisoners_out,
 		"animals": animals_out,
 		"filth": filth_out,
 		"items": items_out,
+		"projectiles": projectiles_out,
+		"letters": letters_out,
+		"shellCount": sim.map.count_item_everywhere("Shell_HighExplosive"),
 		"resources": res_counts,
 		"effects": sim.effects.duplicate(true),
 		"audioEvents": sim.drain_audio_events(),
@@ -1043,6 +1106,9 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		"role": str(app.get("role", "해적 습격자" if hostile else "R_world 정착민")),
 		"color": str(app.get("apparel_color", fallback_color)),
 		"appearance": app,
+		"isMechanoid": bool(p.get("is_mechanoid", false)),
+		"mechSprite": str(p.get("mech_sprite", "")),
+		"mechDef": str(p.get("mech_def", "")),
 		"facing": str(p.get("facing", "south")),
 		"mentalState": p.get("mental_state"),
 		"x": float(p["x"]),

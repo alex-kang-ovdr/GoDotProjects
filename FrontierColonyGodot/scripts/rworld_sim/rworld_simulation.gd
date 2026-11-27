@@ -2,13 +2,17 @@ class_name RWorldSimulation
 extends RefCounted
 
 ## Unified Defs-driven Godot 4 simulation core reproducing R_world (RimWorld Core / Verse) logic.
-## Connects all 10 subsystems + Wildlife/Hunting/Taming + Mini-Turrets/Spike Traps + Blood Filth + Medical Rest.
+## Phase 3: Wildlife/Hunting/Taming + Mini-Turrets/Spike Traps + Mortar Artillery/Explosions
+## + Mechanoid Raids (Scyther/Lancer/Centipede) + Prisoners/Wardening/Recruitment + Cleaning + Letter Stack.
 
 const WEAPON_STATS := {
-	"Gun_BoltActionRifle": {"range": 17.0, "damage": 18.0, "ap": 0.27, "cooldown": 95, "damageDef": "Bullet", "melee": false},
-	"Gun_AssaultRifle": {"range": 15.0, "damage": 11.0, "ap": 0.16, "cooldown": 45, "damageDef": "Bullet", "melee": false},
-	"Gun_Autopistol": {"range": 12.0, "damage": 10.0, "ap": 0.15, "cooldown": 65, "damageDef": "Bullet", "melee": false},
-	"MeleeWeapon_Club": {"range": 1.65, "damage": 13.0, "ap": 0.18, "cooldown": 75, "damageDef": "Blunt", "melee": true},
+	"Gun_BoltActionRifle": {"range": 17.0, "damage": 18.0, "ap": 0.27, "cooldown": 95, "damageDef": "Bullet", "melee": false, "tracer": "#f8e29b"},
+	"Gun_AssaultRifle": {"range": 15.0, "damage": 11.0, "ap": 0.16, "cooldown": 45, "damageDef": "Bullet", "melee": false, "tracer": "#f8e29b"},
+	"Gun_Autopistol": {"range": 12.0, "damage": 10.0, "ap": 0.15, "cooldown": 65, "damageDef": "Bullet", "melee": false, "tracer": "#ff9472"},
+	"MeleeWeapon_Club": {"range": 1.65, "damage": 13.0, "ap": 0.18, "cooldown": 75, "damageDef": "Blunt", "melee": true, "tracer": "#ff9472"},
+	"Mech_ScytherBlade": {"range": 1.75, "damage": 20.0, "ap": 0.35, "cooldown": 55, "damageDef": "Cut", "melee": true, "tracer": "#7be8ff"},
+	"Gun_ChargeLance": {"range": 20.0, "damage": 26.0, "ap": 0.45, "cooldown": 105, "damageDef": "Bullet", "melee": false, "tracer": "#64e8ff"},
+	"Gun_HeavyChargeBlaster": {"range": 16.5, "damage": 16.0, "ap": 0.28, "cooldown": 42, "damageDef": "Bullet", "melee": false, "tracer": "#5cd4ff"},
 }
 const ANIMAL_SPECIES := {
 	"LabradorRetriever": {"label": "래브라도 리트리버", "hp": 55.0, "speed": 4.8, "meat": 24, "leather": 18, "wildness": 0.0, "predator": false, "sprite": "labrador/labrador"},
@@ -18,6 +22,11 @@ const ANIMAL_SPECIES := {
 	"Turkey": {"label": "칠면조", "hp": 32.0, "speed": 3.8, "meat": 22, "leather": 12, "wildness": 0.55, "predator": false, "sprite": "turkey/turkeytom"},
 	"Wolf_Timber": {"label": "회색 늑대", "hp": 72.0, "speed": 5.4, "meat": 35, "leather": 26, "wildness": 0.82, "predator": true, "sprite": "wolf_timber/wolf_timber"},
 	"Boomalope": {"label": "폭탄사슴", "hp": 88.0, "speed": 4.3, "meat": 50, "leather": 30, "wildness": 0.70, "predator": false, "sprite": "boomalope/boomalope"},
+}
+const MECH_SPECS := {
+	"Mech_Scyther": {"name": "사이더", "sprite": "scyther", "weapon": "Mech_ScytherBlade", "speed": 5.0, "armor": 0.55, "hp_scale": 1.15},
+	"Mech_Lancer": {"name": "랜서", "sprite": "lancer", "weapon": "Gun_ChargeLance", "speed": 4.4, "armor": 0.60, "hp_scale": 1.10},
+	"Mech_CentipedeBlaster": {"name": "센티피드", "sprite": "centipedegunner", "weapon": "Gun_HeavyChargeBlaster", "speed": 2.4, "armor": 0.78, "hp_scale": 2.40},
 }
 
 var db: DefsDatabase
@@ -34,8 +43,11 @@ var story: RWorldStoryEconomy
 
 var colonists: Array = []
 var raiders: Array = []
+var prisoners: Array = []
 var animals: Array = []
+var projectiles: Array = []
 var effects: Array = []
+var letters: Array = []
 var audio_events: Array = []
 var auto_cook_enabled: bool = false
 var meal_target_count: int = 16
@@ -56,13 +68,13 @@ func _init(seed_value: int = 314159, map_w: int = 32, map_h: int = 24, biome: St
 
 
 func setup_crashlanded_colony() -> void:
-	# 1. Generate natural TemperateForest biome (river, rich soil, granite/steel outcrops, oak forest, wild berries)
+	# 1. Generate natural TemperateForest biome
 	_generate_temperate_landscape()
 
 	env.compute_outdoor_temp(clock)
 	map.update_glow_grid(clock.cur_sky_glow())
 
-	# 2. Build 7x5 starter wooden cabin at (10..16, 10..14) with Door at (13, 14) and WoodPlankFloor inside
+	# 2. Build 7x5 starter wooden cabin at (10..16, 10..14) with Door at (13, 14)
 	for x in range(10, 17):
 		for y in range(10, 15):
 			var c := Vector2i(x, y)
@@ -76,6 +88,24 @@ func setup_crashlanded_colony() -> void:
 			var dn := "Door" if (x == 13 and y == 14) else "Wall"
 			_spawn_building(c, dn, "WoodLog")
 
+	# 2b. Dedicated 5x3 Prison Cell right north of cabin at (11..15, 6..8) with Door at (13, 8) and Prisoner Bed at (13, 7)
+	for x in range(11, 16):
+		for y in range(6, 9):
+			var pc := Vector2i(x, y)
+			var pci := map.idx(pc)
+			map.plants.erase(pci)
+			map.buildings.erase(pci)
+			var on_edge := (x == 11 or x == 15 or y == 6 or y == 8)
+			if not on_edge:
+				map.terrain_grid[pci] = "WoodPlankFloor"
+				continue
+			var pdn := "Door" if (x == 13 and y == 8) else "Wall"
+			_spawn_building(pc, pdn, "WoodLog")
+	var pbed := _spawn_building(Vector2i(13, 7), "Bed", "WoodLog")
+	pbed["prisoner"] = true
+	var ptorch := _spawn_building(Vector2i(12, 7), "TorchLamp", "WoodLog")
+	ptorch["fuel"] = 30.0
+
 	# Interior furniture & stations (keeping (14, 13) clear for test compatibility)
 	_spawn_building(Vector2i(11, 11), "Bed", "WoodLog")
 	_spawn_building(Vector2i(13, 11), "Bed", "WoodLog")
@@ -88,7 +118,7 @@ func setup_crashlanded_colony() -> void:
 	_spawn_building(Vector2i(15, 13), "Heater", "")
 	_spawn_building(Vector2i(16, 12), "Cooler", "", 1)
 
-	# Exterior power network, defense (Mini-Turret, Sandbags, Spike Traps), light & recreation
+	# Exterior power network, defense (Mini-Turret, Mortar, Sandbags, Spike Traps), light & recreation
 	_spawn_building(Vector2i(17, 12), "PowerConduit", "Steel")
 	_spawn_building(Vector2i(17, 11), "PowerConduit", "Steel")
 	_spawn_building(Vector2i(18, 11), "PowerConduit", "Steel")
@@ -103,10 +133,13 @@ func setup_crashlanded_colony() -> void:
 		if map.in_bounds(sb_cell):
 			map.plants.erase(map.idx(sb_cell))
 			_spawn_building(sb_cell, "Sandbags", "Cloth")
-	# Mini-Turret behind sandbag defense line + 2 Steel Spike Traps in front of eastern approach
+	# Mini-Turret + Mortar Artillery + 2 Steel Spike Traps
 	var turret := _spawn_building(Vector2i(19, 13), "Turret_MiniTurret", "Steel")
 	turret["aim_angle"] = 0.0
 	turret["burst_cooldown"] = 0
+	var mortar := _spawn_building(Vector2i(17, 9), "Turret_Mortar", "Steel")
+	mortar["aim_angle"] = 0.0
+	mortar["reload_cooldown"] = 0
 	for trap_c in [Vector2i(20, 15), Vector2i(21, 15)]:
 		if map.in_bounds(trap_c):
 			map.plants.erase(map.idx(trap_c))
@@ -127,13 +160,14 @@ func setup_crashlanded_colony() -> void:
 	map.plants[map.idx(Vector2i(10, 17))] = {"defName": "Plant_Rice", "growth": 0.84}
 	map.plants[map.idx(Vector2i(11, 17))] = {"defName": "Plant_Rice", "growth": 0.46}
 
-	# 4. Starting crashlanded supplies in stockpile + loose haulable drops outside
+	# 4. Starting crashlanded supplies + High-Explosive Mortar Shells
 	map.add_item_at(Vector2i(12, 12), {"id": clock.next_id("itm"), "defName": "Silver", "count": 800, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(12, 12), {"id": clock.next_id("itm"), "defName": "WoodLog", "count": 200, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(13, 12), {"id": clock.next_id("itm"), "defName": "Steel", "count": 250, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(13, 12), {"id": clock.next_id("itm"), "defName": "ComponentIndustrial", "count": 30, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "MealSurvivalPack", "count": 30, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "MedicineIndustrial", "count": 15, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "Shell_HighExplosive", "count": 8, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(13, 13), {"id": clock.next_id("itm"), "defName": "RawRice", "count": 60, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(18, 15), {"id": clock.next_id("itm"), "defName": "WoodLog", "count": 35, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(17, 15), {"id": clock.next_id("itm"), "defName": "Steel", "count": 25, "rot_progress": 0.0})
@@ -141,11 +175,14 @@ func setup_crashlanded_colony() -> void:
 	env.rebuild_rooms(map)
 	env.step_power_and_fuel(map, clock, 1)
 
-	# 5. Create 3 distinct colonists with RimWorld appearance, skills, traits, equipment, body parts, needs
+	# 5. Create 3 distinct colonists
 	colonists.clear()
 	raiders.clear()
+	prisoners.clear()
 	animals.clear()
+	projectiles.clear()
 	effects.clear()
+	letters.clear()
 	audio_events.clear()
 	colonists.append(_create_colonist(
 		"서윤", Vector2(12.5, 13.5),
@@ -155,9 +192,9 @@ func setup_crashlanded_colony() -> void:
 	))
 	colonists.append(_create_colonist(
 		"도현", Vector2(13.5, 13.5),
-		{"Plants": 11, "Cooking": 10, "Social": 8, "Mining": 8, "Animals": 9},
+		{"Plants": 11, "Cooking": 10, "Social": 11, "Mining": 8, "Animals": 9},
 		[{"defName": "GreatMemory", "degree": 0}],
-		{"gender": "male", "body_type": "male", "head_type": "male_average_normal", "hair_style": "bravo", "hair_color": "#3d2c20", "skin_color": "#e6be9c", "apparel_color": "#b48a5a", "apparel_type": "duster", "role": "농사·조련"}
+		{"gender": "male", "body_type": "male", "head_type": "male_average_normal", "hair_style": "bravo", "hair_color": "#3d2c20", "skin_color": "#e6be9c", "apparel_color": "#b48a5a", "apparel_type": "duster", "role": "농사·간수"}
 	))
 	colonists.append(_create_colonist(
 		"미나", Vector2(14.5, 13.5),
@@ -166,8 +203,8 @@ func setup_crashlanded_colony() -> void:
 		{"gender": "female", "body_type": "thin", "head_type": "female_narrow_normal", "hair_style": "braidbun", "hair_color": "#583024", "skin_color": "#f4d6be", "apparel_color": "#588086", "apparel_type": "flakvest", "role": "의료·연구"}
 	))
 
-	# 6. Spawn colony pet + wild TemperateForest wildlife (Muffalo, Deer, Hare, Turkey, Wolf, Boomalope)
 	_spawn_initial_wildlife()
+	push_letter("info", "정착지 착륙", "변방 행성 착륙", "3명의 정착민과 반려견 바둑이가 온대림 계곡에 착륙했습니다.")
 
 
 func _spawn_initial_wildlife() -> void:
@@ -225,7 +262,7 @@ func _generate_temperate_landscape() -> void:
 			var c := Vector2i(x, y)
 			var ci := map.idx(c)
 			var n := _cell_hash(x, y, 7)
-			var in_clearing := (x >= 7 and x <= 21 and y >= 9 and y <= 19)
+			var in_clearing := (x >= 7 and x <= 21 and y >= 6 and y <= 19)
 
 			var dist_river := absf(float(x) - river_cx)
 			if dist_river <= 1.15 and not in_clearing:
@@ -273,7 +310,28 @@ func _cell_hash(x: int, y: int, salt: int) -> float:
 	return float((h ^ (h >> 16)) & 0xFFFF) / 65535.0
 
 
-func push_effect(kind: String, x: float, y: float, color: String = "#f2d49a", text: String = "", life: float = 0.75, tx: float = 0.0, ty: float = 0.0) -> void:
+func push_letter(kind: String, label: String, title: String, text: String) -> void:
+	letters.push_front({
+		"id": clock.next_id("ltr"),
+		"kind": kind,  # "threat", "warning", "positive", "info"
+		"label": label,
+		"title": title,
+		"text": text,
+		"tick": clock.ticks_game,
+	})
+	if letters.size() > 6:
+		letters.resize(6)
+
+
+func dismiss_letter(letter_id: String) -> bool:
+	for i in range(letters.size()):
+		if str(letters[i].get("id", "")) == letter_id:
+			letters.remove_at(i)
+			return true
+	return false
+
+
+func push_effect(kind: String, x: float, y: float, color: String = "#f2d49a", text: String = "", life: float = 0.75, tx: float = 0.0, ty: float = 0.0, radius: float = 0.5) -> void:
 	effects.append({
 		"kind": kind,
 		"x": x,
@@ -282,10 +340,11 @@ func push_effect(kind: String, x: float, y: float, color: String = "#f2d49a", te
 		"ty": ty,
 		"color": color,
 		"text": text,
+		"radius": radius,
 		"age": 0.0,
 		"life": maxf(life, 0.1),
 	})
-	if effects.size() > 64:
+	if effects.size() > 72:
 		effects.pop_front()
 
 
@@ -319,6 +378,7 @@ func spawn_raid(points: float = -1.0) -> Array:
 			"name": rname,
 			"race": "Human",
 			"hostile": true,
+			"is_mechanoid": false,
 			"x": float(spawn_cell.x) + 0.5,
 			"y": float(spawn_cell.y) + 0.5,
 			"facing": "west",
@@ -352,8 +412,238 @@ func spawn_raid(points: float = -1.0) -> Array:
 		r["skills"]["Melee"]["level"] = 7 + (i % 3)
 		raiders.append(r)
 		spawned.append(r)
+	push_letter("threat", "해적 습격", "해적 습격 경보!", "동쪽 경계에서 해적 %d명이 침입했습니다. 방어선과 포탑을 가동하세요." % spawned.size())
 	push_audio("raid")
 	return spawned
+
+
+func spawn_mechanoid_raid(points: float = 200.0) -> Array:
+	var roster: Array[String] = ["Mech_Scyther", "Mech_Lancer", "Mech_CentipedeBlaster"]
+	if points >= 300.0:
+		roster.append("Mech_Lancer")
+	var spawned: Array = []
+	for i in range(roster.size()):
+		var mdef: String = roster[i]
+		var spec: Dictionary = MECH_SPECS[mdef]
+		var spawn_cell := _find_edge_spawn(i)
+		var m := {
+			"id": clock.next_id("mech"),
+			"name": str(spec["name"]),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": true,
+			"mech_def": mdef,
+			"mech_sprite": str(spec["sprite"]),
+			"mech_armor": float(spec["armor"]),
+			"mech_speed": float(spec["speed"]),
+			"x": float(spawn_cell.x) + 0.5,
+			"y": float(spawn_cell.y) + 0.5,
+			"facing": "west",
+			"traits": [],
+			"equipment": {
+				"primary": {"defName": str(spec["weapon"]), "stuff": "", "quality": "Normal", "hp": 200.0},
+				"apparel": [],
+			},
+			"appearance": {"role": "메카노이드"},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 12 + i * 10,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(m)
+		health.init_pawn_health(m)
+		var scale_hp := float(spec["hp_scale"])
+		for bp in m["body_parts"]:
+			bp["maxHp"] = float(bp["maxHp"]) * scale_hp
+			bp["hp"] = float(bp["maxHp"])
+		m["skills"]["Shooting"]["level"] = 10
+		m["skills"]["Melee"]["level"] = 12
+		raiders.append(m)
+		spawned.append(m)
+	push_letter("threat", "메카노이드!", "메카노이드 군집 습격!", "사이더·랜서·센티피드 %d기가 정착지로 진격합니다. 박격포 포격으로 저지하세요!" % spawned.size())
+	push_audio("raid_big")
+	return spawned
+
+
+func capture_raider(raider_id: String = "") -> Dictionary:
+	var target_idx := -1
+	for i in range(raiders.size()):
+		var r: Dictionary = raiders[i]
+		if bool(r.get("dead", false)) or bool(r.get("is_mechanoid", false)):
+			continue
+		if raider_id.is_empty() or str(r.get("id", "")) == raider_id:
+			target_idx = i
+			break
+	if target_idx < 0:
+		return {"ok": false, "message": "생포 가능한 인간 습격자가 없습니다."}
+	var bed_cell := _find_prisoner_bed()
+	if bed_cell.x < 0:
+		return {"ok": false, "message": "수용할 포로 침대가 없습니다."}
+	var r: Dictionary = raiders[target_idx]
+	raiders.remove_at(target_idx)
+	r["hostile"] = false
+	r["prisoner"] = true
+	r["downed"] = false
+	r["sleeping"] = false
+	r["job"] = null
+	r["x"] = float(bed_cell.x) + 0.5
+	r["y"] = float(bed_cell.y) + 0.5
+	r["facing"] = "south"
+	r["bed_cell"] = [bed_cell.x, bed_cell.y]
+	r["resistance"] = 6.0
+	r["recruit_mode"] = "recruit"
+	r["appearance"]["apparel_color"] = "#d4843b"
+	r["appearance"]["role"] = "포로 (저항 6.0)"
+	prisoners.append(r)
+	push_letter("info", "포로 생포", "포로 수용 완료", "%s을(를) 감방 침대에 수용했습니다. 간수(사교)가 저항을 낮춰 정착민으로 포섭할 수 있습니다." % str(r["name"]))
+	push_audio("click")
+	return {"ok": true, "prisoner": r, "message": "%s을(를) 생포하여 감방에 수용했습니다." % str(r["name"])}
+
+
+func warden_chat(warden: Dictionary, prisoner: Dictionary) -> Dictionary:
+	var social := int(warden.get("skills", {}).get("Social", {}).get("level", 5))
+	var red := 1.4 + float(social) * 0.25
+	var prev_res := float(prisoner.get("resistance", 6.0))
+	var next_res := maxf(0.0, prev_res - red)
+	prisoner["resistance"] = next_res
+	prisoner["appearance"]["role"] = "포로 (저항 %.1f)" % next_res
+	mind.learn_skill(warden, "Social", 160.0)
+	if next_res <= 0.0:
+		return recruit_prisoner(str(prisoner["id"]))
+	push_effect("hit", float(prisoner["x"]), float(prisoner["y"]), "#f0c878", "저항 -%.1f" % red, 0.9)
+	return {"ok": true, "recruited": false, "resistance": next_res, "message": "%s 저항 감소 (잔여 %.1f)" % [str(prisoner["name"]), next_res]}
+
+
+func recruit_prisoner(prisoner_id: String) -> Dictionary:
+	for i in range(prisoners.size()):
+		var pr: Dictionary = prisoners[i]
+		if str(pr.get("id", "")) == prisoner_id:
+			prisoners.remove_at(i)
+			pr["prisoner"] = false
+			pr["hostile"] = false
+			pr["resistance"] = 0.0
+			pr["appearance"]["apparel_color"] = "#629482"
+			pr["appearance"]["role"] = "전직 해적 · 합류"
+			pr["work_priorities"] = {
+				"Firefighter": 1, "Doctor": 2, "Warden": 3, "Construction": 2, "Growing": 2,
+				"Mining": 2, "PlantCutting": 2, "Hunting": 2, "Handling": 3,
+				"Cooking": 3, "Crafting": 2, "Hauling": 2, "Cleaning": 3, "Research": 3,
+			}
+			pr["job"] = null
+			colonists.append(pr)
+			push_effect("hit", float(pr["x"]), float(pr["y"]) - 0.2, "#7ee6a6", "포섭 성공!", 1.3)
+			push_letter("positive", "포섭 성공!", "새 정착민 합류!", "포로 %s이(가) 설득되어 정착지의 정식 주민으로 합류했습니다!" % str(pr["name"]))
+			push_audio("tame")
+			return {"ok": true, "recruited": true, "colonist": pr, "message": "%s이(가) 정착민으로 합류했습니다!" % str(pr["name"])}
+	return {"ok": false, "message": "포로를 찾을 수 없습니다."}
+
+
+func _find_prisoner_bed() -> Vector2i:
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if "Bed" in str(b.get("defName", "")) and bool(b.get("prisoner", false)):
+			return map.cell_from_idx(int(bi))
+	return Vector2i(-1, -1)
+
+
+func fire_mortar(target_cell: Vector2i) -> Dictionary:
+	var mortar_cell := Vector2i(-1, -1)
+	var mortar_b: Dictionary = {}
+	for bi in map.buildings.keys():
+		if str(map.buildings[bi].get("defName", "")) == "Turret_Mortar":
+			mortar_cell = map.cell_from_idx(int(bi))
+			mortar_b = map.buildings[bi]
+			break
+	if mortar_cell.x < 0:
+		return {"ok": false, "message": "배치된 박격포(Turret_Mortar)가 없습니다."}
+	if map.count_item_everywhere("Shell_HighExplosive") < 1:
+		return {"ok": false, "message": "고폭 포탄(Shell_HighExplosive)이 부족합니다."}
+	map.consume_items("Shell_HighExplosive", 1)
+	var sx := float(mortar_cell.x) + 0.5
+	var sy := float(mortar_cell.y) + 0.5
+	var tx := clampf(float(target_cell.x) + 0.5, 1.0, float(map.width - 2))
+	var ty := clampf(float(target_cell.y) + 0.5, 1.0, float(map.height - 2))
+	mortar_b["aim_angle"] = (Vector2(tx, ty) - Vector2(sx, sy)).angle()
+	mortar_b["reload_cooldown"] = 240
+	var proj := {
+		"id": clock.next_id("shl"),
+		"kind": "Shell_HighExplosive",
+		"start_x": sx,
+		"start_y": sy,
+		"tx": tx,
+		"ty": ty,
+		"x": sx,
+		"y": sy,
+		"z": 0.2,
+		"progress": 0.0,
+		"duration": 1.15,
+		"radius": 3.4,
+		"damage": 56.0,
+	}
+	projectiles.append(proj)
+	push_effect("hit", sx, sy, "#e6d8b5", "박격포 발사!", 0.75)
+	push_audio("mortar")
+	return {"ok": true, "projectile": proj, "message": "(%d, %d) 지점으로 고폭 박격포탄을 발사했습니다!" % [target_cell.x, target_cell.y]}
+
+
+func detonate_explosion(center: Vector2, radius: float = 3.4, damage: float = 56.0) -> Dictionary:
+	push_effect("explosion", center.x, center.y, "#ff9e42", "폭발!", 0.95, 0.0, 0.0, radius)
+	push_audio("explosion")
+	var hits := 0
+	var all_groups: Array = [raiders, colonists]
+	for grp in all_groups:
+		for p in grp:
+			if bool(p.get("dead", false)):
+				continue
+			var ppos := Vector2(float(p["x"]), float(p["y"]))
+			var d := ppos.distance_to(center)
+			if d <= radius:
+				var falloff := clampf(1.0 - (d / (radius * 1.15)), 0.35, 1.0)
+				var raw := damage * falloff
+				var dres := _apply_damage_with_mech_armor(p, raw, "Bomb", 0.38)
+				var applied := float(dres.get("applied", 0.0))
+				if applied > 0.0:
+					hits += 1
+					map.add_filth(Vector2i(int(floor(ppos.x)), int(floor(ppos.y))), "rubble" if bool(p.get("is_mechanoid", false)) else "blood")
+					push_effect("hit", ppos.x, ppos.y, "#ff7842", "-%d" % int(round(applied)), 0.95)
+					if bool(dres.get("killed", false)) and bool(p.get("is_mechanoid", false)):
+						_drop_mech_salvage(p)
+	for a in animals:
+		if bool(a.get("dead", false)):
+			continue
+		var apos := Vector2(float(a["x"]), float(a["y"]))
+		if apos.distance_to(center) <= radius:
+			damage_animal(a, damage * 0.7)
+	# Scorch rubble & spark fire near impact
+	var cc := Vector2i(int(floor(center.x)), int(floor(center.y)))
+	map.add_filth(cc, "rubble")
+	for d4 in RWorldMap.DIRS_4:
+		var nb := cc + d4
+		if map.in_bounds(nb):
+			map.add_filth(nb, "rubble")
+			ecology.ignite_cell(map, nb, 0.65)
+	return {"hits": hits}
+
+
+func _drop_mech_salvage(mech: Dictionary) -> void:
+	var c := Vector2i(int(floor(float(mech["x"]))), int(floor(float(mech["y"]))))
+	map.add_item_at(c, {"id": clock.next_id("itm"), "defName": "Steel", "count": 25, "rot_progress": 0.0})
+	map.add_item_at(c, {"id": clock.next_id("itm"), "defName": "ComponentIndustrial", "count": 2, "rot_progress": 0.0})
+	push_effect("hit", float(mech["x"]), float(mech["y"]) - 0.2, "#8ee0ff", "메카 파괴!", 1.1)
+
+
+func _apply_damage_with_mech_armor(target: Dictionary, raw_damage: float, dmg_def: String, ap: float) -> Dictionary:
+	var dmg := raw_damage
+	if bool(target.get("is_mechanoid", false)):
+		var m_arm := float(target.get("mech_armor", 0.6))
+		var ar := health.apply_armor(dmg, ap, m_arm, dmg_def, clock)
+		dmg = float(ar["damage"])
+		if dmg <= 0.0:
+			return {"applied": 0.0, "armorOutcome": "deflected", "killed": false}
+	return health.apply_damage_to_pawn(target, dmg, dmg_def, ap, clock)
 
 
 func _find_edge_spawn(slot: int) -> Vector2i:
@@ -386,14 +676,10 @@ func damage_animal(animal: Dictionary, raw_damage: float, attacker: Dictionary =
 		map.add_item_at(drop_c, {"id": clock.next_id("itm"), "defName": "Meat_Big", "count": int(info["meat"]), "rot_progress": 0.0})
 		map.add_item_at(drop_c, {"id": clock.next_id("itm"), "defName": "Leather_Plain", "count": int(info["leather"]), "rot_progress": 0.0})
 		if sp == "Boomalope":
-			# RimWorld iconic Boomalope death fire burst!
-			ecology.ignite_cell(map, drop_c, 0.9)
-			push_effect("hit", ax, ay, "#ff9944", "폭발!", 1.1)
-			push_audio("explosion")
+			detonate_explosion(Vector2(ax, ay), 2.8, 35.0)
 		else:
 			push_effect("hit", ax, ay - 0.2, "#e8c488", "사냥 완료 +%d고기" % int(info["meat"]), 1.0)
 		return {"killed": true, "meat": int(info["meat"]), "leather": int(info["leather"])}
-	# RimWorld manhunter revenge roll when wild animal is shot
 	if not bool(animal.get("tamed", false)) and not attacker.is_empty():
 		var revenge_chance := 0.25 if str(animal.get("species", "")) == "Wolf_Timber" else 0.08
 		if clock.randf() < revenge_chance:
@@ -420,6 +706,7 @@ func trigger_disease(pawn_id: String, def_name: String = "Flu") -> bool:
 				"seed": clock.randi_range(1, 99999),
 			})
 			push_effect("hit", float(p["x"]), float(p["y"]), "#d2a8e6", "질병 발병!", 1.0)
+			push_letter("warning", "질병: 독감", "독감(Flu) 발병", "%s에게 독감이 발병했습니다. 의료 침상 휴양과 의사의 처치가 필요합니다." % str(p["name"]))
 			return true
 	return false
 
@@ -429,29 +716,32 @@ func step_ticks(count: int) -> void:
 		clock.step_one_tick()
 		var prev_hour := clock.hour_of_day()
 
-		# Normal tick: pawn AI, wildlife AI, turrets/traps, and combat
 		for p in colonists:
 			ai.step_pawn_job(p, self, 1)
 		_step_animals_tick()
 		_step_defenses_tick()
+		_step_projectiles_tick()
 		_step_combat_tick()
 
-		# 150-tick interval: Needs, Mood, Health, Fire
 		if clock.is_need_tick():
 			for p in colonists:
+				var prev_ms: Variant = p.get("mental_state")
 				var caps := health.step_health_interval(p, clock, RWorldClock.NEED_INTERVAL)
 				mind.step_needs_interval(p, clock, caps, bool(p.get("sleeping", false)), 1.0)
+				if prev_ms == null and p.get("mental_state") != null:
+					push_letter("warning", "정신 붕괴!", "%s 정신 붕괴" % str(p["name"]), "기분 저하로 %s이(가) %s 상태에 빠졌습니다." % [str(p["name"]), str(p["mental_state"])])
 			for r in raiders:
 				if not bool(r.get("dead", false)):
 					health.step_health_interval(r, clock, RWorldClock.NEED_INTERVAL)
+			for pr in prisoners:
+				if not bool(pr.get("dead", false)):
+					health.step_health_interval(pr, clock, RWorldClock.NEED_INTERVAL)
 			ecology.step_fire_interval(map, env, clock, RWorldClock.NEED_INTERVAL)
 
-		# 200-tick interval: Skill decay
 		if clock.is_skill_decay_tick():
 			for p in colonists:
 				mind.step_skill_decay(p)
 
-		# 250-tick Rare interval: Glow, Temp, Power/Fuel, Rotting, Weather, AutoCook
 		if clock.is_rare_tick():
 			map.update_glow_grid(clock.cur_sky_glow())
 			env.step_power_and_fuel(map, clock, RWorldClock.TICK_RARE_INTERVAL)
@@ -461,19 +751,39 @@ func step_ticks(count: int) -> void:
 			if auto_cook_enabled:
 				_sync_auto_cook_bill()
 
-		# 2000-tick Long interval: Plant growth, Storyteller/Caravans
 		if clock.is_long_tick():
 			ecology.step_plants_long(map, clock)
 			var ev := story.step_storyteller_long(map, colonists, clock)
 			if str(ev.get("incident", "")) == "RaidEnemy":
-				spawn_raid(float(ev.get("threatPoints", 60.0)))
+				if float(ev.get("threatPoints", 60.0)) >= 180.0 and clock.randf() < 0.35:
+					spawn_mechanoid_raid(float(ev.get("threatPoints", 200.0)))
+				else:
+					spawn_raid(float(ev.get("threatPoints", 60.0)))
 			elif str(ev.get("incident", "")) == "TraderCaravanArrival":
+				push_letter("positive", "교역 상단", "외지인 상단 도착", "외지인 원자재 상단과 짐꾼 머팔로가 정착지에 도착했습니다.")
 				push_audio("trader")
 
-		# Midnight reset for daily skill XP saturation
 		if clock.hour_of_day() == 0 and prev_hour != 0:
 			for p in colonists:
 				mind.reset_daily_skill_saturation(p)
+
+
+func _step_projectiles_tick() -> void:
+	if projectiles.is_empty():
+		return
+	var dt := 1.0 / float(RWorldClock.TICKS_PER_REAL_SECOND)
+	for i in range(projectiles.size() - 1, -1, -1):
+		var pr: Dictionary = projectiles[i]
+		var dur := maxf(float(pr.get("duration", 1.15)), 0.1)
+		var prog := float(pr.get("progress", 0.0)) + dt / dur
+		pr["progress"] = prog
+		pr["x"] = lerpf(float(pr["start_x"]), float(pr["tx"]), clampf(prog, 0.0, 1.0))
+		pr["y"] = lerpf(float(pr["start_y"]), float(pr["ty"]), clampf(prog, 0.0, 1.0))
+		pr["z"] = 4.0 * clampf(prog, 0.0, 1.0) * (1.0 - clampf(prog, 0.0, 1.0)) * 4.5
+		if prog >= 1.0:
+			var impact := Vector2(float(pr["tx"]), float(pr["ty"]))
+			detonate_explosion(impact, float(pr.get("radius", 3.4)), float(pr.get("damage", 56.0)))
+			projectiles.remove_at(i)
 
 
 func _sync_auto_cook_bill() -> void:
@@ -543,7 +853,6 @@ func _step_animals_tick() -> void:
 				var start := Vector2i(int(floor(float(a["x"]))), int(floor(float(a["y"]))))
 				var dest := start + Vector2i(clock.randi_range(-3, 3), clock.randi_range(-3, 3))
 				if bool(a.get("tamed", false)):
-					# Keep tamed pets near the colony yard
 					dest.x = clampi(dest.x, 8, 19)
 					dest.y = clampi(dest.y, 14, 19)
 				if map.is_passable(dest, false):
@@ -551,7 +860,6 @@ func _step_animals_tick() -> void:
 
 
 func _step_defenses_tick() -> void:
-	# 1. Spike Traps spring when hostile raiders step onto them
 	var sprung_traps: Array[int] = []
 	for bi in map.buildings.keys():
 		var b: Dictionary = map.buildings[bi]
@@ -563,9 +871,9 @@ func _step_defenses_tick() -> void:
 				if bool(r.get("dead", false)) or bool(r.get("downed", false)):
 					continue
 				if Vector2(float(r["x"]), float(r["y"])).distance_to(tpos) <= 0.68:
-					var res := health.apply_damage_to_pawn(r, 42.0, "Stab", 0.25, clock)
+					var res := _apply_damage_with_mech_armor(r, 42.0, "Stab", 0.25)
 					var dmg := float(res.get("applied", 0.0))
-					map.add_filth(tc, "blood")
+					map.add_filth(tc, "rubble" if bool(r.get("is_mechanoid", false)) else "blood")
 					push_effect("hit", float(r["x"]), float(r["y"]), "#ff7b5c", "함정! -%d" % int(round(dmg)), 1.0)
 					push_audio("trap")
 					sprung_traps.append(int(bi))
@@ -576,7 +884,6 @@ func _step_defenses_tick() -> void:
 			var tpos := Vector2(tc) + Vector2(0.5, 0.5)
 			var tgt := _nearest_standing(tpos, raiders)
 			if tgt.is_empty():
-				# Also target manhunter animals
 				for a in animals:
 					if not bool(a.get("dead", false)) and bool(a.get("manhunter", false)):
 						if tpos.distance_to(Vector2(float(a["x"]), float(a["y"]))) <= 15.5:
@@ -597,15 +904,19 @@ func _step_defenses_tick() -> void:
 							if tgt.has("species"):
 								damage_animal(tgt, 11.0)
 							else:
-								var dres := health.apply_damage_to_pawn(tgt, 11.0, "Bullet", 0.16, clock)
+								var dres := _apply_damage_with_mech_armor(tgt, 11.0, "Bullet", 0.16)
 								var app := float(dres.get("applied", 0.0))
 								if app > 0.0:
-									map.add_filth(Vector2i(int(floor(gpos.x)), int(floor(gpos.y))), "blood")
+									map.add_filth(Vector2i(int(floor(gpos.x)), int(floor(gpos.y))), "rubble" if bool(tgt.get("is_mechanoid", false)) else "blood")
 									push_effect("hit", gpos.x, gpos.y, "#ff9366", "포탑 -%d" % int(round(app)), 0.8)
+									if bool(dres.get("killed", false)) and bool(tgt.get("is_mechanoid", false)):
+										_drop_mech_salvage(tgt)
 								else:
 									push_effect("hit", gpos.x, gpos.y, "#9cc9e8", "방어!", 0.65)
 						else:
 							push_effect("hit", gpos.x + (clock.randf() - 0.5) * 0.4, gpos.y, "#b8c0b4", "빗나감", 0.45)
+		elif dn == "Turret_Mortar":
+			b["reload_cooldown"] = maxi(0, int(b.get("reload_cooldown", 0)) - 1)
 
 	for bi in sprung_traps:
 		var tc := map.cell_from_idx(bi)
@@ -614,7 +925,6 @@ func _step_defenses_tick() -> void:
 
 
 func _step_combat_tick() -> void:
-	# Age & prune visual combat/action effects
 	var dt := 1.0 / float(RWorldClock.TICKS_PER_REAL_SECOND)
 	for i in range(effects.size() - 1, -1, -1):
 		var ef: Dictionary = effects[i]
@@ -625,7 +935,6 @@ func _step_combat_tick() -> void:
 	if raiders.is_empty():
 		return
 
-	# Step raiders: pursue and engage standing colonists
 	for r in raiders:
 		if bool(r.get("dead", false)) or bool(r.get("downed", false)):
 			continue
@@ -646,7 +955,6 @@ func _step_combat_tick() -> void:
 		else:
 			_move_raider_toward(r, Vector2i(int(floor(tpos.x)), int(floor(tpos.y))))
 
-	# Step drafted colonists: engage attack_target_id or nearest standing raider in range
 	for c in colonists:
 		if bool(c.get("dead", false)) or bool(c.get("downed", false)):
 			continue
@@ -686,7 +994,8 @@ func _move_raider_toward(raider: Dictionary, goal_cell: Vector2i) -> void:
 	if path.is_empty():
 		return
 	var caps := health.evaluate_capacities(raider)
-	var move_speed := maxf(stats.get_pawn_stat(raider, "MoveSpeed", caps) * 0.78, 0.5)
+	var base_spd := float(raider.get("mech_speed", stats.get_pawn_stat(raider, "MoveSpeed", caps))) if bool(raider.get("is_mechanoid", false)) else stats.get_pawn_stat(raider, "MoveSpeed", caps)
+	var move_speed := maxf(base_spd * 0.78, 0.5)
 	var travel := move_speed / float(RWorldClock.TICKS_PER_REAL_SECOND)
 	var next_c: Vector2i = path[0]
 	var target_v := Vector2(next_c) + Vector2(0.5, 0.5)
@@ -716,9 +1025,9 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 		var t_cell := Vector2i(int(floor(tx)), int(floor(ty)))
 		var report := health.compute_shot_report(attacker, t_cell, weapon_def, map, ecology.weather_accuracy_multiplier(), 1.0, bool(target.get("downed", false)))
 		hit_chance = float(report["totalHitChance"])
-		var tracer_col := "#ff9472" if bool(attacker.get("hostile", false)) else "#f8e29b"
+		var tracer_col := str(ws.get("tracer", "#ff9472" if bool(attacker.get("hostile", false)) else "#f8e29b"))
 		push_effect("shot", ax, ay - 0.1, tracer_col, "", 0.35, tx, ty - 0.1)
-		push_audio("shot")
+		push_audio("charge_shot" if bool(attacker.get("is_mechanoid", false)) else "shot")
 		mind.learn_skill(attacker, "Shooting", 45.0)
 	else:
 		var m_skill := int(attacker.get("skills", {}).get("Melee", {}).get("level", 5))
@@ -726,17 +1035,20 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 		mind.learn_skill(attacker, "Melee", 45.0)
 
 	if clock.randf() <= hit_chance:
-		var dmg_res := health.apply_damage_to_pawn(target, float(ws["damage"]), str(ws["damageDef"]), float(ws["ap"]), clock)
+		var dmg_res := _apply_damage_with_mech_armor(target, float(ws["damage"]), str(ws["damageDef"]), float(ws["ap"]))
 		var applied := float(dmg_res.get("applied", 0.0))
 		if applied <= 0.0:
 			push_effect("hit", tx, ty, "#9cc9e8", "방어!", 0.7)
 		else:
 			if applied >= 3.0:
-				map.add_filth(Vector2i(int(floor(tx)), int(floor(ty))), "blood")
+				map.add_filth(Vector2i(int(floor(tx)), int(floor(ty))), "rubble" if bool(target.get("is_mechanoid", false)) else "blood")
 			push_effect("hit", tx, ty, "#f2785c", "-%d" % int(round(applied)), 0.8)
 			push_audio("hit")
 			if bool(dmg_res.get("killed", false)):
-				push_effect("hit", tx, ty - 0.2, "#ff5544", "사망", 1.1)
+				if bool(target.get("is_mechanoid", false)):
+					_drop_mech_salvage(target)
+				else:
+					push_effect("hit", tx, ty - 0.2, "#ff5544", "사망", 1.1)
 	else:
 		push_effect("hit", tx + (clock.randf() - 0.5) * 0.4, ty + (clock.randf() - 0.5) * 0.4, "#b8c0b4", "빗나감", 0.55)
 
@@ -790,6 +1102,7 @@ func get_summary() -> Dictionary:
 		"rooms": env.rooms.size(),
 		"power_nets": env.power_nets.size(),
 		"alive_colonists": alive,
+		"prisoners_count": prisoners.size(),
 		"animals_count": animals.size(),
 		"wealth": story.compute_colony_wealth(map, colonists),
 		"threat_points": story.default_threat_points(map, colonists),
@@ -805,6 +1118,9 @@ func to_dict() -> Dictionary:
 	var serialized_raiders: Array = []
 	for r in raiders:
 		serialized_raiders.append(_serialize_pawn(r))
+	var serialized_prisoners: Array = []
+	for pr in prisoners:
+		serialized_prisoners.append(_serialize_pawn(pr))
 	var serialized_animals: Array = []
 	for a in animals:
 		var acopy: Dictionary = a.duplicate(true)
@@ -815,7 +1131,7 @@ func to_dict() -> Dictionary:
 			acopy["path"] = parr
 		serialized_animals.append(acopy)
 	return {
-		"schema_version": 3,
+		"schema_version": 4,
 		"format": "rworld-sim-save",
 		"clock": clock.to_dict(),
 		"map": map.to_dict(),
@@ -829,7 +1145,10 @@ func to_dict() -> Dictionary:
 		"meal_target_count": meal_target_count,
 		"colonists": serialized_colonists,
 		"raiders": serialized_raiders,
+		"prisoners": serialized_prisoners,
 		"animals": serialized_animals,
+		"projectiles": projectiles.duplicate(true),
+		"letters": letters.duplicate(true),
 	}
 
 
@@ -850,6 +1169,9 @@ func from_dict(d: Dictionary) -> void:
 	raiders.clear()
 	for r in d.get("raiders", []):
 		raiders.append(_deserialize_pawn(r))
+	prisoners.clear()
+	for pr in d.get("prisoners", []):
+		prisoners.append(_deserialize_pawn(pr))
 	animals.clear()
 	for a in d.get("animals", []):
 		var ac: Dictionary = a.duplicate(true)
@@ -862,6 +1184,8 @@ func from_dict(d: Dictionary) -> void:
 					parr.append(pt)
 			ac["path"] = parr
 		animals.append(ac)
+	projectiles = d.get("projectiles", []).duplicate(true)
+	letters = d.get("letters", []).duplicate(true)
 	effects.clear()
 	audio_events.clear()
 	env.compute_outdoor_temp(clock)
@@ -944,9 +1268,9 @@ func _create_colonist(p_name: String, pos: Vector2, skill_overrides: Dictionary,
 			"apparel": [{"defName": "Apparel_FlakVest", "stuff": "", "quality": "Normal", "hp": 200.0}],
 		},
 		"work_priorities": {
-			"Firefighter": 1, "Doctor": 1, "Construction": 2, "Growing": 2,
+			"Firefighter": 1, "Doctor": 1, "Warden": 2, "Construction": 2, "Growing": 2,
 			"Mining": 2, "PlantCutting": 2, "Hunting": 2, "Handling": 2,
-			"Cooking": 2, "Crafting": 3, "Hauling": 3, "Research": 2,
+			"Cooking": 2, "Crafting": 3, "Hauling": 3, "Cleaning": 3, "Research": 2,
 		},
 		"drafted": false,
 		"sleeping": false,
