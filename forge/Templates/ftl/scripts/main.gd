@@ -173,6 +173,11 @@ func _configure_fixed_landscape_fullscreen() -> void:
 	if OS.has_feature("web"):
 		var js := """
 (function () {
+  if (window.__PLAYHUB_LANDSCAPE_CTRL__) {
+    window.__FTL_FULLSCREEN_CTRL__ = window.__PLAYHUB_LANDSCAPE_CTRL__;
+    window.__PLAYHUB_LANDSCAPE_CTRL__.refresh();
+    return;
+  }
   if (window.__FTL_FULLSCREEN_CTRL__) {
     window.__FTL_FULLSCREEN_CTRL__.refresh();
     return;
