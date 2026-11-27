@@ -37,6 +37,12 @@ var boss_saved_ai_active: bool = false
 var hazard_timer: float = 11.0
 var status_banner_text: String = ""
 var status_banner_time: float = 0.0
+var test_mode: bool = false
+var test_tab: String = "combat" # combat, weapons, augments, systems
+var test_search: String = ""
+var test_weapon_type_filter: String = "ALL"
+var test_enemy_sector_scale: int = 3
+var test_replace_when_full: bool = true
 
 # UI nodes
 var ui_layer: CanvasLayer
@@ -316,17 +322,23 @@ func _build_hangar_ui() -> void:
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 10)
 	root_v.add_child(foot)
-	var hint := _mk_label("Space 정지 · 1-4 무기(빔 드래그) · T/Y 보딩 · H 해킹 · N 마인드 · Z/X 문 · J 지도", 12, Color("8da8c2"))
+	var hint := _mk_label("Space 정지 · 1-4 무기 · G 불사신 · F9 테스트 · T/Y 보딩 · H 해킹 · N 마인드 · Z/X 문 · J 지도", 12, Color("8da8c2"))
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(hint)
-	var prof_btn := _mk_btn("프로필 · 기록 (PROFILE)", _open_profile_modal)
+	var prof_btn := _mk_btn("프로필 (PROFILE)", _open_profile_modal)
 	foot.add_child(prof_btn)
 	hangar_refs["prof_btn"] = prof_btn
-	var cont_btn := _mk_btn("이어하기 (CONTINUE)", _continue_saved_run)
+	var cont_btn := _mk_btn("이어하기", _continue_saved_run)
 	foot.add_child(cont_btn)
 	hangar_refs["cont_btn"] = cont_btn
+	var test_start_btn := _mk_btn("테스트 모드 (불사신)", _start_test_run)
+	test_start_btn.add_theme_stylebox_override("normal", _box(Color("3f2f0d"), Color("ffd54f"), 6, 10))
+	test_start_btn.add_theme_stylebox_override("hover", _box(Color("594312"), Color("ffe57f"), 6, 10))
+	test_start_btn.add_theme_color_override("font_color", Color("fff4c2"))
+	foot.add_child(test_start_btn)
+	hangar_refs["test_start_btn"] = test_start_btn
 	var start_btn := _mk_btn("출항 시작 (START RUN)", _start_new_run, true)
-	start_btn.custom_minimum_size.x = 185
+	start_btn.custom_minimum_size.x = 175
 	foot.add_child(start_btn)
 	hangar_refs["start_btn"] = start_btn
 
@@ -440,49 +452,57 @@ func _build_hud_ui() -> void:
 	hud_root.add_child(top_panel)
 
 	var top_h := HBoxContainer.new()
-	top_h.add_theme_constant_override("separation", 14)
+	top_h.add_theme_constant_override("separation", 6)
 	top_panel.add_child(top_h)
 
-	var hull_lbl := _mk_label("HULL 30/30", 15, Color("7eff8b"))
+	var hull_lbl := _mk_label("HULL 30/30", 14, Color("7eff8b"))
 	top_h.add_child(hull_lbl)
 	hud_refs["hull_lbl"] = hull_lbl
 
-	var sh_lbl := _mk_label("SHIELD ●●", 15, Color("5cd6ff"))
+	var sh_lbl := _mk_label("SH ●●", 14, Color("5cd6ff"))
 	top_h.add_child(sh_lbl)
 	hud_refs["sh_lbl"] = sh_lbl
 
 	var res_box := HBoxContainer.new()
-	res_box.add_theme_constant_override("separation", 6)
+	res_box.add_theme_constant_override("separation", 4)
 	top_h.add_child(res_box)
 	for r_item in [["fuel", "16"], ["missiles", "8"], ["drones", "2"], ["scrap", "30"]]:
 		var ic := TextureRect.new()
-		ic.custom_minimum_size = Vector2(20, 20)
+		ic.custom_minimum_size = Vector2(18, 18)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		res_box.add_child(ic)
 		hud_refs["icon_" + r_item[0]] = ic
-		var rl := _mk_label(r_item[1], 14, Color("ffd54f"))
+		var rl := _mk_label(r_item[1], 13, Color("ffd54f"))
 		res_box.add_child(rl)
 		hud_refs["res_" + r_item[0]] = rl
 
-	var stat_lbl := _mk_label("EVADE 15%  O2 100%", 14, Color("b8d8ee"))
+	var stat_lbl := _mk_label("EVA 15% O2 100%", 13, Color("b8d8ee"))
 	top_h.add_child(stat_lbl)
 	hud_refs["stat_lbl"] = stat_lbl
 
-	var sec_lbl := _mk_label("SECTOR 1", 13, Color("d8e6f2"))
+	var sec_lbl := _mk_label("S1", 12, Color("d8e6f2"))
 	sec_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sec_lbl.clip_text = true
+	sec_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top_h.add_child(sec_lbl)
 	hud_refs["sec_lbl"] = sec_lbl
 
-	var btn_jump := _mk_btn("JUMP (J)", _open_star_map, true)
+	var btn_jump := _mk_btn("JUMP(J)", _open_star_map, true)
 	top_h.add_child(btn_jump)
 	hud_refs["btn_jump"] = btn_jump
-	var btn_ship := _mk_btn("SHIP (U)", _open_upgrades)
+	var btn_ship := _mk_btn("SHIP(U)", _open_upgrades)
 	top_h.add_child(btn_ship)
 	var btn_store := _mk_btn("STORE", _open_store)
 	btn_store.visible = false
 	top_h.add_child(btn_store)
 	hud_refs["btn_store"] = btn_store
+	var btn_god := _mk_btn("GOD", _toggle_god_mode)
+	top_h.add_child(btn_god)
+	hud_refs["btn_god"] = btn_god
+	var btn_test := _mk_btn("TEST(F9)", _open_test_modal)
+	top_h.add_child(btn_test)
+	hud_refs["btn_test"] = btn_test
 	var btn_pause := _mk_btn("PAUSE", _toggle_pause)
 	top_h.add_child(btn_pause)
 	hud_refs["btn_pause"] = btn_pause
@@ -668,6 +688,7 @@ func _close_modal() -> void:
 
 # ==================== RUN LIFECYCLE ====================
 func _start_new_run() -> void:
+	test_mode = false
 	var sid := db.player_ship_ids[selected_hangar_idx] if not db.player_ship_ids.is_empty() else "PLAYER_SHIP_HARD"
 	player_ship = FTLShip.new()
 	player_ship.difficulty = difficulty
@@ -708,6 +729,52 @@ func _start_new_run() -> void:
 	})
 
 
+func _start_test_run() -> void:
+	test_mode = true
+	var sid := db.player_ship_ids[selected_hangar_idx] if not db.player_ship_ids.is_empty() else "PLAYER_SHIP_HARD"
+	player_ship = FTLShip.new()
+	player_ship.difficulty = difficulty
+	player_ship.init_from_blueprint(db, sid, true, 0)
+	var custom_n := str(hangar_refs["name_edit"].text).strip_edges()
+	if not custom_n.is_empty():
+		player_ship.ship_name = custom_n
+	player_ship.god_mode = true
+	player_ship.scrap = 9999
+	player_ship.fuel = 99
+	player_ship.missiles = 99
+	player_ship.drone_parts = 99
+	player_ship.reactor_max = 25
+	player_ship.god_full_restore()
+	enemy_ship = null
+	ships_defeated = 0
+	scrap_collected = 0
+	boss_saved_crew_count = -1
+	boss_saved_ai_active = false
+	selected_crew_id = int(player_ship.crew[0].id) if not player_ship.crew.is_empty() else -1
+	selected_boarder_id = -1
+	if selected_crew_id >= 0:
+		player_ship.crew[0].selected = true
+	targeting_weapon_idx = -1
+	special_target_mode = ""
+	battle_view.special_target_mode = ""
+	in_combat = false
+	paused = false
+
+	sector_map.init_campaign(db)
+	mode = "play"
+	hangar_panel.visible = false
+	hud_root.visible = true
+	battle_view.clear_combat_fx()
+	battle_view.set_ships(player_ship, null)
+	battle_view.set_backdrop(0, false, "")
+	audio.play_track(sector_map.current_sector_track, false)
+	_rebuild_hud_controls()
+	_update_hud_labels()
+	_banner("테스트 모드 활성화! 불사신 ON · F9 콘솔 · G 불사신 토글")
+	test_tab = "combat"
+	_open_test_modal()
+
+
 func _continue_saved_run() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
@@ -731,6 +798,7 @@ func _continue_saved_run() -> void:
 	ships_defeated = int(parsed.get("ships_defeated", 0))
 	scrap_collected = int(parsed.get("scrap_collected", 0))
 	difficulty = int(parsed.get("difficulty", 0))
+	test_mode = bool(parsed.get("test_mode", player_ship.god_mode))
 
 	sector_map.init_campaign(db)
 	sector_map.enter_sector(clampi(int(parsed.get("sector_index", 0)), 0, 7), 0)
@@ -768,6 +836,7 @@ func _save_run() -> void:
 		"ships_defeated": ships_defeated,
 		"scrap_collected": scrap_collected,
 		"difficulty": difficulty,
+		"test_mode": test_mode,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -842,13 +911,14 @@ func _step_hazard(delta: float) -> void:
 		hazard_timer = 20.0
 		for sh in [player_ship, enemy_ship]:
 			if sh != null and sh.hull > 0 and not sh.rooms.is_empty():
-				if sh.shield_layers <= 0 and sh.zoltan_shield <= 0:
+				if not sh.god_mode and sh.shield_layers <= 0 and sh.zoltan_shield <= 0:
 					sh.hull = maxi(0, sh.hull - 1)
-				for _f in range(2):
-					var r: Dictionary = sh.rooms[randi() % sh.rooms.size()]
-					if float(r.oxygen) > 10.0 and int(r.breach) == 0:
-						r.fires = mini(int(r.w) * int(r.h), int(r.fires) + 1)
-						r.fire_hp = 100.0
+				if not sh.god_mode:
+					for _f in range(2):
+						var r: Dictionary = sh.rooms[randi() % sh.rooms.size()]
+						if float(r.oxygen) > 10.0 and int(r.breach) == 0:
+							r.fires = mini(int(r.w) * int(r.h), int(r.fires) + 1)
+							r.fire_hp = 100.0
 		_banner("태양 플레어 발생! 선체 과열 및 화재 주의!")
 	elif battle_view.hazard_kind == "pulsar":
 		hazard_timer = 15.0
@@ -870,7 +940,13 @@ func _step_hazard(delta: float) -> void:
 
 
 func _check_combat_outcome() -> void:
-	if player_ship.hull <= 0 or not player_ship.has_living_crew():
+	if player_ship.god_mode:
+		if player_ship.hull < player_ship.max_hull:
+			player_ship.hull = player_ship.max_hull
+		for c in player_ship.crew:
+			if bool(c.is_player):
+				c.hp = float(c.max_hp)
+	elif player_ship.hull <= 0 or not player_ship.has_living_crew():
 		mode = "defeat"
 		in_combat = false
 		audio.set_combat(false)
@@ -1002,6 +1078,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				battle_view.beam_drag_active = false
 				battle_view.beam_drag_rooms.clear()
 			return
+		if kc == KEY_F9:
+			if modal_kind == "test":
+				_close_modal()
+			elif modal_kind.is_empty():
+				_open_test_modal()
+			return
 		if not modal_kind.is_empty():
 			if modal_kind == "event" and kc >= KEY_1 and kc <= KEY_9:
 				var idx := int(kc - KEY_1)
@@ -1013,6 +1095,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_open_star_map()
 		elif kc == KEY_U:
 			_open_upgrades()
+		elif kc == KEY_G:
+			_toggle_god_mode()
 		elif kc == KEY_Z:
 			player_ship.open_all_doors_smart()
 		elif kc == KEY_X:
@@ -1588,14 +1672,26 @@ func _rebuild_crew_list() -> void:
 func _update_hud_labels() -> void:
 	if player_ship == null:
 		return
-	hud_refs["hull_lbl"].text = "HULL %d/%d" % [player_ship.hull, player_ship.max_hull]
-	hud_refs["hull_lbl"].add_theme_color_override("font_color", Color("7eff8b") if player_ship.hull > 15 else (Color("ffd54f") if player_ship.hull > 8 else Color("ff5252")))
+	if player_ship.god_mode:
+		hud_refs["hull_lbl"].text = "HULL %d/%d ★불사신" % [player_ship.hull, player_ship.max_hull]
+		hud_refs["hull_lbl"].add_theme_color_override("font_color", Color("ffd54f"))
+	else:
+		hud_refs["hull_lbl"].text = "HULL %d/%d" % [player_ship.hull, player_ship.max_hull]
+		hud_refs["hull_lbl"].add_theme_color_override("font_color", Color("7eff8b") if player_ship.hull > 15 else (Color("ffd54f") if player_ship.hull > 8 else Color("ff5252")))
+	if hud_refs.has("btn_god"):
+		var gb: Button = hud_refs["btn_god"]
+		gb.text = "GOD ON" if player_ship.god_mode else "GOD"
+		gb.add_theme_stylebox_override("normal", _box(Color("4a380d") if player_ship.god_mode else Color("182532"), Color("ffd54f") if player_ship.god_mode else Color("496882"), 6, 6))
+		gb.add_theme_color_override("font_color", Color("fff4c2") if player_ship.god_mode else Color("e6f0f7"))
+	if hud_refs.has("btn_test"):
+		var tb: Button = hud_refs["btn_test"]
+		tb.add_theme_stylebox_override("normal", _box(Color("261e45") if test_mode else Color("182532"), Color("b794ff") if test_mode else Color("496882"), 6, 6))
 	var sh_dots := ""
 	for i in range(player_ship.shield_max_layers):
 		sh_dots += "●" if i < player_ship.shield_layers else "○"
 	if player_ship.zoltan_shield > 0:
-		sh_dots += " +Z%d" % player_ship.zoltan_shield
-	hud_refs["sh_lbl"].text = "SHIELD %s" % (sh_dots if not sh_dots.is_empty() else "—")
+		sh_dots += "+Z%d" % player_ship.zoltan_shield
+	hud_refs["sh_lbl"].text = "SH %s" % (sh_dots if not sh_dots.is_empty() else "—")
 	hud_refs["res_fuel"].text = "%d" % player_ship.fuel
 	hud_refs["res_missiles"].text = "%d" % player_ship.missiles
 	hud_refs["res_drones"].text = "%d" % player_ship.drone_parts
@@ -1606,17 +1702,17 @@ func _update_hud_labels() -> void:
 			var rtex := pkg.load_texture("ui_icons/icon_%s.png" % rk) if (pkg != null and pkg.is_loaded) else FTLStandaloneAssets.get_texture("ui_icons/icon_%s.png" % rk)
 			if rtex != null:
 				tr.texture = rtex
-	hud_refs["stat_lbl"].text = "EVADE %d%%  O2 %d%%" % [player_ship.get_evasion(), int(round(player_ship.get_average_oxygen()))]
+	hud_refs["stat_lbl"].text = "EVA %d%% O2 %d%%" % [player_ship.get_evasion(), int(round(player_ship.get_average_oxygen()))]
 	var haz_tag := ""
 	match battle_view.hazard_kind:
-		"ion_storm": haz_tag = " · ⚡ION STORM (50%)"
+		"ion_storm": haz_tag = " · ⚡ION"
 		"asteroid": haz_tag = " · ASTEROID"
-		"sun": haz_tag = " · SOLAR FLARE"
+		"sun": haz_tag = " · FLARE"
 		"pulsar": haz_tag = " · PULSAR"
-	hud_refs["sec_lbl"].text = "SEC %d · %s%s" % [sector_map.current_sector_index + 1, sector_map.current_sector_name, haz_tag]
+	hud_refs["sec_lbl"].text = "S%d %s%s" % [sector_map.current_sector_index + 1, sector_map.current_sector_name, haz_tag]
 	var bat_tag := (" +%dB" % player_ship.battery_bonus) if player_ship.battery_bonus > 0 else ""
 	hud_refs["react_lbl"].text = "%d / %d%s" % [player_ship.get_available_reactor_power(), player_ship.get_total_reactor_max(), bat_tag]
-	hud_refs["btn_jump"].text = "JUMP (J)" if (not in_combat or player_ship.ftl_charge >= 1.0) else "FTL %d%%" % int(player_ship.ftl_charge * 100.0)
+	hud_refs["btn_jump"].text = "JUMP(J)" if (not in_combat or player_ship.ftl_charge >= 1.0) else "FTL %d%%" % int(player_ship.ftl_charge * 100.0)
 
 	var cur_b: Dictionary = sector_map.beacons[sector_map.current_beacon_id] if not sector_map.beacons.is_empty() else {}
 	hud_refs["btn_store"].visible = (not in_combat and str(cur_b.get("type", "")) == "store")
@@ -2072,7 +2168,7 @@ func _choose_event_option(ch: Dictionary) -> void:
 		player_ship.hull = mini(player_ship.max_hull, player_ship.hull + 15)
 		summary_lines.append("+15 Hull Repair")
 	var dmg := int(nxt.get("damage", 0))
-	if dmg != 0:
+	if dmg != 0 and not (dmg > 0 and player_ship.god_mode):
 		player_ship.hull = clampi(player_ship.hull - dmg, 1, player_ship.max_hull)
 		summary_lines.append("%+d Hull" % (-dmg))
 		var dsys := str(nxt.get("damage_system", ""))
@@ -2081,7 +2177,7 @@ func _choose_event_option(ch: Dictionary) -> void:
 			var drid := int(player_ship.systems[dsys].room)
 			if dmg > 0:
 				player_ship.apply_system_damage(dsys, mini(2, dmg))
-			if player_ship.room_by_id.has(drid):
+			if player_ship.room_by_id.has(drid) and not player_ship.god_mode:
 				if deff in ["fire", "all"]:
 					player_ship.room_by_id[drid].fires = mini(2, int(player_ship.room_by_id[drid].fires) + 1)
 					player_ship.room_by_id[drid].fire_hp = 100.0
@@ -2136,7 +2232,7 @@ func _choose_event_option(ch: Dictionary) -> void:
 		summary_lines.append("+Crew: %s" % sp.capitalize())
 		_rebuild_hud_controls()
 	var rc_d: Dictionary = nxt.get("removeCrew", {})
-	if bool(rc_d.get("enabled", false)):
+	if bool(rc_d.get("enabled", false)) and not player_ship.god_mode:
 		var lost := player_ship.remove_random_crew(bool(rc_d.get("clone", true)))
 		if not lost.is_empty():
 			summary_lines.append("-Crew: %s" % lost)
@@ -2566,7 +2662,7 @@ func _open_profile_modal() -> void:
 
 func _show_end_modal(won: bool) -> void:
 	var final_score := FTLShip.compute_final_score(scrap_collected, sector_map.total_jumps, ships_defeated, difficulty)
-	if profile != null and player_ship != null:
+	if profile != null and player_ship != null and not test_mode:
 		profile.record_godot_run(
 			player_ship.blueprint_id, player_ship.ship_name, final_score,
 			sector_map.current_sector_index + 1, won, difficulty,
@@ -2579,10 +2675,792 @@ func _show_end_modal(won: bool) -> void:
 		else "Your vessel was lost in deep space. The Rebel Fleet continues its advance.",
 		15, Color("e6f0f7"), true
 	))
+	var prof_note := "테스트 모드 — 프로필 기록 제외" if test_mode else "프로필 오버레이에 기록됨"
 	modal_box.add_child(_mk_label(
-		"Ship: %s\nFinal Score: %d pts (프로필 오버레이에 기록됨)\nSector Reached: %d / 8\nBeacons Explored: %d\nShips Defeated: %d\nTotal Scrap Collected: %d" % [
-			player_ship.ship_name, final_score, sector_map.current_sector_index + 1, sector_map.total_jumps, ships_defeated, scrap_collected
+		"Ship: %s\nFinal Score: %d pts (%s)\nSector Reached: %d / 8\nBeacons Explored: %d\nShips Defeated: %d\nTotal Scrap Collected: %d" % [
+			player_ship.ship_name, final_score, prof_note, sector_map.current_sector_index + 1, sector_map.total_jumps, ships_defeated, scrap_collected
 		],
 		14, Color("ffd54f")
 	))
 	modal_box.add_child(_mk_btn("Return to Hangar (격납고로 돌아가기)", _show_hangar, true))
+
+
+# ==================== TEST MODE: GOD MODE · COMBAT SANDBOX · ITEM EDITOR ====================
+func _toggle_god_mode() -> void:
+	if player_ship == null:
+		return
+	player_ship.god_mode = not player_ship.god_mode
+	if player_ship.god_mode:
+		test_mode = true
+		player_ship.god_full_restore()
+		_banner("불사신 모드 ON — 선체·시스템·아군 승무원 무적! (G 키로 토글)")
+	else:
+		_banner("불사신 모드 OFF — 일반 피해 규칙 적용 (G 키로 토글)")
+	_update_hud_labels()
+
+
+func _spawn_test_enemy(enemy_bp_id: String, sector_scale: int = -1, close_after: bool = true) -> void:
+	if player_ship == null or not db.ships.has(enemy_bp_id):
+		return
+	test_mode = true
+	if enemy_ship != null:
+		player_ship.retrieve_all_boarders(enemy_ship)
+		player_ship.clear_hacking(enemy_ship)
+	targeting_weapon_idx = -1
+	special_target_mode = ""
+	selected_boarder_id = -1
+	var scale_idx := clampi(sector_scale if sector_scale >= 0 else test_enemy_sector_scale, 0, 7)
+	enemy_ship = FTLShip.new()
+	enemy_ship.difficulty = difficulty
+	enemy_ship.init_from_blueprint(db, enemy_bp_id, false, scale_idx)
+	enemy_ship.ion_storm_active = (battle_view.hazard_kind == "ion_storm")
+	enemy_ship._clamp_reactor_power()
+	if enemy_bp_id.begins_with("BOSS_"):
+		enemy_ship.is_boss = true
+		enemy_ship.boss_phase = 3 if enemy_bp_id == "BOSS_3" else (2 if enemy_bp_id == "BOSS_2" else 1)
+		audio.play_track("laststand", true)
+	else:
+		audio.set_combat(true)
+	player_ship.difficulty = difficulty
+	player_ship.apply_preigniter()
+	in_combat = true
+	player_ship.ftl_charge = 1.0
+	hazard_timer = 11.0
+	battle_view.clear_combat_fx()
+	battle_view.set_ships(player_ship, enemy_ship)
+	_rebuild_hud_controls()
+	_update_hud_labels()
+	if close_after:
+		_close_modal()
+	_banner("전투 테스트 시작: %s (Hull %d · Shield %d · Sec %d)" % [enemy_ship.ship_name, enemy_ship.hull, enemy_ship.shield_max_layers, scale_idx + 1])
+
+
+func _apply_test_hazard(hkind: String) -> void:
+	if player_ship == null:
+		return
+	var is_neb := (hkind == "ion_storm")
+	battle_view.set_backdrop(sector_map.current_beacon_id + 13, is_neb, hkind)
+	player_ship.ion_storm_active = (hkind == "ion_storm")
+	player_ship._clamp_reactor_power()
+	if enemy_ship != null:
+		enemy_ship.ion_storm_active = (hkind == "ion_storm")
+		enemy_ship._clamp_reactor_power()
+	hazard_timer = 6.0 if not hkind.is_empty() else 12.0
+	_update_hud_labels()
+	_banner("환경 위험 설정: %s" % ("없음 (CLEAR)" if hkind.is_empty() else hkind.to_upper()))
+
+
+func _apply_test_preset(preset_id: String) -> void:
+	if player_ship == null:
+		return
+	test_mode = true
+	player_ship.god_mode = true
+	player_ship.scrap = 9999
+	player_ship.fuel = 99
+	player_ship.missiles = 99
+	player_ship.drone_parts = 99
+	player_ship.reactor_max = 25
+	player_ship.set_system_level_direct("shields", 8)
+	player_ship.set_system_level_direct("engines", 5)
+	player_ship.set_system_level_direct("weapons", 8)
+	player_ship.set_system_level_direct("oxygen", 2)
+	player_ship.set_system_level_direct("doors", 3)
+	player_ship.set_system_level_direct("sensors", 3)
+	player_ship.set_system_level_direct("pilot", 3)
+	player_ship.weapons.clear()
+	player_ship.cargo_weapons.clear()
+	player_ship.drones.clear()
+	player_ship.cargo_drones.clear()
+	player_ship.augments.clear()
+
+	if preset_id == "firepower":
+		player_ship.set_system_level_direct("cloaking", 3)
+		player_ship.set_system_level_direct("hacking", 3)
+		for wid in ["LASER_BURST_2", "BEAM_2", "SHOTGUN", "LASER_BURST_1"]:
+			if db.weapons.has(wid):
+				player_ship.equip_weapon_direct(wid, false)
+		for aid in ["WEAPON_PREIGNITE", "AUTO_COOLDOWN", "ENERGY_SHIELD"]:
+			if db.augments.has(aid):
+				player_ship.add_augment_direct(aid, false)
+		_banner("프리셋 적용: 화력 극대화 (8전력 풀가동: 버스트II·할버드·플랙I·듀얼레이저)")
+	elif preset_id == "tactical":
+		player_ship.set_system_level_direct("drones", 8)
+		player_ship.drone_slots = 3
+		player_ship.set_system_level_direct("hacking", 3)
+		player_ship.set_system_level_direct("cloaking", 3)
+		player_ship.set_system_level_direct("mind", 3)
+		player_ship.set_system_level_direct("battery", 2)
+		for wid in ["ION_4", "BEAM_2", "BOMB_BREACH_2", "LASER_BURST_3"]:
+			if db.weapons.has(wid):
+				player_ship.equip_weapon_direct(wid, false)
+		for did in ["COMBAT_2", "DEFENSE_1", "ANTI_DRONE"]:
+			if db.drones.has(did):
+				player_ship.equip_drone_direct(did, false)
+		for aid in ["DRONE_RECOVERY", "DEFENSE_SCRAMBLER", "ZOLTAN_BYPASS"]:
+			if db.augments.has(aid):
+				player_ship.add_augment_direct(aid, false)
+		_banner("프리셋 적용: 특수전 풀세팅 (해킹·은폐·마인드·드론 3종)")
+	elif preset_id == "boarding":
+		player_ship.set_system_level_direct("teleporter", 3)
+		player_ship.set_system_level_direct("clonebay", 3)
+		player_ship.set_system_level_direct("mind", 3)
+		player_ship.set_system_level_direct("hacking", 3)
+		for wid in ["BOMB_HEAL", "BOMB_LOCK", "BOMB_STUN", "LASER_BURST_2"]:
+			if db.weapons.has(wid):
+				player_ship.equip_weapon_direct(wid, false)
+		for aid in ["ZOLTAN_BYPASS", "BACKUP_DNA", "CREW_STIMS"]:
+			if db.augments.has(aid):
+				player_ship.add_augment_direct(aid, false)
+		var start_r := int(player_ship.systems.teleporter.room) if player_ship.systems.has("teleporter") else int(player_ship.rooms[0].id)
+		for sp in ["mantis", "mantis", "crystal", "crystal"]:
+			if _get_friendly_crew().size() < 8:
+				var cm := player_ship.add_crew(sp, start_r, true)
+				player_ship.master_crew_skills(int(cm.id))
+		_banner("프리셋 적용: 맨티스·크리스탈 보딩 특공대 + 지원 폭탄")
+
+	# Auto-power core systems & weapons up to reactor limit
+	for sname in ["shields", "weapons", "oxygen", "engines"]:
+		if player_ship.systems.has(sname):
+			var want := int(player_ship.systems[sname].level)
+			while int(player_ship.systems[sname].power) < want and player_ship.add_system_power(sname):
+				pass
+	for wi in range(player_ship.weapons.size()):
+		if not bool(player_ship.weapons[wi].powered):
+			player_ship.toggle_weapon_power(wi)
+	player_ship.god_full_restore()
+	player_ship.instant_charge_weapons()
+	_rebuild_hud_controls()
+	_update_hud_labels()
+
+
+func _open_test_modal() -> void:
+	if player_ship == null:
+		return
+	test_mode = true
+	_open_modal("test", 1020.0, 610.0)
+
+	# Header
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	modal_box.add_child(head)
+	var tl := _mk_label(
+		"TEST MODE · 불사신 전투 테스트 & 아이템 편집기  [%s]" % ("불사신 ON" if player_ship.god_mode else "불사신 OFF"),
+		18,
+		Color("ffd54f") if player_ship.god_mode else Color("b794ff")
+	)
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(tl)
+	head.add_child(_mk_btn("닫기 (ESC)", _close_modal))
+
+	# Persistent Quick Action Bar
+	var qbar := HBoxContainer.new()
+	qbar.add_theme_constant_override("separation", 6)
+	modal_box.add_child(qbar)
+	var b_god := _mk_btn("불사신 모드: %s (G)" % ("ON" if player_ship.god_mode else "OFF"), func():
+		_toggle_god_mode()
+		_open_test_modal()
+	, player_ship.god_mode)
+	qbar.add_child(b_god)
+	qbar.add_child(_mk_btn("전체 수리·실드·쿨타임 초기화", func():
+		player_ship.god_full_restore()
+		_rebuild_hud_controls()
+		_update_hud_labels()
+		_banner("함선 선체·시스템·산소·실드·승무원·쿨타임 완전 회복!")
+		_open_test_modal()
+	))
+	qbar.add_child(_mk_btn("무기 즉시 충전", func():
+		player_ship.instant_charge_weapons()
+		_update_hud_labels()
+		_banner("전력 공급된 모든 무기 & 함포 & FTL 즉시 충전 완료!")
+	))
+	qbar.add_child(_mk_btn("자원 만땅 (9999/99/25R)", func():
+		player_ship.scrap = 9999
+		player_ship.fuel = 99
+		player_ship.missiles = 99
+		player_ship.drone_parts = 99
+		player_ship.reactor_max = 25
+		_update_hud_labels()
+		_banner("스크랩 9999 · 연료/미사일/드론 99 · 원자로 25 적용!")
+		_open_test_modal()
+	))
+
+	# Tabs
+	var tab_bar := HBoxContainer.new()
+	tab_bar.add_theme_constant_override("separation", 8)
+	modal_box.add_child(tab_bar)
+	var tabs := [
+		["combat", "1. 전투 테스트 (COMBAT)"],
+		["weapons", "2. 무기 · 드론 편집 (WEAPONS/DRONES)"],
+		["augments", "3. 증강 · 자원 · 프리셋 (AUG/RES)"],
+		["systems", "4. 시스템 · 승무원 (SYS/CREW)"],
+	]
+	for t_pair in tabs:
+		var tid: String = str(t_pair[0])
+		var tlabel: String = str(t_pair[1])
+		var tbtn := _mk_btn(tlabel, func():
+			test_tab = tid
+			test_search = ""
+			_open_test_modal()
+		, test_tab == tid)
+		tbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab_bar.add_child(tbtn)
+
+	if test_tab == "combat":
+		_build_test_combat_tab()
+	elif test_tab == "weapons":
+		_build_test_weapons_tab()
+	elif test_tab == "augments":
+		_build_test_augments_tab()
+	else:
+		_build_test_systems_tab()
+
+
+func _build_test_combat_tab() -> void:
+	# Current Combat State & Controls
+	var cur_txt := ("현재 교전 중: %s (Hull %d/%d · Shield %d/%d · Crew %d)" % [
+		enemy_ship.ship_name, enemy_ship.hull, enemy_ship.max_hull,
+		enemy_ship.shield_layers, enemy_ship.shield_max_layers, enemy_ship.crew.size()
+	]) if (in_combat and enemy_ship != null) else "현재 비전투 상태 — 아래에서 적 함선이나 보스를 선택해 즉시 교전하세요."
+	modal_box.add_child(_mk_label(cur_txt, 14, Color("7eff8b") if in_combat else Color("93b9d8")))
+
+	var act_row := HBoxContainer.new()
+	act_row.add_theme_constant_override("separation", 6)
+	modal_box.add_child(act_row)
+	act_row.add_child(_mk_btn("적 실드 0", func():
+		if enemy_ship != null:
+			enemy_ship.shield_layers = 0
+			enemy_ship.zoltan_shield = 0
+			_banner("적 방어막 및 졸탄 실드 제거!")
+			_open_test_modal()
+	))
+	act_row.add_child(_mk_btn("적 선체 -5", func():
+		if enemy_ship != null:
+			enemy_ship.hull = maxi(0, enemy_ship.hull - 5)
+			_banner("적 선체 -5 (잔여 %d)" % enemy_ship.hull)
+			_open_test_modal()
+	))
+	act_row.add_child(_mk_btn("적 즉시 격파", func():
+		if enemy_ship != null:
+			enemy_ship.hull = 0
+			_close_modal()
+	))
+	act_row.add_child(_mk_btn("전투 즉시 종료", func():
+		if enemy_ship != null:
+			player_ship.retrieve_all_boarders(enemy_ship)
+			player_ship.clear_hacking(enemy_ship)
+		in_combat = false
+		enemy_ship = null
+		targeting_weapon_idx = -1
+		special_target_mode = ""
+		battle_view.clear_combat_fx()
+		battle_view.set_ships(player_ship, null)
+		audio.set_combat(false)
+		_rebuild_hud_controls()
+		_open_test_modal()
+	))
+	act_row.add_child(_mk_btn("적 보더 2명 침투", func():
+		if not player_ship.rooms.is_empty():
+			for _i in range(2):
+				var br := int(player_ship.rooms[randi() % player_ship.rooms.size()].id)
+				player_ship.add_crew("mantis", br, false, "Test Raider")
+			_banner("테스트 적 보더(Mantis) 2명 아군 함선 침투!")
+			_close_modal()
+	))
+	act_row.add_child(_mk_btn("화재·파열 발생", func():
+		if not player_ship.rooms.is_empty():
+			var rr: Dictionary = player_ship.rooms[randi() % player_ship.rooms.size()]
+			rr.fires = mini(int(rr.w) * int(rr.h), int(rr.fires) + 2)
+			rr.fire_hp = 100.0
+			var rr2: Dictionary = player_ship.rooms[(randi() % player_ship.rooms.size())]
+			rr2.breach = 1
+			rr2.breach_hp = 100.0
+			_banner("테스트 화재 및 선체 파열 발생!")
+			_close_modal()
+	))
+	act_row.add_child(_mk_btn("적 무기 즉시 충전", func():
+		if enemy_ship != null:
+			enemy_ship.instant_charge_weapons()
+			_banner("적 무기 즉시 발사 준비 완료!")
+			_close_modal()
+	))
+
+	# Boss Quick Spawn
+	modal_box.add_child(_mk_label("반란군 기함 보스전 즉시 소환 (REBEL FLAGSHIP)", 14, Color("ff7878")))
+	var boss_row := HBoxContainer.new()
+	boss_row.add_theme_constant_override("separation", 8)
+	modal_box.add_child(boss_row)
+	for bp_info in [["BOSS_1", "기함 Phase 1 (은폐·해킹)"], ["BOSS_2", "기함 Phase 2 (드론 서지)"], ["BOSS_3", "기함 Phase 3 (졸탄12·파워 서지)"]]:
+		var bpid: String = str(bp_info[0])
+		var bplbl: String = str(bp_info[1])
+		var bb := _mk_btn(bplbl, func(): _spawn_test_enemy(bpid, 7, true))
+		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		boss_row.add_child(bb)
+
+	# Hazard Switcher
+	modal_box.add_child(_mk_label("전장 환경 위험 (HAZARD — 현재: %s)" % ("CLEAR" if battle_view.hazard_kind.is_empty() else battle_view.hazard_kind.to_upper()), 14, Color("ffd54f")))
+	var haz_row := HBoxContainer.new()
+	haz_row.add_theme_constant_override("separation", 6)
+	modal_box.add_child(haz_row)
+	for h_pair in [["", "없음"], ["asteroid", "소행성대"], ["sun", "태양 플레어"], ["pulsar", "펄사"], ["ion_storm", "이온 폭풍"], ["pds", "대함포대 (ASB)"]]:
+		var hk: String = str(h_pair[0])
+		var hl: String = str(h_pair[1])
+		var hb := _mk_btn(hl, func():
+			_apply_test_hazard(hk)
+			_open_test_modal()
+		, battle_view.hazard_kind == hk)
+		hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		haz_row.add_child(hb)
+
+	# Sector Scale Selector
+	var sec_row := HBoxContainer.new()
+	sec_row.add_theme_constant_override("separation", 6)
+	modal_box.add_child(sec_row)
+	sec_row.add_child(_mk_label("적 섹터 난이도 스케일: ", 13, Color("93b9d8")))
+	for si in range(8):
+		var s_idx := si
+		sec_row.add_child(_mk_btn("S%d" % (si + 1), func():
+			test_enemy_sector_scale = s_idx
+			_open_test_modal()
+		, test_enemy_sector_scale == si))
+
+	# Enemy Blueprint Search & Grid
+	var s_row := HBoxContainer.new()
+	s_row.add_theme_constant_override("separation", 8)
+	modal_box.add_child(s_row)
+	s_row.add_child(_mk_label("적 함선 검색·소환:", 14, Color("5cd6ff")))
+	var search_le := LineEdit.new()
+	search_le.placeholder_text = "REBEL, MANTIS, AUTO, ROCK, ZOLTAN, SLUG, LANIUS..."
+	search_le.text = test_search
+	search_le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s_row.add_child(search_le)
+
+	var enemy_grid := GridContainer.new()
+	enemy_grid.columns = 3
+	enemy_grid.add_theme_constant_override("h_separation", 6)
+	enemy_grid.add_theme_constant_override("v_separation", 6)
+	modal_box.add_child(enemy_grid)
+
+	var populate_enemies := func(q: String) -> void:
+		for ch in enemy_grid.get_children():
+			ch.queue_free()
+		var ql := q.strip_edges().to_lower()
+		var ids: Array[String] = []
+		for k in db.ships.keys():
+			var sid := str(k)
+			if sid.begins_with("PLAYER_SHIP_"):
+				continue
+			var bp: Dictionary = db.ships[sid]
+			var nm := str(bp.get("name", sid))
+			if ql.is_empty() or sid.to_lower().contains(ql) or nm.to_lower().contains(ql):
+				ids.append(sid)
+		ids.sort()
+		var shown := 0
+		for sid in ids:
+			if shown >= 48:
+				break
+			var bp: Dictionary = db.ships[sid]
+			var s_id := sid
+			var lbl := "%s [%s · H%d]" % [str(bp.get("name", sid)).left(18), sid.left(18), int(bp.get("health", 10))]
+			var eb := _mk_btn(lbl, func(): _spawn_test_enemy(s_id, test_enemy_sector_scale, true))
+			eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			enemy_grid.add_child(eb)
+			shown += 1
+
+	search_le.text_changed.connect(func(new_t: String):
+		test_search = new_t
+		populate_enemies.call(new_t)
+	)
+	populate_enemies.call(test_search)
+
+
+func _build_test_weapons_tab() -> void:
+	# Current Equipped Weapons
+	modal_box.add_child(_mk_label("장착 무기 (%d/%d) — 클릭해 전력·충전·삭제" % [player_ship.weapons.size(), player_ship.weapon_slots], 14, Color("ffd54f")))
+	if player_ship.weapons.is_empty():
+		modal_box.add_child(_mk_label("장착된 무기가 없습니다. 아래 목록에서 클릭해 즉시 장착하세요.", 12, Color("93b9d8")))
+	else:
+		for i in range(player_ship.weapons.size()):
+			var w: Dictionary = player_ship.weapons[i]
+			var w_idx := i
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 6)
+			modal_box.add_child(row)
+			var winfo := "[%d] %s (%s · PWR %d · DMG %d · SHOTS %d · CD %.1fs) [%s]" % [
+				i + 1, str(w.bp.get("title", w.id)), str(w.bp.get("type", "LASER")),
+				int(w.bp.get("power", 1)), int(w.bp.get("damage", 1)), int(w.bp.get("shots", 1)),
+				float(w.bp.get("cooldown", 10.0)), "ON" if bool(w.powered) else "OFF"
+			]
+			var wl := _mk_label(winfo, 13, Color("7eff8b") if bool(w.powered) else Color("c8d8e8"))
+			wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(wl)
+			row.add_child(_mk_btn("전력 토글", func():
+				player_ship.toggle_weapon_power(w_idx)
+				_rebuild_hud_controls()
+				_open_test_modal()
+			))
+			row.add_child(_mk_btn("즉시충전", func():
+				if w_idx < player_ship.weapons.size():
+					var wt: Dictionary = player_ship.weapons[w_idx]
+					wt.powered = true
+					wt.charge = player_ship.get_weapon_effective_cooldown(wt)
+					var mch := maxi(1, int(wt.bp.get("chargeLevels", 1)))
+					if mch > 1:
+						wt.charge_level = mch
+					_update_hud_labels()
+					_banner("%s 즉시 충전!" % str(wt.bp.get("title", wt.id)))
+			))
+			row.add_child(_mk_btn("삭제", func():
+				player_ship.remove_weapon_at(w_idx, false)
+				_rebuild_hud_controls()
+				_open_test_modal()
+			))
+
+	if not player_ship.cargo_weapons.is_empty():
+		var cw_row := HBoxContainer.new()
+		cw_row.add_theme_constant_override("separation", 6)
+		modal_box.add_child(cw_row)
+		cw_row.add_child(_mk_label("화물칸 무기: ", 12, Color("93b9d8")))
+		for ci in range(player_ship.cargo_weapons.size()):
+			var c_idx := ci
+			var cwid: String = player_ship.cargo_weapons[ci]
+			cw_row.add_child(_mk_btn("장착:%s" % str(db.weapons.get(cwid, {}).get("short", cwid)), func():
+				var id_swap := player_ship.cargo_weapons[c_idx]
+				player_ship.cargo_weapons.remove_at(c_idx)
+				player_ship.equip_weapon_direct(id_swap, true)
+				_rebuild_hud_controls()
+				_open_test_modal()
+			))
+			cw_row.add_child(_mk_btn("✕", func():
+				player_ship.remove_weapon_at(c_idx, true)
+				_open_test_modal()
+			))
+
+	# Weapon Catalog Filter + Search
+	var wf_row := HBoxContainer.new()
+	wf_row.add_theme_constant_override("separation", 6)
+	modal_box.add_child(wf_row)
+	wf_row.add_child(_mk_label("무기 추가 (%d종):" % db.weapons.size(), 14, Color("7eff8b")))
+	for wt_name in ["ALL", "LASER", "BEAM", "MISSILES", "BOMB", "BURST", "ION"]:
+		var wt_id: String = wt_name
+		wf_row.add_child(_mk_btn(wt_id, func():
+			test_weapon_type_filter = wt_id
+			_open_test_modal()
+		, test_weapon_type_filter == wt_id))
+	wf_row.add_child(_mk_btn("만실 시: %s" % ("마지막 교체" if test_replace_when_full else "화물칸 추가"), func():
+		test_replace_when_full = not test_replace_when_full
+		_open_test_modal()
+	))
+
+	var ws_le := LineEdit.new()
+	ws_le.placeholder_text = "무기 이름 또는 ID 검색 (예: burst, glaive, vulcan, flak, ion, bomb, crystal)..."
+	ws_le.text = test_search
+	modal_box.add_child(ws_le)
+
+	var w_grid := GridContainer.new()
+	w_grid.columns = 3
+	w_grid.add_theme_constant_override("h_separation", 6)
+	w_grid.add_theme_constant_override("v_separation", 5)
+	modal_box.add_child(w_grid)
+
+	var populate_weapons := func(q: String) -> void:
+		for ch in w_grid.get_children():
+			ch.queue_free()
+		var ql := q.strip_edges().to_lower()
+		var ids: Array[String] = []
+		for k in db.weapons.keys():
+			var wid := str(k)
+			var bp: Dictionary = db.weapons[wid]
+			var wtype := str(bp.get("type", "LASER"))
+			var is_ion := int(bp.get("ion", 0)) > 0
+			if test_weapon_type_filter == "ION":
+				if not is_ion:
+					continue
+			elif test_weapon_type_filter != "ALL" and wtype != test_weapon_type_filter:
+				continue
+			var title := str(bp.get("title", wid))
+			if ql.is_empty() or wid.to_lower().contains(ql) or title.to_lower().contains(ql):
+				ids.append(wid)
+		ids.sort()
+		var shown := 0
+		for wid in ids:
+			if shown >= 45:
+				break
+			var bp: Dictionary = db.weapons[wid]
+			var w_id := wid
+			var spec := "%s [%s P%d D%d x%d]" % [
+				str(bp.get("short", bp.get("title", wid))).left(16),
+				str(bp.get("type", "L")).left(4),
+				int(bp.get("power", 1)),
+				int(bp.get("damage", 1)) if int(bp.get("ion", 0)) == 0 else int(bp.get("ion", 0)),
+				int(bp.get("shots", 1))
+			]
+			var wb := _mk_btn(spec, func():
+				if player_ship.equip_weapon_direct(w_id, test_replace_when_full):
+					_rebuild_hud_controls()
+					_banner("무기 장착: %s" % str(db.weapons[w_id].get("title", w_id)))
+					_open_test_modal()
+				else:
+					_banner("무기 슬롯 및 화물칸이 가득 찼습니다.")
+			)
+			wb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			w_grid.add_child(wb)
+			shown += 1
+
+	ws_le.text_changed.connect(func(new_t: String):
+		test_search = new_t
+		populate_weapons.call(new_t)
+	)
+	populate_weapons.call(test_search)
+
+	# Drones Section
+	var dh_row := HBoxContainer.new()
+	dh_row.add_theme_constant_override("separation", 8)
+	modal_box.add_child(dh_row)
+	dh_row.add_child(_mk_label("드론 편집 (%d/%d · 전체 %d종)" % [player_ship.drones.size(), player_ship.drone_slots, db.drones.size()], 14, Color("5ce1ff")))
+	if player_ship.drone_slots < 3:
+		dh_row.add_child(_mk_btn("드론 슬롯 3칸 확장", func():
+			if not player_ship.systems.has("drones"):
+				player_ship.install_system("drones")
+			player_ship.drone_slots = 3
+			_rebuild_hud_controls()
+			_open_test_modal()
+		))
+
+	if not player_ship.drones.is_empty():
+		var eq_d_row := HBoxContainer.new()
+		eq_d_row.add_theme_constant_override("separation", 6)
+		modal_box.add_child(eq_d_row)
+		for di in range(player_ship.drones.size()):
+			var d_idx := di
+			var d_item: Dictionary = player_ship.drones[di]
+			eq_d_row.add_child(_mk_btn("✕ %s (P%d)" % [str(d_item.bp.get("short", d_item.id)), int(d_item.bp.get("power", 2))], func():
+				player_ship.remove_drone_at(d_idx, false)
+				_rebuild_hud_controls()
+				_open_test_modal()
+			))
+
+	var d_grid := GridContainer.new()
+	d_grid.columns = 3
+	d_grid.add_theme_constant_override("h_separation", 6)
+	d_grid.add_theme_constant_override("v_separation", 5)
+	modal_box.add_child(d_grid)
+	var dids: Array[String] = []
+	for dk in db.drones.keys():
+		dids.append(str(dk))
+	dids.sort()
+	for did in dids:
+		var dbp: Dictionary = db.drones[did]
+		var d_id := did
+		var db_btn := _mk_btn("+ %s [%s P%d]" % [str(dbp.get("short", dbp.get("title", did))).left(16), str(dbp.get("type", "COMBAT")).left(6), int(dbp.get("power", 2))], func():
+			if player_ship.equip_drone_direct(d_id, test_replace_when_full):
+				_rebuild_hud_controls()
+				_banner("드론 장착: %s" % str(db.drones[d_id].get("title", d_id)))
+				_open_test_modal()
+		)
+		db_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		d_grid.add_child(db_btn)
+
+
+func _build_test_augments_tab() -> void:
+	# One-click Combat Loadout Presets
+	modal_box.add_child(_mk_label("원클릭 전투 테스트 프리셋 로드아웃", 14, Color("ffd54f")))
+	var pre_row := HBoxContainer.new()
+	pre_row.add_theme_constant_override("separation", 8)
+	modal_box.add_child(pre_row)
+	var p1 := _mk_btn("화력 극대화 (8전력: 버스트II·할버드·플랙I·듀얼)", func():
+		_apply_test_preset("firepower")
+		_open_test_modal()
+	, true)
+	p1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pre_row.add_child(p1)
+	var p2 := _mk_btn("특수전 풀세팅 (해킹·은폐·마인드·드론3종)", func():
+		_apply_test_preset("tactical")
+		_open_test_modal()
+	)
+	p2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pre_row.add_child(p2)
+	var p3 := _mk_btn("보딩 특공대 (맨티스/크리스탈 + 지원폭탄)", func():
+		_apply_test_preset("boarding")
+		_open_test_modal()
+	)
+	p3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pre_row.add_child(p3)
+
+	# Direct Resource & Hull Editor
+	modal_box.add_child(_mk_label("선체 · 자원 직접 편집", 14, Color("7eff8b")))
+	var res_grid := GridContainer.new()
+	res_grid.columns = 4
+	res_grid.add_theme_constant_override("h_separation", 8)
+	res_grid.add_theme_constant_override("v_separation", 6)
+	modal_box.add_child(res_grid)
+	var res_specs := [
+		["Hull: %d/%d" % [player_ship.hull, player_ship.max_hull], func(): player_ship.hull = maxi(1, player_ship.hull - 5), func(): player_ship.hull = mini(player_ship.max_hull, player_ship.hull + 5), func(): player_ship.hull = player_ship.max_hull],
+		["Scrap: %d" % player_ship.scrap, func(): player_ship.scrap = maxi(0, player_ship.scrap - 100), func(): player_ship.scrap += 500, func(): player_ship.scrap = 9999],
+		["Fuel: %d" % player_ship.fuel, func(): player_ship.fuel = maxi(0, player_ship.fuel - 5), func(): player_ship.fuel += 10, func(): player_ship.fuel = 99],
+		["Missiles: %d" % player_ship.missiles, func(): player_ship.missiles = maxi(0, player_ship.missiles - 5), func(): player_ship.missiles += 10, func(): player_ship.missiles = 99],
+		["Drones: %d" % player_ship.drone_parts, func(): player_ship.drone_parts = maxi(0, player_ship.drone_parts - 5), func(): player_ship.drone_parts += 10, func(): player_ship.drone_parts = 99],
+		["Reactor: %d/25" % player_ship.reactor_max, func(): player_ship.reactor_max = maxi(5, player_ship.reactor_max - 1); player_ship._clamp_reactor_power(), func(): player_ship.reactor_max = mini(25, player_ship.reactor_max + 2), func(): player_ship.reactor_max = 25],
+		["Zoltan Shield: %d" % player_ship.zoltan_shield, func(): player_ship.zoltan_shield = 0; player_ship.zoltan_shield_max = 0, func(): player_ship.zoltan_shield_max = maxi(5, player_ship.zoltan_shield_max); player_ship.zoltan_shield = player_ship.zoltan_shield_max, func(): player_ship.zoltan_shield_max = 12; player_ship.zoltan_shield = 12],
+	]
+	for rs in res_specs:
+		var lbl_s: String = str(rs[0])
+		var fn_dec: Callable = rs[1]
+		var fn_inc: Callable = rs[2]
+		var fn_max: Callable = rs[3]
+		res_grid.add_child(_mk_label(lbl_s, 13, Color("e6f0f7")))
+		res_grid.add_child(_mk_btn("-", func(): fn_dec.call(); _update_hud_labels(); _open_test_modal()))
+		res_grid.add_child(_mk_btn("+", func(): fn_inc.call(); _update_hud_labels(); _open_test_modal()))
+		res_grid.add_child(_mk_btn("MAX", func(): fn_max.call(); _update_hud_labels(); _open_test_modal()))
+
+	# Equipped Augments
+	modal_box.add_child(_mk_label("장착 중인 증강장치 (%d/3) — 클릭해 제거" % player_ship.augments.size(), 14, Color("c8f0a0")))
+	var eq_a_row := HBoxContainer.new()
+	eq_a_row.add_theme_constant_override("separation", 6)
+	modal_box.add_child(eq_a_row)
+	if player_ship.augments.is_empty():
+		eq_a_row.add_child(_mk_label("장착된 증강장치 없음", 12, Color("93b9d8")))
+	else:
+		for ai in range(player_ship.augments.size()):
+			var a_idx := ai
+			var aid: String = player_ship.augments[ai]
+			eq_a_row.add_child(_mk_btn("✕ %s" % str(db.augments.get(aid, {}).get("title", aid)), func():
+				player_ship.remove_augment_at(a_idx)
+				_update_hud_labels()
+				_open_test_modal()
+			))
+
+	# Augment Catalog Search
+	var as_le := LineEdit.new()
+	as_le.placeholder_text = "증강장치 검색 (예: preignite, reloader, shield, bypass, scrambler, recovery, nano, casing)..."
+	as_le.text = test_search
+	modal_box.add_child(as_le)
+
+	var a_grid := GridContainer.new()
+	a_grid.columns = 3
+	a_grid.add_theme_constant_override("h_separation", 6)
+	a_grid.add_theme_constant_override("v_separation", 5)
+	modal_box.add_child(a_grid)
+
+	var populate_augs := func(q: String) -> void:
+		for ch in a_grid.get_children():
+			ch.queue_free()
+		var ql := q.strip_edges().to_lower()
+		var aids: Array[String] = []
+		for ak in db.augments.keys():
+			var aid := str(ak)
+			var abp: Dictionary = db.augments[aid]
+			var title := str(abp.get("title", aid))
+			if ql.is_empty() or aid.to_lower().contains(ql) or title.to_lower().contains(ql):
+				aids.append(aid)
+		aids.sort()
+		for aid in aids:
+			var abp: Dictionary = db.augments[aid]
+			var a_id := aid
+			var abtn := _mk_btn("+ %s" % str(abp.get("title", aid)).left(24), func():
+				if player_ship.add_augment_direct(a_id, false):
+					_update_hud_labels()
+					_banner("증강장치 장착: %s" % str(db.augments[a_id].get("title", a_id)))
+					_open_test_modal()
+				else:
+					_banner("증강장치 슬롯(3/3)이 가득 찼습니다. 위에서 기존 장치를 클릭해 제거하세요.")
+			)
+			abtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			a_grid.add_child(abtn)
+
+	as_le.text_changed.connect(func(new_t: String):
+		test_search = new_t
+		populate_augs.call(new_t)
+	)
+	populate_augs.call(test_search)
+
+
+func _build_test_systems_tab() -> void:
+	modal_box.add_child(_mk_label("시스템 무료 설치 · 레벨 편집 (전 시스템 16종)", 14, Color("ffd54f")))
+	var s_grid := GridContainer.new()
+	s_grid.columns = 2
+	s_grid.add_theme_constant_override("h_separation", 10)
+	s_grid.add_theme_constant_override("v_separation", 6)
+	modal_box.add_child(s_grid)
+
+	for sname in FTLShip.SYSTEM_ORDER:
+		var s_id: String = str(sname)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 5)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		s_grid.add_child(row)
+		if player_ship.systems.has(s_id):
+			var sd: Dictionary = player_ship.systems[s_id]
+			var lbl := _mk_label("%s  Lv.%d/%d" % [s_id.to_upper(), int(sd.level), int(sd.max_level)], 13, Color("7eff8b"))
+			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(lbl)
+			row.add_child(_mk_btn("-1", func():
+				player_ship.set_system_level_direct(s_id, maxi(1, int(player_ship.systems[s_id].level) - 1))
+				_rebuild_hud_controls()
+				_open_test_modal()
+			))
+			row.add_child(_mk_btn("+1", func():
+				player_ship.set_system_level_direct(s_id, int(player_ship.systems[s_id].level) + 1)
+				_rebuild_hud_controls()
+				_open_test_modal()
+			))
+			row.add_child(_mk_btn("MAX", func():
+				player_ship.set_system_level_direct(s_id, int(player_ship.systems[s_id].max_level))
+				_rebuild_hud_controls()
+				_open_test_modal()
+			))
+		else:
+			var lbl := _mk_label("%s  (미설치)" % s_id.to_upper(), 13, Color("7e94a8"))
+			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(lbl)
+			row.add_child(_mk_btn("무료 설치", func():
+				if player_ship.install_system(s_id):
+					_rebuild_hud_controls()
+					_banner("시스템 설치 완료: %s" % s_id.to_upper())
+					_open_test_modal()
+				else:
+					_banner("빈 선실이 없어 %s 시스템을 설치할 수 없습니다." % s_id.to_upper())
+			))
+
+	# Crew Editor
+	var roster := _get_friendly_crew()
+	modal_box.add_child(_mk_label("승무원 추가 (8종족 · 현재 %d/8)" % roster.size(), 14, Color("5cd6ff")))
+	var sp_row := HBoxContainer.new()
+	sp_row.add_theme_constant_override("separation", 6)
+	modal_box.add_child(sp_row)
+	for sp_id in ["human", "engi", "mantis", "rock", "energy", "slug", "crystal", "lanius"]:
+		var sp_s: String = sp_id
+		var sp_title := "Zoltan" if sp_s == "energy" else sp_s.capitalize()
+		var sp_btn := _mk_btn("+ %s" % sp_title, func():
+			if _get_friendly_crew().size() < 8 and not player_ship.rooms.is_empty():
+				player_ship.add_crew(sp_s, int(player_ship.rooms[0].id), true)
+				_rebuild_hud_controls()
+				_open_test_modal()
+			else:
+				_banner("최대 승무원(8명)에 도달했습니다.")
+		)
+		sp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sp_row.add_child(sp_btn)
+
+	for m in roster:
+		var cid := int(m.id)
+		var crow := HBoxContainer.new()
+		crow.add_theme_constant_override("separation", 6)
+		modal_box.add_child(crow)
+		var clbl := _mk_label("%s [%s] HP %d/%d · ★%d" % [
+			str(m.name), str(m.species).capitalize(),
+			int(round(float(m.hp))), int(round(float(m.max_hp))),
+			player_ship.get_crew_mastery_stars(m)
+		], 13, Color("e6eef5"))
+		clbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		crow.add_child(clbl)
+		crow.add_child(_mk_btn("전스킬 ★★", func():
+			player_ship.master_crew_skills(cid)
+			_rebuild_hud_controls()
+			_open_test_modal()
+		))
+		if roster.size() > 1:
+			crow.add_child(_mk_btn("제거", func():
+				player_ship.dismiss_crew(cid)
+				_rebuild_hud_controls()
+				_open_test_modal()
+			))

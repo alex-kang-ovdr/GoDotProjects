@@ -818,7 +818,57 @@ func _run() -> void:
 		"Binary FTL 1.6 Wave 7: O2 Lv3(+8.4%/s), PartialRepair(0.08/0.04hack/0.027auto) & Hacked Door Lock",
 		"o2=%.1f rep=%.3f/%.3f/%.4f lock=%s" % [float(r7.oxygen), rep_norm, rep_hack, rep_auto, str(hack_door_locked)])
 
-	# 9. Native scenes/main.tscn boot + Start Run + Profile Modal smoke + Font base64 integrity
+	# 8ab. Test Mode: God Mode (Invincibility) & Direct Item/Drone/Augment/System/Crew Editor APIs
+	var gm_ship := FTLShip.new()
+	gm_ship.init_from_blueprint(st_db, "PLAYER_SHIP_HARD", true, 0)
+	gm_ship.god_mode = true
+	gm_ship.shield_layers = 0
+	gm_ship.systems.engines.power = 0
+	var gm_wpn_r := int(gm_ship.systems.weapons.room)
+	gm_ship.crew.clear()
+	var gm_hero := gm_ship.add_crew("human", gm_wpn_r, true, "Immortal")
+	var gm_raider := gm_ship.add_crew("mantis", gm_wpn_r, false, "Raider")
+	var nuke_bp := {
+		"id": "TEST_NUKE", "type": "MISSILES", "damage": 5, "sysDamage": 3, "persDamage": 4,
+		"ion": 3, "shots": 1, "sp": 5, "fireChance": 10, "breachChance": 10, "stun": 8.0, "stunChance": 10,
+	}
+	gm_ship.apply_projectile_impact(nuke_bp, gm_wpn_r)
+	var gm_hit_immune := (
+		gm_ship.hull == gm_ship.max_hull
+		and int(gm_ship.systems.weapons.damage) == 0
+		and int(gm_ship.systems.weapons.ion_level) == 0
+		and absf(float(gm_hero.hp) - float(gm_hero.max_hp)) < 0.01
+		and float(gm_hero.stun_timer) <= 0.0
+		and int(gm_ship.room_by_id[gm_wpn_r].fires) == 0
+		and int(gm_ship.room_by_id[gm_wpn_r].breach) == 0
+	)
+	gm_ship.room_by_id[gm_wpn_r].oxygen = 0.0
+	gm_ship.room_by_id[gm_wpn_r].fires = 2
+	gm_ship.room_by_id[gm_wpn_r].fire_hp = 100.0
+	gm_ship.step(2.0, null, true)
+	var gm_env_and_melee_ok := (
+		gm_ship.hull == gm_ship.max_hull
+		and absf(float(gm_hero.hp) - float(gm_hero.max_hp)) < 0.01
+		and float(gm_raider.hp) < float(gm_raider.max_hp)
+	)
+	_check(gm_hit_immune and gm_env_and_melee_ok,
+		"Test Mode God Mode: hull/system/ion/fire/breach/suffocation/melee invincibility while damaging enemy boarders",
+		"hit=%s env=%s raider_hp=%.1f" % [str(gm_hit_immune), str(gm_env_and_melee_ok), float(gm_raider.hp)])
+
+	var ed_w_ok := gm_ship.equip_weapon_direct("BEAM_3", true)
+	gm_ship.instant_charge_weapons()
+	var ed_charged_ok := not gm_ship.weapons.is_empty() and float(gm_ship.weapons[-1].charge) >= gm_ship.get_weapon_effective_cooldown(gm_ship.weapons[-1]) - 0.05
+	var ed_d_ok := gm_ship.equip_drone_direct("COMBAT_1", true) and gm_ship.systems.has("drones") and not gm_ship.drones.is_empty()
+	var ed_a_add := gm_ship.add_augment_direct("ENERGY_SHIELD", false) and gm_ship.zoltan_shield == 5
+	var ed_a_rem := gm_ship.remove_augment_at(gm_ship.augments.size() - 1) and gm_ship.zoltan_shield == 0
+	var ed_s_ok := gm_ship.set_system_level_direct("hacking", 3) and gm_ship.systems.has("hacking") and int(gm_ship.systems.hacking.level) == 3
+	var ed_c_ok := gm_ship.master_crew_skills(int(gm_hero.id)) and gm_ship.get_crew_mastery_stars(gm_hero) == 12
+	var ed_w_rem := gm_ship.remove_weapon_at(0, false)
+	_check(ed_w_ok and ed_charged_ok and ed_d_ok and ed_a_add and ed_a_rem and ed_s_ok and ed_c_ok and ed_w_rem,
+		"Test Mode Item Editor API: weapon/drone/augment/system/crew direct editing & instant charge",
+		"w=%s ch=%s d=%s a=%s/%s s=%s c=%s rem=%s" % [str(ed_w_ok), str(ed_charged_ok), str(ed_d_ok), str(ed_a_add), str(ed_a_rem), str(ed_s_ok), str(ed_c_ok), str(ed_w_rem)])
+
+	# 9. Native scenes/main.tscn boot + Start Run + Profile Modal + Test Mode Modal smoke + Font base64 integrity
 	var font_raw := Marshalls.base64_to_raw(FileAccess.get_file_as_string("res://assets/fonts/ftl-ui.txt").strip_edges())
 	_check(font_raw.size() > 10000 and font_raw[0] == 0 and font_raw[1] == 1, "Bundled ftl-ui.txt base64 decodes to valid TTF", "bytes=%d" % font_raw.size())
 	var packed := load("res://scenes/main.tscn") as PackedScene
@@ -835,6 +885,25 @@ func _run() -> void:
 	inst._start_new_run()
 	await process_frame
 	_check(inst.mode == "play" and inst.player_ship != null and inst.hud_root.visible, "Start Run initializes ship & Combat HUD")
+	# Test Mode Run + All 4 Tabs + Preset + Boss Combat Spawn + God Mode Toggle
+	inst._start_test_run()
+	await process_frame
+	var tm_boot_ok: bool = bool(inst.mode == "play" and inst.test_mode and inst.player_ship.god_mode and inst.player_ship.scrap == 9999 and inst.modal_kind == "test")
+	for t_id in ["combat", "weapons", "augments", "systems"]:
+		inst.test_tab = t_id
+		inst._open_test_modal()
+		await process_frame
+	inst._apply_test_preset("firepower")
+	inst._spawn_test_enemy("BOSS_1", 7, true)
+	await process_frame
+	var tm_combat_ok: bool = bool(inst.in_combat and inst.enemy_ship != null and inst.enemy_ship.is_boss and inst.enemy_ship.boss_phase == 1 and inst.modal_kind == "" and inst.player_ship.has_augment("WEAPON_PREIGNITE"))
+	inst._toggle_god_mode()
+	var tm_off: bool = not bool(inst.player_ship.god_mode)
+	inst._toggle_god_mode()
+	var tm_on: bool = bool(inst.player_ship.god_mode)
+	_check(tm_boot_ok and tm_combat_ok and tm_off and tm_on,
+		"Test Mode UI smoke: Start Test Run, 4 Editor Tabs, Firepower Preset, Boss Spawn & God Toggle",
+		"boot=%s combat=%s off=%s on=%s" % [str(tm_boot_ok), str(tm_combat_ok), str(tm_off), str(tm_on)])
 	inst.queue_free()
 	await process_frame
 	pkg.close()

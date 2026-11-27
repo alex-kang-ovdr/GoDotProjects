@@ -79,6 +79,7 @@ var layout: Dictionary = {}
 # Hull & resources
 var hull: int = 30
 var max_hull: int = 30
+var god_mode: bool = false
 var scrap: int = 30
 var fuel: int = 16
 var missiles: int = 8
@@ -1070,6 +1071,11 @@ func install_system(sname: String) -> bool:
 		inherited_power = mini(1, int(systems.medbay.power))
 		systems.erase("medbay")
 		room_by_id[target_room].system = ""
+	elif sname == "medbay" and systems.has("clonebay"):
+		target_room = int(systems.clonebay.room)
+		inherited_power = mini(1, int(systems.clonebay.power))
+		systems.erase("clonebay")
+		room_by_id[target_room].system = ""
 	else:
 		for r in rooms:
 			if str(r.system).is_empty():
@@ -1663,6 +1669,14 @@ func step(delta: float, enemy_ship: FTLShip, in_combat: bool) -> void:
 	if not is_player and in_combat and enemy_ship != null and hull > 0 and enemy_ship.hull > 0:
 		_step_enemy_ai(delta, enemy_ship)
 
+	# 9. Test / God Mode invariant: keep hull & friendly crew alive and full
+	if god_mode:
+		hull = max_hull
+		for c in crew:
+			if bool(c.is_player) == is_player:
+				c.hp = float(c.max_hp)
+				c.stun_timer = 0.0
+
 
 func _apply_hacking_pulse(delta: float, target_ship: FTLShip) -> void:
 	if target_ship == null or hacking_target_room < 0 or not target_ship.room_by_id.has(hacking_target_room):
@@ -1820,14 +1834,15 @@ func _step_crew(delta: float) -> void:
 		var r: Dictionary = room_by_id.get(int(c.room_id), {})
 		# Suffocation & fire damage (0x47c380..0x47c4b0: <5% O2 = 6.4 HP/s, Crystal/O2_MASKS 50%, Medbay 6.4/9.6/19.2 HP/s, NANO_MEDBAY 25% of Medbay rate)
 		if not r.is_empty():
-			if float(r.oxygen) < SUFFOCATION_O2_THRESHOLD and not bool(c.no_o2):
+			var crew_invincible := god_mode and (bool(c.is_player) == is_player)
+			if not crew_invincible and float(r.oxygen) < SUFFOCATION_O2_THRESHOLD and not bool(c.no_o2):
 				var suff_dps := SUFFOCATION_DPS
 				if str(c.species) == "crystal":
 					suff_dps *= 0.5
 				if belongs_to_ship and has_augment("O2_MASKS"):
 					suff_dps *= 0.5
 				c.hp -= suff_dps * delta
-			if int(r.fires) > 0 and not bool(c.fire_immune):
+			if not crew_invincible and int(r.fires) > 0 and not bool(c.fire_immune):
 				c.hp -= 4.5 * float(r.fires) * delta
 			# Medbay healing (Lv1: 6.4, Lv2: 9.6, Lv3: 19.2 HP/s; NANO_MEDBAY heals 25% of active Medbay rate ship-wide!)
 			var med_hacked := hacked_active and systems.has("medbay") and hacked_room == int(systems.medbay.room)
@@ -1887,10 +1902,12 @@ func _step_crew(delta: float) -> void:
 			c.state = "fight"
 			var c_tier := get_crew_skill_tier(c, "combat")
 			var dps := 6.5 * float(c.combat_mult) * float(COMBAT_MASTERY_MULT[c_tier]) * float(c.get("mind_combat_mult", 1.0))
-			var prev_hp := float(hostile.hp)
-			hostile.hp -= dps * delta
-			if prev_hp > 0.0 and float(hostile.hp) <= 0.0:
-				c.skills.combat = int(c.skills.combat) + 1
+			var hostile_invincible := god_mode and (bool(hostile.is_player) == is_player)
+			if not hostile_invincible:
+				var prev_hp := float(hostile.hp)
+				hostile.hp -= dps * delta
+				if prev_hp > 0.0 and float(hostile.hp) <= 0.0:
+					c.skills.combat = int(c.skills.combat) + 1
 			continue
 
 		if not r.is_empty() and not belongs_to_ship:
@@ -1902,12 +1919,15 @@ func _step_crew(delta: float) -> void:
 				r.sabotage_progress = float(r.get("sabotage_progress", 0.0)) + 0.16 * float(c.combat_mult) * float(COMBAT_MASTERY_MULT[c_tier]) * float(c.get("mind_combat_mult", 1.0)) * delta
 				if float(r.sabotage_progress) >= 1.0:
 					r.sabotage_progress = 0.0
-					apply_system_damage(sname, 1)
-					if int(systems[sname].damage) >= int(systems[sname].level):
-						hull = maxi(0, hull - 1)
-						pending_popups.append({"ship": self, "pos_local": get_room_center_local(int(r.id)), "text": "SYS DESTROYED -1!", "color": Color("ff5c5c")})
+					if god_mode:
+						pending_popups.append({"ship": self, "pos_local": get_room_center_local(int(r.id)), "text": "불사신 방어!", "color": Color("ffd54f")})
 					else:
-						pending_popups.append({"ship": self, "pos_local": get_room_center_local(int(r.id)), "text": "SABOTAGE!", "color": Color("ff8c42")})
+						apply_system_damage(sname, 1)
+						if int(systems[sname].damage) >= int(systems[sname].level):
+							hull = maxi(0, hull - 1)
+							pending_popups.append({"ship": self, "pos_local": get_room_center_local(int(r.id)), "text": "SYS DESTROYED -1!", "color": Color("ff5c5c")})
+						else:
+							pending_popups.append({"ship": self, "pos_local": get_room_center_local(int(r.id)), "text": "SABOTAGE!", "color": Color("ff8c42")})
 					pending_sfx.append("hitHull2")
 				continue
 			c.state = "idle"
@@ -2536,8 +2556,12 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 		if is_hull_wpn and room_by_id.has(target_room_id) and str(room_by_id[target_room_id].system).is_empty():
 			dmg *= 2
 			pending_popups.append({"ship": self, "pos_local": room_center + Vector2(0, -16), "text": "2x HULL!", "color": Color("ffd54f")})
-		hull = maxi(0, hull - dmg)
-		pending_popups.append({"ship": self, "pos_local": room_center, "text": "-%d" % dmg, "color": Color("ff5c5c")})
+		if god_mode:
+			hull = max_hull
+			pending_popups.append({"ship": self, "pos_local": room_center, "text": "불사신 (0)", "color": Color("ffd54f")})
+		else:
+			hull = maxi(0, hull - dmg)
+			pending_popups.append({"ship": self, "pos_local": room_center, "text": "-%d" % dmg, "color": Color("ff5c5c")})
 		pending_explosions.append({"ship": self, "pos_local": room_center, "big": dmg >= 2})
 		# Authentic FTL 1.6 Crystal Vengeance (CRYSTAL_SHARDS @ 0x4a5e10): 10% chance per stack on hull hit to fire 1-dmg shard (sp=1)
 		var shard_cnt := count_augment("CRYSTAL_SHARDS")
@@ -2588,6 +2612,8 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 			if crew_hit > 0.0:
 				for c in crew:
 					if int(c.room_id) == target_room_id:
+						if god_mode and bool(c.is_player) == is_player:
+							continue
 						c.hp -= crew_hit
 		# Authentic FTL 1.6 Stun (<stun> @ 0x608019 & stunChance) applies even on 0-damage weapons (Stun Bomb / Ion Stunner)!
 		var explicit_stun := float(weapon_bp.get("stun", 0.0))
@@ -2598,6 +2624,8 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 			if roll_ok:
 				for c in crew:
 					if int(c.room_id) == target_room_id and float(c.hp) > 0.0:
+						if god_mode and bool(c.is_player) == is_player:
+							continue
 						c.stun_timer = maxf(float(c.stun_timer), stun_dur)
 				if explicit_stun > 0.0:
 					pending_popups.append({"ship": self, "pos_local": room_center + Vector2(0, -14), "text": "STUN %.0fs!" % stun_dur, "color": Color("ffd54f")})
@@ -2606,14 +2634,15 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 			r.lockdown_timer = maxf(float(r.get("lockdown_timer", 0.0)), 12.0)
 			pending_popups.append({"ship": self, "pos_local": room_center + Vector2(0, -16), "text": "LOCKDOWN!", "color": Color("7ee8ff")})
 		# Fire & Breach chances (FTL scale 0..10 = 0%..100%)
-		var fchance := int(weapon_bp.get("fireChance", 0)) * 10
-		if fchance > 0 and randi() % 100 < fchance and float(r.oxygen) > 10.0 and int(r.breach) == 0:
-			r.fires = mini(int(r.w) * int(r.h), int(r.fires) + 1)
-			r.fire_hp = 100.0
-		var bchance := int(weapon_bp.get("breachChance", 0)) * 10
-		if bchance > 0 and randi() % 100 < bchance:
-			r.breach = 1
-			r.breach_hp = 100.0
+		if not god_mode:
+			var fchance := int(weapon_bp.get("fireChance", 0)) * 10
+			if fchance > 0 and randi() % 100 < fchance and float(r.oxygen) > 10.0 and int(r.breach) == 0:
+				r.fires = mini(int(r.w) * int(r.h), int(r.fires) + 1)
+				r.fire_hp = 100.0
+			var bchance := int(weapon_bp.get("breachChance", 0)) * 10
+			if bchance > 0 and randi() % 100 < bchance:
+				r.breach = 1
+				r.breach_hp = 100.0
 
 	var hsnds: Array = weapon_bp.get("hitShipSounds", [])
 	if not hsnds.is_empty():
@@ -2625,6 +2654,10 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 
 func apply_system_damage(sname: String, amount: int) -> void:
 	if not systems.has(sname) or amount <= 0:
+		return
+	if god_mode:
+		var gr_id := int(systems[sname].room)
+		pending_popups.append({"ship": self, "pos_local": get_room_center_local(gr_id), "text": "불사신 방어", "color": Color("ffd54f")})
 		return
 	# Authentic FTL 1.6 Titanium System Casing (SYSTEM_CASING @ 0x4a642f): 15% chance per stack to negate system damage!
 	var casing_cnt := count_augment("SYSTEM_CASING")
@@ -2642,6 +2675,10 @@ func apply_system_damage(sname: String, amount: int) -> void:
 
 func apply_ion_damage(sname: String, amount: int) -> void:
 	if not systems.has(sname) or amount <= 0:
+		return
+	if god_mode:
+		var gi_id := int(systems[sname].room)
+		pending_popups.append({"ship": self, "pos_local": get_room_center_local(gi_id), "text": "불사신 이온면역", "color": Color("ffd54f")})
 		return
 	# Authentic FTL 1.6 Reverse Ion Field (ION_ARMOR): 50% resist per stack!
 	var resist_cnt := count_augment("ION_ARMOR")
@@ -2668,6 +2705,187 @@ func has_living_crew() -> bool:
 	if not clone_queue.is_empty() and systems.has("clonebay") and (get_effective_system_power("clonebay") > 0 or has_augment("BACKUP_DNA")):
 		return true
 	return false
+
+
+# ==================== TEST MODE & SANDBOX ITEM EDITOR API ====================
+func god_full_restore() -> void:
+	hull = max_hull
+	for sname in systems.keys():
+		var s: Dictionary = systems[sname]
+		s.damage = 0
+		s.ion_level = 0
+		s.ion_timer = 0.0
+	for r in rooms:
+		r.oxygen = 100.0
+		r.fires = 0
+		r.fire_hp = 0.0
+		r.breach = 0
+		r.breach_hp = 0.0
+		r.repair_progress = 0.0
+		r.sabotage_progress = 0.0
+		r.lockdown_timer = 0.0
+	for c in crew:
+		if bool(c.is_player) == is_player:
+			c.hp = float(c.max_hp)
+			c.stun_timer = 0.0
+			c.mind_timer = 0.0
+			c.lockdown_cooldown = 0.0
+	shield_max_layers = get_effective_system_power("shields") / 2
+	shield_layers = shield_max_layers
+	shield_charge = 0.0
+	if zoltan_shield_max > 0:
+		zoltan_shield = zoltan_shield_max
+	cloak_cooldown = 0.0
+	teleporter_cooldown = 0.0
+	hacking_cooldown = 0.0
+	mind_cooldown = 0.0
+	battery_cooldown = 0.0
+	ftl_charge = 1.0
+	pending_sfx.append("upgradeSystem")
+
+
+func instant_charge_weapons() -> void:
+	for w in weapons:
+		if bool(w.powered):
+			var max_ch := maxi(1, int(w.bp.get("chargeLevels", 1)))
+			if max_ch > 1:
+				w.charge_level = max_ch
+				w.charge = 0.0
+			else:
+				w.charge = get_weapon_effective_cooldown(w)
+	if systems.has("artillery") and get_effective_system_power("artillery") > 0:
+		artillery_charge = artillery_cooldown
+	ftl_charge = 1.0
+
+
+func reindex_weapon_mounts() -> void:
+	for i in range(weapons.size()):
+		weapons[i].mount_idx = i
+
+
+func equip_weapon_direct(weapon_id: String, replace_last_if_full: bool = false) -> bool:
+	if not db.weapons.has(weapon_id):
+		return false
+	if weapons.size() >= weapon_slots and replace_last_if_full and not weapons.is_empty():
+		weapons.pop_back()
+	var added := add_weapon(weapon_id)
+	if not added:
+		return false
+	reindex_weapon_mounts()
+	# Auto-power newly equipped weapon if it landed in active weapon slots
+	if not weapons.is_empty() and str(weapons[-1].id) == weapon_id and not bool(weapons[-1].powered):
+		var new_idx := weapons.size() - 1
+		var need := get_powered_weapon_cost() + int(weapons[new_idx].bp.get("power", 1))
+		if systems.has("weapons"):
+			if int(systems.weapons.level) < need:
+				systems.weapons.level = mini(int(systems.weapons.max_level), need)
+			if reactor_max < get_used_reactor_power() + (need - int(systems.weapons.power)):
+				reactor_max = mini(25, maxi(reactor_max, get_used_reactor_power() + maxi(0, need - int(systems.weapons.power))))
+		toggle_weapon_power(new_idx)
+	return true
+
+
+func remove_weapon_at(idx: int, from_cargo: bool = false) -> bool:
+	if from_cargo:
+		if idx < 0 or idx >= cargo_weapons.size():
+			return false
+		cargo_weapons.remove_at(idx)
+		return true
+	if idx < 0 or idx >= weapons.size():
+		return false
+	weapons.remove_at(idx)
+	reindex_weapon_mounts()
+	return true
+
+
+func equip_drone_direct(drone_id: String, replace_last_if_full: bool = false) -> bool:
+	if not db.drones.has(drone_id):
+		return false
+	if not systems.has("drones"):
+		install_system("drones")
+	drone_slots = maxi(2, drone_slots)
+	if drones.size() >= drone_slots and replace_last_if_full and not drones.is_empty():
+		drones.pop_back()
+	return add_drone(drone_id)
+
+
+func remove_drone_at(idx: int, from_cargo: bool = false) -> bool:
+	if from_cargo:
+		if idx < 0 or idx >= cargo_drones.size():
+			return false
+		cargo_drones.remove_at(idx)
+		return true
+	if idx < 0 or idx >= drones.size():
+		return false
+	drones.remove_at(idx)
+	return true
+
+
+func add_augment_direct(aug_id: String, allow_overflow: bool = false) -> bool:
+	if not db.augments.has(aug_id):
+		return false
+	if not allow_overflow and augments.size() >= 3:
+		return false
+	augments.append(aug_id)
+	if aug_id == "ENERGY_SHIELD":
+		zoltan_shield_max = maxi(5, zoltan_shield_max)
+		zoltan_shield = zoltan_shield_max
+	pending_sfx.append("upgradeSystem")
+	return true
+
+
+func remove_augment_at(idx: int) -> bool:
+	if idx < 0 or idx >= augments.size():
+		return false
+	var removed := augments[idx]
+	augments.remove_at(idx)
+	if removed == "ENERGY_SHIELD" and not has_augment("ENERGY_SHIELD") and blueprint_id != "BOSS_3":
+		zoltan_shield_max = 0
+		zoltan_shield = 0
+	return true
+
+
+func set_system_level_direct(sname: String, target_level: int) -> bool:
+	if not (sname in SYSTEM_ORDER):
+		return false
+	if not systems.has(sname):
+		if target_level <= 0:
+			return false
+		if not install_system(sname):
+			return false
+	var s: Dictionary = systems[sname]
+	var max_l := maxi(1, int(s.max_level))
+	s.level = clampi(target_level, 1, max_l)
+	s.damage = 0
+	s.ion_level = 0
+	s.ion_timer = 0.0
+	if not (sname in SUBSYSTEMS):
+		var usable := get_system_usable_max(sname)
+		if int(s.power) > usable:
+			s.power = usable
+	_enforce_weapon_drone_power()
+	if sname == "shields":
+		shield_max_layers = get_effective_system_power("shields") / 2
+		shield_layers = mini(shield_layers, shield_max_layers)
+	pending_sfx.append("upgradeSystem")
+	return true
+
+
+func master_crew_skills(crew_id: int) -> bool:
+	var c := _get_crew_by_id(crew_id)
+	if c.is_empty():
+		return false
+	c.hp = float(c.max_hp)
+	c.stun_timer = 0.0
+	c.skills = {
+		"pilot": 30,
+		"engines": 30,
+		"shields": 110,
+		"weapons": 130,
+		"repair": 36,
+		"combat": 16,
+	}
+	return true
 
 
 func serialize_state() -> Dictionary:
@@ -2702,6 +2920,7 @@ func serialize_state() -> Dictionary:
 		"ship_name": ship_name,
 		"hull": hull,
 		"max_hull": max_hull,
+		"god_mode": god_mode,
 		"scrap": scrap,
 		"fuel": fuel,
 		"missiles": missiles,
@@ -2721,6 +2940,7 @@ func serialize_state() -> Dictionary:
 func deserialize_state(data: Dictionary) -> void:
 	ship_name = str(data.get("ship_name", ship_name))
 	hull = clampi(int(data.get("hull", hull)), 1, max_hull)
+	god_mode = bool(data.get("god_mode", false))
 	scrap = int(data.get("scrap", scrap))
 	fuel = int(data.get("fuel", fuel))
 	missiles = int(data.get("missiles", missiles))
