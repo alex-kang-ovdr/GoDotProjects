@@ -12,7 +12,7 @@ const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
 const CONDUCTORS := ["conduit", "solar", "battery"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -48,6 +48,10 @@ const BUILDING_TEX_MAP := {
 	"Heater": "things/building/misc/tempcontrol/heater.png",
 	"HorseshoesPin": "things/building/joy/horseshoespin.png",
 	"OrbitalTradeBeacon": "things/building/misc/orbitaltradebeacon.png",
+	"Turret_MiniTurret": "things/building/security/turretmini_base.png",
+	"TrapSpike": "things/building/security/trapspikearmed.png",
+	"TorchLamp": "things/building/misc/torchlamp.png",
+	"Campfire": "things/building/misc/campfire.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -59,6 +63,8 @@ const ITEM_TEX_MAP := {
 	"MealSurvivalPack": "things/item/meal/survivalpack/survivalpack_b.png",
 	"RawRice": "things/item/resource/plantfoodraw/rice.png",
 	"RawBerries": "things/item/resource/plantfoodraw/rice.png",
+	"Meat_Big": "things/item/resource/meatfoodraw/meat_big/meat_big_b.png",
+	"Leather_Plain": "things/item/resource/leather/leather_b.png",
 	"MedicineIndustrial": "things/item/resource/medicine/medicineindustrial/medicineindustrial_b.png",
 	"MedicineHerbal": "things/item/resource/medicine/medicineherbal/medicineherbal_b.png",
 	"Gun_BoltActionRifle": "things/item/equipment/weaponranged/boltactionrifle.png",
@@ -66,6 +72,15 @@ const ITEM_TEX_MAP := {
 	"Gun_Autopistol": "things/item/equipment/weaponranged/autopistol.png",
 	"MeleeWeapon_Club": "things/item/equipment/weaponmelee/club.png",
 	"Apparel_FlakVest": "things/pawn/humanlike/apparel/flakvest/flakvest.png",
+}
+const ANIMAL_SCALE := {
+	"Muffalo": 1.30,
+	"Boomalope": 1.18,
+	"Deer": 1.06,
+	"Wolf_Timber": 0.98,
+	"LabradorRetriever": 0.86,
+	"Turkey": 0.78,
+	"Hare": 0.64,
 }
 const WALL_LINK_DEFS := ["Wall", "Door", "Autodoor", "Cooler", "Vent", "Granite", "MineableSteel", "MineableComponentsIndustrial"]
 const ROCK_LINK_DEFS := ["Granite", "MineableSteel", "MineableComponentsIndustrial", "Wall"]
@@ -82,6 +97,7 @@ var grid_visible: bool = false:
 
 var _state: Dictionary = {}
 var _selected: Dictionary = {}
+var _selected_animal: String = ""
 var _tool := "select"
 var _center := Vector2(23.5, 15.6)
 var _zoom := 1.0
@@ -128,10 +144,15 @@ func set_selected(ids: Array) -> void:
 	queue_redraw()
 
 
+func set_selected_animal(aid: String) -> void:
+	_selected_animal = aid
+	queue_redraw()
+
+
 func center_colony() -> void:
 	if _is_rworld():
-		_center = Vector2(15.6, 12.2)
-		_zoom = 0.96
+		_center = Vector2(15.8, 12.6)
+		_zoom = 0.94
 	else:
 		_center = Vector2(23.5, 15.6)
 		_zoom = 1.0
@@ -161,6 +182,10 @@ func _sprite_for_def(def_name: String, stuff: String = "", rot: int = 0) -> Text
 		var c_tex := _load_rw_tex("things/building/misc/tempcontrol/cooler_east.png")
 		if c_tex != null:
 			return c_tex
+	if def_name == "Bed" and (rot % 2 == 1):
+		var bd_tex := _load_rw_tex("things/building/furniture/bed/bed_east.png")
+		if bd_tex != null:
+			return bd_tex
 	if BUILDING_TEX_MAP.has(def_name):
 		var b_tex := _load_rw_tex(BUILDING_TEX_MAP[def_name])
 		if b_tex != null:
@@ -317,6 +342,13 @@ func _draw() -> void:
 			var cell := Vector2i(x, y)
 			_draw_ground(cell, tiles[y * dims.x + x], tiles, dims)
 
+	# Pass 1b: R_world Blood & Dirt Filth splatters
+	if _is_rworld():
+		for fl in _state.get("filth", []):
+			var fc := Vector2i(int(fl.get("x", 0)), int(fl.get("y", 0)))
+			if region.has_point(fc):
+				_draw_rworld_filth(fc, fl)
+
 	# Pass 2: Buildings, Plants, Crops, Designations, Fire
 	for y in range(region.position.y, region.end.y):
 		for x in range(region.position.x, region.end.x):
@@ -345,16 +377,21 @@ func _draw() -> void:
 		else:
 			_draw_resource(Vector2(cell) + Vector2(0.52, 0.56), str(item.get("type", "")), 0.26)
 
-	# Pass 5: Pawns (Colonists, Raiders, and Visiting Trader) sorted by Y
+	# Pass 5: Y-Sorted Actors (Colonists, Raiders, Animals, Visiting Trader + Pack Muffalo)
 	var actors: Array = []
 	for c in _state.get("colonists", []):
 		actors.append({"data": c, "kind": "colonist"})
 	for r in _state.get("raiders", []):
 		actors.append({"data": r, "kind": "raider"})
 	if _is_rworld():
+		for a in _state.get("animals", []):
+			actors.append({"data": a, "kind": "animal"})
 		var visitor: Variant = _state.get("trade", {}).get("visitor")
 		if visitor is Dictionary and visitor.has("x") and visitor.has("y"):
 			actors.append({"data": visitor, "kind": "trader"})
+			var pm: Variant = visitor.get("packMuffalo")
+			if pm is Dictionary:
+				actors.append({"data": {"x": float(pm.get("x", 0.0)), "y": float(pm.get("y", 0.0)), "species": "Muffalo", "sprite": "muffalo/muffalopack", "facing": "west", "name": "짐꾼 머팔로", "tamed": true, "pack": true}, "kind": "animal"})
 	actors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["data"].get("y", 0.0)) < float(b["data"].get("y", 0.0)))
 
 	for entry in actors:
@@ -364,7 +401,10 @@ func _draw() -> void:
 		if not region.has_point(Vector2i(location.floor())):
 			continue
 		if _is_rworld():
-			_draw_rworld_pawn(actor, location, kind)
+			if kind == "animal":
+				_draw_rworld_animal(actor, location)
+			else:
+				_draw_rworld_pawn(actor, location, kind)
 		else:
 			_draw_pawn(actor, location, kind == "raider")
 
@@ -374,6 +414,11 @@ func _draw() -> void:
 
 	_draw_target()
 	draw_set_transform(Vector2.ZERO)
+
+	# Pass 7: Screen-space Rain Weather Overlay in R_world mode
+	if _is_rworld() and _state.get("weather") == "rain":
+		_draw_rworld_rain()
+
 	if Rect2i(Vector2i.ZERO, dims).has_point(_hover):
 		_draw_coordinate(_hover, tiles[_hover.y * dims.x + _hover.x])
 
@@ -386,6 +431,32 @@ func _noise(x: int, y: int, channel: int = 0) -> float:
 
 func _water_at(cell: Vector2i, tiles: Array, dims: Vector2i) -> bool:
 	return Rect2i(Vector2i.ZERO, dims).has_point(cell) and tiles[cell.y * dims.x + cell.x].get("terrain") == "water"
+
+
+func _draw_rworld_filth(cell: Vector2i, fl: Dictionary) -> void:
+	var variants: Array[String] = ["things/filth/spatter/spattera.png", "things/filth/spatter/spatterb.png", "things/filth/spatter/spatterc.png"]
+	var v_idx := int(fl.get("variant", 0)) % variants.size()
+	var tex := _load_rw_tex(variants[v_idx])
+	var pos := Vector2(cell)
+	var is_blood := str(fl.get("kind", "blood")) == "blood"
+	var alpha := clampf(0.45 + float(fl.get("count", 1)) * 0.12, 0.45, 0.85)
+	var tint := Color(0.56, 0.06, 0.06, alpha) if is_blood else Color(0.42, 0.36, 0.28, alpha * 0.7)
+	if tex != null:
+		draw_texture_rect(tex, Rect2(pos + Vector2(0.08, 0.08), Vector2(0.84, 0.84)), false, tint)
+	else:
+		draw_circle(pos + Vector2(0.5, 0.5), 0.24, tint)
+
+
+func _draw_rworld_rain() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.07, 0.14, 0.22, 0.13))
+	var streak_col := Color(0.72, 0.84, 0.94, 0.34)
+	var count := 95
+	var phase := fposmod(_clock * 540.0, size.y + 80.0)
+	for i in range(count):
+		var rx := fposmod(float(i * 157 + 43) * 1.37 - phase * 0.28, size.x + 120.0) - 40.0
+		var ry := fposmod(float(i * 97 + 19) * 3.11 + phase, size.y + 80.0) - 40.0
+		var length := 18.0 + float(i % 3) * 7.0
+		draw_line(Vector2(rx, ry), Vector2(rx - length * 0.28, ry + length), streak_col, 1.35, true)
 
 
 func _draw_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: Vector2i) -> void:
@@ -446,7 +517,8 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 	var pos := Vector2(cell)
 	var t_def := str(tile.get("terrainDef", "Soil"))
 	var sky_glow := float(_state.get("skyGlow", 0.85))
-	var ambient := 0.98 if bool(tile.get("roofed", false)) else lerpf(0.70, 1.0, sky_glow)
+	var rain_dim := 0.90 if _state.get("weather") == "rain" else 1.0
+	var ambient := 0.98 if bool(tile.get("roofed", false)) else lerpf(0.70, 1.0, sky_glow) * rain_dim
 
 	if t_def == "WaterShallow" or tile.get("terrain") == "water":
 		var w_col := Color("#366770").lerp(Color("#2a545d"), noise * 0.35)
@@ -634,7 +706,7 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 	var stuff := str(building.get("stuff", ""))
 	var rot := int(building.get("rotation", 0))
 
-	# 1. Linked 4x4 atlas buildings (Wall, Granite, MineableSteel, PowerConduit, Sandbags)
+	# 1. Linked 4x4 atlas buildings
 	if LINKED_ATLAS_MAP.has(def_name):
 		var atlas := _sprite_for_def(def_name, stuff, rot)
 		if atlas != null:
@@ -669,7 +741,27 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			_draw_building_hp(pos, building)
 			return
 
-	# 2. Regular & multi-directional extracted building sprites
+	# 2. Special RimWorld Turret_MiniTurret (base + rotating gun barrel pointing East at angle 0!)
+	if def_name == "Turret_MiniTurret":
+		var base_tex := _load_rw_tex("things/building/security/turretmini_base.png")
+		var top_tex := _load_rw_tex("things/building/security/turretmini_top.png")
+		draw_circle(pos + Vector2(0.50, 0.54), 0.42, Color(0.08, 0.10, 0.08, 0.34), true, -1.0, true)
+		if base_tex != null:
+			draw_texture_rect(base_tex, Rect2(pos + Vector2(-0.42, -0.42), Vector2(1.84, 1.84)), false, Color("#cfd6cf"))
+		if top_tex != null:
+			var aim := float(building.get("aimAngle", 0.0))
+			var world_scale := _scale()
+			var origin := size * 0.5 - _center * world_scale
+			var center_px := origin + (pos + Vector2(0.50, 0.48)) * world_scale
+			draw_set_transform(center_px, aim, Vector2.ONE * world_scale)
+			draw_texture_rect(top_tex, Rect2(Vector2(-0.96, -0.96), Vector2(1.92, 1.92)), false)
+			draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+		var led := Color("#6de698") if bool(building.get("powered", false)) else Color("#e06855")
+		draw_circle(pos + Vector2(0.80, 0.82), 0.085, led, true, -1.0, true)
+		_draw_building_hp(pos, building)
+		return
+
+	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
 		var draw_rect_box := Rect2(pos + Vector2(0.02, 0.02), Vector2(0.96, 0.96))
@@ -690,6 +782,14 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 				tint = Color("#cfd4d0")
 			"Cooler":
 				tint = Color("#c8d0ce")
+			"TrapSpike":
+				draw_rect_box = Rect2(pos + Vector2(0.08, 0.08), Vector2(0.84, 0.84))
+				tint = Color("#b4bcb8") if stuff == "Steel" else Color("#c2a274")
+			"TorchLamp", "Campfire":
+				var pulse := 0.88 + sin(_clock * 7.5 + pos.x * 1.7 + pos.y) * 0.12
+				draw_circle(pos + Vector2(0.5, 0.5), 1.45 * pulse, Color(1.0, 0.72, 0.32, 0.11), true, -1.0, true)
+				draw_circle(pos + Vector2(0.5, 0.5), 0.58 * pulse, Color(1.0, 0.80, 0.42, 0.20), true, -1.0, true)
+				draw_rect_box = Rect2(pos + Vector2(0.10, 0.06), Vector2(0.80, 0.88))
 			"SolarGenerator":
 				draw_rect(Rect2(pos + Vector2(0.04, 0.10), Vector2(0.96, 0.92)), Color(0.08, 0.10, 0.08, 0.28))
 				draw_rect_box = Rect2(pos + Vector2(-0.03, -0.03), Vector2(1.06, 1.06))
@@ -697,7 +797,6 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 				draw_rect(Rect2(pos + Vector2(0.08, 0.12), Vector2(0.88, 0.86)), Color(0.08, 0.10, 0.08, 0.25))
 		draw_texture_rect(sprite, draw_rect_box, false, tint)
 
-		# Live building state overlays (medical bed cross, battery charge, heater/cooler status)
 		if def_name == "Bed" and bool(building.get("medical", false)):
 			draw_circle(pos + Vector2(0.5, 0.58), 0.18, Color("#c94c4c"))
 			_cross(pos + Vector2(0.5, 0.58), 0.11, IVORY)
@@ -737,6 +836,68 @@ func _draw_rworld_item(cell: Vector2i, item: Dictionary, slot: int) -> void:
 		_draw_world_text(center + Vector2(0.16, 0.30), str(cnt), Color("#f6eed6"), 15)
 
 
+func _draw_tex_flipped(tex: Texture2D, rect: Rect2, flip_x: bool, tint: Color = Color.WHITE) -> void:
+	if tex == null:
+		return
+	if flip_x:
+		var world_scale := _scale()
+		var origin := size * 0.5 - _center * world_scale
+		var center_world := rect.position + rect.size * 0.5
+		var center_px := origin + center_world * world_scale
+		draw_set_transform(center_px, 0.0, Vector2(-world_scale, world_scale))
+		draw_texture_rect(tex, Rect2(-rect.size * 0.5, rect.size), false, tint)
+		draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+	else:
+		draw_texture_rect(tex, rect, false, tint)
+
+
+func _draw_rworld_animal(animal: Dictionary, pos: Vector2) -> void:
+	var sp := str(animal.get("species", "Deer"))
+	var spr_base := str(animal.get("sprite", "deer/deermale"))
+	var facing := str(animal.get("facing", "south"))
+	var flip_x := (facing == "west")
+	var dir_suf := "east" if (facing == "east" or facing == "west") else facing
+	var tex := _load_rw_tex("things/pawn/animal/%s_%s.png" % [spr_base, dir_suf])
+	if tex == null:
+		tex = _load_rw_tex("things/pawn/animal/%s_south.png" % spr_base)
+	var sz := float(ANIMAL_SCALE.get(sp, 0.95))
+	draw_circle(pos + Vector2(0.02, 0.20), 0.30 * sz, Color(0.08, 0.12, 0.08, 0.38), true, -1.0, true)
+	if bool(animal.get("manhunter", false)):
+		draw_arc(pos + Vector2(0.0, 0.08), 0.44 * sz, 0.0, TAU, 24, Color(0.95, 0.32, 0.26, 0.85), 0.045, true)
+	if tex != null:
+		var r := Rect2(pos - Vector2(sz * 0.5, sz * 0.56), Vector2(sz, sz))
+		_draw_tex_flipped(tex, r, flip_x, Color.WHITE)
+	else:
+		draw_circle(pos, 0.28, Color("#c6a87a"))
+
+	if _selected_animal == str(animal.get("id", "")) and not _selected_animal.is_empty():
+		_corners(pos - Vector2.ONE * (0.48 * sz), Vector2.ONE * (0.96 * sz), AMBER)
+
+	# Hunt / Tame designation badges
+	if bool(animal.get("designatedHunt", false)):
+		var b := pos + Vector2(0.32, -0.34)
+		draw_circle(b, 0.17, Color("#4a2620"), true, -1.0, true)
+		draw_arc(b, 0.14, 0.0, TAU, 16, Color("#f28b73"), 0.032, true)
+		_cross(b, 0.10, Color("#f28b73"))
+	elif bool(animal.get("designatedTame", false)):
+		var b := pos + Vector2(0.32, -0.34)
+		draw_circle(b, 0.17, Color("#1d3e31"), true, -1.0, true)
+		draw_arc(b, 0.14, 0.0, TAU, 16, Color("#7ee0a8"), 0.032, true)
+		draw_circle(b, 0.06, Color("#7ee0a8"), true, -1.0, true)
+
+	# Health bar if injured
+	var hp := float(animal.get("hp", 50.0))
+	var max_hp := float(animal.get("maxHp", 50.0))
+	if hp < max_hp - 0.5:
+		_bar(pos + Vector2(-0.26, -0.52), 0.52, hp / maxf(1.0, max_hp), Color("#e57d65"))
+
+	# Name pill for tamed pets, pack muffalo, or selected/manhunter animals
+	if bool(animal.get("tamed", false)) or bool(animal.get("manhunter", false)) or _selected_animal == str(animal.get("id", "")):
+		var bg := Color(0.34, 0.10, 0.10, 0.84) if bool(animal.get("manhunter", false)) else Color(0.08, 0.24, 0.22, 0.82)
+		var fg := Color("#ffb4a4") if bool(animal.get("manhunter", false)) else Color("#98ebd2")
+		_draw_name_pill(pos + Vector2(0.0, 0.44), str(animal.get("name", sp)), bg, fg)
+
+
 func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	if actor.get("carriedBy") != null:
 		return
@@ -745,6 +906,10 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	var selected := _selected.has(actor.get("id"))
 	var dead := bool(actor.get("dead", false))
 	var downed := bool(actor.get("downed", false))
+	var facing := str(actor.get("facing", "south"))
+	var flip_x := (facing == "west")
+	var dir_suf := "east" if (facing == "east" or facing == "west") else facing
+
 	var app: Dictionary = actor.get("appearance", {})
 	var gender := str(app.get("gender", "male"))
 	var body_type := str(app.get("body_type", "male"))
@@ -755,43 +920,39 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	var app_col := Color.from_string(str(app.get("apparel_color", "#b8463c" if hostile else ("#5b8c6b" if is_trader else "#7d8d6a"))), AMBER)
 	var app_type := str(app.get("apparel_type", "duster" if (hostile or is_trader) else "flakvest"))
 
-	# Shadow
 	draw_circle(pos + Vector2(0.02, 0.18), 0.33, Color(0.09, 0.12, 0.08, 0.45), true, -1.0, true)
 
-	var body_tex := _load_rw_tex("things/pawn/humanlike/bodies/naked_%s_south.png" % body_type)
+	var body_tex := _load_rw_tex("things/pawn/humanlike/bodies/naked_%s_%s.png" % [body_type, dir_suf])
 	if body_tex == null:
 		body_tex = _load_rw_tex("things/pawn/humanlike/bodies/naked_male_south.png")
-	var app_tex := _load_rw_tex("things/pawn/humanlike/apparel/%s/%s_%s_south.png" % [app_type, app_type, body_type])
+	var app_tex := _load_rw_tex("things/pawn/humanlike/apparel/%s/%s_%s_%s.png" % [app_type, app_type, body_type, dir_suf])
 	if app_tex == null:
-		app_tex = _load_rw_tex("things/pawn/humanlike/apparel/flakvest/flakvest_male_south.png")
-	var head_tex := _load_rw_tex("things/pawn/humanlike/heads/%s/%s_south.png" % [gender, head_type])
+		app_tex = _load_rw_tex("things/pawn/humanlike/apparel/flakvest/flakvest_male_%s.png" % dir_suf)
+	var head_tex := _load_rw_tex("things/pawn/humanlike/heads/%s/%s_%s.png" % [gender, head_type, dir_suf])
 	if head_tex == null:
-		head_tex = _load_rw_tex("things/pawn/humanlike/heads/male/male_average_normal_south.png")
-	var hair_tex := _load_rw_tex("things/pawn/humanlike/hairs/%s_south.png" % hair_style)
+		head_tex = _load_rw_tex("things/pawn/humanlike/heads/male/male_average_normal_%s.png" % dir_suf)
+	var hair_tex := _load_rw_tex("things/pawn/humanlike/hairs/%s_%s.png" % [hair_style, dir_suf])
 	if hair_tex == null:
-		hair_tex = _load_rw_tex("things/pawn/humanlike/hairs/bob_south.png")
+		hair_tex = _load_rw_tex("things/pawn/humanlike/hairs/bob_%s.png" % dir_suf)
 
 	var body_rect := Rect2(pos + Vector2(-0.56, -0.52), Vector2(1.12, 1.12))
 	var head_rect := Rect2(pos + Vector2(-0.48, -0.74), Vector2(0.96, 0.96))
 	var hair_rect := Rect2(pos + Vector2(-0.48, -0.76), Vector2(0.96, 0.96))
 
 	var fade := 0.55 if (dead or downed) else 1.0
-	if body_tex != null:
-		draw_texture_rect(body_tex, body_rect, false, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
-	if app_tex != null:
-		draw_texture_rect(app_tex, body_rect, false, Color(app_col.r * fade, app_col.g * fade, app_col.b * fade, 1.0))
-	if head_tex != null:
-		draw_texture_rect(head_tex, head_rect, false, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
-	if hair_tex != null:
-		draw_texture_rect(hair_tex, hair_rect, false, Color(hair_col.r * fade, hair_col.g * fade, hair_col.b * fade, 1.0))
+	_draw_tex_flipped(body_tex, body_rect, flip_x, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
+	_draw_tex_flipped(app_tex, body_rect, flip_x, Color(app_col.r * fade, app_col.g * fade, app_col.b * fade, 1.0))
+	_draw_tex_flipped(head_tex, head_rect, flip_x, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
+	_draw_tex_flipped(hair_tex, hair_rect, flip_x, Color(hair_col.r * fade, hair_col.g * fade, hair_col.b * fade, 1.0))
 
 	if dead:
 		_cross(pos + Vector2(0.0, -0.05), 0.16, Color("#e85d4a"))
-	elif bool(actor.get("drafted", false)) or hostile:
+	elif bool(actor.get("drafted", false)) or hostile or str(actor.get("status", "")) == "사냥":
 		var wdef := str(actor.get("weaponDef", "Gun_BoltActionRifle"))
 		var wtex := _sprite_for_def(wdef)
 		if wtex != null:
-			draw_texture_rect(wtex, Rect2(pos + Vector2(0.06, -0.18), Vector2(0.56, 0.56)), false)
+			var wx := -0.62 if flip_x else 0.06
+			_draw_tex_flipped(wtex, Rect2(pos + Vector2(wx, -0.18), Vector2(0.56, 0.56)), flip_x, Color.WHITE)
 
 	var carry: Variant = actor.get("carry")
 	if carry is Dictionary:
@@ -801,25 +962,26 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 		else:
 			_draw_resource(pos + Vector2(0.28, 0.20), str(carry.get("type", "")), 0.22)
 
+	if actor.get("mentalState") != null:
+		draw_circle(pos + Vector2(0.0, -0.78), 0.16, Color("#c2553a"), true, -1.0, true)
+		_draw_world_text(pos + Vector2(0.0, -0.72), "!", IVORY, 18)
+
 	if selected:
 		var sel_col := Color("#88e094") if bool(actor.get("drafted", false)) else AMBER
 		_corners(pos - Vector2.ONE * 0.50, Vector2.ONE * 1.0, sel_col)
 	elif bool(actor.get("drafted", false)):
 		draw_arc(pos + Vector2(0.0, 0.16), 0.38, 0.0, TAU, 24, Color(0.52, 0.88, 0.58, 0.72), 0.036, true)
 
-	# Job progress bar
 	var job = actor.get("job")
 	if job is Dictionary and float(job.get("progress", 0.0)) > 0.0 and actor.get("path", []).is_empty():
 		var progress := float(job.get("progress", 0.0)) / maxf(0.001, float(job.get("total", 100.0)))
 		_bar(pos + Vector2(-0.28, 0.34), 0.56, progress, AMBER)
 
-	# Health bar when injured or hostile
 	var health := float(actor.get("health", 100.0))
 	var max_health := float(actor.get("maxHp", 100.0))
 	if not dead and not is_trader and (health < max_health - 1.0 or hostile):
 		_bar(pos + Vector2(-0.28, -0.62), 0.56, health / maxf(1.0, max_health), Color("#e56d57") if hostile else Color("#90cf89"))
 
-	# RimWorld-style name pill below feet
 	var label_name := "상단 상인" if is_trader else str(actor.get("name", ""))
 	if not label_name.is_empty():
 		var pill_bg := Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80))

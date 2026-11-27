@@ -3,11 +3,12 @@ extends RefCounted
 
 ## Reproduces Verse.AI ThinkTree priority hierarchy, RimWorld.JobGiver_Work (WorkType 1..4 scanner),
 ## Verse.AI.ReservationManager, and JobDriver/Toil multi-stage execution state machine
-## including Firefighting, Doctor, Construction, Growing, Mining, PlantCutting, Cooking/Crafting, Hauling, Research.
+## including Firefighting, Doctor, Medical Rest, Construction, Growing, Mining, PlantCutting,
+## Hunting, Taming/Handling, Cooking/Crafting, Hauling, Research, and 4-way Pawn Facing.
 
 const WORK_ORDER := [
 	"Firefighter", "Doctor", "BasicWorker", "Construction", "Growing",
-	"Mining", "PlantCutting", "Cooking", "Crafting", "Hauling", "Research",
+	"Mining", "PlantCutting", "Hunting", "Handling", "Cooking", "Crafting", "Hauling", "Research",
 ]
 
 var reservations: Dictionary = {}   # target_key -> {owner, expiry}
@@ -36,8 +37,6 @@ func is_reserved_by_other(key: String, pawn_id: String, clock: RWorldClock) -> b
 
 
 func assign_next_job(pawn: Dictionary, sim: Object) -> Dictionary:
-	# ThinkTree priority root:
-	# 1. Dead/Downed/MentalState/Drafted -> no autonomous work
 	if bool(pawn.get("dead", false)) or bool(pawn.get("downed", false)):
 		return {}
 	if pawn.get("mental_state") != null:
@@ -51,13 +50,20 @@ func assign_next_job(pawn: Dictionary, sim: Object) -> Dictionary:
 	var hour := clock.hour_of_day()
 	var schedule_mode := str(pawn.get("timetable", [])[hour]) if pawn.get("timetable", []).size() == 24 else "Anything"
 
+	# 1. Medical Bed Rest when bleeding or sick (Flu/Infection)
+	if _needs_medical_rest(pawn):
+		var med_job := _find_sleep_job(pawn, map, clock, true)
+		if not med_job.is_empty():
+			med_job["type"] = "RestMedical"
+			return med_job
+
 	# 2. Survival emergency: starving or exhausted
 	if float(needs.get("food", 1.0)) < 0.25:
 		var eat_job := _find_eat_job(pawn, map, clock)
 		if not eat_job.is_empty():
 			return eat_job
 	if float(needs.get("rest", 1.0)) < 0.14 or (schedule_mode == "Sleep" and float(needs.get("rest", 1.0)) < 0.75):
-		var sleep_job := _find_sleep_job(pawn, map, clock)
+		var sleep_job := _find_sleep_job(pawn, map, clock, false)
 		if not sleep_job.is_empty():
 			return sleep_job
 	if schedule_mode == "Joy" and float(needs.get("joy", 1.0)) < 0.9:
@@ -78,6 +84,17 @@ func assign_next_job(pawn: Dictionary, sim: Object) -> Dictionary:
 		return _make_joy_job(pawn, map, clock)
 
 	return _make_wander_job(pawn, sim)
+
+
+func _needs_medical_rest(pawn: Dictionary) -> bool:
+	for h in pawn.get("hediffs", []):
+		if not (h is Dictionary):
+			continue
+		if float(h.get("bleedRate", 0.0)) > 0.05:
+			return true
+		if not bool(h.get("injury", false)) and float(h.get("severity", 0.0)) > 0.08 and not bool(h.get("tended", false)):
+			return true
+	return false
 
 
 func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
@@ -111,6 +128,8 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			var target_v := Vector2(next_c) + Vector2(0.5, 0.5)
 			var cur_v := Vector2(float(pawn["x"]), float(pawn["y"]))
 			var d := cur_v.distance_to(target_v)
+			if d > 1e-4:
+				pawn["facing"] = RWorldSimulation._facing_from_vec(target_v - cur_v)
 			if d <= travel + 1e-5:
 				pawn["x"] = target_v.x
 				pawn["y"] = target_v.y
@@ -154,6 +173,67 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 				sim.mind.learn_skill(pawn, "Medicine", 120.0)
 				sim.push_effect("hit", float(patient["x"]), float(patient["y"]), "#8dd4b2", "치료 %d%%" % int(q * 100.0), 0.9)
 				_finish_job(pawn)
+		"RestMedical":
+			pawn["sleeping"] = true
+			if not _needs_medical_rest(pawn):
+				pawn["sleeping"] = false
+				_finish_job(pawn)
+		"Hunt":
+			var animal := _find_pawn(sim.animals, str(job.get("target_animal_id", "")))
+			if animal.is_empty() or bool(animal.get("dead", false)) or not bool(animal.get("designated_hunt", false)):
+				_finish_job(pawn)
+				return
+			var ppos := Vector2(float(pawn["x"]), float(pawn["y"]))
+			var apos := Vector2(float(animal["x"]), float(animal["y"]))
+			var dist := ppos.distance_to(apos)
+			pawn["facing"] = RWorldSimulation._facing_from_vec(apos - ppos)
+			if dist > 10.0:
+				var start := Vector2i(int(floor(ppos.x)), int(floor(ppos.y)))
+				var dest := Vector2i(int(floor(apos.x)), int(floor(apos.y)))
+				job["path"] = map.find_path(start, dest, true, true, true)
+				job["stage"] = "goto"
+				return
+			job["progress"] = float(job.get("progress", 0.0)) + float(ticks)
+			if float(job["progress"]) >= 75.0:
+				job["progress"] = 0.0
+				sim.push_effect("shot", ppos.x, ppos.y - 0.1, "#f8e29b", "", 0.32, apos.x, apos.y - 0.1)
+				sim.push_audio("shot")
+				sim.mind.learn_skill(pawn, "Shooting", 55.0)
+				var shoot_lvl := int(pawn.get("skills", {}).get("Shooting", {}).get("level", 5))
+				var hit_p := clampf(0.45 + float(shoot_lvl) * 0.04, 0.35, 0.92)
+				if clock.randf() <= hit_p:
+					var hres: Dictionary = sim.damage_animal(animal, 18.0, pawn)
+					if bool(hres.get("killed", false)):
+						_finish_job(pawn)
+				else:
+					sim.push_effect("hit", apos.x, apos.y, "#b8c0b4", "빗나감", 0.5)
+		"Tame":
+			var animal := _find_pawn(sim.animals, str(job.get("target_animal_id", "")))
+			if animal.is_empty() or bool(animal.get("dead", false)) or bool(animal.get("tamed", false)):
+				_finish_job(pawn)
+				return
+			var ppos := Vector2(float(pawn["x"]), float(pawn["y"]))
+			var apos := Vector2(float(animal["x"]), float(animal["y"]))
+			pawn["facing"] = RWorldSimulation._facing_from_vec(apos - ppos)
+			if ppos.distance_to(apos) > 2.2:
+				var start := Vector2i(int(floor(ppos.x)), int(floor(ppos.y)))
+				var dest := Vector2i(int(floor(apos.x)), int(floor(apos.y)))
+				job["path"] = map.find_path(start, dest, true, true, true)
+				job["stage"] = "goto"
+				return
+			job["progress"] = float(job.get("progress", 0.0)) + float(ticks)
+			if float(job["progress"]) >= 160.0:
+				var ani_lvl := int(pawn.get("skills", {}).get("Animals", {}).get("level", 5))
+				var chance := clampf(0.32 + float(ani_lvl) * 0.055, 0.25, 0.95)
+				sim.mind.learn_skill(pawn, "Animals", 140.0)
+				if clock.randf() <= chance:
+					animal["tamed"] = true
+					animal["designated_tame"] = false
+					sim.push_effect("hit", apos.x, apos.y - 0.2, "#7ee0a8", "조련 성공!", 1.1)
+					sim.push_audio("tame")
+				else:
+					sim.push_effect("hit", apos.x, apos.y - 0.2, "#e8c488", "조련 실패", 0.85)
+				_finish_job(pawn)
 		"Construct":
 			var ci := map.idx(target_cell)
 			if not map.blueprints.has(ci):
@@ -171,6 +251,12 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			job["total"] = maxf(float(bp.get("workTotal", 100.0)), 1.0)
 			sim.mind.learn_skill(pawn, "Construction", 0.25 * float(ticks))
 			if bool(res.get("completed", false)):
+				var completed_b: Dictionary = res.get("building", {})
+				if str(completed_b.get("defName", "")) == "TrapSpike":
+					completed_b["armed"] = true
+				elif str(completed_b.get("defName", "")) == "Turret_MiniTurret":
+					completed_b["aim_angle"] = 0.0
+					completed_b["burst_cooldown"] = 0
 				sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#e8d294", "완공!", 0.85)
 				sim.push_audio("build")
 				_finish_job(pawn)
@@ -256,7 +342,7 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			var bill: Dictionary = bills[b_idx]
 			var is_cook := "Cook" in str(bill.get("recipeId", ""))
 			var sk_name := "Cooking" if is_cook else "Crafting"
-			if is_cook and map.count_item_everywhere("RawRice") < 10 and map.count_item_everywhere("RawBerries") < 10:
+			if is_cook and _raw_food_count(map) < 10:
 				_finish_job(pawn)
 				return
 			var c_skill := int(pawn.get("skills", {}).get(sk_name, {}).get("level", 5))
@@ -266,9 +352,11 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 			sim.mind.learn_skill(pawn, sk_name, 0.22 * float(ticks))
 			if bool(res.get("completed", false)):
 				if is_cook:
-					var taken := map.consume_items("RawRice", 10)
-					if taken < 10:
-						map.consume_items("RawBerries", 10 - taken)
+					var rem := 10
+					for rf in ["Meat_Big", "RawRice", "RawBerries"]:
+						if rem <= 0:
+							break
+						rem -= map.consume_items(rf, rem)
 				sim.push_effect("hit", float(target_cell.x) + 0.5, float(target_cell.y) + 0.5, "#ecd28f", "조리 완료" if is_cook else "제작 완료", 0.85)
 				_finish_job(pawn)
 			elif res.get("reason") == "missing_ingredients":
@@ -331,6 +419,10 @@ func step_pawn_job(pawn: Dictionary, sim: Object, ticks: int = 1) -> void:
 				_finish_job(pawn)
 
 
+func _raw_food_count(map: RWorldMap) -> int:
+	return map.count_item_everywhere("RawRice") + map.count_item_everywhere("RawBerries") + map.count_item_everywhere("Meat_Big")
+
+
 func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary:
 	var map: RWorldMap = sim.map
 	var clock: RWorldClock = sim.clock
@@ -353,7 +445,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 					continue
 				var needs_tend := false
 				for h in other.get("hediffs", []):
-					if float(h.get("bleedRate", 0.0)) > 0.0 or (bool(h.get("injury", false)) and not bool(h.get("tended", false))):
+					if float(h.get("bleedRate", 0.0)) > 0.0 or not bool(h.get("tended", false)):
 						needs_tend = true
 						break
 				if not needs_tend:
@@ -437,6 +529,30 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 				if not p.is_empty() or start == c:
 					reserve(key, str(pawn["id"]), clock)
 					return {"type": "CutPlant", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 140.0}
+		"Hunting":
+			for a in sim.animals:
+				if bool(a.get("dead", false)) or not bool(a.get("designated_hunt", false)):
+					continue
+				var key := "hunt:%s" % str(a["id"])
+				if is_reserved_by_other(key, str(pawn["id"]), clock):
+					continue
+				var c := Vector2i(int(floor(float(a["x"]))), int(floor(float(a["y"]))))
+				var p := map.find_path(start, c, true)
+				if not p.is_empty() or start.distance_to(c) <= 9.5:
+					reserve(key, str(pawn["id"]), clock)
+					return {"type": "Hunt", "stage": "goto" if start.distance_to(c) > 9.0 else "work", "target_cell": c, "target_animal_id": str(a["id"]), "path": p if start.distance_to(c) > 9.0 else [], "progress": 0.0, "total": 75.0}
+		"Handling":
+			for a in sim.animals:
+				if bool(a.get("dead", false)) or bool(a.get("tamed", false)) or not bool(a.get("designated_tame", false)):
+					continue
+				var key := "tame:%s" % str(a["id"])
+				if is_reserved_by_other(key, str(pawn["id"]), clock):
+					continue
+				var c := Vector2i(int(floor(float(a["x"]))), int(floor(float(a["y"]))))
+				var p := map.find_path(start, c, true)
+				if not p.is_empty() or start.distance_to(c) <= 2.0:
+					reserve(key, str(pawn["id"]), clock)
+					return {"type": "Tame", "stage": "goto", "target_cell": c, "target_animal_id": str(a["id"]), "path": p, "progress": 0.0, "total": 160.0}
 		"Cooking", "Crafting":
 			for bi in map.buildings.keys():
 				var b: Dictionary = map.buildings[bi]
@@ -450,7 +566,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 					var bill: Dictionary = bills[b_idx]
 					if not sim.production.should_do_bill(bill, map):
 						continue
-					if is_stove and map.count_item_everywhere("RawRice") < 10 and map.count_item_everywhere("RawBerries") < 10:
+					if is_stove and _raw_food_count(map) < 10:
 						continue
 					var key := "bench:%s" % bid
 					if is_reserved_by_other(key, str(pawn["id"]), clock):
@@ -530,10 +646,16 @@ func _find_eat_job(pawn: Dictionary, map: RWorldMap, _clock: RWorldClock) -> Dic
 	return {}
 
 
-func _find_sleep_job(pawn: Dictionary, map: RWorldMap, clock: RWorldClock) -> Dictionary:
+func _find_sleep_job(pawn: Dictionary, map: RWorldMap, clock: RWorldClock, prefer_medical: bool = false) -> Dictionary:
 	var start := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
-	for bi in map.buildings.keys():
-		if "Bed" in str(map.buildings[bi].get("defName", "")):
+	var passes := [true, false] if prefer_medical else [false]
+	for only_med in passes:
+		for bi in map.buildings.keys():
+			var b: Dictionary = map.buildings[bi]
+			if not ("Bed" in str(b.get("defName", ""))):
+				continue
+			if only_med and not bool(b.get("medical", false)):
+				continue
 			var key := "bed:%d" % int(bi)
 			if is_reserved_by_other(key, str(pawn["id"]), clock):
 				continue

@@ -31,6 +31,7 @@ var blueprints: Dictionary = {}                          # idx -> blueprint/fram
 var plants: Dictionary = {}                              # idx -> plant dict
 var items_by_cell: Dictionary = {}                       # idx -> Array[Dictionary]
 var designations: Dictionary = {}                        # idx -> String ("Mine","CutPlant","HarvestPlant","Haul","Deconstruct")
+var filth_grid: Dictionary = {}                          # idx -> {kind, count, variant}
 
 var _terrain_cache: Dictionary = {}
 
@@ -342,6 +343,16 @@ func consume_items(def_name: String, amount: int) -> int:
 	return amount - remaining
 
 
+func add_filth(c: Vector2i, kind: String = "blood") -> void:
+	if not in_bounds(c):
+		return
+	var ci := idx(c)
+	if filth_grid.has(ci):
+		filth_grid[ci]["count"] = mini(5, int(filth_grid[ci].get("count", 1)) + 1)
+	else:
+		filth_grid[ci] = {"kind": kind, "count": 1, "variant": (c.x * 31 + c.y * 17) % 3}
+
+
 func to_dict() -> Dictionary:
 	return {
 		"width": width,
@@ -357,6 +368,7 @@ func to_dict() -> Dictionary:
 		"plants": plants.duplicate(true),
 		"items_by_cell": items_by_cell.duplicate(true),
 		"designations": designations.duplicate(true),
+		"filth": filth_grid.duplicate(true),
 	}
 
 
@@ -377,6 +389,7 @@ func from_dict(d: Dictionary) -> void:
 	plants = _restore_int_key_dict(d.get("plants", {}))
 	items_by_cell = _restore_int_key_dict(d.get("items_by_cell", {}))
 	designations = _restore_int_key_dict(d.get("designations", {}))
+	filth_grid = _restore_int_key_dict(d.get("filth", {}))
 	glow_grid.resize(width * height)
 	room_id_grid.resize(width * height)
 	room_id_grid.fill(-1)

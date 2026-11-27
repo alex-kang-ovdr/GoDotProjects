@@ -22,6 +22,8 @@ var objectives: Array = []
 var mood_factors: Dictionary = {}
 var selected: Array = []
 var selected_cell := Vector2i(-1, -1)
+var selected_animal_id := ""
+var build_rotation := 0
 var tool := "select"
 var speed := 0
 var previous_speed := 1
@@ -49,6 +51,7 @@ var signal_meter: ProgressBar
 var file_dialog: FileDialog
 var settlement_menu: MenuButton
 var engine_button: Button
+var rotate_button: Button
 var rworld_audio: RWorldAudio
 
 
@@ -82,6 +85,7 @@ func _attach_runtime(mode: String, start_fresh: bool = true) -> void:
 	catalog.clear()
 	selected.clear()
 	selected_cell = Vector2i(-1, -1)
+	selected_animal_id = ""
 	interface_key = ""
 	runtime = RWorldRuntime.new() if mode == "rworld" else ColonyRuntime.new()
 	runtime.snapshot_received.connect(_on_snapshot)
@@ -168,6 +172,8 @@ func _create_interface() -> void:
 	menu_popup.add_item("상단 호출 (R_world)", 9)
 	menu_popup.add_item("화재 테스트 (R_world)", 10)
 	menu_popup.add_item("사운드 켜기/끄기", 11)
+	menu_popup.add_item("날씨 전환: 비/맑음 (R_world)", 12)
+	menu_popup.add_item("독감(Flu) 테스트 (R_world)", 13)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -188,6 +194,8 @@ func _create_interface() -> void:
 	_button(toolbar, "격자", _toggle_grid)
 	_button(toolbar, "온도", _overlay.bind("temperature"))
 	_button(toolbar, "전력", _overlay.bind("power"))
+	rotate_button = _button(toolbar, "회전 0°", _cycle_rotation)
+	rotate_button.tooltip_text = "R_world 건물 배치 방향을 90° 회전합니다."
 	var space := Control.new()
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	toolbar.add_child(space)
@@ -309,10 +317,11 @@ func _line() -> void:
 	panel_body.add_child(HSeparator.new())
 
 
-func _live(parent: Node, callback: Callable, color := MUTED, font_size := 14) -> void:
+func _live(parent: Node, callback: Callable, color := MUTED, font_size := 14) -> Label:
 	var label := _text(parent, "", font_size, color, true)
 	live_labels.append([label, callback])
 	label.text = str(callback.call())
+	return label
 
 
 func _start(difficulty: String) -> void:
@@ -471,6 +480,31 @@ func _toggle_grid() -> void:
 	board.queue_redraw()
 
 
+func _cycle_rotation() -> void:
+	build_rotation = (build_rotation + 1) % 4
+	if rotate_button != null:
+		rotate_button.text = "회전 %d°" % (build_rotation * 90)
+	_notice("건물 배치 방향: %d°" % (build_rotation * 90), MUTED)
+
+
+func _animal(aid: String) -> Dictionary:
+	for a in state.get("animals", []):
+		if str(a.get("id", "")) == aid:
+			return a
+	return {}
+
+
+func _select_animal(aid: String) -> void:
+	selected.clear()
+	selected_cell = Vector2i(-1, -1)
+	selected_animal_id = aid
+	board.set_selected(selected)
+	board.set_selected_animal(aid)
+	_repaint_residents()
+	tabs.current_tab = 1
+	_refresh_panel(true)
+
+
 func _notice(message: String, color := MUTED) -> void:
 	status_label.text = message
 	status_label.add_theme_color_override("font_color", color)
@@ -515,6 +549,8 @@ func _select_resident_button(id: String) -> void:
 
 func _select_resident(id: String, additive: bool) -> void:
 	selected_cell = Vector2i(-1, -1)
+	selected_animal_id = ""
+	board.set_selected_animal("")
 	if not additive:
 		selected.assign([id])
 	elif id in selected:
@@ -565,12 +601,19 @@ func _map_click(cell: Vector2i, button: int, additive: bool) -> void:
 				if not pawn.dead and _at_cell(pawn, cell):
 					_select_resident(pawn.id, additive)
 					return
+			if engine_mode == "rworld":
+				for ani in state.get("animals", []):
+					if _at_cell(ani, cell):
+						_select_animal(str(ani.get("id", "")))
+						return
 			if not _drafted_ids().is_empty():
 				_issue_order(cell)
 				return
 			selected.clear()
+			selected_animal_id = ""
 			selected_cell = cell
 			board.set_selected(selected)
+			board.set_selected_animal("")
 			_repaint_residents()
 			tabs.current_tab = 1
 			_refresh_panel(true)
@@ -584,7 +627,7 @@ func _map_click(cell: Vector2i, button: int, additive: bool) -> void:
 			_priority_order(cell)
 		_:
 			if tool.begins_with("build:"):
-				_command("build", _with_cell(cell, {"kind": tool.trim_prefix("build:")}))
+				_command("build", _with_cell(cell, {"kind": tool.trim_prefix("build:"), "rotation": build_rotation}))
 
 
 func _zone(from_cell: Vector2i, to_cell: Vector2i) -> void:
@@ -644,7 +687,7 @@ func _refresh_panel(force := false) -> void:
 	var tile := _tile(selected_cell)
 	var bed: Variant = tile.get("building")
 	var resident_ids: Array = state.get("colonists", []).map(func(person: Dictionary) -> String: return person.id)
-	var key := "%d/%s/%s/%s/%s" % [tab, selected, selected_cell, bed.get("type") if bed is Dictionary else "", resident_ids]
+	var key := "%d/%s/%s/%s/%s/%s" % [tab, selected, selected_cell, selected_animal_id, bed.get("type") if bed is Dictionary else "", resident_ids]
 	if force or key != interface_key:
 		interface_key = key
 		for child in panel_body.get_children():
@@ -745,9 +788,26 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				var lines := PackedStringArray()
 				for h in hs:
 					var status_tag := "처치됨" if bool(h.get("tended", false)) else ("출혈 %.2f" % float(h.get("bleed", 0.0)) if float(h.get("bleed", 0.0)) > 0.0 else "미처치")
-					lines.append("• %s (%s) 강도 %.1f · %s" % [str(h.get("label", "")), str(h.get("part", "")), float(h.get("severity", 0.0)), status_tag])
+					var imm_tag := " · 면역 %d%%" % int(round(float(h.get("immunity", 0.0)) * 100.0)) if float(h.get("immunity", 0.0)) > 0.0 else ""
+					lines.append("• %s (%s) 강도 %.1f · %s%s" % [str(h.get("label", "")), str(h.get("part", "")), float(h.get("severity", 0.0)), status_tag, imm_tag])
 				return "\n".join(lines), ALERT if not pawn.get("hediffs", []).is_empty() else MUTED, 13)
 		_button(panel_body, "장비 관리", func() -> void: tabs.current_tab = 7)
+	elif not selected_animal_id.is_empty() and not _animal(selected_animal_id).is_empty():
+		var aid := selected_animal_id
+		var a := _animal(aid)
+		_text(panel_body, "%s (%s)" % [str(a.get("name", "")), str(a.get("species", ""))], 20, ACCENT)
+		_live(panel_body, func() -> String:
+			var cur := _animal(aid)
+			if cur.is_empty():
+				return "동물이 지도에서 사라졌습니다."
+			var tag := "정착지 가축" if bool(cur.get("tamed", false)) else ("광포화(반격)" if bool(cur.get("manhunter", false)) else "야생 동물")
+			var order_tag := " · 사냥 지정됨" if bool(cur.get("designatedHunt", false)) else (" · 조련 지정됨" if bool(cur.get("designatedTame", false)) else "")
+			return "%s%s\n체력 %.0f / %.0f · 방향 %s" % [tag, order_tag, float(cur.get("hp", 0.0)), float(cur.get("maxHp", 1.0)), str(cur.get("facing", "south"))], PAPER, 14)
+		if not bool(a.get("tamed", false)):
+			var a_btns := _row(panel_body)
+			_button(a_btns, "사냥 지정/취소", _command.bind("hunt", {"animalId": aid}))
+			_button(a_btns, "조련 지정/취소", _command.bind("tame", {"animalId": aid}))
+		_text(panel_body, "사냥 완료 시 생고기(조리 재료)와 가죽을 획득합니다. 조련 시 정착지 가축으로 합류합니다.", 13, MUTED, true)
 	elif not tile.is_empty():
 		var cell := selected_cell
 		_text(panel_body, "%s  (%d, %d)" % [TERRAIN_NAMES.get(tile.terrain, tile.terrain), cell.x, cell.y], 20, ACCENT)
@@ -962,6 +1022,36 @@ func _trade() -> void:
 		var sell_price: Variant = prices[id].sell
 		var sale := "판매 불가" if sell_price == null else "판매 %d" % sell_price
 		return "구매 %d · %s\n상인 재고 %d · 창고 재고 %d" % [prices[id].buy, sale, trader_stock, state.resources[id]])
+	if engine_mode == "rworld":
+		_line()
+		_text(panel_body, "외교 세력 (Factions)", 17, ACCENT)
+		for f in state.get("factions", []):
+			var fid: String = str(f.get("id", ""))
+			var frow := _row(panel_body, 6)
+			var flbl := _live(frow, func() -> String:
+				for cur_f in state.get("factions", []):
+					if str(cur_f.get("id", "")) == fid:
+						var rel_ko: String = {"Ally": "동맹", "Neutral": "중립", "Hostile": "적대"}.get(str(cur_f.get("relation", "Neutral")), "중립")
+						return "%s  %+d (%s)" % [str(cur_f.get("label", fid)), int(cur_f.get("goodwill", 0)), rel_ko]
+				return fid, PAPER, 13)
+			flbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			flbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+			flbl.clip_text = true
+			if not bool(f.get("permanentEnemy", false)):
+				var gbtn := _button(frow, "선물", _command.bind("giftFaction", {"faction": fid, "silver": 100}))
+				gbtn.tooltip_text = "은화 100으로 우호도 +20"
+		_line()
+		_text(panel_body, "월드 상단 파견 (Caravan)", 17, ACCENT)
+		_button(panel_body, "외지인 정착지로 상단 파견", _command.bind("caravan", {"destName": "외지인 시민 정착지", "distance": 2.5}))
+		_live(panel_body, func() -> String:
+			var cvs: Array = state.get("caravans", [])
+			if cvs.is_empty():
+				return "현재 파견된 월드 상단이 없습니다."
+			var lines := PackedStringArray()
+			for cv in cvs:
+				var st := "도착 완료" if bool(cv.get("arrived", false)) else "이동 중 %d%%" % int(round(float(cv.get("progress", 0.0)) * 100.0))
+				lines.append("• %s (%d명) · %s" % [str(cv.get("destName", "")), int(cv.get("pawns", 1)), st])
+			return "\n".join(lines), GREEN, 13)
 
 
 func _trade_status() -> String:
@@ -1025,6 +1115,18 @@ func _menu_action(id: int) -> void:
 			if rworld_audio != null:
 				var is_muted := rworld_audio.toggle_mute()
 				_notice("사운드를 음소거했습니다." if is_muted else "사운드를 켰습니다.", GREEN)
+		12:
+			if engine_mode == "rworld":
+				var next_w := "Clear" if state.get("weather") == "rain" else "Rain"
+				_command("weather", {"kind": next_w})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		13:
+			if engine_mode == "rworld":
+				var pid := str(selected[0]) if not selected.is_empty() else ""
+				_command("disease", {"id": pid, "defName": "Flu"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 
 
 func _file_chosen(path: String) -> void:

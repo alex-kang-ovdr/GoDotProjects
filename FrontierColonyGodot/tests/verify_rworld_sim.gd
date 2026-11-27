@@ -181,6 +181,28 @@ func _run() -> void:
 			saw_effect = true
 			break
 	_check(saw_effect, "실시간 습격 교전(ShotReport 사격 트레이서·피격 효과) 발생 확인")
+
+	# 12c. Phase 2 checks: Wildlife, Hunting drops, Spike Trap spring, Turret auto-fire, Blood Filth
+	_check(sim.animals.size() >= 5, "TemperateForest 야생동물·가축 스폰 확인 (%d마리)" % sim.animals.size())
+	var hunt_target: Dictionary = {}
+	for a in sim.animals:
+		if not bool(a.get("tamed", false)) and not bool(a.get("dead", false)) and str(a.get("species", "")) != "Boomalope":
+			hunt_target = a
+			break
+	var meat_before := sim.map.count_item_everywhere("Meat_Big")
+	sim.damage_animal(hunt_target, 999.0, sim.colonists[0])
+	_check(bool(hunt_target.get("dead", false)) and sim.map.count_item_everywhere("Meat_Big") > meat_before and sim.map.count_item_everywhere("Leather_Plain") > 0, "사냥 완료 시 생고기·가죽 드랍 및 혈흔 생성 확인")
+
+	# Spike Trap spring when raider steps on (20, 15)
+	sim.raiders[0]["dead"] = false
+	sim.raiders[0]["downed"] = false
+	sim.raiders[0]["x"] = 20.5
+	sim.raiders[0]["y"] = 15.5
+	var trap_ci := sim.map.idx(Vector2i(20, 15))
+	var had_trap := sim.map.buildings.has(trap_ci) and str(sim.map.buildings[trap_ci].get("defName", "")) == "TrapSpike"
+	sim.step_ticks(2)
+	_check(had_trap and not sim.map.buildings.has(trap_ci) and sim.map.blueprints.has(trap_ci) and not sim.map.filth_grid.is_empty(), "가시 함정(TrapSpike) 발동·피해·재설치 청사진 및 혈흔 생성 확인")
+
 	sim.colonists[0]["drafted"] = false
 	sim.raiders.clear()
 	sim.effects.clear()

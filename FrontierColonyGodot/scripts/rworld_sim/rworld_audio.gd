@@ -16,6 +16,10 @@ const SFX_CLIPS := {
 	"fire_beat": "res://assets/r_world/audio/impact/beatfire/beatfirea.ogg",
 	"chop": "res://assets/r_world/audio/impact/buildingdestroyed/soft/medium/buildingdestroyed_soft_medium_01a.ogg",
 	"mine": "res://assets/r_world/audio/impact/buildingdestroyed/metal/small/buildingdestroyed_metal_small_01a.ogg",
+	"turret_shot": "res://assets/r_world/audio/weapon/gunshota.ogg",
+	"trap": "res://assets/r_world/audio/ui/crunch.ogg",
+	"explosion": "res://assets/r_world/audio/explosion/giantexplosion.ogg",
+	"tame": "res://assets/r_world/audio/ui/letterarrivegood.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

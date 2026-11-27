@@ -2,13 +2,22 @@ class_name RWorldSimulation
 extends RefCounted
 
 ## Unified Defs-driven Godot 4 simulation core reproducing R_world (RimWorld Core / Verse) logic.
-## Connects all 10 subsystems + DefsDatabase (6,394 Defs, 29 languages, Unity assets).
+## Connects all 10 subsystems + Wildlife/Hunting/Taming + Mini-Turrets/Spike Traps + Blood Filth + Medical Rest.
 
 const WEAPON_STATS := {
 	"Gun_BoltActionRifle": {"range": 17.0, "damage": 18.0, "ap": 0.27, "cooldown": 95, "damageDef": "Bullet", "melee": false},
 	"Gun_AssaultRifle": {"range": 15.0, "damage": 11.0, "ap": 0.16, "cooldown": 45, "damageDef": "Bullet", "melee": false},
 	"Gun_Autopistol": {"range": 12.0, "damage": 10.0, "ap": 0.15, "cooldown": 65, "damageDef": "Bullet", "melee": false},
 	"MeleeWeapon_Club": {"range": 1.65, "damage": 13.0, "ap": 0.18, "cooldown": 75, "damageDef": "Blunt", "melee": true},
+}
+const ANIMAL_SPECIES := {
+	"LabradorRetriever": {"label": "래브라도 리트리버", "hp": 55.0, "speed": 4.8, "meat": 24, "leather": 18, "wildness": 0.0, "predator": false, "sprite": "labrador/labrador"},
+	"Muffalo": {"label": "머팔로", "hp": 110.0, "speed": 4.2, "meat": 65, "leather": 40, "wildness": 0.60, "predator": false, "sprite": "muffalo/muffalo"},
+	"Deer": {"label": "사슴", "hp": 65.0, "speed": 5.2, "meat": 45, "leather": 28, "wildness": 0.65, "predator": false, "sprite": "deer/deermale"},
+	"Hare": {"label": "산토끼", "hp": 24.0, "speed": 5.5, "meat": 16, "leather": 10, "wildness": 0.50, "predator": false, "sprite": "hare/hare"},
+	"Turkey": {"label": "칠면조", "hp": 32.0, "speed": 3.8, "meat": 22, "leather": 12, "wildness": 0.55, "predator": false, "sprite": "turkey/turkeytom"},
+	"Wolf_Timber": {"label": "회색 늑대", "hp": 72.0, "speed": 5.4, "meat": 35, "leather": 26, "wildness": 0.82, "predator": true, "sprite": "wolf_timber/wolf_timber"},
+	"Boomalope": {"label": "폭탄사슴", "hp": 88.0, "speed": 4.3, "meat": 50, "leather": 30, "wildness": 0.70, "predator": false, "sprite": "boomalope/boomalope"},
 }
 
 var db: DefsDatabase
@@ -25,6 +34,7 @@ var story: RWorldStoryEconomy
 
 var colonists: Array = []
 var raiders: Array = []
+var animals: Array = []
 var effects: Array = []
 var audio_events: Array = []
 var auto_cook_enabled: bool = false
@@ -69,25 +79,39 @@ func setup_crashlanded_colony() -> void:
 	# Interior furniture & stations (keeping (14, 13) clear for test compatibility)
 	_spawn_building(Vector2i(11, 11), "Bed", "WoodLog")
 	_spawn_building(Vector2i(13, 11), "Bed", "WoodLog")
-	_spawn_building(Vector2i(15, 11), "Bed", "WoodLog")
+	var med_bed := _spawn_building(Vector2i(15, 11), "Bed", "WoodLog")
+	med_bed["medical"] = true
 	_spawn_building(Vector2i(14, 11), "ElectricStove", "")
 	_spawn_building(Vector2i(11, 13), "SimpleResearchBench", "WoodLog")
+	var indoor_torch := _spawn_building(Vector2i(12, 13), "TorchLamp", "WoodLog")
+	indoor_torch["fuel"] = 30.0
 	_spawn_building(Vector2i(15, 13), "Heater", "")
 	_spawn_building(Vector2i(16, 12), "Cooler", "", 1)
 
-	# Exterior power network, recreation & sandbag defensive line
+	# Exterior power network, defense (Mini-Turret, Sandbags, Spike Traps), light & recreation
 	_spawn_building(Vector2i(17, 12), "PowerConduit", "Steel")
 	_spawn_building(Vector2i(17, 11), "PowerConduit", "Steel")
 	_spawn_building(Vector2i(18, 11), "PowerConduit", "Steel")
 	_spawn_building(Vector2i(18, 12), "SolarGenerator", "")
 	var bat := _spawn_building(Vector2i(17, 13), "Battery", "")
 	bat["stored_energy"] = 140.0
+	var porch_torch := _spawn_building(Vector2i(14, 15), "TorchLamp", "WoodLog")
+	porch_torch["fuel"] = 30.0
 	_spawn_building(Vector2i(8, 12), "HorseshoesPin", "WoodLog")
 	_spawn_building(Vector2i(9, 15), "TableButcher", "WoodLog")
 	for sb_cell in [Vector2i(19, 14), Vector2i(20, 14), Vector2i(21, 14), Vector2i(19, 15)]:
 		if map.in_bounds(sb_cell):
 			map.plants.erase(map.idx(sb_cell))
 			_spawn_building(sb_cell, "Sandbags", "Cloth")
+	# Mini-Turret behind sandbag defense line + 2 Steel Spike Traps in front of eastern approach
+	var turret := _spawn_building(Vector2i(19, 13), "Turret_MiniTurret", "Steel")
+	turret["aim_angle"] = 0.0
+	turret["burst_cooldown"] = 0
+	for trap_c in [Vector2i(20, 15), Vector2i(21, 15)]:
+		if map.in_bounds(trap_c):
+			map.plants.erase(map.idx(trap_c))
+			var tr := _spawn_building(trap_c, "TrapSpike", "Steel")
+			tr["armed"] = true
 
 	# 3. Stockpile & growing zones (leaving (12..13, 16..17) open for AI sowing)
 	for x in range(12, 15):
@@ -98,7 +122,6 @@ func setup_crashlanded_colony() -> void:
 			map.terrain_grid[ci] = "SoilRich"
 			map.zone_grid[ci] = "growing"
 			map.plants.erase(ci)
-	# Seed 4 half-grown starter rice crops so the field looks immediately alive
 	map.plants[map.idx(Vector2i(10, 16))] = {"defName": "Plant_Rice", "growth": 0.72}
 	map.plants[map.idx(Vector2i(11, 16))] = {"defName": "Plant_Rice", "growth": 0.58}
 	map.plants[map.idx(Vector2i(10, 17))] = {"defName": "Plant_Rice", "growth": 0.84}
@@ -121,26 +144,76 @@ func setup_crashlanded_colony() -> void:
 	# 5. Create 3 distinct colonists with RimWorld appearance, skills, traits, equipment, body parts, needs
 	colonists.clear()
 	raiders.clear()
+	animals.clear()
 	effects.clear()
 	audio_events.clear()
 	colonists.append(_create_colonist(
 		"서윤", Vector2(12.5, 13.5),
-		{"Construction": 10, "Crafting": 9, "Shooting": 9, "Mining": 7},
+		{"Construction": 10, "Crafting": 9, "Shooting": 9, "Mining": 7, "Animals": 6},
 		[{"defName": "Industriousness", "degree": 1}],
 		{"gender": "female", "body_type": "female", "head_type": "female_average_normal", "hair_style": "bob", "hair_color": "#2f2421", "skin_color": "#f1cfb4", "apparel_color": "#6f8660", "apparel_type": "flakjacket", "role": "건설·사수"}
 	))
 	colonists.append(_create_colonist(
 		"도현", Vector2(13.5, 13.5),
-		{"Plants": 11, "Cooking": 10, "Social": 8, "Mining": 8},
+		{"Plants": 11, "Cooking": 10, "Social": 8, "Mining": 8, "Animals": 9},
 		[{"defName": "GreatMemory", "degree": 0}],
-		{"gender": "male", "body_type": "male", "head_type": "male_average_normal", "hair_style": "bravo", "hair_color": "#3d2c20", "skin_color": "#e6be9c", "apparel_color": "#b48a5a", "apparel_type": "duster", "role": "농사·조리"}
+		{"gender": "male", "body_type": "male", "head_type": "male_average_normal", "hair_style": "bravo", "hair_color": "#3d2c20", "skin_color": "#e6be9c", "apparel_color": "#b48a5a", "apparel_type": "duster", "role": "농사·조련"}
 	))
 	colonists.append(_create_colonist(
 		"미나", Vector2(14.5, 13.5),
-		{"Medicine": 12, "Intellectual": 11, "Shooting": 9, "Crafting": 6},
+		{"Medicine": 12, "Intellectual": 11, "Shooting": 9, "Crafting": 6, "Animals": 5},
 		[{"defName": "Sanguine", "degree": 0}],
 		{"gender": "female", "body_type": "thin", "head_type": "female_narrow_normal", "hair_style": "braidbun", "hair_color": "#583024", "skin_color": "#f4d6be", "apparel_color": "#588086", "apparel_type": "flakvest", "role": "의료·연구"}
 	))
+
+	# 6. Spawn colony pet + wild TemperateForest wildlife (Muffalo, Deer, Hare, Turkey, Wolf, Boomalope)
+	_spawn_initial_wildlife()
+
+
+func _spawn_initial_wildlife() -> void:
+	animals.append(_create_animal("LabradorRetriever", Vector2(11.4, 15.3), true, "바둑이", "east"))
+	var wildlife_plan: Array = [
+		["Muffalo", Vector2(22.5, 8.5), "west"],
+		["Muffalo", Vector2(24.2, 9.6), "south"],
+		["Deer", Vector2(7.6, 17.8), "east"],
+		["Deer", Vector2(23.2, 18.4), "west"],
+		["Hare", Vector2(7.4, 14.5), "south"],
+		["Turkey", Vector2(15.8, 18.5), "east"],
+		["Boomalope", Vector2(25.5, 16.5), "west"],
+		["Wolf_Timber", Vector2(26.5, 7.5), "south"],
+	]
+	for entry in wildlife_plan:
+		var sp: String = entry[0]
+		var pos: Vector2 = entry[1]
+		var face: String = entry[2]
+		var cell := Vector2i(clampi(int(pos.x), 6, map.width - 3), clampi(int(pos.y), 2, map.height - 3))
+		if map.is_passable(cell, false):
+			animals.append(_create_animal(sp, Vector2(cell) + Vector2(0.5, 0.5), false, "", face))
+
+
+func _create_animal(species: String, pos: Vector2, tamed: bool = false, custom_name: String = "", facing: String = "south") -> Dictionary:
+	var info: Dictionary = ANIMAL_SPECIES.get(species, ANIMAL_SPECIES["Deer"])
+	var max_hp := float(info["hp"])
+	var label := custom_name if not custom_name.is_empty() else str(info["label"])
+	return {
+		"id": clock.next_id("ani"),
+		"species": species,
+		"name": label,
+		"x": pos.x,
+		"y": pos.y,
+		"facing": facing,
+		"hp": max_hp,
+		"maxHp": max_hp,
+		"speed": float(info["speed"]),
+		"tamed": tamed,
+		"manhunter": false,
+		"dead": false,
+		"designated_hunt": false,
+		"designated_tame": false,
+		"wander_cooldown": clock.randi_range(90, 260),
+		"combat_cooldown": 0,
+		"path": [],
+	}
 
 
 func _generate_temperate_landscape() -> void:
@@ -154,7 +227,6 @@ func _generate_temperate_landscape() -> void:
 			var n := _cell_hash(x, y, 7)
 			var in_clearing := (x >= 7 and x <= 21 and y >= 9 and y <= 19)
 
-			# Winding shallow river on far west bank
 			var dist_river := absf(float(x) - river_cx)
 			if dist_river <= 1.15 and not in_clearing:
 				map.terrain_grid[ci] = "WaterShallow"
@@ -163,7 +235,6 @@ func _generate_temperate_landscape() -> void:
 				map.terrain_grid[ci] = "Sand" if n > 0.45 else "SoilRich"
 				continue
 
-			# Fertile soil pockets near river & growing fields
 			var patch := sin(float(x) * 0.27 + float(y) * 0.19) + cos(float(y) * 0.31 - float(x) * 0.15)
 			if patch > 0.72:
 				map.terrain_grid[ci] = "SoilRich"
@@ -175,7 +246,6 @@ func _generate_temperate_landscape() -> void:
 			if in_clearing:
 				continue
 
-			# Northeast & far-east granite outcrops with mineable Steel & Components
 			var ne_dist := Vector2(float(x - (w - 4)), float(y - 3)).length()
 			var nw_dist := Vector2(float(x - 10), float(y - 2)).length()
 			var se_dist := Vector2(float(x - (w - 5)), float(y - (h - 4))).length()
@@ -190,7 +260,6 @@ func _generate_temperate_landscape() -> void:
 					_spawn_building(c, rock_def, "")
 					continue
 
-			# Natural TemperateForest oak trees and wild berry bushes
 			if x >= 1 and x < w - 1 and y >= 1 and y < h - 1:
 				if n > 0.875:
 					map.plants[ci] = {"defName": "Plant_TreeOak", "growth": 0.68 + _cell_hash(x, y, 23) * 0.32}
@@ -252,6 +321,7 @@ func spawn_raid(points: float = -1.0) -> Array:
 			"hostile": true,
 			"x": float(spawn_cell.x) + 0.5,
 			"y": float(spawn_cell.y) + 0.5,
+			"facing": "west",
 			"traits": [{"defName": "Bloodlust", "degree": 0}],
 			"equipment": {
 				"primary": {"defName": wdef, "stuff": "", "quality": "Normal", "hp": 100.0},
@@ -297,14 +367,73 @@ func _find_edge_spawn(slot: int) -> Vector2i:
 	return Vector2i(clampi(map.width - 2, 1, map.width - 2), clampi(12 + slot, 1, map.height - 2))
 
 
+func damage_animal(animal: Dictionary, raw_damage: float, attacker: Dictionary = {}) -> Dictionary:
+	if bool(animal.get("dead", false)):
+		return {"killed": false}
+	animal["hp"] = maxf(0.0, float(animal.get("hp", 50.0)) - raw_damage)
+	var ax := float(animal["x"])
+	var ay := float(animal["y"])
+	map.add_filth(Vector2i(int(floor(ax)), int(floor(ay))), "blood")
+	push_effect("hit", ax, ay, "#f07c62", "-%d" % int(round(raw_damage)), 0.75)
+	push_audio("hit")
+	if float(animal["hp"]) <= 0.0:
+		animal["dead"] = true
+		animal["designated_hunt"] = false
+		animal["designated_tame"] = false
+		var sp := str(animal.get("species", "Deer"))
+		var info: Dictionary = ANIMAL_SPECIES.get(sp, ANIMAL_SPECIES["Deer"])
+		var drop_c := Vector2i(int(floor(ax)), int(floor(ay)))
+		map.add_item_at(drop_c, {"id": clock.next_id("itm"), "defName": "Meat_Big", "count": int(info["meat"]), "rot_progress": 0.0})
+		map.add_item_at(drop_c, {"id": clock.next_id("itm"), "defName": "Leather_Plain", "count": int(info["leather"]), "rot_progress": 0.0})
+		if sp == "Boomalope":
+			# RimWorld iconic Boomalope death fire burst!
+			ecology.ignite_cell(map, drop_c, 0.9)
+			push_effect("hit", ax, ay, "#ff9944", "폭발!", 1.1)
+			push_audio("explosion")
+		else:
+			push_effect("hit", ax, ay - 0.2, "#e8c488", "사냥 완료 +%d고기" % int(info["meat"]), 1.0)
+		return {"killed": true, "meat": int(info["meat"]), "leather": int(info["leather"])}
+	# RimWorld manhunter revenge roll when wild animal is shot
+	if not bool(animal.get("tamed", false)) and not attacker.is_empty():
+		var revenge_chance := 0.25 if str(animal.get("species", "")) == "Wolf_Timber" else 0.08
+		if clock.randf() < revenge_chance:
+			animal["manhunter"] = true
+			push_effect("hit", ax, ay - 0.3, "#ff6050", "반격!", 1.0)
+	return {"killed": false}
+
+
+func trigger_disease(pawn_id: String, def_name: String = "Flu") -> bool:
+	for p in colonists:
+		if str(p.get("id", "")) == pawn_id and not bool(p.get("dead", false)):
+			for h in p.get("hediffs", []):
+				if str(h.get("defName", "")) == def_name:
+					return false
+			p["hediffs"].append({
+				"defName": def_name,
+				"part": "WholeBody",
+				"severity": 0.14,
+				"bleedRate": 0.0,
+				"injury": false,
+				"tended": false,
+				"tendQuality": 0.0,
+				"immunity": 0.05,
+				"seed": clock.randi_range(1, 99999),
+			})
+			push_effect("hit", float(p["x"]), float(p["y"]), "#d2a8e6", "질병 발병!", 1.0)
+			return true
+	return false
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
 		var prev_hour := clock.hour_of_day()
 
-		# Normal tick: pawn AI movement, work & live combat
+		# Normal tick: pawn AI, wildlife AI, turrets/traps, and combat
 		for p in colonists:
 			ai.step_pawn_job(p, self, 1)
+		_step_animals_tick()
+		_step_defenses_tick()
 		_step_combat_tick()
 
 		# 150-tick interval: Needs, Mood, Health, Fire
@@ -361,6 +490,129 @@ func _sync_auto_cook_bill() -> void:
 			return
 
 
+func _step_animals_tick() -> void:
+	for a in animals:
+		if bool(a.get("dead", false)):
+			continue
+		a["combat_cooldown"] = maxi(0, int(a.get("combat_cooldown", 0)) - 1)
+		if bool(a.get("manhunter", false)):
+			var tgt := _nearest_standing(Vector2(float(a["x"]), float(a["y"])), colonists)
+			if not tgt.is_empty():
+				var apos := Vector2(float(a["x"]), float(a["y"]))
+				var tpos := Vector2(float(tgt["x"]), float(tgt["y"]))
+				var d := apos.distance_to(tpos)
+				a["facing"] = _facing_from_vec(tpos - apos)
+				if d <= 1.55 and int(a["combat_cooldown"]) <= 0:
+					a["combat_cooldown"] = 85
+					var dmg_res := health.apply_damage_to_pawn(tgt, 9.0, "Scratch", 0.1, clock)
+					if float(dmg_res.get("applied", 0.0)) > 0.0:
+						map.add_filth(Vector2i(int(floor(tpos.x)), int(floor(tpos.y))), "blood")
+						push_effect("hit", tpos.x, tpos.y, "#f2785c", "-%d" % int(round(float(dmg_res["applied"]))), 0.75)
+						push_audio("hit")
+				elif d > 1.55:
+					var dir := (tpos - apos) / d
+					var step := float(a.get("speed", 4.0)) * 0.65 / float(RWorldClock.TICKS_PER_REAL_SECOND)
+					var nx := apos.x + dir.x * step
+					var ny := apos.y + dir.y * step
+					if map.is_passable(Vector2i(int(floor(nx)), int(floor(ny))), false):
+						a["x"] = nx
+						a["y"] = ny
+				continue
+
+		var path: Array = a.get("path", [])
+		if not path.is_empty():
+			var next_c: Vector2i = path[0]
+			var tv := Vector2(next_c) + Vector2(0.5, 0.5)
+			var cv := Vector2(float(a["x"]), float(a["y"]))
+			var d := cv.distance_to(tv)
+			var step := float(a.get("speed", 4.0)) * 0.45 / float(RWorldClock.TICKS_PER_REAL_SECOND)
+			if d > 1e-4:
+				a["facing"] = _facing_from_vec(tv - cv)
+			if d <= step + 1e-4:
+				a["x"] = tv.x
+				a["y"] = tv.y
+				path.remove_at(0)
+			else:
+				var dir := (tv - cv) / d
+				a["x"] = cv.x + dir.x * step
+				a["y"] = cv.y + dir.y * step
+		else:
+			a["wander_cooldown"] = int(a.get("wander_cooldown", 120)) - 1
+			if int(a["wander_cooldown"]) <= 0:
+				a["wander_cooldown"] = clock.randi_range(160, 380)
+				var start := Vector2i(int(floor(float(a["x"]))), int(floor(float(a["y"]))))
+				var dest := start + Vector2i(clock.randi_range(-3, 3), clock.randi_range(-3, 3))
+				if bool(a.get("tamed", false)):
+					# Keep tamed pets near the colony yard
+					dest.x = clampi(dest.x, 8, 19)
+					dest.y = clampi(dest.y, 14, 19)
+				if map.is_passable(dest, false):
+					a["path"] = map.find_path(start, dest, false, false, true)
+
+
+func _step_defenses_tick() -> void:
+	# 1. Spike Traps spring when hostile raiders step onto them
+	var sprung_traps: Array[int] = []
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		var dn := str(b.get("defName", ""))
+		if dn == "TrapSpike" and bool(b.get("armed", true)):
+			var tc := map.cell_from_idx(int(bi))
+			var tpos := Vector2(tc) + Vector2(0.5, 0.5)
+			for r in raiders:
+				if bool(r.get("dead", false)) or bool(r.get("downed", false)):
+					continue
+				if Vector2(float(r["x"]), float(r["y"])).distance_to(tpos) <= 0.68:
+					var res := health.apply_damage_to_pawn(r, 42.0, "Stab", 0.25, clock)
+					var dmg := float(res.get("applied", 0.0))
+					map.add_filth(tc, "blood")
+					push_effect("hit", float(r["x"]), float(r["y"]), "#ff7b5c", "함정! -%d" % int(round(dmg)), 1.0)
+					push_audio("trap")
+					sprung_traps.append(int(bi))
+					break
+		elif dn == "Turret_MiniTurret" and bool(b.get("powered", false)):
+			b["burst_cooldown"] = maxi(0, int(b.get("burst_cooldown", 0)) - 1)
+			var tc := map.cell_from_idx(int(bi))
+			var tpos := Vector2(tc) + Vector2(0.5, 0.5)
+			var tgt := _nearest_standing(tpos, raiders)
+			if tgt.is_empty():
+				# Also target manhunter animals
+				for a in animals:
+					if not bool(a.get("dead", false)) and bool(a.get("manhunter", false)):
+						if tpos.distance_to(Vector2(float(a["x"]), float(a["y"]))) <= 15.5:
+							tgt = a
+							break
+			if not tgt.is_empty():
+				var gpos := Vector2(float(tgt["x"]), float(tgt["y"]))
+				var dist := tpos.distance_to(gpos)
+				if dist <= 15.5:
+					b["aim_angle"] = (gpos - tpos).angle()
+					if int(b["burst_cooldown"]) <= 0:
+						b["burst_cooldown"] = 48
+						push_effect("shot", tpos.x, tpos.y - 0.1, "#ffe47a", "", 0.30, gpos.x, gpos.y - 0.1)
+						push_audio("turret_shot")
+						var cover := health.compute_cover_block_chance(tc, Vector2i(int(floor(gpos.x)), int(floor(gpos.y))), map)
+						var hit_p := clampf((0.72 - dist * 0.02) * (1.0 - cover), 0.12, 0.85)
+						if clock.randf() <= hit_p:
+							if tgt.has("species"):
+								damage_animal(tgt, 11.0)
+							else:
+								var dres := health.apply_damage_to_pawn(tgt, 11.0, "Bullet", 0.16, clock)
+								var app := float(dres.get("applied", 0.0))
+								if app > 0.0:
+									map.add_filth(Vector2i(int(floor(gpos.x)), int(floor(gpos.y))), "blood")
+									push_effect("hit", gpos.x, gpos.y, "#ff9366", "포탑 -%d" % int(round(app)), 0.8)
+								else:
+									push_effect("hit", gpos.x, gpos.y, "#9cc9e8", "방어!", 0.65)
+						else:
+							push_effect("hit", gpos.x + (clock.randf() - 0.5) * 0.4, gpos.y, "#b8c0b4", "빗나감", 0.45)
+
+	for bi in sprung_traps:
+		var tc := map.cell_from_idx(bi)
+		map.buildings.erase(bi)
+		production.place_blueprint(map, tc, "TrapSpike", "Steel")
+
+
 func _step_combat_tick() -> void:
 	# Age & prune visual combat/action effects
 	var dt := 1.0 / float(RWorldClock.TICKS_PER_REAL_SECOND)
@@ -388,6 +640,7 @@ func _step_combat_tick() -> void:
 		var dist := rpos.distance_to(tpos)
 		if dist <= float(ws["range"]):
 			r["job"] = null
+			r["facing"] = _facing_from_vec(tpos - rpos)
 			if int(r["combat_cooldown"]) <= 0:
 				_perform_attack(r, target, wdef, ws)
 		else:
@@ -409,8 +662,11 @@ func _step_combat_tick() -> void:
 			continue
 		var wdef := _primary_weapon_def(c)
 		var ws: Dictionary = WEAPON_STATS.get(wdef, WEAPON_STATS["Gun_BoltActionRifle"])
-		var dist := Vector2(float(c["x"]), float(c["y"])).distance_to(Vector2(float(target["x"]), float(target["y"])))
+		var cpos := Vector2(float(c["x"]), float(c["y"]))
+		var tpos := Vector2(float(target["x"]), float(target["y"]))
+		var dist := cpos.distance_to(tpos)
 		if dist <= float(ws["range"]):
+			c["facing"] = _facing_from_vec(tpos - cpos)
 			_perform_attack(c, target, wdef, ws)
 
 
@@ -436,6 +692,8 @@ func _move_raider_toward(raider: Dictionary, goal_cell: Vector2i) -> void:
 	var target_v := Vector2(next_c) + Vector2(0.5, 0.5)
 	var cur_v := Vector2(float(raider["x"]), float(raider["y"]))
 	var d := cur_v.distance_to(target_v)
+	if d > 1e-4:
+		raider["facing"] = _facing_from_vec(target_v - cur_v)
 	if d <= travel + 1e-4:
 		raider["x"] = target_v.x
 		raider["y"] = target_v.y
@@ -473,12 +731,20 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 		if applied <= 0.0:
 			push_effect("hit", tx, ty, "#9cc9e8", "방어!", 0.7)
 		else:
+			if applied >= 3.0:
+				map.add_filth(Vector2i(int(floor(tx)), int(floor(ty))), "blood")
 			push_effect("hit", tx, ty, "#f2785c", "-%d" % int(round(applied)), 0.8)
 			push_audio("hit")
 			if bool(dmg_res.get("killed", false)):
 				push_effect("hit", tx, ty - 0.2, "#ff5544", "사망", 1.1)
 	else:
 		push_effect("hit", tx + (clock.randf() - 0.5) * 0.4, ty + (clock.randf() - 0.5) * 0.4, "#b8c0b4", "빗나감", 0.55)
+
+
+static func _facing_from_vec(v: Vector2) -> String:
+	if absf(v.x) > absf(v.y):
+		return "east" if v.x >= 0.0 else "west"
+	return "south" if v.y >= 0.0 else "north"
 
 
 func _primary_weapon_def(pawn: Dictionary) -> String:
@@ -524,6 +790,7 @@ func get_summary() -> Dictionary:
 		"rooms": env.rooms.size(),
 		"power_nets": env.power_nets.size(),
 		"alive_colonists": alive,
+		"animals_count": animals.size(),
 		"wealth": story.compute_colony_wealth(map, colonists),
 		"threat_points": story.default_threat_points(map, colonists),
 		"unlocked_research": production.unlocked_research.keys(),
@@ -538,8 +805,17 @@ func to_dict() -> Dictionary:
 	var serialized_raiders: Array = []
 	for r in raiders:
 		serialized_raiders.append(_serialize_pawn(r))
+	var serialized_animals: Array = []
+	for a in animals:
+		var acopy: Dictionary = a.duplicate(true)
+		if acopy.get("path") is Array:
+			var parr: Array = []
+			for pt in acopy["path"]:
+				parr.append([pt.x, pt.y] if pt is Vector2i else pt)
+			acopy["path"] = parr
+		serialized_animals.append(acopy)
 	return {
-		"schema_version": 2,
+		"schema_version": 3,
 		"format": "rworld-sim-save",
 		"clock": clock.to_dict(),
 		"map": map.to_dict(),
@@ -553,6 +829,7 @@ func to_dict() -> Dictionary:
 		"meal_target_count": meal_target_count,
 		"colonists": serialized_colonists,
 		"raiders": serialized_raiders,
+		"animals": serialized_animals,
 	}
 
 
@@ -573,6 +850,18 @@ func from_dict(d: Dictionary) -> void:
 	raiders.clear()
 	for r in d.get("raiders", []):
 		raiders.append(_deserialize_pawn(r))
+	animals.clear()
+	for a in d.get("animals", []):
+		var ac: Dictionary = a.duplicate(true)
+		if ac.get("path") is Array:
+			var parr: Array[Vector2i] = []
+			for pt in ac["path"]:
+				if pt is Array and pt.size() >= 2:
+					parr.append(Vector2i(int(pt[0]), int(pt[1])))
+				elif pt is Vector2i:
+					parr.append(pt)
+			ac["path"] = parr
+		animals.append(ac)
 	effects.clear()
 	audio_events.clear()
 	env.compute_outdoor_temp(clock)
@@ -647,6 +936,7 @@ func _create_colonist(p_name: String, pos: Vector2, skill_overrides: Dictionary,
 		"hostile": false,
 		"x": pos.x,
 		"y": pos.y,
+		"facing": "south",
 		"traits": traits,
 		"appearance": appearance,
 		"equipment": {
@@ -655,7 +945,8 @@ func _create_colonist(p_name: String, pos: Vector2, skill_overrides: Dictionary,
 		},
 		"work_priorities": {
 			"Firefighter": 1, "Doctor": 1, "Construction": 2, "Growing": 2,
-			"Mining": 2, "PlantCutting": 2, "Cooking": 2, "Crafting": 3, "Hauling": 3, "Research": 2,
+			"Mining": 2, "PlantCutting": 2, "Hunting": 2, "Handling": 2,
+			"Cooking": 2, "Crafting": 3, "Hauling": 3, "Research": 2,
 		},
 		"drafted": false,
 		"sleeping": false,
