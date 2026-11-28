@@ -100,10 +100,13 @@ func get_planar_basis() -> Dictionary:
 
 func update_camera(dt: float, target_xz: Vector2) -> void:
 	var desired: Vector3 = Vector3(target_xz.x, 0.0, target_xz.y) + target_offset
-	current_pos = current_pos.lerp(desired, clamp(dt * 9.0, 0.0, 1.0))
+	if current_pos.distance_to(desired) > 15.0 or dt >= 0.9:
+		current_pos = desired
+	else:
+		current_pos = current_pos.lerp(desired, clamp(dt * 14.0, 0.0, 1.0))
 	heading_deg = lerp(heading_deg, heading_target, clamp(dt * 12.0, 0.0, 1.0))
 	pitch_deg = lerp(pitch_deg, pitch_target, clamp(dt * 12.0, 0.0, 1.0))
-	distance = lerp(distance, distance_target, clamp(dt * 9.0, 0.0, 1.0))
+	distance = lerp(distance, distance_target, clamp(dt * 10.0, 0.0, 1.0))
 
 	var pitch: float = deg_to_rad(pitch_deg)
 	var heading: float = deg_to_rad(heading_deg)

@@ -669,7 +669,14 @@ func _run() -> void:
 		main_cam.zoom_out()
 		main_cam.zoom_out()
 		_check(main_cam.distance_target > prev_dist and main_cam.distance_target <= main_cam.max_dist, "CAM_ZOOM_OUT")
+		# 캐릭터 이동 시 카메라 실시간 추적 및 PlayForge 아바타 포트레이트 모드(카메라 탈취 방지) 검증
+		_check(int(ProjectSettings.get_setting("playforge/avatar/presentation_mode", 0)) == 1, "PLAYFORGE_AVATAR_PORTRAIT_MODE_NO_CAM_HIJACK")
 		main_cam.update_camera(1.0, main_sim.player_pos)
+		var cam_before: Vector3 = main_cam.global_position
+		for _mi in range(25):
+			main_sim.step(1.0 / 30.0, Vector2(1.0, 0.0))
+			main_cam.update_camera(1.0 / 30.0, main_sim.player_pos)
+		_check(main_cam.current and main_cam.current_pos.x > 3.5 and (main_cam.global_position.x - cam_before.x) > 3.5, "CAM_FOLLOWS_MOVING_PLAYER", "cur=%s delta_x=%.2f" % [str(main_cam.current_pos), main_cam.global_position.x - cam_before.x])
 		inst.queue_free()
 
 	var summary: Dictionary = {"passed": passed, "failed": failed, "errors": errors}

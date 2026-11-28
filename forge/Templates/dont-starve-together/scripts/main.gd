@@ -72,6 +72,8 @@ func _process(dt: float) -> void:
 		_sim_accum -= fixed_step
 		sim.step(fixed_step, move_vec)
 
+	if not cam.current:
+		cam.make_current()
 	cam.update_camera(dt, sim.player_pos)
 	renderer.sync_visuals(dt)
 	hud.update_postprocess(dt, renderer.consume_impact_pulse())
