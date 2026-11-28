@@ -13,8 +13,8 @@ const INK := Color("#293126")
 const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
-const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console"]
+const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -85,6 +85,11 @@ const BUILDING_TEX_MAP := {
 	"Sarcophagus": "things/building/misc/sarcophagusfull_north.png",
 	"SteleGrand": "things/building/furniture/grandstele.png",
 	"CrashedPsychicShipPart": "things/building/exotic/crashedshippart.png",
+	"WindTurbine": "things/building/power/windturbine/windturbinebody_south.png",
+	"DeepDrill": "things/building/production/deepdrill.png",
+	"GroundPenetratingScanner": "things/building/misc/groundpenetratingscanner.png",
+	"Turret_Autocannon": "things/building/security/turretheavy_base.png",
+	"Turret_Sniper": "things/building/security/turretheavy_base.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -111,13 +116,17 @@ const ITEM_TEX_MAP := {
 	"Apparel_PowerArmorHelmet": "things/pawn/humanlike/apparel/powerarmorhelmet/powerarmorhelmet.png",
 	"Gold": "things/item/resource/gold/gold_b.png",
 	"Plasteel": "things/item/resource/plasteel/plasteel_b.png",
+	"Uranium": "things/item/resource/uranium/uranium_b.png",
+	"Jade": "things/item/resource/jade/jade_b.png",
 	"InsectJelly": "things/item/resource/animalproductraw/insectjelly/insectjelly_b.png",
 	"Chemfuel": "things/item/resource/chemfuel.png",
 	"Beer": "things/item/drug/beer/beer_b.png",
 	"Ambrosia": "things/item/drug/ambrosia/ambrosia_b.png",
 	"AIPersonaCore": "things/item/special/aipersonacore.png",
+	"ThrumboHorn": "things/item/special/thrumbohorn.png",
 }
 const ANIMAL_SCALE := {
+	"Thrumbo": 1.78,
 	"Muffalo": 1.30,
 	"Boomalope": 1.18,
 	"Deer": 1.06,
@@ -128,7 +137,7 @@ const ANIMAL_SCALE := {
 }
 const WALL_LINK_DEFS := ["Wall", "Door", "Autodoor", "Cooler", "Vent", "Granite", "MineableSteel", "MineableComponentsIndustrial"]
 const ROCK_LINK_DEFS := ["Granite", "MineableSteel", "MineableComponentsIndustrial", "Wall"]
-const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery"]
+const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery", "GeothermalGenerator", "WindTurbine"]
 
 var overlay: String = "":
 	set(value):
@@ -430,12 +439,14 @@ func _draw() -> void:
 			var cell := Vector2i(x, y)
 			_draw_ground(cell, tiles[y * dims.x + x], tiles, dims)
 
-	# Pass 1b: R_world Blood & Dirt Filth splatters
+	# Pass 1b: R_world Blood & Dirt Filth splatters + Underground Mineral Ore Overlay
 	if _is_rworld():
 		for fl in _state.get("filth", []):
 			var fc := Vector2i(int(fl.get("x", 0)), int(fl.get("y", 0)))
 			if region.has_point(fc):
 				_draw_rworld_filth(fc, fl)
+		if overlay == "deep_ore":
+			_draw_rworld_deep_ores(region)
 
 	# Pass 2: Buildings, Plants, Crops, Designations, Fire
 	for y in range(region.position.y, region.end.y):
@@ -519,11 +530,13 @@ func _draw() -> void:
 	_draw_target()
 	draw_set_transform(Vector2.ZERO)
 
-	# Pass 7: Screen-space Rain/Snow Weather, Victory Banner, Tactical Minimap & Clickable RimWorld Letter Stack
+	# Pass 7: Screen-space Rain/Snow/Space Weather, Victory Banner, Tactical Minimap & Clickable RimWorld Letter Stack
 	if _is_rworld() and _state.get("weather") == "rain":
 		_draw_rworld_rain()
 	elif _is_rworld() and _state.get("weather") == "snow":
 		_draw_rworld_snow()
+	if _is_rworld():
+		_draw_rworld_space_condition()
 	if _is_rworld() and bool(_state.get("victory", false)):
 		_draw_rworld_victory_banner()
 	if _is_rworld():
@@ -816,6 +829,67 @@ func _draw_rworld_snow() -> void:
 		draw_circle(Vector2(sx, sy), r, Color(0.95, 0.98, 1.0, 0.72), true, -1.0, true)
 
 
+func _draw_rworld_deep_ores(region: Rect2i) -> void:
+	var ores: Array = _state.get("deepOres", [])
+	if ores.is_empty():
+		return
+	var pulse := 0.82 + sin(_clock * 4.2) * 0.18
+	var labeled_defs: Dictionary = {}
+	var ore_ko := {"Plasteel": "심층 플라스틸", "Uranium": "심층 우라늄", "Jade": "심층 비취"}
+	for entry in ores:
+		if not (entry is Dictionary):
+			continue
+		var ox := int(entry.get("x", -1))
+		var oy := int(entry.get("y", -1))
+		var cell := Vector2i(ox, oy)
+		if not region.has_point(cell):
+			continue
+		var odn := str(entry.get("defName", "Plasteel"))
+		var cnt := int(entry.get("count", 0))
+		var col := Color("#4ce8ff")
+		if odn == "Uranium":
+			col = Color("#7af268")
+		elif odn == "Jade":
+			col = Color("#3ee8a5")
+		var pos := Vector2(cell)
+		draw_rect(Rect2(pos + Vector2(0.05, 0.05), Vector2(0.90, 0.90)), Color(col.r, col.g, col.b, 0.24 * pulse))
+		draw_rect(Rect2(pos + Vector2(0.05, 0.05), Vector2(0.90, 0.90)), Color(col.r, col.g, col.b, 0.82), false, 0.045)
+		var otex := _sprite_for_def(odn)
+		if otex != null:
+			draw_texture_rect(otex, Rect2(pos + Vector2(0.20, 0.18), Vector2(0.60, 0.60)), false, Color(1.0, 1.0, 1.0, 0.90))
+		_draw_world_text(pos + Vector2(0.50, 0.86), str(cnt), Color("#f4fff8"), 15)
+		if not labeled_defs.has(odn):
+			labeled_defs[odn] = true
+			var lbl := "%s (%d)" % [str(ore_ko.get(odn, odn)), cnt]
+			_draw_name_pill(pos + Vector2(1.0, 2.26), lbl, Color(0.06, 0.20, 0.18, 0.92), col.lightened(0.25))
+
+
+func _draw_rworld_space_condition() -> void:
+	var cond := str(_state.get("gameCondition", ""))
+	if cond.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	if cond == "Eclipse":
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.14, 0.10, 0.30, 0.24))
+		# Eclipsed corona emblem + banner at top-left
+		var banner := Rect2(Vector2(14.0, 12.0), Vector2(406.0, 34.0))
+		draw_rect(banner, Color(0.10, 0.08, 0.22, 0.92))
+		draw_rect(banner, Color("#9d88ff"), false, 1.5)
+		var corona_c := banner.position + Vector2(22.0, 17.0)
+		var cpulse := 1.0 + sin(_clock * 3.5) * 0.12
+		draw_circle(corona_c, 11.0 * cpulse, Color(0.68, 0.56, 1.0, 0.45), true, -1.0, true)
+		draw_arc(corona_c, 9.0, 0.0, TAU, 24, Color("#ffd98e"), 1.8, true)
+		draw_circle(corona_c + Vector2(1.5, -0.5), 7.5, Color("#0b0918"), true, -1.0, true)
+		draw_string(font, banner.position + Vector2(40.0, 22.0), "개기 일식 진행 중 · 주간 태양광 차단 (풍력·지열 가동)", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#ece4ff"))
+	elif cond == "SolarFlare":
+		var shimmer := 0.07 + absf(sin(_clock * 5.2)) * 0.06
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 86.0)), Color(1.0, 0.72, 0.24, shimmer))
+		var banner := Rect2(Vector2(14.0, 12.0), Vector2(432.0, 34.0))
+		draw_rect(banner, Color(0.26, 0.14, 0.05, 0.93))
+		draw_rect(banner, Color("#ffbe55"), false, 1.6)
+		draw_string(font, banner.position + Vector2(14.0, 22.0), "⚡ 태양 흑점 폭발 (EMP) · 모든 전기 설비·포탑 일시 마비!", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#ffe9b8"))
+
+
 func _draw_rworld_ancient_and_room_badges() -> void:
 	var ad: Dictionary = _state.get("ancientDanger", {})
 	if str(ad.get("state", "none")) == "sealed":
@@ -877,8 +951,12 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 				var bdn := str(b.get("defName", ""))
 				if bdn.begins_with("Ship_"):
 					col = Color("#5ceeff")
-				elif bdn == "GeothermalGenerator":
+				elif bdn == "GeothermalGenerator" or bdn == "WindTurbine":
 					col = Color("#6ef5b8")
+				elif bdn == "DeepDrill" or bdn == "GroundPenetratingScanner":
+					col = Color("#4be8ff")
+				elif bdn == "Turret_Autocannon" or bdn == "Turret_Sniper":
+					col = Color("#ffd268")
 				elif bdn == "Hive" or bdn == "GlowPod":
 					col = Color("#8cf24b")
 				elif bdn == "HydroponicsBasin":
@@ -1470,6 +1548,88 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 				draw_texture_rect(st_tex, Rect2(pos + Vector2(-0.28, -0.48), Vector2(1.56, 1.66)), false, Color("#f7dc88") if stuff == "Gold" else Color("#ded8cc"))
 			return
 
+	# 2g. Phase 8: Wind Turbine (3 spinning blades), Heavy Autocannon & Uranium Slug Turrets, Deep Drill & Ground-Penetrating Scanner
+	if def_name in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner"]:
+		var is_emp := (str(_state.get("gameCondition", "")) == "SolarFlare")
+		if def_name == "WindTurbine":
+			var wt_body := _sprite_for_def(def_name, stuff, rot)
+			var blade_tex := _load_rw_tex("things/building/power/windturbine/windturbineblades.png")
+			draw_rect(Rect2(pos + Vector2(-0.52, -0.42), Vector2(2.04, 1.94)), Color(0.05, 0.08, 0.09, 0.38))
+			if wt_body != null:
+				draw_texture_rect(wt_body, Rect2(pos + Vector2(-0.58, -0.58), Vector2(2.16, 2.16)), false)
+			if blade_tex != null:
+				var wind_k := clampf(float(_state.get("windIntensity", 0.85)), 0.25, 1.35)
+				var spin := _clock * 2.85 * wind_k
+				var world_scale := _scale()
+				var origin := size * 0.5 - _center * world_scale
+				var hub_px := origin + (pos + Vector2(0.50, 0.34)) * world_scale
+				var bw := 3.40
+				var bh := bw * float(blade_tex.get_height()) / maxf(1.0, float(blade_tex.get_width()))
+				for bi in range(3):
+					draw_set_transform(hub_px, spin + float(bi) * TAU / 3.0, Vector2.ONE * world_scale)
+					draw_texture_rect(blade_tex, Rect2(Vector2(-bw * 0.5, -bh * 0.5), Vector2(bw, bh)), false, Color(0.96, 0.98, 1.0, 0.98))
+				draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+				draw_circle(pos + Vector2(0.50, 0.34), 0.14, Color("#cfd8dc"), true, -1.0, true)
+				draw_circle(pos + Vector2(0.50, 0.34), 0.07, Color("#566870"), true, -1.0, true)
+			var w_led := Color("#e06855") if is_emp else Color("#6ef5b8")
+			draw_circle(pos + Vector2(1.06, 1.06), 0.095, w_led, true, -1.0, true)
+			if is_emp:
+				_draw_emp_sparks(pos + Vector2(0.50, 0.50))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "Turret_Autocannon" or def_name == "Turret_Sniper":
+			var h_base := _load_rw_tex("things/building/security/turretheavy_base.png")
+			var top_rel := "things/building/security/turretautocannon_top.png" if def_name == "Turret_Autocannon" else "things/building/security/turretsniper_top.png"
+			var h_top := _load_rw_tex(top_rel)
+			draw_circle(pos + Vector2(0.50, 0.58), 0.76, Color(0.06, 0.08, 0.08, 0.44), true, -1.0, true)
+			if h_base != null:
+				draw_texture_rect(h_base, Rect2(pos + Vector2(-0.62, -0.62), Vector2(2.24, 2.24)), false, Color("#d4dcd8"))
+			if h_top != null:
+				var aim := float(building.get("aimAngle", 0.0))
+				var world_scale := _scale()
+				var origin := size * 0.5 - _center * world_scale
+				var center_px := origin + (pos + Vector2(0.50, 0.48)) * world_scale
+				draw_set_transform(center_px, aim, Vector2.ONE * world_scale)
+				var top_sz := 2.48 if def_name == "Turret_Sniper" else 2.34
+				draw_texture_rect(h_top, Rect2(Vector2(-top_sz * 0.5, -top_sz * 0.5), Vector2(top_sz, top_sz)), false)
+				draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+			var powered := bool(building.get("powered", false)) and not is_emp
+			var t_led := (Color("#76f0ff") if def_name == "Turret_Sniper" else Color("#6ef598")) if powered else Color("#e85d4a")
+			draw_circle(pos + Vector2(1.08, 1.08), 0.10, t_led, true, -1.0, true)
+			if is_emp:
+				_draw_emp_sparks(pos + Vector2(0.50, 0.50))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "DeepDrill":
+			var dd_tex := _sprite_for_def(def_name, stuff, rot)
+			var active_d := bool(building.get("powered", false)) and not is_emp
+			var vib := Vector2(sin(_clock * 28.0) * 0.025, cos(_clock * 24.0) * 0.02) if active_d else Vector2.ZERO
+			draw_circle(pos + Vector2(0.50, 0.58), 0.48, Color(0.06, 0.09, 0.08, 0.40), true, -1.0, true)
+			if active_d:
+				draw_arc(pos + Vector2(0.50, 0.54), 0.52, 0.0, TAU, 24, Color(0.38, 0.94, 0.78, 0.48), 0.045, true)
+			if dd_tex != null:
+				draw_texture_rect(dd_tex, Rect2(pos + Vector2(-0.18, -0.22) + vib, Vector2(1.36, 1.36)), false)
+			_bar(pos + Vector2(0.10, 0.90), 0.80, float(building.get("drillProgress", 0.65)), Color("#5cf2c0"))
+			if is_emp:
+				_draw_emp_sparks(pos + Vector2(0.50, 0.50))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "GroundPenetratingScanner":
+			var gs_tex := _sprite_for_def(def_name, stuff, rot)
+			var active_s := bool(building.get("powered", false)) and not is_emp
+			draw_rect(Rect2(pos + Vector2(-0.28, -0.20), Vector2(1.56, 1.48)), Color(0.05, 0.09, 0.09, 0.40))
+			if active_s:
+				for ri in range(2):
+					var rp := fposmod(_clock * 0.55 + float(ri) * 0.5, 1.0)
+					draw_arc(pos + Vector2(0.50, 0.50), 0.55 + rp * 2.6, 0.0, TAU, 32, Color(0.35, 0.95, 0.75, (1.0 - rp) * 0.50), 0.05, true)
+			if gs_tex != null:
+				draw_texture_rect(gs_tex, Rect2(pos + Vector2(-0.34, -0.34), Vector2(1.68, 1.68)), false)
+			draw_circle(pos + Vector2(0.94, 0.94), 0.09, Color("#5ef5c2") if active_s else Color("#e06855"), true, -1.0, true)
+			if is_emp:
+				_draw_emp_sparks(pos + Vector2(0.50, 0.50))
+			_draw_building_hp(pos, building)
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -1521,10 +1681,21 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 		elif def_name == "Cooler":
 			draw_circle(pos + Vector2(0.22, 0.5), 0.09, Color("#6bc5e8"))
 			draw_circle(pos + Vector2(0.80, 0.5), 0.09, Color("#e87556"))
+		if str(_state.get("gameCondition", "")) == "SolarFlare" and def_name in ["SolarGenerator", "Battery", "Heater", "Cooler", "ElectricStove", "OrbitalTradeBeacon", "Autodoor"]:
+			_draw_emp_sparks(pos + Vector2(0.5, 0.5))
 		_draw_building_hp(pos, building)
 		return
 
 	_draw_structure(pos, building)
+
+
+func _draw_emp_sparks(center: Vector2) -> void:
+	var phase := _clock * 9.0 + center.x * 2.3 + center.y * 1.7
+	var a1 := fposmod(phase, TAU)
+	var p1 := center + Vector2(cos(a1), sin(a1)) * 0.34
+	var p2 := center + Vector2(cos(a1 + 2.1), sin(a1 + 2.1)) * 0.28
+	draw_line(p1, center + Vector2(0.06, -0.05), Color(0.55, 0.94, 1.0, 0.88), 0.045, true)
+	draw_line(center + Vector2(0.06, -0.05), p2, Color(1.0, 0.84, 0.36, 0.88), 0.045, true)
 
 
 func _draw_building_hp(pos: Vector2, building: Dictionary) -> void:
@@ -1604,11 +1775,12 @@ func _draw_rworld_animal(animal: Dictionary, pos: Vector2) -> void:
 	if hp < max_hp - 0.5:
 		_bar(pos + Vector2(-0.26, -0.52), 0.52, hp / maxf(1.0, max_hp), Color("#e57d65"))
 
-	# Name pill for tamed pets, pack muffalo, or selected/manhunter animals
-	if bool(animal.get("tamed", false)) or bool(animal.get("manhunter", false)) or _selected_animal == str(animal.get("id", "")):
-		var bg := Color(0.34, 0.10, 0.10, 0.84) if bool(animal.get("manhunter", false)) else Color(0.08, 0.24, 0.22, 0.82)
-		var fg := Color("#ffb4a4") if bool(animal.get("manhunter", false)) else Color("#98ebd2")
-		_draw_name_pill(pos + Vector2(0.0, 0.44), str(animal.get("name", sp)), bg, fg)
+	# Name pill for rare Thrumbo, tamed pets, pack muffalo, or selected/manhunter animals
+	if sp == "Thrumbo" or bool(animal.get("tamed", false)) or bool(animal.get("manhunter", false)) or _selected_animal == str(animal.get("id", "")):
+		var bg := Color(0.28, 0.22, 0.06, 0.90) if sp == "Thrumbo" else (Color(0.34, 0.10, 0.10, 0.84) if bool(animal.get("manhunter", false)) else Color(0.08, 0.24, 0.22, 0.82))
+		var fg := Color("#fff0a6") if sp == "Thrumbo" else (Color("#ffb4a4") if bool(animal.get("manhunter", false)) else Color("#98ebd2"))
+		var pill_txt := ("★ %s" % str(animal.get("name", sp))) if sp == "Thrumbo" else str(animal.get("name", sp))
+		_draw_name_pill(pos + Vector2(0.0, 0.52 if sp == "Thrumbo" else 0.44), pill_txt, bg, fg)
 
 
 func _draw_rworld_mechanoid(actor: Dictionary, pos: Vector2) -> void:

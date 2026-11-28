@@ -51,6 +51,11 @@ const BUILDING_KEY_TO_DEF := {
 	"fermenting_barrel": "FermentingBarrel",
 	"sarcophagus": "Sarcophagus",
 	"stele_grand": "SteleGrand",
+	"wind_turbine": "WindTurbine",
+	"deep_drill": "DeepDrill",
+	"ground_scanner": "GroundPenetratingScanner",
+	"autocannon": "Turret_Autocannon",
+	"uranium_turret": "Turret_Sniper",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -99,6 +104,11 @@ const DEF_TO_BUILDING_KEY := {
 	"FermentingBarrel": "fermenting_barrel",
 	"Sarcophagus": "sarcophagus",
 	"SteleGrand": "stele_grand",
+	"WindTurbine": "wind_turbine",
+	"DeepDrill": "deep_drill",
+	"GroundPenetratingScanner": "ground_scanner",
+	"Turret_Autocannon": "autocannon",
+	"Turret_Sniper": "uranium_turret",
 	"CrashedPsychicShipPart": "psychic_ship",
 	"AncientCryptosleepCasket": "ancient_casket",
 	"Granite": "rock",
@@ -458,6 +468,35 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(tres.get("ok", false)):
 				_add_log("info", "수제 맥주 연회!", str(tres.get("message", "")))
 			return tres
+		"deepMining":
+			var dmres := sim.setup_deep_mining_rig()
+			if bool(dmres.get("ok", false)):
+				_add_log("info", "심층 광맥 탐지", str(dmres.get("message", "")))
+			return dmres
+		"drillOre":
+			var exres := sim.extract_deep_drill_once()
+			if bool(exres.get("ok", false)):
+				_add_log("info", "심층 시추 완료", str(exres.get("message", "")))
+			return exres
+		"windTurbine":
+			var wres := sim.setup_wind_turbine(Vector2i(int(p.get("x", 18)), int(p.get("y", 8))))
+			if bool(wres.get("ok", false)):
+				_add_log("info", "풍력 발전기 완공", str(wres.get("message", "")))
+			return wres
+		"spaceCondition":
+			var scres := sim.set_space_condition(str(p.get("condition", "Eclipse")))
+			_add_log("alert" if not str(p.get("condition", "")).is_empty() else "info", "우주 기상 변화", str(scres.get("message", "")))
+			return scres
+		"thrumbo":
+			var thres := sim.spawn_rare_thrumbo()
+			if bool(thres.get("ok", false)):
+				_add_log("info", "희귀 트럼보 출현!", str(thres.get("message", "")))
+			return thres
+		"heavyTurrets":
+			var htres := sim.setup_heavy_turret_battery()
+			if bool(htres.get("ok", false)):
+				_add_log("info", "중포탑 방어선 구축", str(htres.get("message", "")))
+			return htres
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -905,6 +944,7 @@ func _build_snapshot() -> Dictionary:
 					"full": bool(b.get("full", false)),
 					"hasPod": bool(b.get("has_pod", false)),
 					"fermentProgress": float(b.get("ferment_progress", 0.0)),
+					"drillProgress": float(b.get("drill_progress", 0.0)),
 					"rotation": int(b.get("rotation", 0)),
 					"aimAngle": float(b.get("aim_angle", 0.0)),
 					"armed": bool(b.get("armed", true)),
@@ -1190,16 +1230,29 @@ func _build_snapshot() -> Dictionary:
 			"size": cells_arr.size(),
 		})
 
+	var deep_ores_out: Array = []
+	for dci in sim.deep_ore_grid.keys():
+		var dcc := sim.map.cell_from_idx(int(dci))
+		var od: Dictionary = sim.deep_ore_grid[dci]
+		deep_ores_out.append({"x": dcc.x, "y": dcc.y, "defName": str(od.get("defName", "Plasteel")), "count": int(od.get("count", 0))})
+	var eff_sky_glow := 0.06 if sim.env.game_condition == "Eclipse" else sim.clock.cur_sky_glow()
+
 	var state := {
 		"version": 5,
 		"engineMode": "rworld",
 		"biome": sim.map.biome_def_name,
 		"biomeLabel": biome_ko,
+		"gameCondition": sim.env.game_condition,
+		"windIntensity": sim.env.wind_intensity,
+		"deepOres": deep_ores_out,
+		"uraniumCount": sim.map.count_item_everywhere("Uranium"),
+		"jadeCount": sim.map.count_item_everywhere("Jade"),
+		"thrumboHornCount": sim.map.count_item_everywhere("ThrumboHorn"),
 		"seed": sim.clock.rng_state,
 		"width": sim.map.width,
 		"height": sim.map.height,
 		"time": float(sim.clock.ticks_game) / float(RWorldClock.TICKS_PER_REAL_SECOND),
-		"skyGlow": sim.clock.cur_sky_glow(),
+		"skyGlow": eff_sky_glow,
 		"weather": weather_key,
 		"outsideTemperature": sim.env.outdoor_temp,
 		"tiles": tiles,

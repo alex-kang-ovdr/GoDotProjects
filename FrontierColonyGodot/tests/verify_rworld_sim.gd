@@ -313,6 +313,44 @@ func _run() -> void:
 	var toast_res := sim.hold_beer_social_toast()
 	_check(bool(brew_res.get("ok", false)) and bool(toast_res.get("ok", false)) and sim.map.buildings.has(sim.map.idx(Vector2i(8, 8))), "맥주 양조장·발효통·암브로시아 연회(+18 기분) 및 추모 석관·대형 기념비(SteleGrand) 확인")
 
+	# 12i. Phase 8 checks: Deep Drill & Scanner + Deep Ore Veins, Wind Turbine + Eclipse/SolarFlare EMP, Rare Thrumbo + ThrumboHorn, Heavy Autocannon & Uranium Slug Turrets
+	var dm_res := sim.setup_deep_mining_rig()
+	var uran_before := sim.map.count_item_everywhere("Uranium")
+	var plast_before := sim.map.count_item_everywhere("Plasteel")
+	var drill_res := sim.extract_deep_drill_once()
+	_check(bool(dm_res.get("ok", false)) and bool(drill_res.get("ok", false)) and sim.deep_ore_grid.size() >= 10 and sim.map.count_item_everywhere("Uranium") > uran_before and sim.map.count_item_everywhere("Plasteel") > plast_before, "지면 투과 스캐너·심층 시추기(DeepDrill) 지하 플라스틸·우라늄 채굴 확인")
+
+	sim.clock.ticks_abs_offset = 12 * RWorldClock.TICKS_PER_HOUR # Noon
+	var wt_res := sim.setup_wind_turbine(Vector2i(18, 8))
+	var ecl_res := sim.set_space_condition("Eclipse")
+	var gen_eclipse := 0.0
+	for pnet in sim.env.power_nets:
+		gen_eclipse += float(pnet["generation_w"])
+	var flr_res := sim.set_space_condition("SolarFlare")
+	var gen_flare := 0.0
+	for pnet in sim.env.power_nets:
+		gen_flare += float(pnet["generation_w"])
+	sim.set_space_condition("")
+	_check(bool(wt_res.get("ok", false)) and bool(ecl_res.get("ok", false)) and bool(flr_res.get("ok", false)) and gen_eclipse >= 5400.0 and is_zero_approx(gen_flare), "풍력 발전기(WindTurbine) 개기 일식 발전 유지(%.0fW) 및 태양 흑점 폭발 EMP 정전(%.0fW) 확인" % [gen_eclipse, gen_flare])
+
+	var thr_res := sim.spawn_rare_thrumbo(Vector2(24.5, 9.5))
+	var thr_animal: Dictionary = thr_res.get("animal", {})
+	var horn_before := sim.map.count_item_everywhere("ThrumboHorn")
+	sim.damage_animal(thr_animal, 999.0, sim.colonists[0])
+	_check(bool(thr_res.get("ok", false)) and float(thr_animal.get("maxHp", 0.0)) >= 400.0 and sim.map.count_item_everywhere("ThrumboHorn") == horn_before + 1, "희귀 영물 트럼보(HP 400) 스폰 및 사냥 시 트럼보 뿔(ThrumboHorn) 드랍 확인")
+
+	var ht_res := sim.setup_heavy_turret_battery()
+	var h_mechs := sim.spawn_mechanoid_raid(260.0)
+	h_mechs[0]["x"] = 25.5
+	h_mechs[0]["y"] = 14.5
+	var hp_m0 := float(sim.health.evaluate_capacities(h_mechs[0])["Consciousness"])
+	sim.step_ticks(35)
+	var ac_b: Dictionary = sim.map.buildings.get(sim.map.idx(Vector2i(20, 12)), {})
+	var sn_b: Dictionary = sim.map.buildings.get(sim.map.idx(Vector2i(20, 16)), {})
+	_check(bool(ht_res.get("ok", false)) and int(ac_b.get("burst_cooldown", 0)) > 0 and int(sn_b.get("burst_cooldown", 0)) > 0 and (float(sim.health.evaluate_capacities(h_mechs[0])["Consciousness"]) < hp_m0 or bool(h_mechs[0].get("dead", false)) or not sim.effects.is_empty()), "오토캐논 중포탑·우라늄 슬러그 저격 포탑(AP 75%%) 메카노이드 자동 추적·사격 확인")
+	sim.raiders.clear()
+	sim.effects.clear()
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

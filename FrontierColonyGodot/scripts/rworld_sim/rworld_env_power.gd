@@ -23,6 +23,8 @@ const BATTERY_MIN_STORED_TO_TURN_ON := 5.0
 var base_tile_temp: float = 19.5
 var seasonal_amplitude: float = 12.0
 var outdoor_temp: float = 21.0
+var wind_intensity: float = 0.85
+var game_condition: String = "" # "", "Eclipse", "SolarFlare"
 var rooms: Dictionary = {}      # room_id -> {id, cells, outdoor, temp, roof_thin, roof_thick, roof_none, role, impressiveness}
 var power_nets: Array = []      # Array[{id, cells, generation_w, demand_w, stored_wd, max_wd}]
 
@@ -265,14 +267,16 @@ func _control_temp_change(map: RWorldMap, cell: Vector2i, energy_limit: float, t
 
 
 func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> void:
-	# Reproduces PowerNet + CompPowerBattery (5W self-discharge, efficiency) + CompPowerPlantSolar + CompRefuelable
-	var sky_glow := clock.cur_sky_glow()
+	# Reproduces PowerNet + CompPowerBattery (5W self-discharge, efficiency) + Solar + Wind + Geothermal + SolarFlare EMP
+	var sky_glow := 0.06 if game_condition == "Eclipse" else clock.cur_sky_glow()
+	var flare_emp := (game_condition == "SolarFlare")
 	var conductors: Array[int] = []
 	var consumers: Array[int] = []
 
 	for bi in map.buildings.keys():
 		var b: Dictionary = map.buildings[bi]
-		var bdef := map.db.get_def("ThingDef", str(b.get("defName", "")))
+		var dn_b := str(b.get("defName", ""))
+		var bdef := map.db.get_def("ThingDef", dn_b)
 		var refuel := _find_comp(bdef, "CompProperties_Refuelable")
 		if not refuel.is_empty():
 			var rate_per_day := float(refuel.get("fuelConsumptionRate", 0.0))
@@ -280,9 +284,10 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["fuel"] = maxf(0.0, float(b["fuel"]) - rate_per_day * float(ticks) / float(RWorldClock.TICKS_PER_DAY))
 		var pcomp := _find_comp(bdef, "CompProperties_Power")
 		var bat_comp := _find_comp(bdef, "CompProperties_Battery")
-		if pcomp.is_empty() and bat_comp.is_empty():
+		var custom_pow := dn_b in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor"]
+		if pcomp.is_empty() and bat_comp.is_empty() and not custom_pow:
 			continue
-		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)) or str(b.get("defName", "")) in ["GeothermalGenerator", "Ship_Reactor"]:
+		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)) or dn_b in ["GeothermalGenerator", "Ship_Reactor", "WindTurbine"]:
 			conductors.append(int(bi))
 		else:
 			consumers.append(int(bi))
@@ -355,16 +360,32 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["stored_energy"] = cur_e
 				bats.append({"b": b, "max": max_e, "eff": eff})
 				continue
-			if pcomp.is_empty() or bool(b.get("broken_down", false)):
+			var custom_pow := def_name in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor"]
+			if (pcomp.is_empty() and not custom_pow) or bool(b.get("broken_down", false)):
 				b["powered"] = false
 				continue
 			var base_p := float(pcomp.get("basePowerConsumption", 0.0))
+			if def_name == "WindTurbine":
+				base_p = -2300.0
+			elif def_name == "Turret_Autocannon":
+				base_p = 150.0
+			elif def_name == "Turret_Sniper":
+				base_p = 200.0
+			elif def_name == "DeepDrill":
+				base_p = 200.0
+			elif def_name == "GroundPenetratingScanner":
+				base_p = 700.0
+			if flare_emp:
+				b["powered"] = false
+				continue
 			if base_p < 0.0:
 				# Generator
 				var out_w := -base_p
 				if def_name == "SolarGenerator":
 					var roof_fac := 0.0 if map.is_roofed(map.cell_from_idx(mi)) else 1.0
 					out_w = lerpf(0.0, out_w, sky_glow) * roof_fac
+				elif def_name == "WindTurbine":
+					out_w = out_w * clampf(wind_intensity, 0.15, 1.25)
 				elif not _find_comp(bdef, "CompProperties_Refuelable").is_empty():
 					if float(b.get("fuel", 0.0)) <= 0.0:
 						out_w = 0.0

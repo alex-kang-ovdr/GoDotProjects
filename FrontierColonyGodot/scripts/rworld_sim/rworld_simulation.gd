@@ -2,8 +2,8 @@ class_name RWorldSimulation
 extends RefCounted
 
 ## Unified Defs-driven Godot 4 simulation core reproducing R_world (RimWorld Core / Verse) logic.
-## Phase 7: Orbital Comms & Skyfaller Drop Pods + Transport Pod Launcher + Crashed Psychic Ship Part
-## + Beer Brewing / Fermenting Barrels / Ambrosia + Sarcophagus & Grand Stele Memorial Sanctuary.
+## Phase 8: Deep Drill & Ground-Penetrating Scanner + Wind Turbine & Space Weather (Eclipse/SolarFlare)
+## + Rare Thrumbo & Thrumbo Horn + Heavy Autocannon & Uranium Slug Sniper Turret Battery.
 
 const WEAPON_STATS := {
 	"Gun_BoltActionRifle": {"range": 17.0, "damage": 18.0, "ap": 0.27, "cooldown": 95, "damageDef": "Bullet", "melee": false, "tracer": "#f8e29b"},
@@ -24,6 +24,7 @@ const ANIMAL_SPECIES := {
 	"Turkey": {"label": "칠면조", "hp": 32.0, "speed": 3.8, "meat": 22, "leather": 12, "wildness": 0.55, "predator": false, "sprite": "turkey/turkeytom"},
 	"Wolf_Timber": {"label": "회색 늑대", "hp": 72.0, "speed": 5.4, "meat": 35, "leather": 26, "wildness": 0.82, "predator": true, "sprite": "wolf_timber/wolf_timber"},
 	"Boomalope": {"label": "폭탄사슴", "hp": 88.0, "speed": 4.3, "meat": 50, "leather": 30, "wildness": 0.70, "predator": false, "sprite": "boomalope/boomalope"},
+	"Thrumbo": {"label": "트럼보", "hp": 400.0, "speed": 5.0, "meat": 140, "leather": 80, "wildness": 0.98, "predator": false, "sprite": "thrumbo/thrumbo"},
 }
 const MECH_SPECS := {
 	"Mech_Scyther": {"name": "사이더", "sprite": "scyther", "weapon": "Mech_ScytherBlade", "speed": 5.0, "armor": 0.55, "hp_scale": 1.15},
@@ -73,6 +74,7 @@ var social_relations: Dictionary = {} # "idA|idB" -> {opinion: int, relation: St
 var orbital_ship: Dictionary = {} # {name, kind, silver}
 var drop_pods: Array = [] # Array[{id, x, y, z, ascending, cargo, progress, mechanoid}]
 var psychic_ship_cell: Array = [] # [x, y] when active
+var deep_ore_grid: Dictionary = {} # cell_idx -> {defName, count}
 var victory: bool = false
 var auto_cook_enabled: bool = false
 var meal_target_count: int = 16
@@ -222,6 +224,9 @@ func setup_crashlanded_colony() -> void:
 	orbital_ship = {}
 	drop_pods.clear()
 	psychic_ship_cell = []
+	deep_ore_grid.clear()
+	env.game_condition = ""
+	env.wind_intensity = 0.85
 	victory = false
 	_init_world_nodes()
 	if map.width >= 40 and map.height >= 28:
@@ -875,7 +880,10 @@ func damage_animal(animal: Dictionary, raw_damage: float, attacker: Dictionary =
 		var drop_c := Vector2i(int(floor(ax)), int(floor(ay)))
 		map.add_item_at(drop_c, {"id": clock.next_id("itm"), "defName": "Meat_Big", "count": int(info["meat"]), "rot_progress": 0.0})
 		map.add_item_at(drop_c, {"id": clock.next_id("itm"), "defName": "Leather_Plain", "count": int(info["leather"]), "rot_progress": 0.0})
-		if sp == "Boomalope":
+		if sp == "Thrumbo":
+			map.add_item_at(drop_c, {"id": clock.next_id("itm"), "defName": "ThrumboHorn", "count": 1, "rot_progress": 0.0})
+			push_effect("hit", ax, ay - 0.25, "#fff0a8", "트럼보 뿔 획득!", 1.3)
+		elif sp == "Boomalope":
 			detonate_explosion(Vector2(ax, ay), 2.8, 35.0)
 		else:
 			push_effect("hit", ax, ay - 0.2, "#e8c488", "사냥 완료 +%d고기" % int(info["meat"]), 1.0)
@@ -1602,6 +1610,146 @@ func hold_beer_social_toast() -> Dictionary:
 	return {"ok": true, "message": "정착민 전원이 수제 맥주·암브로시아 건배로 기분 +18을 얻었습니다!"}
 
 
+func setup_deep_mining_rig() -> Dictionary:
+	# Places Ground-Penetrating Scanner + reveals 3 underground mineral lodes + installs 2 DeepDrills
+	var scan_c := Vector2i(16, 17)
+	if map.in_bounds(scan_c):
+		map.plants.erase(map.idx(scan_c))
+		var sc := _spawn_building(scan_c, "GroundPenetratingScanner", "Steel")
+		sc["powered"] = true
+	var lodes: Array = [
+		{"origin": Vector2i(18, 17), "defName": "Plasteel", "count": 150},
+		{"origin": Vector2i(21, 17), "defName": "Uranium", "count": 120},
+		{"origin": Vector2i(15, 19), "defName": "Jade", "count": 90},
+	]
+	for ld in lodes:
+		var lo: Vector2i = ld["origin"]
+		for dy in range(2):
+			for dx in range(2):
+				var lc := Vector2i(lo.x + dx, lo.y + dy)
+				if map.in_bounds(lc):
+					deep_ore_grid[map.idx(lc)] = {"defName": str(ld["defName"]), "count": int(ld["count"])}
+	for drill_c in [Vector2i(18, 17), Vector2i(21, 17)]:
+		if map.in_bounds(drill_c):
+			map.plants.erase(map.idx(drill_c))
+			var dd := _spawn_building(drill_c, "DeepDrill", "Steel")
+			dd["powered"] = true
+			dd["drill_progress"] = 0.65
+	for cx in range(16, 22):
+		var cc := Vector2i(cx, 16)
+		if map.in_bounds(cc) and not map.buildings.has(map.idx(cc)):
+			_spawn_building(cc, "PowerConduit", "Steel")
+	for cy in range(13, 17):
+		var cc2 := Vector2i(17, cy)
+		if map.in_bounds(cc2) and not map.buildings.has(map.idx(cc2)):
+			_spawn_building(cc2, "PowerConduit", "Steel")
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	push_effect("hit", 18.5, 17.5, "#7ef5b8", "심층 광맥 탐지 완료!", 1.3)
+	push_letter("positive", "심층 광맥!", "지면 투과 스캐너 탐지 완료!", "지하 깊은 곳에서 플라스틸·우라늄·비취(Jade) 심층 광맥 3곳을 발견하고 심층 시추기(DeepDrill) 2기를 가동했습니다!")
+	push_audio("build")
+	return {"ok": true, "lodes": deep_ore_grid.size(), "message": "플라스틸·우라늄·비취 지하 광맥 3곳 탐지 및 심층 시추기 가동 완료!"}
+
+
+func extract_deep_drill_once() -> Dictionary:
+	var extracted := 0
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) == "DeepDrill" and bool(b.get("powered", false)):
+			var ci := int(bi)
+			if deep_ore_grid.has(ci):
+				var ore: Dictionary = deep_ore_grid[ci]
+				var odn := str(ore.get("defName", "Plasteel"))
+				var take := mini(25, int(ore.get("count", 25)))
+				ore["count"] = int(ore["count"]) - take
+				if int(ore["count"]) <= 0:
+					deep_ore_grid.erase(ci)
+				var dc := map.cell_from_idx(ci)
+				map.add_item_at(dc, {"id": clock.next_id("itm"), "defName": odn, "count": take, "rot_progress": 0.0})
+				push_effect("hit", float(dc.x) + 0.5, float(dc.y) + 0.3, "#8cf2c0", "+%d %s 시추!" % [take, odn], 1.1)
+				extracted += take
+	if extracted > 0:
+		push_audio("mine")
+	return {"ok": extracted > 0, "extracted": extracted, "message": "심층 시추기로 지하 광물 %d개를 채굴했습니다!" % extracted if extracted > 0 else "가동 중인 심층 시추기가 없습니다."}
+
+
+func setup_wind_turbine(cell: Vector2i = Vector2i(18, 8)) -> Dictionary:
+	var wc := Vector2i(clampi(cell.x, 3, map.width - 4), clampi(cell.y, 3, map.height - 4))
+	for dy in range(-1, 2):
+		for dx in range(-2, 3):
+			var cc := Vector2i(wc.x + dx, wc.y + dy)
+			if map.in_bounds(cc):
+				map.plants.erase(map.idx(cc))
+	var wt := _spawn_building(wc, "WindTurbine", "Steel")
+	wt["powered"] = true
+	for cy in range(wc.y, 12):
+		var pc := Vector2i(wc.x, cy)
+		if map.in_bounds(pc) and not map.buildings.has(map.idx(pc)):
+			_spawn_building(pc, "PowerConduit", "Steel")
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	push_effect("hit", float(wc.x) + 0.5, float(wc.y) + 0.5, "#a8f2ff", "풍력 발전기 가동! (+1,955W)", 1.25)
+	push_letter("positive", "풍력 발전!", "풍력 발전기(WindTurbine) 완공", "일식이나 야간에도 바람으로 최대 2,300W 전력을 생산하는 풍력 발전기가 전력망에 연결되었습니다!")
+	push_audio("wind")
+	return {"ok": true, "cell": [wc.x, wc.y], "message": "풍력 발전기(WindTurbine)를 건설하고 전력망에 연결했습니다!"}
+
+
+func set_space_condition(cond: String) -> Dictionary:
+	# "", "Eclipse", "SolarFlare"
+	env.game_condition = cond
+	var cur_glow := 0.06 if cond == "Eclipse" else clock.cur_sky_glow()
+	env.step_power_and_fuel(map, clock, 0)
+	map.update_glow_grid(cur_glow)
+	if cond == "Eclipse":
+		push_letter("warning", "일식 발생!", "개기 일식(Eclipse) 시작!", "달이 항성을 가려 주간 태양광이 차단되었습니다! 풍력·지열 발전기와 축전지로 전력을 유지하세요.")
+		push_audio("raid")
+		return {"ok": true, "condition": cond, "message": "개기 일식(Eclipse)이 발생했습니다! 태양광이 차단됩니다."}
+	elif cond == "SolarFlare":
+		push_letter("threat", "흑점 폭발!", "태양 흑점 폭발(Solar Flare) EMP!", "강력한 전자기 폭풍이 행성을 강타해 모든 전기 설비와 포탑이 일시 마비되었습니다! 횃불과 소총으로 대비하세요.")
+		push_audio("raid_big")
+		return {"ok": true, "condition": cond, "message": "태양 흑점 폭발(Solar Flare) 발생! 전기 설비가 일시 정지됩니다!"}
+	return {"ok": true, "condition": "", "message": "우주 기상 이상이 해제되어 전력망이 정상 복구되었습니다."}
+
+
+func spawn_rare_thrumbo(pos: Vector2 = Vector2(23.5, 9.5)) -> Dictionary:
+	var tc := Vector2i(clampi(int(pos.x), 4, map.width - 4), clampi(int(pos.y), 3, map.height - 4))
+	var th := _create_animal("Thrumbo", Vector2(tc) + Vector2(0.5, 0.5), false, "희귀 트럼보", "west")
+	animals.append(th)
+	push_effect("hit", float(tc.x) + 0.5, float(tc.y), "#fff2b5", "★ 희귀 영물 트럼보 출현! ★", 1.45)
+	push_letter("positive", "희귀 트럼보!", "신비한 영물 트럼보 방문!", "거대하고 지혜로운 영물 트럼보(체력 400)가 정착지 인근 숲에 나타났습니다! 고숙련 조련사가 길들이거나 사냥해 전설적인 트럼보 뿔을 얻을 수 있습니다.")
+	push_audio("thrumbo")
+	return {"ok": true, "animal": th, "message": "희귀 영물 트럼보(Thrumbo)가 정착지 인근에 나타났습니다!"}
+
+
+func setup_heavy_turret_battery() -> Dictionary:
+	# Deploys Autocannon Turret + Uranium Slug Sniper Turret + Uranium ammo stock
+	var ac_cell := Vector2i(20, 12)
+	var sn_cell := Vector2i(20, 16)
+	for hc in [ac_cell, sn_cell]:
+		if map.in_bounds(hc):
+			map.plants.erase(map.idx(hc))
+			map.buildings.erase(map.idx(hc))
+	var ac := _spawn_building(ac_cell, "Turret_Autocannon", "Steel")
+	ac["powered"] = true
+	ac["aim_angle"] = 0.0
+	ac["burst_cooldown"] = 0
+	var sn := _spawn_building(sn_cell, "Turret_Sniper", "Plasteel")
+	sn["powered"] = true
+	sn["aim_angle"] = 0.0
+	sn["burst_cooldown"] = 0
+	for cy in range(12, 17):
+		var cc := Vector2i(19, cy)
+		if map.in_bounds(cc) and not map.buildings.has(map.idx(cc)):
+			_spawn_building(cc, "PowerConduit", "Steel")
+	map.add_item_at(Vector2i(18, 16), {"id": clock.next_id("itm"), "defName": "Uranium", "count": 60, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	push_effect("hit", 20.5, 14.0, "#ffd875", "오토캐논·우라늄 슬러그 중포탑 가동!", 1.35)
+	push_letter("positive", "중포탑 방어선!", "오토캐논 & 우라늄 슬러그 중포탑 배치!", "대구경 연사 오토캐논 포탑과 초장거리 장갑관통(AP 75%) 우라늄 슬러그 저격 포탑이 방어선에 배치되었습니다!")
+	push_audio("build")
+	return {"ok": true, "message": "오토캐논 중포탑·우라늄 슬러그 저격 포탑 방어선을 구축했습니다!"}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -1839,37 +1987,45 @@ func _step_defenses_tick() -> void:
 					push_audio("trap")
 					sprung_traps.append(int(bi))
 					break
-		elif dn == "Turret_MiniTurret" and bool(b.get("powered", false)):
+		elif dn in ["Turret_MiniTurret", "Turret_Autocannon", "Turret_Sniper"] and bool(b.get("powered", false)):
 			b["burst_cooldown"] = maxi(0, int(b.get("burst_cooldown", 0)) - 1)
+			var is_auto := (dn == "Turret_Autocannon")
+			var is_sniper := (dn == "Turret_Sniper")
+			var max_rng := 30.0 if is_sniper else (23.0 if is_auto else 15.5)
 			var tc := map.cell_from_idx(int(bi))
 			var tpos := Vector2(tc) + Vector2(0.5, 0.5)
 			var tgt := _nearest_standing(tpos, raiders)
 			if tgt.is_empty():
 				for a in animals:
 					if not bool(a.get("dead", false)) and bool(a.get("manhunter", false)):
-						if tpos.distance_to(Vector2(float(a["x"]), float(a["y"]))) <= 15.5:
+						if tpos.distance_to(Vector2(float(a["x"]), float(a["y"]))) <= max_rng:
 							tgt = a
 							break
 			if not tgt.is_empty():
 				var gpos := Vector2(float(tgt["x"]), float(tgt["y"]))
 				var dist := tpos.distance_to(gpos)
-				if dist <= 15.5:
+				if dist <= max_rng:
 					b["aim_angle"] = (gpos - tpos).angle()
 					if int(b["burst_cooldown"]) <= 0:
-						b["burst_cooldown"] = 48
-						push_effect("shot", tpos.x, tpos.y - 0.1, "#ffe47a", "", 0.30, gpos.x, gpos.y - 0.1)
-						push_audio("turret_shot")
+						b["burst_cooldown"] = 68 if is_sniper else (26 if is_auto else 48)
+						var tr_col := "#ffcf5c" if is_sniper else ("#ff9c54" if is_auto else "#ffe47a")
+						push_effect("shot", tpos.x, tpos.y - 0.1, tr_col, "", 0.34, gpos.x, gpos.y - 0.1)
+						push_audio("autocannon" if (is_auto or is_sniper) else "turret_shot")
 						var cover := health.compute_cover_block_chance(tc, Vector2i(int(floor(gpos.x)), int(floor(gpos.y))), map)
-						var hit_p := clampf((0.72 - dist * 0.02) * (1.0 - cover), 0.12, 0.85)
+						var base_acc := 0.88 if is_sniper else (0.76 - dist * 0.015)
+						var hit_p := clampf(base_acc * (1.0 - cover * (0.4 if is_sniper else 1.0)), 0.18, 0.94)
+						var raw_dmg := 48.0 if is_sniper else (26.0 if is_auto else 11.0)
+						var pen := 0.75 if is_sniper else (0.34 if is_auto else 0.16)
 						if clock.randf() <= hit_p:
 							if tgt.has("species"):
-								damage_animal(tgt, 11.0)
+								damage_animal(tgt, raw_dmg)
 							else:
-								var dres := _apply_damage_with_mech_armor(tgt, 11.0, "Bullet", 0.16)
+								var dres := _apply_damage_with_mech_armor(tgt, raw_dmg, "Bullet", pen)
 								var app := float(dres.get("applied", 0.0))
 								if app > 0.0:
 									map.add_filth(Vector2i(int(floor(gpos.x)), int(floor(gpos.y))), "rubble" if bool(tgt.get("is_mechanoid", false)) else "blood")
-									push_effect("hit", gpos.x, gpos.y, "#ff9366", "포탑 -%d" % int(round(app)), 0.8)
+									var tag_s := "슬러그" if is_sniper else ("오토캐논" if is_auto else "포탑")
+									push_effect("hit", gpos.x, gpos.y, "#ff844c", "%s -%d" % [tag_s, int(round(app))], 0.85)
 									if bool(dres.get("killed", false)) and bool(tgt.get("is_mechanoid", false)):
 										_drop_mech_salvage(tgt)
 								else:
@@ -2123,6 +2279,9 @@ func to_dict() -> Dictionary:
 		"orbital_ship": orbital_ship.duplicate(true),
 		"drop_pods": drop_pods.duplicate(true),
 		"psychic_ship_cell": psychic_ship_cell.duplicate(true),
+		"deep_ore_grid": deep_ore_grid.duplicate(true),
+		"game_condition": env.game_condition,
+		"wind_intensity": env.wind_intensity,
 		"victory": victory,
 	}
 
@@ -2174,6 +2333,12 @@ func from_dict(d: Dictionary) -> void:
 	orbital_ship = d.get("orbital_ship", {}).duplicate(true)
 	drop_pods = d.get("drop_pods", []).duplicate(true)
 	psychic_ship_cell = d.get("psychic_ship_cell", []).duplicate(true)
+	var raw_ore: Dictionary = d.get("deep_ore_grid", {})
+	deep_ore_grid.clear()
+	for ok in raw_ore.keys():
+		deep_ore_grid[int(ok)] = raw_ore[ok].duplicate(true)
+	env.game_condition = str(d.get("game_condition", ""))
+	env.wind_intensity = float(d.get("wind_intensity", 0.85))
 	victory = bool(d.get("victory", false))
 	var bspec: Dictionary = BIOME_SPECS.get(map.biome_def_name, BIOME_SPECS["TemperateForest"])
 	env.base_tile_temp = float(bspec["base_temp"])

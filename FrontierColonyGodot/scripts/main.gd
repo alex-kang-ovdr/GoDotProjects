@@ -200,6 +200,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("화학연료 수송 포드 발사! (R_world)", 30)
 	menu_popup.add_item("추락한 정신파 함선 이벤트! (R_world)", 31)
 	menu_popup.add_item("맥주 양조장·기념비 & 건배 연회 (R_world)", 32)
+	menu_popup.add_item("심층 스캐너·시추기 & 광맥 오버레이 (R_world)", 33)
+	menu_popup.add_item("풍력 발전기 & 개기 일식 전환 (R_world)", 34)
+	menu_popup.add_item("오토캐논·우라늄 슬러그 중포탑 방어선 (R_world)", 35)
+	menu_popup.add_item("희귀 영물 트럼보 출현! ★ (R_world)", 36)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -221,6 +225,7 @@ func _create_interface() -> void:
 	_button(toolbar, "온도", _overlay.bind("temperature"))
 	_button(toolbar, "전력", _overlay.bind("power"))
 	_button(toolbar, "미관", _overlay.bind("beauty"))
+	_button(toolbar, "광맥", _overlay.bind("deep_ore"))
 	rotate_button = _button(toolbar, "회전 0°", _cycle_rotation)
 	rotate_button.tooltip_text = "R_world 건물 배치 방향을 90° 회전합니다."
 	world_button = _button(toolbar, "월드맵", _toggle_world_map)
@@ -448,7 +453,9 @@ func _repaint_header() -> void:
 	var hour := float(summary.get("hour", 8))
 	var weather: String = {"clear": "맑음", "rain": "비", "snow": "눈보라", "heat": "더위"}.get(state.get("weather", "clear"), "")
 	var b_tag := (" · " + str(state.get("biomeLabel", ""))) if engine_mode == "rworld" and not str(state.get("biomeLabel", "")).is_empty() else ""
-	clock_label.text = "%d일차  %02d:%02d%s  ·  %s  %d°C" % [summary.get("day", 1), floori(hour), floori(fmod(hour, 1.0) * 60), b_tag, weather, summary.get("temperature", 0)]
+	var gc := str(state.get("gameCondition", ""))
+	var gc_tag := " · ◐개기 일식" if gc == "Eclipse" else (" · ⚡흑점 폭발 EMP" if gc == "SolarFlare" else "")
+	clock_label.text = "%d일차  %02d:%02d%s  ·  %s  %d°C%s" % [summary.get("day", 1), floori(hour), floori(fmod(hour, 1.0) * 60), b_tag, weather, summary.get("temperature", 0), gc_tag]
 	for id in RESOURCES:
 		resources[id][0].text = _resource_name(id)
 		resources[id][1].text = str(int(state.get("resources", {}).get(id, 0)))
@@ -1039,10 +1046,27 @@ func _systems() -> void:
 	_button(controls, "온도", _overlay.bind("temperature"))
 	if engine_mode == "rworld":
 		_button(controls, "방 미관", _overlay.bind("beauty"))
+		_button(controls, "지하 광맥", _overlay.bind("deep_ore"))
 		_live(panel_body, func() -> String:
 			var ad_st := str(state.get("ancientDanger", {}).get("state", "none"))
 			var ad_ko := "봉인됨" if ad_st == "sealed" else ("개봉됨!" if ad_st == "opened" else "없음")
-			return "최고 실내 인상도: %.0f점 · 고대 위험 유적: %s" % [float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+			var gc_s := str(state.get("gameCondition", ""))
+			var gc_ko := "개기 일식" if gc_s == "Eclipse" else ("태양 흑점 폭발 EMP" if gc_s == "SolarFlare" else "정상")
+			var ores_arr: Array = state.get("deepOres", [])
+			return "우주 기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n우라늄 %d · 비취 %d · 트럼보 뿔 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("uraniumCount", 0)), int(state.get("jadeCount", 0)), int(state.get("thrumboHornCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		var r8_pow := _row(panel_body)
+		_button(r8_pow, "풍력 발전기 (+1955W)", _command.bind("windTurbine", {}))
+		_button(r8_pow, "중포탑 방어선 배치", _command.bind("heavyTurrets", {}))
+		var r8_ore := _row(panel_body)
+		_button(r8_ore, "심층 스캐너·시추기", func() -> void:
+			board.overlay = "deep_ore"
+			_command("deepMining", {}))
+		_button(r8_ore, "심층 시추 실행", _command.bind("drillOre", {}))
+		var r8_spc := _row(panel_body, 5)
+		_button(r8_spc, "개기 일식", _command.bind("spaceCondition", {"condition": "Eclipse"}))
+		_button(r8_spc, "흑점 폭발 EMP", _command.bind("spaceCondition", {"condition": "SolarFlare"}))
+		_button(r8_spc, "기상 정상화", _command.bind("spaceCondition", {"condition": ""}))
+		_button(panel_body, "희귀 영물 트럼보 출현! ★", _command.bind("thrumbo", {}))
 		var r5_row := _row(panel_body)
 		_button(r5_row, "호화 실내 단장", _command.bind("luxuryRoom", {}))
 		_button(r5_row, "고대 유적 개봉!", _command.bind("breachAncient", {}))
@@ -1451,6 +1475,30 @@ func _menu_action(id: int) -> void:
 			if engine_mode == "rworld":
 				_command("setupBreweryTomb", {})
 				_command("beerToast", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		33:
+			if engine_mode == "rworld":
+				board.overlay = "deep_ore"
+				_command("deepMining", {})
+				_command("drillOre", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		34:
+			if engine_mode == "rworld":
+				_command("windTurbine", {})
+				var next_c := "" if str(state.get("gameCondition", "")) == "Eclipse" else "Eclipse"
+				_command("spaceCondition", {"condition": next_c})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		35:
+			if engine_mode == "rworld":
+				_command("heavyTurrets", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		36:
+			if engine_mode == "rworld":
+				_command("thrumbo", {})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

@@ -36,6 +36,9 @@ const SFX_CLIPS := {
 	"pod_launch": "res://assets/r_world/audio/misc/droppodleaving.ogg",
 	"psychic_pulse": "res://assets/r_world/audio/exotic/crashed_ship_part/psychic_pulse/psychicpulse__2a.ogg",
 	"drink_beer": "res://assets/r_world/audio/pawn/human/drinking/ingest_beer/start/ingest_beer_start_1a.ogg",
+	"thrumbo": "res://assets/r_world/audio/pawn/animal/thrumbo/thrumbo_call/thrumbo_call_1a.ogg",
+	"autocannon": "res://assets/r_world/audio/weapon/autocannon/autocannon_shoot_01a.ogg",
+	"wind": "res://assets/r_world/audio/electricity/windturbine_ambience_loop_01.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 
