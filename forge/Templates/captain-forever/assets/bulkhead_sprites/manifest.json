@@ -1,0 +1,209 @@
+{
+  "cell_px": 42.0,
+  "bulkhead_thickness_ratio": 0.296,
+  "door_thickness_ratio": 0.39,
+  "bulkheads": [
+    {
+      "id": "B01",
+      "name": "리벳 강철 플레이트",
+      "tier": "Lv.1 기본",
+      "desc": "웨더링 건메탈 + 3D 리벳 플랜지",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B01_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B01_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B01_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B01_hub_normal.png"
+    },
+    {
+      "id": "B02",
+      "name": "슬레이트 블루 주름철판",
+      "tier": "Lv.2 보강",
+      "desc": "청회색 골판 코어 + 가로 볼트띠",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B02_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B02_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B02_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B02_hub_normal.png"
+    },
+    {
+      "id": "B03",
+      "name": "텅스텐 골드 중장갑",
+      "tier": "Lv.3 중장갑",
+      "desc": "이중 건메탈 + 텅스텐 골드 볼트",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B03_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B03_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B03_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B03_hub_normal.png"
+    },
+    {
+      "id": "B04",
+      "name": "산업 안전 사선 경계",
+      "tier": "위험구역",
+      "desc": "주철 프레임 + 옐로우/블랙 경계선",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B04_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B04_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B04_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B04_hub_normal.png"
+    },
+    {
+      "id": "B05",
+      "name": "방열 세라믹 방화벽",
+      "tier": "방화/방열",
+      "desc": "내열 세라믹 타일 + 코퍼 열팽창 조인트",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B05_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B05_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B05_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B05_hub_normal.png"
+    },
+    {
+      "id": "B06",
+      "name": "방독 기밀 컴포지트",
+      "tier": "가스 차단",
+      "desc": "올리브 티타늄 + 에메랄드 기밀 개스킷",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B06_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B06_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B06_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B06_hub_normal.png"
+    },
+    {
+      "id": "B07",
+      "name": "에너지 도관 내장 격벽",
+      "tier": "배관 연동",
+      "desc": "아노다이징 프레임 + 시안 플라즈마 도관",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B07_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B07_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B07_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B07_hub_normal.png"
+    },
+    {
+      "id": "B08",
+      "name": "스크랩 패치워크 고철",
+      "tier": "스크랩/초기",
+      "desc": "고철 철판 + 녹슨 구리 패치 + 아크 용접",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B08_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B08_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B08_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B08_hub_normal.png"
+    },
+    {
+      "id": "B09",
+      "name": "클린룸 의료 합금",
+      "tier": "의무실/함교",
+      "desc": "화이트 세라믹 패널 + 민트 LED 라인",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B09_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B09_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B09_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B09_hub_normal.png"
+    },
+    {
+      "id": "B10",
+      "name": "크세노 크리스탈 방벽",
+      "tier": "하이엔드",
+      "desc": "옵시디언 합금 + 발광 빙청 크리스탈",
+      "seg_albedo": "res://assets/bulkhead_sprites/bulkheads/B10_seg_albedo.png",
+      "seg_normal": "res://assets/bulkhead_sprites/bulkheads/B10_seg_normal.png",
+      "hub_albedo": "res://assets/bulkhead_sprites/bulkheads/B10_hub_albedo.png",
+      "hub_normal": "res://assets/bulkhead_sprites/bulkheads/B10_hub_normal.png"
+    }
+  ],
+  "doors": [
+    {
+      "id": "D01",
+      "name": "표준 유압 슬라이딩 방화문",
+      "tier": "Lv.1 기본",
+      "desc": "리벳 문틀 + 코랄레드 셔터 + 잠금 LED",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D01_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D01_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D01_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D01_open_normal.png"
+    },
+    {
+      "id": "D02",
+      "name": "중장갑 더블락 방화문",
+      "tier": "Lv.2 강화",
+      "desc": "오렌지 톱니 셔터 + 가로 데드볼트 바",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D02_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D02_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D02_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D02_open_normal.png"
+    },
+    {
+      "id": "D03",
+      "name": "초합금 금고형 볼트 도어",
+      "tier": "Lv.3 최상급",
+      "desc": "텅스텐 골드 문틀 + 육각 금고 기어",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D03_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D03_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D03_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D03_open_normal.png"
+    },
+    {
+      "id": "D04",
+      "name": "에어록 기밀 감압 해치",
+      "tier": "기밀/에어록",
+      "desc": "경계 사선 문틀 + 고무 씰 + 압력계",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D04_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D04_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D04_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D04_open_normal.png"
+    },
+    {
+      "id": "D05",
+      "name": "바이오실 방역 격리문",
+      "tier": "생화학 방역",
+      "desc": "올리브 문틀·노즐 + 에메랄드 관측 슬릿",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D05_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D05_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D05_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D05_open_normal.png"
+    },
+    {
+      "id": "D06",
+      "name": "플라즈마 에너지 역장 게이트",
+      "tier": "아군/역장",
+      "desc": "구리 코일 이미터 + 시안 허니콤 역장",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D06_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D06_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D06_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D06_open_normal.png"
+    },
+    {
+      "id": "D07",
+      "name": "산업용 주름철판 롤링 셔터",
+      "tier": "화물/엔진",
+      "desc": "청회색 골판 셔터 + 체인 기어박스",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D07_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D07_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D07_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D07_open_normal.png"
+    },
+    {
+      "id": "D08",
+      "name": "스크랩 수동 레버 해치",
+      "tier": "스크랩/초기",
+      "desc": "녹슨 철판·구리 패치 + 톱니 레버",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D08_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D08_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D08_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D08_open_normal.png"
+    },
+    {
+      "id": "D09",
+      "name": "클린룸 의료 자동 슬라이드",
+      "tier": "의무실/코어",
+      "desc": "화이트 세라믹 + 민트 유리 + 의료 십자",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D09_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D09_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D09_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D09_open_normal.png"
+    },
+    {
+      "id": "D10",
+      "name": "톱니 아이리스 조리개 게이트",
+      "tier": "코어 방어",
+      "desc": "다중 쉐브론 블레이드 + 골드 락 링",
+      "closed_albedo": "res://assets/bulkhead_sprites/doors/D10_closed_albedo.png",
+      "closed_normal": "res://assets/bulkhead_sprites/doors/D10_closed_normal.png",
+      "open_albedo": "res://assets/bulkhead_sprites/doors/D10_open_albedo.png",
+      "open_normal": "res://assets/bulkhead_sprites/doors/D10_open_normal.png"
+    }
+  ]
+}

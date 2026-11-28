@@ -11,6 +11,7 @@ const MODES := [
 	{"id": "build", "label": "빌드 모드", "scene": "res://scenes/build_mode.tscn"},
 	{"id": "interior_command", "label": "함내 관제", "scene": "res://scenes/interior_command_mode.tscn"},
 	{"id": "crew_combat_lab", "label": "승조원 전투실험", "scene": "res://scenes/crew_combat_lab_mode.tscn"},
+	{"id": "bulkhead_art_lab", "label": "격벽·도어 아트", "scene": "res://scenes/bulkhead_art_lab_mode.tscn"},
 	{"id": "weapon_roster", "label": "무기 일람표", "scene": "res://scenes/weapon_roster_mode.tscn"},
 	{"id": "thruster_lab", "label": "추진기 실험실", "scene": "res://scenes/thruster_lab_mode.tscn"},
 	{"id": "cockpit_lab", "label": "실험 조종석", "scene": "res://scenes/cockpit_lab_mode.tscn"},
@@ -104,7 +105,7 @@ func _sync_dock_placement() -> void:
 	var narrow := is_portrait_mode or vp.x < 960.0
 	var ultra_narrow := vp.x < 640.0
 	var is_lab := (active_mode_id == "grapple" or active_mode_id == "sonar" or active_mode_id == "grapple_test" or active_mode_id == "sonar_test")
-	var is_cosmo_page := (active_mode_id == "weapon_roster" or active_mode_id == "thruster_lab" or active_mode_id == "cockpit_lab" or active_mode_id == "interior_command" or active_mode_id == "crew_combat_lab")
+	var is_cosmo_page := (active_mode_id == "weapon_roster" or active_mode_id == "thruster_lab" or active_mode_id == "cockpit_lab" or active_mode_id == "interior_command" or active_mode_id == "crew_combat_lab" or active_mode_id == "bulkhead_art_lab")
 
 	var btn_fsz := 18 if ultra_narrow else 21
 	if _toggle_btn != null:

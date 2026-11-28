@@ -12,6 +12,25 @@ const DIR_N := 1 # -Y
 const DIR_E := 2 # +X
 const DIR_S := 4 # +Y
 const DIR_W := 8 # -X
+const BulkheadArt = preload("res://scripts/bulkhead_art_assets.gd")
+
+static func _draw_textured_oriented(canvas: CanvasItem, center: Vector2, axis: Vector2, perp: Vector2, half_len: float, half_w: float, tex: Texture2D, tint: Color = Color.WHITE) -> void:
+	var a := axis * half_len
+	var p := perp * half_w
+	var pts := PackedVector2Array([
+		center - a - p,
+		center + a - p,
+		center + a + p,
+		center - a + p,
+	])
+	var uvs := PackedVector2Array([
+		Vector2(0.0, 0.0),
+		Vector2(1.0, 0.0),
+		Vector2(1.0, 1.0),
+		Vector2(0.0, 1.0),
+	])
+	var cols := PackedColorArray([tint, tint, tint, tint])
+	canvas.draw_polygon(pts, cols, uvs, tex)
 
 static func _draw_rivet(canvas: CanvasItem, pos: Vector2, r: float, base_col: Color, hi_col: Color) -> void:
 	canvas.draw_circle(pos + Vector2(r * 0.28, r * 0.32), r * 1.12, Color(0.05, 0.07, 0.10, 0.85))
@@ -356,23 +375,55 @@ static func draw_edge_barriers(
 			"diff": diff,
 		})
 
-	# 1단계: 모든 벽/방화문 세그먼트 렌더링
+	# 1단계: 모든 벽/방화문 세그먼트 렌더링 (선택된 B01~B10 / D01~D10 스프라이트 우선, 미로드 시 프로시저럴 폴백)
+	var use_spr := BulkheadArt.use_art_sprites and BulkheadArt.ensure_loaded()
 	for item in segs_to_draw:
 		var bh: Dictionary = item.bh
 		var is_sel: bool = (str(item.key) == selected_key)
+		var p0: Vector2 = item.p0
+		var p1: Vector2 = item.p1
+		var seg := p1 - p0
+		var slen := seg.length()
+		var axis := seg / maxf(1.0, slen)
+		var perp := Vector2(-axis.y, axis.x)
+		var mid := (p0 + p1) * 0.5
 		if bool(item.is_wall):
-			_draw_wall_segment(canvas, item.p0 as Vector2, item.p1 as Vector2, float(item.thick), int(item.level), is_sel)
+			var wall_tex: Texture2D = BulkheadArt.get_bulkhead_textures(BulkheadArt.style_id_for_wall_level(int(item.level))).get("seg_albedo") if use_spr else null
+			if wall_tex != null and slen >= 4.0:
+				var hw := maxf(float(item.thick) * 0.62, cell_px * 0.145)
+				if is_sel:
+					_draw_rect_oriented(canvas, mid, axis, perp, slen * 0.5 + 2.2, hw + 3.0, Color(1.0, 0.90, 0.38, 0.52))
+				_draw_textured_oriented(canvas, mid, axis, perp, slen * 0.5, hw, wall_tex, Color.WHITE)
+			else:
+				_draw_wall_segment(canvas, p0, p1, float(item.thick), int(item.level), is_sel)
 		else:
 			var locked_flag: bool = bool(bh.get("locked", door_master_locked)) and door_master_locked
 			var open_flag: bool = bool(bh.get("open", false)) or (not locked_flag and not bool(bh.get("locked", false)) and not door_master_locked)
-			_draw_fire_door_segment(canvas, item.p0 as Vector2, item.p1 as Vector2, float(item.thick), int(item.level), open_flag, locked_flag, is_sel)
+			var ddict := BulkheadArt.get_door_textures(BulkheadArt.style_id_for_door_level(int(item.level))) if use_spr else {}
+			var door_tex: Texture2D = (ddict.get("open_albedo") if open_flag else ddict.get("closed_albedo")) as Texture2D
+			if door_tex != null and slen >= 4.0:
+				var dhw := maxf(float(item.thick) * 0.78, cell_px * 0.185)
+				if is_sel:
+					_draw_rect_oriented(canvas, mid, axis, perp, slen * 0.5 + 2.2, dhw + 3.0, Color(1.0, 0.90, 0.38, 0.52))
+				_draw_textured_oriented(canvas, mid, axis, perp, slen * 0.51, dhw, door_tex, Color.WHITE)
+			else:
+				_draw_fire_door_segment(canvas, p0, p1, float(item.thick), int(item.level), open_flag, locked_flag, is_sel)
 
 	# 2단계: 꼭짓점 L / T / + 리벳 금속 접합 허브 렌더링 (세그먼트 이음매를 완벽하게 덮어 산업용 프레임 완성!)
 	var off_shift2 := Vector2(-0.5, -0.5) if origin_is_cell_center else Vector2.ZERO
 	for vg_v in v_masks.keys():
 		var vg: Vector2i = vg_v
 		var vpos := grid_origin + (Vector2(vg) + off_shift2) * cell_px
-		_draw_junction_hub(canvas, vpos, int(v_masks[vg]), int(v_levels.get(vg, 1)), float(v_thick.get(vg, base_thick)))
+		var mask_i := int(v_masks[vg])
+		var lv_i := int(v_levels.get(vg, 1))
+		var th_i := float(v_thick.get(vg, base_thick))
+		var is_straight := (mask_i == (DIR_N | DIR_S)) or (mask_i == (DIR_E | DIR_W))
+		var hub_tex: Texture2D = BulkheadArt.get_bulkhead_textures(BulkheadArt.style_id_for_wall_level(lv_i)).get("hub_albedo") if (use_spr and not is_straight) else null
+		if hub_tex != null:
+			var hsz := maxf(th_i * 1.28, cell_px * 0.30)
+			_draw_textured_oriented(canvas, vpos, Vector2.RIGHT, Vector2.DOWN, hsz * 0.5, hsz * 0.5, hub_tex, Color.WHITE)
+		else:
+			_draw_junction_hub(canvas, vpos, mask_i, lv_i, th_i)
 
 	# 3단계: 내구도 게이지 및 등급 배지(벽1~3 / 문1~3) 최상단 표시
 	for item2 in segs_to_draw:
