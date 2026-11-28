@@ -227,6 +227,30 @@ func _run() -> void:
 	sim.raiders.clear()
 	sim.effects.clear()
 
+	# 12e. Phase 4 checks: Bionic Surgery (>100% capacity), Multi-Biome Gen (Desert/IceSheet), Starship Assembly -> Reactor -> Launch Victory, Letter Dismiss
+	var b_arm := sim.perform_bionic_surgery(sim.colonists[2], sim.colonists[0], "BionicArm")
+	var b_eye := sim.perform_bionic_surgery(sim.colonists[2], sim.colonists[0], "BionicEye")
+	var caps_after := sim.health.evaluate_capacities(sim.colonists[0])
+	_check(bool(b_arm.get("ok", false)) and bool(b_eye.get("ok", false)) and float(caps_after["Manipulation"]) >= 1.24 and float(caps_after["Sight"]) >= 1.24, "바이오닉 수술(BionicArm+BionicEye) 능력치 125%% 초과 향상 확인 (조작 %.0f%%, 시야 %.0f%%)" % [float(caps_after["Manipulation"]) * 100.0, float(caps_after["Sight"]) * 100.0])
+
+	var desert_sim := RWorldSimulation.new(777, 32, 24, "Desert")
+	desert_sim.setup_crashlanded_colony()
+	var ice_sim := RWorldSimulation.new(888, 32, 24, "IceSheet")
+	ice_sim.setup_crashlanded_colony()
+	_check(desert_sim.env.outdoor_temp > 20.0 and ice_sim.env.outdoor_temp < 0.0 and desert_sim.world_nodes.size() >= 6, "다중 바이옴(사막 %.1f°C / 빙상 %.1f°C) 및 행성 월드맵 노드(%d개) 확인" % [desert_sim.env.outdoor_temp, ice_sim.env.outdoor_temp, desert_sim.world_nodes.size()])
+
+	var asm_res := sim.assemble_starship(Vector2i(24, 10))
+	var sparts := sim.count_ship_parts()
+	_check(bool(asm_res.get("ok", false)) and int(sparts["reactor"]) == 1 and int(sparts["engine"]) == 2 and int(sparts["core"]) == 1 and int(sparts["casket"]) == 4, "탈출 우주선 조립(반응로·엔진2·AI코어·동면관4) 확인")
+	var start_r := sim.start_ship_reactor()
+	sim.step_ticks(2000) # 8 rare ticks -> reactor charges to 100% ready
+	var launch_r := sim.launch_starship(false)
+	_check(bool(start_r.get("ok", false)) and bool(launch_r.get("ok", false)) and sim.victory and sim.ship_reactor_state == "launched", "우주선 반응로 충전 -> 발사 -> 행성 탈출 승리 엔딩(victory=true) 확인")
+
+	var ltr_before := sim.letters.size()
+	var ltr_id := str(sim.letters[0]["id"]) if not sim.letters.is_empty() else ""
+	_check(sim.dismiss_letter(ltr_id) and sim.letters.size() == ltr_before - 1, "인터랙티브 알림 편지 닫기(dismiss_letter) 확인")
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

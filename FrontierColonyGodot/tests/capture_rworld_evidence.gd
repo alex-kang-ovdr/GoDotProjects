@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 3 native mode.
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 4 native mode.
 ## Captures 4 HD (1440x900) opengl3 screenshots:
-##   01_prison_mortar_and_letters.png     — Colony with Prison Cell + Captured Pirate, Mortar, Mini-Turret, Wildlife, Letter Stack
-##   02_mechanoid_raid_and_mortar_arc.png — Mechanoid Raid (Scyther/Lancer/Centipede) + Charge Lance beams + Arcing Mortar Shell mid-air!
-##   03_mortar_explosion_shockwave.png    — Direct Mortar Explosion shockwave hitting Mechanoids + Rubble craters + Mortar UI
-##   04_prisoner_recruited_4th_pawn.png   — Recruited Pirate now 4th playable Colonist + Positive Letter + Cleaning + Care/Prison UI
+##   01_night_lighting_and_starship.png    — Dusk/Night ambient lighting + TorchLamp warm glow pools + Assembled Starship charging cyan!
+##   02_bionic_surgery_and_letter_popup.png— Bionic Arm + Bionic Eye surgery (Manipulation 125%, Sight 125%) + Open Clickable Letter Popup!
+##   03_world_planet_map_and_caravans.png  — Interactive Multi-Biome RimWorld Planet World Map + Settlements + 2 Live Traveling Caravans!
+##   04_desert_biome_and_ship_launch.png   — Desert Biome (Sand/SoftSand dunes + Oasis + Boomalope) + Starship Escape Launch Victory!
 
 var game: Control
 var last_action := ""
@@ -35,138 +35,115 @@ func _run() -> void:
 	game._start("standard")
 	await _wait("start")
 
+	# ------------------------------------------------------------------
+	# Shot 1: Night Lighting (22:00) + Warm Torch Glow Pools + Assembled Starship Charging!
+	# ------------------------------------------------------------------
+	game._command("assembleShip", {"x": 24, "y": 10})
+	await _wait("command")
+	game._command("startReactor", {})
+	await _wait("command")
+	game._command("setHour", {"hour": 22})
+	await _wait("command")
 	var sim: RWorldSimulation = game.runtime.sim
-	sim.clock.ticks_abs_offset = 12 * RWorldClock.TICKS_PER_HOUR
+	sim.ship_charge_progress = 0.54
+	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
+	# Place colonists around cabin yard & ship launchpad
+	sim.colonists[0]["x"] = 20.5
+	sim.colonists[0]["y"] = 11.4
+	sim.colonists[0]["facing"] = "east"
+	sim.colonists[1]["x"] = 14.5
+	sim.colonists[1]["y"] = 14.6
+	sim.colonists[1]["facing"] = "south"
+	sim.colonists[2]["x"] = 12.2
+	sim.colonists[2]["y"] = 12.5
+	sim.colonists[2]["facing"] = "east"
+	game.runtime.request("tick", {"seconds": 0.1})
+	await _wait("tick")
+	game.board._center = Vector2(19.0, 11.4)
+	game.board._zoom = 0.90
+	game.tabs.current_tab = 0 # 목표 & 우주선 시퀀스 탭
+	game._refresh_panel(true)
+	await _capture("01_night_lighting_and_starship.png")
+
+	# ------------------------------------------------------------------
+	# Shot 2: Daytime Bionic Surgery (125% Manipulation & Sight) + Clickable Letter Popup!
+	# ------------------------------------------------------------------
+	game._command("setHour", {"hour": 12})
+	await _wait("command")
+	var p0_id := str(game.runtime.sim.colonists[0]["id"])
+	game._command("surgery", {"patientId": p0_id, "bionic": "BionicArm"})
+	await _wait("command")
+	game._command("surgery", {"patientId": p0_id, "bionic": "BionicEye"})
+	await _wait("command")
+	game._select_resident(p0_id, false)
+	game.runtime.request("tick", {"seconds": 0.1})
+	await _wait("tick")
+	game.board._center = Vector2(18.6, 11.4)
+	game.board._zoom = 0.94
+	game.tabs.current_tab = 1 # 주민 인스펙터 (조작 125% / 시야 125% / 바이오닉 헤디프)
+	game._refresh_panel(true)
+	# Open RimWorld clickable letter popup for the newest Bionic Surgery letter!
+	var ltrs: Array = game.state.get("letters", [])
+	if not ltrs.is_empty():
+		game.open_letter_popup(ltrs[0])
+		if game.active_letter_dialog != null:
+			game.active_letter_dialog.position = Vector2i(240, 260)
+	await _capture("02_bionic_surgery_and_letter_popup.png")
+	if game.active_letter_dialog != null and is_instance_valid(game.active_letter_dialog):
+		game.active_letter_dialog.queue_free()
+		game.active_letter_dialog = null
+	await process_frame
+
+	# ------------------------------------------------------------------
+	# Shot 3: Interactive Planet / Multi-Biome World Map + 2 Live Traveling Caravans!
+	# ------------------------------------------------------------------
+	game._command("caravan", {"destName": "외지인 시민 정착지", "destNodeId": "outlander", "distance": 2.5, "initialProgress": 0.52})
+	await _wait("command")
+	game._command("caravan", {"destName": "사막 오아시스 기지", "destNodeId": "desert_outpost", "distance": 3.2, "initialProgress": 0.64})
+	await _wait("command")
+	game._toggle_world_map()
+	game.tabs.current_tab = 8 # 교역 · 외교 · 상단 탭
+	game._refresh_panel(true)
+	await _capture("03_world_planet_map_and_caravans.png")
+	game._toggle_world_map()
+
+	# ------------------------------------------------------------------
+	# Shot 4: Desert Biome (Sand/SoftSand + Oasis + Boomalope) + Starship Escape Launch Victory!
+	# ------------------------------------------------------------------
+	game._command("switchBiome", {"biome": "Desert", "seed": 514159})
+	await _wait("command")
+	sim = game.runtime.sim
+	sim.clock.ticks_abs_offset = 13 * RWorldClock.TICKS_PER_HOUR
 	sim.env.compute_outdoor_temp(sim.clock)
 	sim.env.step_temperature_rare(sim.map, sim.clock)
 	sim.map.update_glow_grid(sim.clock.cur_sky_glow())
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
-	_arrange_wildlife(sim)
-
-	# Shot 1: Prison Cell with Captured Pirate, Mortar, Mini-Turret, Wildlife & RimWorld Letter Stack
-	game._command("raid", {"points": 90.0})
+	game._command("assembleShip", {"x": 23, "y": 11})
 	await _wait("command")
-	game._command("capture", {})
+	game._command("startReactor", {})
 	await _wait("command")
-	sim.raiders.clear()
-	sim.colonists[0]["x"] = 17.5
-	sim.colonists[0]["y"] = 15.0
+	game._command("launchShip", {"force": true})
+	await _wait("command")
+	sim.colonists[0]["x"] = 19.6
+	sim.colonists[0]["y"] = 12.2
 	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 13.5
-	sim.colonists[1]["y"] = 8.4
-	sim.colonists[1]["facing"] = "north"
-	sim.colonists[2]["x"] = 11.6
-	sim.colonists[2]["y"] = 12.6
+	sim.colonists[1]["x"] = 13.8
+	sim.colonists[1]["y"] = 15.2
+	sim.colonists[1]["facing"] = "east"
+	sim.colonists[2]["x"] = 12.0
+	sim.colonists[2]["y"] = 12.2
 	sim.colonists[2]["facing"] = "south"
-	game.runtime.request("tick", {"seconds": 0.1})
+	# Keep launch shockwave vivid at early progress (tick only 0.18s)
+	game.runtime.request("tick", {"seconds": 0.18})
 	await _wait("tick")
-	game.board._center = Vector2(16.0, 11.8)
-	game.board._zoom = 0.94
-	game.tabs.current_tab = 5 # 의료 · 포로 수용소 탭
+	game.board._center = Vector2(15.2, 12.2)
+	game.board._zoom = 0.84
+	game.tabs.current_tab = 0 # 목표 탭 (우주선 탈출 승리 달성!)
 	game._refresh_panel(true)
-	await _capture("01_prison_mortar_and_letters.png")
+	await _capture("04_desert_biome_and_ship_launch.png")
 
-	# Shot 2: Mechanoid Cluster Raid (Scyther, Lancer, Centipede) + Cyan Charge Beams + Mortar Shell Arcing Mid-Air!
-	game._command("mechRaid", {"points": 240.0})
-	await _wait("command")
-	sim = game.runtime.sim
-	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 18.2
-	sim.colonists[0]["y"] = 14.8
-	sim.colonists[0]["facing"] = "east"
-	sim.colonists[0]["combat_cooldown"] = 2
-	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 18.2
-	sim.colonists[2]["y"] = 12.6
-	sim.colonists[2]["facing"] = "east"
-	sim.colonists[2]["combat_cooldown"] = 3
-	# Position Scyther, Lancer, and Centipede in clear view east of sandbags
-	for i in range(sim.raiders.size()):
-		sim.raiders[i]["x"] = 23.8 + float(i % 2) * 1.8
-		sim.raiders[i]["y"] = 11.2 + float(i) * 2.1
-		sim.raiders[i]["facing"] = "west"
-		sim.raiders[i]["combat_cooldown"] = 2 + i * 2
-	# Fire Mortar toward the Centipede/Lancer cluster and tick 0.55s so shell is visibly soaring mid-arc!
-	game._command("fireMortar", {"x": 24, "y": 13})
-	await _wait("command")
-	game.runtime.request("tick", {"seconds": 0.52})
-	await _wait("tick")
-	game.board._center = Vector2(18.0, 12.4)
-	game.board._zoom = 0.96
-	game.tabs.current_tab = 4 # 설비 + 박격포 탭
-	game._refresh_panel(true)
-	await _capture("02_mechanoid_raid_and_mortar_arc.png")
-
-	# Shot 3: Direct Mortar Explosion Shockwave Impact on Mechanoids!
-	game.runtime.request("tick", {"seconds": 0.72})
-	await _wait("tick")
-	game.board._center = Vector2(18.2, 12.6)
-	game.board._zoom = 0.98
-	game.tabs.current_tab = 9 # 기록 탭
-	game._refresh_panel(true)
-	await _capture("03_mortar_explosion_shockwave.png")
-
-	# Shot 4: Prisoner Recruited -> 4th Playable Colonist + Positive Letter + Battle Aftermath Cleaning!
-	sim.raiders.clear()
-	sim.map.fire_grid.clear()
-	sim.projectiles.clear()
-	sim.effects.clear()
-	for c in sim.colonists:
-		c["drafted"] = false
-		c["hediffs"] = []
-		c["job"] = null
-	if not sim.prisoners.is_empty():
-		var pr_id := str(sim.prisoners[0]["id"])
-		game._command("recruit", {"prisonerId": pr_id})
-		await _wait("command")
-	# Place all 4 colonists neatly around the yard & prison entrance
-	sim.colonists[0]["x"] = 12.4
-	sim.colonists[0]["y"] = 15.2
-	sim.colonists[0]["facing"] = "south"
-	sim.colonists[1]["x"] = 15.2
-	sim.colonists[1]["y"] = 9.4
-	sim.colonists[1]["facing"] = "west"
-	sim.colonists[2]["x"] = 18.2
-	sim.colonists[2]["y"] = 15.2
-	sim.colonists[2]["facing"] = "east"
-	if sim.colonists.size() >= 4:
-		sim.colonists[3]["x"] = 13.5
-		sim.colonists[3]["y"] = 9.2
-		sim.colonists[3]["facing"] = "south"
-		game._select_resident(str(sim.colonists[3]["id"]), false)
-	game.board._center = Vector2(16.0, 12.0)
-	game.board._zoom = 0.94
-	game.runtime.request("tick", {"seconds": 0.1})
-	await _wait("tick")
-	game.tabs.current_tab = 1 # 새로 합류한 4번째 정착민 상세 인스펙터!
-	game._refresh_panel(true)
-	await _capture("04_prisoner_recruited_4th_pawn.png")
-
-	print("Captured 4 Phase 3 R_world GPU evidence screenshots to: %s" % out_dir)
+	print("Captured 4 Phase 4 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
-
-
-func _arrange_wildlife(sim: RWorldSimulation) -> void:
-	var slots: Dictionary = {
-		"LabradorRetriever": [Vector2(11.3, 15.3), "east"],
-		"Muffalo": [Vector2(21.6, 8.2), "west"],
-		"Deer": [Vector2(22.6, 17.5), "west"],
-		"Hare": [Vector2(7.6, 14.4), "east"],
-		"Turkey": [Vector2(15.6, 17.6), "west"],
-		"Boomalope": [Vector2(25.2, 16.4), "west"],
-		"Wolf_Timber": [Vector2(25.0, 7.6), "south"],
-	}
-	var seen: Dictionary = {}
-	for a in sim.animals:
-		var sp := str(a.get("species", ""))
-		if slots.has(sp):
-			var idx := int(seen.get(sp, 0))
-			seen[sp] = idx + 1
-			var base_p: Vector2 = slots[sp][0]
-			a["x"] = base_p.x + float(idx) * 1.5
-			a["y"] = base_p.y + float(idx) * 0.9
-			a["facing"] = str(slots[sp][1])
-			a["path"] = []
 
 
 func _capture(filename: String) -> void:

@@ -52,6 +52,8 @@ var file_dialog: FileDialog
 var settlement_menu: MenuButton
 var engine_button: Button
 var rotate_button: Button
+var world_button: Button
+var active_letter_dialog: AcceptDialog
 var rworld_audio: RWorldAudio
 
 
@@ -87,6 +89,11 @@ func _attach_runtime(mode: String, start_fresh: bool = true) -> void:
 	selected_cell = Vector2i(-1, -1)
 	selected_animal_id = ""
 	interface_key = ""
+	if board != null:
+		board.world_map_open = false
+	if world_button != null:
+		world_button.set_pressed_no_signal(false)
+		world_button.text = "월드맵"
 	runtime = RWorldRuntime.new() if mode == "rworld" else ColonyRuntime.new()
 	runtime.snapshot_received.connect(_on_snapshot)
 	runtime.command_finished.connect(_on_result)
@@ -177,6 +184,11 @@ func _create_interface() -> void:
 	menu_popup.add_item("메카노이드 습격 (R_world)", 14)
 	menu_popup.add_item("박격포 포격 (R_world)", 15)
 	menu_popup.add_item("포로 생포 (R_world)", 16)
+	menu_popup.add_item("바이옴: 사막(Desert) 생성", 17)
+	menu_popup.add_item("바이옴: 빙상(IceSheet) 생성", 18)
+	menu_popup.add_item("바이옴: 온대림(Temperate) 생성", 19)
+	menu_popup.add_item("야간/주간 조명 전환 (22시/12시)", 20)
+	menu_popup.add_item("탈출 우주선 조립 (R_world)", 21)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -199,6 +211,9 @@ func _create_interface() -> void:
 	_button(toolbar, "전력", _overlay.bind("power"))
 	rotate_button = _button(toolbar, "회전 0°", _cycle_rotation)
 	rotate_button.tooltip_text = "R_world 건물 배치 방향을 90° 회전합니다."
+	world_button = _button(toolbar, "월드맵", _toggle_world_map)
+	world_button.toggle_mode = true
+	world_button.tooltip_text = "행성 월드맵과 다중 바이옴·상단 경로를 확인합니다."
 	var space := Control.new()
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	toolbar.add_child(space)
@@ -210,6 +225,8 @@ func _create_interface() -> void:
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.tile_clicked.connect(_map_click)
 	board.zone_dragged.connect(_zone)
+	board.letter_clicked.connect(_on_letter_clicked)
+	board.world_node_clicked.connect(_on_world_node_clicked)
 	map_column.add_child(board)
 	var caption := _row(map_column)
 	board_hint = _text(caption, "선택 · 휠 확대 · 가운데 버튼 지도 이동", 14, MUTED)
@@ -418,12 +435,13 @@ func _on_snapshot(snapshot: Dictionary) -> void:
 func _repaint_header() -> void:
 	var hour := float(summary.get("hour", 8))
 	var weather: String = {"clear": "맑음", "rain": "비", "heat": "더위"}.get(state.get("weather", "clear"), "")
-	clock_label.text = "%d일차  %02d:%02d  ·  %s  %d°C" % [summary.get("day", 1), floori(hour), floori(fmod(hour, 1.0) * 60), weather, summary.get("temperature", 0)]
+	var b_tag := (" · " + str(state.get("biomeLabel", ""))) if engine_mode == "rworld" and not str(state.get("biomeLabel", "")).is_empty() else ""
+	clock_label.text = "%d일차  %02d:%02d%s  ·  %s  %d°C" % [summary.get("day", 1), floori(hour), floori(fmod(hour, 1.0) * 60), b_tag, weather, summary.get("temperature", 0)]
 	for id in RESOURCES:
 		resources[id][0].text = _resource_name(id)
 		resources[id][1].text = str(int(state.get("resources", {}).get(id, 0)))
-	event_label.text = "구조 성공" if state.get("victory", false) else str(summary.get("threat", ""))
-	event_label.add_theme_color_override("font_color", ALERT if state.get("activeRaid", false) else ACCENT)
+	event_label.text = "우주선 탈출 성공!" if state.get("victory", false) else str(summary.get("threat", ""))
+	event_label.add_theme_color_override("font_color", GREEN if state.get("victory", false) else (ALERT if state.get("activeRaid", false) else ACCENT))
 
 
 func _repaint_residents() -> void:
@@ -488,6 +506,76 @@ func _cycle_rotation() -> void:
 	if rotate_button != null:
 		rotate_button.text = "회전 %d°" % (build_rotation * 90)
 	_notice("건물 배치 방향: %d°" % (build_rotation * 90), MUTED)
+
+
+func _toggle_world_map() -> void:
+	if engine_mode != "rworld":
+		_notice("월드맵은 R_world 네이티브 모드에서 사용할 수 있습니다.", ACCENT)
+		if world_button != null:
+			world_button.set_pressed_no_signal(false)
+		return
+	board.world_map_open = not board.world_map_open
+	if world_button != null:
+		world_button.set_pressed_no_signal(board.world_map_open)
+		world_button.text = "정착지" if board.world_map_open else "월드맵"
+	_notice("행성 월드맵을 열었습니다. 정착지 클릭 시 상단 파견 또는 바이옴 정착이 가능합니다." if board.world_map_open else "정착지 지도로 돌아왔습니다.", GREEN)
+
+
+func _on_letter_clicked(letter: Dictionary, right_click: bool) -> void:
+	var lid := str(letter.get("id", ""))
+	if right_click:
+		_command("dismissLetter", {"id": lid})
+		return
+	open_letter_popup(letter)
+
+
+func open_letter_popup(letter: Dictionary) -> void:
+	if active_letter_dialog != null and is_instance_valid(active_letter_dialog):
+		active_letter_dialog.queue_free()
+	var dlg := AcceptDialog.new()
+	var lid := str(letter.get("id", ""))
+	dlg.title = "변방 알림 · %s" % str(letter.get("title", letter.get("label", "알림")))
+	dlg.dialog_text = "%s\n\n(우클릭하면 즉시 알림을 닫을 수 있습니다.)" % str(letter.get("text", ""))
+	dlg.ok_button_text = "확인"
+	dlg.add_button("알림 삭제", true, "dismiss")
+	dlg.confirmed.connect(func() -> void: dlg.queue_free())
+	dlg.canceled.connect(func() -> void: dlg.queue_free())
+	dlg.custom_action.connect(func(act: String) -> void:
+		if act == "dismiss":
+			_command("dismissLetter", {"id": lid})
+		dlg.queue_free())
+	add_child(dlg)
+	active_letter_dialog = dlg
+	dlg.popup_centered(Vector2i(460, 200))
+
+
+func _on_world_node_clicked(node: Dictionary) -> void:
+	var nid := str(node.get("id", ""))
+	var nname := str(node.get("name", ""))
+	var nbiome := str(node.get("biome", "TemperateForest"))
+	if nid == "colony":
+		_toggle_world_map()
+		return
+	var dlg := ConfirmationDialog.new()
+	dlg.title = "%s (%s)" % [nname, nbiome]
+	dlg.dialog_text = "세력: %s · 바이옴: %s\n이 거점으로 교역 상단을 파견하거나, 이 바이옴 지대에 새 정착지를 설립할 수 있습니다." % [str(node.get("faction", "")), nbiome]
+	dlg.ok_button_text = "상단 파견"
+	dlg.cancel_button_text = "닫기"
+	dlg.add_button("이 바이옴에 정착 (%s)" % nbiome, true, "settle")
+	dlg.confirmed.connect(func() -> void:
+		_command("caravan", {"destName": nname, "destNodeId": nid, "distance": 2.5})
+		dlg.queue_free())
+	dlg.custom_action.connect(func(act: String) -> void:
+		if act == "settle":
+			board.world_map_open = false
+			if world_button != null:
+				world_button.set_pressed_no_signal(false)
+				world_button.text = "월드맵"
+			_command("switchBiome", {"biome": nbiome})
+		dlg.queue_free())
+	dlg.canceled.connect(dlg.queue_free)
+	add_child(dlg)
+	dlg.popup_centered()
 
 
 func _animal(aid: String) -> Dictionary:
@@ -692,7 +780,8 @@ func _refresh_panel(force := false) -> void:
 	var tile := _tile(selected_cell)
 	var bed: Variant = tile.get("building")
 	var resident_ids: Array = state.get("colonists", []).map(func(person: Dictionary) -> String: return person.id)
-	var key := "%d/%s/%s/%s/%s/%s/%d/%d" % [tab, selected, selected_cell, selected_animal_id, bed.get("type") if bed is Dictionary else "", resident_ids, state.get("prisoners", []).size(), state.get("raiders", []).size()]
+	var pawn_hediffs: int = (pawn.get("hediffs", []) as Array).size() if not pawn.is_empty() else 0
+	var key := "%d/%s/%s/%s/%s/%s/%d/%d/%d" % [tab, selected, selected_cell, selected_animal_id, bed.get("type") if bed is Dictionary else "", resident_ids, state.get("prisoners", []).size(), state.get("raiders", []).size(), pawn_hediffs]
 	if force or key != interface_key:
 		interface_key = key
 		for child in panel_body.get_children():
@@ -735,6 +824,19 @@ func _goals() -> void:
 			var objective: Dictionary = objectives[index]
 			return "%s  %s" % ["✓" if objective.done else "○", objective.label], PAPER, 15)
 		_live(panel_body, func() -> String: return objectives[index].detail)
+	if engine_mode == "rworld":
+		_line()
+		_text(panel_body, "탈출 우주선 시퀀스 (Starship)", 17, ACCENT)
+		_live(panel_body, func() -> String:
+			var sh: Dictionary = state.get("ship", {})
+			var st := str(sh.get("state", "none"))
+			var st_ko: String = {"none": "미조립", "idle": "조립 완료 · 대기", "charging": "반응로 예열 중", "ready": "발사 준비 완료!", "launched": "행성 탈출 성공!"}.get(st, st)
+			var pts: Dictionary = sh.get("parts", {})
+			return "상태: %s (%d%%)\n반응로 %d · 엔진 %d · AI코어 %d · 동면관 %d" % [st_ko, int(round(float(sh.get("progress", 0.0)) * 100.0)), int(pts.get("reactor", 0)), int(pts.get("engine", 0)), int(pts.get("core", 0)), int(pts.get("casket", 0))], GREEN, 13)
+		var srow1 := _row(panel_body)
+		_button(srow1, "우주선 조립", _command.bind("assembleShip", {"x": 24, "y": 10}))
+		_button(srow1, "반응로 가동", _command.bind("startReactor", {}))
+		_button(panel_body, "우주선 발사! (행성 탈출)", _command.bind("launchShip", {"force": false}))
 
 
 func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
@@ -784,7 +886,11 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 					i += 2
 				return "\n".join(lines), GREEN, 13)
 			_line()
-			_text(panel_body, "건강 상태 (Hediffs)", 16, PAPER)
+			_text(panel_body, "건강 · 바이오닉 (Hediffs)", 16, PAPER)
+			var has_bad := false
+			for h0 in pawn.get("hediffs", []):
+				if not bool(h0.get("bionic", false)):
+					has_bad = true
 			_live(panel_body, func() -> String:
 				var p := _pawn(id)
 				var hs: Array = p.get("hediffs", [])
@@ -792,10 +898,13 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 					return "건강함 (부상·질병 없음)"
 				var lines := PackedStringArray()
 				for h in hs:
-					var status_tag := "처치됨" if bool(h.get("tended", false)) else ("출혈 %.2f" % float(h.get("bleed", 0.0)) if float(h.get("bleed", 0.0)) > 0.0 else "미처치")
-					var imm_tag := " · 면역 %d%%" % int(round(float(h.get("immunity", 0.0)) * 100.0)) if float(h.get("immunity", 0.0)) > 0.0 else ""
-					lines.append("• %s (%s) 강도 %.1f · %s%s" % [str(h.get("label", "")), str(h.get("part", "")), float(h.get("severity", 0.0)), status_tag, imm_tag])
-				return "\n".join(lines), ALERT if not pawn.get("hediffs", []).is_empty() else MUTED, 13)
+					if bool(h.get("bionic", false)):
+						lines.append("★ %s (%s) · 바이오닉 이식 (+25%%)" % [str(h.get("label", "")), str(h.get("part", ""))])
+					else:
+						var status_tag := "처치됨" if bool(h.get("tended", false)) else ("출혈 %.2f" % float(h.get("bleed", 0.0)) if float(h.get("bleed", 0.0)) > 0.0 else "미처치")
+						var imm_tag := " · 면역 %d%%" % int(round(float(h.get("immunity", 0.0)) * 100.0)) if float(h.get("immunity", 0.0)) > 0.0 else ""
+						lines.append("• %s (%s) 강도 %.1f · %s%s" % [str(h.get("label", "")), str(h.get("part", "")), float(h.get("severity", 0.0)), status_tag, imm_tag])
+				return "\n".join(lines), ALERT if has_bad else (GREEN if not pawn.get("hediffs", []).is_empty() else MUTED), 13)
 		_button(panel_body, "장비 관리", func() -> void: tabs.current_tab = 7)
 	elif not selected_animal_id.is_empty() and not _animal(selected_animal_id).is_empty():
 		var aid := selected_animal_id
@@ -930,6 +1039,19 @@ func _care() -> void:
 		_button(row, "치료 지시", _care_order.bind("tend", id))
 	if engine_mode == "rworld":
 		_line()
+		_text(panel_body, "바이오닉 수술 (Bionic Surgery)", 17, ACCENT)
+		_live(panel_body, func() -> String:
+			var bs: Dictionary = state.get("bionics", {})
+			var target_p := _active_pawn()
+			if target_p.is_empty() and not state.get("colonists", []).is_empty():
+				target_p = state.colonists[0]
+			var tname := str(target_p.get("name", "주민"))
+			return "대상: %s · 보유 팔 %d / 다리 %d / 눈 %d" % [tname, int(bs.get("BionicArm", 0)), int(bs.get("BionicLeg", 0)), int(bs.get("BionicEye", 0))], GREEN, 13)
+		var bio_row := _row(panel_body, 5)
+		_button(bio_row, "팔 이식", func() -> void: _bionic_surgery("BionicArm"))
+		_button(bio_row, "다리 이식", func() -> void: _bionic_surgery("BionicLeg"))
+		_button(bio_row, "눈 이식", func() -> void: _bionic_surgery("BionicEye"))
+		_line()
 		_text(panel_body, "포로 수용소 · 포섭 (Prisoners)", 17, ACCENT)
 		var prs: Array = state.get("prisoners", [])
 		if prs.is_empty():
@@ -958,6 +1080,16 @@ func _care_order(action: String, target: String) -> void:
 			_command(action, {"id": pawn.id, "targetId": target})
 			return
 	_notice("구조·치료를 맡을 건강한 주민이 없습니다.", ALERT)
+
+
+func _bionic_surgery(bionic_def: String) -> void:
+	var target := _active_pawn()
+	if target.is_empty() and not state.get("colonists", []).is_empty():
+		target = state.colonists[0]
+	if target.is_empty():
+		_notice("수술 대상 주민을 선택하세요.", ALERT)
+		return
+	_command("surgery", {"patientId": str(target["id"]), "bionic": bionic_def})
 
 
 func _schedule(pawn: Dictionary) -> void:
@@ -1176,6 +1308,27 @@ func _menu_action(id: int) -> void:
 		16:
 			if engine_mode == "rworld":
 				_command("capture", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		17, 18, 19:
+			if engine_mode == "rworld":
+				var bmap := {17: "Desert", 18: "IceSheet", 19: "TemperateForest"}
+				board.world_map_open = false
+				if world_button != null:
+					world_button.set_pressed_no_signal(false)
+					world_button.text = "월드맵"
+				_command("switchBiome", {"biome": bmap[id]})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		20:
+			if engine_mode == "rworld":
+				var next_hr := 12 if float(state.get("skyGlow", 0.85)) < 0.5 else 22
+				_command("setHour", {"hour": next_hr})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		21:
+			if engine_mode == "rworld":
+				_command("assembleShip", {"x": 24, "y": 10})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

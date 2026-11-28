@@ -23,6 +23,9 @@ const SFX_CLIPS := {
 	"charge_shot": "res://assets/r_world/audio/weapon/chargeshota.ogg",
 	"mortar": "res://assets/r_world/audio/weapon/artillery/artillery_load/artillery_load_1a.ogg",
 	"raid_big": "res://assets/r_world/audio/ui/letterarrivebadurgentbig.ogg",
+	"surgery": "res://assets/r_world/audio/interact/work/surgery/surgery_loop/surgery_1a.ogg",
+	"ship_reactor": "res://assets/r_world/audio/exotic/ship_reactor/shipreactor_startup_01a.ogg",
+	"victory_song": "res://assets/r_world/audio/songs/misc/end_credits_song.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

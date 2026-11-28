@@ -16,6 +16,12 @@ const CORE_CAPACITIES := [
 	"Consciousness", "Moving", "Manipulation", "Sight",
 	"Talking", "Breathing", "BloodPumping", "BloodFiltration",
 ]
+const BIONIC_SPECS := {
+	"BionicArm": {"part": "Arm", "capacity": "Manipulation", "offset": 0.25, "label": "바이오닉 팔"},
+	"BionicLeg": {"part": "Leg", "capacity": "Moving", "offset": 0.25, "label": "바이오닉 다리"},
+	"BionicEye": {"part": "Eye", "capacity": "Sight", "offset": 0.25, "label": "바이오닉 눈"},
+	"PegLeg": {"part": "Leg", "capacity": "Moving", "offset": -0.20, "label": "나무 의족"},
+}
 
 var db: DefsDatabase
 var stats: RWorldStats
@@ -108,13 +114,19 @@ func evaluate_capacities(pawn: Dictionary) -> Dictionary:
 	if arm_total > 0:
 		caps["Manipulation"] = float(arm_ok) / float(arm_total)
 
-	# Hediff impacts (pain, bleed, capacity offsets/caps)
+	# Hediff impacts (pain, bleed, capacity offsets/caps, bionic prosthetics)
 	for h in pawn.get("hediffs", []):
+		var hdn := str(h.get("defName", ""))
 		var sev := float(h.get("severity", 0.0))
 		total_bleed += float(h.get("bleedRate", 0.0))
 		if bool(h.get("injury", false)):
 			total_pain += sev * 0.0125
-		var hdef := db.get_def("HediffDef", str(h.get("defName", "")))
+		if BIONIC_SPECS.has(hdn):
+			var bspec: Dictionary = BIONIC_SPECS[hdn]
+			var bcap := str(bspec["capacity"])
+			if caps.has(bcap):
+				caps[bcap] = float(caps[bcap]) + float(bspec["offset"])
+		var hdef := db.get_def("HediffDef", hdn)
 		var stage := _active_stage(hdef, sev)
 		total_pain += float(stage.get("painOffset", 0.0))
 		var cap_mods: Variant = stage.get("capMods")
@@ -134,6 +146,7 @@ func evaluate_capacities(pawn: Dictionary) -> Dictionary:
 	caps["Consciousness"] = clampf(float(caps["Consciousness"]), 0.0, 1.5)
 	caps["Moving"] = clampf(float(caps["Moving"]) * minf(float(caps["Consciousness"]), 1.0), 0.0, 2.0)
 	caps["Manipulation"] = clampf(float(caps["Manipulation"]) * minf(float(caps["Consciousness"]), 1.0), 0.0, 2.0)
+	caps["Sight"] = clampf(float(caps["Sight"]) * minf(float(caps["Consciousness"]), 1.0), 0.0, 2.0)
 	caps["_pain"] = total_pain
 	caps["_bleed"] = total_bleed
 	return caps

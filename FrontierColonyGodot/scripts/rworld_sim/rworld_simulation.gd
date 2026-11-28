@@ -2,8 +2,8 @@ class_name RWorldSimulation
 extends RefCounted
 
 ## Unified Defs-driven Godot 4 simulation core reproducing R_world (RimWorld Core / Verse) logic.
-## Phase 3: Wildlife/Hunting/Taming + Mini-Turrets/Spike Traps + Mortar Artillery/Explosions
-## + Mechanoid Raids (Scyther/Lancer/Centipede) + Prisoners/Wardening/Recruitment + Cleaning + Letter Stack.
+## Phase 4: Multi-Biome MapGen & World Planet Map + Bionic Surgery & Prosthetics
+## + Starship Construction/Reactor/Escape Launch Ending + Clickable Letter Stack + Night Glow.
 
 const WEAPON_STATS := {
 	"Gun_BoltActionRifle": {"range": 17.0, "damage": 18.0, "ap": 0.27, "cooldown": 95, "damageDef": "Bullet", "melee": false, "tracer": "#f8e29b"},
@@ -28,6 +28,14 @@ const MECH_SPECS := {
 	"Mech_Lancer": {"name": "랜서", "sprite": "lancer", "weapon": "Gun_ChargeLance", "speed": 4.4, "armor": 0.60, "hp_scale": 1.10},
 	"Mech_CentipedeBlaster": {"name": "센티피드", "sprite": "centipedegunner", "weapon": "Gun_HeavyChargeBlaster", "speed": 2.4, "armor": 0.78, "hp_scale": 2.40},
 }
+const BIOME_SPECS := {
+	"TemperateForest": {"label": "온대림", "base_temp": 19.5, "season_amp": 12.0},
+	"Desert": {"label": "사막", "base_temp": 31.0, "season_amp": 10.0},
+	"AridShrubland": {"label": "건조 관목지", "base_temp": 26.5, "season_amp": 11.0},
+	"BorealForest": {"label": "아한대림", "base_temp": 4.0, "season_amp": 14.0},
+	"Tundra": {"label": "툰드라", "base_temp": -3.0, "season_amp": 15.0},
+	"IceSheet": {"label": "빙상", "base_temp": -16.0, "season_amp": 14.0},
+}
 
 var db: DefsDatabase
 var clock: RWorldClock
@@ -49,6 +57,10 @@ var projectiles: Array = []
 var effects: Array = []
 var letters: Array = []
 var audio_events: Array = []
+var world_nodes: Array = []
+var ship_reactor_state: String = "none" # "none", "idle", "charging", "ready", "launched"
+var ship_charge_progress: float = 0.0
+var victory: bool = false
 var auto_cook_enabled: bool = false
 var meal_target_count: int = 16
 
@@ -68,8 +80,11 @@ func _init(seed_value: int = 314159, map_w: int = 32, map_h: int = 24, biome: St
 
 
 func setup_crashlanded_colony() -> void:
-	# 1. Generate natural TemperateForest biome
-	_generate_temperate_landscape()
+	# 1. Generate biome landscape & climate
+	var bspec: Dictionary = BIOME_SPECS.get(map.biome_def_name, BIOME_SPECS["TemperateForest"])
+	env.base_tile_temp = float(bspec["base_temp"])
+	env.seasonal_amplitude = float(bspec["season_amp"])
+	_generate_biome_landscape(map.biome_def_name)
 
 	env.compute_outdoor_temp(clock)
 	map.update_glow_grid(clock.cur_sky_glow())
@@ -168,6 +183,9 @@ func setup_crashlanded_colony() -> void:
 	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "MealSurvivalPack", "count": 30, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "MedicineIndustrial", "count": 15, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "Shell_HighExplosive", "count": 8, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "BionicArm", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "BionicLeg", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "BionicEye", "count": 1, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(13, 13), {"id": clock.next_id("itm"), "defName": "RawRice", "count": 60, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(18, 15), {"id": clock.next_id("itm"), "defName": "WoodLog", "count": 35, "rot_progress": 0.0})
 	map.add_item_at(Vector2i(17, 15), {"id": clock.next_id("itm"), "defName": "Steel", "count": 25, "rot_progress": 0.0})
@@ -184,6 +202,10 @@ func setup_crashlanded_colony() -> void:
 	effects.clear()
 	letters.clear()
 	audio_events.clear()
+	ship_reactor_state = "none"
+	ship_charge_progress = 0.0
+	victory = false
+	_init_world_nodes()
 	colonists.append(_create_colonist(
 		"서윤", Vector2(12.5, 13.5),
 		{"Construction": 10, "Crafting": 9, "Shooting": 9, "Mining": 7, "Animals": 6},
@@ -204,7 +226,20 @@ func setup_crashlanded_colony() -> void:
 	))
 
 	_spawn_initial_wildlife()
-	push_letter("info", "정착지 착륙", "변방 행성 착륙", "3명의 정착민과 반려견 바둑이가 온대림 계곡에 착륙했습니다.")
+	var biome_ko := str(BIOME_SPECS.get(map.biome_def_name, {}).get("label", map.biome_def_name))
+	push_letter("info", "정착지 착륙", "변방 행성 착륙 (%s)" % biome_ko, "3명의 정착민과 반려견 바둑이가 %s 지대에 착륙했습니다. 정착지를 키워 탈출 우주선을 완성하세요." % biome_ko)
+
+
+func _init_world_nodes() -> void:
+	world_nodes = [
+		{"id": "colony", "name": "변방 정착지 (아군)", "biome": map.biome_def_name, "faction": "Player", "icon": "current", "nx": 0.44, "ny": 0.48},
+		{"id": "outlander", "name": "외지인 시민 정착지", "biome": "TemperateForest", "faction": "OutlanderCivil", "icon": "settlement", "nx": 0.74, "ny": 0.36},
+		{"id": "tribe", "name": "평화로운 부족 마을", "biome": "AridShrubland", "faction": "TribeCivil", "icon": "tribal", "nx": 0.19, "ny": 0.60},
+		{"id": "desert_outpost", "name": "사막 오아시스 기지", "biome": "Desert", "faction": "OutlanderRough", "icon": "settlement", "nx": 0.56, "ny": 0.80},
+		{"id": "pirate", "name": "붉은 해적 요새", "biome": "AridShrubland", "faction": "Pirate", "icon": "settlement", "nx": 0.82, "ny": 0.62},
+		{"id": "ice_beacon", "name": "극지 빙상 구조선 신호지", "biome": "IceSheet", "faction": "Mechanoid", "icon": "settlement", "nx": 0.54, "ny": 0.14},
+		{"id": "boreal_camp", "name": "아한대 사냥 캠프", "biome": "BorealForest", "faction": "TribeCivil", "icon": "tribal", "nx": 0.22, "ny": 0.27},
+	]
 
 
 func _spawn_initial_wildlife() -> void:
@@ -219,6 +254,24 @@ func _spawn_initial_wildlife() -> void:
 		["Boomalope", Vector2(25.5, 16.5), "west"],
 		["Wolf_Timber", Vector2(26.5, 7.5), "south"],
 	]
+	if map.biome_def_name == "Desert" or map.biome_def_name == "AridShrubland":
+		wildlife_plan = [
+			["Boomalope", Vector2(23.4, 15.5), "west"],
+			["Boomalope", Vector2(25.6, 11.4), "south"],
+			["Muffalo", Vector2(22.2, 8.6), "west"],
+			["Hare", Vector2(8.4, 16.5), "east"],
+			["Turkey", Vector2(16.2, 18.2), "west"],
+			["Wolf_Timber", Vector2(26.8, 17.6), "west"],
+		]
+	elif map.biome_def_name == "IceSheet" or map.biome_def_name == "Tundra" or map.biome_def_name == "BorealForest":
+		wildlife_plan = [
+			["Muffalo", Vector2(22.4, 8.8), "west"],
+			["Muffalo", Vector2(24.4, 10.2), "south"],
+			["Wolf_Timber", Vector2(25.5, 16.4), "west"],
+			["Wolf_Timber", Vector2(7.8, 17.4), "east"],
+			["Hare", Vector2(8.2, 14.2), "east"],
+			["Deer", Vector2(23.0, 18.0), "west"],
+		]
 	for entry in wildlife_plan:
 		var sp: String = entry[0]
 		var pos: Vector2 = entry[1]
@@ -251,6 +304,106 @@ func _create_animal(species: String, pos: Vector2, tamed: bool = false, custom_n
 		"combat_cooldown": 0,
 		"path": [],
 	}
+
+
+func _generate_biome_landscape(biome: String) -> void:
+	if biome == "Desert" or biome == "AridShrubland":
+		_generate_desert_landscape(biome == "AridShrubland")
+	elif biome == "IceSheet" or biome == "Tundra" or biome == "BorealForest":
+		_generate_cold_landscape(biome)
+	else:
+		_generate_temperate_landscape()
+
+
+func _generate_desert_landscape(is_arid: bool = false) -> void:
+	var w := map.width
+	var h := map.height
+	var oasis := Vector2(5.2, 13.0)
+	for y in range(h):
+		for x in range(w):
+			var c := Vector2i(x, y)
+			var ci := map.idx(c)
+			var n := _cell_hash(x, y, 13)
+			var in_clearing := (x >= 7 and x <= 21 and y >= 6 and y <= 19)
+			var d_oasis := Vector2(float(x), float(y)).distance_to(oasis)
+			if d_oasis < 2.25 and not in_clearing:
+				map.terrain_grid[ci] = "WaterShallow"
+				continue
+			elif d_oasis < 3.6 and not in_clearing:
+				map.terrain_grid[ci] = "SoilRich"
+				if n > 0.72:
+					map.plants[ci] = {"defName": "Plant_Berry", "growth": 0.78 + n * 0.2}
+				continue
+			var dune := sin(float(x) * 0.24 + float(y) * 0.16) + cos(float(y) * 0.28 - float(x) * 0.12)
+			if dune > 0.55:
+				map.terrain_grid[ci] = "SoftSand"
+			elif is_arid and dune < -0.55:
+				map.terrain_grid[ci] = "Soil"
+			else:
+				map.terrain_grid[ci] = "Sand"
+			if in_clearing:
+				continue
+			var ne_dist := Vector2(float(x - (w - 4)), float(y - 3)).length()
+			var se_dist := Vector2(float(x - (w - 5)), float(y - (h - 4))).length()
+			if ne_dist < 4.5 + n * 1.4 or (w >= 36 and se_dist < 4.0 + n * 1.2):
+				map.terrain_grid[ci] = "Gravel"
+				if ne_dist < 3.4 + n * 1.1 or (w >= 36 and se_dist < 3.0 + n * 0.9):
+					var rock_def := "Granite"
+					if n > 0.85:
+						rock_def = "MineableComponentsIndustrial"
+					elif n > 0.62:
+						rock_def = "MineableSteel"
+					_spawn_building(c, rock_def, "")
+					continue
+			if x >= 1 and x < w - 1 and y >= 1 and y < h - 1:
+				if n > (0.94 if is_arid else 0.975):
+					map.plants[ci] = {"defName": "Plant_TreeOak", "growth": 0.62 + n * 0.3}
+				elif n < (0.045 if is_arid else 0.025):
+					map.plants[ci] = {"defName": "Plant_Berry", "growth": 0.70 + n * 0.25}
+
+
+func _generate_cold_landscape(biome: String) -> void:
+	var w := map.width
+	var h := map.height
+	var is_ice := (biome == "IceSheet")
+	var is_boreal := (biome == "BorealForest")
+	for y in range(h):
+		var river_cx := 3.4 + sin(float(y) * 0.22) * 1.25
+		for x in range(w):
+			var c := Vector2i(x, y)
+			var ci := map.idx(c)
+			var n := _cell_hash(x, y, 19)
+			var in_clearing := (x >= 7 and x <= 21 and y >= 6 and y <= 19)
+			var dist_river := absf(float(x) - river_cx)
+			if dist_river <= 1.2 and not in_clearing:
+				map.terrain_grid[ci] = "Ice" if is_ice else "WaterShallow"
+				continue
+			var patch := sin(float(x) * 0.26 + float(y) * 0.21) + cos(float(y) * 0.29 - float(x) * 0.14)
+			if is_ice:
+				map.terrain_grid[ci] = "Gravel" if patch < -0.85 else "Ice"
+			elif is_boreal:
+				map.terrain_grid[ci] = "MossyTerrain" if patch > 0.4 else ("Ice" if patch < -0.75 else "Soil")
+			else:
+				map.terrain_grid[ci] = "Ice" if patch > 0.2 else ("Gravel" if patch < -0.6 else "MossyTerrain")
+			if in_clearing:
+				continue
+			var ne_dist := Vector2(float(x - (w - 4)), float(y - 3)).length()
+			var nw_dist := Vector2(float(x - 10), float(y - 2)).length()
+			if ne_dist < 4.6 + n * 1.4 or nw_dist < 2.8 + n * 1.0:
+				map.terrain_grid[ci] = "Gravel"
+				if ne_dist < 3.6 + n * 1.1 or nw_dist < 2.1 + n * 0.8:
+					var rock_def := "Granite"
+					if n > 0.85:
+						rock_def = "MineableComponentsIndustrial"
+					elif n > 0.62:
+						rock_def = "MineableSteel"
+					_spawn_building(c, rock_def, "")
+					continue
+			if x >= 1 and x < w - 1 and y >= 1 and y < h - 1 and not is_ice:
+				if n > (0.85 if is_boreal else 0.94):
+					map.plants[ci] = {"defName": "Plant_TreeOak", "growth": 0.66 + n * 0.3}
+				elif n < 0.03:
+					map.plants[ci] = {"defName": "Plant_Berry", "growth": 0.72 + n * 0.25}
 
 
 func _generate_temperate_landscape() -> void:
@@ -711,6 +864,130 @@ func trigger_disease(pawn_id: String, def_name: String = "Flu") -> bool:
 	return false
 
 
+func perform_bionic_surgery(doctor: Dictionary, patient: Dictionary, bionic_def: String) -> Dictionary:
+	if not RWorldHealthCombat.BIONIC_SPECS.has(bionic_def):
+		return {"ok": false, "message": "지원하지 않는 바이오닉 시술입니다: %s" % bionic_def}
+	if patient.is_empty() or bool(patient.get("dead", false)):
+		return {"ok": false, "message": "수술 대상 주민을 찾을 수 없습니다."}
+	var spec: Dictionary = RWorldHealthCombat.BIONIC_SPECS[bionic_def]
+	var installed := 0
+	for h in patient.get("hediffs", []):
+		if str(h.get("defName", "")) == bionic_def:
+			installed += 1
+	if installed >= 2:
+		return {"ok": false, "message": "%s은(는) 이미 %s을(를) 양쪽 모두 이식했습니다." % [str(patient["name"]), str(spec["label"])]}
+	if bionic_def != "PegLeg":
+		if map.count_item_everywhere(bionic_def) < 1:
+			return {"ok": false, "message": "창고에 %s 부품이 없습니다. 교역 상단에서 구매하세요." % str(spec["label"])}
+		map.consume_items(bionic_def, 1)
+	if map.count_item_everywhere("MedicineIndustrial") > 0:
+		map.consume_items("MedicineIndustrial", 1)
+	patient["hediffs"].append({
+		"defName": bionic_def,
+		"part": str(spec["part"]),
+		"severity": 1.0,
+		"bleedRate": 0.0,
+		"injury": false,
+		"bionic": true,
+		"tended": true,
+		"tendQuality": 1.0,
+		"immunity": 0.0,
+	})
+	if not doctor.is_empty():
+		mind.learn_skill(doctor, "Medicine", 320.0)
+	var caps := health.evaluate_capacities(patient)
+	var cap_name := str(spec["capacity"])
+	var pct := int(round(float(caps.get(cap_name, 1.0)) * 100.0))
+	var cap_ko := str({"Manipulation": "조작", "Moving": "이동", "Sight": "시야"}.get(cap_name, cap_name))
+	push_effect("hit", float(patient["x"]), float(patient["y"]) - 0.2, "#7ee8d8", "이식 성공! %s %d%%" % [cap_ko, pct], 1.25)
+	push_letter("positive", "바이오닉 이식", "%s 시술 성공!" % str(spec["label"]), "%s에게 %s 이식 수술을 완료했습니다. %s 능력이 %d%%로 향상되었습니다!" % [str(patient["name"]), str(spec["label"]), cap_ko, pct])
+	push_audio("surgery")
+	return {"ok": true, "capacity": cap_name, "percent": pct, "message": "%s에게 %s 이식 완료 (%s %d%%)" % [str(patient["name"]), str(spec["label"]), cap_ko, pct]}
+
+
+func count_ship_parts() -> Dictionary:
+	var counts := {"reactor": 0, "engine": 0, "core": 0, "casket": 0, "beam": 0}
+	for b in map.buildings.values():
+		match str(b.get("defName", "")):
+			"Ship_Reactor": counts["reactor"] += 1
+			"Ship_Engine": counts["engine"] += 1
+			"Ship_ComputerCore": counts["core"] += 1
+			"Ship_CryptosleepCasket": counts["casket"] += 1
+			"Ship_Beam": counts["beam"] += 1
+	return counts
+
+
+func assemble_starship(anchor: Vector2i = Vector2i(24, 10)) -> Dictionary:
+	var ax := clampi(anchor.x, 4, map.width - 5)
+	var ay := clampi(anchor.y, 4, map.height - 5)
+	# Clear & pave concrete/steel launchpad 7x7 around anchor
+	for dy in range(-3, 4):
+		for dx in range(-2, 3):
+			var c := Vector2i(ax + dx, ay + dy)
+			if not map.in_bounds(c):
+				continue
+			var ci := map.idx(c)
+			map.plants.erase(ci)
+			map.buildings.erase(ci)
+			map.blueprints.erase(ci)
+			map.terrain_grid[ci] = "PavedTile"
+	# Assemble RimWorld Starship along north-facing hull spine
+	_spawn_building(Vector2i(ax, ay - 3), "Ship_ComputerCore", "Steel")
+	_spawn_building(Vector2i(ax, ay - 2), "Ship_Beam", "Steel")
+	_spawn_building(Vector2i(ax - 1, ay - 2), "Ship_CryptosleepCasket", "Steel")
+	_spawn_building(Vector2i(ax + 1, ay - 2), "Ship_CryptosleepCasket", "Steel")
+	_spawn_building(Vector2i(ax - 1, ay), "Ship_CryptosleepCasket", "Steel")
+	_spawn_building(Vector2i(ax + 1, ay), "Ship_CryptosleepCasket", "Steel")
+	_spawn_building(Vector2i(ax, ay), "Ship_Reactor", "Steel")
+	_spawn_building(Vector2i(ax - 1, ay + 2), "Ship_Engine", "Steel")
+	_spawn_building(Vector2i(ax + 1, ay + 2), "Ship_Engine", "Steel")
+	ship_reactor_state = "idle"
+	ship_charge_progress = 0.0
+	victory = false
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 1)
+	push_effect("hit", float(ax) + 0.5, float(ay) + 0.5, "#8ce8ff", "우주선 조립 완료!", 1.3)
+	push_letter("positive", "우주선 조립", "탈출 우주선 조립 완료!", "발사대 (%d, %d)에 우주선 반응로·추진 엔진·AI 코어·동면관 4기를 조립했습니다. 반응로를 가동해 탈출을 준비하세요!" % [ax, ay])
+	push_audio("build")
+	return {"ok": true, "anchor": [ax, ay], "message": "탈출 우주선 조립이 완료되었습니다!"}
+
+
+func start_ship_reactor() -> Dictionary:
+	var parts := count_ship_parts()
+	if int(parts["reactor"]) < 1 or int(parts["engine"]) < 1 or int(parts["core"]) < 1 or int(parts["casket"]) < 1:
+		return {"ok": false, "message": "우주선 부품(반응로·엔진·AI 코어·동면관)을 먼저 조립하세요."}
+	if ship_reactor_state == "launched":
+		return {"ok": false, "message": "우주선이 이미 발사되었습니다!"}
+	ship_reactor_state = "charging"
+	ship_charge_progress = maxf(ship_charge_progress, 0.12)
+	push_letter("warning", "반응로 가동!", "우주선 반응로 시동 시퀀스!", "우주선 반응로 예열이 시작되었습니다! 100% 도달 시 행성 탈출 발사가 가능합니다.")
+	push_audio("ship_reactor")
+	return {"ok": true, "state": ship_reactor_state, "progress": ship_charge_progress, "message": "우주선 반응로 가동을 시작했습니다!"}
+
+
+func launch_starship(force_ready: bool = false) -> Dictionary:
+	var parts := count_ship_parts()
+	if int(parts["reactor"]) < 1 or int(parts["engine"]) < 1:
+		return {"ok": false, "message": "발사할 우주선이 조립되어 있지 않습니다."}
+	if not force_ready and ship_reactor_state != "ready":
+		if ship_reactor_state == "charging" and ship_charge_progress >= 0.99:
+			ship_reactor_state = "ready"
+		else:
+			return {"ok": false, "message": "반응로 예열이 완료되지 않았습니다 (현재 %d%%)." % int(round(ship_charge_progress * 100.0))}
+	ship_reactor_state = "launched"
+	ship_charge_progress = 1.0
+	victory = true
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		var dn := str(b.get("defName", ""))
+		if dn == "Ship_Engine" or dn == "Ship_Reactor":
+			var bc := map.cell_from_idx(int(bi))
+			push_effect("ship_launch", float(bc.x) + 0.5, float(bc.y) + 0.85, "#ffcf66", "점화!" if dn == "Ship_Engine" else "탈출 발사!", 1.6, 0.0, 0.0, 3.6)
+	push_letter("positive", "탈출 성공!", "우주선 발사 성공 · 행성 탈출!", "정착민 전원이 동면관에 탑승하여 변방 행성의 궤도를 돌파했습니다! RimWorld 우주선 탈출 엔딩을 달성했습니다.")
+	push_audio("ship_reactor")
+	return {"ok": true, "victory": true, "message": "우주선 발사 성공! 변방 행성을 탈출했습니다!"}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -750,6 +1027,18 @@ func step_ticks(count: int) -> void:
 			ecology.step_weather_rare(map, clock)
 			if auto_cook_enabled:
 				_sync_auto_cook_bill()
+			if ship_reactor_state == "charging":
+				ship_charge_progress = minf(1.0, ship_charge_progress + 0.14)
+				if ship_charge_progress >= 1.0:
+					ship_reactor_state = "ready"
+					push_letter("positive", "발사 준비!", "우주선 반응로 충전 완료!", "우주선 반응로가 100% 가동되었습니다. 목표 탭에서 탈출 우주선을 발사하세요!")
+					push_audio("trader")
+			for cv in story.caravans:
+				if not bool(cv.get("arrived", false)):
+					cv["progress"] = minf(1.0, float(cv.get("progress", 0.0)) + 0.08)
+					if float(cv["progress"]) >= 1.0:
+						cv["arrived"] = true
+						push_letter("positive", "상단 도착", "월드 상단 도착 완료", "%s에 파견한 상단이 무사히 도착했습니다." % str(cv.get("destName", "정착지")))
 
 		if clock.is_long_tick():
 			ecology.step_plants_long(map, clock)
@@ -1149,6 +1438,10 @@ func to_dict() -> Dictionary:
 		"animals": serialized_animals,
 		"projectiles": projectiles.duplicate(true),
 		"letters": letters.duplicate(true),
+		"world_nodes": world_nodes.duplicate(true),
+		"ship_reactor_state": ship_reactor_state,
+		"ship_charge_progress": ship_charge_progress,
+		"victory": victory,
 	}
 
 
@@ -1186,6 +1479,15 @@ func from_dict(d: Dictionary) -> void:
 		animals.append(ac)
 	projectiles = d.get("projectiles", []).duplicate(true)
 	letters = d.get("letters", []).duplicate(true)
+	world_nodes = d.get("world_nodes", []).duplicate(true)
+	if world_nodes.is_empty():
+		_init_world_nodes()
+	ship_reactor_state = str(d.get("ship_reactor_state", "none"))
+	ship_charge_progress = float(d.get("ship_charge_progress", 0.0))
+	victory = bool(d.get("victory", false))
+	var bspec: Dictionary = BIOME_SPECS.get(map.biome_def_name, BIOME_SPECS["TemperateForest"])
+	env.base_tile_temp = float(bspec["base_temp"])
+	env.seasonal_amplitude = float(bspec["season_amp"])
 	effects.clear()
 	audio_events.clear()
 	env.compute_outdoor_temp(clock)

@@ -3,6 +3,8 @@ extends Control
 
 signal tile_clicked(cell: Vector2i, button: int, additive: bool)
 signal zone_dragged(from_cell: Vector2i, to_cell: Vector2i)
+signal letter_clicked(letter: Dictionary, right_click: bool)
+signal world_node_clicked(node: Dictionary)
 
 const VOID := Color("#222720")
 const AMBER := Color("#f2d49a")
@@ -21,8 +23,11 @@ const TERRAIN_TEX_MAP := {
 	"SoilRich": "terrain/surfaces/soilrich.png",
 	"WoodPlankFloor": "terrain/surfaces/woodfloor.png",
 	"Sand": "terrain/surfaces/sand.png",
+	"SoftSand": "terrain/surfaces/softsand.png",
 	"Gravel": "terrain/surfaces/roughstone.png",
 	"MossyTerrain": "terrain/surfaces/mossy.png",
+	"Ice": "terrain/surfaces/ice.png",
+	"PavedTile": "terrain/surfaces/pavedtile.png",
 }
 const LINKED_ATLAS_MAP := {
 	"Wall": "things/building/linked/wall/wall_atlas_planks.png",
@@ -53,6 +58,11 @@ const BUILDING_TEX_MAP := {
 	"TrapSpike": "things/building/security/trapspikearmed.png",
 	"TorchLamp": "things/building/misc/torchlamp.png",
 	"Campfire": "things/building/misc/campfire.png",
+	"Ship_Reactor": "things/building/ship/shipreactor_north.png",
+	"Ship_Engine": "things/building/ship/shipengine_south.png",
+	"Ship_ComputerCore": "things/building/ship/shipcomputercore_north.png",
+	"Ship_CryptosleepCasket": "things/building/ship/shipcryptosleepcasket_south.png",
+	"Ship_Beam": "things/building/ship/shipbeam_north.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -96,10 +106,16 @@ var grid_visible: bool = false:
 	set(value):
 		grid_visible = value
 		queue_redraw()
+var world_map_open: bool = false:
+	set(value):
+		world_map_open = value
+		queue_redraw()
 
 var _state: Dictionary = {}
 var _selected: Dictionary = {}
 var _selected_animal: String = ""
+var _letter_rects: Array = []
+var _world_node_rects: Array = []
 var _tool := "select"
 var _center := Vector2(23.5, 15.6)
 var _zoom := 1.0
@@ -261,6 +277,24 @@ func _handle_button(event: InputEventMouseButton) -> void:
 			if event.pressed:
 				_zoom_at(1.15 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15, event.position)
 		MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT:
+			if event.pressed and _is_rworld():
+				for entry in _letter_rects:
+					var lrect: Rect2 = entry["rect"]
+					if lrect.has_point(event.position):
+						letter_clicked.emit(entry["letter"], event.button_index == MOUSE_BUTTON_RIGHT)
+						queue_redraw()
+						accept_event()
+						return
+				if world_map_open:
+					if event.button_index == MOUSE_BUTTON_LEFT:
+						for wn in _world_node_rects:
+							var wcenter: Vector2 = wn["center"]
+							if event.position.distance_to(wcenter) <= float(wn["radius"]):
+								world_node_clicked.emit(wn["node"])
+								break
+					queue_redraw()
+					accept_event()
+					return
 			var cell := _cell_at(event.position)
 			if event.button_index == MOUSE_BUTTON_LEFT and _is_zone_tool():
 				if event.pressed:
@@ -327,6 +361,12 @@ func _cell_at(point: Vector2, clamp_to_map: bool = false) -> Vector2i:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), VOID)
+	_letter_rects.clear()
+	_world_node_rects.clear()
+	if _is_rworld() and world_map_open:
+		_draw_rworld_world_map()
+		_draw_rworld_letters()
+		return
 	var tiles: Array = _state.get("tiles", [])
 	var dims := _dimensions()
 	if tiles.size() != dims.x * dims.y:
@@ -419,16 +459,20 @@ func _draw() -> void:
 		for proj in _state.get("projectiles", []):
 			_draw_rworld_projectile(proj)
 
-	# Pass 6: Combat & Explosion Effects
+	# Pass 6: Combat, Explosion & Starship Launch Effects + Night Glow Pools
+	if _is_rworld():
+		_draw_rworld_night_lights(tiles, dims, region)
 	for effect in _state.get("effects", []):
 		_draw_effect(effect)
 
 	_draw_target()
 	draw_set_transform(Vector2.ZERO)
 
-	# Pass 7: Screen-space Rain Weather & RimWorld Letter Envelope Stack
+	# Pass 7: Screen-space Rain Weather, Victory Banner & Clickable RimWorld Letter Stack
 	if _is_rworld() and _state.get("weather") == "rain":
 		_draw_rworld_rain()
+	if _is_rworld() and bool(_state.get("victory", false)):
+		_draw_rworld_victory_banner()
 	if _is_rworld():
 		_draw_rworld_letters()
 
@@ -496,6 +540,7 @@ func _draw_rworld_letters() -> void:
 				border = Color("#7ae0a5")
 				fg = Color("#ddfbe8")
 		var rect := Rect2(Vector2(x0, y0 + float(i) * (box_h + 6.0)), Vector2(box_w, box_h))
+		_letter_rects.append({"rect": rect, "letter": ltr})
 		draw_rect(Rect2(rect.position + Vector2(2.0, 2.0), rect.size), Color(0.0, 0.0, 0.0, 0.35))
 		draw_rect(rect, bg)
 		draw_rect(rect, border, false, 1.5)
@@ -505,6 +550,181 @@ func _draw_rworld_letters() -> void:
 		draw_line(env_p, env_p + Vector2(9.0, 8.0), border, 1.2, true)
 		draw_line(env_p + Vector2(18.0, 0.0), env_p + Vector2(9.0, 8.0), border, 1.2, true)
 		draw_string(font, rect.position + Vector2(32.0, 20.0), str(ltr.get("label", "알림")), HORIZONTAL_ALIGNMENT_LEFT, box_w - 38.0, 13, fg)
+
+
+func _draw_rworld_victory_banner() -> void:
+	var font := ThemeDB.fallback_font
+	var msg := "★ 우주선 탈출 성공! 변방 행성 궤도 돌파 완료 ★"
+	var tw := font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18).x
+	var bw := tw + 44.0
+	var bh := 38.0
+	var bx := (size.x - bw) * 0.5
+	var by := 14.0
+	draw_rect(Rect2(Vector2(bx + 3.0, by + 3.0), Vector2(bw, bh)), Color(0.0, 0.0, 0.0, 0.45))
+	draw_rect(Rect2(Vector2(bx, by), Vector2(bw, bh)), Color(0.09, 0.28, 0.20, 0.94))
+	draw_rect(Rect2(Vector2(bx, by), Vector2(bw, bh)), Color("#f2d06b"), false, 2.0)
+	draw_string(font, Vector2(bx + 22.0, by + 25.0), msg, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 18, Color("#fff3c2"))
+
+
+func _draw_rworld_night_lights(tiles: Array, dims: Vector2i, region: Rect2i) -> void:
+	var sky_glow := float(_state.get("skyGlow", 0.85))
+	var darkness := clampf((0.68 - sky_glow) / 0.56, 0.0, 1.0)
+	var ship_info: Dictionary = _state.get("ship", {})
+	var ship_active := str(ship_info.get("state", "none")) in ["charging", "ready", "launched"]
+	if darkness <= 0.02 and not ship_active:
+		return
+	for y in range(region.position.y, region.end.y):
+		for x in range(region.position.x, region.end.x):
+			var tile: Dictionary = tiles[y * dims.x + x]
+			var b: Variant = tile.get("building")
+			if not (b is Dictionary) or not bool(b.get("complete", false)):
+				continue
+			var dn := str(b.get("defName", ""))
+			var center := Vector2(float(x) + 0.5, float(y) + 0.5)
+			if dn == "TorchLamp" or dn == "Campfire":
+				var pulse := 0.90 + sin(_clock * 6.5 + float(x) * 1.3 + float(y)) * 0.10
+				var alpha_k := lerpf(0.08, 0.34, darkness)
+				draw_circle(center, 3.1 * pulse, Color(1.0, 0.68, 0.26, alpha_k * 0.42), true, -1.0, true)
+				draw_circle(center, 1.85 * pulse, Color(1.0, 0.78, 0.36, alpha_k * 0.68), true, -1.0, true)
+				draw_circle(center, 0.85 * pulse, Color(1.0, 0.92, 0.62, alpha_k), true, -1.0, true)
+			elif dn == "Heater" and bool(b.get("powered", false)) and darkness > 0.1:
+				draw_circle(center, 2.0, Color(1.0, 0.62, 0.28, 0.14 * darkness), true, -1.0, true)
+			elif dn == "Ship_Reactor" and (ship_active or darkness > 0.15):
+				var spulse := 0.92 + sin(_clock * 4.2) * 0.08
+				var sa := 0.34 if ship_active else (0.18 * darkness)
+				draw_circle(center, 3.4 * spulse, Color(0.28, 0.84, 1.0, sa * 0.45), true, -1.0, true)
+				draw_circle(center, 1.9 * spulse, Color(0.55, 0.94, 1.0, sa * 0.75), true, -1.0, true)
+			elif dn == "Ship_ComputerCore" and (ship_active or darkness > 0.15):
+				draw_circle(center, 1.6, Color(0.45, 0.90, 1.0, 0.22 if ship_active else 0.12 * darkness), true, -1.0, true)
+
+
+func _draw_rworld_world_map() -> void:
+	# RimWorld Planet / Multi-Biome World Map View
+	var font := ThemeDB.fallback_font
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#091016"))
+	# Starfield
+	for i in range(90):
+		var sx := fposmod(float(i * 197 + 31) * 7.31, size.x)
+		var sy := fposmod(float(i * 131 + 17) * 5.77, size.y)
+		var br := 0.35 + float(i % 5) * 0.14
+		draw_circle(Vector2(sx, sy), 1.0 + float(i % 2) * 0.6, Color(0.85, 0.92, 1.0, br))
+
+	var center := size * 0.5 + Vector2(0.0, 6.0)
+	var radius := minf(size.x, size.y) * 0.43
+	# Outer atmospheric glow & ocean disc
+	draw_circle(center, radius + 12.0, Color(0.24, 0.52, 0.74, 0.18), true, -1.0, true)
+	draw_circle(center, radius + 5.0, Color(0.36, 0.68, 0.88, 0.28), true, -1.0, true)
+	draw_circle(center, radius, Color("#183c54"), true, -1.0, true)
+
+	# Stylized continent biome regions inside the planet globe
+	_draw_planet_blob(center + Vector2(-radius * 0.04, -radius * 0.74), radius * 0.58, radius * 0.24, Color("#dce9f2")) # Polar IceSheet
+	_draw_planet_blob(center + Vector2(-radius * 0.28, -radius * 0.44), radius * 0.44, radius * 0.23, Color("#3f6350")) # BorealForest
+	_draw_planet_blob(center + Vector2(radius * 0.18, -radius * 0.36), radius * 0.38, radius * 0.22, Color("#4a6e54")) # Boreal/Tundra
+	_draw_planet_blob(center + Vector2(-radius * 0.04, -radius * 0.02), radius * 0.66, radius * 0.30, Color("#607b47")) # TemperateForest heartland
+	_draw_planet_blob(center + Vector2(radius * 0.38, radius * 0.08), radius * 0.34, radius * 0.24, Color("#96854d")) # AridShrubland
+	_draw_planet_blob(center + Vector2(-radius * 0.36, radius * 0.16), radius * 0.34, radius * 0.22, Color("#8d7f4b")) # AridShrubland west
+	_draw_planet_blob(center + Vector2(radius * 0.08, radius * 0.46), radius * 0.56, radius * 0.26, Color("#c9a86b")) # Southern Desert dunes
+	_draw_planet_blob(center + Vector2(-radius * 0.02, radius * 0.78), radius * 0.42, radius * 0.14, Color("#cfdde8")) # South polar cap
+
+	# Latitude & longitude globe arcs
+	for lat: float in [-0.55, -0.22, 0.14, 0.48]:
+		var ly: float = center.y + radius * lat
+		var half_w: float = sqrt(maxf(0.0, radius * radius - pow(radius * lat, 2.0)))
+		draw_line(Vector2(center.x - half_w, ly), Vector2(center.x + half_w, ly), Color(0.85, 0.92, 0.96, 0.10), 1.0, true)
+	draw_arc(center, radius, 0.0, TAU, 72, Color("#73a8c8"), 2.2, true)
+
+	# Biome region labels on globe (positioned clear of settlement nodes)
+	var region_labels: Array = [
+		[Vector2(-0.18, -0.78), "극지 빙상", Color("#1b3545")],
+		[Vector2(0.06, -0.42), "아한대림", Color("#d7eedf")],
+		[Vector2(-0.46, -0.05), "온대림 계곡", Color("#edf5d7")],
+		[Vector2(-0.16, 0.48), "사막 지대", Color("#3d2d14")],
+	]
+	for rl in region_labels:
+		var rp: Vector2 = center + rl[0] * radius
+		var txt: String = rl[1]
+		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12).x
+		draw_string(font, rp - Vector2(tw * 0.5, 0.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, rl[2])
+
+	# Map world nodes to planet screen positions
+	var nodes: Array = _state.get("worldNodes", [])
+	var node_pos_by_id: Dictionary = {}
+	for n in nodes:
+		var nx := (float(n.get("nx", 0.5)) - 0.5) * 1.64
+		var ny := (float(n.get("ny", 0.5)) - 0.5) * 1.62
+		var p := center + Vector2(nx * radius, ny * radius)
+		node_pos_by_id[str(n.get("id", ""))] = p
+
+	# Dotted trade/caravan routes from Player Colony to settlements
+	var col_p: Vector2 = node_pos_by_id.get("colony", center)
+	for n in nodes:
+		var nid := str(n.get("id", ""))
+		if nid == "colony":
+			continue
+		var np: Vector2 = node_pos_by_id[nid]
+		var route_col := Color(0.95, 0.84, 0.55, 0.36) if str(n.get("faction", "")) != "Pirate" else Color(0.92, 0.42, 0.36, 0.32)
+		draw_dashed_line(col_p, np, route_col, 1.8, 7.0, true, true)
+
+	# Draw world settlement nodes with extracted RimWorld icons
+	var biome_short := {"TemperateForest": "온대림", "Desert": "사막", "AridShrubland": "건조지", "BorealForest": "아한대", "Tundra": "툰드라", "IceSheet": "빙상"}
+	for n in nodes:
+		var nid := str(n.get("id", ""))
+		var np: Vector2 = node_pos_by_id[nid]
+		var icon_k := str(n.get("icon", "settlement"))
+		var fac := str(n.get("faction", ""))
+		var tex_rel := "world/currentmaptile.png" if icon_k == "current" else ("world/worldobjects/tribalsettlement.png" if icon_k == "tribal" else "world/worldobjects/defaultsettlement.png")
+		var tex := _load_rw_tex(tex_rel)
+		var tint := Color("#88f0ff") if fac == "Player" else (Color("#e85d52") if fac == "Pirate" else (Color("#82d8ff") if fac == "Mechanoid" else (Color("#90e4a8") if fac in ["OutlanderCivil", "TribeCivil"] else Color("#f0c674"))))
+		if fac == "Player":
+			var pulse := 1.0 + sin(_clock * 4.5) * 0.14
+			draw_arc(np, 23.0 * pulse, 0.0, TAU, 28, Color(0.55, 0.94, 1.0, 0.72), 2.2, true)
+		draw_circle(np, 16.0, Color(0.06, 0.10, 0.12, 0.82), true, -1.0, true)
+		if tex != null:
+			draw_texture_rect(tex, Rect2(np - Vector2(14.0, 14.0), Vector2(28.0, 28.0)), false, tint)
+		else:
+			draw_circle(np, 10.0, tint)
+		_world_node_rects.append({"center": np, "radius": 22.0, "node": n})
+
+		var b_ko := str(biome_short.get(str(n.get("biome", "")), str(n.get("biome", ""))))
+		var label_txt := "%s · %s" % [str(n.get("name", "")), b_ko]
+		var tw := font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12).x
+		var pill := Rect2(np + Vector2(-tw * 0.5 - 6.0, 18.0), Vector2(tw + 12.0, 18.0))
+		draw_rect(pill, Color(0.07, 0.11, 0.13, 0.88))
+		draw_rect(pill, tint, false, 1.1)
+		draw_string(font, pill.position + Vector2(6.0, 13.0), label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#f4eee0"))
+
+	# Draw live traveling caravans along routes using extracted world/worldobjects/caravan.png!
+	var caravan_tex := _load_rw_tex("world/worldobjects/caravan.png")
+	for cv in _state.get("caravans", []):
+		var dest_id := str(cv.get("destNodeId", "outlander"))
+		var dp: Vector2 = node_pos_by_id.get(dest_id, center + Vector2(radius * 0.35, -radius * 0.1))
+		var prog := clampf(float(cv.get("progress", 0.35)), 0.08, 0.95)
+		var cp := col_p.lerp(dp, prog)
+		draw_line(col_p, cp, Color("#ffe27a"), 2.8, true)
+		draw_circle(cp, 15.0, Color("#f4d678"), true, -1.0, true)
+		draw_arc(cp, 15.5, 0.0, TAU, 24, Color("#241b08"), 2.0, true)
+		if caravan_tex != null:
+			draw_texture_rect(caravan_tex, Rect2(cp - Vector2(12.0, 12.0), Vector2(24.0, 24.0)), false, Color("#1f1606"))
+		var ctxt := "상단 이동 %d%%" % int(round(prog * 100.0))
+		var ctw := font.get_string_size(ctxt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12).x
+		draw_rect(Rect2(cp + Vector2(-ctw * 0.5 - 5.0, -34.0), Vector2(ctw + 10.0, 18.0)), Color(0.20, 0.16, 0.05, 0.94))
+		draw_rect(Rect2(cp + Vector2(-ctw * 0.5 - 5.0, -34.0), Vector2(ctw + 10.0, 18.0)), Color("#f4d678"), false, 1.0)
+		draw_string(font, cp + Vector2(-ctw * 0.5, -21.0), ctxt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#fff2b2"))
+
+	# Top title bar & bottom legend card
+	var header_txt := "변방 행성 월드맵  ·  현재 바이옴: %s  ·  거점 클릭 시 상단 파견 또는 바이옴 정착 전환" % str(_state.get("biomeLabel", "온대림"))
+	draw_rect(Rect2(Vector2(14.0, 12.0), Vector2(size.x - 168.0, 30.0)), Color(0.08, 0.13, 0.16, 0.88))
+	draw_rect(Rect2(Vector2(14.0, 12.0), Vector2(size.x - 168.0, 30.0)), Color("#628ca3"), false, 1.2)
+	draw_string(font, Vector2(24.0, 32.0), header_txt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14, Color("#e8f2f8"))
+
+
+func _draw_planet_blob(c: Vector2, rx: float, ry: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in range(28):
+		var a := float(i) * TAU / 28.0
+		var wobble := 1.0 + sin(a * 3.0 + c.x * 0.03) * 0.07 + cos(a * 5.0 + c.y * 0.03) * 0.05
+		pts.append(c + Vector2(cos(a) * rx * wobble, sin(a) * ry * wobble))
+	draw_colored_polygon(pts, col)
 
 
 func _draw_rworld_rain() -> void:
@@ -578,11 +798,16 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 	var t_def := str(tile.get("terrainDef", "Soil"))
 	var sky_glow := float(_state.get("skyGlow", 0.85))
 	var rain_dim := 0.90 if _state.get("weather") == "rain" else 1.0
-	var ambient := 0.98 if bool(tile.get("roofed", false)) else lerpf(0.70, 1.0, sky_glow) * rain_dim
+	var is_roofed := bool(tile.get("roofed", false))
+	var night_k := clampf((0.65 - sky_glow) / 0.55, 0.0, 1.0)
+	var ambient := 0.98 if is_roofed else lerpf(0.46, 1.0, sky_glow) * rain_dim
+	var cool_r := 1.0 if is_roofed else lerpf(1.0, 0.74, night_k)
+	var cool_g := 1.0 if is_roofed else lerpf(1.0, 0.84, night_k)
+	var cool_b := 1.0 if is_roofed else lerpf(1.0, 1.18, night_k)
 
 	if t_def == "WaterShallow" or tile.get("terrain") == "water":
 		var w_col := Color("#366770").lerp(Color("#2a545d"), noise * 0.35)
-		w_col = Color(w_col.r * ambient, w_col.g * ambient, w_col.b * ambient, 1.0)
+		w_col = Color(w_col.r * ambient * cool_r, w_col.g * ambient * cool_g, w_col.b * ambient * cool_b, 1.0)
 		draw_rect(Rect2(pos, Vector2.ONE * 1.012), w_col)
 		_draw_water(cell, tiles, dims, noise)
 	else:
@@ -595,15 +820,23 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 			var sub_h := th / 8.0
 			var sx := float(cell.x % 8) * sub_w
 			var sy := float(cell.y % 8) * sub_h
-			var tint := Color(ambient, ambient, ambient, 1.0)
+			var tint := Color(ambient * cool_r, ambient * cool_g, ambient * cool_b, 1.0)
 			if t_def == "WoodPlankFloor":
-				tint = Color(0.92 * ambient, 0.80 * ambient, 0.64 * ambient, 1.0)
+				tint = Color(0.92 * ambient * cool_r, 0.80 * ambient * cool_g, 0.64 * ambient * cool_b, 1.0)
 			elif t_def == "SoilRich":
-				tint = Color(0.86 * ambient, 0.82 * ambient, 0.74 * ambient, 1.0)
+				tint = Color(0.86 * ambient * cool_r, 0.82 * ambient * cool_g, 0.74 * ambient * cool_b, 1.0)
 			elif t_def == "Soil":
-				tint = Color(0.88 * ambient, 0.93 * ambient, 0.78 * ambient, 1.0)
+				tint = Color(0.88 * ambient * cool_r, 0.93 * ambient * cool_g, 0.78 * ambient * cool_b, 1.0)
+			elif t_def == "Sand":
+				tint = Color(0.98 * ambient * cool_r, 0.91 * ambient * cool_g, 0.74 * ambient * cool_b, 1.0)
+			elif t_def == "SoftSand":
+				tint = Color(1.02 * ambient * cool_r, 0.94 * ambient * cool_g, 0.77 * ambient * cool_b, 1.0)
+			elif t_def == "Ice":
+				tint = Color(0.86 * ambient * cool_r, 0.95 * ambient * cool_g, 1.02 * ambient * cool_b, 1.0)
+			elif t_def == "PavedTile":
+				tint = Color(0.76 * ambient * cool_r, 0.80 * ambient * cool_g, 0.84 * ambient * cool_b, 1.0)
 			elif t_def == "Gravel":
-				tint = Color(0.84 * ambient, 0.84 * ambient, 0.82 * ambient, 1.0)
+				tint = Color(0.84 * ambient * cool_r, 0.84 * ambient * cool_g, 0.82 * ambient * cool_b, 1.0)
 			draw_texture_rect_region(tex, Rect2(pos, Vector2.ONE * 1.012), Rect2(sx, sy, sub_w, sub_h), tint)
 		else:
 			draw_rect(Rect2(pos, Vector2.ONE * 1.012), Color("#7a8458") * ambient)
@@ -836,6 +1069,49 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			draw_set_transform(center_px, aim, Vector2.ONE * world_scale)
 			draw_texture_rect(m_top, Rect2(Vector2(-1.02, -1.02), Vector2(2.04, 2.04)), false)
 			draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+		_draw_building_hp(pos, building)
+		return
+
+	# 2c. RimWorld Starship Components (Reactor, Twin Engines, AI Computer Core, Cryptosleep Caskets, Hull Beam)
+	if def_name.begins_with("Ship_"):
+		var ship_st := str(_state.get("ship", {}).get("state", "none"))
+		var ship_active := ship_st in ["charging", "ready", "launched"]
+		var ship_tex := _sprite_for_def(def_name, stuff, rot)
+		if def_name == "Ship_Reactor":
+			draw_circle(pos + Vector2(0.50, 0.56), 1.15, Color(0.05, 0.08, 0.10, 0.45), true, -1.0, true)
+			if ship_tex != null:
+				draw_texture_rect(ship_tex, Rect2(pos + Vector2(-0.56, -0.56), Vector2(2.12, 2.12)), false)
+			var core_col := Color("#5cf2ff") if ship_active else Color("#f0c66c")
+			var pulse := 0.85 + sin(_clock * 6.0) * 0.15
+			draw_arc(pos + Vector2(0.50, 0.50), 0.58 * pulse, 0.0, TAU, 28, Color(core_col.r, core_col.g, core_col.b, 0.78 if ship_active else 0.35), 0.075, true)
+			if ship_active:
+				draw_circle(pos + Vector2(0.50, 0.50), 0.36 * pulse, Color(0.55, 0.96, 1.0, 0.55), true, -1.0, true)
+			var prog := float(_state.get("ship", {}).get("progress", 0.0))
+			if ship_st == "charging" or ship_st == "ready":
+				_bar(pos + Vector2(-0.22, 1.48), 1.44, prog, Color("#6beaff"))
+		elif def_name == "Ship_Engine":
+			draw_rect(Rect2(pos + Vector2(-0.22, -0.35), Vector2(1.44, 1.85)), Color(0.05, 0.07, 0.09, 0.38))
+			if ship_active:
+				var fl := 0.85 + sin(_clock * 18.0 + pos.x) * 0.20
+				var plume_len := (2.25 if ship_st == "launched" else 1.25) * fl
+				for nx_off: float in [0.16, 0.84]:
+					_poly(pos + Vector2(nx_off, 1.38), [Vector2(-0.24, 0.0), Vector2(0.24, 0.0), Vector2(0.0, plume_len)], Color(1.0, 0.58, 0.18, 0.82))
+					_poly(pos + Vector2(nx_off, 1.38), [Vector2(-0.13, 0.0), Vector2(0.13, 0.0), Vector2(0.0, plume_len * 0.68)], Color(0.75, 0.96, 1.0, 0.92))
+			if ship_tex != null:
+				draw_texture_rect(ship_tex, Rect2(pos + Vector2(-0.26, -0.44), Vector2(1.52, 1.90)), false)
+		elif def_name == "Ship_ComputerCore":
+			draw_circle(pos + Vector2(0.50, 0.55), 0.72, Color(0.05, 0.08, 0.10, 0.40), true, -1.0, true)
+			if ship_tex != null:
+				draw_texture_rect(ship_tex, Rect2(pos + Vector2(-0.26, -0.26), Vector2(1.52, 1.52)), false)
+			draw_arc(pos + Vector2(0.50, 0.50), 0.34, _clock * 2.0, _clock * 2.0 + PI * 1.3, 18, Color("#76f0ff"), 0.055, true)
+		elif def_name == "Ship_CryptosleepCasket":
+			draw_rect(Rect2(pos + Vector2(0.06, -0.36), Vector2(0.92, 1.78)), Color(0.05, 0.08, 0.09, 0.35))
+			if ship_tex != null:
+				draw_texture_rect(ship_tex, Rect2(pos + Vector2(0.02, -0.42), Vector2(0.96, 1.84)), false)
+			draw_circle(pos + Vector2(0.50, -0.10), 0.08, Color("#76f0a5") if ship_active else Color("#8cc4de"), true, -1.0, true)
+		elif def_name == "Ship_Beam":
+			if ship_tex != null:
+				draw_texture_rect(ship_tex, Rect2(pos + Vector2(0.06, -0.45), Vector2(0.88, 2.55)), false)
 		_draw_building_hp(pos, building)
 		return
 
@@ -1421,6 +1697,13 @@ func _draw_effect(effect: Dictionary) -> void:
 			draw_circle(pos, cur_r * 0.45, Color(1.0, 0.88, 0.46, (1.0 - progress) * 0.68), true, -1.0, true)
 			draw_arc(pos, cur_r, 0.0, TAU, 36, Color(1.0, 0.72, 0.30, (1.0 - progress) * 0.95), 0.14, true)
 			_draw_world_text(pos + Vector2(0.0, -0.5 - progress * 0.5), str(effect.get("text", "폭발!")), Color("#ffe39b"), 26)
+		"ship_launch":
+			var max_r := float(effect.get("radius", 3.6))
+			var cur_r := lerpf(0.5, max_r, progress)
+			draw_circle(pos, cur_r * 0.82, Color(0.42, 0.88, 1.0, (1.0 - progress) * 0.34), true, -1.0, true)
+			draw_circle(pos, cur_r * 0.46, Color(1.0, 0.86, 0.42, (1.0 - progress) * 0.65), true, -1.0, true)
+			draw_arc(pos, cur_r, 0.0, TAU, 40, Color(1.0, 0.90, 0.52, (1.0 - progress) * 0.95), 0.16, true)
+			_draw_world_text(pos + Vector2(0.0, -0.5 - progress * 0.6), str(effect.get("text", "탈출 발사!")), Color("#fff2b2"), 26)
 		_:
 			draw_arc(pos - Vector2.UP * 0.025, 0.14 + progress * 0.42, 0.0, TAU, 20, color, 0.045, true)
 			var message := str(effect.get("text", ""))

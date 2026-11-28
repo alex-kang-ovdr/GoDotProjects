@@ -31,6 +31,11 @@ const BUILDING_KEY_TO_DEF := {
 	"cooler": "Cooler",
 	"heater": "Heater",
 	"beacon": "OrbitalTradeBeacon",
+	"ship_reactor": "Ship_Reactor",
+	"ship_engine": "Ship_Engine",
+	"ship_core": "Ship_ComputerCore",
+	"ship_casket": "Ship_CryptosleepCasket",
+	"ship_beam": "Ship_Beam",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -56,6 +61,11 @@ const DEF_TO_BUILDING_KEY := {
 	"Cooler": "cooler",
 	"Heater": "heater",
 	"OrbitalTradeBeacon": "beacon",
+	"Ship_Reactor": "ship_reactor",
+	"Ship_Engine": "ship_engine",
+	"Ship_ComputerCore": "ship_core",
+	"Ship_CryptosleepCasket": "ship_casket",
+	"Ship_Beam": "ship_beam",
 	"Granite": "rock",
 	"MineableSteel": "ore",
 	"MineableComponentsIndustrial": "ore",
@@ -182,16 +192,18 @@ func _process_request(action: String, payload: Dictionary) -> void:
 	match action:
 		"start":
 			var seed_val := int(payload.get("seed", 314159))
-			sim = RWorldSimulation.new(seed_val, 44, 30, "TemperateForest")
+			var biome_name := str(payload.get("biome", "TemperateForest"))
+			sim = RWorldSimulation.new(seed_val, 44, 30, biome_name)
 			sim.auto_cook_enabled = _auto_cook
 			sim.meal_target_count = _meal_target
 			sim.setup_crashlanded_colony()
 			if str(payload.get("difficulty", "standard")) == "relaxed":
 				sim.story.threat_scale = 0.6
 			_logs.clear()
-			_add_log("info", "R_world 네이티브 정착지 시작", "야생 동물·소형 포탑·가시 함정·4방향 폰·외교 상단이 연동된 R_world 정착지를 시작했습니다.")
+			var b_ko := str(RWorldSimulation.BIOME_SPECS.get(biome_name, {}).get("label", biome_name))
+			_add_log("info", "R_world 정착지 시작 (%s)" % b_ko, "다중 바이옴·바이오닉 수술·우주선 탈출·월드맵이 통합된 R_world 정착지를 시작했습니다.")
 			_catalog_cache = _build_catalog()
-			_emit_result("start", {"ok": true, "message": "R_world 네이티브 엔진이 준비됐습니다."}, _build_snapshot())
+			_emit_result("start", {"ok": true, "message": "R_world %s 정착지가 준비됐습니다." % b_ko}, _build_snapshot())
 		"tick":
 			if sim == null:
 				_emit_result("tick", {"ok": false, "message": "먼저 정착지를 시작하세요."}, {})
@@ -347,14 +359,64 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 				return {"ok": true, "message": "독감(Flu)이 발병했습니다. 의료 침상에서 치료하세요."}
 			return {"ok": false, "message": "이미 해당 질병을 앓고 있습니다."}
 		"caravan":
-			var dest_name := str(p.get("destName", "외지인 정착지"))
+			var dest_name := str(p.get("destName", "외지인 시민 정착지"))
+			var dest_node := str(p.get("destNodeId", "outlander"))
 			var dist := float(p.get("distance", 2.5))
 			var pids: Array = p.get("pawns", [str(sim.colonists[1]["id"])] if sim.colonists.size() > 1 else [])
 			var cv := sim.story.form_caravan(100, 104, dist, pids, {"Silver": 120, "MealSurvivalPack": 4}, sim.clock)
 			cv["destName"] = dest_name
+			cv["destNodeId"] = dest_node
+			cv["progress"] = float(p.get("initialProgress", 0.22))
 			_add_log("info", "월드 상단 파견", "%s 방면(%.1f 타일)으로 교역 상단을 파견했습니다." % [dest_name, dist])
 			sim.push_audio("trader")
 			return {"ok": true, "message": "%s 방면으로 월드 상단을 파견했습니다." % dest_name}
+		"surgery":
+			var pat := _find_pawn(str(p.get("patientId", "")))
+			if pat.is_empty() and not sim.colonists.is_empty():
+				pat = sim.colonists[0]
+			var doc := _find_pawn(str(p.get("doctorId", "")))
+			if doc.is_empty():
+				doc = sim.colonists[2] if sim.colonists.size() > 2 else (sim.colonists[0] if not sim.colonists.is_empty() else {})
+			var bdef := str(p.get("bionic", "BionicArm"))
+			var sres := sim.perform_bionic_surgery(doc, pat, bdef)
+			if bool(sres.get("ok", false)):
+				_add_log("info", "바이오닉 수술 완료", str(sres.get("message", "")))
+			return sres
+		"switchBiome":
+			var next_biome := str(p.get("biome", "Desert"))
+			var seed_val := int(p.get("seed", 314159))
+			sim = RWorldSimulation.new(seed_val, 44, 30, next_biome)
+			sim.auto_cook_enabled = _auto_cook
+			sim.meal_target_count = _meal_target
+			sim.setup_crashlanded_colony()
+			_logs.clear()
+			var bko := str(RWorldSimulation.BIOME_SPECS.get(next_biome, {}).get("label", next_biome))
+			_add_log("info", "바이옴 정착지 생성", "%s(%s) 바이옴에 새 정착지를 설립했습니다." % [bko, next_biome])
+			_catalog_cache = _build_catalog()
+			return {"ok": true, "biome": next_biome, "message": "%s 바이옴 지도를 생성했습니다." % bko}
+		"assembleShip":
+			var ax := int(p.get("x", 24))
+			var ay := int(p.get("y", 10))
+			var ares := sim.assemble_starship(Vector2i(ax, ay))
+			if bool(ares.get("ok", false)):
+				_add_log("info", "우주선 조립", str(ares.get("message", "")))
+			return ares
+		"startReactor":
+			var rres := sim.start_ship_reactor()
+			if bool(rres.get("ok", false)):
+				_add_log("alert", "우주선 반응로 가동", str(rres.get("message", "")))
+			return rres
+		"launchShip":
+			var lres := sim.launch_starship(bool(p.get("force", false)))
+			if bool(lres.get("ok", false)):
+				_add_log("info", "우주선 탈출 성공!", str(lres.get("message", "")))
+			return lres
+		"setHour":
+			var hr := clampi(int(p.get("hour", 22)), 0, 23)
+			sim.clock.ticks_abs_offset = hr * RWorldClock.TICKS_PER_HOUR - (sim.clock.ticks_game % RWorldClock.TICKS_PER_DAY)
+			sim.env.compute_outdoor_temp(sim.clock)
+			sim.map.update_glow_grid(sim.clock.cur_sky_glow())
+			return {"ok": true, "hour": hr, "message": "시각을 %02d:00로 설정했습니다." % hr}
 		"giftFaction":
 			var f_id := str(p.get("faction", "OutlanderCivil"))
 			var cost_s := int(p.get("silver", 100))
@@ -950,18 +1012,34 @@ func _build_snapshot() -> Dictionary:
 		caravans_out.append({
 			"id": str(cv.get("id", "")),
 			"destName": str(cv.get("destName", "인접 정착지")),
+			"destNodeId": str(cv.get("destNodeId", "outlander")),
 			"progress": float(cv.get("progress", 0.0)),
 			"arrived": bool(cv.get("arrived", false)),
 			"pawns": cv.get("pawns", []).size(),
 		})
 
+	var bionics_out := {
+		"BionicArm": sim.map.count_item_everywhere("BionicArm"),
+		"BionicLeg": sim.map.count_item_everywhere("BionicLeg"),
+		"BionicEye": sim.map.count_item_everywhere("BionicEye"),
+	}
+	var ship_parts := sim.count_ship_parts()
+	var ship_out := {
+		"state": sim.ship_reactor_state,
+		"progress": sim.ship_charge_progress,
+		"parts": ship_parts,
+	}
+	var biome_ko := str(RWorldSimulation.BIOME_SPECS.get(sim.map.biome_def_name, {}).get("label", sim.map.biome_def_name))
 	var wealth := sim.story.compute_colony_wealth(sim.map, sim.colonists)
 	var threat_pts := sim.story.default_threat_points(sim.map, sim.colonists)
 	var weather_key := "rain" if "Rain" in sim.ecology.cur_weather else ("heat" if "Heat" in sim.ecology.cur_weather else "clear")
+	var ship_progress_bar := sim.ship_charge_progress if sim.ship_reactor_state != "none" else (float(sim.production.unlocked_research.size()) / float(RESEARCH_IDS.size()))
 
 	var state := {
 		"version": 4,
 		"engineMode": "rworld",
+		"biome": sim.map.biome_def_name,
+		"biomeLabel": biome_ko,
 		"seed": sim.clock.rng_state,
 		"width": sim.map.width,
 		"height": sim.map.height,
@@ -979,14 +1057,17 @@ func _build_snapshot() -> Dictionary:
 		"projectiles": projectiles_out,
 		"letters": letters_out,
 		"shellCount": sim.map.count_item_everywhere("Shell_HighExplosive"),
+		"bionics": bionics_out,
+		"ship": ship_out,
+		"worldNodes": sim.world_nodes.duplicate(true),
 		"resources": res_counts,
 		"effects": sim.effects.duplicate(true),
 		"audioEvents": sim.drain_audio_events(),
 		"logs": _logs,
 		"factions": factions_out,
 		"caravans": caravans_out,
-		"beaconProgress": float(sim.production.unlocked_research.size()) / float(RESEARCH_IDS.size()),
-		"victory": false,
+		"beaconProgress": ship_progress_bar,
+		"victory": sim.victory,
 		"gameOver": false,
 		"activeRaid": active_raiders > 0,
 		"autoCook": _auto_cook,
@@ -1001,7 +1082,7 @@ func _build_snapshot() -> Dictionary:
 		"trade": {"nextVisitAt": float(sim.story.next_incident_tick) / 60.0, "visitor": visitor_out},
 	}
 
-	var threat_label := "습격 경보! 해적 %d명 교전 중" % active_raiders if active_raiders > 0 else "R_world · 자산 %d · 동물 %d · 위협 %.0f" % [int(wealth["total"]), animals_out.size(), threat_pts]
+	var threat_label := "우주선 탈출 성공! (승리)" if sim.victory else ("습격 경보! 적 %d명 교전 중" % active_raiders if active_raiders > 0 else "R_world %s · 자산 %d · 동물 %d · 위협 %.0f" % [biome_ko, int(wealth["total"]), animals_out.size(), threat_pts])
 	var summary := {
 		"day": sim.clock.day_of_quadrum(),
 		"hour": sim.clock.day_percent() * 24.0,
@@ -1022,8 +1103,8 @@ func _build_snapshot() -> Dictionary:
 	var objectives := [
 		{"done": indoor_beds >= 3, "label": "실내 침대 3개 확보 (의료 침상 포함)", "detail": "현재 실내 침대 %d개 · Defs 방 판정 연동" % indoor_beds},
 		{"done": gen_w > 0.0, "label": "태양광 발전·포탑·축전지 가동", "detail": "발전 %.0fW · 수요 %.0fW · 저장 %.1f/%.0f Wd" % [gen_w, dem_w, sto_wd, max_wd]},
-		{"done": sim.production.unlocked_research.has("Electricity"), "label": "전기(Electricity) 연구 완료", "detail": "진행 %.0f · 현재 연구: %s" % [float(sim.production.research_progress.get(sim.production.current_research, 0.0)), sim.db.get_def_label("ResearchProjectDef", sim.production.current_research, "ko")]},
-		{"done": animals_out.size() >= 1, "label": "생태계·사냥·조련 운영", "detail": "현재 동물 %d마리 · 사냥/조련 및 작물 생장 활성" % animals_out.size()},
+		{"done": int(ship_parts["reactor"]) >= 1 and int(ship_parts["engine"]) >= 1, "label": "탈출 우주선 조립 (반응로·엔진·코어·동면관)", "detail": "반응로 %d · 엔진 %d · AI코어 %d · 동면관 %d" % [int(ship_parts["reactor"]), int(ship_parts["engine"]), int(ship_parts["core"]), int(ship_parts["casket"])]},
+		{"done": sim.victory, "label": "우주선 반응로 가동 및 행성 탈출 발사", "detail": "상태: %s · 충전 %d%%" % [sim.ship_reactor_state, int(round(sim.ship_charge_progress * 100.0))]},
 	]
 
 	return {
@@ -1079,12 +1160,14 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 			var hdn := str(h.get("defName", ""))
 			var part_n := str(h.get("part", "WholeBody"))
 			hediffs_list.append({
-				"label": sim.db.get_def_label("DamageDef", hdn, "ko") if bool(h.get("injury", false)) else sim.db.get_def_label("HediffDef", hdn, "ko"),
+				"defName": hdn,
+				"label": str(RWorldHealthCombat.BIONIC_SPECS[hdn]["label"]) if RWorldHealthCombat.BIONIC_SPECS.has(hdn) else (sim.db.get_def_label("DamageDef", hdn, "ko") if bool(h.get("injury", false)) else sim.db.get_def_label("HediffDef", hdn, "ko")),
 				"part": sim.db.get_def_label("BodyPartDef", part_n, "ko") if part_n != "WholeBody" else "전신",
 				"severity": float(h.get("severity", 0.0)),
 				"immunity": float(h.get("immunity", 0.0)),
 				"bleed": float(h.get("bleedRate", 0.0)),
 				"tended": bool(h.get("tended", false)),
+				"bionic": bool(h.get("bionic", false)) or RWorldHealthCombat.BIONIC_SPECS.has(hdn),
 			})
 
 	var pri_w: Variant = p.get("equipment", {}).get("primary")
