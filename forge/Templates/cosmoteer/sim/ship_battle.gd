@@ -34,6 +34,7 @@ var mining_goal := 0
 var salvage_credits := 0
 var player_command := "manual"
 var missile_mode := "he"
+var tractor_mode := "pull"
 var result := "idle"
 var outcome_reason := ""
 var mission: Dictionary = {}
@@ -70,6 +71,7 @@ func start(design, opponent = null, operation: Dictionary = {}) -> bool:
 	mining_goal = 0
 	salvage_credits = 0
 	player_command = "manual"
+	tractor_mode = "pull"
 	player.clear()
 	enemy.clear()
 	elapsed = 0.0
@@ -117,6 +119,32 @@ func set_missile_mode(mode: String) -> bool:
 	if not (mode in ["he", "emp", "nuke", "thermal", "mine"]):
 		return false
 	missile_mode = mode
+	return true
+
+
+func set_tractor_mode(mode: String) -> bool:
+	if not (mode in ["pull", "push", "tether"]):
+		return false
+	tractor_mode = mode
+	return true
+
+
+func request_ftl_jump(side: String = "player") -> bool:
+	if result != "active":
+		return false
+	var ship: Dictionary = player if side == "player" else enemy
+	var other: Dictionary = enemy if side == "player" else player
+	var rep := CombatSystems.execute_tactical_ftl_jump(ship, other)
+	if not bool(rep.get("jumped", false)):
+		return false
+	_record("blast", side, 0, 0)
+	events[-1].pos = Vector2(rep.get("from", ship.position))
+	events[-1].radius = 7.5
+	events[-1].blast_kind = "emp"
+	_record("blast", side, 0, 0)
+	events[-1].pos = Vector2(rep.get("to", ship.position))
+	events[-1].radius = 8.5
+	events[-1].blast_kind = "emp"
 	return true
 
 
@@ -233,6 +261,7 @@ static func _prepare_engines(ship: Dictionary) -> void:
 			break
 	destinations.append_array(ship.engines)
 	destinations.append_array(_ids_of(ship, CombatSystems.SHIELD_IDS))
+	destinations.append_array(_ids_of(ship, CombatSystems.HYPERDRIVE_IDS))
 	destinations.append_array(ship.ids.get(CombatSystems.POINT_DEFENSE, []))
 	var reactors := _ids_of(ship, CombatSystems.REACTOR_IDS)
 	for uid in destinations:
@@ -526,7 +555,18 @@ func step(seconds: float) -> void:
 			p_turn = p_orders.z
 		Flight.advance(player, p_move, p_turn, DT)
 		Flight.advance(enemy, Vector2(orders.x, orders.y), orders.z, DT)
-		Flight.resolve_contact(player, enemy)
+		if Flight.resolve_contact(player, enemy) and player.has("_last_ram"):
+			var ram_info: Dictionary = player["_last_ram"]
+			player.erase("_last_ram")
+			var ram_rep := CombatSystems.apply_ramming_impact(player, enemy, ram_info)
+			if bool(ram_rep.get("applied", false)):
+				_last_hit = _tick
+				_record("hit", "player", int(ram_rep.b_uid), int(ram_rep.b_uid))
+				events[-1].pos = Vector2(ram_rep.pos)
+				if bool(ram_rep.get("a_destroyed", false)):
+					_on_part_destroyed(player, int(ram_rep.a_uid), "enemy", int(ram_rep.a_uid), Vector2(ram_rep.pos))
+				if bool(ram_rep.get("b_destroyed", false)):
+					_on_part_destroyed(enemy, int(ram_rep.b_uid), "player", int(ram_rep.b_uid), Vector2(ram_rep.pos))
 		_fly()
 		_resolve()
 		if result != "active":
@@ -553,6 +593,9 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			part.clock = 0
 	CombatSystems.tick_capacitor_distribution(ship, DT)
 	CombatSystems.tick_crew_self_repair(ship, DT)
+	CombatSystems.tick_heat_exchangers(ship, DT)
+	if float(ship.get("ftl_cooldown", 0.0)) > 0.0:
+		ship["ftl_cooldown"] = maxf(0.0, float(ship.get("ftl_cooldown", 0.0)) - DT)
 	var oc_cool := CombatSystems.tick_thermal_overclock_cooling(ship, DT)
 	for oc_ign in oc_cool.get("ignited", []):
 		_record("fire_start", side, int(oc_ign), int(oc_ign))
@@ -690,7 +733,7 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 				CombatSystems.apply_weapon_recoil(ship, muzzle, direction, bolt_kind, dmg_mult)
 				_record("shot", side, uid, target)
 	var active_ions := CombatSystems.tick_ion_beams(ship, other, side, target, DT)
-	active_ions.append_array(CombatSystems.tick_tractor_beams(ship, other, side, DT))
+	active_ions.append_array(CombatSystems.tick_tractor_beams(ship, other, side, DT, tractor_mode if side == "player" else "pull"))
 	active_ions.append_array(CombatSystems.tick_manipulator_beams(ship, side, DT))
 	if side == "player" and not asteroids.is_empty():
 		var mine_rep := CombatSystems.tick_asteroid_mining(ship, asteroids, side, DT, mission.get("objective") == "mine")

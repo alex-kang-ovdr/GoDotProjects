@@ -16,7 +16,7 @@ class DllLogicExtractionTests(unittest.TestCase):
 
         trace = json.loads(LOGIC_TRACE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(trace["assembly"], "Cosmoteer")
-        self.assertGreaterEqual(len(trace["methods"]), 186)
+        self.assertGreaterEqual(len(trace["methods"]), 205)
         method_keys = {(m["type"], m["name"]) for m in trace["methods"]}
         for required in [
             ("Cosmoteer.Ships.Parts.Weapons.BulletEmitter", "Emit"),
@@ -79,6 +79,13 @@ class DllLogicExtractionTests(unittest.TestCase):
             ("Cosmoteer.Ships.Construction.ConstructionManager", "FixedUpdate"),
             ("Cosmoteer.Modes.Career.Missions.MissionSpawner", "DoSpawn"),
             ("Cosmoteer.Simulation.Stasis.SimStasisManager", "UpdateStasis"),
+            ("Cosmoteer.Bullets.Hits.BulletSimpleHit", "OnCollision"),
+            ("Cosmoteer.Simulation.HitEffects.AreaShieldStatusApplicationEffectRules", "TryCalculateShieldData"),
+            ("Cosmoteer.Simulation.PlayerInputHandler", "HandleNuggetContextClicked"),
+            ("Cosmoteer.Ships.ShipUpdateInfo", "ApplyPhysical"),
+            ("Cosmoteer.Ships.ShipMetadata", "ReadFrom"),
+            ("Cosmoteer.Ships.Roles.RoleUpdateInfo", "Apply"),
+            ("Cosmoteer.Ships.AI.CommsModules.AIDialogueModule", "GetSurrenderDialogue"),
         ]:
             self.assertIn(required, method_keys, f"missing traced DLL method: {required}")
 
@@ -127,7 +134,13 @@ class DllLogicExtractionTests(unittest.TestCase):
         self.assertEqual(mech["thermal_missile_heat"]["max_tile_cost"], 3)
         self.assertEqual(mech["flak_airburst"]["blast_radius"], 4.0)
         self.assertEqual(mech["flak_airburst"]["anti_bullet_damage"], 3000.0)
-        self.assertEqual(mech["version"], 11)
+        self.assertEqual(mech["version"], 12)
+        self.assertEqual(mech["tractor_beam_modes"]["acquire_range"], 300.0)
+        self.assertEqual(mech["tractor_beam_modes"]["stretch_range"], 600.0)
+        self.assertTrue(mech["tractor_beam_modes"]["bypass_shields"])
+        self.assertEqual(mech["heat_exchanger_equalizer"]["absorption_edge_distance"], 5)
+        self.assertTrue(mech["tactical_ftl_beacon"]["beacon_zero_scatter"])
+        self.assertAlmostEqual(mech["hull_ramming_and_mining"]["mining_asteroid_mult"], 2.2, places=4)
         self.assertAlmostEqual(mech["resonance_lance_thermal"]["heat_pool_amp_exponent"], 0.67, places=4)
         self.assertAlmostEqual(mech["resonance_lance_thermal"]["hit_direction_cost_factor"], 0.5, places=4)
         self.assertAlmostEqual(mech["resonance_lance_thermal"]["shield_heat_factor"], 0.075, places=4)

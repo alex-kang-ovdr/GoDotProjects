@@ -232,6 +232,25 @@ TARGET_METHODS: list[tuple[str, str]] = [
     ("Cosmoteer.Ships.Commands.Command", "GetAvoidanceParameters"),
     ("Cosmoteer.Modes.Career.Missions.MissionSpawner", "DoSpawn"),
     ("Cosmoteer.Simulation.Stasis.SimStasisManager", "UpdateStasis"),
+    # Wave 12: Hull collision/simple hit, shield status calculation, nugget/command input, ship physical updates & metadata, crew roles, stasis avoidance & surrender dialogue
+    ("Cosmoteer.Bullets.Hits.BulletSimpleHit", "OnCollision"),
+    ("Cosmoteer.Simulation.HitEffects.AreaShieldStatusApplicationEffectRules", "TryCalculateShieldData"),
+    ("Cosmoteer.Simulation.PlayerInputHandler", "HandleNuggetContextClicked"),
+    ("Cosmoteer.Simulation.PlayerInputHandler", "InputShipCommands"),
+    ("Cosmoteer.Simulation.PlayerInputHandler", "InputSelectShipsAndParts"),
+    ("Cosmoteer.Ships.ShipUpdateInfo", "ApplyPhysical"),
+    ("Cosmoteer.Ships.ShipUpdateInfo", "TryConstruct"),
+    ("Cosmoteer.Ships.ShipUpdateInfo", "QueuePhysical"),
+    ("Cosmoteer.Ships.ShipUpdateInfo", "CanApplyPhysical"),
+    ("Cosmoteer.Ships.ShipUpdateInfo", "GetTotalBlueprintCost"),
+    ("Cosmoteer.Ships.ShipMetadata", "ReadFrom"),
+    ("Cosmoteer.Ships.ShipMetadata", "WriteTo"),
+    ("Cosmoteer.Ships.Roles.RoleUpdateInfo", "CanApply"),
+    ("Cosmoteer.Ships.Roles.RoleUpdateInfo", "Apply"),
+    ("Cosmoteer.Ships.Resources.ResourcesUpdateInfo", "Apply"),
+    ("Cosmoteer.Ships.Resources.ResourceManager", "GetUsableConstructionResources"),
+    ("Cosmoteer.Simulation.Stasis.StasisSpawner", "AdjustDestForAvoidance"),
+    ("Cosmoteer.Ships.AI.CommsModules.AIDialogueModule", "GetSurrenderDialogue"),
 ]
 
 # Single-byte CIL opcodes operand lengths (excluding variable switch 0x45 and 0xFE two-byte prefix)
@@ -583,9 +602,17 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
     exp_charge_rad = _read_float_rule(data_root / "ships/terran/explosive_charge/explosive_charge.rules", r"Type\s*=\s*ExplosiveDamage[\s\S]{0,120}?Radius\s*=\s*([0-9.]+)", 2.5)
     ext_oc_restock = _read_float_rule(data_root / "ships/terran/fire_extinguisher/fire_extinguisher.rules", r"RESTOCK_INTERVAL\s*=\s*([0-9.]+)", 1.5)
     ext_oc_heat = _read_float_rule(data_root / "ships/terran/fire_extinguisher/fire_extinguisher.rules", r"HEAT_PER_RESTOCK\s*=\s*([0-9.]+)", 600.0)
+    trac_acq_rng = _read_float_rule(data_root / "shots/tractor_beam/tractor_beam.rules", r"\bRange\s*=\s*([0-9.]+)", 300.0)
+    trac_stretch_rng = _read_float_rule(data_root / "shots/tractor_beam/tractor_beam.rules", r"StretchRange\s*=\s*([0-9.]+)", 600.0)
+    trac_hold_sec = _read_float_rule(data_root / "ships/terran/tractor_beam_emitter/tractor_beam_emitter.rules", r"HoldTargetAfterCancel\s*=\s*([0-9.]+)", 0.5)
+    exch_dist = int(_read_float_rule(data_root / "ships/terran/heat_exchanger/heat_exchanger.rules", r"Type\s*=\s*EdgeDistance[\s\S]{0,60}?Distance\s*=\s*([0-9]+)", 5.0))
+    exch_dur = _read_float_rule(data_root / "ships/terran/heat_exchanger/heat_exchanger.rules", r"Duration\s*=\s*([0-9.]+)", 0.4)
+    beacon_rad = _read_float_rule(data_root / "ships/terran/hyperdrive_beacon/hyperdrive_beacon.rules", r"Type\s*=\s*FtlBeacon[\s\S]{0,60}?Radius\s*=\s*([0-9.]+)", 0.6)
+    mining_rng = _read_float_rule(data_root / "shots/mining_beam_small/mining_beam_small.rules", r"\bRange\s*=\s*([0-9.]+)", 150.0)
+    armor_exp_res_pct = _read_float_rule(data_root / "ships/terran/armor/armor.rules", r"explosive\s*=\s*([0-9.]+)%", 50.0)
 
     mechanics = {
-        "version": 11,
+        "version": 12,
         "assembly_sha256": dll_sha,
         "traced_methods": len(methods),
         "penetration": {
@@ -1005,6 +1032,42 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
             "impulse_per_1000_damage": 10.0,
             "extinguisher_overclock_restock_sec": ext_oc_restock,
             "extinguisher_overclock_heat": ext_oc_heat,
+        },
+        "tractor_beam_modes": {
+            "source_class": "Cosmoteer.Ships.Parts.Weapons.BeamEmitter",
+            "acquire_range": trac_acq_rng,
+            "stretch_range": trac_stretch_rng,
+            "bypass_shields": True,
+            "hold_target_after_cancel": trac_hold_sec,
+            "modes": ["tether", "pull", "push"],
+            "tether_damping": 0.85,
+        },
+        "heat_exchanger_equalizer": {
+            "source_class": "Cosmoteer.Ships.Statuses.Subhandlers.StatusDiffuser",
+            "absorption_edge_distance": exch_dist,
+            "value_delta_pool": exch_delta_pool,
+            "cycle_duration": exch_dur,
+            "sim_transfer_per_sec": 28.0,
+        },
+        "tactical_ftl_beacon": {
+            "source_class": "Cosmoteer.Ships.Commands.FtlLocalJumpCommand",
+            "beacon_radius": beacon_rad,
+            "jump_out_delay": 0.5,
+            "tactical_jump_cooldown": 8.0,
+            "beacon_cost_discount": 0.35,
+            "beacon_zero_scatter": True,
+            "default_scatter_radius": 14.0,
+        },
+        "hull_ramming_and_mining": {
+            "source_class": "Cosmoteer.Bullets.Hits.BulletSimpleHit",
+            "min_closing_speed": 8.0,
+            "damage_per_impulse": 1.8,
+            "armor_self_damage_mult": 0.35,
+            "armor_crush_bonus_mult": 1.35,
+            "armor_explosive_resistance": round(armor_exp_res_pct / 100.0, 4),
+            "mining_beam_range": mining_rng,
+            "mining_asteroid_mult": 2.2,
+            "mining_armor_salvage_mult": 2.0,
         },
     }
     return logic_trace, mechanics

@@ -24,6 +24,7 @@ var target_shield_enabled := true
 var target_moving := false
 var overclock_enabled := false
 var weapon_heat := 0.0
+var tractor_mode := "pull"
 var sfx = null
 
 var elapsed := 0.0
@@ -355,9 +356,15 @@ func _tick_beam_weapon(dt: float) -> void:
 		beam_hit_kind = "tractor"
 		var max_pull := maxf(0.0, float(params.get("target_distance", 160.0)) - 62.0)
 		var pull_spd := 56.0 if overclock_enabled else 28.0
-		target_pull_offset = fmod(target_pull_offset + pull_spd * dt, maxf(10.0, max_pull + 18.0))
-		if target_pull_offset > max_pull:
-			target_pull_offset = 0.0
+		if tractor_mode == "push":
+			target_pull_offset = -fmod(absf(target_pull_offset) + pull_spd * dt, 95.0)
+		elif tractor_mode == "tether":
+			target_pull_offset = move_toward(target_pull_offset, 0.0, dt * 60.0)
+			target_y_offset *= exp(-5.0 * dt)
+		else:
+			target_pull_offset = fmod(maxf(0.0, target_pull_offset) + pull_spd * dt, maxf(10.0, max_pull + 18.0))
+			if target_pull_offset > max_pull:
+				target_pull_offset = 0.0
 		return
 	if shield_up:
 		beam_hit_kind = "shield"

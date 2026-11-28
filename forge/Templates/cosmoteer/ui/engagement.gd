@@ -56,6 +56,8 @@ var readiness: Label
 var fleet_readout: Label
 var shield_target_button: Button
 var missile_mode_button: Button
+var tractor_mode_button: Button
+var ftl_jump_button: Button
 var command_button: Button
 var sfx_button: Button
 var sfx
@@ -144,6 +146,14 @@ func build(host) -> void:
 	missile_mode_button = lab.button("탄두: HE",_cycle_missile_mode)
 	missile_mode_button.focus_mode = Control.FOCUS_NONE
 	row.add_child(missile_mode_button)
+	tractor_mode_button = lab.button("트랙터: 인력",_cycle_tractor_mode)
+	tractor_mode_button.focus_mode = Control.FOCUS_NONE
+	tractor_mode_button.visible = false
+	row.add_child(tractor_mode_button)
+	ftl_jump_button = lab.button("J  초공간 도약",_trigger_ftl_jump)
+	ftl_jump_button.focus_mode = Control.FOCUS_NONE
+	ftl_jump_button.visible = false
+	row.add_child(ftl_jump_button)
 	boost_button = lab.button("B  부스트 켜기",_toggle_boost)
 	boost_button.focus_mode = Control.FOCUS_NONE
 	row.add_child(boost_button)
@@ -248,6 +258,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_X and detonate_button != null and detonate_button.visible:
 		_detonate_charges()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T and tractor_mode_button != null and tractor_mode_button.visible:
+		_cycle_tractor_mode()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_J and ftl_jump_button != null and ftl_jump_button.visible:
+		_trigger_ftl_jump()
+		get_viewport().set_input_as_handled()
 
 func _toggle_sfx() -> void:
 	if sfx == null:
@@ -262,6 +278,24 @@ func _cycle_missile_mode() -> void:
 	var idx := (order.find(battle.missile_mode) + 1) % order.size()
 	battle.set_missile_mode(order[idx])
 	_refresh()
+
+
+func _cycle_tractor_mode() -> void:
+	if battle == null or battle.result != "active":
+		return
+	var order := ["pull", "push", "tether"]
+	var idx := (order.find(battle.tractor_mode) + 1) % order.size()
+	battle.set_tractor_mode(order[idx])
+	_refresh()
+
+
+func _trigger_ftl_jump() -> void:
+	if battle == null or paused or battle.result != "active":
+		return
+	if battle.request_ftl_jump("player"):
+		if sfx != null:
+			sfx.play("shield_hit")
+		_refresh()
 
 func _cycle_command() -> void:
 	if battle == null or battle.result != "active":
@@ -464,6 +498,27 @@ func _refresh() -> void:
 		detonate_button.visible = live_charges > 0
 		detonate_button.disabled = paused or not active
 		detonate_button.text = "X  폭약 기폭 (%d)" % live_charges
+	var has_tractor := false
+	for tuid in battle.player.ids.get(CombatSystems.TRACTOR_BEAM, []):
+		if float(battle.player.parts[tuid].hp) > 0.0:
+			has_tractor = true
+			break
+	if tractor_mode_button != null:
+		tractor_mode_button.visible = has_tractor
+		var t_labels := {"pull": "트랙터: 인력", "push": "트랙터: 밀침", "tether": "트랙터: 고정"}
+		tractor_mode_button.text = str(t_labels.get(battle.tractor_mode, "트랙터: 인력"))
+	var ftl_energy := 0
+	var has_ftl := false
+	for hid in CombatSystems.HYPERDRIVE_IDS:
+		for huid in battle.player.ids.get(hid, []):
+			if float(battle.player.parts[huid].hp) > 0.0:
+				has_ftl = true
+				ftl_energy += int(battle.player.parts[huid].energy)
+	if ftl_jump_button != null:
+		ftl_jump_button.visible = has_ftl
+		var ftl_cd := float(battle.player.get("ftl_cooldown", 0.0))
+		ftl_jump_button.disabled = paused or not active or ftl_cd > 0.0 or ftl_energy < 350 or not battle.player.command
+		ftl_jump_button.text = ("도약 충전 %.0f초" % ceilf(ftl_cd)) if ftl_cd > 0.0 else "J  초공간 도약"
 	var cmd_labels := {"manual":"수동", "attack":"공격", "standoff":"원거리", "orbit":"선회", "salvage":"채굴·인양"}
 	command_button.text = "명령: " + str(cmd_labels.get(battle.player_command, "수동"))
 	var target: Dictionary = battle.enemy.parts.get(battle.target_uid,{})

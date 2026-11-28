@@ -838,7 +838,8 @@ static func tick_asteroid_mining(ship: Dictionary, asteroids: Array[Dictionary],
 			if best_idx < 0:
 				continue
 			var ast: Dictionary = asteroids[best_idx]
-			var dps := float(m.stats.get("beam_dps", 1400.0))
+			var mine_mult := float(get_dll_mechanics().get("hull_ramming_and_mining", {}).get("mining_asteroid_mult", 2.2)) if mid == MINING_LASER else 1.0
+			var dps := float(m.stats.get("beam_dps", 1400.0)) * mine_mult
 			var prev_hp: float = float(ast.hp)
 			ast.hp = maxf(0.0, prev_hp - dps * dt)
 			m.energy = maxi(0, int(m.energy) - maxi(1, roundi(160.0 * dt)))
@@ -1049,34 +1050,51 @@ static func tick_manipulator_beams(ship: Dictionary, side: String, dt: float) ->
 	return beams
 
 
-static func tick_tractor_beams(ship: Dictionary, other: Dictionary, side: String, dt: float) -> Array[Dictionary]:
+static func tick_tractor_beams(ship: Dictionary, other: Dictionary, side: String, dt: float, mode: String = "pull") -> Array[Dictionary]:
 	var beams: Array[Dictionary] = []
+	var tcfg: Dictionary = get_dll_mechanics().get("tractor_beam_modes", {})
+	var stretch_max := float(tcfg.get("stretch_range", 600.0))
+	var tether_damp := float(tcfg.get("tether_damping", 0.85))
 	for uid in ship.ids.get(TRACTOR_BEAM, []):
 		var tb: Dictionary = ship.parts[uid]
 		if tb.hp <= 0.0 or not ship.command or tb.energy < 100:
+			tb["tractor_locked"] = false
 			continue
 		var origin := shield_world_center(ship, tb)
 		var delta: Vector2 = Vector2(other.position) - origin
 		var dist := delta.length()
-		var max_r := float(tb.stats.get("tractor_range", 300.0))
-		if dist < 18.0 or dist > max_r:
+		var acq_r := float(tb.stats.get("tractor_range", float(tcfg.get("acquire_range", 300.0))))
+		var was_locked := bool(tb.get("tractor_locked", false))
+		var eff_max_r := maxf(acq_r, stretch_max) if was_locked else acq_r
+		if dist < 12.0 or dist > eff_max_r:
+			tb["tractor_locked"] = false
 			continue
+		tb["tractor_locked"] = true
 		tb.energy = maxi(0, int(tb.energy) - maxi(1, roundi(120.0 * dt)))
-		var pull_dir := -delta / maxf(dist, 0.001)
+		var radial := delta / maxf(dist, 0.001)
 		var force := float(tb.stats.get("tractor_force", 4500.0))
 		if bool(ship.get("overclock", false)):
 			var oc_tf := float(get_dll_mechanics().get("utility_and_power_overclock", {}).get("tractor_beam", {}).get("force_factor", 2.0))
 			force *= oc_tf
 			tb["heat"] = minf(120.0, float(tb.get("heat", 0.0)) + 22.0 * dt)
-		var accel := pull_dir * force / maxf(1.0, float(other.mass))
-		other.velocity = Vector2(other.velocity) + accel * dt
-		# Cosmoteer.Simulation.HitEffects.ImpulseEffectRules: Newton's 3rd-law reaction pull on emitter ship
-		var recoil_ratio := float(get_dll_mechanics().get("area_impulse", {}).get("tractor_recoil_ratio", 0.5))
-		var self_accel := -pull_dir * (force * recoil_ratio) / maxf(1.0, float(ship.get("mass", 40.0)))
-		ship["velocity"] = Vector2(ship.get("velocity", Vector2.ZERO)) + self_accel * dt
+		var force_dir := -radial
+		if mode == "push":
+			force_dir = radial
+		elif mode == "tether":
+			var rel_v: Vector2 = Vector2(other.velocity) - Vector2(ship.get("velocity", Vector2.ZERO))
+			var rad_spd := rel_v.dot(radial)
+			other.velocity = Vector2(other.velocity) - radial * (rad_spd * minf(1.0, tether_damp * dt * 6.0))
+			force_dir = Vector2.ZERO
+		if force_dir.length_squared() > 0.0:
+			var accel := force_dir * force / maxf(1.0, float(other.mass))
+			other.velocity = Vector2(other.velocity) + accel * dt
+			# Cosmoteer.Simulation.HitEffects.ImpulseEffectRules: Newton's 3rd-law reaction on emitter ship
+			var recoil_ratio := float(get_dll_mechanics().get("area_impulse", {}).get("tractor_recoil_ratio", 0.5))
+			var self_accel := -force_dir * (force * recoil_ratio) / maxf(1.0, float(ship.get("mass", 40.0)))
+			ship["velocity"] = Vector2(ship.get("velocity", Vector2.ZERO)) + self_accel * dt
 		beams.append({
 			"from": origin, "to": Vector2(other.position), "side": side,
-			"source_uid": uid, "hit_kind": "tractor", "beam_kind": "tractor",
+			"source_uid": uid, "hit_kind": "tractor", "beam_kind": "tractor", "tractor_mode": mode,
 			"hit_uid": -1, "strength": 1.2,
 			"collapsed": false, "destroyed": false, "ignited": false,
 		})
@@ -3133,3 +3151,147 @@ static func apply_destroyed_thermal_bloom(victim: Dictionary, destroyed_uid: int
 			if float(p.get("heat", 0.0)) >= 40.0 and ignite_part(p, 0.55):
 				ignited.append(uid_i)
 	return {"heated_parts": heated, "ignited": ignited}
+
+
+## Wave 12 - Heat Exchanger 5-Tile Edge-Distance Proportional Equalization (`heat_exchanger.rules`):
+## Absorbs excess heat from hot modules within 5 tiles and routes/dissipates it into Thermal Batteries & Radiators.
+static func tick_heat_exchangers(ship: Dictionary, dt: float) -> float:
+	if dt <= 0.0 or ship.is_empty():
+		return 0.0
+	var ex_uids: Array = ship.get("ids", {}).get(HEAT_EXCHANGER, [])
+	if ex_uids.is_empty():
+		return 0.0
+	var cfg: Dictionary = get_dll_mechanics().get("heat_exchanger_equalizer", {})
+	var reach := float(cfg.get("absorption_edge_distance", 5)) + 0.5
+	var rate := float(cfg.get("sim_transfer_per_sec", 28.0)) * dt
+	var total_absorbed := 0.0
+	var parts: Dictionary = ship.get("parts", {})
+	for ex_uid_var in ex_uids:
+		var ex_uid := int(ex_uid_var)
+		var ex: Dictionary = parts.get(ex_uid, {})
+		if float(ex.get("hp", 0.0)) <= 0.0 or bool(ex.get("severed", false)):
+			continue
+		var ec := Vector2(ex.cell) + Vector2(ex.size) * 0.5
+		var pulled := 0.0
+		var sinks: Array[Dictionary] = []
+		for p_var in parts.values():
+			var p: Dictionary = p_var
+			if float(p.get("hp", 0.0)) <= 0.0 or bool(p.get("severed", false)):
+				continue
+			if not p.get("nozzles", []).is_empty():
+				continue
+			var pc := Vector2(p.cell) + Vector2(p.size) * 0.5
+			var cheb := maxf(absf(pc.x - ec.x), absf(pc.y - ec.y))
+			if cheb > reach:
+				continue
+			var pid := str(p.get("id", ""))
+			if pid in [THERMAL_BATTERY, RADIATOR]:
+				sinks.append(p)
+			else:
+				var h := float(p.get("heat", 0.0))
+				if h > 8.0:
+					var take := minf(h - 8.0, rate)
+					p["heat"] = h - take
+					pulled += take
+		if pulled > 0.0:
+			total_absorbed += pulled
+			var residual := pulled * 0.55 # 45% radiated cleanly via exchanger fins
+			if not sinks.is_empty():
+				var share := residual / float(sinks.size())
+				for s in sinks:
+					if str(s.get("id", "")) == THERMAL_BATTERY:
+						s["heat"] = minf(110.0, float(s.get("heat", 0.0)) + share * 0.5)
+	return total_absorbed
+
+
+## Wave 12 - Hull-to-Hull Ramming Kinetic Impact Damage (`BulletSimpleHit.OnCollision` + `armor.rules`):
+## Applies high-speed collision damage where Armor/Wedges cushion self-damage (0.35x) and deal 1.35x ramming crush damage.
+static func apply_ramming_impact(ship_a: Dictionary, ship_b: Dictionary, ram: Dictionary) -> Dictionary:
+	var cfg: Dictionary = get_dll_mechanics().get("hull_ramming_and_mining", {})
+	var min_spd := float(cfg.get("min_closing_speed", 8.0))
+	var closing := float(ram.get("closing_speed", 0.0))
+	if closing < min_spd:
+		return {"applied": false, "a_destroyed": false, "b_destroyed": false}
+	var a_uid := int(ram.get("a_uid", -1))
+	var b_uid := int(ram.get("b_uid", -1))
+	if not ship_a.get("parts", {}).has(a_uid) or not ship_b.get("parts", {}).has(b_uid):
+		return {"applied": false, "a_destroyed": false, "b_destroyed": false}
+	var pa: Dictionary = ship_a.parts[a_uid]
+	var pb: Dictionary = ship_b.parts[b_uid]
+	if float(pa.get("hp", 0.0)) <= 0.0 or float(pb.get("hp", 0.0)) <= 0.0:
+		return {"applied": false, "a_destroyed": false, "b_destroyed": false}
+	var imp := maxf(closing * 18.0, float(ram.get("impulse", 0.0)))
+	var base_dmg := clampf((closing - min_spd) * 42.0 + imp * float(cfg.get("damage_per_impulse", 1.8)) * 0.15, 45.0, 2600.0)
+	var a_armor := str(pa.get("id", "")).contains("armor")
+	var b_armor := str(pb.get("id", "")).contains("armor")
+	var self_mult := float(cfg.get("armor_self_damage_mult", 0.35))
+	var crush_mult := float(cfg.get("armor_crush_bonus_mult", 1.35))
+	var dmg_to_a := base_dmg * (self_mult if a_armor else 1.0) * (crush_mult if b_armor else 1.0)
+	var dmg_to_b := base_dmg * (self_mult if b_armor else 1.0) * (crush_mult if a_armor else 1.0)
+	pa.hp = maxf(0.0, float(pa.hp) - dmg_to_a)
+	pb.hp = maxf(0.0, float(pb.hp) - dmg_to_b)
+	return {
+		"applied": true,
+		"a_uid": a_uid, "b_uid": b_uid,
+		"dmg_to_a": dmg_to_a, "dmg_to_b": dmg_to_b,
+		"a_destroyed": float(pa.hp) <= 0.0,
+		"b_destroyed": float(pb.hp) <= 0.0,
+		"pos": Vector2(ram.get("pos", Vector2.ZERO)),
+	}
+
+
+## Wave 12 - Tactical Local FTL Micro-Jump & Hyperdrive Beacon Zero-Scatter Lock (`FtlLocalJumpCommand` + `hyperdrive_beacon.rules`):
+## Consumes hyperdrive battery reserves to blink into a tactical rear-flank firing position (zero scatter & 35% discount with Beacon).
+static func execute_tactical_ftl_jump(ship: Dictionary, other: Dictionary) -> Dictionary:
+	if ship.is_empty() or other.is_empty() or not bool(ship.get("command", false)):
+		return {"jumped": false}
+	if float(ship.get("ftl_cooldown", 0.0)) > 0.0:
+		return {"jumped": false}
+	var cfg: Dictionary = get_dll_mechanics().get("tactical_ftl_beacon", {})
+	var drive_uids: Array[int] = []
+	var total_energy := 0
+	for hid in HYPERDRIVE_IDS:
+		for uid_var in ship.get("ids", {}).get(hid, []):
+			var uid := int(uid_var)
+			var dp: Dictionary = ship.parts[uid]
+			if float(dp.get("hp", 0.0)) > 0.0 and not bool(dp.get("severed", false)):
+				drive_uids.append(uid)
+				total_energy += int(dp.get("energy", 0))
+	if drive_uids.is_empty() or total_energy < 350:
+		return {"jumped": false}
+	var has_beacon := _has_alive_part(ship, HYPERDRIVE_BEACON) or _has_alive_part(other, HYPERDRIVE_BEACON)
+	var discount := float(cfg.get("beacon_cost_discount", 0.35)) if has_beacon else 0.0
+	var base_cost := maxi(350, ftl_local_jump_fuel_cost(ship, 120.0) * 35)
+	var need_energy := maxi(250, roundi(float(base_cost) * (1.0 - discount)))
+	if total_energy < need_energy:
+		return {"jumped": false}
+	var to_spend := need_energy
+	for uid in drive_uids:
+		if to_spend <= 0:
+			break
+		var dp: Dictionary = ship.parts[uid]
+		var take := mini(int(dp.get("energy", 0)), to_spend)
+		dp["energy"] = int(dp.get("energy", 0)) - take
+		to_spend -= take
+	var from_pos := Vector2(ship.get("position", Vector2.ZERO))
+	var enemy_pos := Vector2(other.get("position", Vector2.ZERO))
+	var enemy_hdg := float(other.get("heading", PI))
+	var rear_dir := -Vector2.from_angle(enemy_hdg)
+	var dest := enemy_pos + rear_dir * 115.0
+	if not has_beacon:
+		var scatter := float(cfg.get("default_scatter_radius", 14.0))
+		dest += Vector2(-rear_dir.y, rear_dir.x) * (scatter * 0.65)
+	ship["position"] = dest
+	ship["previous_position"] = dest
+	ship["heading"] = (enemy_pos - dest).angle()
+	ship["previous_heading"] = ship["heading"]
+	ship["velocity"] = Vector2(ship.get("velocity", Vector2.ZERO)) * 0.25
+	ship["angular_velocity"] = 0.0
+	ship["ftl_cooldown"] = float(cfg.get("tactical_jump_cooldown", 8.0))
+	return {
+		"jumped": true,
+		"from": from_pos,
+		"to": dest,
+		"beacon_locked": has_beacon,
+		"energy_spent": need_energy,
+	}

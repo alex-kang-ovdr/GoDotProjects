@@ -307,6 +307,8 @@ static func resolve_contact(a: Dictionary, b: Dictionary) -> bool:
 	var normal := Vector2.ZERO
 	var point := Vector2.ZERO
 	var depth := 0.0
+	var hit_p_uid := -1
+	var hit_q_uid := -1
 	for p in a.parts.values():
 		if p.hp <= 0:
 			continue
@@ -336,6 +338,8 @@ static func resolve_contact(a: Dictionary, b: Dictionary) -> bool:
 				depth = overlap
 				normal = axis_normal
 				point = (ac + bc) * 0.5
+				hit_p_uid = int(p.uid)
+				hit_q_uid = int(q.uid)
 	if depth <= 0:
 		return false
 	var inv_a := 1.0 / float(a.mass)
@@ -350,6 +354,8 @@ static func resolve_contact(a: Dictionary, b: Dictionary) -> bool:
 		b.velocity += normal * impulse * inv_b
 		a.angular_velocity -= lever_a * impulse / a.inertia
 		b.angular_velocity += lever_b * impulse / b.inertia
+		if closing < -8.0 and hit_p_uid >= 0 and hit_q_uid >= 0:
+			a["_last_ram"] = {"a_uid": hit_p_uid, "b_uid": hit_q_uid, "closing_speed": -closing, "impulse": impulse, "pos": point}
 	var correction := normal * (depth / (inv_a + inv_b))
 	a.position -= correction * inv_a
 	b.position += correction * inv_b

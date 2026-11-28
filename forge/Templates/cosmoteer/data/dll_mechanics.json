@@ -1,7 +1,7 @@
 {
-  "version": 11,
+  "version": 12,
   "assembly_sha256": "da314bf6d4d84224c7ab380c8b6cb6f67f1626e0ae92a6a8690fe3e997dfe788",
-  "traced_methods": 188,
+  "traced_methods": 206,
   "penetration": {
     "source_class": "Cosmoteer.Bullets.Hits.BulletPenetratingHit",
     "projectiles": {
@@ -524,5 +524,45 @@
     "impulse_per_1000_damage": 10.0,
     "extinguisher_overclock_restock_sec": 1.5,
     "extinguisher_overclock_heat": 600.0
+  },
+  "tractor_beam_modes": {
+    "source_class": "Cosmoteer.Ships.Parts.Weapons.BeamEmitter",
+    "acquire_range": 300.0,
+    "stretch_range": 600.0,
+    "bypass_shields": true,
+    "hold_target_after_cancel": 0.5,
+    "modes": [
+      "tether",
+      "pull",
+      "push"
+    ],
+    "tether_damping": 0.85
+  },
+  "heat_exchanger_equalizer": {
+    "source_class": "Cosmoteer.Ships.Statuses.Subhandlers.StatusDiffuser",
+    "absorption_edge_distance": 5,
+    "value_delta_pool": 360.0,
+    "cycle_duration": 0.4,
+    "sim_transfer_per_sec": 28.0
+  },
+  "tactical_ftl_beacon": {
+    "source_class": "Cosmoteer.Ships.Commands.FtlLocalJumpCommand",
+    "beacon_radius": 0.6,
+    "jump_out_delay": 0.5,
+    "tactical_jump_cooldown": 8.0,
+    "beacon_cost_discount": 0.35,
+    "beacon_zero_scatter": true,
+    "default_scatter_radius": 14.0
+  },
+  "hull_ramming_and_mining": {
+    "source_class": "Cosmoteer.Bullets.Hits.BulletSimpleHit",
+    "min_closing_speed": 8.0,
+    "damage_per_impulse": 1.8,
+    "armor_self_damage_mult": 0.35,
+    "armor_crush_bonus_mult": 1.35,
+    "armor_explosive_resistance": 0.5,
+    "mining_beam_range": 150.0,
+    "mining_asteroid_mult": 2.2,
+    "mining_armor_salvage_mult": 2.0
   }
 }

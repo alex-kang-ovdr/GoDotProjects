@@ -188,6 +188,16 @@ func test() -> void:
 	ws.overclock_button.pressed.emit()
 	_check(not ws.arena.overclock_enabled and ws.overclock_button.text == "오버클럭 끔", "clicking overclock_button again restores standard firing mode")
 
+	# 7. Wave 12 - Tractor Beam 3-mode (Pull / Push / Tether) toggle in Weapon Showcase
+	_select_demo_kind(ws, "tractor")
+	_check(ws.tractor_mode_button != null and ws.tractor_mode_button.visible and ws.tractor_mode_button.text == "트랙터: 인력", "selecting Tractor Beam reveals 3-mode tractor toggle button")
+	ws.tractor_mode_button.pressed.emit()
+	ws.arena.reset_demo()
+	_step_ui(ws, 45)
+	_check(ws.arena.tractor_mode == "push" and ws.tractor_mode_button.text == "트랙터: 밀침" and ws.arena.target_pull_offset < -5.0, "Tractor Beam Push mode visibly pushes target outward")
+	ws.tractor_mode_button.pressed.emit()
+	_check(ws.arena.tractor_mode == "tether" and ws.tractor_mode_button.text == "트랙터: 고정", "Tractor Beam cycles to Tether mode")
+
 	CombatSystems.clear_weapon_override()
 	print("Weapon showcase checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

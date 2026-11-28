@@ -532,5 +532,49 @@ func test() -> void:
 	var b_charge := ShipBattle.new()
 	_check(b_charge.start(d_charge) and b_charge.detonate_explosive_charges("player") >= 1, "MPSelfDestructPartsInput controlled Explosive Charge detonation fires cleanly in ShipBattle")
 
+	# 37. Wave 12 - Tractor 3-mode (Pull/Push/Tether) + 600m StretchRange, Heat Exchanger 5-tile equalizer, Tactical FTL Beacon zero-scatter jump & Hull Ramming impact
+	_check(int(mech.get("version", 0)) >= 12 and int(mech.get("traced_methods", 0)) >= 205, "dll_mechanics.json v12 traces >= 205 Cosmoteer.dll methods")
+	var trac_ship := {
+		"command": true, "overclock": false, "position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0,
+		"mass": 80.0, "velocity": Vector2.ZERO,
+		"ids": {CombatSystems.TRACTOR_BEAM: [1301]},
+		"parts": {
+			1301: {"uid": 1301, "id": CombatSystems.TRACTOR_BEAM, "hp": 3000.0, "energy": 4000, "cell": Vector2i.ZERO, "size": Vector2i(2, 2), "stats": {"tractor_range": 300.0, "tractor_force": 4500.0}},
+		},
+	}
+	var trac_enemy := {"position": Vector2(250.0, 0.0), "velocity": Vector2.ZERO, "mass": 50.0}
+	var tb_pull := CombatSystems.tick_tractor_beams(trac_ship, trac_enemy, "player", 0.5, "pull")
+	_check(tb_pull.size() == 1 and Vector2(trac_enemy.velocity).x < -10.0, "Tractor Beam Pull mode accelerates target inward")
+	trac_enemy.position = Vector2(480.0, 0.0) # Beyond 300m acquire_range, inside 600m StretchRange while locked!
+	trac_enemy.velocity = Vector2.ZERO
+	var tb_push := CombatSystems.tick_tractor_beams(trac_ship, trac_enemy, "player", 0.5, "push")
+	_check(tb_push.size() == 1 and Vector2(trac_enemy.velocity).x > 10.0, "Locked Tractor Beam maintains beam up to 600m StretchRange and Push mode repels target")
+	var exch_ship := {
+		"ids": {CombatSystems.HEAT_EXCHANGER: [1401]},
+		"parts": {
+			1401: {"id": CombatSystems.HEAT_EXCHANGER, "hp": 1000.0, "cell": Vector2i(2, 2), "size": Vector2i(1, 1), "severed": false},
+			1402: {"id": CombatSystems.LASER_LARGE, "hp": 2000.0, "cell": Vector2i(5, 2), "size": Vector2i(2, 2), "heat": 60.0, "nozzles": [], "severed": false},
+			1403: {"id": CombatSystems.THERMAL_BATTERY, "hp": 4000.0, "cell": Vector2i(0, 2), "size": Vector2i(2, 2), "heat": 0.0, "nozzles": [], "severed": false},
+		},
+	}
+	var ex_abs := CombatSystems.tick_heat_exchangers(exch_ship, 1.0)
+	_check(ex_abs > 20.0 and float(exch_ship.parts[1402].heat) < 40.0 and float(exch_ship.parts[1403].heat) > 4.0, "Heat Exchanger absorbs excess heat within 5-tile edge distance and transfers into Thermal Battery")
+	var ram_a := {"parts": {1501: {"id": "cosmoteer.armor_wedge", "hp": 2000.0}}}
+	var ram_b := {"parts": {1502: {"id": CombatSystems.LASER_SMALL, "hp": 2000.0}}}
+	var ram_rep := CombatSystems.apply_ramming_impact(ram_a, ram_b, {"a_uid": 1501, "b_uid": 1502, "closing_speed": 22.0, "impulse": 400.0, "pos": Vector2.ZERO})
+	_check(bool(ram_rep.applied) and float(ram_rep.dmg_to_b) > float(ram_rep.dmg_to_a) * 3.0, "Armor Wedge ramming cushions self-damage (0.35x) while dealing 1.35x crush damage to unarmored enemy module")
+	var ftl_ship := {
+		"command": true, "position": Vector2(-120.0, 0.0), "previous_position": Vector2(-120.0, 0.0),
+		"heading": 0.0, "previous_heading": 0.0, "velocity": Vector2.ZERO, "angular_velocity": 0.0, "mass": 60.0,
+		"ids": {CombatSystems.HYPERDRIVE_SMALL: [1601], CombatSystems.HYPERDRIVE_BEACON: [1602]},
+		"parts": {
+			1601: {"id": CombatSystems.HYPERDRIVE_SMALL, "hp": 2000.0, "energy": 3000, "cell": Vector2i(0, 0), "size": Vector2i(2, 2), "severed": false},
+			1602: {"id": CombatSystems.HYPERDRIVE_BEACON, "hp": 2000.0, "energy": 2000, "cell": Vector2i(2, 0), "size": Vector2i(2, 2), "severed": false},
+		},
+	}
+	var ftl_target := {"position": Vector2(100.0, 0.0), "heading": PI, "ids": {}, "parts": {}}
+	var ftl_rep := CombatSystems.execute_tactical_ftl_jump(ftl_ship, ftl_target)
+	_check(bool(ftl_rep.jumped) and bool(ftl_rep.beacon_locked) and Vector2(ftl_ship.position).distance_to(Vector2(215.0, 0.0)) < 0.5, "Tactical FTL Jump with Hyperdrive Beacon blinks directly to zero-scatter rear flank")
+
 	print("DLL mechanics checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

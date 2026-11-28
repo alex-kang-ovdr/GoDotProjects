@@ -28,6 +28,7 @@ var play_button: Button
 var shield_button: Button
 var move_button: Button
 var overclock_button: Button
+var tractor_mode_button: Button
 var apply_button: Button
 var sliders: Dictionary = {}
 var slider_labels: Dictionary = {}
@@ -102,6 +103,9 @@ func build(host) -> void:
 	controls.add_child(move_button)
 	overclock_button = _mini_btn("오버클럭 끔", _toggle_overclock)
 	controls.add_child(overclock_button)
+	tractor_mode_button = _mini_btn("트랙터: 인력", _cycle_demo_tractor_mode)
+	tractor_mode_button.visible = false
+	controls.add_child(tractor_mode_button)
 	controls.add_child(_mini_btn("표적 초기화", func(): arena.reset_demo()))
 	controls.add_spacer(false)
 	controls.add_child(_mini_btn("기본값 복원", _reset_current_params))
@@ -304,6 +308,8 @@ func _on_weapon_selected(index: int) -> void:
 		if ov.has("tractor_range"):
 			base["range"] = ov["tractor_range"]
 	current_params = base
+	if tractor_mode_button != null:
+		tractor_mode_button.visible = (dk == "tractor")
 	_sync_sliders_from_params()
 	arena.configure(selected_entry, current_params)
 	_update_summary()
@@ -360,6 +366,16 @@ func _toggle_overclock() -> void:
 	else:
 		overclock_button.add_theme_stylebox_override("normal", lab.box(lab.SURFACE, lab.EDGE, 6))
 	_update_summary()
+	arena.queue_redraw()
+
+
+func _cycle_demo_tractor_mode() -> void:
+	var order := ["pull", "push", "tether"]
+	var idx := (order.find(arena.tractor_mode) + 1) % order.size()
+	arena.tractor_mode = order[idx]
+	arena.target_pull_offset = 0.0
+	var labels := {"pull": "트랙터: 인력", "push": "트랙터: 밀침", "tether": "트랙터: 고정"}
+	tractor_mode_button.text = str(labels.get(arena.tractor_mode, "트랙터: 인력"))
 	arena.queue_redraw()
 
 
