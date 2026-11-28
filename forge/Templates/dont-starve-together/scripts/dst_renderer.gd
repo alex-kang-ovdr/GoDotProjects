@@ -354,10 +354,10 @@ func _build_abigail_visual() -> void:
 	abigail_root = Node3D.new()
 	abigail_root.visible = false
 	add_child(abigail_root)
-	var ab_tex: Texture2D = _get_sprite_tex("ghost", Color(0.96, 0.64, 0.88))
-	abigail_sprite = _make_billboard(ab_tex, 1.9)
-	_abigail_ghost_mat = DSTShaders.make_entity_material("entity_ghost_bloom", ab_tex, Color(1.0, 0.78, 0.94, 0.88))
-	_abigail_ghost_mat.set_shader_parameter("bloom_strength", 0.55)
+	var ab_tex: Texture2D = _get_sprite_tex("abigail", Color(0.96, 0.64, 0.88))
+	abigail_sprite = _make_billboard(ab_tex, 2.0)
+	_abigail_ghost_mat = DSTShaders.make_entity_material("entity_ghost_bloom", ab_tex, Color(1.0, 0.88, 0.96, 0.92))
+	_abigail_ghost_mat.set_shader_parameter("bloom_strength", 0.52)
 	abigail_sprite.material_override = _abigail_ghost_mat
 	abigail_root.add_child(abigail_sprite)
 
@@ -424,6 +424,48 @@ func _make_billboard(tex: Texture2D, height_m: float) -> Sprite3D:
 	sp.offset = Vector2(0.0, float(tex.get_height()) * 0.48)
 	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	return sp
+
+
+func _apply_kanim_clip(sp: Sprite3D, fx_mat: ShaderMaterial, entity: String, state: String, height_m: float, anim_t: float, is_flip: bool, fallback_col: Color, freeze_frame: int = -1) -> void:
+	var clip: Dictionary = DSTMedia.get_kanim_clip(entity, state)
+	if not clip.is_empty():
+		var tex: Texture2D = clip["tex"]
+		var nframes: int = int(clip["frames"])
+		var fps: float = float(clip["fps"])
+		var cell_h: int = int(clip["cell_h"])
+		var fidx: int = clampi(freeze_frame, 0, nframes - 1) if freeze_frame >= 0 else (int(floor(max(0.0, anim_t) * fps)) % nframes)
+		if sp.texture != tex or sp.hframes != nframes:
+			sp.texture = tex
+			sp.hframes = nframes
+			sp.pixel_size = height_m / float(max(1, cell_h))
+			sp.offset = Vector2(0.0, float(cell_h) * 0.48)
+		if fx_mat != null:
+			sp.frame = 0
+			sp.flip_h = false
+			fx_mat.set_shader_parameter("albedo_tex", tex)
+			fx_mat.set_shader_parameter("hframes", float(nframes))
+			fx_mat.set_shader_parameter("frame_idx", float(fidx))
+			fx_mat.set_shader_parameter("flip_h", 1.0 if is_flip else 0.0)
+		else:
+			sp.frame = fidx
+			sp.flip_h = is_flip
+	else:
+		var ftex: Texture2D = _get_sprite_tex(entity, fallback_col)
+		if sp.texture != ftex or sp.hframes != 1:
+			sp.texture = ftex
+			sp.hframes = 1
+			sp.frame = 0
+			sp.pixel_size = height_m / float(max(1, ftex.get_height()))
+			sp.offset = Vector2(0.0, float(ftex.get_height()) * 0.48)
+		if fx_mat != null:
+			sp.frame = 0
+			sp.flip_h = false
+			fx_mat.set_shader_parameter("albedo_tex", ftex)
+			fx_mat.set_shader_parameter("hframes", 1.0)
+			fx_mat.set_shader_parameter("frame_idx", 0.0)
+			fx_mat.set_shader_parameter("flip_h", 1.0 if is_flip else 0.0)
+		else:
+			sp.flip_h = is_flip
 
 
 func _get_sprite_tex(kind: String, primary: Color) -> Texture2D:
@@ -541,48 +583,45 @@ func sync_visuals(dt: float) -> void:
 		_ground_mat.set_shader_parameter("snow_level", snow_lvl)
 		_ground_mat.set_shader_parameter("wetness", wet_lvl)
 
-	# 2. 플레이어 위치·걷기 바운스·공격 런지·셰이더 피격/동결/유령 블룸
+	# 2. 플레이어 다중 프레임 KAnim(idle/run/atk) + 셰이더 피격/동결/유령 블룸
 	var ccol: Color = Color.from_string(str(sim.db.data["characters"][sim.character_id]["color"]), Color(0.84, 0.27, 0.23))
-	var pkey: String = "ghost" if sim.is_ghost else sim.character_id
-	var ptex: Texture2D = _get_sprite_tex(pkey, Color(0.75, 0.92, 0.98) if sim.is_ghost else ccol)
-	if player_sprite.texture != ptex:
-		player_sprite.texture = ptex
-		player_sprite.pixel_size = 2.6 / float(max(1, ptex.get_height()))
-		player_sprite.offset = Vector2(0.0, float(ptex.get_height()) * 0.48)
-
 	var moving: bool = sim.player_vel.length_squared() > 0.25
-	var walk_bob: float = abs(sin(_anim_time * 11.0)) * 0.18 if (moving and not sim.on_boat) else 0.0
-	var ghost_bob: float = (0.35 + sin(_anim_time * 3.0) * 0.18) if sim.is_ghost else 0.0
+	var pkey: String = "ghost" if sim.is_ghost else sim.character_id
+	var pstate: String = "idle"
+	if not sim.is_ghost:
+		if sim.attack_anim_timer > 0.0:
+			pstate = "atk"
+		elif moving and not sim.on_boat:
+			pstate = "run"
+	var walk_bob: float = abs(sin(_anim_time * 11.0)) * 0.07 if (moving and not sim.on_boat) else 0.0
+	var ghost_bob: float = (0.35 + sin(_anim_time * 3.0) * 0.14) if sim.is_ghost else 0.0
 	var boat_elev: float = 0.26 if sim.on_boat else 0.0
-	var atk_bump: float = 0.28 if sim.attack_anim_timer > 0.0 else 0.0
-	var lunge_off: Vector2 = sim.player_facing.normalized() * (0.45 if sim.attack_anim_timer > 0.0 else 0.0)
+	var lunge_off: Vector2 = sim.player_facing.normalized() * (0.38 if sim.attack_anim_timer > 0.0 else 0.0)
 
 	player_root.position = Vector3(sim.player_pos.x, 0.0, sim.player_pos.y)
-	player_sprite.position = Vector3(lunge_off.x, walk_bob + ghost_bob + boat_elev + atk_bump, lunge_off.y)
-	var flip_flag: float = 1.0 if sim.player_facing.x < -0.15 else 0.0
-	player_sprite.flip_h = flip_flag > 0.5
+	player_sprite.position = Vector3(lunge_off.x, walk_bob + ghost_bob + boat_elev, lunge_off.y)
+	var is_p_flip: bool = sim.player_facing.x < -0.15
 	if sim.is_ghost:
 		if player_sprite.material_override != _player_ghost_mat:
 			player_sprite.material_override = _player_ghost_mat
-		_player_ghost_mat.set_shader_parameter("albedo_tex", ptex)
-		_player_ghost_mat.set_shader_parameter("flip_h", flip_flag)
+		_apply_kanim_clip(player_sprite, _player_ghost_mat, "ghost", "idle", 2.5, _anim_time, is_p_flip, Color(0.75, 0.92, 0.98))
 	else:
 		if player_sprite.material_override != _player_fx_mat:
 			player_sprite.material_override = _player_fx_mat
-		_player_fx_mat.set_shader_parameter("albedo_tex", ptex)
-		_player_fx_mat.set_shader_parameter("flip_h", flip_flag)
+		_apply_kanim_clip(player_sprite, _player_fx_mat, pkey, pstate, 2.6, _anim_time, is_p_flip, ccol)
 		_player_fx_mat.set_shader_parameter("hit_flash", 1.0 if sim.player_hit_flash > 0.0 else 0.0)
 		_player_fx_mat.set_shader_parameter("freeze_tint", 1.0 if sim.freeze_timer > 0.0 else (clamp((10.0 - sim.temperature) / 10.0, 0.0, 0.55) if sim.temperature < 10.0 else 0.0))
 		_player_fx_mat.set_shader_parameter("glow_strength", 0.55 if (sim.character_id == "willow" or sim.equip_hands == "torch") else 0.0)
 	if sim.player_hit_flash > 0.14:
 		_impact_pulse = max(_impact_pulse, 0.45)
 
-	# 2b. 협동 AI 동료(Wigfrid) 동기화
+	# 2b. 협동 AI 동료(Wigfrid) 다중 프레임 KAnim 동기화
 	ally_root.visible = sim.coop_ally_active
 	if sim.coop_ally_active:
 		ally_root.position = Vector3(sim.coop_ally_pos.x, 0.0, sim.coop_ally_pos.y)
-		ally_sprite.position.y = abs(sin(_anim_time * 9.5)) * 0.14
-		ally_sprite.flip_h = sim.player_pos.x < sim.coop_ally_pos.x
+		var ally_atk: bool = sim._coop_ally_cd > 0.55
+		var ally_st: String = "atk" if ally_atk else "run"
+		_apply_kanim_clip(ally_sprite, null, "wathgrithr", ally_st, 2.55, _anim_time + 0.35, sim.player_pos.x < sim.coop_ally_pos.x, Color(0.78, 0.28, 0.28))
 
 	# 2c. 보스 특수 패턴 바닥 텔레그래프 링 및 클릭 타겟 링 동기화
 	_sync_telegraphs()
@@ -607,10 +646,11 @@ func sync_visuals(dt: float) -> void:
 		for mi in range(boat_mast_nodes.size()):
 			boat_mast_nodes[mi].visible = mi < sim.boat_masts
 
-	# 4. 웬디 아비게일 영혼 동기화
+	# 4. 웬디 아비게일 영혼 다중 프레임 KAnim(ghost_abigail) 동기화
 	abigail_root.visible = (sim.character_id == "wendy" and not sim.is_ghost)
 	if abigail_root.visible:
-		abigail_root.position = Vector3(sim.abigail_pos.x, 0.35 + sin(_anim_time * 3.6) * 0.2, sim.abigail_pos.y)
+		abigail_root.position = Vector3(sim.abigail_pos.x, 0.25 + sin(_anim_time * 3.6) * 0.14, sim.abigail_pos.y)
+		_apply_kanim_clip(abigail_sprite, _abigail_ghost_mat, "abigail", "idle", 2.0, _anim_time, sim.player_pos.x < sim.abigail_pos.x, Color(0.96, 0.64, 0.88))
 
 	# 5. 모닥불/라이터 동적 광원 + 불꽃 플리커링
 	var best_fire_energy: float = 0.0
@@ -770,7 +810,7 @@ func _make_entity_bundle(tex: Texture2D, height_m: float, shadow_scale: float, w
 		hp_lbl.position = Vector3(0.0, height_m + 0.45, 0.0)
 		hp_lbl.visible = false
 		root.add_child(hp_lbl)
-	return {"root": root, "sprite": sp, "hp_label": hp_lbl, "fx_mat": fx_mat, "fx_port": fx_port}
+	return {"root": root, "sprite": sp, "hp_label": hp_lbl, "fx_mat": fx_mat, "fx_port": fx_port, "height_m": height_m, "fallback_col": Color(0.6, 0.6, 0.6)}
 
 
 func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_when_zero_hp: bool, is_creature: bool) -> void:
@@ -789,6 +829,8 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 		var sp: Sprite3D = bundle["sprite"]
 		var fx_mat: ShaderMaterial = bundle.get("fx_mat", null)
 		var fx_port: String = str(bundle.get("fx_port", ""))
+		var height_m: float = float(bundle.get("height_m", 2.2))
+		var kind_s: String = str(it.get("kind", ""))
 		var p: Vector2 = it["pos"]
 		root.position = Vector3(p.x, 0.0, p.y)
 		if hide_when_zero_hp:
@@ -796,33 +838,42 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 		else:
 			root.visible = true
 
-		if not is_creature and fx_mat != null and fx_port == "entity_anim_fx":
-			var kind_s: String = str(it.get("kind", ""))
+		if not is_creature:
 			if kind_s == "campfire":
-				fx_mat.set_shader_parameter("glow_strength", 1.35 if float(it.get("fuel", 0.0)) > 0.0 else 0.0)
-				fx_mat.set_shader_parameter("glow_color", Vector3(1.0, 0.56, 0.14))
-			elif kind_s == "lightflower":
-				fx_mat.set_shader_parameter("glow_strength", 1.1)
-				fx_mat.set_shader_parameter("glow_color", Vector3(0.95, 0.92, 0.42))
-			elif kind_s == "ancient_altar":
-				fx_mat.set_shader_parameter("glow_strength", 0.85)
-				fx_mat.set_shader_parameter("glow_color", Vector3(0.92, 0.72, 0.25))
+				var lit: bool = float(it.get("fuel", 0.0)) > 0.0
+				_apply_kanim_clip(sp, fx_mat, "campfire", "idle", height_m, _anim_time + float(uid) * 0.2, false, Color(1.0, 0.52, 0.15), -1 if lit else 0)
+				if fx_mat != null:
+					fx_mat.set_shader_parameter("glow_strength", 1.35 if lit else 0.0)
+					fx_mat.set_shader_parameter("glow_color", Vector3(1.0, 0.56, 0.14))
+			elif kind_s == "cookpot":
+				var cooking: bool = float(it.get("cook_timer", 0.0)) > 0.0
+				_apply_kanim_clip(sp, fx_mat, "cookpot", "idle", height_m, _anim_time, false, Color(0.28, 0.28, 0.32), -1 if cooking else 0)
+			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush"]:
+				_apply_kanim_clip(sp, fx_mat, kind_s, "idle", height_m, _anim_time + float(uid) * 0.63, false, Color(0.24, 0.50, 0.24))
+			elif fx_mat != null and fx_port == "entity_anim_fx":
+				if kind_s == "lightflower":
+					fx_mat.set_shader_parameter("glow_strength", 1.1)
+					fx_mat.set_shader_parameter("glow_color", Vector3(0.95, 0.92, 0.42))
+				elif kind_s == "ancient_altar":
+					fx_mat.set_shader_parameter("glow_strength", 0.85)
+					fx_mat.set_shader_parameter("glow_color", Vector3(0.92, 0.72, 0.25))
 
 		if is_creature:
 			var aggro: bool = bool(it.get("aggro", false))
-			var bob: float = abs(sin(_anim_time * 8.5 + float(uid))) * 0.14 if aggro else 0.0
-			sp.position.y = bob
+			var atk_p: float = max(0.5, float(it.get("attack_period", 2.0)))
+			var is_atk: bool = float(it.get("cd", 0.0)) > atk_p * 0.68
+			var c_state: String = "atk" if is_atk else ("run" if aggro else "idle")
 			var is_flip: bool = sim.player_pos.x < p.x
-			sp.flip_h = is_flip
+			_apply_kanim_clip(sp, fx_mat, kind_s, c_state, height_m, _anim_time + float(uid) * 0.41, is_flip, Color(0.5, 0.5, 0.5))
+			sp.position.y = 0.0
 			var hf: float = 1.0 if float(it.get("hit_flash", 0.0)) > 0.0 else 0.0
 			var shielded: bool = float(it.get("shield_timer", 0.0)) > 0.0
 			if fx_mat != null:
-				fx_mat.set_shader_parameter("flip_h", 1.0 if is_flip else 0.0)
 				fx_mat.set_shader_parameter("hit_flash", hf)
 				if fx_port == "entity_haunted_plasma":
 					fx_mat.set_shader_parameter("haunt_strength", 0.95 if shielded else 0.65)
 				elif fx_port == "entity_anim_fx":
-					fx_mat.set_shader_parameter("glow_strength", 1.25 if str(it.get("kind", "")) == "dragonfly" else 0.0)
+					fx_mat.set_shader_parameter("glow_strength", 1.25 if kind_s == "dragonfly" else 0.0)
 					fx_mat.set_shader_parameter("glow_color", Vector3(1.0, 0.42, 0.12))
 			else:
 				if hf > 0.5:

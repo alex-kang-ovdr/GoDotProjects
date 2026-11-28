@@ -37,6 +37,11 @@ func _run() -> void:
 	_check(DSTMedia.portraits.size() >= 6, "MEDIA_PORTRAITS", "portraits=%d" % DSTMedia.portraits.size())
 	_check(DSTMedia.icons.size() >= 50, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
 	_check(DSTMedia.kanim_sprites.size() >= 32, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
+	_check(DSTMedia.kanim_clips.size() >= 55, "MEDIA_KANIM_CLIPS_59", "clips=%d" % DSTMedia.kanim_clips.size())
+	var w_run_clip: Dictionary = DSTMedia.get_kanim_clip("wilson", "run")
+	var ab_clip: Dictionary = DSTMedia.get_kanim_clip("abigail", "idle")
+	var cf_clip: Dictionary = DSTMedia.get_kanim_clip("campfire", "idle")
+	_check(int(w_run_clip.get("frames", 0)) == 4 and int(ab_clip.get("frames", 0)) == 4 and int(cf_clip.get("frames", 0)) == 4, "KANIM_4FRAME_STRIPS_LOADED")
 	_check(DSTMedia.sfx_streams.size() >= 10, "MEDIA_SFX", "sfx=%d" % DSTMedia.sfx_streams.size())
 	_check(DSTMedia.shader_count == 70, "MEDIA_SHADERS", "shaders=%d" % DSTMedia.shader_count)
 
@@ -637,6 +642,17 @@ func _run() -> void:
 		main_ren.spawn_reveal_ring(Vector2.ZERO, Color(0.5, 0.9, 1.0, 0.9), 3.0, 0.4)
 		main_ren.sync_visuals(0.1)
 		_check(main_ren._vfx_particles.size() >= 6 and main_ren._vfx_rings.size() >= 1, "RENDERER_VFX_POOLS_ACTIVE")
+		# 6인 고유 스킬(R) 발동 검증
+		main_sim.select_character("willow")
+		main_sim.char_skill_cd = 0.0
+		main_sim.moisture = 40.0
+		var sk_w: Dictionary = main_sim.activate_character_skill()
+		_check(bool(sk_w.get("ok", false)) and main_sim.moisture <= 16.0, "CHAR_SKILL_WILLOW_FIRE_DRY")
+		main_sim.select_character("wolfgang")
+		main_sim.char_skill_cd = 0.0
+		main_sim.hunger = 80.0
+		var sk_wg: Dictionary = main_sim.activate_character_skill()
+		_check(bool(sk_wg.get("ok", false)) and _approx(main_sim.get_effective_damage_mult(), 2.0), "CHAR_SKILL_WOLFGANG_MIGHTY_2X")
 		inst.queue_free()
 
 	var summary: Dictionary = {"passed": passed, "failed": failed, "errors": errors}

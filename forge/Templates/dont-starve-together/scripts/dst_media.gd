@@ -13,6 +13,7 @@ static var terrain_images: Dictionary = {} # name -> Image (지면 합성용)
 static var portraits: Dictionary = {} # char_id -> ImageTexture
 static var icons: Dictionary = {} # item_id -> ImageTexture
 static var kanim_sprites: Dictionary = {} # key -> ImageTexture
+static var kanim_clips: Dictionary = {} # "entity__state" -> { tex, frames, fps, cell_w, cell_h }
 static var sfx_streams: Dictionary = {} # sfx_key -> AudioStreamWAV
 static var audio_summary: Dictionary = {}
 static var shader_count: int = 0
@@ -48,6 +49,25 @@ static func ensure_loaded() -> void:
 	var kanim_doc: Variant = _load_json("res://data/dst_kanim_sprites_extracted.txt")
 	if kanim_doc is Dictionary:
 		_decode_tex_dict(kanim_doc.get("sprites", {}), kanim_sprites, {})
+		var clips_v: Variant = kanim_doc.get("clips", {})
+		if clips_v is Dictionary:
+			for ck_v in clips_v.keys():
+				var ck: String = str(ck_v)
+				var cd: Variant = clips_v[ck]
+				if not (cd is Dictionary):
+					continue
+				var cb64: String = str(cd.get("png_b64", ""))
+				if cb64.is_empty():
+					continue
+				var cimg: Image = Image.new()
+				if cimg.load_png_from_buffer(Marshalls.base64_to_raw(cb64)) == OK:
+					kanim_clips[ck] = {
+						"tex": ImageTexture.create_from_image(cimg),
+						"frames": max(1, int(cd.get("frames", 4))),
+						"fps": max(1.0, float(cd.get("fps", 7.0))),
+						"cell_w": max(1, int(cd.get("cell_w", 96))),
+						"cell_h": max(1, int(cd.get("cell_h", 96))),
+					}
 
 	var aud_doc: Variant = _load_json("res://data/dst_audio_extracted.txt")
 	if aud_doc is Dictionary:
@@ -105,6 +125,17 @@ static func _decode_tex_dict(src: Variant, tex_out: Dictionary, img_out: Diction
 static func get_kanim_texture(key: String) -> Texture2D:
 	ensure_loaded()
 	return kanim_sprites.get(key, null)
+
+
+static func get_kanim_clip(entity: String, state: String = "idle") -> Dictionary:
+	ensure_loaded()
+	var k1: String = "%s__%s" % [entity, state]
+	if kanim_clips.has(k1):
+		return kanim_clips[k1]
+	var k2: String = "%s__idle" % entity
+	if kanim_clips.has(k2):
+		return kanim_clips[k2]
+	return {}
 
 
 static func get_icon_texture(key: String) -> Texture2D:

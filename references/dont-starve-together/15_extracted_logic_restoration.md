@@ -85,3 +85,16 @@
   7. `vfx_particle_add` (`spatial`, `blend_add`): `vfx_particle_add`/`vfx_particle`(모닥불 불티, 타격 스파크, 빙결 파편, 평면/그림자 위습)
   8. `vfx_particle_reveal` (`spatial`, `blend_add`): `vfx_particle_reveal`(수명 기반 방사형 충격파 리빌 링)
   9. `boss_telegraph_ring` (`spatial`): `splat`(보스 AoE 경고 진행도 스윕 링 + 완료 시 충격파·파티클·줌블러 연동)
+
+## 11. 원작 KAnim 다중 프레임 클립(59종) 추출·재생 및 6인 고유 스킬(`R`) 복원
+- **다중 프레임 KAnim 클립 추출기**: `forge/Templates/dont-starve-together/tools/extract_dst_kanim_clips.py` → `data/dst_kanim_sprites_extracted.txt`
+  - 원작 `BILD v6 + ANIM v4` 아핀 행렬 조립에 클립 통합 바운딩박스 하단 고정(`oy = (out_size - pad) - max_y * scale`)을 적용해 **발 떨림 0**의 4프레임 가로 스프라이트시트 **59종** 추출 (정적 폴백 33종 포함 총 `977 KB`):
+    - 플레이어블 6인(`wilson`, `willow`, `wolfgang`, `wendy`, `wathgrithr`, `wx78`): `idle_loop` / `run_loop` / `atk` 각 4프레임
+    - 아비게일(`ghost_abigail_build` + `ghost_abigail` 붉은 꽃 원작 외형 4프레임) & 플레이어 유령(`ghost`)
+    - 모닥불(`campfire.zip` 장작 받침 + `campfire_fire.zip` `level3` 4프레임 타오르는 불꽃 합성) & 요리 냄비(`cooking_loop`)
+    - 지면 식생 흔들림(`evergreen`, `sapling`, `grass_tuft`, `berrybush`)
+    - 11종 몬스터 및 거인/최종 보스(`spider`, `hound`, `crawlinghorror`, `terrorbeak`, `deerclops`, `mutated_deerclops`, `bearger`, `dragonfly`, `moose`, `fuelweaver`, `celestial_champion`): `idle` / `run`(`walk_loop`) / `atk` 각 4프레임
+- **셰이더 & 렌더러 연동**: 4종 엔티티 셰이더(`entity_ghost_bloom`, `entity_haunted_plasma`, `entity_holo_planar`, `entity_anim_fx`)에 `hframes`/`frame_idx` 셀 UV 슬라이싱을 추가하고, `DSTRenderer._apply_kanim_clip()`에서 이동·추격·공격·연료 상태에 따라 클립과 프레임을 실시간 전환
+- **6인 캐릭터 고유 능력 (`[R]` / `고유스킬(R)`) 및 HUD 개선**:
+  - 윌슨(연금술 변환), 윌로우(베르니 광역 화염 방출·건조·체온 회복), 볼프강(15초 `MIGHTY 2.0×` 포효), 웬디(망자의 비약 회복·아비게일 광역 영혼 폭발), 위그프리드(전사의 투쟁가 회복·공격 버프), WX-78(과충전 광역 낙뢰·가속) 구현 및 전용 3D VFX 링/파티클 연동
+  - 좌상단 플랫폼 오버레이와 겹치지 않도록 제작 사이드바 위치 조정(`y = 52`)

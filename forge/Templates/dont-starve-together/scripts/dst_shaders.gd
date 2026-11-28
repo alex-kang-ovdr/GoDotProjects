@@ -447,6 +447,8 @@ uniform sampler2D albedo_tex : source_color, filter_linear;
 uniform vec4 tint_color = vec4(0.82, 0.94, 1.0, 0.88);
 uniform float flip_h = 0.0;
 uniform float bloom_strength = 0.4;
+uniform float hframes = 1.0;
+uniform float frame_idx = 0.0;
 
 void vertex() {
 	float y_wave_offset = sin(MODEL_MATRIX[3].x + MODEL_MATRIX[3].z + TIME * 3.0) * 0.09;
@@ -454,7 +456,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv = vec2(mix(UV.x, 1.0 - UV.x, flip_h), UV.y);
+	float u_cell = clamp(UV.x * max(1.0, hframes), 0.002, 0.998);
+	float u_flipped = mix(u_cell, 1.0 - u_cell, flip_h);
+	vec2 uv = vec2((floor(frame_idx) + u_flipped) / max(1.0, hframes), UV.y);
 	vec4 tex = texture(albedo_tex, uv);
 	if (tex.a < 0.08) {
 		discard;
@@ -481,6 +485,8 @@ uniform float haunt_strength : hint_range(0.0, 1.0) = 0.62;
 uniform float haunt_seed = 0.7;
 uniform float flip_h = 0.0;
 uniform float hit_flash = 0.0;
+uniform float hframes = 1.0;
+uniform float frame_idx = 0.0;
 
 void vertex() {
 	float y_wave_offset = sin(TIME * 4.2 + haunt_seed * 6.0) * 0.05;
@@ -488,7 +494,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv = vec2(mix(UV.x, 1.0 - UV.x, flip_h), UV.y);
+	float u_cell = clamp(UV.x * max(1.0, hframes), 0.002, 0.998);
+	float u_flipped = mix(u_cell, 1.0 - u_cell, flip_h);
+	vec2 uv = vec2((floor(frame_idx) + u_flipped) / max(1.0, hframes), UV.y);
 	vec4 tex = texture(albedo_tex, uv);
 	if (tex.a < 0.08) {
 		discard;
@@ -528,6 +536,8 @@ uniform vec4 tint_color = vec4(0.88, 0.98, 1.0, 0.96);
 uniform float holo_lerp : hint_range(0.0, 1.0) = 0.62;
 uniform float flip_h = 0.0;
 uniform float hit_flash = 0.0;
+uniform float hframes = 1.0;
+uniform float frame_idx = 0.0;
 
 float film_skip_rand(float t) {
 	float steps = 12.0;
@@ -545,7 +555,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv = vec2(mix(UV.x, 1.0 - UV.x, flip_h), UV.y);
+	float u_cell = clamp(UV.x * max(1.0, hframes), 0.002, 0.998);
+	float u_flipped = mix(u_cell, 1.0 - u_cell, flip_h);
+	vec2 uv = vec2((floor(frame_idx) + u_flipped) / max(1.0, hframes), UV.y);
 	vec4 tex = texture(albedo_tex, uv);
 	if (tex.a < 0.08) {
 		discard;
@@ -581,6 +593,8 @@ uniform float glow_strength : hint_range(0.0, 2.0) = 0.0;
 uniform float flip_h = 0.0;
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 uniform float freeze_tint : hint_range(0.0, 1.0) = 0.0;
+uniform float hframes = 1.0;
+uniform float frame_idx = 0.0;
 
 void vertex() {
 	float y_wave_offset = 0.0;
@@ -588,7 +602,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv = vec2(mix(UV.x, 1.0 - UV.x, flip_h), UV.y);
+	float u_cell = clamp(UV.x * max(1.0, hframes), 0.002, 0.998);
+	float u_flipped = mix(u_cell, 1.0 - u_cell, flip_h);
+	vec2 uv = vec2((floor(frame_idx) + u_flipped) / max(1.0, hframes), UV.y);
 	vec4 tex = texture(albedo_tex, uv);
 	if (tex.a < 0.10) {
 		discard;

@@ -125,6 +125,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_hud_action("toggle_minimap", "")
 		elif k == KEY_G:
 			_on_hud_action("transmute", "")
+		elif k == KEY_R:
+			_on_hud_action("char_skill", "")
 		elif k == KEY_1:
 			if sim.eat_food("berries"): _play_sfx("eat")
 			hud.refresh()
@@ -218,6 +220,22 @@ func _on_hud_action(action: String, arg: String) -> void:
 		"transmute":
 			if sim.transmute_rocks_to_gold():
 				_play_sfx("magic")
+		"char_skill":
+			var sr: Dictionary = sim.activate_character_skill()
+			if bool(sr.get("ok", false)):
+				var sk_kind: String = str(sr.get("kind", "alchemy"))
+				var rcol: Color = Color(1.0, 0.85, 0.30, 0.9)
+				var bkind: String = "spark"
+				match sk_kind:
+					"fire": rcol = Color(1.0, 0.45, 0.14, 0.92); bkind = "hit"
+					"lunar": rcol = Color(0.96, 0.68, 0.95, 0.92); bkind = "lunar"
+					"shock": rcol = Color(0.52, 0.95, 1.0, 0.94); bkind = "frost"
+					"song": rcol = Color(1.0, 0.62, 0.32, 0.90); bkind = "hit"
+					"mighty": rcol = Color(1.0, 0.78, 0.25, 0.92); bkind = "hit"
+				renderer.spawn_vfx_burst(sim.player_pos, bkind, 12)
+				renderer.spawn_reveal_ring(sim.player_pos, rcol, 4.0, 0.52)
+				hud.trigger_zoomblur(0.48)
+				_play_sfx("fire" if sk_kind == "fire" else "magic")
 		"toggle_speed":
 			sim.time_scale = 8.0 if sim.time_scale < 2.0 else 1.0
 			sim.push_log("시간 배속: %.0f×" % sim.time_scale)

@@ -66,6 +66,8 @@ var on_boat: bool = false
 var abigail_pos: Vector2 = Vector2(2.0, 2.0)
 var _abigail_pulse_timer: float = 0.0
 var _wx_shock_timer: float = 0.0
+var char_skill_cd: float = 0.0
+var char_buff_timer: float = 0.0
 
 # 인사이트 스킬트리 (M5)
 var insight_points: int = 3
@@ -357,10 +359,101 @@ func get_effective_damage_mult() -> float:
 	var base_mult: float = float(db.data["characters"][character_id]["damage_mult"])
 	if character_id == "wolfgang":
 		var f: String = get_wolfgang_form()
-		base_mult = 2.0 if f == "MIGHTY" else (0.75 if f == "WIMPY" else 1.0)
+		base_mult = 2.0 if (f == "MIGHTY" or char_buff_timer > 0.0) else (0.75 if f == "WIMPY" else 1.0)
+	elif character_id == "wathgrithr" and char_buff_timer > 0.0:
+		base_mult *= 1.25
 	if unlocked_skills.has("combat_mastery"):
 		base_mult *= 1.20
 	return base_mult
+
+
+func activate_character_skill() -> Dictionary:
+	if is_ghost:
+		push_log("유령 상태에서는 고유 능력을 사용할 수 없습니다.")
+		return {"ok": false, "kind": "ghost"}
+	if char_skill_cd > 0.0:
+		push_log("고유 능력 재사용 대기 중 (%.1f초)" % char_skill_cd)
+		return {"ok": false, "kind": "cooldown"}
+
+	char_skill_cd = 6.0
+	match character_id:
+		"wilson":
+			if int(inventory.get("rocks", 0)) >= 3:
+				consume_item("rocks", 3)
+				add_item("goldnugget", 1)
+				delta_sanity(8.0)
+				push_log("윌슨 연금술 발동: 돌 ×3 → 금괴 ×1 변환!")
+			else:
+				add_item("twigs", 2)
+				add_item("flint", 1)
+				delta_sanity(6.0)
+				push_log("윌슨 과학 통찰 발동: 잔가지 ×2 · 부싯돌 ×1 합성!")
+			push_floating(player_pos, "연금술 변환!", Color(1.0, 0.88, 0.32))
+			return {"ok": true, "kind": "alchemy"}
+		"willow":
+			temperature = clamp(temperature + 16.0, 10.0, 62.0)
+			moisture = max(0.0, moisture - 25.0)
+			if moisture <= 15.0:
+				is_wet = false
+			var hits: int = 0
+			for ci in range(creatures.size() - 1, -1, -1):
+				var cr: Dictionary = creatures[ci]
+				if player_pos.distance_to(cr["pos"]) <= 6.8:
+					cr["hp"] = float(cr["hp"]) - 65.0
+					cr["hit_flash"] = 0.25
+					hits += 1
+					push_floating(cr["pos"], "🔥 화염 -65", Color(1.0, 0.45, 0.16))
+					if float(cr["hp"]) <= 0.0:
+						_handle_creature_death(ci)
+			push_log("윌로우 화염 방출! (체온 회복 · 건조 · 적 %d체 소각)" % hits)
+			push_floating(player_pos, "🔥 베르니 화염!", Color(1.0, 0.52, 0.18))
+			return {"ok": true, "kind": "fire", "hits": hits}
+		"wolfgang":
+			char_buff_timer = 15.0
+			delta_sanity(10.0)
+			push_log("볼프강 거인 근육 포효! 15초간 MIGHTY(공격력 2.0×) 강제 각성!")
+			push_floating(player_pos, "💪 MIGHTY 2.0×!", Color(1.0, 0.78, 0.28))
+			return {"ok": true, "kind": "mighty"}
+		"wendy":
+			var el: Dictionary = db.logic.eval_ghostly_elixir("ghostlyelixir_attack", 15.0) if (db != null and db.logic != null and db.logic.loaded) else {"duration": 15.0}
+			char_buff_timer = float(el.get("duration", 15.0))
+			apply_health_delta(20.0, "elixir")
+			var ahits: int = 0
+			for ci in range(creatures.size() - 1, -1, -1):
+				var cr: Dictionary = creatures[ci]
+				if abigail_pos.distance_to(cr["pos"]) <= 7.2 or player_pos.distance_to(cr["pos"]) <= 6.5:
+					cr["hp"] = float(cr["hp"]) - 55.0
+					cr["hit_flash"] = 0.25
+					ahits += 1
+					push_floating(cr["pos"], "영혼 폭발 -55⚡", Color(0.96, 0.68, 0.94))
+					if float(cr["hp"]) <= 0.0:
+						_handle_creature_death(ci)
+			push_log("웬디 망자의 비약 발동! (HP +20 · 아비게일 영혼 폭발 %d체)" % ahits)
+			push_floating(player_pos, "👻 망자의 비약!", Color(0.95, 0.72, 0.96))
+			return {"ok": true, "kind": "lunar", "hits": ahits}
+		"wathgrithr":
+			char_buff_timer = 15.0
+			apply_health_delta(20.0, "battlesong")
+			delta_sanity(15.0)
+			push_log("위그프리드 전사의 투쟁가 발동! (HP +20 · SA +15 · 15초 공격력 +25%)")
+			push_floating(player_pos, "🎵 전사의 투쟁가!", Color(1.0, 0.62, 0.36))
+			return {"ok": true, "kind": "song"}
+		"wx78":
+			char_buff_timer = 15.0
+			var zhits: int = 0
+			for ci in range(creatures.size() - 1, -1, -1):
+				var cr: Dictionary = creatures[ci]
+				if player_pos.distance_to(cr["pos"]) <= 7.0:
+					cr["hp"] = float(cr["hp"]) - 60.0
+					cr["hit_flash"] = 0.25
+					zhits += 1
+					push_floating(cr["pos"], "⚡ 과충전 -60", Color(0.52, 0.94, 1.0))
+					if float(cr["hp"]) <= 0.0:
+						_handle_creature_death(ci)
+			push_log("WX-78 과충전 낙뢰 회로 가동! (15초 가속 · 전격 %d체 타격)" % zhits)
+			push_floating(player_pos, "⚡ 시스템 과충전!", Color(0.55, 0.96, 1.0))
+			return {"ok": true, "kind": "shock", "hits": zhits}
+	return {"ok": false, "kind": "none"}
 
 
 func get_boat_speed() -> float:
@@ -529,6 +622,8 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	attack_anim_timer = max(0.0, attack_anim_timer - dt)
 	player_hit_flash = max(0.0, player_hit_flash - dt)
 	freeze_timer = max(0.0, freeze_timer - sim_dt)
+	char_skill_cd = max(0.0, char_skill_cd - sim_dt)
+	char_buff_timer = max(0.0, char_buff_timer - sim_dt)
 
 	# 1. 시계 / 달 / 계절 / 동굴 악몽 주기 진행
 	var total_day: float = float(db.data["clock"]["total_day_time"])
@@ -545,7 +640,7 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		move_speed = get_boat_speed()
 	else:
 		if character_id == "wx78":
-			move_speed *= 1.15
+			move_speed *= (1.32 if char_buff_timer > 0.0 else 1.15)
 		if not equip_body.is_empty():
 			var adef: Dictionary = db.data["armors"].get(str(equip_body.get("id", "")), {})
 			move_speed *= float(adef.get("speed_mult", 1.0))

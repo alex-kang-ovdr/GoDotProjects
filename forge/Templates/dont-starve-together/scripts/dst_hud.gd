@@ -273,10 +273,10 @@ func _build_ui() -> void:
 	boss_bar.add_theme_stylebox_override("fill", bb_fill)
 	bbox.add_child(boss_bar)
 
-	# 1. 좌측 제작 사이드바 (원작 아이콘)
+	# 1. 좌측 제작 사이드바 (상단 PlayHub 오버레이 영역 회피 y=52)
 	var left_panel: PanelContainer = PanelContainer.new()
-	left_panel.position = Vector2(12, 12)
-	left_panel.custom_minimum_size = Vector2(236, 560)
+	left_panel.position = Vector2(12, 52)
+	left_panel.custom_minimum_size = Vector2(236, 524)
 	add_child(left_panel)
 
 	var left_scroll: ScrollContainer = ScrollContainer.new()
@@ -379,7 +379,7 @@ func _build_ui() -> void:
 	tbox.add_child(row3)
 	_add_small_btn(row3, "4계절 보스", "spawn_seasonal_boss")
 	_add_small_btn(row3, "최종 보스", "spawn_endgame_boss")
-	_add_small_btn(row3, "연금술(G)", "transmute")
+	_add_small_btn(row3, "고유스킬(R)", "char_skill")
 
 	var row4: HBoxContainer = HBoxContainer.new()
 	tbox.add_child(row4)
@@ -419,7 +419,7 @@ func _build_ui() -> void:
 
 	var hint_lbl: Label = Label.new()
 	hint_lbl.add_theme_font_size_override("font_size", 11)
-	hint_lbl.text = "좌클릭 이동/채집/공격 · WASD · Space 채집 · F 공격 · V 요리 · C 동굴 · B 보트 · K 스킬 · P 동료 · F5/F9 저장·로드"
+	hint_lbl.text = "좌클릭 이동/채집/공격 · WASD · Space 채집 · F 공격 · R 고유스킬 · V 요리 · C 동굴 · B 보트 · K 스킬 · P 동료"
 	bot_v.add_child(hint_lbl)
 
 	# 5. 중앙 인사이트 스킬트리 팝업 패널 (K키 토글)
