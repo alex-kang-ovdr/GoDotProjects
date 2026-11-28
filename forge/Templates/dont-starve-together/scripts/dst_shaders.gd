@@ -32,7 +32,9 @@ const _Y_BILLBOARD_VERT := """
 	vec3 cam_right = vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z);
 	float cr_len = length(cam_right);
 	cam_right = cr_len > 0.0001 ? cam_right / cr_len : vec3(1.0, 0.0, 0.0);
-	vec3 cam_up = vec3(0.0, 1.0, 0.0);
+	// 탑뷰 전환 시(INV_VIEW_MATRIX[2].y 가 높을수록) 빌보드 업벡터를 카메라 업쪽으로 부드럽게 기울여 시인성 확보
+	float cam_pitch_factor = clamp((abs(INV_VIEW_MATRIX[2].y) - 0.65) / 0.32, 0.0, 0.85);
+	vec3 cam_up = normalize(mix(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[1].xyz, cam_pitch_factor));
 	vec3 cam_fwd = normalize(cross(cam_right, cam_up));
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	mat4 bb = mat4(

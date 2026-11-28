@@ -653,6 +653,23 @@ func _run() -> void:
 		main_sim.hunger = 80.0
 		var sk_wg: Dictionary = main_sim.activate_character_skill()
 		_check(bool(sk_wg.get("ok", false)) and _approx(main_sim.get_effective_damage_mult(), 2.0), "CHAR_SKILL_WOLFGANG_MIGHTY_2X")
+		# 주인공 시점 Orbit 카메라(쿼터뷰<->탑뷰 피치, 360도 오빗 드래그, 줌 인/아웃) 검증
+		var main_cam: DSTCamera = inst.get("cam")
+		main_cam.set_view_preset("quarter")
+		_check(_approx(main_cam.pitch_target, 38.0), "CAM_QUARTER_VIEW_38")
+		main_cam.cycle_view_preset()
+		_check(_approx(main_cam.pitch_target, 60.0), "CAM_CYCLE_MID_60")
+		main_cam.cycle_view_preset()
+		_check(_approx(main_cam.pitch_target, 84.0) and main_cam.get_view_mode_name() == "탑뷰", "CAM_CYCLE_TOP_84")
+		main_cam.orbit_drag(Vector2(100.0, -40.0))
+		_check(main_cam.heading_target > 70.0 and main_cam.pitch_target < 80.0 and main_cam.pitch_target >= main_cam.min_pitch, "CAM_ORBIT_DRAG_YAW_PITCH")
+		var prev_dist: float = main_cam.distance_target
+		main_cam.zoom_in()
+		_check(main_cam.distance_target < prev_dist, "CAM_ZOOM_IN")
+		main_cam.zoom_out()
+		main_cam.zoom_out()
+		_check(main_cam.distance_target > prev_dist and main_cam.distance_target <= main_cam.max_dist, "CAM_ZOOM_OUT")
+		main_cam.update_camera(1.0, main_sim.player_pos)
 		inst.queue_free()
 
 	var summary: Dictionary = {"passed": passed, "failed": failed, "errors": errors}

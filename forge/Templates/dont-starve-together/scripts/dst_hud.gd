@@ -10,6 +10,7 @@ extends CanvasLayer
 ## - 팝업: 인사이트 스킬트리 패널 (K키 토글)
 
 var sim: DSTWorldSim
+var cam: DSTCamera
 var action_callback: Callable
 
 var postprocess_rect: ColorRect
@@ -384,8 +385,15 @@ func _build_ui() -> void:
 	var row4: HBoxContainer = HBoxContainer.new()
 	tbox.add_child(row4)
 	_add_small_btn(row4, "협동동료(P)", "toggle_ally")
-	_add_small_btn(row4, "저장(F5)", "save_world")
-	_add_small_btn(row4, "로드(F9)", "load_world")
+	_add_small_btn(row4, "시점(Tab)", "cycle_view")
+	_add_small_btn(row4, "줌+", "zoom_in")
+	_add_small_btn(row4, "줌-", "zoom_out")
+
+	var row5: HBoxContainer = HBoxContainer.new()
+	tbox.add_child(row5)
+	_add_small_btn(row5, "저장(F5)", "save_world")
+	_add_small_btn(row5, "로드(F9)", "load_world")
+	_add_small_btn(row5, "연금술(G)", "transmute")
 
 	log_label = Label.new()
 	log_label.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -419,7 +427,7 @@ func _build_ui() -> void:
 
 	var hint_lbl: Label = Label.new()
 	hint_lbl.add_theme_font_size_override("font_size", 11)
-	hint_lbl.text = "좌클릭 이동/채집/공격 · WASD · Space 채집 · F 공격 · R 고유스킬 · V 요리 · C 동굴 · B 보트 · K 스킬 · P 동료"
+	hint_lbl.text = "우드래그/Q·E 오빗 · Z/X·Tab 쿼터↔탑뷰 · 휠/± 줌 · WASD · Space 채집 · F 공격 · R 고유스킬"
 	bot_v.add_child(hint_lbl)
 
 	# 5. 중앙 인사이트 스킬트리 팝업 패널 (K키 토글)
@@ -660,10 +668,11 @@ func refresh() -> void:
 	var ghost_txt: String = (" [유령! 리셋 %.0fs · Space 부활]" % sim.world_reset_countdown) if sim.is_ghost else ""
 	var boat_txt: String = (" · 항해중(돛%d)" % sim.boat_masts) if sim.on_boat else ""
 	var shard_txt: String = (" [동굴·악몽:%s]" % sim.nightmare_phase.to_upper()) if sim.shard == "caves" else ""
+	var cam_txt: String = (" · 시점:%s %.0f° 줌%.0fm" % [cam.get_view_mode_name(), cam.pitch_deg, cam.distance]) if cam != null else ""
 	stats_label.text = (
 		"Day %d (%s %d일) · %s · 달:%s · %.0f×%s\n" % [sim.day, sim.get_season_name().to_upper(), sim.day_in_season, sim.phase.to_upper(), sim.moon_phase, sim.time_scale, shard_txt]
 		+ "%s%s (%s)%s%s\n" % [str(cdef["name"]), wform, sim.get_biome_at(sim.player_pos), boat_txt, ghost_txt]
-		+ "특성: %s\n" % str(cdef.get("trait", ""))
+		+ "특성: %s%s\n" % [str(cdef.get("trait", "")), cam_txt]
 		+ "체온 %.1f°C(세계 %.1f°C) · 습기 %.0f%s · %s · 인사이트 %dpt" % [sim.temperature, sim.world_temperature, sim.moisture, " [젖음]" if sim.is_wet else "", sstate_txt, sim.insight_points]
 	)
 

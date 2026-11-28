@@ -814,6 +814,12 @@ func _make_entity_bundle(tex: Texture2D, height_m: float, shadow_scale: float, w
 
 
 func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_when_zero_hp: bool, is_creature: bool) -> void:
+	var cam_node: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
+	var use_top_bb: bool = (cam_node is DSTCamera) and (cam_node as DSTCamera).pitch_deg >= 62.0
+	var bb_mode: BaseMaterial3D.BillboardMode = BaseMaterial3D.BILLBOARD_ENABLED if use_top_bb else BaseMaterial3D.BILLBOARD_FIXED_Y
+	if ally_sprite != null:
+		ally_sprite.billboard = bb_mode
+
 	var seen: Dictionary = {}
 	for it in items:
 		var uid: int = int(it["id"])
@@ -827,6 +833,7 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 			cache[uid] = bundle
 		var root: Node3D = bundle["root"]
 		var sp: Sprite3D = bundle["sprite"]
+		sp.billboard = bb_mode
 		var fx_mat: ShaderMaterial = bundle.get("fx_mat", null)
 		var fx_port: String = str(bundle.get("fx_port", ""))
 		var height_m: float = float(bundle.get("height_m", 2.2))
@@ -902,6 +909,12 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 
 
 func _sync_telegraphs() -> void:
+	var cam_node: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
+	var use_top_bb: bool = (cam_node is DSTCamera) and (cam_node as DSTCamera).pitch_deg >= 62.0
+	var bb_mode: BaseMaterial3D.BillboardMode = BaseMaterial3D.BILLBOARD_ENABLED if use_top_bb else BaseMaterial3D.BILLBOARD_FIXED_Y
+	if ally_sprite != null:
+		ally_sprite.billboard = bb_mode
+
 	var seen: Dictionary = {}
 	for tg in sim.boss_telegraphs:
 		var uid: int = int(tg["id"])

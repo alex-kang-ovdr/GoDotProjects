@@ -12,6 +12,7 @@ var sfx_player: AudioStreamPlayer
 
 var _sim_accum: float = 0.0
 var _hud_accum: float = 0.0
+var _orbit_dragging: bool = false
 var _char_keys: Array = ["wilson", "willow", "wolfgang", "wendy", "wathgrithr", "wx78"]
 var _boss_keys: Array = ["deerclops", "bearger", "moose", "dragonfly"]
 var _endgame_boss_keys: Array = ["celestial_champion", "fuelweaver", "mutated_deerclops"]
@@ -41,6 +42,7 @@ func _ready() -> void:
 
 	hud = DSTHud.new()
 	add_child(hud)
+	hud.cam = cam
 	hud.setup(sim, Callable(self, "_on_hud_action"))
 	cam.update_camera(1.0, sim.player_pos)
 
@@ -127,6 +129,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_hud_action("transmute", "")
 		elif k == KEY_R:
 			_on_hud_action("char_skill", "")
+		elif k == KEY_TAB:
+			_on_hud_action("cycle_view", "")
+		elif k == KEY_Z or k == KEY_PAGEUP:
+			cam.adjust_pitch(8.0)
+			hud.refresh()
+		elif k == KEY_X or k == KEY_PAGEDOWN:
+			cam.adjust_pitch(-8.0)
+			hud.refresh()
+		elif k == KEY_EQUAL or k == KEY_KP_ADD:
+			cam.zoom_in()
+			hud.refresh()
+		elif k == KEY_MINUS or k == KEY_KP_SUBTRACT:
+			cam.zoom_out()
+			hud.refresh()
 		elif k == KEY_1:
 			if sim.eat_food("berries"): _play_sfx("eat")
 			hud.refresh()
@@ -145,15 +161,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_hud_action("save_world", "")
 		elif k == KEY_F9:
 			_on_hud_action("load_world", "")
-	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			var hit: Dictionary = cam.screen_to_ground_xz(event.position)
-			if bool(hit.get("ok", false)):
-				sim.set_click_target(hit["pos"])
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			cam.zoom_in()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			cam.zoom_out()
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT or event.button_index == MOUSE_BUTTON_MIDDLE:
+			_orbit_dragging = event.pressed
+		elif event.pressed:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				var hit: Dictionary = cam.screen_to_ground_xz(event.position)
+				if bool(hit.get("ok", false)):
+					sim.set_click_target(hit["pos"])
+			elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				cam.zoom_in()
+				hud.refresh()
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				cam.zoom_out()
+				hud.refresh()
+	elif event is InputEventMouseMotion and _orbit_dragging:
+		cam.orbit_drag(event.relative)
 
 
 func _on_hud_action(action: String, arg: String) -> void:
@@ -270,4 +293,12 @@ func _on_hud_action(action: String, arg: String) -> void:
 			sim.player_pos = Vector2.ZERO
 			sim.push_log("본토 거점으로 복귀했습니다.")
 			_play_sfx("ui_click")
+		"cycle_view":
+			var vm: String = cam.cycle_view_preset()
+			sim.push_log("카메라 시점 전환: %s (피치 %.0f°)" % [cam.get_view_mode_name(), cam.pitch_target])
+			_play_sfx("ui_click")
+		"zoom_in":
+			cam.zoom_in()
+		"zoom_out":
+			cam.zoom_out()
 	hud.refresh()
