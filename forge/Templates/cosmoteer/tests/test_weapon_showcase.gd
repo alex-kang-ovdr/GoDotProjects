@@ -170,6 +170,24 @@ func test() -> void:
 	_check(CombatSystems.get_weapon_override(CombatSystems.LASER_SMALL).is_empty(), "reset_current_params clears weapon override")
 	_check(is_equal_approx(float(ws.sliders["damage"].value), orig_damage), "reset_current_params restores original default damage slider")
 
+	# 6. Wave 10 - Meltdown Overclock live toggle in Weapon Showcase
+	_check(ws.overclock_button != null and ws.overclock_button.text == "오버클럭 끔", "Weapon Showcase exposes Meltdown Overclock toggle button")
+	_select_demo_kind(ws, "laser")
+	ws.arena.reset_demo()
+	_step_ui(ws, 90)
+	var base_laser_shots: int = ws.arena.shots_fired
+	ws.overclock_button.pressed.emit()
+	_check(ws.arena.overclock_enabled and ws.overclock_button.text == "오버클럭 켬", "clicking overclock_button enables Meltdown Overclock mode")
+	ws.arena.reset_demo()
+	_step_ui(ws, 90)
+	_check(ws.arena.shots_fired >= base_laser_shots + 2 and ws.arena.weapon_heat > 0.0, "Small Laser Overclock boosts fire rate by 2.25x and generates thermal heat (%d vs %d)" % [ws.arena.shots_fired, base_laser_shots])
+	_select_demo_kind(ws, "cannon_large")
+	ws.arena.reset_demo()
+	_step_ui(ws, 90)
+	_check(ws.arena.hits_landed >= 1, "Large Cannon Overclock fires and detonates 20-pellet shrapnel cone")
+	ws.overclock_button.pressed.emit()
+	_check(not ws.arena.overclock_enabled and ws.overclock_button.text == "오버클럭 끔", "clicking overclock_button again restores standard firing mode")
+
 	CombatSystems.clear_weapon_override()
 	print("Weapon showcase checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

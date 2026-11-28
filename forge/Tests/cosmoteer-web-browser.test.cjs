@@ -135,6 +135,15 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
     assert.ok(weaponsPng.length > 15000, `weapons screenshot unexpectedly small (${weaponsPng.length} bytes)`);
     assert.ok(!shipyardPng.equals(weaponsPng), 'Opening Weapon Showcase tab should visibly update the Web Godot canvas');
 
+    // Select Large Cannon (7th row, y ~46%) and toggle Wave 10 Meltdown Overclock (KeyO -> "오버클럭 켬") for 20-shrapnel cone demo.
+    await canvas.click({ position: { x: bounds.width * 0.14, y: bounds.height * 0.46 } });
+    await canvas.focus();
+    await page.keyboard.press('KeyO');
+    await wait(1500);
+    const weaponsOcPng = await canvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-weapons-overclock.png') });
+    assert.ok(weaponsOcPng.length > 15000, `weapons overclock screenshot unexpectedly small (${weaponsOcPng.length} bytes)`);
+    assert.ok(!weaponsPng.equals(weaponsOcPng), 'Enabling Meltdown Overclock on Large Cannon should visibly update the demo arena');
+
     // Return to "조선소 · 전투" tab (x ~68.5%, y ~5.1%) and click "전투 출격 →" button (x ~93%, y ~14.5%).
     await canvas.click({ position: { x: bounds.width * 0.685, y: bounds.height * 0.051 } });
     await wait(500);

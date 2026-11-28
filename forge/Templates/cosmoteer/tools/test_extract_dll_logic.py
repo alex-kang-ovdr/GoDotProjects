@@ -16,7 +16,7 @@ class DllLogicExtractionTests(unittest.TestCase):
 
         trace = json.loads(LOGIC_TRACE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(trace["assembly"], "Cosmoteer")
-        self.assertGreaterEqual(len(trace["methods"]), 150)
+        self.assertGreaterEqual(len(trace["methods"]), 168)
         method_keys = {(m["type"], m["name"]) for m in trace["methods"]}
         for required in [
             ("Cosmoteer.Ships.Parts.Weapons.BulletEmitter", "Emit"),
@@ -65,6 +65,13 @@ class DllLogicExtractionTests(unittest.TestCase):
             ("Cosmoteer.Ships.Parts.Defenses.ArcShield", "CheckBlocked"),
             ("Cosmoteer.Ships.Resources.ResourceManager", "SearchForSources"),
             ("Cosmoteer.Ships.Formations.LineFormation", "MakeFormationInput"),
+            ("Cosmoteer.Simulation.HitEffects.AreaCrewStunEffectRules", "StunCrewInside"),
+            ("Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules", "DamageShields"),
+            ("Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules", "AffectCellsPooled"),
+            ("Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules", "DoEffect"),
+            ("Cosmoteer.Ships.Crew.Jobs.ConstructPartJob", "GetOrCreatePart"),
+            ("Cosmoteer.Bullets.Hits.DamagePoolBulletSplitRules", "DoEffect"),
+            ("Cosmoteer.Bullets.Death.BaseBulletDeath", "Die"),
         ]:
             self.assertIn(required, method_keys, f"missing traced DLL method: {required}")
 
@@ -113,6 +120,22 @@ class DllLogicExtractionTests(unittest.TestCase):
         self.assertEqual(mech["thermal_missile_heat"]["max_tile_cost"], 3)
         self.assertEqual(mech["flak_airburst"]["blast_radius"], 4.0)
         self.assertEqual(mech["flak_airburst"]["anti_bullet_damage"], 3000.0)
+        self.assertEqual(mech["version"], 10)
+        self.assertAlmostEqual(mech["weapon_overclock"]["laser_small"]["fire_rate_factor"], 2.25, places=4)
+        self.assertAlmostEqual(mech["weapon_overclock"]["laser_large"]["damage_factor"], 1.50, places=4)
+        self.assertEqual(mech["weapon_overclock"]["laser_large"]["aoe_radius"], 2.0)
+        self.assertEqual(mech["weapon_overclock"]["cannon_med"]["burst_count"], 3)
+        self.assertEqual(mech["weapon_overclock"]["cannon_large"]["shrapnel_count"], 20)
+        self.assertEqual(mech["weapon_overclock"]["cannon_large"]["shrapnel_penetration"], 20.0)
+        self.assertEqual(mech["weapon_overclock"]["cannon_deck"]["damage_pool"], 10200.0)
+        self.assertEqual(mech["weapon_overclock"]["cannon_deck"]["crew_stun_radius"], 9.0)
+        self.assertEqual(mech["weapon_overclock"]["chaingun"]["burst_count"], 4)
+        self.assertAlmostEqual(mech["weapon_overclock"]["railgun"]["speed_factor"], 2.0, places=4)
+        self.assertEqual(mech["utility_and_power_overclock"]["point_defense"]["range"], 150.0)
+        self.assertAlmostEqual(mech["utility_and_power_overclock"]["tractor_beam"]["force_factor"], 2.0, places=4)
+        self.assertAlmostEqual(mech["utility_and_power_overclock"]["reactors"]["cosmoteer.reactor_small"]["power_generation_factor"], 3.0, places=4)
+        self.assertAlmostEqual(mech["utility_and_power_overclock"]["reactors"]["cosmoteer.reactor_med"]["power_generation_factor"], 2.5, places=4)
+        self.assertAlmostEqual(mech["utility_and_power_overclock"]["reactors"]["cosmoteer.reactor_large"]["power_generation_factor"], 1.5, places=4)
 
     @unittest.skipUnless(
         (COSMOTEER_ROOT / "Bin" / "Cosmoteer.dll").is_file(),

@@ -27,6 +27,7 @@ var arena
 var play_button: Button
 var shield_button: Button
 var move_button: Button
+var overclock_button: Button
 var apply_button: Button
 var sliders: Dictionary = {}
 var slider_labels: Dictionary = {}
@@ -99,6 +100,8 @@ func build(host) -> void:
 	controls.add_child(shield_button)
 	move_button = _mini_btn("표적 이동 끔", _toggle_move)
 	controls.add_child(move_button)
+	overclock_button = _mini_btn("오버클럭 끔", _toggle_overclock)
+	controls.add_child(overclock_button)
 	controls.add_child(_mini_btn("표적 초기화", func(): arena.reset_demo()))
 	controls.add_spacer(false)
 	controls.add_child(_mini_btn("기본값 복원", _reset_current_params))
@@ -348,6 +351,18 @@ func _toggle_move() -> void:
 	move_button.text = "표적 이동 켬" if arena.target_moving else "표적 이동 끔"
 
 
+func _toggle_overclock() -> void:
+	arena.overclock_enabled = not arena.overclock_enabled
+	arena.fire_timer = minf(arena.fire_timer, 0.06)
+	overclock_button.text = "오버클럭 켬" if arena.overclock_enabled else "오버클럭 끔"
+	if arena.overclock_enabled:
+		overclock_button.add_theme_stylebox_override("normal", lab.box(Color("#3d2814"), lab.GOLD, 6))
+	else:
+		overclock_button.add_theme_stylebox_override("normal", lab.box(lab.SURFACE, lab.EDGE, 6))
+	_update_summary()
+	arena.queue_redraw()
+
+
 func _reset_current_params() -> void:
 	if selected_entry.is_empty():
 		return
@@ -409,3 +424,11 @@ func _physics_process(delta: float) -> void:
 		roundi(arena.measured_dps()), arena.shots_fired, arena.hits_landed,
 		arena.penetrations, arena.intercepts, roundi(arena.target_hp), roundi(arena.target_shield_hp)
 	]
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_O:
+		_toggle_overclock()
+		get_viewport().set_input_as_handled()

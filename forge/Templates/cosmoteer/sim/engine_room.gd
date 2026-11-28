@@ -9,6 +9,10 @@ const HEAT_PIPE_ID := "cosmoteer.heat_pipe_adaptive"
 const HEAT_PIPE_CROSS_ID := "cosmoteer.heat_pipe_crossing"
 const HEAT_PIPE_STRUCT_ID := "cosmoteer.heat_pipe_adaptive_structure"
 const HEAT_EXCHANGER_ID := "cosmoteer.heat_exchanger"
+const THERMAL_SUPPORT_IDS := [
+	REAL_ID, RADIATOR_ID, THERMAL_BATTERY_ID,
+	HEAT_PIPE_ID, HEAT_PIPE_CROSS_ID, HEAT_PIPE_STRUCT_ID, HEAT_EXCHANGER_ID,
+]
 const RADIATOR_COOLING := 6.0
 const ROOM := {
 	"id": ID, "size": [2, 2], "max_health": 2600, "health_type": "Operational",
@@ -56,6 +60,17 @@ static func linked(ship: Dictionary, engine: Dictionary) -> bool:
 	return false
 
 
+static func has_thermal_overclock_support(ship: Dictionary) -> bool:
+	if ship.is_empty() or not ship.get("ids", {}).get(ID, []).is_empty():
+		return false
+	for tid in THERMAL_SUPPORT_IDS:
+		for uid in ship.get("ids", {}).get(tid, []):
+			var p: Dictionary = ship.parts[uid]
+			if float(p.get("hp", 0.0)) > 0.0 and not bool(p.get("severed", false)):
+				return true
+	return false
+
+
 static func available(ship: Dictionary) -> bool:
 	if not ship.command:
 		return false
@@ -63,6 +78,8 @@ static func available(ship: Dictionary) -> bool:
 		var engine: Dictionary = ship.parts[uid]
 		if engine.hp > 0 and not engine.thermal_trip and linked(ship, engine):
 			return true
+	if has_thermal_overclock_support(ship):
+		return true
 	return false
 
 
@@ -108,6 +125,14 @@ static func snapshot(ship: Dictionary) -> Dictionary:
 		for uid in ship.ids.get(rid, []):
 			state.installed += 1
 			state.online += int(ship.parts[uid].hp > 0 and ship.command)
+	if ship.ids.get(ID, []).is_empty():
+		for tid in [RADIATOR_ID, THERMAL_BATTERY_ID, HEAT_PIPE_ID, HEAT_PIPE_CROSS_ID, HEAT_PIPE_STRUCT_ID, HEAT_EXCHANGER_ID]:
+			for uid in ship.ids.get(tid, []):
+				state.installed += 1
+				if ship.parts[uid].hp > 0 and not bool(ship.parts[uid].get("severed", false)) and ship.command:
+					state.online += 1
+		if state.online > 0 and ship.command:
+			state.ready = true
 	state.active = ship.overclock
 	for uid in ship.engines:
 		var engine: Dictionary = ship.parts[uid]

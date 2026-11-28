@@ -22,6 +22,8 @@ var params: Dictionary = {}
 var playing := true
 var target_shield_enabled := true
 var target_moving := false
+var overclock_enabled := false
+var weapon_heat := 0.0
 var sfx = null
 
 var elapsed := 0.0
@@ -115,6 +117,7 @@ func reset_demo() -> void:
 	recoil_offset = 0.0
 	chaingun_spin = 0.0
 	muzzle_flash = 0.0
+	weapon_heat = 0.0
 	target_max_hp = 12000.0
 	target_hp = target_max_hp
 	target_shield_max = 6000.0
@@ -185,6 +188,7 @@ func step_demo(dt: float) -> void:
 	recoil_offset = move_toward(recoil_offset, 0.0, dt * 36.0)
 	muzzle_flash = maxf(0.0, muzzle_flash - dt * 6.5)
 	target_shield_flash = maxf(0.0, target_shield_flash - dt * 3.2)
+	weapon_heat = maxf(0.0, weapon_heat - dt * 16.0)
 	if target_moving:
 		target_y_offset = sin(elapsed * 1.65) * minf(68.0, size.y * 0.24)
 	else:
@@ -223,7 +227,10 @@ func step_demo(dt: float) -> void:
 	var wpos := _weapon_screen_pos()
 	var tpos := _target_screen_pos()
 	var dist_m := maxf(1.0, float(params.get("target_distance", 160.0)) - target_pull_offset)
-	var max_range := float(params.get("range", 250.0))
+	var oc_prof: Dictionary = CombatSystems.weapon_overclock_profile(demo_kind) if overclock_enabled else {}
+	var max_range := float(params.get("range", 250.0)) * float(oc_prof.get("range_mult", 1.0))
+	if overclock_enabled and demo_kind == "pd":
+		max_range = maxf(max_range, 150.0)
 	out_of_range = dist_m > max_range
 	turret_angle = (tpos - wpos).angle()
 
@@ -256,6 +263,8 @@ func step_demo(dt: float) -> void:
 					var base_int := maxf(0.06, float(params.get("fire_interval", 0.9)))
 					if demo_kind == "chaingun":
 						base_int = lerpf(base_int, maxf(0.06, base_int * 0.28), chaingun_spin)
+					if overclock_enabled:
+						base_int = maxf(0.05, base_int * float(oc_prof.get("fire_interval_mult", 1.0)))
 					fire_timer = base_int
 				if demo_kind == "flak":
 					_tick_flak_intercept(dt)
@@ -283,32 +292,48 @@ func _fire_projectile() -> void:
 	var wpos := _weapon_screen_pos()
 	var tpos := _target_screen_pos()
 	var dir := (tpos - wpos).normalized()
-	var speed_m := float(params.get("projectile_speed", 320.0))
+	var oc_prof: Dictionary = CombatSystems.weapon_overclock_profile(demo_kind) if overclock_enabled else {}
+	var speed_m := float(params.get("projectile_speed", 320.0)) * float(oc_prof.get("speed_mult", 1.0))
 	var is_homing := demo_kind in ["missile", "missile_emp", "missile_nuke", "missile_thermal"]
 	var accel := CombatSystems.missile_acceleration(demo_kind) if is_homing else 0.0
 	var init_speed := speed_m * CombatSystems.missile_launch_speed_factor() if (is_homing and accel > 0.0) else speed_m
-	var launch_dir := dir.rotated(-0.38 if (shots_fired % 2 == 0) else 0.38) if is_homing else dir
 	var muzzle := wpos + dir * 24.0
-	projectiles.append({
-		"pos": muzzle,
-		"vel": launch_dir * init_speed,
-		"speed": init_speed,
-		"max_speed": speed_m,
-		"accel": accel,
-		"homing": is_homing,
-		"travel_m": 0.0,
-		"range_m": float(params.get("range", 250.0)),
-		"kind": demo_kind,
-		"damage": float(params.get("damage", 500.0)),
-		"aoe": float(params.get("aoe_radius", 0.0)),
-		"penetration": float(params.get("penetration", 0.0)),
-		"shield_mult": float(params.get("shield_damage_mult", 1.0)),
-		"ignite": float(params.get("ignite_intensity", 0.0)),
-		"pierced": false,
-	})
-	shots_fired += 1
+	var burst_n: int = maxi(1, int(oc_prof.get("burst_count", 1)))
+	var pen_override := float(oc_prof.get("penetration_override", -1.0))
+	var pen_val := pen_override if pen_override >= 0.0 else float(params.get("penetration", 0.0))
+	var aoe_val := maxf(float(params.get("aoe_radius", 0.0)), float(oc_prof.get("aoe_radius", 0.0)))
+	var dmg_val := float(params.get("damage", 500.0)) * float(oc_prof.get("damage_mult", 1.0))
+	var rng_val := float(params.get("range", 250.0)) * float(oc_prof.get("range_mult", 1.0))
+	var sh_mult := float(params.get("shield_damage_mult", 1.0)) * float(oc_prof.get("shield_mult", 1.0))
+	if overclock_enabled:
+		weapon_heat = minf(100.0, weapon_heat + float(oc_prof.get("sim_heat", 10.0)))
+		if burst_n > 1:
+			_add_floater(wpos + Vector2(18, -28), "연사 %d발!" % burst_n, GOLD)
+	for b_idx in burst_n:
+		var spread := (float(b_idx) - float(burst_n - 1) * 0.5) * 0.045
+		var launch_dir := (dir.rotated(-0.38 if (shots_fired % 2 == 0) else 0.38) if is_homing else dir).rotated(spread)
+		projectiles.append({
+			"pos": muzzle,
+			"vel": launch_dir * init_speed,
+			"speed": init_speed,
+			"max_speed": speed_m,
+			"accel": accel,
+			"homing": is_homing,
+			"travel_m": 0.0,
+			"range_m": rng_val,
+			"kind": demo_kind,
+			"damage": dmg_val,
+			"aoe": aoe_val,
+			"penetration": pen_val,
+			"shield_mult": sh_mult,
+			"ignite": float(params.get("ignite_intensity", 0.0)),
+			"pierced": false,
+			"shrapnel_cone": bool(oc_prof.get("shrapnel_cone", false)),
+			"crew_stun_radius": float(oc_prof.get("crew_stun_radius", 0.0)),
+		})
+		shots_fired += 1
 	muzzle_flash = 1.0
-	recoil_offset = clampf(float(params.get("recoil", 12.0)) * 0.07, 1.5, 11.0)
+	recoil_offset = clampf(float(params.get("recoil", 12.0)) * (0.11 if overclock_enabled else 0.07), 1.5, 13.0)
 	if sfx != null:
 		sfx.play("shot_" + ("missile" if demo_kind.begins_with("missile") or demo_kind == "mine" else demo_kind))
 
@@ -323,11 +348,14 @@ func _tick_beam_weapon(dt: float) -> void:
 	var shield_up := target_shield_enabled and target_shield_hp > 0.0 and demo_kind != "mining" and demo_kind != "tractor"
 	var hit_x := tpos.x - (34.0 if shield_up else 18.0)
 	beam_hit_pos = Vector2(hit_x, tpos.y)
-	var dps := float(params.get("damage", 2000.0))
+	var dps := float(params.get("damage", 2000.0)) * (1.35 if overclock_enabled else 1.0)
+	if overclock_enabled:
+		weapon_heat = minf(100.0, weapon_heat + 22.0 * dt)
 	if demo_kind == "tractor":
 		beam_hit_kind = "tractor"
 		var max_pull := maxf(0.0, float(params.get("target_distance", 160.0)) - 62.0)
-		target_pull_offset = fmod(target_pull_offset + 28.0 * dt, maxf(10.0, max_pull + 18.0))
+		var pull_spd := 56.0 if overclock_enabled else 28.0
+		target_pull_offset = fmod(target_pull_offset + pull_spd * dt, maxf(10.0, max_pull + 18.0))
 		if target_pull_offset > max_pull:
 			target_pull_offset = 0.0
 		return
@@ -361,7 +389,8 @@ func _tick_pd_intercept(dt: float) -> void:
 	if fire_timer > 0.0 or incoming_missiles.is_empty():
 		return
 	var wpos := _weapon_screen_pos()
-	var pd_range_px := float(params.get("range", 140.0)) * _px_per_meter()
+	var eff_pd_r := maxf(float(params.get("range", 140.0)), 150.0) if overclock_enabled else float(params.get("range", 140.0))
+	var pd_range_px := eff_pd_r * _px_per_meter()
 	var best_idx := -1
 	var best_d := pd_range_px
 	for i in incoming_missiles.size():
@@ -377,7 +406,10 @@ func _tick_pd_intercept(dt: float) -> void:
 	hits_landed += 1
 	m.hp = float(m.hp) - float(params.get("damage", 140.0))
 	pd_beams.append({"from": wpos + Vector2.from_angle(turret_angle) * 18.0, "to": Vector2(m.pos), "ttl": 0.16})
-	fire_timer = maxf(0.06, float(params.get("fire_interval", 0.18)))
+	var base_pd_int := maxf(0.05, float(params.get("fire_interval", 0.18)))
+	fire_timer = minf(base_pd_int, 1.0 / 11.25) if overclock_enabled else base_pd_int
+	if overclock_enabled:
+		weapon_heat = minf(100.0, weapon_heat + 3.5)
 	if float(m.hp) <= 0.0:
 		intercepts += 1
 		_add_burst(Vector2(m.pos), 22.0, "he")
@@ -469,6 +501,31 @@ func _tick_projectiles(dt: float) -> void:
 			hits_landed += 1
 			var dmg := float(p.damage)
 			var aoe := float(p.aoe)
+			if bool(p.get("shrapnel_cone", false)):
+				p["shrapnel_cone"] = false
+				_add_floater(Vector2(p.pos) + Vector2(0, -28), "파편 20발!", GOLD)
+				var fwd_a := Vector2(p.vel).angle()
+				var arc_r := deg_to_rad(80.0)
+				for sk in 20:
+					var st := (float(sk) / 19.0) - 0.5
+					var sdir := Vector2.from_angle(fwd_a + st * arc_r)
+					spawned_shrapnel.append({
+						"pos": Vector2(p.pos) + sdir * 6.0,
+						"vel": sdir * 220.0,
+						"speed": 220.0,
+						"max_speed": 220.0,
+						"accel": 0.0,
+						"homing": false,
+						"travel_m": 0.0,
+						"range_m": 46.0,
+						"kind": "cannon_shrapnel",
+						"damage": dmg * 0.12,
+						"aoe": 0.0,
+						"penetration": 20.0,
+						"shield_mult": 0.85,
+						"ignite": 0.06,
+						"pierced": true,
+					})
 			if p_shield_up:
 				var sdmg := dmg * float(p.shield_mult)
 				_apply_shield_hit(sdmg)
@@ -483,6 +540,8 @@ func _tick_projectiles(dt: float) -> void:
 				continue
 			_apply_hull_damage(dmg, true)
 			_add_floater(Vector2(p.pos) + Vector2(0, -16), "-%d" % roundi(dmg), GOLD)
+			if float(p.get("crew_stun_radius", 0.0)) > 0.0:
+				_add_floater(Vector2(p.pos) + Vector2(-18, -32), "열 폭주 돌파!", RED)
 			var ign := float(p.ignite)
 			if ign > 0.0 or bkind == "missile_thermal":
 				target_fire = clampf(target_fire + (0.85 if bkind == "missile_thermal" else ign * 0.45), 0.0, 1.0)
@@ -659,8 +718,10 @@ func _draw() -> void:
 
 	# Mounted weapon platform on the left (with recoil)
 	var draw_wpos := wpos - Vector2.from_angle(turret_angle) * recoil_offset
-	draw_rect(Rect2(wpos - Vector2(28, 28), Vector2(56, 56)), Color("#152836"), true)
-	draw_rect(Rect2(wpos - Vector2(28, 28), Vector2(56, 56)), Color("#34586e"), false, 1.5)
+	if overclock_enabled:
+		draw_arc(wpos, 34.0, 0.0, TAU, 32, Color(GOLD, 0.45 + 0.25 * sin(elapsed * 8.0)), 2.2, true)
+	draw_rect(Rect2(wpos - Vector2(28, 28), Vector2(56, 56)), Color("#2b1f14") if overclock_enabled else Color("#152836"), true)
+	draw_rect(Rect2(wpos - Vector2(28, 28), Vector2(56, 56)), GOLD if overclock_enabled else Color("#34586e"), false, 1.5)
 	var wtex: Texture2D = AssetLoader.get_part_texture(weapon_id, "cutaway")
 	if wtex != null:
 		draw_set_transform(draw_wpos, PI * 0.5, Vector2.ONE)
@@ -757,10 +818,10 @@ func _draw() -> void:
 			"mine":
 				skey = "shot_mine"
 				psize = Vector2(18, 18)
-			"mine_shrapnel":
+			"mine_shrapnel", "cannon_shrapnel":
 				skey = "shot_chaingun"
-				psize = Vector2(12, 5)
-				ptint = Color("#ffcf70")
+				psize = Vector2(14, 6) if pk == "cannon_shrapnel" else Vector2(12, 5)
+				ptint = Color("#ff9d5c") if pk == "cannon_shrapnel" else Color("#ffcf70")
 		var stex: Texture2D = AssetLoader.get_sprite(skey)
 		if stex != null:
 			draw_set_transform(pos, ang, Vector2.ONE)
@@ -785,9 +846,14 @@ func _draw() -> void:
 		draw_string(font, Vector2(fl.pos) - Vector2(26, 0), str(fl.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(fl.color, a))
 
 	# Top-left status badge inside demo arena
-	var dist_txt := "표적 거리 %dm / 사거리 %dm" % [roundi(float(params.get("target_distance", 160.0)) - target_pull_offset), roundi(float(params.get("range", 250.0)))]
+	var eff_rng_disp := float(params.get("range", 250.0)) * (float(CombatSystems.weapon_overclock_profile(demo_kind).get("range_mult", 1.0)) if overclock_enabled else 1.0)
+	if overclock_enabled and demo_kind == "pd":
+		eff_rng_disp = maxf(eff_rng_disp, 150.0)
+	var dist_txt := "표적 거리 %dm / 사거리 %dm" % [roundi(float(params.get("target_distance", 160.0)) - target_pull_offset), roundi(eff_rng_disp)]
 	if out_of_range:
 		dist_txt += "  ·  사거리 밖"
 	elif demo_kind == "chaingun":
 		dist_txt += "  ·  가속 %d%%" % roundi(chaingun_spin * 100.0)
-	draw_string(font, Vector2(12, 20), dist_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, RED if out_of_range else MINT)
+	if overclock_enabled:
+		dist_txt += "  ·  오버클럭 발열 %d%%" % roundi(weapon_heat)
+	draw_string(font, Vector2(12, 20), dist_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, RED if out_of_range else (GOLD if overclock_enabled else MINT))

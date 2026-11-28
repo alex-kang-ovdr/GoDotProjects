@@ -1,7 +1,7 @@
 {
-  "version": 9,
+  "version": 10,
   "assembly_sha256": "da314bf6d4d84224c7ab380c8b6cb6f67f1626e0ae92a6a8690fe3e997dfe788",
-  "traced_methods": 152,
+  "traced_methods": 170,
   "penetration": {
     "source_class": "Cosmoteer.Bullets.Hits.BulletPenetratingHit",
     "projectiles": {
@@ -395,5 +395,91 @@
     "blast_radius": 4.0,
     "anti_bullet_damage": 3000.0,
     "anti_ship_damage": 1750.0
+  },
+  "weapon_overclock": {
+    "source_class": "Cosmoteer.Bullets.Hits.DamagePoolBulletSplitRules",
+    "laser_small": {
+      "fire_rate_factor": 2.25,
+      "heat_per_shot": 90.0
+    },
+    "laser_large": {
+      "fire_rate_factor": 0.5,
+      "damage_factor": 1.5,
+      "aoe_radius": 2.0,
+      "shield_damage_factor": 0.7,
+      "heat_per_shot": 650.0
+    },
+    "cannon_med": {
+      "burst_count": 3,
+      "fire_interval_factor": 2.0,
+      "heat_per_shot": 370.0
+    },
+    "cannon_large": {
+      "shrapnel_count": 20,
+      "shrapnel_arc_deg": 80.0,
+      "shrapnel_penetration": 20.0,
+      "recoil_factor": 2.0,
+      "heat_per_shot": 1000.0
+    },
+    "cannon_deck": {
+      "range_factor": 2.0,
+      "speed_factor": 2.75,
+      "fire_rate_factor": 0.5,
+      "damage_pool": 10200.0,
+      "penetration": 999.0,
+      "crew_stun_duration": 1.5,
+      "crew_stun_radius": 9.0,
+      "heat_per_shot": 3500.0
+    },
+    "chaingun": {
+      "burst_count": 4,
+      "fire_interval_factor": 4.0,
+      "recoil_factor": 3.0,
+      "heat_per_shot": 600.0
+    },
+    "disruptor": {
+      "command_room_effectiveness": 0.25,
+      "heat_per_shot": 300.0
+    },
+    "railgun": {
+      "speed_factor": 2.0,
+      "damage_pool_factor": 1.6,
+      "penetration": 999.0,
+      "impulse_factor": 2.5,
+      "shot_heat_per_module": 1750.0
+    },
+    "beam_heat_per_sec": {
+      "ion": 1000.0,
+      "mining": 450.0,
+      "resonance": 1200.0
+    }
+  },
+  "utility_and_power_overclock": {
+    "source_class": "Cosmoteer.Simulation.HitEffects.AreaCrewStunEffectRules",
+    "point_defense": {
+      "range": 150.0,
+      "fire_interval": 0.08889,
+      "recharging_heat_per_sec": 200.0
+    },
+    "tractor_beam": {
+      "force_factor": 2.0,
+      "firing_heat_per_sec": 2200.0
+    },
+    "reactors": {
+      "cosmoteer.reactor_small": {
+        "power_generation_factor": 3.0,
+        "heat_per_sec": 900.0
+      },
+      "cosmoteer.reactor_med": {
+        "power_generation_factor": 2.5,
+        "heat_per_sec": 1600.0
+      },
+      "cosmoteer.reactor_large": {
+        "power_generation_factor": 1.5,
+        "heat_per_sec": 2750.0
+      }
+    },
+    "capacitor_capacity_factor": 3.0,
+    "factory_speed_factor": 3.0
   }
 }

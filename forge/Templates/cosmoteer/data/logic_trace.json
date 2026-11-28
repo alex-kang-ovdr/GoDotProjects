@@ -2,7 +2,7 @@
   "assembly": "Cosmoteer",
   "sha256": "da314bf6d4d84224c7ab380c8b6cb6f67f1626e0ae92a6a8690fe3e997dfe788",
   "module_id": "fa6be9cc-2b84-4c21-9785-52d5c53c9c4c",
-  "method_count": 152,
+  "method_count": 170,
   "methods": [
     {
       "type": "Cosmoteer.Ships.Parts.Weapons.BulletEmitter",
@@ -45653,6 +45653,3940 @@
           "op": "callvirt",
           "target": "System.IDisposable.Dispose",
           "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.AreaCrewStunEffectRules",
+      "name": "StunCrewInside",
+      "token": "0x06000937",
+      "il_bytes": 439,
+      "floats": [
+        1.0,
+        0.5,
+        0.5,
+        0.0,
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 7,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_X",
+          "token": "0x0A0001BB"
+        },
+        {
+          "offset": 19,
+          "op": "call",
+          "target": "Halfling.Mathx.Floor",
+          "token": "0x0A00089A"
+        },
+        {
+          "offset": 33,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_X",
+          "token": "0x0A0001BB"
+        },
+        {
+          "offset": 45,
+          "op": "call",
+          "target": "Halfling.Mathx.Floor",
+          "token": "0x0A00089A"
+        },
+        {
+          "offset": 59,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_Y",
+          "token": "0x0A0001BC"
+        },
+        {
+          "offset": 71,
+          "op": "call",
+          "target": "Halfling.Mathx.Floor",
+          "token": "0x0A00089A"
+        },
+        {
+          "offset": 85,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_Y",
+          "token": "0x0A0001BC"
+        },
+        {
+          "offset": 97,
+          "op": "call",
+          "target": "Halfling.Mathx.Floor",
+          "token": "0x0A00089A"
+        },
+        {
+          "offset": 116,
+          "op": "call",
+          "target": "Halfling.Extensions.Squared",
+          "token": "0x0A0001C0"
+        },
+        {
+          "offset": 123,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000467).Alloc",
+          "token": "0x0A000B5E"
+        },
+        {
+          "offset": 166,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2..ctor",
+          "token": "0x0A000477"
+        },
+        {
+          "offset": 180,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.DistanceSquaredTo",
+          "token": "0x0A0001D2"
+        },
+        {
+          "offset": 197,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Crew",
+          "token": "0x06000D3F"
+        },
+        {
+          "offset": 206,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.ShipCrewManager.GetCrewAt",
+          "token": "0x06001CCA"
+        },
+        {
+          "offset": 225,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000468).get_Item",
+          "token": "0x0A000B5F"
+        },
+        {
+          "offset": 241,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.ShipCrew.get_CurrentPart",
+          "token": "0x06001C62"
+        },
+        {
+          "offset": 255,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.EffectFilter.ValidateHitShipAndPart",
+          "token": "0x060003A2"
+        },
+        {
+          "offset": 264,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.ShipCrew.get_Location",
+          "token": "0x06001C59"
+        },
+        {
+          "offset": 280,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.DistanceTo",
+          "token": "0x0A0007C0"
+        },
+        {
+          "offset": 310,
+          "op": "call",
+          "target": "Halfling.Mathx.InverseLerp",
+          "token": "0x0A000630"
+        },
+        {
+          "offset": 317,
+          "op": "call",
+          "target": "Halfling.Mathx.Pow",
+          "token": "0x0A000483"
+        },
+        {
+          "offset": 334,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Rand",
+          "token": "0x06000516"
+        },
+        {
+          "offset": 341,
+          "op": "callvirt",
+          "target": "Halfling.Random.Rand.Time",
+          "token": "0x0A000A24"
+        },
+        {
+          "offset": 346,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E7"
+        },
+        {
+          "offset": 354,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E8"
+        },
+        {
+          "offset": 371,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.ShipCrew.Stun",
+          "token": "0x06001C81"
+        },
+        {
+          "offset": 386,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000469).get_Count",
+          "token": "0x0A000B60"
+        },
+        {
+          "offset": 432,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules",
+      "name": "DamageShips",
+      "token": "0x0600093A",
+      "il_bytes": 146,
+      "floats": [],
+      "calls": [
+        {
+          "offset": 0,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000302).Alloc",
+          "token": "0x0A00059C"
+        },
+        {
+          "offset": 7,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Ships",
+          "token": "0x060004F8"
+        },
+        {
+          "offset": 25,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimShipsManager.DetFindIntersectingWith",
+          "token": "0x2B0000D1"
+        },
+        {
+          "offset": 31,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000303).GetEnumerator",
+          "token": "0x0A0005CA"
+        },
+        {
+          "offset": 41,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000315).get_Current",
+          "token": "0x0A0005CB"
+        },
+        {
+          "offset": 69,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.EffectFilter.ValidateHitShip",
+          "token": "0x060003A3"
+        },
+        {
+          "offset": 78,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.DetTransformShapeFromWorld",
+          "token": "0x2B0000D2"
+        },
+        {
+          "offset": 105,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules.DamageShip",
+          "token": "0x0600093B"
+        },
+        {
+          "offset": 112,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000315).MoveNext",
+          "token": "0x0A0005CC"
+        },
+        {
+          "offset": 129,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 139,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules",
+      "name": "DamageShip",
+      "token": "0x0600093B",
+      "il_bytes": 524,
+      "floats": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 7,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_X",
+          "token": "0x0A0001BB"
+        },
+        {
+          "offset": 19,
+          "op": "call",
+          "target": "Halfling.Mathx.Floor",
+          "token": "0x0A00089A"
+        },
+        {
+          "offset": 33,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_X",
+          "token": "0x0A0001BB"
+        },
+        {
+          "offset": 45,
+          "op": "call",
+          "target": "Halfling.Mathx.Floor",
+          "token": "0x0A00089A"
+        },
+        {
+          "offset": 59,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_Y",
+          "token": "0x0A0001BC"
+        },
+        {
+          "offset": 71,
+          "op": "call",
+          "target": "Halfling.Mathx.Floor",
+          "token": "0x0A00089A"
+        },
+        {
+          "offset": 85,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_Y",
+          "token": "0x0A0001BC"
+        },
+        {
+          "offset": 97,
+          "op": "call",
+          "target": "Halfling.Mathx.Floor",
+          "token": "0x0A00089A"
+        },
+        {
+          "offset": 114,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Rules",
+          "token": "0x06000D31"
+        },
+        {
+          "offset": 132,
+          "op": "call",
+          "target": "Halfling.Extensions.Squared",
+          "token": "0x0A0001C0"
+        },
+        {
+          "offset": 139,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00046A).Alloc",
+          "token": "0x0A000B61"
+        },
+        {
+          "offset": 176,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2..ctor",
+          "token": "0x0A000477"
+        },
+        {
+          "offset": 190,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.DistanceSquaredTo",
+          "token": "0x0A0001D2"
+        },
+        {
+          "offset": 209,
+          "op": "newobj",
+          "target": "Halfling.Geometry.IntVector2..ctor",
+          "token": "0x0A000353"
+        },
+        {
+          "offset": 216,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B00046B)..ctor",
+          "token": "0x0A000B62"
+        },
+        {
+          "offset": 221,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00046C).Add",
+          "token": "0x0A000B63"
+        },
+        {
+          "offset": 270,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B00046D)..ctor",
+          "token": "0x0A000B64"
+        },
+        {
+          "offset": 281,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00046C).Sort",
+          "token": "0x0A000B65"
+        },
+        {
+          "offset": 298,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00046C).get_Item",
+          "token": "0x0A000B66"
+        },
+        {
+          "offset": 311,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Parts",
+          "token": "0x06000D34"
+        },
+        {
+          "offset": 324,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000176).get_Item",
+          "token": "0x0A000B68"
+        },
+        {
+          "offset": 356,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.EffectFilter.ValidateHitShipAndPart",
+          "token": "0x060003A2"
+        },
+        {
+          "offset": 367,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00046C).get_Item",
+          "token": "0x0A000B66"
+        },
+        {
+          "offset": 377,
+          "op": "call",
+          "target": "Halfling.Mathx.Sqrt",
+          "token": "0x0A0001C3"
+        },
+        {
+          "offset": 397,
+          "op": "call",
+          "target": "Halfling.Mathx.InverseLerp",
+          "token": "0x0A000630"
+        },
+        {
+          "offset": 404,
+          "op": "call",
+          "target": "Halfling.Mathx.Pow",
+          "token": "0x0A000483"
+        },
+        {
+          "offset": 415,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 420,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartRules.get_HealthPerTile",
+          "token": "0x060024AF"
+        },
+        {
+          "offset": 433,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Mode",
+          "token": "0x060004F5"
+        },
+        {
+          "offset": 441,
+          "op": "callvirt",
+          "target": "Cosmoteer.Modes.SimModeManager.GetDamageFactor",
+          "token": "0x06003909"
+        },
+        {
+          "offset": 465,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B00046E)..ctor",
+          "token": "0x0A000B6A"
+        },
+        {
+          "offset": 483,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Part.OnHit",
+          "token": "0x060023B4"
+        },
+        {
+          "offset": 499,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00046C).get_Count",
+          "token": "0x0A000B6B"
+        },
+        {
+          "offset": 517,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules",
+      "name": "DamageShields",
+      "token": "0x0600093C",
+      "il_bytes": 530,
+      "floats": [
+        2.0,
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 0,
+          "op": "newobj",
+          "target": "<>c__DisplayClass13_0..ctor",
+          "token": "0x06005D38"
+        },
+        {
+          "offset": 56,
+          "op": "call",
+          "target": "Halfling.Geometry.Circle.get_BoundingRect",
+          "token": "0x0A000B6C"
+        },
+        {
+          "offset": 64,
+          "op": "call",
+          "target": "Halfling.Geometry.Rect.op_Implicit",
+          "token": "0x0A000B6D"
+        },
+        {
+          "offset": 71,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00046F).Alloc",
+          "token": "0x0A000B6E"
+        },
+        {
+          "offset": 87,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_PhysicsWorld",
+          "token": "0x060004F1"
+        },
+        {
+          "offset": 99,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B0002A4)..ctor",
+          "token": "0x0A0003AF"
+        },
+        {
+          "offset": 111,
+          "op": "callvirt",
+          "target": "Halfling.Physics2D.Dynamics.World.QueryAABB",
+          "token": "0x0A0003B0"
+        },
+        {
+          "offset": 142,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B000470)..ctor",
+          "token": "0x0A000B6F"
+        },
+        {
+          "offset": 153,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000471).Sort",
+          "token": "0x0A000B70"
+        },
+        {
+          "offset": 169,
+          "op": "call",
+          "target": "Halfling.Extensions.Squared",
+          "token": "0x0A0001C0"
+        },
+        {
+          "offset": 191,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000471).get_Item",
+          "token": "0x0A000B71"
+        },
+        {
+          "offset": 205,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Defenses.ArcShield.get_DetWorldSector",
+          "token": "0x06003006"
+        },
+        {
+          "offset": 214,
+          "op": "call",
+          "target": "Halfling.Geometry.Sector.get_ArcLength",
+          "token": "0x0A000B73"
+        },
+        {
+          "offset": 223,
+          "op": "call",
+          "target": "Halfling.Mathx.Ceiling",
+          "token": "0x0A000832"
+        },
+        {
+          "offset": 243,
+          "op": "call",
+          "target": "Halfling.Geometry.Angle.op_Implicit",
+          "token": "0x0A0001BF"
+        },
+        {
+          "offset": 288,
+          "op": "call",
+          "target": "Halfling.Geometry.Direction.op_Addition",
+          "token": "0x0A0005C0"
+        },
+        {
+          "offset": 301,
+          "op": "call",
+          "target": "Halfling.Geometry.Direction.op_Addition",
+          "token": "0x0A0005C0"
+        },
+        {
+          "offset": 306,
+          "op": "call",
+          "target": "Halfling.Geometry.Direction.op_Implicit",
+          "token": "0x0A000B74"
+        },
+        {
+          "offset": 322,
+          "op": "call",
+          "target": "Halfling.Geometry.Angle.op_Implicit",
+          "token": "0x0A0001BF"
+        },
+        {
+          "offset": 327,
+          "op": "call",
+          "target": "Halfling.Geometry.Circle.FindPointAtDirection",
+          "token": "0x0A000A0E"
+        },
+        {
+          "offset": 347,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.DistanceSquaredTo",
+          "token": "0x0A0001D2"
+        },
+        {
+          "offset": 361,
+          "op": "call",
+          "target": "Halfling.Mathx.Sqrt",
+          "token": "0x0A0001C3"
+        },
+        {
+          "offset": 386,
+          "op": "call",
+          "target": "Halfling.Mathx.InverseLerp",
+          "token": "0x0A000630"
+        },
+        {
+          "offset": 393,
+          "op": "call",
+          "target": "Halfling.Mathx.Pow",
+          "token": "0x0A000483"
+        },
+        {
+          "offset": 415,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Mode",
+          "token": "0x060004F5"
+        },
+        {
+          "offset": 428,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartComponent.get_Ship",
+          "token": "0x0600241E"
+        },
+        {
+          "offset": 433,
+          "op": "callvirt",
+          "target": "Cosmoteer.Modes.SimModeManager.GetDamageFactor",
+          "token": "0x06003909"
+        },
+        {
+          "offset": 458,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B00046E)..ctor",
+          "token": "0x0A000B6A"
+        },
+        {
+          "offset": 463,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Defenses.ArcShield.OnHit",
+          "token": "0x0600300D"
+        },
+        {
+          "offset": 497,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000471).get_Count",
+          "token": "0x0A000B75"
+        },
+        {
+          "offset": 523,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules",
+      "name": "DamageBullets",
+      "token": "0x0600093D",
+      "il_bytes": 241,
+      "floats": [
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 0,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000473).Alloc",
+          "token": "0x0A000B76"
+        },
+        {
+          "offset": 7,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Bullets",
+          "token": "0x060004FA"
+        },
+        {
+          "offset": 12,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimBulletsManager.get_TargetableBullets",
+          "token": "0x0600045C"
+        },
+        {
+          "offset": 21,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000334).FindIntersectsWith",
+          "token": "0x2B0000D3"
+        },
+        {
+          "offset": 32,
+          "op": "call",
+          "target": "Halfling.Extensions.Squared",
+          "token": "0x0A0001C0"
+        },
+        {
+          "offset": 39,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000474).GetEnumerator",
+          "token": "0x0A000B78"
+        },
+        {
+          "offset": 52,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000475).get_Current",
+          "token": "0x0A000B79"
+        },
+        {
+          "offset": 65,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000476).Deconstruct",
+          "token": "0x0A000B7A"
+        },
+        {
+          "offset": 86,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.DistanceSquaredTo",
+          "token": "0x0A0001D2"
+        },
+        {
+          "offset": 106,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.EffectFilter.ValidateHitBullet",
+          "token": "0x060003A6"
+        },
+        {
+          "offset": 122,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.DistanceTo",
+          "token": "0x0A0007C0"
+        },
+        {
+          "offset": 142,
+          "op": "call",
+          "target": "Halfling.Mathx.InverseLerp",
+          "token": "0x0A000630"
+        },
+        {
+          "offset": 149,
+          "op": "call",
+          "target": "Halfling.Mathx.Pow",
+          "token": "0x0A000483"
+        },
+        {
+          "offset": 163,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Mode",
+          "token": "0x060004F5"
+        },
+        {
+          "offset": 170,
+          "op": "callvirt",
+          "target": "Cosmoteer.Modes.SimModeManager.GetDamageFactor",
+          "token": "0x0600390A"
+        },
+        {
+          "offset": 192,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B00046E)..ctor",
+          "token": "0x0A000B6A"
+        },
+        {
+          "offset": 197,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Targeting.BulletTargetable.OnHit",
+          "token": "0x060059AD"
+        },
+        {
+          "offset": 204,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000475).MoveNext",
+          "token": "0x0A000B7B"
+        },
+        {
+          "offset": 224,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 234,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules",
+      "name": "DamageCrew",
+      "token": "0x0600093E",
+      "il_bytes": 259,
+      "floats": [
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 0,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00034C).Alloc",
+          "token": "0x0A0006B2"
+        },
+        {
+          "offset": 7,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Crew",
+          "token": "0x060004FE"
+        },
+        {
+          "offset": 15,
+          "op": "callvirt",
+          "target": "Cosmoteer.Crew.SimCrewManager.DetFindSpaceCrewIntersectingWith",
+          "token": "0x2B0000D4"
+        },
+        {
+          "offset": 26,
+          "op": "call",
+          "target": "Halfling.Extensions.Squared",
+          "token": "0x0A0001C0"
+        },
+        {
+          "offset": 33,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00034E).GetEnumerator",
+          "token": "0x0A0006B4"
+        },
+        {
+          "offset": 46,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00034F).get_Current",
+          "token": "0x0A0006B5"
+        },
+        {
+          "offset": 53,
+          "op": "callvirt",
+          "target": "Cosmoteer.Crew.SpaceCrew.get_DetWorldLocation",
+          "token": "0x060058D9"
+        },
+        {
+          "offset": 69,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.DistanceSquaredTo",
+          "token": "0x0A0001D2"
+        },
+        {
+          "offset": 96,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.EffectFilter.ValidateHitCrew",
+          "token": "0x060003A8"
+        },
+        {
+          "offset": 113,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Rand",
+          "token": "0x06000516"
+        },
+        {
+          "offset": 128,
+          "op": "call",
+          "target": "Halfling.Mathx.BitDecrement",
+          "token": "0x0A000B7C"
+        },
+        {
+          "offset": 133,
+          "op": "callvirt",
+          "target": "Halfling.Random.Rand.Single",
+          "token": "0x0A000A21"
+        },
+        {
+          "offset": 151,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.DistanceTo",
+          "token": "0x0A0007C0"
+        },
+        {
+          "offset": 171,
+          "op": "call",
+          "target": "Halfling.Mathx.InverseLerp",
+          "token": "0x0A000630"
+        },
+        {
+          "offset": 178,
+          "op": "call",
+          "target": "Halfling.Mathx.Pow",
+          "token": "0x0A000483"
+        },
+        {
+          "offset": 192,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Mode",
+          "token": "0x060004F5"
+        },
+        {
+          "offset": 199,
+          "op": "callvirt",
+          "target": "Cosmoteer.Modes.SimModeManager.GetDamageFactor",
+          "token": "0x0600390B"
+        },
+        {
+          "offset": 215,
+          "op": "callvirt",
+          "target": "Cosmoteer.Crew.SpaceCrew.OnHit",
+          "token": "0x060058F9"
+        },
+        {
+          "offset": 222,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00034F).MoveNext",
+          "token": "0x0A0006B6"
+        },
+        {
+          "offset": 242,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 252,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules",
+      "name": "DoEffect",
+      "token": "0x060009AE",
+      "il_bytes": 299,
+      "floats": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 7,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 20,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 33,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 46,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 130,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 158,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_Sim",
+          "token": "0x060009CD"
+        },
+        {
+          "offset": 163,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Rand",
+          "token": "0x06000516"
+        },
+        {
+          "offset": 168,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.EvaluateRangedValue",
+          "token": "0x2B0000DA"
+        },
+        {
+          "offset": 197,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 216,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 235,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 257,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_Sim",
+          "token": "0x060009CD"
+        },
+        {
+          "offset": 263,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.PushCurrentActionSourcePlayer",
+          "token": "0x0600054D"
+        },
+        {
+          "offset": 272,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_HitShip",
+          "token": "0x060009E8"
+        },
+        {
+          "offset": 279,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.TryAffectShip",
+          "token": "0x060009AF"
+        },
+        {
+          "offset": 292,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules",
+      "name": "TryAffectShip",
+      "token": "0x060009AF",
+      "il_bytes": 402,
+      "floats": [
+        0.0,
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 0,
+          "op": "newobj",
+          "target": "<>c__DisplayClass21_0..ctor",
+          "token": "0x06005DEC"
+        },
+        {
+          "offset": 38,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_SourceShip",
+          "token": "0x060009D8"
+        },
+        {
+          "offset": 49,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_SourcePlayerIndex",
+          "token": "0x060009DA"
+        },
+        {
+          "offset": 60,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_TargetShip",
+          "token": "0x060009E6"
+        },
+        {
+          "offset": 74,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.EffectFilter.ValidateHitShip",
+          "token": "0x060003A3"
+        },
+        {
+          "offset": 94,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_WorldPoint",
+          "token": "0x060009D0"
+        },
+        {
+          "offset": 99,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.DetTransformPointFromWorld",
+          "token": "0x06000DB6"
+        },
+        {
+          "offset": 111,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_HitPart",
+          "token": "0x060009EA"
+        },
+        {
+          "offset": 116,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_PhysicalRect",
+          "token": "0x0600223D"
+        },
+        {
+          "offset": 126,
+          "op": "call",
+          "target": "Halfling.Geometry.IntRect.ClampAndRoundPoint",
+          "token": "0x0A000C02"
+        },
+        {
+          "offset": 135,
+          "op": "call",
+          "target": "Halfling.Geometry.IntVector2.op_Implicit",
+          "token": "0x0A000392"
+        },
+        {
+          "offset": 143,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Ship.GetCellFromShipLoc",
+          "token": "0x06000E24"
+        },
+        {
+          "offset": 156,
+          "op": "callvirt",
+          "target": "<>c__DisplayClass21_0.<TryAffectShip>g___GetHitDirection|2",
+          "token": "0x06005DEE"
+        },
+        {
+          "offset": 179,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 190,
+          "op": "newobj",
+          "target": "Cosmoteer.Ships.GridSearch..ctor",
+          "token": "0x06000C91"
+        },
+        {
+          "offset": 214,
+          "op": "newobj",
+          "target": "CostProvider..ctor",
+          "token": "0x06005EE5"
+        },
+        {
+          "offset": 252,
+          "op": "newobj",
+          "target": "CellFilter..ctor",
+          "token": "0x06005EE9"
+        },
+        {
+          "offset": 263,
+          "op": "newobj",
+          "target": "Parameters..ctor",
+          "token": "0x06005EE4"
+        },
+        {
+          "offset": 275,
+          "op": "callvirt",
+          "target": "<>c__DisplayClass21_0.<TryAffectShip>g___SearchCells|3",
+          "token": "0x06005DEF"
+        },
+        {
+          "offset": 327,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.AffectCells",
+          "token": "0x060009B0"
+        },
+        {
+          "offset": 342,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.AffectCellsPooled",
+          "token": "0x060009B1"
+        },
+        {
+          "offset": 370,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.AffectParts",
+          "token": "0x060009B2"
+        },
+        {
+          "offset": 385,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.AffectPartsPooled",
+          "token": "0x060009B3"
+        },
+        {
+          "offset": 396,
+          "op": "newobj",
+          "target": "System.ComponentModel.InvalidEnumArgumentException..ctor",
+          "token": "0x0A000486"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules",
+      "name": "AffectCellsPooled",
+      "token": "0x060009B1",
+      "il_bytes": 551,
+      "floats": [
+        0.0,
+        1.0
+      ],
+      "calls": [
+        {
+          "offset": 8,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000499).Alloc",
+          "token": "0x0A000C03"
+        },
+        {
+          "offset": 20,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Statuses",
+          "token": "0x06000D44"
+        },
+        {
+          "offset": 31,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Statuses.ShipStatusManager.GetTileHandler",
+          "token": "0x06001128"
+        },
+        {
+          "offset": 41,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.GetFalloffLimit",
+          "token": "0x060009B5"
+        },
+        {
+          "offset": 58,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00005B).GetEnumerator",
+          "token": "0x0A000081"
+        },
+        {
+          "offset": 69,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00005A).get_Current",
+          "token": "0x0A000080"
+        },
+        {
+          "offset": 99,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000093).CanApplyStatus",
+          "token": "0x0A000B8F"
+        },
+        {
+          "offset": 110,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.GetCellFalloffValue",
+          "token": "0x060009B6"
+        },
+        {
+          "offset": 122,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.<AffectCellsPooled>g___TestApplicationChance|23_0",
+          "token": "0x060009BB"
+        },
+        {
+          "offset": 153,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 167,
+          "op": "newobj",
+          "target": "PooledCellData..ctor",
+          "token": "0x06005DEA"
+        },
+        {
+          "offset": 172,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00049A).Add",
+          "token": "0x0A000C04"
+        },
+        {
+          "offset": 184,
+          "op": "callvirt",
+          "target": "System.Collections.IEnumerator.MoveNext",
+          "token": "0x0A000047"
+        },
+        {
+          "offset": 199,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 212,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetValue",
+          "token": "0x0600096E"
+        },
+        {
+          "offset": 226,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetMaxValue",
+          "token": "0x0600096F"
+        },
+        {
+          "offset": 234,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00049A).GetEnumerator",
+          "token": "0x0A000C05"
+        },
+        {
+          "offset": 248,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00049B).get_Current",
+          "token": "0x0A000C06"
+        },
+        {
+          "offset": 304,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetDuration",
+          "token": "0x06000970"
+        },
+        {
+          "offset": 333,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 360,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 389,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 394,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B0002F3)..ctor",
+          "token": "0x0A000575"
+        },
+        {
+          "offset": 428,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E8"
+        },
+        {
+          "offset": 444,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_SourceShip",
+          "token": "0x060009D8"
+        },
+        {
+          "offset": 455,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_SourcePart",
+          "token": "0x060009DC"
+        },
+        {
+          "offset": 466,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_SourcePlayerIndex",
+          "token": "0x060009DA"
+        },
+        {
+          "offset": 479,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0002F3).get_HasValue",
+          "token": "0x0A000744"
+        },
+        {
+          "offset": 500,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0002F3).GetValueOrDefault",
+          "token": "0x0A000745"
+        },
+        {
+          "offset": 505,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E8"
+        },
+        {
+          "offset": 510,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B000316)..ctor",
+          "token": "0x0A0005CF"
+        },
+        {
+          "offset": 517,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000093).ApplyStatus",
+          "token": "0x0A000B90"
+        },
+        {
+          "offset": 524,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00049B).MoveNext",
+          "token": "0x0A000C07"
+        },
+        {
+          "offset": 544,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules",
+      "name": "AffectPartsPooled",
+      "token": "0x060009B3",
+      "il_bytes": 458,
+      "floats": [],
+      "calls": [
+        {
+          "offset": 32,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Statuses",
+          "token": "0x06000D44"
+        },
+        {
+          "offset": 43,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Statuses.ShipStatusManager.GetPartHandler",
+          "token": "0x06001129"
+        },
+        {
+          "offset": 57,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.GetFalloffLimit",
+          "token": "0x060009B5"
+        },
+        {
+          "offset": 67,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00049C).Alloc",
+          "token": "0x0A000C08"
+        },
+        {
+          "offset": 86,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.<AffectPartsPooled>g___GetCellsWithoutOverlap|25_1",
+          "token": "0x060009BF"
+        },
+        {
+          "offset": 98,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.<AffectPartsPooled>g___GetCellsWithOverlap|25_0",
+          "token": "0x060009BE"
+        },
+        {
+          "offset": 111,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetValue",
+          "token": "0x0600096E"
+        },
+        {
+          "offset": 124,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetMaxValue",
+          "token": "0x0600096F"
+        },
+        {
+          "offset": 132,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00049D).GetEnumerator",
+          "token": "0x0A000C09"
+        },
+        {
+          "offset": 146,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00049E).get_Current",
+          "token": "0x0A000C0A"
+        },
+        {
+          "offset": 201,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetDuration",
+          "token": "0x06000970"
+        },
+        {
+          "offset": 230,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 257,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 286,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 291,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B0002F3)..ctor",
+          "token": "0x0A000575"
+        },
+        {
+          "offset": 325,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E8"
+        },
+        {
+          "offset": 341,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_SourceShip",
+          "token": "0x060009D8"
+        },
+        {
+          "offset": 352,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_SourcePart",
+          "token": "0x060009DC"
+        },
+        {
+          "offset": 363,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_SourcePlayerIndex",
+          "token": "0x060009DA"
+        },
+        {
+          "offset": 376,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0002F3).get_HasValue",
+          "token": "0x0A000744"
+        },
+        {
+          "offset": 397,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0002F3).GetValueOrDefault",
+          "token": "0x0A000745"
+        },
+        {
+          "offset": 402,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E8"
+        },
+        {
+          "offset": 407,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B000316)..ctor",
+          "token": "0x0A0005CF"
+        },
+        {
+          "offset": 414,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00008D).ApplyStatus",
+          "token": "0x0A000B93"
+        },
+        {
+          "offset": 421,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00049E).MoveNext",
+          "token": "0x0A000C0B"
+        },
+        {
+          "offset": 441,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 451,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules",
+      "name": "TryGetApplicationValues",
+      "token": "0x060009B4",
+      "il_bytes": 273,
+      "floats": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 51,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.GetCellFalloffValue",
+          "token": "0x060009B6"
+        },
+        {
+          "offset": 59,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.GetFalloffLimit",
+          "token": "0x060009B5"
+        },
+        {
+          "offset": 84,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 91,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Rand",
+          "token": "0x06000D5C"
+        },
+        {
+          "offset": 96,
+          "op": "callvirt",
+          "target": "Halfling.Random.Rand.Single",
+          "token": "0x0A000B94"
+        },
+        {
+          "offset": 115,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetValue",
+          "token": "0x0600096E"
+        },
+        {
+          "offset": 133,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 148,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetMaxValue",
+          "token": "0x0600096F"
+        },
+        {
+          "offset": 166,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 181,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.BaseStatusApplicationEffectRules.GetDuration",
+          "token": "0x06000970"
+        },
+        {
+          "offset": 199,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 227,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000B8C"
+        },
+        {
+          "offset": 245,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules.ApplyFalloff",
+          "token": "0x060009B7"
+        },
+        {
+          "offset": 250,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B0002F3)..ctor",
+          "token": "0x0A000575"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules",
+      "name": "DoEffect",
+      "token": "0x06000985",
+      "il_bytes": 550,
+      "floats": [
+        0.0
+      ],
+      "calls": [
+        {
+          "offset": 8,
+          "op": "newobj",
+          "target": "System.ArgumentNullException..ctor",
+          "token": "0x0A0001C9"
+        },
+        {
+          "offset": 15,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_Target",
+          "token": "0x060009E4"
+        },
+        {
+          "offset": 31,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.CollectNuggetTarget.get_Nugget",
+          "token": "0x06003592"
+        },
+        {
+          "offset": 38,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimNode.get_Sim",
+          "token": "0x06000469"
+        },
+        {
+          "offset": 44,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_Sim",
+          "token": "0x060009CD"
+        },
+        {
+          "offset": 53,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.CollectNuggetTarget.get_Sink",
+          "token": "0x06003594"
+        },
+        {
+          "offset": 60,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Resources.IResourceSink.get_Sim",
+          "token": "0x0600151B"
+        },
+        {
+          "offset": 66,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_Sim",
+          "token": "0x060009CD"
+        },
+        {
+          "offset": 86,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Resources.IResourceSink.GetDeliveryDestination",
+          "token": "0x06001532"
+        },
+        {
+          "offset": 98,
+          "op": "call",
+          "target": "Cosmoteer.Crew.Destination.TryConvertToExternal",
+          "token": "0x06005884"
+        },
+        {
+          "offset": 107,
+          "op": "call",
+          "target": "Cosmoteer.Crew.Destination.get_SpacePoint",
+          "token": "0x06005879"
+        },
+        {
+          "offset": 116,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0002FA).get_HasValue",
+          "token": "0x0A000583"
+        },
+        {
+          "offset": 125,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0002FA).GetValueOrDefault",
+          "token": "0x0A0005F0"
+        },
+        {
+          "offset": 136,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_Sim",
+          "token": "0x060009CD"
+        },
+        {
+          "offset": 142,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.PushCurrentActionSourcePlayer",
+          "token": "0x0600054D"
+        },
+        {
+          "offset": 150,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_DetWorldLocation",
+          "token": "0x060035CB"
+        },
+        {
+          "offset": 161,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Subtraction",
+          "token": "0x0A0001BA"
+        },
+        {
+          "offset": 170,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_LengthSquared",
+          "token": "0x0A0001C1"
+        },
+        {
+          "offset": 178,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_Sim",
+          "token": "0x060009CD"
+        },
+        {
+          "offset": 183,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.SceneRoot.get_FixedUpdater",
+          "token": "0x0A0006F9"
+        },
+        {
+          "offset": 188,
+          "op": "callvirt",
+          "target": "Halfling.Timing.FixedUpdater.get_Interval",
+          "token": "0x0A00073F"
+        },
+        {
+          "offset": 193,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E7"
+        },
+        {
+          "offset": 203,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_LinearVelocity",
+          "token": "0x060035CD"
+        },
+        {
+          "offset": 214,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Multiply",
+          "token": "0x0A0001C5"
+        },
+        {
+          "offset": 223,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.get_LengthSquared",
+          "token": "0x0A0001C1"
+        },
+        {
+          "offset": 235,
+          "op": "call",
+          "target": "Halfling.Extensions.Squared",
+          "token": "0x0A0001C0"
+        },
+        {
+          "offset": 244,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules.TransferToSink",
+          "token": "0x06000986"
+        },
+        {
+          "offset": 260,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules.GetRequestedTransfer",
+          "token": "0x06000987"
+        },
+        {
+          "offset": 278,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_Quantity",
+          "token": "0x060035C9"
+        },
+        {
+          "offset": 289,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules.SplitUnrequestedResources",
+          "token": "0x0600098A"
+        },
+        {
+          "offset": 296,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.Normalize",
+          "token": "0x0A0001D4"
+        },
+        {
+          "offset": 304,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.get_Sim",
+          "token": "0x060009CD"
+        },
+        {
+          "offset": 309,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.SceneRoot.get_FixedUpdater",
+          "token": "0x0A0006F9"
+        },
+        {
+          "offset": 314,
+          "op": "callvirt",
+          "target": "Halfling.Timing.FixedUpdater.get_Interval",
+          "token": "0x0A00073F"
+        },
+        {
+          "offset": 319,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E7"
+        },
+        {
+          "offset": 328,
+          "op": "call",
+          "target": "Halfling.Mathx.Sqrt",
+          "token": "0x0A0001C3"
+        },
+        {
+          "offset": 343,
+          "op": "call",
+          "target": "Halfling.Mathx.InverseLerp",
+          "token": "0x0A0006CA"
+        },
+        {
+          "offset": 352,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_LinearVelocity",
+          "token": "0x060035CD"
+        },
+        {
+          "offset": 362,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_LinearVelocity",
+          "token": "0x060035CD"
+        },
+        {
+          "offset": 379,
+          "op": "call",
+          "target": "Halfling.Mathx.Lerp",
+          "token": "0x0A000482"
+        },
+        {
+          "offset": 384,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Multiply",
+          "token": "0x0A0001C5"
+        },
+        {
+          "offset": 395,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Multiply",
+          "token": "0x0A0001C5"
+        },
+        {
+          "offset": 404,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Subtraction",
+          "token": "0x0A0001BA"
+        },
+        {
+          "offset": 409,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.set_LinearVelocity",
+          "token": "0x060035CE"
+        },
+        {
+          "offset": 416,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_LinearVelocity",
+          "token": "0x060035CD"
+        },
+        {
+          "offset": 435,
+          "op": "call",
+          "target": "Halfling.Mathx.Lerp",
+          "token": "0x0A000482"
+        },
+        {
+          "offset": 440,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Multiply",
+          "token": "0x0A0001C5"
+        },
+        {
+          "offset": 451,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Multiply",
+          "token": "0x0A0001C5"
+        },
+        {
+          "offset": 460,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Addition",
+          "token": "0x0A0001C8"
+        },
+        {
+          "offset": 465,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.set_LinearVelocity",
+          "token": "0x060035CE"
+        },
+        {
+          "offset": 471,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Resources.IResourceSink.get_Part",
+          "token": "0x0600151D"
+        },
+        {
+          "offset": 503,
+          "op": "call",
+          "target": "Halfling.Extensions.Squared",
+          "token": "0x0A0001C0"
+        },
+        {
+          "offset": 512,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Parts.Crew.CrewDestinationProximityToggle.GetOnPart",
+          "token": "0x06003067"
+        },
+        {
+          "offset": 525,
+          "op": "call",
+          "target": "Halfling.Timing.Time.op_Implicit",
+          "token": "0x0A0003E8"
+        },
+        {
+          "offset": 530,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Parts.Crew.CrewDestinationProximityToggle.OpenForDuration",
+          "token": "0x06003066"
+        },
+        {
+          "offset": 543,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules",
+      "name": "TransferToSink",
+      "token": "0x06000986",
+      "il_bytes": 108,
+      "floats": [],
+      "calls": [
+        {
+          "offset": 6,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules.GetRequestedTransfer",
+          "token": "0x06000987"
+        },
+        {
+          "offset": 18,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_Quantity",
+          "token": "0x060035C9"
+        },
+        {
+          "offset": 26,
+          "op": "call",
+          "target": "Halfling.Mathx.Min",
+          "token": "0x0A00025B"
+        },
+        {
+          "offset": 41,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_ResourceType",
+          "token": "0x060035C7"
+        },
+        {
+          "offset": 51,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Resources.IResourceSink.ReceiveResources",
+          "token": "0x06001534"
+        },
+        {
+          "offset": 61,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.SubtractResources",
+          "token": "0x060035DF"
+        },
+        {
+          "offset": 71,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules.SubtractRequestedResources",
+          "token": "0x06000988"
+        },
+        {
+          "offset": 82,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Resources.IResourceSink.get_Ship",
+          "token": "0x0600151C"
+        },
+        {
+          "offset": 91,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Resources.IResourceSink.get_Ship",
+          "token": "0x0600151C"
+        },
+        {
+          "offset": 102,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules.RequeueRemainingResources",
+          "token": "0x06000989"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules",
+      "name": "SplitUnrequestedResources",
+      "token": "0x0600098A",
+      "il_bytes": 349,
+      "floats": [],
+      "calls": [
+        {
+          "offset": 1,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_Quantity",
+          "token": "0x060035C9"
+        },
+        {
+          "offset": 10,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_ResourceType",
+          "token": "0x060035C7"
+        },
+        {
+          "offset": 17,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_DetWorldLocation",
+          "token": "0x060035CB"
+        },
+        {
+          "offset": 23,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.SceneNode.get_WorldRotation",
+          "token": "0x0A000576"
+        },
+        {
+          "offset": 29,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_Flags",
+          "token": "0x060035D1"
+        },
+        {
+          "offset": 35,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_LinearVelocity",
+          "token": "0x060035CD"
+        },
+        {
+          "offset": 41,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_AngularVelocity",
+          "token": "0x060035CF"
+        },
+        {
+          "offset": 57,
+          "op": "newobj",
+          "target": "Cosmoteer.Resources.Nugget..ctor",
+          "token": "0x060035DA"
+        },
+        {
+          "offset": 64,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimNode.get_Sim",
+          "token": "0x06000469"
+        },
+        {
+          "offset": 69,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Nuggets",
+          "token": "0x06000500"
+        },
+        {
+          "offset": 75,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.SimNuggetManager.AddNugget",
+          "token": "0x06003638"
+        },
+        {
+          "offset": 82,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.GetTransferJobsFor",
+          "token": "0x06001E6D"
+        },
+        {
+          "offset": 107,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B00048F)..ctor",
+          "token": "0x0A000BEE"
+        },
+        {
+          "offset": 118,
+          "op": "call",
+          "target": "System.Linq.Enumerable.OrderBy",
+          "token": "0x2B0000E1"
+        },
+        {
+          "offset": 123,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B0000BE).GetEnumerator",
+          "token": "0x0A0000C8"
+        },
+        {
+          "offset": 137,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B0000BD).get_Current",
+          "token": "0x0A0000C7"
+        },
+        {
+          "offset": 146,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.get_Sink",
+          "token": "0x06001E39"
+        },
+        {
+          "offset": 156,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.get_ResourcesRequested",
+          "token": "0x06001E3B"
+        },
+        {
+          "offset": 168,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.get_ResourcesInHand",
+          "token": "0x06001E3D"
+        },
+        {
+          "offset": 180,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.Cancel",
+          "token": "0x06001E66"
+        },
+        {
+          "offset": 193,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.Job.get_Ship",
+          "token": "0x06001D96"
+        },
+        {
+          "offset": 202,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Resources",
+          "token": "0x06000D40"
+        },
+        {
+          "offset": 210,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.get_Sink",
+          "token": "0x06001E39"
+        },
+        {
+          "offset": 219,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.get_IsSticky",
+          "token": "0x06001E44"
+        },
+        {
+          "offset": 226,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.get_TradeType",
+          "token": "0x06001E46"
+        },
+        {
+          "offset": 233,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.get_PricePerResource",
+          "token": "0x06001E47"
+        },
+        {
+          "offset": 240,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob.get_AutoCancel",
+          "token": "0x06001E48"
+        },
+        {
+          "offset": 253,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Jobs",
+          "token": "0x06000D4A"
+        },
+        {
+          "offset": 258,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.JobManager.AllocGlobalJobID",
+          "token": "0x06001DD6"
+        },
+        {
+          "offset": 263,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Resources.ResourceManager.ManualResourceTransfer",
+          "token": "0x06001597"
+        },
+        {
+          "offset": 271,
+          "op": "callvirt",
+          "target": "System.Collections.IEnumerator.MoveNext",
+          "token": "0x0A000047"
+        },
+        {
+          "offset": 289,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 297,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.get_Quantity",
+          "token": "0x060035C9"
+        },
+        {
+          "offset": 304,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.Nugget.SubtractResources",
+          "token": "0x060035DF"
+        },
+        {
+          "offset": 311,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Resources.IResourceSink.get_Ship",
+          "token": "0x0600151C"
+        },
+        {
+          "offset": 323,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Ship.get_OptionalConstructionManager",
+          "token": "0x06000D38"
+        },
+        {
+          "offset": 334,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Construction.ConstructionManager.IsDeconstructionNugget",
+          "token": "0x06001F0C"
+        },
+        {
+          "offset": 343,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Construction.ConstructionManager.RegisterDeconstructionNugget",
+          "token": "0x06001F0B"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob",
+      "name": "GetOrCreatePart",
+      "token": "0x06001D54",
+      "il_bytes": 880,
+      "floats": [
+        0.0,
+        1.0,
+        1.0,
+        -0.25,
+        -0.25
+      ],
+      "calls": [
+        {
+          "offset": 1,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.Job.get_Ship",
+          "token": "0x06001D96"
+        },
+        {
+          "offset": 8,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Parts",
+          "token": "0x06000D34"
+        },
+        {
+          "offset": 14,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 20,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000176).GetExactPart",
+          "token": "0x0A001114"
+        },
+        {
+          "offset": 34,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 43,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Parts.PartInfo.get_Rect",
+          "token": "0x0600247E"
+        },
+        {
+          "offset": 49,
+          "op": "call",
+          "target": "Cosmoteer.Ships.ShipUpdateInfo.TestBlockage",
+          "token": "0x06001079"
+        },
+        {
+          "offset": 59,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_ConstructionManager",
+          "token": "0x06000D37"
+        },
+        {
+          "offset": 64,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Construction.ConstructionManager.BeginBatchUpdate",
+          "token": "0x06001F02"
+        },
+        {
+          "offset": 77,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000615).Alloc",
+          "token": "0x0A001112"
+        },
+        {
+          "offset": 88,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 97,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Parts.PartInfo.get_PhysicalRect",
+          "token": "0x0600247F"
+        },
+        {
+          "offset": 106,
+          "op": "call",
+          "target": "Halfling.Geometry.IntRect.GetEnumerator",
+          "token": "0x0A000C63"
+        },
+        {
+          "offset": 120,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000009).get_Current",
+          "token": "0x0A000048"
+        },
+        {
+          "offset": 128,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Parts",
+          "token": "0x06000D34"
+        },
+        {
+          "offset": 136,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000176).get_Item",
+          "token": "0x0A000B68"
+        },
+        {
+          "offset": 152,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 163,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 178,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0005C7).op_Equality",
+          "token": "0x0A001C2E"
+        },
+        {
+          "offset": 190,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 224,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimNode.get_Sim",
+          "token": "0x06000469"
+        },
+        {
+          "offset": 229,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Nuggets",
+          "token": "0x06000500"
+        },
+        {
+          "offset": 240,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.SimNuggetManager.GetExpectedResourceDrop",
+          "token": "0x06003645"
+        },
+        {
+          "offset": 253,
+          "op": "call",
+          "target": "Cosmoteer.Extensions.AddCount",
+          "token": "0x2B0000B0"
+        },
+        {
+          "offset": 278,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Part.get_DamageFraction",
+          "token": "0x06002397"
+        },
+        {
+          "offset": 285,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 290,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartRules.get_Cost",
+          "token": "0x060024A9"
+        },
+        {
+          "offset": 302,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 307,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartRules.get_Cost",
+          "token": "0x060024A9"
+        },
+        {
+          "offset": 315,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Parts",
+          "token": "0x06000D34"
+        },
+        {
+          "offset": 326,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 332,
+          "op": "newobj",
+          "target": "Cosmoteer.Ships.Parts.PartReplacementInfo..ctor",
+          "token": "0x0600230D"
+        },
+        {
+          "offset": 337,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B00060A)..ctor",
+          "token": "0x0A001C2F"
+        },
+        {
+          "offset": 346,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartsManager.RemovePart",
+          "token": "0x0600253F"
+        },
+        {
+          "offset": 353,
+          "op": "callvirt",
+          "target": "System.Collections.IEnumerator.MoveNext",
+          "token": "0x0A000047"
+        },
+        {
+          "offset": 371,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 378,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Parts",
+          "token": "0x06000D34"
+        },
+        {
+          "offset": 384,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 395,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 406,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 417,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.get_PartToConstruct",
+          "token": "0x06001D4B"
+        },
+        {
+          "offset": 429,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_IsHumanPlayerShip",
+          "token": "0x06000D6E"
+        },
+        {
+          "offset": 436,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartsManager.CreatePart",
+          "token": "0x0600253D"
+        },
+        {
+          "offset": 466,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 471,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartRules.get_CostMinusUnderlying",
+          "token": "0x060024BD"
+        },
+        {
+          "offset": 478,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 483,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartRules.get_Cost",
+          "token": "0x060024A9"
+        },
+        {
+          "offset": 498,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 510,
+          "op": "call",
+          "target": "Halfling.Mathx.Ceiling",
+          "token": "0x0A000832"
+        },
+        {
+          "offset": 517,
+          "op": "call",
+          "target": "Halfling.Mathx.Max",
+          "token": "0x0A00025A"
+        },
+        {
+          "offset": 522,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Part.set_Health",
+          "token": "0x06002391"
+        },
+        {
+          "offset": 529,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000508).get_Count",
+          "token": "0x0A001C30"
+        },
+        {
+          "offset": 541,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Parts.Construction.PartConstructionTracker.GetConstructionTracker",
+          "token": "0x060030C7"
+        },
+        {
+          "offset": 550,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000508).GetEnumerator",
+          "token": "0x0A001563"
+        },
+        {
+          "offset": 564,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00071B).get_Current",
+          "token": "0x0A001564"
+        },
+        {
+          "offset": 577,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00057A).Deconstruct",
+          "token": "0x0A000ED8"
+        },
+        {
+          "offset": 598,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Construction.PartConstructionTracker.ReceiveResources",
+          "token": "0x060030C6"
+        },
+        {
+          "offset": 622,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_PhysicalRect",
+          "token": "0x0600223D"
+        },
+        {
+          "offset": 631,
+          "op": "call",
+          "target": "Halfling.Geometry.RotRect.op_Implicit",
+          "token": "0x0A00065D"
+        },
+        {
+          "offset": 636,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.DetTransformShapeToWorld",
+          "token": "0x2B0000E3"
+        },
+        {
+          "offset": 655,
+          "op": "call",
+          "target": "Halfling.Geometry.RotRect.Inflate",
+          "token": "0x0A00061F"
+        },
+        {
+          "offset": 662,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000319).Alloc",
+          "token": "0x0A0005E8"
+        },
+        {
+          "offset": 670,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimNode.get_Sim",
+          "token": "0x06000469"
+        },
+        {
+          "offset": 675,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_Nuggets",
+          "token": "0x06000500"
+        },
+        {
+          "offset": 687,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_IsHumanPlayerShip",
+          "token": "0x06000D6E"
+        },
+        {
+          "offset": 713,
+          "op": "callvirt",
+          "target": "Cosmoteer.Resources.SimNuggetManager.DropNuggets",
+          "token": "0x06003643"
+        },
+        {
+          "offset": 724,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_ConstructionManager",
+          "token": "0x06000D37"
+        },
+        {
+          "offset": 733,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00031B).get_Item",
+          "token": "0x0A0005EA"
+        },
+        {
+          "offset": 738,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Construction.ConstructionManager.RegisterDeconstructionNugget",
+          "token": "0x06001F0B"
+        },
+        {
+          "offset": 753,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B00031B).get_Count",
+          "token": "0x0A0005EB"
+        },
+        {
+          "offset": 768,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 776,
+          "op": "call",
+          "target": "TypeSpecification(0x1B00071B).MoveNext",
+          "token": "0x0A001565"
+        },
+        {
+          "offset": 796,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 803,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_ConstructionManager",
+          "token": "0x06000D37"
+        },
+        {
+          "offset": 809,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rect",
+          "token": "0x0600223C"
+        },
+        {
+          "offset": 815,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.GetProhibitedCells",
+          "token": "0x0600224D"
+        },
+        {
+          "offset": 821,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 836,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.CommonBasePart.get_Rules",
+          "token": "0x0600222A"
+        },
+        {
+          "offset": 841,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.PartRules.get_IsUnderlying",
+          "token": "0x060024BB"
+        },
+        {
+          "offset": 849,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Construction.ConstructionManager.EndBatchUpdate",
+          "token": "0x06001F03"
+        },
+        {
+          "offset": 862,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 869,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Part.get_IsUnderConstruction",
+          "token": "0x060023A8"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob",
+      "name": "OnCrewArrived",
+      "token": "0x06001D53",
+      "il_bytes": 153,
+      "floats": [
+        1.0
+      ],
+      "calls": [
+        {
+          "offset": 1,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.Job.get_Sim",
+          "token": "0x06001D99"
+        },
+        {
+          "offset": 7,
+          "op": "callvirt",
+          "target": "Cosmoteer.Crew.CrewSoul.get_PlayerIndex",
+          "token": "0x06005829"
+        },
+        {
+          "offset": 22,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.PushCurrentActionSourcePlayer",
+          "token": "0x0600054B"
+        },
+        {
+          "offset": 29,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Crew.Jobs.ConstructPartJob.GetOrCreatePart",
+          "token": "0x06001D54"
+        },
+        {
+          "offset": 48,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Parts.Construction.PartConstructionTracker.GetConstructionTracker",
+          "token": "0x060030C7"
+        },
+        {
+          "offset": 57,
+          "op": "callvirt",
+          "target": "Cosmoteer.Crew.CrewSoul.get_Rules",
+          "token": "0x0600581D"
+        },
+        {
+          "offset": 68,
+          "op": "callvirt",
+          "target": "Cosmoteer.Crew.CrewSoul.get_SpaceCrew",
+          "token": "0x06005821"
+        },
+        {
+          "offset": 73,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.SceneNode.get_WorldLocation",
+          "token": "0x0A000573"
+        },
+        {
+          "offset": 79,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Construction.PartConstructionTracker.DoConstruction",
+          "token": "0x060030C2"
+        },
+        {
+          "offset": 86,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Parts.Construction.PartConstructionTracker.get_Progress",
+          "token": "0x060030BA"
+        },
+        {
+          "offset": 100,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Crew.Jobs.Job.GetDestination",
+          "token": "0x06001DA8"
+        },
+        {
+          "offset": 123,
+          "op": "callvirt",
+          "target": "Cosmoteer.Crew.CrewSoul.get_SpaceCrew",
+          "token": "0x06005821"
+        },
+        {
+          "offset": 135,
+          "op": "call",
+          "target": "Cosmoteer.Crew.SpaceCrew.RenewConstructionBeams",
+          "token": "0x060058FB"
+        },
+        {
+          "offset": 146,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Bullets.Hits.DamagePoolBulletSplitRules",
+      "name": "DoEffect",
+      "token": "0x06005A2A",
+      "il_bytes": 139,
+      "floats": [],
+      "calls": [
+        {
+          "offset": 2,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Hits.DamagePoolBulletSplitData.get_PreHitValue",
+          "token": "0x06005A2F"
+        },
+        {
+          "offset": 9,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Hits.DamagePoolBulletSplitData.get_Pool",
+          "token": "0x06005A2D"
+        },
+        {
+          "offset": 14,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Hits.BulletDamagePool.get_DamageRemaining",
+          "token": "0x060059EF"
+        },
+        {
+          "offset": 36,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Hits.DamagePoolBulletSplitData.get_Pool",
+          "token": "0x06005A2D"
+        },
+        {
+          "offset": 41,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Hits.BulletDamagePool.get_DamageRemaining",
+          "token": "0x060059EF"
+        },
+        {
+          "offset": 57,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.AllocClone",
+          "token": "0x060009FE"
+        },
+        {
+          "offset": 68,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Hits.DamagePoolBulletSplitData.get_Pool",
+          "token": "0x06005A2D"
+        },
+        {
+          "offset": 73,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Hits.BulletDamagePool.get_BaseDamage",
+          "token": "0x060059F2"
+        },
+        {
+          "offset": 80,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_EffectScale",
+          "token": "0x060009F5"
+        },
+        {
+          "offset": 97,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectRules.DoEffect",
+          "token": "0x06000A10"
+        },
+        {
+          "offset": 115,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Hits.DamagePoolBulletSplitData.get_Pool",
+          "token": "0x06005A2D"
+        },
+        {
+          "offset": 121,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Hits.BulletDamagePool.set_DamageRemaining",
+          "token": "0x060059F0"
+        },
+        {
+          "offset": 132,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        }
+      ]
+    },
+    {
+      "type": "Cosmoteer.Bullets.Death.BaseBulletDeath",
+      "name": "Die",
+      "token": "0x06005A62",
+      "il_bytes": 1159,
+      "floats": [
+        1.0
+      ],
+      "calls": [
+        {
+          "offset": 1,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 6,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_IsMarkedForDestruction",
+          "token": "0x06005970"
+        },
+        {
+          "offset": 15,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 31,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 36,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 41,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.Physics.ScenePhysicsWrapper.get_Body",
+          "token": "0x0A000B83"
+        },
+        {
+          "offset": 46,
+          "op": "callvirt",
+          "target": "Halfling.Physics2D.Dynamics.Body.get_WorldCenter",
+          "token": "0x0A000E82"
+        },
+        {
+          "offset": 55,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Implicit",
+          "token": "0x0A0003C5"
+        },
+        {
+          "offset": 66,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Addition",
+          "token": "0x0A0001C8"
+        },
+        {
+          "offset": 73,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 104,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B0002FA)..ctor",
+          "token": "0x0A00060E"
+        },
+        {
+          "offset": 113,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0002FA).get_HasValue",
+          "token": "0x0A000583"
+        },
+        {
+          "offset": 122,
+          "op": "call",
+          "target": "TypeSpecification(0x1B0002FA).GetValueOrDefault",
+          "token": "0x0A0005F0"
+        },
+        {
+          "offset": 135,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Inequality",
+          "token": "0x0A0005DB"
+        },
+        {
+          "offset": 147,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 152,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 157,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.Physics.ScenePhysicsWrapper.get_Body",
+          "token": "0x0A000B83"
+        },
+        {
+          "offset": 162,
+          "op": "callvirt",
+          "target": "Halfling.Physics2D.Dynamics.Body.get_Rotation",
+          "token": "0x0A000FC9"
+        },
+        {
+          "offset": 167,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.RotateAroundOrigin",
+          "token": "0x0A0001C7"
+        },
+        {
+          "offset": 176,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_AdditionAssignment",
+          "token": "0x0A0001C6"
+        },
+        {
+          "offset": 182,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 218,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000A77).GetValueOrDefault",
+          "token": "0x0A003F55"
+        },
+        {
+          "offset": 259,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 264,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 269,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Physics.BulletPhysics.get_FrameOfReference",
+          "token": "0x060059D3"
+        },
+        {
+          "offset": 278,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 283,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 288,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.Physics.ScenePhysicsWrapper.get_LinearVelocity",
+          "token": "0x0A000C45"
+        },
+        {
+          "offset": 301,
+          "op": "newobj",
+          "target": "System.NotSupportedException..ctor",
+          "token": "0x0A000577"
+        },
+        {
+          "offset": 307,
+          "op": "newobj",
+          "target": "System.ArgumentOutOfRangeException..ctor",
+          "token": "0x0A00029E"
+        },
+        {
+          "offset": 314,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 324,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000490).get_HasValue",
+          "token": "0x0A000BF0"
+        },
+        {
+          "offset": 332,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 337,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_ComponentsByID",
+          "token": "0x0600595E"
+        },
+        {
+          "offset": 343,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 353,
+          "op": "call",
+          "target": "TypeSpecification(0x1B000490).get_Value",
+          "token": "0x0A000BF1"
+        },
+        {
+          "offset": 358,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000491).get_Item",
+          "token": "0x0A000BF2"
+        },
+        {
+          "offset": 368,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.IBulletComponentFactor.get_Factor",
+          "token": "0x060059A0"
+        },
+        {
+          "offset": 383,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 411,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 427,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Sim",
+          "token": "0x06005991"
+        },
+        {
+          "offset": 434,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 439,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 444,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.Physics.ScenePhysicsWrapper.get_Rotation",
+          "token": "0x0A000DC9"
+        },
+        {
+          "offset": 450,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 455,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.SceneNode.get_WorldUniformScale",
+          "token": "0x0A000669"
+        },
+        {
+          "offset": 461,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.Alloc",
+          "token": "0x060007B7"
+        },
+        {
+          "offset": 470,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.get_Parameters",
+          "token": "0x060007B3"
+        },
+        {
+          "offset": 476,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 481,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Buffs",
+          "token": "0x0600596A"
+        },
+        {
+          "offset": 486,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MediaEffectParams.AddBuffs",
+          "token": "0x060007A9"
+        },
+        {
+          "offset": 493,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.get_Parameters",
+          "token": "0x060007B3"
+        },
+        {
+          "offset": 499,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 504,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 509,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.Physics.ScenePhysicsWrapper.get_LinearVelocity",
+          "token": "0x0A000C45"
+        },
+        {
+          "offset": 514,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MediaEffectParams.set_WorldVelocity",
+          "token": "0x0600077E"
+        },
+        {
+          "offset": 521,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.get_Parameters",
+          "token": "0x060007B3"
+        },
+        {
+          "offset": 527,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MediaEffectParams.set_FrameOfReference",
+          "token": "0x06000780"
+        },
+        {
+          "offset": 534,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.get_Parameters",
+          "token": "0x060007B3"
+        },
+        {
+          "offset": 540,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MediaEffectParams.set_IsPenetrating",
+          "token": "0x0600079E"
+        },
+        {
+          "offset": 547,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.get_Parameters",
+          "token": "0x060007B3"
+        },
+        {
+          "offset": 554,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 570,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 576,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 581,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_EffectScale",
+          "token": "0x0600596B"
+        },
+        {
+          "offset": 586,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000C47"
+        },
+        {
+          "offset": 592,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MediaEffectParams.set_Intensity",
+          "token": "0x0600077C"
+        },
+        {
+          "offset": 599,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.get_Parameters",
+          "token": "0x060007B3"
+        },
+        {
+          "offset": 605,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 610,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_SourceShip",
+          "token": "0x06005963"
+        },
+        {
+          "offset": 615,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MediaEffectParams.set_SourceShip",
+          "token": "0x06000788"
+        },
+        {
+          "offset": 622,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.get_Parameters",
+          "token": "0x060007B3"
+        },
+        {
+          "offset": 628,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 633,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MediaEffectParams.set_SourceBullet",
+          "token": "0x0600078A"
+        },
+        {
+          "offset": 640,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.get_Parameters",
+          "token": "0x060007B3"
+        },
+        {
+          "offset": 646,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 651,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_TargetShip",
+          "token": "0x06005968"
+        },
+        {
+          "offset": 656,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MediaEffectParams.set_TargetShip",
+          "token": "0x0600078C"
+        },
+        {
+          "offset": 663,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.MediaEffects.MultiMediaEffectNode.PlayOneShot",
+          "token": "0x060007B8"
+        },
+        {
+          "offset": 670,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 698,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Sim",
+          "token": "0x06005991"
+        },
+        {
+          "offset": 705,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 710,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Buffs",
+          "token": "0x0600596A"
+        },
+        {
+          "offset": 716,
+          "op": "call",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.Alloc",
+          "token": "0x060009FC"
+        },
+        {
+          "offset": 726,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 731,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_SourceShip",
+          "token": "0x06005963"
+        },
+        {
+          "offset": 736,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_SourceShip",
+          "token": "0x060009D9"
+        },
+        {
+          "offset": 744,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 749,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_SourceShip",
+          "token": "0x06005963"
+        },
+        {
+          "offset": 770,
+          "op": "call",
+          "target": "Cosmoteer.Ships.Ship.get_Metadata",
+          "token": "0x06000D32"
+        },
+        {
+          "offset": 775,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.ShipMetadata.get_PlayerIndex",
+          "token": "0x06000EFC"
+        },
+        {
+          "offset": 780,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B000271)..ctor",
+          "token": "0x0A0002BC"
+        },
+        {
+          "offset": 785,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_SourcePlayerIndex",
+          "token": "0x060009DB"
+        },
+        {
+          "offset": 793,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 798,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_SourcePart",
+          "token": "0x06005964"
+        },
+        {
+          "offset": 803,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_SourcePart",
+          "token": "0x060009DD"
+        },
+        {
+          "offset": 811,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 816,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_SourceShipRelativePoint",
+          "token": "0x06005965"
+        },
+        {
+          "offset": 821,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_SourceShipRelativePoint",
+          "token": "0x060009DF"
+        },
+        {
+          "offset": 829,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 834,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_SourceBullet",
+          "token": "0x060009E1"
+        },
+        {
+          "offset": 842,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Sim",
+          "token": "0x06005991"
+        },
+        {
+          "offset": 847,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_CurrentActionSourcePlayer",
+          "token": "0x06000534"
+        },
+        {
+          "offset": 857,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 862,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_SourceShip",
+          "token": "0x06005963"
+        },
+        {
+          "offset": 873,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 878,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_SourceShip",
+          "token": "0x06005963"
+        },
+        {
+          "offset": 883,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.Ship.get_Metadata",
+          "token": "0x06000D32"
+        },
+        {
+          "offset": 888,
+          "op": "callvirt",
+          "target": "Cosmoteer.Ships.ShipMetadata.get_PlayerIndex",
+          "token": "0x06000EFC"
+        },
+        {
+          "offset": 894,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Sim",
+          "token": "0x06005991"
+        },
+        {
+          "offset": 899,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.SimRoot.get_LogicalTime",
+          "token": "0x0600051D"
+        },
+        {
+          "offset": 904,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B000316)..ctor",
+          "token": "0x0A0005CF"
+        },
+        {
+          "offset": 910,
+          "op": "newobj",
+          "target": "Cosmoteer.Simulation.ActionSourcePlayer..ctor",
+          "token": "0x0600056B"
+        },
+        {
+          "offset": 915,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_CurrentActionSourcePlayer",
+          "token": "0x060009E3"
+        },
+        {
+          "offset": 923,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 928,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 933,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.Physics.ScenePhysicsWrapper.get_LinearVelocity",
+          "token": "0x0A000C45"
+        },
+        {
+          "offset": 938,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_WorldVelocity",
+          "token": "0x060009D3"
+        },
+        {
+          "offset": 946,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_FrameOfReference",
+          "token": "0x060009D5"
+        },
+        {
+          "offset": 954,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 959,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 964,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.Physics.ScenePhysicsWrapper.get_Rotation",
+          "token": "0x0A000DC9"
+        },
+        {
+          "offset": 969,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_WorldDirection",
+          "token": "0x060009D7"
+        },
+        {
+          "offset": 978,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 994,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 1000,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 1005,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_EffectScale",
+          "token": "0x0600596B"
+        },
+        {
+          "offset": 1010,
+          "op": "callvirt",
+          "target": "TypeSpecification(0x1B000061).GetValue",
+          "token": "0x0A000C47"
+        },
+        {
+          "offset": 1016,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_EffectScale",
+          "token": "0x060009F5"
+        },
+        {
+          "offset": 1024,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 1029,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Target",
+          "token": "0x06005966"
+        },
+        {
+          "offset": 1034,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_Target",
+          "token": "0x060009E5"
+        },
+        {
+          "offset": 1042,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 1047,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_TargetShip",
+          "token": "0x06005968"
+        },
+        {
+          "offset": 1052,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.HitEffectParams.set_TargetShip",
+          "token": "0x060009E7"
+        },
+        {
+          "offset": 1058,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.get_Rules",
+          "token": "0x06005A60"
+        },
+        {
+          "offset": 1075,
+          "op": "callvirt",
+          "target": "Cosmoteer.Simulation.HitEffects.MultiHitEffectRules.DoEffect",
+          "token": "0x06000A23"
+        },
+        {
+          "offset": 1088,
+          "op": "callvirt",
+          "target": "System.IDisposable.Dispose",
+          "token": "0x0A000046"
+        },
+        {
+          "offset": 1095,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 1101,
+          "op": "call",
+          "target": "Cosmoteer.Bullets.BulletComponent.get_Bullet",
+          "token": "0x06005990"
+        },
+        {
+          "offset": 1106,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.get_Physics",
+          "token": "0x0600595F"
+        },
+        {
+          "offset": 1111,
+          "op": "callvirt",
+          "target": "Halfling.Scene2D.Physics.ScenePhysicsWrapper.get_Body",
+          "token": "0x0A000B83"
+        },
+        {
+          "offset": 1116,
+          "op": "callvirt",
+          "target": "Halfling.Physics2D.Dynamics.Body.get_WorldCenter",
+          "token": "0x0A000E82"
+        },
+        {
+          "offset": 1125,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Implicit",
+          "token": "0x0A0003C5"
+        },
+        {
+          "offset": 1136,
+          "op": "call",
+          "target": "Halfling.Geometry.Vector2.op_Addition",
+          "token": "0x0A0001C8"
+        },
+        {
+          "offset": 1141,
+          "op": "newobj",
+          "target": "TypeSpecification(0x1B0002FA)..ctor",
+          "token": "0x0A00060E"
+        },
+        {
+          "offset": 1147,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Death.BaseBulletDeath.SetsBarrierOnDeath",
+          "token": "0x06005A63"
+        },
+        {
+          "offset": 1153,
+          "op": "callvirt",
+          "target": "Cosmoteer.Bullets.Bullet.MarkForDestruction",
+          "token": "0x06005978"
         }
       ]
     }

@@ -901,14 +901,15 @@ static func thermal_resonance_bonuses(ship: Dictionary) -> Dictionary:
 static func factory_reload_mult(ship: Dictionary, gun_id: String, missile_mode: String = "he") -> float:
 	if ship.is_empty():
 		return 1.0
+	var oc := bool(ship.get("overclock", false))
 	if gun_id in [CANNON_MED, CANNON_LARGE, CANNON_DECK, FLAK_CANNON, CHAINGUN]:
 		if _has_alive_part(ship, FACTORY_AMMO):
-			return 0.85
+			return 0.65 if oc else 0.85
 	elif gun_id == MISSILE_LAUNCHER:
 		if missile_mode == "he" and _has_alive_part(ship, FACTORY_HE):
-			return 0.80
+			return 0.60 if oc else 0.80
 		if missile_mode == "mine" and _has_alive_part(ship, FACTORY_MINE):
-			return 0.80
+			return 0.60 if oc else 0.80
 	return 1.0
 
 
@@ -1063,6 +1064,10 @@ static func tick_tractor_beams(ship: Dictionary, other: Dictionary, side: String
 		tb.energy = maxi(0, int(tb.energy) - maxi(1, roundi(120.0 * dt)))
 		var pull_dir := -delta / maxf(dist, 0.001)
 		var force := float(tb.stats.get("tractor_force", 4500.0))
+		if bool(ship.get("overclock", false)):
+			var oc_tf := float(get_dll_mechanics().get("utility_and_power_overclock", {}).get("tractor_beam", {}).get("force_factor", 2.0))
+			force *= oc_tf
+			tb["heat"] = minf(120.0, float(tb.get("heat", 0.0)) + 22.0 * dt)
 		var accel := pull_dir * force / maxf(1.0, float(other.mass))
 		other.velocity = Vector2(other.velocity) + accel * dt
 		# Cosmoteer.Simulation.HitEffects.ImpulseEffectRules: Newton's 3rd-law reaction pull on emitter ship
@@ -1648,7 +1653,8 @@ static func tick_capacitor_distribution(ship: Dictionary, dt: float) -> int:
 	if cap_uids.is_empty():
 		return 0
 	var cfg: Dictionary = get_dll_mechanics().get("resource_distributor", {})
-	var max_transfer := maxi(1, roundi(float(cfg.get("capacitor_share_per_sec", 600.0)) * dt))
+	var cap_oc := float(get_dll_mechanics().get("utility_and_power_overclock", {}).get("capacitor_capacity_factor", 3.0)) if bool(ship.get("overclock", false)) else 1.0
+	var max_transfer := maxi(1, roundi(float(cfg.get("capacitor_share_per_sec", 600.0)) * cap_oc * dt))
 	var min_ratio := float(cfg.get("min_reserve_ratio", 0.15))
 	var cells_map: Dictionary = ship.get("cells", {})
 	var transferred_total := 0
@@ -2332,8 +2338,11 @@ static func tick_ion_beams(ship: Dictionary, other: Dictionary, side: String, ta
 		var spend := mini(int(emitter.energy), int(floor(power_cost)))
 		emitter.ion_power_accum = power_cost - float(spend)
 		emitter.energy -= spend
+		var ion_oc := 1.35 if bool(ship.get("overclock", false)) else 1.0
+		if ion_oc > 1.0:
+			emitter["heat"] = minf(120.0, float(emitter.get("heat", 0.0)) + 16.0 * dt)
 		var dir := Vector2.from_angle(float(ship.heading) + float(emitter.turret_angle_local))
-		beams.append(_trace_ion_beam(muzzle, dir, float(emitter.stats.get("range", 310.0)), float(emitter.stats.get("beam_dps", 2400.0)), float(emitter.stats.get("beam_structural_dps", 1400.0)), float(emitter.stats.get("ignite_intensity", 0.45)), 1.0, other, side, uid, dt))
+		beams.append(_trace_ion_beam(muzzle, dir, float(emitter.stats.get("range", 310.0)), float(emitter.stats.get("beam_dps", 2400.0)) * ion_oc, float(emitter.stats.get("beam_structural_dps", 1400.0)) * ion_oc, float(emitter.stats.get("ignite_intensity", 0.45)), ion_oc, other, side, uid, dt))
 	# Fire combined beams from energized Ion Prisms toward target (360-degree prism aim)
 	for puid in prism_inputs:
 		var prism: Dictionary = ship.parts[puid]
@@ -2721,7 +2730,11 @@ static func tick_point_defense(ship: Dictionary, side: String, projectiles: Arra
 		if pd.energy < cost:
 			continue
 		var origin := shield_world_center(ship, pd)
+		var pd_oc_active := bool(ship.get("overclock", false))
+		var pd_oc_cfg: Dictionary = get_dll_mechanics().get("utility_and_power_overclock", {}).get("point_defense", {})
 		var pd_range := float(pd.stats.get("pd_range", 68.0))
+		if pd_oc_active:
+			pd_range = maxf(pd_range, float(pd_oc_cfg.get("range", 150.0)))
 		var facing := shield_world_facing(ship, pd)
 		var half_arc := deg_to_rad(float(pd.stats.get("firing_arc_deg", 220.0))) * 0.5
 		var best_idx := -1
@@ -2741,7 +2754,10 @@ static func tick_point_defense(ship: Dictionary, side: String, projectiles: Arra
 		if best_idx >= 0:
 			var target_proj: Dictionary = projectiles[best_idx]
 			pd.energy -= cost
-			pd.pd_cooldown = float(pd.stats.get("pd_fire_interval", 0.18))
+			var base_pd_cd := float(pd.stats.get("pd_fire_interval", 0.18))
+			pd.pd_cooldown = minf(base_pd_cd, float(pd_oc_cfg.get("fire_interval", 0.08889))) if pd_oc_active else base_pd_cd
+			if pd_oc_active:
+				pd["heat"] = minf(120.0, float(pd.get("heat", 0.0)) + 2.5)
 			pd.turret_angle_local = wrapf((Vector2(target_proj.pos) - origin).angle() - float(ship.heading), -PI, PI)
 			target_proj.hp = maxf(0.0, float(target_proj.hp) - float(pd.stats.get("pd_damage", 140.0)))
 			var killed: bool = target_proj.hp <= 0.0
@@ -2793,3 +2809,185 @@ static func shield_summary(ship: Dictionary) -> Dictionary:
 		"pd_intercepts": pd_intercepts,
 		"active_fires": fires,
 	}
+
+
+## Wave 10 - Cosmoteer Meltdown Overclock (`OVERCLOCK { ... }` in Data/ships/terran/*/*.rules):
+## Returns exact weapon overclock multipliers, burst counts, AoE splash, shrapnel cone & stun parameters.
+static func weapon_overclock_profile(kind: String) -> Dictionary:
+	var cfg: Dictionary = get_dll_mechanics().get("weapon_overclock", {})
+	match kind:
+		"laser":
+			var ls: Dictionary = cfg.get("laser_small", {})
+			var rate := maxf(0.1, float(ls.get("fire_rate_factor", 2.25)))
+			return {
+				"fire_interval_mult": 1.0 / rate, "damage_mult": 1.0, "speed_mult": 1.0, "range_mult": 1.0,
+				"burst_count": 1, "aoe_radius": 0.0, "penetration_override": -1.0, "shield_mult": 1.0,
+				"shrapnel_cone": false, "crew_stun_radius": 0.0, "crew_stun_duration": 0.0, "control_stun": 0.0, "sim_heat": 6.0,
+			}
+		"heavy_laser":
+			var ll: Dictionary = cfg.get("laser_large", {})
+			var rate := maxf(0.1, float(ll.get("fire_rate_factor", 0.50)))
+			return {
+				"fire_interval_mult": 1.0 / rate, "damage_mult": float(ll.get("damage_factor", 1.50)), "speed_mult": 1.0, "range_mult": 1.0,
+				"burst_count": 1, "aoe_radius": float(ll.get("aoe_radius", 2.0)), "penetration_override": -1.0,
+				"shield_mult": float(ll.get("shield_damage_factor", 0.70)),
+				"shrapnel_cone": false, "crew_stun_radius": 0.0, "crew_stun_duration": 0.0, "control_stun": 0.0, "sim_heat": 18.0,
+			}
+		"cannon":
+			var cm: Dictionary = cfg.get("cannon_med", {})
+			return {
+				"fire_interval_mult": float(cm.get("fire_interval_factor", 2.0)), "damage_mult": 1.0, "speed_mult": 1.0, "range_mult": 1.0,
+				"burst_count": maxi(1, int(cm.get("burst_count", 3))), "aoe_radius": 0.0, "penetration_override": -1.0, "shield_mult": 1.0,
+				"shrapnel_cone": false, "crew_stun_radius": 0.0, "crew_stun_duration": 0.0, "control_stun": 0.0, "sim_heat": 12.0,
+			}
+		"cannon_large":
+			return {
+				"fire_interval_mult": 1.0, "damage_mult": 1.0, "speed_mult": 1.0, "range_mult": 1.0,
+				"burst_count": 1, "aoe_radius": 0.0, "penetration_override": -1.0, "shield_mult": 1.0,
+				"shrapnel_cone": true, "crew_stun_radius": 0.0, "crew_stun_duration": 0.0, "control_stun": 0.0, "sim_heat": 24.0,
+			}
+		"cannon_deck":
+			var cd: Dictionary = cfg.get("cannon_deck", {})
+			var rate := maxf(0.1, float(cd.get("fire_rate_factor", 0.50)))
+			return {
+				"fire_interval_mult": 1.0 / rate, "damage_mult": 1.45,
+				"speed_mult": float(cd.get("speed_factor", 2.75)), "range_mult": float(cd.get("range_factor", 2.0)),
+				"burst_count": 1, "aoe_radius": 4.2, "penetration_override": float(cd.get("penetration", 999.0)), "shield_mult": 1.0,
+				"shrapnel_cone": false,
+				"crew_stun_radius": float(cd.get("crew_stun_radius", 9.0)),
+				"crew_stun_duration": float(cd.get("crew_stun_duration", 1.5)),
+				"control_stun": 0.0, "sim_heat": 42.0,
+			}
+		"chaingun":
+			var cg: Dictionary = cfg.get("chaingun", {})
+			return {
+				"fire_interval_mult": float(cg.get("fire_interval_factor", 4.0)), "damage_mult": 1.0, "speed_mult": 1.0, "range_mult": 1.0,
+				"burst_count": maxi(1, int(cg.get("burst_count", 4))), "aoe_radius": 0.0, "penetration_override": -1.0, "shield_mult": 1.0,
+				"shrapnel_cone": false, "crew_stun_radius": 0.0, "crew_stun_duration": 0.0, "control_stun": 0.0, "sim_heat": 16.0,
+			}
+		"disruptor":
+			return {
+				"fire_interval_mult": 1.0, "damage_mult": 1.2, "speed_mult": 1.0, "range_mult": 1.0,
+				"burst_count": 1, "aoe_radius": 0.0, "penetration_override": -1.0, "shield_mult": 1.25,
+				"shrapnel_cone": false, "crew_stun_radius": 0.0, "crew_stun_duration": 0.0, "control_stun": 2.5, "sim_heat": 10.0,
+			}
+		"railgun":
+			var rg: Dictionary = cfg.get("railgun", {})
+			return {
+				"fire_interval_mult": 1.0, "damage_mult": float(rg.get("damage_pool_factor", 1.60)),
+				"speed_mult": float(rg.get("speed_factor", 2.0)), "range_mult": 1.25,
+				"burst_count": 1, "aoe_radius": 0.0, "penetration_override": float(rg.get("penetration", 999.0)), "shield_mult": 1.2,
+				"shrapnel_cone": false, "crew_stun_radius": 0.0, "crew_stun_duration": 0.0, "control_stun": 0.0, "sim_heat": 30.0,
+			}
+		_:
+			return {
+				"fire_interval_mult": 0.85, "damage_mult": 1.2, "speed_mult": 1.1, "range_mult": 1.0,
+				"burst_count": 1, "aoe_radius": 0.0, "penetration_override": -1.0, "shield_mult": 1.0,
+				"shrapnel_cone": false, "crew_stun_radius": 0.0, "crew_stun_duration": 0.0, "control_stun": 0.0, "sim_heat": 10.0,
+			}
+
+
+## Cosmoteer reactor OVERCLOCK (POWER_GENERATION_FACTOR = 300% / 250% / 150%).
+static func reactor_overclock_mult(part_id: String, overclock_active: bool) -> float:
+	if not overclock_active:
+		return 1.0
+	var rcfg: Dictionary = get_dll_mechanics().get("utility_and_power_overclock", {}).get("reactors", {}).get(part_id, {})
+	if not rcfg.is_empty():
+		return maxf(1.0, float(rcfg.get("power_generation_factor", 1.5)))
+	match part_id:
+		REACTOR_SMALL: return 3.0
+		REACTOR_MED: return 2.5
+		REACTOR_LARGE: return 1.5
+		_: return 1.0
+
+
+## Tick reactor overclock heat generation & radiator/heat-pipe cooling across ship parts.
+static func tick_thermal_overclock_cooling(ship: Dictionary, dt: float) -> Dictionary:
+	var ignited: Array[int] = []
+	if dt <= 0.0 or ship.is_empty():
+		return {"ignited": ignited}
+	var oc_active := bool(ship.get("overclock", false))
+	var cool_rate := 5.0
+	for uid in ship.get("ids", {}).get(RADIATOR, []):
+		if float(ship.parts[uid].get("hp", 0.0)) > 0.0:
+			cool_rate += 4.5
+	for uid in ship.get("ids", {}).get(HEAT_EXCHANGER, []):
+		if float(ship.parts[uid].get("hp", 0.0)) > 0.0:
+			cool_rate += 2.5
+	for pid in [HEAT_PIPE, HEAT_PIPE_CROSS, HEAT_PIPE_STRUCT]:
+		for uid in ship.get("ids", {}).get(pid, []):
+			if float(ship.parts[uid].get("hp", 0.0)) > 0.0:
+				cool_rate += 1.0
+	for uid_key in ship.get("parts", {}):
+		var uid := int(uid_key)
+		var p: Dictionary = ship.parts[uid]
+		if float(p.get("hp", 0.0)) <= 0.0:
+			continue
+		if not p.get("nozzles", []).is_empty():
+			continue # EngineRoom handles engine thermal_trip heat separately
+		var pid := str(p.get("id", ""))
+		var h := float(p.get("heat", 0.0))
+		if oc_active and is_reactor(pid):
+			var add_h := 16.0 if pid == REACTOR_SMALL else (22.0 if pid == REACTOR_MED else 30.0)
+			h += add_h * dt
+		if h > 0.0:
+			h = maxf(0.0, h - cool_rate * dt)
+			p["heat"] = h
+			if h >= 130.0 and ignite_part(p, 0.45):
+				ignited.append(uid)
+	return {"ignited": ignited}
+
+
+## Cosmoteer.Simulation.HitEffects.SpawnBulletsEffectRules (bullet_large_overclock.rules):
+## Spawns 20 armor-penetrating shrapnel pellets in an 80-degree forward cone on Large Cannon Overclock impact.
+static func spawn_large_cannon_overclock_shrapnel(bolt: Dictionary) -> Array[Dictionary]:
+	var cfg: Dictionary = get_dll_mechanics().get("weapon_overclock", {}).get("cannon_large", {})
+	var count: int = maxi(4, int(cfg.get("shrapnel_count", 20)))
+	var arc_rad := deg_to_rad(float(cfg.get("shrapnel_arc_deg", 80.0)))
+	var pen := float(cfg.get("shrapnel_penetration", 20.0))
+	var origin := Vector2(bolt.get("pos", Vector2.ZERO))
+	var base_vel := Vector2(bolt.get("velocity", Vector2.RIGHT))
+	var fwd := base_vel.angle() if base_vel.length_squared() > 1e-6 else 0.0
+	var spd := maxf(140.0, base_vel.length() * 0.85)
+	var dmg := float(bolt.get("damage", 2600.0)) * 0.14 * float(bolt.get("power", 1.0))
+	var side := str(bolt.get("side", "player"))
+	var src_uid := int(bolt.get("source_uid", -1))
+	var tgt_uid := int(bolt.get("target_uid", -1))
+	var hit_seed: Dictionary = bolt.get("hit_uids", {}).duplicate()
+	var out: Array[Dictionary] = []
+	for k in count:
+		var t := (float(k) / float(maxi(1, count - 1))) - 0.5
+		var ang := fwd + t * arc_rad
+		var dir := Vector2.from_angle(ang)
+		out.append({
+			"side": side, "source_uid": src_uid, "target_uid": tgt_uid, "aim_uid": tgt_uid, "progress": 0.0,
+			"kind": "cannon_shrapnel", "homing": false, "is_mine": false, "proximity": 0.0,
+			"turn_rate": 0.0, "hp": 100.0,
+			"shield_damage_mult": 0.85, "shield_energy_drain": 0, "emp_aoe": false,
+			"pierce": 0, "penetration": pen, "aoe_radius": 0.0, "hit_uids": hit_seed.duplicate(), "ignite": 0.06,
+			"pos": origin + dir * 0.4, "previous_pos": origin,
+			"velocity": dir * spd, "travelled": 0.0, "range": 36.0,
+			"speed": spd, "max_speed": spd, "accel": 0.0, "power": 1.0,
+			"damage": dmg, "structural_damage": dmg * 0.7,
+		})
+	return out
+
+
+## Cosmoteer.Simulation.HitEffects.AreaCrewStunEffectRules.StunCrewInside (cannon_deck.rules OVERCLOCK):
+## Stuns enemy crew within CREW_STUN_RADIUS (9 tiles) for CREW_STUN_DURATION (1.5s) on Deck Cannon impact.
+static func apply_deck_cannon_crew_stun(victim: Dictionary, center_world: Vector2, radius: float = 9.0, duration: float = 1.5) -> int:
+	if radius <= 0.1 or duration <= 0.0 or victim.is_empty():
+		return 0
+	var ship_pos := Vector2(victim.get("position", Vector2.ZERO))
+	var com := Vector2(victim.get("center_of_mass", Vector2.ZERO))
+	var hdg := float(victim.get("heading", 0.0))
+	var stunned := 0
+	for crew in victim.get("crew", []):
+		if not bool(crew.get("alive", false)):
+			continue
+		var c_local := Vector2(crew.get("pos", crew.get("at", Vector2.ZERO))) + Vector2(0.5, 0.5)
+		var c_world := ship_pos + (c_local - com).rotated(hdg)
+		if c_world.distance_to(center_world) <= radius:
+			crew["stun"] = maxf(float(crew.get("stun", 0.0)), duration)
+			stunned += 1
+	return stunned

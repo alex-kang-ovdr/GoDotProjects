@@ -457,5 +457,30 @@ func test() -> void:
 	var flak_kills := CombatSystems.tick_flak_defense(flak_ship, "player", salvo, 0.016)
 	_check(flak_kills.size() == 3 and int(flak_ship.parts[901].flak_intercepts) == 3, "Flak 4m airburst shreds all 3 clustered munitions while sparing distant missile (got %d)" % flak_kills.size())
 
+	# 35. Wave 10 - Meltdown Thermal Overclock: Large Cannon 20-pellet 80-deg shrapnel cone, Deck Cannon 9-tile crew stun, PD 150m rapid intercept, Tractor 2x force & Reactor 3x output
+	_check(int(mech.get("version", 0)) >= 10 and int(mech.get("traced_methods", 0)) >= 168, "dll_mechanics.json v10 traces >= 168 Cosmoteer.dll methods")
+	var lc_shrap := CombatSystems.spawn_large_cannon_overclock_shrapnel({"pos": Vector2(5.0, 0.0), "velocity": Vector2(220.0, 0.0), "damage": 2600.0, "power": 1.0, "side": "player", "source_uid": 10, "target_uid": 20})
+	_check(lc_shrap.size() == 20 and str(lc_shrap[0].kind) == "cannon_shrapnel" and is_equal_approx(float(lc_shrap[0].penetration), 20.0), "Large Cannon Overclock spawns 20 armor-piercing (pen=20) shrapnel in 80-deg cone")
+	var stun_ship := {
+		"position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0,
+		"crew": [
+			{"alive": true, "pos": Vector2(2.0, 2.0), "stun": 0.0},
+			{"alive": true, "pos": Vector2(20.0, 20.0), "stun": 0.0},
+		],
+	}
+	var stunned_n := CombatSystems.apply_deck_cannon_crew_stun(stun_ship, Vector2(2.5, 2.5), 9.0, 1.5)
+	_check(stunned_n == 1 and is_equal_approx(float(stun_ship.crew[0].stun), 1.5) and float(stun_ship.crew[1].stun) == 0.0, "AreaCrewStunEffectRules.StunCrewInside stuns crew within 9-tile radius for 1.5s")
+	var pd_oc_ship := {
+		"command": true, "overclock": true, "position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0,
+		"ids": {CombatSystems.POINT_DEFENSE: [951]},
+		"parts": {
+			951: {"uid": 951, "id": CombatSystems.POINT_DEFENSE, "hp": 1000.0, "energy": 500, "pd_cooldown": 0.0, "pd_intercepts": 0, "cell": Vector2i.ZERO, "size": Vector2i(1, 1), "rotation": 1, "stats": {"pd_range": 68.0, "pd_fire_interval": 0.18, "pd_damage": 140.0, "pd_energy_per_shot": 40, "firing_arc_deg": 220.0}},
+		},
+	}
+	var far_missile: Array[Dictionary] = [{"side": "enemy", "homing": true, "pos": Vector2(125.0, 0.0), "hp": 120.0}]
+	var pd_oc_shots := CombatSystems.tick_point_defense(pd_oc_ship, "player", far_missile, 0.016)
+	_check(pd_oc_shots.size() == 1 and float(pd_oc_ship.parts[951].pd_cooldown) < 0.10, "Overclocked Point Defense intercepts missile at 125m (150m range) with 11.25/s rapid cooldown")
+	_check(is_equal_approx(CombatSystems.reactor_overclock_mult(CombatSystems.REACTOR_SMALL, true), 3.0) and is_equal_approx(CombatSystems.reactor_overclock_mult(CombatSystems.REACTOR_MED, true), 2.5) and is_equal_approx(CombatSystems.reactor_overclock_mult(CombatSystems.REACTOR_LARGE, true), 1.5), "Reactor Overclock multipliers match 300% / 250% / 150% Cosmoteer rules")
+
 	print("DLL mechanics checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

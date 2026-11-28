@@ -194,6 +194,25 @@ TARGET_METHODS: list[tuple[str, str]] = [
     ("Cosmoteer.Ships.Crew.Jobs.SalvageJob", "OnPartSalvaged"),
     ("Cosmoteer.Ships.Formations.LineFormation", "MakeFormationInput"),
     ("Cosmoteer.Ships.Formations.CustomFormation", "MakeFormationInput"),
+    # Wave 10: Meltdown thermal overclock, crew stun, pooled grid status, damage-pool bullet split, area shield/crew damage, construction & nugget collection
+    ("Cosmoteer.Simulation.HitEffects.AreaCrewStunEffectRules", "StunCrewInside"),
+    ("Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules", "DamageShips"),
+    ("Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules", "DamageShip"),
+    ("Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules", "DamageShields"),
+    ("Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules", "DamageBullets"),
+    ("Cosmoteer.Simulation.HitEffects.AreaDamageEffectRules", "DamageCrew"),
+    ("Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules", "DoEffect"),
+    ("Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules", "TryAffectShip"),
+    ("Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules", "AffectCellsPooled"),
+    ("Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules", "AffectPartsPooled"),
+    ("Cosmoteer.Simulation.HitEffects.GridStatusApplicationEffectRules", "TryGetApplicationValues"),
+    ("Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules", "DoEffect"),
+    ("Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules", "TransferToSink"),
+    ("Cosmoteer.Simulation.HitEffects.CollectNuggetEffectRules", "SplitUnrequestedResources"),
+    ("Cosmoteer.Ships.Crew.Jobs.ConstructPartJob", "GetOrCreatePart"),
+    ("Cosmoteer.Ships.Crew.Jobs.ConstructPartJob", "OnCrewArrived"),
+    ("Cosmoteer.Bullets.Hits.DamagePoolBulletSplitRules", "DoEffect"),
+    ("Cosmoteer.Bullets.Death.BaseBulletDeath", "Die"),
 ]
 
 # Single-byte CIL opcodes operand lengths (excluding variable switch 0x45 and 0xFE two-byte prefix)
@@ -498,9 +517,36 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
     flak_rng = _read_float_rule(data_root / "shots/flak_large/flak_large.rules", r"\bRange\s*=\s*([0-9.]+)", 150.0)
     flak_rad = _read_float_rule(data_root / "shots/flak_large/flak_large.rules", r"Radius\s*=\s*([0-9.]+)", 4.0)
     flak_bullet_dmg = _read_float_rule(data_root / "shots/flak_large/flak_large.rules", r"TotalDamage\s*=\s*\{\s*BaseValue\s*=\s*([0-9.]+)", 3000.0)
+    oc_laser_sm_rate = _read_float_rule(data_root / "ships/terran/laser_blaster_small/laser_blaster_small.rules", r"FIRE_RATE_FACTOR\s*=\s*([0-9.]+)%", 225.0)
+    oc_laser_sm_heat = _read_float_rule(data_root / "ships/terran/laser_blaster_small/laser_blaster_small.rules", r"HEAT_PER_SHOT\s*=\s*([0-9.]+)", 90.0)
+    oc_laser_lg_rate = _read_float_rule(data_root / "ships/terran/laser_blaster_large/laser_blaster_large.rules", r"FIRE_RATE_FACTOR\s*=\s*([0-9.]+)%", 50.0)
+    oc_laser_lg_dmg = _read_float_rule(data_root / "ships/terran/laser_blaster_large/laser_blaster_large.rules", r"DAMAGE\s*=\s*([0-9.]+)%", 150.0)
+    oc_laser_lg_rad = _read_float_rule(data_root / "ships/terran/laser_blaster_large/laser_blaster_large.rules", r"DAMAGE_RADIUS\s*=\s*([0-9.]+)", 2.0)
+    oc_laser_lg_heat = _read_float_rule(data_root / "ships/terran/laser_blaster_large/laser_blaster_large.rules", r"HEAT_PER_SHOT\s*=\s*([0-9.]+)", 650.0)
+    oc_cannon_med_burst = int(_read_float_rule(data_root / "ships/terran/cannon_med/cannon_med.rules", r"BURST\s*=\s*([0-9]+)", 3.0))
+    oc_cannon_med_int = _read_float_rule(data_root / "ships/terran/cannon_med/cannon_med.rules", r"FIRE_INTERVAL_FACTOR\s*=\s*([0-9.]+)%", 200.0)
+    oc_cannon_med_heat = _read_float_rule(data_root / "ships/terran/cannon_med/cannon_med.rules", r"HEAT_PER_SHOT\s*=\s*([0-9.]+)", 370.0)
+    oc_cannon_lg_cnt = int(_read_float_rule(data_root / "shots/bullet_large/overclock/bullet_large_overclock.rules", r"Type\s*=\s*SpawnBullets[\s\S]{0,180}?Count\s*=\s*([0-9]+)", 20.0))
+    oc_cannon_lg_pen = _read_float_rule(data_root / "shots/bullet_large/overclock/bullet_large_overclock_shrapnel.rules", r"(?:PENETRATION|Penetration)\s*=\s*([0-9.]+)", 20.0)
+    oc_cannon_lg_heat = _read_float_rule(data_root / "ships/terran/cannon_large/cannon_large.rules", r"HEAT_PER_SHOT\s*=\s*([0-9.]+)", 1000.0)
+    oc_deck_pool = _read_float_rule(data_root / "ships/terran/cannon_deck/cannon_deck.rules", r"DAMAGE_POOL\s*=\s*([0-9.]+)", 10200.0)
+    oc_deck_stun_dur = _read_float_rule(data_root / "ships/terran/cannon_deck/cannon_deck.rules", r"CREW_STUN_DURATION\s*=\s*([0-9.]+)", 1.5)
+    oc_deck_stun_rad = _read_float_rule(data_root / "ships/terran/cannon_deck/cannon_deck.rules", r"CREW_STUN_RADIUS\s*=\s*([0-9.]+)", 9.0)
+    oc_deck_heat = _read_float_rule(data_root / "ships/terran/cannon_deck/cannon_deck.rules", r"HEAT_PER_SHOT\s*=\s*([0-9.]+)", 3500.0)
+    oc_chain_burst = int(_read_float_rule(data_root / "ships/terran/chaingun/chaingun.rules", r"BURST_COUNT\s*=\s*([0-9]+)", 4.0))
+    oc_chain_heat = _read_float_rule(data_root / "ships/terran/chaingun/chaingun.rules", r"HEAT_PER_SHOT\s*=\s*([0-9.]+)", 600.0)
+    oc_disrupt_cmd = _read_float_rule(data_root / "ships/terran/disruptor/disruptor.rules", r"COMMAND_ROOM_EFFECTIVENESS\s*=\s*([0-9.]+)%", 25.0)
+    oc_rail_heat = _read_float_rule(data_root / "ships/terran/railgun_launcher/railgun_launcher.rules", r"SHOT_HEAT_PER_MODULE\s*=\s*([0-9.]+)", 1750.0)
+    oc_pd_range = _read_float_rule(data_root / "ships/terran/point_defense/point_defense.rules", r"OVERCLOCK[\s\S]{0,220}?RANGE\s*=\s*([0-9.]+)", 150.0)
+    oc_trac_force = _read_float_rule(data_root / "ships/terran/tractor_beam_emitter/tractor_beam_emitter.rules", r"FORCE_FACTOR\s*=\s*([0-9.]+)%", 200.0)
+    oc_reac_sm = _read_float_rule(data_root / "ships/terran/reactor_small/reactor_small.rules", r"POWER_GENERATION_FACTOR\s*=\s*([0-9.]+)%", 300.0)
+    oc_reac_md = _read_float_rule(data_root / "ships/terran/reactor_med/reactor_med.rules", r"POWER_GENERATION_FACTOR\s*=\s*([0-9.]+)%", 250.0)
+    oc_reac_lg = _read_float_rule(data_root / "ships/terran/reactor_large/reactor_large.rules", r"POWER_GENERATION_FACTOR\s*=\s*([0-9.]+)%", 150.0)
+    oc_cap_factor = _read_float_rule(data_root / "ships/terran/power_storage/power_storage.rules", r"CAPACITY_FACTOR\s*=\s*([0-9.]+)%", 300.0)
+    oc_fac_speed = _read_float_rule(data_root / "ships/terran/factory_ammo/factory_ammo.rules", r"SPEED_FACTOR\s*=\s*([0-9.]+)%", 300.0)
 
     mechanics = {
-        "version": 9,
+        "version": 10,
         "assembly_sha256": dll_sha,
         "traced_methods": len(methods),
         "penetration": {
@@ -800,6 +846,83 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
             "blast_radius": flak_rad,
             "anti_bullet_damage": flak_bullet_dmg,
             "anti_ship_damage": 1750.0,
+        },
+        "weapon_overclock": {
+            "source_class": "Cosmoteer.Bullets.Hits.DamagePoolBulletSplitRules",
+            "laser_small": {
+                "fire_rate_factor": round(oc_laser_sm_rate / 100.0, 4),
+                "heat_per_shot": oc_laser_sm_heat,
+            },
+            "laser_large": {
+                "fire_rate_factor": round(oc_laser_lg_rate / 100.0, 4),
+                "damage_factor": round(oc_laser_lg_dmg / 100.0, 4),
+                "aoe_radius": oc_laser_lg_rad,
+                "shield_damage_factor": 0.70,
+                "heat_per_shot": oc_laser_lg_heat,
+            },
+            "cannon_med": {
+                "burst_count": oc_cannon_med_burst,
+                "fire_interval_factor": round(oc_cannon_med_int / 100.0, 4),
+                "heat_per_shot": oc_cannon_med_heat,
+            },
+            "cannon_large": {
+                "shrapnel_count": oc_cannon_lg_cnt,
+                "shrapnel_arc_deg": 80.0,
+                "shrapnel_penetration": oc_cannon_lg_pen,
+                "recoil_factor": 2.0,
+                "heat_per_shot": oc_cannon_lg_heat,
+            },
+            "cannon_deck": {
+                "range_factor": 2.0,
+                "speed_factor": 2.75,
+                "fire_rate_factor": 0.50,
+                "damage_pool": oc_deck_pool,
+                "penetration": 999.0,
+                "crew_stun_duration": oc_deck_stun_dur,
+                "crew_stun_radius": oc_deck_stun_rad,
+                "heat_per_shot": oc_deck_heat,
+            },
+            "chaingun": {
+                "burst_count": oc_chain_burst,
+                "fire_interval_factor": 4.0,
+                "recoil_factor": 3.0,
+                "heat_per_shot": oc_chain_heat,
+            },
+            "disruptor": {
+                "command_room_effectiveness": round(oc_disrupt_cmd / 100.0, 4),
+                "heat_per_shot": 300.0,
+            },
+            "railgun": {
+                "speed_factor": 2.0,
+                "damage_pool_factor": 1.60,
+                "penetration": 999.0,
+                "impulse_factor": 2.50,
+                "shot_heat_per_module": oc_rail_heat,
+            },
+            "beam_heat_per_sec": {
+                "ion": 1000.0,
+                "mining": 450.0,
+                "resonance": 1200.0,
+            },
+        },
+        "utility_and_power_overclock": {
+            "source_class": "Cosmoteer.Simulation.HitEffects.AreaCrewStunEffectRules",
+            "point_defense": {
+                "range": oc_pd_range,
+                "fire_interval": round(1.0 / 11.25, 5),
+                "recharging_heat_per_sec": 200.0,
+            },
+            "tractor_beam": {
+                "force_factor": round(oc_trac_force / 100.0, 4),
+                "firing_heat_per_sec": 2200.0,
+            },
+            "reactors": {
+                "cosmoteer.reactor_small": {"power_generation_factor": round(oc_reac_sm / 100.0, 4), "heat_per_sec": 900.0},
+                "cosmoteer.reactor_med": {"power_generation_factor": round(oc_reac_md / 100.0, 4), "heat_per_sec": 1600.0},
+                "cosmoteer.reactor_large": {"power_generation_factor": round(oc_reac_lg / 100.0, 4), "heat_per_sec": 2750.0},
+            },
+            "capacitor_capacity_factor": round(oc_cap_factor / 100.0, 4),
+            "factory_speed_factor": round(oc_fac_speed / 100.0, 4),
         },
     }
     return logic_trace, mechanics

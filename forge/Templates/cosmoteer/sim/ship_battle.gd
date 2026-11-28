@@ -519,11 +519,16 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			part.clock = 0
 			continue
 		part.clock += 1
-		if part.clock >= roundi(part.stats.production_interval * HZ):
+		var r_oc_mult := CombatSystems.reactor_overclock_mult(part.id, bool(ship.get("overclock", false)))
+		if part.clock >= maxi(1, roundi(part.stats.production_interval * HZ / maxf(1.0, r_oc_mult))):
 			part.energy = mini(part.capacity, part.energy + int(part.stats.production_quantity))
 			part.clock = 0
 	CombatSystems.tick_capacitor_distribution(ship, DT)
 	CombatSystems.tick_crew_self_repair(ship, DT)
+	var oc_cool := CombatSystems.tick_thermal_overclock_cooling(ship, DT)
+	for oc_ign in oc_cool.get("ignited", []):
+		_record("fire_start", side, int(oc_ign), int(oc_ign))
+		events[-1].pos = part_world(ship, int(oc_ign))
 	for id in CombatSystems.BRIDGE_IDS + [Special.ROCKET] + CombatSystems.WEAPON_IDS:
 		for uid in ship.ids.get(id, []):
 			ship.parts[uid].staffed = 0
@@ -535,6 +540,11 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 		var part: Dictionary = ship.parts[uid]
 		if part.hp <= 0 or part.staffed <= 0 or part.energy <= 0:
 			continue
+		if float(part.get("control_stun", 0.0)) > 0.0:
+			part["control_stun"] = maxf(0.0, float(part.get("control_stun", 0.0)) - DT)
+			part.energy = maxi(0, part.energy - maxi(1, roundi(140.0 * DT)))
+			if part.energy <= 0:
+				continue
 		part.clock += 1
 		if part.clock >= roundi(part.stats.drain_interval * HZ):
 			part.energy = maxi(0, part.energy - int(part.stats.drain_quantity))
@@ -553,11 +563,14 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			continue
 		var is_homing := bool(gun.stats.get("homing", false))
 		var custom_ov := bool(gun.stats.get("_custom_override", false))
-		var eff_range := float(gun.stats.range) * float(gun.get("rail_range_mult", 1.0)) * range_mult
 		var active_mode := missile_mode if side == "player" else ("mine" if not ship.ids.get(CombatSystems.FACTORY_MINE, []).is_empty() else "he")
 		var warhead := CombatSystems.missile_warhead_profile(active_mode, ship) if gun.id == CombatSystems.MISSILE_LAUNCHER else {}
+		var prelim_kind := str(warhead.kind) if not warhead.is_empty() else str(gun.stats.get("weapon_kind", "laser"))
+		var ship_oc := bool(ship.get("overclock", false)) and float(gun.get("heat", 0.0)) < 120.0
+		var oc_prof: Dictionary = CombatSystems.weapon_overclock_profile(prelim_kind) if ship_oc else {}
+		var eff_range := float(gun.stats.range) * float(gun.get("rail_range_mult", 1.0)) * range_mult * float(oc_prof.get("range_mult", 1.0))
 		if not warhead.is_empty() and not custom_ov:
-			eff_range = float(warhead.range) * range_mult
+			eff_range = float(warhead.range) * range_mult * float(oc_prof.get("range_mult", 1.0))
 		if is_homing:
 			var muzzle_pos := grid_world(ship, gun.mount_local)
 			var target_pos := part_world(other, target)
@@ -584,50 +597,66 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			var base_interval := float(gun.stats.fire_interval) * float(gun.get("rail_reload_mult", 1.0)) * CombatSystems.factory_reload_mult(ship, gun.id, active_mode)
 			if gun.id == CombatSystems.CHAINGUN:
 				base_interval = lerpf(float(gun.stats.fire_interval), float(gun.stats.get("fire_interval_min", 0.09)), float(gun.get("chaingun_spin", 0.0))) * CombatSystems.factory_reload_mult(ship, gun.id, active_mode)
+			base_interval *= float(oc_prof.get("fire_interval_mult", 1.0))
 			gun.release = _tick + roundi(gun.stats.fire_delay * HZ)
 			gun.ready = _tick + maxi(1, roundi(base_interval * HZ))
 		if _tick >= gun.release:
 			gun.release = -1
 			var muzzle := grid_world(ship, gun.mount_local)
-			var direction := Vector2.from_angle(ship.heading + gun.turret_angle_local)
+			var base_dir := Vector2.from_angle(ship.heading + gun.turret_angle_local)
 			var spent := mini(gun.energy, int(gun.stats.battery_per_shot))
 			gun.energy -= spent
-			gun.shots += 1
-			ship.shots += 1
 			var use_wh := (not warhead.is_empty()) and (not custom_ov)
-			var eff_speed := float(warhead.speed) if use_wh else float(gun.stats.projectile_speed) * float(gun.get("rail_speed_mult", 1.0))
-			var dmg_mult := float(gun.get("rail_damage_mult", 1.0))
-			var bolt_kind := str(warhead.kind) if not warhead.is_empty() else str(gun.stats.get("weapon_kind", "laser"))
+			var eff_speed := (float(warhead.speed) if use_wh else float(gun.stats.projectile_speed) * float(gun.get("rail_speed_mult", 1.0))) * float(oc_prof.get("speed_mult", 1.0))
+			var dmg_mult := float(gun.get("rail_damage_mult", 1.0)) * float(oc_prof.get("damage_mult", 1.0))
+			var bolt_kind := prelim_kind
 			var m_accel := CombatSystems.missile_acceleration(bolt_kind)
 			var init_speed := eff_speed * CombatSystems.missile_launch_speed_factor() if (is_homing and m_accel > 0.0) else eff_speed
-			projectiles.append({
-				"side": side, "source_uid": uid, "target_uid": target, "aim_uid": target, "progress": 0.0,
-				"kind": bolt_kind,
-				"homing": is_homing and not bool(warhead.get("is_mine", false)),
-				"is_mine": bool(warhead.get("is_mine", false)),
-				"proximity": float(warhead.get("proximity", 0.0)),
-				"turn_rate": deg_to_rad(float(gun.stats.get("turn_rate_deg", 0.0))),
-				"hp": float(gun.stats.get("missile_hp", 0.0)),
-				"shield_damage_mult": float(warhead.shield_damage_mult) if use_wh else float(gun.stats.get("shield_damage_mult", 1.0)),
-				"shield_energy_drain": int(warhead.shield_energy_drain) if not warhead.is_empty() else int(gun.stats.get("shield_energy_drain", 0)),
-				"emp_aoe": bool(warhead.get("emp_aoe", false)),
-				"pierce": int(gun.stats.get("pierce", 0)),
-				"penetration": float(gun.stats.get("penetration", CombatSystems.projectile_penetration(bolt_kind, dmg_mult))),
-				"aoe_radius": float(warhead.aoe_radius) if use_wh else float(gun.stats.get("aoe_radius", 0.0)),
-				"hit_uids": {},
-				"ignite": float(warhead.ignite) if use_wh else float(gun.stats.get("ignite_intensity", 0.0)),
-				"pos": muzzle, "previous_pos": muzzle,
-				"velocity": Flight.point_velocity(ship, muzzle) + direction * init_speed,
-				"travelled": 0.0, "range": eff_range,
-				"speed": init_speed,
-				"max_speed": eff_speed,
-				"accel": m_accel,
-				"power": float(spent) / gun.stats.battery_per_shot,
-				"damage": float(warhead.damage) if use_wh else float(gun.stats.damage) * dmg_mult,
-				"structural_damage": float(warhead.structural_damage) if use_wh else float(gun.stats.structural_damage) * dmg_mult,
-			})
-			CombatSystems.apply_weapon_recoil(ship, muzzle, direction, bolt_kind, dmg_mult)
-			_record("shot", side, uid, target)
+			var burst_n: int = maxi(1, int(oc_prof.get("burst_count", 1)))
+			var pen_override := float(oc_prof.get("penetration_override", -1.0))
+			var pen_val := pen_override if pen_override >= 0.0 else float(gun.stats.get("penetration", CombatSystems.projectile_penetration(bolt_kind, dmg_mult)))
+			var aoe_val := maxf(float(warhead.aoe_radius) if use_wh else float(gun.stats.get("aoe_radius", 0.0)), float(oc_prof.get("aoe_radius", 0.0)))
+			var sh_mult_val := (float(warhead.shield_damage_mult) if use_wh else float(gun.stats.get("shield_damage_mult", 1.0))) * float(oc_prof.get("shield_mult", 1.0))
+			if ship_oc:
+				gun["heat"] = minf(135.0, float(gun.get("heat", 0.0)) + float(oc_prof.get("sim_heat", 10.0)))
+			for b_idx in burst_n:
+				var spread := (float(b_idx) - float(burst_n - 1) * 0.5) * 0.04
+				var direction := base_dir.rotated(spread)
+				gun.shots += 1
+				ship.shots += 1
+				projectiles.append({
+					"side": side, "source_uid": uid, "target_uid": target, "aim_uid": target, "progress": 0.0,
+					"kind": bolt_kind,
+					"overclocked": ship_oc,
+					"shrapnel_cone": bool(oc_prof.get("shrapnel_cone", false)),
+					"crew_stun_radius": float(oc_prof.get("crew_stun_radius", 0.0)),
+					"crew_stun_duration": float(oc_prof.get("crew_stun_duration", 0.0)),
+					"control_stun": float(oc_prof.get("control_stun", 0.0)),
+					"homing": is_homing and not bool(warhead.get("is_mine", false)),
+					"is_mine": bool(warhead.get("is_mine", false)),
+					"proximity": float(warhead.get("proximity", 0.0)),
+					"turn_rate": deg_to_rad(float(gun.stats.get("turn_rate_deg", 0.0))),
+					"hp": float(gun.stats.get("missile_hp", 0.0)),
+					"shield_damage_mult": sh_mult_val,
+					"shield_energy_drain": int(warhead.shield_energy_drain) if not warhead.is_empty() else int(gun.stats.get("shield_energy_drain", 0)),
+					"emp_aoe": bool(warhead.get("emp_aoe", false)),
+					"pierce": int(gun.stats.get("pierce", 0)),
+					"penetration": pen_val,
+					"aoe_radius": aoe_val,
+					"hit_uids": {},
+					"ignite": float(warhead.ignite) if use_wh else float(gun.stats.get("ignite_intensity", 0.0)),
+					"pos": muzzle, "previous_pos": muzzle,
+					"velocity": Flight.point_velocity(ship, muzzle) + direction * init_speed,
+					"travelled": 0.0, "range": eff_range,
+					"speed": init_speed,
+					"max_speed": eff_speed,
+					"accel": m_accel,
+					"power": float(spent) / gun.stats.battery_per_shot,
+					"damage": (float(warhead.damage) if use_wh else float(gun.stats.damage) * float(gun.get("rail_damage_mult", 1.0))) * float(oc_prof.get("damage_mult", 1.0)),
+					"structural_damage": (float(warhead.structural_damage) if use_wh else float(gun.stats.structural_damage) * float(gun.get("rail_damage_mult", 1.0))) * float(oc_prof.get("damage_mult", 1.0)),
+				})
+				CombatSystems.apply_weapon_recoil(ship, muzzle, direction, bolt_kind, dmg_mult)
+				_record("shot", side, uid, target)
 	var active_ions := CombatSystems.tick_ion_beams(ship, other, side, target, DT)
 	active_ions.append_array(CombatSystems.tick_tractor_beams(ship, other, side, DT))
 	active_ions.append_array(CombatSystems.tick_manipulator_beams(ship, side, DT))
@@ -715,6 +744,9 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 
 
 func _crew_tick(ship: Dictionary, crew: Dictionary, side: String) -> void:
+	if float(crew.get("stun", 0.0)) > 0.0:
+		crew["stun"] = maxf(0.0, float(crew.get("stun", 0.0)) - DT)
+		return
 	if crew.station >= 0 and not _alive(ship, crew.station):
 		crew.station = -1
 		crew.role = "carrier"
@@ -914,6 +946,10 @@ func _fly() -> void:
 			var collapsed := CombatSystems.apply_shield_damage(shield_part, s_dmg, int(bolt.get("shield_energy_drain", 0)))
 			if str(bolt.get("kind", "")) == "missile_thermal":
 				CombatSystems.apply_thermal_missile_heat(victim, shield_uid, true)
+			if bool(bolt.get("shrapnel_cone", false)):
+				var s_bolt: Dictionary = bolt.duplicate()
+				s_bolt["pos"] = shield_hit.pos
+				spawned_shrapnel.append_array(CombatSystems.spawn_large_cannon_overclock_shrapnel(s_bolt))
 			actor.hits += 1
 			_last_hit = _tick
 			_record("shield_hit", bolt.side, shield_uid, bolt.target_uid)
@@ -973,6 +1009,14 @@ func _fly() -> void:
 				events[-1].pos = part_world(victim, int(th_uid))
 		if bkind == "mine":
 			spawned_shrapnel.append_array(CombatSystems.spawn_mine_shrapnel(bolt))
+		if bool(bolt.get("shrapnel_cone", false)):
+			var h_bolt: Dictionary = bolt.duplicate()
+			h_bolt["pos"] = contact.pos
+			spawned_shrapnel.append_array(CombatSystems.spawn_large_cannon_overclock_shrapnel(h_bolt))
+		if float(bolt.get("crew_stun_radius", 0.0)) > 0.0:
+			CombatSystems.apply_deck_cannon_crew_stun(victim, contact.pos, float(bolt.get("crew_stun_radius", 9.0)), float(bolt.get("crew_stun_duration", 1.5)))
+		if float(bolt.get("control_stun", 0.0)) > 0.0 and CombatSystems.is_bridge(part.id):
+			part["control_stun"] = maxf(float(part.get("control_stun", 0.0)), float(bolt.get("control_stun", 2.5)))
 		if part.hp == 0:
 			_on_part_destroyed(victim, uid, bolt.side, bolt.target_uid, contact.pos)
 		var aoe_r := float(bolt.get("aoe_radius", 0.0))
