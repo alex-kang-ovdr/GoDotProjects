@@ -1,18 +1,18 @@
 extends Node2D
 class_name OniRenderer
 
-# 원작 ONI 10-레이어 GPU 이펙트 셰이더 렌더링 파이프라인 1:1 복원:
+# 원작 ONI 12-셰이더 GPU 이펙트 렌더링 파이프라인 1:1 복원:
 #   Layer -1 (_sky_sprite): oni_space_sky.gdshader (Klei/Stars 3층 패럴랙스 + Klei/NorthernLights 오로라)
-#   Layer  0 (self): 바이옴 천연 배경벽
+#   Layer  0 (self + _backwall_sprite): 바이옴 천연 배경벽 + oni_backwall_array.gdshader (석고보드·열교환판 다이아 격자)
 #   Layer  1 (_gas_sprite, 온도모드 시 z=3): oni_gas_volume.gdshader (Klei/GasTest gasSteam01+skullgas + GridCompositor)
 #   Layer  1 (_liquid_sprite): oni_water_surface.gdshader (Klei/Liquid Water 89상수·커스틱·2층 기포·노멀굴절·마그마)
-#   Layer  2 (_terrain_fg_node + _tile_sheen_sprite): 심리스 암반·오토타일 + oni_tile_surface.gdshader (금속/유리 광택)
+#   Layer  2 (_terrain_fg_node + _tile_sheen_sprite): 심리스 암반·오토타일 + oni_tile_surface.gdshader (광택·과열·영하서리)
 #   Layer  3 (_biome_fx_sprite): oni_biome_fx.gdshader (3층 방사선안개·비등기포·3층 불씨·3층 서리)
-#   Layer  4 (_fg_node): 접촉 그림자 + 원작 KAnim 건물/로켓/간헐천/생물/대원
-#   Layer  5 (_fx_add_node): oni_bloomed_particles.gdshader (2x 가산 블룸 파티클·light_cone·smoke_trail·sparkle)
+#   Layer  4 (_fg_node): 접촉 그림자 + 원작 KAnim 건물/로켓/간헐천/스위피/생물/대원
+#   Layer  5 (_fx_add_node): oni_bloomed_particles.gdshader (2x 가산 블룸 파티클·래드볼트·light_cone·smoke_trail·sparkle)
 #   Layer  6 (_light_sprite): oni_light_compositor.gdshader (동적 라이트맵 + FogOfWar, blend_mul)
 #   Layer  7 (_bloom_sprite): oni_bloom_lights.gdshader (5탭 가우시안 블룸 + luma^3 3층 동굴 먼지 + lightrays, blend_add)
-#   Layer  8 (_overlay_fx_sprite): oni_overlay_fx.gdshader (Klei/Stipple 세균 + ScannerNetwork 해칭 + 방사선 파동)
+#   Layer  8 (_overlay_fx_sprite + _area_vis_sprite): oni_overlay_fx.gdshader + oni_area_visualizer.gdshader (배치·AoE·발사경로)
 #   Layer  9 (_conduit_fg_node): 선명한 배관(P)·전력(E)·자동화(L)·방(M)·채굴/건설/선택/상태 배지 UI
 
 var world: OniWorld
@@ -32,6 +32,11 @@ var _fx_particles: Array[Dictionary] = []
 var _sky_tex: ImageTexture
 var _sky_mat: ShaderMaterial
 var _sky_sprite: Sprite2D
+
+var _backwall_img: Image
+var _backwall_tex: ImageTexture
+var _backwall_mat: ShaderMaterial
+var _backwall_sprite: Sprite2D
 
 var _gas_img: Image
 var _gas_tex: ImageTexture
@@ -75,6 +80,11 @@ var _overlay_fx_tex: ImageTexture
 var _overlay_fx_mat: ShaderMaterial
 var _overlay_fx_sprite: Sprite2D
 
+var _area_vis_img: Image
+var _area_vis_tex: ImageTexture
+var _area_vis_mat: ShaderMaterial
+var _area_vis_sprite: Sprite2D
+
 var _terrain_fg_node: Node2D
 var _fg_node: Node2D
 var _conduit_fg_node: Node2D
@@ -96,6 +106,7 @@ func _load_shader_mat(path: String) -> ShaderMaterial:
 func get_active_shader_materials() -> Dictionary:
 	return {
 		"space_sky": _sky_mat,
+		"backwall_array": _backwall_mat,
 		"gas_volume": _gas_mat,
 		"water_surface": _liquid_mat,
 		"tile_surface": _tile_sheen_mat,
@@ -104,6 +115,7 @@ func get_active_shader_materials() -> Dictionary:
 		"light_compositor": _light_mat,
 		"bloom_lights": _bloom_mat,
 		"overlay_fx": _overlay_fx_mat,
+		"area_visualizer": _area_vis_mat,
 	}
 
 func _setup_render_layers() -> void:
@@ -128,6 +140,24 @@ func _setup_render_layers() -> void:
 		_sky_mat.set_shader_parameter("aurora_1_tex", OniMedia.get_shader_texture("aurora_1"))
 		_sky_sprite.material = _sky_mat
 	add_child(_sky_sprite)
+
+	# Layer 0b: Klei/BackWallArray 석고보드(진공 기밀) & 열교환판(3x3 고전도 다이아 격자) GPU 배경벽
+	_backwall_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_backwall_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_backwall_tex = ImageTexture.create_from_image(_backwall_img)
+	_backwall_sprite = Sprite2D.new()
+	_backwall_sprite.centered = false
+	_backwall_sprite.position = Vector2.ZERO
+	_backwall_sprite.scale = Vector2(ts_f, ts_f)
+	_backwall_sprite.texture = _backwall_tex
+	_backwall_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_backwall_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_backwall_sprite.z_index = 0
+	_backwall_mat = _load_shader_mat("res://shaders/oni_backwall_array.gdshader")
+	if _backwall_mat != null:
+		_backwall_mat.set_shader_parameter("normal_noise_tex", OniMedia.get_shader_texture("normal_noise"))
+		_backwall_sprite.material = _backwall_mat
+	add_child(_backwall_sprite)
 
 	# Layer 1a: Klei/GasTest + Flow + GridCompositor GPU 기체 볼륨 / 열화상 셰이더
 	_gas_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
@@ -289,6 +319,23 @@ func _setup_render_layers() -> void:
 		_overlay_fx_sprite.material = _overlay_fx_mat
 	add_child(_overlay_fx_sprite)
 
+	# Layer 8b: Klei/Area Visualizer + BuildingCell + RocketLaunchCondition GPU 영역·배치·발사경로 표시기
+	_area_vis_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_area_vis_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_area_vis_tex = ImageTexture.create_from_image(_area_vis_img)
+	_area_vis_sprite = Sprite2D.new()
+	_area_vis_sprite.centered = false
+	_area_vis_sprite.position = Vector2.ZERO
+	_area_vis_sprite.scale = Vector2(ts_f, ts_f)
+	_area_vis_sprite.texture = _area_vis_tex
+	_area_vis_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_area_vis_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_area_vis_sprite.z_index = 8
+	_area_vis_mat = _load_shader_mat("res://shaders/oni_area_visualizer.gdshader")
+	if _area_vis_mat != null:
+		_area_vis_sprite.material = _area_vis_mat
+	add_child(_area_vis_sprite)
+
 	# Layer 9: 배관(P)·전력(E)·자동화(L)·방(M) 오버레이 + 채굴/건설/선택/상태 배지 UI
 	_conduit_fg_node = Node2D.new()
 	_conduit_fg_node.z_index = 9
@@ -325,6 +372,12 @@ func tick_fx(delta: float) -> void:
 		_sky_mat.set_shader_parameter("solar_factor", solar_f)
 		_sky_mat.set_shader_parameter("rocket_travel", rocket_tr)
 		_sky_mat.set_shader_parameter("camera_world_pos", camera_world_pos)
+
+	if _backwall_mat != null:
+		var dim_bw := overlay_mode in ["gas", "pipe", "room", "germ", "logic", "decor", "power", "rad"]
+		_backwall_mat.set_shader_parameter("time_sec", _anim_time)
+		_backwall_mat.set_shader_parameter("camera_world_pos", camera_world_pos)
+		_backwall_mat.set_shader_parameter("dim_factor", 0.55 if dim_bw else 1.0)
 
 	if _gas_mat != null:
 		_gas_mat.set_shader_parameter("time_sec", _anim_time)
@@ -373,6 +426,9 @@ func tick_fx(delta: float) -> void:
 		elif overlay_mode == "rad":
 			okind = 2
 		_overlay_fx_mat.set_shader_parameter("overlay_kind", okind)
+
+	if _area_vis_mat != null:
+		_area_vis_mat.set_shader_parameter("time_sec", _anim_time)
 
 	var alive: Array[Dictionary] = []
 	for p: Dictionary in _fx_particles:
@@ -528,6 +584,8 @@ func _update_gpu_textures() -> void:
 					lights.append({"pos": Vector2(x + 0.5, y + 0.5), "radius": 5.8, "color": Color(0.18, 0.34, 0.44)})
 				elif b == "geyser_steam" or b == "geyser_water" or b == "geyser_hydrogen":
 					lights.append({"pos": Vector2(x + 0.5, y + 0.5), "radius": 5.0, "color": Color(0.26, 0.22, 0.30)})
+				elif b == "radbolt_gen":
+					lights.append({"pos": Vector2(x + 0.5, y + 0.5), "radius": 4.8, "color": Color(0.16, 0.42, 0.18)})
 
 	# 2) 48x32 GPU 필드 텍스처 전체 갱신 (기체+불쾌기체, 액체+메타, 금속광택, 바이옴FX, 라이트+FoW, 5탭 블룸, 오버레이FX)
 	var sky_vis_center := Vector2i(-1, -1)
@@ -588,6 +646,14 @@ func _update_gpu_textures() -> void:
 		bloom_accum[bi] += 1.0
 		bloom_accum[bi + 1] += 0.62
 		bloom_accum[bi + 2] += 0.18
+	for rb: Dictionary in world.radbolts:
+		var rbp: Vector2 = rb["pos"]
+		var rbx_i := clampi(int(round(rbp.x)), 0, w - 1)
+		var rby_i := clampi(int(round(rbp.y)), 0, h - 1)
+		var bi := world.idx(rbx_i, rby_i) * 3
+		bloom_accum[bi] += 0.36
+		bloom_accum[bi + 1] += 1.0
+		bloom_accum[bi + 2] += 0.30
 
 	for y in range(h):
 		for x in range(w):
@@ -676,6 +742,14 @@ func _update_gpu_textures() -> void:
 						l_kind = 0.5
 						boil_p = 538.0
 						frz_p = -57.0
+					elif lel == "SaltWater":
+						l_col = Color(0.20, 0.72, 0.86, h_ratio)
+						boil_p = 100.0
+						frz_p = -7.5
+					elif lel == "Brine":
+						l_col = Color(0.42, 0.76, 0.88, h_ratio)
+						boil_p = 103.0
+						frz_p = -22.5
 					elif lel == "Magma":
 						l_col = Color(0.98, 0.42, 0.07, h_ratio)
 						l_kind = 1.0
@@ -689,18 +763,34 @@ func _update_gpu_textures() -> void:
 					_liquid_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
 					_liquid_meta_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
 
-			# 2c) Klei/BatchedAnimationShine 고체 광석·금속타일·유리 광택 & 초고온 발광 림
+			# 2b-2) Klei/BackWallArray 석고보드(R) & 열교환판(G) + 국소 온도(B)
+			if _backwall_img != null:
+				var bw_v: int = world.has_backwall[i]
+				if bw_v > 0 and sol_el.is_empty():
+					var bw_r := 1.0 if bw_v == 1 else 0.0
+					var bw_g := 1.0 if bw_v == 2 else 0.0
+					var bw_t := clampf((tc_v + 10.0) / 100.0, 0.0, 1.0)
+					_backwall_img.set_pixel(x, y, Color(bw_r, bw_g, bw_t, 1.0))
+				else:
+					_backwall_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+
+			# 2c) Klei/BatchedAnimationShine + BatchedAnimationPstTemperature 광택·과열·영하 서리 림
 			if _tile_sheen_img != null:
 				var m_sh := 0.0
 				var h_gl := 0.0
 				var c_sp := 0.0
-				if sol_el in ["Cuprite", "GoldAmalgam", "IronOre", "Wolframite", "AluminumOre", "Lead", "Steel", "Niobium"] or b_id in ["metal_tile", "bunker_tile", "bunker_door"]:
+				var frost_m := 0.0
+				if sol_el in ["Cuprite", "GoldAmalgam", "IronOre", "Wolframite", "AluminumOre", "Lead", "Steel", "Niobium"] or b_id in ["metal_tile", "bunker_tile", "bunker_door", "power_transformer"]:
 					m_sh = 1.0
 				if sol_el in ["Ice", "Snow", "PollutedIce", "Diamond"] or b_id in ["glass_tile", "solar_panel"]:
 					c_sp = 1.0
 				if (not sol_el.is_empty() or not b_id.is_empty()) and tc_v > 85.0:
 					h_gl = clampf((tc_v - 85.0) / 120.0, 0.0, 1.0)
-				_tile_sheen_img.set_pixel(x, y, Color(m_sh, h_gl, c_sp, 1.0))
+				if (not b_id.is_empty() or world.has_liquid_pipe[i] == 1 or world.has_gas_pipe[i] == 1) and tc_v < 0.0:
+					frost_m = clampf((0.0 - tc_v) / 22.0, 0.0, 1.0)
+				elif b_id == "fridge" and world.machine_running[i] == 1:
+					frost_m = 0.35
+				_tile_sheen_img.set_pixel(x, y, Color(m_sh, h_gl, c_sp, frost_m))
 
 			# 2d) 라이트맵 + FogOfWar(alpha) + 동적 에미터 블룸 수집
 			var cd: int = _cavity_dist[i]
@@ -752,6 +842,10 @@ func _update_gpu_textures() -> void:
 						er += 0.62
 						eg += 0.32
 						eb += 0.92
+					elif b_id == "radbolt_gen":
+						er += 0.25
+						eg += 0.92
+						eb += 0.28
 				if b_id == "wheezewort":
 					er += 0.16
 					eg += 0.56
@@ -799,6 +893,66 @@ func _update_gpu_textures() -> void:
 				else:
 					_overlay_fx_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
 
+	# 2h) Klei/Area Visualizer + BuildingCell + RocketLaunchCondition GPU 영역·배치·발사경로 필드
+	if _area_vis_img != null:
+		_area_vis_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		var is_build_tool := not (active_tool in ["select", "dig", "deconstruct", "mop", "cancel"])
+		if is_build_tool and world.in_bounds(hover_cell.x, hover_cell.y):
+			var aoe_r := OniElements.get_building_aoe_radius(active_tool)
+			if aoe_r > 0:
+				for dy_a in range(-aoe_r, aoe_r + 1):
+					for dx_a in range(-aoe_r, aoe_r + 1):
+						var ax := hover_cell.x + dx_a
+						var ay := hover_cell.y + dy_a
+						if not world.in_bounds(ax, ay):
+							continue
+						var d_len := Vector2(float(dx_a), float(dy_a)).length()
+						var in_aoe := (maxi(absi(dx_a), absi(dy_a)) <= aoe_r) if aoe_r == 1 else (d_len <= float(aoe_r) + 0.35)
+						if in_aoe:
+							var fall := clampf(1.0 - d_len / float(aoe_r + 2), 0.26, 0.95)
+							_area_vis_img.set_pixel(ax, ay, Color(fall, 0.0, 0.0, 0.5))
+			if active_tool.begins_with("rocket_"):
+				for rx_c in range(hover_cell.x - 1, hover_cell.x + 2):
+					for ry_c in range(0, hover_cell.y):
+						if world.in_bounds(rx_c, ry_c):
+							var rci := world.idx(rx_c, ry_c)
+							var rbs := world.building[rci]
+							var blk := not world.solid_el[rci].is_empty() or rbs in ["tile", "insulated_tile", "bunker_tile", "metal_tile", "farm_tile", "hydroponic_tile"] or (rbs == "bunker_door" and world.bunker_closed)
+							var prev_p := _area_vis_img.get_pixel(rx_c, ry_c)
+							_area_vis_img.set_pixel(rx_c, ry_c, Color(prev_p.r, 0.0 if blk else 0.65, 0.88 if blk else 0.0, 0.5))
+			var can_b := world.can_place_building(hover_cell.x, hover_cell.y, active_tool)
+			var cur_p := _area_vis_img.get_pixel(hover_cell.x, hover_cell.y)
+			_area_vis_img.set_pixel(hover_cell.x, hover_cell.y, Color(cur_p.r, 1.0 if can_b else 0.0, 0.0 if can_b else 1.0, 1.0))
+		elif active_tool == "select" and world.in_bounds(selected_cell.x, selected_cell.y):
+			var sel_i := world.idx(selected_cell.x, selected_cell.y)
+			var sel_b := world.building[sel_i]
+			if sel_b.is_empty() and world.has_backwall[sel_i] == 2:
+				sel_b = "tempshift_plate"
+			var aoe_r2 := OniElements.get_building_aoe_radius(sel_b)
+			if aoe_r2 > 0:
+				for dy_a in range(-aoe_r2, aoe_r2 + 1):
+					for dx_a in range(-aoe_r2, aoe_r2 + 1):
+						var ax := selected_cell.x + dx_a
+						var ay := selected_cell.y + dy_a
+						if not world.in_bounds(ax, ay):
+							continue
+						var d_len := Vector2(float(dx_a), float(dy_a)).length()
+						var in_aoe := (maxi(absi(dx_a), absi(dy_a)) <= aoe_r2) if aoe_r2 == 1 else (d_len <= float(aoe_r2) + 0.35)
+						if in_aoe:
+							var fall := clampf(1.0 - d_len / float(aoe_r2 + 2), 0.28, 0.95)
+							_area_vis_img.set_pixel(ax, ay, Color(fall, 0.0, 0.0, 1.0 if (dx_a == 0 and dy_a == 0) else 0.5))
+			if sel_b.begins_with("rocket_"):
+				for rx_c in range(selected_cell.x - 1, selected_cell.x + 2):
+					for ry_c in range(0, selected_cell.y):
+						if world.in_bounds(rx_c, ry_c):
+							var rci := world.idx(rx_c, ry_c)
+							var rbs := world.building[rci]
+							var blk := not world.solid_el[rci].is_empty() or rbs in ["tile", "insulated_tile", "bunker_tile", "metal_tile", "farm_tile", "hydroponic_tile"] or (rbs == "bunker_door" and world.bunker_closed)
+							var prev_p := _area_vis_img.get_pixel(rx_c, ry_c)
+							_area_vis_img.set_pixel(rx_c, ry_c, Color(prev_p.r, 0.0 if blk else 0.65, 0.88 if blk else 0.0, 0.5))
+
+	if _backwall_tex != null and _backwall_img != null:
+		_backwall_tex.update(_backwall_img)
 	_gas_tex.update(_gas_img)
 	if _gas_danger_tex != null and _gas_danger_img != null:
 		_gas_danger_tex.update(_gas_danger_img)
@@ -815,6 +969,8 @@ func _update_gpu_textures() -> void:
 		_biome_fx_tex.update(_biome_fx_img)
 	if _overlay_fx_tex != null and _overlay_fx_img != null:
 		_overlay_fx_tex.update(_overlay_fx_img)
+	if _area_vis_tex != null and _area_vis_img != null:
+		_area_vis_tex.update(_area_vis_img)
 
 func _biome_backwall_element(x: int, y: int) -> String:
 	if Vector2(x - 7, y - 14).length() < 6.8:
@@ -1008,7 +1164,23 @@ func _draw_foreground() -> void:
 	_draw_conveyor_packets_on(_fg_node, ts)
 	_draw_meteors_on(_fg_node, ts)
 
-	# 생물(해치·푸프·빛벌레·가스 무 등 8종) & 대원
+	# 자율 청소 로봇 스위피(SweepBot) + 생물(해치·푸프·빛벌레·드레코 등) & 대원
+	var sb_tex := OniMedia.get_building_sprite("sweep_bot", int(floor(_anim_time * 5.0)) % 2 == 1)
+	for sb: Dictionary in world.sweep_bots:
+		var sbx := (float(sb.get("x", 24.0)) + 0.5) * float(ts)
+		var sby := float(int(sb.get("y", 16))) * float(ts)
+		var sdir := float(sb.get("dir", 1.0))
+		_fg_node.draw_rect(Rect2(sbx - 9.0, sby + float(ts) - 3.0, 18.0, 3.5), Color(0.02, 0.03, 0.05, 0.42), true)
+		if sb_tex != null:
+			var ssz := 24.0
+			var sty := sby + float(ts) - ssz + 1.5
+			if sdir < 0.0:
+				_fg_node.draw_texture_rect(sb_tex, Rect2(sbx + ssz * 0.5, sty, -ssz, ssz), false)
+			else:
+				_fg_node.draw_texture_rect(sb_tex, Rect2(sbx - ssz * 0.5, sty, ssz, ssz), false)
+		else:
+			_fg_node.draw_rect(Rect2(sbx - 8.0, sby + float(ts) - 10.0, 16.0, 8.0), Color(0.82, 0.86, 0.92, 1.0), true)
+		_fg_node.draw_circle(Vector2(sbx + sdir * 4.0, sby + float(ts) - 9.0), 2.0, Color(0.32, 0.96, 1.0, 0.95))
 	for cr: Dictionary in world.critters:
 		_draw_critter_on(_fg_node, cr, ts)
 	for dupe in world.duplicants:
@@ -1060,6 +1232,24 @@ func _draw_fx_add() -> void:
 			var rcy := 4.2 * float(ts) + world.rocket_y_offset
 			var pulse := 0.85 + 0.15 * sin(_anim_time * 30.0)
 			c.draw_texture_rect(smoke_tex, Rect2(rcx - 42.0, rcy, 84.0, 44.0 * pulse), false, Color(1.0, 0.62, 0.18, 0.62))
+
+	# 3b) 고에너지 입자 래드볼트(HighEnergyParticle 50 HEP) 가산 플라즈마 광탄 & 꼬리
+	for rb: Dictionary in world.radbolts:
+		var rbp: Vector2 = rb["pos"]
+		var rbv: Vector2 = rb["vel"]
+		var rpx := (rbp.x + 0.5) * float(ts)
+		var rpy := (rbp.y + 0.5) * float(ts)
+		var rdir := rbv.normalized() if rbv.length_squared() > 0.01 else Vector2(1.0, 0.0)
+		var rperp := Vector2(-rdir.y, rdir.x)
+		var rhead := Vector2(rpx, rpy)
+		c.draw_colored_polygon(PackedVector2Array([rhead + rperp * 5.0, rhead - rperp * 5.0, rhead - rdir * 28.0]), Color(0.28, 1.0, 0.34, 0.58))
+		c.draw_circle(rhead, 8.5, Color(0.32, 1.0, 0.38, 0.45))
+		c.draw_circle(rhead, 4.5, Color(0.84, 1.0, 0.78, 0.96))
+		if spark_tex != null:
+			var fw_r := float(spark_tex.get_width()) / 4.0
+			var fh_r := float(spark_tex.get_height())
+			var fi_r := int(floor(_anim_time * 12.0)) % 4
+			c.draw_texture_rect_region(spark_tex, Rect2(rhead.x - 12.0, rhead.y - 12.0, 24.0, 24.0), Rect2(float(fi_r) * fw_r, 0.0, fw_r, fh_r), Color(0.45, 1.0, 0.38, 0.85))
 
 	# 4) 실시간 가산 이펙트 파티클 (스파크·버블·물방울·연기·버스트)
 	for p: Dictionary in _fx_particles:
@@ -1154,7 +1344,7 @@ func _draw_overlay_front() -> void:
 				var b := world.building[i]
 				var is_pw := world.has_wire[i] == 1
 				var is_gen := b in ["generator", "coal_gen", "natgas_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "petrol_gen"]
-				var is_con := b in ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "ceiling_light", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "polymer_press", "rock_crusher", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "research_station", "super_computer", "planetarium", "telescope", "auto_sweeper", "sweep_station", "incubator", "space_scanner", "bunker_door", "massage_table", "jukebot", "arcade_cabinet", "sauna", "hottub", "gas_filter", "liquid_filter", "suit_maker", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance"]
+				var is_con := b in ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "power_transformer", "ceiling_light", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "polymer_press", "rock_crusher", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "research_station", "super_computer", "planetarium", "telescope", "auto_sweeper", "sweep_station", "incubator", "space_scanner", "bunker_door", "massage_table", "jukebot", "arcade_cabinet", "sauna", "hottub", "gas_filter", "liquid_filter", "suit_maker", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance"]
 				var is_bat := b == "battery" or b == "smart_battery"
 				if not is_pw and not is_gen and not is_con and not is_bat:
 					continue
@@ -1270,7 +1460,7 @@ func _draw_overlay_front() -> void:
 		for y in range(1, OniWorld.HEIGHT - 1):
 			for x in range(1, OniWorld.WIDTH - 1):
 				var b := world.building[world.idx(x, y)]
-				if b == "wheezewort" or b == "planetarium":
+				if b == "wheezewort" or b == "planetarium" or b == "radbolt_gen":
 					var wc := Vector2((float(x) + 0.5) * float(ts), (float(y) + 0.5) * float(ts))
 					var rad_r := 18.0 + fmod(_anim_time * 36.0, 62.0)
 					var a := clampf(1.0 - rad_r / 82.0, 0.0, 0.75)
@@ -1533,9 +1723,9 @@ func _draw_building_on(c: Node2D, x: int, y: int, i: int, b: String, ts: int) ->
 			var dw := float(ts) * 1.7
 			var dh := float(ts) * 1.7
 			draw_r = Rect2(p.x + (float(ts) - dw) * 0.5, p.y + float(ts) - dh + 2.0, dw, dh)
-		elif b in ["diffuser", "electrolyzer", "co2_skimmer", "water_sieve", "generator", "coal_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "petrol_gen", "research_station", "super_computer", "planetarium", "cot", "outhouse", "microbe_musher", "electric_grill", "liquid_reservoir", "gas_reservoir", "thermo_aquatuner", "metal_refinery", "oil_refinery", "rock_crusher", "kiln", "poi_vending", "poi_desk", "telescope", "ranch_station", "incubator", "oxygen_dock", "suit_dock", "suit_checkpoint", "jetsuit_dock", "jetsuit_checkpoint", "travel_tube_entrance", "sweep_station", "space_scanner", "medical_cot", "apothecary", "massage_table", "shower", "jukebot", "arcade_cabinet", "sauna", "hottub", "beach_chair", "wheezewort", "suit_maker"]:
-			var scale_w := 1.56 if b in ["planetarium", "super_computer", "sauna", "hottub", "beach_chair"] else (1.48 if b in ["steam_turbine", "solar_panel", "petrol_gen", "research_station", "cot", "generator", "water_sieve", "liquid_reservoir", "gas_reservoir", "thermo_aquatuner", "metal_refinery", "oil_refinery", "rock_crusher", "kiln", "poi_desk", "telescope", "ranch_station", "space_scanner", "medical_cot", "massage_table", "suit_maker"] else (1.15 if b in ["suit_dock", "suit_checkpoint", "jetsuit_dock", "jetsuit_checkpoint", "wheezewort"] else 1.30))
-			var scale_h := 1.54 if b in ["planetarium", "super_computer", "travel_tube_entrance", "sauna", "beach_chair"] else (1.42 if b in ["diffuser", "electrolyzer", "generator", "steam_turbine", "petrol_gen", "outhouse", "water_sieve", "poi_vending", "oil_refinery", "rock_crusher", "telescope", "incubator", "oxygen_dock", "suit_dock", "suit_checkpoint", "jetsuit_dock", "jetsuit_checkpoint", "space_scanner", "apothecary", "shower", "wheezewort", "suit_maker"] else 1.26)
+		elif b in ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "generator", "coal_gen", "natgas_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "petrol_gen", "power_transformer", "research_station", "super_computer", "planetarium", "cot", "outhouse", "microbe_musher", "electric_grill", "fridge", "compost", "liquid_reservoir", "gas_reservoir", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "polymer_press", "rock_crusher", "kiln", "poi_vending", "poi_desk", "telescope", "ranch_station", "incubator", "oxygen_dock", "suit_dock", "suit_checkpoint", "jetsuit_dock", "jetsuit_checkpoint", "travel_tube_entrance", "sweep_station", "space_scanner", "medical_cot", "apothecary", "massage_table", "shower", "jukebot", "arcade_cabinet", "sauna", "hottub", "beach_chair", "wheezewort", "suit_maker"]:
+			var scale_w := 1.56 if b in ["planetarium", "super_computer", "sauna", "hottub", "beach_chair", "polymer_press"] else (1.48 if b in ["steam_turbine", "solar_panel", "petrol_gen", "natgas_gen", "desalinator", "research_station", "cot", "generator", "water_sieve", "liquid_reservoir", "gas_reservoir", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "rock_crusher", "kiln", "poi_desk", "telescope", "ranch_station", "space_scanner", "medical_cot", "massage_table", "suit_maker", "compost"] else (1.15 if b in ["suit_dock", "suit_checkpoint", "jetsuit_dock", "jetsuit_checkpoint", "wheezewort", "deodorizer", "fridge", "power_transformer"] else 1.30))
+			var scale_h := 1.54 if b in ["planetarium", "super_computer", "travel_tube_entrance", "sauna", "beach_chair", "desalinator"] else (1.42 if b in ["diffuser", "electrolyzer", "generator", "steam_turbine", "petrol_gen", "natgas_gen", "polymer_press", "thermo_regulator", "fridge", "outhouse", "water_sieve", "poi_vending", "oil_refinery", "rock_crusher", "telescope", "incubator", "oxygen_dock", "suit_dock", "suit_checkpoint", "jetsuit_dock", "jetsuit_checkpoint", "space_scanner", "apothecary", "shower", "wheezewort", "suit_maker"] else 1.26)
 			var dw := float(ts) * scale_w
 			var dh := float(ts) * scale_h
 			var jitter := sin(_anim_time * 20.0) * 0.7 if running else 0.0
@@ -1558,9 +1748,9 @@ func _draw_building_on(c: Node2D, x: int, y: int, i: int, b: String, ts: int) ->
 			var dw := float(ts) * 1.08
 			var dh := float(ts) * 1.08
 			draw_r = Rect2(p.x + (float(ts) - dw) * 0.5, p.y + (float(ts) - dh) * 0.5, dw, dh)
-		elif b in ["atmo_sensor", "thermo_sensor", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_buffer", "logic_alarm", "gas_filter", "liquid_filter", "conveyor_chute"]:
-			var dw := float(ts) * (0.86 if b in ["atmo_sensor", "thermo_sensor", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_buffer", "logic_alarm"] else 1.08)
-			var dh := float(ts) * (0.86 if b in ["atmo_sensor", "thermo_sensor", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_buffer", "logic_alarm"] else 1.08)
+		elif b in ["atmo_sensor", "thermo_sensor", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "logic_alarm", "gas_filter", "liquid_filter", "liquid_shutoff", "gas_shutoff", "conveyor_chute"]:
+			var dw := float(ts) * (0.86 if b in ["atmo_sensor", "thermo_sensor", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "logic_alarm"] else 1.04)
+			var dh := float(ts) * (0.86 if b in ["atmo_sensor", "thermo_sensor", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "logic_alarm"] else 1.04)
 			draw_r = Rect2(p.x + (float(ts) - dw) * 0.5, p.y + (float(ts) - dh) * 0.5, dw, dh)
 		elif b in ["battery", "smart_battery", "storage", "liquid_pump", "gas_pump", "wash_basin", "wash_sink", "water_cooler", "flush_toilet", "mess_table", "ration_box", "flower_pot", "sculpture", "conveyor_loader"]:
 			var dw := float(ts) * 1.15
@@ -1605,8 +1795,13 @@ func _draw_building_on(c: Node2D, x: int, y: int, i: int, b: String, ts: int) ->
 			c.draw_circle(p + Vector2(float(ts) * 0.5, 6.0), 10.0, Color(1.0, 0.22, 0.18, 0.35 * ap))
 			c.draw_circle(p + Vector2(float(ts) * 0.5, 6.0), 3.5, Color(1.0, 0.35, 0.25, 0.98))
 
-		if running and b in ["diffuser", "electrolyzer", "co2_skimmer", "water_sieve", "generator", "coal_gen", "petrol_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "liquid_pump", "gas_pump", "research_station", "super_computer", "planetarium", "microbe_musher", "electric_grill", "thermo_aquatuner", "metal_refinery", "oil_refinery", "rock_crusher", "kiln", "aetn", "space_scanner"]:
+		if running and b in ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "generator", "coal_gen", "natgas_gen", "petrol_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "power_transformer", "liquid_pump", "gas_pump", "research_station", "super_computer", "planetarium", "microbe_musher", "electric_grill", "fridge", "compost", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "polymer_press", "rock_crusher", "kiln", "aetn", "space_scanner", "sweep_station"]:
 			c.draw_circle(p + Vector2(ts * 0.5, 4), 2.8, Color(0.38, 0.96, 0.65, 0.92))
+		if b == "fridge":
+			var chill_r := clampf((20.0 - world.fridge_temp_c[i]) / 19.0, 0.0, 1.0)
+			var ch_h := (ts - 8) * chill_r
+			c.draw_rect(Rect2(p.x + ts - 6, p.y + 4, 4, ts - 8), Color(0.08, 0.14, 0.20, 0.85), true)
+			c.draw_rect(Rect2(p.x + ts - 5, p.y + ts - 4 - ch_h, 2, ch_h), Color(0.38, 0.92, 1.0, 1.0), true)
 		if b == "liquid_reservoir" or b == "gas_reservoir":
 			var cap_r := 5000.0 if b == "liquid_reservoir" else 150.0
 			var rr := clampf(world.reservoir_mass[i] / cap_r, 0.0, 1.0)
@@ -1623,15 +1818,14 @@ func _draw_building_on(c: Node2D, x: int, y: int, i: int, b: String, ts: int) ->
 				c.draw_circle(p + Vector2(6, 6), 3.0, led)
 		elif b == "farm_tile" or b == "hydroponic_tile" or b == "planter_box":
 			var crop_key := world.farm_crop[i] if not world.farm_crop[i].is_empty() else "mealwood"
-			var sprite_key := crop_key if crop_key in ["mealwood", "bristle_blossom", "sleet_wheat"] else ("mealwood" if crop_key == "pincha_pepper" else "bristle_blossom")
+			var sprite_key := crop_key if crop_key in ["mealwood", "bristle_blossom", "sleet_wheat", "dusk_cap", "pincha_pepper", "oxy_fern", "thimble_reed"] else "mealwood"
 			var plant_tex := OniMedia.get_building_sprite(sprite_key, false)
 			var g := clampf(world.farm_growth[i], 0.35, 1.0)
 			if plant_tex != null:
 				var pw := float(ts) * (0.72 + 0.45 * g)
 				var ph := float(ts) * (0.72 + 0.55 * g)
 				var sway := sin(_anim_time * 2.2 + float(x)) * 1.5
-				var crop_tint := Color(0.76, 0.54, 1.0, 1.0) if crop_key == "dusk_cap" else (Color(1.0, 0.55, 0.32, 1.0) if crop_key == "pincha_pepper" else mod)
-				c.draw_texture_rect(plant_tex, Rect2(p.x + (float(ts) - pw) * 0.5 + sway, p.y - ph + 4.0, pw, ph), false, crop_tint)
+				c.draw_texture_rect(plant_tex, Rect2(p.x + (float(ts) - pw) * 0.5 + sway, p.y - ph + 4.0, pw, ph), false, mod)
 		elif b == "incubator" and not world.egg_incubations.is_empty():
 			var egg_p := clampf(float(world.egg_incubations[0].get("progress", 0.0)), 0.0, 1.0)
 			c.draw_rect(Rect2(p.x + 4, p.y + ts - 6, ts - 8, 4), Color(0.08, 0.12, 0.16, 0.90), true)
@@ -1646,6 +1840,23 @@ func _draw_building_on(c: Node2D, x: int, y: int, i: int, b: String, ts: int) ->
 		elif b == "planetarium" and not dim:
 			var pp := 0.65 + 0.35 * sin(_anim_time * 2.6)
 			c.draw_circle(p + Vector2(float(ts) * 0.5, float(ts) * 0.3), 26.0, Color(0.72, 0.42, 1.0, 0.14 * pp))
+	else:
+		# Spaced Out DLC 전용 래드볼트 생성기(HighEnergyParticleSpawner) 파라볼라 접시 + HEP 충전 바
+		if b == "radbolt_gen":
+			c.draw_rect(Rect2(p.x + 3.0, p.y + float(ts) - 8.0, float(ts) - 6.0, 8.0), Color(0.24, 0.28, 0.34, 1.0) * mod, true)
+			c.draw_rect(Rect2(p.x + 3.0, p.y + float(ts) - 8.0, float(ts) - 6.0, 8.0), Color(0.08, 0.10, 0.14, 0.95), false, 1.4)
+			var dish_c := p + Vector2(float(ts) * 0.5, float(ts) * 0.44)
+			c.draw_arc(dish_c, 11.5, 0.25, PI - 0.25, 16, Color(0.32, 0.92, 0.44, 0.95) * mod, 3.0)
+			c.draw_line(dish_c + Vector2(0.0, 10.0), p + Vector2(float(ts) * 0.5, float(ts) - 8.0), Color(0.46, 0.52, 0.60, 1.0) * mod, 3.0)
+			var gp := 0.65 + 0.35 * sin(_anim_time * 6.0) if running else 0.25
+			c.draw_circle(dish_c + Vector2(0.0, -3.0), 4.2, Color(0.45, 1.0, 0.38, gp))
+			var hep_r := clampf(world.hep_buffer[i] / 50.0, 0.0, 1.0)
+			c.draw_rect(Rect2(p.x + 4.0, p.y + float(ts) - 5.5, float(ts) - 8.0, 3.5), Color(0.06, 0.10, 0.08, 0.92), true)
+			c.draw_rect(Rect2(p.x + 4.0, p.y + float(ts) - 5.5, (float(ts) - 8.0) * hep_r, 3.5), Color(0.42, 1.0, 0.36, 1.0), true)
+		else:
+			var fb_col: Color = OniElements.get_building(b).get("color", Color(0.48, 0.56, 0.66))
+			c.draw_rect(rect.grow(-2.0), fb_col * mod, true)
+			c.draw_rect(rect.grow(-2.0), Color(0.08, 0.10, 0.14, 0.92), false, 1.5)
 
 func _draw_critter_on(c: Node2D, cr: Dictionary, ts: int) -> void:
 	var cid := String(cr["id"])

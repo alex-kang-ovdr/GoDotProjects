@@ -131,6 +131,14 @@ BUILDING_CONFIG_MAP = {
     "rocket_cargo_bay": "CargoBayConfig",
     "rocket_research_module": "ResearchModuleConfig",
     "rocket_command_module": "CommandModuleConfig",
+    "drywall": "ExteriorWallConfig",
+    "tempshift_plate": "ThermalBlockConfig",
+    "fridge": "RefrigeratorConfig",
+    "compost": "CompostConfig",
+    "desalinator": "DesalinatorConfig",
+    "power_transformer": "PowerTransformerSmallConfig",
+    "radbolt_gen": "HighEnergyParticleSpawnerConfig",
+    "sweep_station": "SweepBotStationConfig",
 }
 
 CRITTER_TUNING_MAP = {
@@ -153,6 +161,8 @@ CROP_CONFIG_MAP = {
     "wheezewort": "ColdBreatherConfig",
     "dusk_cap": "MushroomPlantConfig",
     "pincha_pepper": "SpiceVineConfig",
+    "oxy_fern": "OxyfernConfig",
+    "thimble_reed": "BasicFabricMaterialPlantConfig",
 }
 
 
@@ -746,6 +756,8 @@ def main():
     sw_min, sw_max, sw_ll, sw_lh = parse_plant_kelvin_bounds("ColdWheatConfig", (-55.0, 5.0, -155.0, 85.0))
     dc_min, dc_max, dc_ll, dc_lh = parse_plant_kelvin_bounds("MushroomPlantConfig", (5.0, 35.0, -45.0, 125.0))
     pp_min, pp_max, pp_ll, pp_lh = parse_plant_kelvin_bounds("SpiceVineConfig", (35.0, 85.0, -15.0, 175.0))
+    of_min, of_max, of_ll, of_lh = parse_plant_kelvin_bounds("OxyfernConfig", (0.0, 40.0, -20.0, 100.0))
+    tr_min, tr_max, tr_ll, tr_lh = parse_plant_kelvin_bounds("BasicFabricMaterialPlantConfig", (22.0, 37.0, -25.0, 105.0))
     botany_cs = {
         "mealwood": {
             "cs_class": "BasicSingleHarvestPlantConfig", "name_ko": "끼니나무",
@@ -776,6 +788,20 @@ def main():
             "min_c": pp_min, "max_c": pp_max, "lethal_low_c": pp_ll, "lethal_high_c": pp_lh,
             "growth_s": 4800.0, "kcal": 2000.0, "fert_el": "", "fert_kg_s": 0.0,
             "irrig_el": "DirtyWater", "irrig_kg_s": 0.0583, "need_light": False, "need_dark": False, "need_gas": "",
+        },
+        "oxy_fern": {
+            "cs_class": "OxyfernConfig", "name_ko": "산소 고사리",
+            "min_c": of_min, "max_c": of_max, "lethal_low_c": of_ll, "lethal_high_c": of_lh,
+            "growth_s": 3000.0, "kcal": 0.0, "fert_el": "Dirt", "fert_kg_s": 0.0067,
+            "irrig_el": "Water", "irrig_kg_s": 0.0317, "need_light": False, "need_dark": False, "need_gas": "CarbonDioxide",
+            "co2_in_kg_s": 0.000625, "o2_out_kg_s": 0.03125,
+        },
+        "thimble_reed": {
+            "cs_class": "BasicFabricMaterialPlantConfig", "name_ko": "골풀",
+            "min_c": tr_min, "max_c": tr_max, "lethal_low_c": tr_ll, "lethal_high_c": tr_lh,
+            "growth_s": 1200.0, "kcal": 0.0, "fert_el": "", "fert_kg_s": 0.0,
+            "irrig_el": "DirtyWater", "irrig_kg_s": 0.2667, "need_light": False, "need_dark": False, "need_gas": "",
+            "yield_el": "ReedFiber", "yield_units": 1.0,
         },
     }
 
@@ -1043,6 +1069,50 @@ def main():
                 "gas_kg_s": 1.0,
             },
             "logic_filter_delay_s": 5.0,
+            "fridge": {
+                "active_power_w": float(buildings_cs.get("fridge", {}).get("energy_w", 120.0)),
+                "saver_power_w": 20.0,
+                "target_temp_c": 1.0,
+                "spoil_mult": 0.20,
+            },
+            "compost": {
+                "pdirt_in_kg_s": 0.1,
+                "dirt_out_kg_s": 0.1,
+                "out_temp_c": 75.0,
+                "self_heat_kw": float(buildings_cs.get("compost", {}).get("self_heat_kw", 1.125)),
+            },
+            "desalinator": {
+                "power_w": float(buildings_cs.get("desalinator", {}).get("energy_w", 480.0)),
+                "salt_water_in_kg_s": 5.0,
+                "water_out_kg_s": 4.65,
+                "salt_out_kg_s": 0.35,
+            },
+            "power_transformer": {
+                "branch_limit_w": 1000.0,
+                "self_heat_kw": float(buildings_cs.get("power_transformer", {}).get("self_heat_kw", 1.0)),
+            },
+            "tempshift_plate": {
+                "mass_kg": 800.0,
+                "radius_cells": 1,
+                "tc_boost": 5.0,
+            },
+            "drywall": {
+                "mass_kg": 100.0,
+                "seals_vacuum": True,
+            },
+            "radbolt_gen": {
+                "power_w": float(buildings_cs.get("radbolt_gen", {}).get("energy_w", 480.0)),
+                "rad_to_hep_eff": 0.1,
+                "launch_threshold_hep": 50.0,
+                "speed_cells_s": 8.0,
+            },
+            "critter_metabolisms": {
+                "critter_slickster": {"in_el": "CarbonDioxide", "out_el": "CrudeOil", "ratio": 0.5, "min_c": 35.0},
+                "critter_drecko": {"scale_gas": "Hydrogen", "shear_el": "ReedFiber", "shear_kg": 2.0},
+                "critter_pacu": {"in_el": "Algae", "out_el": "PollutedDirt", "aquatic": True},
+                "critter_pip": {"in_el": "Dirt", "plants_wild": True},
+                "critter_pokeshell": {"in_el": "PollutedDirt", "out_el": "Sand", "ratio": 0.5},
+            },
         },
     }
 

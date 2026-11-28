@@ -44,8 +44,6 @@ func _ready() -> void:
 	_synth_player.stream = gen
 	_synth_player.volume_db = -14.0
 	add_child(_synth_player)
-	_synth_player.play()
-	_playback = _synth_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
 func _process(delta: float) -> void:
 	if muted or not bgm_enabled:
@@ -97,7 +95,13 @@ func _play_extracted(key: String, fallback_freq: float, fallback_dur := 0.07) ->
 	play_tone(fallback_freq, fallback_dur, 0.20)
 
 func play_tone(freq: float, duration := 0.07, gain := 0.22) -> void:
-	if muted or _playback == null:
+	if muted or _synth_player == null:
+		return
+	if not _synth_player.playing:
+		_synth_player.play()
+	if _playback == null:
+		_playback = _synth_player.get_stream_playback() as AudioStreamGeneratorPlayback
+	if _playback == null:
 		return
 	var frames := int(minf(float(_playback.get_frames_available()), _sample_rate * duration))
 	if frames <= 0:

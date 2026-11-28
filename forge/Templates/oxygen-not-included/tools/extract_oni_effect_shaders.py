@@ -95,6 +95,12 @@ TARGET_SHADERS = [
     ("sharedassets0.assets", 2786, "Klei/PostFX/LightBufferShadowed", "oni_bloom_lights.gdshader"),
     ("sharedassets0.assets", 2769, "Klei/BatchedAnimationShine", "oni_tile_surface.gdshader + oni_biome_fx.gdshader"),
     ("sharedassets0.assets", 2803, "Klei/Flow", "oni_gas_volume.gdshader"),
+    ("sharedassets0.assets", 2797, "Klei/Area Visualizer", "oni_area_visualizer.gdshader"),
+    ("sharedassets0.assets", 2760, "Klei/BuildingCell", "oni_area_visualizer.gdshader"),
+    ("sharedassets0.assets", 2785, "Klei/BackWallArray", "oni_backwall_array.gdshader"),
+    ("sharedassets0.assets", 2762, "Klei/BatchedAnimationPstTemperature", "oni_tile_surface.gdshader"),
+    ("sharedassets0.assets", 2767, "Klei/RocketPath", "main.gd OniStarmapCanvas + oni_area_visualizer.gdshader"),
+    ("sharedassets0.assets", 2801, "Klei/PostFX/RocketLaunchCondition", "oni_area_visualizer.gdshader"),
     ("sharedassets2.assets", 85, "Hidden/ColorCorrection3DLut", "oni_atmosphere_fx.gdshader"),
 ]
 

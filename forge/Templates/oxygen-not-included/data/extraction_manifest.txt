@@ -1,6 +1,6 @@
 {
   "source_path": "C:\\Temp\\Oxygen",
-  "extracted_at_utc": "2026-11-27T11:02:19.616344+00:00",
+  "extracted_at_utc": "2026-11-28T02:15:18.809006+00:00",
   "counts": {
     "ko_strings": 21114,
     "elements": 196,
@@ -51,15 +51,15 @@
     "csharp_typedefs": 17674,
     "csharp_constants": 6798,
     "csharp_tuning_classes": 155,
-    "csharp_building_defs": 106,
+    "csharp_building_defs": 114,
     "csharp_critter_tunings": 10,
-    "csharp_crop_configs": 6,
+    "csharp_crop_configs": 8,
     "csharp_foods": 60,
     "csharp_geysers": 27,
     "csharp_diseases": 5,
     "csharp_rooms": 19,
     "csharp_recipes": 16,
-    "csharp_botany_species": 5,
+    "csharp_botany_species": 7,
     "csharp_skills": 54
   },
   "source_hashes_sha256": {

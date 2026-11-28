@@ -60,14 +60,14 @@ const CATEGORIES := [
 ]
 
 const CAT_TOOLS := {
-	"base": ["tile", "insulated_tile", "metal_tile", "glass_tile", "door", "ladder", "fire_pole", "cot", "storage", "ceiling_light"],
-	"living": ["outhouse", "wash_basin", "flush_toilet", "mess_table", "ration_box", "microbe_musher", "electric_grill", "flower_pot", "decor_painting", "sculpture"],
+	"base": ["tile", "insulated_tile", "metal_tile", "glass_tile", "drywall", "door", "ladder", "fire_pole", "cot", "storage", "ceiling_light"],
+	"living": ["outhouse", "wash_basin", "flush_toilet", "mess_table", "ration_box", "fridge", "microbe_musher", "electric_grill", "flower_pot", "decor_painting", "sculpture"],
 	"med": ["medical_cot", "apothecary", "massage_table", "wash_sink", "shower", "water_cooler", "jukebot", "arcade_cabinet", "sauna", "hottub", "beach_chair"],
-	"power": ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "generator", "coal_gen", "natgas_gen", "hydrogen_gen", "petrol_gen", "steam_turbine", "solar_panel", "battery", "wire"],
-	"pipe": ["liquid_pipe", "liquid_pump", "liquid_vent", "liquid_reservoir", "liquid_filter", "liquid_shutoff", "gas_pipe", "gas_pump", "gas_vent", "gas_reservoir", "gas_filter", "gas_shutoff"],
-	"auto": ["logic_wire", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "logic_alarm", "smart_battery", "atmo_sensor", "thermo_sensor", "mech_door", "travel_tube", "travel_tube_entrance", "auto_sweeper", "conveyor_loader", "conveyor_chute"],
-	"colony": ["farm_tile", "hydroponic_tile", "planter_box", "wheezewort", "ranch_station", "incubator", "research_station", "super_computer", "rock_crusher", "kiln", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "polymer_press", "suit_maker", "suit_dock", "suit_checkpoint"],
-	"space": ["space_scanner", "bunker_tile", "bunker_door", "telescope", "planetarium", "jetsuit_dock", "jetsuit_checkpoint", "rocket_steam_engine", "rocket_petroleum_engine", "rocket_fuel_tank", "rocket_oxidizer_tank", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"],
+	"power": ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "generator", "coal_gen", "natgas_gen", "hydrogen_gen", "petrol_gen", "steam_turbine", "solar_panel", "power_transformer", "battery", "wire"],
+	"pipe": ["liquid_pipe", "liquid_pump", "liquid_vent", "liquid_reservoir", "liquid_filter", "liquid_shutoff", "desalinator", "gas_pipe", "gas_pump", "gas_vent", "gas_reservoir", "gas_filter", "gas_shutoff"],
+	"auto": ["logic_wire", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "logic_alarm", "smart_battery", "atmo_sensor", "thermo_sensor", "mech_door", "travel_tube", "travel_tube_entrance", "auto_sweeper", "sweep_station", "conveyor_loader", "conveyor_chute"],
+	"colony": ["farm_tile", "hydroponic_tile", "planter_box", "wheezewort", "compost", "tempshift_plate", "ranch_station", "incubator", "research_station", "super_computer", "rock_crusher", "kiln", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "polymer_press", "suit_maker", "suit_dock", "suit_checkpoint"],
+	"space": ["space_scanner", "bunker_tile", "bunker_door", "telescope", "planetarium", "radbolt_gen", "jetsuit_dock", "jetsuit_checkpoint", "rocket_steam_engine", "rocket_petroleum_engine", "rocket_fuel_tank", "rocket_oxidizer_tank", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"],
 }
 
 const WORLD_PRESETS := ["terra", "rime", "oceana", "badlands"]
@@ -80,6 +80,7 @@ func _ready() -> void:
 	add_child(audio)
 
 	world = OniWorld.new(73)
+	_seed_showcase_backwalls()
 	world.on_dig_completed = Callable(self, "_on_dig_completed")
 	world.on_build_completed = Callable(self, "_on_build_completed")
 	world.on_deconstruct_completed = Callable(self, "_on_deconstruct_completed")
@@ -105,6 +106,18 @@ func _ready() -> void:
 	_select_overlay("normal")
 	_set_speed(1.0)
 	_refresh_hud()
+
+func _seed_showcase_backwalls() -> void:
+	if world == null:
+		return
+	for bwx: int in [21, 26]:
+		var bi: int = world.idx(bwx, 15)
+		if world.solid_el[bi].is_empty():
+			world.has_backwall[bi] = 1
+	for tpx: int in [22, 25]:
+		var ti: int = world.idx(tpx, 15)
+		if world.solid_el[ti].is_empty():
+			world.has_backwall[ti] = 2
 
 func _install_ui_font() -> void:
 	if FileAccess.file_exists("res://assets/fonts/oni-ui.txt"):
@@ -304,6 +317,7 @@ func _build_hud() -> void:
 		var cur_i: int = WORLD_PRESETS.find(world.world_preset)
 		var next_preset := String(WORLD_PRESETS[(cur_i + 1) % WORLD_PRESETS.size()])
 		world.generate(world.seed_value + 1, next_preset)
+		_seed_showcase_backwalls()
 		_preset_btn.text = world.get_world_preset_label()
 		renderer.selected_cell = Vector2i(-1, -1)
 		_rebuild_tool_buttons()
@@ -866,12 +880,12 @@ func _run_logic_self_test() -> void:
 	var details_arr: Array = _last_self_test.get("details", [])
 	var p_cnt := int(_last_self_test.get("passed", 0))
 	var f_cnt := int(_last_self_test.get("failed", 0))
-	if bound_n == 10:
+	if bound_n == 12:
 		p_cnt += 1
-		details_arr.append("PASS [46/46] 런타임 GPU 셰이더 파이프라인 바인딩 10/10 (우주·기체·액체·광택·바이옴·가산입자·라이트·5탭블룸·오버레이·3DLUT)")
+		details_arr.append("PASS [50/50] 런타임 GPU 셰이더 파이프라인 바인딩 12/12 (우주·배경벽·기체·액체·광택열·바이옴·가산입자·라이트·5탭블룸·오버레이·영역표시·3DLUT)")
 	else:
 		f_cnt += 1
-		details_arr.append("FAIL [46/46] 런타임 GPU 셰이더 바인딩 부족 (%d/10)" % bound_n)
+		details_arr.append("FAIL [50/50] 런타임 GPU 셰이더 바인딩 부족 (%d/12)" % bound_n)
 	var t_cnt := p_cnt + f_cnt
 	_last_self_test["passed"] = p_cnt
 	_last_self_test["failed"] = f_cnt
@@ -1500,6 +1514,9 @@ func _refresh_hud() -> void:
 		if gcnt >= 20.0:
 			var gtn := "점액폐균" if String(info.get("germ_type", "")) == "SlimeLung" else "식중독균"
 			lines.append("세균: %s %.0f" % [gtn, gcnt])
+		var bw_ko := String(info.get("backwall", ""))
+		if not bw_ko.is_empty():
+			lines.append("배경벽: %s (%s)" % [bw_ko, "3x3 고전도 열교환" if bw_ko == "열교환판" else "우주 진공 기밀"])
 		if not String(info["building"]).is_empty():
 			var b_id := String(info["building"])
 			var bname := "인쇄기" if b_id == "pod" else String(OniElements.get_building(b_id).get("name_ko", b_id))
@@ -1508,6 +1525,11 @@ func _refresh_hud() -> void:
 				extra = " (%.1f kJ)" % (float(info["battery_j"]) / 1000.0)
 			elif b_id == "hydrogen_gen":
 				extra = " (H2 버퍼 %.2f kg)" % float(info["h2_buffer_kg"])
+			elif b_id == "fridge":
+				var ftc := float(info.get("fridge_temp_c", 20.0))
+				extra = " (내부 %.1f°C · %s)" % [ftc, "20W 절전" if ftc <= 1.2 else "120W 냉각"]
+			elif b_id == "radbolt_gen":
+				extra = " (HEP %.0f/50 · %s)" % [float(info.get("hep_buffer", 0.0)), "수집 중" if bool(info["machine_running"]) else "대기"]
 			elif b_id == "farm_tile" or b_id == "hydroponic_tile" or b_id == "planter_box":
 				var cn := String(info.get("farm_crop_ko", "끼니나무"))
 				var fs := String(info.get("farm_status", ""))
@@ -1535,7 +1557,7 @@ func _refresh_hud() -> void:
 				extra = " (신선도 %.0f%% · %s)" % [float(info.get("food_freshness", 100.0)), String(info.get("food_preservation_ko", ""))]
 			elif b_id in ["geyser_steam", "geyser_water", "geyser_hydrogen"]:
 				extra = " (%s)" % String(info.get("geyser_phase_ko", "분출 중"))
-			elif b_id in ["diffuser", "electrolyzer", "co2_skimmer", "water_sieve", "ceiling_light", "microbe_musher", "electric_grill", "coal_gen", "petrol_gen", "steam_turbine", "solar_panel", "liquid_pump", "gas_pump", "research_station", "super_computer", "planetarium", "rock_crusher", "kiln", "oil_refinery", "metal_refinery", "thermo_aquatuner", "space_scanner", "apothecary", "suit_maker"]:
+			elif b_id in ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "ceiling_light", "microbe_musher", "electric_grill", "compost", "coal_gen", "natgas_gen", "petrol_gen", "steam_turbine", "solar_panel", "power_transformer", "liquid_pump", "gas_pump", "research_station", "super_computer", "planetarium", "rock_crusher", "kiln", "oil_refinery", "metal_refinery", "polymer_press", "thermo_aquatuner", "thermo_regulator", "space_scanner", "apothecary", "suit_maker", "sweep_station"]:
 				extra = " [가동]" if bool(info["machine_running"]) else " [대기]"
 			lines.append("건물: %s%s" % [bname, extra])
 			var rname_rec := String(info.get("recipe_name", ""))

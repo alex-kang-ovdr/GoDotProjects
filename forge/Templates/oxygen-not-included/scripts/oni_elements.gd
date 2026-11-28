@@ -204,6 +204,13 @@ const BUILDING_COLORS := {
 	"gas_shutoff": Color(0.34, 0.94, 0.76, 1.0),
 	"logic_xor": Color(0.86, 0.56, 0.98, 1.0),
 	"logic_filter": Color(0.98, 0.72, 0.32, 1.0),
+	"drywall": Color(0.54, 0.60, 0.68, 1.0),
+	"tempshift_plate": Color(0.46, 0.72, 0.92, 1.0),
+	"fridge": Color(0.76, 0.92, 0.98, 1.0),
+	"compost": Color(0.58, 0.44, 0.28, 1.0),
+	"desalinator": Color(0.32, 0.78, 0.96, 1.0),
+	"power_transformer": Color(0.92, 0.68, 0.28, 1.0),
+	"radbolt_gen": Color(0.48, 0.98, 0.36, 1.0),
 }
 
 static func ensure_loaded() -> void:
@@ -325,6 +332,54 @@ static func ensure_loaded() -> void:
 			"name_ko": "FILTER 게이트", "cat": "auto", "desc": "초록 신호 5초 이상 지속 시 초록 출력",
 			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
 			"color": BUILDING_COLORS["logic_filter"],
+		},
+		"drywall": {
+			"name_ko": "석고보드", "cat": "base", "layer": "backwall",
+			"desc": "배경 기밀 벽체 — 우주(진공) 노출 구역의 기체·액체 유실 차단",
+			"cost_element": "SandStone", "cost_kg": 100.0, "build_time": 1.5,
+			"color": BUILDING_COLORS["drywall"],
+		},
+		"tempshift_plate": {
+			"name_ko": "열교환판", "cat": "colony", "layer": "backwall",
+			"desc": "배경 3x3 고전도 열평형 금속판 + 우주 진공 기밀 (800kg)",
+			"cost_element": "Granite", "cost_kg": 200.0, "build_time": 2.4,
+			"color": BUILDING_COLORS["tempshift_plate"],
+		},
+		"fridge": {
+			"name_ko": "냉장고", "cat": "living",
+			"desc": "1°C 냉장 보관(부패 20%) · 냉각 후 120W→20W 절전 모드 전환",
+			"cost_element": "Cuprite", "cost_kg": 100.0, "build_time": 2.2, "needs_floor": true,
+			"color": BUILDING_COLORS["fridge"],
+		},
+		"compost": {
+			"name_ko": "퇴비 더미", "cat": "colony",
+			"desc": "오염토/점액 → 비옥한 흙(Dirt) 75°C 발효 전환",
+			"cost_element": "SandStone", "cost_kg": 100.0, "build_time": 2.0, "needs_floor": true,
+			"color": BUILDING_COLORS["compost"],
+		},
+		"desalinator": {
+			"name_ko": "담수화기", "cat": "pipe",
+			"desc": "소금물/염수 5kg/s → 깨끗한 물 4.65kg/s + 소금 분리 (480W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
+			"color": BUILDING_COLORS["desalinator"],
+		},
+		"power_transformer": {
+			"name_ko": "소형 변압기", "cat": "power",
+			"desc": "고전력망→일반 전선 1kW 안전 분기 보호 (과부하 방지)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["power_transformer"],
+		},
+		"radbolt_gen": {
+			"name_ko": "래드볼트 생성기", "cat": "space",
+			"desc": "주변 방사선 수집 → 50 HEP 래드볼트 발사·핵연구 가속 (480W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 3.0, "needs_floor": true,
+			"color": BUILDING_COLORS["radbolt_gen"],
+		},
+		"sweep_station": {
+			"name_ko": "스위피 도크", "cat": "auto",
+			"desc": "자율 주행 스위피 로봇 출격 — 바닥 광물 수거·액체 닦기 (240W)",
+			"cost_element": "Cuprite", "cost_kg": 150.0, "build_time": 2.5, "needs_floor": true,
+			"color": BUILDING_COLORS["sweep_station"],
 		},
 	}
 	for ek_v in extra_buildings.keys():
@@ -497,7 +552,20 @@ static func get_lab_research_bonus() -> float:
 	return float(csharp_physiology.get("lab_research_bonus", 0.1))
 
 static func get_crop_ids() -> Array[String]:
-	return ["mealwood", "bristle_blossom", "sleet_wheat", "dusk_cap", "pincha_pepper"]
+	return ["mealwood", "bristle_blossom", "sleet_wheat", "dusk_cap", "pincha_pepper", "oxy_fern", "thimble_reed"]
+
+static func get_building_aoe_radius(b_id: String) -> int:
+	match b_id:
+		"auto_sweeper", "space_scanner", "telescope":
+			return 4
+		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture":
+			return 3
+		"flower_pot", "decor_painting", "radbolt_gen":
+			return 2
+		"tempshift_plate":
+			return 1
+		_:
+			return 0
 
 static func get_crop_spec(crop_id: String) -> Dictionary:
 	ensure_loaded()
