@@ -1696,24 +1696,34 @@ func setup_wind_turbine(cell: Vector2i = Vector2i(18, 8)) -> Dictionary:
 
 
 func set_space_condition(cond: String) -> Dictionary:
-	# "", "Eclipse", "SolarFlare", "ToxicFallout"
+	# "", "Eclipse", "SolarFlare", "ToxicFallout", "ColdSnap", "HeatWave"
 	env.game_condition = cond
 	var cur_glow := 0.06 if cond == "Eclipse" else (clock.cur_sky_glow() * 0.62 if cond == "ToxicFallout" else clock.cur_sky_glow())
+	env.compute_outdoor_temp(clock)
 	env.step_power_and_fuel(map, clock, 0)
+	env.step_temperature_rare(map, clock)
 	map.update_glow_grid(cur_glow)
 	if cond == "Eclipse":
-		push_letter("warning", "일식 발생!", "개기 일식(Eclipse) 시작!", "달이 항성을 가려 주간 태양광이 차단되었습니다! 풍력·지열 발전기와 축전지로 전력을 유지하세요.")
+		push_letter("warning", "일식 발생!", "개기 일식(Eclipse) 시작!", "달이 항성을 가려 주간 태양광이 차단되었습니다! 풍력·지열·화학연료 발전기와 축전지로 전력을 유지하세요.")
 		push_audio("raid")
 		return {"ok": true, "condition": cond, "message": "개기 일식(Eclipse)이 발생했습니다! 태양광이 차단됩니다."}
 	elif cond == "SolarFlare":
-		push_letter("threat", "흑점 폭발!", "태양 흑점 폭발(Solar Flare) EMP!", "강력한 전자기 폭풍이 행성을 강타해 모든 전기 설비와 포탑이 일시 마비되었습니다! 횃불과 소총으로 대비하세요.")
+		push_letter("threat", "흑점 폭발!", "태양 흑점 폭발(Solar Flare) EMP!", "강력한 전자기 폭풍이 행성을 강타해 모든 전기 설비와 포탑이 일시 마비되었습니다! 수동 냉각기와 소총으로 대비하세요.")
 		push_audio("raid_big")
 		return {"ok": true, "condition": cond, "message": "태양 흑점 폭발(Solar Flare) 발생! 전기 설비가 일시 정지됩니다!"}
 	elif cond == "ToxicFallout":
 		push_letter("threat", "독성 낙진!", "독성 낙진(Toxic Fallout) 경보!", "유독성 녹황색 재가 대기 전체를 뒤덮었습니다! 지붕 없는 야외에 노출된 생명체에게 독성 축적(ToxicBuildup)이 진행됩니다. 지붕 아래로 대피하세요!")
 		push_audio("raid_big")
 		return {"ok": true, "condition": cond, "message": "독성 낙진(Toxic Fallout)이 시작되었습니다! 실내·지붕 아래로 대피하세요!"}
-	return {"ok": true, "condition": "", "message": "우주·대기 이상 기상이 해제되어 정착지가 정상 복구되었습니다."}
+	elif cond == "ColdSnap":
+		push_letter("warning", "한파 내습!", "기습 한파(Cold Snap · -22°C) 경보!", "혹독한 한파가 정착지를 덮쳐 기온이 %.1f°C까지 급강하했습니다! 야외 노지 작물이 냉해를 입으니 실내 전열기와 온실을 가동하세요!" % env.outdoor_temp)
+		push_audio("raid")
+		return {"ok": true, "condition": cond, "outdoorTemp": env.outdoor_temp, "message": "기습 한파(Cold Snap · %.0f°C)가 발생했습니다! 전열기와 실내 온실을 확인하세요." % env.outdoor_temp}
+	elif cond == "HeatWave":
+		push_letter("threat", "폭염 경보!", "극심한 폭염(Heat Wave · +20°C) 경보!", "살인적인 열파로 실외 기온이 %.1f°C까지 치솟았습니다! 냉방기(Cooler)와 목재 수동 냉각기(PassiveCooler)로 열사병(Heatstroke)을 예방하세요!" % env.outdoor_temp)
+		push_audio("raid_big")
+		return {"ok": true, "condition": cond, "outdoorTemp": env.outdoor_temp, "message": "극심한 폭염(Heat Wave · %.0f°C)이 시작되었습니다! 냉방기와 수동 냉각기를 가동하세요." % env.outdoor_temp}
+	return {"ok": true, "condition": "", "outdoorTemp": env.outdoor_temp, "message": "우주·대기 이상 기상이 해제되어 정착지가 정상 복구되었습니다."}
 
 
 func spawn_rare_thrumbo(pos: Vector2 = Vector2(23.5, 9.5)) -> Dictionary:
@@ -2033,6 +2043,247 @@ func rescue_crashed_refugee() -> Dictionary:
 	return {"ok": true, "colonist": ref, "totalColonists": colonists.size(), "message": "%s을(를) 구조·치료하여 새 정착민으로 맞이했습니다! (주민 %d명)" % [str(ref["name"]), colonists.size()]}
 
 
+func setup_biofuel_power_plant() -> Dictionary:
+	# Builds Biofuel Refinery + Chemfuel Powered Generator (+1000W) + Wood-Fired Generator (+1000W)
+	var ref_c := Vector2i(16, 9)
+	var cg_c := Vector2i(18, 10)
+	var wg_c := Vector2i(19, 10)
+	for c10 in [ref_c, cg_c, wg_c]:
+		if map.in_bounds(c10):
+			map.plants.erase(map.idx(c10))
+			map.buildings.erase(map.idx(c10))
+	var ref_b := _spawn_building(ref_c, "BiofuelRefinery", "Steel")
+	ref_b["powered"] = true
+	var cg := _spawn_building(cg_c, "ChemfuelPoweredGenerator", "Steel")
+	cg["fuel"] = 75.0
+	cg["powered"] = true
+	var wg := _spawn_building(wg_c, "WoodFiredGenerator", "Steel")
+	wg["fuel"] = 75.0
+	wg["powered"] = true
+	for cx in range(16, 20):
+		var pc := Vector2i(cx, 11)
+		if map.in_bounds(pc) and not map.buildings.has(map.idx(pc)):
+			_spawn_building(pc, "PowerConduit", "Steel")
+	var r_out := refine_biofuel()
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	push_effect("hit", 18.0, 10.2, "#ffd06b", "바이오연료 정제·화학연료 발전 가동! (+2,000W)", 1.3)
+	push_letter("positive", "화학연료 발전!", "바이오연료 정제기 & 화학연료·화력 발전소 가동!", "유기물을 정제해 화학연료(+%d)를 생산하는 바이오연료 정제기와 일식·무풍에도 전천후 가동되는 발전기 2기(+2,000W)가 완공되었습니다!" % int(r_out.get("yield", 35)))
+	push_audio("chemfuel_gen")
+	return {"ok": true, "yield": int(r_out.get("yield", 35)), "message": "바이오연료 정제기(+35 화학연료) 및 화학연료·화력 발전기(+2,000W) 가동 완료!"}
+
+
+func refine_biofuel() -> Dictionary:
+	var ref_c := Vector2i(-1, -1)
+	for bi in map.buildings.keys():
+		if str(map.buildings[bi].get("defName", "")) == "BiofuelRefinery":
+			ref_c = map.cell_from_idx(int(bi))
+			break
+	if ref_c.x < 0:
+		return {"ok": false, "yield": 0, "message": "가동 중인 바이오연료 정제기(BiofuelRefinery)가 없습니다."}
+	if map.count_item_everywhere("WoodLog") >= 35:
+		map.consume_items("WoodLog", 35)
+	var out_c := Vector2i(clampi(ref_c.x, 1, map.width - 2), clampi(ref_c.y + 1, 1, map.height - 2))
+	map.add_item_at(out_c, {"id": clock.next_id("itm"), "defName": "Chemfuel", "count": 35, "rot_progress": 0.0})
+	push_effect("hit", float(ref_c.x) + 0.5, float(ref_c.y) + 0.3, "#ffc862", "+35 바이오 화학연료 정제!", 1.1)
+	push_audio("build")
+	return {"ok": true, "yield": 35, "message": "바이오연료 정제기에서 화학연료 35개를 정제했습니다!"}
+
+
+func deploy_passive_coolers() -> Dictionary:
+	var placed := 0
+	for y in range(11, 14):
+		for x in range(11, 16):
+			var pc_cell := Vector2i(x, y)
+			if not map.in_bounds(pc_cell):
+				continue
+			var pci := map.idx(pc_cell)
+			if not map.buildings.has(pci):
+				var pcb := _spawn_building(pc_cell, "PassiveCooler", "WoodLog")
+				pcb["fuel"] = 50.0
+				placed += 1
+				break
+			elif str(map.buildings[pci].get("defName", "")) == "PassiveCooler":
+				map.buildings[pci]["fuel"] = 50.0
+				placed += 1
+				break
+		if placed >= 2:
+			break
+	env.step_temperature_rare(map, clock)
+	push_effect("hit", 12.5, 12.5, "#7ce2ff", "수동 냉각기 가동! (무전력 냉방)", 1.2)
+	push_audio("build")
+	return {"ok": placed > 0, "placed": placed, "message": "실내에 무전력 목재 수동 냉각기(PassiveCooler) %d기를 설치해 폭염 냉방을 가동했습니다!" % placed}
+
+
+func spawn_mech_cluster(origin: Vector2i = Vector2i(26, 12)) -> Dictionary:
+	var ox := clampi(origin.x, 6, map.width - 6)
+	var oy := clampi(origin.y, 4, map.height - 6)
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var cc := Vector2i(ox + dx, oy + dy)
+			if map.in_bounds(cc):
+				var ci := map.idx(cc)
+				map.plants.erase(ci)
+				map.buildings.erase(ci)
+				map.blueprints.erase(ci)
+				map.terrain_grid[ci] = "AncientTile"
+	# Mortar High-Shield Generator + Bullet Low-Shield Generator + 2 Hostile Auto-MiniTurrets + Gloomlight
+	var ms := _spawn_building(Vector2i(ox, oy), "ShieldGeneratorMortar", "Plasteel")
+	ms["hostile_mech"] = true
+	ms["shield_radius"] = 4.6
+	ms["hp"] = 350.0
+	ms["maxHp"] = 350.0
+	var bs := _spawn_building(Vector2i(ox + 1, oy + 1), "ShieldGeneratorBullets", "Plasteel")
+	bs["hostile_mech"] = true
+	bs["shield_radius"] = 3.4
+	bs["hp"] = 320.0
+	bs["maxHp"] = 320.0
+	for t_off in [Vector2i(-2, -1), Vector2i(-2, 1)]:
+		var mt := _spawn_building(Vector2i(ox + t_off.x, oy + t_off.y), "Turret_AutoMiniTurret", "Plasteel")
+		mt["hostile_mech"] = true
+		mt["powered"] = true
+		mt["aim_angle"] = PI
+		mt["burst_cooldown"] = 18
+		mt["hp"] = 240.0
+		mt["maxHp"] = 240.0
+	var gl := _spawn_building(Vector2i(ox + 2, oy - 1), "Gloomlight", "Plasteel")
+	gl["hostile_mech"] = true
+	for c_off in [Vector2i(-2, -2), Vector2i(-2, 2), Vector2i(2, -2), Vector2i(2, 2)]:
+		var bw := _spawn_building(Vector2i(ox + c_off.x, oy + c_off.y), "Sandbags", "Plasteel")
+		bw["hostile_mech"] = true
+	# Spawn 2 defending Mechanoids inside the cluster
+	var gdefs: Array[String] = ["Mech_CentipedeBlaster", "Mech_Lancer"]
+	for i in range(gdefs.size()):
+		var mdef: String = gdefs[i]
+		var spec: Dictionary = MECH_SPECS[mdef]
+		var m := {
+			"id": clock.next_id("mech"),
+			"name": "전초기지 " + str(spec["name"]),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": true,
+			"mech_def": mdef,
+			"mech_sprite": str(spec["sprite"]),
+			"mech_armor": float(spec["armor"]),
+			"mech_speed": float(spec["speed"]),
+			"x": float(ox - 1 + i * 2) + 0.5,
+			"y": float(oy + (2 if i == 0 else -2)) + 0.5,
+			"facing": "west",
+			"traits": [],
+			"equipment": {"primary": {"defName": str(spec["weapon"]), "stuff": "", "quality": "Excellent", "hp": 200.0}, "apparel": []},
+			"appearance": {"role": "메카 전초기지 수비기"},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 14 + i * 10,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(m)
+		health.init_pawn_health(m)
+		var sc_hp := float(spec["hp_scale"])
+		for bp in m["body_parts"]:
+			bp["maxHp"] = float(bp["maxHp"]) * sc_hp
+			bp["hp"] = float(bp["maxHp"])
+		m["skills"]["Shooting"]["level"] = 10
+		m["skills"]["Melee"]["level"] = 11
+		raiders.append(m)
+	# Ensure player has Orbital Power Beam Targeter & Psychic Lances available for tactical counter-play
+	if map.count_item_everywhere("OrbitalTargeterPowerBeam") < 1:
+		map.add_item_at(Vector2i(12, 12), {"id": clock.next_id("itm"), "defName": "OrbitalTargeterPowerBeam", "count": 2, "rot_progress": 0.0})
+	if map.count_item_everywhere("PsychicShockLance") < 1:
+		map.add_item_at(Vector2i(12, 13), {"id": clock.next_id("itm"), "defName": "PsychicShockLance", "count": 2, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	push_effect("explosion", float(ox) + 0.5, float(oy) + 0.5, "#7ce8ff", "메카노이드 전초기지 강하!", 1.35, 0.0, 0.0, 3.2)
+	push_letter("threat", "메카 전초기지!", "메카노이드 전초기지(MechCluster) 강하!", "(%d, %d)에 박격포 요격 방어막·자동 포탑 2기·수비 메카노이드를 갖춘 전초기지가 구축되었습니다! 궤도 파워빔(Orbital Power Beam)이나 정신 충격창으로 돌파하세요!" % [ox, oy])
+	push_audio("raid_big")
+	return {"ok": true, "center": [ox, oy], "message": "메카노이드 전초기지(박격포 방어막 구체 + 메카 포탑 2기)가 강하했습니다!"}
+
+
+func fire_orbital_power_beam(target_cell: Vector2i) -> Dictionary:
+	var tx := clampf(float(target_cell.x) + 0.5, 1.5, float(map.width - 1.5))
+	var ty := clampf(float(target_cell.y) + 0.5, 1.5, float(map.height - 1.5))
+	var center := Vector2(tx, ty)
+	var radius := 4.2
+	if map.count_item_everywhere("OrbitalTargeterPowerBeam") > 0:
+		map.consume_items("OrbitalTargeterPowerBeam", 1)
+	var destroyed_blds := 0
+	var to_erase: Array[int] = []
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if not bool(b.get("hostile_mech", false)):
+			continue
+		var bc := map.cell_from_idx(int(bi))
+		if (Vector2(bc) + Vector2(0.5, 0.5)).distance_to(center) <= radius + 0.5:
+			to_erase.append(int(bi))
+	for bi2 in to_erase:
+		var bc2 := map.cell_from_idx(bi2)
+		var bdn2 := str(map.buildings[bi2].get("defName", ""))
+		map.buildings.erase(bi2)
+		map.add_filth(bc2, "rubble")
+		destroyed_blds += 1
+		if "ShieldGenerator" in bdn2:
+			map.add_item_at(bc2, {"id": clock.next_id("itm"), "defName": "ComponentSpacer", "count": 2, "rot_progress": 0.0})
+			map.add_item_at(bc2, {"id": clock.next_id("itm"), "defName": "Plasteel", "count": 30, "rot_progress": 0.0})
+	var hit_enemies := 0
+	for r in raiders:
+		if bool(r.get("dead", false)):
+			continue
+		var rpos := Vector2(float(r["x"]), float(r["y"]))
+		if rpos.distance_to(center) <= radius:
+			var dres := _apply_damage_with_mech_armor(r, 85.0, "Flame", 0.85)
+			if float(dres.get("applied", 0.0)) > 0.0:
+				hit_enemies += 1
+				push_effect("hit", rpos.x, rpos.y, "#ffe066", "궤도 열선 -%d!" % int(round(float(dres["applied"]))), 1.1)
+				if bool(dres.get("killed", false)) and bool(r.get("is_mechanoid", false)):
+					_drop_mech_salvage(r)
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var fc := Vector2i(int(floor(tx)) + dx, int(floor(ty)) + dy)
+			if map.in_bounds(fc) and Vector2(dx, dy).length() <= 2.4:
+				map.add_filth(fc, "rubble")
+				ecology.ignite_cell(map, fc, 0.70)
+	env.rebuild_rooms(map)
+	push_effect("orbital_beam", tx, ty, "#fff29e", "★ 궤도 파워빔 타격! ★", 1.75, 0.0, 0.0, radius)
+	push_letter("positive", "궤도 파워빔!", "궤도 파워빔(Power Beam) 초토화 타격!", "(%d, %d) 상공 위성에서 초고열 플라즈마 열선이 내리꽂혀 적 설비 %d기와 적군 %d기를 소각했습니다!" % [int(tx), int(ty), destroyed_blds, hit_enemies])
+	push_audio("orbital_aim")
+	push_audio("orbital_beam")
+	return {"ok": true, "destroyedBuildings": destroyed_blds, "hitEnemies": hit_enemies, "message": "궤도 파워빔 타격! 적 전초 설비 %d기 파괴 · 적군 %d기 타격!" % [destroyed_blds, hit_enemies]}
+
+
+func use_psychic_lance(mode: String = "shock", target_id: String = "") -> Dictionary:
+	var tgt: Dictionary = {}
+	for r in raiders:
+		if bool(r.get("dead", false)) or bool(r.get("downed", false)):
+			continue
+		if not target_id.is_empty() and str(r.get("id", "")) == target_id:
+			tgt = r
+			break
+		if tgt.is_empty():
+			tgt = r
+	if tgt.is_empty():
+		return {"ok": false, "message": "정신 창을 겨눌 적군(습격자·메카노이드)이 없습니다."}
+	var caster_pos := Vector2(float(colonists[0]["x"]), float(colonists[0]["y"])) if not colonists.is_empty() else Vector2(14.5, 13.5)
+	var tpos := Vector2(float(tgt["x"]), float(tgt["y"]))
+	push_effect("shot", caster_pos.x, caster_pos.y - 0.15, "#e86bff", "", 0.55, tpos.x, tpos.y - 0.15)
+	if mode == "insanity":
+		tgt["berserk_hostile"] = true
+		push_effect("hit", tpos.x, tpos.y - 0.25, "#ff68d8", "광란 유발! (적끼리 교전)", 1.35)
+		push_letter("positive", "광란 유발창!", "%s 정신 광란 발동!" % str(tgt["name"]), "고대 유물 광란 유발창(Psychic Insanity Lance)으로 %s을(를) 광란에 빠뜨려 적군끼리 자멸하도록 만들었습니다!" % str(tgt["name"]))
+		push_audio("psychic_insanity")
+		return {"ok": true, "mode": mode, "target": str(tgt["name"]), "message": "%s에게 광란 유발창을 발사해 적군끼리 공격하게 만들었습니다!" % str(tgt["name"])}
+	else:
+		if map.count_item_everywhere("PsychicShockLance") > 0:
+			map.consume_items("PsychicShockLance", 1)
+		tgt["downed"] = true
+		tgt["hediffs"].append({"defName": "PsychicShock", "part": "Brain", "severity": 0.85, "bleedRate": 0.0, "injury": false, "tended": true, "tendQuality": 1.0, "immunity": 0.0})
+		push_effect("explosion", tpos.x, tpos.y, "#df78ff", "⚡ 정신 충격 무력화!", 1.2, 0.0, 0.0, 1.4)
+		push_letter("positive", "정신 충격창!", "%s 즉시 제압 완료!" % str(tgt["name"]), "고대 유물 정신 충격창(Psychic Shock Lance)으로 %s을(를) 외상 없이 즉시 의식불명 제압했습니다!" % str(tgt["name"]))
+		push_audio("psychic_shock")
+		return {"ok": true, "mode": "shock", "target": str(tgt["name"]), "message": "정신 충격창으로 %s을(를) 즉시 무력화했습니다!" % str(tgt["name"])}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -2078,6 +2329,7 @@ func step_ticks(count: int) -> void:
 			ecology.step_weather_rare(map, clock)
 			_step_social_interactions_rare()
 			_step_toxic_fallout_rare()
+			_step_extreme_temp_rare()
 			for ba in animals:
 				if not bool(ba.get("dead", false)) and str(ba.get("species", "")) == "Boomalope":
 					ba["chemfuel_fullness"] = minf(1.0, float(ba.get("chemfuel_fullness", 0.4)) + 0.08)
@@ -2131,9 +2383,20 @@ func _step_projectiles_tick() -> void:
 		pr["z"] = 4.0 * clampf(prog, 0.0, 1.0) * (1.0 - clampf(prog, 0.0, 1.0)) * 4.5
 		if prog >= 1.0:
 			var impact := Vector2(float(pr["tx"]), float(pr["ty"]))
-			detonate_explosion(impact, float(pr.get("radius", 3.4)), float(pr.get("damage", 56.0)))
-			if psychic_ship_cell.size() >= 2 and impact.distance_to(Vector2(float(psychic_ship_cell[0]) + 0.5, float(psychic_ship_cell[1]) + 0.5)) <= 3.6:
-				destroy_crashed_ship_part()
+			var blocked_by_dome := false
+			for bi_s in map.buildings.keys():
+				var bs: Dictionary = map.buildings[bi_s]
+				if str(bs.get("defName", "")) == "ShieldGeneratorMortar":
+					var d_center := Vector2(map.cell_from_idx(int(bi_s))) + Vector2(0.5, 0.5)
+					if impact.distance_to(d_center) <= float(bs.get("shield_radius", 4.6)):
+						blocked_by_dome = true
+						push_effect("explosion", impact.x, impact.y, "#7ce8ff", "방어막 요격!", 0.95, 0.0, 0.0, 1.6)
+						push_audio("shield_absorb")
+						break
+			if not blocked_by_dome:
+				detonate_explosion(impact, float(pr.get("radius", 3.4)), float(pr.get("damage", 56.0)))
+				if psychic_ship_cell.size() >= 2 and impact.distance_to(Vector2(float(psychic_ship_cell[0]) + 0.5, float(psychic_ship_cell[1]) + 0.5)) <= 3.6:
+					destroy_crashed_ship_part()
 			projectiles.remove_at(i)
 
 
@@ -2303,6 +2566,30 @@ func _step_toxic_fallout_rare() -> void:
 			a["hp"] = maxf(1.0, float(a.get("hp", 30.0)) - 2.0)
 
 
+func _step_extreme_temp_rare() -> void:
+	for p in colonists:
+		if bool(p.get("dead", false)):
+			continue
+		var pc := Vector2i(int(floor(float(p["x"]))), int(floor(float(p["y"]))))
+		var cell_t := map.temp_grid[map.idx(pc)] if map.in_bounds(pc) else env.outdoor_temp
+		if cell_t > 34.0:
+			health._adjust_hediff(p, "Heatstroke", 0.045)
+		elif health._get_hediff_severity(p, "Heatstroke") > 0.0:
+			health._adjust_hediff(p, "Heatstroke", -0.035)
+		if cell_t < -8.0:
+			health._adjust_hediff(p, "Hypothermia", 0.04)
+		elif health._get_hediff_severity(p, "Hypothermia") > 0.0:
+			health._adjust_hediff(p, "Hypothermia", -0.035)
+	if env.game_condition == "ColdSnap":
+		var frost_kill: Array[int] = []
+		for pi in map.plants.keys():
+			var pcell := map.cell_from_idx(int(pi))
+			if not map.is_roofed(pcell) and map.temp_grid[int(pi)] < -2.0 and not ("Tree" in str(map.plants[pi].get("defName", ""))):
+				frost_kill.append(int(pi))
+		for fk in frost_kill:
+			map.plants.erase(fk)
+
+
 func _step_defenses_tick() -> void:
 	var sprung_traps: Array[int] = []
 	var popped_foam_cells: Array[Vector2i] = []
@@ -2375,6 +2662,25 @@ func _step_defenses_tick() -> void:
 									push_effect("hit", gpos.x, gpos.y, "#9cc9e8", "방어!", 0.65)
 						else:
 							push_effect("hit", gpos.x + (clock.randf() - 0.5) * 0.4, gpos.y, "#b8c0b4", "빗나감", 0.45)
+		elif dn == "Turret_AutoMiniTurret" and bool(b.get("hostile_mech", false)) and env.game_condition != "SolarFlare":
+			b["burst_cooldown"] = maxi(0, int(b.get("burst_cooldown", 0)) - 1)
+			var mtc := map.cell_from_idx(int(bi))
+			var mtpos := Vector2(mtc) + Vector2(0.5, 0.5)
+			var mtgt := _nearest_standing(mtpos, colonists)
+			if not mtgt.is_empty():
+				var cpos_m := Vector2(float(mtgt["x"]), float(mtgt["y"]))
+				var mdist := mtpos.distance_to(cpos_m)
+				if mdist <= 16.5:
+					b["aim_angle"] = (cpos_m - mtpos).angle()
+					if int(b["burst_cooldown"]) <= 0:
+						b["burst_cooldown"] = 46
+						push_effect("shot", mtpos.x, mtpos.y - 0.1, "#ff6858", "", 0.34, cpos_m.x, cpos_m.y - 0.1)
+						push_audio("charge_shot")
+						if clock.randf() <= 0.62:
+							if not _try_absorb_ranged_with_shield(mtgt, 12.0):
+								var mdres := _apply_damage_with_mech_armor(mtgt, 12.0, "Bullet", 0.22)
+								if float(mdres.get("applied", 0.0)) > 0.0:
+									push_effect("hit", cpos_m.x, cpos_m.y, "#ff6b58", "-%d" % int(round(float(mdres["applied"]))), 0.75)
 		elif dn == "Turret_Mortar":
 			b["reload_cooldown"] = maxi(0, int(b.get("reload_cooldown", 0)) - 1)
 
@@ -2401,12 +2707,19 @@ func _step_combat_tick() -> void:
 		if bool(r.get("dead", false)) or bool(r.get("downed", false)):
 			continue
 		r["combat_cooldown"] = maxi(0, int(r.get("combat_cooldown", 0)) - 1)
-		var target := _nearest_standing(Vector2(float(r["x"]), float(r["y"])), colonists)
+		var rpos := Vector2(float(r["x"]), float(r["y"]))
+		var target: Dictionary = {}
+		if bool(r.get("berserk_hostile", false)):
+			for other_r in raiders:
+				if str(other_r.get("id", "")) != str(r.get("id", "")) and not bool(other_r.get("dead", false)) and not bool(other_r.get("downed", false)):
+					target = other_r
+					break
+		if target.is_empty():
+			target = _nearest_standing(rpos, colonists)
 		if target.is_empty():
 			continue
 		var wdef := _primary_weapon_def(r)
 		var ws: Dictionary = WEAPON_STATS.get(wdef, WEAPON_STATS["Gun_Autopistol"])
-		var rpos := Vector2(float(r["x"]), float(r["y"]))
 		var tpos := Vector2(float(target["x"]), float(target["y"]))
 		var dist := rpos.distance_to(tpos)
 		if dist <= float(ws["range"]):

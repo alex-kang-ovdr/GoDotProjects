@@ -30,11 +30,12 @@ var power_nets: Array = []      # Array[{id, cells, generation_w, demand_w, stor
 
 
 func compute_outdoor_temp(clock: RWorldClock, weather_temp_offset: float = 0.0) -> float:
-	# RimWorld GenTemperature sun + seasonal cycles (Day 1 = Aprimay mild spring, midday peak ~21-24°C)
+	# RimWorld GenTemperature sun + seasonal cycles (Day 1 = Aprimay mild spring, midday peak ~21-24°C) + ColdSnap / HeatWave
 	var sun_offset := -cos(TAU * (clock.day_percent() - 0.08)) * 6.5
 	var spring_start := 0.25
 	var season_offset := sin(TAU * (clock.year_percent() + spring_start - 0.25)) * seasonal_amplitude
-	outdoor_temp = base_tile_temp + season_offset + sun_offset + weather_temp_offset
+	var cond_offset := -28.0 if game_condition == "ColdSnap" else (20.0 if game_condition == "HeatWave" else 0.0)
+	outdoor_temp = base_tile_temp + season_offset + sun_offset + weather_temp_offset + cond_offset
 	return outdoor_temp
 
 
@@ -141,6 +142,12 @@ func step_temperature_rare(map: RWorldMap, clock: RWorldClock, weather_temp_offs
 			_tick_cooler(map, b, bdef, cell)
 		elif def_name == "Heater" and bool(b.get("powered", false)):
 			_tick_heater(map, b, bdef, cell)
+		elif def_name == "PassiveCooler" and float(b.get("fuel", 0.0)) > 0.0:
+			var pc_dt := _control_temp_change(map, cell, -12.0 * RARE_TICK_SECONDS, 17.0)
+			if not is_zero_approx(pc_dt):
+				var prid := map.room_id_grid[map.idx(cell)]
+				if rooms.has(prid) and not bool(rooms[prid]["outdoor"]):
+					rooms[prid]["temp"] = float(rooms[prid]["temp"]) + pc_dt
 		elif def_name == "Vent":
 			_tick_vent(map, b, cell)
 		else:
@@ -284,10 +291,10 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["fuel"] = maxf(0.0, float(b["fuel"]) - rate_per_day * float(ticks) / float(RWorldClock.TICKS_PER_DAY))
 		var pcomp := _find_comp(bdef, "CompProperties_Power")
 		var bat_comp := _find_comp(bdef, "CompProperties_Battery")
-		var custom_pow := dn_b in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench"]
+		var custom_pow := dn_b in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
 		if pcomp.is_empty() and bat_comp.is_empty() and not custom_pow:
 			continue
-		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)) or dn_b in ["GeothermalGenerator", "Ship_Reactor", "WindTurbine"]:
+		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)) or dn_b in ["GeothermalGenerator", "Ship_Reactor", "WindTurbine", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]:
 			conductors.append(int(bi))
 		else:
 			consumers.append(int(bi))
@@ -360,13 +367,17 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["stored_energy"] = cur_e
 				bats.append({"b": b, "max": max_e, "eff": eff})
 				continue
-			var custom_pow := def_name in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench"]
+			var custom_pow := def_name in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
 			if (pcomp.is_empty() and not custom_pow) or bool(b.get("broken_down", false)):
 				b["powered"] = false
 				continue
 			var base_p := float(pcomp.get("basePowerConsumption", 0.0))
 			if def_name == "WindTurbine":
 				base_p = -2300.0
+			elif def_name == "ChemfuelPoweredGenerator" or def_name == "WoodFiredGenerator":
+				base_p = -1000.0
+			elif def_name == "BiofuelRefinery":
+				base_p = 170.0
 			elif def_name == "Turret_Autocannon":
 				base_p = 150.0
 			elif def_name == "Turret_Sniper":
@@ -390,7 +401,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 					out_w = lerpf(0.0, out_w, sky_glow) * roof_fac
 				elif def_name == "WindTurbine":
 					out_w = out_w * clampf(wind_intensity, 0.15, 1.25)
-				elif not _find_comp(bdef, "CompProperties_Refuelable").is_empty():
+				elif def_name in ["ChemfuelPoweredGenerator", "WoodFiredGenerator"] or not _find_comp(bdef, "CompProperties_Refuelable").is_empty():
 					if float(b.get("fuel", 0.0)) <= 0.0:
 						out_w = 0.0
 				gen_w += out_w

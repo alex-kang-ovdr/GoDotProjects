@@ -13,8 +13,8 @@ const INK := Color("#293126")
 const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
-const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret", "hitech_bench", "multi_analyzer", "fabrication_bench"]
+const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine", "chemfuel_generator", "wood_generator"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -93,6 +93,14 @@ const BUILDING_TEX_MAP := {
 	"GroundPenetratingScanner": "things/building/misc/groundpenetratingscanner.png",
 	"Turret_Autocannon": "things/building/security/turretheavy_base.png",
 	"Turret_Sniper": "things/building/security/turretheavy_base.png",
+	"PassiveCooler": "things/building/misc/passivecooler.png",
+	"BiofuelRefinery": "things/building/production/refinery_south.png",
+	"ChemfuelPoweredGenerator": "things/building/power/chemfuelpoweredgenerator.png",
+	"WoodFiredGenerator": "things/building/power/woodfiredgenerator.png",
+	"ShieldGeneratorMortar": "things/building/mech/shieldgeneratormortar.png",
+	"ShieldGeneratorBullets": "things/building/mech/shieldgeneratorbullet.png",
+	"Turret_AutoMiniTurret": "things/building/mech/turretmechmini_base.png",
+	"Gloomlight": "things/building/mech/gloomlight.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -132,6 +140,10 @@ const ITEM_TEX_MAP := {
 	"BionicArm": "things/item/health/healthitem.png",
 	"BionicLeg": "things/item/health/healthitem.png",
 	"BionicEye": "things/item/health/healthitem.png",
+	"OrbitalTargeterPowerBeam": "things/item/equipment/weaponspecial/orbitaltargeterpowerbeam/orbitaltargeterpowerbeam.png",
+	"OrbitalTargeterBombardment": "things/item/equipment/weaponspecial/orbitaltargeterbombardment/orbitaltargeterbombardment.png",
+	"PsychicShockLance": "things/item/artifact/psychicshocklance/psychicshocklance.png",
+	"PsychicInsanityLance": "things/item/artifact/psychicinsanitylance/psychicinsanitylance.png",
 }
 const ANIMAL_SCALE := {
 	"Thrumbo": 1.78,
@@ -145,7 +157,7 @@ const ANIMAL_SCALE := {
 }
 const WALL_LINK_DEFS := ["Wall", "Door", "Autodoor", "Cooler", "Vent", "Granite", "MineableSteel", "MineableComponentsIndustrial"]
 const ROCK_LINK_DEFS := ["Granite", "MineableSteel", "MineableComponentsIndustrial", "Wall"]
-const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery", "GeothermalGenerator", "WindTurbine"]
+const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery", "GeothermalGenerator", "WindTurbine", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]
 
 var overlay: String = "":
 	set(value):
@@ -918,6 +930,26 @@ func _draw_rworld_space_condition() -> void:
 		draw_rect(banner, Color(0.11, 0.22, 0.06, 0.93))
 		draw_rect(banner, Color("#a6f24b"), false, 1.6)
 		draw_string(font, banner.position + Vector2(14.0, 22.0), "☣ 독성 낙진 진행 중 · 야외 노출 시 독성 축적! 지붕 아래로 대피하세요", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#e2ffb8"))
+	elif cond == "ColdSnap":
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.52, 0.84, 1.0, 0.17))
+		for i in range(60):
+			var fx := fposmod(float(i * 181 + 23) * 2.41 + sin(_clock * 1.4 + float(i)) * 16.0, size.x + 20.0) - 10.0
+			var fy := fposmod(float(i * 109 + 13) * 3.19 + _clock * 52.0, size.y + 20.0) - 10.0
+			draw_circle(Vector2(fx, fy), 2.1, Color(0.84, 0.96, 1.0, 0.65), true, -1.0, true)
+		var banner := Rect2(Vector2(14.0, 12.0), Vector2(448.0, 34.0))
+		draw_rect(banner, Color(0.06, 0.18, 0.28, 0.93))
+		draw_rect(banner, Color("#7ad8ff"), false, 1.6)
+		draw_string(font, banner.position + Vector2(14.0, 22.0), "❄ 기습 한파 진행 중 (%.0f°C) · 노지 냉해! 실내 전열기·온실 가동" % float(_state.get("outsideTemperature", -3.0)), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#dcf4ff"))
+	elif cond == "HeatWave":
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.50, 0.12, 0.16))
+		for i in range(26):
+			var wy := fposmod(float(i) * 38.0 - _clock * 26.0, size.y)
+			var wx := fposmod(float(i * 137) * 2.3, size.x - 120.0)
+			draw_line(Vector2(wx, wy), Vector2(wx + 95.0, wy + sin(_clock * 4.0 + float(i)) * 4.0), Color(1.0, 0.82, 0.42, 0.20), 1.6, true)
+		var banner := Rect2(Vector2(14.0, 12.0), Vector2(466.0, 34.0))
+		draw_rect(banner, Color(0.30, 0.12, 0.04, 0.93))
+		draw_rect(banner, Color("#ff9d47"), false, 1.6)
+		draw_string(font, banner.position + Vector2(14.0, 22.0), "☀ 극심한 폭염 진행 중 (%.0f°C) · 열사병 주의! 냉방기·수동 냉각기 가동" % float(_state.get("outsideTemperature", 42.0)), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#ffe6c7"))
 
 
 func _draw_rworld_ancient_and_room_badges() -> void:
@@ -991,6 +1023,10 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 					col = Color("#72f0ff")
 				elif bdn == "FirefoamPopper":
 					col = Color("#ff9ec4")
+				elif bdn in ["ShieldGeneratorMortar", "ShieldGeneratorBullets", "Turret_AutoMiniTurret"]:
+					col = Color("#ff5e52")
+				elif bdn in ["BiofuelRefinery", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]:
+					col = Color("#ffbe55")
 				elif bdn == "Hive" or bdn == "GlowPod":
 					col = Color("#8cf24b")
 				elif bdn == "HydroponicsBasin":
@@ -1710,6 +1746,78 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			_draw_building_hp(pos, building)
 			return
 
+	# 2i. Phase 10: Mech Cluster Shield Domes & Auto-Turrets, Biofuel Refinery, Chemfuel/Wood Generators & Passive Cooler
+	if def_name in ["ShieldGeneratorMortar", "ShieldGeneratorBullets", "Turret_AutoMiniTurret", "Gloomlight", "BiofuelRefinery", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "PassiveCooler"]:
+		if def_name == "ShieldGeneratorMortar" or def_name == "ShieldGeneratorBullets":
+			var sg_tex := _sprite_for_def(def_name, stuff, rot)
+			var is_mortar_s := (def_name == "ShieldGeneratorMortar")
+			var s_rad := float(building.get("shieldRadius", 4.6 if is_mortar_s else 3.4))
+			var dome_col := Color(0.42, 0.78, 1.0, 0.44) if is_mortar_s else Color(1.0, 0.56, 0.38, 0.40)
+			var sb_dome := _load_rw_tex("other/shieldbubble.png")
+			var d_pulse := 0.98 + sin(_clock * 3.2 + pos.x) * 0.02
+			var d_sz := s_rad * 2.0 * d_pulse
+			if sb_dome != null:
+				draw_texture_rect(sb_dome, Rect2(pos + Vector2(0.50 - d_sz * 0.5, 0.50 - d_sz * 0.5), Vector2(d_sz, d_sz)), false, dome_col)
+			draw_arc(pos + Vector2(0.50, 0.50), s_rad * d_pulse, 0.0, TAU, 48, Color(dome_col.r, dome_col.g, dome_col.b, 0.82), 0.055, true)
+			draw_circle(pos + Vector2(0.50, 0.58), 0.56, Color(0.05, 0.08, 0.12, 0.46), true, -1.0, true)
+			if sg_tex != null:
+				draw_texture_rect(sg_tex, Rect2(pos + Vector2(-0.22, -0.22), Vector2(1.44, 1.44)), false)
+			if is_mortar_s:
+				_draw_name_pill(pos + Vector2(0.50, -0.58), "🛡 메카 박격포·탄도 방어막", Color(0.08, 0.18, 0.30, 0.92), Color("#9be8ff"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "Turret_AutoMiniTurret":
+			var mb_tex := _load_rw_tex("things/building/mech/turretmechmini_base.png")
+			var mt_tex := _load_rw_tex("things/building/mech/turretmechmini_top.png")
+			draw_circle(pos + Vector2(0.50, 0.56), 0.48, Color(0.08, 0.06, 0.08, 0.44), true, -1.0, true)
+			if mb_tex != null:
+				draw_texture_rect(mb_tex, Rect2(pos + Vector2(-0.32, -0.32), Vector2(1.64, 1.64)), false)
+			if mt_tex != null:
+				var aim_m := float(building.get("aimAngle", PI))
+				var world_scale := _scale()
+				var origin := size * 0.5 - _center * world_scale
+				var center_px := origin + (pos + Vector2(0.50, 0.48)) * world_scale
+				draw_set_transform(center_px, aim_m, Vector2.ONE * world_scale)
+				draw_texture_rect(mt_tex, Rect2(Vector2(-0.96, -0.96), Vector2(1.92, 1.92)), false)
+				draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+			draw_circle(pos + Vector2(0.84, 0.84), 0.09, Color("#ff5448"), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "Gloomlight":
+			var gl_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_circle(pos + Vector2(0.50, 0.50), 1.35, Color(0.62, 0.34, 0.98, 0.24), true, -1.0, true)
+			if gl_tex != null:
+				draw_texture_rect(gl_tex, Rect2(pos + Vector2(0.04, 0.04), Vector2(0.92, 0.92)), false)
+			return
+		elif def_name == "BiofuelRefinery":
+			var rf_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(-0.32, 0.04), Vector2(1.64, 1.02)), Color(0.06, 0.08, 0.07, 0.38))
+			if rf_tex != null:
+				draw_texture_rect(rf_tex, Rect2(pos + Vector2(-0.38, -0.14), Vector2(1.76, 1.20)), false)
+			draw_circle(pos + Vector2(1.12, 0.88), 0.085, Color("#ffc858") if bool(building.get("powered", false)) else Color("#e06855"), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "ChemfuelPoweredGenerator" or def_name == "WoodFiredGenerator":
+			var gn_tex := _sprite_for_def(def_name, stuff, rot)
+			var fuel_r := clampf(float(building.get("fuel", 0.0)) / 75.0, 0.0, 1.0)
+			draw_rect(Rect2(pos + Vector2(-0.18, -0.10), Vector2(1.36, 1.24)), Color(0.06, 0.08, 0.07, 0.40))
+			if gn_tex != null:
+				draw_texture_rect(gn_tex, Rect2(pos + Vector2(-0.24, -0.24), Vector2(1.48, 1.48)), false)
+			if bool(building.get("powered", false)):
+				var gp := fposmod(_clock * 0.85 + pos.x * 0.3, 1.0)
+				draw_circle(pos + Vector2(0.28, -0.12 - gp * 0.55), 0.12 + gp * 0.14, Color(0.92, 0.90, 0.84, (1.0 - gp) * 0.42), true, -1.0, true)
+			_bar(pos + Vector2(0.10, 0.92), 0.80, fuel_r, Color("#ffbe55") if def_name == "ChemfuelPoweredGenerator" else Color("#d69b62"))
+			draw_circle(pos + Vector2(0.96, 0.84), 0.085, Color("#6ef5a8") if bool(building.get("powered", false)) else Color("#e06855"), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "PassiveCooler":
+			var pc_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_circle(pos + Vector2(0.50, 0.50), 1.25, Color(0.48, 0.88, 1.0, 0.18), true, -1.0, true)
+			if pc_tex != null:
+				draw_texture_rect(pc_tex, Rect2(pos + Vector2(0.04, 0.04), Vector2(0.92, 0.92)), false)
+			_bar(pos + Vector2(0.14, 0.88), 0.72, clampf(float(building.get("fuel", 0.0)) / 50.0, 0.0, 1.0), Color("#7ad8ff"))
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -2034,9 +2142,9 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 		else:
 			_draw_resource(pos + Vector2(0.28, 0.20), str(carry.get("type", "")), 0.22)
 
-	if actor.get("mentalState") != null:
-		draw_circle(pos + Vector2(0.0, -0.78), 0.16, Color("#c2553a"), true, -1.0, true)
-		_draw_world_text(pos + Vector2(0.0, -0.72), "!", IVORY, 18)
+	if actor.get("mentalState") != null or bool(actor.get("berserkHostile", false)):
+		draw_circle(pos + Vector2(0.0, -0.78), 0.18, Color("#d938c5") if bool(actor.get("berserkHostile", false)) else Color("#c2553a"), true, -1.0, true)
+		_draw_world_text(pos + Vector2(0.0, -0.72), "광란!" if bool(actor.get("berserkHostile", false)) else "!", IVORY, 17)
 	elif not str(actor.get("socialMote", "")).is_empty() and not dead:
 		var m_icon := str(actor.get("socialMote", ""))
 		var bubble_tex := _load_rw_tex("things/mote/speech.png")
@@ -2406,6 +2514,19 @@ func _draw_effect(effect: Dictionary) -> void:
 			draw_circle(pos, cur_rf * 0.88, Color(0.98, 0.90, 0.95, (1.0 - progress) * 0.52), true, -1.0, true)
 			draw_arc(pos, cur_rf, 0.0, TAU, 36, Color(1.0, 0.96, 0.98, (1.0 - progress) * 0.95), 0.15, true)
 			_draw_world_text(pos + Vector2(0.0, -0.5 - progress * 0.5), str(effect.get("text", "소방 거품 분사!")), Color("#fff2fa"), 25)
+		"orbital_beam":
+			var max_rb := float(effect.get("radius", 4.2))
+			var fade_b := clampf(1.0 - progress * 0.65, 0.15, 1.0)
+			var beam_w := (1.15 + sin(_clock * 26.0) * 0.18) * fade_b
+			# Sky-piercing vertical plasma column from orbit!
+			draw_line(pos + Vector2(0.0, -22.0), pos, Color(1.0, 0.62, 0.18, 0.42 * fade_b), beam_w * 2.2, true)
+			draw_line(pos + Vector2(0.0, -22.0), pos, Color(1.0, 0.88, 0.42, 0.76 * fade_b), beam_w * 1.15, true)
+			draw_line(pos + Vector2(0.0, -22.0), pos, Color(1.0, 0.99, 0.88, 0.96 * fade_b), beam_w * 0.48, true)
+			var cur_rb := lerpf(1.2, max_rb, progress)
+			draw_circle(pos, cur_rb * 0.82, Color(1.0, 0.65, 0.18, 0.36 * fade_b), true, -1.0, true)
+			draw_circle(pos, beam_w * 1.15, Color(1.0, 0.97, 0.78, 0.88 * fade_b), true, -1.0, true)
+			draw_arc(pos, cur_rb, 0.0, TAU, 44, Color(1.0, 0.88, 0.45, 0.92 * fade_b), 0.16, true)
+			_draw_world_text(pos + Vector2(0.0, -1.2 - progress * 0.5), str(effect.get("text", "★ 궤도 파워빔 타격! ★")), Color("#fff6bd"), 27)
 		_:
 			draw_arc(pos - Vector2.UP * 0.025, 0.14 + progress * 0.42, 0.0, TAU, 20, color, 0.045, true)
 			var message := str(effect.get("text", ""))

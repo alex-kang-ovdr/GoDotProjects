@@ -394,6 +394,50 @@ func _run() -> void:
 	sim.drop_pods.clear()
 	sim.effects.clear()
 
+	# 12k. Phase 10 checks: Biofuel Refinery & Chemfuel/Wood Generators (+2000W), MechCluster Mortar Shield Interception -> Orbital Power Beam Obliteration, Psychic Shock & Insanity Lances, HeatWave + PassiveCooler & ColdSnap
+	var chem_p10 := sim.map.count_item_everywhere("Chemfuel")
+	var bio_res := sim.setup_biofuel_power_plant()
+	sim.set_space_condition("Eclipse")
+	var gen_bio_ecl := 0.0
+	for pnet in sim.env.power_nets:
+		gen_bio_ecl += float(pnet["generation_w"])
+	sim.set_space_condition("")
+	_check(bool(bio_res.get("ok", false)) and sim.map.count_item_everywhere("Chemfuel") >= chem_p10 + 35 and gen_bio_ecl >= 8400.0, "바이오연료 정제기(+35 화학연료) 및 화학연료·화력 발전소(+2,000W 일식 발전 총 %.0fW) 확인" % gen_bio_ecl)
+
+	var mc_res := sim.spawn_mech_cluster(Vector2i(26, 12))
+	var mortar_shield_ci := sim.map.idx(Vector2i(26, 12))
+	sim.map.add_item_at(Vector2i(12, 12), {"id": sim.clock.next_id("itm"), "defName": "Shell_HighExplosive", "count": 2, "rot_progress": 0.0})
+	var fm_blocked := sim.fire_mortar(Vector2i(26, 12))
+	sim.step_ticks(80) # Mortar shell arrives -> intercepted by ShieldGeneratorMortar!
+	var dome_survived := sim.map.buildings.has(mortar_shield_ci) and str(sim.map.buildings[mortar_shield_ci].get("defName", "")) == "ShieldGeneratorMortar"
+	var ob_res := sim.fire_orbital_power_beam(Vector2i(26, 12))
+	_check(bool(mc_res.get("ok", false)) and bool(fm_blocked.get("ok", false)) and dome_survived and bool(ob_res.get("ok", false)) and int(ob_res.get("destroyedBuildings", 0)) >= 4 and not sim.map.buildings.has(mortar_shield_ci), "메카노이드 전초기지 박격포 방어막 요격 확인 및 궤도 파워빔(Orbital Power Beam) 돌파·설비 소각 확인")
+	sim.raiders.clear()
+	sim.map.fire_grid.clear()
+
+	sim.spawn_raid(130.0)
+	var ins_res := sim.use_psychic_lance("insanity")
+	var shk_res := sim.use_psychic_lance("shock")
+	var has_berserk := false
+	var has_shocked := false
+	for r10 in sim.raiders:
+		if bool(r10.get("berserk_hostile", false)):
+			has_berserk = true
+		if bool(r10.get("downed", false)):
+			has_shocked = true
+	_check(bool(ins_res.get("ok", false)) and bool(shk_res.get("ok", false)) and has_berserk and has_shocked, "고대 유물 광란 유발창(적군 자멸 교전) 및 정신 충격창(즉시 의식불명 제압) 확인")
+	sim.raiders.clear()
+	sim.effects.clear()
+
+	var hw_res := sim.set_space_condition("HeatWave")
+	var pc_res := sim.deploy_passive_coolers()
+	var out_hw := sim.env.outdoor_temp
+	var cab_hw := sim.map.temp_grid[sim.map.idx(Vector2i(12, 12))]
+	var cs_res := sim.set_space_condition("ColdSnap")
+	var out_cs := sim.env.outdoor_temp
+	sim.set_space_condition("")
+	_check(bool(hw_res.get("ok", false)) and bool(pc_res.get("ok", false)) and bool(cs_res.get("ok", false)) and out_hw > 38.0 and cab_hw < out_hw - 8.0 and out_cs < 4.0, "폭염(%.1f°C)·수동 냉각기 실내 냉방(%.1f°C) 및 기습 한파(%.1f°C) 온도 변화 확인" % [out_hw, cab_hw, out_cs])
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

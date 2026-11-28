@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 9 native mode.
-## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..20 PNGs intact):
-##   21_boomalope_chemfuel_and_firefoam_burst.png     — Tamed Boomalope Chemfuel Milking + FirefoamPopper Spraying White-Pink Firefoam Retardant!
-##   22_shield_belt_bubbles_vs_raiders.png            — Glowing Cyan Energy Shield Bubbles (Apparel_ShieldBelt) Absorbing Ranged Crossfire!
-##   23_hitech_lab_multianalyzer_and_fabrication.png  — Hi-Tech Research Bench + MultiAnalyzer (165%) + FabricationBench Crafting Spacer Gear!
-##   24_toxic_fallout_and_refugee_pod_rescue.png      — Toxic Fallout Ash Storm + Smoking Refugee Escape Pod Crash & Medical Rescue!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 10 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..24 PNGs intact):
+##   25_mech_cluster_shield_domes_and_turrets.png   — Fortified Mechanoid Cluster (Mortar & Bullet Shield Domes + Auto-Turrets) Intercepting Mortar Shell!
+##   26_orbital_power_beam_and_psychic_lances.png   — Sky-Piercing Orbital Power Beam Obliterating Mech Cluster + Psychic Shock/Insanity Lances!
+##   27_biofuel_refinery_and_chemfuel_generators.png— Biofuel Refinery + Chemfuel & Wood-Fired Generators (+2,000W) + Power Grid!
+##   28_heat_wave_temperature_overlay_and_passive_coolers.png — Extreme Heat Wave (46°C) Thermal Overlay vs Cool Indoor Cabin with PassiveCooler!
 
 var game: Control
 var last_action := ""
@@ -43,146 +43,129 @@ func _run() -> void:
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 
 	# ------------------------------------------------------------------
-	# Shot 21: Tamed Boomalope Chemfuel Milking + Automatic FirefoamPopper Burst!
-	# ------------------------------------------------------------------
-	game._command("harnessGeothermal", {})
-	await _wait("command")
-	game._command("boomalopeSetup", {})
-	await _wait("command")
-	# Place an extra armed FirefoamPopper at (14, 15) so one intact popper + one active foam burst both show clearly!
-	sim = game.runtime.sim
-	var fp_extra := sim._spawn_building(Vector2i(14, 15), "FirefoamPopper", "Steel")
-	fp_extra["armed"] = true
-	# Ignite brush fire at (18, 15) right beside the (17, 15) FirefoamPopper & leaves a peripheral flame at (21, 15)
-	sim.ecology.ignite_cell(sim.map, Vector2i(18, 15), 0.85)
-	sim.ecology.ignite_cell(sim.map, Vector2i(21, 15), 0.75)
-	sim.colonists[0]["x"] = 15.6
-	sim.colonists[0]["y"] = 15.6
-	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 14.5
-	sim.colonists[1]["y"] = 16.4
-	sim.colonists[1]["facing"] = "north"
-	game.runtime.request("tick", {"seconds": 0.22})
-	await _wait("tick")
-	game.board._center = Vector2(16.8, 14.5)
-	game.board._zoom = 1.08
-	game.tabs.current_tab = 4 # 설비 · 폭탄사슴 착유 & 소방 거품기 탭
-	game._refresh_panel(true)
-	await _capture("21_boomalope_chemfuel_and_firefoam_burst.png")
-
-	# Extinguish remaining peripheral flame
-	sim.map.fire_grid.clear()
-	sim.effects.clear()
-
-	# ------------------------------------------------------------------
-	# Shot 22: Energy Shield Belt Bubbles (Apparel_ShieldBelt) Absorbing Ranged Crossfire!
+	# Shot 25: Fortified Mechanoid Cluster (Dual Shield Domes + Hostile Auto-Turrets) Intercepting Mortar Shell!
 	# ------------------------------------------------------------------
 	var p0_id := str(sim.colonists[0]["id"])
-	var p1_id := str(sim.colonists[1]["id"])
 	var p2_id := str(sim.colonists[2]["id"])
 	game._command("equipSpacer", {"id": p0_id, "quality": "Legendary"})
 	await _wait("command")
 	game._command("equipShield", {"id": p0_id, "quality": "Legendary"})
 	await _wait("command")
-	game._command("equipShield", {"id": p1_id, "quality": "Masterwork"})
+	game._command("equipSpacer", {"id": p2_id, "quality": "Masterwork"})
 	await _wait("command")
-	game._command("equipShield", {"id": p2_id, "quality": "Normal"})
+	game._command("mechCluster", {"x": 27, "y": 13})
 	await _wait("command")
-	game._command("mechRaid", {"points": 260.0})
+	game._command("fireMortar", {"x": 27, "y": 13})
 	await _wait("command")
 	sim = game.runtime.sim
-	# Show 2 glowing active cyan shield spheres + 1 freshly shattered cracking shield in live combat!
 	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 19.6
+	sim.colonists[0]["x"] = 20.6
 	sim.colonists[0]["y"] = 12.6
 	sim.colonists[0]["facing"] = "east"
-	sim.colonists[0]["combat_cooldown"] = 1
-	sim.colonists[1]["drafted"] = true
-	sim.colonists[1]["x"] = 20.2
-	sim.colonists[1]["y"] = 14.2
-	sim.colonists[1]["facing"] = "east"
-	sim.colonists[1]["combat_cooldown"] = 2
 	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 19.4
-	sim.colonists[2]["y"] = 15.8
+	sim.colonists[2]["x"] = 20.6
+	sim.colonists[2]["y"] = 14.4
 	sim.colonists[2]["facing"] = "east"
-	sim.colonists[2]["shield_energy"] = 0.0
-	sim.colonists[2]["shield_recharge_ticks"] = 240
-	for i in range(sim.raiders.size()):
-		sim.raiders[i]["x"] = 25.2 + float(i % 2) * 1.6
-		sim.raiders[i]["y"] = 12.4 + float(i) * 1.5
-		sim.raiders[i]["facing"] = "west"
-		sim.raiders[i]["combat_cooldown"] = 1 + i
-	game.board._clock = 2.1
-	game.runtime.request("tick", {"seconds": 0.14})
+	# Tick 1.16s right as the Mortar shell hits the Mortar Shield Dome -> "방어막 요격!" + live crossfire!
+	game.board._clock = 1.8
+	game.runtime.request("tick", {"seconds": 1.18})
 	await _wait("tick")
-	game._select_resident(p0_id, false)
-	game.board._center = Vector2(21.8, 13.8)
-	game.board._zoom = 1.08
-	game.tabs.current_tab = 1 # 주민 · 에너지 방어막 벨트 상태 인스펙터
+	game.board._center = Vector2(24.2, 13.0)
+	game.board._zoom = 1.00
+	game.tabs.current_tab = 4 # 설비 · 메카노이드 전초기지 & 초병기 탭
 	game._refresh_panel(true)
-	await _capture("22_shield_belt_bubbles_vs_raiders.png")
+	await _capture("25_mech_cluster_shield_domes_and_turrets.png")
 
+	# ------------------------------------------------------------------
+	# Shot 26: Sky-Piercing Orbital Power Beam Obliterating Mech Cluster + Psychic Shock/Insanity Lances!
+	# ------------------------------------------------------------------
+	game._command("mechRaid", {"points": 240.0})
+	await _wait("command")
+	sim = game.runtime.sim
+	for i in range(sim.raiders.size()):
+		sim.raiders[i]["x"] = 25.5 + float(i % 2) * 2.2
+		sim.raiders[i]["y"] = 11.4 + float(i) * 1.1
+		sim.raiders[i]["facing"] = "west"
+	game._command("psychicLance", {"mode": "insanity"})
+	await _wait("command")
+	game._command("psychicLance", {"mode": "shock"})
+	await _wait("command")
+	game._command("orbitalBeam", {"x": 27, "y": 13})
+	await _wait("command")
+	game.board._clock = 2.65
+	game.runtime.request("tick", {"seconds": 0.16})
+	await _wait("tick")
+	game.board._center = Vector2(24.2, 12.6)
+	game.board._zoom = 1.00
+	game.tabs.current_tab = 4
+	game._refresh_panel(true)
+	await _capture("26_orbital_power_beam_and_psychic_lances.png")
+
+	# Clear combat & scorch fires before industrial showcase
 	sim.raiders.clear()
+	sim.map.fire_grid.clear()
 	sim.effects.clear()
 	for c in sim.colonists:
 		c["drafted"] = false
-		if float(c.get("shield_max", 0.0)) > 0.0:
-			c["shield_energy"] = float(c["shield_max"])
 
 	# ------------------------------------------------------------------
-	# Shot 23: Hi-Tech Research Bench + MultiAnalyzer (165%) + Spacer FabricationBench!
+	# Shot 27: Biofuel Refinery + Chemfuel & Wood-Fired Generators (+2,000W) + Power Grid!
 	# ------------------------------------------------------------------
-	game._command("hitechLab", {})
+	game._command("harnessGeothermal", {})
 	await _wait("command")
-	game._command("fabricateSpacer", {"itemDef": "ComponentSpacer"})
-	await _wait("command")
-	game._command("fabricateSpacer", {"itemDef": "BionicArm"})
+	game._command("biofuelPlant", {})
 	await _wait("command")
 	sim = game.runtime.sim
-	sim.colonists[0]["x"] = 11.5
-	sim.colonists[0]["y"] = 21.4
+	sim.colonists[0]["x"] = 16.5
+	sim.colonists[0]["y"] = 10.4
 	sim.colonists[0]["facing"] = "north"
-	sim.colonists[1]["x"] = 13.5
-	sim.colonists[1]["y"] = 21.4
+	sim.colonists[1]["x"] = 18.5
+	sim.colonists[1]["y"] = 11.5
 	sim.colonists[1]["facing"] = "north"
-	game.board._clock = 3.4
+	game.board.overlay = "power"
+	game.board._clock = 3.5
 	game.runtime.request("tick", {"seconds": 0.10})
 	await _wait("tick")
-	game.board._center = Vector2(13.2, 18.8)
-	game.board._zoom = 1.12
-	game.tabs.current_tab = 7 # 제작 · 첨단 조립실 & 고급 부품/바이오닉 제작 탭
+	game.board._center = Vector2(16.8, 10.6)
+	game.board._zoom = 1.10
+	game.tabs.current_tab = 4 # 설비 · 바이오연료 발전소 & 전력망 탭
 	game._refresh_panel(true)
-	await _capture("23_hitech_lab_multianalyzer_and_fabrication.png")
+	await _capture("27_biofuel_refinery_and_chemfuel_generators.png")
 
 	# ------------------------------------------------------------------
-	# Shot 24: Toxic Fallout Ash Storm + Refugee Escape Pod Crash & Rescue!
+	# Shot 28: Extreme Heat Wave (46°C) Thermal Overlay vs Cool Indoor Cabin with PassiveCooler!
 	# ------------------------------------------------------------------
-	game._command("spaceCondition", {"condition": "ToxicFallout"})
+	game._command("luxuryRoom", {})
 	await _wait("command")
-	game._command("podCrashRefugee", {"x": 21, "y": 14})
+	game._command("passiveCoolers", {})
+	await _wait("command")
+	game._command("spaceCondition", {"condition": "HeatWave"})
 	await _wait("command")
 	sim = game.runtime.sim
-	# Keep colonists safely under cabin roof & doorway rushing to rescue downed survivor 지수!
-	sim.colonists[0]["x"] = 16.5
-	sim.colonists[0]["y"] = 13.5
-	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 13.5
+	# Run several rare temperature steps so indoor Cooler + PassiveCooler chill cabin (~18°C) while outdoor blazes (~46°C)!
+	for _k in range(6):
+		sim.env.step_temperature_rare(sim.map, sim.clock)
+	sim.colonists[0]["x"] = 12.5
+	sim.colonists[0]["y"] = 12.5
+	sim.colonists[0]["facing"] = "south"
+	sim.colonists[1]["x"] = 14.5
 	sim.colonists[1]["y"] = 12.5
-	sim.colonists[1]["facing"] = "south"
-	sim.colonists[2]["x"] = 18.6
-	sim.colonists[2]["y"] = 14.4
-	sim.colonists[2]["facing"] = "east"
-	game.board._clock = 4.6
-	game.runtime.request("tick", {"seconds": 0.22})
+	sim.colonists[1]["facing"] = "west"
+	sim.colonists[2]["x"] = 11.5
+	sim.colonists[2]["y"] = 11.8
+	sim.colonists[2]["facing"] = "south"
+	game.board.overlay = "temperature"
+	game.board._hover = Vector2i(12, 12)
+	game.board._clock = 4.4
+	game.runtime.request("tick", {"seconds": 0.08})
 	await _wait("tick")
-	game.board._center = Vector2(17.8, 13.8)
-	game.board._zoom = 1.04
-	game.tabs.current_tab = 5 # 의료 · 구원 포드 추락 난민 긴급 구조 탭
+	game.board._center = Vector2(15.2, 12.2)
+	game.board._zoom = 1.06
+	game.tabs.current_tab = 4 # 설비 · 폭염 & 수동 냉각기 온도 오버레이 탭
 	game._refresh_panel(true)
-	await _capture("24_toxic_fallout_and_refugee_pod_rescue.png")
+	await _capture("28_heat_wave_temperature_overlay_and_passive_coolers.png")
 
-	print("Captured 4 Phase 9 R_world GPU evidence screenshots to: %s" % out_dir)
+	print("Captured 4 Phase 10 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 

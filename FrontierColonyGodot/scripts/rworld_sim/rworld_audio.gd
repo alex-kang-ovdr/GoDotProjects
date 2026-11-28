@@ -43,6 +43,11 @@ const SFX_CLIPS := {
 	"shield_absorb": "res://assets/r_world/audio/misc/energyshield/absorb/shield_absorb_1a.ogg",
 	"shield_broken": "res://assets/r_world/audio/misc/energyshield/broken/shield_broken_1a.ogg",
 	"shield_reset": "res://assets/r_world/audio/misc/energyshield/reset/shield_reset.ogg",
+	"orbital_beam": "res://assets/r_world/audio/misc/orbitalbeam/orbitalbeam.ogg",
+	"orbital_aim": "res://assets/r_world/audio/weapon/orbitaltargeter/orbitaltargeter_fire.ogg",
+	"psychic_shock": "res://assets/r_world/audio/misc/artifacts/psychic_shock_lance/psychic_shock_lance_01a.ogg",
+	"psychic_insanity": "res://assets/r_world/audio/misc/artifacts/psychic_insanity_lance/psychic_insanity_lance_01a.ogg",
+	"chemfuel_gen": "res://assets/r_world/audio/electricity/chemfuelfiredgenerator_ambience.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

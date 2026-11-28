@@ -208,6 +208,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("독성 낙진(Toxic Fallout) 전환 (R_world)", 38)
 	menu_popup.add_item("에너지 방어막 벨트 & 첨단 조립실 (R_world)", 39)
 	menu_popup.add_item("구원 포드 난민 추락 & 긴급 구조 (R_world)", 40)
+	menu_popup.add_item("메카노이드 전초기지 강하! (R_world)", 41)
+	menu_popup.add_item("궤도 파워빔 초토화 타격! ★ (R_world)", 42)
+	menu_popup.add_item("바이오연료 정제 & 화학연료 발전소 (R_world)", 43)
+	menu_popup.add_item("극심 폭염(HeatWave) & 수동 냉각기 (R_world)", 44)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -458,7 +462,8 @@ func _repaint_header() -> void:
 	var weather: String = {"clear": "맑음", "rain": "비", "snow": "눈보라", "heat": "더위"}.get(state.get("weather", "clear"), "")
 	var b_tag := (" · " + str(state.get("biomeLabel", ""))) if engine_mode == "rworld" and not str(state.get("biomeLabel", "")).is_empty() else ""
 	var gc := str(state.get("gameCondition", ""))
-	var gc_tag := " · ◐개기 일식" if gc == "Eclipse" else (" · ⚡흑점 폭발 EMP" if gc == "SolarFlare" else (" · ☣독성 낙진" if gc == "ToxicFallout" else ""))
+	var gc_map := {"Eclipse": " · ◐개기 일식", "SolarFlare": " · ⚡흑점 폭발 EMP", "ToxicFallout": " · ☣독성 낙진", "ColdSnap": " · ❄기습 한파", "HeatWave": " · ☀극심 폭염"}
+	var gc_tag := str(gc_map.get(gc, ""))
 	clock_label.text = "%d일차  %02d:%02d%s  ·  %s  %d°C%s" % [summary.get("day", 1), floori(hour), floori(fmod(hour, 1.0) * 60), b_tag, weather, summary.get("temperature", 0), gc_tag]
 	for id in RESOURCES:
 		resources[id][0].text = _resource_name(id)
@@ -489,7 +494,7 @@ func _repaint_residents() -> void:
 func _rebuild_tools() -> void:
 	tool_picker.clear()
 	tool_ids.clear()
-	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
+	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["orbital_beam", "궤도 파워빔 조준 타격"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
 		_add_tool(pair[0], pair[1])
 	if not catalog.get("buildings", {}).is_empty():
 		tool_picker.add_separator("건설")
@@ -741,6 +746,8 @@ func _map_click(cell: Vector2i, button: int, additive: bool) -> void:
 			_priority_order(cell)
 		"mortar":
 			_command("fireMortar", _with_cell(cell))
+		"orbital_beam":
+			_command("orbitalBeam", _with_cell(cell))
 		_:
 			if tool.begins_with("build:"):
 				_command("build", _with_cell(cell, {"kind": tool.trim_prefix("build:"), "rotation": build_rotation}))
@@ -1063,12 +1070,20 @@ func _systems() -> void:
 			var ad_st := str(state.get("ancientDanger", {}).get("state", "none"))
 			var ad_ko := "봉인됨" if ad_st == "sealed" else ("개봉됨!" if ad_st == "opened" else "없음")
 			var gc_s := str(state.get("gameCondition", ""))
-			var gc_ko := "개기 일식" if gc_s == "Eclipse" else ("태양 흑점 폭발 EMP" if gc_s == "SolarFlare" else ("독성 낙진" if gc_s == "ToxicFallout" else "정상"))
+			var gc_ko_map := {"Eclipse": "개기 일식", "SolarFlare": "태양 흑점 폭발 EMP", "ToxicFallout": "독성 낙진", "ColdSnap": "기습 한파 (-22°C)", "HeatWave": "극심 폭염 (+20°C)"}
+			var gc_ko := str(gc_ko_map.get(gc_s, "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
-			return "우주 기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n우라늄 %d · 비취 %d · 고급부품 %d · 트럼보뿔 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("uraniumCount", 0)), int(state.get("jadeCount", 0)), int(state.get("spacerCompCount", 0)), int(state.get("thrumboHornCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n우라늄 %d · 고급부품 %d · 파워빔 %d · 정신창 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("uraniumCount", 0)), int(state.get("spacerCompCount", 0)), int(state.get("orbitalBeamCount", 0)), int(state.get("shockLanceCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
 		var r8_pow := _row(panel_body)
 		_button(r8_pow, "풍력 발전기 (+1955W)", _command.bind("windTurbine", {}))
 		_button(r8_pow, "중포탑 방어선 배치", _command.bind("heavyTurrets", {}))
+		var r10_bio := _row(panel_body)
+		_button(r10_bio, "바이오연료 발전(+2000W)", _command.bind("biofuelPlant", {}))
+		_button(r10_bio, "수동 냉각기 설치", _command.bind("passiveCoolers", {}))
+		var r10_mech := _row(panel_body, 5)
+		_button(r10_mech, "메카 전초기지!", _command.bind("mechCluster", {}))
+		_button(r10_mech, "궤도 파워빔!", _command.bind("orbitalBeam", {"x": 26, "y": 12}))
+		_button(r10_mech, "정신충격창", _command.bind("psychicLance", {"mode": "shock"}))
 		var r9_fire := _row(panel_body)
 		_button(r9_fire, "폭탄사슴 착유·거품기", _command.bind("boomalopeSetup", {}))
 		_button(r9_fire, "소방 거품기 분사!", _command.bind("popFirefoam", {}))
@@ -1078,10 +1093,12 @@ func _systems() -> void:
 			_command("deepMining", {}))
 		_button(r8_ore, "심층 시추 실행", _command.bind("drillOre", {}))
 		var r8_spc := _row(panel_body, 4)
-		_button(r8_spc, "개기일식", _command.bind("spaceCondition", {"condition": "Eclipse"}))
-		_button(r8_spc, "흑점EMP", _command.bind("spaceCondition", {"condition": "SolarFlare"}))
-		_button(r8_spc, "독성낙진", _command.bind("spaceCondition", {"condition": "ToxicFallout"}))
-		_button(r8_spc, "정상화", _command.bind("spaceCondition", {"condition": ""}))
+		_button(r8_spc, "일식", _command.bind("spaceCondition", {"condition": "Eclipse"}))
+		_button(r8_spc, "EMP", _command.bind("spaceCondition", {"condition": "SolarFlare"}))
+		_button(r8_spc, "낙진", _command.bind("spaceCondition", {"condition": "ToxicFallout"}))
+		_button(r8_spc, "폭염", _command.bind("spaceCondition", {"condition": "HeatWave"}))
+		_button(r8_spc, "한파", _command.bind("spaceCondition", {"condition": "ColdSnap"}))
+		_button(r8_spc, "정상", _command.bind("spaceCondition", {"condition": ""}))
 		_button(panel_body, "희귀 영물 트럼보 출현! ★", _command.bind("thrumbo", {}))
 		var r5_row := _row(panel_body)
 		_button(r5_row, "호화 실내 단장", _command.bind("luxuryRoom", {}))
@@ -1554,6 +1571,28 @@ func _menu_action(id: int) -> void:
 		40:
 			if engine_mode == "rworld":
 				_command("podCrashRefugee", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		41:
+			if engine_mode == "rworld":
+				_command("mechCluster", {"x": 26, "y": 12})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		42:
+			if engine_mode == "rworld":
+				_command("orbitalBeam", {"x": 26, "y": 12})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		43:
+			if engine_mode == "rworld":
+				_command("biofuelPlant", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		44:
+			if engine_mode == "rworld":
+				board.overlay = "temperature"
+				_command("passiveCoolers", {})
+				_command("spaceCondition", {"condition": "HeatWave"})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

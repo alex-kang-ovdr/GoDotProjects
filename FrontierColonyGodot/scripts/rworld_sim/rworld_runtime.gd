@@ -60,6 +60,10 @@ const BUILDING_KEY_TO_DEF := {
 	"hitech_bench": "HiTechResearchBench",
 	"multi_analyzer": "MultiAnalyzer",
 	"fabrication_bench": "FabricationBench",
+	"passive_cooler": "PassiveCooler",
+	"biofuel_refinery": "BiofuelRefinery",
+	"chemfuel_generator": "ChemfuelPoweredGenerator",
+	"wood_generator": "WoodFiredGenerator",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -79,6 +83,14 @@ const DEF_TO_BUILDING_KEY := {
 	"MultiAnalyzer": "multi_analyzer",
 	"FabricationBench": "fabrication_bench",
 	"FirefoamPopper": "firefoam_popper",
+	"PassiveCooler": "passive_cooler",
+	"BiofuelRefinery": "biofuel_refinery",
+	"ChemfuelPoweredGenerator": "chemfuel_generator",
+	"WoodFiredGenerator": "wood_generator",
+	"ShieldGeneratorMortar": "mech_shield_mortar",
+	"ShieldGeneratorBullets": "mech_shield_bullet",
+	"Turret_AutoMiniTurret": "mech_turret",
+	"Gloomlight": "gloomlight",
 	"HorseshoesPin": "horseshoes",
 	"TableButcher": "workbench",
 	"TableMachining": "workbench",
@@ -548,6 +560,36 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(rscres.get("ok", false)):
 				_add_log("info", "추락 난민 합류!", str(rscres.get("message", "")))
 			return rscres
+		"biofuelPlant":
+			var bpres := sim.setup_biofuel_power_plant()
+			if bool(bpres.get("ok", false)):
+				_add_log("info", "바이오연료·발전소", str(bpres.get("message", "")))
+			return bpres
+		"refineBiofuel":
+			var rbres := sim.refine_biofuel()
+			if bool(rbres.get("ok", false)):
+				_add_log("info", "바이오연료 정제", str(rbres.get("message", "")))
+			return rbres
+		"passiveCoolers":
+			var pcres := sim.deploy_passive_coolers()
+			if bool(pcres.get("ok", false)):
+				_add_log("info", "수동 냉각기 설치", str(pcres.get("message", "")))
+			return pcres
+		"mechCluster":
+			var mcres := sim.spawn_mech_cluster(Vector2i(int(p.get("x", 26)), int(p.get("y", 12))))
+			if bool(mcres.get("ok", false)):
+				_add_log("alert", "메카노이드 전초기지!", str(mcres.get("message", "")))
+			return mcres
+		"orbitalBeam":
+			var obres := sim.fire_orbital_power_beam(Vector2i(int(p.get("x", 26)), int(p.get("y", 12))))
+			if bool(obres.get("ok", false)):
+				_add_log("info", "궤도 파워빔 타격!", str(obres.get("message", "")))
+			return obres
+		"psychicLance":
+			var plres := sim.use_psychic_lance(str(p.get("mode", "shock")), str(p.get("targetId", "")))
+			if bool(plres.get("ok", false)):
+				_add_log("info", "고대 정신창 발동!", str(plres.get("message", "")))
+			return plres
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -999,6 +1041,8 @@ func _build_snapshot() -> Dictionary:
 					"rotation": int(b.get("rotation", 0)),
 					"aimAngle": float(b.get("aim_angle", 0.0)),
 					"armed": bool(b.get("armed", true)),
+					"hostileMech": bool(b.get("hostile_mech", false)),
+					"shieldRadius": float(b.get("shield_radius", 0.0)),
 					"hp": float(b.get("hp", 100.0)),
 					"maxHp": float(b.get("maxHp", 100.0)),
 					"complete": true,
@@ -1311,6 +1355,8 @@ func _build_snapshot() -> Dictionary:
 		"thrumboHornCount": sim.map.count_item_everywhere("ThrumboHorn"),
 		"spacerCompCount": sim.map.count_item_everywhere("ComponentSpacer"),
 		"shieldBeltCount": sim.map.count_item_everywhere("Apparel_ShieldBelt"),
+		"orbitalBeamCount": sim.map.count_item_everywhere("OrbitalTargeterPowerBeam"),
+		"shockLanceCount": sim.map.count_item_everywhere("PsychicShockLance"),
 		"researchSpeedFactor": sim.get_research_speed_factor(),
 		"seed": sim.clock.rng_state,
 		"width": sim.map.width,
@@ -1515,6 +1561,7 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		"apparelQuality": apparel_q,
 		"shieldEnergy": float(p.get("shield_energy", 0.0)),
 		"shieldMax": float(p.get("shield_max", 0.0)),
+		"berserkHostile": bool(p.get("berserk_hostile", false)),
 		"skills": skills_list,
 		"traits": traits_list,
 		"hediffs": hediffs_list,
