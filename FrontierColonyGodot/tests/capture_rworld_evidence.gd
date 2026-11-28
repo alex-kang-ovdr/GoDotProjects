@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 5 native mode.
-## Captures 4 NEW HD (1440x900) opengl3 screenshots (while keeping 01..04 Phase 4 PNGs intact):
-##   05_luxury_room_beauty_and_minimap.png        — Luxury Room (CarpetRed + Legendary Gold Sculpture) + Beauty Overlay + Sealed Ancient Danger + Tactical Minimap!
-##   06_ancient_danger_breach_and_power_armor.png — Breached Ancient Danger Shrine + Opened Cryptosleep Pods + Gold/Plasteel + Power-Armored Colonists vs Guardian Mechs!
-##   07_power_armor_inspector_and_mood_buffs.png  — Selected Colonist in Legendary Marine Power Armor + Masterwork Charge Rifle + Bionic 125% + Room Mood Buff (+8)!
-##   08_ice_sheet_snowstorm_and_colony.png        — IceSheet Polar Biome (-16°C) + Live Snowstorm Particles + Frozen River/Glacier + Warm Lit Cabin + Polar Minimap!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 6 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..08 PNGs intact):
+##   09_geothermal_and_hydroponics_greenhouse.png — Geothermal 3,600W Plant + PowerNet Overlay + SunLamp & Hydroponics 280% Greenhouse!
+##   10_insectoid_hive_infestation_battle.png     — Bioluminescent Insectoid Hives + GlowPods + Jelly + Power-Armored Squad vs Megaspider/Spelopede/Megascarab!
+##   11_marriage_ceremony_and_social_relations.png— Colony Wedding on MarriageSpot + Heart/Proposal Speech Bubbles + Spouse +96 & +40 Mood Inspector!
+##   12_polar_winter_night_greenhouse_oasis.png   — Midnight (-23°C) IceSheet Snowstorm powered by Geothermal + Glowing Indoor Greenhouse Oasis!
 
 var game: Control
 var last_action := ""
@@ -43,30 +43,33 @@ func _run() -> void:
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 
 	# ------------------------------------------------------------------
-	# Shot 5: Luxury Room + Beauty Impressiveness Overlay + Sealed Ancient Danger + Tactical Minimap!
+	# Shot 9: Geothermal Generator (3,600W) + PowerNet Overlay + SunLamp Hydroponics Greenhouse!
 	# ------------------------------------------------------------------
-	game._command("luxuryRoom", {})
+	game._command("harnessGeothermal", {})
 	await _wait("command")
-	sim.colonists[0]["x"] = 14.5
-	sim.colonists[0]["y"] = 12.6
-	sim.colonists[0]["facing"] = "west"
-	sim.colonists[1]["x"] = 17.5
-	sim.colonists[1]["y"] = 15.2
+	game._command("buildGreenhouse", {"x": 21, "y": 17})
+	await _wait("command")
+	sim = game.runtime.sim
+	sim.colonists[0]["x"] = 20.5
+	sim.colonists[0]["y"] = 9.2
+	sim.colonists[0]["facing"] = "north"
+	sim.colonists[1]["x"] = 23.5
+	sim.colonists[1]["y"] = 19.5
 	sim.colonists[1]["facing"] = "east"
-	sim.colonists[2]["x"] = 12.4
-	sim.colonists[2]["y"] = 15.0
-	sim.colonists[2]["facing"] = "south"
+	sim.colonists[2]["x"] = 15.2
+	sim.colonists[2]["y"] = 13.5
+	sim.colonists[2]["facing"] = "east"
 	game.runtime.request("tick", {"seconds": 0.1})
 	await _wait("tick")
-	game.board.overlay = "beauty"
-	game.board._center = Vector2(22.2, 15.0)
-	game.board._zoom = 0.80
-	game.tabs.current_tab = 4 # 설비 · 방 미관 · 고대 유적 탭
+	game.board.overlay = "power"
+	game.board._center = Vector2(20.6, 14.2)
+	game.board._zoom = 0.90
+	game.tabs.current_tab = 4 # 설비 (발전 5300W = 지열 3600W + 태양광 1700W!)
 	game._refresh_panel(true)
-	await _capture("05_luxury_room_beauty_and_minimap.png")
+	await _capture("09_geothermal_and_hydroponics_greenhouse.png")
 
 	# ------------------------------------------------------------------
-	# Shot 6: Ancient Danger Shrine Breached + Power-Armored Squad vs Guardian Mechs!
+	# Shot 10: Subterranean Insectoid Hive Infestation + Power-Armored Squad vs Megaspider/Spelopede/Megascarab!
 	# ------------------------------------------------------------------
 	game.board.overlay = ""
 	var p0_id := str(sim.colonists[0]["id"])
@@ -75,92 +78,90 @@ func _run() -> void:
 	await _wait("command")
 	game._command("equipSpacer", {"id": p2_id, "quality": "Masterwork"})
 	await _wait("command")
-	game._command("breachAncient", {})
+	game._command("infestation", {"x": 26, "y": 10})
 	await _wait("command")
 	sim = game.runtime.sim
-	# Position Power-Armored squad just west of the breached Ancient Danger entrance at (32, 20..21)
 	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 29.4
-	sim.colonists[0]["y"] = 20.2
+	sim.colonists[0]["x"] = 22.4
+	sim.colonists[0]["y"] = 10.6
 	sim.colonists[0]["facing"] = "east"
 	sim.colonists[0]["combat_cooldown"] = 1
 	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 29.6
-	sim.colonists[2]["y"] = 22.0
+	sim.colonists[2]["x"] = 22.6
+	sim.colonists[2]["y"] = 12.6
 	sim.colonists[2]["facing"] = "east"
 	sim.colonists[2]["combat_cooldown"] = 2
 	for i in range(sim.raiders.size()):
-		sim.raiders[i]["x"] = 33.4 + float(i) * 1.4
-		sim.raiders[i]["y"] = 20.6 + float(i) * 1.1
+		sim.raiders[i]["x"] = 25.4 + float(i % 2) * 1.6
+		sim.raiders[i]["y"] = 10.4 + float(i) * 1.15
 		sim.raiders[i]["facing"] = "west"
-		sim.raiders[i]["combat_cooldown"] = 2 + i * 2
-	# Step a short burst so cyan Charge Rifle & Charge Lance tracers fire live!
+		sim.raiders[i]["combat_cooldown"] = 8
 	game.runtime.request("tick", {"seconds": 0.12})
 	await _wait("tick")
-	game.board._center = Vector2(32.5, 20.4)
-	game.board._zoom = 1.08
-	game.tabs.current_tab = 7 # 제작 · 해병대 강화복 무장 탭
+	game.board._center = Vector2(24.5, 11.8)
+	game.board._zoom = 1.04
+	game.tabs.current_tab = 9 # 기록 탭 (곤충 군락 출현 로그)
 	game._refresh_panel(true)
-	await _capture("06_ancient_danger_breach_and_power_armor.png")
+	await _capture("10_insectoid_hive_infestation_battle.png")
 
 	# ------------------------------------------------------------------
-	# Shot 7: Legendary Marine Power Armor + Bionic 125% + Room Mood Buff (+8) Inspector!
+	# Shot 11: Colony Marriage Ceremony + Heart/Proposal Speech Bubbles + Social Relations Inspector!
 	# ------------------------------------------------------------------
 	sim.raiders.clear()
 	sim.effects.clear()
-	sim.colonists[0]["hediffs"] = []
-	sim.colonists[0]["x"] = 16.5
-	sim.colonists[0]["y"] = 13.5
-	sim.colonists[0]["facing"] = "south"
-	game._command("surgery", {"patientId": p0_id, "bionic": "BionicArm"})
+	for c in sim.colonists:
+		c["drafted"] = false
+	game._command("luxuryRoom", {})
 	await _wait("command")
-	game._command("surgery", {"patientId": p0_id, "bionic": "BionicEye"})
+	game._command("marriage", {})
 	await _wait("command")
 	game._select_resident(p0_id, false)
 	game.runtime.request("tick", {"seconds": 0.1})
 	await _wait("tick")
-	game.board._center = Vector2(16.0, 12.6)
-	game.board._zoom = 1.02
-	game.tabs.current_tab = 1 # 주민 상세 인스펙터
+	game.board._center = Vector2(14.5, 12.5)
+	game.board._zoom = 1.15
+	game.tabs.current_tab = 1 # 주민 인스펙터 (결혼함 +40 & 사회 관계 배우자 +96!)
 	game._refresh_panel(true)
-	await _capture("07_power_armor_inspector_and_mood_buffs.png")
+	await _capture("11_marriage_ceremony_and_social_relations.png")
 
 	# ------------------------------------------------------------------
-	# Shot 8: IceSheet Polar Biome (-16°C) + Active Snowstorm + Warm Lit Cabin!
+	# Shot 12: Polar IceSheet Midnight (-23°C) Snowstorm + Geothermal & SunLamp Hydroponics Oasis!
 	# ------------------------------------------------------------------
-	game._command("switchBiome", {"biome": "IceSheet", "seed": 814159})
+	game._command("switchBiome", {"biome": "IceSheet", "seed": 914159})
 	await _wait("command")
 	game._command("luxuryRoom", {})
 	await _wait("command")
+	game._command("harnessGeothermal", {})
+	await _wait("command")
+	game._command("buildGreenhouse", {"x": 21, "y": 15})
+	await _wait("command")
 	game._command("weather", {"kind": "SnowHard"})
 	await _wait("command")
+	game._command("setHour", {"hour": 23})
+	await _wait("command")
 	sim = game.runtime.sim
-	sim.clock.ticks_abs_offset = 15 * RWorldClock.TICKS_PER_HOUR
-	sim.env.compute_outdoor_temp(sim.clock)
+	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 	sim.env.step_temperature_rare(sim.map, sim.clock)
 	sim.map.update_glow_grid(sim.clock.cur_sky_glow())
-	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
-	var ice_p0 := str(sim.colonists[0]["id"])
-	game._command("equipSpacer", {"id": ice_p0, "quality": "Legendary"})
-	await _wait("command")
-	sim.colonists[0]["x"] = 16.8
-	sim.colonists[0]["y"] = 14.8
+	sim.colonists[0]["x"] = 23.5
+	sim.colonists[0]["y"] = 17.5
 	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 12.4
+	sim.colonists[0]["social_mote"] = {"icon": "heart", "expires": sim.clock.ticks_game + 600}
+	sim.colonists[1]["x"] = 13.5
 	sim.colonists[1]["y"] = 12.5
-	sim.colonists[1]["facing"] = "south"
-	sim.colonists[2]["x"] = 14.6
-	sim.colonists[2]["y"] = 12.5
-	sim.colonists[2]["facing"] = "west"
-	game.runtime.request("tick", {"seconds": 0.15})
+	sim.colonists[1]["facing"] = "east"
+	sim.colonists[2]["x"] = 19.6
+	sim.colonists[2]["y"] = 9.0
+	sim.colonists[2]["facing"] = "north"
+	game.runtime.request("tick", {"seconds": 0.12})
 	await _wait("tick")
-	game.board._center = Vector2(15.5, 12.6)
-	game.board._zoom = 0.92
-	game.tabs.current_tab = 4 # 설비 탭
+	game.board._center = Vector2(18.8, 13.6)
+	game.board._zoom = 0.88
+	game.tabs.current_tab = 4 # 설비 탭 (심야 지열 3600W 상시 발전!)
 	game._refresh_panel(true)
-	await _capture("08_ice_sheet_snowstorm_and_colony.png")
+	await _capture("12_polar_winter_night_greenhouse_oasis.png")
 
-	print("Captured 4 Phase 5 R_world GPU evidence screenshots to: %s" % out_dir)
+	print("Captured 4 Phase 6 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 

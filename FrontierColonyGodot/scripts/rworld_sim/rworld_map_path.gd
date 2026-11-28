@@ -78,7 +78,12 @@ func get_terrain_def(t_name: String) -> Dictionary:
 func fertility_at(c: Vector2i) -> float:
 	if not in_bounds(c):
 		return 0.0
-	var td := get_terrain_def(terrain_grid[idx(c)])
+	var ci := idx(c)
+	if buildings.has(ci):
+		var b: Dictionary = buildings[ci]
+		if str(b.get("defName", "")) == "HydroponicsBasin":
+			return 2.80 if bool(b.get("powered", false)) else 0.0
+	var td := get_terrain_def(terrain_grid[ci])
 	return float(td.get("fertility", 0.0))
 
 
@@ -135,14 +140,15 @@ func update_glow_grid(sky_glow: float) -> void:
 	var n := width * height
 	for i in range(n):
 		glow_grid[i] = 0.0 if not roof_grid[i].is_empty() else sky_glow
-	# Add artificial light from powered/fueled glower buildings (CompProperties_Glower)
+	# Add artificial light from powered/fueled glower buildings (CompProperties_Glower + SunLamp 100% overlight + GlowPod bioluminescence)
 	for bi in buildings.keys():
 		var b: Dictionary = buildings[bi]
-		var active := bool(b.get("powered", false)) or float(b.get("fuel", 0.0)) > 0.0
+		var bdn := str(b.get("defName", ""))
+		var active := bool(b.get("powered", false)) or float(b.get("fuel", 0.0)) > 0.0 or bdn == "GlowPod" or bdn == "Hive"
 		if not active:
 			continue
-		var bdef := db.get_def("ThingDef", str(b.get("defName", "")))
-		var radius := _glower_radius(bdef)
+		var bdef := db.get_def("ThingDef", bdn)
+		var radius := 5.8 if bdn == "SunLamp" else (4.5 if (bdn == "GlowPod" or bdn == "Hive") else _glower_radius(bdef))
 		if radius <= 0.0:
 			continue
 		var origin := cell_from_idx(int(bi))
@@ -154,7 +160,7 @@ func update_glow_grid(sky_glow: float) -> void:
 					continue
 				var d := Vector2(dx, dy).length()
 				if d <= radius:
-					var g := clampf(1.0 - d / radius, 0.0, 1.0)
+					var g := 1.0 if (bdn == "SunLamp" and d <= 5.4) else clampf((1.0 - d / radius) * 0.50, 0.0, 0.50)
 					var ci := idx(cc)
 					if g > glow_grid[ci]:
 						glow_grid[ci] = g

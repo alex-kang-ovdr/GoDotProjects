@@ -2,8 +2,8 @@ class_name RWorldSimulation
 extends RefCounted
 
 ## Unified Defs-driven Godot 4 simulation core reproducing R_world (RimWorld Core / Verse) logic.
-## Phase 5: Room Impressiveness & Beauty/Art Mood Buffs + Ancient Danger Shrine & Guardian Mechs
-## + Marine Power Armor / Charge Rifle / Quality System + Snowfall Weather & Tactical Minimap.
+## Phase 6: Hydroponics & SunLamp Indoor Greenhouse + Steam Geyser & Geothermal Generator (3600W)
+## + Insectoid Hive Infestation (Megaspider/Spelopede/Megascarab/GlowPod/Jelly) + Social Opinion & Marriage.
 
 const WEAPON_STATS := {
 	"Gun_BoltActionRifle": {"range": 17.0, "damage": 18.0, "ap": 0.27, "cooldown": 95, "damageDef": "Bullet", "melee": false, "tracer": "#f8e29b"},
@@ -11,6 +11,7 @@ const WEAPON_STATS := {
 	"Gun_ChargeRifle": {"range": 16.5, "damage": 16.0, "ap": 0.38, "cooldown": 36, "damageDef": "Bullet", "melee": false, "tracer": "#68f0ff"},
 	"Gun_Autopistol": {"range": 12.0, "damage": 10.0, "ap": 0.15, "cooldown": 65, "damageDef": "Bullet", "melee": false, "tracer": "#ff9472"},
 	"MeleeWeapon_Club": {"range": 1.65, "damage": 13.0, "ap": 0.18, "cooldown": 75, "damageDef": "Blunt", "melee": true, "tracer": "#ff9472"},
+	"Insect_Mandibles": {"range": 1.65, "damage": 15.0, "ap": 0.26, "cooldown": 58, "damageDef": "Cut", "melee": true, "tracer": "#95e86b"},
 	"Mech_ScytherBlade": {"range": 1.75, "damage": 20.0, "ap": 0.35, "cooldown": 55, "damageDef": "Cut", "melee": true, "tracer": "#7be8ff"},
 	"Gun_ChargeLance": {"range": 20.0, "damage": 26.0, "ap": 0.45, "cooldown": 105, "damageDef": "Bullet", "melee": false, "tracer": "#64e8ff"},
 	"Gun_HeavyChargeBlaster": {"range": 16.5, "damage": 16.0, "ap": 0.28, "cooldown": 42, "damageDef": "Bullet", "melee": false, "tracer": "#5cd4ff"},
@@ -28,6 +29,11 @@ const MECH_SPECS := {
 	"Mech_Scyther": {"name": "사이더", "sprite": "scyther", "weapon": "Mech_ScytherBlade", "speed": 5.0, "armor": 0.55, "hp_scale": 1.15},
 	"Mech_Lancer": {"name": "랜서", "sprite": "lancer", "weapon": "Gun_ChargeLance", "speed": 4.4, "armor": 0.60, "hp_scale": 1.10},
 	"Mech_CentipedeBlaster": {"name": "센티피드", "sprite": "centipedegunner", "weapon": "Gun_HeavyChargeBlaster", "speed": 2.4, "armor": 0.78, "hp_scale": 2.40},
+}
+const INSECT_SPECS := {
+	"Megaspider": {"name": "메가스파이더", "sprite": "megaspider/megaspider", "speed": 4.5, "armor": 0.36, "hp_scale": 1.45},
+	"Spelopede": {"name": "스펠로피드", "sprite": "spelopede/spelopede", "speed": 4.7, "armor": 0.22, "hp_scale": 0.95},
+	"Megascarab": {"name": "메가스카라브", "sprite": "megascarab/megascarab", "speed": 4.9, "armor": 0.28, "hp_scale": 0.55},
 }
 const BIOME_SPECS := {
 	"TemperateForest": {"label": "온대림", "base_temp": 19.5, "season_amp": 12.0},
@@ -63,6 +69,7 @@ var ship_reactor_state: String = "none" # "none", "idle", "charging", "ready", "
 var ship_charge_progress: float = 0.0
 var ancient_danger_state: String = "none" # "none", "sealed", "opened"
 var ancient_danger_rect: Array = [] # [x0, y0, w, h]
+var social_relations: Dictionary = {} # "idA|idB" -> {opinion: int, relation: String}
 var victory: bool = false
 var auto_cook_enabled: bool = false
 var meal_target_count: int = 16
@@ -213,6 +220,10 @@ func setup_crashlanded_colony() -> void:
 	_init_world_nodes()
 	if map.width >= 40 and map.height >= 28:
 		spawn_ancient_danger(Vector2i(32, 18))
+		var geyser_c := Vector2i(20, 7)
+		if map.in_bounds(geyser_c):
+			map.plants.erase(map.idx(geyser_c))
+			_spawn_building(geyser_c, "SteamGeyser", "")
 	colonists.append(_create_colonist(
 		"서윤", Vector2(12.5, 13.5),
 		{"Construction": 10, "Crafting": 9, "Shooting": 9, "Mining": 7, "Animals": 6},
@@ -233,8 +244,31 @@ func setup_crashlanded_colony() -> void:
 	))
 
 	_spawn_initial_wildlife()
+	_init_social_relations()
 	var biome_ko := str(BIOME_SPECS.get(map.biome_def_name, {}).get("label", map.biome_def_name))
 	push_letter("info", "정착지 착륙", "변방 행성 착륙 (%s)" % biome_ko, "3명의 정착민과 반려견 바둑이가 %s 지대에 착륙했습니다. 정착지를 키워 탈출 우주선을 완성하세요." % biome_ko)
+
+
+func _init_social_relations() -> void:
+	social_relations.clear()
+	if colonists.size() >= 3:
+		set_social_relation(str(colonists[0]["id"]), str(colonists[1]["id"]), 48, "연인")
+		set_social_relation(str(colonists[0]["id"]), str(colonists[2]["id"]), 36, "단짝 친구")
+		set_social_relation(str(colonists[1]["id"]), str(colonists[2]["id"]), 28, "동료")
+
+
+func _rel_key(a_id: String, b_id: String) -> String:
+	return ("%s|%s" % [a_id, b_id]) if a_id < b_id else ("%s|%s" % [b_id, a_id])
+
+
+func set_social_relation(a_id: String, b_id: String, opinion: int, relation: String = "동료") -> void:
+	if a_id == b_id or a_id.is_empty() or b_id.is_empty():
+		return
+	social_relations[_rel_key(a_id, b_id)] = {"opinion": clampi(opinion, -100, 100), "relation": relation}
+
+
+func get_social_relation(a_id: String, b_id: String) -> Dictionary:
+	return social_relations.get(_rel_key(a_id, b_id), {"opinion": 15, "relation": "동료"})
 
 
 func _init_world_nodes() -> void:
@@ -797,8 +831,8 @@ func _drop_mech_salvage(mech: Dictionary) -> void:
 
 func _apply_damage_with_mech_armor(target: Dictionary, raw_damage: float, dmg_def: String, ap: float) -> Dictionary:
 	var dmg := raw_damage
-	if bool(target.get("is_mechanoid", false)):
-		var m_arm := float(target.get("mech_armor", 0.6))
+	if bool(target.get("is_mechanoid", false)) or bool(target.get("is_insectoid", false)):
+		var m_arm := float(target.get("mech_armor", 0.35))
 		var ar := health.apply_armor(dmg, ap, m_arm, dmg_def, clock)
 		dmg = float(ar["damage"])
 		if dmg <= 0.0:
@@ -1140,6 +1174,187 @@ func equip_spacer_gear(pawn: Dictionary, quality: String = "Legendary") -> Dicti
 	return {"ok": true, "quality": quality, "message": "%s에게 %s 해병대 강화복·전자기소총을 장착했습니다!" % [str(pawn["name"]), quality]}
 
 
+func build_hydroponics_greenhouse(origin: Vector2i = Vector2i(21, 17)) -> Dictionary:
+	var w := 7
+	var h := 5
+	var ox := clampi(origin.x, 2, map.width - w - 2)
+	var oy := clampi(origin.y, 2, map.height - h - 2)
+	for dy in range(h):
+		for dx in range(w):
+			var c := Vector2i(ox + dx, oy + dy)
+			var ci := map.idx(c)
+			map.plants.erase(ci)
+			map.buildings.erase(ci)
+			map.blueprints.erase(ci)
+			var on_edge := (dx == 0 or dx == w - 1 or dy == 0 or dy == h - 1)
+			map.terrain_grid[ci] = "PavedTile"
+			if on_edge:
+				var dn := "Autodoor" if (dx == 0 and dy == int(h / 2)) else "Wall"
+				_spawn_building(c, dn, "Steel")
+	# Central SunLamp + Heater + 4 Hydroponics Basins with thriving 280% fertility Rice!
+	var sl := _spawn_building(Vector2i(ox + 3, oy + 2), "SunLamp", "Steel")
+	sl["powered"] = true
+	var ht := _spawn_building(Vector2i(ox + 1, oy + 1), "Heater", "Steel")
+	ht["powered"] = true
+	ht["target_temp"] = 22.0
+	var basin_offsets: Array[Vector2i] = [Vector2i(2, 1), Vector2i(4, 1), Vector2i(2, 3), Vector2i(4, 3), Vector2i(5, 2)]
+	for bo in basin_offsets:
+		var bc := Vector2i(ox + bo.x, oy + bo.y)
+		var bci := map.idx(bc)
+		var hb := _spawn_building(bc, "HydroponicsBasin", "Steel")
+		hb["powered"] = true
+		map.plants[bci] = {"defName": "Plant_Rice", "growth": 0.78}
+	# Connect greenhouse to main PowerNet via conduits toward (18, 12)
+	for cx in range(18, ox + 1):
+		var cc := Vector2i(cx, mini(oy + 2, map.height - 2))
+		if map.in_bounds(cc) and not map.buildings.has(map.idx(cc)):
+			_spawn_building(cc, "PowerConduit", "Steel")
+	for cy in range(12, oy + 3):
+		var cc2 := Vector2i(18, cy)
+		if map.in_bounds(cc2) and not map.buildings.has(map.idx(cc2)):
+			_spawn_building(cc2, "PowerConduit", "Steel")
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 1)
+	map.update_glow_grid(clock.cur_sky_glow())
+	push_effect("hit", float(ox + 3) + 0.5, float(oy + 2) + 0.5, "#ffe87c", "수경재배 온실 가동! (비옥도 280%)", 1.3)
+	push_letter("positive", "수경재배 온실!", "태양등·수경재배 온실 완공!", "실내 전열기와 태양등(100% 광량), 수경재배기(비옥도 280%)가 연결되어 혹한·야간에도 연중 고속 작물 재배가 가능합니다!")
+	push_audio("build")
+	return {"ok": true, "fertility": map.fertility_at(Vector2i(ox + 2, oy + 1)), "glow": map.glow_grid[map.idx(Vector2i(ox + 2, oy + 1))], "message": "태양등·수경재배 온실을 완공했습니다! (비옥도 280%)"}
+
+
+func harness_geothermal(cell: Vector2i = Vector2i(-1, -1)) -> Dictionary:
+	var target_c := cell
+	if target_c.x < 0:
+		for bi in map.buildings.keys():
+			if str(map.buildings[bi].get("defName", "")) == "SteamGeyser":
+				target_c = map.cell_from_idx(int(bi))
+				break
+	if target_c.x < 0:
+		target_c = Vector2i(clampi(20, 2, map.width - 3), clampi(7, 2, map.height - 3))
+	map.plants.erase(map.idx(target_c))
+	var geo := _spawn_building(target_c, "GeothermalGenerator", "Steel")
+	geo["powered"] = true
+	# Link conduit down to (18, 11) main power grid
+	for cy in range(mini(target_c.y, 11), maxi(target_c.y, 11) + 1):
+		var cc := Vector2i(target_c.x, cy)
+		if map.in_bounds(cc) and not map.buildings.has(map.idx(cc)):
+			_spawn_building(cc, "PowerConduit", "Steel")
+	for cx in range(mini(target_c.x, 18), maxi(target_c.x, 18) + 1):
+		var cc2 := Vector2i(cx, 11)
+		if map.in_bounds(cc2) and not map.buildings.has(map.idx(cc2)):
+			_spawn_building(cc2, "PowerConduit", "Steel")
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 250)
+	map.update_glow_grid(clock.cur_sky_glow())
+	push_effect("hit", float(target_c.x) + 0.5, float(target_c.y) + 0.5, "#9cf0b4", "지열 발전 +3,600W!", 1.35)
+	push_letter("positive", "지열 발전!", "지열 발전기 가동 (+3,600W)", "증기 간헐천 위에 지열 발전기를 건설하여 주야간 상시 3,600W 전력을 공급합니다! 태양등·포탑·전열기를 안정적으로 가동할 수 있습니다.")
+	push_audio("geothermal")
+	return {"ok": true, "cell": [target_c.x, target_c.y], "message": "지열 발전기 가동 시작! (+3,600W 상시 발전)"}
+
+
+func spawn_infestation(origin: Vector2i = Vector2i(26, 8)) -> Dictionary:
+	var ox := clampi(origin.x, 3, map.width - 5)
+	var oy := clampi(origin.y, 3, map.height - 5)
+	for dy in range(-1, 3):
+		for dx in range(-1, 3):
+			var c := Vector2i(ox + dx, oy + dy)
+			if map.in_bounds(c):
+				var ci := map.idx(c)
+				map.plants.erase(ci)
+				map.add_filth(c, "rubble")
+	var h1 := _spawn_building(Vector2i(ox, oy), "Hive", "")
+	h1["variant"] = 0
+	var h2 := _spawn_building(Vector2i(ox + 2, oy + 1), "Hive", "")
+	h2["variant"] = 1
+	_spawn_building(Vector2i(ox - 1, oy + 1), "GlowPod", "")
+	_spawn_building(Vector2i(ox + 2, oy - 1), "GlowPod", "")
+	map.add_item_at(Vector2i(ox + 1, oy), {"id": clock.next_id("itm"), "defName": "InsectJelly", "count": 35, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	map.update_glow_grid(clock.cur_sky_glow())
+
+	var bugs_roster: Array[String] = ["Megaspider", "Spelopede", "Megascarab"]
+	var spawned: Array = []
+	for i in range(bugs_roster.size()):
+		var bdef_n: String = bugs_roster[i]
+		var spec: Dictionary = INSECT_SPECS[bdef_n]
+		var bug := {
+			"id": clock.next_id("bug"),
+			"name": str(spec["name"]),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": false,
+			"is_insectoid": true,
+			"insect_def": bdef_n,
+			"insect_sprite": str(spec["sprite"]),
+			"mech_armor": float(spec["armor"]),
+			"mech_speed": float(spec["speed"]),
+			"x": float(ox + (i % 2) * 2) + 0.5,
+			"y": float(oy + 1 + int(i / 2)) + 0.5,
+			"facing": "west",
+			"traits": [],
+			"equipment": {"primary": {"defName": "Insect_Mandibles", "stuff": "", "quality": "Normal", "hp": 150.0}, "apparel": []},
+			"appearance": {"role": "군락 곤충"},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 12 + i * 8,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(bug)
+		health.init_pawn_health(bug)
+		for bp in bug["body_parts"]:
+			bp["maxHp"] = float(bp["maxHp"]) * float(spec["hp_scale"])
+			bp["hp"] = float(bp["maxHp"])
+		bug["skills"]["Melee"]["level"] = 10
+		raiders.append(bug)
+		spawned.append(bug)
+	push_effect("explosion", float(ox + 1), float(oy + 0.5), "#90ee68", "곤충 군락 출현!", 1.25, 0.0, 0.0, 2.5)
+	push_letter("threat", "곤충 군락!", "지하 곤충 군락(Infestation) 출현!", "지면을 뚫고 군락 둥지(Hive) 2개와 발광 포자(GlowPod), 메가스파이더·스펠로피드·메가스카라브 %d마리가 출현했습니다! 군락을 소탕하고 곤충 젤리를 확보하세요!" % spawned.size())
+	push_audio("hive_spawn")
+	return {"ok": true, "count": spawned.size(), "message": "곤충 군락 둥지 2개와 대형 곤충 %d마리가 출현했습니다!" % spawned.size()}
+
+
+func hold_marriage_ceremony() -> Dictionary:
+	if colonists.size() < 2:
+		return {"ok": false, "message": "결혼식을 올릴 주민 2명이 필요합니다."}
+	var p_a: Dictionary = colonists[0]
+	var p_b: Dictionary = colonists[1]
+	var spot_c := Vector2i(13, 12)
+	if map.in_bounds(spot_c) and not map.buildings.has(map.idx(spot_c)):
+		_spawn_building(spot_c, "MarriageSpot", "")
+	p_a["x"] = 12.7
+	p_a["y"] = 12.5
+	p_a["facing"] = "east"
+	p_b["x"] = 13.9
+	p_b["y"] = 12.5
+	p_b["facing"] = "west"
+	set_social_relation(str(p_a["id"]), str(p_b["id"]), 96, "배우자 (Spouse)")
+	p_a["social_mote"] = {"icon": "heart", "expires": clock.ticks_game + 600}
+	p_b["social_mote"] = {"icon": "marriageproposal", "expires": clock.ticks_game + 600}
+	for idx_c in range(colonists.size()):
+		var col_p: Dictionary = colonists[idx_c]
+		if bool(col_p.get("dead", false)):
+			continue
+		ai.release_all_for(str(col_p["id"]))
+		col_p["job"] = null
+		if idx_c == 0 or idx_c == 1:
+			col_p["thoughts"].append({"defName": "GotMarried", "label": "%s와(과) 결혼함! (+40)" % str(p_b["name"] if idx_c == 0 else p_a["name"]), "stage": 0, "moodOffset": 40.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 30})
+			col_p["needs"]["mood"] = 1.0
+		else:
+			col_p["x"] = 13.3
+			col_p["y"] = 13.5
+			col_p["facing"] = "north"
+			col_p["social_mote"] = {"icon": "deeptalk", "expires": clock.ticks_game + 600}
+			col_p["thoughts"].append({"defName": "AttendedWedding", "label": "결혼식 하객 참석 (+15)", "stage": 0, "moodOffset": 15.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 10})
+			col_p["needs"]["mood"] = clampf(float(col_p["needs"].get("mood", 0.7)) + 0.18, 0.0, 1.0)
+	push_effect("hit", 13.3, 12.1, "#ff9ec6", "♥ 결혼식 성사! 기분 +40 ♥", 1.5)
+	push_letter("positive", "결혼식 성사!", "%s ♥ %s 결혼식!" % [str(p_a["name"]), str(p_b["name"])], "정착민들이 모인 가운데 %s와(과) %s이(가) 부부의 연을 맺었습니다! 신혼부부에게 기분 +40, 하객에게 +15 버프가 부여되었습니다!" % [str(p_a["name"]), str(p_b["name"])])
+	push_audio("trader")
+	return {"ok": true, "spouses": [str(p_a["name"]), str(p_b["name"])], "message": "%s ♥ %s 결혼식이 성사되었습니다! (기분 +40)" % [str(p_a["name"]), str(p_b["name"])]}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -1177,6 +1392,7 @@ func step_ticks(count: int) -> void:
 			env.step_temperature_rare(map, clock)
 			ecology.step_rotting_rare(map)
 			ecology.step_weather_rare(map, clock)
+			_step_social_interactions_rare()
 			if auto_cook_enabled:
 				_sync_auto_cook_bill()
 			if ship_reactor_state == "charging":
@@ -1239,6 +1455,34 @@ func _sync_auto_cook_bill() -> void:
 					return
 			production.add_bill(bid, "CookMealSimple", "DoUntilYouHaveX", meal_target_count)
 			return
+
+
+func _step_social_interactions_rare() -> void:
+	if colonists.size() < 2:
+		return
+	for i in range(colonists.size()):
+		var a: Dictionary = colonists[i]
+		if bool(a.get("dead", false)) or bool(a.get("sleeping", false)):
+			continue
+		for j in range(i + 1, colonists.size()):
+			var b: Dictionary = colonists[j]
+			if bool(b.get("dead", false)) or bool(b.get("sleeping", false)):
+				continue
+			var d := Vector2(float(a["x"]), float(a["y"])).distance_to(Vector2(float(b["x"]), float(b["y"])))
+			if d <= 4.5 and clock.randf() < 0.35:
+				var rel := get_social_relation(str(a["id"]), str(b["id"]))
+				var cur_op := int(rel.get("opinion", 20))
+				var cur_lbl := str(rel.get("relation", "동료"))
+				var is_love := ("연인" in cur_lbl or "배우자" in cur_lbl)
+				var next_op := clampi(cur_op + (4 if is_love else 3), -100, 100)
+				if next_op >= 60 and cur_lbl == "동료":
+					cur_lbl = "단짝 친구"
+				set_social_relation(str(a["id"]), str(b["id"]), next_op, cur_lbl)
+				var mote_icon := "heart" if is_love else ("deeptalk" if clock.randf() < 0.5 else "chitchat")
+				a["social_mote"] = {"icon": mote_icon, "expires": clock.ticks_game + 320}
+				mind.learn_skill(a, "Social", 35.0)
+				mind.learn_skill(b, "Social", 35.0)
+				return
 
 
 func _step_animals_tick() -> void:
@@ -1488,6 +1732,10 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 			if bool(dmg_res.get("killed", false)):
 				if bool(target.get("is_mechanoid", false)):
 					_drop_mech_salvage(target)
+				elif bool(target.get("is_insectoid", false)):
+					var ic := Vector2i(int(floor(tx)), int(floor(ty)))
+					map.add_item_at(ic, {"id": clock.next_id("itm"), "defName": "InsectJelly", "count": 12, "rot_progress": 0.0})
+					push_effect("hit", tx, ty - 0.2, "#a8f272", "곤충 처치! +젤리", 1.1)
 				else:
 					push_effect("hit", tx, ty - 0.2, "#ff5544", "사망", 1.1)
 	else:
@@ -1595,6 +1843,7 @@ func to_dict() -> Dictionary:
 		"ship_charge_progress": ship_charge_progress,
 		"ancient_danger_state": ancient_danger_state,
 		"ancient_danger_rect": ancient_danger_rect.duplicate(true),
+		"social_relations": social_relations.duplicate(true),
 		"victory": victory,
 	}
 
@@ -1640,6 +1889,9 @@ func from_dict(d: Dictionary) -> void:
 	ship_charge_progress = float(d.get("ship_charge_progress", 0.0))
 	ancient_danger_state = str(d.get("ancient_danger_state", "none"))
 	ancient_danger_rect = d.get("ancient_danger_rect", []).duplicate(true)
+	social_relations = d.get("social_relations", {}).duplicate(true)
+	if social_relations.is_empty():
+		_init_social_relations()
 	victory = bool(d.get("victory", false))
 	var bspec: Dictionary = BIOME_SPECS.get(map.biome_def_name, BIOME_SPECS["TemperateForest"])
 	env.base_tile_temp = float(bspec["base_temp"])
@@ -1648,7 +1900,7 @@ func from_dict(d: Dictionary) -> void:
 	audio_events.clear()
 	env.compute_outdoor_temp(clock)
 	env.rebuild_rooms(map)
-	env.step_power_and_fuel(map, clock, 1)
+	env.step_power_and_fuel(map, clock, 0)
 	map.update_glow_grid(clock.cur_sky_glow())
 
 

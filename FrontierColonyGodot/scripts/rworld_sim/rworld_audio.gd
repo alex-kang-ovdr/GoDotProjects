@@ -26,6 +26,10 @@ const SFX_CLIPS := {
 	"surgery": "res://assets/r_world/audio/interact/work/surgery/surgery_loop/surgery_1a.ogg",
 	"ship_reactor": "res://assets/r_world/audio/exotic/ship_reactor/shipreactor_startup_01a.ogg",
 	"victory_song": "res://assets/r_world/audio/songs/misc/end_credits_song.ogg",
+	"hive_spawn": "res://assets/r_world/audio/misc/hive/spawn.ogg",
+	"insect_angry": "res://assets/r_world/audio/pawn/animal/biginsect/biginsect_angry/beetle_angry_1a.ogg",
+	"geothermal": "res://assets/r_world/audio/electricity/geothermalplant/start/geothermalplantstart_1a.ogg",
+	"geyser": "res://assets/r_world/audio/misc/steam_geyser/steamgeyser_venting.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

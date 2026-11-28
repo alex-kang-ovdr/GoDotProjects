@@ -41,6 +41,10 @@ const BUILDING_KEY_TO_DEF := {
 	"dining_table": "Table2x2c",
 	"dining_chair": "DiningChair",
 	"plant_pot": "PlantPot",
+	"hydroponics": "HydroponicsBasin",
+	"sunlamp": "SunLamp",
+	"geothermal": "GeothermalGenerator",
+	"marriage_spot": "MarriageSpot",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -76,6 +80,13 @@ const DEF_TO_BUILDING_KEY := {
 	"Table2x2c": "dining_table",
 	"DiningChair": "dining_chair",
 	"PlantPot": "plant_pot",
+	"HydroponicsBasin": "hydroponics",
+	"SunLamp": "sunlamp",
+	"GeothermalGenerator": "geothermal",
+	"SteamGeyser": "geyser",
+	"Hive": "hive",
+	"GlowPod": "glowpod",
+	"MarriageSpot": "marriage_spot",
 	"AncientCryptosleepCasket": "ancient_casket",
 	"Granite": "rock",
 	"MineableSteel": "ore",
@@ -379,6 +390,26 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(eres.get("ok", false)):
 				_add_log("info", "해병대 강화복 무장", str(eres.get("message", "")))
 			return eres
+		"buildGreenhouse":
+			var gres := sim.build_hydroponics_greenhouse(Vector2i(int(p.get("x", 21)), int(p.get("y", 17))))
+			if bool(gres.get("ok", false)):
+				_add_log("info", "수경재배 온실 완공", str(gres.get("message", "")))
+			return gres
+		"harnessGeothermal":
+			var geores := sim.harness_geothermal(Vector2i(int(p.get("x", -1)), int(p.get("y", -1))))
+			if bool(geores.get("ok", false)):
+				_add_log("info", "지열 발전기 가동", str(geores.get("message", "")))
+			return geores
+		"infestation":
+			var ires := sim.spawn_infestation(Vector2i(int(p.get("x", 26)), int(p.get("y", 8))))
+			if bool(ires.get("ok", false)):
+				_add_log("alert", "곤충 군락 침입!", str(ires.get("message", "")))
+			return ires
+		"marriage":
+			var mres := sim.hold_marriage_ceremony()
+			if bool(mres.get("ok", false)):
+				_add_log("info", "결혼식 성사!", str(mres.get("message", "")))
+			return mres
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1273,6 +1304,11 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		"isMechanoid": bool(p.get("is_mechanoid", false)),
 		"mechSprite": str(p.get("mech_sprite", "")),
 		"mechDef": str(p.get("mech_def", "")),
+		"isInsectoid": bool(p.get("is_insectoid", false)),
+		"insectSprite": str(p.get("insect_sprite", "")),
+		"insectDef": str(p.get("insect_def", "")),
+		"socialMote": _active_social_mote(p),
+		"relations": _format_relations(p) if not hostile else [],
 		"facing": str(p.get("facing", "south")),
 		"mentalState": p.get("mental_state"),
 		"x": float(p["x"]),
@@ -1324,6 +1360,29 @@ func _find_pawn(pid: String) -> Dictionary:
 		if str(p.get("id", "")) == pid:
 			return p
 	return {}
+
+
+func _active_social_mote(p: Dictionary) -> String:
+	var sm: Variant = p.get("social_mote")
+	if sm is Dictionary and int(sm.get("expires", 0)) > sim.clock.ticks_game:
+		return str(sm.get("icon", ""))
+	return ""
+
+
+func _format_relations(p: Dictionary) -> Array:
+	var pid := str(p.get("id", ""))
+	var out: Array = []
+	for other in sim.colonists:
+		var oid := str(other.get("id", ""))
+		if oid == pid or bool(other.get("dead", false)):
+			continue
+		var rel := sim.get_social_relation(pid, oid)
+		out.append({
+			"name": str(other.get("name", "")),
+			"relation": str(rel.get("relation", "동료")),
+			"opinion": int(rel.get("opinion", 15)),
+		})
+	return out
 
 
 func _find_animal(aid: String) -> Dictionary:

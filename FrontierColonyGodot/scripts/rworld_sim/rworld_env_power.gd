@@ -282,7 +282,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 		var bat_comp := _find_comp(bdef, "CompProperties_Battery")
 		if pcomp.is_empty() and bat_comp.is_empty():
 			continue
-		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)):
+		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)) or str(b.get("defName", "")) in ["GeothermalGenerator", "Ship_Reactor"]:
 			conductors.append(int(bi))
 		else:
 			consumers.append(int(bi))

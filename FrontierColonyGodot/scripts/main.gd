@@ -192,6 +192,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("호화 실내 단장 · 미관 버프 (R_world)", 22)
 	menu_popup.add_item("고대 위험 유적 개봉! (R_world)", 23)
 	menu_popup.add_item("해병대 강화복·전자기소총 무장 (R_world)", 24)
+	menu_popup.add_item("지열 발전기 가동 +3600W (R_world)", 25)
+	menu_popup.add_item("수경재배·태양등 온실 완공 (R_world)", 26)
+	menu_popup.add_item("지하 곤충 군락 침입! (R_world)", 27)
+	menu_popup.add_item("정착민 결혼식 개최 ♥ (R_world)", 28)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -875,6 +879,20 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				var ap_str := ("해병대 강화복 (%s)" % str(p.get("apparelQuality", "Legendary"))) if ("Apparel_PowerArmor" in ap_defs) else "방탄 조끼"
 				return "의식 %d%% · 이동 %d%% · 조작 %d%% · 시야 %d%%\n무기: %s · 방어구: %s\n특성: %s" % [int(caps.get("Consciousness", 100)), int(caps.get("Moving", 100)), int(caps.get("Manipulation", 100)), int(caps.get("Sight", 100)), w_lbl, ap_str, tr_str], PAPER, 13)
 			_line()
+			_text(panel_body, "사회 관계 (Social Opinion)", 16, PAPER)
+			_live(panel_body, func() -> String:
+				var p := _pawn(id)
+				var rels: Array = p.get("relations", [])
+				if rels.is_empty():
+					return "관계 기록 없음"
+				var r_lines := PackedStringArray()
+				for r in rels:
+					var op_v := int(r.get("opinion", 0))
+					var mark := "♥" if "배우자" in str(r.get("relation", "")) or "연인" in str(r.get("relation", "")) else "•"
+					r_lines.append("%s %s · %s (호감 %+d)" % [mark, str(r.get("name", "")), str(r.get("relation", "")), op_v])
+				return "\n".join(r_lines), ACCENT, 13)
+			_button(panel_body, "결혼식 개최 ♥ (기분 +40)", _command.bind("marriage", {}))
+			_line()
 			_text(panel_body, "기술 (0–20 · ★ 열정)", 16, PAPER)
 			_live(panel_body, func() -> String:
 				var p := _pawn(id)
@@ -1024,6 +1042,10 @@ func _systems() -> void:
 		var r5_row := _row(panel_body)
 		_button(r5_row, "호화 실내 단장", _command.bind("luxuryRoom", {}))
 		_button(r5_row, "고대 유적 개봉!", _command.bind("breachAncient", {}))
+		var r6_row := _row(panel_body)
+		_button(r6_row, "지열 발전 (+3600W)", _command.bind("harnessGeothermal", {}))
+		_button(r6_row, "수경재배 온실", _command.bind("buildGreenhouse", {}))
+		_button(panel_body, "지하 곤충 군락 침입 테스트!", _command.bind("infestation", {}))
 	for id in ["solar", "battery", "conduit", "heater", "cooler", "turret", "mortar", "trap", "beacon"]:
 		var def: Dictionary = catalog.get("buildings", {}).get(id, {})
 		if not def.is_empty():
@@ -1367,6 +1389,26 @@ func _menu_action(id: int) -> void:
 			if engine_mode == "rworld":
 				var pid := str(selected[0]) if not selected.is_empty() else ""
 				_command("equipSpacer", {"id": pid, "quality": "Legendary"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		25:
+			if engine_mode == "rworld":
+				_command("harnessGeothermal", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		26:
+			if engine_mode == "rworld":
+				_command("buildGreenhouse", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		27:
+			if engine_mode == "rworld":
+				_command("infestation", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		28:
+			if engine_mode == "rworld":
+				_command("marriage", {})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

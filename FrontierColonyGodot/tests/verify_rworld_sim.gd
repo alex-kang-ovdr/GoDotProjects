@@ -269,6 +269,28 @@ func _run() -> void:
 	sim.ecology.cur_weather = "SnowHard"
 	_check(sim.ecology.cur_weather == "SnowHard" and sim.ecology.weather_accuracy_multiplier() <= 1.0, "겨울 눈보라(SnowHard) 날씨 전환 및 명중 배율 확인")
 
+	# 12g. Phase 6 checks: Geothermal 3600W, Hydroponics 280% + SunLamp 100% Glow at Night, Insectoid Hive Infestation, Social Marriage (+40 Mood)
+	var geo_res := sim.harness_geothermal(Vector2i(20, 7))
+	var total_gen_w := 0.0
+	for pnet in sim.env.power_nets:
+		total_gen_w += float(pnet["generation_w"])
+	_check(bool(geo_res.get("ok", false)) and total_gen_w >= 3600.0, "지열 발전기(GeothermalGenerator) 주야간 상시 발전 확인 (총 %.0fW)" % total_gen_w)
+
+	sim.clock.ticks_abs_offset = 0 # Midnight -> 0 sky glow!
+	var gh_res := sim.build_hydroponics_greenhouse(Vector2i(21, 17))
+	var gh_basin_c := Vector2i(23, 18)
+	var gh_rate := sim.ecology.plant_growth_rate("Plant_Rice", sim.map.fertility_at(gh_basin_c), 22.0, sim.map.glow_grid[sim.map.idx(gh_basin_c)])
+	_check(bool(gh_res.get("ok", false)) and is_equal_approx(sim.map.fertility_at(gh_basin_c), 2.80) and gh_rate > 2.5, "심야(00:00) 실내 태양등(100%% 광량)+수경재배기(비옥도 280%%) 성장률(%.2fx) 확인" % gh_rate)
+
+	var inf_res := sim.spawn_infestation(Vector2i(25, 7))
+	_check(bool(inf_res.get("ok", false)) and int(inf_res.get("count", 0)) >= 3 and sim.map.count_item_everywhere("InsectJelly") >= 35, "지하 곤충 군락(Hive+GlowPod+곤충젤리+메가스파이더 3종) 출현 확인")
+	sim.raiders.clear()
+	sim.effects.clear()
+
+	var mar_res := sim.hold_marriage_ceremony()
+	var sp_rel := sim.get_social_relation(str(sim.colonists[0]["id"]), str(sim.colonists[1]["id"]))
+	_check(bool(mar_res.get("ok", false)) and int(sp_rel.get("opinion", 0)) >= 90 and "배우자" in str(sp_rel.get("relation", "")) and is_equal_approx(float(sim.colonists[0]["needs"]["mood"]), 1.0), "정착민 결혼식(MarriageSpot) 성사 · 배우자 호감(%+d) · 기분 +40 버프 확인" % int(sp_rel.get("opinion", 0)))
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

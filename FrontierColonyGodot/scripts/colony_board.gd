@@ -13,8 +13,8 @@ const INK := Color("#293126")
 const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
-const CONDUCTORS := ["conduit", "solar", "battery"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret"]
+const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -71,6 +71,13 @@ const BUILDING_TEX_MAP := {
 	"DiningChair": "things/building/furniture/diningchair_south.png",
 	"PlantPot": "things/building/furniture/plantpot.png",
 	"AncientCryptosleepCasket": "things/building/ruins/ancientcryptosleeppod_south.png",
+	"HydroponicsBasin": "things/building/production/hydroponicsbasin_north.png",
+	"SunLamp": "things/building/production/lampsun.png",
+	"SteamGeyser": "things/building/natural/steamgeyser.png",
+	"GeothermalGenerator": "things/building/power/geothermalplant.png",
+	"Hive": "things/building/natural/hive/hivea.png",
+	"GlowPod": "things/building/natural/glowpod.png",
+	"MarriageSpot": "things/building/misc/marriagespot.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -97,6 +104,7 @@ const ITEM_TEX_MAP := {
 	"Apparel_PowerArmorHelmet": "things/pawn/humanlike/apparel/powerarmorhelmet/powerarmorhelmet.png",
 	"Gold": "things/item/resource/gold/gold_b.png",
 	"Plasteel": "things/item/resource/plasteel/plasteel_b.png",
+	"InsectJelly": "things/item/resource/animalproductraw/insectjelly/insectjelly_b.png",
 }
 const ANIMAL_SCALE := {
 	"Muffalo": 1.30,
@@ -476,6 +484,8 @@ func _draw() -> void:
 				_draw_rworld_animal(actor, location)
 			elif bool(actor.get("isMechanoid", false)):
 				_draw_rworld_mechanoid(actor, location)
+			elif bool(actor.get("isInsectoid", false)):
+				_draw_rworld_insectoid(actor, location)
 			else:
 				_draw_rworld_pawn(actor, location, kind)
 		else:
@@ -628,6 +638,12 @@ func _draw_rworld_night_lights(tiles: Array, dims: Vector2i, region: Rect2i) -> 
 				draw_circle(center, 1.9 * spulse, Color(0.55, 0.94, 1.0, sa * 0.75), true, -1.0, true)
 			elif dn == "Ship_ComputerCore" and (ship_active or darkness > 0.15):
 				draw_circle(center, 1.6, Color(0.45, 0.90, 1.0, 0.22 if ship_active else 0.12 * darkness), true, -1.0, true)
+			elif dn == "SunLamp" and bool(b.get("powered", false)):
+				draw_circle(center, 3.6, Color(1.0, 0.92, 0.68, 0.18), true, -1.0, true)
+				draw_circle(center, 2.0, Color(1.0, 0.96, 0.82, 0.24), true, -1.0, true)
+			elif dn == "Hive" or dn == "GlowPod":
+				var gpulse := 0.88 + sin(_clock * 3.8 + float(x)) * 0.12
+				draw_circle(center, 2.2 * gpulse, Color(0.45, 0.95, 0.35, 0.18), true, -1.0, true)
 
 
 func _draw_rworld_world_map() -> void:
@@ -844,6 +860,12 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 				var bdn := str(b.get("defName", ""))
 				if bdn.begins_with("Ship_"):
 					col = Color("#5ceeff")
+				elif bdn == "GeothermalGenerator":
+					col = Color("#6ef5b8")
+				elif bdn == "Hive" or bdn == "GlowPod":
+					col = Color("#8cf24b")
+				elif bdn == "HydroponicsBasin":
+					col = Color("#64d46e")
 				elif bdn == "AncientCryptosleepCasket":
 					col = Color("#cf8eff")
 				elif bdn == "Wall" or bdn == "Granite":
@@ -1040,10 +1062,13 @@ func _draw_tile_contents(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 	var pos := Vector2(cell)
 	if _is_rworld():
 		var plant_def := str(tile.get("plantDef", ""))
+		var building = tile.get("building")
+		var is_hydro := (building is Dictionary) and bool(building.get("complete", false)) and str(building.get("defName", "")) == "HydroponicsBasin"
+		if is_hydro:
+			_draw_rworld_structure(cell, building, tiles, dims)
 		if not plant_def.is_empty():
 			_draw_rworld_plant(cell, plant_def, float(tile.get("plantGrowth", 0.5)))
-		var building = tile.get("building")
-		if building is Dictionary:
+		if building is Dictionary and not is_hydro:
 			if building.get("complete", false):
 				_draw_rworld_structure(cell, building, tiles, dims)
 			else:
@@ -1294,6 +1319,69 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			_draw_building_hp(pos, building)
 			return
 
+	# 2e. Phase 6: Steam Geyser, Geothermal Generator, Hydroponics Basin, SunLamp, Insectoid Hive/GlowPod & MarriageSpot
+	if def_name in ["SteamGeyser", "GeothermalGenerator", "HydroponicsBasin", "SunLamp", "Hive", "GlowPod", "MarriageSpot"]:
+		if def_name == "SteamGeyser":
+			var gey_tex := _sprite_for_def(def_name, stuff, rot)
+			if gey_tex != null:
+				draw_texture_rect(gey_tex, Rect2(pos + Vector2(-0.28, -0.28), Vector2(1.56, 1.56)), false)
+			for si in range(3):
+				var sp := fposmod(_clock * 0.55 + float(si) * 0.33, 1.0)
+				draw_circle(pos + Vector2(0.50 + sin(_clock * 2.0 + float(si)) * 0.16, 0.45 - sp * 0.85), 0.18 + sp * 0.24, Color(0.92, 0.95, 0.98, (1.0 - sp) * 0.40), true, -1.0, true)
+			return
+		elif def_name == "GeothermalGenerator":
+			var geo_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(-0.55, -0.50), Vector2(2.15, 2.10)), Color(0.05, 0.08, 0.07, 0.42))
+			if geo_tex != null:
+				draw_texture_rect(geo_tex, Rect2(pos + Vector2(-0.62, -0.62), Vector2(2.24, 2.24)), false)
+			for si in range(3):
+				var sp := fposmod(_clock * 0.75 + float(si) * 0.33, 1.0)
+				draw_circle(pos + Vector2(0.50 + sin(_clock * 2.8 + float(si)) * 0.14, 0.15 - sp * 1.05), 0.22 + sp * 0.30, Color(0.94, 0.98, 1.0, (1.0 - sp) * 0.48), true, -1.0, true)
+			draw_circle(pos + Vector2(1.22, 1.22), 0.11, Color("#6ef5a8"), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "HydroponicsBasin":
+			var h_tex := _load_rw_tex("things/building/production/hydroponicsbasin_east.png" if (rot % 2 == 1) else "things/building/production/hydroponicsbasin_north.png")
+			draw_rect(Rect2(pos + Vector2(0.04, 0.04), Vector2(0.92, 0.92)), Color(0.12, 0.24, 0.22, 0.72))
+			if h_tex != null:
+				draw_texture_rect(h_tex, Rect2(pos + Vector2(-0.04, -0.14), Vector2(1.08, 1.28)), false)
+			if bool(building.get("powered", false)):
+				draw_circle(pos + Vector2(0.84, 0.84), 0.07, Color("#76f5a8"), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "SunLamp":
+			var sl_tex := _sprite_for_def(def_name, stuff, rot)
+			if bool(building.get("powered", false)):
+				var spulse := 0.92 + sin(_clock * 5.0) * 0.08
+				draw_circle(pos + Vector2(0.50, 0.50), 2.6 * spulse, Color(1.0, 0.90, 0.58, 0.15), true, -1.0, true)
+				draw_circle(pos + Vector2(0.50, 0.50), 0.95 * spulse, Color(1.0, 0.84, 0.96, 0.32), true, -1.0, true)
+			if sl_tex != null:
+				draw_texture_rect(sl_tex, Rect2(pos + Vector2(0.06, 0.04), Vector2(0.88, 0.92)), false)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "Hive":
+			var h_rel := "things/building/natural/hive/hiveb.png" if int(cell.x + cell.y) % 2 == 1 else "things/building/natural/hive/hivea.png"
+			var hv_tex := _load_rw_tex(h_rel)
+			var hpulse := 0.94 + sin(_clock * 3.6 + pos.x) * 0.06
+			draw_circle(pos + Vector2(0.50, 0.58), 0.78 * hpulse, Color(0.38, 0.88, 0.28, 0.24), true, -1.0, true)
+			if hv_tex != null:
+				var hsz := 1.48 * hpulse
+				draw_texture_rect(hv_tex, Rect2(pos + Vector2(0.50 - hsz * 0.5, 0.50 - hsz * 0.52), Vector2(hsz, hsz)), false)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "GlowPod":
+			var gp_tex := _sprite_for_def(def_name, stuff, rot)
+			var gpulse := 0.90 + sin(_clock * 4.4 + pos.y) * 0.10
+			draw_circle(pos + Vector2(0.50, 0.50), 1.15 * gpulse, Color(0.46, 0.96, 0.38, 0.26), true, -1.0, true)
+			if gp_tex != null:
+				draw_texture_rect(gp_tex, Rect2(pos + Vector2(0.08, 0.08), Vector2(0.84, 0.84)), false)
+			return
+		elif def_name == "MarriageSpot":
+			var ms_tex := _sprite_for_def(def_name, stuff, rot)
+			if ms_tex != null:
+				draw_texture_rect(ms_tex, Rect2(pos + Vector2(-0.08, -0.08), Vector2(1.16, 1.16)), false, Color("#ffe6a8"))
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -1456,6 +1544,27 @@ func _draw_rworld_mechanoid(actor: Dictionary, pos: Vector2) -> void:
 	_draw_name_pill(pos + Vector2(0.0, 0.48 * maxf(1.0, sz * 0.72)), str(actor.get("name", "메카노이드")), Color(0.08, 0.18, 0.28, 0.86), Color("#8beaff"))
 
 
+func _draw_rworld_insectoid(actor: Dictionary, pos: Vector2) -> void:
+	var dead := bool(actor.get("dead", false))
+	var spr_base := str(actor.get("insectSprite", "megaspider/megaspider"))
+	var facing := str(actor.get("facing", "west"))
+	var flip_x := (facing == "west")
+	var dir_suf := "east" if (facing == "east" or facing == "west") else facing
+	var tex := _load_rw_tex("things/pawn/animal/%s_%s.png" % [spr_base, dir_suf])
+	if tex == null:
+		tex = _load_rw_tex("things/pawn/animal/%s_south.png" % spr_base)
+	var sz := 1.42 if "megaspider" in spr_base else (1.10 if "spelopede" in spr_base else 0.82)
+	draw_circle(pos + Vector2(0.02, 0.20), 0.34 * sz, Color(0.08, 0.14, 0.06, 0.46), true, -1.0, true)
+	var fade := 0.45 if dead else 1.0
+	_draw_tex_flipped(tex, Rect2(pos - Vector2(sz * 0.5, sz * 0.54), Vector2(sz, sz)), flip_x, Color(fade, fade, fade, 1.0))
+	if dead:
+		_cross(pos, 0.16, Color("#96f268"))
+	else:
+		var hp := float(actor.get("health", 100.0))
+		_bar(pos + Vector2(-0.30, -0.54 * sz * 0.82), 0.60, hp / 100.0, Color("#98f264"))
+	_draw_name_pill(pos + Vector2(0.0, 0.46 * maxf(0.95, sz * 0.72)), str(actor.get("name", "군락 곤충")), Color(0.12, 0.24, 0.08, 0.88), Color("#b4ff82"))
+
+
 func _draw_rworld_projectile(proj: Dictionary) -> void:
 	var sx := float(proj.get("start_x", 0.0))
 	var sy := float(proj.get("start_y", 0.0))
@@ -1560,6 +1669,17 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	if actor.get("mentalState") != null:
 		draw_circle(pos + Vector2(0.0, -0.78), 0.16, Color("#c2553a"), true, -1.0, true)
 		_draw_world_text(pos + Vector2(0.0, -0.72), "!", IVORY, 18)
+	elif not str(actor.get("socialMote", "")).is_empty() and not dead:
+		var m_icon := str(actor.get("socialMote", ""))
+		var bubble_tex := _load_rw_tex("things/mote/speech.png")
+		var sym_rel := "things/mote/heart.png" if m_icon == "heart" else ("things/mote/speechsymbols/%s.png" % m_icon)
+		var sym_tex := _load_rw_tex(sym_rel)
+		var b_center := pos + Vector2(0.42, -0.88 + sin(_clock * 4.5 + pos.x) * 0.05)
+		if bubble_tex != null:
+			draw_texture_rect(bubble_tex, Rect2(b_center - Vector2(0.32, 0.32), Vector2(0.64, 0.64)), false, Color(1.0, 1.0, 1.0, 0.94))
+		if sym_tex != null:
+			var sym_tint := Color("#ff6b9d") if m_icon == "heart" else Color.WHITE
+			draw_texture_rect(sym_tex, Rect2(b_center - Vector2(0.20, 0.22), Vector2(0.40, 0.40)), false, sym_tint)
 
 	if selected:
 		var sel_col := Color("#88e094") if bool(actor.get("drafted", false)) else AMBER
