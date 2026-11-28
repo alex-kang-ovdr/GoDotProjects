@@ -384,7 +384,7 @@ func _build_ui() -> void:
 
 	var row2: HBoxContainer = HBoxContainer.new()
 	tbox.add_child(row2)
-	_add_small_btn(row2, "캐릭터(6인)", "cycle_char")
+	_add_small_btn(row2, "캐릭터(12인)", "cycle_char")
 	_add_small_btn(row2, "보트(B)", "toggle_boat")
 	_add_small_btn(row2, "배속(T)", "toggle_speed")
 
@@ -676,7 +676,7 @@ func refresh() -> void:
 		boss_panel.visible = false
 
 	var cdef: Dictionary = sim.db.data["characters"][sim.character_id]
-	var wform: String = (" [%s]" % sim.get_wolfgang_form()) if sim.character_id == "wolfgang" else ""
+	var wform: String = (" [%s]" % sim.get_wolfgang_form()) if sim.character_id == "wolfgang" else ((" [🦫비버인간]" if str(sim.woodie_were.get("weremode", "none")) != "none" else "") if sim.character_id == "woodie" else "")
 	var sstate_txt: String = "계몽!" if sim.is_enlightened() else ("광기!" if sim.is_insane() else "정상")
 	var ghost_txt: String = (" [유령! 리셋 %.0fs · Space 부활]" % sim.world_reset_countdown) if sim.is_ghost else ""
 	var boat_txt: String = (" · 항해중(돛%d)" % sim.boat_masts) if sim.on_boat else (" · 🦬비팔로기승" if sim.riding_beefalo else "")
@@ -752,7 +752,7 @@ func refresh() -> void:
 				sb.icon = null
 		for ch in cook_picker_box.get_children():
 			ch.queue_free()
-		var cookables: Array = ["meat", "meat_dried", "monstermeat", "monstermeat_dried", "egg", "tallbirdegg", "carrot", "berries", "honey", "dragonfruit", "fish", "ice", "twigs"]
+		var cookables: Array = ["meat", "meat_dried", "monstermeat", "monstermeat_dried", "froglegs", "egg", "tallbirdegg", "carrot", "berries", "honey", "dragonfruit", "fish", "ice", "twigs"]
 		for cid in cookables:
 			var have: int = int(sim.inventory.get(cid, 0))
 			var used: int = cook_slots.count(cid)

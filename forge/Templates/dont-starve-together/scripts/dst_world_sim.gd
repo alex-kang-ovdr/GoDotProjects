@@ -74,6 +74,10 @@ var riding_beefalo: bool = false
 var chester_pos: Vector2 = Vector2(-1.8, -1.6)
 var krampus_state: Dictionary = {"actions": 0, "threshold": 32, "timetodecay": 60.0}
 var tool_durability: Dictionary = {}
+var woodie_were: Dictionary = {"current": 0.0, "weremode": "none"}
+var wortox_souls: int = 4
+var wanda_age_state: Dictionary = {"age": 38.0, "year_timer": 0.0, "damage_remaining": 0.0, "damage_per_second": 0.0}
+var wormwood_bloom: Dictionary = {"level": 0, "timer": 480.0, "is_blooming": false, "fertilizer": 0.0}
 
 # 인사이트 스킬트리 (M5)
 var insight_points: int = 3
@@ -164,6 +168,10 @@ func init_world(database: DSTDatabase, seed_value: int = 20261126, char_id: Stri
 	chester_pos = Vector2(-1.8, -1.6)
 	krampus_state = {"actions": 0, "threshold": 32, "timetodecay": 60.0}
 	tool_durability.clear()
+	woodie_were = {"current": 0.0, "weremode": "none"}
+	wortox_souls = 4
+	wanda_age_state = {"age": 38.0, "year_timer": 0.0, "damage_remaining": 0.0, "damage_per_second": 0.0}
+	wormwood_bloom = {"level": 0, "timer": 480.0, "is_blooming": false, "fertilizer": 0.0}
 	abigail_pos = Vector2(2.0, 2.0)
 	_abigail_pulse_timer = 0.0
 	_wx_shock_timer = 0.0
@@ -204,6 +212,7 @@ func init_world(database: DSTDatabase, seed_value: int = 20261126, char_id: Stri
 		"redgem": 1,
 		"purplegem": 1,
 		"honeycomb": 1,
+		"gears": 1,
 	}
 	food_freshness = {
 		"berries": 1.0,
@@ -382,6 +391,10 @@ func get_effective_damage_mult() -> float:
 		base_mult = 2.0 if (f == "MIGHTY" or char_buff_timer > 0.0) else (0.75 if f == "WIMPY" else 1.0)
 	elif character_id == "wathgrithr" and char_buff_timer > 0.0:
 		base_mult *= 1.25
+	elif character_id == "woodie" and str(woodie_were.get("weremode", "none")) != "none":
+		base_mult = 1.45
+	elif character_id == "wanda" and float(wanda_age_state.get("age", 38.0)) >= 60.0:
+		base_mult *= 1.35
 	if unlocked_skills.has("combat_mastery"):
 		base_mult *= 1.20
 	return base_mult
@@ -473,6 +486,101 @@ func activate_character_skill() -> Dictionary:
 			push_log("WX-78 과충전 낙뢰 회로 가동! (15초 가속 · 전격 %d체 타격)" % zhits)
 			push_floating(player_pos, "⚡ 시스템 과충전!", Color(0.55, 0.96, 1.0))
 			return {"ok": true, "kind": "shock", "hits": zhits}
+		"woodie":
+			if str(woodie_were.get("weremode", "none")) == "none":
+				woodie_were = {"current": 100.0, "weremode": "werebeaver"}
+				push_log("우디 비버인간(Werebeaver) 변신! (이속 6.6 · 벌목 1타 · 근접 강화)")
+				push_floating(player_pos, "🦫 비버인간 변신!", Color(0.92, 0.62, 0.34))
+			else:
+				woodie_were = {"current": 0.0, "weremode": "none"}
+				push_log("우디 인간 형태 복귀!")
+				push_floating(player_pos, "인간 복귀", Color(0.88, 0.85, 0.78))
+			return {"ok": true, "kind": "mighty"}
+		"waxwell":
+			var bud: Dictionary = DSTLogicEngine.calc_maxwell_puppet_budget(max_sanity, 1, 1, 0)
+			coop_ally_active = true
+			coop_ally_pos = player_pos + Vector2(2.2, 1.2)
+			var mhits: int = 0
+			for ci in range(creatures.size() - 1, -1, -1):
+				var cr: Dictionary = creatures[ci]
+				if player_pos.distance_to(cr["pos"]) <= 7.0:
+					cr["hp"] = float(cr["hp"]) - 75.0
+					cr["hit_flash"] = 0.25
+					mhits += 1
+					push_floating(cr["pos"], "그림자 참격 -75", Color(0.76, 0.36, 0.98))
+					if float(cr["hp"]) <= 0.0:
+						_handle_creature_death(ci)
+			push_log("맥스웰 코덱스 움브라 발동! 그림자 결투사 소환 & 참격 %d체 (예산 %.0f%%)" % [mhits, float(bud.get("effective_penalty", 0.3)) * 100.0])
+			push_floating(player_pos, "🌑 코덱스 움브라!", Color(0.78, 0.42, 0.98))
+			return {"ok": true, "kind": "lunar", "hits": mhits}
+		"wickerbottom":
+			var bk: Dictionary = db.logic.can_read_book("book_tentacles", "wickerbottom", sanity) if (db != null and db.logic != null and db.logic.loaded) else {"ok": true, "read_sanity": -33.0}
+			delta_sanity(max(-25.0, float(bk.get("read_sanity", -25.0))))
+			for fp in farm_plots:
+				fp["stage"] = 4
+				fp["harvestable"] = true
+				fp["oversized"] = true
+			var thits: int = 0
+			for ci in range(creatures.size() - 1, -1, -1):
+				var cr: Dictionary = creatures[ci]
+				if player_pos.distance_to(cr["pos"]) <= 7.8:
+					cr["hp"] = float(cr["hp"]) - 80.0
+					cr["hit_flash"] = 0.25
+					thits += 1
+					push_floating(cr["pos"], "촉수 마법서 -80", Color(0.68, 0.88, 0.55))
+					if float(cr["hp"]) <= 0.0:
+						_handle_creature_death(ci)
+			push_log("위커바텀 마법서 낭독! (주변 작물 즉시 만개 · 적 %d체 촉수 강타)" % thits)
+			push_floating(player_pos, "📖 마법서 발동!", Color(0.75, 0.94, 0.65))
+			return {"ok": true, "kind": "alchemy", "hits": thits}
+		"webber":
+			apply_health_delta(20.0, "spider_call")
+			var sp_allies: int = 0
+			for cr in creatures:
+				if str(cr["kind"]) == "spider":
+					cr["hp"] = float(cr["max_hp"])
+					cr["aggro"] = false
+					sp_allies += 1
+			if sp_allies == 0:
+				var ns: Dictionary = spawn_creature("spider", player_pos + Vector2(2.0, 1.0))
+				ns["aggro"] = false
+				sp_allies = 1
+			push_log("웨버 거미 무리 소집! (HP +20 · 아군 거미 %d마리 결집)" % sp_allies)
+			push_floating(player_pos, "🕷️ 거미 군단!", Color(0.75, 0.72, 0.88))
+			return {"ok": true, "kind": "alchemy", "spiders": sp_allies}
+		"winona":
+			for s in structures:
+				if str(s["kind"]) == "campfire":
+					s["fuel"] = float(s["max_fuel"])
+			var chits: int = 0
+			for ci in range(creatures.size() - 1, -1, -1):
+				var cr: Dictionary = creatures[ci]
+				if player_pos.distance_to(cr["pos"]) <= 9.0:
+					cr["hp"] = float(cr["hp"]) - 75.0
+					cr["hit_flash"] = 0.25
+					chits += 1
+					push_floating(cr["pos"], "💥 투석기 포격 -75", Color(1.0, 0.74, 0.28))
+					if float(cr["hp"]) <= 0.0:
+						_handle_creature_death(ci)
+			push_log("위노나 투석기 일제 포격! (반경 9m 적 %d체 폭격 · 거점 화로 완충)" % chits)
+			push_floating(player_pos, "⚙️ 투석기 일제사격!", Color(1.0, 0.78, 0.30))
+			return {"ok": true, "kind": "fire", "hits": chits}
+		"wes":
+			var bhits: int = 0
+			for ci in range(creatures.size() - 1, -1, -1):
+				var cr: Dictionary = creatures[ci]
+				if player_pos.distance_to(cr["pos"]) <= 7.5:
+					cr["hp"] = float(cr["hp"]) - 65.0
+					cr["sleep_timer"] = 4.0
+					cr["aggro"] = false
+					bhits += 1
+					push_floating(cr["pos"], "🎈 풍선 폭발 -65", Color(1.0, 0.48, 0.72))
+					if float(cr["hp"]) <= 0.0:
+						_handle_creature_death(ci)
+			delta_sanity(15.0)
+			push_log("웨스 마임 풍선 연쇄 폭발! (적 %d체 기절·폭파 · 정신력 +15)" % bhits)
+			push_floating(player_pos, "🎈 마임 풍선쇼!", Color(1.0, 0.56, 0.78))
+			return {"ok": true, "kind": "song", "hits": bhits}
 	return {"ok": false, "kind": "none"}
 
 
@@ -602,8 +710,13 @@ func _populate_world() -> void:
 		"fuel": 0.0, "max_fuel": 0.0, "cook_timer": 0.0, "cook_result": "", "used": false,
 	})
 	_next_uid += 1
+	structures.append({
+		"id": _next_uid, "kind": "pighouse", "pos": Vector2(-15.0, 20.5),
+		"fuel": 0.0, "max_fuel": 0.0, "cook_timer": 0.0, "cook_result": "",
+	})
+	_next_uid += 1
 
-	# 초기 거미 4마리 + 사바나 비팔로 무리 3마리 + 숲 돼지인간 2마리 + 키다리새/코알라판트/맥터스크 배치
+	# 초기 거미 4마리 + 사바나 비팔로 무리 3마리 + 숲 돼지인간 2마리 + 키다리새/코알라판트/맥터스크/개구리/나이트/촉수 배치
 	for i in range(4):
 		var ang: float = float(i) * (TAU / 4.0) + 0.5
 		spawn_creature("spider", Vector2(cos(ang), sin(ang)) * 22.0)
@@ -617,6 +730,11 @@ func _populate_world() -> void:
 	spawn_creature("tallbird", Vector2(-28.0, -21.0))
 	spawn_creature("koalefant", Vector2(11.0, 12.0))
 	spawn_creature("walrus", Vector2(-26.0, 8.0))
+	spawn_creature("frog", Vector2(9.0, -10.0))
+	spawn_creature("frog", Vector2(12.0, -9.0))
+	spawn_creature("knight", Vector2(-19.0, -19.0))
+	spawn_creature("tentacle", Vector2(-28.0, 18.0))
+	spawn_creature("tentacle", Vector2(-31.0, 21.0))
 
 
 func spawn_creature(kind: String, pos: Vector2) -> Dictionary:
@@ -678,12 +796,16 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	_update_clock_and_moon()
 	_update_nightmare_cycle(sim_dt)
 
-	# 2. 이동 및 경계 (보트 승선 시 바다 항해 허용, WX-78 바이오 회로 이속 +15%)
+	# 2. 이동 및 경계 (보트 승선 시 바다 항해 허용, WX-78 바이오 회로 이속 +15%, 우디 비버인간 변신)
+	if character_id == "woodie":
+		woodie_were = DSTLogicEngine.step_woodie_wereness(woodie_were, sim_dt, move_input.length_squared() > 0.01 or attack_anim_timer > 0.0, phase == "night" and moon_phase == "full")
 	var move_speed: float = 6.0 # WILSON_RUN_SPEED = 6
 	if on_boat:
 		move_speed = get_boat_speed()
 	elif riding_beefalo:
 		move_speed = 8.4 # 비팔로 기승 질주 속도
+	elif character_id == "woodie" and str(woodie_were.get("weremode", "none")) != "none":
+		move_speed = float(woodie_were.get("run_speed", 6.6))
 	else:
 		if character_id == "wx78":
 			move_speed *= (1.32 if char_buff_timer > 0.0 else 1.15)
@@ -905,6 +1027,35 @@ func _update_structures(dt: float) -> float:
 				var cur_h: int = int(s.get("honey_stored", 0))
 				if cur_h < 6:
 					s["honey_stored"] = cur_h + 1
+		elif str(s["kind"]) == "firesuppressor":
+			for fp in farm_plots:
+				if fp["pos"].distance_to(s["pos"]) < 9.5:
+					fp["hydrated"] = true
+			if player_pos.distance_to(s["pos"]) < 8.5 and temperature > 55.0:
+				temperature = max(35.0, temperature - 5.0 * dt)
+		elif str(s["kind"]) == "eyeturret":
+			s["atk_flash"] = max(0.0, float(s.get("atk_flash", 0.0)) - dt)
+			s["turret_cd"] = max(0.0, float(s.get("turret_cd", 0.0)) - dt)
+			if float(s["turret_cd"]) <= 0.0:
+				var best_ci: int = -1
+				var best_cd: float = 12.5
+				for ci in range(creatures.size()):
+					var cr: Dictionary = creatures[ci]
+					if bool(cr.get("neutral", false)) and not bool(cr.get("aggro", false)):
+						continue
+					var d_t: float = s["pos"].distance_to(cr["pos"])
+					if d_t < best_cd:
+						best_cd = d_t
+						best_ci = ci
+				if best_ci != -1:
+					s["turret_cd"] = 1.8
+					s["atk_flash"] = 0.4
+					var t_cr: Dictionary = creatures[best_ci]
+					t_cr["hp"] = float(t_cr["hp"]) - 65.0
+					t_cr["hit_flash"] = 0.22
+					push_floating(t_cr["pos"], "👁 포탑 -65", Color(0.98, 0.86, 0.35))
+					if float(t_cr["hp"]) <= 0.0:
+						_handle_creature_death(best_ci)
 	return heater_power
 
 
@@ -1000,6 +1151,8 @@ func _update_environment_and_stats(dt: float, fire_power: float) -> void:
 		san_delta -= 0.055 * (moisture / 100.0)
 	if head_id == "walrushat":
 		san_delta += 0.111
+	if character_id == "waxwell":
+		san_delta += 0.111
 	if equip_hands == "nightsword":
 		san_delta -= 0.33
 	delta_sanity(san_delta * dt)
@@ -1025,6 +1178,15 @@ func apply_health_delta(amount: float, cause: String = "") -> void:
 
 
 func _become_ghost(cause: String) -> void:
+	if consume_item("amulet", 1):
+		is_ghost = false
+		world_reset_countdown = -1.0
+		health = max(50.0, get_max_health_with_penalty() * 0.5)
+		hunger = max(hunger, max_hunger * 0.5)
+		sanity = max(sanity, max_sanity * 0.5)
+		push_log("생명을 주는 부적(Life Giving Amulet) 발동! 죽음을 거스르고 즉시 부활했습니다!")
+		push_floating(player_pos, "❤️ 부적 즉시부활!", Color(1.0, 0.36, 0.48))
+		return
 	is_ghost = true
 	health = 0.0
 	world_reset_countdown = float(db.data["survival"]["world_reset_time"])
@@ -1178,6 +1340,7 @@ func player_attack_nearest() -> Dictionary:
 	var ranged_elem: String = str(w.get("ranged", ""))
 	var was_frozen: bool = float(target.get("frozen_timer", 0.0)) > 0.0
 	target["hp"] = float(target["hp"]) - total_dmg
+	target["sleep_timer"] = 0.0
 	target["aggro"] = true
 	target["hit_flash"] = 0.22
 	if ranged_elem == "ice":
@@ -1234,6 +1397,30 @@ func player_attack_nearest() -> Dictionary:
 	if float(target["hp"]) <= 0.0:
 		_handle_creature_death(best_idx)
 	return {"hit": true, "phys": phys_dmg, "planar": planar_dmg, "total": total_dmg}
+
+
+func use_panflute() -> bool:
+	if is_ghost or int(inventory.get("panflute", 0)) <= 0:
+		return false
+	var slept_cnt: int = 0
+	for c in creatures:
+		if player_pos.distance_to(c["pos"]) <= 12.5:
+			var slp_cur: Dictionary = c.get("sleeper", {"is_asleep": false, "sleepiness": 0.0, "resistance": 1.0, "extra_resist": 0.0, "sleep_timer": 0.0, "decay_accum": 0.0})
+			var slp_next: Dictionary = DSTLogicEngine.step_sleeper_diminishing(slp_cur, 2.0, 10.0, 0.0)
+			c["sleeper"] = slp_next
+			c["sleep_timer"] = float(slp_next.get("sleep_timer", 10.0))
+			c["aggro"] = false
+			slept_cnt += 1
+			push_floating(c["pos"], "💤 수면!", Color(0.68, 0.88, 1.0))
+	var cur_pf: int = int(tool_durability.get("panflute", 10)) - 1
+	if cur_pf <= 0:
+		tool_durability.erase("panflute")
+		consume_item("panflute", 1)
+	else:
+		tool_durability["panflute"] = cur_pf
+	push_log("판 플루트 연주! 반경 12.5m 생물 %d체 최면 수면 (남은 횟수 %d)" % [slept_cnt, max(0, cur_pf)])
+	push_floating(player_pos, "🎶 판 플루트 수면!", Color(0.62, 0.96, 0.78))
+	return true
 
 
 func interact_nearest() -> bool:
@@ -1401,7 +1588,11 @@ func interact_nearest() -> bool:
 		return false
 
 	var res: Dictionary = resources[best_idx]
-	res["hp"] = int(res["hp"]) - 1
+	var r_kind: String = str(res["kind"])
+	var hit_work: int = 1
+	if character_id == "woodie" and (r_kind == "evergreen" or r_kind == "mushtree"):
+		hit_work = 3 if str(woodie_were.get("weremode", "none")) != "none" else 2
+	res["hp"] = max(0, int(res["hp"]) - hit_work)
 	var bonus: int = 1 if unlocked_skills.has("harvest_bounty") else 0
 	if int(res["hp"]) <= 0:
 		res["respawn_timer"] = 180.0
@@ -1459,7 +1650,7 @@ func interact_nearest() -> bool:
 
 
 func get_nearby_tech_level() -> int:
-	var lvl: int = 0
+	var lvl: int = 1 if character_id == "wickerbottom" else 0
 	for s in structures:
 		var sk: String = str(s["kind"])
 		if sk == "researchlab" and player_pos.distance_to(s["pos"]) < 7.0:
@@ -1621,6 +1812,9 @@ func eat_food(food_id: String) -> bool:
 	var eff_hp: float = float(ed["health"])
 	var eff_hu: float = float(ed["hunger"]) + fav_bonus
 	var sa_val: float = float(ed["sanity"])
+	if character_id == "webber" and (food_id == "monstermeat" or food_id == "monstermeat_dried" or food_id == "monsterlasagna"):
+		eff_hp = max(0.0, eff_hp)
+		sa_val = max(0.0, sa_val)
 
 	apply_health_delta(eff_hp, "food")
 	hunger = clamp(hunger + eff_hu, 0.0, max_hunger)
@@ -1743,6 +1937,10 @@ func _update_creatures(dt: float) -> void:
 			if float(c["frozen_timer"]) <= 0.0:
 				c["freezable"] = {"state": "NORMAL", "coldness": 0.0, "resistance": 2.0, "wearofftime": 6.0, "damage_to_break": 35.0}
 			continue
+		var s_rem: float = float(c.get("sleep_timer", 0.0))
+		if s_rem > 0.0:
+			c["sleep_timer"] = max(0.0, s_rem - dt)
+			continue
 		# 보름달 밤 돼지인간 <-> 늑대돼지 자동 변신 (werepig)
 		if shard == "master":
 			if str(c["kind"]) == "pigman" and phase == "night" and moon_phase == "full":
@@ -1765,7 +1963,8 @@ func _update_creatures(dt: float) -> void:
 		var dist: float = player_pos.distance_to(c["pos"])
 		var is_neutral: bool = bool(c.get("neutral", false))
 		if not is_ghost and not is_neutral and dist < (14.0 if bool(c["boss"]) else 8.5):
-			c["aggro"] = true
+			if not (character_id == "webber" and str(c["kind"]) == "spider"):
+				c["aggro"] = true
 		if is_ghost or dist > 28.0:
 			if not bool(c["boss"]):
 				c["aggro"] = false

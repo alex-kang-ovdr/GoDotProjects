@@ -13,7 +13,7 @@ var sfx_player: AudioStreamPlayer
 var _sim_accum: float = 0.0
 var _hud_accum: float = 0.0
 var _orbit_dragging: bool = false
-var _char_keys: Array = ["wilson", "willow", "wolfgang", "wendy", "wathgrithr", "wx78"]
+var _char_keys: Array = ["wilson", "willow", "wolfgang", "wendy", "wathgrithr", "wx78", "woodie", "waxwell", "wickerbottom", "webber", "winona", "wes"]
 var _boss_keys: Array = ["deerclops", "bearger", "moose", "dragonfly"]
 var _endgame_boss_keys: Array = ["celestial_champion", "fuelweaver", "mutated_deerclops"]
 var _boss_idx: int = 0
@@ -198,6 +198,10 @@ func _on_hud_action(action: String, arg: String) -> void:
 				sim.equip_armor(arg)
 				sim.push_log("장비 착용: %s" % arg)
 				_play_sfx("ui_click")
+			elif arg == "panflute":
+				if sim.use_panflute():
+					renderer.spawn_reveal_ring(sim.player_pos, Color(0.55, 0.98, 0.68, 0.92), 6.5, 0.65)
+					_play_sfx("magic")
 		"cook_meatballs":
 			if int(sim.inventory.get("egg", 0)) > 0 and int(sim.inventory.get("meat", 0)) > 0 and int(sim.inventory.get("carrot", 0)) > 0 and int(sim.inventory.get("berries", 0)) > 0:
 				sim.cook_in_pot(["egg", "meat", "carrot", "berries"])

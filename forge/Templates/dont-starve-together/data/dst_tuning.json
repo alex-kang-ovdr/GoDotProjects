@@ -87,7 +87,13 @@
     "wolfgang": { "name": "Wolfgang", "trait": "근력 변신 (마이티 2.0× / 약체 0.75×)", "health": 200.0, "hunger": 200.0, "sanity": 200.0, "damage_mult": 1.5, "hunger_rate_mult": 1.2, "sanity_drain_mult": 1.1, "color": "#4f6fd8" },
     "wendy": { "name": "Wendy", "trait": "아비게일 영혼 자동 광역 공격 · 어둠 저항", "health": 150.0, "hunger": 150.0, "sanity": 200.0, "damage_mult": 0.75, "hunger_rate_mult": 1.0, "sanity_drain_mult": 0.75, "color": "#c95b7d" },
     "wathgrithr": { "name": "Wigfrid", "trait": "전투 흡혈(HP/정신력) · 육식 전용", "health": 200.0, "hunger": 120.0, "sanity": 120.0, "damage_mult": 1.25, "hunger_rate_mult": 1.0, "sanity_drain_mult": 1.0, "color": "#c44242" },
-    "wx78": { "name": "WX-78", "trait": "바이오 회로(+15% 이속) · 젖음 감전 취약", "health": 100.0, "hunger": 100.0, "sanity": 100.0, "damage_mult": 1.0, "hunger_rate_mult": 1.0, "sanity_drain_mult": 1.0, "color": "#87999c" }
+    "wx78": { "name": "WX-78", "trait": "바이오 회로(+15% 이속) · 젖음 감전 취약", "health": 100.0, "hunger": 100.0, "sanity": 100.0, "damage_mult": 1.0, "hunger_rate_mult": 1.0, "sanity_drain_mult": 1.0, "color": "#87999c" },
+    "woodie": { "name": "Woodie", "trait": "비버인간 변신(R/보름달) · 초고속 벌목", "health": 150.0, "hunger": 150.0, "sanity": 200.0, "damage_mult": 1.0, "hunger_rate_mult": 1.0, "sanity_drain_mult": 1.0, "color": "#b85c2e" },
+    "waxwell": { "name": "Maxwell", "trait": "그림자 분신 소환(R) · 정신력 자동 회복", "health": 75.0, "hunger": 150.0, "sanity": 200.0, "damage_mult": 1.0, "hunger_rate_mult": 1.0, "sanity_drain_mult": 0.5, "color": "#443a56" },
+    "wickerbottom": { "name": "Wickerbottom", "trait": "기본 과학 Lv1 내장 · 마법서 낭독(R)", "health": 125.0, "hunger": 150.0, "sanity": 250.0, "damage_mult": 1.0, "hunger_rate_mult": 1.0, "sanity_drain_mult": 1.0, "color": "#7c6b8e" },
+    "webber": { "name": "Webber", "trait": "거미 동족 친화(비선공) · 괴물고기 면역", "health": 175.0, "hunger": 175.0, "sanity": 100.0, "damage_mult": 1.0, "hunger_rate_mult": 1.0, "sanity_drain_mult": 1.0, "color": "#38343c" },
+    "winona": { "name": "Winona", "trait": "투석기 일제 포격(R) · 거점 수리/보급", "health": 150.0, "hunger": 150.0, "sanity": 200.0, "damage_mult": 1.0, "hunger_rate_mult": 1.0, "sanity_drain_mult": 1.0, "color": "#d4842c" },
+    "wes": { "name": "Wes", "trait": "75/75/75 마임 챌린지 · 풍선 연쇄폭발(R)", "health": 75.0, "hunger": 75.0, "sanity": 75.0, "damage_mult": 0.75, "hunger_rate_mult": 1.25, "sanity_drain_mult": 1.1, "color": "#a2a8b4" }
   },
   "skills": [
     { "id": "survival_insulation", "name": "극한 단열 I", "branch": "SURVIVAL", "cost": 1, "desc": "체온 극한 완화 (±12°C 보정)" },
@@ -156,6 +162,11 @@
     { "id": "beebox", "name": "양봉장 (꿀 자동 생산)", "tech": 1, "category": "COOKING", "ingredients": { "log": 2, "honeycomb": 1, "honey": 2 }, "result_type": "structure" },
     { "id": "birdcage", "name": "새장 (괴물고기→계란)", "tech": 2, "category": "COOKING", "ingredients": { "goldnugget": 2, "twigs": 4 }, "result_type": "structure" },
     { "id": "tent", "name": "천막 (야간 숙면 회복)", "tech": 2, "category": "SURVIVAL", "ingredients": { "silk": 4, "twigs": 4, "cutgrass": 3 }, "result_type": "structure" },
+    { "id": "pighouse", "name": "돼지 집 (돼지인간 거점)", "tech": 2, "category": "STRUCTURES", "ingredients": { "log": 4, "rocks": 3, "pigskin": 2 }, "result_type": "structure" },
+    { "id": "firesuppressor", "name": "눈싸개 기계 (화재진압·관개)", "tech": 2, "category": "STRUCTURES", "ingredients": { "gears": 1, "rocks": 4, "bluegem": 1 }, "result_type": "structure" },
+    { "id": "eyeturret", "name": "하운드리우스 포탑 (자동요격)", "tech": 3, "category": "ANCIENT", "ingredients": { "thulecite": 2, "goldnugget": 2 }, "result_type": "structure" },
+    { "id": "panflute", "name": "판 플루트 (광역 수면)", "tech": 2, "category": "MAGIC", "ingredients": { "cutgrass": 4, "twigs": 2, "purplegem": 1 }, "result_type": "item" },
+    { "id": "amulet", "name": "생명을 주는 부적 (즉시부활)", "tech": 2, "category": "MAGIC", "ingredients": { "goldnugget": 2, "redgem": 1 }, "result_type": "item" },
     { "id": "farm_plot", "name": "농경지 (Farm Soil)", "tech": 1, "category": "GARDENING", "ingredients": { "cutgrass": 4, "twigs": 2, "log": 2 }, "result_type": "structure" },
     { "id": "boat_item", "name": "보트 키트 (Boat Kit)", "tech": 1, "category": "SEAFARING", "ingredients": { "log": 4, "cutgrass": 4 }, "result_type": "boat" },
     { "id": "mast", "name": "돛 장착 (Mast 0.7^k)", "tech": 1, "category": "SEAFARING", "ingredients": { "log": 2, "twigs": 2, "cutgrass": 2 }, "result_type": "mast" },
@@ -190,7 +201,9 @@
     { "id": "wetgoop", "name": "젖은 찌꺼기", "priority": -10, "weight": 1.0, "health": 0.0, "hunger": 0.0, "sanity": 0.0, "perish_days": 6.0, "cooktime": 0.25 },
     { "id": "meat_dried", "name": "큰 육포 (Jerky)", "health": 20.0, "hunger": 25.0, "sanity": 15.0, "perish_days": 20.0, "tags": { "meat": 1.0 } },
     { "id": "monstermeat_dried", "name": "괴물 육포", "health": -3.0, "hunger": 18.75, "sanity": -5.0, "perish_days": 20.0, "tags": { "meat": 1.0, "monster": 1.0 } },
-    { "id": "tallbirdegg", "name": "키다리새 알", "health": 3.0, "hunger": 25.0, "sanity": 0.0, "perish_days": 999.0, "tags": { "egg": 4.0 } }
+    { "id": "tallbirdegg", "name": "키다리새 알", "health": 3.0, "hunger": 25.0, "sanity": 0.0, "perish_days": 999.0, "tags": { "egg": 4.0 } },
+    { "id": "froglegs", "name": "개구리 다리", "health": 0.0, "hunger": 12.5, "sanity": -10.0, "perish_days": 6.0, "tags": { "meat": 0.5 } },
+    { "id": "frogglebunwich", "name": "개구리 번위치", "priority": 1, "weight": 1.0, "health": 20.0, "hunger": 37.5, "sanity": 5.0, "perish_days": 15.0, "cooktime": 2.0 }
   ],
   "nightmare_cycle": {
     "order": ["calm", "warn", "wild", "dawn"],
@@ -199,6 +212,9 @@
   "creatures": {
     "spider": { "name": "거미", "health": 100.0, "damage": 20.0, "planar_damage": 0.0, "attack_period": 3.0, "speed": 3.2, "range": 2.1, "planar_entity": false, "loot": { "monstermeat": 1, "silk": 1 } },
     "hound": { "name": "하운드", "health": 150.0, "damage": 20.0, "planar_damage": 0.0, "attack_period": 2.0, "speed": 5.8, "range": 2.2, "planar_entity": false, "loot": { "monstermeat": 1, "houndstooth": 1 } },
+    "frog": { "name": "개구리", "health": 100.0, "damage": 10.0, "planar_damage": 0.0, "attack_period": 2.2, "speed": 4.6, "range": 2.2, "planar_entity": false, "loot": { "froglegs": 1 } },
+    "knight": { "name": "태엽장치 나이트", "health": 900.0, "damage": 40.0, "planar_damage": 0.0, "attack_period": 2.2, "speed": 5.0, "range": 2.5, "planar_entity": false, "loot": { "gears": 2, "purplegem": 1 } },
+    "tentacle": { "name": "늪지 촉수", "health": 500.0, "damage": 34.0, "planar_damage": 0.0, "attack_period": 2.0, "speed": 0.0, "range": 3.6, "planar_entity": false, "loot": { "monstermeat": 2, "spear": 1 } },
     "beefalo": { "name": "비팔로", "health": 1000.0, "damage": 34.0, "planar_damage": 0.0, "attack_period": 4.0, "speed": 6.6, "range": 2.6, "planar_entity": false, "neutral": true, "naughty": 4, "loot": { "meat": 4, "beefalowool": 3 } },
     "pigman": { "name": "돼지인간", "health": 250.0, "damage": 33.0, "planar_damage": 0.0, "attack_period": 3.0, "speed": 5.0, "range": 2.3, "planar_entity": false, "neutral": true, "naughty": 3, "loot": { "meat": 1, "pigskin": 1 } },
     "werepig": { "name": "늑대돼지", "health": 350.0, "damage": 40.0, "planar_damage": 0.0, "attack_period": 2.0, "speed": 6.2, "range": 2.5, "planar_entity": false, "loot": { "meat": 2, "pigskin": 1 } },

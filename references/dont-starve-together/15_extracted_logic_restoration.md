@@ -117,3 +117,12 @@
   - **마법 프로토타이퍼(`researchlab4` / `researchlab3`) 및 원소 지팡이**: 지상에서 `researchlab3` 건설 시 Tech Lv 3 해금, `icestaff` 원거리 사격(`8.5m`)으로 `DSTLogicEngine.step_freezable` 빙결 상태이상 및 서리 틴트 적용, `firestaff` 화염구 점화(`burn_timer` 지속 화염 피해 및 해동), `step_tool_durability` 유한 내구도 차감
   - **거점 자급자족 & 숙면 & 해양 낚시**: `beebox`(낮 시간 자동 꿀 숙성·수확), `birdcage`(괴물고기/고기 → 신선한 `egg` 변환), `tent`(야간 허기 `-20` 소모 → 체력 `+40`·정신력 `+50` 회복), `oceanfishingrod`(`step_ocean_fish_reel` 해안/보트 생선 어획)
   - **체스터 동반자·크람푸스 악행·부활 제단·명품 장비**: `chester_eyebone` 보유 시 체스터 실시간 점프 추종, 무고한 생물(`koalefant`/`beefalo`/`pigman`/`tallbird`) 살생 시 `step_krampus_naughtiness` 악행 누적 및 `krampus` 소환(`krampus_sack` 드랍), `resurrectionstone` 유령 상태 최대 체력 페널티 `0%` 완전 부활, `cane`(`+25%` 이동속도), `eyebrellahat`(`100%` 완전 방수·`+240` 여름 단열), `walrushat`(정신력 오라·겨울 단열) 복원
+
+## 14. 생존자 12인 로스터 확장·하운드리우스 포탑·눈싸개·판 플루트 수면·생명 부적 복원 (`v1.9.0`)
+- **추가 KAnim 다중 프레임 클립(128종)·초상화(12종)·아이콘(93종) 전수 무결점 추출 (`extract_dst_kanim_clips.py`)**:
+  - 플레이어블 코어 생존자 **12인 전원**(`wilson`, `willow`, `wolfgang`, `wendy`, `wathgrithr`, `wx78`, `woodie`+`werebeaver`, `waxwell`, `wickerbottom`, `webber`, `winona`, `wes`)의 원작 4프레임 `idle`/`run`/`atk` KAnim 스프라이트시트 및 원작 `bigportraits` 초상화 12종 추출 완료
+  - 신규 구조물·생물 KAnim 및 아이콘: `firesuppressor`(눈싸개 기계), `eyeturret`(하운드리우스 포탑 `idle`/`atk`), `pighouse`(돼지 집), `frog`(개구리 `froglegs`), `knight`(태엽장치 나이트 `gears`), `tentacle`(늪지 촉수), `panflute`, `amulet`, `frogglebunwich`
+- **신규 6인 고유 기믹·거점 자동 방어·판 플루트 수면·생명 부적 연동 (`dst_world_sim.gd`, `dst_renderer.gd`, `dst_hud.gd`, `main.gd`)**:
+  - **우디(`woodie`)**: `step_woodie_wereness` 보름달 및 `[R]` 비버인간(`werebeaver`) 실시간 외형·스탯 변신 및 상록수 1타 즉발 벌목
+  - **맥스웰(`waxwell`) / 위커바텀(`wickerbottom`) / 웨버(`webber`) / 위노나(`winona`) / 웨스(`wes`)**: 그림자 분신 소환·정신력 오라, 내장 과학 Lv 1·마법서 작물 즉시 만개 및 촉수 낙뢰, 거미 비선공 동족 친화·괴물고기 페널티 면역, 투석기 광역 포격·화로 완충, 마임 풍선 기절 연쇄 폭발
+  - **거점 자동 방어 & 마법 아티팩트**: `eyeturret`(반경 `12.5m` 적 자동 레이저 요격), `firesuppressor`(주변 농장 자동 수분 공급 및 과열 냉각), `panflute`(`step_sleeper_diminishing` 반경 `12.5m` 광역 수면 `💤`), `amulet`(치명타 사망 시 유령화 없이 즉시 부활) 복원

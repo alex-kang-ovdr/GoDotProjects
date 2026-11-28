@@ -34,10 +34,10 @@ func _run() -> void:
 	# 원작 추출 에셋(KTEX 타일 10 + 초상화 6 + 아이콘 50 + KAnim 32 + FSB5 SFX 10 + 셰이더 70) 검증
 	DSTMedia.ensure_loaded()
 	_check(DSTMedia.terrain_tiles.size() >= 10, "MEDIA_TILES", "tiles=%d" % DSTMedia.terrain_tiles.size())
-	_check(DSTMedia.portraits.size() >= 6, "MEDIA_PORTRAITS", "portraits=%d" % DSTMedia.portraits.size())
-	_check(DSTMedia.icons.size() >= 82, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
-	_check(DSTMedia.kanim_sprites.size() >= 53, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
-	_check(DSTMedia.kanim_clips.size() >= 94, "MEDIA_KANIM_CLIPS_94", "clips=%d" % DSTMedia.kanim_clips.size())
+	_check(DSTMedia.portraits.size() >= 12, "MEDIA_PORTRAITS_12", "portraits=%d" % DSTMedia.portraits.size())
+	_check(DSTMedia.icons.size() >= 93, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
+	_check(DSTMedia.kanim_sprites.size() >= 66, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
+	_check(DSTMedia.kanim_clips.size() >= 128, "MEDIA_KANIM_CLIPS_128", "clips=%d" % DSTMedia.kanim_clips.size())
 	var w_run_clip: Dictionary = DSTMedia.get_kanim_clip("wilson", "run")
 	var ab_clip: Dictionary = DSTMedia.get_kanim_clip("abigail", "idle")
 	var cf_clip: Dictionary = DSTMedia.get_kanim_clip("campfire", "idle")
@@ -846,6 +846,62 @@ func _run() -> void:
 		mag_sim.player_pos = rs_pos + Vector2(0.8, 0.0)
 		mag_sim.apply_health_delta(-999.0, "test_touchstone")
 		_check(mag_sim.is_ghost and mag_sim.interact_nearest() and not mag_sim.is_ghost and _approx(mag_sim.health_penalty, 0.0), "V18_TOUCH_STONE_ZERO_PENALTY_REVIVE")
+
+		# v1.9.0 생존자 12인 확장(우디 비버인간·맥스웰·위커바텀·웨버·위노나·웨스) + 눈싸개·하운드리우스 포탑·판플루트 광역수면·생명부적 검증
+		var v19_sim: DSTWorldSim = DSTWorldSim.new()
+		v19_sim.init_world(db, 2030, "woodie")
+		# 1) 우디 비버인간(Werebeaver) 변신 + 상록수 1타 즉발 벌목
+		var sk_wd: Dictionary = v19_sim.activate_character_skill()
+		_check(bool(sk_wd.get("ok", false)) and str(v19_sim.woodie_were.get("weremode", "")) == "werebeaver", "V19_WOODIE_WEREBEAVER_TRANSFORM")
+		v19_sim.resources.append({"id": 9901, "kind": "evergreen", "pos": v19_sim.player_pos + Vector2(1.0, 0.0), "hp": 3, "max_hp": 3, "respawn_timer": 0.0})
+		var logs_0: int = int(v19_sim.inventory.get("log", 0))
+		_check(v19_sim.interact_nearest() and int(v19_sim.inventory.get("log", 0)) >= logs_0 + 3, "V19_WEREBEAVER_INSTANT_CHOP")
+		# 2) 위커바텀 내장 과학 Lv1 + 마법서 작물 즉시 만개
+		v19_sim.select_character("wickerbottom")
+		v19_sim.player_pos = Vector2(20.0, -20.0) # 구조물 없는 허허벌판
+		_check(v19_sim.get_nearby_tech_level() >= 1, "V19_WICKERBOTTOM_BUILTIN_SCIENCE_LV1")
+		v19_sim.add_item("cutgrass", 6)
+		v19_sim.add_item("twigs", 4)
+		v19_sim.add_item("log", 4)
+		_check(v19_sim.craft_recipe("farm_plot"), "V19_WICKERBOTTOM_CRAFT_LV1_ANYWHERE")
+		v19_sim.char_skill_cd = 0.0
+		v19_sim.activate_character_skill()
+		_check(bool(v19_sim.farm_plots[0]["harvestable"]) and bool(v19_sim.farm_plots[0]["oversized"]), "V19_WICKERBOTTOM_BOOK_HORTICULTURE")
+		# 3) 웨버 거미 비선공 & 괴물고기 체력/정신력 페널티 면역 + 맥스웰/위노나/웨스 검증
+		v19_sim.select_character("webber")
+		v19_sim.health = 150.0
+		v19_sim.sanity = 80.0
+		v19_sim.add_item("monstermeat", 1)
+		_check(v19_sim.eat_food("monstermeat") and v19_sim.health >= 150.0 and v19_sim.sanity >= 80.0, "V19_WEBBER_MONSTERMEAT_IMMUNE")
+		var sp_near: Dictionary = v19_sim.spawn_creature("spider", v19_sim.player_pos + Vector2(3.0, 0.0))
+		v19_sim.step(0.5, Vector2.ZERO)
+		_check(not bool(sp_near["aggro"]), "V19_WEBBER_SPIDER_NO_AGGRO")
+		v19_sim.select_character("waxwell")
+		v19_sim.char_skill_cd = 0.0
+		_check(bool(v19_sim.activate_character_skill().get("ok", false)) and v19_sim.coop_ally_active, "V19_WAXWELL_SHADOW_PUPPET")
+		# 4) 하운드리우스 포탑 자동 요격 + 눈싸개 기계 농장 수분/냉각 + 판 플루트 수면 + 생명 부적 즉시 부활
+		v19_sim.init_world(db, 2031, "winona")
+		v19_sim.add_item("goldnugget", 12)
+		v19_sim.add_item("log", 20)
+		v19_sim.add_item("rocks", 20)
+		v19_sim.add_item("twigs", 20)
+		v19_sim.add_item("cutgrass", 20)
+		v19_sim.add_item("pigskin", 4)
+		v19_sim.add_item("gears", 2)
+		v19_sim.add_item("bluegem", 2)
+		v19_sim.add_item("redgem", 2)
+		v19_sim.add_item("purplegem", 4)
+		v19_sim.add_item("nightmarefuel", 6)
+		v19_sim.add_item("thulecite", 4)
+		_check(v19_sim.craft_recipe("researchlab") and v19_sim.craft_recipe("researchlab4") and v19_sim.craft_recipe("researchlab3"), "V19_TECH_PROTOTYPERS")
+		_check(v19_sim.craft_recipe("firesuppressor") and v19_sim.craft_recipe("eyeturret") and v19_sim.craft_recipe("pighouse") and v19_sim.craft_recipe("panflute") and v19_sim.craft_recipe("amulet"), "V19_CRAFT_DEFENSE_FLUTE_AMULET")
+		var kt_enemy: Dictionary = v19_sim.spawn_creature("knight", v19_sim.player_pos + Vector2(5.0, 0.0))
+		var kt_hp0: float = float(kt_enemy["hp"])
+		v19_sim.step(0.5, Vector2.ZERO)
+		_check(float(kt_enemy["hp"]) < kt_hp0, "V19_EYETURRET_AUTO_SNIPE", "hp0=%.1f hp1=%.1f" % [kt_hp0, float(kt_enemy["hp"])])
+		_check(v19_sim.use_panflute() and float(kt_enemy.get("sleep_timer", 0.0)) >= 8.0 and not bool(kt_enemy["aggro"]), "V19_PANFLUTE_AOE_SLEEP")
+		v19_sim.apply_health_delta(-999.0, "test_amulet")
+		_check(not v19_sim.is_ghost and v19_sim.health >= 50.0 and int(v19_sim.inventory.get("amulet", 0)) == 0, "V19_LIFE_AMULET_AUTO_REVIVE")
 
 		inst.queue_free()
 

@@ -599,7 +599,8 @@ func sync_visuals(dt: float) -> void:
 	# 2. 플레이어 다중 프레임 KAnim(idle/run/atk) + 셰이더 피격/동결/유령 블룸
 	var ccol: Color = Color.from_string(str(sim.db.data["characters"][sim.character_id]["color"]), Color(0.84, 0.27, 0.23))
 	var moving: bool = sim.player_vel.length_squared() > 0.25
-	var pkey: String = "ghost" if sim.is_ghost else sim.character_id
+	var is_werebeaver: bool = (sim.character_id == "woodie" and str(sim.woodie_were.get("weremode", "none")) != "none")
+	var pkey: String = "ghost" if sim.is_ghost else ("werebeaver" if is_werebeaver else sim.character_id)
 	var pstate: String = "idle"
 	if not sim.is_ghost:
 		if sim.attack_anim_timer > 0.0:
@@ -790,6 +791,9 @@ func sync_visuals(dt: float) -> void:
 			"beebox": col = Color(0.92, 0.74, 0.32); h = 2.6; sh_s = 1.2
 			"birdcage": col = Color(0.85, 0.72, 0.35); h = 3.1; sh_s = 1.15
 			"tent": col = Color(0.86, 0.82, 0.68); h = 3.1; sh_s = 1.85
+			"pighouse": col = Color(0.76, 0.56, 0.38); h = 3.9; sh_s = 1.65
+			"firesuppressor": col = Color(0.72, 0.82, 0.90); h = 3.2; sh_s = 1.35
+			"eyeturret": col = Color(0.88, 0.78, 0.42); h = 3.6; sh_s = 1.35; fx_port = "entity_anim_fx"
 			"resurrectionstone": col = Color(0.64, 0.68, 0.72); h = 3.3; sh_s = 1.75; fx_port = "entity_anim_fx"
 			"pigking": col = Color(0.95, 0.72, 0.58); h = 3.9; sh_s = 2.15
 			"cave_entrance": col = Color(0.32, 0.30, 0.28); h = 2.9; sh_s = 1.8
@@ -809,6 +813,9 @@ func sync_visuals(dt: float) -> void:
 		var fx_port: String = "entity_anim_fx"
 		match k:
 			"hound": col = Color(0.38, 0.26, 0.22); h = 1.9; sh_s = 0.95
+			"frog": col = Color(0.36, 0.68, 0.28); h = 1.45; sh_s = 0.75
+			"knight": col = Color(0.66, 0.58, 0.48); h = 3.1; sh_s = 1.2
+			"tentacle": col = Color(0.48, 0.24, 0.56); h = 3.5; sh_s = 1.15
 			"beefalo": col = Color(0.52, 0.38, 0.24); h = 3.3; sh_s = 1.65
 			"pigman": col = Color(0.92, 0.68, 0.66); h = 2.5; sh_s = 1.05
 			"werepig": col = Color(0.42, 0.28, 0.22); h = 2.85; sh_s = 1.25
@@ -913,7 +920,13 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 				if fx_mat != null:
 					fx_mat.set_shader_parameter("glow_strength", 0.0 if used_rs else 0.75)
 					fx_mat.set_shader_parameter("glow_color", Vector3(0.55, 0.95, 0.82))
-			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush", "spiderden", "beehive", "researchlab2", "researchlab4", "researchlab3", "icebox", "beebox", "birdcage", "tent", "pigking"]:
+			elif kind_s == "eyeturret":
+				var firing_t: bool = float(it.get("atk_flash", 0.0)) > 0.0
+				_apply_kanim_clip(sp, fx_mat, "eyeturret", "atk" if firing_t else "idle", height_m, _anim_time, false, Color(0.88, 0.78, 0.42))
+				if fx_mat != null:
+					fx_mat.set_shader_parameter("glow_strength", 1.3 if firing_t else 0.35)
+					fx_mat.set_shader_parameter("glow_color", Vector3(1.0, 0.85, 0.30))
+			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush", "spiderden", "beehive", "researchlab2", "researchlab4", "researchlab3", "icebox", "beebox", "birdcage", "tent", "pighouse", "firesuppressor", "pigking"]:
 				_apply_kanim_clip(sp, fx_mat, kind_s, "idle", height_m, _anim_time + float(uid) * 0.63, false, Color(0.24, 0.50, 0.24))
 				if fx_mat != null and kind_s == "researchlab3":
 					fx_mat.set_shader_parameter("glow_strength", 0.95)
@@ -929,14 +942,15 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 		if is_creature:
 			var aggro: bool = bool(it.get("aggro", false))
 			var frozen_c: bool = float(it.get("frozen_timer", 0.0)) > 0.0
+			var sleeping_c: bool = float(it.get("sleep_timer", 0.0)) > 0.0
 			var burning_c: bool = float(it.get("burn_timer", 0.0)) > 0.0
 			var atk_p: float = max(0.5, float(it.get("attack_period", 2.0)))
 			var is_atk: bool = float(it.get("cd", 0.0)) > atk_p * 0.68
 			var is_mounted_beefalo: bool = (kind_s == "beefalo" and sim.riding_beefalo and p.distance_to(sim.player_pos) < 1.2)
-			var c_state: String = "idle" if frozen_c else ("atk" if is_atk else ("run" if (aggro or (is_mounted_beefalo and sim.player_vel.length_squared() > 0.25)) else "idle"))
+			var c_state: String = "idle" if (frozen_c or sleeping_c) else ("atk" if is_atk else ("run" if (aggro or (is_mounted_beefalo and sim.player_vel.length_squared() > 0.25)) else "idle"))
 			var is_flip: bool = (sim.player_facing.x < -0.15) if is_mounted_beefalo else (sim.player_pos.x < p.x)
 			var eff_h: float = 2.85 if kind_s == "werepig" else (2.5 if kind_s == "pigman" else height_m)
-			_apply_kanim_clip(sp, fx_mat, kind_s, c_state, eff_h, _anim_time + float(uid) * 0.41, is_flip, Color(0.5, 0.5, 0.5), 0 if frozen_c else -1)
+			_apply_kanim_clip(sp, fx_mat, kind_s, c_state, eff_h, _anim_time + float(uid) * 0.41, is_flip, Color(0.5, 0.5, 0.5), 0 if (frozen_c or sleeping_c) else -1)
 			sp.position.y = 0.0
 			var hf: float = 1.0 if float(it.get("hit_flash", 0.0)) > 0.0 else 0.0
 			var shielded: bool = float(it.get("shield_timer", 0.0)) > 0.0
@@ -959,9 +973,10 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 			if hp_lbl != null:
 				var cur_hp: float = float(it["hp"])
 				var max_hp: float = float(it["max_hp"])
-				if cur_hp < max_hp or bool(it.get("boss", false)):
+				if cur_hp < max_hp or bool(it.get("boss", false)) or sleeping_c:
 					hp_lbl.visible = true
-					hp_lbl.text = "%s %.0f/%.0f" % [str(it["name"]), max(0.0, cur_hp), max_hp]
+					var slp_prefix: String = "💤 " if sleeping_c else ""
+					hp_lbl.text = "%s%s %.0f/%.0f" % [slp_prefix, str(it["name"]), max(0.0, cur_hp), max_hp]
 					hp_lbl.modulate = Color(0.55, 0.94, 1.0) if bool(it.get("planar_entity", false)) else Color(1.0, 0.78, 0.45)
 				else:
 					hp_lbl.visible = false

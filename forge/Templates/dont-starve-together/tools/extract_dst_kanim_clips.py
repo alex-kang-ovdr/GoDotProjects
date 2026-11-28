@@ -179,12 +179,29 @@ def composite_strip(clip: dict, build_sources: list, cell_size: int = 96, num_fr
 def main() -> None:
     dst_root = base.DST_ROOT_DEFAULT
     anim_dir = dst_root / "data" / "anim"
+    dyn_zip_path = dst_root / "data" / "databundles" / "anim_dynamic.zip"
+    import zipfile as _zf
+    dyn_zf = _zf.ZipFile(dyn_zip_path) if dyn_zip_path.exists() else None
     version = (dst_root / "version.txt").read_text(encoding="utf-8").strip()
 
     zip_cache = {}
     def get_zip(zname: str) -> dict:
         if zname not in zip_cache:
-            zip_cache[zname] = base.load_anim_zip(anim_dir, zname)
+            res = base.load_anim_zip(anim_dir, zname)
+            if not res and dyn_zf is not None:
+                dkey = f"anim/dynamic/{zname}"
+                if dkey in dyn_zf.namelist():
+                    out = {"bild": None, "anims": None, "atlases": []}
+                    with _zf.ZipFile(io.BytesIO(dyn_zf.read(dkey))) as nz:
+                        nl = set(nz.namelist())
+                        if "build.bin" in nl:
+                            out["bild"] = base.parse_bild_v6(nz.read("build.bin"))
+                            for aname in out["bild"].get("atlases", []):
+                                out["atlases"].append(base.decode_ktex(nz.read(aname), flip_y=True) if aname in nl else None)
+                        if "anim.bin" in nl:
+                            out["anims"] = base.parse_anim_v4(nz.read("anim.bin"))
+                    res = out
+            zip_cache[zname] = res
         return zip_cache[zname]
 
     player_anims = merge_anims(
@@ -211,6 +228,10 @@ def main() -> None:
     koalefant_anims = merge_anims(get_zip("koalefant_basic.zip"), get_zip("koalefant_actions.zip"))
     krampus_anims = merge_anims(get_zip("krampus_basic.zip"))
     walrus_anims = merge_anims(get_zip("walrus_basic.zip"), get_zip("walrus_actions.zip"), get_zip("walrus_attacks.zip"))
+    werebeaver_anims = merge_anims(get_zip("werebeaver_basic.zip"))
+    knight_anims = merge_anims(get_zip("knight.zip"))
+    frog_anims = merge_anims(get_zip("frog.zip"))
+    tentacle_anims = merge_anims(get_zip("tentacle.zip"))
 
     # Load existing single-frame bundle so we preserve every static fallback
     existing_path = DATA_OUT / "dst_kanim_sprites_extracted.txt"
@@ -257,11 +278,14 @@ def main() -> None:
             }
         print(f"  [OK] {ckey}: {strip.width}x{strip.height} ({nframes}f @ {fps}fps) <- {clip['name'] if clip else '?'}")
 
-    # 1. 6 Playable Characters (idle / run / atk)
-    for ch in ["wilson", "willow", "wolfgang", "wendy", "wathgrithr", "wx78"]:
+    # 1. 12 Playable Characters (idle / run / atk) + Woodie Werebeaver form
+    for ch in ["wilson", "willow", "wolfgang", "wendy", "wathgrithr", "wx78", "woodie", "waxwell", "wickerbottom", "webber", "winona", "wes"]:
         add_clip(ch, "idle", [f"{ch}.zip"], player_anims, ["idle_loop", "idle"], 96, 4, 6.5, update_static=True)
         add_clip(ch, "run", [f"{ch}.zip"], player_anims, ["run_loop", "walk_loop"], 96, 4, 10.0)
         add_clip(ch, "atk", [f"{ch}.zip"], player_anims, ["atk", "punch", "chop_loop"], 96, 4, 11.0)
+    add_clip("werebeaver", "idle", ["werebeaver_build.zip"], werebeaver_anims, ["idle_loop", "idle"], 100, 4, 7.0, update_static=True)
+    add_clip("werebeaver", "run", ["werebeaver_build.zip"], werebeaver_anims, ["run_loop", "walk_loop"], 100, 4, 10.0)
+    add_clip("werebeaver", "atk", ["werebeaver_build.zip"], werebeaver_anims, ["atk", "gnaw_loop", "run_loop"], 100, 4, 11.0)
 
     # 2. Authentic Abigail (ghost_abigail_build + ghost_abigail) & Player Ghost
     add_clip("abigail", "idle", ["ghost_abigail_build.zip", "ghost_abigail.zip"], abigail_anims, ["idle", "appear"], 96, 4, 7.0, update_static=True)
@@ -291,6 +315,10 @@ def main() -> None:
     add_clip("beehive", "idle", ["beehive.zip"], None, ["cocoon_small", "idle"], 96, 4, 5.0, update_static=True)
     add_clip("chester", "idle", ["chester_build.zip", "chester.zip"], chester_anims, ["idle_loop", "idle_loop_open", "closed"], 88, 4, 6.5, update_static=True)
     add_clip("chester", "run", ["chester_build.zip", "chester.zip"], chester_anims, ["open", "idle_loop_open", "idle_loop"], 88, 4, 9.5)
+    add_clip("firesuppressor", "idle", ["firefighter.zip"], None, ["idle_on_loop", "idle_off", "turn_on"], 108, 4, 7.5, update_static=True)
+    add_clip("eyeturret", "idle", ["eyeball_turret.zip"], None, ["idle_loop", "idle"], 112, 4, 6.5, update_static=True)
+    add_clip("eyeturret", "atk", ["eyeball_turret.zip"], None, ["atk", "idle_loop"], 112, 4, 10.0)
+    add_clip("pighouse", "idle", ["pig_house.zip"], None, ["lit", "idle"], 116, 4, 5.0, update_static=True)
 
     # 4. Swaying World Foliage
     add_clip("evergreen", "idle", ["evergreen_new.zip"], get_zip("evergreen_tall_old.zip").get("anims"), ["sway1_loop_tall", "idle_tall"], 112, 4, 4.5)
@@ -309,6 +337,9 @@ def main() -> None:
         ("koalefant", ["koalefant_summer_build.zip"], koalefant_anims, 116),
         ("walrus", ["walrus_build.zip"], walrus_anims, 104),
         ("krampus", ["krampus_build.zip"], krampus_anims, 104),
+        ("frog", ["frog.zip"], frog_anims, 84),
+        ("knight", ["knight_build.zip"], knight_anims, 104),
+        ("tentacle", ["tentacle.zip"], tentacle_anims, 112),
         ("crawlinghorror", ["shadow_insanity1_basic.zip"], None, 96),
         ("terrorbeak", ["shadow_insanity2_basic.zip"], None, 96),
         ("deerclops", ["deerclops_build.zip"], deerclops_anims, 128),
@@ -340,6 +371,40 @@ def main() -> None:
     if tex_path.exists():
         import zipfile, xml.etree.ElementTree as ET
         tex_doc = json.loads(tex_path.read_text(encoding="utf-8"))
+        portraits = tex_doc.setdefault("portraits", {})
+        for stale_p in ("wortox", "wormwood", "wanda"):
+            portraits.pop(stale_p, None)
+        bp_dir = dst_root / "data" / "bigportraits"
+        bp_zf = zipfile.ZipFile(dst_root / "data" / "databundles" / "bigportraits.zip") if (dst_root / "data" / "databundles" / "bigportraits.zip").exists() else None
+        added_bp = 0
+        for pc in ["woodie", "waxwell", "wickerbottom", "webber", "winona", "wes"]:
+            if pc in portraits:
+                continue
+            raw_bp = None
+            if (bp_dir / f"{pc}.tex").exists():
+                raw_bp = (bp_dir / f"{pc}.tex").read_bytes()
+            elif (bp_dir / f"{pc}_none.tex").exists():
+                raw_bp = (bp_dir / f"{pc}_none.tex").read_bytes()
+            elif bp_zf is not None:
+                for cand_n in (f"bigportraits/{pc}.tex", f"bigportraits/{pc}_none.tex"):
+                    if cand_n in bp_zf.namelist():
+                        raw_bp = bp_zf.read(cand_n)
+                        break
+            if raw_bp is None:
+                # Fallback: render crisp portrait from KAnim idle frame 0
+                if pc in sprites:
+                    portraits[pc] = dict(sprites[pc])
+                    added_bp += 1
+                continue
+            im = base.decode_ktex(raw_bp, flip_y=True)
+            bbox = im.getbbox()
+            if bbox:
+                im = im.crop(bbox)
+            im.thumbnail((96, 96), Image.Resampling.LANCZOS)
+            base.save_png(im, FILES_OUT / "portraits" / f"{pc}.png")
+            portraits[pc] = {"w": im.width, "h": im.height, "png_b64": base.pil_to_png_b64(im)}
+            added_bp += 1
+
         icons = tex_doc.setdefault("icons", {})
         extra_icons = {
             "researchlab2": ["researchlab2.tex"],
@@ -374,6 +439,17 @@ def main() -> None:
             "eyebrellahat": ["eyebrellahat.tex"],
             "walrushat": ["walrushat.tex"],
             "chester_eyebone": ["chester_eyebone.tex", "chester_eyebone_closed.tex"],
+            "firesuppressor": ["firesuppressor.tex"],
+            "eyeturret": ["eyeturret_item.tex"],
+            "pighouse": ["pighouse.tex"],
+            "panflute": ["panflute.tex"],
+            "amulet": ["amulet.tex"],
+            "gears": ["gears.tex"],
+            "froglegs": ["froglegs.tex"],
+            "wortox_soul": ["skull_wortox.tex"],
+            "pocketwatch_heal": ["pocketwatch_heal.tex"],
+            "book_tentacles": ["book_tentacles.tex"],
+            "livinglog": ["livinglog.tex"],
         }
         added_ic = 0
         with zipfile.ZipFile(dst_root / "data" / "databundles" / "images.zip") as iz:
@@ -404,9 +480,9 @@ def main() -> None:
                         base.save_png(ic_im, FILES_OUT / "icons" / f"{ik}.png")
                         icons[ik] = {"size": 48, "atlas": f"inventoryimages{idx}", "png_b64": base.pil_to_png_b64(ic_im)}
                         added_ic += 1
-        if added_ic > 0:
+        if added_ic > 0 or added_bp > 0:
             tex_path.write_text(json.dumps(tex_doc, ensure_ascii=False), encoding="utf-8")
-            print(f"Merged +{added_ic} new DST icons (total icons={len(icons)}) -> {tex_path}")
+            print(f"Merged +{added_bp} portraits (total={len(portraits)}) and +{added_ic} icons (total={len(icons)}) -> {tex_path}")
 
 
 if __name__ == "__main__":
