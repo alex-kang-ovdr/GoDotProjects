@@ -188,6 +188,24 @@ EXTENDED_RECIPES_7 = {
     "radbolt_gen": (["radiation_collector"], "radiation_collector", ["working_loop", "on", "off"], 92),
 }
 
+# 9th KAnim shard (Pass 17 Oxygen/Industrial/Supermaterials/Sensors/Hydrogen Rocket/Recreation)
+EXTENDED_RECIPES_8 = {
+    "algae_terrarium": (["algaefarm"], "algaefarm", ["working_loop", "on", "off"], 76),
+    "rust_deoxidizer": (["rust_deoxidizer"], "rust_deoxidizer", ["working_loop", "on", "off"], 92),
+    "glass_forge": (["glassrefinery"], "glassrefinery", ["working_loop", "on", "off"], 96),
+    "oxylite_refinery": (["oxylite_refinery"], "oxylite_refinery", ["working_loop", "on", "off"], 92),
+    "molecular_forge": (["supermaterial_refinery"], "supermaterial_refinery", ["working_loop", "on", "off"], 104),
+    "fertilizer_maker": (["fertilizer_maker"], "fertilizer_maker", ["working_loop", "on", "off"], 92),
+    "ice_fan": (["fanice"], "fanice", ["working_loop", "on", "off"], 84),
+    "geotuner": (["geotuner"], "geotuner", ["working_loop", "on", "off"], 92),
+    "espresso_machine": (["espresso_machine"], "espresso_machine", ["working_loop", "on", "off"], 84),
+    "wind_tunnel": (["wind_tunnel"], "wind_tunnel", ["working_loop", "on", "off"], 104),
+    "wattage_sensor": (["wattage_sensor"], "wattage_sensor", ["on", "off"], 68),
+    "time_sensor": (["time_sensor"], "time_sensor", ["on", "off"], 68),
+    "germ_sensor": (["liquid_germs_sensor"], "liquid_germs_sensor", ["on", "off"], 68),
+    "rocket_hydrogen_engine": (["rocket_hydrogen_engine"], "rocket_hydrogen_engine", ["grounded", "launch", "on", "off"], 112),
+}
+
 # Duplicant KAnim recipes (combine body_comp_default + body_swap + head_swap + hair_swap + atmosuit + jetsuit)
 DUPE_BUILD_SET = ["body_comp_default", "body_swap", "head_swap", "hair_swap", "atmosuit_basic_blue", "jetsuit_black_default"]
 
@@ -525,6 +543,7 @@ def main() -> int:
     all_recipes.update(EXTENDED_RECIPES_5)
     all_recipes.update(EXTENDED_RECIPES_6)
     all_recipes.update(EXTENDED_RECIPES_7)
+    all_recipes.update(EXTENDED_RECIPES_8)
     for _k, (blist, aname, _clips, _sz) in all_recipes.items():
         for b in blist:
             need_builds.add(b)
@@ -604,6 +623,7 @@ def main() -> int:
     out_buildings_ext5 = {}
     out_buildings_ext6 = {}
     out_buildings_ext7 = {}
+    out_buildings_ext8 = {}
     preview_list = []
 
     for key, (blist, aname, pref_clips, out_sz) in all_recipes.items():
@@ -677,7 +697,8 @@ def main() -> int:
                 out_buildings_ext4 if key in EXTENDED_RECIPES_4 else
                 out_buildings_ext5 if key in EXTENDED_RECIPES_5 else
                 out_buildings_ext6 if key in EXTENDED_RECIPES_6 else
-                out_buildings_ext7
+                out_buildings_ext7 if key in EXTENDED_RECIPES_7 else
+                out_buildings_ext8
             )
             target_dict[key] = {
                 "size": out_sz,
@@ -896,6 +917,14 @@ def main() -> int:
     with open(ext7_path, "w", encoding="utf-8") as f:
         json.dump(ext7_doc, f, ensure_ascii=False, separators=(",", ":"))
 
+    ext8_doc = {
+        "extracted_at_utc": datetime.now(timezone.utc).isoformat(),
+        "building_sprites": out_buildings_ext8,
+    }
+    ext8_path = os.path.join(args.out, "kanim_sprites_ext8_extracted.txt")
+    with open(ext8_path, "w", encoding="utf-8") as f:
+        json.dump(ext8_doc, f, ensure_ascii=False, separators=(",", ":"))
+
     # Build visual preview sheet
     if preview_list and args.preview:
         cols = 10
@@ -918,8 +947,9 @@ def main() -> int:
         "buildings_composited_ext5": len(out_buildings_ext5),
         "buildings_composited_ext6": len(out_buildings_ext6),
         "buildings_composited_ext7": len(out_buildings_ext7),
-        "ext7_keys": list(out_buildings_ext7.keys()),
-        "ext7_file_bytes": os.path.getsize(ext7_path),
+        "buildings_composited_ext8": len(out_buildings_ext8),
+        "ext8_keys": list(out_buildings_ext8.keys()),
+        "ext8_file_bytes": os.path.getsize(ext8_path),
         "atmosuit_composited": bool(ext5_doc["atmosuit_duplicant"]),
         "jetsuit_composited": bool(ext6_doc["jetsuit_duplicant"]),
         "duplicants_composited": len(out_dupes),

@@ -139,6 +139,24 @@ BUILDING_CONFIG_MAP = {
     "power_transformer": "PowerTransformerSmallConfig",
     "radbolt_gen": "HighEnergyParticleSpawnerConfig",
     "sweep_station": "SweepBotStationConfig",
+    "airflow_tile": "GasPermeableMembraneConfig",
+    "mesh_tile": "MeshTileConfig",
+    "carpet_tile": "CarpetTileConfig",
+    "plastic_tile": "PlasticTileConfig",
+    "algae_terrarium": "AlgaeHabitatConfig",
+    "rust_deoxidizer": "RustDeoxidizerConfig",
+    "glass_forge": "GlassForgeConfig",
+    "oxylite_refinery": "OxyliteRefineryConfig",
+    "molecular_forge": "SupermaterialRefineryConfig",
+    "fertilizer_maker": "FertilizerMakerConfig",
+    "ice_fan": "IceCooledFanConfig",
+    "geotuner": "GeoTunerConfig",
+    "espresso_machine": "EspressoMachineConfig",
+    "wind_tunnel": "VerticalWindTunnelConfig",
+    "wattage_sensor": "LogicWattageSensorConfig",
+    "time_sensor": "LogicTimerSensorConfig",
+    "germ_sensor": "LiquidConduitDiseaseSensorConfig",
+    "rocket_hydrogen_engine": "HydrogenEngineConfig",
 }
 
 CRITTER_TUNING_MAP = {
@@ -427,18 +445,21 @@ def main():
         flood_v = raw.get("Floodable", 1)
         floodable = False if (flood_v == 0 or flood_v is False) else True
         # Non-floodable passive/structural/underwater defaults matching ONI BuildingTemplates
-        if bid in ("tile", "insulated_tile", "metal_tile", "glass_tile", "bunker_tile", "door", "mech_door", "bunker_door",
+        if bid in ("tile", "insulated_tile", "metal_tile", "glass_tile", "bunker_tile", "airflow_tile", "mesh_tile", "carpet_tile", "plastic_tile",
+                   "door", "mech_door", "bunker_door",
                    "ladder", "fire_pole", "wire", "logic_wire", "liquid_pipe", "gas_pipe", "liquid_pump", "liquid_vent",
                    "liquid_reservoir", "gas_reservoir", "liquid_shutoff", "gas_shutoff", "hydroponic_tile", "farm_tile", "travel_tube", "aetn",
-                   "atmo_sensor", "thermo_sensor", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter",
-                   "rocket_steam_engine", "rocket_petroleum_engine", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"):
+                   "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor",
+                   "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter",
+                   "rocket_steam_engine", "rocket_petroleum_engine", "rocket_hydrogen_engine", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"):
             floodable = False
-        if bid in ("tile", "insulated_tile", "metal_tile", "glass_tile", "bunker_tile", "door", "mech_door", "bunker_door",
+        if bid in ("tile", "insulated_tile", "metal_tile", "glass_tile", "bunker_tile", "airflow_tile", "mesh_tile", "carpet_tile", "plastic_tile",
+                   "door", "mech_door", "bunker_door",
                    "ladder", "fire_pole", "wire", "logic_wire", "liquid_pipe", "gas_pipe", "cot", "mess_table", "storage",
                    "ration_box", "flower_pot", "decor_painting", "sculpture", "outhouse", "flush_toilet", "wash_basin",
                    "wash_sink", "shower", "water_cooler", "farm_tile", "hydroponic_tile", "planter_box", "wheezewort",
                    "medical_cot", "beach_chair", "travel_tube", "aetn", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor",
-                   "logic_buffer", "logic_filter", "atmo_sensor", "thermo_sensor", "kiln"):
+                   "logic_buffer", "logic_filter", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "kiln"):
             oh_c = 9999.0
 
         spec = {
@@ -722,6 +743,10 @@ def main():
                 {"id": "Atmo_Suit", "name_ko": "환경 특수복 제작", "in_el": "Copper", "in_kg": 150.0, "out_el": "AtmoSuitStock", "out_kg": 1.0, "time_s": 18.0},
                 {"id": "Jet_Suit", "name_ko": "제트복 제작", "in_el": "Steel", "in_kg": 100.0, "out_el": "JetSuitStock", "out_kg": 1.0, "time_s": 22.0},
             ],
+            "molecular_forge": [
+                {"id": "MakeSuperCoolant", "name_ko": "초냉각제 합성", "in_el": "Fullerene", "in_kg": 1.0, "in_el2": "Petroleum", "in_kg2": 49.0, "out_el": "SuperCoolant", "out_kg": 100.0, "time_s": 14.0},
+                {"id": "MakeThermium", "name_ko": "열미움 제련", "in_el": "Niobium", "in_kg": 5.0, "in_el2": "Wolframite", "in_kg2": 95.0, "out_el": "TempConductorSolid", "out_kg": 100.0, "time_s": 16.0},
+            ],
         },
     }
 
@@ -824,6 +849,10 @@ def main():
             "rocket_petroleum_engine": {
                 "eff": petrol_eff, "max_fuel_kg": 900.0, "fuel_per_10k_km": 180.0,
                 "max_range_km": 50000, "exhaust_el": "CarbonDioxide", "exhaust_c": 350.0, "needs_oxidizer": True,
+            },
+            "rocket_hydrogen_engine": {
+                "eff": h2_eff, "max_fuel_kg": 900.0, "fuel_per_10k_km": 120.0,
+                "max_range_km": 60000, "exhaust_el": "Steam", "exhaust_c": 220.0, "needs_oxidizer": True,
             },
         },
     }
@@ -954,6 +983,8 @@ def main():
             "sauna": {"morale": 2, "duration_s": 600.0, "warm_touch": True, "warm_touch_s": float(sn_raw.get("COLD_IMMUNITY_DURATION", 1800.0)), "steam_kg": float(sn_raw.get("STEAM_PER_USE_KG", 25.0))},
             "hottub": {"morale": 5, "duration_s": 600.0, "warm_touch": True, "warm_touch_s": float(ht_raw.get("COLD_IMMUNITY_DURATION", 1800.0)), "kdtu_rate": float(ht_raw.get("KDTU_TRANSFER_RATE", 15.0))},
             "beach_chair": {"morale_lit": 8, "morale_unlit": 5, "duration_s": 600.0, "warm_touch": False},
+            "espresso_machine": {"morale": 4, "duration_s": 600.0, "warm_touch": False, "speed_bonus": 0.20, "water_kg": 1.0},
+            "wind_tunnel": {"morale": 5, "duration_s": 600.0, "warm_touch": False},
             "massage_table_stress_per_cycle": float(rel_raw.get("MASSAGE_TABLE", -30.0)),
         },
         "telescope": {
@@ -1106,6 +1137,57 @@ def main():
                 "launch_threshold_hep": 50.0,
                 "speed_cells_s": 8.0,
             },
+            "algae_terrarium": {
+                "algae_kg_s": 0.03,
+                "water_kg_s": 0.30,
+                "co2_in_kg_s": 0.000333,
+                "o2_out_kg_s": 0.04,
+                "light_bonus_mult": 1.10,
+                "dirty_water_out_kg_s": 0.290333,
+            },
+            "rust_deoxidizer": {
+                "power_w": float(buildings_cs.get("rust_deoxidizer", {}).get("energy_w", 60.0)),
+                "rust_kg_s": 0.75,
+                "salt_kg_s": 0.25,
+                "o2_out_kg_s": 0.57,
+                "cl2_out_kg_s": 0.03,
+                "iron_ore_out_kg_s": 0.40,
+            },
+            "glass_forge": {
+                "power_w": float(buildings_cs.get("glass_forge", {}).get("energy_w", 1200.0)),
+                "sand_in_kg_s": 2.5,
+                "glass_out_kg_s": 0.625,
+            },
+            "oxylite_refinery": {
+                "power_w": float(buildings_cs.get("oxylite_refinery", {}).get("energy_w", 1200.0)),
+                "o2_in_kg_s": 0.60,
+                "gold_in_kg_s": 0.003,
+                "oxylite_out_kg_s": 0.60,
+            },
+            "fertilizer_maker": {
+                "power_w": float(buildings_cs.get("fertilizer_maker", {}).get("energy_w", 120.0)),
+                "dirty_water_kg_s": 0.039,
+                "dirt_kg_s": 0.065,
+                "phosphorite_kg_s": 0.026,
+                "fertilizer_out_kg_s": 0.12,
+                "methane_out_kg_s": 0.01,
+            },
+            "ice_fan": {
+                "ice_melt_kg_s": 0.25,
+                "cooling_kw": 32.0,
+                "min_c": 5.0,
+            },
+            "geotuner": {
+                "power_w": float(buildings_cs.get("geotuner", {}).get("energy_w", 120.0)),
+                "bleach_stone_kg_s": 0.025,
+                "geyser_mass_mult": 1.20,
+                "geyser_temp_bonus_c": 15.0,
+            },
+            "specialty_tiles": {
+                "plastic_run_mult": 1.50,
+                "carpet_decor": 20.0,
+                "carpet_stress_relief_per_s": 0.12,
+            },
             "critter_metabolisms": {
                 "critter_slickster": {"in_el": "CarbonDioxide", "out_el": "CrudeOil", "ratio": 0.5, "min_c": 35.0},
                 "critter_drecko": {"scale_gas": "Hydrogen", "shear_el": "ReedFiber", "shear_kg": 2.0},
@@ -1202,7 +1284,7 @@ def main():
             "csharp_rooms": len(room_type_ids),
             "csharp_recipes": sum(len(v) for v in recipes_cs["stations"].values()),
             "csharp_skills": len(cs_skill_ids),
-            "godot_ported_shaders": 6,
+            "godot_ported_shaders": 14,
         })
         with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
             json.dump(mf, f, ensure_ascii=False, indent=2)

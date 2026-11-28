@@ -211,6 +211,24 @@ const BUILDING_COLORS := {
 	"desalinator": Color(0.32, 0.78, 0.96, 1.0),
 	"power_transformer": Color(0.92, 0.68, 0.28, 1.0),
 	"radbolt_gen": Color(0.48, 0.98, 0.36, 1.0),
+	"airflow_tile": Color(0.44, 0.78, 0.90, 1.0),
+	"mesh_tile": Color(0.56, 0.66, 0.74, 1.0),
+	"carpet_tile": Color(0.84, 0.36, 0.44, 1.0),
+	"plastic_tile": Color(0.88, 0.92, 0.62, 1.0),
+	"algae_terrarium": Color(0.34, 0.84, 0.56, 1.0),
+	"rust_deoxidizer": Color(0.82, 0.44, 0.28, 1.0),
+	"glass_forge": Color(0.96, 0.64, 0.26, 1.0),
+	"oxylite_refinery": Color(0.38, 0.88, 0.96, 1.0),
+	"molecular_forge": Color(0.68, 0.48, 0.96, 1.0),
+	"fertilizer_maker": Color(0.64, 0.56, 0.32, 1.0),
+	"ice_fan": Color(0.48, 0.88, 1.0, 1.0),
+	"geotuner": Color(0.38, 0.92, 0.74, 1.0),
+	"espresso_machine": Color(0.76, 0.48, 0.30, 1.0),
+	"wind_tunnel": Color(0.42, 0.86, 0.98, 1.0),
+	"wattage_sensor": Color(0.98, 0.80, 0.28, 1.0),
+	"time_sensor": Color(0.46, 0.86, 0.96, 1.0),
+	"germ_sensor": Color(0.46, 0.96, 0.38, 1.0),
+	"rocket_hydrogen_engine": Color(0.38, 0.92, 1.0, 1.0),
 }
 
 static func ensure_loaded() -> void:
@@ -380,6 +398,114 @@ static func ensure_loaded() -> void:
 			"desc": "자율 주행 스위피 로봇 출격 — 바닥 광물 수거·액체 닦기 (240W)",
 			"cost_element": "Cuprite", "cost_kg": 150.0, "build_time": 2.5, "needs_floor": true,
 			"color": BUILDING_COLORS["sweep_station"],
+		},
+		"airflow_tile": {
+			"name_ko": "기류 타일", "cat": "base", "solid": true,
+			"desc": "기체 투과 · 액체 완벽 차단 · 16상태 오토타일 바닥",
+			"cost_element": "Cuprite", "cost_kg": 100.0, "build_time": 1.6,
+			"color": BUILDING_COLORS["airflow_tile"],
+		},
+		"mesh_tile": {
+			"name_ko": "망사 타일", "cat": "base", "solid": true,
+			"desc": "기체 및 액체 동시 투과 배수 격자 · 16상태 오토타일 바닥",
+			"cost_element": "Cuprite", "cost_kg": 100.0, "build_time": 1.6,
+			"color": BUILDING_COLORS["mesh_tile"],
+		},
+		"carpet_tile": {
+			"name_ko": "카펫 타일", "cat": "living", "solid": true, "decor": 20.0,
+			"desc": "장식 +20 및 보행 복제체 스트레스 완화(간지러운 발끝)",
+			"cost_element": "SandStone", "cost_kg": 200.0, "build_time": 2.2,
+			"color": BUILDING_COLORS["carpet_tile"],
+		},
+		"plastic_tile": {
+			"name_ko": "플라스틱 타일", "cat": "base", "solid": true,
+			"desc": "보행 이동속도 +50% 고속 위생 바닥 · 16상태 오토타일",
+			"cost_element": "Plastic", "cost_kg": 100.0, "build_time": 1.8,
+			"color": BUILDING_COLORS["plastic_tile"],
+		},
+		"algae_terrarium": {
+			"name_ko": "조류 테라리움", "cat": "power",
+			"desc": "무전력 조류+물+CO2 → 산소 생산 (조명 시 +10% 가속)",
+			"cost_element": "SandStone", "cost_kg": 100.0, "build_time": 2.0, "needs_floor": true,
+			"color": BUILDING_COLORS["algae_terrarium"],
+		},
+		"rust_deoxidizer": {
+			"name_ko": "녹 탈산소기", "cat": "power",
+			"desc": "녹+소금 → 산소 + 염소 기체 + 철 광석 생산 (60W)",
+			"cost_element": "Cuprite", "cost_kg": 100.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["rust_deoxidizer"],
+		},
+		"glass_forge": {
+			"name_ko": "유리 용광로", "cat": "colony",
+			"desc": "모래(Sand) 초고온 용융 → 투명 유리(Glass) 제련 (1200W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 3.2, "needs_floor": true,
+			"color": BUILDING_COLORS["glass_forge"],
+		},
+		"oxylite_refinery": {
+			"name_ko": "옥시라이트 정제소", "cat": "colony",
+			"desc": "산소+금 → 고체 옥시라이트(로켓 산화제·승화 O2) 합성 (1200W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 3.2, "needs_floor": true,
+			"color": BUILDING_COLORS["oxylite_refinery"],
+		},
+		"molecular_forge": {
+			"name_ko": "분자 제련소", "cat": "space",
+			"desc": "풀러렌/나이오븀 우주 희귀재 → 초냉각제(SHC 8.44)·열미움(+900°C) 합성 (1200W)",
+			"cost_element": "Steel", "cost_kg": 200.0, "build_time": 3.6, "needs_floor": true,
+			"color": BUILDING_COLORS["molecular_forge"],
+		},
+		"fertilizer_maker": {
+			"name_ko": "비료 합성기", "cat": "colony",
+			"desc": "오염수+흙+인회석 → 농업 비료(작물 성장 가속) + 천연가스 (120W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["fertilizer_maker"],
+		},
+		"ice_fan": {
+			"name_ko": "얼음 선풍기", "cat": "colony",
+			"desc": "무전력 얼음(Ice) 소비 → 주변 기체 -32 kDTU/s 급속 냉각",
+			"cost_element": "SandStone", "cost_kg": 100.0, "build_time": 2.0, "needs_floor": true,
+			"color": BUILDING_COLORS["ice_fan"],
+		},
+		"geotuner": {
+			"name_ko": "지오튜너", "cat": "space",
+			"desc": "표백석 소비 → 행성 간헐천 분출량 +20% 및 온도 +15°C 증폭 (120W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 3.0, "needs_floor": true,
+			"color": BUILDING_COLORS["geotuner"],
+		},
+		"espresso_machine": {
+			"name_ko": "에스프레소 머신", "cat": "med",
+			"desc": "고급 휴게 음료 — 사기 +4 및 이동속도 +20% 버프 (480W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["espresso_machine"],
+		},
+		"wind_tunnel": {
+			"name_ko": "수직 풍동", "cat": "med",
+			"desc": "최상급 스카이다이빙 휴게 설비 — 사기 +5 (1200W)",
+			"cost_element": "Cuprite", "cost_kg": 300.0, "build_time": 3.2, "needs_floor": true,
+			"color": BUILDING_COLORS["wind_tunnel"],
+		},
+		"wattage_sensor": {
+			"name_ko": "전력량 센서", "cat": "auto",
+			"desc": "연결 전력망 실시간 부하(W) 임계값 자동화 신호 출력",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["wattage_sensor"],
+		},
+		"time_sensor": {
+			"name_ko": "타이머 센서", "cat": "auto",
+			"desc": "설정된 초록/빨강 주기 시간표에 따라 자동화 펄스 출력",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["time_sensor"],
+		},
+		"germ_sensor": {
+			"name_ko": "배관 세균 센서", "cat": "auto",
+			"desc": "배관 및 타일 세균 수 감지 → 염소 살균실 차단밸브 자동화",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["germ_sensor"],
+		},
+		"rocket_hydrogen_engine": {
+			"name_ko": "액체 수소 엔진", "cat": "space",
+			"desc": "최상위 로켓 엔진 — 최대 60,000km 심우주 풀러렌 성운 탐사",
+			"cost_element": "Steel", "cost_kg": 400.0, "build_time": 4.2, "needs_floor": true,
+			"color": BUILDING_COLORS["rocket_hydrogen_engine"],
 		},
 	}
 	for ek_v in extra_buildings.keys():
@@ -560,7 +686,7 @@ static func get_building_aoe_radius(b_id: String) -> int:
 			return 4
 		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture":
 			return 3
-		"flower_pot", "decor_painting", "radbolt_gen":
+		"flower_pot", "decor_painting", "radbolt_gen", "ice_fan", "algae_terrarium", "carpet_tile":
 			return 2
 		"tempshift_plate":
 			return 1

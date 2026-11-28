@@ -34,6 +34,8 @@ var rec_buff_timer := 0.0
 var food_morale := 0
 var food_buff_timer := 0.0
 var warm_touch_timer := 0.0
+var espresso_timer := 0.0
+var carpet_timer := 0.0
 var sun_exposure := 0.0
 var stress_trait := "UglyCrier" # UglyCrier, BingeEater, Destructive
 var eardrums_popped := false
@@ -194,6 +196,12 @@ func step(world: OniWorld, dt: float) -> void:
 			rec_morale = 0
 	if warm_touch_timer > 0.0:
 		warm_touch_timer = maxf(0.0, warm_touch_timer - dt)
+	if espresso_timer > 0.0:
+		espresso_timer = maxf(0.0, espresso_timer - dt)
+	if carpet_timer > 0.0:
+		carpet_timer = maxf(0.0, carpet_timer - dt)
+	if world.in_bounds(cell.x, cell.y + 1) and world.building[world.idx(cell.x, cell.y + 1)] == "carpet_tile":
+		carpet_timer = 15.0
 	if food_buff_timer > 0.0:
 		food_buff_timer = maxf(0.0, food_buff_timer - dt)
 		if food_buff_timer <= 0.0:
@@ -215,6 +223,8 @@ func step(world: OniWorld, dt: float) -> void:
 	overjoyed = morale >= exp_morale + OniElements.get_overjoyed_surplus() and stress < 30.0
 	var morale_diff := morale - exp_morale
 	var stress_delta := (-0.35 * float(morale_diff)) if morale_diff >= 0 else (0.65 * float(-morale_diff))
+	if carpet_timer > 0.0:
+		stress_delta -= 0.25
 	if teff.has("morning_stress_delta") and cfrac < 0.25:
 		stress_delta += float(teff["morning_stress_delta"])
 	if breath < 65.0 and not wearing_suit:
@@ -419,7 +429,8 @@ func _step_move(world: OniWorld, dt: float) -> void:
 	var dist := diff.length()
 	var wet_m := 0.75 if wet_status == "SOPPING" else (0.85 if wet_status == "SOGGY" else 1.0)
 	var ath_m := 1.0 + float(skill_level) * OniElements.get_attr_converter("MovementSpeed")
-	var spd := move_speed * ath_m * (1.45 if wearing_jetsuit else 1.0) * (0.78 if thermal_status == "CHILLY" else 1.0) * wet_m
+	var esp_m := 1.20 if espresso_timer > 0.0 else 1.0
+	var spd := move_speed * ath_m * esp_m * (1.45 if wearing_jetsuit else 1.0) * (0.78 if thermal_status == "CHILLY" else 1.0) * wet_m
 	# 수송 튜브(travel_tube) 이동: 입구 충전(10kJ/발사) 소비 시 5배 초고속 공압 이동!
 	if world.in_bounds(cell.x, cell.y):
 		var cur_i := world.idx(cell.x, cell.y)
@@ -433,8 +444,12 @@ func _step_move(world: OniWorld, dt: float) -> void:
 				spd = move_speed * 1.5
 		elif cur_b == "travel_tube":
 			spd = move_speed * 5.0
-		elif world.in_bounds(cell.x, cell.y + 1) and world.building[world.idx(cell.x, cell.y + 1)] == "metal_tile":
-			spd = move_speed * 1.4
+		elif world.in_bounds(cell.x, cell.y + 1):
+			var floor_b := world.building[world.idx(cell.x, cell.y + 1)]
+			if floor_b == "plastic_tile":
+				spd *= 1.50
+			elif floor_b == "metal_tile":
+				spd *= 1.40
 	if diff.y > 0.1 and world.in_bounds(cell.x, cell.y) and world.building[world.idx(cell.x, cell.y)] == "fire_pole":
 		spd = move_speed * 3.0
 	var step_d := spd * dt
@@ -690,6 +705,8 @@ func _step_relax(world: OniWorld, dt: float) -> void:
 				rec_buff_timer = float(rspec.get("duration_s", 600.0))
 				if bool(rspec.get("warm_touch", false)):
 					warm_touch_timer = float(rspec.get("warm_touch_s", 1800.0))
+				if b == "espresso_machine":
+					espresso_timer = float(rspec.get("duration_s", 600.0))
 		if world.get_schedule_phase() != "DOWNTIME" or stress <= 2.0:
 			_clear_job()
 
@@ -775,7 +792,7 @@ func _assign_next_job(world: OniWorld) -> void:
 				var i := world.idx(x, y)
 				var b := world.building[i]
 				var match_med := ((not disease.is_empty() or rad_dose >= 60.0 or hp < 75.0) and b in ["medical_cot", "apothecary", "wash_sink"])
-				var match_rel := (stress >= 30.0 and b in ["massage_table", "jukebot", "arcade_cabinet", "water_cooler", "sauna", "hottub", "beach_chair"])
+				var match_rel := (stress >= 30.0 and b in ["massage_table", "jukebot", "arcade_cabinet", "water_cooler", "sauna", "hottub", "beach_chair", "espresso_machine", "wind_tunnel"])
 				if match_med or match_rel:
 					var c := Vector2i(x, y)
 					if dists.has(c):
@@ -811,7 +828,7 @@ func _assign_next_job(world: OniWorld) -> void:
 		for y in range(OniWorld.HEIGHT):
 			for x in range(OniWorld.WIDTH):
 				var i := world.idx(x, y)
-				if world.building[i] in ["jukebot", "arcade_cabinet", "beach_chair", "sauna", "hottub", "water_cooler"]:
+				if world.building[i] in ["jukebot", "arcade_cabinet", "beach_chair", "sauna", "hottub", "water_cooler", "espresso_machine", "wind_tunnel"]:
 					var c := Vector2i(x, y)
 					if dists.has(c):
 						var sc := float(dists[c]) - 90.0

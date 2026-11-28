@@ -48,6 +48,12 @@ EFFECT_TEXTURE_SPECS = [
     ("sharedassets0.assets", "smoke_trail", "smoke_trail", 160, 32, "webp"),
     ("sharedassets0.assets", "sparkle", "sparkle_strip", 128, 32, "png"),
     ("sharedassets0.assets", "normal_metal", "normal_noise", 128, 128, "webp"),
+    ("sharedassets0.assets", "tiles_mesh_spec", "mesh_spec", 128, 128, "png"),
+    ("sharedassets0.assets", "jetsuit_thruster_glow_fx_0", "thruster_glow", 128, 64, "png"),
+    ("sharedassets0.assets", "tiles_gasmembrane", "autotile_airflow", 192, 192, "png"),
+    ("sharedassets0.assets", "tiles_mesh", "autotile_mesh", 192, 192, "png"),
+    ("sharedassets0.assets", "tiles_carpet", "autotile_carpet", 192, 192, "webp"),
+    ("sharedassets0.assets", "tiles_plastic", "autotile_plastic", 192, 192, "webp"),
 ]
 
 TARGET_MATERIALS = {
@@ -87,7 +93,7 @@ TARGET_SHADERS = [
     ("sharedassets0.assets", 2808, "Klei/Bubbles", "oni_water_surface.gdshader + oni_bloomed_particles.gdshader"),
     ("sharedassets0.assets", 2800, "Klei/Stipple", "oni_overlay_fx.gdshader"),
     ("sharedassets0.assets", 2818, "Klei/BloomedParticleShader", "oni_bloomed_particles.gdshader"),
-    ("sharedassets0.assets", 2798, "Klei/ConduitBall", "oni_bloomed_particles.gdshader"),
+    ("sharedassets0.assets", 2798, "Klei/ConduitBall", "oni_conduit_flow.gdshader + oni_bloomed_particles.gdshader"),
     ("sharedassets0.assets", 2764, "Klei/PostFX/ScannerNetwork", "oni_overlay_fx.gdshader"),
     ("sharedassets0.assets", 2773, "Klei/PostFX/SkyVisibility", "oni_overlay_fx.gdshader"),
     ("sharedassets0.assets", 2796, "Klei/PostFX/FogOfWar", "oni_light_compositor.gdshader"),
@@ -101,6 +107,14 @@ TARGET_SHADERS = [
     ("sharedassets0.assets", 2762, "Klei/BatchedAnimationPstTemperature", "oni_tile_surface.gdshader"),
     ("sharedassets0.assets", 2767, "Klei/RocketPath", "main.gd OniStarmapCanvas + oni_area_visualizer.gdshader"),
     ("sharedassets0.assets", 2801, "Klei/PostFX/RocketLaunchCondition", "oni_area_visualizer.gdshader"),
+    ("sharedassets0.assets", 2758, "Klei/Substance", "oni_dig_damage.gdshader + oni_tile_surface.gdshader"),
+    ("sharedassets0.assets", 2787, "Klei/TiledBlock", "oni_dig_damage.gdshader"),
+    ("sharedassets0.assets", 2806, "Klei/BatchedAnimation", "oni_dig_damage.gdshader"),
+    ("sharedassets0.assets", 2794, "Klei/LiquidSubstance", "oni_water_surface.gdshader"),
+    ("sharedassets0.assets", 2757, "Klei/StatusItem", "oni_renderer.gd status badge"),
+    ("sharedassets0.assets", 2802, "Klei/Prioritizable", "oni_renderer.gd priority badge"),
+    ("sharedassets0.assets", 2804, "Klei/PostFX/SimDebugViewCompositor", "oni_conduit_flow.gdshader"),
+    ("sharedassets0.assets", 2782, "Klei/PostFX/Range", "oni_conduit_flow.gdshader + oni_area_visualizer.gdshader"),
     ("sharedassets2.assets", 85, "Hidden/ColorCorrection3DLut", "oni_atmosphere_fx.gdshader"),
 ]
 

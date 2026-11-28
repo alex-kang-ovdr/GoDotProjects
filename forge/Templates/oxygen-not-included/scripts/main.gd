@@ -60,14 +60,14 @@ const CATEGORIES := [
 ]
 
 const CAT_TOOLS := {
-	"base": ["tile", "insulated_tile", "metal_tile", "glass_tile", "drywall", "door", "ladder", "fire_pole", "cot", "storage", "ceiling_light"],
-	"living": ["outhouse", "wash_basin", "flush_toilet", "mess_table", "ration_box", "fridge", "microbe_musher", "electric_grill", "flower_pot", "decor_painting", "sculpture"],
-	"med": ["medical_cot", "apothecary", "massage_table", "wash_sink", "shower", "water_cooler", "jukebot", "arcade_cabinet", "sauna", "hottub", "beach_chair"],
-	"power": ["diffuser", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "generator", "coal_gen", "natgas_gen", "hydrogen_gen", "petrol_gen", "steam_turbine", "solar_panel", "power_transformer", "battery", "wire"],
+	"base": ["tile", "insulated_tile", "airflow_tile", "mesh_tile", "plastic_tile", "metal_tile", "glass_tile", "drywall", "door", "ladder", "fire_pole", "cot", "storage", "ceiling_light"],
+	"living": ["outhouse", "wash_basin", "flush_toilet", "mess_table", "ration_box", "fridge", "microbe_musher", "electric_grill", "carpet_tile", "flower_pot", "decor_painting", "sculpture"],
+	"med": ["medical_cot", "apothecary", "massage_table", "wash_sink", "shower", "water_cooler", "jukebot", "arcade_cabinet", "espresso_machine", "wind_tunnel", "sauna", "hottub", "beach_chair"],
+	"power": ["diffuser", "algae_terrarium", "rust_deoxidizer", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "generator", "coal_gen", "natgas_gen", "hydrogen_gen", "petrol_gen", "steam_turbine", "solar_panel", "power_transformer", "battery", "wire"],
 	"pipe": ["liquid_pipe", "liquid_pump", "liquid_vent", "liquid_reservoir", "liquid_filter", "liquid_shutoff", "desalinator", "gas_pipe", "gas_pump", "gas_vent", "gas_reservoir", "gas_filter", "gas_shutoff"],
-	"auto": ["logic_wire", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "logic_alarm", "smart_battery", "atmo_sensor", "thermo_sensor", "mech_door", "travel_tube", "travel_tube_entrance", "auto_sweeper", "sweep_station", "conveyor_loader", "conveyor_chute"],
-	"colony": ["farm_tile", "hydroponic_tile", "planter_box", "wheezewort", "compost", "tempshift_plate", "ranch_station", "incubator", "research_station", "super_computer", "rock_crusher", "kiln", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "polymer_press", "suit_maker", "suit_dock", "suit_checkpoint"],
-	"space": ["space_scanner", "bunker_tile", "bunker_door", "telescope", "planetarium", "radbolt_gen", "jetsuit_dock", "jetsuit_checkpoint", "rocket_steam_engine", "rocket_petroleum_engine", "rocket_fuel_tank", "rocket_oxidizer_tank", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"],
+	"auto": ["logic_wire", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "logic_alarm", "smart_battery", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "mech_door", "travel_tube", "travel_tube_entrance", "auto_sweeper", "sweep_station", "conveyor_loader", "conveyor_chute"],
+	"colony": ["farm_tile", "hydroponic_tile", "planter_box", "fertilizer_maker", "wheezewort", "ice_fan", "compost", "tempshift_plate", "ranch_station", "incubator", "research_station", "super_computer", "rock_crusher", "kiln", "glass_forge", "oxylite_refinery", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_refinery", "polymer_press", "suit_maker", "suit_dock", "suit_checkpoint"],
+	"space": ["space_scanner", "bunker_tile", "bunker_door", "telescope", "planetarium", "geotuner", "molecular_forge", "radbolt_gen", "jetsuit_dock", "jetsuit_checkpoint", "rocket_steam_engine", "rocket_petroleum_engine", "rocket_hydrogen_engine", "rocket_fuel_tank", "rocket_oxidizer_tank", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"],
 }
 
 const WORLD_PRESETS := ["terra", "rime", "oceana", "badlands"]
@@ -118,6 +118,11 @@ func _seed_showcase_backwalls() -> void:
 		var ti: int = world.idx(tpx, 15)
 		if world.solid_el[ti].is_empty():
 			world.has_backwall[ti] = 2
+	# 본진 바닥에 기류 타일·카펫 타일·플라스틱 타일 쇼케이스 배치
+	world.building[world.idx(26, 17)] = "airflow_tile"
+	world.building[world.idx(25, 17)] = "carpet_tile"
+	world.building[world.idx(21, 17)] = "plastic_tile"
+	world._recompute_decor()
 
 func _install_ui_font() -> void:
 	if FileAccess.file_exists("res://assets/fonts/oni-ui.txt"):
@@ -761,7 +766,8 @@ func _refresh_space_panel() -> void:
 	var hl := Label.new()
 	var st_ko := "발사 준비 완료" if world.rocket_state == "READY" else ("발사 상승 중!" if world.rocket_state == "LAUNCHING" else ("우주 탐사 중 (%.0fs)" % world.rocket_mission_timer if world.rocket_state == "IN_SPACE" else "귀환 착륙 중!"))
 	var bonus_s := "화물2x" if world.get_rocket_cargo_bonus() > 1.5 else "기본1x"
-	var eng_ko := "석유엔진" if world.get_rocket_engine_id() == "rocket_petroleum_engine" else "증기엔진"
+	var eng_id_sp := world.get_rocket_engine_id()
+	var eng_ko := "수소엔진" if eng_id_sp == "rocket_hydrogen_engine" else ("석유엔진" if eng_id_sp == "rocket_petroleum_engine" else "증기엔진")
 	hl.text = "2D 우주 스타맵 · %s(%s·최대%dkm·연료%.0fkg) · %s · 뱅크%d" % [st_ko, eng_ko, world.get_rocket_max_range_km(), world.rocket_fuel_kg, bonus_s, world.data_banks]
 	hl.add_theme_color_override("font_color", Color(0.58, 0.88, 1.0))
 	hl.add_theme_font_size_override("font_size", 11)
@@ -880,12 +886,12 @@ func _run_logic_self_test() -> void:
 	var details_arr: Array = _last_self_test.get("details", [])
 	var p_cnt := int(_last_self_test.get("passed", 0))
 	var f_cnt := int(_last_self_test.get("failed", 0))
-	if bound_n == 12:
+	if bound_n == 14:
 		p_cnt += 1
-		details_arr.append("PASS [50/50] 런타임 GPU 셰이더 파이프라인 바인딩 12/12 (우주·배경벽·기체·액체·광택열·바이옴·가산입자·라이트·5탭블룸·오버레이·영역표시·3DLUT)")
+		details_arr.append("PASS [55/55] 런타임 GPU 셰이더 파이프라인 바인딩 14/14 (우주·배경벽·기체·액체·광택열·채굴파손·바이옴·가산입자·라이트·5탭블룸·오버레이·영역표시·배관펄스·3DLUT)")
 	else:
 		f_cnt += 1
-		details_arr.append("FAIL [50/50] 런타임 GPU 셰이더 바인딩 부족 (%d/12)" % bound_n)
+		details_arr.append("FAIL [55/55] 런타임 GPU 셰이더 바인딩 부족 (%d/14)" % bound_n)
 	var t_cnt := p_cnt + f_cnt
 	_last_self_test["passed"] = p_cnt
 	_last_self_test["failed"] = f_cnt
@@ -1394,9 +1400,9 @@ class OniStarmapCanvas extends Control:
 			draw_circle(Vector2(hx * sz.x, hy * sz.y), 1.4 if si % 5 == 0 else 0.9, Color(0.86, 0.94, 1.0, tw))
 
 		var font := ThemeDB.fallback_font
-		# 5개 동심원 궤도 거리 링 (10,000 ~ 50,000 km)
-		for ring_i in range(1, 6):
-			var rad := 32.0 + float(ring_i) * 32.0
+		# 6개 동심원 궤도 거리 링 (10,000 ~ 60,000 km)
+		for ring_i in range(1, 7):
+			var rad := 26.0 + float(ring_i) * 26.5
 			draw_arc(origin, rad, -PI + 0.12, -0.12, 48, Color(0.32, 0.56, 0.82, 0.32), 1.2)
 			if font != null:
 				draw_string(font, Vector2(origin.x + rad - 18.0, origin.y - 6.0), "%dk" % (ring_i * 10), HORIZONTAL_ALIGNMENT_LEFT, 36, 9, Color(0.54, 0.74, 0.94, 0.72))
@@ -1408,12 +1414,12 @@ class OniStarmapCanvas extends Control:
 		if font != null:
 			draw_string(font, Vector2(origin.x - 32.0, origin.y + 22.0), world.get_world_preset_label() + " (기지)", HORIZONTAL_ALIGNMENT_CENTER, 64, 10, Color(0.75, 0.96, 1.0, 0.95))
 
-		# 6개 행성/소행성 목적지 노드 + 선택된 Klei/RocketPath 점선 비행 궤적
+		# 7개 행성/소행성/성운 목적지 노드 + 선택된 Klei/RocketPath 점선 비행 궤적
 		_node_positions.clear()
 		var sel_idx := clampi(world.selected_mission_idx, 0, maxi(0, world.space_missions.size() - 1))
 		for mi in range(world.space_missions.size()):
 			var m: Dictionary = world.space_missions[mi]
-			var rad := 32.0 + float(int(m.get("ring", 1))) * 32.0
+			var rad := 26.0 + float(int(m.get("ring", 1))) * 26.5
 			var ang := float(m.get("ang", -1.5))
 			var np := origin + Vector2(cos(ang) * rad * 1.48, sin(ang) * rad)
 			np.x = clampf(np.x, 42.0, sz.x - 42.0)
@@ -1545,8 +1551,10 @@ func _refresh_hud() -> void:
 				extra = " (%s · 클릭 전환)" % String(info.get("door_state_ko", "자동(기밀)"))
 			elif b_id == "gas_filter" or b_id == "liquid_filter":
 				extra = " (분리: %s → 우측)" % OniElements.get_element_name(String(info.get("filter_target", "")))
-			elif b_id == "atmo_sensor" or b_id == "thermo_sensor":
+			elif b_id in ["atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor"]:
 				extra = " (%s)" % String(info.get("sensor_desc", ""))
+			elif b_id in ["algae_terrarium", "rust_deoxidizer", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ice_fan", "geotuner"]:
+				extra = " [가동]" if bool(info["machine_running"]) else " [대기]"
 			elif b_id == "travel_tube_entrance":
 				extra = " (충전 %.1f/40kJ)" % (float(info.get("tube_charge_j", 0.0)) / 1000.0)
 			elif b_id == "suit_dock" or b_id == "jetsuit_dock":
