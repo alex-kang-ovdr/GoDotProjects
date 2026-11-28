@@ -577,7 +577,7 @@ func activate_crystal_lockdown(crew_id: int) -> bool:
 	if not room_by_id.has(rid):
 		return false
 	room_by_id[rid].lockdown_timer = 12.0
-	c.lockdown_cooldown = 35.0
+	c.lockdown_cooldown = 50.0 # 12CrystalAlien (0x483cc0, 0x8791f8=0.0625 * 16Hz = 1.0/s -> 50.0s cooldown)
 	pending_popups.append({"ship": self, "pos_local": get_room_center_local(rid), "text": "CRYSTAL LOCKDOWN!", "color": Color("7ee8ff")})
 	pending_sfx.append("ionHit1")
 	return true

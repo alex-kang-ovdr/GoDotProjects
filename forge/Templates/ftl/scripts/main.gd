@@ -1318,8 +1318,11 @@ func _evaluate_run_achievements(won: bool = false) -> void:
 	var sec_num := sector_map.current_sector_index + 1
 	if sec_num >= 5 and db.achievements.has("ACH_SECTOR_5") and profile.unlock_achievement("ACH_SECTOR_5", difficulty):
 		newly_unlocked.append(str(db.achievements["ACH_SECTOR_5"].name))
-	if sec_num >= 8 and db.achievements.has("ACH_SECTOR_8") and profile.unlock_achievement("ACH_SECTOR_8", difficulty):
-		newly_unlocked.append(str(db.achievements["ACH_SECTOR_8"].name))
+	if sec_num >= 8:
+		if db.achievements.has("ACH_SECTOR_8") and profile.unlock_achievement("ACH_SECTOR_8", difficulty):
+			newly_unlocked.append(str(db.achievements["ACH_SECTOR_8"].name))
+		if profile.unlock_sector8_layout_c(player_ship.blueprint_id):
+			newly_unlocked.append("Layout C Ship Unlocked!")
 	if scrap_collected >= 1000 and db.achievements.has("ACH_SCRAP") and profile.unlock_achievement("ACH_SCRAP", difficulty):
 		newly_unlocked.append(str(db.achievements["ACH_SCRAP"].name))
 	if run_reached_one_hull and player_ship.hull >= player_ship.max_hull and db.achievements.has("ACH_TOUGH_SHIP") and profile.unlock_achievement("ACH_TOUGH_SHIP", difficulty):
@@ -1516,7 +1519,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not modal_kind.is_empty():
 			if modal_kind == "event" and kc >= KEY_1 and kc <= KEY_9:
 				var idx := int(kc - KEY_1)
-				var choices: Array = active_event.get("choices", [])
+				var choices: Array = active_event.get("visible_choices", active_event.get("choices", []))
 				if idx < choices.size():
 					_choose_event_option(choices[idx])
 			return
@@ -2401,7 +2404,12 @@ func _trigger_beacon_encounter(b: Dictionary) -> void:
 		})
 		return
 	if btype == "store":
-		current_store_inventory = _generate_store_inventory()
+		var saved_st: Dictionary = b.get("store_data", {})
+		if saved_st.is_empty():
+			current_store_inventory = _generate_store_inventory()
+			b["store_data"] = current_store_inventory
+		else:
+			current_store_inventory = saved_st
 		_show_event_modal({
 			"text": "You arrive at a friendly Federation trading post. Merchants hail your ship and offer supplies, weapons, and repairs.",
 			"choices": [
@@ -2521,42 +2529,82 @@ func _show_event_modal(ev: Dictionary) -> void:
 		choices = [{"text": "Continue", "event": {}}]
 		active_event["choices"] = choices
 
-	for i in range(choices.size()):
-		var ch: Dictionary = choices[i]
+	# Authentic FTL 1.6 Choice Filter (0x5e7f1f..0x5e810f): req + lvl..max_lvl + max_group deduplication + blue="false"
+	var filtered: Array = []
+	var group_best_idx: Dictionary = {}
+	for raw_ch in choices:
+		var ch: Dictionary = raw_ch
 		var req := str(ch.get("req", ""))
 		var req_lvl := int(ch.get("lvl", 1))
-		var blue := false
-		if not req.is_empty():
-			blue = _check_blue_requirement(req, req_lvl)
-			if not blue:
-				continue
-		var prefix := "[BLUE %s] " % req.to_upper() if blue else ""
-		var btn := _mk_btn("%d. %s%s" % [i + 1, prefix, str(ch.get("text", "Continue"))], func(): _choose_event_option(ch), blue)
+		var req_max := int(ch.get("max_lvl", 999))
+		if not req.is_empty() and not _check_blue_requirement(req, req_lvl, req_max):
+			continue
+		var mg := int(ch.get("max_group", -1))
+		if mg >= 0:
+			if group_best_idx.has(mg):
+				filtered[int(group_best_idx[mg])] = ch
+			else:
+				group_best_idx[mg] = filtered.size()
+				filtered.append(ch)
+		else:
+			filtered.append(ch)
+
+	if filtered.is_empty():
+		filtered = [{"text": "Continue", "event": {}}]
+	active_event["visible_choices"] = filtered
+
+	for i in range(filtered.size()):
+		var ch: Dictionary = filtered[i]
+		var req := str(ch.get("req", ""))
+		var is_blue := bool(ch.get("blue", not req.is_empty())) and not req.is_empty()
+		var prefix := "[BLUE %s] " % req.to_upper() if is_blue else ""
+		var btn := _mk_btn("%d. %s%s" % [i + 1, prefix, str(ch.get("text", "Continue"))], func(): _choose_event_option(ch), is_blue)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		modal_box.add_child(btn)
 
 
-func _check_blue_requirement(req: String, lvl: int) -> bool:
+func _check_blue_requirement(req: String, lvl: int, max_lvl: int = 999) -> bool:
 	if player_ship == null:
 		return false
-	if player_ship.systems.has(req) and int(player_ship.systems[req].level) >= lvl:
-		return true
-	if player_ship.has_augment(req):
-		return true
+	if req == "reactor":
+		return player_ship.reactor_max >= lvl and player_ship.reactor_max <= max_lvl
+	if req == "hull":
+		return player_ship.hull >= lvl and player_ship.hull <= max_lvl
+	if player_ship.systems.has(req):
+		var slvl := int(player_ship.systems[req].level)
+		return slvl >= lvl and slvl <= max_lvl
+	if FTLShip.SYSTEM_ORDER.has(req):
+		return lvl == 0 and max_lvl >= 0
+	if db.augments.has(req) or player_ship.has_augment(req):
+		var acnt := player_ship.count_augment(req)
+		if lvl == 0 and max_lvl == 0:
+			return acnt == 0
+		return acnt >= maxi(1, lvl) and acnt <= max_lvl
+	var c_cnt := 0
 	for c in player_ship.crew:
-		if bool(c.is_player) and str(c.species) == req:
+		if bool(c.is_player) and float(c.hp) > 0.0:
+			var csp := str(c.species)
+			if csp == req or (req == "anaerobic" and csp == "lanius") or (req == "lanius" and csp == "anaerobic"):
+				c_cnt += 1
+	if c_cnt > 0 or db.crew_species.has(req) or req in ["anaerobic", "lanius"]:
+		if lvl == 0 and max_lvl == 0:
+			return c_cnt == 0
+		if c_cnt >= maxi(1, lvl) and c_cnt <= max_lvl:
 			return true
 	# Weapon & Drone Blueprint or BlueprintList Blue Options (authentic FTL XML!)
 	var blist: Array = db.blueprint_lists.get(req, [])
+	var eq_cnt := 0
 	for w in player_ship.weapons:
 		var wid := str(w.id)
 		if wid == req or blist.has(wid):
-			return true
+			eq_cnt += 1
 	for d in player_ship.drones:
 		var did := str(d.id)
 		if did == req or blist.has(did):
-			return true
-	return false
+			eq_cnt += 1
+	if eq_cnt > 0:
+		return eq_cnt >= maxi(1, lvl) and eq_cnt <= max_lvl
+	return lvl == 0 and max_lvl == 0 and (db.weapons.has(req) or db.drones.has(req) or not blist.is_empty())
 
 
 func _choose_event_option(ch: Dictionary) -> void:
@@ -2683,21 +2731,25 @@ func _apply_event_outcome(nxt: Dictionary) -> void:
 			var sd: Dictionary = player_ship.systems[usys]
 			sd.level = mini(int(sd.max_level), int(sd.level) + uamt)
 			summary_lines.append("+%d %s" % [uamt, usys.capitalize()])
+	var cur_sec_id := sector_map.current_sector_id if sector_map != null else ""
 	var wpn := str(nxt.get("weapon", ""))
 	if not wpn.is_empty():
-		var wid := wpn if db.weapons.has(wpn) else (db.pick_store_weapons(1)[0] if not db.pick_store_weapons(1).is_empty() else "")
+		var wpick := db.pick_store_weapons(1, cur_sec_id)
+		var wid := wpn if db.weapons.has(wpn) else (wpick[0] if not wpick.is_empty() else "")
 		if not wid.is_empty() and player_ship.add_weapon(wid):
 			summary_lines.append("+Weapon: %s" % str(db.weapons[wid].title))
 			_rebuild_hud_controls()
 	var drn := str(nxt.get("drone", ""))
 	if not drn.is_empty():
-		var did := drn if db.drones.has(drn) else (db.pick_store_drones(1)[0] if not db.pick_store_drones(1).is_empty() else "")
+		var dpick := db.pick_store_drones(1, cur_sec_id)
+		var did := drn if db.drones.has(drn) else (dpick[0] if not dpick.is_empty() else "")
 		if not did.is_empty() and player_ship.add_drone(did):
 			summary_lines.append("+Drone: %s" % str(db.drones[did].title))
 			_rebuild_hud_controls()
 	var aug_id := str(nxt.get("augment", ""))
 	if not aug_id.is_empty():
-		var aid := aug_id if db.augments.has(aug_id) else (db.pick_store_augments(1)[0] if not db.pick_store_augments(1).is_empty() else "")
+		var apick := db.pick_store_augments(1, cur_sec_id)
+		var aid := aug_id if db.augments.has(aug_id) else (apick[0] if not apick.is_empty() else "")
 		if not aid.is_empty():
 			if player_ship.can_add_augment(aid):
 				player_ship.augments.append(aid)
@@ -2770,6 +2822,9 @@ func _apply_event_outcome(nxt: Dictionary) -> void:
 
 	if bool(nxt.get("store", false)):
 		current_store_inventory = _generate_store_inventory()
+		if sector_map != null and sector_map.current_beacon_id >= 0 and sector_map.current_beacon_id < sector_map.beacons.size():
+			sector_map.beacons[sector_map.current_beacon_id]["type"] = "store"
+			sector_map.beacons[sector_map.current_beacon_id]["store_data"] = current_store_inventory
 		_open_store()
 		return
 	if bool(nxt.get("hostile", false)):
@@ -2909,21 +2964,29 @@ func _open_upgrades() -> void:
 
 
 func _generate_store_inventory() -> Dictionary:
+	var sec_id := sector_map.current_sector_id if sector_map != null else ""
+	var bundled_pool := ["DEFENSE_1", "REPAIR", "COMBAT_1"]
 	return {
-		"weapons": db.pick_store_weapons(3),
-		"drones": db.pick_store_drones(2),
-		"crew": ["human", "engi", "mantis", "rock", "energy", "slug"][randi() % 6],
-		"augments": db.pick_store_augments(2),
+		"sector_id": sec_id,
+		"fuel_stock": randi_range(3, 7),
+		"missile_stock": randi_range(2, 7),
+		"drone_stock": randi_range(2, 4),
+		"weapons": db.pick_store_weapons(3, sec_id),
+		"drones": db.pick_store_drones(3, sec_id),
+		"crew_list": db.pick_store_crew(3, sec_id),
+		"augments": db.pick_store_augments(3, sec_id),
+		"bundled_drone": str(bundled_pool[randi() % bundled_pool.size()]),
 	}
 
 
 func _open_store() -> void:
 	if current_store_inventory.is_empty():
 		current_store_inventory = _generate_store_inventory()
-	_open_modal("store", 760, 510)
+	_open_modal("store", 780, 540)
 	var head := HBoxContainer.new()
 	modal_box.add_child(head)
-	var tl := _mk_label("FEDERATION STORE  (Scrap: %d · Hull: %d/%d)" % [player_ship.scrap, player_ship.hull, player_ship.max_hull], 18, Color("7eff8b"))
+	var sec_label := sector_map.current_sector_name if sector_map != null and not sector_map.current_sector_name.is_empty() else "Federation"
+	var tl := _mk_label("STORE · %s  (Scrap: %d · Hull: %d/%d)" % [sec_label, player_ship.scrap, player_ship.hull, player_ship.max_hull], 18, Color("7eff8b"))
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(tl)
 	head.add_child(_mk_btn("닫기 (ESC)", _close_modal))
@@ -2931,18 +2994,42 @@ func _open_store() -> void:
 	var sup := HBoxContainer.new()
 	sup.add_theme_constant_override("separation", 8)
 	modal_box.add_child(sup)
-	sup.add_child(_mk_btn("+1 Fuel (3 Scrap)", func():
-		if player_ship.scrap >= 3:
-			player_ship.scrap -= 3; player_ship.fuel += 1; audio.play_sfx("upgradeSystem"); _open_store()
-	))
-	sup.add_child(_mk_btn("+1 Missile (6 Scrap)", func():
-		if player_ship.scrap >= 6:
-			player_ship.scrap -= 6; player_ship.missiles += 1; audio.play_sfx("upgradeSystem"); _open_store()
-	))
-	sup.add_child(_mk_btn("+1 Drone Part (8 Scrap)", func():
-		if player_ship.scrap >= 8:
-			player_ship.scrap -= 8; player_ship.drone_parts += 1; audio.play_sfx("upgradeSystem"); _open_store()
-	))
+	var f_stock := int(current_store_inventory.get("fuel_stock", 5))
+	var f_btn := _mk_btn("+1 Fuel (3 Scrap) [%d left]" % f_stock, func():
+		if player_ship.scrap >= 3 and int(current_store_inventory.get("fuel_stock", 0)) > 0:
+			player_ship.scrap -= 3
+			player_ship.fuel += 1
+			current_store_inventory["fuel_stock"] = int(current_store_inventory.get("fuel_stock", 1)) - 1
+			audio.play_sfx("upgradeSystem")
+			_open_store()
+	, f_stock > 0 and player_ship.scrap >= 3)
+	f_btn.disabled = (f_stock <= 0 or player_ship.scrap < 3)
+	sup.add_child(f_btn)
+
+	var m_stock := int(current_store_inventory.get("missile_stock", 4))
+	var m_btn := _mk_btn("+1 Missile (6 Scrap) [%d left]" % m_stock, func():
+		if player_ship.scrap >= 6 and int(current_store_inventory.get("missile_stock", 0)) > 0:
+			player_ship.scrap -= 6
+			player_ship.missiles += 1
+			current_store_inventory["missile_stock"] = int(current_store_inventory.get("missile_stock", 1)) - 1
+			audio.play_sfx("upgradeSystem")
+			_open_store()
+	, m_stock > 0 and player_ship.scrap >= 6)
+	m_btn.disabled = (m_stock <= 0 or player_ship.scrap < 6)
+	sup.add_child(m_btn)
+
+	var d_stock := int(current_store_inventory.get("drone_stock", 3))
+	var d_btn := _mk_btn("+1 Drone Part (8 Scrap) [%d left]" % d_stock, func():
+		if player_ship.scrap >= 8 and int(current_store_inventory.get("drone_stock", 0)) > 0:
+			player_ship.scrap -= 8
+			player_ship.drone_parts += 1
+			current_store_inventory["drone_stock"] = int(current_store_inventory.get("drone_stock", 1)) - 1
+			audio.play_sfx("upgradeSystem")
+			_open_store()
+	, d_stock > 0 and player_ship.scrap >= 8)
+	d_btn.disabled = (d_stock <= 0 or player_ship.scrap < 8)
+	sup.add_child(d_btn)
+
 	var rep_cost := int(REPAIR_COST_BY_SECTOR[clampi(sector_map.current_sector_index, 0, REPAIR_COST_BY_SECTOR.size() - 1)])
 	sup.add_child(_mk_btn("Repair +1 Hull (%d Scrap)" % rep_cost, func():
 		if player_ship.scrap >= rep_cost and player_ship.hull < player_ship.max_hull:
@@ -2960,7 +3047,7 @@ func _open_store() -> void:
 				_open_store()
 		, player_ship.scrap >= rep_cost))
 
-	modal_box.add_child(_mk_label("WEAPONS & DRONES", 14, Color("ffd54f")))
+	modal_box.add_child(_mk_label("WEAPONS & DRONES (섹터 희귀도 반영)", 14, Color("ffd54f")))
 	for wid in current_store_inventory.get("weapons", []):
 		var w: Dictionary = db.weapons.get(str(wid), {})
 		var cost := int(w.get("cost", 50))
@@ -2984,20 +3071,35 @@ func _open_store() -> void:
 				_open_store()
 		, player_ship.scrap >= dcost))
 
-	modal_box.add_child(_mk_label("CREW & AUGMENTS", 14, Color("93b9d8")))
-	var crew_sp := str(current_store_inventory.get("crew", ""))
-	if not crew_sp.is_empty():
+	modal_box.add_child(_mk_label("CREW & AUGMENTS (섹터 종족 풀 반영)", 14, Color("93b9d8")))
+	var crew_offers: Array = current_store_inventory.get("crew_list", [])
+	if crew_offers.is_empty() and not str(current_store_inventory.get("crew", "")).is_empty():
+		crew_offers = [str(current_store_inventory.get("crew", ""))]
+		current_store_inventory["crew_list"] = crew_offers
+	for ci_idx in range(crew_offers.size()):
+		var slot_idx := ci_idx
+		var crew_sp := str(crew_offers[ci_idx])
+		if crew_sp.is_empty():
+			continue
 		var cbp: Dictionary = db.crew_species.get(crew_sp, {})
 		var ccost := int(cbp.get("cost", 45))
-		modal_box.add_child(_mk_btn("Hire %s Crew (%d Scrap)" % [str(cbp.get("title", crew_sp)), ccost], func():
+		var can_hire := player_ship.scrap >= ccost and _get_friendly_crew().size() < 8
+		var cbtn := _mk_btn("Hire %s Crew (%d Scrap)" % [str(cbp.get("title", crew_sp.capitalize())), ccost], func():
 			if player_ship.scrap >= ccost and _get_friendly_crew().size() < 8:
 				player_ship.scrap -= ccost
 				player_ship.add_crew(crew_sp, player_ship.rooms[0].id, true)
-				current_store_inventory.crew = ""
+				var clist: Array = current_store_inventory.get("crew_list", [])
+				if slot_idx < clist.size():
+					clist.remove_at(slot_idx)
+				current_store_inventory["crew"] = ""
+				if profile != null and not test_mode:
+					profile.stats["total_crew_hired"] = int(profile.stats.get("total_crew_hired", 0)) + 1
 				audio.play_sfx("upgradeSystem")
 				_rebuild_hud_controls()
 				_open_store()
-		, player_ship.scrap >= ccost))
+		, can_hire)
+		cbtn.disabled = not can_hire
+		modal_box.add_child(cbtn)
 
 	for aid in current_store_inventory.get("augments", []):
 		var a: Dictionary = db.augments.get(str(aid), {})
@@ -3015,22 +3117,27 @@ func _open_store() -> void:
 		abtn.disabled = not (player_ship.scrap >= acost and can_equip_aug)
 		modal_box.add_child(abtn)
 
-	# Installable Systems (Teleporter, Hacking, Mind Control, Cloaking, Battery, Drones, Clonebay)
+	# Authentic SystemStoreBox (0x519080..0x519218): Drone Control includes free DEFENSE_1/REPAIR/COMBAT_1 at 60 + int(cost/2)!
+	var bundled_did := str(current_store_inventory.get("bundled_drone", "DEFENSE_1"))
+	var bundled_bp: Dictionary = db.drones.get(bundled_did, {})
+	var bundled_cost := 60 + int(int(bundled_bp.get("cost", 50)) / 2)
+	var bundled_title := str(bundled_bp.get("short", bundled_bp.get("title", bundled_did)))
 	var sys_catalog := [
 		{"id": "teleporter", "name": "Crew Teleporter (텔레포터 보딩)", "cost": 90},
 		{"id": "hacking", "name": "Hacking System (해킹 +2 드론부품)", "cost": 80},
 		{"id": "mind", "name": "Mind Control (마인드 컨트롤)", "cost": 75},
 		{"id": "cloaking", "name": "Cloaking (은폐 장치)", "cost": 150},
 		{"id": "battery", "name": "Backup Battery (예비 배터리 +2/+4 전력)", "cost": 35},
-		{"id": "drones", "name": "Drone Control (드론 관제 +2 드론부품)", "cost": 85},
+		{"id": "drones", "name": "Drone Control + Free %s" % bundled_title, "cost": bundled_cost, "bundled_drone": bundled_did},
 		{"id": "clonebay", "name": "Clone Bay (클론베이 · 의료실 대체)", "cost": 50},
+		{"id": "medbay", "name": "Medbay (의료실 · 클론베이 대체)", "cost": 50},
 	]
 	var avail_sys: Array = []
 	for item in sys_catalog:
 		if not player_ship.systems.has(str(item.id)):
 			avail_sys.append(item)
 	if not avail_sys.is_empty():
-		modal_box.add_child(_mk_label("INSTALLABLE SYSTEMS (시스템 증설)", 14, Color("7eff8b")))
+		modal_box.add_child(_mk_label("INSTALLABLE SYSTEMS (시스템 증설 · 드론 번들 & 의료 교체)", 14, Color("7eff8b")))
 		var sgrid := GridContainer.new()
 		sgrid.columns = 2
 		sgrid.add_theme_constant_override("h_separation", 8)
@@ -3039,11 +3146,14 @@ func _open_store() -> void:
 		for item in avail_sys:
 			var sid := str(item.id)
 			var scost := int(item.cost)
+			var b_did := str(item.get("bundled_drone", ""))
 			var sbtn := _mk_btn("%s (%d Scrap)" % [str(item.name), scost], func():
 				if player_ship.scrap >= scost and player_ship.install_system(sid):
 					player_ship.scrap -= scost
 					if sid == "hacking" or sid == "drones":
 						player_ship.drone_parts += 2
+					if sid == "drones" and not b_did.is_empty():
+						player_ship.add_drone(b_did)
 					audio.play_sfx("upgradeSystem")
 					_rebuild_hud_controls()
 					_open_store()

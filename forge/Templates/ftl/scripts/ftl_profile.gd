@@ -262,6 +262,38 @@ func unlock_achievement(ach_id: String, diff: int) -> bool:
 	return true
 
 
+func unlock_sector8_layout_c(ship_id: String) -> bool:
+	# Authentic FTL AE progression: reaching Sector 8 in Layout B unlocks Layout C!
+	var sp := split_ship_layout(ship_id)
+	if str(sp.layout) != "B":
+		return false
+	var base := str(sp.base)
+	if not class_unlocks.has(base):
+		class_unlocks[base] = {"A": true, "B": true, "C": false}
+	if bool(class_unlocks[base].get("C", false)):
+		return false
+	class_unlocks[base]["C"] = true
+	_save_unlock_overlay(base, "C")
+	return true
+
+
+func _check_lanius_unlock() -> void:
+	# Authentic FTL AE progression: unlocking 4+ cruisers besides Kestrel unlocks Lanius A!
+	var unlocked_others := 0
+	for cid in UNLOCK_CLASS_ORDER:
+		var bid := str(cid)
+		if bid == "PLAYER_SHIP_HARD" or bid == "PLAYER_SHIP_ANAEROBIC":
+			continue
+		if bool(class_unlocks.get(bid, {}).get("A", false)):
+			unlocked_others += 1
+	if unlocked_others >= 4:
+		if not class_unlocks.has("PLAYER_SHIP_ANAEROBIC"):
+			class_unlocks["PLAYER_SHIP_ANAEROBIC"] = {"A": false, "B": false, "C": false}
+		if not bool(class_unlocks["PLAYER_SHIP_ANAEROBIC"].get("A", false)):
+			class_unlocks["PLAYER_SHIP_ANAEROBIC"]["A"] = true
+			_save_unlock_overlay("PLAYER_SHIP_ANAEROBIC", "A")
+
+
 func record_godot_run(ship_id: String, ship_name: String, score: int, sector_reached: int, won: bool, diff: int, ships_defeated: int, beacons_jumped: int, scrap_total: int) -> void:
 	stats.total_games = int(stats.get("total_games", 0)) + 1
 	stats.total_ships_defeated = int(stats.get("total_ships_defeated", 0)) + ships_defeated
@@ -273,6 +305,8 @@ func record_godot_run(ship_id: String, ship_name: String, score: int, sector_rea
 		stats.most_beacons = beacons_jumped
 	if scrap_total > int(stats.get("most_scrap", 0)):
 		stats.most_scrap = scrap_total
+	if sector_reached >= 8:
+		unlock_sector8_layout_c(ship_id)
 	if won:
 		stats.total_victories = int(stats.get("total_victories", 0)) + 1
 		var sp := split_ship_layout(ship_id)
@@ -280,6 +314,16 @@ func record_godot_run(ship_id: String, ship_name: String, score: int, sector_rea
 			victories[sp.base] = {"best_diff": diff, "A": -1, "B": -1, "C": -1}
 		victories[sp.base][sp.layout] = maxi(int(victories[sp.base].get(sp.layout, -1)), diff)
 		victories[sp.base].best_diff = maxi(int(victories[sp.base].get("best_diff", -1)), diff)
+		# Winning in Layout A unlocks the next Cruiser Class Layout A in sequence (0..7: Kestrel -> ... -> Stealth)
+		var chain_idx := UNLOCK_CLASS_ORDER.find(str(sp.base))
+		if str(sp.layout) == "A" and chain_idx >= 0 and chain_idx < 7:
+			var next_base := str(UNLOCK_CLASS_ORDER[chain_idx + 1])
+			if not class_unlocks.has(next_base):
+				class_unlocks[next_base] = {"A": false, "B": false, "C": false}
+			if not bool(class_unlocks[next_base].get("A", false)):
+				class_unlocks[next_base]["A"] = true
+				_save_unlock_overlay(next_base, "A")
+		_check_lanius_unlock()
 	var entry := {
 		"ship_name": ship_name, "ship_id": ship_id, "score": score,
 		"sector": sector_reached, "victory": won, "diff": diff, "ae": true,
@@ -299,6 +343,17 @@ func _apply_local_overlay() -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(OVERLAY_PATH))
 	if not (parsed is Dictionary):
 		return
+	var unl_ov = parsed.get("class_unlocks", {})
+	if unl_ov is Dictionary:
+		for ub in unl_ov.keys():
+			var b_str := str(ub)
+			if not class_unlocks.has(b_str):
+				class_unlocks[b_str] = {"A": false, "B": false, "C": false}
+			var udict = unl_ov[ub]
+			if udict is Dictionary:
+				for lk in ["A", "B", "C"]:
+					if bool(udict.get(lk, false)):
+						class_unlocks[b_str][lk] = true
 	var ach_ov = parsed.get("achievements", {})
 	if ach_ov is Dictionary:
 		for ak in ach_ov.keys():
@@ -321,6 +376,24 @@ func _apply_local_overlay() -> void:
 				if not victories.has(sp.base):
 					victories[sp.base] = {"best_diff": int(run.get("diff", 0)), "A": -1, "B": -1, "C": -1}
 				victories[sp.base][sp.layout] = maxi(int(victories[sp.base].get(sp.layout, -1)), int(run.get("diff", 0)))
+
+
+func _save_unlock_overlay(base_id: String, layout_key: String) -> void:
+	var data := {"runs": [], "achievements": {}, "class_unlocks": {}}
+	if FileAccess.file_exists(OVERLAY_PATH):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(OVERLAY_PATH))
+		if parsed is Dictionary:
+			data = parsed
+			if not (data.get("runs") is Array): data["runs"] = []
+			if not (data.get("achievements") is Dictionary): data["achievements"] = {}
+			if not (data.get("class_unlocks") is Dictionary): data["class_unlocks"] = {}
+	if not (data.class_unlocks.get(base_id) is Dictionary):
+		data.class_unlocks[base_id] = {}
+	data.class_unlocks[base_id][layout_key] = true
+	var f := FileAccess.open(OVERLAY_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(data, "\t"))
+		f.close()
 
 
 func _save_achievement_overlay(ach_id: String, diff: int) -> void:

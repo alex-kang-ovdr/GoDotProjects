@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceBinary": "FTLGame_orig.exe",
-  "extractedAt": "2026-11-28T09:04:46.701468+00:00",
+  "extractedAt": "2026-11-28T11:00:17.226927+00:00",
   "simulationTickHz": 16,
   "simulationTickDt": 0.0625,
   "vtables": {
@@ -1470,5 +1470,62 @@
     "chargePerSec": 1.0,
     "cooldownSec": 50.0,
     "lockdownDurationSec": 12.0
+  },
+  "storeSystemBundle": {
+    "storeVtableVa": "0x90c948",
+    "createStoreVa": "0x4c0e30",
+    "droneBundleProofVa": "0x519080..0x519218 (0x87ca5a/0x87ca64/0x87ca6b)",
+    "droneControlBaseCost": 60,
+    "droneControlBundledPool": [
+      "DEFENSE_1",
+      "REPAIR",
+      "COMBAT_1"
+    ],
+    "droneControlCostFormula": "60 + int(bundled_drone_cost / 2)",
+    "medicalSwapCost": 50,
+    "fuelStockRange": [
+      3,
+      7
+    ],
+    "missilesStockRange": [
+      2,
+      7
+    ],
+    "dronePartsStockRange": [
+      2,
+      4
+    ]
+  },
+  "raritySystem": {
+    "proofVa": "0x5e9015 (0x882a25=rarity, 0x882a1a=rarityList)",
+    "weightFormula": "0.0 if effective_rarity <= 0 else 1.0 / effective_rarity",
+    "sectorRarityOverrideArchive": "data/sector_data.xml",
+    "crystalHomeOverridesCount": 43
+  },
+  "choiceRequirements": {
+    "proofVa": "0x5e7f1f..0x5e810f (0x882956..0x88296e)",
+    "attributes": [
+      "req",
+      "lvl",
+      "max_lvl",
+      "max_group",
+      "blue",
+      "hidden"
+    ],
+    "maxGroupKeepsHighestMatchingChoice": true
+  },
+  "cruiserProgression": {
+    "chainOrder": [
+      "PLAYER_SHIP_HARD",
+      "PLAYER_SHIP_CIRCLE",
+      "PLAYER_SHIP_FED",
+      "PLAYER_SHIP_ENERGY",
+      "PLAYER_SHIP_MANTIS",
+      "PLAYER_SHIP_JELLY",
+      "PLAYER_SHIP_ROCK",
+      "PLAYER_SHIP_STEALTH"
+    ],
+    "laniusUnlockCruiserThreshold": 4,
+    "sector8LayoutBUnlocksLayoutC": true
   }
 }

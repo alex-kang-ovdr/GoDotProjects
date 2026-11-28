@@ -624,6 +624,13 @@ func _parse_sectors_xml(xml_text: String) -> void:
 					"min": int(ev.attrs.get("min", "0")),
 					"max": int(ev.attrs.get("max", "1")),
 				})
+			var rarity_map: Dictionary = {}
+			var rl_node := _child(n, "rarityList")
+			if not rl_node.is_empty():
+				for bp_n in _children(rl_node, "blueprint"):
+					var bname := str(bp_n.attrs.get("name", ""))
+					if not bname.is_empty():
+						rarity_map[bname] = int(bp_n.attrs.get("rarity", "0"))
 			sectors[sid] = {
 				"id": sid,
 				"minSector": int(n.attrs.get("minSector", "0")),
@@ -631,6 +638,7 @@ func _parse_sectors_xml(xml_text: String) -> void:
 				"names": names_arr,
 				"tracks": tracks_arr,
 				"events": ev_arr,
+				"rarity_list": rarity_map,
 				"startEvent": resolve_text(_child(n, "startEvent"), "START_BEACON"),
 			}
 
@@ -796,10 +804,15 @@ func _convert_event_node(n: Dictionary) -> Dictionary:
 
 	for ch in _children(n, "choice"):
 		var sub_ev := _child(ch, "event")
+		var ch_req := str(ch.attrs.get("req", ""))
 		ev.choices.append({
 			"text": resolve_text(_child(ch, "text"), "Continue..."),
-			"req": str(ch.attrs.get("req", "")),
+			"req": ch_req,
 			"lvl": int(ch.attrs.get("lvl", "1")),
+			"max_lvl": int(ch.attrs.get("max_lvl", "999")),
+			"max_group": int(ch.attrs.get("max_group", "-1")),
+			"blue": (not ch_req.is_empty()) and (str(ch.attrs.get("blue", "true")) != "false"),
+			"hidden": str(ch.attrs.get("hidden", "false")) == "true",
 			"event": _convert_event_node(sub_ev) if not sub_ev.is_empty() else {},
 		})
 	return ev
@@ -1092,42 +1105,119 @@ func pick_enemy_ship_id(sector_idx: int, sector_id: String = "") -> String:
 	return valid[randi() % valid.size()]
 
 
-func pick_store_weapons(count: int = 3) -> Array[String]:
-	var pool: Array[String] = []
+func get_effective_rarity(item_id: String, base_rarity: int, sector_id: String = "") -> int:
+	# Authentic FTL 1.6 BlueprintManager rarity + sector_data.xml <rarityList> override (0x5e9015 / 0x882a1a)
+	if not sector_id.is_empty() and sectors.has(sector_id):
+		var rmap: Dictionary = sectors[sector_id].get("rarity_list", {})
+		if rmap.has(item_id):
+			return int(rmap[item_id])
+	return base_rarity
+
+
+static func _weighted_pick_unique(candidates: Array, weights: Array[float], count: int) -> Array[String]:
+	var rem_ids: Array[String] = []
+	var rem_w: Array[float] = []
+	for i in range(candidates.size()):
+		if weights[i] > 0.0:
+			rem_ids.append(str(candidates[i]))
+			rem_w.append(weights[i])
+	var out: Array[String] = []
+	var want := mini(count, rem_ids.size())
+	for _k in range(want):
+		var total_w := 0.0
+		for w in rem_w:
+			total_w += w
+		if total_w <= 0.0:
+			break
+		var roll := randf() * total_w
+		var chosen := rem_ids.size() - 1
+		var acc := 0.0
+		for j in range(rem_ids.size()):
+			acc += rem_w[j]
+			if roll <= acc:
+				chosen = j
+				break
+		out.append(rem_ids[chosen])
+		rem_ids.remove_at(chosen)
+		rem_w.remove_at(chosen)
+	return out
+
+
+func pick_store_weapons(count: int = 3, sector_id: String = "") -> Array[String]:
+	var ids: Array[String] = []
+	var ws: Array[float] = []
 	for wid in weapons.keys():
 		var w: Dictionary = weapons[wid]
-		if int(w.get("rarity", 0)) > 0 and int(w.get("cost", 0)) >= 20 and not str(wid).begins_with("ARTILLERY_"):
-			pool.append(str(wid))
-	pool.shuffle()
-	var out: Array[String] = []
-	for i in range(mini(count, pool.size())):
-		out.append(pool[i])
-	return out
+		var sid_s := str(wid)
+		if sid_s.begins_with("ARTILLERY_") or int(w.get("cost", 0)) < 15:
+			continue
+		var eff_r := get_effective_rarity(sid_s, int(w.get("rarity", 0)), sector_id)
+		if eff_r >= 1:
+			ids.append(sid_s)
+			ws.append(1.0 / float(eff_r))
+	return _weighted_pick_unique(ids, ws, count)
 
 
-func pick_store_drones(count: int = 2) -> Array[String]:
-	var pool: Array[String] = []
+func pick_store_drones(count: int = 2, sector_id: String = "") -> Array[String]:
+	var ids: Array[String] = []
+	var ws: Array[float] = []
 	for did in drones.keys():
 		var d: Dictionary = drones[did]
-		if int(d.get("rarity", 0)) > 0 and int(d.get("cost", 0)) >= 20:
-			pool.append(str(did))
-	pool.shuffle()
-	var out: Array[String] = []
-	for i in range(mini(count, pool.size())):
-		out.append(pool[i])
-	return out
+		var did_s := str(did)
+		if int(d.get("cost", 0)) < 15:
+			continue
+		var eff_r := get_effective_rarity(did_s, int(d.get("rarity", 0)), sector_id)
+		if eff_r >= 1:
+			ids.append(did_s)
+			ws.append(1.0 / float(eff_r))
+	return _weighted_pick_unique(ids, ws, count)
 
 
-func pick_store_augments(count: int = 2) -> Array[String]:
-	var pool: Array[String] = []
+func pick_store_augments(count: int = 2, sector_id: String = "") -> Array[String]:
+	var ids: Array[String] = []
+	var ws: Array[float] = []
 	for aid in augments.keys():
 		var a: Dictionary = augments[aid]
-		if int(a.get("rarity", 0)) > 0 and int(a.get("cost", 0)) >= 20:
-			pool.append(str(aid))
-	pool.shuffle()
+		var aid_s := str(aid)
+		if int(a.get("cost", 0)) < 15:
+			continue
+		var eff_r := get_effective_rarity(aid_s, int(a.get("rarity", 0)), sector_id)
+		if eff_r >= 1:
+			ids.append(aid_s)
+			ws.append(1.0 / float(eff_r))
+	return _weighted_pick_unique(ids, ws, count)
+
+
+func pick_store_crew(count: int = 3, sector_id: String = "") -> Array[String]:
+	var ids: Array[String] = []
+	var ws: Array[float] = []
+	for sp in ["human", "engi", "mantis", "rock", "energy", "slug", "anaerobic", "crystal"]:
+		if not crew_species.has(sp):
+			continue
+		var base_r := int(crew_species[sp].get("rarity", 0))
+		if sp == "crystal" and sector_id != "CRYSTAL_HOME":
+			base_r = 0
+		var eff_r := get_effective_rarity(sp, base_r, sector_id)
+		if eff_r >= 1:
+			ids.append(sp)
+			ws.append(1.0 / float(eff_r))
+	if ids.is_empty():
+		ids = ["human"]
+		ws = [1.0]
 	var out: Array[String] = []
-	for i in range(mini(count, pool.size())):
-		out.append(pool[i])
+	var total_w := 0.0
+	for w in ws:
+		total_w += w
+	for _i in range(maxi(1, count)):
+		var roll := randf() * total_w
+		var acc := 0.0
+		var pick := ids[0]
+		for j in range(ids.size()):
+			acc += ws[j]
+			if roll <= acc:
+				pick = ids[j]
+				break
+		out.append(pick)
 	return out
 
 

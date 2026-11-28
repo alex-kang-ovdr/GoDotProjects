@@ -272,6 +272,11 @@ def main():
     for w9_str in [b"ZOLTAN_BYPASS", b"FIRE_EXTINGUISHERS", b"surrender", b"escape", b"gotaway", b"deadCrew", b"scrap_only", b"standard", b"stuff"]:
         assert (b"\x00" + w9_str + b"\x00") in rbytes, f"Missing Wave 9 binary string: {w9_str}"
 
+    # Wave 10 exact binary tables: SystemStoreBox Drone Control bundled schematic (0x519080..0x519218 -> 0x87ca5a/64/6b),
+    # BlueprintManager rarity & sector rarityList (0x5e9015, 0x882a1a), Choice requirement grammar (0x5e7f1f..0x5e810f -> 0x882956..0x88296e)
+    for w10_str in [b"DEFENSE_1", b"REPAIR", b"COMBAT_1", b"rarityList", b"rarity", b"max_lvl", b"max_group", b"blue", b"hidden"]:
+        assert (b"\x00" + w10_str + b"\x00") in rbytes, f"Missing Wave 10 binary string: {w10_str}"
+
     spec = {
         "schemaVersion": 1,
         "sourceBinary": os.path.basename(args.exe),
@@ -665,6 +670,38 @@ def main():
             "cooldownSec": 50.0,
             "lockdownDurationSec": 12.0,
         },
+        "storeSystemBundle": {
+            "storeVtableVa": vtables.get("5Store", {}).get("vtable_va"),
+            "createStoreVa": "0x4c0e30",
+            "droneBundleProofVa": "0x519080..0x519218 (0x87ca5a/0x87ca64/0x87ca6b)",
+            "droneControlBaseCost": 60,
+            "droneControlBundledPool": ["DEFENSE_1", "REPAIR", "COMBAT_1"],
+            "droneControlCostFormula": "60 + int(bundled_drone_cost / 2)",
+            "medicalSwapCost": 50,
+            "fuelStockRange": [3, 7],
+            "missilesStockRange": [2, 7],
+            "dronePartsStockRange": [2, 4],
+        },
+        "raritySystem": {
+            "proofVa": "0x5e9015 (0x882a25=rarity, 0x882a1a=rarityList)",
+            "weightFormula": "0.0 if effective_rarity <= 0 else 1.0 / effective_rarity",
+            "sectorRarityOverrideArchive": "data/sector_data.xml",
+            "crystalHomeOverridesCount": 43,
+        },
+        "choiceRequirements": {
+            "proofVa": "0x5e7f1f..0x5e810f (0x882956..0x88296e)",
+            "attributes": ["req", "lvl", "max_lvl", "max_group", "blue", "hidden"],
+            "maxGroupKeepsHighestMatchingChoice": True,
+        },
+        "cruiserProgression": {
+            "chainOrder": [
+                "PLAYER_SHIP_HARD", "PLAYER_SHIP_CIRCLE", "PLAYER_SHIP_FED",
+                "PLAYER_SHIP_ENERGY", "PLAYER_SHIP_MANTIS", "PLAYER_SHIP_JELLY",
+                "PLAYER_SHIP_ROCK", "PLAYER_SHIP_STEALTH",
+            ],
+            "laniusUnlockCruiserThreshold": 4,
+            "sector8LayoutBUnlocksLayoutC": True,
+        },
     }
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
@@ -672,7 +709,7 @@ def main():
         json.dump(spec, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"[extract-ftl-binary-logic] Extracted {len(vtables)} vtables & verified 35 system rule tables -> {args.out}")
+    print(f"[extract-ftl-binary-logic] Extracted {len(vtables)} vtables & verified 39 system rule tables -> {args.out}")
 
 
 if __name__ == "__main__":

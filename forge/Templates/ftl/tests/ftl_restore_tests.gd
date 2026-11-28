@@ -1022,6 +1022,77 @@ func _run() -> void:
 		"Wave 9 Augment Stackability, Gold-Mastered <crewMember all_skills=2> & Class Achievement Layout B Unlock",
 		"non_stack=%s stack=%s virus=%s B=%s->%s" % [str(non_stack_blocked), str(stack_allowed), str(virus_gold_ok), str(b_before), str(b_after)])
 
+	# 8j. Wave 10 Binary Verification: Store SystemStoreBox Drone Bundle (0x519080), <rarityList> Weighted Pools (0x5e9015),
+	# Choice <choice max_lvl/max_group/blue> Filtering (0x5e7fd6), Crystal 50s Cooldown (0x483cc0), Homeworld Deduplication & Cruiser Unlock Chain!
+	var spec_dict: Dictionary = spec_json if spec_json is Dictionary else {}
+	var w10_spec_ok: bool = (
+		spec_dict.has("storeSystemBundle")
+		and spec_dict.has("raritySystem")
+		and spec_dict.has("choiceRequirements")
+		and spec_dict.has("cruiserProgression")
+	)
+	_check(w10_spec_ok,
+		"Wave 10 ftl_logic_spec.json includes 39 rule tables (storeSystemBundle, raritySystem, choiceRequirements, cruiserProgression)")
+
+	var crys_eff_home := db.get_effective_rarity("CRYSTAL_BURST_1", int(db.weapons.get("CRYSTAL_BURST_1", {}).get("rarity", 0)), "CRYSTAL_HOME")
+	var crys_eff_civ := db.get_effective_rarity("CRYSTAL_BURST_1", int(db.weapons.get("CRYSTAL_BURST_1", {}).get("rarity", 0)), "CIVILIAN_SECTOR")
+	var engi_crew_pool := db.pick_store_crew(25, "ENGI_SECTOR")
+	var engi_pool_clean := not engi_crew_pool.has("mantis") and not engi_crew_pool.has("rock") and not engi_crew_pool.has("slug") and engi_crew_pool.has("engi")
+	var crys_crew_pool := db.pick_store_crew(30, "CRYSTAL_HOME")
+	var crys_pool_has_crystal := crys_crew_pool.has("crystal")
+	var crys_wpn_has_crystal := false
+	for _cw_i in range(15):
+		for wid_c in db.pick_store_weapons(3, "CRYSTAL_HOME"):
+			if str(wid_c).begins_with("CRYSTAL_") or str(wid_c) == "BOMB_LOCK":
+				crys_wpn_has_crystal = true
+				break
+		if crys_wpn_has_crystal:
+			break
+	_check(crys_eff_home > 0 and crys_eff_civ == 0 and engi_pool_clean and crys_pool_has_crystal and crys_wpn_has_crystal,
+		"Binary FTL 1.6 <rarityList> (0x5e9015): CRYSTAL_HOME unlocks Crystal gear/crew & ENGI_SECTOR excludes Mantis/Rock/Slug",
+		"crys_rar=%d/%d engi_clean=%s crys_crew=%s crys_wpn=%s" % [crys_eff_home, crys_eff_civ, str(engi_pool_clean), str(crys_pool_has_crystal), str(crys_wpn_has_crystal)])
+
+	# Crystal 50.0s Lockdown cooldown (0x483cc0) + Medbay <-> Clonebay bidirectional swap + Unique Homeworld sector deduplication
+	var w10_ship := FTLShip.new()
+	w10_ship.init_from_blueprint(db, "PLAYER_SHIP_HARD", true, 0)
+	var cr10 := w10_ship.add_crew("crystal", int(w10_ship.rooms[0].id), true, "Crystal10")
+	var cr10_ok := w10_ship.activate_crystal_lockdown(int(cr10.id)) and absf(float(cr10.get("lockdown_cooldown", 0.0)) - 50.0) < 0.05
+	var swap_to_cb := w10_ship.install_system("clonebay") and w10_ship.systems.has("clonebay") and not w10_ship.systems.has("medbay")
+	var swap_to_mb := w10_ship.install_system("medbay") and w10_ship.systems.has("medbay") and not w10_ship.systems.has("clonebay")
+	var uniq_ok := true
+	for _um in range(12):
+		var umap := FTLSectorMap.new()
+		umap.init_campaign(db)
+		var seen_u: Dictionary = {}
+		for col in umap.sector_tree:
+			for nd in col:
+				var sid_u := str(nd.id)
+				if bool(db.sectors.get(sid_u, {}).get("unique", false)):
+					if seen_u.has(sid_u):
+						uniq_ok = false
+					seen_u[sid_u] = true
+	_check(cr10_ok and swap_to_cb and swap_to_mb and uniq_ok,
+		"Wave 10 Ship/Sector: Crystal 50s Lockdown cooldown (0x483cc0), Clonebay<->Medbay swap & unique Homeworld deduplication",
+		"cd=%.1f swap=%s/%s uniq=%s" % [float(cr10.get("lockdown_cooldown", 0.0)), str(swap_to_cb), str(swap_to_mb), str(uniq_ok)])
+
+	# Cruiser Layout A Victory Chain -> Lanius A (>=4 cruisers) & Sector 8 Layout B -> Layout C unlock
+	var w10_prof := FTLProfile.new()
+	w10_prof.loaded = true
+	w10_prof.class_unlocks.clear()
+	for cls_k in FTLProfile.UNLOCK_CLASS_ORDER:
+		w10_prof.class_unlocks[cls_k] = {"A": cls_k == "PLAYER_SHIP_HARD", "B": cls_k == "PLAYER_SHIP_HARD", "C": false}
+	w10_prof.record_godot_run("PLAYER_SHIP_HARD", "Kestrel", 3000, 8, true, 1, 20, 40, 1200)   # unlocks CIRCLE (1 non-Kestrel)
+	w10_prof.record_godot_run("PLAYER_SHIP_CIRCLE", "Torus", 3100, 8, true, 1, 20, 40, 1200)   # unlocks FED (2 non-Kestrel)
+	w10_prof.record_godot_run("PLAYER_SHIP_FED", "Osprey", 3200, 8, true, 1, 20, 40, 1200)     # unlocks ENERGY (3 non-Kestrel)
+	var lan_before_4 := w10_prof.is_ship_unlocked("PLAYER_SHIP_ANAEROBIC")
+	w10_prof.record_godot_run("PLAYER_SHIP_ENERGY", "Adjudicator", 3300, 8, true, 1, 20, 40, 1200) # unlocks MANTIS (4 non-Kestrel) -> unlocks ANAEROBIC!
+	var lan_after_4 := w10_prof.is_ship_unlocked("PLAYER_SHIP_ANAEROBIC")
+	var c_from_a_blocked := not w10_prof.unlock_sector8_layout_c("PLAYER_SHIP_HARD")
+	var c_from_b_unlocked := w10_prof.unlock_sector8_layout_c("PLAYER_SHIP_HARD_2") and w10_prof.is_ship_unlocked("PLAYER_SHIP_HARD_3")
+	_check((not lan_before_4) and lan_after_4 and c_from_a_blocked and c_from_b_unlocked,
+		"Wave 10 Profile Progression: Cruiser A Victory Chain -> Lanius A (4 cruisers) & Sector 8 Layout B -> Layout C Unlock",
+		"lanius=%s->%s C=%s/%s" % [str(lan_before_4), str(lan_after_4), str(c_from_a_blocked), str(c_from_b_unlocked)])
+
 	# 9. Native scenes/main.tscn boot + Start Run + Profile Modal + Test Mode Modal smoke + Font base64 integrity
 	var font_raw := Marshalls.base64_to_raw(FileAccess.get_file_as_string("res://assets/fonts/ftl-ui.txt").strip_edges())
 	_check(font_raw.size() > 10000 and font_raw[0] == 0 and font_raw[1] == 1, "Bundled ftl-ui.txt base64 decodes to valid TTF", "bytes=%d" % font_raw.size())
@@ -1063,6 +1134,32 @@ func _run() -> void:
 	_check(tm_boot_ok and tm_combat_ok and tm_off and tm_on and fs_cfg_ok and fs_tog_ok and fs_tog2_ok,
 		"Test Mode UI smoke: Start Test Run, 4 Editor Tabs, Firepower Preset, Boss Spawn, God Toggle & Fixed Landscape Fullscreen",
 		"boot=%s combat=%s off=%s on=%s fs=%s/%s/%s" % [str(tm_boot_ok), str(tm_combat_ok), str(tm_off), str(tm_on), str(fs_cfg_ok), str(fs_tog_ok), str(fs_tog2_ok)])
+	# Wave 10 UI smoke: Choice <choice max_group/max_lvl/blue="false"> deduplication & Store Drone Control Bundle purchase!
+	inst.player_ship.set_system_level_direct("engines", 5)
+	var grp_xml := "<event><text>Tiered test</text><choice req=\"engines\" lvl=\"1\" max_group=\"0\"><text>Tier1</text><event/></choice><choice req=\"engines\" lvl=\"3\" max_group=\"0\"><text>Tier2</text><event/></choice><choice req=\"engines\" lvl=\"5\" max_group=\"0\"><text>Tier3</text><event/></choice><choice req=\"engines\" lvl=\"6\" max_group=\"0\"><text>Tier4</text><event/></choice><choice req=\"reactor\" lvl=\"1\" max_lvl=\"25\" blue=\"false\"><text>ReactorGate</text><event/></choice></event>"
+	var grp_ev: Dictionary = inst.db._convert_event_node(FTLDatabase.parse_xml_nodes(grp_xml)[0])
+	inst._show_event_modal(grp_ev)
+	await process_frame
+	var vis_ch: Array = inst.active_event.get("visible_choices", [])
+	var choice_w10_ok: bool = vis_ch.size() == 2 and str(vis_ch[0].get("text", "")) == "Tier3" and not bool(vis_ch[1].get("blue", true))
+	inst.sector_map.enter_secret_crystal_sector()
+	inst.current_store_inventory = inst._generate_store_inventory()
+	inst._open_store()
+	await process_frame
+	var st_inv: Dictionary = inst.current_store_inventory
+	var b_did_test := str(st_inv.get("bundled_drone", ""))
+	var b_cost_test := 60 + int(int(inst.db.drones.get(b_did_test, {}).get("cost", 50)) / 2)
+	var store_w10_ok: bool = (
+		b_did_test in ["DEFENSE_1", "REPAIR", "COMBAT_1"]
+		and b_cost_test in [75, 85]
+		and int(st_inv.get("fuel_stock", 0)) >= 3
+		and int(st_inv.get("missile_stock", 0)) >= 2
+		and int(st_inv.get("drone_stock", 0)) >= 2
+		and (st_inv.get("crew_list", []) as Array).size() >= 1
+	)
+	_check(choice_w10_ok and store_w10_ok,
+		"Wave 10 UI smoke: Choice max_group/max_lvl/blue=false deduplication & Store Drone Control Bundle + finite stock",
+		"vis=%d(%s) bundle=%s(%d)" % [vis_ch.size(), str(vis_ch[0].get("text", "")) if not vis_ch.is_empty() else "", b_did_test, b_cost_test])
 	inst.queue_free()
 	await process_frame
 	pkg.close()

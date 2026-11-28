@@ -40,15 +40,18 @@ func init_campaign(p_db: FTLDatabase) -> void:
 
 func _build_sector_tree() -> void:
 	sector_tree.clear()
+	var used_unique: Dictionary = {}
 	# Col 0: Civilian start
 	sector_tree.append([{"id": "CIVILIAN_SECTOR", "name": "Civilian Sector", "kind": "CIVILIAN", "next": [0, 1]}])
 	for col in range(1, 7):
 		var count := 2 if col in [1, 6] else (3 if col in [2, 5] else 4)
 		var nodes: Array = []
-		for r in range(count):
+		for _r in range(count):
 			var roll := randf()
 			var kind := "CIVILIAN" if roll < 0.42 else ("HOSTILE" if roll < 0.80 else "NEBULA")
-			var sid := _pick_sector_id_for_kind(kind, col)
+			var sid := _pick_sector_id_for_kind(kind, col, used_unique)
+			if db != null and bool(db.sectors.get(sid, {}).get("unique", false)):
+				used_unique[sid] = true
 			var sname := _sector_display_name(sid)
 			nodes.append({"id": sid, "name": sname, "kind": kind, "next": []})
 		sector_tree.append(nodes)
@@ -69,13 +72,16 @@ func _build_sector_tree() -> void:
 			cur_col[i].next = links
 
 
-func _pick_sector_id_for_kind(kind: String, col: int) -> String:
+func _pick_sector_id_for_kind(kind: String, col: int, used_unique: Dictionary = {}) -> String:
 	var pool: Array = db.sector_types.get(kind, ["CIVILIAN_SECTOR"])
 	var valid: Array[String] = []
 	for sid in pool:
-		var sd: Dictionary = db.sectors.get(str(sid), {})
-		if int(sd.get("minSector", 0)) <= col:
-			valid.append(str(sid))
+		var sid_s := str(sid)
+		var sd: Dictionary = db.sectors.get(sid_s, {})
+		if bool(sd.get("unique", false)) and used_unique.has(sid_s):
+			continue
+		if int(sd.get("minSector", 0)) <= col + 1:
+			valid.append(sid_s)
 	if valid.is_empty():
 		return "CIVILIAN_SECTOR" if kind == "CIVILIAN" else ("REBEL_SECTOR" if kind == "HOSTILE" else "NEBULA_SECTOR")
 	return valid[randi() % valid.size()]
@@ -126,19 +132,52 @@ func _generate_beacons() -> void:
 		if ok:
 			pts.append(cand)
 
+	# Build authentic sector_data.xml min..max event queue for the 18 intermediate beacons!
+	var quota_queue: Array[String] = []
+	var sd: Dictionary = db.sectors.get(current_sector_id, {}) if db != null else {}
+	var has_store_quota := false
+	for ev_q in sd.get("events", []):
+		var qname := str(ev_q.get("name", ""))
+		if qname.is_empty():
+			continue
+		var qlo := maxi(0, int(ev_q.get("min", 0)))
+		var qhi := maxi(qlo, int(ev_q.get("max", qlo)))
+		var qcnt := randi_range(qlo, qhi)
+		if qname.begins_with("STORE"):
+			has_store_quota = true
+		for _qi in range(qcnt):
+			quota_queue.append(qname)
+	if not has_store_quota and current_sector_index < 7:
+		quota_queue.append("STORE")
+		quota_queue.append("STORE")
+	quota_queue.shuffle()
+
 	var event_pool := _sector_event_pool()
+	var q_cursor := 0
 	for i in range(pts.size()):
 		var btype := "normal"
+		var ev_id := ""
 		if i == 0:
 			btype = "start"
 		elif i == 1:
 			btype = "boss_base" if current_sector_index == 7 else "exit"
-		elif i in [4, 11]:
-			btype = "store"
-		elif i in [6, 14]:
-			btype = "distress"
-		elif i in [8, 16]:
-			btype = "hostile"
+		else:
+			if q_cursor < quota_queue.size():
+				ev_id = quota_queue[q_cursor]
+				q_cursor += 1
+			elif not event_pool.is_empty():
+				ev_id = event_pool[randi() % event_pool.size()]
+			var ev_up := ev_id.to_upper()
+			if ev_up.begins_with("STORE"):
+				btype = "store"
+			elif ev_up.contains("DISTRESS"):
+				btype = "distress"
+			elif db != null and db.events.has(ev_id):
+				var sample_ev: Dictionary = db.events[ev_id]
+				if bool(sample_ev.get("store", false)):
+					btype = "store"
+				elif bool(sample_ev.get("distress", false)):
+					btype = "distress"
 		var is_nebula := (current_sector_kind == "NEBULA" and randf() < 0.55) or (i in [7, 13] and randf() < 0.35)
 		var hazard := ""
 		if btype == "normal":
@@ -146,9 +185,6 @@ func _generate_beacons() -> void:
 				hazard = "ion_storm"
 			elif not is_nebula and randf() < 0.14:
 				hazard = ["asteroid", "sun", "pulsar"][randi() % 3]
-		var ev_id := ""
-		if not event_pool.is_empty():
-			ev_id = event_pool[randi() % event_pool.size()]
 		beacons.append({
 			"id": i,
 			"pos": pts[i],
