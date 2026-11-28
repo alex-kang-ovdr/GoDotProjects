@@ -49,14 +49,14 @@ func test() -> void:
 	var ws = lab.weapons
 	ws.set_physics_process(false)
 	_check(ws.visible and ws.is_visible_in_tree(), "Weapon Showcase tab becomes visible when selected")
-	_check(ws.roster.size() == 18 and ws.weapon_list.item_count == 18, "Weapon roster lists all 18 weapons (got %d)" % ws.weapon_list.item_count)
+	_check(ws.roster.size() == 19 and ws.weapon_list.item_count == 19, "Weapon roster lists all 19 weapons (got %d)" % ws.weapon_list.item_count)
 
 	var icons_ok := true
 	for i in ws.weapon_list.item_count:
 		if ws.weapon_list.get_item_icon(i) == null:
 			icons_ok = false
 			break
-	_check(icons_ok, "all 18 weapons display internalized bundled sprite icons")
+	_check(icons_ok, "all 19 weapons display internalized bundled sprite icons")
 
 	var vp_rect: Rect2 = root.get_visible_rect()
 	var ws_rect: Rect2 = ws.get_global_rect()
@@ -73,7 +73,7 @@ func test() -> void:
 	_check(ws.visible_roster.size() == 6, "ballistic category filters to 6 weapons (got %d)" % ws.visible_roster.size())
 	ws.category_picker.select(3) # missile
 	ws._refresh_list()
-	_check(ws.visible_roster.size() == 4, "missile category filters to 4 weapons (got %d)" % ws.visible_roster.size())
+	_check(ws.visible_roster.size() == 5, "missile category filters to 5 weapons including thermal (got %d)" % ws.visible_roster.size())
 	ws.category_picker.select(4) # utility
 	ws._refresh_list()
 	_check(ws.visible_roster.size() == 3, "utility category filters to 3 weapons (got %d)" % ws.visible_roster.size())
@@ -83,7 +83,7 @@ func test() -> void:
 	_check(ws.visible_roster.size() == 1 and str(ws.visible_roster[0].demo_kind) == "railgun", "search box filters by Korean weapon name")
 	ws.search_box.text = ""
 	ws._refresh_list()
-	_check(ws.visible_roster.size() == 18, "clearing search restores all 18 weapons")
+	_check(ws.visible_roster.size() == 19, "clearing search restores all 19 weapons")
 
 	# 3. Live demo verification across weapon archetypes + GPU shaders
 	_check(_select_demo_kind(ws, "laser") >= 0, "select Small Laser")
@@ -112,6 +112,14 @@ func test() -> void:
 	_check(_select_demo_kind(ws, "missile_emp") >= 0, "select EMP Missile")
 	_step_ui(ws, 180)
 	_check(ws.arena.shots_fired > 0 and ws.arena.hits_landed > 0 and ws.arena.target_shield_hp < ws.arena.target_shield_max, "EMP Missile demo homes in and strips target shield")
+
+	_check(_select_demo_kind(ws, "missile_thermal") >= 0, "select Thermal Missile")
+	_step_ui(ws, 180)
+	_check(ws.arena.shots_fired > 0 and ws.arena.hits_landed > 0 and ws.arena.target_fire > 0.05, "Thermal Missile demo ignites thermal fire on target")
+
+	_check(_select_demo_kind(ws, "mine") >= 0, "select Mine Launcher")
+	_step_ui(ws, 240)
+	_check(ws.arena.shots_fired > 0 and ws.arena.hits_landed > 0, "Mine Launcher demo proximity-detonates 16 shrapnel into target")
 
 	_check(_select_demo_kind(ws, "chaingun") >= 0, "select Chaingun")
 	_step_ui(ws, 120)

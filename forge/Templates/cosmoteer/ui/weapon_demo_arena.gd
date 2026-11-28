@@ -284,7 +284,7 @@ func _fire_projectile() -> void:
 	var tpos := _target_screen_pos()
 	var dir := (tpos - wpos).normalized()
 	var speed_m := float(params.get("projectile_speed", 320.0))
-	var is_homing := demo_kind in ["missile", "missile_emp", "missile_nuke"]
+	var is_homing := demo_kind in ["missile", "missile_emp", "missile_nuke", "missile_thermal"]
 	var accel := CombatSystems.missile_acceleration(demo_kind) if is_homing else 0.0
 	var init_speed := speed_m * CombatSystems.missile_launch_speed_factor() if (is_homing and accel > 0.0) else speed_m
 	var launch_dir := dir.rotated(-0.38 if (shots_fired % 2 == 0) else 0.38) if is_homing else dir
@@ -417,8 +417,37 @@ func _tick_projectiles(dt: float) -> void:
 	var tpos := _target_screen_pos()
 	var ppm := _px_per_meter()
 	var shield_up := target_shield_enabled and target_shield_hp > 0.0 and demo_kind != "mining"
+	var spawned_shrapnel: Array[Dictionary] = []
 	for i in range(projectiles.size() - 1, -1, -1):
 		var p: Dictionary = projectiles[i]
+		var bkind := str(p.kind)
+		if bkind == "mine":
+			p["speed"] = maxf(48.0, float(p.speed) * exp(-0.35 * dt))
+			if Vector2(p.pos).distance_to(tpos) <= 58.0:
+				_add_burst(Vector2(p.pos), 30.0, "he")
+				_add_floater(Vector2(p.pos) + Vector2(0, -18), "기뢰 기폭!", GOLD)
+				for sk in 16:
+					var sang := TAU * float(sk) / 16.0
+					var sdir := Vector2.from_angle(sang)
+					spawned_shrapnel.append({
+						"pos": Vector2(p.pos) + sdir * 4.0,
+						"vel": sdir * 180.0,
+						"speed": 180.0,
+						"max_speed": 180.0,
+						"accel": 0.0,
+						"homing": false,
+						"travel_m": 0.0,
+						"range_m": 65.0,
+						"kind": "mine_shrapnel",
+						"damage": float(p.damage) * 0.14,
+						"aoe": 0.0,
+						"penetration": 2.0,
+						"shield_mult": 1.0,
+						"ignite": 0.08,
+						"pierced": false,
+					})
+				projectiles.remove_at(i)
+				continue
 		if bool(p.homing):
 			var acc := float(p.accel)
 			if acc > 0.0:
@@ -434,15 +463,17 @@ func _tick_projectiles(dt: float) -> void:
 		if float(p.travel_m) > float(p.range_m):
 			projectiles.remove_at(i)
 			continue
-		var hit_r := 36.0 if shield_up else 26.0
+		var p_shield_up := shield_up and bkind != "mine"
+		var hit_r := 36.0 if p_shield_up else 26.0
 		if Vector2(p.pos).distance_to(tpos) <= hit_r and not bool(p.pierced):
 			hits_landed += 1
 			var dmg := float(p.damage)
 			var aoe := float(p.aoe)
-			var bkind := str(p.kind)
-			if shield_up:
+			if p_shield_up:
 				var sdmg := dmg * float(p.shield_mult)
 				_apply_shield_hit(sdmg)
+				if bkind == "missile_thermal":
+					target_fire = minf(1.0, target_fire + 0.42)
 				_add_floater(Vector2(p.pos) + Vector2(0, -16), "방어막 -%d" % roundi(sdmg), CYAN)
 				if bkind == "missile_emp":
 					_add_burst(Vector2(p.pos), maxf(34.0, aoe * 5.0), "emp")
@@ -453,8 +484,8 @@ func _tick_projectiles(dt: float) -> void:
 			_apply_hull_damage(dmg, true)
 			_add_floater(Vector2(p.pos) + Vector2(0, -16), "-%d" % roundi(dmg), GOLD)
 			var ign := float(p.ignite)
-			if ign > 0.0:
-				target_fire = clampf(target_fire + ign * 0.45, 0.0, 1.0)
+			if ign > 0.0 or bkind == "missile_thermal":
+				target_fire = clampf(target_fire + (0.85 if bkind == "missile_thermal" else ign * 0.45), 0.0, 1.0)
 			if aoe > 0.1:
 				var bk := "emp" if bkind == "missile_emp" else ("nuke" if bkind == "missile_nuke" else "he")
 				_add_burst(Vector2(p.pos), maxf(26.0, aoe * 5.2), bk)
@@ -470,6 +501,8 @@ func _tick_projectiles(dt: float) -> void:
 				p.range_m = float(p.travel_m) + 42.0
 			else:
 				projectiles.remove_at(i)
+	if not spawned_shrapnel.is_empty():
+		projectiles.append_array(spawned_shrapnel)
 
 
 func _apply_shield_hit(dmg: float) -> void:
@@ -717,13 +750,17 @@ func _draw() -> void:
 			"disruptor":
 				skey = "shot_disruptor"
 				psize = Vector2(20, 10)
-			"missile", "missile_emp", "missile_nuke":
+			"missile", "missile_emp", "missile_nuke", "missile_thermal":
 				skey = "shot_missile_he"
 				psize = Vector2(22, 9)
-				ptint = Color("#b885ff") if pk == "missile_emp" else (Color("#ff9d5c") if pk == "missile_nuke" else Color.WHITE)
+				ptint = Color("#b885ff") if pk == "missile_emp" else (Color("#ff9d5c") if pk == "missile_nuke" else (Color("#ffd166") if pk == "missile_thermal" else Color.WHITE))
 			"mine":
 				skey = "shot_mine"
 				psize = Vector2(18, 18)
+			"mine_shrapnel":
+				skey = "shot_chaingun"
+				psize = Vector2(12, 5)
+				ptint = Color("#ffcf70")
 		var stex: Texture2D = AssetLoader.get_sprite(skey)
 		if stex != null:
 			draw_set_transform(pos, ang, Vector2.ONE)

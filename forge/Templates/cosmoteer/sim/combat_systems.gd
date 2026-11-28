@@ -2189,8 +2189,37 @@ static func shield_world_facing(ship: Dictionary, part: Dictionary) -> float:
 	return float(ship.heading) + float(part.get("rest_angle", 0.0))
 
 
-static func intercept_shield(victim: Dictionary, a: Vector2, b: Vector2) -> Dictionary:
+## Cosmoteer.Ships.Parts.Defenses.ArcShield.GetBlockedArc / CheckBlocked:
+## Large Shield Generators (BlockedByOperationalParts = true) cannot project their shield perimeter
+## through friendly operational modules located at the perimeter radius, whereas Small Shields can.
+static func is_shield_perimeter_blocked(ship: Dictionary, shield_part: Dictionary, hit_world_pos: Vector2) -> bool:
+	var cfg: Dictionary = get_dll_mechanics().get("arc_shield_obstruction", {})
+	var pid := str(shield_part.get("id", ""))
+	var check_blocked: bool = bool(cfg.get("large_blocked_by_parts", true)) if pid == SHIELD_LARGE else bool(cfg.get("small_blocked_by_parts", false))
+	if not check_blocked:
+		return false
+	var band := float(cfg.get("perimeter_band_half_width", 0.85))
+	var ship_pos := Vector2(ship.get("position", Vector2.ZERO))
+	var com := Vector2(ship.get("center_of_mass", Vector2.ZERO))
+	var heading := float(ship.get("heading", 0.0))
+	var local_grid := (hit_world_pos - ship_pos).rotated(-heading) + com
+	var suid := int(shield_part.get("uid", -1))
+	for p_var in ship.get("parts", {}).values():
+		var p: Dictionary = p_var
+		if int(p.get("uid", -2)) == suid or float(p.get("hp", 0.0)) <= 0.0 or bool(p.get("severed", false)):
+			continue
+		if str(p.get("health_type", "Operational")) == "Structural":
+			continue
+		var rect := Rect2(Vector2(p.cell) - Vector2(band, band), Vector2(p.size) + Vector2(band * 2.0, band * 2.0))
+		if rect.has_point(local_grid):
+			return true
+	return false
+
+
+static func intercept_shield(victim: Dictionary, a: Vector2, b: Vector2, bypass_shields: bool = false) -> Dictionary:
 	var best := {}
+	if bypass_shields:
+		return best
 	var best_t := INF
 	var seg := b - a
 	var seg_len_sq := seg.length_squared()
@@ -2220,6 +2249,8 @@ static func intercept_shield(victim: Dictionary, a: Vector2, b: Vector2) -> Dict
 				var hit_pos: Vector2 = a + seg * t_cand
 				var angle_to_hit: float = (hit_pos - center).angle()
 				if absf(wrapf(angle_to_hit - facing, -PI, PI)) <= half_arc:
+					if is_shield_perimeter_blocked(victim, part, hit_pos):
+						continue
 					best_t = t_cand
 					best = {"uid": uid, "pos": hit_pos}
 	return best
@@ -2379,9 +2410,13 @@ static func _trace_ion_beam(muzzle: Vector2, dir: Vector2, beam_range: float, dp
 	}
 
 
-## Large Flak Cannon defensive flak burst: intercepts incoming enemy missiles & cannon shells.
+## Large Flak Cannon defensive flak burst (flak_large.rules):
+## Detonates a 4.0m anti-munition airburst (3000 anti-bullet damage) shredding clustered missiles, mines & shells.
 static func tick_flak_defense(ship: Dictionary, side: String, projectiles: Array[Dictionary], dt: float) -> Array[Dictionary]:
 	var shots: Array[Dictionary] = []
+	var flak_cfg: Dictionary = get_dll_mechanics().get("flak_airburst", {})
+	var burst_r := float(flak_cfg.get("blast_radius", 4.0))
+	var anti_bullet_dmg := float(flak_cfg.get("anti_bullet_damage", 3000.0))
 	for uid in ship.ids.get(FLAK_CANNON, []):
 		var flak: Dictionary = ship.parts[uid]
 		if flak.hp <= 0.0 or not ship.command or flak.staffed < int(flak.stats.get("crew_required", 2)):
@@ -2401,7 +2436,7 @@ static func tick_flak_defense(ship: Dictionary, side: String, projectiles: Array
 			if p.side == side:
 				continue
 			var pk := str(p.get("kind", ""))
-			if not pk.begins_with("missile") and pk != "cannon" and pk != "mine":
+			if not pk.begins_with("missile") and pk != "cannon" and pk != "mine" and pk != "mine_shrapnel":
 				continue
 			var delta: Vector2 = Vector2(p.pos) - origin
 			var dist := delta.length()
@@ -2412,19 +2447,143 @@ static func tick_flak_defense(ship: Dictionary, side: String, projectiles: Array
 			best_dist = dist
 			best_idx = i
 		if best_idx >= 0 and flak.energy >= 80:
-			var target_proj: Dictionary = projectiles[best_idx]
+			var burst_pos := Vector2(projectiles[best_idx].pos)
 			flak.energy -= 80
 			flak.flak_cooldown = float(flak.stats.get("flak_defense_interval", 0.45))
-			flak.flak_intercepts += 1
-			shots.append({
-				"from": origin,
-				"to": Vector2(target_proj.pos),
-				"side": side,
-				"pd_uid": uid,
-				"killed": true,
-				"proj_index": best_idx,
-			})
+			for j in projectiles.size():
+				var pj: Dictionary = projectiles[j]
+				if pj.side == side:
+					continue
+				var pjk := str(pj.get("kind", ""))
+				if not pjk.begins_with("missile") and pjk != "cannon" and pjk != "mine" and pjk != "mine_shrapnel" and not pjk.begins_with("laser"):
+					continue
+				if Vector2(pj.pos).distance_to(burst_pos) <= burst_r:
+					var cur_hp := float(pj.get("hp", 200.0))
+					var next_hp := maxf(0.0, cur_hp - anti_bullet_dmg)
+					pj["hp"] = next_hp
+					var killed_j: bool = next_hp <= 0.0
+					if killed_j:
+						flak.flak_intercepts += 1
+					shots.append({
+						"from": origin,
+						"to": Vector2(pj.pos),
+						"side": side,
+						"pd_uid": uid,
+						"killed": killed_j,
+						"proj_index": j,
+					})
 	return shots
+
+
+## Cosmoteer.Bullets.Physics.BulletProximityAcceleration (mine.rules / mine_deployed.rules):
+## Applies mutual mine-to-mine repulsion so deployed mines spread evenly into a minefield.
+static func apply_mine_repulsion(projectiles: Array[Dictionary], dt: float) -> void:
+	if dt <= 0.0 or projectiles.size() < 2:
+		return
+	var cfg: Dictionary = get_dll_mechanics().get("mine_deployment", {})
+	var rep_range := float(cfg.get("repulsion_range", 22.5))
+	var rep_mag := absf(float(cfg.get("repulsion_accel", -10.0)))
+	var mine_indices: Array[int] = []
+	for i in projectiles.size():
+		if bool(projectiles[i].get("is_mine", false)):
+			mine_indices.append(i)
+	if mine_indices.size() < 2:
+		return
+	for a_i in mine_indices.size():
+		var idx_a: int = mine_indices[a_i]
+		var ma: Dictionary = projectiles[idx_a]
+		var pos_a := Vector2(ma.pos)
+		for b_i in range(a_i + 1, mine_indices.size()):
+			var idx_b: int = mine_indices[b_i]
+			var mb: Dictionary = projectiles[idx_b]
+			var diff := pos_a - Vector2(mb.pos)
+			var dist := diff.length()
+			if dist < 0.001:
+				diff = Vector2.RIGHT.rotated(float(idx_a) * 1.1)
+				dist = 0.5
+			if dist < rep_range:
+				var falloff := 1.0 - dist / rep_range
+				var push := diff.normalized() * (rep_mag * falloff * dt)
+				ma["velocity"] = Vector2(ma.velocity) + push
+				mb["velocity"] = Vector2(mb.velocity) - push
+				ma["speed"] = maxf(8.0, Vector2(ma.velocity).length())
+				mb["speed"] = maxf(8.0, Vector2(mb.velocity).length())
+
+
+## Cosmoteer.Simulation.HitEffects.SpawnBulletsEffectRules (mine_deployed.rules -> mine_shrapnel.rules):
+## Spawns 16 radial armor-penetrating shrapnel projectiles when an armed mine proximity-detonates.
+static func spawn_mine_shrapnel(mine_bolt: Dictionary) -> Array[Dictionary]:
+	var cfg: Dictionary = get_dll_mechanics().get("mine_deployment", {})
+	var count: int = maxi(4, int(cfg.get("shrapnel_count", 16)))
+	var spd := float(cfg.get("shrapnel_speed", 35.0))
+	var rng := float(cfg.get("shrapnel_range", 40.0))
+	var pen := float(cfg.get("shrapnel_penetration", 2.0))
+	var dmg := float(cfg.get("shrapnel_sim_damage", 340.0)) * float(mine_bolt.get("power", 1.0))
+	var origin := Vector2(mine_bolt.get("pos", Vector2.ZERO))
+	var base_vel := Vector2(mine_bolt.get("velocity", Vector2.ZERO)) * 0.25
+	var side := str(mine_bolt.get("side", "player"))
+	var src_uid := int(mine_bolt.get("source_uid", -1))
+	var tgt_uid := int(mine_bolt.get("target_uid", -1))
+	var out: Array[Dictionary] = []
+	for k in count:
+		var ang := TAU * float(k) / float(count)
+		var dir := Vector2.from_angle(ang)
+		var vel := base_vel + dir * spd
+		out.append({
+			"side": side, "source_uid": src_uid, "target_uid": tgt_uid, "aim_uid": tgt_uid, "progress": 0.0,
+			"kind": "mine_shrapnel", "homing": false, "is_mine": false, "proximity": 0.0,
+			"turn_rate": 0.0, "hp": 120.0,
+			"shield_damage_mult": 1.0, "shield_energy_drain": 0, "emp_aoe": false,
+			"pierce": 0, "penetration": pen, "aoe_radius": 0.0, "hit_uids": {}, "ignite": 0.08,
+			"pos": origin + dir * 0.6, "previous_pos": origin,
+			"velocity": vel, "travelled": 0.0, "range": rng,
+			"speed": vel.length(), "max_speed": spd, "accel": 0.0, "power": 1.0,
+			"damage": dmg, "structural_damage": dmg * 0.5,
+		})
+	return out
+
+
+## Cosmoteer.Ships.Statuses.Subhandlers.StatusApplicator (missile_thermal.rules GridStatusApplication):
+## Floods thermal heat across up to Chebyshev distance <= 3 tiles on hull impact (or 10% on shield hit).
+static func apply_thermal_missile_heat(victim: Dictionary, hit_uid: int, on_shield: bool = false) -> Dictionary:
+	var cfg: Dictionary = get_dll_mechanics().get("thermal_missile_heat", {})
+	var pool := float(cfg.get("sim_heat_pool", 140.0))
+	var max_cost: int = maxi(1, int(cfg.get("max_tile_cost", 3)))
+	var sh_ratio := float(cfg.get("shield_heat_ratio", 0.10))
+	var parts: Dictionary = victim.get("parts", {})
+	if not parts.has(hit_uid):
+		return {"heated_parts": 0, "total_heat_added": 0.0, "ignited": []}
+	if on_shield:
+		var sp: Dictionary = parts[hit_uid]
+		var sh_heat := pool * sh_ratio
+		sp["heat"] = float(sp.get("heat", 0.0)) + sh_heat
+		return {"heated_parts": 1, "total_heat_added": sh_heat, "ignited": []}
+	var center_part: Dictionary = parts[hit_uid]
+	var c0 := Vector2(center_part.cell) + Vector2(center_part.size) * 0.5
+	var candidates: Array[Dictionary] = []
+	var weight_sum := 0.0
+	for uid_var in parts:
+		var uid_i := int(uid_var)
+		var p: Dictionary = parts[uid_i]
+		if float(p.get("hp", 0.0)) <= 0.0:
+			continue
+		var pc := Vector2(p.cell) + Vector2(p.size) * 0.5
+		var cheb := maxf(absf(pc.x - c0.x), absf(pc.y - c0.y))
+		if cheb <= float(max_cost) + 0.5:
+			var w := 1.0 / (1.0 + cheb * 0.65)
+			weight_sum += w
+			candidates.append({"uid": uid_i, "weight": w})
+	var total_added := 0.0
+	var ignited_uids: Array[int] = []
+	if weight_sum > 0.0:
+		for item in candidates:
+			var p: Dictionary = parts[int(item.uid)]
+			var add_h := pool * (float(item.weight) / weight_sum)
+			p["heat"] = float(p.get("heat", 0.0)) + add_h
+			total_added += add_h
+			if float(p.get("heat", 0.0)) >= 42.0 and ignite_part(p, 0.55):
+				ignited_uids.append(int(item.uid))
+	return {"heated_parts": candidates.size(), "total_heat_added": total_added, "ignited": ignited_uids}
 
 
 static func ignite_part(part: Dictionary, add_intensity: float) -> bool:

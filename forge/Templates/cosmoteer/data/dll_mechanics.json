@@ -1,7 +1,7 @@
 {
-  "version": 8,
+  "version": 9,
   "assembly_sha256": "da314bf6d4d84224c7ab380c8b6cb6f67f1626e0ae92a6a8690fe3e997dfe788",
-  "traced_methods": 134,
+  "traced_methods": 152,
   "penetration": {
     "source_class": "Cosmoteer.Bullets.Hits.BulletPenetratingHit",
     "projectiles": {
@@ -357,5 +357,43 @@
     "source_class": "Cosmoteer.Ships.Crew.Jobs.SalvageJob",
     "bonus_per_manipulator": 0.35,
     "max_salvage_mult": 2.0
+  },
+  "mine_deployment": {
+    "source_class": "Cosmoteer.Simulation.HitEffects.SpawnBulletsEffectRules",
+    "bypass_shields": true,
+    "deploy_min_speed": 30.0,
+    "arm_delay": 0.5,
+    "repulsion_range": 22.5,
+    "repulsion_accel": -10.0,
+    "proximity_range": 20.0,
+    "shrapnel_count": 16,
+    "shrapnel_speed": 35.0,
+    "shrapnel_range": 40.0,
+    "shrapnel_penetration": 2.0,
+    "shrapnel_raw_damage": 4800.0,
+    "shrapnel_sim_damage": 340.0
+  },
+  "arc_shield_obstruction": {
+    "source_class": "Cosmoteer.Ships.Parts.Defenses.ArcShield",
+    "small_blocked_by_parts": false,
+    "large_blocked_by_parts": true,
+    "small_penetration_resistance": 25.0,
+    "large_penetration_resistance": 75.0,
+    "perimeter_band_half_width": 0.85
+  },
+  "thermal_missile_heat": {
+    "source_class": "Cosmoteer.Ships.Statuses.Subhandlers.StatusApplicator`1",
+    "raw_heat_pool": 8500.0,
+    "sim_heat_pool": 140.0,
+    "max_tile_cost": 3,
+    "shield_heat_ratio": 0.1,
+    "accel": 50.0
+  },
+  "flak_airburst": {
+    "source_class": "Cosmoteer.Simulation.HitEffects.ExplosiveDamageEffectRules",
+    "range": 150.0,
+    "blast_radius": 4.0,
+    "anti_bullet_damage": 3000.0,
+    "anti_ship_damage": 1750.0
   }
 }

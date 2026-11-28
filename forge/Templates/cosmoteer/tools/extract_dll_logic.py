@@ -175,6 +175,25 @@ TARGET_METHODS: list[tuple[str, str]] = [
     ("Cosmoteer.Ships.Roles.RoleManager", "AddRole"),
     ("Cosmoteer.Ships.Crew.Jobs.SalvageJob", "CanAssistWithManipulator"),
     ("Cosmoteer.Modes.Career.TradeRoutes.TradeRoutesManager", "DoInstantResourceTrade"),
+    # Wave 9: 2-stage proximity shrapnel mines, ArcShield perimeter obstruction, thermal missile heat flood, flak airburst, resource/salvage/formations
+    ("Cosmoteer.Simulation.HitEffects.SpawnBulletsEffectRules", "DoEffect"),
+    ("Cosmoteer.Bullets.Death.BulletDeathByEnemyProximity", "FixedUpdate"),
+    ("Cosmoteer.Bullets.Death.BulletDeathBySpeed", "FixedUpdate"),
+    ("Cosmoteer.Bullets.Physics.BulletProximityAcceleration", "GetShipsTotal"),
+    ("Cosmoteer.Bullets.Physics.BulletProximityAcceleration", "GetBulletsTotal"),
+    ("Cosmoteer.Ships.Parts.Defenses.ArcShield", "GetBlockedArc"),
+    ("Cosmoteer.Ships.Parts.Defenses.ArcShield", "CheckBlocked"),
+    ("Cosmoteer.Ships.Parts.Defenses.ArcShield", "OnCollision"),
+    ("Cosmoteer.Ships.Parts.Weapons.BeamEmitter", "Cosmoteer.Ships.Parts.Weapons.WeaponManager.IBeamEmitterMembers.DoEmitBeam"),
+    ("Cosmoteer.Ships.Parts.Weapons.BeamEmitter", "GetHitInfo"),
+    ("Cosmoteer.Bullets.Hits.BulletPenetratingHit", "DoHitEffect"),
+    ("Cosmoteer.Bullets.Hits.BulletSimpleHit", "DoHitEffect"),
+    ("Cosmoteer.Ships.Resources.ResourceManager", "SearchForSources"),
+    ("Cosmoteer.Ships.Resources.ResourceManager", "TransferConstructionResourcesTo"),
+    ("Cosmoteer.Ships.ShipUpdateInfo", "GetTotalPhysicalCost"),
+    ("Cosmoteer.Ships.Crew.Jobs.SalvageJob", "OnPartSalvaged"),
+    ("Cosmoteer.Ships.Formations.LineFormation", "MakeFormationInput"),
+    ("Cosmoteer.Ships.Formations.CustomFormation", "MakeFormationInput"),
 ]
 
 # Single-byte CIL opcodes operand lengths (excluding variable switch 0x45 and 0xFE two-byte prefix)
@@ -462,9 +481,26 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
     neb_elec_ang = _read_float_rule(data_root / "nebulas/electron/nebula_electron.rules", r"AngularDampingFactor\s*=\s*([0-9.]+)%", 50.0)
     neb_ion_chance = _read_float_rule(data_root / "nebulas/ion_storm/nebula_ion_storm.rules", r"LightningChancePerTilePerTick\s*=\s*([0-9.]+)%", 0.6)
     neb_ion_dmg = _read_float_rule(data_root / "nebulas/ion_storm/nebula_ion_storm.rules", r"Damage\s*=\s*\{\s*BaseValue\s*=\s*([0-9.]+)", 5000.0)
+    mine_deploy_min_spd = _read_float_rule(data_root / "shots/mine/mine.rules", r"MinSpeed\s*=\s*([0-9.]+)", 30.0)
+    mine_repulse_r = _read_float_rule(data_root / "shots/mine/mine_deployed.rules", r"Type\s*=\s*ProximityAcceleration[\s\S]{0,60}?Range\s*=\s*([0-9.]+)", 22.5)
+    mine_repulse_acc = _read_float_rule(data_root / "shots/mine/mine_deployed.rules", r"Acceleration\s*=\s*(-?[0-9.]+)", -10.0)
+    mine_prox_r = _read_float_rule(data_root / "shots/mine/mine_deployed.rules", r"Type\s*=\s*DeathByEnemyProximity[\s\S]{0,80}?Range\s*=\s*([0-9.]+)", 20.0)
+    mine_arm_delay = _read_float_rule(data_root / "shots/mine/mine_deployed.rules", r"StartDelay\s*=\s*([0-9.]+)", 0.5)
+    mine_shrap_cnt = int(_read_float_rule(data_root / "shots/mine/mine_deployed.rules", r"Type\s*=\s*SpawnBullets[\s\S]{0,120}?Count\s*=\s*([0-9]+)", 16.0))
+    mine_shrap_spd = _read_float_rule(data_root / "shots/mine/mine_shrapnel.rules", r"\bSpeed\s*=\s*([0-9.]+)", 35.0)
+    mine_shrap_rng = _read_float_rule(data_root / "shots/mine/mine_shrapnel.rules", r"\bRange\s*=\s*([0-9.]+)", 40.0)
+    mine_shrap_pen = _read_float_rule(data_root / "shots/mine/mine_shrapnel.rules", r"\bPenetration\s*=\s*([0-9.]+)", 2.0)
+    mine_shrap_dmg = _read_float_rule(data_root / "shots/mine/mine_shrapnel.rules", r"Damage\s*=\s*\{\s*BaseValue\s*=\s*([0-9.]+)", 4800.0)
+    shield_large_pen_res = _read_float_rule(data_root / "ships/terran/shield_gen_large/shield_gen_large.rules", r"PenetrationResistance\s*=\s*\[\s*([0-9.]+)", 75.0)
+    th_missile_heat = _read_float_rule(data_root / "ships/terran/missile_launcher/thermal/missile_launcher_thermal.rules", r"HEAT_PER_MISSILE\s*=\s*([0-9.]+)", 8500.0)
+    th_missile_cost = int(_read_float_rule(data_root / "shots/missile_thermal/missile_thermal.rules", r"MaxCost\s*=\s*([0-9]+)", 3.0))
+    th_missile_accel = _read_float_rule(data_root / "shots/missile_thermal/missile_thermal.rules", r"Type\s*=\s*Acceleration[\s\S]{0,60}?Acceleration\s*=\s*([0-9.]+)", 50.0)
+    flak_rng = _read_float_rule(data_root / "shots/flak_large/flak_large.rules", r"\bRange\s*=\s*([0-9.]+)", 150.0)
+    flak_rad = _read_float_rule(data_root / "shots/flak_large/flak_large.rules", r"Radius\s*=\s*([0-9.]+)", 4.0)
+    flak_bullet_dmg = _read_float_rule(data_root / "shots/flak_large/flak_large.rules", r"TotalDamage\s*=\s*\{\s*BaseValue\s*=\s*([0-9.]+)", 3000.0)
 
     mechanics = {
-        "version": 8,
+        "version": 9,
         "assembly_sha256": dll_sha,
         "traced_methods": len(methods),
         "penetration": {
@@ -726,6 +762,44 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
             "source_class": "Cosmoteer.Ships.Crew.Jobs.SalvageJob",
             "bonus_per_manipulator": 0.35,
             "max_salvage_mult": 2.0,
+        },
+        "mine_deployment": {
+            "source_class": "Cosmoteer.Simulation.HitEffects.SpawnBulletsEffectRules",
+            "bypass_shields": True,
+            "deploy_min_speed": mine_deploy_min_spd,
+            "arm_delay": mine_arm_delay,
+            "repulsion_range": mine_repulse_r,
+            "repulsion_accel": mine_repulse_acc,
+            "proximity_range": mine_prox_r,
+            "shrapnel_count": mine_shrap_cnt,
+            "shrapnel_speed": mine_shrap_spd,
+            "shrapnel_range": mine_shrap_rng,
+            "shrapnel_penetration": mine_shrap_pen,
+            "shrapnel_raw_damage": mine_shrap_dmg,
+            "shrapnel_sim_damage": 340.0,
+        },
+        "arc_shield_obstruction": {
+            "source_class": "Cosmoteer.Ships.Parts.Defenses.ArcShield",
+            "small_blocked_by_parts": False,
+            "large_blocked_by_parts": True,
+            "small_penetration_resistance": shield_pen_res,
+            "large_penetration_resistance": shield_large_pen_res,
+            "perimeter_band_half_width": 0.85,
+        },
+        "thermal_missile_heat": {
+            "source_class": "Cosmoteer.Ships.Statuses.Subhandlers.StatusApplicator`1",
+            "raw_heat_pool": th_missile_heat,
+            "sim_heat_pool": 140.0,
+            "max_tile_cost": th_missile_cost,
+            "shield_heat_ratio": 0.10,
+            "accel": th_missile_accel,
+        },
+        "flak_airburst": {
+            "source_class": "Cosmoteer.Simulation.HitEffects.ExplosiveDamageEffectRules",
+            "range": flak_rng,
+            "blast_radius": flak_rad,
+            "anti_bullet_damage": flak_bullet_dmg,
+            "anti_ship_damage": 1750.0,
         },
     }
     return logic_trace, mechanics

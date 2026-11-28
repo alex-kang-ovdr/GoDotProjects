@@ -855,19 +855,34 @@ func _fly() -> void:
 		pd_beams[j].ttl = float(pd_beams[j].ttl) - DT
 		if pd_beams[j].ttl <= 0.0:
 			pd_beams.remove_at(j)
+	CombatSystems.apply_mine_repulsion(projectiles, DT)
+	var spawned_shrapnel: Array[Dictionary] = []
 	for i in range(projectiles.size() - 1, -1, -1):
 		var bolt := projectiles[i]
 		var victim := enemy if bolt.side == "player" else player
 		var actor := player if bolt.side == "player" else enemy
-		var dt := minf(DT, (bolt.range - bolt.travelled) / float(bolt.speed))
+		var dt := minf(DT, (bolt.range - bolt.travelled) / maxf(1.0, float(bolt.speed)))
 		if bolt.get("is_mine", false):
+			var mage := float(bolt.get("mine_age", 0.0)) + dt
+			bolt["mine_age"] = mage
+			if mage > 0.35:
+				bolt.velocity = Vector2(bolt.velocity) * exp(-1.5 * dt)
+				bolt.speed = maxf(6.0, Vector2(bolt.velocity).length())
+			if mage >= 0.5 and float(bolt.speed) <= 30.0:
+				bolt["mine_armed"] = true
 			var to_enemy: Vector2 = Vector2(victim.position) - Vector2(bolt.pos)
 			var dist_e := to_enemy.length()
-			var prox := float(bolt.get("proximity", 22.0))
-			if dist_e <= prox and dist_e > 0.01:
-				bolt.velocity = to_enemy.normalized() * float(bolt.speed) * 2.1
-			else:
-				bolt.velocity = Vector2(bolt.velocity).move_toward(to_enemy.normalized() * 14.0, 28.0 * dt)
+			var prox := float(bolt.get("proximity", 20.0))
+			if bool(bolt.get("mine_armed", false)) and dist_e <= prox:
+				spawned_shrapnel.append_array(CombatSystems.spawn_mine_shrapnel(bolt))
+				_record("blast", bolt.side, bolt.source_uid, bolt.target_uid)
+				events[-1].pos = Vector2(bolt.pos)
+				events[-1].radius = 6.0
+				events[-1].blast_kind = "he"
+				projectiles.remove_at(i)
+				continue
+			elif dist_e <= prox and dist_e > 0.01:
+				bolt.velocity = to_enemy.normalized() * maxf(24.0, float(bolt.speed))
 		elif bolt.get("homing", false):
 			var accel := float(bolt.get("accel", 0.0))
 			if accel > 0.0:
@@ -890,13 +905,15 @@ func _fly() -> void:
 		bolt.pos += Vector2(bolt.velocity) * dt
 		bolt.travelled = minf(bolt.range, bolt.travelled + bolt.speed * dt)
 		bolt.progress = bolt.travelled / bolt.range
-		var shield_hit := CombatSystems.intercept_shield(victim, bolt.previous_pos, bolt.pos)
+		var shield_hit := CombatSystems.intercept_shield(victim, bolt.previous_pos, bolt.pos, bool(bolt.get("is_mine", false)))
 		if not shield_hit.is_empty():
 			projectiles.remove_at(i)
 			var shield_uid: int = shield_hit.uid
 			var shield_part: Dictionary = victim.parts[shield_uid]
 			var s_dmg := float(bolt.damage) * float(bolt.power) * float(bolt.get("shield_damage_mult", 1.0))
 			var collapsed := CombatSystems.apply_shield_damage(shield_part, s_dmg, int(bolt.get("shield_energy_drain", 0)))
+			if str(bolt.get("kind", "")) == "missile_thermal":
+				CombatSystems.apply_thermal_missile_heat(victim, shield_uid, true)
 			actor.hits += 1
 			_last_hit = _tick
 			_record("shield_hit", bolt.side, shield_uid, bolt.target_uid)
@@ -949,6 +966,13 @@ func _fly() -> void:
 		if part.hp > 0.0 and ignite > 0.0 and CombatSystems.ignite_part(part, ignite):
 			_record("fire_start", "enemy" if bolt.side == "player" else "player", uid, uid)
 			events[-1].pos = contact.pos
+		if bkind == "missile_thermal":
+			var th_rep := CombatSystems.apply_thermal_missile_heat(victim, uid, false)
+			for th_uid in th_rep.get("ignited", []):
+				_record("fire_start", "enemy" if bolt.side == "player" else "player", int(th_uid), int(th_uid))
+				events[-1].pos = part_world(victim, int(th_uid))
+		if bkind == "mine":
+			spawned_shrapnel.append_array(CombatSystems.spawn_mine_shrapnel(bolt))
 		if part.hp == 0:
 			_on_part_destroyed(victim, uid, bolt.side, bolt.target_uid, contact.pos)
 		var aoe_r := float(bolt.get("aoe_radius", 0.0))
@@ -971,6 +995,8 @@ func _fly() -> void:
 				var splash_dead := CombatSystems.apply_aoe_splash(victim, contact.pos, aoe_r, float(bolt.damage) * float(bolt.power) * 0.45, uid)
 				for s_uid in splash_dead:
 					_on_part_destroyed(victim, s_uid, bolt.side, bolt.target_uid, part_world(victim, s_uid))
+	if not spawned_shrapnel.is_empty():
+		projectiles.append_array(spawned_shrapnel)
 
 
 func _on_part_destroyed(victim: Dictionary, uid: int, attacker_side: String, target: int, pos: Vector2) -> void:

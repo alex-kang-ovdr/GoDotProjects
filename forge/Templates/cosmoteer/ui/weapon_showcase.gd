@@ -59,7 +59,7 @@ func build(host) -> void:
 	left.get_parent().size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var filter_row := HBoxContainer.new()
 	left.add_child(filter_row)
-	for cat in [["all", "전체 (18)"], ["energy", "전력 · 빔"], ["ballistic", "탄도"], ["missile", "미사일 · 특수"], ["utility", "방어 · 유틸"]]:
+	for cat in [["all", "전체 (19)"], ["energy", "전력 · 빔"], ["ballistic", "탄도"], ["missile", "미사일 · 특수"], ["utility", "방어 · 유틸"]]:
 		category_picker.add_item(cat[1])
 		category_picker.set_item_metadata(category_picker.item_count - 1, cat[0])
 	category_picker.item_selected.connect(func(_idx: int): _refresh_list())
@@ -188,7 +188,8 @@ func _build_roster_data() -> void:
 		{"id": CombatSystems.MISSILE_LAUNCHER, "name": "고폭 미사일 (HE)", "cat": "missile", "demo_kind": "missile", "role": "유도 · 가속 · 광역"},
 		{"id": CombatSystems.MISSILE_LAUNCHER, "name": "EMP 미사일", "cat": "missile", "demo_kind": "missile_emp", "role": "유도 · 방어막 5배"},
 		{"id": CombatSystems.MISSILE_LAUNCHER, "name": "핵 미사일", "cat": "missile", "demo_kind": "missile_nuke", "role": "유도 · 초광역 폭발"},
-		{"id": CombatSystems.MISSILE_LAUNCHER, "name": "기뢰 발사기", "cat": "missile", "demo_kind": "mine", "role": "근접 기폭 · 광역"},
+		{"id": CombatSystems.MISSILE_LAUNCHER, "name": "열탄두 미사일", "cat": "missile", "demo_kind": "missile_thermal", "role": "유도 · 고열 · 화재"},
+		{"id": CombatSystems.MISSILE_LAUNCHER, "name": "기뢰 발사기", "cat": "missile", "demo_kind": "mine", "role": "근접 기폭 · 파편 16발"},
 		{"id": CombatSystems.POINT_DEFENSE, "name": "대공 포탑 (PD)", "cat": "utility", "demo_kind": "pd", "role": "자동 미사일 요격"},
 		{"id": CombatSystems.TRACTOR_BEAM, "name": "트랙터 빔", "cat": "utility", "demo_kind": "tractor", "role": "적함 제어 · 인력 빔"},
 		{"id": CombatSystems.MINING_LASER, "name": "채굴 레이저", "cat": "utility", "demo_kind": "mining", "role": "소행성 채굴 빔"},
@@ -211,7 +212,7 @@ func _build_roster_data() -> void:
 			"recoil": float(recoil_cfg.get(dk, 8.0)),
 			"target_distance": 150.0,
 		}
-		if dk in ["missile", "missile_emp", "missile_nuke", "mine"]:
+		if dk in ["missile", "missile_emp", "missile_nuke", "missile_thermal", "mine"]:
 			var mode := "he" if dk == "missile" else dk.trim_prefix("missile_")
 			var wh := CombatSystems.missile_warhead_profile(mode)
 			base.damage = float(wh.damage)
@@ -220,7 +221,7 @@ func _build_roster_data() -> void:
 			base.aoe_radius = float(wh.aoe_radius)
 			base.shield_damage_mult = float(wh.shield_damage_mult)
 			base.ignite_intensity = float(wh.ignite)
-			base.target_distance = 175.0
+			base.target_distance = 115.0 if dk == "mine" else 165.0
 		elif dk == "pd":
 			base.damage = float(st.get("pd_damage", 140.0))
 			base.fire_interval = float(st.get("pd_fire_interval", 0.18))

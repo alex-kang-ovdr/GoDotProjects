@@ -22,9 +22,9 @@ func _check(ok: bool, label: String) -> void:
 func test() -> void:
 	# 1. Verify reverse-engineered logic_trace.json & dll_mechanics.json load cleanly
 	var trace = JSON.parse_string(FileAccess.get_file_as_string("res://data/logic_trace.json"))
-	_check(trace is Dictionary and trace.get("methods", []).size() >= 130, "expanded logic_trace.json traces >= 130 Cosmoteer.dll methods")
+	_check(trace is Dictionary and trace.get("methods", []).size() >= 150, "expanded logic_trace.json traces >= 150 Cosmoteer.dll methods")
 	var mech := CombatSystems.get_dll_mechanics()
-	_check(not mech.is_empty() and int(mech.get("traced_methods", 0)) >= 130, "dll_mechanics.json v8 loads reverse-engineered constants")
+	_check(not mech.is_empty() and int(mech.get("traced_methods", 0)) >= 150, "dll_mechanics.json v9 loads reverse-engineered constants")
 
 	# 2. BulletPenetratingHit: exact projectile penetration & part resistance
 	_check(is_equal_approx(CombatSystems.projectile_penetration("cannon"), 5.0), "medium cannon penetration == 5.0")
@@ -394,6 +394,68 @@ func test() -> void:
 	}
 	_check(is_equal_approx(CombatSystems.salvage_multiplier(sal_plain), 1.0), "Ship without manipulator beams has 1.0x salvage yield")
 	_check(is_equal_approx(CombatSystems.salvage_multiplier(sal_manip), 1.7), "2 live manipulator beams grant 1.7x salvage yield multiplier")
+
+	# 31. Wave 9 - SpawnBulletsEffectRules & BulletProximityAcceleration: mine repulsion, shield bypass & 16-shrapnel burst
+	var mines_pair: Array[Dictionary] = [
+		{"is_mine": true, "pos": Vector2(0.0, 0.0), "velocity": Vector2.ZERO, "speed": 10.0},
+		{"is_mine": true, "pos": Vector2(4.0, 0.0), "velocity": Vector2.ZERO, "speed": 10.0},
+	]
+	CombatSystems.apply_mine_repulsion(mines_pair, 0.5)
+	_check(Vector2(mines_pair[0].velocity).x < -0.5 and Vector2(mines_pair[1].velocity).x > 0.5, "BulletProximityAcceleration repels nearby mines apart")
+	var shrap := CombatSystems.spawn_mine_shrapnel({"pos": Vector2(10.0, 20.0), "velocity": Vector2.ZERO, "side": "player", "source_uid": 1, "target_uid": 2, "power": 1.0})
+	_check(shrap.size() == 16 and str(shrap[0].kind) == "mine_shrapnel" and is_equal_approx(float(shrap[0].penetration), 2.0), "SpawnBulletsEffectRules spawns 16 penetrating shrapnel bolts")
+	var bypass_hit := CombatSystems.intercept_shield(sd_ship, Vector2(20.0, 0.0), Vector2.ZERO, true)
+	_check(bypass_hit.is_empty(), "Mines with bypass_shields=true pass straight through active ArcShields")
+
+	# 32. Wave 9 - ArcShield.GetBlockedArc / CheckBlocked: Large Shield perimeter blocked by protruding operational part, Small Shield unblocked
+	var obs_ship := {
+		"position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0,
+		"ids": {CombatSystems.SHIELD_LARGE: [701], CombatSystems.SHIELD_SMALL: [702]},
+		"parts": {
+			701: {"uid": 701, "id": CombatSystems.SHIELD_LARGE, "hp": 4000.0, "cell": Vector2i(0, 0), "size": Vector2i(3, 3), "rotation": 1, "shield_active": true, "shield_hp": 18000.0, "shield_radius": 13.0, "shield_arc_rad": deg_to_rad(160.0), "health_type": "Operational"},
+			702: {"uid": 702, "id": CombatSystems.SHIELD_SMALL, "hp": 2000.0, "cell": Vector2i(0, 10), "size": Vector2i(2, 2), "rotation": 1, "shield_active": true, "shield_hp": 6000.0, "shield_radius": 7.5, "shield_arc_rad": deg_to_rad(90.0), "health_type": "Operational"},
+			# Operational module sitting right on Large Shield's forward perimeter (x ~ 14.5) and Small Shield's perimeter (x ~ 8.5, y ~ 11)
+			703: {"uid": 703, "id": CombatSystems.REACTOR_SMALL, "hp": 2000.0, "cell": Vector2i(14, 1), "size": Vector2i(2, 2), "health_type": "Operational"},
+			704: {"uid": 704, "id": CombatSystems.REACTOR_SMALL, "hp": 2000.0, "cell": Vector2i(8, 10), "size": Vector2i(2, 2), "health_type": "Operational"},
+		},
+	}
+	var lg_center := CombatSystems.shield_world_center(obs_ship, obs_ship.parts[701])
+	var sm_center := CombatSystems.shield_world_center(obs_ship, obs_ship.parts[702])
+	var lg_blocked := CombatSystems.intercept_shield(obs_ship, lg_center + Vector2(20.0, 0.0), lg_center)
+	var sm_unblocked := CombatSystems.intercept_shield(obs_ship, sm_center + Vector2(20.0, 0.0), sm_center)
+	_check(lg_blocked.is_empty(), "ArcShield.GetBlockedArc blocks Large Shield ray where operational part crosses perimeter")
+	_check(not sm_unblocked.is_empty() and int(sm_unblocked.uid) == 702, "Small Shield projects cleanly across friendly operational parts")
+
+	# 33. Wave 9 - Thermal Missile GridStatusApplication: floods heat across Chebyshev <= 3 tiles & 10% shield bleed
+	var th_target := {
+		"parts": {
+			801: {"id": CombatSystems.REACTOR_SMALL, "hp": 2000.0, "cell": Vector2i(2, 2), "size": Vector2i(2, 2), "heat": 0.0, "fire": 0.0, "health_type": "Operational"},
+			802: {"id": CombatSystems.LASER_SMALL, "hp": 1000.0, "cell": Vector2i(4, 2), "size": Vector2i(1, 2), "heat": 0.0, "fire": 0.0, "health_type": "Operational"},
+			803: {"id": "cosmoteer.corridor", "hp": 1000.0, "cell": Vector2i(12, 12), "size": Vector2i(1, 1), "heat": 0.0, "fire": 0.0, "health_type": "Operational"},
+			804: {"id": CombatSystems.SHIELD_SMALL, "hp": 2000.0, "cell": Vector2i(0, 2), "size": Vector2i(2, 2), "heat": 0.0, "fire": 0.0, "health_type": "Operational"},
+		},
+	}
+	var th_sh := CombatSystems.apply_thermal_missile_heat(th_target, 804, true)
+	_check(float(th_target.parts[804].heat) > 10.0 and float(th_target.parts[804].heat) < 25.0, "Thermal missile shield hit transfers 10% heat pool to shield generator")
+	var th_hull := CombatSystems.apply_thermal_missile_heat(th_target, 801, false)
+	_check(int(th_hull.heated_parts) >= 2 and float(th_target.parts[801].heat) > 40.0 and float(th_target.parts[802].heat) > 20.0 and float(th_target.parts[803].heat) == 0.0, "Thermal missile GridStatusApplication floods heat within 3-tile neighborhood only")
+
+	# 34. Wave 9 - Flak Dual-Filter Multi-Munition Airburst (4.0m radius shreds entire incoming missile cluster)
+	var flak_ship := {
+		"command": true, "position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0,
+		"ids": {CombatSystems.FLAK_CANNON: [901]},
+		"parts": {
+			901: {"uid": 901, "id": CombatSystems.FLAK_CANNON, "hp": 3000.0, "staffed": 2, "energy": 500, "flak_cooldown": 0.0, "flak_intercepts": 0, "cell": Vector2i.ZERO, "size": Vector2i(2, 2), "rotation": 1, "stats": {"crew_required": 2, "flak_defense_range": 90.0, "flak_defense_arc_deg": 120.0, "flak_defense_interval": 0.45}},
+		},
+	}
+	var salvo: Array[Dictionary] = [
+		{"side": "enemy", "kind": "missile", "pos": Vector2(45.0, 0.0), "hp": 250.0},
+		{"side": "enemy", "kind": "missile", "pos": Vector2(46.5, 1.2), "hp": 250.0},
+		{"side": "enemy", "kind": "mine", "pos": Vector2(44.0, -1.5), "hp": 400.0},
+		{"side": "enemy", "kind": "missile", "pos": Vector2(45.0, 18.0), "hp": 250.0},
+	]
+	var flak_kills := CombatSystems.tick_flak_defense(flak_ship, "player", salvo, 0.016)
+	_check(flak_kills.size() == 3 and int(flak_ship.parts[901].flak_intercepts) == 3, "Flak 4m airburst shreds all 3 clustered munitions while sparing distant missile (got %d)" % flak_kills.size())
 
 	print("DLL mechanics checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

@@ -16,7 +16,7 @@ class DllLogicExtractionTests(unittest.TestCase):
 
         trace = json.loads(LOGIC_TRACE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(trace["assembly"], "Cosmoteer")
-        self.assertGreaterEqual(len(trace["methods"]), 130)
+        self.assertGreaterEqual(len(trace["methods"]), 150)
         method_keys = {(m["type"], m["name"]) for m in trace["methods"]}
         for required in [
             ("Cosmoteer.Ships.Parts.Weapons.BulletEmitter", "Emit"),
@@ -58,6 +58,13 @@ class DllLogicExtractionTests(unittest.TestCase):
             ("Cosmoteer.Simulation.HitEffects.ChainLightningEffectRules", "DoChainStrikes"),
             ("Cosmoteer.Simulation.HitEffects.AreaShieldStatusApplicationEffectRules", "AffectShieldParts"),
             ("Cosmoteer.Ships.Crew.Jobs.SalvageJob", "CanAssistWithManipulator"),
+            ("Cosmoteer.Simulation.HitEffects.SpawnBulletsEffectRules", "DoEffect"),
+            ("Cosmoteer.Bullets.Death.BulletDeathByEnemyProximity", "FixedUpdate"),
+            ("Cosmoteer.Bullets.Death.BulletDeathBySpeed", "FixedUpdate"),
+            ("Cosmoteer.Ships.Parts.Defenses.ArcShield", "GetBlockedArc"),
+            ("Cosmoteer.Ships.Parts.Defenses.ArcShield", "CheckBlocked"),
+            ("Cosmoteer.Ships.Resources.ResourceManager", "SearchForSources"),
+            ("Cosmoteer.Ships.Formations.LineFormation", "MakeFormationInput"),
         ]:
             self.assertIn(required, method_keys, f"missing traced DLL method: {required}")
 
@@ -96,6 +103,16 @@ class DllLogicExtractionTests(unittest.TestCase):
         self.assertAlmostEqual(mech["nebula_physics"]["electron"]["angular_damping_factor"], 0.5, places=4)
         self.assertAlmostEqual(mech["nebula_physics"]["ion_storm"]["lightning_chance_per_tile_per_sec"], 0.006, places=4)
         self.assertEqual(mech["nebula_physics"]["ion_storm"]["raw_strike_damage"], 5000.0)
+        self.assertTrue(mech["mine_deployment"]["bypass_shields"])
+        self.assertEqual(mech["mine_deployment"]["shrapnel_count"], 16)
+        self.assertEqual(mech["mine_deployment"]["shrapnel_raw_damage"], 4800.0)
+        self.assertTrue(mech["arc_shield_obstruction"]["large_blocked_by_parts"])
+        self.assertFalse(mech["arc_shield_obstruction"]["small_blocked_by_parts"])
+        self.assertEqual(mech["arc_shield_obstruction"]["large_penetration_resistance"], 75.0)
+        self.assertEqual(mech["thermal_missile_heat"]["raw_heat_pool"], 8500.0)
+        self.assertEqual(mech["thermal_missile_heat"]["max_tile_cost"], 3)
+        self.assertEqual(mech["flak_airburst"]["blast_radius"], 4.0)
+        self.assertEqual(mech["flak_airburst"]["anti_bullet_damage"], 3000.0)
 
     @unittest.skipUnless(
         (COSMOTEER_ROOT / "Bin" / "Cosmoteer.dll").is_file(),
