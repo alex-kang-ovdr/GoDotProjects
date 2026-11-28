@@ -795,6 +795,7 @@ func install_barrier(a: Vector2i, b: Vector2i, kind: String, level: int = 1, mar
 	selected_edge_key = k
 	if mark_custom:
 		_custom_barriers_dirty = true
+	_invalidate_auto_unit_paths()
 	_sync_barrier_summary_hp()
 	_refresh_tool_buttons()
 	if arena != null:
@@ -818,6 +819,7 @@ func upgrade_barrier(a: Vector2i, b: Vector2i) -> int:
 	bh.hp = new_max
 	selected_edge_key = k
 	_custom_barriers_dirty = true
+	_invalidate_auto_unit_paths()
 	_sync_barrier_summary_hp()
 	_refresh_tool_buttons()
 	var mid := (Vector2(bh.a as Vector2i) + Vector2(bh.b as Vector2i)) * 0.5
@@ -843,6 +845,7 @@ func remove_barrier(a: Vector2i, b: Vector2i) -> bool:
 	if selected_edge_key == k:
 		selected_edge_key = ""
 	_custom_barriers_dirty = true
+	_invalidate_auto_unit_paths()
 	_sync_barrier_summary_hp()
 	_refresh_tool_buttons()
 	fx_events.append({"kind": "pop", "gx": mid.x, "gy": mid.y, "text": "벽·문 제거!", "color": RED, "t": 0.0, "dur": 0.65})
@@ -886,7 +889,19 @@ func _apply_door_lock_state() -> void:
 		if str(bh.kind) == "fire_door" and float(bh.hp) > 0.0:
 			bh.open = not door_locked
 			bh.auto_close_t = 0.0
+	_invalidate_auto_unit_paths()
 	_sync_barrier_summary_hp()
+
+func _invalidate_auto_unit_paths() -> void:
+	for u in units:
+		if float(u.hp) <= 0.0 or bool(u.manual_order):
+			continue
+		if float(u.move_t) <= 0.001:
+			u.path = [] as Array[Vector2i]
+			u.goal_cell = u.cell
+		else:
+			u.path = [] as Array[Vector2i]
+			u.goal_cell = u.next_cell
 
 func _sync_barrier_summary_hp() -> void:
 	var sum_hp := 0.0
@@ -1447,9 +1462,7 @@ func _pick_combat_tile_near_opponents(u: Dictionary, opponents: Array[Dictionary
 			var cand: Vector2i = oc + off
 			if not is_valid_tile(cand) or cand.x < min_col or cand.x > max_col:
 				continue
-			if off != Vector2i.ZERO and not is_def and str(get_barrier(cand, oc).get("kind", "")) == "wall":
-				continue
-			if off != Vector2i.ZERO and is_def and is_edge_blocking_melee(cand, oc):
+			if off != Vector2i.ZERO and is_edge_blocking_melee(cand, oc):
 				continue
 			if is_tile_claimed_by_team(cand, is_def, uid):
 				continue

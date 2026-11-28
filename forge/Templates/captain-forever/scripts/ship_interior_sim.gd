@@ -2024,10 +2024,12 @@ func _find_hostile_for_crew(c: Dictionary, part_uid: int) -> Dictionary:
 	for other in crew:
 		if float(other.hp) <= 0.0 or bool(other.is_friendly) == my_friendly:
 			continue
-		var op := model.part_at(other.cell)
+		var ocell: Vector2i = other.cell
+		var op := model.part_at(ocell)
+		if absi(ocell.x - my_cell.x) + absi(ocell.y - my_cell.y) == 1 and is_edge_blocking_enemy(my_cell, ocell):
+			continue
 		if op != null and op.uid == part_uid:
 			return other
-		var ocell: Vector2i = other.cell
 		if abs(ocell.x - my_cell.x) + abs(ocell.y - my_cell.y) == 1:
 			if not is_edge_blocking_enemy(my_cell, ocell):
 				if op != null and (is_corridor_kind(op.kind) or is_corridor_kind(model.part_at(my_cell).kind)):
