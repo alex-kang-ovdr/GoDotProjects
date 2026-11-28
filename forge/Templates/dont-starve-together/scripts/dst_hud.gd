@@ -165,6 +165,8 @@ class MinimapWidget extends Control:
 			var skind: String = str(st["kind"])
 			if skind == "pigking":
 				draw_circle(p, 4.6, Color(1.0, 0.84, 0.16))
+			elif skind == "resurrectionstone":
+				draw_circle(p, 4.0, Color(0.45, 0.98, 0.85) if not bool(st.get("used", false)) else Color(0.42, 0.45, 0.48))
 			else:
 				var scol: Color = Color(1.0, 0.58, 0.15) if skind == "campfire" else Color(0.95, 0.88, 0.42)
 				draw_circle(p, 3.2, scol)
@@ -690,10 +692,16 @@ func refresh() -> void:
 
 	var head_str: String = "%s(%.0f)" % [str(sim.equip_head["id"]), float(sim.equip_head["durability"])] if not sim.equip_head.is_empty() else "없음"
 	var body_str: String = "%s(%.0f)" % [str(sim.equip_body["id"]), float(sim.equip_body["durability"])] if not sim.equip_body.is_empty() else "없음"
-	equip_label.text = "[장비] 손:%s | 머리:%s | 몸통:%s | 테크Lv:%d | 스킬:%d개 | 공격배율:%.2f×" % [
-		sim.equip_hands if sim.equip_hands != "" else "맨손",
+	var hands_str: String = "맨손"
+	if sim.equip_hands != "":
+		hands_str = "%s(%d)" % [sim.equip_hands, int(sim.tool_durability[sim.equip_hands])] if sim.tool_durability.has(sim.equip_hands) else sim.equip_hands
+	var ch_tag: String = " | 🐾체스터" if int(sim.inventory.get("chester_eyebone", 0)) > 0 else ""
+	var ng_tag: String = (" | 악행:%d" % int(sim.krampus_state.get("actions", 0))) if int(sim.krampus_state.get("actions", 0)) > 0 else ""
+	equip_label.text = "[장비] 손:%s | 머리:%s | 몸통:%s | 테크Lv:%d | 스킬:%d개 | 공격:%.2f×%s%s" % [
+		hands_str,
 		head_str, body_str, sim.get_nearby_tech_level(),
 		sim.unlocked_skills.size(), sim.get_effective_damage_mult(),
+		ch_tag, ng_tag,
 	]
 
 	# 하단 원작 아이콘 클릭형 인벤토리 슬롯 갱신
@@ -744,7 +752,7 @@ func refresh() -> void:
 				sb.icon = null
 		for ch in cook_picker_box.get_children():
 			ch.queue_free()
-		var cookables: Array = ["meat", "meat_dried", "monstermeat", "monstermeat_dried", "egg", "carrot", "berries", "honey", "dragonfruit", "fish", "ice", "twigs"]
+		var cookables: Array = ["meat", "meat_dried", "monstermeat", "monstermeat_dried", "egg", "tallbirdegg", "carrot", "berries", "honey", "dragonfruit", "fish", "ice", "twigs"]
 		for cid in cookables:
 			var have: int = int(sim.inventory.get(cid, 0))
 			var used: int = cook_slots.count(cid)

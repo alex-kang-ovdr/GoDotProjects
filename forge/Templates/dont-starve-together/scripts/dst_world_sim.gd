@@ -71,6 +71,9 @@ var char_buff_timer: float = 0.0
 var heatrock_temp: float = 35.0
 var heatrock_range: int = 3
 var riding_beefalo: bool = false
+var chester_pos: Vector2 = Vector2(-1.8, -1.6)
+var krampus_state: Dictionary = {"actions": 0, "threshold": 32, "timetodecay": 60.0}
+var tool_durability: Dictionary = {}
 
 # 인사이트 스킬트리 (M5)
 var insight_points: int = 3
@@ -158,6 +161,9 @@ func init_world(database: DSTDatabase, seed_value: int = 20261126, char_id: Stri
 	riding_beefalo = false
 	heatrock_temp = 35.0
 	heatrock_range = 3
+	chester_pos = Vector2(-1.8, -1.6)
+	krampus_state = {"actions": 0, "threshold": 32, "timetodecay": 60.0}
+	tool_durability.clear()
 	abigail_pos = Vector2(2.0, 2.0)
 	_abigail_pulse_timer = 0.0
 	_wx_shock_timer = 0.0
@@ -193,6 +199,11 @@ func init_world(database: DSTDatabase, seed_value: int = 20261126, char_id: Stri
 		"lightbulb": 1,
 		"beefalowool": 2,
 		"trinket_4": 1,
+		"chester_eyebone": 1,
+		"bluegem": 1,
+		"redgem": 1,
+		"purplegem": 1,
+		"honeycomb": 1,
 	}
 	food_freshness = {
 		"berries": 1.0,
@@ -554,6 +565,7 @@ func _populate_world() -> void:
 		{"kind": "berrybush", "count": 14, "hp": 1, "min_r": 6.0, "max_r": 40.0},
 		{"kind": "lunar_crystal", "count": 6, "hp": 4, "min_r": 32.0, "max_r": 48.0},
 		{"kind": "spiderden", "count": 3, "hp": 5, "min_r": 18.0, "max_r": 36.0},
+		{"kind": "beehive", "count": 4, "hp": 3, "min_r": 12.0, "max_r": 34.0},
 	]
 	for spec in kinds:
 		for i in range(int(spec["count"])):
@@ -585,8 +597,13 @@ func _populate_world() -> void:
 		"fuel": 0.0, "max_fuel": 0.0, "cook_timer": 0.0, "cook_result": "",
 	})
 	_next_uid += 1
+	structures.append({
+		"id": _next_uid, "kind": "resurrectionstone", "pos": Vector2(12.0, -14.0),
+		"fuel": 0.0, "max_fuel": 0.0, "cook_timer": 0.0, "cook_result": "", "used": false,
+	})
+	_next_uid += 1
 
-	# 초기 거미 4마리 + 사바나 비팔로 무리 3마리 + 숲 돼지인간 2마리 배치
+	# 초기 거미 4마리 + 사바나 비팔로 무리 3마리 + 숲 돼지인간 2마리 + 키다리새/코알라판트/맥터스크 배치
 	for i in range(4):
 		var ang: float = float(i) * (TAU / 4.0) + 0.5
 		spawn_creature("spider", Vector2(cos(ang), sin(ang)) * 22.0)
@@ -596,6 +613,10 @@ func _populate_world() -> void:
 		bf["domestication"] = 0.0
 	for pi in range(2):
 		spawn_creature("pigman", Vector2(-17.0 - float(pi) * 3.5, 16.0 + float(pi) * 2.5))
+	spawn_creature("tallbird", Vector2(-24.0, -16.0))
+	spawn_creature("tallbird", Vector2(-28.0, -21.0))
+	spawn_creature("koalefant", Vector2(11.0, 12.0))
+	spawn_creature("walrus", Vector2(-26.0, 8.0))
 
 
 func spawn_creature(kind: String, pos: Vector2) -> Dictionary:
@@ -666,6 +687,8 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	else:
 		if character_id == "wx78":
 			move_speed *= (1.32 if char_buff_timer > 0.0 else 1.15)
+		if equip_hands == "cane":
+			move_speed *= 1.25
 		if not equip_body.is_empty():
 			var adef: Dictionary = db.data["armors"].get(str(equip_body.get("id", "")), {})
 			move_speed *= float(adef.get("speed_mult", 1.0))
@@ -692,7 +715,15 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	else:
 		player_vel = Vector2.ZERO
 
-	# 2b. 웬디 아비게일 동반 궤도 및 주변 광역 공격
+	# 2b. 체스터 눈뼈(chester_eyebone) 동반 추종 & 악행 자연 감쇠
+	if int(inventory.get("chester_eyebone", 0)) > 0 and not is_ghost:
+		var ch_goal: Vector2 = player_pos - player_facing.normalized() * 2.1 + Vector2(-0.8, 0.9)
+		if chester_pos.distance_to(ch_goal) > 0.25:
+			chester_pos = chester_pos.lerp(ch_goal, clamp(dt * 4.6, 0.0, 1.0))
+	if int(krampus_state.get("actions", 0)) > 0 and db != null and db.logic != null and db.logic.loaded:
+		krampus_state = db.logic.step_krampus_naughtiness(krampus_state, "", day, sim_dt, rng)
+
+	# 2c. 웬디 아비게일 동반 궤도 및 주변 광역 공격
 	if character_id == "wendy" and not is_ghost:
 		var orbit_ang: float = _total_elapsed * 1.4
 		var target_ab: Vector2 = player_pos + Vector2(cos(orbit_ang), sin(orbit_ang)) * 2.4
@@ -867,6 +898,13 @@ func _update_structures(dt: float) -> float:
 				s["dry_product"] = str(dr_next.get("product", "meat_dried"))
 				push_log("건조대 육포 완성: %s (Space/클릭 수확)" % str(s["dry_product"]))
 				push_floating(s["pos"], "육포 완성!", Color(0.95, 0.76, 0.42))
+		elif str(s["kind"]) == "beebox" and phase == "day" and get_season_name() != "winter":
+			s["honey_timer"] = float(s.get("honey_timer", 0.0)) + dt
+			if float(s["honey_timer"]) >= 30.0:
+				s["honey_timer"] = 0.0
+				var cur_h: int = int(s.get("honey_stored", 0))
+				if cur_h < 6:
+					s["honey_stored"] = cur_h + 1
 	return heater_power
 
 
@@ -881,8 +919,10 @@ func _update_environment_and_stats(dt: float, fire_power: float) -> void:
 		is_raining = (sname == "spring" and rng.randf() < 0.55) or (rng.randf() < 0.15)
 		rain_timer = rng.randf_range(60.0, 140.0)
 
-	# 습기 업데이트
-	update_moisture(dt, 1.0 if is_raining else 0.0, fire_power)
+	# 습기 업데이트 (눈우산 100% 방수 반영)
+	var head_id: String = str(equip_head.get("id", ""))
+	var has_eyebrella: bool = (head_id == "eyebrellahat")
+	update_moisture(dt, 0.0 if has_eyebrella else (1.0 if is_raining else 0.0), fire_power)
 
 	# 보온석(Thermal Stone) 5단계 상대온도 시뮬레이션 (components/heatrock.lua)
 	var hr_bonus_temp: float = 0.0
@@ -898,9 +938,11 @@ func _update_environment_and_stats(dt: float, fire_power: float) -> void:
 	var moist_penalty: float = -(moisture / 100.0) * float(surv["moisture_temp_penalty"])
 	var target_temp: float = world_temperature + moist_penalty + fire_power * 48.0 + hr_bonus_temp
 	var winter_insul: float = 135.0 if character_id == "wilson" else 0.0 # 윌슨 수염 겨울 단열 135
-	if str(equip_head.get("id", "")) == "beefalohat":
+	if head_id == "beefalohat":
 		winter_insul += 240.0
-	var summer_insul: float = 0.0
+	elif head_id == "walrushat":
+		winter_insul += 120.0
+	var summer_insul: float = 240.0 if has_eyebrella else 0.0
 	if unlocked_skills.has("survival_insulation"):
 		winter_insul += 120.0
 		summer_insul += 120.0
@@ -956,6 +998,8 @@ func _update_environment_and_stats(dt: float, fire_power: float) -> void:
 
 	if is_wet:
 		san_delta -= 0.055 * (moisture / 100.0)
+	if head_id == "walrushat":
+		san_delta += 0.111
 	if equip_hands == "nightsword":
 		san_delta -= 0.33
 	delta_sanity(san_delta * dt)
@@ -1044,16 +1088,43 @@ func _handle_creature_death(idx: int) -> void:
 	if idx < 0 or idx >= creatures.size():
 		return
 	var target: Dictionary = creatures[idx]
+	var vkind: String = str(target.get("kind", ""))
+	var vname: String = str(target.get("name", vkind))
+	var vpos: Vector2 = target["pos"]
+	var is_boss: bool = bool(target.get("boss", false))
 	var loot: Dictionary = target.get("loot", {})
 	for lk in loot.keys():
 		add_item(str(lk), int(loot[lk]))
-	if bool(target.get("boss", false)):
-		insight_points = min(15, insight_points + 2)
-		push_log("거대 보스 %s 처치! 전리품 + 인사이트 포인트 +2!" % str(target["name"]))
-		push_floating(target["pos"], "BOSS SLAIN! +2 INSIGHT", Color(1.0, 0.88, 0.30))
-	else:
-		push_log("%s 처치 완료! 전리품 획득." % str(target["name"]))
 	creatures.remove_at(idx)
+	if is_boss:
+		insight_points = min(15, insight_points + 2)
+		push_log("거대 보스 %s 처치! 전리품 + 인사이트 포인트 +2!" % vname)
+		push_floating(vpos, "BOSS SLAIN! +2 INSIGHT", Color(1.0, 0.88, 0.30))
+	else:
+		push_log("%s 처치 완료! 전리품 획득." % vname)
+		var nvals: Dictionary = db.logic.krampus.get("naughty_values", {}) if (db != null and db.logic != null and db.logic.loaded) else {}
+		var fallback_n: int = int(db.data.get("creatures", {}).get(vkind, {}).get("naughty", 0))
+		if nvals.has(vkind) and db != null and db.logic != null and db.logic.loaded:
+			krampus_state = db.logic.step_krampus_naughtiness(krampus_state, vkind, day, 0.0, rng)
+		elif fallback_n > 0:
+			var cur_act: int = int(krampus_state.get("actions", 0)) + fallback_n
+			var thr: int = max(1, int(krampus_state.get("threshold", 32)))
+			var sp_k: int = 0
+			if cur_act >= thr:
+				cur_act = 0
+				thr = 30 + rng.randi_range(1, 20)
+				sp_k = 2 if day > 50 else 1
+			krampus_state = {"actions": cur_act, "threshold": thr, "timetodecay": 60.0, "krampus_spawned": sp_k, "warning_level": 2 if (thr - cur_act) < 10 else 0}
+		var k_cnt: int = int(krampus_state.get("krampus_spawned", 0))
+		if k_cnt > 0:
+			krampus_state["krampus_spawned"] = 0
+			for ki in range(k_cnt):
+				var kr: Dictionary = spawn_creature("krampus", player_pos + Vector2(6.5 + float(ki) * 2.0, -3.5))
+				kr["aggro"] = true
+			push_log("악행 임계치 초과! 크람푸스 ×%d 출현!" % k_cnt)
+			push_floating(player_pos, "😈 크람푸스 출현!", Color(1.0, 0.25, 0.28))
+		elif int(krampus_state.get("warning_level", 0)) >= 2:
+			push_log("크람푸스의 불길한 쉭쉭거림이 들립니다... (악행 %d/%d)" % [int(krampus_state.get("actions", 0)), int(krampus_state.get("threshold", 32))])
 
 
 func player_attack_nearest() -> Dictionary:
@@ -1104,19 +1175,54 @@ func player_attack_nearest() -> Dictionary:
 		phys_dmg = DSTDatabase.planar_entity_absorb(phys_dmg)
 
 	var total_dmg: float = phys_dmg + planar_dmg
+	var ranged_elem: String = str(w.get("ranged", ""))
+	var was_frozen: bool = float(target.get("frozen_timer", 0.0)) > 0.0
 	target["hp"] = float(target["hp"]) - total_dmg
 	target["aggro"] = true
 	target["hit_flash"] = 0.22
+	if ranged_elem == "ice":
+		var fz_cur: Dictionary = target.get("freezable", {"state": "NORMAL", "coldness": 0.0, "resistance": 2.0, "wearofftime": 6.0, "damage_to_break": 35.0})
+		var fz_next: Dictionary = DSTLogicEngine.step_freezable(fz_cur, 1.2, 0.0, 0.0)
+		target["freezable"] = fz_next
+		if str(fz_next.get("state", "")) == "FROZEN":
+			target["frozen_timer"] = 5.0
+			push_floating(target["pos"], "❄ 완전 빙결!", Color(0.52, 0.94, 1.0))
+		else:
+			push_floating(target["pos"], "❄ 냉기 -%.0f" % total_dmg, Color(0.65, 0.92, 1.0))
+	elif ranged_elem == "fire":
+		target["burn_timer"] = 4.0
+		target["frozen_timer"] = 0.0
+		push_floating(target["pos"], "🔥 화염구 -%.0f" % total_dmg, Color(1.0, 0.46, 0.16))
+	else:
+		if was_frozen and total_dmg >= 30.0:
+			target["frozen_timer"] = 0.0
+			target["freezable"] = {"state": "NORMAL", "coldness": 0.0, "resistance": 2.0, "wearofftime": 6.0, "damage_to_break": 35.0}
+			push_floating(target["pos"], "💥 빙결 파쇄 -%.0f" % total_dmg, Color(0.75, 0.96, 1.0))
+		elif planar_dmg > 0.0:
+			push_floating(target["pos"], "-%.0f (+%.0f⚡)" % [phys_dmg, planar_dmg], Color(0.50, 0.94, 1.0))
+		else:
+			push_floating(target["pos"], "-%.0f" % total_dmg, Color(1.0, 0.90, 0.45))
 	# 비팔로 무리 협공 (Herd Mentality)
 	if str(target.get("kind", "")) == "beefalo":
 		riding_beefalo = false
 		for oc in creatures:
 			if str(oc.get("kind", "")) == "beefalo" and oc["pos"].distance_to(target["pos"]) <= 15.0:
 				oc["aggro"] = true
-	if planar_dmg > 0.0:
-		push_floating(target["pos"], "-%.0f (+%.0f⚡)" % [phys_dmg, planar_dmg], Color(0.50, 0.94, 1.0))
-	else:
-		push_floating(target["pos"], "-%.0f" % total_dmg, Color(1.0, 0.90, 0.45))
+
+	# 도구·지팡이 유한 내구도 차감 (finiteuses.lua)
+	var max_w_uses: int = int(w.get("uses", 999999))
+	if w_id != "unarmed" and max_w_uses < 9000:
+		var cur_u: int = int(tool_durability.get(w_id, max_w_uses))
+		var td_ev: Dictionary = db.logic.step_tool_durability(w_id, cur_u, 1) if (db != null and db.logic != null and db.logic.loaded) else {"uses": max(0, cur_u - 1), "broken": cur_u - 1 <= 0}
+		var rem_u: int = int(td_ev.get("uses", max(0, cur_u - 1)))
+		if rem_u <= 0:
+			tool_durability.erase(w_id)
+			consume_item(w_id, 1)
+			if int(inventory.get(w_id, 0)) <= 0:
+				equip_hands = ""
+			push_log("장비 내구도 소진 파손: %s" % str(w["name"]))
+		else:
+			tool_durability[w_id] = rem_u
 
 	# 위그프리드 전투 흡혈 패시브
 	if character_id == "wathgrithr":
@@ -1132,11 +1238,21 @@ func player_attack_nearest() -> Dictionary:
 
 func interact_nearest() -> bool:
 	if is_ghost:
+		for s in structures:
+			if str(s["kind"]) == "resurrectionstone" and not bool(s.get("used", false)) and player_pos.distance_to(s["pos"]) < 5.0:
+				s["used"] = true
+				revive_player(false)
+				push_log("부활 제단(Touch Stone) 가동 — 최대 체력 페널티 없이 부활했습니다!")
+				push_floating(s["pos"], "무페널티 부활!", Color(0.58, 0.98, 0.80))
+				return true
 		revive_player(true)
 		return true
 
-	# 1. 동굴 입구, 모닥불, 돼지왕(Pig King) 금화 교역, 건조대(Drying Rack), 비팔로 교감/기승
-	for s in structures:
+	# 1. 동굴 입구, 모닥불, 돼지왕 금화 교역, 건조대, 양봉장, 새장, 천막 상호작용 (플레이어 최근접 구조물 우선 순회)
+	var hint_msg: String = ""
+	var near_structs: Array = structures.duplicate()
+	near_structs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return player_pos.distance_to(a["pos"]) < player_pos.distance_to(b["pos"]))
+	for s in near_structs:
 		if str(s["kind"]) == "cave_entrance" and player_pos.distance_to(s["pos"]) < 3.6:
 			toggle_shard()
 			return true
@@ -1163,8 +1279,7 @@ func interact_nearest() -> bool:
 					push_log("돼지왕 공물 바침(%s) → 금덩이 ×%d 획득!" % [offer, g_cnt])
 					push_floating(s["pos"], "+%d 금덩이!" % g_cnt, Color(1.0, 0.88, 0.24))
 					return true
-			push_log("돼지왕에게 바칠 고기·계란·생선 또는 장신구가 필요합니다.")
-			return false
+			hint_msg = "돼지왕에게 바칠 고기·계란·생선 또는 장신구가 필요합니다."
 		if str(s["kind"]) == "meatrack" and player_pos.distance_to(s["pos"]) < 3.4:
 			if bool(s.get("dry_done", false)):
 				var prod: String = str(s.get("dry_product", "meat_dried"))
@@ -1185,8 +1300,45 @@ func interact_nearest() -> bool:
 						push_log("건조대에 %s 거치 완료! (비 오면 일시정지)" % raw_m)
 						push_floating(s["pos"], "건조 시작!", Color(0.92, 0.74, 0.48))
 						return true
-				push_log("건조대에 걸 고기(meat/monstermeat)가 필요합니다.")
-				return false
+				hint_msg = "건조대에 걸 고기(meat/monstermeat)가 필요합니다."
+		if str(s["kind"]) == "beebox" and player_pos.distance_to(s["pos"]) < 3.5:
+			var h_cnt: int = int(s.get("honey_stored", 0))
+			if h_cnt > 0:
+				add_item("honey", h_cnt)
+				food_freshness["honey"] = 1.0
+				s["honey_stored"] = 0
+				push_log("양봉장 꿀 수확: 꿀 ×%d 획득!" % h_cnt)
+				push_floating(s["pos"], "+%d 꿀!" % h_cnt, Color(1.0, 0.84, 0.24))
+				return true
+			hint_msg = "양봉장에 아직 수확할 꿀이 없습니다 (낮 시간 자동 숙성)."
+		if str(s["kind"]) == "birdcage" and player_pos.distance_to(s["pos"]) < 3.4:
+			for bird_food in ["monstermeat", "monstermeat_dried", "meat"]:
+				if consume_item(bird_food, 1):
+					add_item("egg", 1)
+					food_freshness["egg"] = 1.0
+					push_log("새장 급여(%s) → 신선한 알 ×1 변환 완료!" % bird_food)
+					push_floating(s["pos"], "+1 알!", Color(1.0, 0.96, 0.78))
+					return true
+			hint_msg = "새장에 먹일 괴물고기 또는 고기가 필요합니다."
+		if str(s["kind"]) == "tent" and player_pos.distance_to(s["pos"]) < 3.8:
+			if phase != "day" and hunger >= 20.0:
+				hunger = max(0.0, hunger - 20.0)
+				apply_health_delta(40.0, "tent")
+				delta_sanity(50.0)
+				temperature = clamp(temperature + 15.0, 22.0, 45.0)
+				push_log("천막 숙면 완료! (HP +40 · 정신력 +50 · 허기 -20)")
+				push_floating(s["pos"], "💤 숙면 회복!", Color(0.68, 0.95, 0.78))
+				return true
+			hint_msg = "천막은 황혼이나 밤에 허기 20 이상일 때 사용할 수 있습니다."
+
+	# 1a. 해안가/보트 바다 낚시 (oceanfishingrod)
+	if int(inventory.get("oceanfishingrod", 0)) > 0 and (on_boat or player_pos.length() >= 45.0):
+		var _f_ev: Dictionary = db.logic.step_ocean_fish_reel("oceanfish_small_1", {"stamina": 0.0, "distance": 0.4, "struggling": false}, true, 0.5) if (db != null and db.logic != null and db.logic.loaded) else {"caught": true}
+		add_item("fish", 1)
+		food_freshness["fish"] = 1.0
+		push_log("바다 낚시 성공! 신선한 생선 ×1 어획!")
+		push_floating(player_pos, "🎣 +1 생선!", Color(0.55, 0.92, 1.0))
+		return true
 
 	# 1b. 사바나 비팔로 먹이주기·길들이기 및 기승 토글
 	for c in creatures:
@@ -1244,6 +1396,8 @@ func interact_nearest() -> bool:
 			best_dist = d
 			best_idx = i
 	if best_idx == -1:
+		if hint_msg != "":
+			push_log(hint_msg)
 		return false
 
 	var res: Dictionary = resources[best_idx]
@@ -1293,6 +1447,12 @@ func interact_nearest() -> bool:
 				food_freshness["monstermeat"] = 1.0
 				push_log("거미집 철거: 거미줄 ×%d, 괴물고기 ×1" % (2 + bonus))
 				push_floating(res["pos"], "+%d 거미줄" % (2 + bonus), Color(0.92, 0.92, 0.96))
+			"beehive":
+				add_item("honeycomb", 1)
+				add_item("honey", 2 + bonus)
+				food_freshness["honey"] = 1.0
+				push_log("야생 벌집 채집: 벌집 조각 ×1, 꿀 ×%d" % (2 + bonus))
+				push_floating(res["pos"], "+1 벌집 +%d 꿀" % (2 + bonus), Color(1.0, 0.85, 0.28))
 	else:
 		push_floating(res["pos"], "채집 (%d/%d)" % [int(res["max_hp"]) - int(res["hp"]), int(res["max_hp"])], Color(0.9, 0.9, 0.85))
 	return true
@@ -1301,11 +1461,12 @@ func interact_nearest() -> bool:
 func get_nearby_tech_level() -> int:
 	var lvl: int = 0
 	for s in structures:
-		if str(s["kind"]) == "researchlab" and player_pos.distance_to(s["pos"]) < 7.0:
+		var sk: String = str(s["kind"])
+		if sk == "researchlab" and player_pos.distance_to(s["pos"]) < 7.0:
 			lvl = max(lvl, 1)
-		elif (str(s["kind"]) == "researchlab2" or str(s["kind"]) == "lunar_forge") and player_pos.distance_to(s["pos"]) < 7.5:
+		elif (sk == "researchlab2" or sk == "researchlab4" or sk == "lunar_forge") and player_pos.distance_to(s["pos"]) < 7.5:
 			lvl = max(lvl, 2)
-		elif str(s["kind"]) == "ancient_altar" and player_pos.distance_to(s["pos"]) < 8.5:
+		elif (sk == "ancient_altar" or sk == "researchlab3") and player_pos.distance_to(s["pos"]) < 8.5:
 			lvl = max(lvl, 3)
 	if get_biome_at(player_pos) == "moon_island":
 		lvl = max(lvl, 2)
@@ -1343,7 +1504,17 @@ func craft_recipe(recipe_id: String) -> bool:
 
 	var rtype: String = str(r.get("result_type", "item"))
 	if rtype == "structure":
-		var pos: Vector2 = player_pos + player_facing.normalized() * 2.4
+		var pos: Vector2 = player_pos + player_facing.normalized() * 2.6
+		for attempt in range(10):
+			var overlap: bool = false
+			for ex_s in structures:
+				if pos.distance_to(ex_s["pos"]) < 2.0:
+					overlap = true
+					break
+			if not overlap:
+				break
+			var ang_s: float = float(attempt + 1) * 0.85
+			pos = player_pos + Vector2(cos(ang_s), sin(ang_s)) * 3.2
 		if recipe_id == "farm_plot":
 			farm_plots.append({
 				"id": _next_uid, "pos": pos, "crop": "carrot", "stage": 0, "timer": 0.0,
@@ -1554,10 +1725,24 @@ func _update_creatures(dt: float) -> void:
 			h["aggro"] = true
 		push_log("하운드 습격 경보 [%s · %s ×%d]! 접근 중입니다." % [str(wave.get("tier", "intro")).to_upper(), str(wave.get("variant", "hound")), scnt])
 
-	for c in creatures:
+	for ci in range(creatures.size() - 1, -1, -1):
+		var c: Dictionary = creatures[ci]
 		c["cd"] = max(0.0, float(c["cd"]) - dt)
 		c["hit_flash"] = max(0.0, float(c.get("hit_flash", 0.0)) - dt)
 		c["shield_timer"] = max(0.0, float(c.get("shield_timer", 0.0)) - dt)
+		var b_rem: float = float(c.get("burn_timer", 0.0))
+		if b_rem > 0.0:
+			c["burn_timer"] = max(0.0, b_rem - dt)
+			c["hp"] = float(c["hp"]) - 8.0 * dt
+			if float(c["hp"]) <= 0.0:
+				_handle_creature_death(ci)
+				continue
+		var f_rem: float = float(c.get("frozen_timer", 0.0))
+		if f_rem > 0.0:
+			c["frozen_timer"] = max(0.0, f_rem - dt)
+			if float(c["frozen_timer"]) <= 0.0:
+				c["freezable"] = {"state": "NORMAL", "coldness": 0.0, "resistance": 2.0, "wearofftime": 6.0, "damage_to_break": 35.0}
+			continue
 		# 보름달 밤 돼지인간 <-> 늑대돼지 자동 변신 (werepig)
 		if shard == "master":
 			if str(c["kind"]) == "pigman" and phase == "night" and moon_phase == "full":

@@ -206,6 +206,11 @@ def main() -> None:
     beefalo_anims = merge_anims(get_zip("beefalo_basic.zip"), get_zip("beefalo_actions.zip"), get_zip("beefalo_actions_domestic.zip"))
     pig_anims = merge_anims(get_zip("ds_pig_basic.zip"), get_zip("ds_pig_actions.zip"))
     werepig_anims = merge_anims(get_zip("werepig_basic.zip"), get_zip("ds_pig_basic.zip"))
+    chester_anims = merge_anims(get_zip("chester.zip"))
+    tallbird_anims = merge_anims(get_zip("ds_tallbird_basic.zip"))
+    koalefant_anims = merge_anims(get_zip("koalefant_basic.zip"), get_zip("koalefant_actions.zip"))
+    krampus_anims = merge_anims(get_zip("krampus_basic.zip"))
+    walrus_anims = merge_anims(get_zip("walrus_basic.zip"), get_zip("walrus_actions.zip"), get_zip("walrus_attacks.zip"))
 
     # Load existing single-frame bundle so we preserve every static fallback
     existing_path = DATA_OUT / "dst_kanim_sprites_extracted.txt"
@@ -277,6 +282,15 @@ def main() -> None:
     add_clip("icebox", "idle", ["ice_box.zip"], None, ["closed", "idle"], 96, 4, 5.0, update_static=True)
     add_clip("pigking", "idle", ["pig_king.zip"], None, ["idle", "happy", "cointoss"], 128, 4, 6.5, update_static=True)
     add_clip("spiderden", "idle", ["spider_cocoon.zip"], None, ["cocoon_large", "cocoon_medium", "cocoon_small", "idle"], 112, 4, 5.5, update_static=True)
+    add_clip("researchlab4", "idle", ["researchlab4.zip"], None, ["proximity_loop", "idle"], 108, 4, 7.0, update_static=True)
+    add_clip("researchlab3", "idle", ["researchlab3.zip"], None, ["proximity_loop", "idle"], 112, 4, 7.5, update_static=True)
+    add_clip("beebox", "idle", ["bee_box.zip"], None, ["bees_loop", "honey2", "idle"], 104, 4, 6.5, update_static=True)
+    add_clip("birdcage", "idle", ["bird_cage.zip", "crow_build.zip"], None, ["idle_bird", "peck", "idle_empty"], 108, 4, 6.0, update_static=True)
+    add_clip("tent", "idle", ["tent.zip"], None, ["sleep_loop", "idle"], 112, 4, 5.5, update_static=True)
+    add_clip("resurrectionstone", "idle", ["resurrection_stone.zip"], None, ["idle_activate", "idle_off"], 112, 4, 6.0, update_static=True)
+    add_clip("beehive", "idle", ["beehive.zip"], None, ["cocoon_small", "idle"], 96, 4, 5.0, update_static=True)
+    add_clip("chester", "idle", ["chester_build.zip", "chester.zip"], chester_anims, ["idle_loop", "idle_loop_open", "closed"], 88, 4, 6.5, update_static=True)
+    add_clip("chester", "run", ["chester_build.zip", "chester.zip"], chester_anims, ["open", "idle_loop_open", "idle_loop"], 88, 4, 9.5)
 
     # 4. Swaying World Foliage
     add_clip("evergreen", "idle", ["evergreen_new.zip"], get_zip("evergreen_tall_old.zip").get("anims"), ["sway1_loop_tall", "idle_tall"], 112, 4, 4.5)
@@ -291,6 +305,10 @@ def main() -> None:
         ("beefalo", ["beefalo_build.zip"], beefalo_anims, 112),
         ("pigman", ["pig_build.zip"], pig_anims, 96),
         ("werepig", ["werepig_build.zip", "pig_build.zip"], werepig_anims, 104),
+        ("tallbird", ["ds_tallbird_basic.zip"], tallbird_anims, 108),
+        ("koalefant", ["koalefant_summer_build.zip"], koalefant_anims, 116),
+        ("walrus", ["walrus_build.zip"], walrus_anims, 104),
+        ("krampus", ["krampus_build.zip"], krampus_anims, 104),
         ("crawlinghorror", ["shadow_insanity1_basic.zip"], None, 96),
         ("terrorbeak", ["shadow_insanity2_basic.zip"], None, 96),
         ("deerclops", ["deerclops_build.zip"], deerclops_anims, 128),
@@ -336,6 +354,26 @@ def main() -> None:
             "silk": ["silk.tex"],
             "beefalowool": ["beefalowool.tex"],
             "trinket_4": ["trinket_4.tex"],
+            "researchlab3": ["researchlab3.tex"],
+            "researchlab4": ["researchlab4.tex"],
+            "beebox": ["beebox.tex"],
+            "birdcage": ["birdcage.tex"],
+            "tent": ["tent.tex"],
+            "cane": ["cane.tex"],
+            "icestaff": ["icestaff.tex"],
+            "firestaff": ["firestaff.tex"],
+            "goldenaxe": ["goldenaxe.tex"],
+            "goldenpickaxe": ["goldenpickaxe.tex"],
+            "oceanfishingrod": ["oceanfishingrod.tex"],
+            "honeycomb": ["honeycomb.tex"],
+            "tallbirdegg": ["tallbirdegg.tex"],
+            "krampus_sack": ["krampus_sack.tex"],
+            "bluegem": ["bluegem.tex"],
+            "redgem": ["redgem.tex"],
+            "purplegem": ["purplegem.tex"],
+            "eyebrellahat": ["eyebrellahat.tex"],
+            "walrushat": ["walrushat.tex"],
+            "chester_eyebone": ["chester_eyebone.tex", "chester_eyebone_closed.tex"],
         }
         added_ic = 0
         with zipfile.ZipFile(dst_root / "data" / "databundles" / "images.zip") as iz:

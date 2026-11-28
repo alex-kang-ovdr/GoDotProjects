@@ -108,3 +108,12 @@
   - **사바나 비팔로(`beefalo`) 무리 생태·길들이기·기승**: 평화 배회, 피격 시 반경 `15m` 무리 협공(Herd Mentality), 풀/잔가지 먹이주기(`DSTLogicEngine.step_beefalo_domestication` 순종도 상승) 후 `Space`/클릭 기승(`8.4` 고속 질주 및 탑승 고도 동기화)
   - **숲 돼지인간(`pigman`) ↔ 보름달 늑대돼지(`werepig`) 변신**: 보름달 밤(`moon_phase == "full"`) 적대적 늑대돼지 변신 및 낮(`day`) 자동 복귀, 렌더러 실시간 KAnim 클립 교체
   - **거미집(`spiderden`) 및 연금술 엔진(`researchlab2`, Tech Lv 2) 테크 루프**: `hambat`(`59.5` 공격력), `minerhat`(양손 자유 머리 광원·야간 찰리 면역), `beefalohat`(`+240` 겨울 단열), `heatrock`(`DSTLogicEngine.eval_heatrock_state` 5단계 화로 축열·발광), `meatrack`(`db.logic.step_drying_rack` 강우 시 일시정지·맑은 날 `meat_dried` 육포 완성), `icebox`(`0.5×` 식량 부패율 감속) 복원
+
+## 13. 마법 조작기(Lv3)·원소 지팡이·양봉·새장·천막·부활 제단·체스터·크람푸스 라이브 복원 (`v1.8.0`)
+- **추가 KAnim 다중 프레임 클립(94종) 및 아이콘(82종) 확장 추출 (`extract_dst_kanim_clips.py`)**:
+  - **94종** 4프레임 KAnim 스프라이트시트 + **53종** 정적 스프라이트(`data/dst_kanim_sprites_extracted.txt`, `1.33 MB`) 및 **82종** 원작 인벤토리·제작 아이콘(`data/dst_textures_extracted.txt`) 추출 완료
+  - 신규 추출 엔티티/아이템: `researchlab4`(요술모자 장치), `researchlab3`(그림자 조작기), `beebox`(양봉장), `birdcage`(새장+까마귀), `tent`(천막), `resurrectionstone`(부활 제단), `beehive`(야생 벌집), `chester`(체스터 동반자 `idle`/`run`), `tallbird`/`koalefant`/`walrus`/`krampus`(`idle`/`run`/`atk` 각 4프레임), `icestaff`, `firestaff`, `cane`, `goldenaxe`, `goldenpickaxe`, `oceanfishingrod`, `eyebrellahat`, `walrushat`, `chester_eyebone`, `bluegem`/`redgem`/`purplegem`, `krampus_sack`, `tallbirdegg`, `honeycomb`
+- **월드 시뮬레이션·렌더러·HUD 통합 복원 (`dst_world_sim.gd`, `dst_renderer.gd`, `dst_hud.gd`)**:
+  - **마법 프로토타이퍼(`researchlab4` / `researchlab3`) 및 원소 지팡이**: 지상에서 `researchlab3` 건설 시 Tech Lv 3 해금, `icestaff` 원거리 사격(`8.5m`)으로 `DSTLogicEngine.step_freezable` 빙결 상태이상 및 서리 틴트 적용, `firestaff` 화염구 점화(`burn_timer` 지속 화염 피해 및 해동), `step_tool_durability` 유한 내구도 차감
+  - **거점 자급자족 & 숙면 & 해양 낚시**: `beebox`(낮 시간 자동 꿀 숙성·수확), `birdcage`(괴물고기/고기 → 신선한 `egg` 변환), `tent`(야간 허기 `-20` 소모 → 체력 `+40`·정신력 `+50` 회복), `oceanfishingrod`(`step_ocean_fish_reel` 해안/보트 생선 어획)
+  - **체스터 동반자·크람푸스 악행·부활 제단·명품 장비**: `chester_eyebone` 보유 시 체스터 실시간 점프 추종, 무고한 생물(`koalefant`/`beefalo`/`pigman`/`tallbird`) 살생 시 `step_krampus_naughtiness` 악행 누적 및 `krampus` 소환(`krampus_sack` 드랍), `resurrectionstone` 유령 상태 최대 체력 페널티 `0%` 완전 부활, `cane`(`+25%` 이동속도), `eyebrellahat`(`100%` 완전 방수·`+240` 여름 단열), `walrushat`(정신력 오라·겨울 단열) 복원

@@ -35,9 +35,9 @@ func _run() -> void:
 	DSTMedia.ensure_loaded()
 	_check(DSTMedia.terrain_tiles.size() >= 10, "MEDIA_TILES", "tiles=%d" % DSTMedia.terrain_tiles.size())
 	_check(DSTMedia.portraits.size() >= 6, "MEDIA_PORTRAITS", "portraits=%d" % DSTMedia.portraits.size())
-	_check(DSTMedia.icons.size() >= 62, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
-	_check(DSTMedia.kanim_sprites.size() >= 41, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
-	_check(DSTMedia.kanim_clips.size() >= 73, "MEDIA_KANIM_CLIPS_73", "clips=%d" % DSTMedia.kanim_clips.size())
+	_check(DSTMedia.icons.size() >= 82, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
+	_check(DSTMedia.kanim_sprites.size() >= 53, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
+	_check(DSTMedia.kanim_clips.size() >= 94, "MEDIA_KANIM_CLIPS_94", "clips=%d" % DSTMedia.kanim_clips.size())
 	var w_run_clip: Dictionary = DSTMedia.get_kanim_clip("wilson", "run")
 	var ab_clip: Dictionary = DSTMedia.get_kanim_clip("abigail", "idle")
 	var cf_clip: Dictionary = DSTMedia.get_kanim_clip("campfire", "idle")
@@ -759,6 +759,93 @@ func _run() -> void:
 			if str(cr["kind"]) == "werepig":
 				reverted_pig = false
 		_check(reverted_pig, "V17_DAY_WEREPIG_REVERT_PIGMAN")
+
+		# v1.8.0 마법 조작기(Lv3)·원소 지팡이(빙결/화염)·양봉장·새장·천막·부활제단·체스터·크람푸스·눈우산·워킹케인 검증
+		var mag_sim: DSTWorldSim = DSTWorldSim.new()
+		mag_sim.init_world(db, 2029, "wilson")
+		mag_sim.add_item("goldnugget", 12)
+		mag_sim.add_item("log", 24)
+		mag_sim.add_item("rocks", 16)
+		mag_sim.add_item("twigs", 24)
+		mag_sim.add_item("cutgrass", 24)
+		mag_sim.add_item("flint", 8)
+		mag_sim.add_item("silk", 10)
+		mag_sim.add_item("honeycomb", 2)
+		mag_sim.add_item("honey", 4)
+		mag_sim.add_item("bluegem", 3)
+		mag_sim.add_item("redgem", 3)
+		mag_sim.add_item("purplegem", 2)
+		mag_sim.add_item("nightmarefuel", 8)
+		mag_sim.add_item("monstermeat", 3)
+		# 1) 요술모자 장치(Lv2) -> 그림자 조작기(지상 Tech Lv 3) + 얼음/화염 지팡이 + 워킹 케인 + 눈우산
+		_check(mag_sim.craft_recipe("researchlab") and mag_sim.craft_recipe("researchlab4") and mag_sim.craft_recipe("researchlab3") and mag_sim.get_nearby_tech_level() == 3, "V18_SHADOW_MANIPULATOR_SURFACE_LV3")
+		_check(mag_sim.craft_recipe("spear") and mag_sim.craft_recipe("icestaff") and mag_sim.craft_recipe("spear") and mag_sim.craft_recipe("firestaff") and mag_sim.craft_recipe("cane") and mag_sim.craft_recipe("eyebrellahat") and mag_sim.craft_recipe("oceanfishingrod"), "V18_CRAFT_MAGIC_STAVES_CANE_EYEBRELLA")
+		# 2) 워킹 케인 +25% 이속 & 체스터 동반 추종 & 눈우산 100% 방수
+		mag_sim.equip_hands = "cane"
+		mag_sim.equip_armor("eyebrellahat")
+		mag_sim.is_raining = true
+		mag_sim.moisture = 0.0
+		var cane_p0: Vector2 = mag_sim.player_pos
+		mag_sim.step(1.0, Vector2(1.0, 0.0))
+		_check(mag_sim.player_pos.distance_to(cane_p0) > 7.2 and _approx(mag_sim.moisture, 0.0), "V18_CANE_SPEED_AND_EYEBRELLA_WATERPROOF", "dist=%.2f moist=%.2f" % [mag_sim.player_pos.distance_to(cane_p0), mag_sim.moisture])
+		# 3) 얼음 지팡이 원거리 2타 -> 적 완전 빙결(frozen_timer > 0) -> 화염 지팡이 발화 해동
+		var tb_t: Dictionary = mag_sim.spawn_creature("tallbird", mag_sim.player_pos + Vector2(6.5, 0.0))
+		mag_sim.equip_hands = "icestaff"
+		mag_sim.attack_cooldown = 0.0
+		mag_sim.player_attack_nearest()
+		mag_sim.attack_cooldown = 0.0
+		mag_sim.player_attack_nearest()
+		_check(float(tb_t.get("frozen_timer", 0.0)) >= 4.5 and int(mag_sim.tool_durability.get("icestaff", 20)) == 18, "V18_ICESTAFF_RANGED_FREEZE_AND_DURABILITY", str(tb_t.get("frozen_timer", 0.0)))
+		mag_sim.equip_hands = "firestaff"
+		mag_sim.attack_cooldown = 0.0
+		mag_sim.player_attack_nearest()
+		_check(_approx(float(tb_t.get("frozen_timer", 0.0)), 0.0) and float(tb_t.get("burn_timer", 0.0)) > 3.5, "V18_FIRESTAFF_IGNITE_THAW")
+		# 4) 양봉장 꿀 숙성 수확 + 새장 괴물고기->알 변환 + 천막 야간 숙면 + 해안 낚시
+		_check(mag_sim.craft_recipe("beebox") and mag_sim.craft_recipe("birdcage") and mag_sim.craft_recipe("tent"), "V18_CRAFT_BEEBOX_BIRDCAGE_TENT")
+		mag_sim.time_in_day = 60.0 # day
+		mag_sim._update_clock_and_moon()
+		mag_sim.is_raining = false
+		mag_sim.step(35.0, Vector2.ZERO) # beebox +1 honey
+		for s in mag_sim.structures:
+			if str(s["kind"]) == "beebox":
+				mag_sim.player_pos = s["pos"] + Vector2(0.4, 0.0)
+		var h_before: int = int(mag_sim.inventory.get("honey", 0))
+		_check(mag_sim.interact_nearest() and int(mag_sim.inventory.get("honey", 0)) > h_before, "V18_BEEBOX_HARVEST_HONEY")
+		for s in mag_sim.structures:
+			if str(s["kind"]) == "birdcage":
+				mag_sim.player_pos = s["pos"] + Vector2(0.4, 0.0)
+		var e_before: int = int(mag_sim.inventory.get("egg", 0))
+		_check(mag_sim.interact_nearest() and int(mag_sim.inventory.get("egg", 0)) == e_before + 1, "V18_BIRDCAGE_MONSTERMEAT_TO_EGG")
+		for s in mag_sim.structures:
+			if str(s["kind"]) == "tent":
+				mag_sim.player_pos = s["pos"] + Vector2(0.4, 0.0)
+		mag_sim.time_in_day = 440.0 # night
+		mag_sim._update_clock_and_moon()
+		mag_sim.health = 80.0
+		mag_sim.sanity = 100.0
+		_check(mag_sim.interact_nearest() and mag_sim.health >= 119.0 and mag_sim.sanity >= 148.0, "V18_TENT_NIGHT_SLEEP_HEAL")
+		mag_sim.player_pos = Vector2(48.0, 0.0) # 해안가 바다 낚시
+		var f_before: int = int(mag_sim.inventory.get("fish", 0))
+		_check(mag_sim.interact_nearest() and int(mag_sim.inventory.get("fish", 0)) == f_before + 1, "V18_OCEAN_FISHING_CATCH")
+		# 5) 무고한 생물 살생 -> 크람푸스 악행 임계치 도달 출현 + 부활 제단(Touch Stone) 무페널티(0%) 부활
+		mag_sim.krampus_state = {"actions": 30, "threshold": 32, "timetodecay": 60.0}
+		var kf: Dictionary = mag_sim.spawn_creature("koalefant", mag_sim.player_pos + Vector2(1.5, 0.0))
+		kf["hp"] = 5.0
+		mag_sim.equip_hands = "spear"
+		mag_sim.attack_cooldown = 0.0
+		mag_sim.player_attack_nearest()
+		var saw_krampus: bool = false
+		for cr in mag_sim.creatures:
+			if str(cr["kind"]) == "krampus":
+				saw_krampus = true
+		_check(saw_krampus, "V18_KRAMPUS_NAUGHTINESS_SPAWN")
+		var rs_pos: Vector2 = Vector2.ZERO
+		for s in mag_sim.structures:
+			if str(s["kind"]) == "resurrectionstone":
+				rs_pos = s["pos"]
+		mag_sim.player_pos = rs_pos + Vector2(0.8, 0.0)
+		mag_sim.apply_health_delta(-999.0, "test_touchstone")
+		_check(mag_sim.is_ghost and mag_sim.interact_nearest() and not mag_sim.is_ghost and _approx(mag_sim.health_penalty, 0.0), "V18_TOUCH_STONE_ZERO_PENALTY_REVIVE")
 
 		inst.queue_free()
 

@@ -21,6 +21,9 @@ var boat_mast_nodes: Array = []
 var abigail_root: Node3D
 var abigail_sprite: Sprite3D
 
+var chester_root: Node3D
+var chester_sprite: Sprite3D
+
 var ally_root: Node3D
 var ally_sprite: Sprite3D
 var click_ring: MeshInstance3D
@@ -62,6 +65,7 @@ func setup(world_sim: DSTWorldSim) -> void:
 	_build_player_visual()
 	_build_boat_visual()
 	_build_abigail_visual()
+	_build_chester_visual()
 	_build_ally_visual()
 	_build_click_ring()
 	_build_weather_pool()
@@ -362,6 +366,15 @@ func _build_abigail_visual() -> void:
 	abigail_root.add_child(abigail_sprite)
 
 
+func _build_chester_visual() -> void:
+	chester_root = Node3D.new()
+	chester_root.visible = false
+	add_child(chester_root)
+	chester_root.add_child(_make_shadow(0.95))
+	chester_sprite = _make_billboard(_get_sprite_tex("chester", Color(0.84, 0.52, 0.24)), 1.95)
+	chester_root.add_child(chester_sprite)
+
+
 func _build_ally_visual() -> void:
 	ally_root = Node3D.new()
 	ally_root.visible = false
@@ -648,11 +661,20 @@ func sync_visuals(dt: float) -> void:
 		for mi in range(boat_mast_nodes.size()):
 			boat_mast_nodes[mi].visible = mi < sim.boat_masts
 
-	# 4. 웬디 아비게일 영혼 다중 프레임 KAnim(ghost_abigail) 동기화
+	# 4. 웬디 아비게일 영혼 & 체스터 동반자 KAnim 동기화
 	abigail_root.visible = (sim.character_id == "wendy" and not sim.is_ghost)
 	if abigail_root.visible:
 		abigail_root.position = Vector3(sim.abigail_pos.x, 0.25 + sin(_anim_time * 3.6) * 0.14, sim.abigail_pos.y)
 		_apply_kanim_clip(abigail_sprite, _abigail_ghost_mat, "abigail", "idle", 2.0, _anim_time, sim.player_pos.x < sim.abigail_pos.x, Color(0.96, 0.64, 0.88))
+
+	if chester_root != null:
+		chester_root.visible = (int(sim.inventory.get("chester_eyebone", 0)) > 0 and not sim.is_ghost)
+		if chester_root.visible:
+			var ch_hopping: bool = moving and not sim.on_boat
+			var ch_hop_y: float = abs(sin(_anim_time * 9.5)) * 0.18 if ch_hopping else 0.0
+			chester_root.position = Vector3(sim.chester_pos.x, 0.0, sim.chester_pos.y)
+			chester_sprite.position = Vector3(0.0, ch_hop_y, 0.0)
+			_apply_kanim_clip(chester_sprite, null, "chester", "run" if ch_hopping else "idle", 1.95, _anim_time, sim.player_pos.x < sim.chester_pos.x, Color(0.84, 0.52, 0.24))
 
 	# 5. 모닥불/라이터 동적 광원 + 불꽃 플리커링
 	var best_fire_energy: float = 0.0
@@ -746,6 +768,7 @@ func sync_visuals(dt: float) -> void:
 			"mushtree": col = Color(0.28, 0.62, 0.78); h = 3.5; sh_s = 1.2
 			"lightflower": col = Color(0.95, 0.92, 0.42); h = 1.8; sh_s = 0.7; fx_port = "entity_anim_fx"
 			"spiderden": col = Color(0.88, 0.87, 0.90); h = 2.5; sh_s = 1.45
+			"beehive": col = Color(0.95, 0.78, 0.28); h = 2.2; sh_s = 1.15
 		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, false, fx_port, int(r["id"]))
 	, true, false)
 
@@ -759,9 +782,15 @@ func sync_visuals(dt: float) -> void:
 			"campfire": col = Color(1.0, 0.52, 0.15); h = 2.1; sh_s = 1.15; fx_port = "entity_anim_fx"
 			"researchlab": col = Color(0.72, 0.58, 0.34); h = 3.4; sh_s = 1.35
 			"researchlab2": col = Color(0.56, 0.72, 0.86); h = 3.6; sh_s = 1.45
+			"researchlab4": col = Color(0.68, 0.48, 0.78); h = 3.4; sh_s = 1.35
+			"researchlab3": col = Color(0.45, 0.28, 0.68); h = 3.7; sh_s = 1.45; fx_port = "entity_anim_fx"
 			"cookpot": col = Color(0.28, 0.28, 0.32); h = 2.6; sh_s = 1.15
 			"meatrack": col = Color(0.68, 0.50, 0.32); h = 2.9; sh_s = 1.2
 			"icebox": col = Color(0.78, 0.86, 0.92); h = 2.3; sh_s = 1.15
+			"beebox": col = Color(0.92, 0.74, 0.32); h = 2.6; sh_s = 1.2
+			"birdcage": col = Color(0.85, 0.72, 0.35); h = 3.1; sh_s = 1.15
+			"tent": col = Color(0.86, 0.82, 0.68); h = 3.1; sh_s = 1.85
+			"resurrectionstone": col = Color(0.64, 0.68, 0.72); h = 3.3; sh_s = 1.75; fx_port = "entity_anim_fx"
 			"pigking": col = Color(0.95, 0.72, 0.58); h = 3.9; sh_s = 2.15
 			"cave_entrance": col = Color(0.32, 0.30, 0.28); h = 2.9; sh_s = 1.8
 			"ancient_altar": col = Color(0.86, 0.72, 0.30); h = 3.6; sh_s = 1.6; fx_port = "entity_anim_fx"
@@ -777,12 +806,16 @@ func sync_visuals(dt: float) -> void:
 		var col: Color = Color(0.16, 0.15, 0.18)
 		var h: float = 1.8
 		var sh_s: float = 0.9
-		var fx_port: String = ""
+		var fx_port: String = "entity_anim_fx"
 		match k:
 			"hound": col = Color(0.38, 0.26, 0.22); h = 1.9; sh_s = 0.95
 			"beefalo": col = Color(0.52, 0.38, 0.24); h = 3.3; sh_s = 1.65
 			"pigman": col = Color(0.92, 0.68, 0.66); h = 2.5; sh_s = 1.05
 			"werepig": col = Color(0.42, 0.28, 0.22); h = 2.85; sh_s = 1.25
+			"tallbird": col = Color(0.18, 0.20, 0.26); h = 3.4; sh_s = 1.15
+			"koalefant": col = Color(0.76, 0.45, 0.42); h = 3.6; sh_s = 1.75
+			"walrus": col = Color(0.36, 0.48, 0.62); h = 2.75; sh_s = 1.15
+			"krampus": col = Color(0.72, 0.22, 0.20); h = 2.85; sh_s = 1.15
 			"crawlinghorror": col = Color(0.12, 0.08, 0.16); h = 2.4; sh_s = 1.0; fx_port = "entity_haunted_plasma"
 			"terrorbeak": col = Color(0.20, 0.06, 0.14); h = 2.8; sh_s = 1.1; fx_port = "entity_haunted_plasma"
 			"deerclops": col = Color(0.76, 0.80, 0.86); h = 5.4; sh_s = 2.1; fx_port = "entity_anim_fx"
@@ -833,6 +866,8 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 	var bb_mode: BaseMaterial3D.BillboardMode = BaseMaterial3D.BILLBOARD_ENABLED if use_top_bb else BaseMaterial3D.BILLBOARD_FIXED_Y
 	if ally_sprite != null:
 		ally_sprite.billboard = bb_mode
+	if chester_sprite != null:
+		chester_sprite.billboard = bb_mode
 
 	var seen: Dictionary = {}
 	for it in items:
@@ -872,8 +907,17 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 			elif kind_s == "meatrack":
 				var drying: bool = str(it.get("dry_item", "")) != ""
 				_apply_kanim_clip(sp, fx_mat, "meatrack", "idle", height_m, _anim_time, false, Color(0.68, 0.50, 0.32), -1 if drying else 0)
-			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush", "spiderden", "researchlab2", "icebox", "pigking"]:
+			elif kind_s == "resurrectionstone":
+				var used_rs: bool = bool(it.get("used", false))
+				_apply_kanim_clip(sp, fx_mat, "resurrectionstone", "idle", height_m, _anim_time, false, Color(0.64, 0.68, 0.72), 0 if used_rs else -1)
+				if fx_mat != null:
+					fx_mat.set_shader_parameter("glow_strength", 0.0 if used_rs else 0.75)
+					fx_mat.set_shader_parameter("glow_color", Vector3(0.55, 0.95, 0.82))
+			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush", "spiderden", "beehive", "researchlab2", "researchlab4", "researchlab3", "icebox", "beebox", "birdcage", "tent", "pigking"]:
 				_apply_kanim_clip(sp, fx_mat, kind_s, "idle", height_m, _anim_time + float(uid) * 0.63, false, Color(0.24, 0.50, 0.24))
+				if fx_mat != null and kind_s == "researchlab3":
+					fx_mat.set_shader_parameter("glow_strength", 0.95)
+					fx_mat.set_shader_parameter("glow_color", Vector3(0.75, 0.32, 0.98))
 			elif fx_mat != null and fx_port == "entity_anim_fx":
 				if kind_s == "lightflower":
 					fx_mat.set_shader_parameter("glow_strength", 1.1)
@@ -884,13 +928,15 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 
 		if is_creature:
 			var aggro: bool = bool(it.get("aggro", false))
+			var frozen_c: bool = float(it.get("frozen_timer", 0.0)) > 0.0
+			var burning_c: bool = float(it.get("burn_timer", 0.0)) > 0.0
 			var atk_p: float = max(0.5, float(it.get("attack_period", 2.0)))
 			var is_atk: bool = float(it.get("cd", 0.0)) > atk_p * 0.68
 			var is_mounted_beefalo: bool = (kind_s == "beefalo" and sim.riding_beefalo and p.distance_to(sim.player_pos) < 1.2)
-			var c_state: String = "atk" if is_atk else ("run" if (aggro or (is_mounted_beefalo and sim.player_vel.length_squared() > 0.25)) else "idle")
+			var c_state: String = "idle" if frozen_c else ("atk" if is_atk else ("run" if (aggro or (is_mounted_beefalo and sim.player_vel.length_squared() > 0.25)) else "idle"))
 			var is_flip: bool = (sim.player_facing.x < -0.15) if is_mounted_beefalo else (sim.player_pos.x < p.x)
 			var eff_h: float = 2.85 if kind_s == "werepig" else (2.5 if kind_s == "pigman" else height_m)
-			_apply_kanim_clip(sp, fx_mat, kind_s, c_state, eff_h, _anim_time + float(uid) * 0.41, is_flip, Color(0.5, 0.5, 0.5))
+			_apply_kanim_clip(sp, fx_mat, kind_s, c_state, eff_h, _anim_time + float(uid) * 0.41, is_flip, Color(0.5, 0.5, 0.5), 0 if frozen_c else -1)
 			sp.position.y = 0.0
 			var hf: float = 1.0 if float(it.get("hit_flash", 0.0)) > 0.0 else 0.0
 			var shielded: bool = float(it.get("shield_timer", 0.0)) > 0.0
@@ -899,7 +945,8 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 				if fx_port == "entity_haunted_plasma":
 					fx_mat.set_shader_parameter("haunt_strength", 0.95 if shielded else 0.65)
 				elif fx_port == "entity_anim_fx":
-					fx_mat.set_shader_parameter("glow_strength", 1.25 if kind_s == "dragonfly" else 0.0)
+					fx_mat.set_shader_parameter("freeze_tint", 1.0 if frozen_c else 0.0)
+					fx_mat.set_shader_parameter("glow_strength", 1.35 if (kind_s == "dragonfly" or burning_c) else 0.0)
 					fx_mat.set_shader_parameter("glow_color", Vector3(1.0, 0.42, 0.12))
 			else:
 				if hf > 0.5:
@@ -933,6 +980,8 @@ func _sync_telegraphs() -> void:
 	var bb_mode: BaseMaterial3D.BillboardMode = BaseMaterial3D.BILLBOARD_ENABLED if use_top_bb else BaseMaterial3D.BILLBOARD_FIXED_Y
 	if ally_sprite != null:
 		ally_sprite.billboard = bb_mode
+	if chester_sprite != null:
+		chester_sprite.billboard = bb_mode
 
 	var seen: Dictionary = {}
 	for tg in sim.boss_telegraphs:
