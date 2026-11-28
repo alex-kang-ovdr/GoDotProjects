@@ -189,6 +189,9 @@ func _create_interface() -> void:
 	menu_popup.add_item("바이옴: 온대림(Temperate) 생성", 19)
 	menu_popup.add_item("야간/주간 조명 전환 (22시/12시)", 20)
 	menu_popup.add_item("탈출 우주선 조립 (R_world)", 21)
+	menu_popup.add_item("호화 실내 단장 · 미관 버프 (R_world)", 22)
+	menu_popup.add_item("고대 위험 유적 개봉! (R_world)", 23)
+	menu_popup.add_item("해병대 강화복·전자기소총 무장 (R_world)", 24)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -209,6 +212,7 @@ func _create_interface() -> void:
 	_button(toolbar, "격자", _toggle_grid)
 	_button(toolbar, "온도", _overlay.bind("temperature"))
 	_button(toolbar, "전력", _overlay.bind("power"))
+	_button(toolbar, "미관", _overlay.bind("beauty"))
 	rotate_button = _button(toolbar, "회전 0°", _cycle_rotation)
 	rotate_button.tooltip_text = "R_world 건물 배치 방향을 90° 회전합니다."
 	world_button = _button(toolbar, "월드맵", _toggle_world_map)
@@ -434,7 +438,7 @@ func _on_snapshot(snapshot: Dictionary) -> void:
 
 func _repaint_header() -> void:
 	var hour := float(summary.get("hour", 8))
-	var weather: String = {"clear": "맑음", "rain": "비", "heat": "더위"}.get(state.get("weather", "clear"), "")
+	var weather: String = {"clear": "맑음", "rain": "비", "snow": "눈보라", "heat": "더위"}.get(state.get("weather", "clear"), "")
 	var b_tag := (" · " + str(state.get("biomeLabel", ""))) if engine_mode == "rworld" and not str(state.get("biomeLabel", "")).is_empty() else ""
 	clock_label.text = "%d일차  %02d:%02d%s  ·  %s  %d°C" % [summary.get("day", 1), floori(hour), floori(fmod(hour, 1.0) * 60), b_tag, weather, summary.get("temperature", 0)]
 	for id in RESOURCES:
@@ -867,7 +871,9 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				var trs: Array = p.get("traits", [])
 				var tr_str := "없음" if trs.is_empty() else ", ".join(PackedStringArray(trs))
 				var w_lbl := str(p.get("weaponLabel", "맨손"))
-				return "의식 %d%% · 이동 %d%% · 조작 %d%% · 시야 %d%%\n무기: %s · 특성: %s" % [int(caps.get("Consciousness", 100)), int(caps.get("Moving", 100)), int(caps.get("Manipulation", 100)), int(caps.get("Sight", 100)), w_lbl, tr_str], PAPER, 13)
+				var ap_defs: Array = p.get("apparelDefs", [])
+				var ap_str := ("해병대 강화복 (%s)" % str(p.get("apparelQuality", "Legendary"))) if ("Apparel_PowerArmor" in ap_defs) else "방탄 조끼"
+				return "의식 %d%% · 이동 %d%% · 조작 %d%% · 시야 %d%%\n무기: %s · 방어구: %s\n특성: %s" % [int(caps.get("Consciousness", 100)), int(caps.get("Moving", 100)), int(caps.get("Manipulation", 100)), int(caps.get("Sight", 100)), w_lbl, ap_str, tr_str], PAPER, 13)
 			_line()
 			_text(panel_body, "기술 (0–20 · ★ 열정)", 16, PAPER)
 			_live(panel_body, func() -> String:
@@ -944,6 +950,8 @@ func _tile_details(cell: Vector2i) -> String:
 	var lines := PackedStringArray(["%s · %.1f°C" % ["실내" if tile.get("roofed", false) else "실외", tile.get("temperature", 0)]])
 	if engine_mode == "rworld" and not str(tile.get("terrainDef", "")).is_empty():
 		lines.append("지형 Def: %s" % str(tile.get("terrainDef", "")))
+		if tile.get("roofed", false) and float(tile.get("roomImpressiveness", 0.0)) > 0.0:
+			lines.append("방 역할: %s · 인상도 %.0f (%s)" % [str(tile.get("roomRole", "Room")), float(tile.get("roomImpressiveness", 0.0)), str(tile.get("roomLabel", ""))])
 	if tile.building is Dictionary:
 		var b: Dictionary = tile.building
 		var b_lbl := str(catalog.buildings.get(b.type, {}).get("label", b.get("defName", b.type)))
@@ -1007,6 +1015,15 @@ func _systems() -> void:
 	var controls := _row(panel_body)
 	_button(controls, "전력망", _overlay.bind("power"))
 	_button(controls, "온도", _overlay.bind("temperature"))
+	if engine_mode == "rworld":
+		_button(controls, "방 미관", _overlay.bind("beauty"))
+		_live(panel_body, func() -> String:
+			var ad_st := str(state.get("ancientDanger", {}).get("state", "none"))
+			var ad_ko := "봉인됨" if ad_st == "sealed" else ("개봉됨!" if ad_st == "opened" else "없음")
+			return "최고 실내 인상도: %.0f점 · 고대 위험 유적: %s" % [float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		var r5_row := _row(panel_body)
+		_button(r5_row, "호화 실내 단장", _command.bind("luxuryRoom", {}))
+		_button(r5_row, "고대 유적 개봉!", _command.bind("breachAncient", {}))
 	for id in ["solar", "battery", "conduit", "heater", "cooler", "turret", "mortar", "trap", "beacon"]:
 		var def: Dictionary = catalog.get("buildings", {}).get(id, {})
 		if not def.is_empty():
@@ -1126,6 +1143,9 @@ func _number(parent: Node, minimum: int, maximum: int, current: int) -> SpinBox:
 
 func _industry(pawn: Dictionary) -> void:
 	_button(panel_body, "제작대 건설", _set_tool.bind("build:workbench"))
+	if engine_mode == "rworld":
+		var sp_id := str(pawn.get("id", "")) if not pawn.is_empty() else ""
+		_button(panel_body, "전설 해병대 강화복·전자기소총 무장", _command.bind("equipSpacer", {"id": sp_id, "quality": "Legendary"}))
 	for id in catalog.get("recipes", {}):
 		var recipe: Dictionary = catalog.recipes[id]
 		var bill: Dictionary = state.industry.bills[id]
@@ -1279,7 +1299,8 @@ func _menu_action(id: int) -> void:
 				_notice("사운드를 음소거했습니다." if is_muted else "사운드를 켰습니다.", GREEN)
 		12:
 			if engine_mode == "rworld":
-				var next_w := "Clear" if state.get("weather") == "rain" else "Rain"
+				var cur_w := str(state.get("weather", "clear"))
+				var next_w := "Rain" if cur_w == "clear" else ("SnowHard" if cur_w == "rain" else "Clear")
 				_command("weather", {"kind": next_w})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
@@ -1329,6 +1350,23 @@ func _menu_action(id: int) -> void:
 		21:
 			if engine_mode == "rworld":
 				_command("assembleShip", {"x": 24, "y": 10})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		22:
+			if engine_mode == "rworld":
+				board.overlay = "beauty"
+				_command("luxuryRoom", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		23:
+			if engine_mode == "rworld":
+				_command("breachAncient", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		24:
+			if engine_mode == "rworld":
+				var pid := str(selected[0]) if not selected.is_empty() else ""
+				_command("equipSpacer", {"id": pid, "quality": "Legendary"})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

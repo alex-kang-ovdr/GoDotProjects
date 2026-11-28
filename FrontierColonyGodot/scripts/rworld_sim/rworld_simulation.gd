@@ -2,12 +2,13 @@ class_name RWorldSimulation
 extends RefCounted
 
 ## Unified Defs-driven Godot 4 simulation core reproducing R_world (RimWorld Core / Verse) logic.
-## Phase 4: Multi-Biome MapGen & World Planet Map + Bionic Surgery & Prosthetics
-## + Starship Construction/Reactor/Escape Launch Ending + Clickable Letter Stack + Night Glow.
+## Phase 5: Room Impressiveness & Beauty/Art Mood Buffs + Ancient Danger Shrine & Guardian Mechs
+## + Marine Power Armor / Charge Rifle / Quality System + Snowfall Weather & Tactical Minimap.
 
 const WEAPON_STATS := {
 	"Gun_BoltActionRifle": {"range": 17.0, "damage": 18.0, "ap": 0.27, "cooldown": 95, "damageDef": "Bullet", "melee": false, "tracer": "#f8e29b"},
 	"Gun_AssaultRifle": {"range": 15.0, "damage": 11.0, "ap": 0.16, "cooldown": 45, "damageDef": "Bullet", "melee": false, "tracer": "#f8e29b"},
+	"Gun_ChargeRifle": {"range": 16.5, "damage": 16.0, "ap": 0.38, "cooldown": 36, "damageDef": "Bullet", "melee": false, "tracer": "#68f0ff"},
 	"Gun_Autopistol": {"range": 12.0, "damage": 10.0, "ap": 0.15, "cooldown": 65, "damageDef": "Bullet", "melee": false, "tracer": "#ff9472"},
 	"MeleeWeapon_Club": {"range": 1.65, "damage": 13.0, "ap": 0.18, "cooldown": 75, "damageDef": "Blunt", "melee": true, "tracer": "#ff9472"},
 	"Mech_ScytherBlade": {"range": 1.75, "damage": 20.0, "ap": 0.35, "cooldown": 55, "damageDef": "Cut", "melee": true, "tracer": "#7be8ff"},
@@ -60,6 +61,8 @@ var audio_events: Array = []
 var world_nodes: Array = []
 var ship_reactor_state: String = "none" # "none", "idle", "charging", "ready", "launched"
 var ship_charge_progress: float = 0.0
+var ancient_danger_state: String = "none" # "none", "sealed", "opened"
+var ancient_danger_rect: Array = [] # [x0, y0, w, h]
 var victory: bool = false
 var auto_cook_enabled: bool = false
 var meal_target_count: int = 16
@@ -204,8 +207,12 @@ func setup_crashlanded_colony() -> void:
 	audio_events.clear()
 	ship_reactor_state = "none"
 	ship_charge_progress = 0.0
+	ancient_danger_state = "none"
+	ancient_danger_rect = []
 	victory = false
 	_init_world_nodes()
+	if map.width >= 40 and map.height >= 28:
+		spawn_ancient_danger(Vector2i(32, 18))
 	colonists.append(_create_colonist(
 		"서윤", Vector2(12.5, 13.5),
 		{"Construction": 10, "Crafting": 9, "Shooting": 9, "Mining": 7, "Animals": 6},
@@ -988,6 +995,151 @@ func launch_starship(force_ready: bool = false) -> Dictionary:
 	return {"ok": true, "victory": true, "message": "우주선 발사 성공! 변방 행성을 탈출했습니다!"}
 
 
+func spawn_ancient_danger(origin: Vector2i = Vector2i(32, 18)) -> Dictionary:
+	var w := 7
+	var h := 6
+	var ox := clampi(origin.x, 2, map.width - w - 2)
+	var oy := clampi(origin.y, 2, map.height - h - 2)
+	for dy in range(h):
+		for dx in range(w):
+			var c := Vector2i(ox + dx, oy + dy)
+			var ci := map.idx(c)
+			map.plants.erase(ci)
+			map.buildings.erase(ci)
+			map.blueprints.erase(ci)
+			var on_edge := (dx == 0 or dx == w - 1 or dy == 0 or dy == h - 1)
+			map.terrain_grid[ci] = "AncientTile"
+			if on_edge:
+				_spawn_building(c, "Wall", "BlocksGranite")
+	# Interior ancient cryptosleep caskets, masterwork art & spacer treasure
+	var pod1 := _spawn_building(Vector2i(ox + 2, oy + 2), "AncientCryptosleepCasket", "Steel")
+	pod1["opened"] = false
+	var pod2 := _spawn_building(Vector2i(ox + 4, oy + 2), "AncientCryptosleepCasket", "Steel")
+	pod2["opened"] = false
+	var art := _spawn_building(Vector2i(ox + 3, oy + 4), "SculptureSmall", "Gold")
+	art["quality"] = "Masterwork"
+	var torch := _spawn_building(Vector2i(ox + 1, oy + 4), "TorchLamp", "Steel")
+	torch["fuel"] = 40.0
+	map.add_item_at(Vector2i(ox + 5, oy + 4), {"id": clock.next_id("itm"), "defName": "Apparel_PowerArmor", "quality": "Legendary", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(ox + 5, oy + 3), {"id": clock.next_id("itm"), "defName": "Gun_ChargeRifle", "quality": "Masterwork", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(ox + 2, oy + 4), {"id": clock.next_id("itm"), "defName": "Gold", "count": 85, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(ox + 4, oy + 4), {"id": clock.next_id("itm"), "defName": "Plasteel", "count": 50, "rot_progress": 0.0})
+	ancient_danger_state = "sealed"
+	ancient_danger_rect = [ox, oy, w, h]
+	env.rebuild_rooms(map)
+	return {"ok": true, "rect": ancient_danger_rect}
+
+
+func breach_ancient_danger() -> Dictionary:
+	if ancient_danger_state == "none" or ancient_danger_rect.size() < 4:
+		spawn_ancient_danger(Vector2i(maxi(2, map.width - 11), maxi(2, map.height - 9)))
+	if ancient_danger_state == "opened":
+		return {"ok": false, "message": "고대 위험 유적이 이미 개봉되었습니다."}
+	var ox := int(ancient_danger_rect[0])
+	var oy := int(ancient_danger_rect[1])
+	var h := int(ancient_danger_rect[3])
+	# Breach the western granite wall (2 tiles) & open cryptosleep pods
+	for by in [oy + int(h / 2) - 1, oy + int(h / 2)]:
+		var bc := Vector2i(ox, by)
+		var bci := map.idx(bc)
+		map.buildings.erase(bci)
+		map.add_filth(bc, "rubble")
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) == "AncientCryptosleepCasket":
+			b["opened"] = true
+	ancient_danger_state = "opened"
+	env.rebuild_rooms(map)
+	# Awaken 2 Ancient Guardian Mechanoids inside the shrine
+	var g_defs: Array[String] = ["Mech_Scyther", "Mech_Lancer"]
+	for i in range(g_defs.size()):
+		var mdef: String = g_defs[i]
+		var spec: Dictionary = MECH_SPECS[mdef]
+		var m := {
+			"id": clock.next_id("mech"),
+			"name": "고대 수호 " + str(spec["name"]),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": true,
+			"mech_def": mdef,
+			"mech_sprite": str(spec["sprite"]),
+			"mech_armor": float(spec["armor"]),
+			"mech_speed": float(spec["speed"]),
+			"x": float(ox + 2 + i * 2) + 0.5,
+			"y": float(oy + 3) + 0.5,
+			"facing": "west",
+			"traits": [],
+			"equipment": {"primary": {"defName": str(spec["weapon"]), "stuff": "", "quality": "Excellent", "hp": 200.0}, "apparel": []},
+			"appearance": {"role": "고대 유적 수호기"},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 18 + i * 10,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(m)
+		health.init_pawn_health(m)
+		m["skills"]["Shooting"]["level"] = 10
+		m["skills"]["Melee"]["level"] = 11
+		raiders.append(m)
+	push_effect("explosion", float(ox) + 0.5, float(oy + int(h / 2)), "#c78cff", "고대 봉인 해제!", 1.2, 0.0, 0.0, 2.4)
+	push_letter("threat", "고대 위험!", "고대 위험 유적 개봉!", "봉인된 화강암 석실이 열리며 고대 동면관과 수호 메카노이드 2기가 깨어났습니다! 제압 후 전설급 해병대 강화복·전자기소총·황금을 회수하세요!")
+	push_audio("raid_big")
+	return {"ok": true, "rect": ancient_danger_rect, "message": "고대 위험 유적을 개봉했습니다! 수호 메카노이드가 깨어났습니다!"}
+
+
+func furnish_luxury_room() -> Dictionary:
+	# Upgrades cabin interior (11..15, 11..13) with royal red carpet, Legendary Grand Sculpture, dining table & chair, and grants RimWorld room mood thoughts!
+	for x in range(11, 16):
+		for y in range(11, 14):
+			var c := Vector2i(x, y)
+			if map.in_bounds(c):
+				map.terrain_grid[map.idx(c)] = "CarpetRed"
+	var art_cell := Vector2i(13, 13)
+	if map.in_bounds(art_cell):
+		map.buildings.erase(map.idx(art_cell))
+		var sc := _spawn_building(art_cell, "SculptureGrand", "Gold")
+		sc["quality"] = "Legendary"
+	var tbl_cell := Vector2i(14, 13)
+	if map.in_bounds(tbl_cell) and not map.buildings.has(map.idx(tbl_cell)):
+		var tb := _spawn_building(tbl_cell, "Table2x2c", "WoodLog")
+		tb["quality"] = "Masterwork"
+	var pot_cell := Vector2i(12, 11)
+	if map.in_bounds(pot_cell) and not map.buildings.has(map.idx(pot_cell)):
+		_spawn_building(pot_cell, "PlantPot", "WoodLog")
+	env.rebuild_rooms(map)
+	var rid := map.room_id_grid[map.idx(Vector2i(13, 12))]
+	var imp := float(env.rooms.get(rid, {}).get("impressiveness", 0.0))
+	var imp_lbl := str(env.rooms.get(rid, {}).get("impressiveness_label", "경이로움"))
+	for p in colonists:
+		if not bool(p.get("dead", false)):
+			p["thoughts"].append({"defName": "AteInImpressiveDiningRoom", "label": "경이로운 식당·휴게실 (+8)", "stage": 5, "moodOffset": 8.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 3})
+			p["needs"]["mood"] = clampf(float(p["needs"].get("mood", 0.7)) + 0.10, 0.0, 1.0)
+	push_effect("hit", 13.5, 12.5, "#ffd97d", "방 등급: %s (%.0f)" % [imp_lbl, imp], 1.3)
+	push_letter("positive", "호화 거처!", "경이로운 방 완성 (%.0f점)" % imp, "붉은 융단·전설급 황금 조각상·명품 식탁으로 실내 인상도가 %.0f점(%s)으로 상승해 정착민 전원에게 기분 +8 버프가 부여되었습니다!" % [imp, imp_lbl])
+	push_audio("build")
+	return {"ok": true, "impressiveness": imp, "label": imp_lbl, "message": "실내를 호화롭게 단장했습니다! (인상도 %.0f · %s)" % [imp, imp_lbl]}
+
+
+func equip_spacer_gear(pawn: Dictionary, quality: String = "Legendary") -> Dictionary:
+	if pawn.is_empty() or bool(pawn.get("dead", false)):
+		return {"ok": false, "message": "장비를 착용할 주민을 찾을 수 없습니다."}
+	pawn["equipment"]["primary"] = {"defName": "Gun_ChargeRifle", "stuff": "", "quality": "Masterwork", "hp": 150.0}
+	pawn["equipment"]["apparel"] = [
+		{"defName": "Apparel_PowerArmor", "stuff": "", "quality": quality, "hp": 380.0},
+		{"defName": "Apparel_PowerArmorHelmet", "stuff": "", "quality": quality, "hp": 220.0},
+	]
+	pawn["appearance"]["apparel_type"] = "powerarmor"
+	pawn["appearance"]["apparel_color"] = "#dce4ea"
+	pawn["appearance"]["helmet_type"] = "powerarmorhelmet"
+	push_effect("hit", float(pawn["x"]), float(pawn["y"]) - 0.25, "#8cecff", "전설 강화복·전자기소총!", 1.25)
+	push_letter("positive", "전설 무장!", "%s 해병대 강화복 장착" % str(pawn["name"]), "%s이(가) %s 해병대 강화복(Power Armor)과 명품 전자기소총(Charge Rifle)으로 완전 무장했습니다!" % [str(pawn["name"]), quality])
+	push_audio("click")
+	return {"ok": true, "quality": quality, "message": "%s에게 %s 해병대 강화복·전자기소총을 장착했습니다!" % [str(pawn["name"]), quality]}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -1316,7 +1468,7 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 		hit_chance = float(report["totalHitChance"])
 		var tracer_col := str(ws.get("tracer", "#ff9472" if bool(attacker.get("hostile", false)) else "#f8e29b"))
 		push_effect("shot", ax, ay - 0.1, tracer_col, "", 0.35, tx, ty - 0.1)
-		push_audio("charge_shot" if bool(attacker.get("is_mechanoid", false)) else "shot")
+		push_audio("charge_shot" if (bool(attacker.get("is_mechanoid", false)) or "Charge" in weapon_def) else "shot")
 		mind.learn_skill(attacker, "Shooting", 45.0)
 	else:
 		var m_skill := int(attacker.get("skills", {}).get("Melee", {}).get("level", 5))
@@ -1441,6 +1593,8 @@ func to_dict() -> Dictionary:
 		"world_nodes": world_nodes.duplicate(true),
 		"ship_reactor_state": ship_reactor_state,
 		"ship_charge_progress": ship_charge_progress,
+		"ancient_danger_state": ancient_danger_state,
+		"ancient_danger_rect": ancient_danger_rect.duplicate(true),
 		"victory": victory,
 	}
 
@@ -1484,6 +1638,8 @@ func from_dict(d: Dictionary) -> void:
 		_init_world_nodes()
 	ship_reactor_state = str(d.get("ship_reactor_state", "none"))
 	ship_charge_progress = float(d.get("ship_charge_progress", 0.0))
+	ancient_danger_state = str(d.get("ancient_danger_state", "none"))
+	ancient_danger_rect = d.get("ancient_danger_rect", []).duplicate(true)
 	victory = bool(d.get("victory", false))
 	var bspec: Dictionary = BIOME_SPECS.get(map.biome_def_name, BIOME_SPECS["TemperateForest"])
 	env.base_tile_temp = float(bspec["base_temp"])

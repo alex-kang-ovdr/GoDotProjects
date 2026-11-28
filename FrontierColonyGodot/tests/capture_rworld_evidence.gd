@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 4 native mode.
-## Captures 4 HD (1440x900) opengl3 screenshots:
-##   01_night_lighting_and_starship.png    — Dusk/Night ambient lighting + TorchLamp warm glow pools + Assembled Starship charging cyan!
-##   02_bionic_surgery_and_letter_popup.png— Bionic Arm + Bionic Eye surgery (Manipulation 125%, Sight 125%) + Open Clickable Letter Popup!
-##   03_world_planet_map_and_caravans.png  — Interactive Multi-Biome RimWorld Planet World Map + Settlements + 2 Live Traveling Caravans!
-##   04_desert_biome_and_ship_launch.png   — Desert Biome (Sand/SoftSand dunes + Oasis + Boomalope) + Starship Escape Launch Victory!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 5 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (while keeping 01..04 Phase 4 PNGs intact):
+##   05_luxury_room_beauty_and_minimap.png        — Luxury Room (CarpetRed + Legendary Gold Sculpture) + Beauty Overlay + Sealed Ancient Danger + Tactical Minimap!
+##   06_ancient_danger_breach_and_power_armor.png — Breached Ancient Danger Shrine + Opened Cryptosleep Pods + Gold/Plasteel + Power-Armored Colonists vs Guardian Mechs!
+##   07_power_armor_inspector_and_mood_buffs.png  — Selected Colonist in Legendary Marine Power Armor + Masterwork Charge Rifle + Bionic 125% + Room Mood Buff (+8)!
+##   08_ice_sheet_snowstorm_and_colony.png        — IceSheet Polar Biome (-16°C) + Live Snowstorm Particles + Frozen River/Glacier + Warm Lit Cabin + Polar Minimap!
 
 var game: Control
 var last_action := ""
@@ -35,42 +35,83 @@ func _run() -> void:
 	game._start("standard")
 	await _wait("start")
 
-	# ------------------------------------------------------------------
-	# Shot 1: Night Lighting (22:00) + Warm Torch Glow Pools + Assembled Starship Charging!
-	# ------------------------------------------------------------------
-	game._command("assembleShip", {"x": 24, "y": 10})
-	await _wait("command")
-	game._command("startReactor", {})
-	await _wait("command")
-	game._command("setHour", {"hour": 22})
-	await _wait("command")
 	var sim: RWorldSimulation = game.runtime.sim
-	sim.ship_charge_progress = 0.54
+	sim.clock.ticks_abs_offset = 12 * RWorldClock.TICKS_PER_HOUR
+	sim.env.compute_outdoor_temp(sim.clock)
+	sim.env.step_temperature_rare(sim.map, sim.clock)
+	sim.map.update_glow_grid(sim.clock.cur_sky_glow())
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
-	# Place colonists around cabin yard & ship launchpad
-	sim.colonists[0]["x"] = 20.5
-	sim.colonists[0]["y"] = 11.4
-	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 14.5
-	sim.colonists[1]["y"] = 14.6
-	sim.colonists[1]["facing"] = "south"
-	sim.colonists[2]["x"] = 12.2
-	sim.colonists[2]["y"] = 12.5
-	sim.colonists[2]["facing"] = "east"
-	game.runtime.request("tick", {"seconds": 0.1})
-	await _wait("tick")
-	game.board._center = Vector2(19.0, 11.4)
-	game.board._zoom = 0.90
-	game.tabs.current_tab = 0 # 목표 & 우주선 시퀀스 탭
-	game._refresh_panel(true)
-	await _capture("01_night_lighting_and_starship.png")
 
 	# ------------------------------------------------------------------
-	# Shot 2: Daytime Bionic Surgery (125% Manipulation & Sight) + Clickable Letter Popup!
+	# Shot 5: Luxury Room + Beauty Impressiveness Overlay + Sealed Ancient Danger + Tactical Minimap!
 	# ------------------------------------------------------------------
-	game._command("setHour", {"hour": 12})
+	game._command("luxuryRoom", {})
 	await _wait("command")
-	var p0_id := str(game.runtime.sim.colonists[0]["id"])
+	sim.colonists[0]["x"] = 14.5
+	sim.colonists[0]["y"] = 12.6
+	sim.colonists[0]["facing"] = "west"
+	sim.colonists[1]["x"] = 17.5
+	sim.colonists[1]["y"] = 15.2
+	sim.colonists[1]["facing"] = "east"
+	sim.colonists[2]["x"] = 12.4
+	sim.colonists[2]["y"] = 15.0
+	sim.colonists[2]["facing"] = "south"
+	game.runtime.request("tick", {"seconds": 0.1})
+	await _wait("tick")
+	game.board.overlay = "beauty"
+	game.board._center = Vector2(22.2, 15.0)
+	game.board._zoom = 0.80
+	game.tabs.current_tab = 4 # 설비 · 방 미관 · 고대 유적 탭
+	game._refresh_panel(true)
+	await _capture("05_luxury_room_beauty_and_minimap.png")
+
+	# ------------------------------------------------------------------
+	# Shot 6: Ancient Danger Shrine Breached + Power-Armored Squad vs Guardian Mechs!
+	# ------------------------------------------------------------------
+	game.board.overlay = ""
+	var p0_id := str(sim.colonists[0]["id"])
+	var p2_id := str(sim.colonists[2]["id"])
+	game._command("equipSpacer", {"id": p0_id, "quality": "Legendary"})
+	await _wait("command")
+	game._command("equipSpacer", {"id": p2_id, "quality": "Masterwork"})
+	await _wait("command")
+	game._command("breachAncient", {})
+	await _wait("command")
+	sim = game.runtime.sim
+	# Position Power-Armored squad just west of the breached Ancient Danger entrance at (32, 20..21)
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 29.4
+	sim.colonists[0]["y"] = 20.2
+	sim.colonists[0]["facing"] = "east"
+	sim.colonists[0]["combat_cooldown"] = 1
+	sim.colonists[2]["drafted"] = true
+	sim.colonists[2]["x"] = 29.6
+	sim.colonists[2]["y"] = 22.0
+	sim.colonists[2]["facing"] = "east"
+	sim.colonists[2]["combat_cooldown"] = 2
+	for i in range(sim.raiders.size()):
+		sim.raiders[i]["x"] = 33.4 + float(i) * 1.4
+		sim.raiders[i]["y"] = 20.6 + float(i) * 1.1
+		sim.raiders[i]["facing"] = "west"
+		sim.raiders[i]["combat_cooldown"] = 2 + i * 2
+	# Step a short burst so cyan Charge Rifle & Charge Lance tracers fire live!
+	game.runtime.request("tick", {"seconds": 0.12})
+	await _wait("tick")
+	game.board._center = Vector2(32.5, 20.4)
+	game.board._zoom = 1.08
+	game.tabs.current_tab = 7 # 제작 · 해병대 강화복 무장 탭
+	game._refresh_panel(true)
+	await _capture("06_ancient_danger_breach_and_power_armor.png")
+
+	# ------------------------------------------------------------------
+	# Shot 7: Legendary Marine Power Armor + Bionic 125% + Room Mood Buff (+8) Inspector!
+	# ------------------------------------------------------------------
+	sim.raiders.clear()
+	sim.effects.clear()
+	sim.colonists[0]["hediffs"] = []
+	sim.colonists[0]["x"] = 16.5
+	sim.colonists[0]["y"] = 13.5
+	sim.colonists[0]["facing"] = "south"
 	game._command("surgery", {"patientId": p0_id, "bionic": "BionicArm"})
 	await _wait("command")
 	game._command("surgery", {"patientId": p0_id, "bionic": "BionicEye"})
@@ -78,71 +119,48 @@ func _run() -> void:
 	game._select_resident(p0_id, false)
 	game.runtime.request("tick", {"seconds": 0.1})
 	await _wait("tick")
-	game.board._center = Vector2(18.6, 11.4)
-	game.board._zoom = 0.94
-	game.tabs.current_tab = 1 # 주민 인스펙터 (조작 125% / 시야 125% / 바이오닉 헤디프)
+	game.board._center = Vector2(16.0, 12.6)
+	game.board._zoom = 1.02
+	game.tabs.current_tab = 1 # 주민 상세 인스펙터
 	game._refresh_panel(true)
-	# Open RimWorld clickable letter popup for the newest Bionic Surgery letter!
-	var ltrs: Array = game.state.get("letters", [])
-	if not ltrs.is_empty():
-		game.open_letter_popup(ltrs[0])
-		if game.active_letter_dialog != null:
-			game.active_letter_dialog.position = Vector2i(240, 260)
-	await _capture("02_bionic_surgery_and_letter_popup.png")
-	if game.active_letter_dialog != null and is_instance_valid(game.active_letter_dialog):
-		game.active_letter_dialog.queue_free()
-		game.active_letter_dialog = null
-	await process_frame
+	await _capture("07_power_armor_inspector_and_mood_buffs.png")
 
 	# ------------------------------------------------------------------
-	# Shot 3: Interactive Planet / Multi-Biome World Map + 2 Live Traveling Caravans!
+	# Shot 8: IceSheet Polar Biome (-16°C) + Active Snowstorm + Warm Lit Cabin!
 	# ------------------------------------------------------------------
-	game._command("caravan", {"destName": "외지인 시민 정착지", "destNodeId": "outlander", "distance": 2.5, "initialProgress": 0.52})
+	game._command("switchBiome", {"biome": "IceSheet", "seed": 814159})
 	await _wait("command")
-	game._command("caravan", {"destName": "사막 오아시스 기지", "destNodeId": "desert_outpost", "distance": 3.2, "initialProgress": 0.64})
+	game._command("luxuryRoom", {})
 	await _wait("command")
-	game._toggle_world_map()
-	game.tabs.current_tab = 8 # 교역 · 외교 · 상단 탭
-	game._refresh_panel(true)
-	await _capture("03_world_planet_map_and_caravans.png")
-	game._toggle_world_map()
-
-	# ------------------------------------------------------------------
-	# Shot 4: Desert Biome (Sand/SoftSand + Oasis + Boomalope) + Starship Escape Launch Victory!
-	# ------------------------------------------------------------------
-	game._command("switchBiome", {"biome": "Desert", "seed": 514159})
+	game._command("weather", {"kind": "SnowHard"})
 	await _wait("command")
 	sim = game.runtime.sim
-	sim.clock.ticks_abs_offset = 13 * RWorldClock.TICKS_PER_HOUR
+	sim.clock.ticks_abs_offset = 15 * RWorldClock.TICKS_PER_HOUR
 	sim.env.compute_outdoor_temp(sim.clock)
 	sim.env.step_temperature_rare(sim.map, sim.clock)
 	sim.map.update_glow_grid(sim.clock.cur_sky_glow())
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
-	game._command("assembleShip", {"x": 23, "y": 11})
+	var ice_p0 := str(sim.colonists[0]["id"])
+	game._command("equipSpacer", {"id": ice_p0, "quality": "Legendary"})
 	await _wait("command")
-	game._command("startReactor", {})
-	await _wait("command")
-	game._command("launchShip", {"force": true})
-	await _wait("command")
-	sim.colonists[0]["x"] = 19.6
-	sim.colonists[0]["y"] = 12.2
+	sim.colonists[0]["x"] = 16.8
+	sim.colonists[0]["y"] = 14.8
 	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 13.8
-	sim.colonists[1]["y"] = 15.2
-	sim.colonists[1]["facing"] = "east"
-	sim.colonists[2]["x"] = 12.0
-	sim.colonists[2]["y"] = 12.2
-	sim.colonists[2]["facing"] = "south"
-	# Keep launch shockwave vivid at early progress (tick only 0.18s)
-	game.runtime.request("tick", {"seconds": 0.18})
+	sim.colonists[1]["x"] = 12.4
+	sim.colonists[1]["y"] = 12.5
+	sim.colonists[1]["facing"] = "south"
+	sim.colonists[2]["x"] = 14.6
+	sim.colonists[2]["y"] = 12.5
+	sim.colonists[2]["facing"] = "west"
+	game.runtime.request("tick", {"seconds": 0.15})
 	await _wait("tick")
-	game.board._center = Vector2(15.2, 12.2)
-	game.board._zoom = 0.84
-	game.tabs.current_tab = 0 # 목표 탭 (우주선 탈출 승리 달성!)
+	game.board._center = Vector2(15.5, 12.6)
+	game.board._zoom = 0.92
+	game.tabs.current_tab = 4 # 설비 탭
 	game._refresh_panel(true)
-	await _capture("04_desert_biome_and_ship_launch.png")
+	await _capture("08_ice_sheet_snowstorm_and_colony.png")
 
-	print("Captured 4 Phase 4 R_world GPU evidence screenshots to: %s" % out_dir)
+	print("Captured 4 Phase 5 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 

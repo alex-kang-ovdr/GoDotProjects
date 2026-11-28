@@ -28,6 +28,8 @@ const TERRAIN_TEX_MAP := {
 	"MossyTerrain": "terrain/surfaces/mossy.png",
 	"Ice": "terrain/surfaces/ice.png",
 	"PavedTile": "terrain/surfaces/pavedtile.png",
+	"CarpetRed": "terrain/surfaces/carpet.png",
+	"AncientTile": "terrain/surfaces/ancienttile.png",
 }
 const LINKED_ATLAS_MAP := {
 	"Wall": "things/building/linked/wall/wall_atlas_planks.png",
@@ -63,6 +65,12 @@ const BUILDING_TEX_MAP := {
 	"Ship_ComputerCore": "things/building/ship/shipcomputercore_north.png",
 	"Ship_CryptosleepCasket": "things/building/ship/shipcryptosleepcasket_south.png",
 	"Ship_Beam": "things/building/ship/shipbeam_north.png",
+	"SculptureSmall": "things/building/art/sculpturesmall/sculpturesmallbusta.png",
+	"SculptureGrand": "things/building/art/sculpturegrand/sculpturegrandabstracta.png",
+	"Table2x2c": "things/building/furniture/table2x2_north.png",
+	"DiningChair": "things/building/furniture/diningchair_south.png",
+	"PlantPot": "things/building/furniture/plantpot.png",
+	"AncientCryptosleepCasket": "things/building/ruins/ancientcryptosleeppod_south.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -81,9 +89,14 @@ const ITEM_TEX_MAP := {
 	"Shell_HighExplosive": "things/projectile/shellhighexplosive.png",
 	"Gun_BoltActionRifle": "things/item/equipment/weaponranged/boltactionrifle.png",
 	"Gun_AssaultRifle": "things/item/equipment/weaponranged/assaultrifle.png",
+	"Gun_ChargeRifle": "things/item/equipment/weaponranged/chargerifle.png",
 	"Gun_Autopistol": "things/item/equipment/weaponranged/autopistol.png",
 	"MeleeWeapon_Club": "things/item/equipment/weaponmelee/club.png",
 	"Apparel_FlakVest": "things/pawn/humanlike/apparel/flakvest/flakvest.png",
+	"Apparel_PowerArmor": "things/pawn/humanlike/apparel/powerarmor/powerarmor.png",
+	"Apparel_PowerArmorHelmet": "things/pawn/humanlike/apparel/powerarmorhelmet/powerarmorhelmet.png",
+	"Gold": "things/item/resource/gold/gold_b.png",
+	"Plasteel": "things/item/resource/plasteel/plasteel_b.png",
 }
 const ANIMAL_SCALE := {
 	"Muffalo": 1.30,
@@ -110,12 +123,17 @@ var world_map_open: bool = false:
 	set(value):
 		world_map_open = value
 		queue_redraw()
+var minimap_visible: bool = true:
+	set(value):
+		minimap_visible = value
+		queue_redraw()
 
 var _state: Dictionary = {}
 var _selected: Dictionary = {}
 var _selected_animal: String = ""
 var _letter_rects: Array = []
 var _world_node_rects: Array = []
+var _minimap_rect := Rect2()
 var _tool := "select"
 var _center := Vector2(23.5, 15.6)
 var _zoom := 1.0
@@ -295,6 +313,15 @@ func _handle_button(event: InputEventMouseButton) -> void:
 					queue_redraw()
 					accept_event()
 					return
+				if minimap_visible and _minimap_rect.size.x > 10.0 and _minimap_rect.has_point(event.position):
+					if event.button_index == MOUSE_BUTTON_LEFT:
+						var dims_m := _dimensions()
+						var rel_v := (event.position - _minimap_rect.position) / _minimap_rect.size
+						_center = Vector2(rel_v.x * float(dims_m.x), rel_v.y * float(dims_m.y))
+						_clamp_camera()
+					queue_redraw()
+					accept_event()
+					return
 			var cell := _cell_at(event.position)
 			if event.button_index == MOUSE_BUTTON_LEFT and _is_zone_tool():
 				if event.pressed:
@@ -459,22 +486,27 @@ func _draw() -> void:
 		for proj in _state.get("projectiles", []):
 			_draw_rworld_projectile(proj)
 
-	# Pass 6: Combat, Explosion & Starship Launch Effects + Night Glow Pools
+	# Pass 6: Combat, Explosion & Starship Launch Effects + Night Glow Pools + Room/Ancient Badges
 	if _is_rworld():
 		_draw_rworld_night_lights(tiles, dims, region)
+		_draw_rworld_ancient_and_room_badges()
 	for effect in _state.get("effects", []):
 		_draw_effect(effect)
 
 	_draw_target()
 	draw_set_transform(Vector2.ZERO)
 
-	# Pass 7: Screen-space Rain Weather, Victory Banner & Clickable RimWorld Letter Stack
+	# Pass 7: Screen-space Rain/Snow Weather, Victory Banner, Tactical Minimap & Clickable RimWorld Letter Stack
 	if _is_rworld() and _state.get("weather") == "rain":
 		_draw_rworld_rain()
+	elif _is_rworld() and _state.get("weather") == "snow":
+		_draw_rworld_snow()
 	if _is_rworld() and bool(_state.get("victory", false)):
 		_draw_rworld_victory_banner()
 	if _is_rworld():
 		_draw_rworld_letters()
+		if minimap_visible:
+			_draw_rworld_minimap(tiles, dims, start, end)
 
 	if Rect2i(Vector2i.ZERO, dims).has_point(_hover):
 		_draw_coordinate(_hover, tiles[_hover.y * dims.x + _hover.x])
@@ -739,6 +771,102 @@ func _draw_rworld_rain() -> void:
 		draw_line(Vector2(rx, ry), Vector2(rx - length * 0.28, ry + length), streak_col, 1.35, true)
 
 
+func _draw_rworld_snow() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.78, 0.88, 0.98, 0.08))
+	var count := 115
+	var fall := _clock * 115.0
+	for i in range(count):
+		var sway := sin(_clock * 2.1 + float(i) * 0.73) * 18.0
+		var sx := fposmod(float(i * 173 + 29) * 2.13 + sway, size.x + 40.0) - 20.0
+		var sy := fposmod(float(i * 113 + 11) * 3.07 + fall * (0.75 + float(i % 4) * 0.18), size.y + 40.0) - 20.0
+		var r := 1.8 + float(i % 3) * 0.95
+		draw_circle(Vector2(sx, sy), r, Color(0.95, 0.98, 1.0, 0.72), true, -1.0, true)
+
+
+func _draw_rworld_ancient_and_room_badges() -> void:
+	var ad: Dictionary = _state.get("ancientDanger", {})
+	if str(ad.get("state", "none")) == "sealed":
+		var r_arr: Array = ad.get("rect", [])
+		if r_arr.size() >= 4:
+			var ac := Vector2(float(r_arr[0]) + float(r_arr[2]) * 0.5, float(r_arr[1]) + float(r_arr[3]) * 0.5)
+			var pulse := 0.85 + sin(_clock * 4.0) * 0.15
+			draw_circle(ac, 1.8 * pulse, Color(0.68, 0.36, 0.95, 0.18), true, -1.0, true)
+			var pill_pos := ac + (Vector2(0.0, -1.55) if overlay == "beauty" else Vector2.ZERO)
+			_draw_name_pill(pill_pos, "⚠ 고대 위험 유적 (미개봉)", Color(0.24, 0.11, 0.32, 0.90), Color("#e6b8ff"))
+	if overlay == "beauty":
+		var role_ko := {
+			"DiningRoom": "호화 식당", "RecRoom": "휴게실", "Bedroom": "침실", "Barracks": "생활관",
+			"Hospital": "의무실", "PrisonCell": "감방", "Laboratory": "연구실", "Kitchen": "조리실",
+			"Workshop": "작업장", "AncientShrine": "고대 석실", "Room": "실내",
+		}
+		for rm in _state.get("rooms", []):
+			var imp := float(rm.get("impressiveness", 0.0))
+			var rk := str(rm.get("role", "Room"))
+			var r_lbl := str(role_ko.get(rk, rk))
+			var tier_lbl := str(rm.get("label", ""))
+			var p_bg := Color(0.26, 0.20, 0.06, 0.90) if imp >= 110.0 else (Color(0.09, 0.26, 0.18, 0.88) if imp >= 60.0 else Color(0.14, 0.18, 0.20, 0.86))
+			var p_fg := Color("#ffe68a") if imp >= 110.0 else (Color("#98f0b8") if imp >= 60.0 else Color("#d6e2e8"))
+			_draw_name_pill(Vector2(float(rm.get("cx", 0.0)), float(rm.get("cy", 0.0))), "%s · %s (%.0f)" % [r_lbl, tier_lbl, imp], p_bg, p_fg)
+
+
+func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam_end: Vector2i) -> void:
+	if dims.x <= 0 or dims.y <= 0:
+		return
+	var map_w := 158.0
+	var map_h := roundf(map_w * float(dims.y) / float(dims.x))
+	var mpos := Vector2(size.x - map_w - 12.0, size.y - map_h - 12.0)
+	_minimap_rect = Rect2(mpos, Vector2(map_w, map_h))
+	draw_rect(Rect2(mpos - Vector2(3.0, 20.0), Vector2(map_w + 6.0, map_h + 23.0)), Color(0.07, 0.10, 0.09, 0.92))
+	draw_rect(Rect2(mpos - Vector2(3.0, 20.0), Vector2(map_w + 6.0, map_h + 23.0)), Color("#657a68"), false, 1.3)
+	draw_string(ThemeDB.fallback_font, mpos + Vector2(3.0, -5.0), "전술 미니맵 (클릭 이동)", HORIZONTAL_ALIGNMENT_LEFT, map_w, 11, Color("#cfe0d2"))
+
+	var cw := map_w / float(dims.x)
+	var ch := map_h / float(dims.y)
+	for y in range(dims.y):
+		for x in range(dims.x):
+			var t: Dictionary = tiles[y * dims.x + x]
+			var td := str(t.get("terrainDef", "Soil"))
+			var col := Color("#46543b")
+			if td == "WaterShallow":
+				col = Color("#2b606b")
+			elif td == "Sand" or td == "SoftSand":
+				col = Color("#baa06a")
+			elif td == "Ice":
+				col = Color("#cce0ee")
+			elif td == "CarpetRed":
+				col = Color("#982d32")
+			elif td == "AncientTile" or td == "PavedTile":
+				col = Color("#5b6870")
+			elif td == "WoodPlankFloor":
+				col = Color("#7d6448")
+			var b: Variant = t.get("building")
+			if b is Dictionary and bool(b.get("complete", false)):
+				var bdn := str(b.get("defName", ""))
+				if bdn.begins_with("Ship_"):
+					col = Color("#5ceeff")
+				elif bdn == "AncientCryptosleepCasket":
+					col = Color("#cf8eff")
+				elif bdn == "Wall" or bdn == "Granite":
+					col = Color("#b8afa0")
+			draw_rect(Rect2(mpos + Vector2(float(x) * cw, float(y) * ch), Vector2(cw + 0.6, ch + 0.6)), col)
+
+	for ani in _state.get("animals", []):
+		var ap := mpos + Vector2(float(ani.get("x", 0.0)) * cw, float(ani.get("y", 0.0)) * ch)
+		draw_circle(ap, 1.8, Color("#e2cb7e"))
+	for col_p in _state.get("colonists", []):
+		if not bool(col_p.get("dead", false)):
+			var cp := mpos + Vector2(float(col_p.get("x", 0.0)) * cw, float(col_p.get("y", 0.0)) * ch)
+			draw_circle(cp, 2.6, Color("#6ef592"))
+	for rd_p in _state.get("raiders", []):
+		if not bool(rd_p.get("dead", false)):
+			var rp := mpos + Vector2(float(rd_p.get("x", 0.0)) * cw, float(rd_p.get("y", 0.0)) * ch)
+			draw_circle(rp, 2.8, Color("#ff5447"))
+
+	var vp_pos := mpos + Vector2(float(cam_start.x) * cw, float(cam_start.y) * ch)
+	var vp_sz := Vector2(float(maxi(1, cam_end.x - cam_start.x + 1)) * cw, float(maxi(1, cam_end.y - cam_start.y + 1)) * ch)
+	draw_rect(Rect2(vp_pos, vp_sz).intersection(_minimap_rect), Color(1.0, 0.95, 0.78, 0.90), false, 1.3)
+
+
 func _draw_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: Vector2i) -> void:
 	var pos := Vector2(cell)
 	var terrain = tile.get("terrain", "grass")
@@ -835,8 +963,14 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 				tint = Color(0.86 * ambient * cool_r, 0.95 * ambient * cool_g, 1.02 * ambient * cool_b, 1.0)
 			elif t_def == "PavedTile":
 				tint = Color(0.76 * ambient * cool_r, 0.80 * ambient * cool_g, 0.84 * ambient * cool_b, 1.0)
+			elif t_def == "CarpetRed":
+				tint = Color(0.84 * ambient * cool_r, 0.25 * ambient * cool_g, 0.28 * ambient * cool_b, 1.0)
+			elif t_def == "AncientTile":
+				tint = Color(0.68 * ambient * cool_r, 0.74 * ambient * cool_g, 0.78 * ambient * cool_b, 1.0)
 			elif t_def == "Gravel":
 				tint = Color(0.84 * ambient * cool_r, 0.84 * ambient * cool_g, 0.82 * ambient * cool_b, 1.0)
+			if _state.get("weather") == "snow" and not is_roofed:
+				tint = tint.lerp(Color(0.90, 0.95, 1.0, 1.0), 0.28)
 			draw_texture_rect_region(tex, Rect2(pos, Vector2.ONE * 1.012), Rect2(sx, sy, sub_w, sub_h), tint)
 		else:
 			draw_rect(Rect2(pos, Vector2.ONE * 1.012), Color("#7a8458") * ambient)
@@ -857,6 +991,13 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 		var transparent_heat := Color("#4fa8d7").lerp(Color("#e2a14b"), inverse_lerp(0.0, 32.0, clampf(temperature, 0.0, 32.0)))
 		transparent_heat.a = 0.45 if tile.get("roofed", false) else 0.24
 		draw_rect(Rect2(pos, Vector2.ONE), transparent_heat)
+	elif overlay == "beauty" and bool(tile.get("roofed", false)):
+		var r_imp := float(tile.get("roomImpressiveness", 0.0))
+		var b_col := Color("#4a6478").lerp(Color("#54d88c"), clampf(r_imp / 90.0, 0.0, 1.0))
+		if r_imp >= 100.0:
+			b_col = b_col.lerp(Color("#f7d45e"), clampf((r_imp - 90.0) / 55.0, 0.0, 1.0))
+		b_col.a = 0.34
+		draw_rect(Rect2(pos, Vector2.ONE), b_col)
 	if grid_visible:
 		draw_rect(Rect2(pos, Vector2.ONE), Color(0.08, 0.11, 0.09, 0.25), false, 0.022)
 
@@ -1115,6 +1256,44 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 		_draw_building_hp(pos, building)
 		return
 
+	# 2d. Art Sculptures, Luxury Furniture & Ancient Cryptosleep Caskets
+	if def_name in ["SculptureGrand", "SculptureSmall", "AncientCryptosleepCasket", "Table2x2c", "DiningChair", "PlantPot"]:
+		var q_str := str(building.get("quality", "Normal"))
+		var is_gold := (stuff == "Gold")
+		if def_name == "SculptureGrand":
+			var g_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_circle(pos + Vector2(0.50, 0.62), 0.62, Color(0.08, 0.08, 0.06, 0.38), true, -1.0, true)
+			if q_str in ["Masterwork", "Legendary"]:
+				var gl := 0.88 + sin(_clock * 4.5) * 0.12
+				draw_circle(pos + Vector2(0.50, 0.45), 0.92 * gl, Color(1.0, 0.86, 0.38, 0.22), true, -1.0, true)
+			if g_tex != null:
+				draw_texture_rect(g_tex, Rect2(pos + Vector2(-0.24, -0.38), Vector2(1.48, 1.48)), false, Color("#ffd86b") if is_gold else Color("#e6dfd0"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "SculptureSmall":
+			var s_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_circle(pos + Vector2(0.50, 0.62), 0.40, Color(0.08, 0.08, 0.06, 0.34), true, -1.0, true)
+			if s_tex != null:
+				draw_texture_rect(s_tex, Rect2(pos + Vector2(-0.04, -0.10), Vector2(1.08, 1.08)), false, Color("#ffd86b") if is_gold else Color("#e4dccb"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "AncientCryptosleepCasket":
+			var opened := bool(building.get("opened", false))
+			var pod_tex := _load_rw_tex("things/building/ship/shipcryptosleepcasketopendoor_south.png" if opened else "things/building/ruins/ancientcryptosleeppod_south.png")
+			draw_rect(Rect2(pos + Vector2(0.04, -0.35), Vector2(0.92, 1.76)), Color(0.05, 0.06, 0.08, 0.42))
+			if pod_tex != null:
+				draw_texture_rect(pod_tex, Rect2(pos + Vector2(0.0, -0.42), Vector2(1.0, 1.84)), false, Color("#b8c8cc") if opened else Color("#d2c8b8"))
+			draw_circle(pos + Vector2(0.50, -0.10), 0.09, Color("#72f0ff") if opened else Color("#d28cff"), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "Table2x2c":
+			var t_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(0.04, 0.12), Vector2(0.94, 0.86)), Color(0.08, 0.08, 0.06, 0.28))
+			if t_tex != null:
+				draw_texture_rect(t_tex, Rect2(pos + Vector2(-0.10, -0.06), Vector2(1.20, 1.12)), false, Color("#d6b284"))
+			_draw_building_hp(pos, building)
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -1349,10 +1528,17 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	var hair_rect := Rect2(pos + Vector2(-0.48, -0.76), Vector2(0.96, 0.96))
 
 	var fade := 0.55 if (dead or downed) else 1.0
+	var ap_list: Array = actor.get("apparelDefs", [])
+	var has_power_helmet: bool = (str(app.get("helmet_type", "")) == "powerarmorhelmet") or ("Apparel_PowerArmorHelmet" in ap_list)
 	_draw_tex_flipped(body_tex, body_rect, flip_x, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
 	_draw_tex_flipped(app_tex, body_rect, flip_x, Color(app_col.r * fade, app_col.g * fade, app_col.b * fade, 1.0))
 	_draw_tex_flipped(head_tex, head_rect, flip_x, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
-	_draw_tex_flipped(hair_tex, hair_rect, flip_x, Color(hair_col.r * fade, hair_col.g * fade, hair_col.b * fade, 1.0))
+	if has_power_helmet:
+		var helm_tex := _load_rw_tex("things/pawn/humanlike/apparel/powerarmorhelmet/powerarmorhelmet_%s.png" % dir_suf)
+		if helm_tex != null:
+			_draw_tex_flipped(helm_tex, Rect2(pos + Vector2(-0.50, -0.78), Vector2(1.00, 1.00)), flip_x, Color(0.90 * fade, 0.95 * fade, 1.0 * fade, 1.0))
+	else:
+		_draw_tex_flipped(hair_tex, hair_rect, flip_x, Color(hair_col.r * fade, hair_col.g * fade, hair_col.b * fade, 1.0))
 
 	if dead:
 		_cross(pos + Vector2(0.0, -0.05), 0.16, Color("#e85d4a"))

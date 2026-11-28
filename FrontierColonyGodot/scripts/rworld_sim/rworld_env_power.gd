@@ -88,6 +88,7 @@ func rebuild_rooms(map: RWorldMap) -> void:
 				thin += 1
 
 		var room_temp := outdoor_temp if is_outdoor else (temp_sum / maxf(float(cells.size()), 1.0))
+		var r_stats := _compute_room_impressiveness(map, cells, is_outdoor)
 		rooms[next_room_id] = {
 			"id": next_room_id,
 			"cells": cells,
@@ -97,6 +98,11 @@ func rebuild_rooms(map: RWorldMap) -> void:
 			"thick_roof_pct": float(thick) / maxf(float(cells.size()), 1.0),
 			"no_roof_pct": float(unroofed) / maxf(float(cells.size()), 1.0),
 			"role": _classify_room_role(map, cells, is_outdoor),
+			"beauty": float(r_stats["beauty"]),
+			"wealth": float(r_stats["wealth"]),
+			"cleanliness": float(r_stats["cleanliness"]),
+			"impressiveness": float(r_stats["impressiveness"]),
+			"impressiveness_label": str(r_stats["label"]),
 		}
 		for ci in cells:
 			map.temp_grid[ci] = room_temp
@@ -424,29 +430,50 @@ func _classify_room_role(map: RWorldMap, cells: Array[int], is_outdoor: bool) ->
 		return "None"
 	var beds := 0
 	var med_beds := 0
+	var pris_beds := 0
 	var research := 0
 	var stoves := 0
 	var benches := 0
+	var dining := 0
+	var art := 0
+	var ancient := 0
 	for ci in cells:
 		if not map.buildings.has(ci):
 			continue
-		var dn := str(map.buildings[ci].get("defName", ""))
-		if "Bed" in dn:
+		var b: Dictionary = map.buildings[ci]
+		var dn := str(b.get("defName", ""))
+		if "AncientCryptosleep" in dn:
+			ancient += 1
+		elif "Bed" in dn:
 			beds += 1
-			if bool(map.buildings[ci].get("medical", false)):
+			if bool(b.get("medical", false)):
 				med_beds += 1
+			if bool(b.get("prisoner", false)):
+				pris_beds += 1
+		elif dn == "Table2x2c" or dn == "DiningChair":
+			dining += 1
+		elif "Sculpture" in dn:
+			art += 1
 		elif "ResearchBench" in dn:
 			research += 1
 		elif "Stove" in dn:
 			stoves += 1
 		elif "Table" in dn:
 			benches += 1
-	if med_beds > 0:
+	if ancient > 0:
+		return "AncientShrine"
+	if pris_beds > 0:
+		return "PrisonCell"
+	if dining >= 2 and art >= 1:
+		return "DiningRoom"
+	if med_beds > 0 and beds == med_beds:
 		return "Hospital"
 	if beds == 1:
 		return "Bedroom"
 	if beds > 1:
 		return "Barracks"
+	if dining > 0 or art > 0:
+		return "RecRoom"
 	if research > 0:
 		return "Laboratory"
 	if stoves > 0:
@@ -454,6 +481,70 @@ func _classify_room_role(map: RWorldMap, cells: Array[int], is_outdoor: bool) ->
 	if benches > 0:
 		return "Workshop"
 	return "Room"
+
+
+func _compute_room_impressiveness(map: RWorldMap, cells: Array[int], is_outdoor: bool) -> Dictionary:
+	if is_outdoor or cells.is_empty():
+		return {"beauty": 0.0, "wealth": 0.0, "cleanliness": 0.0, "impressiveness": 0.0, "label": "실외"}
+	var q_mult := {"Awful": 0.5, "Poor": 0.75, "Normal": 1.0, "Good": 1.25, "Excellent": 1.5, "Masterwork": 2.0, "Legendary": 3.0}
+	var beauty_sum := 0.0
+	var wealth_sum := 0.0
+	var filth_penalty := 0.0
+	for ci in cells:
+		var tdef := map.terrain_grid[ci]
+		if tdef == "CarpetRed":
+			beauty_sum += 2.5
+			wealth_sum += 28.0
+		elif tdef == "AncientTile" or tdef == "PavedTile":
+			beauty_sum += 0.6
+			wealth_sum += 14.0
+		elif tdef == "WoodPlankFloor":
+			beauty_sum += 0.3
+			wealth_sum += 10.0
+		else:
+			beauty_sum -= 0.8
+		if map.filth_grid.has(ci):
+			var fl_cnt := int(map.filth_grid[ci].get("count", 1))
+			beauty_sum -= 6.0 * float(fl_cnt)
+			filth_penalty += 0.4 * float(fl_cnt)
+		if map.buildings.has(ci):
+			var b: Dictionary = map.buildings[ci]
+			var dn := str(b.get("defName", ""))
+			var qm := float(q_mult.get(str(b.get("quality", "Normal")), 1.0))
+			if dn == "SculptureGrand":
+				beauty_sum += 240.0 * qm
+				wealth_sum += 950.0 * qm
+			elif dn == "SculptureSmall":
+				beauty_sum += 65.0 * qm
+				wealth_sum += 240.0 * qm
+			elif dn == "PlantPot":
+				beauty_sum += 16.0
+				wealth_sum += 45.0
+			elif dn == "Table2x2c" or dn == "DiningChair" or dn == "Armchair":
+				beauty_sum += 8.0 * qm
+				wealth_sum += 110.0 * qm
+			else:
+				beauty_sum += 1.5 * qm
+				wealth_sum += 85.0 * qm
+	var avg_beauty := beauty_sum / float(cells.size())
+	var clean := clampf(1.0 - filth_penalty / maxf(float(cells.size()) * 0.25, 1.0), -2.0, 1.0)
+	var space_score := clampf(float(cells.size()) * 1.8, 5.0, 90.0)
+	var beauty_score := clampf(25.0 + avg_beauty * 5.2, 0.0, 180.0)
+	var wealth_score := clampf(wealth_sum * 0.045, 5.0, 160.0)
+	var clean_fac := clampf(0.85 + clean * 0.20, 0.45, 1.15)
+	var imp := clampf((space_score * 0.25 + beauty_score * 0.45 + wealth_score * 0.30) * clean_fac, 0.0, 200.0)
+	var lbl := "초라함"
+	if imp >= 130.0:
+		lbl = "경이로움"
+	elif imp >= 90.0:
+		lbl = "매우 인상적"
+	elif imp >= 65.0:
+		lbl = "인상적"
+	elif imp >= 40.0:
+		lbl = "쾌적함"
+	elif imp >= 22.0:
+		lbl = "무난함"
+	return {"beauty": avg_beauty, "wealth": wealth_sum, "cleanliness": clean, "impressiveness": imp, "label": lbl}
 
 
 func _find_comp(bdef: Dictionary, class_substr: String) -> Dictionary:

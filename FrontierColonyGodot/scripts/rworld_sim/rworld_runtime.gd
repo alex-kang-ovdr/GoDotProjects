@@ -36,6 +36,11 @@ const BUILDING_KEY_TO_DEF := {
 	"ship_core": "Ship_ComputerCore",
 	"ship_casket": "Ship_CryptosleepCasket",
 	"ship_beam": "Ship_Beam",
+	"sculpture_small": "SculptureSmall",
+	"sculpture_grand": "SculptureGrand",
+	"dining_table": "Table2x2c",
+	"dining_chair": "DiningChair",
+	"plant_pot": "PlantPot",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -66,6 +71,12 @@ const DEF_TO_BUILDING_KEY := {
 	"Ship_ComputerCore": "ship_core",
 	"Ship_CryptosleepCasket": "ship_casket",
 	"Ship_Beam": "ship_beam",
+	"SculptureSmall": "sculpture_small",
+	"SculptureGrand": "sculpture_grand",
+	"Table2x2c": "dining_table",
+	"DiningChair": "dining_chair",
+	"PlantPot": "plant_pot",
+	"AncientCryptosleepCasket": "ancient_casket",
 	"Granite": "rock",
 	"MineableSteel": "ore",
 	"MineableComponentsIndustrial": "ore",
@@ -346,8 +357,28 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			var w_kind := str(p.get("kind", "Rain"))
 			sim.ecology.cur_weather = w_kind
 			sim.ecology.weather_age_ticks = 0
-			_add_log("info", "날씨 변화", "현재 날씨가 %s 상태로 전환됐습니다." % ("비" if "Rain" in w_kind else "맑음"))
-			return {"ok": true, "message": "날씨를 %s(으)로 전환했습니다." % ("비" if "Rain" in w_kind else "맑음")}
+			var w_ko := "눈보라" if "Snow" in w_kind else ("비" if "Rain" in w_kind else "맑음")
+			_add_log("info", "날씨 변화", "현재 날씨가 %s 상태로 전환됐습니다." % w_ko)
+			return {"ok": true, "message": "날씨를 %s(으)로 전환했습니다." % w_ko}
+		"breachAncient":
+			var bres := sim.breach_ancient_danger()
+			if bool(bres.get("ok", false)):
+				_add_log("alert", "고대 위험 개봉!", str(bres.get("message", "")))
+			return bres
+		"luxuryRoom":
+			var lres := sim.furnish_luxury_room()
+			if bool(lres.get("ok", false)):
+				_add_log("info", "호화 실내 완성", str(lres.get("message", "")))
+			return lres
+		"equipSpacer":
+			var sp_pawn := _find_pawn(str(p.get("id", "")))
+			if sp_pawn.is_empty() and not sim.colonists.is_empty():
+				sp_pawn = sim.colonists[0]
+			var q_str := str(p.get("quality", "Legendary"))
+			var eres := sim.equip_spacer_gear(sp_pawn, q_str)
+			if bool(eres.get("ok", false)):
+				_add_log("info", "해병대 강화복 무장", str(eres.get("message", "")))
+			return eres
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -790,6 +821,8 @@ func _build_snapshot() -> Dictionary:
 					"type": btype,
 					"defName": bdn,
 					"stuff": str(b.get("stuff", "")),
+					"quality": str(b.get("quality", "Normal")),
+					"opened": bool(b.get("opened", false)),
 					"rotation": int(b.get("rotation", 0)),
 					"aimAngle": float(b.get("aim_angle", 0.0)),
 					"armed": bool(b.get("armed", true)),
@@ -851,6 +884,11 @@ func _build_snapshot() -> Dictionary:
 				var dv := str(sim.map.designations[ci])
 				des_out = "mine" if dv == "Mine" else ("chop" if dv == "CutPlant" else "harvest")
 
+			var rid := sim.map.room_id_grid[ci]
+			var rinfo: Dictionary = sim.env.rooms.get(rid, {})
+			var r_imp := float(rinfo.get("impressiveness", 0.0))
+			var r_role := str(rinfo.get("role", "None"))
+			var r_lbl := str(rinfo.get("impressiveness_label", ""))
 			var fire_val := float(sim.map.fire_grid[ci]["size"]) / RWorldEcology.FIRE_MAX_SIZE if sim.map.fire_grid.has(ci) else 0.0
 			tiles.append({
 				"x": x,
@@ -866,6 +904,10 @@ func _build_snapshot() -> Dictionary:
 				"building": b_out,
 				"designation": des_out,
 				"roofed": sim.map.is_roofed(c),
+				"roomId": rid,
+				"roomRole": r_role,
+				"roomImpressiveness": r_imp,
+				"roomLabel": r_lbl,
 				"temperature": sim.map.temp_grid[ci],
 				"fire": fire_val,
 				"burned": false,
@@ -907,11 +949,15 @@ func _build_snapshot() -> Dictionary:
 		if bool(p.get("downed", false)):
 			downed_cnt += 1
 		col_out.append(_format_pawn_snapshot(p, caps, palette[i % palette.size()], false))
-		mood_factors_out[str(p["id"])] = [
+		var m_list: Array = [
 			{"id": "base", "label": "기본 기분", "value": 50.0},
 			{"id": "pain", "label": "통증", "value": -float(caps["_pain"]) * 25.0},
-			{"id": "thoughts", "label": "기억(%d건)" % p.get("thoughts", []).size(), "value": (sim.mind.compute_target_mood(p, caps) - 0.5) * 100.0},
 		]
+		for th_item in p.get("thoughts", []):
+			if th_item is Dictionary and th_item.has("label"):
+				m_list.append({"id": str(th_item.get("defName", "thought")), "label": str(th_item["label"]), "value": float(th_item.get("moodOffset", 0.0))})
+		m_list.append({"id": "thoughts", "label": "기억(%d건)" % p.get("thoughts", []).size(), "value": (sim.mind.compute_target_mood(p, caps) - 0.5) * 100.0})
+		mood_factors_out[str(p["id"])] = m_list
 
 	var raiders_out: Array = []
 	var active_raiders := 0
@@ -1032,11 +1078,37 @@ func _build_snapshot() -> Dictionary:
 	var biome_ko := str(RWorldSimulation.BIOME_SPECS.get(sim.map.biome_def_name, {}).get("label", sim.map.biome_def_name))
 	var wealth := sim.story.compute_colony_wealth(sim.map, sim.colonists)
 	var threat_pts := sim.story.default_threat_points(sim.map, sim.colonists)
-	var weather_key := "rain" if "Rain" in sim.ecology.cur_weather else ("heat" if "Heat" in sim.ecology.cur_weather else "clear")
+	var weather_key := "snow" if "Snow" in sim.ecology.cur_weather else ("rain" if "Rain" in sim.ecology.cur_weather else ("heat" if "Heat" in sim.ecology.cur_weather else "clear"))
 	var ship_progress_bar := sim.ship_charge_progress if sim.ship_reactor_state != "none" else (float(sim.production.unlocked_research.size()) / float(RESEARCH_IDS.size()))
+	var rooms_out: Array = []
+	var best_room_imp := 0.0
+	for r_id in sim.env.rooms.keys():
+		var rd: Dictionary = sim.env.rooms[r_id]
+		if bool(rd.get("outdoor", true)):
+			continue
+		var cells_arr: Array = rd.get("cells", [])
+		if cells_arr.is_empty():
+			continue
+		var sum_v := Vector2.ZERO
+		for ci_v in cells_arr:
+			sum_v += Vector2(sim.map.cell_from_idx(int(ci_v))) + Vector2(0.5, 0.5)
+		var center_v := sum_v / float(cells_arr.size())
+		var imp_v := float(rd.get("impressiveness", 0.0))
+		best_room_imp = maxf(best_room_imp, imp_v)
+		rooms_out.append({
+			"id": int(r_id),
+			"role": str(rd.get("role", "Room")),
+			"impressiveness": imp_v,
+			"label": str(rd.get("impressiveness_label", "")),
+			"beauty": float(rd.get("beauty", 0.0)),
+			"wealth": float(rd.get("wealth", 0.0)),
+			"cx": center_v.x,
+			"cy": center_v.y,
+			"size": cells_arr.size(),
+		})
 
 	var state := {
-		"version": 4,
+		"version": 5,
 		"engineMode": "rworld",
 		"biome": sim.map.biome_def_name,
 		"biomeLabel": biome_ko,
@@ -1048,6 +1120,9 @@ func _build_snapshot() -> Dictionary:
 		"weather": weather_key,
 		"outsideTemperature": sim.env.outdoor_temp,
 		"tiles": tiles,
+		"rooms": rooms_out,
+		"bestRoomImpressiveness": best_room_imp,
+		"ancientDanger": {"state": sim.ancient_danger_state, "rect": sim.ancient_danger_rect.duplicate(true)},
 		"colonists": col_out,
 		"raiders": raiders_out,
 		"prisoners": prisoners_out,
@@ -1172,10 +1247,16 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 
 	var pri_w: Variant = p.get("equipment", {}).get("primary")
 	var weapon_def := str(pri_w.get("defName", "")) if pri_w is Dictionary else ""
+	var weapon_q := str(pri_w.get("quality", "Normal")) if pri_w is Dictionary else "Normal"
 	var apparel_defs: Array = []
+	var apparel_q := "Normal"
 	for ap in p.get("equipment", {}).get("apparel", []):
 		if ap is Dictionary:
 			apparel_defs.append(str(ap.get("defName", "")))
+			if str(ap.get("defName", "")) == "Apparel_PowerArmor":
+				apparel_q = str(ap.get("quality", "Normal"))
+			elif apparel_q == "Normal":
+				apparel_q = str(ap.get("quality", "Normal"))
 
 	var carry_out: Variant = null
 	if p.get("carry") is Dictionary:
@@ -1216,8 +1297,10 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 			"tool": null,
 		},
 		"weaponDef": weapon_def,
-		"weaponLabel": sim.db.get_def_label("ThingDef", weapon_def, "ko") if not weapon_def.is_empty() else "맨손",
+		"weaponQuality": weapon_q,
+		"weaponLabel": ("%s (%s)" % [sim.db.get_def_label("ThingDef", weapon_def, "ko"), weapon_q]) if not weapon_def.is_empty() else "맨손",
 		"apparelDefs": apparel_defs,
+		"apparelQuality": apparel_q,
 		"skills": skills_list,
 		"traits": traits_list,
 		"hediffs": hediffs_list,

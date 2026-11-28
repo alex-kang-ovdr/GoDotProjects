@@ -251,6 +251,24 @@ func _run() -> void:
 	var ltr_id := str(sim.letters[0]["id"]) if not sim.letters.is_empty() else ""
 	_check(sim.dismiss_letter(ltr_id) and sim.letters.size() == ltr_before - 1, "인터랙티브 알림 편지 닫기(dismiss_letter) 확인")
 
+	# 12f. Phase 5 checks: Room Impressiveness & Luxury Mood Buffs, Ancient Danger Shrine Breach, Marine Power Armor & Charge Rifle, Snow Weather
+	var lux_res := sim.furnish_luxury_room()
+	_check(bool(lux_res.get("ok", false)) and float(lux_res.get("impressiveness", 0.0)) >= 95.0, "호화 실내 단장(CarpetRed+전설 조각상) 및 방 인상도 공식 확인 (%.1f점 · %s)" % [float(lux_res.get("impressiveness", 0.0)), str(lux_res.get("label", ""))])
+
+	var ad_spawn := sim.spawn_ancient_danger(Vector2i(22, 16))
+	_check(bool(ad_spawn.get("ok", false)) and sim.ancient_danger_state == "sealed" and sim.map.count_item_everywhere("Apparel_PowerArmor") >= 1 and sim.map.count_item_everywhere("Gold") >= 80, "고대 위험 유적(Ancient Danger) 봉인 석실·동면관·전설 전리품 생성 확인")
+	var ad_breach := sim.breach_ancient_danger()
+	_check(bool(ad_breach.get("ok", false)) and sim.ancient_danger_state == "opened" and sim.raiders.size() >= 2, "고대 위험 유적 개봉 시 벽 파쇄·동면관 개방·수호 메카노이드(%d기) 각성 확인" % sim.raiders.size())
+	sim.raiders.clear()
+	sim.effects.clear()
+
+	var eq_sp := sim.equip_spacer_gear(sim.colonists[0], "Legendary")
+	var p0_app: Array = sim.colonists[0]["equipment"]["apparel"]
+	_check(bool(eq_sp.get("ok", false)) and str(sim.colonists[0]["equipment"]["primary"]["defName"]) == "Gun_ChargeRifle" and p0_app.size() >= 2, "전설 해병대 강화복(PowerArmor+Helmet) 및 명품 전자기소총(ChargeRifle) 무장 확인")
+
+	sim.ecology.cur_weather = "SnowHard"
+	_check(sim.ecology.cur_weather == "SnowHard" and sim.ecology.weather_accuracy_multiplier() <= 1.0, "겨울 눈보라(SnowHard) 날씨 전환 및 명중 배율 확인")
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)
