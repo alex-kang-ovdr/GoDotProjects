@@ -203,6 +203,9 @@ def main() -> None:
     alter_anims = merge_anims(get_zip("alterguardian_phase3.zip"))
     spider_anims = merge_anims(get_zip("ds_spider_basic.zip"))
     hound_anims = merge_anims(get_zip("hound_basic.zip"))
+    beefalo_anims = merge_anims(get_zip("beefalo_basic.zip"), get_zip("beefalo_actions.zip"), get_zip("beefalo_actions_domestic.zip"))
+    pig_anims = merge_anims(get_zip("ds_pig_basic.zip"), get_zip("ds_pig_actions.zip"))
+    werepig_anims = merge_anims(get_zip("werepig_basic.zip"), get_zip("ds_pig_basic.zip"))
 
     # Load existing single-frame bundle so we preserve every static fallback
     existing_path = DATA_OUT / "dst_kanim_sprites_extracted.txt"
@@ -269,6 +272,11 @@ def main() -> None:
         update_static=True,
     )
     add_clip("cookpot", "idle", ["cook_pot.zip"], None, ["cooking_loop", "idle_empty", "idle"], 96, 4, 6.0)
+    add_clip("researchlab2", "idle", ["researchlab2.zip"], None, ["proximity_loop", "idle"], 112, 4, 7.5, update_static=True)
+    add_clip("meatrack", "idle", ["meat_rack.zip"], None, ["drying_loop", "idle_empty", "idle"], 104, 4, 5.5, update_static=True)
+    add_clip("icebox", "idle", ["ice_box.zip"], None, ["closed", "idle"], 96, 4, 5.0, update_static=True)
+    add_clip("pigking", "idle", ["pig_king.zip"], None, ["idle", "happy", "cointoss"], 128, 4, 6.5, update_static=True)
+    add_clip("spiderden", "idle", ["spider_cocoon.zip"], None, ["cocoon_large", "cocoon_medium", "cocoon_small", "idle"], 112, 4, 5.5, update_static=True)
 
     # 4. Swaying World Foliage
     add_clip("evergreen", "idle", ["evergreen_new.zip"], get_zip("evergreen_tall_old.zip").get("anims"), ["sway1_loop_tall", "idle_tall"], 112, 4, 4.5)
@@ -279,7 +287,10 @@ def main() -> None:
     # 5. Creatures & Giant/Endgame Bosses (idle / walk / atk)
     creatures_spec = [
         ("spider", ["spider_build.zip"], spider_anims, 88),
-        ("hound", ["hound.zip"], hound_anims, 96),
+        ("hound", ["hound_build.zip", "hound.zip"], hound_anims, 96),
+        ("beefalo", ["beefalo_build.zip"], beefalo_anims, 112),
+        ("pigman", ["pig_build.zip"], pig_anims, 96),
+        ("werepig", ["werepig_build.zip", "pig_build.zip"], werepig_anims, 104),
         ("crawlinghorror", ["shadow_insanity1_basic.zip"], None, 96),
         ("terrorbeak", ["shadow_insanity2_basic.zip"], None, 96),
         ("deerclops", ["deerclops_build.zip"], deerclops_anims, 128),
@@ -305,6 +316,59 @@ def main() -> None:
     }
     existing_path.write_text(json.dumps(out_bundle, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"\nSaved {len(sprites)} static sprites + {len(clips_out)} animated 4-frame KAnim clips -> {existing_path} ({existing_path.stat().st_size:,} bytes)")
+
+    # Also merge additional v1.7.0 inventory/crafting icons from images.zip into dst_textures_extracted.txt
+    tex_path = DATA_OUT / "dst_textures_extracted.txt"
+    if tex_path.exists():
+        import zipfile, xml.etree.ElementTree as ET
+        tex_doc = json.loads(tex_path.read_text(encoding="utf-8"))
+        icons = tex_doc.setdefault("icons", {})
+        extra_icons = {
+            "researchlab2": ["researchlab2.tex"],
+            "meatrack": ["meatrack.tex"],
+            "icebox": ["icebox.tex"],
+            "heatrock": ["heat_rock3.tex", "heat_rock.tex", "heat_rock4.tex"],
+            "hambat": ["hambat.tex"],
+            "meat_dried": ["meat_dried.tex"],
+            "monstermeat_dried": ["monstermeat_dried.tex"],
+            "beefalohat": ["beefalohat.tex"],
+            "minerhat": ["minerhat.tex"],
+            "silk": ["silk.tex"],
+            "beefalowool": ["beefalowool.tex"],
+            "trinket_4": ["trinket_4.tex"],
+        }
+        added_ic = 0
+        with zipfile.ZipFile(dst_root / "data" / "databundles" / "images.zip") as iz:
+            for idx in ("1", "2", "3", ""):
+                xname = f"images/inventoryimages{idx}.xml"
+                tname = f"images/inventoryimages{idx}.tex"
+                if xname not in iz.namelist():
+                    continue
+                tex_bytes = iz.read(tname) if tname in iz.namelist() else None
+                if tex_bytes is None:
+                    continue
+                root_el = ET.fromstring(iz.read(xname))
+                found_map = {}
+                for el in root_el.findall(".//Element"):
+                    ename = el.attrib.get("name", "")
+                    for ik, cands in extra_icons.items():
+                        if ik not in icons and ename in cands and ik not in found_map:
+                            found_map[ik] = el.attrib
+                if found_map:
+                    atlas_im = base.decode_ktex(tex_bytes, flip_y=True)
+                    aw, ah = atlas_im.size
+                    for ik, attr in found_map.items():
+                        u1, u2 = float(attr["u1"]), float(attr["u2"])
+                        v1, v2 = float(attr["v1"]), float(attr["v2"])
+                        cx0, cx1 = int(round(u1 * aw)), int(round(u2 * aw))
+                        cy0, cy1 = int(round((1.0 - v2) * ah)), int(round((1.0 - v1) * ah))
+                        ic_im = atlas_im.crop((cx0, cy0, cx1, cy1)).resize((48, 48), Image.Resampling.LANCZOS)
+                        base.save_png(ic_im, FILES_OUT / "icons" / f"{ik}.png")
+                        icons[ik] = {"size": 48, "atlas": f"inventoryimages{idx}", "png_b64": base.pil_to_png_b64(ic_im)}
+                        added_ic += 1
+        if added_ic > 0:
+            tex_path.write_text(json.dumps(tex_doc, ensure_ascii=False), encoding="utf-8")
+            print(f"Merged +{added_ic} new DST icons (total icons={len(icons)}) -> {tex_path}")
 
 
 if __name__ == "__main__":

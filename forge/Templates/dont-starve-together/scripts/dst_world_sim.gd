@@ -68,6 +68,9 @@ var _abigail_pulse_timer: float = 0.0
 var _wx_shock_timer: float = 0.0
 var char_skill_cd: float = 0.0
 var char_buff_timer: float = 0.0
+var heatrock_temp: float = 35.0
+var heatrock_range: int = 3
+var riding_beefalo: bool = false
 
 # 인사이트 스킬트리 (M5)
 var insight_points: int = 3
@@ -152,6 +155,9 @@ func init_world(database: DSTDatabase, seed_value: int = 20261126, char_id: Stri
 	boat_hp = float(db.data["boat"]["health"])
 	boat_masts = 0
 	on_boat = false
+	riding_beefalo = false
+	heatrock_temp = 35.0
+	heatrock_range = 3
 	abigail_pos = Vector2(2.0, 2.0)
 	_abigail_pulse_timer = 0.0
 	_wx_shock_timer = 0.0
@@ -184,6 +190,9 @@ func init_world(database: DSTDatabase, seed_value: int = 20261126, char_id: Stri
 		"thulecite": 2,
 		"nightmarefuel": 2,
 		"horrorfuel": 2,
+		"lightbulb": 1,
+		"beefalowool": 2,
+		"trinket_4": 1,
 	}
 	food_freshness = {
 		"berries": 1.0,
@@ -544,6 +553,7 @@ func _populate_world() -> void:
 		{"kind": "grass_tuft", "count": 22, "hp": 1, "min_r": 5.0, "max_r": 42.0},
 		{"kind": "berrybush", "count": 14, "hp": 1, "min_r": 6.0, "max_r": 40.0},
 		{"kind": "lunar_crystal", "count": 6, "hp": 4, "min_r": 32.0, "max_r": 48.0},
+		{"kind": "spiderden", "count": 3, "hp": 5, "min_r": 18.0, "max_r": 36.0},
 	]
 	for spec in kinds:
 		for i in range(int(spec["count"])):
@@ -564,17 +574,28 @@ func _populate_world() -> void:
 			})
 			_next_uid += 1
 
-	# 지상 동굴 입구(싱크홀) 배치
+	# 지상 동굴 입구(싱크홀) & 숲 돼지왕(Pig King) 배치
 	structures.append({
 		"id": _next_uid, "kind": "cave_entrance", "pos": Vector2(-9.0, -7.0),
 		"fuel": 0.0, "max_fuel": 0.0, "cook_timer": 0.0, "cook_result": "",
 	})
 	_next_uid += 1
+	structures.append({
+		"id": _next_uid, "kind": "pigking", "pos": Vector2(-20.0, 18.0),
+		"fuel": 0.0, "max_fuel": 0.0, "cook_timer": 0.0, "cook_result": "",
+	})
+	_next_uid += 1
 
-	# 초기 거미 4마리 배치 (외곽)
+	# 초기 거미 4마리 + 사바나 비팔로 무리 3마리 + 숲 돼지인간 2마리 배치
 	for i in range(4):
 		var ang: float = float(i) * (TAU / 4.0) + 0.5
 		spawn_creature("spider", Vector2(cos(ang), sin(ang)) * 22.0)
+	for bi in range(3):
+		var bf: Dictionary = spawn_creature("beefalo", Vector2(21.0 + float(bi) * 3.2, 16.0 + float(bi % 2) * 2.6))
+		bf["obedience"] = 0.0
+		bf["domestication"] = 0.0
+	for pi in range(2):
+		spawn_creature("pigman", Vector2(-17.0 - float(pi) * 3.5, 16.0 + float(pi) * 2.5))
 
 
 func spawn_creature(kind: String, pos: Vector2) -> Dictionary:
@@ -602,6 +623,8 @@ func spawn_creature(kind: String, pos: Vector2) -> Dictionary:
 		"planar_entity": bool(d.get("planar_entity", false)),
 		"alignment": str(d.get("alignment", "")),
 		"boss": bool(d.get("boss", false)),
+		"neutral": bool(d.get("neutral", false)),
+		"home_pos": pos,
 		"loot": d.get("loot", {}),
 		"aggro": bool(d.get("boss", false)),
 		"hit_flash": 0.0,
@@ -638,6 +661,8 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	var move_speed: float = 6.0 # WILSON_RUN_SPEED = 6
 	if on_boat:
 		move_speed = get_boat_speed()
+	elif riding_beefalo:
+		move_speed = 8.4 # 비팔로 기승 질주 속도
 	else:
 		if character_id == "wx78":
 			move_speed *= (1.32 if char_buff_timer > 0.0 else 1.15)
@@ -657,6 +682,12 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 			player_pos = next_pos
 		if on_boat:
 			boat_pos = player_pos
+		elif riding_beefalo:
+			for bc in creatures:
+				if str(bc.get("kind", "")) == "beefalo" and float(bc.get("obedience", 0.0)) >= 0.5:
+					bc["pos"] = player_pos - dir * 0.25
+					bc["home_pos"] = bc["pos"]
+					break
 		player_vel = dir * move_speed
 	else:
 		player_vel = Vector2.ZERO
@@ -827,6 +858,15 @@ func _update_structures(dt: float) -> float:
 				food_freshness[fid] = 1.0
 				push_log("요리 완성: %s" % fid)
 				s["cook_result"] = ""
+		elif str(s["kind"]) == "meatrack" and str(s.get("dry_item", "")) != "" and not bool(s.get("dry_done", false)):
+			var dr_state: Dictionary = {"item_id": str(s["dry_item"]), "remaining_sec": float(s.get("dry_timer", 20.0))}
+			var dr_next: Dictionary = db.logic.step_drying_rack(dr_state, dt * 18.0, is_raining) if (db != null and db.logic != null and db.logic.loaded) else {"remaining_sec": max(0.0, float(s.get("dry_timer", 20.0)) - (0.0 if is_raining else dt)), "done": float(s.get("dry_timer", 20.0)) <= dt, "product": "meat_dried"}
+			s["dry_timer"] = float(dr_next.get("remaining_sec", 0.0))
+			if bool(dr_next.get("done", false)):
+				s["dry_done"] = true
+				s["dry_product"] = str(dr_next.get("product", "meat_dried"))
+				push_log("건조대 육포 완성: %s (Space/클릭 수확)" % str(s["dry_product"]))
+				push_floating(s["pos"], "육포 완성!", Color(0.95, 0.76, 0.42))
 	return heater_power
 
 
@@ -844,10 +884,22 @@ func _update_environment_and_stats(dt: float, fire_power: float) -> void:
 	# 습기 업데이트
 	update_moisture(dt, 1.0 if is_raining else 0.0, fire_power)
 
+	# 보온석(Thermal Stone) 5단계 상대온도 시뮬레이션 (components/heatrock.lua)
+	var hr_bonus_temp: float = 0.0
+	if int(inventory.get("heatrock", 0)) > 0:
+		var hr_goal: float = max(world_temperature, 68.0) if fire_power > 0.15 else world_temperature
+		heatrock_temp = move_toward(heatrock_temp, hr_goal, dt * (6.5 if fire_power > 0.15 else 0.85))
+		var hr_ev: Dictionary = DSTLogicEngine.eval_heatrock_state(heatrock_temp, world_temperature, heatrock_range, 1.0)
+		heatrock_range = int(hr_ev["range"])
+		if heatrock_range >= 4:
+			hr_bonus_temp = (heatrock_temp - temperature) * 0.45
+
 	# 체온 업데이트 (components/temperature.lua:71-80 원작 단열 열관성 공식 적용)
 	var moist_penalty: float = -(moisture / 100.0) * float(surv["moisture_temp_penalty"])
-	var target_temp: float = world_temperature + moist_penalty + fire_power * 48.0
+	var target_temp: float = world_temperature + moist_penalty + fire_power * 48.0 + hr_bonus_temp
 	var winter_insul: float = 135.0 if character_id == "wilson" else 0.0 # 윌슨 수염 겨울 단열 135
+	if str(equip_head.get("id", "")) == "beefalohat":
+		winter_insul += 240.0
 	var summer_insul: float = 0.0
 	if unlocked_skills.has("survival_insulation"):
 		winter_insul += 120.0
@@ -885,7 +937,9 @@ func _update_environment_and_stats(dt: float, fire_power: float) -> void:
 			if str(r["kind"]) == "lightflower" and int(r["hp"]) > 0 and player_pos.distance_to(r["pos"]) < 11.0:
 				near_cave_light = true
 				break
-	var has_light: bool = (phase != "night" and shard != "caves") or near_cave_light or (moon_phase == "full" and shard != "caves") or (fire_power > 0.05) or (character_id == "willow") or (int(inventory.get("torch", 0)) > 0 and equip_hands == "torch")
+	var has_minerhat: bool = str(equip_head.get("id", "")) == "minerhat"
+	var has_glowing_stone: bool = int(inventory.get("heatrock", 0)) > 0 and heatrock_range >= 5
+	var has_light: bool = (phase != "night" and shard != "caves") or near_cave_light or (moon_phase == "full" and shard != "caves") or (fire_power > 0.05) or (character_id == "willow") or has_minerhat or has_glowing_stone or (int(inventory.get("torch", 0)) > 0 and equip_hands == "torch")
 	var san_delta: float = 0.0
 	if sanity_mode == 0:
 		if phase == "dusk" or (phase == "night" and has_light):
@@ -1053,6 +1107,12 @@ func player_attack_nearest() -> Dictionary:
 	target["hp"] = float(target["hp"]) - total_dmg
 	target["aggro"] = true
 	target["hit_flash"] = 0.22
+	# 비팔로 무리 협공 (Herd Mentality)
+	if str(target.get("kind", "")) == "beefalo":
+		riding_beefalo = false
+		for oc in creatures:
+			if str(oc.get("kind", "")) == "beefalo" and oc["pos"].distance_to(target["pos"]) <= 15.0:
+				oc["aggro"] = true
 	if planar_dmg > 0.0:
 		push_floating(target["pos"], "-%.0f (+%.0f⚡)" % [phys_dmg, planar_dmg], Color(0.50, 0.94, 1.0))
 	else:
@@ -1075,7 +1135,7 @@ func interact_nearest() -> bool:
 		revive_player(true)
 		return true
 
-	# 1. 동굴 입구(싱크홀) 이동, 모닥불 연료 보충 또는 농장 돌보기/수확
+	# 1. 동굴 입구, 모닥불, 돼지왕(Pig King) 금화 교역, 건조대(Drying Rack), 비팔로 교감/기승
 	for s in structures:
 		if str(s["kind"]) == "cave_entrance" and player_pos.distance_to(s["pos"]) < 3.6:
 			toggle_shard()
@@ -1084,6 +1144,72 @@ func interact_nearest() -> bool:
 			if consume_item("log", 1):
 				s["fuel"] = min(float(s["max_fuel"]), float(s["fuel"]) + 90.0)
 				push_log("모닥불에 통나무 투입 (+90초)")
+				return true
+		if str(s["kind"]) == "pigking" and player_pos.distance_to(s["pos"]) < 4.4:
+			for k_v in inventory.keys():
+				var ik: String = str(k_v)
+				if ik.begins_with("trinket_") and int(inventory.get(ik, 0)) > 0:
+					var g_amt: int = max(2, db.logic.get_pigking_gold_payout(ik) if (db != null and db.logic != null and db.logic.loaded) else 5)
+					consume_item(ik, 1)
+					add_item("goldnugget", g_amt)
+					delta_sanity(10.0)
+					push_log("돼지왕 장신구 교역(%s) → 금덩이 ×%d 하사!" % [ik, g_amt])
+					push_floating(s["pos"], "+%d 금덩이!" % g_amt, Color(1.0, 0.88, 0.24))
+					return true
+			for offer in ["meat", "fish", "egg", "monstermeat"]:
+				if consume_item(offer, 1):
+					var g_cnt: int = 2 if offer == "meat" else 1
+					add_item("goldnugget", g_cnt)
+					push_log("돼지왕 공물 바침(%s) → 금덩이 ×%d 획득!" % [offer, g_cnt])
+					push_floating(s["pos"], "+%d 금덩이!" % g_cnt, Color(1.0, 0.88, 0.24))
+					return true
+			push_log("돼지왕에게 바칠 고기·계란·생선 또는 장신구가 필요합니다.")
+			return false
+		if str(s["kind"]) == "meatrack" and player_pos.distance_to(s["pos"]) < 3.4:
+			if bool(s.get("dry_done", false)):
+				var prod: String = str(s.get("dry_product", "meat_dried"))
+				add_item(prod, 1)
+				food_freshness[prod] = 1.0
+				s["dry_item"] = ""
+				s["dry_done"] = false
+				s["dry_product"] = ""
+				push_log("건조대 수확: %s ×1" % prod)
+				push_floating(s["pos"], "+1 %s" % prod, Color(0.95, 0.78, 0.45))
+				return true
+			elif str(s.get("dry_item", "")) == "":
+				for raw_m in ["meat", "monstermeat"]:
+					if consume_item(raw_m, 1):
+						s["dry_item"] = raw_m
+						s["dry_timer"] = 480.0
+						s["dry_done"] = false
+						push_log("건조대에 %s 거치 완료! (비 오면 일시정지)" % raw_m)
+						push_floating(s["pos"], "건조 시작!", Color(0.92, 0.74, 0.48))
+						return true
+				push_log("건조대에 걸 고기(meat/monstermeat)가 필요합니다.")
+				return false
+
+	# 1b. 사바나 비팔로 먹이주기·길들이기 및 기승 토글
+	for c in creatures:
+		if str(c.get("kind", "")) == "beefalo" and not bool(c.get("aggro", false)) and player_pos.distance_to(c["pos"]) < 3.6:
+			var ob: float = float(c.get("obedience", 0.0))
+			if riding_beefalo:
+				riding_beefalo = false
+				push_log("비팔로에서 하마했습니다.")
+				return true
+			elif ob >= 0.5:
+				riding_beefalo = true
+				push_log("길들인 비팔로에 기승했습니다! (이동속도 8.4 고속 질주)")
+				push_floating(player_pos, "비팔로 기승!", Color(0.95, 0.82, 0.45))
+				return true
+			elif consume_item("cutgrass", 1) or consume_item("twigs", 1):
+				var dm: Dictionary = DSTLogicEngine.step_beefalo_domestication(
+					{"domestication": float(c.get("domestication", 0.0)), "obedience": ob, "tendencies": {"RIDER": 0.2}},
+					true, "RIDER", 0.1, 10.0
+				)
+				c["obedience"] = min(1.0, float(dm.get("obedience", ob)) + 0.52)
+				c["domestication"] = min(1.0, float(dm.get("domestication", 0.0)) + 0.15)
+				push_log("비팔로 먹이주기 완료! (순종도 %.0f%% — 50%% 이상 시 Space로 기승)" % (float(c["obedience"]) * 100.0))
+				push_floating(c["pos"], "순종 %.0f%%" % (float(c["obedience"]) * 100.0), Color(0.75, 0.96, 0.58))
 				return true
 
 	for fp in farm_plots:
@@ -1161,6 +1287,12 @@ func interact_nearest() -> bool:
 				add_item("lightbulb", 2 + bonus)
 				push_log("빛꽃 채집: 빛구근 ×%d" % (2 + bonus))
 				push_floating(res["pos"], "+%d 빛구근" % (2 + bonus), Color(1.0, 0.96, 0.55))
+			"spiderden":
+				add_item("silk", 2 + bonus)
+				add_item("monstermeat", 1)
+				food_freshness["monstermeat"] = 1.0
+				push_log("거미집 철거: 거미줄 ×%d, 괴물고기 ×1" % (2 + bonus))
+				push_floating(res["pos"], "+%d 거미줄" % (2 + bonus), Color(0.92, 0.92, 0.96))
 	else:
 		push_floating(res["pos"], "채집 (%d/%d)" % [int(res["max_hp"]) - int(res["hp"]), int(res["max_hp"])], Color(0.9, 0.9, 0.85))
 	return true
@@ -1171,7 +1303,7 @@ func get_nearby_tech_level() -> int:
 	for s in structures:
 		if str(s["kind"]) == "researchlab" and player_pos.distance_to(s["pos"]) < 7.0:
 			lvl = max(lvl, 1)
-		elif str(s["kind"]) == "lunar_forge" and player_pos.distance_to(s["pos"]) < 7.0:
+		elif (str(s["kind"]) == "researchlab2" or str(s["kind"]) == "lunar_forge") and player_pos.distance_to(s["pos"]) < 7.5:
 			lvl = max(lvl, 2)
 		elif str(s["kind"]) == "ancient_altar" and player_pos.distance_to(s["pos"]) < 8.5:
 			lvl = max(lvl, 3)
@@ -1247,6 +1379,7 @@ func craft_recipe(recipe_id: String) -> bool:
 		equip_hands = recipe_id
 		push_log("제작 및 장착: %s" % str(r["name"]))
 	elif rtype == "armor":
+		add_item(recipe_id, 1)
 		equip_armor(recipe_id)
 		push_log("방어구 제작 및 착용: %s" % str(r["name"]))
 	else:
@@ -1387,6 +1520,13 @@ func _update_perishables(dt: float) -> void:
 	_perish_accum = 0.0
 	var pm: Dictionary = db.data["perish_mults"]
 	var mult: float = 1.0
+	var has_icebox: bool = false
+	for s in structures:
+		if str(s["kind"]) == "icebox":
+			has_icebox = true
+			break
+	if has_icebox:
+		mult *= float(pm.get("fridge", 0.5))
 	if is_wet:
 		mult *= float(pm["wet"])
 	if world_temperature < 0.0:
@@ -1418,12 +1558,37 @@ func _update_creatures(dt: float) -> void:
 		c["cd"] = max(0.0, float(c["cd"]) - dt)
 		c["hit_flash"] = max(0.0, float(c.get("hit_flash", 0.0)) - dt)
 		c["shield_timer"] = max(0.0, float(c.get("shield_timer", 0.0)) - dt)
+		# 보름달 밤 돼지인간 <-> 늑대돼지 자동 변신 (werepig)
+		if shard == "master":
+			if str(c["kind"]) == "pigman" and phase == "night" and moon_phase == "full":
+				c["kind"] = "werepig"
+				c["name"] = "늑대돼지"
+				c["damage"] = 40.0
+				c["speed"] = 6.2
+				c["neutral"] = false
+				c["aggro"] = true
+				c["loot"] = {"meat": 2, "pigskin": 1}
+				push_log("보름달의 저주로 돼지인간이 늑대돼지(Werepig)로 변신했습니다!")
+			elif str(c["kind"]) == "werepig" and phase == "day":
+				c["kind"] = "pigman"
+				c["name"] = "돼지인간"
+				c["damage"] = 33.0
+				c["speed"] = 5.0
+				c["neutral"] = true
+				c["aggro"] = false
+				c["loot"] = {"meat": 1, "pigskin": 1}
 		var dist: float = player_pos.distance_to(c["pos"])
-		if not is_ghost and dist < (14.0 if bool(c["boss"]) else 8.5):
+		var is_neutral: bool = bool(c.get("neutral", false))
+		if not is_ghost and not is_neutral and dist < (14.0 if bool(c["boss"]) else 8.5):
 			c["aggro"] = true
 		if is_ghost or dist > 28.0:
 			if not bool(c["boss"]):
 				c["aggro"] = false
+		# 중립 생물(비팔로/돼지인간) 평화 배회
+		if is_neutral and not bool(c["aggro"]):
+			var hpos: Vector2 = c.get("home_pos", c["pos"])
+			var wander: Vector2 = hpos + Vector2(sin(_total_elapsed * 0.4 + float(c["id"])), cos(_total_elapsed * 0.35 + float(c["id"]))) * 2.6
+			c["pos"] = c["pos"].lerp(wander, clamp(dt * 0.8, 0.0, 1.0))
 
 		if bool(c["aggro"]) and not is_ghost:
 			# 보스 특수 패턴 텔레그래프 발동
@@ -1709,6 +1874,7 @@ func serialize_state() -> Dictionary:
 		"equip_hands": equip_hands, "equip_head": equip_head.duplicate(true), "equip_body": equip_body.duplicate(true),
 		"learned_recipes": learned_recipes.duplicate(true),
 		"boat_active": boat_active, "boat_pos": _v2_to_arr(boat_pos), "boat_masts": boat_masts, "on_boat": on_boat,
+		"riding_beefalo": riding_beefalo, "heatrock_temp": heatrock_temp, "heatrock_range": heatrock_range,
 		"insight_points": insight_points, "unlocked_skills": unlocked_skills.duplicate(true),
 		"coop_ally_active": coop_ally_active, "coop_ally_pos": _v2_to_arr(coop_ally_pos),
 		"resources": _pack_entities(resources), "structures": _pack_entities(structures),
@@ -1754,6 +1920,9 @@ func deserialize_state(st: Dictionary) -> bool:
 	boat_pos = _arr_to_v2(st.get("boat_pos", [18.0, -14.0]))
 	boat_masts = int(st.get("boat_masts", 0))
 	on_boat = bool(st.get("on_boat", false))
+	riding_beefalo = bool(st.get("riding_beefalo", false))
+	heatrock_temp = float(st.get("heatrock_temp", 35.0))
+	heatrock_range = int(st.get("heatrock_range", 3))
 	insight_points = int(st.get("insight_points", 3))
 	unlocked_skills = st.get("unlocked_skills", {}).duplicate(true)
 	coop_ally_active = bool(st.get("coop_ally_active", false))

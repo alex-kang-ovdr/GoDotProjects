@@ -95,6 +95,16 @@
     - 지면 식생 흔들림(`evergreen`, `sapling`, `grass_tuft`, `berrybush`)
     - 11종 몬스터 및 거인/최종 보스(`spider`, `hound`, `crawlinghorror`, `terrorbeak`, `deerclops`, `mutated_deerclops`, `bearger`, `dragonfly`, `moose`, `fuelweaver`, `celestial_champion`): `idle` / `run`(`walk_loop`) / `atk` 각 4프레임
 - **셰이더 & 렌더러 연동**: 4종 엔티티 셰이더(`entity_ghost_bloom`, `entity_haunted_plasma`, `entity_holo_planar`, `entity_anim_fx`)에 `hframes`/`frame_idx` 셀 UV 슬라이싱을 추가하고, `DSTRenderer._apply_kanim_clip()`에서 이동·추격·공격·연료 상태에 따라 클립과 프레임을 실시간 전환
-- **6인 캐릭터 고유 능력 (`[R]` / `고유스킬(R)`) 및 HUD 개선**:
-  - 윌슨(연금술 변환), 윌로우(베르니 광역 화염 방출·건조·체온 회복), 볼프강(15초 `MIGHTY 2.0×` 포효), 웬디(망자의 비약 회복·아비게일 광역 영혼 폭발), 위그프리드(전사의 투쟁가 회복·공격 버프), WX-78(과충전 광역 낙뢰·가속) 구현 및 전용 3D VFX 링/파티클 연동
-  - 좌상단 플랫폼 오버레이와 겹치지 않도록 제작 사이드바 위치 조정(`y = 52`)
+  - 캐릭터 고유 능력 (`[R]` / `고유스킬(R)`) 및 HUD 개선:
+    - 윌슨(연금술 변환), 윌로우(베르니 광역 화염 방출·건조·체온 회복), 볼프강(15초 `MIGHTY 2.0×` 포효), 웬디(망자의 비약 회복·아비게일 광역 영혼 폭발), 위그프리드(전사의 투쟁가 회복·공격 버프), WX-78(과충전 광역 낙뢰·가속) 구현 및 전용 3D VFX 링/파티클 연동
+    - 좌상단 플랫폼 오버레이와 겹치지 않도록 제작 사이드바 위치 조정(`y = 52`)
+
+## 12. 생태계·연금술 엔진(Lv2)·육포 건조·돼지왕 교역·비팔로 기승·늑대돼지 라이브 복원 (`v1.7.0`)
+- **추가 KAnim 다중 프레임 클립 및 원작 아이콘 추출 (`extract_dst_kanim_clips.py`)**:
+  - **73종** 4프레임 KAnim 스프라이트시트 + **41종** 정적 스프라이트(`data/dst_kanim_sprites_extracted.txt`, `1.11 MB`) 및 **62종** 인벤토리·제작 아이콘(`data/dst_textures_extracted.txt`) 추출 완료
+  - 신규 추출 엔티티/아이템: `beefalo`(`idle`/`run`/`atk`), `pigman`(`idle`/`run`/`atk`), `werepig`(`idle`/`run`/`atk`), `pigking`, `spiderden`, `researchlab2`(연금술 엔진), `meatrack`(건조대), `icebox`(냉장고), `heatrock`(보온석), `hambat`(햄 방망이), `meat_dried`/`monstermeat_dried`(육포), `minerhat`(광부 모자), `beefalohat`(비팔로 모자), `silk`, `beefalowool`, `trinket_4`
+- **월드 시뮬레이션·렌더러·HUD 통합 복원 (`dst_world_sim.gd`, `dst_renderer.gd`, `dst_hud.gd`, `main.gd`)**:
+  - **숲 돼지왕(`pigking`) 경제 루프**: `DSTLogicEngine.get_pigking_gold_payout()` 연동 장신구(`trinket_*`) 및 육류·계란·생선 공물 → `goldnugget` 즉시 하사 및 정신력 회복
+  - **사바나 비팔로(`beefalo`) 무리 생태·길들이기·기승**: 평화 배회, 피격 시 반경 `15m` 무리 협공(Herd Mentality), 풀/잔가지 먹이주기(`DSTLogicEngine.step_beefalo_domestication` 순종도 상승) 후 `Space`/클릭 기승(`8.4` 고속 질주 및 탑승 고도 동기화)
+  - **숲 돼지인간(`pigman`) ↔ 보름달 늑대돼지(`werepig`) 변신**: 보름달 밤(`moon_phase == "full"`) 적대적 늑대돼지 변신 및 낮(`day`) 자동 복귀, 렌더러 실시간 KAnim 클립 교체
+  - **거미집(`spiderden`) 및 연금술 엔진(`researchlab2`, Tech Lv 2) 테크 루프**: `hambat`(`59.5` 공격력), `minerhat`(양손 자유 머리 광원·야간 찰리 면역), `beefalohat`(`+240` 겨울 단열), `heatrock`(`DSTLogicEngine.eval_heatrock_state` 5단계 화로 축열·발광), `meatrack`(`db.logic.step_drying_rack` 강우 시 일시정지·맑은 날 `meat_dried` 육포 완성), `icebox`(`0.5×` 식량 부패율 감속) 복원

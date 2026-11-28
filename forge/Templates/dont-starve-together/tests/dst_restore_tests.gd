@@ -35,9 +35,9 @@ func _run() -> void:
 	DSTMedia.ensure_loaded()
 	_check(DSTMedia.terrain_tiles.size() >= 10, "MEDIA_TILES", "tiles=%d" % DSTMedia.terrain_tiles.size())
 	_check(DSTMedia.portraits.size() >= 6, "MEDIA_PORTRAITS", "portraits=%d" % DSTMedia.portraits.size())
-	_check(DSTMedia.icons.size() >= 50, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
-	_check(DSTMedia.kanim_sprites.size() >= 32, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
-	_check(DSTMedia.kanim_clips.size() >= 55, "MEDIA_KANIM_CLIPS_59", "clips=%d" % DSTMedia.kanim_clips.size())
+	_check(DSTMedia.icons.size() >= 62, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
+	_check(DSTMedia.kanim_sprites.size() >= 41, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
+	_check(DSTMedia.kanim_clips.size() >= 73, "MEDIA_KANIM_CLIPS_73", "clips=%d" % DSTMedia.kanim_clips.size())
 	var w_run_clip: Dictionary = DSTMedia.get_kanim_clip("wilson", "run")
 	var ab_clip: Dictionary = DSTMedia.get_kanim_clip("abigail", "idle")
 	var cf_clip: Dictionary = DSTMedia.get_kanim_clip("campfire", "idle")
@@ -677,6 +677,89 @@ func _run() -> void:
 			main_sim.step(1.0 / 30.0, Vector2(1.0, 0.0))
 			main_cam.update_camera(1.0 / 30.0, main_sim.player_pos)
 		_check(main_cam.current and main_cam.current_pos.x > 3.5 and (main_cam.global_position.x - cam_before.x) > 3.5, "CAM_FOLLOWS_MOVING_PLAYER", "cur=%s delta_x=%.2f" % [str(main_cam.current_pos), main_cam.global_position.x - cam_before.x])
+
+		# v1.7.0 신규 생태계·연금술 엔진(Lv2)·건조대 육포·돼지왕 교역·비팔로 기승·늑대돼지 변신 검증
+		var eco_sim: DSTWorldSim = DSTWorldSim.new()
+		eco_sim.init_world(db, 2027, "wilson")
+		# 1) 돼지왕 장신구/육류 교역 -> 금덩이 획득
+		var pk_pos: Vector2 = Vector2.ZERO
+		for s in eco_sim.structures:
+			if str(s["kind"]) == "pigking":
+				pk_pos = s["pos"]
+		eco_sim.player_pos = pk_pos + Vector2(1.0, 0.0)
+		var gold_before: int = int(eco_sim.inventory.get("goldnugget", 0))
+		_check(eco_sim.interact_nearest() and int(eco_sim.inventory.get("goldnugget", 0)) >= gold_before + 2, "V17_PIGKING_TRINKET_GOLD_TRADE", "g0=%d g1=%d" % [gold_before, int(eco_sim.inventory.get("goldnugget", 0))])
+		# 2) 사바나 비팔로 먹이주기 -> 순종도 50%+ -> 기승(이동속도 > 8.0) -> 피격 시 무리 협공
+		var bf_ref: Dictionary = {}
+		for cr in eco_sim.creatures:
+			if str(cr["kind"]) == "beefalo":
+				bf_ref = cr
+				break
+		eco_sim.player_pos = bf_ref["pos"] + Vector2(1.0, 0.0)
+		_check(eco_sim.interact_nearest() and float(bf_ref.get("obedience", 0.0)) >= 0.5, "V17_BEEFALO_FEED_OBEDIENCE", str(bf_ref.get("obedience", 0.0)))
+		_check(eco_sim.interact_nearest() and eco_sim.riding_beefalo, "V17_BEEFALO_RIDE_MOUNT")
+		var r_p0: Vector2 = eco_sim.player_pos
+		eco_sim.step(1.0, Vector2(1.0, 0.0))
+		_check(eco_sim.player_pos.distance_to(r_p0) > 8.0, "V17_BEEFALO_RIDE_SPEED_84", "dist=%.2f" % eco_sim.player_pos.distance_to(r_p0))
+		eco_sim.attack_cooldown = 0.0
+		eco_sim.player_attack_nearest()
+		var aggro_beefs: int = 0
+		for cr in eco_sim.creatures:
+			if str(cr["kind"]) == "beefalo" and bool(cr["aggro"]):
+				aggro_beefs += 1
+		_check(not eco_sim.riding_beefalo and aggro_beefs >= 2, "V17_BEEFALO_HERD_MENTALITY", "aggro=%d" % aggro_beefs)
+		# 3) 연금술 엔진(Tech Lv 2) + 건조대 육포(강우 일시정지 -> 맑음 건조 -> 수확) + 냉장고 0.5x 보존 + 광부 모자 야간 광원 + 보온석 축열
+		eco_sim.init_world(db, 2028, "wilson")
+		eco_sim.add_item("goldnugget", 10)
+		eco_sim.add_item("log", 20)
+		eco_sim.add_item("rocks", 20)
+		eco_sim.add_item("twigs", 20)
+		eco_sim.add_item("cutgrass", 20)
+		eco_sim.add_item("flint", 10)
+		eco_sim.add_item("pigskin", 4)
+		eco_sim.add_item("beefalowool", 6)
+		eco_sim.add_item("lightbulb", 4)
+		eco_sim.add_item("meat", 6)
+		_check(eco_sim.craft_recipe("researchlab") and eco_sim.craft_recipe("researchlab2") and eco_sim.get_nearby_tech_level() == 2, "V17_ALCHEMY_ENGINE_TECH_LV2")
+		_check(eco_sim.craft_recipe("hambat") and eco_sim.craft_recipe("minerhat") and eco_sim.craft_recipe("heatrock") and eco_sim.craft_recipe("icebox") and eco_sim.craft_recipe("meatrack") and eco_sim.craft_recipe("campfire"), "V17_CRAFT_LV2_GEAR_AND_BASE")
+		eco_sim.equip_armor("minerhat")
+		eco_sim.time_in_day = 450.0 # 밤
+		eco_sim.step(6.0, Vector2.ZERO)
+		_check(_approx(eco_sim.dark_exposure_timer, 0.0) and eco_sim.heatrock_temp > 50.0, "V17_MINERHAT_LIGHT_AND_HEATROCK_WARM", "dark=%.2f hr=%.1f" % [eco_sim.dark_exposure_timer, eco_sim.heatrock_temp])
+		var mr_pos: Vector2 = Vector2.ZERO
+		for s in eco_sim.structures:
+			if str(s["kind"]) == "meatrack":
+				mr_pos = s["pos"]
+		eco_sim.player_pos = mr_pos + Vector2(0.5, 0.0)
+		_check(eco_sim.interact_nearest(), "V17_MEATRACK_HANG_MEAT")
+		eco_sim.is_raining = true
+		eco_sim.rain_timer = 999.0
+		eco_sim.step(10.0, Vector2.ZERO) # 비 오는 동안 건조 일시정지
+		var mr_ref: Dictionary = {}
+		for s in eco_sim.structures:
+			if str(s["kind"]) == "meatrack":
+				mr_ref = s
+		_check(not bool(mr_ref.get("dry_done", false)), "V17_MEATRACK_PAUSED_IN_RAIN")
+		eco_sim.is_raining = false
+		eco_sim.step(65.0, Vector2.ZERO) # 맑은 날씨 건조 완료
+		_check(bool(mr_ref.get("dry_done", false)) and eco_sim.interact_nearest() and int(eco_sim.inventory.get("meat_dried", 0)) >= 1, "V17_MEATRACK_HARVEST_JERKY")
+		# 4) 보름달 밤 돼지인간 -> 늑대돼지 변신 및 낮 복귀
+		eco_sim.day = 11 # 보름달(full)
+		eco_sim.time_in_day = 450.0 # night
+		eco_sim.step(0.5, Vector2.ZERO)
+		var saw_werepig: bool = false
+		for cr in eco_sim.creatures:
+			if str(cr["kind"]) == "werepig":
+				saw_werepig = true
+		_check(eco_sim.moon_phase == "full" and saw_werepig, "V17_FULLMOON_WEREPIG_TRANSFORM")
+		eco_sim.time_in_day = 20.0 # day
+		eco_sim.step(0.5, Vector2.ZERO)
+		var reverted_pig: bool = true
+		for cr in eco_sim.creatures:
+			if str(cr["kind"]) == "werepig":
+				reverted_pig = false
+		_check(reverted_pig, "V17_DAY_WEREPIG_REVERT_PIGMAN")
+
 		inst.queue_free()
 
 	var summary: Dictionary = {"passed": passed, "failed": failed, "errors": errors}

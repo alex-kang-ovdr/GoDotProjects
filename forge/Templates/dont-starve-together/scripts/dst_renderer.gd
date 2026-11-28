@@ -595,12 +595,14 @@ func sync_visuals(dt: float) -> void:
 			pstate = "run"
 	var walk_bob: float = abs(sin(_anim_time * 11.0)) * 0.07 if (moving and not sim.on_boat) else 0.0
 	var ghost_bob: float = (0.35 + sin(_anim_time * 3.0) * 0.14) if sim.is_ghost else 0.0
-	var boat_elev: float = 0.26 if sim.on_boat else 0.0
+	var boat_elev: float = 0.26 if sim.on_boat else (0.52 if sim.riding_beefalo else 0.0)
 	var lunge_off: Vector2 = sim.player_facing.normalized() * (0.38 if sim.attack_anim_timer > 0.0 else 0.0)
 
 	player_root.position = Vector3(sim.player_pos.x, 0.0, sim.player_pos.y)
 	player_sprite.position = Vector3(lunge_off.x, walk_bob + ghost_bob + boat_elev, lunge_off.y)
 	var is_p_flip: bool = sim.player_facing.x < -0.15
+	var has_head_lamp: bool = str(sim.equip_head.get("id", "")) == "minerhat"
+	var has_hot_stone: bool = int(sim.inventory.get("heatrock", 0)) > 0 and sim.heatrock_range >= 5
 	if sim.is_ghost:
 		if player_sprite.material_override != _player_ghost_mat:
 			player_sprite.material_override = _player_ghost_mat
@@ -611,7 +613,7 @@ func sync_visuals(dt: float) -> void:
 		_apply_kanim_clip(player_sprite, _player_fx_mat, pkey, pstate, 2.6, _anim_time, is_p_flip, ccol)
 		_player_fx_mat.set_shader_parameter("hit_flash", 1.0 if sim.player_hit_flash > 0.0 else 0.0)
 		_player_fx_mat.set_shader_parameter("freeze_tint", 1.0 if sim.freeze_timer > 0.0 else (clamp((10.0 - sim.temperature) / 10.0, 0.0, 0.55) if sim.temperature < 10.0 else 0.0))
-		_player_fx_mat.set_shader_parameter("glow_strength", 0.55 if (sim.character_id == "willow" or sim.equip_hands == "torch") else 0.0)
+		_player_fx_mat.set_shader_parameter("glow_strength", 0.55 if (sim.character_id == "willow" or sim.equip_hands == "torch" or has_head_lamp or has_hot_stone) else 0.0)
 	if sim.player_hit_flash > 0.14:
 		_impact_pulse = max(_impact_pulse, 0.45)
 
@@ -659,6 +661,10 @@ func sync_visuals(dt: float) -> void:
 		best_fire_energy = 2.0
 	if sim.equip_hands == "torch" and int(sim.inventory.get("torch", 0)) > 0:
 		best_fire_energy = max(best_fire_energy, 3.0)
+	if has_head_lamp:
+		best_fire_energy = max(best_fire_energy, 3.6)
+	elif has_hot_stone:
+		best_fire_energy = max(best_fire_energy, 2.2)
 	for s in sim.structures:
 		if str(s["kind"]) == "campfire" and float(s["fuel"]) > 0.0:
 			best_fire_energy = 5.6
@@ -739,6 +745,7 @@ func sync_visuals(dt: float) -> void:
 			"lunar_crystal": col = Color(0.55, 0.92, 0.96); h = 2.6; sh_s = 1.0; fx_port = "entity_holo_planar"
 			"mushtree": col = Color(0.28, 0.62, 0.78); h = 3.5; sh_s = 1.2
 			"lightflower": col = Color(0.95, 0.92, 0.42); h = 1.8; sh_s = 0.7; fx_port = "entity_anim_fx"
+			"spiderden": col = Color(0.88, 0.87, 0.90); h = 2.5; sh_s = 1.45
 		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, false, fx_port, int(r["id"]))
 	, true, false)
 
@@ -751,7 +758,11 @@ func sync_visuals(dt: float) -> void:
 		match k:
 			"campfire": col = Color(1.0, 0.52, 0.15); h = 2.1; sh_s = 1.15; fx_port = "entity_anim_fx"
 			"researchlab": col = Color(0.72, 0.58, 0.34); h = 3.4; sh_s = 1.35
+			"researchlab2": col = Color(0.56, 0.72, 0.86); h = 3.6; sh_s = 1.45
 			"cookpot": col = Color(0.28, 0.28, 0.32); h = 2.6; sh_s = 1.15
+			"meatrack": col = Color(0.68, 0.50, 0.32); h = 2.9; sh_s = 1.2
+			"icebox": col = Color(0.78, 0.86, 0.92); h = 2.3; sh_s = 1.15
+			"pigking": col = Color(0.95, 0.72, 0.58); h = 3.9; sh_s = 2.15
 			"cave_entrance": col = Color(0.32, 0.30, 0.28); h = 2.9; sh_s = 1.8
 			"ancient_altar": col = Color(0.86, 0.72, 0.30); h = 3.6; sh_s = 1.6; fx_port = "entity_anim_fx"
 		return _make_entity_bundle(_get_sprite_tex(k, col), h, sh_s, false, fx_port, int(s["id"]))
@@ -769,6 +780,9 @@ func sync_visuals(dt: float) -> void:
 		var fx_port: String = ""
 		match k:
 			"hound": col = Color(0.38, 0.26, 0.22); h = 1.9; sh_s = 0.95
+			"beefalo": col = Color(0.52, 0.38, 0.24); h = 3.3; sh_s = 1.65
+			"pigman": col = Color(0.92, 0.68, 0.66); h = 2.5; sh_s = 1.05
+			"werepig": col = Color(0.42, 0.28, 0.22); h = 2.85; sh_s = 1.25
 			"crawlinghorror": col = Color(0.12, 0.08, 0.16); h = 2.4; sh_s = 1.0; fx_port = "entity_haunted_plasma"
 			"terrorbeak": col = Color(0.20, 0.06, 0.14); h = 2.8; sh_s = 1.1; fx_port = "entity_haunted_plasma"
 			"deerclops": col = Color(0.76, 0.80, 0.86); h = 5.4; sh_s = 2.1; fx_port = "entity_anim_fx"
@@ -855,7 +869,10 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 			elif kind_s == "cookpot":
 				var cooking: bool = float(it.get("cook_timer", 0.0)) > 0.0
 				_apply_kanim_clip(sp, fx_mat, "cookpot", "idle", height_m, _anim_time, false, Color(0.28, 0.28, 0.32), -1 if cooking else 0)
-			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush"]:
+			elif kind_s == "meatrack":
+				var drying: bool = str(it.get("dry_item", "")) != ""
+				_apply_kanim_clip(sp, fx_mat, "meatrack", "idle", height_m, _anim_time, false, Color(0.68, 0.50, 0.32), -1 if drying else 0)
+			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush", "spiderden", "researchlab2", "icebox", "pigking"]:
 				_apply_kanim_clip(sp, fx_mat, kind_s, "idle", height_m, _anim_time + float(uid) * 0.63, false, Color(0.24, 0.50, 0.24))
 			elif fx_mat != null and fx_port == "entity_anim_fx":
 				if kind_s == "lightflower":
@@ -869,9 +886,11 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 			var aggro: bool = bool(it.get("aggro", false))
 			var atk_p: float = max(0.5, float(it.get("attack_period", 2.0)))
 			var is_atk: bool = float(it.get("cd", 0.0)) > atk_p * 0.68
-			var c_state: String = "atk" if is_atk else ("run" if aggro else "idle")
-			var is_flip: bool = sim.player_pos.x < p.x
-			_apply_kanim_clip(sp, fx_mat, kind_s, c_state, height_m, _anim_time + float(uid) * 0.41, is_flip, Color(0.5, 0.5, 0.5))
+			var is_mounted_beefalo: bool = (kind_s == "beefalo" and sim.riding_beefalo and p.distance_to(sim.player_pos) < 1.2)
+			var c_state: String = "atk" if is_atk else ("run" if (aggro or (is_mounted_beefalo and sim.player_vel.length_squared() > 0.25)) else "idle")
+			var is_flip: bool = (sim.player_facing.x < -0.15) if is_mounted_beefalo else (sim.player_pos.x < p.x)
+			var eff_h: float = 2.85 if kind_s == "werepig" else (2.5 if kind_s == "pigman" else height_m)
+			_apply_kanim_clip(sp, fx_mat, kind_s, c_state, eff_h, _anim_time + float(uid) * 0.41, is_flip, Color(0.5, 0.5, 0.5))
 			sp.position.y = 0.0
 			var hf: float = 1.0 if float(it.get("hit_flash", 0.0)) > 0.0 else 0.0
 			var shielded: bool = float(it.get("shield_timer", 0.0)) > 0.0

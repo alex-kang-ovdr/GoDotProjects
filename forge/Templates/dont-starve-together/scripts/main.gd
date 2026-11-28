@@ -194,6 +194,10 @@ func _on_hud_action(action: String, arg: String) -> void:
 				sim.equip_hands = arg
 				sim.push_log("장착: %s" % arg)
 				_play_sfx("ui_click")
+			elif db.data["armors"].has(arg):
+				sim.equip_armor(arg)
+				sim.push_log("장비 착용: %s" % arg)
+				_play_sfx("ui_click")
 		"cook_meatballs":
 			if int(sim.inventory.get("egg", 0)) > 0 and int(sim.inventory.get("meat", 0)) > 0 and int(sim.inventory.get("carrot", 0)) > 0 and int(sim.inventory.get("berries", 0)) > 0:
 				sim.cook_in_pot(["egg", "meat", "carrot", "berries"])

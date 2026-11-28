@@ -159,11 +159,15 @@ class MinimapWidget extends Control:
 			draw_circle(c + Vector2(-24.0, -20.0) * scale_f, 16.0 * scale_f, Color(0.42, 0.40, 0.37, 0.9))
 			draw_circle(c + Vector2(36.0, -28.0) * scale_f, 14.0 * scale_f, Color(0.66, 0.78, 0.84, 0.95))
 
-		# 구조물 (주황/노랑)
+		# 구조물 (모닥불 주황 / 돼지왕 황금 왕관 / 일반 노랑)
 		for st in sim.structures:
 			var p: Vector2 = c + st["pos"] * scale_f
-			var scol: Color = Color(1.0, 0.58, 0.15) if str(st["kind"]) == "campfire" else Color(0.95, 0.88, 0.42)
-			draw_circle(p, 3.2, scol)
+			var skind: String = str(st["kind"])
+			if skind == "pigking":
+				draw_circle(p, 4.6, Color(1.0, 0.84, 0.16))
+			else:
+				var scol: Color = Color(1.0, 0.58, 0.15) if skind == "campfire" else Color(0.95, 0.88, 0.42)
+				draw_circle(p, 3.2, scol)
 		# 농경지 (초록 사각)
 		for fp in sim.farm_plots:
 			var p: Vector2 = c + fp["pos"] * scale_f
@@ -172,11 +176,17 @@ class MinimapWidget extends Control:
 		if sim.boat_active:
 			var bp: Vector2 = c + sim.boat_pos * scale_f
 			draw_rect(Rect2(bp - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Color(0.50, 0.92, 1.0))
-		# 생물 & 보스 (빨강)
+		# 생물 & 보스 (보스 진홍 / 비팔로 갈색 / 돼지 분홍 / 적대 주황빨강)
 		for cr in sim.creatures:
 			var cp: Vector2 = c + cr["pos"] * scale_f
 			var is_b: bool = bool(cr.get("boss", false))
-			draw_circle(cp, 4.5 if is_b else 2.0, Color(1.0, 0.22, 0.22) if is_b else Color(0.95, 0.45, 0.35))
+			var ckind: String = str(cr.get("kind", ""))
+			var ccol_m: Color = Color(1.0, 0.22, 0.22) if is_b else Color(0.95, 0.45, 0.35)
+			if ckind == "beefalo":
+				ccol_m = Color(0.76, 0.54, 0.30)
+			elif ckind == "pigman":
+				ccol_m = Color(0.98, 0.72, 0.74)
+			draw_circle(cp, 4.5 if is_b else 2.4, ccol_m)
 		# 협동 동료 (연두색)
 		if sim.coop_ally_active:
 			var ap: Vector2 = c + sim.coop_ally_pos * scale_f
@@ -586,10 +596,11 @@ func update_postprocess(dt: float, impact_pulse: float = 0.0) -> void:
 	var overheat_amt: float = clamp((sim.temperature - 58.0) / 14.0, 0.0, 1.0)
 	var freeze_amt: float = 1.0 if sim.freeze_timer > 0.0 else clamp((10.0 - sim.temperature) / 12.0, 0.0, 0.90)
 	var darkness_amt: float = 0.0
+	var has_miner: bool = str(sim.equip_head.get("id", "")) == "minerhat"
 	if sim.shard == "caves":
-		darkness_amt = 0.42
+		darkness_amt = 0.22 if has_miner else 0.42
 	elif sim.phase == "night" and sim.moon_phase != "full" and sim.character_id != "willow":
-		darkness_amt = 0.85 if sim.dark_exposure_timer > 0.4 else 0.52
+		darkness_amt = 0.24 if has_miner else (0.85 if sim.dark_exposure_timer > 0.4 else 0.52)
 	elif sim.phase == "dusk":
 		darkness_amt = 0.16
 
@@ -666,14 +677,15 @@ func refresh() -> void:
 	var wform: String = (" [%s]" % sim.get_wolfgang_form()) if sim.character_id == "wolfgang" else ""
 	var sstate_txt: String = "계몽!" if sim.is_enlightened() else ("광기!" if sim.is_insane() else "정상")
 	var ghost_txt: String = (" [유령! 리셋 %.0fs · Space 부활]" % sim.world_reset_countdown) if sim.is_ghost else ""
-	var boat_txt: String = (" · 항해중(돛%d)" % sim.boat_masts) if sim.on_boat else ""
+	var boat_txt: String = (" · 항해중(돛%d)" % sim.boat_masts) if sim.on_boat else (" · 🦬비팔로기승" if sim.riding_beefalo else "")
+	var hr_txt: String = (" · 보온석%.0f°C" % sim.heatrock_temp) if int(sim.inventory.get("heatrock", 0)) > 0 else ""
 	var shard_txt: String = (" [동굴·악몽:%s]" % sim.nightmare_phase.to_upper()) if sim.shard == "caves" else ""
 	var cam_txt: String = (" · 시점:%s %.0f° 줌%.0fm" % [cam.get_view_mode_name(), cam.pitch_deg, cam.distance]) if cam != null else ""
 	stats_label.text = (
 		"Day %d (%s %d일) · %s · 달:%s · %.0f×%s\n" % [sim.day, sim.get_season_name().to_upper(), sim.day_in_season, sim.phase.to_upper(), sim.moon_phase, sim.time_scale, shard_txt]
 		+ "%s%s (%s)%s%s\n" % [str(cdef["name"]), wform, sim.get_biome_at(sim.player_pos), boat_txt, ghost_txt]
 		+ "특성: %s%s\n" % [str(cdef.get("trait", "")), cam_txt]
-		+ "체온 %.1f°C(세계 %.1f°C) · 습기 %.0f%s · %s · 인사이트 %dpt" % [sim.temperature, sim.world_temperature, sim.moisture, " [젖음]" if sim.is_wet else "", sstate_txt, sim.insight_points]
+		+ "체온 %.1f°C(세계 %.1f°C)%s · 습기 %.0f%s · %s · 인사이트 %dpt" % [sim.temperature, sim.world_temperature, hr_txt, sim.moisture, " [젖음]" if sim.is_wet else "", sstate_txt, sim.insight_points]
 	)
 
 	var head_str: String = "%s(%.0f)" % [str(sim.equip_head["id"]), float(sim.equip_head["durability"])] if not sim.equip_head.is_empty() else "없음"
@@ -732,7 +744,7 @@ func refresh() -> void:
 				sb.icon = null
 		for ch in cook_picker_box.get_children():
 			ch.queue_free()
-		var cookables: Array = ["meat", "monstermeat", "egg", "carrot", "berries", "honey", "dragonfruit", "fish", "ice", "twigs"]
+		var cookables: Array = ["meat", "meat_dried", "monstermeat", "monstermeat_dried", "egg", "carrot", "berries", "honey", "dragonfruit", "fish", "ice", "twigs"]
 		for cid in cookables:
 			var have: int = int(sim.inventory.get(cid, 0))
 			var used: int = cook_slots.count(cid)
