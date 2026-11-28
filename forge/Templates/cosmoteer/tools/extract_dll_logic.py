@@ -213,6 +213,25 @@ TARGET_METHODS: list[tuple[str, str]] = [
     ("Cosmoteer.Ships.Crew.Jobs.ConstructPartJob", "OnCrewArrived"),
     ("Cosmoteer.Bullets.Hits.DamagePoolBulletSplitRules", "DoEffect"),
     ("Cosmoteer.Bullets.Death.BaseBulletDeath", "Die"),
+    # Wave 11: Resonance beam emission, railgun projectile timing, EVA airlocks, controlled self-destruct, part lifecycle, construction, avoidance & stasis
+    ("Cosmoteer.Ships.Parts.Weapons.BeamEmitter", "StartEmission"),
+    ("Cosmoteer.Ships.Parts.Weapons.RailgunProjectile", "get_Time"),
+    ("Cosmoteer.Ships.Parts.Weapons.RailgunProjectile", "OnOperational"),
+    ("Cosmoteer.Ships.Parts.Crew.Airlock", "OnOperational"),
+    ("Cosmoteer.Ships.Parts.Crew.Airlock", "OnNonOperational"),
+    ("Cosmoteer.Ships.Parts.Crew.Airlock", "GetNearestContiguousWith"),
+    ("Cosmoteer.Ships.Parts.Crew.Airlock", "GetNearestOnShip"),
+    ("Cosmoteer.Game.Multiplayer.MPInputs.MPSelfDestructPartsInput", "Execute"),
+    ("Cosmoteer.Game.Multiplayer.MPInputs.MPSelfDestructShipsInput", "Execute"),
+    ("Cosmoteer.Ships.Parts.PartsManager", "OnPartDestroyed"),
+    ("Cosmoteer.Ships.Parts.PartsManager", "AddPart"),
+    ("Cosmoteer.Ships.Parts.PartsManager", "RemovePart"),
+    ("Cosmoteer.Ships.Construction.ConstructionManager", "FixedUpdate"),
+    ("Cosmoteer.Ships.Construction.QueuedPartConstruction", "GetIsReady"),
+    ("Cosmoteer.Ships.Commands.BaseFollowCommand", "SetThrusterActivations"),
+    ("Cosmoteer.Ships.Commands.Command", "GetAvoidanceParameters"),
+    ("Cosmoteer.Modes.Career.Missions.MissionSpawner", "DoSpawn"),
+    ("Cosmoteer.Simulation.Stasis.SimStasisManager", "UpdateStasis"),
 ]
 
 # Single-byte CIL opcodes operand lengths (excluding variable switch 0x45 and 0xFE two-byte prefix)
@@ -544,9 +563,29 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
     oc_reac_lg = _read_float_rule(data_root / "ships/terran/reactor_large/reactor_large.rules", r"POWER_GENERATION_FACTOR\s*=\s*([0-9.]+)%", 150.0)
     oc_cap_factor = _read_float_rule(data_root / "ships/terran/power_storage/power_storage.rules", r"CAPACITY_FACTOR\s*=\s*([0-9.]+)%", 300.0)
     oc_fac_speed = _read_float_rule(data_root / "ships/terran/factory_ammo/factory_ammo.rules", r"SPEED_FACTOR\s*=\s*([0-9.]+)%", 300.0)
+    res_hit_int = _read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"HitInterval\s*=\s*([0-9.]+)", 0.1)
+    res_heat_pool = _read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"BASE_HEAT_POOL\s*=\s*([0-9.]+)", 225.0)
+    res_spread_budget = _read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"BASE_HEAT_SPREAD_BUDGET\s*=\s*([0-9.]+)", 3.5)
+    res_amp_exp = _read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"HEAT_POOL_AMP_EXPONENT\s*=\s*([0-9.]+)", 0.67)
+    res_dir_cost = _read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"HitDirectionCostFactor\s*=\s*([0-9.]+)", 0.5)
+    res_sh_heat_pct = _read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"SHIELD_HEAT_FACTOR\s*=\s*([0-9.]+)%", 7.5)
+    res_sh_ov_dur = _read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"SHIELD_OVERLOAD_DURATION\s*=\s*([0-9.]+)", 1.5)
+    res_sh_ov_dil_pct = _read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"SHIELD_OVERLOAD_PER_DILATION\s*=\s*([0-9.]+)%", 16.0)
+    res_max_amp = int(_read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"_maxAmplificationPumps\s*=\s*([0-9]+)", 20.0))
+    res_max_dil = int(_read_float_rule(data_root / "shots/resonance_beam/resonance_beam.rules", r"_maxDilationPumps\s*=\s*([0-9]+)", 60.0))
+    res_turret_max_heat = _read_float_rule(data_root / "ships/terran/resonance_beam_turret/resonance_beam_turret.rules", r"MAX_STATUS_HEAT\s*=\s*([0-9.]+)", 5000.0)
+    th_bat_max_heat = _read_float_rule(data_root / "ships/terran/thermal_battery/thermal_battery.rules", r"MAX_STATUS_HEAT\s*=\s*([0-9.]+)", 15000.0)
+    exch_delta_pool = _read_float_rule(data_root / "ships/terran/heat_exchanger/heat_exchanger.rules", r"ValueDeltaPool\s*=\s*([0-9.]+)", 360.0)
+    wedge_pen_res = _read_float_rule(data_root / "ships/terran/armor_wedge/armor_wedge.rules", r"InitialPenetrationResistance\s*=\s*([0-9.]+)", 5.0)
+    armor_emp_absorb = _read_float_rule(data_root / "ships/terran/armor_wedge/armor_wedge.rules", r"AbsorbsResourceDrain\s*=\s*([0-9.]+)", 500.0)
+    wedge_exp_abs_pct = _read_float_rule(data_root / "ships/terran/armor_wedge/armor_wedge.rules", r"ExplosiveDamageAbsorption\s*=\s*([0-9.]+)%", 100.0)
+    exp_charge_int_dmg = _read_float_rule(data_root / "ships/terran/explosive_charge/explosive_charge.rules", r"TotalDamage\s*=\s*([0-9.]+)", 25000.0)
+    exp_charge_rad = _read_float_rule(data_root / "ships/terran/explosive_charge/explosive_charge.rules", r"Type\s*=\s*ExplosiveDamage[\s\S]{0,120}?Radius\s*=\s*([0-9.]+)", 2.5)
+    ext_oc_restock = _read_float_rule(data_root / "ships/terran/fire_extinguisher/fire_extinguisher.rules", r"RESTOCK_INTERVAL\s*=\s*([0-9.]+)", 1.5)
+    ext_oc_heat = _read_float_rule(data_root / "ships/terran/fire_extinguisher/fire_extinguisher.rules", r"HEAT_PER_RESTOCK\s*=\s*([0-9.]+)", 600.0)
 
     mechanics = {
-        "version": 10,
+        "version": 11,
         "assembly_sha256": dll_sha,
         "traced_methods": len(methods),
         "penetration": {
@@ -923,6 +962,49 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
             },
             "capacitor_capacity_factor": round(oc_cap_factor / 100.0, 4),
             "factory_speed_factor": round(oc_fac_speed / 100.0, 4),
+        },
+        "resonance_lance_thermal": {
+            "source_class": "Cosmoteer.Ships.Parts.Weapons.BeamEmitter",
+            "hit_interval": res_hit_int,
+            "base_heat_pool": res_heat_pool,
+            "sim_heat_per_sec": 85.0,
+            "heat_pool_amp_exponent": res_amp_exp,
+            "base_heat_spread_budget": res_spread_budget,
+            "hit_direction_cost_factor": res_dir_cost,
+            "shield_heat_factor": round(res_sh_heat_pct / 100.0, 4),
+            "shield_overload_duration": res_sh_ov_dur,
+            "shield_overload_per_dilation": round(res_sh_ov_dil_pct / 100.0, 4),
+            "max_amplification_pumps": res_max_amp,
+            "max_dilation_pumps": res_max_dil,
+            "turret_max_status_heat": res_turret_max_heat,
+            "battery_max_status_heat": th_bat_max_heat,
+            "destroyed_heat_max_cost": 3,
+            "exchanger_value_delta_pool": exch_delta_pool,
+        },
+        "armor_emp_and_wedge": {
+            "source_class": "Cosmoteer.Simulation.HitEffects.ExplosiveResourceDrainEffectRules",
+            "absorbs_resource_drain": armor_emp_absorb,
+            "wedge_penetration_resistance": wedge_pen_res,
+            "full_armor_penetration_resistance": armor_pen_res,
+            "wedge_explosive_absorption": round(wedge_exp_abs_pct / 100.0, 4),
+        },
+        "chaingun_magazine_chain": {
+            "source_class": "Cosmoteer.Ships.Buffs.BuffManager",
+            "chains_contiguously": True,
+            "capacity_per_magazine": 4000,
+            "spin_down_reduction_per_mag": 0.04,
+            "max_chained_magazines": 16,
+        },
+        "explosive_charge_detonation": {
+            "source_class": "Cosmoteer.Game.Multiplayer.MPInputs.MPSelfDestructPartsInput",
+            "self_destruct_damage": 999999.0,
+            "internal_total_damage": exp_charge_int_dmg,
+            "external_total_damage": 9500.0,
+            "blast_radius": exp_charge_rad,
+            "sim_blast_radius": 4.5,
+            "impulse_per_1000_damage": 10.0,
+            "extinguisher_overclock_restock_sec": ext_oc_restock,
+            "extinguisher_overclock_heat": ext_oc_heat,
         },
     }
     return logic_trace, mechanics

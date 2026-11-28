@@ -144,6 +144,16 @@ test('Cosmoteer template exports to Godot Web (WASM) and runs interactively in h
     assert.ok(weaponsOcPng.length > 15000, `weapons overclock screenshot unexpectedly small (${weaponsOcPng.length} bytes)`);
     assert.ok(!weaponsPng.equals(weaponsOcPng), 'Enabling Meltdown Overclock on Large Cannon should visibly update the demo arena');
 
+    // Click "추출 데이터" tab (rightmost header button, x ~93.5%, y ~5.1%) and select "복원 수치" (dll_mechanics v11).
+    await canvas.click({ position: { x: bounds.width * 0.935, y: bounds.height * 0.051 } });
+    await wait(600);
+    await canvas.click({ position: { x: bounds.width * 0.08, y: bounds.height * 0.205 } });
+    await wait(350);
+    await canvas.click({ position: { x: bounds.width * 0.08, y: bounds.height * 0.36 } });
+    await wait(500);
+    const catalogPng = await canvas.screenshot({ path: path.join(evidenceDirectory, 'cosmoteer-catalog-v11.png') });
+    assert.ok(catalogPng.length > 15000, `catalog v11 screenshot unexpectedly small (${catalogPng.length} bytes)`);
+
     // Return to "조선소 · 전투" tab (x ~68.5%, y ~5.1%) and click "전투 출격 →" button (x ~93%, y ~14.5%).
     await canvas.click({ position: { x: bounds.width * 0.685, y: bounds.height * 0.051 } });
     await wait(500);

@@ -482,5 +482,55 @@ func test() -> void:
 	_check(pd_oc_shots.size() == 1 and float(pd_oc_ship.parts[951].pd_cooldown) < 0.10, "Overclocked Point Defense intercepts missile at 125m (150m range) with 11.25/s rapid cooldown")
 	_check(is_equal_approx(CombatSystems.reactor_overclock_mult(CombatSystems.REACTOR_SMALL, true), 3.0) and is_equal_approx(CombatSystems.reactor_overclock_mult(CombatSystems.REACTOR_MED, true), 2.5) and is_equal_approx(CombatSystems.reactor_overclock_mult(CombatSystems.REACTOR_LARGE, true), 1.5), "Reactor Overclock multipliers match 300% / 250% / 150% Cosmoteer rules")
 
+	# 36. Wave 11 - Resonance Lance directional heat penetration & shield overload, Armor EMP drain absorption & wedge resistance, Contiguous Chaingun Magazine Chain & Controlled Explosive Charge detonation
+	_check(int(mech.get("version", 0)) >= 11 and int(mech.get("traced_methods", 0)) >= 186, "dll_mechanics.json v11 traces >= 186 Cosmoteer.dll methods")
+	_check(is_equal_approx(CombatSystems.part_penetration_resistance(CombatSystems.ARMOR_1X2_WEDGE), 5.0) and is_equal_approx(CombatSystems.part_penetration_resistance("cosmoteer.armor"), 7.0), "Armor wedges use InitialPenetrationResistance=5 while full armor uses 7")
+	var emp_shielded_ship := {
+		"position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0, "ids": {},
+		"parts": {
+			1001: {"id": "cosmoteer.armor", "hp": 2000.0, "energy": 0, "cell": Vector2i(0, 0), "size": Vector2i(1, 1)},
+			1002: {"id": "cosmoteer.armor_wedge", "hp": 2000.0, "energy": 0, "cell": Vector2i(1, 0), "size": Vector2i(1, 1)},
+			1003: {"id": CombatSystems.CAPACITOR, "hp": 2000.0, "energy": 2000, "cell": Vector2i(3, 0), "size": Vector2i(2, 2)},
+		},
+	}
+	var emp_abs_rep := CombatSystems.apply_emp_drain(emp_shielded_ship, Vector2(-1.0, 0.0), 12.0, 1200.0)
+	_check(is_equal_approx(float(emp_abs_rep.get("armor_absorbed", 0.0)), 1000.0) and int(emp_shielded_ship.parts[1003].energy) == 1800, "Outer armor & wedge absorb 500 EMP drain each before interior capacitor is drained")
+	var chain_ship := {
+		"ids": {CombatSystems.CHAINGUN: [1101]},
+		"cells": {Vector2i(0, 0): 1101, Vector2i(0, 1): 1102, Vector2i(0, 2): 1103, Vector2i(0, 3): 1104},
+		"parts": {
+			1101: {"id": CombatSystems.CHAINGUN, "hp": 3000.0, "cell": Vector2i(0, 0), "size": Vector2i(1, 1), "stats": {"battery_capacity": 6000}},
+			1102: {"id": CombatSystems.CHAINGUN_MAG, "hp": 2000.0, "cell": Vector2i(0, 1), "size": Vector2i(1, 1), "severed": false},
+			1103: {"id": CombatSystems.CHAINGUN_MAG, "hp": 2000.0, "cell": Vector2i(0, 2), "size": Vector2i(1, 1), "severed": false},
+			1104: {"id": CombatSystems.CHAINGUN_MAG, "hp": 2000.0, "cell": Vector2i(0, 3), "size": Vector2i(1, 1), "severed": false},
+		},
+	}
+	CombatSystems.refresh_chainguns(chain_ship)
+	_check(int(chain_ship.parts[1101].chaingun_mag_count) == 3 and int(chain_ship.parts[1101].capacity) == 18000, "ChaingunMagConnection traverses all 3 contiguous chained magazines (capacity=%d)" % int(chain_ship.parts[1101].capacity))
+	var res_attacker := {
+		"ids": {CombatSystems.THERMAL_AMP_PUMP: [1, 2, 3], CombatSystems.THERMAL_DIL_PUMP: [4, 5]},
+		"parts": {
+			1: {"hp": 2000.0}, 2: {"hp": 2000.0}, 3: {"hp": 2000.0},
+			4: {"hp": 2000.0}, 5: {"hp": 2000.0},
+		},
+	}
+	var res_victim := {
+		"heading": 0.0,
+		"parts": {
+			1201: {"id": "cosmoteer.armor", "hp": 4000.0, "cell": Vector2i(0, 0), "size": Vector2i(1, 1), "heat": 0.0, "health_type": "Operational"},
+			1202: {"id": CombatSystems.REACTOR_SMALL, "hp": 2000.0, "cell": Vector2i(5, 0), "size": Vector2i(1, 1), "heat": 0.0, "health_type": "Operational"},
+			1203: {"id": "cosmoteer.corridor", "hp": 1000.0, "cell": Vector2i(0, 5), "size": Vector2i(1, 1), "heat": 0.0, "health_type": "Operational"},
+			1204: {"id": CombatSystems.SHIELD_SMALL, "hp": 2000.0, "cell": Vector2i(0, 2), "size": Vector2i(2, 2), "heat": 0.0, "shield_disrupted": 0.0, "health_type": "Operational"},
+		},
+	}
+	var res_hull := CombatSystems.apply_resonance_beam_thermal(res_attacker, res_victim, 1201, Vector2.RIGHT, false, 0.5)
+	_check(float(res_victim.parts[1202].heat) > 10.0 and float(res_victim.parts[1203].heat) == 0.0 and int(res_hull.heated_parts) >= 2, "Resonance Lance HitDirectionCostFactor=0.5 penetrates 5 tiles forward along beam while sparing 5 tiles sideways")
+	var res_sh := CombatSystems.apply_resonance_beam_thermal(res_attacker, res_victim, 1204, Vector2.RIGHT, true, 0.5)
+	_check(float(res_sh.shield_overload) > 1.9 and float(res_victim.parts[1204].shield_disrupted) > 1.9, "Resonance Lance Dilation Pumps amplify shield overload duration (>1.9s)")
+	var d_charge := ShipDesign.new()
+	d_charge.mine_factory_carrier()
+	var b_charge := ShipBattle.new()
+	_check(b_charge.start(d_charge) and b_charge.detonate_explosive_charges("player") >= 1, "MPSelfDestructPartsInput controlled Explosive Charge detonation fires cleanly in ShipBattle")
+
 	print("DLL mechanics checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

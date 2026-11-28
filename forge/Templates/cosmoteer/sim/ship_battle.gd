@@ -263,6 +263,34 @@ func select_target(uid: int) -> bool:
 	return true
 
 
+## Cosmoteer.Game.Multiplayer.MPInputs.MPSelfDestructPartsInput.Execute + explosive_charge.rules (`DetonateTrigger`):
+## Triggers controlled detonation of all live Explosive Charges on the specified ship, severing stages & blasting nearby hulls.
+func detonate_explosive_charges(side: String = "player") -> int:
+	if result != "active":
+		return 0
+	var ship: Dictionary = player if side == "player" else enemy
+	var other: Dictionary = enemy if side == "player" else player
+	var charge_uids: Array = ship.get("ids", {}).get(CombatSystems.EXPLOSIVE_CHARGE, []).duplicate()
+	var detonated := 0
+	for uid_var in charge_uids:
+		var uid := int(uid_var)
+		if not _alive(ship, uid):
+			continue
+		var pos := part_world(ship, uid)
+		var part: Dictionary = ship.parts[uid]
+		var br := float(part.stats.get("blast_radius", 4.5))
+		part.hp = 0.0
+		detonated += 1
+		_on_part_destroyed(ship, uid, side, uid, pos)
+		CombatSystems.apply_area_impulse(ship, pos, br, 160.0)
+		if Vector2(other.position).distance_to(pos) <= br * 4.5:
+			var ext_dead := CombatSystems.apply_aoe_splash(other, pos, br * 1.6, 1600.0, -1)
+			CombatSystems.apply_area_impulse(other, pos, br * 1.6, 120.0)
+			for e_uid in ext_dead:
+				_on_part_destroyed(other, e_uid, side, e_uid, part_world(other, e_uid))
+	return detonated
+
+
 static func _build_ship(design) -> Dictionary:
 	var ship := {
 		"parts": {}, "cells": {}, "crew": [], "speed": float(design.crew_speed),
@@ -559,7 +587,9 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			gun.aim_status = "offline"
 			gun.release = -1
 			if gun.id == CombatSystems.CHAINGUN:
-				gun.chaingun_spin = maxf(0.0, float(gun.get("chaingun_spin", 0.0)) - float(gun.stats.get("spin_down_rate", 0.3)) * DT)
+				var mag_red := float(gun.get("chaingun_mag_count", 0)) * float(CombatSystems.get_dll_mechanics().get("chaingun_magazine_chain", {}).get("spin_down_reduction_per_mag", 0.04))
+				var s_down := maxf(0.05, float(gun.stats.get("spin_down_rate", 0.3)) - mag_red)
+				gun.chaingun_spin = maxf(0.0, float(gun.get("chaingun_spin", 0.0)) - s_down * DT)
 			continue
 		var is_homing := bool(gun.stats.get("homing", false))
 		var custom_ov := bool(gun.stats.get("_custom_override", false))
@@ -583,7 +613,9 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 		elif not Flight.aim(ship, other, gun, target, DT):
 			gun.release = -1
 			if gun.id == CombatSystems.CHAINGUN:
-				gun.chaingun_spin = maxf(0.0, float(gun.get("chaingun_spin", 0.0)) - float(gun.stats.get("spin_down_rate", 0.3)) * DT)
+				var mag_red := float(gun.get("chaingun_mag_count", 0)) * float(CombatSystems.get_dll_mechanics().get("chaingun_magazine_chain", {}).get("spin_down_reduction_per_mag", 0.04))
+				var s_down := maxf(0.05, float(gun.stats.get("spin_down_rate", 0.3)) - mag_red)
+				gun.chaingun_spin = maxf(0.0, float(gun.get("chaingun_spin", 0.0)) - s_down * DT)
 			continue
 		if gun.id == CombatSystems.CHAINGUN:
 			gun.chaingun_spin = minf(1.0, float(gun.get("chaingun_spin", 0.0)) + float(gun.stats.get("spin_up_rate", 0.45)) * DT)
@@ -1082,6 +1114,11 @@ func _on_part_destroyed(victim: Dictionary, uid: int, attacker_side: String, tar
 		var chain_dead := CombatSystems.apply_aoe_splash(victim, pos, br, bd, uid)
 		for c_uid in chain_dead:
 			_on_part_destroyed(victim, c_uid, attacker_side, target, part_world(victim, c_uid))
+	elif part.id in [CombatSystems.RESONANCE_LANCE, CombatSystems.THERMAL_BATTERY]:
+		var bloom := CombatSystems.apply_destroyed_thermal_bloom(victim, uid)
+		for b_uid in bloom.get("ignited", []):
+			_record("fire_start", "enemy" if victim == player else "player", int(b_uid), int(b_uid))
+			events[-1].pos = part_world(victim, int(b_uid))
 	elif CombatSystems.is_reactor(part.id) and not part.get("_melted", false):
 		part["_melted"] = true
 		var rm: Dictionary = CombatSystems.reactor_meltdown_profile(part.id)

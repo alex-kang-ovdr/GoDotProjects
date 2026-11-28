@@ -1138,26 +1138,42 @@ static func apply_aoe_splash(victim: Dictionary, center_world: Vector2, aoe_radi
 
 
 ## Cosmoteer.Simulation.HitEffects.ExplosiveResourceDrainEffectRules / AreaResourceDrainEffectRules:
-## EMP blast drains battery energy from nearby enemy rooms & active shields with distance falloff.
+## EMP blast drains battery energy from nearby enemy rooms & active shields with distance falloff,
+## while outer Armor tiles absorb `AbsorbsResourceDrain = 500` each (`armor_wedge.rules` / `armor.rules`).
 static func apply_emp_drain(victim: Dictionary, center_world: Vector2, aoe_radius: float, total_drain: float = -1.0) -> Dictionary:
 	var cfg: Dictionary = get_dll_mechanics().get("emp_drain", {})
+	var armor_cfg: Dictionary = get_dll_mechanics().get("armor_emp_and_wedge", {})
+	var armor_absorb := float(armor_cfg.get("absorbs_resource_drain", 500.0))
 	var radius := aoe_radius if aoe_radius > 0.1 else float(cfg.get("missile_emp_radius", 18.0))
 	var budget := total_drain if total_drain > 0.0 else float(cfg.get("missile_emp_total_drain", 18000.0))
 	var shield_ratio := float(cfg.get("shield_drain_ratio", 0.55))
 	var parts_drained := 0
 	var energy_drained := 0
+	var armor_absorbed := 0.0
 	var shields_collapsed: Array[int] = []
 	var remaining := budget
+	var candidates: Array[Dictionary] = []
 	for uid_key in victim.get("parts", {}):
-		if remaining <= 0.0:
-			break
 		var uid := int(uid_key)
 		var part: Dictionary = victim.parts[uid]
 		if float(part.get("hp", 0.0)) <= 0.0:
 			continue
 		var pcenter: Vector2 = Vector2(victim.position) + (Vector2(part.cell) + Vector2(part.size) * 0.5 - Vector2(victim.center_of_mass)).rotated(float(victim.heading))
 		var dist := pcenter.distance_to(center_world)
-		if dist > radius:
+		if dist <= radius:
+			candidates.append({"uid": uid, "dist": dist})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.dist) < float(b.dist))
+	for item in candidates:
+		if remaining <= 0.0:
+			break
+		var uid := int(item.uid)
+		var dist := float(item.dist)
+		var part: Dictionary = victim.parts[uid]
+		var pid := str(part.get("id", ""))
+		if pid.contains("armor"):
+			var soaked := minf(remaining, armor_absorb)
+			remaining -= soaked
+			armor_absorbed += soaked
 			continue
 		var falloff := clampf(1.0 - dist / maxf(1.0, radius) * 0.75, 0.25, 1.0)
 		var drain_amt := minf(remaining, clampf(budget * 0.14 * falloff, 400.0, 3200.0))
@@ -1169,7 +1185,7 @@ static func apply_emp_drain(victim: Dictionary, center_world: Vector2, aoe_radiu
 			energy_drained += take
 			remaining -= float(take)
 			parts_drained += 1
-		if is_shield(str(part.id)) and bool(part.get("shield_active", false)):
+		if is_shield(pid) and bool(part.get("shield_active", false)):
 			var collapsed := apply_shield_damage(part, drain_amt * shield_ratio, 0)
 			if collapsed:
 				shields_collapsed.append(uid)
@@ -1177,6 +1193,7 @@ static func apply_emp_drain(victim: Dictionary, center_world: Vector2, aoe_radiu
 	return {
 		"parts_drained": parts_drained,
 		"energy_drained": energy_drained,
+		"armor_absorbed": armor_absorbed,
 		"shields_collapsed": shields_collapsed,
 	}
 
@@ -1435,6 +1452,8 @@ static func part_penetration_resistance(part_id: String) -> float:
 	if part_id == ION_PRISM:
 		return float(res.get("ion_beam_prism", 100.0))
 	if part_id.contains("armor"):
+		if part_id.contains("wedge") or part_id.contains("tri"):
+			return float(get_dll_mechanics().get("armor_emp_and_wedge", {}).get("wedge_penetration_resistance", 5.0))
 		return float(res.get("armor", 7.0))
 	if is_shield(part_id):
 		return float(res.get("shield", 25.0))
@@ -2050,29 +2069,46 @@ static func prepare_part(part: Dictionary) -> void:
 		part["ion_power_accum"] = 0.0
 
 
+## Cosmoteer.Ships.Buffs.BuffManager (chaingun_magazine.rules `ChainsFromBuffType = ChaingunMagConnection`):
+## Traverses contiguous belts of Chaingun Magazines chained behind each Chaingun.
 static func refresh_chainguns(ship: Dictionary) -> void:
+	var cfg: Dictionary = get_dll_mechanics().get("chaingun_magazine_chain", {})
+	var cap_per_mag: int = int(cfg.get("capacity_per_magazine", 4000))
+	var max_mags: int = maxi(1, int(cfg.get("max_chained_magazines", 16)))
+	var cells_map: Dictionary = ship.get("cells", {})
 	for uid in ship.ids.get(CHAINGUN, []):
 		var gun: Dictionary = ship.parts[uid]
 		var mags := 0
-		if gun.hp > 0.0:
-			var seen := {}
-			for x in range(gun.cell.x - 1, gun.cell.x + gun.size.x + 1):
-				for y in range(gun.cell.y - 1, gun.cell.y + gun.size.y + 1):
-					var inside_x: bool = x >= int(gun.cell.x) and x < int(gun.cell.x) + int(gun.size.x)
-					var inside_y: bool = y >= int(gun.cell.y) and y < int(gun.cell.y) + int(gun.size.y)
-					if inside_x and inside_y:
-						continue
-					if (not inside_x) and (not inside_y):
-						continue
-					var nuid: int = int(ship.cells.get(Vector2i(x, y), -1))
-					if nuid >= 0 and not seen.has(nuid) and ship.parts.has(nuid):
-						var np: Dictionary = ship.parts[nuid]
-						if np.id == CHAINGUN_MAG and np.hp > 0.0:
-							seen[nuid] = true
-							mags += 1
+		if float(gun.hp) > 0.0:
+			var visited := {int(uid): true}
+			var queue: Array[int] = [int(uid)]
+			var q_idx := 0
+			while q_idx < queue.size() and mags < max_mags:
+				var cur_uid: int = queue[q_idx]
+				q_idx += 1
+				var cp: Dictionary = ship.parts[cur_uid]
+				var pc: Vector2i = cp.cell
+				var ps: Vector2i = cp.size
+				for x in range(pc.x - 1, pc.x + ps.x + 1):
+					for y in range(pc.y - 1, pc.y + ps.y + 1):
+						var inside_x: bool = x >= pc.x and x < pc.x + ps.x
+						var inside_y: bool = y >= pc.y and y < pc.y + ps.y
+						if (inside_x and inside_y) or ((not inside_x) and (not inside_y)):
+							continue
+						var nuid: int = int(cells_map.get(Vector2i(x, y), -1))
+						if nuid >= 0 and not visited.has(nuid) and ship.parts.has(nuid):
+							var np: Dictionary = ship.parts[nuid]
+							if str(np.id) == CHAINGUN_MAG and float(np.hp) > 0.0 and not bool(np.get("severed", false)):
+								visited[nuid] = true
+								mags += 1
+								queue.append(nuid)
+								if mags >= max_mags:
+									break
+					if mags >= max_mags:
+						break
 		gun["chaingun_mag_count"] = mags
 		var base_cap := int(gun.stats.get("battery_capacity", 6000))
-		gun["capacity"] = base_cap + mags * 4000
+		gun["capacity"] = base_cap + mags * cap_per_mag
 
 
 ## Scan modular railgun chains: flush accelerators & loader directly behind each railgun_launcher.
@@ -2382,8 +2418,15 @@ static func tick_ion_beams(ship: Dictionary, other: Dictionary, side: String, ta
 			var muzzle := shield_world_center(ship, emitter)
 			var dir := Vector2.from_angle(float(ship.heading) + float(emitter.turret_angle_local))
 			var th_bonus := thermal_resonance_bonuses(ship) if bid == RESONANCE_LANCE else {"dps_mult": 1.0, "range_mult": 1.0}
-			var beam := _trace_ion_beam(muzzle, dir, float(emitter.stats.get("range", 200.0)) * sensor_range_mult(ship) * float(th_bonus.range_mult), float(emitter.stats.get("beam_dps", 2000.0)) * float(th_bonus.dps_mult), float(emitter.stats.get("beam_structural_dps", 1500.0)) * float(th_bonus.dps_mult), float(emitter.stats.get("ignite_intensity", 0.5)), 1.35 if bid == RESONANCE_LANCE else 0.85, other, side, uid, dt)
+			var beam_oc := 1.35 if bool(ship.get("overclock", false)) else 1.0
+			if bid == RESONANCE_LANCE or beam_oc > 1.0:
+				emitter["heat"] = minf(120.0, float(emitter.get("heat", 0.0)) + (18.0 if bid == RESONANCE_LANCE else 12.0) * dt)
+			var beam := _trace_ion_beam(muzzle, dir, float(emitter.stats.get("range", 200.0)) * sensor_range_mult(ship) * float(th_bonus.range_mult), float(emitter.stats.get("beam_dps", 2000.0)) * float(th_bonus.dps_mult) * beam_oc, float(emitter.stats.get("beam_structural_dps", 1500.0)) * float(th_bonus.dps_mult) * beam_oc, float(emitter.stats.get("ignite_intensity", 0.5)), (1.35 if bid == RESONANCE_LANCE else 0.85) * beam_oc, other, side, uid, dt)
 			beam["beam_kind"] = str(emitter.stats.get("weapon_kind", "ion"))
+			if bid == RESONANCE_LANCE and str(beam.get("hit_kind", "miss")) in ["shield", "hull"]:
+				var res_rep := apply_resonance_beam_thermal(ship, other, int(beam.get("hit_uid", -1)), dir, str(beam.get("hit_kind", "")) == "shield", dt)
+				if not res_rep.get("ignited", []).is_empty():
+					beam["ignited"] = true
 			beams.append(beam)
 	return beams
 
@@ -2656,10 +2699,14 @@ static func tick_fires(ship: Dictionary, dt: float) -> Dictionary:
 	var ignited: Array[int] = []
 	var suppress_rate := 0.06
 	var has_ext := false
+	var ext_oc := bool(ship.get("overclock", false))
 	for uid in ship.ids.get(FIRE_EXTINGUISHER, []):
 		var ext: Dictionary = ship.parts[uid]
 		if ext.hp > 0.0 and not bool(ext.get("severed", false)):
-			suppress_rate += float(ext.stats.get("extinguish_rate", 0.42))
+			var ext_r := float(ext.stats.get("extinguish_rate", 0.42)) * (1.45 if ext_oc else 1.0)
+			suppress_rate += ext_r
+			if ext_oc:
+				ext["heat"] = minf(120.0, float(ext.get("heat", 0.0)) + 8.0 * dt)
 			has_ext = true
 	var fs_cfg: Dictionary = get_dll_mechanics().get("fire_spread", {})
 	var spread_rate := float(fs_cfg.get("spread_rate_per_sec", 0.16))
@@ -2991,3 +3038,98 @@ static func apply_deck_cannon_crew_stun(victim: Dictionary, center_world: Vector
 			crew["stun"] = maxf(float(crew.get("stun", 0.0)), duration)
 			stunned += 1
 	return stunned
+
+
+## Wave 11 - Resonance Lance Directional Heat Penetration & Shield Overload (`shots/resonance_beam/resonance_beam.rules`):
+## Applies `HEAT_POOL_AMP_EXPONENT = 0.67` scaling from Amplification Pumps, `HitDirectionCostFactor = 0.5`
+## directional penetration along the beam axis, and `SHIELD_OVERLOAD_PER_DILATION = 16%` shield disruption.
+static func apply_resonance_beam_thermal(attacker: Dictionary, victim: Dictionary, hit_uid: int, beam_world_dir: Vector2, on_shield: bool, dt: float) -> Dictionary:
+	var cfg: Dictionary = get_dll_mechanics().get("resonance_lance_thermal", {})
+	var parts: Dictionary = victim.get("parts", {})
+	if dt <= 0.0 or not parts.has(hit_uid):
+		return {"heated_parts": 0, "total_heat_added": 0.0, "ignited": [], "shield_overload": 0.0}
+	var max_amp := int(cfg.get("max_amplification_pumps", 20))
+	var max_dil := int(cfg.get("max_dilation_pumps", 60))
+	var amp_pumps := mini(max_amp, _count_alive_parts(attacker, THERMAL_AMP_PUMP))
+	var dil_pumps := mini(max_dil, _count_alive_parts(attacker, THERMAL_DIL_PUMP))
+	var amp_exp := float(cfg.get("heat_pool_amp_exponent", 0.67))
+	var heat_budget := float(cfg.get("sim_heat_per_sec", 85.0)) * pow(1.0 + float(amp_pumps), amp_exp) * dt
+	if on_shield:
+		var sp: Dictionary = parts[hit_uid]
+		var sh_heat := heat_budget * float(cfg.get("shield_heat_factor", 0.075)) * 4.0
+		sp["heat"] = float(sp.get("heat", 0.0)) + sh_heat
+		var ov_dur := float(cfg.get("shield_overload_duration", 1.5)) * (1.0 + float(cfg.get("shield_overload_per_dilation", 0.16)) * float(dil_pumps))
+		sp["shield_disrupted"] = maxf(float(sp.get("shield_disrupted", 0.0)), ov_dur)
+		return {"heated_parts": 1, "total_heat_added": sh_heat, "ignited": [], "shield_overload": ov_dur}
+	var dir_cost_factor := float(cfg.get("hit_direction_cost_factor", 0.5))
+	var spread_budget := float(cfg.get("base_heat_spread_budget", 3.5)) + 0.35 * float(dil_pumps)
+	var local_dir := beam_world_dir.normalized().rotated(-float(victim.get("heading", 0.0)))
+	if local_dir.length_squared() < 1e-6:
+		local_dir = Vector2.RIGHT
+	var perp_dir := Vector2(-local_dir.y, local_dir.x)
+	var origin_part: Dictionary = parts[hit_uid]
+	var c0 := Vector2(origin_part.cell) + Vector2(origin_part.size) * 0.5
+	var candidates: Array[Dictionary] = []
+	var weight_sum := 0.0
+	for uid_var in parts:
+		var uid_i := int(uid_var)
+		var p: Dictionary = parts[uid_i]
+		if float(p.get("hp", 0.0)) <= 0.0:
+			continue
+		var rel := (Vector2(p.cell) + Vector2(p.size) * 0.5) - c0
+		var along := rel.dot(local_dir)
+		var perp := absf(rel.dot(perp_dir))
+		# Forward beam axis costs HitDirectionCostFactor (0.5), backward costs 1.25, lateral costs 1.0
+		var axial_cost := (along * dir_cost_factor) if along >= 0.0 else (absf(along) * 1.25)
+		var eff_cost := axial_cost + perp
+		if eff_cost <= spread_budget:
+			var w := 1.0 / (1.0 + eff_cost * 0.55)
+			weight_sum += w
+			candidates.append({"uid": uid_i, "weight": w})
+	var ignited: Array[int] = []
+	var total_added := 0.0
+	if weight_sum > 0.0:
+		for item in candidates:
+			var p: Dictionary = parts[int(item.uid)]
+			var add_h := heat_budget * (float(item.weight) / weight_sum)
+			p["heat"] = float(p.get("heat", 0.0)) + add_h
+			total_added += add_h
+			if float(p.get("heat", 0.0)) >= 45.0 and ignite_part(p, 0.40):
+				ignited.append(int(item.uid))
+	return {"heated_parts": candidates.size(), "total_heat_added": total_added, "ignited": ignited, "shield_overload": 0.0}
+
+
+## Wave 11 - Destroyed Thermal Storage Heat Bloom (`resonance_beam_turret.rules` & `thermal_battery.rules` DestroyedHeatEffects):
+## Releases stored thermal heat across `MaxCost = 3` (Chebyshev <= 3) adjacent friendly modules when destroyed.
+static func apply_destroyed_thermal_bloom(victim: Dictionary, destroyed_uid: int) -> Dictionary:
+	var parts: Dictionary = victim.get("parts", {})
+	if not parts.has(destroyed_uid):
+		return {"heated_parts": 0, "ignited": []}
+	var src: Dictionary = parts[destroyed_uid]
+	var stored := float(src.get("heat", 0.0))
+	if str(src.get("id", "")) == THERMAL_BATTERY:
+		stored = maxf(stored, 65.0)
+	elif str(src.get("id", "")) == RESONANCE_LANCE:
+		stored = maxf(stored, 45.0)
+	if stored <= 1.0:
+		return {"heated_parts": 0, "ignited": []}
+	var max_cost: int = int(get_dll_mechanics().get("resonance_lance_thermal", {}).get("destroyed_heat_max_cost", 3))
+	var c0 := Vector2(src.cell) + Vector2(src.size) * 0.5
+	var ignited: Array[int] = []
+	var heated := 0
+	for uid_var in parts:
+		var uid_i := int(uid_var)
+		if uid_i == destroyed_uid:
+			continue
+		var p: Dictionary = parts[uid_i]
+		if float(p.get("hp", 0.0)) <= 0.0:
+			continue
+		var pc := Vector2(p.cell) + Vector2(p.size) * 0.5
+		var cheb := maxf(absf(pc.x - c0.x), absf(pc.y - c0.y))
+		if cheb <= float(max_cost) + 0.5:
+			var add_h := stored / (1.0 + cheb * 0.6)
+			p["heat"] = float(p.get("heat", 0.0)) + add_h
+			heated += 1
+			if float(p.get("heat", 0.0)) >= 40.0 and ignite_part(p, 0.55):
+				ignited.append(uid_i)
+	return {"heated_parts": heated, "ignited": ignited}

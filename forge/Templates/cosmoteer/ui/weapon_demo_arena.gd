@@ -362,13 +362,16 @@ func _tick_beam_weapon(dt: float) -> void:
 	if shield_up:
 		beam_hit_kind = "shield"
 		var sdmg := dps * float(params.get("shield_damage_mult", 1.0)) * dt
+		if demo_kind == "resonance":
+			sdmg *= 1.16
 		_apply_shield_hit(sdmg)
 	else:
 		beam_hit_kind = "hull"
 		_apply_hull_damage(dps * dt, true)
 		var ign := float(params.get("ignite_intensity", 0.0))
 		if ign > 0.0 and demo_kind != "mining":
-			target_fire = minf(1.0, target_fire + ign * dt * 0.45)
+			var fire_gain := 0.85 if demo_kind == "resonance" else 0.45
+			target_fire = minf(1.0, target_fire + ign * dt * fire_gain)
 	if int(elapsed * 60.0) % 18 == 0:
 		shots_fired += 1
 		hits_landed += 1
@@ -615,7 +618,7 @@ func _sync_shader_overlays() -> void:
 				mat.set_shader_parameter("facing_angle", PI)
 				mat.set_shader_parameter("half_arc_rad", deg_to_rad(85.0))
 				mat.set_shader_parameter("hit_flash", target_shield_flash)
-				mat.set_shader_parameter("disrupted", 1.0 if demo_kind in ["disruptor", "missile_emp"] and target_shield_flash > 0.1 else 0.0)
+				mat.set_shader_parameter("disrupted", 1.0 if demo_kind in ["disruptor", "missile_emp", "resonance"] and target_shield_flash > 0.1 else 0.0)
 
 	# 2. Continuous Ion / Resonance / Mining Beam GPU Shader
 	if _beam_rect != null and _tractor_rect != null:

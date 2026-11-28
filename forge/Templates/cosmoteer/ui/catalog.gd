@@ -47,6 +47,16 @@ func build(host) -> void:
 		for method in trace.methods:
 			var qualified: String = method.type + "." + method.name
 			records.methods.append({"id":qualified,"method":method})
+	if FileAccess.file_exists("res://data/dll_mechanics.json"):
+		var mech_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/dll_mechanics.json"))
+		if mech_data is Dictionary:
+			sections.append("mechanics")
+			records["mechanics"] = []
+			for mkey in mech_data:
+				if mkey in ["version", "assembly_sha256", "traced_methods"]:
+					continue
+				if mech_data[mkey] is Dictionary:
+					records.mechanics.append({"id": str(mkey), "block": mech_data[mkey], "version": mech_data.get("version", 1)})
 	var header := HBoxContainer.new()
 	add_child(header)
 	header.add_child(lab.label("추출 데이터",29,lab.WHITE))
@@ -66,6 +76,8 @@ func build(host) -> void:
 		kind.add_item("규칙 파일")
 	if "methods" in sections:
 		kind.add_item("DLL 메서드")
+	if "mechanics" in sections:
+		kind.add_item("복원 수치")
 	kind.item_selected.connect(_change_kind)
 	filters.add_child(kind)
 	finder.placeholder_text = "ID 또는 분류 검색"
@@ -203,6 +215,17 @@ func _select(index: int) -> void:
 		_subheading("정적 호출 위치  ·  IL 오프셋")
 		for call_site in row.method.calls:
 			_property("%04X  %s" % [int(call_site.offset),call_site.op],call_site.target)
+		return
+	if section == "mechanics":
+		var blk: Dictionary = row.get("block", {})
+		detail.add_text("dll_mechanics.json   v%s\n" % str(row.get("version", 1)))
+		if blk.has("source_class"):
+			_property("원본 형식", blk.get("source_class"))
+		_subheading("추출 · 복원 수치")
+		for bkey in blk:
+			if bkey == "source_class":
+				continue
+			_property(str(bkey), JSON.stringify(blk[bkey]) if (blk[bkey] is Dictionary or blk[bkey] is Array) else blk[bkey])
 		return
 	for field in ["groups","size","physical_rect","max_health","health_type","density","mass","crew_speed_factor","crew_speed_factor_by_direction","categories","resources","buy_price","max_stack_size","max_per_nugget"]:
 		if row.has(field) and row[field] != null:

@@ -16,7 +16,7 @@ class DllLogicExtractionTests(unittest.TestCase):
 
         trace = json.loads(LOGIC_TRACE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(trace["assembly"], "Cosmoteer")
-        self.assertGreaterEqual(len(trace["methods"]), 168)
+        self.assertGreaterEqual(len(trace["methods"]), 186)
         method_keys = {(m["type"], m["name"]) for m in trace["methods"]}
         for required in [
             ("Cosmoteer.Ships.Parts.Weapons.BulletEmitter", "Emit"),
@@ -72,6 +72,13 @@ class DllLogicExtractionTests(unittest.TestCase):
             ("Cosmoteer.Ships.Crew.Jobs.ConstructPartJob", "GetOrCreatePart"),
             ("Cosmoteer.Bullets.Hits.DamagePoolBulletSplitRules", "DoEffect"),
             ("Cosmoteer.Bullets.Death.BaseBulletDeath", "Die"),
+            ("Cosmoteer.Ships.Parts.Weapons.BeamEmitter", "StartEmission"),
+            ("Cosmoteer.Ships.Parts.Crew.Airlock", "GetNearestContiguousWith"),
+            ("Cosmoteer.Game.Multiplayer.MPInputs.MPSelfDestructPartsInput", "Execute"),
+            ("Cosmoteer.Ships.Parts.PartsManager", "OnPartDestroyed"),
+            ("Cosmoteer.Ships.Construction.ConstructionManager", "FixedUpdate"),
+            ("Cosmoteer.Modes.Career.Missions.MissionSpawner", "DoSpawn"),
+            ("Cosmoteer.Simulation.Stasis.SimStasisManager", "UpdateStasis"),
         ]:
             self.assertIn(required, method_keys, f"missing traced DLL method: {required}")
 
@@ -120,7 +127,15 @@ class DllLogicExtractionTests(unittest.TestCase):
         self.assertEqual(mech["thermal_missile_heat"]["max_tile_cost"], 3)
         self.assertEqual(mech["flak_airburst"]["blast_radius"], 4.0)
         self.assertEqual(mech["flak_airburst"]["anti_bullet_damage"], 3000.0)
-        self.assertEqual(mech["version"], 10)
+        self.assertEqual(mech["version"], 11)
+        self.assertAlmostEqual(mech["resonance_lance_thermal"]["heat_pool_amp_exponent"], 0.67, places=4)
+        self.assertAlmostEqual(mech["resonance_lance_thermal"]["hit_direction_cost_factor"], 0.5, places=4)
+        self.assertAlmostEqual(mech["resonance_lance_thermal"]["shield_heat_factor"], 0.075, places=4)
+        self.assertEqual(mech["resonance_lance_thermal"]["battery_max_status_heat"], 15000.0)
+        self.assertEqual(mech["armor_emp_and_wedge"]["absorbs_resource_drain"], 500.0)
+        self.assertEqual(mech["armor_emp_and_wedge"]["wedge_penetration_resistance"], 5.0)
+        self.assertTrue(mech["chaingun_magazine_chain"]["chains_contiguously"])
+        self.assertEqual(mech["explosive_charge_detonation"]["internal_total_damage"], 25000.0)
         self.assertAlmostEqual(mech["weapon_overclock"]["laser_small"]["fire_rate_factor"], 2.25, places=4)
         self.assertAlmostEqual(mech["weapon_overclock"]["laser_large"]["damage_factor"], 1.50, places=4)
         self.assertEqual(mech["weapon_overclock"]["laser_large"]["aoe_radius"], 2.0)

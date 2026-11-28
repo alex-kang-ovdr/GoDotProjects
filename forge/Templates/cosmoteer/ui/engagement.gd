@@ -4,6 +4,7 @@ signal return_requested
 signal finished(result: String)
 const Battle = preload("res://sim/ship_battle.gd")
 const CombatSystems = preload("res://sim/combat_systems.gd")
+const EngineRoom = preload("res://sim/engine_room.gd")
 const SfxBank = preload("res://sim/sfx.gd")
 const Grid = preload("res://ui/ship_grid.gd")
 const FlightView = preload("res://ui/flight_view.gd")
@@ -43,6 +44,7 @@ var flight_readout: Label
 var boost_button: Button
 var propulsion_readout: Label
 var overclock_button: Button
+var detonate_button: Button
 var thermal_readout: Label
 var thermal_gauge: ProgressBar
 var thermal_row: HBoxContainer
@@ -148,6 +150,10 @@ func build(host) -> void:
 	overclock_button = lab.button("O  오버클럭 켜기",_toggle_overclock)
 	overclock_button.focus_mode = Control.FOCUS_NONE
 	row.add_child(overclock_button)
+	detonate_button = lab.button("X  폭약 기폭",_detonate_charges)
+	detonate_button.focus_mode = Control.FOCUS_NONE
+	detonate_button.visible = false
+	row.add_child(detonate_button)
 	var crew_legend: Label = lab.label("▲ 조종사   ◆ 포수   ■ 로켓 담당   ● 운반원   ▪ 배터리",14,lab.SOFT)
 	row.add_child(crew_legend)
 	cutaway.visibility_changed.connect(func(): crew_legend.visible = cutaway.visible)
@@ -239,6 +245,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("flight_overclock") and overclock_button.visible:
 		_toggle_overclock()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_X and detonate_button != null and detonate_button.visible:
+		_detonate_charges()
+		get_viewport().set_input_as_handled()
 
 func _toggle_sfx() -> void:
 	if sfx == null:
@@ -299,6 +308,15 @@ func _toggle_overclock() -> void:
 	var state: Dictionary = battle.overclock_state()
 	battle.request_overclock(not bool(state.get("active",false)))
 	_refresh()
+
+
+func _detonate_charges() -> void:
+	if battle == null or paused or battle.result != "active":
+		return
+	if battle.detonate_explosive_charges("player") > 0:
+		if sfx != null:
+			sfx.play("destroyed")
+		_refresh()
 
 func _select_engine(index: int) -> void:
 	if index >= 0 and index < thermal_engines.size():
@@ -438,6 +456,14 @@ func _refresh() -> void:
 	var has_missiles: bool = not battle.player.ids.get(CombatSystems.MISSILE_LAUNCHER, []).is_empty()
 	missile_mode_button.visible = has_missiles
 	missile_mode_button.text = "탄두: " + battle.missile_mode.to_upper()
+	var live_charges := 0
+	for cuid in battle.player.ids.get(CombatSystems.EXPLOSIVE_CHARGE, []):
+		if float(battle.player.parts[cuid].hp) > 0.0:
+			live_charges += 1
+	if detonate_button != null:
+		detonate_button.visible = live_charges > 0
+		detonate_button.disabled = paused or not active
+		detonate_button.text = "X  폭약 기폭 (%d)" % live_charges
 	var cmd_labels := {"manual":"수동", "attack":"공격", "standoff":"원거리", "orbit":"선회", "salvage":"채굴·인양"}
 	command_button.text = "명령: " + str(cmd_labels.get(battle.player_command, "수동"))
 	var target: Dictionary = battle.enemy.parts.get(battle.target_uid,{})
@@ -558,23 +584,35 @@ func _update_overclock_readout() -> void:
 	thermal_readout.visible = installed > 0
 	if installed == 0:
 		return
-	var engine: Dictionary = thermal_engines[selected_index] if selected_index >= 0 and selected_index < thermal_engines.size() else {}
-	var limit := maxf(float(engine.get("limit",1.0)),0.001)
-	var heat := float(engine.get("heat",0.0))
-	thermal_gauge.max_value = limit
-	thermal_gauge.value = clampf(heat,0.0,limit)
-	var condition := "과열 차단" if bool(engine.get("tripped",false)) else ("연결됨" if bool(engine.get("linked",false)) else "연결 대기")
-	var engine_linked := bool(engine.get("linked",false))
-	var boosted := bool(engine.get("boosted",false))
-	var tripped_engine := bool(engine.get("tripped",false))
-	var overclocked := bool(state.get("active",false)) and int(state.get("online",0)) > 0 and engine_linked and not tripped_engine
-	var mode := "과열 잠금" if tripped_engine else ("부스트 + 오버클럭" if boosted and overclocked else ("부스트" if boosted else ("오버클럭" if overclocked else "일반")))
-	thermal_readout.text = "%s  ·  추력 %.0f  ·  전력 %.1f/초  ·  열 %.0f/%.0f (%+.1f/초)  ·  %s" % [mode,float(engine.get("force",0.0)),float(engine.get("power",0.0)),heat,limit,float(engine.get("heat_rate",0.0)),condition]
 	var active := bool(state.get("active",false))
 	var usable := bool(state.get("ready",false))
 	var online := int(state.get("online",0))
 	var linked := int(state.get("linked",0))
 	var tripped := int(state.get("tripped",0))
+	if not thermal_engines.is_empty():
+		var engine: Dictionary = thermal_engines[selected_index] if selected_index >= 0 and selected_index < thermal_engines.size() else {}
+		var limit := maxf(float(engine.get("limit",1.0)),0.001)
+		var heat := float(engine.get("heat",0.0))
+		thermal_gauge.max_value = limit
+		thermal_gauge.value = clampf(heat,0.0,limit)
+		var condition := "과열 차단" if bool(engine.get("tripped",false)) else ("연결됨" if bool(engine.get("linked",false)) else "연결 대기")
+		var engine_linked := bool(engine.get("linked",false))
+		var boosted := bool(engine.get("boosted",false))
+		var tripped_engine := bool(engine.get("tripped",false))
+		var overclocked := active and online > 0 and engine_linked and not tripped_engine
+		var mode := "과열 잠금" if tripped_engine else ("부스트 + 오버클럭" if boosted and overclocked else ("부스트" if boosted else ("오버클럭" if overclocked else "일반")))
+		thermal_readout.text = "%s  ·  추력 %.0f  ·  전력 %.1f/초  ·  열 %.0f/%.0f (%+.1f/초)  ·  %s" % [mode,float(engine.get("force",0.0)),float(engine.get("power",0.0)),heat,limit,float(engine.get("heat_rate",0.0)),condition]
+	else:
+		var max_h := 0.0
+		for p_var in battle.player.parts.values():
+			var p_d: Dictionary = p_var
+			if float(p_d.get("hp", 0.0)) > 0.0:
+				max_h = maxf(max_h, float(p_d.get("heat", 0.0)))
+		var h_cap := EngineRoom.heat_limit(battle.player)
+		var cool_r := 5.0 + EngineRoom.radiator_cooling(battle.player)
+		thermal_gauge.max_value = maxf(1.0, h_cap)
+		thermal_gauge.value = clampf(max_h, 0.0, h_cap)
+		thermal_readout.text = "%s  ·  최고 부품 열 %.0f/%.0f  ·  방열 +%.1f/초" % ["열 오버클럭 작동" if active else "열 오버클럭 대기", max_h, h_cap, cool_r]
 	overclock_button.disabled = paused or battle.result != "active" or (not active and not usable)
-	overclock_button.text = "O  오버클럭 끄기" if active else ("오버클럭 · 과열 잠금" if tripped > 0 else ("오버클럭 · 엔진/함교 대기" if online == 0 or linked == 0 else "O  오버클럭 켜기"))
+	overclock_button.text = "O  오버클럭 끄기" if active else ("오버클럭 · 과열 잠금" if tripped > 0 else ("O  오버클럭 켜기" if usable else "오버클럭 · 엔진/함교 대기"))
 	overclock_button.tooltip_text = "%d기 장착 · %d기 가동 · %d기 연결 · %d기 과열 차단" % [installed,online,linked,tripped]
