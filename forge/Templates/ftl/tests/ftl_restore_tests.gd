@@ -948,6 +948,80 @@ func _run() -> void:
 		"Binary FTL 1.6 Wave 8: HackingStun(7s), TeleportHeal(100%), FleetDistraction(S1..7 only) & CrystalHome SecretSector",
 		"stun=%.1f tp=%s fd=%s/%s crys=%s" % [float(w8_tgt.crew[0].stun_timer), str(tp_healed), str(fd_s1), str(fd_s8_skipped), w8_map.current_sector_id])
 
+	# 8i. Wave 9 Binary Verification: EventGenerator::CreateScrapReward (0x5dfc90..0x5e0d50),
+	# 144 XML <ship> encounters (<surrender>/<escape>/<gotaway>/<destroyed>/<deadCrew> + blueprintList + <ship hostile="false"/>),
+	# Non-stackable augment duplicate guard, Skilled <crewMember>, and 51-Achievement unlock & Layout B unlock!
+	var eff_easy_s0 := FTLDatabase.get_effective_reward_sector(0, 0)   # Easy S1 -> 1 (base scrap = 21)
+	var eff_norm_s0 := FTLDatabase.get_effective_reward_sector(0, 1)   # Normal S1 -> 0 (base scrap = 15)
+	var eff_hard_s0 := FTLDatabase.get_effective_reward_sector(0, 2)   # Hard S1 -> 0, Hard S4(idx=3) -> 2
+	var eff_hard_s3 := FTLDatabase.get_effective_reward_sector(3, 2)
+	var rw_bounds_ok := (eff_easy_s0 == 1 and eff_norm_s0 == 0 and eff_hard_s0 == 0 and eff_hard_s3 == 2)
+	for _ri in range(25):
+		var r_low := db.roll_auto_reward("scrap_only", "LOW", 0, 1)    # int([0.5..0.7] * 15) -> 7..10
+		var r_high := db.roll_auto_reward("standard", "HIGH", 3, 0)    # eff=4 -> base=39, HIGH [1.3..1.55] -> 50..60 + 2 low resources
+		var r_msl := db.roll_auto_reward("missiles_only", "HIGH", 2, 1) # [4..8] missiles, 0 scrap
+		if int(r_low.scrap) < 7 or int(r_low.scrap) > 10:
+			rw_bounds_ok = false
+		if int(r_high.scrap) < 50 or int(r_high.scrap) > 60 or (int(r_high.fuel) + int(r_high.missiles) + int(r_high.drones)) < 2:
+			rw_bounds_ok = false
+		if int(r_msl.scrap) != 0 or int(r_msl.missiles) < 4 or int(r_msl.missiles) > 8:
+			rw_bounds_ok = false
+	_check(rw_bounds_ok,
+		"Binary FTL 1.6 CreateScrapReward (0x5dfc90, .rdata 0x8820e8..0x882148): difficulty sector offset & LOW/MED/HIGH bounds",
+		"eff=[%d,%d,%d,%d]" % [eff_easy_s0, eff_norm_s0, eff_hard_s0, eff_hard_s3])
+
+	var bp_pirate := db.resolve_ship_blueprint("SHIPS_PIRATE", 2, "PIRATE_SECTOR")
+	var slaver_se: Dictionary = db.ship_events.get("PIRATE_SLAVER", {})
+	var fuel_se: Dictionary = db.ship_events.get("PIRATE_FUEL", {})
+	var se_parse_ok := (
+		db.ship_events.size() >= 140
+		and db.ships.has(bp_pirate)
+		and not bp_pirate.begins_with("SHIPS_")
+		and bool((slaver_se.get("surrender_cfg", {}) as Dictionary).get("enabled", false))
+		and bool((fuel_se.get("escape_cfg", {}) as Dictionary).get("enabled", false))
+		and absf(float((fuel_se.get("escape_cfg", {}) as Dictionary).get("timer", 0.0)) - 80.0) < 0.1
+	)
+	var w9_enemy := FTLShip.new()
+	w9_enemy.init_from_blueprint(db, bp_pirate, false, 1)
+	w9_enemy.configure_ship_event(slaver_se, 0.05) # Force roll < chance=0.2
+	w9_enemy.hull = mini(w9_enemy.hull, w9_enemy.surrender_threshold)
+	w9_enemy.ai_decision_timer = 0.01
+	w9_enemy._step_enemy_ai(0.05, w8_ship)
+	var sur_ev: Dictionary = w9_enemy.pending_surrender_event
+	var sur_c0: Dictionary = (sur_ev.get("choices", []) as Array)[0] if not (sur_ev.get("choices", []) as Array).is_empty() else {}
+	var sur_sub := db.resolve_event(sur_c0.get("event", {}))
+	var slaver_truce_ok := (
+		w9_enemy.surrender_offered
+		and bool(sur_sub.get("has_ship_tag", false))
+		and not bool(sur_sub.get("hostile", true))
+		and int(sur_sub.get("crew_amount", 0)) == 1
+	)
+	_check(se_parse_ok and slaver_truce_ok,
+		"Wave 9 ShipEvent State Machine (144 XML <ship>s): blueprintList resolve, PIRATE_FUEL 80s escape & PIRATE_SLAVER <ship hostile=false> truce",
+		"ships=%d bp=%s sur_th=%d truce=%s" % [db.ship_events.size(), bp_pirate, w9_enemy.surrender_threshold, str(slaver_truce_ok)])
+
+	# Non-stackable vs stackable augment guard + Skilled <crewMember all_skills="2"/> + FTLProfile live achievement -> Layout B unlock!
+	var w9_ship := FTLShip.new()
+	w9_ship.init_from_blueprint(db, "PLAYER_SHIP_HARD", true, 0)
+	w9_ship.augments = ["WEAPON_PREIGNITE", "AUTO_COOLDOWN"]
+	var non_stack_blocked := not w9_ship.can_add_augment("WEAPON_PREIGNITE") # WEAPON_PREIGNITE stackable=false
+	var stack_allowed := w9_ship.can_add_augment("AUTO_COOLDOWN")            # AUTO_COOLDOWN stackable=true (2/3 slots used)
+	var virus_nodes := FTLDatabase.parse_xml_nodes("<event><text>Virus reborn!</text><crewMember amount=\"1\" class=\"engi\" all_skills=\"2\">Virus</crewMember></event>")
+	var virus_ev := db._convert_event_node(virus_nodes[0])
+	var vc := w9_ship.add_crew(str(virus_ev.crew), 0, true, str(virus_ev.crew_name))
+	w9_ship.apply_crew_skill_tiers(int(vc.id), virus_ev.crew_skills)
+	var virus_gold_ok := str(vc.name) == "Virus" and w9_ship.get_crew_skill_tier(vc, "weapons") == 2 and w9_ship.get_crew_skill_tier(vc, "repair") == 2
+	var w9_prof := FTLProfile.new()
+	w9_prof.loaded = true
+	w9_prof.class_unlocks["PLAYER_SHIP_HARD"] = {"A": true, "B": false, "C": false}
+	var u1 := w9_prof.unlock_achievement("ACH_SHIP_KESTRAL_1", 1)
+	var b_before := w9_prof.is_ship_unlocked("PLAYER_SHIP_HARD_2")
+	var u2 := w9_prof.unlock_achievement("ACH_SHIP_KESTRAL_2", 2)
+	var b_after := w9_prof.is_ship_unlocked("PLAYER_SHIP_HARD_2")
+	_check(non_stack_blocked and stack_allowed and virus_gold_ok and u1 and (not b_before) and u2 and b_after,
+		"Wave 9 Augment Stackability, Gold-Mastered <crewMember all_skills=2> & Class Achievement Layout B Unlock",
+		"non_stack=%s stack=%s virus=%s B=%s->%s" % [str(non_stack_blocked), str(stack_allowed), str(virus_gold_ok), str(b_before), str(b_after)])
+
 	# 9. Native scenes/main.tscn boot + Start Run + Profile Modal + Test Mode Modal smoke + Font base64 integrity
 	var font_raw := Marshalls.base64_to_raw(FileAccess.get_file_as_string("res://assets/fonts/ftl-ui.txt").strip_edges())
 	_check(font_raw.size() > 10000 and font_raw[0] == 0 and font_raw[1] == 1, "Bundled ftl-ui.txt base64 decodes to valid TTF", "bytes=%d" % font_raw.size())

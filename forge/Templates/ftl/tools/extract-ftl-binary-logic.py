@@ -255,6 +255,23 @@ def main():
     for w8_str in [b"HACKING_STUN", b"FLEET_DISTRACTION", b"SCRAP_COLLECTOR", b"REPAIR_ARM", b"secretSector", b"CRYSTAL_HOME"]:
         assert (b"\x00" + w8_str + b"\x00") in rbytes, f"Missing Wave 8 binary string: {w8_str}"
 
+    # Wave 9 exact binary tables: EventGenerator::CreateScrapReward (0x5dfc90..0x5e0d50, .rdata 0x8820e8..0x882148),
+    # ShipEvent XML state machine (0x5e3ea7..0x5e43c0: surrender/escape/gotaway/deadCrew/destroyed),
+    # CrystalAlien Lockdown power (0x483cc0/0x47ef40/0x494f50, 0x8791f8=0.0625), ZOLTAN_BYPASS & FIRE_EXTINGUISHERS
+    reward_missiles_raw = read_i32_array(0x8820E8, 6)
+    reward_drones_raw = read_i32_array(0x882100, 6)
+    reward_fuel_raw = read_i32_array(0x882118, 6)
+    reward_scrap_mult_raw = read_f32_array(0x882130, 6)
+    reward_scrap_scale = read_f32_array(0x882148, 1)[0]
+    crystal_charge_tick = read_f32_array(0x8791F8, 1)[0]
+    assert reward_missiles_raw == [1, 2, 2, 4, 4, 8]
+    assert reward_drones_raw == [1, 1, 1, 1, 1, 2]
+    assert reward_fuel_raw == [1, 3, 2, 4, 3, 6]
+    assert reward_scrap_mult_raw == [0.5, 0.7, 0.8, 1.3, 1.3, 1.55] and reward_scrap_scale == 1000.0
+    assert crystal_charge_tick == 0.0625
+    for w9_str in [b"ZOLTAN_BYPASS", b"FIRE_EXTINGUISHERS", b"surrender", b"escape", b"gotaway", b"deadCrew", b"scrap_only", b"standard", b"stuff"]:
+        assert (b"\x00" + w9_str + b"\x00") in rbytes, f"Missing Wave 9 binary string: {w9_str}"
+
     spec = {
         "schemaVersion": 1,
         "sourceBinary": os.path.basename(args.exe),
@@ -471,6 +488,20 @@ def main():
             "HACKING_STUN": {"proofVa": "0x4acbc9", "stunFloorSecPerFrame": hacking_stun_floor_sec, "stunsAllCrewInHackedRoomForPulse": True},
             "FLEET_DISTRACTION": {"proofVa": "0x61a0c2", "pursuitDelayJumpsOnSectorEntry": -1, "maxSectorIndex": 6},
             "TELEPORT_HEAL": {"xmlId": "TELEPORT_HEAL", "healsTeleportedCrewToFull": True},
+            "ZOLTAN_BYPASS": {"proofVa": "0x4daa21 / 0x4dd0ee / 0x4e51b6", "bypassesZoltanShieldForTeleportMindAndBombs": True},
+            "FIRE_EXTINGUISHERS": {"proofVa": "0x4abdc0", "autoExtinguishesShipFires": True},
+            "BACKUP_DNA": {"xmlId": "BACKUP_DNA", "preventsUnpoweredCloneLoss": True},
+            "DRONE_RECOVERY": {"xmlId": "DRONE_RECOVERY", "recoversActiveExternalDronesAfterCombat": True},
+            "EXPLOSIVE_REPLICATOR": {"xmlId": "EXPLOSIVE_REPLICATOR", "freeMissileConsumeChance": 0.50},
+            "FTL_BOOSTER": {"xmlId": "FTL_BOOSTER", "ftlChargeBonusPerStack": 0.25},
+            "FTL_JAMMER": {"xmlId": "FTL_JAMMER", "enemyFtlEscapeMultiplier": 0.50},
+            "SHIELD_RECHARGE": {"xmlId": "SHIELD_RECHARGE", "shieldRechargeBonusPerStack": 0.15},
+            "AUTO_COOLDOWN": {"xmlId": "AUTO_COOLDOWN", "weaponCooldownReductionPerStack": 0.10},
+            "CLOAK_FIRE": {"xmlId": "CLOAK_FIRE", "preventsNonBeamCloakPenalty": True},
+            "ION_ARMOR": {"xmlId": "ION_ARMOR", "ionResistChance": 0.50},
+            "ENERGY_SHIELD": {"xmlId": "ENERGY_SHIELD", "superShieldLayers": 5},
+            "WEAPON_PREIGNITE": {"proofVa": "0x61d3cb", "instantWeaponChargeOnEngage": True},
+            "duplicateNonStackableScrap": 25,
         },
         "weaponSpecials": {
             "parserProofVa": "0x608019..0x6085e0",
@@ -589,6 +620,51 @@ def main():
                 ["BOSS_1_HARD_DLC", "BOSS_2_HARD_DLC", "BOSS_3_HARD_DLC"],
             ],
         },
+        "autoReward": {
+            "proofVa": "0x5dfc90..0x5e0d50 (0x8820e8..0x882148)",
+            "effectiveSectorByDifficulty": ["sector_index + 1", "sector_index", "max(0, sector_index - 1)"],
+            "effectiveSectorProofVa": "0x5dff9d..0x5dffc2 / 0x5e0754",
+            "baseScrapFormula": "15 + 6 * effective_sector",
+            "scrapMultiplierByLevel": [
+                [reward_scrap_mult_raw[0], reward_scrap_mult_raw[1]],
+                [reward_scrap_mult_raw[2], reward_scrap_mult_raw[3]],
+                [reward_scrap_mult_raw[4], reward_scrap_mult_raw[5]],
+            ],
+            "scrapPrecisionScale": reward_scrap_scale,
+            "fuelRangeByLevel": [
+                [reward_fuel_raw[0], reward_fuel_raw[1]],
+                [reward_fuel_raw[2], reward_fuel_raw[3]],
+                [reward_fuel_raw[4], reward_fuel_raw[5]],
+            ],
+            "missilesRangeByLevel": [
+                [reward_missiles_raw[0], reward_missiles_raw[1]],
+                [reward_missiles_raw[2], reward_missiles_raw[3]],
+                [reward_missiles_raw[4], reward_missiles_raw[5]],
+            ],
+            "dronePartsRangeByLevel": [
+                [reward_drones_raw[0], reward_drones_raw[1]],
+                [reward_drones_raw[2], reward_drones_raw[3]],
+                [reward_drones_raw[4], reward_drones_raw[5]],
+            ],
+            "rewardTypes": ["standard", "stuff", "scrap_only", "fuel", "missiles", "droneparts", "fuel_only", "missiles_only", "droneparts_only", "weapon", "drone", "augment", "item"],
+        },
+        "shipEvents": {
+            "proofVa": "0x5e3ea7..0x5e43c0",
+            "branches": ["surrender", "escape", "gotaway", "destroyed", "deadCrew"],
+            "defaultEscapeTimerSec": 30.0,
+            "hostileFalseEndsCombat": True,
+            "autoBlueprintSupportsList": True,
+        },
+        "crystalLockdown": {
+            "vtableVa": vtables.get("12CrystalAlien", {}).get("vtable_va"),
+            "onLoopVa": "0x483cc0",
+            "activatePowerVa": "0x47ef40",
+            "lockdownRoomVa": "0x494f50",
+            "chargePerTick": crystal_charge_tick,
+            "chargePerSec": round(crystal_charge_tick * ticks_per_sec, 4),
+            "cooldownSec": 50.0,
+            "lockdownDurationSec": 12.0,
+        },
     }
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
@@ -596,7 +672,7 @@ def main():
         json.dump(spec, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"[extract-ftl-binary-logic] Extracted {len(vtables)} vtables & verified 32 system rule tables -> {args.out}")
+    print(f"[extract-ftl-binary-logic] Extracted {len(vtables)} vtables & verified 35 system rule tables -> {args.out}")
 
 
 if __name__ == "__main__":

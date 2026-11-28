@@ -246,6 +246,22 @@ func get_ship_best_score(ship_id: String) -> int:
 	return 0
 
 
+func unlock_achievement(ach_id: String, diff: int) -> bool:
+	if ach_id.is_empty():
+		return false
+	var clean_diff := clampi(diff, 0, 2)
+	var prev := int(achievements.get(ach_id, -1))
+	if prev >= clean_diff:
+		return false
+	achievements[ach_id] = clean_diff
+	for base_id in UNLOCK_CLASS_ORDER:
+		var bid := str(base_id)
+		if class_unlocks.has(bid):
+			class_unlocks[bid]["B"] = _compute_b_unlocked(bid)
+	_save_achievement_overlay(ach_id, clean_diff)
+	return true
+
+
 func record_godot_run(ship_id: String, ship_name: String, score: int, sector_reached: int, won: bool, diff: int, ships_defeated: int, beacons_jumped: int, scrap_total: int) -> void:
 	stats.total_games = int(stats.get("total_games", 0)) + 1
 	stats.total_ships_defeated = int(stats.get("total_ships_defeated", 0)) + ships_defeated
@@ -283,6 +299,17 @@ func _apply_local_overlay() -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(OVERLAY_PATH))
 	if not (parsed is Dictionary):
 		return
+	var ach_ov = parsed.get("achievements", {})
+	if ach_ov is Dictionary:
+		for ak in ach_ov.keys():
+			var aid := str(ak)
+			var adiff := clampi(int(ach_ov[ak]), 0, 2)
+			if int(achievements.get(aid, -1)) < adiff:
+				achievements[aid] = adiff
+		for base_id in UNLOCK_CLASS_ORDER:
+			var bid := str(base_id)
+			if class_unlocks.has(bid):
+				class_unlocks[bid]["B"] = _compute_b_unlocked(bid)
 	for run in parsed.get("runs", []):
 		if run is Dictionary:
 			var sid := str(run.get("ship_id", ""))
@@ -296,12 +323,31 @@ func _apply_local_overlay() -> void:
 				victories[sp.base][sp.layout] = maxi(int(victories[sp.base].get(sp.layout, -1)), int(run.get("diff", 0)))
 
 
+func _save_achievement_overlay(ach_id: String, diff: int) -> void:
+	var data := {"runs": [], "achievements": {}}
+	if FileAccess.file_exists(OVERLAY_PATH):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(OVERLAY_PATH))
+		if parsed is Dictionary:
+			data = parsed
+			if not (data.get("runs") is Array):
+				data["runs"] = []
+			if not (data.get("achievements") is Dictionary):
+				data["achievements"] = {}
+	data.achievements[ach_id] = maxi(int(data.achievements.get(ach_id, -1)), diff)
+	var f := FileAccess.open(OVERLAY_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(data, "\t"))
+		f.close()
+
+
 func _save_local_overlay(entry: Dictionary) -> void:
-	var data := {"runs": []}
+	var data := {"runs": [], "achievements": {}}
 	if FileAccess.file_exists(OVERLAY_PATH):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(OVERLAY_PATH))
 		if parsed is Dictionary and parsed.get("runs") is Array:
 			data = parsed
+			if not (data.get("achievements") is Dictionary):
+				data["achievements"] = {}
 	data.runs.append(entry)
 	var f := FileAccess.open(OVERLAY_PATH, FileAccess.WRITE)
 	if f != null:

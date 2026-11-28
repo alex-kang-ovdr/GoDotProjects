@@ -45,6 +45,10 @@ var test_enemy_sector_scale: int = 3
 var test_replace_when_full: bool = true
 var fixed_landscape_configured: bool = false
 var is_fullscreen_active: bool = false
+var active_ship_event_id: String = ""
+var pending_ship_event_id: String = ""
+var profile_ach_filter: String = "all"
+var run_reached_one_hull: bool = false
 
 # UI nodes
 var ui_layer: CanvasLayer
@@ -1040,6 +1044,9 @@ func _start_new_run() -> void:
 	enemy_ship = null
 	ships_defeated = 0
 	scrap_collected = 0
+	active_ship_event_id = ""
+	pending_ship_event_id = ""
+	run_reached_one_hull = false
 	boss_saved_crew_count = -1
 	boss_saved_ai_active = false
 	selected_crew_id = int(player_ship.crew[0].id) if not player_ship.crew.is_empty() else -1
@@ -1088,6 +1095,9 @@ func _start_test_run() -> void:
 	enemy_ship = null
 	ships_defeated = 0
 	scrap_collected = 0
+	active_ship_event_id = ""
+	pending_ship_event_id = ""
+	run_reached_one_hull = false
 	boss_saved_crew_count = -1
 	boss_saved_ai_active = false
 	selected_crew_id = int(player_ship.crew[0].id) if not player_ship.crew.is_empty() else -1
@@ -1279,6 +1289,50 @@ func _step_hazard(delta: float) -> void:
 		hazard_timer = 12.0
 
 
+func _end_combat_peacefully() -> void:
+	if not in_combat:
+		return
+	if enemy_ship != null and player_ship != null:
+		var rec := player_ship.retrieve_all_boarders(enemy_ship)
+		player_ship.recover_active_drones()
+		player_ship.clear_hacking(enemy_ship)
+		if rec > 0:
+			_rebuild_crew_list()
+	in_combat = false
+	active_ship_event_id = ""
+	pending_ship_event_id = ""
+	targeting_weapon_idx = -1
+	special_target_mode = ""
+	selected_boarder_id = -1
+	enemy_ship = null
+	battle_view.set_ships(player_ship, null)
+	audio.set_combat(false)
+	_rebuild_hud_controls()
+	_save_run()
+
+
+func _evaluate_run_achievements(won: bool = false) -> void:
+	if profile == null or player_ship == null or test_mode:
+		return
+	var newly_unlocked: Array[String] = []
+	var sec_num := sector_map.current_sector_index + 1
+	if sec_num >= 5 and db.achievements.has("ACH_SECTOR_5") and profile.unlock_achievement("ACH_SECTOR_5", difficulty):
+		newly_unlocked.append(str(db.achievements["ACH_SECTOR_5"].name))
+	if sec_num >= 8 and db.achievements.has("ACH_SECTOR_8") and profile.unlock_achievement("ACH_SECTOR_8", difficulty):
+		newly_unlocked.append(str(db.achievements["ACH_SECTOR_8"].name))
+	if scrap_collected >= 1000 and db.achievements.has("ACH_SCRAP") and profile.unlock_achievement("ACH_SCRAP", difficulty):
+		newly_unlocked.append(str(db.achievements["ACH_SCRAP"].name))
+	if run_reached_one_hull and player_ship.hull >= player_ship.max_hull and db.achievements.has("ACH_TOUGH_SHIP") and profile.unlock_achievement("ACH_TOUGH_SHIP", difficulty):
+		newly_unlocked.append(str(db.achievements["ACH_TOUGH_SHIP"].name))
+	if won:
+		if db.achievements.has("ACH_WIN_EASY") and profile.unlock_achievement("ACH_WIN_EASY", difficulty):
+			newly_unlocked.append(str(db.achievements["ACH_WIN_EASY"].name))
+		if difficulty >= 1 and db.achievements.has("ACH_WIN_NORMAL") and profile.unlock_achievement("ACH_WIN_NORMAL", difficulty):
+			newly_unlocked.append(str(db.achievements["ACH_WIN_NORMAL"].name))
+	if not newly_unlocked.is_empty():
+		_banner("도전과제 달성! ★ %s" % ", ".join(PackedStringArray(newly_unlocked)))
+
+
 func _check_combat_outcome() -> void:
 	if player_ship.god_mode:
 		if player_ship.hull < player_ship.max_hull:
@@ -1286,16 +1340,31 @@ func _check_combat_outcome() -> void:
 		for c in player_ship.crew:
 			if bool(c.is_player):
 				c.hp = float(c.max_hp)
-	elif player_ship.hull <= 0 or not player_ship.has_living_crew():
-		mode = "defeat"
-		in_combat = false
-		audio.set_combat(false)
-		_show_end_modal(false)
-		return
-	# Enemy FTL Escape!
+	else:
+		if player_ship.hull == 1:
+			run_reached_one_hull = true
+		if player_ship.hull <= 0 or not player_ship.has_living_crew():
+			mode = "defeat"
+			in_combat = false
+			audio.set_combat(false)
+			_show_end_modal(false)
+			return
+	_evaluate_run_achievements(false)
+	# XML Escape Warning Banner (<escape> @ 0x5e400c)
+	if in_combat and enemy_ship != null and not enemy_ship.pending_escape_event.is_empty():
+		var esc_ev: Dictionary = enemy_ship.pending_escape_event.duplicate(true)
+		enemy_ship.pending_escape_event.clear()
+		var esc_txt := str(esc_ev.get("text", "")).strip_edges()
+		if not esc_txt.is_empty():
+			_banner(esc_txt)
+	# Enemy FTL Escape (<gotaway> @ 0x5e4379)!
 	if in_combat and enemy_ship != null and enemy_ship.fleeing and enemy_ship.flee_ftl_charge >= 1.0:
+		var escaped_se_id := active_ship_event_id
+		player_ship.recover_active_drones()
 		player_ship.clear_hacking(enemy_ship)
 		in_combat = false
+		active_ship_event_id = ""
+		pending_ship_event_id = ""
 		targeting_weapon_idx = -1
 		special_target_mode = ""
 		selected_boarder_id = -1
@@ -1305,21 +1374,34 @@ func _check_combat_outcome() -> void:
 		battle_view.set_ships(player_ship, null)
 		_rebuild_crew_list()
 		_save_run()
-		_show_event_modal({
-			"text": "The enemy ship's FTL drive finishes charging and they jump away into hyperspace!\nYou were unable to stop their escape.",
-			"choices": [{"text": "Continue", "event": {}}],
-		})
+		var se_got: Dictionary = db.ship_events.get(escaped_se_id, {})
+		var got_raw: Dictionary = se_got.get("gotaway_event", {})
+		var got_ev := db.resolve_event(got_raw) if not got_raw.is_empty() else {}
+		if not got_ev.is_empty():
+			_apply_event_outcome(got_ev)
+		else:
+			_show_event_modal({
+				"text": "The enemy ship's FTL drive finishes charging and they jump away into hyperspace!\nYou were unable to stop their escape.",
+				"choices": [{"text": "Continue", "event": {}}],
+			})
 		return
-	# Enemy Surrender Offer!
-	if in_combat and enemy_ship != null and not enemy_ship.pending_surrender_offer.is_empty() and modal_kind.is_empty():
-		var offer: Dictionary = enemy_ship.pending_surrender_offer.duplicate()
-		enemy_ship.pending_surrender_offer.clear()
-		_show_surrender_modal(offer)
-		return
+	# Authentic XML Enemy Surrender Event (<surrender> @ 0x5e3ea7) or Generic Fallback!
+	if in_combat and enemy_ship != null and modal_kind.is_empty():
+		if not enemy_ship.pending_surrender_event.is_empty():
+			var sev: Dictionary = enemy_ship.pending_surrender_event.duplicate(true)
+			enemy_ship.pending_surrender_event.clear()
+			_show_event_modal(sev)
+			return
+		if not enemy_ship.pending_surrender_offer.is_empty():
+			var offer: Dictionary = enemy_ship.pending_surrender_offer.duplicate()
+			enemy_ship.pending_surrender_offer.clear()
+			_show_surrender_modal(offer)
+			return
 	if in_combat and enemy_ship != null and (enemy_ship.hull <= 0 or not enemy_ship.has_living_crew()):
 		var dead_crew := not enemy_ship.has_living_crew() and enemy_ship.hull > 0
 		var was_boss := enemy_ship.is_boss
 		var prev_phase := enemy_ship.boss_phase
+		var defeated_se_id := active_ship_event_id
 		# Auto-recall surviving friendly boarders, recover external drones (DRONE_RECOVERY) & detach hacking pod
 		var recalled := player_ship.retrieve_all_boarders(enemy_ship)
 		player_ship.recover_active_drones()
@@ -1327,6 +1409,8 @@ func _check_combat_outcome() -> void:
 		if recalled > 0:
 			_rebuild_crew_list()
 		in_combat = false
+		active_ship_event_id = ""
+		pending_ship_event_id = ""
 		targeting_weapon_idx = -1
 		special_target_mode = ""
 		selected_boarder_id = -1
@@ -1344,13 +1428,13 @@ func _check_combat_outcome() -> void:
 			boss_saved_ai_active = enemy_ship.boss_ai_active or (boss_alive == 0)
 			sector_map.flagship_phase = prev_phase + 1
 			var reward := 45 + prev_phase * 20
-			player_ship.scrap += reward
-			scrap_collected += reward
+			var boss_sc := player_ship.add_scrap_with_augments(reward, true)
+			scrap_collected += boss_sc
 			player_ship.hull = mini(player_ship.max_hull, player_ship.hull + 8)
 			enemy_ship = null
 			battle_view.set_ships(player_ship, null)
 			_show_event_modal({
-				"text": "Rebel Flagship Phase %d defeated! The Flagship jumps away to regroup.\nYou recover +%d Scrap and +8 Hull repairs before pursuing Phase %d!" % [prev_phase, reward, prev_phase + 1],
+				"text": "Rebel Flagship Phase %d defeated! The Flagship jumps away to regroup.\nYou recover +%d Scrap and +8 Hull repairs before pursuing Phase %d!" % [prev_phase, boss_sc, prev_phase + 1],
 				"choices": [
 					{"text": "Engage Rebel Flagship Phase %d!" % (prev_phase + 1), "action": "next_boss_phase"},
 					{"text": "Catch your breath (Open Upgrades / Map)", "event": {}},
@@ -1363,28 +1447,36 @@ func _check_combat_outcome() -> void:
 			_show_end_modal(true)
 			return
 
-		var scrap_gain := (18 + sector_map.current_sector_index * 9 + randi_range(0, 12)) * (1.25 if dead_crew else 1.0)
-		scrap_gain *= float(SCRAP_MULT_BY_DIFF[clampi(difficulty, 0, 2)])
-		var raw_sg := int(round(scrap_gain))
-		var sg := player_ship.add_scrap_with_augments(raw_sg, true)
-		var fuel_gain := randi_range(1, 3)
-		var msl_gain := randi_range(0, 2)
-		player_ship.fuel += fuel_gain
-		player_ship.missiles += msl_gain
-		scrap_collected += sg
-		var drop_msg := ""
-		if randf() < 0.22:
-			var drops := db.pick_store_weapons(1)
-			if not drops.is_empty() and player_ship.add_weapon(drops[0]):
-				drop_msg = "\n+ Weapon Salvaged: %s" % str(db.weapons[drops[0]].title)
-				_rebuild_hud_controls()
 		enemy_ship = null
 		battle_view.set_ships(player_ship, null)
+		# Authentic FTL 1.6 XML <deadCrew> / <destroyed> outcome resolution when ShipEvent is present!
+		if not defeated_se_id.is_empty() and db.ship_events.has(defeated_se_id):
+			var se_out: Dictionary = db.ship_events[defeated_se_id]
+			var raw_out: Dictionary = se_out.get("dead_crew_event" if dead_crew else "destroyed_event", {})
+			var resolved_out := db.resolve_event(raw_out) if not raw_out.is_empty() else {}
+			if not resolved_out.is_empty():
+				_save_run()
+				_apply_event_outcome(resolved_out)
+				return
+
+		var def_rw := db.roll_auto_reward("standard", "HIGH" if dead_crew else "MED", sector_map.current_sector_index, difficulty)
+		var sg := player_ship.add_scrap_with_augments(int(def_rw.scrap), true)
+		var fuel_gain := int(def_rw.fuel)
+		var msl_gain := int(def_rw.missiles)
+		var drn_gain := int(def_rw.drones)
+		player_ship.fuel += fuel_gain
+		player_ship.missiles += msl_gain
+		player_ship.drone_parts += drn_gain
+		scrap_collected += sg
+		var drop_msg := ""
+		if not str(def_rw.weapon).is_empty() and player_ship.add_weapon(str(def_rw.weapon)):
+			drop_msg = "\n+ Weapon Salvaged: %s" % str(db.weapons[str(def_rw.weapon)].title)
+			_rebuild_hud_controls()
 		_save_run()
 		_show_event_modal({
-			"text": "%s\n\nSalvage Recovered: +%d Scrap, +%d Fuel, +%d Missiles%s" % [
+			"text": "%s\n\nSalvage Recovered: +%d Scrap, +%d Fuel, +%d Missiles, +%d Drone Parts%s" % [
 				"Enemy crew neutralized — intact salvage bonus!" if dead_crew else "The enemy ship breaks apart in a fiery explosion!",
-				sg, fuel_gain, msl_gain, drop_msg
+				sg, fuel_gain, msl_gain, drn_gain, drop_msg
 			],
 			"choices": [{"text": "Continue", "event": {}}],
 		})
@@ -1699,11 +1791,25 @@ func _on_crystal_lockdown_pressed() -> void:
 	# Try selected boarder on enemy ship first, then selected player crew
 	if enemy_ship != null and in_combat and selected_boarder_id >= 0:
 		if enemy_ship.activate_crystal_lockdown(selected_boarder_id):
+			var br_c := enemy_ship._get_crew_by_id(selected_boarder_id)
+			if not br_c.is_empty():
+				var trapped_e := 0
+				for ec in enemy_ship.crew:
+					if int(ec.room_id) == int(br_c.room_id) and float(ec.hp) > 0.0:
+						trapped_e += 1
+				if trapped_e >= 4 and profile != null and not test_mode and db.achievements.has("ACH_CRYSTAL_LOCKDOWN"):
+					profile.unlock_achievement("ACH_CRYSTAL_LOCKDOWN", difficulty)
 			_banner("크리스탈 봉쇄 발동! (적 선실 12초간 출입 차단)")
 			return
 	for c in player_ship.crew:
 		if bool(c.is_player) and bool(c.selected) and str(c.species) == "crystal":
 			if player_ship.activate_crystal_lockdown(int(c.id)):
+				var trapped_p := 0
+				for pc in player_ship.crew:
+					if int(pc.room_id) == int(c.room_id) and float(pc.hp) > 0.0:
+						trapped_p += 1
+				if trapped_p >= 4 and profile != null and not test_mode and db.achievements.has("ACH_CRYSTAL_LOCKDOWN"):
+					profile.unlock_achievement("ACH_CRYSTAL_LOCKDOWN", difficulty)
 				_banner("크리스탈 봉쇄 발동! (아군 선실 12초간 출입 차단)")
 				return
 			_banner("크리스탈 봉쇄 재충전 중 (%.0fs)" % float(c.get("lockdown_cooldown", 0.0)))
@@ -2242,6 +2348,7 @@ func _jump_next_sector(sector_idx: int, node_idx: int) -> void:
 	audio.play_track(sector_map.current_sector_track, false)
 	battle_view.clear_combat_fx()
 	battle_view.set_backdrop(sector_idx * 17, sector_map.current_sector_kind == "NEBULA", "")
+	_evaluate_run_achievements(false)
 	_close_modal()
 	_save_run()
 	_show_event_modal({
@@ -2325,12 +2432,14 @@ func _trigger_beacon_encounter(b: Dictionary) -> void:
 	# Resolve real FTL XML event from ftl.dat.vanilla!
 	var ev := db.resolve_event(str(b.get("event_id", "")))
 	if not ev.is_empty() and not str(ev.get("text", "")).is_empty():
-		if bool(ev.get("hostile", false)) or not str(ev.get("ship", "")).is_empty():
-			var se: Dictionary = db.ship_events.get(str(ev.get("ship", "")), {})
-			var bp_id := str(se.get("auto_blueprint", db.pick_enemy_ship_id(sector_map.current_sector_index, sector_map.current_sector_id)))
-			if not db.ships.has(bp_id):
-				bp_id = db.pick_enemy_ship_id(sector_map.current_sector_index, sector_map.current_sector_id)
-			_start_combat(bp_id, str(ev.text))
+		var ev_ship_id := str(ev.get("ship", ""))
+		if not ev_ship_id.is_empty():
+			pending_ship_event_id = ev_ship_id
+		if bool(ev.get("hostile", false)):
+			var use_se_id := ev_ship_id if not ev_ship_id.is_empty() else pending_ship_event_id
+			var se: Dictionary = db.ship_events.get(use_se_id, {})
+			var bp_id := db.resolve_ship_blueprint(str(se.get("auto_blueprint", "")), sector_map.current_sector_index, sector_map.current_sector_id)
+			_start_combat(bp_id, str(ev.text), use_se_id)
 			return
 		_show_event_modal(ev)
 		return
@@ -2340,8 +2449,8 @@ func _trigger_beacon_encounter(b: Dictionary) -> void:
 		var eid := db.pick_enemy_ship_id(sector_map.current_sector_index, sector_map.current_sector_id)
 		_start_combat(eid, "A pirate raider drops out of cloak and locks weapons onto your hull!")
 	else:
-		var bonus := 14 + sector_map.current_sector_index * 7
-		player_ship.scrap += bonus
+		var bonus_rw := db.roll_auto_reward("scrap_only", "MED", sector_map.current_sector_index, difficulty)
+		var bonus := player_ship.add_scrap_with_augments(int(bonus_rw.scrap), true)
 		scrap_collected += bonus
 		_show_event_modal({
 			"text": "You discover an abandoned derelict drifting near the beacon. Your crew salvages +%d Scrap from the hull." % bonus,
@@ -2349,10 +2458,13 @@ func _trigger_beacon_encounter(b: Dictionary) -> void:
 		})
 
 
-func _start_combat(enemy_bp_id: String, intro_text: String) -> void:
+func _start_combat(enemy_bp_id: String, intro_text: String, ship_ev_id: String = "") -> void:
+	active_ship_event_id = ship_ev_id
 	enemy_ship = FTLShip.new()
 	enemy_ship.difficulty = difficulty
 	enemy_ship.init_from_blueprint(db, enemy_bp_id, false, sector_map.current_sector_index)
+	if not ship_ev_id.is_empty() and db.ship_events.has(ship_ev_id):
+		enemy_ship.configure_ship_event(db.ship_events[ship_ev_id])
 	enemy_ship.ion_storm_active = (battle_view.hazard_kind == "ion_storm")
 	enemy_ship._clamp_reactor_power()
 	player_ship.difficulty = difficulty
@@ -2461,27 +2573,54 @@ func _choose_event_option(ch: Dictionary) -> void:
 
 	var nxt := db.resolve_event(ch.get("event", {}))
 	if nxt.is_empty():
+		if in_combat and enemy_ship != null and enemy_ship.surrender_offered:
+			enemy_ship.surrender_declined = true
 		_close_modal()
 		return
+	_apply_event_outcome(nxt)
 
-	# Apply immediate rewards/effects (Authentic FTL 1.6 EventGenerator 0x5e5c8b..0x5e7b90)
+
+func _apply_event_outcome(nxt: Dictionary) -> void:
+	var nxt_ship_id := str(nxt.get("ship", ""))
+	if not nxt_ship_id.is_empty():
+		pending_ship_event_id = nxt_ship_id
+	# Authentic FTL 1.6 <ship hostile="false"/> inside surrender/truce choices ends active combat!
+	if in_combat and bool(nxt.get("has_ship_tag", false)) and not bool(nxt.get("hostile", false)):
+		_end_combat_peacefully()
+
+	# Apply immediate rewards/effects (Authentic FTL 1.6 EventGenerator 0x5dfc90..0x5e7b90)
 	var summary_lines: Array[String] = []
 	var ar := str(nxt.get("autoReward", ""))
 	if not ar.is_empty():
-		var mult := 0.7 if str(nxt.get("autoRewardLevel", "MED")) == "LOW" else (1.35 if str(nxt.get("autoRewardLevel", "MED")) == "HIGH" else 1.0)
-		var raw_sc := int(round((15 + sector_map.current_sector_index * 8) * mult * float(SCRAP_MULT_BY_DIFF[clampi(difficulty, 0, 2)])))
-		var sc := player_ship.add_scrap_with_augments(raw_sc, true)
-		scrap_collected += sc
-		summary_lines.append("+%d Scrap" % sc)
-		if ar in ["standard", "stuff", "fuel", "fuel_only"]:
-			player_ship.fuel += 2
-			summary_lines.append("+2 Fuel")
-		if ar in ["standard", "missiles", "missiles_only"]:
-			player_ship.missiles += 2
-			summary_lines.append("+2 Missiles")
-		if ar in ["standard", "droneparts", "droneparts_only"]:
-			player_ship.drone_parts += 1
-			summary_lines.append("+1 Drone Part")
+		var rw := db.roll_auto_reward(ar, str(nxt.get("autoRewardLevel", "MED")), sector_map.current_sector_index, difficulty)
+		if int(rw.scrap) > 0:
+			var sc := player_ship.add_scrap_with_augments(int(rw.scrap), true)
+			scrap_collected += sc
+			summary_lines.append("+%d Scrap" % sc)
+		if int(rw.fuel) > 0:
+			player_ship.fuel += int(rw.fuel)
+			summary_lines.append("+%d Fuel" % int(rw.fuel))
+		if int(rw.missiles) > 0:
+			player_ship.missiles += int(rw.missiles)
+			summary_lines.append("+%d Missiles" % int(rw.missiles))
+		if int(rw.drones) > 0:
+			player_ship.drone_parts += int(rw.drones)
+			summary_lines.append("+%d Drone Parts" % int(rw.drones))
+		if not str(rw.weapon).is_empty() and player_ship.add_weapon(str(rw.weapon)):
+			summary_lines.append("+Weapon: %s" % str(db.weapons[str(rw.weapon)].title))
+			_rebuild_hud_controls()
+		if not str(rw.drone).is_empty() and player_ship.add_drone(str(rw.drone)):
+			summary_lines.append("+Drone: %s" % str(db.drones[str(rw.drone)].title))
+			_rebuild_hud_controls()
+		if not str(rw.augment).is_empty():
+			var r_aid := str(rw.augment)
+			if player_ship.can_add_augment(r_aid):
+				player_ship.augments.append(r_aid)
+				summary_lines.append("+Augment: %s" % str(db.augments.get(r_aid, {}).get("title", r_aid)))
+			else:
+				var dup_sc := player_ship.add_scrap_with_augments(25, true)
+				scrap_collected += dup_sc
+				summary_lines.append("+%d Scrap (Duplicate/Full Augment)" % dup_sc)
 	for im_item in nxt.get("item_modify", []):
 		var itype := str(im_item.get("type", "scrap"))
 		var lo := int(im_item.get("min", 0))
@@ -2560,18 +2699,35 @@ func _choose_event_option(ch: Dictionary) -> void:
 	if not aug_id.is_empty():
 		var aid := aug_id if db.augments.has(aug_id) else (db.pick_store_augments(1)[0] if not db.pick_store_augments(1).is_empty() else "")
 		if not aid.is_empty():
-			if player_ship.augments.size() < 3:
+			if player_ship.can_add_augment(aid):
 				player_ship.augments.append(aid)
 				summary_lines.append("+Augment: %s" % str(db.augments.get(aid, {}).get("title", aid)))
 			else:
-				player_ship.scrap += 25
-				scrap_collected += 25
-				summary_lines.append("+25 Scrap (Duplicate/Full Augments)")
+				var dup_sc2 := player_ship.add_scrap_with_augments(25, true)
+				scrap_collected += dup_sc2
+				summary_lines.append("+%d Scrap (Duplicate/Full Augment)" % dup_sc2)
+	var cm_amt := int(nxt.get("crew_amount", 1 if not str(nxt.get("crew", "")).is_empty() else 0))
 	var cm := str(nxt.get("crew", ""))
-	if not cm.is_empty() and _get_friendly_crew().size() < 8:
-		var sp := cm if db.crew_species.has(cm) else "human"
-		player_ship.add_crew(sp, player_ship.rooms[0].id, true)
-		summary_lines.append("+Crew: %s" % sp.capitalize())
+	if cm_amt < 0 and not player_ship.god_mode:
+		var lost_cm := player_ship.remove_random_crew(false)
+		if not lost_cm.is_empty():
+			summary_lines.append("-Crew: %s" % lost_cm)
+			_rebuild_hud_controls()
+	elif (cm_amt > 0 or not cm.is_empty()) and _get_friendly_crew().size() < 8:
+		var sp := cm
+		if sp.is_empty() or sp == "random" or sp == "traitor" or not db.crew_species.has(sp):
+			sp = str(FTLDatabase.PLAYABLE_CREW_SPECIES[randi() % FTLDatabase.PLAYABLE_CREW_SPECIES.size()])
+		var add_cnt := maxi(1, cm_amt)
+		for _ci in range(add_cnt):
+			if _get_friendly_crew().size() >= 8:
+				break
+			var new_c := player_ship.add_crew(sp, player_ship.rooms[0].id, true, str(nxt.get("crew_name", "")))
+			var cskills: Dictionary = nxt.get("crew_skills", {})
+			if not cskills.is_empty():
+				player_ship.apply_crew_skill_tiers(int(new_c.id), cskills)
+			if profile != null and not test_mode:
+				profile.stats["total_crew_hired"] = int(profile.stats.get("total_crew_hired", 0)) + 1
+			summary_lines.append("+Crew: %s (%s)" % [str(new_c.name), sp.capitalize()])
 		_rebuild_hud_controls()
 	var rc_d: Dictionary = nxt.get("removeCrew", {})
 	if bool(rc_d.get("enabled", false)) and not player_ship.god_mode:
@@ -2616,21 +2772,25 @@ func _choose_event_option(ch: Dictionary) -> void:
 		current_store_inventory = _generate_store_inventory()
 		_open_store()
 		return
-	if bool(nxt.get("hostile", false)) or not str(nxt.get("ship", "")).is_empty():
-		var se: Dictionary = db.ship_events.get(str(nxt.get("ship", "")), {})
-		var bp_id := str(se.get("auto_blueprint", db.pick_enemy_ship_id(sector_map.current_sector_index, sector_map.current_sector_id)))
-		if not db.ships.has(bp_id):
-			bp_id = db.pick_enemy_ship_id(sector_map.current_sector_index, sector_map.current_sector_id)
-		_start_combat(bp_id, str(nxt.get("text", "Enemy engages!")))
+	if bool(nxt.get("hostile", false)):
+		var use_se_id2 := str(nxt.get("ship", ""))
+		if use_se_id2.is_empty():
+			use_se_id2 = pending_ship_event_id
+		var se: Dictionary = db.ship_events.get(use_se_id2, {})
+		var bp_id := db.resolve_ship_blueprint(str(se.get("auto_blueprint", "")), sector_map.current_sector_index, sector_map.current_sector_id)
+		_start_combat(bp_id, str(nxt.get("text", "Enemy engages!")), use_se_id2)
 		return
 
+	_evaluate_run_achievements(false)
 	var txt := str(nxt.get("text", ""))
 	if not summary_lines.is_empty():
-		txt += "\n\n[" + ", ".join(PackedStringArray(summary_lines)) + "]"
-	if not txt.is_empty():
+		txt = (txt + "\n\n" if not txt.is_empty() else "") + "[" + ", ".join(PackedStringArray(summary_lines)) + "]"
+	if not txt.is_empty() or not (nxt.get("choices", []) as Array).is_empty():
 		nxt["text"] = txt
 		_show_event_modal(nxt)
 	else:
+		if in_combat and enemy_ship != null and enemy_ship.surrender_offered:
+			enemy_ship.surrender_declined = true
 		_close_modal()
 
 
@@ -2842,14 +3002,18 @@ func _open_store() -> void:
 	for aid in current_store_inventory.get("augments", []):
 		var a: Dictionary = db.augments.get(str(aid), {})
 		var acost := int(a.get("cost", 50))
-		modal_box.add_child(_mk_btn("Augment: %s (%d Scrap)" % [str(a.get("title", aid)), acost], func():
-			if player_ship.scrap >= acost and player_ship.augments.size() < 3:
+		var can_equip_aug := player_ship.can_add_augment(str(aid))
+		var dup_tag := "" if can_equip_aug else " [보유중/슬롯포화]"
+		var abtn := _mk_btn("Augment: %s (%d Scrap)%s" % [str(a.get("title", aid)), acost, dup_tag], func():
+			if player_ship.scrap >= acost and player_ship.can_add_augment(str(aid)):
 				player_ship.scrap -= acost
 				player_ship.augments.append(str(aid))
 				current_store_inventory.augments.erase(aid)
 				audio.play_sfx("upgradeSystem")
 				_open_store()
-		, player_ship.scrap >= acost))
+		, player_ship.scrap >= acost and can_equip_aug)
+		abtn.disabled = not (player_ship.scrap >= acost and can_equip_aug)
+		modal_box.add_child(abtn)
 
 	# Installable Systems (Teleporter, Hacking, Mind Control, Cloaking, Battery, Drones, Clonebay)
 	var sys_catalog := [
@@ -3008,8 +3172,45 @@ func _open_profile_modal() -> void:
 			]
 			modal_box.add_child(_mk_label(cline, 13, Color("cde6f8")))
 
+	# Authentic 51 FTL Achievements Catalog (data/achievements.xml + data/text_achievements.xml)
+	var total_ach := db.achievements.size()
+	modal_box.add_child(_mk_label("ACHIEVEMENTS CATALOG (정품 도전과제 도감: %d / %d개 달성)" % [profile.achievements.size(), maxi(51, total_ach)], 15, Color("ffd54f")))
+	var ach_filter_row := HBoxContainer.new()
+	ach_filter_row.add_theme_constant_override("separation", 6)
+	modal_box.add_child(ach_filter_row)
+	for f_pair in [["all", "전체 (%d)" % total_ach], ["unlocked", "달성 (%d)" % profile.achievements.size()], ["ships", "함선 전용"]]:
+		var fid: String = str(f_pair[0])
+		var flbl: String = str(f_pair[1])
+		ach_filter_row.add_child(_mk_btn(flbl, func():
+			profile_ach_filter = fid
+			_open_profile_modal()
+		, profile_ach_filter == fid))
+
+	var ach_keys := db.achievements.keys()
+	ach_keys.sort()
+	var diff_badges := ["★EASY", "★NORMAL", "★HARD"]
+	var shown_ach := 0
+	for ak in ach_keys:
+		var aid_k := str(ak)
+		var ad: Dictionary = db.achievements[aid_k]
+		var is_unl := profile.achievements.has(aid_k)
+		var ship_tag := str(ad.get("ship", ""))
+		if profile_ach_filter == "unlocked" and not is_unl:
+			continue
+		if profile_ach_filter == "ships" and ship_tag.is_empty():
+			continue
+		var d_val := clampi(int(profile.achievements.get(aid_k, 0)), 0, 2)
+		var status_tag := ("[%s]" % diff_badges[d_val]) if is_unl else "[미달성]"
+		var ship_prefix := ("[%s] " % ship_tag.replace("PLAYER_SHIP_", "")) if not ship_tag.is_empty() else "[일반] "
+		var aline := "%s %s%s — %s" % [status_tag, ship_prefix, str(ad.get("name", aid_k)), str(ad.get("desc", ""))]
+		modal_box.add_child(_mk_label(aline, 12, Color("7eff8b") if is_unl else Color("9db4c8"), true))
+		shown_ach += 1
+	if shown_ach == 0:
+		modal_box.add_child(_mk_label("해당 필터 조건의 도전과제가 없습니다.", 13, Color("93b9d8")))
+
 
 func _show_end_modal(won: bool) -> void:
+	_evaluate_run_achievements(won)
 	var final_score := FTLShip.compute_final_score(scrap_collected, sector_map.total_jumps, ships_defeated, difficulty)
 	if profile != null and player_ship != null and not test_mode:
 		profile.record_godot_run(

@@ -168,6 +168,42 @@ var surrender_declined: bool = false
 var fleeing: bool = false
 var flee_ftl_charge: float = 0.0
 var pending_surrender_offer: Dictionary = {}
+var ship_event_id: String = ""
+var surrender_threshold: int = -1
+var escape_threshold: int = -1
+var escape_timer_max: float = 30.0
+var escape_elapsed: float = 0.0
+var pending_surrender_event: Dictionary = {}
+var pending_escape_event: Dictionary = {}
+
+
+func configure_ship_event(se: Dictionary, force_roll: float = -1.0) -> void:
+	ship_event_id = str(se.get("id", ""))
+	surrender_threshold = -1
+	escape_threshold = -1
+	escape_timer_max = 30.0
+	escape_elapsed = 0.0
+	pending_surrender_event.clear()
+	pending_escape_event.clear()
+	if se.is_empty() or is_boss:
+		return
+	var scfg: Dictionary = se.get("surrender_cfg", {})
+	if bool(scfg.get("enabled", false)):
+		var s_ch := clampf(float(scfg.get("chance", 1.0)), 0.0, 1.0)
+		var s_roll := force_roll if force_roll >= 0.0 else randf()
+		if s_roll < s_ch:
+			var slo := maxi(1, int(scfg.get("min", 2)))
+			var shi := maxi(slo, int(scfg.get("max", slo)))
+			surrender_threshold = mini(maxi(1, max_hull - 1), randi_range(slo, shi))
+	var ecfg: Dictionary = se.get("escape_cfg", {})
+	if bool(ecfg.get("enabled", false)):
+		var e_ch := clampf(float(ecfg.get("chance", 1.0)), 0.0, 1.0)
+		var e_roll := force_roll if force_roll >= 0.0 else randf()
+		if e_roll < e_ch:
+			var elo := maxi(1, int(ecfg.get("min", 2)))
+			var ehi := maxi(elo, int(ecfg.get("max", elo)))
+			escape_threshold = mini(max_hull, randi_range(elo, ehi))
+			escape_timer_max = maxf(5.0, float(ecfg.get("timer", 30.0)))
 
 # Combat feedback events emitted to view/main
 var pending_shots: Array = []    # {from_ship, weapon, weapon_idx, target_room, beam_start, beam_end, beam_rooms}
@@ -2394,32 +2430,56 @@ func _step_drones(delta: float, enemy_ship: FTLShip) -> void:
 
 
 func _step_enemy_ai(delta: float, player_ship: FTLShip) -> void:
-	# Enemy FTL escape charging (Authentic FTL 1.6 binary rate + FTL_JAMMER halves charge rate!)
+	# Enemy FTL escape charging (Authentic FTL 1.6 ShipEvent timer @ 0x5e4158 + FTL_JAMMER halves charge rate!)
 	if fleeing and not is_boss:
 		var jammed := (player_ship != null and player_ship.has_augment("FTL_JAMMER"))
 		var flee_rate := get_ftl_charge_rate(jammed)
 		if flee_rate > 0.0:
-			flee_ftl_charge = minf(1.0, flee_ftl_charge + flee_rate * delta)
+			if not ship_event_id.is_empty():
+				var jam_mult := 0.5 if jammed else 1.0
+				escape_elapsed += delta * jam_mult
+				flee_ftl_charge = clampf(escape_elapsed / maxf(1.0, escape_timer_max), 0.0, 1.0)
+			else:
+				flee_ftl_charge = minf(1.0, flee_ftl_charge + flee_rate * delta)
 
 	ai_decision_timer -= delta
 	if ai_decision_timer > 0.0:
 		return
 	ai_decision_timer = 0.75
 
-	# Non-boss low-hull Surrender Offer or FTL Escape decision
-	if not is_boss and hull > 0 and float(hull) <= float(max_hull) * 0.30:
-		if not surrender_offered and not surrender_declined and randf() < 0.35:
-			surrender_offered = true
-			pending_surrender_offer = {
-				"scrap": maxi(12, int(max_hull * 1.4) + randi_range(4, 14)),
-				"fuel": randi_range(2, 5),
-				"missiles": randi_range(1, 4),
-				"drone_parts": randi_range(0, 2),
-				"weapon": (db.pick_store_weapons(1)[0] if randf() < 0.20 and not db.pick_store_weapons(1).is_empty() else ""),
-			}
-		elif not fleeing and surrender_declined and randf() < 0.30:
-			fleeing = true
-			pending_popups.append({"ship": self, "pos_local": get_ship_bounds_local().get_center(), "text": "CHARGING FTL!", "color": Color("ffd54f")})
+	# Non-boss XML ShipEvent (<surrender> / <escape> @ 0x5e3ea7..0x5e41b2) or generic fallback
+	if not is_boss and hull > 0:
+		if not ship_event_id.is_empty():
+			if surrender_threshold > 0 and hull <= surrender_threshold and not surrender_offered and not surrender_declined and has_living_crew():
+				surrender_offered = true
+				var se_s: Dictionary = db.ship_events.get(ship_event_id, {}) if db != null else {}
+				var scfg: Dictionary = se_s.get("surrender_cfg", {})
+				var raw_sev: Dictionary = scfg.get("event", {})
+				if db != null and not raw_sev.is_empty():
+					pending_surrender_event = db.resolve_event(raw_sev)
+			if escape_threshold > 0 and hull <= escape_threshold and not fleeing and has_living_crew():
+				fleeing = true
+				escape_elapsed = 0.0
+				flee_ftl_charge = 0.0
+				var se_e: Dictionary = db.ship_events.get(ship_event_id, {}) if db != null else {}
+				var ecfg: Dictionary = se_e.get("escape_cfg", {})
+				var raw_eev: Dictionary = ecfg.get("event", {})
+				if db != null and not raw_eev.is_empty():
+					pending_escape_event = db.resolve_event(raw_eev)
+				pending_popups.append({"ship": self, "pos_local": get_ship_bounds_local().get_center(), "text": "CHARGING FTL!", "color": Color("ffd54f")})
+		elif float(hull) <= float(max_hull) * 0.30:
+			if not surrender_offered and not surrender_declined and randf() < 0.35:
+				surrender_offered = true
+				pending_surrender_offer = {
+					"scrap": maxi(12, int(max_hull * 1.4) + randi_range(4, 14)),
+					"fuel": randi_range(2, 5),
+					"missiles": randi_range(1, 4),
+					"drone_parts": randi_range(0, 2),
+					"weapon": (db.pick_store_weapons(1)[0] if randf() < 0.20 and not db.pick_store_weapons(1).is_empty() else ""),
+				}
+			elif not fleeing and surrender_declined and randf() < 0.30:
+				fleeing = true
+				pending_popups.append({"ship": self, "pos_local": get_ship_bounds_local().get_center(), "text": "CHARGING FTL!", "color": Color("ffd54f")})
 
 	# Ensure weapons powered & targeted (Hard Mode smart targeting prioritizes Weapons/Shields/Pilot/Medbay/Oxygen!)
 	var target_rooms: Array[int] = []
@@ -2969,6 +3029,30 @@ func master_crew_skills(crew_id: int) -> bool:
 		"repair": 36,
 		"combat": 16,
 	}
+	return true
+
+
+func can_add_augment(aid: String) -> bool:
+	if aid.is_empty() or augments.size() >= 3:
+		return false
+	if augments.has(aid):
+		var abp: Dictionary = db.augments.get(aid, {}) if db != null else {}
+		if not bool(abp.get("stackable", false)):
+			return false
+	return true
+
+
+func apply_crew_skill_tiers(crew_id: int, skill_tiers: Dictionary) -> bool:
+	var c := _get_crew_by_id(crew_id)
+	if c.is_empty() or skill_tiers.is_empty():
+		return false
+	var all_lv := clampi(int(skill_tiers.get("all_skills", 0)), 0, 2)
+	for sk in SKILL_XP_THRESHOLDS.keys():
+		var tier := maxi(all_lv, clampi(int(skill_tiers.get(str(sk), 0)), 0, 2))
+		if tier >= 2:
+			c.skills[sk] = int(SKILL_XP_THRESHOLDS[sk][1])
+		elif tier == 1:
+			c.skills[sk] = int(SKILL_XP_THRESHOLDS[sk][0])
 	return true
 
 

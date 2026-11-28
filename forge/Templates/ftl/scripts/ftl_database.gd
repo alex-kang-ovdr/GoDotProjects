@@ -56,6 +56,14 @@ const ORDERED_PLAYER_SHIPS := [
 	"PLAYER_SHIP_ANAEROBIC", "PLAYER_SHIP_ANAEROBIC_2",
 ]
 
+# Binary reverse-engineered EventGenerator::CreateScrapReward tables (0x5dfc90..0x5e0d50, .rdata 0x8820e8..0x882148)
+const REWARD_MISSILES_RANGE := [[1, 2], [2, 4], [4, 8]]                 # 0x8820e8 (LOW/MED/HIGH)
+const REWARD_DRONES_RANGE := [[1, 1], [1, 1], [1, 2]]                   # 0x882100 (LOW/MED/HIGH)
+const REWARD_FUEL_RANGE := [[1, 3], [2, 4], [3, 6]]                     # 0x882118 (LOW/MED/HIGH)
+const REWARD_SCRAP_MULT := [[0.50, 0.70], [0.80, 1.30], [1.30, 1.55]]   # 0x882130 (LOW/MED/HIGH)
+const REWARD_SCRAP_SCALE := 1000.0                                      # 0x882148
+const PLAYABLE_CREW_SPECIES := ["human", "engi", "mantis", "rock", "energy", "slug", "anaerobic"]
+
 
 func load_all(p_pkg: FTLPkg) -> void:
 	pkg = p_pkg
@@ -638,12 +646,35 @@ func _parse_events_xml(xml_text: String) -> void:
 				list.append(_convert_event_node(c))
 			event_lists[name] = list
 		elif n.tag == "ship" and not name.is_empty():
+			var sur_n := _child(n, "surrender")
+			var esc_n := _child(n, "escape")
+			var got_n := _child(n, "gotaway")
+			var des_n := _child(n, "destroyed")
+			var dc_n := _child(n, "deadCrew")
 			ship_events[name] = {
 				"id": name,
 				"auto_blueprint": str(n.attrs.get("auto_blueprint", "REBEL_SKINNY")),
-				"surrender": not _child(n, "surrender").is_empty(),
-				"destroyed_text": resolve_text(_child(_child(n, "destroyed"), "text"), "Enemy ship destroyed! You salvage scrap from the wreckage."),
-				"dead_crew_text": resolve_text(_child(_child(n, "deadCrew"), "text"), "No life signs remain aboard the enemy ship. You salvage everything intact!"),
+				"surrender": not sur_n.is_empty(),
+				"surrender_cfg": {
+					"enabled": not sur_n.is_empty(),
+					"chance": float(sur_n.attrs.get("chance", "1.0")) if not sur_n.is_empty() else 0.0,
+					"min": int(sur_n.attrs.get("min", "2")) if not sur_n.is_empty() else 0,
+					"max": int(sur_n.attrs.get("max", sur_n.attrs.get("min", "4"))) if not sur_n.is_empty() else 0,
+					"event": _convert_event_node(sur_n) if not sur_n.is_empty() else {},
+				},
+				"escape_cfg": {
+					"enabled": not esc_n.is_empty(),
+					"timer": float(esc_n.attrs.get("timer", "30")) if not esc_n.is_empty() else 30.0,
+					"chance": float(esc_n.attrs.get("chance", "1.0")) if not esc_n.is_empty() else 0.0,
+					"min": int(esc_n.attrs.get("min", "2")) if not esc_n.is_empty() else 0,
+					"max": int(esc_n.attrs.get("max", esc_n.attrs.get("min", "4"))) if not esc_n.is_empty() else 0,
+					"event": _convert_event_node(esc_n) if not esc_n.is_empty() else {},
+				},
+				"gotaway_event": _convert_event_node(got_n) if not got_n.is_empty() else {},
+				"destroyed_event": _convert_event_node(des_n) if not des_n.is_empty() else {},
+				"dead_crew_event": _convert_event_node(dc_n) if not dc_n.is_empty() else {},
+				"destroyed_text": resolve_text(_child(des_n, "text"), "Enemy ship destroyed! You salvage scrap from the wreckage."),
+				"dead_crew_text": resolve_text(_child(dc_n, "text"), "No life signs remain aboard the enemy ship. You salvage everything intact!"),
 			}
 
 
@@ -656,6 +687,7 @@ func _convert_event_node(n: Dictionary) -> Dictionary:
 		"reveal_map": not _child(n, "reveal_map").is_empty(),
 		"secretSector": not _child(n, "secretSector").is_empty(),
 		"repair": not _child(n, "repair").is_empty(),
+		"has_ship_tag": false,
 		"ship": "",
 		"hostile": false,
 		"autoReward": "",
@@ -666,6 +698,9 @@ func _convert_event_node(n: Dictionary) -> Dictionary:
 		"weapon": "",
 		"drone": "",
 		"crew": "",
+		"crew_amount": 0,
+		"crew_name": "",
+		"crew_skills": {},
 		"augment": "",
 		"quest": "",
 		"modifyPursuit": 0,
@@ -682,6 +717,7 @@ func _convert_event_node(n: Dictionary) -> Dictionary:
 		ev.quest = str(q_node.attrs.get("event", ""))
 	var ship_node := _child(n, "ship")
 	if not ship_node.is_empty():
+		ev.has_ship_tag = true
 		ev.ship = str(ship_node.attrs.get("load", ""))
 		ev.hostile = str(ship_node.attrs.get("hostile", "false")) == "true"
 	var ar := _child(n, "autoReward")
@@ -701,7 +737,15 @@ func _convert_event_node(n: Dictionary) -> Dictionary:
 		ev.drone = str(drn.attrs.get("name", ""))
 	var cm := _child(n, "crewMember")
 	if not cm.is_empty():
-		ev.crew = str(cm.attrs.get("class", "human"))
+		var cm_amt := int(cm.attrs.get("amount", "1"))
+		ev.crew_amount = cm_amt
+		ev.crew = str(cm.attrs.get("class", "random")) if cm_amt > 0 else ""
+		ev.crew_name = resolve_text(cm, "")
+		var cskills: Dictionary = {}
+		for sk_attr in ["pilot", "engines", "shields", "weapons", "repair", "combat", "all_skills"]:
+			if cm.attrs.has(sk_attr):
+				cskills[sk_attr] = int(cm.attrs[sk_attr])
+		ev.crew_skills = cskills
 	var ag := _child(n, "augment")
 	if not ag.is_empty():
 		ev.augment = str(ag.attrs.get("name", ""))
@@ -881,6 +925,138 @@ func get_ship_layout(layout_name: String) -> Dictionary:
 
 	_layout_cache[layout_name] = layout
 	return layout
+
+
+func resolve_ship_blueprint(auto_bp: String, sector_idx: int, sector_id: String = "") -> String:
+	if not auto_bp.is_empty() and ships.has(auto_bp):
+		return auto_bp
+	if not auto_bp.is_empty() and blueprint_lists.has(auto_bp):
+		var candidates: Array[String] = []
+		var any_valid: Array[String] = []
+		var sec_1based := sector_idx + 1
+		for item in blueprint_lists[auto_bp]:
+			var sid := str(item)
+			if ships.has(sid):
+				any_valid.append(sid)
+				var bp: Dictionary = ships[sid]
+				var min_s := int(bp.get("minSector", 0))
+				var max_s := int(bp.get("maxSector", 8))
+				if min_s <= sec_1based and (max_s <= 0 or sec_1based <= max_s):
+					candidates.append(sid)
+		if not candidates.is_empty():
+			return candidates[randi() % candidates.size()]
+		if not any_valid.is_empty():
+			return any_valid[randi() % any_valid.size()]
+	return pick_enemy_ship_id(sector_idx, sector_id)
+
+
+static func get_effective_reward_sector(sector_idx: int, diff: int) -> int:
+	# Authentic FTL 1.6 EventGenerator::CreateAutoReward (0x5dff9d..0x5dffc2, 0x5e0754):
+	# Easy (0) = sector_idx + 1, Normal (1) = sector_idx, Hard (2) = max(0, sector_idx - 1)
+	var s := maxi(0, sector_idx)
+	if diff <= 0:
+		return s + 1
+	if diff >= 2:
+		return maxi(0, s - 1)
+	return s
+
+
+static func _roll_single_scrap_reward(res_kind: String, lvl_idx: int, eff_sector: int) -> int:
+	var lv := clampi(lvl_idx, 0, 2)
+	match res_kind:
+		"scrap":
+			var pair: Array = REWARD_SCRAP_MULT[lv]
+			var lo_i := int(round(float(pair[0]) * REWARD_SCRAP_SCALE))
+			var hi_i := int(round(float(pair[1]) * REWARD_SCRAP_SCALE))
+			var pick_i := randi_range(mini(lo_i, hi_i), maxi(lo_i, hi_i))
+			var base_sc := float(15 + 6 * eff_sector)
+			return int((float(pick_i) / REWARD_SCRAP_SCALE) * base_sc)
+		"fuel":
+			var fp: Array = REWARD_FUEL_RANGE[lv]
+			return randi_range(int(fp[0]), int(fp[1]))
+		"missiles":
+			var mp: Array = REWARD_MISSILES_RANGE[lv]
+			return randi_range(int(mp[0]), int(mp[1]))
+		"droneparts", "drones":
+			var dp: Array = REWARD_DRONES_RANGE[lv]
+			return randi_range(int(dp[0]), int(dp[1]))
+	return 0
+
+
+func roll_auto_reward(reward_type: String, level_str: String, sector_idx: int, diff: int) -> Dictionary:
+	# Authentic FTL 1.6 EventGenerator::CreateScrapReward & CreateAutoReward (0x5dfc90..0x5e0d50)
+	var rt := reward_type.strip_edges().to_lower()
+	var lv_upper := level_str.strip_edges().to_upper()
+	var lv := 1
+	if lv_upper == "LOW":
+		lv = 0
+	elif lv_upper == "HIGH":
+		lv = 2
+	elif lv_upper == "RANDOM":
+		lv = randi() % 3 # 0x5e0766..0x5e0795: rand() % 3
+	var eff_sec := get_effective_reward_sector(sector_idx, diff)
+	var out := {"scrap": 0, "fuel": 0, "missiles": 0, "drones": 0, "weapon": "", "drone": "", "augment": ""}
+	var res_pool := ["fuel", "missiles", "drones"]
+	match rt:
+		"scrap_only":
+			out.scrap = _roll_single_scrap_reward("scrap", lv, eff_sec)
+		"fuel_only":
+			out.fuel = _roll_single_scrap_reward("fuel", lv, eff_sec)
+		"missiles_only":
+			out.missiles = _roll_single_scrap_reward("missiles", lv, eff_sec)
+		"droneparts_only", "drones_only":
+			out.drones = _roll_single_scrap_reward("droneparts", lv, eff_sec)
+		"fuel":
+			out.scrap = _roll_single_scrap_reward("scrap", 0, eff_sec)
+			out.fuel = _roll_single_scrap_reward("fuel", lv, eff_sec)
+		"missiles":
+			out.scrap = _roll_single_scrap_reward("scrap", 0, eff_sec)
+			out.missiles = _roll_single_scrap_reward("missiles", lv, eff_sec)
+		"droneparts", "drones":
+			out.scrap = _roll_single_scrap_reward("scrap", 0, eff_sec)
+			out.drones = _roll_single_scrap_reward("droneparts", lv, eff_sec)
+		"stuff":
+			out.scrap = _roll_single_scrap_reward("scrap", 0, eff_sec)
+			for _k in range(2):
+				var rk: String = res_pool[randi() % 3]
+				out[rk] = int(out[rk]) + _roll_single_scrap_reward(rk, lv, eff_sec)
+		"weapon":
+			out.scrap = _roll_single_scrap_reward("scrap", lv, eff_sec)
+			var ws := pick_store_weapons(1)
+			if not ws.is_empty():
+				out.weapon = ws[0]
+		"drone":
+			out.scrap = _roll_single_scrap_reward("scrap", lv, eff_sec)
+			var ds := pick_store_drones(1)
+			if not ds.is_empty():
+				out.drone = ds[0]
+		"augment":
+			out.scrap = _roll_single_scrap_reward("scrap", lv, eff_sec)
+			var ags := pick_store_augments(1)
+			if not ags.is_empty():
+				out.augment = ags[0]
+		"item":
+			out.scrap = _roll_single_scrap_reward("scrap", lv, eff_sec)
+			var cat := randi() % 3
+			if cat == 0:
+				var ws2 := pick_store_weapons(1)
+				if not ws2.is_empty(): out.weapon = ws2[0]
+			elif cat == 1:
+				var ds2 := pick_store_drones(1)
+				if not ds2.is_empty(): out.drone = ds2[0]
+			else:
+				var ags2 := pick_store_augments(1)
+				if not ags2.is_empty(): out.augment = ags2[0]
+		_: # "standard" and fallback
+			out.scrap = _roll_single_scrap_reward("scrap", lv, eff_sec)
+			for _k in range(2):
+				var rk2: String = res_pool[randi() % 3]
+				out[rk2] = int(out[rk2]) + _roll_single_scrap_reward(rk2, 0, eff_sec)
+			if lv == 2 and randf() < 0.03:
+				var ws3 := pick_store_weapons(1)
+				if not ws3.is_empty():
+					out.weapon = ws3[0]
+	return out
 
 
 func pick_enemy_ship_id(sector_idx: int, sector_id: String = "") -> String:
