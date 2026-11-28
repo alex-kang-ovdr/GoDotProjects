@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 11 native mode.
-## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..28 PNGs intact):
-##   29_watermill_generators_and_river_bridge.png      — Twin River Watermill Generators (+2,200W 24/7 Hydropower) + Wooden Plank River Bridge!
-##   30_pirate_mortar_siege_counterbattery_duel.png    — Pirate Artillery Siege Camp vs Colony Counter-Battery Mortar Duel!
-##   31_resurrector_healer_mech_serum_and_luciferium.png— Resurrector Mech Serum Miracle Revival + Healer Mech Serum + Luciferium (+115% Superhuman)!
-##   32_manhunter_warg_grizzly_pack_vs_killbox.png     — Rabid Manhunter Warg & Grizzly Bear Pack Charging Into Heavy Turret Killbox!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 12 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..32 PNGs intact):
+##   33_termite_and_sapper_wall_breach_raid.png         — Mech_Termite Thump Cannon & Pirate Sappers Blasting Through Granite Perimeter Walls!
+##   34_doomsday_triple_rockets_and_orbital_bombardment.png — Doomsday & Triple Rocket Salvo + 5-Shell Orbital Bombardment Obliterating Enemy Squad!
+##   35_vanometric_power_cell_and_psychic_emanator.png  — Archotech Vanometric Power Cell (+1,000W Eternal Power) & Psychic Emanator (+6 Mood Aura)!
+##   36_flashstorm_forked_lightning_and_firefoam.png    — Dry Thunderstorm & Multi-Bolt Forked Flashstorm Lightning Igniting Brushfires!
 
 var game: Control
 var last_action := ""
@@ -43,33 +43,8 @@ func _run() -> void:
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 
 	# ------------------------------------------------------------------
-	# Shot 29: Twin River Watermill Generators (+2,200W) + Wooden Plank Bridge Across River!
+	# Shot 33: Mech_Termite Thump Cannon & Pirate Sappers Breaching Granite Bastion Walls!
 	# ------------------------------------------------------------------
-	game._command("watermillBridge", {})
-	await _wait("command")
-	game._command("windTurbine", {})
-	await _wait("command")
-	sim = game.runtime.sim
-	sim.colonists[0]["x"] = 3.6
-	sim.colonists[0]["y"] = 11.5
-	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 6.5
-	sim.colonists[1]["y"] = 10.5
-	sim.colonists[1]["facing"] = "west"
-	game.board.overlay = "power"
-	game.board._clock = 2.15
-	game.runtime.request("tick", {"seconds": 0.12})
-	await _wait("tick")
-	game.board._center = Vector2(9.2, 11.8)
-	game.board._zoom = 1.08
-	game.tabs.current_tab = 4 # 설비 · 수차 발전기 & 전력망 탭
-	game._refresh_panel(true)
-	await _capture("29_watermill_generators_and_river_bridge.png")
-
-	# ------------------------------------------------------------------
-	# Shot 30: Pirate Artillery Siege Camp vs Colony Counter-Battery Mortar Duel!
-	# ------------------------------------------------------------------
-	game.board.overlay = ""
 	var p0_id := str(sim.colonists[0]["id"])
 	var p2_id := str(sim.colonists[2]["id"])
 	game._command("equipSpacer", {"id": p0_id, "quality": "Legendary"})
@@ -80,118 +55,119 @@ func _run() -> void:
 	await _wait("command")
 	game._command("heavyTurrets", {})
 	await _wait("command")
-	game._command("pirateSiege", {"x": 30, "y": 11})
+	game._command("breacherRaid", {"x": 27, "y": 11})
 	await _wait("command")
 	sim = game.runtime.sim
 	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 20.5
-	sim.colonists[0]["y"] = 13.5
+	sim.colonists[0]["x"] = 19.5
+	sim.colonists[0]["y"] = 11.5
 	sim.colonists[0]["facing"] = "east"
 	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 20.5
-	sim.colonists[2]["y"] = 15.2
+	sim.colonists[2]["x"] = 19.5
+	sim.colonists[2]["y"] = 13.5
 	sim.colonists[2]["facing"] = "east"
-	# Step 0.45s so enemy siege mortar fires an arcing shell toward colony, then fire colony counter-battery shell back!
-	game.runtime.request("tick", {"seconds": 0.45})
+	# Step 0.35s right as Termite fires its Thump Cannon and blasts open the Granite Bastion Wall!
+	game.board._clock = 1.9
+	game.runtime.request("tick", {"seconds": 0.35})
 	await _wait("tick")
-	game._command("fireMortar", {"x": 30, "y": 11})
-	await _wait("command")
-	game.board._clock = 3.2
-	game.runtime.request("tick", {"seconds": 0.45})
-	await _wait("tick")
-	game.board._center = Vector2(24.6, 11.6)
-	game.board._zoom = 0.96
-	game.tabs.current_tab = 4 # 설비 · 해적 박격포 공성진 대포병전 탭
+	game.board._center = Vector2(23.8, 11.6)
+	game.board._zoom = 1.05
+	game.tabs.current_tab = 4 # 설비 · 터마이트 공병 돌파 습격 탭
 	game._refresh_panel(true)
-	await _capture("30_pirate_mortar_siege_counterbattery_duel.png")
+	await _capture("33_termite_and_sapper_wall_breach_raid.png")
 
-	# Clear siege battle before hospital serum showcase
+	# ------------------------------------------------------------------
+	# Shot 34: Doomsday Rocket + Triple Rocket Salvo + 5-Shell Orbital Bombardment in Flight & Detonation!
+	# ------------------------------------------------------------------
+	game._command("equipRockets", {})
+	await _wait("command")
+	game._command("mechRaid", {"points": 240.0})
+	await _wait("command")
 	sim = game.runtime.sim
-	for bi_clr in sim.map.buildings.keys():
-		if bool(sim.map.buildings[bi_clr].get("hostile_siege", false)):
-			sim.map.buildings.erase(bi_clr)
+	for i in range(sim.raiders.size()):
+		sim.raiders[i]["x"] = 26.2 + float(i % 3) * 1.4
+		sim.raiders[i]["y"] = 10.2 + float(int(i / 2)) * 1.2
+		sim.raiders[i]["facing"] = "west"
+	game._command("heavyRocket", {"mode": "doomsday", "x": 27, "y": 11})
+	await _wait("command")
+	game._command("heavyRocket", {"mode": "triple", "x": 28, "y": 12})
+	await _wait("command")
+	game._command("orbitalBombardment", {"x": 27, "y": 11})
+	await _wait("command")
+	# Step 0.56s so first orbital shell & triple rocket detonate in giant fireballs while Doomsday warhead & remaining orbital shells streak in!
+	game.board._clock = 2.95
+	game.runtime.request("tick", {"seconds": 0.56})
+	await _wait("tick")
+	game.board._center = Vector2(24.0, 11.6)
+	game.board._zoom = 1.02
+	game.tabs.current_tab = 4
+	game._refresh_panel(true)
+	await _capture("34_doomsday_triple_rockets_and_orbital_bombardment.png")
+
+	# Clear combat debris before Archotech Relic showcase
+	sim = game.runtime.sim
 	sim.raiders.clear()
 	sim.projectiles.clear()
-	sim.drop_pods.clear()
 	sim.map.fire_grid.clear()
 	sim.effects.clear()
 	for c in sim.colonists:
 		c["drafted"] = false
 
 	# ------------------------------------------------------------------
-	# Shot 31: Resurrector Mech Serum Miracle Revival + Healer Serum + Luciferium (+115% Superhuman)!
+	# Shot 35: Archotech Relics — Vanometric Power Cell (+1,000W Eternal Power) & Psychic Emanator (+6 Mood Aura)!
 	# ------------------------------------------------------------------
+	game._command("watermillBridge", {})
+	await _wait("command")
 	game._command("luxuryRoom", {})
 	await _wait("command")
-	game._command("supplySerums", {})
+	game._command("archotechRelics", {})
 	await _wait("command")
 	sim = game.runtime.sim
-	# Position colonists in the luxury hospital cabin, trigger death on colonist 1 -> revive with Resurrector Serum + Luciferium on colonist 0!
-	sim.colonists[0]["x"] = 12.5
+	sim.colonists[0]["x"] = 12.6
 	sim.colonists[0]["y"] = 12.4
-	sim.colonists[0]["facing"] = "south"
-	sim.colonists[1]["x"] = 15.5
-	sim.colonists[1]["y"] = 11.6
-	sim.colonists[1]["facing"] = "south"
-	sim.colonists[1]["dead"] = true
-	sim.colonists[1]["downed"] = true
-	sim.colonists[2]["x"] = 14.3
-	sim.colonists[2]["y"] = 12.3
-	sim.colonists[2]["facing"] = "east"
-	game._command("mechSerum", {"kind": "resurrector", "targetId": str(sim.colonists[1]["id"])})
-	await _wait("command")
-	game._command("mechSerum", {"kind": "luciferium", "targetId": str(sim.colonists[0]["id"])})
-	await _wait("command")
-	game.board._clock = 4.1
-	game.runtime.request("tick", {"seconds": 0.14})
+	sim.colonists[0]["facing"] = "east"
+	sim.colonists[1]["x"] = 15.2
+	sim.colonists[1]["y"] = 12.5
+	sim.colonists[1]["facing"] = "west"
+	sim.colonists[2]["x"] = 17.5
+	sim.colonists[2]["y"] = 10.8
+	sim.colonists[2]["facing"] = "north"
+	game.board.overlay = "power"
+	game.board._clock = 4.25
+	game.runtime.request("tick", {"seconds": 0.12})
 	await _wait("tick")
 	game._select_resident(str(sim.colonists[0]["id"]), false)
-	game.tabs.current_tab = 5 # 의료 · 초월공학 메카 혈청 & 루시페륨 탭
-	game.board._center = Vector2(14.0, 12.2)
-	game.board._zoom = 1.22
+	game.tabs.current_tab = 1 # 주민 · 정신 파동기 +6 기분 요인 & 유물 점검 탭
+	game.board._center = Vector2(14.6, 11.8)
+	game.board._zoom = 1.18
 	game._refresh_panel(true)
-	await _capture("31_resurrector_healer_mech_serum_and_luciferium.png")
+	await _capture("35_vanometric_power_cell_and_psychic_emanator.png")
 
 	# ------------------------------------------------------------------
-	# Shot 32: Rabid Manhunter Warg & Grizzly Bear Pack Charging Into Heavy Turret Killbox!
+	# Shot 36: Dry Thunderstorm & Multi-Bolt Forked Flashstorm Lightning Igniting Brushfires!
 	# ------------------------------------------------------------------
-	sim = game.runtime.sim
-	sim.effects.clear()
-	game._command("manhunterPack", {"species": "Warg", "count": 5})
+	game.board.overlay = ""
+	game._command("boomalopeSetup", {})
+	await _wait("command")
+	game._command("flashstorm", {"x": 24, "y": 15, "strikes": 5})
 	await _wait("command")
 	sim = game.runtime.sim
-	# Arrange rabid Wargs and Grizzly Bear charging straight into the Autocannon + Uranium Sniper Turret + Marine Riflemen killbox!
-	var mh_idx := 0
-	for ani in sim.animals:
-		if bool(ani.get("manhunter", false)):
-			ani["x"] = 23.6 + float(mh_idx % 2) * 1.9
-			ani["y"] = 12.2 + float(mh_idx) * 1.05
-			ani["facing"] = "west"
-			mh_idx += 1
-	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 18.6
-	sim.colonists[0]["y"] = 13.5
+	sim.colonists[0]["x"] = 18.4
+	sim.colonists[0]["y"] = 14.5
 	sim.colonists[0]["facing"] = "east"
-	sim.colonists[0]["combat_cooldown"] = 1
-	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 18.6
-	sim.colonists[2]["y"] = 15.2
-	sim.colonists[2]["facing"] = "east"
-	sim.colonists[2]["combat_cooldown"] = 1
-	game.board._clock = 5.2
-	game.runtime.request("tick", {"seconds": 0.35})
+	sim.colonists[1]["x"] = 17.6
+	sim.colonists[1]["y"] = 15.6
+	sim.colonists[1]["facing"] = "east"
+	game.board._clock = 5.4
+	game.runtime.request("tick", {"seconds": 0.14})
 	await _wait("tick")
-	game.board._center = Vector2(21.8, 13.8)
-	game.board._zoom = 1.08
-	game.tabs.current_tab = 1 # 주민/동물 점검 탭
-	for ani2 in game.state.get("animals", []):
-		if bool(ani2.get("manhunter", false)) and str(ani2.get("species", "")) == "Bear_Grizzly":
-			game._select_animal(str(ani2.get("id", "")))
-			break
+	game.board._center = Vector2(21.6, 14.4)
+	game.board._zoom = 1.06
+	game.tabs.current_tab = 4 # 설비 · 건조 뇌우 & 화염 폭풍 탭
 	game._refresh_panel(true)
-	await _capture("32_manhunter_warg_grizzly_pack_vs_killbox.png")
+	await _capture("36_flashstorm_forked_lightning_and_firefoam.png")
 
-	print("Captured 4 Phase 11 R_world GPU evidence screenshots to: %s" % out_dir)
+	print("Captured 4 Phase 12 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 

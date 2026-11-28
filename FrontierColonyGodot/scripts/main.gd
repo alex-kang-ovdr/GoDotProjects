@@ -216,6 +216,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("해적 박격포 공성진 & 대포병 포격! (R_world)", 46)
 	menu_popup.add_item("부활·치유 메카 혈청 & 루시페륨 보급 (R_world)", 47)
 	menu_popup.add_item("식인 워그·회색불곰 무리 습격! (R_world)", 48)
+	menu_popup.add_item("터마이트 파쇄기 & 폭파공병 돌파 습격! (R_world)", 49)
+	menu_popup.add_item("둠스데이·3연장 로켓 & 궤도 집중폭격! (R_world)", 50)
+	menu_popup.add_item("배니오메트릭 영구발전 & 정신 파동기 (R_world)", 51)
+	menu_popup.add_item("건조 뇌우 & 화염 폭풍 연속 낙뢰! ⚡ (R_world)", 52)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -463,7 +467,7 @@ func _on_snapshot(snapshot: Dictionary) -> void:
 
 func _repaint_header() -> void:
 	var hour := float(summary.get("hour", 8))
-	var weather: String = {"clear": "맑음", "rain": "비", "snow": "눈보라", "heat": "더위"}.get(state.get("weather", "clear"), "")
+	var weather: String = {"clear": "맑음", "rain": "비", "snow": "눈보라", "heat": "더위", "storm": "⚡건조 뇌우"}.get(state.get("weather", "clear"), "")
 	var b_tag := (" · " + str(state.get("biomeLabel", ""))) if engine_mode == "rworld" and not str(state.get("biomeLabel", "")).is_empty() else ""
 	var gc := str(state.get("gameCondition", ""))
 	var gc_map := {"Eclipse": " · ◐개기 일식", "SolarFlare": " · ⚡흑점 폭발 EMP", "ToxicFallout": " · ☣독성 낙진", "ColdSnap": " · ❄기습 한파", "HeatWave": " · ☀극심 폭염"}
@@ -498,7 +502,7 @@ func _repaint_residents() -> void:
 func _rebuild_tools() -> void:
 	tool_picker.clear()
 	tool_ids.clear()
-	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["orbital_beam", "궤도 파워빔 조준 타격"], ["build:bridge", "목재 교량 (수면 위 건설)"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
+	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["orbital_beam", "궤도 파워빔 조준 타격"], ["doomsday_rocket", "둠스데이 로켓 조준 발사"], ["orbital_bombardment", "궤도 집중폭격 조준 타격"], ["build:bridge", "목재 교량 (수면 위 건설)"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
 		_add_tool(pair[0], pair[1])
 	if not catalog.get("buildings", {}).is_empty():
 		tool_picker.add_separator("건설")
@@ -752,6 +756,10 @@ func _map_click(cell: Vector2i, button: int, additive: bool) -> void:
 			_command("fireMortar", _with_cell(cell))
 		"orbital_beam":
 			_command("orbitalBeam", _with_cell(cell))
+		"doomsday_rocket":
+			_command("heavyRocket", _with_cell(cell, {"mode": "doomsday"}))
+		"orbital_bombardment":
+			_command("orbitalBombardment", _with_cell(cell))
 		_:
 			if tool.begins_with("build:"):
 				_command("build", _with_cell(cell, {"kind": tool.trim_prefix("build:"), "rotation": build_rotation}))
@@ -1081,6 +1089,14 @@ func _systems() -> void:
 			var gc_ko := str(gc_ko_map.get(gc_s, "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
 			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n우라늄 %d · 고급부품 %d · 파워빔 %d · 정신창 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("uraniumCount", 0)), int(state.get("spacerCompCount", 0)), int(state.get("orbitalBeamCount", 0)), int(state.get("shockLanceCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		var r12_top := _row(panel_body, 5)
+		_button(r12_top, "배니오·정신파동기", _command.bind("archotechRelics", {}))
+		_button(r12_top, "터마이트 공병습격!", _command.bind("breacherRaid", {"x": 27, "y": 10}))
+		_button(r12_top, "화염폭풍 낙뢰!", _command.bind("flashstorm", {"x": 24, "y": 15, "strikes": 5}))
+		var r12_rkt := _row(panel_body, 5)
+		_button(r12_rkt, "둠스데이 로켓!", _command.bind("heavyRocket", {"mode": "doomsday", "x": 27, "y": 10}))
+		_button(r12_rkt, "3연장 로켓!", _command.bind("heavyRocket", {"mode": "triple", "x": 27, "y": 10}))
+		_button(r12_rkt, "궤도 집중폭격!", _command.bind("orbitalBombardment", {"x": 27, "y": 10}))
 		var r11_riv := _row(panel_body, 5)
 		_button(r11_riv, "수차·목재교량(+2200W)", _command.bind("watermillBridge", {}))
 		_button(r11_riv, "해적 박격포 공성!", _command.bind("pirateSiege", {"x": 30, "y": 9}))
@@ -1641,6 +1657,28 @@ func _menu_action(id: int) -> void:
 		48:
 			if engine_mode == "rworld":
 				_command("manhunterPack", {"species": "Warg", "count": 5})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		49:
+			if engine_mode == "rworld":
+				_command("breacherRaid", {"x": 27, "y": 10})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		50:
+			if engine_mode == "rworld":
+				_command("equipRockets", {})
+				_command("heavyRocket", {"mode": "doomsday", "x": 27, "y": 10})
+				_command("orbitalBombardment", {"x": 27, "y": 12})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		51:
+			if engine_mode == "rworld":
+				_command("archotechRelics", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		52:
+			if engine_mode == "rworld":
+				_command("flashstorm", {"x": 24, "y": 15, "strikes": 5})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

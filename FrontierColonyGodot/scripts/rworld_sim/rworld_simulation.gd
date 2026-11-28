@@ -15,6 +15,10 @@ const WEAPON_STATS := {
 	"Mech_ScytherBlade": {"range": 1.75, "damage": 20.0, "ap": 0.35, "cooldown": 55, "damageDef": "Cut", "melee": true, "tracer": "#7be8ff"},
 	"Gun_ChargeLance": {"range": 20.0, "damage": 26.0, "ap": 0.45, "cooldown": 105, "damageDef": "Bullet", "melee": false, "tracer": "#64e8ff"},
 	"Gun_HeavyChargeBlaster": {"range": 16.5, "damage": 16.0, "ap": 0.28, "cooldown": 42, "damageDef": "Bullet", "melee": false, "tracer": "#5cd4ff"},
+	"Gun_ThumpCannon": {"range": 13.5, "damage": 24.0, "ap": 0.50, "cooldown": 75, "damageDef": "Bomb", "melee": false, "tracer": "#94f2ff"},
+	"Weapon_GrenadeFrag": {"range": 10.5, "damage": 28.0, "ap": 0.32, "cooldown": 80, "damageDef": "Bomb", "melee": false, "tracer": "#ffbc6e"},
+	"Gun_DoomsdayRocket": {"range": 26.0, "damage": 98.0, "ap": 0.85, "cooldown": 180, "damageDef": "Bomb", "melee": false, "tracer": "#ff6a3d"},
+	"Gun_TripleRocket": {"range": 24.0, "damage": 58.0, "ap": 0.65, "cooldown": 150, "damageDef": "Bomb", "melee": false, "tracer": "#ff9248"},
 }
 const ANIMAL_SPECIES := {
 	"LabradorRetriever": {"label": "래브라도 리트리버", "hp": 55.0, "speed": 4.8, "meat": 24, "leather": 18, "wildness": 0.0, "predator": false, "sprite": "labrador/labrador"},
@@ -32,6 +36,8 @@ const MECH_SPECS := {
 	"Mech_Scyther": {"name": "사이더", "sprite": "scyther", "weapon": "Mech_ScytherBlade", "speed": 5.0, "armor": 0.55, "hp_scale": 1.15},
 	"Mech_Lancer": {"name": "랜서", "sprite": "lancer", "weapon": "Gun_ChargeLance", "speed": 4.4, "armor": 0.60, "hp_scale": 1.10},
 	"Mech_CentipedeBlaster": {"name": "센티피드", "sprite": "centipedegunner", "weapon": "Gun_HeavyChargeBlaster", "speed": 2.4, "armor": 0.78, "hp_scale": 2.40},
+	"Mech_Termite": {"name": "터마이트 파쇄기", "sprite": "termite", "weapon": "Gun_ThumpCannon", "speed": 2.9, "armor": 0.68, "hp_scale": 1.85},
+	"Mech_Pikeman": {"name": "파이크맨 포병", "sprite": "pikeman", "weapon": "Gun_ChargeLance", "speed": 3.2, "armor": 0.50, "hp_scale": 1.05},
 }
 const INSECT_SPECS := {
 	"Megaspider": {"name": "메가스파이더", "sprite": "megaspider/megaspider", "speed": 4.5, "armor": 0.36, "hp_scale": 1.45},
@@ -2689,6 +2695,368 @@ func spawn_manhunter_pack(species: String = "Warg", count: int = 4) -> Dictionar
 	return {"ok": true, "count": spawned.size(), "animals": spawned, "message": "식인 워그·회색불곰 무리 %d마리가 정착지로 돌진합니다! 방어선 화망을 가동하세요!" % spawned.size()}
 
 
+func spawn_breacher_raid(origin: Vector2i = Vector2i(26, 9)) -> Dictionary:
+	var ox := clampi(origin.x, 22, map.width - 3)
+	var oy := clampi(origin.y, 4, map.height - 5)
+	# Erect a fortified Granite bastion wall at x = ox - 4 (if open) so Termite & Sappers visibly blast a breach right through stone walls!
+	var wall_x := maxi(21, ox - 4)
+	var built_bastion := 0
+	for wy in range(oy - 1, oy + 3):
+		var wc := Vector2i(wall_x, wy)
+		if map.in_bounds(wc) and not map.buildings.has(map.idx(wc)):
+			map.plants.erase(map.idx(wc))
+			var wb := _spawn_building(wc, "Wall", "BlocksGranite")
+			wb["hp"] = 220.0
+			wb["maxHp"] = 510.0
+			wb["breach_target"] = true
+			built_bastion += 1
+
+	var spawned: Array = []
+	var mech_defs: Array[String] = ["Mech_Termite", "Mech_Pikeman"]
+	for i in range(mech_defs.size()):
+		var mdef: String = mech_defs[i]
+		var spec: Dictionary = MECH_SPECS[mdef]
+		var m := {
+			"id": clock.next_id("mech"),
+			"name": str(spec["name"]),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": true,
+			"is_breacher": (mdef == "Mech_Termite"),
+			"mech_def": mdef,
+			"mech_sprite": str(spec["sprite"]),
+			"mech_armor": float(spec["armor"]),
+			"mech_speed": float(spec["speed"]),
+			"x": float(ox + i) + 0.5,
+			"y": float(oy + i) + 0.5,
+			"facing": "west",
+			"traits": [],
+			"equipment": {"primary": {"defName": str(spec["weapon"]), "stuff": "", "quality": "Excellent", "hp": 200.0}, "apparel": []},
+			"appearance": {"role": "성벽 파쇄 메카노이드" if mdef == "Mech_Termite" else "장거리 엄호 포병"},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 8 + i * 10,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(m)
+		health.init_pawn_health(m)
+		var sc_hp := float(spec["hp_scale"])
+		for bp in m["body_parts"]:
+			bp["maxHp"] = float(bp["maxHp"]) * sc_hp
+			bp["hp"] = float(bp["maxHp"])
+		m["skills"]["Shooting"]["level"] = 11
+		m["skills"]["Melee"]["level"] = 10
+		raiders.append(m)
+		spawned.append(m)
+
+	var sapper_names: Array[String] = ["폭파공병 다이너마이트", "돌파공병 퓨즈"]
+	for s_i in range(sapper_names.size()):
+		var sr := {
+			"id": clock.next_id("raid"),
+			"name": sapper_names[s_i],
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": false,
+			"is_breacher": true,
+			"x": float(ox) + 0.5,
+			"y": float(oy - 1 + s_i * 3) + 0.5,
+			"facing": "west",
+			"traits": [{"defName": "Tough", "degree": 0}],
+			"equipment": {
+				"primary": {"defName": "Weapon_GrenadeFrag", "stuff": "", "quality": "Normal", "hp": 120.0},
+				"apparel": [{"defName": "Apparel_FlakVest", "stuff": "", "quality": "Good", "hp": 180.0}],
+			},
+			"appearance": {
+				"gender": "male",
+				"body_type": "hulk" if s_i == 0 else "male",
+				"head_type": "male_heavyjaw_normal",
+				"hair_style": "bravo",
+				"hair_color": "#2b1d18",
+				"skin_color": "#ddb496",
+				"apparel_color": "#c45b28",
+				"apparel_type": "flakjacket",
+				"role": "해적 폭파 공병(Sapper)",
+			},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 14 + s_i * 8,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(sr)
+		health.init_pawn_health(sr)
+		sr["skills"]["Shooting"]["level"] = 9
+		raiders.append(sr)
+		spawned.append(sr)
+
+	env.rebuild_rooms(map)
+	push_effect("explosion", float(ox) + 0.5, float(oy) + 0.5, "#7cecff", "💥 터마이트·폭파공병 돌파 습격!", 1.4, 0.0, 0.0, 2.4)
+	push_letter("threat", "공병 돌파 습격!", "터마이트 파쇄기 & 해적 폭파공병(Breacher) 침입!", "충격포(Thump Cannon)로 성벽을 단숨에 분쇄하는 메카노이드 터마이트와 세열 수류탄 공병 등 %d기가 (%d, %d)에서 방벽을 뚫고 진입합니다! 둠스데이 로켓이나 궤도 폭격으로 저지하세요!" % [spawned.size(), ox, oy])
+	push_audio("termite_call")
+	push_audio("raid_big")
+	return {"ok": true, "count": spawned.size(), "wallX": wall_x, "builtBastion": built_bastion, "message": "터마이트 파쇄기·해적 폭파공병 %d기가 성벽 돌파를 시작했습니다!" % spawned.size()}
+
+
+func _find_breach_wall_target(from_pos: Vector2) -> Vector2i:
+	var best_cell := Vector2i(-1, -1)
+	var best_score := 999999.0
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) != "Wall":
+			continue
+		if bool(b.get("hostile_mech", false)) or bool(b.get("hostile_siege", false)):
+			continue
+		var wc := map.cell_from_idx(int(bi))
+		if wc.x < 10 or wc.y < 5:
+			continue
+		var d := from_pos.distance_to(Vector2(wc) + Vector2(0.5, 0.5))
+		if d > 13.5:
+			continue
+		var priority_bonus := -25.0 if bool(b.get("breach_target", false)) else 0.0
+		if d + priority_bonus < best_score:
+			best_score = d + priority_bonus
+			best_cell = wc
+	return best_cell
+
+
+func _perform_breach_attack(attacker: Dictionary, wall_cell: Vector2i) -> void:
+	var is_termite := (str(attacker.get("mech_def", "")) == "Mech_Termite")
+	attacker["combat_cooldown"] = 48 if is_termite else 65
+	var ax := float(attacker["x"])
+	var ay := float(attacker["y"])
+	var wx := float(wall_cell.x) + 0.5
+	var wy := float(wall_cell.y) + 0.5
+	attacker["facing"] = _facing_from_vec(Vector2(wx - ax, wy - ay))
+	push_effect("shot", ax, ay - 0.1, "#8cf2ff" if is_termite else "#ffbe68", "", 0.38, wx, wy)
+	push_audio("thump_cannon" if is_termite else "grenade_pin")
+	var destroyed := 0
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var nc := Vector2i(wall_cell.x + dx, wall_cell.y + dy)
+			if not map.in_bounds(nc):
+				continue
+			var nci := map.idx(nc)
+			if not map.buildings.has(nci):
+				continue
+			var nb: Dictionary = map.buildings[nci]
+			if str(nb.get("defName", "")) != "Wall":
+				continue
+			var s_dmg := (240.0 if (dx == 0 and dy == 0) else 95.0) if is_termite else (160.0 if (dx == 0 and dy == 0) else 55.0)
+			nb["hp"] = float(nb.get("hp", 200.0)) - s_dmg
+			if float(nb["hp"]) <= 0.0:
+				map.buildings.erase(nci)
+				map.add_filth(nc, "rubble")
+				destroyed += 1
+	if destroyed > 0:
+		env.rebuild_rooms(map)
+	push_effect("explosion", wx, wy, "#7cecff" if is_termite else "#ff9b4a", "성벽 파쇄!" if destroyed > 0 else "충격포 강타!", 0.95, 0.0, 0.0, 1.85)
+	push_audio("thump_impact")
+
+
+func equip_heavy_rockets() -> Dictionary:
+	if not colonists.is_empty() and not bool(colonists[0].get("dead", false)):
+		colonists[0]["equipment"]["primary"] = {"defName": "Gun_DoomsdayRocket", "stuff": "", "quality": "Masterwork", "hp": 150.0}
+	if colonists.size() > 2 and not bool(colonists[2].get("dead", false)):
+		colonists[2]["equipment"]["primary"] = {"defName": "Gun_TripleRocket", "stuff": "", "quality": "Masterwork", "hp": 150.0}
+	map.add_item_at(Vector2i(13, 12), {"id": clock.next_id("itm"), "defName": "OrbitalTargeterBombardment", "count": 2, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(12, 12), {"id": clock.next_id("itm"), "defName": "Gun_DoomsdayRocket", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(12, 13), {"id": clock.next_id("itm"), "defName": "Gun_TripleRocket", "count": 1, "rot_progress": 0.0})
+	push_effect("hit", 13.5, 12.2, "#ffb468", "둠스데이·3연장 로켓 & 궤도폭격기 무장!", 1.3)
+	push_audio("click")
+	return {"ok": true, "message": "둠스데이 로켓 발사기·3연장 로켓 발사기 및 궤도 폭격 조준기를 보급·장착했습니다!"}
+
+
+func fire_heavy_rocket(mode: String = "doomsday", target_cell: Vector2i = Vector2i(26, 10)) -> Dictionary:
+	var shooter: Dictionary = colonists[0] if not colonists.is_empty() else {}
+	var sx := float(shooter.get("x", 18.5))
+	var sy := float(shooter.get("y", 13.5))
+	var tx := clampf(float(target_cell.x) + 0.5, 1.5, float(map.width - 1.5))
+	var ty := clampf(float(target_cell.y) + 0.5, 1.5, float(map.height - 1.5))
+	if not shooter.is_empty():
+		shooter["facing"] = _facing_from_vec(Vector2(tx - sx, ty - sy))
+	if mode == "triple":
+		var offsets: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(-1.1, -0.85), Vector2(1.1, 0.90)]
+		for i in range(offsets.size()):
+			var off: Vector2 = offsets[i]
+			projectiles.append({
+				"id": clock.next_id("rkt"),
+				"kind": "Rocket_Swarm",
+				"is_rocket": true,
+				"start_x": sx,
+				"start_y": sy,
+				"tx": clampf(tx + off.x, 1.5, float(map.width - 1.5)),
+				"ty": clampf(ty + off.y, 1.5, float(map.height - 1.5)),
+				"x": sx,
+				"y": sy,
+				"z": 0.35,
+				"progress": 0.0,
+				"duration": 0.58 + float(i) * 0.08,
+				"radius": 2.9,
+				"damage": 58.0,
+			})
+		push_effect("hit", sx, sy - 0.2, "#ff9e52", "🚀 3연장 로켓 일제 발사!", 0.95)
+		push_audio("rocket_launch")
+		return {"ok": true, "mode": "triple", "rockets": 3, "message": "(%d, %d) 지점으로 3연장 로켓 탄두 3발을 연속 발사했습니다!" % [target_cell.x, target_cell.y]}
+	else:
+		projectiles.append({
+			"id": clock.next_id("rkt"),
+			"kind": "Rocket_Doomsday",
+			"is_rocket": true,
+			"start_x": sx,
+			"start_y": sy,
+			"tx": tx,
+			"ty": ty,
+			"x": sx,
+			"y": sy,
+			"z": 0.4,
+			"progress": 0.0,
+			"duration": 0.65,
+			"radius": 4.8,
+			"damage": 98.0,
+		})
+		push_effect("hit", sx, sy - 0.2, "#ff6b3d", "🚀 둠스데이 대구경 로켓 발사!", 1.1)
+		push_letter("positive", "둠스데이 발사!", "둠스데이 로켓(Doomsday Rocket) 발사!", "(%d, %d) 적 밀집 진형을 향해 반경 4.8칸 초광역 둠스데이 탄두를 발사했습니다!" % [target_cell.x, target_cell.y])
+		push_audio("rocket_launch")
+		return {"ok": true, "mode": "doomsday", "rockets": 1, "message": "(%d, %d) 지점으로 둠스데이 초광역 로켓을 발사했습니다!" % [target_cell.x, target_cell.y]}
+
+
+func fire_orbital_bombardment(target_cell: Vector2i = Vector2i(26, 10)) -> Dictionary:
+	if map.count_item_everywhere("OrbitalTargeterBombardment") > 0:
+		map.consume_items("OrbitalTargeterBombardment", 1)
+	var tx := clampf(float(target_cell.x) + 0.5, 2.0, float(map.width - 2.0))
+	var ty := clampf(float(target_cell.y) + 0.5, 2.0, float(map.height - 2.0))
+	var pattern: Array[Vector2] = [
+		Vector2(0.0, 0.0), Vector2(-1.8, -1.2), Vector2(1.7, -1.0), Vector2(-1.4, 1.5), Vector2(1.6, 1.4),
+	]
+	for i in range(pattern.size()):
+		var pt: Vector2 = pattern[i]
+		var itx := clampf(tx + pt.x, 1.5, float(map.width - 1.5))
+		var ity := clampf(ty + pt.y, 1.5, float(map.height - 1.5))
+		projectiles.append({
+			"id": clock.next_id("orbsh"),
+			"kind": "Bombardment_Shell",
+			"is_orbital_shell": true,
+			"start_x": itx + 1.4,
+			"start_y": maxf(0.5, ity - 9.5),
+			"tx": itx,
+			"ty": ity,
+			"x": itx + 1.4,
+			"y": maxf(0.5, ity - 9.5),
+			"z": 6.5,
+			"progress": 0.0,
+			"duration": 0.52 + float(i) * 0.11,
+			"radius": 3.3,
+			"damage": 76.0,
+		})
+	push_effect("hit", tx, ty - 0.5, "#ff7847", "🎯 궤도 폭격 조준 완료 (5연발 포격!)", 1.35)
+	push_letter("positive", "궤도 집중폭격!", "궤도 폭격 조준기(Orbital Bombardment) 5연발 타격!", "상공 전투 위성에서 (%d, %d) 일대로 대구경 궤도 포탄 5발이 연속 낙하합니다!" % [target_cell.x, target_cell.y])
+	push_audio("orbital_aim")
+	push_audio("mortar")
+	return {"ok": true, "shells": pattern.size(), "message": "(%d, %d) 일대에 궤도 집중폭격 5연발을 호출했습니다!" % [target_cell.x, target_cell.y]}
+
+
+func setup_archotech_relics() -> Dictionary:
+	var vano_c := Vector2i(17, 10)
+	if map.in_bounds(vano_c):
+		map.plants.erase(map.idx(vano_c))
+		map.buildings.erase(map.idx(vano_c))
+		var vp := _spawn_building(vano_c, "VanometricPowerCell", "Plasteel")
+		vp["powered"] = true
+	var eman_c := Vector2i(14, 13)
+	for cy in range(11, 14):
+		var placed_e := false
+		for cx in range(11, 16):
+			var cand := Vector2i(cx, cy)
+			if map.in_bounds(cand) and not map.buildings.has(map.idx(cand)):
+				eman_c = cand
+				placed_e = true
+				break
+		if placed_e:
+			break
+	if map.in_bounds(eman_c):
+		var em := _spawn_building(eman_c, "PsychicEmanator", "Plasteel")
+		em["powered"] = true
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	var buffed := _apply_psychic_emanator_aura()
+	push_effect("mech_serum", float(eman_c.x) + 0.5, float(eman_c.y) + 0.5, "#7cf2ff", "✦ 정신 파동기 평온 오라 (+6) & 배니오메트릭 +1,000W ✦", 1.5, 0.0, 0.0, 2.4)
+	push_letter("positive", "초월공학 유물!", "배니오메트릭 발전기(+1,000W 영구 발전) & 정신 파동기 가동!", "연료나 태양광 없이도 영구히 1,000W 전력을 생산하는 배니오메트릭 발전기(VanometricPowerCell)와 반경 9칸 주민에게 기분 +6 평온 파동을 주는 정신 파동기(PsychicEmanator)가 설치되었습니다!")
+	push_audio("mech_serum")
+	return {"ok": true, "vanometricCell": [vano_c.x, vano_c.y], "emanatorCell": [eman_c.x, eman_c.y], "buffedColonists": buffed, "message": "배니오메트릭 영구 발전기(+1,000W) 및 정신 파동기(기분 +6 오라)를 설치했습니다!"}
+
+
+func _apply_psychic_emanator_aura() -> int:
+	var eman_centers: Array[Vector2] = []
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) == "PsychicEmanator" and bool(b.get("powered", false)):
+			eman_centers.append(Vector2(map.cell_from_idx(int(bi))) + Vector2(0.5, 0.5))
+	if eman_centers.is_empty():
+		return 0
+	var count := 0
+	for p in colonists:
+		if bool(p.get("dead", false)):
+			continue
+		var ppos := Vector2(float(p["x"]), float(p["y"]))
+		var in_aura := false
+		for ec in eman_centers:
+			if ppos.distance_to(ec) <= 15.0:
+				in_aura = true
+				break
+		if in_aura:
+			count += 1
+			var exists := false
+			for th in p.get("thoughts", []):
+				if str(th.get("defName", "")) == "PsychicEmanatorSoothe":
+					th["expiresTick"] = clock.ticks_game + RWorldClock.TICKS_PER_DAY * 2
+					exists = true
+					break
+			if not exists:
+				p["thoughts"].append({"defName": "PsychicEmanatorSoothe", "label": "초월공학 정신 파동기 평온 (+6)", "stage": 0, "moodOffset": 6.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 2})
+				p["needs"]["mood"] = clampf(float(p["needs"].get("mood", 0.72)) + 0.06, 0.0, 1.0)
+	return count
+
+
+func trigger_flashstorm(center: Vector2i = Vector2i(23, 15), strikes: int = 4) -> Dictionary:
+	ecology.cur_weather = "DryThunderstorm"
+	ecology.weather_age_ticks = 0
+	var n := clampi(strikes, 2, 6)
+	var cx0 := clampi(center.x, 19, map.width - 3)
+	var cy0 := clampi(center.y, 4, map.height - 4)
+	var offsets: Array[Vector2i] = [
+		Vector2i(0, 0), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(3, 1), Vector2i(-1, -3), Vector2i(1, 3),
+	]
+	var ignited := 0
+	var hit_actors := 0
+	for i in range(n):
+		var off: Vector2i = offsets[i % offsets.size()]
+		var sc := Vector2i(clampi(cx0 + off.x, 2, map.width - 3), clampi(cy0 + off.y, 2, map.height - 3))
+		var sci := map.idx(sc)
+		var sx := float(sc.x) + 0.5
+		var sy := float(sc.y) + 0.5
+		push_effect("lightning_strike", sx, sy, "#d4b2ff", "⚡ 낙뢰 강타!" if i == 0 else "", 1.45, 0.0, 0.0, 1.9)
+		map.add_filth(sc, "rubble")
+		var has_foam := map.filth_grid.has(sci) and str(map.filth_grid[sci].get("kind", "")) == "firefoam"
+		if not has_foam and map.terrain_grid[sci] not in ["WaterShallow", "Ice", "Bridge"]:
+			if not map.plants.has(sci) and not map.buildings.has(sci):
+				map.plants[sci] = {"defName": "Plant_Berry", "growth": 0.45}
+			if ecology.ignite_cell(map, sc, 0.85):
+				ignited += 1
+		for r in raiders:
+			if not bool(r.get("dead", false)) and Vector2(float(r["x"]), float(r["y"])).distance_to(Vector2(sx, sy)) <= 1.9:
+				_apply_damage_with_mech_armor(r, 42.0, "Flame", 0.45)
+				hit_actors += 1
+	push_letter("threat", "화염 폭풍!", "건조 뇌우 & 화염 폭풍(Flashstorm) 연속 낙뢰!", "(%d, %d) 일대에 비 없는 건조 뇌우와 %d연발 집중 낙뢰가 내리쳐 들불(%d칸)이 번지고 있습니다! 소방 거품기와 진화 인력을 배치하세요!" % [cx0, cy0, n, ignited])
+	push_audio("lightning")
+	push_audio("thunder")
+	return {"ok": true, "strikes": n, "ignited": ignited, "hitActors": hit_actors, "weather": ecology.cur_weather, "message": "(%d, %d) 일대에 화염 폭풍 %d연발 낙뢰가 내리쳐 화재 %d곳이 발생했습니다!" % [cx0, cy0, n, ignited]}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -2733,6 +3101,7 @@ func step_ticks(count: int) -> void:
 			ecology.step_rotting_rare(map)
 			ecology.step_weather_rare(map, clock)
 			_step_social_interactions_rare()
+			_apply_psychic_emanator_aura()
 			_step_toxic_fallout_rare()
 			_step_extreme_temp_rare()
 			for ba in animals:
@@ -2785,21 +3154,31 @@ func _step_projectiles_tick() -> void:
 		pr["progress"] = prog
 		pr["x"] = lerpf(float(pr["start_x"]), float(pr["tx"]), clampf(prog, 0.0, 1.0))
 		pr["y"] = lerpf(float(pr["start_y"]), float(pr["ty"]), clampf(prog, 0.0, 1.0))
-		pr["z"] = 4.0 * clampf(prog, 0.0, 1.0) * (1.0 - clampf(prog, 0.0, 1.0)) * 4.5
+		var is_rkt := bool(pr.get("is_rocket", false))
+		var is_orb_sh := bool(pr.get("is_orbital_shell", false))
+		if is_rkt:
+			pr["z"] = 0.35 + sin(clampf(prog, 0.0, 1.0) * PI) * 0.55
+		elif is_orb_sh:
+			pr["z"] = lerpf(6.5, 0.0, clampf(prog, 0.0, 1.0))
+		else:
+			pr["z"] = 4.0 * clampf(prog, 0.0, 1.0) * (1.0 - clampf(prog, 0.0, 1.0)) * 4.5
 		if prog >= 1.0:
 			var impact := Vector2(float(pr["tx"]), float(pr["ty"]))
 			var blocked_by_dome := false
-			for bi_s in map.buildings.keys():
-				var bs: Dictionary = map.buildings[bi_s]
-				if str(bs.get("defName", "")) == "ShieldGeneratorMortar":
-					var d_center := Vector2(map.cell_from_idx(int(bi_s))) + Vector2(0.5, 0.5)
-					if impact.distance_to(d_center) <= float(bs.get("shield_radius", 4.6)):
-						blocked_by_dome = true
-						push_effect("explosion", impact.x, impact.y, "#7ce8ff", "방어막 요격!", 0.95, 0.0, 0.0, 1.6)
-						push_audio("shield_absorb")
-						break
+			if not is_rkt:
+				for bi_s in map.buildings.keys():
+					var bs: Dictionary = map.buildings[bi_s]
+					if str(bs.get("defName", "")) == "ShieldGeneratorMortar":
+						var d_center := Vector2(map.cell_from_idx(int(bi_s))) + Vector2(0.5, 0.5)
+						if impact.distance_to(d_center) <= float(bs.get("shield_radius", 4.6)):
+							blocked_by_dome = true
+							push_effect("explosion", impact.x, impact.y, "#7ce8ff", "방어막 요격!", 0.95, 0.0, 0.0, 1.6)
+							push_audio("shield_absorb")
+							break
 			if not blocked_by_dome:
 				detonate_explosion(impact, float(pr.get("radius", 3.4)), float(pr.get("damage", 56.0)))
+				if is_rkt:
+					push_audio("rocket_explode")
 				if psychic_ship_cell.size() >= 2 and impact.distance_to(Vector2(float(psychic_ship_cell[0]) + 0.5, float(psychic_ship_cell[1]) + 0.5)) <= 3.6:
 					destroy_crashed_ship_part()
 			projectiles.remove_at(i)
@@ -3149,6 +3528,15 @@ func _step_combat_tick() -> void:
 			continue
 		r["combat_cooldown"] = maxi(0, int(r.get("combat_cooldown", 0)) - 1)
 		var rpos := Vector2(float(r["x"]), float(r["y"]))
+		if bool(r.get("is_breacher", false)) and not bool(r.get("berserk_hostile", false)):
+			var breach_w := _find_breach_wall_target(rpos)
+			if breach_w.x >= 0:
+				var wd := rpos.distance_to(Vector2(breach_w) + Vector2(0.5, 0.5))
+				if wd <= 11.5:
+					r["job"] = null
+					if int(r["combat_cooldown"]) <= 0:
+						_perform_breach_attack(r, breach_w)
+					continue
 		var target: Dictionary = {}
 		if bool(r.get("berserk_hostile", false)):
 			for other_r in raiders:

@@ -52,6 +52,14 @@ const SFX_CLIPS := {
 	"mech_serum": "res://assets/r_world/audio/misc/artifacts/mechserumapplying_01c.ogg",
 	"warg_roar": "res://assets/r_world/audio/pawn/animal/warg/warg_angry/warg_angry_1a.ogg",
 	"bear_roar": "res://assets/r_world/audio/pawn/animal/bear/angry/bear_angry_1a.ogg",
+	"thump_cannon": "res://assets/r_world/audio/weapon/thumpcannon_fire/thumpcannon_launch_01a.ogg",
+	"thump_impact": "res://assets/r_world/audio/impact/thumpcannon/thumpcannon_impact_01a.ogg",
+	"termite_call": "res://assets/r_world/audio/pawn/mechanoid/termite/calls/pawn_mech_termite_call_02a.ogg",
+	"rocket_launch": "res://assets/r_world/audio/weapon/rocketswarmlauncher/cast/rocketswarmlauncher_cast_a01.ogg",
+	"rocket_explode": "res://assets/r_world/audio/weapon/rocketswarmlauncher/explosion/rocketswarmlauncher_explosion_a01.ogg",
+	"lightning": "res://assets/r_world/audio/ambience/thunder/lightning/lightning_1a.ogg",
+	"thunder": "res://assets/r_world/audio/ambience/thunder/onmap/thunder_onmap_1a.ogg",
+	"grenade_pin": "res://assets/r_world/audio/weapon/grenadepin.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

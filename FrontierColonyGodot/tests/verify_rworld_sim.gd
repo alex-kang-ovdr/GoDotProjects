@@ -502,6 +502,56 @@ func _run() -> void:
 	sim.effects.clear()
 	_check(bool(mh_res.get("ok", false)) and mh_wargs >= 2 and mh_bears >= 1, "식인 맹수 무리(워그 %d·회색불곰 %d) ManhunterPack 스폰 확인" % [mh_wargs, mh_bears])
 
+	# 12m. Phase 12 checks: Termite & Sapper Breacher Raid, Doomsday/Triple Rocket & Orbital Bombardment, Vanometric Power Cell (+1000W) & Psychic Emanator (+6), Flashstorm Lightning Strikes
+	sim.set_space_condition("Eclipse")
+	var gen_before_vano := 0.0
+	for pnet in sim.env.power_nets:
+		gen_before_vano += float(pnet["generation_w"])
+	var ar_rel := sim.setup_archotech_relics()
+	var gen_after_vano := 0.0
+	for pnet in sim.env.power_nets:
+		gen_after_vano += float(pnet["generation_w"])
+	sim.set_space_condition("")
+	var has_eman_thought := false
+	for th_e in sim.colonists[0].get("thoughts", []):
+		if str(th_e.get("defName", "")) == "PsychicEmanatorSoothe":
+			has_eman_thought = true
+			break
+	_check(bool(ar_rel.get("ok", false)) and is_equal_approx(gen_after_vano - gen_before_vano, 1000.0) and has_eman_thought, "배니오메트릭 영구 발전기(+1,000W 일식 발전 %.0fW -> %.0fW) 및 정신 파동기(+6 기분 오라) 확인" % [gen_before_vano, gen_after_vano])
+
+	var br_res := sim.spawn_breacher_raid(Vector2i(26, 9))
+	var bastion_x := int(br_res.get("wallX", 22))
+	var walls_before := 0
+	for wy_b in range(8, 12):
+		if sim.map.buildings.has(sim.map.idx(Vector2i(bastion_x, wy_b))) and str(sim.map.buildings[sim.map.idx(Vector2i(bastion_x, wy_b))].get("defName", "")) == "Wall":
+			walls_before += 1
+	sim.step_ticks(30) # Termite Thump Cannon & Sapper Grenades blast open the bastion wall!
+	var walls_after := 0
+	for wy_a in range(8, 12):
+		if sim.map.buildings.has(sim.map.idx(Vector2i(bastion_x, wy_a))) and str(sim.map.buildings[sim.map.idx(Vector2i(bastion_x, wy_a))].get("defName", "")) == "Wall":
+			walls_after += 1
+	_check(bool(br_res.get("ok", false)) and walls_before >= 3 and walls_after < walls_before, "터마이트 파쇄기(ThumpCannon)·폭파공병 성벽 돌파 확인 (방벽 %d칸 -> %d칸)" % [walls_before, walls_after])
+
+	sim.equip_heavy_rockets()
+	var rk_doom := sim.fire_heavy_rocket("doomsday", Vector2i(26, 9))
+	var rk_trip := sim.fire_heavy_rocket("triple", Vector2i(26, 10))
+	var ob_bomb := sim.fire_orbital_bombardment(Vector2i(26, 9))
+	var proj_spawned := sim.projectiles.size()
+	sim.step_ticks(80) # All 9 warheads/shells detonate on the breacher squad!
+	var dead_or_downed_breachers := 0
+	for r_b in sim.raiders:
+		if bool(r_b.get("dead", false)) or bool(r_b.get("downed", false)):
+			dead_or_downed_breachers += 1
+	_check(bool(rk_doom.get("ok", false)) and bool(rk_trip.get("ok", false)) and bool(ob_bomb.get("ok", false)) and proj_spawned >= 9 and sim.projectiles.is_empty() and dead_or_downed_breachers >= 2, "둠스데이 로켓·3연장 로켓·궤도 집중폭격(총 %d발) 발사 및 적군 제압(%d기) 확인" % [proj_spawned, dead_or_downed_breachers])
+	sim.raiders.clear()
+	sim.map.fire_grid.clear()
+
+	var fs_res := sim.trigger_flashstorm(Vector2i(24, 15), 4)
+	var had_storm_fires := sim.map.fire_grid.size() >= 2 and sim.ecology.cur_weather == "DryThunderstorm"
+	sim.map.fire_grid.clear()
+	sim.effects.clear()
+	_check(bool(fs_res.get("ok", false)) and had_storm_fires, "건조 뇌우(DryThunderstorm) & 화염 폭풍(Flashstorm) 연속 낙뢰 점화 확인")
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

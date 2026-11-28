@@ -65,6 +65,8 @@ const BUILDING_KEY_TO_DEF := {
 	"chemfuel_generator": "ChemfuelPoweredGenerator",
 	"wood_generator": "WoodFiredGenerator",
 	"watermill": "WatermillGenerator",
+	"vanometric_cell": "VanometricPowerCell",
+	"psychic_emanator": "PsychicEmanator",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -89,6 +91,8 @@ const DEF_TO_BUILDING_KEY := {
 	"ChemfuelPoweredGenerator": "chemfuel_generator",
 	"WoodFiredGenerator": "wood_generator",
 	"WatermillGenerator": "watermill",
+	"VanometricPowerCell": "vanometric_cell",
+	"PsychicEmanator": "psychic_emanator",
 	"ShieldGeneratorMortar": "mech_shield_mortar",
 	"ShieldGeneratorBullets": "mech_shield_bullet",
 	"Turret_AutoMiniTurret": "mech_turret",
@@ -622,6 +626,36 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(mhres.get("ok", false)):
 				_add_log("alert", "식인 맹수 무리 습격!", str(mhres.get("message", "")))
 			return mhres
+		"breacherRaid":
+			var brkres := sim.spawn_breacher_raid(Vector2i(int(p.get("x", 26)), int(p.get("y", 9))))
+			if bool(brkres.get("ok", false)):
+				_add_log("alert", "터마이트·공병 성벽 돌파!", str(brkres.get("message", "")))
+			return brkres
+		"equipRockets":
+			var eqrk := sim.equip_heavy_rockets()
+			if bool(eqrk.get("ok", false)):
+				_add_log("info", "로켓 발사기·궤도폭격기 무장", str(eqrk.get("message", "")))
+			return eqrk
+		"heavyRocket":
+			var rktres := sim.fire_heavy_rocket(str(p.get("mode", "doomsday")), Vector2i(int(p.get("x", 26)), int(p.get("y", 10))))
+			if bool(rktres.get("ok", false)):
+				_add_log("info", "대구경 로켓 발사!", str(rktres.get("message", "")))
+			return rktres
+		"orbitalBombardment":
+			var obmres := sim.fire_orbital_bombardment(Vector2i(int(p.get("x", 26)), int(p.get("y", 10))))
+			if bool(obmres.get("ok", false)):
+				_add_log("info", "궤도 폭격 5연발 타격!", str(obmres.get("message", "")))
+			return obmres
+		"archotechRelics":
+			var ar_res := sim.setup_archotech_relics()
+			if bool(ar_res.get("ok", false)):
+				_add_log("info", "배니오메트릭·정신 파동기", str(ar_res.get("message", "")))
+			return ar_res
+		"flashstorm":
+			var fs_res := sim.trigger_flashstorm(Vector2i(int(p.get("x", 23)), int(p.get("y", 15))), int(p.get("strikes", 4)))
+			if bool(fs_res.get("ok", false)):
+				_add_log("alert", "화염 폭풍 연속 낙뢰!", str(fs_res.get("message", "")))
+			return fs_res
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1342,7 +1376,7 @@ func _build_snapshot() -> Dictionary:
 	var biome_ko := str(RWorldSimulation.BIOME_SPECS.get(sim.map.biome_def_name, {}).get("label", sim.map.biome_def_name))
 	var wealth := sim.story.compute_colony_wealth(sim.map, sim.colonists)
 	var threat_pts := sim.story.default_threat_points(sim.map, sim.colonists)
-	var weather_key := "snow" if "Snow" in sim.ecology.cur_weather else ("rain" if "Rain" in sim.ecology.cur_weather else ("heat" if "Heat" in sim.ecology.cur_weather else "clear"))
+	var weather_key := "storm" if "Thunder" in sim.ecology.cur_weather else ("snow" if "Snow" in sim.ecology.cur_weather else ("rain" if "Rain" in sim.ecology.cur_weather else ("heat" if "Heat" in sim.ecology.cur_weather else "clear")))
 	var ship_progress_bar := sim.ship_charge_progress if sim.ship_reactor_state != "none" else (float(sim.production.unlocked_research.size()) / float(RESEARCH_IDS.size()))
 	var rooms_out: Array = []
 	var best_room_imp := 0.0
@@ -1396,6 +1430,8 @@ func _build_snapshot() -> Dictionary:
 		"resurrectorCount": sim.map.count_item_everywhere("MechSerumResurrector"),
 		"healerSerumCount": sim.map.count_item_everywhere("MechSerumHealer"),
 		"luciferiumCount": sim.map.count_item_everywhere("Luciferium"),
+		"bombardmentCount": sim.map.count_item_everywhere("OrbitalTargeterBombardment"),
+		"doomsdayCount": sim.map.count_item_everywhere("Gun_DoomsdayRocket"),
 		"researchSpeedFactor": sim.get_research_speed_factor(),
 		"seed": sim.clock.rng_state,
 		"width": sim.map.width,
@@ -1564,6 +1600,7 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		"color": str(app.get("apparel_color", fallback_color)),
 		"appearance": app,
 		"isMechanoid": bool(p.get("is_mechanoid", false)),
+		"isBreacher": bool(p.get("is_breacher", false)),
 		"mechSprite": str(p.get("mech_sprite", "")),
 		"mechDef": str(p.get("mech_def", "")),
 		"isInsectoid": bool(p.get("is_insectoid", false)),

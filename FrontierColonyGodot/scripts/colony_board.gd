@@ -13,8 +13,8 @@ const INK := Color("#293126")
 const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
-const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine", "watermill", "chemfuel_generator", "wood_generator"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery"]
+const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine", "watermill", "vanometric_cell", "chemfuel_generator", "wood_generator"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery", "psychic_emanator"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -99,6 +99,8 @@ const BUILDING_TEX_MAP := {
 	"ChemfuelPoweredGenerator": "things/building/power/chemfuelpoweredgenerator.png",
 	"WoodFiredGenerator": "things/building/power/woodfiredgenerator.png",
 	"WatermillGenerator": "things/building/power/watermillgenerator/watermillgeneratorbody_east.png",
+	"VanometricPowerCell": "things/building/special/vanometricpowercell_north.png",
+	"PsychicEmanator": "things/building/special/psychicemanator.png",
 	"ShieldGeneratorMortar": "things/building/mech/shieldgeneratormortar.png",
 	"ShieldGeneratorBullets": "things/building/mech/shieldgeneratorbullet.png",
 	"Turret_AutoMiniTurret": "things/building/mech/turretmechmini_base.png",
@@ -149,6 +151,10 @@ const ITEM_TEX_MAP := {
 	"MechSerumResurrector": "things/item/special/mechserumresurrector.png",
 	"MechSerumHealer": "things/item/special/mechserumhealer.png",
 	"Luciferium": "things/item/drug/luciferium/luciferium_b.png",
+	"Gun_DoomsdayRocket": "things/item/equipment/weaponranged/doomsdaylauncher.png",
+	"Gun_TripleRocket": "things/item/equipment/weaponranged/rocketlauncher.png",
+	"Gun_ThumpCannon": "things/item/equipment/weaponranged/thumpcannon.png",
+	"Weapon_GrenadeFrag": "things/item/equipment/weaponranged/grenades.png",
 }
 const ANIMAL_SCALE := {
 	"Thrumbo": 1.78,
@@ -164,7 +170,7 @@ const ANIMAL_SCALE := {
 }
 const WALL_LINK_DEFS := ["Wall", "Door", "Autodoor", "Cooler", "Vent", "Granite", "MineableSteel", "MineableComponentsIndustrial"]
 const ROCK_LINK_DEFS := ["Granite", "MineableSteel", "MineableComponentsIndustrial", "Wall"]
-const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery", "GeothermalGenerator", "WindTurbine", "WatermillGenerator", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]
+const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery", "GeothermalGenerator", "WindTurbine", "WatermillGenerator", "VanometricPowerCell", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]
 
 var overlay: String = "":
 	set(value):
@@ -564,6 +570,8 @@ func _draw() -> void:
 		_draw_rworld_rain()
 	elif _is_rworld() and _state.get("weather") == "snow":
 		_draw_rworld_snow()
+	elif _is_rworld() and _state.get("weather") == "storm":
+		_draw_rworld_storm()
 	if _is_rworld():
 		_draw_rworld_space_condition()
 	if _is_rworld() and bool(_state.get("victory", false)):
@@ -866,6 +874,17 @@ func _draw_rworld_snow() -> void:
 		draw_circle(Vector2(sx, sy), r, Color(0.95, 0.98, 1.0, 0.72), true, -1.0, true)
 
 
+func _draw_rworld_storm() -> void:
+	var flash := maxf(0.0, sin(_clock * 7.5) * sin(_clock * 3.1))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.18, 0.12, 0.30, 0.14 + flash * 0.10))
+	if str(_state.get("gameCondition", "")).is_empty():
+		var font := ThemeDB.fallback_font
+		var banner := Rect2(Vector2(14.0, 12.0), Vector2(442.0, 34.0))
+		draw_rect(banner, Color(0.14, 0.09, 0.24, 0.92))
+		draw_rect(banner, Color("#c796ff"), false, 1.5)
+		draw_string(font, banner.position + Vector2(14.0, 22.0), "⚡ 건조 뇌우 & 화염 폭풍(Flashstorm) · 연속 낙뢰 및 들불 주의!", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#efe0ff"))
+
+
 func _draw_rworld_deep_ores(region: Rect2i) -> void:
 	var ores: Array = _state.get("deepOres", [])
 	if ores.is_empty():
@@ -1024,8 +1043,10 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 					col = Color("#5ceeff")
 				elif bool(b.get("hostileSiege", false)):
 					col = Color("#ff5e52")
-				elif bdn == "GeothermalGenerator" or bdn == "WindTurbine" or bdn == "WatermillGenerator":
+				elif bdn == "GeothermalGenerator" or bdn == "WindTurbine" or bdn == "WatermillGenerator" or bdn == "VanometricPowerCell":
 					col = Color("#6ef5b8")
+				elif bdn == "PsychicEmanator":
+					col = Color("#7cf2ff")
 				elif bdn == "DeepDrill" or bdn == "GroundPenetratingScanner":
 					col = Color("#4be8ff")
 				elif bdn == "Turret_Autocannon" or bdn == "Turret_Sniper":
@@ -1885,6 +1906,33 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 		_draw_building_hp(pos, building)
 		return
 
+	# 2k. Phase 12: Archotech Relics — Vanometric Power Cell (1:2 glowing cylinder) & Psychic Emanator (soothing aura waves)
+	if def_name == "VanometricPowerCell" or def_name == "PsychicEmanator":
+		if def_name == "VanometricPowerCell":
+			var vp_tex := _load_rw_tex("things/building/special/vanometricpowercell_east.png" if (rot % 2 == 1) else "things/building/special/vanometricpowercell_north.png")
+			var vpulse := 0.90 + sin(_clock * 4.2 + pos.x) * 0.10
+			draw_circle(pos + Vector2(0.50, 0.42), 0.92 * vpulse, Color(0.84, 1.0, 0.62, 0.24), true, -1.0, true)
+			draw_rect(Rect2(pos + Vector2(0.06, -0.36), Vector2(0.88, 1.68)), Color(0.05, 0.08, 0.07, 0.40))
+			if vp_tex != null:
+				var vp_rect := Rect2(pos + Vector2(-0.42, 0.02), Vector2(1.84, 0.96)) if (rot % 2 == 1) else Rect2(pos + Vector2(0.02, -0.44), Vector2(0.96, 1.84))
+				draw_texture_rect(vp_tex, vp_rect, false)
+			draw_circle(pos + Vector2(0.84, 0.86), 0.085, Color("#b8ff72"), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "PsychicEmanator":
+			var pe_tex := _sprite_for_def(def_name, stuff, rot)
+			var active_pe := bool(building.get("powered", false)) and str(_state.get("gameCondition", "")) != "SolarFlare"
+			if active_pe:
+				draw_circle(pos + Vector2(0.50, 0.50), 2.4, Color(0.38, 0.88, 1.0, 0.11), true, -1.0, true)
+				for ri in range(3):
+					var rp := fposmod(_clock * 0.45 + float(ri) / 3.0, 1.0)
+					draw_arc(pos + Vector2(0.50, 0.50), 0.45 + rp * 2.6, 0.0, TAU, 36, Color(0.52, 0.94, 1.0, (1.0 - rp) * 0.55), 0.045, true)
+			draw_circle(pos + Vector2(0.50, 0.58), 0.44, Color(0.05, 0.09, 0.11, 0.38), true, -1.0, true)
+			if pe_tex != null:
+				draw_texture_rect(pe_tex, Rect2(pos + Vector2(-0.08, -0.10), Vector2(1.16, 1.16)), false)
+			_draw_building_hp(pos, building)
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -2054,8 +2102,10 @@ func _draw_rworld_mechanoid(actor: Dictionary, pos: Vector2) -> void:
 	var tex := _load_rw_tex("things/pawn/mechanoid/%s_%s.png" % [sprite_name, dir_suf])
 	if tex == null:
 		tex = _load_rw_tex("things/pawn/mechanoid/%s_south.png" % sprite_name)
-	var sz := 1.65 if "centipede" in sprite_name else (1.22 if "scyther" in sprite_name else 1.12)
+	var sz := 1.65 if "centipede" in sprite_name else (1.46 if "termite" in sprite_name else (1.24 if "pikeman" in sprite_name else (1.22 if "scyther" in sprite_name else 1.12)))
 	draw_circle(pos + Vector2(0.02, 0.20), 0.36 * sz, Color(0.06, 0.09, 0.12, 0.46), true, -1.0, true)
+	if bool(actor.get("isBreacher", false)) and not dead:
+		draw_arc(pos + Vector2(0.0, 0.06), 0.52 * sz, 0.0, TAU, 24, Color(0.48, 0.95, 1.0, 0.72), 0.045, true)
 	var fade := 0.45 if dead else 1.0
 	_draw_tex_flipped(tex, Rect2(pos - Vector2(sz * 0.5, sz * 0.55), Vector2(sz, sz)), flip_x, Color(fade, fade, fade, 1.0))
 	if dead:
@@ -2095,6 +2145,39 @@ func _draw_rworld_projectile(proj: Dictionary) -> void:
 	var x := float(proj.get("x", 0.0))
 	var y := float(proj.get("y", 0.0))
 	var z := float(proj.get("z", 0.0))
+	var kind := str(proj.get("kind", "Shell_HighExplosive"))
+	var is_rkt := bool(proj.get("is_rocket", false))
+	var is_orb_sh := bool(proj.get("is_orbital_shell", false))
+	var blast_r := float(proj.get("radius", 2.8))
+	if is_rkt:
+		var dir_v := (Vector2(tx, ty) - Vector2(sx, sy)).normalized()
+		var draw_pos_r := Vector2(x, y - z * 0.28)
+		draw_arc(Vector2(tx, ty), blast_r * 0.32, 0.0, TAU, 28, Color(1.0, 0.38, 0.22, 0.78), 0.055, true)
+		# Blazing rocket exhaust smoke & flame trail
+		for ti in range(4):
+			var back := draw_pos_r - dir_v * (0.32 + float(ti) * 0.34)
+			draw_circle(back, 0.18 + float(ti) * 0.06, Color(0.92, 0.88, 0.82, 0.48 - float(ti) * 0.09), true, -1.0, true)
+		draw_line(draw_pos_r - dir_v * 0.85, draw_pos_r, Color(1.0, 0.62, 0.18, 0.90), 0.22, true)
+		draw_line(draw_pos_r - dir_v * 0.48, draw_pos_r, Color(1.0, 0.96, 0.76, 0.96), 0.11, true)
+		var rtex := _load_rw_tex("things/projectile/rocket_big.png" if kind == "Rocket_Doomsday" else "things/projectile/rocket_swarm.png")
+		if rtex != null:
+			var ang_r := dir_v.angle() + PI * 0.5
+			var world_scale := _scale()
+			var origin := size * 0.5 - _center * world_scale
+			var px_r := origin + draw_pos_r * world_scale
+			var rsz := 1.08 if kind == "Rocket_Doomsday" else 0.82
+			draw_set_transform(px_r, ang_r, Vector2.ONE * world_scale)
+			draw_texture_rect(rtex, Rect2(Vector2(-rsz * 0.5, -rsz * 0.5), Vector2(rsz, rsz)), false)
+			draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+		return
+	if is_orb_sh:
+		draw_arc(Vector2(tx, ty), 0.95, 0.0, TAU, 28, Color(1.0, 0.35, 0.24, 0.82), 0.06, true)
+		_cross(Vector2(tx, ty), 0.45, Color(1.0, 0.55, 0.32, 0.85))
+		var sky_p := Vector2(x, y - z * 0.55)
+		draw_line(sky_p + Vector2(0.45, -2.6), sky_p, Color(1.0, 0.58, 0.22, 0.85), 0.22, true)
+		draw_line(sky_p + Vector2(0.24, -1.4), sky_p, Color(1.0, 0.95, 0.78, 0.96), 0.11, true)
+		draw_circle(sky_p, 0.24, Color(1.0, 0.88, 0.55, 0.95), true, -1.0, true)
+		return
 	# Faint parabolic target arc + ground target reticle
 	draw_dashed_line(Vector2(sx, sy), Vector2(tx, ty), Color(0.95, 0.72, 0.35, 0.32), 0.035, 0.25, true, true)
 	draw_arc(Vector2(tx, ty), 0.55, 0.0, TAU, 24, Color(0.98, 0.52, 0.32, 0.65), 0.045, true)
@@ -2611,6 +2694,31 @@ func _draw_effect(effect: Dictionary) -> void:
 				var sp := pos + Vector2(cos(sa), sin(sa)) * (cur_rm * 0.72) + Vector2(0.0, -progress * 0.45)
 				draw_circle(sp, 0.09, Color(1.0, 0.98, 0.88, 0.92 * fade_m), true, -1.0, true)
 			_draw_world_text(pos + Vector2(0.0, -0.85 - progress * 0.45), str(effect.get("text", "✦ 메카 혈청 발동! ✦")), color.lightened(0.25), 25)
+		"lightning_strike":
+			var fade_l := clampf(1.0 - progress * 0.65, 0.15, 1.0)
+			# Sky-splitting jagged forked lightning bolt (rendered additively-clean without opaque black box!)
+			var pts: Array[Vector2] = [pos + Vector2(sin(pos.x * 3.1) * 1.1, -15.5)]
+			for seg in range(1, 8):
+				var t_s := float(seg) / 8.0
+				var jx := sin(float(seg) * 2.7 + pos.x * 5.3 + pos.y * 2.1) * 0.52 * (1.0 - t_s * 0.4)
+				pts.append(pos + Vector2(jx, -15.5 * (1.0 - t_s)))
+			pts.append(pos)
+			for i_seg in range(pts.size() - 1):
+				draw_line(pts[i_seg], pts[i_seg + 1], Color(0.68, 0.42, 1.0, 0.46 * fade_l), 0.42, true)
+				draw_line(pts[i_seg], pts[i_seg + 1], Color(0.72, 0.88, 1.0, 0.82 * fade_l), 0.19, true)
+				draw_line(pts[i_seg], pts[i_seg + 1], Color(1.0, 0.99, 1.0, 0.98 * fade_l), 0.075, true)
+			# Secondary lightning fork branches
+			var f1 := pts[4] + Vector2(-1.25, 2.2)
+			var f2 := pts[5] + Vector2(1.15, 1.9)
+			draw_line(pts[4], f1, Color(0.82, 0.72, 1.0, 0.75 * fade_l), 0.12, true)
+			draw_line(pts[5], f2, Color(0.82, 0.72, 1.0, 0.75 * fade_l), 0.11, true)
+			var cur_rl := lerpf(0.5, float(effect.get("radius", 1.9)), progress)
+			draw_circle(pos, cur_rl * 0.85, Color(0.82, 0.65, 1.0, 0.42 * fade_l), true, -1.0, true)
+			draw_circle(pos, 0.45 * fade_l, Color(1.0, 0.98, 1.0, 0.92 * fade_l), true, -1.0, true)
+			draw_arc(pos, cur_rl, 0.0, TAU, 32, Color(0.86, 0.76, 1.0, 0.90 * fade_l), 0.11, true)
+			var ltxt := str(effect.get("text", ""))
+			if not ltxt.is_empty():
+				_draw_world_text(pos + Vector2(0.0, -0.95 - progress * 0.4), ltxt, Color("#f2e4ff"), 25)
 		_:
 			draw_arc(pos - Vector2.UP * 0.025, 0.14 + progress * 0.42, 0.0, TAU, 20, color, 0.045, true)
 			var message := str(effect.get("text", ""))
