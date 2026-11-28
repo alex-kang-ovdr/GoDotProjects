@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 6 native mode.
-## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..08 PNGs intact):
-##   09_geothermal_and_hydroponics_greenhouse.png — Geothermal 3,600W Plant + PowerNet Overlay + SunLamp & Hydroponics 280% Greenhouse!
-##   10_insectoid_hive_infestation_battle.png     — Bioluminescent Insectoid Hives + GlowPods + Jelly + Power-Armored Squad vs Megaspider/Spelopede/Megascarab!
-##   11_marriage_ceremony_and_social_relations.png— Colony Wedding on MarriageSpot + Heart/Proposal Speech Bubbles + Spouse +96 & +40 Mood Inspector!
-##   12_polar_winter_night_greenhouse_oasis.png   — Midnight (-23°C) IceSheet Snowstorm powered by Geothermal + Glowing Indoor Greenhouse Oasis!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 7 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..12 PNGs intact):
+##   13_orbital_comms_and_skyfaller_droppods.png — Comms Console + Orbital Beacon + 3 Descending Skyfaller DropPods + Ascending Transport Pod!
+##   14_crashed_psychic_ship_and_mortar_strike.png— Crashed Psychic Ship Part (-15 Psychic Drone waves) + Mechanoid Guards + Charge Rifle & Mortar Strike!
+##   15_brewery_ambrosia_toast_and_memorial_stele.png — Brewery + Fermenting Barrels + Wild Ambrosia + Sarcophagus/Grand Stele + Beer Party (+18)!
+##   16_world_map_transport_pods_and_caravans.png — Planet World Map with Cyan Flying Transport Pods + Overland Caravan + Allied Diplomacy!
 
 var game: Control
 var last_action := ""
@@ -43,125 +43,126 @@ func _run() -> void:
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 
 	# ------------------------------------------------------------------
-	# Shot 9: Geothermal Generator (3,600W) + PowerNet Overlay + SunLamp Hydroponics Greenhouse!
+	# Shot 13: Comms Console + Orbital Beacon + 3 Skyfaller DropPods Descending + Transport Pod Ascending!
 	# ------------------------------------------------------------------
-	game._command("harnessGeothermal", {})
+	game._command("setupOrbitalHub", {})
 	await _wait("command")
-	game._command("buildGreenhouse", {"x": 21, "y": 17})
+	game._command("hailOrbital", {})
+	await _wait("command")
+	game._command("launchPod", {"destNodeId": "ice_beacon", "destName": "극지 빙상 구조선 신호지"})
 	await _wait("command")
 	sim = game.runtime.sim
-	sim.colonists[0]["x"] = 20.5
-	sim.colonists[0]["y"] = 9.2
+	sim.colonists[0]["x"] = 16.5
+	sim.colonists[0]["y"] = 15.8
 	sim.colonists[0]["facing"] = "north"
-	sim.colonists[1]["x"] = 23.5
-	sim.colonists[1]["y"] = 19.5
+	sim.colonists[1]["x"] = 18.2
+	sim.colonists[1]["y"] = 8.5
 	sim.colonists[1]["facing"] = "east"
-	sim.colonists[2]["x"] = 15.2
-	sim.colonists[2]["y"] = 13.5
-	sim.colonists[2]["facing"] = "east"
-	game.runtime.request("tick", {"seconds": 0.1})
+	# Tick 0.36s so 3 orbital drop pods are mid-descent (z ~ 4..6) AND transport pod is soaring skyward (z ~ 4.5)!
+	game.runtime.request("tick", {"seconds": 0.36})
 	await _wait("tick")
-	game.board.overlay = "power"
-	game.board._center = Vector2(20.6, 14.2)
-	game.board._zoom = 0.90
-	game.tabs.current_tab = 4 # 설비 (발전 5300W = 지열 3600W + 태양광 1700W!)
+	game.board._center = Vector2(16.8, 12.2)
+	game.board._zoom = 0.96
+	game.tabs.current_tab = 8 # 교역 · 궤도 무역선 · 수송 포드 탭
 	game._refresh_panel(true)
-	await _capture("09_geothermal_and_hydroponics_greenhouse.png")
+	await _capture("13_orbital_comms_and_skyfaller_droppods.png")
+
+	# Let remaining drop pods touch down cleanly
+	game.runtime.request("tick", {"seconds": 0.85})
+	await _wait("tick")
 
 	# ------------------------------------------------------------------
-	# Shot 10: Subterranean Insectoid Hive Infestation + Power-Armored Squad vs Megaspider/Spelopede/Megascarab!
+	# Shot 14: Crashed Psychic Ship Part (-15 Drone Waves) + Mechanoid Guards + Charge Rifle & Mortar Strike!
 	# ------------------------------------------------------------------
-	game.board.overlay = ""
 	var p0_id := str(sim.colonists[0]["id"])
 	var p2_id := str(sim.colonists[2]["id"])
 	game._command("equipSpacer", {"id": p0_id, "quality": "Legendary"})
 	await _wait("command")
 	game._command("equipSpacer", {"id": p2_id, "quality": "Masterwork"})
 	await _wait("command")
-	game._command("infestation", {"x": 26, "y": 10})
+	game._command("psychicShip", {"x": 27, "y": 11})
 	await _wait("command")
 	sim = game.runtime.sim
 	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 22.4
+	sim.colonists[0]["x"] = 22.6
 	sim.colonists[0]["y"] = 10.6
 	sim.colonists[0]["facing"] = "east"
 	sim.colonists[0]["combat_cooldown"] = 1
 	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 22.6
-	sim.colonists[2]["y"] = 12.6
+	sim.colonists[2]["x"] = 22.8
+	sim.colonists[2]["y"] = 12.8
 	sim.colonists[2]["facing"] = "east"
 	sim.colonists[2]["combat_cooldown"] = 2
 	for i in range(sim.raiders.size()):
-		sim.raiders[i]["x"] = 25.4 + float(i % 2) * 1.6
-		sim.raiders[i]["y"] = 10.4 + float(i) * 1.15
+		sim.raiders[i]["x"] = 25.6 + float(i) * 2.2
+		sim.raiders[i]["y"] = 12.4
 		sim.raiders[i]["facing"] = "west"
-		sim.raiders[i]["combat_cooldown"] = 8
-	game.runtime.request("tick", {"seconds": 0.12})
+		sim.raiders[i]["combat_cooldown"] = 4
+	game._command("fireMortar", {"x": 27, "y": 11})
+	await _wait("command")
+	game.runtime.request("tick", {"seconds": 0.48})
 	await _wait("tick")
-	game.board._center = Vector2(24.5, 11.8)
-	game.board._zoom = 1.04
-	game.tabs.current_tab = 9 # 기록 탭 (곤충 군락 출현 로그)
+	game.board._center = Vector2(23.2, 11.4)
+	game.board._zoom = 1.02
+	game.tabs.current_tab = 4 # 설비 · 정신파 함선 제어 탭
 	game._refresh_panel(true)
-	await _capture("10_insectoid_hive_infestation_battle.png")
+	await _capture("14_crashed_psychic_ship_and_mortar_strike.png")
 
-	# ------------------------------------------------------------------
-	# Shot 11: Colony Marriage Ceremony + Heart/Proposal Speech Bubbles + Social Relations Inspector!
-	# ------------------------------------------------------------------
+	# Destroy ship & clear battle before brewery party
+	game._command("destroyPsychicShip", {})
+	await _wait("command")
 	sim.raiders.clear()
+	sim.projectiles.clear()
 	sim.effects.clear()
 	for c in sim.colonists:
 		c["drafted"] = false
-	game._command("luxuryRoom", {})
-	await _wait("command")
-	game._command("marriage", {})
-	await _wait("command")
-	game._select_resident(p0_id, false)
-	game.runtime.request("tick", {"seconds": 0.1})
-	await _wait("tick")
-	game.board._center = Vector2(14.5, 12.5)
-	game.board._zoom = 1.15
-	game.tabs.current_tab = 1 # 주민 인스펙터 (결혼함 +40 & 사회 관계 배우자 +96!)
-	game._refresh_panel(true)
-	await _capture("11_marriage_ceremony_and_social_relations.png")
 
 	# ------------------------------------------------------------------
-	# Shot 12: Polar IceSheet Midnight (-23°C) Snowstorm + Geothermal & SunLamp Hydroponics Oasis!
+	# Shot 15: Craft Brewery + Fermenting Barrels + Wild Ambrosia + Sarcophagus/Grand Stele + Beer Toast (+18)!
 	# ------------------------------------------------------------------
-	game._command("switchBiome", {"biome": "IceSheet", "seed": 914159})
-	await _wait("command")
 	game._command("luxuryRoom", {})
 	await _wait("command")
-	game._command("harnessGeothermal", {})
+	game._command("setupBreweryTomb", {})
 	await _wait("command")
-	game._command("buildGreenhouse", {"x": 21, "y": 15})
-	await _wait("command")
-	game._command("weather", {"kind": "SnowHard"})
-	await _wait("command")
-	game._command("setHour", {"hour": 23})
+	game._command("beerToast", {})
 	await _wait("command")
 	sim = game.runtime.sim
-	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
-	sim.env.step_temperature_rare(sim.map, sim.clock)
-	sim.map.update_glow_grid(sim.clock.cur_sky_glow())
-	sim.colonists[0]["x"] = 23.5
-	sim.colonists[0]["y"] = 17.5
-	sim.colonists[0]["facing"] = "east"
-	sim.colonists[0]["social_mote"] = {"icon": "heart", "expires": sim.clock.ticks_game + 600}
-	sim.colonists[1]["x"] = 13.5
-	sim.colonists[1]["y"] = 12.5
-	sim.colonists[1]["facing"] = "east"
-	sim.colonists[2]["x"] = 19.6
-	sim.colonists[2]["y"] = 9.0
+	sim.colonists[0]["x"] = 10.2
+	sim.colonists[0]["y"] = 14.2
+	sim.colonists[0]["facing"] = "west"
+	sim.colonists[1]["x"] = 9.4
+	sim.colonists[1]["y"] = 15.6
+	sim.colonists[1]["facing"] = "north"
+	sim.colonists[2]["x"] = 8.5
+	sim.colonists[2]["y"] = 9.4
 	sim.colonists[2]["facing"] = "north"
-	game.runtime.request("tick", {"seconds": 0.12})
+	game.runtime.request("tick", {"seconds": 0.1})
 	await _wait("tick")
-	game.board._center = Vector2(18.8, 13.6)
-	game.board._zoom = 0.88
-	game.tabs.current_tab = 4 # 설비 탭 (심야 지열 3600W 상시 발전!)
+	game.board._center = Vector2(10.8, 11.8)
+	game.board._zoom = 1.08
+	game.tabs.current_tab = 7 # 제작 · 양조장 · 건배 탭
 	game._refresh_panel(true)
-	await _capture("12_polar_winter_night_greenhouse_oasis.png")
+	await _capture("15_brewery_ambrosia_toast_and_memorial_stele.png")
 
-	print("Captured 4 Phase 6 R_world GPU evidence screenshots to: %s" % out_dir)
+	# ------------------------------------------------------------------
+	# Shot 16: Planet World Map with Flying Transport Pods + Overland Caravan + Allied Faction!
+	# ------------------------------------------------------------------
+	sim.story.caravans.clear()
+	game._command("launchPod", {"destNodeId": "ice_beacon", "destName": "극지 빙상 구조선 신호지"})
+	await _wait("command")
+	if not sim.story.caravans.is_empty():
+		sim.story.caravans[-1]["progress"] = 0.44
+	game._command("caravan", {"destName": "사막 오아시스 기지", "destNodeId": "desert_outpost", "distance": 3.2, "initialProgress": 0.54})
+	await _wait("command")
+	game._command("giftFaction", {"faction": "OutlanderCivil", "silver": 100})
+	await _wait("command")
+	game._toggle_world_map()
+	game.tabs.current_tab = 8 # 교역 · 외교 동맹 · 수송 포드 탭
+	game._refresh_panel(true)
+	await _capture("16_world_map_transport_pods_and_caravans.png")
+	game._toggle_world_map()
+
+	print("Captured 4 Phase 7 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 

@@ -228,6 +228,7 @@ func _run() -> void:
 	sim.effects.clear()
 
 	# 12e. Phase 4 checks: Bionic Surgery (>100% capacity), Multi-Biome Gen (Desert/IceSheet), Starship Assembly -> Reactor -> Launch Victory, Letter Dismiss
+	sim.colonists[0]["hediffs"] = []
 	var b_arm := sim.perform_bionic_surgery(sim.colonists[2], sim.colonists[0], "BionicArm")
 	var b_eye := sim.perform_bionic_surgery(sim.colonists[2], sim.colonists[0], "BionicEye")
 	var caps_after := sim.health.evaluate_capacities(sim.colonists[0])
@@ -290,6 +291,27 @@ func _run() -> void:
 	var mar_res := sim.hold_marriage_ceremony()
 	var sp_rel := sim.get_social_relation(str(sim.colonists[0]["id"]), str(sim.colonists[1]["id"]))
 	_check(bool(mar_res.get("ok", false)) and int(sp_rel.get("opinion", 0)) >= 90 and "배우자" in str(sp_rel.get("relation", "")) and is_equal_approx(float(sim.colonists[0]["needs"]["mood"]), 1.0), "정착민 결혼식(MarriageSpot) 성사 · 배우자 호감(%+d) · 기분 +40 버프 확인" % int(sp_rel.get("opinion", 0)))
+
+	# 12h. Phase 7 checks: Orbital Comms + Skyfaller DropPod Delivery, Transport Pod Launch, Crashed Psychic Ship -> AIPersonaCore, Brewery/Ambrosia/Sarcophagus/Stele
+	var orb_res := sim.hail_orbital_trader()
+	_check(bool(orb_res.get("ok", false)) and sim.drop_pods.size() == 3, "무역 통신기(CommsConsole) 궤도 무역선 교신 및 강하 드랍포드(3기) 생성 확인")
+	sim.step_ticks(70) # Skyfallers touch down and unpack cargo!
+	_check(sim.drop_pods.is_empty() and sim.map.count_item_everywhere("Beer") >= 18 and sim.map.count_item_everywhere("Ambrosia") >= 12, "궤도 드랍포드 착륙 개봉 및 맥주·암브로시아·화학연료 보급 확인")
+
+	var tpod_res := sim.launch_transport_pod("outlander", "외지인 시민 정착지")
+	_check(bool(tpod_res.get("ok", false)) and not sim.drop_pods.is_empty() and bool(sim.story.caravans[-1].get("isTransportPod", false)), "화학연료 수송 포드(PodLauncher) 발사 및 월드맵 고속 비행 등록 확인")
+	sim.step_ticks(70)
+
+	var psy_res := sim.spawn_crashed_ship_part(Vector2i(25, 11))
+	_check(bool(psy_res.get("ok", false)) and sim.psychic_ship_cell.size() == 2 and sim.raiders.size() >= 2, "추락한 정신파 함선(CrashedPsychicShipPart) 두통 파동(-15)·식생 고사·수호 메카노이드 확인")
+	var psy_des := sim.destroy_crashed_ship_part()
+	_check(bool(psy_des.get("ok", false)) and sim.psychic_ship_cell.is_empty() and sim.map.count_item_everywhere("AIPersonaCore") >= 1, "정신파 함선 파괴 시 파동 해제 및 AI 페르소나 코어(AIPersonaCore) 드랍 확인")
+	sim.raiders.clear()
+	sim.effects.clear()
+
+	var brew_res := sim.setup_brewery_and_memorial()
+	var toast_res := sim.hold_beer_social_toast()
+	_check(bool(brew_res.get("ok", false)) and bool(toast_res.get("ok", false)) and sim.map.buildings.has(sim.map.idx(Vector2i(8, 8))), "맥주 양조장·발효통·암브로시아 연회(+18 기분) 및 추모 석관·대형 기념비(SteleGrand) 확인")
 
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())

@@ -30,6 +30,12 @@ const SFX_CLIPS := {
 	"insect_angry": "res://assets/r_world/audio/pawn/animal/biginsect/biginsect_angry/beetle_angry_1a.ogg",
 	"geothermal": "res://assets/r_world/audio/electricity/geothermalplant/start/geothermalplantstart_1a.ogg",
 	"geyser": "res://assets/r_world/audio/misc/steam_geyser/steamgeyser_venting.ogg",
+	"comms_open": "res://assets/r_world/audio/ui/commswindow_open.ogg",
+	"pod_fall": "res://assets/r_world/audio/misc/droppodfall/default/pod_landing_a01.ogg",
+	"pod_open": "res://assets/r_world/audio/misc/droppodopen/default/pod_open_a01.ogg",
+	"pod_launch": "res://assets/r_world/audio/misc/droppodleaving.ogg",
+	"psychic_pulse": "res://assets/r_world/audio/exotic/crashed_ship_part/psychic_pulse/psychicpulse__2a.ogg",
+	"drink_beer": "res://assets/r_world/audio/pawn/human/drinking/ingest_beer/start/ingest_beer_start_1a.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

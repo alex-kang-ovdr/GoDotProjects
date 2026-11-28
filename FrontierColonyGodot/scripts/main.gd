@@ -196,6 +196,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("수경재배·태양등 온실 완공 (R_world)", 26)
 	menu_popup.add_item("지하 곤충 군락 침입! (R_world)", 27)
 	menu_popup.add_item("정착민 결혼식 개최 ♥ (R_world)", 28)
+	menu_popup.add_item("궤도 무역선 호출 & 드랍포드 보급 (R_world)", 29)
+	menu_popup.add_item("화학연료 수송 포드 발사! (R_world)", 30)
+	menu_popup.add_item("추락한 정신파 함선 이벤트! (R_world)", 31)
+	menu_popup.add_item("맥주 양조장·기념비 & 건배 연회 (R_world)", 32)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -1046,6 +1050,9 @@ func _systems() -> void:
 		_button(r6_row, "지열 발전 (+3600W)", _command.bind("harnessGeothermal", {}))
 		_button(r6_row, "수경재배 온실", _command.bind("buildGreenhouse", {}))
 		_button(panel_body, "지하 곤충 군락 침입 테스트!", _command.bind("infestation", {}))
+		var r7_row := _row(panel_body)
+		_button(r7_row, "정신파 함선 추락!", _command.bind("psychicShip", {}))
+		_button(r7_row, "함선 격파 (+AI코어)", _command.bind("destroyPsychicShip", {}))
 	for id in ["solar", "battery", "conduit", "heater", "cooler", "turret", "mortar", "trap", "beacon"]:
 		var def: Dictionary = catalog.get("buildings", {}).get(id, {})
 		if not def.is_empty():
@@ -1168,6 +1175,11 @@ func _industry(pawn: Dictionary) -> void:
 	if engine_mode == "rworld":
 		var sp_id := str(pawn.get("id", "")) if not pawn.is_empty() else ""
 		_button(panel_body, "전설 해병대 강화복·전자기소총 무장", _command.bind("equipSpacer", {"id": sp_id, "quality": "Legendary"}))
+		_live(panel_body, func() -> String:
+			return "수제 맥주 %d병 · 암브로시아 %d개 · 화학연료 %d" % [int(state.get("beerCount", 0)), int(state.get("ambrosiaCount", 0)), int(state.get("chemfuelCount", 0))], ACCENT, 13)
+		var brew_row := _row(panel_body)
+		_button(brew_row, "양조장·기념비 완공", _command.bind("setupBreweryTomb", {}))
+		_button(brew_row, "맥주·암브로시아 건배!", _command.bind("beerToast", {}))
 	for id in catalog.get("recipes", {}):
 		var recipe: Dictionary = catalog.recipes[id]
 		var bill: Dictionary = state.industry.bills[id]
@@ -1244,6 +1256,15 @@ func _trade() -> void:
 			if not bool(f.get("permanentEnemy", false)):
 				var gbtn := _button(frow, "선물", _command.bind("giftFaction", {"faction": fid, "silver": 100}))
 				gbtn.tooltip_text = "은화 100으로 우호도 +20"
+		_line()
+		_text(panel_body, "궤도 무역선 · 수송 포드 (Orbital & Pods)", 17, ACCENT)
+		_live(panel_body, func() -> String:
+			var orb: Dictionary = state.get("orbitalShip", {})
+			var orb_str := str(orb.get("name", "교신 대기 중")) if not orb.is_empty() else "궤도 통신 대기 중"
+			return "%s\n보유 화학연료: %d (발사당 50 소모)" % [orb_str, int(state.get("chemfuelCount", 0))], GREEN, 13)
+		var orb_row := _row(panel_body)
+		_button(orb_row, "궤도 무역선 호출", _command.bind("hailOrbital", {}))
+		_button(orb_row, "수송 포드 발사!", _command.bind("launchPod", {"destNodeId": "outlander", "destName": "외지인 시민 정착지"}))
 		_line()
 		_text(panel_body, "월드 상단 파견 (Caravan)", 17, ACCENT)
 		_button(panel_body, "외지인 정착지로 상단 파견", _command.bind("caravan", {"destName": "외지인 시민 정착지", "distance": 2.5}))
@@ -1409,6 +1430,27 @@ func _menu_action(id: int) -> void:
 		28:
 			if engine_mode == "rworld":
 				_command("marriage", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		29:
+			if engine_mode == "rworld":
+				_command("hailOrbital", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		30:
+			if engine_mode == "rworld":
+				_command("launchPod", {"destNodeId": "outlander", "destName": "외지인 시민 정착지"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		31:
+			if engine_mode == "rworld":
+				_command("psychicShip", {"x": 26, "y": 9})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		32:
+			if engine_mode == "rworld":
+				_command("setupBreweryTomb", {})
+				_command("beerToast", {})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

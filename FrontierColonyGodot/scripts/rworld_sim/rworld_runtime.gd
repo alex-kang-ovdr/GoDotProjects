@@ -45,6 +45,12 @@ const BUILDING_KEY_TO_DEF := {
 	"sunlamp": "SunLamp",
 	"geothermal": "GeothermalGenerator",
 	"marriage_spot": "MarriageSpot",
+	"comms_console": "CommsConsole",
+	"pod_launcher": "PodLauncher",
+	"brewery": "Brewery",
+	"fermenting_barrel": "FermentingBarrel",
+	"sarcophagus": "Sarcophagus",
+	"stele_grand": "SteleGrand",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -87,6 +93,13 @@ const DEF_TO_BUILDING_KEY := {
 	"Hive": "hive",
 	"GlowPod": "glowpod",
 	"MarriageSpot": "marriage_spot",
+	"CommsConsole": "comms_console",
+	"PodLauncher": "pod_launcher",
+	"Brewery": "brewery",
+	"FermentingBarrel": "fermenting_barrel",
+	"Sarcophagus": "sarcophagus",
+	"SteleGrand": "stele_grand",
+	"CrashedPsychicShipPart": "psychic_ship",
 	"AncientCryptosleepCasket": "ancient_casket",
 	"Granite": "rock",
 	"MineableSteel": "ore",
@@ -410,6 +423,41 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(mres.get("ok", false)):
 				_add_log("info", "결혼식 성사!", str(mres.get("message", "")))
 			return mres
+		"setupOrbitalHub":
+			var hres := sim.setup_orbital_and_pod_hub()
+			if bool(hres.get("ok", false)):
+				_add_log("info", "통신·수송포드 기지", str(hres.get("message", "")))
+			return hres
+		"hailOrbital":
+			var ores := sim.hail_orbital_trader()
+			if bool(ores.get("ok", false)):
+				_add_log("info", "궤도 무역선 보급", str(ores.get("message", "")))
+			return ores
+		"launchPod":
+			var pres := sim.launch_transport_pod(str(p.get("destNodeId", "outlander")), str(p.get("destName", "외지인 시민 정착지")))
+			if bool(pres.get("ok", false)):
+				_add_log("info", "수송 포드 발사!", str(pres.get("message", "")))
+			return pres
+		"psychicShip":
+			var sres := sim.spawn_crashed_ship_part(Vector2i(int(p.get("x", 26)), int(p.get("y", 9))))
+			if bool(sres.get("ok", false)):
+				_add_log("alert", "정신파 함선 추락!", str(sres.get("message", "")))
+			return sres
+		"destroyPsychicShip":
+			var dres := sim.destroy_crashed_ship_part()
+			if bool(dres.get("ok", false)):
+				_add_log("info", "정신파 함선 격파!", str(dres.get("message", "")))
+			return dres
+		"setupBreweryTomb":
+			var bres2 := sim.setup_brewery_and_memorial()
+			if bool(bres2.get("ok", false)):
+				_add_log("info", "양조장·기념비 완공", str(bres2.get("message", "")))
+			return bres2
+		"beerToast":
+			var tres := sim.hold_beer_social_toast()
+			if bool(tres.get("ok", false)):
+				_add_log("info", "수제 맥주 연회!", str(tres.get("message", "")))
+			return tres
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -854,6 +902,9 @@ func _build_snapshot() -> Dictionary:
 					"stuff": str(b.get("stuff", "")),
 					"quality": str(b.get("quality", "Normal")),
 					"opened": bool(b.get("opened", false)),
+					"full": bool(b.get("full", false)),
+					"hasPod": bool(b.get("has_pod", false)),
+					"fermentProgress": float(b.get("ferment_progress", 0.0)),
 					"rotation": int(b.get("rotation", 0)),
 					"aimAngle": float(b.get("aim_angle", 0.0)),
 					"armed": bool(b.get("armed", true)),
@@ -1092,6 +1143,7 @@ func _build_snapshot() -> Dictionary:
 			"destNodeId": str(cv.get("destNodeId", "outlander")),
 			"progress": float(cv.get("progress", 0.0)),
 			"arrived": bool(cv.get("arrived", false)),
+			"isTransportPod": bool(cv.get("isTransportPod", false)),
 			"pawns": cv.get("pawns", []).size(),
 		})
 
@@ -1161,6 +1213,12 @@ func _build_snapshot() -> Dictionary:
 		"filth": filth_out,
 		"items": items_out,
 		"projectiles": projectiles_out,
+		"dropPods": sim.drop_pods.duplicate(true),
+		"orbitalShip": sim.orbital_ship.duplicate(true),
+		"psychicShipCell": sim.psychic_ship_cell.duplicate(true),
+		"beerCount": sim.map.count_item_everywhere("Beer"),
+		"ambrosiaCount": sim.map.count_item_everywhere("Ambrosia"),
+		"chemfuelCount": sim.map.count_item_everywhere("Chemfuel"),
 		"letters": letters_out,
 		"shellCount": sim.map.count_item_everywhere("Shell_HighExplosive"),
 		"bionics": bionics_out,

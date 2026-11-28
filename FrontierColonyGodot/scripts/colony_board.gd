@@ -14,7 +14,7 @@ const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
 const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -78,6 +78,13 @@ const BUILDING_TEX_MAP := {
 	"Hive": "things/building/natural/hive/hivea.png",
 	"GlowPod": "things/building/natural/glowpod.png",
 	"MarriageSpot": "things/building/misc/marriagespot.png",
+	"CommsConsole": "things/building/misc/commsconsole_south.png",
+	"PodLauncher": "things/building/misc/podlauncher_east.png",
+	"Brewery": "things/building/production/tablebrewery_south.png",
+	"FermentingBarrel": "things/building/production/fermentingbarrel_north.png",
+	"Sarcophagus": "things/building/misc/sarcophagusfull_north.png",
+	"SteleGrand": "things/building/furniture/grandstele.png",
+	"CrashedPsychicShipPart": "things/building/exotic/crashedshippart.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -105,6 +112,10 @@ const ITEM_TEX_MAP := {
 	"Gold": "things/item/resource/gold/gold_b.png",
 	"Plasteel": "things/item/resource/plasteel/plasteel_b.png",
 	"InsectJelly": "things/item/resource/animalproductraw/insectjelly/insectjelly_b.png",
+	"Chemfuel": "things/item/resource/chemfuel.png",
+	"Beer": "things/item/drug/beer/beer_b.png",
+	"Ambrosia": "things/item/drug/ambrosia/ambrosia_b.png",
+	"AIPersonaCore": "things/item/special/aipersonacore.png",
 }
 const ANIMAL_SCALE := {
 	"Muffalo": 1.30,
@@ -491,10 +502,12 @@ func _draw() -> void:
 		else:
 			_draw_pawn(actor, location, kind == "raider")
 
-	# Pass 5b: Arcing Mortar Shells in flight
+	# Pass 5b: Arcing Mortar Shells & Skyfaller Drop Pods / Transport Pods in flight
 	if _is_rworld():
 		for proj in _state.get("projectiles", []):
 			_draw_rworld_projectile(proj)
+		for dpod in _state.get("dropPods", []):
+			_draw_rworld_drop_pod(dpod)
 
 	# Pass 6: Combat, Explosion & Starship Launch Effects + Night Glow Pools + Room/Ancient Badges
 	if _is_rworld():
@@ -741,23 +754,27 @@ func _draw_rworld_world_map() -> void:
 		draw_rect(pill, tint, false, 1.1)
 		draw_string(font, pill.position + Vector2(6.0, 13.0), label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#f4eee0"))
 
-	# Draw live traveling caravans along routes using extracted world/worldobjects/caravan.png!
+	# Draw live traveling caravans & transport pods along routes!
 	var caravan_tex := _load_rw_tex("world/worldobjects/caravan.png")
+	var pod_world_tex := _load_rw_tex("world/worldobjects/travelingtransportpods.png")
 	for cv in _state.get("caravans", []):
 		var dest_id := str(cv.get("destNodeId", "outlander"))
 		var dp: Vector2 = node_pos_by_id.get(dest_id, center + Vector2(radius * 0.35, -radius * 0.1))
 		var prog := clampf(float(cv.get("progress", 0.35)), 0.08, 0.95)
 		var cp := col_p.lerp(dp, prog)
-		draw_line(col_p, cp, Color("#ffe27a"), 2.8, true)
-		draw_circle(cp, 15.0, Color("#f4d678"), true, -1.0, true)
-		draw_arc(cp, 15.5, 0.0, TAU, 24, Color("#241b08"), 2.0, true)
-		if caravan_tex != null:
-			draw_texture_rect(caravan_tex, Rect2(cp - Vector2(12.0, 12.0), Vector2(24.0, 24.0)), false, Color("#1f1606"))
-		var ctxt := "상단 이동 %d%%" % int(round(prog * 100.0))
+		var is_pod := bool(cv.get("isTransportPod", false))
+		var line_col := Color("#6ef0ff") if is_pod else Color("#ffe27a")
+		draw_line(col_p, cp, line_col, 2.8, true)
+		draw_circle(cp, 15.0, Color("#7ae8ff") if is_pod else Color("#f4d678"), true, -1.0, true)
+		draw_arc(cp, 15.5, 0.0, TAU, 24, Color("#0a222c") if is_pod else Color("#241b08"), 2.0, true)
+		var icon_to_use := pod_world_tex if (is_pod and pod_world_tex != null) else caravan_tex
+		if icon_to_use != null:
+			draw_texture_rect(icon_to_use, Rect2(cp - Vector2(12.0, 12.0), Vector2(24.0, 24.0)), false, Color("#0d2229") if is_pod else Color("#1f1606"))
+		var ctxt := ("%s %d%%" % ["수송포드 비행" if is_pod else "상단 이동", int(round(prog * 100.0))])
 		var ctw := font.get_string_size(ctxt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12).x
-		draw_rect(Rect2(cp + Vector2(-ctw * 0.5 - 5.0, -34.0), Vector2(ctw + 10.0, 18.0)), Color(0.20, 0.16, 0.05, 0.94))
-		draw_rect(Rect2(cp + Vector2(-ctw * 0.5 - 5.0, -34.0), Vector2(ctw + 10.0, 18.0)), Color("#f4d678"), false, 1.0)
-		draw_string(font, cp + Vector2(-ctw * 0.5, -21.0), ctxt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#fff2b2"))
+		draw_rect(Rect2(cp + Vector2(-ctw * 0.5 - 5.0, -34.0), Vector2(ctw + 10.0, 18.0)), Color(0.06, 0.18, 0.24, 0.94) if is_pod else Color(0.20, 0.16, 0.05, 0.94))
+		draw_rect(Rect2(cp + Vector2(-ctw * 0.5 - 5.0, -34.0), Vector2(ctw + 10.0, 18.0)), line_col, false, 1.0)
+		draw_string(font, cp + Vector2(-ctw * 0.5, -21.0), ctxt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#d4fbff") if is_pod else Color("#fff2b2"))
 
 	# Top title bar & bottom legend card
 	var header_txt := "변방 행성 월드맵  ·  현재 바이옴: %s  ·  거점 클릭 시 상단 파견 또는 바이옴 정착 전환" % str(_state.get("biomeLabel", "온대림"))
@@ -866,6 +883,8 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 					col = Color("#8cf24b")
 				elif bdn == "HydroponicsBasin":
 					col = Color("#64d46e")
+				elif bdn == "CrashedPsychicShipPart":
+					col = Color("#e85cff")
 				elif bdn == "AncientCryptosleepCasket":
 					col = Color("#cf8eff")
 				elif bdn == "Wall" or bdn == "Granite":
@@ -1116,6 +1135,14 @@ func _draw_rworld_plant(cell: Vector2i, plant_def: String, growth: float) -> voi
 		if tex != null:
 			var sz := lerpf(0.55, 0.94, g)
 			draw_texture_rect(tex, Rect2(pos + Vector2(0.5 - sz * 0.5, 0.52 - sz * 0.52), Vector2(sz, sz)), false)
+			return
+		_draw_berry(pos)
+	elif plant_def == "Plant_Ambrosia":
+		var atex := _load_rw_tex("things/plant/ambrosia/ambrosia.png")
+		draw_circle(pos + Vector2(0.50, 0.64), 0.34 * g, Color(1.0, 0.82, 0.32, 0.22), true, -1.0, true)
+		if atex != null:
+			var sz := lerpf(0.60, 1.02, g)
+			draw_texture_rect(atex, Rect2(pos + Vector2(0.5 - sz * 0.5, 0.52 - sz * 0.54), Vector2(sz, sz)), false)
 			return
 		_draw_berry(pos)
 	else:
@@ -1382,6 +1409,67 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 				draw_texture_rect(ms_tex, Rect2(pos + Vector2(-0.08, -0.08), Vector2(1.16, 1.16)), false, Color("#ffe6a8"))
 			return
 
+	# 2f. Phase 7: Comms Console, Pod Launcher, Crashed Psychic Ship Part, Brewery, Fermenting Barrel, Sarcophagus & Grand Stele
+	if def_name in ["CommsConsole", "PodLauncher", "CrashedPsychicShipPart", "Brewery", "FermentingBarrel", "Sarcophagus", "SteleGrand"]:
+		if def_name == "CommsConsole":
+			var cm_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(-0.14, 0.08), Vector2(1.28, 0.90)), Color(0.06, 0.09, 0.10, 0.34))
+			if cm_tex != null:
+				draw_texture_rect(cm_tex, Rect2(pos + Vector2(-0.20, -0.18), Vector2(1.40, 1.28)), false)
+			var c_led := Color("#6ef0ff") if bool(building.get("powered", false)) else Color("#945048")
+			draw_circle(pos + Vector2(0.84, 0.22), 0.08, c_led, true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "PodLauncher":
+			var pl_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(-0.18, 0.06), Vector2(1.42, 0.90)), Color(0.06, 0.08, 0.09, 0.36))
+			if pl_tex != null:
+				draw_texture_rect(pl_tex, Rect2(pos + Vector2(-0.22, -0.10), Vector2(1.48, 1.18)), false)
+			if bool(building.get("hasPod", false)):
+				var pod_t := _load_rw_tex("things/special/droppod.png")
+				if pod_t != null:
+					draw_texture_rect(pod_t, Rect2(pos + Vector2(0.18, -0.18), Vector2(0.92, 0.92)), false)
+			_bar(pos + Vector2(0.08, 0.88), 0.84, clampf(float(building.get("fuel", 0.0)) / 150.0, 0.0, 1.0), Color("#f5b858"))
+			return
+		elif def_name == "CrashedPsychicShipPart":
+			var cs_tex := _sprite_for_def(def_name, stuff, rot)
+			for ring_i in range(3):
+				var rp := fposmod(_clock * 0.48 + float(ring_i) * 0.33, 1.0)
+				draw_arc(pos + Vector2(0.50, 0.50), 0.7 + rp * 3.1, 0.0, TAU, 36, Color(0.86, 0.38, 1.0, (1.0 - rp) * 0.52), 0.065, true)
+			draw_circle(pos + Vector2(0.50, 0.58), 1.15, Color(0.24, 0.08, 0.30, 0.42), true, -1.0, true)
+			if cs_tex != null:
+				draw_texture_rect(cs_tex, Rect2(pos + Vector2(-0.68, -0.36), Vector2(2.36, 1.62)), false)
+			_draw_name_pill(pos + Vector2(0.50, -0.58), "☢ 정신파 함선 파동 (-15)", Color(0.28, 0.08, 0.34, 0.92), Color("#f3b8ff"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "Brewery":
+			var br_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(-0.08, 0.12), Vector2(1.16, 0.84)), Color(0.08, 0.07, 0.05, 0.32))
+			if br_tex != null:
+				draw_texture_rect(br_tex, Rect2(pos + Vector2(-0.14, -0.06), Vector2(1.28, 1.12)), false, Color("#dfc298"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "FermentingBarrel":
+			var fb_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_circle(pos + Vector2(0.50, 0.62), 0.38, Color(0.08, 0.07, 0.05, 0.34), true, -1.0, true)
+			if fb_tex != null:
+				draw_texture_rect(fb_tex, Rect2(pos + Vector2(0.02, -0.06), Vector2(0.96, 1.06)), false)
+			_bar(pos + Vector2(0.14, 0.88), 0.72, float(building.get("fermentProgress", 0.75)), Color("#f2c45a"))
+			return
+		elif def_name == "Sarcophagus":
+			var full := bool(building.get("full", true))
+			var sa_tex := _load_rw_tex("things/building/misc/sarcophagusfull_north.png" if full else "things/building/misc/sarcophagus_north.png")
+			draw_rect(Rect2(pos + Vector2(0.02, -0.32), Vector2(0.96, 1.68)), Color(0.06, 0.07, 0.08, 0.38))
+			if sa_tex != null:
+				draw_texture_rect(sa_tex, Rect2(pos + Vector2(-0.02, -0.38), Vector2(1.04, 1.76)), false, Color("#cdc8be"))
+			return
+		elif def_name == "SteleGrand":
+			var st_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_circle(pos + Vector2(0.50, 0.56), 0.75, Color(1.0, 0.86, 0.42, 0.18), true, -1.0, true)
+			if st_tex != null:
+				draw_texture_rect(st_tex, Rect2(pos + Vector2(-0.28, -0.48), Vector2(1.56, 1.66)), false, Color("#f7dc88") if stuff == "Gold" else Color("#ded8cc"))
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -1592,6 +1680,31 @@ func _draw_rworld_projectile(proj: Dictionary) -> void:
 		draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
 	else:
 		draw_circle(draw_pos, 0.16, Color("#ffaa44"))
+
+
+func _draw_rworld_drop_pod(dpod: Dictionary) -> void:
+	var x := float(dpod.get("x", 0.0))
+	var y := float(dpod.get("y", 0.0))
+	var z := maxf(float(dpod.get("z", 0.0)), 0.0)
+	var asc := bool(dpod.get("ascending", false))
+	var is_mech := bool(dpod.get("mechanoid", false))
+	var ground := Vector2(x, y)
+	var sh_tex := _load_rw_tex("things/skyfaller/skyfallershadowdroppod.png")
+	var sh_sz := clampf(1.35 - z * 0.08, 0.45, 1.35)
+	if sh_tex != null:
+		draw_texture_rect(sh_tex, Rect2(ground - Vector2(sh_sz * 0.5, sh_sz * 0.35), Vector2(sh_sz, sh_sz * 0.7)), false, Color(0.0, 0.0, 0.0, 0.42))
+	else:
+		draw_circle(ground, sh_sz * 0.35, Color(0.05, 0.06, 0.05, 0.38), true, -1.0, true)
+	draw_arc(ground, 0.48, 0.0, TAU, 24, Color(0.55, 0.92, 1.0, 0.55) if not asc else Color(1.0, 0.78, 0.38, 0.55), 0.04, true)
+	var sky_pos := ground + (Vector2(0.0, -z * 0.72) if asc else Vector2(z * 0.22, -z * 0.68))
+	# Thruster flame plume & smoke trail
+	_poly(sky_pos + Vector2(0.0, 0.42), [Vector2(-0.22, 0.0), Vector2(0.22, 0.0), Vector2(0.0, 1.15)], Color(1.0, 0.62, 0.20, 0.82))
+	_poly(sky_pos + Vector2(0.0, 0.42), [Vector2(-0.11, 0.0), Vector2(0.11, 0.0), Vector2(0.0, 0.72)], Color(0.82, 0.97, 1.0, 0.92))
+	var ptex := _load_rw_tex("things/special/droppodmechanoid.png" if is_mech else "things/special/droppod.png")
+	if ptex != null:
+		draw_texture_rect(ptex, Rect2(sky_pos - Vector2(0.62, 0.62), Vector2(1.24, 1.24)), false)
+	else:
+		draw_circle(sky_pos, 0.38, Color("#dce6ec"))
 
 
 func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:

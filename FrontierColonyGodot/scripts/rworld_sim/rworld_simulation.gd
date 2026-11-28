@@ -2,8 +2,8 @@ class_name RWorldSimulation
 extends RefCounted
 
 ## Unified Defs-driven Godot 4 simulation core reproducing R_world (RimWorld Core / Verse) logic.
-## Phase 6: Hydroponics & SunLamp Indoor Greenhouse + Steam Geyser & Geothermal Generator (3600W)
-## + Insectoid Hive Infestation (Megaspider/Spelopede/Megascarab/GlowPod/Jelly) + Social Opinion & Marriage.
+## Phase 7: Orbital Comms & Skyfaller Drop Pods + Transport Pod Launcher + Crashed Psychic Ship Part
+## + Beer Brewing / Fermenting Barrels / Ambrosia + Sarcophagus & Grand Stele Memorial Sanctuary.
 
 const WEAPON_STATS := {
 	"Gun_BoltActionRifle": {"range": 17.0, "damage": 18.0, "ap": 0.27, "cooldown": 95, "damageDef": "Bullet", "melee": false, "tracer": "#f8e29b"},
@@ -70,6 +70,9 @@ var ship_charge_progress: float = 0.0
 var ancient_danger_state: String = "none" # "none", "sealed", "opened"
 var ancient_danger_rect: Array = [] # [x0, y0, w, h]
 var social_relations: Dictionary = {} # "idA|idB" -> {opinion: int, relation: String}
+var orbital_ship: Dictionary = {} # {name, kind, silver}
+var drop_pods: Array = [] # Array[{id, x, y, z, ascending, cargo, progress, mechanoid}]
+var psychic_ship_cell: Array = [] # [x, y] when active
 var victory: bool = false
 var auto_cook_enabled: bool = false
 var meal_target_count: int = 16
@@ -216,6 +219,9 @@ func setup_crashlanded_colony() -> void:
 	ship_charge_progress = 0.0
 	ancient_danger_state = "none"
 	ancient_danger_rect = []
+	orbital_ship = {}
+	drop_pods.clear()
+	psychic_ship_cell = []
 	victory = false
 	_init_world_nodes()
 	if map.width >= 40 and map.height >= 28:
@@ -1355,6 +1361,247 @@ func hold_marriage_ceremony() -> Dictionary:
 	return {"ok": true, "spouses": [str(p_a["name"]), str(p_b["name"])], "message": "%s ♥ %s 결혼식이 성사되었습니다! (기분 +40)" % [str(p_a["name"]), str(p_b["name"])]}
 
 
+func setup_orbital_and_pod_hub() -> Dictionary:
+	# Places CommsConsole, OrbitalTradeBeacon, and fueled PodLauncher + Chemfuel stockpile
+	var comms_c := Vector2i(16, 15)
+	if map.in_bounds(comms_c):
+		map.plants.erase(map.idx(comms_c))
+		var cm := _spawn_building(comms_c, "CommsConsole", "Steel")
+		cm["powered"] = true
+	var beacon_c := Vector2i(15, 15)
+	if map.in_bounds(beacon_c):
+		map.plants.erase(map.idx(beacon_c))
+		var bc := _spawn_building(beacon_c, "OrbitalTradeBeacon", "Steel")
+		bc["powered"] = true
+	var pod_c := Vector2i(19, 8)
+	if map.in_bounds(pod_c):
+		map.plants.erase(map.idx(pod_c))
+		var pl := _spawn_building(pod_c, "PodLauncher", "Steel")
+		pl["fuel"] = 150.0
+		pl["has_pod"] = true
+	map.add_item_at(Vector2i(20, 8), {"id": clock.next_id("itm"), "defName": "Chemfuel", "count": 90, "rot_progress": 0.0})
+	for cx in range(16, 19):
+		var cond_c := Vector2i(cx, 14)
+		if map.in_bounds(cond_c) and not map.buildings.has(map.idx(cond_c)):
+			_spawn_building(cond_c, "PowerConduit", "Steel")
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	map.update_glow_grid(clock.cur_sky_glow())
+	push_audio("build")
+	return {"ok": true, "message": "무역 통신기·궤도 무역 송신기·수송 포드 발사대를 설치했습니다!"}
+
+
+func hail_orbital_trader() -> Dictionary:
+	var has_comms := false
+	for b in map.buildings.values():
+		if str(b.get("defName", "")) == "CommsConsole":
+			has_comms = true
+			break
+	if not has_comms:
+		setup_orbital_and_pod_hub()
+	orbital_ship = {"id": clock.next_id("orb"), "name": "궤도 희귀품 무역선 (스타라이트 호)", "kind": "Orbital_Exotic", "silver": 3200}
+	if map.count_item_everywhere("Silver") >= 120:
+		map.consume_items("Silver", 120)
+	var drop_spots: Array[Vector2i] = [Vector2i(16, 16), Vector2i(17, 17), Vector2i(18, 16)]
+	var cargos: Array = [
+		[{"defName": "Beer", "count": 18}, {"defName": "Ambrosia", "count": 12}],
+		[{"defName": "Chemfuel", "count": 75}, {"defName": "ComponentIndustrial", "count": 8}],
+		[{"defName": "Plasteel", "count": 35}, {"defName": "Gold", "count": 40}],
+	]
+	for i in range(drop_spots.size()):
+		var dc: Vector2i = drop_spots[i]
+		drop_pods.append({
+			"id": clock.next_id("pod"),
+			"x": float(dc.x) + 0.5,
+			"y": float(dc.y) + 0.5,
+			"z": 7.5 + float(i) * 1.4,
+			"ascending": false,
+			"mechanoid": false,
+			"cargo": cargos[i],
+		})
+	push_letter("positive", "궤도 보급!", "궤도 무역선 교신 · 드랍포드 투하!", "%s와(과) 교신하여 궤도 보급 드랍포드 3기가 무역 송신기 인근으로 강하 중입니다!" % str(orbital_ship["name"]))
+	push_audio("comms_open")
+	push_audio("pod_fall")
+	return {"ok": true, "pods": drop_pods.size(), "ship": orbital_ship["name"], "message": "궤도 무역선과 교신 완료! 드랍포드 3기가 지상으로 강하합니다!"}
+
+
+func launch_transport_pod(dest_node_id: String = "outlander", dest_name: String = "외지인 시민 정착지") -> Dictionary:
+	var launcher_cell := Vector2i(-1, -1)
+	var launcher_b: Dictionary = {}
+	for bi in map.buildings.keys():
+		if str(map.buildings[bi].get("defName", "")) == "PodLauncher":
+			launcher_cell = map.cell_from_idx(int(bi))
+			launcher_b = map.buildings[bi]
+			break
+	if launcher_cell.x < 0:
+		setup_orbital_and_pod_hub()
+		launcher_cell = Vector2i(19, 8)
+		launcher_b = map.buildings.get(map.idx(launcher_cell), {})
+	if float(launcher_b.get("fuel", 0.0)) < 50.0:
+		if map.count_item_everywhere("Chemfuel") >= 50:
+			map.consume_items("Chemfuel", 50)
+			launcher_b["fuel"] = float(launcher_b.get("fuel", 0.0)) + 75.0
+		else:
+			return {"ok": false, "message": "수송 포드 연료(Chemfuel 50)가 부족합니다."}
+	launcher_b["fuel"] = maxf(0.0, float(launcher_b.get("fuel", 75.0)) - 50.0)
+	drop_pods.append({
+		"id": clock.next_id("tpod"),
+		"x": float(launcher_cell.x) + 0.5,
+		"y": float(launcher_cell.y) + 0.5,
+		"z": 0.4,
+		"ascending": true,
+		"mechanoid": false,
+		"cargo": [],
+	})
+	var cv := story.form_caravan(100, 108, 2.5, [], {"Silver": 100}, clock)
+	cv["destName"] = dest_name
+	cv["destNodeId"] = dest_node_id
+	cv["isTransportPod"] = true
+	cv["progress"] = 0.45
+	var f_after := story.adjust_goodwill("OutlanderCivil", 25)
+	push_effect("ship_launch", float(launcher_cell.x) + 0.5, float(launcher_cell.y) + 0.8, "#ffbe64", "수송 포드 발사!", 1.25, 0.0, 0.0, 2.2)
+	push_letter("positive", "포드 발사!", "수송 포드 궤도 발사 성공!", "%s 방면으로 화학연료 수송 포드를 발사했습니다! 외지인 우호도가 %+d(%s)로 상승했습니다." % [dest_name, int(f_after.get("goodwill", 0)), str(f_after.get("relation", "Ally"))])
+	push_audio("pod_launch")
+	return {"ok": true, "goodwill": int(f_after.get("goodwill", 0)), "message": "%s 방면으로 수송 포드를 발사했습니다! (우호도 +25)" % dest_name}
+
+
+func spawn_crashed_ship_part(origin: Vector2i = Vector2i(26, 9)) -> Dictionary:
+	var ox := clampi(origin.x, 4, map.width - 5)
+	var oy := clampi(origin.y, 4, map.height - 5)
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var c := Vector2i(ox + dx, oy + dy)
+			if map.in_bounds(c):
+				var ci := map.idx(c)
+				if Vector2(dx, dy).length() <= 3.2:
+					map.plants.erase(ci) # Defoliation / scorch ring!
+				if Vector2(dx, dy).length() <= 1.8:
+					map.add_filth(c, "rubble")
+	var sp := _spawn_building(Vector2i(ox, oy), "CrashedPsychicShipPart", "Plasteel")
+	sp["hp"] = 600.0
+	sp["maxHp"] = 600.0
+	psychic_ship_cell = [ox, oy]
+	# Apply RimWorld PsychicDroneMedium (-15) to colonists while active
+	for col_p in colonists:
+		if not bool(col_p.get("dead", false)):
+			col_p["thoughts"].append({"defName": "PsychicDroneMedium", "label": "정신파 함선 파동 (-15)", "stage": 1, "moodOffset": -15.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 5})
+	# Spawn 2 defending Mechanoids beside the crashed hull
+	var guards: Array[String] = ["Mech_Lancer", "Mech_Scyther"]
+	for i in range(guards.size()):
+		var mdef: String = guards[i]
+		var spec: Dictionary = MECH_SPECS[mdef]
+		var m := {
+			"id": clock.next_id("mech"),
+			"name": "함선 호위 " + str(spec["name"]),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": true,
+			"mech_def": mdef,
+			"mech_sprite": str(spec["sprite"]),
+			"mech_armor": float(spec["armor"]),
+			"mech_speed": float(spec["speed"]),
+			"x": float(ox - 1 + i * 2) + 0.5,
+			"y": float(oy + 1) + 0.5,
+			"facing": "west",
+			"traits": [],
+			"equipment": {"primary": {"defName": str(spec["weapon"]), "stuff": "", "quality": "Normal", "hp": 200.0}, "apparel": []},
+			"appearance": {"role": "정신파 함선 수호기"},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 15 + i * 8,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(m)
+		health.init_pawn_health(m)
+		m["skills"]["Shooting"]["level"] = 10
+		m["skills"]["Melee"]["level"] = 11
+		raiders.append(m)
+	env.rebuild_rooms(map)
+	push_effect("explosion", float(ox) + 0.5, float(oy) + 0.5, "#d86bff", "정신파 함선 추락!", 1.35, 0.0, 0.0, 2.8)
+	push_letter("threat", "정신파 함선!", "추락한 고대 정신파 함선!", "메카노이드 정신파 함선 부위가 (%d, %d)에 추락하여 주변 식생을 고사시키고 정착민에게 두통(-15 기분)을 유발합니다! 파괴하면 AI 페르소나 코어를 획득합니다!" % [ox, oy])
+	push_audio("psychic_pulse")
+	return {"ok": true, "cell": [ox, oy], "message": "정신파 함선 부위가 추락했습니다! 파괴 시 AI 페르소나 코어를 획득합니다!"}
+
+
+func destroy_crashed_ship_part() -> Dictionary:
+	if psychic_ship_cell.size() < 2:
+		return {"ok": false, "message": "활성 정신파 함선 부위가 없습니다."}
+	var sc := Vector2i(int(psychic_ship_cell[0]), int(psychic_ship_cell[1]))
+	map.buildings.erase(map.idx(sc))
+	psychic_ship_cell = []
+	for col_p in colonists:
+		var th_arr: Array = col_p.get("thoughts", [])
+		for ti in range(th_arr.size() - 1, -1, -1):
+			if str(th_arr[ti].get("defName", "")) == "PsychicDroneMedium":
+				th_arr.remove_at(ti)
+	map.add_item_at(sc, {"id": clock.next_id("itm"), "defName": "AIPersonaCore", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(sc, {"id": clock.next_id("itm"), "defName": "Plasteel", "count": 40, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	push_effect("explosion", float(sc.x) + 0.5, float(sc.y) + 0.5, "#88f2ff", "함선 파괴! +AI 코어", 1.3, 0.0, 0.0, 2.6)
+	push_letter("positive", "함선 격파!", "정신파 함선 파괴 · AI 코어 회수!", "정신파 파동이 소멸하고 잔해에서 귀중한 AI 페르소나 코어(AIPersonaCore)와 플라스틸 40개를 획득했습니다!")
+	push_audio("explosion")
+	return {"ok": true, "message": "정신파 함선을 격파하고 AI 페르소나 코어를 회수했습니다!"}
+
+
+func setup_brewery_and_memorial() -> Dictionary:
+	# Builds Craft Brewery + 3 Fermenting Barrels + Ambrosia patch + Dignified Sarcophagus & Grand Stele Sanctuary
+	var brew_c := Vector2i(9, 13)
+	if map.in_bounds(brew_c):
+		map.plants.erase(map.idx(brew_c))
+		_spawn_building(brew_c, "Brewery", "WoodLog")
+	var barrel_cells: Array[Vector2i] = [Vector2i(8, 14), Vector2i(9, 14), Vector2i(8, 15)]
+	for bc in barrel_cells:
+		if map.in_bounds(bc):
+			map.plants.erase(map.idx(bc))
+			var fb := _spawn_building(bc, "FermentingBarrel", "WoodLog")
+			fb["ferment_progress"] = 0.78
+	map.add_item_at(Vector2i(10, 15), {"id": clock.next_id("itm"), "defName": "Beer", "count": 24, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(11, 15), {"id": clock.next_id("itm"), "defName": "Ambrosia", "count": 16, "rot_progress": 0.0})
+	# Wild Ambrosia sprout near river bank
+	for amb_c in [Vector2i(6, 11), Vector2i(6, 12), Vector2i(7, 11)]:
+		if map.in_bounds(amb_c) and not map.buildings.has(map.idx(amb_c)):
+			map.plants[map.idx(amb_c)] = {"defName": "Plant_Ambrosia", "growth": 0.92}
+	# Dignified Memorial Sanctuary north-west of prison at (7..9, 7..9)
+	for mx in range(7, 10):
+		for my in range(7, 10):
+			var mc := Vector2i(mx, my)
+			if map.in_bounds(mc):
+				map.plants.erase(map.idx(mc))
+				map.terrain_grid[map.idx(mc)] = "PavedTile"
+	var sarc := _spawn_building(Vector2i(8, 8), "Sarcophagus", "BlocksGranite")
+	sarc["full"] = true
+	sarc["honored_name"] = "선대 개척자 카이"
+	var stele := _spawn_building(Vector2i(7, 8), "SteleGrand", "Gold")
+	stele["quality"] = "Masterwork"
+	env.rebuild_rooms(map)
+	push_audio("build")
+	push_letter("positive", "양조장·기념비", "맥주 양조장 & 추모 기념비 완공", "발효통 3기를 갖춘 양조장과 선대 개척자를 기리는 화강암 석관·대형 기념비(Stele)가 완공되었습니다.")
+	return {"ok": true, "message": "맥주 양조장·발효통 3기 및 추모 석관·기념비를 완공했습니다!"}
+
+
+func hold_beer_social_toast() -> Dictionary:
+	if map.count_item_everywhere("Beer") < 1:
+		setup_brewery_and_memorial()
+	map.consume_items("Beer", mini(3, map.count_item_everywhere("Beer")))
+	if map.count_item_everywhere("Ambrosia") > 0:
+		map.consume_items("Ambrosia", 1)
+	for i in range(colonists.size()):
+		var col_p: Dictionary = colonists[i]
+		if bool(col_p.get("dead", false)):
+			continue
+		col_p["needs"]["joy"] = clampf(float(col_p["needs"].get("joy", 0.7)) + 0.30, 0.0, 1.0)
+		col_p["thoughts"].append({"defName": "Inebriated_Warm", "label": "시원한 수제 맥주와 암브로시아 (+18)", "stage": 0, "moodOffset": 18.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 2})
+		col_p["needs"]["mood"] = clampf(float(col_p["needs"].get("mood", 0.75)) + 0.18, 0.0, 1.0)
+		col_p["social_mote"] = {"icon": "kindwords" if i % 2 == 0 else "chitchat", "expires": clock.ticks_game + 500}
+	push_effect("hit", 9.5, 14.2, "#ffd66b", "건배! 맥주·암브로시아 연회 (+18)", 1.35)
+	push_letter("positive", "맥주 연회!", "수제 맥주 & 암브로시아 건배!", "정착민들이 양조된 시원한 맥주와 암브로시아를 나누며 여가(+30%)와 기분(+18)을 크게 회복했습니다!")
+	push_audio("drink_beer")
+	return {"ok": true, "message": "정착민 전원이 수제 맥주·암브로시아 건배로 기분 +18을 얻었습니다!"}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -1365,6 +1612,7 @@ func step_ticks(count: int) -> void:
 		_step_animals_tick()
 		_step_defenses_tick()
 		_step_projectiles_tick()
+		_step_drop_pods_tick()
 		_step_combat_tick()
 
 		if clock.is_need_tick():
@@ -1403,10 +1651,14 @@ func step_ticks(count: int) -> void:
 					push_audio("trader")
 			for cv in story.caravans:
 				if not bool(cv.get("arrived", false)):
-					cv["progress"] = minf(1.0, float(cv.get("progress", 0.0)) + 0.08)
+					var step_p := 0.24 if bool(cv.get("isTransportPod", false)) else 0.08
+					cv["progress"] = minf(1.0, float(cv.get("progress", 0.0)) + step_p)
 					if float(cv["progress"]) >= 1.0:
 						cv["arrived"] = true
-						push_letter("positive", "상단 도착", "월드 상단 도착 완료", "%s에 파견한 상단이 무사히 도착했습니다." % str(cv.get("destName", "정착지")))
+						push_letter("positive", "도착 완료", "월드 이동 도착 완료", "%s에 파견한 %s이(가) 무사히 도착했습니다." % [str(cv.get("destName", "정착지")), "수송 포드" if bool(cv.get("isTransportPod", false)) else "상단"])
+			for b_val in map.buildings.values():
+				if str(b_val.get("defName", "")) == "FermentingBarrel":
+					b_val["ferment_progress"] = minf(1.0, float(b_val.get("ferment_progress", 0.5)) + 0.04)
 
 		if clock.is_long_tick():
 			ecology.step_plants_long(map, clock)
@@ -1440,7 +1692,31 @@ func _step_projectiles_tick() -> void:
 		if prog >= 1.0:
 			var impact := Vector2(float(pr["tx"]), float(pr["ty"]))
 			detonate_explosion(impact, float(pr.get("radius", 3.4)), float(pr.get("damage", 56.0)))
+			if psychic_ship_cell.size() >= 2 and impact.distance_to(Vector2(float(psychic_ship_cell[0]) + 0.5, float(psychic_ship_cell[1]) + 0.5)) <= 3.6:
+				destroy_crashed_ship_part()
 			projectiles.remove_at(i)
+
+
+func _step_drop_pods_tick() -> void:
+	if drop_pods.is_empty():
+		return
+	var dt := 1.0 / float(RWorldClock.TICKS_PER_REAL_SECOND)
+	for i in range(drop_pods.size() - 1, -1, -1):
+		var pod: Dictionary = drop_pods[i]
+		if bool(pod.get("ascending", false)):
+			pod["z"] = float(pod.get("z", 0.0)) + dt * 11.5
+			if float(pod["z"]) >= 11.0:
+				drop_pods.remove_at(i)
+		else:
+			pod["z"] = float(pod.get("z", 6.0)) - dt * 9.5
+			if float(pod["z"]) <= 0.0:
+				var cell := Vector2i(int(floor(float(pod["x"]))), int(floor(float(pod["y"]))))
+				for cg in pod.get("cargo", []):
+					if cg is Dictionary:
+						map.add_item_at(cell, {"id": clock.next_id("itm"), "defName": str(cg.get("defName", "Steel")), "count": int(cg.get("count", 1)), "rot_progress": 0.0})
+				push_effect("hit", float(pod["x"]), float(pod["y"]), "#9be8ff", "보급 투하!", 0.9)
+				push_audio("pod_open")
+				drop_pods.remove_at(i)
 
 
 func _sync_auto_cook_bill() -> void:
@@ -1844,6 +2120,9 @@ func to_dict() -> Dictionary:
 		"ancient_danger_state": ancient_danger_state,
 		"ancient_danger_rect": ancient_danger_rect.duplicate(true),
 		"social_relations": social_relations.duplicate(true),
+		"orbital_ship": orbital_ship.duplicate(true),
+		"drop_pods": drop_pods.duplicate(true),
+		"psychic_ship_cell": psychic_ship_cell.duplicate(true),
 		"victory": victory,
 	}
 
@@ -1892,6 +2171,9 @@ func from_dict(d: Dictionary) -> void:
 	social_relations = d.get("social_relations", {}).duplicate(true)
 	if social_relations.is_empty():
 		_init_social_relations()
+	orbital_ship = d.get("orbital_ship", {}).duplicate(true)
+	drop_pods = d.get("drop_pods", []).duplicate(true)
+	psychic_ship_cell = d.get("psychic_ship_cell", []).duplicate(true)
 	victory = bool(d.get("victory", false))
 	var bspec: Dictionary = BIOME_SPECS.get(map.biome_def_name, BIOME_SPECS["TemperateForest"])
 	env.base_tile_temp = float(bspec["base_temp"])
