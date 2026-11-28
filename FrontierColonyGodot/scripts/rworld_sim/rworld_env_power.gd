@@ -268,7 +268,7 @@ func _control_temp_change(map: RWorldMap, cell: Vector2i, energy_limit: float, t
 
 func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> void:
 	# Reproduces PowerNet + CompPowerBattery (5W self-discharge, efficiency) + Solar + Wind + Geothermal + SolarFlare EMP
-	var sky_glow := 0.06 if game_condition == "Eclipse" else clock.cur_sky_glow()
+	var sky_glow := 0.06 if game_condition == "Eclipse" else (clock.cur_sky_glow() * 0.62 if game_condition == "ToxicFallout" else clock.cur_sky_glow())
 	var flare_emp := (game_condition == "SolarFlare")
 	var conductors: Array[int] = []
 	var consumers: Array[int] = []
@@ -284,7 +284,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["fuel"] = maxf(0.0, float(b["fuel"]) - rate_per_day * float(ticks) / float(RWorldClock.TICKS_PER_DAY))
 		var pcomp := _find_comp(bdef, "CompProperties_Power")
 		var bat_comp := _find_comp(bdef, "CompProperties_Battery")
-		var custom_pow := dn_b in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor"]
+		var custom_pow := dn_b in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench"]
 		if pcomp.is_empty() and bat_comp.is_empty() and not custom_pow:
 			continue
 		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)) or dn_b in ["GeothermalGenerator", "Ship_Reactor", "WindTurbine"]:
@@ -360,7 +360,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["stored_energy"] = cur_e
 				bats.append({"b": b, "max": max_e, "eff": eff})
 				continue
-			var custom_pow := def_name in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor"]
+			var custom_pow := def_name in ["WindTurbine", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench"]
 			if (pcomp.is_empty() and not custom_pow) or bool(b.get("broken_down", false)):
 				b["powered"] = false
 				continue
@@ -375,6 +375,10 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				base_p = 200.0
 			elif def_name == "GroundPenetratingScanner":
 				base_p = 700.0
+			elif def_name == "HiTechResearchBench" or def_name == "FabricationBench":
+				base_p = 250.0
+			elif def_name == "MultiAnalyzer":
+				base_p = 200.0
 			if flare_emp:
 				b["powered"] = false
 				continue

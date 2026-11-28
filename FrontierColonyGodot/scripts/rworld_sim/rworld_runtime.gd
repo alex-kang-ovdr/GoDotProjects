@@ -56,6 +56,10 @@ const BUILDING_KEY_TO_DEF := {
 	"ground_scanner": "GroundPenetratingScanner",
 	"autocannon": "Turret_Autocannon",
 	"uranium_turret": "Turret_Sniper",
+	"firefoam_popper": "FirefoamPopper",
+	"hitech_bench": "HiTechResearchBench",
+	"multi_analyzer": "MultiAnalyzer",
+	"fabrication_bench": "FabricationBench",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -71,7 +75,10 @@ const DEF_TO_BUILDING_KEY := {
 	"TorchLamp": "torch",
 	"Campfire": "campfire",
 	"SimpleResearchBench": "researchbench",
-	"HiTechResearchBench": "researchbench",
+	"HiTechResearchBench": "hitech_bench",
+	"MultiAnalyzer": "multi_analyzer",
+	"FabricationBench": "fabrication_bench",
+	"FirefoamPopper": "firefoam_popper",
 	"HorseshoesPin": "horseshoes",
 	"TableButcher": "workbench",
 	"TableMachining": "workbench",
@@ -497,6 +504,50 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(htres.get("ok", false)):
 				_add_log("info", "중포탑 방어선 구축", str(htres.get("message", "")))
 			return htres
+		"boomalopeSetup":
+			var bmres := sim.setup_boomalope_and_firefoam()
+			if bool(bmres.get("ok", false)):
+				_add_log("info", "폭탄사슴·소방 거품기", str(bmres.get("message", "")))
+			return bmres
+		"milkBoomalope":
+			var mkres := sim.milk_boomalopes()
+			if bool(mkres.get("ok", false)):
+				_add_log("info", "화학연료 착유", str(mkres.get("message", "")))
+			return mkres
+		"popFirefoam":
+			var pfres := sim.trigger_firefoam_popper(Vector2i(int(p.get("x", -1)), int(p.get("y", -1))))
+			if bool(pfres.get("ok", false)):
+				_add_log("info", "소방 거품기 작동!", str(pfres.get("message", "")))
+			return pfres
+		"equipShield":
+			var sh_pawn := _find_pawn(str(p.get("id", "")))
+			if sh_pawn.is_empty() and not sim.colonists.is_empty():
+				sh_pawn = sim.colonists[0]
+			var sq := str(p.get("quality", "Masterwork"))
+			var shres := sim.equip_shield_belt(sh_pawn, sq)
+			if bool(shres.get("ok", false)):
+				_add_log("info", "방어막 벨트 장착", str(shres.get("message", "")))
+			return shres
+		"hitechLab":
+			var hlres := sim.setup_hitech_fabrication_lab()
+			if bool(hlres.get("ok", false)):
+				_add_log("info", "첨단 연구·조립 공방", str(hlres.get("message", "")))
+			return hlres
+		"fabricateSpacer":
+			var fbres := sim.fabricate_spacer_item(str(p.get("itemDef", "ComponentSpacer")))
+			if bool(fbres.get("ok", false)):
+				_add_log("info", "정밀 조립 완성", str(fbres.get("message", "")))
+			return fbres
+		"podCrashRefugee":
+			var rfres := sim.spawn_refugee_pod_crash(Vector2i(int(p.get("x", 24)), int(p.get("y", 15))))
+			if bool(rfres.get("ok", false)):
+				_add_log("alert", "구원 포드 추락!", str(rfres.get("message", "")))
+			return rfres
+		"rescueRefugee":
+			var rscres := sim.rescue_crashed_refugee()
+			if bool(rscres.get("ok", false)):
+				_add_log("info", "추락 난민 합류!", str(rscres.get("message", "")))
+			return rscres
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1109,6 +1160,7 @@ func _build_snapshot() -> Dictionary:
 			"manhunter": bool(a.get("manhunter", false)),
 			"designatedHunt": bool(a.get("designated_hunt", false)),
 			"designatedTame": bool(a.get("designated_tame", false)),
+			"chemfuelFullness": float(a.get("chemfuel_fullness", 0.0)),
 		})
 
 	var prisoners_out: Array = []
@@ -1118,6 +1170,15 @@ func _build_snapshot() -> Dictionary:
 		pout["prisoner"] = true
 		pout["resistance"] = float(pr.get("resistance", 6.0))
 		prisoners_out.append(pout)
+
+	var refugees_out: Array = []
+	for rf in sim.refugees:
+		if bool(rf.get("dead", false)):
+			continue
+		var rfcaps := sim.health.evaluate_capacities(rf)
+		var rfout := _format_pawn_snapshot(rf, rfcaps, "#5d88b8", false)
+		rfout["refugee"] = true
+		refugees_out.append(rfout)
 
 	var projectiles_out: Array = sim.projectiles.duplicate(true)
 	var letters_out: Array = sim.letters.duplicate(true)
@@ -1235,7 +1296,7 @@ func _build_snapshot() -> Dictionary:
 		var dcc := sim.map.cell_from_idx(int(dci))
 		var od: Dictionary = sim.deep_ore_grid[dci]
 		deep_ores_out.append({"x": dcc.x, "y": dcc.y, "defName": str(od.get("defName", "Plasteel")), "count": int(od.get("count", 0))})
-	var eff_sky_glow := 0.06 if sim.env.game_condition == "Eclipse" else sim.clock.cur_sky_glow()
+	var eff_sky_glow := 0.06 if sim.env.game_condition == "Eclipse" else (sim.clock.cur_sky_glow() * 0.62 if sim.env.game_condition == "ToxicFallout" else sim.clock.cur_sky_glow())
 
 	var state := {
 		"version": 5,
@@ -1248,6 +1309,9 @@ func _build_snapshot() -> Dictionary:
 		"uraniumCount": sim.map.count_item_everywhere("Uranium"),
 		"jadeCount": sim.map.count_item_everywhere("Jade"),
 		"thrumboHornCount": sim.map.count_item_everywhere("ThrumboHorn"),
+		"spacerCompCount": sim.map.count_item_everywhere("ComponentSpacer"),
+		"shieldBeltCount": sim.map.count_item_everywhere("Apparel_ShieldBelt"),
+		"researchSpeedFactor": sim.get_research_speed_factor(),
 		"seed": sim.clock.rng_state,
 		"width": sim.map.width,
 		"height": sim.map.height,
@@ -1262,6 +1326,7 @@ func _build_snapshot() -> Dictionary:
 		"colonists": col_out,
 		"raiders": raiders_out,
 		"prisoners": prisoners_out,
+		"refugees": refugees_out,
 		"animals": animals_out,
 		"filth": filth_out,
 		"items": items_out,
@@ -1448,6 +1513,8 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		"weaponLabel": ("%s (%s)" % [sim.db.get_def_label("ThingDef", weapon_def, "ko"), weapon_q]) if not weapon_def.is_empty() else "맨손",
 		"apparelDefs": apparel_defs,
 		"apparelQuality": apparel_q,
+		"shieldEnergy": float(p.get("shield_energy", 0.0)),
+		"shieldMax": float(p.get("shield_max", 0.0)),
 		"skills": skills_list,
 		"traits": traits_list,
 		"hediffs": hediffs_list,

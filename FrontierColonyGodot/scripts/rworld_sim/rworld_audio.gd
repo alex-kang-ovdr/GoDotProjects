@@ -39,6 +39,10 @@ const SFX_CLIPS := {
 	"thrumbo": "res://assets/r_world/audio/pawn/animal/thrumbo/thrumbo_call/thrumbo_call_1a.ogg",
 	"autocannon": "res://assets/r_world/audio/weapon/autocannon/autocannon_shoot_01a.ogg",
 	"wind": "res://assets/r_world/audio/electricity/windturbine_ambience_loop_01.ogg",
+	"firefoam_pop": "res://assets/r_world/audio/explosion/firefoam/firefoam_popper_explode_02a.ogg",
+	"shield_absorb": "res://assets/r_world/audio/misc/energyshield/absorb/shield_absorb_1a.ogg",
+	"shield_broken": "res://assets/r_world/audio/misc/energyshield/broken/shield_broken_1a.ogg",
+	"shield_reset": "res://assets/r_world/audio/misc/energyshield/reset/shield_reset.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

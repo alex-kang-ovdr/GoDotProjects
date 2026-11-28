@@ -60,6 +60,7 @@ var story: RWorldStoryEconomy
 var colonists: Array = []
 var raiders: Array = []
 var prisoners: Array = []
+var refugees: Array = []
 var animals: Array = []
 var projectiles: Array = []
 var effects: Array = []
@@ -1695,9 +1696,9 @@ func setup_wind_turbine(cell: Vector2i = Vector2i(18, 8)) -> Dictionary:
 
 
 func set_space_condition(cond: String) -> Dictionary:
-	# "", "Eclipse", "SolarFlare"
+	# "", "Eclipse", "SolarFlare", "ToxicFallout"
 	env.game_condition = cond
-	var cur_glow := 0.06 if cond == "Eclipse" else clock.cur_sky_glow()
+	var cur_glow := 0.06 if cond == "Eclipse" else (clock.cur_sky_glow() * 0.62 if cond == "ToxicFallout" else clock.cur_sky_glow())
 	env.step_power_and_fuel(map, clock, 0)
 	map.update_glow_grid(cur_glow)
 	if cond == "Eclipse":
@@ -1708,7 +1709,11 @@ func set_space_condition(cond: String) -> Dictionary:
 		push_letter("threat", "흑점 폭발!", "태양 흑점 폭발(Solar Flare) EMP!", "강력한 전자기 폭풍이 행성을 강타해 모든 전기 설비와 포탑이 일시 마비되었습니다! 횃불과 소총으로 대비하세요.")
 		push_audio("raid_big")
 		return {"ok": true, "condition": cond, "message": "태양 흑점 폭발(Solar Flare) 발생! 전기 설비가 일시 정지됩니다!"}
-	return {"ok": true, "condition": "", "message": "우주 기상 이상이 해제되어 전력망이 정상 복구되었습니다."}
+	elif cond == "ToxicFallout":
+		push_letter("threat", "독성 낙진!", "독성 낙진(Toxic Fallout) 경보!", "유독성 녹황색 재가 대기 전체를 뒤덮었습니다! 지붕 없는 야외에 노출된 생명체에게 독성 축적(ToxicBuildup)이 진행됩니다. 지붕 아래로 대피하세요!")
+		push_audio("raid_big")
+		return {"ok": true, "condition": cond, "message": "독성 낙진(Toxic Fallout)이 시작되었습니다! 실내·지붕 아래로 대피하세요!"}
+	return {"ok": true, "condition": "", "message": "우주·대기 이상 기상이 해제되어 정착지가 정상 복구되었습니다."}
 
 
 func spawn_rare_thrumbo(pos: Vector2 = Vector2(23.5, 9.5)) -> Dictionary:
@@ -1750,6 +1755,284 @@ func setup_heavy_turret_battery() -> Dictionary:
 	return {"ok": true, "message": "오토캐논 중포탑·우라늄 슬러그 저격 포탑 방어선을 구축했습니다!"}
 
 
+func setup_boomalope_and_firefoam() -> Dictionary:
+	# Tames/spawns a Chemfuel-producing Boomalope + installs automatic FirefoamPoppers protecting cabin & fuel yard
+	var tamed_booms := 0
+	for a in animals:
+		if not bool(a.get("dead", false)) and str(a.get("species", "")) == "Boomalope":
+			a["tamed"] = true
+			a["name"] = "가축 폭탄사슴"
+			a["x"] = 16.5
+			a["y"] = 15.5
+			a["chemfuel_fullness"] = 1.0
+			tamed_booms += 1
+			break
+	if tamed_booms == 0:
+		var nb := _create_animal("Boomalope", Vector2(16.5, 15.5), true, "가축 폭탄사슴", "south")
+		nb["chemfuel_fullness"] = 1.0
+		animals.append(nb)
+	for pop_c in [Vector2i(15, 13), Vector2i(17, 15)]:
+		if map.in_bounds(pop_c):
+			map.plants.erase(map.idx(pop_c))
+			var fp := _spawn_building(pop_c, "FirefoamPopper", "Steel")
+			fp["armed"] = true
+	var milk_res := milk_boomalopes()
+	env.rebuild_rooms(map)
+	push_audio("build")
+	push_letter("positive", "방화수·거품기!", "폭탄사슴 화학연료 착유 & 자동 소방 거품기 설치!", "가축 폭탄사슴에서 화학연료(%d)를 착유하고, 폭발 화재 시 반경 3.8칸 불길을 즉시 진화하는 소방 거품기(FirefoamPopper) 2기를 배치했습니다!" % int(milk_res.get("yield", 22)))
+	return {"ok": true, "yield": int(milk_res.get("yield", 22)), "message": "폭탄사슴 화학연료 착유(+%d) 및 자동 소방 거품기 2기 배치 완료!" % int(milk_res.get("yield", 22))}
+
+
+func milk_boomalopes() -> Dictionary:
+	var total_fuel := 0
+	for a in animals:
+		if not bool(a.get("dead", false)) and str(a.get("species", "")) == "Boomalope" and bool(a.get("tamed", false)):
+			var amt := 22
+			a["chemfuel_fullness"] = 0.25
+			var dc := Vector2i(clampi(int(floor(float(a["x"]))), 1, map.width - 2), clampi(int(floor(float(a["y"]))), 1, map.height - 2))
+			map.add_item_at(dc, {"id": clock.next_id("itm"), "defName": "Chemfuel", "count": amt, "rot_progress": 0.0})
+			push_effect("hit", float(a["x"]), float(a["y"]) - 0.2, "#ffd06b", "+%d 화학연료 착유!" % amt, 1.15)
+			total_fuel += amt
+	if total_fuel > 0:
+		push_audio("tame")
+		return {"ok": true, "yield": total_fuel, "message": "폭탄사슴에서 화학연료 %d개를 착유했습니다!" % total_fuel}
+	return {"ok": false, "yield": 0, "message": "착유 가능한 가축 폭탄사슴이 없습니다."}
+
+
+func trigger_firefoam_popper(cell: Vector2i = Vector2i(-1, -1)) -> Dictionary:
+	var pop_ci := -1
+	if cell.x >= 0 and map.in_bounds(cell):
+		var ci0 := map.idx(cell)
+		if map.buildings.has(ci0) and str(map.buildings[ci0].get("defName", "")) == "FirefoamPopper":
+			pop_ci = ci0
+	if pop_ci < 0:
+		for bi in map.buildings.keys():
+			if str(map.buildings[bi].get("defName", "")) == "FirefoamPopper":
+				pop_ci = int(bi)
+				break
+	if pop_ci < 0:
+		return {"ok": false, "extinguished": 0, "message": "작동 가능한 소방 거품기(FirefoamPopper)가 없습니다."}
+	var pc := map.cell_from_idx(pop_ci)
+	var center := Vector2(pc) + Vector2(0.5, 0.5)
+	var extinguished := 0
+	for dy in range(-4, 5):
+		for dx in range(-4, 5):
+			var fc := Vector2i(pc.x + dx, pc.y + dy)
+			if not map.in_bounds(fc):
+				continue
+			var d := (Vector2(fc) + Vector2(0.5, 0.5)).distance_to(center)
+			if d <= 3.8:
+				var fci := map.idx(fc)
+				if map.fire_grid.has(fci):
+					map.fire_grid.erase(fci)
+					extinguished += 1
+				if d <= 3.2:
+					map.add_filth(fc, "firefoam")
+	map.buildings.erase(pop_ci)
+	production.place_blueprint(map, pc, "FirefoamPopper", "Steel")
+	push_effect("firefoam_burst", center.x, center.y, "#f7e8ef", "소방 거품 분사!", 1.25, 0.0, 0.0, 3.6)
+	push_audio("firefoam_pop")
+	return {"ok": true, "extinguished": extinguished, "cell": [pc.x, pc.y], "message": "소방 거품기가 작동해 화염 %d칸을 즉시 진화하고 방화 거품을 살포했습니다!" % extinguished}
+
+
+func equip_shield_belt(pawn: Dictionary, quality: String = "Masterwork") -> Dictionary:
+	if pawn.is_empty() or bool(pawn.get("dead", false)):
+		return {"ok": false, "message": "방어막 벨트를 장착할 주민을 찾을 수 없습니다."}
+	var ap_arr: Array = pawn["equipment"]["apparel"]
+	var found := false
+	for ap in ap_arr:
+		if ap is Dictionary and str(ap.get("defName", "")) == "Apparel_ShieldBelt":
+			ap["quality"] = quality
+			found = true
+			break
+	if not found:
+		ap_arr.append({"defName": "Apparel_ShieldBelt", "stuff": "", "quality": quality, "hp": 160.0})
+	var q_mult := 1.45 if quality == "Legendary" else (1.25 if quality == "Masterwork" else 1.0)
+	var max_sh := 1.40 * q_mult
+	pawn["shield_max"] = max_sh
+	pawn["shield_energy"] = max_sh
+	pawn["shield_recharge_ticks"] = 0
+	push_effect("hit", float(pawn["x"]), float(pawn["y"]) - 0.25, "#72f0ff", "에너지 방어막 가동!", 1.2)
+	push_letter("positive", "방어막 벨트!", "%s 에너지 방어막 벨트 장착" % str(pawn["name"]), "%s에게 %s 에너지 방어막 벨트(Shield Belt)를 장착했습니다! 적의 모든 원거리 총탄·에너지탄을 구체 보호막이 흡수합니다." % [str(pawn["name"]), quality])
+	push_audio("shield_reset")
+	return {"ok": true, "shieldMax": max_sh, "message": "%s에게 에너지 방어막 벨트(%s)를 장착했습니다!" % [str(pawn["name"]), quality]}
+
+
+func _try_absorb_ranged_with_shield(target: Dictionary, raw_damage: float) -> bool:
+	var sh_cur := float(target.get("shield_energy", 0.0))
+	if sh_cur <= 0.0:
+		return false
+	var tx := float(target.get("x", 0.0))
+	var ty := float(target.get("y", 0.0))
+	var sh_max := maxf(0.1, float(target.get("shield_max", 1.4)))
+	sh_cur -= raw_damage * 0.011
+	if sh_cur > 0.0:
+		target["shield_energy"] = sh_cur
+		var pct := int(round((sh_cur / sh_max) * 100.0))
+		push_effect("hit", tx, ty - 0.15, "#6ef0ff", "보호막 흡수! (%d%%)" % pct, 0.72)
+		push_audio("shield_absorb")
+	else:
+		target["shield_energy"] = 0.0
+		target["shield_recharge_ticks"] = 300
+		push_effect("explosion", tx, ty, "#7cefff", "보호막 파쇄!", 0.95, 0.0, 0.0, 1.5)
+		push_audio("shield_broken")
+	return true
+
+
+func setup_hitech_fabrication_lab(origin: Vector2i = Vector2i(9, 19)) -> Dictionary:
+	var w := 7
+	var h := 4
+	var ox := clampi(origin.x, 2, map.width - w - 2)
+	var oy := clampi(origin.y, 2, map.height - h - 1)
+	for dy in range(h):
+		for dx in range(w):
+			var c := Vector2i(ox + dx, oy + dy)
+			var ci := map.idx(c)
+			map.plants.erase(ci)
+			map.buildings.erase(ci)
+			map.blueprints.erase(ci)
+			map.terrain_grid[ci] = "PavedTile"
+			var on_edge := (dx == 0 or dx == w - 1 or dy == 0 or dy == h - 1)
+			if on_edge:
+				var dn := "Autodoor" if (dy == 0 and dx == 3) else "Wall"
+				_spawn_building(c, dn, "Steel")
+	var hb := _spawn_building(Vector2i(ox + 2, oy + 1), "HiTechResearchBench", "Steel")
+	hb["powered"] = true
+	var ma := _spawn_building(Vector2i(ox + 1, oy + 2), "MultiAnalyzer", "Plasteel")
+	ma["powered"] = true
+	var fb := _spawn_building(Vector2i(ox + 4, oy + 1), "FabricationBench", "Steel")
+	fb["powered"] = true
+	var fp := _spawn_building(Vector2i(ox + 5, oy + 2), "FirefoamPopper", "Steel")
+	fp["armed"] = true
+	for cy in range(13, oy + 1):
+		var pc := Vector2i(ox + 5, cy)
+		if map.in_bounds(pc) and not map.buildings.has(map.idx(pc)):
+			_spawn_building(pc, "PowerConduit", "Steel")
+	for cx in range(ox + 5, 19):
+		var pc2 := Vector2i(cx, 13)
+		if map.in_bounds(pc2) and not map.buildings.has(map.idx(pc2)):
+			_spawn_building(pc2, "PowerConduit", "Steel")
+	map.add_item_at(Vector2i(ox + 3, oy + 2), {"id": clock.next_id("itm"), "defName": "ComponentSpacer", "count": 4, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	push_effect("hit", float(ox + 3) + 0.5, float(oy + 1) + 0.5, "#8cf2ff", "고급 연구·정밀 조립실 완공!", 1.3)
+	push_letter("positive", "첨단 공방!", "고급 연구대·멀티 분석기 & 정밀 조립실 완공!", "멀티 분석기 연동 고급 연구대(연구 속도 165%)와 고급 부품·바이오닉 의수·방어막 벨트를 자체 생산하는 정밀 조립 작업대(FabricationBench)가 가동되었습니다!")
+	push_audio("build")
+	return {"ok": true, "researchSpeed": get_research_speed_factor(), "message": "고급 연구대·멀티 분석기(165%) 및 정밀 조립 작업대 공방을 완공했습니다!"}
+
+
+func get_research_speed_factor() -> float:
+	var has_hitech := false
+	var hitech_c := Vector2i(-1, -1)
+	var has_multi := false
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		var dn := str(b.get("defName", ""))
+		if dn == "HiTechResearchBench" and bool(b.get("powered", false)):
+			has_hitech = true
+			hitech_c = map.cell_from_idx(int(bi))
+	if has_hitech:
+		for bi2 in map.buildings.keys():
+			var b2: Dictionary = map.buildings[bi2]
+			if str(b2.get("defName", "")) == "MultiAnalyzer" and bool(b2.get("powered", false)):
+				if map.cell_from_idx(int(bi2)).distance_to(hitech_c) <= 5.5:
+					has_multi = true
+					break
+	return 1.65 if (has_hitech and has_multi) else (1.25 if has_hitech else 1.0)
+
+
+func fabricate_spacer_item(item_def: String = "ComponentSpacer") -> Dictionary:
+	var bench_c := Vector2i(-1, -1)
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) == "FabricationBench":
+			bench_c = map.cell_from_idx(int(bi))
+			break
+	if bench_c.x < 0:
+		setup_hitech_fabrication_lab()
+		bench_c = Vector2i(13, 20)
+	var out_cnt := 2 if item_def == "ComponentSpacer" else 1
+	var drop_c := Vector2i(clampi(bench_c.x, 1, map.width - 2), clampi(bench_c.y + 1, 1, map.height - 2))
+	map.add_item_at(drop_c, {"id": clock.next_id("itm"), "defName": item_def, "quality": "Masterwork", "count": out_cnt, "rot_progress": 0.0})
+	if not colonists.is_empty():
+		mind.learn_skill(colonists[0], "Crafting", 260.0)
+	var lbl_map := {"ComponentSpacer": "고급 부품", "BionicArm": "바이오닉 팔", "BionicEye": "바이오닉 눈", "Apparel_ShieldBelt": "에너지 방어막 벨트"}
+	var ko_lbl := str(lbl_map.get(item_def, item_def))
+	push_effect("hit", float(bench_c.x) + 0.5, float(bench_c.y) + 0.3, "#9ef5ff", "+%d %s 제작!" % [out_cnt, ko_lbl], 1.2)
+	push_audio("build")
+	return {"ok": true, "defName": item_def, "count": out_cnt, "message": "정밀 조립 작업대에서 %s %d개를 제작했습니다!" % [ko_lbl, out_cnt]}
+
+
+func spawn_refugee_pod_crash(cell: Vector2i = Vector2i(24, 15)) -> Dictionary:
+	var rc := Vector2i(clampi(cell.x, 4, map.width - 4), clampi(cell.y, 4, map.height - 4))
+	map.plants.erase(map.idx(rc))
+	map.add_filth(rc, "rubble")
+	drop_pods.append({
+		"id": clock.next_id("rpod"),
+		"x": float(rc.x) + 0.5,
+		"y": float(rc.y) + 0.5,
+		"z": 5.2,
+		"ascending": false,
+		"mechanoid": false,
+		"cargo": [{"defName": "MealSurvivalPack", "count": 4}],
+	})
+	var ref_names := ["지수", "한결", "유진", "하준"]
+	var rname: String = ref_names[refugees.size() % ref_names.size()]
+	var ref := _create_colonist(rname, Vector2(rc) + Vector2(0.5, 0.5), {"Intellectual": 11, "Medicine": 9, "Shooting": 8}, [{"defName": "FastLearner"}, {"defName": "Optimist"}], {
+		"gender": "female", "body_type": "female", "head_type": "female_average_normal", "hair_style": "flowy",
+		"skin_color": "#f1cfb3", "hair_color": "#452d22", "apparel_type": "duster", "apparel_color": "#5d88b8", "role": "추락 탈출포드 생존자",
+	})
+	ref["downed"] = true
+	ref["hediffs"].append({
+		"defName": "Crush",
+		"part": "Leg",
+		"severity": 11.0,
+		"bleedRate": 0.14,
+		"injury": true,
+		"tended": false,
+		"tendQuality": 0.0,
+	})
+	refugees.append(ref)
+	push_effect("explosion", float(rc.x) + 0.5, float(rc.y) + 0.5, "#ffba66", "구조 포드 추락!", 1.25, 0.0, 0.0, 1.8)
+	push_letter("warning", "구원 포드 추락!", "부상당한 탈출 포드 난민 추락!", "우주선 잔해에서 사출된 구명 포드가 (%d, %d)에 불시착했습니다! 출혈 중인 생존자 %s을(를) 긴급 구조·치료하면 정착민으로 합류합니다!" % [rc.x, rc.y, rname])
+	push_audio("pod_fall")
+	return {"ok": true, "refugee": ref, "cell": [rc.x, rc.y], "message": "(%d, %d)에 부상 난민 %s의 구명 포드가 추락했습니다! 구조해 치료하세요." % [rc.x, rc.y, rname]}
+
+
+func rescue_crashed_refugee() -> Dictionary:
+	if refugees.is_empty():
+		return {"ok": false, "message": "현재 구조 대기 중인 추락 난민이 없습니다."}
+	var ref: Dictionary = refugees.pop_front()
+	if bool(ref.get("dead", false)):
+		return {"ok": false, "message": "난민이 이미 사망했습니다."}
+	var bed_c := Vector2i(14, 11)
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) == "Bed" and not bool(b.get("prisoner", false)):
+			bed_c = map.cell_from_idx(int(bi))
+			break
+	ref["x"] = float(bed_c.x) + 0.5
+	ref["y"] = float(bed_c.y) + 0.5
+	ref["facing"] = "south"
+	var doc: Dictionary = colonists[0] if not colonists.is_empty() else {}
+	var med := "MedicineIndustrial" if map.count_item_everywhere("MedicineIndustrial") > 0 else ""
+	if not med.is_empty():
+		map.consume_items("MedicineIndustrial", 1)
+	health.tend_pawn(doc, ref, med, 0.10)
+	for h in ref.get("hediffs", []):
+		h["severity"] = minf(float(h.get("severity", 0.0)), 2.5)
+	ref["downed"] = false
+	ref["appearance"]["role"] = "구조된 과학자 · 합류"
+	ref["thoughts"].append({"defName": "RescuedJoined", "label": "생명의 은인 정착지 합류 (+15)", "stage": 0, "moodOffset": 15.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 6})
+	ref["needs"]["mood"] = 0.92
+	colonists.append(ref)
+	push_effect("hit", float(ref["x"]), float(ref["y"]) - 0.2, "#86f5b0", "긴급 구조 · 정착지 합류!", 1.35)
+	push_letter("positive", "난민 합류!", "%s 치료 완료 & 정착지 합류!" % str(ref["name"]), "추락 난민 %s의 출혈 부상을 치료하여 정착지의 새 주민(총 %d명)으로 합류했습니다!" % [str(ref["name"]), colonists.size()])
+	push_audio("surgery")
+	push_audio("tame")
+	return {"ok": true, "colonist": ref, "totalColonists": colonists.size(), "message": "%s을(를) 구조·치료하여 새 정착민으로 맞이했습니다! (주민 %d명)" % [str(ref["name"]), colonists.size()]}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -1758,6 +2041,7 @@ func step_ticks(count: int) -> void:
 		for p in colonists:
 			ai.step_pawn_job(p, self, 1)
 		_step_animals_tick()
+		_step_shields_tick()
 		_step_defenses_tick()
 		_step_projectiles_tick()
 		_step_drop_pods_tick()
@@ -1776,6 +2060,9 @@ func step_ticks(count: int) -> void:
 			for pr in prisoners:
 				if not bool(pr.get("dead", false)):
 					health.step_health_interval(pr, clock, RWorldClock.NEED_INTERVAL)
+			for rf in refugees:
+				if not bool(rf.get("dead", false)):
+					health.step_health_interval(rf, clock, RWorldClock.NEED_INTERVAL)
 			ecology.step_fire_interval(map, env, clock, RWorldClock.NEED_INTERVAL)
 
 		if clock.is_skill_decay_tick():
@@ -1783,12 +2070,17 @@ func step_ticks(count: int) -> void:
 				mind.step_skill_decay(p)
 
 		if clock.is_rare_tick():
-			map.update_glow_grid(clock.cur_sky_glow())
+			var eff_glow := 0.06 if env.game_condition == "Eclipse" else (clock.cur_sky_glow() * 0.62 if env.game_condition == "ToxicFallout" else clock.cur_sky_glow())
+			map.update_glow_grid(eff_glow)
 			env.step_power_and_fuel(map, clock, RWorldClock.TICK_RARE_INTERVAL)
 			env.step_temperature_rare(map, clock)
 			ecology.step_rotting_rare(map)
 			ecology.step_weather_rare(map, clock)
 			_step_social_interactions_rare()
+			_step_toxic_fallout_rare()
+			for ba in animals:
+				if not bool(ba.get("dead", false)) and str(ba.get("species", "")) == "Boomalope":
+					ba["chemfuel_fullness"] = minf(1.0, float(ba.get("chemfuel_fullness", 0.4)) + 0.08)
 			if auto_cook_enabled:
 				_sync_auto_cook_bill()
 			if ship_reactor_state == "charging":
@@ -1968,12 +2260,63 @@ func _step_animals_tick() -> void:
 					a["path"] = map.find_path(start, dest, false, false, true)
 
 
+func _step_shields_tick() -> void:
+	for grp in [colonists, raiders]:
+		for p in grp:
+			if bool(p.get("dead", false)):
+				continue
+			var smax := float(p.get("shield_max", 0.0))
+			if smax <= 0.0:
+				continue
+			var scur := float(p.get("shield_energy", 0.0))
+			if scur > 0.0:
+				p["shield_energy"] = minf(smax, scur + 0.0015)
+			else:
+				var rt := int(p.get("shield_recharge_ticks", 0)) - 1
+				p["shield_recharge_ticks"] = maxi(0, rt)
+				if rt <= 0:
+					p["shield_energy"] = smax * 0.5
+					push_audio("shield_reset")
+
+
+func _step_toxic_fallout_rare() -> void:
+	if env.game_condition != "ToxicFallout":
+		for p in colonists:
+			if not bool(p.get("dead", false)) and health._get_hediff_severity(p, "ToxicBuildup") > 0.0:
+				health._adjust_hediff(p, "ToxicBuildup", -0.02)
+		return
+	for grp in [colonists, raiders]:
+		for p in grp:
+			if bool(p.get("dead", false)):
+				continue
+			var pc := Vector2i(int(floor(float(p["x"]))), int(floor(float(p["y"]))))
+			if map.in_bounds(pc) and map.is_roofed(pc):
+				if health._get_hediff_severity(p, "ToxicBuildup") > 0.0:
+					health._adjust_hediff(p, "ToxicBuildup", -0.015)
+			else:
+				health._adjust_hediff(p, "ToxicBuildup", 0.04)
+	for a in animals:
+		if bool(a.get("dead", false)) or str(a.get("species", "")) == "Thrumbo":
+			continue
+		var ac := Vector2i(int(floor(float(a["x"]))), int(floor(float(a["y"]))))
+		if map.in_bounds(ac) and not map.is_roofed(ac):
+			a["hp"] = maxf(1.0, float(a.get("hp", 30.0)) - 2.0)
+
+
 func _step_defenses_tick() -> void:
 	var sprung_traps: Array[int] = []
+	var popped_foam_cells: Array[Vector2i] = []
 	for bi in map.buildings.keys():
 		var b: Dictionary = map.buildings[bi]
 		var dn := str(b.get("defName", ""))
-		if dn == "TrapSpike" and bool(b.get("armed", true)):
+		if dn == "FirefoamPopper" and bool(b.get("armed", true)):
+			var fpc := map.cell_from_idx(int(bi))
+			var fp_pos := Vector2(fpc) + Vector2(0.5, 0.5)
+			for fci in map.fire_grid.keys():
+				if (Vector2(map.cell_from_idx(int(fci))) + Vector2(0.5, 0.5)).distance_to(fp_pos) <= 3.4:
+					popped_foam_cells.append(fpc)
+					break
+		elif dn == "TrapSpike" and bool(b.get("armed", true)):
 			var tc := map.cell_from_idx(int(bi))
 			var tpos := Vector2(tc) + Vector2(0.5, 0.5)
 			for r in raiders:
@@ -2039,6 +2382,8 @@ func _step_defenses_tick() -> void:
 		var tc := map.cell_from_idx(bi)
 		map.buildings.erase(bi)
 		production.place_blueprint(map, tc, "TrapSpike", "Steel")
+	for fpc in popped_foam_cells:
+		trigger_firefoam_popper(fpc)
 
 
 func _step_combat_tick() -> void:
@@ -2152,6 +2497,8 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 		mind.learn_skill(attacker, "Melee", 45.0)
 
 	if clock.randf() <= hit_chance:
+		if not is_melee and _try_absorb_ranged_with_shield(target, float(ws["damage"])):
+			return
 		var dmg_res := _apply_damage_with_mech_armor(target, float(ws["damage"]), str(ws["damageDef"]), float(ws["ap"]))
 		var applied := float(dmg_res.get("applied", 0.0))
 		if applied <= 0.0:
@@ -2242,6 +2589,9 @@ func to_dict() -> Dictionary:
 	var serialized_prisoners: Array = []
 	for pr in prisoners:
 		serialized_prisoners.append(_serialize_pawn(pr))
+	var serialized_refugees: Array = []
+	for rf in refugees:
+		serialized_refugees.append(_serialize_pawn(rf))
 	var serialized_animals: Array = []
 	for a in animals:
 		var acopy: Dictionary = a.duplicate(true)
@@ -2267,6 +2617,7 @@ func to_dict() -> Dictionary:
 		"colonists": serialized_colonists,
 		"raiders": serialized_raiders,
 		"prisoners": serialized_prisoners,
+		"refugees": serialized_refugees,
 		"animals": serialized_animals,
 		"projectiles": projectiles.duplicate(true),
 		"letters": letters.duplicate(true),
@@ -2306,6 +2657,9 @@ func from_dict(d: Dictionary) -> void:
 	prisoners.clear()
 	for pr in d.get("prisoners", []):
 		prisoners.append(_deserialize_pawn(pr))
+	refugees.clear()
+	for rf in d.get("refugees", []):
+		refugees.append(_deserialize_pawn(rf))
 	animals.clear()
 	for a in d.get("animals", []):
 		var ac: Dictionary = a.duplicate(true)

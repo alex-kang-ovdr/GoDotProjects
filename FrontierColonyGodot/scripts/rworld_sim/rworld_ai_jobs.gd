@@ -36,6 +36,12 @@ func is_reserved_by_other(key: String, pawn_id: String, clock: RWorldClock) -> b
 	return str(cur["owner"]) != pawn_id and int(cur["expiry"]) > clock.ticks_game
 
 
+static func _sorted_keys(d: Dictionary) -> Array:
+	var ks := d.keys()
+	ks.sort()
+	return ks
+
+
 func assign_next_job(pawn: Dictionary, sim: Object) -> Dictionary:
 	if bool(pawn.get("dead", false)) or bool(pawn.get("downed", false)):
 		return {}
@@ -490,7 +496,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 					reserve(key, str(pawn["id"]), clock)
 					return {"type": "Warden", "stage": "goto", "target_cell": c, "target_prisoner_id": str(pr["id"]), "path": p, "progress": 0.0, "total": 150.0}
 		"Construction":
-			for ci in map.blueprints.keys():
+			for ci in _sorted_keys(map.blueprints):
 				var key := "bp:%d" % int(ci)
 				if is_reserved_by_other(key, str(pawn["id"]), clock):
 					continue
@@ -528,7 +534,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 						reserve(key, str(pawn["id"]), clock)
 						return {"type": "Sow", "stage": "goto", "target_cell": c, "plant_def": "Plant_Rice", "path": p, "progress": 0.0, "total": 120.0}
 		"Mining":
-			for ci in map.designations.keys():
+			for ci in _sorted_keys(map.designations):
 				var des := str(map.designations[ci])
 				if des != "Mine" and not (des == "HarvestPlant" and map.buildings.has(ci)):
 					continue
@@ -546,7 +552,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 					reserve(key, str(pawn["id"]), clock)
 					return {"type": "Mine", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 180.0}
 		"PlantCutting":
-			for ci in map.designations.keys():
+			for ci in _sorted_keys(map.designations):
 				var des := str(map.designations[ci])
 				if des != "CutPlant" and des != "HarvestPlant":
 					continue
@@ -585,7 +591,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 					reserve(key, str(pawn["id"]), clock)
 					return {"type": "Tame", "stage": "goto", "target_cell": c, "target_animal_id": str(a["id"]), "path": p, "progress": 0.0, "total": 160.0}
 		"Cooking", "Crafting":
-			for bi in map.buildings.keys():
+			for bi in _sorted_keys(map.buildings):
 				var b: Dictionary = map.buildings[bi]
 				var bdn := str(b.get("defName", ""))
 				var is_stove := ("Stove" in bdn)
@@ -610,7 +616,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 		"Hauling":
 			var stock_cell := _find_stockpile_dest(map)
 			if stock_cell.x >= 0:
-				for ci in map.items_by_cell.keys():
+				for ci in _sorted_keys(map.items_by_cell):
 					var idx_i := int(ci)
 					if map.zone_grid[idx_i] == "stockpile":
 						continue
@@ -626,7 +632,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 						reserve(key, str(pawn["id"]), clock)
 						return {"type": "Haul", "stage": "goto", "target_cell": c, "dest_cell": stock_cell, "path": p, "progress": 0.0, "total": 1.0}
 		"Cleaning":
-			for ci in map.filth_grid.keys():
+			for ci in _sorted_keys(map.filth_grid):
 				var idx_i := int(ci)
 				var key := "clean:%d" % idx_i
 				if is_reserved_by_other(key, str(pawn["id"]), clock):
@@ -638,7 +644,7 @@ func _scan_work_type(wtype: String, pawn: Dictionary, sim: Object) -> Dictionary
 					return {"type": "Clean", "stage": "goto", "target_cell": c, "path": p, "progress": 0.0, "total": 90.0}
 		"Research":
 			if not sim.production.current_research.is_empty() and not sim.production.unlocked_research.has(sim.production.current_research):
-				for bi in map.buildings.keys():
+				for bi in _sorted_keys(map.buildings):
 					if "ResearchBench" in str(map.buildings[bi].get("defName", "")):
 						var key := "res:%d" % int(bi)
 						if is_reserved_by_other(key, str(pawn["id"]), clock):
@@ -678,7 +684,7 @@ func _drop_carried_if_any(pawn: Dictionary, map: RWorldMap) -> void:
 func _find_eat_job(pawn: Dictionary, map: RWorldMap, _clock: RWorldClock) -> Dictionary:
 	var start := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
 	for food_def in ["MealFine", "MealSimple", "MealSurvivalPack", "Pemmican", "RawBerries", "RawRice"]:
-		for ci in map.items_by_cell.keys():
+		for ci in _sorted_keys(map.items_by_cell):
 			for it in map.items_by_cell[ci]:
 				if it.get("defName") == food_def and int(it.get("count", 0)) > 0:
 					var c := map.cell_from_idx(int(ci))
@@ -692,7 +698,7 @@ func _find_sleep_job(pawn: Dictionary, map: RWorldMap, clock: RWorldClock, prefe
 	var start := Vector2i(int(floor(float(pawn["x"]))), int(floor(float(pawn["y"]))))
 	var passes := [true, false] if prefer_medical else [false]
 	for only_med in passes:
-		for bi in map.buildings.keys():
+		for bi in _sorted_keys(map.buildings):
 			var b: Dictionary = map.buildings[bi]
 			if not ("Bed" in str(b.get("defName", ""))):
 				continue

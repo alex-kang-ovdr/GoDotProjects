@@ -351,6 +351,49 @@ func _run() -> void:
 	sim.raiders.clear()
 	sim.effects.clear()
 
+	# 12j. Phase 9 checks: Boomalope Milking + Automatic FirefoamPopper Retardant, Toxic Fallout Roofed vs Unroofed, Shield Belt Ranged Absorption & Shatter, Hi-Tech Lab + FabricationBench + Refugee Pod Rescue
+	var chem_b := sim.map.count_item_everywhere("Chemfuel")
+	var bm_res := sim.setup_boomalope_and_firefoam()
+	sim.ecology.ignite_cell(sim.map, Vector2i(17, 14), 0.7)
+	sim.step_ticks(3) # FirefoamPopper at (17, 15) auto-detects adjacent fire and pops!
+	var re_ignite_blocked := not sim.ecology.ignite_cell(sim.map, Vector2i(17, 14), 0.5)
+	_check(bool(bm_res.get("ok", false)) and sim.map.count_item_everywhere("Chemfuel") >= chem_b + 22 and not sim.map.fire_grid.has(sim.map.idx(Vector2i(17, 14))) and re_ignite_blocked, "폭탄사슴 화학연료 착유(+22) 및 자동 소방 거품기(FirefoamPopper) 화재 진압·재발화 차단 확인")
+
+	sim.colonists[0]["x"] = 13.5
+	sim.colonists[0]["y"] = 12.5 # Roofed indoor cabin
+	sim.colonists[1]["x"] = 24.5
+	sim.colonists[1]["y"] = 14.5 # Unroofed outdoors
+	sim.colonists[0]["job"] = null
+	sim.colonists[1]["job"] = null
+	var tf_res := sim.set_space_condition("ToxicFallout")
+	sim._step_toxic_fallout_rare()
+	sim._step_toxic_fallout_rare()
+	var tox_indoor := sim.health._get_hediff_severity(sim.colonists[0], "ToxicBuildup")
+	var tox_outdoor := sim.health._get_hediff_severity(sim.colonists[1], "ToxicBuildup")
+	sim.set_space_condition("")
+	sim.health._adjust_hediff(sim.colonists[1], "ToxicBuildup", -1.0)
+	_check(bool(tf_res.get("ok", false)) and is_zero_approx(tox_indoor) and tox_outdoor >= 0.07, "독성 낙진(ToxicFallout) 지붕 실내 보호(%.2f) 및 야외 독성 축적(%.2f) 구분 확인" % [tox_indoor, tox_outdoor])
+
+	var sh_res := sim.equip_shield_belt(sim.colonists[0], "Masterwork")
+	var sh_before := float(sim.colonists[0].get("shield_energy", 0.0))
+	var absorbed1 := sim._try_absorb_ranged_with_shield(sim.colonists[0], 25.0)
+	var sh_mid := float(sim.colonists[0].get("shield_energy", 0.0))
+	var absorbed_break := sim._try_absorb_ranged_with_shield(sim.colonists[0], 200.0)
+	var sh_broken := float(sim.colonists[0].get("shield_energy", 0.0))
+	sim.step_ticks(310) # Shield reset after 300 ticks!
+	var sh_recharged := float(sim.colonists[0].get("shield_energy", 0.0))
+	_check(bool(sh_res.get("ok", false)) and absorbed1 and sh_mid < sh_before and sh_mid > 0.0 and absorbed_break and is_zero_approx(sh_broken) and sh_recharged > 0.5, "에너지 방어막 벨트(ShieldBelt) 원거리 탄환 흡수 -> 과부하 파쇄 -> 300틱 자동 재충전 확인")
+
+	var lab_res := sim.setup_hitech_fabrication_lab()
+	var fab1 := sim.fabricate_spacer_item("ComponentSpacer")
+	var fab2 := sim.fabricate_spacer_item("BionicArm")
+	var col_cnt_before := sim.colonists.size()
+	var pod_ref := sim.spawn_refugee_pod_crash(Vector2i(25, 15))
+	var rsc_ref := sim.rescue_crashed_refugee()
+	_check(bool(lab_res.get("ok", false)) and is_equal_approx(sim.get_research_speed_factor(), 1.65) and bool(fab1.get("ok", false)) and bool(fab2.get("ok", false)) and sim.map.count_item_everywhere("ComponentSpacer") >= 6 and bool(pod_ref.get("ok", false)) and bool(rsc_ref.get("ok", false)) and sim.colonists.size() == col_cnt_before + 1, "첨단 연구대+멀티 분석기(165%%)·정밀 조립 작업대 제작 및 추락 구명포드 난민 구조·합류(%d명) 확인" % sim.colonists.size())
+	sim.drop_pods.clear()
+	sim.effects.clear()
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

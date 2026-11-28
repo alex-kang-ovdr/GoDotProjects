@@ -204,6 +204,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("풍력 발전기 & 개기 일식 전환 (R_world)", 34)
 	menu_popup.add_item("오토캐논·우라늄 슬러그 중포탑 방어선 (R_world)", 35)
 	menu_popup.add_item("희귀 영물 트럼보 출현! ★ (R_world)", 36)
+	menu_popup.add_item("폭탄사슴 화학연료 착유 & 소방 거품기 (R_world)", 37)
+	menu_popup.add_item("독성 낙진(Toxic Fallout) 전환 (R_world)", 38)
+	menu_popup.add_item("에너지 방어막 벨트 & 첨단 조립실 (R_world)", 39)
+	menu_popup.add_item("구원 포드 난민 추락 & 긴급 구조 (R_world)", 40)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -454,7 +458,7 @@ func _repaint_header() -> void:
 	var weather: String = {"clear": "맑음", "rain": "비", "snow": "눈보라", "heat": "더위"}.get(state.get("weather", "clear"), "")
 	var b_tag := (" · " + str(state.get("biomeLabel", ""))) if engine_mode == "rworld" and not str(state.get("biomeLabel", "")).is_empty() else ""
 	var gc := str(state.get("gameCondition", ""))
-	var gc_tag := " · ◐개기 일식" if gc == "Eclipse" else (" · ⚡흑점 폭발 EMP" if gc == "SolarFlare" else "")
+	var gc_tag := " · ◐개기 일식" if gc == "Eclipse" else (" · ⚡흑점 폭발 EMP" if gc == "SolarFlare" else (" · ☣독성 낙진" if gc == "ToxicFallout" else ""))
 	clock_label.text = "%d일차  %02d:%02d%s  ·  %s  %d°C%s" % [summary.get("day", 1), floori(hour), floori(fmod(hour, 1.0) * 60), b_tag, weather, summary.get("temperature", 0), gc_tag]
 	for id in RESOURCES:
 		resources[id][0].text = _resource_name(id)
@@ -800,7 +804,7 @@ func _refresh_panel(force := false) -> void:
 	var bed: Variant = tile.get("building")
 	var resident_ids: Array = state.get("colonists", []).map(func(person: Dictionary) -> String: return person.id)
 	var pawn_hediffs: int = (pawn.get("hediffs", []) as Array).size() if not pawn.is_empty() else 0
-	var key := "%d/%s/%s/%s/%s/%s/%d/%d/%d" % [tab, selected, selected_cell, selected_animal_id, bed.get("type") if bed is Dictionary else "", resident_ids, state.get("prisoners", []).size(), state.get("raiders", []).size(), pawn_hediffs]
+	var key := "%d/%s/%s/%s/%s/%s/%d/%d/%d/%d" % [tab, selected, selected_cell, selected_animal_id, bed.get("type") if bed is Dictionary else "", resident_ids, state.get("prisoners", []).size(), state.get("refugees", []).size(), state.get("raiders", []).size(), pawn_hediffs]
 	if force or key != interface_key:
 		interface_key = key
 		for child in panel_body.get_children():
@@ -888,7 +892,9 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				var w_lbl := str(p.get("weaponLabel", "맨손"))
 				var ap_defs: Array = p.get("apparelDefs", [])
 				var ap_str := ("해병대 강화복 (%s)" % str(p.get("apparelQuality", "Legendary"))) if ("Apparel_PowerArmor" in ap_defs) else "방탄 조끼"
-				return "의식 %d%% · 이동 %d%% · 조작 %d%% · 시야 %d%%\n무기: %s · 방어구: %s\n특성: %s" % [int(caps.get("Consciousness", 100)), int(caps.get("Moving", 100)), int(caps.get("Manipulation", 100)), int(caps.get("Sight", 100)), w_lbl, ap_str, tr_str], PAPER, 13)
+				var sh_m := float(p.get("shieldMax", 0.0))
+				var sh_tag := (" · 방어막 %d%%" % int(round((float(p.get("shieldEnergy", 0.0)) / sh_m) * 100.0))) if sh_m > 0.0 else ""
+				return "의식 %d%% · 이동 %d%% · 조작 %d%% · 시야 %d%%\n무기: %s · 방어구: %s%s\n특성: %s" % [int(caps.get("Consciousness", 100)), int(caps.get("Moving", 100)), int(caps.get("Manipulation", 100)), int(caps.get("Sight", 100)), w_lbl, ap_str, sh_tag, tr_str], PAPER, 13)
 			_line()
 			_text(panel_body, "사회 관계 (Social Opinion)", 16, PAPER)
 			_live(panel_body, func() -> String:
@@ -956,6 +962,8 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 			var a_btns := _row(panel_body)
 			_button(a_btns, "사냥 지정/취소", _command.bind("hunt", {"animalId": aid}))
 			_button(a_btns, "조련 지정/취소", _command.bind("tame", {"animalId": aid}))
+		elif str(a.get("species", "")) == "Boomalope":
+			_button(panel_body, "화학연료 착유 (+22 Chemfuel)", _command.bind("milkBoomalope", {}))
 		_text(panel_body, "사냥 완료 시 생고기(조리 재료)와 가죽을 획득합니다. 조련 시 정착지 가축으로 합류합니다.", 13, MUTED, true)
 	elif not tile.is_empty():
 		var cell := selected_cell
@@ -1029,6 +1037,10 @@ func _edit_priority(id: String, work: String, offset: int) -> void:
 
 func _research() -> void:
 	_button(panel_body, "연구대 건설", _set_tool.bind("build:researchbench"))
+	if engine_mode == "rworld":
+		_live(panel_body, func() -> String:
+			return "현재 연구 가속 배율: %d%% (고급 연구대+멀티 분석기 165%%)" % int(round(float(state.get("researchSpeedFactor", 1.0)) * 100.0)), ACCENT, 13)
+		_button(panel_body, "고급 연구대·멀티 분석기·조립실 완공", _command.bind("hitechLab", {}))
 	for id in catalog.get("research", {}):
 		var def: Dictionary = catalog.research[id]
 		_line()
@@ -1051,21 +1063,25 @@ func _systems() -> void:
 			var ad_st := str(state.get("ancientDanger", {}).get("state", "none"))
 			var ad_ko := "봉인됨" if ad_st == "sealed" else ("개봉됨!" if ad_st == "opened" else "없음")
 			var gc_s := str(state.get("gameCondition", ""))
-			var gc_ko := "개기 일식" if gc_s == "Eclipse" else ("태양 흑점 폭발 EMP" if gc_s == "SolarFlare" else "정상")
+			var gc_ko := "개기 일식" if gc_s == "Eclipse" else ("태양 흑점 폭발 EMP" if gc_s == "SolarFlare" else ("독성 낙진" if gc_s == "ToxicFallout" else "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
-			return "우주 기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n우라늄 %d · 비취 %d · 트럼보 뿔 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("uraniumCount", 0)), int(state.get("jadeCount", 0)), int(state.get("thrumboHornCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+			return "우주 기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n우라늄 %d · 비취 %d · 고급부품 %d · 트럼보뿔 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("uraniumCount", 0)), int(state.get("jadeCount", 0)), int(state.get("spacerCompCount", 0)), int(state.get("thrumboHornCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
 		var r8_pow := _row(panel_body)
 		_button(r8_pow, "풍력 발전기 (+1955W)", _command.bind("windTurbine", {}))
 		_button(r8_pow, "중포탑 방어선 배치", _command.bind("heavyTurrets", {}))
+		var r9_fire := _row(panel_body)
+		_button(r9_fire, "폭탄사슴 착유·거품기", _command.bind("boomalopeSetup", {}))
+		_button(r9_fire, "소방 거품기 분사!", _command.bind("popFirefoam", {}))
 		var r8_ore := _row(panel_body)
 		_button(r8_ore, "심층 스캐너·시추기", func() -> void:
 			board.overlay = "deep_ore"
 			_command("deepMining", {}))
 		_button(r8_ore, "심층 시추 실행", _command.bind("drillOre", {}))
-		var r8_spc := _row(panel_body, 5)
-		_button(r8_spc, "개기 일식", _command.bind("spaceCondition", {"condition": "Eclipse"}))
-		_button(r8_spc, "흑점 폭발 EMP", _command.bind("spaceCondition", {"condition": "SolarFlare"}))
-		_button(r8_spc, "기상 정상화", _command.bind("spaceCondition", {"condition": ""}))
+		var r8_spc := _row(panel_body, 4)
+		_button(r8_spc, "개기일식", _command.bind("spaceCondition", {"condition": "Eclipse"}))
+		_button(r8_spc, "흑점EMP", _command.bind("spaceCondition", {"condition": "SolarFlare"}))
+		_button(r8_spc, "독성낙진", _command.bind("spaceCondition", {"condition": "ToxicFallout"}))
+		_button(r8_spc, "정상화", _command.bind("spaceCondition", {"condition": ""}))
 		_button(panel_body, "희귀 영물 트럼보 출현! ★", _command.bind("thrumbo", {}))
 		var r5_row := _row(panel_body)
 		_button(r5_row, "호화 실내 단장", _command.bind("luxuryRoom", {}))
@@ -1121,6 +1137,16 @@ func _care() -> void:
 		_button(bio_row, "팔 이식", func() -> void: _bionic_surgery("BionicArm"))
 		_button(bio_row, "다리 이식", func() -> void: _bionic_surgery("BionicLeg"))
 		_button(bio_row, "눈 이식", func() -> void: _bionic_surgery("BionicEye"))
+		_line()
+		_text(panel_body, "구원 포드 추락 난민 구조 (Refugee Pod)", 17, ACCENT)
+		var rfs: Array = state.get("refugees", [])
+		if rfs.is_empty():
+			_text(panel_body, "현재 추락한 구명 포드 난민이 없습니다.", 13, MUTED, true)
+		for rf in rfs:
+			_text(panel_body, "• %s · 출혈 %.2f (긴급 치료 시 합류!)" % [str(rf.get("name", "난민")), float(rf.get("bleed", 0.14))], 14, ALERT)
+		var rf_row := _row(panel_body)
+		_button(rf_row, "구원 포드 추락!", _command.bind("podCrashRefugee", {}))
+		_button(rf_row, "난민 긴급 구조·합류!", _command.bind("rescueRefugee", {}))
 		_line()
 		_text(panel_body, "포로 수용소 · 포섭 (Prisoners)", 17, ACCENT)
 		var prs: Array = state.get("prisoners", [])
@@ -1198,9 +1224,15 @@ func _industry(pawn: Dictionary) -> void:
 	_button(panel_body, "제작대 건설", _set_tool.bind("build:workbench"))
 	if engine_mode == "rworld":
 		var sp_id := str(pawn.get("id", "")) if not pawn.is_empty() else ""
-		_button(panel_body, "전설 해병대 강화복·전자기소총 무장", _command.bind("equipSpacer", {"id": sp_id, "quality": "Legendary"}))
+		var eq_row := _row(panel_body)
+		_button(eq_row, "전설 강화복·소총", _command.bind("equipSpacer", {"id": sp_id, "quality": "Legendary"}))
+		_button(eq_row, "에너지 방어막 벨트", _command.bind("equipShield", {"id": sp_id, "quality": "Masterwork"}))
 		_live(panel_body, func() -> String:
-			return "수제 맥주 %d병 · 암브로시아 %d개 · 화학연료 %d" % [int(state.get("beerCount", 0)), int(state.get("ambrosiaCount", 0)), int(state.get("chemfuelCount", 0))], ACCENT, 13)
+			return "고급 부품 %d개 · 방어막 벨트 %d개 · 연구 배율 %d%%\n수제 맥주 %d병 · 암브로시아 %d개 · 화학연료 %d" % [int(state.get("spacerCompCount", 0)), int(state.get("shieldBeltCount", 0)), int(round(float(state.get("researchSpeedFactor", 1.0)) * 100.0)), int(state.get("beerCount", 0)), int(state.get("ambrosiaCount", 0)), int(state.get("chemfuelCount", 0))], ACCENT, 13)
+		var fab_row := _row(panel_body, 5)
+		_button(fab_row, "첨단 조립실", _command.bind("hitechLab", {}))
+		_button(fab_row, "+고급부품", _command.bind("fabricateSpacer", {"itemDef": "ComponentSpacer"}))
+		_button(fab_row, "+바이오닉팔", _command.bind("fabricateSpacer", {"itemDef": "BionicArm"}))
 		var brew_row := _row(panel_body)
 		_button(brew_row, "양조장·기념비 완공", _command.bind("setupBreweryTomb", {}))
 		_button(brew_row, "맥주·암브로시아 건배!", _command.bind("beerToast", {}))
@@ -1499,6 +1531,29 @@ func _menu_action(id: int) -> void:
 		36:
 			if engine_mode == "rworld":
 				_command("thrumbo", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		37:
+			if engine_mode == "rworld":
+				_command("boomalopeSetup", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		38:
+			if engine_mode == "rworld":
+				var next_tf := "" if str(state.get("gameCondition", "")) == "ToxicFallout" else "ToxicFallout"
+				_command("spaceCondition", {"condition": next_tf})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		39:
+			if engine_mode == "rworld":
+				var pid9 := str(selected[0]) if not selected.is_empty() else ""
+				_command("hitechLab", {})
+				_command("equipShield", {"id": pid9, "quality": "Masterwork"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		40:
+			if engine_mode == "rworld":
+				_command("podCrashRefugee", {})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

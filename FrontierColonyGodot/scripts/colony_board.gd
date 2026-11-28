@@ -14,7 +14,7 @@ const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
 const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret", "hitech_bench", "multi_analyzer", "fabrication_bench"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -46,7 +46,10 @@ const BUILDING_TEX_MAP := {
 	"ElectricStove": "things/building/production/tablestoveelectric_south.png",
 	"FueledStove": "things/building/production/tablestoveelectric_south.png",
 	"SimpleResearchBench": "things/building/production/researchbenchsimple_north.png",
-	"HiTechResearchBench": "things/building/production/researchbenchsimple_north.png",
+	"HiTechResearchBench": "things/building/production/researchbenchhitech_south.png",
+	"MultiAnalyzer": "things/building/misc/multianalyzer.png",
+	"FabricationBench": "things/building/production/fabricationbench_south.png",
+	"FirefoamPopper": "things/building/misc/firefoampopper.png",
 	"TableButcher": "things/building/production/tablebutcher_south.png",
 	"TableMachining": "things/building/production/tablebutcher_south.png",
 	"SolarGenerator": "things/building/power/solarcollector.png",
@@ -124,6 +127,11 @@ const ITEM_TEX_MAP := {
 	"Ambrosia": "things/item/drug/ambrosia/ambrosia_b.png",
 	"AIPersonaCore": "things/item/special/aipersonacore.png",
 	"ThrumboHorn": "things/item/special/thrumbohorn.png",
+	"ComponentSpacer": "things/item/resource/componentspacer/componentspacer.png",
+	"Apparel_ShieldBelt": "things/pawn/humanlike/apparel/shieldbelt/shieldbelt.png",
+	"BionicArm": "things/item/health/healthitem.png",
+	"BionicLeg": "things/item/health/healthitem.png",
+	"BionicEye": "things/item/health/healthitem.png",
 }
 const ANIMAL_SCALE := {
 	"Thrumbo": 1.78,
@@ -485,6 +493,8 @@ func _draw() -> void:
 	if _is_rworld():
 		for pr in _state.get("prisoners", []):
 			actors.append({"data": pr, "kind": "prisoner"})
+		for rf in _state.get("refugees", []):
+			actors.append({"data": rf, "kind": "refugee"})
 		for a in _state.get("animals", []):
 			actors.append({"data": a, "kind": "animal"})
 		var visitor: Variant = _state.get("trade", {}).get("visitor")
@@ -562,6 +572,14 @@ func _draw_rworld_filth(cell: Vector2i, fl: Dictionary) -> void:
 	var pos := Vector2(cell)
 	var kind := str(fl.get("kind", "blood"))
 	var alpha := clampf(0.45 + float(fl.get("count", 1)) * 0.12, 0.45, 0.85)
+	if kind == "firefoam":
+		var fvariants: Array[String] = ["things/filth/firefoam/firefoama.png", "things/filth/firefoam/firefoamb.png", "things/filth/firefoam/firefoamc.png"]
+		var ftex := _load_rw_tex(fvariants[int(fl.get("variant", 0)) % fvariants.size()])
+		if ftex != null:
+			draw_texture_rect(ftex, Rect2(pos + Vector2(0.02, 0.02), Vector2(0.96, 0.96)), false, Color(1.0, 0.93, 0.97, 0.92))
+		else:
+			draw_circle(pos + Vector2(0.5, 0.5), 0.34, Color(0.96, 0.88, 0.93, 0.85))
+		return
 	if kind == "rubble":
 		var rtex := _load_rw_tex("things/filth/rubblerock/rubblea.png")
 		if rtex != null:
@@ -888,6 +906,18 @@ func _draw_rworld_space_condition() -> void:
 		draw_rect(banner, Color(0.26, 0.14, 0.05, 0.93))
 		draw_rect(banner, Color("#ffbe55"), false, 1.6)
 		draw_string(font, banner.position + Vector2(14.0, 22.0), "⚡ 태양 흑점 폭발 (EMP) · 모든 전기 설비·포탑 일시 마비!", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#ffe9b8"))
+	elif cond == "ToxicFallout":
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.30, 0.52, 0.12, 0.22))
+		var fall := _clock * 68.0
+		for i in range(72):
+			var sway := sin(_clock * 1.6 + float(i) * 0.81) * 24.0
+			var tx := fposmod(float(i * 191 + 37) * 2.27 + sway + fall * 0.35, size.x + 40.0) - 20.0
+			var ty := fposmod(float(i * 127 + 19) * 3.13 + fall * (0.65 + float(i % 4) * 0.15), size.y + 40.0) - 20.0
+			draw_circle(Vector2(tx, ty), 1.9 + float(i % 3) * 0.85, Color(0.76, 0.96, 0.36, 0.58), true, -1.0, true)
+		var banner := Rect2(Vector2(14.0, 12.0), Vector2(458.0, 34.0))
+		draw_rect(banner, Color(0.11, 0.22, 0.06, 0.93))
+		draw_rect(banner, Color("#a6f24b"), false, 1.6)
+		draw_string(font, banner.position + Vector2(14.0, 22.0), "☣ 독성 낙진 진행 중 · 야외 노출 시 독성 축적! 지붕 아래로 대피하세요", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#e2ffb8"))
 
 
 func _draw_rworld_ancient_and_room_badges() -> void:
@@ -957,6 +987,10 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 					col = Color("#4be8ff")
 				elif bdn == "Turret_Autocannon" or bdn == "Turret_Sniper":
 					col = Color("#ffd268")
+				elif bdn in ["HiTechResearchBench", "FabricationBench", "MultiAnalyzer"]:
+					col = Color("#72f0ff")
+				elif bdn == "FirefoamPopper":
+					col = Color("#ff9ec4")
 				elif bdn == "Hive" or bdn == "GlowPod":
 					col = Color("#8cf24b")
 				elif bdn == "HydroponicsBasin":
@@ -1630,6 +1664,52 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			_draw_building_hp(pos, building)
 			return
 
+	# 2h. Phase 9: Hi-Tech Research Bench + MultiAnalyzer, Spacer Fabrication Bench & Firefoam Popper
+	if def_name in ["HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "FirefoamPopper"]:
+		var is_emp9 := (str(_state.get("gameCondition", "")) == "SolarFlare")
+		if def_name == "HiTechResearchBench" or def_name == "FabricationBench":
+			var b9_tex := _sprite_for_def(def_name, stuff, rot)
+			var active9 := bool(building.get("powered", false)) and not is_emp9
+			draw_rect(Rect2(pos + Vector2(-0.48, 0.02), Vector2(1.96, 1.02)), Color(0.05, 0.08, 0.09, 0.40))
+			if def_name == "HiTechResearchBench" and active9:
+				# Draw glowing cyan analyzer link line to nearby MultiAnalyzer
+				for dy9 in range(-3, 4):
+					for dx9 in range(-3, 4):
+						var mc9 := cell + Vector2i(dx9, dy9)
+						if _building_def_at(mc9, tiles, dims) == "MultiAnalyzer":
+							draw_dashed_line(pos + Vector2(0.50, 0.50), Vector2(mc9) + Vector2(0.50, 0.50), Color(0.45, 0.95, 1.0, 0.72), 0.045, 0.16, true, true)
+			if b9_tex != null:
+				draw_texture_rect(b9_tex, Rect2(pos + Vector2(-0.54, -0.12), Vector2(2.08, 1.20)), false)
+			if def_name == "FabricationBench" and active9:
+				var spark_r := 0.09 + absf(sin(_clock * 12.0)) * 0.06
+				draw_circle(pos + Vector2(0.50, 0.44), spark_r, Color(0.55, 0.96, 1.0, 0.80), true, -1.0, true)
+			draw_circle(pos + Vector2(1.24, 0.88), 0.085, Color("#6ef5ff") if active9 else Color("#e06855"), true, -1.0, true)
+			if is_emp9:
+				_draw_emp_sparks(pos + Vector2(0.50, 0.50))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "MultiAnalyzer":
+			var ma_tex := _sprite_for_def(def_name, stuff, rot)
+			var active_m := bool(building.get("powered", false)) and not is_emp9
+			draw_circle(pos + Vector2(0.50, 0.56), 0.52, Color(0.05, 0.09, 0.09, 0.38), true, -1.0, true)
+			if active_m:
+				var mp := 0.88 + sin(_clock * 4.8) * 0.12
+				draw_arc(pos + Vector2(0.50, 0.50), 0.62 * mp, 0.0, TAU, 24, Color(0.42, 0.96, 0.88, 0.55), 0.045, true)
+			if ma_tex != null:
+				draw_texture_rect(ma_tex, Rect2(pos + Vector2(-0.14, -0.14), Vector2(1.28, 1.28)), false)
+			if is_emp9:
+				_draw_emp_sparks(pos + Vector2(0.50, 0.50))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "FirefoamPopper":
+			var fp_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_circle(pos + Vector2(0.50, 0.60), 0.36, Color(0.06, 0.08, 0.07, 0.36), true, -1.0, true)
+			draw_arc(pos + Vector2(0.50, 0.50), 0.44, 0.0, TAU, 20, Color(1.0, 0.72, 0.84, 0.45), 0.035, true)
+			if fp_tex != null:
+				draw_texture_rect(fp_tex, Rect2(pos + Vector2(0.06, 0.02), Vector2(0.88, 0.92)), false)
+			_draw_building_hp(pos, building)
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -1774,6 +1854,8 @@ func _draw_rworld_animal(animal: Dictionary, pos: Vector2) -> void:
 	var max_hp := float(animal.get("maxHp", 50.0))
 	if hp < max_hp - 0.5:
 		_bar(pos + Vector2(-0.26, -0.52), 0.52, hp / maxf(1.0, max_hp), Color("#e57d65"))
+	if sp == "Boomalope" and bool(animal.get("tamed", false)):
+		_bar(pos + Vector2(-0.26, 0.24), 0.52, float(animal.get("chemfuelFullness", 0.5)), Color("#f5c258"))
 
 	# Name pill for rare Thrumbo, tamed pets, pack muffalo, or selected/manhunter animals
 	if sp == "Thrumbo" or bool(animal.get("tamed", false)) or bool(animal.get("manhunter", false)) or _selected_animal == str(animal.get("id", "")):
@@ -1885,6 +1967,7 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	var hostile := (kind == "raider")
 	var is_trader := (kind == "trader")
 	var is_prisoner := (kind == "prisoner")
+	var is_refugee := (kind == "refugee")
 	var selected := _selected.has(actor.get("id"))
 	var dead := bool(actor.get("dead", false))
 	var downed := bool(actor.get("downed", false))
@@ -1972,6 +2055,28 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	elif bool(actor.get("drafted", false)):
 		draw_arc(pos + Vector2(0.0, 0.16), 0.38, 0.0, TAU, 24, Color(0.52, 0.88, 0.58, 0.72), 0.036, true)
 
+	# Energy Shield Belt Bubble (RimWorld Apparel_ShieldBelt)
+	var sh_max := float(actor.get("shieldMax", 0.0))
+	var sh_cur := float(actor.get("shieldEnergy", 0.0))
+	if sh_max > 0.0 and not dead:
+		if sh_cur > 0.0:
+			var sb_tex := _load_rw_tex("other/shieldbubble.png")
+			var ratio_s := clampf(sh_cur / sh_max, 0.0, 1.0)
+			var bsz := (1.42 + ratio_s * 0.24) * (0.97 + sin(_clock * 4.5 + pos.x) * 0.03)
+			if sb_tex != null:
+				draw_texture_rect(sb_tex, Rect2(pos + Vector2(-bsz * 0.5, -bsz * 0.5 - 0.08), Vector2(bsz, bsz)), false, Color(0.42, 0.92, 1.0, 0.86))
+			draw_arc(pos + Vector2(0.0, -0.08), bsz * 0.47, 0.0, TAU, 28, Color(0.58, 0.96, 1.0, 0.68), 0.038, true)
+			_bar(pos + Vector2(-0.30, -0.74), 0.60, ratio_s, Color("#62f0ff"))
+		else:
+			var crk_tex := _load_rw_tex("things/mote/shieldbubble_brokencracks.png")
+			if crk_tex != null:
+				draw_texture_rect(crk_tex, Rect2(pos + Vector2(-0.74, -0.82), Vector2(1.48, 1.48)), false, Color(0.60, 0.92, 1.0, 0.62))
+
+	if is_refugee and not dead:
+		var rbadge := pos + Vector2(0.36, -0.52)
+		draw_circle(rbadge, 0.19, Color("#b83b3b"), true, -1.0, true)
+		_cross(rbadge, 0.11, IVORY)
+
 	var job = actor.get("job")
 	if job is Dictionary and float(job.get("progress", 0.0)) > 0.0 and actor.get("path", []).is_empty():
 		var progress := float(job.get("progress", 0.0)) / maxf(0.001, float(job.get("total", 100.0)))
@@ -1979,13 +2084,13 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 
 	var health := float(actor.get("health", 100.0))
 	var max_health := float(actor.get("maxHp", 100.0))
-	if not dead and not is_trader and (health < max_health - 1.0 or hostile):
-		_bar(pos + Vector2(-0.28, -0.62), 0.56, health / maxf(1.0, max_health), Color("#e56d57") if hostile else Color("#90cf89"))
+	if not dead and not is_trader and (health < max_health - 1.0 or hostile or is_refugee):
+		_bar(pos + Vector2(-0.28, -0.62), 0.56, health / maxf(1.0, max_health), Color("#e56d57") if (hostile or is_refugee) else Color("#90cf89"))
 
-	var label_name := "상단 상인" if is_trader else (("%s (저항 %.1f)" % [str(actor.get("name", "")), float(actor.get("resistance", 0.0))]) if is_prisoner else str(actor.get("name", "")))
+	var label_name := "상단 상인" if is_trader else (("구조 대기 · %s" % str(actor.get("name", ""))) if is_refugee else (("%s (저항 %.1f)" % [str(actor.get("name", "")), float(actor.get("resistance", 0.0))]) if is_prisoner else str(actor.get("name", ""))))
 	if not label_name.is_empty():
-		var pill_bg := Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.36, 0.21, 0.06, 0.86) if is_prisoner else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80)))
-		var pill_fg := Color("#ffb4a4") if hostile else (Color("#ffd285") if is_prisoner else (Color("#9be6b2") if is_trader else Color("#f4ecd6")))
+		var pill_bg := Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.10, 0.24, 0.36, 0.90) if is_refugee else (Color(0.36, 0.21, 0.06, 0.86) if is_prisoner else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80))))
+		var pill_fg := Color("#ffb4a4") if hostile else (Color("#9ee8ff") if is_refugee else (Color("#ffd285") if is_prisoner else (Color("#9be6b2") if is_trader else Color("#f4ecd6"))))
 		_draw_name_pill(pos + Vector2(0.0, 0.52), label_name, pill_bg, pill_fg)
 
 
@@ -2295,6 +2400,12 @@ func _draw_effect(effect: Dictionary) -> void:
 			draw_circle(pos, cur_r * 0.46, Color(1.0, 0.86, 0.42, (1.0 - progress) * 0.65), true, -1.0, true)
 			draw_arc(pos, cur_r, 0.0, TAU, 40, Color(1.0, 0.90, 0.52, (1.0 - progress) * 0.95), 0.16, true)
 			_draw_world_text(pos + Vector2(0.0, -0.5 - progress * 0.6), str(effect.get("text", "탈출 발사!")), Color("#fff2b2"), 26)
+		"firefoam_burst":
+			var max_rf := float(effect.get("radius", 3.6))
+			var cur_rf := lerpf(0.5, max_rf, progress)
+			draw_circle(pos, cur_rf * 0.88, Color(0.98, 0.90, 0.95, (1.0 - progress) * 0.52), true, -1.0, true)
+			draw_arc(pos, cur_rf, 0.0, TAU, 36, Color(1.0, 0.96, 0.98, (1.0 - progress) * 0.95), 0.15, true)
+			_draw_world_text(pos + Vector2(0.0, -0.5 - progress * 0.5), str(effect.get("text", "소방 거품 분사!")), Color("#fff2fa"), 25)
 		_:
 			draw_arc(pos - Vector2.UP * 0.025, 0.14 + progress * 0.42, 0.0, TAU, 20, color, 0.045, true)
 			var message := str(effect.get("text", ""))

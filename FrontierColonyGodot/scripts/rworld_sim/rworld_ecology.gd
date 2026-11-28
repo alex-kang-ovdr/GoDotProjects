@@ -110,6 +110,8 @@ func ignite_cell(map: RWorldMap, cell: Vector2i, size: float = 0.25) -> bool:
 	var ci := map.idx(cell)
 	if map.fire_grid.has(ci):
 		return false
+	if map.filth_grid.has(ci) and str(map.filth_grid[ci].get("kind", "")) == "firefoam":
+		return false
 	var flam := _cell_flammability(map, ci)
 	if flam <= 0.0:
 		return false
