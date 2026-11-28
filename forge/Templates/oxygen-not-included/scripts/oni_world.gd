@@ -81,6 +81,7 @@ var meteors_blocked := 0
 var meteors_intercepted := 0
 var demolior_active := false
 var interceptor_missiles: Array[Dictionary] = []
+var miner_beams: Array[Dictionary] = []
 var bunker_closed := false
 var has_solid_rail: PackedByteArray = PackedByteArray()
 var srail_el: PackedStringArray = PackedStringArray()
@@ -930,6 +931,7 @@ func generate(p_seed := 73, p_preset := "") -> void:
 
 	# 원작 생물 10종 스폰 (길들이기/번식/과밀/부화 풀 라이프사이클 지원)
 	critters.clear()
+	miner_beams.clear()
 	var init_critters: Array[Dictionary] = [
 		{"id": "critter_hatch", "name_ko": "해치", "pos": Vector2(22.0, 16.0), "dir": 1.0, "fly": false, "swim": false, "timer": 1.2},
 		{"id": "critter_puft", "name_ko": "푸프", "pos": Vector2(25.5, 14.3), "dir": -1.0, "fly": true, "swim": false, "timer": 0.8},
@@ -1334,10 +1336,14 @@ func get_filter_target(x: int, y: int) -> String:
 		return ""
 	var i := idx(x, y)
 	var b := building[i]
-	if b == "gas_filter":
+	if b == "gas_filter" or b == "gas_element_sensor":
 		return String(filter_target.get(i, "Hydrogen"))
 	if b == "liquid_filter":
 		return String(filter_target.get(i, "DirtyWater"))
+	if b == "liquid_element_sensor":
+		return String(filter_target.get(i, "Water"))
+	if b == "conveyor_element_sensor":
+		return String(filter_target.get(i, "IronOre"))
 	return ""
 
 func cycle_filter_target(x: int, y: int) -> String:
@@ -1345,9 +1351,15 @@ func cycle_filter_target(x: int, y: int) -> String:
 		return ""
 	var i := idx(x, y)
 	var b := building[i]
-	if b != "gas_filter" and b != "liquid_filter":
+	if not (b in ["gas_filter", "liquid_filter", "gas_element_sensor", "liquid_element_sensor", "conveyor_element_sensor"]):
 		return ""
-	var list: Array = OniElements.csharp_mechanics.get("gas_filter_elements", ["Hydrogen", "Oxygen", "CarbonDioxide", "Steam", "Methane", "ChlorineGas"]) if b == "gas_filter" else OniElements.csharp_mechanics.get("liquid_filter_elements", ["DirtyWater", "Water", "CrudeOil", "Petroleum"])
+	var list: Array = []
+	if b == "gas_filter" or b == "gas_element_sensor":
+		list = OniElements.csharp_mechanics.get("gas_filter_elements", ["Hydrogen", "Oxygen", "CarbonDioxide", "Steam", "Methane", "ChlorineGas"])
+	elif b == "conveyor_element_sensor":
+		list = ["IronOre", "Carbon", "Sand", "WoodLog", "UraniumOre", "Diamond"]
+	else:
+		list = ["DirtyWater", "Water", "CrudeOil", "Petroleum", "Ethanol", "SuperCoolant"]
 	var cur := get_filter_target(x, y)
 	var ci := list.find(cur)
 	var nxt := String(list[(ci + 1) % list.size()])
@@ -1625,7 +1637,7 @@ func _init_space_missions() -> void:
 		{"id": "ASTEROIDS.CARBONACEOUSASTEROID", "fallback": "탄소질 소행성", "dist": "10,000 km", "ring": 1, "ang": -2.25, "col": Color(0.58, 0.56, 0.54), "reward_el": "Carbon", "reward_kg": 1600.0, "banks": 15},
 		{"id": "ASTEROIDS.METALLICASTEROID", "fallback": "금속 소행성", "dist": "20,000 km", "ring": 2, "ang": -1.10, "col": Color(0.84, 0.72, 0.36), "reward_el": "GoldAmalgam", "reward_kg": 1200.0, "banks": 25},
 		{"id": "ASTEROIDS.GOLDASTEROID", "fallback": "황금 소행성", "dist": "30,000 km", "ring": 3, "ang": -1.92, "col": Color(1.0, 0.84, 0.28), "reward_el": "IronOre", "reward_kg": 1800.0, "banks": 35},
-		{"id": "ARTIFACT_POI.GRAVITASSPACESTATION1", "fallback": "파괴된 위성", "dist": "40,000 km", "ring": 4, "ang": -0.78, "col": Color(0.42, 0.86, 1.0), "reward_el": "Cuprite", "reward_kg": 1500.0, "banks": 50},
+		{"id": "ARTIFACT_POI.GRAVITASSPACESTATION1", "fallback": "파괴된 위성", "dist": "40,000 km", "ring": 4, "ang": -0.78, "col": Color(0.42, 0.86, 1.0), "reward_el": "Cuprite", "reward_kg": 1500.0, "reward_el2": "UraniumOre", "reward_kg2": 240.0, "banks": 50},
 		{"id": "PLANETS.ICEPLANET", "fallback": "얼음 행성", "dist": "50,000 km", "ring": 5, "ang": -2.42, "col": Color(0.55, 0.88, 1.0), "reward_el": "Ice", "reward_kg": 2400.0, "banks": 70},
 		{"id": "ARTIFACT_POI.RUSSELSTEAPOT", "fallback": "그라비타스 정거장", "dist": "50,000 km", "ring": 5, "ang": -1.38, "col": Color(0.84, 0.52, 0.98), "reward_el": "GoldAmalgam", "reward_kg": 2200.0, "banks": 90},
 		{"id": "SPACE.FULLERENENEBULA", "fallback": "풀러렌 성운", "dist": "60,000 km", "ring": 6, "ang": -1.62, "col": Color(0.38, 0.98, 0.86), "reward_el": "Fullerene", "reward_kg": 120.0, "reward_el2": "Niobium", "reward_kg2": 180.0, "banks": 120},
@@ -2962,7 +2974,14 @@ func step_conduit_tick() -> void:
 			# 인접 액체관 중 같은 원소(또는 빈 관)이면서 질량이 적은 쪽으로 흐름
 			var is_proc_out := (b == "water_sieve" and pel == "Water") or (b == "oil_refinery" and pel == "Petroleum") or is_lflt or b == "liquid_shutoff"
 			var cand_dirs: Array[Vector2i] = dirs
-			if is_lflt:
+			if b == "liquid_bridge":
+				var h_jmp := in_bounds(x - 1, y) and in_bounds(x + 1, y) and has_liquid_pipe[idx(x - 1, y)] == 1 and has_liquid_pipe[idx(x + 1, y)] == 1
+				var v_jmp := (not h_jmp) and in_bounds(x, y - 1) and in_bounds(x, y + 1) and has_liquid_pipe[idx(x, y - 1)] == 1 and has_liquid_pipe[idx(x, y + 1)] == 1
+				if h_jmp:
+					cand_dirs = [Vector2i(0, 1), Vector2i(0, -1)]
+				elif v_jmp:
+					cand_dirs = [Vector2i(1, 0), Vector2i(-1, 0)]
+			elif is_lflt:
 				var flt_el := get_filter_target(x, y)
 				if pel == flt_el:
 					cand_dirs = flt_match_dirs
@@ -2980,6 +2999,13 @@ func step_conduit_tick() -> void:
 				var ni := idx(nx, ny)
 				if has_liquid_pipe[ni] == 0:
 					continue
+				# 브리지 타일과 교차하는 수직/수평 관 간 혼입 차단
+				if building[ni] == "liquid_bridge":
+					var bh_jmp := in_bounds(nx - 1, ny) and in_bounds(nx + 1, ny) and has_liquid_pipe[idx(nx - 1, ny)] == 1 and has_liquid_pipe[idx(nx + 1, ny)] == 1
+					if bh_jmp and d.x != 0:
+						continue
+					if (not bh_jmp) and d.y != 0:
+						continue
 				# 처리기 출력물은 원료 펌프 쪽으로 역류 방지
 				if is_proc_out and building[ni] == "liquid_pump":
 					continue
@@ -3005,6 +3031,36 @@ func step_conduit_tick() -> void:
 						next_lm[i] = 0.0
 						next_le[i] = ""
 						next_lg[i] = 0.0
+	# LiquidConduitBridgeConfig: 교차 배관과 무혼합으로 좌→우(또는 상→하) 1칸 점프 전달
+	for y_lb in range(1, HEIGHT - 1):
+		for x_lb in range(1, WIDTH - 1):
+			var bi_lb := idx(x_lb, y_lb)
+			if building[bi_lb] != "liquid_bridge":
+				continue
+			var in_lb := -1
+			var out_lb := -1
+			if has_liquid_pipe[idx(x_lb - 1, y_lb)] == 1 and has_liquid_pipe[idx(x_lb + 1, y_lb)] == 1:
+				in_lb = idx(x_lb - 1, y_lb)
+				out_lb = idx(x_lb + 1, y_lb)
+			elif has_liquid_pipe[idx(x_lb, y_lb - 1)] == 1 and has_liquid_pipe[idx(x_lb, y_lb + 1)] == 1:
+				in_lb = idx(x_lb, y_lb - 1)
+				out_lb = idx(x_lb, y_lb + 1)
+			if in_lb >= 0 and out_lb >= 0:
+				var av_lb := minf(prev_lm[in_lb], next_lm[in_lb])
+				var el_lb := prev_le[in_lb] if not prev_le[in_lb].is_empty() else next_le[in_lb]
+				if av_lb > 0.05 and not el_lb.is_empty() and (next_lm[out_lb] < 0.05 or next_le[out_lb].is_empty() or next_le[out_lb] == el_lb):
+					var mv_lb := minf(av_lb, OniElements.LIQUID_PIPE_MAX_KG - next_lm[out_lb])
+					if mv_lb > 0.05:
+						var tot_lb := next_lm[out_lb] + mv_lb
+						next_lt[out_lb] = (next_lm[out_lb] * next_lt[out_lb] + mv_lb * prev_lt[in_lb]) / maxf(0.001, tot_lb)
+						next_lm[in_lb] -= mv_lb
+						next_lm[out_lb] = tot_lb
+						next_le[out_lb] = el_lb
+						if next_lm[in_lb] < 0.05:
+							next_lm[in_lb] = 0.0
+							next_le[in_lb] = ""
+							next_lg[in_lb] = 0.0
+						machine_running[bi_lb] = 1
 	lpipe_mass = next_lm
 	lpipe_el = next_le
 	lpipe_temp = next_lt
@@ -3073,9 +3129,10 @@ func step_conduit_tick() -> void:
 			var is_gflt := b == "gas_filter"
 			if is_gflt:
 				machine_running[i] = 1
-			if b == "gas_vent" and not is_solid_cell(x, y):
-				if (gas_el[i] == "Vacuum" or gas_el[i] == pge) and gas_mass[i] < 2.0:
-					var out_m := minf(avail_gm, 2.0 - gas_mass[i])
+			if (b == "gas_vent" or b == "high_pressure_vent") and not is_solid_cell(x, y):
+				var vent_cap := 20.0 if b == "high_pressure_vent" else 2.0
+				if (gas_el[i] == "Vacuum" or gas_el[i] == pge) and gas_mass[i] < vent_cap:
+					var out_m := minf(avail_gm, vent_cap - gas_mass[i])
 					var tot_g := gas_mass[i] + out_m
 					temp_c[i] = (gas_mass[i] * temp_c[i] + out_m * prev_gt[i]) / maxf(0.001, tot_g)
 					gas_el[i] = pge
@@ -3091,9 +3148,17 @@ func step_conduit_tick() -> void:
 						next_gm[i] = 0.0
 						next_ge[i] = "Vacuum"
 						next_gg[i] = 0.0
+					machine_running[i] = 1
 					continue
 			var g_dirs: Array[Vector2i] = dirs
-			if is_gflt:
+			if b == "gas_bridge":
+				var gh_jmp := in_bounds(x - 1, y) and in_bounds(x + 1, y) and has_gas_pipe[idx(x - 1, y)] == 1 and has_gas_pipe[idx(x + 1, y)] == 1
+				var gv_jmp := (not gh_jmp) and in_bounds(x, y - 1) and in_bounds(x, y + 1) and has_gas_pipe[idx(x, y - 1)] == 1 and has_gas_pipe[idx(x, y + 1)] == 1
+				if gh_jmp:
+					g_dirs = [Vector2i(0, 1), Vector2i(0, -1)]
+				elif gv_jmp:
+					g_dirs = [Vector2i(1, 0), Vector2i(-1, 0)]
+			elif is_gflt:
 				var gflt_el := get_filter_target(x, y)
 				if pge == gflt_el:
 					g_dirs = flt_match_dirs
@@ -3108,6 +3173,12 @@ func step_conduit_tick() -> void:
 				if not in_bounds(nx, ny):
 					continue
 				var ni := idx(nx, ny)
+				if building[ni] == "gas_bridge":
+					var bgh_jmp := in_bounds(nx - 1, ny) and in_bounds(nx + 1, ny) and has_gas_pipe[idx(nx - 1, ny)] == 1 and has_gas_pipe[idx(nx + 1, ny)] == 1
+					if bgh_jmp and d.x != 0:
+						continue
+					if (not bgh_jmp) and d.y != 0:
+						continue
 				if has_gas_pipe[ni] == 1 and (next_ge[ni] == "Vacuum" or next_ge[ni] == pge) and next_gm[ni] < lowest:
 					lowest = next_gm[ni]
 					best_ni = ni
@@ -3130,6 +3201,35 @@ func step_conduit_tick() -> void:
 						next_gm[i] = 0.0
 						next_ge[i] = "Vacuum"
 						next_gg[i] = 0.0
+	for y_gb in range(1, HEIGHT - 1):
+		for x_gb in range(1, WIDTH - 1):
+			var bi_gb := idx(x_gb, y_gb)
+			if building[bi_gb] != "gas_bridge":
+				continue
+			var in_gb := -1
+			var out_gb := -1
+			if has_gas_pipe[idx(x_gb - 1, y_gb)] == 1 and has_gas_pipe[idx(x_gb + 1, y_gb)] == 1:
+				in_gb = idx(x_gb - 1, y_gb)
+				out_gb = idx(x_gb + 1, y_gb)
+			elif has_gas_pipe[idx(x_gb, y_gb - 1)] == 1 and has_gas_pipe[idx(x_gb, y_gb + 1)] == 1:
+				in_gb = idx(x_gb, y_gb - 1)
+				out_gb = idx(x_gb, y_gb + 1)
+			if in_gb >= 0 and out_gb >= 0:
+				var av_gb := minf(prev_gm[in_gb], next_gm[in_gb])
+				var el_gb := prev_ge[in_gb]
+				if av_gb > 0.01 and el_gb != "Vacuum" and not el_gb.is_empty() and (next_ge[out_gb] == "Vacuum" or next_ge[out_gb] == el_gb):
+					var mv_gb := minf(av_gb, OniElements.GAS_PIPE_MAX_KG - next_gm[out_gb])
+					if mv_gb > 0.01:
+						var tot_gb := next_gm[out_gb] + mv_gb
+						next_gt[out_gb] = (next_gm[out_gb] * next_gt[out_gb] + mv_gb * prev_gt[in_gb]) / maxf(0.001, tot_gb)
+						next_gm[in_gb] -= mv_gb
+						next_gm[out_gb] = tot_gb
+						next_ge[out_gb] = el_gb
+						if next_gm[in_gb] < 0.005:
+							next_gm[in_gb] = 0.0
+							next_ge[in_gb] = "Vacuum"
+							next_gg[in_gb] = 0.0
+						machine_running[bi_gb] = 1
 	gpipe_mass = next_gm
 	gpipe_el = next_ge
 	gpipe_temp = next_gt
@@ -3180,8 +3280,16 @@ func step_conduit_tick() -> void:
 					next_sm[si_r] = 0.0
 					next_se[si_r] = ""
 				continue
+			var s_dirs: Array[Vector2i] = dirs
+			if sb_id == "conveyor_bridge":
+				var sh_jmp := in_bounds(x_s - 1, y_s) and in_bounds(x_s + 1, y_s) and has_solid_rail[idx(x_s - 1, y_s)] == 1 and has_solid_rail[idx(x_s + 1, y_s)] == 1
+				var sv_jmp := (not sh_jmp) and in_bounds(x_s, y_s - 1) and in_bounds(x_s, y_s + 1) and has_solid_rail[idx(x_s, y_s - 1)] == 1 and has_solid_rail[idx(x_s, y_s + 1)] == 1
+				if sh_jmp:
+					s_dirs = [Vector2i(0, 1), Vector2i(0, -1)]
+				elif sv_jmp:
+					s_dirs = [Vector2i(1, 0), Vector2i(-1, 0)]
 			var best_sni := -1
-			for ds: Vector2i in dirs:
+			for ds: Vector2i in s_dirs:
 				var snx: int = x_s + ds.x
 				var sny: int = y_s + ds.y
 				if not in_bounds(snx, sny):
@@ -3189,6 +3297,12 @@ func step_conduit_tick() -> void:
 				var sni := idx(snx, sny)
 				if has_solid_rail[sni] == 0 or building[sni] == "conveyor_loader":
 					continue
+				if building[sni] == "conveyor_bridge":
+					var bsh_jmp := in_bounds(snx - 1, sny) and in_bounds(snx + 1, sny) and has_solid_rail[idx(snx - 1, sny)] == 1 and has_solid_rail[idx(snx + 1, sny)] == 1
+					if bsh_jmp and ds.x != 0:
+						continue
+					if (not bsh_jmp) and ds.y != 0:
+						continue
 				if next_sm[sni] < 0.05 or next_se[sni].is_empty() or (next_se[sni] == pse and next_sm[sni] < 20.0 - 0.1):
 					best_sni = sni
 					break
@@ -3201,6 +3315,32 @@ func step_conduit_tick() -> void:
 					if next_sm[si_r] < 0.05:
 						next_sm[si_r] = 0.0
 						next_se[si_r] = ""
+	for y_cb in range(1, HEIGHT - 1):
+		for x_cb in range(1, WIDTH - 1):
+			var bi_cb := idx(x_cb, y_cb)
+			if building[bi_cb] != "conveyor_bridge":
+				continue
+			var in_cb := -1
+			var out_cb := -1
+			if has_solid_rail[idx(x_cb - 1, y_cb)] == 1 and has_solid_rail[idx(x_cb + 1, y_cb)] == 1:
+				in_cb = idx(x_cb - 1, y_cb)
+				out_cb = idx(x_cb + 1, y_cb)
+			elif has_solid_rail[idx(x_cb, y_cb - 1)] == 1 and has_solid_rail[idx(x_cb, y_cb + 1)] == 1:
+				in_cb = idx(x_cb, y_cb - 1)
+				out_cb = idx(x_cb, y_cb + 1)
+			if in_cb >= 0 and out_cb >= 0:
+				var av_cb := minf(prev_sm[in_cb], next_sm[in_cb])
+				var el_cb := prev_se[in_cb] if not prev_se[in_cb].is_empty() else next_se[in_cb]
+				if av_cb > 0.05 and not el_cb.is_empty() and (next_sm[out_cb] < 0.05 or next_se[out_cb].is_empty() or (next_se[out_cb] == el_cb and next_sm[out_cb] < 19.9)):
+					var mv_cb := minf(av_cb, 20.0 - next_sm[out_cb])
+					if mv_cb > 0.05:
+						next_sm[in_cb] -= mv_cb
+						next_sm[out_cb] += mv_cb
+						next_se[out_cb] = el_cb
+						if next_sm[in_cb] < 0.05:
+							next_sm[in_cb] = 0.0
+							next_se[in_cb] = ""
+						machine_running[bi_cb] = 1
 	srail_mass = next_sm
 	srail_el = next_se
 	_step_conduit_thermal_and_phase(OniElements.CONDUIT_TICK_DT)
@@ -3225,6 +3365,24 @@ func _step_conduit_thermal_and_phase(dt: float) -> void:
 						var dq := clampf(k_eff * dt_t * dt * 2.2, -max_dq, max_dq)
 						lpipe_temp[i] = clampf(lpipe_temp[i] + dq / c_pipe, -270.0, 2200.0)
 						temp_c[i] = clampf(temp_c[i] - dq / c_cell, -270.0, 2200.0)
+				# ContactConductivePipeBridgeConfig (전도성 열전달 패널): 진공 속에서도 인접/자체 설비와 냉각 배관 간 직접 에너지 보존 열교환!
+				if building[i] == "conductive_panel":
+					for off_cp: int in [-1, 1, 0]:
+						var cpx: int = x + off_cp
+						if not in_bounds(cpx, y):
+							continue
+						var cpi := idx(cpx, y)
+						if off_cp != 0 and building[cpi].is_empty():
+							continue
+						var c_mach := maxf(10.0 if off_cp == 0 else 45.0, _cell_thermal_mass(cpi))
+						var dt_cp := temp_c[cpi] - lpipe_temp[i]
+						if absf(dt_cp) > 0.02:
+							var c_h_cp := (c_pipe * c_mach) / (c_pipe + c_mach)
+							var max_cp_q := absf(c_h_cp * dt_cp) * 0.45
+							var dq_cp := clampf(22.0 * dt_cp * dt * 4.5, -max_cp_q, max_cp_q)
+							lpipe_temp[i] = clampf(lpipe_temp[i] + dq_cp / c_pipe, -270.0, 2200.0)
+							temp_c[cpi] = clampf(temp_c[cpi] - dq_cp / c_mach, -270.0, 2200.0)
+							machine_running[i] = 1
 				var high_c: Variant = p_info.get("high_c", null)
 				var low_c: Variant = p_info.get("low_c", null)
 				if high_c != null and lpipe_temp[i] > float(high_c) + 3.0:
@@ -3649,17 +3807,21 @@ func _recompute_decor() -> void:
 				if b_dec > 0.0 and not building_mat[i].is_empty():
 					b_dec *= (1.0 + OniElements.get_material_decor_mult(building_mat[i]))
 				dv += b_dec
-			if has_wire[i] == 1:
+			if has_wire[i] == 1 and int(wire_tier[i]) != 2:
 				dv -= 5.0
+			if b == "pixel_pack" and machine_running[i] == 0:
+				dv -= 15.0
 			if absf(dv) >= 1.0:
-				for dy in range(-3, 4):
-					for dx in range(-3, 4):
+				var d_rad := 5 if b == "great_monument" else 3
+				for dy in range(-d_rad, d_rad + 1):
+					for dx in range(-d_rad, d_rad + 1):
 						var nx := x + dx
 						var ny := y + dy
 						if in_bounds(nx, ny):
 							var d2 := absf(float(dx)) + absf(float(dy))
-							if d2 <= 3.0:
-								decor_val[idx(nx, ny)] += dv * (1.0 - d2 * 0.20)
+							if d2 <= float(d_rad):
+								var fall_k := 0.14 if d_rad == 5 else 0.20
+								decor_val[idx(nx, ny)] += dv * (1.0 - d2 * fall_k)
 	for cr: Dictionary in critters:
 		if String(cr["id"]) == "critter_lightbug":
 			var cp: Vector2 = cr["pos"]
@@ -3697,6 +3859,8 @@ func _recompute_radiation() -> void:
 				emit = float(OniElements.get_utility_spec("wheezewort").get("rad_strength", 480.0))
 			elif b == "planetarium":
 				emit = 110.0
+			elif b == "uranium_centrifuge":
+				emit = 360.0 if machine_running[idx(x, y)] == 1 else 120.0
 			elif b == "aetn":
 				emit = 65.0
 			if emit > 0.0:
@@ -3710,13 +3874,13 @@ func _recompute_radiation() -> void:
 								rads[idx(nx, ny)] += emit * maxf(0.0, 1.0 - d / 3.8)
 
 func _is_logic_gate(b: String) -> bool:
-	return b in ["logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter"]
+	return b in ["logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer"]
 
 func _is_logic_node(i: int) -> bool:
 	if has_logic_wire[i] == 1:
 		return true
 	var b := building[i]
-	return b in ["smart_battery", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "mech_door", "space_scanner", "bunker_door", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_alarm"]
+	return b in ["smart_battery", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "mech_door", "space_scanner", "bunker_door", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "pixel_pack", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_alarm"]
 
 func _is_logic_passive_node(i: int) -> bool:
 	if _is_logic_gate(building[i]):
@@ -3856,6 +4020,18 @@ func _step_logic_network(dt: float = 0.0) -> void:
 					var abv_lx := bool(sc_lx.get("above", true))
 					var cur_lx := get_cell_light_lux(cur.x, cur.y)
 					if (cur_lx > thr_lx) if abv_lx else (cur_lx < thr_lx):
+						any_green = true
+				elif b == "liquid_element_sensor":
+					has_src = true
+					if has_liquid_pipe[ci] == 1 and lpipe_mass[ci] > 0.05 and lpipe_el[ci] == get_filter_target(cur.x, cur.y):
+						any_green = true
+				elif b == "gas_element_sensor":
+					has_src = true
+					if has_gas_pipe[ci] == 1 and gpipe_mass[ci] > 0.005 and gpipe_el[ci] == get_filter_target(cur.x, cur.y):
+						any_green = true
+				elif b == "conveyor_element_sensor":
+					has_src = true
+					if has_solid_rail[ci] == 1 and srail_mass[ci] > 0.05 and srail_el[ci] == get_filter_target(cur.x, cur.y):
 						any_green = true
 				elif b == "space_scanner":
 					has_src = true
@@ -4032,6 +4208,33 @@ func _step_logic_network(dt: float = 0.0) -> void:
 						counter_val[gi] = nxt_c
 					counter_prev_in[gi] = 1 if any_c else 0
 				out_sig = 1 if int(counter_val[gi]) == target_cnt else 0
+			elif gb == "logic_multiplexer":
+				# LogicGateMultiplexerConfig: 하단(gp.y+1)=선택 제어(0=좌측 A, 1=상단 B) -> 우측 출력
+				var sig_a := 0
+				if in_bounds(gp.x - 1, gp.y):
+					var ia := idx(gp.x - 1, gp.y)
+					if _is_logic_gate(building[ia]):
+						sig_a = int(logic_signal[ia])
+					elif net_id[ia] >= 0:
+						var na := net_id[ia]
+						sig_a = 1 if (net_source_sig[na] == 1 or (net_driven_by_gate[na] and net_gate_sig[na] == 1)) else 0
+				var sig_b := 0
+				if in_bounds(gp.x, gp.y - 1):
+					var ib := idx(gp.x, gp.y - 1)
+					if _is_logic_gate(building[ib]):
+						sig_b = int(logic_signal[ib])
+					elif net_id[ib] >= 0:
+						var nb := net_id[ib]
+						sig_b = 1 if (net_source_sig[nb] == 1 or (net_driven_by_gate[nb] and net_gate_sig[nb] == 1)) else 0
+				var sel_ctrl := 0
+				if in_bounds(gp.x, gp.y + 1):
+					var ictrl := idx(gp.x, gp.y + 1)
+					if _is_logic_gate(building[ictrl]):
+						sel_ctrl = int(logic_signal[ictrl])
+					elif net_id[ictrl] >= 0:
+						var nc := net_id[ictrl]
+						sel_ctrl = 1 if (net_source_sig[nc] == 1 or (net_driven_by_gate[nc] and net_gate_sig[nc] == 1)) else 0
+				out_sig = sig_b if sel_ctrl == 1 else sig_a
 
 			logic_signal[gi] = out_sig
 			for oc: int in out_cells:
@@ -4289,6 +4492,10 @@ func _recompute_rooms() -> void:
 			colony_morale_bonus += r_morale
 			next_rid += 1
 
+	for i_gm in range(total):
+		if building[i_gm] == "great_monument":
+			colony_morale_bonus += 5
+			break
 	for d in duplicants:
 		d.morale = 1 + colony_morale_bonus + d.decor_morale + d.shower_morale + d.rec_morale + d.food_morale
 
@@ -4995,7 +5202,7 @@ func _step_power_and_machines(dt: float) -> void:
 					bats.append(ci)
 					net_bat_j += battery_j[ci]
 					total_battery_cap_j += OniElements.BATTERY_CAPACITY_J
-				elif b in ["diffuser", "deodorizer", "rust_deoxidizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "sweep_station", "ceiling_light", "sun_lamp", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ethanol_distiller", "algae_distiller", "geotuner", "oil_refinery", "polymer_press", "rock_crusher", "apothecary", "suit_maker", "missile_fabricator", "meteor_blaster", "incubator", "auto_sweeper", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "research_station", "super_computer", "planetarium", "telescope", "space_scanner", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance", "massage_table", "sauna", "hottub", "jukebot", "arcade_cabinet", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "gas_filter", "liquid_filter"]:
+				elif b in ["diffuser", "deodorizer", "rust_deoxidizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "sweep_station", "ceiling_light", "sun_lamp", "pixel_pack", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ethanol_distiller", "algae_distiller", "geotuner", "oil_refinery", "oil_well", "chlorinator", "uranium_centrifuge", "shearing_station", "auto_miner", "polymer_press", "rock_crusher", "apothecary", "suit_maker", "missile_fabricator", "meteor_blaster", "incubator", "auto_sweeper", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "research_station", "super_computer", "planetarium", "telescope", "space_scanner", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance", "massage_table", "sauna", "hottub", "jukebot", "arcade_cabinet", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "gas_filter", "liquid_filter"]:
 					consumers.append(ci)
 
 			power_produced_w += net_gen_w
@@ -5004,7 +5211,7 @@ func _step_power_and_machines(dt: float) -> void:
 
 			for ci: int in consumers:
 				var b := building[ci]
-				if b != "space_scanner" and b != "meteor_blaster" and (has_logic_wire[ci] == 1 or b in ["liquid_shutoff", "gas_shutoff", "solid_shutoff"]) and logic_signal[ci] == 0:
+				if b != "space_scanner" and b != "meteor_blaster" and b != "pixel_pack" and (has_logic_wire[ci] == 1 or b in ["liquid_shutoff", "gas_shutoff", "solid_shutoff"]) and logic_signal[ci] == 0:
 					continue
 				if building_hp[ci] <= 0.0:
 					building_status[ci] = "BROKEN"
@@ -5882,6 +6089,137 @@ func _step_power_and_machines(dt: float) -> void:
 						used_j += need_j
 						net_consumed_w += mb_pw
 						machine_running[ci] = 1
+				elif b == "pixel_pack":
+					var pp_j := 10.0 * dt
+					if available_j - used_j >= pp_j:
+						used_j += pp_j
+						net_consumed_w += 10.0
+						machine_running[ci] = 1
+				elif b == "oil_well":
+					# OilWellCapConfig (240W): Water 1.0 kg/s -> CrudeOil 3.333 kg/s (90°C) + Methane 0.033 kg/s
+					var ow_sp := OniElements.get_advanced_machine_spec("oil_well")
+					var ow_pw := float(ow_sp.get("power_w", 240.0))
+					var need_j := ow_pw * dt
+					var need_w := float(ow_sp.get("water_in_kg_s", 1.0)) * dt
+					var w_src_ow := 0
+					if has_liquid_pipe[ci] == 1 and lpipe_el[ci] == "Water" and lpipe_mass[ci] >= need_w:
+						w_src_ow = 1
+					elif liquid_el[ci] == "Water" and liquid_mass[ci] >= need_w:
+						w_src_ow = 2
+					elif float(inventory.get("Water", 0.0)) >= need_w:
+						w_src_ow = 3
+					if available_j - used_j >= need_j and w_src_ow > 0:
+						used_j += need_j
+						net_consumed_w += ow_pw
+						if w_src_ow == 1:
+							lpipe_mass[ci] = maxf(0.0, lpipe_mass[ci] - need_w)
+							if lpipe_mass[ci] < 0.05:
+								lpipe_mass[ci] = 0.0
+								lpipe_el[ci] = ""
+						elif w_src_ow == 2:
+							liquid_mass[ci] = maxf(0.0, liquid_mass[ci] - need_w)
+						else:
+							inventory["Water"] = maxf(0.0, float(inventory["Water"]) - need_w)
+						var crude_out := float(ow_sp.get("crude_out_kg_s", 3.33333)) * dt
+						inventory["CrudeOil"] = float(inventory.get("CrudeOil", 0.0)) + crude_out
+						if liquid_mass[ci] < 400.0 and (liquid_mass[ci] < 1.0 or liquid_el[ci].is_empty() or liquid_el[ci] == "CrudeOil"):
+							liquid_el[ci] = "CrudeOil"
+							liquid_mass[ci] += crude_out
+							temp_c[ci] = maxf(temp_c[ci], 90.0)
+						var ch4_ow := float(ow_sp.get("methane_out_kg_s", 0.03333)) * dt
+						if has_gas_pipe[ci] == 1 and (gpipe_el[ci] == "Vacuum" or gpipe_el[ci] == "Methane"):
+							gpipe_el[ci] = "Methane"
+							gpipe_mass[ci] = minf(OniElements.GAS_PIPE_MAX_KG, gpipe_mass[ci] + ch4_ow)
+						elif gas_el[ci] == "Vacuum" or gas_el[ci] == "Methane":
+							gas_el[ci] = "Methane"
+							gas_mass[ci] += ch4_ow
+						machine_running[ci] = 1
+				elif b == "auto_miner":
+					# AutoMinerConfig (120W, 반경 4칸): 채굴 지시(dig_order==1) 또는 우주 낙하 표토(Regolith) 원격 레이저 채굴
+					var am_sp := OniElements.get_advanced_machine_spec("auto_miner")
+					var am_pw := float(am_sp.get("power_w", 120.0))
+					var need_j := am_pw * dt
+					if available_j - used_j >= need_j:
+						var amx := ci % WIDTH
+						var amy := ci / WIDTH
+						var best_tx := -1
+						var best_ty := -1
+						for dy_am: int in range(-4, 5):
+							for dx_am: int in range(-4, 5):
+								var ntx: int = amx + dx_am
+								var nty: int = amy + dy_am
+								if not in_bounds(ntx, nty):
+									continue
+								var nti := idx(ntx, nty)
+								if not solid_el[nti].is_empty() and OniElements.is_diggable(solid_el[nti]) and (dig_order[nti] == 1 or solid_el[nti] == "Regolith"):
+									best_tx = ntx
+									best_ty = nty
+									break
+							if best_tx >= 0:
+								break
+						if best_tx >= 0:
+							used_j += need_j
+							net_consumed_w += am_pw
+							var t_idx := idx(best_tx, best_ty)
+							dig_order[t_idx] = 1
+							dig_progress[t_idx] += 0.85 * dt
+							miner_beams.append({
+								"from": Vector2(float(amx) + 0.5, float(amy) + 0.5),
+								"to": Vector2(float(best_tx) + 0.5, float(best_ty) + 0.5),
+								"life": 1.2,
+							})
+							if dig_progress[t_idx] >= 1.0:
+								complete_dig(best_tx, best_ty)
+							machine_running[ci] = 1
+				elif b == "chlorinator":
+					# ChlorinatorConfig (480W): Salt 0.75 + Gold/GoldAmalgam 0.0125 -> BleachStone 0.25 + Sand 0.50 kg/s
+					var ch_sp := OniElements.get_advanced_machine_spec("chlorinator")
+					var ch_pw := float(ch_sp.get("power_w", 480.0))
+					var need_j := ch_pw * dt
+					var need_sl := float(ch_sp.get("salt_in_kg_s", 0.75)) * dt
+					var need_au := float(ch_sp.get("gold_in_kg_s", 0.0125)) * dt
+					var au_k := "Gold" if float(inventory.get("Gold", 0.0)) >= need_au else ("GoldAmalgam" if float(inventory.get("GoldAmalgam", 0.0)) >= need_au else "")
+					if available_j - used_j >= need_j and float(inventory.get("Salt", 0.0)) >= need_sl and not au_k.is_empty():
+						used_j += need_j
+						net_consumed_w += ch_pw
+						inventory["Salt"] = maxf(0.0, float(inventory["Salt"]) - need_sl)
+						inventory[au_k] = maxf(0.0, float(inventory[au_k]) - need_au)
+						inventory["BleachStone"] = float(inventory.get("BleachStone", 0.0)) + float(ch_sp.get("bleach_stone_out_kg_s", 0.25)) * dt
+						inventory["Sand"] = float(inventory.get("Sand", 0.0)) + float(ch_sp.get("sand_out_kg_s", 0.50)) * dt
+						machine_running[ci] = 1
+				elif b == "uranium_centrifuge":
+					# UraniumCentrifugeConfig (480W): UraniumOre 1.0 -> EnrichedUranium 0.20 + DepletedUranium 0.80 kg/s (+360 rad)
+					var uc_sp := OniElements.get_advanced_machine_spec("uranium_centrifuge")
+					var uc_pw := float(uc_sp.get("power_w", 480.0))
+					var need_j := uc_pw * dt
+					var need_u := float(uc_sp.get("uranium_ore_in_kg_s", 1.0)) * dt
+					if available_j - used_j >= need_j and float(inventory.get("UraniumOre", 0.0)) >= need_u:
+						used_j += need_j
+						net_consumed_w += uc_pw
+						inventory["UraniumOre"] = maxf(0.0, float(inventory["UraniumOre"]) - need_u)
+						inventory["EnrichedUranium"] = float(inventory.get("EnrichedUranium", 0.0)) + float(uc_sp.get("enriched_out_kg_s", 0.20)) * dt
+						inventory["DepletedUranium"] = float(inventory.get("DepletedUranium", 0.0)) + float(uc_sp.get("depleted_out_kg_s", 0.80)) * dt
+						temp_c[ci] = minf(120.0, temp_c[ci] + 1.1 * dt)
+						machine_running[ci] = 1
+				elif b == "shearing_station":
+					# ShearingStationConfig (60W): 반경 4칸 내 드레코 비늘(scale_pct>=50%) 깎기 -> ReedFiber +2.0 & Plastic +15.0
+					var sh_pw := 60.0
+					var need_j := sh_pw * dt
+					if available_j - used_j >= need_j:
+						var shx := float(ci % WIDTH)
+						var shy := float(ci / WIDTH)
+						for cr_sh: Dictionary in critters:
+							if String(cr_sh.get("id", "")) == "critter_drecko" and (cr_sh["pos"] as Vector2).distance_to(Vector2(shx, shy)) <= 4.5:
+								var sc_cur := float(cr_sh.get("scale_pct", 0.0)) + 35.0 * dt
+								if sc_cur >= 80.0:
+									sc_cur = 0.0
+									inventory["ReedFiber"] = float(inventory.get("ReedFiber", 0.0)) + 2.0
+									inventory["Plastic"] = float(inventory.get("Plastic", 0.0)) + 15.0
+									used_j += need_j
+									net_consumed_w += sh_pw
+									machine_running[ci] = 1
+								cr_sh["scale_pct"] = sc_cur
+								break
 
 			power_consumed_w += net_consumed_w
 			for ci_nl: int in net:
@@ -5931,15 +6269,33 @@ func _step_power_and_machines(dt: float) -> void:
 					battery_j[bi] = clampf(battery_j[bi] + per_bat, 0.0, OniElements.BATTERY_CAPACITY_J)
 					total_battery_j += battery_j[bi]
 
+	var alive_beams: Array[Dictionary] = []
+	for bm: Dictionary in miner_beams:
+		var bl := float(bm.get("life", 0.0)) - dt * 0.45
+		if bl > 0.0:
+			bm["life"] = bl
+			alive_beams.append(bm)
+	miner_beams = alive_beams
+
 	for i_fr in range(total):
 		if building[i_fr] == "fridge" and machine_running[i_fr] == 0:
 			fridge_temp_c[i_fr] = lerpf(fridge_temp_c[i_fr], temp_c[i_fr], clampf(dt * 0.04, 0.0, 1.0))
+		elif building[i_fr] == "milking_station":
+			var mkx := float(i_fr % WIDTH)
+			var mky := float(i_fr / WIDTH)
+			for cr_mk: Dictionary in critters:
+				if String(cr_mk.get("id", "")) == "critter_moo" and (cr_mk["pos"] as Vector2).distance_to(Vector2(mkx, mky)) <= 4.5:
+					cr_mk["tame"] = true
+					cr_mk["wildness"] = 0.0
+					inventory["Brackene"] = float(inventory.get("Brackene", 0.0)) + 0.50 * dt
+					machine_running[i_fr] = 1
+					break
 
 func _is_power_node(i: int) -> bool:
 	if has_wire[i] == 1:
 		return true
 	var b := building[i]
-	return b in ["generator", "coal_gen", "wood_burner", "natgas_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "petrol_gen", "power_transformer", "battery", "smart_battery", "diffuser", "deodorizer", "rust_deoxidizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "sweep_station", "ceiling_light", "sun_lamp", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ethanol_distiller", "algae_distiller", "geotuner", "oil_refinery", "polymer_press", "rock_crusher", "apothecary", "missile_fabricator", "meteor_blaster", "incubator", "auto_sweeper", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "research_station", "super_computer", "planetarium", "telescope", "aetn", "space_scanner", "bunker_door", "massage_table", "jukebot", "arcade_cabinet", "sauna", "hottub", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "gas_filter", "liquid_filter", "suit_maker", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance"]
+	return b in ["generator", "coal_gen", "wood_burner", "natgas_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "petrol_gen", "power_transformer", "battery", "smart_battery", "diffuser", "deodorizer", "rust_deoxidizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "sweep_station", "ceiling_light", "sun_lamp", "pixel_pack", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ethanol_distiller", "algae_distiller", "geotuner", "oil_refinery", "oil_well", "chlorinator", "uranium_centrifuge", "shearing_station", "auto_miner", "polymer_press", "rock_crusher", "apothecary", "missile_fabricator", "meteor_blaster", "incubator", "auto_sweeper", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "research_station", "super_computer", "planetarium", "telescope", "aetn", "space_scanner", "bunker_door", "massage_table", "jukebot", "arcade_cabinet", "sauna", "hottub", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "gas_filter", "liquid_filter", "suit_maker", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance"]
 
 func _recompute_stats() -> void:
 	var sum_o2 := 0.0
@@ -7835,9 +8191,9 @@ static func run_logic_self_test() -> Dictionary:
 		failed += 1
 		details.append("FAIL [44/44] 밸브/게이트/속성 (sh=%s/%s xor=%s/%s flt=%s/%s/%s attr=%.2f sun=%s binge=%s)" % [str(shut_blk), str(shut_open), str(xor_10), str(xor_11), str(flt_2s), str(flt_5s), str(flt_rst), spd_ratio, str(sun_ok), str(binge_ok)])
 
-	# 45) 원작 Unity 6 Klei 이펙트 셰이더 역공학 추출물 + 16종 WebGL2 .gdshader 리소스 무결성 검증
+	# 45) 원작 Unity 6 Klei 이펙트 셰이더 역공학 추출물 + 18종 WebGL2 .gdshader 리소스 무결성 검증
 	OniMedia.ensure_loaded()
-	var fx_req_tex: Array[String] = ["gas_detail", "bad_gas", "liquid_bubbles", "light_cone", "light_rays", "stars_night", "stars_travel", "aurora_0", "aurora_1", "conduit_ball", "falling_water", "lut_day", "lut_night", "smoke_trail", "sparkle_strip", "normal_noise", "autotile_airflow", "autotile_mesh", "autotile_carpet", "autotile_plastic", "mesh_spec", "thruster_glow", "demolior_body", "demolior_rays", "missile_sparkle", "wall_insulation"]
+	var fx_req_tex: Array[String] = ["gas_detail", "bad_gas", "liquid_bubbles", "light_cone", "light_rays", "stars_night", "stars_travel", "aurora_0", "aurora_1", "conduit_ball", "falling_water", "lut_day", "lut_night", "smoke_trail", "sparkle_strip", "normal_noise", "autotile_airflow", "autotile_mesh", "autotile_carpet", "autotile_plastic", "mesh_spec", "thruster_glow", "demolior_body", "demolior_rays", "missile_sparkle", "wall_insulation", "laser_beam", "nuclear_glow", "ceres_debris", "diamond_normal"]
 	var fx_tex_ok := 0
 	for fx_tk: String in fx_req_tex:
 		if OniMedia.get_shader_texture(fx_tk) != null:
@@ -7860,6 +8216,8 @@ static func run_logic_self_test() -> Dictionary:
 		"res://shaders/oni_vitality_aura.gdshader",
 		"res://shaders/oni_bloomed_particles.gdshader",
 		"res://shaders/oni_impactor_fx.gdshader",
+		"res://shaders/oni_laser_nuclear_fx.gdshader",
+		"res://shaders/oni_holo_bridge_fx.gdshader",
 		"res://shaders/oni_light_compositor.gdshader",
 		"res://shaders/oni_bloom_lights.gdshader",
 		"res://shaders/oni_overlay_fx.gdshader",
@@ -7873,12 +8231,12 @@ static func run_logic_self_test() -> Dictionary:
 			var fx_sh_res: Variant = load(fx_sp)
 			if fx_sh_res is Shader:
 				fx_sh_ok += 1
-	if fx_tex_ok == 26 and OniMedia.effect_materials.size() >= 21 and OniMedia.effect_shader_specs.size() >= 46 and fx_mat_const_ok and fx_sh_ok == 16:
+	if fx_tex_ok == 30 and OniMedia.effect_materials.size() >= 21 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 18:
 		passed += 1
-		details.append("PASS [45/60] Klei 이펙트 셰이더 역공학 추출 (FX텍%d/26 · 머티리얼%d · GLSL%d · Godot셰이더%d/16)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
+		details.append("PASS [45/65] Klei 이펙트 셰이더 완결 추출 (FX텍%d/30 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/18)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
 	else:
 		failed += 1
-		details.append("FAIL [45/60] 이펙트 셰이더 검증 (tex=%d/26 mat=%d glsl=%d const=%s sh=%d/16)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
+		details.append("FAIL [45/65] 이펙트 셰이더 검증 (tex=%d/30 mat=%d glsl=%d const=%s sh=%d/18)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
 
 	# 46) ExteriorWall(석고보드 우주 진공 기밀) & ThermalBlock(열교환판 3x3 고전도 열평형·에너지 보존) 검증
 	var p16_w1 := OniWorld.new(73)
@@ -8683,9 +9041,287 @@ static func run_logic_self_test() -> Dictionary:
 	var p18_jui_ok := p18_djui.rec_morale == 4 and p18_djui.stamina >= 85.0
 	if p18_sun_ok and p18_soda_ok and p18_jui_ok:
 		passed += 1
-		details.append("PASS [59/60] 태양등(%.0f Lux 지하해변+8) · 탄산음료(+4/+1과학) · 착즙기(+4/스태미나%.0f%%)" % [p18_lux, p18_djui.stamina])
+		details.append("PASS [59/65] 태양등(%.0f Lux 지하해변+8) · 탄산음료(+4/+1과학) · 착즙기(+4/스태미나%.0f%%)" % [p18_lux, p18_djui.stamina])
 	else:
 		failed += 1
-		details.append("FAIL [59/60] 태양등/음료 (lux=%.0f bc=%d sd=%s ju=%.0f)" % [p18_lux, p18_dbc.rec_morale, str(p18_soda_ok), p18_djui.stamina])
+		details.append("FAIL [59/65] 태양등/음료 (lux=%.0f bc=%d sd=%s ju=%.0f)" % [p18_lux, p18_dbc.rec_morale, str(p18_soda_ok), p18_djui.stamina])
+
+	# 60) 우라늄 원심분리기(UraniumOre→농축20%/열화80%+360rad) · 분자제련 다이아몬드 합성 · 표백석 호퍼(Salt+Gold→BleachStone)
+	var p19_w1 := OniWorld.new(73)
+	p19_w1.has_wire.fill(0)
+	for ci19_1: int in range(WIDTH * HEIGHT):
+		p19_w1.building[ci19_1] = ""
+	for x19_1: int in range(5, 12):
+		var c19 := p19_w1.idx(x19_1, 22)
+		p19_w1.solid_el[c19] = ""
+		p19_w1.solid_mass[c19] = 0.0
+		p19_w1.liquid_mass[c19] = 0.0
+		p19_w1.has_wire[c19] = 1
+		p19_w1.wire_tier[c19] = 3
+	p19_w1.building[p19_w1.idx(5, 22)] = "battery"
+	p19_w1.battery_j[p19_w1.idx(5, 22)] = 10000.0
+	p19_w1.building[p19_w1.idx(6, 22)] = "petrol_gen"
+	p19_w1.inventory["Petroleum"] = 500.0
+	p19_w1.building[p19_w1.idx(7, 22)] = "uranium_centrifuge"
+	p19_w1.inventory["UraniumOre"] = 50.0
+	p19_w1.inventory["EnrichedUranium"] = 0.0
+	p19_w1.inventory["DepletedUranium"] = 0.0
+	p19_w1.building[p19_w1.idx(8, 22)] = "chlorinator"
+	p19_w1.inventory["Salt"] = 50.0
+	p19_w1.inventory["Gold"] = 10.0
+	p19_w1.inventory["BleachStone"] = 0.0
+	p19_w1._step_power_and_machines(3.0)
+	p19_w1._recompute_radiation()
+	var p19_uc_ok := float(p19_w1.inventory.get("EnrichedUranium", 0.0)) >= 0.55 and float(p19_w1.inventory.get("DepletedUranium", 0.0)) >= 2.2 and p19_w1.rads[p19_w1.idx(7, 22)] >= 350.0
+	var p19_ch_ok := float(p19_w1.inventory.get("BleachStone", 0.0)) >= 0.70
+	p19_w1.building[p19_w1.idx(9, 22)] = "molecular_forge"
+	for _rc19 in range(5):
+		if String(p19_w1.get_station_recipe(9, 22).get("id", "")) == "MakeDiamond":
+			break
+		p19_w1.cycle_station_recipe(9, 22)
+	p19_w1.inventory["Carbon"] = 500.0
+	p19_w1.inventory["EnrichedUranium"] = 5.0
+	p19_w1.inventory["Diamond"] = 0.0
+	p19_w1.battery_j[p19_w1.idx(5, 22)] = 10000.0
+	p19_w1._step_power_and_machines(2.0)
+	var p19_dm_ok := float(p19_w1.inventory.get("Diamond", 0.0)) >= 10.0
+	if p19_uc_ok and p19_ch_ok and p19_dm_ok:
+		passed += 1
+		details.append("PASS [60/65] 우라늄원심분리기(농축우라늄+%.0frad) · 다이아몬드합성(%.1fkg) · 표백석호퍼(%.2fkg)" % [p19_w1.rads[p19_w1.idx(7, 22)], float(p19_w1.inventory.get("Diamond", 0.0)), float(p19_w1.inventory.get("BleachStone", 0.0))])
+	else:
+		failed += 1
+		details.append("FAIL [60/65] 우라늄/다이아/표백석 (uc=%s ch=%s dm=%s)" % [str(p19_uc_ok), str(p19_ch_ok), str(p19_dm_ok)])
+
+	# 61) 유정 굴착기(Water→CrudeOil 3.33kg/s+Methane) · 로보 마이너(반경4 원격 레이저 채굴) · 고압 기체 배출구(20kg 돌파)
+	var p19_w2 := OniWorld.new(73)
+	p19_w2.has_wire.fill(0)
+	p19_w2.miner_beams.clear()
+	for ci19_2: int in range(WIDTH * HEIGHT):
+		p19_w2.building[ci19_2] = ""
+	for x19_2: int in range(5, 20):
+		for y19_2: int in range(21, 24):
+			var c2 := p19_w2.idx(x19_2, y19_2)
+			p19_w2.solid_el[c2] = ""
+			p19_w2.solid_mass[c2] = 0.0
+			p19_w2.liquid_mass[c2] = 0.0
+			p19_w2.gas_el[c2] = "Vacuum"
+			p19_w2.gas_mass[c2] = 0.0
+	for wx19_2: int in range(5, 11):
+		p19_w2.has_wire[p19_w2.idx(wx19_2, 22)] = 1
+	p19_w2.building[p19_w2.idx(5, 22)] = "battery"
+	p19_w2.battery_j[p19_w2.idx(5, 22)] = 10000.0
+	p19_w2.building[p19_w2.idx(6, 22)] = "oil_well"
+	p19_w2.has_liquid_pipe[p19_w2.idx(6, 22)] = 1
+	p19_w2.lpipe_el[p19_w2.idx(6, 22)] = "Water"
+	p19_w2.lpipe_mass[p19_w2.idx(6, 22)] = 8.0
+	p19_w2.inventory["CrudeOil"] = 0.0
+	p19_w2.building[p19_w2.idx(10, 22)] = "auto_miner"
+	p19_w2.solid_el[p19_w2.idx(13, 22)] = "SandStone"
+	p19_w2.solid_mass[p19_w2.idx(13, 22)] = 400.0
+	p19_w2.order_dig(13, 22, 8)
+	p19_w2._step_power_and_machines(1.0)
+	var p19_beam_ok := p19_w2.miner_beams.size() >= 1
+	p19_w2._step_power_and_machines(1.0)
+	var p19_ow_ok := float(p19_w2.inventory.get("CrudeOil", 0.0)) >= 6.0 and p19_w2.gas_el[p19_w2.idx(6, 22)] == "Methane"
+	var p19_am_ok := p19_beam_ok and p19_w2.solid_el[p19_w2.idx(13, 22)].is_empty()
+	p19_w2.building[p19_w2.idx(16, 22)] = "gas_vent"
+	p19_w2.gas_el[p19_w2.idx(16, 22)] = "Oxygen"
+	p19_w2.gas_mass[p19_w2.idx(16, 22)] = 2.5
+	p19_w2.has_gas_pipe[p19_w2.idx(16, 22)] = 1
+	p19_w2.gpipe_el[p19_w2.idx(16, 22)] = "Oxygen"
+	p19_w2.gpipe_mass[p19_w2.idx(16, 22)] = 1.0
+	p19_w2.building[p19_w2.idx(18, 22)] = "high_pressure_vent"
+	p19_w2.gas_el[p19_w2.idx(18, 22)] = "Oxygen"
+	p19_w2.gas_mass[p19_w2.idx(18, 22)] = 12.0
+	p19_w2.has_gas_pipe[p19_w2.idx(18, 22)] = 1
+	p19_w2.gpipe_el[p19_w2.idx(18, 22)] = "Oxygen"
+	p19_w2.gpipe_mass[p19_w2.idx(18, 22)] = 1.0
+	p19_w2.step_conduit_tick()
+	var p19_hpv_ok := absf(p19_w2.gas_mass[p19_w2.idx(16, 22)] - 2.5) < 0.01 and p19_w2.gas_mass[p19_w2.idx(18, 22)] >= 12.95
+	if p19_ow_ok and p19_am_ok and p19_hpv_ok:
+		passed += 1
+		details.append("PASS [61/65] 유정굴착기(원유+%.1fkg/메탄) · 로보마이너(레이저원격채굴) · 고압배출구(%.1fkg/칸)" % [float(p19_w2.inventory.get("CrudeOil", 0.0)), p19_w2.gas_mass[p19_w2.idx(18, 22)]])
+	else:
+		failed += 1
+		details.append("FAIL [61/65] 유정/로보마이너/고압배출 (ow=%s am=%s hpv=%s)" % [str(p19_ow_ok), str(p19_am_ok), str(p19_hpv_ok)])
+
+	# 62) 액체·기체·컨베이어 3종 브리지(수직 교차 배관 무혼합 점프) & 전도성 패널(순수 진공 설비↔배관 직접 냉각)
+	var p19_w3 := OniWorld.new(73)
+	p19_w3.has_liquid_pipe.fill(0)
+	p19_w3.has_gas_pipe.fill(0)
+	p19_w3.has_solid_rail.fill(0)
+	for ci19_3: int in range(WIDTH * HEIGHT):
+		p19_w3.building[ci19_3] = ""
+	for x19_3: int in range(5, 26):
+		for y19_3: int in range(20, 25):
+			var c3 := p19_w3.idx(x19_3, y19_3)
+			p19_w3.solid_el[c3] = ""
+			p19_w3.solid_mass[c3] = 0.0
+			p19_w3.liquid_mass[c3] = 0.0
+			p19_w3.gas_el[c3] = "Vacuum"
+			p19_w3.gas_mass[c3] = 0.0
+			p19_w3.temp_c[c3] = 22.0
+	# 액체 브리지(7,22): 수평(6,22 Water→8,22) vs 수직(7,21 CrudeOil→7,22→7,23) 무혼합 교차!
+	for lp_c: Vector2i in [Vector2i(6, 22), Vector2i(8, 22), Vector2i(7, 21), Vector2i(7, 22), Vector2i(7, 23)]:
+		p19_w3.has_liquid_pipe[p19_w3.idx(lp_c.x, lp_c.y)] = 1
+		p19_w3.lpipe_temp[p19_w3.idx(lp_c.x, lp_c.y)] = 22.0
+	p19_w3.building[p19_w3.idx(7, 22)] = "liquid_bridge"
+	p19_w3.lpipe_el[p19_w3.idx(6, 22)] = "Water"
+	p19_w3.lpipe_mass[p19_w3.idx(6, 22)] = 10.0
+	p19_w3.lpipe_el[p19_w3.idx(7, 21)] = "CrudeOil"
+	p19_w3.lpipe_mass[p19_w3.idx(7, 21)] = 10.0
+	# 기체 브리지(11,22): 수평(10,22 Hydrogen→12,22) vs 수직(11,21 Oxygen→11,22→11,23)
+	for gp_c: Vector2i in [Vector2i(10, 22), Vector2i(12, 22), Vector2i(11, 21), Vector2i(11, 22), Vector2i(11, 23)]:
+		p19_w3.has_gas_pipe[p19_w3.idx(gp_c.x, gp_c.y)] = 1
+		p19_w3.gpipe_temp[p19_w3.idx(gp_c.x, gp_c.y)] = 22.0
+		p19_w3.gpipe_el[p19_w3.idx(gp_c.x, gp_c.y)] = "Vacuum"
+	p19_w3.building[p19_w3.idx(11, 22)] = "gas_bridge"
+	p19_w3.gpipe_el[p19_w3.idx(10, 22)] = "Hydrogen"
+	p19_w3.gpipe_mass[p19_w3.idx(10, 22)] = 1.0
+	p19_w3.gpipe_el[p19_w3.idx(11, 21)] = "Oxygen"
+	p19_w3.gpipe_mass[p19_w3.idx(11, 21)] = 1.0
+	# 컨베이어 브리지(15,22): 수평(14,22 Diamond→16,22) vs 수직(15,21 IronOre→15,22→15,23)
+	for sr_c: Vector2i in [Vector2i(14, 22), Vector2i(16, 22), Vector2i(15, 21), Vector2i(15, 22), Vector2i(15, 23)]:
+		p19_w3.has_solid_rail[p19_w3.idx(sr_c.x, sr_c.y)] = 1
+	p19_w3.building[p19_w3.idx(15, 22)] = "conveyor_bridge"
+	p19_w3.srail_el[p19_w3.idx(14, 22)] = "Diamond"
+	p19_w3.srail_mass[p19_w3.idx(14, 22)] = 20.0
+	p19_w3.srail_el[p19_w3.idx(15, 21)] = "IronOre"
+	p19_w3.srail_mass[p19_w3.idx(15, 21)] = 20.0
+	p19_w3.step_conduit_tick()
+	p19_w3.step_conduit_tick()
+	var p19_lb_ok := p19_w3.lpipe_el[p19_w3.idx(8, 22)] == "Water" and p19_w3.lpipe_mass[p19_w3.idx(8, 22)] > 5.0 and p19_w3.lpipe_el[p19_w3.idx(7, 23)] == "CrudeOil" and p19_w3.lpipe_mass[p19_w3.idx(7, 23)] > 1.5
+	var p19_gb_ok := p19_w3.gpipe_el[p19_w3.idx(12, 22)] == "Hydrogen" and p19_w3.gpipe_mass[p19_w3.idx(12, 22)] > 0.5 and p19_w3.gpipe_el[p19_w3.idx(11, 23)] == "Oxygen" and p19_w3.gpipe_mass[p19_w3.idx(11, 23)] > 0.15
+	var p19_cb_ok := p19_w3.srail_el[p19_w3.idx(16, 22)] == "Diamond" and p19_w3.srail_mass[p19_w3.idx(16, 22)] > 15.0 and p19_w3.srail_el[p19_w3.idx(15, 23)] == "IronOre" and p19_w3.srail_mass[p19_w3.idx(15, 23)] > 15.0
+	# 전도성 패널 진공 냉각 비교: (20,22) 일반 진공 배관 vs (23,22)+(24,22) conductive_panel 진공 냉각!
+	p19_w3.building[p19_w3.idx(20, 22)] = "polymer_press"
+	p19_w3.temp_c[p19_w3.idx(20, 22)] = 95.0
+	p19_w3.has_liquid_pipe[p19_w3.idx(20, 22)] = 1
+	p19_w3.lpipe_el[p19_w3.idx(20, 22)] = "Water"
+	p19_w3.lpipe_mass[p19_w3.idx(20, 22)] = 10.0
+	p19_w3.lpipe_temp[p19_w3.idx(20, 22)] = 20.0
+	p19_w3.building[p19_w3.idx(23, 22)] = "polymer_press"
+	p19_w3.temp_c[p19_w3.idx(23, 22)] = 95.0
+	p19_w3.building[p19_w3.idx(24, 22)] = "conductive_panel"
+	p19_w3.temp_c[p19_w3.idx(24, 22)] = 95.0
+	p19_w3.has_liquid_pipe[p19_w3.idx(24, 22)] = 1
+	p19_w3.lpipe_el[p19_w3.idx(24, 22)] = "Water"
+	p19_w3.lpipe_mass[p19_w3.idx(24, 22)] = 10.0
+	p19_w3.lpipe_temp[p19_w3.idx(24, 22)] = 20.0
+	for _cp19 in range(3):
+		p19_w3._step_conduit_thermal_and_phase(1.0)
+	var p19_cp_ok := absf(p19_w3.temp_c[p19_w3.idx(20, 22)] - 95.0) < 0.1 and p19_w3.temp_c[p19_w3.idx(23, 22)] < 72.0 and p19_w3.lpipe_temp[p19_w3.idx(24, 22)] > 25.0
+	if p19_lb_ok and p19_gb_ok and p19_cb_ok and p19_cp_ok:
+		passed += 1
+		details.append("PASS [62/65] 액체·기체·레일 브리지(교차 무혼합) & 전도성 패널(진공 95→%.1f°C 직접냉각)" % p19_w3.temp_c[p19_w3.idx(23, 22)])
+	else:
+		failed += 1
+		details.append("FAIL [62/65] 브리지/전도패널 (lb=%s gb=%s cb=%s cp=%s[%.1f°C])" % [str(p19_lb_ok), str(p19_gb_ok), str(p19_cb_ok), str(p19_cp_ok), p19_w3.temp_c[p19_w3.idx(23, 22)]])
+
+	# 63) 무전력 배관/레일 원소 센서 3종 · 신호 멀티플렉서(MUX A/B 선택) · 픽셀 팩(10W RGB 네온 +20 장식)
+	var p19_w4 := OniWorld.new(73)
+	p19_w4.has_wire.fill(0)
+	p19_w4.has_logic_wire.fill(0)
+	for ci19_4: int in range(WIDTH * HEIGHT):
+		p19_w4.building[ci19_4] = ""
+	for x19_4: int in range(5, 24):
+		for y19_4: int in range(20, 26):
+			var c4 := p19_w4.idx(x19_4, y19_4)
+			p19_w4.solid_el[c4] = ""
+			p19_w4.solid_mass[c4] = 0.0
+			p19_w4.liquid_mass[c4] = 0.0
+			p19_w4.liquid_el[c4] = ""
+	p19_w4.building[p19_w4.idx(6, 22)] = "liquid_element_sensor"
+	p19_w4.filter_target[p19_w4.idx(6, 22)] = "Water"
+	p19_w4.has_liquid_pipe[p19_w4.idx(6, 22)] = 1
+	p19_w4.lpipe_el[p19_w4.idx(6, 22)] = "DirtyWater"
+	p19_w4.lpipe_mass[p19_w4.idx(6, 22)] = 5.0
+	p19_w4.building[p19_w4.idx(8, 22)] = "gas_element_sensor"
+	p19_w4.filter_target[p19_w4.idx(8, 22)] = "Hydrogen"
+	p19_w4.has_gas_pipe[p19_w4.idx(8, 22)] = 1
+	p19_w4.gpipe_el[p19_w4.idx(8, 22)] = "Oxygen"
+	p19_w4.gpipe_mass[p19_w4.idx(8, 22)] = 0.5
+	p19_w4.building[p19_w4.idx(10, 22)] = "conveyor_element_sensor"
+	p19_w4.filter_target[p19_w4.idx(10, 22)] = "Diamond"
+	p19_w4.has_solid_rail[p19_w4.idx(10, 22)] = 1
+	p19_w4.srail_el[p19_w4.idx(10, 22)] = "Carbon"
+	p19_w4.srail_mass[p19_w4.idx(10, 22)] = 20.0
+	p19_w4._step_logic_network(0.0)
+	var p19_es_off := p19_w4.logic_signal[p19_w4.idx(6, 22)] == 0 and p19_w4.logic_signal[p19_w4.idx(8, 22)] == 0 and p19_w4.logic_signal[p19_w4.idx(10, 22)] == 0
+	p19_w4.lpipe_el[p19_w4.idx(6, 22)] = "Water"
+	p19_w4.gpipe_el[p19_w4.idx(8, 22)] = "Hydrogen"
+	p19_w4.srail_el[p19_w4.idx(10, 22)] = "Diamond"
+	p19_w4._step_logic_network(0.0)
+	var p19_es_on := p19_w4.logic_signal[p19_w4.idx(6, 22)] == 1 and p19_w4.logic_signal[p19_w4.idx(8, 22)] == 1 and p19_w4.logic_signal[p19_w4.idx(10, 22)] == 1
+	# 신호 멀티플렉서(14,22): 좌(13,22)=1, 상(14,21)=0, 하(14,23)=제어, 우(15,22)=출력
+	p19_w4.building[p19_w4.idx(13, 22)] = "logic_switch"
+	p19_w4.logic_switch_state[p19_w4.idx(13, 22)] = true
+	p19_w4.building[p19_w4.idx(14, 21)] = "logic_switch"
+	p19_w4.logic_switch_state[p19_w4.idx(14, 21)] = false
+	p19_w4.building[p19_w4.idx(14, 23)] = "logic_switch"
+	p19_w4.logic_switch_state[p19_w4.idx(14, 23)] = false
+	p19_w4.building[p19_w4.idx(14, 22)] = "logic_multiplexer"
+	p19_w4.has_logic_wire[p19_w4.idx(15, 22)] = 1
+	p19_w4._step_logic_network(0.0)
+	var p19_mux_a := p19_w4.logic_signal[p19_w4.idx(15, 22)] == 1
+	p19_w4.logic_switch_state[p19_w4.idx(14, 23)] = true
+	p19_w4._step_logic_network(0.0)
+	var p19_mux_b := p19_w4.logic_signal[p19_w4.idx(15, 22)] == 0
+	# 픽셀 팩(20,24) — 배터리(15,24)로부터 전도선(wire_tier=2, 장식 감점 0) 연결
+	for wx_pp: int in range(15, 21):
+		var wci_pp := p19_w4.idx(wx_pp, 24)
+		p19_w4.has_wire[wci_pp] = 1
+		p19_w4.wire_tier[wci_pp] = 2
+	p19_w4.building[p19_w4.idx(15, 24)] = "battery"
+	p19_w4.battery_j[p19_w4.idx(15, 24)] = 5000.0
+	p19_w4.building[p19_w4.idx(20, 24)] = "pixel_pack"
+	p19_w4._step_power_and_machines(1.0)
+	p19_w4._recompute_decor()
+	var p19_pp_ok := p19_w4.machine_running[p19_w4.idx(20, 24)] == 1 and p19_w4.decor_val[p19_w4.idx(20, 24)] >= 15.0
+	if p19_es_off and p19_es_on and p19_mux_a and p19_mux_b and p19_pp_ok:
+		passed += 1
+		details.append("PASS [63/65] 배관/레일 원소센서 3종 · 신호 멀티플렉서(MUX A/B) · 픽셀팩(RGB네온 장식+%.0f)" % p19_w4.decor_val[p19_w4.idx(20, 24)])
+	else:
+		failed += 1
+		details.append("FAIL [63/65] 원소센서/MUX/픽셀팩 (es=%s/%s mux=%s/%s pp=%s)" % [str(p19_es_off), str(p19_es_on), str(p19_mux_a), str(p19_mux_b), str(p19_pp_ok)])
+
+	# 64) 털깎기 스테이션(드레코 갈대섬유+플라스틱) · 착유 스테이션(가스무 브래킨 우유) · 위대한 기념비(장식+60 & 식민지 사기+5)
+	var p19_w5 := OniWorld.new(73)
+	p19_w5.critters.clear()
+	p19_w5.has_wire.fill(0)
+	for ci19_5: int in range(WIDTH * HEIGHT):
+		if p19_w5.building[ci19_5] == "great_monument":
+			p19_w5.building[ci19_5] = ""
+	p19_w5._recompute_rooms()
+	var p19_m0 := p19_w5.colony_morale_bonus
+	for x19_5: int in range(6, 18):
+		var c5 := p19_w5.idx(x19_5, 22)
+		p19_w5.solid_el[c5] = ""
+		p19_w5.solid_mass[c5] = 0.0
+		p19_w5.building[c5] = ""
+	p19_w5.has_wire[p19_w5.idx(6, 22)] = 1
+	p19_w5.has_wire[p19_w5.idx(7, 22)] = 1
+	p19_w5.building[p19_w5.idx(6, 22)] = "battery"
+	p19_w5.battery_j[p19_w5.idx(6, 22)] = 8000.0
+	p19_w5.building[p19_w5.idx(7, 22)] = "shearing_station"
+	p19_w5.building[p19_w5.idx(10, 22)] = "milking_station"
+	p19_w5.building[p19_w5.idx(15, 22)] = "great_monument"
+	p19_w5.inventory["ReedFiber"] = 0.0
+	p19_w5.inventory["Plastic"] = 0.0
+	p19_w5.inventory["Brackene"] = 0.0
+	p19_w5.critters.append({"id": "critter_drecko", "name_ko": "드레코", "pos": Vector2(7.5, 22.0), "dir": 1.0, "fly": false, "swim": false, "tame": true, "wildness": 0.0, "scale_pct": 60.0})
+	p19_w5.critters.append({"id": "critter_moo", "name_ko": "가스 무", "pos": Vector2(10.5, 22.0), "dir": 1.0, "fly": true, "swim": false, "tame": false, "wildness": 80.0})
+	p19_w5._step_power_and_machines(2.0)
+	p19_w5._recompute_decor()
+	p19_w5._recompute_rooms()
+	var p19_sh_ok := float(p19_w5.inventory.get("ReedFiber", 0.0)) >= 2.0 and float(p19_w5.inventory.get("Plastic", 0.0)) >= 15.0
+	var p19_mk_ok := float(p19_w5.inventory.get("Brackene", 0.0)) >= 0.9
+	var p19_gm_ok := p19_w5.decor_val[p19_w5.idx(15, 22)] >= 55.0 and p19_w5.colony_morale_bonus == p19_m0 + 5
+	if p19_sh_ok and p19_mk_ok and p19_gm_ok:
+		passed += 1
+		details.append("PASS [64/65] 털깎기(갈대+2·플라스틱+15kg) · 착유(브래킨+%.1fkg) · 위대한기념비(장식+%.0f·사기+5)" % [float(p19_w5.inventory.get("Brackene", 0.0)), p19_w5.decor_val[p19_w5.idx(15, 22)]])
+	else:
+		failed += 1
+		details.append("FAIL [64/65] 목축/기념비 (sh=%s mk=%s gm=%s[%d vs %d])" % [str(p19_sh_ok), str(p19_mk_ok), str(p19_gm_ok), p19_w5.colony_morale_bonus, p19_m0 + 5])
 
 	return {"passed": passed, "failed": failed, "total": passed + failed, "details": details}

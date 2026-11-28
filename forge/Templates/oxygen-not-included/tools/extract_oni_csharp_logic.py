@@ -173,6 +173,23 @@ BUILDING_CONFIG_MAP = {
     "missile_fabricator": "MissileFabricatorConfig",
     "soda_fountain": "SodaFountainConfig",
     "juicer": "JuicerConfig",
+    "oil_well": "OilWellCapConfig",
+    "auto_miner": "AutoMinerConfig",
+    "high_pressure_vent": "GasVentHighPressureConfig",
+    "chlorinator": "ChlorinatorConfig",
+    "shearing_station": "ShearingStationConfig",
+    "milking_station": "MilkingStationConfig",
+    "uranium_centrifuge": "UraniumCentrifugeConfig",
+    "liquid_bridge": "LiquidConduitBridgeConfig",
+    "gas_bridge": "GasConduitBridgeConfig",
+    "conveyor_bridge": "SolidConduitBridgeConfig",
+    "conductive_panel": "ContactConductivePipeBridgeConfig",
+    "liquid_element_sensor": "LiquidConduitElementSensorConfig",
+    "gas_element_sensor": "GasConduitElementSensorConfig",
+    "conveyor_element_sensor": "SolidConduitElementSensorConfig",
+    "logic_multiplexer": "LogicGateMultiplexerConfig",
+    "pixel_pack": "PixelPackConfig",
+    "great_monument": "MonumentBottomConfig",
 }
 
 CRITTER_TUNING_MAP = {
@@ -467,16 +484,20 @@ def main():
                    "ladder", "fire_pole", "wire", "logic_wire", "liquid_pipe", "gas_pipe", "liquid_pump", "liquid_vent",
                    "liquid_reservoir", "gas_reservoir", "liquid_shutoff", "gas_shutoff", "hydroponic_tile", "farm_tile", "travel_tube", "aetn",
                    "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor",
-                   "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "conveyor_rail", "solid_shutoff",
+                   "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "pixel_pack", "conveyor_rail", "solid_shutoff",
+                   "liquid_bridge", "gas_bridge", "conveyor_bridge", "conductive_panel", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "high_pressure_vent", "oil_well", "great_monument",
                    "rocket_steam_engine", "rocket_petroleum_engine", "rocket_hydrogen_engine", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"):
             floodable = False
         if bid in ("tile", "insulated_tile", "metal_tile", "glass_tile", "bunker_tile", "airflow_tile", "mesh_tile", "carpet_tile", "plastic_tile",
                    "door", "mech_door", "bunker_door",
                    "ladder", "fire_pole", "wire", "logic_wire", "liquid_pipe", "gas_pipe", "conveyor_rail", "cot", "mess_table", "storage",
-                   "ration_box", "flower_pot", "decor_painting", "sculpture", "outhouse", "flush_toilet", "wash_basin",
+                   "ration_box", "flower_pot", "decor_painting", "sculpture", "great_monument", "pixel_pack", "outhouse", "flush_toilet", "wash_basin",
                    "wash_sink", "shower", "water_cooler", "farm_tile", "hydroponic_tile", "planter_box", "wheezewort",
                    "medical_cot", "beach_chair", "travel_tube", "aetn", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor",
-                   "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "kiln"):
+                   "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer",
+                   "liquid_bridge", "gas_bridge", "conveyor_bridge", "conductive_panel", "high_pressure_vent",
+                   "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor",
+                   "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "kiln"):
             oh_c = 9999.0
 
         spec = {
@@ -763,6 +784,7 @@ def main():
             "molecular_forge": [
                 {"id": "MakeSuperCoolant", "name_ko": "초냉각제 합성", "in_el": "Fullerene", "in_kg": 1.0, "in_el2": "Petroleum", "in_kg2": 49.0, "out_el": "SuperCoolant", "out_kg": 100.0, "time_s": 14.0},
                 {"id": "MakeThermium", "name_ko": "열미움 제련", "in_el": "Niobium", "in_kg": 5.0, "in_el2": "Wolframite", "in_kg2": 95.0, "out_el": "TempConductorSolid", "out_kg": 100.0, "time_s": 16.0},
+                {"id": "MakeDiamond", "name_ko": "고에너지 다이아몬드 합성", "in_el": "Carbon", "in_kg": 100.0, "in_el2": "EnrichedUranium", "in_kg2": 2.0, "out_el": "Diamond", "out_kg": 100.0, "time_s": 14.0},
             ],
         },
     }
@@ -1254,6 +1276,52 @@ def main():
                 "crude_to_petroleum_c": 403.0,
                 "petroleum_to_sourgas_c": 540.0,
             },
+            "oil_well": {
+                "power_w": float(buildings_cs.get("oil_well", {}).get("energy_w", 240.0)),
+                "water_in_kg_s": 1.0,
+                "crude_out_kg_s": 3.33333,
+                "methane_out_kg_s": 0.03333,
+                "out_temp_c": 90.0,
+            },
+            "auto_miner": {
+                "power_w": float(buildings_cs.get("auto_miner", {}).get("energy_w", 120.0)),
+                "radius_cells": 4,
+                "dig_rate_per_s": 0.65,
+            },
+            "high_pressure_vent": {
+                "max_pressure_kg": 20.0,
+            },
+            "chlorinator": {
+                "power_w": float(buildings_cs.get("chlorinator", {}).get("energy_w", 480.0)),
+                "salt_in_kg_s": 0.75,
+                "gold_in_kg_s": 0.0125,
+                "bleach_stone_out_kg_s": 0.25,
+                "sand_out_kg_s": 0.50,
+            },
+            "uranium_centrifuge": {
+                "power_w": float(buildings_cs.get("uranium_centrifuge", {}).get("energy_w", 480.0)),
+                "uranium_ore_in_kg_s": 1.0,
+                "enriched_out_kg_s": 0.20,
+                "depleted_out_kg_s": 0.80,
+                "rad_emit": 360.0,
+            },
+            "conductive_panel": {
+                "vacuum_conduct_mult": 4.2,
+            },
+            "shearing_station": {
+                "power_w": float(buildings_cs.get("shearing_station", {}).get("energy_w", 60.0)),
+                "reed_yield": 2.0,
+                "plastic_yield": 15.0,
+            },
+            "milking_station": {
+                "brackene_out_kg_s": 0.50,
+                "morale_bonus": 2,
+            },
+            "great_monument": {
+                "decor": 60.0,
+                "radius_cells": 5,
+                "colony_morale_bonus": 5,
+            },
             "critter_metabolisms": {
                 "critter_slickster": {"in_el": "CarbonDioxide", "out_el": "CrudeOil", "ratio": 0.5, "min_c": 35.0},
                 "critter_drecko": {"scale_gas": "Hydrogen", "shear_el": "ReedFiber", "shear_kg": 2.0},
@@ -1350,7 +1418,7 @@ def main():
             "csharp_rooms": len(room_type_ids),
             "csharp_recipes": sum(len(v) for v in recipes_cs["stations"].values()),
             "csharp_skills": len(cs_skill_ids),
-            "godot_ported_shaders": 16,
+            "godot_ported_shaders": 18,
         })
         with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
             json.dump(mf, f, ensure_ascii=False, indent=2)

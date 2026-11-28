@@ -58,6 +58,10 @@ EFFECT_TEXTURE_SPECS = [
     ("sharedassets0.assets", "Demolior_light_rays", "demolior_rays", 128, 128, "webp"),
     ("sharedassets0.assets", "missile_sparkle_fx", "missile_sparkle", 64, 32, "png"),
     ("sharedassets0.assets", "walls_insulation", "wall_insulation", 128, 128, "webp"),
+    ("sharedassets0.assets", "laser_long_0", "laser_beam", 128, 32, "png"),
+    ("sharedassets0.assets", "nuclear_waste_barrel_fx_0", "nuclear_glow", 128, 128, "webp"),
+    ("sharedassets0.assets", "ceres_debris_field", "ceres_debris", 128, 128, "webp"),
+    ("sharedassets0.assets", "normal_diamond", "diamond_normal", 128, 128, "webp"),
 ]
 
 TARGET_MATERIALS = {
@@ -129,6 +133,16 @@ TARGET_SHADERS = [
     ("sharedassets0.assets", 2795, "Klei/TiledWall", "oni_backwall_array.gdshader"),
     ("sharedassets0.assets", 2817, "Klei/PostFX/ClusterCoverPostFX", "oni_space_sky.gdshader"),
     ("sharedassets0.assets", 2793, "Klei/Lightbuffer", "oni_light_compositor.gdshader"),
+    ("sharedassets0.assets", 2763, "Klei/AnimationInvisible", "oni_holo_bridge_fx.gdshader"),
+    ("sharedassets0.assets", 2814, "Klei/AnimationSimple", "oni_laser_nuclear_fx.gdshader"),
+    ("sharedassets0.assets", 2774, "Klei/Biome/Unlit Transparent", "oni_holo_bridge_fx.gdshader"),
+    ("sharedassets0.assets", 2780, "Klei/PostFX/CameraRenderTexture", "oni_atmosphere_fx.gdshader"),
+    ("sharedassets0.assets", 2784, "Klei/PostFX/Desaturate", "oni_holo_bridge_fx.gdshader"),
+    ("sharedassets0.assets", 2777, "Klei/PostFX/Fill", "oni_overlay_fx.gdshader"),
+    ("sharedassets0.assets", 2768, "Klei/PostFX/FullScreen", "oni_atmosphere_fx.gdshader"),
+    ("sharedassets0.assets", 2791, "Klei/Sprite2DMask", "oni_laser_nuclear_fx.gdshader"),
+    ("sharedassets0.assets", 2778, "Klei/TexturePage", "oni_holo_bridge_fx.gdshader"),
+    ("sharedassets0.assets", 2789, "Klei/Unlit Transparent", "oni_laser_nuclear_fx.gdshader"),
     ("sharedassets2.assets", 84, "Hidden/BlurEffectConeTap", "oni_bloom_lights.gdshader"),
     ("sharedassets2.assets", 85, "Hidden/ColorCorrection3DLut", "oni_atmosphere_fx.gdshader"),
 ]

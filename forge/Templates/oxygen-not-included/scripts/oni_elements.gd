@@ -245,6 +245,23 @@ const BUILDING_COLORS := {
 	"missile_fabricator": Color(0.78, 0.54, 0.36, 1.0),
 	"soda_fountain": Color(0.42, 0.84, 0.98, 1.0),
 	"juicer": Color(0.96, 0.68, 0.28, 1.0),
+	"oil_well": Color(0.32, 0.28, 0.36, 1.0),
+	"auto_miner": Color(0.98, 0.72, 0.24, 1.0),
+	"high_pressure_vent": Color(0.96, 0.56, 0.26, 1.0),
+	"chlorinator": Color(0.68, 0.96, 0.42, 1.0),
+	"shearing_station": Color(0.92, 0.84, 0.68, 1.0),
+	"milking_station": Color(0.94, 0.96, 1.0, 1.0),
+	"uranium_centrifuge": Color(0.36, 0.98, 0.46, 1.0),
+	"liquid_bridge": Color(0.28, 0.74, 0.98, 1.0),
+	"gas_bridge": Color(0.38, 0.94, 0.78, 1.0),
+	"conveyor_bridge": Color(0.90, 0.72, 0.38, 1.0),
+	"conductive_panel": Color(0.34, 0.88, 0.96, 1.0),
+	"liquid_element_sensor": Color(0.28, 0.82, 0.98, 1.0),
+	"gas_element_sensor": Color(0.42, 0.96, 0.80, 1.0),
+	"conveyor_element_sensor": Color(0.94, 0.78, 0.40, 1.0),
+	"logic_multiplexer": Color(0.76, 0.58, 0.98, 1.0),
+	"pixel_pack": Color(0.32, 0.96, 0.88, 1.0),
+	"great_monument": Color(0.86, 0.92, 1.0, 1.0),
 }
 
 static func ensure_loaded() -> void:
@@ -294,6 +311,36 @@ static func ensure_loaded() -> void:
 			"name_ko": "요격 미사일", "state": "solid", "shc": 0.49, "tc": 50.0, "molar_mass": 55.8,
 			"default_mass": 10.0, "max_mass": 100.0, "low_c": null, "high_c": null,
 			"color_val": Color(0.95, 0.44, 0.28, 1.0),
+		}
+	if not elements.has("UraniumOre"):
+		elements["UraniumOre"] = {
+			"name_ko": "우라늄 광석", "state": "solid", "shc": 0.20, "tc": 2.0, "molar_mass": 238.0,
+			"default_mass": 800.0, "max_mass": 1000.0, "low_c": null, "high_c": 132.85, "high_target": "EnrichedUranium",
+			"color_val": Color(0.38, 0.86, 0.34, 1.0),
+		}
+	if not elements.has("EnrichedUranium"):
+		elements["EnrichedUranium"] = {
+			"name_ko": "농축 우라늄", "state": "solid", "shc": 1.00, "tc": 20.0, "molar_mass": 235.0,
+			"default_mass": 200.0, "max_mass": 1000.0, "low_c": null, "high_c": 832.85,
+			"color_val": Color(0.28, 1.0, 0.44, 1.0),
+		}
+	if not elements.has("DepletedUranium"):
+		elements["DepletedUranium"] = {
+			"name_ko": "열화 우라늄", "state": "solid", "shc": 0.90, "tc": 20.0, "molar_mass": 238.0,
+			"default_mass": 600.0, "max_mass": 1000.0, "low_c": null, "high_c": 632.85,
+			"color_val": Color(0.46, 0.56, 0.42, 1.0),
+		}
+	if not elements.has("Brackene"):
+		elements["Brackene"] = {
+			"name_ko": "브래킨 우유", "state": "liquid", "shc": 3.40, "tc": 0.60, "molar_mass": 30.0,
+			"default_mass": 800.0, "max_mass": 1000.0, "low_c": -12.0, "high_c": 105.0,
+			"color_val": Color(0.92, 0.96, 1.0, 1.0),
+		}
+	if not elements.has("Diamond"):
+		elements["Diamond"] = {
+			"name_ko": "다이아몬드", "state": "solid", "shc": 0.516, "tc": 80.0, "molar_mass": 12.01,
+			"default_mass": 800.0, "max_mass": 1000.0, "low_c": null, "high_c": 3926.85,
+			"color_val": Color(0.72, 0.94, 1.0, 1.0),
 		}
 
 	var raw_tt: Variant = _load_json("res://data/tech_tree_extracted.txt")
@@ -637,6 +684,108 @@ static func ensure_loaded() -> void:
 			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
 			"color": BUILDING_COLORS["juicer"],
 		},
+		"oil_well": {
+			"name_ko": "유정 굴착기", "cat": "colony",
+			"desc": "청수 1kg/s 주입 → 고온 원유 3.33kg/s + 천연가스 시추 (240W)",
+			"cost_element": "Steel", "cost_kg": 200.0, "build_time": 3.2, "needs_floor": true,
+			"color": BUILDING_COLORS["oil_well"],
+		},
+		"auto_miner": {
+			"name_ko": "로보 마이너", "cat": "auto",
+			"desc": "반경 4칸 채굴 지시 암반·낙하 표토 자동 원격 레이저 채굴 (120W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6,
+			"color": BUILDING_COLORS["auto_miner"],
+		},
+		"high_pressure_vent": {
+			"name_ko": "고압 기체 배출구", "cat": "pipe",
+			"desc": "최대 20.0kg/칸 초고압 기체 저장실 방출 밸브 (일반 2kg의 10배)",
+			"cost_element": "Steel", "cost_kg": 100.0, "build_time": 2.0,
+			"color": BUILDING_COLORS["high_pressure_vent"],
+		},
+		"chlorinator": {
+			"name_ko": "표백석 호퍼", "cat": "colony",
+			"desc": "소금 + 금 → 표백석(지오튜너·살균 원료) + 모래 정제 (480W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
+			"color": BUILDING_COLORS["chlorinator"],
+		},
+		"shearing_station": {
+			"name_ko": "털깎기 스테이션", "cat": "colony",
+			"desc": "목장 드레코 비늘 고속 깎기 → 갈대섬유 + 플라스틱 수확 (60W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["shearing_station"],
+		},
+		"milking_station": {
+			"name_ko": "착유 스테이션", "cat": "colony",
+			"desc": "길들인 가스 무 착유 → 브래킨 우유 생산 및 복제체 사기 증진",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["milking_station"],
+		},
+		"uranium_centrifuge": {
+			"name_ko": "우라늄 원심분리기", "cat": "space",
+			"desc": "우라늄 광석 → 농축 우라늄(20%)+열화 우라늄(80%) + 360rad 방출 (480W)",
+			"cost_element": "Steel", "cost_kg": 200.0, "build_time": 3.4, "needs_floor": true,
+			"color": BUILDING_COLORS["uranium_centrifuge"],
+		},
+		"liquid_bridge": {
+			"name_ko": "액체 배관 브리지", "cat": "pipe",
+			"desc": "교차하는 수직 액체관과 섞이지 않고 좌→우(상↔하) 1칸 점프 연결",
+			"cost_element": "SandStone", "cost_kg": 50.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["liquid_bridge"],
+		},
+		"gas_bridge": {
+			"name_ko": "기체 배관 브리지", "cat": "pipe",
+			"desc": "교차하는 수직 기체관과 섞이지 않고 좌→우(상↔하) 1칸 점프 연결",
+			"cost_element": "SandStone", "cost_kg": 50.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["gas_bridge"],
+		},
+		"conveyor_bridge": {
+			"name_ko": "컨베이어 브리지", "cat": "auto",
+			"desc": "교차하는 수직 레일과 섞이지 않고 좌→우(상↔하) 1칸 점프 운송",
+			"cost_element": "Cuprite", "cost_kg": 50.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["conveyor_bridge"],
+		},
+		"conductive_panel": {
+			"name_ko": "전도성 열전달 패널", "cat": "pipe",
+			"desc": "우주 진공(무매질) 구역에서도 설비↔냉각 배관 간 직접 열교환 수행",
+			"cost_element": "Cuprite", "cost_kg": 100.0, "build_time": 1.8,
+			"color": BUILDING_COLORS["conductive_panel"],
+		},
+		"liquid_element_sensor": {
+			"name_ko": "액체관 원소 센서", "cat": "auto",
+			"desc": "무전력 액체관 지정 원소 감지(클릭 전환) → 인접 차단밸브 10W 분류",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["liquid_element_sensor"],
+		},
+		"gas_element_sensor": {
+			"name_ko": "기체관 원소 센서", "cat": "auto",
+			"desc": "무전력 기체관 지정 원소 감지(클릭 전환) → 인접 차단밸브 10W 분류",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["gas_element_sensor"],
+		},
+		"conveyor_element_sensor": {
+			"name_ko": "컨베이어 원소 센서", "cat": "auto",
+			"desc": "무전력 컨베이어 레일 지정 광물 감지 → 고체 차단밸브 분류",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["conveyor_element_sensor"],
+		},
+		"logic_multiplexer": {
+			"name_ko": "신호 멀티플렉서", "cat": "auto",
+			"desc": "하단 제어 입력 RED=좌측(A) / GREEN=상단(B) 신호를 우측으로 선택 출력",
+			"cost_element": "Cuprite", "cost_kg": 50.0, "build_time": 1.4,
+			"color": BUILDING_COLORS["logic_multiplexer"],
+		},
+		"pixel_pack": {
+			"name_ko": "픽셀 팩", "cat": "living", "decor": 20.0,
+			"desc": "자동화 신호 연동 4채널 RGB 네온 스트립 조명 벽패널 · 장식 +20 (10W)",
+			"cost_element": "Glass", "cost_kg": 50.0, "build_time": 1.6,
+			"color": BUILDING_COLORS["pixel_pack"],
+		},
+		"great_monument": {
+			"name_ko": "위대한 기념비", "cat": "living", "decor": 60.0,
+			"desc": "식민지 승리 랜드마크 — 반경 5칸 장식 +60 및 전 대원 영구 사기 +5",
+			"cost_element": "Steel", "cost_kg": 400.0, "build_time": 4.5, "needs_floor": true,
+			"color": BUILDING_COLORS["great_monument"],
+		},
 	}
 	for ek_v in extra_buildings.keys():
 		var ek := String(ek_v)
@@ -742,6 +891,8 @@ static func get_building_overheat_c(id: String) -> float:
 	return float(cs.get("overheat_c", 9999.0))
 
 static func is_building_floodable(id: String) -> bool:
+	if id in ["pixel_pack", "conductive_panel", "liquid_bridge", "gas_bridge", "conveyor_bridge", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "logic_multiplexer"]:
+		return false
 	var cs := get_building_cs(id)
 	if cs.is_empty():
 		return false
@@ -812,11 +963,11 @@ static func get_crop_ids() -> Array[String]:
 
 static func get_building_aoe_radius(b_id: String) -> int:
 	match b_id:
-		"sun_lamp", "meteor_blaster":
+		"sun_lamp", "meteor_blaster", "great_monument":
 			return 5
-		"auto_sweeper", "space_scanner", "telescope", "motion_sensor", "critter_sensor":
+		"auto_sweeper", "auto_miner", "shearing_station", "milking_station", "space_scanner", "telescope", "motion_sensor", "critter_sensor":
 			return 4
-		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture":
+		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture", "uranium_centrifuge", "pixel_pack":
 			return 3
 		"flower_pot", "decor_painting", "radbolt_gen", "ice_fan", "algae_terrarium", "carpet_tile":
 			return 2

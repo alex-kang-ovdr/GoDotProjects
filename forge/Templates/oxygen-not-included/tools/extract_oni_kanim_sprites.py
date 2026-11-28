@@ -228,6 +228,27 @@ EXTENDED_RECIPES_9 = {
     "juicer": (["juicer"], "juicer", ["working_loop", "on", "off"], 88),
 }
 
+EXTENDED_RECIPES_10 = {
+    "oil_well": (["geyser_oil_cap"], "geyser_oil_cap", ["working_loop", "on", "off"], 104),
+    "auto_miner": (["auto_miner"], "auto_miner", ["working", "gun_digging", "on", "off"], 96),
+    "high_pressure_vent": (["ventgas_powered"], "ventgas_powered", ["working_loop", "on", "off"], 72),
+    "chlorinator": (["chlorinator"], "chlorinator", ["working_loop", "on", "idle", "off"], 96),
+    "shearing_station": (["shearing_station"], "shearing_station", ["working_loop", "on", "off"], 96),
+    "milking_station": (["milking_station"], "milking_station", ["working_loop", "on", "off"], 96),
+    "uranium_centrifuge": (["centrifuge"], "centrifuge", ["working_loop", "on", "off"], 96),
+    "liquid_bridge": (["utilityliquidbridge"], "utilityliquidbridge", ["off"], 76),
+    "gas_bridge": (["utilitygasbridge"], "utilitygasbridge", ["off"], 76),
+    "conveyor_bridge": (["utilities_conveyorbridge"], "utilities_conveyorbridge", ["off"], 76),
+    "conductive_panel": (["contactconductivepipebridge"], "contactconductivepipebridge", ["LR", "on", "off"], 76),
+    "liquid_element_sensor": (["liquid_element_sensor"], "liquid_element_sensor", ["on", "off"], 68),
+    "gas_element_sensor": (["gas_element_sensor"], "gas_element_sensor", ["on", "off"], 68),
+    "conveyor_element_sensor": (["conveyor_element_sensor"], "conveyor_element_sensor", ["on", "off"], 68),
+    "logic_multiplexer": (["logic_multiplexer"], "logic_multiplexer", ["3_1", "0_1", "off"], 80),
+    "pixel_pack": (["pixel_pack"], "pixel_pack", ["on", "off"], 80),
+    "great_monument": (["monument_base_a"], "monument_base_a", ["option_a"], 112),
+    "monument_top": (["monument_upper_a"], "monument_upper_a", ["option_a"], 96),
+}
+
 # Duplicant KAnim recipes (combine body_comp_default + body_swap + head_swap + hair_swap + atmosuit + jetsuit)
 DUPE_BUILD_SET = ["body_comp_default", "body_swap", "head_swap", "hair_swap", "atmosuit_basic_blue", "jetsuit_black_default"]
 
@@ -567,6 +588,7 @@ def main() -> int:
     all_recipes.update(EXTENDED_RECIPES_7)
     all_recipes.update(EXTENDED_RECIPES_8)
     all_recipes.update(EXTENDED_RECIPES_9)
+    all_recipes.update(EXTENDED_RECIPES_10)
     for _k, (blist, aname, _clips, _sz) in all_recipes.items():
         for b in blist:
             need_builds.add(b)
@@ -648,6 +670,7 @@ def main() -> int:
     out_buildings_ext7 = {}
     out_buildings_ext8 = {}
     out_buildings_ext9 = {}
+    out_buildings_ext10 = {}
     preview_list = []
 
     for key, (blist, aname, pref_clips, out_sz) in all_recipes.items():
@@ -723,7 +746,8 @@ def main() -> int:
                 out_buildings_ext6 if key in EXTENDED_RECIPES_6 else
                 out_buildings_ext7 if key in EXTENDED_RECIPES_7 else
                 out_buildings_ext8 if key in EXTENDED_RECIPES_8 else
-                out_buildings_ext9
+                out_buildings_ext9 if key in EXTENDED_RECIPES_9 else
+                out_buildings_ext10
             )
             target_dict[key] = {
                 "size": out_sz,
@@ -958,6 +982,14 @@ def main() -> int:
     with open(ext9_path, "w", encoding="utf-8") as f:
         json.dump(ext9_doc, f, ensure_ascii=False, separators=(",", ":"))
 
+    ext10_doc = {
+        "extracted_at_utc": datetime.now(timezone.utc).isoformat(),
+        "building_sprites": out_buildings_ext10,
+    }
+    ext10_path = os.path.join(args.out, "kanim_sprites_ext10_extracted.txt")
+    with open(ext10_path, "w", encoding="utf-8") as f:
+        json.dump(ext10_doc, f, ensure_ascii=False, separators=(",", ":"))
+
     # Build visual preview sheet
     if preview_list and args.preview:
         cols = 10
@@ -982,6 +1014,9 @@ def main() -> int:
         "buildings_composited_ext7": len(out_buildings_ext7),
         "buildings_composited_ext8": len(out_buildings_ext8),
         "buildings_composited_ext9": len(out_buildings_ext9),
+        "buildings_composited_ext10": len(out_buildings_ext10),
+        "ext10_keys": list(out_buildings_ext10.keys()),
+        "ext10_file_bytes": os.path.getsize(ext10_path),
         "ext9_keys": list(out_buildings_ext9.keys()),
         "ext9_file_bytes": os.path.getsize(ext9_path),
         "atmosuit_composited": bool(ext5_doc["atmosuit_duplicant"]),
