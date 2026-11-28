@@ -67,6 +67,7 @@ const BUILDING_KEY_TO_DEF := {
 	"watermill": "WatermillGenerator",
 	"vanometric_cell": "VanometricPowerCell",
 	"psychic_emanator": "PsychicEmanator",
+	"rocketswarm_turret": "Turret_RocketswarmLauncher",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -78,6 +79,7 @@ const DEF_TO_BUILDING_KEY := {
 	"Sandbags": "sandbag",
 	"Turret_MiniTurret": "turret",
 	"Turret_Mortar": "mortar",
+	"Turret_RocketswarmLauncher": "rocketswarm_turret",
 	"TrapSpike": "trap",
 	"TorchLamp": "torch",
 	"Campfire": "campfire",
@@ -656,6 +658,36 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(fs_res.get("ok", false)):
 				_add_log("alert", "화염 폭풍 연속 낙뢰!", str(fs_res.get("message", "")))
 			return fs_res
+		"rocketswarmBattery":
+			var rsb := sim.setup_rocketswarm_battery()
+			if bool(rsb.get("ok", false)):
+				_add_log("info", "스웜 로켓 포탑 배치", str(rsb.get("message", "")))
+			return rsb
+		"fireRocketswarm":
+			var frsw := sim.fire_rocketswarm_turrets(Vector2i(int(p.get("x", 23)), int(p.get("y", 13))), true)
+			if bool(frsw.get("ok", false)):
+				_add_log("info", "스웜 로켓 일제 사격!", str(frsw.get("message", "")))
+			return frsw
+		"centerDropRaid":
+			var cd_res := sim.spawn_center_drop_raid(Vector2i(int(p.get("x", 23)), int(p.get("y", 13))))
+			if bool(cd_res.get("ok", false)):
+				_add_log("alert", "중앙 강하 급습!", str(cd_res.get("message", "")))
+			return cd_res
+		"supplyTactical":
+			var st_res := sim.supply_tactical_shells()
+			if bool(st_res.get("ok", false)):
+				_add_log("info", "EMP·소이탄·신경훈련기", str(st_res.get("message", "")))
+			return st_res
+		"neurotrainer":
+			var nt_res := sim.use_neurotrainer(str(p.get("targetId", "")), str(p.get("skill", "Crafting")))
+			if bool(nt_res.get("ok", false)):
+				_add_log("info", "신경 훈련 & 영감 각성!", str(nt_res.get("message", "")))
+			return nt_res
+		"alphabeavers":
+			var ab_res := sim.spawn_alphabeavers(int(p.get("count", 5)))
+			if bool(ab_res.get("ok", false)):
+				_add_log("alert", "알파 비버 무리 출현!", str(ab_res.get("message", "")))
+			return ab_res
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -804,9 +836,10 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 		"fireMortar":
 			var tx := int(p.get("x", 24))
 			var ty := int(p.get("y", 13))
-			var mres := sim.fire_mortar(Vector2i(tx, ty))
+			var sh_type := str(p.get("shellType", "Shell_HighExplosive"))
+			var mres := sim.fire_mortar(Vector2i(tx, ty), sh_type)
 			if bool(mres.get("ok", false)):
-				_add_log("info", "박격포 포격", "(%d, %d) 지점으로 고폭 포탄을 발사했습니다." % [tx, ty])
+				_add_log("info", "박격포 포격", str(mres.get("message", "")))
 			return mres
 		"capture":
 			var cres := sim.capture_raider(str(p.get("raiderId", "")))
@@ -1107,9 +1140,12 @@ func _build_snapshot() -> Dictionary:
 					"rotation": int(b.get("rotation", 0)),
 					"aimAngle": float(b.get("aim_angle", 0.0)),
 					"armed": bool(b.get("armed", true)),
+					"loaded": bool(b.get("loaded", true)),
 					"hostileMech": bool(b.get("hostile_mech", false)),
 					"hostileSiege": bool(b.get("hostile_siege", false)),
 					"siegeShells": int(b.get("siege_shells", 0)),
+					"empDisabledTicks": int(b.get("emp_disabled_ticks", 0)),
+					"empStunTicks": int(b.get("emp_stun_ticks", 0)),
 					"shieldRadius": float(b.get("shield_radius", 0.0)),
 					"hp": float(b.get("hp", 100.0)),
 					"maxHp": float(b.get("maxHp", 100.0)),
@@ -1410,7 +1446,7 @@ func _build_snapshot() -> Dictionary:
 		var dcc := sim.map.cell_from_idx(int(dci))
 		var od: Dictionary = sim.deep_ore_grid[dci]
 		deep_ores_out.append({"x": dcc.x, "y": dcc.y, "defName": str(od.get("defName", "Plasteel")), "count": int(od.get("count", 0))})
-	var eff_sky_glow := 0.06 if sim.env.game_condition == "Eclipse" else (sim.clock.cur_sky_glow() * 0.62 if sim.env.game_condition == "ToxicFallout" else sim.clock.cur_sky_glow())
+	var eff_sky_glow := 0.06 if sim.env.game_condition == "Eclipse" else (sim.clock.cur_sky_glow() * 0.48 if sim.env.game_condition == "VolcanicWinter" else (sim.clock.cur_sky_glow() * 0.62 if sim.env.game_condition == "ToxicFallout" else sim.clock.cur_sky_glow()))
 
 	var state := {
 		"version": 5,
@@ -1432,6 +1468,9 @@ func _build_snapshot() -> Dictionary:
 		"luciferiumCount": sim.map.count_item_everywhere("Luciferium"),
 		"bombardmentCount": sim.map.count_item_everywhere("OrbitalTargeterBombardment"),
 		"doomsdayCount": sim.map.count_item_everywhere("Gun_DoomsdayRocket"),
+		"empShellCount": sim.map.count_item_everywhere("Shell_EMP"),
+		"incendiaryShellCount": sim.map.count_item_everywhere("Shell_Incendiary"),
+		"neurotrainerCount": sim.map.count_item_everywhere("MechSerumNeurotrainer"),
 		"researchSpeedFactor": sim.get_research_speed_factor(),
 		"seed": sim.clock.rng_state,
 		"width": sim.map.width,
@@ -1638,6 +1677,9 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		"apparelQuality": apparel_q,
 		"shieldEnergy": float(p.get("shield_energy", 0.0)),
 		"shieldMax": float(p.get("shield_max", 0.0)),
+		"empStunTicks": int(p.get("emp_stun_ticks", 0)),
+		"inspiration": str(p.get("inspiration", "")),
+		"inspirationLabel": str(p.get("inspiration_label", "")),
 		"berserkHostile": bool(p.get("berserk_hostile", false)),
 		"skills": skills_list,
 		"traits": traits_list,

@@ -60,6 +60,10 @@ const SFX_CLIPS := {
 	"lightning": "res://assets/r_world/audio/ambience/thunder/lightning/lightning_1a.ogg",
 	"thunder": "res://assets/r_world/audio/ambience/thunder/onmap/thunder_onmap_1a.ogg",
 	"grenade_pin": "res://assets/r_world/audio/weapon/grenadepin.ogg",
+	"emp_blast": "res://assets/r_world/audio/weapon/artillery/empexplosion_01d.ogg",
+	"emp_disabled": "res://assets/r_world/audio/misc/empdisabled/empdisabled_01a.ogg",
+	"incendiary_explode": "res://assets/r_world/audio/weapon/artillery/mortar_explode_incendiary/mortar_explode_incendiary_1a.ogg",
+	"alphabeaver": "res://assets/r_world/audio/pawn/animal/alphabeaver/alphabeaver_call/pawn_alphabeaver_call_1a.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

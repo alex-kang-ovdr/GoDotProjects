@@ -34,7 +34,7 @@ func compute_outdoor_temp(clock: RWorldClock, weather_temp_offset: float = 0.0) 
 	var sun_offset := -cos(TAU * (clock.day_percent() - 0.08)) * 6.5
 	var spring_start := 0.25
 	var season_offset := sin(TAU * (clock.year_percent() + spring_start - 0.25)) * seasonal_amplitude
-	var cond_offset := -28.0 if game_condition == "ColdSnap" else (20.0 if game_condition == "HeatWave" else 0.0)
+	var cond_offset := -28.0 if game_condition == "ColdSnap" else (-11.0 if game_condition == "VolcanicWinter" else (20.0 if game_condition == "HeatWave" else 0.0))
 	outdoor_temp = base_tile_temp + season_offset + sun_offset + weather_temp_offset + cond_offset
 	return outdoor_temp
 
@@ -275,7 +275,7 @@ func _control_temp_change(map: RWorldMap, cell: Vector2i, energy_limit: float, t
 
 func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> void:
 	# Reproduces PowerNet + CompPowerBattery (5W self-discharge, efficiency) + Solar + Wind + Geothermal + SolarFlare EMP
-	var sky_glow := 0.06 if game_condition == "Eclipse" else (clock.cur_sky_glow() * 0.62 if game_condition == "ToxicFallout" else clock.cur_sky_glow())
+	var sky_glow := 0.06 if game_condition == "Eclipse" else (clock.cur_sky_glow() * 0.48 if game_condition == "VolcanicWinter" else (clock.cur_sky_glow() * 0.62 if game_condition == "ToxicFallout" else clock.cur_sky_glow()))
 	var flare_emp := (game_condition == "SolarFlare")
 	var conductors: Array[int] = []
 	var consumers: Array[int] = []
@@ -291,7 +291,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["fuel"] = maxf(0.0, float(b["fuel"]) - rate_per_day * float(ticks) / float(RWorldClock.TICKS_PER_DAY))
 		var pcomp := _find_comp(bdef, "CompProperties_Power")
 		var bat_comp := _find_comp(bdef, "CompProperties_Battery")
-		var custom_pow := dn_b in ["WindTurbine", "WatermillGenerator", "VanometricPowerCell", "PsychicEmanator", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
+		var custom_pow := dn_b in ["WindTurbine", "WatermillGenerator", "VanometricPowerCell", "PsychicEmanator", "Turret_Autocannon", "Turret_Sniper", "Turret_RocketswarmLauncher", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
 		if pcomp.is_empty() and bat_comp.is_empty() and not custom_pow:
 			continue
 		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)) or dn_b in ["GeothermalGenerator", "Ship_Reactor", "WindTurbine", "WatermillGenerator", "VanometricPowerCell", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]:
@@ -367,7 +367,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["stored_energy"] = cur_e
 				bats.append({"b": b, "max": max_e, "eff": eff})
 				continue
-			var custom_pow := def_name in ["WindTurbine", "WatermillGenerator", "VanometricPowerCell", "PsychicEmanator", "Turret_Autocannon", "Turret_Sniper", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
+			var custom_pow := def_name in ["WindTurbine", "WatermillGenerator", "VanometricPowerCell", "PsychicEmanator", "Turret_Autocannon", "Turret_Sniper", "Turret_RocketswarmLauncher", "DeepDrill", "GroundPenetratingScanner", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
 			if (pcomp.is_empty() and not custom_pow) or bool(b.get("broken_down", false)):
 				b["powered"] = false
 				continue
@@ -384,7 +384,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				base_p = -1000.0
 			elif def_name == "BiofuelRefinery":
 				base_p = 170.0
-			elif def_name == "Turret_Autocannon":
+			elif def_name == "Turret_Autocannon" or def_name == "Turret_RocketswarmLauncher":
 				base_p = 150.0
 			elif def_name == "Turret_Sniper":
 				base_p = 200.0

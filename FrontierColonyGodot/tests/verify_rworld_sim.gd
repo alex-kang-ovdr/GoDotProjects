@@ -552,6 +552,71 @@ func _run() -> void:
 	sim.effects.clear()
 	_check(bool(fs_res.get("ok", false)) and had_storm_fires, "건조 뇌우(DryThunderstorm) & 화염 폭풍(Flashstorm) 연속 낙뢰 점화 확인")
 
+	# 12n. Phase 13 checks: Center DropPod Raid & Rocketswarm Turret Auto-Salvo, Tactical EMP & Incendiary Mortar Shells (EMP Shield Overload + Mech Stun), Neurotrainer (+6 Skill + Legendary Inspiration), Volcanic Winter & Alphabeavers
+	var rsb_res := sim.setup_rocketswarm_battery()
+	var cdr_res := sim.spawn_center_drop_raid(Vector2i(24, 13))
+	var pods_before := sim.drop_pods.size()
+	sim.step_ticks(65) # Enemy drop pods touch down -> unpack commandos/mechs -> Rocketswarm Turret auto-fires 5-rocket salvo!
+	var rsw_ci := sim.map.idx(Vector2i(20, 9))
+	var turret_fired := sim.map.buildings.has(rsw_ci) and not bool(sim.map.buildings[rsw_ci].get("loaded", true))
+	sim.step_ticks(60)
+	_check(bool(rsb_res.get("ok", false)) and bool(cdr_res.get("ok", false)) and pods_before >= 4 and sim.raiders.size() >= 4 and turret_fired, "중앙 강하 급습(Center Drop Raid 4포드) 투입 및 스웜 로켓 포탑 자동 일제 포화 확인")
+	sim.raiders.clear()
+	sim.projectiles.clear()
+
+	sim.supply_tactical_shells()
+	sim.spawn_mech_cluster(Vector2i(26, 12))
+	var fm_emp := sim.fire_mortar(Vector2i(26, 12), "Shell_EMP")
+	sim.step_ticks(80) # EMP mortar shell lands -> disables ShieldGeneratorMortar & stuns cluster mechanoids!
+	var mshield_b: Dictionary = sim.map.buildings.get(sim.map.idx(Vector2i(26, 12)), {})
+	var shield_overloaded := int(mshield_b.get("emp_disabled_ticks", 0)) > 0
+	var mech_stunned := false
+	for rm_e in sim.raiders:
+		if int(rm_e.get("emp_stun_ticks", 0)) > 0:
+			mech_stunned = true
+			break
+	var fm_inc := sim.fire_mortar(Vector2i(26, 12), "Shell_Incendiary")
+	sim.step_ticks(80) # Now that ShieldGeneratorMortar is EMP-disabled, Incendiary shell penetrates and ignites fires!
+	var inc_ignited := not sim.map.fire_grid.is_empty()
+	_check(bool(fm_emp.get("ok", false)) and shield_overloaded and mech_stunned and bool(fm_inc.get("ok", false)) and inc_ignited, "EMP 박격포탄(방어막 과부하 해제·메카 기절) 및 소이 박격포탄 관통 화염 지대 확인")
+	sim.raiders.clear()
+	sim.map.fire_grid.clear()
+
+	var craft_before := int(sim.colonists[0]["skills"]["Crafting"]["level"])
+	var nt_res := sim.use_neurotrainer(str(sim.colonists[0]["id"]), "Crafting")
+	var craft_after := int(sim.colonists[0]["skills"]["Crafting"]["level"])
+	var had_insp := str(sim.colonists[0].get("inspiration", "")) == "Inspired_Creativity"
+	var fab_leg := sim.fabricate_spacer_item("Apparel_ShieldBelt")
+	var found_leg_belt := false
+	for arr_it in sim.map.items_by_cell.values():
+		for it_d in arr_it:
+			if str(it_d.get("defName", "")) == "Apparel_ShieldBelt" and str(it_d.get("quality", "")) == "Legendary":
+				found_leg_belt = true
+				break
+	_check(bool(nt_res.get("ok", false)) and craft_after >= craft_before + 5 and had_insp and bool(fab_leg.get("ok", false)) and found_leg_belt, "메카 신경 훈련기(Crafting Lv.%d->%d ★★) 및 창작 영감 전설(Legendary) 제작 확인" % [craft_before, craft_after])
+
+	sim.clock.ticks_abs_offset = 12 * RWorldClock.TICKS_PER_HOUR
+	sim.set_space_condition("")
+	var temp_norm := sim.env.outdoor_temp
+	var vw_res := sim.set_space_condition("VolcanicWinter")
+	var temp_vw := sim.env.outdoor_temp
+	sim.set_space_condition("")
+	var ab_res := sim.spawn_alphabeavers(4)
+	var trees_b := 0
+	for pl_v in sim.map.plants.values():
+		if "Tree" in str(pl_v.get("defName", "")):
+			trees_b += 1
+	sim.step_ticks(5) # Alphabeavers gnaw adjacent oak trees!
+	var trees_a := 0
+	for pl_v2 in sim.map.plants.values():
+		if "Tree" in str(pl_v2.get("defName", "")):
+			trees_a += 1
+	for i_bv in range(sim.animals.size() - 1, -1, -1):
+		if str(sim.animals[i_bv].get("species", "")) == "Alphabeaver":
+			sim.animals.remove_at(i_bv)
+	sim.effects.clear()
+	_check(bool(vw_res.get("ok", false)) and is_equal_approx(temp_norm - temp_vw, 11.0) and bool(ab_res.get("ok", false)) and trees_a < trees_b, "화산 겨울(-11°C 냉각 %.1f->%.1f°C) 및 알파 비버 참나무 벌채(%d->%d그루) 확인" % [temp_norm, temp_vw, trees_b, trees_a])
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 12 native mode.
-## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..32 PNGs intact):
-##   33_termite_and_sapper_wall_breach_raid.png         — Mech_Termite Thump Cannon & Pirate Sappers Blasting Through Granite Perimeter Walls!
-##   34_doomsday_triple_rockets_and_orbital_bombardment.png — Doomsday & Triple Rocket Salvo + 5-Shell Orbital Bombardment Obliterating Enemy Squad!
-##   35_vanometric_power_cell_and_psychic_emanator.png  — Archotech Vanometric Power Cell (+1,000W Eternal Power) & Psychic Emanator (+6 Mood Aura)!
-##   36_flashstorm_forked_lightning_and_firefoam.png    — Dry Thunderstorm & Multi-Bolt Forked Flashstorm Lightning Igniting Brushfires!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 13 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..36 PNGs intact):
+##   37_center_droppod_raid_vs_rocketswarm_turrets.png  — Center DropPod Raid Landing in Courtyard vs Twin Rocketswarm Turrets Unleashing 12-Rocket Salvo!
+##   38_emp_and_incendiary_mortar_shells_vs_mech_cluster.png — EMP Mortar Shell Overloading Mech Shield Dome & Stunning Mechanoids + Incendiary Fire Zone!
+##   39_neurotrainer_skill_mastery_and_legendary_inspiration.png — MechSerumNeurotrainer Lv.15★★ Mastery + Golden Inspiration Star & Legendary Fabrication!
+##   40_volcanic_winter_ash_and_alphabeaver_pack.png    — Volcanic Winter (-11°C Ash Haze) + Hungry Alphabeaver Pack Gnawing Oak Forest!
 
 var game: Control
 var last_action := ""
@@ -43,7 +43,7 @@ func _run() -> void:
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 
 	# ------------------------------------------------------------------
-	# Shot 33: Mech_Termite Thump Cannon & Pirate Sappers Breaching Granite Bastion Walls!
+	# Shot 37: Center DropPod Raid vs Twin Multi-Tube Rocketswarm Turrets!
 	# ------------------------------------------------------------------
 	var p0_id := str(sim.colonists[0]["id"])
 	var p2_id := str(sim.colonists[2]["id"])
@@ -55,57 +55,69 @@ func _run() -> void:
 	await _wait("command")
 	game._command("heavyTurrets", {})
 	await _wait("command")
-	game._command("breacherRaid", {"x": 27, "y": 11})
+	game._command("rocketswarmBattery", {})
+	await _wait("command")
+	game._command("centerDropRaid", {"x": 24, "y": 13})
 	await _wait("command")
 	sim = game.runtime.sim
 	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 19.5
-	sim.colonists[0]["y"] = 11.5
+	sim.colonists[0]["x"] = 18.6
+	sim.colonists[0]["y"] = 12.6
 	sim.colonists[0]["facing"] = "east"
 	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 19.5
-	sim.colonists[2]["y"] = 13.5
+	sim.colonists[2]["x"] = 18.6
+	sim.colonists[2]["y"] = 14.8
 	sim.colonists[2]["facing"] = "east"
-	# Step 0.35s right as Termite fires its Thump Cannon and blasts open the Granite Bastion Wall!
-	game.board._clock = 1.9
-	game.runtime.request("tick", {"seconds": 0.35})
+	# Step 0.55s so first 2 raid pods touch down & unpack armored commandos while 2 pods are still descending AND Rocketswarm Turret fires a blazing salvo!
+	game.runtime.request("tick", {"seconds": 0.55})
 	await _wait("tick")
-	game.board._center = Vector2(23.8, 11.6)
-	game.board._zoom = 1.05
-	game.tabs.current_tab = 4 # 설비 · 터마이트 공병 돌파 습격 탭
-	game._refresh_panel(true)
-	await _capture("33_termite_and_sapper_wall_breach_raid.png")
-
-	# ------------------------------------------------------------------
-	# Shot 34: Doomsday Rocket + Triple Rocket Salvo + 5-Shell Orbital Bombardment in Flight & Detonation!
-	# ------------------------------------------------------------------
-	game._command("equipRockets", {})
+	game._command("fireRocketswarm", {"x": 25, "y": 13})
 	await _wait("command")
-	game._command("mechRaid", {"points": 240.0})
-	await _wait("command")
-	sim = game.runtime.sim
-	for i in range(sim.raiders.size()):
-		sim.raiders[i]["x"] = 26.2 + float(i % 3) * 1.4
-		sim.raiders[i]["y"] = 10.2 + float(int(i / 2)) * 1.2
-		sim.raiders[i]["facing"] = "west"
-	game._command("heavyRocket", {"mode": "doomsday", "x": 27, "y": 11})
-	await _wait("command")
-	game._command("heavyRocket", {"mode": "triple", "x": 28, "y": 12})
-	await _wait("command")
-	game._command("orbitalBombardment", {"x": 27, "y": 11})
-	await _wait("command")
-	# Step 0.56s so first orbital shell & triple rocket detonate in giant fireballs while Doomsday warhead & remaining orbital shells streak in!
-	game.board._clock = 2.95
-	game.runtime.request("tick", {"seconds": 0.56})
+	game.board._clock = 1.95
+	game.runtime.request("tick", {"seconds": 0.22})
 	await _wait("tick")
-	game.board._center = Vector2(24.0, 11.6)
+	game.board._center = Vector2(22.4, 13.4)
 	game.board._zoom = 1.02
-	game.tabs.current_tab = 4
+	game.tabs.current_tab = 4 # 설비 · 중앙 강하 급습 & 스웜 로켓 포탑 탭
 	game._refresh_panel(true)
-	await _capture("34_doomsday_triple_rockets_and_orbital_bombardment.png")
+	await _capture("37_center_droppod_raid_vs_rocketswarm_turrets.png")
 
-	# Clear combat debris before Archotech Relic showcase
+	# Clear courtyard battle before EMP & Incendiary tactical mortar showcase
 	sim = game.runtime.sim
+	sim.raiders.clear()
+	sim.projectiles.clear()
+	sim.drop_pods.clear()
+	sim.effects.clear()
+
+	# ------------------------------------------------------------------
+	# Shot 38: EMP Mortar Shell Overloading Mech Shield Dome & Stunning Mechanoids + Incendiary Shell!
+	# ------------------------------------------------------------------
+	game._command("supplyTactical", {})
+	await _wait("command")
+	game._command("mechCluster", {"x": 27, "y": 13})
+	await _wait("command")
+	# Detonate EMP blast directly on the Mech Cluster to overload its Mortar Shield Dome & stun Centipede/Lancer + launch follow-up EMP & Incendiary shells in flight!
+	sim = game.runtime.sim
+	sim.detonate_emp_blast(Vector2(27.5, 13.5), 4.8)
+	sim.detonate_incendiary_blast(Vector2(28.5, 14.5), 2.8)
+	game._command("fireMortar", {"x": 27, "y": 13, "shellType": "Shell_EMP"})
+	await _wait("command")
+	game._command("fireMortar", {"x": 28, "y": 14, "shellType": "Shell_Incendiary"})
+	await _wait("command")
+	game.board._clock = 3.1
+	game.runtime.request("tick", {"seconds": 0.42})
+	await _wait("tick")
+	game.board._center = Vector2(24.0, 12.8)
+	game.board._zoom = 1.02
+	game.tabs.current_tab = 4 # 설비 · EMP·소이 박격포탄 전술 타격 탭
+	game._refresh_panel(true)
+	await _capture("38_emp_and_incendiary_mortar_shells_vs_mech_cluster.png")
+
+	# Clear cluster & fires before Neurotrainer & Inspiration lab showcase
+	sim = game.runtime.sim
+	for bi_m in sim.map.buildings.keys():
+		if bool(sim.map.buildings[bi_m].get("hostile_mech", false)):
+			sim.map.buildings.erase(bi_m)
 	sim.raiders.clear()
 	sim.projectiles.clear()
 	sim.map.fire_grid.clear()
@@ -114,60 +126,64 @@ func _run() -> void:
 		c["drafted"] = false
 
 	# ------------------------------------------------------------------
-	# Shot 35: Archotech Relics — Vanometric Power Cell (+1,000W Eternal Power) & Psychic Emanator (+6 Mood Aura)!
+	# Shot 39: Archotech Neurotrainer Lv.15★★ Mastery + Golden Inspiration Badge & Hi-Tech Lab!
 	# ------------------------------------------------------------------
-	game._command("watermillBridge", {})
+	game._command("hitechLab", {})
 	await _wait("command")
 	game._command("luxuryRoom", {})
 	await _wait("command")
-	game._command("archotechRelics", {})
+	game._command("neurotrainer", {"targetId": p0_id, "skill": "Crafting"})
+	await _wait("command")
+	game._command("neurotrainer", {"targetId": p2_id, "skill": "Shooting"})
 	await _wait("command")
 	sim = game.runtime.sim
-	sim.colonists[0]["x"] = 12.6
-	sim.colonists[0]["y"] = 12.4
-	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 15.2
+	sim.colonists[0]["x"] = 13.5
+	sim.colonists[0]["y"] = 20.6
+	sim.colonists[0]["facing"] = "north"
+	sim.colonists[1]["x"] = 12.5
 	sim.colonists[1]["y"] = 12.5
-	sim.colonists[1]["facing"] = "west"
-	sim.colonists[2]["x"] = 17.5
-	sim.colonists[2]["y"] = 10.8
+	sim.colonists[1]["facing"] = "south"
+	sim.colonists[2]["x"] = 11.5
+	sim.colonists[2]["y"] = 20.6
 	sim.colonists[2]["facing"] = "north"
-	game.board.overlay = "power"
-	game.board._clock = 4.25
+	game.board._clock = 4.35
 	game.runtime.request("tick", {"seconds": 0.12})
 	await _wait("tick")
-	game._select_resident(str(sim.colonists[0]["id"]), false)
-	game.tabs.current_tab = 1 # 주민 · 정신 파동기 +6 기분 요인 & 유물 점검 탭
-	game.board._center = Vector2(14.6, 11.8)
-	game.board._zoom = 1.18
+	game._select_resident(p0_id, false)
+	game.tabs.current_tab = 1 # 주민 · 신경 훈련 Lv.15★★ & 창작 영감 ★ 확인 탭
+	game.board._center = Vector2(13.8, 17.6)
+	game.board._zoom = 1.15
 	game._refresh_panel(true)
-	await _capture("35_vanometric_power_cell_and_psychic_emanator.png")
+	await _capture("39_neurotrainer_skill_mastery_and_legendary_inspiration.png")
 
 	# ------------------------------------------------------------------
-	# Shot 36: Dry Thunderstorm & Multi-Bolt Forked Flashstorm Lightning Igniting Brushfires!
+	# Shot 40: Volcanic Winter (-11°C Ash Haze) + Hungry Alphabeaver Pack Gnawing Oak Forest!
 	# ------------------------------------------------------------------
-	game.board.overlay = ""
-	game._command("boomalopeSetup", {})
+	game._command("watermillBridge", {})
 	await _wait("command")
-	game._command("flashstorm", {"x": 24, "y": 15, "strikes": 5})
+	game._command("spaceCondition", {"condition": "VolcanicWinter"})
+	await _wait("command")
+	game._command("alphabeavers", {"count": 5})
 	await _wait("command")
 	sim = game.runtime.sim
-	sim.colonists[0]["x"] = 18.4
-	sim.colonists[0]["y"] = 14.5
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 21.5
+	sim.colonists[0]["y"] = 16.5
 	sim.colonists[0]["facing"] = "east"
-	sim.colonists[1]["x"] = 17.6
-	sim.colonists[1]["y"] = 15.6
-	sim.colonists[1]["facing"] = "east"
-	game.board._clock = 5.4
-	game.runtime.request("tick", {"seconds": 0.14})
+	game.board._clock = 5.6
+	game.runtime.request("tick", {"seconds": 0.16})
 	await _wait("tick")
-	game.board._center = Vector2(21.6, 14.4)
-	game.board._zoom = 1.06
-	game.tabs.current_tab = 4 # 설비 · 건조 뇌우 & 화염 폭풍 탭
+	for ani_b in game.state.get("animals", []):
+		if str(ani_b.get("species", "")) == "Alphabeaver":
+			game._select_animal(str(ani_b.get("id", "")))
+			break
+	game.tabs.current_tab = 4 # 설비 · 화산 겨울 & 알파 비버 탭
+	game.board._center = Vector2(22.2, 16.2)
+	game.board._zoom = 1.05
 	game._refresh_panel(true)
-	await _capture("36_flashstorm_forked_lightning_and_firefoam.png")
+	await _capture("40_volcanic_winter_ash_and_alphabeaver_pack.png")
 
-	print("Captured 4 Phase 12 R_world GPU evidence screenshots to: %s" % out_dir)
+	print("Captured 4 Phase 13 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 
