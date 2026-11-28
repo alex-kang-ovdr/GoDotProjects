@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 10 native mode.
-## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..24 PNGs intact):
-##   25_mech_cluster_shield_domes_and_turrets.png   — Fortified Mechanoid Cluster (Mortar & Bullet Shield Domes + Auto-Turrets) Intercepting Mortar Shell!
-##   26_orbital_power_beam_and_psychic_lances.png   — Sky-Piercing Orbital Power Beam Obliterating Mech Cluster + Psychic Shock/Insanity Lances!
-##   27_biofuel_refinery_and_chemfuel_generators.png— Biofuel Refinery + Chemfuel & Wood-Fired Generators (+2,000W) + Power Grid!
-##   28_heat_wave_temperature_overlay_and_passive_coolers.png — Extreme Heat Wave (46°C) Thermal Overlay vs Cool Indoor Cabin with PassiveCooler!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 11 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..28 PNGs intact):
+##   29_watermill_generators_and_river_bridge.png      — Twin River Watermill Generators (+2,200W 24/7 Hydropower) + Wooden Plank River Bridge!
+##   30_pirate_mortar_siege_counterbattery_duel.png    — Pirate Artillery Siege Camp vs Colony Counter-Battery Mortar Duel!
+##   31_resurrector_healer_mech_serum_and_luciferium.png— Resurrector Mech Serum Miracle Revival + Healer Mech Serum + Luciferium (+115% Superhuman)!
+##   32_manhunter_warg_grizzly_pack_vs_killbox.png     — Rabid Manhunter Warg & Grizzly Bear Pack Charging Into Heavy Turret Killbox!
 
 var game: Control
 var last_action := ""
@@ -43,8 +43,33 @@ func _run() -> void:
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 
 	# ------------------------------------------------------------------
-	# Shot 25: Fortified Mechanoid Cluster (Dual Shield Domes + Hostile Auto-Turrets) Intercepting Mortar Shell!
+	# Shot 29: Twin River Watermill Generators (+2,200W) + Wooden Plank Bridge Across River!
 	# ------------------------------------------------------------------
+	game._command("watermillBridge", {})
+	await _wait("command")
+	game._command("windTurbine", {})
+	await _wait("command")
+	sim = game.runtime.sim
+	sim.colonists[0]["x"] = 3.6
+	sim.colonists[0]["y"] = 11.5
+	sim.colonists[0]["facing"] = "east"
+	sim.colonists[1]["x"] = 6.5
+	sim.colonists[1]["y"] = 10.5
+	sim.colonists[1]["facing"] = "west"
+	game.board.overlay = "power"
+	game.board._clock = 2.15
+	game.runtime.request("tick", {"seconds": 0.12})
+	await _wait("tick")
+	game.board._center = Vector2(9.2, 11.8)
+	game.board._zoom = 1.08
+	game.tabs.current_tab = 4 # 설비 · 수차 발전기 & 전력망 탭
+	game._refresh_panel(true)
+	await _capture("29_watermill_generators_and_river_bridge.png")
+
+	# ------------------------------------------------------------------
+	# Shot 30: Pirate Artillery Siege Camp vs Colony Counter-Battery Mortar Duel!
+	# ------------------------------------------------------------------
+	game.board.overlay = ""
 	var p0_id := str(sim.colonists[0]["id"])
 	var p2_id := str(sim.colonists[2]["id"])
 	game._command("equipSpacer", {"id": p0_id, "quality": "Legendary"})
@@ -53,119 +78,120 @@ func _run() -> void:
 	await _wait("command")
 	game._command("equipSpacer", {"id": p2_id, "quality": "Masterwork"})
 	await _wait("command")
-	game._command("mechCluster", {"x": 27, "y": 13})
+	game._command("heavyTurrets", {})
 	await _wait("command")
-	game._command("fireMortar", {"x": 27, "y": 13})
+	game._command("pirateSiege", {"x": 30, "y": 11})
 	await _wait("command")
 	sim = game.runtime.sim
 	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 20.6
-	sim.colonists[0]["y"] = 12.6
+	sim.colonists[0]["x"] = 20.5
+	sim.colonists[0]["y"] = 13.5
 	sim.colonists[0]["facing"] = "east"
 	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 20.6
-	sim.colonists[2]["y"] = 14.4
+	sim.colonists[2]["x"] = 20.5
+	sim.colonists[2]["y"] = 15.2
 	sim.colonists[2]["facing"] = "east"
-	# Tick 1.16s right as the Mortar shell hits the Mortar Shield Dome -> "방어막 요격!" + live crossfire!
-	game.board._clock = 1.8
-	game.runtime.request("tick", {"seconds": 1.18})
+	# Step 0.45s so enemy siege mortar fires an arcing shell toward colony, then fire colony counter-battery shell back!
+	game.runtime.request("tick", {"seconds": 0.45})
 	await _wait("tick")
-	game.board._center = Vector2(24.2, 13.0)
-	game.board._zoom = 1.00
-	game.tabs.current_tab = 4 # 설비 · 메카노이드 전초기지 & 초병기 탭
-	game._refresh_panel(true)
-	await _capture("25_mech_cluster_shield_domes_and_turrets.png")
-
-	# ------------------------------------------------------------------
-	# Shot 26: Sky-Piercing Orbital Power Beam Obliterating Mech Cluster + Psychic Shock/Insanity Lances!
-	# ------------------------------------------------------------------
-	game._command("mechRaid", {"points": 240.0})
+	game._command("fireMortar", {"x": 30, "y": 11})
 	await _wait("command")
+	game.board._clock = 3.2
+	game.runtime.request("tick", {"seconds": 0.45})
+	await _wait("tick")
+	game.board._center = Vector2(24.6, 11.6)
+	game.board._zoom = 0.96
+	game.tabs.current_tab = 4 # 설비 · 해적 박격포 공성진 대포병전 탭
+	game._refresh_panel(true)
+	await _capture("30_pirate_mortar_siege_counterbattery_duel.png")
+
+	# Clear siege battle before hospital serum showcase
 	sim = game.runtime.sim
-	for i in range(sim.raiders.size()):
-		sim.raiders[i]["x"] = 25.5 + float(i % 2) * 2.2
-		sim.raiders[i]["y"] = 11.4 + float(i) * 1.1
-		sim.raiders[i]["facing"] = "west"
-	game._command("psychicLance", {"mode": "insanity"})
-	await _wait("command")
-	game._command("psychicLance", {"mode": "shock"})
-	await _wait("command")
-	game._command("orbitalBeam", {"x": 27, "y": 13})
-	await _wait("command")
-	game.board._clock = 2.65
-	game.runtime.request("tick", {"seconds": 0.16})
-	await _wait("tick")
-	game.board._center = Vector2(24.2, 12.6)
-	game.board._zoom = 1.00
-	game.tabs.current_tab = 4
-	game._refresh_panel(true)
-	await _capture("26_orbital_power_beam_and_psychic_lances.png")
-
-	# Clear combat & scorch fires before industrial showcase
+	for bi_clr in sim.map.buildings.keys():
+		if bool(sim.map.buildings[bi_clr].get("hostile_siege", false)):
+			sim.map.buildings.erase(bi_clr)
 	sim.raiders.clear()
+	sim.projectiles.clear()
+	sim.drop_pods.clear()
 	sim.map.fire_grid.clear()
 	sim.effects.clear()
 	for c in sim.colonists:
 		c["drafted"] = false
 
 	# ------------------------------------------------------------------
-	# Shot 27: Biofuel Refinery + Chemfuel & Wood-Fired Generators (+2,000W) + Power Grid!
-	# ------------------------------------------------------------------
-	game._command("harnessGeothermal", {})
-	await _wait("command")
-	game._command("biofuelPlant", {})
-	await _wait("command")
-	sim = game.runtime.sim
-	sim.colonists[0]["x"] = 16.5
-	sim.colonists[0]["y"] = 10.4
-	sim.colonists[0]["facing"] = "north"
-	sim.colonists[1]["x"] = 18.5
-	sim.colonists[1]["y"] = 11.5
-	sim.colonists[1]["facing"] = "north"
-	game.board.overlay = "power"
-	game.board._clock = 3.5
-	game.runtime.request("tick", {"seconds": 0.10})
-	await _wait("tick")
-	game.board._center = Vector2(16.8, 10.6)
-	game.board._zoom = 1.10
-	game.tabs.current_tab = 4 # 설비 · 바이오연료 발전소 & 전력망 탭
-	game._refresh_panel(true)
-	await _capture("27_biofuel_refinery_and_chemfuel_generators.png")
-
-	# ------------------------------------------------------------------
-	# Shot 28: Extreme Heat Wave (46°C) Thermal Overlay vs Cool Indoor Cabin with PassiveCooler!
+	# Shot 31: Resurrector Mech Serum Miracle Revival + Healer Serum + Luciferium (+115% Superhuman)!
 	# ------------------------------------------------------------------
 	game._command("luxuryRoom", {})
 	await _wait("command")
-	game._command("passiveCoolers", {})
-	await _wait("command")
-	game._command("spaceCondition", {"condition": "HeatWave"})
+	game._command("supplySerums", {})
 	await _wait("command")
 	sim = game.runtime.sim
-	# Run several rare temperature steps so indoor Cooler + PassiveCooler chill cabin (~18°C) while outdoor blazes (~46°C)!
-	for _k in range(6):
-		sim.env.step_temperature_rare(sim.map, sim.clock)
+	# Position colonists in the luxury hospital cabin, trigger death on colonist 1 -> revive with Resurrector Serum + Luciferium on colonist 0!
 	sim.colonists[0]["x"] = 12.5
-	sim.colonists[0]["y"] = 12.5
+	sim.colonists[0]["y"] = 12.4
 	sim.colonists[0]["facing"] = "south"
-	sim.colonists[1]["x"] = 14.5
-	sim.colonists[1]["y"] = 12.5
-	sim.colonists[1]["facing"] = "west"
-	sim.colonists[2]["x"] = 11.5
-	sim.colonists[2]["y"] = 11.8
-	sim.colonists[2]["facing"] = "south"
-	game.board.overlay = "temperature"
-	game.board._hover = Vector2i(12, 12)
-	game.board._clock = 4.4
-	game.runtime.request("tick", {"seconds": 0.08})
+	sim.colonists[1]["x"] = 15.5
+	sim.colonists[1]["y"] = 11.6
+	sim.colonists[1]["facing"] = "south"
+	sim.colonists[1]["dead"] = true
+	sim.colonists[1]["downed"] = true
+	sim.colonists[2]["x"] = 14.3
+	sim.colonists[2]["y"] = 12.3
+	sim.colonists[2]["facing"] = "east"
+	game._command("mechSerum", {"kind": "resurrector", "targetId": str(sim.colonists[1]["id"])})
+	await _wait("command")
+	game._command("mechSerum", {"kind": "luciferium", "targetId": str(sim.colonists[0]["id"])})
+	await _wait("command")
+	game.board._clock = 4.1
+	game.runtime.request("tick", {"seconds": 0.14})
 	await _wait("tick")
-	game.board._center = Vector2(15.2, 12.2)
-	game.board._zoom = 1.06
-	game.tabs.current_tab = 4 # 설비 · 폭염 & 수동 냉각기 온도 오버레이 탭
+	game._select_resident(str(sim.colonists[0]["id"]), false)
+	game.tabs.current_tab = 5 # 의료 · 초월공학 메카 혈청 & 루시페륨 탭
+	game.board._center = Vector2(14.0, 12.2)
+	game.board._zoom = 1.22
 	game._refresh_panel(true)
-	await _capture("28_heat_wave_temperature_overlay_and_passive_coolers.png")
+	await _capture("31_resurrector_healer_mech_serum_and_luciferium.png")
 
-	print("Captured 4 Phase 10 R_world GPU evidence screenshots to: %s" % out_dir)
+	# ------------------------------------------------------------------
+	# Shot 32: Rabid Manhunter Warg & Grizzly Bear Pack Charging Into Heavy Turret Killbox!
+	# ------------------------------------------------------------------
+	sim = game.runtime.sim
+	sim.effects.clear()
+	game._command("manhunterPack", {"species": "Warg", "count": 5})
+	await _wait("command")
+	sim = game.runtime.sim
+	# Arrange rabid Wargs and Grizzly Bear charging straight into the Autocannon + Uranium Sniper Turret + Marine Riflemen killbox!
+	var mh_idx := 0
+	for ani in sim.animals:
+		if bool(ani.get("manhunter", false)):
+			ani["x"] = 23.6 + float(mh_idx % 2) * 1.9
+			ani["y"] = 12.2 + float(mh_idx) * 1.05
+			ani["facing"] = "west"
+			mh_idx += 1
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 18.6
+	sim.colonists[0]["y"] = 13.5
+	sim.colonists[0]["facing"] = "east"
+	sim.colonists[0]["combat_cooldown"] = 1
+	sim.colonists[2]["drafted"] = true
+	sim.colonists[2]["x"] = 18.6
+	sim.colonists[2]["y"] = 15.2
+	sim.colonists[2]["facing"] = "east"
+	sim.colonists[2]["combat_cooldown"] = 1
+	game.board._clock = 5.2
+	game.runtime.request("tick", {"seconds": 0.35})
+	await _wait("tick")
+	game.board._center = Vector2(21.8, 13.8)
+	game.board._zoom = 1.08
+	game.tabs.current_tab = 1 # 주민/동물 점검 탭
+	for ani2 in game.state.get("animals", []):
+		if bool(ani2.get("manhunter", false)) and str(ani2.get("species", "")) == "Bear_Grizzly":
+			game._select_animal(str(ani2.get("id", "")))
+			break
+	game._refresh_panel(true)
+	await _capture("32_manhunter_warg_grizzly_pack_vs_killbox.png")
+
+	print("Captured 4 Phase 11 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 

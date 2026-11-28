@@ -95,9 +95,11 @@ func is_passable(c: Vector2i, allow_doors: bool = true) -> bool:
 	if not in_bounds(c):
 		return false
 	var i := idx(c)
-	var td := get_terrain_def(terrain_grid[i])
-	if str(td.get("passability", "")) == "Impassable":
-		return false
+	var t_name := terrain_grid[i]
+	if t_name != "Bridge":
+		var td := get_terrain_def(t_name)
+		if str(td.get("passability", "")) == "Impassable":
+			return false
 	if buildings.has(i):
 		var b: Dictionary = buildings[i]
 		var bdef := db.get_def("ThingDef", str(b.get("defName", "")))
@@ -111,8 +113,8 @@ func is_passable(c: Vector2i, allow_doors: bool = true) -> bool:
 
 func cell_path_cost(c: Vector2i, avoid_fire: bool = true) -> int:
 	var i := idx(c)
-	var td := get_terrain_def(terrain_grid[i])
-	var cost := int(td.get("pathCost", 0))
+	var t_name := terrain_grid[i]
+	var cost := 0 if t_name == "Bridge" else int(get_terrain_def(t_name).get("pathCost", 0))
 	if buildings.has(i):
 		var b: Dictionary = buildings[i]
 		var bdef := db.get_def("ThingDef", str(b.get("defName", "")))

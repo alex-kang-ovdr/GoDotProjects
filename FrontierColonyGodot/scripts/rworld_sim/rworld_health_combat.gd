@@ -114,13 +114,23 @@ func evaluate_capacities(pawn: Dictionary) -> Dictionary:
 	if arm_total > 0:
 		caps["Manipulation"] = float(arm_ok) / float(arm_total)
 
-	# Hediff impacts (pain, bleed, capacity offsets/caps, bionic prosthetics)
+	# Hediff impacts (pain, bleed, capacity offsets/caps, bionic prosthetics, Luciferium nanites)
+	var has_luciferium := false
 	for h in pawn.get("hediffs", []):
 		var hdn := str(h.get("defName", ""))
 		var sev := float(h.get("severity", 0.0))
 		total_bleed += float(h.get("bleedRate", 0.0))
 		if bool(h.get("injury", false)):
 			total_pain += sev * 0.0125
+		if hdn == "LuciferiumHigh":
+			has_luciferium = true
+			caps["Consciousness"] = float(caps["Consciousness"]) + 0.15
+			caps["Moving"] = float(caps["Moving"]) + 0.15
+			caps["Manipulation"] = float(caps["Manipulation"]) + 0.15
+			caps["Sight"] = float(caps["Sight"]) + 0.15
+			caps["BloodPumping"] = float(caps["BloodPumping"]) + 0.15
+			caps["BloodFiltration"] = float(caps["BloodFiltration"]) + 0.70
+			continue
 		if BIONIC_SPECS.has(hdn):
 			var bspec: Dictionary = BIONIC_SPECS[hdn]
 			var bcap := str(bspec["capacity"])
@@ -139,6 +149,8 @@ func evaluate_capacities(pawn: Dictionary) -> Dictionary:
 						if cm.has("setMax"):
 							caps[cn] = minf(float(caps[cn]), float(cm["setMax"]))
 
+	if has_luciferium:
+		total_pain *= 0.8
 	# Pain reduces Consciousness above 0.1
 	total_pain = clampf(total_pain, 0.0, 1.0)
 	if total_pain > 0.1:
@@ -157,13 +169,14 @@ func step_health_interval(pawn: Dictionary, clock: RWorldClock, ticks: int = 150
 		return evaluate_capacities(pawn)
 	var hediffs: Array = pawn.get("hediffs", [])
 	var total_bleed := 0.0
+	var luci_mult := 2.5 if _get_hediff_severity(pawn, "LuciferiumHigh") > 0.0 else 1.0
 
 	for i in range(hediffs.size() - 1, -1, -1):
 		var h: Dictionary = hediffs[i]
 		total_bleed += float(h.get("bleedRate", 0.0))
-		# Natural injury healing (faster when tended)
+		# Natural injury healing (faster when tended, superhuman with Luciferium)
 		if bool(h.get("injury", false)):
-			var heal_per_day := 8.0 * (1.0 + float(h.get("tendQuality", 0.0)) * 1.5 if bool(h.get("tended", false)) else 0.5)
+			var heal_per_day := 8.0 * luci_mult * (1.0 + float(h.get("tendQuality", 0.0)) * 1.5 if bool(h.get("tended", false)) else 0.5)
 			var delta := heal_per_day * float(ticks) / float(RWorldClock.TICKS_PER_DAY)
 			h["severity"] = float(h.get("severity", 0.0)) - delta
 			if float(h["severity"]) <= 0.0:

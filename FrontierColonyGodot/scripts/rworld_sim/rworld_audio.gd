@@ -48,6 +48,10 @@ const SFX_CLIPS := {
 	"psychic_shock": "res://assets/r_world/audio/misc/artifacts/psychic_shock_lance/psychic_shock_lance_01a.ogg",
 	"psychic_insanity": "res://assets/r_world/audio/misc/artifacts/psychic_insanity_lance/psychic_insanity_lance_01a.ogg",
 	"chemfuel_gen": "res://assets/r_world/audio/electricity/chemfuelfiredgenerator_ambience.ogg",
+	"watermill": "res://assets/r_world/audio/electricity/watermill_loop_01a.ogg",
+	"mech_serum": "res://assets/r_world/audio/misc/artifacts/mechserumapplying_01c.ogg",
+	"warg_roar": "res://assets/r_world/audio/pawn/animal/warg/warg_angry/warg_angry_1a.ogg",
+	"bear_roar": "res://assets/r_world/audio/pawn/animal/bear/angry/bear_angry_1a.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

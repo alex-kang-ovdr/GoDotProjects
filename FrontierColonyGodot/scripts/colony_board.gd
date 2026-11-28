@@ -13,7 +13,7 @@ const INK := Color("#293126")
 const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
-const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine", "chemfuel_generator", "wood_generator"]
+const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine", "watermill", "chemfuel_generator", "wood_generator"]
 const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery"]
 const BATTERY_CAPACITY := 18000.0
 
@@ -22,6 +22,7 @@ const TERRAIN_TEX_MAP := {
 	"Soil": "terrain/surfaces/soil.png",
 	"SoilRich": "terrain/surfaces/soilrich.png",
 	"WoodPlankFloor": "terrain/surfaces/woodfloor.png",
+	"Bridge": "terrain/surfaces/ancientwoodbridgefloor.png",
 	"Sand": "terrain/surfaces/sand.png",
 	"SoftSand": "terrain/surfaces/softsand.png",
 	"Gravel": "terrain/surfaces/roughstone.png",
@@ -97,6 +98,7 @@ const BUILDING_TEX_MAP := {
 	"BiofuelRefinery": "things/building/production/refinery_south.png",
 	"ChemfuelPoweredGenerator": "things/building/power/chemfuelpoweredgenerator.png",
 	"WoodFiredGenerator": "things/building/power/woodfiredgenerator.png",
+	"WatermillGenerator": "things/building/power/watermillgenerator/watermillgeneratorbody_east.png",
 	"ShieldGeneratorMortar": "things/building/mech/shieldgeneratormortar.png",
 	"ShieldGeneratorBullets": "things/building/mech/shieldgeneratorbullet.png",
 	"Turret_AutoMiniTurret": "things/building/mech/turretmechmini_base.png",
@@ -144,11 +146,16 @@ const ITEM_TEX_MAP := {
 	"OrbitalTargeterBombardment": "things/item/equipment/weaponspecial/orbitaltargeterbombardment/orbitaltargeterbombardment.png",
 	"PsychicShockLance": "things/item/artifact/psychicshocklance/psychicshocklance.png",
 	"PsychicInsanityLance": "things/item/artifact/psychicinsanitylance/psychicinsanitylance.png",
+	"MechSerumResurrector": "things/item/special/mechserumresurrector.png",
+	"MechSerumHealer": "things/item/special/mechserumhealer.png",
+	"Luciferium": "things/item/drug/luciferium/luciferium_b.png",
 }
 const ANIMAL_SCALE := {
 	"Thrumbo": 1.78,
+	"Bear_Grizzly": 1.44,
 	"Muffalo": 1.30,
 	"Boomalope": 1.18,
+	"Warg": 1.08,
 	"Deer": 1.06,
 	"Wolf_Timber": 0.98,
 	"LabradorRetriever": 0.86,
@@ -157,7 +164,7 @@ const ANIMAL_SCALE := {
 }
 const WALL_LINK_DEFS := ["Wall", "Door", "Autodoor", "Cooler", "Vent", "Granite", "MineableSteel", "MineableComponentsIndustrial"]
 const ROCK_LINK_DEFS := ["Granite", "MineableSteel", "MineableComponentsIndustrial", "Wall"]
-const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery", "GeothermalGenerator", "WindTurbine", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]
+const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery", "GeothermalGenerator", "WindTurbine", "WatermillGenerator", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]
 
 var overlay: String = "":
 	set(value):
@@ -1006,6 +1013,8 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 				col = Color("#982d32")
 			elif td == "AncientTile" or td == "PavedTile":
 				col = Color("#5b6870")
+			elif td == "Bridge":
+				col = Color("#9c7850")
 			elif td == "WoodPlankFloor":
 				col = Color("#7d6448")
 			var b: Variant = t.get("building")
@@ -1013,7 +1022,9 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 				var bdn := str(b.get("defName", ""))
 				if bdn.begins_with("Ship_"):
 					col = Color("#5ceeff")
-				elif bdn == "GeothermalGenerator" or bdn == "WindTurbine":
+				elif bool(b.get("hostileSiege", false)):
+					col = Color("#ff5e52")
+				elif bdn == "GeothermalGenerator" or bdn == "WindTurbine" or bdn == "WatermillGenerator":
 					col = Color("#6ef5b8")
 				elif bdn == "DeepDrill" or bdn == "GroundPenetratingScanner":
 					col = Color("#4be8ff")
@@ -1140,6 +1151,8 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 			var tint := Color(ambient * cool_r, ambient * cool_g, ambient * cool_b, 1.0)
 			if t_def == "WoodPlankFloor":
 				tint = Color(0.92 * ambient * cool_r, 0.80 * ambient * cool_g, 0.64 * ambient * cool_b, 1.0)
+			elif t_def == "Bridge":
+				tint = Color(0.88 * ambient * cool_r, 0.72 * ambient * cool_g, 0.52 * ambient * cool_b, 1.0)
 			elif t_def == "SoilRich":
 				tint = Color(0.86 * ambient * cool_r, 0.82 * ambient * cool_g, 0.74 * ambient * cool_b, 1.0)
 			elif t_def == "Soil":
@@ -1161,6 +1174,17 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 			if _state.get("weather") == "snow" and not is_roofed:
 				tint = tint.lerp(Color(0.90, 0.95, 1.0, 1.0), 0.28)
 			draw_texture_rect_region(tex, Rect2(pos, Vector2.ONE * 1.012), Rect2(sx, sy, sub_w, sub_h), tint)
+			if t_def == "Bridge":
+				if _water_at(cell + Vector2i.UP, tiles, dims):
+					draw_rect(Rect2(pos + Vector2(0.0, 0.01), Vector2(1.01, 0.09)), Color("#543d25"))
+					draw_line(pos + Vector2(0.0, 0.09), pos + Vector2(1.01, 0.09), Color("#b58c5c"), 0.025, true)
+					draw_rect(Rect2(pos + Vector2(0.14, 0.0), Vector2(0.10, 0.12)), Color("#3d2b19"))
+					draw_rect(Rect2(pos + Vector2(0.76, 0.0), Vector2(0.10, 0.12)), Color("#3d2b19"))
+				if _water_at(cell + Vector2i.DOWN, tiles, dims):
+					draw_rect(Rect2(pos + Vector2(0.14, 0.90), Vector2(0.11, 0.22)), Color("#45311d"))
+					draw_rect(Rect2(pos + Vector2(0.75, 0.90), Vector2(0.11, 0.22)), Color("#45311d"))
+					draw_rect(Rect2(pos + Vector2(0.0, 0.90), Vector2(1.01, 0.09)), Color("#543d25"))
+					draw_line(pos + Vector2(0.0, 0.90), pos + Vector2(1.01, 0.90), Color("#b58c5c"), 0.025, true)
 		else:
 			draw_rect(Rect2(pos, Vector2.ONE * 1.012), Color("#7a8458") * ambient)
 
@@ -1395,13 +1419,16 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 		_draw_building_hp(pos, building)
 		return
 
-	# 2b. RimWorld Turret_Mortar (heavy 6-leg base + rotating mortar barrel!)
+	# 2b. RimWorld Turret_Mortar (heavy 6-leg base + rotating mortar barrel + Pirate Siege banner!)
 	if def_name == "Turret_Mortar":
 		var m_base := _load_rw_tex("things/building/security/turretmortar_base.png")
 		var m_top := _load_rw_tex("things/building/security/turretmortar_top.png")
+		var is_siege := bool(building.get("hostileSiege", false))
 		draw_circle(pos + Vector2(0.50, 0.56), 0.52, Color(0.08, 0.10, 0.08, 0.36), true, -1.0, true)
+		if is_siege:
+			draw_arc(pos + Vector2(0.50, 0.52), 0.84, 0.0, TAU, 28, Color(0.98, 0.34, 0.28, 0.78), 0.055, true)
 		if m_base != null:
-			draw_texture_rect(m_base, Rect2(pos + Vector2(-0.56, -0.56), Vector2(2.12, 2.12)), false, Color("#d4dad4"))
+			draw_texture_rect(m_base, Rect2(pos + Vector2(-0.56, -0.56), Vector2(2.12, 2.12)), false, Color("#e0b8b0") if is_siege else Color("#d4dad4"))
 		if m_top != null:
 			var aim := float(building.get("aimAngle", 0.0))
 			var world_scale := _scale()
@@ -1410,6 +1437,8 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			draw_set_transform(center_px, aim, Vector2.ONE * world_scale)
 			draw_texture_rect(m_top, Rect2(Vector2(-1.02, -1.02), Vector2(2.04, 2.04)), false)
 			draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+		if is_siege:
+			_draw_name_pill(pos + Vector2(0.50, -0.68), "💣 해적 박격포 공성진", Color(0.36, 0.09, 0.08, 0.92), Color("#ffb8a8"))
 		_draw_building_hp(pos, building)
 		return
 
@@ -1818,6 +1847,44 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			_bar(pos + Vector2(0.14, 0.88), 0.72, clampf(float(building.get("fuel", 0.0)) / 50.0, 0.0, 1.0), Color("#7ad8ff"))
 			return
 
+	# 2j. Phase 11: River Watermill Generator (Millhouse on bank + animated waterwheel paddles & foam in river!)
+	if def_name == "WatermillGenerator":
+		var is_emp11 := (str(_state.get("gameCondition", "")) == "SolarFlare")
+		var wm_body := _load_rw_tex("things/building/power/watermillgenerator/watermillgeneratorbody_east.png")
+		var wm_blade := _load_rw_tex("things/building/power/watermillgenerator/watermillgeneratorblades.png")
+		var wheel_c := pos + Vector2(-0.56, 0.50)
+		# River whitewater foam wake churned by the spinning waterwheel
+		for fi in range(4):
+			var fp := fposmod(_clock * 1.35 + float(fi) * 0.25 + pos.y * 0.17, 1.0)
+			var fy := wheel_c.y - 0.34 + fp * 1.15
+			var fx := wheel_c.x + sin(fp * TAU + float(fi)) * 0.14
+			draw_circle(Vector2(fx, fy), 0.11 + (1.0 - fp) * 0.09, Color(0.86, 0.97, 1.0, (1.0 - fp) * 0.55), true, -1.0, true)
+		draw_rect(Rect2(pos + Vector2(-0.10, -0.30), Vector2(1.36, 1.64)), Color(0.06, 0.08, 0.07, 0.38))
+		if wm_body != null:
+			draw_texture_rect(wm_body, Rect2(pos + Vector2(-1.22, -0.78), Vector2(2.60, 2.60)), false)
+		if wm_blade != null:
+			var bw := 1.46
+			var bh := bw * float(wm_blade.get_height()) / maxf(1.0, float(wm_blade.get_width()))
+			var world_scale := _scale()
+			var origin := size * 0.5 - _center * world_scale
+			for bi in range(4):
+				var cyc := fposmod(_clock * 1.55 + float(bi) * 0.25, 1.0)
+				var ang_w := cyc * TAU
+				var y_off := sin(ang_w) * 0.42
+				var vis := clampf(0.35 + cos(ang_w) * 0.65, 0.0, 1.0)
+				if vis <= 0.08:
+					continue
+				var b_px := origin + (wheel_c + Vector2(0.0, y_off)) * world_scale
+				draw_set_transform(b_px, 0.0, Vector2(world_scale, world_scale * (0.55 + vis * 0.45)))
+				draw_texture_rect(wm_blade, Rect2(Vector2(-bw * 0.48, -bh * 0.5), Vector2(bw, bh)), false, Color(0.92, 0.84, 0.72, 0.55 + vis * 0.45))
+			draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+		var wm_led := Color("#e06855") if is_emp11 else Color("#6ef5b8")
+		draw_circle(pos + Vector2(0.96, 0.96), 0.095, wm_led, true, -1.0, true)
+		if is_emp11:
+			_draw_emp_sparks(pos + Vector2(0.50, 0.50))
+		_draw_building_hp(pos, building)
+		return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -1938,7 +2005,12 @@ func _draw_rworld_animal(animal: Dictionary, pos: Vector2) -> void:
 		draw_arc(pos + Vector2(0.0, 0.08), 0.44 * sz, 0.0, TAU, 24, Color(0.95, 0.32, 0.26, 0.85), 0.045, true)
 	if tex != null:
 		var r := Rect2(pos - Vector2(sz * 0.5, sz * 0.56), Vector2(sz, sz))
-		_draw_tex_flipped(tex, r, flip_x, Color.WHITE)
+		var ani_tint := Color.WHITE
+		if sp == "Warg":
+			ani_tint = Color("#6a645d")
+		elif sp == "Bear_Grizzly":
+			ani_tint = Color("#885f3e")
+		_draw_tex_flipped(tex, r, flip_x, ani_tint)
 	else:
 		draw_circle(pos, 0.28, Color("#c6a87a"))
 
@@ -2527,6 +2599,18 @@ func _draw_effect(effect: Dictionary) -> void:
 			draw_circle(pos, beam_w * 1.15, Color(1.0, 0.97, 0.78, 0.88 * fade_b), true, -1.0, true)
 			draw_arc(pos, cur_rb, 0.0, TAU, 44, Color(1.0, 0.88, 0.45, 0.92 * fade_b), 0.16, true)
 			_draw_world_text(pos + Vector2(0.0, -1.2 - progress * 0.5), str(effect.get("text", "★ 궤도 파워빔 타격! ★")), Color("#fff6bd"), 27)
+		"mech_serum":
+			var max_rm := float(effect.get("radius", 2.0))
+			var fade_m := clampf(1.0 - progress * 0.60, 0.18, 1.0)
+			var cur_rm := lerpf(0.35, max_rm, progress)
+			draw_circle(pos, cur_rm * 0.75, Color(color.r, color.g, color.b, 0.34 * fade_m), true, -1.0, true)
+			draw_arc(pos, cur_rm, 0.0, TAU, 36, Color(color.r, color.g, color.b, 0.95 * fade_m), 0.10, true)
+			draw_arc(pos, cur_rm * 0.58, 0.0, TAU, 28, Color(1.0, 0.99, 0.92, 0.90 * fade_m), 0.07, true)
+			for si in range(6):
+				var sa := float(si) * TAU / 6.0 + progress * 2.2
+				var sp := pos + Vector2(cos(sa), sin(sa)) * (cur_rm * 0.72) + Vector2(0.0, -progress * 0.45)
+				draw_circle(sp, 0.09, Color(1.0, 0.98, 0.88, 0.92 * fade_m), true, -1.0, true)
+			_draw_world_text(pos + Vector2(0.0, -0.85 - progress * 0.45), str(effect.get("text", "✦ 메카 혈청 발동! ✦")), color.lightened(0.25), 25)
 		_:
 			draw_arc(pos - Vector2.UP * 0.025, 0.14 + progress * 0.42, 0.0, TAU, 20, color, 0.045, true)
 			var message := str(effect.get("text", ""))

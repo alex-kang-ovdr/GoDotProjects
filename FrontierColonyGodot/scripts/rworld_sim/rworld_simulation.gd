@@ -22,9 +22,11 @@ const ANIMAL_SPECIES := {
 	"Deer": {"label": "사슴", "hp": 65.0, "speed": 5.2, "meat": 45, "leather": 28, "wildness": 0.65, "predator": false, "sprite": "deer/deermale"},
 	"Hare": {"label": "산토끼", "hp": 24.0, "speed": 5.5, "meat": 16, "leather": 10, "wildness": 0.50, "predator": false, "sprite": "hare/hare"},
 	"Turkey": {"label": "칠면조", "hp": 32.0, "speed": 3.8, "meat": 22, "leather": 12, "wildness": 0.55, "predator": false, "sprite": "turkey/turkeytom"},
-	"Wolf_Timber": {"label": "회색 늑대", "hp": 72.0, "speed": 5.4, "meat": 35, "leather": 26, "wildness": 0.82, "predator": true, "sprite": "wolf_timber/wolf_timber"},
+	"Wolf_Timber": {"label": "회색 늑대", "hp": 72.0, "speed": 5.4, "meat": 35, "leather": 26, "wildness": 0.82, "predator": true, "sprite": "wolf_timber/wolf_timber", "damage": 11.0},
+	"Warg": {"label": "워그", "hp": 95.0, "speed": 5.2, "meat": 42, "leather": 28, "wildness": 0.90, "predator": true, "sprite": "warg/warg", "damage": 15.0},
+	"Bear_Grizzly": {"label": "회색불곰", "hp": 210.0, "speed": 4.6, "meat": 110, "leather": 55, "wildness": 0.80, "predator": true, "sprite": "bear/bear", "damage": 18.0},
 	"Boomalope": {"label": "폭탄사슴", "hp": 88.0, "speed": 4.3, "meat": 50, "leather": 30, "wildness": 0.70, "predator": false, "sprite": "boomalope/boomalope"},
-	"Thrumbo": {"label": "트럼보", "hp": 400.0, "speed": 5.0, "meat": 140, "leather": 80, "wildness": 0.98, "predator": false, "sprite": "thrumbo/thrumbo"},
+	"Thrumbo": {"label": "트럼보", "hp": 400.0, "speed": 5.0, "meat": 140, "leather": 80, "wildness": 0.98, "predator": false, "sprite": "thrumbo/thrumbo", "damage": 24.0},
 }
 const MECH_SPECS := {
 	"Mech_Scyther": {"name": "사이더", "sprite": "scyther", "weapon": "Mech_ScytherBlade", "speed": 5.0, "armor": 0.55, "hp_scale": 1.15},
@@ -759,9 +761,10 @@ func fire_mortar(target_cell: Vector2i) -> Dictionary:
 	var mortar_cell := Vector2i(-1, -1)
 	var mortar_b: Dictionary = {}
 	for bi in map.buildings.keys():
-		if str(map.buildings[bi].get("defName", "")) == "Turret_Mortar":
+		var mb_cand: Dictionary = map.buildings[bi]
+		if str(mb_cand.get("defName", "")) == "Turret_Mortar" and not bool(mb_cand.get("hostile_siege", false)):
 			mortar_cell = map.cell_from_idx(int(bi))
-			mortar_b = map.buildings[bi]
+			mortar_b = mb_cand
 			break
 	if mortar_cell.x < 0:
 		return {"ok": false, "message": "배치된 박격포(Turret_Mortar)가 없습니다."}
@@ -823,6 +826,29 @@ func detonate_explosion(center: Vector2, radius: float = 3.4, damage: float = 56
 		var apos := Vector2(float(a["x"]), float(a["y"]))
 		if apos.distance_to(center) <= radius:
 			damage_animal(a, damage * 0.7)
+	# Damage hostile siege / mechanoid structures within blast radius (counter-battery artillery!)
+	var destroyed_hostile: Array[int] = []
+	for bi_h in map.buildings.keys():
+		var bh: Dictionary = map.buildings[bi_h]
+		if not bool(bh.get("hostile_siege", false)) and not bool(bh.get("hostile_mech", false)):
+			continue
+		var bh_c := map.cell_from_idx(int(bi_h))
+		var bh_d := (Vector2(bh_c) + Vector2(0.5, 0.5)).distance_to(center)
+		if bh_d <= radius + 0.35:
+			var b_dmg := damage * 4.5 * clampf(1.0 - bh_d / (radius * 1.25), 0.45, 1.0)
+			bh["hp"] = float(bh.get("hp", 180.0)) - b_dmg
+			hits += 1
+			if float(bh["hp"]) <= 0.0:
+				destroyed_hostile.append(int(bi_h))
+	for dbi in destroyed_hostile:
+		var dbc := map.cell_from_idx(dbi)
+		var db_dn := str(map.buildings[dbi].get("defName", ""))
+		map.buildings.erase(dbi)
+		map.add_filth(dbc, "rubble")
+		if db_dn == "Turret_Mortar":
+			map.add_item_at(dbc, {"id": clock.next_id("itm"), "defName": "Steel", "count": 30, "rot_progress": 0.0})
+			map.add_item_at(dbc, {"id": clock.next_id("itm"), "defName": "Shell_HighExplosive", "count": 2, "rot_progress": 0.0})
+			push_effect("hit", float(dbc.x) + 0.5, float(dbc.y) - 0.2, "#ffd268", "적 박격포 완파!", 1.35)
 	# Scorch rubble & spark fire near impact
 	var cc := Vector2i(int(floor(center.x)), int(floor(center.y)))
 	map.add_filth(cc, "rubble")
@@ -2284,6 +2310,385 @@ func use_psychic_lance(mode: String = "shock", target_id: String = "") -> Dictio
 		return {"ok": true, "mode": "shock", "target": str(tgt["name"]), "message": "정신 충격창으로 %s을(를) 즉시 무력화했습니다!" % str(tgt["name"])}
 
 
+func build_wooden_bridge(cell: Vector2i) -> Dictionary:
+	if not map.in_bounds(cell):
+		return {"ok": false, "message": "지도 밖 좌표입니다."}
+	var ci := map.idx(cell)
+	if map.terrain_grid[ci] == "Bridge":
+		return {"ok": false, "message": "이미 목재 교량(Bridge)이 설치된 칸입니다."}
+	if map.count_item_everywhere("WoodLog") >= 12:
+		map.consume_items("WoodLog", 12)
+	map.plants.erase(ci)
+	map.terrain_grid[ci] = "Bridge"
+	push_audio("build")
+	return {"ok": true, "cell": [cell.x, cell.y], "message": "(%d, %d) 수면 위에 목재 교량(Bridge)을 건설했습니다!" % [cell.x, cell.y]}
+
+
+func setup_watermill_and_bridge() -> Dictionary:
+	# Ensures a flowing N-S river strip at x=3..4 if biome lacks river at y=8..16, spans a 2-wide wooden Bridge at y=11..12,
+	# and installs 2 WatermillGenerators (+2,200W continuous 24/7 hydropower) on the east river bank connected to the main PowerNet!
+	for ry in range(7, mini(18, map.height - 2)):
+		var has_water := false
+		for rx in range(1, 7):
+			if map.in_bounds(Vector2i(rx, ry)) and map.terrain_grid[map.idx(Vector2i(rx, ry))] == "WaterShallow":
+				has_water = true
+				break
+		if not has_water:
+			for wx in [3, 4]:
+				var wc := Vector2i(wx, ry)
+				if map.in_bounds(wc):
+					var wci := map.idx(wc)
+					map.plants.erase(wci)
+					map.buildings.erase(wci)
+					map.terrain_grid[wci] = "WaterShallow"
+
+	var bridge_tiles := 0
+	for by in [11, 12]:
+		for bx in range(2, 6):
+			var bc := Vector2i(bx, by)
+			if map.in_bounds(bc):
+				var bci := map.idx(bc)
+				map.plants.erase(bci)
+				map.buildings.erase(bci)
+				map.terrain_grid[bci] = "Bridge"
+				bridge_tiles += 1
+	for torch_x in [2, 5]:
+		var tc_b := Vector2i(torch_x, 11)
+		if map.in_bounds(tc_b) and not map.buildings.has(map.idx(tc_b)):
+			var bt := _spawn_building(tc_b, "TorchLamp", "WoodLog")
+			bt["fuel"] = 35.0
+
+	var mill_cells: Array[Vector2i] = []
+	for my in [9, 14]:
+		var east_bank_x := 5
+		for scan_x in range(6, 1, -1):
+			var sc_w := Vector2i(scan_x - 1, my)
+			if map.in_bounds(sc_w) and map.terrain_grid[map.idx(sc_w)] == "WaterShallow":
+				east_bank_x = scan_x
+				break
+		var mc := Vector2i(east_bank_x, my)
+		if map.in_bounds(mc):
+			var mci := map.idx(mc)
+			map.plants.erase(mci)
+			map.buildings.erase(mci)
+			if map.terrain_grid[mci] == "WaterShallow":
+				map.terrain_grid[mci] = "Bridge"
+			var wm := _spawn_building(mc, "WatermillGenerator", "WoodLog", 0)
+			wm["powered"] = true
+			mill_cells.append(mc)
+			# Ensure adjacent West tile is flowing WaterShallow so paddlewheel dips in water
+			var west_w := Vector2i(maxi(1, mc.x - 1), my)
+			if map.in_bounds(west_w) and not map.buildings.has(map.idx(west_w)):
+				map.plants.erase(map.idx(west_w))
+				map.terrain_grid[map.idx(west_w)] = "WaterShallow"
+
+	# Connect both watermills cleanly into the main cabin PowerNet along y=9 -> (18, 11)
+	if mill_cells.size() >= 2:
+		var m_top: Vector2i = mill_cells[0]
+		var m_bot: Vector2i = mill_cells[1]
+		var link_x := maxi(m_top.x, m_bot.x) + 1
+		for cy in range(m_top.y, m_bot.y + 1):
+			var vc := Vector2i(link_x, cy)
+			if map.in_bounds(vc) and not map.buildings.has(map.idx(vc)):
+				map.plants.erase(map.idx(vc))
+				if map.terrain_grid[map.idx(vc)] == "WaterShallow":
+					map.terrain_grid[map.idx(vc)] = "Bridge"
+				_spawn_building(vc, "PowerConduit", "Steel")
+		for hx in range(m_top.x, link_x + 1):
+			var hc1 := Vector2i(hx, m_top.y)
+			if map.in_bounds(hc1) and not map.buildings.has(map.idx(hc1)):
+				_spawn_building(hc1, "PowerConduit", "Steel")
+		for hx2 in range(m_bot.x, link_x + 1):
+			var hc2 := Vector2i(hx2, m_bot.y)
+			if map.in_bounds(hc2) and not map.buildings.has(map.idx(hc2)):
+				_spawn_building(hc2, "PowerConduit", "Steel")
+		for rx2 in range(link_x, 17):
+			var rc9 := Vector2i(rx2, 9)
+			if map.in_bounds(rc9) and not map.buildings.has(map.idx(rc9)):
+				map.plants.erase(map.idx(rc9))
+				_spawn_building(rc9, "PowerConduit", "Steel")
+		for bridge_p in [Vector2i(16, 8), Vector2i(17, 8), Vector2i(18, 8), Vector2i(18, 9), Vector2i(18, 10)]:
+			if map.in_bounds(bridge_p) and not map.buildings.has(map.idx(bridge_p)):
+				map.plants.erase(map.idx(bridge_p))
+				_spawn_building(bridge_p, "PowerConduit", "Steel")
+
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	map.update_glow_grid(clock.cur_sky_glow())
+	push_effect("hit", 4.5, 11.5, "#8ce8ff", "수차 발전 +2,200W & 목재 교량 완공!", 1.4)
+	push_letter("positive", "수차 발전·교량!", "강물 수차 발전기 2기(+2,200W) & 목재 교량 완공!", "강물 유속으로 주야간·일식·무풍에도 24시간 상시 2,200W 전력을 생산하는 수차 발전기(WatermillGenerator) 2기와 강을 가로지르는 목재 교량(Bridge)이 완공되었습니다!")
+	push_audio("watermill")
+	push_audio("build")
+	return {"ok": true, "watermills": mill_cells.size(), "bridgeTiles": bridge_tiles, "message": "수차 발전기 %d기(+2,200W 상시 수력) 및 강변 목재 교량(%d칸)을 완공했습니다!" % [mill_cells.size(), bridge_tiles]}
+
+
+func spawn_pirate_siege(origin: Vector2i = Vector2i(28, 9)) -> Dictionary:
+	var ox := clampi(origin.x, 22, map.width - 4)
+	var oy := clampi(origin.y, 4, map.height - 5)
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var cc := Vector2i(ox + dx, oy + dy)
+			if map.in_bounds(cc):
+				var ci := map.idx(cc)
+				map.plants.erase(ci)
+				map.buildings.erase(ci)
+				map.blueprints.erase(ci)
+				map.terrain_grid[ci] = "PavedTile" if (absi(dx) <= 1 and absi(dy) <= 1) else "Gravel"
+	var sb_offsets: Array[Vector2i] = [
+		Vector2i(-2, -1), Vector2i(-2, 0), Vector2i(-2, 1),
+		Vector2i(-1, -2), Vector2i(0, -2), Vector2i(-1, 2), Vector2i(0, 2),
+	]
+	for sbo in sb_offsets:
+		var sbc := Vector2i(ox + sbo.x, oy + sbo.y)
+		if map.in_bounds(sbc):
+			var sb := _spawn_building(sbc, "Sandbags", "Cloth")
+			sb["hostile_siege"] = true
+	var sm := _spawn_building(Vector2i(ox, oy), "Turret_Mortar", "Steel")
+	sm["hostile_siege"] = true
+	sm["aim_angle"] = PI
+	sm["reload_cooldown"] = 20
+	sm["siege_shells"] = 8
+	sm["hp"] = 200.0
+	sm["maxHp"] = 200.0
+	map.add_item_at(Vector2i(ox + 1, oy), {"id": clock.next_id("itm"), "defName": "Shell_HighExplosive", "count": 8, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(ox + 1, oy - 1), {"id": clock.next_id("itm"), "defName": "MealSurvivalPack", "count": 10, "rot_progress": 0.0})
+	drop_pods.append({
+		"id": clock.next_id("spod"),
+		"x": float(ox + 1) + 0.5,
+		"y": float(oy + 1) + 0.5,
+		"z": 4.8,
+		"ascending": false,
+		"mechanoid": false,
+		"cargo": [{"defName": "Shell_HighExplosive", "count": 4}],
+	})
+
+	var crew_specs: Array = [
+		{"name": "해적 포병대장 볼트", "weapon": "Gun_AssaultRifle", "dx": -1, "dy": 0},
+		{"name": "공성 탄약수 크로우", "weapon": "Gun_BoltActionRifle", "dx": 0, "dy": 1},
+		{"name": "공성 저격수 바이퍼", "weapon": "Gun_BoltActionRifle", "dx": -1, "dy": -1},
+	]
+	var spawned: Array = []
+	for i in range(crew_specs.size()):
+		var cs: Dictionary = crew_specs[i]
+		var r := {
+			"id": clock.next_id("raid"),
+			"name": str(cs["name"]),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": false,
+			"siege_guard": true,
+			"x": float(ox + int(cs["dx"])) + 0.5,
+			"y": float(oy + int(cs["dy"])) + 0.5,
+			"facing": "west",
+			"traits": [{"defName": "Bloodlust", "degree": 0}],
+			"equipment": {
+				"primary": {"defName": str(cs["weapon"]), "stuff": "", "quality": "Good", "hp": 120.0},
+				"apparel": [{"defName": "Apparel_FlakVest", "stuff": "", "quality": "Normal", "hp": 180.0}],
+			},
+			"appearance": {
+				"gender": "male",
+				"body_type": "hulk" if i == 0 else "male",
+				"head_type": "male_heavyjaw_normal",
+				"hair_style": "bravo" if i == 0 else "afro",
+				"hair_color": "#261b18",
+				"skin_color": "#d9b092",
+				"apparel_color": "#a8322d",
+				"apparel_type": "flakjacket",
+				"role": "해적 박격포 공성단",
+			},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 15 + i * 8,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(r)
+		health.init_pawn_health(r)
+		r["skills"]["Shooting"]["level"] = 8 + i
+		r["skills"]["Melee"]["level"] = 7
+		raiders.append(r)
+		spawned.append(r)
+	if map.count_item_everywhere("Shell_HighExplosive") < 6:
+		map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "Shell_HighExplosive", "count": 6, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	push_effect("explosion", float(ox) + 0.5, float(oy) + 0.5, "#ff8c4a", "💣 해적 박격포 공성진 구축!", 1.4, 0.0, 0.0, 2.6)
+	push_letter("threat", "해적 공성전!", "해적 박격포 공성진(Siege) 구축!", "해적 공성단 %d명이 (%d, %d)에 모래주머니 진지와 야전 박격포를 설치하고 정착지 포격을 개시합니다! 아군 박격포 대포병 사격이나 궤도 타격으로 적 포대를 분쇄하세요!" % [spawned.size(), ox, oy])
+	push_audio("raid_big")
+	return {"ok": true, "center": [ox, oy], "crew": spawned.size(), "message": "(%d, %d)에 해적 박격포 공성진(적 박격포 + 포병 %d명)이 구축되었습니다! 대포병 사격으로 격파하세요!" % [ox, oy, spawned.size()]}
+
+
+func _has_active_siege_mortar() -> bool:
+	for b in map.buildings.values():
+		if str(b.get("defName", "")) == "Turret_Mortar" and bool(b.get("hostile_siege", false)):
+			return true
+	return false
+
+
+func supply_archotech_serums() -> Dictionary:
+	map.add_item_at(Vector2i(15, 12), {"id": clock.next_id("itm"), "defName": "MechSerumResurrector", "count": 2, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(14, 13), {"id": clock.next_id("itm"), "defName": "MechSerumHealer", "count": 2, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(15, 12), {"id": clock.next_id("itm"), "defName": "Luciferium", "count": 6, "rot_progress": 0.0})
+	push_effect("hit", 15.0, 12.2, "#ffe896", "고대 메카 혈청·루시페륨 확보!", 1.25)
+	push_audio("trader")
+	return {"ok": true, "message": "부활 메카 혈청 2개 · 치유 메카 혈청 2개 · 루시페륨 6개를 확보했습니다!"}
+
+
+func use_mech_serum(kind: String = "healer", target_id: String = "") -> Dictionary:
+	if kind == "resurrector":
+		var dead_pawn: Dictionary = {}
+		for grp in [colonists, prisoners, refugees]:
+			for p in grp:
+				if not bool(p.get("dead", false)):
+					continue
+				if not target_id.is_empty() and str(p.get("id", "")) == target_id:
+					dead_pawn = p
+					break
+				if dead_pawn.is_empty():
+					dead_pawn = p
+			if not dead_pawn.is_empty():
+				break
+		if dead_pawn.is_empty():
+			return {"ok": false, "message": "소생시킬 사망한 주민이 없습니다."}
+		if map.count_item_everywhere("MechSerumResurrector") > 0:
+			map.consume_items("MechSerumResurrector", 1)
+		dead_pawn["dead"] = false
+		dead_pawn["downed"] = false
+		dead_pawn["sleeping"] = false
+		for bp in dead_pawn.get("body_parts", []):
+			bp["destroyed"] = false
+			bp["hp"] = float(bp.get("maxHp", 20.0))
+		var kept_hediffs: Array = []
+		for h in dead_pawn.get("hediffs", []):
+			var hdn := str(h.get("defName", ""))
+			if bool(h.get("bionic", false)) or RWorldHealthCombat.BIONIC_SPECS.has(hdn) or hdn == "LuciferiumHigh":
+				kept_hediffs.append(h)
+		dead_pawn["hediffs"] = kept_hediffs
+		dead_pawn["needs"]["food"] = maxf(0.75, float(dead_pawn.get("needs", {}).get("food", 0.75)))
+		dead_pawn["needs"]["rest"] = maxf(0.75, float(dead_pawn.get("needs", {}).get("rest", 0.75)))
+		dead_pawn["needs"]["mood"] = 0.92
+		dead_pawn["thoughts"].append({"defName": "ResurrectedByMechSerum", "label": "부활 메카 혈청으로 기적의 소생 (+12)", "stage": 0, "moodOffset": 12.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 6})
+		var rx := float(dead_pawn["x"])
+		var ry := float(dead_pawn["y"])
+		push_effect("mech_serum", rx, ry, "#fff3a6", "✦ 부활 메카 혈청 소생! ✦", 1.65, 0.0, 0.0, 2.2)
+		push_letter("positive", "기적의 부활!", "%s 부활 메카 혈청 소생 성공!" % str(dead_pawn["name"]), "초월공학 나노머신 부활 메카 혈청(Resurrector Mech Serum)이 파괴된 장기와 신경계를 재구축하여 사망했던 %s을(를) 완벽하게 되살렸습니다!" % str(dead_pawn["name"]))
+		push_audio("mech_serum")
+		return {"ok": true, "kind": "resurrector", "pawn": str(dead_pawn["name"]), "message": "부활 메카 혈청으로 사망했던 %s을(를) 기적적으로 소생시켰습니다!" % str(dead_pawn["name"])}
+
+	var pat := _find_standing_or_downed_colonist(target_id, kind == "healer")
+	if pat.is_empty():
+		return {"ok": false, "message": "투여할 생존 정착민이 없습니다."}
+
+	if kind == "luciferium":
+		if map.count_item_everywhere("Luciferium") > 0:
+			map.consume_items("Luciferium", 1)
+		var already := false
+		for h in pat.get("hediffs", []):
+			if str(h.get("defName", "")) == "LuciferiumHigh":
+				h["severity"] = 1.0
+				already = true
+				break
+		if not already:
+			pat["hediffs"].append({
+				"defName": "LuciferiumHigh",
+				"part": "WholeBody",
+				"severity": 1.0,
+				"bleedRate": 0.0,
+				"injury": false,
+				"bionic": true,
+				"tended": true,
+				"tendQuality": 1.0,
+				"immunity": 0.0,
+			})
+		pat["thoughts"].append({"defName": "Luciferium Euphoria", "label": "루시페륨 초인 나노봇 활성 (+10)", "stage": 0, "moodOffset": 10.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 5})
+		pat["needs"]["mood"] = clampf(float(pat["needs"].get("mood", 0.75)) + 0.12, 0.0, 1.0)
+		var caps_l := health.evaluate_capacities(pat)
+		var con_pct := int(round(float(caps_l.get("Consciousness", 1.15)) * 100.0))
+		push_effect("mech_serum", float(pat["x"]), float(pat["y"]), "#ff5c70", "★ 루시페륨 각성! 의식 %d%% ★" % con_pct, 1.5, 0.0, 0.0, 1.8)
+		push_letter("positive", "루시페륨 각성!", "%s 루시페륨 초인 강화 (+15%%)" % str(pat["name"]), "%s에게 진홍빛 메카 나노봇 약물 루시페륨(Luciferium)을 투여했습니다! 의식·이동·조작·시야·혈액여과 능력이 초인 수준(%d%%)으로 상승하고 상처 치유가 가속됩니다!" % [str(pat["name"]), con_pct])
+		push_audio("mech_serum")
+		return {"ok": true, "kind": "luciferium", "pawn": str(pat["name"]), "consciousnessPct": con_pct, "message": "%s에게 루시페륨을 투여해 전신 능력이 %d%%로 강화되었습니다!" % [str(pat["name"]), con_pct]}
+
+	# Default: Healer Mech Serum ("healer")
+	if map.count_item_everywhere("MechSerumHealer") > 0:
+		map.consume_items("MechSerumHealer", 1)
+	var hediffs_arr: Array = pat.get("hediffs", [])
+	var worst_idx := -1
+	var worst_score := -1.0
+	for hi in range(hediffs_arr.size()):
+		var hh: Dictionary = hediffs_arr[hi]
+		var hdn2 := str(hh.get("defName", ""))
+		if bool(hh.get("bionic", false)) or RWorldHealthCombat.BIONIC_SPECS.has(hdn2) or hdn2 == "LuciferiumHigh":
+			continue
+		var score := float(hh.get("severity", 0.1)) + (20.0 if not bool(hh.get("injury", false)) else 0.0) + float(hh.get("bleedRate", 0.0)) * 30.0
+		if score > worst_score:
+			worst_score = score
+			worst_idx = hi
+	var cured_label := "전신 손상"
+	if worst_idx >= 0:
+		cured_label = str(hediffs_arr[worst_idx].get("defName", "부상"))
+		hediffs_arr.remove_at(worst_idx)
+	for bp2 in pat.get("body_parts", []):
+		if bool(bp2.get("destroyed", false)) or float(bp2.get("hp", 20.0)) < float(bp2.get("maxHp", 20.0)):
+			bp2["destroyed"] = false
+			bp2["hp"] = float(bp2.get("maxHp", 20.0))
+			break
+	var caps_h := health.evaluate_capacities(pat)
+	if float(caps_h["Consciousness"]) > 0.3 and float(caps_h["Moving"]) > 0.15 and float(caps_h["_pain"]) < 0.8:
+		pat["downed"] = false
+	pat["thoughts"].append({"defName": "HealedByMechSerum", "label": "치유 메카 혈청으로 난치병·중상 완치 (+8)", "stage": 0, "moodOffset": 8.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 4})
+	push_effect("mech_serum", float(pat["x"]), float(pat["y"]), "#82ffd2", "✦ 치유 메카 혈청 완치! ✦", 1.5, 0.0, 0.0, 1.9)
+	push_letter("positive", "치유 메카 혈청!", "%s 중상·질병 즉시 완치!" % str(pat["name"]), "초월공학 치유 메카 혈청(Healer Mech Serum)이 %s의 가장 심각한 질환·손상(%s)을 흔적도 없이 완치했습니다!" % [str(pat["name"]), cured_label])
+	push_audio("mech_serum")
+	return {"ok": true, "kind": "healer", "pawn": str(pat["name"]), "cured": cured_label, "message": "치유 메카 혈청으로 %s의 %s을(를) 즉시 완치했습니다!" % [str(pat["name"]), cured_label]}
+
+
+func _find_standing_or_downed_colonist(target_id: String, prefer_injured: bool = false) -> Dictionary:
+	if not target_id.is_empty():
+		for p in colonists:
+			if str(p.get("id", "")) == target_id and not bool(p.get("dead", false)):
+				return p
+	if prefer_injured:
+		for p in colonists:
+			if bool(p.get("dead", false)):
+				continue
+			for h in p.get("hediffs", []):
+				var hdn := str(h.get("defName", ""))
+				if not bool(h.get("bionic", false)) and not RWorldHealthCombat.BIONIC_SPECS.has(hdn) and hdn != "LuciferiumHigh":
+					return p
+	for p in colonists:
+		if not bool(p.get("dead", false)):
+			return p
+	return {}
+
+
+func spawn_manhunter_pack(species: String = "Warg", count: int = 4) -> Dictionary:
+	var n := clampi(count, 2, 7)
+	var spawned: Array = []
+	for i in range(n):
+		var sp := species
+		if species == "Warg" and n >= 3 and i == n - 1:
+			sp = "Bear_Grizzly"
+		elif species == "Bear_Grizzly" and n >= 3 and i >= 2:
+			sp = "Warg"
+		if not ANIMAL_SPECIES.has(sp):
+			sp = "Warg"
+		var sc := _find_edge_spawn(i)
+		var lbl := "식인 회색불곰" if sp == "Bear_Grizzly" else ("식인 워그" if sp == "Warg" else "식인 맹수")
+		var ani := _create_animal(sp, Vector2(sc) + Vector2(0.5, 0.5), false, lbl, "west")
+		ani["manhunter"] = true
+		animals.append(ani)
+		spawned.append(ani)
+	var ec := Vector2(float(spawned[0]["x"]), float(spawned[0]["y"])) if not spawned.is_empty() else Vector2(28.5, 13.5)
+	push_effect("explosion", ec.x, ec.y, "#ff5c4d", "🐺 식인 워그·불곰 무리 습격!", 1.35, 0.0, 0.0, 2.2)
+	push_letter("threat", "식인 맹수 무리!", "식인 워그·회색불곰 무리(Manhunter Pack) 습격!", "피에 굶주린 식인 워그와 거대한 회색불곰 %d마리가 광란 상태로 정착지를 향해 돌진합니다! 포탑 화망(Killbox) 뒤로 주민을 대피시키고 집중 사격하세요!" % spawned.size())
+	push_audio("warg_roar")
+	push_audio("bear_roar")
+	push_audio("raid_big")
+	return {"ok": true, "count": spawned.size(), "animals": spawned, "message": "식인 워그·회색불곰 무리 %d마리가 정착지로 돌진합니다! 방어선 화망을 가동하세요!" % spawned.size()}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -2477,8 +2882,11 @@ func _step_animals_tick() -> void:
 				var d := apos.distance_to(tpos)
 				a["facing"] = _facing_from_vec(tpos - apos)
 				if d <= 1.55 and int(a["combat_cooldown"]) <= 0:
-					a["combat_cooldown"] = 85
-					var dmg_res := health.apply_damage_to_pawn(tgt, 9.0, "Scratch", 0.1, clock)
+					a["combat_cooldown"] = 80
+					var sp_info: Dictionary = ANIMAL_SPECIES.get(str(a.get("species", "Deer")), {})
+					var bite_dmg := float(sp_info.get("damage", 9.0))
+					var bite_ap := 0.24 if bite_dmg >= 14.0 else 0.10
+					var dmg_res := health.apply_damage_to_pawn(tgt, bite_dmg, "Bite" if bite_dmg >= 14.0 else "Scratch", bite_ap, clock)
 					if float(dmg_res.get("applied", 0.0)) > 0.0:
 						map.add_filth(Vector2i(int(floor(tpos.x)), int(floor(tpos.y))), "blood")
 						push_effect("hit", tpos.x, tpos.y, "#f2785c", "-%d" % int(round(float(dmg_res["applied"]))), 0.75)
@@ -2683,6 +3091,39 @@ func _step_defenses_tick() -> void:
 									push_effect("hit", cpos_m.x, cpos_m.y, "#ff6b58", "-%d" % int(round(float(mdres["applied"]))), 0.75)
 		elif dn == "Turret_Mortar":
 			b["reload_cooldown"] = maxi(0, int(b.get("reload_cooldown", 0)) - 1)
+			if bool(b.get("hostile_siege", false)) and int(b.get("siege_shells", 0)) > 0 and int(b["reload_cooldown"]) <= 0:
+				var sm_c := map.cell_from_idx(int(bi))
+				var sm_pos := Vector2(sm_c) + Vector2(0.5, 0.5)
+				var manned := false
+				for r_crew in raiders:
+					if not bool(r_crew.get("dead", false)) and not bool(r_crew.get("downed", false)):
+						if sm_pos.distance_to(Vector2(float(r_crew["x"]), float(r_crew["y"]))) <= 5.5:
+							manned = true
+							break
+				if manned:
+					b["siege_shells"] = int(b["siege_shells"]) - 1
+					b["reload_cooldown"] = 210
+					var aim_tx := clampf(19.5 + (clock.randf() - 0.5) * 2.4, 2.0, float(map.width - 3))
+					var aim_ty := clampf(13.5 + (clock.randf() - 0.5) * 2.4, 2.0, float(map.height - 3))
+					b["aim_angle"] = (Vector2(aim_tx, aim_ty) - sm_pos).angle()
+					projectiles.append({
+						"id": clock.next_id("shl"),
+						"kind": "Shell_HighExplosive",
+						"hostile_shell": true,
+						"start_x": sm_pos.x,
+						"start_y": sm_pos.y,
+						"tx": aim_tx,
+						"ty": aim_ty,
+						"x": sm_pos.x,
+						"y": sm_pos.y,
+						"z": 0.2,
+						"progress": 0.0,
+						"duration": 1.20,
+						"radius": 2.8,
+						"damage": 34.0,
+					})
+					push_effect("hit", sm_pos.x, sm_pos.y, "#ff8852", "적 공성 박격포 발사!", 0.85)
+					push_audio("mortar")
 
 	for bi in sprung_traps:
 		var tc := map.cell_from_idx(bi)
@@ -2727,7 +3168,7 @@ func _step_combat_tick() -> void:
 			r["facing"] = _facing_from_vec(tpos - rpos)
 			if int(r["combat_cooldown"]) <= 0:
 				_perform_attack(r, target, wdef, ws)
-		else:
+		elif not (bool(r.get("siege_guard", false)) and _has_active_siege_mortar()):
 			_move_raider_toward(r, Vector2i(int(floor(tpos.x)), int(floor(tpos.y))))
 
 	for c in colonists:

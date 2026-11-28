@@ -212,6 +212,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("궤도 파워빔 초토화 타격! ★ (R_world)", 42)
 	menu_popup.add_item("바이오연료 정제 & 화학연료 발전소 (R_world)", 43)
 	menu_popup.add_item("극심 폭염(HeatWave) & 수동 냉각기 (R_world)", 44)
+	menu_popup.add_item("강물 수차 발전기 & 목재 교량 +2200W (R_world)", 45)
+	menu_popup.add_item("해적 박격포 공성진 & 대포병 포격! (R_world)", 46)
+	menu_popup.add_item("부활·치유 메카 혈청 & 루시페륨 보급 (R_world)", 47)
+	menu_popup.add_item("식인 워그·회색불곰 무리 습격! (R_world)", 48)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -494,7 +498,7 @@ func _repaint_residents() -> void:
 func _rebuild_tools() -> void:
 	tool_picker.clear()
 	tool_ids.clear()
-	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["orbital_beam", "궤도 파워빔 조준 타격"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
+	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["orbital_beam", "궤도 파워빔 조준 타격"], ["build:bridge", "목재 교량 (수면 위 건설)"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
 		_add_tool(pair[0], pair[1])
 	if not catalog.get("buildings", {}).is_empty():
 		tool_picker.add_separator("건설")
@@ -947,7 +951,10 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				var lines := PackedStringArray()
 				for h in hs:
 					if bool(h.get("bionic", false)):
-						lines.append("★ %s (%s) · 바이오닉 이식 (+25%%)" % [str(h.get("label", "")), str(h.get("part", ""))])
+						if str(h.get("defName", "")) == "LuciferiumHigh":
+							lines.append("★ %s (%s)" % [str(h.get("label", "")), str(h.get("part", ""))])
+						else:
+							lines.append("★ %s (%s) · 바이오닉 이식 (+25%%)" % [str(h.get("label", "")), str(h.get("part", ""))])
 					else:
 						var status_tag := "처치됨" if bool(h.get("tended", false)) else ("출혈 %.2f" % float(h.get("bleed", 0.0)) if float(h.get("bleed", 0.0)) > 0.0 else "미처치")
 						var imm_tag := " · 면역 %d%%" % int(round(float(h.get("immunity", 0.0)) * 100.0)) if float(h.get("immunity", 0.0)) > 0.0 else ""
@@ -1074,6 +1081,10 @@ func _systems() -> void:
 			var gc_ko := str(gc_ko_map.get(gc_s, "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
 			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n우라늄 %d · 고급부품 %d · 파워빔 %d · 정신창 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("uraniumCount", 0)), int(state.get("spacerCompCount", 0)), int(state.get("orbitalBeamCount", 0)), int(state.get("shockLanceCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		var r11_riv := _row(panel_body, 5)
+		_button(r11_riv, "수차·목재교량(+2200W)", _command.bind("watermillBridge", {}))
+		_button(r11_riv, "해적 박격포 공성!", _command.bind("pirateSiege", {"x": 30, "y": 9}))
+		_button(r11_riv, "식인 워그·불곰!", _command.bind("manhunterPack", {"species": "Warg", "count": 5}))
 		var r8_pow := _row(panel_body)
 		_button(r8_pow, "풍력 발전기 (+1955W)", _command.bind("windTurbine", {}))
 		_button(r8_pow, "중포탑 방어선 배치", _command.bind("heavyTurrets", {}))
@@ -1136,11 +1147,26 @@ func _care() -> void:
 		_line()
 		_live(panel_body, func() -> String:
 			var person := _pawn(id)
-			return "%s · 건강 %d · 출혈 %.2f" % [person.name, person.health, person.bleed], PAPER)
+			var st_tag := " [사망 — 부활 혈청 소생 가능]" if bool(person.get("dead", false)) else ""
+			return "%s · 건강 %d · 출혈 %.2f%s" % [person.name, person.health, person.bleed, st_tag], ALERT if bool(patient.get("dead", false)) else PAPER)
 		var row := _row(panel_body)
 		_button(row, "구조 지시", _care_order.bind("rescue", id))
 		_button(row, "치료 지시", _care_order.bind("tend", id))
 	if engine_mode == "rworld":
+		_line()
+		_text(panel_body, "초월공학 메카 혈청 · 루시페륨 (Archotech)", 17, ACCENT)
+		_live(panel_body, func() -> String:
+			return "부활 혈청 %d개 · 치유 혈청 %d개 · 루시페륨 %d정" % [int(state.get("resurrectorCount", 0)), int(state.get("healerSerumCount", 0)), int(state.get("luciferiumCount", 0))], GREEN, 13)
+		var sr_row1 := _row(panel_body, 5)
+		_button(sr_row1, "혈청 보급", _command.bind("supplySerums", {}))
+		_button(sr_row1, "부활 혈청(소생)", _command.bind("mechSerum", {"kind": "resurrector"}))
+		var sr_row2 := _row(panel_body, 5)
+		_button(sr_row2, "치유 혈청(완치)", func() -> void:
+			var pid_h := str(selected[0]) if not selected.is_empty() else ""
+			_command("mechSerum", {"kind": "healer", "targetId": pid_h}))
+		_button(sr_row2, "루시페륨(+15%)", func() -> void:
+			var pid_l := str(selected[0]) if not selected.is_empty() else ""
+			_command("mechSerum", {"kind": "luciferium", "targetId": pid_l}))
 		_line()
 		_text(panel_body, "바이오닉 수술 (Bionic Surgery)", 17, ACCENT)
 		_live(panel_body, func() -> String:
@@ -1593,6 +1619,28 @@ func _menu_action(id: int) -> void:
 				board.overlay = "temperature"
 				_command("passiveCoolers", {})
 				_command("spaceCondition", {"condition": "HeatWave"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		45:
+			if engine_mode == "rworld":
+				board.overlay = "power"
+				_command("watermillBridge", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		46:
+			if engine_mode == "rworld":
+				_command("pirateSiege", {"x": 30, "y": 9})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		47:
+			if engine_mode == "rworld":
+				tabs.current_tab = 5
+				_command("supplySerums", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		48:
+			if engine_mode == "rworld":
+				_command("manhunterPack", {"species": "Warg", "count": 5})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

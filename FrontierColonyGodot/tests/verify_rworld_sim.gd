@@ -438,6 +438,70 @@ func _run() -> void:
 	sim.set_space_condition("")
 	_check(bool(hw_res.get("ok", false)) and bool(pc_res.get("ok", false)) and bool(cs_res.get("ok", false)) and out_hw > 38.0 and cab_hw < out_hw - 8.0 and out_cs < 4.0, "폭염(%.1f°C)·수동 냉각기 실내 냉방(%.1f°C) 및 기습 한파(%.1f°C) 온도 변화 확인" % [out_hw, cab_hw, out_cs])
 
+	# 12l. Phase 11 checks: River Watermill (+2,200W) & Wooden Bridge, Pirate Mortar Siege & Counter-Battery, Resurrector/Healer Mech Serum & Luciferium (+15%), Manhunter Warg/Grizzly Pack
+	sim.set_space_condition("Eclipse")
+	var gen_before_wm := 0.0
+	for pnet in sim.env.power_nets:
+		gen_before_wm += float(pnet["generation_w"])
+	var wm_res := sim.setup_watermill_and_bridge()
+	var gen_after_wm := 0.0
+	for pnet in sim.env.power_nets:
+		gen_after_wm += float(pnet["generation_w"])
+	sim.set_space_condition("")
+	var bridge_ok := sim.map.terrain_grid[sim.map.idx(Vector2i(3, 11))] == "Bridge" and sim.map.cell_path_cost(Vector2i(3, 11)) == 0
+	var cross_path := sim.map.find_path(Vector2i(1, 11), Vector2i(7, 11))
+	_check(bool(wm_res.get("ok", false)) and is_equal_approx(gen_after_wm - gen_before_wm, 2200.0) and bridge_ok and not cross_path.is_empty(), "수차 발전기 2기(+2,200W 일식 상시 발전 %.0fW -> %.0fW) 및 목재 교량(Bridge) 도하 경로 확인" % [gen_before_wm, gen_after_wm])
+
+	var ps_res := sim.spawn_pirate_siege(Vector2i(27, 9))
+	var siege_ci := sim.map.idx(Vector2i(27, 9))
+	var had_siege_mortar := sim.map.buildings.has(siege_ci) and bool(sim.map.buildings[siege_ci].get("hostile_siege", false))
+	sim.step_ticks(25) # Hostile siege mortar fires an arcing shell toward colony!
+	var enemy_shell_fired := false
+	for pr_s in sim.projectiles:
+		if bool(pr_s.get("hostile_shell", false)):
+			enemy_shell_fired = true
+			break
+	sim.map.add_item_at(Vector2i(14, 12), {"id": sim.clock.next_id("itm"), "defName": "Shell_HighExplosive", "count": 2, "rot_progress": 0.0})
+	var cb_res := sim.fire_mortar(Vector2i(27, 9))
+	sim.step_ticks(85) # Colony counter-battery shell lands on (27, 9) and destroys hostile siege mortar!
+	_check(bool(ps_res.get("ok", false)) and had_siege_mortar and enemy_shell_fired and bool(cb_res.get("ok", false)) and not sim.map.buildings.has(siege_ci), "해적 박격포 공성진(Siege) 포격 개시 및 아군 박격포 대포병 사격 완파 확인")
+	sim.raiders.clear()
+	sim.projectiles.clear()
+	sim.drop_pods.clear()
+	sim.map.fire_grid.clear()
+
+	sim.supply_archotech_serums()
+	sim.colonists[1]["dead"] = true
+	sim.colonists[1]["downed"] = true
+	sim.colonists[1]["body_parts"][0]["destroyed"] = true
+	sim.colonists[1]["body_parts"][0]["hp"] = 0.0
+	var rev_res := sim.use_mech_serum("resurrector", str(sim.colonists[1]["id"]))
+	sim.trigger_disease(str(sim.colonists[2]["id"]), "Flu")
+	var heal_res := sim.use_mech_serum("healer", str(sim.colonists[2]["id"]))
+	var flu_after := false
+	for h_c2 in sim.colonists[2].get("hediffs", []):
+		if str(h_c2.get("defName", "")) == "Flu":
+			flu_after = true
+	var luc_res := sim.use_mech_serum("luciferium", str(sim.colonists[1]["id"]))
+	var caps_luc := sim.health.evaluate_capacities(sim.colonists[1])
+	_check(bool(rev_res.get("ok", false)) and not bool(sim.colonists[1]["dead"]) and bool(heal_res.get("ok", false)) and not flu_after and bool(luc_res.get("ok", false)) and float(caps_luc["Consciousness"]) >= 1.14 and float(caps_luc["Moving"]) >= 1.14, "부활 메카 혈청(사망자 소생)·치유 메카 혈청(질병 완치)·루시페륨(의식 %.0f%%) 확인" % (float(caps_luc["Consciousness"]) * 100.0))
+
+	var mh_res := sim.spawn_manhunter_pack("Warg", 4)
+	var mh_wargs := 0
+	var mh_bears := 0
+	for ani_m in mh_res.get("animals", []):
+		if bool(ani_m.get("manhunter", false)):
+			if str(ani_m.get("species", "")) == "Warg":
+				mh_wargs += 1
+			elif str(ani_m.get("species", "")) == "Bear_Grizzly":
+				mh_bears += 1
+	# Clean up manhunter pack before deterministic save/load round-trip
+	for i_am in range(sim.animals.size() - 1, -1, -1):
+		if bool(sim.animals[i_am].get("manhunter", false)):
+			sim.animals.remove_at(i_am)
+	sim.effects.clear()
+	_check(bool(mh_res.get("ok", false)) and mh_wargs >= 2 and mh_bears >= 1, "식인 맹수 무리(워그 %d·회색불곰 %d) ManhunterPack 스폰 확인" % [mh_wargs, mh_bears])
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

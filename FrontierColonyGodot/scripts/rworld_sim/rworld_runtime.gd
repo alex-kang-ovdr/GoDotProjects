@@ -64,6 +64,7 @@ const BUILDING_KEY_TO_DEF := {
 	"biofuel_refinery": "BiofuelRefinery",
 	"chemfuel_generator": "ChemfuelPoweredGenerator",
 	"wood_generator": "WoodFiredGenerator",
+	"watermill": "WatermillGenerator",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -87,6 +88,7 @@ const DEF_TO_BUILDING_KEY := {
 	"BiofuelRefinery": "biofuel_refinery",
 	"ChemfuelPoweredGenerator": "chemfuel_generator",
 	"WoodFiredGenerator": "wood_generator",
+	"WatermillGenerator": "watermill",
 	"ShieldGeneratorMortar": "mech_shield_mortar",
 	"ShieldGeneratorBullets": "mech_shield_bullet",
 	"Turret_AutoMiniTurret": "mech_turret",
@@ -328,6 +330,11 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 		"build":
 			var cell := Vector2i(int(p.get("x", -1)), int(p.get("y", -1)))
 			var kind := str(p.get("kind", "wall"))
+			if kind == "bridge":
+				var br_res := sim.build_wooden_bridge(cell)
+				if bool(br_res.get("ok", false)):
+					_add_log("info", "목재 교량 건설", str(br_res.get("message", "")))
+				return br_res
 			var rot := int(p.get("rotation", 0)) % 4
 			var def_name := str(BUILDING_KEY_TO_DEF.get(kind, kind))
 			var res := sim.production.place_blueprint(sim.map, cell, def_name, "", rot)
@@ -590,6 +597,31 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(plres.get("ok", false)):
 				_add_log("info", "고대 정신창 발동!", str(plres.get("message", "")))
 			return plres
+		"watermillBridge":
+			var wmres := sim.setup_watermill_and_bridge()
+			if bool(wmres.get("ok", false)):
+				_add_log("info", "수차 발전·목재 교량", str(wmres.get("message", "")))
+			return wmres
+		"pirateSiege":
+			var psres := sim.spawn_pirate_siege(Vector2i(int(p.get("x", 28)), int(p.get("y", 9))))
+			if bool(psres.get("ok", false)):
+				_add_log("alert", "해적 박격포 공성전!", str(psres.get("message", "")))
+			return psres
+		"supplySerums":
+			var s_sup := sim.supply_archotech_serums()
+			if bool(s_sup.get("ok", false)):
+				_add_log("info", "고대 메카 혈청 확보", str(s_sup.get("message", "")))
+			return s_sup
+		"mechSerum":
+			var msres := sim.use_mech_serum(str(p.get("kind", "healer")), str(p.get("targetId", "")))
+			if bool(msres.get("ok", false)):
+				_add_log("info", "메카 혈청·루시페륨 투여!", str(msres.get("message", "")))
+			return msres
+		"manhunterPack":
+			var mhres := sim.spawn_manhunter_pack(str(p.get("species", "Warg")), int(p.get("count", 4)))
+			if bool(mhres.get("ok", false)):
+				_add_log("alert", "식인 맹수 무리 습격!", str(mhres.get("message", "")))
+			return mhres
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1042,6 +1074,8 @@ func _build_snapshot() -> Dictionary:
 					"aimAngle": float(b.get("aim_angle", 0.0)),
 					"armed": bool(b.get("armed", true)),
 					"hostileMech": bool(b.get("hostile_mech", false)),
+					"hostileSiege": bool(b.get("hostile_siege", false)),
+					"siegeShells": int(b.get("siege_shells", 0)),
 					"shieldRadius": float(b.get("shield_radius", 0.0)),
 					"hp": float(b.get("hp", 100.0)),
 					"maxHp": float(b.get("maxHp", 100.0)),
@@ -1091,6 +1125,8 @@ func _build_snapshot() -> Dictionary:
 			var t_simple := "soil"
 			if t_def == "WaterShallow":
 				t_simple = "water"
+			elif t_def == "Bridge":
+				t_simple = "soil"
 			elif t_def == "Gravel":
 				t_simple = "stone"
 			elif t_def == "Soil" or t_def == "MossyTerrain":
@@ -1357,6 +1393,9 @@ func _build_snapshot() -> Dictionary:
 		"shieldBeltCount": sim.map.count_item_everywhere("Apparel_ShieldBelt"),
 		"orbitalBeamCount": sim.map.count_item_everywhere("OrbitalTargeterPowerBeam"),
 		"shockLanceCount": sim.map.count_item_everywhere("PsychicShockLance"),
+		"resurrectorCount": sim.map.count_item_everywhere("MechSerumResurrector"),
+		"healerSerumCount": sim.map.count_item_everywhere("MechSerumHealer"),
+		"luciferiumCount": sim.map.count_item_everywhere("Luciferium"),
 		"researchSpeedFactor": sim.get_research_speed_factor(),
 		"seed": sim.clock.rng_state,
 		"width": sim.map.width,
@@ -1487,15 +1526,16 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		if h is Dictionary:
 			var hdn := str(h.get("defName", ""))
 			var part_n := str(h.get("part", "WholeBody"))
+			var h_lbl := "루시페륨 초인 나노봇 (+15%)" if hdn == "LuciferiumHigh" else (str(RWorldHealthCombat.BIONIC_SPECS[hdn]["label"]) if RWorldHealthCombat.BIONIC_SPECS.has(hdn) else (sim.db.get_def_label("DamageDef", hdn, "ko") if bool(h.get("injury", false)) else sim.db.get_def_label("HediffDef", hdn, "ko")))
 			hediffs_list.append({
 				"defName": hdn,
-				"label": str(RWorldHealthCombat.BIONIC_SPECS[hdn]["label"]) if RWorldHealthCombat.BIONIC_SPECS.has(hdn) else (sim.db.get_def_label("DamageDef", hdn, "ko") if bool(h.get("injury", false)) else sim.db.get_def_label("HediffDef", hdn, "ko")),
+				"label": h_lbl,
 				"part": sim.db.get_def_label("BodyPartDef", part_n, "ko") if part_n != "WholeBody" else "전신",
 				"severity": float(h.get("severity", 0.0)),
 				"immunity": float(h.get("immunity", 0.0)),
 				"bleed": float(h.get("bleedRate", 0.0)),
 				"tended": bool(h.get("tended", false)),
-				"bionic": bool(h.get("bionic", false)) or RWorldHealthCombat.BIONIC_SPECS.has(hdn),
+				"bionic": bool(h.get("bionic", false)) or RWorldHealthCombat.BIONIC_SPECS.has(hdn) or hdn == "LuciferiumHigh",
 			})
 
 	var pri_w: Variant = p.get("equipment", {}).get("primary")
