@@ -68,6 +68,10 @@ const BUILDING_KEY_TO_DEF := {
 	"vanometric_cell": "VanometricPowerCell",
 	"psychic_emanator": "PsychicEmanator",
 	"rocketswarm_turret": "Turret_RocketswarmLauncher",
+	"ied_he": "TrapIED_HighExplosive",
+	"ied_emp": "TrapIED_EMP",
+	"ied_incendiary": "TrapIED_Incendiary",
+	"ied_antigrain": "TrapIED_AntigrainWarhead",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -81,6 +85,10 @@ const DEF_TO_BUILDING_KEY := {
 	"Turret_Mortar": "mortar",
 	"Turret_RocketswarmLauncher": "rocketswarm_turret",
 	"TrapSpike": "trap",
+	"TrapIED_HighExplosive": "ied_he",
+	"TrapIED_EMP": "ied_emp",
+	"TrapIED_Incendiary": "ied_incendiary",
+	"TrapIED_AntigrainWarhead": "ied_antigrain",
 	"TorchLamp": "torch",
 	"Campfire": "campfire",
 	"SimpleResearchBench": "researchbench",
@@ -688,6 +696,40 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(ab_res.get("ok", false)):
 				_add_log("alert", "알파 비버 무리 출현!", str(ab_res.get("message", "")))
 			return ab_res
+		"meleeSmokepop":
+			var ms_res := sim.equip_melee_smokepop_squad()
+			if bool(ms_res.get("ok", false)):
+				_add_log("info", "장검·철퇴·연막 돌격대", str(ms_res.get("message", "")))
+			return ms_res
+		"popSmoke":
+			var sm_res := sim.pop_smoke_cloud(Vector2(float(p.get("x", 21.5)), float(p.get("y", 13.5))), float(p.get("radius", 3.6)))
+			if bool(sm_res.get("ok", false)):
+				_add_log("info", "고밀도 연막탄 분사!", str(sm_res.get("message", "")))
+			return sm_res
+		"iedMinefield":
+			var ied_res := sim.deploy_ied_minefield(Vector2i(int(p.get("x", 23)), int(p.get("y", 12))))
+			if bool(ied_res.get("ok", false)):
+				_add_log("info", "급조 폭발물 지뢰밭·반물질탄", str(ied_res.get("message", "")))
+			return ied_res
+		"antigrainBlast":
+			var ag_res := sim.detonate_antigrain_warhead(Vector2(float(p.get("x", 27.5)), float(p.get("y", 13.5))), float(p.get("radius", 6.2)))
+			_add_log("info", "반물질 탄두 대폭발!", "반물질 탄두 기폭으로 적 병력·설비 %d기를 증발시켰습니다!" % int(ag_res.get("hits", 0)))
+			return ag_res
+		"warBeasts":
+			var wb_res := sim.tame_and_train_war_beasts()
+			if bool(wb_res.get("ok", false)):
+				_add_log("info", "전투 불곰·워그 조련 완료", str(wb_res.get("message", "")))
+			return wb_res
+		"muffaloCaravan":
+			var mc_res := sim.spawn_muffalo_trader_caravan()
+			if bool(mc_res.get("ok", false)):
+				_add_log("info", "머팔로 유랑 상단 방문", str(mc_res.get("message", "")))
+			return mc_res
+		"foilHelmets":
+			var fh_res := sim.equip_psychic_foil_helmets()
+			if bool(fh_res.get("ok", false)):
+				_add_log("info", "정신 은박 투구 착용", str(fh_res.get("message", "")))
+			return fh_res
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1307,6 +1349,7 @@ func _build_snapshot() -> Dictionary:
 			"hp": float(a.get("hp", 50.0)),
 			"maxHp": float(a.get("maxHp", 50.0)),
 			"tamed": bool(a.get("tamed", false)),
+			"trainedGuard": bool(a.get("trained_guard", false)),
 			"manhunter": bool(a.get("manhunter", false)),
 			"designatedHunt": bool(a.get("designated_hunt", false)),
 			"designatedTame": bool(a.get("designated_tame", false)),
@@ -1363,6 +1406,9 @@ func _build_snapshot() -> Dictionary:
 			t_stock[rk] = int(t.get("stock", {}).get(str(RESOURCE_KEY_TO_DEF[rk]), 0))
 		var tx := float(t.get("x", 14.8))
 		var ty := float(t.get("y", 18.2))
+		var pm_list: Array = [{"x": tx + 1.85, "y": ty + 0.10}]
+		if int(t.get("pack_muffalo_count", 1)) >= 2:
+			pm_list.append({"x": tx + 3.15, "y": ty + 0.35})
 		visitor_out = {
 			"id": str(t["id"]),
 			"name": sim.db.get_def_label("TraderKindDef", str(t.get("defName", "Caravan_Outlander_BulkGoods")), "ko"),
@@ -1372,6 +1418,8 @@ func _build_snapshot() -> Dictionary:
 			"x": tx,
 			"y": ty,
 			"packMuffalo": {"x": tx + 1.85, "y": ty + 0.10},
+			"packMuffalos": pm_list,
+			"guards": t.get("guards", []),
 		}
 
 	var factions_out: Array = []
@@ -1446,7 +1494,7 @@ func _build_snapshot() -> Dictionary:
 		var dcc := sim.map.cell_from_idx(int(dci))
 		var od: Dictionary = sim.deep_ore_grid[dci]
 		deep_ores_out.append({"x": dcc.x, "y": dcc.y, "defName": str(od.get("defName", "Plasteel")), "count": int(od.get("count", 0))})
-	var eff_sky_glow := 0.06 if sim.env.game_condition == "Eclipse" else (sim.clock.cur_sky_glow() * 0.48 if sim.env.game_condition == "VolcanicWinter" else (sim.clock.cur_sky_glow() * 0.62 if sim.env.game_condition == "ToxicFallout" else sim.clock.cur_sky_glow()))
+	var eff_sky_glow := 0.38 if sim.env.game_condition == "Aurora" else (0.06 if sim.env.game_condition == "Eclipse" else (sim.clock.cur_sky_glow() * 0.48 if sim.env.game_condition == "VolcanicWinter" else (sim.clock.cur_sky_glow() * 0.62 if sim.env.game_condition == "ToxicFallout" else sim.clock.cur_sky_glow())))
 
 	var state := {
 		"version": 5,
@@ -1456,6 +1504,7 @@ func _build_snapshot() -> Dictionary:
 		"gameCondition": sim.env.game_condition,
 		"windIntensity": sim.env.wind_intensity,
 		"deepOres": deep_ores_out,
+		"smokeClouds": sim.smoke_clouds.duplicate(true),
 		"uraniumCount": sim.map.count_item_everywhere("Uranium"),
 		"jadeCount": sim.map.count_item_everywhere("Jade"),
 		"thrumboHornCount": sim.map.count_item_everywhere("ThrumboHorn"),
@@ -1470,6 +1519,9 @@ func _build_snapshot() -> Dictionary:
 		"doomsdayCount": sim.map.count_item_everywhere("Gun_DoomsdayRocket"),
 		"empShellCount": sim.map.count_item_everywhere("Shell_EMP"),
 		"incendiaryShellCount": sim.map.count_item_everywhere("Shell_Incendiary"),
+		"antigrainCount": sim.map.count_item_everywhere("Shell_AntigrainWarhead"),
+		"foilHelmetCount": sim.map.count_item_everywhere("Apparel_PsychicFoilHelmet"),
+		"smokepopBeltCount": sim.map.count_item_everywhere("Apparel_SmokepopBelt"),
 		"neurotrainerCount": sim.map.count_item_everywhere("MechSerumNeurotrainer"),
 		"researchSpeedFactor": sim.get_research_speed_factor(),
 		"seed": sim.clock.rng_state,
@@ -1677,6 +1729,7 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		"apparelQuality": apparel_q,
 		"shieldEnergy": float(p.get("shield_energy", 0.0)),
 		"shieldMax": float(p.get("shield_max", 0.0)),
+		"smokepopReady": bool(p.get("smokepop_ready", false)),
 		"empStunTicks": int(p.get("emp_stun_ticks", 0)),
 		"inspiration": str(p.get("inspiration", "")),
 		"inspirationLabel": str(p.get("inspiration_label", "")),

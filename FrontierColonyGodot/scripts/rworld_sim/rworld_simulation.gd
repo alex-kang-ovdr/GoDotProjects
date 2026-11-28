@@ -20,6 +20,9 @@ const WEAPON_STATS := {
 	"Gun_DoomsdayRocket": {"range": 26.0, "damage": 98.0, "ap": 0.85, "cooldown": 180, "damageDef": "Bomb", "melee": false, "tracer": "#ff6a3d"},
 	"Gun_TripleRocket": {"range": 24.0, "damage": 58.0, "ap": 0.65, "cooldown": 150, "damageDef": "Bomb", "melee": false, "tracer": "#ff9248"},
 	"Weapon_GrenadeEMP": {"range": 10.5, "damage": 0.0, "ap": 1.0, "cooldown": 80, "damageDef": "EMP", "melee": false, "tracer": "#5ed8ff"},
+	"MeleeWeapon_LongSword": {"range": 1.85, "damage": 28.0, "ap": 0.44, "cooldown": 46, "damageDef": "Cut", "melee": true, "tracer": "#9ee8ff"},
+	"MeleeWeapon_Mace": {"range": 1.75, "damage": 22.0, "ap": 0.50, "cooldown": 52, "damageDef": "Blunt", "melee": true, "tracer": "#ffe082"},
+	"Gun_SmokeLauncher": {"range": 18.0, "damage": 0.0, "ap": 0.0, "cooldown": 85, "damageDef": "Smoke", "melee": false, "tracer": "#d8dce0"},
 }
 const ANIMAL_SPECIES := {
 	"LabradorRetriever": {"label": "래브라도 리트리버", "hp": 55.0, "speed": 4.8, "meat": 24, "leather": 18, "wildness": 0.0, "predator": false, "sprite": "labrador/labrador"},
@@ -86,6 +89,7 @@ var orbital_ship: Dictionary = {} # {name, kind, silver}
 var drop_pods: Array = [] # Array[{id, x, y, z, ascending, cargo, progress, mechanoid}]
 var psychic_ship_cell: Array = [] # [x, y] when active
 var deep_ore_grid: Dictionary = {} # cell_idx -> {defName, count}
+var smoke_clouds: Array = [] # Array[{id, x, y, radius, ticks_left}]
 var victory: bool = false
 var auto_cook_enabled: bool = false
 var meal_target_count: int = 16
@@ -236,6 +240,7 @@ func setup_crashlanded_colony() -> void:
 	drop_pods.clear()
 	psychic_ship_cell = []
 	deep_ore_grid.clear()
+	smoke_clouds.clear()
 	env.game_condition = ""
 	env.wind_intensity = 0.85
 	victory = false
@@ -788,8 +793,8 @@ func fire_mortar(target_cell: Vector2i, shell_type: String = "Shell_HighExplosiv
 	var ty := clampf(float(target_cell.y) + 0.5, 1.0, float(map.height - 2))
 	mortar_b["aim_angle"] = (Vector2(tx, ty) - Vector2(sx, sy)).angle()
 	mortar_b["reload_cooldown"] = 240
-	var rad := 4.5 if shell_type == "Shell_EMP" else (3.4 if shell_type == "Shell_Incendiary" else 3.4)
-	var dmg := 0.0 if shell_type == "Shell_EMP" else (24.0 if shell_type == "Shell_Incendiary" else 56.0)
+	var rad := 6.2 if shell_type == "Shell_AntigrainWarhead" else (5.9 if shell_type == "Shell_EMP" else (3.4 if shell_type == "Shell_Incendiary" else 3.4))
+	var dmg := 420.0 if shell_type == "Shell_AntigrainWarhead" else (0.0 if shell_type == "Shell_EMP" else (24.0 if shell_type == "Shell_Incendiary" else 56.0))
 	var proj := {
 		"id": clock.next_id("shl"),
 		"kind": shell_type,
@@ -806,8 +811,8 @@ func fire_mortar(target_cell: Vector2i, shell_type: String = "Shell_HighExplosiv
 		"damage": dmg,
 	}
 	projectiles.append(proj)
-	var sh_lbl := "EMP 박격포 발사!" if shell_type == "Shell_EMP" else ("소이 박격포 발사!" if shell_type == "Shell_Incendiary" else "박격포 발사!")
-	var sh_col := "#66dcff" if shell_type == "Shell_EMP" else ("#ff9248" if shell_type == "Shell_Incendiary" else "#e6d8b5")
+	var sh_lbl := "반물질 탄두 발사!" if shell_type == "Shell_AntigrainWarhead" else ("EMP 박격포 발사!" if shell_type == "Shell_EMP" else ("소이 박격포 발사!" if shell_type == "Shell_Incendiary" else "박격포 발사!"))
+	var sh_col := "#fff2a6" if shell_type == "Shell_AntigrainWarhead" else ("#66dcff" if shell_type == "Shell_EMP" else ("#ff9248" if shell_type == "Shell_Incendiary" else "#e6d8b5"))
 	push_effect("hit", sx, sy, sh_col, sh_lbl, 0.75)
 	push_audio("mortar")
 	return {"ok": true, "projectile": proj, "shellType": shell_type, "message": "(%d, %d) 지점으로 %s을(를) 발사했습니다!" % [target_cell.x, target_cell.y, sh_lbl.trim_suffix(" 발사!")]}
@@ -1768,6 +1773,20 @@ func set_space_condition(cond: String) -> Dictionary:
 		push_letter("warning", "화산 겨울!", "화산 겨울(Volcanic Winter · -11°C) 화산재 구름!", "대규모 화산 분출로 성층권이 화산재로 뒤덮여 일조량이 48%%로 감소하고 실외 기온이 %.1f°C로 하락했습니다! 수차·풍력 발전과 온실을 가동하세요." % env.outdoor_temp)
 		push_audio("raid")
 		return {"ok": true, "condition": cond, "outdoorTemp": env.outdoor_temp, "message": "화산 겨울(Volcanic Winter · %.0f°C)이 시작되어 화산재가 태양광을 가립니다!" % env.outdoor_temp}
+	elif cond == "Aurora":
+		if clock.cur_sky_glow() > 0.55:
+			clock.ticks_abs_offset = 22 * RWorldClock.TICKS_PER_HOUR - (clock.ticks_game % RWorldClock.TICKS_PER_DAY)
+			env.compute_outdoor_temp(clock)
+		map.update_glow_grid(0.38)
+		var aurora_cnt := _apply_aurora_or_drone_thoughts()
+		push_letter("positive", "극광(Aurora)!", "밤하늘의 신비한 극광(Aurora) 출현! (+14 기분)", "에메랄드와 보랏빛 오로라 커튼이 변방 행성의 밤하늘을 찬란하게 수놓아 정착민 %d명에게 기분 +14 경탄 버프가 부여되었습니다!" % aurora_cnt)
+		push_audio("trader")
+		return {"ok": true, "condition": cond, "buffed": aurora_cnt, "message": "밤하늘에 찬란한 극광(Aurora)이 펼쳐져 정착민 기분이 +14 상승했습니다!"}
+	elif cond == "PsychicDroneHigh":
+		var affected_cnt := _apply_aurora_or_drone_thoughts()
+		push_letter("threat", "고강도 정신 드론!", "고강도 정신 드론(Psychic Drone High · -22 기분)!", "미지의 초월 지성체가 내뿜는 끔찍한 정신 파동이 정착민 %d명의 뇌리를 강타합니다(-22 기분)! 정신 은박 투구(Psychic Foil Helmet)를 착용해 정신 감응도를 90%% 차폐하세요!" % affected_cnt)
+		push_audio("psychic_pulse")
+		return {"ok": true, "condition": cond, "affected": affected_cnt, "message": "고강도 정신 드론(-22 기분)이 시작되었습니다! 정신 은박 투구로 차폐하세요!"}
 	return {"ok": true, "condition": "", "outdoorTemp": env.outdoor_temp, "message": "우주·대기 이상 기상이 해제되어 정착지가 정상 복구되었습니다."}
 
 
@@ -3379,6 +3398,275 @@ func spawn_alphabeavers(count: int = 5) -> Dictionary:
 	return {"ok": true, "count": spawned.size(), "animals": spawned, "message": "알파 비버 %d마리가 출현해 주변 참나무를 갉아먹기 시작했습니다!" % spawned.size()}
 
 
+func equip_melee_smokepop_squad() -> Dictionary:
+	var equipped := 0
+	for idx_m in range(colonists.size()):
+		var p: Dictionary = colonists[idx_m]
+		if bool(p.get("dead", false)):
+			continue
+		if idx_m == 0:
+			p["equipment"]["primary"] = {"defName": "MeleeWeapon_LongSword", "stuff": "Plasteel", "quality": "Legendary", "hp": 180.0}
+			equip_shield_belt(p, "Legendary")
+		elif idx_m == 2:
+			p["equipment"]["primary"] = {"defName": "MeleeWeapon_Mace", "stuff": "Uranium", "quality": "Masterwork", "hp": 180.0}
+			equip_shield_belt(p, "Masterwork")
+		else:
+			p["equipment"]["primary"] = {"defName": "Gun_SmokeLauncher", "stuff": "", "quality": "Excellent", "hp": 140.0}
+		var ap_arr: Array = p["equipment"]["apparel"]
+		var has_smoke_belt := false
+		for ap_i in ap_arr:
+			if ap_i is Dictionary and str(ap_i.get("defName", "")) == "Apparel_SmokepopBelt":
+				has_smoke_belt = true
+				break
+		if not has_smoke_belt:
+			ap_arr.append({"defName": "Apparel_SmokepopBelt", "stuff": "", "quality": "Masterwork", "hp": 140.0})
+		p["smokepop_ready"] = true
+		p["smokepop_recharge_ticks"] = 0
+		p["melee_charge"] = (idx_m == 0 or idx_m == 2)
+		p["skills"]["Melee"]["level"] = maxi(14, int(p["skills"]["Melee"].get("level", 8)))
+		p["skills"]["Melee"]["passion"] = "Major"
+		equipped += 1
+	map.add_item_at(Vector2i(14, 12), {"id": clock.next_id("itm"), "defName": "Apparel_SmokepopBelt", "count": 2, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(15, 12), {"id": clock.next_id("itm"), "defName": "MeleeWeapon_LongSword", "count": 1, "rot_progress": 0.0})
+	push_effect("hit", 14.5, 13.0, "#a8f2ff", "⚔ 플라스틸 장검·우라늄 철퇴 & 연막 벨트 무장!", 1.35)
+	push_letter("positive", "근접·연막 돌격대!", "전설 플라스틸 장검 · 우라늄 철퇴 & 연막 벨트(Smokepop) 무장!", "피격 즉시 고밀도 연막 구름을 분사해 적 포탑 조준을 원천 차단하고 원거리 명중률을 70%% 깎는 연막 벨트(Apparel_SmokepopBelt)와 전설 플라스틸 장검·우라늄 철퇴 근접 돌격대가 편성되었습니다!")
+	push_audio("sword_slash")
+	return {"ok": true, "equipped": equipped, "message": "전설 플라스틸 장검·우라늄 철퇴 및 연막 벨트(Smokepop Belt) 돌격대 %d명을 편성했습니다!" % equipped}
+
+
+func pop_smoke_cloud(center: Vector2, radius: float = 3.6, duration_ticks: int = 720) -> Dictionary:
+	var cx := clampf(center.x, 1.5, float(map.width - 1.5))
+	var cy := clampf(center.y, 1.5, float(map.height - 1.5))
+	var sc_entry := {
+		"id": clock.next_id("smk"),
+		"x": cx,
+		"y": cy,
+		"radius": radius,
+		"ticks_left": duration_ticks,
+	}
+	smoke_clouds.append(sc_entry)
+	push_effect("smoke_burst", cx, cy, "#dce4ea", "💨 연막탄 분사! (포탑 조준 차단)", 1.35, 0.0, 0.0, radius)
+	push_audio("smoke_pop")
+	return {"ok": true, "cloud": sc_entry, "message": "(%.0f, %.0f) 일대에 고밀도 연막 구름(반경 %.1f칸 · 포탑 조준 차단)을 전개했습니다!" % [cx, cy, radius]}
+
+
+func is_line_obscured_by_smoke(a: Vector2, b: Vector2) -> bool:
+	if smoke_clouds.is_empty():
+		return false
+	var ab := b - a
+	var len_sq := ab.length_squared()
+	for sc in smoke_clouds:
+		if int(sc.get("ticks_left", 0)) <= 0:
+			continue
+		var cpos := Vector2(float(sc.get("x", 0.0)), float(sc.get("y", 0.0)))
+		var r := float(sc.get("radius", 3.5))
+		var t := clampf((cpos - a).dot(ab) / maxf(len_sq, 1e-5), 0.0, 1.0)
+		var closest := a + ab * t
+		if closest.distance_to(cpos) <= r:
+			return true
+	return false
+
+
+func deploy_ied_minefield(origin: Vector2i = Vector2i(23, 12)) -> Dictionary:
+	production.unlocked_research["IEDs"] = true
+	var ox := clampi(origin.x, 19, map.width - 5)
+	var oy := clampi(origin.y, 5, map.height - 6)
+	var layout: Array = [
+		{"dx": 0, "dy": -2, "def": "TrapIED_HighExplosive"},
+		{"dx": 0, "dy": 0, "def": "TrapIED_EMP"},
+		{"dx": 0, "dy": 2, "def": "TrapIED_Incendiary"},
+		{"dx": 2, "dy": 0, "def": "TrapIED_AntigrainWarhead"},
+	]
+	var placed := 0
+	for item_l in layout:
+		var spec_d: Dictionary = item_l
+		var mc := Vector2i(clampi(ox + int(spec_d["dx"]), 3, map.width - 3), clampi(oy + int(spec_d["dy"]), 3, map.height - 3))
+		var mci := map.idx(mc)
+		map.plants.erase(mci)
+		map.buildings.erase(mci)
+		var mb := _spawn_building(mc, str(spec_d["def"]), "Steel")
+		mb["armed"] = true
+		placed += 1
+	map.add_item_at(Vector2i(16, 8), {"id": clock.next_id("itm"), "defName": "Shell_AntigrainWarhead", "count": 3, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	push_effect("hit", float(ox + 1), float(oy), "#ffe47a", "💣 급조 지뢰밭 4종(고폭·EMP·소이·반물질) 매설!", 1.35)
+	push_letter("positive", "IED 지뢰밭·반물질탄!", "급조 폭발물 지뢰밭(IED 4종) & 반물질 탄두(Antigrain) 배치!", "(%d, %d) 전방 길목에 고폭·EMP·소이·반물질 급조 지뢰(TrapIED) %d기를 매설하고 박격포용 반물질 탄두(Shell_AntigrainWarhead) 3발을 확보했습니다!" % [ox, oy, placed])
+	push_audio("build")
+	return {"ok": true, "placed": placed, "origin": [ox, oy], "message": "급조 폭발물 지뢰(고폭·EMP·소이·반물질) %d기 매설 및 반물질 탄두 3발 확보 완료!" % placed}
+
+
+func detonate_antigrain_warhead(center: Vector2, radius: float = 6.2) -> Dictionary:
+	var hits := 0
+	var vaporized_mechs := 0
+	for r in raiders:
+		if bool(r.get("dead", false)):
+			continue
+		var rpos := Vector2(float(r["x"]), float(r["y"]))
+		var d := rpos.distance_to(center)
+		if d <= radius:
+			var dres := _apply_damage_with_mech_armor(r, 420.0, "Bomb", 0.98)
+			hits += 1
+			map.add_filth(Vector2i(int(floor(rpos.x)), int(floor(rpos.y))), "rubble" if bool(r.get("is_mechanoid", false)) else "blood")
+			push_effect("hit", rpos.x, rpos.y, "#fff6b8", "반물질 소멸! -%d" % maxi(180, int(round(float(dres.get("applied", 220.0))))), 1.25)
+			if bool(dres.get("killed", false)) or bool(r.get("dead", false)):
+				vaporized_mechs += 1
+				if bool(r.get("is_mechanoid", false)):
+					_drop_mech_salvage(r)
+	var doomed_blds: Array[int] = []
+	for bi_h in map.buildings.keys():
+		var bh: Dictionary = map.buildings[bi_h]
+		if not bool(bh.get("hostile_mech", false)) and not bool(bh.get("hostile_siege", false)):
+			continue
+		var bc_h := map.cell_from_idx(int(bi_h))
+		if (Vector2(bc_h) + Vector2(0.5, 0.5)).distance_to(center) <= radius + 0.6:
+			doomed_blds.append(int(bi_h))
+	for dbi in doomed_blds:
+		var dbc := map.cell_from_idx(dbi)
+		map.buildings.erase(dbi)
+		map.add_filth(dbc, "rubble")
+		hits += 1
+	var cx := int(floor(center.x))
+	var cy := int(floor(center.y))
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var sc := Vector2i(cx + dx, cy + dy)
+			if map.in_bounds(sc) and Vector2(dx, dy).length() <= 3.4:
+				var sci := map.idx(sc)
+				if not map.buildings.has(sci):
+					map.plants.erase(sci)
+				map.add_filth(sc, "rubble")
+	env.rebuild_rooms(map)
+	push_effect("antigrain_blast", center.x, center.y, "#fff5bd", "☢ 반물질 탄두 대폭발! (Antigrain)", 1.85, 0.0, 0.0, radius)
+	push_letter("positive", "반물질 대폭발!", "반물질 탄두(Antigrain Warhead) 초광역 섬멸!", "(%.0f, %.0f)에서 초월공학 반물질 탄두가 기폭되어 적 병력·전초 설비 %d기를 단숨에 증발시켰습니다!" % [center.x, center.y, hits])
+	push_audio("antigrain_blast")
+	return {"ok": true, "hits": hits, "vaporized": vaporized_mechs}
+
+
+func tame_and_train_war_beasts() -> Dictionary:
+	var handler: Dictionary = colonists[1] if colonists.size() > 1 else (colonists[0] if not colonists.is_empty() else {})
+	var master_id := str(handler.get("id", ""))
+	var has_bear := false
+	var has_warg := false
+	for a in animals:
+		if bool(a.get("dead", false)):
+			continue
+		var sp := str(a.get("species", ""))
+		if sp == "Bear_Grizzly" and not has_bear:
+			a["tamed"] = true
+			a["manhunter"] = false
+			a["trained_guard"] = true
+			a["master_id"] = master_id
+			a["name"] = "전투 회색불곰 우르사"
+			a["hp"] = float(a.get("maxHp", 210.0))
+			a["x"] = 17.5
+			a["y"] = 15.6
+			has_bear = true
+		elif sp == "Warg" and not has_warg:
+			a["tamed"] = true
+			a["manhunter"] = false
+			a["trained_guard"] = true
+			a["master_id"] = master_id
+			a["name"] = "전투 워그 펜리르"
+			a["hp"] = float(a.get("maxHp", 95.0))
+			a["x"] = 18.5
+			a["y"] = 16.4
+			has_warg = true
+	if not has_bear:
+		var bear := _create_animal("Bear_Grizzly", Vector2(17.5, 15.6), true, "전투 회색불곰 우르사", "east")
+		bear["trained_guard"] = true
+		bear["master_id"] = master_id
+		animals.append(bear)
+	if not has_warg:
+		var warg := _create_animal("Warg", Vector2(18.5, 16.4), true, "전투 워그 펜리르", "east")
+		warg["trained_guard"] = true
+		warg["master_id"] = master_id
+		animals.append(warg)
+	if not handler.is_empty():
+		mind.learn_skill(handler, "Animals", 360.0)
+	push_effect("hit", 18.0, 15.8, "#98f5b8", "🐾 전투 회색불곰·전투 워그 조련 & 호위 출격 완료!", 1.35)
+	push_letter("positive", "전투 맹수 조련!", "전투 회색불곰 & 전투 워그 복종·공격 훈련(Obedience/Attack) 완료!", "맹수 조련에 성공하여 주인을 호위하고 침입한 적군을 물어뜯는 전투 회색불곰 '우르사'와 전투 워그 '펜리르'가 아군 전력에 합류했습니다!")
+	push_audio("tame")
+	push_audio("bear_roar")
+	return {"ok": true, "beasts": 2, "message": "전투 회색불곰 '우르사' · 전투 워그 '펜리르' 조련 및 호위 출격 훈련을 완료했습니다!"}
+
+
+func spawn_muffalo_trader_caravan() -> Dictionary:
+	var tr := story.spawn_trader("Caravan_Outlander_BulkGoods", clock)
+	tr["x"] = 14.6
+	tr["y"] = 18.2
+	tr["pack_muffalo_count"] = 2
+	tr["guards"] = [
+		{"name": "상단 호위병 마커스", "x": 13.4, "y": 18.6, "facing": "east"},
+		{"name": "상단 호위병 엘레나", "x": 18.2, "y": 18.5, "facing": "west"},
+	]
+	map.add_item_at(Vector2i(15, 18), {"id": clock.next_id("itm"), "defName": "Apparel_PsychicFoilHelmet", "count": 3, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(16, 18), {"id": clock.next_id("itm"), "defName": "Shell_AntigrainWarhead", "count": 1, "rot_progress": 0.0})
+	push_effect("hit", 15.8, 18.0, "#9be8b4", "🐪 외지인 유랑 머팔로 상단 도착! (짐꾼 머팔로 2두 + 호위병)", 1.35)
+	push_letter("positive", "머팔로 유랑 상단!", "외지인 대규모 유랑 머팔로 상단(Trader Caravan) 방문!", "짐꾼 머팔로 2두에 희귀 물자(정신 은박 투구·반물질 탄두·약품·강철)를 가득 실은 외지인 상단과 무장 호위병이 정착지에 도착했습니다!")
+	push_audio("trader")
+	push_audio("muffalo_call")
+	return {"ok": true, "silver": int(tr.get("silver", 1200)), "packMuffalos": 2, "message": "외지인 유랑 상단(짐꾼 머팔로 2두 · 호위병 2명)이 도착했습니다!"}
+
+
+func equip_psychic_foil_helmets() -> Dictionary:
+	if map.count_item_everywhere("Apparel_PsychicFoilHelmet") > 0:
+		map.consume_items("Apparel_PsychicFoilHelmet", mini(colonists.size(), map.count_item_everywhere("Apparel_PsychicFoilHelmet")))
+	var shielded := 0
+	for p in colonists:
+		if bool(p.get("dead", false)):
+			continue
+		var ap_arr: Array = p["equipment"]["apparel"]
+		var filtered: Array = []
+		for ap_i in ap_arr:
+			if ap_i is Dictionary and str(ap_i.get("defName", "")) not in ["Apparel_PowerArmorHelmet", "Apparel_PsychicFoilHelmet"]:
+				filtered.append(ap_i)
+		filtered.append({"defName": "Apparel_PsychicFoilHelmet", "stuff": "", "quality": "Excellent", "hp": 120.0})
+		p["equipment"]["apparel"] = filtered
+		p["appearance"]["helmet_type"] = "psychicfoilhelmet"
+		shielded += 1
+		push_effect("hit", float(p["x"]), float(p["y"]) - 0.3, "#d8ecff", "🛡 은박 투구 장착! (정신 감응 -90%)", 1.25)
+	if env.game_condition == "PsychicDroneHigh":
+		_apply_aurora_or_drone_thoughts()
+	push_letter("positive", "은박 투구 차폐!", "정신 은박 투구(Psychic Foil Helmet) 전원 착용! (-90% 차폐)", "정착민 %d명이 정신 은박 투구를 착용해 고강도 정신 드론과 정신파 함선 파동의 고통을 90%% 차폐했습니다!" % shielded)
+	push_audio("click")
+	return {"ok": true, "shielded": shielded, "message": "정착민 %d명에게 정신 은박 투구(정신 감응 -90%% 차폐)를 착용시켰습니다!" % shielded}
+
+
+func _has_psychic_foil_helmet(p: Dictionary) -> bool:
+	if str(p.get("appearance", {}).get("helmet_type", "")) == "psychicfoilhelmet":
+		return true
+	for ap_i in p.get("equipment", {}).get("apparel", []):
+		if ap_i is Dictionary and str(ap_i.get("defName", "")) == "Apparel_PsychicFoilHelmet":
+			return true
+	return false
+
+
+func _apply_aurora_or_drone_thoughts() -> int:
+	var cond := env.game_condition
+	var count := 0
+	for p in colonists:
+		if bool(p.get("dead", false)):
+			continue
+		var th_arr: Array = p.get("thoughts", [])
+		for ti in range(th_arr.size() - 1, -1, -1):
+			var tdn := str(th_arr[ti].get("defName", ""))
+			if tdn in ["ObservedAurora", "PsychicDroneHigh", "PsychicDroneShielded"]:
+				th_arr.remove_at(ti)
+		if cond == "Aurora":
+			th_arr.append({"defName": "ObservedAurora", "label": "아름다운 밤하늘 극광(Aurora) 감상 (+14)", "stage": 0, "moodOffset": 14.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 2})
+			p["needs"]["mood"] = clampf(float(p["needs"].get("mood", 0.75)) + 0.16, 0.0, 1.0)
+			count += 1
+		elif cond == "PsychicDroneHigh":
+			if _has_psychic_foil_helmet(p):
+				th_arr.append({"defName": "PsychicDroneShielded", "label": "은박 투구로 정신 드론 90% 차폐 (-2)", "stage": 0, "moodOffset": -2.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 2})
+				p["needs"]["mood"] = maxf(float(p["needs"].get("mood", 0.72)), 0.76)
+			else:
+				th_arr.append({"defName": "PsychicDroneHigh", "label": "고강도 정신 드론 두통 (-22)", "stage": 2, "moodOffset": -22.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY * 2})
+				p["needs"]["mood"] = clampf(float(p["needs"].get("mood", 0.72)) - 0.22, 0.05, 1.0)
+			count += 1
+	return count
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -3416,7 +3704,7 @@ func step_ticks(count: int) -> void:
 				mind.step_skill_decay(p)
 
 		if clock.is_rare_tick():
-			var eff_glow := 0.06 if env.game_condition == "Eclipse" else (clock.cur_sky_glow() * 0.48 if env.game_condition == "VolcanicWinter" else (clock.cur_sky_glow() * 0.62 if env.game_condition == "ToxicFallout" else clock.cur_sky_glow()))
+			var eff_glow := 0.38 if env.game_condition == "Aurora" else (0.06 if env.game_condition == "Eclipse" else (clock.cur_sky_glow() * 0.48 if env.game_condition == "VolcanicWinter" else (clock.cur_sky_glow() * 0.62 if env.game_condition == "ToxicFallout" else clock.cur_sky_glow())))
 			map.update_glow_grid(eff_glow)
 			env.step_power_and_fuel(map, clock, RWorldClock.TICK_RARE_INTERVAL)
 			env.step_temperature_rare(map, clock)
@@ -3424,6 +3712,8 @@ func step_ticks(count: int) -> void:
 			ecology.step_weather_rare(map, clock)
 			_step_social_interactions_rare()
 			_apply_psychic_emanator_aura()
+			if env.game_condition in ["Aurora", "PsychicDroneHigh"]:
+				_apply_aurora_or_drone_thoughts()
 			_step_toxic_fallout_rare()
 			_step_extreme_temp_rare()
 			for ba in animals:
@@ -3503,7 +3793,9 @@ func _step_projectiles_tick() -> void:
 							push_audio("shield_absorb")
 							break
 			if not blocked_by_dome:
-				if p_kind == "Shell_Incendiary":
+				if p_kind == "Shell_AntigrainWarhead":
+					detonate_antigrain_warhead(impact, float(pr.get("radius", 6.2)))
+				elif p_kind == "Shell_Incendiary":
 					detonate_incendiary_blast(impact, float(pr.get("radius", 3.4)))
 				else:
 					detonate_explosion(impact, float(pr.get("radius", 3.4)), float(pr.get("damage", 56.0)))
@@ -3616,6 +3908,33 @@ func _step_animals_tick() -> void:
 						a["x"] = nx
 						a["y"] = ny
 				continue
+		elif bool(a.get("tamed", false)) and bool(a.get("trained_guard", false)) and not raiders.is_empty():
+			var apos_g := Vector2(float(a["x"]), float(a["y"]))
+			var foe := _nearest_standing(apos_g, raiders)
+			if not foe.is_empty():
+				var fpos := Vector2(float(foe["x"]), float(foe["y"]))
+				var df := apos_g.distance_to(fpos)
+				if df <= 18.0:
+					a["facing"] = _facing_from_vec(fpos - apos_g)
+					if df <= 1.65 and int(a["combat_cooldown"]) <= 0:
+						a["combat_cooldown"] = 56
+						var sp_g := str(a.get("species", "Warg"))
+						var g_dmg := 24.0 if sp_g == "Bear_Grizzly" else 18.0
+						var g_res := _apply_damage_with_mech_armor(foe, g_dmg, "Bite", 0.36)
+						var g_app := float(g_res.get("applied", 0.0))
+						if g_app > 0.0:
+							map.add_filth(Vector2i(int(floor(fpos.x)), int(floor(fpos.y))), "rubble" if bool(foe.get("is_mechanoid", false)) else "blood")
+							push_effect("hit", fpos.x, fpos.y, "#8cf5b0", "%s -%d!" % ["전투곰" if sp_g == "Bear_Grizzly" else "전투워그", int(round(g_app))], 0.85)
+							push_audio("bear_roar" if sp_g == "Bear_Grizzly" else "warg_roar")
+					elif df > 1.65:
+						var dir_g := (fpos - apos_g) / df
+						var step_g := float(a.get("speed", 4.8)) * 0.85 / float(RWorldClock.TICKS_PER_REAL_SECOND)
+						var nxg := apos_g.x + dir_g.x * step_g
+						var nyg := apos_g.y + dir_g.y * step_g
+						if map.is_passable(Vector2i(int(floor(nxg)), int(floor(nyg))), false):
+							a["x"] = nxg
+							a["y"] = nyg
+					continue
 
 		var path: Array = a.get("path", [])
 		if bool(a.get("voracious_trees", false)) and not bool(a.get("tamed", false)):
@@ -3665,10 +3984,19 @@ func _step_animals_tick() -> void:
 
 
 func _step_shields_tick() -> void:
+	for i_sm in range(smoke_clouds.size() - 1, -1, -1):
+		var sc_d: Dictionary = smoke_clouds[i_sm]
+		sc_d["ticks_left"] = int(sc_d.get("ticks_left", 0)) - 1
+		if int(sc_d["ticks_left"]) <= 0:
+			smoke_clouds.remove_at(i_sm)
 	for grp in [colonists, raiders]:
 		for p in grp:
 			if bool(p.get("dead", false)):
 				continue
+			if not bool(p.get("smokepop_ready", false)) and int(p.get("smokepop_recharge_ticks", 0)) > 0:
+				p["smokepop_recharge_ticks"] = int(p["smokepop_recharge_ticks"]) - 1
+				if int(p["smokepop_recharge_ticks"]) <= 0:
+					p["smokepop_ready"] = true
 			var smax := float(p.get("shield_max", 0.0))
 			if smax <= 0.0:
 				continue
@@ -3733,11 +4061,21 @@ func _step_extreme_temp_rare() -> void:
 
 func _step_defenses_tick() -> void:
 	var sprung_traps: Array[int] = []
+	var sprung_ieds: Array = []
 	var popped_foam_cells: Array[Vector2i] = []
 	for bi in map.buildings.keys():
 		var b: Dictionary = map.buildings[bi]
 		var dn := str(b.get("defName", ""))
-		if dn == "FirefoamPopper" and bool(b.get("armed", true)):
+		if dn.begins_with("TrapIED_") and bool(b.get("armed", true)):
+			var ic := map.cell_from_idx(int(bi))
+			var ipos := Vector2(ic) + Vector2(0.5, 0.5)
+			for r_ied in raiders:
+				if bool(r_ied.get("dead", false)) or bool(r_ied.get("downed", false)):
+					continue
+				if Vector2(float(r_ied["x"]), float(r_ied["y"])).distance_to(ipos) <= 1.25:
+					sprung_ieds.append({"bi": int(bi), "cell": ic, "pos": ipos, "def": dn})
+					break
+		elif dn == "FirefoamPopper" and bool(b.get("armed", true)):
 			var fpc := map.cell_from_idx(int(bi))
 			var fp_pos := Vector2(fpc) + Vector2(0.5, 0.5)
 			for fci in map.fire_grid.keys():
@@ -3775,7 +4113,7 @@ func _step_defenses_tick() -> void:
 			if not tgt.is_empty():
 				var gpos := Vector2(float(tgt["x"]), float(tgt["y"]))
 				var dist := tpos.distance_to(gpos)
-				if dist <= max_rng:
+				if dist <= max_rng and not is_line_obscured_by_smoke(tpos, gpos):
 					b["aim_angle"] = (gpos - tpos).angle()
 					if int(b["burst_cooldown"]) <= 0:
 						b["burst_cooldown"] = 68 if is_sniper else (26 if is_auto else 48)
@@ -3853,7 +4191,7 @@ func _step_defenses_tick() -> void:
 			if not mtgt.is_empty():
 				var cpos_m := Vector2(float(mtgt["x"]), float(mtgt["y"]))
 				var mdist := mtpos.distance_to(cpos_m)
-				if mdist <= 16.5:
+				if mdist <= 16.5 and not is_line_obscured_by_smoke(mtpos, cpos_m):
 					b["aim_angle"] = (cpos_m - mtpos).angle()
 					if int(b["burst_cooldown"]) <= 0:
 						b["burst_cooldown"] = 46
@@ -3904,6 +4242,22 @@ func _step_defenses_tick() -> void:
 		var tc := map.cell_from_idx(bi)
 		map.buildings.erase(bi)
 		production.place_blueprint(map, tc, "TrapSpike", "Steel")
+	for ied_info in sprung_ieds:
+		var ied_d: Dictionary = ied_info
+		var ibi := int(ied_d["bi"])
+		var icell: Vector2i = ied_d["cell"]
+		var ipos_v: Vector2 = ied_d["pos"]
+		var idn := str(ied_d["def"])
+		map.buildings.erase(ibi)
+		if idn == "TrapIED_AntigrainWarhead":
+			detonate_antigrain_warhead(ipos_v, 6.2)
+		elif idn == "TrapIED_EMP":
+			detonate_emp_blast(ipos_v, 4.8)
+		elif idn == "TrapIED_Incendiary":
+			detonate_incendiary_blast(ipos_v, 3.5)
+		else:
+			detonate_explosion(ipos_v, 3.6, 78.0)
+		production.place_blueprint(map, icell, idn, "Steel")
 	for fpc in popped_foam_cells:
 		trigger_firefoam_popper(fpc)
 
@@ -3980,6 +4334,15 @@ func _step_combat_tick() -> void:
 		if dist <= float(ws["range"]):
 			c["facing"] = _facing_from_vec(tpos - cpos)
 			_perform_attack(c, target, wdef, ws)
+		elif bool(ws.get("melee", false)) and bool(c.get("melee_charge", false)) and dist <= 12.0:
+			c["facing"] = _facing_from_vec(tpos - cpos)
+			var dir_mc := (tpos - cpos) / maxf(dist, 0.01)
+			var step_mc := 5.2 / float(RWorldClock.TICKS_PER_REAL_SECOND)
+			var nx_m := cpos.x + dir_mc.x * step_mc
+			var ny_m := cpos.y + dir_mc.y * step_mc
+			if map.is_passable(Vector2i(int(floor(nx_m)), int(floor(ny_m))), true):
+				c["x"] = nx_m
+				c["y"] = ny_m
 
 
 func _move_raider_toward(raider: Dictionary, goal_cell: Vector2i) -> void:
@@ -4029,13 +4392,24 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 	var is_melee := bool(ws.get("melee", false))
 	var hit_chance := 0.75
 	if not is_melee:
+		if weapon_def == "Gun_SmokeLauncher":
+			push_effect("shot", ax, ay - 0.1, "#dce4ea", "", 0.35, tx, ty - 0.1)
+			pop_smoke_cloud(Vector2(tx, ty), 3.6, 720)
+			return
 		var t_cell := Vector2i(int(floor(tx)), int(floor(ty)))
 		var report := health.compute_shot_report(attacker, t_cell, weapon_def, map, ecology.weather_accuracy_multiplier(), 1.0, bool(target.get("downed", false)))
 		hit_chance = float(report["totalHitChance"])
+		if is_line_obscured_by_smoke(Vector2(ax, ay), Vector2(tx, ty)):
+			hit_chance *= 0.30
 		var tracer_col := str(ws.get("tracer", "#ff9472" if bool(attacker.get("hostile", false)) else "#f8e29b"))
 		push_effect("shot", ax, ay - 0.1, tracer_col, "", 0.35, tx, ty - 0.1)
 		push_audio("charge_shot" if (bool(attacker.get("is_mechanoid", false)) or "Charge" in weapon_def) else "shot")
 		mind.learn_skill(attacker, "Shooting", 45.0)
+		if bool(target.get("smokepop_ready", false)):
+			target["smokepop_ready"] = false
+			target["smokepop_recharge_ticks"] = 600
+			pop_smoke_cloud(Vector2(tx, ty), 3.6, 720)
+			hit_chance *= 0.30
 	else:
 		var m_skill := int(attacker.get("skills", {}).get("Melee", {}).get("level", 5))
 		hit_chance = clampf(0.55 + float(m_skill) * 0.025, 0.35, 0.92)
@@ -4051,8 +4425,13 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 		else:
 			if applied >= 3.0:
 				map.add_filth(Vector2i(int(floor(tx)), int(floor(ty))), "rubble" if bool(target.get("is_mechanoid", false)) else "blood")
-			push_effect("hit", tx, ty, "#f2785c", "-%d" % int(round(applied)), 0.8)
-			push_audio("hit")
+			if is_melee and weapon_def in ["MeleeWeapon_LongSword", "MeleeWeapon_Mace"]:
+				var m_tag := "플라스틸 참격!" if weapon_def == "MeleeWeapon_LongSword" else "우라늄 강타!"
+				push_effect("melee_slash", tx, ty, "#9ee8ff" if weapon_def == "MeleeWeapon_LongSword" else "#ffe082", "%s -%d" % [m_tag, int(round(applied))], 0.95, ax, ay, 1.1)
+				push_audio("sword_slash")
+			else:
+				push_effect("hit", tx, ty, "#f2785c", "-%d" % int(round(applied)), 0.8)
+				push_audio("hit")
 			if bool(dmg_res.get("killed", false)):
 				if bool(target.get("is_mechanoid", false)):
 					_drop_mech_salvage(target)
@@ -4176,6 +4555,7 @@ func to_dict() -> Dictionary:
 		"drop_pods": drop_pods.duplicate(true),
 		"psychic_ship_cell": psychic_ship_cell.duplicate(true),
 		"deep_ore_grid": deep_ore_grid.duplicate(true),
+		"smoke_clouds": smoke_clouds.duplicate(true),
 		"game_condition": env.game_condition,
 		"wind_intensity": env.wind_intensity,
 		"victory": victory,
@@ -4236,6 +4616,7 @@ func from_dict(d: Dictionary) -> void:
 	deep_ore_grid.clear()
 	for ok in raw_ore.keys():
 		deep_ore_grid[int(ok)] = raw_ore[ok].duplicate(true)
+	smoke_clouds = d.get("smoke_clouds", []).duplicate(true)
 	env.game_condition = str(d.get("game_condition", ""))
 	env.wind_intensity = float(d.get("wind_intensity", 0.85))
 	victory = bool(d.get("victory", false))

@@ -224,6 +224,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("EMP·소이 박격포탄 & 메카노이드 기절! (R_world)", 54)
 	menu_popup.add_item("고대 신경 훈련기 & 전설 창작 영감 ★ (R_world)", 55)
 	menu_popup.add_item("화산 겨울(Volcanic Winter) & 알파 비버 무리 (R_world)", 56)
+	menu_popup.add_item("연막 벨트(Smokepop) & 전설 장검·철퇴 돌격대! (R_world)", 57)
+	menu_popup.add_item("IED 지뢰밭 4종 & 반물질 탄두(Antigrain) 대폭발! (R_world)", 58)
+	menu_popup.add_item("전투 불곰·워그 조련 & 머팔로 유랑 상단 방문! (R_world)", 59)
+	menu_popup.add_item("밤하늘 극광(Aurora) & 정신 드론·은박 투구! (R_world)", 60)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -474,7 +478,7 @@ func _repaint_header() -> void:
 	var weather: String = {"clear": "맑음", "rain": "비", "snow": "눈보라", "heat": "더위", "storm": "⚡건조 뇌우"}.get(state.get("weather", "clear"), "")
 	var b_tag := (" · " + str(state.get("biomeLabel", ""))) if engine_mode == "rworld" and not str(state.get("biomeLabel", "")).is_empty() else ""
 	var gc := str(state.get("gameCondition", ""))
-	var gc_map := {"Eclipse": " · ◐개기 일식", "SolarFlare": " · ⚡흑점 폭발 EMP", "ToxicFallout": " · ☣독성 낙진", "ColdSnap": " · ❄기습 한파", "HeatWave": " · ☀극심 폭염", "VolcanicWinter": " · 🌋화산 겨울"}
+	var gc_map := {"Eclipse": " · ◐개기 일식", "SolarFlare": " · ⚡흑점 폭발 EMP", "ToxicFallout": " · ☣독성 낙진", "ColdSnap": " · ❄기습 한파", "HeatWave": " · ☀극심 폭염", "VolcanicWinter": " · 🌋화산 겨울", "Aurora": " · 🌌밤하늘 극광", "PsychicDroneHigh": " · 🧠고강도 정신 드론"}
 	var gc_tag := str(gc_map.get(gc, ""))
 	clock_label.text = "%d일차  %02d:%02d%s  ·  %s  %d°C%s" % [summary.get("day", 1), floori(hour), floori(fmod(hour, 1.0) * 60), b_tag, weather, summary.get("temperature", 0), gc_tag]
 	for id in RESOURCES:
@@ -506,7 +510,7 @@ func _repaint_residents() -> void:
 func _rebuild_tools() -> void:
 	tool_picker.clear()
 	tool_ids.clear()
-	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["emp_mortar", "EMP 박격포 조준 포격"], ["incendiary_mortar", "소이 박격포 조준 포격"], ["orbital_beam", "궤도 파워빔 조준 타격"], ["doomsday_rocket", "둠스데이 로켓 조준 발사"], ["orbital_bombardment", "궤도 집중폭격 조준 타격"], ["build:bridge", "목재 교량 (수면 위 건설)"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
+	for pair in [["select", "선택 / 지휘"], ["gather", "채집·사냥 지정"], ["farm", "경작 구역"], ["stockpile", "창고 구역"], ["prioritize", "우선 작업"], ["mortar", "박격포 조준 포격"], ["emp_mortar", "EMP 박격포 조준 포격"], ["incendiary_mortar", "소이 박격포 조준 포격"], ["antigrain_mortar", "반물질 탄두 조준 포격"], ["orbital_beam", "궤도 파워빔 조준 타격"], ["doomsday_rocket", "둠스데이 로켓 조준 발사"], ["orbital_bombardment", "궤도 집중폭격 조준 타격"], ["build:bridge", "목재 교량 (수면 위 건설)"], ["cancel", "지정 취소"], ["demolish", "철거"]]:
 		_add_tool(pair[0], pair[1])
 	if not catalog.get("buildings", {}).is_empty():
 		tool_picker.add_separator("건설")
@@ -762,6 +766,8 @@ func _map_click(cell: Vector2i, button: int, additive: bool) -> void:
 			_command("fireMortar", _with_cell(cell, {"shellType": "Shell_EMP"}))
 		"incendiary_mortar":
 			_command("fireMortar", _with_cell(cell, {"shellType": "Shell_Incendiary"}))
+		"antigrain_mortar":
+			_command("fireMortar", _with_cell(cell, {"shellType": "Shell_AntigrainWarhead"}))
 		"orbital_beam":
 			_command("orbitalBeam", _with_cell(cell))
 		"doomsday_rocket":
@@ -919,6 +925,10 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				var w_lbl := str(p.get("weaponLabel", "맨손"))
 				var ap_defs: Array = p.get("apparelDefs", [])
 				var ap_str := ("해병대 강화복 (%s)" % str(p.get("apparelQuality", "Legendary"))) if ("Apparel_PowerArmor" in ap_defs) else "방탄 조끼"
+				if "Apparel_PsychicFoilHelmet" in ap_defs:
+					ap_str += " · 정신 은박 투구(-90%)"
+				if "Apparel_SmokepopBelt" in ap_defs:
+					ap_str += " · 연막벨트"
 				var sh_m := float(p.get("shieldMax", 0.0))
 				var sh_tag := (" · 방어막 %d%%" % int(round((float(p.get("shieldEnergy", 0.0)) / sh_m) * 100.0))) if sh_m > 0.0 else ""
 				var insp_s := ("\n영감: %s" % str(p.get("inspirationLabel", ""))) if not str(p.get("inspirationLabel", "")).is_empty() else ""
@@ -1094,10 +1104,18 @@ func _systems() -> void:
 			var ad_st := str(state.get("ancientDanger", {}).get("state", "none"))
 			var ad_ko := "봉인됨" if ad_st == "sealed" else ("개봉됨!" if ad_st == "opened" else "없음")
 			var gc_s := str(state.get("gameCondition", ""))
-			var gc_ko_map := {"Eclipse": "개기 일식", "SolarFlare": "태양 흑점 폭발 EMP", "ToxicFallout": "독성 낙진", "ColdSnap": "기습 한파 (-28°C)", "HeatWave": "극심 폭염 (+20°C)", "VolcanicWinter": "화산 겨울 (-11°C)"}
+			var gc_ko_map := {"Eclipse": "개기 일식", "SolarFlare": "태양 흑점 폭발 EMP", "ToxicFallout": "독성 낙진", "ColdSnap": "기습 한파 (-28°C)", "HeatWave": "극심 폭염 (+20°C)", "VolcanicWinter": "화산 겨울 (-11°C)", "Aurora": "밤하늘 극광 (+14 기분)", "PsychicDroneHigh": "고강도 정신 드론 (-22)"}
 			var gc_ko := str(gc_ko_map.get(gc_s, "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
-			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\nEMP탄 %d · 소이탄 %d · 신경훈련기 %d · 파워빔 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("empShellCount", 0)), int(state.get("incendiaryShellCount", 0)), int(state.get("neurotrainerCount", 0)), int(state.get("orbitalBeamCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n반물질탄 %d · EMP탄 %d · 소이탄 %d · 은박투구 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("antigrainCount", 0)), int(state.get("empShellCount", 0)), int(state.get("incendiaryShellCount", 0)), int(state.get("foilHelmetCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		var r14_tac := _row(panel_body, 5)
+		_button(r14_tac, "장검·연막돌격대", _command.bind("meleeSmokepop", {}))
+		_button(r14_tac, "연막탄 전개!", _command.bind("popSmoke", {"x": 22.0, "y": 13.5}))
+		_button(r14_tac, "IED 지뢰밭 4종", _command.bind("iedMinefield", {"x": 23, "y": 12}))
+		var r14_war := _row(panel_body, 5)
+		_button(r14_war, "반물질탄 발사! ☢", _command.bind("fireMortar", {"x": 27, "y": 13, "shellType": "Shell_AntigrainWarhead"}))
+		_button(r14_war, "전투곰·워그 조련", _command.bind("warBeasts", {}))
+		_button(r14_war, "은박 투구 착용", _command.bind("foilHelmets", {}))
 		var r13_drp := _row(panel_body, 5)
 		_button(r13_drp, "스웜 로켓포탑 2기", _command.bind("rocketswarmBattery", {}))
 		_button(r13_drp, "중앙 강하 급습!", _command.bind("centerDropRaid", {"x": 23, "y": 13}))
@@ -1143,6 +1161,8 @@ func _systems() -> void:
 		_button(r8_spc, "폭염", _command.bind("spaceCondition", {"condition": "HeatWave"}))
 		_button(r8_spc, "한파", _command.bind("spaceCondition", {"condition": "ColdSnap"}))
 		_button(r8_spc, "화산겨울", _command.bind("spaceCondition", {"condition": "VolcanicWinter"}))
+		_button(r8_spc, "극광", _command.bind("spaceCondition", {"condition": "Aurora"}))
+		_button(r8_spc, "정신드론", _command.bind("spaceCondition", {"condition": "PsychicDroneHigh"}))
 		_button(r8_spc, "정상", _command.bind("spaceCondition", {"condition": ""}))
 		_button(panel_body, "희귀 영물 트럼보 출현! ★", _command.bind("thrumbo", {}))
 		var r5_row := _row(panel_body)
@@ -1400,7 +1420,8 @@ func _trade() -> void:
 			return "%s\n보유 화학연료: %d (발사당 50 소모)" % [orb_str, int(state.get("chemfuelCount", 0))], GREEN, 13)
 		var orb_row := _row(panel_body)
 		_button(orb_row, "궤도 무역선 호출", _command.bind("hailOrbital", {}))
-		_button(orb_row, "수송 포드 발사!", _command.bind("launchPod", {"destNodeId": "outlander", "destName": "외지인 시민 정착지"}))
+		_button(orb_row, "머팔로 유랑상단 방문!", _command.bind("muffaloCaravan", {}))
+		_button(panel_body, "수송 포드 발사! (외지인 시민 정착지)", _command.bind("launchPod", {"destNodeId": "outlander", "destName": "외지인 시민 정착지"}))
 		_line()
 		_text(panel_body, "월드 상단 파견 (Caravan)", 17, ACCENT)
 		_button(panel_body, "외지인 정착지로 상단 파견", _command.bind("caravan", {"destName": "외지인 시민 정착지", "distance": 2.5}))
@@ -1725,6 +1746,30 @@ func _menu_action(id: int) -> void:
 			if engine_mode == "rworld":
 				_command("spaceCondition", {"condition": "VolcanicWinter"})
 				_command("alphabeavers", {"count": 5})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		57:
+			if engine_mode == "rworld":
+				_command("meleeSmokepop", {})
+				_command("popSmoke", {"x": 22.0, "y": 13.5})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		58:
+			if engine_mode == "rworld":
+				_command("iedMinefield", {"x": 23, "y": 12})
+				_command("fireMortar", {"x": 27, "y": 13, "shellType": "Shell_AntigrainWarhead"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		59:
+			if engine_mode == "rworld":
+				_command("warBeasts", {})
+				_command("muffaloCaravan", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		60:
+			if engine_mode == "rworld":
+				_command("foilHelmets", {})
+				_command("spaceCondition", {"condition": "Aurora"})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

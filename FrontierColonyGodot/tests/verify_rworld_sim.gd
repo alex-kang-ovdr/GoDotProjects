@@ -467,6 +467,9 @@ func _run() -> void:
 	_check(bool(ps_res.get("ok", false)) and had_siege_mortar and enemy_shell_fired and bool(cb_res.get("ok", false)) and not sim.map.buildings.has(siege_ci), "해적 박격포 공성진(Siege) 포격 개시 및 아군 박격포 대포병 사격 완파 확인")
 	sim.raiders.clear()
 	sim.projectiles.clear()
+	for b_sw in sim.map.buildings.values():
+		if str(b_sw.get("defName", "")) == "Turret_RocketswarmLauncher":
+			b_sw["loaded"] = false
 	sim.drop_pods.clear()
 	sim.map.fire_grid.clear()
 
@@ -563,6 +566,9 @@ func _run() -> void:
 	_check(bool(rsb_res.get("ok", false)) and bool(cdr_res.get("ok", false)) and pods_before >= 4 and sim.raiders.size() >= 4 and turret_fired, "중앙 강하 급습(Center Drop Raid 4포드) 투입 및 스웜 로켓 포탑 자동 일제 포화 확인")
 	sim.raiders.clear()
 	sim.projectiles.clear()
+	for b_sw in sim.map.buildings.values():
+		if str(b_sw.get("defName", "")) == "Turret_RocketswarmLauncher":
+			b_sw["loaded"] = false
 
 	sim.supply_tactical_shells()
 	sim.spawn_mech_cluster(Vector2i(26, 12))
@@ -616,6 +622,68 @@ func _run() -> void:
 			sim.animals.remove_at(i_bv)
 	sim.effects.clear()
 	_check(bool(vw_res.get("ok", false)) and is_equal_approx(temp_norm - temp_vw, 11.0) and bool(ab_res.get("ok", false)) and trees_a < trees_b, "화산 겨울(-11°C 냉각 %.1f->%.1f°C) 및 알파 비버 참나무 벌채(%d->%d그루) 확인" % [temp_norm, temp_vw, trees_b, trees_a])
+
+	# 12o. Phase 14 checks: Smokepop Belt Smoke LOS Block + Plasteel Longsword/Uranium Mace Melee, IED Minefield & Antigrain Warhead Annihilation, Trained War Grizzly/Warg + Muffalo Trader Caravan, Aurora (+14 Mood) & Psychic Drone High vs Psychic Foil Helmet (-90% Shielding)
+	var ms_sq := sim.equip_melee_smokepop_squad()
+	var sm_pop := sim.pop_smoke_cloud(Vector2(22.5, 13.5), 3.6, 400)
+	var blocked_los := sim.is_line_obscured_by_smoke(Vector2(19.5, 13.5), Vector2(26.5, 13.5))
+	var melee_raiders := sim.spawn_raid(90.0)
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 22.2
+	sim.colonists[0]["y"] = 13.5
+	sim.colonists[0]["combat_cooldown"] = 0
+	melee_raiders[0]["x"] = 23.4
+	melee_raiders[0]["y"] = 13.5
+	var hp_before_slash := float(sim.health.evaluate_capacities(melee_raiders[0]).get("_pain", 0.0))
+	sim.step_ticks(3)
+	var hp_after_slash := float(sim.health.evaluate_capacities(melee_raiders[0]).get("_pain", 0.0))
+	_check(bool(ms_sq.get("ok", false)) and bool(sm_pop.get("ok", false)) and blocked_los and (hp_after_slash > hp_before_slash or bool(melee_raiders[0].get("downed", false)) or bool(melee_raiders[0].get("dead", false))), "연막 벨트(Smokepop) 포탑 시야 차단 및 플라스틸 장검 근접 참격 확인")
+	sim.raiders.clear()
+	sim.smoke_clouds.clear()
+
+	var ied_res := sim.deploy_ied_minefield(Vector2i(23, 12))
+	var ag_mechs := sim.spawn_mechanoid_raid(260.0)
+	for rm_a in ag_mechs:
+		rm_a["x"] = 25.2
+		rm_a["y"] = 12.5
+	sim.step_ticks(4) # Mechanoids step onto TrapIED_AntigrainWarhead at (25, 12) -> Antigrain Warhead vaporizes them!
+	var vaporized_cnt := 0
+	for rm_a2 in ag_mechs:
+		if bool(rm_a2.get("dead", false)) or bool(rm_a2.get("downed", false)):
+			vaporized_cnt += 1
+	_check(bool(ied_res.get("ok", false)) and vaporized_cnt >= 2 and sim.map.blueprints.has(sim.map.idx(Vector2i(25, 12))), "급조 지뢰밭(TrapIED 4종) 기폭 및 반물질 탄두(Antigrain) 메카노이드 증발(%d기) 확인" % vaporized_cnt)
+	sim.raiders.clear()
+
+	var wb_res := sim.tame_and_train_war_beasts()
+	var test_foes := sim.spawn_raid(80.0)
+	test_foes[0]["x"] = 18.6
+	test_foes[0]["y"] = 15.8
+	sim.step_ticks(6)
+	var beast_mauled: bool = not (test_foes[0].get("hediffs", []) as Array).is_empty()
+	sim.raiders.clear()
+	var muf_cv := sim.spawn_muffalo_trader_caravan()
+	_check(bool(wb_res.get("ok", false)) and beast_mauled and bool(muf_cv.get("ok", false)) and int(sim.story.active_trader.get("pack_muffalo_count", 0)) == 2, "전투 회색불곰·전투 워그 호위 물어뜯기 및 머팔로 유랑 상단(2두+호위병) 방문 확인")
+
+	var drone_res := sim.set_space_condition("PsychicDroneHigh")
+	var had_severe_drone := false
+	for th_d in sim.colonists[0].get("thoughts", []):
+		if str(th_d.get("defName", "")) == "PsychicDroneHigh" and is_equal_approx(float(th_d.get("moodOffset", 0.0)), -22.0):
+			had_severe_drone = true
+			break
+	var foil_res := sim.equip_psychic_foil_helmets()
+	var shielded_drone := false
+	for th_s in sim.colonists[0].get("thoughts", []):
+		if str(th_s.get("defName", "")) == "PsychicDroneShielded" and is_equal_approx(float(th_s.get("moodOffset", 0.0)), -2.0):
+			shielded_drone = true
+			break
+	var aur_res := sim.set_space_condition("Aurora")
+	var has_aurora_thought := false
+	for th_a in sim.colonists[0].get("thoughts", []):
+		if str(th_a.get("defName", "")) == "ObservedAurora" and is_equal_approx(float(th_a.get("moodOffset", 0.0)), 14.0):
+			has_aurora_thought = true
+			break
+	sim.set_space_condition("")
+	_check(bool(drone_res.get("ok", false)) and had_severe_drone and bool(foil_res.get("ok", false)) and shielded_drone and bool(aur_res.get("ok", false)) and has_aurora_thought, "고강도 정신 드론(-22) -> 은박 투구 90%% 차폐(-2) 및 밤하늘 극광(Aurora +14) 확인")
 
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())

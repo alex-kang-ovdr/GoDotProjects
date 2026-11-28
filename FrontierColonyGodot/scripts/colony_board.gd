@@ -106,6 +106,10 @@ const BUILDING_TEX_MAP := {
 	"ShieldGeneratorBullets": "things/building/mech/shieldgeneratorbullet.png",
 	"Turret_AutoMiniTurret": "things/building/mech/turretmechmini_base.png",
 	"Gloomlight": "things/building/mech/gloomlight.png",
+	"TrapIED_HighExplosive": "things/building/security/iedhighexplosive.png",
+	"TrapIED_EMP": "things/building/security/iedemp.png",
+	"TrapIED_Incendiary": "things/building/security/iedincendiary.png",
+	"TrapIED_AntigrainWarhead": "things/building/security/iedantigrainwarhead.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -159,7 +163,13 @@ const ITEM_TEX_MAP := {
 	"Weapon_GrenadeEMP": "things/item/equipment/weaponranged/empgrenades.png",
 	"Shell_EMP": "things/item/resource/shell/shell_emp/shell_emp_b.png",
 	"Shell_Incendiary": "things/item/resource/shell/shell_incendiary/shell_incendiary_b.png",
+	"Shell_AntigrainWarhead": "things/item/resource/shell/shell_antigrainwarhead/shell_antigrain_a.png",
 	"MechSerumNeurotrainer": "things/item/special/mechserumneurotrainer.png",
+	"MeleeWeapon_LongSword": "things/item/equipment/weaponmelee/longsword.png",
+	"MeleeWeapon_Mace": "things/item/equipment/weaponmelee/mace.png",
+	"Gun_SmokeLauncher": "things/item/equipment/weaponranged/smokelauncher.png",
+	"Apparel_SmokepopBelt": "things/pawn/humanlike/apparel/smokepoppack/smokepoppack.png",
+	"Apparel_PsychicFoilHelmet": "things/pawn/humanlike/apparel/psychicfoilhelmet/psychicfoilhelmet.png",
 }
 const ANIMAL_SCALE := {
 	"Thrumbo": 1.78,
@@ -531,9 +541,18 @@ func _draw() -> void:
 		var visitor: Variant = _state.get("trade", {}).get("visitor")
 		if visitor is Dictionary and visitor.has("x") and visitor.has("y"):
 			actors.append({"data": visitor, "kind": "trader"})
-			var pm: Variant = visitor.get("packMuffalo")
-			if pm is Dictionary:
-				actors.append({"data": {"x": float(pm.get("x", 0.0)), "y": float(pm.get("y", 0.0)), "species": "Muffalo", "sprite": "muffalo/muffalopack", "facing": "west", "name": "짐꾼 머팔로", "tamed": true, "pack": true}, "kind": "animal"})
+			var pms: Variant = visitor.get("packMuffalos")
+			if pms is Array and not pms.is_empty():
+				for pm_idx in range(pms.size()):
+					var pm_d: Dictionary = pms[pm_idx]
+					actors.append({"data": {"x": float(pm_d.get("x", 0.0)), "y": float(pm_d.get("y", 0.0)), "species": "Muffalo", "sprite": "muffalo/muffalopack", "facing": "west", "name": "짐꾼 머팔로 #%d" % (pm_idx + 1) if pms.size() > 1 else "짐꾼 머팔로", "tamed": true, "pack": true}, "kind": "animal"})
+			else:
+				var pm: Variant = visitor.get("packMuffalo")
+				if pm is Dictionary:
+					actors.append({"data": {"x": float(pm.get("x", 0.0)), "y": float(pm.get("y", 0.0)), "species": "Muffalo", "sprite": "muffalo/muffalopack", "facing": "west", "name": "짐꾼 머팔로", "tamed": true, "pack": true}, "kind": "animal"})
+			for gd in visitor.get("guards", []):
+				if gd is Dictionary:
+					actors.append({"data": {"name": str(gd.get("name", "상단 호위병")), "x": float(gd.get("x", 13.5)), "y": float(gd.get("y", 18.5)), "facing": str(gd.get("facing", "east")), "drafted": true, "weaponDef": "Gun_AssaultRifle", "appearance": {"gender": "male", "body_type": "male", "head_type": "male_average_normal", "hair_style": "bravo", "skin_color": "#e8c2a2", "hair_color": "#2f221b", "apparel_type": "duster", "apparel_color": "#3d6b7c"}}, "kind": "caravan_guard"})
 	actors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["data"].get("y", 0.0)) < float(b["data"].get("y", 0.0)))
 
 	for entry in actors:
@@ -554,8 +573,10 @@ func _draw() -> void:
 		else:
 			_draw_pawn(actor, location, kind == "raider")
 
-	# Pass 5b: Arcing Mortar Shells & Skyfaller Drop Pods / Transport Pods in flight
+	# Pass 5b: Smoke Clouds, Arcing Mortar Shells & Skyfaller Drop Pods / Transport Pods in flight
 	if _is_rworld():
+		for smk in _state.get("smokeClouds", []):
+			_draw_rworld_smoke_cloud(smk)
 		for proj in _state.get("projectiles", []):
 			_draw_rworld_projectile(proj)
 		for dpod in _state.get("dropPods", []):
@@ -993,6 +1014,36 @@ func _draw_rworld_space_condition() -> void:
 		draw_rect(banner, Color(0.14, 0.14, 0.17, 0.93))
 		draw_rect(banner, Color("#b8b2a8"), false, 1.6)
 		draw_string(font, banner.position + Vector2(14.0, 22.0), "🌋 화산 겨울 진행 중 (%.0f°C · 일조량 48%%) · 화산재 일조 감소·수력/온실 가동" % float(_state.get("outsideTemperature", 14.0)), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#ece8e0"))
+	elif cond == "Aurora":
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.48, 0.42, 0.14))
+		# Shimmering multi-ribbon Aurora Borealis curtains across upper sky!
+		var aurora_cols: Array[Color] = [
+			Color(0.24, 0.98, 0.68, 0.24),
+			Color(0.28, 0.88, 1.0, 0.20),
+			Color(0.72, 0.42, 1.0, 0.18),
+		]
+		for band in range(aurora_cols.size()):
+			var acol: Color = aurora_cols[band]
+			for sx_i in range(0, int(size.x), 14):
+				var fx := float(sx_i)
+				var wave := sin(fx * 0.014 + _clock * (1.2 + float(band) * 0.35) + float(band) * 1.7) * 28.0 + cos(fx * 0.029 - _clock * 0.8) * 14.0
+				var y_top := 12.0 + float(band) * 26.0 + wave * 0.45
+				var curtain_h := 96.0 + sin(fx * 0.022 + _clock * 1.9 + float(band)) * 34.0
+				draw_line(Vector2(fx, maxf(0.0, y_top)), Vector2(fx + 4.0, y_top + curtain_h), acol, 12.0, true)
+		var banner := Rect2(Vector2(14.0, 12.0), Vector2(468.0, 34.0))
+		draw_rect(banner, Color(0.06, 0.22, 0.20, 0.93))
+		draw_rect(banner, Color("#62f7c4"), false, 1.6)
+		draw_string(font, banner.position + Vector2(14.0, 22.0), "🌌 밤하늘 극광(Aurora) 출현 · 찬란한 오로라 감상으로 기분 +14 상승!", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#dcfff2"))
+	elif cond == "PsychicDroneHigh":
+		var pulse_d := 0.10 + absf(sin(_clock * 3.4)) * 0.08
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.45, 0.10, 0.38, pulse_d))
+		for ri_d in range(3):
+			var rprog := fposmod(_clock * 0.38 + float(ri_d) / 3.0, 1.0)
+			draw_arc(size * 0.5, rprog * maxf(size.x, size.y) * 0.62, 0.0, TAU, 56, Color(0.92, 0.36, 0.82, (1.0 - rprog) * 0.26), 2.2, true)
+		var banner := Rect2(Vector2(14.0, 12.0), Vector2(492.0, 34.0))
+		draw_rect(banner, Color(0.26, 0.07, 0.24, 0.94))
+		draw_rect(banner, Color("#f272e4"), false, 1.6)
+		draw_string(font, banner.position + Vector2(14.0, 22.0), "🧠 고강도 정신 드론(-22 기분) · 정신 은박 투구(Psychic Foil Helmet)로 90%% 차폐!", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color("#ffdbfa"))
 
 
 func _draw_rworld_ancient_and_room_badges() -> void:
@@ -1959,6 +2010,22 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			_draw_building_hp(pos, building)
 			return
 
+	# 2l. Phase 14: Tactical IED Minefield (HE / EMP / Incendiary / Antigrain Warhead IEDs)
+	if def_name.begins_with("TrapIED_"):
+		var ied_tex := _sprite_for_def(def_name, stuff, rot)
+		var is_ag := (def_name == "TrapIED_AntigrainWarhead")
+		var ring_c := Color("#ffe875") if is_ag else (Color("#5ee8ff") if def_name == "TrapIED_EMP" else (Color("#ff8844") if def_name == "TrapIED_Incendiary" else Color("#ff6454")))
+		var ipulse := 0.88 + sin(_clock * 5.2 + pos.x) * 0.12
+		draw_circle(pos + Vector2(0.50, 0.60), 0.36, Color(0.06, 0.08, 0.07, 0.38), true, -1.0, true)
+		draw_arc(pos + Vector2(0.50, 0.52), (0.56 if is_ag else 0.42) * ipulse, 0.0, TAU, 24, Color(ring_c.r, ring_c.g, ring_c.b, 0.72), 0.04, true)
+		if ied_tex != null:
+			var isz := 1.06 if is_ag else 0.92
+			draw_texture_rect(ied_tex, Rect2(pos + Vector2(0.50 - isz * 0.5, 0.50 - isz * 0.5), Vector2(isz, isz)), false)
+		if is_ag:
+			_draw_name_pill(pos + Vector2(0.50, -0.46), "☢ 반물질 지뢰", Color(0.28, 0.20, 0.05, 0.92), Color("#fff29c"))
+		_draw_building_hp(pos, building)
+		return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -2077,6 +2144,8 @@ func _draw_rworld_animal(animal: Dictionary, pos: Vector2) -> void:
 	draw_circle(pos + Vector2(0.02, 0.20), 0.30 * sz, Color(0.08, 0.12, 0.08, 0.38), true, -1.0, true)
 	if bool(animal.get("manhunter", false)):
 		draw_arc(pos + Vector2(0.0, 0.08), 0.44 * sz, 0.0, TAU, 24, Color(0.95, 0.32, 0.26, 0.85), 0.045, true)
+	elif bool(animal.get("trainedGuard", false)):
+		draw_arc(pos + Vector2(0.0, 0.08), 0.44 * sz, 0.0, TAU, 24, Color(0.46, 0.96, 0.68, 0.80), 0.045, true)
 	if tex != null:
 		var r := Rect2(pos - Vector2(sz * 0.5, sz * 0.56), Vector2(sz, sz))
 		var ani_tint := Color.WHITE
@@ -2210,15 +2279,15 @@ func _draw_rworld_projectile(proj: Dictionary) -> void:
 		draw_circle(sky_p, 0.24, Color(1.0, 0.88, 0.55, 0.95), true, -1.0, true)
 		return
 	# Faint parabolic target arc + ground target reticle
-	var arc_col := Color(0.38, 0.90, 1.0, 0.50) if kind == "Shell_EMP" else (Color(1.0, 0.52, 0.24, 0.48) if kind == "Shell_Incendiary" else Color(0.95, 0.72, 0.35, 0.32))
+	var arc_col := Color(1.0, 0.92, 0.48, 0.65) if kind == "Shell_AntigrainWarhead" else (Color(0.38, 0.90, 1.0, 0.50) if kind == "Shell_EMP" else (Color(1.0, 0.52, 0.24, 0.48) if kind == "Shell_Incendiary" else Color(0.95, 0.72, 0.35, 0.32)))
 	draw_dashed_line(Vector2(sx, sy), Vector2(tx, ty), arc_col, 0.04, 0.25, true, true)
-	draw_arc(Vector2(tx, ty), 0.65 if kind == "Shell_EMP" else 0.55, 0.0, TAU, 24, arc_col.lightened(0.15), 0.05, true)
+	draw_arc(Vector2(tx, ty), 0.90 if kind == "Shell_AntigrainWarhead" else (0.65 if kind == "Shell_EMP" else 0.55), 0.0, TAU, 24, arc_col.lightened(0.15), 0.05, true)
 	# Ground shadow & elevated flying mortar shell
 	draw_circle(Vector2(x, y + 0.10), 0.22, Color(0.05, 0.06, 0.05, 0.35), true, -1.0, true)
 	var draw_pos := Vector2(x, y - z * 0.45)
 	var smoke_pos := draw_pos - (Vector2(tx, ty) - Vector2(sx, sy)).normalized() * 0.45
-	draw_circle(smoke_pos, 0.16, Color(0.55, 0.92, 1.0, 0.55) if kind == "Shell_EMP" else Color(0.85, 0.82, 0.76, 0.45), true, -1.0, true)
-	var sh_rel := "things/projectile/shellemp.png" if kind == "Shell_EMP" else ("things/projectile/shellincendiary.png" if kind == "Shell_Incendiary" else "things/projectile/shellhighexplosive.png")
+	draw_circle(smoke_pos, 0.18 if kind == "Shell_AntigrainWarhead" else 0.16, Color(1.0, 0.94, 0.58, 0.72) if kind == "Shell_AntigrainWarhead" else (Color(0.55, 0.92, 1.0, 0.55) if kind == "Shell_EMP" else Color(0.85, 0.82, 0.76, 0.45)), true, -1.0, true)
+	var sh_rel := "things/projectile/shellantigrainwarhead.png" if kind == "Shell_AntigrainWarhead" else ("things/projectile/shellemp.png" if kind == "Shell_EMP" else ("things/projectile/shellincendiary.png" if kind == "Shell_Incendiary" else "things/projectile/shellhighexplosive.png"))
 	var stex := _load_rw_tex(sh_rel)
 	if stex != null:
 		var ang := (Vector2(tx, ty) - Vector2(sx, sy)).angle() + PI * 0.5
@@ -2230,6 +2299,26 @@ func _draw_rworld_projectile(proj: Dictionary) -> void:
 		draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
 	else:
 		draw_circle(draw_pos, 0.16, Color("#ffaa44"))
+
+
+func _draw_rworld_smoke_cloud(smk: Dictionary) -> void:
+	var cx := float(smk.get("x", 0.0))
+	var cy := float(smk.get("y", 0.0))
+	var rad := float(smk.get("radius", 3.6))
+	var center := Vector2(cx, cy)
+	var stex := _load_rw_tex("things/mote/smoke.png")
+	draw_circle(center, rad * 0.92, Color(0.76, 0.80, 0.84, 0.32), true, -1.0, true)
+	draw_arc(center, rad, 0.0, TAU, 40, Color(0.86, 0.90, 0.94, 0.55), 0.05, true)
+	for pi in range(9):
+		var ang := float(pi) * TAU / 9.0 + _clock * 0.32
+		var dist_p := (0.28 + float(pi % 3) * 0.24) * rad
+		var ppos := center + Vector2(cos(ang), sin(ang)) * dist_p
+		var psz := rad * (0.72 + float(pi % 2) * 0.22)
+		if stex != null:
+			draw_texture_rect(stex, Rect2(ppos - Vector2(psz * 0.5, psz * 0.5), Vector2(psz, psz)), false, Color(0.86, 0.90, 0.93, 0.78))
+		else:
+			draw_circle(ppos, psz * 0.38, Color(0.82, 0.85, 0.88, 0.45), true, -1.0, true)
+	_draw_name_pill(center + Vector2(0.0, -rad * 0.75), "💨 연막 차폐 (포탑 조준 차단 · 명중 -70%)", Color(0.16, 0.20, 0.24, 0.90), Color("#e6eef5"))
 
 
 func _draw_rworld_drop_pod(dpod: Dictionary) -> void:
@@ -2262,6 +2351,7 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 		return
 	var hostile := (kind == "raider")
 	var is_trader := (kind == "trader")
+	var is_guard := (kind == "caravan_guard")
 	var is_prisoner := (kind == "prisoner")
 	var is_refugee := (kind == "refugee")
 	var selected := _selected.has(actor.get("id"))
@@ -2303,10 +2393,21 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	var fade := 0.55 if (dead or downed) else 1.0
 	var ap_list: Array = actor.get("apparelDefs", [])
 	var has_power_helmet: bool = (str(app.get("helmet_type", "")) == "powerarmorhelmet") or ("Apparel_PowerArmorHelmet" in ap_list)
+	var has_foil_helmet: bool = (str(app.get("helmet_type", "")) == "psychicfoilhelmet") or ("Apparel_PsychicFoilHelmet" in ap_list)
+	var has_smokepop: bool = ("Apparel_SmokepopBelt" in ap_list)
 	_draw_tex_flipped(body_tex, body_rect, flip_x, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
 	_draw_tex_flipped(app_tex, body_rect, flip_x, Color(app_col.r * fade, app_col.g * fade, app_col.b * fade, 1.0))
+	if has_smokepop:
+		var sp_tex := _load_rw_tex("things/pawn/humanlike/apparel/smokepoppack/smokepoppack_%s.png" % dir_suf)
+		if sp_tex != null:
+			_draw_tex_flipped(sp_tex, Rect2(pos + Vector2(-0.52, -0.50), Vector2(1.04, 1.04)), flip_x, Color(0.88 * fade, 0.92 * fade, 0.96 * fade, 1.0))
 	_draw_tex_flipped(head_tex, head_rect, flip_x, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
-	if has_power_helmet:
+	if has_foil_helmet:
+		var foil_tex := _load_rw_tex("things/pawn/humanlike/apparel/psychicfoilhelmet/psychicfoilhelmet_%s.png" % dir_suf)
+		if foil_tex != null:
+			_draw_tex_flipped(foil_tex, Rect2(pos + Vector2(-0.48, -0.78), Vector2(0.96, 0.96)), flip_x, Color(0.86 * fade, 0.94 * fade, 1.0 * fade, 1.0))
+			draw_arc(pos + Vector2(0.0, -0.34), 0.36, 0.0, TAU, 20, Color(0.68, 0.92, 1.0, 0.58), 0.032, true)
+	elif has_power_helmet:
 		var helm_tex := _load_rw_tex("things/pawn/humanlike/apparel/powerarmorhelmet/powerarmorhelmet_%s.png" % dir_suf)
 		if helm_tex != null:
 			_draw_tex_flipped(helm_tex, Rect2(pos + Vector2(-0.50, -0.78), Vector2(1.00, 1.00)), flip_x, Color(0.90 * fade, 0.95 * fade, 1.0 * fade, 1.0))
@@ -2389,10 +2490,10 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	if not dead and not is_trader and (health < max_health - 1.0 or hostile or is_refugee):
 		_bar(pos + Vector2(-0.28, -0.62), 0.56, health / maxf(1.0, max_health), Color("#e56d57") if (hostile or is_refugee) else Color("#90cf89"))
 
-	var label_name := "상단 상인" if is_trader else (("구조 대기 · %s" % str(actor.get("name", ""))) if is_refugee else (("%s (저항 %.1f)" % [str(actor.get("name", "")), float(actor.get("resistance", 0.0))]) if is_prisoner else str(actor.get("name", ""))))
+	var label_name := "상단 대표 상인" if is_trader else (str(actor.get("name", "상단 호위병")) if is_guard else (("구조 대기 · %s" % str(actor.get("name", ""))) if is_refugee else (("%s (저항 %.1f)" % [str(actor.get("name", "")), float(actor.get("resistance", 0.0))]) if is_prisoner else str(actor.get("name", "")))))
 	if not label_name.is_empty():
-		var pill_bg := Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.10, 0.24, 0.36, 0.90) if is_refugee else (Color(0.36, 0.21, 0.06, 0.86) if is_prisoner else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80))))
-		var pill_fg := Color("#ffb4a4") if hostile else (Color("#9ee8ff") if is_refugee else (Color("#ffd285") if is_prisoner else (Color("#9be6b2") if is_trader else Color("#f4ecd6"))))
+		var pill_bg := Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.08, 0.24, 0.30, 0.86) if is_guard else (Color(0.10, 0.24, 0.36, 0.90) if is_refugee else (Color(0.36, 0.21, 0.06, 0.86) if is_prisoner else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80)))))
+		var pill_fg := Color("#ffb4a4") if hostile else (Color("#9ee8ff") if (is_refugee or is_guard) else (Color("#ffd285") if is_prisoner else (Color("#9be6b2") if is_trader else Color("#f4ecd6"))))
 		_draw_name_pill(pos + Vector2(0.0, 0.52), label_name, pill_bg, pill_fg)
 
 
@@ -2771,6 +2872,35 @@ func _draw_effect(effect: Dictionary) -> void:
 				var ep2 := pos + Vector2(cos(ea + 0.18), sin(ea + 0.18)) * (cur_re * 0.92)
 				draw_line(ep1, ep2, Color(0.75, 0.98, 1.0, 0.88 * fade_e), 0.07, true)
 			_draw_world_text(pos + Vector2(0.0, -0.8 - progress * 0.45), str(effect.get("text", "⚡ EMP 전자기 폭발!")), Color("#b8f8ff"), 26)
+		"antigrain_blast":
+			var max_ra := float(effect.get("radius", 6.2))
+			var fade_a := clampf(1.0 - progress * 0.55, 0.18, 1.0)
+			var cur_ra := lerpf(1.4, max_ra, progress)
+			draw_circle(pos, cur_ra * 0.94, Color(0.86, 0.46, 1.0, 0.28 * fade_a), true, -1.0, true)
+			draw_circle(pos, cur_ra * 0.68, Color(1.0, 0.84, 0.36, 0.52 * fade_a), true, -1.0, true)
+			draw_circle(pos, cur_ra * 0.38, Color(1.0, 0.99, 0.94, 0.90 * fade_a), true, -1.0, true)
+			draw_arc(pos, cur_ra, 0.0, TAU, 56, Color(1.0, 0.94, 0.62, 0.96 * fade_a), 0.20, true)
+			draw_arc(pos, cur_ra * 0.72, 0.0, TAU, 48, Color(0.82, 0.62, 1.0, 0.88 * fade_a), 0.12, true)
+			# Rising antimatter mushroom stem & cap!
+			var cap_p := pos + Vector2(0.0, -1.8 - progress * 1.6)
+			draw_line(pos, cap_p, Color(1.0, 0.88, 0.48, 0.78 * fade_a), 0.85 * fade_a, true)
+			draw_circle(cap_p, 1.45 * fade_a, Color(1.0, 0.72, 0.28, 0.62 * fade_a), true, -1.0, true)
+			draw_circle(cap_p + Vector2(0.0, -0.18), 0.92 * fade_a, Color(1.0, 0.97, 0.86, 0.85 * fade_a), true, -1.0, true)
+			_draw_world_text(cap_p + Vector2(0.0, -1.1), str(effect.get("text", "☢ 반물질 탄두 대폭발!")), Color("#fffbe0"), 28)
+		"smoke_burst":
+			var max_rs := float(effect.get("radius", 3.6))
+			var fade_s := clampf(1.0 - progress * 0.65, 0.15, 1.0)
+			var cur_rs := lerpf(0.8, max_rs, progress)
+			draw_circle(pos, cur_rs * 0.85, Color(0.82, 0.86, 0.90, 0.34 * fade_s), true, -1.0, true)
+			draw_arc(pos, cur_rs, 0.0, TAU, 36, Color(0.92, 0.95, 0.98, 0.85 * fade_s), 0.11, true)
+			_draw_world_text(pos + Vector2(0.0, -0.7 - progress * 0.4), str(effect.get("text", "💨 연막탄 분사!")), Color("#eef4f8"), 24)
+		"melee_slash":
+			var fade_ms := clampf(1.0 - progress * 0.60, 0.20, 1.0)
+			var from_p := Vector2(float(effect.get("tx", pos.x - 0.8)), float(effect.get("ty", pos.y)))
+			var slash_ang := (pos - from_p).angle()
+			draw_arc(pos, 0.72 + progress * 0.28, slash_ang - 1.15, slash_ang + 1.15, 20, Color(color.r, color.g, color.b, 0.95 * fade_ms), 0.14, true)
+			draw_arc(pos, 0.66 + progress * 0.28, slash_ang - 0.85, slash_ang + 0.85, 16, Color(1.0, 1.0, 1.0, 0.95 * fade_ms), 0.065, true)
+			_draw_world_text(pos + Vector2(0.0, -0.65 - progress * 0.45), str(effect.get("text", "참격!")), color.lightened(0.25), 24)
 		_:
 			draw_arc(pos - Vector2.UP * 0.025, 0.14 + progress * 0.42, 0.0, TAU, 20, color, 0.045, true)
 			var message := str(effect.get("text", ""))
