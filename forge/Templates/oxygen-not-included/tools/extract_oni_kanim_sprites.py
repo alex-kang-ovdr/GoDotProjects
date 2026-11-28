@@ -206,6 +206,28 @@ EXTENDED_RECIPES_8 = {
     "rocket_hydrogen_engine": (["rocket_hydrogen_engine"], "rocket_hydrogen_engine", ["grounded", "launch", "on", "off"], 112),
 }
 
+# 10th KAnim shard (Pass 18 Biofuel/Arbor/Conveyor/Memory&Counter&Sensors/SunLamp/MeteorBlaster&Missile/Soda&Juicer)
+EXTENDED_RECIPES_9 = {
+    "ethanol_distiller": (["ethanoldistillery"], "ethanoldistillery", ["working_loop", "on", "off"], 96),
+    "wood_burner": (["generatorwood"], "generatorwood", ["working_loop", "on", "off"], 96),
+    "algae_distiller": (["algae_distillery"], "algae_distillery", ["working_loop", "on", "off"], 92),
+    "arbor_tree": (["tree"], "tree", ["idle_full", "grow", "idle"], 88),
+    "conveyor_rail": (["utilities_conveyor"], "utilities_conveyor", ["on", "off"], 64),
+    "solid_shutoff": (["conveyor_shutoff"], "conveyor_shutoff", ["on", "off"], 72),
+    "memory_toggle": (["logic_memory"], "logic_memory", ["on", "off"], 68),
+    "logic_counter": (["logic_counter"], "logic_counter", ["on", "off"], 68),
+    "hydro_sensor": (["switchliquidpressure"], "switchliquidpressure", ["on", "off"], 68),
+    "critter_sensor": (["critter_sensor"], "critter_sensor", ["on", "off"], 68),
+    "motion_sensor": (["presence_sensor"], "presence_sensor", ["on", "off"], 68),
+    "light_sensor": (["logiclightsensor"], "logiclightsensor", ["on", "off"], 68),
+    "sun_lamp": (["sun_lamp"], "sun_lamp", ["working_loop", "on", "off"], 96),
+    "meteor_blaster": (["missile_launcher"], "missile_launcher", ["working_loop", "on", "off"], 104),
+    "missile_fabricator": (["missile_fabricator"], "missile_fabricator", ["working_loop", "on", "off"], 96),
+    "missile": (["missile"], "missile", ["fly", "idle", "on"], 64),
+    "soda_fountain": (["sodamaker"], "sodamaker", ["working_loop", "on", "off"], 88),
+    "juicer": (["juicer"], "juicer", ["working_loop", "on", "off"], 88),
+}
+
 # Duplicant KAnim recipes (combine body_comp_default + body_swap + head_swap + hair_swap + atmosuit + jetsuit)
 DUPE_BUILD_SET = ["body_comp_default", "body_swap", "head_swap", "hair_swap", "atmosuit_basic_blue", "jetsuit_black_default"]
 
@@ -510,7 +532,7 @@ def composite_kanim_frame(
 
 def pil_to_b64(im: Image.Image) -> str:
     buf = io.BytesIO()
-    im.save(buf, format="PNG", optimize=True)
+    im.save(buf, format="WEBP", lossless=True, method=4)
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
@@ -544,6 +566,7 @@ def main() -> int:
     all_recipes.update(EXTENDED_RECIPES_6)
     all_recipes.update(EXTENDED_RECIPES_7)
     all_recipes.update(EXTENDED_RECIPES_8)
+    all_recipes.update(EXTENDED_RECIPES_9)
     for _k, (blist, aname, _clips, _sz) in all_recipes.items():
         for b in blist:
             need_builds.add(b)
@@ -624,6 +647,7 @@ def main() -> int:
     out_buildings_ext6 = {}
     out_buildings_ext7 = {}
     out_buildings_ext8 = {}
+    out_buildings_ext9 = {}
     preview_list = []
 
     for key, (blist, aname, pref_clips, out_sz) in all_recipes.items():
@@ -698,7 +722,8 @@ def main() -> int:
                 out_buildings_ext5 if key in EXTENDED_RECIPES_5 else
                 out_buildings_ext6 if key in EXTENDED_RECIPES_6 else
                 out_buildings_ext7 if key in EXTENDED_RECIPES_7 else
-                out_buildings_ext8
+                out_buildings_ext8 if key in EXTENDED_RECIPES_8 else
+                out_buildings_ext9
             )
             target_dict[key] = {
                 "size": out_sz,
@@ -925,6 +950,14 @@ def main() -> int:
     with open(ext8_path, "w", encoding="utf-8") as f:
         json.dump(ext8_doc, f, ensure_ascii=False, separators=(",", ":"))
 
+    ext9_doc = {
+        "extracted_at_utc": datetime.now(timezone.utc).isoformat(),
+        "building_sprites": out_buildings_ext9,
+    }
+    ext9_path = os.path.join(args.out, "kanim_sprites_ext9_extracted.txt")
+    with open(ext9_path, "w", encoding="utf-8") as f:
+        json.dump(ext9_doc, f, ensure_ascii=False, separators=(",", ":"))
+
     # Build visual preview sheet
     if preview_list and args.preview:
         cols = 10
@@ -948,8 +981,9 @@ def main() -> int:
         "buildings_composited_ext6": len(out_buildings_ext6),
         "buildings_composited_ext7": len(out_buildings_ext7),
         "buildings_composited_ext8": len(out_buildings_ext8),
-        "ext8_keys": list(out_buildings_ext8.keys()),
-        "ext8_file_bytes": os.path.getsize(ext8_path),
+        "buildings_composited_ext9": len(out_buildings_ext9),
+        "ext9_keys": list(out_buildings_ext9.keys()),
+        "ext9_file_bytes": os.path.getsize(ext9_path),
         "atmosuit_composited": bool(ext5_doc["atmosuit_duplicant"]),
         "jetsuit_composited": bool(ext6_doc["jetsuit_duplicant"]),
         "duplicants_composited": len(out_dupes),

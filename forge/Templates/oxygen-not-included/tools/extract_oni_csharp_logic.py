@@ -157,6 +157,22 @@ BUILDING_CONFIG_MAP = {
     "time_sensor": "LogicTimerSensorConfig",
     "germ_sensor": "LiquidConduitDiseaseSensorConfig",
     "rocket_hydrogen_engine": "HydrogenEngineConfig",
+    "ethanol_distiller": "EthanolDistilleryConfig",
+    "wood_burner": "WoodGasGeneratorConfig",
+    "algae_distiller": "AlgaeDistilleryConfig",
+    "conveyor_rail": "SolidConduitConfig",
+    "solid_shutoff": "SolidLogicValveConfig",
+    "memory_toggle": "LogicMemoryConfig",
+    "logic_counter": "LogicCounterConfig",
+    "hydro_sensor": "LogicPressureSensorLiquidConfig",
+    "critter_sensor": "LogicCritterCountSensorConfig",
+    "motion_sensor": "LogicDuplicantSensorConfig",
+    "light_sensor": "LogicLightSensorConfig",
+    "sun_lamp": "SunLampConfig",
+    "meteor_blaster": "MissileLauncherConfig",
+    "missile_fabricator": "MissileFabricatorConfig",
+    "soda_fountain": "SodaFountainConfig",
+    "juicer": "JuicerConfig",
 }
 
 CRITTER_TUNING_MAP = {
@@ -181,6 +197,7 @@ CROP_CONFIG_MAP = {
     "pincha_pepper": "SpiceVineConfig",
     "oxy_fern": "OxyfernConfig",
     "thimble_reed": "BasicFabricMaterialPlantConfig",
+    "arbor_tree": "ForestTreeConfig",
 }
 
 
@@ -449,17 +466,17 @@ def main():
                    "door", "mech_door", "bunker_door",
                    "ladder", "fire_pole", "wire", "logic_wire", "liquid_pipe", "gas_pipe", "liquid_pump", "liquid_vent",
                    "liquid_reservoir", "gas_reservoir", "liquid_shutoff", "gas_shutoff", "hydroponic_tile", "farm_tile", "travel_tube", "aetn",
-                   "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor",
-                   "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter",
+                   "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor",
+                   "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "conveyor_rail", "solid_shutoff",
                    "rocket_steam_engine", "rocket_petroleum_engine", "rocket_hydrogen_engine", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"):
             floodable = False
         if bid in ("tile", "insulated_tile", "metal_tile", "glass_tile", "bunker_tile", "airflow_tile", "mesh_tile", "carpet_tile", "plastic_tile",
                    "door", "mech_door", "bunker_door",
-                   "ladder", "fire_pole", "wire", "logic_wire", "liquid_pipe", "gas_pipe", "cot", "mess_table", "storage",
+                   "ladder", "fire_pole", "wire", "logic_wire", "liquid_pipe", "gas_pipe", "conveyor_rail", "cot", "mess_table", "storage",
                    "ration_box", "flower_pot", "decor_painting", "sculpture", "outhouse", "flush_toilet", "wash_basin",
                    "wash_sink", "shower", "water_cooler", "farm_tile", "hydroponic_tile", "planter_box", "wheezewort",
                    "medical_cot", "beach_chair", "travel_tube", "aetn", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor",
-                   "logic_buffer", "logic_filter", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "kiln"):
+                   "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "kiln"):
             oh_c = 9999.0
 
         spec = {
@@ -828,6 +845,13 @@ def main():
             "irrig_el": "DirtyWater", "irrig_kg_s": 0.2667, "need_light": False, "need_dark": False, "need_gas": "",
             "yield_el": "ReedFiber", "yield_units": 1.0,
         },
+        "arbor_tree": {
+            "cs_class": "ForestTreeConfig", "name_ko": "아버 나무",
+            "min_c": 15.0, "max_c": 40.0, "lethal_low_c": -15.0, "lethal_high_c": 125.0,
+            "growth_s": 2100.0, "kcal": 0.0, "fert_el": "Dirt", "fert_kg_s": 0.01667,
+            "irrig_el": "DirtyWater", "irrig_kg_s": 0.11667, "need_light": False, "need_dark": False, "need_gas": "",
+            "yield_el": "WoodLog", "yield_units": 300.0,
+        },
     }
 
     # 14) Extract TUNING.ROCKETRY & OxidizerTankConfig propulsion physics
@@ -985,6 +1009,8 @@ def main():
             "beach_chair": {"morale_lit": 8, "morale_unlit": 5, "duration_s": 600.0, "warm_touch": False},
             "espresso_machine": {"morale": 4, "duration_s": 600.0, "warm_touch": False, "speed_bonus": 0.20, "water_kg": 1.0},
             "wind_tunnel": {"morale": 5, "duration_s": 600.0, "warm_touch": False},
+            "soda_fountain": {"morale": 4, "duration_s": 600.0, "warm_touch": False, "science_bonus": 1, "water_kg": 1.0, "co2_kg": 0.1},
+            "juicer": {"morale": 4, "duration_s": 600.0, "warm_touch": False, "stamina_bonus": 25.0, "water_kg": 1.0},
             "massage_table_stress_per_cycle": float(rel_raw.get("MASSAGE_TABLE", -30.0)),
         },
         "telescope": {
@@ -1188,6 +1214,46 @@ def main():
                 "carpet_decor": 20.0,
                 "carpet_stress_relief_per_s": 0.12,
             },
+            "ethanol_distiller": {
+                "power_w": float(buildings_cs.get("ethanol_distiller", {}).get("energy_w", 240.0)),
+                "wood_kg_s": 1.0,
+                "ethanol_out_kg_s": 0.50,
+                "pdirt_out_kg_s": 0.33333,
+                "co2_out_kg_s": 0.16667,
+                "out_temp_c": 73.35,
+            },
+            "wood_burner": {
+                "gen_w": float(buildings_cs.get("wood_burner", {}).get("gen_w", 300.0)),
+                "wood_kg_s": 1.2,
+                "co2_out_kg_s": 0.17,
+            },
+            "algae_distiller": {
+                "power_w": float(buildings_cs.get("algae_distiller", {}).get("energy_w", 120.0)),
+                "slime_kg_s": 0.60,
+                "algae_out_kg_s": 0.20,
+                "dirty_water_out_kg_s": 0.40,
+                "out_temp_c": 30.0,
+            },
+            "sun_lamp": {
+                "power_w": float(buildings_cs.get("sun_lamp", {}).get("energy_w", 960.0)),
+                "lux": 40000.0,
+                "radius_cells": 5,
+            },
+            "meteor_blaster": {
+                "power_w": float(buildings_cs.get("meteor_blaster", {}).get("energy_w", 120.0)),
+                "ammo_per_shot": 1.0,
+                "demolior_hp": 3,
+            },
+            "missile_fabricator": {
+                "power_w": float(buildings_cs.get("missile_fabricator", {}).get("energy_w", 240.0)),
+                "iron_kg_s": 0.25,
+                "petroleum_kg_s": 0.50,
+                "missile_out_s": 0.20,
+            },
+            "thermal_cracking": {
+                "crude_to_petroleum_c": 403.0,
+                "petroleum_to_sourgas_c": 540.0,
+            },
             "critter_metabolisms": {
                 "critter_slickster": {"in_el": "CarbonDioxide", "out_el": "CrudeOil", "ratio": 0.5, "min_c": 35.0},
                 "critter_drecko": {"scale_gas": "Hydrogen", "shear_el": "ReedFiber", "shear_kg": 2.0},
@@ -1284,7 +1350,7 @@ def main():
             "csharp_rooms": len(room_type_ids),
             "csharp_recipes": sum(len(v) for v in recipes_cs["stations"].values()),
             "csharp_skills": len(cs_skill_ids),
-            "godot_ported_shaders": 14,
+            "godot_ported_shaders": 16,
         })
         with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
             json.dump(mf, f, ensure_ascii=False, indent=2)

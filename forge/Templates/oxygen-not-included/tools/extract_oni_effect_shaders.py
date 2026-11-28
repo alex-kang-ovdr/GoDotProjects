@@ -54,6 +54,10 @@ EFFECT_TEXTURE_SPECS = [
     ("sharedassets0.assets", "tiles_mesh", "autotile_mesh", 192, 192, "png"),
     ("sharedassets0.assets", "tiles_carpet", "autotile_carpet", 192, 192, "webp"),
     ("sharedassets0.assets", "tiles_plastic", "autotile_plastic", 192, 192, "webp"),
+    ("sharedassets0.assets", "Demolior_final_whole", "demolior_body", 128, 128, "webp"),
+    ("sharedassets0.assets", "Demolior_light_rays", "demolior_rays", 128, 128, "webp"),
+    ("sharedassets0.assets", "missile_sparkle_fx", "missile_sparkle", 64, 32, "png"),
+    ("sharedassets0.assets", "walls_insulation", "wall_insulation", 128, 128, "webp"),
 ]
 
 TARGET_MATERIALS = {
@@ -115,6 +119,17 @@ TARGET_SHADERS = [
     ("sharedassets0.assets", 2802, "Klei/Prioritizable", "oni_renderer.gd priority badge"),
     ("sharedassets0.assets", 2804, "Klei/PostFX/SimDebugViewCompositor", "oni_conduit_flow.gdshader"),
     ("sharedassets0.assets", 2782, "Klei/PostFX/Range", "oni_conduit_flow.gdshader + oni_area_visualizer.gdshader"),
+    ("sharedassets0.assets", 2775, "Klei/DLC4/LargeImpactorCometShader", "oni_impactor_fx.gdshader"),
+    ("sharedassets0.assets", 2759, "Klei/DLC4/DemoliorBackground", "oni_impactor_fx.gdshader"),
+    ("sharedassets0.assets", 2761, "Klei/PostFX/LargeImpactorVisualizerShader", "oni_impactor_fx.gdshader"),
+    ("sharedassets0.assets", 2809, "Klei/LargeImpactorFragments", "oni_impactor_fx.gdshader"),
+    ("sharedassets0.assets", 2813, "Klei/BatchedAnimationHuman", "oni_vitality_aura.gdshader"),
+    ("sharedassets0.assets", 2815, "Klei/LerpEffect", "oni_vitality_aura.gdshader"),
+    ("sharedassets0.assets", 2783, "Klei/PostFX/HueSaturation", "oni_vitality_aura.gdshader + oni_atmosphere_fx.gdshader"),
+    ("sharedassets0.assets", 2795, "Klei/TiledWall", "oni_backwall_array.gdshader"),
+    ("sharedassets0.assets", 2817, "Klei/PostFX/ClusterCoverPostFX", "oni_space_sky.gdshader"),
+    ("sharedassets0.assets", 2793, "Klei/Lightbuffer", "oni_light_compositor.gdshader"),
+    ("sharedassets2.assets", 84, "Hidden/BlurEffectConeTap", "oni_bloom_lights.gdshader"),
     ("sharedassets2.assets", 85, "Hidden/ColorCorrection3DLut", "oni_atmosphere_fx.gdshader"),
 ]
 

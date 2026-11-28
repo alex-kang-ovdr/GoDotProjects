@@ -35,6 +35,7 @@ var food_morale := 0
 var food_buff_timer := 0.0
 var warm_touch_timer := 0.0
 var espresso_timer := 0.0
+var soda_sci_timer := 0.0
 var carpet_timer := 0.0
 var sun_exposure := 0.0
 var stress_trait := "UglyCrier" # UglyCrier, BingeEater, Destructive
@@ -198,6 +199,8 @@ func step(world: OniWorld, dt: float) -> void:
 		warm_touch_timer = maxf(0.0, warm_touch_timer - dt)
 	if espresso_timer > 0.0:
 		espresso_timer = maxf(0.0, espresso_timer - dt)
+	if soda_sci_timer > 0.0:
+		soda_sci_timer = maxf(0.0, soda_sci_timer - dt)
 	if carpet_timer > 0.0:
 		carpet_timer = maxf(0.0, carpet_timer - dt)
 	if world.in_bounds(cell.x, cell.y + 1) and world.building[world.idx(cell.x, cell.y + 1)] == "carpet_tile":
@@ -707,6 +710,10 @@ func _step_relax(world: OniWorld, dt: float) -> void:
 					warm_touch_timer = float(rspec.get("warm_touch_s", 1800.0))
 				if b == "espresso_machine":
 					espresso_timer = float(rspec.get("duration_s", 600.0))
+				elif b == "soda_fountain":
+					soda_sci_timer = float(rspec.get("duration_s", 600.0))
+				elif b == "juicer":
+					stamina = minf(100.0, stamina + float(rspec.get("stamina_bonus", 25.0)))
 		if world.get_schedule_phase() != "DOWNTIME" or stress <= 2.0:
 			_clear_job()
 
@@ -792,7 +799,7 @@ func _assign_next_job(world: OniWorld) -> void:
 				var i := world.idx(x, y)
 				var b := world.building[i]
 				var match_med := ((not disease.is_empty() or rad_dose >= 60.0 or hp < 75.0) and b in ["medical_cot", "apothecary", "wash_sink"])
-				var match_rel := (stress >= 30.0 and b in ["massage_table", "jukebot", "arcade_cabinet", "water_cooler", "sauna", "hottub", "beach_chair", "espresso_machine", "wind_tunnel"])
+				var match_rel := (stress >= 30.0 and b in ["massage_table", "jukebot", "arcade_cabinet", "water_cooler", "sauna", "hottub", "beach_chair", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer"])
 				if match_med or match_rel:
 					var c := Vector2i(x, y)
 					if dists.has(c):
@@ -828,7 +835,7 @@ func _assign_next_job(world: OniWorld) -> void:
 		for y in range(OniWorld.HEIGHT):
 			for x in range(OniWorld.WIDTH):
 				var i := world.idx(x, y)
-				if world.building[i] in ["jukebot", "arcade_cabinet", "beach_chair", "sauna", "hottub", "water_cooler", "espresso_machine", "wind_tunnel"]:
+				if world.building[i] in ["jukebot", "arcade_cabinet", "beach_chair", "sauna", "hottub", "water_cooler", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer"]:
 					var c := Vector2i(x, y)
 					if dists.has(c):
 						var sc := float(dists[c]) - 90.0

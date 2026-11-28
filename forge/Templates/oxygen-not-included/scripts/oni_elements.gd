@@ -229,6 +229,22 @@ const BUILDING_COLORS := {
 	"time_sensor": Color(0.46, 0.86, 0.96, 1.0),
 	"germ_sensor": Color(0.46, 0.96, 0.38, 1.0),
 	"rocket_hydrogen_engine": Color(0.38, 0.92, 1.0, 1.0),
+	"ethanol_distiller": Color(0.42, 0.88, 0.62, 1.0),
+	"wood_burner": Color(0.68, 0.46, 0.26, 1.0),
+	"algae_distiller": Color(0.36, 0.86, 0.50, 1.0),
+	"conveyor_rail": Color(0.88, 0.68, 0.36, 1.0),
+	"solid_shutoff": Color(0.92, 0.74, 0.32, 1.0),
+	"memory_toggle": Color(0.56, 0.88, 0.98, 1.0),
+	"logic_counter": Color(0.96, 0.68, 0.38, 1.0),
+	"hydro_sensor": Color(0.28, 0.76, 0.98, 1.0),
+	"critter_sensor": Color(0.92, 0.62, 0.42, 1.0),
+	"motion_sensor": Color(0.42, 0.96, 0.74, 1.0),
+	"light_sensor": Color(1.0, 0.92, 0.46, 1.0),
+	"sun_lamp": Color(1.0, 0.90, 0.38, 1.0),
+	"meteor_blaster": Color(0.98, 0.42, 0.28, 1.0),
+	"missile_fabricator": Color(0.78, 0.54, 0.36, 1.0),
+	"soda_fountain": Color(0.42, 0.84, 0.98, 1.0),
+	"juicer": Color(0.96, 0.68, 0.28, 1.0),
 }
 
 static func ensure_loaded() -> void:
@@ -260,6 +276,24 @@ static func ensure_loaded() -> void:
 			"low_c": null,
 			"high_c": null,
 			"color_val": Color(0.06, 0.07, 0.10, 1.0),
+		}
+	if not elements.has("Ethanol"):
+		elements["Ethanol"] = {
+			"name_ko": "에탄올", "state": "liquid", "shc": 2.46, "tc": 0.171, "molar_mass": 46.07,
+			"default_mass": 789.0, "max_mass": 1000.0, "low_c": -114.05, "high_c": 78.35, "high_target": "CarbonDioxide",
+			"color_val": Color(0.42, 0.90, 0.62, 1.0),
+		}
+	if not elements.has("WoodLog"):
+		elements["WoodLog"] = {
+			"name_ko": "목재", "state": "solid", "shc": 1.70, "tc": 0.22, "molar_mass": 50.0,
+			"default_mass": 500.0, "max_mass": 1000.0, "low_c": null, "high_c": 350.0, "high_target": "Carbon",
+			"color_val": Color(0.64, 0.44, 0.24, 1.0),
+		}
+	if not elements.has("MissileAmmo"):
+		elements["MissileAmmo"] = {
+			"name_ko": "요격 미사일", "state": "solid", "shc": 0.49, "tc": 50.0, "molar_mass": 55.8,
+			"default_mass": 10.0, "max_mass": 100.0, "low_c": null, "high_c": null,
+			"color_val": Color(0.95, 0.44, 0.28, 1.0),
 		}
 
 	var raw_tt: Variant = _load_json("res://data/tech_tree_extracted.txt")
@@ -507,6 +541,102 @@ static func ensure_loaded() -> void:
 			"cost_element": "Steel", "cost_kg": 400.0, "build_time": 4.2, "needs_floor": true,
 			"color": BUILDING_COLORS["rocket_hydrogen_engine"],
 		},
+		"ethanol_distiller": {
+			"name_ko": "에탄올 증류기", "cat": "colony",
+			"desc": "목재 1kg/s → 에탄올 0.5kg/s + 오염토 + CO2 바이오연료 증류 (240W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
+			"color": BUILDING_COLORS["ethanol_distiller"],
+		},
+		"wood_burner": {
+			"name_ko": "목재 버너", "cat": "power",
+			"desc": "아버 나무 목재 1.2kg/s 연소 → 300W 전력 + CO2 배출",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["wood_burner"],
+		},
+		"algae_distiller": {
+			"name_ko": "조류 증류기", "cat": "colony",
+			"desc": "점액(SlimeMold) 0.6kg/s → 신선한 조류 0.2kg/s + 오염수 0.4kg/s 정제 (120W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["algae_distiller"],
+		},
+		"conveyor_rail": {
+			"name_ko": "컨베이어 레일", "cat": "auto", "layer": "solid_rail",
+			"desc": "고체 광물·목재·탄약 20kg 패킷을 1칸/틱 자동 운송하는 레일",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["conveyor_rail"],
+		},
+		"solid_shutoff": {
+			"name_ko": "고체 차단 밸브", "cat": "auto",
+			"desc": "자동화 신호(초록=통과/빨강=차단) 컨베이어 레일 제어 (10W)",
+			"cost_element": "Cuprite", "cost_kg": 50.0, "build_time": 1.4,
+			"color": BUILDING_COLORS["solid_shutoff"],
+		},
+		"memory_toggle": {
+			"name_ko": "메모리 토글(SR)", "cat": "auto",
+			"desc": "좌/상 Set=초록 시 ON 유지 · 하단 Reset=초록 시 OFF 초기화",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["memory_toggle"],
+		},
+		"logic_counter": {
+			"name_ko": "신호 카운터", "cat": "auto",
+			"desc": "입력 상승 에지 횟수 누적 → 목표 도달 시 초록 펄스 출력",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["logic_counter"],
+		},
+		"hydro_sensor": {
+			"name_ko": "수압 센서", "cat": "auto",
+			"desc": "액체 수조 질량(kg) 임계값 감지 자동화 신호 출력",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["hydro_sensor"],
+		},
+		"critter_sensor": {
+			"name_ko": "생물 수 센서", "cat": "auto",
+			"desc": "목장 내 생물·알 개체수 감지 자동화 신호 출력",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["critter_sensor"],
+		},
+		"motion_sensor": {
+			"name_ko": "동작 감지 센서", "cat": "auto",
+			"desc": "반경 4칸 내 복제체 접근 감지 → 조명·설비 절전 자동화",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["motion_sensor"],
+		},
+		"light_sensor": {
+			"name_ko": "조도 센서", "cat": "auto",
+			"desc": "타일 조도(Lux) 임계값 감지 → 태양광·블라인드 자동화",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.2,
+			"color": BUILDING_COLORS["light_sensor"],
+		},
+		"sun_lamp": {
+			"name_ko": "태양등", "cat": "med",
+			"desc": "실내 40,000 Lux 인공 태양광 — 지하 해변의자 사기 +8 및 광합성 (960W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
+			"color": BUILDING_COLORS["sun_lamp"],
+		},
+		"meteor_blaster": {
+			"name_ko": "유성 블래스터", "cat": "space",
+			"desc": "낙하 운석 및 데몰리오 거대 소행성 파편 능동 공중 요격 포탑 (120W)",
+			"cost_element": "Steel", "cost_kg": 200.0, "build_time": 3.4, "needs_floor": true,
+			"color": BUILDING_COLORS["meteor_blaster"],
+		},
+		"missile_fabricator": {
+			"name_ko": "탄약 제작기", "cat": "space",
+			"desc": "정제 철 + 석유 → 유성 블래스터 요격 미사일 제작 (240W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 3.0, "needs_floor": true,
+			"color": BUILDING_COLORS["missile_fabricator"],
+		},
+		"soda_fountain": {
+			"name_ko": "탄산음료 기계", "cat": "med",
+			"desc": "청수 + CO2 탄산수 — 사기 +4 및 과학 연구 효율 보너스 (480W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["soda_fountain"],
+		},
+		"juicer": {
+			"name_ko": "착즙기", "cat": "med",
+			"desc": "신선 과일 주스 — 사기 +4 및 스태미나 +25 즉시 회복 (120W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["juicer"],
+		},
 	}
 	for ek_v in extra_buildings.keys():
 		var ek := String(ek_v)
@@ -678,11 +808,13 @@ static func get_lab_research_bonus() -> float:
 	return float(csharp_physiology.get("lab_research_bonus", 0.1))
 
 static func get_crop_ids() -> Array[String]:
-	return ["mealwood", "bristle_blossom", "sleet_wheat", "dusk_cap", "pincha_pepper", "oxy_fern", "thimble_reed"]
+	return ["mealwood", "bristle_blossom", "sleet_wheat", "dusk_cap", "pincha_pepper", "oxy_fern", "thimble_reed", "arbor_tree"]
 
 static func get_building_aoe_radius(b_id: String) -> int:
 	match b_id:
-		"auto_sweeper", "space_scanner", "telescope":
+		"sun_lamp", "meteor_blaster":
+			return 5
+		"auto_sweeper", "space_scanner", "telescope", "motion_sensor", "critter_sensor":
 			return 4
 		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture":
 			return 3
