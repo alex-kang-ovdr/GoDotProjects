@@ -1365,16 +1365,10 @@ func _check_combat_outcome() -> void:
 
 		var scrap_gain := (18 + sector_map.current_sector_index * 9 + randi_range(0, 12)) * (1.25 if dead_crew else 1.0)
 		scrap_gain *= float(SCRAP_MULT_BY_DIFF[clampi(difficulty, 0, 2)])
-		var sc_cnt := player_ship.count_augment("SCRAP_COLLECTOR")
-		if sc_cnt > 0:
-			scrap_gain *= (1.0 + 0.10 * float(sc_cnt))
-		if player_ship.has_augment("REPAIR_ARM"):
-			scrap_gain *= 0.85
-			player_ship.hull = mini(player_ship.max_hull, player_ship.hull + 2)
-		var sg := int(round(scrap_gain))
+		var raw_sg := int(round(scrap_gain))
+		var sg := player_ship.add_scrap_with_augments(raw_sg, true)
 		var fuel_gain := randi_range(1, 3)
 		var msl_gain := randi_range(0, 2)
-		player_ship.scrap += sg
 		player_ship.fuel += fuel_gain
 		player_ship.missiles += msl_gain
 		scrap_collected += sg
@@ -1766,8 +1760,7 @@ func _show_surrender_modal(offer: Dictionary) -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	modal_box.add_child(body)
 	var btn_accept := _mk_btn("1. 항복 수락 (Accept Surrender & Take Tribute)", func():
-		var sg := int(offer.get("scrap", 15))
-		player_ship.scrap += sg
+		var sg := player_ship.add_scrap_with_augments(int(offer.get("scrap", 15)), true)
 		scrap_collected += sg
 		player_ship.fuel += int(offer.get("fuel", 2))
 		player_ship.missiles += int(offer.get("missiles", 1))
@@ -2241,6 +2234,10 @@ func _on_beacon_jump_requested(bid: int) -> void:
 
 func _jump_next_sector(sector_idx: int, node_idx: int) -> void:
 	sector_map.enter_sector(sector_idx, node_idx)
+	var fd_cnt := player_ship.count_augment("FLEET_DISTRACTION") if player_ship != null else 0
+	var fd_note := ""
+	if sector_map.apply_fleet_distraction(fd_cnt):
+		fd_note = "\n[Distraction Buoys delayed the Rebel Fleet by %d jump(s)!]" % fd_cnt
 	audio.play_sfx("jump")
 	audio.play_track(sector_map.current_sector_track, false)
 	battle_view.clear_combat_fx()
@@ -2248,10 +2245,11 @@ func _jump_next_sector(sector_idx: int, node_idx: int) -> void:
 	_close_modal()
 	_save_run()
 	_show_event_modal({
-		"text": "You arrive in Sector %d: %s.\n%s" % [
+		"text": "You arrive in Sector %d: %s.\n%s%s" % [
 			sector_idx + 1,
 			sector_map.current_sector_name,
-			"The Rebel Flagship has been spotted near the Federation Base! Intercept and destroy it!" if sector_idx == 7 else "Navigate to the EXIT beacon ahead of the advancing Rebel Fleet."
+			"The Rebel Flagship has been spotted near the Federation Base! Intercept and destroy it!" if sector_idx == 7 else "Navigate to the EXIT beacon ahead of the advancing Rebel Fleet.",
+			fd_note
 		],
 		"choices": [{"text": "Proceed", "event": {}}],
 	})
@@ -2371,9 +2369,7 @@ func _start_combat(enemy_bp_id: String, intro_text: String) -> void:
 
 
 func _start_boss_fight(phase: int) -> void:
-	var bp_id := "BOSS_%d" % clampi(phase, 1, 3)
-	if not db.ships.has(bp_id):
-		bp_id = "BOSS_1"
+	var bp_id := FTLShip.resolve_boss_blueprint_id(db, phase, difficulty)
 	enemy_ship = FTLShip.new()
 	enemy_ship.difficulty = difficulty
 	enemy_ship.init_from_blueprint(db, bp_id, false, 7)
@@ -2473,8 +2469,8 @@ func _choose_event_option(ch: Dictionary) -> void:
 	var ar := str(nxt.get("autoReward", ""))
 	if not ar.is_empty():
 		var mult := 0.7 if str(nxt.get("autoRewardLevel", "MED")) == "LOW" else (1.35 if str(nxt.get("autoRewardLevel", "MED")) == "HIGH" else 1.0)
-		var sc := int(round((15 + sector_map.current_sector_index * 8) * mult * float(SCRAP_MULT_BY_DIFF[clampi(difficulty, 0, 2)])))
-		player_ship.scrap += sc
+		var raw_sc := int(round((15 + sector_map.current_sector_index * 8) * mult * float(SCRAP_MULT_BY_DIFF[clampi(difficulty, 0, 2)])))
+		var sc := player_ship.add_scrap_with_augments(raw_sc, true)
 		scrap_collected += sc
 		summary_lines.append("+%d Scrap" % sc)
 		if ar in ["standard", "stuff", "fuel", "fuel_only"]:
@@ -2494,10 +2490,13 @@ func _choose_event_option(ch: Dictionary) -> void:
 		if delta_val == 0:
 			continue
 		if itype == "scrap":
-			player_ship.scrap = maxi(0, player_ship.scrap + delta_val)
 			if delta_val > 0:
-				scrap_collected += delta_val
-			summary_lines.append("%+d Scrap" % delta_val)
+				var adj_sc := player_ship.add_scrap_with_augments(delta_val, true)
+				scrap_collected += adj_sc
+				summary_lines.append("+%d Scrap" % adj_sc)
+			else:
+				player_ship.scrap = maxi(0, player_ship.scrap + delta_val)
+				summary_lines.append("%+d Scrap" % delta_val)
 		elif itype == "fuel":
 			player_ship.fuel = maxi(0, player_ship.fuel + delta_val)
 			summary_lines.append("%+d Fuel" % delta_val)
@@ -2605,6 +2604,13 @@ func _choose_event_option(ch: Dictionary) -> void:
 		var qbid := sector_map.add_quest_beacon(q_ev)
 		if qbid >= 0:
 			summary_lines.append("QUEST MARKED ON MAP")
+	if bool(nxt.get("secretSector", false)):
+		sector_map.enter_secret_crystal_sector()
+		audio.play_sfx("jump")
+		audio.play_track(sector_map.current_sector_track, false)
+		battle_view.clear_combat_fx()
+		battle_view.set_backdrop(777, false, "")
+		summary_lines.append("WARPED TO HIDDEN CRYSTAL WORLDS!")
 
 	if bool(nxt.get("store", false)):
 		current_store_inventory = _generate_store_inventory()
@@ -2949,12 +2955,12 @@ func _open_profile_modal() -> void:
 		return
 
 	var st: Dictionary = profile.stats
-	var summary_txt := "총 플레이: %d회  |  총 승리: %d회  |  격파 함선: %d척 (단일 최고 %d)\n탐사 비콘: %d회 (단일 최고 %d)  |  누적 스크랩: %d (단일 최고 %d)\n고용 승무원: %d명  |  달성 도전과제: %d개" % [
+	var summary_txt := "총 플레이: %d회  |  총 승리: %d회  |  격파 함선: %d척 (단일 최고 %d)\n탐사 비콘: %d회 (단일 최고 %d)  |  누적 스크랩: %d (단일 최고 %d)\n고용 승무원: %d명  |  달성 도전과제: %d / %d개" % [
 		int(st.get("total_games", 0)), int(st.get("total_victories", 0)),
 		int(st.get("total_ships_defeated", 0)), int(st.get("most_ships_defeated", 0)),
 		int(st.get("total_beacons", 0)), int(st.get("most_beacons", 0)),
 		int(st.get("total_scrap", 0)), int(st.get("most_scrap", 0)),
-		int(st.get("total_crew_hired", 0)), profile.achievements.size(),
+		int(st.get("total_crew_hired", 0)), profile.achievements.size(), maxi(51, db.achievements.size()),
 	]
 	modal_box.add_child(_mk_label(summary_txt, 13, Color("d8ecff"), true))
 

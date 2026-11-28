@@ -294,6 +294,26 @@ func modify_pursuit(delta_jumps: int) -> void:
 			item.rebel = (float(item.pos.x) <= rebel_fleet_x)
 
 
+func apply_fleet_distraction(stacks: int) -> bool:
+	# Authentic FTL 1.6 FLEET_DISTRACTION (0x61a0c2..0x61a0ed): delays Rebel Fleet by 1 jump per stack in Sectors 1..7 (sector_index <= 6)!
+	if stacks <= 0 or current_sector_index > 6:
+		return false
+	modify_pursuit(-stacks)
+	return true
+
+
+func enter_secret_crystal_sector() -> void:
+	# Authentic FTL 1.6 <secretSector/> (0x5e7b90) -> CRYSTAL_HOME (0x5f1065): warps into Hidden Crystal Worlds!
+	current_sector_id = "CRYSTAL_HOME"
+	var sd: Dictionary = db.sectors.get("CRYSTAL_HOME", {}) if db != null else {}
+	var names: Array = sd.get("names", [])
+	current_sector_name = str(names[0]) if not names.is_empty() else "Hidden Crystal Worlds"
+	current_sector_kind = "HOSTILE"
+	var tracks: Array = sd.get("tracks", ["crystalline", "rock"])
+	current_sector_track = str(tracks[0]) if not tracks.is_empty() else "rock"
+	_generate_beacons()
+
+
 func reveal_all_beacons() -> void:
 	# Authentic FTL 1.6 <reveal_map/> (0x5e6f65): reveals all beacons in the current sector!
 	for item in beacons:

@@ -55,6 +55,26 @@ const REPAIR_BARS_PER_SEC := 0.08                               # 0x63af10 (0.5/
 const AUTO_REPAIR_DIVISOR := 3.0                                # 0x63af5f (0x885f30=3.0 -> 37.5s/bar)
 const DOOR_BINARY_HITS := [[4, 4, 4], [12, 8, 6], [16, 12, 10], [20, 18, 15]] # 0x471620 (0x878950..0x878968)
 const SCORE_DIFF_MULT := [1.0, 1.25, 1.50]                      # ScoreKeeper (0x44ccb5): Easy/Normal/Hard
+const HACKING_STUN_FLOOR_SEC := 0.2                             # 0x4acbc9 (0x879e00=0.2f continuous stun floor)
+const O2_EQUALIZE_PER_SEC := 0.08                               # 0x62cc00 (0x885168=-0.005/tick * 16Hz)
+
+
+static func resolve_boss_blueprint_id(p_db: FTLDatabase, phase: int, p_diff: int) -> String:
+	# Authentic FTL 1.6 BossShip blueprint selection (0x407204..0x407274 + data/bosses.xml):
+	# Easy/Normal use isolated artillery rooms (boss_*_easy); Hard connects artillery rooms to main hull (boss_*).
+	var ph := clampi(phase, 1, 3)
+	var suffixes := ["_EASY", "_NORMAL", "_HARD"]
+	var suf: String = suffixes[clampi(p_diff, 0, 2)]
+	var dlc_id := "BOSS_%d%s_DLC" % [ph, suf]
+	if p_db != null and p_db.ships.has(dlc_id):
+		return dlc_id
+	var base_diff_id := "BOSS_%d%s" % [ph, suf]
+	if p_db != null and p_db.ships.has(base_diff_id):
+		return base_diff_id
+	var plain_id := "BOSS_%d" % ph
+	if p_db != null and p_db.ships.has(plain_id):
+		return plain_id
+	return "BOSS_1"
 
 
 static func compute_final_score(p_scrap: int, p_beacons: int, p_ships: int, p_diff: int) -> int:
@@ -182,11 +202,11 @@ func init_from_blueprint(p_db: FTLDatabase, bp_id: String, p_is_player: bool, se
 	is_boss = bp_id.begins_with("BOSS_")
 	boss_ai_active = false
 	boss_surge_count = 0
-	if bp_id == "BOSS_1":
+	if bp_id.begins_with("BOSS_1"):
 		boss_phase = 1
-	elif bp_id == "BOSS_2":
+	elif bp_id.begins_with("BOSS_2"):
 		boss_phase = 2
-	elif bp_id == "BOSS_3":
+	elif bp_id.begins_with("BOSS_3"):
 		boss_phase = 3
 	if is_boss:
 		max_hull = int(BOSS_PHASE_HULL[clampi(boss_phase - 1, 0, 2)])
@@ -275,8 +295,8 @@ func init_from_blueprint(p_db: FTLDatabase, bp_id: String, p_is_player: bool, se
 	augments.clear()
 	for a in bp.get("augments", []):
 		augments.append(str(a))
-	if has_augment("ENERGY_SHIELD") or bp_id == "BOSS_3":
-		zoltan_shield_max = 12 if bp_id == "BOSS_3" else 5
+	if has_augment("ENERGY_SHIELD") or bp_id.begins_with("BOSS_3"):
+		zoltan_shield_max = 12 if bp_id.begins_with("BOSS_3") else 5
 		zoltan_shield = zoltan_shield_max
 
 	# Weapons
@@ -407,7 +427,12 @@ func add_crew(species: String, room_id: int, p_is_player: bool, custom_name: Str
 	var sp: Dictionary = db.crew_species.get(species, db.crew_species.get("human", {}))
 	var cid := _next_crew_id
 	_next_crew_id += 1
-	var cname: String = custom_name if not custom_name.is_empty() else str(CREW_NAMES[(cid - 1) % CREW_NAMES.size()])
+	var cname := custom_name
+	if cname.is_empty():
+		if db != null and not db.crew_names.is_empty():
+			cname = str(db.crew_names[(cid * 7 - 1) % db.crew_names.size()])
+		else:
+			cname = str(CREW_NAMES[(cid - 1) % CREW_NAMES.size()])
 	var pos := get_room_tile_local(room_id, 0)
 	var member := {
 		"id": cid,
@@ -454,6 +479,24 @@ func count_augment(aug_id: String) -> int:
 		if a == aug_id:
 			n += 1
 	return n
+
+
+func add_scrap_with_augments(raw_scrap: int, apply_augments: bool = true) -> int:
+	# Authentic FTL 1.6 ShipManager::ModifyScrapCount (0x49ba70..0x49bbca):
+	# - SCRAP_COLLECTOR adds +0.10 per stack
+	# - REPAIR_ARM subtracts -0.15 ONLY when hull < max_hull (0% penalty at full hull!) and heals +2 hull
+	if raw_scrap <= 0 or not apply_augments:
+		scrap = maxi(0, scrap + raw_scrap)
+		return raw_scrap
+	var mult := 1.0 + 0.10 * float(count_augment("SCRAP_COLLECTOR"))
+	var has_rep_arm := has_augment("REPAIR_ARM")
+	if hull < max_hull and has_rep_arm:
+		mult -= 0.15
+	var gained := maxi(0, int(floor(float(raw_scrap) * maxf(0.0, mult) + 1e-5)))
+	if has_rep_arm and hull < max_hull:
+		hull = mini(max_hull, hull + 2)
+	scrap = maxi(0, scrap + gained)
+	return gained
 
 
 func has_slug_crew() -> bool:
@@ -848,7 +891,7 @@ func teleport_send(target_ship: FTLShip, target_room_id: int) -> int:
 	pending_teleports.append({"ship": target_ship, "pos_local": target_ship.get_room_center_local(target_room_id), "incoming": true})
 	var moved := 0
 	for c in boarders:
-		if has_augment("RECON_TELEPORTER"):
+		if has_augment("TELEPORT_HEAL") or has_augment("RECON_TELEPORTER"):
 			c.hp = float(c.max_hp)
 		crew.erase(c)
 		c.room_id = target_room_id
@@ -886,7 +929,7 @@ func teleport_retrieve(target_ship: FTLShip, target_room_id: int = -1) -> int:
 	pending_teleports.append({"ship": self, "pos_local": get_room_center_local(tp_room), "incoming": true})
 	var moved := 0
 	for c in returning:
-		if has_augment("RECON_TELEPORTER"):
+		if has_augment("TELEPORT_HEAL") or has_augment("RECON_TELEPORTER"):
 			c.hp = float(c.max_hp)
 		target_ship.crew.erase(c)
 		c.room_id = tp_room
@@ -993,8 +1036,15 @@ func activate_hacking(target_ship: FTLShip) -> bool:
 		elif hsys == "hacking":
 			target_ship.hacking_active_timer = 0.0
 			hacked_active = false
+	# Authentic FTL 1.6 HACKING_STUN (0x4acbc9 -> 0x879e00=0.2s continuous floor): stuns all crew in hacked room for pulse!
+	if has_augment("HACKING_STUN"):
+		for hc in target_ship.crew:
+			if int(hc.room_id) == hacking_target_room and float(hc.hp) > 0.0:
+				if target_ship.god_mode and bool(hc.is_player) == target_ship.is_player:
+					continue
+				hc.stun_timer = maxf(float(hc.stun_timer), maxf(HACKING_STUN_FLOOR_SEC, hacking_active_timer))
 	pending_popups.append({"ship": target_ship, "pos_local": target_ship.get_room_center_local(hacking_target_room), "text": "HACKING PULSE!", "color": Color("e070ff")})
-	pending_sfx.append("ionHit1")
+	pending_sfx.append("hackStart" if (db != null and db.sound_effects.has("hackStart")) else "ionHit1")
 	return true
 
 
@@ -1709,6 +1759,12 @@ func _apply_hacking_pulse(delta: float, target_ship: FTLShip) -> void:
 		for d in target_ship.drones:
 			if bool(d.powered):
 				d.cooldown = maxf(float(d.cooldown), 1.0)
+	if has_augment("HACKING_STUN"):
+		for hc in target_ship.crew:
+			if int(hc.room_id) == hacking_target_room and float(hc.hp) > 0.0:
+				if target_ship.god_mode and bool(hc.is_player) == target_ship.is_player:
+					continue
+				hc.stun_timer = maxf(float(hc.stun_timer), HACKING_STUN_FLOOR_SEC)
 
 
 func _step_atmosphere(delta: float) -> void:
@@ -1749,6 +1805,34 @@ func _step_atmosphere(delta: float) -> void:
 			var diff := (float(ra.oxygen) - float(rb.oxygen)) * minf(0.45, delta * 3.8)
 			ra.oxygen = clampf(float(ra.oxygen) - diff, 0.0, 100.0)
 			rb.oxygen = clampf(float(rb.oxygen) + diff, 0.0, 100.0)
+	# Authentic FTL 1.6 OxygenSystem::EqualizeConnectedRooms (0x62cc00..0x62cd91, 0x885168=-0.005/tick -> 0.08/s component pull)
+	var visited_o2: Dictionary = {}
+	for r_start in rooms:
+		var sid := int(r_start.id)
+		if visited_o2.has(sid):
+			continue
+		var comp: Array[int] = [sid]
+		visited_o2[sid] = true
+		var q_idx := 0
+		while q_idx < comp.size():
+			var cur_id := comp[q_idx]
+			q_idx += 1
+			for d_eq in doors:
+				if not bool(d_eq.open) or bool(d_eq.airlock):
+					continue
+				var nb := int(d_eq.room_b) if int(d_eq.room_a) == cur_id else (int(d_eq.room_a) if int(d_eq.room_b) == cur_id else -1)
+				if nb >= 0 and room_by_id.has(nb) and not visited_o2.has(nb):
+					visited_o2[nb] = true
+					comp.append(nb)
+		if comp.size() > 1:
+			var sum_o2 := 0.0
+			for cid_eq in comp:
+				sum_o2 += float(room_by_id[cid_eq].oxygen)
+			var avg_o2 := sum_o2 / float(comp.size())
+			var eq_alpha := minf(1.0, O2_EQUALIZE_PER_SEC * delta)
+			for cid_eq in comp:
+				var cur_o2 := float(room_by_id[cid_eq].oxygen)
+				room_by_id[cid_eq].oxygen = clampf(cur_o2 + (avg_o2 - cur_o2) * eq_alpha, 0.0, 100.0)
 
 	# Fires, Fire Suppression, Slug Repair Gel, Fire Spread & Unmanned Auto-Repair
 	for r in rooms:

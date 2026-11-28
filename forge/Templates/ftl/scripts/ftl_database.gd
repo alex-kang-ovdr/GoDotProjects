@@ -26,6 +26,8 @@ var weapon_anims: Dictionary = {}     # name -> {sheet,length,chargedFrame,fireF
 var anims: Dictionary = {}            # name -> {sheet,length,x,y,time}
 var music_tracks: Dictionary = {}     # name -> {explore,combat}
 var sound_effects: Dictionary = {}    # name -> {file,volume,loop}
+var achievements: Dictionary = {}     # ach_id -> {id,name,desc,img,ship,multi_difficulty}
+var crew_names: Array[String] = []    # authentic FTL crew names from data/names.xml
 var _layout_cache: Dictionary = {}
 var _standalone_layouts: Dictionary = {}
 
@@ -65,11 +67,11 @@ func load_all(p_pkg: FTLPkg) -> void:
 		return
 
 	from_archive = true
-	for tf in ["data/text_blueprints.xml", "data/text_misc.xml", "data/text_events.xml", "data/text_sectorname.xml", "data/text_tooltips.xml"]:
+	for tf in ["data/text_blueprints.xml", "data/text_misc.xml", "data/text_events.xml", "data/text_sectorname.xml", "data/text_tooltips.xml", "data/text_achievements.xml"]:
 		if pkg.has_file(tf):
 			_parse_texts_xml(pkg.read_text(tf))
 
-	for bf in ["data/blueprints.xml", "data/autoBlueprints.xml", "data/dlcBlueprints.xml", "data/dlcBlueprintsOverwrite.xml", "data/dlcPirateBlueprints.xml"]:
+	for bf in ["data/blueprints.xml", "data/autoBlueprints.xml", "data/bosses.xml", "data/dlcBlueprints.xml", "data/dlcBlueprintsOverwrite.xml", "data/dlcPirateBlueprints.xml"]:
 		if pkg.has_file(bf):
 			_parse_blueprints_xml(pkg.read_text(bf))
 
@@ -77,8 +79,9 @@ func load_all(p_pkg: FTLPkg) -> void:
 		if pkg.has_file(af):
 			_parse_animations_xml(pkg.read_text(af))
 
-	if pkg.has_file("data/sounds.xml"):
-		_parse_sounds_xml(pkg.read_text("data/sounds.xml"))
+	for sf in ["data/sounds.xml", "data/dlcSounds.xml"]:
+		if pkg.has_file(sf):
+			_parse_sounds_xml(pkg.read_text(sf))
 
 	if pkg.has_file("data/sector_data.xml"):
 		_parse_sectors_xml(pkg.read_text("data/sector_data.xml"))
@@ -88,10 +91,17 @@ func load_all(p_pkg: FTLPkg) -> void:
 		"data/events_rebel.xml", "data/events_pirate.xml", "data/events_engi.xml",
 		"data/events_mantis.xml", "data/events_rock.xml", "data/events_zoltan.xml",
 		"data/events_slug.xml", "data/events_nebula.xml", "data/events_boss.xml",
-		"data/dlcEvents.xml", "data/dlcEvents_anaerobic.xml"
+		"data/events_crystal.xml", "data/events_fuel.xml",
+		"data/dlcEvents.xml", "data/dlcEventsOverwrite.xml", "data/dlcEvents_anaerobic.xml"
 	]:
 		if pkg.has_file(ef):
 			_parse_events_xml(pkg.read_text(ef))
+
+	if pkg.has_file("data/achievements.xml"):
+		_parse_achievements_xml(pkg.read_text("data/achievements.xml"))
+
+	if pkg.has_file("data/names.xml"):
+		_parse_names_xml(pkg.read_text("data/names.xml"))
 
 	_finalize_player_ships()
 
@@ -116,6 +126,8 @@ func _clear_all() -> void:
 	anims.clear()
 	music_tracks.clear()
 	sound_effects.clear()
+	achievements.clear()
+	crew_names.clear()
 	_layout_cache.clear()
 
 
@@ -549,6 +561,35 @@ func _parse_sounds_xml(xml_text: String) -> void:
 				}
 
 
+func _parse_achievements_xml(xml_text: String) -> void:
+	for n in parse_xml_nodes(xml_text):
+		if n.tag == "achievement":
+			var aid := str(n.attrs.get("id", ""))
+			if aid.is_empty():
+				continue
+			achievements[aid] = {
+				"id": aid,
+				"name": resolve_text(_child(n, "name"), aid),
+				"desc": resolve_text(_child(n, "desc"), ""),
+				"img": resolve_text(_child(n, "img"), ""),
+				"ship": resolve_text(_child(n, "ship"), ""),
+				"multi_difficulty": resolve_text(_child(n, "multiDifficulty"), "0") == "1",
+			}
+
+
+func _parse_names_xml(xml_text: String) -> void:
+	var seen: Dictionary = {}
+	for existing in crew_names:
+		seen[existing] = true
+	for n in parse_xml_nodes(xml_text):
+		if n.tag == "nameList":
+			for nm in _children(n, "name"):
+				var raw_n := resolve_text(nm, "").strip_edges()
+				if not raw_n.is_empty() and not seen.has(raw_n):
+					seen[raw_n] = true
+					crew_names.append(raw_n)
+
+
 func _parse_sectors_xml(xml_text: String) -> void:
 	for n in parse_xml_nodes(xml_text):
 		if n.tag == "sectorType":
@@ -613,6 +654,7 @@ func _convert_event_node(n: Dictionary) -> Dictionary:
 		"store": not _child(n, "store").is_empty(),
 		"distress": not _child(n, "distressBeacon").is_empty(),
 		"reveal_map": not _child(n, "reveal_map").is_empty(),
+		"secretSector": not _child(n, "secretSector").is_empty(),
 		"repair": not _child(n, "repair").is_empty(),
 		"ship": "",
 		"hostile": false,

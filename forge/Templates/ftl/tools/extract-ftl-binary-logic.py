@@ -94,29 +94,36 @@ def main():
         off = va_to_off(va)
         return [struct.unpack_from("<i", data, off + i * 4)[0] for i in range(n)]
 
-    class_names = [
+    import re as _re
+
+    sim_loop_classes = {
         b"10ShipSystem", b"7Shields", b"12EngineSystem", b"12OxygenSystem",
         b"12MedbaySystem", b"11CloneSystem", b"13BatterySystem", b"13HackingSystem",
         b"10MindSystem", b"14CloakingSystem", b"14TeleportSystem", b"15ArtillerySystem",
-        b"12WeaponSystem", b"11DroneSystem", b"5Drone", b"10SpaceDrone", b"12DefenseDrone",
+        b"12WeaponSystem", b"11DroneSystem", b"10SpaceDrone", b"12DefenseDrone",
         b"11CombatDrone", b"12BoarderDrone", b"15BoarderPodDrone", b"11BattleDrone",
         b"11RepairDrone", b"15ShipRepairDrone", b"16SuperShieldDrone", b"12HackingDrone",
-        b"8IonDrone", b"9CrewDrone", b"9CrewLaser", b"12CrewManifest", b"13CrewAnimation",
-        b"10Projectile", b"10BeamWeapon", b"14BombProjectile",
-        b"10LaserBlast", b"7Missile", b"17ProjectileFactory", b"9Blueprint",
-        b"15WeaponBlueprint", b"14DroneBlueprint", b"15SystemBlueprint", b"16AugmentBlueprint",
-        b"10CrewMember", b"9EngiAlien", b"11MantisAlien", b"9RockAlien", b"11EnergyAlien",
-        b"9SlugAlien", b"12CrystalAlien", b"14AnaerobicAlien", b"5Ghost",
-        b"4Ship", b"9OuterHull", b"11ShipManager", b"12CompleteShip",
-        b"8BossShip", b"7StarMap", b"6CEvent", b"4Door", b"4Room", b"4Fire",
-        b"10Spreadable", b"8SpreaderI4FireE", b"10Repairable", b"10ShipRepair",
-        b"7PDSFire", b"8Asteroid", b"5Store",
-    ]
+        b"8IonDrone", b"9CrewDrone", b"10CrewMember", b"9EngiAlien", b"11MantisAlien",
+        b"9RockAlien", b"11EnergyAlien", b"9SlugAlien", b"12CrystalAlien",
+        b"14AnaerobicAlien", b"5Ghost",
+    }
+    discovered_rtti = set([
+        b"17ProjectileFactory", b"8SpreaderI4FireE",
+    ])
+    for m in _re.finditer(rb"\x00(\d{1,2}[A-Z][A-Za-z0-9_]{1,40})\x00", rbytes):
+        raw_sym = m.group(1)
+        dm = _re.match(rb"^(\d+)([A-Za-z0-9_]+)$", raw_sym)
+        if dm and int(dm.group(1)) == len(dm.group(2)):
+            discovered_rtti.add(raw_sym)
+
     vtables = {}
-    for cn in class_names:
+    for cn in sorted(discovered_rtti):
         info = find_vtable(cn)
         if info:
+            if cn not in sim_loop_classes:
+                info["on_loop_va"] = None
             vtables[cn.decode("ascii")] = info
+    assert len(vtables) >= 130, f"Expected >=130 RTTI vtables, got {len(vtables)}"
 
     # Extract exact .rdata lookup tables verified by xrefs in .text
     engine_evasion = read_i32_array(0x885EE0, 8)
@@ -237,6 +244,16 @@ def main():
     lanius_move = read_f32_array(0x879124, 1)[0]                    # 0.85
     assert mantis_move == 1.2 and engi_repair == 2.0 and half_stat == 0.5 and mantis_combat == 1.5
     assert crystal_move == 0.8 and lanius_move == 0.85
+
+    # Wave 8 exact binary tables: HACKING_STUN (0x4acbc9 -> 0x879e00=0.2s continuous pulse floor),
+    # ShipManager::ModifyScrapCount (0x49ba70..0x49bbca: REPAIR_ARM 0% tax at full hull, -15% +2 hull when damaged),
+    # FLEET_DISTRACTION (0x61a0c2: -1 jump pursuit in sectors 0..6), OxygenSystem::EqualizeConnectedRooms (0x62cc00 -> 0x885168=-0.005/tick),
+    # <secretSector/> (0x5e7b90) -> CRYSTAL_HOME (0x5f1065), BossShip difficulty blueprints (0x407204..0x407274)
+    hacking_stun_floor_sec = read_f32_array(0x879E00, 1)[0]          # 0.2s floor applied every tick during active pulse
+    o2_equalize_tick = read_f32_array(0x885168, 1)[0]                # -0.005/tick -> 0.08/sec component equalization
+    assert abs(hacking_stun_floor_sec - 0.2) < 1e-5 and abs(o2_equalize_tick - (-0.005)) < 1e-6
+    for w8_str in [b"HACKING_STUN", b"FLEET_DISTRACTION", b"SCRAP_COLLECTOR", b"REPAIR_ARM", b"secretSector", b"CRYSTAL_HOME"]:
+        assert (b"\x00" + w8_str + b"\x00") in rbytes, f"Missing Wave 8 binary string: {w8_str}"
 
     spec = {
         "schemaVersion": 1,
@@ -448,9 +465,12 @@ def main():
             "NANO_MEDBAY": {"proofVa": "0x63f804", "shipwideMedbayHealRatio": 0.25},
             "BATTERY_BOOSTER": {"cooldownMultiplier": 0.50},
             "SCRAP_COLLECTOR": {"proofVa": "0x49bac7", "scrapBonusPerStack": 0.10},
-            "REPAIR_ARM": {"proofVa": "0x49bb13", "scrapMultiplier": 0.85, "hullRepairOnScrap": 2},
+            "REPAIR_ARM": {"proofVa": "0x49bb13", "scrapPenaltyWhenDamaged": 0.15, "scrapPenaltyAtFullHull": 0.0, "hullRepairOnScrap": 2},
             "SLUG_GEL": {"proofVa": "0x63f34a", "autoSealRate": slug_gel_rate},
             "O2_MASKS": {"proofVa": "0x47c3b6", "suffocationMultiplier": o2_masks_mult},
+            "HACKING_STUN": {"proofVa": "0x4acbc9", "stunFloorSecPerFrame": hacking_stun_floor_sec, "stunsAllCrewInHackedRoomForPulse": True},
+            "FLEET_DISTRACTION": {"proofVa": "0x61a0c2", "pursuitDelayJumpsOnSectorEntry": -1, "maxSectorIndex": 6},
+            "TELEPORT_HEAL": {"xmlId": "TELEPORT_HEAL", "healsTeleportedCrewToFull": True},
         },
         "weaponSpecials": {
             "parserProofVa": "0x608019..0x6085e0",
@@ -542,6 +562,33 @@ def main():
             "anaerobic": {"vtableVa": vtables.get("14AnaerobicAlien", {}).get("vtable_va"), "maxHp": 100, "move": lanius_move, "repair": 1.0, "combat": 1.0, "noO2": True, "drainsO2": True},
             "ghost": {"vtableVa": vtables.get("5Ghost", {}).get("vtable_va"), "maxHp": 50, "move": 1.0, "repair": 1.0, "combat": 1.0, "noO2": True},
         },
+        "modifyScrap": {
+            "proofVa": "0x49ba70..0x49bbca",
+            "scrapCollectorBonusPerStack": 0.10,
+            "repairArmPenaltyWhenDamaged": 0.15,
+            "repairArmPenaltyAtFullHull": 0.0,
+            "additiveStackFormula": "int(scrap * (1.0 + 0.10 * SCRAP_COLLECTOR - (0.15 if hull < max_hull and REPAIR_ARM else 0.0)))",
+            "repairArmHullHeal": 2,
+        },
+        "oxygenEqualization": {
+            "proofVa": "0x62cc00..0x62cd91 (0x885168=-0.005)",
+            "perTickFactor": abs(o2_equalize_tick),
+            "perSecFactor": round(abs(o2_equalize_tick) * ticks_per_sec, 4),
+        },
+        "secretSector": {
+            "directiveProofVa": "0x5e7b90",
+            "targetSectorProofVa": "0x5f1065",
+            "targetSectorId": "CRYSTAL_HOME",
+        },
+        "bossBlueprints": {
+            "proofVa": "0x407204..0x407274",
+            "xmlArchive": "data/bosses.xml",
+            "dlcBlueprintsByDifficulty": [
+                ["BOSS_1_EASY_DLC", "BOSS_2_EASY_DLC", "BOSS_3_EASY_DLC"],
+                ["BOSS_1_NORMAL_DLC", "BOSS_2_NORMAL_DLC", "BOSS_3_NORMAL_DLC"],
+                ["BOSS_1_HARD_DLC", "BOSS_2_HARD_DLC", "BOSS_3_HARD_DLC"],
+            ],
+        },
     }
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
@@ -549,7 +596,7 @@ def main():
         json.dump(spec, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"[extract-ftl-binary-logic] Extracted {len(vtables)} vtables & verified 28 system rule tables -> {args.out}")
+    print(f"[extract-ftl-binary-logic] Extracted {len(vtables)} vtables & verified 32 system rule tables -> {args.out}")
 
 
 if __name__ == "__main__":

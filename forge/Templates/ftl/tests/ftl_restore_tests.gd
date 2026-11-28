@@ -868,6 +868,86 @@ func _run() -> void:
 		"Test Mode Item Editor API: weapon/drone/augment/system/crew direct editing & instant charge",
 		"w=%s ch=%s d=%s a=%s/%s s=%s c=%s rem=%s" % [str(ed_w_ok), str(ed_charged_ok), str(ed_d_ok), str(ed_a_add), str(ed_a_rem), str(ed_s_ok), str(ed_c_ok), str(ed_w_rem)])
 
+	# 8ac. Wave 8 Binary Logic: 132 C++ Vtables (100% Binary RTTI), Boss/DLC/Crystal/Achievement/Name XMLs, ModifyScrapCount, HackingStun, TeleportHeal, FleetDistraction & SecretSector
+	_check((spec_json.get("vtables", {}) as Dictionary).size() >= 130 and spec_json.has("modifyScrap") and spec_json.has("oxygenEqualization") and spec_json.has("secretSector") and spec_json.has("bossBlueprints"),
+		"Wave 8 ftl_logic_spec.json includes 132 C++ RTTI vtables (100% binary classes) + modifyScrap/oxygenEqualization/secretSector/bossBlueprints",
+		"vtables=%d" % (spec_json.get("vtables", {}) as Dictionary).size())
+
+	var boss_easy_id := FTLShip.resolve_boss_blueprint_id(db, 1, 0)
+	var boss_hard_id := FTLShip.resolve_boss_blueprint_id(db, 1, 2)
+	var boss_easy_layout := str(db.ships.get(boss_easy_id, {}).get("layout", ""))
+	var boss_hard_layout := str(db.ships.get(boss_hard_id, {}).get("layout", ""))
+	var xml_w8_ok := (
+		boss_easy_id == "BOSS_1_EASY_DLC"
+		and boss_hard_id == "BOSS_1_HARD_DLC"
+		and boss_easy_layout == "boss_1_easy"
+		and boss_hard_layout == "boss_1"
+		and db.sound_effects.has("batteryStart")
+		and db.sound_effects.has("hackStart")
+		and db.sound_effects.has("cloneArrive")
+		and db.event_lists.has("ITEMS_CRYSTAL")
+		and db.achievements.size() >= 50
+		and db.crew_names.size() >= 100
+	)
+	_check(xml_w8_ok,
+		"Wave 8 XML Archives: bosses.xml (Easy isolated vs Hard connected), dlcSounds.xml, events_crystal.xml, achievements.xml (51) & names.xml",
+		"easy=%s(%s) hard=%s(%s) ach=%d names=%d" % [boss_easy_id, boss_easy_layout, boss_hard_id, boss_hard_layout, db.achievements.size(), db.crew_names.size()])
+
+	var w8_ship := FTLShip.new()
+	w8_ship.init_from_blueprint(db, "PLAYER_SHIP_HARD", true, 0)
+	w8_ship.scrap = 0
+	w8_ship.augments = ["REPAIR_ARM"]
+	# Full hull (30/30): REPAIR_ARM imposes 0% scrap penalty! (0x49baf7..0x49bb03)
+	var sc_full := w8_ship.add_scrap_with_augments(100, true)
+	# Damaged hull (20/30): REPAIR_ARM imposes -15% penalty (=85) and heals +2 hull (->22)! (0x49bb80..0x49bbca)
+	w8_ship.hull = 20
+	var sc_dmg := w8_ship.add_scrap_with_augments(100, true)
+	var hull_after_rep := w8_ship.hull
+	# Additive stacking with SCRAP_COLLECTOR: 1.0 + 0.10 - 0.15 = 0.95 -> 95 scrap & +2 hull (->24)!
+	w8_ship.augments.append("SCRAP_COLLECTOR")
+	var sc_combo := w8_ship.add_scrap_with_augments(100, true)
+	_check(sc_full == 100 and sc_dmg == 85 and hull_after_rep == 22 and sc_combo == 95 and w8_ship.hull == 24,
+		"Binary FTL 1.6 ModifyScrapCount (0x49ba70): REPAIR_ARM 0% tax at full hull, -15% +2 hull when damaged & additive SCRAP_COLLECTOR",
+		"full=%d dmg=%d(h=%d) combo=%d(h=%d)" % [sc_full, sc_dmg, hull_after_rep, sc_combo, w8_ship.hull])
+
+	# HACKING_STUN (0x4acbc9), TELEPORT_HEAL XML ID, FLEET_DISTRACTION (0x61a0c2) & <secretSector/> -> CRYSTAL_HOME (0x5f1065)
+	var w8_tgt := FTLShip.new()
+	w8_tgt.init_from_blueprint(db, "REBEL_SKINNY", false, 0)
+	var tgt_rid := int(w8_tgt.crew[0].room_id)
+	w8_ship.install_system("hacking")
+	w8_ship.reactor_max += 6
+	w8_ship.systems.hacking.level = 2
+	w8_ship.systems.hacking.power = 2
+	w8_ship.drone_parts = 5
+	w8_ship.augments.append("HACKING_STUN")
+	var h_launched := w8_ship.launch_hacking(w8_tgt, tgt_rid)
+	var h_pulsed := w8_ship.activate_hacking(w8_tgt)
+	var h_stunned := float(w8_tgt.crew[0].stun_timer) >= 6.9
+	# TELEPORT_HEAL heals injured boarder to 100% on teleport!
+	w8_ship.install_system("teleporter")
+	w8_ship.systems.teleporter.power = 1
+	w8_ship.augments.append("TELEPORT_HEAL")
+	var w8_tp_rid := int(w8_ship.systems.teleporter.room)
+	w8_ship.crew[0].room_id = w8_tp_rid
+	w8_ship.crew[0].hp = 25.0
+	var tp_sent := w8_ship.teleport_send(w8_tgt, int(w8_tgt.rooms[0].id))
+	var tp_healed := tp_sent >= 1 and absf(float(w8_tgt.crew[-1].hp) - float(w8_tgt.crew[-1].max_hp)) < 0.1
+	# FLEET_DISTRACTION works in Sectors 1..7 (idx<=6) and is skipped in Sector 8 (idx==7)!
+	var w8_map := FTLSectorMap.new()
+	w8_map.init_campaign(db)
+	var rx0 := w8_map.rebel_fleet_x
+	var fd_s1 := w8_map.apply_fleet_distraction(1) and absf((rx0 - w8_map.rebel_fleet_x) - 66.0) < 0.1
+	w8_map.enter_sector(7, 0)
+	var fd_s8_skipped := not w8_map.apply_fleet_distraction(1)
+	# <secretSector/> XML parse + warp to CRYSTAL_HOME
+	var sec_nodes := FTLDatabase.parse_xml_nodes("<event name=\"CRYS_WARP\"><text>Crystal portal!</text><secretSector/></event>")
+	var sec_ev := db._convert_event_node(sec_nodes[0])
+	w8_map.enter_secret_crystal_sector()
+	var crystal_ok := bool(sec_ev.get("secretSector", false)) and w8_map.current_sector_id == "CRYSTAL_HOME" and w8_map.beacons.size() == 20
+	_check(h_launched and h_pulsed and h_stunned and tp_healed and fd_s1 and fd_s8_skipped and crystal_ok,
+		"Binary FTL 1.6 Wave 8: HackingStun(7s), TeleportHeal(100%), FleetDistraction(S1..7 only) & CrystalHome SecretSector",
+		"stun=%.1f tp=%s fd=%s/%s crys=%s" % [float(w8_tgt.crew[0].stun_timer), str(tp_healed), str(fd_s1), str(fd_s8_skipped), w8_map.current_sector_id])
+
 	# 9. Native scenes/main.tscn boot + Start Run + Profile Modal + Test Mode Modal smoke + Font base64 integrity
 	var font_raw := Marshalls.base64_to_raw(FileAccess.get_file_as_string("res://assets/fonts/ftl-ui.txt").strip_edges())
 	_check(font_raw.size() > 10000 and font_raw[0] == 0 and font_raw[1] == 1, "Bundled ftl-ui.txt base64 decodes to valid TTF", "bytes=%d" % font_raw.size())
