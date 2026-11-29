@@ -13,10 +13,10 @@
 
 | 항목 | 산출 경로 (`artifacts/ff6-extracted/`) | 수량 | 세부 내용 |
 |---|---|---:|---|
-| **Unity VFX 프리팹 JSON (v4)** | `assets/effects_prefabs/*.json` | **`781`개** | 정본 `EffectPrefab` 루트 단일 순회 → **`5,272` 이미터(`1,489` `m_StreamedClip`, `RotationModule`, `NoiseModule`, 2톤 셰이더 그라데이션·UV 스크롤·`_MaskTex`) + `88` SpriteRenderer(`85` 애니+PPtr 플립북)** + **`181` Mesh `m_LocalAABB`** + **`EffectReactionInspector` 전체 연출 & 캐릭터 모션/포즈 리액션(`2,071`건)** + **VFX 동기화 SE 큐(`464`종)** |
-| **전투 VFX 통합 DB (v4)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`5,560 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`) + `ef_ff6_white`/`black`/`summon`/`dance`/`startaction*` 포함, `Effects/Textures/`·`Sprites/` **`1,013/1,015` 매칭**, `se_asset.csv` **`649/649` (`100.0%`) WAV 복호화 완료** (`1,377` WAV 인덱싱) |
-| **전투 엔진 통합 DB** | `data/compiled/battle_engine_db.json` | **`1,156 KB`** | 14인 플레이어블 캐릭터·`growth_curve`·91 무기(25% 추가마법 포함)·50 아이템·28 에스퍼·1,538 어빌리티(모그 8종 춤 `ef_ff6_dance*` 및 `danceGroups` 8×4 가중치 풀 포함)·508 몬스터(속성 약점/반감/무효/흡수 & AI 매핑)·1,062 포메이션·58 배경·정확한 OST BGM 매핑·51건 한국어 AI 대사·25건 보스 스크립트 |
-| **웹 카탈로그 VFX 연동** | `data/compiled/skills_web_catalog.json` | **`542`스킬** | `vfx_name` / `vfx_pos_type` / `cond_ids` / `prog` / `dance_group` / `cast_se_wav` / `se_wav` / `se_wav2` / `crit_se_wav` 필드 추가 |
+| **Unity VFX 프리팹 JSON (v5)** | `assets/effects_prefabs/*.json` | **`781`개** | 정본 `EffectPrefab` + 동적 서브 프리팹(`CreatePrefab(21)`/`Curve(11)`/`Follow(23)`) 통합 추출 → **`6,521` 이미터(`1,865` 애니·`1,105` 서브 프리팹·`861` `ClampVelocity`·`98` `Trail`) + `115` SpriteRenderer(`112` 애니)** + `MultiSprite(8)`·`Dice(37)`·모션/포즈 리액션 `2,071`건 + 공식 `sound_delay_list` 동기화 SE 큐(`464`종) |
+| **전투 VFX 통합 DB (v5)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`7,235 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`) + `ef_ff6_white`/`black`/`summon`/`dance`/`startaction*` 포함, `Effects/Textures/`·`Sprites/` **`1,013/1,015` 매칭**, `se_asset.csv` **`649/649` (`100.0%`) WAV 복호화 완료** (`1,377` WAV 인덱싱) |
+| **전투 엔진 통합 DB** | `data/compiled/battle_engine_db.json` | **`1,196 KB`** | 14인 영웅·`growth_curve`·91 무기(`weapon_attack_sound_ids` 투척/적중 8종 SE + 25% 추가마법)·50 아이템·28 에스퍼·1,538 어빌리티(모그 8종 춤 `danceGroups` + **가우 252종 날뛰기 `rageGroups`**·회전톱·필살검 공·슬롯)·508 몬스터·1,062 포메이션·58 배경·51건 AI 대사·25건 보스 스크립트 |
+| **웹 카탈로그 VFX·SE 연동** | `data/compiled/skills_web_catalog.json` | **`798/805` (`99.1%`)** | VFX **`798/805`**, SE **`797/805`** 연동 완료 (가우 날뛰기 252/252, 회전톱, 필살검 공, 슬롯, 모그 춤 8/8, 시전음/주 효과음/적중음/크리음 풀 타임라인) |
 
 ---
 
@@ -141,6 +141,33 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
   - `몽환투무`(볼텍스 고속 궤적+가산 발광 시안 잔상 궤적)
   - `눈사람 론도`(실시간 `BG_FF6_19` 설원 지형 전환 + 실측 3종 몬스터 스프라이트)
   - `파이어` 영창(`ef_ff6_black` 실제 Unity 루비 시전 구체) / `이프리트` 영창(`ef_ff6_summon` 실제 Unity 3중 마석 링)
+
+---
+
+## 7. 동적 서브 프리팹(457건)·`MultiSprite`/`Dice`·파티클 물리/트레일·99.1% VFX/사운드 완전 복원 (v5)
+
+### 7.1 동적 서브 프리팹(`CreatePrefab`/`Curve`/`Follow`) 및 추가 파티클 모듈 추출·복원
+- 기존 `EffectPrefab` 루트 순회에서 누락되던 동일 번들 내 동적 생성 형제 루트 **`457`건**(`CreatePrefab(21)` 169건 · `Curve(11)` 149건 · `Follow(23)` 139건)을 전수 해결해 **+1,249개 실측 ParticleSystem 이미터(`5,272 → 6,521`) 및 +27개 SpriteRenderer(`88 → 115`)** 를 추가 복원했다 (`781/781` 번들, 오류 `0`건):
+  - **`CreatePrefab (21)`**: 지연 시점(`spawnDelay`)에 서브 프리팹 자동 기동 — 매슈 `몽환투무` `H00_0` 7종 타격/섬광/파동 이미터(`delay=0.69s`), `봉황의 춤` `W02_4`/`W03_2` 3단 화염 파동(21이미터), `아쿠아 브레스`, `필살검 아`, `회전톱`(6이미터), `필살검 공`(12이미터).
+  - **`Curve (11)`**: 시전자→타겟 곡선 투사체 비행(`_evalFlightAnchor`) — `바늘 천 개(1000 Needles)`, `냄새나는 숨결`, `블래스터`, `진공파`.
+  - **`Follow (23)`**: 시전자·타겟 실시간 `casterMove`/`targetMove` 위치 추적 — 매슈 `오라 캐논` 40이미터 기공포 빔/차지 구체가 도약한 매슈의 손에서 직접 발사되도록 완벽 정렬.
+  - **`MultiSprite (8)` & `Dice (37)`**: `헤이스가`(`EF_Clock00_NY.png` 적금색 시계 타일 스크롤)·`슬로우가`·`리제네`·`스타 프리즘`의 스크롤 오버레이(`drawMultiSpriteOverlay`)와 세쳐 `다이스`/`이카사마 다이스`의 실제 6면 주사위 스프라이트 회전 연출(`drawDiceOverlay`) 복원.
+  - **`ClampVelocityModule`(861) · `TrailModule`(98) · `ForceModule`(11)**: 폭발 감속 저항(`dampen`)·외력 가속 및 `레이즈` 등의 가산 발광 리본 궤적(`trailPts`) 구현.
+
+### 7.2 공식 사운드 타이밍·무기 투척음·카탈로그 99.1% VFX/SE 통합 & 사운드 큐 오디션 바
+- **`battle_extra_data.json` 공식 사운드 테이블 100% 적용**:
+  - `battle_effect_asset_sound_delay_list` 10종 공식 `se1At`/`se2At` 딜레이(`필살검 무` `0.5s`, `필살검 람` `0.5s`, 연속 베기 `0.3s`, `소닉 붐` `se2=0.5s`) 및 `CreatePrefab` 타격 시점 자동 동기화(`몽환투무` `se2At=0.69s`).
+  - `weapon_attack_sound_ids` 8종 투척/특수 무기(`부메랑`/`수리검`/`다트`/`카드`/`다이스` 등) `throwSe` + `hitSe`를 `battle_engine_db.json` 및 모드 2 공격/던지기에 연동.
+- **미연동 스킬 전수 해소 (`542 → 798/805 = 99.1%` VFX, `797/805 = 99.0%` SE)**:
+  - 에드거 `회전톱(9033)`→`ef_ff6_toolchainsaw`(`se729`/`se730`), 카이엔 `필살검 '공'(125)`→`ef_ff6_bushisky`(`se719_01`/`02`), 세쳐 `슬롯(14)`→`ef_ff6_slotprismflash`.
+  - **가우 `날뛰기(Rage)` 252종(`800..1051`)**: `monster.csv`(`rage_ability_random_group_id`) → `ability_random_group.csv` 252개 랜덤 풀(`rageGroups`) 전수 매핑으로 252종 전부 원작 몬스터 고유 VFX·SE 연동 및 모드 2 실전 랜덤 발동 구현.
+- **미리보기 모달 실시간 사운드 큐 오디션 바 (`#simAudioCueBar`)**: 시전음·주 효과음·적중/절정음·크리티컬음 개별 재생 버튼 및 실시간 발화 하이라이트 추가 + `헤이스가` 아군 버프 타겟 교정.
+
+### 7.3 v5 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: `24/24` 통과 (`회전톱`/`필살검 공`/`오라 캐논`/`봉황의 춤`/`바늘 천 개`/`헤이스가`/`다이스`/`레이즈` 프리팹·WAV).
+- **Headless Chrome V8 단위 테스트**: **`30/30 PASS`** (`CreatePrefab`/`Curve`/`Follow`/`MultiSprite`/`Dice`/`TrailModule`/`ClampVelocityModule`, 공식 `sound_delay_list`, `weapon_attack_sound_ids`, 카탈로그 `798/805` VFX & `797/805` SE, 가우 `252/252` 날뛰기 풀, v2/v3/v4 전체 회귀).
+- **Headless Chrome 6종 v5 쇼케이스 스크린샷 시각 검수 (콘솔 오류 0건)**: `몽환투무`(`H00_0` 7이미터+시안 잔상+사운드 큐 바), `오라 캐논`(매슈 손에서 직발사되는 40이미터 기공포 빔), `봉황의 춤`(21이미터 화염 파동), `바늘 천 개`(`Curve` 비행 바늘+3큐 사운드 바), `헤이스가`(`EF_Clock00_NY` 스크롤 시계 오버레이+아군 타겟), `회전톱`(6이미터+이중 톱/제이슨 SE 바) 확인 완료.
+
 
 
 

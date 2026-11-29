@@ -134,7 +134,7 @@ window.FF6BattleSim = (() => {
       sk.range_ko === '아군 단일' ||
       sk.range_ko === '아군 전체' ||
       sk.range_ko === '자신' ||
-      /헤이스트|프로테스|셸|리플렉|리제네|플로트|리레이즈|투명|분신|케알|레이즈|에스나/i.test(sk.name_ko || '')
+      /헤이스트|헤이스가|프로테스|셸|리플렉|리제네|플로트|리레이즈|투명|분신|케알|레이즈|에스나/i.test(sk.name_ko || '')
     );
     const multiDef = (sk.range_ko || '').includes('전체') || sk.cat === 'esper' || sk.cat === 'dance' ? 'multi' : 'single';
     const defBg = sk.cat === 'esper' || sk.cat === 'desperation' ? 'BG_FF6_12'
@@ -188,12 +188,44 @@ window.FF6BattleSim = (() => {
       </div>
 
       <div class="sim-log-box" id="simLogBox">Unity VFX 프리팹 로딩 중...</div>
+      <div class="sim-log-box" id="simAudioCueBar" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"></div>
     `;
 
     backdrop.hidden = false;
     const canvas = document.getElementById('ff6BattleCanvas');
     const ctx = canvas.getContext('2d');
     const logBox = document.getElementById('simLogBox');
+    const audioCueBar = document.getElementById('simAudioCueBar');
+
+    // Render interactive Sound Cue Timeline & Audition Buttons (Cast SE -> Main SE -> Climax/Hit SE -> Crit SE)
+    const cueEntries = [
+      sk.cast_se_wav ? { key: 'cast', label: '시전음', wav: sk.cast_se_wav } : null,
+      sk.se_wav ? { key: 'se1', label: '주 효과음', wav: sk.se_wav } : null,
+      sk.se_wav2 ? { key: 'se2', label: '적중/절정음', wav: sk.se_wav2 } : null,
+      sk.crit_se_wav ? { key: 'crit', label: '크리티컬음', wav: sk.crit_se_wav } : null,
+    ].filter(Boolean);
+    function renderAudioCueBar(activeKey) {
+      if (!audioCueBar) return;
+      if (!cueEntries.length) {
+        audioCueBar.style.display = 'none';
+        return;
+      }
+      audioCueBar.style.display = 'flex';
+      audioCueBar.innerHTML = `<span style="color:#93c5fd;font-size:12px;font-weight:700">🔊 사운드 큐:</span>` +
+        cueEntries.map((c) => {
+          const stem = c.wav.split('/').pop().replace('.wav', '');
+          const lit = activeKey === c.key;
+          return `<button type="button" class="btn-audio-ghost sim-cue-btn" data-wav="${esc(c.wav)}" data-cue="${c.key}" style="padding:3px 9px;font-size:11.5px;${lit ? 'border-color:#fde047;color:#fde047;background:rgba(250,204,21,0.16)' : ''}">▶ ${esc(c.label)} <small style="opacity:0.75">(${esc(stem)})</small></button>`;
+        }).join('');
+      audioCueBar.querySelectorAll('.sim-cue-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (AU) AU.setSeEnabled(true);
+          playSe(b.dataset.wav, { vol: 0.95, label: b.dataset.cue });
+          renderAudioCueBar(b.dataset.cue);
+        });
+      });
+    }
+    renderAudioCueBar('');
 
     let rafId = null;
     let disposed = false;
@@ -349,7 +381,10 @@ window.FF6BattleSim = (() => {
               }));
             }
             // Play authentic FF6 school cast chime (White/Black/Effect/Blue/Esper/Prophecy)!
-            if (renderNow && sk.cast_se_wav) playSe(sk.cast_se_wav, { vol: 0.7, label: '시전음' });
+            if (renderNow && sk.cast_se_wav) {
+              playSe(sk.cast_se_wav, { vol: 0.7, label: '시전음' });
+              renderAudioCueBar('cast');
+            }
             const seList = [sk.cast_se_wav ? '시전음' : '', sk.se_wav ? sk.se_wav.split('/').pop().replace('.wav', '') : '', sk.se_wav2 ? sk.se_wav2.split('/').pop().replace('.wav', '') : ''].filter(Boolean);
             logBox.innerHTML = `<strong>[시전]</strong> ${isMonsterCast ? enemies[0].name : caster.name} → <b>${esc(sk.name_ko)}</b> ${sk.blitz_input ? `(커맨드 ${esc(sk.blitz_input)})` : ''} · ${esc(prefabInfo)}${seList.length ? `<div class="sim-trace-line">🔊 사운드 큐: ${esc(seList.join(' → '))}</div>` : ''}`;
           }
@@ -390,12 +425,14 @@ window.FF6BattleSim = (() => {
                 if (kind === 'se1') se1Played = true;
                 if (kind === 'se2') se2Played = true;
                 playSe(wav, { vol: kind === 'se2' ? 0.95 : 0.9, label: kind });
+                renderAudioCueBar(kind);
               },
             }));
             // Fallback SE1 if prefab has no embedded audio cue
             if (renderNow && !se1Played && sk.se_wav && !(vfxPrefab && vfxPrefab.audio && vfxPrefab.audio.se1)) {
               se1Played = true;
               playSe(sk.se_wav, { vol: 0.9, label: 'se1' });
+              renderAudioCueBar('se1');
             }
           }
 
@@ -542,8 +579,9 @@ window.FF6BattleSim = (() => {
           ctx.translate(Math.round(camDx), Math.round(camDy));
         }
 
-        // 1. Background (1:1 aspect-preserving + Meteor Red Tint / Hellfire Raster Wave / Mog Dance Terrain Swap!)
+        // 1. Background (1:1 aspect-preserving + Meteor Red Tint / Hellfire Raster Wave / Mog Dance Terrain Swap + MultiSprite!)
         V.drawBattleBackground(ctx, bgImg, rState);
+        V.drawMultiSpriteOverlay(ctx, rState);
 
         // Back-Camera VFX (camType === 3) behind units!
         for (let i = 0; i < activeVfxList.length; i++) {
@@ -630,10 +668,11 @@ window.FF6BattleSim = (() => {
           }
         });
 
-        // 4. Draw Front-Camera (camType !== 3) Unity ef_ff6_* VFX + NegativePositive Inversion Post-FX!
+        // 4. Draw Front-Camera (camType !== 3) Unity ef_ff6_* VFX + Dice Overlay + NegativePositive/WhiteOut Post-FX!
         for (let i = 0; i < activeVfxList.length; i++) {
           activeVfxList[i].drawFront(ctx);
         }
+        V.drawDiceOverlay(ctx, rState, enemies[0]);
         V.drawScreenPostFx(ctx, rState);
 
         // Screen flash
@@ -732,7 +771,11 @@ window.FF6BattleSim = (() => {
               if (em.mat && em.mat.maskTex) imgs.push(V.loadImage(em.mat.maskTex));
             });
             (pf.sprites || []).forEach((sp) => { if (sp.tex) imgs.push(V.loadImage(sp.tex)); });
-            (pf.reactions || []).forEach((r) => { if (r.bgTex) imgs.push(V.loadImage(r.bgTex.replace(/bg_ff6_(\d+)/gi, (_, n) => `BG_FF6_${n}`))); });
+            (pf.reactions || []).forEach((r) => {
+              if (r.bgTex) imgs.push(V.loadImage(r.bgTex.replace(/bg_ff6_(\d+)/gi, (_, n) => `BG_FF6_${n}`)));
+              if (r.msTex) imgs.push(V.loadImage(r.msTex));
+              if (r.diceFaces) r.diceFaces.forEach((df) => { if (df.tex) imgs.push(V.loadImage(df.tex)); });
+            });
           });
           party.forEach((h) => {
             ['Idle_00', 'HandsUp_00', 'HandsUpB_00', 'LeftAttack_00', 'Dying_00', 'WinR_00', 'Ready_00', 'SkillReady_00'].forEach((f) => imgs.push(heroSprite(h.dir, f)));
@@ -1593,7 +1636,17 @@ window.FF6BattleSim = (() => {
       let se2 = '';
       if (action.type === 'fight') {
         vfxName = actor.isEnemy ? (actor.atkVfx || 'ef_ff6_hitwhite') : (actor.weapon && actor.weapon.vfx ? actor.weapon.vfx : 'ef_ff6_hitwhite');
-        se1 = actor.isEnemy ? actor.atkSe : (actor.weapon ? actor.weapon.se1 : '');
+        const wp = !actor.isEnemy ? actor.weapon : null;
+        if (wp && wp.throwSe) {
+          se1 = wp.throwSe;
+          se2 = wp.se1 || '';
+        } else {
+          se1 = actor.isEnemy ? actor.atkSe : (wp ? wp.se1 : '');
+        }
+      } else if (action.type === 'throw' && action.weapon) {
+        vfxName = action.weapon.vfx || 'ef_ff6_hitwhite';
+        se1 = action.weapon.throwSe || action.weapon.se1 || '';
+        se2 = action.weapon.throwSe ? (action.weapon.se1 || '') : '';
       } else if (action.type === 'item' && action.item) {
         vfxName = action.item.vfx || 'ef_ff6_cure';
         se1 = action.item.se1 || '';
@@ -1930,6 +1983,35 @@ window.FF6BattleSim = (() => {
         return;
       }
 
+      // Authentic Gau's 252 Rages (ability 800..1051 -> monster.rage_ability_random_group_id -> ability_random_group.csv!)
+      if (ab && ab.type === 625 && db.rageGroups && db.rageGroups[String(ab.id)]) {
+        const pool = db.rageGroups[String(ab.id)];
+        const totalW = pool.reduce((s, x) => s + (x[1] || 25), 0);
+        let roll = Math.random() * totalW;
+        let chosenId = pool[0][0];
+        for (const [subId, wt] of pool) {
+          roll -= (wt || 25);
+          if (roll <= 0) { chosenId = subId; break; }
+        }
+        const subAb = db.abilities[chosenId] || db.abilities[1];
+        const isBasic = subAb.id === 1;
+        const subAlly = !isBasic && (subAb.sys === 2 || subAb.range === 1 || subAb.range === 2);
+        const subMulti = !isBasic && (subAb.range === 2 || subAb.range === 4 || subAb.range === 5 || subAb.range === 12);
+        pushLog('가우의 날뛰기!', `${actor.name} [${ab.ko}] 야성 발동 → [${isBasic ? '공격' : subAb.ko}] 실행!`);
+        battle.actionQueue.unshift({
+          actor,
+          action: {
+            type: isBasic ? 'fight' : 'ability',
+            abilityId: subAb.id,
+            targetSide: subAlly ? 'ally' : 'enemy',
+            isMulti: subMulti,
+            label: `🐾 ${isBasic ? ab.ko + ' 공격' : subAb.ko}`,
+          },
+          target: subMulti ? null : pickRandomAlive(subAlly ? battle.party : battle.enemies),
+        });
+        return;
+      }
+
       // Standard Fight / Magic / Esper / Bushido / Blitz / Tools / Lore / Dance / Monster Skills
       const isHeal = ab && (ab.sys === 2 || /케알|Cure|Cura|Curaga|레이즈|Raise|Arise|리제네|Regen|홀리 브라이튼|유니콘|세라핌|락슈미|차크라|Chakra|스파이럴/i.test(ab.ko + ab.en));
       const isMagic = action.type !== 'fight' && ab && (ab.sys === 1 || ab.type === 1 || ab.type === 2 || ab.type === 9 || ab.type === 13 || ab.type === 504 || ab.type === 603 || ab.type === 604);
@@ -2171,8 +2253,9 @@ window.FF6BattleSim = (() => {
         ctx.translate(Math.round(camDx), Math.round(camDy));
       }
 
-      // 1. Background (1:1 aspect-preserving + Meteor Crimson / Hellfire Raster Wave / Mog Dance Terrain Swap!)
+      // 1. Background (1:1 aspect-preserving + Meteor Crimson / Hellfire Raster Wave / Mog Dance Terrain Swap + MultiSprite!)
       V.drawBattleBackground(ctx, battle.bgImg, rState);
+      V.drawMultiSpriteOverlay(ctx, rState);
       battle.vfxList.forEach((v) => v.drawBack(ctx));
 
       // 2. Draw Enemies (1:1 CameraBattle PPU=1.0 + TargetMove sky-toss + CharaReverse Suplex 180° flip + Odin Cutting!)
@@ -2300,8 +2383,9 @@ window.FF6BattleSim = (() => {
         }
       });
 
-      // 4. Unity VFX Front Layers (camType !== 3) + NegativePositive Post-FX!
+      // 4. Unity VFX Front Layers (camType !== 3) + Setzer Dice Overlay + NegativePositive/WhiteOut Post-FX!
       battle.vfxList.forEach((v) => v.drawFront(ctx));
+      V.drawDiceOverlay(ctx, rState, activeTargets[0] || battle.enemies[0]);
       V.drawScreenPostFx(ctx, rState);
 
       // 5. Screen flash
@@ -2595,11 +2679,11 @@ window.FF6BattleSim = (() => {
             const ab = db.abilities[Number(btn.dataset.aid)];
             if (!ab) return;
             playSe(db.audioSys.seConfirm, 0.5);
-            // Mog's 8 Dances auto-trigger terrain swap + weighted sub-dance immediately!
-            if (ab.danceGroup > 0) {
+            // Mog's 8 Dances & Gau's 252 Rages auto-trigger their authentic random pools immediately!
+            if (ab.danceGroup > 0 || ab.type === 625) {
               enqueueHeroAction(h, {
                 type: 'ability', abilityId: ab.id,
-                targetSide: 'enemy', isMulti: true, label: `♪ ${ab.ko}`,
+                targetSide: 'enemy', isMulti: true, label: `${ab.danceGroup > 0 ? '♪ ' : '🐾 '}${ab.ko}`,
               }, null);
               return;
             }

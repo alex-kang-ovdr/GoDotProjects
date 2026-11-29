@@ -232,6 +232,8 @@ window.FF6VfxPlayer = (() => {
       });
       (data.reactions || []).forEach((r) => {
         if (r.bgTex) loadImage(normalizeBgPath(r.bgTex));
+        if (r.msTex) loadImage(r.msTex);
+        if (r.diceFaces) r.diceFaces.forEach((df) => { if (df.tex) loadImage(df.tex); });
       });
       if (data.audio && window.FF6Audio) {
         window.FF6Audio.preloadSkillAudio(data.audio);
@@ -533,7 +535,7 @@ window.FF6VfxPlayer = (() => {
       this.se2Fired = false;
 
       if (prefab && ((prefab.emitters && prefab.emitters.length) || (prefab.sprites && prefab.sprites.length))) {
-        const emitters = (prefab.emitters || []).slice(0, 42);
+        const emitters = (prefab.emitters || []).slice(0, 56);
         for (const em of emitters) {
           const usage = em.usage != null ? em.usage : (prefab.usageType || 4);
           const posType = em.posType != null ? em.posType : (prefab.positionType || 5);
@@ -543,8 +545,9 @@ window.FF6VfxPlayer = (() => {
             this.emitterStates.push({
               em,
               anchor: anc,
+              liveAnchor: { x: anc.x, y: anc.y },
               curState: initSt,
-              wasActive: initSt.active,
+              wasActive: !(em.spawnDelay > 0) && initSt.active,
               playClock: 0,
               rateAcc: 0,
               burstFired: (em.bursts || []).map(() => 0),
@@ -563,6 +566,17 @@ window.FF6VfxPlayer = (() => {
       } else if (!(prefab && prefab.reactions && prefab.reactions.length)) {
         this._spawnFallbackParticles(this.anchors);
       }
+    }
+
+    _evalFlightAnchor(flight, fallbackAnc) {
+      const dur = Math.max(0.15, flight.dur || 0.6);
+      const u = Math.max(0, Math.min(1, (this.age - (flight.dly || 0)) / dur));
+      const cA = this.casterAnchor || { x: 428, y: 120, w: 53, h: 53 };
+      const tA = (this.anchors && this.anchors[0]) || fallbackAnc || { x: 175, y: 168, w: 80, h: 80 };
+      const startP = flight.fromC ? applyPositionType(cA, flight.st || 5) : applyPositionType(tA, flight.st || 5);
+      const endP = flight.fromC ? applyPositionType(tA, flight.en || 5) : applyPositionType(cA, flight.en || 5);
+      const arcY = Math.sin(u * Math.PI) * 18;
+      return { x: lerp(startP.x, endP.x, u), y: lerp(startP.y, endP.y, u) - arcY };
     }
 
     _spawnFallbackParticles(anchors) {
@@ -678,6 +692,10 @@ window.FF6VfxPlayer = (() => {
         rot: (initRotDeg * Math.PI) / 180,
         vrot: (rotSpdDeg * Math.PI) / 180,
         noise: em.noise || null,
+        clamp: em.clamp || null,
+        force: em.force || null,
+        trail: em.trail || null,
+        trailPts: em.trail ? [] : null,
         seed: Math.random() * 62.8,
         pivot: em.pivot || [0, 0],
         flip: em.flip || [0, 0],
@@ -723,8 +741,9 @@ window.FF6VfxPlayer = (() => {
         const svx = lvx * msx, svy = lvy * msy;
         const wvx = svx * c - svy * s;
         const wvy = svx * s + svy * c;
-        p.x = st.anchor.x + wx * VFX_SCALE;
-        p.y = st.anchor.y - wy * VFX_SCALE;
+        const anc = st.liveAnchor || st.anchor;
+        p.x = anc.x + wx * VFX_SCALE;
+        p.y = anc.y - wy * VFX_SCALE;
         p.vx = wvx * VFX_SCALE;
         p.vy = -wvy * VFX_SCALE;
         p.w = baseSzX * msx * VFX_SCALE;
@@ -738,10 +757,10 @@ window.FF6VfxPlayer = (() => {
     update(dt) {
       this.age += dt;
 
-      // Trigger synchronized VFX audio cues (se1 at delaySeTime, se2 at authentic climax se2At!)
+      // Trigger synchronized VFX audio cues (official sound_delay_list se1At / delaySeTime + climax se2At!)
       const au = (this.prefab && this.prefab.audio) || this.opts.audio;
       if (au && !this.opts.silent) {
-        const dly1 = (this.prefab && this.prefab.delaySeTime) || 0;
+        const dly1 = (au.se1At != null ? au.se1At : ((this.prefab && this.prefab.delaySeTime) || 0));
         if (!this.se1Fired && au.se1 && this.age >= dly1) {
           this.se1Fired = true;
           if (this.opts.onAudioCue) this.opts.onAudioCue(au.se1, 'se1');
@@ -754,17 +773,33 @@ window.FF6VfxPlayer = (() => {
         }
       }
 
+      const hasFollower = this.emitterStates.some((s) => s.em.follow);
+      const liveRx = hasFollower ? this.getReactionState() : null;
+
       for (const st of this.emitterStates) {
         const em = st.em;
-        const cur = evalNodeState(em, this.age);
+        const spDelay = em.spawnDelay || 0;
+        if (this.age < spDelay) {
+          st.wasActive = false;
+          continue;
+        }
+        if (em.flight) {
+          st.liveAnchor = this._evalFlightAnchor(em.flight, st.anchor);
+        } else if (em.follow === 'caster' && liveRx && liveRx.casterMove) {
+          st.liveAnchor = { x: liveRx.casterMove.x, y: liveRx.casterMove.y };
+        } else if (em.follow === 'target' && liveRx && liveRx.targetMove) {
+          st.liveAnchor = { x: st.anchor.x + liveRx.targetMove.dx, y: st.anchor.y + liveRx.targetMove.dy };
+        } else {
+          st.liveAnchor = st.anchor;
+        }
+        const cur = evalNodeState(em, this.age - spDelay);
         st.curState = cur;
 
         if (!cur.active) {
           st.wasActive = false;
           continue;
         }
-        // When an AnimationClip activates a previously inactive GO (e.g., Ultima Scale_Root / Screen,
-        // Ifrit screen_fire), playOnAwake restarts its local ParticleSystem clock!
+        // When an AnimationClip or sub-prefab spawn activates a GO, playOnAwake starts its local ParticleSystem clock!
         if (!st.wasActive) {
           st.wasActive = true;
           st.playClock = 0;
@@ -805,7 +840,7 @@ window.FF6VfxPlayer = (() => {
         }
       }
 
-      // Advance particles
+      // Advance particles (with v5 ForceModule, ClampVelocityModule drag, & TrailModule history!)
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.age += dt;
@@ -815,13 +850,48 @@ window.FF6VfxPlayer = (() => {
         }
         if (p.vrot) p.rot += p.vrot * dt;
         if (p.simSpace === 0) {
+          if (p.force) { p.lvx += p.force[0] * dt; p.lvy += p.force[1] * dt; }
           p.lvy += p.grav * dt;
+          if (p.clamp) {
+            const [cMag, cDamp] = p.clamp;
+            const spd = Math.hypot(p.lvx, p.lvy);
+            if (spd > cMag && spd > 0.01) {
+              const nextSpd = cMag + (spd - cMag) * Math.pow(1 - Math.min(0.95, cDamp), dt * 22);
+              const k = nextSpd / spd;
+              p.lvx *= k; p.lvy *= k;
+            }
+          }
           p.lx += p.lvx * dt;
           p.ly += p.lvy * dt;
+          if (p.trailPts && p.st) {
+            const cur = p.st.curState;
+            const anc = p.st.liveAnchor || p.st.anchor;
+            const rad = (cur.rot * Math.PI) / 180;
+            const c = Math.cos(rad), s = Math.sin(rad);
+            const wx = cur.x + (p.lx * cur.sx * c - p.ly * cur.sy * s);
+            const wy = cur.y + (p.lx * cur.sx * s + p.ly * cur.sy * c);
+            p.trailPts.push([anc.x + wx * VFX_SCALE, anc.y - wy * VFX_SCALE, p.age]);
+            if (p.trailPts.length > 14) p.trailPts.shift();
+          }
         } else {
+          if (p.force) { p.vx += p.force[0] * VFX_SCALE * dt; p.vy -= p.force[1] * VFX_SCALE * dt; }
           p.vy += (-p.grav) * VFX_SCALE * dt;
+          if (p.clamp) {
+            const [cMag, cDamp] = p.clamp;
+            const cPx = cMag * VFX_SCALE;
+            const spd = Math.hypot(p.vx, p.vy);
+            if (spd > cPx && spd > 0.01) {
+              const nextSpd = cPx + (spd - cPx) * Math.pow(1 - Math.min(0.95, cDamp), dt * 22);
+              const k = nextSpd / spd;
+              p.vx *= k; p.vy *= k;
+            }
+          }
           p.x += p.vx * dt;
           p.y += p.vy * dt;
+          if (p.trailPts) {
+            p.trailPts.push([p.x, p.y, p.age]);
+            if (p.trailPts.length > 14) p.trailPts.shift();
+          }
         }
       }
     }
@@ -846,6 +916,7 @@ window.FF6VfxPlayer = (() => {
         entityFlash: null, entityTint: null, entityCut: null,
         casterMove: null, targetMove: null, targetFlipY: false,
         casterAfterimage: null, casterMotion: '', casterFlipX: false,
+        multiSprites: [], dice: [],
         activeLabels: [],
       };
       const recs = this.prefab && this.prefab.reactions;
@@ -933,6 +1004,19 @@ window.FF6VfxPlayer = (() => {
           continue;
         }
 
+        // 4b) Dice (type=37) — Setzer Dice / Fixed Dice tumbling real 6-face FF6 die sprites (play=0 means hold during effect!)
+        if (r.type === 37 && r.diceFaces && r.diceFaces.length) {
+          if (t >= dly) {
+            out.dice.push({
+              faces: r.diceFaces,
+              posIdx: r.dicePos || 0,
+              age: t - dly,
+            });
+            addLbl('다이스 연출');
+          }
+          continue;
+        }
+
         // Remaining reactions are strictly time-windowed [dly, dly + play]
         const play = Math.max(0.05, rawPlay || r.actT || 0.6);
         if (t < dly || t > dly + play) continue;
@@ -977,6 +1061,19 @@ window.FF6VfxPlayer = (() => {
           const nw = Math.max(0, Math.min(1, (r.negaW != null ? r.negaW : 1) * fadeW));
           if (nw > out.screenInvert) out.screenInvert = nw;
           addLbl('네가포지 반전');
+        } else if (r.type === 8 && r.msTex) {
+          // MultiSprite (Hastega / Slowga / Regen / Star Prism scrolling tiled overlay!)
+          out.multiSprites.push({
+            tex: r.msTex,
+            scroll: r.msScroll || [1, 0],
+            color: r.msCol || [1, 1, 1, 1],
+            colorType: r.msColT || 0,
+            overlap: r.msOvr || 1.0,
+            age: t - dly,
+            fade: fadeW,
+            tType: r.tType,
+          });
+          addLbl('스크롤 오버레이');
         } else if (r.type === 9) {
           // Raster (SNES horizontal scanline heat/shockwave distortion: Ifrit Hellfire, Blitz, Bushido!)
           const amp = r.amp || [3, 1];
@@ -1068,8 +1165,11 @@ window.FF6VfxPlayer = (() => {
           if (isBack !== wantBack) continue;
           if (!wantBack && ((sp.camType === 4) !== filterCam4)) continue;
           if (!sp.tex) continue;
+          const spDelay = sp.spawnDelay || 0;
+          if (this.age < spDelay) continue;
+          const localAge = this.age - spDelay;
 
-          const cur = evalNodeState(sp, this.age);
+          const cur = evalNodeState(sp, localAge);
           if (!cur.active) continue;
 
           const im = loadImage(sp.tex);
@@ -1077,7 +1177,7 @@ window.FF6VfxPlayer = (() => {
 
           let rect = sp.rect || [0, 0, im.naturalWidth, im.naturalHeight];
           if (sp.anim && sp.anim.sprite && sp.anim.rects) {
-            const ri = sampleStepTrack(sp.anim.sprite, Math.min(this.age, sp.anim.dur || this.age), 0);
+            const ri = sampleStepTrack(sp.anim.sprite, Math.min(localAge, sp.anim.dur || localAge), 0);
             if (sp.anim.rects[ri]) rect = sp.anim.rects[ri];
           }
 
@@ -1091,8 +1191,9 @@ window.FF6VfxPlayer = (() => {
           const h = (rect[3] / ppu) * Math.abs(cur.sy) * VFX_SCALE;
           if (w < 0.5 || h < 0.5) continue;
 
-          const cx = sst.anchor.x + cur.x * VFX_SCALE;
-          const cy = sst.anchor.y - cur.y * VFX_SCALE;
+          const anc = sp.flight ? this._evalFlightAnchor(sp.flight, sst.anchor) : sst.anchor;
+          const cx = anc.x + cur.x * VFX_SCALE;
+          const cy = anc.y - cur.y * VFX_SCALE;
 
           // Unity Sprite.m_Rect.y is measured from the BOTTOM of the texture!
           const sx = Math.max(0, Math.min(im.naturalWidth - 1, rect[0]));
@@ -1139,8 +1240,9 @@ window.FF6VfxPlayer = (() => {
           const sly = p.ly * cur.sy;
           const wx = cur.x + (slx * c - sly * s);
           const wy = cur.y + (slx * s + sly * c);
-          px = p.st.anchor.x + wx * VFX_SCALE;
-          py = p.st.anchor.y - wy * VFX_SCALE;
+          const anc = p.st.liveAnchor || p.st.anchor;
+          px = anc.x + wx * VFX_SCALE;
+          py = anc.y - wy * VFX_SCALE;
           curW = p.lw * msx * VFX_SCALE * szMultX;
           curH = p.lh * msy * VFX_SCALE * szMultY;
           // Camera-facing Billboards (renderMode === 0) stay upright and only apply startRotation!
@@ -1173,6 +1275,25 @@ window.FF6VfxPlayer = (() => {
         }
 
         if (curW < 0.8 || curH < 0.8) continue;
+
+        // v5 TrailModule: draw glowing tapering ribbon behind moving particle!
+        if (p.trailPts && p.trailPts.length >= 2) {
+          const rgbaT = sampleGradient(p.grad, u, p.color || [1, 1, 1, 1]);
+          const trW = Math.max(1.2, curW * 0.28 * ((p.trail && p.trail[1]) || 0.7));
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          for (let ti = 1; ti < p.trailPts.length; ti++) {
+            const frac = ti / p.trailPts.length;
+            ctx.strokeStyle = `rgba(${Math.round(rgbaT[0]*255)},${Math.round(rgbaT[1]*255)},${Math.round(rgbaT[2]*255)},${(frac * 0.65 * emAlpha).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.8, trW * frac);
+            ctx.beginPath();
+            ctx.moveTo(p.trailPts[ti - 1][0], p.trailPts[ti - 1][1]);
+            ctx.lineTo(p.trailPts[ti][0], p.trailPts[ti][1]);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
 
         if (!p.tex) {
           ctx.save();
@@ -1515,6 +1636,7 @@ window.FF6VfxPlayer = (() => {
       entityFlash: null, entityTint: null, entityCut: null,
       casterMove: null, targetMove: null, targetFlipY: false,
       casterAfterimage: null, casterMotion: '', casterFlipX: false,
+      multiSprites: [], dice: [],
       activeLabels: [],
     };
     const seen = new Set();
@@ -1536,11 +1658,80 @@ window.FF6VfxPlayer = (() => {
       if (st.targetFlipY) agg.targetFlipY = true;
       if (st.casterAfterimage) agg.casterAfterimage = st.casterAfterimage;
       if (st.casterMotion) { agg.casterMotion = st.casterMotion; agg.casterFlipX = st.casterFlipX; }
+      if (st.multiSprites && st.multiSprites.length) agg.multiSprites.push(...st.multiSprites);
+      if (st.dice && st.dice.length) agg.dice.push(...st.dice);
       for (const l of st.activeLabels) {
         if (!seen.has(l)) { seen.add(l); agg.activeLabels.push(l); }
       }
     }
     return agg;
+  }
+
+  /**
+   * Draw ReactitonType.MultiSprite (type=8): scrolling tinted translucent overlays (Hastega, Slowga, Regen, Star Prism!).
+   */
+  function drawMultiSpriteOverlay(ctx, rState) {
+    if (!rState || !rState.multiSprites || !rState.multiSprites.length) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, STAGE_W, STAGE_H);
+    ctx.clip();
+    for (const ms of rState.multiSprites) {
+      const col = ms.color || [1, 1, 1, 1];
+      const tc = getTintedCanvas(ms.tex, col[0], col[1], col[2], true, true, null, null, null);
+      if (!tc) continue;
+      const tileW = Math.max(96, Math.round(tc.width * VFX_SCALE));
+      const tileH = Math.max(96, Math.round(tc.height * VFX_SCALE));
+      const sx = (ms.scroll && ms.scroll[0]) || 0;
+      const sy = (ms.scroll && ms.scroll[1]) || 0;
+      const offX = ((((sx * ms.age * tileW) % tileW) + tileW) % tileW);
+      const offY = ((((-sy * ms.age * tileH) % tileH) + tileH) % tileH);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0.08, Math.min(0.55, (ms.fade || 1) * 0.44 * (col[3] || 1)));
+      for (let x = -tileW + offX; x < STAGE_W; x += tileW) {
+        for (let y = -tileH + offY; y < STAGE_H; y += tileH) {
+          ctx.drawImage(tc, Math.round(x), Math.round(y), tileW + 1, tileH + 1);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Draw ReactitonType.Dice (type=37): Setzer's authentic tumbling 6-face FF6 Dice / Fixed Dice sprites!
+   */
+  function drawDiceOverlay(ctx, rState, targetAnchor) {
+    if (!rState || !rState.dice || !rState.dice.length) return;
+    const base = targetAnchor || { x: 175, y: 168 };
+    const n = rState.dice.length;
+    ctx.save();
+    for (let i = 0; i < n; i++) {
+      const d = rState.dice[i];
+      const faces = d.faces;
+      if (!faces || !faces.length) continue;
+      const settling = d.age >= 0.65;
+      const fIdx = settling
+        ? ((d.posIdx * 2 + 5) % faces.length)
+        : (Math.floor(d.age * 16 + d.posIdx * 3) % faces.length);
+      const face = faces[fIdx];
+      const im = loadImage(face.tex);
+      if (!im || !im.complete || !im.naturalWidth) continue;
+      const rect = face.rect || [0, 0, im.naturalWidth, im.naturalHeight];
+      const sw = Math.max(1, rect[2]), sh = Math.max(1, rect[3]);
+      const sy = Math.max(0, im.naturalHeight - (rect[1] + sh));
+      const dw = Math.round(sw * BATTLE_SCALE * 1.15);
+      const dh = Math.round(sh * BATTLE_SCALE * 1.15);
+      const spreadX = (d.posIdx - (n - 1) / 2) * 34;
+      const bounceY = settling ? 0 : Math.abs(Math.sin(d.age * 11 + d.posIdx)) * 28;
+      const dx = Math.round(base.x + spreadX);
+      const dy = Math.round(base.y - 44 - bounceY);
+      ctx.save();
+      ctx.translate(dx, dy);
+      if (!settling) ctx.rotate(d.age * 9 + d.posIdx);
+      ctx.drawImage(im, rect[0], sy, sw, sh, Math.round(-dw / 2), Math.round(-dh / 2), dw, dh);
+      ctx.restore();
+    }
+    ctx.restore();
   }
 
   /**
@@ -1630,6 +1821,8 @@ window.FF6VfxPlayer = (() => {
     loadVfxPrefab,
     getCastAuraVfxName,
     drawBattleBackground,
+    drawMultiSpriteOverlay,
+    drawDiceOverlay,
     drawAfterimageTrail,
     getUnitSpriteSize,
     applyPositionType,
