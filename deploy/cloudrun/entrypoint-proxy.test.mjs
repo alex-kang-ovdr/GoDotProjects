@@ -452,3 +452,69 @@ test('forge/server.cjs allows direct guest access without login gate when allowG
   assert.equal(sess.displayName, '게스트');
   assert.match(sess.accountKey, /^[a-f0-9]{64}$/);
 });
+
+test('proxyRequest + attachEdgeCompressionAndEtag rejects truncated upstream JSON with 502 instead of 200 truncated body', async t => {
+  const fullPayload = JSON.stringify({ ok: true, blob: 'x'.repeat(200000) });
+  const partialPayload = fullPayload.slice(0, 64000);
+
+  const upstream = http.createServer((req, res) => {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': Buffer.byteLength(fullPayload),
+    });
+    res.write(partialPayload, () => {
+      // Simulate premature upstream socket drop mid-JSON
+      req.socket.destroy();
+    });
+  });
+  await new Promise(resolve => upstream.listen(0, '127.0.0.1', resolve));
+  const upPort = upstream.address().port;
+
+  const proxy = http.createServer((req, res) => {
+    const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+    attachEdgeCompressionAndEtag(req, res, pathname);
+    proxyRequest(req, res, `http://127.0.0.1:${upPort}`, '/forge');
+  });
+  await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
+  const proxyPort = proxy.address().port;
+
+  t.after(async () => {
+    await new Promise(resolve => { proxy.close(resolve); proxy.closeAllConnections?.(); });
+    await new Promise(resolve => { upstream.close(resolve); upstream.closeAllConnections?.(); });
+  });
+
+  const res = await fetch(`http://127.0.0.1:${proxyPort}/forge/api/platform/projects/0bd41315e1caad182f0fbc44`, {
+    headers: { 'Accept-Encoding': 'br, gzip' },
+  });
+  assert.equal(res.status, 502);
+  const body = await res.json();
+  assert.equal(body.ok, false);
+  assert.match(String(body.error), /^UPSTREAM_/);
+});
+
+test('forge/server.cjs JSON responses include explicit Content-Length for truncation detection', async t => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-json-cl-'));
+  const srv = createForgeServer({
+    hubAuth: false,
+    platformWorkspace: path.join(tmpDir, 'platform'),
+    buildDirectory: path.join(tmpDir, 'builds'),
+  });
+  await new Promise(resolve => srv.listen(0, '127.0.0.1', resolve));
+  const port = srv.address().port;
+  t.after(async () => {
+    await new Promise(resolve => { srv.close(resolve); srv.closeAllConnections?.(); });
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  const res = await fetch(`http://127.0.0.1:${port}/api/platform/templates`);
+  assert.equal(res.status, 200);
+  const cl = Number(res.headers.get('content-length'));
+  const raw = Buffer.from(await res.arrayBuffer());
+  assert.equal(cl, raw.length, 'platform-api JSON responses must send exact Content-Length');
+
+  const healthRes = await fetch(`http://127.0.0.1:${port}/api/health`);
+  assert.equal(healthRes.status, 200);
+  const hcl = Number(healthRes.headers.get('content-length'));
+  const hraw = Buffer.from(await healthRes.arrayBuffer());
+  assert.equal(hcl, hraw.length, 'server.cjs json() responses must send exact Content-Length');
+});
