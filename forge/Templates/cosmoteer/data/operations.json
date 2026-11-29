@@ -104,7 +104,8 @@
       "faction": "imperium",
       "background": "bg_red_blue",
       "planet": "planet_sun",
-      "nebula": ""
+      "nebula": "",
+      "solar_hazard": true
     },
     {
       "id": "thermal_titan",

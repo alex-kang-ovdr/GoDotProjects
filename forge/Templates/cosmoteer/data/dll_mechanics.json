@@ -1,7 +1,7 @@
 {
-  "version": 12,
+  "version": 13,
   "assembly_sha256": "da314bf6d4d84224c7ab380c8b6cb6f67f1626e0ae92a6a8690fe3e997dfe788",
-  "traced_methods": 206,
+  "traced_methods": 226,
   "penetration": {
     "source_class": "Cosmoteer.Bullets.Hits.BulletPenetratingHit",
     "projectiles": {
@@ -564,5 +564,41 @@
     "mining_beam_range": 150.0,
     "mining_asteroid_mult": 2.2,
     "mining_armor_salvage_mult": 2.0
+  },
+  "weapon_fire_sync_modes": {
+    "source_class": "Cosmoteer.Ships.Parts.Weapons.Weapon",
+    "modes": [
+      "autofire",
+      "alternating",
+      "salvo",
+      "hold"
+    ],
+    "salvo_ready_window_sec": 0.25,
+    "alternating_phase_fraction": 0.5
+  },
+  "solar_corona_hazard": {
+    "source_class": "Cosmoteer.Ships.Parts.ExternalWallsManager",
+    "sun_planet_id": "planet_sun",
+    "default_scale": 2000.0,
+    "default_distance": 150.0,
+    "hull_heat_per_sec": 18.0,
+    "hull_dps": 95.0,
+    "armor_heat_mult": 0.45,
+    "shield_blocks_corona": true,
+    "shield_drain_dps": 240.0
+  },
+  "enemy_surrender_comms": {
+    "source_class": "Cosmoteer.Ships.AI.CommsModules.AIDialogueModule",
+    "hull_ratio_threshold": 0.38,
+    "firepower_advantage_ratio": 2.2,
+    "min_elapsed_sec": 4.0,
+    "tribute_bonus_ratio": 0.55
+  },
+  "status_combines_and_drain": {
+    "source_class": "Cosmoteer.Ships.Statuses.TileStatusHandler",
+    "disruptor_tick_interval": 0.2,
+    "disruptor_raw_drain_per_tick": 200.0,
+    "shield_overload_work_per_value": 0.1,
+    "fire_foam_inflate": 0.25
   }
 }

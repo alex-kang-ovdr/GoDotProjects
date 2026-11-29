@@ -16,7 +16,7 @@ class DllLogicExtractionTests(unittest.TestCase):
 
         trace = json.loads(LOGIC_TRACE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(trace["assembly"], "Cosmoteer")
-        self.assertGreaterEqual(len(trace["methods"]), 205)
+        self.assertGreaterEqual(len(trace["methods"]), 224)
         method_keys = {(m["type"], m["name"]) for m in trace["methods"]}
         for required in [
             ("Cosmoteer.Ships.Parts.Weapons.BulletEmitter", "Emit"),
@@ -86,6 +86,13 @@ class DllLogicExtractionTests(unittest.TestCase):
             ("Cosmoteer.Ships.ShipMetadata", "ReadFrom"),
             ("Cosmoteer.Ships.Roles.RoleUpdateInfo", "Apply"),
             ("Cosmoteer.Ships.AI.CommsModules.AIDialogueModule", "GetSurrenderDialogue"),
+            ("Cosmoteer.Ships.Parts.PartMetadata", "ApplyPreShipUpdate"),
+            ("Cosmoteer.Ships.Crew.Pathing.PathManager", "UpdateCosts"),
+            ("Cosmoteer.Ships.Parts.CommonBaseContiguityManager`1", "ProcessPartsNeedingSets"),
+            ("Cosmoteer.Ships.Parts.Weapons.BeamEmitter", "DoHitEffect"),
+            ("Cosmoteer.Ships.AI.CommsModules.AIDialogueModule", "OnAITick"),
+            ("Cosmoteer.Ships.Parts.ExternalWallsManager", "UpdateCell"),
+            ("Cosmoteer.Ships.Parts.Logic.TriggeredPartSwap", "OnTriggered"),
         ]:
             self.assertIn(required, method_keys, f"missing traced DLL method: {required}")
 
@@ -134,7 +141,12 @@ class DllLogicExtractionTests(unittest.TestCase):
         self.assertEqual(mech["thermal_missile_heat"]["max_tile_cost"], 3)
         self.assertEqual(mech["flak_airburst"]["blast_radius"], 4.0)
         self.assertEqual(mech["flak_airburst"]["anti_bullet_damage"], 3000.0)
-        self.assertEqual(mech["version"], 12)
+        self.assertEqual(mech["version"], 13)
+        self.assertEqual(mech["weapon_fire_sync_modes"]["modes"], ["autofire", "alternating", "salvo", "hold"])
+        self.assertTrue(mech["solar_corona_hazard"]["shield_blocks_corona"])
+        self.assertEqual(mech["solar_corona_hazard"]["default_scale"], 2000.0)
+        self.assertAlmostEqual(mech["enemy_surrender_comms"]["hull_ratio_threshold"], 0.38, places=4)
+        self.assertAlmostEqual(mech["status_combines_and_drain"]["disruptor_tick_interval"], 0.2, places=4)
         self.assertEqual(mech["tractor_beam_modes"]["acquire_range"], 300.0)
         self.assertEqual(mech["tractor_beam_modes"]["stretch_range"], 600.0)
         self.assertTrue(mech["tractor_beam_modes"]["bypass_shields"])

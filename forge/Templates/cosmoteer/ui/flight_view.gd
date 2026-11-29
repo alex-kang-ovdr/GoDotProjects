@@ -149,12 +149,21 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(22 + grid_step * _zoom, size.y - 11), "그리드 %dm" % roundi(grid_step), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, TEXT)
 	if battle.mission is Dictionary:
 		var env_info := CombatSystems.nebula_environment(battle.mission)
+		var badge_y := 10.0
 		if not str(env_info.label).is_empty():
 			var badge := str(env_info.label)
 			var bw := ThemeDB.fallback_font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
-			draw_rect(Rect2(Vector2(12, 10), Vector2(bw, 22)), Color("#07131d", 0.84), true)
-			draw_rect(Rect2(Vector2(12, 10), Vector2(bw, 22)), Color(str(env_info.color), 0.7), false, 1.2)
-			draw_string(ThemeDB.fallback_font, Vector2(19, 25), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(str(env_info.color)).lightened(0.25))
+			draw_rect(Rect2(Vector2(12, badge_y), Vector2(bw, 22)), Color("#07131d", 0.84), true)
+			draw_rect(Rect2(Vector2(12, badge_y), Vector2(bw, 22)), Color(str(env_info.color), 0.7), false, 1.2)
+			draw_string(ThemeDB.fallback_font, Vector2(19, badge_y + 15.0), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(str(env_info.color)).lightened(0.25))
+			badge_y += 26.0
+		if bool(battle.mission.get("solar_hazard", false)):
+			draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 18.0)), Color(1.0, 0.58, 0.14, 0.22), true)
+			var sbadge := "항성 코로나  ·  태양 열풍 (방어막 보호)"
+			var sbw := ThemeDB.fallback_font.get_string_size(sbadge, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
+			draw_rect(Rect2(Vector2(12, badge_y), Vector2(sbw, 22)), Color("#1d1007", 0.88), true)
+			draw_rect(Rect2(Vector2(12, badge_y), Vector2(sbw, 22)), Color("#ffa83b", 0.8), false, 1.2)
+			draw_string(ThemeDB.fallback_font, Vector2(19, badge_y + 15.0), sbadge, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ffd17a"))
 	if not battle.asteroids.is_empty():
 		var mtext := "화물 %d/%d  ·  채굴 %d CR" % [int(battle.cargo_total), int(battle.cargo_capacity), int(battle.mined_credits)]
 		if int(battle.mining_goal) > 0:

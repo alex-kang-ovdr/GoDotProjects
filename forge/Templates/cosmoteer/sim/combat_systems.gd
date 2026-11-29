@@ -2698,7 +2698,10 @@ static func tick_statuses(ship: Dictionary, dt: float) -> void:
 		if dd > 0.0:
 			part["disruptor_drain"] = maxf(0.0, dd - dt)
 			if int(part.energy) > 0:
-				part.energy = maxi(0, int(part.energy) - maxi(1, roundi(180.0 * dt)))
+				var st_cfg: Dictionary = get_dll_mechanics().get("status_combines_and_drain", {})
+				var tick_s := maxf(0.05, float(st_cfg.get("disruptor_tick_interval", 0.2)))
+				var drain_ps := float(st_cfg.get("disruptor_raw_drain_per_tick", 200.0)) / tick_s * 0.20
+				part.energy = maxi(0, int(part.energy) - maxi(1, roundi(drain_ps * dt)))
 
 
 static func part_salvage_value(row: Dictionary) -> int:
@@ -3295,3 +3298,95 @@ static func execute_tactical_ftl_jump(ship: Dictionary, other: Dictionary) -> Di
 		"beacon_locked": has_beacon,
 		"energy_spent": need_energy,
 	}
+
+
+## Wave 13 - Solar Corona Radiation & Sunward Shield Shadowing (`ExternalWallsManager` + `doodad_planet_mini_sun.rules`):
+## Sunward ArcShields absorb solar radiation (`shield_drain_dps`); if unshielded toward the star, exposed exterior sunward parts heat & scorch.
+static func tick_solar_corona_hazard(ship: Dictionary, sun_world_dir: Vector2, dt: float) -> Dictionary:
+	var out := {"shielded": false, "exposed_parts": 0, "ignited": [], "destroyed": [], "shields_collapsed": []}
+	if dt <= 0.0 or ship.is_empty() or sun_world_dir.length_squared() < 1e-6:
+		return out
+	var cfg: Dictionary = get_dll_mechanics().get("solar_corona_hazard", {})
+	var toward_sun := -sun_world_dir.normalized()
+	var sh_drain := float(cfg.get("shield_drain_dps", 240.0)) * dt
+	# Check if any active shield faces toward the sun within its protective arc
+	for sid in SHIELD_IDS:
+		for suid_var in ship.get("ids", {}).get(sid, []):
+			var suid := int(suid_var)
+			var sp: Dictionary = ship.parts[suid]
+			if float(sp.get("hp", 0.0)) <= 0.0 or not bool(sp.get("shield_active", false)) or float(sp.get("shield_hp", 0.0)) <= 0.0:
+				continue
+			var facing := shield_world_facing(ship, sp)
+			var half_arc := float(sp.get("shield_arc_rad", deg_to_rad(110.0))) * 0.5
+			if absf(wrapf(toward_sun.angle() - facing, -PI, PI)) <= half_arc + 0.15:
+				out["shielded"] = true
+				if apply_shield_damage(sp, sh_drain):
+					out.shields_collapsed.append(suid)
+				return out
+	# Unshielded: identify outermost sunward parts (`ExternalWallsManager`)
+	var local_sun := toward_sun.rotated(-float(ship.get("heading", 0.0)))
+	var perp := Vector2(-local_sun.y, local_sun.x)
+	var buckets := {} # lane_int -> {"proj": float, "uid": int}
+	var parts: Dictionary = ship.get("parts", {})
+	for uid_var in parts:
+		var uid := int(uid_var)
+		var p: Dictionary = parts[uid]
+		if float(p.get("hp", 0.0)) <= 0.0 or bool(p.get("severed", false)):
+			continue
+		var pc := Vector2(p.cell) + Vector2(p.size) * 0.5
+		var lane := roundi(pc.dot(perp) * 0.5)
+		var proj := pc.dot(local_sun)
+		if not buckets.has(lane) or proj > float(buckets[lane].proj):
+			buckets[lane] = {"proj": proj, "uid": uid}
+	var hull_heat := float(cfg.get("hull_heat_per_sec", 18.0)) * dt
+	var hull_dmg := float(cfg.get("hull_dps", 95.0)) * dt
+	var armor_mult := float(cfg.get("armor_heat_mult", 0.45))
+	var touched := {}
+	for b_val in buckets.values():
+		var uid := int(b_val.uid)
+		if touched.has(uid):
+			continue
+		touched[uid] = true
+		var p: Dictionary = parts[uid]
+		var is_arm := str(p.get("id", "")).contains("armor")
+		var mult := armor_mult if is_arm else 1.0
+		p["heat"] = minf(135.0, float(p.get("heat", 0.0)) + hull_heat * mult)
+		var prev_hp := float(p.hp)
+		p["hp"] = maxf(0.0, prev_hp - hull_dmg * mult)
+		out["exposed_parts"] = int(out["exposed_parts"]) + 1
+		if float(p.hp) <= 0.0 and prev_hp > 0.0:
+			out.destroyed.append(uid)
+		elif not is_arm and float(p.get("heat", 0.0)) >= 48.0 and ignite_part(p, 0.35):
+			out.ignited.append(uid)
+	return out
+
+
+## Wave 13 - Enemy Diplomatic Surrender Evaluation (`AIDialogueModule.OnAITick` + `GetSurrenderForPrice`):
+## Evaluates whether a crippled enemy ship hails the player with a credit surrender tribute offer.
+static func evaluate_enemy_surrender(player_ship: Dictionary, enemy_ship: Dictionary, elapsed: float) -> Dictionary:
+	var cfg: Dictionary = get_dll_mechanics().get("enemy_surrender_comms", {})
+	if elapsed < float(cfg.get("min_elapsed_sec", 4.0)) or player_ship.is_empty() or enemy_ship.is_empty():
+		return {"surrenders": false, "tribute": 0}
+	var e_hp := 0.0
+	var e_max := 0.0
+	var e_cost := 0.0
+	var e_bridges := 0
+	for p_var in enemy_ship.get("parts", {}).values():
+		var p: Dictionary = p_var
+		e_max += float(p.get("max_hp", 0.0))
+		if float(p.get("hp", 0.0)) > 0.0 and not bool(p.get("severed", false)):
+			e_hp += float(p.hp)
+			if is_bridge(str(p.get("id", ""))):
+				e_bridges += 1
+		e_cost += 650.0
+	if e_bridges <= 0 or e_max <= 0.0:
+		return {"surrenders": false, "tribute": 0}
+	var hull_ratio := e_hp / e_max
+	if hull_ratio > float(cfg.get("hull_ratio_threshold", 0.38)):
+		return {"surrenders": false, "tribute": 0}
+	var p_fp := ship_firepower_rating(player_ship)
+	var e_fp := ship_firepower_rating(enemy_ship)
+	if p_fp < maxf(50.0, e_fp * float(cfg.get("firepower_advantage_ratio", 2.2))):
+		return {"surrenders": false, "tribute": 0}
+	var tribute := roundi(float(surrender_bribe_cost(maxf(100.0, e_fp), maxf(100.0, p_fp), maxf(4000.0, e_cost))) * float(cfg.get("tribute_bonus_ratio", 0.55)))
+	return {"surrenders": true, "tribute": maxi(500, tribute), "hull_ratio": hull_ratio}

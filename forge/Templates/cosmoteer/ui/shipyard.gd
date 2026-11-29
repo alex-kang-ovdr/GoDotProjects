@@ -13,6 +13,7 @@ const Operations = preload("res://sim/operations.gd")
 const RESULTS := {"win":"승리", "loss":"패배", "draw":"무승부"}
 const OUTCOMES := {"own_bridge":"아군 함교 파괴", "enemy_bridge":"적 함교 제압", "protected_bridge":"보호 대상 함교 파괴",
 	"own_weapons":"아군 무장 상실", "disarmed":"적 무장 제거", "survived":"대피 시간 확보", "mined":"목표 자원 채굴 완료",
+	"enemy_surrender":"적함 항복 수락",
 	"mutual_bridge":"양쪽 함교 파괴", "mutual_weapons":"양쪽 무장 상실", "stalemate":"교전 교착"}
 const CORE := {
 	"cosmoteer.corridor":"통로", "cosmoteer.conveyor":"컨베이어 통로", "cosmoteer.airlock":"에어록",

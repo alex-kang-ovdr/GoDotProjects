@@ -251,6 +251,27 @@ TARGET_METHODS: list[tuple[str, str]] = [
     ("Cosmoteer.Ships.Resources.ResourceManager", "GetUsableConstructionResources"),
     ("Cosmoteer.Simulation.Stasis.StasisSpawner", "AdjustDestForAvoidance"),
     ("Cosmoteer.Ships.AI.CommsModules.AIDialogueModule", "GetSurrenderDialogue"),
+    # Wave 13: Part metadata pre/post updates, dynamic pathing costs, contiguity sets, beam hit/media effects, AI comms tick & serialization, resource job lifecycle, nebula pathfinding & external hull walls
+    ("Cosmoteer.Ships.Parts.PartMetadata", "ApplyPreShipUpdate"),
+    ("Cosmoteer.Ships.Parts.PartMetadata", "ApplyPostShipUpdate"),
+    ("Cosmoteer.Ships.Crew.Pathing.PathManager", "UpdateCosts"),
+    ("Cosmoteer.Ships.Crew.Pathing.PathManager", "RemoveCosts"),
+    ("Cosmoteer.Ships.Crew.Pathing.PathManager", "EnlargeToFit"),
+    ("Cosmoteer.Ships.Crew.ShipCrew", "Cosmoteer.Ships.Crew.ShipCrewManager.IShipCrewMembers.UpdatePostMovement"),
+    ("Cosmoteer.Ships.Parts.CommonBaseContiguityManager`1", "ProcessPartsNeedingSets"),
+    ("Cosmoteer.Ships.Parts.CommonBaseContiguityManager`1", "UpdateContiguity"),
+    ("Cosmoteer.Ships.Parts.Weapons.BeamEmitter", "DoHitEffect"),
+    ("Cosmoteer.Ships.Parts.Weapons.BeamEmitter", "UpdateMediaNodes"),
+    ("Cosmoteer.Ships.AI.CommsModules.AIDialogueModule", "OnAITick"),
+    ("Cosmoteer.Ships.AI.ShipAI", "ReadFrom"),
+    ("Cosmoteer.Ships.AI.ShipAI", "WriteTo"),
+    ("Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob", "IsValidFor"),
+    ("Cosmoteer.Ships.Crew.Jobs.ResourceTransferJob", "Cancel"),
+    ("Cosmoteer.Ships.Commands.Command", "AdjustDesiredDestForTooClose"),
+    ("Cosmoteer.Ships.Commands.Command", "AdjustDesiredDestForNebulaPathfinding"),
+    ("Cosmoteer.Ships.Parts.ExternalWallsManager", "UpdateCell"),
+    ("Cosmoteer.Ships.Commands.BaseFollowCommand", "InputImpl"),
+    ("Cosmoteer.Ships.Parts.Logic.TriggeredPartSwap", "OnTriggered"),
 ]
 
 # Single-byte CIL opcodes operand lengths (excluding variable switch 0x45 and 0xFE two-byte prefix)
@@ -610,9 +631,14 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
     beacon_rad = _read_float_rule(data_root / "ships/terran/hyperdrive_beacon/hyperdrive_beacon.rules", r"Type\s*=\s*FtlBeacon[\s\S]{0,60}?Radius\s*=\s*([0-9.]+)", 0.6)
     mining_rng = _read_float_rule(data_root / "shots/mining_beam_small/mining_beam_small.rules", r"\bRange\s*=\s*([0-9.]+)", 150.0)
     armor_exp_res_pct = _read_float_rule(data_root / "ships/terran/armor/armor.rules", r"explosive\s*=\s*([0-9.]+)%", 50.0)
+    sun_scale = _read_float_rule(data_root / "doodads/planets/doodad_planet_mini_sun.rules", r"DefaultScale\s*=\s*([0-9.]+)", 2000.0)
+    sun_dist = _read_float_rule(data_root / "doodads/planets/doodad_planet_mini_sun.rules", r"DefaultDistance\s*=\s*([0-9.]+)", 150.0)
+    disrupt_tick = _read_float_rule(data_root / "statuses/disruptor_drain/disruptor_drain.rules", r"TickInterval\s*=\s*([0-9.]+)", 0.2)
+    sh_ov_work = _read_float_rule(data_root / "statuses/shield_overload/shield_overload.rules", r"WorkPerValueChange\s*=\s*([0-9.]+)", 0.1)
+    foam_inflate = _read_float_rule(data_root / "statuses/fire_foam/fire_foam.rules", r"Inflate\s*=\s*([0-9.]+)", 0.25)
 
     mechanics = {
-        "version": 12,
+        "version": 13,
         "assembly_sha256": dll_sha,
         "traced_methods": len(methods),
         "penetration": {
@@ -1068,6 +1094,37 @@ def extract_dll_mechanics(inspector: DllInspector, data_root: Path) -> tuple[dic
             "mining_beam_range": mining_rng,
             "mining_asteroid_mult": 2.2,
             "mining_armor_salvage_mult": 2.0,
+        },
+        "weapon_fire_sync_modes": {
+            "source_class": "Cosmoteer.Ships.Parts.Weapons.Weapon",
+            "modes": ["autofire", "alternating", "salvo", "hold"],
+            "salvo_ready_window_sec": 0.25,
+            "alternating_phase_fraction": 0.5,
+        },
+        "solar_corona_hazard": {
+            "source_class": "Cosmoteer.Ships.Parts.ExternalWallsManager",
+            "sun_planet_id": "planet_sun",
+            "default_scale": sun_scale,
+            "default_distance": sun_dist,
+            "hull_heat_per_sec": 18.0,
+            "hull_dps": 95.0,
+            "armor_heat_mult": 0.45,
+            "shield_blocks_corona": True,
+            "shield_drain_dps": 240.0,
+        },
+        "enemy_surrender_comms": {
+            "source_class": "Cosmoteer.Ships.AI.CommsModules.AIDialogueModule",
+            "hull_ratio_threshold": 0.38,
+            "firepower_advantage_ratio": 2.2,
+            "min_elapsed_sec": 4.0,
+            "tribute_bonus_ratio": 0.55,
+        },
+        "status_combines_and_drain": {
+            "source_class": "Cosmoteer.Ships.Statuses.TileStatusHandler",
+            "disruptor_tick_interval": disrupt_tick,
+            "disruptor_raw_drain_per_tick": round(disrupt_tick * 1000.0, 2),
+            "shield_overload_work_per_value": sh_ov_work,
+            "fire_foam_inflate": foam_inflate,
         },
     }
     return logic_trace, mechanics

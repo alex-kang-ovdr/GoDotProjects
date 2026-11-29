@@ -35,6 +35,8 @@ var salvage_credits := 0
 var player_command := "manual"
 var missile_mode := "he"
 var tractor_mode := "pull"
+var fire_mode := "autofire"
+var enemy_surrender_offer := 0
 var result := "idle"
 var outcome_reason := ""
 var mission: Dictionary = {}
@@ -72,6 +74,8 @@ func start(design, opponent = null, operation: Dictionary = {}) -> bool:
 	salvage_credits = 0
 	player_command = "manual"
 	tractor_mode = "pull"
+	fire_mode = "autofire"
+	enemy_surrender_offer = 0
 	player.clear()
 	enemy.clear()
 	elapsed = 0.0
@@ -126,6 +130,21 @@ func set_tractor_mode(mode: String) -> bool:
 	if not (mode in ["pull", "push", "tether"]):
 		return false
 	tractor_mode = mode
+	return true
+
+
+func set_fire_mode(mode: String) -> bool:
+	if not (mode in ["autofire", "alternating", "salvo", "hold"]):
+		return false
+	fire_mode = mode
+	return true
+
+
+func accept_enemy_surrender() -> bool:
+	if result != "active" or enemy_surrender_offer <= 0:
+		return false
+	salvage_credits += enemy_surrender_offer
+	_finish("win", "enemy_surrender")
 	return true
 
 
@@ -578,6 +597,9 @@ func step(seconds: float) -> void:
 		ion_beams.clear()
 		_operate(player, enemy, "player", target_uid)
 		_operate(enemy, player, "enemy", enemy_target_uid)
+		if result == "active" and _tick % HZ == 0 and str(mission.get("objective", "duel")) == "duel":
+			var sur := CombatSystems.evaluate_enemy_surrender(player, enemy, elapsed)
+			enemy_surrender_offer = int(sur.get("tribute", 0)) if bool(sur.get("surrenders", false)) else 0
 
 
 func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) -> void:
@@ -623,9 +645,14 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 		ship.command = ship.command or part.energy > 0
 	var env_info := CombatSystems.nebula_environment(mission)
 	var range_mult := CombatSystems.sensor_range_mult(ship) * float(env_info.range_mult)
+	var eff_fire_mode := fire_mode if side == "player" else "autofire"
 	for uid in _ids_of(ship, CombatSystems.PROJECTILE_WEAPON_IDS):
 		var gun: Dictionary = ship.parts[uid]
 		var need_crew := int(gun.stats.get("crew_required", 1))
+		if eff_fire_mode == "hold":
+			gun.aim_status = "ready" if (gun.hp > 0 and ship.command) else "offline"
+			gun.release = -1
+			continue
 		if gun.hp <= 0 or bool(gun.get("severed", false)) or gun.staffed < need_crew or not ship.command or gun.energy < gun.stats.min_resources_used or not _alive(other, target):
 			gun.aim_status = "offline"
 			gun.release = -1
@@ -673,6 +700,25 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			if gun.id == CombatSystems.CHAINGUN:
 				base_interval = lerpf(float(gun.stats.fire_interval), float(gun.stats.get("fire_interval_min", 0.09)), float(gun.get("chaingun_spin", 0.0))) * CombatSystems.factory_reload_mult(ship, gun.id, active_mode)
 			base_interval *= float(oc_prof.get("fire_interval_mult", 1.0))
+			if eff_fire_mode == "alternating":
+				var alt_map: Dictionary = ship.get("_alt_gate", {})
+				var gate_t := int(alt_map.get(gun.id, 0))
+				if _tick < gate_t:
+					continue
+				var same_cnt := maxi(1, ship.ids.get(gun.id, []).size())
+				alt_map[gun.id] = _tick + maxi(2, roundi(base_interval * HZ / float(same_cnt)))
+				ship["_alt_gate"] = alt_map
+			elif eff_fire_mode == "salvo":
+				var sibling_wait := false
+				for sib_uid in ship.ids.get(gun.id, []):
+					if int(sib_uid) == int(uid):
+						continue
+					var sib: Dictionary = ship.parts[sib_uid]
+					if sib.hp > 0 and sib.release < 0 and int(sib.ready) > _tick and (int(sib.ready) - _tick) <= 15:
+						sibling_wait = true
+						break
+				if sibling_wait:
+					continue
 			gun.release = _tick + roundi(gun.stats.fire_delay * HZ)
 			gun.ready = _tick + maxi(1, roundi(base_interval * HZ))
 		if _tick >= gun.release:
@@ -732,7 +778,9 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 				})
 				CombatSystems.apply_weapon_recoil(ship, muzzle, direction, bolt_kind, dmg_mult)
 				_record("shot", side, uid, target)
-	var active_ions := CombatSystems.tick_ion_beams(ship, other, side, target, DT)
+	var active_ions: Array[Dictionary] = []
+	if eff_fire_mode != "hold":
+		active_ions = CombatSystems.tick_ion_beams(ship, other, side, target, DT)
 	active_ions.append_array(CombatSystems.tick_tractor_beams(ship, other, side, DT, tractor_mode if side == "player" else "pull"))
 	active_ions.append_array(CombatSystems.tick_manipulator_beams(ship, side, DT))
 	if side == "player" and not asteroids.is_empty():
@@ -797,6 +845,17 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 				events[-1].pos = part_world(ship, int(suid))
 			for duid in strike.get("destroyed", []):
 				_on_part_destroyed(ship, int(duid), storm_attacker, int(duid), part_world(ship, int(duid)))
+	if bool(mission.get("solar_hazard", false)):
+		var sun_rep := CombatSystems.tick_solar_corona_hazard(ship, Vector2(0.0, 1.0), DT)
+		var sun_attacker := "enemy" if side == "player" else "player"
+		for c_suid in sun_rep.get("shields_collapsed", []):
+			_record("shield_down", sun_attacker, int(c_suid), int(c_suid))
+			events[-1].pos = part_world(ship, int(c_suid))
+		for s_ign in sun_rep.get("ignited", []):
+			_record("fire_start", side, int(s_ign), int(s_ign))
+			events[-1].pos = part_world(ship, int(s_ign))
+		for s_dead in sun_rep.get("destroyed", []):
+			_on_part_destroyed(ship, int(s_dead), sun_attacker, int(s_dead), part_world(ship, int(s_dead)))
 	var pd_shots := CombatSystems.tick_point_defense(ship, side, projectiles, DT)
 	pd_shots.append_array(CombatSystems.tick_flak_defense(ship, side, projectiles, DT))
 	if not pd_shots.is_empty():

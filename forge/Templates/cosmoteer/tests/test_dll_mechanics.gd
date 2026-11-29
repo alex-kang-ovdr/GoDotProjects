@@ -576,5 +576,43 @@ func test() -> void:
 	var ftl_rep := CombatSystems.execute_tactical_ftl_jump(ftl_ship, ftl_target)
 	_check(bool(ftl_rep.jumped) and bool(ftl_rep.beacon_locked) and Vector2(ftl_ship.position).distance_to(Vector2(215.0, 0.0)) < 0.5, "Tactical FTL Jump with Hyperdrive Beacon blinks directly to zero-scatter rear flank")
 
+	# 38. Wave 13 - Solar Corona sunward shield shadowing vs unshielded exterior heating, Weapon Fire Sync Modes (hold/alternating/salvo) & Enemy Diplomatic Surrender offer
+	_check(int(mech.get("version", 0)) >= 13 and int(mech.get("traced_methods", 0)) >= 224, "dll_mechanics.json v13 traces >= 224 Cosmoteer.dll methods")
+	var sun_shielded := {
+		"position": Vector2.ZERO, "center_of_mass": Vector2.ZERO, "heading": 0.0,
+		"ids": {CombatSystems.SHIELD_SMALL: [1701]},
+		"parts": {
+			1701: {"uid": 1701, "id": CombatSystems.SHIELD_SMALL, "hp": 2000.0, "cell": Vector2i(0, 0), "size": Vector2i(2, 2), "rest_angle": -PI * 0.5, "shield_active": true, "shield_hp": 5000.0, "shield_max_hp": 6000.0, "shield_arc_rad": deg_to_rad(120.0), "stats": {}},
+			1702: {"uid": 1702, "id": CombatSystems.REACTOR_SMALL, "hp": 2000.0, "cell": Vector2i(0, 2), "size": Vector2i(2, 2), "heat": 0.0, "severed": false},
+		},
+	}
+	var sc_sh := CombatSystems.tick_solar_corona_hazard(sun_shielded, Vector2(0.0, 1.0), 1.0)
+	_check(bool(sc_sh.shielded) and float(sun_shielded.parts[1702].heat) == 0.0 and float(sun_shielded.parts[1701].shield_hp) < 5000.0, "Sunward ArcShield blocks Solar Corona radiation from heating interior hull")
+	sun_shielded.parts[1701].shield_active = false
+	var sc_unsh := CombatSystems.tick_solar_corona_hazard(sun_shielded, Vector2(0.0, 1.0), 1.0)
+	_check(not bool(sc_unsh.shielded) and int(sc_unsh.exposed_parts) >= 1 and float(sun_shielded.parts[1701].heat) > 10.0, "Unshielded exterior sunward parts absorb Solar Corona heat & damage")
+	var sur_player := {
+		"parts": {
+			1: {"id": CombatSystems.CANNON_DECK, "hp": 8000.0, "max_hp": 8000.0, "severed": false, "stats": {"damage": 4200.0, "fire_interval": 2.2}},
+			2: {"id": CombatSystems.SHIELD_LARGE, "hp": 4000.0, "max_hp": 4000.0, "severed": false, "shield_max_hp": 18000.0, "stats": {}},
+		},
+	}
+	var sur_enemy := {
+		"parts": {
+			11: {"id": CombatSystems.BRIDGE_SMALL, "hp": 800.0, "max_hp": 2000.0, "severed": false, "stats": {}},
+			12: {"id": "cosmoteer.armor", "hp": 0.0, "max_hp": 4000.0, "severed": false, "stats": {}},
+		},
+	}
+	var sur_eval := CombatSystems.evaluate_enemy_surrender(sur_player, sur_enemy, 8.0)
+	_check(bool(sur_eval.surrenders) and int(sur_eval.tribute) >= 500, "AIDialogueModule crippled disarmed enemy offers credit surrender tribute (%d CR)" % int(sur_eval.tribute))
+	var d_sync := ShipDesign.new()
+	d_sync.flight_starter()
+	var b_sync := ShipBattle.new()
+	_check(b_sync.start(d_sync) and b_sync.set_fire_mode("hold"), "ShipBattle supports weapon fire sync modes (hold/alternating/salvo/autofire)")
+	b_sync.step(3.0)
+	_check(int(b_sync.player.shots) == 0, "Hold Fire mode prevents player weapons from expending shots")
+	b_sync.enemy_surrender_offer = 1250
+	_check(b_sync.accept_enemy_surrender() and b_sync.result == "win" and b_sync.outcome_reason == "enemy_surrender" and b_sync.salvage_credits >= 1250, "Accepting enemy surrender awards tribute credits and resolves victory")
+
 	print("DLL mechanics checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

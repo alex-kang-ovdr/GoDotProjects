@@ -12,6 +12,7 @@ const RESULTS := {"win":"승리", "loss":"패배", "draw":"무승부"}
 const OUTCOMES := {
 	"own_bridge":"아군 함교 파괴", "enemy_bridge":"적 함교 제압", "protected_bridge":"보호할 적 함교 파괴",
 	"own_weapons":"아군 무장 상실", "disarmed":"적 무장 모두 제거", "survived":"대피 시간 확보", "mined":"목표 자원 채굴 완료",
+	"enemy_surrender":"적함 항복 수락",
 	"mutual_bridge":"양쪽 함교 파괴", "mutual_weapons":"양쪽 무장 상실", "stalemate":"교전 교착",
 }
 const ACTIONS := {
@@ -58,6 +59,8 @@ var shield_target_button: Button
 var missile_mode_button: Button
 var tractor_mode_button: Button
 var ftl_jump_button: Button
+var fire_mode_button: Button
+var surrender_button: Button
 var command_button: Button
 var sfx_button: Button
 var sfx
@@ -143,6 +146,14 @@ func build(host) -> void:
 	row.add_child(shield_target_button)
 	row.add_child(lab.button("적 반응로",_choose_any.bind(CombatSystems.REACTOR_IDS)))
 	row.add_spacer(false)
+	fire_mode_button = lab.button("F  사격: 자유",_cycle_fire_mode)
+	fire_mode_button.focus_mode = Control.FOCUS_NONE
+	row.add_child(fire_mode_button)
+	surrender_button = lab.button("Y  항복 수락",_accept_surrender)
+	surrender_button.focus_mode = Control.FOCUS_NONE
+	surrender_button.visible = false
+	surrender_button.add_theme_stylebox_override("normal", lab.box(Color("#3d2814"), lab.GOLD, 8))
+	row.add_child(surrender_button)
 	missile_mode_button = lab.button("탄두: HE",_cycle_missile_mode)
 	missile_mode_button.focus_mode = Control.FOCUS_NONE
 	row.add_child(missile_mode_button)
@@ -264,6 +275,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_J and ftl_jump_button != null and ftl_jump_button.visible:
 		_trigger_ftl_jump()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F and fire_mode_button != null and fire_mode_button.visible:
+		_cycle_fire_mode()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Y and surrender_button != null and surrender_button.visible:
+		_accept_surrender()
+		get_viewport().set_input_as_handled()
 
 func _toggle_sfx() -> void:
 	if sfx == null:
@@ -296,6 +313,23 @@ func _trigger_ftl_jump() -> void:
 		if sfx != null:
 			sfx.play("shield_hit")
 		_refresh()
+
+
+func _cycle_fire_mode() -> void:
+	if battle == null or battle.result != "active":
+		return
+	var order := ["autofire", "alternating", "salvo", "hold"]
+	var idx := (order.find(battle.fire_mode) + 1) % order.size()
+	battle.set_fire_mode(order[idx])
+	_refresh()
+
+
+func _accept_surrender() -> void:
+	if battle == null or paused or battle.result != "active":
+		return
+	if battle.accept_enemy_surrender():
+		_refresh()
+		finished.emit(battle.result)
 
 func _cycle_command() -> void:
 	if battle == null or battle.result != "active":
@@ -519,6 +553,15 @@ func _refresh() -> void:
 		var ftl_cd := float(battle.player.get("ftl_cooldown", 0.0))
 		ftl_jump_button.disabled = paused or not active or ftl_cd > 0.0 or ftl_energy < 350 or not battle.player.command
 		ftl_jump_button.text = ("도약 충전 %.0f초" % ceilf(ftl_cd)) if ftl_cd > 0.0 else "J  초공간 도약"
+	if fire_mode_button != null:
+		var fm_labels := {"autofire": "F  사격: 자유", "alternating": "F  사격: 교차", "salvo": "F  사격: 일제", "hold": "F  사격: 중지"}
+		fire_mode_button.text = str(fm_labels.get(battle.fire_mode, "F  사격: 자유"))
+		fire_mode_button.disabled = not active
+	if surrender_button != null:
+		var offer := int(battle.enemy_surrender_offer)
+		surrender_button.visible = active and offer > 0
+		if offer > 0:
+			surrender_button.text = "Y  항복 수락 (+%d CR)" % offer
 	var cmd_labels := {"manual":"수동", "attack":"공격", "standoff":"원거리", "orbit":"선회", "salvage":"채굴·인양"}
 	command_button.text = "명령: " + str(cmd_labels.get(battle.player_command, "수동"))
 	var target: Dictionary = battle.enemy.parts.get(battle.target_uid,{})
