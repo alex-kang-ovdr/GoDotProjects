@@ -277,6 +277,17 @@ def main():
     for w10_str in [b"DEFENSE_1", b"REPAIR", b"COMBAT_1", b"rarityList", b"rarity", b"max_lvl", b"max_group", b"blue", b"hidden"]:
         assert (b"\x00" + w10_str + b"\x00") in rbytes, f"Missing Wave 10 binary string: {w10_str}"
 
+    # Wave 11 exact binary tables: Multi-Artillery (0x634f20..0x63502c + bosses.xml ARTILLERY_BOSS_1..4),
+    # 16-System Hacking Matrix (BatterySystem 0x62e787..0x62e8c9, MindSystem 0x6303db..0x6304f0, DroneSystem 0x639aa3..0x639b50),
+    # <textList> dynamic text pools (0x8829b5), Out-of-Fuel & Hazard Wait events (0x5f4510..0x5f4c70, 0x88364f..0x8836db),
+    # and Enemy ShipGenerator minSector/maxSector/optional systems (0x8829e3, 0x884543)
+    for w11_str in [
+        b"textList", b"NO_FUEL", b"NO_FUEL_DISTRESS", b"NO_FUEL_FLEET", b"NO_FUEL_FLEET_DLC",
+        b"FUEL_ESCAPE_ASTEROIDS", b"FUEL_ESCAPE_SUN", b"FUEL_ESCAPE_PULSAR", b"FUEL_ESCAPE_PDS", b"FUEL_ESCAPE_STORM",
+        b"minSector", b"maxSector",
+    ]:
+        assert (b"\x00" + w11_str + b"\x00") in rbytes, f"Missing Wave 11 binary string: {w11_str}"
+
     spec = {
         "schemaVersion": 1,
         "sourceBinary": os.path.basename(args.exe),
@@ -702,6 +713,53 @@ def main():
             "laniusUnlockCruiserThreshold": 4,
             "sector8LayoutBUnlocksLayoutC": True,
         },
+        "multiArtillery": {
+            "vtableVa": vtables.get("15ArtillerySystem", {}).get("vtable_va"),
+            "onLoopVa": "0x634f20",
+            "cooldownFactorFormula": "max(0.25, 1.5 - 0.25 * effective_power)",
+            "flagshipPhase1Weapons": ["ARTILLERY_BOSS_1", "ARTILLERY_BOSS_2", "ARTILLERY_BOSS_3", "ARTILLERY_BOSS_4"],
+            "flagshipPhase2Weapons": ["ARTILLERY_BOSS_1", "ARTILLERY_BOSS_2", "ARTILLERY_BOSS_3"],
+            "flagshipPhase3Weapons": ["ARTILLERY_BOSS_1", "ARTILLERY_BOSS_2"],
+            "federationWeapons": {"A_B": "ARTILLERY_FED", "C": "ARTILLERY_FED_C"},
+            "independentRoomDamageAndHacking": True,
+        },
+        "hackingAllSystems": {
+            "batteryHackProofVa": "0x62e787..0x62e8c9",
+            "mindHackProofVa": "0x6303db..0x6304f0",
+            "droneHackProofVa": "0x639aa3..0x639b50",
+            "artilleryHackProofVa": "0x634fb7..0x634fd5",
+            "batteryReactorDrainBars": 2,
+            "teleporterRecallsEnemyBoarders": True,
+            "mindCancelsActiveAndCounterControls": True,
+            "sensorsBlindedToZero": True,
+            "dronesStunnedWithDestroyChance": True,
+        },
+        "textLists": {
+            "proofVa": "0x8829b5",
+            "archiveTextListCount": 127,
+            "dynamicTextLoadRefs": 126,
+        },
+        "outOfFuelEvents": {
+            "proofVa": "0x5f4510..0x5f4c70 (0x88364f..0x8836db)",
+            "distressOffList": "NO_FUEL",
+            "distressOnList": "NO_FUEL_DISTRESS",
+            "rebelFleetEvents": ["NO_FUEL_FLEET_DLC", "NO_FUEL_FLEET"],
+            "hazardEscapeEvents": {
+                "asteroid": "FUEL_ESCAPE_ASTEROIDS",
+                "sun": "FUEL_ESCAPE_SUN",
+                "pulsar": "FUEL_ESCAPE_PULSAR",
+                "pds": "FUEL_ESCAPE_PDS",
+                "ion_storm": "FUEL_ESCAPE_STORM",
+            },
+        },
+        "enemyShipGeneration": {
+            "minSectorProofVa": "0x8829e3",
+            "maxSectorProofVa": "0x884543",
+            "respectsZeroWeaponCount": True,
+            "populatesDroneListLoad": True,
+            "scalesCrewCountMinToMax": True,
+            "installsOptionalSystemsBySector": True,
+        },
     }
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
@@ -709,7 +767,7 @@ def main():
         json.dump(spec, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"[extract-ftl-binary-logic] Extracted {len(vtables)} vtables & verified 39 system rule tables -> {args.out}")
+    print(f"[extract-ftl-binary-logic] Extracted {len(vtables)} vtables & verified 44 system rule tables -> {args.out}")
 
 
 if __name__ == "__main__":

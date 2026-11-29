@@ -1820,36 +1820,90 @@ func _on_crystal_lockdown_pressed() -> void:
 	_banner("크리스탈 종족 승무원을 선택한 뒤 K 키를 누르세요.")
 
 
-func _show_out_of_fuel_modal() -> void:
-	_open_modal("out_of_fuel", 620, 320)
-	modal_box.add_child(_mk_label("OUT OF FUEL — EMERGENCY DISTRESS BEACON", 17, Color("ff8066")))
-	var body := _mk_label(
-		"FTL 연료가 모두 소진되어 점프할 수 없습니다!\n비상 구조 신호를 발신해 지나가는 함선에 도움을 요청하거나 조용히 대기할 수 있습니다.\n(대기 1턴마다 반란군 함대가 1회 전진합니다.)",
-		14, Color("e6eef5")
-	)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	modal_box.add_child(body)
-	modal_box.add_child(_mk_btn("1. 비상 구조 신호 발신 (Distress Beacon ON — 연료 구조선/해적 조우)", func():
-		sector_map.rebel_fleet_x += 58.0
-		_close_modal()
-		if randf() < 0.65:
-			var f_gain := randi_range(3, 5)
-			player_ship.fuel += f_gain
-			audio.play_sfx("upgradeSystem")
-			_show_event_modal({
-				"text": "A friendly Federation supply tanker responds to your distress call and transfers +%d Fuel free of charge!" % f_gain,
-				"choices": [{"text": "Thank them and continue", "event": {}}],
-			})
-		else:
-			player_ship.fuel += 2
-			var eid := db.pick_enemy_ship_id(sector_map.current_sector_index, sector_map.current_sector_id)
-			_start_combat(eid, "A pirate ship intercepts your distress signal! You siphon +2 emergency Fuel as they open fire!")
-	, true))
-	modal_box.add_child(_mk_btn("2. 조용히 대기 (Wait Quietly — 표류 연료 +2 회수)", func():
-		sector_map.rebel_fleet_x += 58.0
+var distress_beacon_on: bool = false
+
+
+func _resolve_out_of_fuel_wait_event(use_distress: bool) -> Dictionary:
+	# Authentic FTL 1.6 StarMap Out-of-Fuel Handler (0x5f4510..0x5f4c70, .rdata 0x88364f..0x8836db + events_fuel.xml):
+	var cur_b: Dictionary = {}
+	if sector_map != null and sector_map.current_beacon_id >= 0 and sector_map.current_beacon_id < sector_map.beacons.size():
+		cur_b = sector_map.beacons[sector_map.current_beacon_id]
+	var haz := str(cur_b.get("hazard", ""))
+	if haz.is_empty() and battle_view != null:
+		haz = battle_view.hazard_kind
+	var haz_event_map := {
+		"asteroid": "FUEL_ESCAPE_ASTEROIDS",
+		"sun": "FUEL_ESCAPE_SUN",
+		"pulsar": "FUEL_ESCAPE_PULSAR",
+		"pds": "FUEL_ESCAPE_PDS",
+		"ion_storm": "FUEL_ESCAPE_STORM",
+	}
+	if haz_event_map.has(haz):
+		var hev_id := str(haz_event_map[haz])
+		if db.events.has(hev_id) or db.event_lists.has(hev_id):
+			return db.resolve_event(hev_id)
+	var fleet_overtaken := bool(cur_b.get("rebel", false))
+	if not fleet_overtaken and sector_map != null and not cur_b.is_empty():
+		fleet_overtaken = float(cur_b.get("x", 9999.0)) <= sector_map.rebel_fleet_x
+	if fleet_overtaken:
+		if db.events.has("NO_FUEL_FLEET_DLC"):
+			return db.resolve_event("NO_FUEL_FLEET_DLC")
+		if db.events.has("NO_FUEL_FLEET"):
+			return db.resolve_event("NO_FUEL_FLEET")
+	var list_id := "NO_FUEL_DISTRESS" if use_distress else "NO_FUEL"
+	if db.event_lists.has(list_id) or db.events.has(list_id):
+		return db.resolve_event(list_id)
+	return {}
+
+
+func _execute_out_of_fuel_wait(use_distress: bool) -> void:
+	distress_beacon_on = use_distress
+	var in_neb := false
+	if sector_map != null and sector_map.current_beacon_id >= 0 and sector_map.current_beacon_id < sector_map.beacons.size():
+		in_neb = bool(sector_map.beacons[sector_map.current_beacon_id].get("nebula", false))
+	if sector_map != null:
+		sector_map.rebel_fleet_x += (36.0 if in_neb else 66.0)
+		for sb in sector_map.beacons:
+			if float(sb.get("x", 9999.0)) <= sector_map.rebel_fleet_x:
+				sb["rebel"] = true
+	_close_modal()
+	var ev := _resolve_out_of_fuel_wait_event(use_distress)
+	if not ev.is_empty():
+		_apply_event_outcome(ev)
+		return
+	# Standalone fallback when events_fuel.xml is absent
+	if use_distress and randf() < 0.65:
+		var f_gain := randi_range(3, 5)
+		player_ship.fuel += f_gain
+		audio.play_sfx("upgradeSystem")
+		_show_event_modal({
+			"text": "A friendly Federation supply tanker responds to your distress call and transfers +%d Fuel free of charge!" % f_gain,
+			"choices": [{"text": "Thank them and continue", "event": {}}],
+		})
+	else:
 		player_ship.fuel += 2
-		_close_modal()
 		_banner("표류 잔해에서 비상 연료 +2를 회수했습니다. (반란군 함대 접근!)")
+
+
+func _show_out_of_fuel_modal() -> void:
+	_open_modal("out_of_fuel", 640, 360)
+	var beacon_tag := "ON [구조 신호 발신 중]" if distress_beacon_on else "OFF [침묵 대기]"
+	modal_box.add_child(_mk_label("OUT OF FUEL — DISTRESS BEACON: %s" % beacon_tag, 17, Color("7eff8b") if distress_beacon_on else Color("ff8066")))
+	var body := _mk_label(
+		"FTL 연료가 모두 소진되어 점프할 수 없습니다!\n비상 구조 신호기(Distress Beacon)를 켜면 구조선·상인·해적이 신호를 포착할 확률이 높아지며(`NO_FUEL_DISTRESS`), 끄고 대기하면 일반 표류 사건(`NO_FUEL`)이 발생합니다.\n(대기 1턴마다 반란군 함대가 전진하며, 함대에 점령당하면 `NO_FUEL_FLEET_DLC` 정예군과 교전합니다.)",
+		14, Color("e6eef5"), true
+	)
+	modal_box.add_child(body)
+	modal_box.add_child(_mk_btn("구조 신호기 토글: 현재 %s (클릭해 전환)" % ("ON" if distress_beacon_on else "OFF"), func():
+		distress_beacon_on = not distress_beacon_on
+		audio.play_sfx("selectUp1")
+		_show_out_of_fuel_modal()
+	, distress_beacon_on))
+	modal_box.add_child(_mk_btn("1. 구조 신호 켜고 1턴 대기 (Wait w/ Distress ON — NO_FUEL_DISTRESS)", func():
+		_execute_out_of_fuel_wait(true)
+	, true))
+	modal_box.add_child(_mk_btn("2. 조용히 1턴 대기 (Wait Quietly — NO_FUEL)", func():
+		_execute_out_of_fuel_wait(false)
 	))
 
 

@@ -571,17 +571,28 @@ func _draw_enemy_panel() -> void:
 			draw_string(font, ENEMY_BOX.position + Vector2(130, 59), "ZOLTAN %d" % enemy_ship.zoltan_shield, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("7eff8b"))
 		# Sensor Lv3 (outside Nebula; includes +1 manned bonus!): display enemy weapon charge bars; Lv4 displays enemy system power bars!
 		var sens_lvl := 0 if player_ship == null else player_ship.get_effective_sensor_level(is_nebula)
-		if sens_lvl >= 3 and not enemy_ship.weapons.is_empty():
+		if sens_lvl >= 3:
 			var wx := ENEMY_BOX.position.x + 12.0
 			var wy := ENEMY_BOX.position.y + 68.0
-			for wi in range(mini(4, enemy_ship.weapons.size())):
-				var ew: Dictionary = enemy_ship.weapons[wi]
-				var wr := Rect2(wx + float(wi) * 98.0, wy, 92.0, 8.0)
-				draw_rect(wr, Color(0.15, 0.18, 0.24, 0.9), true)
-				if bool(ew.powered):
-					var ecd := enemy_ship.get_weapon_effective_cooldown(ew)
-					var eratio := clampf(float(ew.charge) / maxf(0.1, ecd), 0.0, 1.0)
-					draw_rect(Rect2(wr.position, Vector2(wr.size.x * eratio, wr.size.y)), Color("ff9e42") if eratio < 1.0 else Color("ff4444"), true)
+			if not enemy_ship.weapons.is_empty():
+				for wi in range(mini(4, enemy_ship.weapons.size())):
+					var ew: Dictionary = enemy_ship.weapons[wi]
+					var wr := Rect2(wx + float(wi) * 98.0, wy, 92.0, 8.0)
+					draw_rect(wr, Color(0.15, 0.18, 0.24, 0.9), true)
+					if bool(ew.powered):
+						var ecd := enemy_ship.get_weapon_effective_cooldown(ew)
+						var eratio := clampf(float(ew.charge) / maxf(0.1, ecd), 0.0, 1.0)
+						draw_rect(Rect2(wr.position, Vector2(wr.size.x * eratio, wr.size.y)), Color("ff9e42") if eratio < 1.0 else Color("ff4444"), true)
+			else:
+				var art_keys := enemy_ship.get_artillery_system_keys()
+				for ai in range(mini(4, art_keys.size())):
+					var asys: Dictionary = enemy_ship.systems[art_keys[ai]]
+					var wr := Rect2(wx + float(ai) * 98.0, wy, 92.0, 8.0)
+					draw_rect(wr, Color(0.15, 0.18, 0.24, 0.9), true)
+					if enemy_ship.get_effective_system_power(art_keys[ai]) > 0:
+						var acd := maxf(1.0, float(asys.get("cooldown", 20.0)))
+						var aratio := clampf(float(asys.get("charge", 0.0)) / acd, 0.0, 1.0)
+						draw_rect(Rect2(wr.position, Vector2(wr.size.x * aratio, wr.size.y)), Color("ff9e42") if aratio < 1.0 else Color("ff4444"), true)
 		if sens_lvl >= 4:
 			var pwr_parts: Array[String] = []
 			for sk in ["shields", "weapons", "engines", "cloaking", "drones"]:
@@ -843,6 +854,7 @@ func _draw_ship_weapons(ship: FTLShip, img_rect: Rect2) -> void:
 
 func _draw_room_system_icon(ship: FTLShip, sys: Dictionary, rr: Rect2) -> void:
 	var sname := str(sys.id)
+	var base_sname := "artillery" if sname.begins_with("artillery_") else sname
 	var state_suffix := "green1"
 	var col := Color(0.92, 0.96, 1.0, 0.95)
 	if int(sys.ion_level) > 0:
@@ -854,17 +866,17 @@ func _draw_room_system_icon(ship: FTLShip, sys: Dictionary, rr: Rect2) -> void:
 	elif int(sys.damage) > 0:
 		state_suffix = "orange1"
 		col = Color("ffaa33")
-	elif int(sys.power) <= 0 and not (sname in FTLShip.SUBSYSTEMS):
+	elif int(sys.power) <= 0 and not (base_sname in FTLShip.SUBSYSTEMS):
 		state_suffix = "grey1"
 		col = Color(0.65, 0.7, 0.74, 0.85)
 
 	var icon_tex: Texture2D = null
 	if pkg != null and pkg.is_loaded:
-		icon_tex = pkg.load_texture("icons/s_%s_%s.png" % [sname, state_suffix])
+		icon_tex = pkg.load_texture("icons/s_%s_%s.png" % [base_sname, state_suffix])
 		if icon_tex == null:
-			icon_tex = pkg.load_texture("icons/s_%s_overlay.png" % sname)
+			icon_tex = pkg.load_texture("icons/s_%s_overlay.png" % base_sname)
 	if icon_tex == null:
-		icon_tex = FTLStandaloneAssets.get_texture("icons/s_%s_%s.png" % [sname, state_suffix])
+		icon_tex = FTLStandaloneAssets.get_texture("icons/s_%s_%s.png" % [base_sname, state_suffix])
 	var center := rr.get_center()
 	if icon_tex != null:
 		var sz := Vector2(30, 30)
@@ -872,7 +884,7 @@ func _draw_room_system_icon(ship: FTLShip, sys: Dictionary, rr: Rect2) -> void:
 	else:
 		var font := ThemeDB.fallback_font
 		if font != null:
-			draw_string(font, center + Vector2(-12, 5), sname.left(3).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 24, 12, col)
+			draw_string(font, center + Vector2(-12, 5), base_sname.left(3).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 24, 12, col)
 
 
 func _draw_fire_in_room(rr: Rect2, count: int) -> void:

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceBinary": "FTLGame_orig.exe",
-  "extractedAt": "2026-11-28T11:00:17.226927+00:00",
+  "extractedAt": "2026-11-29T03:26:39.867513+00:00",
   "simulationTickHz": 16,
   "simulationTickDt": 0.0625,
   "vtables": {
@@ -1527,5 +1527,70 @@
     ],
     "laniusUnlockCruiserThreshold": 4,
     "sector8LayoutBUnlocksLayoutC": true
+  },
+  "multiArtillery": {
+    "vtableVa": "0x90bbe8",
+    "onLoopVa": "0x634f20",
+    "cooldownFactorFormula": "max(0.25, 1.5 - 0.25 * effective_power)",
+    "flagshipPhase1Weapons": [
+      "ARTILLERY_BOSS_1",
+      "ARTILLERY_BOSS_2",
+      "ARTILLERY_BOSS_3",
+      "ARTILLERY_BOSS_4"
+    ],
+    "flagshipPhase2Weapons": [
+      "ARTILLERY_BOSS_1",
+      "ARTILLERY_BOSS_2",
+      "ARTILLERY_BOSS_3"
+    ],
+    "flagshipPhase3Weapons": [
+      "ARTILLERY_BOSS_1",
+      "ARTILLERY_BOSS_2"
+    ],
+    "federationWeapons": {
+      "A_B": "ARTILLERY_FED",
+      "C": "ARTILLERY_FED_C"
+    },
+    "independentRoomDamageAndHacking": true
+  },
+  "hackingAllSystems": {
+    "batteryHackProofVa": "0x62e787..0x62e8c9",
+    "mindHackProofVa": "0x6303db..0x6304f0",
+    "droneHackProofVa": "0x639aa3..0x639b50",
+    "artilleryHackProofVa": "0x634fb7..0x634fd5",
+    "batteryReactorDrainBars": 2,
+    "teleporterRecallsEnemyBoarders": true,
+    "mindCancelsActiveAndCounterControls": true,
+    "sensorsBlindedToZero": true,
+    "dronesStunnedWithDestroyChance": true
+  },
+  "textLists": {
+    "proofVa": "0x8829b5",
+    "archiveTextListCount": 127,
+    "dynamicTextLoadRefs": 126
+  },
+  "outOfFuelEvents": {
+    "proofVa": "0x5f4510..0x5f4c70 (0x88364f..0x8836db)",
+    "distressOffList": "NO_FUEL",
+    "distressOnList": "NO_FUEL_DISTRESS",
+    "rebelFleetEvents": [
+      "NO_FUEL_FLEET_DLC",
+      "NO_FUEL_FLEET"
+    ],
+    "hazardEscapeEvents": {
+      "asteroid": "FUEL_ESCAPE_ASTEROIDS",
+      "sun": "FUEL_ESCAPE_SUN",
+      "pulsar": "FUEL_ESCAPE_PULSAR",
+      "pds": "FUEL_ESCAPE_PDS",
+      "ion_storm": "FUEL_ESCAPE_STORM"
+    }
+  },
+  "enemyShipGeneration": {
+    "minSectorProofVa": "0x8829e3",
+    "maxSectorProofVa": "0x884543",
+    "respectsZeroWeaponCount": true,
+    "populatesDroneListLoad": true,
+    "scalesCrewCountMinToMax": true,
+    "installsOptionalSystemsBySector": true
   }
 }

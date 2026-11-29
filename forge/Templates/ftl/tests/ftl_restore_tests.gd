@@ -1093,6 +1093,116 @@ func _run() -> void:
 		"Wave 10 Profile Progression: Cruiser A Victory Chain -> Lanius A (4 cruisers) & Sector 8 Layout B -> Layout C Unlock",
 		"lanius=%s->%s C=%s/%s" % [str(lan_before_4), str(lan_after_4), str(c_from_a_blocked), str(c_from_b_unlocked)])
 
+	# 8k. Wave 11 Binary Verification: Multi-Artillery Flagship 4/3/2 Wing Weapons (0x634f20 + bosses.xml),
+	# Complete 16-System Hacking Matrix (Battery -2 reactor @ 0x62e787, Teleporter eviction, Mind counter-MC @ 0x6303db, Sensors blind),
+	# <textList> Dynamic Pools (127 lists @ 0x8829b5), Out-of-Fuel XML Events (0x5f4510..0x5f4c70) & Enemy ShipGenerator!
+	var w11_spec_ok: bool = (
+		spec_dict.has("multiArtillery")
+		and spec_dict.has("hackingAllSystems")
+		and spec_dict.has("textLists")
+		and spec_dict.has("outOfFuelEvents")
+		and spec_dict.has("enemyShipGeneration")
+	)
+	_check(w11_spec_ok,
+		"Wave 11 ftl_logic_spec.json includes 44 rule tables (multiArtillery, hackingAllSystems, textLists, outOfFuelEvents, enemyShipGeneration)")
+
+	# Rebel Flagship Phase 1/2/3 Multi-Artillery Rooms (4 -> 3 -> 2 independent weapons, 0 regular weapons, 11 Phase-1 crew!)
+	var b1_w11 := FTLShip.new()
+	b1_w11.init_from_blueprint(db, "BOSS_1_HARD_DLC", false, 7)
+	var b2_w11 := FTLShip.new()
+	b2_w11.init_from_blueprint(db, "BOSS_2_HARD_DLC", false, 7)
+	var b3_w11 := FTLShip.new()
+	b3_w11.init_from_blueprint(db, "BOSS_3_HARD_DLC", false, 7)
+	var b1_art_keys := b1_w11.get_artillery_system_keys()
+	var b2_art_keys := b2_w11.get_artillery_system_keys()
+	var b3_art_keys := b3_w11.get_artillery_system_keys()
+	# Destroy Room 10 (artillery_2 = ARTILLERY_BOSS_2 Triple Missiles) and verify artillery_1 (Boss Laser) STILL fires while Boss Missiles are silenced!
+	b1_w11.systems["artillery_2"].damage = int(b1_w11.systems["artillery_2"].level)
+	b1_w11.artillery_charge = 9.8
+	b1_w11.systems["artillery_2"]["charge"] = 11.4
+	b1_w11.pending_shots.clear()
+	b1_w11.step(0.5, w10_ship, true)
+	var fired_laser := false
+	var fired_missile := false
+	for sh11 in b1_w11.pending_shots:
+		var swid := str(sh11.weapon.get("id", ""))
+		if swid == "ARTILLERY_BOSS_1":
+			fired_laser = true
+		elif swid == "ARTILLERY_BOSS_2":
+			fired_missile = true
+	var boss_art_ok := (
+		b1_art_keys.size() == 4
+		and b2_art_keys.size() == 3
+		and b3_art_keys.size() == 2
+		and b1_w11.weapons.is_empty()
+		and b1_w11.crew.size() == 11
+		and b2_w11.drones.size() == 4
+		and fired_laser
+		and (not fired_missile)
+	)
+	_check(boss_art_ok,
+		"Binary FTL 1.6 Rebel Flagship Multi-Artillery (0x634f20 + bosses.xml): 4/3/2 wing rooms, 11 crew, 4 Phase-2 drones & independent room disable",
+		"art=%d/%d/%d crew=%d drn=%d laser=%s msl=%s" % [b1_art_keys.size(), b2_art_keys.size(), b3_art_keys.size(), b1_w11.crew.size(), b2_w11.drones.size(), str(fired_laser), str(fired_missile)])
+
+	# Complete 16-System Hacking Matrix: Battery (-2 reactor + bonus stop), Teleporter (evicts enemy boarders), Mind (clears MC + counter-MC), Sensors (Lv0)
+	var hk_src := FTLShip.new()
+	hk_src.init_from_blueprint(db, "PLAYER_SHIP_HARD", true, 0)
+	hk_src.reactor_max = 16
+	hk_src.drone_parts = 10
+	hk_src.install_system("hacking")
+	hk_src.systems.hacking.level = 3
+	hk_src.systems.hacking.power = 3
+	var hk_tgt := FTLShip.new()
+	hk_tgt.init_from_blueprint(db, "PLAYER_SHIP_HARD", false, 0)
+	hk_tgt.reactor_max = 10
+	hk_tgt.install_system("battery")
+	hk_tgt.install_system("teleporter")
+	hk_tgt.install_system("mind")
+	hk_tgt.systems.sensors.level = 3
+	hk_tgt.activate_battery() # +2 bonus -> 12 total reactor
+	var r_pre_bat := hk_tgt.get_total_reactor_max() # 12
+	hk_src.hacking_target_room = int(hk_tgt.systems.battery.room)
+	hk_src.hacking_active_timer = 5.0
+	hk_src._apply_hacking_pulse(0.2, hk_tgt)
+	var r_post_bat := hk_tgt.get_total_reactor_max() # 10 - 2 = 8!
+	hk_tgt.hacked_active = false
+	# Teleporter hack evicts enemy boarder from hk_src back to hk_tgt!
+	var enemy_boarder := hk_src.add_crew("mantis", int(hk_src.rooms[0].id), false, "Invader")
+	hk_src.hacking_target_room = int(hk_tgt.systems.teleporter.room)
+	hk_src.hacking_active_timer = 5.0
+	hk_src._apply_hacking_pulse(0.2, hk_tgt)
+	var tp_evicted := (not hk_src.crew.has(enemy_boarder)) and hk_tgt.crew.has(enemy_boarder)
+	# Mind hack clears MC on hk_src crew AND counter-controls 1 crew on hk_tgt!
+	hk_src.crew[0].mind_timer = 10.0
+	hk_src.hacking_target_room = int(hk_tgt.systems.mind.room)
+	hk_src.hacking_active_timer = 5.0
+	hk_src._apply_hacking_pulse(0.2, hk_tgt)
+	var mc_cleared := float(hk_src.crew[0].mind_timer) <= 0.0
+	var mc_countered := false
+	for t_cm in hk_tgt.crew:
+		if float(t_cm.get("mind_timer", 0.0)) > 0.0:
+			mc_countered = true
+	# Sensors hack blinds target sensors to 0!
+	hk_src.hacking_target_room = int(hk_tgt.systems.sensors.room)
+	hk_src._apply_hacking_pulse(0.2, hk_tgt)
+	var sens_blinded := hk_tgt.get_effective_sensor_level(false) == 0
+	_check(r_pre_bat == 12 and r_post_bat == 8 and tp_evicted and mc_cleared and mc_countered and sens_blinded,
+		"Binary FTL 1.6 16-System Hacking Matrix: Battery(12->8), Teleporter Eviction, Mind Counter-MC & Sensors Blind(0)",
+		"bat=%d->%d tp=%s mc=%s/%s sens=%s" % [r_pre_bat, r_post_bat, str(tp_evicted), str(mc_cleared), str(mc_countered), str(sens_blinded)])
+
+	# <textList> dynamic pools (127 lists @ 0x8829b5) + Enemy <droneList load> & <crewCount amount..max> scaling!
+	var tl_count := db.text_lists.size()
+	var fuel_delay_ev := db.resolve_event("FUEL_FLEET_DELAY")
+	var tl_resolved_ok := tl_count >= 120 and not str(fuel_delay_ev.get("text", "")).is_empty() and int(fuel_delay_ev.get("modifyPursuit", 0)) == -1
+	var e_s0 := FTLShip.new()
+	e_s0.init_from_blueprint(db, "REBEL_FAT", false, 0)
+	var e_s7 := FTLShip.new()
+	e_s7.init_from_blueprint(db, "REBEL_FAT", false, 7)
+	var enemy_gen_ok := (not e_s0.drones.is_empty()) and bool(e_s0.drones[0].powered) and e_s7.crew.size() > e_s0.crew.size()
+	_check(tl_resolved_ok and enemy_gen_ok,
+		"Wave 11 <textList> Pools (127 lists) & ShipGenerator (<droneList load> auto-power + <crewCount> sector scaling)",
+		"textLists=%d drn=%d crew=%d->%d" % [tl_count, e_s0.drones.size(), e_s0.crew.size(), e_s7.crew.size()])
+
 	# 9. Native scenes/main.tscn boot + Start Run + Profile Modal + Test Mode Modal smoke + Font base64 integrity
 	var font_raw := Marshalls.base64_to_raw(FileAccess.get_file_as_string("res://assets/fonts/ftl-ui.txt").strip_edges())
 	_check(font_raw.size() > 10000 and font_raw[0] == 0 and font_raw[1] == 1, "Bundled ftl-ui.txt base64 decodes to valid TTF", "bytes=%d" % font_raw.size())
@@ -1160,6 +1270,21 @@ func _run() -> void:
 	_check(choice_w10_ok and store_w10_ok,
 		"Wave 10 UI smoke: Choice max_group/max_lvl/blue=false deduplication & Store Drone Control Bundle + finite stock",
 		"vis=%d(%s) bundle=%s(%d)" % [vis_ch.size(), str(vis_ch[0].get("text", "")) if not vis_ch.is_empty() else "", b_did_test, b_cost_test])
+	# Wave 11 UI smoke: Out-of-Fuel Distress Beacon Modal & XML Event Resolution (0x5f4510..0x5f4c70 + events_fuel.xml)!
+	inst.player_ship.fuel = 0
+	inst.distress_beacon_on = true
+	inst._show_out_of_fuel_modal()
+	await process_frame
+	var oof_modal_ok: bool = (inst.modal_kind == "out_of_fuel" and inst.modal_overlay.visible)
+	var oof_distress_ev: Dictionary = inst._resolve_out_of_fuel_wait_event(true)
+	var oof_quiet_ev: Dictionary = inst._resolve_out_of_fuel_wait_event(false)
+	inst.battle_view.hazard_kind = "sun"
+	var oof_sun_ev: Dictionary = inst._resolve_out_of_fuel_wait_event(false)
+	inst.battle_view.hazard_kind = ""
+	var oof_xml_ok: bool = (not oof_distress_ev.is_empty()) and (not oof_quiet_ev.is_empty()) and (not str(oof_sun_ev.get("text", "")).is_empty())
+	_check(oof_modal_ok and oof_xml_ok,
+		"Wave 11 UI smoke: Out-of-Fuel Distress Beacon Modal & XML NO_FUEL / NO_FUEL_DISTRESS / FUEL_ESCAPE_SUN resolution",
+		"modal=%s sun_len=%d" % [str(oof_modal_ok), str(oof_sun_ev.get("text", "")).length()])
 	inst.queue_free()
 	await process_frame
 	pkg.close()

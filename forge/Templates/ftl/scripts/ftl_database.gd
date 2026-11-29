@@ -8,6 +8,7 @@ var pkg: FTLPkg
 var from_archive: bool = false
 
 var texts: Dictionary = {}            # id -> localized string
+var text_lists: Dictionary = {}       # list_id -> Array[String] (<textList> @ 0x8829b5)
 var ships: Dictionary = {}            # name -> Dictionary
 var player_ship_ids: Array[String] = []
 var weapons: Dictionary = {}          # name -> Dictionary
@@ -116,6 +117,7 @@ func load_all(p_pkg: FTLPkg) -> void:
 
 func _clear_all() -> void:
 	texts.clear()
+	text_lists.clear()
 	ships.clear()
 	player_ship_ids.clear()
 	weapons.clear()
@@ -154,6 +156,11 @@ func resolve_text(node: Dictionary, fallback: String = "") -> String:
 	if node.is_empty():
 		return fallback
 	var attrs: Dictionary = node.get("attrs", {})
+	if attrs.has("load"):
+		var lid := str(attrs.load)
+		if text_lists.has(lid) and not (text_lists[lid] as Array).is_empty():
+			var tpool: Array = text_lists[lid]
+			return str(tpool[randi() % tpool.size()])
 	if attrs.has("id") and texts.has(str(attrs.id)):
 		return str(texts[str(attrs.id)])
 	var raw := str(node.get("text", "")).strip_edges()
@@ -440,18 +447,25 @@ func _parse_blueprints_xml(xml_text: String) -> void:
 				}
 			"shipBlueprint":
 				var sys_map: Dictionary = {}
+				var art_idx := 0
 				var sys_list := _child(n, "systemList")
 				for sc in sys_list.get("children", []):
-					var sname: String = sc.tag
+					var raw_tag: String = sc.tag
+					var sname: String = raw_tag
+					if raw_tag == "artillery":
+						art_idx += 1
+						sname = "artillery" if art_idx == 1 else ("artillery_%d" % art_idx)
 					var slot_node := _child(sc, "slot")
 					var slot_dir := resolve_text(_child(slot_node, "direction"), "up")
 					var slot_num := int(resolve_text(_child(slot_node, "number"), "0"))
 					sys_map[sname] = {
+						"type": raw_tag,
 						"power": int(sc.attrs.get("power", "1")),
 						"max": int(sc.attrs.get("max", "8")),
 						"room": int(sc.attrs.get("room", "0")),
 						"start": str(sc.attrs.get("start", "true")) != "false",
 						"img": str(sc.attrs.get("img", "")),
+						"weapon": str(sc.attrs.get("weapon", "")),
 						"slot_dir": slot_dir,
 						"slot_num": slot_num,
 					}
@@ -468,9 +482,12 @@ func _parse_blueprints_xml(xml_text: String) -> void:
 					if not dn.is_empty():
 						d_arr.append(dn)
 				var crew_arr: Array[String] = []
+				var crew_specs: Array = []
 				for cc in _children(n, "crewCount"):
 					var amt := int(cc.attrs.get("amount", "1"))
+					var cmax := maxi(amt, int(cc.attrs.get("max", str(amt))))
 					var cls := str(cc.attrs.get("class", "human"))
+					crew_specs.append({"amount": amt, "max": cmax, "species": cls})
 					for _k in range(amt):
 						crew_arr.append(cls)
 				var aug_arr: Array[String] = []
@@ -484,6 +501,8 @@ func _parse_blueprints_xml(xml_text: String) -> void:
 				var max_sec := int(resolve_text(_child(n, "maxSector"), "8"))
 				var wlist_attrs: Dictionary = wlist_node.get("attrs", {})
 				var dlist_attrs: Dictionary = dlist_node.get("attrs", {})
+				var wlist_load := str(wlist_attrs.get("load", ""))
+				var explicit_zero_wpns := (str(wlist_attrs.get("count", "")) == "0" and w_arr.is_empty() and wlist_load.is_empty())
 				ships[name] = {
 					"id": name,
 					"layout": str(n.attrs.get("layout", "kestral")),
@@ -495,15 +514,18 @@ func _parse_blueprints_xml(xml_text: String) -> void:
 					"weaponSlots": int(resolve_text(_child(n, "weaponSlots"), "4")),
 					"droneSlots": int(resolve_text(_child(n, "droneSlots"), "2")),
 					"weapons": w_arr,
-					"weaponListLoad": str(wlist_attrs.get("load", "")),
+					"weaponListLoad": wlist_load,
 					"weaponListCount": int(wlist_attrs.get("count", str(w_arr.size()))),
+					"weaponListExplicitZero": explicit_zero_wpns,
 					"missiles": int(wlist_attrs.get("missiles", "8")),
 					"drones": d_arr,
 					"droneListLoad": str(dlist_attrs.get("load", "")),
+					"droneListCount": int(dlist_attrs.get("count", str(d_arr.size()))),
 					"droneParts": int(dlist_attrs.get("drones", "2")),
 					"health": int(health_node.attrs.get("amount", "30")) if not health_node.is_empty() else 30,
 					"maxPower": int(max_power_node.attrs.get("amount", "8")) if not max_power_node.is_empty() else 8,
 					"crew": crew_arr,
+					"crew_specs": crew_specs,
 					"augments": aug_arr,
 					"minSector": min_sec,
 					"maxSector": max_sec,
@@ -644,7 +666,21 @@ func _parse_sectors_xml(xml_text: String) -> void:
 
 
 func _parse_events_xml(xml_text: String) -> void:
-	for n in parse_xml_nodes(xml_text):
+	var parsed_nodes := parse_xml_nodes(xml_text)
+	# First pass: collect all <textList name="..."> pools (0x8829b5) so forward <text load="..."/> refs resolve cleanly!
+	for tn in parsed_nodes:
+		if tn.tag == "textList":
+			var tname := str(tn.attrs.get("name", ""))
+			if not tname.is_empty():
+				var t_arr: Array[String] = []
+				for tx in _children(tn, "text"):
+					var rt := resolve_text(tx, "")
+					if not rt.is_empty():
+						t_arr.append(rt)
+				if not t_arr.is_empty():
+					text_lists[tname] = t_arr
+
+	for n in parsed_nodes:
 		var name := str(n.attrs.get("name", ""))
 		if n.tag == "event" and not name.is_empty():
 			events[name] = _convert_event_node(n)
@@ -687,9 +723,11 @@ func _parse_events_xml(xml_text: String) -> void:
 
 
 func _convert_event_node(n: Dictionary) -> Dictionary:
+	var txt_node := _child(n, "text")
 	var ev := {
 		"load": str(n.attrs.get("load", "")),
-		"text": resolve_text(_child(n, "text"), ""),
+		"text": resolve_text(txt_node, ""),
+		"text_load": str(txt_node.attrs.get("load", "")) if not txt_node.is_empty() else "",
 		"store": not _child(n, "store").is_empty(),
 		"distress": not _child(n, "distressBeacon").is_empty(),
 		"reveal_map": not _child(n, "reveal_map").is_empty(),
@@ -804,9 +842,11 @@ func _convert_event_node(n: Dictionary) -> Dictionary:
 
 	for ch in _children(n, "choice"):
 		var sub_ev := _child(ch, "event")
+		var ch_txt_node := _child(ch, "text")
 		var ch_req := str(ch.attrs.get("req", ""))
 		ev.choices.append({
-			"text": resolve_text(_child(ch, "text"), "Continue..."),
+			"text": resolve_text(ch_txt_node, "Continue..."),
+			"text_load": str(ch_txt_node.attrs.get("load", "")) if not ch_txt_node.is_empty() else "",
 			"req": ch_req,
 			"lvl": int(ch.attrs.get("lvl", "1")),
 			"max_lvl": int(ch.attrs.get("max_lvl", "999")),
@@ -841,6 +881,16 @@ func resolve_event(event_id_or_dict) -> Dictionary:
 		else:
 			break
 		depth += 1
+	# Dynamically roll <text load="..."/> from <textList> on each resolution!
+	var tload := str(ev.get("text_load", ""))
+	if not tload.is_empty() and text_lists.has(tload) and not (text_lists[tload] as Array).is_empty():
+		var tpool: Array = text_lists[tload]
+		ev["text"] = str(tpool[randi() % tpool.size()])
+	for ch in ev.get("choices", []):
+		var cload := str(ch.get("text_load", ""))
+		if not cload.is_empty() and text_lists.has(cload) and not (text_lists[cload] as Array).is_empty():
+			var cpool: Array = text_lists[cload]
+			ch["text"] = str(cpool[randi() % cpool.size()])
 	return ev
 
 
@@ -1091,10 +1141,13 @@ func pick_enemy_ship_id(sector_idx: int, sector_id: String = "") -> String:
 		pool.append_array(["REBEL_SKINNY", "REBEL_FAT", "AUTO_BASIC", "AUTO_ASSAULT", "FED_SCOUT", "MANTIS_SCOUT"])
 
 	var valid: Array[String] = []
+	var sec_1based := sector_idx + 1
 	for id in pool:
 		if ships.has(id):
 			var bp: Dictionary = ships[id]
-			if int(bp.get("minSector", 0)) <= sector_idx:
+			var min_s := int(bp.get("minSector", 0))
+			var max_s := int(bp.get("maxSector", 8))
+			if min_s <= sec_1based and (max_s <= 0 or sec_1based <= max_s):
 				valid.append(id)
 	if valid.is_empty():
 		for id in ["REBEL_SKINNY", "REBEL_FAT", "AUTO_BASIC"]:
@@ -1281,6 +1334,7 @@ func _install_builtin_fallback() -> void:
 				if co is Array and co.size() >= 2:
 					ld["cloak_offset"] = Vector2(float(co[0]), float(co[1]))
 				_standalone_layouts[str(lname)] = ld
+			_ensure_artillery_weapon_fallbacks()
 			return
 	weapons["LASER_BURST_2"] = {
 		"id": "LASER_BURST_2", "type": "LASER", "title": "Burst Laser Mark II", "short": "Burst Laser II",
@@ -1318,6 +1372,21 @@ func _install_builtin_fallback() -> void:
 		"color": Color(0.35, 0.85, 1.0), "launchSounds": ["ionShoot1"], "hitShieldSounds": ["ionHit1"],
 		"hitShipSounds": ["ionHit1"], "missSounds": ["miss"],
 	}
+	_ensure_artillery_weapon_fallbacks()
+
+
+func _ensure_artillery_weapon_fallbacks() -> void:
+	var defs := {
+		"ARTILLERY_FED": {"id": "ARTILLERY_FED", "type": "BEAM", "title": "Artillery Beam", "short": "Artillery Beam", "damage": 1, "sysDamage": 0, "persDamage": 0, "ion": 0, "shots": 1, "sp": 5, "fireChance": 1, "breachChance": 0, "stunChance": 0, "missiles": 0, "cooldown": 40.0, "power": 1, "cost": 0, "rarity": 0, "speed": 13.0, "length": 500.0, "radius": 0.0, "image": "beam_contact", "weaponArt": "artillery_fed", "color": Color("ff4422"), "launchSounds": ["beam1"], "hitShieldSounds": ["hitShield1"], "hitShipSounds": ["hitHull2"], "missSounds": ["miss"]},
+		"ARTILLERY_FED_C": {"id": "ARTILLERY_FED_C", "type": "BURST", "title": "Flak Artillery", "short": "Flak Art.", "damage": 1, "sysDamage": 0, "persDamage": 0, "ion": 0, "shots": 7, "sp": 0, "fireChance": 0, "breachChance": 0, "stunChance": 0, "missiles": 0, "cooldown": 40.0, "power": 3, "cost": 75, "rarity": 0, "speed": 26.0, "length": 0.0, "radius": 35.0, "image": "debris_large", "weaponArt": "artillery_fed", "color": Color("ff9e42"), "launchSounds": ["flak"], "hitShieldSounds": ["hitShield1"], "hitShipSounds": ["hitHull2"], "missSounds": ["miss"]},
+		"ARTILLERY_BOSS_1": {"id": "ARTILLERY_BOSS_1", "type": "LASER", "title": "Boss Laser", "short": "Boss Laser", "damage": 1, "sysDamage": 0, "persDamage": 0, "ion": 0, "shots": 3, "sp": 0, "fireChance": 1, "breachChance": 1, "stunChance": 0, "missiles": 0, "cooldown": 20.0, "power": 1, "cost": 55, "rarity": 0, "speed": 60.0, "length": 0.0, "radius": 0.0, "image": "laser_heavy1", "weaponArt": "boss_1", "color": Color(1.0, 0.35, 0.2), "launchSounds": ["lightLaser1"], "hitShieldSounds": ["hitShield1"], "hitShipSounds": ["hitHull1"], "missSounds": ["miss"]},
+		"ARTILLERY_BOSS_2": {"id": "ARTILLERY_BOSS_2", "type": "MISSILES", "title": "Boss Missile", "short": "Boss M.", "damage": 1, "sysDamage": 0, "persDamage": 0, "ion": 0, "shots": 3, "sp": 5, "fireChance": 3, "breachChance": 2, "stunChance": 0, "missiles": 0, "cooldown": 23.0, "power": 1, "cost": 80, "rarity": 0, "speed": 38.0, "length": 0.0, "radius": 0.0, "image": "missile_1", "weaponArt": "boss_2", "color": Color(1.0, 0.72, 0.2), "launchSounds": ["smallMissile1"], "hitShieldSounds": ["hitShield1"], "hitShipSounds": ["smallExplosion"], "missSounds": ["miss"]},
+		"ARTILLERY_BOSS_3": {"id": "ARTILLERY_BOSS_3", "type": "BEAM", "title": "Boss Beam", "short": "Boss Beam", "damage": 2, "sysDamage": 0, "persDamage": 0, "ion": 0, "shots": 1, "sp": 0, "fireChance": 0, "breachChance": 0, "stunChance": 0, "missiles": 0, "cooldown": 26.0, "power": 1, "cost": 70, "rarity": 0, "speed": 10.0, "length": 100.0, "radius": 0.0, "image": "beam_contact", "weaponArt": "boss_3", "color": Color(1.0, 0.2, 0.15), "launchSounds": ["beam2"], "hitShieldSounds": ["hitShield1"], "hitShipSounds": ["hitHull2"], "missSounds": ["miss"]},
+		"ARTILLERY_BOSS_4": {"id": "ARTILLERY_BOSS_4", "type": "LASER", "title": "Boss Ion", "short": "Boss Ion", "damage": 0, "sysDamage": 0, "persDamage": 0, "ion": 1, "shots": 3, "sp": 0, "fireChance": 0, "breachChance": 0, "stunChance": 0, "missiles": 0, "cooldown": 28.0, "power": 1, "cost": 40, "rarity": 0, "speed": 40.0, "length": 0.0, "radius": 0.0, "image": "ion_4_shot", "weaponArt": "boss_4", "color": Color(0.35, 0.85, 1.0), "launchSounds": ["ionShoot1"], "hitShieldSounds": ["ionShields1"], "hitShipSounds": ["ionHit1"], "missSounds": ["miss"]},
+	}
+	for wid in defs.keys():
+		if not weapons.has(wid):
+			weapons[wid] = defs[wid]
 	drones["COMBAT_1"] = {
 		"id": "COMBAT_1", "type": "COMBAT", "title": "Combat Drone Mark I", "short": "Combat I",
 		"desc": "Orbits enemy ship firing lasers.", "power": 2, "cooldown": 1000.0, "speed": 15.0,

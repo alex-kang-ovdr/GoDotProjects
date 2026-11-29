@@ -59,6 +59,18 @@ const HACKING_STUN_FLOOR_SEC := 0.2                             # 0x4acbc9 (0x87
 const O2_EQUALIZE_PER_SEC := 0.08                               # 0x62cc00 (0x885168=-0.005/tick * 16Hz)
 
 
+static func is_artillery_key(sname: String) -> bool:
+	return sname == "artillery" or sname.begins_with("artillery_")
+
+
+func get_artillery_system_keys() -> Array[String]:
+	var out: Array[String] = []
+	for k in ["artillery", "artillery_2", "artillery_3", "artillery_4"]:
+		if systems.has(k):
+			out.append(k)
+	return out
+
+
 static func resolve_boss_blueprint_id(p_db: FTLDatabase, phase: int, p_diff: int) -> String:
 	# Authentic FTL 1.6 BossShip blueprint selection (0x407204..0x407274 + data/bosses.xml):
 	# Easy/Normal use isolated artillery rooms (boss_*_easy); Hard connects artillery rooms to main hull (boss_*).
@@ -290,42 +302,29 @@ func init_from_blueprint(p_db: FTLDatabase, bp_id: String, p_is_player: bool, se
 		})
 		did += 1
 
-	# Systems
+	# Systems (supports multiple <artillery> rooms on Flagship + ShipGenerator optional start="false" enemy systems!)
 	systems.clear()
 	var bp_systems: Dictionary = bp.get("systems", {})
+	var opt_candidates: Array[String] = []
 	for sname in bp_systems.keys():
 		var sd: Dictionary = bp_systems[sname]
 		if not bool(sd.get("start", true)):
+			if not is_player and not is_boss:
+				opt_candidates.append(str(sname))
 			continue
-		var rid := int(sd.get("room", 0))
-		if not room_by_id.has(rid) and not rooms.is_empty():
-			rid = rooms[0].id
-		var sbp: Dictionary = db.systems.get(sname, {})
-		var base_lvl := maxi(1, int(sd.get("power", 1)))
-		var max_lvl := int(sbp.get("maxPower", sd.get("max", 8)))
-		if not is_player and not is_boss:
-			if sname == "shields":
-				base_lvl = clampi(2 + int(sector_scale / 2) * 2, 2, 8)
-			elif sname == "weapons":
-				base_lvl = clampi(base_lvl + int(sector_scale / 2), 2, 8)
-			elif sname == "engines":
-				base_lvl = clampi(base_lvl + int(sector_scale / 3), 1, 5)
-		systems[sname] = {
-			"id": sname,
-			"room": rid,
-			"level": mini(base_lvl, max_lvl),
-			"max_level": max_lvl,
-			"power": 0,
-			"damage": 0,
-			"ion_level": 0,
-			"ion_timer": 0.0,
-			"img": str(sd.get("img", "")),
-			"slot_dir": str(sd.get("slot_dir", "up")),
-			"slot_num": int(sd.get("slot_num", 0)),
-			"manned_by": -1,
-		}
-		if room_by_id.has(rid):
-			room_by_id[rid].system = sname
+		_install_blueprint_system_entry(str(sname), sd, sector_scale)
+	if not is_player and not is_boss and sector_scale >= 1 and not opt_candidates.is_empty():
+		opt_candidates.shuffle()
+		var added_opt := 0
+		var opt_chance := clampf(0.18 * float(sector_scale), 0.0, 0.72)
+		for opt_s in opt_candidates:
+			if added_opt >= 2:
+				break
+			if (opt_s == "medbay" and systems.has("clonebay")) or (opt_s == "clonebay" and systems.has("medbay")):
+				continue
+			if randf() < opt_chance:
+				_install_blueprint_system_entry(opt_s, bp_systems[opt_s], sector_scale)
+				added_opt += 1
 
 	# Augments
 	augments.clear()
@@ -335,14 +334,15 @@ func init_from_blueprint(p_db: FTLDatabase, bp_id: String, p_is_player: bool, se
 		zoltan_shield_max = 12 if bp_id.begins_with("BOSS_3") else 5
 		zoltan_shield = zoltan_shield_max
 
-	# Weapons
+	# Weapons (respects <weaponList count="0"/> on Rebel Flagship, which uses 4/3/2 <artillery> rooms!)
 	weapons.clear()
 	var bp_wpns: Array = bp.get("weapons", [])
 	var chosen_wpns: Array[String] = []
 	for w in bp_wpns:
 		chosen_wpns.append(str(w))
-	if chosen_wpns.is_empty():
-		var list_name := str(bp.get("weaponListLoad", ""))
+	var list_name := str(bp.get("weaponListLoad", ""))
+	var explicit_zero_wpns := bool(bp.get("weaponListExplicitZero", false)) or (is_boss and bp_wpns.is_empty() and list_name.is_empty())
+	if chosen_wpns.is_empty() and not explicit_zero_wpns:
 		var want_cnt := maxi(1, mini(weapon_slots, int(bp.get("weaponListCount", 2))))
 		var list_pool: Array = db.blueprint_lists.get(list_name, ["LASER_BURST_1", "LASER_BURST_2", "MISSILES_1", "BEAM_1"])
 		if list_pool.is_empty():
@@ -355,29 +355,81 @@ func init_from_blueprint(p_db: FTLDatabase, bp_id: String, p_is_player: bool, se
 	for i in range(mini(weapon_slots, chosen_wpns.size())):
 		add_weapon(chosen_wpns[i])
 
-	# Drones
+	# Drones (supports enemy <droneList load="..."/> generation!)
 	drones.clear()
-	for d in bp.get("drones", []):
+	var bp_drones: Array = bp.get("drones", [])
+	if is_boss and bp_drones.size() > drone_slots:
+		drone_slots = bp_drones.size()
+	for d in bp_drones:
 		if drones.size() < drone_slots:
 			add_drone(str(d))
+	if not is_player and drones.is_empty() and systems.has("drones"):
+		var d_load := str(bp.get("droneListLoad", ""))
+		if not d_load.is_empty():
+			var d_pool: Array = db.blueprint_lists.get(d_load, ["COMBAT_1", "DEFENSE_1"])
+			var d_cap := int(systems.drones.level)
+			var d_used := 0
+			var want_d := clampi(1 + int(sector_scale / 4), 1, maxi(1, drone_slots))
+			for _di in range(want_d * 3):
+				if drones.size() >= want_d or d_pool.is_empty():
+					break
+				var cand_d := str(d_pool[randi() % d_pool.size()])
+				if db.drones.has(cand_d):
+					var dpwr := int(db.drones[cand_d].get("power", 2))
+					if d_used + dpwr <= d_cap:
+						if add_drone(cand_d):
+							d_used += dpwr
 
 	# Auto-allocate initial reactor power
 	_allocate_initial_power()
 
-	# Crew
+	# Crew (authentic 11-crew Flagship stationing + sector-scaled <crewCount amount..max> on enemies!)
 	crew.clear()
-	var crew_list: Array = bp.get("crew", [])
-	if crew_list.is_empty():
-		crew_list = ["human", "human", "human"] if is_player else ["human", "human"]
-	var priority_sys := ["pilot", "weapons", "engines", "shields", "medbay", "oxygen"]
-	for i in range(crew_list.size()):
-		var species := str(crew_list[i])
-		var start_room: int = int(rooms[0].id) if not rooms.is_empty() else 0
-		if i < priority_sys.size() and systems.has(priority_sys[i]):
-			start_room = int(systems[priority_sys[i]].room)
-		elif not rooms.is_empty():
-			start_room = int(rooms[i % rooms.size()].id)
-		add_crew(species, start_room, is_player)
+	var raw_crew: Array = bp.get("crew", [])
+	if is_boss and raw_crew.is_empty():
+		var art_rooms_used: Array[int] = []
+		for ak in get_artillery_system_keys():
+			var arid := int(systems[ak].room)
+			art_rooms_used.append(arid)
+			add_crew("human", arid, false)
+		var main_pref := ["pilot", "shields", "engines", "medbay", "oxygen", "cloaking", "doors", "hacking", "drones", "teleporter", "mind"]
+		var main_rooms: Array[int] = []
+		for ms in main_pref:
+			if systems.has(ms):
+				var mrid := int(systems[ms].room)
+				if not main_rooms.has(mrid) and not art_rooms_used.has(mrid):
+					main_rooms.append(mrid)
+		for rr in rooms:
+			var r_id_b := int(rr.id)
+			if not main_rooms.has(r_id_b) and not art_rooms_used.has(r_id_b):
+				main_rooms.append(r_id_b)
+		if main_rooms.is_empty() and not rooms.is_empty():
+			main_rooms.append(int(rooms[0].id))
+		for bi in range(7):
+			if not main_rooms.is_empty():
+				add_crew("human", main_rooms[bi % main_rooms.size()], false)
+	else:
+		var crew_list: Array = []
+		var cspecs: Array = bp.get("crew_specs", [])
+		if not is_player and not cspecs.is_empty():
+			var t_sec := clampf(float(sector_scale) / 7.0, 0.0, 1.0)
+			for cs in cspecs:
+				var n_c := int(round(lerpf(float(cs.get("amount", 1)), float(cs.get("max", 1)), t_sec)))
+				for _ci in range(maxi(0, n_c)):
+					crew_list.append(str(cs.get("species", "human")))
+		else:
+			crew_list = raw_crew.duplicate()
+		if crew_list.is_empty() and not bp_id.begins_with("AUTO_"):
+			crew_list = ["human", "human", "human"] if is_player else ["human", "human"]
+		var priority_sys := ["pilot", "weapons", "engines", "shields", "medbay", "oxygen"]
+		for i in range(crew_list.size()):
+			var species := str(crew_list[i])
+			var start_room: int = int(rooms[0].id) if not rooms.is_empty() else 0
+			if i < priority_sys.size() and systems.has(priority_sys[i]):
+				start_room = int(systems[priority_sys[i]].room)
+			elif not rooms.is_empty():
+				start_room = int(rooms[i % rooms.size()].id)
+			add_crew(species, start_room, is_player)
 
 	# Initial shields full
 	is_unmanned = bp_id.begins_with("AUTO_") or (not is_player and not is_boss and crew.is_empty())
@@ -387,8 +439,60 @@ func init_from_blueprint(p_db: FTLDatabase, bp_id: String, p_is_player: bool, se
 	apply_preigniter()
 
 
+func _install_blueprint_system_entry(sname: String, sd: Dictionary, sector_scale: int) -> void:
+	var rid := int(sd.get("room", 0))
+	if not room_by_id.has(rid) and not rooms.is_empty():
+		rid = int(rooms[0].id)
+	var base_type := str(sd.get("type", "artillery" if is_artillery_key(sname) else sname))
+	var sbp: Dictionary = db.systems.get(base_type, {})
+	var base_lvl := maxi(1, int(sd.get("power", 1)))
+	var max_lvl := int(sbp.get("maxPower", sd.get("max", 8)))
+	if is_boss and is_artillery_key(sname):
+		max_lvl = maxi(max_lvl, base_lvl)
+	if not is_player and not is_boss:
+		if sname == "shields":
+			base_lvl = clampi(2 + int(sector_scale / 2) * 2, 2, 8)
+		elif sname == "weapons":
+			base_lvl = clampi(base_lvl + int(sector_scale / 2), 2, 8)
+		elif sname == "engines":
+			base_lvl = clampi(base_lvl + int(sector_scale / 3), 1, 5)
+	var def_wpn := str(sd.get("weapon", ""))
+	if def_wpn.is_empty() and is_artillery_key(sname):
+		def_wpn = "ARTILLERY_FED_C" if blueprint_id == "PLAYER_SHIP_FED_3" else "ARTILLERY_FED"
+	var wbp_cd := float(db.weapons.get(def_wpn, {}).get("cooldown", 40.0)) if not def_wpn.is_empty() else 40.0
+	systems[sname] = {
+		"id": sname,
+		"type": base_type,
+		"room": rid,
+		"level": mini(base_lvl, max_lvl),
+		"max_level": max_lvl,
+		"power": 0,
+		"damage": 0,
+		"ion_level": 0,
+		"ion_timer": 0.0,
+		"img": str(sd.get("img", "")),
+		"weapon_id": def_wpn,
+		"charge": 0.0,
+		"cooldown": wbp_cd,
+		"slot_dir": str(sd.get("slot_dir", "up")),
+		"slot_num": int(sd.get("slot_num", 0)),
+		"manned_by": -1,
+	}
+	if room_by_id.has(rid):
+		room_by_id[rid].system = sname
+
+
 func _allocate_initial_power() -> void:
-	var priority := ["shields", "weapons", "artillery", "engines", "oxygen", "medbay", "clonebay", "drones"]
+	if not is_player and not is_boss:
+		var min_enemy_reactor := 0
+		for es in ["shields", "weapons", "drones", "engines", "oxygen"]:
+			if systems.has(es):
+				min_enemy_reactor += int(systems[es].level)
+		reactor_max = mini(25, maxi(reactor_max, min_enemy_reactor))
+	var priority := [
+		"shields", "weapons", "artillery", "artillery_2", "artillery_3", "artillery_4",
+		"engines", "oxygen", "drones", "cloaking", "hacking", "mind", "teleporter", "medbay", "clonebay"
+	]
 	for sname in priority:
 		if not systems.has(sname):
 			continue
@@ -408,6 +512,16 @@ func _allocate_initial_power() -> void:
 			used += cost
 		else:
 			w.powered = false
+	# Auto-power enemy & Flagship drones up to Drone Control power
+	if not is_player and systems.has("drones"):
+		var dr_avail := get_effective_system_power("drones")
+		var dr_used := 0
+		for d in drones:
+			var dcost := int(d.bp.get("power", 2))
+			if dr_used + dcost <= dr_avail:
+				d.powered = true
+				d.active = true
+				dr_used += dcost
 
 
 func add_weapon(weapon_id: String) -> bool:
@@ -594,8 +708,12 @@ func get_used_reactor_power() -> int:
 
 
 func get_total_reactor_max() -> int:
+	# Authentic FTL 1.6 BatterySystem::OnLoop (0x62e787..0x62e8c9): active Hacking on Battery shuts off bonus & drains 2 reactor bars!
 	var base := maxi(1, int(reactor_max / 2)) if ion_storm_active else reactor_max
-	return base + battery_bonus
+	var bat_hacked := hacked_active and systems.has("battery") and hacked_room == int(systems.battery.room)
+	var eff_bonus := 0 if bat_hacked else battery_bonus
+	var hack_drain := 2 if bat_hacked else 0
+	return maxi(0, base + eff_bonus - hack_drain)
 
 
 func get_available_reactor_power() -> int:
@@ -607,7 +725,7 @@ func _clamp_reactor_power() -> void:
 	var used := get_used_reactor_power()
 	if used <= limit:
 		return
-	var drain_order := ["artillery", "drones", "medbay", "clonebay", "hacking", "mind", "teleporter", "cloaking", "engines", "oxygen", "weapons", "shields"]
+	var drain_order := ["artillery_4", "artillery_3", "artillery_2", "artillery", "drones", "medbay", "clonebay", "hacking", "mind", "teleporter", "cloaking", "engines", "oxygen", "weapons", "shields"]
 	for sname in drain_order:
 		if used <= limit:
 			break
@@ -637,6 +755,8 @@ func activate_battery() -> bool:
 
 func get_effective_sensor_level(in_nebula: bool = false) -> int:
 	if in_nebula:
+		return 0
+	if hacked_active and systems.has("sensors") and hacked_room == int(systems.sensors.room):
 		return 0
 	var slvl := get_effective_system_power("sensors")
 	if slvl <= 0:
@@ -708,6 +828,8 @@ func on_ftl_jump() -> void:
 		w.charge_level = 0
 		w.charge = 0.0
 	artillery_charge = 0.0
+	for ak in get_artillery_system_keys():
+		systems[ak]["charge"] = 0.0
 	apply_preigniter()
 
 
@@ -1750,6 +1872,8 @@ func step(delta: float, enemy_ship: FTLShip, in_combat: bool) -> void:
 			w.chain_count = 0
 			w.charge_level = 0
 		artillery_charge = maxf(0.0, artillery_charge - delta * 2.0)
+		for ak_idle in get_artillery_system_keys():
+			systems[ak_idle]["charge"] = maxf(0.0, float(systems[ak_idle].get("charge", 0.0)) - delta * 2.0)
 
 	# 8. Enemy AI
 	if not is_player and in_combat and enemy_ship != null and hull > 0 and enemy_ship.hull > 0:
@@ -1783,18 +1907,83 @@ func _apply_hacking_pulse(delta: float, target_ship: FTLShip) -> void:
 		# Authentic FTL 1.6 Hacking Weapons drain (0x40dd4e: 0.0625/tick = -1.0s charge per sec!)
 		for w in target_ship.weapons:
 			w.charge = maxf(0.0, float(w.charge) - delta * WEAPON_HACK_DRAIN_PER_SEC)
-	elif hsys == "artillery":
-		target_ship.artillery_charge = maxf(0.0, target_ship.artillery_charge - delta * 1.5)
+	elif is_artillery_key(hsys) and target_ship.systems.has(hsys):
+		# Authentic FTL 1.6 15ArtillerySystem::OnLoop (0x634fb7..0x634fd5): drains hacked artillery room at -1.0s/sec!
+		var cur_ac := target_ship.artillery_charge if hsys == "artillery" else float(target_ship.systems[hsys].get("charge", 0.0))
+		cur_ac = maxf(0.0, cur_ac - delta * WEAPON_HACK_DRAIN_PER_SEC)
+		target_ship.systems[hsys]["charge"] = cur_ac
+		if hsys == "artillery":
+			target_ship.artillery_charge = cur_ac
 	elif hsys == "medbay":
 		for c in target_ship.crew:
 			if int(c.room_id) == hacking_target_room and c.hp > 0.0:
+				if target_ship.god_mode and bool(c.is_player) == target_ship.is_player:
+					continue
 				c.hp -= 12.0 * delta
 	elif hsys == "cloaking":
 		target_ship.cloak_timer = 0.0
 	elif hsys == "drones":
+		# Authentic FTL 1.6 11DroneSystem::OnLoop (0x639aa3..0x639b50): stuns powered drones & may destroy active drone!
 		for d in target_ship.drones:
 			if bool(d.powered):
 				d.cooldown = maxf(float(d.cooldown), 1.0)
+				if randf() < 0.18 * delta:
+					d.powered = false
+					d.active = false
+					target_ship.pending_popups.append({"ship": target_ship, "pos_local": target_ship.get_room_center_local(hacking_target_room), "text": "DRONE FRIED!", "color": Color("e070ff")})
+	elif hsys == "battery":
+		# Authentic FTL 1.6 13BatterySystem::OnLoop (0x62e787..0x62e8c9): stops battery bonus & drains -2 reactor bars!
+		if target_ship.battery_timer > 0.0 or target_ship.battery_bonus > 0:
+			target_ship.battery_timer = 0.0
+			target_ship.battery_bonus = 0
+		target_ship._clamp_reactor_power()
+	elif hsys == "teleporter" and target_ship.systems.has("teleporter"):
+		# Authentic FTL 1.6 Hacking Teleporter: forcibly beams enemy boarders on hacker's ship back to hacked teleporter room!
+		var tp_rid := int(target_ship.systems.teleporter.room)
+		var evicted: Array = []
+		for hc in crew:
+			if bool(hc.is_player) == target_ship.is_player and float(hc.hp) > 0.0:
+				evicted.append(hc)
+		if not evicted.is_empty():
+			for idx_e in range(evicted.size()):
+				var ec_b: Dictionary = evicted[idx_e]
+				crew.erase(ec_b)
+				ec_b.room_id = tp_rid
+				ec_b.target_room = tp_rid
+				ec_b.path = []
+				ec_b.pos = target_ship.get_room_tile_local(tp_rid, idx_e)
+				target_ship.crew.append(ec_b)
+			target_ship._assign_room_tiles(tp_rid)
+			pending_teleports.append({"ship": self, "pos_local": get_ship_bounds_local().get_center(), "incoming": false})
+			target_ship.pending_teleports.append({"ship": target_ship, "pos_local": target_ship.get_room_center_local(tp_rid), "incoming": true})
+			target_ship.pending_popups.append({"ship": target_ship, "pos_local": target_ship.get_room_center_local(tp_rid), "text": "TELEPORT HACKED!", "color": Color("e070ff")})
+			pending_sfx.append("teleport")
+	elif hsys == "mind":
+		# Authentic FTL 1.6 10MindSystem::OnLoop (0x6303db..0x6304f0): cancels active MC ("mindControlEnd") & counter-controls 1 target crew!
+		target_ship.mind_active_timer = 0.0
+		var cleared_any := false
+		for oc in crew:
+			if bool(oc.is_player) == is_player and float(oc.get("mind_timer", 0.0)) > 0.0:
+				oc.mind_timer = 0.0
+				oc.mind_combat_mult = 1.0
+				oc.hp = minf(float(oc.max_hp), float(oc.hp))
+				cleared_any = true
+		if cleared_any:
+			pending_sfx.append("mindControlEnd")
+		var already_counter_mc := false
+		var mc_cands: Array = []
+		for tc in target_ship.crew:
+			if bool(tc.is_player) == target_ship.is_player and float(tc.hp) > 0.0:
+				if float(tc.get("mind_timer", 0.0)) > 0.0:
+					already_counter_mc = true
+				elif str(tc.species) != "slug":
+					mc_cands.append(tc)
+		if not already_counter_mc and not mc_cands.is_empty():
+			var victim_mc: Dictionary = mc_cands[randi() % mc_cands.size()]
+			victim_mc.mind_timer = maxf(1.0, hacking_active_timer)
+			victim_mc.mind_combat_mult = 1.0
+			target_ship.pending_popups.append({"ship": target_ship, "pos_local": victim_mc.pos, "text": "HACKED MC!", "color": Color("e070ff")})
+			pending_sfx.append("ionHit1")
 	if has_augment("HACKING_STUN"):
 		for hc in target_ship.crew:
 			if int(hc.room_id) == hacking_target_room and float(hc.hp) > 0.0:
@@ -2267,54 +2456,79 @@ func _step_weapons(delta: float, enemy_ship: FTLShip, target_cloaked: bool) -> v
 
 
 func _step_artillery(delta: float, enemy_ship: FTLShip) -> void:
-	if not systems.has("artillery"):
+	var art_keys := get_artillery_system_keys()
+	if art_keys.is_empty():
 		return
-	var apwr := get_effective_system_power("artillery")
-	if apwr <= 0:
-		artillery_charge = maxf(0.0, artillery_charge - delta * 2.0)
-		return
-	# Authentic FTL 1.6 Artillery formula (0x634f6e): 40s * max(0.25, 1.5 - 0.25 * power) -> Lv1 50s, Lv2 40s, Lv3 30s, Lv4 20s
-	artillery_cooldown = 40.0 * maxf(0.25, 1.5 - 0.25 * float(apwr))
-	if enemy_ship.cloak_timer <= 0.0:
-		artillery_charge = minf(artillery_cooldown, artillery_charge + delta)
-	if artillery_charge >= artillery_cooldown and not enemy_ship.rooms.is_empty():
-		artillery_charge = 0.0
-		var is_flak_art := (blueprint_id == "PLAYER_SHIP_FED_3")
-		var tr := int(enemy_ship.rooms[randi() % enemy_ship.rooms.size()].id)
-		if is_flak_art:
-			var flak_bp := {
-				"id": "ARTILLERY_FED_C", "type": "BURST", "damage": 1, "sysDamage": 0, "persDamage": 0,
-				"ion": 0, "shots": 7, "sp": 0, "fireChance": 0, "breachChance": 0, "stunChance": 0,
-				"radius": 55.0, "speed": 48.0, "color": Color("ff9e42"),
+	for ak_idx in range(art_keys.size()):
+		var ak := art_keys[ak_idx]
+		var asys: Dictionary = systems[ak]
+		var apwr := get_effective_system_power(ak)
+		var wid := str(asys.get("weapon_id", ""))
+		if wid.is_empty():
+			wid = "ARTILLERY_FED_C" if blueprint_id == "PLAYER_SHIP_FED_3" else "ARTILLERY_FED"
+		var wbp: Dictionary = db.weapons.get(wid, {}).duplicate(true) if (db != null and db.weapons.has(wid)) else {}
+		if wbp.is_empty():
+			wbp = {
+				"id": wid, "type": "BURST" if wid == "ARTILLERY_FED_C" else "BEAM",
+				"damage": 1, "sysDamage": 0, "persDamage": 0, "ion": 0,
+				"shots": 7 if wid == "ARTILLERY_FED_C" else 1,
+				"sp": 0 if wid == "ARTILLERY_FED_C" else 5,
+				"fireChance": 0 if wid == "ARTILLERY_FED_C" else 1,
+				"breachChance": 0, "stunChance": 0, "cooldown": 40.0,
+				"length": 140.0, "radius": 45.0, "speed": 48.0,
+				"color": Color("ff9e42") if wid == "ARTILLERY_FED_C" else Color("ff4422"),
 				"hitShieldSounds": ["hitShield1"], "hitShipSounds": ["hitHull2"], "missSounds": ["miss"],
 			}
-			pending_shots.append({
-				"from_ship": self, "to_ship": enemy_ship,
-				"weapon": {"id": "ARTILLERY_FED_C", "bp": flak_bp, "mount_idx": 0},
-				"weapon_idx": -1, "target_room": tr,
-			})
-			pending_sfx.append("flak")
-			pending_popups.append({"ship": self, "pos_local": get_room_center_local(int(systems.artillery.room)), "text": "FLAK ARTILLERY!", "color": Color("ff9e42")})
-		else:
-			var beam_bp := {
-				"id": "ARTILLERY_FED", "type": "BEAM", "damage": 1, "sysDamage": 0, "persDamage": 0,
-				"ion": 0, "shots": 1, "sp": 5, "fireChance": 1, "breachChance": 0, "stunChance": 0,
-				"length": 140.0, "color": Color("ff4422"),
-				"hitShieldSounds": ["hitShield1"], "hitShipSounds": ["hitHull2"], "missSounds": ["miss"],
-			}
-			var r_start := enemy_ship.get_room_center_local(tr)
-			var r_end := r_start + Vector2(120.0, 45.0).rotated(randf() * TAU)
-			var hit_rooms := enemy_ship.compute_beam_rooms(r_start, r_end)
-			if hit_rooms.is_empty():
-				hit_rooms = [tr]
-			pending_shots.append({
-				"from_ship": self, "to_ship": enemy_ship,
-				"weapon": {"id": "ARTILLERY_FED", "bp": beam_bp, "mount_idx": 0},
-				"weapon_idx": -1, "target_room": tr,
-				"beam_start": r_start, "beam_end": r_end, "beam_rooms": hit_rooms,
-			})
-			pending_sfx.append("beam2")
-			pending_popups.append({"ship": self, "pos_local": get_room_center_local(int(systems.artillery.room)), "text": "ARTILLERY BEAM!", "color": Color("ff5c5c")})
+		var cur_charge := artillery_charge if ak == "artillery" else float(asys.get("charge", 0.0))
+		if apwr <= 0:
+			cur_charge = maxf(0.0, cur_charge - delta * 2.0)
+			asys["charge"] = cur_charge
+			if ak == "artillery":
+				artillery_charge = cur_charge
+			continue
+		# Authentic FTL 1.6 15ArtillerySystem::OnLoop (0x634f6e..0x634f88): base_cd * max(0.25, 1.5 - 0.25 * power)
+		var base_cd := maxf(5.0, float(wbp.get("cooldown", 40.0)))
+		var acd := base_cd * maxf(0.25, 1.5 - 0.25 * float(apwr))
+		asys["cooldown"] = acd
+		if ak == "artillery":
+			artillery_cooldown = acd
+		var room_hacked := hacked_active and hacked_room == int(asys.room)
+		if enemy_ship.cloak_timer <= 0.0 and not room_hacked:
+			cur_charge = minf(acd, cur_charge + delta)
+		if cur_charge >= acd and not enemy_ship.rooms.is_empty():
+			cur_charge = 0.0
+			var tr := int(enemy_ship.rooms[randi() % enemy_ship.rooms.size()].id)
+			var wtype := str(wbp.get("type", "BEAM"))
+			var mount_slot := mini(3, ak_idx)
+			if wtype == "BEAM":
+				var r_start := enemy_ship.get_room_center_local(tr)
+				var blen := clampf(float(wbp.get("length", 120.0)), 65.0, 160.0)
+				var r_end := r_start + Vector2(blen, 35.0).rotated(randf() * TAU)
+				var hit_rooms := enemy_ship.compute_beam_rooms(r_start, r_end)
+				if hit_rooms.is_empty():
+					hit_rooms = [tr]
+				pending_shots.append({
+					"from_ship": self, "to_ship": enemy_ship,
+					"weapon": {"id": wid, "bp": wbp, "mount_idx": mount_slot},
+					"weapon_idx": -1, "target_room": tr,
+					"beam_start": r_start, "beam_end": r_end, "beam_rooms": hit_rooms,
+				})
+			else:
+				pending_shots.append({
+					"from_ship": self, "to_ship": enemy_ship,
+					"weapon": {"id": wid, "bp": wbp, "mount_idx": mount_slot},
+					"weapon_idx": -1, "target_room": tr,
+				})
+			var lsnds: Array = wbp.get("launchSounds", [])
+			if not lsnds.is_empty():
+				pending_sfx.append(str(lsnds[randi() % lsnds.size()]))
+			else:
+				pending_sfx.append("flak" if wtype == "BURST" else ("beam2" if wtype == "BEAM" else "lightLaser1"))
+			var pop_lbl := str(wbp.get("short", wbp.get("title", wid))).to_upper() + "!"
+			pending_popups.append({"ship": self, "pos_local": get_room_center_local(int(asys.room)), "text": pop_lbl, "color": Color("ff9e42") if wtype == "BURST" else Color("ff5c5c")})
+		asys["charge"] = cur_charge
+		if ak == "artillery":
+			artillery_charge = cur_charge
 
 
 func _step_drones(delta: float, enemy_ship: FTLShip) -> void:
@@ -2897,8 +3111,12 @@ func instant_charge_weapons() -> void:
 				w.charge = 0.0
 			else:
 				w.charge = get_weapon_effective_cooldown(w)
-	if systems.has("artillery") and get_effective_system_power("artillery") > 0:
-		artillery_charge = artillery_cooldown
+	for ak in get_artillery_system_keys():
+		if get_effective_system_power(ak) > 0:
+			var acd_now := float(systems[ak].get("cooldown", artillery_cooldown))
+			systems[ak]["charge"] = acd_now
+			if ak == "artillery":
+				artillery_charge = acd_now
 	ftl_charge = 1.0
 
 
