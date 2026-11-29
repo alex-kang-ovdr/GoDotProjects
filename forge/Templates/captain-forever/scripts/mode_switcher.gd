@@ -31,6 +31,7 @@ var _buttons: Dictionary = {}
 var _ui_font: Font
 var _ui_theme: Theme
 var _expanded := false
+var external_trigger_rect := Rect2()
 
 func setup(current_mode_id: String) -> void:
 	active_mode_id = current_mode_id
@@ -113,6 +114,30 @@ func _sync_dock_placement() -> void:
 		orientation_btn.add_theme_font_size_override("font_size", btn_fsz)
 
 	var dock_h := 84.0
+	if active_mode_id == "build":
+		# 빌드 모드는 상단 앱바(< 버튼)에서 모드 전환 팝업을 열며 하단 5버튼 액션바와 겹치지 않도록 도크 숨김
+		_panel.visible = false
+		_panel.anchor_left = 0.0
+		_panel.anchor_right = 0.0
+		_panel.anchor_top = 0.0
+		_panel.anchor_bottom = 0.0
+		_panel.offset_left = 10.0
+		_panel.offset_right = 210.0
+		_panel.offset_top = 10.0
+		_panel.offset_bottom = 52.0
+
+		var pop_w := minf(330.0, vp.x - 20.0)
+		var pop_h := minf(470.0, maxf(200.0, vp.y - 96.0))
+		_popup_panel.anchor_left = 0.0
+		_popup_panel.anchor_right = 0.0
+		_popup_panel.anchor_top = 0.0
+		_popup_panel.anchor_bottom = 0.0
+		_popup_panel.offset_left = 10.0
+		_popup_panel.offset_right = 10.0 + pop_w
+		_popup_panel.offset_top = 64.0
+		_popup_panel.offset_bottom = 64.0 + pop_h
+		return
+	_panel.visible = true
 	if narrow:
 		var pw := minf(256.0 if ultra_narrow else 296.0, vp.x - 20.0)
 		var dock_bottom := -10.0
@@ -403,6 +428,8 @@ func _toggle_fullscreen() -> void:
 	apply_orientation(is_portrait_mode, false)
 
 func is_point_inside(screen_pos: Vector2) -> bool:
+	if external_trigger_rect.size != Vector2.ZERO and external_trigger_rect.has_point(screen_pos):
+		return true
 	if _panel != null and _panel.visible and _panel.get_global_rect().has_point(screen_pos):
 		return true
 	if _popup_panel != null and _popup_panel.visible and _popup_panel.get_global_rect().has_point(screen_pos):

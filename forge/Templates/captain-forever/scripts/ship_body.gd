@@ -20,6 +20,7 @@ class StaticHullLayer extends Node2D:
 var model: ShipModel = ShipModelScript.new()
 var interior: ShipInteriorSim = null
 var show_power_overlay := false
+var render_view_mode := "interior" # "interior" | "exterior" | "crew_walk" | "power"
 var shield_layers := 0
 var shield_recharge_left := 0.0
 var break_shake := 0.0
@@ -157,10 +158,11 @@ func _rebuild_model_caches() -> void:
 	_cached_perimeter_hull_cells.clear()
 	_cached_battery_count = 0.0
 	for part in model.parts:
-		if part.kind == "battery":
-			_cached_battery_count += 1.0
-		if part.kind == "shield_generator":
-			_cached_shield_parts.append(part)
+		if part.hp > 0.0:
+			if part.kind == "battery":
+				_cached_battery_count += 1.0
+			if part.kind == "shield_generator":
+				_cached_shield_parts.append(part)
 		if part.kind in DYNAMIC_DETAIL_KINDS:
 			_cached_dynamic_draw_parts.append(part)
 		var act := str(part.spec().get("actuator", ""))
@@ -204,6 +206,14 @@ func mark_hull_visual_dirty() -> void:
 	if is_instance_valid(_static_hull_layer):
 		_static_hull_layer.queue_redraw()
 	queue_redraw()
+
+func set_render_view_mode(mode_id: String) -> void:
+	var next_mode := mode_id if mode_id in ["interior", "exterior", "crew_walk", "power"] else "interior"
+	render_view_mode = next_mode
+	show_power_overlay = (next_mode == "power")
+	if interior != null and next_mode == "crew_walk":
+		interior._walkability_dirty = true
+	mark_hull_visual_dirty()
 
 ## 그리디 2D 직사각형 병합: 360개 개별 셀 충돌체를 ~18~30개 무손실 직사각형으로 통합하여 물리 솔버 부하 90%+ 절감
 func _compute_merged_cell_boxes() -> Array[Rect2i]:
@@ -305,7 +315,7 @@ func projectile_hit(from_world: Vector2, to_world: Vector2) -> Dictionary:
 			for gx in range(min_gx, max_gx + 1):
 				var c := Vector2i(gx, gy)
 				var part: PartData = _cached_cell_parts.get(c, null)
-				if part == null:
+				if part == null or part.hp <= 0.0:
 					continue
 				var rect := Rect2(Vector2(c) * cs - half_padded, box_size)
 				var fraction := segment_box_fraction(from, to, rect)
@@ -317,11 +327,14 @@ func projectile_hit(from_world: Vector2, to_world: Vector2) -> Dictionary:
 			var c: Vector2i = cell_var
 			if c.x < min_gx or c.x > max_gx or c.y < min_gy or c.y > max_gy:
 				continue
+			var part: PartData = _cached_cell_parts[c]
+			if part == null or part.hp <= 0.0:
+				continue
 			var rect := Rect2(Vector2(c) * cs - half_padded, box_size)
 			var fraction := segment_box_fraction(from, to, rect)
 			if fraction < best:
 				best = fraction
-				hit_part = _cached_cell_parts[c]
+				hit_part = part
 	return {"part": hit_part, "fraction": best} if hit_part != null else {}
 
 static func segment_box_fraction(from: Vector2, to: Vector2, rect: Rect2) -> float:
@@ -517,6 +530,8 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 	state.angular_velocity = clampf(state.angular_velocity, -PhysicsData.MAX_ANGULAR_SPEED, PhysicsData.MAX_ANGULAR_SPEED)
 
 func effective_module_thrust(part: PartData) -> float:
+	if part == null or part.hp <= 0.0:
+		return 0.0
 	var base := part.nominal_force
 	if interior != null:
 		if not interior.is_part_powered(part.uid):
@@ -577,7 +592,7 @@ func apply_player_thrusters(forward: float, reverse: float, turn: float, strafe:
 			var forward_multipliers := balanced_linear_multipliers(fwd_drives)
 			for part in fwd_drives:
 				apply_module_force(part, module_push_vector(part) * effective_module_thrust(part) * forward * boost * float(forward_multipliers.get(part.uid, 1.0)))
-		elif model.core_part() != null:
+		elif model.core_part() != null and model.core_part().hp > 0.0:
 			# 주 추진기가 없거나 모두 파괴된 경우에도 코어 비상 보조 추력으로 최소 기동을 보장한다.
 			apply_central_force(Vector2.RIGHT.rotated(rotation + fwd_off) * mass * 240.0 * forward * boost)
 	if reverse > 0.01:
@@ -585,7 +600,7 @@ func apply_player_thrusters(forward: float, reverse: float, turn: float, strafe:
 			var reverse_multipliers := balanced_linear_multipliers(rev_drives)
 			for part in rev_drives:
 				apply_module_force(part, module_push_vector(part) * effective_module_thrust(part) * reverse * boost * float(reverse_multipliers.get(part.uid, 1.0)))
-		elif model.core_part() != null:
+		elif model.core_part() != null and model.core_part().hp > 0.0:
 			apply_central_force(-Vector2.RIGHT.rotated(rotation + fwd_off) * mass * 160.0 * reverse * boost)
 
 	# 2. Q/E 수동 횡추진 (측면 장착 추진기 + 반대편 3노즐 RCS 협업 분사)
@@ -635,7 +650,7 @@ func apply_player_thrusters(forward: float, reverse: float, turn: float, strafe:
 					apply_module_force_additive(part, f_vec)
 					applied_turn_torque += absf(lever.cross(f_vec))
 		# 코어/조종실 내장 자이로(리액션 휠): RCS가 파괴되거나 장착되지 않아도 회전 불능을 방지한다.
-		if applied_turn_torque < target_turn_torque and model.core_part() != null:
+		if applied_turn_torque < target_turn_torque and model.core_part() != null and model.core_part().hp > 0.0:
 			var gyro_deficit := target_turn_torque - applied_turn_torque
 			apply_torque(signf(turn) * gyro_deficit)
 
@@ -758,7 +773,7 @@ func apply_neutral_angular_braking() -> void:
 		var torque := (module_local_center(part) - center_of_mass).cross(force)
 		apply_module_force_additive(part, force * turn_input * signf(torque))
 	# RCS가 부족하거나 없는 함선도 코어 자이로로 회전 관성을 안정적으로 감속한다.
-	if torque_capacity < absf(desired_torque) and model.core_part() != null:
+	if torque_capacity < absf(desired_torque) and model.core_part() != null and model.core_part().hp > 0.0:
 		var remaining := absf(desired_torque) - torque_capacity
 		apply_torque(signf(desired_torque) * remaining)
 
@@ -1033,6 +1048,8 @@ func fire_primary_weapons(target: Vector2) -> Array[Dictionary]:
 	var ballistics: Array = []
 	var cosmo_weapons: Array = []
 	for part in model.parts:
+		if part.hp <= 0.0:
+			continue
 		if interior != null and not interior.is_part_powered(part.uid):
 			continue
 		if part.kind == "laser":
@@ -1106,18 +1123,21 @@ func fire_primary_weapons(target: Vector2) -> Array[Dictionary]:
 
 func fire_missile(target: Vector2) -> Dictionary:
 	var mspec := BalanceData.weapon_spec("missile")
-	if missile_cooldown > 0.0 or not has_part("missile_launcher") or not model.consume_ammo("missile", int(mspec.get("ammo_cost", 2))):
+	if missile_cooldown > 0.0 or not has_part("missile_launcher"):
 		return {}
-	missile_cooldown = float(mspec.get("cooldown", 0.72))
 	var launcher_part: PartData = null
 	for p in model.parts:
-		if p.kind == "missile_launcher":
+		if p.kind == "missile_launcher" and p.hp > 0.0:
 			launcher_part = p
 			break
-	var source := to_global(module_local_center(launcher_part)) if launcher_part != null else global_position
+	if launcher_part == null:
+		return {}
+	if not model.consume_ammo("missile", int(mspec.get("ammo_cost", 2))):
+		return {}
+	missile_cooldown = float(mspec.get("cooldown", 0.72))
+	var source := to_global(module_local_center(launcher_part))
 	var shot_dir := source.direction_to(target) if source.distance_squared_to(target) > 1.0 else Vector2.RIGHT.rotated(rotation)
-	if launcher_part != null:
-		_apply_weapon_recoil(launcher_part, shot_dir, "missile")
+	_apply_weapon_recoil(launcher_part, shot_dir, "missile")
 	return {
 		"position": source,
 		"velocity": linear_velocity + shot_dir * float(mspec.get("speed", 460.0)),
@@ -1138,7 +1158,7 @@ func fire_auto_mini_missiles(target: Vector2) -> Array[Dictionary]:
 	if mini_missile_cooldown > 0.0:
 		return result
 	for part in model.parts:
-		if part.kind != "mini_missile_launcher" or not model.consume_ammo("missile", int(BalanceData.WEAPONS.mini_missile.ammo_cost)):
+		if part.hp <= 0.0 or part.kind != "mini_missile_launcher" or not model.consume_ammo("missile", int(BalanceData.WEAPONS.mini_missile.ammo_cost)):
 			continue
 		var source := to_global(module_local_center(part))
 		var shot_dir := source.direction_to(target) if source.distance_squared_to(target) > 1.0 else Vector2.RIGHT.rotated(rotation)
@@ -1150,7 +1170,7 @@ func fire_auto_mini_missiles(target: Vector2) -> Array[Dictionary]:
 
 func has_part(kind: String) -> bool:
 	for part in model.parts:
-		if part.kind == kind:
+		if part.kind == kind and part.hp > 0.0:
 			return true
 	return false
 
@@ -1233,76 +1253,87 @@ func damage_part(part: PartData, damage: float, hit_velocity: Vector2 = Vector2.
 		apply_impulse(hit_velocity.normalized() * impulse_mag, (world_pt - global_position))
 
 	var pre_hp: float = part.hp
-	part.hp -= damage
+	if pre_hp <= 0.0:
+		part.hp = 0.0
+		if part.kind != "core" and damage > 0.0:
+			last_damage_leftover = damage * 0.85
+		return []
+	part.hp = maxf(0.0, part.hp - damage)
 	if interior != null and damage > 0.0:
 		var hit_cell := local_cell_at(world_pt)
 		if not (hit_cell in part.cells()):
 			hit_cell = part.cell
 		interior.damage_energy_pipe_at(hit_cell, damage * 1.85, 0.85 if damage >= 24.0 else 0.0)
 	if part.hp > 0.0:
+		if interior != null and damage > 0.0:
+			interior.notify_part_damaged(part)
 		queue_redraw()
 		return []
 
 	if part.kind != "core" and damage > pre_hp:
 		last_damage_leftover = (damage - pre_hp) * 0.85
 
+	# 파괴된 파츠도 선체에서 떨어지지 않고 망가진 상태(hp = 0)로 붙어 있으며, 무기·배관·발전·방어막 등 기능만 정지된다.
+	part.hp = 0.0
+	model.mark_dirty()
 	if part.kind == "core":
-		part.hp = 0.0
 		break_shake = VisualData.STRUCTURE_BREAK_SHAKE
 		break_shake_time = 0.16
+		if interior != null:
+			interior._mark_interior_topology_dirty()
+			interior.step_power_grid(0.0)
+		refresh_mass()
+		mark_hull_visual_dirty()
 		queue_redraw()
 		return []
 
-	var removed := model.remove(part.uid)
-	if removed == null:
-		return []
-	break_shake = VisualData.WEAPON_BREAK_SHAKE if removed.kind in ["laser", "missile_launcher", "mini_missile_launcher", "machine_gun", "railgun"] else VisualData.STRUCTURE_BREAK_SHAKE
+	break_shake = VisualData.WEAPON_BREAK_SHAKE if part.kind in ["laser", "missile_launcher", "mini_missile_launcher", "machine_gun", "railgun"] else VisualData.STRUCTURE_BREAK_SHAKE
 	break_shake_time = 0.18
-	var all_detached: Array[PartData] = model.detach_disconnected()
 	if interior != null:
-		for rc in removed.cells():
+		for rc in part.cells():
 			interior.damage_energy_pipe_at(rc, 999.0)
-		for dp in all_detached:
-			for dc in dp.cells():
-				interior.damage_energy_pipe_at(dc, 999.0)
+		interior.part_powered[part.uid] = false
+		interior.part_status[part.uid] = "BROKEN"
+		interior.notify_part_damaged(part)
+		interior._mark_interior_topology_dirty()
+		interior.step_power_grid(0.0)
 
 	# Cosmoteer 스타일 휘발성 모듈 & 원자로 대폭발 (주변 반경 광역 피해 + 격벽/방화벽 감쇠)
-	if _chain_depth < 2 and PhysicsData.VOLATILE_EXPLOSION_DAMAGE.has(removed.kind):
-		var base_blast: float = float(PhysicsData.VOLATILE_EXPLOSION_DAMAGE[removed.kind])
+	if _chain_depth < 2 and PhysicsData.VOLATILE_EXPLOSION_DAMAGE.has(part.kind):
+		var base_blast: float = float(PhysicsData.VOLATILE_EXPLOSION_DAMAGE[part.kind])
 		var fill_scale := 1.0
-		if removed.capacity > 0:
-			fill_scale = 0.5 + 0.5 * clampf(float(removed.ammo) / maxf(float(removed.capacity), 1.0), 0.0, 1.0)
+		if part.capacity > 0:
+			fill_scale = 0.5 + 0.5 * clampf(float(part.ammo) / maxf(float(part.capacity), 1.0), 0.0, 1.0)
 		var blast_dmg: float = base_blast * fill_scale
-		var blast_rad_cells: float = float(PhysicsData.REACTOR_EXPLOSION_RADIUS_CELLS.get(removed.kind, 1.35))
+		var blast_rad_cells: float = float(PhysicsData.REACTOR_EXPLOSION_RADIUS_CELLS.get(part.kind, 1.35))
 		last_volatile_blasts.append({
-			"world_pos": to_global(module_local_center(removed)),
-			"kind": removed.kind,
+			"world_pos": to_global(module_local_center(part)),
+			"kind": part.kind,
 			"damage": blast_dmg,
 			"radius_cells": blast_rad_cells,
 		})
 		var neighbor_uids := {}
-		var r_center := Vector2(removed.cell)
+		var r_center := Vector2(part.cell)
 		for cand in model.parts:
-			if cand.uid == removed.uid or cand.hp <= 0.0:
+			if cand.uid == part.uid or cand.hp <= 0.0:
 				continue
 			var d_cells := r_center.distance_to(Vector2(cand.cell))
 			if d_cells <= blast_rad_cells:
 				neighbor_uids[cand.uid] = d_cells
 		for n_uid in neighbor_uids.keys():
 			var n_part: PartData = model.part_by_uid(int(n_uid))
-			if n_part != null:
+			if n_part != null and n_part.hp > 0.0:
 				var d_cells := float(neighbor_uids[n_uid])
 				var falloff := clampf(1.0 - (d_cells / maxf(1.2, blast_rad_cells)) * 0.65, 0.25, 1.0)
-				var wall_mult := interior.edge_blast_mult(removed.cell, n_part.cell) if interior != null else 1.0
-				var extra_detached := damage_part(n_part, blast_dmg * falloff * wall_mult, Vector2.ZERO, to_global(module_local_center(n_part)), true, 0.0, _chain_depth + 1)
-				for item in extra_detached:
-					all_detached.append(item)
+				var wall_mult := interior.edge_blast_mult(part.cell, n_part.cell) if interior != null else 1.0
+				damage_part(n_part, blast_dmg * falloff * wall_mult, Vector2.ZERO, to_global(module_local_center(n_part)), true, 0.0, _chain_depth + 1)
 
 	refresh_mass()
 	rebuild_exhaust_particles()
 	rebuild_voxel_renderer()
+	mark_hull_visual_dirty()
 	queue_redraw()
-	return all_detached
+	return []
 
 func begin_destruction() -> void:
 	if is_destroying:
@@ -1419,14 +1450,24 @@ func _draw_static_cosmoteer_hull(canvas: CanvasItem) -> void:
 						else:
 							canvas.draw_line(rect.position + Vector2(0, rect.size.y), rect.end, Color(0.03, 0.06, 0.10, 0.78), 1.2)
 
-	# Pass 2 Base: 전력 버스 도관 외피 (단일 draw_multiline 배치)
-	if not _cached_conduit_segments.is_empty():
+	# Pass 2 Base: 전력 버스 도관 외피 (외장 지붕 뷰에서는 숨김)
+	var is_exterior_view := (render_view_mode == "exterior")
+	if not is_exterior_view and not _cached_conduit_segments.is_empty():
 		canvas.draw_multiline(_cached_conduit_segments, Color(0.04, 0.08, 0.13, 0.65), 4.0)
 
-	# Pass 4: Cosmoteer 무기 에셋 스프라이트 오버레이 (cutaway + turret)
+	# Pass 4: Cosmoteer 무기 에셋 스프라이트 오버레이 (interior/crew_walk/power=cutaway, exterior=roof + turret)
+	var tex_variant := "roof" if is_exterior_view else "cutaway"
 	for part in model.parts:
-		var tex := CosmoteerAssetsScript.get_part_texture(part.kind, "cutaway")
+		var tex := CosmoteerAssetsScript.get_part_texture(part.kind, tex_variant)
 		if tex == null:
+			if is_exterior_view and not _is_wedge_part(part):
+				var roof_base := Color("334457") if is_player else Color("4a2a34")
+				for rcell in part.cells():
+					var rp := Vector2(rcell) * BalanceData.CELL
+					var rrect := Rect2(rp - Vector2.ONE * (half * 0.94), Vector2.ONE * (BalanceData.CELL * 0.94))
+					canvas.draw_rect(rrect, roof_base, true)
+					canvas.draw_rect(rrect, roof_base.lightened(0.20), false, 1.4)
+					canvas.draw_line(rrect.position + Vector2(4, 4), Vector2(rrect.end.x - 4, rrect.position.y + 4), Color(1, 1, 1, 0.16), 1.4)
 			continue
 		var cells := part.cells()
 		if cells.is_empty():
@@ -1483,6 +1524,8 @@ func _draw_static_cosmoteer_hull(canvas: CanvasItem) -> void:
 		var grade_col := VisualData.grade_color(str(spec.get("grade_color", "gray")))
 		match part.kind:
 			"core":
+				if is_exterior_view:
+					continue
 				_draw_hazard_strip_on(canvas, Rect2(center + Vector2(-16, -18), Vector2(32, 3.0)))
 				_draw_hazard_strip_on(canvas, Rect2(center + Vector2(-16, 15), Vector2(32, 3.0)))
 				canvas.draw_circle(center, 14.5, Color("0b1522"))
@@ -1490,6 +1533,8 @@ func _draw_static_cosmoteer_hull(canvas: CanvasItem) -> void:
 					var ca := float(c_i) * PI * 0.5 + PI * 0.25
 					canvas.draw_circle(center + Vector2.from_angle(ca) * 12.0, 2.4, Color("293b52"))
 			"battery":
+				if is_exterior_view:
+					continue
 				_draw_hazard_strip_on(canvas, Rect2(center + Vector2(-15, -16), Vector2(30, 2.6)))
 				canvas.draw_rect(Rect2(center + Vector2(-14, -11), Vector2(28, 22)), Color("0d1826"), true)
 			"armor", "block", "beam2", "beam3", "beam4", "plate4":
@@ -1557,8 +1602,9 @@ func _draw_hazard_strip_on(canvas: CanvasItem, rect: Rect2) -> void:
 func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 	var now_ms: float = float(Time.get_ticks_msec())
 
-	# Pass 2 Dynamic: 전력 버스 도관 맥동 (단일 draw_multiline 호출)
-	if not _cached_conduit_segments.is_empty():
+	# Pass 2 Dynamic: 전력 버스 도관 맥동 (외장 뷰에서는 생략)
+	var is_exterior_view := (render_view_mode == "exterior")
+	if not is_exterior_view and not _cached_conduit_segments.is_empty():
 		var pwr_eff: float = _cached_power_efficiency
 		var conduit_pulse: float = 0.55 + 0.45 * sin(now_ms * 0.007)
 		var bus_col := (Color("48e5ff") if is_player else Color("ff6280"))
@@ -1575,14 +1621,29 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 	# Pass 4 Dynamic: 애니메이션·회전 포탑·추진 플룸 버킷만 매 프레임 갱신 (정적 장갑/복도 200+ 파트 스킵)
 	var has_missile_ammo := model.ammo_total("missile") > 0
 	for part in _cached_dynamic_draw_parts:
+		if is_exterior_view and part.kind in ["core", "battery", "ammo_bay", "bullet_bay"]:
+			continue
 		_draw_cosmoteer_module_detail(part, shake, hull_cells, now_ms, has_missile_ammo)
 
-	# Pass 5: 국소 전투 손상 균열(Fracture Cracks) · 용융 균열광 · 손상 HP 바
+	# Pass 5: 파괴된 잔해 오버레이 · 국소 전투 손상 균열(Fracture Cracks) · 용융 균열광 · 손상 HP 바
+	var half_c := BalanceData.CELL * 0.5
+	var full_c := Vector2.ONE * BalanceData.CELL
 	for part in model.parts:
 		var hp_ratio := clampf(part.hp / maxf(part.max_hp, 1.0), 0.0, 1.0)
 		if hp_ratio >= 0.99:
 			continue
 		var center := module_local_center(part) + shake
+		if part.hp <= 0.0:
+			for bc in part.cells():
+				var bpos := Vector2(bc) * BalanceData.CELL + shake
+				var brect := Rect2(bpos - Vector2.ONE * (half_c - 1.5), full_c - Vector2.ONE * 3.0)
+				draw_rect(brect, Color(0.05, 0.03, 0.04, 0.72), true)
+				draw_rect(brect, Color(0.62, 0.16, 0.18, 0.85), false, 1.6)
+				draw_line(brect.position + Vector2(4, 4), brect.end - Vector2(4, 4), Color(0.18, 0.07, 0.08, 0.88), 2.0)
+				draw_line(Vector2(brect.end.x - 4, brect.position.y + 4), Vector2(brect.position.x + 4, brect.end.y - 4), Color(0.18, 0.07, 0.08, 0.88), 2.0)
+			if interior == null or is_exterior_view:
+				ShipInteriorSim.draw_status_badge(self, "BROKEN", center)
+			continue
 		if hp_ratio < 0.78:
 			var seed_ang := float((part.uid * 53) % 360) * PI / 180.0
 			var c1 := Vector2.from_angle(seed_ang) * 12.0
@@ -1596,14 +1657,19 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 		draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width, 3.4)), Color(0.02, 0.04, 0.09, 0.88), true)
 		draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width * hp_ratio, 3.4)), Color("6ee7a4") if hp_ratio > 0.5 else Color("ff7866"), true)
 
-	# Pass 6: ONI 내부 전력망 · 건설/수리 고스트 · FTL 원본 승조원 & 백병전 오버레이
-	if interior != null:
-		interior.draw_interior_overlays(self, shake, show_power_overlay, 26.0)
+	# Pass 6: 뷰모드별 내부 오버레이 (외장 지붕=숨김, 크루 이동 영역=통행 오버레이, 전력망/내부=ONI 전력·승조원)
+	if interior != null and not is_exterior_view:
+		if render_view_mode == "crew_walk":
+			interior.draw_crew_walkability_overlay(self, shake, 26.0)
+		else:
+			interior.draw_interior_overlays(self, shake, show_power_overlay or render_view_mode == "power", 26.0)
 
 func _draw_hazard_strip(rect: Rect2) -> void:
 	_draw_hazard_strip_on(self, rect)
 
 func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: Dictionary, now_ms: float, has_missile_ammo: bool = true) -> void:
+	if part.hp <= 0.0:
+		return
 	match part.kind:
 		"armor", "block", "beam2", "beam3", "beam4", "plate4", "shield_generator", "wedge", "wedge_long", "scrap":
 			return

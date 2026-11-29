@@ -98,6 +98,9 @@ func cell_bounds_rect() -> Rect2:
 	_ensure_geom()
 	return _cell_bounds_rect
 
+func is_destroyed() -> bool:
+	return hp <= 0.0
+
 func duplicate_part() -> PartData:
 	var copy := PartData.new(uid, kind, cell, quarter_turn)
 	copy.hp = hp

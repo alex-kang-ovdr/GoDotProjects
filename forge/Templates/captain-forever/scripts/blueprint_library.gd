@@ -64,28 +64,36 @@ static func get_presets() -> Array[Dictionary]:
 		{
 			"id": "deck_cruiser",
 			"name": "갑판포 순양함 (DECK CRUISER)",
-			"desc": "갑판포 270° · 플랙 대공포 x2 · 원자로 · 부스트 추진",
+			"desc": "갑판포 270° x2 · 플랙 대공포 x2 · 쌍열 원자로 · 부스트 추진",
 			"diagonal_45": false,
 			"parts": [
 				{"kind": "core", "x": 0, "y": 0, "turn": 0},
-				{"kind": "cosmo_armor", "x": 0, "y": -1, "turn": 0},
-				{"kind": "cosmo_armor", "x": 0, "y": 1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": 1, "y": 0, "turn": 0},
+				{"kind": "cosmo_corridor", "x": 2, "y": 0, "turn": 0},
+				{"kind": "cosmo_shield_small", "x": 3, "y": 0, "turn": 0},
+				{"kind": "cosmo_armor_wedge", "x": 5, "y": 0, "turn": 0},
+				{"kind": "cosmo_power_storage", "x": -2, "y": 0, "turn": 0},
+				{"kind": "cosmo_thruster_small", "x": -3, "y": 0, "turn": 0},
+				{"kind": "cosmo_corridor", "x": 0, "y": -1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": 0, "y": 1, "turn": 0},
 				{"kind": "cosmo_armor", "x": 0, "y": -2, "turn": 0},
 				{"kind": "cosmo_armor", "x": 0, "y": 2, "turn": 0},
-				{"kind": "cosmo_cannon_deck", "x": 1, "y": -1, "turn": 0},
-				{"kind": "cosmo_armor_2x1", "x": 1, "y": 1, "turn": 0},
-				{"kind": "cosmo_armor_2x1", "x": 1, "y": -2, "turn": 0},
-				{"kind": "cosmo_shield_small", "x": 3, "y": 0, "turn": 0},
+				{"kind": "cosmo_pd", "x": 0, "y": -3, "turn": 0},
+				{"kind": "cosmo_pd", "x": 0, "y": 3, "turn": 0},
+				{"kind": "cosmo_cannon_deck", "x": 1, "y": -2, "turn": 0},
+				{"kind": "cosmo_cannon_deck", "x": 1, "y": 1, "turn": 0},
 				{"kind": "cosmo_flak", "x": 3, "y": -1, "turn": 0},
 				{"kind": "cosmo_flak", "x": 3, "y": 1, "turn": 0},
-				{"kind": "cosmo_pd", "x": 2, "y": -3, "turn": 0},
-				{"kind": "cosmo_pd", "x": 2, "y": 2, "turn": 0},
-				{"kind": "cosmo_reactor_small", "x": -2, "y": -1, "turn": 0},
-				{"kind": "cosmo_thruster_boost", "x": -2, "y": 1, "turn": 0},
-				{"kind": "cosmo_thruster_boost", "x": -2, "y": -2, "turn": 0},
-				{"kind": "cosmo_thruster_small", "x": -3, "y": 0, "turn": 0},
+				{"kind": "cosmo_armor_2x1", "x": 3, "y": -2, "turn": 0},
+				{"kind": "cosmo_armor_2x1", "x": 3, "y": 2, "turn": 0},
+				{"kind": "cosmo_reactor_small", "x": -2, "y": -2, "turn": 0},
+				{"kind": "cosmo_reactor_small", "x": -2, "y": 1, "turn": 0},
+				{"kind": "cosmo_thruster_boost", "x": -4, "y": -1, "turn": 0},
+				{"kind": "cosmo_thruster_boost", "x": -4, "y": 1, "turn": 0},
+				{"kind": "cosmo_thruster_small", "x": -3, "y": -2, "turn": 0},
+				{"kind": "cosmo_thruster_small", "x": -3, "y": 2, "turn": 0},
 				{"kind": "cosmo_thruster_2way", "x": -1, "y": -3, "turn": 0},
-				{"kind": "cosmo_thruster_2way", "x": -1, "y": 2, "turn": 0},
+				{"kind": "cosmo_thruster_2way", "x": -1, "y": 3, "turn": 0},
 			],
 		},
 		{
@@ -99,7 +107,7 @@ static func get_presets() -> Array[Dictionary]:
 				{"kind": "shield_generator", "x": 2, "y": -2, "turn": 0},
 				{"kind": "battery", "x": -1, "y": 1, "turn": 0},
 				{"kind": "cosmo_armor", "x": 1, "y": 0, "turn": 0},
-				{"kind": "cosmo_armor", "x": 0, "y": -1, "turn": 0},
+				{"kind": "cosmo_armor", "x": 0, "y": -1, "turn": 3},
 				{"kind": "cosmo_ion_beam", "x": 2, "y": -1, "turn": 0},
 				{"kind": "cosmo_ion_beam", "x": 1, "y": -2, "turn": 3},
 				{"kind": "cosmo_cannon_med", "x": 2, "y": 0, "turn": 0},
@@ -142,81 +150,116 @@ static func get_presets() -> Array[Dictionary]:
 		{
 			"id": "oni_ftl_flagship",
 			"name": "통합 관제 기함 (ONI·FTL·복도형)",
-			"desc": "코스모티어 복도·컨베이어 망 + ONI 원자로·축전기 + FTL 승조원 의무실",
+			"desc": "코스모티어 대칭 복도·컨베이어 망 + ONI 쌍열 원자로·축전기 + FTL 승조원 의무실",
 			"diagonal_45": false,
 			"parts": [
 				{"kind": "core", "x": 0, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 1, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 2, "y": 0, "turn": 0},
+				{"kind": "cosmo_shield_small", "x": 3, "y": 0, "turn": 0},
+				{"kind": "cosmo_conveyor", "x": -1, "y": 0, "turn": 1},
+				{"kind": "cosmo_power_storage", "x": -3, "y": 0, "turn": 0},
+				{"kind": "oni_cooler", "x": -4, "y": 0, "turn": 0},
+				{"kind": "cosmo_thruster_small", "x": -5, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 0, "y": -1, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 0, "y": 1, "turn": 0},
-				{"kind": "cosmo_conveyor", "x": -1, "y": 0, "turn": 1},
-				{"kind": "cosmo_reactor_small", "x": -3, "y": -1, "turn": 0},
-				{"kind": "cosmo_power_storage", "x": -1, "y": -2, "turn": 0},
-				{"kind": "cosmo_crew_quarters", "x": -1, "y": 2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -1, "y": -1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -1, "y": 1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -2, "y": -1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -2, "y": 1, "turn": 0},
+				{"kind": "cosmo_extinguisher", "x": -3, "y": -1, "turn": 0},
+				{"kind": "cosmo_extinguisher", "x": -3, "y": 1, "turn": 0},
+				{"kind": "cosmo_thruster_small", "x": -4, "y": -1, "turn": 0},
+				{"kind": "cosmo_thruster_small", "x": -4, "y": 1, "turn": 0},
 				{"kind": "cosmo_heavy_laser", "x": 1, "y": -1, "turn": 0},
 				{"kind": "cosmo_heavy_laser", "x": 1, "y": 1, "turn": 0},
-				{"kind": "cosmo_shield_small", "x": 3, "y": 0, "turn": 0},
-				{"kind": "cosmo_extinguisher", "x": -1, "y": -1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -1, "y": 1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -2, "y": 1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -3, "y": 1, "turn": 0},
-				{"kind": "ammo_bay", "x": -2, "y": 2, "turn": 0},
-				{"kind": "missile_launcher", "x": -3, "y": 2, "turn": 0},
-				{"kind": "cosmo_radiator", "x": -5, "y": 1, "turn": 0},
-				{"kind": "cosmo_thruster_small", "x": -4, "y": -1, "turn": 0},
-				{"kind": "cosmo_thruster_small", "x": -4, "y": 0, "turn": 0},
-				{"kind": "cosmo_thruster_2way", "x": 1, "y": -2, "turn": 0},
-				{"kind": "cosmo_thruster_2way", "x": 1, "y": 2, "turn": 0},
+				{"kind": "ammo_bay", "x": 1, "y": -2, "turn": 0},
+				{"kind": "ammo_bay", "x": 1, "y": 2, "turn": 0},
+				{"kind": "missile_launcher", "x": 2, "y": -2, "turn": 0},
+				{"kind": "missile_launcher", "x": 2, "y": 2, "turn": 0},
+				{"kind": "cosmo_thruster_2way", "x": 1, "y": -3, "turn": 0},
+				{"kind": "cosmo_thruster_2way", "x": 1, "y": 3, "turn": 0},
+				{"kind": "cosmo_crew_quarters", "x": -1, "y": -2, "turn": 0},
+				{"kind": "cosmo_crew_quarters", "x": -1, "y": 2, "turn": 0},
+				{"kind": "cosmo_armor_2x1", "x": -1, "y": -3, "turn": 0},
+				{"kind": "cosmo_armor_2x1", "x": -1, "y": 3, "turn": 0},
+				{"kind": "cosmo_reactor_small", "x": -3, "y": -3, "turn": 0},
+				{"kind": "cosmo_reactor_small", "x": -3, "y": 2, "turn": 0},
+				{"kind": "cosmo_radiator", "x": -5, "y": -2, "turn": 0},
+				{"kind": "cosmo_radiator", "x": -5, "y": 2, "turn": 0},
 			],
 			"cooling_pipes": [
-				{"x": -4, "y": 1, "tier": 2}, {"x": -3, "y": 1, "tier": 2}, {"x": -3, "y": 0, "tier": 2},
-				{"x": -3, "y": -1, "tier": 2}, {"x": -2, "y": -1, "tier": 2}, {"x": -2, "y": 0, "tier": 2},
-				{"x": -1, "y": 0, "tier": 1}, {"x": 0, "y": 0, "tier": 1}, {"x": 1, "y": 0, "tier": 1},
-				{"x": 1, "y": -1, "tier": 2}, {"x": 1, "y": 1, "tier": 2}, {"x": 0, "y": 1, "tier": 1},
-				{"x": -1, "y": 1, "tier": 1}, {"x": -2, "y": 1, "tier": 1},
+				{"x": -4, "y": 0, "tier": 2}, {"x": -3, "y": 0, "tier": 2}, {"x": -2, "y": 0, "tier": 2}, {"x": -1, "y": 0, "tier": 1},
+				{"x": 0, "y": 0, "tier": 1}, {"x": 1, "y": 0, "tier": 1},
+				{"x": -4, "y": -2, "tier": 2}, {"x": -4, "y": 2, "tier": 2},
+				{"x": -3, "y": -2, "tier": 2}, {"x": -3, "y": 2, "tier": 2},
+				{"x": -2, "y": -2, "tier": 2}, {"x": -2, "y": 2, "tier": 2},
+				{"x": -2, "y": -1, "tier": 1}, {"x": -2, "y": 1, "tier": 1},
+				{"x": -1, "y": -1, "tier": 1}, {"x": -1, "y": 1, "tier": 1},
+				{"x": 0, "y": -1, "tier": 1}, {"x": 0, "y": 1, "tier": 1},
+				{"x": 1, "y": -1, "tier": 2}, {"x": 1, "y": 1, "tier": 2},
 			],
 			"bulkheads": [
 				{"ax": 0, "ay": 0, "bx": 1, "by": 0, "kind": "door", "open": false, "locked": false},
 				{"ax": 2, "ay": 0, "bx": 3, "by": 0, "kind": "door", "open": false, "locked": false},
-				{"ax": -2, "ay": -1, "bx": -1, "by": -1, "kind": "firewall", "open": false, "locked": true},
-				{"ax": -2, "ay": 0, "bx": -2, "by": 1, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -2, "ay": -2, "bx": -2, "by": -1, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -2, "ay": 2, "bx": -2, "by": 1, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -3, "ay": -2, "bx": -3, "by": -1, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -3, "ay": 2, "bx": -3, "by": 1, "kind": "firewall", "open": false, "locked": true},
 			],
 		},
 		{
 			"id": "colossal_dreadnought",
 			"name": "초대형 드레드노트 (ONI·4회로·효율배선)",
-			"desc": "59파트 초대형 기함 · 20kW 주포 간선 + 2kW 양현 중무장 + 1kW 함미 승조원실 (재료비·설치시간 ~70% 절감)",
+			"desc": "완전 대칭 초대형 기함 · 20kW 주포 간선 + 2kW 양현 중무장 + 1kW 함미 승조원실 (재료비·설치시간 ~70% 절감)",
 			"diagonal_45": false,
 			"parts": [
-				# 1. 중앙 코어 & 함수 고압 주포/대형 방어막 (회로 1: 20kW)
+				# 1. 중앙 코어 & 함수 고압 주포/대형 방어막 (회로 1: 20kW, 완전 좌우 대칭)
 				{"kind": "core", "x": 0, "y": 0, "turn": 0},
 				{"kind": "cosmo_conveyor", "x": 1, "y": 0, "turn": 1},
 				{"kind": "cosmo_corridor", "x": 2, "y": 0, "turn": 0},
 				{"kind": "cosmo_conveyor", "x": 3, "y": 0, "turn": 1},
 				{"kind": "cosmo_corridor", "x": 4, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 5, "y": 0, "turn": 0},
-				{"kind": "cosmo_armor_wedge", "x": 6, "y": 0, "turn": 0},
-				{"kind": "cosmo_reactor_large", "x": -3, "y": -1, "turn": 0},
-				{"kind": "cosmo_power_storage", "x": -2, "y": -2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": 6, "y": 0, "turn": 0},
+				{"kind": "cosmo_armor_wedge", "x": 7, "y": 0, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -1, "y": 0, "turn": 0},
+				{"kind": "cosmo_reactor_large", "x": -2, "y": -1, "turn": 1},
+				{"kind": "oni_cooler", "x": -1, "y": -1, "turn": 0},
+				{"kind": "oni_cooler", "x": -1, "y": 1, "turn": 0},
 				{"kind": "battery", "x": 1, "y": -1, "turn": 0},
 				{"kind": "battery", "x": 1, "y": 1, "turn": 0},
-				{"kind": "oni_cooler", "x": 1, "y": -2, "turn": 0},
+				{"kind": "bullet_bay", "x": 1, "y": -2, "turn": 0},
 				{"kind": "bullet_bay", "x": 1, "y": 2, "turn": 0},
-				{"kind": "cosmo_radiator", "x": -2, "y": 2, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 2, "y": -1, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 2, "y": 1, "turn": 0},
 				{"kind": "machine_gun", "x": 3, "y": -1, "turn": 0},
-				{"kind": "missile_launcher", "x": 3, "y": 1, "turn": 0},
+				{"kind": "machine_gun", "x": 3, "y": 1, "turn": 0},
 				{"kind": "cosmo_ion_beam", "x": 2, "y": -2, "turn": 0},
 				{"kind": "cosmo_ion_beam", "x": 2, "y": 2, "turn": 0},
 				{"kind": "cosmo_shield_large", "x": 4, "y": -2, "turn": 0},
 				{"kind": "cosmo_shield_large", "x": 4, "y": 1, "turn": 0},
-				{"kind": "cosmo_armor", "x": 6, "y": -1, "turn": 0},
-				{"kind": "cosmo_armor", "x": 6, "y": 1, "turn": 0},
-				# 2. 좌현 중무장 독립 구역 (회로 2: 2kW 전도성 전선)
+				{"kind": "missile_launcher", "x": 6, "y": -1, "turn": 0},
+				{"kind": "missile_launcher", "x": 6, "y": 1, "turn": 0},
+				{"kind": "cosmo_armor_wedge", "x": 6, "y": -2, "turn": 0},
+				{"kind": "cosmo_armor_wedge", "x": 6, "y": 2, "turn": 0},
+				# 중앙 원자로 양현 대칭 우회 복도 루프
 				{"kind": "cosmo_corridor", "x": 0, "y": -1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": 0, "y": 1, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 0, "y": -2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": 0, "y": 2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -1, "y": -2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -1, "y": 2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -2, "y": -2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -2, "y": 2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -3, "y": -2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -3, "y": 2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -4, "y": -2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -4, "y": 2, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -4, "y": -1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -4, "y": 1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -4, "y": 0, "turn": 0},
+				# 2. 좌현 중무장 독립 구역 (회로 2: 2kW 전도성 전선)
 				{"kind": "cosmo_corridor", "x": 0, "y": -3, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 1, "y": -3, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 2, "y": -3, "turn": 0},
@@ -229,11 +272,10 @@ static func get_presets() -> Array[Dictionary]:
 				{"kind": "cosmo_armor_wedge", "x": 4, "y": -3, "turn": 0},
 				{"kind": "cosmo_thruster_small", "x": -4, "y": -3, "turn": 0},
 				{"kind": "cosmo_thruster_small", "x": -4, "y": -4, "turn": 0},
+				{"kind": "cosmo_radiator", "x": -3, "y": -5, "turn": 0},
 				{"kind": "cosmo_armor_2x1", "x": 1, "y": -5, "turn": 0},
 				{"kind": "cosmo_armor_2x1", "x": 3, "y": -5, "turn": 0},
 				# 3. 우현 중무장 독립 구역 (회로 3: 2kW 전도성 전선)
-				{"kind": "cosmo_corridor", "x": 0, "y": 1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": 0, "y": 2, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 0, "y": 3, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 1, "y": 3, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 2, "y": 3, "turn": 0},
@@ -246,34 +288,38 @@ static func get_presets() -> Array[Dictionary]:
 				{"kind": "cosmo_armor_wedge", "x": 4, "y": 3, "turn": 0},
 				{"kind": "cosmo_thruster_small", "x": -4, "y": 3, "turn": 0},
 				{"kind": "cosmo_thruster_small", "x": -4, "y": 4, "turn": 0},
+				{"kind": "cosmo_radiator", "x": -3, "y": 5, "turn": 0},
 				{"kind": "cosmo_armor_2x1", "x": 1, "y": 5, "turn": 0},
 				{"kind": "cosmo_armor_2x1", "x": 3, "y": 5, "turn": 0},
-				# 4. 함미 복도 루프 & 승조원 의무실/보조 추진 (회로 4: 1kW 일반 전선)
-				{"kind": "cosmo_corridor", "x": -1, "y": 1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -2, "y": 1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -3, "y": 1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -4, "y": 1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -4, "y": 0, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -4, "y": -1, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -4, "y": -2, "turn": 0},
-				{"kind": "ammo_bay", "x": -4, "y": 2, "turn": 0},
-				{"kind": "cosmo_reactor_small", "x": -6, "y": -1, "turn": 0},
+				# 4. 함미 대칭 복도 & 승조원 의무실/보조 추진 (회로 4: 1kW 일반 전선, 940W)
+				{"kind": "cosmo_corridor", "x": -5, "y": 0, "turn": 0},
+				{"kind": "ammo_bay", "x": -5, "y": -1, "turn": 0},
+				{"kind": "ammo_bay", "x": -5, "y": 1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -6, "y": 0, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -6, "y": -1, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -6, "y": 1, "turn": 0},
 				{"kind": "cosmo_crew_quarters", "x": -6, "y": -2, "turn": 0},
-				{"kind": "cosmo_crew_quarters", "x": -6, "y": 1, "turn": 0},
-				{"kind": "cosmo_pd", "x": -6, "y": 2, "turn": 0},
-				{"kind": "cosmo_thruster_small", "x": -7, "y": -1, "turn": 0},
-				{"kind": "cosmo_thruster_small", "x": -7, "y": 0, "turn": 0},
-				{"kind": "cosmo_armor", "x": -5, "y": 2, "turn": 0},
-				{"kind": "cosmo_armor_wedge", "x": -7, "y": -2, "turn": 0},
-				{"kind": "cosmo_armor_wedge", "x": -7, "y": 1, "turn": 0},
+				{"kind": "cosmo_crew_quarters", "x": -6, "y": 2, "turn": 0},
+				{"kind": "cosmo_pd", "x": -6, "y": -3, "turn": 0},
+				{"kind": "cosmo_pd", "x": -6, "y": 3, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -7, "y": 0, "turn": 0},
+				{"kind": "cosmo_armor", "x": -8, "y": 0, "turn": 0},
+				{"kind": "cosmo_reactor_small", "x": -8, "y": -2, "turn": 0},
+				{"kind": "cosmo_reactor_small", "x": -8, "y": 1, "turn": 0},
+				{"kind": "cosmo_thruster_small", "x": -9, "y": -1, "turn": 0},
+				{"kind": "cosmo_thruster_small", "x": -9, "y": 1, "turn": 0},
+				{"kind": "cosmo_armor_wedge", "x": -9, "y": -2, "turn": 0},
+				{"kind": "cosmo_armor_wedge", "x": -9, "y": 2, "turn": 0},
 			],
 			"wires": [
-				# 회로 1 (20kW 고압 간선 · 3560W 주포/대형 방어막 구간만 최소 포설)
-				{"x": -1, "y": -2, "tier": 3}, {"x": -1, "y": -1, "tier": 3}, {"x": -1, "y": 0, "tier": 3},
-				{"x": 0, "y": 0, "tier": 3}, {"x": 1, "y": 0, "tier": 3}, {"x": 1, "y": -1, "tier": 3}, {"x": 1, "y": -2, "tier": 3}, {"x": 1, "y": 1, "tier": 3},
-				{"x": 2, "y": 0, "tier": 3}, {"x": 2, "y": -1, "tier": 3}, {"x": 2, "y": -2, "tier": 3},
-				{"x": 2, "y": 1, "tier": 3}, {"x": 2, "y": 2, "tier": 3},
-				{"x": 3, "y": 0, "tier": 3}, {"x": 4, "y": 0, "tier": 3}, {"x": 4, "y": -1, "tier": 3}, {"x": 4, "y": 1, "tier": 3},
+				# 회로 1 (20kW 고압 간선 · 완전 좌우 대칭)
+				{"x": -2, "y": 0, "tier": 3}, {"x": -1, "y": 0, "tier": 3}, {"x": 0, "y": 0, "tier": 3},
+				{"x": 1, "y": 0, "tier": 3}, {"x": 2, "y": 0, "tier": 3}, {"x": 3, "y": 0, "tier": 3}, {"x": 4, "y": 0, "tier": 3},
+				{"x": -1, "y": -1, "tier": 3}, {"x": -1, "y": 1, "tier": 3},
+				{"x": 1, "y": -1, "tier": 3}, {"x": 1, "y": 1, "tier": 3},
+				{"x": 2, "y": -1, "tier": 3}, {"x": 2, "y": 1, "tier": 3},
+				{"x": 2, "y": -2, "tier": 3}, {"x": 2, "y": 2, "tier": 3},
+				{"x": 4, "y": -1, "tier": 3}, {"x": 4, "y": 1, "tier": 3},
 				# 회로 2 (2kW 전도성 전선 · 좌현 1600W 독립 회로)
 				{"x": -4, "y": -4, "tier": 2}, {"x": -4, "y": -3, "tier": 2}, {"x": -3, "y": -4, "tier": 2},
 				{"x": -2, "y": -4, "tier": 2}, {"x": -1, "y": -4, "tier": 2}, {"x": 0, "y": -4, "tier": 2},
@@ -282,45 +328,54 @@ static func get_presets() -> Array[Dictionary]:
 				{"x": -4, "y": 4, "tier": 2}, {"x": -4, "y": 3, "tier": 2}, {"x": -3, "y": 4, "tier": 2},
 				{"x": -2, "y": 4, "tier": 2}, {"x": -1, "y": 4, "tier": 2}, {"x": 0, "y": 4, "tier": 2},
 				{"x": 1, "y": 4, "tier": 2}, {"x": 2, "y": 4, "tier": 2}, {"x": 3, "y": 4, "tier": 2}, {"x": 3, "y": 3, "tier": 2},
-				# 회로 4 (1kW 일반 전선 · 함미 780W 승조원/의무실/보조추진 초저비용 회로)
-				{"x": -7, "y": -1, "tier": 1}, {"x": -6, "y": -1, "tier": 1}, {"x": -6, "y": -2, "tier": 1},
-				{"x": -6, "y": 0, "tier": 1}, {"x": -7, "y": 0, "tier": 1}, {"x": -6, "y": 1, "tier": 1}, {"x": -6, "y": 2, "tier": 1},
+				# 회로 4 (1kW 일반 전선 · 함미 940W 승조원/의무실/보조추진 대칭 회로)
+				{"x": -6, "y": 0, "tier": 1}, {"x": -7, "y": 0, "tier": 1},
+				{"x": -6, "y": -1, "tier": 1}, {"x": -6, "y": 1, "tier": 1},
+				{"x": -6, "y": -2, "tier": 1}, {"x": -6, "y": 2, "tier": 1},
+				{"x": -6, "y": -3, "tier": 1}, {"x": -6, "y": 3, "tier": 1},
+				{"x": -7, "y": -1, "tier": 1}, {"x": -7, "y": 1, "tier": 1},
+				{"x": -8, "y": -1, "tier": 1}, {"x": -8, "y": 1, "tier": 1},
+				{"x": -9, "y": -1, "tier": 1}, {"x": -9, "y": 1, "tier": 1},
 			],
 			"cooling_pipes": [
-				# ONI 폐회로 액체 냉각 루프: 액체 냉각기(1,-2) -> 양현 이온빔 -> 방열 라디에이터(-2,2) -> 대형 원자로(-2,0..-1,-1) -> 코어 -> 순환!
-				{"x": 1, "y": -2, "tier": 2}, {"x": 2, "y": -2, "tier": 2}, {"x": 2, "y": -1, "tier": 1},
-				{"x": 2, "y": 0, "tier": 1}, {"x": 2, "y": 1, "tier": 1}, {"x": 2, "y": 2, "tier": 2},
-				{"x": 1, "y": 2, "tier": 1}, {"x": 0, "y": 2, "tier": 1}, {"x": -1, "y": 2, "tier": 2},
-				{"x": -2, "y": 2, "tier": 2}, {"x": -2, "y": 1, "tier": 1}, {"x": -2, "y": 0, "tier": 2},
-				{"x": -2, "y": -1, "tier": 2}, {"x": -1, "y": -1, "tier": 2}, {"x": -1, "y": 0, "tier": 2},
-				{"x": 0, "y": 0, "tier": 2}, {"x": 0, "y": -1, "tier": 1}, {"x": 0, "y": -2, "tier": 1},
+				{"x": -2, "y": 0, "tier": 2}, {"x": -1, "y": 0, "tier": 2},
+				{"x": -2, "y": -1, "tier": 2}, {"x": -2, "y": 1, "tier": 2},
+				{"x": -1, "y": -1, "tier": 2}, {"x": -1, "y": 1, "tier": 2},
 			],
 			"bulkheads": [
-				# 대형 원자로 외벽 방화·폭발 보강벽 (Firewall)
-				{"ax": -2, "ay": -1, "bx": -2, "by": -2, "kind": "firewall", "open": false, "locked": true},
-				{"ax": -1, "ay": -1, "bx": -1, "by": -2, "kind": "firewall", "open": false, "locked": true},
-				{"ax": -3, "ay": 0, "bx": -3, "by": 1, "kind": "firewall", "open": false, "locked": true},
+				# 대형 원자로 방화·폭발 보강벽 (좌우 대칭)
+				{"ax": -2, "ay": 0, "bx": -2, "by": -1, "kind": "firewall", "open": false, "locked": true},
 				{"ax": -2, "ay": 0, "bx": -2, "by": 1, "kind": "firewall", "open": false, "locked": true},
-				{"ax": -1, "ay": 0, "bx": -1, "by": 1, "kind": "firewall", "open": false, "locked": true},
-				# 좌·우현 날개 구획 기밀·방화 격벽 라인 (복도 해치만 통과 허용, 생화학 기체·화염 완전 차단!)
+				{"ax": -2, "ay": -1, "bx": -2, "by": -2, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -2, "ay": 1, "bx": -2, "by": 2, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -3, "ay": -1, "bx": -3, "by": -2, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -3, "ay": 1, "bx": -3, "by": 2, "kind": "firewall", "open": false, "locked": true},
+				# 좌·우현 날개 구획 기밀·방화 격벽 라인 (완전 좌우 대칭 · 기체 누출 0%)
+				{"ax": -6, "ay": -2, "bx": -6, "by": -3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -6, "ay": 2, "bx": -6, "by": 3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -4, "ay": -2, "bx": -4, "by": -3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -4, "ay": 2, "bx": -4, "by": 3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -3, "ay": -2, "bx": -3, "by": -3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -3, "ay": 2, "bx": -3, "by": 3, "kind": "firewall", "open": false, "locked": true},
 				{"ax": -2, "ay": -2, "bx": -2, "by": -3, "kind": "firewall", "open": false, "locked": true},
-				{"ax": 1, "ay": -2, "bx": 1, "by": -3, "kind": "firewall", "open": false, "locked": true},
-				{"ax": 2, "ay": -2, "bx": 2, "by": -3, "kind": "firewall", "open": false, "locked": true},
-				{"ax": 3, "ay": -2, "bx": 3, "by": -3, "kind": "firewall", "open": false, "locked": true},
-				{"ax": 4, "ay": -2, "bx": 4, "by": -3, "kind": "firewall", "open": false, "locked": true},
 				{"ax": -2, "ay": 2, "bx": -2, "by": 3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": -1, "ay": -2, "bx": -1, "by": -3, "kind": "firewall", "open": false, "locked": true},
 				{"ax": -1, "ay": 2, "bx": -1, "by": 3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": 1, "ay": -2, "bx": 1, "by": -3, "kind": "firewall", "open": false, "locked": true},
 				{"ax": 1, "ay": 2, "bx": 1, "by": 3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": 2, "ay": -2, "bx": 2, "by": -3, "kind": "firewall", "open": false, "locked": true},
 				{"ax": 2, "ay": 2, "bx": 2, "by": 3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": 3, "ay": -2, "bx": 3, "by": -3, "kind": "firewall", "open": false, "locked": true},
 				{"ax": 3, "ay": 2, "bx": 3, "by": 3, "kind": "firewall", "open": false, "locked": true},
+				{"ax": 4, "ay": -2, "bx": 4, "by": -3, "kind": "firewall", "open": false, "locked": true},
 				{"ax": 4, "ay": 2, "bx": 4, "by": 3, "kind": "firewall", "open": false, "locked": true},
-				# 핵심 복도 기체·침투 통제 격벽 해치 (Blast Doors)
+				# 핵심 복도 기체·침투 통제 격벽 해치 (Blast Doors · 완전 좌우 대칭)
 				{"ax": 0, "ay": 0, "bx": 1, "by": 0, "kind": "door", "open": false, "locked": false},
+				{"ax": -4, "ay": 0, "bx": -5, "by": 0, "kind": "door", "open": false, "locked": false},
 				{"ax": 0, "ay": -1, "bx": 0, "by": -2, "kind": "door", "open": false, "locked": false},
-				{"ax": 0, "ay": -2, "bx": 0, "by": -3, "kind": "door", "open": false, "locked": false},
 				{"ax": 0, "ay": 1, "bx": 0, "by": 2, "kind": "door", "open": false, "locked": false},
+				{"ax": 0, "ay": -2, "bx": 0, "by": -3, "kind": "door", "open": false, "locked": false},
 				{"ax": 0, "ay": 2, "bx": 0, "by": 3, "kind": "door", "open": false, "locked": false},
-				{"ax": -3, "ay": 1, "bx": -4, "by": 1, "kind": "door", "open": false, "locked": false},
 			],
 		},
 	]
@@ -349,6 +404,62 @@ static func _try_place_part(parts_out: Array[Dictionary], occ: Dictionary, kind:
 		occ[c] = kind
 	return true
 
+static func _try_place_symmetric_pair(parts_out: Array[Dictionary], occ: Dictionary, kind: String, cell: Vector2i, turn: int = 0) -> bool:
+	var probe_a := PartDataScript.new(0, kind, cell, turn)
+	var cells_a := probe_a.cells()
+	for ca in cells_a:
+		if occ.has(ca):
+			return false
+	var m_info := ShipModel.mirrored_placement(probe_a, cell, false, 0)
+	var m_cell: Vector2i = m_info.cell
+	var m_turn: int = int(m_info.turn)
+	if m_cell == cell:
+		# 중심축(y=0) 위 단일 파츠: 점유 셀 집합 자체가 y=0 대칭일 때만 배치 허용
+		var set_a: Dictionary = {}
+		for ca in cells_a:
+			set_a[ca] = true
+		for ca in cells_a:
+			if not set_a.has(ShipModel.mirror_cell(ca, false, 0)):
+				return false
+		return _try_place_part(parts_out, occ, kind, cell, turn)
+
+	var probe_b := PartDataScript.new(0, kind, m_cell, m_turn)
+	var cells_b := probe_b.cells()
+	var set_a_chk: Dictionary = {}
+	for ca in cells_a:
+		set_a_chk[ca] = true
+	for cb in cells_b:
+		if occ.has(cb) or set_a_chk.has(cb):
+			return false
+
+	if not occ.is_empty():
+		var touches_a := false
+		var touches_b := false
+		for ca in cells_a:
+			for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+				if occ.has(ca + d):
+					touches_a = true
+					break
+			if touches_a:
+				break
+		for cb in cells_b:
+			for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+				if occ.has(cb + d):
+					touches_b = true
+					break
+			if touches_b:
+				break
+		if not (touches_a and touches_b):
+			return false
+
+	parts_out.append({"kind": kind, "x": cell.x, "y": cell.y, "turn": posmod(turn, 4)})
+	parts_out.append({"kind": kind, "x": m_cell.x, "y": m_cell.y, "turn": posmod(m_turn, 4)})
+	for ca in cells_a:
+		occ[ca] = kind
+	for cb in cells_b:
+		occ[cb] = kind
+	return true
+
 static func _generate_capital_preset(cfg: Dictionary) -> Dictionary:
 	var parts_out: Array[Dictionary] = []
 	var occ: Dictionary = {}
@@ -362,7 +473,7 @@ static func _generate_capital_preset(cfg: Dictionary) -> Dictionary:
 	var depot_kind := str(cfg.get("depot", "ammo_bay"))
 	var thruster_kind := str(cfg.get("thruster", "cosmo_thruster_small"))
 
-	# 1. Core + Central Conveyor/Corridor Spine
+	# 1. Core + Central Conveyor/Corridor Spine (y = 0)
 	_try_place_part(parts_out, occ, "core", Vector2i.ZERO, 0)
 	for x in range(1, bow_len + 1):
 		var k := "cosmo_conveyor" if (x % 2 == 1 and x < bow_len) else "cosmo_corridor"
@@ -373,14 +484,13 @@ static func _generate_capital_preset(cfg: Dictionary) -> Dictionary:
 		var k := "cosmo_conveyor" if (abs(x) % 2 == 1 and x > -stern_len) else "cosmo_corridor"
 		_try_place_part(parts_out, occ, k, Vector2i(x, 0), 3 if k == "cosmo_conveyor" else 0)
 
-	# 2. Cross-Corridor Ribs (x = 0, x = 3, x = -3, and extra ribs for 1.5x Leviathan/Behemoth!)
+	# 2. Cross-Corridor Ribs (완전 좌우 대칭)
 	var rib_xs: Array[int] = [0, 3, -3]
 	if is_super:
 		rib_xs = [0, 3, 6, -3, -7]
 	for rx in rib_xs:
 		for y in range(1, wing_span + 1):
-			_try_place_part(parts_out, occ, "cosmo_corridor", Vector2i(rx, -y), 0)
-			_try_place_part(parts_out, occ, "cosmo_corridor", Vector2i(rx, y), 0)
+			_try_place_symmetric_pair(parts_out, occ, "cosmo_corridor", Vector2i(rx, y), 0)
 
 	# Wing longitudinal corridors along y = ±3 and (for 1.5x) y = ±6
 	var wing_ys: Array[int] = [3]
@@ -388,90 +498,95 @@ static func _generate_capital_preset(cfg: Dictionary) -> Dictionary:
 		wing_ys = [3, 6]
 	for wy in wing_ys:
 		for x in range(-stern_len + 2, bow_len - 1):
-			_try_place_part(parts_out, occ, "cosmo_corridor", Vector2i(x, -wy), 0)
-			_try_place_part(parts_out, occ, "cosmo_corridor", Vector2i(x, wy), 0)
+			_try_place_symmetric_pair(parts_out, occ, "cosmo_corridor", Vector2i(x, wy), 0)
 
-	# 3. Heavy Reactors, Capacitors & ONI Liquid Coolers
-	_try_place_part(parts_out, occ, "cosmo_reactor_large", Vector2i(-2, -2), 0)
-	_try_place_part(parts_out, occ, "cosmo_reactor_med", Vector2i(-2, 1), 0)
+	# 3. Heavy Reactors, Capacitors & ONI Liquid Coolers (완전 좌우 대칭 쌍 배치)
+	_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_med", Vector2i(-2, 1), 0)
 	if is_super:
-		_try_place_part(parts_out, occ, "cosmo_reactor_large", Vector2i(-6, -2), 0)
-		_try_place_part(parts_out, occ, "cosmo_reactor_large", Vector2i(-6, 1), 0)
-		_try_place_part(parts_out, occ, "cosmo_reactor_med", Vector2i(1, -5), 0)
-		_try_place_part(parts_out, occ, "cosmo_reactor_med", Vector2i(1, 4), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_large", Vector2i(-6, 1), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_med", Vector2i(1, 4), 0)
 	else:
-		_try_place_part(parts_out, occ, "cosmo_reactor_small", Vector2i(-5, -2), 0)
-		_try_place_part(parts_out, occ, "cosmo_reactor_small", Vector2i(-5, 1), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_small", Vector2i(-5, 1), 0)
 
 	for cx in [1, 4, -4, -8]:
 		if abs(cx) <= bow_len:
-			_try_place_part(parts_out, occ, "oni_cooler", Vector2i(cx, -1), 0)
-			_try_place_part(parts_out, occ, "battery", Vector2i(cx, 1), 0)
-			_try_place_part(parts_out, occ, depot_kind, Vector2i(cx, -2), 0)
-			_try_place_part(parts_out, occ, depot_kind, Vector2i(cx, 2), 0)
+			var inner_util := "oni_cooler" if (cx == 1 or cx == -4) else "battery"
+			_try_place_symmetric_pair(parts_out, occ, inner_util, Vector2i(cx, 1), 0)
+			_try_place_symmetric_pair(parts_out, occ, depot_kind, Vector2i(cx, 2), 0)
 
-	# 4. Forward & Wing Shields
+	# 4. Forward & Wing Shields (2x2 mirrored cleanly at y=1 <-> y=-2)
 	var shield_xs: Array[int] = [bow_len - 2, 1]
 	if is_super:
 		shield_xs = [bow_len - 2, bow_len - 5, 1]
 	for sx in shield_xs:
-		_try_place_part(parts_out, occ, "cosmo_shield_large", Vector2i(sx, -2), 0)
-		_try_place_part(parts_out, occ, "cosmo_shield_large", Vector2i(sx, 1), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_shield_large", Vector2i(sx, 1), 0)
 
-	# 5. Primary & Secondary Weapon Batteries along Wing Decks
+	# 5. Primary & Secondary Weapon Batteries along Wing Decks (ShipModel.mirrored_placement 기반 100% 대칭)
 	for wy in wing_ys:
 		var outer_y := wy + 1
 		for wx in range(-stern_len + 3, bow_len - 1, 2):
-			_try_place_part(parts_out, occ, main_wp, Vector2i(wx, -outer_y - 1), 0)
-			_try_place_part(parts_out, occ, main_wp, Vector2i(wx, outer_y), 0)
+			_try_place_symmetric_pair(parts_out, occ, main_wp, Vector2i(wx, outer_y), 0)
 		for sx in range(-stern_len + 2, bow_len, 1):
-			_try_place_part(parts_out, occ, sec_wp, Vector2i(sx, -outer_y), 0)
-			_try_place_part(parts_out, occ, sec_wp, Vector2i(sx, outer_y), 0)
-			_try_place_part(parts_out, occ, aux_wp, Vector2i(sx, -wy + 1), 0)
-			_try_place_part(parts_out, occ, aux_wp, Vector2i(sx, wy - 1), 0)
+			_try_place_symmetric_pair(parts_out, occ, sec_wp, Vector2i(sx, outer_y), 0)
+			_try_place_symmetric_pair(parts_out, occ, aux_wp, Vector2i(sx, wy - 1), 0)
 
-	# 6. Crew Quarters, Radiators, Extinguishers & Outer Wedge Armor
+	# 6. Crew Quarters, Radiators, Extinguishers & Interior Hull Deck Fill + Outer Wedge Armor
 	for qx in range(-stern_len + 1, -1, 2):
-		_try_place_part(parts_out, occ, "cosmo_crew_quarters", Vector2i(qx, -2), 0)
-		_try_place_part(parts_out, occ, "cosmo_crew_quarters", Vector2i(qx, 2), 0)
-		_try_place_part(parts_out, occ, "cosmo_radiator", Vector2i(qx, -4), 0)
-		_try_place_part(parts_out, occ, "cosmo_radiator", Vector2i(qx, 4), 0)
-		_try_place_part(parts_out, occ, "cosmo_extinguisher", Vector2i(qx, -1), 0)
-		_try_place_part(parts_out, occ, "cosmo_extinguisher", Vector2i(qx, 1), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_crew_quarters", Vector2i(qx, 2), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_radiator", Vector2i(qx, 4), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_extinguisher", Vector2i(qx, 1), 0)
+
+	# 내부 빈 포켓을 대칭 장갑/탄약고로 밀봉하여 직사각형 충돌체 병합 효율(<=55) 및 내구도 극대화
+	for fy in range(1, wing_span + 1):
+		var max_fx := bow_len - (fy / 2) - 1
+		for fx in range(-stern_len + 1, max_fx + 1):
+			if not occ.has(Vector2i(fx, fy)):
+				var fill_k := depot_kind if (is_super and fy == 5 and fx % 3 == 0) else "cosmo_armor"
+				_try_place_symmetric_pair(parts_out, occ, fill_k, Vector2i(fx, fy), 0)
 
 	for wy in range(1, wing_span + 2):
-		_try_place_part(parts_out, occ, "cosmo_armor_wedge", Vector2i(bow_len - (wy / 2), -wy), 0)
-		_try_place_part(parts_out, occ, "cosmo_armor_wedge", Vector2i(bow_len - (wy / 2), wy), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_armor_wedge", Vector2i(bow_len - (wy / 2), wy), 0)
 
-	# 7. Stern Propulsion Wall
-	for ty in range(-wing_span, wing_span + 1):
+	# 7. Stern Propulsion Wall (중심축 + 양현 대칭 추진기 벽)
+	for tx in range(-stern_len, -stern_len - 3, -1):
+		if _try_place_part(parts_out, occ, thruster_kind, Vector2i(tx, 0), 0):
+			break
+	for ty in range(1, wing_span + 1):
 		for tx in range(-stern_len, -stern_len - 3, -1):
-			if _try_place_part(parts_out, occ, thruster_kind, Vector2i(tx, ty), 0):
+			if _try_place_symmetric_pair(parts_out, occ, thruster_kind, Vector2i(tx, ty), 0):
 				break
 
-	# 8. Multi-Gauge ONI Wires (20kW center spine, 2kW mid wings, 1kW outer/stern) + Cooling Pipe Loop + Bulkheads
+	# 8. Multi-Gauge ONI Wires + Cooling Pipe Loop + Bulkheads (전 항목 100% 좌우 대칭)
 	var wires_out: Array[Dictionary] = []
 	var pipes_out: Array[Dictionary] = []
 	var bh_out: Array[Dictionary] = []
 	for cell_k in occ.keys():
 		var c: Vector2i = cell_k
+		if c.y < 0:
+			continue
 		var pk := str(occ[c])
 		if "armor" in pk or "wedge" in pk:
 			continue
-		var tier := 3 if abs(c.y) <= 2 else (2 if abs(c.y) <= 5 else 1)
+		var tier := 3 if c.y <= 2 else (2 if c.y <= 5 else 1)
 		wires_out.append({"x": c.x, "y": c.y, "tier": tier})
-		if abs(c.y) <= 2 and c.x >= -stern_len + 2 and c.x <= bow_len - 2 and (abs(c.y) == 1 or c.x % 3 == 0):
-			pipes_out.append({"x": c.x, "y": c.y, "tier": 2 if "reactor" in pk or "cooler" in pk else 1})
+		if c.y > 0:
+			wires_out.append({"x": c.x, "y": -c.y, "tier": tier})
+		if c.y <= 2 and c.x >= -stern_len + 2 and c.x <= bow_len - 2 and (c.y == 1 or c.x % 3 == 0):
+			var ptier := 2 if ("reactor" in pk or "cooler" in pk) else 1
+			pipes_out.append({"x": c.x, "y": c.y, "tier": ptier})
+			if c.y > 0:
+				pipes_out.append({"x": c.x, "y": -c.y, "tier": ptier})
 
 	for rx in rib_xs:
 		for by in [2, 5]:
-			if occ.has(Vector2i(rx, -by)) and occ.has(Vector2i(rx, -by - 1)):
+			if occ.has(Vector2i(rx, -by)) and occ.has(Vector2i(rx, -by - 1)) and occ.has(Vector2i(rx, by)) and occ.has(Vector2i(rx, by + 1)):
 				bh_out.append({"ax": rx, "ay": -by, "bx": rx, "by": -by - 1, "kind": "door", "open": false, "locked": false})
-			if occ.has(Vector2i(rx, by)) and occ.has(Vector2i(rx, by + 1)):
 				bh_out.append({"ax": rx, "ay": by, "bx": rx, "by": by + 1, "kind": "door", "open": false, "locked": false})
 	for fx in range(-6, 1):
-		if occ.has(Vector2i(fx, 0)) and occ.has(Vector2i(fx, -1)) and "reactor" in str(occ[Vector2i(fx, -1)]):
-			bh_out.append({"ax": fx, "ay": 0, "bx": fx, "by": -1, "kind": "firewall", "open": false, "locked": true})
+		if occ.has(Vector2i(fx, 0)) and occ.has(Vector2i(fx, -1)) and occ.has(Vector2i(fx, 1)):
+			if "reactor" in str(occ[Vector2i(fx, -1)]) and "reactor" in str(occ[Vector2i(fx, 1)]):
+				bh_out.append({"ax": fx, "ay": 0, "bx": fx, "by": -1, "kind": "firewall", "open": false, "locked": true})
+				bh_out.append({"ax": fx, "ay": 0, "bx": fx, "by": 1, "kind": "firewall", "open": false, "locked": true})
 
 	return {
 		"id": str(cfg.id),

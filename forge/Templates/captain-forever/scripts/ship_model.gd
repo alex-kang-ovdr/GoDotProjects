@@ -89,17 +89,19 @@ func _ensure_index() -> void:
 		var pmass := float(sp.get("mass", 1.0))
 		mass_sum += pmass
 		com_weighted += part.local_center_px() * pmass
-		var pwr := float(sp.get("power", 0.0))
-		p_balance += pwr
-		if pwr > 0.0:
-			p_supply += pwr
-		elif pwr < 0.0:
-			p_demand += -pwr
-		cover_mass += float(sp.get("coverage_mass", 0.0))
-		shield_gens += int(sp.get("shield", 0))
-		var act := str(sp.get("actuator", ""))
-		if act == "turn":
-			_rcs_parts.append(part)
+		var alive := part.hp > 0.0
+		if alive:
+			var pwr := float(sp.get("power", 0.0))
+			p_balance += pwr
+			if pwr > 0.0:
+				p_supply += pwr
+			elif pwr < 0.0:
+				p_demand += -pwr
+			cover_mass += float(sp.get("coverage_mass", 0.0))
+			shield_gens += int(sp.get("shield", 0))
+			var act := str(sp.get("actuator", ""))
+			if act == "turn":
+				_rcs_parts.append(part)
 		for c in part.cells():
 			_occupied_uid[c] = part.uid
 			_cell_to_part[c] = part
@@ -112,7 +114,8 @@ func _ensure_index() -> void:
 	_cached_total_mass = maxf(mass_sum, 0.1)
 	_cached_com = com_weighted / _cached_total_mass
 	_cached_bound_radius = radius
-	_cached_power_supply = maxf(p_supply, 4.0)
+	var core_alive := _core_part_ref != null and _core_part_ref.hp > 0.0
+	_cached_power_supply = maxf(p_supply, 4.0 if core_alive else 0.0)
 	_cached_power_demand = p_demand
 	_cached_power_balance = p_balance
 	var mass_limited := int(floor(cover_mass / _cached_total_mass))
@@ -144,10 +147,10 @@ func _ensure_index() -> void:
 				if int(_occupied_uid.get(ex_c, -1)) != part.uid:
 					_exhaust_keepout_cells[ex_c] = true
 
-static func mirror_cell(cell: Vector2i, is_diagonal: bool) -> Vector2i:
+static func mirror_cell(cell: Vector2i, is_diagonal: bool, axis_step: int = 0) -> Vector2i:
 	if is_diagonal:
-		return Vector2i(-cell.y, -cell.x)
-	return Vector2i(cell.x, -cell.y)
+		return Vector2i(axis_step - cell.y, axis_step - cell.x)
+	return Vector2i(cell.x, axis_step - cell.y)
 
 static func mirror_turn(turn: int, is_diagonal: bool) -> int:
 	var t := posmod(turn, 4)
@@ -155,14 +158,14 @@ static func mirror_turn(turn: int, is_diagonal: bool) -> int:
 		return posmod(3 - t, 4)
 	return posmod(4 - t, 4)
 
-static func mirrored_placement(part: PartData, anchor: Vector2i, is_diagonal: bool) -> Dictionary:
+static func mirrored_placement(part: PartData, anchor: Vector2i, is_diagonal: bool, axis_step: int = 0) -> Dictionary:
 	var m_turn := mirror_turn(part.quarter_turn, is_diagonal)
 	var src := part.duplicate_part()
 	src.cell = anchor
 	var target_cells: Dictionary = {}
 	var reflected_list: Array[Vector2i] = []
 	for c in src.cells():
-		var mc := mirror_cell(c, is_diagonal)
+		var mc := mirror_cell(c, is_diagonal, axis_step)
 		target_cells[mc] = true
 		reflected_list.append(mc)
 	var probe := PartDataScript.new(0, part.kind, Vector2i.ZERO, m_turn)
@@ -637,6 +640,8 @@ func would_block_exhaust(part: PartData, at: Vector2i, ignored_uid: int = -1) ->
 func ammo_total(ammo_type: String) -> int:
 	var total := 0
 	for part in parts:
+		if part.hp <= 0.0:
+			continue
 		if part.spec().get("ammo_type", "") == ammo_type:
 			total += part.ammo
 	return total
@@ -646,6 +651,8 @@ func consume_ammo(ammo_type: String, amount: int) -> bool:
 		return false
 	var left := amount
 	for part in parts:
+		if part.hp <= 0.0:
+			continue
 		if part.spec().get("ammo_type", "") != ammo_type:
 			continue
 		var used := mini(left, part.ammo)

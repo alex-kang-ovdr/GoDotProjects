@@ -109,6 +109,11 @@ func _ready() -> void:
 	player.position = Vector2.ZERO
 	world_layer.add_child(player)
 	player.initialize_player()
+	if player.interior != null:
+		player.interior.on_part_repaired = func(repaired_part: PartData, _crew_member: Dictionary) -> void:
+			if combat_fx != null and is_instance_valid(player) and repaired_part != null:
+				var wpos := player.to_global(player.module_local_center(repaired_part))
+				combat_fx.spawn_popup(wpos + Vector2(0, -18), "수리 완료!", Color("6ee7a4"))
 	player.rotation = -PI * 0.5 - player.forward_angle_offset()
 	combat_fx = CombatFxScript.new()
 	combat_fx.name = "CombatFx"
@@ -1057,13 +1062,18 @@ func resolve_projectile_hits(delta: float = 0.0) -> void:
 func _closest_hull_part(ship: ShipBody, world_target: Vector2) -> PartData:
 	var best_part: PartData = null
 	var best_d2 := INF
+	var fallback_part: PartData = null
+	var fallback_d2 := INF
 	for p in ship.model.parts:
 		var wp := ship.to_global(ship.module_local_center(p))
 		var d2 := wp.distance_squared_to(world_target)
-		if d2 < best_d2:
+		if p.hp > 0.0 and d2 < best_d2:
 			best_d2 = d2
 			best_part = p
-	return best_part
+		if d2 < fallback_d2:
+			fallback_d2 = d2
+			fallback_part = p
+	return best_part if best_part != null else fallback_part
 
 func _resolve_ship_ramming(delta: float) -> void:
 	for k in ram_cooldowns.keys():
