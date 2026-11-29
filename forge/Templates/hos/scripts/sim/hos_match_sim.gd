@@ -39,6 +39,7 @@ var minions: Array[Dictionary] = []
 var projectiles: Array[Dictionary] = []
 var regen_globes: Array[Dictionary] = []
 var merc_camps: Array[Dictionary] = []
+var pings: Array[Dictionary] = []
 var objective: Dictionary = {}
 
 var _next_entity_id: int = 100
@@ -82,6 +83,7 @@ func reset_match(player_hero_id: String = "arcanist") -> void:
 	projectiles.clear()
 	regen_globes.clear()
 	merc_camps.clear()
+	pings.clear()
 	_event_log.clear()
 	_next_entity_id = 100
 
@@ -238,6 +240,9 @@ func _init_heroes(player_hero_id: String) -> void:
 				"healing_done": 0.0,
 				"xp_contributed": 0.0,
 				"recent_attackers": {}, # hero_uid -> last_hit_time
+				"teleport_rev": 0,
+				"damage_history": [], # [{ t, source_name, kind, amount }] (last 9.9s, max 30)
+				"last_death_recap": [],
 			}
 			_recalc_hero_stats(h, true)
 			heroes.append(h)
@@ -306,11 +311,40 @@ func _step_once() -> void:
 	for h in heroes:
 		_update_hero(h)
 
-	# 6. Update minions, structures, projectiles, globes
+	# 6. Update minions, structures, projectiles, globes, pings
 	_update_minions()
 	_update_structures()
 	_update_projectiles()
 	_update_regen_globes()
+	_update_pings()
+
+
+func issue_ping(hero_uid: int, kind: String, pos: Vector2) -> bool:
+	if hero_uid < 0 or hero_uid >= heroes.size():
+		return false
+	var h: Dictionary = heroes[hero_uid]
+	var rec := {
+		"id": _alloc_id(),
+		"uid": hero_uid,
+		"team": int(h["team"]),
+		"kind": kind,
+		"pos": pos,
+		"rem": 4.0,
+	}
+	pings.append(rec)
+	if pings.size() > 24:
+		pings.pop_front()
+	_emit("ping_issued", rec)
+	return true
+
+
+func _update_pings() -> void:
+	var kept: Array[Dictionary] = []
+	for pg in pings:
+		pg["rem"] = float(pg["rem"]) - dt
+		if float(pg["rem"]) > 0.0:
+			kept.append(pg)
+	pings = kept
 
 
 func grant_team_xp(team: int, amount: float, source: String, contributor_uid: int = -1) -> void:
@@ -486,6 +520,7 @@ func cast_ability(hero_uid: int, slot: String, aim_xz: Vector2) -> bool:
 			if (cc & HosCombat.CC_ROOT) == 0:
 				h["pos"] = target_pt
 				h["move_target"] = target_pt
+				h["teleport_rev"] = int(h["teleport_rev"]) + 1
 			var self_shld := HosCatalog.scale_value(float(ab.get("selfShield", 0.0)), ab_scale, lvl)
 			if self_shld > 0.0:
 				h["shield"] = float(h["shield"]) + self_shld
@@ -648,6 +683,13 @@ func deal_damage_to_hero(attacker: Dictionary, target: Dictionary, raw_damage: f
 		attacker["hero_damage"] = float(attacker["hero_damage"]) + dmg
 		target["recent_attackers"][int(attacker["uid"])] = match_time
 
+	# Record into 9.9s / max 30 Death Recap window (libGame_gv_deathRecap_MaxTimeElapsed_C = 9.9)
+	var src_name := str(attacker.get("name", "Structure/Minion")) if (attacker is Dictionary and attacker.has("name")) else "Structure/Minion"
+	var hist: Array = target["damage_history"]
+	hist.append({ "t": match_time, "source": src_name, "kind": kind, "amount": dmg })
+	while hist.size() > 30:
+		hist.pop_front()
+
 	if float(target["hp"]) <= 0.0:
 		_kill_hero(target, attacker)
 	return dmg
@@ -658,6 +700,13 @@ func _kill_hero(victim: Dictionary, killer: Dictionary) -> void:
 	victim["deaths"] = int(victim["deaths"]) + 1
 	victim["mounted"] = false
 	victim["buffs"] = []
+	# Snapshot last 9.9s damage history into last_death_recap
+	var recap: Array = []
+	for rec in victim["damage_history"]:
+		if match_time - float(rec["t"]) <= 9.9:
+			recap.append(rec)
+	victim["last_death_recap"] = recap
+	victim["damage_history"] = []
 	var v_team := int(victim["team"])
 	var k_team := 1 - v_team
 	var v_lvl := team_level[v_team]
@@ -891,6 +940,7 @@ func _update_hero(h: Dictionary) -> void:
 			h["alive"] = true
 			h["pos"] = Vector2(h["spawn_pos"])
 			h["move_target"] = Vector2(h["spawn_pos"])
+			h["teleport_rev"] = int(h["teleport_rev"]) + 1
 			_recalc_hero_stats(h, true)
 			_emit("hero_respawned", { "uid": h["uid"] })
 		return
@@ -954,6 +1004,7 @@ func _update_hero(h: Dictionary) -> void:
 		if float(h["hearth_casting"]) <= 0.0:
 			h["pos"] = Vector2(h["spawn_pos"])
 			h["move_target"] = Vector2(h["spawn_pos"])
+			h["teleport_rev"] = int(h["teleport_rev"]) + 1
 			h["hp"] = float(h["max_hp"])
 			h["energy"] = float(h["max_energy"])
 			_emit("hero_hearthstone", { "uid": h["uid"] })

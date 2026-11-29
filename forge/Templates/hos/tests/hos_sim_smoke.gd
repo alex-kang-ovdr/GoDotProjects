@@ -141,9 +141,66 @@ func _run() -> void:
 			break
 	_check(sim.game_over and sim.winner_team == 0, "Destroying Chaos Core must end match with Order victory")
 
+	# 5. M2.5 HUD: Verify 5-Way Ping Wheel, VFX ring spawn, and 9.9s Death Recap panel
+	main.hud.open_ping_wheel(Vector2(640, 400), Vector2(0.0, 0.0))
+	main.hud.close_and_emit_ping(Vector2(640, 350)) # Up -> Danger
+	_check(main.sim.pings.size() >= 1 and str(main.sim.pings[0]["kind"]) == "Danger", "5-way ping wheel must emit Danger ping")
+	_check(main._vfx_rings.size() >= 1, "Ping/ability must spawn 3D ground VFX ring")
+
+	var m_ph: Dictionary = main.sim.heroes[0]
+	var m_enemy: Dictionary = main.sim.heroes[5]
+	main.sim.deal_damage_to_hero(m_enemy, m_ph, 9999.0, "ability")
+	main.hud.refresh()
+	_check(not bool(m_ph["alive"]) and m_ph["last_death_recap"].size() >= 1, "Death Recap must record lethal damage within 9.9s")
+	_check(main.hud.death_recap_panel.visible, "Death Recap panel must auto-display while player hero is dead")
+
+	# 6. M3 Multiplayer: Fog-of-War AOI, 100ms RTT Prediction/Reconcile, Teleport Reset, Bot Takeover, 1-Frame Rejoin
+	var net_sim := HosMatchSim.new()
+	net_sim.step(720) # 36.0s -> gates open
+	var session := HosNetSession.new(net_sim)
+	session.simulated_one_way_ticks = 1 # 50ms one-way = 100ms RTT at 20Hz
+	session.register_peer(1, 0) # Order hero 0
+	session.register_peer(2, 5) # Chaos hero 5
+
+	# 6a. Fog of War AOI: place Chaos heroes far in Chaos base -> Order snapshot must hide all 5 enemies
+	for h in net_sim.heroes:
+		if int(h["team"]) == 0:
+			h["pos"] = Vector2(-50.0, 0.0)
+			h["move_target"] = Vector2(-50.0, 0.0)
+		else:
+			h["pos"] = Vector2(62.0, 0.0)
+			h["move_target"] = Vector2(62.0, 0.0)
+	net_sim.minions.clear()
+	var fog_snap_hidden := session.fog_aoi.build_filtered_snapshot(net_sim, 0)
+	_check(int(fog_snap_hidden["hidden_enemy_heroes"]) == 5, "Fog-of-War AOI must hide all 5 distant enemies, hidden=%d" % int(fog_snap_hidden["hidden_enemy_heroes"]))
+
+	# Move 1 enemy within sight radius (12.0) -> must reveal immediately
+	net_sim.heroes[5]["pos"] = Vector2(-42.0, 0.0)
+	var fog_snap_vis := session.fog_aoi.build_filtered_snapshot(net_sim, 0)
+	_check(int(fog_snap_vis["hidden_enemy_heroes"]) == 4, "Enemy within sight radius 12.0 must become visible, hidden=%d" % int(fog_snap_vis["hidden_enemy_heroes"]))
+
+	# 6b. 100ms RTT client move prediction + reconciliation + Blink teleport_rev reset
+	session.submit_client_command(1, "move", { "target": Vector2(-35.0, 0.0) })
+	session.step_networked(6)
+	var p1_stats: Dictionary = session.client_predictors[1]["stats"]
+	_check(int(p1_stats["predicted_cmds"]) >= 1 and int(p1_stats["snapshots_reconciled"]) >= 3, "Client prediction & reconciliation must run under 100ms RTT")
+
+	session.submit_client_command(1, "cast", { "slot": "E", "aim": Vector2(-28.0, 0.0) }) # Blink dash -> teleport_rev++
+	session.step_networked(5)
+	_check(int(p1_stats["teleport_resets"]) >= 1, "Blink dash must bump teleport_rev and snap client prediction without rubber-banding")
+
+	# 6c. Disconnect -> Bot takeover + 1-frame Instant Rejoin full snapshot restore
+	session.disconnect_peer(1)
+	_check(not bool(net_sim.heroes[0]["is_player"]), "Disconnecting peer must hand hero control to bot AI")
+	var rejoin_json := session.export_rejoin_snapshot()
+	_check(rejoin_json.length() > 200, "Rejoin snapshot JSON should be non-empty")
+	var restored_sim := HosMatchSim.new()
+	_check(HosNetSession.verify_and_restore_rejoin_snapshot(restored_sim, rejoin_json), "Rejoin snapshot restore failed")
+	_check(restored_sim.tick_count == net_sim.tick_count and absf(restored_sim.team_xp[0] - net_sim.team_xp[0]) < 0.01, "Restored rejoin sim state mismatch")
+
 	if _failed:
 		return
-	print("HOS_SIM_SMOKE_OK ticks=%d waves=%d order_lv=%d chaos_lv=%d" % [
-		sim.tick_count, sim.wave_counter, sim.team_level[0], sim.team_level[1]
+	print("HOS_SIM_SMOKE_OK ticks=%d waves=%d order_lv=%d chaos_lv=%d rejoin_bytes=%d" % [
+		sim.tick_count, sim.wave_counter, sim.team_level[0], sim.team_level[1], rejoin_json.length()
 	])
 	quit(0)
