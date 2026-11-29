@@ -588,6 +588,16 @@
         "forge/Tools/dedicated-server/**",
         "docs/multiplayer/**"
       ]
+    },
+    "Hub-ChangeRequest": {
+      "role": "PlayHub Dev 화면 마킹 · 변경 의도 기록 · AI 프롬프트 전달 PoC (Dev 전용 오버레이)",
+      "owns": [
+        "docs/change-request/**",
+        "hub/server/change-request/**",
+        "hub/web/user/change-request/**",
+        "hub/tests/contract.change-request-*.test.mjs",
+        "hub/tests/smoke.change-request-build.test.mjs"
+      ]
     }
   }
 }

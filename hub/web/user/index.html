@@ -22,6 +22,8 @@
   <script src="/config.js" defer></script>
   <!-- playhub-dev-demo:start -->
   <script src="/dev-demo-ui.js" defer></script>
+  <link rel="stylesheet" href="/change-request/overlay.css">
+  <script type="module" src="/change-request/bootstrap.mjs"></script>
   <!-- playhub-dev-demo:end -->
   <script src="/contracts.js" defer></script>
   <script src="/community.js" defer></script>
@@ -39,27 +41,25 @@
 </head>
 <body>
   <a class="skip-link" href="#app" data-l10n="portal.common.skip_main" data-l10n-ctx="ui.nav">본문으로 이동</a>
-  <header class="site-header">
+  <header class="site-header" data-review-id="hub.header" data-review-label="PlayHub 상단 헤더">
     <div class="header-inner">
-      <div class="brand-switcher" role="navigation" aria-label="플랫폼 전환">
+      <div class="brand-switcher" role="navigation" aria-label="플랫폼 전환" data-review-id="hub.brand" data-review-label="PlayHub · Forge 브랜드 전환">
         <a class="brand is-active" href="/" aria-label="PLAY HUB 홈" aria-current="page"><span class="brand-symbol" aria-hidden="true"></span><span>PLAY HUB</span></a>
         <a class="brand-sibling brand-forge" href="/forge/OfficialGodot/" aria-label="FORGE로 이동" data-testid="brand-switch-forge"><span class="brand-symbol brand-symbol-forge" aria-hidden="true">◆</span><span>FORGE</span></a>
       </div>
-      <form class="header-search" id="search-form" role="search">
+      <form class="header-search" id="search-form" role="search" data-review-id="hub.search" data-review-label="게임 검색 입력">
         <span class="search-icon" aria-hidden="true"></span>
         <input id="search" name="q" type="search" maxlength="100" placeholder="게임 이름이나 장르 검색" aria-label="게임 검색" data-l10n-placeholder="portal.search.placeholder" data-l10n-aria-label="portal.search.aria">
         <button type="submit" data-l10n="portal.search.submit" data-l10n-ctx="ui.button">검색</button>
       </form>
-      <nav class="site-nav" aria-label="주 메뉴">
+      <nav class="site-nav" aria-label="주 메뉴" data-review-id="hub.nav" data-review-label="주 메뉴">
         <a class="nav-home" href="/" data-home data-nav-view="home" data-l10n="portal.nav.home" data-l10n-ctx="ui.nav">홈</a>
         <a href="/?view=browse" data-route data-nav-view="library" data-l10n="portal.nav.browse" data-l10n-ctx="ui.nav">게임 찾기</a>
         <a class="nav-shorts" href="/?view=shorts" data-route data-nav-view="shorts" data-testid="nav-shorts">쇼츠</a>
         <a class="wishlist-link" id="wishlist-link" href="/?view=wishlist" data-route data-nav-view="wishlist">내 게임<span id="wishlist-count" class="wishlist-count" hidden>0</span></a>
         <a href="/?view=avatar" data-route data-nav-view="avatar" data-dev-demo-ui hidden>아바타</a>
         <a class="wishlist-link" id="social-link" href="/?view=social" data-route data-nav-view="social" data-testid="nav-social">소셜<span id="social-badge" class="wishlist-count" hidden>0</span></a>
-        <a class="nav-create" href="/?view=create" data-route data-nav-view="create" data-l10n="portal.nav.create" data-l10n-ctx="ui.nav">만들기</a>
         <a class="nav-agent" href="/?view=agent" data-route data-nav-view="agent" data-testid="nav-agent">AI 에이전트</a>
-        <a class="nav-store" href="/store/" data-nav-view="store" data-testid="nav-store">에셋 스토어</a>
         <a class="nav-downloads" href="/?view=downloads" data-route data-nav-view="downloads" data-testid="nav-downloads">다운로드</a>
         <a class="nav-billing" href="/?view=billing" data-route data-nav-view="billing">PlayCoin</a>
         <a id="billing-balance-pill" class="nav-billing-pill" href="/?view=wallet" data-route data-nav-view="wallet" hidden><span aria-hidden="true">🪙</span><span id="billing-balance-value">0</span></a>
@@ -70,8 +70,8 @@
   </header>
   <div id="connection-banner" class="connection-banner" role="status" hidden></div>
   <div id="account-notice" class="account-notice" role="status" hidden></div>
-  <main id="app" tabindex="-1"><section class="loading-state" role="status"><div class="loading-dot" aria-hidden="true"></div><h1 data-l10n="portal.browse.loading">게임 목록을 불러오고 있습니다</h1></section></main>
-  <main id="account-panel" class="page account-page" tabindex="-1" hidden>
+  <main id="app" tabindex="-1" data-review-id="hub.main" data-review-label="PlayHub 메인 콘텐츠"><section class="loading-state" role="status"><div class="loading-dot" aria-hidden="true"></div><h1 data-l10n="portal.browse.loading">게임 목록을 불러오고 있습니다</h1></section></main>
+  <main id="account-panel" class="page account-page" tabindex="-1" hidden data-review-id="hub.account" data-review-label="내 계정 패널">
     <h1 data-l10n="portal.account.title" data-l10n-ctx="ui.nav">내 계정</h1>
     <section class="surface" aria-labelledby="identity-heading">
       <h2 id="identity-heading" data-l10n="portal.account.identity_heading">계정과 저장 기록</h2>

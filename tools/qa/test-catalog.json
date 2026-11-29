@@ -6511,6 +6511,56 @@
         "dev"
       ],
       "owner": "Hub-AOS"
+    },
+    {
+      "path": "hub/tests/contract.change-request-model.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "hub",
+        "user",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev",
+        "live"
+      ],
+      "owner": "Hub-ChangeRequest"
+    },
+    {
+      "path": "hub/tests/smoke.change-request-build.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "hub",
+        "user",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev",
+        "live"
+      ],
+      "owner": "Hub-ChangeRequest"
+    },
+    {
+      "path": "hub/tests/contract.change-request-api.test.mjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "hub",
+        "user",
+        "regression"
+      ],
+      "envs": [
+        "local",
+        "dev",
+        "live"
+      ],
+      "owner": "Hub-ChangeRequest"
     }
   ]
 }

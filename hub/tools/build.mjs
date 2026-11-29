@@ -80,7 +80,7 @@ export function build({root=projectRoot,config={},buildMode:explicitBuildMode=nu
   fs.mkdirSync(temporary,{recursive:true});
   try{
     const user=path.join(temporary,'user'),admin=path.join(temporary,'admin');
-    const excludedUserFiles=includeDevDemoUi?null:new Set(['dev-demo-ui.js']);
+    const excludedUserFiles=includeDevDemoUi?null:new Set(['dev-demo-ui.js','change-request']);
     copyStatic(path.join(root,'web/user'),user,null,excludedUserFiles);copyStatic(path.join(root,'web/admin'),admin);
     if(fs.existsSync(path.join(root,'web/adgame')))copyStatic(path.join(root,'web/adgame'),path.join(user,'adgame'));
     copyStatic(path.join(root,'games'),path.join(user,'games'),new Set(games.map(game=>game.id)));

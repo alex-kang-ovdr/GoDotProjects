@@ -35,6 +35,7 @@ import { createAdGame } from './adgame/routes.mjs';
 import { createHubAgent } from './agent/routes.mjs';
 import { createShorts } from './shorts/routes.mjs';
 import { createDownloads } from './downloads.mjs';
+import { createChangeRequest } from './change-request/routes.mjs';
 import { PUBLIC_COOKIE, FORGE_COOKIE, ADMIN_COOKIE, uid, secret, digest, equal, ApiError, cookies, setCookie, readJson, json, cors, checkPassword, safeString, assertId } from './security.mjs';
 
 const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -297,6 +298,10 @@ export function createApp(input, dependencies = {}) {
   }
   const resolvedBuildMode = String(config.buildMode || process.env.PLAYHUB_BUILD_MODE || 'dev').trim().toLowerCase();
   const experimentalAllowedInBuild = ['dev', 'development', 'debug', 'test'].includes(resolvedBuildMode);
+  const changeRequest = createChangeRequest({
+    enabled: experimentalAllowedInBuild,
+    storePath: config.changeRequestStorePath || (config.dataDir ? resolve(config.dataDir, 'change-requests.json') : null)
+  });
   const experimentalFeaturesPath = config.dataDir ? resolve(config.dataDir, 'experimental-features.json') : null;
   function readExperimentalFeatures() {
     if (!experimentalAllowedInBuild) {
@@ -934,6 +939,9 @@ export function createApp(input, dependencies = {}) {
             res.statusCode = 204; res.end(); return;
           }
           if (await adgame.publicRoute(req, res, url, { getSession: sessionFor, rateLimitIp })) return;
+        }
+        if (kind === 'public' && changeRequest.enabled && (url.pathname === '/api/dev/change-requests' || url.pathname.startsWith('/api/dev/change-requests/'))) {
+          if (await changeRequest.publicRoute(req, res, url)) return;
         }
         const isBillingS2S = kind === 'public' && billing.enabled && (url.pathname.startsWith('/api/billing/webhooks/') || url.pathname === '/api/billing/usage' || url.pathname.startsWith('/api/billing/usage/holds'));
         const isMutation = ['POST','PUT','PATCH','DELETE'].includes(req.method) && !(kind === 'public' && url.pathname === '/api/compat/check') && !isBillingS2S;
