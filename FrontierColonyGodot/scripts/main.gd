@@ -228,6 +228,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("IED 지뢰밭 4종 & 반물질 탄두(Antigrain) 대폭발! (R_world)", 58)
 	menu_popup.add_item("전투 불곰·워그 조련 & 머팔로 유랑 상단 방문! (R_world)", 59)
 	menu_popup.add_item("밤하늘 극광(Aurora) & 정신 드론·은박 투구! (R_world)", 60)
+	menu_popup.add_item("장거리 광물 스캐너(700W) & 월드 황금광맥 원정! (R_world)", 61)
+	menu_popup.add_item("화학 약물 연구실 & 고주스·웨이크업·페녹시실린! (R_world)", 62)
+	menu_popup.add_item("소방 거품 배낭 vs 인페르노 화염 센티피드 습격! (R_world)", 63)
+	menu_popup.add_item("외지인 동맹 군사 지원 강하 특공대(4명) 호출! (R_world)", 64)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -600,6 +604,20 @@ func _on_world_node_clicked(node: Dictionary) -> void:
 	if nid == "colony":
 		_toggle_world_map()
 		return
+	if str(node.get("faction", "")) == "MineralSite":
+		var min_def := str(node.get("mineralDef", "Gold"))
+		var mdlg := ConfirmationDialog.new()
+		mdlg.title = "%s (%s)" % [nname, nbiome]
+		mdlg.dialog_text = "장거리 광물 스캐너가 포착한 노천 희귀 광맥입니다.\n원정 채굴단을 파견하여 채굴 광물과 플라스틸·고급 부품을 수송 포드로 정착지에 송환합니다."
+		mdlg.ok_button_text = "원정 채굴단 파견!"
+		mdlg.cancel_button_text = "닫기"
+		mdlg.confirmed.connect(func() -> void:
+			_command("mineralExpedition", {"mineral": min_def})
+			mdlg.queue_free())
+		mdlg.canceled.connect(mdlg.queue_free)
+		add_child(mdlg)
+		mdlg.popup_centered()
+		return
 	var dlg := ConfirmationDialog.new()
 	dlg.title = "%s (%s)" % [nname, nbiome]
 	dlg.dialog_text = "세력: %s · 바이옴: %s\n이 거점으로 교역 상단을 파견하거나, 이 바이옴 지대에 새 정착지를 설립할 수 있습니다." % [str(node.get("faction", "")), nbiome]
@@ -924,9 +942,11 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				var tr_str := "없음" if trs.is_empty() else ", ".join(PackedStringArray(trs))
 				var w_lbl := str(p.get("weaponLabel", "맨손"))
 				var ap_defs: Array = p.get("apparelDefs", [])
-				var ap_str := ("해병대 강화복 (%s)" % str(p.get("apparelQuality", "Legendary"))) if ("Apparel_PowerArmor" in ap_defs) else "방탄 조끼"
+				var ap_str := ("해병대 강화복 (%s)" % str(p.get("apparelQuality", "Legendary"))) if ("Apparel_PowerArmor" in ap_defs) else ("정찰 갑옷" if ("Apparel_ReconArmor" in ap_defs) else "방탄 조끼")
 				if "Apparel_PsychicFoilHelmet" in ap_defs:
 					ap_str += " · 정신 은박 투구(-90%)"
+				if "Apparel_FirefoamPopPack" in ap_defs:
+					ap_str += " · 소방거품배낭"
 				if "Apparel_SmokepopBelt" in ap_defs:
 					ap_str += " · 연막벨트"
 				var sh_m := float(p.get("shieldMax", 0.0))
@@ -978,7 +998,8 @@ func _inspect(pawn: Dictionary, tile: Dictionary) -> void:
 				var lines := PackedStringArray()
 				for h in hs:
 					if bool(h.get("bionic", false)):
-						if str(h.get("defName", "")) == "LuciferiumHigh":
+						var hdn := str(h.get("defName", ""))
+						if hdn in ["LuciferiumHigh", "GoJuiceHigh", "WakeUpHigh", "PenoxycylineHigh"]:
 							lines.append("★ %s (%s)" % [str(h.get("label", "")), str(h.get("part", ""))])
 						else:
 							lines.append("★ %s (%s) · 바이오닉 이식 (+25%%)" % [str(h.get("label", "")), str(h.get("part", ""))])
@@ -1107,7 +1128,15 @@ func _systems() -> void:
 			var gc_ko_map := {"Eclipse": "개기 일식", "SolarFlare": "태양 흑점 폭발 EMP", "ToxicFallout": "독성 낙진", "ColdSnap": "기습 한파 (-28°C)", "HeatWave": "극심 폭염 (+20°C)", "VolcanicWinter": "화산 겨울 (-11°C)", "Aurora": "밤하늘 극광 (+14 기분)", "PsychicDroneHigh": "고강도 정신 드론 (-22)"}
 			var gc_ko := str(gc_ko_map.get(gc_s, "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
-			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n반물질탄 %d · EMP탄 %d · 소이탄 %d · 은박투구 %d\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("antigrainCount", 0)), int(state.get("empShellCount", 0)), int(state.get("incendiaryShellCount", 0)), int(state.get("foilHelmetCount", 0)), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n황금 %d · 플라스틸 %d · 반물질탄 %d · 동맹지원 %d명\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("goldCount", 0)), int(state.get("plasteelCount", 0)), int(state.get("antigrainCount", 0)), (state.get("allies", []) as Array).size(), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		var r15_scn := _row(panel_body, 5)
+		_button(r15_scn, "장거리 광물스캐너", _command.bind("longRangeScanner", {"mineral": "Gold"}))
+		_button(r15_scn, "광맥 원정채굴!", _command.bind("mineralExpedition", {"mineral": "Gold"}))
+		_button(r15_scn, "동맹 강하지원!", _command.bind("militaryAid", {"x": 22, "y": 13}))
+		var r15_brn := _row(panel_body, 5)
+		_button(r15_brn, "소방거품배낭", _command.bind("firefoamPacks", {}))
+		_button(r15_brn, "인페르노 센티피드!", _command.bind("infernoRaid", {"x": 25, "y": 13}))
+		_button(r15_brn, "거품배낭 분사!", _command.bind("popFirefoamPack", {}))
 		var r14_tac := _row(panel_body, 5)
 		_button(r14_tac, "장검·연막돌격대", _command.bind("meleeSmokepop", {}))
 		_button(r14_tac, "연막탄 전개!", _command.bind("popSmoke", {"x": 22.0, "y": 13.5}))
@@ -1207,6 +1236,22 @@ func _care() -> void:
 		_button(row, "구조 지시", _care_order.bind("rescue", id))
 		_button(row, "치료 지시", _care_order.bind("tend", id))
 	if engine_mode == "rworld":
+		_line()
+		_text(panel_body, "화학 약물 연구실 · 전투 각성제 (Drug Lab)", 17, ACCENT)
+		_live(panel_body, func() -> String:
+			return "고주스 %d · 웨이크업 %d · 페녹시실린 %d · 뉴트로아민 %d" % [int(state.get("goJuiceCount", 0)), int(state.get("wakeUpCount", 0)), int(state.get("penoxycylineCount", 0)), int(state.get("neutroamineCount", 0))], GREEN, 13)
+		var dr_row1 := _row(panel_body, 5)
+		_button(dr_row1, "약물 연구실·합성", _command.bind("drugLab", {}))
+		_button(dr_row1, "고주스 투여! (+50%)", func() -> void:
+			var pid_d := str(selected[0]) if not selected.is_empty() else ""
+			_command("takeDrug", {"drug": "GoJuice", "targetId": pid_d}))
+		var dr_row2 := _row(panel_body, 5)
+		_button(dr_row2, "웨이크업! (수면100%)", func() -> void:
+			var pid_w := str(selected[0]) if not selected.is_empty() else ""
+			_command("takeDrug", {"drug": "WakeUp", "targetId": pid_w}))
+		_button(dr_row2, "페녹시실린! (면역)", func() -> void:
+			var pid_p := str(selected[0]) if not selected.is_empty() else ""
+			_command("takeDrug", {"drug": "Penoxycyline", "targetId": pid_p}))
 		_line()
 		_text(panel_body, "초월공학 메카 혈청 · 루시페륨 (Archotech)", 17, ACCENT)
 		_live(panel_body, func() -> String:
@@ -1421,6 +1466,7 @@ func _trade() -> void:
 		var orb_row := _row(panel_body)
 		_button(orb_row, "궤도 무역선 호출", _command.bind("hailOrbital", {}))
 		_button(orb_row, "머팔로 유랑상단 방문!", _command.bind("muffaloCaravan", {}))
+		_button(panel_body, "동맹 군사지원 긴급 호출! (강하 특공대 4명 · 우호도 -25)", _command.bind("militaryAid", {"x": 22, "y": 13}))
 		_button(panel_body, "수송 포드 발사! (외지인 시민 정착지)", _command.bind("launchPod", {"destNodeId": "outlander", "destName": "외지인 시민 정착지"}))
 		_line()
 		_text(panel_body, "월드 상단 파견 (Caravan)", 17, ACCENT)
@@ -1770,6 +1816,31 @@ func _menu_action(id: int) -> void:
 			if engine_mode == "rworld":
 				_command("foilHelmets", {})
 				_command("spaceCondition", {"condition": "Aurora"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		61:
+			if engine_mode == "rworld":
+				_command("longRangeScanner", {"mineral": "Gold"})
+				_command("mineralExpedition", {"mineral": "Gold"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		62:
+			if engine_mode == "rworld":
+				tabs.current_tab = 5
+				var pid15 := str(selected[0]) if not selected.is_empty() else ""
+				_command("drugLab", {})
+				_command("takeDrug", {"drug": "GoJuice", "targetId": pid15})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		63:
+			if engine_mode == "rworld":
+				_command("firefoamPacks", {})
+				_command("infernoRaid", {"x": 25, "y": 13})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		64:
+			if engine_mode == "rworld":
+				_command("militaryAid", {"x": 22, "y": 13})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

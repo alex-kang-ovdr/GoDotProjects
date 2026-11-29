@@ -23,6 +23,7 @@ const WEAPON_STATS := {
 	"MeleeWeapon_LongSword": {"range": 1.85, "damage": 28.0, "ap": 0.44, "cooldown": 46, "damageDef": "Cut", "melee": true, "tracer": "#9ee8ff"},
 	"MeleeWeapon_Mace": {"range": 1.75, "damage": 22.0, "ap": 0.50, "cooldown": 52, "damageDef": "Blunt", "melee": true, "tracer": "#ffe082"},
 	"Gun_SmokeLauncher": {"range": 18.0, "damage": 0.0, "ap": 0.0, "cooldown": 85, "damageDef": "Smoke", "melee": false, "tracer": "#d8dce0"},
+	"Gun_IncendiaryLauncher": {"range": 19.5, "damage": 18.0, "ap": 0.25, "cooldown": 68, "damageDef": "Flame", "melee": false, "tracer": "#ff7830", "incendiary_burst": true},
 }
 const ANIMAL_SPECIES := {
 	"LabradorRetriever": {"label": "래브라도 리트리버", "hp": 55.0, "speed": 4.8, "meat": 24, "leather": 18, "wildness": 0.0, "predator": false, "sprite": "labrador/labrador"},
@@ -41,6 +42,7 @@ const MECH_SPECS := {
 	"Mech_Scyther": {"name": "사이더", "sprite": "scyther", "weapon": "Mech_ScytherBlade", "speed": 5.0, "armor": 0.55, "hp_scale": 1.15},
 	"Mech_Lancer": {"name": "랜서", "sprite": "lancer", "weapon": "Gun_ChargeLance", "speed": 4.4, "armor": 0.60, "hp_scale": 1.10},
 	"Mech_CentipedeBlaster": {"name": "센티피드", "sprite": "centipedegunner", "weapon": "Gun_HeavyChargeBlaster", "speed": 2.4, "armor": 0.78, "hp_scale": 2.40},
+	"Mech_CentipedeBurner": {"name": "인페르노 센티피드", "sprite": "centipedeburner", "weapon": "Gun_IncendiaryLauncher", "speed": 2.4, "armor": 0.78, "hp_scale": 2.45},
 	"Mech_Termite": {"name": "터마이트 파쇄기", "sprite": "termite", "weapon": "Gun_ThumpCannon", "speed": 2.9, "armor": 0.68, "hp_scale": 1.85},
 	"Mech_Pikeman": {"name": "파이크맨 포병", "sprite": "pikeman", "weapon": "Gun_ChargeLance", "speed": 3.2, "armor": 0.50, "hp_scale": 1.05},
 }
@@ -72,6 +74,7 @@ var story: RWorldStoryEconomy
 
 var colonists: Array = []
 var raiders: Array = []
+var allies: Array = []
 var prisoners: Array = []
 var refugees: Array = []
 var animals: Array = []
@@ -226,6 +229,7 @@ func setup_crashlanded_colony() -> void:
 	# 5. Create 3 distinct colonists
 	colonists.clear()
 	raiders.clear()
+	allies.clear()
 	prisoners.clear()
 	animals.clear()
 	projectiles.clear()
@@ -946,6 +950,9 @@ func damage_animal(animal: Dictionary, raw_damage: float, attacker: Dictionary =
 func trigger_disease(pawn_id: String, def_name: String = "Flu") -> bool:
 	for p in colonists:
 		if str(p.get("id", "")) == pawn_id and not bool(p.get("dead", false)):
+			if def_name in ["Flu", "Plague", "Malaria"] and health._get_hediff_severity(p, "PenoxycylineHigh") > 0.0:
+				push_effect("hit", float(p["x"]), float(p["y"]) - 0.2, "#7cf5b8", "페녹시실린 감염 완벽 차단!", 1.15)
+				return false
 			for h in p.get("hediffs", []):
 				if str(h.get("defName", "")) == def_name:
 					return false
@@ -3667,6 +3674,345 @@ func _apply_aurora_or_drone_thoughts() -> int:
 	return count
 
 
+func setup_long_range_mineral_scanner(target_mineral: String = "Gold") -> Dictionary:
+	var scan_c := Vector2i(15, 17)
+	if map.in_bounds(scan_c):
+		var sci := map.idx(scan_c)
+		map.plants.erase(sci)
+		map.buildings.erase(sci)
+		var lrs := _spawn_building(scan_c, "LongRangeMineralScanner", "Steel")
+		lrs["powered"] = true
+		lrs["target_mineral"] = target_mineral
+		lrs["scan_progress"] = 1.0
+	for cx in range(15, 18):
+		var cc := Vector2i(cx, 16)
+		if map.in_bounds(cc) and not map.buildings.has(map.idx(cc)):
+			_spawn_building(cc, "PowerConduit", "Steel")
+	for cy in range(13, 17):
+		var cc2 := Vector2i(17, cy)
+		if map.in_bounds(cc2) and not map.buildings.has(map.idx(cc2)):
+			_spawn_building(cc2, "PowerConduit", "Steel")
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	var min_ko := "황금(Gold)" if target_mineral == "Gold" else ("플라스틸(Plasteel)" if target_mineral == "Plasteel" else "고급 부품")
+	var yield_amt := 160 if target_mineral == "Gold" else (140 if target_mineral == "Plasteel" else 14)
+	var node_id := "precious_lump_" + target_mineral.to_lower()
+	var exists_n := false
+	for wn in world_nodes:
+		if str(wn.get("id", "")) == node_id:
+			exists_n = true
+			break
+	if not exists_n:
+		world_nodes.append({
+			"id": node_id,
+			"name": "희귀 %s 노천 광맥 (+%d)" % [min_ko.split("(")[0], yield_amt],
+			"biome": "AridShrubland" if target_mineral == "Gold" else "BorealForest",
+			"faction": "MineralSite",
+			"icon": "precious_lump",
+			"mineralDef": target_mineral,
+			"yieldCount": yield_amt,
+			"nx": 0.66 if target_mineral == "Gold" else 0.34,
+			"ny": 0.24 if target_mineral == "Gold" else 0.34,
+		})
+	push_effect("hit", float(scan_c.x) + 0.5, float(scan_c.y) - 0.2, "#ffd966", "📡 원거리 %s 광맥 탐지 성공!" % min_ko, 1.4)
+	push_letter("positive", "원거리 광맥 발견!", "장거리 광물 스캐너: %s 노천 광맥 포착!" % min_ko, "장거리 광물 스캐너(Long-Range Mineral Scanner · 700W)가 행성 너머에서 대량의 %s 노천 광맥(+%d) 좌표를 포착해 월드맵에 표시했습니다! 원정 채굴단을 파견하세요!" % [min_ko, yield_amt])
+	push_audio("mineral_scanner")
+	return {"ok": true, "scannerCell": [scan_c.x, scan_c.y], "nodeId": node_id, "mineral": target_mineral, "yield": yield_amt, "message": "장거리 광물 스캐너 가동! 월드맵에 희귀 %s 광맥(+%d) 좌표를 포착했습니다!" % [min_ko, yield_amt]}
+
+
+func dispatch_mineral_expedition(mineral_def: String = "Gold") -> Dictionary:
+	var node_id := "precious_lump_" + mineral_def.to_lower()
+	var found_node := false
+	for wn in world_nodes:
+		if str(wn.get("id", "")) == node_id:
+			found_node = true
+			break
+	if not found_node:
+		setup_long_range_mineral_scanner(mineral_def)
+	var yield_amt := 160 if mineral_def == "Gold" else (140 if mineral_def == "Plasteel" else 14)
+	var min_ko := "황금" if mineral_def == "Gold" else ("플라스틸" if mineral_def == "Plasteel" else "고급 부품")
+	var cv := story.form_caravan(100, 112, 2.2, [str(colonists[1]["id"])] if colonists.size() > 1 else [], {"MealSurvivalPack": 4}, clock)
+	cv["destName"] = "희귀 %s 노천 광맥" % min_ko
+	cv["destNodeId"] = node_id
+	cv["isTransportPod"] = false
+	cv["progress"] = 0.62
+	drop_pods.append({
+		"id": clock.next_id("mpod"),
+		"x": 16.5,
+		"y": 15.5,
+		"z": 4.8,
+		"ascending": false,
+		"mechanoid": false,
+		"cargo": [
+			{"defName": mineral_def, "count": yield_amt},
+			{"defName": "Plasteel" if mineral_def == "Gold" else "Gold", "count": 75},
+			{"defName": "ComponentSpacer", "count": 5},
+		],
+	})
+	push_effect("hit", 16.5, 15.2, "#ffe275", "⛏ 원정 광맥 채굴 화물 포드 귀환! (+%d %s)" % [yield_amt, min_ko], 1.35)
+	push_letter("positive", "광맥 원정 채굴!", "원거리 %s 노천 광맥 채굴 & 수송 포드 송환!" % min_ko, "원정 채굴단이 노천 광맥에서 채굴한 %s %d개·플라스틸·고급 부품을 화물 수송 포드에 실어 정착지 마당으로 투하했습니다!" % [min_ko, yield_amt])
+	push_audio("pod_fall")
+	push_audio("trader")
+	return {"ok": true, "nodeId": node_id, "mineral": mineral_def, "yield": yield_amt, "message": "원거리 %s 광맥 원정 채굴 성공! 화물 포드로 %s %d개 + 희귀 자원이 투하됩니다!" % [min_ko, min_ko, yield_amt]}
+
+
+func setup_drug_lab_and_synthesize() -> Dictionary:
+	var lab_c := Vector2i(9, 17)
+	if map.in_bounds(lab_c):
+		var lci := map.idx(lab_c)
+		map.plants.erase(lci)
+		map.buildings.erase(lci)
+		_spawn_building(lab_c, "DrugLab", "Steel")
+	map.add_item_at(Vector2i(10, 17), {"id": clock.next_id("itm"), "defName": "Neutroamine", "count": 18, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(9, 18), {"id": clock.next_id("itm"), "defName": "GoJuice", "count": 5, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(10, 18), {"id": clock.next_id("itm"), "defName": "WakeUp", "count": 5, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(11, 18), {"id": clock.next_id("itm"), "defName": "Penoxycyline", "count": 5, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	push_effect("hit", float(lab_c.x) + 0.5, float(lab_c.y) - 0.2, "#7ef5d8", "🧪 약물 연구실 완공! 고주스·웨이크업·페녹시실린 합성!", 1.4)
+	push_letter("positive", "약물 합성 연구실!", "화학 약물 연구실(Drug Lab) 완공 & 3종 전투·의약 각성제 합성!", "뉴트로아민(Neutroamine)을 원료로 초인 전투 각성제 고주스(Go-Juice 5개), 수면 회복 각성제 웨이크업(Wake-Up 5개), 전염병 예방약 페녹시실린(Penoxycyline 5개)을 합성했습니다!")
+	push_audio("build")
+	return {"ok": true, "labCell": [lab_c.x, lab_c.y], "goJuice": 5, "wakeUp": 5, "penoxycyline": 5, "message": "약물 연구실(DrugLab) 완공 및 고주스·웨이크업·페녹시실린 각 5개 합성 완료!"}
+
+
+func administer_combat_drug(drug_def: String = "GoJuice", target_id: String = "") -> Dictionary:
+	var pat := _find_standing_or_downed_colonist(target_id, false)
+	if pat.is_empty():
+		return {"ok": false, "message": "약물을 투여할 정착민이 없습니다."}
+	if map.count_item_everywhere(drug_def) > 0:
+		map.consume_items(drug_def, 1)
+	var hediffs_arr: Array = pat.get("hediffs", [])
+	if drug_def == "GoJuice":
+		var has_gj := false
+		for h in hediffs_arr:
+			if str(h.get("defName", "")) == "GoJuiceHigh":
+				h["severity"] = 1.0
+				has_gj = true
+				break
+		if not has_gj:
+			hediffs_arr.append({"defName": "GoJuiceHigh", "part": "WholeBody", "severity": 1.0, "bleedRate": 0.0, "injury": false, "bionic": true, "tended": true, "tendQuality": 1.0, "immunity": 0.0})
+		pat["needs"]["joy"] = minf(1.0, float(pat["needs"].get("joy", 0.7)) + 0.40)
+		pat["thoughts"].append({"defName": "GoJuiceHighThought", "label": "고주스 전투 초인 각성 (+5)", "stage": 0, "moodOffset": 5.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY})
+		var caps_gj := health.evaluate_capacities(pat)
+		if float(caps_gj["Consciousness"]) > 0.3 and float(caps_gj["Moving"]) > 0.15 and float(caps_gj["_pain"]) < 0.8:
+			pat["downed"] = false
+		var mov_pct := int(round(float(caps_gj["Moving"]) * 100.0))
+		var con_pct := int(round(float(caps_gj["Consciousness"]) * 100.0))
+		push_effect("mech_serum", float(pat["x"]), float(pat["y"]), "#62ff9e", "💉 고주스 투여! 의식 %d%% · 이동 %d%% · 통증 90%% 차단!" % [con_pct, mov_pct], 1.45, 0.0, 0.0, 1.8)
+		push_audio("drug_pills")
+		return {"ok": true, "drug": drug_def, "pawn": str(pat["name"]), "consciousnessPct": con_pct, "movingPct": mov_pct, "pain": float(caps_gj["_pain"]), "message": "%s에게 고주스(Go-Juice) 투여! 의식 %d%% · 이동 %d%% · 무통 각성!" % [str(pat["name"]), con_pct, mov_pct]}
+	elif drug_def == "WakeUp":
+		var has_wu := false
+		for h in hediffs_arr:
+			if str(h.get("defName", "")) == "WakeUpHigh":
+				h["severity"] = 1.0
+				has_wu = true
+				break
+		if not has_wu:
+			hediffs_arr.append({"defName": "WakeUpHigh", "part": "WholeBody", "severity": 1.0, "bleedRate": 0.0, "injury": false, "bionic": true, "tended": true, "tendQuality": 1.0, "immunity": 0.0})
+		pat["needs"]["rest"] = 1.0
+		pat["sleeping"] = false
+		pat["wakeup_work_boost"] = 1.5
+		push_effect("hit", float(pat["x"]), float(pat["y"]) - 0.25, "#78e8ff", "💊 웨이크업! 수면 100% 회복 · 작업속도 +50%!", 1.35)
+		push_audio("drug_pills")
+		return {"ok": true, "drug": drug_def, "pawn": str(pat["name"]), "rest": 1.0, "message": "%s에게 웨이크업(Wake-Up) 복용! 피로 즉시 해소(휴식 100%%) 및 작업속도 +50%%!" % str(pat["name"])}
+	else:
+		var has_px := false
+		for h in hediffs_arr:
+			if str(h.get("defName", "")) == "PenoxycylineHigh":
+				h["severity"] = 1.0
+				has_px = true
+				break
+		if not has_px:
+			hediffs_arr.append({"defName": "PenoxycylineHigh", "part": "WholeBody", "severity": 1.0, "bleedRate": 0.0, "injury": false, "bionic": true, "tended": true, "tendQuality": 1.0, "immunity": 1.0})
+		push_effect("hit", float(pat["x"]), float(pat["y"]) - 0.25, "#a6f7b8", "🛡 페녹시실린 복용! (독감·역병·말라리아 면역)", 1.35)
+		push_audio("drug_pills")
+		return {"ok": true, "drug": "Penoxycyline", "pawn": str(pat["name"]), "message": "%s에게 페녹시실린(Penoxycyline) 복용 완료! 감염성 질병이 원천 차단됩니다!" % str(pat["name"])}
+
+
+func equip_firefoam_pop_packs() -> Dictionary:
+	var equipped := 0
+	for p in colonists:
+		if bool(p.get("dead", false)):
+			continue
+		var ap_arr: Array = p["equipment"]["apparel"]
+		var found_fp := false
+		for ap_i in ap_arr:
+			if ap_i is Dictionary and str(ap_i.get("defName", "")) == "Apparel_FirefoamPopPack":
+				found_fp = true
+				break
+		if not found_fp:
+			ap_arr.append({"defName": "Apparel_FirefoamPopPack", "stuff": "", "quality": "Masterwork", "hp": 140.0})
+		p["firefoam_pack_ready"] = true
+		equipped += 1
+	map.add_item_at(Vector2i(14, 13), {"id": clock.next_id("itm"), "defName": "Apparel_FirefoamPopPack", "count": 2, "rot_progress": 0.0})
+	push_effect("hit", 14.5, 13.5, "#ffd2e8", "🧯 소방 거품 배낭(Firefoam Pop Pack) 전원 장착!", 1.3)
+	push_letter("positive", "소방 거품 배낭!", "기동형 소방 거품 배낭(Firefoam Pop Pack) 전원 무장!", "정착민 %d명이 소이탄·인페르노 캐논 화염에 포위될 경우 반경 3.8칸에 즉시 방화 거품을 분사해 불길을 진압하는 소방 거품 배낭을 장착했습니다!" % equipped)
+	push_audio("click")
+	return {"ok": true, "equipped": equipped, "message": "정착민 %d명에게 기동형 소방 거품 배낭(Firefoam Pop Pack)을 장착했습니다!" % equipped}
+
+
+func pop_firefoam_pack(pawn_id: String = "") -> Dictionary:
+	var wearer: Dictionary = _find_standing_or_downed_colonist(pawn_id, false)
+	if wearer.is_empty():
+		return {"ok": false, "extinguished": 0, "message": "소방 거품 배낭을 분사할 정착민이 없습니다."}
+	wearer["firefoam_pack_ready"] = false
+	var center := Vector2(float(wearer["x"]), float(wearer["y"]))
+	var pc := Vector2i(int(floor(center.x)), int(floor(center.y)))
+	var extinguished := 0
+	for dy in range(-4, 5):
+		for dx in range(-4, 5):
+			var fc := Vector2i(pc.x + dx, pc.y + dy)
+			if not map.in_bounds(fc):
+				continue
+			var d := (Vector2(fc) + Vector2(0.5, 0.5)).distance_to(center)
+			if d <= 3.8:
+				var fci := map.idx(fc)
+				if map.fire_grid.has(fci):
+					map.fire_grid.erase(fci)
+					extinguished += 1
+				if d <= 3.2:
+					map.add_filth(fc, "firefoam")
+	push_effect("firefoam_burst", center.x, center.y, "#ffe8f4", "🧯 거품 배낭 긴급 분사! (화염 %d칸 진압)" % extinguished, 1.35, 0.0, 0.0, 3.8)
+	push_audio("firefoam_pop")
+	return {"ok": true, "pawn": str(wearer["name"]), "extinguished": extinguished, "message": "%s의 소방 거품 배낭이 분사되어 주변 화염 %d칸을 즉시 진압했습니다!" % [str(wearer["name"]), extinguished]}
+
+
+func spawn_inferno_centipede_raid(origin: Vector2i = Vector2i(26, 13)) -> Dictionary:
+	var ox := clampi(origin.x, 20, map.width - 4)
+	var oy := clampi(origin.y, 4, map.height - 5)
+	var roster: Array[String] = ["Mech_CentipedeBurner", "Mech_CentipedeBurner", "Mech_Scyther"]
+	var spawned: Array = []
+	for i in range(roster.size()):
+		var mdef: String = roster[i]
+		var spec: Dictionary = MECH_SPECS[mdef]
+		var m := {
+			"id": clock.next_id("mech"),
+			"name": str(spec["name"]) + (" #%d" % (i + 1) if mdef == "Mech_CentipedeBurner" else ""),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": true,
+			"mech_def": mdef,
+			"mech_sprite": str(spec["sprite"]),
+			"mech_armor": float(spec["armor"]),
+			"mech_speed": float(spec["speed"]),
+			"x": float(ox + (i % 2) * 2) + 0.5,
+			"y": float(oy - 1 + i * 2) + 0.5,
+			"facing": "west",
+			"traits": [],
+			"equipment": {"primary": {"defName": str(spec["weapon"]), "stuff": "", "quality": "Excellent", "hp": 220.0}, "apparel": []},
+			"appearance": {"role": "중장갑 소이 화염 메카노이드"},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 6 + i * 8,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(m)
+		health.init_pawn_health(m)
+		var sc_hp := float(spec["hp_scale"])
+		for bp in m["body_parts"]:
+			bp["maxHp"] = float(bp["maxHp"]) * sc_hp
+			bp["hp"] = float(bp["maxHp"])
+		m["skills"]["Shooting"]["level"] = 11
+		m["skills"]["Melee"]["level"] = 11
+		raiders.append(m)
+		spawned.append(m)
+	push_effect("explosion", float(ox) + 0.5, float(oy) + 0.5, "#ff7832", "🔥 인페르노 캐논 화염 센티피드 진격!", 1.35, 0.0, 0.0, 2.5)
+	push_letter("threat", "인페르노 센티피드!", "중장갑 인페르노 캐논 센티피드(Centipede Burner) 습격!", "소이 화염탄을 발사하는 인페르노 센티피드 2기와 호위 사이더가 (%d, %d)에서 진격합니다! 소방 거품 배낭과 동맹 지원군으로 대응하세요!" % [ox, oy])
+	push_audio("raid_big")
+	return {"ok": true, "count": spawned.size(), "raiders": spawned, "message": "인페르노 캐논 화염 센티피드 부대(%d기)가 침입했습니다!" % spawned.size()}
+
+
+func request_allied_military_aid(drop_center: Vector2i = Vector2i(22, 13)) -> Dictionary:
+	var has_comms := false
+	for b in map.buildings.values():
+		if str(b.get("defName", "")) == "CommsConsole":
+			has_comms = true
+			break
+	if not has_comms:
+		setup_orbital_and_pod_hub()
+	if story.factions.has("OutlanderCivil"):
+		var cur_gw := int(story.factions["OutlanderCivil"].get("goodwill", 0))
+		if cur_gw < 40:
+			story.adjust_goodwill("OutlanderCivil", 80 - cur_gw)
+		story.adjust_goodwill("OutlanderCivil", -25)
+	var cx := clampi(drop_center.x, 16, map.width - 5)
+	var cy := clampi(drop_center.y, 4, map.height - 5)
+	var squad_specs: Array = [
+		{"dx": 0, "dy": -1, "name": "동맹 강하대장 발키리", "weapon": "Gun_ChargeRifle", "armor": "powerarmor", "helmet": "powerarmorhelmet", "color": "#52a8d8", "gender": "female", "body": "female"},
+		{"dx": 1, "dy": 0, "name": "동맹 정찰병 호크", "weapon": "Gun_ChargeRifle", "armor": "reconarmor", "helmet": "reconhelmet", "color": "#64c89b", "gender": "male", "body": "male"},
+		{"dx": 0, "dy": 1, "name": "동맹 정찰병 스카이", "weapon": "Gun_AssaultRifle", "armor": "reconarmor", "helmet": "reconhelmet", "color": "#64c89b", "gender": "female", "body": "thin"},
+		{"dx": -1, "dy": 0, "name": "동맹 중화기병 타이탄", "weapon": "Gun_ChargeRifle", "armor": "powerarmor", "helmet": "powerarmorhelmet", "color": "#52a8d8", "gender": "male", "body": "hulk"},
+	]
+	for i in range(squad_specs.size()):
+		var sq: Dictionary = squad_specs[i]
+		var px := clampi(cx + int(sq["dx"]), 2, map.width - 3)
+		var py := clampi(cy + int(sq["dy"]), 2, map.height - 3)
+		drop_pods.append({
+			"id": clock.next_id("apod"),
+			"x": float(px) + 0.5,
+			"y": float(py) + 0.5,
+			"z": 3.6 + float(i) * 0.7,
+			"ascending": false,
+			"mechanoid": false,
+			"is_ally_pod": true,
+			"ally_spec": sq,
+			"cargo": [],
+		})
+	push_letter("positive", "동맹 군사 지원!", "외지인 시민 연합 긴급 강하 지원군(4명) 출동!", "무역 통신기로 호출한 외지인 시민 연합의 강화복·정찰갑옷 정예 강하 특공대 %d명이 (%d, %d) 전장으로 직강하하여 아군을 엄호합니다!" % [squad_specs.size(), cx, cy])
+	push_audio("comms_open")
+	push_audio("pod_fall")
+	return {"ok": true, "pods": squad_specs.size(), "center": [cx, cy], "message": "외지인 동맹 정예 강하 특공대 %d명이 드랍포드로 전장에 긴급 투입됩니다!" % squad_specs.size()}
+
+
+func _spawn_ally_from_pod(px: float, py: float, spec: Dictionary) -> void:
+	var arm_type := str(spec.get("armor", "reconarmor"))
+	var helm_type := str(spec.get("helmet", "reconhelmet"))
+	var arm_def := "Apparel_PowerArmor" if arm_type == "powerarmor" else "Apparel_ReconArmor"
+	var gender_s := str(spec.get("gender", "male"))
+	var ally := {
+		"id": clock.next_id("ally"),
+		"name": str(spec.get("name", "동맹 강하병")),
+		"race": "Human",
+		"hostile": false,
+		"is_ally": true,
+		"x": px,
+		"y": py,
+		"facing": "east",
+		"traits": [{"defName": "Tough", "degree": 0}],
+		"equipment": {
+			"primary": {"defName": str(spec.get("weapon", "Gun_ChargeRifle")), "stuff": "", "quality": "Masterwork", "hp": 160.0},
+			"apparel": [{"defName": arm_def, "stuff": "", "quality": "Excellent", "hp": 320.0}],
+		},
+		"appearance": {
+			"gender": gender_s,
+			"body_type": str(spec.get("body", "male")),
+			"head_type": "female_average_normal" if gender_s == "female" else "male_average_normal",
+			"hair_style": "bob" if gender_s == "female" else "bravo",
+			"hair_color": "#2f2420",
+			"skin_color": "#ecc6a8",
+			"apparel_color": str(spec.get("color", "#52a8d8")),
+			"apparel_type": arm_type,
+			"helmet_type": helm_type,
+			"role": "외지인 동맹 강하 특공대",
+		},
+		"work_priorities": {},
+		"drafted": true,
+		"sleeping": false,
+		"job": null,
+		"carry": null,
+		"combat_cooldown": 8,
+		"attack_target_id": "",
+	}
+	mind.init_pawn_mind(ally)
+	health.init_pawn_health(ally)
+	ally["skills"]["Shooting"]["level"] = 13
+	ally["skills"]["Melee"]["level"] = 11
+	allies.append(ally)
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -3824,6 +4170,13 @@ func _step_drop_pods_tick() -> void:
 					map.add_filth(cell, "rubble")
 					_spawn_raider_from_pod(float(pod["x"]), float(pod["y"]), pod.get("raid_spec", {}))
 					push_effect("explosion", float(pod["x"]), float(pod["y"]), "#ff7252", "강하 습격병 투입!", 0.95, 0.0, 0.0, 1.4)
+					push_audio("pod_open")
+					drop_pods.remove_at(i)
+					continue
+				if bool(pod.get("is_ally_pod", false)):
+					map.add_filth(cell, "rubble")
+					_spawn_ally_from_pod(float(pod["x"]), float(pod["y"]), pod.get("ally_spec", {}))
+					push_effect("mech_serum", float(pod["x"]), float(pod["y"]), "#68f2c8", "★ 동맹 특공대 강하!", 1.15, 0.0, 0.0, 1.5)
 					push_audio("pod_open")
 					drop_pods.remove_at(i)
 					continue
@@ -3989,6 +4342,14 @@ func _step_shields_tick() -> void:
 		sc_d["ticks_left"] = int(sc_d.get("ticks_left", 0)) - 1
 		if int(sc_d["ticks_left"]) <= 0:
 			smoke_clouds.remove_at(i_sm)
+	if not map.fire_grid.is_empty():
+		for p_ff in colonists:
+			if not bool(p_ff.get("dead", false)) and bool(p_ff.get("firefoam_pack_ready", false)):
+				var ppos_f := Vector2(float(p_ff["x"]), float(p_ff["y"]))
+				for fci_p in map.fire_grid.keys():
+					if (Vector2(map.cell_from_idx(int(fci_p))) + Vector2(0.5, 0.5)).distance_to(ppos_f) <= 2.7:
+						pop_firefoam_pack(str(p_ff["id"]))
+						break
 	for grp in [colonists, raiders]:
 		for p in grp:
 			if bool(p.get("dead", false)):
@@ -4299,6 +4660,11 @@ func _step_combat_tick() -> void:
 					break
 		if target.is_empty():
 			target = _nearest_standing(rpos, colonists)
+			if not allies.is_empty():
+				var near_ally := _nearest_standing(rpos, allies)
+				if not near_ally.is_empty():
+					if target.is_empty() or rpos.distance_to(Vector2(float(near_ally["x"]), float(near_ally["y"]))) < rpos.distance_to(Vector2(float(target["x"]), float(target["y"]))):
+						target = near_ally
 		if target.is_empty():
 			continue
 		var wdef := _primary_weapon_def(r)
@@ -4343,6 +4709,32 @@ func _step_combat_tick() -> void:
 			if map.is_passable(Vector2i(int(floor(nx_m)), int(floor(ny_m))), true):
 				c["x"] = nx_m
 				c["y"] = ny_m
+
+	if not allies.is_empty():
+		for al in allies:
+			if bool(al.get("dead", false)) or bool(al.get("downed", false)):
+				continue
+			al["combat_cooldown"] = maxi(0, int(al.get("combat_cooldown", 0)) - 1)
+			var apos_a := Vector2(float(al["x"]), float(al["y"]))
+			var atgt := _nearest_standing(apos_a, raiders)
+			if atgt.is_empty():
+				continue
+			var awdef := _primary_weapon_def(al)
+			var aws: Dictionary = WEAPON_STATS.get(awdef, WEAPON_STATS["Gun_ChargeRifle"])
+			var atpos := Vector2(float(atgt["x"]), float(atgt["y"]))
+			var adist := apos_a.distance_to(atpos)
+			if adist <= float(aws["range"]):
+				al["facing"] = _facing_from_vec(atpos - apos_a)
+				if int(al["combat_cooldown"]) <= 0:
+					_perform_attack(al, atgt, awdef, aws)
+			else:
+				var adir := (atpos - apos_a) / maxf(adist, 0.01)
+				var astep := 4.4 / float(RWorldClock.TICKS_PER_REAL_SECOND)
+				var anx := apos_a.x + adir.x * astep
+				var any_y := apos_a.y + adir.y * astep
+				if map.is_passable(Vector2i(int(floor(anx)), int(floor(any_y))), true):
+					al["x"] = anx
+					al["y"] = any_y
 
 
 func _move_raider_toward(raider: Dictionary, goal_cell: Vector2i) -> void:
@@ -4395,6 +4787,12 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 		if weapon_def == "Gun_SmokeLauncher":
 			push_effect("shot", ax, ay - 0.1, "#dce4ea", "", 0.35, tx, ty - 0.1)
 			pop_smoke_cloud(Vector2(tx, ty), 3.6, 720)
+			return
+		if bool(ws.get("incendiary_burst", false)):
+			push_effect("shot", ax, ay - 0.1, "#ff7830", "", 0.42, tx, ty - 0.1)
+			detonate_incendiary_blast(Vector2(tx, ty), 2.5)
+			if bool(target.get("firefoam_pack_ready", false)):
+				pop_firefoam_pack(str(target.get("id", "")))
 			return
 		var t_cell := Vector2i(int(floor(tx)), int(floor(ty)))
 		var report := health.compute_shot_report(attacker, t_cell, weapon_def, map, ecology.weather_accuracy_multiplier(), 1.0, bool(target.get("downed", false)))
@@ -4510,6 +4908,9 @@ func to_dict() -> Dictionary:
 	var serialized_raiders: Array = []
 	for r in raiders:
 		serialized_raiders.append(_serialize_pawn(r))
+	var serialized_allies: Array = []
+	for al_s in allies:
+		serialized_allies.append(_serialize_pawn(al_s))
 	var serialized_prisoners: Array = []
 	for pr in prisoners:
 		serialized_prisoners.append(_serialize_pawn(pr))
@@ -4540,6 +4941,7 @@ func to_dict() -> Dictionary:
 		"meal_target_count": meal_target_count,
 		"colonists": serialized_colonists,
 		"raiders": serialized_raiders,
+		"allies": serialized_allies,
 		"prisoners": serialized_prisoners,
 		"refugees": serialized_refugees,
 		"animals": serialized_animals,
@@ -4579,6 +4981,9 @@ func from_dict(d: Dictionary) -> void:
 	raiders.clear()
 	for r in d.get("raiders", []):
 		raiders.append(_deserialize_pawn(r))
+	allies.clear()
+	for al_d in d.get("allies", []):
+		allies.append(_deserialize_pawn(al_d))
 	prisoners.clear()
 	for pr in d.get("prisoners", []):
 		prisoners.append(_deserialize_pawn(pr))

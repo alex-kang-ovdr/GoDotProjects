@@ -114,8 +114,9 @@ func evaluate_capacities(pawn: Dictionary) -> Dictionary:
 	if arm_total > 0:
 		caps["Manipulation"] = float(arm_ok) / float(arm_total)
 
-	# Hediff impacts (pain, bleed, capacity offsets/caps, bionic prosthetics, Luciferium nanites)
+	# Hediff impacts (pain, bleed, capacity offsets/caps, bionic prosthetics, Luciferium nanites, Combat Drugs)
 	var has_luciferium := false
+	var has_go_juice := false
 	for h in pawn.get("hediffs", []):
 		var hdn := str(h.get("defName", ""))
 		var sev := float(h.get("severity", 0.0))
@@ -130,6 +131,18 @@ func evaluate_capacities(pawn: Dictionary) -> Dictionary:
 			caps["Sight"] = float(caps["Sight"]) + 0.15
 			caps["BloodPumping"] = float(caps["BloodPumping"]) + 0.15
 			caps["BloodFiltration"] = float(caps["BloodFiltration"]) + 0.70
+			continue
+		if hdn == "GoJuiceHigh":
+			has_go_juice = true
+			caps["Consciousness"] = float(caps["Consciousness"]) + 0.20
+			caps["Moving"] = float(caps["Moving"]) + 0.50
+			caps["Sight"] = float(caps["Sight"]) + 0.35
+			continue
+		if hdn == "WakeUpHigh":
+			caps["Consciousness"] = float(caps["Consciousness"]) + 0.10
+			caps["Moving"] = float(caps["Moving"]) + 0.10
+			continue
+		if hdn == "PenoxycylineHigh":
 			continue
 		if BIONIC_SPECS.has(hdn):
 			var bspec: Dictionary = BIONIC_SPECS[hdn]
@@ -151,6 +164,8 @@ func evaluate_capacities(pawn: Dictionary) -> Dictionary:
 
 	if has_luciferium:
 		total_pain *= 0.8
+	if has_go_juice:
+		total_pain *= 0.10
 	# Pain reduces Consciousness above 0.1
 	total_pain = clampf(total_pain, 0.0, 1.0)
 	if total_pain > 0.1:

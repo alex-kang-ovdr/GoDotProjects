@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 14 native mode.
-## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..40 PNGs intact):
-##   41_smokepop_belt_cloud_and_plasteel_longsword_melee.png  — Smokepop Belt Smoke Cloud Blocking Turret LOS + Shield-Belted Plasteel Longsword & Uranium Mace Melee Duel!
-##   42_ied_minefield_and_antigrain_warhead_annihilation.png  — 4-Type IED Minefield (HE/EMP/Incendiary/Antigrain) & Antigrain Warhead Mushroom Annihilation Blast!
-##   43_trained_war_grizzly_warg_and_muffalo_caravan.png      — Trained War Grizzly & War Warg Guard Beasts + Visiting Outlander Caravan with Twin Pack Muffalos & Escorts!
-##   44_aurora_night_sky_and_psychic_foil_helmets.png         — Shimmering Night Aurora Borealis (+14 Mood) + Psychic Foil Helmets (-90% Drone Shielding) & Colony Lights!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 15 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..44 PNGs intact):
+##   45_long_range_scanner_and_world_precious_lump_expedition.png — World Map Discovered Gold & Plasteel PreciousLump Sites + Active Mining Expedition Caravan!
+##   46_drug_lab_gojuice_wakeup_penoxycyline_overdrive.png        — Colony Chemical Drug Lab (Go-Juice/Wake-Up/Penoxycyline) + Powered 700W Long-Range Mineral Scanner & Delivered Gold/Plasteel!
+##   47_firefoam_pop_packs_vs_inferno_centipede_burners.png       — Colonists in Firefoam Pop Packs Auto-Bursting Firefoam vs Dual Inferno Cannon Centipede Burners!
+##   48_allied_military_aid_droppod_troopers_joint_battle.png     — Allied Outlander Military Aid DropPod Squad (4 Power/Recon Armor Commandos) Fighting Alongside Colonists!
 
 var game: Control
 var last_action := ""
@@ -42,149 +42,165 @@ func _run() -> void:
 	sim.map.update_glow_grid(sim.clock.cur_sky_glow())
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 
-	# ------------------------------------------------------------------
-	# Shot 41: Smokepop Belt Cloud Blocking Mech Turrets + Plasteel Longsword & Uranium Mace Melee Duel!
-	# ------------------------------------------------------------------
 	var p0_id := str(sim.colonists[0]["id"])
-	game._command("mechCluster", {"x": 27, "y": 13})
+
+	# ------------------------------------------------------------------
+	# Shot 45: World Map Discovered Gold & Plasteel PreciousLump Sites + Mining Expedition Caravan!
+	# ------------------------------------------------------------------
+	game._command("harnessGeothermal", {})
 	await _wait("command")
-	game._command("meleeSmokepop", {})
+	game._command("longRangeScanner", {"mineral": "Plasteel"})
 	await _wait("command")
-	game._command("popSmoke", {"x": 23.6, "y": 13.4, "radius": 3.5})
+	game._command("longRangeScanner", {"mineral": "Gold"})
 	await _wait("command")
-	sim = game.runtime.sim
-	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 24.4
-	sim.colonists[0]["y"] = 14.3
-	sim.colonists[0]["facing"] = "east"
-	sim.colonists[0]["combat_cooldown"] = 0
-	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 24.4
-	sim.colonists[2]["y"] = 12.3
-	sim.colonists[2]["facing"] = "east"
-	sim.colonists[2]["combat_cooldown"] = 0
-	if sim.raiders.size() >= 2:
-		sim.raiders[0]["x"] = 25.7
-		sim.raiders[0]["y"] = 14.3
-		sim.raiders[1]["x"] = 25.7
-		sim.raiders[1]["y"] = 12.3
-	sim.push_effect("melee_slash", 25.6, 14.3, "#9ee8ff", "플라스틸 참격! -38", 1.15, 24.4, 14.3, 1.1)
-	sim.push_effect("melee_slash", 25.6, 12.3, "#ffe082", "우라늄 강타! -31", 1.15, 24.4, 12.3, 1.1)
-	game.board._clock = 2.15
-	game.runtime.request("tick", {"seconds": 0.14})
+	game._command("mineralExpedition", {"mineral": "Gold"})
+	await _wait("command")
+	# Advance ticks so the cargo drop pod delivers +160 Gold & +75 Plasteel while caravan is visible on World Map!
+	game.runtime.request("tick", {"seconds": 0.90})
 	await _wait("tick")
-	game._select_resident(p0_id, false)
-	game.tabs.current_tab = 1 # 주민 · 플라스틸 장검 & 연막 벨트 상태 확인 탭
-	game.board._center = Vector2(23.6, 13.4)
-	game.board._zoom = 1.05
-	game._refresh_panel(true)
-	await _capture("41_smokepop_belt_cloud_and_plasteel_longsword_melee.png")
-
-	# Clear smoke & previous cluster before IED Minefield + Antigrain Warhead showcase
 	sim = game.runtime.sim
-	for bi_m in sim.map.buildings.keys():
-		if bool(sim.map.buildings[bi_m].get("hostile_mech", false)):
-			sim.map.buildings.erase(bi_m)
-	sim.raiders.clear()
-	sim.smoke_clouds.clear()
-	sim.effects.clear()
-	sim.colonists[0]["x"] = 18.2
-	sim.colonists[0]["y"] = 12.8
-	sim.colonists[2]["x"] = 18.2
-	sim.colonists[2]["y"] = 14.6
-
-	# ------------------------------------------------------------------
-	# Shot 42: 4-Type IED Minefield (HE/EMP/Incendiary/Antigrain) & Antigrain Warhead Mushroom Annihilation!
-	# ------------------------------------------------------------------
-	game._command("heavyTurrets", {})
-	await _wait("command")
-	game._command("iedMinefield", {"x": 22, "y": 13})
-	await _wait("command")
-	game._command("mechRaid", {"points": 320.0})
-	await _wait("command")
-	sim = game.runtime.sim
-	for i_r in range(sim.raiders.size()):
-		sim.raiders[i_r]["x"] = 28.2 + float(i_r % 2) * 1.3
-		sim.raiders[i_r]["y"] = 12.5 + float(i_r) * 1.0
-	# Detonate Antigrain Warhead on the advancing Mechanoid column AND fire a second Antigrain shell in parabolic flight while the visible IED minefield guards x=22..24!
-	game._command("antigrainBlast", {"x": 28.5, "y": 13.5, "radius": 5.2})
-	await _wait("command")
-	game._command("fireMortar", {"x": 29, "y": 13, "shellType": "Shell_AntigrainWarhead"})
-	await _wait("command")
-	game.board._clock = 3.45
-	game.runtime.request("tick", {"seconds": 0.36})
+	if not sim.story.caravans.is_empty():
+		sim.story.caravans[0]["progress"] = 0.64
+		sim.story.caravans[0]["arrived"] = false
+	game.board.world_map_open = true
+	if game.world_button != null:
+		game.world_button.set_pressed_no_signal(true)
+		game.world_button.text = "정착지 보기"
+	game.board._clock = 2.35
+	game.runtime.request("tick", {"seconds": 0.05})
 	await _wait("tick")
-	game.tabs.current_tab = 4 # 설비 · 급조 폭발물 지뢰밭 4종 & 반물질 탄두 탭
-	game.board._center = Vector2(23.8, 13.2)
-	game.board._zoom = 1.02
+	game.tabs.current_tab = 4 # 설비 · 장거리 광물스캐너 & 황금 160 / 플라스틸 75 현황 탭
 	game._refresh_panel(true)
-	await _capture("42_ied_minefield_and_antigrain_warhead_annihilation.png")
+	await _capture("45_long_range_scanner_and_world_precious_lump_expedition.png")
 
-	# Clear battle remnants before War Beasts + Muffalo Trader Caravan showcase
+	# Return to Colony Map for Shot 46..48
+	game.board.world_map_open = false
+	if game.world_button != null:
+		game.world_button.set_pressed_no_signal(false)
+		game.world_button.text = "월드맵"
+
+	# ------------------------------------------------------------------
+	# Shot 46: Chemical Drug Lab + Powered Long-Range Mineral Scanner + Go-Juice/Wake-Up/Penoxycyline Overdrive!
+	# ------------------------------------------------------------------
+	game._command("drugLab", {})
+	await _wait("command")
+	game._command("takeDrug", {"drug": "GoJuice", "targetId": p0_id})
+	await _wait("command")
+	game._command("takeDrug", {"drug": "WakeUp", "targetId": p0_id})
+	await _wait("command")
+	game._command("takeDrug", {"drug": "Penoxycyline", "targetId": p0_id})
+	await _wait("command")
 	sim = game.runtime.sim
-	sim.raiders.clear()
-	sim.projectiles.clear()
 	sim.effects.clear()
-	for c in sim.colonists:
-		c["drafted"] = false
-
-	# ------------------------------------------------------------------
-	# Shot 43: Trained War Grizzly & War Warg Guard Beasts + Visiting Outlander Muffalo Trader Caravan!
-	# ------------------------------------------------------------------
-	game._command("watermillBridge", {})
-	await _wait("command")
-	game._command("luxuryRoom", {})
-	await _wait("command")
-	game._command("warBeasts", {})
-	await _wait("command")
-	game._command("muffaloCaravan", {})
-	await _wait("command")
-	sim = game.runtime.sim
-	sim.colonists[0]["x"] = 15.2
-	sim.colonists[0]["y"] = 16.8
+	sim.colonists[0]["x"] = 11.4
+	sim.colonists[0]["y"] = 16.2
 	sim.colonists[0]["facing"] = "south"
-	sim.colonists[1]["x"] = 16.8
-	sim.colonists[1]["y"] = 15.8
+	sim.colonists[1]["x"] = 13.8
+	sim.colonists[1]["y"] = 17.5
 	sim.colonists[1]["facing"] = "east"
-	game.board._clock = 4.75
-	game.runtime.request("tick", {"seconds": 0.14})
-	await _wait("tick")
-	game.tabs.current_tab = 8 # 교역 · 외지인 머팔로 유랑 상단 & 호위 맹수 탭
-	game.board._center = Vector2(14.8, 15.6)
-	game.board._zoom = 1.08
-	game._refresh_panel(true)
-	await _capture("43_trained_war_grizzly_warg_and_muffalo_caravan.png")
-
-	# ------------------------------------------------------------------
-	# Shot 44: Shimmering Night Aurora Borealis (+14 Mood) + Psychic Foil Helmets (-90% Shielding)!
-	# ------------------------------------------------------------------
-	game._command("archotechRelics", {})
-	await _wait("command")
-	game._command("foilHelmets", {})
-	await _wait("command")
-	game._command("spaceCondition", {"condition": "Aurora"})
-	await _wait("command")
-	sim = game.runtime.sim
-	sim.colonists[0]["x"] = 14.5
-	sim.colonists[0]["y"] = 15.6
-	sim.colonists[0]["facing"] = "south"
-	sim.colonists[1]["x"] = 16.2
-	sim.colonists[1]["y"] = 15.6
-	sim.colonists[1]["facing"] = "south"
-	sim.colonists[2]["x"] = 17.8
-	sim.colonists[2]["y"] = 15.6
+	sim.colonists[2]["x"] = 12.6
+	sim.colonists[2]["y"] = 14.8
 	sim.colonists[2]["facing"] = "south"
-	game.board._clock = 6.2
-	game.runtime.request("tick", {"seconds": 0.12})
+	sim.push_effect("mech_serum", 11.4, 15.8, "#62ff9e", "💉 고주스·웨이크업 초인 각성! (이동 160%)", 1.45, 0.0, 0.0, 1.5)
+	game.board._clock = 3.65
+	game.runtime.request("tick", {"seconds": 0.06})
 	await _wait("tick")
 	game._select_resident(p0_id, false)
-	game.tabs.current_tab = 1 # 주민 · 밤하늘 극광(+14 기분) & 정신 은박 투구 착용 상태 확인 탭
-	game.board._center = Vector2(15.2, 13.8)
+	game.tabs.current_tab = 1 # 주민 · 의식 130% / 이동 160% / 고주스·웨이크업·페녹시실린 Hediff 확인 탭
+	game.board._center = Vector2(12.8, 16.0)
+	game.board._zoom = 1.12
+	game._refresh_panel(true)
+	await _capture("46_drug_lab_gojuice_wakeup_penoxycyline_overdrive.png")
+
+	# ------------------------------------------------------------------
+	# Shot 47: Firefoam Pop Packs Auto-Bursting Firefoam vs Dual Inferno Cannon Centipede Burners!
+	# ------------------------------------------------------------------
+	game._command("equipSpacer", {"id": p0_id, "quality": "Legendary"})
+	await _wait("command")
+	game._command("firefoamPacks", {})
+	await _wait("command")
+	game._command("infernoRaid", {"x": 25, "y": 13})
+	await _wait("command")
+	sim = game.runtime.sim
+	sim.effects.clear()
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 20.5
+	sim.colonists[0]["y"] = 12.6
+	sim.colonists[0]["facing"] = "east"
+	sim.colonists[1]["drafted"] = true
+	sim.colonists[1]["x"] = 19.6
+	sim.colonists[1]["y"] = 14.4
+	sim.colonists[1]["facing"] = "east"
+	sim.colonists[2]["drafted"] = true
+	sim.colonists[2]["x"] = 19.6
+	sim.colonists[2]["y"] = 10.9
+	sim.colonists[2]["facing"] = "east"
+	# Ignite flames around both colonist front (to be extinguished by Firefoam Pop Pack!) and Centipede advance!
+	for fy in range(11, 15):
+		for fx in range(19, 23):
+			sim.ecology.ignite_cell(sim.map, Vector2i(fx, fy), 0.90)
+	for fy2 in range(11, 16):
+		for fx2 in range(24, 26):
+			sim.ecology.ignite_cell(sim.map, Vector2i(fx2, fy2), 0.95)
+	game._command("popFirefoamPack", {"id": p0_id})
+	await _wait("command")
+	sim = game.runtime.sim
+	if sim.raiders.size() >= 2:
+		sim.raiders[0]["x"] = 25.4
+		sim.raiders[0]["y"] = 11.8
+		sim.raiders[1]["x"] = 25.6
+		sim.raiders[1]["y"] = 14.6
+		sim.push_effect("shot", 25.4, 11.7, "#ff6e28", "", 0.55, 20.5, 12.6)
+		sim.push_effect("explosion", 24.3, 13.2, "#ff7832", "🔥 인페르노 소이탄 작렬!", 1.25, 0.0, 0.0, 1.9)
+	game.board._clock = 4.95
+	game.runtime.request("tick", {"seconds": 0.06})
+	await _wait("tick")
+	game.tabs.current_tab = 5 # 의료 · 약물 연구실 & 화재 진압 상태 탭
+	game.board._center = Vector2(22.6, 13.3)
 	game.board._zoom = 1.06
 	game._refresh_panel(true)
-	await _capture("44_aurora_night_sky_and_psychic_foil_helmets.png")
+	await _capture("47_firefoam_pop_packs_vs_inferno_centipede_burners.png")
 
-	print("Captured 4 Phase 14 R_world GPU evidence screenshots to: %s" % out_dir)
+	# ------------------------------------------------------------------
+	# Shot 48: Comms Console Allied Military Aid DropPod Squad (4 Power/Recon Armor Commandos) Joint Battle!
+	# ------------------------------------------------------------------
+	game._command("militaryAid", {"x": 22, "y": 13})
+	await _wait("command")
+	# Advance so all 4 Allied Commandos unpack and engage, then space their battle line cleanly!
+	game.runtime.request("tick", {"seconds": 0.95})
+	await _wait("tick")
+	sim = game.runtime.sim
+	sim.effects.clear()
+	sim.drop_pods.append({
+		"id": sim.clock.next_id("apod_vis"),
+		"x": 21.4,
+		"y": 10.2,
+		"z": 1.75,
+		"ascending": false,
+		"mechanoid": false,
+		"cargo": [],
+	})
+	var ally_slots: Array[Vector2] = [Vector2(22.2, 11.2), Vector2(22.8, 12.8), Vector2(22.2, 14.4), Vector2(21.0, 15.8)]
+	for ai in range(sim.allies.size()):
+		var al_d: Dictionary = sim.allies[ai]
+		var slot_p: Vector2 = ally_slots[ai % ally_slots.size()]
+		al_d["x"] = slot_p.x
+		al_d["y"] = slot_p.y
+		al_d["facing"] = "east"
+		if not sim.raiders.is_empty():
+			var tgt_r: Dictionary = sim.raiders[ai % sim.raiders.size()]
+			sim.push_effect("shot", slot_p.x, slot_p.y - 0.12, "#7cf4ff", "", 0.48, float(tgt_r["x"]), float(tgt_r["y"]))
+	sim.push_effect("hit", 22.5, 9.9, "#8cf7d4", "★ 외지인 동맹 강하 특공대 4명 합동 사격!", 1.35)
+	game.board._clock = 6.25
+	game.runtime.request("tick", {"seconds": 0.05})
+	await _wait("tick")
+	game.tabs.current_tab = 8 # 교역 · 외교 세력 & 동맹 군사지원 호출 탭
+	game.board._center = Vector2(22.6, 13.3)
+	game.board._zoom = 1.06
+	game._refresh_panel(true)
+	await _capture("48_allied_military_aid_droppod_troopers_joint_battle.png")
+
+	print("Captured 4 Phase 15 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 

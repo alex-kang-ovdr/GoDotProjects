@@ -72,6 +72,8 @@ const BUILDING_KEY_TO_DEF := {
 	"ied_emp": "TrapIED_EMP",
 	"ied_incendiary": "TrapIED_Incendiary",
 	"ied_antigrain": "TrapIED_AntigrainWarhead",
+	"long_range_scanner": "LongRangeMineralScanner",
+	"drug_lab": "DrugLab",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -89,6 +91,8 @@ const DEF_TO_BUILDING_KEY := {
 	"TrapIED_EMP": "ied_emp",
 	"TrapIED_Incendiary": "ied_incendiary",
 	"TrapIED_AntigrainWarhead": "ied_antigrain",
+	"LongRangeMineralScanner": "long_range_scanner",
+	"DrugLab": "drug_lab",
 	"TorchLamp": "torch",
 	"Campfire": "campfire",
 	"SimpleResearchBench": "researchbench",
@@ -730,6 +734,46 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(fh_res.get("ok", false)):
 				_add_log("info", "정신 은박 투구 착용", str(fh_res.get("message", "")))
 			return fh_res
+		"longRangeScanner":
+			var lrs_res := sim.setup_long_range_mineral_scanner(str(p.get("mineral", "Gold")))
+			if bool(lrs_res.get("ok", false)):
+				_add_log("info", "장거리 광물 스캐너 포착", str(lrs_res.get("message", "")))
+			return lrs_res
+		"mineralExpedition":
+			var mex_res := sim.dispatch_mineral_expedition(str(p.get("mineral", "Gold")))
+			if bool(mex_res.get("ok", false)):
+				_add_log("info", "원거리 광맥 원정 채굴", str(mex_res.get("message", "")))
+			return mex_res
+		"drugLab":
+			var dl_res := sim.setup_drug_lab_and_synthesize()
+			if bool(dl_res.get("ok", false)):
+				_add_log("info", "약물 합성 연구실 완공", str(dl_res.get("message", "")))
+			return dl_res
+		"takeDrug":
+			var td_res := sim.administer_combat_drug(str(p.get("drug", "GoJuice")), str(p.get("targetId", "")))
+			if bool(td_res.get("ok", false)):
+				_add_log("info", "전투·의약 각성제 복용", str(td_res.get("message", "")))
+			return td_res
+		"firefoamPacks":
+			var ffp_res := sim.equip_firefoam_pop_packs()
+			if bool(ffp_res.get("ok", false)):
+				_add_log("info", "소방 거품 배낭 장착", str(ffp_res.get("message", "")))
+			return ffp_res
+		"popFirefoamPack":
+			var pfp_res := sim.pop_firefoam_pack(str(p.get("pawnId", "")))
+			if bool(pfp_res.get("ok", false)):
+				_add_log("info", "소방 거품 배낭 분사!", str(pfp_res.get("message", "")))
+			return pfp_res
+		"infernoRaid":
+			var inf_res := sim.spawn_inferno_centipede_raid(Vector2i(int(p.get("x", 26)), int(p.get("y", 13))))
+			if bool(inf_res.get("ok", false)):
+				_add_log("alert", "인페르노 센티피드 습격!", str(inf_res.get("message", "")))
+			return inf_res
+		"militaryAid":
+			var ma_res := sim.request_allied_military_aid(Vector2i(int(p.get("x", 22)), int(p.get("y", 13))))
+			if bool(ma_res.get("ok", false)):
+				_add_log("info", "동맹군 긴급 강하 지원!", str(ma_res.get("message", "")))
+			return ma_res
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1332,6 +1376,13 @@ func _build_snapshot() -> Dictionary:
 			active_raiders += 1
 		raiders_out.append(_format_pawn_snapshot(r, rcaps, "#c85b4b", true))
 
+	var allies_out: Array = []
+	for al in sim.allies:
+		if bool(al.get("dead", false)):
+			continue
+		var acaps := sim.health.evaluate_capacities(al)
+		allies_out.append(_format_pawn_snapshot(al, acaps, "#52a8d8", false))
+
 	var animals_out: Array = []
 	for a in sim.animals:
 		if bool(a.get("dead", false)):
@@ -1522,6 +1573,13 @@ func _build_snapshot() -> Dictionary:
 		"antigrainCount": sim.map.count_item_everywhere("Shell_AntigrainWarhead"),
 		"foilHelmetCount": sim.map.count_item_everywhere("Apparel_PsychicFoilHelmet"),
 		"smokepopBeltCount": sim.map.count_item_everywhere("Apparel_SmokepopBelt"),
+		"firefoamPackCount": sim.map.count_item_everywhere("Apparel_FirefoamPopPack"),
+		"goJuiceCount": sim.map.count_item_everywhere("GoJuice"),
+		"wakeUpCount": sim.map.count_item_everywhere("WakeUp"),
+		"penoxycylineCount": sim.map.count_item_everywhere("Penoxycyline"),
+		"neutroamineCount": sim.map.count_item_everywhere("Neutroamine"),
+		"goldCount": sim.map.count_item_everywhere("Gold"),
+		"plasteelCount": sim.map.count_item_everywhere("Plasteel"),
 		"neurotrainerCount": sim.map.count_item_everywhere("MechSerumNeurotrainer"),
 		"researchSpeedFactor": sim.get_research_speed_factor(),
 		"seed": sim.clock.rng_state,
@@ -1537,6 +1595,7 @@ func _build_snapshot() -> Dictionary:
 		"ancientDanger": {"state": sim.ancient_danger_state, "rect": sim.ancient_danger_rect.duplicate(true)},
 		"colonists": col_out,
 		"raiders": raiders_out,
+		"allies": allies_out,
 		"prisoners": prisoners_out,
 		"refugees": refugees_out,
 		"animals": animals_out,
@@ -1653,7 +1712,7 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 		if h is Dictionary:
 			var hdn := str(h.get("defName", ""))
 			var part_n := str(h.get("part", "WholeBody"))
-			var h_lbl := "루시페륨 초인 나노봇 (+15%)" if hdn == "LuciferiumHigh" else (str(RWorldHealthCombat.BIONIC_SPECS[hdn]["label"]) if RWorldHealthCombat.BIONIC_SPECS.has(hdn) else (sim.db.get_def_label("DamageDef", hdn, "ko") if bool(h.get("injury", false)) else sim.db.get_def_label("HediffDef", hdn, "ko")))
+			var h_lbl := "고주스 전투 각성 (+50% 이동·무통)" if hdn == "GoJuiceHigh" else ("웨이크업 초집중 각성 (+50% 작업)" if hdn == "WakeUpHigh" else ("페녹시실린 질병 예방 면역" if hdn == "PenoxycylineHigh" else ("루시페륨 초인 나노봇 (+15%)" if hdn == "LuciferiumHigh" else (str(RWorldHealthCombat.BIONIC_SPECS[hdn]["label"]) if RWorldHealthCombat.BIONIC_SPECS.has(hdn) else (sim.db.get_def_label("DamageDef", hdn, "ko") if bool(h.get("injury", false)) else sim.db.get_def_label("HediffDef", hdn, "ko"))))))
 			hediffs_list.append({
 				"defName": hdn,
 				"label": h_lbl,
@@ -1662,7 +1721,7 @@ func _format_pawn_snapshot(p: Dictionary, caps: Dictionary, fallback_color: Stri
 				"immunity": float(h.get("immunity", 0.0)),
 				"bleed": float(h.get("bleedRate", 0.0)),
 				"tended": bool(h.get("tended", false)),
-				"bionic": bool(h.get("bionic", false)) or RWorldHealthCombat.BIONIC_SPECS.has(hdn) or hdn == "LuciferiumHigh",
+				"bionic": bool(h.get("bionic", false)) or RWorldHealthCombat.BIONIC_SPECS.has(hdn) or hdn in ["LuciferiumHigh", "GoJuiceHigh", "WakeUpHigh", "PenoxycylineHigh"],
 			})
 
 	var pri_w: Variant = p.get("equipment", {}).get("primary")

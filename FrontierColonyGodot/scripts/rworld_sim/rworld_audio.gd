@@ -68,6 +68,8 @@ const SFX_CLIPS := {
 	"smoke_pop": "res://assets/r_world/audio/explosion/firefoam/firefoam_popper_explode_02a.ogg",
 	"antigrain_blast": "res://assets/r_world/audio/explosion/giantexplosion.ogg",
 	"muffalo_call": "res://assets/r_world/audio/pawn/animal/muffalo/muffalo_calls/muffalow_call_1a.ogg",
+	"drug_pills": "res://assets/r_world/audio/interact/drugs/pills/pills1.ogg",
+	"mineral_scanner": "res://assets/r_world/audio/interact/work/scanner/longrangemineral/scannerlongrangemineral_ambience_start.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

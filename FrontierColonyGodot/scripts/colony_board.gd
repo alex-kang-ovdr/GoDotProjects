@@ -14,7 +14,7 @@ const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
 const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine", "watermill", "vanometric_cell", "chemfuel_generator", "wood_generator"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "autocannon", "uranium_turret", "rocketswarm_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery", "psychic_emanator"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "long_range_scanner", "autocannon", "uranium_turret", "rocketswarm_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery", "psychic_emanator"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -110,6 +110,8 @@ const BUILDING_TEX_MAP := {
 	"TrapIED_EMP": "things/building/security/iedemp.png",
 	"TrapIED_Incendiary": "things/building/security/iedincendiary.png",
 	"TrapIED_AntigrainWarhead": "things/building/security/iedantigrainwarhead.png",
+	"LongRangeMineralScanner": "things/building/misc/longrangemineralscanner_south.png",
+	"DrugLab": "things/building/production/tabledruglab_south.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -170,6 +172,13 @@ const ITEM_TEX_MAP := {
 	"Gun_SmokeLauncher": "things/item/equipment/weaponranged/smokelauncher.png",
 	"Apparel_SmokepopBelt": "things/pawn/humanlike/apparel/smokepoppack/smokepoppack.png",
 	"Apparel_PsychicFoilHelmet": "things/pawn/humanlike/apparel/psychicfoilhelmet/psychicfoilhelmet.png",
+	"GoJuice": "things/item/drug/gojuice/gojuice_b.png",
+	"WakeUp": "things/item/drug/wakeup/wakeup_b.png",
+	"Penoxycyline": "things/item/drug/penoxycyline/penoxycyline_b.png",
+	"Neutroamine": "things/item/resource/neutroamine/neutroamine_b.png",
+	"Gun_IncendiaryLauncher": "things/item/equipment/weaponranged/incendiarylauncher.png",
+	"Apparel_FirefoamPopPack": "things/pawn/humanlike/apparel/firefoampack/firefoampack.png",
+	"Apparel_ReconArmor": "things/pawn/humanlike/apparel/reconarmor/reconarmor.png",
 }
 const ANIMAL_SCALE := {
 	"Thrumbo": 1.78,
@@ -532,6 +541,8 @@ func _draw() -> void:
 	for r in _state.get("raiders", []):
 		actors.append({"data": r, "kind": "raider"})
 	if _is_rworld():
+		for al in _state.get("allies", []):
+			actors.append({"data": al, "kind": "ally"})
 		for pr in _state.get("prisoners", []):
 			actors.append({"data": pr, "kind": "prisoner"})
 		for rf in _state.get("refugees", []):
@@ -808,8 +819,9 @@ func _draw_rworld_world_map() -> void:
 		if nid == "colony":
 			continue
 		var np: Vector2 = node_pos_by_id[nid]
-		var route_col := Color(0.95, 0.84, 0.55, 0.36) if str(n.get("faction", "")) != "Pirate" else Color(0.92, 0.42, 0.36, 0.32)
-		draw_dashed_line(col_p, np, route_col, 1.8, 7.0, true, true)
+		var nfac := str(n.get("faction", ""))
+		var route_col := Color(1.0, 0.88, 0.36, 0.56) if nfac == "MineralSite" else (Color(0.95, 0.84, 0.55, 0.36) if nfac != "Pirate" else Color(0.92, 0.42, 0.36, 0.32))
+		draw_dashed_line(col_p, np, route_col, 2.2 if nfac == "MineralSite" else 1.8, 7.0, true, true)
 
 	# Draw world settlement nodes with extracted RimWorld icons
 	var biome_short := {"TemperateForest": "온대림", "Desert": "사막", "AridShrubland": "건조지", "BorealForest": "아한대", "Tundra": "툰드라", "IceSheet": "빙상"}
@@ -818,12 +830,16 @@ func _draw_rworld_world_map() -> void:
 		var np: Vector2 = node_pos_by_id[nid]
 		var icon_k := str(n.get("icon", "settlement"))
 		var fac := str(n.get("faction", ""))
-		var tex_rel := "world/currentmaptile.png" if icon_k == "current" else ("world/worldobjects/tribalsettlement.png" if icon_k == "tribal" else "world/worldobjects/defaultsettlement.png")
+		var tex_rel := "world/worldobjects/expanding/sites/preciouslump.png" if icon_k == "precious_lump" else ("world/currentmaptile.png" if icon_k == "current" else ("world/worldobjects/tribalsettlement.png" if icon_k == "tribal" else "world/worldobjects/defaultsettlement.png"))
 		var tex := _load_rw_tex(tex_rel)
-		var tint := Color("#88f0ff") if fac == "Player" else (Color("#e85d52") if fac == "Pirate" else (Color("#82d8ff") if fac == "Mechanoid" else (Color("#90e4a8") if fac in ["OutlanderCivil", "TribeCivil"] else Color("#f0c674"))))
+		var tint := Color("#ffd966") if fac == "MineralSite" else (Color("#88f0ff") if fac == "Player" else (Color("#e85d52") if fac == "Pirate" else (Color("#82d8ff") if fac == "Mechanoid" else (Color("#90e4a8") if fac in ["OutlanderCivil", "TribeCivil"] else Color("#f0c674")))))
 		if fac == "Player":
 			var pulse := 1.0 + sin(_clock * 4.5) * 0.14
 			draw_arc(np, 23.0 * pulse, 0.0, TAU, 28, Color(0.55, 0.94, 1.0, 0.72), 2.2, true)
+		elif fac == "MineralSite":
+			var mpulse := 1.0 + sin(_clock * 5.2) * 0.15
+			draw_circle(np, 24.0 * mpulse, Color(1.0, 0.86, 0.32, 0.24), true, -1.0, true)
+			draw_arc(np, 23.0 * mpulse, 0.0, TAU, 28, Color(1.0, 0.88, 0.38, 0.88), 2.2, true)
 		draw_circle(np, 16.0, Color(0.06, 0.10, 0.12, 0.82), true, -1.0, true)
 		if tex != null:
 			draw_texture_rect(tex, Rect2(np - Vector2(14.0, 14.0), Vector2(28.0, 28.0)), false, tint)
@@ -1115,8 +1131,10 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 					col = Color("#6ef5b8")
 				elif bdn == "PsychicEmanator":
 					col = Color("#7cf2ff")
-				elif bdn == "DeepDrill" or bdn == "GroundPenetratingScanner":
+				elif bdn == "DeepDrill" or bdn == "GroundPenetratingScanner" or bdn == "LongRangeMineralScanner":
 					col = Color("#4be8ff")
+				elif bdn == "DrugLab":
+					col = Color("#7ef5d8")
 				elif bdn == "Turret_Autocannon" or bdn == "Turret_Sniper" or bdn == "Turret_RocketswarmLauncher":
 					col = Color("#ffd268")
 				elif bdn in ["HiTechResearchBench", "FabricationBench", "MultiAnalyzer"]:
@@ -1146,6 +1164,10 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 		if not bool(col_p.get("dead", false)):
 			var cp := mpos + Vector2(float(col_p.get("x", 0.0)) * cw, float(col_p.get("y", 0.0)) * ch)
 			draw_circle(cp, 2.6, Color("#6ef592"))
+	for al_p in _state.get("allies", []):
+		if not bool(al_p.get("dead", false)):
+			var alp := mpos + Vector2(float(al_p.get("x", 0.0)) * cw, float(al_p.get("y", 0.0)) * ch)
+			draw_circle(alp, 2.6, Color("#5ee8ff"))
 	for rd_p in _state.get("raiders", []):
 		if not bool(rd_p.get("dead", false)):
 			var rp := mpos + Vector2(float(rd_p.get("x", 0.0)) * cw, float(rd_p.get("y", 0.0)) * ch)
@@ -2026,6 +2048,37 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 		_draw_building_hp(pos, building)
 		return
 
+	# 2m. Phase 15: Long-Range Mineral Scanner (700W radar dish + golden scan waves) & Chemical Drug Lab
+	if def_name == "LongRangeMineralScanner" or def_name == "DrugLab":
+		if def_name == "LongRangeMineralScanner":
+			var lrs_tex := _sprite_for_def(def_name, stuff, rot)
+			var is_emp15 := (str(_state.get("gameCondition", "")) == "SolarFlare")
+			var active_lrs := bool(building.get("powered", false)) and not is_emp15
+			draw_circle(pos + Vector2(0.50, 0.58), 0.72, Color(0.05, 0.09, 0.10, 0.44), true, -1.0, true)
+			if active_lrs:
+				for si in range(3):
+					var sp := fposmod(_clock * 0.52 + float(si) / 3.0, 1.0)
+					var s_col := Color(1.0, 0.86, 0.36, (1.0 - sp) * 0.62) if si == 0 else Color(0.38, 0.94, 0.86, (1.0 - sp) * 0.52)
+					draw_arc(pos + Vector2(0.50, 0.44), 0.46 + sp * 2.1, -PI * 0.88, -PI * 0.12, 24, s_col, 0.05, true)
+			if lrs_tex != null:
+				draw_texture_rect(lrs_tex, Rect2(pos + Vector2(-0.34, -0.42), Vector2(1.68, 1.68)), false)
+			if is_emp15:
+				_draw_emp_sparks(pos + Vector2(0.50, 0.50))
+			draw_circle(pos + Vector2(1.02, 0.96), 0.09, Color("#ffd966") if active_lrs else Color("#e06855"), true, -1.0, true)
+			_draw_name_pill(pos + Vector2(0.50, -0.62), "📡 장거리 광물 스캐너 (700W)", Color(0.08, 0.22, 0.24, 0.90), Color("#ffe68a"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "DrugLab":
+			var dl_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(-0.32, 0.08), Vector2(1.64, 0.94)), Color(0.06, 0.09, 0.08, 0.38))
+			var bpulse := 0.86 + sin(_clock * 5.4 + pos.x) * 0.14
+			draw_circle(pos + Vector2(0.46, 0.34), 0.48 * bpulse, Color(0.38, 0.96, 0.82, 0.22), true, -1.0, true)
+			if dl_tex != null:
+				draw_texture_rect(dl_tex, Rect2(pos + Vector2(-0.38, -0.06), Vector2(1.76, 1.08)), false)
+			_draw_name_pill(pos + Vector2(0.50, -0.48), "🧪 화학 약물 연구실", Color(0.06, 0.24, 0.22, 0.90), Color("#92fbe0"))
+			_draw_building_hp(pos, building)
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -2201,6 +2254,8 @@ func _draw_rworld_mechanoid(actor: Dictionary, pos: Vector2) -> void:
 	draw_circle(pos + Vector2(0.02, 0.20), 0.36 * sz, Color(0.06, 0.09, 0.12, 0.46), true, -1.0, true)
 	if bool(actor.get("isBreacher", false)) and not dead:
 		draw_arc(pos + Vector2(0.0, 0.06), 0.52 * sz, 0.0, TAU, 24, Color(0.48, 0.95, 1.0, 0.72), 0.045, true)
+	elif sprite_name == "centipedeburner" and not dead:
+		draw_arc(pos + Vector2(0.0, 0.06), 0.52 * sz, 0.0, TAU, 24, Color(1.0, 0.50, 0.20, 0.78), 0.050, true)
 	var fade := 0.45 if dead else 1.0
 	var is_emp_stun := int(actor.get("empStunTicks", 0)) > 0 and not dead
 	_draw_tex_flipped(tex, Rect2(pos - Vector2(sz * 0.5, sz * 0.55), Vector2(sz, sz)), flip_x, Color(fade, fade, fade, 1.0))
@@ -2350,6 +2405,7 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	if actor.get("carriedBy") != null:
 		return
 	var hostile := (kind == "raider")
+	var is_ally := (kind == "ally")
 	var is_trader := (kind == "trader")
 	var is_guard := (kind == "caravan_guard")
 	var is_prisoner := (kind == "prisoner")
@@ -2393,11 +2449,17 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	var fade := 0.55 if (dead or downed) else 1.0
 	var ap_list: Array = actor.get("apparelDefs", [])
 	var has_power_helmet: bool = (str(app.get("helmet_type", "")) == "powerarmorhelmet") or ("Apparel_PowerArmorHelmet" in ap_list)
+	var has_recon_helmet: bool = (str(app.get("helmet_type", "")) == "reconhelmet")
 	var has_foil_helmet: bool = (str(app.get("helmet_type", "")) == "psychicfoilhelmet") or ("Apparel_PsychicFoilHelmet" in ap_list)
 	var has_smokepop: bool = ("Apparel_SmokepopBelt" in ap_list)
+	var has_firefoam_pack: bool = ("Apparel_FirefoamPopPack" in ap_list)
 	_draw_tex_flipped(body_tex, body_rect, flip_x, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
 	_draw_tex_flipped(app_tex, body_rect, flip_x, Color(app_col.r * fade, app_col.g * fade, app_col.b * fade, 1.0))
-	if has_smokepop:
+	if has_firefoam_pack:
+		var fp_pack_tex := _load_rw_tex("things/pawn/humanlike/apparel/firefoampack/firefoampack_%s.png" % dir_suf)
+		if fp_pack_tex != null:
+			_draw_tex_flipped(fp_pack_tex, Rect2(pos + Vector2(-0.52, -0.50), Vector2(1.04, 1.04)), flip_x, Color(0.98 * fade, 0.88 * fade, 0.94 * fade, 1.0))
+	elif has_smokepop:
 		var sp_tex := _load_rw_tex("things/pawn/humanlike/apparel/smokepoppack/smokepoppack_%s.png" % dir_suf)
 		if sp_tex != null:
 			_draw_tex_flipped(sp_tex, Rect2(pos + Vector2(-0.52, -0.50), Vector2(1.04, 1.04)), flip_x, Color(0.88 * fade, 0.92 * fade, 0.96 * fade, 1.0))
@@ -2407,6 +2469,10 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 		if foil_tex != null:
 			_draw_tex_flipped(foil_tex, Rect2(pos + Vector2(-0.48, -0.78), Vector2(0.96, 0.96)), flip_x, Color(0.86 * fade, 0.94 * fade, 1.0 * fade, 1.0))
 			draw_arc(pos + Vector2(0.0, -0.34), 0.36, 0.0, TAU, 20, Color(0.68, 0.92, 1.0, 0.58), 0.032, true)
+	elif has_recon_helmet:
+		var rhelm_tex := _load_rw_tex("things/pawn/humanlike/apparel/reconarmorhelmet/reconhelmet_%s.png" % dir_suf)
+		if rhelm_tex != null:
+			_draw_tex_flipped(rhelm_tex, Rect2(pos + Vector2(-0.48, -0.78), Vector2(0.96, 0.96)), flip_x, Color(0.88 * fade, 0.98 * fade, 0.94 * fade, 1.0))
 	elif has_power_helmet:
 		var helm_tex := _load_rw_tex("things/pawn/humanlike/apparel/powerarmorhelmet/powerarmorhelmet_%s.png" % dir_suf)
 		if helm_tex != null:
@@ -2416,7 +2482,7 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 
 	if dead:
 		_cross(pos + Vector2(0.0, -0.05), 0.16, Color("#e85d4a"))
-	elif bool(actor.get("drafted", false)) or hostile or str(actor.get("status", "")) == "사냥":
+	elif bool(actor.get("drafted", false)) or hostile or is_ally or str(actor.get("status", "")) == "사냥":
 		var wdef := str(actor.get("weaponDef", "Gun_BoltActionRifle"))
 		var wtex := _sprite_for_def(wdef)
 		if wtex != null:
@@ -2487,13 +2553,13 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 
 	var health := float(actor.get("health", 100.0))
 	var max_health := float(actor.get("maxHp", 100.0))
-	if not dead and not is_trader and (health < max_health - 1.0 or hostile or is_refugee):
-		_bar(pos + Vector2(-0.28, -0.62), 0.56, health / maxf(1.0, max_health), Color("#e56d57") if (hostile or is_refugee) else Color("#90cf89"))
+	if not dead and not is_trader and (health < max_health - 1.0 or hostile or is_refugee or is_ally):
+		_bar(pos + Vector2(-0.28, -0.62), 0.56, health / maxf(1.0, max_health), Color("#e56d57") if (hostile or is_refugee) else (Color("#6ef2d6") if is_ally else Color("#90cf89")))
 
-	var label_name := "상단 대표 상인" if is_trader else (str(actor.get("name", "상단 호위병")) if is_guard else (("구조 대기 · %s" % str(actor.get("name", ""))) if is_refugee else (("%s (저항 %.1f)" % [str(actor.get("name", "")), float(actor.get("resistance", 0.0))]) if is_prisoner else str(actor.get("name", "")))))
+	var label_name := ("★ %s" % str(actor.get("name", "동맹 강하병"))) if is_ally else ("상단 대표 상인" if is_trader else (str(actor.get("name", "상단 호위병")) if is_guard else (("구조 대기 · %s" % str(actor.get("name", ""))) if is_refugee else (("%s (저항 %.1f)" % [str(actor.get("name", "")), float(actor.get("resistance", 0.0))]) if is_prisoner else str(actor.get("name", ""))))))
 	if not label_name.is_empty():
-		var pill_bg := Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.08, 0.24, 0.30, 0.86) if is_guard else (Color(0.10, 0.24, 0.36, 0.90) if is_refugee else (Color(0.36, 0.21, 0.06, 0.86) if is_prisoner else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80)))))
-		var pill_fg := Color("#ffb4a4") if hostile else (Color("#9ee8ff") if (is_refugee or is_guard) else (Color("#ffd285") if is_prisoner else (Color("#9be6b2") if is_trader else Color("#f4ecd6"))))
+		var pill_bg := Color(0.06, 0.26, 0.24, 0.90) if is_ally else (Color(0.32, 0.10, 0.09, 0.82) if hostile else (Color(0.08, 0.24, 0.30, 0.86) if is_guard else (Color(0.10, 0.24, 0.36, 0.90) if is_refugee else (Color(0.36, 0.21, 0.06, 0.86) if is_prisoner else (Color(0.10, 0.26, 0.18, 0.84) if is_trader else Color(0.11, 0.14, 0.11, 0.80))))))
+		var pill_fg := Color("#8cf7d4") if is_ally else (Color("#ffb4a4") if hostile else (Color("#9ee8ff") if (is_refugee or is_guard) else (Color("#ffd285") if is_prisoner else (Color("#9be6b2") if is_trader else Color("#f4ecd6")))))
 		_draw_name_pill(pos + Vector2(0.0, 0.52), label_name, pill_bg, pill_fg)
 
 

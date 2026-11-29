@@ -567,8 +567,11 @@ func _run() -> void:
 	sim.raiders.clear()
 	sim.projectiles.clear()
 	for b_sw in sim.map.buildings.values():
-		if str(b_sw.get("defName", "")) == "Turret_RocketswarmLauncher":
+		var bsw_dn := str(b_sw.get("defName", ""))
+		if bsw_dn == "Turret_RocketswarmLauncher":
 			b_sw["loaded"] = false
+		elif bsw_dn in ["Turret_Autocannon", "Turret_Sniper", "Turret_MiniTurret"]:
+			b_sw["burst_cooldown"] = 120
 
 	sim.supply_tactical_shells()
 	sim.spawn_mech_cluster(Vector2i(26, 12))
@@ -684,6 +687,64 @@ func _run() -> void:
 			break
 	sim.set_space_condition("")
 	_check(bool(drone_res.get("ok", false)) and had_severe_drone and bool(foil_res.get("ok", false)) and shielded_drone and bool(aur_res.get("ok", false)) and has_aurora_thought, "고강도 정신 드론(-22) -> 은박 투구 90%% 차폐(-2) 및 밤하늘 극광(Aurora +14) 확인")
+
+	# 12p. Phase 15 checks: Long-Range Mineral Scanner (700W) & World PreciousLump Expedition, Chemical Drug Lab (Go-Juice/Wake-Up/Penoxycyline), Firefoam Pop Pack vs Inferno Centipede Burner, Allied Military Aid DropPod Squad (4 Commandos)
+	var gold_b15: int = sim.map.count_item_everywhere("Gold")
+	var plasteel_b15: int = sim.map.count_item_everywhere("Plasteel")
+	var lrs_res := sim.setup_long_range_mineral_scanner("Gold")
+	var has_lump_node := false
+	for wn15 in sim.world_nodes:
+		if str((wn15 as Dictionary).get("id", "")) == "precious_lump_gold" and str((wn15 as Dictionary).get("icon", "")) == "precious_lump":
+			has_lump_node = true
+			break
+	var exp_res := sim.dispatch_mineral_expedition("Gold")
+	sim.step_ticks(45)
+	var gold_a15: int = sim.map.count_item_everywhere("Gold")
+	var plasteel_a15: int = sim.map.count_item_everywhere("Plasteel")
+	_check(bool(lrs_res.get("ok", false)) and has_lump_node and bool(exp_res.get("ok", false)) and (gold_a15 - gold_b15) >= 160 and (plasteel_a15 - plasteel_b15) >= 75, "장거리 광물 스캐너(700W) 월드 노천 광맥 포착 및 원정 수송 포드 송환(황금 +%d, 플라스틸 +%d) 확인" % [gold_a15 - gold_b15, plasteel_a15 - plasteel_b15])
+
+	var dlab_res := sim.setup_drug_lab_and_synthesize()
+	var c0_id15: String = str(sim.colonists[0]["id"])
+	sim.colonists[0]["needs"]["rest"] = 0.25
+	var gj_res := sim.administer_combat_drug("GoJuice", c0_id15)
+	var wu_res := sim.administer_combat_drug("WakeUp", c0_id15)
+	var px_res := sim.administer_combat_drug("Penoxycyline", c0_id15)
+	var caps15: Dictionary = sim.health.evaluate_capacities(sim.colonists[0])
+	var flu_blocked: bool = not sim.trigger_disease(c0_id15, "Flu")
+	_check(bool(dlab_res.get("ok", false)) and bool(gj_res.get("ok", false)) and bool(wu_res.get("ok", false)) and bool(px_res.get("ok", false)) and float(caps15.get("Consciousness", 0.0)) >= 1.25 and float(caps15.get("Moving", 0.0)) >= 1.50 and is_equal_approx(float(sim.colonists[0]["needs"]["rest"]), 1.0) and flu_blocked, "약물 연구실 합성 및 고주스(의식 %.0f%%·이동 %.0f%%)·웨이크업(수면 100%%)·페녹시실린(독감 면역 차단) 확인" % [float(caps15.get("Consciousness", 0.0)) * 100.0, float(caps15.get("Moving", 0.0)) * 100.0])
+
+	var fpp_res := sim.equip_firefoam_pop_packs()
+	var inf_cent_res := sim.spawn_inferno_centipede_raid(Vector2i(24, 13))
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 20.5
+	sim.colonists[0]["y"] = 13.5
+	for rm_i in sim.raiders:
+		var rmd: Dictionary = rm_i
+		if str(rmd.get("mech_def", "")) == "Mech_CentipedeBurner":
+			rmd["x"] = 23.5
+			rmd["y"] = 13.5
+			rmd["combat_cooldown"] = 0
+			rmd["attack_target_id"] = c0_id15
+	sim.step_ticks(12)
+	var foam_count15 := 0
+	for fl_v in sim.map.filth_grid.values():
+		if str((fl_v as Dictionary).get("kind", "")) == "firefoam":
+			foam_count15 += 1
+	var popped15: bool = not bool(sim.colonists[0].get("firefoam_pack_ready", true))
+	_check(bool(fpp_res.get("ok", false)) and bool(inf_cent_res.get("ok", false)) and popped15 and foam_count15 >= 8, "인페르노 캐논 센티피드 소이탄 피격 시 소방 거품 배낭 자동 분사(방화 거품 %d칸) 확인" % foam_count15)
+
+	var aid_res := sim.request_allied_military_aid(Vector2i(22, 13))
+	sim.step_ticks(55)
+	var ally_cnt15: int = sim.allies.size()
+	var has_recon_ally := false
+	for al_i in sim.allies:
+		var ald: Dictionary = al_i
+		if str((ald.get("appearance", {}) as Dictionary).get("apparel_type", "")) == "reconarmor":
+			has_recon_ally = true
+			break
+	_check(bool(aid_res.get("ok", false)) and ally_cnt15 == 4 and has_recon_ally, "외지인 동맹 군사 지원 호출 -> 드랍포드 강하 특공대(%d명 · 강화복/정찰갑옷) 합동 교전 확인" % ally_cnt15)
+	sim.raiders.clear()
+	sim.allies.clear()
 
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
