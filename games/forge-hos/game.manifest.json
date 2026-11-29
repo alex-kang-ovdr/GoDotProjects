@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "forge-hos",
+  "slug": "forge-hos",
+  "deployMode": "mo",
+  "title": {
+    "ko": "히어로즈 오브 더 스톰 프로토타입 (HoS)",
+    "en": "HoS MOBA Prototype"
+  },
+  "summary": {
+    "ko": "팀 공유 XP·7단계 특성·6역할군·중앙 신단 오브젝트 기반 5v5 3D MOBA 프로토타입",
+    "en": "5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, and Nexus Shrine objectives."
+  },
+  "instructions": {
+    "ko": "우클릭 이동/공격/샘 사용, Q/W/E/R 스킬, Z 탈것, B 귀환, G 5방향 핑, 1/2/3 특성 선택, Space/L 카메라 제어.",
+    "en": "Right-click move/attack/fountain, Q/W/E/R abilities, Z mount, B hearthstone, G ping wheel, 1/2/3 talents, Space/L camera."
+  },
+  "rules": {
+    "ko": "적 요새와 성채를 돌파하고 중앙 신단 우두머리와 함께 적 핵(Core)을 파괴하면 승리합니다.",
+    "en": "Push through enemy Forts and Keeps, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core."
+  },
+  "entry": "index.html",
+  "version": "1.0.0",
+  "publishedOn": "2026-11-30",
+  "updatedOn": "2026-11-30",
+  "tags": [
+    "forge",
+    "moba",
+    "action",
+    "strategy",
+    "multiplayer"
+  ],
+  "controls": [
+    "keyboard",
+    "mouse"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "orientation": "landscape",
+    "resize": "responsive"
+  },
+  "capabilities": {
+    "webgl": true,
+    "wasm": true,
+    "workers": false,
+    "fullscreen": true,
+    "pointerLock": false,
+    "externalNetwork": []
+  },
+  "save": {
+    "enabled": false,
+    "schemaVersion": 1,
+    "maxSlots": 0
+  },
+  "media": {
+    "cover": "assets/cover.svg",
+    "screenshots": []
+  },
+  "integration": "native-sdk",
+  "referenceGame": "PlayForge Template (hos)",
+  "supportedLocales": [
+    "ko",
+    "en"
+  ]
+}

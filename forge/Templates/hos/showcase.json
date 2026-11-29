@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 3,
+  "title": "HoS MOBA 프로토타입 제작 시연",
+  "duration": 12,
+  "viewport": { "width": 1280, "height": 800 },
+  "roles": [
+    { "id": "data", "label": "DATA", "color": "#78b8ff", "editorRegion": "filesystem", "description": "실측 기반 팀 공유 XP·7티어 특성·6역할군 영웅 JSON" },
+    { "id": "sim", "label": "SIM", "color": "#f6c970", "editorRegion": "script", "description": "20Hz 헤드리스 전투·웨이브·신단·전장의 안개 AOI 시뮬레이션" },
+    { "id": "level", "label": "LEVEL", "color": "#69dbc0", "editorRegion": "viewport", "description": "2라인 대칭 전장·요새·성채·핵·치유의 샘·중앙 신단" },
+    { "id": "gui", "label": "GUI", "color": "#dd8ef1", "editorRegion": "inspector", "description": "5v5 팀 프레임·커맨드 카드·특성 선택·5방향 핑 휠·미니맵" }
+  ],
+  "cues": [
+    { "at": 0.0, "role": "data", "action": "point", "x": 140, "y": 460, "text": "match_rules.json과 6역할군 heroes.json 카탈로그를 준비합니다" },
+    { "at": 2.0, "role": "sim", "action": "point", "x": 260, "y": 240, "text": "20Hz 헤드리스 코어(hos_match_sim.gd)와 전투/방어력 규칙을 연결합니다" },
+    { "at": 4.5, "role": "level", "action": "point", "x": 680, "y": 360, "text": "2라인 전장, 관문·포탑·요새·성채·핵과 FOV 27.8° 카메라를 배치합니다" },
+    { "at": 7.5, "role": "gui", "action": "point", "x": 1060, "y": 140, "text": "상단 5v5 팀 프레임, 특성 팝업, 5방향 핑 휠과 실시간 미니맵을 구성합니다" },
+    { "at": 10.0, "role": "sim", "action": "finish", "text": "전장의 안개 AOI와 4.2 KB 즉시 재접속 스냅샷까지 검증 완료합니다" }
+  ]
+}

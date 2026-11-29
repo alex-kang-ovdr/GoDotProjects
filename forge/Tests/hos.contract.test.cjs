@@ -11,16 +11,26 @@ function readJson(rel) {
   return JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, rel), 'utf8'));
 }
 
-test('hos template metadata, project.godot, and pure-text structure satisfy PlayForge contract', () => {
+test('hos template metadata, project.godot, showcase.json, and games/forge-hos Web export satisfy PlayForge contract', () => {
   const meta = readJson('metadata.json');
   assert.equal(meta.id, 'hos');
   assert.equal(meta.dimension, '3d');
   assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, 'project.godot')));
   assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, 'scenes/main.tscn')));
   assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, 'tests/hos_sim_smoke.gd')));
+  assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, 'export_presets.cfg')));
+  const showcase = readJson('showcase.json');
+  assert.equal(showcase.schemaVersion, 3);
+  assert.ok(Array.isArray(showcase.cues) && showcase.cues.length >= 4);
   for (const rel of meta.assetPaths) {
     assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, rel)), `Missing assetPath: ${rel}`);
   }
+  const gameDir = path.resolve(__dirname, '../../games/forge-hos');
+  const gameManifest = JSON.parse(fs.readFileSync(path.join(gameDir, 'game.manifest.json'), 'utf8'));
+  assert.equal(gameManifest.id, 'forge-hos');
+  assert.ok(fs.existsSync(path.join(gameDir, 'Web/index.html')));
+  assert.ok(fs.existsSync(path.join(gameDir, 'Web/index.pck')));
+  assert.ok(fs.existsSync(path.join(gameDir, 'Web/index.wasm')));
 });
 
 test('hos match_rules.json preserves HotS 2.57.1.98785 extracted balance invariants', () => {
