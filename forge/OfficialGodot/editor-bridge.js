@@ -1019,10 +1019,43 @@
   });
   // The Godot plugin reports text from focused name/property fields only.
   // Canvas key events cannot distinguish those fields from the script editor.
+  async function fetchJsonWithRetry(url, { retries = 2, retryDelayMs = 300 } = {}) {
+    let lastError = null;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+        const text = await response.text();
+        let data = null;
+        let parseError = null;
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch (err) {
+          parseError = err;
+        }
+        const retryableStatus = response.status === 502 || response.status === 503 || response.status === 504;
+        if ((parseError || retryableStatus) && attempt < retries) {
+          await new Promise(resolve => setTimeout(resolve, retryDelayMs * (attempt + 1)));
+          continue;
+        }
+        if (parseError) {
+          const err = new Error(`서버 응답 JSON이 손상되었거나 전송 중 끊겼습니다 (${parseError.message}).`);
+          err.cause = parseError;
+          throw err;
+        }
+        return { response, data };
+      } catch (err) {
+        lastError = err;
+        if (attempt < retries) {
+          await new Promise(resolve => setTimeout(resolve, retryDelayMs * (attempt + 1)));
+          continue;
+        }
+      }
+    }
+    throw lastError || new Error('네트워크 요청에 실패했습니다.');
+  }
   async function fetchProject() {
     if (!/^[a-zA-Z0-9_-]{1,100}$/.test(projectId)) throw new Error('A valid project ID is required.');
-    const response = await fetch(forgePath(`/api/platform/projects/${encodeURIComponent(projectId)}`), { credentials: 'same-origin', cache: 'no-store' });
-    const data = await response.json().catch(() => null);
+    const { response, data } = await fetchJsonWithRetry(forgePath(`/api/platform/projects/${encodeURIComponent(projectId)}`));
     if (!response.ok || !data || data.ok !== true || !Number.isSafeInteger(data.revision)) {
       throw new Error(data?.error || `Project request failed (${response.status}).`);
     }
@@ -1038,8 +1071,7 @@
     return files;
   }
   async function fetchEditorAddon(route, names, optionalNames = []) {
-    const response = await fetch(forgePath(`/api/platform-addon/${route}`), { credentials: 'same-origin', cache: 'no-store' });
-    const data = await response.json();
+    const { response, data } = await fetchJsonWithRetry(forgePath(`/api/platform-addon/${route}`));
     if (!response.ok || data?.ok !== true || !data.files ||
         Object.keys(data.files).some(name => !names.includes(name) && !optionalNames.includes(name)) ||
         optionalNames.some(name => Object.hasOwn(data.files, name) && (typeof data.files[name] !== 'string' || data.files[name].length > 300000)) ||

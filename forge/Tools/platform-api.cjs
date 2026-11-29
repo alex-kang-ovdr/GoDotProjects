@@ -26,8 +26,13 @@ function projectResponse(project) {
 }
 function reply(res, status, body) {
   if (res.writableEnded) return;
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-  res.end(JSON.stringify(body));
+  const payload = Buffer.from(JSON.stringify(body), 'utf8');
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': payload.length,
+    'Cache-Control': 'no-store',
+  });
+  res.end(payload);
 }
 async function readBody(req, provided, maxBytes = MAX_BODY_BYTES) {
   if (!req.headers['content-type']?.toLowerCase().startsWith('application/json')) throw Object.assign(new Error('JSON required'), { status: 415 });

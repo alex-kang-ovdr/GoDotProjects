@@ -272,6 +272,16 @@ export function attachEdgeCompressionAndEtag(req, res, pathname) {
     chunks.length = 0;
   };
 
+  const abortIntercept = () => {
+    chunks.length = 0;
+    totalLen = 0;
+    passthrough = true;
+    intercepted = false;
+    restoreMethods();
+  };
+  res.__playhubAbortEdgeCompression = abortIntercept;
+  res.__playhubEdgeCompressionActive = () => intercepted;
+
   const decideIntercept = (statusCode, hdrObj) => {
     const merged = mergeHeaders(hdrObj);
     const ct = String(merged['content-type'] || '');
@@ -386,6 +396,21 @@ export function proxyRequest(req, res, targetBase, stripPrefix = '', extraTlsOpt
   const { isHttps, options } = buildUpstreamRequestOptions(targetBase, req, stripPrefix);
   const transport = isHttps ? https : http;
   const reqOpts = isHttps && extraTlsOptions ? { ...options, ...extraTlsOptions } : options;
+  let settled = false;
+
+  const failProxy = (code = 'UPSTREAM_UNAVAILABLE') => {
+    if (settled) return;
+    settled = true;
+    if (typeof res.__playhubAbortEdgeCompression === 'function') {
+      res.__playhubAbortEdgeCompression();
+    }
+    if (!res.headersSent) {
+      res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ok: false, error: code }));
+    } else if (!res.writableEnded) {
+      res.destroy();
+    }
+  };
 
   const upstream = transport.request(reqOpts, upRes => {
     const outHeaders = { ...upRes.headers };
@@ -395,19 +420,54 @@ export function proxyRequest(req, res, targetBase, stripPrefix = '', extraTlsOpt
     if (typeof outHeaders.location === 'string') {
       outHeaders.location = rewriteProxyLocation(outHeaders.location, stripPrefix);
     }
+    const declaredLength = Number(upRes.headers['content-length']);
+    const checkLength = Number.isFinite(declaredLength) && declaredLength >= 0;
+    let receivedBytes = 0;
+    let upstreamFailed = false;
+
+    const abortStream = (code = 'UPSTREAM_TRUNCATED') => {
+      if (upstreamFailed) return;
+      upstreamFailed = true;
+      upRes.unpipe(res);
+      failProxy(code);
+    };
+
+    upRes.on('data', chunk => {
+      receivedBytes += chunk.length;
+    });
+    upRes.on('aborted', () => abortStream('UPSTREAM_ABORTED'));
+    upRes.on('error', () => abortStream('UPSTREAM_STREAM_ERROR'));
+    upRes.on('close', () => {
+      if (!upRes.complete) {
+        abortStream('UPSTREAM_INCOMPLETE');
+      }
+    });
+    upRes.on('end', () => {
+      if (upstreamFailed || settled) return;
+      if (!upRes.complete || (checkLength && receivedBytes !== declaredLength)) {
+        abortStream('UPSTREAM_TRUNCATED');
+        return;
+      }
+      settled = true;
+      if (!res.writableEnded) res.end();
+    });
+
     res.writeHead(upRes.statusCode || 502, outHeaders);
-    upRes.pipe(res);
+    if (req.method === 'HEAD') {
+      upRes.resume();
+      settled = true;
+      res.end();
+      return;
+    }
+    upRes.pipe(res, { end: false });
   });
 
-  upstream.on('error', () => {
-    if (!res.headersSent) {
-      res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ error: 'UPSTREAM_UNAVAILABLE' }));
-    } else {
-      res.end();
-    }
+  upstream.on('error', () => failProxy('UPSTREAM_UNAVAILABLE'));
+  res.on('close', () => {
+    if (!res.writableEnded) upstream.destroy();
   });
-  req.pipe(upstream);
+  if (['GET', 'HEAD'].includes(req.method || 'GET')) upstream.end();
+  else req.pipe(upstream);
 }
 
 const STATIC_COMPRESS_CACHE = new Map();

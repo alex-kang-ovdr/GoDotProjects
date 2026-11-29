@@ -411,14 +411,16 @@ function createInternalApi(options = {}) {
 
   function sendJson(res, status, body, extraHeaders = {}) {
     if (res.writableEnded) return;
+    const payload = Buffer.from(JSON.stringify(body), 'utf8');
     res.writeHead(status, {
       'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': payload.length,
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       ...extraHeaders
     });
-    res.end(JSON.stringify(body));
+    res.end(payload);
   }
 
   function adminSnapshot() {

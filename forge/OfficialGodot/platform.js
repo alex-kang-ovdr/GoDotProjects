@@ -137,14 +137,43 @@ async function api(url, body, method = "POST") {
   const init = effectiveMethod !== "GET"
     ? { method: effectiveMethod, credentials: "same-origin", cache: "no-store", headers, ...(hasBody ? { body: JSON.stringify(body) } : {}) }
     : { credentials: "same-origin", cache: "no-store" };
-  const r = await fetch(forgePath(url), init);
-  const d = await r.json();
-  if (!r.ok) {
-    const error = Error(d.error || "\uC694\uCCAD \uC2E4\uD328");
-    error.status = r.status;
-    throw error;
+  const maxAttempts = effectiveMethod === "GET" ? 3 : 1;
+  let lastError = null;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const r = await fetch(forgePath(url), init);
+      const text = await r.text();
+      let d = null;
+      let parseErr = null;
+      try {
+        d = text ? JSON.parse(text) : {};
+      } catch (err) {
+        parseErr = err;
+      }
+      const retryable = parseErr || r.status === 502 || r.status === 503 || r.status === 504;
+      if (retryable && attempt + 1 < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+        continue;
+      }
+      if (parseErr) {
+        throw Error(`서버 응답 JSON이 손상되었거나 전송 중 끊겼습니다 (${parseErr.message}).`);
+      }
+      if (!r.ok) {
+        const error = Error(d?.error || "\uC694\uCCAD \uC2E4\uD328");
+        error.status = r.status;
+        throw error;
+      }
+      return d;
+    } catch (err) {
+      lastError = err;
+      if (attempt + 1 < maxAttempts && !err.status) {
+        await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+        continue;
+      }
+      throw err;
+    }
   }
-  return d;
+  throw lastError || Error("\uC694\uCCAD \uC2E4\uD328");
 }
 function button(text, action) {
   const b = document.createElement("button");
