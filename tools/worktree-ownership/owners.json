@@ -598,6 +598,16 @@
         "hub/tests/contract.change-request-*.test.mjs",
         "hub/tests/smoke.change-request-build.test.mjs"
       ]
+    },
+    "Forge-Games-FF6": {
+      "role": "Final Fantasy VI (Pixel Remaster) 게임 분석·역설계 및 RPG 프로토타입/템플릿 연구",
+      "owns": [
+        "references/ff6/**",
+        "docs/game-research/ff6/**",
+        "forge/Templates/ff6/**",
+        "forge/Tests/ff6*.test.cjs",
+        "games/forge-ff6/**"
+      ]
     }
   }
 }
