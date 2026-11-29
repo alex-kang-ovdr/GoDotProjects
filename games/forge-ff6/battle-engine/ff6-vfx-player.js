@@ -1,10 +1,26 @@
-// FF6 Pixel Remaster - Authentic Unity ef_ff6_* VFX & Pixel DamageNumber Renderer
-// Drives real extracted ParticleSystem emitters, TextureSheetAnimation UV tiles,
-// Material additive/tint shaders, Esper SpriteRenderers, and Battle_Common_DamageNumber_0..9.png!
+// FF6 Pixel Remaster — Authentic 1:1 Unity Coordinate System & VFX Renderer
+// Verified from APK scene_title_scenes_all + sprites_metadata.json + 781 ef_* TypeTrees:
+//   - All battle assets use PPU = 1.0 (1 Unity World Unit = 1 Original Pixel)
+//   - CameraBattle:           orthographicSize = 108.0 (384 x 216 u @ 16:9) -> BATTLE_SCALE = 360 / 216 = 5/3
+//   - CameraEffect1..4 & BG:  orthographicSize = 128.0 (512 x 256 u stage)  -> VFX_SCALE    = 360 / 256 = 1.40625
+//   - Supports full Shuriken scalingMode (Hierarchy/Local/Shape), simSpace (Local/World),
+//     size3D (sizeX/sizeY), separateAxes SizeModule, ParticleSystemRenderer pivot/flip/StretchedBillboard,
+//     per-emitter EffectPositionInfo (World/Aura/Splash/Hit + CenterBottom/Center/CenterTop + CameraType 0..4),
+//     AnimationClip m_StreamedClip (pos/scale/rot/active/alpha/PPtr sprite flipbooks),
+//     and crisp 8x10 px Battle_Common_DamageNumber_0..9.png digits.
 window.FF6VfxPlayer = (() => {
   'use strict';
 
   const TEX_BASE = '/media/textures/';
+
+  // Exact FF6 Pixel Remaster Unity-to-Canvas coordinate constants (640x360 16:9 canvas, 640x272 stage)
+  const STAGE_W = 640;
+  const STAGE_H = 272;
+  const CANVAS_H = 360;
+  const BATTLE_SCALE = CANVAS_H / 216; // 1.66667 px per Unity unit (CameraBattle orthoSize = 108)
+  const VFX_SCALE = CANVAS_H / 256;    // 1.40625 px per Unity unit (CameraEffect1..4 orthoSize = 128)
+  const WORLD_ORIGIN = Object.freeze({ x: STAGE_W / 2, y: STAGE_H / 2 }); // (320, 136)
+
   const vfxJsonCache = new Map();
   const imgCache = new Map();
   const tintedCache = new Map();
@@ -20,7 +36,7 @@ window.FF6VfxPlayer = (() => {
     return im;
   }
 
-  // Preload FF6 authentic UI & Damage Number sprites
+  // Preload FF6 authentic UI & Damage Number sprites (PPU = 1.0: digits 8x10, miss 18x10)
   const DIGIT_IMGS = Array.from({ length: 10 }, (_, d) =>
     loadImage(`Battle/ViewDamage/Battle_Common_DamageNumber_${d}.png`)
   );
@@ -32,6 +48,52 @@ window.FF6VfxPlayer = (() => {
     venom: loadImage('ConditionEffect/Sprites/Common_Conditon_Effect_Venom.png'),
   };
 
+  /**
+   * Draw BG_FF6_* (512x256, PPU=1.0) uniformly without aspect distortion, clipped to 640x272 stage.
+   */
+  function drawBattleBackground(ctx, bgImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, STAGE_W, STAGE_H);
+    ctx.clip();
+    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+      const natW = bgImg.naturalWidth;
+      const natH = bgImg.naturalHeight;
+      // Uniform aspect-preserving scale covering the entire 640x272 stage (for 512x256 -> 1.25x = 640x320)
+      const scale = Math.max(STAGE_W / natW, STAGE_H / natH);
+      const dw = Math.round(natW * scale);
+      const dh = Math.round(natH * scale);
+      const dx = Math.round((STAGE_W - dw) / 2);
+      // Show top horizon + battle floor; bottom portion naturally sits behind the FF6 bottom HUD window
+      const dy = Math.round(Math.min(0, (STAGE_H - dh) * 0.25));
+      ctx.drawImage(bgImg, dx, dy, dw, dh);
+    } else {
+      ctx.fillStyle = '#122044';
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Compute authentic 1:1 CameraBattle pixel dimensions for a Hero or Monster sprite (PPU = 1.0).
+   * Uses exact BATTLE_SCALE (5/3 = 1.667x), only gently clamping mega-tall final bosses so they fit above HUD.
+   */
+  function getUnitSpriteSize(img, opts) {
+    const o = opts || {};
+    const nw = (img && img.naturalWidth) || o.fallbackW || 32;
+    const nh = (img && img.naturalHeight) || o.fallbackH || 32;
+    const maxW = o.maxW || 248;
+    const maxH = o.maxH || 204;
+    let scale = BATTLE_SCALE;
+    if (nw * scale > maxW) scale = Math.min(scale, maxW / nw);
+    if (nh * scale > maxH) scale = Math.min(scale, maxH / nh);
+    return {
+      w: Math.round(nw * scale),
+      h: Math.round(nh * scale),
+      scale,
+    };
+  }
+
   async function loadVfxPrefab(vfxName) {
     if (!vfxName) return null;
     const key = vfxName.toLowerCase();
@@ -40,7 +102,6 @@ window.FF6VfxPlayer = (() => {
       const resp = await fetch(`/api/vfx/${encodeURIComponent(key)}.json`);
       if (!resp.ok) { vfxJsonCache.set(key, null); return null; }
       const data = await resp.json();
-      // Kick off texture preloads immediately
       (data.emitters || []).forEach((em) => {
         if (em.mat && em.mat.tex) loadImage(em.mat.tex);
       });
@@ -59,14 +120,13 @@ window.FF6VfxPlayer = (() => {
   function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive) {
     const im = loadImage(relPath);
     if (!im || !im.complete || !im.naturalWidth) return null;
-    // Quantize RGB to 4-bit buckets to keep cache compact & blazingly fast
-    const qr = Math.min(255, Math.max(0, Math.round(r * 255 / 24) * 24));
-    const qg = Math.min(255, Math.max(0, Math.round(g * 255 / 24) * 24));
-    const qb = Math.min(255, Math.max(0, Math.round(b * 255 / 24) * 24));
+    const qr = Math.min(255, Math.max(0, Math.round((r * 255) / 24) * 24));
+    const qg = Math.min(255, Math.max(0, Math.round((g * 255) / 24) * 24));
+    const qb = Math.min(255, Math.max(0, Math.round((b * 255) / 24) * 24));
     const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}`;
     if (tintedCache.has(key)) return tintedCache.get(key);
 
-    if (tintedCache.size > 320) {
+    if (tintedCache.size > 360) {
       const firstKey = tintedCache.keys().next().value;
       tintedCache.delete(firstKey);
     }
@@ -85,13 +145,12 @@ window.FF6VfxPlayer = (() => {
       const rf = qr / 255, gf = qg / 255, bf = qb / 255;
       for (let i = 0; i < px.length; i += 4) {
         const sr = px[i], sg = px[i + 1], sb = px[i + 2], sa = px[i + 3];
-        const lum = (sr * 0.299 + sg * 0.587 + sb * 0.114);
         if (baseToAlpha || additive) {
-          // Luminance drives opacity smoothly so black backgrounds vanish cleanly
+          const lum = sr * 0.299 + sg * 0.587 + sb * 0.114;
           const na = Math.min(sa, Math.round(lum * 1.15));
-          px[i] = Math.min(255, Math.round(sr * rf * 1.15));
-          px[i + 1] = Math.min(255, Math.round(sg * gf * 1.15));
-          px[i + 2] = Math.min(255, Math.round(sb * bf * 1.15));
+          px[i] = Math.min(255, Math.round(sr * rf * 1.12));
+          px[i + 1] = Math.min(255, Math.round(sg * gf * 1.12));
+          px[i + 2] = Math.min(255, Math.round(sb * bf * 1.12));
           px[i + 3] = na;
         } else {
           px[i] = Math.round(sr * rf);
@@ -117,11 +176,36 @@ window.FF6VfxPlayer = (() => {
       const a = curve[i], b = curve[i + 1];
       if (u >= a[0] && u <= b[0]) {
         const span = Math.max(0.0001, b[0] - a[0]);
-        const k = (u - a[0]) / span;
-        return a[1] + (b[1] - a[1]) * k;
+        return a[1] + (b[1] - a[1]) * ((u - a[0]) / span);
       }
     }
     return fallback;
+  }
+
+  function sampleVec2Track(track, t, fallback) {
+    if (!track || !track.length) return fallback;
+    if (t <= track[0][0]) return [track[0][1], track[0][2]];
+    const last = track[track.length - 1];
+    if (t >= last[0]) return [last[1], last[2]];
+    for (let i = 0; i < track.length - 1; i++) {
+      const a = track[i], b = track[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        const span = Math.max(0.0001, b[0] - a[0]);
+        const k = (t - a[0]) / span;
+        return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+      }
+    }
+    return fallback;
+  }
+
+  function sampleStepTrack(track, t, fallback) {
+    if (!track || !track.length) return fallback;
+    let val = track[0][1];
+    for (let i = 0; i < track.length; i++) {
+      if (t >= track[i][0]) val = track[i][1];
+      else break;
+    }
+    return val;
   }
 
   function sampleGradient(grad, u, baseRgba) {
@@ -165,123 +249,243 @@ window.FF6VfxPlayer = (() => {
   function randRange(lo, hi) { return lo === hi ? lo : lo + Math.random() * (hi - lo); }
 
   /**
-   * Active VFX Playback Instance driven directly by a parsed Unity ef_ff6_* prefab.
+   * Apply FF6 EffectPositionInfo.PositionType offset to a target anchor box {x, y, w, h}.
+   * Enum verified from IL2CPP:
+   *   1=RightTop, 2=RightCenter, 3=RightBottom,
+   *   4=CenterTop, 5=Center, 6=CenterBottom (target feet!),
+   *   7=LeftTop, 8=LeftCenter, 9=LeftBottom, 10=Face, 11=Mouth
+   */
+  function applyPositionType(a, posType) {
+    const w = a.w || 56;
+    const h = a.h || 56;
+    let x = a.x;
+    let y = a.y;
+    switch (posType) {
+      case 1: x += w * 0.42; y -= h * 0.45; break;
+      case 2: x += w * 0.42; break;
+      case 3: x += w * 0.42; y += h * 0.45; break;
+      case 4: y -= h * 0.45; break;
+      case 6: y += h * 0.45; break; // CenterBottom -> feet!
+      case 7: x -= w * 0.42; y -= h * 0.45; break;
+      case 8: x -= w * 0.42; break;
+      case 9: x -= w * 0.42; y += h * 0.45; break;
+      case 10: case 11: y -= h * 0.2; break;
+      default: break; // 5 = Center
+    }
+    return { x, y };
+  }
+
+  /**
+   * Resolve EffectPositionInfo.UsageType (1=World, 2=Aura, 3=Splash, 4=Hit) into anchor list.
+   */
+  function resolveAnchorsForItem(usage, posType, targets, casterAnchor) {
+    if (usage === 1) {
+      // World-space stage effect (Ultima, Ifrit, Bahamut, Meteor, etc.)
+      return [{ x: WORLD_ORIGIN.x, y: WORLD_ORIGIN.y }];
+    }
+    if (usage === 2) {
+      const c = casterAnchor || targets[0] || { x: WORLD_ORIGIN.x, y: WORLD_ORIGIN.y, w: 53, h: 53 };
+      return [applyPositionType(c, posType)];
+    }
+    if (usage === 3) {
+      if (!targets.length) return [{ x: WORLD_ORIGIN.x, y: WORLD_ORIGIN.y }];
+      let sx = 0, sy = 0, sw = 0, sh = 0;
+      targets.forEach((a) => { sx += a.x; sy += a.y; sw += (a.w || 56); sh += (a.h || 56); });
+      const n = targets.length;
+      return [applyPositionType({ x: sx / n, y: sy / n, w: sw / n, h: sh / n }, posType)];
+    }
+    // 4 = Hit (per target)
+    const list = targets.length ? targets.slice(0, 6) : [{ x: WORLD_ORIGIN.x, y: WORLD_ORIGIN.y, w: 56, h: 56 }];
+    return list.map((a) => applyPositionType(a, posType));
+  }
+
+  /**
+   * Evaluate live Unity Transform + active + alpha state of an emitter or sprite at time t.
+   */
+  function evalNodeState(node, t) {
+    const an = node.anim;
+    let pos = node.pos || [0, 0, 0];
+    let scale = node.scale || [1, 1];
+    let rot = node.rot || 0;
+    let active = node.active !== false;
+    let alpha = 1.0;
+
+    if (an) {
+      const ct = Math.min(t, an.dur || t);
+      if (an.pos) pos = sampleVec2Track(an.pos, ct, [pos[0], pos[1]]);
+      if (an.scale) scale = sampleVec2Track(an.scale, ct, scale);
+      if (an.rot) rot = sampleCurve(an.rot, ct, rot);
+      if (an.active) active = sampleStepTrack(an.active, ct, active ? 1 : 0) >= 0.5;
+      if (an.alpha) alpha = sampleCurve(an.alpha, ct, 1.0);
+    }
+    return { x: pos[0], y: pos[1], sx: scale[0], sy: scale[1], rot, active, alpha };
+  }
+
+  /**
+   * Compute Unity ParticleSystem size scaling factor based on scalingMode:
+   *   0 = Hierarchy (worldScale), 1 = Local (localScale), 2 = Shape (1.0 for particle size!)
+   */
+  function getParticleSizeScale(em, curState) {
+    const sm = em.scalingMode != null ? em.scalingMode : 0;
+    if (sm === 1) {
+      const ls = em.lscale || [1, 1];
+      return [Math.abs(ls[0]), Math.abs(ls[1])];
+    }
+    if (sm === 2) {
+      return [1, 1];
+    }
+    return [Math.abs(curState.sx), Math.abs(curState.sy)];
+  }
+
+  /**
+   * Active VFX Playback Instance driven directly by a parsed Unity ef_ff6_* v2 prefab.
+   * Uses 1:1 Unity units (VFX_SCALE = 360 / 256 = 1.40625 canvas px per Unity pixel-unit).
    */
   class VfxInstance {
     constructor(prefab, anchors, opts) {
       this.prefab = prefab;
-      this.anchors = anchors; // [{x, y}]
+      this.anchors = (anchors || []).map((a) => ({
+        x: a.x, y: a.y, w: a.w || 56, h: a.h || 56,
+      }));
       this.opts = opts || {};
+      this.casterAnchor = this.opts.casterAnchor || null;
       this.age = 0;
       this.particles = [];
-      this.duration = prefab ? Math.min(3.8, Math.max(0.65, prefab.duration || 1.2)) : 0.9;
+      // Allow up to 6.5s for full Esper animations (Ifrit Hellfire = 5.7s, Bahamut = 4.5s, Ultima = 3.67s)
+      const rawDur = prefab ? (prefab.duration || 1.2) : 0.9;
+      this.duration = Math.min(6.6, Math.max(0.65, rawDur));
       this.tintFallback = this.opts.fallbackColor || '#7dd3fc';
-      this.isScreenWide = prefab && (
-        prefab.positionType === 6 ||
+      this.isWorldEffect = !!(prefab && (
         prefab.usageType === 1 ||
         (prefab.name && (prefab.name.includes('_esp') || prefab.name.includes('ultima') || prefab.name.includes('meteor')))
-      );
+      ));
       this.emitterStates = [];
+      this.spriteStates = [];
 
-      if (prefab && prefab.emitters && prefab.emitters.length) {
-        // Limit emitter fan-out per target so even 44-emitter Bahamut runs smoothly at 60 FPS!
-        const activeAnchors = this.isScreenWide
-          ? [this._computeCenter(anchors)]
-          : anchors.slice(0, 6);
-        const usableEmitters = prefab.emitters.filter((em) => em.active !== false).slice(0, 32);
-
-        for (const anchor of activeAnchors) {
-          for (const em of usableEmitters) {
+      if (prefab && ((prefab.emitters && prefab.emitters.length) || (prefab.sprites && prefab.sprites.length))) {
+        const emitters = (prefab.emitters || []).slice(0, 42);
+        for (const em of emitters) {
+          const usage = em.usage != null ? em.usage : (prefab.usageType || 4);
+          const posType = em.posType != null ? em.posType : (prefab.positionType || 5);
+          const itemAnchors = resolveAnchorsForItem(usage, posType, this.anchors, this.casterAnchor);
+          for (const anc of itemAnchors) {
+            const initSt = evalNodeState(em, 0);
             this.emitterStates.push({
               em,
-              anchor,
+              anchor: anc,
+              curState: initSt,
+              wasActive: initSt.active,
+              playClock: 0,
               rateAcc: 0,
               burstFired: (em.bursts || []).map(() => 0),
             });
           }
         }
-      } else {
-        // Procedural fallback burst if prefab missing
-        this._spawnFallbackParticles(anchors);
-      }
-    }
 
-    _computeCenter(anchors) {
-      if (!anchors.length) return { x: 240, y: 150 };
-      let sx = 0, sy = 0;
-      anchors.forEach((a) => { sx += a.x; sy += a.y; });
-      return { x: sx / anchors.length, y: sy / anchors.length };
+        for (const sp of (prefab.sprites || [])) {
+          const usage = sp.usage != null ? sp.usage : (prefab.usageType || 1);
+          const posType = sp.posType != null ? sp.posType : (prefab.positionType || 5);
+          const itemAnchors = resolveAnchorsForItem(usage, posType, this.anchors, this.casterAnchor);
+          for (const anc of itemAnchors) {
+            this.spriteStates.push({ sp, anchor: anc });
+          }
+        }
+      } else {
+        this._spawnFallbackParticles(this.anchors);
+      }
     }
 
     _spawnFallbackParticles(anchors) {
       const col = this.tintFallback;
-      anchors.forEach((a) => {
-        for (let i = 0; i < 24; i++) {
-          const ang = (Math.PI * 2 * i) / 24 + Math.random() * 0.3;
-          const spd = 45 + Math.random() * 110;
+      (anchors.length ? anchors : [{ x: WORLD_ORIGIN.x, y: WORLD_ORIGIN.y }]).forEach((a) => {
+        for (let i = 0; i < 20; i++) {
+          const ang = (Math.PI * 2 * i) / 20 + Math.random() * 0.3;
+          const spd = 30 + Math.random() * 75;
           this.particles.push({
-            x: a.x + (Math.random() - 0.5) * 20,
-            y: a.y + (Math.random() - 0.5) * 20,
-            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 30,
-            grav: 0, age: 0, life: 0.45 + Math.random() * 0.35,
-            size: 6 + Math.random() * 10, rot: 0, vrot: 0,
+            simSpace: 1, st: null,
+            x: a.x + (Math.random() - 0.5) * 14,
+            y: a.y + (Math.random() - 0.5) * 14,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20,
+            grav: 0, age: 0, life: 0.4 + Math.random() * 0.3,
+            w: 6 + Math.random() * 8, h: 6 + Math.random() * 8,
+            rot: 0, vrot: 0, pivot: [0, 0], flip: [0, 0],
+            renderMode: 0, lenScale: 2, velScale: 0,
             color: i % 3 === 0 ? [1, 1, 1, 1] : null,
             hex: i % 3 === 0 ? '#ffffff' : col,
-            tex: '', additive: true, baseToAlpha: false, uv: null, grad: null, sizeCurve: null,
+            tex: '', additive: true, baseToAlpha: false,
+            uv: null, grad: null, sizeCurve: null, sizeCurveY: null,
+            camType: 0, order: 0,
           });
         }
       });
     }
 
-    _spawnFromEmitter(em, anchor) {
-      if (this.particles.length >= 260) return;
-      const pxPerUnit = this.isScreenWide ? 14 : 20;
-      const ox = (em.pos ? em.pos[0] : 0) * pxPerUnit;
-      const oy = -(em.pos ? em.pos[1] : 0) * pxPerUnit; // Unity Y-up -> Canvas Y-down
-      const sx = em.shape ? (em.shape.sc ? em.shape.sc[0] : 1) : 1;
-      const sy = em.shape ? (em.shape.sc ? em.shape.sc[1] : 1) : 1;
-      const rad = Math.min(75, (em.shape ? em.shape.rad : 0.5) * pxPerUnit);
+    _spawnFromEmitter(st) {
+      if (this.particles.length >= 340) return;
+      const em = st.em;
+      const cur = st.curState;
+      const simSpace = em.simSpace != null ? em.simSpace : 0; // 0=Local, 1=World
+      const shp = em.shape || {};
+      const stype = shp.type != null ? shp.type : -1;
+      const shPos = shp.pos || [0, 0];
+      const shSc = shp.sc || [1, 1];
+      const rad = shp.rad != null ? shp.rad : 0.5;
 
-      let dx = 0, dy = 0, dirX = 0, dirY = -1;
-      const stype = em.shape ? em.shape.type : -1;
-      if (stype === 0 || stype === 10 || stype === 2) {
-        // Sphere / Circle / Hemisphere
+      const ea = em.emitAxis || [0, 1];
+      const baseAng = Math.atan2(ea[1], ea[0]); // Default +Y -> +pi/2
+
+      // Local-space offset & direction (Unity Y-up!)
+      let lx = shPos[0] || 0;
+      let ly = shPos[1] || 0;
+      let dirX = ea[0], dirY = ea[1];
+
+      if (stype === 0 || stype === 2 || stype === 10) {
+        // Sphere / Hemisphere / Circle
         const ang = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * rad;
-        dx = Math.cos(ang) * r * Math.min(3, sx);
-        dy = Math.sin(ang) * r * Math.min(3, sy);
+        lx += Math.cos(ang) * r * (shSc[0] || 1);
+        ly += Math.sin(ang) * r * (shSc[1] || 1);
         dirX = Math.cos(ang);
         dirY = Math.sin(ang);
       } else if (stype === 5 || stype === 15) {
-        // Box
-        dx = (Math.random() - 0.5) * Math.min(180, sx * pxPerUnit);
-        dy = (Math.random() - 0.5) * Math.min(120, sy * pxPerUnit);
-        dirX = (Math.random() - 0.5) * 0.6;
-        dirY = -1;
+        // Box / BoxShell
+        lx += (Math.random() - 0.5) * (shSc[0] || 1);
+        ly += (Math.random() - 0.5) * (shSc[1] || 1);
+        dirX = ea[0] + (Math.random() - 0.5) * 0.3;
+        dirY = ea[1];
       } else if (stype === 4 || stype === 8) {
-        // Cone
-        const coneRad = ((em.shape.ang || 25) * Math.PI) / 180;
-        const ang = (Math.random() - 0.5) * 2 * coneRad;
-        dx = (Math.random() - 0.5) * rad;
-        dy = (Math.random() - 0.5) * rad * 0.5;
-        dirX = Math.sin(ang);
-        dirY = -Math.cos(ang);
-      } else {
-        const ang = Math.random() * Math.PI * 2;
-        dx = (Math.random() - 0.5) * 14;
-        dy = (Math.random() - 0.5) * 14;
+        // Cone / ConeVolume along emitter's 3D-projected emitAxis!
+        const coneRad = ((shp.ang != null ? shp.ang : 25) * Math.PI) / 180;
+        const spread = (Math.random() - 0.5) * 2 * coneRad;
+        const ang = baseAng + spread;
+        const r = (Math.random() * 2 - 1) * rad;
+        // Spread start radius perpendicular to emitAxis
+        lx += -ea[1] * r * (shSc[0] || 1);
+        ly += ea[0] * r * (shSc[1] || 1);
         dirX = Math.cos(ang);
         dirY = Math.sin(ang);
+      } else if (stype === 12) {
+        // Edge
+        lx += (Math.random() * 2 - 1) * rad * (shSc[0] || 1);
+        dirX = ea[0]; dirY = ea[1];
+      } else {
+        // Shape disabled (-1): spawn directly at emitter origin!
+        dirX = ea[0]; dirY = ea[1];
       }
 
-      const spd = randRange(em.speed[0], em.speed[1]) * pxPerUnit * 0.55;
+      const spd = randRange(em.speed[0], em.speed[1]);
       const ev = em.vel || [0, 0, 0];
-      const vx = dirX * spd + ev[0] * pxPerUnit * 0.55;
-      const vy = dirY * spd - ev[1] * pxPerUnit * 0.55;
-      const life = Math.max(0.12, Math.min(2.4, randRange(em.life[0], em.life[1])));
-      const rawSize = randRange(em.size[0], em.size[1]) * Math.max(Math.abs(em.scale ? em.scale[0] : 1), 0.3);
-      // Map Unity particle size (0.5 .. 70) into crisp Canvas pixel size (12 .. 220)
-      const pxSize = Math.max(10, Math.min(this.isScreenWide ? 240 : 145, rawSize * (this.isScreenWide ? 7.5 : 16)));
+      const lvx = dirX * spd + ev[0];
+      const lvy = dirY * spd + ev[1];
+
+      const life = Math.max(0.08, Math.min(4.0, randRange(em.life[0], em.life[1])));
+      const sxRange = em.sizeX || em.size || [1, 1];
+      const syRange = em.sizeY || sxRange;
+      const baseSzX = randRange(sxRange[0], sxRange[1]);
+      const baseSzY = (em.sizeY && (em.sizeY[0] !== sxRange[0] || em.sizeY[1] !== sxRange[1]))
+        ? randRange(syRange[0], syRange[1])
+        : baseSzX;
+
       const mat = em.mat || {};
       const mcol = mat.color || [1, 1, 1, 1];
       const pcol = em.color || [1, 1, 1, 1];
@@ -292,45 +496,100 @@ window.FF6VfxPlayer = (() => {
         pcol[3] * mcol[3],
       ];
 
-      this.particles.push({
-        x: anchor.x + Math.max(-220, Math.min(220, ox)) + dx,
-        y: anchor.y + Math.max(-130, Math.min(130, oy)) + dy,
-        vx, vy,
-        grav: (em.grav || 0) * 180,
-        age: 0, life,
-        size: pxSize,
-        rot: randRange(em.rotZ[0], em.rotZ[1]) * Math.PI / 180 + ((em.rot || 0) * Math.PI / 180),
-        vrot: (Math.random() - 0.5) * 0.8,
+      const initRotDeg = randRange(em.rotZ[0], em.rotZ[1]);
+      const p = {
+        simSpace,
+        st,
+        age: 0,
+        life,
+        grav: (em.grav || 0) * -9.81, // Unity Y-up gravity (units/s^2)
+        // Unity ParticleSystem.startRotation is clockwise when viewed from camera (+Z into screen) == Canvas +rad!
+        rot: (initRotDeg * Math.PI) / 180,
+        pivot: em.pivot || [0, 0],
+        flip: em.flip || [0, 0],
+        renderMode: em.renderMode || 0,
+        lenScale: em.lenScale != null ? em.lenScale : 2.0,
+        velScale: em.velScale || 0.0,
         color: combinedColor,
         tex: mat.tex || '',
         additive: mat.additive !== false,
         baseToAlpha: !!mat.baseToAlpha,
-        uv: em.uv,
-        grad: em.grad,
-        sizeCurve: em.sizeCurve,
+        uv: em.uv || null,
+        grad: em.grad || null,
+        sizeCurve: em.sizeCurve || null,
+        sizeCurveY: em.sizeCurveY || null,
+        camType: em.camType != null ? em.camType : 0,
         order: em.order || 0,
-      });
+      };
+
+      if (simSpace === 0) {
+        // LOCAL simulation space: store in local Unity units; live-transformed by st.curState at draw!
+        p.lx = lx;
+        p.ly = ly;
+        p.lvx = lvx;
+        p.lvy = lvy;
+        p.lw = baseSzX;
+        p.lh = baseSzY;
+      } else {
+        // WORLD simulation space: bake emitter's current world Transform at spawn moment!
+        const radRot = (cur.rot * Math.PI) / 180;
+        const c = Math.cos(radRot), s = Math.sin(radRot);
+        const sx = cur.sx, sy = cur.sy;
+        const slx = lx * sx, sly = ly * sy;
+        const wx = cur.x + (slx * c - sly * s);
+        const wy = cur.y + (slx * s + sly * c);
+        const [msx, msy] = getParticleSizeScale(em, cur);
+        const svx = lvx * msx, svy = lvy * msy;
+        const wvx = svx * c - svy * s;
+        const wvy = svx * s + svy * c;
+        p.x = st.anchor.x + wx * VFX_SCALE;
+        p.y = st.anchor.y - wy * VFX_SCALE;
+        p.vx = wvx * VFX_SCALE;
+        p.vy = -wvy * VFX_SCALE;
+        p.w = baseSzX * msx * VFX_SCALE;
+        p.h = baseSzY * msy * VFX_SCALE;
+        p.rot += (-cur.rot * Math.PI) / 180;
+      }
+
+      this.particles.push(p);
     }
 
     update(dt) {
       this.age += dt;
-      // Spawn particles from Unity ParticleSystem emitters
+
       for (const st of this.emitterStates) {
         const em = st.em;
-        const localT = this.age - (em.delay || 0);
+        const cur = evalNodeState(em, this.age);
+        st.curState = cur;
+
+        if (!cur.active) {
+          st.wasActive = false;
+          continue;
+        }
+        // When an AnimationClip activates a previously inactive GO (e.g., Ultima Scale_Root / Screen,
+        // Ifrit screen_fire), playOnAwake restarts its local ParticleSystem clock!
+        if (!st.wasActive) {
+          st.wasActive = true;
+          st.playClock = 0;
+          st.rateAcc = 0;
+          st.burstFired = (em.bursts || []).map(() => 0);
+        }
+
+        const localT = st.playClock - (em.delay || 0);
+        st.playClock += dt;
         if (localT < 0) continue;
 
         // Bursts
         if (em.bursts && em.bursts.length) {
           em.bursts.forEach((b, bi) => {
             const [bt, cnt, cycles, interval] = b;
-            const maxCyc = Math.max(1, Math.min(cycles || 1, 4));
+            const maxCyc = Math.max(1, Math.min(cycles || 1, 6));
             while (st.burstFired[bi] < maxCyc) {
-              const triggerT = bt + st.burstFired[bi] * Math.max(0.02, interval || 0.05);
+              const triggerT = bt + st.burstFired[bi] * Math.max(0.01, interval || 0.05);
               if (localT >= triggerT) {
                 st.burstFired[bi]++;
-                const spawnCnt = Math.min(18, Math.max(1, cnt));
-                for (let k = 0; k < spawnCnt; k++) this._spawnFromEmitter(em, st.anchor);
+                const spawnCnt = Math.min(24, Math.max(1, cnt));
+                for (let k = 0; k < spawnCnt; k++) this._spawnFromEmitter(st);
               } else {
                 break;
               }
@@ -339,12 +598,12 @@ window.FF6VfxPlayer = (() => {
         }
 
         // Rate over time
-        if (em.rate > 0 && (em.loop || localT <= Math.min(2.2, em.dur || 1.0))) {
-          const cappedRate = Math.min(32, em.rate);
+        if (em.rate > 0 && (em.loop || localT <= Math.min(4.5, em.dur || 1.0))) {
+          const cappedRate = Math.min(45, em.rate);
           st.rateAcc += cappedRate * dt;
           while (st.rateAcc >= 1.0) {
             st.rateAcc -= 1.0;
-            this._spawnFromEmitter(em, st.anchor);
+            this._spawnFromEmitter(st);
           }
         }
       }
@@ -357,10 +616,15 @@ window.FF6VfxPlayer = (() => {
           this.particles.splice(i, 1);
           continue;
         }
-        p.vy += p.grav * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.rot += p.vrot * dt;
+        if (p.simSpace === 0) {
+          p.lvy += p.grav * dt;
+          p.lx += p.lvx * dt;
+          p.ly += p.lvy * dt;
+        } else {
+          p.vy += (-p.grav) * VFX_SCALE * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
       }
     }
 
@@ -368,93 +632,204 @@ window.FF6VfxPlayer = (() => {
       return this.age >= this.duration && this.particles.length === 0;
     }
 
-    draw(ctx) {
-      // 1. Reaction screen darkening/fade for big spells & Espers
-      if (this.isScreenWide && this.age < this.duration) {
+    _drawLayer(ctx, wantBack) {
+      ctx.save();
+      // Clip cleanly to the 640x272 Battle Stage so full-screen 600x400 flashes never spill onto bottom HUD!
+      ctx.beginPath();
+      ctx.rect(0, 0, STAGE_W, STAGE_H);
+      ctx.clip();
+
+      // 1. Subtle screen atmosphere dim on back layer for World-space Espers/Ultima
+      if (wantBack && this.isWorldEffect && this.age < this.duration) {
         const env = Math.sin(Math.min(1, this.age / this.duration) * Math.PI);
-        ctx.save();
-        ctx.fillStyle = `rgba(4, 8, 28, ${(0.52 * env).toFixed(3)})`;
-        ctx.fillRect(0, 0, 640, 272);
-        ctx.restore();
+        ctx.fillStyle = `rgba(4, 8, 28, ${(0.38 * env).toFixed(3)})`;
+        ctx.fillRect(0, 0, STAGE_W, STAGE_H);
       }
 
-      // 2. Render Esper / Skill SpriteRenderers (e.g., Ifrit, Shiva, Bahamut, Odin!)
-      if (this.prefab && this.prefab.sprites && this.prefab.sprites.length && this.age < this.duration) {
-        const env = Math.sin(Math.min(1, this.age / Math.min(2.2, this.duration)) * Math.PI);
-        const center = this._computeCenter(this.anchors);
-        for (const sp of this.prefab.sprites) {
+      const drawSprites = (filterCam4) => {
+        for (const sst of this.spriteStates) {
+          const sp = sst.sp;
+          const isBack = sp.camType === 3;
+          if (isBack !== wantBack) continue;
+          if (!wantBack && ((sp.camType === 4) !== filterCam4)) continue;
           if (!sp.tex) continue;
+
+          const cur = evalNodeState(sp, this.age);
+          if (!cur.active) continue;
+
           const im = loadImage(sp.tex);
           if (!im || !im.complete || !im.naturalWidth) continue;
+
+          let rect = sp.rect || [0, 0, im.naturalWidth, im.naturalHeight];
+          if (sp.anim && sp.anim.sprite && sp.anim.rects) {
+            const ri = sampleStepTrack(sp.anim.sprite, Math.min(this.age, sp.anim.dur || this.age), 0);
+            if (sp.anim.rects[ri]) rect = sp.anim.rects[ri];
+          }
+
+          const ppu = sp.ppu || 1.0;
+          const piv = sp.pivot || [0.5, 0.5];
+          const col = sp.color || [1, 1, 1, 1];
+          const alpha = Math.max(0, Math.min(1, col[3] * cur.alpha));
+          if (alpha <= 0.01) continue;
+
+          const w = (rect[2] / ppu) * Math.abs(cur.sx) * VFX_SCALE;
+          const h = (rect[3] / ppu) * Math.abs(cur.sy) * VFX_SCALE;
+          if (w < 0.5 || h < 0.5) continue;
+
+          const cx = sst.anchor.x + cur.x * VFX_SCALE;
+          const cy = sst.anchor.y - cur.y * VFX_SCALE;
+
+          // Unity Sprite.m_Rect.y is measured from the BOTTOM of the texture!
+          const sx = Math.max(0, Math.min(im.naturalWidth - 1, rect[0]));
+          const sw = Math.max(1, Math.min(im.naturalWidth - sx, rect[2]));
+          const sh = Math.max(1, Math.min(im.naturalHeight, rect[3]));
+          const sy = Math.max(0, im.naturalHeight - (rect[1] + sh));
+
           ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, env * 1.15));
-          const sx = Math.min(2.4, Math.max(0.8, Math.abs(sp.scale ? sp.scale[0] : 1)));
-          const sy = Math.min(2.4, Math.max(0.8, Math.abs(sp.scale ? sp.scale[1] : 1)));
-          const w = Math.min(260, im.naturalWidth * 0.9 * sx);
-          const h = Math.min(220, im.naturalHeight * 0.9 * sy);
-          const cx = this.isScreenWide ? 240 : center.x;
-          const cy = this.isScreenWide ? 132 : center.y - 16;
+          ctx.globalAlpha = alpha;
+          if (sp.additive) ctx.globalCompositeOperation = 'lighter';
           ctx.translate(Math.round(cx), Math.round(cy));
-          if (sp.rot) ctx.rotate((sp.rot * Math.PI) / 180);
-          ctx.drawImage(im, Math.round(-w / 2), Math.round(-h / 2), Math.round(w), Math.round(h));
+          if (cur.rot) ctx.rotate((-cur.rot * Math.PI) / 180);
+          if (cur.sx < 0 || cur.sy < 0) ctx.scale(cur.sx < 0 ? -1 : 1, cur.sy < 0 ? -1 : 1);
+
+          const drawX = Math.round(-w * piv[0]);
+          const drawY = Math.round(-h * (1 - piv[1]));
+          ctx.drawImage(im, sx, sy, sw, sh, drawX, drawY, Math.round(w), Math.round(h));
           ctx.restore();
         }
-      }
+      };
 
-      // 3. Render ParticleSystem particles
+      // 2. Render non-foreground SpriteRenderers before particles
+      drawSprites(false);
+
+      // 3. Render ParticleSystem particles belonging to this camera layer
       for (const p of this.particles) {
+        const isBack = p.camType === 3;
+        if (isBack !== wantBack) continue;
+
         const u = Math.min(1, p.age / p.life);
-        const szMult = sampleCurve(p.sizeCurve, u, 1.0);
-        const curSize = Math.max(2, p.size * Math.max(0.05, szMult));
+        const szMultX = Math.max(0.01, sampleCurve(p.sizeCurve, u, 1.0));
+        const szMultY = Math.max(0.01, sampleCurve(p.sizeCurveY || p.sizeCurve, u, szMultX));
+
+        let px, py, curW, curH, rotRad, emAlpha = 1.0, vdx = 0, vdy = 0;
+
+        if (p.simSpace === 0 && p.st) {
+          const cur = p.st.curState;
+          if (!cur.active) continue;
+          emAlpha = cur.alpha;
+          const [msx, msy] = getParticleSizeScale(p.st.em, cur);
+          const rad = (cur.rot * Math.PI) / 180;
+          const c = Math.cos(rad), s = Math.sin(rad);
+          const slx = p.lx * cur.sx;
+          const sly = p.ly * cur.sy;
+          const wx = cur.x + (slx * c - sly * s);
+          const wy = cur.y + (slx * s + sly * c);
+          px = p.st.anchor.x + wx * VFX_SCALE;
+          py = p.st.anchor.y - wy * VFX_SCALE;
+          curW = p.lw * msx * VFX_SCALE * szMultX;
+          curH = p.lh * msy * VFX_SCALE * szMultY;
+          // Camera-facing Billboards (renderMode === 0) stay upright and only apply startRotation!
+          rotRad = p.renderMode === 0 ? p.rot : (p.rot + (-cur.rot * Math.PI) / 180);
+          const svx = p.lvx * msx, svy = p.lvy * msy;
+          vdx = (svx * c - svy * s) * VFX_SCALE;
+          vdy = -(svx * s + svy * c) * VFX_SCALE;
+        } else {
+          px = p.x;
+          py = p.y;
+          curW = p.w * szMultX;
+          curH = p.h * szMultY;
+          rotRad = p.rot;
+          vdx = p.vx;
+          vdy = p.vy;
+        }
+
+        if (curW < 0.8 || curH < 0.8) continue;
 
         if (!p.tex) {
-          // Procedural fallback orb
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = Math.max(0, (1 - u) * 0.85);
+          ctx.globalAlpha = Math.max(0, (1 - u) * 0.85 * emAlpha);
           ctx.fillStyle = p.hex || this.tintFallback;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, curSize * 0.35, 0, Math.PI * 2);
+          ctx.arc(px, py, Math.max(1.5, curW * 0.35), 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
           continue;
         }
 
         const rgba = sampleGradient(p.grad, u, p.color || [1, 1, 1, 1]);
-        // Smooth fade-out tail if gradient has no explicit alpha fade
-        const autoFade = p.grad && p.grad.a && p.grad.a.length ? 1.0 : Math.sin(u * Math.PI);
-        const alpha = Math.max(0, Math.min(1, rgba[3] * autoFade));
+        const autoFade = (p.grad && p.grad.a && p.grad.a.length) ? 1.0 : Math.sin(u * Math.PI);
+        const alpha = Math.max(0, Math.min(1, rgba[3] * autoFade * emAlpha));
         if (alpha <= 0.01) continue;
 
         const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive);
         if (!tc) continue;
 
+        // StretchedBillboard (renderMode === 1): align to velocity vector & stretch along motion axis
+        if (p.renderMode === 1) {
+          const spdPx = Math.hypot(vdx, vdy);
+          if (spdPx > 1) {
+            rotRad = Math.atan2(vdy, vdx);
+            const stretch = Math.max(1.0, (p.lenScale || 2.0) + spdPx * (p.velScale || 0) * 0.015);
+            curW = curW * stretch;
+          }
+        }
+
         ctx.save();
         ctx.globalAlpha = alpha;
         if (p.additive) ctx.globalCompositeOperation = 'lighter';
-        ctx.translate(Math.round(p.x), Math.round(p.y));
-        if (p.rot) ctx.rotate(p.rot);
+        ctx.translate(Math.round(px), Math.round(py));
+        if (rotRad) ctx.rotate(rotRad);
+        const fx = (p.flip && p.flip[0] > 0.5) ? -1 : 1;
+        const fy = (p.flip && p.flip[1] > 0.5) ? -1 : 1;
+        if (fx < 0 || fy < 0) ctx.scale(fx, fy);
 
-        // UV flipbook tile slicing (TextureSheetAnimation)
+        // Unity ParticleSystemRenderer.m_Pivot: pivot.y = +0.5 shifts quad UP (Canvas -Y) by 0.5*H!
+        const pvx = (p.pivot && p.pivot[0]) || 0;
+        const pvy = (p.pivot && p.pivot[1]) || 0;
+        const drawX = -curW * 0.5 + pvx * curW;
+        const drawY = -curH * 0.5 - pvy * curH;
+
         if (p.uv && (p.uv[0] > 1 || p.uv[1] > 1)) {
           const [tx, ty] = p.uv;
           const total = tx * ty;
           const fi = Math.min(total - 1, Math.floor(u * total));
-          const col = fi % tx;
-          const row = Math.floor(fi / tx);
+          const colIdx = fi % tx;
+          const rowIdx = Math.floor(fi / tx);
           const cw = tc.width / tx;
           const ch = tc.height / ty;
-          ctx.drawImage(tc, col * cw, row * ch, cw, ch, -curSize / 2, -curSize / 2, curSize, curSize);
+          ctx.drawImage(tc, colIdx * cw, rowIdx * ch, cw, ch, drawX, drawY, curW, curH);
         } else {
-          ctx.drawImage(tc, -curSize / 2, -curSize / 2, curSize, curSize);
+          ctx.drawImage(tc, drawX, drawY, curW, curH);
         }
         ctx.restore();
       }
+
+      // 4. Render foreground CameraEffect4 Esper sprites (Ifrit, Bahamut, Shiva, Odin) crisp ON TOP of aura/beams!
+      if (!wantBack) drawSprites(true);
+
+      ctx.restore();
+    }
+
+    /** Draw back-camera (camType === 3) effects behind units (ground circles, Ultima dome, back spheres). */
+    drawBack(ctx) {
+      this._drawLayer(ctx, true);
+    }
+
+    /** Draw front-camera (camType !== 3) effects in front of units (Fire, Cure, Thunder, Esper sprites). */
+    drawFront(ctx) {
+      this._drawLayer(ctx, false);
+    }
+
+    /** Convenience: draw both layers together if caller does not split back/front. */
+    draw(ctx) {
+      this._drawLayer(ctx, true);
+      this._drawLayer(ctx, false);
     }
   }
 
   /**
-   * Draw authentic FF6 Pixel Remaster Damage Number (using Battle_Common_DamageNumber_0..9.png & Miss_1.png!)
+   * Draw authentic FF6 Pixel Remaster Damage Number (8x10 px digits & 18x10 MISS at exact BATTLE_SCALE!).
    */
   function drawDamagePopup(ctx, popup) {
     const a = popup.age - (popup.delay || 0);
@@ -468,9 +843,9 @@ window.FF6VfxPlayer = (() => {
 
     const text = String(popup.text || '');
     if (text === 'MISS' && MISS_IMG && MISS_IMG.complete && MISS_IMG.naturalWidth > 0) {
-      const w = MISS_IMG.naturalWidth * 0.62;
-      const h = MISS_IMG.naturalHeight * 0.62;
-      ctx.drawImage(MISS_IMG, Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h));
+      const w = Math.round(MISS_IMG.naturalWidth * BATTLE_SCALE);
+      const h = Math.round(MISS_IMG.naturalHeight * BATTLE_SCALE);
+      ctx.drawImage(MISS_IMG, Math.round(x - w / 2), Math.round(y - h / 2), w, h);
       ctx.restore();
       return;
     }
@@ -479,16 +854,16 @@ window.FF6VfxPlayer = (() => {
     const allDigits = /^\d+$/.test(digitsOnly) && DIGIT_IMGS[0] && DIGIT_IMGS[0].complete && DIGIT_IMGS[0].naturalWidth > 0;
 
     if (allDigits) {
-      const scale = popup.crit ? 0.62 : 0.52;
+      // Authentic 8x10 pixel art scaled by BATTLE_SCALE (1.667x -> 13x17px normal, 2.0x -> 16x20px crit!)
+      const scale = popup.crit ? BATTLE_SCALE * 1.2 : BATTLE_SCALE;
       const digitW = Math.round(DIGIT_IMGS[0].naturalWidth * scale);
       const digitH = Math.round(DIGIT_IMGS[0].naturalHeight * scale);
-      const spacing = Math.round(digitW * 0.78);
+      const spacing = Math.round(digitW * 0.92);
       const totalW = spacing * (digitsOnly.length - 1) + digitW;
-      let startX = Math.round(x - totalW / 2);
+      const startX = Math.round(x - totalW / 2);
 
-      // Tint via CSS filter for green Heal / gold Crit / white Normal
       if (popup.heal) {
-        ctx.filter = 'sepia(1) saturate(5) hue-rotate(85deg) brightness(1.2)';
+        ctx.filter = 'sepia(1) saturate(5) hue-rotate(85deg) brightness(1.25)';
       } else if (popup.crit) {
         ctx.filter = 'sepia(1) saturate(6) hue-rotate(8deg) brightness(1.35)';
       } else if (popup.resType === 'weak') {
@@ -499,15 +874,13 @@ window.FF6VfxPlayer = (() => {
         const d = digitsOnly.charCodeAt(i) - 48;
         const im = DIGIT_IMGS[d];
         if (im && im.complete) {
-          // Subtle per-digit FF6 wave stagger
           const waveY = a < 0.32 ? Math.sin(Math.min(1, Math.max(0, (a - i * 0.035) / 0.24)) * Math.PI) * -9 : 0;
           ctx.drawImage(im, startX + i * spacing, Math.round(y - digitH / 2 + waveY), digitW, digitH);
         }
       }
       ctx.filter = 'none';
     } else {
-      // Status / Special label (e.g., BUFF, 무효, GUARD, 독, 슬리플)
-      ctx.font = '900 16px "Malgun Gothic", "Consolas", sans-serif';
+      ctx.font = '900 15px "Malgun Gothic", "Consolas", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#040814';
@@ -521,27 +894,26 @@ window.FF6VfxPlayer = (() => {
       ctx.textAlign = 'center';
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#040814';
-      ctx.strokeText(popup.sub, x, y - 18);
+      ctx.strokeText(popup.sub, x, y - 16);
       ctx.fillStyle = popup.heal ? '#86efac' : '#fde047';
-      ctx.fillText(popup.sub, x, y - 18);
+      ctx.fillText(popup.sub, x, y - 16);
     }
 
     ctx.restore();
   }
 
-  // Draw authentic FF6 Weapon Swing arc using Battle/BattleWeapon/WP_FF6_xx/Default_00.png!
+  // Draw authentic FF6 Weapon Swing arc (32x32 px sprite at exact BATTLE_SCALE!)
   function drawWeaponSwing(ctx, x, y, weaponSpriteRel, progress) {
     if (!weaponSpriteRel || progress < 0 || progress > 1) return;
     const im = loadImage(weaponSpriteRel);
     if (!im || !im.complete || !im.naturalWidth) return;
     ctx.save();
-    ctx.translate(Math.round(x - 18), Math.round(y - 2));
-    // Swing arc from +55deg to -95deg
+    ctx.translate(Math.round(x - 16), Math.round(y - 2));
     const ang = lerp(0.95, -1.65, progress);
     ctx.rotate(ang);
-    const w = im.naturalWidth * 1.5;
-    const h = im.naturalHeight * 1.5;
-    ctx.drawImage(im, -w * 0.85, -h * 0.5, w, h);
+    const w = Math.round(im.naturalWidth * BATTLE_SCALE);
+    const h = Math.round(im.naturalHeight * BATTLE_SCALE);
+    ctx.drawImage(im, Math.round(-w * 0.85), Math.round(-h * 0.5), w, h);
     ctx.restore();
   }
 
@@ -576,7 +948,6 @@ window.FF6VfxPlayer = (() => {
     const dhStrip = dh / strips;
     ctx.filter = `sepia(1) saturate(8) hue-rotate(-35deg) brightness(${1.3 + progress * 0.8})`;
     for (let i = 0; i < strips; i++) {
-      // Pseudo-random per-strip dissolve threshold
       const thr = ((i * 7 + (i % 3) * 5) % strips) / strips;
       const localA = Math.max(0, 1 - Math.max(0, progress * 1.4 - thr * 0.55));
       if (localA <= 0.02) continue;
@@ -602,7 +973,6 @@ window.FF6VfxPlayer = (() => {
     const y = unit.y;
     ctx.save();
 
-    // Poison: rising purple bubbles using real extracted Common_Conditon_Effect_Poison.png!
     if (unit.conds.has(F.COND.POISON)) {
       const im = COND_IMGS.poison;
       for (let i = 0; i < 3; i++) {
@@ -620,7 +990,6 @@ window.FF6VfxPlayer = (() => {
       ctx.globalAlpha = 1;
     }
 
-    // Blind: authentic extracted Common_Conditon_Effect_Blind.png mist near head
     if (unit.conds.has(F.COND.BLIND)) {
       const im = COND_IMGS.blind;
       if (im && im.complete && im.naturalWidth > 0) {
@@ -630,7 +999,6 @@ window.FF6VfxPlayer = (() => {
       }
     }
 
-    // Sleep: floating animated Zzz
     if (unit.conds.has(F.COND.SLEEP)) {
       const lift = (tSec * 14) % 14;
       ctx.font = '800 11px Consolas, monospace';
@@ -641,7 +1009,6 @@ window.FF6VfxPlayer = (() => {
       ctx.fillText('Zzz', x + 10, y - 16 - lift * 0.5);
     }
 
-    // Confuse: orbiting golden stars
     if (unit.conds.has(F.COND.CONFUSE)) {
       for (let i = 0; i < 3; i++) {
         const ang = tSec * 5 + (i * Math.PI * 2) / 3;
@@ -652,7 +1019,6 @@ window.FF6VfxPlayer = (() => {
       }
     }
 
-    // Stop / Freeze: translucent cyan ice prism box
     if (unit.conds.has(F.COND.STOP) || unit.conds.has(F.COND.FREEZE)) {
       ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
       ctx.strokeStyle = '#bae6fd';
@@ -661,7 +1027,6 @@ window.FF6VfxPlayer = (() => {
       ctx.strokeRect(Math.round(x - 18), Math.round(y - 24), 36, 44);
     }
 
-    // Protect / Shell / Haste / Regen subtle vertical sparkle/outline shimmer
     if (unit.conds.has(F.COND.PROTECT) || unit.conds.has(F.COND.SHELL)) {
       ctx.strokeStyle = unit.conds.has(F.COND.PROTECT) ? 'rgba(96, 165, 250, 0.7)' : 'rgba(52, 211, 153, 0.7)';
       ctx.lineWidth = 1.5;
@@ -679,7 +1044,6 @@ window.FF6VfxPlayer = (() => {
       ctx.globalAlpha = 1;
     }
 
-    // Doom countdown above unit
     if (unit.conds.has(F.COND.DOOM)) {
       const rem = Math.max(0, Math.ceil(unit.doomSec != null ? unit.doomSec : 30));
       ctx.font = '900 13px Consolas, monospace';
@@ -694,8 +1058,17 @@ window.FF6VfxPlayer = (() => {
   }
 
   return {
+    STAGE_W,
+    STAGE_H,
+    CANVAS_H,
+    BATTLE_SCALE,
+    VFX_SCALE,
+    WORLD_ORIGIN,
     loadImage,
     loadVfxPrefab,
+    drawBattleBackground,
+    getUnitSpriteSize,
+    applyPositionType,
     VfxInstance,
     drawDamagePopup,
     drawWeaponSwing,

@@ -132,8 +132,9 @@ window.FF6BattleSim = (() => {
     return isTrance ? 'trance' : 'terra';
   }
 
-  function open(sk) {
+  function open(sk, openOpts) {
     stopActiveSession();
+    const jumpToSec = (openOpts && Number(openOpts.jumpToSec)) || 0;
     const backdrop = document.getElementById('battleSimBackdrop');
     const body = document.getElementById('battleSimBody');
     const modalWin = backdrop ? backdrop.querySelector('.modal-window') : null;
@@ -292,7 +293,8 @@ window.FF6BattleSim = (() => {
       let screenFlash = 0;
       let screenFlashColor = '#ffffff';
       let lastTime = performance.now();
-      const tStart = lastTime;
+      let simElapsed = 0;
+      let jumped = false;
 
       const chantSec = F.calcChantingTime(sk.wait || 0, party[0], 3);
       const prefabInfo = vfxPrefab
@@ -300,32 +302,25 @@ window.FF6BattleSim = (() => {
         : '프로시저럴 이펙트';
       logBox.innerHTML = `<strong>[대기]</strong> ${party[0].name} ATB 축적 (550 만충 · Lv.${lv} · 영창 ${chantSec.toFixed(2)}s) · ${esc(prefabInfo)}`;
 
-      const vfxDur = vfxPrefab ? Math.min(3.0, Math.max(0.9, vfxPrefab.duration)) : 1.1;
-      const impactTime = 1.05 + Math.min(0.65, vfxDur * 0.42);
+      const vfxDur = vfxPrefab ? Math.min(6.2, Math.max(1.0, vfxPrefab.duration)) : 1.1;
+      const impactTime = 1.05 + Math.min(2.9, vfxDur * 0.52);
       const endVfxTime = 1.05 + vfxDur + 0.35;
       const totalTime = endVfxTime + 1.15;
 
-      function tick(now) {
-        if (disposed) return;
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        const t = (now - tStart) / 1000;
+      function stepAndRender(dt, renderNow) {
+        simElapsed += dt;
+        const t = simElapsed;
 
-        ctx.imageSmoothingEnabled = false;
-        ctx.clearRect(0, 0, 640, 360);
-
-        ctx.save();
-        if (shakeAmp > 0.2) {
-          ctx.translate((Math.random() - 0.5) * shakeAmp, (Math.random() - 0.5) * shakeAmp);
-          shakeAmp *= 0.88;
-        }
-
-        // 1. Background
-        if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
-          ctx.drawImage(bgImg, 0, 0, 640, 272);
-        } else {
-          ctx.fillStyle = '#122044';
-          ctx.fillRect(0, 0, 640, 272);
+        if (renderNow) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.clearRect(0, 0, 640, 360);
+          ctx.save();
+          if (shakeAmp > 0.2) {
+            ctx.translate((Math.random() - 0.5) * shakeAmp, (Math.random() - 0.5) * shakeAmp);
+            shakeAmp *= 0.88;
+          }
+          // 1. Background (1:1 aspect-preserving 512x256 BG_FF6_*!)
+          V.drawBattleBackground(ctx, bgImg);
         }
 
         const caster = party[0];
@@ -372,8 +367,16 @@ window.FF6BattleSim = (() => {
 
           if (!vfxSpawned) {
             vfxSpawned = true;
-            const anchors = targets.map((tg) => ({ x: tg.x, y: tg.y }));
-            activeVfxList.push(new V.VfxInstance(vfxPrefab, anchors, { fallbackColor: sk.attr_color }));
+            const anchors = targets.map((tg) => {
+              const sz = tg.isEnemy ? V.getUnitSpriteSize(tg.img) : { w: Math.round(32 * V.BATTLE_SCALE), h: Math.round(32 * V.BATTLE_SCALE) };
+              return { x: tg.x, y: tg.y, w: sz.w, h: sz.h };
+            });
+            const casterObj = isMonsterCast ? enemies[0] : caster;
+            const cSz = casterObj.isEnemy ? V.getUnitSpriteSize(casterObj.img) : { w: Math.round(32 * V.BATTLE_SCALE), h: Math.round(32 * V.BATTLE_SCALE) };
+            activeVfxList.push(new V.VfxInstance(vfxPrefab, anchors, {
+              casterAnchor: { x: casterObj.x, y: casterObj.y, w: cSz.w, h: cSz.h },
+              fallbackColor: sk.attr_color,
+            }));
           }
 
           if (t >= impactTime && !impactTriggered) {
@@ -423,10 +426,11 @@ window.FF6BattleSim = (() => {
                 if (res.heal) tg.hp = Math.min(tg.maxHp, tg.hp + res.damage);
                 else tg.hp = Math.max(0, tg.hp - res.damage);
               }
+              const firstCond = (sk.conditions || []).find((c) => c && !/\(0%\)/.test(c)) || '';
               popups.push({
                 x: tg.x, y: tg.y - 24, vy: -105, baseY: tg.y - 8, bounces: 0,
                 text: res.label, heal: res.heal, crit: res.crit, resType: res.resType,
-                sub: (sk.conditions && sk.conditions[0] && res.damage > 0) ? sk.conditions[0] : (res.resType === 'weak' ? '약점!' : (res.resType === 'absorb' ? '흡수' : '')),
+                sub: (firstCond && res.damage > 0) ? firstCond : (res.resType === 'weak' ? '약점!' : (res.resType === 'absorb' ? '흡수' : '')),
                 age: 0, delay: i * 0.08,
               });
               summary.push(`${tg.name} ${res.label}`);
@@ -442,7 +446,27 @@ window.FF6BattleSim = (() => {
           caster.frame = p < 1 ? 'WalkL_00' : (allDead ? 'Win_00' : 'Idle_00');
         }
 
-        // 2. Draw Enemies
+        // Update Unity VFX and draw Back-Camera (camType === 3) effects behind units!
+        for (let i = activeVfxList.length - 1; i >= 0; i--) {
+          activeVfxList[i].update(dt);
+          if (renderNow) activeVfxList[i].drawBack(ctx);
+          if (activeVfxList[i].isDone()) activeVfxList.splice(i, 1);
+        }
+
+        if (!renderNow) {
+          popups.forEach((pp) => {
+            pp.age += dt;
+            if (pp.age < pp.delay) return;
+            if (pp.bounces < 2) {
+              pp.y += pp.vy * dt;
+              pp.vy += 420 * dt;
+              if (pp.y >= pp.baseY) { pp.y = pp.baseY; pp.vy = -Math.abs(pp.vy) * 0.42; pp.bounces++; }
+            }
+          });
+          return;
+        }
+
+        // 2. Draw Enemies (1:1 CameraBattle PPU=1.0 scale!)
         enemies.forEach((en) => {
           if (en.hp <= 0) {
             en.dissolve = Math.min(1, en.dissolve + dt * 1.4);
@@ -450,22 +474,23 @@ window.FF6BattleSim = (() => {
           if (en.dissolve >= 1) return;
           if (en.hitFlash > 0) en.hitFlash = Math.max(0, en.hitFlash - dt);
           const dx = en.x + en.shakeX + (en.hitFlash > 0 ? (Math.random() - 0.5) * 6 : 0);
+          let dh = 64;
           if (en.img && en.img.complete && en.img.naturalWidth > 0) {
-            const scale = en.img.naturalWidth > 90 ? 1.15 : 1.8;
-            const dw = en.img.naturalWidth * scale;
-            const dh = en.img.naturalHeight * scale;
+            const sz = V.getUnitSpriteSize(en.img);
+            const dw = sz.w;
+            dh = sz.h;
             if (en.dissolve > 0) {
               V.drawDissolvingMonster(ctx, en.img, dx - dw / 2, en.y - dh / 2, dw, dh, en.dissolve, en.boss);
             } else {
               ctx.save();
               if (en.hitFlash > 0 && Math.floor(en.hitFlash * 28) % 2 === 0) ctx.filter = 'brightness(3.2)';
-              ctx.drawImage(en.img, Math.round(dx - dw / 2), Math.round(en.y - dh / 2), Math.round(dw), Math.round(dh));
+              ctx.drawImage(en.img, Math.round(dx - dw / 2), Math.round(en.y - dh / 2), dw, dh);
               ctx.restore();
             }
           }
           // HP bar
           if (en.hp > 0) {
-            const bw = 64, bx = Math.round(en.x - bw / 2), by = Math.round(en.y + 38);
+            const bw = 64, bx = Math.round(en.x - bw / 2), by = Math.round(en.y + dh / 2 + 4);
             ctx.fillStyle = 'rgba(0,0,0,0.68)';
             ctx.fillRect(bx, by, bw, 5);
             ctx.fillStyle = en.hp / en.maxHp > 0.25 ? '#ef4444' : '#facc15';
@@ -473,7 +498,7 @@ window.FF6BattleSim = (() => {
           }
         });
 
-        // 3. Draw Heroes
+        // 3. Draw Heroes (1:1 CameraBattle PPU=1.0 scale -> 32x32 * 5/3 = 53x53 px!)
         party.forEach((h, idx) => {
           if (h.hitFlash > 0) h.hitFlash = Math.max(0, h.hitFlash - dt);
           const fr = h.hitFlash > 0 && !isAllyHeal ? 'Damage_00' : h.frame;
@@ -492,19 +517,17 @@ window.FF6BattleSim = (() => {
           ctx.fillStyle = 'rgba(0,0,0,0.42)';
           ctx.beginPath(); ctx.ellipse(h.x, h.y + 22, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
           if (sp && sp.complete && sp.naturalWidth > 0) {
-            const dw = sp.naturalWidth * 1.85, dh = sp.naturalHeight * 1.85;
-            ctx.drawImage(sp, Math.round(h.x - dw / 2), Math.round(h.y - dh / 2), Math.round(dw), Math.round(dh));
+            const sz = V.getUnitSpriteSize(sp);
+            ctx.drawImage(sp, Math.round(h.x - sz.w / 2), Math.round(h.y - sz.h / 2), sz.w, sz.h);
           }
           if (idx === 0 && swingProg >= 0 && h.wp) {
             V.drawWeaponSwing(ctx, h.x, h.y, h.wp, swingProg);
           }
         });
 
-        // 4. Update & Draw Real Unity ef_ff6_* VFX!
-        for (let i = activeVfxList.length - 1; i >= 0; i--) {
-          activeVfxList[i].update(dt);
-          activeVfxList[i].draw(ctx);
-          if (activeVfxList[i].isDone()) activeVfxList.splice(i, 1);
+        // 4. Draw Front-Camera (camType !== 3) Unity ef_ff6_* VFX in front of units!
+        for (let i = 0; i < activeVfxList.length; i++) {
+          activeVfxList[i].drawFront(ctx);
         }
 
         // Screen flash
@@ -576,10 +599,46 @@ window.FF6BattleSim = (() => {
           ctx.fillRect(ax + 1, ry - 8, Math.round((aw - 2) * ratio), 6);
         });
 
-        if (t < totalTime) rafId = requestAnimationFrame(tick);
       }
 
-      rafId = requestAnimationFrame(tick);
+      function waitImgsAndStart() {
+        if (jumpToSec > 0) {
+          const imgs = [bgImg, ...enemies.map((e) => e.img)];
+          if (vfxPrefab) {
+            (vfxPrefab.emitters || []).forEach((em) => { if (em.mat && em.mat.tex) imgs.push(V.loadImage(em.mat.tex)); });
+            (vfxPrefab.sprites || []).forEach((sp) => { if (sp.tex) imgs.push(V.loadImage(sp.tex)); });
+          }
+          party.forEach((h) => {
+            ['Idle_00', 'HandsUp_00', 'LeftAttack_00'].forEach((f) => imgs.push(heroSprite(h.dir, f)));
+          });
+          const pending = imgs.filter((im) => im && !im.complete).map((im) => new Promise((res) => {
+            im.addEventListener('load', res, { once: true });
+            im.addEventListener('error', res, { once: true });
+          }));
+          Promise.race([
+            Promise.all(pending),
+            new Promise((res) => setTimeout(res, 1200)),
+          ]).then(() => {
+            if (disposed) return;
+            const step = 1 / 60;
+            const nSteps = Math.max(1, Math.round(jumpToSec / step));
+            for (let i = 0; i < nSteps - 1; i++) stepAndRender(step, false);
+            stepAndRender(step, true);
+          });
+          return;
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        if (disposed) return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        stepAndRender(dt, true);
+        if (simElapsed < totalTime) rafId = requestAnimationFrame(tick);
+      }
+
+      waitImgsAndStart();
     }
 
     document.getElementById('simReplayBtn').addEventListener('click', startSim);
@@ -1399,8 +1458,8 @@ window.FF6BattleSim = (() => {
         if (battle && battle.currentExec === exec) {
           exec.vfxPrefab = pf;
           if (pf) {
-            exec.vfxDur = Math.min(2.6, Math.max(0.75, pf.duration || 1.0));
-            exec.impactAt = 0.45 + Math.min(0.6, exec.vfxDur * 0.45);
+            exec.vfxDur = Math.min(6.0, Math.max(0.85, pf.duration || 1.0));
+            exec.impactAt = 0.45 + Math.min(2.6, exec.vfxDur * 0.52);
             exec.endAt = 0.45 + exec.vfxDur + 0.35;
           }
         }
@@ -1449,8 +1508,19 @@ window.FF6BattleSim = (() => {
           playSe(ab.type === 1 ? db.audioSys.seCastWhite : db.audioSys.seCastBlack, 0.55);
         }
 
-        const anchors = (ex.runicAbsorber ? [ex.runicAbsorber] : targets).map((tg) => ({ x: tg.x, y: tg.y }));
-        battle.vfxList.push(new V.VfxInstance(ex.vfxPrefab, anchors, { fallbackColor: '#7dd3fc' }));
+        const anchors = (ex.runicAbsorber ? [ex.runicAbsorber] : targets).map((tg) => ({
+          x: tg.x,
+          y: tg.y,
+          w: tg._box ? tg._box.w : (tg.isEnemy ? V.getUnitSpriteSize(tg.img).w : Math.round(32 * V.BATTLE_SCALE)),
+          h: tg._box ? tg._box.h : (tg.isEnemy ? V.getUnitSpriteSize(tg.img).h : Math.round(32 * V.BATTLE_SCALE)),
+        }));
+        const casterAnchor = {
+          x: actor.x,
+          y: actor.y,
+          w: actor._box ? actor._box.w : Math.round(32 * V.BATTLE_SCALE),
+          h: actor._box ? actor._box.h : Math.round(32 * V.BATTLE_SCALE),
+        };
+        battle.vfxList.push(new V.VfxInstance(ex.vfxPrefab, anchors, { casterAnchor, fallbackColor: '#7dd3fc' }));
       }
 
       // Weapon swing animation during physical attack
@@ -1801,30 +1871,26 @@ window.FF6BattleSim = (() => {
         ctx.translate((Math.random() - 0.5) * battle.shakeAmp, (Math.random() - 0.5) * battle.shakeAmp);
       }
 
-      // 1. Background
-      if (battle.bgImg && battle.bgImg.complete && battle.bgImg.naturalWidth > 0) {
-        ctx.drawImage(battle.bgImg, 0, 0, 640, 272);
-      } else {
-        ctx.fillStyle = '#122044'; ctx.fillRect(0, 0, 640, 272);
-      }
+      // 1. Background (1:1 aspect-preserving 512x256 BG_FF6_*!) + Back-Camera VFX (camType === 3)
+      V.drawBattleBackground(ctx, battle.bgImg);
+      battle.vfxList.forEach((v) => v.drawBack(ctx));
 
-      // 2. Draw Enemies
+      // 2. Draw Enemies (1:1 CameraBattle PPU=1.0 scale!)
       battle.enemies.forEach((en, idx) => {
         if (en.dissolve >= 1) return;
         const dx = en.x + en.shakeX + (en.hitFlash > 0 ? (Math.random() - 0.5) * 6 : 0);
         const dy = en.y;
         if (en.img && en.img.complete && en.img.naturalWidth > 0) {
-          const maxDim = Math.max(en.img.naturalWidth, en.img.naturalHeight);
-          const scale = maxDim > 140 ? 0.95 : (maxDim > 85 ? 1.25 : 1.75);
-          const dw = en.img.naturalWidth * scale;
-          const dh = en.img.naturalHeight * scale;
+          const sz = V.getUnitSpriteSize(en.img);
+          const dw = sz.w;
+          const dh = sz.h;
           if (en.dissolve > 0) {
             V.drawDissolvingMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, en.dissolve, en.boss);
           } else {
             ctx.save();
             if (en.conds.has(F.COND.VANISH)) ctx.globalAlpha = 0.35;
             if (en.hitFlash > 0 && Math.floor(en.hitFlash * 28) % 2 === 0) ctx.filter = 'brightness(3.2)';
-            ctx.drawImage(en.img, Math.round(dx - dw / 2), Math.round(dy - dh / 2), Math.round(dw), Math.round(dh));
+            ctx.drawImage(en.img, Math.round(dx - dw / 2), Math.round(dy - dh / 2), dw, dh);
             ctx.restore();
           }
           en._box = { x: dx - dw / 2, y: dy - dh / 2, w: dw, h: dh };
@@ -1869,18 +1935,19 @@ window.FF6BattleSim = (() => {
         }
 
         if (sp && sp.complete && sp.naturalWidth > 0) {
-          const dw = sp.naturalWidth * 1.75, dh = sp.naturalHeight * 1.75;
+          const sz = V.getUnitSpriteSize(sp);
+          const dw = sz.w, dh = sz.h;
           // Authentic FF6 Image(분신) afterimage echo!
           if (h.hp > 0 && h.conds.has(F.COND.IMAGE)) {
             ctx.save();
             ctx.globalAlpha = 0.4;
             const echoDx = Math.sin(tSec * 14) * 7;
-            ctx.drawImage(sp, Math.round(h.x + echoDx - dw / 2), Math.round(h.y + floatY - dh / 2), Math.round(dw), Math.round(dh));
+            ctx.drawImage(sp, Math.round(h.x + echoDx - dw / 2), Math.round(h.y + floatY - dh / 2), dw, dh);
             ctx.restore();
           }
           ctx.save();
           if (h.conds.has(F.COND.VANISH)) ctx.globalAlpha = 0.35;
-          ctx.drawImage(sp, Math.round(h.x - dw / 2), Math.round(h.y + floatY - dh / 2), Math.round(dw), Math.round(dh));
+          ctx.drawImage(sp, Math.round(h.x - dw / 2), Math.round(h.y + floatY - dh / 2), dw, dh);
           ctx.restore();
           h._box = { x: h.x - dw / 2, y: h.y - dh / 2, w: dw, h: dh };
         }
@@ -1907,8 +1974,8 @@ window.FF6BattleSim = (() => {
         }
       });
 
-      // 4. Unity VFX Layers
-      battle.vfxList.forEach((v) => v.draw(ctx));
+      // 4. Unity VFX Front Layers (camType !== 3)
+      battle.vfxList.forEach((v) => v.drawFront(ctx));
 
       // 5. Screen flash
       if (battle.screenFlash > 0.02) {

@@ -13,8 +13,8 @@
 
 | 항목 | 산출 경로 (`artifacts/ff6-extracted/`) | 수량 | 세부 내용 |
 |---|---|---:|---|
-| **Unity VFX 프리팹 JSON** | `assets/effects_prefabs/*.json` | **`781`개** | APK 내 전체 `ef_*` 번들(마법·필살검·필살기·청마법·기계·**27종 에스퍼 소환**) TypeTree 파싱 완료 (`11,789` ParticleSystem 이미터 + `193` SpriteRenderer) |
-| **전투 VFX 통합 DB** | `data/compiled/battle_vfx_db.json` | **`690`종** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`), `CAB-3011fe2a...` PathID → `Effects/Textures/*.png` (`1,015` 텍스처 + `542` 스프라이트) 1:1 해석 |
+| **Unity VFX 프리팹 JSON (v2)** | `assets/effects_prefabs/*.json` | **`781`개** | APK 내 전체 `ef_*` 번들의 정본 `EffectPrefab` 루트 계층만 파싱(서브 프리팹 2중 중복 제거 · `PSR.m_Enabled=0` / `renderMode=5` 필터링) → **`5,272` ParticleSystem 이미터(`1,489`종 `m_StreamedClip` 애니 트랙 포함) + `88` SpriteRenderer(`85`종 애니+PPtr 플립북)** + `effects_meshes_assets_all` **181종 Mesh `m_LocalAABB` 크기·피벗 반영** |
+| **전투 VFX 통합 DB (v2)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`4,981 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`), `CAB-3011fe2a...` PathID → `Effects/Textures/` 및 `Effects/Textures/Sprites/` 실물 PNG **`1,013/1,015` 매칭**(`1,015` 텍스처 + `542` 스프라이트) |
 | **전투 엔진 통합 DB** | `data/compiled/battle_engine_db.json` | **`1,108 KB`** | 14인 플레이어블 캐릭터·`growth_curve`·91 무기(25% 추가마법 포함)·50 아이템·28 에스퍼·1,538 어빌리티·508 몬스터(속성 약점/반감/무효/흡수 & AI 매핑)·1,062 포메이션·58 배경·정확한 OST BGM 매핑(`bgm_asset.csv` `id=6→05 Battle`, `7→06 Victory`, `25→24 Decisive`, `54→48 Fierce`, `70→59e Dancing Mad`)·51건 한국어 AI 대사 |
 | **웹 카탈로그 VFX 연동** | `data/compiled/skills_web_catalog.json` | **`534`스킬** | `vfx_name` / `vfx_pos_type` / `cond_ids` / `prog` 필드 추가 |
 
@@ -52,3 +52,36 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
 | [ff6-minigames.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/battle-engine/ff6-minigames.js) | FF6 고유 커맨드 3종 원작 미니게임: 카이엔 **필살검 1~8 실시간 차징 게이지**, 매슈 **필살기 8방향 커맨드 입력 패드**, 세쳐 **슬롯 3릴 회전 머신** |
 | [battle-sim.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/skill-catalog/battle-sim.js) | 스킬 일람표 `⚔ 미리보기` 팝업(Unity VFX 업그레이드) + **풀 플레이 가능 원작 FF6 ATB 전투 시뮬레이터**(18종 대표 보스/희귀 프리셋 + 1,062 포메이션 검색 + 25종 보스 배틀 스크립트(`sc_b_*`) 오프닝 대사 + 14인 파티/91 무기/악세 편성 + WAIT/ACTIVE ATB + 풀 키보드 조작(`↑↓/Z/X/Tab/Shift`) + 28 에스퍼 소환 + 마봉검/리플렉/무기 추가마법 + 실시간 IL2CPP·AI VM 트레이스 콘솔) |
 | [server.py](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/skill-catalog/server.py) | `/api/battle-db.json`, `/api/vfx/<name>.json`, `/api/ai/<script>.json`, `/battle-engine/*.js` 온디맨드 서빙 확장 |
+
+---
+
+## 4. Unity 전투 좌표계·유닛 스케일 1:1 점검 및 VFX 복원 (v2)
+
+`scene_title_scenes_all`, `effect_prefabs_assets`, `effects_meshes_assets_all`, `sprites_metadata.json`, `ef_ff6_*` TypeTree 전수 감사로 확인한 FF6 Pixel Remaster 원작 좌표계와 기존 크기 불일치의 8대 원인을 모두 수정·복원했다.
+
+### 4.1 확인된 원작 Unity 좌표계 사양 (사실 근거: APK 바이너리 직접 실측)
+- **공통 기준**: 모든 전투 스프라이트·배경·이펙트는 **`PPU = 1.0` (`1 Unity World Unit = 1 Original Pixel`)** 을 사용한다.
+  - 전투 배경(`BG_FF6_01..58`): `512 × 256` 유닛 (`FxQuad0..3` 동일)
+  - 영웅 배틀 스프라이트(`BC_FF6_P001..P014`) & 무기(`WP_FF6_*`): `32 × 32` 유닛 (`pivot = [0.5, 0.0]`)
+  - 몬스터(`MN_FF6_001` `32×48`, `MN_FF6_010` `48×56`, `MN_FF6_068` `46×38` 등): 실측 원본 픽셀 1:1
+  - 데미지 숫자(`Battle_Common_DamageNumber_0..9.png`): **`8 × 10` 유닛** / `Miss_1.png`: **`18 × 10` 유닛**
+- **Unity 직교 카메라 (`scene_title_scenes_all` 실측)**:
+  - **`CameraBattle`**: `orthographicSize = 108.0` (16:9 뷰포트 `384 × 216` 유닛) → 640×360 캔버스 기준 **`BATTLE_SCALE = 360 / 216 = 5/3 ≈ 1.6667 px/u`** (영웅 `53×53 px`, 마도아머 `80×93 px`, 데미지 숫자 `13×17 px`)
+  - **`CameraBattlebackGround` & `CameraEffect1..4`**: `orthographicSize = 128.0` (수직 `256` 유닛) → 640×360 캔버스 기준 **`VFX_SCALE = 360 / 256 = 1.40625 px/u`**, 월드 원점 `WORLD_ORIGIN = (320, 136)`
+  - 카메라 레이어 순서: `camType=3` (유닛 뒤 바닥 마법진·후면 돔 `drawBack`) → 몬스터/아군 → `camType=0/2` (전면 화염·번개·빔 `drawFront`) → `camType=4` (소환수 전경 스프라이트: 이프리트·바하무트·시바·오딘)
+
+### 4.2 해결한 8대 크기·정렬 결함
+1. **가짜 `16× / 7.5×` 스케일 및 `145px` 강제 클램프 제거**: `VFX_SCALE = 1.40625` 1:1 변환으로 교체하고 `640 × 272` 무대 클리핑(`ctx.clip()`)을 적용해 파이어 불꽃(`38~76px`)·스파크(`5px`)·케알 별빛(`33px`)·알테마 돔(`600×400u` 전체화면)이 원작 비율로 출력되도록 복원.
+2. **`EffectPrefab` 마스터 루트 단일 순회 & 더미 컨트롤러 필터**: 서브 프리팹 중복 추출(2배 과잉 생성), `ParticleSystemRenderer.m_Enabled == 0`, `renderMode == 5 (None)` 노드를 제거(`11,789 → 5,272` 정본 이미터).
+3. **`scalingMode (0=Hierarchy, 1=Local, 2=Shape)` & `simSpace (0=Local, 1=World)` 1:1 구현**: `Thunder00`(`scalingMode=1`, `45×300u` 비정방형 번개), `Cure`(`simSpace=1` 월드 나선 궤적), `Ultima` `Scale_Root`(`simSpace=0` 실시간 팽창 돔) 정확 재현.
+4. **3D 회전(`Rx(-90°)`) 분해 오류·`startRotation` 시계 방향 부호·`ParticleSystemRenderer.m_Pivot` 복원**: 3D 행렬식(`det3`) 및 3D 투영 `emitAxis`/`vel`을 적용해 `Fire` 화염·`Glow`(`pivot=[0, 0.5]`)가 발밑에서 위로 솟고, `Thunder` 번개(`rotZ=+65°/+25°`)가 우상단 하늘에서 적 몸통으로 직격하도록 수정.
+5. **181종 공용 메시 `m_LocalAABB` 크기·피벗 오프셋 반영 (`effects_meshes_assets_all`)**: 바하무트 메가플레어 `beam`/`beamFire`(`EF_Plane04_SA`, `center=(-0.5, 0)`)이 바하무트 입(`x=+102u`)에서 좌측 적군 방향으로 정확히 발사되도록 복원.
+6. **`AnimationClip` `m_StreamedClip` + `pptrCurveMapping` 바이너리 디코더**: 이프리트 `Ifrit _main` 4프레임 플립북·등장(`t=2.14s, Y=25u`)·상승(`Y=175u`), 바하무트 비행(`(-20,-195)→(103,10)`), 알테마 `Scale_Root` 활성화(`t=1.17s`) 및 `Screen` 플래시(`t=2.87s`) 완벽 복원.
+7. **`Effects/Textures/Sprites/` 하위 321종 PNG 경로 인덱싱**: 기존 404였던 에스퍼/특수 스프라이트(`MN_FF6_187_C00.png` 등) 1,013/1,015 매칭 및 `Sprite.m_Rect` 하단 기준 Y-flip 크롭 적용.
+8. **전투 무대 배경·유닛·데미지 숫자 스케일 통일**: `BG_FF6_*` 비왜곡 균일 스케일, 영웅/몬스터 `BATTLE_SCALE = 5/3` 통일, 데미지 숫자(`8×10`) `0.52× → 1.67×`(`13×17px`, 크리 `2.0×`) 복원.
+
+### 4.3 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: v2 VFX JSON 및 `Effects/Textures/Sprites/MN_FF6_{187,171,109}_C00.png` 포함 10/10 통과.
+- **Headless Chrome V8 단위 테스트**: **12/12 PASS** (Unity 카메라 상수·유닛 비율·`ef_ff6_fire` 크기/피벗·`ef_ff6_thunder` 비정방형/Local 스케일·`ef_ff6_cure` 나선 반경·`ef_ff6_ultima` `m_StreamedClip` 팽창·`ef_ff6_esphellfire` 4프레임 플립북·회귀 4종).
+- **Headless Chrome 6종 절정 프레임 스크린샷 시각 검수 (콘솔 오류 0건)**: `파이어`, `케알`, `선더`, `알테마`, `이프리트`, `바하무트` 모두 원작 비율·위치·레이어 정렬 확인 완료.
+

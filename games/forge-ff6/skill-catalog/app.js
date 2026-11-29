@@ -425,8 +425,19 @@
       renderTabs();
       renderGrid();
       bindEvents();
-      if (location.hash === '#battle' || new URLSearchParams(location.search).get('mode') === 'battle') {
-        const fid = Number(new URLSearchParams(location.search).get('formation')) || 0;
+      const qp = new URLSearchParams(location.search);
+      const previewParam = qp.get('preview');
+      if (previewParam && window.FF6BattleSim) {
+        const low = previewParam.toLowerCase();
+        const sk = catalog.skills.find((s) =>
+          String(s.id) === previewParam ||
+          (s.vfx_name && s.vfx_name.toLowerCase() === low) ||
+          (s.name_en && s.name_en.toLowerCase() === low)
+        );
+        const simt = Number(qp.get('simt')) || 0;
+        if (sk) window.FF6BattleSim.open(sk, simt > 0 ? { jumpToSec: simt } : undefined);
+      } else if (location.hash === '#battle' || qp.get('mode') === 'battle') {
+        const fid = Number(qp.get('formation')) || 0;
         if (window.FF6BattleSim) window.FF6BattleSim.openFullBattle(fid ? { formationId: fid } : undefined);
       }
     } catch (err) {
