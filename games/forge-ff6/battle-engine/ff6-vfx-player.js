@@ -593,6 +593,106 @@ window.FF6VfxPlayer = (() => {
     ctx.restore();
   }
 
+  /**
+   * Draw authentic FF6 status ailment & buff visual overlays directly on units
+   */
+  function drawStatusOverlays(ctx, unit, tSec, F) {
+    if (!unit || unit.hp <= 0 || !unit.conds || unit.conds.size === 0 || !F) return;
+    const x = unit.x;
+    const y = unit.y;
+    ctx.save();
+
+    // Poison: rising purple bubbles using real extracted Common_Conditon_Effect_Poison.png!
+    if (unit.conds.has(F.COND.POISON)) {
+      const im = COND_IMGS.poison;
+      for (let i = 0; i < 3; i++) {
+        const phase = (tSec * 1.4 + i * 0.33) % 1;
+        const bx = x + Math.sin(tSec * 4 + i * 2) * 10;
+        const by = y + 4 - phase * 28;
+        ctx.globalAlpha = Math.sin(phase * Math.PI);
+        if (im && im.complete && im.naturalWidth > 0) {
+          ctx.drawImage(im, Math.round(bx - 7), Math.round(by - 7), 14, 14);
+        } else {
+          ctx.fillStyle = '#c084fc';
+          ctx.beginPath(); ctx.arc(bx, by, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Blind: authentic extracted Common_Conditon_Effect_Blind.png mist near head
+    if (unit.conds.has(F.COND.BLIND)) {
+      const im = COND_IMGS.blind;
+      if (im && im.complete && im.naturalWidth > 0) {
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(im, Math.round(x - 10), Math.round(y - 20), 20, 14);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Sleep: floating animated Zzz
+    if (unit.conds.has(F.COND.SLEEP)) {
+      const lift = (tSec * 14) % 14;
+      ctx.font = '800 11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#050814';
+      ctx.fillStyle = '#93c5fd';
+      ctx.strokeText('Zzz', x + 10, y - 16 - lift * 0.5);
+      ctx.fillText('Zzz', x + 10, y - 16 - lift * 0.5);
+    }
+
+    // Confuse: orbiting golden stars
+    if (unit.conds.has(F.COND.CONFUSE)) {
+      for (let i = 0; i < 3; i++) {
+        const ang = tSec * 5 + (i * Math.PI * 2) / 3;
+        const sx = x + Math.cos(ang) * 13;
+        const sy = y - 20 + Math.sin(ang) * 4;
+        ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#ffffff';
+        ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 4, 4);
+      }
+    }
+
+    // Stop / Freeze: translucent cyan ice prism box
+    if (unit.conds.has(F.COND.STOP) || unit.conds.has(F.COND.FREEZE)) {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(Math.round(x - 18), Math.round(y - 24), 36, 44);
+      ctx.strokeRect(Math.round(x - 18), Math.round(y - 24), 36, 44);
+    }
+
+    // Protect / Shell / Haste / Regen subtle vertical sparkle/outline shimmer
+    if (unit.conds.has(F.COND.PROTECT) || unit.conds.has(F.COND.SHELL)) {
+      ctx.strokeStyle = unit.conds.has(F.COND.PROTECT) ? 'rgba(96, 165, 250, 0.7)' : 'rgba(52, 211, 153, 0.7)';
+      ctx.lineWidth = 1.5;
+      const r = 20 + Math.sin(tSec * 6) * 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 1.1, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (unit.conds.has(F.COND.REGEN)) {
+      const p = (tSec * 1.6) % 1;
+      ctx.fillStyle = '#4ade80';
+      ctx.globalAlpha = Math.sin(p * Math.PI);
+      ctx.fillRect(Math.round(x + Math.sin(tSec * 7) * 12), Math.round(y + 12 - p * 32), 3, 3);
+      ctx.globalAlpha = 1;
+    }
+
+    // Doom countdown above unit
+    if (unit.conds.has(F.COND.DOOM)) {
+      const rem = Math.max(0, Math.ceil(unit.doomSec != null ? unit.doomSec : 30));
+      ctx.font = '900 13px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#050814';
+      ctx.fillStyle = '#f87171';
+      ctx.strokeText(String(rem), x, y - 26);
+      ctx.fillText(String(rem), x, y - 26);
+    }
+
+    ctx.restore();
+  }
+
   return {
     loadImage,
     loadVfxPrefab,
@@ -601,6 +701,7 @@ window.FF6VfxPlayer = (() => {
     drawWeaponSwing,
     drawCursor,
     drawDissolvingMonster,
+    drawStatusOverlays,
     COND_IMGS,
   };
 })();

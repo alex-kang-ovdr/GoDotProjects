@@ -731,6 +731,9 @@ window.FF6BattleSim = (() => {
               <div class="fb-sub-placeholder">ATB가 가득 찬 캐릭터의 커맨드를 선택하세요.<br/>적·아군을 캔버스에서 직접 클릭해도 대상을 지정할 수 있습니다.</div>
             </div>
           </div>
+          <div class="fb-kbd-bar">
+            <span><kbd>↑</kbd><kbd>↓</kbd> 선택 · <kbd>Z</kbd>/<kbd>Enter</kbd> 결정 · <kbd>X</kbd> 취소 · <kbd>Tab</kbd> 캐릭터 전환 · <kbd>Shift</kbd> 단/전체</span>
+          </div>
         </div>
       </div>
 
@@ -756,6 +759,15 @@ window.FF6BattleSim = (() => {
     let rafId = null;
     let disposed = false;
     let battle = null;
+    let activeMiniGame = null;
+    let selectedCmdIdx = 0;
+
+    function clearMiniGame() {
+      if (activeMiniGame && activeMiniGame.cleanup) {
+        try { activeMiniGame.cleanup(); } catch (_) {}
+      }
+      activeMiniGame = null;
+    }
 
     function pushLog(tag, text, detail) {
       const div = document.createElement('div');
@@ -957,6 +969,7 @@ window.FF6BattleSim = (() => {
         popups: [],
         bannerText: '',
         bannerTimer: 0,
+        dialogueQueue: [],
         shakeAmp: 0,
         screenFlash: 0,
         screenFlashColor: '#ffffff',
@@ -970,6 +983,17 @@ window.FF6BattleSim = (() => {
         normal: '', preemptive: '선제 공격!', back: '백 어택!', side: '사이드 어택!', pincer: '협공당했다!'
       }[config.encounterType];
       if (encBanner) showBanner(encBanner, 1.8);
+
+      // Queue real boss battle script opening dialogues from logic/scripts/battle_script/sc_b_*.json!
+      const bScript = fm.scriptId && db.battleScripts && db.battleScripts[fm.scriptId];
+      if (bScript && bScript.lines && bScript.lines.length) {
+        battle.dialogueQueue = bScript.lines.slice(0, 3);
+        pushLog(`배틀 스크립트 (${bScript.name})`, bScript.lines.slice(0, 3).join(' / '));
+        if (!encBanner) {
+          const firstLine = battle.dialogueQueue.shift();
+          showBanner(firstLine, 2.8);
+        }
+      }
 
       pushLog('전투 시작', `${fm.label} 출현! (배경 ${fm.bg.split('/').pop()} · AI ${enemies.filter((e) => e.aiVM).length}/${enemies.length}종 로드)`);
       if (opts && opts.focusSkill) {
@@ -1118,6 +1142,9 @@ window.FF6BattleSim = (() => {
         if (pp.age > 1.45) battle.popups.splice(i, 1);
       }
       if (battle.bannerTimer > 0) battle.bannerTimer = Math.max(0, battle.bannerTimer - dt);
+      else if (battle.dialogueQueue && battle.dialogueQueue.length > 0) {
+        showBanner(battle.dialogueQueue.shift(), 2.6);
+      }
       if (battle.shakeAmp > 0.2) battle.shakeAmp *= 0.87; else battle.shakeAmp = 0;
       if (battle.screenFlash > 0.02) battle.screenFlash *= 0.84; else battle.screenFlash = 0;
 
@@ -1802,8 +1829,9 @@ window.FF6BattleSim = (() => {
           }
           en._box = { x: dx - dw / 2, y: dy - dh / 2, w: dw, h: dh };
         }
-        // Enemy HP mini bar & status tags
+        // Enemy HP mini bar & authentic status overlays
         if (en.hp > 0) {
+          V.drawStatusOverlays(ctx, en, tSec, F);
           const bw = en.boss ? 88 : 56;
           const bx = Math.round(en.x - bw / 2);
           const by = Math.round((en._box ? en._box.y + en._box.h : en.y + 32) + 4);
@@ -1842,12 +1870,21 @@ window.FF6BattleSim = (() => {
 
         if (sp && sp.complete && sp.naturalWidth > 0) {
           const dw = sp.naturalWidth * 1.75, dh = sp.naturalHeight * 1.75;
+          // Authentic FF6 Image(분신) afterimage echo!
+          if (h.hp > 0 && h.conds.has(F.COND.IMAGE)) {
+            ctx.save();
+            ctx.globalAlpha = 0.4;
+            const echoDx = Math.sin(tSec * 14) * 7;
+            ctx.drawImage(sp, Math.round(h.x + echoDx - dw / 2), Math.round(h.y + floatY - dh / 2), Math.round(dw), Math.round(dh));
+            ctx.restore();
+          }
           ctx.save();
           if (h.conds.has(F.COND.VANISH)) ctx.globalAlpha = 0.35;
           ctx.drawImage(sp, Math.round(h.x - dw / 2), Math.round(h.y + floatY - dh / 2), Math.round(dw), Math.round(dh));
           ctx.restore();
           h._box = { x: h.x - dw / 2, y: h.y - dh / 2, w: dw, h: dh };
         }
+        V.drawStatusOverlays(ctx, h, tSec, F);
         if (h.swingProg >= 0 && h.weapon && h.weapon.sprite) {
           V.drawWeaponSwing(ctx, h.x, h.y, h.weapon.sprite, h.swingProg);
         }
@@ -2069,6 +2106,7 @@ window.FF6BattleSim = (() => {
     }
 
     function renderSubMenu(h) {
+      clearMiniGame();
       if (battle.uiMode === 'root') {
         subPanelEl.innerHTML = `<div class="fb-sub-placeholder"><strong>${esc(h.name)}</strong>의 차례입니다. 왼쪽에서 커맨드를 고르세요.</div>`;
         return;
@@ -2124,6 +2162,33 @@ window.FF6BattleSim = (() => {
       if (battle.uiMode === 'magic' || battle.uiMode === 'skill') {
         const ids = battle.uiMode === 'magic' ? h.magicIds : h.cmdSkillIds;
         const list = ids.map((id) => db.abilities[id]).filter(Boolean);
+
+        // Authentic FF6 Signature Mini-Games for Cyan (Bushido), Sabin (Blitz), Setzer (Slot)!
+        if (battle.uiMode === 'skill' && window.FF6MiniGames && list.length) {
+          const onPickSkill = (ab) => {
+            playSe(db.audioSys.seConfirm, 0.55);
+            const isAlly = ab.sys === 2 || ab.range === 1 || ab.range === 2 || ab.range === 6 || /차크라|스파이럴|미시디아/i.test(ab.ko);
+            const defMulti = ab.range === 2 || ab.range === 4 || ab.range === 5 || ab.range === 12 || h.cmdKey === 'slot';
+            if (defMulti || h.cmdKey === 'bushido' || h.cmdKey === 'slot') {
+              enqueueHeroAction(h, { type: 'ability', abilityId: ab.id, targetSide: isAlly ? 'ally' : 'enemy', isMulti: defMulti, label: ab.ko }, defMulti ? null : pickRandomAlive(isAlly ? battle.party : battle.enemies));
+            } else {
+              enterTargetSelect({ type: 'ability', abilityId: ab.id, targetSide: isAlly ? 'ally' : 'enemy', isMulti: defMulti, canToggleMulti: false, label: ab.ko });
+            }
+          };
+          if (h.cmdKey === 'bushido') {
+            activeMiniGame = window.FF6MiniGames.mountBushido(subPanelEl, list, onPickSkill, () => playSe(db.audioSys.seCursor, 0.45));
+            return;
+          }
+          if (h.cmdKey === 'blitz') {
+            activeMiniGame = window.FF6MiniGames.mountBlitz(subPanelEl, list, onPickSkill, () => playSe(db.audioSys.seCursor, 0.45));
+            return;
+          }
+          if (h.cmdKey === 'slot') {
+            activeMiniGame = window.FF6MiniGames.mountSlot(subPanelEl, list, onPickSkill, () => playSe(db.audioSys.seConfirm, 0.45));
+            return;
+          }
+        }
+
         subPanelEl.innerHTML = `<div class="fb-sub-grid">${list.map((ab) => {
           const noMp = ab.mp > h.mp;
           return `<button class="fb-sub-btn" data-aid="${ab.id}" ${noMp ? 'disabled' : ''} type="button">
@@ -2287,8 +2352,117 @@ window.FF6BattleSim = (() => {
       else partyDrawerEl.hidden = true;
     });
 
+    // Full Authentic FF6 Keyboard Controls (Arrows, Z/Enter, X/Backspace, Tab/Q, Shift/A)
+    function onBattleKeyDown(e) {
+      if (!battle || battle.status !== 'fighting') return;
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      // Advance opening dialogue banner on Space/Enter
+      if (battle.dialogueQueue && battle.dialogueQueue.length && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        showBanner(battle.dialogueQueue.shift(), 2.6);
+        return;
+      }
+
+      if (battle.activeHeroSlot < 0) return;
+      const h = battle.party[battle.activeHeroSlot];
+
+      // Forward keys to active Bushido / Blitz / Slot mini-game first
+      if (activeMiniGame) {
+        if (activeMiniGame.onArrowKey && activeMiniGame.onArrowKey(e.key)) {
+          e.preventDefault(); return;
+        }
+        if ((e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'z') && activeMiniGame.onActionKey) {
+          e.preventDefault(); activeMiniGame.onActionKey(); return;
+        }
+      }
+
+      // Tab / Q: Cycle ready ATB hero
+      if (e.key === 'Tab' || e.key.toLowerCase() === 'q') {
+        if (battle.readyQueue.length > 1) {
+          e.preventDefault();
+          const curI = battle.readyQueue.indexOf(battle.activeHeroSlot);
+          battle.activeHeroSlot = battle.readyQueue[(curI + 1) % battle.readyQueue.length];
+          battle.uiMode = 'root'; battle.pendingAction = null;
+          playSe(db.audioSys.seCursor, 0.45);
+          renderCommandDeck();
+        }
+        return;
+      }
+
+      // Backspace / X: Cancel one menu level
+      if (e.key === 'Backspace' || e.key.toLowerCase() === 'x') {
+        if (battle.uiMode !== 'root') {
+          e.preventDefault();
+          playSe(db.audioSys.seCancel, 0.5);
+          battle.uiMode = 'root'; battle.pendingAction = null;
+          renderCommandDeck();
+        }
+        return;
+      }
+
+      // Target selection mode keyboard navigation
+      if (battle.uiMode === 'target' && battle.pendingAction) {
+        const pa = battle.pendingAction;
+        const pool = pa.targetSide === 'enemy' ? battle.enemies : battle.party;
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowDown' ? 1 : -1;
+          for (let step = 0; step < pool.length; step++) {
+            battle.selectedTargetIdx = (battle.selectedTargetIdx + dir + pool.length) % pool.length;
+            if (pa.targetSide === 'ally' || pool[battle.selectedTargetIdx].hp > 0) break;
+          }
+          playSe(db.audioSys.seCursor, 0.45);
+          renderSubMenu(h);
+          return;
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          pa.targetSide = pa.targetSide === 'enemy' ? 'ally' : 'enemy';
+          battle.selectedTargetIdx = 0;
+          playSe(db.audioSys.seCursor, 0.45);
+          renderSubMenu(h);
+          return;
+        }
+        if ((e.key === 'Shift' || e.key.toLowerCase() === 'a') && pa.canToggleMulti) {
+          e.preventDefault();
+          pa.isMulti = !pa.isMulti;
+          playSe(db.audioSys.seCursor, 0.45);
+          renderSubMenu(h);
+          return;
+        }
+        if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          playSe(db.audioSys.seConfirm, 0.5);
+          enqueueHeroAction(h, pa, pa.isMulti ? null : pool[battle.selectedTargetIdx]);
+          return;
+        }
+        return;
+      }
+
+      // Root main command menu navigation
+      if (battle.uiMode === 'root') {
+        const btns = [...mainCmdsEl.querySelectorAll('.fb-cmd-btn:not(:disabled)')];
+        if (!btns.length) return;
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectedCmdIdx = (selectedCmdIdx + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length;
+          btns.forEach((b, i) => b.classList.toggle('active', i === selectedCmdIdx));
+          playSe(db.audioSys.seCursor, 0.45);
+        } else if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          const targetBtn = btns[Math.min(selectedCmdIdx, btns.length - 1)];
+          if (targetBtn) targetBtn.click();
+        }
+      }
+    }
+    document.addEventListener('keydown', onBattleKeyDown);
+
     activeCleanup = () => {
       disposed = true;
+      clearMiniGame();
+      document.removeEventListener('keydown', onBattleKeyDown);
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
       battle = null;
