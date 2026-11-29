@@ -115,7 +115,7 @@ func get_disease_ko() -> String:
 	return "건강"
 
 func eat_meal(world: OniWorld, quality: int = 0) -> void:
-	food_morale = OniElements.get_food_quality_morale(quality)
+	food_morale = OniElements.get_food_quality_morale(quality) + (3 if world.spice_buff_timer > 0.0 else 0)
 	food_buff_timer = OniElements.CYCLE_SECONDS
 	morale = 1 + world.colony_morale_bonus + decor_morale + shower_morale + rec_morale + food_morale
 
@@ -318,7 +318,8 @@ func step(world: OniWorld, dt: float) -> void:
 		kcal += eat
 		eat_meal(world, world.colony_food_quality)
 	if state == "SLEEP":
-		stamina = minf(100.0, stamina + 14.0 * dt)
+		var bed_m := 1.50 if world.building[ci] == "luxury_bed" else 1.0
+		stamina = minf(100.0, stamina + 14.0 * bed_m * dt)
 	else:
 		stamina = maxf(0.0, stamina - 0.55 * dt)
 	if state != "TOILET":
@@ -672,16 +673,21 @@ func _step_wash(world: OniWorld, dt: float) -> void:
 		return
 	var ti := world.idx(target_cell.x, target_cell.y)
 	var b := world.building[ti]
-	if not (b in ["wash_sink", "wash_basin", "shower"]):
+	if not (b in ["wash_sink", "wash_basin", "shower", "hand_sanitizer", "ore_scrubber"]):
 		_clear_job()
 		return
-	state_ko = "샤워" if b == "shower" else "손 씻기"
+	state_ko = "샤워" if b == "shower" else ("손 소독" if b == "hand_sanitizer" else "손 씻기")
 	_work_timer += dt
-	world.germ_count[ti] = maxf(0.0, world.germ_count[ti] - 25000.0 * dt)
-	if _work_timer >= 1.4:
+	world.germ_count[ti] = maxf(0.0, world.germ_count[ti] - (120000.0 if b in ["hand_sanitizer", "ore_scrubber"] else 25000.0) * dt)
+	if _work_timer >= (0.9 if b == "hand_sanitizer" else 1.4):
 		needs_wash = false
 		stress = maxf(0.0, stress - (6.0 if b == "shower" else 3.0))
-		if b == "shower":
+		if b == "hand_sanitizer":
+			if float(world.inventory.get("BleachStone", 0.0)) >= 0.07:
+				world.inventory["BleachStone"] = maxf(0.0, float(world.inventory["BleachStone"]) - 0.07)
+			world.germ_count[ti] = 0.0
+			world.germ_type[ti] = ""
+		elif b == "shower":
 			# Assembly-CSharp.dll ShowerConfig: 젖은 발/흠뻑 젖음 제거 + 샤워 사기 +3 버프
 			wet_status = ""
 			shower_morale = int(OniElements.get_utility_spec("shower").get("morale_bonus", 3))
@@ -760,12 +766,12 @@ func _assign_next_job(world: OniWorld) -> void:
 	var best_type := ""
 	var sched := world.get_schedule_phase()
 
-	# 0a) 화장실 사용 직후 손 씻기(세면대/싱크대/샤워실) 최우선
+	# 0a) 화장실 사용 직후 손 씻기(세면대/싱크대/샤워실/손소독기) 최우선
 	if needs_wash:
 		for y in range(OniWorld.HEIGHT):
 			for x in range(OniWorld.WIDTH):
 				var i := world.idx(x, y)
-				if world.building[i] in ["wash_sink", "wash_basin", "shower"]:
+				if world.building[i] in ["wash_sink", "wash_basin", "shower", "hand_sanitizer"]:
 					var c := Vector2i(x, y)
 					if dists.has(c):
 						var sc := float(dists[c]) - 200.0
@@ -799,7 +805,7 @@ func _assign_next_job(world: OniWorld) -> void:
 				var i := world.idx(x, y)
 				var b := world.building[i]
 				var match_med := ((not disease.is_empty() or rad_dose >= 60.0 or hp < 75.0) and b in ["medical_cot", "apothecary", "wash_sink"])
-				var match_rel := (stress >= 30.0 and b in ["massage_table", "jukebot", "arcade_cabinet", "water_cooler", "sauna", "hottub", "beach_chair", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer"])
+				var match_rel := (stress >= 30.0 and b in ["massage_table", "jukebot", "arcade_cabinet", "water_cooler", "sauna", "hottub", "beach_chair", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard"])
 				if match_med or match_rel:
 					var c := Vector2i(x, y)
 					if dists.has(c):
@@ -835,7 +841,7 @@ func _assign_next_job(world: OniWorld) -> void:
 		for y in range(OniWorld.HEIGHT):
 			for x in range(OniWorld.WIDTH):
 				var i := world.idx(x, y)
-				if world.building[i] in ["jukebot", "arcade_cabinet", "beach_chair", "sauna", "hottub", "water_cooler", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer"]:
+				if world.building[i] in ["jukebot", "arcade_cabinet", "beach_chair", "sauna", "hottub", "water_cooler", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard"]:
 					var c := Vector2i(x, y)
 					if dists.has(c):
 						var sc := float(dists[c]) - 90.0
@@ -850,10 +856,10 @@ func _assign_next_job(world: OniWorld) -> void:
 		for y in range(OniWorld.HEIGHT):
 			for x in range(OniWorld.WIDTH):
 				var i := world.idx(x, y)
-				if world.building[i] == "cot" or world.building[i] == "medical_cot":
+				if world.building[i] in ["luxury_bed", "cot", "medical_cot"]:
 					var c := Vector2i(x, y)
 					if dists.has(c):
-						var sc := float(dists[c]) - (100.0 if world.building[i] == "cot" else 85.0)
+						var sc := float(dists[c]) - (115.0 if world.building[i] == "luxury_bed" else (100.0 if world.building[i] == "cot" else 85.0))
 						if sc < best_score:
 							best_score = sc
 							best_stand = c

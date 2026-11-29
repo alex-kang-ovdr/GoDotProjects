@@ -190,6 +190,24 @@ BUILDING_CONFIG_MAP = {
     "logic_multiplexer": "LogicGateMultiplexerConfig",
     "pixel_pack": "PixelPackConfig",
     "great_monument": "MonumentBottomConfig",
+    "space_heater": "SpaceHeaterConfig",
+    "liquid_tepidizer": "LiquidHeaterConfig",
+    "ice_maker": "IceMachineConfig",
+    "gas_range": "GourmetCookingStationConfig",
+    "food_dehydrator": "FoodDehydratorConfig",
+    "spice_grinder": "SpiceGrinderConfig",
+    "power_control_station": "PowerControlStationConfig",
+    "farm_station": "FarmStationConfig",
+    "hand_sanitizer": "HandSanitizerConfig",
+    "ore_scrubber": "OreScrubberConfig",
+    "smart_storage": "StorageLockerSmartConfig",
+    "solid_filter": "SolidFilterConfig",
+    "wire_bridge": "WireBridgeConfig",
+    "logic_bridge": "LogicWireBridgeConfig",
+    "radiant_liquid_pipe": "LiquidConduitRadiantConfig",
+    "insulated_liquid_pipe": "InsulatedLiquidConduitConfig",
+    "luxury_bed": "LuxuryBedConfig",
+    "mechanical_surfboard": "MechanicalSurfboardConfig",
 }
 
 CRITTER_TUNING_MAP = {
@@ -786,6 +804,10 @@ def main():
                 {"id": "MakeThermium", "name_ko": "열미움 제련", "in_el": "Niobium", "in_kg": 5.0, "in_el2": "Wolframite", "in_kg2": 95.0, "out_el": "TempConductorSolid", "out_kg": 100.0, "time_s": 16.0},
                 {"id": "MakeDiamond", "name_ko": "고에너지 다이아몬드 합성", "in_el": "Carbon", "in_kg": 100.0, "in_el2": "EnrichedUranium", "in_kg2": 2.0, "out_el": "Diamond", "out_kg": 100.0, "time_s": 14.0},
             ],
+            "gas_range": [
+                {"id": "SurfAndTurf", "name_ko": "서프 앤 터프(+6 최고급)", "in_el": "Carbon", "in_kg": 20.0, "out_food_kcal": 6000.0, "time_s": 14.0},
+                {"id": "FrostBurger", "name_ko": "프로스트 버거(+6 최고급)", "in_el": "Dirt", "in_kg": 25.0, "out_food_kcal": 6000.0, "time_s": 15.0},
+            ],
         },
     }
 
@@ -1033,6 +1055,7 @@ def main():
             "wind_tunnel": {"morale": 5, "duration_s": 600.0, "warm_touch": False},
             "soda_fountain": {"morale": 4, "duration_s": 600.0, "warm_touch": False, "science_bonus": 1, "water_kg": 1.0, "co2_kg": 0.1},
             "juicer": {"morale": 4, "duration_s": 600.0, "warm_touch": False, "stamina_bonus": 25.0, "water_kg": 1.0},
+            "mechanical_surfboard": {"morale": 4, "duration_s": 600.0, "warm_touch": False, "water_kg": 1.0},
             "massage_table_stress_per_cycle": float(rel_raw.get("MASSAGE_TABLE", -30.0)),
         },
         "telescope": {
@@ -1322,6 +1345,73 @@ def main():
                 "radius_cells": 5,
                 "colony_morale_bonus": 5,
             },
+            "space_heater": {
+                "power_w": float(buildings_cs.get("space_heater", {}).get("energy_w", 120.0)),
+                "heating_kw": 18.0,
+                "target_temp_c": 70.0,
+            },
+            "liquid_tepidizer": {
+                "power_w": float(buildings_cs.get("liquid_tepidizer", {}).get("energy_w", 960.0)),
+                "heating_kw": 4064.0,
+                "target_temp_c": 85.0,
+                "min_submerged_kg": 80.0,
+            },
+            "ice_maker": {
+                "power_w": float(buildings_cs.get("ice_maker", {}).get("energy_w", 60.0)),
+                "water_in_kg_s": 0.50,
+                "ice_out_kg_s": 0.50,
+                "heat_deletion_frac": 0.20,
+            },
+            "gas_range": {
+                "power_w": float(buildings_cs.get("gas_range", {}).get("energy_w", 240.0)),
+                "methane_kg_s": 0.10,
+                "co2_out_kg_s": 0.025,
+                "food_quality": 6,
+            },
+            "food_dehydrator": {
+                "methane_kg_s": 0.02,
+                "kcal_per_pack": 1000.0,
+                "water_recovered_kg": 2.0,
+            },
+            "spice_grinder": {
+                "spice_morale_bonus": 3,
+                "freshness_rot_mult": 0.50,
+                "buff_duration_s": 60.0,
+            },
+            "power_control_station": {
+                "metal_cost_kg": 5.0,
+                "tuneup_watt_mult": 1.50,
+                "duration_s": 60.0,
+            },
+            "farm_station": {
+                "fertilizer_cost_kg": 5.0,
+                "growth_mult": 2.0,
+                "duration_s": 60.0,
+            },
+            "hand_sanitizer": {
+                "bleach_stone_per_use_kg": 0.07,
+                "germs_removed": 480000.0,
+            },
+            "ore_scrubber": {
+                "chlorine_per_use_kg": 0.07,
+                "germs_removed": 480000.0,
+            },
+            "smart_storage": {
+                "power_w": float(buildings_cs.get("smart_storage", {}).get("energy_w", 60.0)),
+                "default_thresh_kg": 500.0,
+            },
+            "solid_filter": {
+                "power_w": float(buildings_cs.get("solid_filter", {}).get("energy_w", 120.0)),
+            },
+            "pipe_thermal_tiers": {
+                "radiant_tc_mult": 8.0,
+                "insulated_tc_mult": 0.02,
+            },
+            "luxury_bed": {
+                "decor": 30.0,
+                "stamina_mult": 1.50,
+                "bedroom_morale": 3,
+            },
             "critter_metabolisms": {
                 "critter_slickster": {"in_el": "CarbonDioxide", "out_el": "CrudeOil", "ratio": 0.5, "min_c": 35.0},
                 "critter_drecko": {"scale_gas": "Hydrogen", "shear_el": "ReedFiber", "shear_kg": 2.0},
@@ -1418,7 +1508,7 @@ def main():
             "csharp_rooms": len(room_type_ids),
             "csharp_recipes": sum(len(v) for v in recipes_cs["stations"].values()),
             "csharp_skills": len(cs_skill_ids),
-            "godot_ported_shaders": 18,
+            "godot_ported_shaders": 20,
         })
         with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
             json.dump(mf, f, ensure_ascii=False, indent=2)

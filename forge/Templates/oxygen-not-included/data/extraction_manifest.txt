@@ -1,6 +1,6 @@
 {
   "source_path": "C:\\Temp\\Oxygen",
-  "extracted_at_utc": "2026-11-28T11:01:00.818923+00:00",
+  "extracted_at_utc": "2026-11-29T03:24:00.902302+00:00",
   "counts": {
     "ko_strings": 21114,
     "elements": 196,
@@ -36,7 +36,7 @@
     "unity_materials_total": 285,
     "fmod_stdt_tokens": 8322,
     "fmod_radix_nodes_est": 29697,
-    "godot_ported_shaders": 18,
+    "godot_ported_shaders": 20,
     "embedded_element_textures": 36,
     "embedded_building_textures": 5,
     "embedded_fx_textures": 5,
@@ -51,14 +51,14 @@
     "csharp_typedefs": 17674,
     "csharp_constants": 6798,
     "csharp_tuning_classes": 155,
-    "csharp_building_defs": 165,
+    "csharp_building_defs": 183,
     "csharp_critter_tunings": 10,
     "csharp_crop_configs": 9,
     "csharp_foods": 60,
     "csharp_geysers": 27,
     "csharp_diseases": 5,
     "csharp_rooms": 19,
-    "csharp_recipes": 19,
+    "csharp_recipes": 21,
     "csharp_botany_species": 8,
     "csharp_skills": 54
   },

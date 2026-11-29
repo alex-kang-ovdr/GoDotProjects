@@ -249,6 +249,28 @@ EXTENDED_RECIPES_10 = {
     "monument_top": (["monument_upper_a"], "monument_upper_a", ["option_a"], 96),
 }
 
+# 12th KAnim shard (Pass 20 Wave 10 Thermal/Culinary/StationBuffs/Sanitation/Bridges/Radiant&InsulatedPipes/Luxury)
+EXTENDED_RECIPES_11 = {
+    "space_heater": (["spaceheater"], "spaceheater", ["working_loop", "on", "off"], 76),
+    "liquid_tepidizer": (["boiler"], "boiler", ["working_loop_turbo", "working_loop", "on", "off"], 84),
+    "ice_maker": (["freezerator"], "freezerator", ["working_loop", "on", "off"], 80),
+    "gas_range": (["cookstation_gourmet"], "cookstation_gourmet", ["working_loop", "on", "off"], 84),
+    "food_dehydrator": (["dehydrator"], "dehydrator", ["working_loop", "on", "off"], 84),
+    "spice_grinder": (["spice_grinder"], "spice_grinder", ["working_loop", "on", "default", "off"], 80),
+    "power_control_station": (["electricianworkdesk"], "electricianworkdesk", ["working_loop", "on", "off"], 80),
+    "farm_station": (["planttender"], "planttender", ["working_loop", "on", "off"], 80),
+    "hand_sanitizer": (["handsanitizer"], "handsanitizer", ["working_loop", "on", "off"], 76),
+    "ore_scrubber": (["orescrubber"], "orescrubber", ["working_loop", "on", "off"], 80),
+    "smart_storage": (["smartstoragelocker"], "smartstoragelocker", ["working", "on", "off"], 76),
+    "solid_filter": (["filter_material_conveyor"], "filter_material_conveyor", ["working_loop", "on", "off"], 72),
+    "wire_bridge": (["utilityelectricbridge"], "utilityelectricbridge", ["off"], 68),
+    "logic_bridge": (["logic_bridge"], "logic_bridge", ["off"], 68),
+    "radiant_liquid_pipe": (["utilities_liquid_radiant"], "utilities_liquid_radiant", ["LR", "LRUD", "UD"], 64),
+    "insulated_liquid_pipe": (["utilities_liquid_insulated"], "utilities_liquid_insulated", ["LR", "LRUD", "UD"], 64),
+    "luxury_bed": (["elegantbed"], "elegantbed", ["working_loop", "off"], 84),
+    "mechanical_surfboard": (["mechanical_surfboard"], "mechanical_surfboard", ["working_loop", "on", "off"], 84),
+}
+
 # Duplicant KAnim recipes (combine body_comp_default + body_swap + head_swap + hair_swap + atmosuit + jetsuit)
 DUPE_BUILD_SET = ["body_comp_default", "body_swap", "head_swap", "hair_swap", "atmosuit_basic_blue", "jetsuit_black_default"]
 
@@ -589,6 +611,7 @@ def main() -> int:
     all_recipes.update(EXTENDED_RECIPES_8)
     all_recipes.update(EXTENDED_RECIPES_9)
     all_recipes.update(EXTENDED_RECIPES_10)
+    all_recipes.update(EXTENDED_RECIPES_11)
     for _k, (blist, aname, _clips, _sz) in all_recipes.items():
         for b in blist:
             need_builds.add(b)
@@ -671,6 +694,7 @@ def main() -> int:
     out_buildings_ext8 = {}
     out_buildings_ext9 = {}
     out_buildings_ext10 = {}
+    out_buildings_ext11 = {}
     preview_list = []
 
     for key, (blist, aname, pref_clips, out_sz) in all_recipes.items():
@@ -747,7 +771,8 @@ def main() -> int:
                 out_buildings_ext7 if key in EXTENDED_RECIPES_7 else
                 out_buildings_ext8 if key in EXTENDED_RECIPES_8 else
                 out_buildings_ext9 if key in EXTENDED_RECIPES_9 else
-                out_buildings_ext10
+                out_buildings_ext10 if key in EXTENDED_RECIPES_10 else
+                out_buildings_ext11
             )
             target_dict[key] = {
                 "size": out_sz,
@@ -990,6 +1015,14 @@ def main() -> int:
     with open(ext10_path, "w", encoding="utf-8") as f:
         json.dump(ext10_doc, f, ensure_ascii=False, separators=(",", ":"))
 
+    ext11_doc = {
+        "extracted_at_utc": datetime.now(timezone.utc).isoformat(),
+        "building_sprites": out_buildings_ext11,
+    }
+    ext11_path = os.path.join(args.out, "kanim_sprites_ext11_extracted.txt")
+    with open(ext11_path, "w", encoding="utf-8") as f:
+        json.dump(ext11_doc, f, ensure_ascii=False, separators=(",", ":"))
+
     # Build visual preview sheet
     if preview_list and args.preview:
         cols = 10
@@ -1015,6 +1048,9 @@ def main() -> int:
         "buildings_composited_ext8": len(out_buildings_ext8),
         "buildings_composited_ext9": len(out_buildings_ext9),
         "buildings_composited_ext10": len(out_buildings_ext10),
+        "buildings_composited_ext11": len(out_buildings_ext11),
+        "ext11_keys": list(out_buildings_ext11.keys()),
+        "ext11_file_bytes": os.path.getsize(ext11_path),
         "ext10_keys": list(out_buildings_ext10.keys()),
         "ext10_file_bytes": os.path.getsize(ext10_path),
         "ext9_keys": list(out_buildings_ext9.keys()),

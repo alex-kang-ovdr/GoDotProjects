@@ -45,7 +45,7 @@ static func ensure_loaded() -> void:
 		_decode_tex_dict(tex_doc.get("building_textures", {}), building_textures)
 		_decode_tex_dict(tex_doc.get("fx_textures", {}), fx_textures)
 
-	for kpath: String in ["res://data/kanim_sprites_extracted.txt", "res://data/kanim_sprites_ext_extracted.txt", "res://data/kanim_sprites_ext2_extracted.txt", "res://data/kanim_sprites_ext3_extracted.txt", "res://data/kanim_sprites_ext4_extracted.txt", "res://data/kanim_sprites_ext5_extracted.txt", "res://data/kanim_sprites_ext6_extracted.txt", "res://data/kanim_sprites_ext7_extracted.txt", "res://data/kanim_sprites_ext8_extracted.txt", "res://data/kanim_sprites_ext9_extracted.txt", "res://data/kanim_sprites_ext10_extracted.txt"]:
+	for kpath: String in ["res://data/kanim_sprites_extracted.txt", "res://data/kanim_sprites_ext_extracted.txt", "res://data/kanim_sprites_ext2_extracted.txt", "res://data/kanim_sprites_ext3_extracted.txt", "res://data/kanim_sprites_ext4_extracted.txt", "res://data/kanim_sprites_ext5_extracted.txt", "res://data/kanim_sprites_ext6_extracted.txt", "res://data/kanim_sprites_ext7_extracted.txt", "res://data/kanim_sprites_ext8_extracted.txt", "res://data/kanim_sprites_ext9_extracted.txt", "res://data/kanim_sprites_ext10_extracted.txt", "res://data/kanim_sprites_ext11_extracted.txt"]:
 		var ksp_doc: Variant = _load_json(kpath)
 		if ksp_doc is Dictionary:
 			var bs_v: Variant = ksp_doc.get("building_sprites", {})
@@ -361,7 +361,7 @@ static func get_media_summary() -> String:
 	var spr_n: int = kanim_building_idle.size() + kanim_dupes.size() + (0 if kanim_atmosuit_dupe.is_empty() else 1) + (0 if kanim_jetsuit_dupe.is_empty() else 1)
 	var sfx_n: int = sfx_streams.size()
 	var bgm_n: int = bgm_streams.size()
-	return "텍%d·셰18·KAnim%d·SFX%d·BGM%d" % [tex_n, spr_n, sfx_n, bgm_n]
+	return "텍%d·셰20·KAnim%d·SFX%d·BGM%d" % [tex_n, spr_n, sfx_n, bgm_n]
 
 static func get_complete_audit_lines() -> Array[String]:
 	ensure_loaded()
@@ -400,7 +400,7 @@ static func get_complete_audit_lines() -> Array[String]:
 		kanim_building_idle.size() + kanim_dupes.size() + (0 if kanim_atmosuit_dupe.is_empty() else 1) + (0 if kanim_jetsuit_dupe.is_empty() else 1),
 		int(rendering_inventory.get("kanim_textassets_total", 0)),
 	])
-	lines.append("[셰이더/머티리얼] Unity 셰이더 %d종 (Klei %d · GLSL 역컴파일 %d) · 머티리얼 %d종 (상수추출 %d) · FX텍스처 %d종 · Godot WebGL2 포팅 18종" % [
+	lines.append("[셰이더/머티리얼] Unity 셰이더 %d종 (Klei %d · GLSL 역컴파일 %d) · 머티리얼 %d종 (상수추출 %d) · FX텍스처 %d종 · Godot WebGL2 포팅 20종" % [
 		int(shaders_summary.get("shaders", 0)),
 		klei_shader_names.size(),
 		effect_shader_specs.size(),
@@ -515,10 +515,10 @@ static func get_codex_tab_lines(tab_id: String) -> Array[String]:
 			var fk := String(fk_v)
 			lines.append("• [음식] %s (%s)" % [String(fd[fk]), fk])
 	elif tab_id == "shaders":
-		lines.append("=== 원작 Unity 6 Klei 이펙트 셰이더 역공학 (%d GLSL · %d 머티리얼 · %d FX텍스처 · Godot WebGL2 18종) ===" % [
+		lines.append("=== 원작 Unity 6 Klei 이펙트 셰이더 역공학 (%d GLSL · %d 머티리얼 · %d FX텍스처 · Godot WebGL2 20종) ===" % [
 			effect_shader_specs.size(), effect_materials.size(), shader_textures.size()
 		])
-		lines.append("★ 활성 Godot WebGL2 이펙트 셰이더 18종:")
+		lines.append("★ 활성 Godot WebGL2 이펙트 셰이더 20종:")
 		lines.append("  1) oni_space_sky.gdshader ← Klei/Stars + Klei/NorthernLights (stars_night/stars_travel/aurora_0/aurora_1)")
 		lines.append("  2) oni_backwall_array.gdshader ← Klei/BackWallArray + TiledWall (석고보드 진공기밀 + 열교환판 3x3 온도평형 격자)")
 		lines.append("  3) oni_gas_volume.gdshader ← Klei/GasTest + Klei/Flow + GridCompositor (gasSteam01 + skullgas)")
@@ -531,12 +531,14 @@ static func get_codex_tab_lines(tab_id: String) -> Array[String]:
 		lines.append(" 10) oni_impactor_fx.gdshader ← Klei/DLC4/LargeImpactorCometShader + Visualizer (데몰리오 낙하·미사일 요격·태양등)")
 		lines.append(" 11) oni_laser_nuclear_fx.gdshader ← Klei/AnimationSimple + Sprite2DMask (로보마이너 레이저·체렌코프 원심분리·전도패널)")
 		lines.append(" 12) oni_holo_bridge_fx.gdshader ← Klei/TexturePage + Unlit Transparent (픽셀팩 RGB·배관브리지 아크·기념비 다이아프리즘)")
-		lines.append(" 13) oni_light_compositor.gdshader ← LightBufferCompositor + FogOfWar (동적 라이트맵·주야간)")
-		lines.append(" 14) oni_bloom_lights.gdshader ← PostFX/Blur 5탭 가우시안 블룸 + luma^3 동굴 먼지 + lightrays")
-		lines.append(" 15) oni_overlay_fx.gdshader ← Klei/Stipple(세균) + ScannerNetwork/SkyVisibility(해칭) + 방사선 파동")
-		lines.append(" 16) oni_area_visualizer.gdshader ← Klei/Area Visualizer + BuildingCell + RocketLaunchCondition")
-		lines.append(" 17) oni_conduit_flow.gdshader ← Klei/ConduitBall + SimDebugViewCompositor (배관·전선·논리선·컨베이어 펄스)")
-		lines.append(" 18) oni_atmosphere_fx.gdshader ← Hidden/ColorCorrection3DLut (cc_day_desat/cc_night 3D LUT)")
+		lines.append(" 13) oni_thermal_station_fx.gdshader ← Klei/TexturePage + burner_flame/cryo_spark (가스레인지 화염·제빙기 냉결·복사/단열관·방역미스트)")
+		lines.append(" 14) oni_portal_tuneup_fx.gdshader ← Klei/Sprite2DMask + portal_swirl/tuneup_spark (인쇄기 차원소용돌이·튠업+50%·미세영양2x·전선/논리브리지)")
+		lines.append(" 15) oni_light_compositor.gdshader ← LightBufferCompositor + FogOfWar (동적 라이트맵·주야간)")
+		lines.append(" 16) oni_bloom_lights.gdshader ← PostFX/Blur 5탭 가우시안 블룸 + luma^3 동굴 먼지 + lightrays")
+		lines.append(" 17) oni_overlay_fx.gdshader ← Klei/Stipple(세균) + ScannerNetwork/SkyVisibility(해칭) + 방사선 파동")
+		lines.append(" 18) oni_area_visualizer.gdshader ← Klei/Area Visualizer + BuildingCell + RocketLaunchCondition")
+		lines.append(" 19) oni_conduit_flow.gdshader ← Klei/ConduitBall + SimDebugViewCompositor (배관·전선·논리선·컨베이어 펄스)")
+		lines.append(" 20) oni_atmosphere_fx.gdshader ← Hidden/ColorCorrection3DLut (cc_day_desat/cc_night 3D LUT)")
 		var tkeys: Array = shader_textures.keys()
 		tkeys.sort()
 		var tkeys_s: Array[String] = []

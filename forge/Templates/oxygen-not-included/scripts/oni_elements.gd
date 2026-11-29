@@ -262,6 +262,24 @@ const BUILDING_COLORS := {
 	"logic_multiplexer": Color(0.76, 0.58, 0.98, 1.0),
 	"pixel_pack": Color(0.32, 0.96, 0.88, 1.0),
 	"great_monument": Color(0.86, 0.92, 1.0, 1.0),
+	"space_heater": Color(0.98, 0.54, 0.24, 1.0),
+	"liquid_tepidizer": Color(1.0, 0.42, 0.18, 1.0),
+	"ice_maker": Color(0.46, 0.88, 1.0, 1.0),
+	"gas_range": Color(0.96, 0.62, 0.28, 1.0),
+	"food_dehydrator": Color(0.90, 0.72, 0.36, 1.0),
+	"spice_grinder": Color(0.68, 0.86, 0.36, 1.0),
+	"power_control_station": Color(1.0, 0.84, 0.28, 1.0),
+	"farm_station": Color(0.38, 0.92, 0.52, 1.0),
+	"hand_sanitizer": Color(0.42, 0.96, 0.78, 1.0),
+	"ore_scrubber": Color(0.56, 0.96, 0.44, 1.0),
+	"smart_storage": Color(0.46, 0.78, 0.96, 1.0),
+	"solid_filter": Color(0.94, 0.74, 0.34, 1.0),
+	"wire_bridge": Color(0.96, 0.64, 0.26, 1.0),
+	"logic_bridge": Color(0.34, 0.96, 0.56, 1.0),
+	"radiant_liquid_pipe": Color(0.98, 0.72, 0.26, 1.0),
+	"insulated_liquid_pipe": Color(0.76, 0.66, 0.52, 1.0),
+	"luxury_bed": Color(0.88, 0.62, 0.96, 1.0),
+	"mechanical_surfboard": Color(0.32, 0.86, 1.0, 1.0),
 }
 
 static func ensure_loaded() -> void:
@@ -341,6 +359,12 @@ static func ensure_loaded() -> void:
 			"name_ko": "다이아몬드", "state": "solid", "shc": 0.516, "tc": 80.0, "molar_mass": 12.01,
 			"default_mass": 800.0, "max_mass": 1000.0, "low_c": null, "high_c": 3926.85,
 			"color_val": Color(0.72, 0.94, 1.0, 1.0),
+		}
+	if not elements.has("DehydratedFood"):
+		elements["DehydratedFood"] = {
+			"name_ko": "건조 비상식량", "state": "solid", "shc": 1.20, "tc": 0.15, "molar_mass": 40.0,
+			"default_mass": 10.0, "max_mass": 200.0, "low_c": null, "high_c": null,
+			"color_val": Color(0.94, 0.78, 0.36, 1.0),
 		}
 
 	var raw_tt: Variant = _load_json("res://data/tech_tree_extracted.txt")
@@ -786,6 +810,114 @@ static func ensure_loaded() -> void:
 			"cost_element": "Steel", "cost_kg": 400.0, "build_time": 4.5, "needs_floor": true,
 			"color": BUILDING_COLORS["great_monument"],
 		},
+		"space_heater": {
+			"name_ko": "공간 난방기", "cat": "colony",
+			"desc": "혹한 구역 3x3 기체·실내 온도 최대 70°C 능동 난방 (+18kDTU/s · 120W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.2, "needs_floor": true,
+			"color": BUILDING_COLORS["space_heater"],
+		},
+		"liquid_tepidizer": {
+			"name_ko": "액체 가열기", "cat": "pipe",
+			"desc": "수중 침수 전용 초고출력(+4,064kDTU/s) 액체 가온·해빙 히터 (최대 85°C · 960W)",
+			"cost_element": "Cuprite", "cost_kg": 400.0, "build_time": 3.0,
+			"color": BUILDING_COLORS["liquid_tepidizer"],
+		},
+		"ice_maker": {
+			"name_ko": "제빙기", "cat": "colony",
+			"desc": "청수 0.5kg/s → 고체 얼음(Ice) 냉결 생산 및 80% 열삭제 냉각 (60W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["ice_maker"],
+		},
+		"gas_range": {
+			"name_ko": "가스레인지", "cat": "living",
+			"desc": "천연가스 화염 미식 조리 — 서프 앤 터프·프로스트 버거(음식 품질+6 · 사기+16 · 240W)",
+			"cost_element": "Steel", "cost_kg": 200.0, "build_time": 3.0, "needs_floor": true,
+			"color": BUILDING_COLORS["gas_range"],
+		},
+		"food_dehydrator": {
+			"name_ko": "식품 탈수기", "cat": "living",
+			"desc": "천연가스 열풍 건조 → 부패 0% 반영구 건조 비상식량 패킷 압축 및 청수 회수",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["food_dehydrator"],
+		},
+		"spice_grinder": {
+			"name_ko": "향신료 분쇄기", "cat": "living",
+			"desc": "소금·후추 향신료 조제 → 식사 사기 +3 추가 및 식량 부패율 50% 감속",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["spice_grinder"],
+		},
+		"power_control_station": {
+			"name_ko": "전력 제어 스테이션", "cat": "power",
+			"desc": "발전실 엔지니어 튠업 마이크로칩 적용 → 발전기 출력 +50% 증폭",
+			"cost_element": "Copper", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
+			"color": BUILDING_COLORS["power_control_station"],
+		},
+		"farm_station": {
+			"name_ko": "농업 스테이션", "cat": "colony",
+			"desc": "온실 미세영양소 비료 코팅 → 실내 작물 성장 속도 2.0배(+100%) 가속",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["farm_station"],
+		},
+		"hand_sanitizer": {
+			"name_ko": "손 소독기", "cat": "med",
+			"desc": "배관 불필요 표백석(BleachStone) 살균 — 세균 480,000 즉시 제거 및 손 씻기",
+			"cost_element": "Cuprite", "cost_kg": 100.0, "build_time": 1.8, "needs_floor": true,
+			"color": BUILDING_COLORS["hand_sanitizer"],
+		},
+		"ore_scrubber": {
+			"name_ko": "광석 세척기", "cat": "med",
+			"desc": "염소 기체(ChlorineGas) 기반 채굴 광물·공기 중 점액폐균 480,000 방역 살균",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.2, "needs_floor": true,
+			"color": BUILDING_COLORS["ore_scrubber"],
+		},
+		"smart_storage": {
+			"name_ko": "스마트 저장통", "cat": "auto",
+			"desc": "지정 자원 비축량 임계값 도달 시 초록(GREEN) 자동화 신호 출력 (60W)",
+			"cost_element": "Copper", "cost_kg": 200.0, "build_time": 2.0, "needs_floor": true,
+			"color": BUILDING_COLORS["smart_storage"],
+		},
+		"solid_filter": {
+			"name_ko": "고체 컨베이어 필터", "cat": "auto",
+			"desc": "컨베이어 레일 지정 광물만 우측으로 분리 배출 · 나머지 하단 우회 (120W)",
+			"cost_element": "Cuprite", "cost_kg": 100.0, "build_time": 1.8,
+			"color": BUILDING_COLORS["solid_filter"],
+		},
+		"wire_bridge": {
+			"name_ko": "전선 브리지", "cat": "power",
+			"desc": "교차하는 두 독립 전력망이 합선되지 않고 좌↔우(상↔하) 1칸 점프 연결",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.0,
+			"color": BUILDING_COLORS["wire_bridge"],
+		},
+		"logic_bridge": {
+			"name_ko": "자동화 리본 브리지", "cat": "auto",
+			"desc": "교차하는 두 자동화 신호선이 섞이지 않고 좌↔우(상↔하) 1칸 점프 연결",
+			"cost_element": "Cuprite", "cost_kg": 25.0, "build_time": 1.0,
+			"color": BUILDING_COLORS["logic_bridge"],
+		},
+		"radiant_liquid_pipe": {
+			"name_ko": "복사 액체관", "cat": "pipe", "layer": "liquid_pipe", "pipe_tier": 1,
+			"desc": "열전도율 8배 초고속 냉각·가열 열교환 배관 (냉각 루프 전용)",
+			"cost_element": "Cuprite", "cost_kg": 50.0, "build_time": 1.4,
+			"color": BUILDING_COLORS["radiant_liquid_pipe"],
+		},
+		"insulated_liquid_pipe": {
+			"name_ko": "단열 액체관", "cat": "pipe", "layer": "liquid_pipe", "pipe_tier": 2,
+			"desc": "열전도율 98% 차단(0.02x) 극저온 액체수소·고온 유체 무손실 이송 배관",
+			"cost_element": "SandStone", "cost_kg": 200.0, "build_time": 1.6,
+			"color": BUILDING_COLORS["insulated_liquid_pipe"],
+		},
+		"luxury_bed": {
+			"name_ko": "안락한 침대", "cat": "living", "decor": 30.0,
+			"desc": "고급 개인 침실(사기 +3) 승격 · 장식 +30 · 수면 스태미나 회복 1.5배",
+			"cost_element": "Plastic", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
+			"color": BUILDING_COLORS["luxury_bed"],
+		},
+		"mechanical_surfboard": {
+			"name_ko": "기계식 서핑보드", "cat": "med",
+			"desc": "인공 파도타기 수상 스포츠 휴게 설비 — 복제체 사기 +4 증진 (480W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
+			"color": BUILDING_COLORS["mechanical_surfboard"],
+		},
 	}
 	for ek_v in extra_buildings.keys():
 		var ek := String(ek_v)
@@ -891,7 +1023,7 @@ static func get_building_overheat_c(id: String) -> float:
 	return float(cs.get("overheat_c", 9999.0))
 
 static func is_building_floodable(id: String) -> bool:
-	if id in ["pixel_pack", "conductive_panel", "liquid_bridge", "gas_bridge", "conveyor_bridge", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "logic_multiplexer"]:
+	if id in ["pixel_pack", "conductive_panel", "liquid_bridge", "gas_bridge", "conveyor_bridge", "wire_bridge", "logic_bridge", "solid_filter", "liquid_tepidizer", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "logic_multiplexer"]:
 		return false
 	var cs := get_building_cs(id)
 	if cs.is_empty():
@@ -965,11 +1097,11 @@ static func get_building_aoe_radius(b_id: String) -> int:
 	match b_id:
 		"sun_lamp", "meteor_blaster", "great_monument":
 			return 5
-		"auto_sweeper", "auto_miner", "shearing_station", "milking_station", "space_scanner", "telescope", "motion_sensor", "critter_sensor":
+		"auto_sweeper", "auto_miner", "shearing_station", "milking_station", "space_scanner", "telescope", "motion_sensor", "critter_sensor", "power_control_station", "farm_station":
 			return 4
-		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture", "uranium_centrifuge", "pixel_pack":
+		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture", "uranium_centrifuge", "pixel_pack", "luxury_bed":
 			return 3
-		"flower_pot", "decor_painting", "radbolt_gen", "ice_fan", "algae_terrarium", "carpet_tile":
+		"flower_pot", "decor_painting", "radbolt_gen", "ice_fan", "algae_terrarium", "carpet_tile", "space_heater":
 			return 2
 		"tempshift_plate":
 			return 1

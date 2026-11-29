@@ -115,6 +115,16 @@ var _holo_bridge_tex: ImageTexture
 var _holo_bridge_mat: ShaderMaterial
 var _holo_bridge_sprite: Sprite2D
 
+var _thermal_station_img: Image
+var _thermal_station_tex: ImageTexture
+var _thermal_station_mat: ShaderMaterial
+var _thermal_station_sprite: Sprite2D
+
+var _portal_tuneup_img: Image
+var _portal_tuneup_tex: ImageTexture
+var _portal_tuneup_mat: ShaderMaterial
+var _portal_tuneup_sprite: Sprite2D
+
 var _terrain_fg_node: Node2D
 var _fg_node: Node2D
 var _conduit_fg_node: Node2D
@@ -152,6 +162,8 @@ func get_active_shader_materials() -> Dictionary:
 		"impactor_fx": _impactor_mat,
 		"laser_nuclear_fx": _laser_nuclear_mat,
 		"holo_bridge_fx": _holo_bridge_mat,
+		"thermal_station_fx": _thermal_station_mat,
+		"portal_tuneup_fx": _portal_tuneup_mat,
 	}
 
 func _setup_render_layers() -> void:
@@ -393,6 +405,44 @@ func _setup_render_layers() -> void:
 		_laser_nuclear_sprite.material = _laser_nuclear_mat
 	add_child(_laser_nuclear_sprite)
 
+	# Layer 4d: Wave 10 열조절 화염·제빙 냉결·복사/단열관·방역 미스트 패스
+	_thermal_station_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_thermal_station_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_thermal_station_tex = ImageTexture.create_from_image(_thermal_station_img)
+	_thermal_station_sprite = Sprite2D.new()
+	_thermal_station_sprite.centered = false
+	_thermal_station_sprite.position = Vector2.ZERO
+	_thermal_station_sprite.scale = Vector2(ts_f, ts_f)
+	_thermal_station_sprite.texture = _thermal_station_tex
+	_thermal_station_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_thermal_station_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_thermal_station_sprite.z_index = 4
+	_thermal_station_mat = _load_shader_mat("res://shaders/oni_thermal_station_fx.gdshader")
+	if _thermal_station_mat != null:
+		_thermal_station_mat.set_shader_parameter("burner_flame_tex", OniMedia.get_shader_texture("burner_flame"))
+		_thermal_station_mat.set_shader_parameter("cryo_spark_tex", OniMedia.get_shader_texture("cryo_spark"))
+		_thermal_station_sprite.material = _thermal_station_mat
+	add_child(_thermal_station_sprite)
+
+	# Layer 5d: Wave 10 인쇄기 차원소용돌이·엔지니어 튠업·온실 미세영양·전선/논리 브리지 패스
+	_portal_tuneup_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_portal_tuneup_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_portal_tuneup_tex = ImageTexture.create_from_image(_portal_tuneup_img)
+	_portal_tuneup_sprite = Sprite2D.new()
+	_portal_tuneup_sprite.centered = false
+	_portal_tuneup_sprite.position = Vector2.ZERO
+	_portal_tuneup_sprite.scale = Vector2(ts_f, ts_f)
+	_portal_tuneup_sprite.texture = _portal_tuneup_tex
+	_portal_tuneup_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_portal_tuneup_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_portal_tuneup_sprite.z_index = 5
+	_portal_tuneup_mat = _load_shader_mat("res://shaders/oni_portal_tuneup_fx.gdshader")
+	if _portal_tuneup_mat != null:
+		_portal_tuneup_mat.set_shader_parameter("portal_swirl_tex", OniMedia.get_shader_texture("portal_swirl"))
+		_portal_tuneup_mat.set_shader_parameter("tuneup_spark_tex", OniMedia.get_shader_texture("tuneup_spark"))
+		_portal_tuneup_sprite.material = _portal_tuneup_mat
+	add_child(_portal_tuneup_sprite)
+
 	# Layer 6: GPU 실시간 2D 라이트맵 + FogOfWar 합성 (blend_mul)
 	_light_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
 	_light_img.fill(Color(1, 1, 1, 1))
@@ -599,6 +649,12 @@ func tick_fx(delta: float) -> void:
 	if _laser_nuclear_mat != null:
 		_laser_nuclear_mat.set_shader_parameter("anim_time", _anim_time)
 
+	if _thermal_station_mat != null:
+		_thermal_station_mat.set_shader_parameter("sim_time", _anim_time)
+
+	if _portal_tuneup_mat != null:
+		_portal_tuneup_mat.set_shader_parameter("sim_time", _anim_time)
+
 	var alive: Array[Dictionary] = []
 	for p: Dictionary in _fx_particles:
 		var life: float = float(p["life"]) - delta
@@ -749,7 +805,7 @@ func _update_gpu_textures() -> void:
 					lights.append({"pos": Vector2(x + 0.5, y + 0.5), "radius": 8.4, "color": Color(0.62, 0.54, 0.28)})
 				elif b == "research_station" or b == "diffuser" or b == "algae_terrarium" or b == "electrolyzer" or b == "water_sieve" or b == "oxylite_refinery" or b == "geotuner" or b == "algae_distiller" or b == "soda_fountain":
 					lights.append({"pos": Vector2(x + 0.5, y + 0.5), "radius": 4.6, "color": Color(0.18, 0.30, 0.36)})
-				elif b == "coal_gen" or b == "wood_burner" or b == "electric_grill" or b == "glass_forge" or b == "rust_deoxidizer" or b == "ethanol_distiller" or b == "missile_fabricator":
+				elif b == "coal_gen" or b == "wood_burner" or b == "electric_grill" or b == "gas_range" or b == "food_dehydrator" or b == "space_heater" or b == "liquid_tepidizer" or b == "glass_forge" or b == "rust_deoxidizer" or b == "ethanol_distiller" or b == "missile_fabricator":
 					lights.append({"pos": Vector2(x + 0.5, y + 0.5), "radius": 5.4, "color": Color(0.38, 0.20, 0.06)})
 				elif b == "molecular_forge" or b == "wind_tunnel":
 					lights.append({"pos": Vector2(x + 0.5, y + 0.5), "radius": 5.2, "color": Color(0.28, 0.22, 0.44)})
@@ -1303,6 +1359,61 @@ func _update_gpu_textures() -> void:
 			_laser_nuclear_img.set_pixel(btx, bty, Color(0.98, pv_bm.g, pv_bm.b, pv_bm.a))
 		_laser_nuclear_tex.update(_laser_nuclear_img)
 
+	# 2m) Wave 10 열조절(가스레인지/탈수기/히터/가열기)·제빙 냉결·복사/단열관·손소독/광석세척 미스트 필드
+	if _thermal_station_img != null and _thermal_station_tex != null:
+		_thermal_station_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		for ty_s in range(1, h - 1):
+			for tx_s in range(1, w - 1):
+				var ti_s := world.idx(tx_s, ty_s)
+				var tb_s := world.building[ti_s]
+				var run_s := world.machine_running[ti_s] == 1
+				var tr_v := 0.0
+				if run_s and tb_s in ["gas_range", "food_dehydrator"]:
+					tr_v = 0.92
+				elif run_s and tb_s in ["space_heater", "liquid_tepidizer"]:
+					tr_v = 0.48
+				var tg_v := 0.88 if (run_s and tb_s == "ice_maker") else (0.45 if (run_s and tb_s == "mechanical_surfboard") else 0.0)
+				var tb_v := 0.0
+				if world.has_liquid_pipe[ti_s] == 1:
+					var pt_v := int(world.lpipe_tier[ti_s])
+					if pt_v == 1:
+						tb_v = 0.86
+					elif pt_v == 2:
+						tb_v = 0.42
+				var ta_v := 0.85 if (tb_s in ["hand_sanitizer", "ore_scrubber"] and (run_s or world.germ_count[ti_s] > 10.0)) else 0.0
+				if tr_v > 0.0 or tg_v > 0.0 or tb_v > 0.0 or ta_v > 0.0:
+					_thermal_station_img.set_pixel(tx_s, ty_s, Color(tr_v, tg_v, tb_v, ta_v))
+		_thermal_station_tex.update(_thermal_station_img)
+
+	# 2n) Wave 10 인쇄기 차원소용돌이·엔지니어 튠업(+50%)·온실 미세영양(2.0x)·전선/논리 브리지 필드
+	if _portal_tuneup_img != null and _portal_tuneup_tex != null:
+		_portal_tuneup_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		var pod_r := 0.88 if world.print_ready_timer <= 0.0 else 0.42
+		for py_p: int in [15, 16]:
+			for px_p: int in [23, 24]:
+				if world.in_bounds(px_p, py_p) and world.building[world.idx(px_p, py_p)] == "pod":
+					_portal_tuneup_img.set_pixel(px_p, py_p, Color(pod_r, 0.0, 0.0, 0.0))
+		for py_t in range(1, h - 1):
+			for px_t in range(1, w - 1):
+				var pi_t := world.idx(px_t, py_t)
+				var pb_t := world.building[pi_t]
+				if pb_t.is_empty() or pb_t == "pod":
+					continue
+				var pg_t := 0.0
+				if pb_t == "power_control_station" or (world.tuneup_timer > 0.0 and world.machine_running[pi_t] == 1 and pb_t in ["coal_gen", "natgas_gen", "wood_burner", "petrol_gen", "hydrogen_gen", "steam_turbine"]):
+					pg_t = 0.90
+				var pb_v2 := 0.0
+				if pb_t == "farm_station" or pb_t == "spice_grinder" or (world.micronutrient_timer > 0.0 and pb_t in ["farm_tile", "hydroponic_tile", "planter_box"]):
+					pb_v2 = 0.86
+				var pa_t := 0.0
+				if pb_t == "logic_bridge" or (pb_t == "smart_storage" and world.logic_signal[pi_t] == 1):
+					pa_t = 0.85
+				elif pb_t in ["wire_bridge", "solid_filter", "smart_storage"]:
+					pa_t = 0.48
+				if pg_t > 0.0 or pb_v2 > 0.0 or pa_t > 0.0:
+					_portal_tuneup_img.set_pixel(px_t, py_t, Color(0.0, pg_t, pb_v2, pa_t))
+		_portal_tuneup_tex.update(_portal_tuneup_img)
+
 func _biome_backwall_element(x: int, y: int) -> String:
 	if Vector2(x - 7, y - 14).length() < 6.8:
 		return "Ice"
@@ -1725,7 +1836,7 @@ func _draw_overlay_front() -> void:
 				var i := world.idx(x, y)
 				var is_lw := world.has_logic_wire[i] == 1
 				var b := world.building[i]
-				var is_lb := b in ["smart_battery", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "pixel_pack", "mech_door", "space_scanner", "bunker_door", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_alarm"]
+				var is_lb := b in ["smart_battery", "smart_storage", "logic_bridge", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "pixel_pack", "mech_door", "space_scanner", "bunker_door", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_alarm"]
 				if not is_lw and not is_lb:
 					continue
 				var sig := world.logic_signal[i] == 1
@@ -1795,6 +1906,10 @@ func _draw_overlay_front() -> void:
 							gtag = "CES"
 						elif b == "pixel_pack":
 							gtag = "PXL"
+						elif b == "smart_storage":
+							gtag = "SST"
+						elif b == "logic_bridge":
+							gtag = "LBR"
 						if not gtag.is_empty():
 							_conduit_fg_node.draw_rect(Rect2(cx - 15.0, cy - 19.0, 30.0, 12.0), Color(0.05, 0.08, 0.14, 0.92), true)
 							_conduit_fg_node.draw_string(lfont, Vector2(cx - 14.0, cy - 10.0), gtag, HORIZONTAL_ALIGNMENT_CENTER, 28, 8, lc)
@@ -1958,7 +2073,9 @@ func _draw_conduit_layers_on(c: Node2D, ts: int, bright: bool) -> void:
 			if world.has_liquid_pipe[i] == 1:
 				var lp_dmg := world.lpipe_hp[i] < 95.0
 				var lp_pulse := 0.55 + 0.45 * sin(_anim_time * 9.0)
-				var lpc := Color(1.0, 0.24, 0.22, lp_pulse) if lp_dmg else Color(0.24, 0.64, 0.98, pipe_a)
+				var lp_tier_i := int(world.lpipe_tier[i])
+				var base_lpc := Color(0.98, 0.72, 0.24, pipe_a) if lp_tier_i == 1 else (Color(0.76, 0.66, 0.52, pipe_a) if lp_tier_i == 2 else Color(0.24, 0.64, 0.98, pipe_a))
+				var lpc := Color(1.0, 0.24, 0.22, lp_pulse) if lp_dmg else base_lpc
 				var offset := Vector2(-4, -4)
 				c.draw_circle(Vector2(cx, cy) + offset, pipe_w * 0.6, lpc)
 				for d: Vector2i in dirs:
