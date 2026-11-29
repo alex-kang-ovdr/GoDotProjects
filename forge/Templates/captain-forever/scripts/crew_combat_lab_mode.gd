@@ -1085,6 +1085,7 @@ func install_barrier(a: Vector2i, b: Vector2i, kind: String, level: int = 1, mar
 	if mark_custom:
 		_custom_barriers_dirty = true
 	_mark_barriers_dirty()
+	_invalidate_auto_unit_paths()
 	_sync_barrier_summary_hp()
 	_refresh_tool_buttons()
 	if arena != null:
@@ -1109,6 +1110,7 @@ func upgrade_barrier(a: Vector2i, b: Vector2i) -> int:
 	selected_edge_key = k
 	_custom_barriers_dirty = true
 	_mark_barriers_dirty()
+	_invalidate_auto_unit_paths()
 	_sync_barrier_summary_hp()
 	_refresh_tool_buttons()
 	var mid := (Vector2(bh.a as Vector2i) + Vector2(bh.b as Vector2i)) * 0.5
@@ -1135,6 +1137,7 @@ func remove_barrier(a: Vector2i, b: Vector2i) -> bool:
 		selected_edge_key = ""
 	_custom_barriers_dirty = true
 	_mark_barriers_dirty()
+	_invalidate_auto_unit_paths()
 	_sync_barrier_summary_hp()
 	_refresh_tool_buttons()
 	_push_fx({"kind": "pop", "gx": mid.x, "gy": mid.y, "text": "벽·문 제거!", "color": RED, "t": 0.0, "dur": 0.65})
@@ -1193,9 +1196,21 @@ func _apply_door_lock_state() -> void:
 			bh.open = not door_locked
 			bh.auto_close_t = 0.0
 	_mark_barriers_dirty()
+	_invalidate_auto_unit_paths()
 	_sync_barrier_summary_hp()
 	if arena != null:
 		arena.refresh_layers(true)
+
+func _invalidate_auto_unit_paths() -> void:
+	for u in units:
+		if float(u.hp) <= 0.0 or bool(u.manual_order):
+			continue
+		if float(u.move_t) <= 0.001:
+			u.path = [] as Array[Vector2i]
+			u.goal_cell = u.cell
+		else:
+			u.path = [] as Array[Vector2i]
+			u.goal_cell = u.next_cell
 
 func _sync_barrier_summary_hp() -> void:
 	var sum_hp := 0.0
@@ -2200,12 +2215,8 @@ func _pick_combat_tile_and_path(u: Dictionary, opponents: Array[Dictionary], min
 			if _cand_mask[ci] != 0:
 				continue
 			var opp_d: int = DIR_OPP[d]
-			if is_def:
-				if _is_edge_blocking_melee_idx(ci, opp_d):
-					continue
-			else:
-				if _is_edge_solid_wall_idx(ci, opp_d):
-					continue
+			if _is_edge_blocking_melee_idx(ci, opp_d):
+				continue
 			if _is_idx_claimed_by_team(ci, is_def, uid):
 				continue
 			if ci == start_i:
@@ -2222,12 +2233,8 @@ func _pick_combat_tile_and_path(u: Dictionary, opponents: Array[Dictionary], min
 			if _cand_mask[dci] != 0:
 				continue
 			var opp_dg: int = DIAG_OPP[dg]
-			if is_def:
-				if _is_diagonal_melee_blocked_idx(dcx, dcy, opp_dg):
-					continue
-			else:
-				if _is_diagonal_wall_blocked_idx(dcx, dcy, opp_dg):
-					continue
+			if _is_diagonal_melee_blocked_idx(dcx, dcy, opp_dg):
+				continue
 			if _is_idx_claimed_by_team(dci, is_def, uid):
 				continue
 			if dci == start_i:
