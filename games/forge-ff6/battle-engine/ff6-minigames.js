@@ -215,7 +215,7 @@ window.FF6MiniGames = (() => {
     { icon: '🐥', key: 'cho',  label: '초코보', abilityId: 211, ko: '초코보 러시' },
     { icon: '✈',  key: 'air',  label: '비공정', abilityId: 212, ko: '다이빙 봄' },
     { icon: '7️⃣', key: 'sev',  label: '세븐',   abilityId: 213, ko: '세븐 플래시' },
-    { icon: '🐉', key: 'bah',  label: '용',     abilityId: 213, ko: '세븐 플래시(바하무트)' },
+    { icon: '🐉', key: 'bah',  label: '용',     abilityId: 112, ko: '메가 플레어(바하무트)' },
     { icon: '☠️', key: 'bar',  label: 'BAR',    abilityId: 215, ko: '조커 데스' },
   ];
 
@@ -289,7 +289,7 @@ window.FF6MiniGames = (() => {
           chosen = SLOT_SYMS[0]; // Mysidian Rabbit consolation
           hintEl.textContent = `불일치 → [${chosen.ko}] 발동!`;
         }
-        const ab = abMap.get(chosen.abilityId) || abilities[0];
+        const ab = abMap.get(chosen.abilityId) || { id: chosen.abilityId, ko: chosen.ko, en: chosen.key } || abilities[0];
         setTimeout(() => { if (ab) onConfirm(ab); }, 420);
       }
     }

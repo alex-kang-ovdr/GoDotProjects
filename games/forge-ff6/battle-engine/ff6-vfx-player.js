@@ -42,6 +42,7 @@ window.FF6VfxPlayer = (() => {
   );
   const MISS_IMG = loadImage('Battle/MissSprite/Battle_Common_DamageNumber_Miss_1.png');
   const CURSOR_IMG = loadImage('Common/Sprites/UI_Common_Cursor01.png');
+  const SHADOW_IMG = loadImage('Chara/Battle/shadow_bt.png');
   const COND_IMGS = {
     poison: loadImage('ConditionEffect/Sprites/Common_Conditon_Effect_Poison.png'),
     blind: loadImage('ConditionEffect/Sprites/Common_Conditon_Effect_Blind.png'),
@@ -60,6 +61,47 @@ window.FF6VfxPlayer = (() => {
     35: 'WalkB_01', 36: 'WalkB_02', 37: 'WalkR_00', 38: 'WalkR_01', 39: 'WalkR_02', 40: 'IdleR_00',
     44: 'Fall_00',
   });
+
+  // Authentic FF6 per-hero StartAction & Dance choreography Unity prefabs (all 12 unique command heroes!)
+  const HERO_START_VFX = Object.freeze({
+    2:  'ef_ff6_startactionlock',
+    3:  'ef_ff6_startactioncayenne',
+    4:  'ef_ff6_startactionshadow',
+    5:  'ef_ff6_startactionedgar',
+    6:  'ef_ff6_startactionmash',
+    7:  'ef_ff6_startactionceles',
+    8:  'ef_ff6_startactionstragus',
+    9:  'ef_ff6_startactionrelm',
+    10: 'ef_ff6_startactionsetzur',
+    11: 'ef_ff6_startactionmog',
+    12: 'ef_ff6_startactiongau',
+    13: 'ef_ff6_startactiongogo',
+  });
+
+  function getHeroStartVfxName(heroId, cmdKey) {
+    if (cmdKey === 'dance') return 'ef_ff6_dance';
+    return HERO_START_VFX[heroId] || '';
+  }
+
+  /**
+   * Draw authentic FF6 Pixel Remaster ground shadow sprite (Chara/Battle/shadow_bt.png)!
+   */
+  function drawGroundShadow(ctx, x, y, scale) {
+    const sc = scale || 1.0;
+    if (SHADOW_IMG && SHADOW_IMG.complete && SHADOW_IMG.naturalWidth > 0) {
+      const dw = Math.round(SHADOW_IMG.naturalWidth * BATTLE_SCALE * sc);
+      const dh = Math.round(SHADOW_IMG.naturalHeight * BATTLE_SCALE * sc);
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(SHADOW_IMG, Math.round(x - dw / 2), Math.round(y - dh / 2), dw, dh);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,0.44)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, Math.round(15 * sc), Math.round(5 * sc), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   /**
    * Return the authentic Unity Cast Aura prefab name for a given skill category or ability type.
@@ -1085,7 +1127,7 @@ window.FF6VfxPlayer = (() => {
         bgTint: null, bgRaster: null, bgOverrideTex: '',
         screenInvert: 0, screenWhite: 0,
         entityFlash: null, entityTint: null, entityCut: null,
-        entityDissolve: 0, entityShudder: null,
+        entityDissolve: 0, entityShudder: null, morphSwap: false,
         casterMove: null, targetMove: null, targetFlipY: false,
         partyMoves: null,
         casterAfterimage: null, casterMotion: '', casterFlipX: false,
@@ -1120,6 +1162,15 @@ window.FF6VfxPlayer = (() => {
               latestMotionFlip = !!r.rev;
               latestMotionTime = dly;
             }
+          }
+          continue;
+        }
+
+        // 1b) Morph / DirectSprite swap trigger (type=12 in ef_ff6_transform / ef_ff6_transformrevert!)
+        if (r.type === 12) {
+          if (t >= dly) {
+            out.morphSwap = true;
+            addLbl('트랜스 변신');
           }
           continue;
         }
@@ -2012,7 +2063,7 @@ window.FF6VfxPlayer = (() => {
       bgTint: null, bgRaster: null, bgOverrideTex: '',
       screenInvert: 0, screenWhite: 0,
       entityFlash: null, entityTint: null, entityCut: null,
-      entityDissolve: 0, entityShudder: null,
+      entityDissolve: 0, entityShudder: null, morphSwap: false,
       casterMove: null, targetMove: null, targetFlipY: false,
       partyMoves: null,
       casterAfterimage: null, casterMotion: '', casterFlipX: false,
@@ -2035,6 +2086,7 @@ window.FF6VfxPlayer = (() => {
       if (st.entityCut) agg.entityCut = st.entityCut;
       if (st.entityDissolve > agg.entityDissolve) agg.entityDissolve = st.entityDissolve;
       if (st.entityShudder) agg.entityShudder = st.entityShudder;
+      if (st.morphSwap) agg.morphSwap = true;
       if (st.casterMove) agg.casterMove = st.casterMove;
       if (st.targetMove) agg.targetMove = st.targetMove;
       if (st.partyMoves) agg.partyMoves = st.partyMoves;
@@ -2204,6 +2256,9 @@ window.FF6VfxPlayer = (() => {
     loadVfxPrefab,
     registerVfxPrefab,
     getCastAuraVfxName,
+    HERO_START_VFX,
+    getHeroStartVfxName,
+    drawGroundShadow,
     drawBattleBackground,
     drawMultiSpriteOverlay,
     drawDiceOverlay,

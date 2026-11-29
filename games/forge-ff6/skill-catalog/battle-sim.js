@@ -98,16 +98,23 @@ window.FF6BattleSim = (() => {
     trance: { dir: 'BC_FF6_P001_TR', name: '티나(트랜스)', hp: 3420, mp: 420, wp: 'Battle/BattleWeapon/WP_FF6_Sw01_C00/Default_00.png' },
     locke:  { dir: 'BC_FF6_P002', name: '로크', hp: 3180, mp: 210, wp: 'Battle/BattleWeapon/WP_FF6_Kn01_C00/Default_00.png' },
     cyan:   { dir: 'BC_FF6_P003', name: '카이엔', hp: 3850, mp: 180, wp: 'Battle/BattleWeapon/WP_FF6_Kt01_C00/Default_00.png' },
+    shadow: { dir: 'BC_FF6_P004', name: '섀도우', hp: 3480, mp: 200, wp: 'Battle/BattleWeapon/WP_FF6_Kn01_C00/Default_00.png' },
     edgar:  { dir: 'BC_FF6_P005', name: '에드거', hp: 3640, mp: 240, wp: 'Battle/BattleWeapon/WP_FF6_Sp01_C00/Default_00.png' },
     sabin:  { dir: 'BC_FF6_P006', name: '매슈', hp: 4120, mp: 190, wp: 'Battle/BattleWeapon/WP_FF6_Cw01_C00/Default_00.png' },
     celes:  { dir: 'BC_FF6_P007', name: '셀리스', hp: 3310, mp: 390, wp: 'Battle/BattleWeapon/WP_FF6_Sw02_C00/Default_00.png' },
     strago: { dir: 'BC_FF6_P008', name: '스트라고스', hp: 2980, mp: 410, wp: 'Battle/BattleWeapon/WP_FF6_Rd01_C00/Default_00.png' },
+    relm:   { dir: 'BC_FF6_P009', name: '렐름', hp: 2780, mp: 430, wp: 'Battle/BattleWeapon/WP_FF6_Pn01_C00/Default_00.png' },
     setzer: { dir: 'BC_FF6_P010', name: '세쳐', hp: 3250, mp: 260, wp: 'Battle/BattleWeapon/WP_FF6_Dk01_C00/Default_00.png' },
     mog:    { dir: 'BC_FF6_P011', name: '모그', hp: 3090, mp: 310, wp: 'Battle/BattleWeapon/WP_FF6_Sp01_C00/Default_00.png' },
     gau:    { dir: 'BC_FF6_P012', name: '가우', hp: 3510, mp: 220, wp: '' },
   };
 
   function pickCasterKey(sk, isTrance) {
+    const vn = (sk.vfx_name || '').toLowerCase();
+    if (vn === 'ef_ff6_iswildfang' || vn === 'ef_ff6_istakedown') return 'shadow';
+    if (vn === 'ef_ff6_runic') return 'celes';
+    if (vn === 'ef_ff6_sketch') return 'relm';
+    if (vn === 'ef_ff6_transform') return 'terra';
     if (sk.cat === 'bushido') return 'cyan';
     if (sk.cat === 'blitz') return 'sabin';
     if (sk.cat === 'tools') return 'edgar';
@@ -134,7 +141,7 @@ window.FF6BattleSim = (() => {
       sk.range_ko === '아군 단일' ||
       sk.range_ko === '아군 전체' ||
       sk.range_ko === '자신' ||
-      /헤이스트|헤이스가|프로테스|셸|리플렉|리제네|플로트|리레이즈|투명|분신|케알|레이즈|에스나/i.test(sk.name_ko || '')
+      /헤이스트|헤이스가|프로테스|셸|리플렉|리제네|플로트|리레이즈|투명|분신|케알|레이즈|에스나|트랜스|마봉검|미시디아 토끼/i.test(sk.name_ko || '')
     );
     const multiDef = (sk.range_ko || '').includes('전체') || sk.cat === 'esper' || sk.cat === 'dance' ? 'multi' : 'single';
     const defBg = sk.cat === 'esper' || sk.cat === 'desperation' ? 'BG_FF6_12'
@@ -314,7 +321,10 @@ window.FF6BattleSim = (() => {
 
       party.forEach((h) => {
         ['Idle_00', 'WalkL_00', 'WalkL_01', 'Ready_00', 'SkillReady_00', 'SkillReady_01', 'HandsUp_00', 'HandsUpB_00', 'LeftAttack_00', 'Dying_00', 'Damage_00', 'Win_00', 'WinR_00']
-          .forEach((f) => heroSprite(h.dir, f));
+          .forEach((f) => {
+            heroSprite(h.dir, f);
+            if (h.dir === 'BC_FF6_P001') heroSprite('BC_FF6_P001_TR', f);
+          });
       });
 
       const activeVfxList = [];
@@ -515,7 +525,10 @@ window.FF6BattleSim = (() => {
 
         const rState = V.mergeReactionStates(activeVfxList);
 
-        // Apply authentic v4 character motion choreography (MoveCharaV2 / CharaVoltex / MoveCharaRandom / Sprite / Afterimage)!
+        // Apply authentic v4/v8 character motion choreography + mid-flame Trance Morph!
+        if (!isMonsterCast && rState.morphSwap && caster.dir === 'BC_FF6_P001') {
+          caster.dir = 'BC_FF6_P001_TR';
+        }
         if (!isMonsterCast && rState.casterMove) {
           caster.x = rState.casterMove.x;
           caster.y = rState.casterMove.y;
@@ -649,8 +662,7 @@ window.FF6BattleSim = (() => {
           const fr = h.hitFlash > 0 && !isAllyHeal ? 'Damage_00' : (pm && pm.dy < -12 ? 'HandsUp_00' : h.frame);
           const sp = heroSprite(h.dir, fr);
           const shadowY = (idx === 0 && !isMonsterCast && rState.casterMove) || pm ? Math.max(hy + 22, h.baseY + 22) : hy + 22;
-          ctx.fillStyle = 'rgba(0,0,0,0.42)';
-          ctx.beginPath(); ctx.ellipse(hx, shadowY, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+          V.drawGroundShadow(ctx, hx, shadowY, 1.0);
           if (sp && sp.complete && sp.naturalWidth > 0) {
             const sz = V.getUnitSpriteSize(sp);
             if (idx === 0 && afterimageTrail.length) {
@@ -1472,17 +1484,35 @@ window.FF6BattleSim = (() => {
       if (battle.shakeAmp > 0.2) battle.shakeAmp *= 0.87; else battle.shakeAmp = 0;
       if (battle.screenFlash > 0.02) battle.screenFlash *= 0.84; else battle.screenFlash = 0;
 
-      // Dissolve dead monsters
+      // Dissolve dead monsters (+ Final Boss Kefka authentic ef_ff6_lastbossend Finale!)
       battle.enemies.forEach((en) => {
         if (en.hp <= 0) {
           if (!en.deathSePlayed) {
             en.deathSePlayed = true;
-            playSe(en.boss ? db.audioSys.seBossDead : db.audioSys.seDead, 0.8);
+            const isKefkaBoss = en.monsterId === 299 || battle.fm.id === 515;
+            if (isKefkaBoss && !battle.kefkaFinaleStarted) {
+              battle.kefkaFinaleStarted = true;
+              battle.kefkaFinaleTimer = 4.2;
+              showBanner('케프카가 붕괴하며 소멸한다...!', 4.0);
+              if (db.audioSys.seKefkaLaugh) playSe(db.audioSys.seKefkaLaugh, 0.9);
+              playSe(db.audioSys.seBossDead, 0.85);
+              V.loadVfxPrefab('ef_ff6_lastbossend').then((kpf) => {
+                if (!disposed && battle && kpf) {
+                  battle.vfxList.push(new V.VfxInstance(kpf, [{ x: en.x, y: en.y, w: 120, h: 140 }], { silent: true }));
+                }
+              });
+            } else {
+              playSe(en.boss ? db.audioSys.seBossDead : db.audioSys.seDead, 0.8);
+            }
           }
-          en.dissolve = Math.min(1, en.dissolve + dt * (en.boss ? 0.65 : 1.35));
+          const dissolveSpd = (en.monsterId === 299 || battle.fm.id === 515) ? 0.24 : (en.boss ? 0.65 : 1.35);
+          en.dissolve = Math.min(1, en.dissolve + dt * dissolveSpd);
         }
         if (en.hitFlash > 0) en.hitFlash = Math.max(0, en.hitFlash - dt);
       });
+      if (battle.kefkaFinaleTimer > 0) {
+        battle.kefkaFinaleTimer = Math.max(0, battle.kefkaFinaleTimer - dt);
+      }
       battle.party.forEach((h) => {
         if (h.hitFlash > 0) h.hitFlash = Math.max(0, h.hitFlash - dt);
         if (h.afterimages && h.afterimages.length) {
@@ -1522,10 +1552,11 @@ window.FF6BattleSim = (() => {
         }
       }
 
-      // Check Victory / Defeat when idle
+      // Check Victory / Defeat when idle (wait for Kefka LastBossEnd finale!)
       const aliveEnemies = battle.enemies.filter((e) => e.hp > 0);
       const aliveHeroes = battle.party.filter((h) => h.hp > 0);
       if (aliveEnemies.length === 0) {
+        if (battle.kefkaFinaleTimer > 0) return;
         battle.status = 'victory';
         battle.victoryTimer = 0;
         battle.party.forEach((h) => { if (h.hp > 0) h.frame = 'Win_00'; });
@@ -1626,6 +1657,11 @@ window.FF6BattleSim = (() => {
               if (u.tranceTimer >= 26) {
                 u.conds.delete(F.COND.TRANCE);
                 pushLog('트랜스 종료', `${u.name}의 트랜스가 해제되었습니다.`);
+                V.loadVfxPrefab('ef_ff6_transformrevert').then((rpf) => {
+                  if (!disposed && battle && rpf) {
+                    battle.vfxList.push(new V.VfxInstance(rpf, [{ x: u.x, y: u.y, w: 53, h: 53 }], { casterAnchor: { x: u.x, y: u.y, w: 53, h: 53 }, silent: true }));
+                  }
+                });
               }
             }
           });
@@ -1741,6 +1777,15 @@ window.FF6BattleSim = (() => {
         vfxName = action.weapon.vfx || 'ef_ff6_hitwhite';
         se1 = action.weapon.throwSe || action.weapon.se1 || '';
         se2 = action.weapon.throwSe ? (action.weapon.se1 || '') : '';
+      } else if (action.type === 'trance') {
+        vfxName = 'ef_ff6_transform';
+        se1 = 'Audio/ff6_battle_effect/SWAV_ff6_se944_transform.wav';
+      } else if (action.type === 'runic') {
+        vfxName = 'ef_ff6_runic';
+        se1 = 'Audio/ff6_battle_effect/SWAV_ff6_se838_runic.wav';
+      } else if (action.type === 'sketch') {
+        vfxName = 'ef_ff6_sketch';
+        se1 = 'Audio/ff6_battle_effect/SWAV_ff6_se967_sketch.wav';
       } else if (action.type === 'item' && action.item) {
         vfxName = action.item.vfx || 'ef_ff6_cure';
         se1 = action.item.se1 || '';
@@ -1768,25 +1813,30 @@ window.FF6BattleSim = (() => {
       const trailSlashName = (action.type === 'fight' && !actor.isEnemy)
         ? `ef_ff6_trailslash01${slashColors[(actor.weapon && actor.weapon.attr) || 0] || 'gray'}`
         : '';
+      const isUniqueStart = !actor.isEnemy && (action.type === 'steal' || action.type === 'throw' || (action.type === 'ability' && ab && ab.type !== 1 && ab.type !== 2 && ab.type !== 3));
+      const startVfxName = isUniqueStart ? V.getHeroStartVfxName(actor.heroId, actor.cmdKey) : '';
       const exec = {
         actor, action, ab, targets, runicAbsorber,
-        vfxName, castAuraName, trailSlashName, se1, se2, vfxPrefab: null, castAuraPrefab: null, trailSlashPrefab: null,
+        vfxName, castAuraName, trailSlashName, startVfxName, se1, se2,
+        vfxPrefab: null, castAuraPrefab: null, trailSlashPrefab: null, startVfxPrefab: null,
         t: 0, phase: 'step_in',
         castAuraFired: false, vfxFired: false, impactDone: false,
         vfxDur: 0.95, impactAt: 0.85, endAt: 1.55,
       };
       battle.currentExec = exec;
 
-      // Load Unity VFX prefab + authentic school Cast Aura + elemental TrailSlash prefabs asynchronously!
-      const [pf, caf, tsf] = await Promise.all([
+      // Load Unity VFX prefab + authentic school Cast Aura + elemental TrailSlash + hero StartAction prefabs asynchronously!
+      const [pf, caf, tsf, svf] = await Promise.all([
         vfxName ? V.loadVfxPrefab(vfxName) : Promise.resolve(null),
         castAuraName ? V.loadVfxPrefab(castAuraName) : Promise.resolve(null),
         trailSlashName ? V.loadVfxPrefab(trailSlashName) : Promise.resolve(null),
+        startVfxName ? V.loadVfxPrefab(startVfxName) : Promise.resolve(null),
       ]);
       if (battle && battle.currentExec === exec) {
         exec.vfxPrefab = pf;
         exec.castAuraPrefab = caf;
         exec.trailSlashPrefab = tsf;
+        exec.startVfxPrefab = svf;
         if (pf) {
           exec.vfxDur = Math.min(6.0, Math.max(0.85, pf.duration || 1.0));
           exec.impactAt = 0.45 + (pf.dmgCalcAt != null ? pf.dmgCalcAt : Math.min(2.6, exec.vfxDur * 0.52));
@@ -1882,13 +1932,21 @@ window.FF6BattleSim = (() => {
         if (ex.trailSlashPrefab) {
           battle.vfxList.push(new V.VfxInstance(ex.trailSlashPrefab, anchors, { casterAnchor, silent: true }));
         }
+        const pfHasMove = !!(ex.vfxPrefab && ex.vfxPrefab.reactions && ex.vfxPrefab.reactions.some((r) => r.type === 24 || r.type === 33 || r.type === 34));
+        if (ex.startVfxPrefab && !pfHasMove) {
+          battle.vfxList.push(new V.VfxInstance(ex.startVfxPrefab, anchors, { casterAnchor, silent: !ex.startVfxPrefab.audio }));
+        }
         if (ex.se1 && !(ex.vfxPrefab && ex.vfxPrefab.audio && ex.vfxPrefab.audio.se1)) {
           playSe(ex.se1, { vol: 0.9, label: 'se1' });
         }
       }
 
-      // Apply authentic v4 character motion choreography + persistent Mog Dance terrain swap!
+      // Apply authentic v4/v8 character motion choreography + mid-flame Trance Morph + persistent Mog Dance terrain swap!
       const liveRx = V.mergeReactionStates(battle.vfxList);
+      if (action.type === 'trance' && liveRx.morphSwap && !actor.conds.has(F.COND.TRANCE)) {
+        actor.conds.add(F.COND.TRANCE);
+        actor.tranceTimer = 0;
+      }
       if (liveRx.bgOverrideTex) {
         const normBg = liveRx.bgOverrideTex.replace(/bg_ff6_(\d+)/gi, (_, n) => `BG_FF6_${n}`);
         if (battle.activeBgPath !== normBg) {
@@ -1991,11 +2049,45 @@ window.FF6BattleSim = (() => {
       }
       if (runicAbsorber) {
         runicAbsorber.conds.delete(F.COND.RUNIC);
-        if (db.audioSys.seGuard) playSe(db.audioSys.seGuard, 0.85);
+        playSe('Audio/ff6_battle_effect/SWAV_ff6_se838_runic.wav', { vol: 0.9, label: '마봉검 흡수' });
+        V.loadVfxPrefab('ef_ff6_runic').then((rpf) => {
+          if (!disposed && battle && rpf) {
+            battle.vfxList.push(new V.VfxInstance(rpf, [{ x: runicAbsorber.x, y: runicAbsorber.y, w: 53, h: 53 }], {
+              casterAnchor: { x: runicAbsorber.x, y: runicAbsorber.y, w: 53, h: 53 }, silent: true,
+            }));
+          }
+        });
         const mpGain = Math.max(5, ab ? ab.mp : 10);
         runicAbsorber.mp = Math.min(runicAbsorber.maxMp, runicAbsorber.mp + mpGain);
         spawnPopup(runicAbsorber, `+${mpGain}`, true, false, '마봉검 MP흡수');
         pushLog('마봉검 흡수!', `${runicAbsorber.name}이(가) [${ab.ko}]을(를) 마봉검으로 무효화! MP +${mpGain}`);
+        return;
+      }
+
+      // Relm's Authentic Sketch (ef_ff6_sketch -> extracts & fires target enemy's real AI signature ability!)
+      if (action.type === 'sketch' && targets[0]) {
+        const tg = targets[0];
+        let skId = 49; // fallback Firaga
+        if (tg.aiVM && tg.aiVM.script && Array.isArray(tg.aiVM.script.ops)) {
+          const foundIds = [];
+          for (const op of tg.aiVM.script.ops) {
+            if ((op.op === 'Act' || op.op === 'LoopAct' || op.op === 'CounterAct') && Array.isArray(op.args)) {
+              for (const arg of op.args) {
+                const n = Number(arg);
+                if (n > 1 && db.abilities[n] && db.abilities[n].vfx) foundIds.push(n);
+              }
+            }
+          }
+          if (foundIds.length) skId = foundIds[Math.floor(Math.random() * foundIds.length)];
+        }
+        const skAb = db.abilities[skId] || db.abilities[49];
+        const skMulti = skAb && (skAb.range === 2 || skAb.range === 4 || skAb.range === 5 || skAb.range === 12);
+        pushLog('렐름 스케치!', `${actor.name}이(가) [${tg.name}]을(를) 그려 [${skAb.ko}] 재현 발동!`);
+        battle.actionQueue.unshift({
+          actor,
+          action: { type: 'ability', abilityId: skAb.id, targetSide: 'enemy', isMulti: skMulti, label: `🎨 스케치 ${skAb.ko}` },
+          target: skMulti ? null : tg,
+        });
         return;
       }
 
@@ -2254,6 +2346,23 @@ window.FF6BattleSim = (() => {
     }
 
     function applyHitResult(actor, tg, res, ab, hitCtx) {
+      // Authentic FF6 Shadow (heroId === 4) loyal hound INTERCEPTOR 50% physical guard + Takedown/Wild Fang counter!
+      if (!tg.isEnemy && actor.isEnemy && res.hit && !res.heal) {
+        const icp = F.calcInterceptorProc(tg, hitCtx);
+        if (icp.triggered) {
+          if (db.audioSys.seGuard) playSe(db.audioSys.seGuard, 0.85);
+          spawnPopup(tg, 'GUARD', true, true, '🐕 인터셉터 방어!');
+          pushLog('인터셉터!', `섀도우의 충견 인터셉터가 공격을 막고 [${icp.label}] 반격 발동!`);
+          battle.actionQueue.unshift({
+            actor: tg,
+            action: { type: 'ability', abilityId: icp.abilityId, targetSide: 'enemy', isMulti: false, label: `🐕 인터셉터 ${icp.label}` },
+            target: actor,
+            isCounter: true,
+          });
+          return;
+        }
+      }
+
       if (res.consumeImage) tg.conds.delete(F.COND.IMAGE);
       if (res.golemAbsorbed) {
         tg.golemHp = Math.max(0, (tg.golemHp || 0) - res.golemAbsorbed);
@@ -2278,6 +2387,9 @@ window.FF6BattleSim = (() => {
       if (res.hit && res.damage > 0) {
         if (res.heal) {
           tg.hp = Math.min(tg.maxHp, tg.hp + res.damage);
+          if (res.cureStatus) {
+            [F.COND.POISON, F.COND.BLIND, F.COND.SILENCE, F.COND.SLEEP, F.COND.CONFUSE, F.COND.PETRIFY, F.COND.IMP, F.COND.SAP].forEach((c) => tg.conds.delete(c));
+          }
         } else {
           tg.hp = Math.max(0, tg.hp - res.damage);
           // Physical hit wakes up Sleep & Confuse!
@@ -2444,9 +2556,8 @@ window.FF6BattleSim = (() => {
         const sp = heroSprite(dir, fr);
         const floatY = h.conds.has(F.COND.FLOAT) ? Math.sin(tSec * 5 + idx) * 4 - 8 : 0;
 
-        // Shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.44)';
-        ctx.beginPath(); ctx.ellipse(hx, Math.max(hy + 20, h.baseY + 20), 15, 5, 0, 0, Math.PI * 2); ctx.fill();
+        // Authentic FF6 Pixel Remaster ground shadow sprite (Chara/Battle/shadow_bt.png)
+        V.drawGroundShadow(ctx, hx, Math.max(hy + 20, h.baseY + 20), 1.0);
 
         // Runic / Trance / Reflect / Protect / Shell subtle aura
         if (h.hp > 0 && (h.conds.has(F.COND.TRANCE) || h.conds.has(F.COND.RUNIC) || h.conds.has(F.COND.REFLECT))) {
@@ -2691,9 +2802,7 @@ window.FF6BattleSim = (() => {
         battle.uiMode = 'throw';
         renderSubMenu(h);
       } else if (h.cmdKey === 'sketch') {
-        // Sketch casts a random enemy's signature attack!
-        const en = pickRandomAlive(battle.enemies);
-        enterTargetSelect({ type: 'ability', abilityId: 49, targetSide: 'enemy', isMulti: false, canToggleMulti: false, label: `스케치(${en.name})` });
+        enterTargetSelect({ type: 'sketch', targetSide: 'enemy', isMulti: false, canToggleMulti: false, label: '스케치' });
       } else if (h.cmdKey === 'mimic') {
         if (battle.lastHeroAction) {
           enqueueHeroAction(h, { ...battle.lastHeroAction.action, label: `흉내내기(${battle.lastHeroAction.action.label})` }, battle.lastHeroAction.target);

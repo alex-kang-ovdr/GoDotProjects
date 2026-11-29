@@ -228,6 +228,44 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
   - `v7_magiteklaser.png`: 7.75사이클 멀티플립북 마도 레이저 링 발사.
   - `v7_trailslash_and_net.png`: 적/청/황/녹 4색 Unity `TrailSlash` 초승달 검기 + `ef_ff6_net` 서브 이미터 거미줄 전개 + 케프카 `Dissolve(36)` 소멸 화염 확인 완료.
 
+---
+
+## 10. 영웅 고유 액션 VFX 전수 연동·인터셉터/스케치/마봉검/트랜스 변신·머티리얼 셰이더 토글 정제 (v8)
+
+### 10.1 Unity 머티리얼 셰이더 토글 게이트 정제 (`781`종 번들 / `3,401`개 머티리얼 전수 감사)
+- Unity Custom Effect 셰이더(`m_ShaderKeywords` × `m_SavedProperties.m_Floats`) 전수 분석 결과, 인스펙터에서 비활성화된 토글 뒤에 이전 프리셋 값이 잔류하는 사례 `1,345`건을 확인·제거:
+  - `_UseGradient > 0.5` / `GRDIENT_ON` (`1,849`건 100% 일치, 불일치 `0`건): 비활성 상태의 잔류 `_GradientBlackColor`/`_GradientWhiteColor` **`594`건** 제거 → `EF_FF6_SlotChokobo04` 등 컬러 스프라이트 파티클의 오탐 갈색 틴트를 완전 해소하고 원작 황금빛 초코보 색상 복원.
+  - `_BaseScroll > 0.5` / `SCROLL_ON`: 비활성 잔류 `_BaseScrollX/Y` **`487`건** 제거.
+  - `_UseMask > 0.5` / `MASK_ON`: 비활성 잔류 `_MaskTex` **`264`건** 제거.
+
+### 10.2 영웅 핵심 고유 메커니즘·12인 시작 오라·최종 보스 격파 피날레·정본 바닥 그림자 복원
+- **티나 환수 변신 (`ef_ff6_transform` / `ef_ff6_transformrevert` + `ReactionType 12 morphSwap`)**:
+  - `ff6-vfx-player.js`에 `ReactionType 12`(`morphSwap: true`, `t >= 0.4s`) 추가, 모드 1 미리보기·모드 2 실전 전투 모두 불꽃 한가운데서 실시간으로 분홍빛 환수 티나(`BC_FF6_P001_TR`) 스프라이트로 교체되고 트랜스 종료 시 `ef_ff6_transformrevert` 재생.
+- **셀리스 마봉검 (`ef_ff6_runic` + `SWAV_ff6_se838_runic.wav`)**:
+  - 마봉검 자세 발동 시점과 적 마법을 MP로 흡수하는 순간 모두 정본 Unity `ef_ff6_runic` 검기 오라와 전용 효과음을 재생.
+- **섀도우 충견 인터셉터 (`calcInterceptorProc` + `ef_ff6_istakedown` / `ef_ff6_iswildfang`)**:
+  - 섀도우 물리 피격 시 50% 확률로 인터셉터가 공격을 완전 방어(`GUARD`)하고 `226 하운드 태클(ef_ff6_istakedown)` 또는 `227 와일드 팽(ef_ff6_iswildfang)`(실제 5프레임 `EF_FF6_Interceptor00.png` 스프라이트 포함)으로 즉시 반격.
+- **릴름 스케치 실전 AI 스킬 발동 (`ef_ff6_sketch`)**:
+  - `ef_ff6_sketch` 프리팹(`Dissolve(36)` 포함) 재생 후 대상 몬스터의 실제 `aiVM.script.ops`에서 고유 공격 스킬을 추출·실행.
+- **12인 영웅 고유 커맨드 시작 오라 (`HERO_START_VFX` / `getHeroStartVfxName`) & 모그 춤 (`ef_ff6_dance`)**:
+  - 로크·에드거·매슈·섀도우·카이엔·가우·셀리스·세쳐·모그·스트라고스·릴름·고고 전원의 `ef_ff6_startaction*` 및 모그 춤(`ef_ff6_dance`)을 커맨드 발동 스텝인 연출로 연동.
+- **세쳐 슬롯 보강 (`112 메가 플레어`, `210 미시디아 토끼`, `215 조커 데스`) & 최종 보스 케프카 격파 피날레 (`ef_ff6_lastbossend`)**:
+  - `조커 데스(215/216)`(일반몹 즉사/보스 `9999`), `미시디아 토끼(210)`(파티 전체 회복 + 상태이상 일괄 치료 `cureStatus`), `용 3개(112 메가 플레어)` 실전 연동.
+  - 최종 보스 케프카(`monsterId === 299` / 편성 `515`) 격파 시 28초 정본 `ef_ff6_lastbossend`(`Dissolve(36)` + `MovePosition(14)` + `CameraShakeStop(1)`) 피날레 연출을 4.2초 홀드와 함께 재생.
+- **원작 바닥 그림자 스프라이트 (`Chara/Battle/shadow_bt.png`, `drawGroundShadow`)**:
+  - 모드 1·모드 2 영웅 발밑의 단색 타원을 APK 추출 정본 `shadow_bt.png` 스프라이트로 교체.
+
+### 10.3 v8 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: **`29/29` 통과** (`ef_ff6_transform`/`transformrevert`/`runic`/`iswildfang`/`istakedown`/`sketch`/`startaction*` 12종/`dance`/`slotchokobo`/`slotdivebomb`/`slotprismflash`/`slotmysidianrabbit`, `Chara/Battle/shadow_bt.png`, `EF_FF6_Interceptor00.png`, `BC_FF6_P001_TR`, `SWAV_ff6_se838_runic.wav`).
+- **Headless Chrome V8 단위 테스트**: **`56/56 PASS`** (v8 신규 11종: `HERO_START_VFX` 12인+모그 라우터, `ef_ff6_transform` `t=0.4s morphSwap`, `ef_ff6_runic`+SE, `calcInterceptorProc` 방어/반격, `ef_ff6_iswildfang`/`istakedown` 5프레임 인터셉터, `ef_ff6_sketch`+`Dissolve(36)`, 세쳐 슬롯 4종 프리팹 및 조커 데스/미시디아 토끼 판정, 머티리얼 셰이더 토글 게이트 황금 초코보 무오염 검증, `drawGroundShadow`, 풀 캔버스 렌더 패스 + v2~v7 전체 45종 회귀).
+- **Headless Chrome 5종 시각 검수 (콘솔 오류 0건)**:
+  - `v8_transform.png`: 불꽃 속 분홍 환수 티나(`BC_FF6_P001_TR`) 실시간 변신 + `트랜스 변신` 배지 + 정본 `shadow_bt.png` 그림자.
+  - `v8_wildfang.png`: 섀도우 스텝인 + `EF_FF6_Interceptor00.png` 인터셉터 돌격 스프라이트.
+  - `v8_runic.png`: 셀리스 `ef_ff6_runic` 검기 오라.
+  - `v8_slotchokobo.png`: 셰이더 토글 정제 후 선명한 원작 황금빛 초코보 떼 돌진 + `타겟 공중 투척` 확인 완료.
+  - `v8_slotdivebomb.png`: 칠흑 배경 전환 + 거대 화염구 전체 폭격(`세븐스 플래시`/`다이브 봄`).
+
+
 
 
 

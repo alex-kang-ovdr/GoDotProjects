@@ -689,7 +689,38 @@
       trace.push('케프카 고유기: 대상 HP를 1로!');
       return { handled: true, hit: true, damage: v, label: String(v), trace };
     }
+    if ((ability && (ability.id === 215 || ability.id === 216)) || /조커 데스|Joker'?s Death/i.test(name)) {
+      const v = target.boss ? 9999 : target.hp;
+      trace.push(target.boss ? '세쳐 조커 데스(보스) → 9999 고정 피해!' : '세쳐 조커 데스 → 적 전체 즉사!');
+      return { handled: true, hit: true, damage: v, instantKill: !target.boss, crit: true, heal: false, label: target.boss ? '9999' : '즉사', trace };
+    }
+    if ((ability && ability.id === 210) || /미시디아 토끼|Mysidian Rabbit/i.test(name)) {
+      const v = Math.max(80, Math.min(9999, Math.round((attacker.lv || 20) * 18 + (attacker.mag || 30) * 6)));
+      trace.push(`세쳐 미시디아 토끼 → 아군 전체 회복 +${v} 및 상태이상 치료`);
+      return { handled: true, hit: true, damage: v, heal: true, cureStatus: true, resType: 'heal', label: `+${v}`, trace };
+    }
     return { handled: false };
+  }
+
+  /**
+   * Authentic FF6 Shadow (heroId === 4) loyal hound Interceptor guard & counter roll:
+   * 50% proc on incoming enemy physical hit -> blocks hit completely & counters with Takedown (226) or Wild Fang (227)!
+   */
+  function calcInterceptorProc(defender, hitCtx, rng) {
+    if (!defender || defender.isEnemy || defender.heroId !== 4 || defender.hp <= 0) return { triggered: false };
+    if (!hitCtx || hitCtx.commandType !== 4) return { triggered: false };
+    if (hasCond(defender, COND.SLEEP) || hasCond(defender, COND.PETRIFY) || hasCond(defender, COND.STOP) || hasCond(defender, COND.FREEZE)) {
+      return { triggered: false };
+    }
+    const r1 = rng ? rng() : Math.random();
+    if (r1 >= 0.5) return { triggered: false };
+    const r2 = rng ? rng() : Math.random();
+    const isWild = r2 >= 0.5;
+    return {
+      triggered: true,
+      abilityId: isWild ? 227 : 226,
+      label: isWild ? '와일드 팽' : '하운드 태클',
+    };
   }
 
   return {
@@ -708,5 +739,6 @@
     calcSteal,
     calcThrow,
     calcSpecialSkill,
+    calcInterceptorProc,
   };
 }));
