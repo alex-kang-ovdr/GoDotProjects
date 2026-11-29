@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HoS 2.57.1.98785 추출·복원 통합 웹 카탈로그 (Forge-Games-HoS)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">HoS R&amp;D</div>
+      <div>
+        <h1>Heroes of the Storm 추출·복원 웹 카탈로그</h1>
+        <p id="build-meta">Build 2.57.1.98785 (B98785 / koKR) · Offline WebGL2 &amp; WebAudio Preview</p>
+      </div>
+    </div>
+    <nav class="tabs" id="main-tabs">
+      <button class="tab active" data-tab="overview">통합 대시보드</button>
+      <button class="tab" data-tab="models">3D · VFX · 애니메이션</button>
+      <button class="tab" data-tab="choreography">이펙트 · 비주얼 연출</button>
+      <button class="tab" data-tab="shaders">셰이더 랩 (.fx / .gdshader)</button>
+      <button class="tab" data-tab="sounds">사운드 뱅크</button>
+      <button class="tab" data-tab="heroes">91영웅 · 아이콘 도감</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="panel active">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>이펙트 타입 분포 (CEffect*)</h2>
+            <span class="pill" id="eff-total-pill">-</span>
+          </div>
+          <div id="chart-effects" class="bar-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>비주얼 연출 액터 분포 (CActor*)</h2>
+            <span class="pill" id="act-total-pill">-</span>
+          </div>
+          <div id="chart-actors" class="bar-list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>빠른 미리보기 바로가기</h2>
+          <span class="muted">로컬 추출 에셋 · 외부 CDN 의존성 없음 (WebGL2 + Web Audio)</span>
+        </div>
+        <div class="quick-grid" id="quick-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 3D / VFX / ANIMATIONS -->
+    <section id="tab-models" class="panel">
+      <div class="viewer-layout">
+        <aside class="sidebar card">
+          <div class="card-head">
+            <h2>3D · VFX 모델 (<span id="model-count">0</span>)</h2>
+          </div>
+          <div class="chip-row" id="model-filters"></div>
+          <div class="item-list" id="model-list"></div>
+          <div class="sub-head">순수 파티클/리본 VFX 청크 분석</div>
+          <div class="item-list compact" id="pure-vfx-list"></div>
+        </aside>
+        <div class="viewer-main card">
+          <div class="viewer-toolbar">
+            <div>
+              <h2 id="viewer-title">모델을 선택하세요</h2>
+              <div class="muted" id="viewer-sub">드래그: 회전 · 휠/핀치: 확대/축소 · 우클릭 드래그: 패닝</div>
+            </div>
+            <div class="toolbar-controls">
+              <select id="anim-select" title="애니메이션 클립"></select>
+              <button id="btn-play" class="btn primary">일시정지</button>
+              <label class="inline-ctrl">속도 <input id="anim-speed" type="range" min="0.1" max="2.0" step="0.1" value="1.0" /><span id="anim-speed-val">1.0x</span></label>
+              <button id="btn-wire" class="btn">와이어프레임</button>
+              <button id="btn-spin" class="btn active">자동회전</button>
+              <button id="btn-reset-cam" class="btn">시점 초기화</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="glb-canvas"></canvas>
+            <div id="viewer-overlay" class="overlay-msg">로딩 중...</div>
+          </div>
+          <div class="scrub-row">
+            <span id="anim-time">0.00s / 0.00s</span>
+            <input id="anim-scrub" type="range" min="0" max="1000" value="0" />
+          </div>
+          <div class="meta-strip" id="model-meta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EFFECTS & VISUAL CHOREOGRAPHY -->
+    <section id="tab-choreography" class="panel">
+      <div class="choreo-layout">
+        <aside class="sidebar card">
+          <div class="card-head"><h2>스킬 연출 블루프린트</h2></div>
+          <div class="item-list" id="choreo-list"></div>
+        </aside>
+        <div class="choreo-main">
+          <div class="card">
+            <div class="card-head">
+              <div class="choreo-title-row">
+                <img id="choreo-icon" class="icon-md" alt="" />
+                <div>
+                  <h2 id="choreo-title">-</h2>
+                  <p class="muted" id="choreo-summary">-</p>
+                </div>
+              </div>
+              <div class="toolbar-controls">
+                <button id="btn-play-staging" class="btn accent">▶ 연출 + 사운드 재생</button>
+                <button id="btn-open-vfx-3d" class="btn">3D VFX 보기</button>
+              </div>
+            </div>
+            <div class="stage-wrap">
+              <canvas id="staging-canvas" width="900" height="320"></canvas>
+              <div class="stage-legend" id="stage-phase">대기 중 — '연출 + 사운드 재생'을 누르세요</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>이펙트 실행 DAG (CAbil → CEffect*)</h2>
+              <span class="pill" id="dag-stats">-</span>
+            </div>
+            <div id="dag-svg-wrap" class="dag-wrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>비주얼 · 사운드 액터 연출 트리거 (CActor* On → Send)</h2>
+              <span class="pill" id="actor-count-pill">-</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Actor ID</th><th>타입</th><th>On Terms → Send</th><th>연결 모델 / 부착점 / 사운드</th></tr>
+                </thead>
+                <tbody id="choreo-actors-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-2 mt-16">
+        <div class="card">
+          <div class="card-head">
+            <h2>CEffect* 데이터 탐색기</h2>
+            <input id="eff-search" class="search-input" placeholder="이펙트 ID / 타입 검색..." />
+          </div>
+          <div class="table-wrap tall">
+            <table class="data-table">
+              <thead><tr><th>Effect ID</th><th>타입</th><th>핵심 파라미터 / 다음 링크</th></tr></thead>
+              <tbody id="eff-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>CActor* 연출 탐색기</h2>
+            <input id="act-search" class="search-input" placeholder="액터 ID / 이벤트 검색..." />
+          </div>
+          <div class="table-wrap tall">
+            <table class="data-table">
+              <thead><tr><th>Actor ID</th><th>타입</th><th>트리거 이벤트 / 모델·사운드</th></tr></thead>
+              <tbody id="act-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SHADER LAB -->
+    <section id="tab-shaders" class="panel">
+      <div class="shader-layout">
+        <div class="card">
+          <div class="card-head">
+            <h2>실시간 WebGL2 셰이더 복원 프리뷰 (Godot 4.7 .gdshader 매핑)</h2>
+            <select id="godot-shader-select"></select>
+          </div>
+          <div class="shader-stage">
+            <canvas id="shader-canvas" width="640" height="380"></canvas>
+            <div class="shader-controls" id="shader-controls"></div>
+          </div>
+          <p class="muted mt-8" id="godot-shader-desc"></p>
+          <div class="code-head">
+            <span id="godot-shader-refs" class="pill">-</span>
+            <button id="btn-copy-gdshader" class="btn">Godot .gdshader 복사</button>
+          </div>
+          <pre id="godot-shader-code" class="code-box"></pre>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>원본 Blizzard HLSL 셰이더 84종 (.fx)</h2>
+            <input id="fx-search" class="search-input" placeholder="파일명 / #define / 함수 검색..." />
+          </div>
+          <div class="chip-row" id="fx-cat-chips"></div>
+          <div class="fx-split">
+            <div class="item-list tall" id="fx-list"></div>
+            <div class="fx-detail">
+              <h3 id="fx-detail-name">-</h3>
+              <div class="meta-strip" id="fx-detail-meta"></div>
+              <pre id="fx-detail-code" class="code-box tall"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SOUND BANK -->
+    <section id="tab-sounds" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>실시간 오디오 파형 · 스펙트럼 애널라이저</h2>
+          <span id="now-playing" class="pill">재생 대기 중</span>
+        </div>
+        <div class="audio-viz-row">
+          <canvas id="audio-viz-canvas" width="960" height="140"></canvas>
+          <audio id="main-audio" controls crossorigin="anonymous"></audio>
+        </div>
+      </div>
+      <div class="split-2 mt-16">
+        <div class="card">
+          <div class="card-head">
+            <h2>복원 오디오 뱅크 (<span id="audio-count">0</span>곡 즉시 재생)</h2>
+            <input id="audio-search" class="search-input" placeholder="영웅 / 스킬 / 파일명 검색..." />
+          </div>
+          <div class="chip-row" id="audio-cat-chips"></div>
+          <div class="audio-grid" id="audio-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>CSound XML 이벤트 카탈로그</h2>
+            <input id="csound-search" class="search-input" placeholder="CSound ID / 버스 / 경로 검색..." />
+          </div>
+          <div class="table-wrap tall">
+            <table class="data-table">
+              <thead><tr><th>CSound ID</th><th>버스(Parent)</th><th>에셋 파일</th></tr></thead>
+              <tbody id="csound-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 91 HEROES & ICONS -->
+    <section id="tab-heroes" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>전체 91영웅 복원 도감 (koKR + 전투 수치 + 582스킬 + 1,941특성)</h2>
+          <input id="hero-search" class="search-input" placeholder="영웅 한국어/영문명 검색..." />
+        </div>
+        <div class="chip-row" id="hero-role-chips"></div>
+        <div class="heroes-layout">
+          <div class="hero-grid" id="hero-grid"></div>
+          <aside class="hero-detail card-inner" id="hero-detail">
+            <div class="muted">좌측에서 영웅을 선택하면 스킬·7티어 특성·3D 에셋 경로를 표시합니다.</div>
+          </aside>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-head">
+          <h2>변환된 UI 아이콘 갤러리 (.dds → .png)</h2>
+          <span class="pill" id="icon-count-pill">-</span>
+        </div>
+        <div class="icon-gallery" id="icon-gallery"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="gltf-viewer.js"></script>
+  <script src="shader-lab.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
