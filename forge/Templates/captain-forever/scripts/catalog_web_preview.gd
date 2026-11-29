@@ -10,6 +10,7 @@ extends Node2D
 const BalanceData = preload("res://scripts/balance.gd")
 const CosmoAssets = preload("res://scripts/cosmoteer_assets.gd")
 const BulkheadArt = preload("res://scripts/bulkhead_art_assets.gd")
+const TouchPinchScript = preload("res://scripts/touch_pinch_helper.gd")
 
 const BUMP_SHADER_PATH := "res://assets/shaders/bulkhead_bump_lit.gdshader"
 const ION_BEAM_SHADER_PATH := "res://assets/shaders/ion_beam.gdshader"
@@ -133,6 +134,8 @@ var _dragging_light := false
 var _drag_start_screen := Vector2.ZERO
 var _cam_start_pos := Vector2.ZERO
 var _active_sprite_size := Vector2(84.0, 84.0)
+var _pinch: TouchPinchHelper = TouchPinchScript.new()
+var _light_touch_id: int = -1
 
 # JS Bridge polling state
 var _last_js_seq := -1
@@ -305,7 +308,51 @@ func _build_scene_graph() -> void:
 	add_child(_fg_overlay)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_pinch.reset()
+		_panning = false
+		_dragging_light = false
+		_light_touch_id = -1
+
+func _apply_pinch_step(step: Dictionary) -> void:
+	if _camera == null or not bool(step.get("apply", false)):
+		return
+	var old_z := maxf(min_zoom, _camera.zoom.x)
+	var new_z := clampf(old_z * float(step.get("zoom_ratio", 1.0)), min_zoom, max_zoom)
+	var prev_mid: Vector2 = step.get("prev_mid", Vector2.ZERO)
+	var curr_mid: Vector2 = step.get("curr_mid", Vector2.ZERO)
+	_camera.position = TouchPinchScript.compute_anchored_position(
+		_camera.position, get_viewport_rect().size, old_z, new_z, prev_mid, curr_mid
+	)
+	_camera.zoom = Vector2(new_z, new_z)
+	set_zoom_level(new_z)
+	_camera.force_update_scroll()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if not st.pressed or st.canceled:
+			_pinch.on_touch_release(st.index)
+			if st.index == _light_touch_id:
+				_light_touch_id = -1
+				_dragging_light = false
+	elif event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		if _pinch.is_two_finger_active() and _pinch.has_touch(sd.index):
+			var step := _pinch.on_touch_drag(sd.index, sd.position)
+			_apply_pinch_step(step)
+			get_viewport().set_input_as_handled()
+			return
+		if _pinch.has_touch(sd.index):
+			_pinch.sync_drag_position(sd.index, sd.position)
+			if _pinch.is_pinching():
+				get_viewport().set_input_as_handled()
+				return
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouse and event.device == -1:
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
@@ -332,8 +379,43 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _dragging_light:
 			_move_active_light_to_screen(mm.position)
 	elif event is InputEventMagnifyGesture:
+		if _pinch.should_ignore_magnify():
+			return
 		var mg := event as InputEventMagnifyGesture
-		set_zoom_level(target_zoom * clampf(mg.factor, 0.8, 1.25))
+		set_zoom_level(target_zoom * clampf(mg.factor, 0.80, 1.25))
+	elif event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if st.pressed and not st.canceled:
+			if _pinch.on_touch_press(st.index, st.position):
+				_dragging_light = false
+				_light_touch_id = -1
+				_panning = false
+				return
+			if _pinch.is_in_grace():
+				return
+			_light_touch_id = st.index
+			_dragging_light = true
+			_move_active_light_to_screen(st.position)
+		else:
+			var was_pinch := _pinch.is_pinching()
+			_pinch.on_touch_release(st.index)
+			if st.index == _light_touch_id:
+				_light_touch_id = -1
+				_dragging_light = false
+			if was_pinch:
+				return
+	elif event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		if _pinch.is_two_finger_active() and _pinch.has_touch(sd.index):
+			var step := _pinch.on_touch_drag(sd.index, sd.position)
+			_apply_pinch_step(step)
+			return
+		if _pinch.is_pinching():
+			_pinch.sync_drag_position(sd.index, sd.position)
+			return
+		_pinch.sync_drag_position(sd.index, sd.position)
+		if _dragging_light and sd.index == _light_touch_id:
+			_move_active_light_to_screen(sd.position)
 
 
 func _move_active_light_to_screen(screen_pos: Vector2) -> void:

@@ -20,6 +20,7 @@ const CombatFxScript = preload("res://scripts/combat_fx.gd")
 const SonarPulseScript = preload("res://scripts/sonar_pulse.gd")
 const SonarResultPopupScript = preload("res://scripts/sonar_result_popup.gd")
 const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
+const TouchPinchScript = preload("res://scripts/touch_pinch_helper.gd")
 
 var player: ShipBody
 var camera: Camera2D
@@ -79,9 +80,11 @@ var skip_automation_hook := false
 var ram_cooldowns: Dictionary = {}
 var _hud_sync_accum := 0.0
 var _main_draw_accum := 0.0
-var _pinch_touches: Dictionary = {}
-var _pinch_active := false
-var _pinch_prev_dist := 0.0
+var _pinch: TouchPinchHelper = TouchPinchScript.new()
+var _pinch_touches: Dictionary = _pinch.touches
+var _pre_touch_nav_active := false
+var _pre_touch_nav_target := Vector2.ZERO
+var _first_touch_msec: int = -100000
 
 func _install_ui_font() -> void:
 	if FileAccess.file_exists("res://assets/fonts/captain-ui.txt"):
@@ -181,10 +184,8 @@ func _exit_tree() -> void:
 	get_tree().paused = false
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_pinch_touches.clear()
-		_pinch_active = false
-		_pinch_prev_dist = 0.0
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_pinch.reset()
 		touch_index = -1
 		if tracking_order.dragging:
 			cancel_target_tracking()
@@ -192,13 +193,21 @@ func _notification(what: int) -> void:
 func _input(event: InputEvent) -> void:
 	# 터치 릴리스/취소는 UI나 추적이 소비하더라도 핀치·터치 상태를 항상 정리한다.
 	if event is InputEventScreenTouch and (not event.pressed or event.canceled):
-		_pinch_touches.erase(event.index)
-		if _pinch_touches.size() < 2:
-			_pinch_prev_dist = 0.0
-		if _pinch_touches.is_empty():
-			_pinch_active = false
+		_pinch.on_touch_release(event.index)
 		if event.index == touch_index and not tracking_order.dragging:
 			touch_index = -1
+	elif event is InputEventScreenDrag and not gameplay_blocked() and not player_destroyed:
+		if _pinch.is_two_finger_active() and _pinch.has_touch(event.index):
+			var step := _pinch.on_touch_drag(event.index, event.position)
+			if bool(step.get("apply", false)):
+				set_zoom_level(camera.zoom.x * float(step.get("zoom_ratio", 1.0)), false)
+			get_viewport().set_input_as_handled()
+			return
+		if _pinch.has_touch(event.index):
+			_pinch.sync_drag_position(event.index, event.position)
+			if _pinch.is_pinching():
+				get_viewport().set_input_as_handled()
+				return
 	# GUI가 릴리스를 소비해도 월드에서 시작한 제스처는 항상 종료한다.
 	if tracking_order.dragging:
 		if event is InputEventMouse and event.device == -1: return
@@ -616,21 +625,27 @@ func _unhandled_input(event: InputEvent) -> void:
 				rotating_view = true
 				camera.global_rotation += event.relative.x * 0.006
 	elif event is InputEventMagnifyGesture:
-		set_zoom_level(camera.zoom.x * float(event.factor), false)
+		if _pinch.should_ignore_magnify():
+			return
+		set_zoom_level(camera.zoom.x * clampf(float(event.factor), 0.80, 1.25), false)
 	elif event is InputEventScreenTouch:
 		if event.pressed and not event.canceled:
-			_pinch_touches[event.index] = event.position
-			if _pinch_touches.size() >= 2:
-				_pinch_active = true
+			if _pinch.touch_count() == 0:
+				_pre_touch_nav_active = navigation_active
+				_pre_touch_nav_target = navigation_target
+				_first_touch_msec = Time.get_ticks_msec()
+			if _pinch.on_touch_press(event.index, event.position):
 				touch_index = -1
 				left_dragged = false
 				if tracking_order.dragging:
 					cancel_target_tracking()
-				var pts := _pinch_touches.values()
-				_pinch_prev_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+				if (Time.get_ticks_msec() - _first_touch_msec) <= 220:
+					navigation_active = _pre_touch_nav_active
+					navigation_target = _pre_touch_nav_target
 				return
-			_pinch_active = false
-			if touch_index != -1 and not _pinch_touches.has(touch_index):
+			if _pinch.is_in_grace():
+				return
+			if touch_index != -1 and not _pinch.has_touch(touch_index):
 				touch_index = -1
 			var world_point := viewport_to_world(event.position)
 			pointer_world = world_point
@@ -640,12 +655,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			left_press_position = event.position
 			begin_left_action(world_point)
 		else:
-			_pinch_touches.erase(event.index)
-			if _pinch_touches.size() < 2:
-				_pinch_prev_dist = 0.0
-			if _pinch_active:
-				if _pinch_touches.is_empty():
-					_pinch_active = false
+			var was_pinch := _pinch.is_pinching()
+			_pinch.on_touch_release(event.index)
+			if was_pinch:
 				return
 			if touch_index != event.index:
 				return
@@ -655,17 +667,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				end_left_action(world_point)
 			touch_index = -1
 	elif event is InputEventScreenDrag:
-		if _pinch_touches.has(event.index):
-			_pinch_touches[event.index] = event.position
-		if _pinch_touches.size() >= 2:
-			_pinch_active = true
-			var pts := _pinch_touches.values()
-			var dist := (pts[0] as Vector2).distance_to(pts[1] as Vector2)
-			if _pinch_prev_dist > 12.0 and dist > 12.0:
-				set_zoom_level(camera.zoom.x * (dist / _pinch_prev_dist), false)
-			_pinch_prev_dist = dist
+		if _pinch.is_two_finger_active() and _pinch.has_touch(event.index):
+			var step := _pinch.on_touch_drag(event.index, event.position)
+			if bool(step.get("apply", false)):
+				set_zoom_level(camera.zoom.x * float(step.get("zoom_ratio", 1.0)), false)
 			return
-		if _pinch_active or event.index != touch_index:
+		if _pinch.is_pinching():
+			_pinch.sync_drag_position(event.index, event.position)
+			return
+		_pinch.sync_drag_position(event.index, event.position)
+		if event.index != touch_index:
 			return
 		pointer_world = viewport_to_world(event.position)
 		if event.position.distance_squared_to(left_press_position) > 9.0:
