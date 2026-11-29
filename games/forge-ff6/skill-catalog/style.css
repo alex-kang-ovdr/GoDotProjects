@@ -246,6 +246,143 @@ body {
   border-radius: 8px; padding: 8px 11px; font-size: 12.5px; color: #dbe7ff;
 }
 .sim-log-box strong { color: var(--gold); }
+.sim-trace-line {
+  margin-top: 4px; font-family: Consolas, monospace; font-size: 11px; color: #93c5fd;
+  word-break: break-word;
+}
+.pill-vfx { color: #fde047; border-color: rgba(253, 224, 71, 0.45); background: rgba(253, 224, 71, 0.08); }
+
+.btn-battle-launch {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 8px;
+  padding: 7px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 3px 14px rgba(217, 119, 6, 0.45); transition: transform 0.12s, filter 0.15s;
+}
+.btn-battle-launch:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+/* Full Authentic FF6 ATB Battle Simulator Modal */
+.modal-fullbattle { max-width: 1120px !important; padding: 16px 18px !important; }
+.fb-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px; padding-right: 36px; margin-bottom: 10px;
+}
+.fb-top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.fb-controls {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px;
+}
+.fb-controls select, .fb-controls input[type="search"], .fb-controls input[type="number"] {
+  background: #09132b; color: var(--text); border: 1px solid var(--border);
+  border-radius: 7px; padding: 5px 8px; font-size: 12px;
+}
+#fbPresetSel { max-width: 245px; }
+#fbFormSearch { flex: 1 1 180px; min-width: 150px; }
+.fb-num {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--gold);
+  background: #0d1938; border: 1px solid var(--border); border-radius: 7px; padding: 2px 6px;
+}
+.fb-num input { width: 48px; border: none; background: transparent; padding: 3px; text-align: center; font-weight: 700; }
+
+.fb-party-drawer {
+  background: rgba(6, 12, 28, 0.92); border: 1px solid var(--border-bright);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+}
+.fb-party-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.fb-party-slot {
+  background: #0e1a3a; border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px; display: flex; flex-direction: column; gap: 5px; font-size: 12px;
+}
+.fb-party-slot select {
+  background: #081026; color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 12px;
+}
+.fp-flags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
+.fp-flags label { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; }
+
+.fb-arena-layout {
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr); gap: 12px; align-items: stretch;
+}
+.fb-canvas-wrap { position: relative; }
+#ff6FullBattleCanvas {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; cursor: crosshair;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.fb-result-overlay {
+  position: absolute; inset: 0; background: rgba(3, 8, 22, 0.72);
+  display: flex; align-items: center; justify-content: center;
+}
+.fb-result-overlay[hidden] { display: none; }
+.fb-result-card {
+  background: linear-gradient(180deg, #1b3478, #0a1435); border: 2px solid #fde047;
+  border-radius: 12px; padding: 18px 26px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.75);
+}
+.fb-result-card.fb-defeat { border-color: #ef4444; }
+.fb-result-card h3 { font-size: 20px; color: #fde047; margin-bottom: 8px; }
+.fb-result-card.fb-defeat h3 { color: #f87171; }
+.fb-result-card p { font-size: 13px; margin-bottom: 10px; color: #eef4ff; }
+
+.fb-command-deck {
+  background: linear-gradient(180deg, #162e6b 0%, #0a1536 100%);
+  border: 2px solid #b9d1ff; border-radius: 10px; padding: 10px;
+  display: flex; flex-direction: column; gap: 8px; min-height: 290px; max-height: 390px;
+}
+.fb-deck-head { display: flex; flex-direction: column; gap: 5px; border-bottom: 1px solid rgba(147, 197, 253, 0.25); padding-bottom: 6px; }
+.fb-ready-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.fb-ready-tab {
+  background: #10214d; color: #cbd5e1; border: 1px solid #4f8cff;
+  border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.fb-ready-tab.active { background: #d97706; border-color: #fde047; color: #fff; }
+.fb-turn-hint { font-size: 11.5px; color: var(--gold); font-weight: 600; }
+
+.fb-deck-body { display: grid; grid-template-columns: 118px 1fr; gap: 8px; flex: 1; min-height: 0; }
+.fb-main-cmds { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.fb-cmd-btn {
+  text-align: left; background: #0d1c45; color: #eef4ff; border: 1px solid #4568b8;
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.fb-cmd-btn:hover:not(:disabled) { background: #1d3a8a; border-color: #fde047; }
+.fb-cmd-btn.active { background: #244db8; border-color: #fde047; color: #fde047; }
+.fb-cmd-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.fb-sub-panel {
+  background: rgba(6, 12, 30, 0.72); border: 1px solid rgba(92, 130, 214, 0.4);
+  border-radius: 8px; padding: 7px; overflow-y: auto; max-height: 280px;
+}
+.fb-sub-placeholder { color: var(--muted); font-size: 12px; padding: 14px 8px; line-height: 1.55; }
+.fb-sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 5px; }
+.fb-sub-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  background: #10204c; color: #fff; border: 1px solid #3c5ea8; border-radius: 6px;
+  padding: 5px 7px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
+}
+.fb-sub-btn small { font-size: 10.5px; font-weight: 500; color: #93c5fd; }
+.fb-sub-btn:hover:not(:disabled), .fb-sub-btn.selected { background: #1f429c; border-color: #fde047; }
+.fb-sub-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.fb-esper-btn { border-color: rgba(245, 201, 105, 0.55); }
+.fb-confirm-all { width: 100%; align-items: center; background: #1d4ed8; border-color: #fde047; padding: 10px; }
+
+.fb-target-bar { display: flex; flex-direction: column; gap: 5px; margin-bottom: 7px; }
+.fb-target-title { font-size: 12px; color: #fde047; }
+.fb-target-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.fb-target-actions button { padding: 3px 8px; font-size: 11px; }
+.fb-target-list { display: flex; flex-direction: column; gap: 4px; }
+
+.fb-trace-drawer {
+  margin-top: 10px; background: rgba(5, 10, 24, 0.88); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px;
+}
+.fb-trace-drawer summary { font-size: 12px; font-weight: 700; color: var(--gold); cursor: pointer; }
+.fb-trace-log {
+  margin-top: 7px; max-height: 150px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px; font-size: 11.5px;
+}
+.fb-log-entry { border-bottom: 1px solid rgba(72, 104, 173, 0.2); padding-bottom: 4px; }
+.fb-log-tag { color: #fde047; font-weight: 700; }
+.fb-log-detail { font-family: Consolas, monospace; font-size: 10.5px; color: #7dd3fc; margin-top: 2px; }
+
+@media (max-width: 920px) {
+  .fb-arena-layout { grid-template-columns: 1fr; }
+  .fb-command-deck { max-height: none; }
+}
 
 .load-more-wrap { text-align: center; margin-top: 22px; }
 .btn-load-more {

@@ -7,13 +7,19 @@ import mimetypes
 
 PORT = int(os.environ.get('FF6_PREVIEW_PORT', '18660'))
 WEB_ROOT = os.path.dirname(os.path.abspath(__file__))
+FORGE_FF6_ROOT = os.path.abspath(os.path.join(WEB_ROOT, '..'))
+BATTLE_ENGINE_ROOT = os.path.join(FORGE_FF6_ROOT, 'battle-engine')
 REPO_ROOT = os.path.abspath(os.path.join(WEB_ROOT, '..', '..', '..'))
 EXTRACTED_ROOT = os.path.join(REPO_ROOT, 'artifacts', 'ff6-extracted')
 CATALOG_JSON = os.path.join(EXTRACTED_ROOT, 'data', 'compiled', 'skills_web_catalog.json')
+BATTLE_DB_JSON = os.path.join(EXTRACTED_ROOT, 'data', 'compiled', 'battle_engine_db.json')
+VFX_PREFABS_ROOT = os.path.join(EXTRACTED_ROOT, 'assets', 'effects_prefabs')
+MONSTER_AI_ROOT = os.path.join(EXTRACTED_ROOT, 'logic', 'scripts', 'monster_ai')
 AUDIO_WAV_ROOT = os.path.join(EXTRACTED_ROOT, 'assets', 'audio', 'wav')
 TEX_ROOT = os.path.join(EXTRACTED_ROOT, 'assets', 'textures')
 
 RANGE_RE = re.compile(r'bytes=(\d*)-(\d*)')
+
 
 class FF6PreviewHandler(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -71,7 +77,7 @@ class FF6PreviewHandler(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Type', content_type)
         self.send_header('Accept-Ranges', 'bytes')
         self.send_header('Content-Length', str(length))
-        self.send_header('Cache-Control', 'public, max-age=300')
+        self.send_header('Cache-Control', 'public, max-age=60')
         if status == 206:
             self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
         self.end_headers()
@@ -96,6 +102,17 @@ class FF6PreviewHandler(http.server.BaseHTTPRequestHandler):
             return self._send_file(os.path.join(WEB_ROOT, 'index.html'), 'text/html', head_only)
         if path == '/api/catalog.json':
             return self._send_file(CATALOG_JSON, 'application/json', head_only)
+        if path == '/api/battle-db.json':
+            return self._send_file(BATTLE_DB_JSON, 'application/json', head_only)
+        if path.startswith('/api/vfx/'):
+            fp = self._safe_join(VFX_PREFABS_ROOT, path[len('/api/vfx/'):])
+            return self._send_file(fp, 'application/json', head_only)
+        if path.startswith('/api/ai/'):
+            fp = self._safe_join(MONSTER_AI_ROOT, path[len('/api/ai/'):])
+            return self._send_file(fp, 'application/json', head_only)
+        if path.startswith('/battle-engine/'):
+            fp = self._safe_join(BATTLE_ENGINE_ROOT, path[len('/battle-engine/'):])
+            return self._send_file(fp, None, head_only)
         if path.startswith('/media/audio/'):
             fp = self._safe_join(AUDIO_WAV_ROOT, path[len('/media/audio/'):])
             return self._send_file(fp, 'audio/wav', head_only)
@@ -111,11 +128,13 @@ class FF6PreviewHandler(http.server.BaseHTTPRequestHandler):
     def do_HEAD(self):
         self._route(head_only=True)
 
+
 class ReusableThreadingServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
     daemon_threads = True
 
+
 if __name__ == '__main__':
     srv = ReusableThreadingServer(('127.0.0.1', PORT), FF6PreviewHandler)
-    print(f'FF6 Skill Catalog Preview running on http://127.0.0.1:{PORT}/', flush=True)
+    print(f'FF6 Skill Catalog & Battle Simulator running on http://127.0.0.1:{PORT}/', flush=True)
     srv.serve_forever()

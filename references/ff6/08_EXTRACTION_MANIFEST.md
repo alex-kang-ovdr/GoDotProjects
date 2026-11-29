@@ -13,9 +13,9 @@
 | 대분류 | 경로 (`artifacts/ff6-extracted/`) | 파일 수 | 용량 | 비고 |
 |---|---|---:|---:|---|
 | **로직 (`logic/`)** | `logic/il2cpp/`, `logic/scripts/` | **`3,319`** | `101.00 MB` | IL2CPP 전체 덤프 + 호출/상수 주석 ARM64 디스어셈블 + 게임 내 전체 스크립트 |
-| **데이터 (`data/`)** | `data/{master,message,maps,compiled,extra,bundle_configs}/` | **`4,011`** | `69.72 MB` | 96 CSV + 48 TSV + 3,334 Tiled JSON + **11종 KO/EN/JA 조인 JSON DB** |
-| **에셋 (`assets/`)** | `assets/{textures,sprites_sliced,meshes,audio}/` + 메타 JSON | **`13,328`** | `4,098.05 MB` | **5,466 PNG (ETC2 859건 포함 100% 변환)** + 3,002 개별 스프라이트 + 185 OBJ 메시 + 1,269 SEAD / 1,271 HCA / **1,271 디코딩 WAV** |
-| **합계** | `artifacts/ff6-extracted/` | **`20,658`** | **`4,268.77 MB`** | **2,350개 번들 100% 처리, 1,271/1,271 오디오 WAV 디코딩 완료, 오류 `0`건** |
+| **데이터 (`data/`)** | `data/{master,message,maps,compiled,extra,bundle_configs}/` | **`4,014`** | `78.73 MB` | 96 CSV + 48 TSV + 3,334 Tiled JSON + **14종 조인 JSON DB(`battle_engine_db.json`·`battle_vfx_db.json`·`skills_web_catalog.json` 포함)** |
+| **에셋 (`assets/`)** | `assets/{textures,sprites_sliced,meshes,effects_prefabs,audio}/` + 메타 JSON | **`14,109`** | `4,107.60 MB` | **5,466 PNG (ETC2 859건 포함 100% 변환)** + 3,002 개별 스프라이트 + 185 OBJ 메시 + **781 Unity VFX 프리팹 JSON(`11,789` ParticleSystem 이미터 + `193` SpriteRenderer)** + 1,269 SEAD / 1,271 HCA / **1,271 디코딩 WAV** |
+| **합계** | `artifacts/ff6-extracted/` | **`21,442`** | **`4,287.33 MB`** | **2,350개 번들 + 781개 `ef_*` VFX 프리팹 100% 처리, 1,271/1,271 오디오 WAV 디코딩 완료, 오류 `0`건** |
 
 ---
 

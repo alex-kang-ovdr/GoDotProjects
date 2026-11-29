@@ -372,6 +372,12 @@
 
     els.modalClose.addEventListener('click', () => { els.modalBackdrop.hidden = true; });
     els.modalBackdrop.addEventListener('click', (e) => { if (e.target === els.modalBackdrop) els.modalBackdrop.hidden = true; });
+    const openFullBtn = document.getElementById('openFullBattleBtn');
+    if (openFullBtn) {
+      openFullBtn.addEventListener('click', () => {
+        if (window.FF6BattleSim) window.FF6BattleSim.openFullBattle();
+      });
+    }
     const simClose = document.getElementById('battleSimClose');
     const simBackdrop = document.getElementById('battleSimBackdrop');
     if (simClose) simClose.addEventListener('click', () => window.FF6BattleSim.close());
@@ -419,6 +425,10 @@
       renderTabs();
       renderGrid();
       bindEvents();
+      if (location.hash === '#battle' || new URLSearchParams(location.search).get('mode') === 'battle') {
+        const fid = Number(new URLSearchParams(location.search).get('formation')) || 0;
+        if (window.FF6BattleSim) window.FF6BattleSim.openFullBattle(fid ? { formationId: fid } : undefined);
+      }
     } catch (err) {
       els.statsPill.textContent = '데이터 로드 오류';
       els.skillGrid.innerHTML = `<p style="color:#fca5a5">카탈로그 로드 실패: ${esc(err.message)}</p>`;
