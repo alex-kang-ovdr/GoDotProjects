@@ -1310,10 +1310,13 @@ func _run() -> void:
 	cc_bar.queue_free()
 	await process_frame
 
-	# 22. 격벽 10종(B01~B10) · 도어 10종(D01~D10) 범프맵 + 빌드모드 42px 규격 + 9x5 라이트 그리드 프로브 · 크루 주변광 통합 검증
+	# 22. 격벽 22종(B01~B10 + 12티어 BH_01~BH_12) · 도어 10종(D01~D10) 범프맵 + 빌드모드 42px 규격 + 9x5 라이트 그리드 프로브 · 크루 주변광 통합 검증
 	assert(BulkheadArtAssets.ensure_loaded(), "BulkheadArtAssets manifest must load")
-	assert(BulkheadArtAssets.get_bulkheads().size() == 10 and BulkheadArtAssets.get_doors().size() == 10,
-		"Must expose 10 bulkheads and 10 doors with normal maps")
+	assert(BulkheadArtAssets.get_bulkheads().size() >= 22 and BulkheadArtAssets.get_doors().size() >= 10,
+		"Must expose 22 bulkheads (Rai 10 + 12-Tier) and 10 doors with normal maps")
+	assert(not BulkheadArtAssets.get_bulkhead_meta("BH_05").is_empty(), "12-Tier bulkhead BH_05 must be registered")
+	var bh05_tex := BulkheadArtAssets.get_bulkhead_textures("BH_05")
+	assert(bh05_tex.get("seg_albedo") != null and bh05_tex.get("seg_normal") != null, "BH_05 must have baked albedo + normal map")
 	var art_lab := (load("res://scenes/bulkhead_art_lab_mode.tscn") as PackedScene).instantiate() as BulkheadArtLabMode
 	root.add_child(art_lab)
 	for _al in 2: await process_frame

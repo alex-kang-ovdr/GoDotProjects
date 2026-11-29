@@ -380,12 +380,12 @@ func _build_ui() -> void:
 	tab_grid.add_theme_constant_override("h_separation", 6)
 	left_vbox.add_child(tab_grid)
 
-	_tab_bulkhead_btn = _make_btn("격벽 10종 (B01)", func() -> void:
+	_tab_bulkhead_btn = _make_btn("격벽 %d종 (B01)" % BulkheadArt.get_bulkheads().size(), func() -> void:
 		browsing_tab = "bulkhead"
 		_refresh_gallery(), true, 42.0)
 	tab_grid.add_child(_tab_bulkhead_btn)
 
-	_tab_door_btn = _make_btn("도어 10종 (D01)", func() -> void:
+	_tab_door_btn = _make_btn("도어 %d종 (D01)" % BulkheadArt.get_doors().size(), func() -> void:
 		browsing_tab = "door"
 		_refresh_gallery(), false, 42.0)
 	tab_grid.add_child(_tab_door_btn)
@@ -1079,13 +1079,13 @@ func _refresh_gallery() -> void:
 
 	if _tab_bulkhead_btn != null:
 		var is_b := (browsing_tab == "bulkhead")
-		_tab_bulkhead_btn.text = "격벽 10종 (%s)" % selected_bulkhead_id
+		_tab_bulkhead_btn.text = "격벽 %d종 (%s)" % [BulkheadArt.get_bulkheads().size(), selected_bulkhead_id]
 		_tab_bulkhead_btn.add_theme_stylebox_override("normal", _make_style(
 			Color(0.10, 0.32, 0.30, 0.96) if is_b else Color(0.06, 0.11, 0.19, 0.92),
 			GOLD if is_b else EDGE, 8, 5))
 	if _tab_door_btn != null:
 		var is_d := (browsing_tab == "door")
-		_tab_door_btn.text = "도어 10종 (%s)" % selected_door_id
+		_tab_door_btn.text = "도어 %d종 (%s)" % [BulkheadArt.get_doors().size(), selected_door_id]
 		_tab_door_btn.add_theme_stylebox_override("normal", _make_style(
 			Color(0.10, 0.32, 0.30, 0.96) if is_d else Color(0.06, 0.11, 0.19, 0.92),
 			CYAN if is_d else EDGE, 8, 5))
