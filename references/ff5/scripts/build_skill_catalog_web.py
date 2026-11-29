@@ -642,6 +642,20 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         mr = mon_by_id[mid]
         ai_name, ai_json = load_ai_for_monster(mr)
         spr = "" if hidden_sprite else ensure_mon_sprite(mid)
+        steals = []
+        for si in range(1, 5):
+            scid = mr.get(f"steal_content_id{si}", "0")
+            if scid and scid != "0" and scid in content_by_id:
+                sname = clean_text(ko.get(content_by_id[scid].get("mes_id_name", ""), scid))
+                if sname:
+                    steals.append(sname)
+        drops = []
+        for di in range(1, 9):
+            dcid = mr.get(f"drop_content_id{di}", "0")
+            if dcid and dcid != "0" and dcid in content_by_id:
+                dname = clean_text(ko.get(content_by_id[dcid].get("mes_id_name", ""), dcid))
+                if dname and dname not in drops:
+                    drops.append(dname)
         return {
             "id": mid,
             "slot": slot_id,
@@ -663,6 +677,9 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "is_boss": mr["boss"] == "1" or int(mr["hp"]) >= 10000,
             "is_undead": mr["species"] == "4",
             "attr_resist": attr_resist_by_grp.get(mr["resistance_attribute"], {}),
+            "steal_items": steals,
+            "drop_items": drops,
+            "drop_rate": int(mr.get("drop_rate") or 0),
             "x": x,
             "y": y,
             "src": spr,
@@ -849,8 +866,39 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         },
     ]
 
-    # Bundle ALL enemy/AI abilities referenced by the 15 encounters + core utility abilities (Curaga, Haste, Golem, Elixir, Protect, Shell, Blink, Regen, Flare, Bahamut, Goblin Punch, Rapid Fire, Jump, Zeninage, etc.)
-    for must_aid in (1, 7, 20, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 107, 114, 115, 117, 119, 120, 125, 139, 140, 141, 143, 148, 152, 155, 157, 161, 171, 175, 176, 189, 193, 217, 381, 383, 391, 396, 404, 405, 415, 419, 420, 431, 451, 452, 455, 462, 474, 479, 608, 632, 633, 634, 691, 898, 899, 900, 901, 909):
+    # Bundle 78 official Chemist Mix recipes & 12 ingredients from battle_extra_data.json
+    item_name_by_id = {
+        int(c["type_value"]): clean_text(ko.get(c["mes_id_name"], c["mes_id_name"]))
+        for c in content_csv
+        if c["type_id"] == "1"
+    }
+    mix_raw = battle_extra.get("formulation_combination", [])
+    mix_ing_ids = sorted(set([r["itemId_1"] for r in mix_raw] + [r["itemId_2"] for r in mix_raw]))
+    mix_ingredients = [{"id": iid, "ko": item_name_by_id.get(iid, f"아이템#{iid}")} for iid in mix_ing_ids]
+    mix_recipes: Dict[str, int] = {}
+    for r in mix_raw:
+        a, b = sorted((int(r["itemId_1"]), int(r["itemId_2"])))
+        mix_recipes[f"{a}_{b}"] = int(r["ability_id"])
+        if str(r["ability_id"]) in abil_by_id:
+            referenced_ai_ability_ids.add(int(r["ability_id"]))
+
+    # Tag BGM theme per encounter (normal / boss / bridge / final)
+    bgm_by_key = {
+        "goblin3": "normal",
+        "statues5": "normal",
+        "magic_pot": "normal",
+        "gilgamesh_bridge": "bridge",
+        "gilgamesh_excalipoor": "bridge",
+        "neo_exdeath": "final",
+        "exdeath": "final",
+        "omega": "final",
+        "shinryu": "final",
+    }
+    for enc in encounters_spec:
+        enc["bgm_theme"] = bgm_by_key.get(enc["key"], "boss")
+
+    # Bundle ALL enemy/AI abilities referenced by the 15 encounters + core utility abilities
+    for must_aid in (1, 7, 20, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 107, 111, 114, 115, 117, 118, 119, 120, 121, 124, 125, 139, 140, 141, 143, 148, 151, 152, 155, 157, 159, 160, 161, 171, 172, 174, 175, 176, 189, 193, 217, 224, 236, 239, 268, 269, 381, 383, 391, 396, 399, 404, 405, 415, 419, 420, 431, 451, 452, 455, 462, 474, 479, 608, 632, 633, 634, 691, 898, 899, 900, 901, 909):
         if str(must_aid) in abil_by_id:
             referenced_ai_ability_ids.add(must_aid)
 
@@ -905,6 +953,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "monsters": encounters_spec,  # backward-compatible alias
             "ai_abilities": ai_abilities,
             "boss_messages": boss_messages,
+            "mix_ingredients": mix_ingredients,
+            "mix_recipes": mix_recipes,
             "fx_sprites": sim_fx,
             "sword_sprite": sword_rel,
         },

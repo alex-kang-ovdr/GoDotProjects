@@ -139,6 +139,7 @@
           <button id="simPartyToggleBtn" class="ghost-btn">⚙ 파티 편성 (4인 22전직)</button>
           <button id="simSpeedBtn" class="ghost-btn">배속 1x</button>
           <button id="simSfxBtn" class="ghost-btn">🔊 SFX ON</button>
+          <button id="simBgmBtn" class="ghost-btn">🎵 BGM OFF</button>
           <label class="toggle-chip"><input type="checkbox" id="simReflectCheck" /><span>적 리플렉 ON</span></label>
         </div>
         <div class="sim-select-group">
@@ -158,7 +159,8 @@
       <!-- 4-Party 22-Job / Weapon / Sub-Ability Builder -->
       <div id="simPartyPanel" class="sim-party-panel hidden">
         <div class="sim-party-header">
-          <span>⚙ 4인 파티 22전직 · 무기 · 서브 어빌리티 편성 (즉시 반영 · 이도류+난사 8연타 / 마법검 / 연속마법 지원)</span>
+          <span>⚙ 4인 파티 22전직 · 무기 · 서브 어빌리티 편성</span>
+          <label class="toggle-chip"><input type="checkbox" id="simMasterInheritCheck" checked /><span>⭐ 자유직·흉내쟁이 마스터 계승 (최고 스탯)</span></label>
         </div>
         <div id="simPartyGrid" class="sim-party-grid"></div>
       </div>
@@ -173,6 +175,7 @@
           </div>
         </div>
         <div id="simCmdButtons" class="sim-cmd-buttons"></div>
+        <div id="simCmdDrawer" class="sim-cmd-drawer hidden"></div>
       </div>
 
       <div id="simLogBox" class="sim-log-box"></div>

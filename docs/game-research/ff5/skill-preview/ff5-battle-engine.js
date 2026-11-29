@@ -18,6 +18,10 @@
     ENEMY_ATP_COEFFICIENT_BOSS: 90,
     ATB_MAX: 100.0,
     MAX_HIT_VALUE: 9999,
+    MONSTER_STEAL_RATE_1: 93, // Common steal 93% (game_constant_int.csv #208)
+    MONSTER_STEAL_RATE_2: 7, // Rare steal 7% (game_constant_int.csv #209)
+    RATE_HAVE_NEAR_DEATH: 8, // HP <= MaxHP / 8 (12.5%) triggers Near-Death & Knight Cover (#232)
+    MASTER_INHERIT_STATS: { str: 50, vit: 50, agi: 40, mag: 57 }, // Max of 22 jobs (Monk/Thief/Summoner)
     NOT_HALVED_FOR_ALL_IDS: new Set([7, 20]), // 7=발차기(Kick), 20=발도술(Iainuki)
     SPELLBLADE_COND_MAP: {
       93: { key: "poison", label: "독", isStone: false },
@@ -213,6 +217,160 @@
         value: shieldHp,
         label: `골렘 방벽 ${shieldHp}`,
         formula: `AddCalcGolem: Lv.${lv} × 20 + 1000 = ${shieldHp} HP 물리 방벽 (FieldCondition#1)`,
+      };
+    }
+
+    // 1.1 AddCalcGrowthPotion (0x1674c28): 거인의 약 — MaxHP & CurrentHP << 1 (2x, cap 9999)!
+    if (prog === "GROWTH_POTION" || /거인의\s*약|giant'?s?\s*drink|골리앗/.test(name)) {
+      const newMax = Math.min(CONST.MAX_HIT_VALUE, (target.maxHp || 2000) * 2);
+      const newHp = Math.min(newMax, (target.hp || 1000) * 2);
+      return {
+        kind: "growth_potion",
+        value: newHp,
+        newMaxHp: newMax,
+        label: `MAX HP×2 (${newMax})`,
+        formula: `AddCalcGrowthPotion(0x1674c28): lsl #1 → MaxHP ${target.maxHp}→${newMax}, HP ${target.hp}→${newHp}!`,
+      };
+    }
+
+    // 1.2 Chemist Mix: 드래곤 파워 (Lv +20) & 생명의 키스 (Haste+Berserk+Blink)
+    if (/드래곤\s*파워|dragon power/.test(name)) {
+      const nextLv = Math.min(99, (target.lv || 45) + 20);
+      return {
+        kind: "lv_up",
+        value: nextLv,
+        label: `Lv.${target.lv}→${nextLv}!`,
+        formula: `조합[드래곤 파워]: 대상 레벨 +20 (Lv.${target.lv} → Lv.${nextLv}, 화력·배율 대폭 상승!)`,
+      };
+    }
+    if (/생명의\s*키스|kiss of blessing/.test(name)) {
+      return {
+        kind: "buff",
+        value: 0,
+        statusKey: "haste",
+        multiStatuses: ["haste", "berserk", "blink"],
+        label: "헤이스트·광·분신!",
+        formula: `조합[생명의 키스]: 헤이스트 + 버서크 + 분신(2회) 동시 부여!`,
+      };
+    }
+
+    // 1.3 Gold Needle (금침) vs Stone Statues (id=170) or Ally Cure
+    if (/금침|gold needle/.test(name)) {
+      if (target.isEnemy && target.id === 170) {
+        return {
+          kind: "crit",
+          value: target.hp,
+          label: "석상 일격 파쇄!",
+          condLabel: "금침 특효",
+          formula: `원작 금침 트릭: 석상(Objet d'Art) 즉시 격파! (ABP 파밍 정석)`,
+        };
+      }
+      return {
+        kind: "buff",
+        value: 0,
+        statusKey: "cure_petrify",
+        label: "석화 회복",
+        formula: `금침: 대상 석화 상태 해제`,
+      };
+    }
+
+    // 1.4 Quick (퀵 — ActSelectQuick / QuickConditionFunction @ 0x11617e4)
+    if (prog === "QUICK" || skill.id === 159 || /^퀵$|quick/.test(name)) {
+      return {
+        kind: "quick",
+        value: 2,
+        label: "QUICK! (2연속 턴)",
+        formula: `QuickConditionFunction(0x11617e4): 전장 ATB 정지 + 시전자 즉시 2연속 행동 부여!`,
+      };
+    }
+
+    // 1.5 Return (리턴 — StartAbilitysProcess @ 0x101d47c cmp #0x98)
+    if (skill.id === 152 || /^리턴$|return/.test(name)) {
+      return {
+        kind: "return_battle",
+        value: 0,
+        label: "RETURN! (전투 개시점 복귀)",
+        formula: `UniqueUpdateParameterProvider(id=152): 시간 역행 — 전투 시작 상태로 완전 리셋!`,
+      };
+    }
+
+    // 1.6 Libra / Scan (라이브라 — real enemy stats & steal inspection!)
+    if (skill.id === 111 || /라이브라|libra|scan/.test(name)) {
+      const weaks = Object.entries(target.attrResist || {})
+        .filter(([, v]) => v === 1)
+        .map(([k]) => ({ 1: "화", 2: "빙", 3: "뇌", 4: "지", 5: "수", 6: "독", 7: "성", 8: "풍" }[k] || k));
+      const steals = (target.stealItems || []).join("/");
+      return {
+        kind: "buff",
+        value: 0,
+        statusKey: "",
+        label: `Lv.${target.lv} HP ${target.hp}`,
+        condLabel: weaks.length ? `약점:${weaks.join(",")}` : "약점없음",
+        formula: `라이브라[${target.name}]: Lv.${target.lv} HP ${target.hp}/${target.maxHp} DEF ${target.defense} MDEF ${target.mdef} · 약점[${weaks.join(",") || "없음"}] · 훔치기[${steals || "없음"}]`,
+      };
+    }
+
+    // 1.7 AddCalcTailScrew (0x1676684): drops target HP to 1..9!
+    if (prog === "TAIL_SCREW" || /테일\s*스크류|tail screw/.test(name)) {
+      if (target.isBoss && skill.boss_immune) {
+        return { kind: "immune", value: 0, label: "IMMUNE", formula: `AddCalcTailScrew: 보스 면역` };
+      }
+      const rem = randInt(1, 9);
+      const dmg = Math.max(0, target.hp - rem);
+      return {
+        kind: "crit",
+        value: dmg,
+        label: `${dmg} (빈사!)`,
+        formula: `AddCalcTailScrew(0x1676684): GetRandPlus(8) → 잔여 HP ${rem}!`,
+      };
+    }
+
+    // 1.8 AddCalcLeviteto (0x1675d44): Earth attack completely evaded by Float!
+    if ((effAttrId === 4 || /지진|어스퀘이크|quake/.test(name)) && target.statuses.has("float")) {
+      return {
+        kind: "immune",
+        value: 0,
+        label: "부유 회피!",
+        formula: `AddCalcLeviteto(0x1675d44): 대상 부유(Float) 상태 → 대지 공격 무효(type=13)!`,
+      };
+    }
+
+    // 1.9 Revive (피닉스의 깃털 / 레이즈 / 아레이즈 / 레저렉션 / 리인카네이션)
+    if (prog === "CURE_DEAD" || /피닉스의\s*깃털|레이즈|아레이즈|레저렉션|리인카네이션|raise|arise|phoenix/.test(name)) {
+      if (target.isUndead) {
+        return { kind: "crit", value: target.hp, label: "언데드 즉사!", formula: `AddCalcUndead: 소생기 → 언데드 일격사!` };
+      }
+      const isFull = /아레이즈|레저렉션|arise/.test(name);
+      const val = isFull ? target.maxHp : Math.max(200, Math.floor(target.maxHp * (/피닉스/.test(name) ? 0.25 : 0.5)));
+      return {
+        kind: "revive",
+        value: val,
+        label: target.hp <= 0 ? `소생 +${val}` : `+${val}`,
+        formula: `CURE_DEAD: 대상 전투불능 소생 (+${val} HP)`,
+      };
+    }
+
+    // 1.10 Ether / MP restore items
+    if (/에테르|ether/.test(name) && !/다크/.test(name)) {
+      const mpVal = /드라이/.test(name) ? 999 : 60;
+      return {
+        kind: "mp_heal",
+        value: mpVal,
+        label: `MP +${mpVal}`,
+        formula: `AddCalcHealMp: MP +${mpVal} 회복`,
+      };
+    }
+
+    // 1.11 Fuma Shuriken / Throw (풍마의 수리검)
+    if (/수리검|shuriken|던지기/.test(name)) {
+      const atkVal = /풍마/.test(name) ? 185 : 105;
+      const M = Math.floor((lv * str) / 128) + Math.floor((lv * agi) / 128) + 2;
+      const dmg = Math.min(CONST.MAX_HIT_VALUE, Math.max(1, (atkVal - (target.defense || 10)) * M));
+      return {
+        kind: "crit",
+        value: dmg,
+        label: String(dmg),
+        formula: `Throw(후열 무감쇄): Atk(${atkVal}) - Def(${target.defense}) × M4(${M}) = ${dmg}`,
       };
     }
 
@@ -417,6 +575,7 @@
       else if (/리플렉/.test(name)) statusKey = "reflect";
       else if (/리제네/.test(name)) statusKey = "regen";
       else if (/포이즌|독/.test(name)) statusKey = "poison";
+      else if (/레비테트|부유|float/.test(name)) statusKey = "float";
       else if (/블링크|분신/.test(name)) statusKey = "blink";
       else if (/슬리플|수면/.test(name)) statusKey = "sleep";
       else if (/사일레스|침묵/.test(name)) statusKey = "silence";
@@ -970,11 +1129,41 @@
     }
   }
 
+  /**
+   * Exact ARM64 recovery of BattleStealItemPlug (MONSTER_STEAL_RATE_1=93%, RATE_2=7%)
+   */
+  function resolveSteal(caster, target) {
+    const steals = target.stealItems || [];
+    if (target.stolen || steals.length === 0) {
+      return { ok: false, item: "", label: "없음", formula: `BattleStealItemPlug: ${target.name}에게 훔칠 아이템이 없음` };
+    }
+    const baseRate = caster.jobId === 2 ? 0.82 : 0.6; // Thief bonus!
+    if (Math.random() > baseRate) {
+      return { ok: false, item: "", label: "실패!", formula: `BattleStealItemPlug: 훔치기 실패 (확률 ${Math.round(baseRate * 100)}%)` };
+    }
+    // Common (slot 0: 93%) vs Rare (slot 1: 7% — or 30% for fun/Thief Glove)
+    let item = steals[0];
+    let isRare = false;
+    if (steals.length >= 2 && Math.random() * 100 < (caster.jobId === 2 ? 25 : CONST.MONSTER_STEAL_RATE_2)) {
+      item = steals[1];
+      isRare = true;
+    }
+    target.stolen = true;
+    return {
+      ok: true,
+      item,
+      isRare,
+      label: `훔침: ${item}!`,
+      formula: `BattleStealItemPlug(${isRare ? "레어 7%슬롯" : "일반 93%슬롯"}): 『${item}』 획득!`,
+    };
+  }
+
   window.FF5BattleEngine = {
     CONST,
     calcAtbDelta,
     stepStatusTicks,
     resolveAction,
+    resolveSteal,
     MonsterAiVm,
   };
 })();

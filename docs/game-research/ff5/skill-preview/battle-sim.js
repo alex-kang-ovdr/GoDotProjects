@@ -55,12 +55,79 @@
     confuse: { txt: "혼", bg: "#d44d8a" },
     berserk: { txt: "광", bg: "#d93434" },
     paralyze: { txt: "마", bg: "#c49422" },
+    float: { txt: "부", bg: "#3fa7d6" },
+  };
+
+  const BATTLE_ITEMS = [
+    { id: 10001, ko: "포션", en: "Potion", category: "item", category_ko: "아이템", power: 50, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "아군 단일", process_prog: "HEAL", pierce_reflect: true, boss_immune: false, conditions: [] },
+    { id: 10002, ko: "하이 포션", en: "Hi-Potion", category: "item", category_ko: "아이템", power: 180, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "아군 단일", process_prog: "HEAL", pierce_reflect: true, boss_immune: false, conditions: [] },
+    { id: 10003, ko: "에테르", en: "Ether", category: "item", category_ko: "아이템", power: 60, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "아군 단일", process_prog: "HEAL_MP", pierce_reflect: true, boss_immune: false, conditions: [] },
+    { id: 10004, ko: "엘릭서", en: "Elixir", category: "item", category_ko: "아이템", power: 0, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "아군 단일", process_prog: "ELIXIR", pierce_reflect: true, boss_immune: false, conditions: [] },
+    { id: 10005, ko: "피닉스의 깃털", en: "Phoenix Down", category: "item", category_ko: "아이템", power: 0, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "아군 단일", process_prog: "CURE_DEAD", pierce_reflect: true, boss_immune: false, conditions: [] },
+    { id: 10006, ko: "금침", en: "Gold Needle", category: "item", category_ko: "아이템", power: 0, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "적 단일", process_prog: "None", pierce_reflect: true, boss_immune: false, conditions: [] },
+    { id: 10007, ko: "풍마의 수리검", en: "Fuma Shuriken", category: "item", category_ko: "투척", power: 185, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "적 단일", process_prog: "None", pierce_reflect: true, boss_immune: false, conditions: [] },
+    { id: 10008, ko: "거인의 약", en: "Giant's Drink", category: "item", category_ko: "조합", power: 0, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "아군 단일", process_prog: "GROWTH_POTION", pierce_reflect: true, boss_immune: false, conditions: [] },
+  ];
+
+  // 16-bit Chiptune Battle BGM Sequencer (Web Audio motifs matching FF5 encounter themes)
+  const BGM_PATTERNS = {
+    normal: {
+      tempo: 152,
+      lead: [330, 392, 440, 494, 523, 494, 440, 392, 330, 440, 494, 587, 523, 494, 440, 392],
+      bass: [110, 110, 147, 147, 165, 165, 131, 147, 110, 110, 131, 131, 147, 147, 165, 131],
+    },
+    boss: {
+      tempo: 164,
+      lead: [294, 349, 440, 415, 440, 523, 440, 349, 330, 392, 494, 466, 494, 587, 494, 392],
+      bass: [73, 73, 147, 73, 87, 87, 175, 87, 82, 82, 165, 82, 98, 98, 196, 98],
+    },
+    bridge: {
+      tempo: 174,
+      lead: [440, 523, 587, 659, 587, 523, 494, 440, 523, 587, 659, 784, 659, 587, 523, 494],
+      bass: [110, 220, 110, 220, 131, 262, 147, 294, 165, 330, 147, 294, 131, 262, 123, 247],
+    },
+    final: {
+      tempo: 168,
+      lead: [262, 311, 370, 392, 466, 392, 370, 311, 294, 349, 415, 440, 523, 440, 415, 349],
+      bass: [65, 131, 73, 147, 78, 156, 87, 175, 73, 147, 82, 165, 87, 175, 98, 196],
+    },
   };
 
   class RetroSfx {
     constructor() {
       this.ctx = null;
       this.enabled = true;
+      this.bgmEnabled = false;
+      this.bgmTimer = 0;
+      this.bgmStep = 0;
+      this.bgmTheme = "normal";
+    }
+    startBgm(theme = "normal") {
+      this.bgmTheme = BGM_PATTERNS[theme] ? theme : "normal";
+      if (!this.bgmEnabled) return;
+      this.stopBgm();
+      this.bgmStep = 0;
+      const pat = BGM_PATTERNS[this.bgmTheme];
+      const stepMs = Math.round((60000 / pat.tempo) / 2);
+      const tick = () => {
+        if (!this.bgmEnabled) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const i = this.bgmStep % pat.lead.length;
+        this.bgmStep++;
+        const lf = pat.lead[i];
+        const bf = pat.bass[i];
+        this.tone(lf, (stepMs / 1000) * 0.82, "square", 0.024, lf, 0);
+        this.tone(bf, (stepMs / 1000) * 0.9, "triangle", 0.032, bf, 0);
+      };
+      tick();
+      this.bgmTimer = window.setInterval(tick, stepMs);
+    }
+    stopBgm() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = 0;
+      }
     }
     ensure() {
       if (!this.enabled) return null;
@@ -200,8 +267,18 @@
       this.bgId = this.simData.backgrounds[0]?.id || "BG_FF5_01";
       this.elemMode = "auto";
       this.reflectOn = false;
+      this.masterInherit = true;
       this.speedMult = 1;
       this.scopeOverride = "default"; // default | single | all
+
+      // Drawer & Phase 11 Battle State
+      this.activeDrawer = ""; // "" | "magic" | "mix" | "item"
+      this.drawerSchool = "black";
+      this.mixIng1 = 1;
+      this.mixIng2 = 20;
+      this.lastPlayerAction = null;
+      this.quickState = null; // { actor, remaining }
+      this.stolenLog = [];
 
       // Targeting & Live State
       this.selectedEnemyIdx = 0;
@@ -247,14 +324,17 @@
       this.btnPartyToggle = document.getElementById("simPartyToggleBtn");
       this.partyPanel = document.getElementById("simPartyPanel");
       this.partyGrid = document.getElementById("simPartyGrid");
+      this.chkMasterInherit = document.getElementById("simMasterInheritCheck");
       this.btnSpeed = document.getElementById("simSpeedBtn");
       this.btnSfx = document.getElementById("simSfxBtn");
+      this.btnBgm = document.getElementById("simBgmBtn");
       this.btnClose = document.getElementById("simCloseBtn");
       this.cmdBar = document.getElementById("simCommandBar");
       this.cmdActorEl = document.getElementById("simCmdActor");
       this.targetHintEl = document.getElementById("simTargetHint");
       this.btnScopeToggle = document.getElementById("simScopeToggleBtn");
       this.cmdBtnsEl = document.getElementById("simCmdButtons");
+      this.cmdDrawerEl = document.getElementById("simCmdDrawer");
 
       this.selMonster.innerHTML = this.encounters
         .map((enc) => `<option value="${enc.key}">${enc.ko} — ${enc.subtitle || enc.en}</option>`)
@@ -313,6 +393,22 @@
         this.sfx.enabled = !this.sfx.enabled;
         this.btnSfx.textContent = this.sfx.enabled ? "🔊 SFX ON" : "🔇 SFX OFF";
       });
+      if (this.btnBgm) {
+        this.btnBgm.addEventListener("click", () => {
+          this.sfx.bgmEnabled = !this.sfx.bgmEnabled;
+          this.btnBgm.textContent = this.sfx.bgmEnabled ? "🎵 BGM ON" : "🎵 BGM OFF";
+          this.btnBgm.classList.toggle("live-active", this.sfx.bgmEnabled);
+          if (this.sfx.bgmEnabled) this.sfx.startBgm(this.getEncounterPreset()?.bgm_theme || "normal");
+          else this.sfx.stopBgm();
+        });
+      }
+      if (this.chkMasterInherit) {
+        this.chkMasterInherit.addEventListener("change", () => {
+          this.masterInherit = this.chkMasterInherit.checked;
+          this.partyConfig.forEach((_, i) => this.applyPartyConfigLive(i));
+          this.renderPartyBuilder();
+        });
+      }
       this.btnClose.addEventListener("click", () => this.close());
       this.backdrop.addEventListener("click", (ev) => {
         if (ev.target === this.backdrop) this.close();
@@ -444,6 +540,19 @@
       });
     }
 
+    getEffectiveJobStats(jobId, bonus) {
+      const job = this.jobsById.get(jobId) || this.jobsById.get(1);
+      const isMasterCarrier = this.masterInherit && (jobId === 1 || jobId === 22);
+      const ms = window.FF5BattleEngine.CONST.MASTER_INHERIT_STATS;
+      return {
+        str: (isMasterCarrier ? ms.str : job?.str || 24) + (bonus?.str || 0),
+        vit: (isMasterCarrier ? ms.vit : job?.vit || 24) + (bonus?.vit || 0),
+        agi: (isMasterCarrier ? ms.agi : job?.agi || 24) + (bonus?.agi || 0),
+        mag: (isMasterCarrier ? ms.mag : job?.mag || 24) + (bonus?.mag || 0),
+        inherited: isMasterCarrier,
+      };
+    }
+
     applyPartyConfigLive(idx) {
       const pc = this.units.party[idx];
       const cfg = this.partyConfig[idx];
@@ -451,13 +560,14 @@
       const job = this.jobsById.get(cfg.jobId) || this.jobsById.get(1);
       const weap = this.weaponsByKey.get(cfg.weaponKey) || this.simData.weapons?.[0] || null;
       const poses = this.simData.party_job_sprites?.[cfg.pid]?.[String(cfg.jobId)] || job?.sprites || pc.poses;
+      const st = this.getEffectiveJobStats(cfg.jobId, cfg.bonus);
       pc.jobId = cfg.jobId;
-      pc.name = `${cfg.name}(${job?.ko || ""})`;
-      pc.str = (job?.str || 24) + cfg.bonus.str;
-      pc.vit = (job?.vit || 24) + cfg.bonus.vit;
-      pc.agi = (job?.agi || 24) + cfg.bonus.agi;
-      pc.agility = pc.agi;
-      pc.mag = (job?.mag || 24) + cfg.bonus.mag;
+      pc.name = `${cfg.name}(${job?.ko || ""}${st.inherited ? "★" : ""})`;
+      pc.str = st.str;
+      pc.vit = st.vit;
+      pc.agi = st.agi;
+      pc.agility = st.agi;
+      pc.mag = st.mag;
       pc.weapon = weap;
       pc.weaponAtk = weap?.attack || 75;
       pc.weight = weap?.weight || 2;
@@ -465,7 +575,7 @@
       pc.poses = poses;
       Object.values(poses || {}).forEach((s) => this.loadImg(s));
       if (weap?.sprite) this.loadImg(weap.sprite);
-      this.pushLog(`[편성] ${cfg.name} → ${job?.ko} · 무기=${weap?.ko || "-"} · 서브=${SUB_ABILITIES.find((s) => s.key === cfg.subKey)?.label || cfg.subKey}`);
+      this.pushLog(`[편성] ${cfg.name} → ${job?.ko}${st.inherited ? "(마스터 계승!)" : ""} · 무기=${weap?.ko || "-"} · 서브=${SUB_ABILITIES.find((s) => s.key === cfg.subKey)?.label || cfg.subKey}`);
       if (this.mode === "live") this.renderCommandBar();
     }
 
@@ -633,6 +743,7 @@
     }
 
     close() {
+      this.sfx.stopBgm();
       this.backdrop.classList.add("hidden");
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
@@ -658,8 +769,9 @@
         const job = this.jobsById.get(effectiveJobId) || this.jobsById.get(1);
         const weap = this.weaponsByKey.get(cfg.weaponKey) || this.simData.weapons?.[0] || null;
         const poses = this.simData.party_job_sprites?.[cfg.pid]?.[String(effectiveJobId)] || job?.sprites || {};
-        const maxHp = 2200 + (job?.vit || 24) * 35;
-        const maxMp = 180 + (job?.mag || 24) * 8;
+        const st = this.getEffectiveJobStats(effectiveJobId, cfg.bonus);
+        const maxHp = 2200 + st.vit * 35;
+        const maxMp = 180 + st.mag * 8;
         const rowOffset = cfg.row === "back" ? 18 : 0;
         return {
           idx,
@@ -667,15 +779,15 @@
           isEnemy: false,
           isBoss: false,
           isUndead: false,
-          name: `${cfg.name}(${job?.ko || ""})`,
+          name: `${cfg.name}(${job?.ko || ""}${st.inherited ? "★" : ""})`,
           shortName: cfg.name,
           lv: 45, // Matches Castle Bal Statues Lv.45 for authentic Goblin Punch 8x demo!
           jobId: effectiveJobId,
-          str: (job?.str || 24) + cfg.bonus.str,
-          vit: (job?.vit || 24) + cfg.bonus.vit,
-          agi: (job?.agi || 24) + cfg.bonus.agi,
-          agility: (job?.agi || 24) + cfg.bonus.agi,
-          mag: (job?.mag || 24) + cfg.bonus.mag,
+          str: st.str,
+          vit: st.vit,
+          agi: st.agi,
+          agility: st.agi,
+          mag: st.mag,
           weight: weap?.weight || 2,
           weapon: weap,
           weaponAtk: weap?.attack || 80,
@@ -739,6 +851,10 @@
           mdef: m.mdef || 10,
           evasion: m.evasion || 0,
           attrResist: m.attr_resist || {},
+          stealItems: m.steal_items || [],
+          dropItems: m.drop_items || [],
+          dropRate: m.drop_rate || 0,
+          stolen: false,
           row: "front",
           x: m.x,
           y: m.y,
@@ -780,6 +896,10 @@
       if (!this.skill) return;
       this.buildUnits();
       this.fieldState = { golemHp: 0, golemMaxHp: 0 };
+      this.quickState = null;
+      this.activeDrawer = "";
+      this.lastPlayerAction = null;
+      this.stolenLog = [];
       this.actionQueue = [];
       this.activeAction = null;
       this.readyPlayerQueue = [];
@@ -794,8 +914,10 @@
       this.flashAlpha = 0;
       this.dimAlpha = 0;
       this.logs = [];
+      if (this.cmdDrawerEl) this.cmdDrawerEl.classList.add("hidden");
 
       const enc = this.getEncounterPreset();
+      if (this.sfx.bgmEnabled) this.sfx.startBgm(enc?.bgm_theme || "normal");
       const lead = enc.units?.[0];
       const resistSummary = Object.entries(lead?.attr_resist || {})
         .map(([aid, tid]) => {
@@ -909,6 +1031,11 @@
         { key: "featured", label: `★ ${this.skill.ko}${this.skill.mp ? ` (MP ${this.skill.mp})` : ""}`, primary: true, fn: () => this.issuePlayerCommand(pc, this.skill) },
         { key: "atk", label: pc.subKey === "dual_wield" || pc.jobId === 8 ? "⚔⚔ 공격(이도류)" : "⚔ 공격", fn: () => this.issuePlayerCommand(pc, attack) },
         ...this.getSubCommandButtons(pc),
+        { key: "drawer_magic", label: `🔮 마법·스킬`, active: this.activeDrawer === "magic", fn: () => this.toggleDrawer("magic", pc) },
+        { key: "drawer_mix", label: `🧪 조합(78)`, active: this.activeDrawer === "mix", fn: () => this.toggleDrawer("mix", pc) },
+        { key: "drawer_item", label: `🎒 아이템`, active: this.activeDrawer === "item", fn: () => this.toggleDrawer("item", pc) },
+        { key: "steal", label: "🖐 훔치기", fn: () => this.issueStealCommand(pc) },
+        { key: "mimic", label: `🪞 흉내내기${this.lastPlayerAction ? `(${this.lastPlayerAction.skill.ko.slice(0, 5)})` : ""}`, fn: () => this.issueMimicCommand(pc) },
         { key: "heal", label: "✚ 케알가(전체)", fn: () => this.issuePlayerCommand(pc, { ...curaga, range_ko: "아군 전체" }) },
         { key: "haste", label: "⚡ 헤이스트", fn: () => this.issuePlayerCommand(pc, haste) },
         { key: "blink", label: "👥 분신", fn: () => this.issuePlayerCommand(pc, blink) },
@@ -916,12 +1043,172 @@
         { key: "row", label: `⇄ ${pc.row === "front" ? "후열" : "전열"}`, fn: () => this.issueRowToggle(pc) },
       ];
       this.cmdBtnsEl.innerHTML = btns
-        .map((b) => `<button type="button" class="${b.primary ? "sim-primary-btn" : "ghost-btn"}" data-cmd="${b.key}">${b.label}</button>`)
+        .map((b) => `<button type="button" class="${b.primary ? "sim-primary-btn" : b.active ? "ghost-btn live-active" : "ghost-btn"}" data-cmd="${b.key}">${b.label}</button>`)
         .join("");
       btns.forEach((b) => {
         const el = this.cmdBtnsEl.querySelector(`[data-cmd="${b.key}"]`);
         if (el) el.addEventListener("click", b.fn);
       });
+      this.renderCmdDrawer(pc);
+    }
+
+    toggleDrawer(kind, pc) {
+      this.activeDrawer = this.activeDrawer === kind ? "" : kind;
+      this.renderCommandBar();
+    }
+
+    renderCmdDrawer(pc) {
+      if (!this.cmdDrawerEl) return;
+      if (!this.activeDrawer || !pc || this.battleResult) {
+        this.cmdDrawerEl.classList.add("hidden");
+        return;
+      }
+      this.cmdDrawerEl.classList.remove("hidden");
+
+      if (this.activeDrawer === "magic") {
+        const schools = [
+          { key: "white", label: "백마법" },
+          { key: "black", label: "흑마법" },
+          { key: "time", label: "시공(퀵·리턴)" },
+          { key: "summon", label: "소환" },
+          { key: "blue", label: "청마법" },
+          { key: "spellblade", label: "마법검" },
+          { key: "song", label: "노래·춤" },
+        ];
+        const spells = (this.catalog.entries || []).filter((e) =>
+          this.drawerSchool === "song" ? e.category === "song" || e.category === "dance" : e.category === this.drawerSchool
+        );
+        this.cmdDrawerEl.innerHTML = `
+          <div class="sim-drawer-tabs">
+            ${schools.map((s) => `<button type="button" class="ghost-btn compact-btn${s.key === this.drawerSchool ? " live-active" : ""}" data-school="${s.key}">${s.label}</button>`).join("")}
+          </div>
+          <div class="sim-drawer-grid">
+            ${spells.map((sp) => `<button type="button" class="sim-spell-btn" data-abid="${sp.id}" title="${sp.desc_ko || ""}"><span>${sp.ko}</span><span class="sim-spell-mp">${sp.mp ? `MP${sp.mp}` : "0"}</span></button>`).join("")}
+          </div>
+        `;
+        this.cmdDrawerEl.querySelectorAll("[data-school]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.drawerSchool = btn.dataset.school;
+            this.renderCmdDrawer(pc);
+          });
+        });
+        this.cmdDrawerEl.querySelectorAll("[data-abid]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sp = this.abilitiesById.get(Number(btn.dataset.abid));
+            if (!sp) return;
+            this.activeDrawer = "";
+            if (sp.category === "spellblade") {
+              this.issuePlayerCommand(pc, sp, { enchantSelf: true });
+            } else {
+              this.issuePlayerCommand(pc, sp);
+            }
+          });
+        });
+      } else if (this.activeDrawer === "mix") {
+        const ings = this.simData.mix_ingredients || [];
+        const recipes = this.simData.mix_recipes || {};
+        const key = [this.mixIng1, this.mixIng2].sort((a, b) => a - b).join("_");
+        const outAid = recipes[key];
+        const outAb = outAid ? this.abilitiesById.get(outAid) : null;
+        const optHtml = (sel) => ings.map((i) => `<option value="${i.id}"${i.id === sel ? " selected" : ""}>${i.ko}</option>`).join("");
+        this.cmdDrawerEl.innerHTML = `
+          <div class="sim-mix-row">
+            <select id="simMixSel1" aria-label="조합 재료 1">${optHtml(this.mixIng1)}</select>
+            <span>+</span>
+            <select id="simMixSel2" aria-label="조합 재료 2">${optHtml(this.mixIng2)}</select>
+            <span class="sim-mix-preview">⇒ ${outAb ? `${outAb.ko}` : "레시피 없음"}</span>
+            <button type="button" class="sim-primary-btn compact-btn" id="simMixExecBtn"${outAb ? "" : " disabled"}>🧪 조합 실행!</button>
+          </div>
+          <div class="sim-drawer-tabs">
+            <button type="button" class="ghost-btn compact-btn" data-preset="1_20">★ 드래곤 파워(Lv+20)</button>
+            <button type="button" class="ghost-btn compact-btn" data-preset="2_20">★ 거인의 약(HP×2)</button>
+            <button type="button" class="ghost-btn compact-btn" data-preset="3_8">★ 생명의 키스(헤이스트·광·분신)</button>
+            <button type="button" class="ghost-btn compact-btn" data-preset="6_20">★ 암흑의 숨결</button>
+          </div>
+        `;
+        const s1 = document.getElementById("simMixSel1");
+        const s2 = document.getElementById("simMixSel2");
+        if (s1) s1.addEventListener("change", () => { this.mixIng1 = Number(s1.value); this.renderCmdDrawer(pc); });
+        if (s2) s2.addEventListener("change", () => { this.mixIng2 = Number(s2.value); this.renderCmdDrawer(pc); });
+        const ex = document.getElementById("simMixExecBtn");
+        if (ex && outAb) {
+          ex.addEventListener("click", () => {
+            this.activeDrawer = "";
+            this.issuePlayerCommand(pc, { ...outAb, mp: 0 });
+          });
+        }
+        this.cmdDrawerEl.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [a, b] = btn.dataset.preset.split("_").map(Number);
+            this.mixIng1 = a;
+            this.mixIng2 = b;
+            this.renderCmdDrawer(pc);
+          });
+        });
+      } else if (this.activeDrawer === "item") {
+        this.cmdDrawerEl.innerHTML = `
+          <div class="sim-drawer-grid">
+            ${BATTLE_ITEMS.map((it) => `<button type="button" class="sim-spell-btn" data-itid="${it.id}"><span>${it.ko}</span><span class="sim-spell-mp">${it.range_ko}</span></button>`).join("")}
+          </div>
+        `;
+        this.cmdDrawerEl.querySelectorAll("[data-itid]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const it = BATTLE_ITEMS.find((x) => x.id === Number(btn.dataset.itid));
+            if (!it) return;
+            this.activeDrawer = "";
+            if (it.id === 10004 && this.getEncounterPreset()?.gimmick === "magic_pot") {
+              this.issueMagicPotElixir(pc);
+            } else {
+              this.issuePlayerCommand(pc, it);
+            }
+          });
+        });
+      }
+    }
+
+    issueStealCommand(pc) {
+      const tg = this.getSelectedEnemy();
+      if (!tg) return;
+      this.activeDrawer = "";
+      pc.defending = false;
+      pc.atb = 0;
+      this.readyPlayerQueue.shift();
+      const res = window.FF5BattleEngine.resolveSteal(pc, tg);
+      this.sfx.tone(res.ok ? 1318 : 260, 0.12, "square", 0.05, res.ok ? 1760 : 180);
+      this.popups.push({ text: res.label, sub: res.isRare ? "레어 7%!" : "", x: tg.x, y: tg.y - 26, vy: -38, color: res.ok ? "#ffe066" : "#b8c7e8", life: 1.35, maxLife: 1.35 });
+      if (res.ok) this.stolenLog.push(`${tg.name}: ${res.item}`);
+      this.pushLog(`[훔치기] ${pc.name} → ${res.formula}`);
+      this.consumeQuickTurnIfActive(pc);
+      this.renderCommandBar();
+    }
+
+    issueMimicCommand(pc) {
+      if (!this.lastPlayerAction) {
+        this.pushLog(`[흉내내기] 아직 복제할 아군의 직전 행동이 없습니다.`);
+        return;
+      }
+      this.activeDrawer = "";
+      pc.defending = false;
+      pc.atb = 0;
+      this.readyPlayerQueue.shift();
+      const cloned = { ...this.lastPlayerAction.skill, mp: 0 };
+      this.pushLog(`[흉내내기] ${pc.name}가 직전 행동 『${cloned.ko}』를 MP 0으로 복제!`);
+      this.enqueueAction(pc, cloned, false, { ...(this.lastPlayerAction.extraOpts || {}), mimic: true });
+      this.renderCommandBar();
+    }
+
+    consumeQuickTurnIfActive(pc) {
+      if (this.quickState && this.quickState.actor === pc) {
+        this.quickState.remaining--;
+        if (this.quickState.remaining > 0 && pc.hp > 0) {
+          pc.atb = 100;
+          if (!this.readyPlayerQueue.includes(pc)) this.readyPlayerQueue.unshift(pc);
+          this.pushLog(`[퀵] 시간 정지 지속! ${pc.shortName} 추가 즉시 행동 (남은 ${this.quickState.remaining}회)`);
+        } else {
+          this.quickState = null;
+          this.pushLog(`[퀵 종료] 전장 시간 정지 해제 — ATB 재개!`);
+        }
+      }
     }
 
     issueDefend(pc) {
@@ -997,7 +1284,9 @@
       }
       pc.defending = false;
       pc.atb = 0;
+      this.activeDrawer = "";
       this.readyPlayerQueue.shift();
+      this.lastPlayerAction = { skill, extraOpts };
       this.enqueueAction(pc, skill, false, extraOpts);
       this.renderCommandBar();
     }
@@ -1030,11 +1319,32 @@
           ? aliveEnemies.slice(0, 1)
           : [act.caster.hp > 0 ? act.caster : aliveParty[0]].filter(Boolean);
       }
+      // Revive spells/items can target KO'd party members!
+      const isRevive =
+        (act.skill.process_prog || "").toUpperCase() === "CURE_DEAD" ||
+        /피닉스의\s*깃털|레이즈|아레이즈|레저렉션|리인카네이션/.test(act.skill.ko || "");
+      if (isRevive && !act.caster.isEnemy) {
+        const picked = this.units.party[this.selectedAllyIdx];
+        if (picked && picked.hp <= 0) return [picked];
+        const dead = this.units.party.find((u) => u.hp <= 0);
+        if (dead) return [dead];
+      }
+
       const side = p.targetSide === "party" ? aliveParty : aliveEnemies;
       if (side.length === 0) return [];
       if (p.isAll) return side;
       if (act.caster.isEnemy && p.targetSide === "party") {
-        return [side[Math.floor(Math.random() * side.length)]];
+        let tg = side[Math.floor(Math.random() * side.length)];
+        // Authentic FF5 Knight Cover (감싸기): if target is Near-Death (HP <= MaxHP / 8) and attack is physical, Knight intercepts!
+        if (p.isPhysical && tg && tg.hp <= tg.maxHp / window.FF5BattleEngine.CONST.RATE_HAVE_NEAR_DEATH) {
+          const knight = aliveParty.find((u) => u !== tg && u.jobId === 7 && !u.airborne && u.hp > u.maxHp * 0.25);
+          if (knight) {
+            this.popups.push({ text: "감싸기!", sub: "나이트 수호", x: knight.x, y: knight.y - 26, vy: -30, color: "#ffe066", life: 1.0, maxLife: 1.0 });
+            this.pushLog(`[감싸기] ${knight.shortName}(나이트)가 빈사 상태인 ${tg.shortName}를 대신해 물리 공격을 막았다!`);
+            tg = knight;
+          }
+        }
+        return [tg];
       }
       if (!act.caster.isEnemy && p.targetSide === "enemies") {
         const picked = this.getSelectedEnemy();
@@ -1156,6 +1466,24 @@
 
         if (res.kind === "enchant" && res.spellblade) {
           act.caster.spellblade = res.spellblade;
+        } else if (res.kind === "quick") {
+          this.quickState = { actor: act.caster, remaining: 2 };
+          act.caster.atb = 100;
+          if (!this.readyPlayerQueue.includes(act.caster)) this.readyPlayerQueue.unshift(act.caster);
+        } else if (res.kind === "return_battle") {
+          this.pushLog(`[리턴] 시공마법 리턴 발동 → 전투 개시 상태로 복귀!`);
+          this.startBattle();
+          return;
+        } else if (res.kind === "growth_potion") {
+          tg.maxHp = res.newMaxHp;
+          tg.hp = res.value;
+        } else if (res.kind === "lv_up") {
+          tg.lv = res.value;
+        } else if (res.kind === "revive") {
+          tg.hp = Math.min(tg.maxHp, (tg.hp <= 0 ? 0 : tg.hp) + res.value);
+          tg.pose = "Default_00";
+        } else if (res.kind === "mp_heal") {
+          tg.mp = Math.min(tg.maxMp || 999, (tg.mp || 0) + res.value);
         } else if (res.kind === "golem") {
           this.fieldState.golemHp = res.value;
           this.fieldState.golemMaxHp = res.value;
@@ -1164,7 +1492,12 @@
           if (res.mpHeal) tg.mp = Math.min(tg.maxMp || 999, (tg.mp || 0) + res.mpHeal);
         } else if (res.kind === "buff" || res.kind === "debuff") {
           if (res.multiStatuses) {
-            res.multiStatuses.forEach((s) => tg.statuses.add(s));
+            res.multiStatuses.forEach((s) => {
+              tg.statuses.add(s);
+              if (s === "blink") tg.blinkStacks = 2;
+            });
+          } else if (res.statusKey === "cure_petrify") {
+            tg.statuses.delete("petrify");
           } else if (res.statusKey) {
             tg.statuses.add(res.statusKey);
             if (res.statusKey === "blink") tg.blinkStacks = 2;
@@ -1231,11 +1564,11 @@
         }
 
         const color =
-          res.kind === "heal" || res.kind === "absorb"
+          res.kind === "heal" || res.kind === "absorb" || res.kind === "revive" || res.kind === "growth_potion"
             ? "#6bff9e"
-            : res.kind === "crit" || res.kind === "enchant"
+            : res.kind === "crit" || res.kind === "enchant" || res.kind === "quick" || res.kind === "lv_up"
               ? "#ffe066"
-              : res.kind === "buff" || res.kind === "golem" || res.kind === "golem_block"
+              : res.kind === "buff" || res.kind === "golem" || res.kind === "golem_block" || res.kind === "mp_heal"
                 ? "#7ee8ff"
                 : res.kind === "debuff"
                   ? "#e09eff"
@@ -1275,11 +1608,24 @@
             p.pose = "Win_00";
           }
         });
+        this.sfx.stopBgm();
         this.sfx.playVictory();
         const totExp = this.units.enemies.reduce((a, b) => a + (b.exp || 0), 0);
         const enc = this.getEncounterPreset();
         const totAbp = enc.gimmick === "magic_pot" ? 100 : enc.key === "statues5" ? 8 : this.units.enemies[0]?.abp || 5;
-        this.pushLog(`[승리!] EXP +${totExp.toLocaleString()} · ABP +${totAbp} 획득!`);
+        const drops = [];
+        this.units.enemies.forEach((en) => {
+          if (en.dropItems && en.dropItems.length > 0 && Math.random() * 100 < Math.max(40, en.dropRate || 50)) {
+            drops.push(en.dropItems[0]);
+          }
+        });
+        const lootStr = [
+          drops.length ? `드롭[${drops.join(", ")}]` : "",
+          this.stolenLog.length ? `훔친 전리품[${this.stolenLog.join(", ")}]` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        this.pushLog(`[승리!] EXP +${totExp.toLocaleString()} · ABP +${totAbp}${lootStr ? ` · ${lootStr}` : ""}`);
         this.renderCommandBar();
       } else if (aliveParty.length === 0) {
         this.battleResult = "defeat";
@@ -1322,7 +1668,9 @@
         return true;
       });
 
-      const waitPaused = this.mode === "live" && this.atbMode === "wait" && this.readyPlayerQueue.length > 0;
+      const waitPaused =
+        this.mode === "live" &&
+        (!!this.quickState || (this.atbMode === "wait" && this.readyPlayerQueue.length > 0));
 
       // Status ticks in Live ATB mode when not paused
       if (this.mode === "live" && !this.battleResult && !waitPaused) {
@@ -1501,8 +1849,12 @@
         if (act.t >= 0.44) {
           if (!c.isEnemy && !this.battleResult) c.pose = c.hp <= 0 ? "Down_00" : "Default_00";
           if (this.mode === "preview") c.atb = 0;
+          const finishedWasQuickCast = act.skill.id === 159 || (act.skill.process_prog || "").toUpperCase() === "QUICK" || /^퀵$|quick/i.test(act.skill.ko || "");
           this.bannerText = "";
           this.activeAction = null;
+          if (this.mode === "live" && !c.isEnemy && !finishedWasQuickCast && !act.extraOpts?.dualcastLabel) {
+            this.consumeQuickTurnIfActive(c);
+          }
           this.checkBattleEnd();
           if (this.mode === "live") this.renderCommandBar();
         }
@@ -1791,12 +2143,18 @@
         }
       }
 
-      // 7.5 Golem Physical Shield Badge (top-right stage)
+      // 7.5 Golem Physical Shield & Quick Time-Stop Badges (top stage)
       if (this.fieldState.golemHp > 0) {
         this.drawFFWindow(W - 134, 6, 128, 22, false);
         ctx.font = "bold 10px monospace";
         ctx.fillStyle = "#ffe082";
         ctx.fillText(`🗿골렘 ${this.fieldState.golemHp}/${this.fieldState.golemMaxHp}`, W - 126, 20);
+      }
+      if (this.quickState) {
+        this.drawFFWindow(6, 6, 140, 22, true);
+        ctx.font = "bold 10px Pretendard, sans-serif";
+        ctx.fillStyle = "#ffe66d";
+        ctx.fillText(`⏱ QUICK 시간정지 (${this.quickState.remaining}회)`, 13, 20);
       }
 
       // 8. Damage / Heal / Status Popups
