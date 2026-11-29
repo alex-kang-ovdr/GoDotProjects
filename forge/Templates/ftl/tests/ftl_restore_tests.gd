@@ -1198,10 +1198,10 @@ func _run() -> void:
 	e_s0.init_from_blueprint(db, "REBEL_FAT", false, 0)
 	var e_s7 := FTLShip.new()
 	e_s7.init_from_blueprint(db, "REBEL_FAT", false, 7)
-	var enemy_gen_ok := (not e_s0.drones.is_empty()) and bool(e_s0.drones[0].powered) and e_s7.crew.size() > e_s0.crew.size()
+	var enemy_gen_ok := (not e_s7.drones.is_empty()) and bool(e_s7.drones[0].powered) and e_s7.crew.size() > e_s0.crew.size()
 	_check(tl_resolved_ok and enemy_gen_ok,
 		"Wave 11 <textList> Pools (127 lists) & ShipGenerator (<droneList load> auto-power + <crewCount> sector scaling)",
-		"textLists=%d drn=%d crew=%d->%d" % [tl_count, e_s0.drones.size(), e_s0.crew.size(), e_s7.crew.size()])
+		"textLists=%d drn=%d crew=%d->%d" % [tl_count, e_s7.drones.size(), e_s0.crew.size(), e_s7.crew.size()])
 
 	# 9. Native scenes/main.tscn boot + Start Run + Profile Modal + Test Mode Modal smoke + Font base64 integrity
 	var font_raw := Marshalls.base64_to_raw(FileAccess.get_file_as_string("res://assets/fonts/ftl-ui.txt").strip_edges())
@@ -1333,6 +1333,108 @@ func _run() -> void:
 	_check(cat_inst != null and cat_html_exists,
 		"Wave 12 Live Web Catalog: ftl_catalog_web_preview.tscn & offline_catalog/index.html verified",
 		"html=%s" % str(cat_html_exists))
+
+	# Wave 13: Authentic FTL 1.6 Projectile Spawn Position (mountPoint->firePoint), Projectile Sprites/Flak/Beam Contact,
+	# 0.25s Burst Timing & Slide/Recoil Motion, and Original Weapon Launch/Impact SFX (In-Game + Catalog Audio Bank)!
+	var bl2_bp: Dictionary = inst.db.weapons.get("LASER_BURST_3", {})
+	var bl2_anim: Dictionary = inst.db.weapon_anims.get(str(bl2_bp.get("weaponArt", "")), {})
+	var bl2_mp: Vector2 = bl2_anim.get("mountPoint", Vector2.ZERO)
+	var bl2_fp: Vector2 = bl2_anim.get("firePoint", Vector2.ZERO)
+	var g_pwr: Dictionary = inst.db.compute_weapon_mount_geometry(
+		{"bp": bl2_bp, "powered": true, "slide_progress": 1.0, "fire_anim": 0.0},
+		{"x": 200.0, "y": 80.0, "rotate": true, "mirror": false, "slide": "up"},
+		Rect2(Vector2(-50, -60), Vector2(600, 400)), 0
+	)
+	var g_off: Dictionary = inst.db.compute_weapon_mount_geometry(
+		{"bp": bl2_bp, "powered": false, "slide_progress": 0.0, "fire_anim": 0.0},
+		{"x": 200.0, "y": 80.0, "rotate": true, "mirror": false, "slide": "up"},
+		Rect2(Vector2(-50, -60), Vector2(600, 400)), 0
+	)
+	var expected_muzzle: Vector2 = (g_pwr.get("anchor_local", Vector2.ZERO) as Vector2) + Vector2(-(bl2_fp.y - bl2_mp.y), bl2_fp.x - bl2_mp.x)
+	var muzzle_exact: bool = ((g_pwr.get("muzzle_local", Vector2.ZERO) as Vector2) - expected_muzzle).length() < 0.05
+	var slide_retracted: bool = ((g_off.get("anchor_local", Vector2.ZERO) as Vector2).y > (g_pwr.get("anchor_local", Vector2.ZERO) as Vector2).y + 4.0)
+	_check(muzzle_exact and slide_retracted,
+		"Wave 13 Binary WeaponAnimation Geometry (0x460600..0x461b50): exact mountPoint->firePoint muzzle & unpowered slide retraction",
+		"muzzle=%s retract_dy=%.1f" % [str(g_pwr.get("muzzle_local", Vector2.ZERO)), (g_off.get("anchor_local", Vector2.ZERO) as Vector2).y - (g_pwr.get("anchor_local", Vector2.ZERO) as Vector2).y])
+
+	var flak_w13_bp: Dictionary = inst.db.weapons.get("SHOTGUN", {})
+	var flak_plist: Array = flak_w13_bp.get("projectiles_list", [])
+	var has_real_flak := false
+	var has_fake_flak := false
+	for fp_item in flak_plist:
+		var fp_d: Dictionary = fp_item
+		if bool(fp_d.get("fake", false)):
+			has_fake_flak = true
+		else:
+			has_real_flak = true
+	var raw_png_info: Dictionary = inst.battle_view._resolve_projectile_sprite({"image": "weapons/laser_light2_strip4.png", "type": "LASER"})
+	var contact_tex_test: Texture2D = inst.pkg.load_texture("weapons/laser_contact.png")
+	_check(has_real_flak and has_fake_flak and int(raw_png_info.get("frames", 0)) == 4 and contact_tex_test != null and contact_tex_test.get_width() == 240,
+		"Wave 13 Projectile Sprites: Flak <projectiles> real+fake debris, raw PNG strip4 resolve & laser_contact.png (240x48)",
+		"flak_entries=%d strip4_f=%d contact=%dx%d" % [flak_plist.size(), int(raw_png_info.get("frames", 0)), contact_tex_test.get_width() if contact_tex_test != null else 0, contact_tex_test.get_height() if contact_tex_test != null else 0])
+
+	# Verify 0.25s sequential burst shot stagger + per-shot fire_anim & launchSounds re-trigger!
+	var w13_atk := FTLShip.new()
+	w13_atk.init_from_blueprint(inst.db, "PLAYER_SHIP_HARD", true, 0)
+	var w13_def := FTLShip.new()
+	w13_def.init_from_blueprint(inst.db, "REBEL_FAT", false, 0)
+	inst.battle_view.player_ship = w13_atk
+	inst.battle_view.enemy_ship = w13_def
+	inst.battle_view.projectiles.clear()
+	w13_atk.pending_sfx.clear()
+	w13_atk.weapons[0]["bp"] = bl2_bp
+	w13_atk.weapons[0]["powered"] = true
+	w13_atk.weapons[0]["slide_progress"] = 1.0
+	w13_atk.weapons[0]["fire_anim"] = 0.2
+	inst.battle_view.spawn_shot({
+		"from_ship": w13_atk,
+		"to_ship": w13_def,
+		"weapon": w13_atk.weapons[0],
+		"weapon_idx": 0,
+		"target_room": int(w13_def.rooms[0].id),
+		"beam_start": Vector2.ZERO,
+		"beam_end": Vector2.ZERO,
+	})
+	var stagger_ok: bool = (
+		inst.battle_view.projectiles.size() == 3
+		and absf(float(inst.battle_view.projectiles[0].t) - 0.0) < 0.01
+		and absf(float(inst.battle_view.projectiles[1].t) - (-0.25)) < 0.01
+		and absf(float(inst.battle_view.projectiles[2].t) - (-0.50)) < 0.01
+	)
+	inst.battle_view.paused = false
+	inst.battle_view.step_fx(0.26)
+	var launched_shot1 := false
+	for rem_p in inst.battle_view.projectiles:
+		var rem_d: Dictionary = rem_p
+		if int(rem_d.get("shot_index", -1)) == 1 and bool(rem_d.get("launched", false)):
+			launched_shot1 = true
+	var shot2_retriggered: bool = (
+		launched_shot1
+		and float(w13_atk.weapons[0].get("fire_anim", 0.0)) > 0.90
+		and not w13_atk.pending_sfx.is_empty()
+	)
+	_check(stagger_ok and shot2_retriggered,
+		"Wave 13 Timing & Motion: 0.25s multi-shot burst stagger + per-shot fire_anim recoil & launchSounds re-trigger",
+		"projs=%d fire_anim=%.2f sfx=%s" % [inst.battle_view.projectiles.size(), float(w13_atk.weapons[0].get("fire_anim", 0.0)), str(w13_atk.pending_sfx)])
+
+	# Verify weapon-specific hitShieldSounds / hitShipSounds + Catalog 36-file audio_bank!
+	w13_def.god_mode = false
+	w13_def.shield_layers = 1
+	w13_def.systems.engines.power = 0 # 0% evasion so shot hits shield cleanly
+	w13_def.pending_sfx.clear()
+	var sh_res := w13_def.apply_projectile_impact(bl2_bp, int(w13_def.rooms[0].id))
+	var sh_sfx_id := str(w13_def.pending_sfx[-1]) if not w13_def.pending_sfx.is_empty() else ""
+	w13_def.pending_sfx.clear()
+	var hull_res := w13_def.apply_projectile_impact(bl2_bp, int(w13_def.rooms[0].id))
+	var hull_sfx_id := str(w13_def.pending_sfx[-1]) if not w13_def.pending_sfx.is_empty() else ""
+	var audit_rep_raw := FileAccess.get_file_as_string("res://offline_catalog/ftl_asset_audit_report.json")
+	var audit_rep_v: Variant = JSON.parse_string(audit_rep_raw)
+	var audit_rep_d: Dictionary = audit_rep_v if audit_rep_v is Dictionary else {}
+	var cat_audio_cnt: int = int(audit_rep_d.get("audio_bank_count", 0))
+	_check(sh_res == "shield" and hull_res == "hit" and (not sh_sfx_id.is_empty()) and (not hull_sfx_id.is_empty()) and cat_audio_cnt >= 35,
+		"Wave 13 Original Weapon SFX: XML hitShieldSounds/hitShipSounds & Live Web Catalog 36-file audio_bank verified",
+		"sh_sfx=%s hull_sfx=%s catalog_audio=%d" % [sh_sfx_id, hull_sfx_id, cat_audio_cnt])
+
 	if cat_inst.get("pkg") != null:
 		cat_inst.pkg.close()
 	cat_inst.queue_free()

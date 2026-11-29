@@ -367,8 +367,17 @@ def build_catalog_payload() -> dict[str, Any]:
             if el.tag == "weaponBlueprint":
                 shots_v = max(1, int(rtext(el.find("shots"), "1") or "1"))
                 proj_el = el.find("projectiles")
+                proj_list: list[dict[str, Any]] = []
                 if proj_el is not None:
-                    real_p = sum(max(1, int(p.attrib.get("count", "1"))) for p in proj_el.findall("projectile") if p.attrib.get("fake", "false") != "true")
+                    real_p = 0
+                    for p_node in proj_el.findall("projectile"):
+                        p_cnt = max(1, int(p_node.attrib.get("count", "1")))
+                        p_fake = p_node.attrib.get("fake", "false") == "true"
+                        p_img = (p_node.text or "").strip()
+                        if p_img:
+                            proj_list.append({"image": p_img, "count": p_cnt, "fake": p_fake})
+                        if not p_fake:
+                            real_p += p_cnt
                     if real_p > 0:
                         shots_v = real_p
                 col_el = el.find("color")
@@ -381,6 +390,8 @@ def build_catalog_payload() -> dict[str, Any]:
                 boost_el = el.find("boost")
                 launch_snds = [(s.text or "").strip() for s in children_of(el, "launchSounds") if (s.text or "").strip()]
                 hit_snds = [(s.text or "").strip() for s in children_of(el, "hitShipSounds") if (s.text or "").strip()]
+                shield_snds = [(s.text or "").strip() for s in children_of(el, "hitShieldSounds") if (s.text or "").strip()]
+                miss_snds = [(s.text or "").strip() for s in children_of(el, "missSounds") if (s.text or "").strip()]
                 weapons[nm] = {
                     "id": nm,
                     "source_xml": bf,
@@ -413,10 +424,14 @@ def build_catalog_payload() -> dict[str, Any]:
                     "boostAmount": rfloat(boost_el.find("amount"), 0.0) if boost_el is not None else 0.0,
                     "boostCount": int(rfloat(boost_el.find("count"), 0.0)) if boost_el is not None else 0,
                     "image": rtext(el.find("image"), "laser_light1"),
+                    "explosion": rtext(el.find("explosion"), "").strip(),
+                    "projectiles_list": proj_list,
                     "weaponArt": rtext(el.find("weaponArt"), "laser_burst_1"),
                     "color": col_hex,
                     "launchSounds": launch_snds,
                     "hitShipSounds": hit_snds,
+                    "hitShieldSounds": shield_snds,
+                    "missSounds": miss_snds,
                 }
             elif el.tag == "droneBlueprint":
                 drones[nm] = {
@@ -529,6 +544,7 @@ def build_catalog_payload() -> dict[str, Any]:
     # Sprite Bank deduplicated by relative img/ path (without leading "img/")
     sprite_bank: dict[str, str] = {}
     sprite_dims: dict[str, list[int]] = {}
+    audio_bank: dict[str, str] = {}
 
     def register_sprite(rel_img_path: str) -> str:
         if not rel_img_path:
@@ -544,13 +560,73 @@ def build_catalog_payload() -> dict[str, Any]:
             sprite_bank[clean] = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
         return clean
 
+    def register_audio(sound_id_or_rel: str) -> str:
+        if not sound_id_or_rel:
+            return ""
+        rel = sounds.get(sound_id_or_rel, sound_id_or_rel).strip()
+        if not rel:
+            return ""
+        clean = rel
+        if clean.startswith("audio/waves/"):
+            clean = clean[len("audio/waves/"):]
+        elif clean.startswith("audio/"):
+            clean = clean[len("audio/"):]
+        full_key = f"audio/waves/{clean}"
+        if full_key not in van:
+            alt_key = f"audio/{clean}"
+            if alt_key in van:
+                full_key = alt_key
+            else:
+                return ""
+        if clean not in audio_bank:
+            raw = van[full_key]
+            mime = "audio/wav" if clean.lower().endswith(".wav") else "audio/ogg"
+            audio_bank[clean] = f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
+        return clean
+
+    def resolve_proj_anim_entry(img_id: str) -> dict[str, Any]:
+        if not img_id:
+            return {}
+        pa = anims.get(img_id, {})
+        if pa:
+            ps = anim_sheets.get(pa.get("sheet", ""), {})
+            pk = register_sprite(ps.get("path", ""))
+            if pk:
+                return {
+                    "img_id": img_id,
+                    "sheet": pk,
+                    "fw": ps.get("fw", 20),
+                    "fh": ps.get("fh", 20),
+                    "length": pa.get("length", 1),
+                    "time": pa.get("time", 0.5),
+                }
+        if img_id.endswith(".png"):
+            for sh_k, sh_d in anim_sheets.items():
+                if sh_d.get("path", "") == img_id:
+                    pk = register_sprite(img_id)
+                    if pk:
+                        rlen = max(1, int(sh_d.get("w", 20)) // max(1, int(sh_d.get("fw", 20))))
+                        return {
+                            "img_id": sh_k,
+                            "sheet": pk,
+                            "fw": sh_d.get("fw", 20),
+                            "fh": sh_d.get("fh", 20),
+                            "length": rlen,
+                            "time": 0.5,
+                        }
+            pk = register_sprite(img_id)
+            if pk:
+                dims = sprite_dims.get(pk, [20, 20])
+                return {"img_id": img_id, "sheet": pk, "fw": dims[0], "fh": dims[1], "length": 1, "time": 0.5}
+        return {}
+
     def is_in_embedded(rel_img_path: str) -> bool:
         if not rel_img_path:
             return False
         full_key = rel_img_path if rel_img_path.startswith(("img/", "audio/", "data/")) else f"img/{rel_img_path}"
         return full_key in emb_keys
 
-    # Pre-register shared Firing Range dummy assets (room_shields, icons, fire, breach, explosions, shield)
+    # Pre-register shared Firing Range dummy assets (room_shields, icons, fire, breach, explosions, beam contact, shield, default SFX)
     for shared_p in (
         "ship/interior/room_shields.png",
         "icons/s_shields_green1.png",
@@ -559,12 +635,17 @@ def build_catalog_payload() -> dict[str, Any]:
         "effects/explosion_small1_strip9.png",
         "effects/fire_L1_strip8.png",
         "effects/breach.png",
+        "weapons/laser_contact.png",
         "people/mindcontrol_strip8.png",
         "ship/drones/drone_engine.png",
         "ship/drones/boarder_engine.png",
         "ship/enemy_shields.png",
     ):
         register_sprite(shared_p)
+
+    default_shield_sfx = [k for k in (register_audio("hitShield1"), register_audio("hitShield2"), register_audio("hitShield3")) if k]
+    default_hull_sfx = [k for k in (register_audio("hitHull1"), register_audio("hitHull2"), register_audio("hitHull3"), register_audio("smallExplosion")) if k]
+    default_miss_sfx = [k for k in (register_audio("miss"),) if k]
 
     parts_out: list[dict[str, Any]] = []
     audit_missing: list[dict[str, str]] = []
@@ -596,15 +677,35 @@ def build_catalog_payload() -> dict[str, Any]:
         bsheet = anim_sheets.get(banim.get("sheet", ""), {}) if banim else {}
         bsheet_key = register_sprite(bsheet.get("path", ""))
 
-        pimg_id = w["image"]
-        panim = anims.get(pimg_id, {})
-        psheet = anim_sheets.get(panim.get("sheet", ""), {})
-        psheet_key = register_sprite(psheet.get("path", "")) if w["type"] != "BEAM" else ""
+        resolved_proj_list: list[dict[str, Any]] = []
+        for pe in w.get("projectiles_list", []):
+            pinfo = resolve_proj_anim_entry(pe["image"])
+            if pinfo:
+                resolved_proj_list.append({
+                    **pinfo,
+                    "count": pe["count"],
+                    "fake": pe["fake"],
+                })
 
-        lsnd_file = sounds.get(w["launchSounds"][0], "") if w["launchSounds"] else ""
-        hsnd_file = sounds.get(w["hitShipSounds"][0], "") if w["hitShipSounds"] else ""
+        p_entry = resolve_proj_anim_entry(w["image"]) if w["type"] != "BEAM" else {}
+        if not p_entry and resolved_proj_list:
+            p_entry = resolved_proj_list[0]
+        psheet_key = p_entry.get("sheet", "")
 
-        in_emb = is_in_embedded(wsheet.get("path", "")) and (w["type"] == "BEAM" or is_in_embedded(psheet.get("path", "")))
+        exp_id = w.get("explosion", "")
+        eanim = anims.get(exp_id, {}) if exp_id else {}
+        esheet = anim_sheets.get(eanim.get("sheet", ""), {}) if eanim else {}
+        esheet_key = register_sprite(esheet.get("path", "")) if esheet else ""
+
+        launch_audio_keys = [k for k in (register_audio(sid) for sid in w["launchSounds"]) if k]
+        hit_audio_keys = [k for k in (register_audio(sid) for sid in w["hitShipSounds"]) if k]
+        shield_audio_keys = [k for k in (register_audio(sid) for sid in w["hitShieldSounds"]) if k]
+        miss_audio_keys = [k for k in (register_audio(sid) for sid in w["missSounds"]) if k]
+
+        lsnd_file = launch_audio_keys[0] if launch_audio_keys else ""
+        hsnd_file = hit_audio_keys[0] if hit_audio_keys else ""
+
+        in_emb = is_in_embedded(wsheet.get("path", "")) and (w["type"] == "BEAM" or is_in_embedded(psheet_key))
         if not wsheet_key or (w["type"] != "BEAM" and not psheet_key) or not in_emb:
             audit_missing.append({"kind": f"weapon:{wid}", "reason": "missing weapon/proj sprite"})
 
@@ -648,6 +749,7 @@ def build_catalog_payload() -> dict[str, Any]:
                 "charge_glow": cimg_key,
                 "boost_sheet": bsheet_key,
                 "proj_sheet": psheet_key,
+                "explosion_sheet": esheet_key,
             },
             "anim": {
                 "weapon_art": wart,
@@ -666,9 +768,15 @@ def build_catalog_payload() -> dict[str, Any]:
                 "boost_fw": bsheet.get("fw", 0),
                 "boost_fh": bsheet.get("fh", 0),
                 "boost_length": banim.get("length", 0),
-                "proj_fw": psheet.get("fw", 20),
-                "proj_fh": psheet.get("fh", 20),
-                "proj_length": panim.get("length", 1),
+                "proj_img_id": p_entry.get("img_id", w["image"]),
+                "proj_fw": p_entry.get("fw", 20),
+                "proj_fh": p_entry.get("fh", 20),
+                "proj_length": p_entry.get("length", 1),
+                "proj_time": p_entry.get("time", 0.5),
+                "projectiles_list": resolved_proj_list,
+                "explosion_fw": esheet.get("fw", 0),
+                "explosion_fh": esheet.get("fh", 0),
+                "explosion_length": eanim.get("length", 0),
             },
             "stats": {
                 "power": w["power"],
@@ -701,6 +809,10 @@ def build_catalog_payload() -> dict[str, Any]:
                 "color": w["color"],
                 "launchSound": lsnd_file,
                 "hitSound": hsnd_file,
+                "launchSounds": launch_audio_keys,
+                "hitShipSounds": hit_audio_keys if hit_audio_keys else default_hull_sfx,
+                "hitShieldSounds": shield_audio_keys if shield_audio_keys else default_shield_sfx,
+                "missSounds": miss_audio_keys if miss_audio_keys else default_miss_sfx,
             },
         })
 
@@ -1047,6 +1159,7 @@ def build_catalog_payload() -> dict[str, Any]:
         "augments_total": len(augments),
         "effects_total": len(effect_defs),
         "sprite_bank_count": len(sprite_bank),
+        "audio_bank_count": len(audio_bank),
         "binary_cpp_classes_mapped": logic_spec.get("meta", {}).get("cppClassCount", 132),
         "missing_count": len(audit_missing),
         "missing_entries": audit_missing,
@@ -1059,6 +1172,7 @@ def build_catalog_payload() -> dict[str, Any]:
         "audit": audit_summary,
         "sprite_dims": sprite_dims,
         "sprite_bank": sprite_bank,
+        "audio_bank": audio_bank,
         "parts": parts_out,
     }
 
@@ -1077,7 +1191,7 @@ def main() -> None:
     aud = payload["audit"]
     print(
         f"FTL_LIVE_CATALOG_OK path={OUT_HTML} size={sz_mb:.2f}MiB "
-        f"parts={len(payload['parts'])} sprites={aud['sprite_bank_count']} "
+        f"parts={len(payload['parts'])} sprites={aud['sprite_bank_count']} audio={aud['audio_bank_count']} "
         f"weapons={aud['weapons_total']} drones={aud['drones_total']} "
         f"ships_all={aud['ships_verified_hulls']}/{aud['ships_total_blueprints']} "
         f"systems={aud['systems_total']} crew={aud['crew_total']} augs={aud['augments_total']} "

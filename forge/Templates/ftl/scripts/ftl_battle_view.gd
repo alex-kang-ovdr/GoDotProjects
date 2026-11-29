@@ -98,11 +98,12 @@ func spawn_shot(shot: Dictionary) -> void:
 	var to_ship: FTLShip = shot.to_ship
 	var w: Dictionary = shot.weapon
 	var bp: Dictionary = w.bp
+	var weapon_idx: int = int(shot.get("weapon_idx", -1))
 	var target_room: int = int(shot.target_room)
 	var wtype := str(bp.get("type", "LASER"))
 	var shots := maxi(1, int(bp.get("shots", 1)))
-	var mount_idx := int(w.get("mount_idx", 0))
-	var origin_world := _weapon_mount_world(from_ship, mount_idx)
+	var mount_idx := weapon_idx if weapon_idx >= 0 else int(w.get("mount_idx", 0))
+	var origin_world := _weapon_mount_world(from_ship, mount_idx, 0, w)
 	var target_world := ship_local_to_world(to_ship, to_ship.get_room_center_local(target_room))
 
 	if wtype == "BEAM":
@@ -125,46 +126,84 @@ func spawn_shot(shot: Dictionary) -> void:
 			b_end_local = to_ship.get_room_center_local(hit_rooms[-1])
 		var sweep_start_w := ship_local_to_world(to_ship, b_start_local)
 		var sweep_end_w := ship_local_to_world(to_ship, b_end_local)
+		var sweep_dist := maxf(40.0, b_start_local.distance_to(b_end_local))
+		var beam_dur := clampf(sweep_dist / 95.0, 0.72, 1.15)
 		beams.append({
+			"from_ship": from_ship,
+			"to_ship": to_ship,
+			"bp": bp,
+			"mount_idx": mount_idx,
+			"weapon_ref": w,
 			"origin_world": origin_world,
 			"sweep_start_world": sweep_start_w,
 			"sweep_end_world": sweep_end_w,
+			"hit_rooms": hit_rooms,
+			"applied_idx": 0,
 			"color": bp.get("color", Color(1.0, 0.25, 0.15)),
-			"life": 0.75,
-			"max_life": 0.75,
+			"life": beam_dur,
+			"max_life": beam_dur,
 		})
-		for rid in hit_rooms:
-			var res := to_ship.apply_projectile_impact(bp, rid, from_ship != null and from_ship.has_augment("ZOLTAN_BYPASS"), from_ship)
-			if res == "shield":
-				shield_hits.append({"pos": ship_local_to_world(to_ship, to_ship.get_room_center_local(rid)), "life": 0.35, "max_life": 0.35})
 		return
 
 	if wtype == "BOMB":
-		# Teleport bomb directly into target room with short fuse
+		# Authentic FTL BombProjectile (0x44fde0): materializes at 0 deg directly in target room playing its 9-frame strip!
 		projectiles.append({
 			"from_ship": from_ship,
 			"to_ship": to_ship,
 			"bp": bp,
+			"weapon_idx": weapon_idx,
+			"mount_idx": mount_idx,
+			"shot_index": 0,
+			"launched": true,
+			"fake": false,
+			"image_override": "",
 			"target_room": target_room,
-			"start_pos": target_world + Vector2(0, -14),
+			"start_pos": target_world,
 			"end_pos": target_world,
 			"pos": target_world,
-			"t": -0.05,
+			"t": 0.0,
 			"dur": 0.55,
 			"is_bomb": true,
+			"fly_past": false,
+			"vel": Vector2.ZERO,
 		})
 		return
 
-	var speed := maxf(25.0, float(bp.get("speed", 60.0)))
+	var speed := maxf(22.0, float(bp.get("speed", 60.0)))
 	var dist := maxf(180.0, origin_world.distance_to(target_world))
-	var dur := clampf(dist / (speed * 11.0), 0.32, 1.35)
+	var dur := clampf(dist / (speed * 11.0), 0.30, 1.45)
 	var is_flak := (wtype == "BURST" or float(bp.get("radius", 0.0)) > 0.0)
 	var flak_rad := maxf(28.0, float(bp.get("radius", 42.0)))
 	var target_local := to_ship.get_room_center_local(target_room)
-	for s_i in range(shots):
+
+	# Build projectile specs (includes authentic <projectiles> real + fake debris for Flak I/II/Artillery!)
+	var proj_specs: Array = []
+	var plist: Array = bp.get("projectiles_list", [])
+	if is_flak and not plist.is_empty():
+		var real_emitted := 0
+		for pe in plist:
+			var pcnt := maxi(1, int(pe.get("count", 1)))
+			var is_fk := bool(pe.get("fake", false))
+			var pimg := str(pe.get("image", ""))
+			for _k in range(pcnt):
+				if not is_fk:
+					real_emitted += 1
+				proj_specs.append({"fake": is_fk, "image": pimg})
+		while real_emitted < shots:
+			real_emitted += 1
+			proj_specs.append({"fake": false, "image": str(bp.get("image", ""))})
+	else:
+		for _s in range(shots):
+			proj_specs.append({"fake": false, "image": str(bp.get("image", ""))})
+
+	for s_i in range(proj_specs.size()):
+		var ps: Dictionary = proj_specs[s_i]
+		var is_fk := bool(ps.get("fake", false))
 		var impact_room := target_room
 		var end_w := target_world
-		var stagger := -float(s_i) * (0.04 if is_flak else 0.16)
+		# Authentic FTL ProjectileFactory burst cadence: 0.25s between consecutive shots (0.03s tight swarm for Flak)!
+		var stagger := -float(s_i) * (0.025 if is_flak else 0.25)
+		var shot_origin := _weapon_mount_world(from_ship, mount_idx, s_i, w)
 		if is_flak:
 			var ang := randf() * TAU
 			var r_off := sqrt(randf()) * flak_rad
@@ -174,18 +213,28 @@ func spawn_shot(shot: Dictionary) -> void:
 				impact_room = found_r
 			end_w = ship_local_to_world(to_ship, land_local)
 		elif shots > 1:
-			end_w = target_world + Vector2(randf_range(-10.0, 10.0), randf_range(-10.0, 10.0))
+			end_w = target_world + Vector2(randf_range(-8.0, 8.0), randf_range(-8.0, 8.0))
+		var shot_dur := dur + (randf_range(-0.04, 0.06) if is_flak else 0.0)
 		projectiles.append({
 			"from_ship": from_ship,
 			"to_ship": to_ship,
 			"bp": bp,
+			"weapon_idx": weapon_idx,
+			"mount_idx": mount_idx,
+			"shot_index": s_i,
+			"launched": (s_i == 0 or is_flak),
+			"fake": is_fk,
+			"image_override": str(ps.get("image", "")),
+			"spin_seed": randf() * TAU,
 			"target_room": impact_room,
-			"start_pos": origin_world,
+			"start_pos": shot_origin,
 			"end_pos": end_w,
-			"pos": origin_world,
+			"pos": shot_origin,
 			"t": stagger,
-			"dur": dur + (randf_range(-0.04, 0.06) if is_flak else 0.0),
+			"dur": shot_dur,
 			"is_bomb": false,
+			"fly_past": false,
+			"vel": (end_w - shot_origin) / maxf(0.08, shot_dur),
 		})
 
 
@@ -214,9 +263,10 @@ func step_fx(delta: float) -> void:
 			var is_big := bool(ex.big)
 			explosions.append({
 				"pos": ship_local_to_world(sh, ex.pos_local),
-				"life": 0.45 if is_big else 0.3,
-				"max_life": 0.45 if is_big else 0.3,
+				"life": 0.45 if is_big else 0.32,
+				"max_life": 0.45 if is_big else 0.32,
 				"radius": 34.0 if is_big else 22.0,
+				"explosion_id": str(ex.get("explosion", "")),
 			})
 			screen_shake = minf(12.0, screen_shake + (7.5 if is_big else 4.0))
 			if sh == player_ship:
@@ -234,35 +284,97 @@ func step_fx(delta: float) -> void:
 		sh.pending_teleports.clear()
 
 	if not paused:
-		# Advance projectiles
+		# Advance projectiles (with sequential per-shot burst muzzle recoil/SFX, shield-surface stop, & miss fly-past!)
 		var alive_proj: Array = []
 		for p in projectiles:
-			p.t = float(p.t) + delta
+			if bool(p.get("fly_past", false)):
+				p.t = float(p.t) + delta
+				p.pos = (p.pos as Vector2) + (p.vel as Vector2) * delta
+				if float(p.t) < float(p.dur) + 0.38:
+					alive_proj.append(p)
+				continue
+
+			var prev_t := float(p.t)
+			p.t = prev_t + delta
 			if float(p.t) < 0.0:
 				alive_proj.append(p)
 				continue
+
+			# Trigger per-shot turret fireFrame + recoil + launchSound when staggered burst shot launches!
+			if not bool(p.get("launched", true)):
+				p.launched = true
+				var fship: FTLShip = p.from_ship
+				var widx := int(p.get("weapon_idx", -1))
+				var midx := int(p.get("mount_idx", 0))
+				if fship != null and fship.hull > 0:
+					var wdict: Dictionary = {}
+					if widx >= 0 and widx < fship.weapons.size():
+						fship.weapons[widx].fire_anim = 1.0
+						wdict = fship.weapons[widx]
+					var live_muz := _weapon_mount_world(fship, midx, int(p.get("shot_index", 0)), wdict)
+					p.start_pos = live_muz
+					p.pos = live_muz
+					p.vel = ((p.end_pos as Vector2) - live_muz) / maxf(0.08, float(p.dur))
+					if not bool(p.get("fake", false)):
+						var lsnds: Array = p.bp.get("launchSounds", [])
+						if not lsnds.is_empty():
+							fship.pending_sfx.append(str(lsnds[randi() % lsnds.size()]))
+
 			var u := clampf(float(p.t) / maxf(0.05, float(p.dur)), 0.0, 1.0)
 			p.pos = (p.start_pos as Vector2).lerp(p.end_pos as Vector2, u)
-			# Defense Drone I (missiles/asteroids) & Defense Drone II (lasers/flak/ion/missiles) interception (disabled by DEFENSE_SCRAMBLER @ 0x4a2c69)!
 			var ptype := str(p.bp.get("type", ""))
-			if u >= 0.60 and u <= 0.78 and not bool(p.get("is_bomb", false)) and _try_defense_drone_intercept(p.to_ship, p.pos, ptype, p.from_ship):
-				explosions.append({"pos": p.pos, "life": 0.25, "max_life": 0.25, "radius": 18.0})
+			var to_ship: FTLShip = p.to_ship
+
+			# Defense Drone I & II interception
+			if u >= 0.58 and u <= 0.76 and not bool(p.get("is_bomb", false)) and not bool(p.get("fake", false)) and _try_defense_drone_intercept(to_ship, p.pos, ptype, p.from_ship):
+				explosions.append({"pos": p.pos, "life": 0.25, "max_life": 0.25, "radius": 18.0, "explosion_id": ""})
 				popups.append({"pos": p.pos, "text": "INTERCEPT!", "color": Color("65e8ff"), "life": 0.85, "max_life": 0.85})
 				continue
-			if u >= 1.0:
-				var to_ship: FTLShip = p.to_ship
+
+			# Shield-surface perimeter impact check (~u = 0.78 on shield dome perimeter)
+			var sp := int(p.bp.get("sp", 0))
+			var shield_blocks := (
+				to_ship != null and to_ship.hull > 0
+				and not bool(p.get("is_bomb", false))
+				and ptype != "MISSILES"
+				and (to_ship.zoltan_shield > 0 or to_ship.shield_layers > sp)
+			)
+			var trigger_u := 0.78 if shield_blocks else 1.0
+			if u >= trigger_u:
+				if bool(p.get("fake", false)):
+					continue
 				if to_ship != null and to_ship.hull > 0:
 					var res := to_ship.apply_projectile_impact(p.bp, int(p.target_room), p.from_ship != null and p.from_ship.has_augment("ZOLTAN_BYPASS"), p.from_ship)
-					if res in ["shield", "shield_ion", "zoltan_shield"]:
+					if res == "miss" and not bool(p.get("is_bomb", false)):
+						# Authentic FTL: missed shots fly right past the target ship into deep space!
+						p.fly_past = true
+						alive_proj.append(p)
+					elif res in ["shield", "shield_ion", "zoltan_shield"]:
 						shield_hits.append({"pos": p.pos, "life": 0.35, "max_life": 0.35})
 			else:
 				alive_proj.append(p)
 		projectiles = alive_proj
 
-		# Beams / Explosions / Shield ripples / Popups
+		# Progressive sweeping Beams (damage rooms sequentially as beam contact sweeps across them!)
 		var alive_beams: Array = []
 		for b in beams:
 			b.life = float(b.life) - delta
+			var b_from: FTLShip = b.get("from_ship", null)
+			var b_to: FTLShip = b.get("to_ship", null)
+			if b_from != null and b_from.hull > 0:
+				b.origin_world = _weapon_mount_world(b_from, int(b.get("mount_idx", 0)), 0, b.get("weapon_ref", {}))
+			var max_l := maxf(0.01, float(b.max_life))
+			var u_b := clampf(1.0 - float(b.life) / max_l, 0.0, 1.0)
+			var hrooms: Array = b.get("hit_rooms", [])
+			var app_i := int(b.get("applied_idx", 0))
+			while app_i < hrooms.size() and u_b >= (float(app_i) + 0.12) / float(maxi(1, hrooms.size())):
+				if b_to != null and b_to.hull > 0:
+					var rid := int(hrooms[app_i])
+					var bres := b_to.apply_projectile_impact(b.bp, rid, b_from != null and b_from.has_augment("ZOLTAN_BYPASS"), b_from)
+					if bres in ["shield", "zoltan_shield"]:
+						shield_hits.append({"pos": (b.sweep_start_world as Vector2).lerp(b.sweep_end_world as Vector2, u_b), "life": 0.35, "max_life": 0.35})
+				app_i += 1
+			b["applied_idx"] = app_i
 			if float(b.life) > 0.0:
 				alive_beams.append(b)
 		beams = alive_beams
@@ -356,13 +468,19 @@ func world_to_ship_local(ship: FTLShip, world_pt: Vector2) -> Vector2:
 	return (world_pt - _enemy_offset) / maxf(0.01, _enemy_scale)
 
 
-func _weapon_mount_world(ship: FTLShip, mount_idx: int) -> Vector2:
+func _weapon_mount_world(ship: FTLShip, mount_idx: int, shot_idx: int = 0, weapon_override: Dictionary = {}) -> Vector2:
 	if ship == null:
 		return Vector2.ZERO
 	var mounts: Array = ship.layout.get("weapon_mounts", [])
 	var img_rect: Rect2 = ship.layout.get("img_rect", Rect2(-50, -90, 500, 340))
 	if mount_idx >= 0 and mount_idx < mounts.size():
 		var m: Dictionary = mounts[mount_idx]
+		var wdict: Dictionary = weapon_override
+		if wdict.is_empty() and mount_idx < ship.weapons.size():
+			wdict = ship.weapons[mount_idx]
+		if db != null and not wdict.is_empty():
+			var geom := db.compute_weapon_mount_geometry(wdict, m, img_rect, shot_idx)
+			return ship_local_to_world(ship, geom.muzzle_local)
 		var local_pt := img_rect.position + Vector2(float(m.x), float(m.y))
 		return ship_local_to_world(ship, local_pt)
 	return ship_local_to_world(ship, ship.get_ship_bounds_local().get_center())
@@ -639,8 +757,8 @@ func _draw_ship(ship: FTLShip, origin: Vector2, sc: float, is_player_side: bool)
 		else:
 			draw_circle(Vector2(eng_x - 8.0, eng_y), 14.0 * t_pulse, Color(0.35, 0.75, 1.0, 0.45))
 
-	# 2. Mounted weapon sprites behind hull edge
-	_draw_ship_weapons(ship, img_rect)
+	# 2. Mounted weapon sprites behind hull edge (exact WeaponAnimation mountPoint/rotate/mirror/slide transform!)
+	_draw_ship_weapons(ship, img_rect, origin, sc)
 
 	# 3. Ship hull sprite (from ftl.dat.vanilla, with red impact flash!)
 	var hull_tex: Texture2D = _load_ship_tex(ship.img_name, "base")
@@ -845,68 +963,65 @@ func _load_ship_tex(img_name: String, suffix: String) -> Texture2D:
 	return null
 
 
-func _draw_ship_weapons(ship: FTLShip, img_rect: Rect2) -> void:
+func _draw_ship_weapons(ship: FTLShip, img_rect: Rect2, ship_origin: Vector2 = Vector2.ZERO, ship_sc: float = 1.0) -> void:
 	var mounts: Array = ship.layout.get("weapon_mounts", [])
 	for i in range(ship.weapons.size()):
 		if i >= mounts.size():
 			break
 		var w: Dictionary = ship.weapons[i]
 		var m: Dictionary = mounts[i]
-		var mpos := img_rect.position + Vector2(float(m.x), float(m.y))
-		var slide_px := 6.0 if bool(w.powered) else 0.0
-		var recoil_px := clampf(float(w.get("fire_anim", 0.0)) * 9.0, 0.0, 5.0)
-		var eff_slide := slide_px - recoil_px
-		var slide_vec := Vector2.ZERO
-		match str(m.slide):
-			"up": slide_vec = Vector2(0, -eff_slide)
-			"down": slide_vec = Vector2(0, eff_slide)
-			"left": slide_vec = Vector2(-eff_slide, 0)
-			"right": slide_vec = Vector2(eff_slide, 0)
-		var pos := mpos + slide_vec
+		var pos := img_rect.position + Vector2(float(m.x), float(m.y))
 		var drew := false
 		if pkg != null and pkg.is_loaded and db != null:
-			var wart := str(w.bp.get("weaponArt", ""))
-			if not db.weapon_anims.has(wart) and wart == "crystal_shard":
-				wart = "crystal_burst_1"
-			var wanim: Dictionary = db.weapon_anims.get(wart, {})
-			var sheet_name := str(wanim.get("sheet", ""))
-			var sheet: Dictionary = db.anim_sheets.get(sheet_name, {})
+			var geom := db.compute_weapon_mount_geometry(w, m, img_rect, 0)
+			var wanim: Dictionary = geom.wanim
+			var sheet: Dictionary = geom.sheet
 			if not sheet.is_empty():
 				var tex := pkg.load_texture(str(sheet.path))
 				if tex != null:
-					var fw := float(sheet.fw)
-					var fh := float(sheet.fh)
+					var fw := float(geom.fw)
+					var fh := float(geom.fh)
+					var mp: Vector2 = wanim.get("mountPoint", Vector2(4.0, fh * 0.72))
+					var fp: Vector2 = wanim.get("firePoint", Vector2(fw * 0.5, fh * 0.22))
 					var total_f := maxi(1, int(wanim.get("length", 1)))
 					var charged_f := clampi(int(wanim.get("chargedFrame", 1)), 0, total_f - 1)
 					var fire_f := clampi(int(wanim.get("fireFrame", 2)), 0, total_f - 1)
 					var delay_a := float(wanim.get("delayChargeAnim", 0.0))
 					var ratio := clampf(float(w.charge) / maxf(0.1, float(w.cooldown)), 0.0, 1.0) if bool(w.powered) else 0.0
 					var frame := 0
-					if float(w.fire_anim) > 0.05:
-						var f_prog := clampf(1.0 - float(w.fire_anim) / 0.45, 0.0, 1.0)
+					if float(w.fire_anim) > 0.04:
+						var f_prog := clampf(1.0 - float(w.fire_anim), 0.0, 0.999)
 						frame = clampi(fire_f + int(floor(f_prog * float(maxi(1, total_f - fire_f)))), fire_f, total_f - 1)
 					elif bool(w.powered):
 						if delay_a > 0.01 and ratio < delay_a:
 							frame = 0
 						elif delay_a > 0.01:
 							var sub_r := clampf((ratio - delay_a) / maxf(0.01, 1.0 - delay_a), 0.0, 1.0)
-							frame = clampi(int(round(sub_r * float(charged_f))), 0, total_f - 1)
+							frame = clampi(int(floor(sub_r * float(charged_f) + 0.001)), 0, total_f - 1)
 						else:
-							frame = clampi(int(round(ratio * float(charged_f))), 0, total_f - 1)
+							frame = clampi(int(floor(ratio * float(charged_f) + 0.001)), 0, total_f - 1)
+
+					# Authentic FTL WeaponAnimation::OnRender (0x461690..0x461b50): translate(anchor) * rotate(rot_rad) * mirror_x around (-mp.x, -mp.y)!
+					var anchor_w := ship_origin + (geom.anchor_local as Vector2) * ship_sc
+					var xform := Transform2D(float(geom.rot_rad), anchor_w).scaled_local(Vector2((-1.0 if bool(geom.mirror) else 1.0) * ship_sc, ship_sc))
+					draw_set_transform_matrix(xform)
+
 					var src := Rect2(float(frame) * fw, 0.0, fw, fh)
-					var dst := Rect2(pos - Vector2(fw * 0.5, fh * 0.5), Vector2(fw, fh))
-					var base_tint := Color.WHITE if bool(w.powered) else Color(0.6, 0.6, 0.65, 0.85)
+					var dst := Rect2(-mp, Vector2(fw, fh))
+					var base_tint := Color.WHITE if bool(w.powered) else Color(0.62, 0.65, 0.70, 0.88)
 					draw_texture_rect_region(tex, dst, src, base_tint)
+
 					# Authentic FTL <chargeImage> weapon glow overlay!
 					var cimg_path := str(wanim.get("chargeImage", ""))
 					if bool(w.powered) and ratio > 0.05 and not cimg_path.is_empty():
 						var ctex := pkg.load_texture(cimg_path)
 						if ctex != null:
-							draw_texture_rect(ctex, dst, false, Color(1.0, 1.0, 1.0, clampf(ratio, 0.0, 1.0) * 0.92))
+							draw_texture_rect(ctex, dst, false, Color(1.0, 1.0, 1.0, clampf(ratio, 0.0, 1.0) * 0.94))
+
 					# Authentic FTL <boost> stack charge indicator strip (Chain Vulcan / Charge Laser / Charge Ion)!
 					var boost_anim_id := str(wanim.get("boostAnim", ""))
 					if bool(w.powered) and not boost_anim_id.is_empty():
-						var b_stacks := maxi(int(w.get("boost_stacks", 0)), maxi(0, int(w.get("charge_stacks", 0)) - 1))
+						var b_stacks := maxi(int(w.get("chain_count", w.get("boost_stacks", 0))), maxi(0, int(w.get("charge_level", w.get("charge_stacks", 0)))))
 						if b_stacks > 0 and db.anims.has(boost_anim_id):
 							var banim: Dictionary = db.anims[boost_anim_id]
 							var bsheet: Dictionary = db.anim_sheets.get(str(banim.get("sheet", "")), {})
@@ -917,7 +1032,16 @@ func _draw_ship_weapons(ship: FTLShip, img_rect: Rect2) -> void:
 									var bfh := float(bsheet.fh)
 									var blen := maxi(1, int(banim.get("length", 1)))
 									var bfr := clampi(b_stacks - 1, 0, blen - 1)
-									draw_texture_rect_region(btex, Rect2(pos - Vector2(bfw * 0.5, bfh * 0.5), Vector2(bfw, bfh)), Rect2(float(bfr) * bfw, 0.0, bfw, bfh))
+									draw_texture_rect_region(btex, Rect2(-mp, Vector2(bfw, bfh)), Rect2(float(bfr) * bfw, 0.0, bfw, bfh))
+
+					# Crisp muzzle flash at exact firePoint during shot launch!
+					if float(w.fire_anim) > 0.55 and str(w.bp.get("type", "")) != "BOMB":
+						var mf_a := clampf((float(w.fire_anim) - 0.55) / 0.45, 0.0, 1.0)
+						var mf_pos := fp - mp
+						draw_circle(mf_pos, 6.5 * mf_a + 2.0, Color(1.0, 0.85, 0.45, 0.72 * mf_a))
+						draw_circle(mf_pos, 3.0 * mf_a + 1.0, Color(1.0, 1.0, 1.0, 0.95 * mf_a))
+
+					draw_set_transform(ship_origin, 0.0, Vector2(ship_sc, ship_sc))
 					drew = true
 		if not drew:
 			_draw_procedural_weapon_mount(pos, w)
@@ -1159,17 +1283,22 @@ func _draw_targeting_overlays() -> void:
 
 
 func _draw_combat_fx() -> void:
-	# Sweeping Beams (origin -> linearly moving contact point from sweep_start to sweep_end)
+	# Sweeping Beams (exact muzzle firePoint -> moving contact point + weapons/laser_contact.png spark!)
+	var contact_tex: Texture2D = pkg.load_texture("weapons/laser_contact.png") if (pkg != null and pkg.is_loaded) else null
 	for b in beams:
 		var max_l := maxf(0.01, float(b.max_life))
 		var u := clampf(1.0 - float(b.life) / max_l, 0.0, 1.0)
 		var a := clampf(float(b.life) / max_l * 1.4, 0.0, 1.0)
 		var col: Color = b.color
 		var contact: Vector2 = (b.sweep_start_world as Vector2).lerp(b.sweep_end_world as Vector2, u)
-		draw_line(b.origin_world, contact, Color(col.r, col.g, col.b, a * 0.45), 11.0)
-		draw_line(b.origin_world, contact, Color(1.0, 0.94, 0.85, a), 3.5)
-		draw_line(b.sweep_start_world, contact, Color(1.0, 0.55, 0.15, a * 0.8), 4.0)
-		draw_circle(contact, 10.0 * a, Color(1.0, 0.88, 0.55, a))
+		draw_line(b.origin_world, contact, Color(col.r, col.g, col.b, a * 0.48), 11.0)
+		draw_line(b.origin_world, contact, Color(1.0, 0.95, 0.88, a), 3.6)
+		draw_line(b.sweep_start_world, contact, Color(1.0, 0.52, 0.15, a * 0.82), 4.0)
+		if contact_tex != null:
+			var cfr := int(anim_clock * 18.0) % 5
+			draw_texture_rect_region(contact_tex, Rect2(contact - Vector2(24, 24), Vector2(48, 48)), Rect2(float(cfr) * 48.0, 0.0, 48.0, 48.0), Color(1, 1, 1, a))
+		else:
+			draw_circle(contact, 10.0 * a, Color(1.0, 0.88, 0.55, a))
 
 	# Teleporter beam columns
 	for tp in teleport_fx:
@@ -1179,25 +1308,40 @@ func _draw_combat_fx() -> void:
 		draw_rect(Rect2(p + Vector2(-18, -52), Vector2(36, 76)), col, true)
 		draw_rect(Rect2(p + Vector2(-8, -58), Vector2(16, 86)), Color(0.9, 1.0, 1.0, a * 0.85), true)
 
-	# Projectiles (100% authentic FTL weapon anim/sprite sheets from db.anims + db.anim_sheets!)
+	# Projectiles (1:1 native pixel size, exact nose orientation, <time> frame rate, Bomb 9-frame materialization!)
 	for p in projectiles:
 		if float(p.t) < 0.0:
 			continue
-		var dir: Vector2 = ((p.end_pos as Vector2) - (p.start_pos as Vector2)).normalized()
+		var dir: Vector2 = (p.vel as Vector2).normalized() if (p.has("vel") and (p.vel as Vector2).length_squared() > 0.01) else ((p.end_pos as Vector2) - (p.start_pos as Vector2)).normalized()
 		var wtype := str(p.bp.get("type", "LASER"))
 		var ion := int(p.bp.get("ion", 0))
-		var ptex_info := _resolve_projectile_sprite(p.bp)
+		var ptex_info := _resolve_projectile_sprite(p.bp, str(p.get("image_override", "")))
 		var ptex: Texture2D = ptex_info.get("tex", null)
 		if ptex != null:
 			var fw := float(ptex_info.get("fw", ptex.get_width()))
 			var fh := float(ptex_info.get("fh", ptex.get_height()))
 			var frames := maxi(1, int(ptex_info.get("frames", 1)))
-			var fr := int(anim_clock * 12.0) % frames
-			var rot := (dir.angle() + anim_clock * 6.0) if wtype == "BURST" else (0.0 if bool(p.is_bomb) else dir.angle())
-			var draw_w := clampf(fw, 18.0, 56.0)
-			var draw_h := clampf(fh, 10.0, 36.0)
-			draw_set_transform(p.pos as Vector2, rot, Vector2.ONE)
-			draw_texture_rect_region(ptex, Rect2(Vector2(-draw_w * 0.5, -draw_h * 0.5), Vector2(draw_w, draw_h)), Rect2(float(fr) * fw, 0.0, fw, fh))
+			var anim_dur := maxf(0.12, float(ptex_info.get("time", 0.5)))
+			var img_id := str(ptex_info.get("img_id", ""))
+			var fr := 0
+			if bool(p.is_bomb):
+				var bu := clampf(float(p.t) / maxf(0.1, float(p.dur)), 0.0, 0.999)
+				fr = clampi(int(floor(bu * float(frames))), 0, frames - 1)
+			else:
+				fr = int(floor((anim_clock / anim_dur) * float(frames))) % frames
+			var rot := dir.angle()
+			if bool(p.is_bomb):
+				rot = 0.0
+			elif wtype == "BURST" or img_id.begins_with("debris"):
+				rot = float(p.get("spin_seed", 0.0)) + anim_clock * 6.5
+			elif img_id == "pds":
+				rot = dir.angle() + PI
+			elif fh > fw * 1.35:
+				# Authentic vertical nose-up sprites (missile_1/2/3/breach/hull, crystal_shot1/2/3 = 32x80)!
+				rot = dir.angle() + PI * 0.5
+			var pscale := _player_scale if p.from_ship == player_ship else _enemy_scale
+			draw_set_transform(p.pos as Vector2, rot, Vector2(pscale, pscale))
+			draw_texture_rect_region(ptex, Rect2(Vector2(-fw * 0.5, -fh * 0.5), Vector2(fw, fh)), Rect2(float(fr) * fw, 0.0, fw, fh))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		elif bool(p.is_bomb):
 			var pulse := 0.5 + 0.5 * sin(anim_clock * 24.0)
@@ -1225,18 +1369,35 @@ func _draw_combat_fx() -> void:
 		var r := 14.0 + (1.0 - a) * 32.0
 		draw_arc(sh.pos, r, 0, TAU, 24, Color(0.45, 0.88, 1.0, a * 0.9), 3.0)
 
-	# Explosions (real FTL animated explosion strips!)
+	# Explosions (honors weapon <explosion> anim if present, else explosion_big1_strip10 / explosion_small1_strip9!)
 	for ex in explosions:
 		var max_l := maxf(0.01, float(ex.max_life))
 		var u := clampf(1.0 - float(ex.life) / max_l, 0.0, 1.0)
-		var is_big := float(ex.radius) >= 30.0
-		var ex_tex := pkg.load_texture("effects/explosion_big1_strip10.png" if is_big else "effects/explosion_small1_strip9.png") if (pkg != null and pkg.is_loaded) else null
+		var ex_id := str(ex.get("explosion_id", ""))
+		var ex_tex: Texture2D = null
+		var frames := 10
+		var fw := 64.0
+		var fh := 64.0
+		if pkg != null and pkg.is_loaded:
+			if db != null and not ex_id.is_empty() and db.anims.has(ex_id):
+				var eanim: Dictionary = db.anims[ex_id]
+				var esheet: Dictionary = db.anim_sheets.get(str(eanim.get("sheet", "")), {})
+				if not esheet.is_empty():
+					ex_tex = pkg.load_texture(str(esheet.path))
+					if ex_tex != null:
+						frames = maxi(1, int(eanim.get("length", 1)))
+						fw = float(esheet.fw)
+						fh = float(esheet.fh)
+			if ex_tex == null:
+				var is_big := float(ex.radius) >= 30.0
+				ex_tex = pkg.load_texture("effects/explosion_big1_strip10.png" if is_big else "effects/explosion_small1_strip9.png")
+				if ex_tex != null:
+					frames = 10 if is_big else 9
+					fw = float(ex_tex.get_width()) / float(frames)
+					fh = float(ex_tex.get_height())
 		if ex_tex != null:
-			var frames := 10 if is_big else 9
-			var fw := float(ex_tex.get_width()) / float(frames)
-			var fh := float(ex_tex.get_height())
 			var fr := clampi(int(u * float(frames)), 0, frames - 1)
-			var sz := Vector2(72.0, 72.0) if is_big else Vector2(46.0, 46.0)
+			var sz := Vector2(fw, fh)
 			draw_texture_rect_region(ex_tex, Rect2((ex.pos as Vector2) - sz * 0.5, sz), Rect2(float(fr) * fw, 0.0, fw, fh))
 		else:
 			var a := clampf(float(ex.life) / max_l, 0.0, 1.0)
@@ -1254,10 +1415,10 @@ func _draw_combat_fx() -> void:
 			draw_string(font, (pop.pos as Vector2) + Vector2(-29, 0), str(pop.text), HORIZONTAL_ALIGNMENT_CENTER, 72, 15, Color(c.r, c.g, c.b, a))
 
 
-func _resolve_projectile_sprite(bp: Dictionary) -> Dictionary:
+func _resolve_projectile_sprite(bp: Dictionary, image_override: String = "") -> Dictionary:
 	if pkg == null or not pkg.is_loaded:
 		return {}
-	var img_key := str(bp.get("image", ""))
+	var img_key := image_override if not image_override.is_empty() else str(bp.get("image", ""))
 	if db != null and not img_key.is_empty():
 		var anim: Dictionary = db.anims.get(img_key, {})
 		if not anim.is_empty():
@@ -1265,7 +1426,23 @@ func _resolve_projectile_sprite(bp: Dictionary) -> Dictionary:
 			if not sheet.is_empty():
 				var tex := pkg.load_texture(str(sheet.path))
 				if tex != null:
-					return {"tex": tex, "fw": float(sheet.fw), "fh": float(sheet.fh), "frames": maxi(1, int(anim.get("length", 1)))}
+					return {
+						"tex": tex,
+						"fw": float(sheet.fw),
+						"fh": float(sheet.fh),
+						"frames": maxi(1, int(anim.get("length", 1))),
+						"time": float(anim.get("time", 0.5)),
+						"img_id": img_key,
+					}
+		# Handle raw PNG path in XML (e.g. <image>weapons/laser_light2_strip4.png</image>)
+		if img_key.ends_with(".png"):
+			for sh_k in db.anim_sheets.keys():
+				var sh_d: Dictionary = db.anim_sheets[sh_k]
+				if str(sh_d.get("path", "")) == img_key:
+					var rtex := pkg.load_texture(img_key)
+					if rtex != null:
+						var rframes := maxi(1, int(sh_d.get("w", 50)) / maxi(1, int(sh_d.get("fw", 50))))
+						return {"tex": rtex, "fw": float(sh_d.fw), "fh": float(sh_d.fh), "frames": rframes, "time": 0.5, "img_id": str(sh_k)}
 	var wtype := str(bp.get("type", "LASER"))
 	var ion := int(bp.get("ion", 0))
 	var fallback_path := "weapons/laser_light1.png"

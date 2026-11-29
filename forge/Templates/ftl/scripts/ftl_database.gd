@@ -343,14 +343,23 @@ func _parse_blueprints_xml(xml_text: String) -> void:
 						1.0
 					)
 				var shots_val := maxi(1, int(resolve_text(_child(n, "shots"), "1")))
+				var proj_entries: Array = []
 				var proj_node := _child(n, "projectiles")
 				if not proj_node.is_empty():
 					var real_proj := 0
 					for pn in _children(proj_node, "projectile"):
-						if str(pn.attrs.get("fake", "false")) != "true":
-							real_proj += maxi(1, int(pn.attrs.get("count", "1")))
+						var pcnt := maxi(1, int(pn.attrs.get("count", "1")))
+						var is_fake := str(pn.attrs.get("fake", "false")) == "true"
+						proj_entries.append({
+							"image": str(pn.text).strip_edges(),
+							"count": pcnt,
+							"fake": is_fake,
+						})
+						if not is_fake:
+							real_proj += pcnt
 					if real_proj > 0:
 						shots_val = real_proj
+				var expl_anim := resolve_text(_child(n, "explosion"), "").strip_edges()
 				var boost_node := _child(n, "boost")
 				var boost_type := ""
 				var boost_amount := 0.0
@@ -392,6 +401,8 @@ func _parse_blueprints_xml(xml_text: String) -> void:
 					"chargeLevels": charge_levels,
 					"image": resolve_text(_child(n, "image"), "laser_light1"),
 					"weaponArt": resolve_text(_child(n, "weaponArt"), "laser_burst_1"),
+					"explosion": expl_anim,
+					"projectiles_list": proj_entries,
 					"color": beam_color,
 					"launchSounds": launch_snds,
 					"hitShieldSounds": hit_shield_snds,
@@ -1707,3 +1718,75 @@ func audit_restored_assets() -> Dictionary:
 	report["total_missing"] = total_missing
 	report["ok"] = (total_missing == 0)
 	return report
+
+
+## Authentic FTL 1.6 WeaponAnimation::GetSlide / GetFireLocation / OnRender geometry (0x460600..0x461b50).
+## Computes exact slide offset, recoil kickback, mount pivot, rotation, mirror, and pixel-exact muzzle firePoint!
+func compute_weapon_mount_geometry(w: Dictionary, m: Dictionary, img_rect: Rect2, shot_index: int = 0) -> Dictionary:
+	var bp: Dictionary = w.get("bp", {})
+	var wart := str(bp.get("weaponArt", ""))
+	if not weapon_anims.has(wart) and wart == "crystal_shard":
+		wart = "crystal_burst_1"
+	var wanim: Dictionary = weapon_anims.get(wart, {})
+	var sheet: Dictionary = anim_sheets.get(str(wanim.get("sheet", "")), {})
+	var fw := float(sheet.get("fw", 35))
+	var fh := float(sheet.get("fh", 60))
+	var mp: Vector2 = wanim.get("mountPoint", Vector2(4.0, fh * 0.72))
+	var fp: Vector2 = wanim.get("firePoint", Vector2(fw * 0.5, fh * 0.22))
+	var fp_charge := float(wanim.get("firePointCharge", 0.0))
+
+	var rot_flag := bool(m.get("rotate", true))
+	var mir_flag := bool(m.get("mirror", false))
+	var slide_dir := str(m.get("slide", "up"))
+	var slide_prog := clampf(float(w.get("slide_progress", 1.0 if bool(w.get("powered", false)) else 0.0)), 0.0, 1.0)
+	var retract := 1.0 - slide_prog
+
+	# WeaponAnimation::GetSlide (0x460600..0x460745): unpowered retracts inward by half sprite width/height!
+	var hx := (fh * 0.5) if rot_flag else (fw * 0.5)
+	var hy := (fw * 0.5) if rot_flag else (fh * 0.5)
+	var slide_off := Vector2.ZERO
+	match slide_dir:
+		"up":
+			slide_off = Vector2(0.0, hy * retract)
+		"down":
+			slide_off = Vector2(0.0, -hy * retract)
+		"left":
+			slide_off = Vector2(hx * retract, 0.0)
+		"right":
+			slide_off = Vector2(-hx * retract, 0.0)
+
+	# Crisp barrel recoil kickback along firing axis during fire_anim
+	var fire_a := clampf(float(w.get("fire_anim", 0.0)), 0.0, 1.0)
+	var recoil_px := sin(fire_a * PI) * 4.5 if fire_a > 0.01 else 0.0
+	var recoil_off := Vector2(-recoil_px, 0.0) if rot_flag else Vector2(0.0, recoil_px)
+
+	var mount_base := img_rect.position + Vector2(float(m.get("x", 0.0)), float(m.get("y", 0.0)))
+	var anchor_local := mount_base + slide_off + recoil_off
+
+	var eff_mx := (fw - mp.x) if mir_flag else mp.x
+	var eff_fx := (fw - fp.x) if mir_flag else fp.x
+	var dx := eff_fx - eff_mx
+	var dy := fp.y - mp.y
+	var spread := float(shot_index) * fp_charge * (-1.0 if mir_flag else 1.0)
+
+	var muzzle_local := anchor_local
+	if rot_flag:
+		# glRotatef(+90.0f) around (eff_mx, mp.y): local (u, v) -> (-v, +u) (0x461980..0x4619b6)
+		muzzle_local = anchor_local + Vector2(-dy, dx + spread)
+	else:
+		muzzle_local = anchor_local + Vector2(dx + spread, dy)
+
+	return {
+		"wart": wart,
+		"wanim": wanim,
+		"sheet": sheet,
+		"fw": fw,
+		"fh": fh,
+		"rotate": rot_flag,
+		"mirror": mir_flag,
+		"rot_rad": (PI * 0.5) if rot_flag else 0.0,
+		"anchor_local": anchor_local,
+		"eff_mount": Vector2(eff_mx, mp.y),
+		"eff_fire": Vector2(eff_fx, fp.y),
+		"muzzle_local": muzzle_local,
+	}

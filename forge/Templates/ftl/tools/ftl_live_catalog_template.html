@@ -508,6 +508,9 @@
     <button class="style-pill" data-zoom="2" onclick="setGridZoom(2.0)">2.0×</button>
     <input id="grid-zoom-slider" class="zoom-slider" type="range" min="0.6" max="2.6" step="0.05" value="1" oninput="setGridZoom(parseFloat(this.value))" />
     <span id="grid-zoom-lbl" class="zoom-val">1.00×</span>
+
+    <span style="width:1px;height:18px;background:#245778;margin:0 6px;"></span>
+    <button class="style-pill active" id="top-sound-pill" onclick="toggleCatalogSound()">🔊 원작 사운드 ON</button>
   </div>
 
   <div class="tabs" id="category-tabs"></div>
@@ -539,6 +542,10 @@ const CATEGORIES = [
 ];
 
 const spriteCache = new Map();
+const audioBufferCache = new Map();
+const audioPendingMap = new Map();
+let audioCtx = null;
+
 const DEFAULTS_BY_KIND = new Map();
 CATALOG_DATA.parts.forEach(p => {
   DEFAULTS_BY_KIND.set(p.kind, JSON.parse(JSON.stringify(p.stats || {})));
@@ -548,12 +555,13 @@ let state = window.state = {
   category: "weapon",
   weaponSub: "all",
   search: "",
-  selectedKind: "weapon:LASER_CHAINGUN_2",
+  selectedKind: "weapon:LASER_BURST_2",
   gridZoom: 1.0,
-  previewZoom: 1.0,
-  godotZoom: 1.0,
+  previewZoom: 1.25,
+  godotZoom: 1.25,
   previewEngine: "2d", // "2d" (instant 60fps lossless pixel-art) | "godot" (Godot 4.7.2 WebGL2 iframe)
   godotReady: false,
+  soundEnabled: true,
   visualLayer: "composite",
   showGizmos: true,
   targetShieldOn: true,
@@ -562,7 +570,8 @@ let state = window.state = {
   simHpPct: 100,
   simTime: 0,
   chargeRatio: 0,
-  fireAnim: 0,
+  slideProgress: 1.0,
+  fireAnim: 0, // normalized 0..1 (0.25s per-shot fire_anim + recoil)
   shieldUp: true,
   shieldRecharge: 0,
   dummyFires: 0,
@@ -576,6 +585,96 @@ let state = window.state = {
   popups: [],
   overrides: {}, // kind -> { stats: {...} }
 };
+
+function ensureAudioContext(resumeNow = false) {
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  if (!audioCtx) {
+    try { audioCtx = new Ctor(); } catch (e) { return null; }
+  }
+  if (resumeNow && audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function decodeCatalogAudio(key) {
+  if (!key || !CATALOG_DATA.audio_bank || !CATALOG_DATA.audio_bank[key]) return Promise.resolve(null);
+  if (audioBufferCache.has(key)) return Promise.resolve(audioBufferCache.get(key));
+  if (audioPendingMap.has(key)) return audioPendingMap.get(key);
+  const ctx = ensureAudioContext(false);
+  if (!ctx) return Promise.resolve(null);
+  const uri = CATALOG_DATA.audio_bank[key];
+  const comma = uri.indexOf(",");
+  if (comma < 0) return Promise.resolve(null);
+  const bin = atob(uri.slice(comma + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const prom = ctx.decodeAudioData(bytes.buffer.slice(0))
+    .then(buf => { audioBufferCache.set(key, buf); audioPendingMap.delete(key); return buf; })
+    .catch(() => { audioPendingMap.delete(key); return null; });
+  audioPendingMap.set(key, prom);
+  return prom;
+}
+
+function playCatalogSfx(keysOrKey, vol = 0.55, forceUnlock = false) {
+  if (!state.soundEnabled && !forceUnlock) return;
+  if (state.previewEngine === "godot" && state.godotReady && !forceUnlock) return;
+  const list = Array.isArray(keysOrKey) ? keysOrKey.filter(Boolean) : (keysOrKey ? [keysOrKey] : []);
+  if (!list.length) return;
+  const key = list[Math.floor(Math.random() * list.length)];
+  const ctx = ensureAudioContext(forceUnlock);
+  if (!ctx || ctx.state !== "running") return;
+  decodeCatalogAudio(key).then(buf => {
+    if (!buf || ctx.state !== "running") return;
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    gain.gain.value = vol;
+    src.buffer = buf;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(0);
+  });
+}
+
+function toggleCatalogSound() {
+  state.soundEnabled = !state.soundEnabled;
+  if (state.soundEnabled) ensureAudioContext(true);
+  syncSoundButtons();
+  renderInspector();
+  pushStateToGodot();
+  showToast(state.soundEnabled ? "🔊 원작 FTL 무기 사운드 ON" : "🔇 사운드 OFF");
+}
+
+function syncSoundButtons() {
+  const topBtn = document.getElementById("top-sound-pill");
+  if (topBtn) {
+    topBtn.textContent = state.soundEnabled ? "🔊 원작 사운드 ON" : "🔇 사운드 OFF";
+    topBtn.classList.toggle("active", state.soundEnabled);
+  }
+}
+
+function previewSelectedLaunchSfx() {
+  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
+  if (!p || p.item_type !== "weapon") return;
+  ensureAudioContext(true);
+  if (state.previewEngine === "godot" && state.godotReady) {
+    pushStateToGodot({ play_sfx: true });
+  } else {
+    playCatalogSfx(p.flags.launchSounds, 0.72, true);
+  }
+}
+
+function previewSelectedHitSfx() {
+  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
+  if (!p || p.item_type !== "weapon") return;
+  ensureAudioContext(true);
+  if (state.previewEngine === "godot" && state.godotReady) {
+    pushStateToGodot({ play_hit_sfx: true });
+  } else {
+    playCatalogSfx(p.flags.hitShipSounds, 0.72, true);
+  }
+}
 
 function showToast(msg) {
   const el = document.getElementById("toast");
@@ -691,10 +790,11 @@ function renderSummary() {
   const modCount = CATALOG_DATA.parts.filter(p => isPartModified(p.kind)).length;
   const sub = document.getElementById("summary-line");
   if (sub) {
-    sub.textContent = `FTL 1.6 원작 아카이브 실시간 연동 · 총 ${CATALOG_DATA.parts.length}개 카탈로그 엔트리 · 픽셀 스프라이트 ${a.sprite_bank_count}장 무손실 내장 · 커스텀 튜닝 ${modCount}건`;
+    sub.textContent = `FTL 1.6 원작 아카이브 실시간 연동 · 총 ${CATALOG_DATA.parts.length}개 카탈로그 엔트리 · 픽셀 스프라이트 ${a.sprite_bank_count}장 & 원작 사운드 ${a.audio_bank_count || 0}종 무손실 내장 · 커스텀 튜닝 ${modCount}건`;
   }
   renderAuditBanner();
   renderTabs();
+  syncSoundButtons();
 }
 
 function renderTabs() {
@@ -923,8 +1023,22 @@ function drawThumbnail(canvas, p) {
       const pim = getSpriteSync(p.sprites.proj_sheet);
       if (pim) {
         const pfw = p.anim.proj_fw || pim.width, pfh = p.anim.proj_fh || pim.height;
-        const psc = Math.min(34 / Math.max(1, pfw), 28 / Math.max(1, pfh), 2.0);
-        ctx.drawImage(pim, 0, 0, pfw, pfh, W * 0.76 - pfw * psc * 0.5, H * 0.52 - pfh * psc * 0.5, pfw * psc, pfh * psc);
+        const pImgId = p.anim.proj_img_id || "";
+        const isBomb = p.flags.wtype === "BOMB";
+        let pRot = 0;
+        if (!isBomb) {
+          if (pImgId === "pds") pRot = Math.PI;
+          else if (pfh > pfw * 1.35) pRot = Math.PI * 0.5;
+        }
+        const effW = (Math.abs(Math.sin(pRot)) > 0.7) ? pfh : pfw;
+        const effH = (Math.abs(Math.sin(pRot)) > 0.7) ? pfw : pfh;
+        const psc = Math.min(36 / Math.max(1, effW), 28 / Math.max(1, effH), 1.6);
+        const fIdx = isBomb ? Math.min(Math.max(0, (p.anim.proj_length || 1) - 1), 4) : 0;
+        ctx.save();
+        ctx.translate(W * 0.77, H * 0.52);
+        ctx.rotate(pRot);
+        ctx.drawImage(pim, fIdx * pfw, 0, pfw, pfh, -pfw * psc * 0.5, -pfh * psc * 0.5, pfw * psc, pfh * psc);
+        ctx.restore();
       }
     }
     return;
@@ -1016,7 +1130,36 @@ function redrawAllCanvases() {
   renderLiveCanvasStage();
 }
 
-// ==================== LIVE SIMULATION & FIRING RANGE ====================
+// ==================== LIVE SIMULATION & FIRING RANGE (100% VANILLA FTL 1.6 GEOMETRY & TIMING) ====================
+const MOUNT_SEAM_X = -118;
+const MOUNT_SEAM_Y = 6;
+const TARGET_ROOM_X = 112;
+const TARGET_ROOM_Y = 6;
+const SHIELD_DOME_R = 52;
+
+function computeCatalogWeaponGeom(an, slideProg, fireAnim, shotIdx = 0) {
+  const fw = an.fw || 35, fh = an.fh || 60;
+  const mpX = an.mountPoint?.[0] ?? 4;
+  const mpY = an.mountPoint?.[1] ?? (fh * 0.72);
+  const fpX = an.firePoint?.[0] ?? (fw * 0.5);
+  const fpY = an.firePoint?.[1] ?? (fh * 0.22);
+  const fpCharge = an.firePointCharge || 0;
+  // WeaponAnimation::GetSlide (0x460600) for rotate=true, slide="right" + per-shot recoil kickback!
+  const retractX = -(1 - Math.max(0, Math.min(1, slideProg))) * (fh * 0.5);
+  const recoilX = -Math.sin(Math.max(0, Math.min(1, fireAnim)) * Math.PI) * 5.0;
+  const anchorX = MOUNT_SEAM_X + retractX + recoilX;
+  const anchorY = MOUNT_SEAM_Y;
+  // Under translate(anchor) * rotate(+PI/2): local (sx - mpX, sy - mpY) -> stage (anchorX - (sy - mpY), anchorY + (sx - mpX))
+  const dx = (fpX - mpX) + shotIdx * fpCharge;
+  const dy = fpY - mpY;
+  return {
+    fw, fh, mpX, mpY, fpX, fpY,
+    anchorX, anchorY,
+    muzzleX: anchorX - dy,
+    muzzleY: anchorY + dx,
+  };
+}
+
 function resolveSimPhase() {
   if (state.simState !== "auto") return state.simState;
   const c = state.simTime % 8.2;
@@ -1027,72 +1170,129 @@ function resolveSimPhase() {
   return "destroyed";
 }
 
-function triggerSingleShot() {
+function triggerSingleShot(userInitiated = false) {
+  if (userInitiated) ensureAudioContext(true);
   const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
   if (!p) return;
   if (state.simState === "offline" || state.simState === "destroyed") {
     state.simState = "idle";
     state.simHpPct = 100;
+    state.slideProgress = 1.0;
     syncStateUi();
   }
-  state.fireAnim = 0.48;
+  state.slideProgress = 1.0;
+  state.fireAnim = 1.0;
   state.chargeRatio = 0;
   pushStateToGodot({ trigger_shot: true });
 
   if (p.item_type !== "weapon") return;
   const eff = getEffectivePart(p);
   const s = eff.stats;
-  const origin = { x: -115, y: 8 };
-  const target = { x: 115, y: 8 };
+  const an = p.anim || {};
+  const geom0 = computeCatalogWeaponGeom(an, state.slideProgress, 0, 0);
+  const target = { x: TARGET_ROOM_X, y: TARGET_ROOM_Y };
   const wtype = p.flags.wtype;
   let shots = Math.max(1, Math.round(s.shots || 1));
   if ((s.chargeLevels || 1) > 1) shots = Math.max(shots, state.boostStacks + 1);
 
+  playCatalogSfx(p.flags.launchSounds, 0.58, userInitiated);
+
   if (wtype === "BEAM") {
     const blen = Math.max(40, Math.min(130, s.length || 80));
     state.beams.push({
-      ox: origin.x + 16, oy: origin.y - 10,
+      ox: geom0.muzzleX, oy: geom0.muzzleY,
       s0x: target.x - 26, s0y: target.y - blen * 0.30,
       s1x: target.x + 26, s1y: target.y + blen * 0.30,
       color: p.flags.color || "#ff452e",
+      eff, hitApplied: false,
       life: 0.72, maxLife: 0.72,
     });
-    applyDummyImpact(eff, target.x, target.y);
     return;
   }
   if (wtype === "BOMB") {
     state.projectiles.push({
-      sx: target.x, sy: target.y - 8,
+      sx: target.x, sy: target.y,
       ex: target.x, ey: target.y,
       x: target.x, y: target.y,
-      t: 0, dur: 0.48, eff, isBomb: true,
+      t: 0, dur: 0.55, eff, isBomb: true, isFake: false, launched: true, shotIdx: 0,
+      projSheet: p.sprites.proj_sheet,
+      projImgId: an.proj_img_id || "",
+      pfw: an.proj_fw || 35, pfh: an.proj_fh || 35,
+      plen: Math.max(1, an.proj_length || 9), ptime: an.proj_time || 0.35,
+      spinSeed: 0,
     });
     return;
   }
   const isFlak = (wtype === "BURST" || (s.radius || 0) > 0);
-  const rad = Math.max(20, Math.min(48, s.radius || 36));
-  const dur = Math.max(0.28, Math.min(0.85, 230 / (Math.max(28, s.speed || 60) * 8.2)));
-  for (let i = 0; i < shots; i++) {
+  const rad = Math.max(20, Math.min(48, s.radius || 38));
+  const dist = Math.hypot(target.x - geom0.muzzleX, target.y - geom0.muzzleY);
+  const dur = Math.max(0.24, Math.min(0.95, dist / (Math.max(24, s.speed || 60) * 8.0)));
+
+  const projList = an.projectiles_list || [];
+  const spawnEntries = [];
+  if (projList.length > 0) {
+    let realCount = 0;
+    for (const pe of projList) {
+      const cnt = Math.max(1, pe.count || 1);
+      for (let ci = 0; ci < cnt; ci++) {
+        spawnEntries.push(pe);
+        if (!pe.fake) realCount++;
+      }
+    }
+    while (realCount < shots) {
+      spawnEntries.push({
+        img_id: an.proj_img_id || "",
+        sheet: p.sprites.proj_sheet,
+        fw: an.proj_fw, fh: an.proj_fh, length: an.proj_length, time: an.proj_time,
+        fake: false,
+      });
+      realCount++;
+    }
+  } else {
+    for (let si = 0; si < shots; si++) {
+      spawnEntries.push({
+        img_id: an.proj_img_id || "",
+        sheet: p.sprites.proj_sheet,
+        fw: an.proj_fw, fh: an.proj_fh, length: an.proj_length, time: an.proj_time,
+        fake: false,
+      });
+    }
+  }
+
+  for (let i = 0; i < spawnEntries.length; i++) {
+    const pe = spawnEntries[i];
     let ex = target.x, ey = target.y;
     if (isFlak) {
       const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * rad * 0.7;
+      const r = Math.sqrt(Math.random()) * rad * 0.72;
       ex += Math.cos(a) * r;
       ey += Math.sin(a) * r;
-    } else if (shots > 1) {
-      ex += (Math.random() - 0.5) * 20;
+    } else if (spawnEntries.length > 1) {
+      ex += (Math.random() - 0.5) * 18;
       ey += (Math.random() - 0.5) * 24;
     }
+    const gShot = computeCatalogWeaponGeom(an, state.slideProgress, 0, i);
     state.projectiles.push({
-      sx: origin.x + 18, sy: origin.y - 6,
-      ex, ey, x: origin.x + 18, y: origin.y - 6,
-      t: -i * (isFlak ? 0.04 : 0.12),
-      dur, eff, isBomb: false,
+      sx: gShot.muzzleX, sy: gShot.muzzleY,
+      ex, ey, x: gShot.muzzleX, y: gShot.muzzleY,
+      t: -i * (isFlak ? 0.025 : 0.25),
+      dur, eff, isBomb: false, isFlak,
+      isFake: Boolean(pe.fake),
+      launched: (i === 0),
+      shotIdx: i,
+      projSheet: pe.sheet || p.sprites.proj_sheet,
+      projImgId: pe.img_id || an.proj_img_id || "",
+      pfw: pe.fw || an.proj_fw || 20,
+      pfh: pe.fh || an.proj_fh || 20,
+      plen: Math.max(1, pe.length || an.proj_length || 1),
+      ptime: Math.max(0.12, pe.time || an.proj_time || 0.5),
+      spinSeed: Math.random() * Math.PI * 2,
     });
   }
 }
 
-function applyDummyImpact(eff, hx, hy) {
+function applyDummyImpact(eff, hx, hy, isFake = false) {
+  if (isFake) return;
   const p = eff.part, s = eff.stats;
   const wtype = p.flags.wtype;
   const sp = s.sp || 0;
@@ -1101,31 +1301,46 @@ function applyDummyImpact(eff, hx, hy) {
   const bypass = (wtype === "MISSILES" || wtype === "BOMB" || sp >= 5);
 
   if (state.targetShieldOn && state.shieldUp && !bypass) {
-    state.ripples.push({ x: hx - 36, y: hy, life: 0.36, maxLife: 0.36 });
+    playCatalogSfx(p.flags.hitShieldSounds, 0.52);
+    const ang = Math.atan2(hy - TARGET_ROOM_Y, hx - TARGET_ROOM_X);
+    const shX = (Math.hypot(hx - TARGET_ROOM_X, hy - TARGET_ROOM_Y) < 1) ? (TARGET_ROOM_X - SHIELD_DOME_R) : (TARGET_ROOM_X + Math.cos(ang) * SHIELD_DOME_R);
+    const shY = (Math.hypot(hx - TARGET_ROOM_X, hy - TARGET_ROOM_Y) < 1) ? TARGET_ROOM_Y : (TARGET_ROOM_Y + Math.sin(ang) * SHIELD_DOME_R);
     if (wtype === "BEAM") {
+      state.ripples.push({ x: shX, y: shY, life: 0.36, maxLife: 0.36 });
       const pen = Math.max(0, dmg - 1);
       if (pen <= 0) {
-        state.popups.push({ x: hx, y: hy - 26, text: "SHIELD BLOCK", color: "#6ef2ff", life: 0.85, maxLife: 0.85 });
+        state.popups.push({ x: shX, y: shY - 18, text: "SHIELD BLOCK", color: "#6ef2ff", life: 0.85, maxLife: 0.85 });
         return;
       }
       dmg = pen;
     } else {
       state.shieldUp = false;
       state.shieldRecharge = 0;
-      state.popups.push({ x: hx, y: hy - 26, text: ion > 0 ? `ION +${ion}` : "SHIELD POP!", color: "#6ef2ff", life: 0.85, maxLife: 0.85 });
+      state.ripples.push({ x: hx, y: hy, life: 0.38, maxLife: 0.38 });
+      state.popups.push({ x: hx, y: hy - 18, text: ion > 0 ? `ION +${ion}` : "SHIELD POP!", color: "#6ef2ff", life: 0.85, maxLife: 0.85 });
       if (sp <= 0) return;
     }
   }
+
+  playCatalogSfx(p.flags.hitShipSounds, 0.56);
+
   if (ion > 0) {
     state.dummyIon = Math.min(5, state.dummyIon + ion);
-    state.popups.push({ x: hx, y: hy - 24, text: `ION +${ion}`, color: "#4ce0ff", life: 0.9, maxLife: 0.9 });
+    state.popups.push({ x: hx, y: hy - 22, text: `ION +${ion}`, color: "#4ce0ff", life: 0.9, maxLife: 0.9 });
   }
   if (dmg > 0) {
     const mult = p.flags.hullBust ? 2 : 1;
-    state.explosions.push({ x: hx, y: hy, life: 0.42, maxLife: 0.42, big: dmg * mult >= 2 });
-    state.popups.push({ x: hx, y: hy - 24, text: `-${dmg * mult} HULL`, color: "#ff7866", life: 0.92, maxLife: 0.92 });
+    state.explosions.push({
+      x: hx, y: hy, life: 0.44, maxLife: 0.44,
+      big: dmg * mult >= 2,
+      expSheet: p.sprites.explosion_sheet || "",
+      expFw: p.anim?.explosion_fw || 0,
+      expFh: p.anim?.explosion_fh || 0,
+      expLen: p.anim?.explosion_length || 0,
+    });
+    state.popups.push({ x: hx, y: hy - 22, text: `-${dmg * mult} HULL`, color: "#ff7866", life: 0.92, maxLife: 0.92 });
   } else if (dmg < 0) {
-    state.popups.push({ x: hx, y: hy - 24, text: "CREW HEAL", color: "#74f2ce", life: 0.92, maxLife: 0.92 });
+    state.popups.push({ x: hx, y: hy - 22, text: "CREW HEAL", color: "#74f2ce", life: 0.92, maxLife: 0.92 });
   }
   if ((s.fireChance || 0) >= 3) state.dummyFires = Math.min(2, state.dummyFires + 1);
   if ((s.breachChance || 0) >= 3) state.dummyBreach = true;
@@ -1137,7 +1352,15 @@ function tickLoop(now) {
   const dt = Math.min(0.05, Math.max(0.001, (now - _lastTs) / 1000));
   _lastTs = now;
   state.simTime += dt;
-  if (state.fireAnim > 0) state.fireAnim = Math.max(0, state.fireAnim - dt);
+
+  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
+  const phase = resolveSimPhase();
+  const powered = (phase !== "offline" && phase !== "destroyed" && state.simHpPct > 0);
+  const targetSlide = powered ? 1.0 : 0.0;
+  if (state.slideProgress < targetSlide) state.slideProgress = Math.min(targetSlide, state.slideProgress + dt * 4.0);
+  else if (state.slideProgress > targetSlide) state.slideProgress = Math.max(targetSlide, state.slideProgress - dt * 4.0);
+
+  if (state.fireAnim > 0) state.fireAnim = Math.max(0, state.fireAnim - dt * 4.0);
   if (state.dummyLockdown > 0) state.dummyLockdown = Math.max(0, state.dummyLockdown - dt);
 
   if (state.targetShieldOn && !state.shieldUp) {
@@ -1147,15 +1370,13 @@ function tickLoop(now) {
     state.shieldUp = false;
   }
 
-  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
-  const phase = resolveSimPhase();
   if (p && p.item_type === "weapon") {
     if (phase === "charge") {
       state.chargeRatio = (state.simTime * 0.65) % 1.0;
     } else if (phase === "fire") {
-      state.chargeRatio = Math.min(1.0, state.chargeRatio + dt * 1.15);
+      state.chargeRatio = Math.min(1.0, state.chargeRatio + dt * 1.05);
       if (state.chargeRatio >= 1.0 && state.fireAnim <= 0.02 && state.projectiles.length === 0 && state.beams.length === 0) {
-        triggerSingleShot();
+        triggerSingleShot(false);
       }
     } else if (phase === "idle") {
       state.chargeRatio = 1.0;
@@ -1167,16 +1388,47 @@ function tickLoop(now) {
   state.projectiles = state.projectiles.filter(pr => {
     pr.t += dt;
     if (pr.t < 0) return true;
+    const prPart = pr.eff.part;
+    if (!pr.launched) {
+      pr.launched = true;
+      const gLive = computeCatalogWeaponGeom(prPart.anim || {}, state.slideProgress, 0, pr.shotIdx || 0);
+      pr.sx = gLive.muzzleX;
+      pr.sy = gLive.muzzleY;
+      pr.x = gLive.muzzleX;
+      pr.y = gLive.muzzleY;
+      state.fireAnim = 1.0;
+      if (!pr.isFlak) {
+        playCatalogSfx(prPart.flags.launchSounds, 0.56);
+      }
+    }
     const u = Math.min(1, pr.t / Math.max(0.05, pr.dur));
     pr.x = pr.sx + (pr.ex - pr.sx) * u;
     pr.y = pr.sy + (pr.ey - pr.sy) * u;
+
+    const wtype = prPart.flags.wtype;
+    const sp = pr.eff.stats.sp || 0;
+    const bypass = pr.isBomb || wtype === "MISSILES" || wtype === "BOMB" || sp >= 5;
+    if (!bypass && state.targetShieldOn && state.shieldUp && Math.hypot(pr.x - TARGET_ROOM_X, pr.y - TARGET_ROOM_Y) <= SHIELD_DOME_R) {
+      applyDummyImpact(pr.eff, pr.x, pr.y, pr.isFake);
+      return false;
+    }
+
     if (u >= 1) {
-      applyDummyImpact(pr.eff, pr.ex, pr.ey);
+      applyDummyImpact(pr.eff, pr.ex, pr.ey, pr.isFake);
       return false;
     }
     return true;
   });
-  state.beams = state.beams.filter(b => { b.life -= dt; return b.life > 0; });
+
+  state.beams = state.beams.filter(b => {
+    b.life -= dt;
+    const bu = Math.min(1, 1 - b.life / b.maxLife);
+    if (!b.hitApplied && bu >= 0.35) {
+      b.hitApplied = true;
+      applyDummyImpact(b.eff, b.s0x + (b.s1x - b.s0x) * bu, b.s0y + (b.s1y - b.s0y) * bu, false);
+    }
+    return b.life > 0;
+  });
   state.explosions = state.explosions.filter(ex => { ex.life -= dt; return ex.life > 0; });
   state.ripples = state.ripples.filter(r => { r.life -= dt; return r.life > 0; });
   state.popups = state.popups.filter(pp => { pp.life -= dt; pp.y -= 20 * dt; return pp.life > 0; });
@@ -1193,9 +1445,9 @@ function updateLiveBadgeText(phase) {
   if (!badge) return;
   let txt = `IDLE · HP ${state.simHpPct}%`;
   let cls = "state-live-tag";
-  if (phase === "offline") { txt = "OFFLINE · 미전력"; cls += " off"; }
+  if (phase === "offline") { txt = "OFFLINE · 미전력 수납"; cls += " off"; }
   else if (phase === "charge") { txt = `CHARGING ${Math.round(state.chargeRatio * 100)}%`; }
-  else if (phase === "fire" || state.fireAnim > 0.05) { txt = state.fireAnim > 0.05 ? "FIRE! 발사·반동" : `AUTO-FIRE ${Math.round(state.chargeRatio * 100)}%`; cls += " fire"; }
+  else if (phase === "fire" || state.fireAnim > 0.05) { txt = state.fireAnim > 0.05 ? "FIRE! 총구발사·반동" : `AUTO-FIRE ${Math.round(state.chargeRatio * 100)}%`; cls += " fire"; }
   else if (phase === "damaged") { txt = `DAMAGED · HP ${state.simHpPct}%`; cls += " dmg"; }
   else if (phase === "destroyed") { txt = "DESTROYED · 0%"; cls += " dmg"; }
   badge.textContent = txt;
@@ -1227,7 +1479,7 @@ function renderLiveCanvasStage() {
   ctx.beginPath(); ctx.moveTo(12, 16); ctx.lineTo(12 + rLen, 16); ctx.moveTo(12, 12); ctx.lineTo(12, 20); ctx.moveTo(12 + rLen, 12); ctx.lineTo(12 + rLen, 20); ctx.stroke();
   ctx.fillStyle = "#6ef2ff";
   ctx.font = "600 10.5px ui-monospace, Consolas, monospace";
-  ctx.fillText(`1 TILE = 35px (${z.toFixed(2)}×)`, 18 + rLen, 19);
+  ctx.fillText(`1 TILE = 35px (${z.toFixed(2)}× · 1:1 픽셀비)`, 18 + rLen, 19);
 
   ctx.save();
   ctx.translate(W * 0.5, H * 0.5 + 8);
@@ -1250,7 +1502,8 @@ function renderLiveCanvasStage() {
     drawEffectOrAugmentStage(ctx, eff);
   }
 
-  // Live beams, projectiles, shield ripples, explosions, popups
+  // Live beams (with authentic weapons/laser_contact.png 48x48 5-frame scorching flare!)
+  const contactIm = getSpriteSync("weapons/laser_contact.png");
   for (const b of state.beams) {
     const u = Math.min(1, 1 - b.life / b.maxLife);
     const a = Math.min(1, (b.life / b.maxLife) * 1.4);
@@ -1259,33 +1512,53 @@ function renderLiveCanvasStage() {
     ctx.save();
     ctx.globalAlpha = a * 0.52;
     ctx.strokeStyle = b.color;
-    ctx.lineWidth = 11;
+    ctx.lineWidth = 10;
     ctx.beginPath(); ctx.moveTo(b.ox, b.oy); ctx.lineTo(cx, cy); ctx.stroke();
     ctx.globalAlpha = a;
     ctx.strokeStyle = "#fff8ee";
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 3.2;
     ctx.beginPath(); ctx.moveTo(b.ox, b.oy); ctx.lineTo(cx, cy); ctx.stroke();
     ctx.strokeStyle = "#ff922e";
     ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.moveTo(b.s0x, b.s0y); ctx.lineTo(cx, cy); ctx.stroke();
-    ctx.fillStyle = "#ffe08a";
-    ctx.beginPath(); ctx.arc(cx, cy, 8 * a, 0, Math.PI * 2); ctx.fill();
+    if (contactIm) {
+      const cfr = Math.floor(state.simTime * 18) % 5;
+      ctx.drawImage(contactIm, cfr * 48, 0, 48, 48, cx - 24, cy - 24, 48, 48);
+    } else {
+      ctx.fillStyle = "#ffe08a";
+      ctx.beginPath(); ctx.arc(cx, cy, 8 * a, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   }
 
+  // Live projectiles (1:1 native pixel size + exact nose-forward orientation + Bomb 9-frame teleport!)
   for (const pr of state.projectiles) {
     if (pr.t < 0) continue;
-    const pim = getSpriteSync(pr.eff.part.sprites.proj_sheet);
-    const ang = pr.isBomb ? 0 : Math.atan2(pr.ey - pr.sy, pr.ex - pr.sx);
+    const pim = getSpriteSync(pr.projSheet);
+    const dirAng = Math.atan2(pr.ey - pr.sy, pr.ex - pr.sx);
+    const pfw = pr.pfw || (pim ? pim.width : 20);
+    const pfh = pr.pfh || (pim ? pim.height : 20);
+    const plen = Math.max(1, pr.plen || 1);
+    const pImgId = pr.projImgId || "";
+    const wtype = pr.eff.part.flags.wtype;
+    let rot = dirAng;
+    if (pr.isBomb) rot = 0;
+    else if (wtype === "BURST" || pImgId.startsWith("debris")) rot = (pr.spinSeed || 0) + state.simTime * 6.5;
+    else if (pImgId === "pds") rot = dirAng + Math.PI;
+    else if (pfh > pfw * 1.35) rot = dirAng + Math.PI * 0.5;
+
+    let fr = 0;
+    if (pr.isBomb) {
+      fr = Math.min(plen - 1, Math.floor(Math.min(0.999, pr.t / Math.max(0.1, pr.dur)) * plen));
+    } else {
+      fr = Math.floor((state.simTime / Math.max(0.12, pr.ptime || 0.5)) * plen) % plen;
+    }
+
     ctx.save();
     ctx.translate(pr.x, pr.y);
-    ctx.rotate(ang);
+    ctx.rotate(rot);
     if (pim) {
-      const pfw = pr.eff.part.anim.proj_fw || pim.width;
-      const pfh = pr.eff.part.anim.proj_fh || pim.height;
-      const plen = Math.max(1, pr.eff.part.anim.proj_length || 1);
-      const fr = Math.floor(state.simTime * 12) % plen;
-      ctx.drawImage(pim, fr * pfw, 0, pfw, pfh, -pfw * 0.65, -pfh * 0.65, pfw * 1.3, pfh * 1.3);
+      ctx.drawImage(pim, fr * pfw, 0, pfw, pfh, -pfw * 0.5, -pfh * 0.5, pfw, pfh);
     } else {
       ctx.fillStyle = "#ffd175";
       ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
@@ -1302,17 +1575,22 @@ function renderLiveCanvasStage() {
 
   for (const ex of state.explosions) {
     const u = Math.min(0.99, 1 - ex.life / ex.maxLife);
-    const eim = getSpriteSync(ex.big ? "effects/explosion_big1_strip10.png" : "effects/explosion_small1_strip9.png");
-    if (eim) {
-      const frames = ex.big ? 10 : 9;
-      const fw = eim.width / frames, fh = eim.height;
-      const fr = Math.floor(u * frames);
-      const sz = ex.big ? 68 : 46;
-      ctx.drawImage(eim, fr * fw, 0, fw, fh, ex.x - sz * 0.5, ex.y - sz * 0.5, sz, sz);
+    const customIm = ex.expSheet ? getSpriteSync(ex.expSheet) : null;
+    if (customIm && ex.expLen > 0) {
+      const fr = Math.floor(u * ex.expLen);
+      ctx.drawImage(customIm, fr * ex.expFw, 0, ex.expFw, ex.expFh, ex.x - ex.expFw * 0.5, ex.y - ex.expFh * 0.5, ex.expFw, ex.expFh);
+    } else {
+      const eim = getSpriteSync(ex.big ? "effects/explosion_big1_strip10.png" : "effects/explosion_small1_strip9.png");
+      if (eim) {
+        const frames = ex.big ? 10 : 9;
+        const fw = eim.width / frames, fh = eim.height;
+        const fr = Math.floor(u * frames);
+        ctx.drawImage(eim, fr * fw, 0, fw, fh, ex.x - fw * 0.5, ex.y - fh * 0.5, fw, fh);
+      }
     }
   }
 
-  ctx.font = "700 11.5px system-ui, sans-serif";
+  ctx.font = "700 11px system-ui, sans-serif";
   ctx.textAlign = "center";
   for (const pp of state.popups) {
     ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
@@ -1329,7 +1607,7 @@ function drawWeaponStage(ctx, eff, phase, powered) {
   if (!im) return;
 
   if (state.visualLayer === "strip_sheet") {
-    const sc = Math.min(360 / Math.max(1, im.width), 175 / Math.max(1, im.height), 2.8);
+    const sc = Math.min(310 / Math.max(1, im.width), 155 / Math.max(1, im.height), 2.4);
     const dw = im.width * sc, dh = im.height * sc;
     ctx.fillStyle = "rgba(8, 18, 32, 0.92)";
     ctx.fillRect(-dw * 0.5 - 6, -dh * 0.5 - 6, dw + 12, dh + 12);
@@ -1351,95 +1629,107 @@ function drawWeaponStage(ctx, eff, phase, powered) {
   if (state.visualLayer === "projectile") {
     if (p.flags.wtype === "BEAM") {
       ctx.strokeStyle = p.flags.color || "#ff452e";
-      ctx.lineWidth = 14;
-      ctx.beginPath(); ctx.moveTo(-130, 0); ctx.lineTo(130, 0); ctx.stroke();
+      ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(110, 0); ctx.stroke();
       ctx.strokeStyle = "#fff8ee";
-      ctx.lineWidth = 4.5;
-      ctx.beginPath(); ctx.moveTo(-130, 0); ctx.lineTo(130, 0); ctx.stroke();
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(110, 0); ctx.stroke();
+      const cim = getSpriteSync("weapons/laser_contact.png");
+      if (cim) {
+        const cfr = Math.floor(state.simTime * 18) % 5;
+        ctx.drawImage(cim, cfr * 48, 0, 48, 48, 110 - 24, -24, 48, 48);
+      }
       return;
     }
     const pim = getSpriteSync(p.sprites.proj_sheet);
     if (!pim) return;
-    const sc = Math.min(320 / pim.width, 90 / pim.height, 3.0);
-    ctx.drawImage(pim, -pim.width * sc * 0.5, -68, pim.width * sc, pim.height * sc);
+    const sc = Math.min(280 / pim.width, 82 / pim.height, 2.4);
+    ctx.drawImage(pim, -pim.width * sc * 0.5, -62, pim.width * sc, pim.height * sc);
     const pfw = an.proj_fw || pim.width, pfh = an.proj_fh || pim.height;
     const plen = Math.max(1, an.proj_length || 1);
     const fr = Math.floor(state.simTime * 10) % plen;
-    ctx.drawImage(pim, fr * pfw, 0, pfw, pfh, -pfw * 1.4, 18, pfw * 2.8, pfh * 2.8);
+    ctx.drawImage(pim, fr * pfw, 0, pfw, pfh, -pfw, 18, pfw * 2.0, pfh * 2.0);
     return;
   }
 
-  // Firing range composite: Left hardpoint + weapon strip -> Right 2x2 target room & shield!
-  const mx = -115, my = 8;
-  ctx.fillStyle = "#1d2b3c";
-  ctx.strokeStyle = "#4c84a8";
-  ctx.lineWidth = 2;
-  ctx.fillRect(mx - 44, my - 40, 36, 80);
-  ctx.strokeRect(mx - 44, my - 40, 36, 80);
-
-  const fw = an.fw || 35, fh = an.fh || 60;
+  // Firing range composite: 1:1 pixel weapon anchored at mountPoint BEHIND hull seam -> Right 2x2 target room!
+  const geom = computeCatalogWeaponGeom(an, state.slideProgress, state.fireAnim, 0);
+  const { fw, fh, mpX, mpY, fpX, fpY, anchorX, anchorY, muzzleX, muzzleY } = geom;
   const len = Math.max(1, an.length || 1);
   const cf = Math.min(len - 1, Math.max(0, an.chargedFrame || 1));
   const ff = Math.min(len - 1, Math.max(0, an.fireFrame || 2));
   const delayA = an.delayChargeAnim || 0;
   let frame = 0;
   if (state.fireAnim > 0.04) {
-    const prog = Math.min(0.999, 1 - state.fireAnim / 0.48);
+    const prog = Math.min(0.999, 1 - state.fireAnim);
     frame = Math.min(len - 1, ff + Math.floor(prog * Math.max(1, len - ff)));
   } else if (powered) {
     if (delayA > 0.01 && state.chargeRatio < delayA) frame = 0;
-    else if (delayA > 0.01) frame = Math.min(len - 1, Math.round(((state.chargeRatio - delayA) / Math.max(0.01, 1 - delayA)) * cf));
-    else frame = Math.min(len - 1, Math.round(state.chargeRatio * cf));
+    else if (delayA > 0.01) frame = Math.min(len - 1, Math.floor(((state.chargeRatio - delayA) / Math.max(0.01, 1 - delayA)) * cf + 0.001));
+    else frame = Math.min(len - 1, Math.floor(state.chargeRatio * cf + 0.001));
   }
 
-  const slideX = (powered ? 8 : 0) - Math.min(8, state.fireAnim * 16);
-  const wsc = 1.75;
+  // 1. Draw weapon behind hull plate using exact mountPoint pivot & +90 deg rotation!
   ctx.save();
-  ctx.translate(mx + slideX, my);
+  ctx.translate(anchorX, anchorY);
   ctx.rotate(Math.PI * 0.5);
-  if (!powered) ctx.globalAlpha = 0.62;
-  ctx.drawImage(im, frame * fw, 0, fw, fh, -fw * wsc * 0.5, -fh * wsc * 0.5, fw * wsc, fh * wsc);
+  if (!powered) ctx.globalAlpha = 0.65;
+  ctx.drawImage(im, frame * fw, 0, fw, fh, -mpX, -mpY, fw, fh);
   const glow = getSpriteSync(p.sprites.charge_glow);
   if (powered && state.chargeRatio > 0.05 && glow) {
-    ctx.globalAlpha = state.chargeRatio * 0.92;
-    ctx.drawImage(glow, -fw * wsc * 0.5, -fh * wsc * 0.5, fw * wsc, fh * wsc);
+    ctx.globalAlpha = state.chargeRatio * 0.94;
+    ctx.drawImage(glow, -mpX, -mpY, fw, fh);
   }
   ctx.globalAlpha = 1;
   const bsheet = getSpriteSync(p.sprites.boost_sheet);
   if (powered && state.boostStacks > 0 && bsheet && an.boost_fw > 0) {
     const bfr = Math.min(Math.max(0, (an.boost_length || 1) - 1), state.boostStacks - 1);
-    ctx.drawImage(bsheet, bfr * an.boost_fw, 0, an.boost_fw, an.boost_fh, -an.boost_fw * wsc * 0.5, -an.boost_fh * wsc * 0.5, an.boost_fw * wsc, an.boost_fh * wsc);
+    ctx.drawImage(bsheet, bfr * an.boost_fw, 0, an.boost_fw, an.boost_fh, -mpX, -mpY, an.boost_fw, an.boost_fh);
   }
-  if (state.showGizmos) {
-    const mpx = (-fw * 0.5 + (an.mountPoint?.[0] || 0)) * wsc;
-    const mpy = (-fh * 0.5 + (an.mountPoint?.[1] || 0)) * wsc;
-    const fpx = (-fw * 0.5 + (an.firePoint?.[0] || 0)) * wsc;
-    const fpy = (-fh * 0.5 + (an.firePoint?.[1] || 0)) * wsc;
-    ctx.fillStyle = "#74f2ce";
-    ctx.beginPath(); ctx.arc(mpx, mpy, 3.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ff6e66";
-    ctx.beginPath(); ctx.arc(fpx, fpy, 3.8, 0, Math.PI * 2); ctx.fill();
+  // Crisp muzzle flash at exact firePoint during shot launch!
+  if (state.fireAnim > 0.55 && p.flags.wtype !== "BOMB") {
+    const mfA = (state.fireAnim - 0.55) / 0.45;
+    ctx.fillStyle = `rgba(255, 218, 115, ${(0.72 * mfA).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(fpX - mpX, fpY - mpY, 5.5 * mfA + 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(255, 255, 255, ${(0.95 * mfA).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(fpX - mpX, fpY - mpY, 2.5 * mfA + 1.0, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 
+  // 2. Hull wing hardpoint plate (right seam at MOUNT_SEAM_X!)
+  ctx.fillStyle = "#223246";
+  ctx.strokeStyle = "#5a8fb5";
+  ctx.lineWidth = 2;
+  ctx.fillRect(MOUNT_SEAM_X - 38, MOUNT_SEAM_Y - 36, 38, 72);
+  ctx.fillStyle = "#c84638";
+  ctx.fillRect(MOUNT_SEAM_X - 38, MOUNT_SEAM_Y - 30, 32, 7);
+  ctx.strokeRect(MOUNT_SEAM_X - 38, MOUNT_SEAM_Y - 36, 38, 72);
+
+  if (state.showGizmos) {
+    ctx.fillStyle = "#74f2ce";
+    ctx.beginPath(); ctx.arc(anchorX, anchorY, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ff6e66";
+    ctx.beginPath(); ctx.arc(muzzleX, muzzleY, 3.0, 0, Math.PI * 2); ctx.fill();
+  }
+
   // Charge bar
   ctx.fillStyle = "#081321";
-  ctx.fillRect(mx - 42, my + 52, 92, 7);
+  ctx.fillRect(MOUNT_SEAM_X - 38, MOUNT_SEAM_Y + 44, 84, 6);
   ctx.fillStyle = state.chargeRatio >= 0.99 ? "#ffd175" : "#6ef2ff";
-  ctx.fillRect(mx - 41, my + 53, 90 * Math.min(1, state.chargeRatio), 5);
+  ctx.fillRect(MOUNT_SEAM_X - 37, MOUNT_SEAM_Y + 45, 82 * Math.min(1, state.chargeRatio), 4);
   ctx.strokeStyle = "#356c8e";
   ctx.lineWidth = 1;
-  ctx.strokeRect(mx - 42, my + 52, 92, 7);
+  ctx.strokeRect(MOUNT_SEAM_X - 38, MOUNT_SEAM_Y + 44, 84, 6);
 
   // Target dummy room (2x2 = 70x70) + Shield bubble
-  const tx = 115, ty = 8;
+  const tx = TARGET_ROOM_X, ty = TARGET_ROOM_Y;
   if (state.targetShieldOn && state.shieldUp) {
     const br = 0.85 + 0.15 * Math.sin(state.simTime * 3.2);
     ctx.fillStyle = `rgba(60, 180, 255, ${(0.13 * br).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(tx, ty, 52, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(tx, ty, SHIELD_DOME_R, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = `rgba(95, 220, 255, ${(0.72 * br).toFixed(2)})`;
     ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.arc(tx, ty, 52, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(tx, ty, SHIELD_DOME_R, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.fillStyle = "#d6d2c4";
   ctx.fillRect(tx - 35, ty - 35, 70, 70);
@@ -1697,10 +1987,10 @@ function stepStageZoom(mult) {
 }
 
 function resetStageZoom() {
-  state.godotZoom = 1.0;
-  state.previewZoom = 1.0;
+  state.godotZoom = 1.25;
+  state.previewZoom = 1.25;
   syncGodotToolbar();
-  pushStateToGodot({ reset_camera: true, zoom: 1.0 });
+  pushStateToGodot({ reset_camera: true, zoom: 1.25 });
 }
 
 function pushStateToGodot(extra = {}) {
@@ -1719,6 +2009,7 @@ function pushStateToGodot(extra = {}) {
     sim_hp_pct: state.simHpPct,
     show_gizmos: state.showGizmos,
     target_shield_on: state.targetShieldOn,
+    sound_enabled: state.soundEnabled,
     boost_stacks: state.boostStacks,
     weapon_overrides: state.overrides[p.kind]?.stats || {},
     zoom: state.godotZoom,
@@ -1792,6 +2083,9 @@ function layerPillsHtml(p) {
       <button class="pill ${state.visualLayer === "projectile" ? "active" : ""}" data-vlayer="projectile" onclick="setVisualLayer('projectile')">탄두·빔 단독</button>
       <button class="pill ${state.targetShieldOn ? "active" : ""}" onclick="toggleTargetShield()">표적 실드 ${state.targetShieldOn ? "ON" : "OFF"}</button>
       <button class="pill ${state.showGizmos ? "active" : ""}" onclick="toggleGizmos()">Mount/Fire 기즈모</button>
+      <button class="pill ${state.soundEnabled ? "active" : ""}" onclick="toggleCatalogSound()">${state.soundEnabled ? "🔊 사운드 ON" : "🔇 사운드 OFF"}</button>
+      ${p.flags.launchSounds?.length ? `<button class="pill" onclick="previewSelectedLaunchSfx()">🔊 발사음</button>` : ""}
+      ${p.flags.hitShipSounds?.length ? `<button class="pill" onclick="previewSelectedHitSfx()">💥 피격음</button>` : ""}
       ${(p.anim.boost_length > 0 || (p.stats.chargeLevels || 1) > 1) ? `<button class="pill active" onclick="stepBoostStacks()">체인·차지 스택: ${state.boostStacks}</button>` : ""}
     `;
   }
@@ -1951,7 +2245,7 @@ function renderInspector() {
           <button class="pill" data-sim="damaged" onclick="setSimState('damaged')">손상(33%)</button>
           <button class="pill" data-sim="destroyed" onclick="setSimState('destroyed')">파괴됨(0%)</button>
           <button class="pill" data-sim="auto" onclick="setSimState('auto')">자동 시퀀스 ▶</button>
-          <button class="pill fire-shot" onclick="triggerSingleShot()">단발 발사 ⚡</button>
+          <button class="pill fire-shot" onclick="triggerSingleShot(true)">단발 발사 ⚡</button>
         </div>
         <div class="state-hp-row">
           <span>시스템 내구도</span>
@@ -1985,7 +2279,7 @@ function renderInspector() {
   renderLiveCanvasStage();
   const pc = document.getElementById("preview-canvas");
   if (pc) {
-    pc.onclick = () => triggerSingleShot();
+    pc.onclick = () => triggerSingleShot(true);
     pc.onwheel = (ev) => { ev.preventDefault(); stepStageZoom(ev.deltaY < 0 ? 1.12 : 1 / 1.12); };
   }
 }
@@ -2081,6 +2375,13 @@ async function init() {
       syncGodotToolbar();
     }
   });
+
+  // Unlock WebAudio on first user gesture so live weapon firing plays authentic FTL OGG/WAV SFX!
+  const unlockOnce = () => {
+    if (state.soundEnabled) ensureAudioContext(true);
+  };
+  window.addEventListener("pointerdown", unlockOnce, { passive: true });
+  window.addEventListener("keydown", unlockOnce, { passive: true });
 
   window.addEventListener("resize", redrawAllCanvases);
   renderGrid();

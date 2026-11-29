@@ -11,7 +11,8 @@
   "crew_total": 11,
   "augments_total": 32,
   "effects_total": 10,
-  "sprite_bank_count": 487,
+  "sprite_bank_count": 500,
+  "audio_bank_count": 36,
   "binary_cpp_classes_mapped": 132,
   "missing_count": 0,
   "missing_entries": []

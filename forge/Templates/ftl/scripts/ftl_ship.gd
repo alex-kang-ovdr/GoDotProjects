@@ -2378,7 +2378,9 @@ func _step_weapons(delta: float, enemy_ship: FTLShip, target_cloaked: bool) -> v
 
 	for i in range(weapons.size()):
 		var w: Dictionary = weapons[i]
-		w.fire_anim = maxf(0.0, float(w.fire_anim) - delta * 2.5)
+		w.fire_anim = maxf(0.0, float(w.fire_anim) - delta * 4.0)
+		var cur_slide := float(w.get("slide_progress", 1.0 if bool(w.powered) else 0.0))
+		w["slide_progress"] = clampf(cur_slide + (delta * 4.0 if bool(w.powered) else -delta * 4.0), 0.0, 1.0)
 		if not bool(w.powered):
 			# Authentic FTL 1.6 ProjectileFactory::Update (0x40ddcf, 0x876894=0.375/tick -> -6.0s charge/sec!)
 			w.charge = maxf(0.0, float(w.charge) - delta * WEAPON_DEPOWER_DECAY_PER_SEC)
@@ -2866,7 +2868,8 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 				if not ec.is_empty():
 					ec.skills.engines = int(ec.skills.engines) + 1
 			pending_popups.append({"ship": self, "pos_local": room_center, "text": "MISS", "color": Color("c8d8e8")})
-			pending_sfx.append("miss")
+			var msnds: Array = weapon_bp.get("missSounds", [])
+			pending_sfx.append(str(msnds[randi() % msnds.size()]) if not msnds.is_empty() else "miss")
 			return "miss"
 
 	# 2. Authentic FTL 1.6 Zoltan SuperShield check (blocks Bombs too unless ZOLTAN_BYPASS or self-target helpful bomb; Ion & Beams deal 2x!)
@@ -2875,7 +2878,8 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 		var absorb := maxi(1, z_dmg)
 		zoltan_shield = maxi(0, zoltan_shield - absorb)
 		pending_popups.append({"ship": self, "pos_local": room_center, "text": "ZOLTAN SHIELD", "color": Color("7eff8b")})
-		pending_sfx.append("hitShield1")
+		var zsnds: Array = weapon_bp.get("hitShieldSounds", [])
+		pending_sfx.append(str(zsnds[randi() % zsnds.size()]) if not zsnds.is_empty() else "hitShield1")
 		return "zoltan_shield"
 
 	# 3. Normal Shields check (Bombs bypass; Missiles have sp=5; Beams reduce dmg by shield_layers; 0-dmg Bio/Fire Beams penetrate when shields <= sp!)
@@ -2884,23 +2888,31 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 		if dmg <= 0:
 			if net_shields > 0:
 				pending_popups.append({"ship": self, "pos_local": room_center, "text": "BLOCKED", "color": Color("65c8ff")})
+				var bsnds1: Array = weapon_bp.get("hitShieldSounds", [])
+				if not bsnds1.is_empty():
+					pending_sfx.append(str(bsnds1[randi() % bsnds1.size()]))
 				return "shield"
 		else:
 			var eff_dmg := dmg - net_shields
 			if eff_dmg <= 0:
 				pending_popups.append({"ship": self, "pos_local": room_center, "text": "BLOCKED", "color": Color("65c8ff")})
+				var bsnds2: Array = weapon_bp.get("hitShieldSounds", [])
+				if not bsnds2.is_empty():
+					pending_sfx.append(str(bsnds2[randi() % bsnds2.size()]))
 				return "shield"
 			dmg = eff_dmg
 	elif wtype != "BOMB" and shield_layers > sp:
 		if ion_dmg > 0:
 			apply_ion_damage("shields", ion_dmg)
 			pending_popups.append({"ship": self, "pos_local": room_center, "text": "ION %d" % ion_dmg, "color": Color("5ce1ff")})
-			pending_sfx.append("ionHit1")
+			var isnds: Array = weapon_bp.get("hitShieldSounds", [])
+			pending_sfx.append(str(isnds[randi() % isnds.size()]) if not isnds.is_empty() else "ionHit1")
 			return "shield_ion"
 		shield_layers = maxi(0, shield_layers - 1)
 		shield_charge = 0.0
 		pending_popups.append({"ship": self, "pos_local": room_center, "text": "SHIELD", "color": Color("65c8ff")})
-		pending_sfx.append("hitShield1")
+		var ssnds: Array = weapon_bp.get("hitShieldSounds", [])
+		pending_sfx.append(str(ssnds[randi() % ssnds.size()]) if not ssnds.is_empty() else "hitShield1")
 		return "shield"
 
 	# 4. Hull & System Impact!
@@ -2920,7 +2932,7 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 		else:
 			hull = maxi(0, hull - dmg)
 			pending_popups.append({"ship": self, "pos_local": room_center, "text": "-%d" % dmg, "color": Color("ff5c5c")})
-		pending_explosions.append({"ship": self, "pos_local": room_center, "big": dmg >= 2})
+		pending_explosions.append({"ship": self, "pos_local": room_center, "big": dmg >= 2, "explosion": str(weapon_bp.get("explosion", ""))})
 		# Authentic FTL 1.6 Crystal Vengeance (CRYSTAL_SHARDS @ 0x4a5e10): 10% chance per stack on hull hit to fire 1-dmg shard (sp=1)
 		var shard_cnt := count_augment("CRYSTAL_SHARDS")
 		if shard_cnt > 0 and attacker_ship != null and attacker_ship.hull > 0 and not attacker_ship.rooms.is_empty():
