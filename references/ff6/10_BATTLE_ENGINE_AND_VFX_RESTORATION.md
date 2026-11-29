@@ -13,8 +13,8 @@
 
 | 항목 | 산출 경로 (`artifacts/ff6-extracted/`) | 수량 | 세부 내용 |
 |---|---|---:|---|
-| **Unity VFX 프리팹 JSON (v5)** | `assets/effects_prefabs/*.json` | **`781`개** | 정본 `EffectPrefab` + 동적 서브 프리팹(`CreatePrefab(21)`/`Curve(11)`/`Follow(23)`) 통합 추출 → **`6,521` 이미터(`1,865` 애니·`1,105` 서브 프리팹·`861` `ClampVelocity`·`98` `Trail`) + `115` SpriteRenderer(`112` 애니)** + `MultiSprite(8)`·`Dice(37)`·모션/포즈 리액션 `2,071`건 + 공식 `sound_delay_list` 동기화 SE 큐(`464`종) |
-| **전투 VFX 통합 DB (v5)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`7,235 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`) + `ef_ff6_white`/`black`/`summon`/`dance`/`startaction*` 포함, `Effects/Textures/`·`Sprites/` **`1,013/1,015` 매칭**, `se_asset.csv` **`649/649` (`100.0%`) WAV 복호화 완료** (`1,377` WAV 인덱싱) |
+| **Unity VFX 프리팹 JSON (v6 스키마)** | `assets/effects_prefabs/*.json` | **`781`개** | 정본 `EffectPrefab` + 동적 서브 프리팹(`CreatePrefab(21)`/`Curve(11)`/`Follow(23)`) + **`TrailRenderer(96)` 30건**(8색 무기 베기 궤적·스트라고스 `Traveler`·`Silence` — 빈 무기 프리팹 `0`건!) + **`ParticleSystem.SubModule` 953링크**(`Birth`/`Death`/`Collision` 서브 이미터) + **`VelocityModule` `Orbital`/`Radial` 208건** + **풀 6-튜플 `UVModule` 멀티사이클 플립북** → **`6,638` 이미터 + `115` SpriteRenderer + `30` TrailRenderer** + 연출 리액션 `2,112`건(`DAMAGE_CALC` 32종·`MoveCharaMulti`·`MoveCharaV2Target`·`Dissolve`·`MovePosition`·`CameraShakeStop`) + 공식 `sound_delay_list` 동기화 SE 큐(`464`종) |
+| **전투 VFX 통합 DB (v6 스키마)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`7,410 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`) + `ef_ff6_trailslash01*` 8색·`ef_ff6_white`/`black`/`summon`/`dance`/`startaction*` 포함, `Effects/Textures/`·`Sprites/` **`1,013/1,015` 매칭**, `se_asset.csv` **`649/649` (`100.0%`) WAV 복호화 완료** (`1,377` WAV 인덱싱) |
 | **전투 엔진 통합 DB (v6)** | `data/compiled/battle_engine_db.json` | **`1,228 KB`** | 14인 영웅(`Chara/Face/FA_FF6_P001..P014` 초상화 포함)·`growth_curve`·**`exp_table.csv` 99레벨 정본 경험치표**·91 무기(`weapon_attack_sound_ids` 투척/적중 8종 SE + 25% 추가마법)·**128종 실측 방어구/액세서리(`armor.csv`: 방패 15·투구 27·갑옷 31·액세서리 55, 8속성 내성·자동버프·상태면역·15종 고유 특수 플래그)**·50 아이템·28 에스퍼·1,538 어빌리티(`danceGroups` 8종 + `rageGroups` 252종)·508 몬스터·1,062 포메이션·58 배경·51건 AI 대사·25건 보스 스크립트 |
 | **웹 카탈로그 VFX·SE·OST 연동** | `data/compiled/skills_web_catalog.json` | **`798/805` (`99.1%`)** | VFX **`798/805`**, SE **`797/805`** 연동 완료 + **`sound_player_list.csv` 공식 61곡 로컬라이즈 OST 제목**(`티나의 테마`, `결전`, `요성난무` 등) 반영 |
 
@@ -197,6 +197,37 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
   - `v6_battle_drawer.png` (`?mode=battle&formation=440&drawer=1`): 이프리트&시바 보스전 위 4인 실측 초상화 + 6슬롯 장비/액세서리 드로어(`플레임 실드`, `아이스 실드`, `버닝 너클`, `소울 오브 사마사`, `블랙 벨트`, `리본`, `미라클 슈즈`) 확인.
   - `v6_battle_kefka.png` (`?mode=battle&formation=515`): 최종 보스 케프카 `sc_b_2022` 오프닝 대사 배너(`생명... 꿈... 희망....`) + 로크/셀리스 Unity `Haste`/`Protect`/`Shell` 광륜 확인.
   - `v6_status_showcase.png`: 독 거품·암흑 선글라스·혼란 궤도 고리·수면 `Zz`·침묵 말풍선·미라클 슈즈 3중 동심원 광륜 정상 렌더 확인.
+
+---
+
+## 9. `TrailRenderer(96)`·`SubModule`(953링크)·`Orbital/Radial`·멀티사이클 `UVModule`·잔여 연출 리액션 6종 복원 (v7)
+
+### 9.1 APK 781종 번들 전수 감사 기반 v6 스키마 추출 (`781/781` 오류 `0`건, 빈 프리팹 `9 → 1`건)
+- **Unity `TrailRenderer (cid=96)` 30건 추출 (`trails: [...]`)**:
+  - 기존 빈 프리팹이었던 8색 무기 베기 궤적(`ef_ff6_trailslash01{red,blue,yellow,green,lblue,orange,dyellow,gray}`) 전수 복원 (`빈 프리팹 9건 → ef_ff0_noeffect 1건만 남음`) 및 스트라고스 `걸음 수 대미지(ef_ff6_traveler)` 8중 에너지 리본·`사일런스(ef_ff6_silence)`·`ef_ff6_e_026..028` 궤적 복원.
+  - 모드 2 일반 공격 시 무기 속성에 맞는 8색 정본 Unity `TrailSlash` 초승달 검기를 실시간 재생(`battle-sim.js`).
+- **Unity `ParticleSystem.SubModule` 953링크 추출 (`subs`, `subOnly`, `invisible`)**:
+  - `renderMode=5` 비가시 캐리어 이미터(`ef_ff6_fire` `Root` 횡이동 화염벽, `ef_ff6_net` `EF_FF6_Net_H00_0` 거미줄 전개 등)를 `invisible: true`로 보존하고, 부모 파티클의 **Birth(`0`) / Death(`2`)** 시점에 자식 서브 이미터(`subOnly: true`)를 부모의 실시간 좌표에 동적 스폰(`_triggerSubEmitters`)하도록 구현 (`ef_ff6_fire`, `ef_ff6_net`, `ef_ff6_raise` 등).
+- **Unity `VelocityModule` `Orbital`/`Radial` 208건 & `ShapeModule` 완전 기하(`1,011`건) & 6-튜플 `UVModule` 플립북**:
+  - `orbitalX/Y/Z`(`orb`) 소용돌이 회전과 `radial`(`radVel`) 방사형 팽창/흡입(`ef_ff6_cyclonic` 암석 토네이도 등) 및 `speedModifier` 추출·적용.
+  - `ShapeType=10`(Circle `815`건 링 둘레 방사), `17`(Donut), `2`(Hemisphere `115`건 반구 아크), `6`/`18`(Mesh/Rectangle `186`건) 기하 분리 구현.
+  - `UVModule`을 `[tilesX, tilesY, cycles, startFrame, animType, rowIndex]` 6-튜플로 확장해 `마도 레이저(ef_ff6_magiteklaser)` `7.75`사이클·`레이즈` `5.0`사이클 고속 스프라이트시트 재생 및 `SingleRow` 행 고정을 정확 복원.
+- **잔여 `EffectReactionInspector` 핵심 연출 6종 복원**:
+  - `type=18 Unique ('DAMAGE_CALC')`: 32종 스킬(`ef_ff6_bushiflurry` `0.9s` 등)의 Square Enix 공식 대미지 판정 시점(`dmgCalcAt`)을 모드 1·모드 2 적중 타이밍에 직접 연동.
+  - `type=31 MoveCharaMulti`: 마석 `케찰리(ef_ff6_espsonicdive)` 소환 시 **아군 4인 전원 동시 도약**(`partyMoves`, `전원 동시 도약` 배지) 구현.
+  - `type=35 MoveCharaV2Target`: `흡입(ef_ff6_inhale)` 타겟을 시전자 입(`posType=11`) 방향으로 끌어당기는 흡입 이동 구현.
+  - `type=36 Dissolve` · `type=14 MovePosition` · `type=1 CameraShakeStop`: 최종 보스 케프카 격파 연출(`ef_ff6_lastbossend`, 28초)의 격렬 떨림(`entityShudder`)·카메라 진동 정지·23초 소멸 디졸브(`entityDissolve`) 곡선 복원.
+
+### 9.2 v7 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: **`20/20` 통과** (`ef_ff6_trailslash01*` 8색 전체, `ef_ff6_traveler`, `ef_ff6_cyclonic`, `ef_ff6_net`, `ef_ff6_espsonicdive`, `ef_ff6_lastbossend`, `ef_ff6_inhale`, `ef_ff6_bushiflurry`, `ef_ff6_magiteklaser`, `ef_ff6_raise`, `ef_ff6_silence`).
+- **Headless Chrome V8 단위 테스트**: **`47/47 PASS`** (v7 신규 12종: `TrailRenderer` 8색 베기·`Traveler` 8리본, `SubModule` `ef_ff6_net`/`ef_ff6_raise`/`ef_ff6_fire`, `Orbital`/`Radial` `ef_ff6_cyclonic`, `ShapeType=10` 링 둘레 스폰, `UVModule` 7.75사이클, `DAMAGE_CALC=0.9s`, `MoveCharaMulti` 4인 도약, `Inhale` 흡입 + `LastBossEnd` 디졸브/떨림/진동정지, 풀 캔버스 렌더 패스 + v2~v6 전체 35종 회귀).
+- **Headless Chrome 5종 시각 검수 (콘솔 오류 0건)**:
+  - `v7_traveler.png`: 스트라고스 4마법구 + 발밑 대각선 청색 `TrailRenderer` 광선(`이미터 35 · 트레일 8`).
+  - `v7_sonicdive.png`: 케찰리 소환 스프라이트 + 아군 4인 전원 공중 동시 도약(`전원 동시 도약`).
+  - `v7_cyclonic.png`: `VelocityModule` 오비탈/래디얼 회오리 암석 토네이도.
+  - `v7_magiteklaser.png`: 7.75사이클 멀티플립북 마도 레이저 링 발사.
+  - `v7_trailslash_and_net.png`: 적/청/황/녹 4색 Unity `TrailSlash` 초승달 검기 + `ef_ff6_net` 서브 이미터 거미줄 전개 + 케프카 `Dissolve(36)` 소멸 화염 확인 완료.
+
 
 
 

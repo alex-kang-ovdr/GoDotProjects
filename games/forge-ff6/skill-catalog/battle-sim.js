@@ -336,13 +336,14 @@ window.FF6BattleSim = (() => {
 
       const chantSec = F.calcChantingTime(sk.wait || 0, party[0], 3);
       const reacCount = vfxPrefab && vfxPrefab.reactions ? vfxPrefab.reactions.length : 0;
+      const trCount = vfxPrefab && vfxPrefab.trails ? vfxPrefab.trails.length : 0;
       const prefabInfo = vfxPrefab
-        ? `Unity VFX [${vfxPrefab.name}] (이미터 ${vfxPrefab.emitters.length} · 스프라이트 ${vfxPrefab.sprites.length} · 연출 ${reacCount})`
+        ? `Unity VFX [${vfxPrefab.name}] (이미터 ${vfxPrefab.emitters.length}${trCount ? ` · 트레일 ${trCount}` : ''} · 스프라이트 ${vfxPrefab.sprites.length} · 연출 ${reacCount})`
         : '프로시저럴 이펙트';
       logBox.innerHTML = `<strong>[대기]</strong> ${party[0].name} ATB 축적 (550 만충 · Lv.${lv} · 영창 ${chantSec.toFixed(2)}s) · ${esc(prefabInfo)}`;
 
       const vfxDur = vfxPrefab ? Math.min(6.2, Math.max(1.0, vfxPrefab.duration)) : 1.1;
-      const impactTime = 1.05 + Math.min(2.9, vfxDur * 0.52);
+      const impactTime = 1.05 + (vfxPrefab && vfxPrefab.dmgCalcAt != null ? vfxPrefab.dmgCalcAt : Math.min(2.9, vfxDur * 0.52));
       const endVfxTime = 1.05 + vfxDur + 0.35;
       const totalTime = endVfxTime + 1.15;
 
@@ -598,8 +599,11 @@ window.FF6BattleSim = (() => {
           const tmvX = (!isAllyHeal && !isMonsterCast && rState.targetMove) ? rState.targetMove.dx : 0;
           const tmvY = (!isAllyHeal && !isMonsterCast && rState.targetMove) ? rState.targetMove.dy : 0;
           const flipY = !isAllyHeal && !isMonsterCast && !!rState.targetFlipY;
-          const dx = en.x + tmvX + en.shakeX + (en.hitFlash > 0 ? (Math.random() - 0.5) * 6 : 0);
-          const dy = en.y + tmvY;
+          const shX = (!isAllyHeal && !isMonsterCast && rState.entityShudder) ? rState.entityShudder.dx : 0;
+          const shY = (!isAllyHeal && !isMonsterCast && rState.entityShudder) ? rState.entityShudder.dy : 0;
+          const dx = en.x + tmvX + shX + en.shakeX + (en.hitFlash > 0 ? (Math.random() - 0.5) * 6 : 0);
+          const dy = en.y + tmvY + shY;
+          const effDissolve = Math.max(en.dissolve || 0, (!isAllyHeal && !isMonsterCast) ? (rState.entityDissolve || 0) : 0);
           let dh = 64;
           if (en.img && en.img.complete && en.img.naturalWidth > 0) {
             const sz = V.getUnitSpriteSize(en.img);
@@ -607,8 +611,8 @@ window.FF6BattleSim = (() => {
             dh = sz.h;
             if (!isAllyHeal && !isMonsterCast && rState.entityCut) {
               V.drawCutMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, rState.entityCut);
-            } else if (en.dissolve > 0) {
-              V.drawDissolvingMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, en.dissolve, en.boss);
+            } else if (effDissolve > 0.01) {
+              V.drawDissolvingMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, effDissolve, en.boss);
             } else {
               ctx.save();
               if (!isAllyHeal && !isMonsterCast) {
@@ -636,14 +640,17 @@ window.FF6BattleSim = (() => {
           }
         });
 
-        // 3. Draw Heroes (1:1 CameraBattle PPU=1.0 + Afterimage Trail + Real Unity Cast Aura + Motion Choreography!)
+        // 3. Draw Heroes (1:1 CameraBattle PPU=1.0 + Afterimage Trail + Real Unity Cast Aura + Motion/PartyMulti Choreography!)
         party.forEach((h, idx) => {
           if (h.hitFlash > 0) h.hitFlash = Math.max(0, h.hitFlash - dt);
-          const fr = h.hitFlash > 0 && !isAllyHeal ? 'Damage_00' : h.frame;
+          const pm = rState.partyMoves && rState.partyMoves[idx];
+          const hx = h.x + (pm ? pm.dx : 0);
+          const hy = h.y + (pm ? pm.dy : 0);
+          const fr = h.hitFlash > 0 && !isAllyHeal ? 'Damage_00' : (pm && pm.dy < -12 ? 'HandsUp_00' : h.frame);
           const sp = heroSprite(h.dir, fr);
-          const shadowY = idx === 0 && !isMonsterCast && rState.casterMove ? Math.max(h.y + 22, h.baseY + 22) : h.y + 22;
+          const shadowY = (idx === 0 && !isMonsterCast && rState.casterMove) || pm ? Math.max(hy + 22, h.baseY + 22) : hy + 22;
           ctx.fillStyle = 'rgba(0,0,0,0.42)';
-          ctx.beginPath(); ctx.ellipse(h.x, shadowY, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(hx, shadowY, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
           if (sp && sp.complete && sp.naturalWidth > 0) {
             const sz = V.getUnitSpriteSize(sp);
             if (idx === 0 && afterimageTrail.length) {
@@ -655,16 +662,16 @@ window.FF6BattleSim = (() => {
               if (entityRx.filter !== 'none') ctx.filter = entityRx.filter;
             }
             if (idx === 0 && rState.casterFlipX) {
-              ctx.translate(Math.round(h.x), Math.round(h.y));
+              ctx.translate(Math.round(hx), Math.round(hy));
               ctx.scale(-1, 1);
               ctx.drawImage(sp, Math.round(-sz.w / 2), Math.round(-sz.h / 2), sz.w, sz.h);
             } else {
-              ctx.drawImage(sp, Math.round(h.x - sz.w / 2), Math.round(h.y - sz.h / 2), sz.w, sz.h);
+              ctx.drawImage(sp, Math.round(hx - sz.w / 2), Math.round(hy - sz.h / 2), sz.w, sz.h);
             }
             ctx.restore();
           }
           if (idx === 0 && swingProg >= 0 && h.wp) {
-            V.drawWeaponSwing(ctx, h.x, h.y, h.wp, swingProg);
+            V.drawWeaponSwing(ctx, hx, hy, h.wp, swingProg);
           }
         });
 
@@ -1757,26 +1764,32 @@ window.FF6BattleSim = (() => {
       }
 
       const castAuraName = (!actor.isEnemy && ab) ? V.getCastAuraVfxName(ab.type, action.type) : '';
+      const slashColors = { 1: 'red', 2: 'blue', 3: 'yellow', 4: 'orange', 5: 'lblue', 6: 'green', 7: 'lblue', 8: 'green' };
+      const trailSlashName = (action.type === 'fight' && !actor.isEnemy)
+        ? `ef_ff6_trailslash01${slashColors[(actor.weapon && actor.weapon.attr) || 0] || 'gray'}`
+        : '';
       const exec = {
         actor, action, ab, targets, runicAbsorber,
-        vfxName, castAuraName, se1, se2, vfxPrefab: null, castAuraPrefab: null,
+        vfxName, castAuraName, trailSlashName, se1, se2, vfxPrefab: null, castAuraPrefab: null, trailSlashPrefab: null,
         t: 0, phase: 'step_in',
         castAuraFired: false, vfxFired: false, impactDone: false,
         vfxDur: 0.95, impactAt: 0.85, endAt: 1.55,
       };
       battle.currentExec = exec;
 
-      // Load Unity VFX prefab + authentic school Cast Aura prefab asynchronously!
-      const [pf, caf] = await Promise.all([
+      // Load Unity VFX prefab + authentic school Cast Aura + elemental TrailSlash prefabs asynchronously!
+      const [pf, caf, tsf] = await Promise.all([
         vfxName ? V.loadVfxPrefab(vfxName) : Promise.resolve(null),
         castAuraName ? V.loadVfxPrefab(castAuraName) : Promise.resolve(null),
+        trailSlashName ? V.loadVfxPrefab(trailSlashName) : Promise.resolve(null),
       ]);
       if (battle && battle.currentExec === exec) {
         exec.vfxPrefab = pf;
         exec.castAuraPrefab = caf;
+        exec.trailSlashPrefab = tsf;
         if (pf) {
           exec.vfxDur = Math.min(6.0, Math.max(0.85, pf.duration || 1.0));
-          exec.impactAt = 0.45 + Math.min(2.6, exec.vfxDur * 0.52);
+          exec.impactAt = 0.45 + (pf.dmgCalcAt != null ? pf.dmgCalcAt : Math.min(2.6, exec.vfxDur * 0.52));
           exec.endAt = 0.45 + exec.vfxDur + 0.35;
         }
       }
@@ -1866,6 +1879,9 @@ window.FF6BattleSim = (() => {
           },
         });
         battle.vfxList.push(vInst);
+        if (ex.trailSlashPrefab) {
+          battle.vfxList.push(new V.VfxInstance(ex.trailSlashPrefab, anchors, { casterAnchor, silent: true }));
+        }
         if (ex.se1 && !(ex.vfxPrefab && ex.vfxPrefab.audio && ex.vfxPrefab.audio.se1)) {
           playSe(ex.se1, { vol: 0.9, label: 'se1' });
         }
@@ -2367,17 +2383,20 @@ window.FF6BattleSim = (() => {
         const isTargeted = execTargetEnemy && (activeTargets.includes(en) || activeTargets.length === 0);
         const tmvX = (isTargeted && rState.targetMove) ? rState.targetMove.dx : 0;
         const tmvY = (isTargeted && rState.targetMove) ? rState.targetMove.dy : 0;
+        const shX = (isTargeted && rState.entityShudder) ? rState.entityShudder.dx : 0;
+        const shY = (isTargeted && rState.entityShudder) ? rState.entityShudder.dy : 0;
         const flipY = isTargeted && !!rState.targetFlipY;
-        const dx = en.x + tmvX + en.shakeX + (en.hitFlash > 0 ? (Math.random() - 0.5) * 6 : 0);
-        const dy = en.y + tmvY;
+        const dx = en.x + tmvX + shX + en.shakeX + (en.hitFlash > 0 ? (Math.random() - 0.5) * 6 : 0);
+        const dy = en.y + tmvY + shY;
+        const effDissolve = Math.max(en.dissolve || 0, isTargeted ? (rState.entityDissolve || 0) : 0);
         if (en.img && en.img.complete && en.img.naturalWidth > 0) {
           const sz = V.getUnitSpriteSize(en.img);
           const dw = sz.w;
           const dh = sz.h;
           if (isTargeted && rState.entityCut) {
             V.drawCutMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, rState.entityCut);
-          } else if (en.dissolve > 0) {
-            V.drawDissolvingMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, en.dissolve, en.boss);
+          } else if (effDissolve > 0.01) {
+            V.drawDissolvingMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, effDissolve, en.boss);
           } else {
             ctx.save();
             if (en.conds.has(F.COND.VANISH)) ctx.globalAlpha = 0.35;
@@ -2415,16 +2434,19 @@ window.FF6BattleSim = (() => {
         }
       });
 
-      // 3. Draw 4-Hero Party (with v4 Afterimage Trail & Choreography Flips!)
+      // 3. Draw 4-Hero Party (with v4 Afterimage Trail & Choreography Flips + v7 PartyMulti Sonic Dive!)
       battle.party.forEach((h, idx) => {
+        const pm = rState.partyMoves && rState.partyMoves[idx];
+        const hx = h.x + (pm ? pm.dx : 0);
+        const hy = h.y + (pm ? pm.dy : 0);
         const dir = (h.conds.has(F.COND.TRANCE) && h.tranceDir) ? h.tranceDir : h.spriteDir;
-        const fr = h.hp <= 0 ? 'Fall_00' : (h.hitFlash > 0 ? 'Damage_00' : h.frame);
+        const fr = h.hp <= 0 ? 'Fall_00' : (h.hitFlash > 0 ? 'Damage_00' : (pm && pm.dy < -12 ? 'HandsUp_00' : h.frame));
         const sp = heroSprite(dir, fr);
         const floatY = h.conds.has(F.COND.FLOAT) ? Math.sin(tSec * 5 + idx) * 4 - 8 : 0;
 
         // Shadow
         ctx.fillStyle = 'rgba(0,0,0,0.44)';
-        ctx.beginPath(); ctx.ellipse(h.x, Math.max(h.y + 20, h.baseY + 20), 15, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(hx, Math.max(hy + 20, h.baseY + 20), 15, 5, 0, 0, Math.PI * 2); ctx.fill();
 
         // Runic / Trance / Reflect / Protect / Shell subtle aura
         if (h.hp > 0 && (h.conds.has(F.COND.TRANCE) || h.conds.has(F.COND.RUNIC) || h.conds.has(F.COND.REFLECT))) {
@@ -2432,7 +2454,7 @@ window.FF6BattleSim = (() => {
           ctx.strokeStyle = h.conds.has(F.COND.TRANCE) ? '#f472b6' : (h.conds.has(F.COND.RUNIC) ? '#67e8f9' : '#c084fc');
           ctx.lineWidth = 2;
           ctx.globalAlpha = 0.65 + Math.sin(tSec * 8) * 0.2;
-          ctx.beginPath(); ctx.ellipse(h.x, h.y + 16, 18, 8, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(hx, hy + 16, 18, 8, 0, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         }
 
@@ -2447,24 +2469,24 @@ window.FF6BattleSim = (() => {
             ctx.save();
             ctx.globalAlpha = 0.4;
             const echoDx = Math.sin(tSec * 14) * 7;
-            ctx.drawImage(sp, Math.round(h.x + echoDx - dw / 2), Math.round(h.y + floatY - dh / 2), dw, dh);
+            ctx.drawImage(sp, Math.round(hx + echoDx - dw / 2), Math.round(hy + floatY - dh / 2), dw, dh);
             ctx.restore();
           }
           ctx.save();
           if (h.conds.has(F.COND.VANISH)) ctx.globalAlpha = 0.35;
           if (h.flipX) {
-            ctx.translate(Math.round(h.x), Math.round(h.y + floatY));
+            ctx.translate(Math.round(hx), Math.round(hy + floatY));
             ctx.scale(-1, 1);
             ctx.drawImage(sp, Math.round(-dw / 2), Math.round(-dh / 2), dw, dh);
           } else {
-            ctx.drawImage(sp, Math.round(h.x - dw / 2), Math.round(h.y + floatY - dh / 2), dw, dh);
+            ctx.drawImage(sp, Math.round(hx - dw / 2), Math.round(hy + floatY - dh / 2), dw, dh);
           }
           ctx.restore();
-          h._box = { x: h.x - dw / 2, y: h.y - dh / 2, w: dw, h: dh };
+          h._box = { x: hx - dw / 2, y: hy - dh / 2, w: dw, h: dh };
         }
         V.drawStatusOverlays(ctx, h, tSec, F);
         if (h.swingProg >= 0 && h.weapon && h.weapon.sprite) {
-          V.drawWeaponSwing(ctx, h.x, h.y, h.weapon.sprite, h.swingProg);
+          V.drawWeaponSwing(ctx, hx, hy, h.weapon.sprite, h.swingProg);
         }
 
         // Active command hero indicator arrow

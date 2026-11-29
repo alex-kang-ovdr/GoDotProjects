@@ -235,6 +235,9 @@ window.FF6VfxPlayer = (() => {
       (data.sprites || []).forEach((sp) => {
         if (sp.tex) loadImage(sp.tex);
       });
+      (data.trails || []).forEach((tr) => {
+        if (tr.mat && tr.mat.tex) loadImage(tr.mat.tex);
+      });
       (data.reactions || []).forEach((r) => {
         if (r.bgTex) loadImage(normalizeBgPath(r.bgTex));
         if (r.msTex) loadImage(r.msTex);
@@ -535,20 +538,25 @@ window.FF6VfxPlayer = (() => {
         (prefab.name && (prefab.name.includes('_esp') || prefab.name.includes('ultima') || prefab.name.includes('meteor')))
       ));
       this.emitterStates = [];
+      this.statesByEmIdx = new Map();
       this.spriteStates = [];
+      this.trailStates = [];
       this.se1Fired = false;
       this.se2Fired = false;
 
-      if (prefab && ((prefab.emitters && prefab.emitters.length) || (prefab.sprites && prefab.sprites.length))) {
-        const emitters = (prefab.emitters || []).slice(0, 56);
-        for (const em of emitters) {
+      if (prefab && ((prefab.emitters && prefab.emitters.length) || (prefab.sprites && prefab.sprites.length) || (prefab.trails && prefab.trails.length))) {
+        const emitters = (prefab.emitters || []).slice(0, 64);
+        for (let emIdx = 0; emIdx < emitters.length; emIdx++) {
+          const em = emitters[emIdx];
           const usage = em.usage != null ? em.usage : (prefab.usageType || 4);
           const posType = em.posType != null ? em.posType : (prefab.positionType || 5);
           const itemAnchors = resolveAnchorsForItem(usage, posType, this.anchors, this.casterAnchor);
+          const idxList = [];
           for (const anc of itemAnchors) {
             const initSt = evalNodeState(em, 0);
-            this.emitterStates.push({
+            const stObj = {
               em,
+              emIdx,
               anchor: anc,
               liveAnchor: { x: anc.x, y: anc.y },
               curState: initSt,
@@ -556,8 +564,11 @@ window.FF6VfxPlayer = (() => {
               playClock: 0,
               rateAcc: 0,
               burstFired: (em.bursts || []).map(() => 0),
-            });
+            };
+            this.emitterStates.push(stObj);
+            idxList.push(stObj);
           }
+          this.statesByEmIdx.set(emIdx, idxList);
         }
 
         for (const sp of (prefab.sprites || [])) {
@@ -568,9 +579,22 @@ window.FF6VfxPlayer = (() => {
             this.spriteStates.push({ sp, anchor: anc });
           }
         }
+
+        for (const tr of (prefab.trails || [])) {
+          const usage = tr.usage != null ? tr.usage : (prefab.usageType || 4);
+          const posType = tr.posType != null ? tr.posType : (prefab.positionType || 5);
+          const itemAnchors = resolveAnchorsForItem(usage, posType, this.anchors, this.casterAnchor);
+          for (const anc of itemAnchors) {
+            this.trailStates.push({ tr, anchor: anc, pts: [] });
+          }
+        }
       } else if (!(prefab && prefab.reactions && prefab.reactions.length)) {
         this._spawnFallbackParticles(this.anchors);
       }
+    }
+
+    getDamageCalcTime() {
+      return (this.prefab && this.prefab.dmgCalcAt != null) ? this.prefab.dmgCalcAt : null;
     }
 
     _evalFlightAnchor(flight, fallbackAnc) {
@@ -609,11 +633,44 @@ window.FF6VfxPlayer = (() => {
       });
     }
 
-    _spawnFromEmitter(st) {
-      if (this.particles.length >= 340) return;
+    _getParticleCanvasPos(p) {
+      if (p.simSpace === 0 && p.st) {
+        const cur = p.st.curState;
+        const anc = p.st.liveAnchor || p.st.anchor;
+        const rad = (cur.rot * Math.PI) / 180;
+        const c = Math.cos(rad), s = Math.sin(rad);
+        const wx = cur.x + (p.lx * cur.sx * c - p.ly * cur.sy * s);
+        const wy = cur.y + (p.lx * cur.sx * s + p.ly * cur.sy * c);
+        return { x: anc.x + wx * VFX_SCALE, y: anc.y - wy * VFX_SCALE };
+      }
+      return { x: p.x, y: p.y };
+    }
+
+    _triggerSubEmitters(parentP, trigType) {
+      if (!parentP || !parentP.subs || !parentP.subs.length) return;
+      if (this.particles.length >= 420) return;
+      const pos = this._getParticleCanvasPos(parentP);
+      for (const [subIdx, stype, prob] of parentP.subs) {
+        if (stype !== trigType) continue;
+        if (prob < 0.999 && Math.random() > prob) continue;
+        const targets = this.statesByEmIdx.get(subIdx);
+        if (!targets || !targets.length) continue;
+        const childSt = targets[0];
+        const bursts = childSt.em.bursts || [];
+        const cnt = bursts.length
+          ? Math.min(4, Math.max(1, bursts[0][1]))
+          : Math.min(5, Math.max(2, Math.round((childSt.em.rate || 8) * 0.25)));
+        for (let k = 0; k < cnt; k++) {
+          this._spawnFromEmitter(childSt, pos);
+        }
+      }
+    }
+
+    _spawnFromEmitter(st, overrideCanvasPos) {
+      if (this.particles.length >= 420) return;
       const em = st.em;
       const cur = st.curState;
-      const simSpace = em.simSpace != null ? em.simSpace : 0; // 0=Local, 1=World
+      const simSpace = overrideCanvasPos ? 1 : (em.simSpace != null ? em.simSpace : 0); // 0=Local, 1=World
       const shp = em.shape || {};
       const stype = shp.type != null ? shp.type : -1;
       const shPos = shp.pos || [0, 0];
@@ -628,18 +685,36 @@ window.FF6VfxPlayer = (() => {
       let ly = shPos[1] || 0;
       let dirX = ea[0], dirY = ea[1];
 
-      if (stype === 0 || stype === 2 || stype === 10) {
-        // Sphere / Hemisphere / Circle
+      if (stype === 0) {
+        // Sphere: filled disc radial emission
         const ang = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * rad;
         lx += Math.cos(ang) * r * (shSc[0] || 1);
         ly += Math.sin(ang) * r * (shSc[1] || 1);
         dirX = Math.cos(ang);
         dirY = Math.sin(ang);
-      } else if (stype === 5 || stype === 15) {
-        // Box / BoxShell
-        lx += (Math.random() - 0.5) * (shSc[0] || 1);
-        ly += (Math.random() - 0.5) * (shSc[1] || 1);
+      } else if (stype === 10 || stype === 17) {
+        // Circle (10: 815 emitters!) / Donut (17): ring perimeter radial emission!
+        const ang = Math.random() * Math.PI * 2;
+        const r = stype === 17 ? rad * (0.72 + Math.random() * 0.28) : rad * (0.85 + Math.random() * 0.15);
+        lx += Math.cos(ang) * r * (shSc[0] || 1);
+        ly += Math.sin(ang) * r * (shSc[1] || 1);
+        dirX = Math.cos(ang);
+        dirY = Math.sin(ang);
+      } else if (stype === 2) {
+        // Hemisphere (115 emitters): forward/upper half-arc radial emission!
+        const ang = baseAng + (Math.random() - 0.5) * Math.PI;
+        const r = Math.sqrt(Math.random()) * rad;
+        lx += Math.cos(ang) * r * (shSc[0] || 1);
+        ly += Math.sin(ang) * r * (shSc[1] || 1);
+        dirX = Math.cos(ang);
+        dirY = Math.sin(ang);
+      } else if (stype === 5 || stype === 15 || stype === 6 || stype === 18) {
+        // Box / BoxShell / Mesh (177) / Rectangle (9)
+        const sxB = (shSc[0] || 1) * (stype === 6 ? Math.max(1, rad) : 1);
+        const syB = (shSc[1] || 1) * (stype === 6 ? Math.max(1, rad) : 1);
+        lx += (Math.random() - 0.5) * sxB;
+        ly += (Math.random() - 0.5) * syB;
         dirX = ea[0] + (Math.random() - 0.5) * 0.3;
         dirY = ea[1];
       } else if (stype === 4 || stype === 8) {
@@ -670,7 +745,7 @@ window.FF6VfxPlayer = (() => {
         : baseSzX;
 
       const isOrbitalTrail = stype === -1 && baseSzX < 0.1 && !!em.trail;
-      const spd = isOrbitalTrail ? 0 : randRange(em.speed[0], em.speed[1]);
+      const spd = isOrbitalTrail ? 0 : randRange(em.speed[0], em.speed[1]) * (em.spdMod != null ? em.spdMod : 1);
       const ev = em.vel || [0, 0, 0];
       const lvx = dirX * spd + ev[0];
       const lvy = dirY * spd + ev[1];
@@ -703,6 +778,10 @@ window.FF6VfxPlayer = (() => {
         force: em.force || null,
         trail: em.trail || null,
         trailPts: em.trail ? [] : null,
+        orb: em.orb || null,
+        radVel: em.radVel || 0,
+        invisible: !!em.invisible,
+        subs: em.subs || null,
         orbitRad: isOrbitalTrail ? Math.max(6, rad || 10) : 0,
         orbitAng: isOrbitalTrail ? (Math.random() * Math.PI * 2) : 0,
         seed: Math.random() * 62.8,
@@ -750,9 +829,9 @@ window.FF6VfxPlayer = (() => {
         const svx = lvx * msx, svy = lvy * msy;
         const wvx = svx * c - svy * s;
         const wvy = svx * s + svy * c;
-        const anc = st.liveAnchor || st.anchor;
-        p.x = anc.x + wx * VFX_SCALE;
-        p.y = anc.y - wy * VFX_SCALE;
+        const anc = overrideCanvasPos || st.liveAnchor || st.anchor;
+        p.x = overrideCanvasPos ? (anc.x + lx * VFX_SCALE * 0.35) : (anc.x + wx * VFX_SCALE);
+        p.y = overrideCanvasPos ? (anc.y - ly * VFX_SCALE * 0.35) : (anc.y - wy * VFX_SCALE);
         p.vx = wvx * VFX_SCALE;
         p.vy = -wvy * VFX_SCALE;
         p.w = baseSzX * msx * VFX_SCALE;
@@ -761,6 +840,9 @@ window.FF6VfxPlayer = (() => {
       }
 
       this.particles.push(p);
+      if (p.subs && !overrideCanvasPos) {
+        this._triggerSubEmitters(p, 0); // SubModule Birth (type=0)!
+      }
     }
 
     update(dt) {
@@ -803,6 +885,7 @@ window.FF6VfxPlayer = (() => {
         }
         const cur = evalNodeState(em, this.age - spDelay);
         st.curState = cur;
+        if (em.subOnly) continue; // Unity SubModule targets emit ONLY when triggered by parent particles!
 
         if (!cur.active) {
           st.wasActive = false;
@@ -854,11 +937,37 @@ window.FF6VfxPlayer = (() => {
         }
       }
 
-      // Advance particles (with v5 ForceModule, ClampVelocityModule drag, & TrailModule history!)
+      // v7: Advance Unity TrailRenderers (Weapon TrailSlashes, Strago Traveler, Silence!)
+      for (const tst of this.trailStates) {
+        const tr = tst.tr;
+        const spDelay = tr.spawnDelay || 0;
+        const maxLife = Math.max(0.08, tr.time || 0.15);
+        while (tst.pts.length && this.age - tst.pts[0][2] > maxLife) {
+          tst.pts.shift();
+        }
+        if (this.age < spDelay) continue;
+        const localAge = this.age - spDelay;
+        const animDur = (tr.anim && tr.anim.dur) || 0.35;
+        if (localAge <= animDur + 0.02) {
+          const cur = evalNodeState(tr, localAge);
+          if (cur.active) {
+            const px = tst.anchor.x + cur.x * VFX_SCALE;
+            const py = tst.anchor.y - cur.y * VFX_SCALE;
+            const last = tst.pts.length ? tst.pts[tst.pts.length - 1] : null;
+            if (!last || Math.hypot(px - last[0], py - last[1]) >= 0.6) {
+              tst.pts.push([px, py, this.age]);
+              if (tst.pts.length > 48) tst.pts.shift();
+            }
+          }
+        }
+      }
+
+      // Advance particles (with v5 Force/Clamp/Trail + v7 SubModule Death + VelocityModule Orbital/Radial!)
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.age += dt;
         if (p.age >= p.life) {
+          if (p.subs) this._triggerSubEmitters(p, 2); // SubModule Death (type=2)!
           this.particles.splice(i, 1);
           continue;
         }
@@ -882,6 +991,25 @@ window.FF6VfxPlayer = (() => {
           } else {
             p.lx += p.lvx * dt;
             p.ly += p.lvy * dt;
+            if (p.orb) {
+              // Unity VelocityModule Orbital Vortex (Cyclonic, Tornado, Aero, Holy, Summon swirls!)
+              const [ox, oy, oz] = p.orb;
+              const om = Math.abs(oz) >= 0.05 ? oz : (Math.abs(oy) >= 0.05 ? oy : ox);
+              const dAng = om * dt * 2.2;
+              const ca = Math.cos(dAng), sa = Math.sin(dAng);
+              const nx = p.lx * ca - p.ly * sa;
+              const ny = p.lx * sa + p.ly * ca;
+              p.lx = nx; p.ly = ny;
+            }
+            if (p.radVel) {
+              // Unity VelocityModule Radial implosion (<0) / shockwave expansion (>0)
+              const rr = Math.hypot(p.lx, p.ly);
+              if (rr > 0.2) {
+                const step = Math.max(-180, Math.min(180, p.radVel)) * 0.22 * dt;
+                p.lx += (p.lx / rr) * step;
+                p.ly += (p.ly / rr) * step;
+              }
+            }
           }
           if (p.trailPts && p.st) {
             const cur = p.st.curState;
@@ -908,6 +1036,29 @@ window.FF6VfxPlayer = (() => {
           }
           p.x += p.vx * dt;
           p.y += p.vy * dt;
+          if ((p.orb || p.radVel) && p.st) {
+            const anc = p.st.liveAnchor || p.st.anchor;
+            let dx = p.x - anc.x, dy = p.y - anc.y;
+            if (p.orb) {
+              const [ox, oy, oz] = p.orb;
+              const om = Math.abs(oz) >= 0.05 ? oz : (Math.abs(oy) >= 0.05 ? oy : ox);
+              const dAng = -om * dt * 2.2;
+              const ca = Math.cos(dAng), sa = Math.sin(dAng);
+              const nx = dx * ca - dy * sa;
+              const ny = dx * sa + dy * ca;
+              dx = nx; dy = ny;
+            }
+            if (p.radVel) {
+              const rr = Math.hypot(dx, dy);
+              if (rr > 0.5) {
+                const step = Math.max(-180, Math.min(180, p.radVel)) * 0.22 * VFX_SCALE * dt;
+                dx += (dx / rr) * step;
+                dy += (dy / rr) * step;
+              }
+            }
+            p.x = anc.x + dx;
+            p.y = anc.y + dy;
+          }
           if (p.trailPts) {
             p.trailPts.push([p.x, p.y, p.age]);
             if (p.trailPts.length > 14) p.trailPts.shift();
@@ -934,7 +1085,9 @@ window.FF6VfxPlayer = (() => {
         bgTint: null, bgRaster: null, bgOverrideTex: '',
         screenInvert: 0, screenWhite: 0,
         entityFlash: null, entityTint: null, entityCut: null,
+        entityDissolve: 0, entityShudder: null,
         casterMove: null, targetMove: null, targetFlipY: false,
+        partyMoves: null,
         casterAfterimage: null, casterMotion: '', casterFlipX: false,
         multiSprites: [], dice: [],
         activeLabels: [],
@@ -944,6 +1097,7 @@ window.FF6VfxPlayer = (() => {
       const t = this.age;
       const seenLbl = new Set();
       const addLbl = (l) => { if (!seenLbl.has(l)) { seenLbl.add(l); out.activeLabels.push(l); } };
+      const shakeStopped = recs.some((r) => r.type === 1 && t >= (r.delay || 0));
 
       const initCaster = this.casterAnchor || { x: 468, y: 150, w: 53, h: 53 };
       const primaryTarget = this.anchors && this.anchors.length ? this.anchors[0] : { x: 175, y: 168, w: 80, h: 80 };
@@ -1037,6 +1191,33 @@ window.FF6VfxPlayer = (() => {
           continue;
         }
 
+        // 4c) MoveCharaMulti (type=31) — Quetzalli / Palidor Sonic Dive launching ALL 4 Party Heroes (offUsePlayTime=1)!
+        if (r.type === 31 && r.multiMoves && r.multiMoves.length) {
+          if (t >= dly) {
+            const pm = [];
+            for (let mi = 0; mi < r.multiMoves.length; mi++) {
+              const mv = r.multiMoves[mi];
+              const mdly = dly + (mv.dly || 0);
+              const mact = Math.max(0.15, mv.actT || 0.56);
+              if (t >= mdly) {
+                const mu = Math.min(1, (t - mdly) / mact);
+                const ky = Math.max(0, Math.min(1.15, mv.cy ? sampleCurve(mv.cy, mu, mu) : mu));
+                const kx = Math.max(-1.5, Math.min(1.5, mv.cx ? sampleCurve(mv.cx, mu, mu) : mu));
+                const inj = mv.endInj || [0, 0];
+                const arc = t <= mdly + mact ? ky : Math.max(0, 1 - (t - (mdly + mact)) / 0.55);
+                pm[mi] = { dx: (inj[0] || 0) * kx * VFX_SCALE - arc * 24, dy: -arc * 140 };
+              } else {
+                pm[mi] = { dx: 0, dy: 0 };
+              }
+            }
+            if (pm.some((m) => Math.abs(m.dy) > 1)) {
+              out.partyMoves = pm;
+              addLbl('전원 동시 도약');
+            }
+          }
+          continue;
+        }
+
         // Remaining reactions are strictly time-windowed [dly, dly + play]
         const play = Math.max(0.05, rawPlay || r.actT || 0.6);
         if (t < dly || t > dly + play) continue;
@@ -1044,13 +1225,36 @@ window.FF6VfxPlayer = (() => {
         const fadeW = r.fade && r.fade.length ? Math.max(0, Math.min(1, sampleCurve(r.fade, u, 1.0))) : 1.0;
 
         if (r.type === 0) {
-          // CameraShake (shakerType 1..5: horizontal/vertical/earthquake tremor)
-          const sh = r.shaker || 1;
-          const amp = (sh >= 5 ? 7.5 : sh === 4 ? 5.5 : sh === 3 ? 4.2 : 3.0) * Math.max(0.25, fadeW);
-          const freq = sh >= 4 ? 42 : 34;
-          out.shakeX += Math.sin(t * freq + sh) * amp;
-          out.shakeY += Math.cos(t * (freq * 1.13) + sh * 2) * amp * (sh === 5 ? 1.1 : 0.75);
-          addLbl('카메라 진동');
+          // CameraShake (shakerType 1..5, cleanly suppressed if CameraShakeStop(1) has fired!)
+          if (!shakeStopped) {
+            const sh = r.shaker || 1;
+            const amp = (sh >= 5 ? 7.5 : sh === 4 ? 5.5 : sh === 3 ? 4.2 : 3.0) * Math.max(0.25, fadeW);
+            const freq = sh >= 4 ? 42 : 34;
+            out.shakeX += Math.sin(t * freq + sh) * amp;
+            out.shakeY += Math.cos(t * (freq * 1.13) + sh * 2) * amp * (sh === 5 ? 1.1 : 0.75);
+            addLbl('카메라 진동');
+          }
+        } else if (r.type === 14) {
+          // MovePosition (Kefka final boss shudder / local entity tremor!)
+          const sx = r.mx ? sampleCurve(r.mx, u, 0) : Math.sin(t * 62);
+          const sy = r.my ? sampleCurve(r.my, u, 0) : 0;
+          out.entityShudder = { dx: sx * 4.5 * fadeW, dy: -sy * 4.5 * fadeW };
+          addLbl('유닛 격렬 떨림');
+        } else if (r.type === 35) {
+          // MoveCharaV2Target (Zone Eater Inhale pulling target into caster mouth!)
+          const kx = r.cx ? sampleCurve(r.cx, u, u) : u;
+          const ky = r.cy ? sampleCurve(r.cy, u, u) : u;
+          const dst = applyPositionType(initCaster, r.endPosT || 11);
+          out.targetMove = {
+            dx: (dst.x - primaryTarget.x) * kx,
+            dy: (dst.y - primaryTarget.y) * ky,
+          };
+          addLbl('타겟 흡입 이동');
+        } else if (r.type === 36) {
+          // Dissolve (Kefka final boss 23s pixel-burn dissolve / Sketch!)
+          const alpha = r.dissAlpha ? sampleCurve(r.dissAlpha, u, 1 - u) : (1 - u);
+          out.entityDissolve = Math.max(out.entityDissolve, Math.max(0, Math.min(1, 1 - alpha)));
+          addLbl('소멸 디졸브');
         } else if (r.type === 2) {
           // DamageColor oscillating rapidly between DamageColor1 and DamageColor2
           const c1 = r.dmgC1 || [1, 0.7, 0.2, 1];
@@ -1161,7 +1365,8 @@ window.FF6VfxPlayer = (() => {
     }
 
     isDone() {
-      return this.age >= this.duration && this.particles.length === 0;
+      const hasTrailPts = this.trailStates && this.trailStates.some((t) => t.pts.length > 0);
+      return this.age >= this.duration && this.particles.length === 0 && !hasTrailPts;
     }
 
     _drawLayer(ctx, wantBack) {
@@ -1238,8 +1443,57 @@ window.FF6VfxPlayer = (() => {
       // 2. Render non-foreground SpriteRenderers before particles
       drawSprites(false);
 
+      // 2b. Render Unity TrailRenderers (Weapon TrailSlashes, Strago Traveler, Silence!)
+      for (const tst of this.trailStates) {
+        const tr = tst.tr;
+        const isBack = tr.camType === 3;
+        if (isBack !== wantBack) continue;
+        if (tst.pts.length < 2) continue;
+        const mat = tr.mat || {};
+        const maxLife = Math.max(0.08, tr.time || 0.15);
+        const baseW = Math.max(2, (tr.width || 8) * VFX_SCALE * 0.75);
+        const additive = mat.additive !== false;
+        // Resolve Square Enix 2-tone palette or gradient color
+        const gCol0 = sampleGradient(tr.grad, 0, [1, 1, 1, 1]);
+        const colB = mat.gradBlack || [gCol0[0], gCol0[1], gCol0[2]];
+        const colW = mat.gradWhite || colB;
+        const mCol = mat.color || [1, 1, 1, 1];
+        const rr = Math.min(255, Math.round(((colB[0] + colW[0]) * 0.5) * gCol0[0] * mCol[0] * 255));
+        const gg = Math.min(255, Math.round(((colB[1] + colW[1]) * 0.5) * gCol0[1] * mCol[1] * 255));
+        const bb = Math.min(255, Math.round(((colB[2] + colW[2]) * 0.5) * gCol0[2] * mCol[2] * 255));
+        ctx.save();
+        if (additive) ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const nPts = tst.pts.length;
+        for (let i = 1; i < nPts; i++) {
+          const p0 = tst.pts[i - 1], p1 = tst.pts[i];
+          const uTail = 1 - i / (nPts - 1); // 0 at head, 1 at tail
+          const ageFade = Math.max(0, 1 - (this.age - p1[2]) / maxLife);
+          const wMult = tr.wCurve ? sampleCurve(tr.wCurve, uTail, 1 - uTail * 0.6) : (1 - uTail * 0.6);
+          const lw = Math.max(1.2, baseW * wMult * ageFade);
+          const aOut = Math.max(0, Math.min(0.92, ageFade * (1 - uTail * 0.45) * gCol0[3]));
+          if (aOut <= 0.02) continue;
+          ctx.strokeStyle = `rgba(${rr},${gg},${bb},${aOut.toFixed(3)})`;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]);
+          ctx.lineTo(p1[0], p1[1]);
+          ctx.stroke();
+          // Crisp bright hot core on slash arc!
+          ctx.strokeStyle = `rgba(255,255,255,${(aOut * 0.55).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.8, lw * 0.34);
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]);
+          ctx.lineTo(p1[0], p1[1]);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       // 3. Render ParticleSystem particles belonging to this camera layer
       for (const p of this.particles) {
+        if (p.invisible) continue;
         const isBack = p.camType === 3;
         if (isBack !== wantBack) continue;
 
@@ -1364,14 +1618,30 @@ window.FF6VfxPlayer = (() => {
         const drawY = -curH * 0.5 - pvy * curH;
 
         if (p.uv && (p.uv[0] > 1 || p.uv[1] > 1)) {
-          const [tx, ty] = p.uv;
-          const total = tx * ty;
-          const fi = Math.min(total - 1, Math.floor(u * total));
-          const colIdx = fi % tx;
-          const rowIdx = Math.floor(fi / tx);
+          const tx = p.uv[0], ty = p.uv[1];
+          // Support both v6 6-tuple [tx, ty, cycles, startFrame, animType, rowIdx] and legacy [tx, ty, fps]
+          const isV6Uv = p.uv.length >= 6;
+          const cyc = isV6Uv ? Math.max(0.1, p.uv[2] || 1) : 1;
+          const sf = isV6Uv ? (p.uv[3] || 0) : 0;
+          const animType = isV6Uv ? (p.uv[4] || 0) : 0;
+          const rowIdx = isV6Uv ? (p.uv[5] || 0) : 0;
+          let colIdx = 0, rowCur = 0;
+          if (animType === 1) {
+            // SingleRow animationType: cycle across tx columns on locked rowIdx!
+            const phase = ((sf + u * cyc) % 1 + 1) % 1;
+            colIdx = Math.min(tx - 1, Math.floor(phase * tx));
+            rowCur = ((rowIdx % ty) + ty) % ty;
+          } else {
+            // WholeSheet animationType: multi-cycle flipbook across all tx * ty frames!
+            const total = tx * ty;
+            const phase = cyc > 1.001 ? (((sf + u * cyc) % 1 + 1) % 1) : Math.min(0.9999, sf + u * cyc);
+            const fi = Math.min(total - 1, Math.floor(phase * total));
+            colIdx = fi % tx;
+            rowCur = Math.floor(fi / tx);
+          }
           const cw = tc.width / tx;
           const ch = tc.height / ty;
-          ctx.drawImage(tc, colIdx * cw, rowIdx * ch, cw, ch, drawX, drawY, curW, curH);
+          ctx.drawImage(tc, colIdx * cw, rowCur * ch, cw, ch, drawX, drawY, curW, curH);
         } else if (Math.abs(p.scrollX) > 0.01 || Math.abs(p.scrollY) > 0.01 || p.tileX > 1.05 || p.tileY > 1.05) {
           // Real-time Unity Shader UV Tiling & Scrolling (_BaseScrollX/Y, _TileX/Y)!
           const tX = Math.max(1, Math.min(4, Math.round(p.tileX || 1)));
@@ -1742,7 +2012,9 @@ window.FF6VfxPlayer = (() => {
       bgTint: null, bgRaster: null, bgOverrideTex: '',
       screenInvert: 0, screenWhite: 0,
       entityFlash: null, entityTint: null, entityCut: null,
+      entityDissolve: 0, entityShudder: null,
       casterMove: null, targetMove: null, targetFlipY: false,
+      partyMoves: null,
       casterAfterimage: null, casterMotion: '', casterFlipX: false,
       multiSprites: [], dice: [],
       activeLabels: [],
@@ -1761,8 +2033,11 @@ window.FF6VfxPlayer = (() => {
       if (st.entityFlash) agg.entityFlash = st.entityFlash;
       if (st.entityTint) agg.entityTint = st.entityTint;
       if (st.entityCut) agg.entityCut = st.entityCut;
+      if (st.entityDissolve > agg.entityDissolve) agg.entityDissolve = st.entityDissolve;
+      if (st.entityShudder) agg.entityShudder = st.entityShudder;
       if (st.casterMove) agg.casterMove = st.casterMove;
       if (st.targetMove) agg.targetMove = st.targetMove;
+      if (st.partyMoves) agg.partyMoves = st.partyMoves;
       if (st.targetFlipY) agg.targetFlipY = true;
       if (st.casterAfterimage) agg.casterAfterimage = st.casterAfterimage;
       if (st.casterMotion) { agg.casterMotion = st.casterMotion; agg.casterFlipX = st.casterFlipX; }
