@@ -61,5 +61,6 @@
 | Phase 2 | `02_JOB_ABP_AND_ABILITY_SYSTEM.md` | 22개 직업 스탯·성장 곡선·장비 가능 그룹·ABP(`exp_table` type 101)·`learning.csv` 습득 트리·자유직/흉내쟁이 계승 규칙 | 완료 |
 | Phase 3 | `03_ATB_AND_BATTLE_MATH.md` | ATB 게이지/속도/웨이트/보스 배율, `ability.csv`·`command.csv`·`condition.csv` 구조, `*FF5` 데미지/명중/상태이상 공식 | 완료 |
 | Phase 4 | `04_MONSTER_AI_AND_ENCOUNTERS.md` | `monster.csv`(407종), `monster_ai_script.csv`, `monster_party`/`monster_set`, `encount_area` 그리드·스텝 카운터 | 완료 |
-| Phase 5 | `05_FIELD_MAP_AND_EVENT_SCRIPT.md` | `map.csv`(641맵), 맵 타일/오브젝트/이벤트 스크립트(`map_script_assets`), 월드맵/탈것(초코보·비공정·잠수정) 전환 구조 | 예정 |
-| Phase 6 | `06_GODOT_PORT_ARCHITECTURE.md` | PlayForge / Godot 4.7.2 기반 ATB·잡 시스템 RPG 템플릿 아키텍처(데이터 드리븐 CSV/JSON 로더, 전투 상태머신, UI/터치·키 입력 분리) 설계 | 예정 |
+| Phase 5 | `05_FIELD_MAP_AND_EVENT_SCRIPT.md` | `map.csv`(641맵), 맵 타일/오브젝트/이벤트 스크립트(`map_script_assets`), 월드맵/탈것(초코보·비공정·잠수정) 전환 구조 | 완료 |
+| Phase 6 | `06_GODOT_PORT_ARCHITECTURE.md` | PlayForge / Godot 4.7.2 기반 ATB·잡 시스템 RPG 템플릿 아키텍처(데이터 드리븐 CSV/JSON 로더, 전투 상태머신, UI/터치·키 입력 분리) 설계 | 완료 |
+| Phase 7 | `07_MASTER_DATA_AND_VM_CATALOG.md` | 92개 마스터 CSV 전수 카탈로그, 통합 스크립트 VM 242명령어(`common_master.json`), 378개 AI 통계·슈퍼보스 해부, SEAD(`sabf`/`mabf`) 실측 | 완료 |
