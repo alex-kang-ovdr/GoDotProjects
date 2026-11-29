@@ -1,13 +1,9 @@
 /* Pure WebGL2 glTF 2.0 Skinned Mesh + Skeletal Animation Viewer (Zero External Dependencies)
- * Supports: GLB v2, POSITION/NORMAL/TEXCOORD_0/JOINTS_0/WEIGHTS_0, RGBA32F GPU Bone Texture
- * (up to 1024 bones), PNG baseColor/emissive textures, multi-primitive materials, FK animation clips.
+ * v2: Deterministic GPU resource disposal (VAOs, VBOs, IBOs, Textures), AbortController
+ * cancellation + monotonic loadToken so rapid effect switching never leaks GPU memory or bleeds state.
  */
 (function (global) {
   'use strict';
-
-  function mat4Identity(out) {
-    out.fill(0); out[0] = 1; out[5] = 1; out[10] = 1; out[15] = 1; return out;
-  }
 
   function mat4Mul(out, a, b) {
     for (let c = 0; c < 4; c++) {
@@ -173,7 +169,6 @@ void main() {
   if (uHasEmisTex == 1) {
     lit += texture(uEmisTex, vUV).rgb * uEmissiveFactor * 1.15;
   }
-  // Filmic-ish tone mapping
   lit = lit / (lit + vec3(0.45)) * 1.38;
   fragColor = vec4(lit, 1.0);
 }`;
@@ -204,6 +199,8 @@ void main() { fragColor = uColor; }`;
     return prog;
   }
 
+  const IDENTITY_MAT = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+
   class GlbWebGL2Viewer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -233,7 +230,6 @@ void main() { fragColor = uColor; }`;
         color: gl.getUniformLocation(this.gridProg, 'uColor'),
       };
 
-      // Build reference floor grid
       const gVerts = [];
       for (let i = -6; i <= 6; i++) {
         gVerts.push(i * 0.5, 0, -3, i * 0.5, 0, 3);
@@ -249,13 +245,19 @@ void main() { fragColor = uColor; }`;
       gl.bindVertexArray(null);
       this.gridCount = gVerts.length / 3;
 
-      // 1x1 white fallback texture + bone matrix texture
       this.boneTex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, 1, 0, gl.RGBA, gl.FLOAT, IDENTITY_MAT);
+
+      // Tracked per-model GPU allocations for deterministic clean disposal
+      this._gpu = { vaos: [], buffers: [], textures: [] };
+      this._loadToken = 0;
+      this._abortCtrl = null;
+      this._disposedCount = 0;
 
       this.yaw = 0.55;
       this.pitch = 0.28;
@@ -309,6 +311,65 @@ void main() { fragColor = uColor; }`;
       }, { passive: false });
     }
 
+    /**
+     * Synchronously cancels any pending GLB fetch, releases all GPU VAOs/VBOs/IBOs/Textures,
+     * resets bone texture & WebGL pipeline flags, and clears the framebuffer cleanly.
+     */
+    disposeModel() {
+      this._loadToken++;
+      if (this._abortCtrl) {
+        try { this._abortCtrl.abort(); } catch (_) {}
+        this._abortCtrl = null;
+      }
+      const gl = this.gl;
+      const freed = this._gpu.vaos.length + this._gpu.buffers.length + this._gpu.textures.length;
+      for (const vao of this._gpu.vaos) gl.deleteVertexArray(vao);
+      for (const buf of this._gpu.buffers) gl.deleteBuffer(buf);
+      for (const tex of this._gpu.textures) gl.deleteTexture(tex);
+      this._gpu.vaos.length = 0;
+      this._gpu.buffers.length = 0;
+      this._gpu.textures.length = 0;
+      this._disposedCount += freed;
+
+      // Unbind texture units & reset bone texture to clean 1-bone identity
+      for (let unit = 0; unit < 3; unit++) {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, null);
+      }
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, 1, 0, gl.RGBA, gl.FLOAT, IDENTITY_MAT);
+      gl.bindVertexArray(null);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
+
+      // Reset WebGL state flags cleanly
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.colorMask(true, true, true, true);
+      gl.clearColor(0.04, 0.06, 0.11, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      this.model = null;
+      this.animIndex = 0;
+      this.animTime = 0;
+      if (this.onTimeUpdate) this.onTimeUpdate(0, 0);
+      return { freed, totalFreed: this._disposedCount, loadToken: this._loadToken };
+    }
+
+    getDiagnostics() {
+      return {
+        hasModel: Boolean(this.model),
+        loadToken: this._loadToken,
+        activeVaos: this._gpu.vaos.length,
+        activeBuffers: this._gpu.buffers.length,
+        activeTextures: this._gpu.textures.length,
+        totalFreed: this._disposedCount,
+        animTime: this.animTime,
+      };
+    }
+
     resetCamera() {
       this.yaw = this.defaultCam.yaw;
       this.pitch = this.defaultCam.pitch;
@@ -328,9 +389,18 @@ void main() { fragColor = uColor; }`;
     }
 
     async loadGlb(url) {
-      const resp = await fetch(url);
+      // 1. Clean-slate disposal BEFORE starting any network or GPU allocation
+      this.disposeModel();
+      const myToken = this._loadToken;
+      const ctrl = new AbortController();
+      this._abortCtrl = ctrl;
+
+      const resp = await fetch(url, { signal: ctrl.signal });
+      if (myToken !== this._loadToken) return null;
       if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${url}`);
       const buf = await resp.arrayBuffer();
+      if (myToken !== this._loadToken) return null;
+
       const dv = new DataView(buf);
       if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('Invalid GLB magic');
       const jsonLen = dv.getUint32(12, true);
@@ -351,12 +421,16 @@ void main() { fragColor = uColor; }`;
       };
 
       const gl = this.gl;
-      // Decode embedded PNG textures
-      const glTextures = [];
+      const localTextures = [];
       for (const img of (gltf.images || [])) {
         const bv = gltf.bufferViews[img.bufferView];
         const blob = new Blob([new Uint8Array(buf, binStart + (bv.byteOffset || 0), bv.byteLength)], { type: img.mimeType || 'image/png' });
         const bmp = await createImageBitmap(blob);
+        if (myToken !== this._loadToken) {
+          bmp.close();
+          for (const t of localTextures) gl.deleteTexture(t);
+          return null;
+        }
         const tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
@@ -366,8 +440,14 @@ void main() { fragColor = uColor; }`;
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
         bmp.close();
-        glTextures.push(tex);
+        localTextures.push(tex);
       }
+
+      if (myToken !== this._loadToken) {
+        for (const t of localTextures) gl.deleteTexture(t);
+        return null;
+      }
+      this._gpu.textures.push(...localTextures);
 
       const materials = (gltf.materials || []).map(m => {
         const pbr = m.pbrMetallicRoughness || {};
@@ -376,12 +456,11 @@ void main() { fragColor = uColor; }`;
         return {
           baseColor: pbr.baseColorFactor || [0.85, 0.85, 0.9, 1],
           emisFactor: m.emissiveFactor || [0, 0, 0],
-          baseTex: btIdx >= 0 ? glTextures[btIdx] : null,
-          emisTex: etIdx >= 0 ? glTextures[etIdx] : null,
+          baseTex: btIdx >= 0 ? localTextures[btIdx] : null,
+          emisTex: etIdx >= 0 ? localTextures[etIdx] : null,
         };
       });
 
-      // Build mesh primitive VAOs
       const mesh = gltf.meshes[0];
       const prims = [];
       let minP = [1e9, 1e9, 1e9], maxP = [-1e9, -1e9, -1e9];
@@ -394,11 +473,13 @@ void main() { fragColor = uColor; }`;
           }
         }
         const vao = gl.createVertexArray();
+        this._gpu.vaos.push(vao);
         gl.bindVertexArray(vao);
 
         const uploadF32 = (attrIdx, loc, size) => {
           const data = getAccView(attrIdx);
           const bo = gl.createBuffer();
+          this._gpu.buffers.push(bo);
           gl.bindBuffer(gl.ARRAY_BUFFER, bo);
           gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
           gl.enableVertexAttribArray(loc);
@@ -412,15 +493,18 @@ void main() { fragColor = uColor; }`;
         if (hasSkinAttr) {
           const jData = getAccView(p.attributes.JOINTS_0);
           const jb = gl.createBuffer();
+          this._gpu.buffers.push(jb);
           gl.bindBuffer(gl.ARRAY_BUFFER, jb);
           gl.bufferData(gl.ARRAY_BUFFER, jData, gl.STATIC_DRAW);
           gl.enableVertexAttribArray(3);
-          gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_SHORT, 0, 0);
+          const jType = jData instanceof Uint8Array ? gl.UNSIGNED_BYTE : gl.UNSIGNED_SHORT;
+          gl.vertexAttribIPointer(3, 4, jType, 0, 0);
           uploadF32(p.attributes.WEIGHTS_0, 4, 4);
         }
 
         const idxData = getAccView(p.indices);
         const ib = gl.createBuffer();
+        this._gpu.buffers.push(ib);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxData, gl.STATIC_DRAW);
         gl.bindVertexArray(null);
@@ -434,7 +518,6 @@ void main() { fragColor = uColor; }`;
         });
       }
 
-      // Build node hierarchy & skin
       const nodes = (gltf.nodes || []).map((n, i) => ({
         idx: i,
         parent: -1,
@@ -449,7 +532,6 @@ void main() { fragColor = uColor; }`;
       for (const n of nodes) {
         for (const ch of n.children) if (nodes[ch]) nodes[ch].parent = n.idx;
       }
-      // Topological order for fast FK traversal
       const topo = [];
       const visit = (idx) => {
         topo.push(idx);
@@ -468,7 +550,6 @@ void main() { fragColor = uColor; }`;
         };
       }
 
-      // Parse animations
       const animations = (gltf.animations || []).map(a => {
         let duration = 0;
         const channels = a.channels.map(ch => {
@@ -483,12 +564,10 @@ void main() { fragColor = uColor; }`;
 
       this.model = { prims, nodes, topo, skin, animations };
       this.animIndex = 0;
-      // Prefer Stand or GLstand or first animation
-      const pref = animations.findIndex(a => a.name === 'Stand' || a.name === 'GLstand' || a.name === 'Attack');
+      const pref = animations.findIndex(a => a.name === 'Stand' || a.name === 'GLstand' || a.name === 'Attack' || a.name === 'Birth');
       if (pref >= 0) this.animIndex = pref;
       this.animTime = 0;
 
-      // Auto-frame camera from bounding box
       const cx = (minP[0] + maxP[0]) * 0.5;
       const cy = (minP[1] + maxP[1]) * 0.5;
       const cz = (minP[2] + maxP[2]) * 0.5;
@@ -594,7 +673,6 @@ void main() { fragColor = uColor; }`;
       const proj = mat4Perspective(new Float32Array(16), 42 * Math.PI / 180, w / h, 0.05, 200);
       const view = mat4LookAt(new Float32Array(16), eye, this.target, [0, 1, 0]);
 
-      // Draw ground grid
       gl.useProgram(this.gridProg);
       gl.uniformMatrix4fv(this.gu.proj, false, proj);
       gl.uniformMatrix4fv(this.gu.view, false, view);

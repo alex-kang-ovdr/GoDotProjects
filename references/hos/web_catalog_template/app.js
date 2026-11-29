@@ -1,4 +1,4 @@
-/* HoS 2.57.1.98785 Restored Web Catalog Controller (Zero External Dependencies) */
+/* HoS 2.57.1.98785 Restored Web Catalog Controller (v2: Isolated Effect Preview Sandbox) */
 (function () {
   'use strict';
 
@@ -8,17 +8,26 @@
 
   let DATA = null;
   let glbViewer = null;
+  let choreo3dViewer = null;
+  let effectSandbox = null;
   let shaderLab = null;
   let currentModel = null;
   let currentChoreo = null;
+  let activeChoreoHero = 'ALL';
   let audioCtx = null;
   let analyser = null;
-  let stageAnim = null;
 
   // ---------------------------------------------------------------------------
-  // Tab Navigation
+  // Tab Navigation (Cleanly resets active preview/audio on tab leave)
   // ---------------------------------------------------------------------------
   function switchTab(tabId) {
+    if (tabId !== 'choreography' && effectSandbox) {
+      effectSandbox.reset('tab-leave:' + tabId);
+    }
+    if (tabId !== 'sounds') {
+      const ma = $('main-audio');
+      if (ma && !ma.paused) { ma.pause(); ma.currentTime = 0; }
+    }
     document.querySelectorAll('#main-tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
     if (tabId === 'models' && !glbViewer) {
@@ -35,14 +44,14 @@
   });
 
   // ---------------------------------------------------------------------------
-  // TAB 1: Overview Dashboard
+  // TAB: Overview Dashboard
   // ---------------------------------------------------------------------------
   function renderOverview() {
     const s = DATA.meta.summary;
-    $('build-meta').textContent = `Build ${DATA.meta.sourceBuild} · 100% Offline WebGL2 & WebAudio Preview`;
+    $('build-meta').textContent = `Build ${DATA.meta.sourceBuild} · 100% Offline WebGL2 & Isolated Effect Sandbox`;
     const kpis = [
       { lbl: '복원 영웅 (koKR)', val: s.heroes, sub: '582 스킬 · 1,941 특성' },
-      { lbl: '이펙트 정의 (CEffect*)', val: s.effects.toLocaleString(), sub: 'DAG 실행 그래프' },
+      { lbl: '이펙트 정의 (CEffect*)', val: s.effects.toLocaleString(), sub: `연출 블루프린트 ${DATA.choreographies.length}종` },
       { lbl: '비주얼 연출 (CActor*)', val: s.actors.toLocaleString(), sub: 'On Terms -> Send 트리거' },
       { lbl: '원본 셰이더 (.fx)', val: s.shaders_fx, sub: `+ Godot .gdshader ${s.shaders_godot}종` },
       { lbl: '3D · VFX 모델 (.glb)', val: s.models_glb, sub: `스켈레탈 애니메이션 ${s.animations_glb}종` },
@@ -73,12 +82,12 @@
     renderBars($('chart-actors'), DATA.actor_type_counts);
 
     const quicks = [
-      { tab: 'models', action: () => loadModelById('storm_hero_guldan_base'), title: '🧊 굴단 3D 모델 (52종 애니메이션)', desc: '116본 리깅 · 1024² PBR 텍스처 · Stand/Walk/Attack/Spell 실시간 재생' },
-      { tab: 'models', action: () => loadModelById('storm_fx_guldan_base_drainlife_beam'), title: '✨ 굴단 생명력 흡수 VFX (.m3)', desc: '32본 · 6 리본 · 2 파티클 · DIS_ 굴절 · CMP_ 복합 · 동적 라이트' },
-      { tab: 'choreography', action: () => selectChoreography('GuldanFelFlame'), title: '⚡ 굴단 Q 지옥 불길 연출 그래프', desc: 'Effect DAG + Actor 트리거 + 실제 복원 WAV 사운드 동시 재생' },
-      { tab: 'choreography', action: () => selectChoreography('ArthasHowlingBlast'), title: '❄️ 아서스 W 울부짖는 한파 연출', desc: '바닥 Splat 프로젝터(PROJ) + 4파티클 + 빙결 SFX 싱크' },
+      { tab: 'choreography', action: () => selectChoreography('GuldanFelFlame', true), title: '⚡ 굴단 Q 지옥 불길 연출 (PAR_×3)', desc: '선택 즉시 이전 연출 완전 초기화 · Effect DAG + 3D VFX + WAV 싱크' },
+      { tab: 'choreography', action: () => selectChoreography('DiabloApocalypse', true), title: '🔥 디아블로 R1 종말 연출 (PAR_×6)', desc: '전장 다중 룬 텔레그래프 -> 화염 기둥 동시 폭발 + 3D VFX' },
+      { tab: 'choreography', action: () => selectChoreography('NovaPrecisionStrike', true), title: '🎯 노바 R2 정밀 타격 (43본 3D VFX)', desc: '궤도 레이저 조준 스플랫 -> 수직 빔 폭발 + 3D 애니메이션' },
+      { tab: 'choreography', action: () => selectChoreography('JainaBlizzard', true), title: '❄️ 제이나 W 눈보라 (PAR_×5)', desc: '3연속 빙결 파동 낙하 + 실제 추출 BGRA 파티클 이미터' },
+      { tab: 'models', action: () => loadModelById('storm_hero_guldan_base'), title: '🧊 굴단 3D 모델 (52종 애니메이션)', desc: '116본 리깅 · 1024² PBR 텍스처 · Stand/Walk/Attack/Spell' },
       { tab: 'shaders', action: () => { switchTab('shaders'); selectGodotShader('hos_cloaking_stealth'); }, title: '🎨 은신(Cloak) · 충격파 셰이더 랩', desc: '원본 84종 Blizzard .fx + 실시간 WebGL2 & Godot 4.7 .gdshader' },
-      { tab: 'sounds', action: () => { switchTab('sounds'); if (DATA.audio_bank[0]) playAudio(DATA.audio_bank[0]); }, title: '🔊 IMA-ADPCM 복원 사운드 뱅크', desc: '29곡 영웅 스킬·UI·전장 오디오 + Web Audio FFT 스펙트럼' },
     ];
     $('quick-grid').innerHTML = quicks.map((q, i) => `
       <button class="quick-card" data-qi="${i}">
@@ -95,7 +104,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 2: 3D / VFX / Animations Viewer
+  // TAB: 3D / VFX / Animations Viewer (Full GPU Disposal on Switch)
   // ---------------------------------------------------------------------------
   let activeModelFilter = 'ALL';
 
@@ -176,11 +185,12 @@
 
     $('viewer-title').textContent = m.label;
     $('viewer-sub').textContent = `${m.src}${m.m3a.length ? ' + ' + m.m3a.join(', ') : ''} (${fmtBytes(m.glb_bytes)})`;
-    $('viewer-overlay').textContent = `로딩 중... (${fmtBytes(m.glb_bytes)})`;
+    $('viewer-overlay').textContent = `이전 GPU 버퍼 초기화 및 로딩 중... (${fmtBytes(m.glb_bytes)})`;
     $('viewer-overlay').classList.remove('hidden');
 
     try {
       const anims = await glbViewer.loadGlb(m.glb_url);
+      if (anims === null) return; // Superseded cleanly by newer selection
       $('viewer-overlay').classList.add('hidden');
       const sel = $('anim-select');
       if (anims.length) {
@@ -201,29 +211,142 @@
         <span class="pill">Anims: ${m.animations}</span>
         ${chunksHtml}${matHtml}${texHtml}`;
     } catch (e) {
+      if (e.name === 'AbortError') return;
       $('viewer-overlay').textContent = 'GLB 로드 오류: ' + e.message;
     }
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 3: Effects & Visual Choreography
+  // TAB: Isolated Effect & Visual Choreography Studio
   // ---------------------------------------------------------------------------
-  function renderChoreoList() {
-    $('choreo-list').innerHTML = DATA.choreographies.map(c => `
-      <button class="list-item ${currentChoreo && currentChoreo.id === c.id ? 'active' : ''}" data-id="${esc(c.id)}">
-        <div class="t"><span>${esc(c.hero_ko)} · ${esc(c.name_ko)}</span><span class="pill fel">${esc(c.slot)}</span></div>
-        <div class="s">DAG ${c.effect_dag.nodes.length}노드 · 연출 액터 ${c.actors.length}개</div>
-      </button>`).join('');
-    $('choreo-list').querySelectorAll('.list-item').forEach(b => {
-      b.addEventListener('click', () => selectChoreography(b.dataset.id));
+  function initChoreographySandbox() {
+    try {
+      choreo3dViewer = new window.GlbWebGL2Viewer($('choreo-3d-canvas'));
+      choreo3dViewer.autoSpin = true;
+    } catch (_) {
+      choreo3dViewer = null;
+    }
+
+    effectSandbox = new window.EffectPreviewSandbox($('staging-canvas'), {
+      vfx3dViewer: choreo3dViewer,
+      onPhase: (txt) => { $('stage-phase').textContent = txt; },
+      onReset: (rep) => {
+        const cl = rep.cleared;
+        const ps = rep.postState;
+        $('isolation-text').textContent =
+          `Session #${rep.sessionId} (${rep.reason}) · 이전 정리: P=${cl.particles}, Audio=${cl.audios}, Timer=${cl.timers}, GPU=${cl.gpuFreed} -> 초기화 후 잔여: P=${ps.particles} | Audio=${ps.activeAudios} | Timer=${ps.activeTimers} | RAF=${ps.rafActive ? 'ON' : 'OFF'}`;
+      },
+    });
+
+    $('btn-play-staging').addEventListener('click', () => {
+      if (currentChoreo) previewChoreographySpec(currentChoreo, true);
+    });
+    $('btn-reset-staging').addEventListener('click', () => {
+      effectSandbox.reset('manual-stop');
+      $('choreo-3d-overlay').textContent = '완전 초기화됨 (GPU 리소스 해제)';
+      $('choreo-3d-overlay').classList.remove('hidden');
+      $('stage-3d-badge').textContent = 'DISPOSED';
+    });
+    $('btn-toggle-sfx').addEventListener('click', () => {
+      effectSandbox.soundEnabled = !effectSandbox.soundEnabled;
+      $('btn-toggle-sfx').classList.toggle('active', effectSandbox.soundEnabled);
+      $('btn-toggle-sfx').textContent = effectSandbox.soundEnabled ? '🔊 사운드 ON' : '🔇 사운드 OFF';
+      if (!effectSandbox.soundEnabled) {
+        effectSandbox.stopAllAudio();
+      }
+    });
+    $('btn-selftest-isolation').addEventListener('click', async () => {
+      const btn = $('btn-selftest-isolation');
+      btn.disabled = true;
+      btn.textContent = '🧪 검증 실행 중...';
+      const res = await effectSandbox.runIsolationSelfTest(DATA.choreographies);
+      btn.disabled = false;
+      btn.textContent = res.allPassed ? `✅ 무간섭 통과 (${res.passed}/${res.total})` : `❌ 실패 (${res.passed}/${res.total})`;
+      $('choreo-3d-overlay').textContent = res.allPassed ? '격리 검증 완료 (GPU 버퍼 0 · 완전 초기화)' : '격리 검증 실패';
+      $('choreo-3d-overlay').classList.remove('hidden');
+      $('stage-3d-badge').textContent = res.allPassed ? 'VERIFIED 0' : 'FAIL';
+      $('isolation-text').textContent =
+        `자동 격리 검증 ${res.allPassed ? 'PASS' : 'FAIL'} (${res.passed}/${res.total} 연속 전환 · 모든 reset 경계에서 파티클 0 / 오디오 0 / 타이머 0 / RAF OFF / Canvas2D 항등 / GPU 버퍼 0 확인)`;
     });
   }
 
-  function selectChoreography(id) {
+  function renderChoreoList() {
+    $('choreo-count').textContent = DATA.choreographies.length;
+    const heroes = ['ALL', ...new Set(DATA.choreographies.map(c => c.hero_ko))];
+    $('choreo-hero-chips').innerHTML = heroes.map(h => `<button class="chip ${h === activeChoreoHero ? 'active' : ''}" data-h="${esc(h)}">${h === 'ALL' ? '전체' : esc(h)}</button>`).join('');
+    $('choreo-hero-chips').querySelectorAll('.chip').forEach(b => {
+      b.addEventListener('click', () => { activeChoreoHero = b.dataset.h; renderChoreoList(); });
+    });
+
+    const filtered = activeChoreoHero === 'ALL'
+      ? DATA.choreographies
+      : DATA.choreographies.filter(c => c.hero_ko === activeChoreoHero);
+
+    $('choreo-list').innerHTML = filtered.map(c => `
+      <button class="list-item ${currentChoreo && currentChoreo.id === c.id ? 'active' : ''}" data-id="${esc(c.id)}">
+        <div class="t"><span>${esc(c.hero_ko)} · ${esc(c.name_ko)}</span><span class="pill fel">${esc(c.slot)}</span></div>
+        <div class="s">DAG ${c.effect_dag.nodes.length} · 액터 ${c.actors.length} · PAR_ ${(c.par_emitters || []).length}${c.vfx_glb ? ' · 3D' : ''}</div>
+      </button>`).join('');
+    $('choreo-list').querySelectorAll('.list-item').forEach(b => {
+      b.addEventListener('click', () => selectChoreography(b.dataset.id, true));
+    });
+  }
+
+  async function previewChoreographySpec(c, withSound) {
+    currentChoreo = c;
+    // 1. Synchronous clean reset + immediate 2D PAR_ v24 visual + audio playback
+    const sess = effectSandbox.play(c, { withSound });
+
+    // 2. Paired isolated 3D VFX (.glb) viewport
+    if (choreo3dViewer) {
+      if (c.vfx_glb) {
+        $('stage-3d-badge').textContent = c.vfx_glb.split('/').pop();
+        $('choreo-3d-overlay').textContent = '3D VFX 로딩 중...';
+        $('choreo-3d-overlay').classList.remove('hidden');
+        try {
+          const anims = await choreo3dViewer.loadGlb(c.vfx_glb);
+          if (anims === null || sess !== effectSandbox.sessionId) return;
+          $('choreo-3d-overlay').classList.add('hidden');
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+          $('choreo-3d-overlay').textContent = '3D 로드 실패: ' + e.message;
+        }
+      } else {
+        choreo3dViewer.disposeModel();
+        $('stage-3d-badge').textContent = 'PAR_ ONLY';
+        $('choreo-3d-overlay').textContent = '순수 파티클/2D 연출 (이전 3D 메시 초기화 완료)';
+        $('choreo-3d-overlay').classList.remove('hidden');
+      }
+    }
+  }
+
+  function renderParEmitters(c) {
+    const list = c.par_emitters || [];
+    const chunks = Object.entries(c.vfx_chunks || {}).map(([k, v]) => `<span class="pill purple">${esc(k)}: ${v}</span>`).join('');
+    if (!list.length) {
+      $('par-emitter-strip').innerHTML = `<div class="muted">합성/스크립트 연출 (${chunks || 'XML CEffect/CActor 기반'})</div>`;
+      return;
+    }
+    $('par-emitter-strip').innerHTML = chunks + list.map(em => `
+      <div class="par-card mono">
+        <div><strong>PAR_[${em.index}]</strong> bone=${em.bone} · mat=${em.matm}
+          <span class="swatch-row">
+            <span class="swatch" style="background:${esc(em.color_start)}" title="Start ${esc(em.color_start)}"></span>→
+            <span class="swatch" style="background:${esc(em.color_mid)}" title="Mid ${esc(em.color_mid)}"></span>→
+            <span class="swatch" style="background:${esc(em.color_end)}" title="End ${esc(em.color_end)}"></span>
+          </span>
+        </div>
+        <div class="muted">rate=${em.rate}/s · life=${em.lifespan[0]}~${em.lifespan[1]}s · spd=${em.speed[0]}~${em.speed[1]} · sz=${em.size[0]}</div>
+      </div>`).join('');
+  }
+
+  function selectChoreography(id, withSound = true) {
     const c = DATA.choreographies.find(x => x.id === id) || DATA.choreographies[0];
     if (!c) return;
     currentChoreo = c;
     renderChoreoList();
+    document.querySelectorAll('.data-table tbody tr.selected-row').forEach(r => r.classList.remove('selected-row'));
+
     $('choreo-title').textContent = `${c.hero_ko} — ${c.name_ko} (${c.id})`;
     $('choreo-summary').textContent = c.summary_ko;
     const iconEl = $('choreo-icon');
@@ -241,6 +364,7 @@
       vfxBtn.style.display = 'none';
     }
 
+    renderParEmitters(c);
     renderEffectDagSvg(c.effect_dag);
     $('dag-stats').textContent = `노드 ${c.effect_dag.nodes.length}개 · 연결 ${c.effect_dag.edges.length}개`;
     $('actor-count-pill').textContent = `연결 액터 ${c.actors.length}개`;
@@ -256,7 +380,80 @@
         </td>
       </tr>`).join('') || '<tr><td colspan="4" class="muted">매칭된 액터 없음</td></tr>';
 
-    playStagingChoreography(c, false);
+    // Immediately clean-reset previous effect and preview the selected one!
+    previewChoreographySpec(c, withSound);
+  }
+
+  // Synthesize instant clean preview when clicking ANY row in CEffect* or CActor* table
+  function previewDynamicXmlRow(kind, row) {
+    const idLow = row.id.toLowerCase();
+    const typeLow = (row.type || '').toLowerCase();
+    let arch = 'aoe_fear_ring';
+    let palette = ['#38bdf8', '#a5f3fc', '#0c253a'];
+    if (typeLow.includes('missile') || idLow.includes('missile') || idLow.includes('bolt') || idLow.includes('arrow')) {
+      arch = 'homing_missile'; palette = ['#fbbf24', '#fef08a', '#2c1e08'];
+    } else if (typeLow.includes('beam') || idLow.includes('beam') || idLow.includes('drain')) {
+      arch = 'channel_beam'; palette = ['#34d399', '#a7f3d0', '#0a2b1d'];
+    } else if (typeLow.includes('healer') || idLow.includes('heal') || idLow.includes('regen')) {
+      arch = 'expanding_roots'; palette = ['#4ade80', '#bbf7d0', '#0e2b18'];
+    } else if (typeLow.includes('enumarea') || idLow.includes('cone') || idLow.includes('flame')) {
+      arch = 'cone_wave'; palette = ['#f97316', '#fde047', '#351405'];
+    } else if (typeLow.includes('persistent') || idLow.includes('corruption')) {
+      arch = 'triple_blast'; palette = ['#a855f7', '#e9d5ff', '#240f3b'];
+    } else if (typeLow.includes('splat') || idLow.includes('apoc') || idLow.includes('orbital')) {
+      arch = 'orbital_strike'; palette = ['#f43f5e', '#fecdd3', '#350a14'];
+    }
+
+    const nodes = [{ id: row.id, type: row.type, depth: 0, params: row.params || {} }];
+    const edges = [];
+    for (const lnk of (row.links || []).slice(0, 6)) {
+      nodes.push({ id: lnk, type: 'CEffectLink', depth: 1, params: {} });
+      edges.push({ from: row.id, to: lnk });
+    }
+
+    const spec = {
+      id: row.id,
+      hero_ko: kind === 'effect' ? 'CEffect' : 'CActor',
+      name_ko: `${row.type} · ${row.id}`,
+      slot: kind === 'effect' ? 'EFF' : 'ACT',
+      visual_archetype: arch,
+      palette,
+      vfx_glb: '',
+      sfx_launch: '',
+      sfx_impact: '',
+      icon_png: '',
+      summary_ko: kind === 'effect'
+        ? `[XML 즉시 미리보기] ${row.type} (${row.mod}) · 파라미터: ${JSON.stringify(row.params || {})}`
+        : `[XML 즉시 미리보기] ${row.type} (${row.mod}) · 모델: ${row.model || '-'} · 사운드: ${row.sound || '-'}`,
+      effect_dag: { nodes, edges },
+      actors: kind === 'actor' ? [row] : [],
+      par_emitters: [],
+      vfx_chunks: {},
+    };
+
+    document.querySelectorAll('#choreo-list .list-item.active').forEach(el => el.classList.remove('active'));
+    $('choreo-title').textContent = `${spec.name_ko}`;
+    $('choreo-summary').textContent = spec.summary_ko;
+    $('choreo-icon').style.display = 'none';
+    $('btn-open-vfx-3d').style.display = 'none';
+    renderParEmitters(spec);
+    renderEffectDagSvg(spec.effect_dag);
+    $('dag-stats').textContent = `노드 ${nodes.length}개 · 연결 ${edges.length}개`;
+    $('actor-count-pill').textContent = kind === 'actor' ? '선택 액터 1개' : '선택 CEffect 단독 미리보기';
+    $('choreo-actors-body').innerHTML = kind === 'actor'
+      ? `<tr>
+          <td class="mono"><strong>${esc(row.id)}</strong></td>
+          <td><span class="pill purple">${esc(row.type)}</span></td>
+          <td class="mono">${(row.events || []).map(e => `<div><span style="color:#38bdf8">${esc(e.terms)}</span> → <span style="color:#34d399">${esc(e.send)}</span></div>`).join('') || '<span class="muted">(부모 상속)</span>'}</td>
+          <td class="mono">
+            ${row.model ? `<div>🧊 ${esc(row.model)}</div>` : ''}
+            ${row.site_ops ? `<div class="muted">SOp: ${esc(row.site_ops)}</div>` : ''}
+            ${row.sound ? `<div>🔊 ${esc(row.sound)}</div>` : ''}
+          </td>
+        </tr>`
+      : '<tr><td colspan="4" class="muted">선택한 CEffect XML 노드의 합성 미리보기입니다 (이전 연출의 액터 테이블 초기화 완료).</td></tr>';
+    $('staging-canvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    previewChoreographySpec(spec, false);
   }
 
   function renderEffectDagSvg(dag) {
@@ -314,209 +511,48 @@
     $('dag-svg-wrap').innerHTML = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">${edgeSvg}${nodeSvg}</svg>`;
   }
 
-  // Interactive 2D Visual Staging Canvas + Synchronized Real HoS SFX
-  function playStagingChoreography(c, withSound) {
-    if (stageAnim) cancelAnimationFrame(stageAnim);
-    const canvas = $('staging-canvas');
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    const [c1, c2, cBg] = c.palette;
-    const startTs = performance.now();
-    const dur = 2.6;
-    let impactSoundPlayed = false;
-
-    if (withSound && c.sfx_launch) {
-      const a1 = new Audio(c.sfx_launch);
-      a1.volume = 0.75;
-      a1.play().catch(() => {});
-    }
-
-    const particles = [];
-    const spawnBurst = (x, y, count, speed, col) => {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = (0.3 + Math.random() * 0.9) * speed;
-        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1.0, r: 2 + Math.random() * 5, col });
-      }
-    };
-
-    const caster = { x: 170, y: H * 0.56 };
-    const target = { x: W - 190, y: H * 0.56 };
-    let lastT = 0;
-    let burstDone = [false, false, false];
-
-    const step = (now) => {
-      const t = (now - startTs) / 1000;
-      const dt = Math.min(0.05, t - lastT);
-      lastT = t;
-
-      // Background Nexus arena strip
-      ctx.fillStyle = '#070b14';
-      ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(56,189,248,0.12)';
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx < W; gx += 45) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (let gy = 0; gy < H; gy += 45) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
-
-      // Screen shake on impact
-      let shakeX = 0, shakeY = 0;
-      if (t > 0.72 && t < 1.05) {
-        const m = (1.05 - t) * 14;
-        shakeX = (Math.random() - 0.5) * m; shakeY = (Math.random() - 0.5) * m;
-      }
-      ctx.save();
-      ctx.translate(shakeX, shakeY);
-
-      // Phase label
-      let phaseText = '';
-      if (t < 0.35) phaseText = '[Phase 1: CastStart / Telegraph Splat] Abil.SourceCastStart -> CActorSplat + CastFX';
-      else if (t < 0.85) phaseText = '[Phase 2: Launch / Active VFX] CEffectCreatePersistent / LaunchMissile -> Particle & Ribbon';
-      else if (t < 1.7) phaseText = '[Phase 3: Impact Burst + CC/SFX] CEffectDamage -> ImpactFX + CameraShake + CSound';
-      else phaseText = '[Phase 4: Aftermath / Decay] Behavior Buff/DoT Fade -> Actor Destroy';
-      $('stage-phase').textContent = `${phaseText}  (t=${Math.min(t, dur).toFixed(2)}s)`;
-
-      // Play impact SFX at impact beat
-      if (withSound && !impactSoundPlayed && t >= 0.75 && c.sfx_impact) {
-        impactSoundPlayed = true;
-        const a2 = new Audio(c.sfx_impact);
-        a2.volume = 0.8;
-        a2.play().catch(() => {});
-      }
-
-      // Draw Caster & Target units
-      const drawUnit = (u, color, lbl) => {
-        ctx.beginPath(); ctx.arc(u.x, u.y, 26, 0, Math.PI * 2);
-        ctx.fillStyle = color; ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = '#e2e8f0'; ctx.stroke();
-        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(lbl, u.x, u.y + 44);
-      };
-      drawUnit(caster, '#1d4ed8', c.hero_ko + ' (시전자)');
-      drawUnit(target, '#991b1b', '적 영웅 (대상)');
-
-      // Archetype-specific visual choreography
-      ctx.globalCompositeOperation = 'lighter';
-      if (c.visual_archetype === 'cone_wave') {
-        const prog = Math.min(1, Math.max(0, (t - 0.15) / 0.75));
-        const r = 35 + prog * 490;
-        ctx.beginPath(); ctx.moveTo(caster.x, caster.y);
-        ctx.arc(caster.x, caster.y, r, -0.34, 0.34); ctx.closePath();
-        const grad = ctx.createRadialGradient(caster.x, caster.y, 20, caster.x, caster.y, r);
-        grad.addColorStop(0, cBg); grad.addColorStop(0.65, c1 + '99'); grad.addColorStop(1, c2 + 'dd');
-        ctx.fillStyle = grad;
-        if (t < 1.35) ctx.fill();
-        if (prog > 0.75 && !burstDone[0]) { burstDone[0] = true; spawnBurst(target.x, target.y, 40, 170, c1); }
-      } else if (c.visual_archetype === 'channel_beam') {
-        if (t > 0.18 && t < 2.15) {
-          for (let k = 0; k < 4; k++) {
-            ctx.beginPath(); ctx.moveTo(caster.x, caster.y);
-            for (let s = 1; s <= 18; s++) {
-              const u = s / 18;
-              const bx = caster.x + (target.x - caster.x) * u;
-              const by = caster.y + Math.sin(u * 12 - t * 14 + k * 1.5) * (10 + k * 5) * Math.sin(u * Math.PI);
-              ctx.lineTo(bx, by);
-            }
-            ctx.strokeStyle = k % 2 === 0 ? c1 : c2;
-            ctx.lineWidth = 6 - k; ctx.stroke();
-          }
-          if (Math.random() < 0.45) spawnBurst(target.x, target.y, 2, 70, c1);
-        }
-      } else if (c.visual_archetype === 'triple_blast') {
-        for (let b = 0; b < 3; b++) {
-          const bx = caster.x + 190 + b * 170;
-          const bt = t - (0.25 + b * 0.38);
-          if (bt > -0.25 && bt < 0.9) {
-            ctx.beginPath(); ctx.arc(bx, caster.y, 68, 0, Math.PI * 2);
-            ctx.strokeStyle = c1; ctx.lineWidth = 2.5; ctx.stroke();
-            if (bt > 0) {
-              const rad = Math.min(72, bt * 260);
-              ctx.beginPath(); ctx.arc(bx, caster.y, rad, 0, Math.PI * 2);
-              ctx.fillStyle = c1 + '77'; ctx.fill();
-              if (!burstDone[b]) { burstDone[b] = true; spawnBurst(bx, caster.y, 28, 150, b % 2 ? c2 : c1); }
-            }
-          }
-        }
-      } else if (c.visual_archetype === 'aoe_fear_ring' || c.visual_archetype === 'frost_root_splat' || c.visual_archetype === 'orbital_strike') {
-        // Splat telegraph then detonation ring
-        const detT = 0.72;
-        if (t < detT) {
-          const p = t / detT;
-          ctx.beginPath(); ctx.arc(target.x, target.y, 115, 0, Math.PI * 2);
-          ctx.strokeStyle = c1; ctx.lineWidth = 3; ctx.stroke();
-          ctx.beginPath(); ctx.arc(target.x, target.y, 115 * p, 0, Math.PI * 2);
-          ctx.fillStyle = c1 + '44'; ctx.fill();
-        } else if (t < 1.85) {
-          const ep = (t - detT) / 1.13;
-          ctx.beginPath(); ctx.arc(target.x, target.y, 40 + ep * 135, 0, Math.PI * 2);
-          ctx.strokeStyle = c2; ctx.lineWidth = Math.max(1, (1 - ep) * 14); ctx.stroke();
-          if (!burstDone[0]) { burstDone[0] = true; spawnBurst(target.x, target.y, 55, 220, c1); spawnBurst(target.x, target.y, 25, 130, c2); }
-        }
-      } else {
-        // Homing or linear missile
-        const fly = Math.min(1, Math.max(0, (t - 0.15) / 0.6));
-        if (t >= 0.15 && fly < 1) {
-          const mx = caster.x + (target.x - caster.x) * fly;
-          const my = caster.y - Math.sin(fly * Math.PI) * (c.visual_archetype === 'homing_missile' ? 52 : 0);
-          ctx.beginPath(); ctx.arc(mx, my, 18, 0, Math.PI * 2);
-          ctx.fillStyle = c1; ctx.fill();
-          ctx.beginPath(); ctx.arc(mx, my, 9, 0, Math.PI * 2);
-          ctx.fillStyle = c2; ctx.fill();
-          spawnBurst(mx, my, 2, 45, c1);
-        } else if (fly >= 1 && !burstDone[0]) {
-          burstDone[0] = true;
-          spawnBurst(target.x, target.y, 45, 200, c2);
-        }
-      }
-
-      // Update & draw particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt; p.y += p.vy * dt;
-        p.vx *= 0.96; p.vy *= 0.96;
-        p.life -= dt * 1.15;
-        if (p.life <= 0) { particles.splice(i, 1); continue; }
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-        ctx.fillStyle = p.col; ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.restore();
-
-      if (t < dur) stageAnim = requestAnimationFrame(step);
-    };
-    stageAnim = requestAnimationFrame(step);
-  }
-
   function bindDataExplorers() {
     const renderEff = (q = '') => {
       const ql = q.toLowerCase();
       const rows = DATA.effects_table.filter(e => !ql || e.id.toLowerCase().includes(ql) || e.type.toLowerCase().includes(ql)).slice(0, 120);
-      $('eff-table-body').innerHTML = rows.map(e => `
-        <tr>
+      $('eff-table-body').innerHTML = rows.map((e, idx) => `
+        <tr class="clickable" data-idx="${idx}" title="클릭 시 이전 이펙트 초기화 후 즉시 미리보기">
           <td class="mono">${esc(e.id)}</td>
           <td><span class="pill">${esc(e.type)}</span></td>
           <td class="mono muted">${esc(Object.entries(e.params || {}).map(([k, v]) => `${k}:${v}`).join(' '))} ${e.links.length ? '→ ' + esc(e.links.slice(0, 3).join(', ')) : ''}</td>
         </tr>`).join('');
+      $('eff-table-body').querySelectorAll('tr.clickable').forEach(tr => {
+        tr.addEventListener('click', () => {
+          document.querySelectorAll('.data-table tbody tr.selected-row').forEach(r => r.classList.remove('selected-row'));
+          tr.classList.add('selected-row');
+          previewDynamicXmlRow('effect', rows[Number(tr.dataset.idx)]);
+        });
+      });
     };
     const renderAct = (q = '') => {
       const ql = q.toLowerCase();
       const rows = DATA.actors_table.filter(a => !ql || a.id.toLowerCase().includes(ql) || a.type.toLowerCase().includes(ql)).slice(0, 120);
-      $('act-table-body').innerHTML = rows.map(a => `
-        <tr>
+      $('act-table-body').innerHTML = rows.map((a, idx) => `
+        <tr class="clickable" data-idx="${idx}" title="클릭 시 이전 이펙트 초기화 후 즉시 미리보기">
           <td class="mono">${esc(a.id)}</td>
           <td><span class="pill purple">${esc(a.type)}</span></td>
           <td class="mono muted">${a.events.slice(0, 2).map(ev => `${esc(ev.terms)} → ${esc(ev.send)}`).join('<br>')}</td>
         </tr>`).join('');
+      $('act-table-body').querySelectorAll('tr.clickable').forEach(tr => {
+        tr.addEventListener('click', () => {
+          document.querySelectorAll('.data-table tbody tr.selected-row').forEach(r => r.classList.remove('selected-row'));
+          tr.classList.add('selected-row');
+          previewDynamicXmlRow('actor', rows[Number(tr.dataset.idx)]);
+        });
+      });
     };
     renderEff(); renderAct();
     $('eff-search').addEventListener('input', e => renderEff(e.target.value));
     $('act-search').addEventListener('input', e => renderAct(e.target.value));
-    $('btn-play-staging').addEventListener('click', () => { if (currentChoreo) playStagingChoreography(currentChoreo, true); });
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 4: Shader Lab (6 Godot .gdshader + 84 Blizzard .fx)
+  // TAB: Shader Lab (6 Godot .gdshader + 84 Blizzard .fx)
   // ---------------------------------------------------------------------------
   let activeFxCat = 'ALL';
 
@@ -575,7 +611,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 5: Sound Bank + Web Audio FFT/Waveform Visualizer
+  // TAB: Sound Bank + Web Audio FFT/Waveform Visualizer
   // ---------------------------------------------------------------------------
   let activeAudioCat = 'ALL';
 
@@ -603,14 +639,12 @@
       const W = canvas.width, H = canvas.height;
       ctx.fillStyle = '#060a12';
       ctx.fillRect(0, 0, W, H);
-      // Spectrum bars
       const bw = W / freq.length;
       for (let i = 0; i < freq.length; i++) {
         const h = (freq[i] / 255) * H * 0.85;
         ctx.fillStyle = `hsl(${190 + (i / freq.length) * 90}, 85%, 55%)`;
         ctx.fillRect(i * bw, H - h, Math.max(2, bw - 2), h);
       }
-      // Waveform overlay
       ctx.beginPath();
       ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
       for (let i = 0; i < wave.length; i++) {
@@ -627,6 +661,8 @@
   function playAudio(item) {
     ensureAudioVisualizer();
     const audio = $('main-audio');
+    audio.pause();
+    audio.currentTime = 0;
     audio.src = item.url;
     audio.play().catch(() => {});
     $('now-playing').textContent = `▶ ${item.label} (${item.codec} · ${fmtBytes(item.bytes)})`;
@@ -680,7 +716,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 6: 91 Heroes & Icons Catalog
+  // TAB: 91 Heroes & Icons Catalog
   // ---------------------------------------------------------------------------
   let activeRole = 'ALL';
 
@@ -757,14 +793,19 @@
     const resp = await fetch('catalog-data.json');
     if (!resp.ok) throw new Error('catalog-data.json 로드 실패: HTTP ' + resp.status);
     DATA = await resp.json();
+    initChoreographySandbox();
     renderOverview();
     renderModelList();
     renderChoreoList();
     bindDataExplorers();
-    selectChoreography(DATA.choreographies[0]?.id);
     renderShadersTab();
     renderSoundsTab();
     renderHeroesTab();
+    // Auto-preview first choreography silently on initial load (browser autoplay policy);
+    // every user click plays with full synced audio after clean reset!
+    if (DATA.choreographies.length) {
+      selectChoreography(DATA.choreographies[0].id, false);
+    }
   }
 
   boot().catch(err => {

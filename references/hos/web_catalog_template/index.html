@@ -16,18 +16,18 @@
       </div>
     </div>
     <nav class="tabs" id="main-tabs">
-      <button class="tab active" data-tab="overview">통합 대시보드</button>
+      <button class="tab active" data-tab="choreography">이펙트 · 비주얼 연출</button>
       <button class="tab" data-tab="models">3D · VFX · 애니메이션</button>
-      <button class="tab" data-tab="choreography">이펙트 · 비주얼 연출</button>
       <button class="tab" data-tab="shaders">셰이더 랩 (.fx / .gdshader)</button>
       <button class="tab" data-tab="sounds">사운드 뱅크</button>
       <button class="tab" data-tab="heroes">91영웅 · 아이콘 도감</button>
+      <button class="tab" data-tab="overview">통합 대시보드</button>
     </nav>
   </header>
 
   <main class="container">
     <!-- TAB 1: OVERVIEW -->
-    <section id="tab-overview" class="panel active">
+    <section id="tab-overview" class="panel">
       <div class="kpi-grid" id="kpi-grid"></div>
       <div class="split-2">
         <div class="card">
@@ -94,12 +94,16 @@
       </div>
     </section>
 
-    <!-- TAB 3: EFFECTS & VISUAL CHOREOGRAPHY -->
-    <section id="tab-choreography" class="panel">
+    <!-- TAB 3: EFFECTS & VISUAL CHOREOGRAPHY (DEFAULT ACTIVE) -->
+    <section id="tab-choreography" class="panel active">
       <div class="choreo-layout">
         <aside class="sidebar card">
-          <div class="card-head"><h2>스킬 연출 블루프린트</h2></div>
-          <div class="item-list" id="choreo-list"></div>
+          <div class="card-head">
+            <h2>이펙트 · 연출 선택 (<span id="choreo-count">0</span>)</h2>
+          </div>
+          <div class="muted" style="margin-bottom:8px">항목 클릭 즉시 이전 연출을 완전 초기화하고 새 미리보기를 재생합니다.</div>
+          <div class="chip-row" id="choreo-hero-chips"></div>
+          <div class="item-list tall" id="choreo-list"></div>
         </aside>
         <div class="choreo-main">
           <div class="card">
@@ -112,14 +116,35 @@
                 </div>
               </div>
               <div class="toolbar-controls">
-                <button id="btn-play-staging" class="btn accent">▶ 연출 + 사운드 재생</button>
-                <button id="btn-open-vfx-3d" class="btn">3D VFX 보기</button>
+                <button id="btn-play-staging" class="btn accent">▶ 다시 재생</button>
+                <button id="btn-reset-staging" class="btn">■ 정지 · 완전 초기화</button>
+                <button id="btn-toggle-sfx" class="btn active">🔊 사운드 ON</button>
+                <button id="btn-selftest-isolation" class="btn">🧪 무간섭 초기화 검증</button>
+                <button id="btn-open-vfx-3d" class="btn">전체화면 3D</button>
               </div>
             </div>
-            <div class="stage-wrap">
-              <canvas id="staging-canvas" width="900" height="320"></canvas>
-              <div class="stage-legend" id="stage-phase">대기 중 — '연출 + 사운드 재생'을 누르세요</div>
+            <div class="isolation-bar" id="isolation-status">
+              <span class="pill fel">CLEAN SANDBOX</span>
+              <span id="isolation-text" class="mono">대기 중 — 항목 선택 시 이전 파티클·오디오·타이머·GPU 버퍼를 100% 초기화합니다.</span>
             </div>
+            <div class="dual-stage">
+              <div class="stage-wrap">
+                <canvas id="staging-canvas" width="760" height="310"></canvas>
+                <div class="stage-legend" id="stage-phase">대기 중 — 좌측 목록에서 이펙트를 선택하세요</div>
+              </div>
+              <div class="stage-3d-wrap">
+                <div class="stage-3d-head">
+                  <span>연결 3D VFX (.glb) 격리 프리뷰</span>
+                  <span id="stage-3d-badge" class="pill purple">-</span>
+                </div>
+                <div class="stage-3d-canvas-box">
+                  <canvas id="choreo-3d-canvas"></canvas>
+                  <div id="choreo-3d-overlay" class="overlay-msg">3D VFX 대기</div>
+                </div>
+              </div>
+            </div>
+            <div class="sub-head">추출된 Blizzard M3 PAR_ v24 파티클 이미터 파라미터</div>
+            <div id="par-emitter-strip" class="par-strip"></div>
           </div>
           <div class="card">
             <div class="card-head">
@@ -273,6 +298,7 @@
   </main>
 
   <script src="gltf-viewer.js"></script>
+  <script src="effect-sandbox.js"></script>
   <script src="shader-lab.js"></script>
   <script src="app.js"></script>
 </body>

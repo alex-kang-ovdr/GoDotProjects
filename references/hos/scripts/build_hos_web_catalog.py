@@ -7,10 +7,10 @@ and Interactive Web Catalog Builder (pure Python 3.13, zero external dependencie
 Outputs (all under .gitignore'd artifacts/hos-web-catalog/):
   - catalog-data.json       : Unified restored database (Effects, Actors, VFX, Shaders, Sounds, 91 Heroes)
   - shaders/*.gdshader      : 6 Godot 4.7 spatial/canvas_item shader restorations verified by Godot headless
-  - assets/models/*.glb     : 12 real HoS 3D hero/unit/structure + VFX .m3/.m3a -> textured skinned animated .glb
-  - assets/audio/*.wav/.ogg : Curated restored hero ability, UI, and battleground audio bank
-  - assets/icons/*.png      : Hero & ability UI icons (.dds -> .png)
-  - index.html, style.css, gltf-viewer.js, shader-lab.js, app.js (copied from references/hos/web_catalog_template/)
+  - assets/models/*.glb     : 17 real HoS 3D hero/unit/structure + VFX .m3/.m3a -> textured skinned animated .glb (122 anims)
+  - assets/audio/*.wav/.ogg : 42 curated restored hero ability, UI, and battleground audio bank
+  - assets/icons/*.png      : 58 hero & ability UI icons (.dds -> .png)
+  - index.html, style.css, gltf-viewer.js, effect-sandbox.js, shader-lab.js, app.js (copied from references/hos/web_catalog_template/)
 
 Usage:
   py references/hos/scripts/build_hos_web_catalog.py
@@ -308,14 +308,27 @@ def parse_blizzard_shaders() -> list[dict]:
 # =============================================================================
 # 3. Inspect M3 VFX Chunks (PAR_, RIB_, LITE, PROJ, MAT_, DIS_, CMP_, SEQS)
 # =============================================================================
+def _bgra_to_hex(b_val: int, g_val: int, r_val: int) -> str:
+    return f"#{r_val:02x}{g_val:02x}{b_val:02x}"
+
+
+def _safe_f32(buf: bytes, off: int, lo: float = -1e4, hi: float = 1e4, default: float = 0.0) -> float:
+    if off + 4 > len(buf):
+        return default
+    v = struct.unpack_from("<f", buf, off)[0]
+    if v != v or v < lo or v > hi:
+        return default
+    return round(float(v), 3)
+
+
 def inspect_m3_vfx_chunks(m3_path: Path) -> dict:
     b = m3_path.read_bytes()
     entries, idx_off = conv._parse_md34(b, str(m3_path))
-    idx_cnt = len(entries)
     counts: dict[str, int] = {}
     textures: list[str] = []
     mat_blend_modes: list[dict] = []
     seq_names: list[str] = []
+    par_emitters: list[dict] = []
 
     for i, (tag, off, cnt, ver) in enumerate(entries):
         if tag in ("REGN", "BONE", "SEQS", "MAT_", "DIS_", "CMP_", "VOL_", "PAR_", "PARC", "RIB_", "PROJ", "LITE"):
@@ -348,6 +361,38 @@ def inspect_m3_vfx_chunks(m3_path: Path) -> dict:
                             "blend": blend_labels.get(blend, f"Mode_{blend}"),
                         }
                     )
+        elif tag == "PAR_":
+            stride = 1496 if ver == 24 else (conv._md34_span(entries, idx_off, i) // max(cnt, 1))
+            for k in range(min(cnt, 8)):
+                base = off + k * stride
+                if base + 540 > len(b):
+                    continue
+                bone_i, matm_i = struct.unpack_from("<II", b, base)
+                spd1 = _safe_f32(b, base + 20, 0.0, 200.0, 1.0)
+                spd2 = _safe_f32(b, base + 40, 0.0, 200.0, spd1)
+                life1 = _safe_f32(b, base + 140, 0.05, 30.0, 0.6)
+                life2 = _safe_f32(b, base + 160, 0.05, 30.0, life1)
+                c1 = b[base + 300 : base + 304]  # BGRA start
+                c2 = b[base + 320 : base + 324]  # BGRA mid
+                c3 = b[base + 340 : base + 344]  # BGRA end
+                rate = _safe_f32(b, base + 412, 0.0, 500.0, 20.0)
+                sz1 = _safe_f32(b, base + 508, 0.01, 20.0, 0.2)
+                sz2 = _safe_f32(b, base + 528, 0.01, 20.0, sz1)
+                par_emitters.append(
+                    {
+                        "index": k,
+                        "bone": bone_i,
+                        "matm": matm_i,
+                        "speed": [spd1, spd2],
+                        "lifespan": [life1, life2],
+                        "rate": rate,
+                        "size": [sz1, sz2],
+                        "color_start": _bgra_to_hex(c1[0], c1[1], c1[2]),
+                        "color_mid": _bgra_to_hex(c2[0], c2[1], c2[2]),
+                        "color_end": _bgra_to_hex(c3[0], c3[1], c3[2]),
+                        "alpha_mid": round(c2[3] / 255.0, 2),
+                    }
+                )
 
     return {
         "src": m3_path.name,
@@ -356,6 +401,7 @@ def inspect_m3_vfx_chunks(m3_path: Path) -> dict:
         "sequences": seq_names[:16],
         "materials": mat_blend_modes[:12],
         "textures": textures[:16],
+        "par_emitters": par_emitters,
     }
 
 
@@ -686,6 +732,118 @@ def extract_effects_actors_sounds() -> dict:
             "icon_png": "assets/icons/storm_ui_icon_malfurion_moonfire.png",
             "summary_ko": "즉발 원형 달빛 낙하(시야 노출 + 재생 대상 연계 치유 트리거).",
         },
+        {
+            "abil": "MalfurionEntanglingRoots",
+            "hero_id": "Malfurion",
+            "hero_ko": "말퓨리온",
+            "name_ko": "휘감는 뿌리 (E)",
+            "slot": "E",
+            "visual_archetype": "expanding_roots",
+            "palette": ["#4ade80", "#a3e635", "#132a17"],
+            "vfx_glb": "assets/models/storm_effect_malfurion_base_entanglingroots.glb",
+            "sfx_launch": "",
+            "sfx_impact": "",
+            "icon_png": "assets/icons/storm_ui_icon_malfurion_entanglingroots.png",
+            "summary_ko": "지속 확장되는 자연 뿌리 장판(`CEffectCreatePersistent` 반경 확장 + 1.25초 속박 + 지속 피해).",
+        },
+        {
+            "abil": "MuradinDwarfToss",
+            "hero_id": "Muradin",
+            "hero_ko": "무라딘",
+            "name_ko": "드워프 도약 (E)",
+            "slot": "E",
+            "visual_archetype": "leap_slam",
+            "palette": ["#f59e0b", "#fef08a", "#2e1f09"],
+            "vfx_glb": "assets/models/storm_effect_muradin_base_dwarftoss_impact.glb",
+            "sfx_launch": "",
+            "sfx_impact": "",
+            "icon_png": "assets/icons/storm_ui_icon_muradin_dwarftoss.png",
+            "summary_ko": "포물선 도약 이동 + 착지 충격파 스플랫 + 방어력 버프(`Behavior`).",
+        },
+        {
+            "abil": "JainaBlizzard",
+            "hero_id": "Jaina",
+            "hero_ko": "제이나",
+            "name_ko": "눈보라 (W)",
+            "slot": "W",
+            "visual_archetype": "triple_meteor_rain",
+            "palette": ["#38bdf8", "#e0f2fe", "#08203e"],
+            "vfx_glb": "assets/models/storm_effect_jaina_base_blizzard.glb",
+            "sfx_launch": "",
+            "sfx_impact": "",
+            "icon_png": "assets/icons/storm_ui_icon_jaina_blizzard.png",
+            "summary_ko": "3연속 빙결 파동 낙하(`CEffectCreatePersistent` 3회 주기 + 얼음 파편 파티클 + 동상 감속).",
+        },
+        {
+            "abil": "JainaConeOfCold",
+            "hero_id": "Jaina",
+            "hero_ko": "제이나",
+            "name_ko": "냉기 돌풍 (E)",
+            "slot": "E",
+            "visual_archetype": "cone_wave",
+            "palette": ["#60a5fa", "#f0f9ff", "#0a2540"],
+            "vfx_glb": "assets/models/storm_effect_jaina_base_coneofcold.glb",
+            "sfx_launch": "",
+            "sfx_impact": "",
+            "icon_png": "assets/icons/storm_ui_icon_jaina_coneofcold.png",
+            "summary_ko": "전방 광역 냉기 부채꼴 분사(`CEffectEnumArea` Arc + 즉시 동상 25% 감속).",
+        },
+        {
+            "abil": "KaelthasFlamestrike",
+            "hero_id": "Kaelthas",
+            "hero_ko": "캘타스",
+            "name_ko": "불기둥 (Q)",
+            "slot": "Q",
+            "visual_archetype": "aoe_fear_ring",
+            "palette": ["#f97316", "#fde047", "#3a1406"],
+            "vfx_glb": "assets/models/storm_fx_kaelthas_base_flamestrike_ground.glb",
+            "sfx_launch": "",
+            "sfx_impact": "",
+            "icon_png": "assets/icons/storm_ui_icon_kaelthas_flamestrike.png",
+            "summary_ko": "1초 바닥 경고 스플랫 후 수직 화염 기둥 폭발(신록의 구슬 강화 시 반경 확장).",
+        },
+        {
+            "abil": "DiabloApocalypse",
+            "hero_id": "Diablo",
+            "hero_ko": "디아블로",
+            "name_ko": "종말 (R1)",
+            "slot": "R1",
+            "visual_archetype": "rune_detonation",
+            "palette": ["#ef4444", "#fb923c", "#3b0a0a"],
+            "vfx_glb": "assets/models/storm_effect_diablo_base_apocalypse.glb",
+            "sfx_launch": "",
+            "sfx_impact": "",
+            "icon_png": "assets/icons/storm_ui_icon_diablo_apocalypse.png",
+            "summary_ko": "전장 전체 적 발밑 악마 룬 생성(1.75초 텔레그래프 -> 동시 화염 기둥 + 1.75초 광역 기절).",
+        },
+        {
+            "abil": "NovaPrecisionStrike",
+            "hero_id": "Nova",
+            "hero_ko": "노바",
+            "name_ko": "정밀 타격 (R2)",
+            "slot": "R2",
+            "visual_archetype": "orbital_strike",
+            "palette": ["#38bdf8", "#f43f5e", "#101b33"],
+            "vfx_glb": "assets/models/storm_effect_nova_base_orbitalbombardment.glb",
+            "sfx_launch": "",
+            "sfx_impact": "",
+            "icon_png": "assets/icons/storm_ui_icon_nova_orbitalstrike.png",
+            "summary_ko": "글로벌 사거리 궤도 레이저 예고(1.5초 스플랫 조준 -> 수직 궤도 빔 낙하 + 충격파).",
+        },
+        {
+            "abil": "DemonHunterHungeringArrow",
+            "hero_id": "DemonHunter",
+            "hero_ko": "발라",
+            "name_ko": "굶주린 화살 (Q)",
+            "slot": "Q",
+            "visual_archetype": "homing_missile",
+            "palette": ["#e879f9", "#fde047", "#2b0d38"],
+            "vfx_glb": "",
+            "sfx_launch": "",
+            "sfx_impact": "",
+            "icon_png": "assets/icons/storm_ui_icon_valla_hungeringarrow.png",
+            "summary_ko": "직선 발사 후 최대 2회 추적 반사(`CEffectLaunchMissile` + 탐색 리바운드 체인).",
+        },
     ]
 
     choreographies = [build_ability_choreography(sp) for sp in showcase_specs]
@@ -764,9 +922,17 @@ def main() -> None:
         ("VFX", "굴단 20 · 악마의 마법진 (Demonic Circle)", base_assets / "effects/storm_fx_guldan_base_demoniccircle/storm_fx_guldan_base_demoniccircle.m3", []),
         ("VFX", "아서스 Q · 죽음의 고리 투사체", base_assets / "effects/storm_effect_arthas_base_deathcoil_missile/storm_effect_arthas_base_deathcoil_missile.m3", []),
         ("VFX", "아서스 W · 울부짖는 한파 (Howling Blast)", base_assets / "effects/storm_effect_arthas_base_howlingblast/storm_effect_arthas_base_howlingblast.m3", []),
+        ("VFX", "말퓨리온 E · 휘감는 뿌리 (Entangling Roots)", base_assets / "effects/storm_effect_malfurion_base_entanglingroots/storm_effect_malfurion_base_entanglingroots.m3", []),
+        ("VFX", "무라딘 E · 드워프 도약 임팩트", base_assets / "effects/storm_effect_muradin_base_dwarftoss_impact/storm_effect_muradin_base_dwarftoss_impact.m3", []),
+        ("VFX", "제이나 W · 눈보라 (Blizzard)", base_assets / "effects/storm_effect_jaina_base_blizzard/storm_effect_jaina_base_blizzard.m3", []),
+        ("VFX", "제이나 E · 냉기 돌풍 (Cone of Cold)", base_assets / "effects/storm_effect_jaina_base_coneofcold/storm_effect_jaina_base_coneofcold.m3", []),
+        ("VFX", "캘타스 Q · 불기둥 (Flamestrike)", base_assets / "effects/storm_fx_kaelthas_base_flamestrike_ground/storm_fx_kaelthas_base_flamestrike_ground.m3", []),
+        ("VFX", "디아블로 R1 · 종말 (Apocalypse)", base_assets / "effects/storm_effect_diablo_base_apocalypse/storm_effect_diablo_base_apocalypse.m3", []),
+        ("VFX", "노바 R2 · 정밀 타격 (Precision Strike)", base_assets / "effects/storm_effect_nova_base_orbitalbombardment/storm_effect_nova_base_orbitalbombardment.m3", []),
     ]
 
     restored_models: list[dict] = []
+    vfx_meta_by_stem: dict[str, dict] = {}
     for cat, label, m3_p, m3a_list in model_specs:
         if not m3_p.exists():
             hits = list(base_assets.rglob(m3_p.name))
@@ -775,10 +941,12 @@ def main() -> None:
                 continue
             m3_p = hits[0]
         vfx_meta = inspect_m3_vfx_chunks(m3_p)
+        vfx_meta_by_stem[m3_p.stem.lower()] = vfx_meta
+        if vfx_meta["chunks"].get("REGN", 0) == 0:
+            print(f"      [PAR-ONLY] {label:32s} chunks={vfx_meta['chunks']} emitters={len(vfx_meta['par_emitters'])}")
+            continue
         out_glb = models_dir / f"{m3_p.stem}.glb"
         try:
-            # Cap hero anims at 24 for super-snappy mobile web loading while keeping Stand/Walk/Attack/Spell/Death!
-            # Wait: let's keep all animations for VFX/units and up to 24 key clips for huge hero packs? Actually 6-8MB loads fast on localhost & LTE, let's keep full clips!
             res = conv.convert_m3_to_glb(
                 m3_p,
                 out_glb,
@@ -806,11 +974,27 @@ def main() -> None:
                     "glb_bytes": res["glb_bytes"],
                     "vfx_chunks": vfx_meta["chunks"],
                     "vfx_materials": vfx_meta["materials"],
+                    "par_emitters": vfx_meta["par_emitters"],
                 }
             )
-            print(f"      [GLB] {label:32s} verts={res['vertices']:6,} tris={res['triangles']:6,} bones={res['bones']:3d} anims={res['animations']:2d} chunks={vfx_meta['chunks']}")
+            print(f"      [GLB] {label:32s} verts={res['vertices']:6,} tris={res['triangles']:6,} bones={res['bones']:3d} anims={res['animations']:2d} par={len(vfx_meta['par_emitters'])}")
         except Exception as e:
             print(f"      [ERR] {m3_p.name}: {e}")
+
+    # Attach extracted PAR_ v24 emitters & clear invalid vfx_glb if pure-particle-only
+    converted_stems = {m["id"].lower() for m in restored_models}
+    for ch_item in xml_bundle["choreographies"]:
+        g_url = ch_item.get("vfx_glb", "")
+        if g_url:
+            stem = Path(g_url).stem.lower()
+            vm = vfx_meta_by_stem.get(stem)
+            if vm:
+                ch_item["par_emitters"] = vm.get("par_emitters", [])
+                ch_item["vfx_chunks"] = vm.get("chunks", {})
+            if stem not in converted_stems:
+                ch_item["vfx_glb"] = ""
+        ch_item.setdefault("par_emitters", [])
+        ch_item.setdefault("vfx_chunks", {})
 
     # Also capture pure-particle/ribbon VFX chunk breakdowns (no mesh REGN) for VFX Inspector
     pure_vfx_refs = []
@@ -905,6 +1089,20 @@ def main() -> None:
         ("Ability SFX", "말퓨리온", "말퓨리온 W · 달빛 섬광 시전", "heroes/malfurion_base", ["*moonfire*launch*.wav", "*moonfire*.wav"]),
         ("Ability SFX", "말퓨리온", "말퓨리온 W · 달빛 섬광 적중", "heroes/malfurion_base", ["*moonfire*impact*.wav", "*attack_impact*.wav"]),
         ("Ability SFX", "말퓨리온", "말퓨리온 R1 · 평온", "heroes/malfurion_base", ["*tranquility*.wav", "*regrowth*.wav"]),
+        ("Ability SFX", "말퓨리온", "말퓨리온 E · 휘감는 뿌리 시전", "heroes/malfurion_base", ["*entangling*launch*.wav", "*entangling*.wav", "*roots*.wav"]),
+        ("Ability SFX", "무라딘", "무라딘 E · 드워프 도약 발사", "heroes/muradin_base", ["*dwarftoss*launch*.wav", "*dwarflaunch*.wav", "*toss*.wav"]),
+        ("Ability SFX", "무라딘", "무라딘 E · 드워프 도약 착지", "heroes/muradin_base", ["*dwarftoss*impact*.wav", "*dwarflaunch*impact*.wav"]),
+        ("Ability SFX", "제이나", "제이나 W · 눈보라 시전", "heroes/jaina_base", ["*blizzard*launch*.wav", "*blizzard*cast*.wav", "*blizzard*.wav"]),
+        ("Ability SFX", "제이나", "제이나 W · 눈보라 충격", "heroes/jaina_base", ["*blizzard*impact*.wav", "*blizzard*wave*.wav"]),
+        ("Ability SFX", "제이나", "제이나 E · 냉기 돌풍", "heroes/jaina_base", ["*coneofcold*.wav", "*frost*.wav"]),
+        ("Ability SFX", "캘타스", "캘타스 Q · 불기둥 시전", "heroes/kaelthas_base", ["*flamestrike*launch*.wav", "*flamestrike*cast*.wav", "*flamestrike*.wav"]),
+        ("Ability SFX", "캘타스", "캘타스 Q · 불기둥 폭발", "heroes/kaelthas_base", ["*flamestrike*impact*.wav", "*flamestrike*explod*.wav", "*pyroblast*impact*.wav"]),
+        ("Ability SFX", "디아블로", "디아블로 R1 · 종말 시전", "heroes/diablo_base", ["*apocalypse*launch*.wav", "*apocalypse*cast*.wav", "*apocalypse*.wav"]),
+        ("Ability SFX", "디아블로", "디아블로 R1 · 종말 폭발", "heroes/diablo_base", ["*apocalypse*impact*.wav", "*apocalypse*explod*.wav", "*firestomp*.wav"]),
+        ("Ability SFX", "노바", "노바 R2 · 정밀 타격 조준", "heroes/nova_base", ["*orbital*launch*.wav", "*orbital*warn*.wav", "*orbital*.wav", "*precision*.wav"]),
+        ("Ability SFX", "노바", "노바 R2 · 정밀 타격 폭발", "heroes/nova_base", ["*orbital*impact*.wav", "*orbital*explod*.wav", "*snipe*impact*.wav"]),
+        ("Ability SFX", "발라", "발라 Q · 굶주린 화살 발사", "heroes/demonhunter_base", ["*hungering*launch*.wav", "*hungering*.wav"]),
+        ("Ability SFX", "발라", "발라 Q · 굶주린 화살 적중", "heroes/demonhunter_base", ["*hungering*impact*.wav", "*arrow*impact*.wav"]),
     ]
 
     picked_sfx_map: dict[str, str] = {}
@@ -931,7 +1129,15 @@ def main() -> None:
         "ArthasDeathCoil": ("아서스 Q · 죽음의 고리 발사", "아서스 Q · 죽음의 고리 적중"),
         "ArthasHowlingBlast": ("아서스 W · 울부짖는 한파 발사", "아서스 W · 울부짖는 한파 빙결"),
         "MuradinStormBolt": ("무라딘 Q · 폭풍 망치 발사", "무라딘 Q · 폭풍 망치 적중"),
+        "MuradinDwarfToss": ("무라딘 E · 드워프 도약 발사", "무라딘 E · 드워프 도약 착지"),
         "MalfurionMoonfire": ("말퓨리온 W · 달빛 섬광 시전", "말퓨리온 W · 달빛 섬광 적중"),
+        "MalfurionEntanglingRoots": ("말퓨리온 E · 휘감는 뿌리 시전", "말퓨리온 W · 달빛 섬광 적중"),
+        "JainaBlizzard": ("제이나 W · 눈보라 시전", "제이나 W · 눈보라 충격"),
+        "JainaConeOfCold": ("제이나 E · 냉기 돌풍", "제이나 E · 냉기 돌풍"),
+        "KaelthasFlamestrike": ("캘타스 Q · 불기둥 시전", "캘타스 Q · 불기둥 폭발"),
+        "DiabloApocalypse": ("디아블로 R1 · 종말 시전", "디아블로 R1 · 종말 폭발"),
+        "NovaPrecisionStrike": ("노바 R2 · 정밀 타격 조준", "노바 R2 · 정밀 타격 폭발"),
+        "DemonHunterHungeringArrow": ("발라 Q · 굶주린 화살 발사", "발라 Q · 굶주린 화살 적중"),
     }
     for ch_item in xml_bundle["choreographies"]:
         lk, ik = choreo_sfx_bind.get(ch_item["id"], ("", ""))
@@ -983,8 +1189,12 @@ def main() -> None:
             ("무라딘", "*storm_ui_icon_muradin*.dds"),
             ("말퓨리온", "*storm_ui_icon_malfurion*.dds"),
             ("발라", "*storm_ui_icon_valla*.dds"),
+            ("제이나", "*storm_ui_icon_jaina*.dds"),
+            ("캘타스", "*storm_ui_icon_kaelthas*.dds"),
+            ("디아블로", "*storm_ui_icon_diablo*.dds"),
+            ("노바", "*storm_ui_icon_nova*.dds"),
         ]:
-            for dp in sorted(tex_dir.glob(pat))[:8]:
+            for dp in sorted(tex_dir.glob(pat))[:6]:
                 ensure_icon_png(dp, grp)
 
     # Fix choreography icon URLs if icon exists
