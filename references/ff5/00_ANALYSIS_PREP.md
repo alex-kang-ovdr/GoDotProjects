@@ -66,3 +66,4 @@
 | Phase 7 | `07_MASTER_DATA_AND_VM_CATALOG.md` | 92개 마스터 CSV 전수 카탈로그, 통합 스크립트 VM 242명령어(`common_master.json`), 378개 AI 통계·슈퍼보스 해부, SEAD(`sabf`/`mabf`) 실측 | 완료 |
 | Phase 8 | `08_EXTRACTED_LOGIC_DATA_ASSETS.md` | 순수 Python 추출 파이프라인(`scripts/`) 구축 및 `artifacts/ff5/` 로직(6,073타입·45,300 RVA·18클래스 역어셈블리)·데이터(6,129파일)·에셋(6,353 PNG·583 KTX·155 SEAD) 전수 추출 | 완료 |
 | Phase 9 | `09_RECOVERED_BATTLE_ATB_LOGIC.md` | ARM64 역어셈블리 기반 ATB(`BattleProgressATBFF0.ATBCalc`)·원작 데미지(`ClacExecuteFF5`·`CalcStatusGet*`·`AddCalc*` 24클래스)·`sc_ai_*.json` AI VM 로직 완전 복원 및 JS 원작 전투 시뮬레이터(`ff5-battle-engine.js`) 반영 | 완료 |
+| Phase 10 | `10_RECOVERED_WEAPONS_AI_AND_COMBOS.md` | `battle_extra_data.json`(14개 마스터 테이블·무기 프로그 107종·약사 조합 78레시피·속성 강화 12종) 추출, `AddCalc*`/명중·회피/`CheckDisorderlyShoot`·`IsTwinAttackAct`·마법검 상태이상 ARM64 복원, `monster_ai_script.csv` 기반 보스 AI·한국어 전투 대사·14개 아이코닉 인카운터·4인 22전직 콤보 시뮬레이터 완성 | 완료 |

@@ -136,12 +136,13 @@
           <button id="simReplayBtn" class="sim-primary-btn">▶ 다시 시전</button>
           <button id="simModeBtn" class="ghost-btn">⚔ 실전 ATB 전투 전환</button>
           <button id="simAtbModeBtn" class="ghost-btn hidden">ATB: WAIT</button>
+          <button id="simPartyToggleBtn" class="ghost-btn">⚙ 파티 편성 (4인 22전직)</button>
           <button id="simSpeedBtn" class="ghost-btn">배속 1x</button>
           <button id="simSfxBtn" class="ghost-btn">🔊 SFX ON</button>
           <label class="toggle-chip"><input type="checkbox" id="simReflectCheck" /><span>적 리플렉 ON</span></label>
         </div>
         <div class="sim-select-group">
-          <select id="simMonsterSelect" aria-label="대상 몬스터"></select>
+          <select id="simMonsterSelect" aria-label="대상 몬스터 인카운터"></select>
           <select id="simBgSelect" aria-label="전투 배경"></select>
           <select id="simElemSelect" aria-label="속성 상성">
             <option value="auto">상성: 원작 자동 (몬스터 실제 내성)</option>
@@ -154,9 +155,23 @@
         </div>
       </div>
 
+      <!-- 4-Party 22-Job / Weapon / Sub-Ability Builder -->
+      <div id="simPartyPanel" class="sim-party-panel hidden">
+        <div class="sim-party-header">
+          <span>⚙ 4인 파티 22전직 · 무기 · 서브 어빌리티 편성 (즉시 반영 · 이도류+난사 8연타 / 마법검 / 연속마법 지원)</span>
+        </div>
+        <div id="simPartyGrid" class="sim-party-grid"></div>
+      </div>
+
       <!-- Authentic FF5 Party Command Bar (active in Live ATB Mode) -->
       <div id="simCommandBar" class="sim-command-bar hidden">
-        <div id="simCmdActor" class="sim-cmd-actor">ATB 충전 대기 중...</div>
+        <div class="sim-cmd-top">
+          <div id="simCmdActor" class="sim-cmd-actor">ATB 충전 대기 중...</div>
+          <div class="sim-cmd-target-row">
+            <span id="simTargetHint" class="sim-target-hint">🎯 캔버스에서 적/아군 클릭으로 타깃 지정</span>
+            <button id="simScopeToggleBtn" type="button" class="ghost-btn compact-btn">범위: 기본</button>
+          </div>
+        </div>
         <div id="simCmdButtons" class="sim-cmd-buttons"></div>
       </div>
 

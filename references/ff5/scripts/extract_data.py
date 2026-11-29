@@ -135,6 +135,7 @@ def main() -> None:
             ("common_battle_script_assets_all_", "common_battle_script", ".json", False),
             ("map_script_assets_all_", "map_script", ".json", False),
             ("script_editor_common_assets_all_", "vm", ".json", True),
+            ("battleextradata_assets_all_", "battle_extra", ".json", False),
         ]
         for prefix, sub, ext, preserve in targets:
             bn = next((n for n in names if f"/{prefix}" in n and n.endswith(".bundle")), None)

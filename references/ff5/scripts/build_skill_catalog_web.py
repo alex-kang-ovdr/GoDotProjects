@@ -4,6 +4,17 @@
 Reads extracted local data from artifacts/ff5/{data,assets}/ and outputs a self-contained
 static site into artifacts/ff5/skill-preview/ (ignored by git) using frontend templates from
 docs/game-research/ff5/skill-preview/.
+
+Phase 10 Authentic Battle Simulator Bundler:
+  - 604 Magic / Skill / Job Ability entries + 22 Jobs
+  - 4-Party (Bartz, Lenna, Galuf, Faris) x 22-Job battle sprites (bc_ff5_p001..p004)
+  - 12 Representative Weapons with real weapon.csv stats, battle_extra_data.json weapon_prog,
+    elemental boosts, on-hit procs, and wp_ff5_* PNG sprites
+  - 15 Iconic FF5 Encounters (including Neo Exdeath 4-part, Necrophobe + 4 Barriers,
+    Castle Bal Objet d'Art x5, Liquid Flame 3-form, Gilgamesh Big Bridge & Excalipoor,
+    Omega, Shinryu, Exdeath, Byblos, Atomos, Gogo, Twintania, Magic Pot, Goblin x3)
+  - Real sc_ai_*.json scripts, resolved Korean boss battle messages (*_ko.txt), and
+    all enemy abilities referenced by bundled AI scripts
 """
 
 from __future__ import annotations
@@ -57,15 +68,25 @@ def load_messages(path: Path) -> Dict[str, str]:
     out: Dict[str, str] = {}
     if not path.exists():
         return out
-    for ln in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+    for ln in path.read_text(encoding="utf-8-sig", errors="ignore").splitlines():
         if "\t" in ln:
             k, v = ln.split("\t", 1)
             out[k.strip()] = v.strip()
     return out
 
 
+def load_all_ko_messages(msg_dir: Path) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    # Note: exclude story_cha_ko.txt (speaker name table) so dialogue lines in story_mes_ko.txt are never overwritten!
+    for fn in ("system_ko.txt", "etc_text_ko.txt", "story_mes_ko.txt"):
+        for k, v in load_messages(msg_dir / fn).items():
+            if v:
+                out[k] = v
+    return out
+
+
 def load_csv(path: Path) -> List[Dict[str, str]]:
-    with path.open(encoding="utf-8") as fp:
+    with path.open(encoding="utf-8-sig") as fp:
         return list(csv.DictReader(fp))
 
 
@@ -75,6 +96,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     ai_dir = data_root / "monster_ai"
 
     ko = load_messages(msg / "system_ko.txt")
+    ko_all = load_all_ko_messages(msg)
     en = load_messages(msg / "system_en.txt")
 
     jobs_csv = load_csv(master / "job.csv")
@@ -91,9 +113,18 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     mon_asset_csv = load_csv(master / "monster_asset.csv")
     mon_ai_csv = load_csv(master / "monster_ai_script.csv")
     mon_party_csv = load_csv(master / "monster_party.csv")
+    weapon_csv = load_csv(master / "weapon.csv")
+    beq_asset_csv = load_csv(master / "battle_equipment_asset.csv")
+
+    # Load battle_extra_data.json (weapon_prog, elem boosts, on-hit procs, Mix recipes)
+    bed_path = data_root / "battle_extra" / "battle_extra_data.json"
+    if not bed_path.exists():
+        bed_path = data_root / "battle_extra" / "battle_extra_data.txt"
+    battle_extra = json.loads(bed_path.read_text(encoding="utf-8-sig")) if bed_path.exists() else {}
 
     content_by_id = {r["id"]: r for r in content_csv}
     content_by_ab = {r["type_value"]: r for r in content_csv if r["type_id"] == "4"}
+    content_by_wp = {r["type_value"]: r for r in content_csv if r["type_id"] == "2"}
     cmd_by_id = {r["id"]: r for r in cmd_csv}
     abil_by_id = {r["id"]: r for r in abil_csv}
 
@@ -106,7 +137,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         if nk:
             cond_name_by_id[c["id"]] = (nk, ne)
 
-    conds_by_group: Dict[str, List[Dict[str, str]]] = collections.defaultdict(list)
+    conds_by_group: Dict[str, List[Dict[str, object]]] = collections.defaultdict(list)
     for cg in cond_grp_csv:
         cid = cg["condition_id"]
         if cid in cond_name_by_id:
@@ -115,7 +146,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             if item not in conds_by_group[cg["group_id"]]:
                 conds_by_group[cg["group_id"]].append(item)
 
-    # Cross-join monster AI scripts -> ability_id -> list of monster names (for Blue Magic & enemy skills)
+    # Cross-join monster AI scripts -> ability_id -> list of monster names
     ai_script_by_id = {r["id"]: r["script_name"] for r in mon_ai_csv}
     script_to_monsters: Dict[str, List[Tuple[str, str]]] = collections.defaultdict(list)
     for mr in mon_csv:
@@ -152,13 +183,16 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                         seen_ab_mon.add((aid, nk))
                         ability_to_monsters[aid].append({"ko": nk, "en": ne})
 
-    # Copy Bartz (character_id=1) 22 job sprites (Default_00, SkillReady_00, SkillReady_01, Win_00)
+    # Copy Bartz (character_id=1) 22 job sprites + 4-party (character_id=1..4) x 22-job sprites!
     sprites_out = out_dir / "sprites" / "jobs"
     sprites_out.mkdir(parents=True, exist_ok=True)
-    job_sprite_asset: Dict[str, str] = {}
+    party_jobs_out = out_dir / "sprites" / "party_jobs"
+    party_jobs_out.mkdir(parents=True, exist_ok=True)
+
+    char_job_asset: Dict[Tuple[int, int], str] = {}
     for r in char_asset_csv:
-        if r["character_id"] == "1" and r["asset_type"] == "1":
-            job_sprite_asset[r["job_id"]] = r["asset_name"]
+        if r["asset_type"] == "1":
+            char_job_asset[(int(r["character_id"]), int(r["job_id"]))] = r["asset_name"]
 
     bc_root = assets_root / "sprites" / "battle_char"
     abp_by_job: Dict[str, List[Tuple[int, int]]] = collections.defaultdict(list)
@@ -168,9 +202,9 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     for jid in abp_by_job:
         abp_by_job[jid].sort()
 
-    # Build jobs list
+    POSES_CORE = ("Default_00", "Ready_00", "SkillReady_00", "SkillReady_01", "LeftAttack_00", "LeftAttack_01", "Damage_00", "Down_00", "Win_00")
+
     jobs_out = []
-    job_name_map: Dict[int, Dict[str, str]] = {}
     job_sprites_copied = 0
     for j in jobs_csv:
         jid = int(j["id"])
@@ -178,10 +212,10 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         j_en = clean_text(en.get(j["mes_id_name"], j["mes_id_name"]))
         j_desc_ko = clean_text(ko.get(j["mes_id_description"], ""))
         j_desc_en = clean_text(en.get(j["mes_id_description"], ""))
-        asset_name = job_sprite_asset.get(j["id"], "")
+        asset_name = char_job_asset.get((1, jid), "")
         sprite_paths: Dict[str, str] = {}
         if asset_name and (bc_root / asset_name).exists():
-            for pose in ("Default_00", "Ready_00", "SkillReady_00", "SkillReady_01", "LeftAttack_00", "LeftAttack_01", "Damage_00", "Win_00"):
+            for pose in POSES_CORE:
                 src = bc_root / asset_name / f"{pose}.png"
                 if src.exists():
                     dst_name = f"j{jid:02d}_{pose}.png"
@@ -197,7 +231,6 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             if cid != "0" and cid in cmd_by_id:
                 cmk = cmd_by_id[cid]["mes_id_name"]
                 cmds.append({"id": int(cid), "ko": clean_text(ko.get(cmk, cid)), "en": clean_text(en.get(cmk, cid))})
-        job_name_map[jid] = {"ko": j_ko, "en": j_en, "sprite": sprite_paths.get("Default_00", "")}
         jobs_out.append(
             {
                 "id": jid,
@@ -212,6 +245,52 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "max_abp": max_abp,
                 "commands": cmds,
                 "sprites": sprite_paths,
+            }
+        )
+
+    # Copy 4-party x 22-job sprites (p001 Bartz reuses sprites/jobs/, p002..p004 copied to sprites/party_jobs/)
+    party_defs = [
+        (1, "p001", "바츠", "Bartz", 1, "front", "excalibur", "rapid_fire", 4, 3, 1, 1),
+        (2, "p002", "레나", "Lenna", 5, "back", "sages_staff", "dualcast", 1, 1, 2, 4),
+        (3, "p003", "가라프", "Galuf", 7, "front", "ragnarok", "dual_wield", 3, 4, 0, 0),
+        (4, "p004", "파리스", "Faris", 20, "front", "chicken_knife", "spellblade", 3, 2, 3, 2),
+    ]
+    party_job_sprites: Dict[str, Dict[str, Dict[str, str]]] = {}
+    party_job_sprites_copied = 0
+    sim_party = []
+    for char_id, pid, pname, pen, def_job, def_row, def_weap, def_sub, b_str, b_vit, b_agi, b_mag in party_defs:
+        party_job_sprites[pid] = {}
+        for j in jobs_out:
+            jid = j["id"]
+            if char_id == 1:
+                party_job_sprites[pid][str(jid)] = j["sprites"]
+                continue
+            aname = char_job_asset.get((char_id, jid)) or char_job_asset.get((char_id, 1), "")
+            pdir = bc_root / aname if aname else None
+            if not pdir or not pdir.exists():
+                pdir = bc_root / f"bc_ff5_{pid}_j00"
+            jposes: Dict[str, str] = {}
+            if pdir.exists():
+                for pose in POSES_CORE:
+                    src = pdir / f"{pose}.png"
+                    if src.exists():
+                        dst_nm = f"{pid}_j{jid:02d}_{pose}.png"
+                        shutil.copy2(src, party_jobs_out / dst_nm)
+                        jposes[pose] = f"sprites/party_jobs/{dst_nm}"
+                        party_job_sprites_copied += 1
+            party_job_sprites[pid][str(jid)] = jposes
+        sim_party.append(
+            {
+                "id": pid,
+                "char_id": char_id,
+                "name": pname,
+                "en": pen,
+                "default_job": def_job,
+                "default_row": def_row,
+                "default_weapon": def_weap,
+                "default_sub": def_sub,
+                "bonus": {"str": b_str, "vit": b_vit, "agi": b_agi, "mag": b_mag},
+                "poses": party_job_sprites[pid].get(str(def_job), {}),
             }
         )
 
@@ -243,44 +322,27 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             return ("job_tech", "특기·패시브", 0)
         return ("enemy", "적·특수 기술", 0)
 
-    # Summon spell (162..176) -> linked execution ability info (177..194)
-    entries: List[Dict[str, object]] = []
-    seen_player_keys: Set[Tuple[str, str]] = set()
-
-    # 1. All named abilities from ability.csv (excluding duplicate enemy copies of player spells)
-    for a in abil_csv:
+    def make_ability_entry(a: Dict[str, str], forced_cat: str | None = None) -> Dict[str, object]:
         aid = int(a["id"])
-        c = content_by_ab.get(a["id"])
-        if not c:
-            continue
-        n_ko = clean_text(ko.get(c["mes_id_name"], ""))
-        n_en = clean_text(en.get(c["mes_id_name"], ""))
-        if not n_ko:
-            continue
-        d_ko = clean_text(ko.get(c["mes_id_description"], ""))
-        d_en = clean_text(en.get(c["mes_id_description"], ""))
+        c = content_by_ab.get(a["id"], {})
+        n_ko = clean_text(ko.get(c.get("mes_id_name", ""), "")) or f"특수기 #{aid}"
+        n_en = clean_text(en.get(c.get("mes_id_name", ""), "")) or n_ko
+        d_ko = clean_text(ko.get(c.get("mes_id_description", ""), ""))
+        d_en = clean_text(en.get(c.get("mes_id_description", ""), ""))
         cat_code, cat_ko, default_job_id = classify_ability(a)
-        if cat_code == "job_tech":
-            # Job abilities are added with exact ABP / Job level metadata below
-            continue
-        if cat_code == "enemy":
-            # Deduplicate identical enemy variants by (name_ko, mp, power, attr)
-            dedup_key = (n_ko, f"{a['use_value']}:{a['standard_value']}:{a['attribute_id']}")
-            if dedup_key in seen_player_keys:
-                continue
-            seen_player_keys.add(dedup_key)
-
+        if forced_cat:
+            cat_code = forced_cat
         attr_id = int(a["attribute_id"])
         rng_id = int(a["battle_renge_id"] or a["renge_id"] or 0)
         rng_ko, rng_en = RANGE_META.get(rng_id, (f"범위#{rng_id}", f"Range#{rng_id}"))
-        entry = {
+        return {
             "uid": f"ab_{aid}",
             "id": aid,
             "kind": "ability",
             "category": cat_code,
             "category_ko": cat_ko,
             "ko": n_ko,
-            "en": n_en or n_ko,
+            "en": n_en,
             "desc_ko": d_ko,
             "desc_en": d_en,
             "lv": int(a["ability_lv"]),
@@ -291,6 +353,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "wait": int(a["ability_wait"]),
             "buy": int(a["buy"]),
             "attr": ATTR_META.get(attr_id, ATTR_META[0]),
+            "range_id": rng_id,
             "range_ko": rng_ko,
             "range_en": rng_en,
             "pierce_reflect": a["invalid_reflection"] == "1",
@@ -308,9 +371,27 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "conditions": conds_by_group.get(a["condition_group_id"], []),
             "monsters": ability_to_monsters.get(aid, []),
         }
-        entries.append(entry)
 
-    # 2. All 100 Job-Learned Abilities (learning.csv x exp_table.csv x content.csv)
+    entries: List[Dict[str, object]] = []
+    seen_player_keys: Set[Tuple[str, str]] = set()
+    for a in abil_csv:
+        c = content_by_ab.get(a["id"])
+        if not c:
+            continue
+        n_ko = clean_text(ko.get(c["mes_id_name"], ""))
+        if not n_ko:
+            continue
+        cat_code, _, _ = classify_ability(a)
+        if cat_code == "job_tech":
+            continue
+        if cat_code == "enemy":
+            dedup_key = (n_ko, f"{a['use_value']}:{a['standard_value']}:{a['attribute_id']}")
+            if dedup_key in seen_player_keys:
+                continue
+            seen_player_keys.add(dedup_key)
+        entries.append(make_ability_entry(a))
+
+    # 2. All 100 Job-Learned Abilities
     learn_by_job: Dict[str, List[Dict[str, str]]] = collections.defaultdict(list)
     for lr in learn_csv:
         learn_by_job[lr["job_id"]].append(lr)
@@ -334,7 +415,6 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             d_ko = clean_text(ko.get(crow.get("mes_id_description", ""), ""))
             d_en = clean_text(en.get(crow.get("mes_id_description", ""), ""))
             is_passive = ctype == "4"
-            # Check linked ability/command stats
             linked_ab = None
             if ctype == "4" and tval in abil_by_id:
                 linked_ab = abil_by_id[tval]
@@ -366,6 +446,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                     "wait": int(linked_ab["ability_wait"]) if linked_ab else 0,
                     "buy": 0,
                     "attr": ATTR_META.get(attr_id, ATTR_META[0]),
+                    "range_id": int(linked_ab["battle_renge_id"] or 0) if linked_ab else 0,
                     "range_ko": "상시/패시브" if is_passive else "커맨드",
                     "range_en": "Passive" if is_passive else "Command",
                     "pierce_reflect": (linked_ab["invalid_reflection"] == "1") if linked_ab else False,
@@ -385,17 +466,24 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 }
             )
 
-    # Bundle battle simulation sprites (backgrounds, iconic monsters, party members, weapon)
+    # Bundle 13 authentic battle backgrounds
     bg_out = out_dir / "sprites" / "bg"
     bg_out.mkdir(parents=True, exist_ok=True)
     sim_bgs = []
     bg_presets = [
         ("BG_FF5_01.png", "초원 (Plains)"),
-        ("BG_FF5_03.png", "사막 (Desert)"),
         ("BG_FF5_05.png", "동굴/던전 (Cavern)"),
-        ("BG_FF5_15.png", "성채/탑 (Castle)"),
+        ("BG_FF5_07.png", "차원의 틈 폭포 (Omega Cave)"),
+        ("BG_FF5_10.png", "배리어 타워 (Barrier Tower)"),
+        ("BG_FF5_11.png", "발 성 지하 (Castle Bal)"),
+        ("BG_FF5_15.png", "고대 도서관/성채 (Library)"),
+        ("BG_FF5_19.png", "엑스데스 결전 (Exdeath)"),
+        ("BG_FF5_20.png", "엑스데스 성 (Exdeath Castle)"),
         ("BG_FF5_21.png", "빅 브릿지 (Big Bridge)"),
-        ("BG_FF5_31.png", "차원의 틈 (Interdimensional Rift)"),
+        ("BG_FF5_22.png", "화력선 (Fire-Powered Ship)"),
+        ("BG_FF5_23.png", "차원의 틈 최심부 (Rift Deep)"),
+        ("BG_FF5_28.png", "무의 세계 최종전 (The Void)"),
+        ("BG_FF5_29.png", "가라앉은 월스의 탑 (Walse Tower)"),
     ]
     for fname, label in bg_presets:
         src = assets_root / "battle_bg" / fname
@@ -403,31 +491,81 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             shutil.copy2(src, bg_out / fname)
             sim_bgs.append({"id": fname.replace(".png", ""), "label": label, "src": f"sprites/bg/{fname}"})
 
-    # Copy party companion poses (p002 Lenna WhiteMage j05, p003 Galuf Knight j07, p004 Faris BlackMage j06)
-    party_out = out_dir / "sprites" / "party"
-    party_out.mkdir(parents=True, exist_ok=True)
-    sim_party = []
-    party_presets = [
-        ("p001", "바츠", "j00"),
-        ("p002", "레나", "j05"),
-        ("p003", "가라프", "j07"),
-        ("p004", "파리스", "j06"),
-    ]
-    for pid, pname, jcode in party_presets:
-        pdir = bc_root / f"bc_ff5_{pid}_{jcode}"
-        if not pdir.exists():
-            pdir = bc_root / f"bc_ff5_{pid}_j00"
-        poses: Dict[str, str] = {}
-        if pdir.exists():
-            for pose in ("Default_00", "Ready_00", "SkillReady_00", "SkillReady_01", "LeftAttack_00", "LeftAttack_01", "Damage_00", "Win_00"):
-                src = pdir / f"{pose}.png"
-                if src.exists():
-                    dst_nm = f"{pid}_{pose}.png"
-                    shutil.copy2(src, party_out / dst_nm)
-                    poses[pose] = f"sprites/party/{dst_nm}"
-        sim_party.append({"id": pid, "name": pname, "poses": poses})
+    # Bundle 12 Representative FF5 Weapons from weapon.csv + battle_extra_data.json + wp_ff5_* PNGs
+    wp_out = out_dir / "sprites" / "weapons"
+    wp_out.mkdir(parents=True, exist_ok=True)
+    weapon_by_id = {int(w["id"]): w for w in weapon_csv}
+    beq_by_id = {int(b["id"]): b["asset_name"] for b in beq_asset_csv}
+    wprog_by_wid = {r["weapon_id"]: r for r in battle_extra.get("weapon_prog_list", [])}
+    enh_by_cid = {r["content_id"]: r["attribute_ids"] for r in battle_extra.get("attribute_enhancement_weapon", [])}
+    add_ab_by_wid = {r["weapon_id"]: r for r in battle_extra.get("add_ability_weapon", [])}
+    add_cond_by_cid = {r["content_id"]: r for r in battle_extra.get("add_condition_weapon", [])}
+    chg_ab_by_cid = {r["content_id"]: r for r in battle_extra.get("change_ability_by_weapon", [])}
 
-    # Copy iconic monsters with real attribute resistances, stats, ABP, and sc_ai_*.json scripts
+    wp_sprite_root = assets_root / "sprites" / "weapon"
+    weapon_presets_spec = [
+        ("excalibur", 34, "wp_ff5_sw04_c00"),
+        ("ragnarok", 35, "wp_ff5_sw07_c00"),
+        ("brave_blade", 37, "wp_ff5_sw00_c00"),
+        ("chicken_knife", 14, "wp_ff5_kn00_c00"),
+        ("air_knife", 8, "wp_ff5_kn00_c03"),
+        ("masamune", 66, "wp_ff5_ka01_c00"),
+        ("dragon_lance", 47, "wp_ff5_sp01_c00"),
+        ("rune_axe", 56, "wp_ff5_ax03_c00"),
+        ("yoichi_bow", 97, "wp_ff5_bw01_c00"),
+        ("wizard_rod", 75, "wp_ff5_ro00_c05"),
+        ("sages_staff", 82, "wp_ff5_st00_c03"),
+        ("dragon_whisker", 109, "wp_ff5_wi00_c04"),
+        ("apollo_harp", 103, "wp_ff5_ha00_c02"),
+    ]
+    sim_weapons = []
+    for wkey, wid, fallback_dir in weapon_presets_spec:
+        w = weapon_by_id.get(wid)
+        if not w:
+            continue
+        crow = content_by_wp.get(str(wid), {})
+        cid = int(crow["id"]) if crow else 0
+        w_ko = clean_text(ko.get(crow.get("mes_id_name", ""), f"wp_{wid}"))
+        w_en = clean_text(en.get(crow.get("mes_id_name", ""), w_ko))
+        wp_info = wprog_by_wid.get(wid, {})
+        aname = beq_by_id.get(int(w.get("battle_equipment_asset_id") or 0), fallback_dir)
+        sdir = wp_sprite_root / aname
+        if not (sdir / "Default_00.png").exists():
+            sdir = wp_sprite_root / fallback_dir
+        spr_rel = ""
+        if (sdir / "Default_00.png").exists():
+            dst = f"{wkey}.png"
+            shutil.copy2(sdir / "Default_00.png", wp_out / dst)
+            spr_rel = f"sprites/weapons/{dst}"
+        # Chicken Knife base attack in CSV is 0 (scales up to 127 from flees); give authentic maxed 127 preset
+        atk_val = 127 if wid == 14 else int(w["attack"])
+        sim_weapons.append(
+            {
+                "key": wkey,
+                "id": wid,
+                "ko": w_ko,
+                "en": w_en,
+                "attack": atk_val,
+                "accuracy": int(w["accuracy_rate"]),
+                "weight": int(w["weight"]),
+                "attr_id": int(w["attribute_id"]),
+                "back_ok": w["back_flag"] == "1" or wp_info.get("weapon_prog") in ("BOW1", "BOW2", "SP_BOW", "WHIP", "ROD", "GRAVITON", "AQ_BREATH"),
+                "weapon_prog": wp_info.get("weapon_prog", "SWORD"),
+                "data_a": wp_info.get("data_a", 0),
+                "data_b": wp_info.get("data_b", 0),
+                "data_c": wp_info.get("data_c", 0),
+                "elem_boost": enh_by_cid.get(cid, [7] if wid == 34 else []),
+                "add_ability": add_ab_by_wid.get(wid),
+                "add_condition": add_cond_by_cid.get(cid),
+                "change_ability": chg_ab_by_cid.get(cid),
+                "sprite": spr_rel,
+            }
+        )
+
+    # Copy sword fallback
+    sword_rel = sim_weapons[0]["sprite"] if sim_weapons else ""
+
+    # Copy iconic encounters (15 authentic FF5 encounters with real AI scripts, resistances, Korean dialogue!)
     attr_resist_by_grp: Dict[str, Dict[int, int]] = collections.defaultdict(dict)
     for r in attr_grp_csv:
         attr_resist_by_grp[r["group_id"]][int(r["attribute_id"])] = int(r["type_id"])
@@ -448,57 +586,279 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     mn_png_index = {f.stem.lower(): f for f in mn_dir.glob("*.png")}
     mt_png_index = {f.stem.lower(): f for f in (assets_root / "sprites" / "monster").glob("*.png")}
     mon_by_id = {int(r["id"]): r for r in mon_csv}
-    sim_monsters = []
-    for mid, count, default_bg in [
-        (1, 3, "BG_FF5_01"),
-        (217, 1, "BG_FF5_21"),
-        (357, 1, "BG_FF5_15"),
-        (254, 1, "BG_FF5_31"),
-        (385, 1, "BG_FF5_31"),
-        (12, 1, "BG_FF5_05"),
-    ]:
+
+    copied_mon_sprites: Dict[int, str] = {}
+
+    def ensure_mon_sprite(mid: int) -> str:
+        if mid in copied_mon_sprites:
+            return copied_mon_sprites[mid]
         mr = mon_by_id.get(mid)
         if not mr:
-            continue
+            return ""
         key = mon_asset_map.get(mr["monster_asset_id"], "")
+        if key == "mn_ff5_999_c00":
+            copied_mon_sprites[mid] = ""
+            return ""
         src_file = mn_png_index.get(key) or mt_png_index.get(key.replace("mn_", "mt_") + "_thumbnail")
-        src_rel = ""
         if src_file and src_file.exists():
             dst_nm = f"mon_{mid}_{src_file.name}"
             shutil.copy2(src_file, mon_out / dst_nm)
-            src_rel = f"sprites/monsters/{dst_nm}"
+            copied_mon_sprites[mid] = f"sprites/monsters/{dst_nm}"
+            return copied_mon_sprites[mid]
+        copied_mon_sprites[mid] = ""
+        return ""
+
+    referenced_ai_ability_ids: Set[int] = set()
+    boss_messages: Dict[str, str] = {}
+
+    def load_ai_for_monster(mr: Dict[str, str]) -> Tuple[str, dict | None]:
         ai_name = ai_script_by_id.get(mr["script_id"], "")
-        ai_json = None
-        if ai_name and (ai_dir / f"{ai_name}.json").exists():
-            try:
-                ai_json = json.loads((ai_dir / f"{ai_name}.json").read_text(encoding="utf-8", errors="ignore"))
-            except Exception:
-                ai_json = None
-        sim_monsters.append(
-            {
-                "id": mid,
-                "ko": clean_text(ko.get(mr["mes_id_name"], str(mid))),
-                "en": clean_text(en.get(mr["mes_id_name"], str(mid))),
-                "lv": int(mr["lv"]),
-                "hp": int(mr["hp"]),
-                "mp": int(mr["mp"]),
-                "exp": int(mr["exp"]),
-                "abp": abp_by_mon.get(mid, 5),
-                "str": int(mr["strength"] or 30),
-                "agi": int(mr["agility"] or 25),
-                "mag": int(mr["magic"] or 25),
-                "weight": int(mr["weight"] or 0),
-                "defense": int(mr["defense"]),
-                "mdef": int(mr["ability_defense"]),
-                "is_boss": mr["boss"] == "1" or int(mr["hp"]) >= 10000,
-                "attr_resist": attr_resist_by_grp.get(mr["resistance_attribute"], {}),
-                "count": count,
-                "default_bg": default_bg,
-                "src": src_rel,
-                "ai_name": ai_name,
-                "ai_script": ai_json,
-            }
-        )
+        if not ai_name:
+            return "", None
+        jf = ai_dir / f"{ai_name}.json"
+        if not jf.exists():
+            # Handle apostrophe sanitized filename (e.g. Objetd'Art -> Objetd_Art)
+            safe_name = ai_name.replace("'", "_")
+            jf = ai_dir / f"{safe_name}.json"
+        if not jf.exists():
+            return ai_name, None
+        try:
+            ai_json = json.loads(jf.read_text(encoding="utf-8", errors="ignore"))
+        except Exception:
+            return ai_name, None
+        for ins in ai_json.get("Mnemonics", []):
+            mn = ins.get("mnemonic", "")
+            op = ins.get("operands") or {}
+            for s in op.get("sValues", []):
+                if s and s in ko_all and ko_all[s]:
+                    boss_messages[s] = clean_text(ko_all[s])
+            if any(k in mn for k in ("Act", "Counter", "FinalAttack", "RecevieAbility")):
+                for v in op.get("iValues", []):
+                    if isinstance(v, int) and str(v) in abil_by_id:
+                        referenced_ai_ability_ids.add(v)
+        return ai_name, ai_json
+
+    def build_unit_spec(mid: int, custom_name: str = "", x: int = 126, y: int = 124, slot_id: int = 0, hidden_sprite: bool = False, extra_sprites: Dict[str, str] | None = None) -> Dict[str, object]:
+        mr = mon_by_id[mid]
+        ai_name, ai_json = load_ai_for_monster(mr)
+        spr = "" if hidden_sprite else ensure_mon_sprite(mid)
+        return {
+            "id": mid,
+            "slot": slot_id,
+            "ko": custom_name or clean_text(ko.get(mr["mes_id_name"], str(mid))),
+            "en": clean_text(en.get(mr["mes_id_name"], str(mid))),
+            "lv": int(mr["lv"]),
+            "hp": int(mr["hp"]),
+            "mp": int(mr["mp"]),
+            "exp": int(mr["exp"]),
+            "abp": abp_by_mon.get(mid, 5),
+            "str": int(mr["strength"] or 30),
+            "attack": int(mr["attack"] or 30),
+            "agi": int(mr["agility"] or 25),
+            "mag": int(mr["magic"] or 25),
+            "weight": int(mr["weight"] or 0),
+            "defense": int(mr["defense"]),
+            "mdef": int(mr["ability_defense"]),
+            "evasion": int(mr["evasion_rate"] or 0),
+            "is_boss": mr["boss"] == "1" or int(mr["hp"]) >= 10000,
+            "is_undead": mr["species"] == "4",
+            "attr_resist": attr_resist_by_grp.get(mr["resistance_attribute"], {}),
+            "x": x,
+            "y": y,
+            "src": spr,
+            "alt_sprites": extra_sprites or {},
+            "ai_name": ai_name,
+            "ai_script": ai_json,
+        }
+
+    # Pre-register extra iconic Korean lines that appear in battle_script/AI
+    for extra_k in ("M182_01", "M244_01", "M244_02", "E0088_00_322_b_01_02", "E0088_00_322_b_01_03", "E0088_00_322_b_01_04", "E0088_00_322_b_01_05", "E0088_00_322_b_02_01", "E0352_00_569_b_17_01", "E0352_00_569_b_17_02", "E0352_00_569_b_01_01", "E0124_00_403_b_08", "E0124_00_403_b_09_01", "E0124_00_403_b_09_02", "M205_01_01"):
+        if extra_k in ko_all and ko_all[extra_k]:
+            boss_messages[extra_k] = clean_text(ko_all[extra_k])
+
+    lf_alts = {
+        "human": ensure_mon_sprite(290),
+        "hand": ensure_mon_sprite(291),
+        "tornado": ensure_mon_sprite(292),
+    }
+
+    encounters_spec = [
+        {
+            "id": 1,
+            "key": "goblin3",
+            "ko": "고블린 ×3",
+            "en": "Goblin x3",
+            "subtitle": "초반 연습전 · Lv.6 HP 16 ×3",
+            "default_bg": "BG_FF5_01",
+            "units": [
+                build_unit_spec(1, "고블린 A", 88, 92, 1),
+                build_unit_spec(1, "고블린 B", 148, 126, 2),
+                build_unit_spec(1, "고블린 C", 92, 162, 3),
+            ],
+        },
+        {
+            "id": 170,
+            "key": "statues5",
+            "ko": "발 성 석상 ×5 (ABP 성지!)",
+            "en": "Objet d'Art x5",
+            "subtitle": "Lv.45 HP 3,300 ×5 · 금침/레벨5 데스 명소 · ABP +8",
+            "default_bg": "BG_FF5_11",
+            "units": [
+                build_unit_spec(170, "석상 A", 76, 86, 1),
+                build_unit_spec(170, "석상 B", 144, 88, 2),
+                build_unit_spec(170, "석상 C", 110, 124, 3),
+                build_unit_spec(170, "석상 D", 76, 162, 4),
+                build_unit_spec(170, "석상 E", 144, 164, 5),
+            ],
+        },
+        {
+            "id": 290,
+            "key": "liquid_flame",
+            "ko": "리퀴드 플레임 (3형태 변신)",
+            "en": "Liquid Flame",
+            "subtitle": "Lv.19 HP 3,000 · 피격 시 인간↔손↔회오리 변신",
+            "default_bg": "BG_FF5_22",
+            "gimmick": "liquid_flame",
+            "units": [build_unit_spec(290, "리퀴드 플레임", 124, 126, 1, extra_sprites=lf_alts)],
+        },
+        {
+            "id": 33,
+            "key": "byblos",
+            "ko": "비블로스 (고대 도서관)",
+            "en": "Byblos",
+            "subtitle": "Lv.24 HP 3,600 · 화염 약점 · 이프리트 반응 대사",
+            "default_bg": "BG_FF5_15",
+            "units": [build_unit_spec(33, "비블로스", 124, 124, 1)],
+        },
+        {
+            "id": 327,
+            "key": "atomos",
+            "ko": "아토모스 (배리어 타워)",
+            "en": "Atomos",
+            "subtitle": "Lv.41 HP 19,997 · 코메트 2연타 + 웜홀",
+            "default_bg": "BG_FF5_10",
+            "units": [build_unit_spec(327, "아토모스", 120, 126, 1)],
+        },
+        {
+            "id": 315,
+            "key": "gilgamesh_bridge",
+            "ko": "길가메시 (빅 브리지의 사투)",
+            "en": "Gilgamesh (Big Bridge)",
+            "subtitle": "Lv.28 HP 6,500 · HP 2,500 이하 명대사+프로테스/쉘/헤이스트!",
+            "default_bg": "BG_FF5_21",
+            "gimmick": "gilgamesh_bridge",
+            "units": [build_unit_spec(315, "길가메시", 126, 124, 1)],
+        },
+        {
+            "id": 334,
+            "key": "gilgamesh_excalipoor",
+            "ko": "길가메시 (엑스칼리퍼 4차전)",
+            "en": "Gilgamesh (Excalipoor)",
+            "subtitle": "Lv.67 HP 60,000 · '최강의 검이라며!' 원작 대사",
+            "default_bg": "BG_FF5_20",
+            "units": [build_unit_spec(334, "길가메시(변신)", 126, 122, 1)],
+        },
+        {
+            "id": 357,
+            "key": "exdeath",
+            "ko": "엑스데스",
+            "en": "Exdeath",
+            "subtitle": "Lv.63 HP 50,000 · 진공파·플레어·메테오·화이트홀",
+            "default_bg": "BG_FF5_19",
+            "units": [build_unit_spec(357, "엑스데스", 128, 122, 1)],
+        },
+        {
+            "id": 369,
+            "key": "necrophobe",
+            "ko": "네크로포비아 + 배리어 ×4",
+            "en": "Necrophobe & Barriers",
+            "subtitle": "Lv.66 HP 44,044 · 배리어 4기 파괴 전 무적 + 원작 대사!",
+            "default_bg": "BG_FF5_23",
+            "gimmick": "necrophobe",
+            "intro_msg": "E0352_00_569_b_17_01",
+            "units": [
+                build_unit_spec(369, "네크로포비아", 104, 124, 5),
+                build_unit_spec(386, "배리어 A", 168, 76, 1),
+                build_unit_spec(386, "배리어 B", 184, 108, 3),
+                build_unit_spec(386, "배리어 C", 184, 142, 7),
+                build_unit_spec(386, "배리어 D", 168, 174, 9),
+            ],
+        },
+        {
+            "id": 388,
+            "key": "neo_exdeath",
+            "ko": "네오 엑스데스 (최종보스 4파츠!)",
+            "en": "Neo Exdeath (4 Parts)",
+            "subtitle": "4부위 각 HP 50,000~60,000 · 그랜드크로스·알마게스트·메테오",
+            "default_bg": "BG_FF5_28",
+            "gimmick": "neo_exdeath",
+            "backdrop_sprite": ensure_mon_sprite(388),
+            "units": [
+                build_unit_spec(387, "네오 엑스데스 [알마게스트]", 110, 158, 5, hidden_sprite=True),
+                build_unit_spec(388, "네오 엑스데스 [배큐엄]", 142, 134, 2, hidden_sprite=True),
+                build_unit_spec(389, "네오 엑스데스 [그랜드크로스]", 152, 86, 1, hidden_sprite=True),
+                build_unit_spec(390, "네오 엑스데스 [메테오]", 86, 98, 9, hidden_sprite=True),
+            ],
+        },
+        {
+            "id": 254,
+            "key": "omega",
+            "ko": "오메가 (숨겨진 최강 보스)",
+            "en": "Omega",
+            "subtitle": "Lv.119 HP 55,530 · 번개 약점 / 7속성 흡수 · 피격 반격!",
+            "default_bg": "BG_FF5_07",
+            "units": [build_unit_spec(254, "오메가", 124, 128, 1)],
+        },
+        {
+            "id": 385,
+            "key": "shinryu",
+            "ko": "신룡 (숨겨진 최강 보스)",
+            "en": "Shinryu",
+            "subtitle": "Lv.97 HP 55,500 · 개막 타이드 웨이브 + 마이티 가드!",
+            "default_bg": "BG_FF5_23",
+            "units": [build_unit_spec(385, "신룡", 124, 120, 1)],
+        },
+        {
+            "id": 353,
+            "key": "gogo",
+            "ko": "흉내쟁이 고고",
+            "en": "Famed Mimic Gogo",
+            "subtitle": "Lv.77 HP 47,714 · 가라앉은 월스의 탑",
+            "default_bg": "BG_FF5_29",
+            "units": [build_unit_spec(353, "흉내쟁이 고고", 124, 124, 1)],
+        },
+        {
+            "id": 284,
+            "key": "twintania",
+            "ko": "트윈타니아 (기가플레어)",
+            "en": "Twintania",
+            "subtitle": "Lv.30 HP 50,000 · 기가플레어 차징 시 즉사 취약!",
+            "default_bg": "BG_FF5_23",
+            "units": [build_unit_spec(284, "트윈타니아", 124, 122, 1)],
+        },
+        {
+            "id": 12,
+            "key": "magic_pot",
+            "ko": "매직 포트 ('엘릭서 주세요!')",
+            "en": "Magic Pot",
+            "subtitle": "Lv.91 HP 65,255 · 방어 255 / 마방 255 · ABP +100",
+            "default_bg": "BG_FF5_05",
+            "gimmick": "magic_pot",
+            "intro_msg": "M244_01",
+            "units": [build_unit_spec(12, "매직 포트", 124, 134, 1)],
+        },
+    ]
+
+    # Bundle ALL enemy/AI abilities referenced by the 15 encounters + core utility abilities (Curaga, Haste, Golem, Elixir, Protect, Shell, Blink, Regen, Flare, Bahamut, Goblin Punch, Rapid Fire, Jump, Zeninage, etc.)
+    for must_aid in (1, 7, 20, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 107, 114, 115, 117, 119, 120, 125, 139, 140, 141, 143, 148, 152, 155, 157, 161, 171, 175, 176, 189, 193, 217, 381, 383, 391, 396, 404, 405, 415, 419, 420, 431, 451, 452, 455, 462, 474, 479, 608, 632, 633, 634, 691, 898, 899, 900, 901, 909):
+        if str(must_aid) in abil_by_id:
+            referenced_ai_ability_ids.add(must_aid)
+
+    ai_abilities: Dict[str, Dict[str, object]] = {}
+    for aid in sorted(referenced_ai_ability_ids):
+        arow = abil_by_id.get(str(aid))
+        if arow:
+            ai_abilities[str(aid)] = make_ability_entry(arow)
 
     # Copy real FF5 effect textures (PNGs from effects_textures) for authentic additive FX rendering
     fx_out = out_dir / "sprites" / "fx"
@@ -526,20 +886,12 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             shutil.copy2(src, fx_out / fname)
             sim_fx[fk] = f"sprites/fx/{fname}"
 
-    # Copy sword weapon sprite
-    sword_rel = ""
-    sword_src = assets_root / "sprites" / "weapon" / "wp_ff5_sw00_c00" / "Default_00.png"
-    if sword_src.exists():
-        shutil.copy2(sword_src, out_dir / "sprites" / "weapon_sword.png")
-        sword_rel = "sprites/weapon_sword.png"
-
-    # Category summary counts
     cat_counts = collections.Counter(e["category"] for e in entries)
 
     catalog = {
         "meta": {
-            "title": "FINAL FANTASY V Pixel Remaster — 마법·스킬·어빌리티 실측 일람표",
-            "source": "FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2 (Unity 2019.4 / master_assets_all)",
+            "title": "FINAL FANTASY V Pixel Remaster — 마법·스킬·어빌리티 실측 일람표 & 원작 전투 시뮬레이터",
+            "source": "FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2 (Unity 2019.4 / master_assets_all / battle_extra_data / libil2cpp.so)",
             "total_entries": len(entries),
             "total_jobs": len(jobs_out),
             "category_counts": dict(cat_counts),
@@ -547,7 +899,12 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "battle_sim": {
             "backgrounds": sim_bgs,
             "party": sim_party,
-            "monsters": sim_monsters,
+            "party_job_sprites": party_job_sprites,
+            "weapons": sim_weapons,
+            "encounters": encounters_spec,
+            "monsters": encounters_spec,  # backward-compatible alias
+            "ai_abilities": ai_abilities,
+            "boss_messages": boss_messages,
             "fx_sprites": sim_fx,
             "sword_sprite": sword_rel,
         },
@@ -560,7 +917,6 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     data_out.mkdir(parents=True, exist_ok=True)
     (data_out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-    # Copy frontend static files
     for fname in ("index.html", "styles.css", "app.js", "ff5-battle-engine.js", "battle-sim.js"):
         src = frontend_src / fname
         if src.exists():
@@ -570,8 +926,12 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "entries": len(entries),
         "jobs": len(jobs_out),
         "job_sprites": job_sprites_copied,
+        "party_job_sprites": party_job_sprites_copied,
+        "sim_weapons": len(sim_weapons),
         "sim_bgs": len(sim_bgs),
-        "sim_monsters": len(sim_monsters),
+        "sim_encounters": len(encounters_spec),
+        "ai_abilities": len(ai_abilities),
+        "boss_messages": len(boss_messages),
         "sim_fx": len(sim_fx),
         "categories": dict(cat_counts),
     }
