@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """
-Pure-Python Blizzard Heroes of the Storm (.m3 MD34 -> glTF 2.0 .glb) and
+Pure-Python Blizzard Heroes of the Storm (.m3/.m3a MD34 -> glTF 2.0 .glb) and
 (.dds DXT1/DXT3/DXT5/BGRA32 -> .png) offline asset converter (zero external deps).
 
-Supports:
+v3 Capabilities:
   - Geometry: POSITION, NORMAL, TEXCOORD_0 (Blizzard Z-up -> glTF Y-up via R_x(-90°))
   - Skeletal Skinning: BONE v1 hierarchy, IREF inverseBindMatrices (IBM = IREF * C^-1),
     per-region DIV_ boneLookup (U16_) remapping, JOINTS_0 (u16x4), WEIGHTS_0 (f32x4)
+  - Skeletal Animations (M3 embedded & external .m3a): SEQS v2 + STG_ v0 + STC_ v4 +
+    SD3V v0 (translation/scale) + SD4Q v0 (rotation) matched by BONE animId, with
+    shared timestamp accessor deduplication and Y-up root-bone keyframe transform
   - PBR Materials & Embedded Textures: BAT_ -> MATM -> MAT_ v19 -> LAYR v26
     (Diffuse baseColorTexture, Emissive emissiveTexture, DXT5nm Normal normalTexture)
     decoded directly from extracted HoS .dds assets into embedded PNG bufferViews.
 
 Usage:
-  py convert_m3_dds.py --m3 input.m3 --out output.glb
+  py convert_m3_dds.py --m3 input.m3 [--m3a anims.m3a] --out output.glb
   py convert_m3_dds.py --dds input.dds --out output.png
   py convert_m3_dds.py --sample-pack
 """
@@ -20,6 +23,7 @@ Usage:
 import argparse
 import json
 import math
+import shutil
 import struct
 import zlib
 from pathlib import Path
@@ -31,6 +35,7 @@ ALIASES_JSON = EXTRACTED_ROOT / "asset_aliases.json"
 DEFAULT_OUT_DIR = REPO_ROOT / "artifacts" / "hos-godot-assets"
 
 SQRT2_HALF = math.sqrt(0.5)
+Q_ZUP_TO_YUP = (-SQRT2_HALF, 0.0, 0.0, SQRT2_HALF)  # R_x(-90°): (x, y, z) -> (x, z, -y)
 
 # Precompute RGB565 -> (r, g, b) lookup table for faster pure-Python DXT decoding
 _RGB565_LUT: list[tuple[int, int, int]] = [
@@ -233,6 +238,136 @@ def convert_dds_to_png(dds_path: Path, png_path: Path) -> dict:
 
 
 # =============================================================================
+# Pure-Python IMA-ADPCM (0x0011) -> 16-bit PCM WAV Decoder
+# =============================================================================
+_IMA_INDEX_TABLE = (-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8)
+_IMA_STEP_TABLE = (
+    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31,
+    34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143,
+    157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658,
+    724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024,
+    3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899,
+    15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
+)
+
+
+def _ima_step(nibble: int, pred: int, idx: int) -> tuple[int, int]:
+    step = _IMA_STEP_TABLE[idx]
+    diff = step >> 3
+    if nibble & 1:
+        diff += step >> 2
+    if nibble & 2:
+        diff += step >> 1
+    if nibble & 4:
+        diff += step
+    if nibble & 8:
+        pred -= diff
+    else:
+        pred += diff
+    if pred > 32767:
+        pred = 32767
+    elif pred < -32768:
+        pred = -32768
+    idx += _IMA_INDEX_TABLE[nibble]
+    if idx < 0:
+        idx = 0
+    elif idx > 88:
+        idx = 88
+    return pred, idx
+
+
+def convert_wav_to_pcm16(wav_in: Path, wav_out: Path) -> dict:
+    raw = wav_in.read_bytes()
+    if raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
+        raise ValueError(f"Not a RIFF WAVE file: {wav_in}")
+    fmt_tag = channels = sample_rate = block_align = bps = 0
+    data_chunk = b""
+    pos = 12
+    while pos + 8 <= len(raw):
+        cid, csz = struct.unpack_from("<4sI", raw, pos)
+        payload = raw[pos + 8 : pos + 8 + csz]
+        if cid == b"fmt " and len(payload) >= 16:
+            fmt_tag, channels, sample_rate, _, block_align, bps = struct.unpack_from("<HHIIHH", payload, 0)
+        elif cid == b"data":
+            data_chunk = payload
+        pos += 8 + csz + (csz & 1)
+
+    wav_out.parent.mkdir(parents=True, exist_ok=True)
+    if fmt_tag in (1, 3):
+        wav_out.write_bytes(raw)
+        return {"src": wav_in.name, "out": str(wav_out), "codec": "PCM" if fmt_tag == 1 else "IEEE_FLOAT", "channels": channels, "sample_rate": sample_rate, "bytes": len(raw)}
+    if fmt_tag != 0x0011 or channels not in (1, 2) or block_align < 4 * channels:
+        raise ValueError(f"Unsupported WAV format in {wav_in.name}: tag={fmt_tag:#06x} ch={channels} ba={block_align}")
+
+    pcm = bytearray()
+    n_blocks = len(data_chunk) // block_align
+    for bi in range(n_blocks):
+        bo = bi * block_align
+        preds = []
+        idxs = []
+        for c in range(channels):
+            p, ix, _ = struct.unpack_from("<hBB", data_chunk, bo + c * 4)
+            preds.append(p)
+            idxs.append(min(88, max(0, ix)))
+        for c in range(channels):
+            pcm.extend(struct.pack("<h", preds[c]))
+        body_off = bo + 4 * channels
+        body_end = bo + block_align
+        if channels == 1:
+            p, ix = preds[0], idxs[0]
+            for byte in data_chunk[body_off:body_end]:
+                p, ix = _ima_step(byte & 0x0F, p, ix)
+                pcm.extend(struct.pack("<h", p))
+                p, ix = _ima_step((byte >> 4) & 0x0F, p, ix)
+                pcm.extend(struct.pack("<h", p))
+        else:
+            # Stereo IMA-ADPCM: 4 bytes (8 nibbles) per channel interleaved
+            cur = body_off
+            while cur + 8 <= body_end:
+                ch_samples = [[], []]
+                for c in range(2):
+                    p, ix = preds[c], idxs[c]
+                    for byte in data_chunk[cur + c * 4 : cur + (c + 1) * 4]:
+                        p, ix = _ima_step(byte & 0x0F, p, ix)
+                        ch_samples[c].append(p)
+                        p, ix = _ima_step((byte >> 4) & 0x0F, p, ix)
+                        ch_samples[c].append(p)
+                    preds[c], idxs[c] = p, ix
+                for si in range(8):
+                    pcm.extend(struct.pack("<hh", ch_samples[0][si], ch_samples[1][si]))
+                cur += 8
+
+    byte_rate = sample_rate * channels * 2
+    pcm_ba = channels * 2
+    hdr = struct.pack(
+        "<4sI4s4sIHHIIHH4sI",
+        b"RIFF",
+        36 + len(pcm),
+        b"WAVE",
+        b"fmt ",
+        16,
+        1,  # PCM
+        channels,
+        sample_rate,
+        byte_rate,
+        pcm_ba,
+        16,
+        b"data",
+        len(pcm),
+    )
+    out_bytes = hdr + bytes(pcm)
+    wav_out.write_bytes(out_bytes)
+    return {
+        "src": wav_in.name,
+        "out": str(wav_out),
+        "codec": "IMA-ADPCM->PCM16",
+        "channels": channels,
+        "sample_rate": sample_rate,
+        "bytes": len(out_bytes),
+    }
+
+
+# =============================================================================
 # HoS Texture Resolver (Direct Mod Paths + asset_aliases.json Cache)
 # =============================================================================
 class TextureResolver:
@@ -274,7 +409,6 @@ class TextureResolver:
         if not rel.endswith(".dds"):
             return None
 
-        # 1. Relative to M3's own *.stormassets ancestor (hero/map mod overrides)
         if m3_path is not None:
             for parent in m3_path.parents:
                 if parent.name.lower().endswith(".stormassets"):
@@ -283,19 +417,16 @@ class TextureResolver:
                         return cand
                     break
 
-        # 2. Standard core/heroes mod roots
         for mod in ("heroes.stormmod", "core.stormmod", "heroesdata.stormmod"):
             cand = self.assets_root / "mods" / mod / "base.stormassets" / rel
             if cand.exists():
                 return cand
 
-        # 3. Basename lookup in heroes.stormmod textures folder
         bn = Path(rel).name
         tex_idx = self._ensure_tex_dir_index()
         if bn in tex_idx:
             return tex_idx[bn]
 
-        # 4. Alias table fallback (deduped CKeys across mods)
         aliases = self._ensure_aliases()
         if bn in aliases:
             cand = self.assets_root / aliases[bn]
@@ -348,35 +479,227 @@ def _sanitize_vec3(v: tuple[float, float, float], fallback: float = 0.0) -> list
 
 
 # =============================================================================
-# Pure-Python M3 (MD34) -> glTF 2.0 Binary (.glb) Converter
+# MD34 Binary Chunk Parser (shared by .m3 and .m3a)
+# =============================================================================
+def _parse_md34(raw: bytes, label: str) -> tuple[list[tuple[str, int, int, int]], int]:
+    magic, idx_off, idx_cnt = struct.unpack_from("<4sII", raw, 0)
+    if magic != b"43DM":
+        raise ValueError(f"Not an M3/M3A MD34 file: {label} (magic={magic!r})")
+    entries: list[tuple[str, int, int, int]] = []
+    for i in range(idx_cnt):
+        t, off, cnt, ver = struct.unpack_from("<4sIII", raw, idx_off + i * 16)
+        entries.append((t[::-1].decode("ascii", "replace"), off, cnt, ver))
+    return entries, idx_off
+
+
+def _md34_char(raw: bytes, entries: list[tuple[str, int, int, int]], ref_idx: int) -> str:
+    if 0 < ref_idx < len(entries) and entries[ref_idx][0] == "CHAR":
+        _, o, c, _ = entries[ref_idx]
+        return raw[o : o + c].rstrip(b"\x00").decode("utf-8", "replace")
+    return ""
+
+
+def _md34_span(entries: list[tuple[str, int, int, int]], idx_off: int, entry_idx: int) -> int:
+    nxt = entries[entry_idx + 1][1] if entry_idx + 1 < len(entries) else idx_off
+    return max(0, nxt - entries[entry_idx][1])
+
+
+def _extract_md34_animations(
+    raw: bytes,
+    entries: list[tuple[str, int, int, int]],
+    idx_off: int,
+    bone_anim_map: dict[int, tuple[int, str, bool]],
+    max_anims: int | None = None,
+) -> list[dict]:
+    """
+    Extract SEQS/STG_/STC_/SD3V/SD4Q animation clips from an MD34 buffer (.m3 or .m3a).
+    bone_anim_map: animId (u32) -> (bone_idx, path ['translation'|'rotation'|'scale'], is_root_bone)
+    Returns list of dicts: {name, duration_sec, tracks: [(bone_idx, path, times_f32, values_flat, is_quat)]}
+    """
+    seqs_i = next((i for i, e in enumerate(entries) if e[0] == "SEQS"), None)
+    stg_i = next((i for i, e in enumerate(entries) if e[0] == "STG_"), None)
+    stc_i = next((i for i, e in enumerate(entries) if e[0] == "STC_"), None)
+    if seqs_i is None or stg_i is None or stc_i is None:
+        return []
+
+    idx_cnt = len(entries)
+    so, sc, sv = entries[seqs_i][1], entries[seqs_i][2], entries[seqs_i][3]
+    seq_stride = 92 if sv == 2 else (_md34_span(entries, idx_off, seqs_i) // max(sc, 1))
+    seqs: list[tuple[str, int, int]] = []
+    for s in range(sc):
+        base = so + s * seq_stride
+        _, _, _, nref, _, start_ms, end_ms = struct.unpack_from("<7I", raw, base)
+        seqs.append((_md34_char(raw, entries, nref) or f"Anim_{s}", start_ms, end_ms))
+
+    sto, stc_n, _ = entries[stg_i][1], entries[stg_i][2], entries[stg_i][3]
+    stg_stride = _md34_span(entries, idx_off, stg_i) // max(stc_n, 1)
+    stgs: list[tuple[str, tuple[int, ...]]] = []
+    for g in range(stc_n):
+        base = sto + g * stg_stride
+        _, nref, _, ic, iref, _ = struct.unpack_from("<6I", raw, base)
+        gname = _md34_char(raw, entries, nref)
+        if 0 < iref < idx_cnt and ic > 0 and entries[iref][0] in ("U32_", "I32_"):
+            stc_indices = struct.unpack_from(f"<{ic}I", raw, entries[iref][1])
+        else:
+            stc_indices = ()
+        stgs.append((gname, stc_indices))
+
+    co, cc, cv = entries[stc_i][1], entries[stc_i][2], entries[stc_i][3]
+    stc_stride = 204 if cv == 4 else (_md34_span(entries, idx_off, stc_i) // max(cc, 1))
+
+    # Pre-index STC_ chunks
+    stcs: list[dict] = []
+    for c in range(cc):
+        base = co + c * stc_stride
+        aid_cnt, aid_ref, _ = struct.unpack_from("<III", raw, base + 20)
+        aref_cnt, aref_ref, _ = struct.unpack_from("<III", raw, base + 32)
+        if 0 < aid_ref < idx_cnt and 0 < aref_ref < idx_cnt and aid_cnt == aref_cnt and aid_cnt > 0:
+            aids = struct.unpack_from(f"<{aid_cnt}I", raw, entries[aid_ref][1])
+            arefs = [struct.unpack_from("<HH", raw, entries[aref_ref][1] + j * 4) for j in range(aref_cnt)]
+        else:
+            aids, arefs = (), []
+        # SD3V at slot 2 (+72), SD4Q at slot 3 (+84)
+        sd3v_cnt, sd3v_ref, _ = struct.unpack_from("<III", raw, base + 72)
+        sd4q_cnt, sd4q_ref, _ = struct.unpack_from("<III", raw, base + 84)
+        stcs.append(
+            {
+                "aids": aids,
+                "arefs": arefs,
+                "sd3v_ref": sd3v_ref if (0 < sd3v_ref < idx_cnt and entries[sd3v_ref][0] == "SD3V") else 0,
+                "sd3v_cnt": sd3v_cnt,
+                "sd4q_ref": sd4q_ref if (0 < sd4q_ref < idx_cnt and entries[sd4q_ref][0] == "SD4Q") else 0,
+                "sd4q_cnt": sd4q_cnt,
+            }
+        )
+
+    # Match SEQS to STG_ by index (falling back to name match)
+    stg_by_name = {gname: stc_indices for gname, stc_indices in stgs}
+    clips: list[dict] = []
+    used_names: dict[str, int] = {}
+
+    for si, (sname, start_ms, end_ms) in enumerate(seqs):
+        if max_anims is not None and len(clips) >= max_anims:
+            break
+        stc_indices = stgs[si][1] if (si < len(stgs) and stgs[si][0] == sname) else stg_by_name.get(sname, ())
+        if not stc_indices:
+            continue
+
+        # Collect best track per (bone_idx, path) across STC_ entries in this STG_
+        channel_map: dict[tuple[int, str], tuple[list[float], list[float], bool]] = {}
+        for ci in stc_indices:
+            if ci >= len(stcs):
+                continue
+            stc = stcs[ci]
+            for aid, (aidx, atype) in zip(stc["aids"], stc["arefs"]):
+                match = bone_anim_map.get(aid)
+                if match is None:
+                    continue
+                bone_k, path, is_root = match
+                if path in ("translation", "scale") and atype == 2 and stc["sd3v_ref"] and aidx < stc["sd3v_cnt"]:
+                    sd_off = entries[stc["sd3v_ref"]][1] + aidx * 32
+                    f_cnt, f_ref, _, _, _, k_cnt, k_ref, _ = struct.unpack_from("<8I", raw, sd_off)
+                    if f_cnt == 0 or f_cnt != k_cnt or f_ref >= idx_cnt or k_ref >= idx_cnt:
+                        continue
+                    frames = struct.unpack_from(f"<{f_cnt}i", raw, entries[f_ref][1])
+                    k_off = entries[k_ref][1]
+                    times: list[float] = []
+                    vals: list[float] = []
+                    last_t = -1.0
+                    for fi in range(f_cnt):
+                        t = max(0.0, float(frames[fi] - start_ms) / 1000.0)
+                        if t <= last_t:
+                            continue
+                        vx, vy, vz = struct.unpack_from("<3f", raw, k_off + fi * 12)
+                        if not (math.isfinite(vx) and math.isfinite(vy) and math.isfinite(vz)):
+                            continue
+                        if is_root and path == "translation":
+                            vx, vy, vz = vx, vz, -vy
+                        times.append(t)
+                        vals.extend((vx, vy, vz))
+                        last_t = t
+                    if times:
+                        ch_key = (bone_k, path)
+                        if ch_key not in channel_map or len(times) > len(channel_map[ch_key][0]):
+                            channel_map[ch_key] = (times, vals, False)
+
+                elif path == "rotation" and atype == 3 and stc["sd4q_ref"] and aidx < stc["sd4q_cnt"]:
+                    sd_off = entries[stc["sd4q_ref"]][1] + aidx * 32
+                    f_cnt, f_ref, _, _, _, k_cnt, k_ref, _ = struct.unpack_from("<8I", raw, sd_off)
+                    if f_cnt == 0 or f_cnt != k_cnt or f_ref >= idx_cnt or k_ref >= idx_cnt:
+                        continue
+                    frames = struct.unpack_from(f"<{f_cnt}i", raw, entries[f_ref][1])
+                    k_off = entries[k_ref][1]
+                    times = []
+                    vals = []
+                    last_t = -1.0
+                    prev_q: list[float] | None = None
+                    for fi in range(f_cnt):
+                        t = max(0.0, float(frames[fi] - start_ms) / 1000.0)
+                        if t <= last_t:
+                            continue
+                        qx, qy, qz, qw = struct.unpack_from("<4f", raw, k_off + fi * 16)
+                        if is_root:
+                            qn = _quat_normalize(_quat_mul(Q_ZUP_TO_YUP, (qx, qy, qz, qw)))
+                        else:
+                            qn = _quat_normalize((qx, qy, qz, qw))
+                        if prev_q is not None:
+                            dot = prev_q[0] * qn[0] + prev_q[1] * qn[1] + prev_q[2] * qn[2] + prev_q[3] * qn[3]
+                            if dot < 0.0:
+                                qn = [-qn[0], -qn[1], -qn[2], -qn[3]]
+                        prev_q = qn
+                        times.append(t)
+                        vals.extend(qn)
+                        last_t = t
+                    if times:
+                        ch_key = (bone_k, path)
+                        if ch_key not in channel_map or len(times) > len(channel_map[ch_key][0]):
+                            channel_map[ch_key] = (times, vals, True)
+
+        if not channel_map:
+            continue
+
+        # Ensure unique clip name
+        base_name = sname.strip() or f"Anim_{si}"
+        if base_name in used_names:
+            used_names[base_name] += 1
+            clip_name = f"{base_name}_{used_names[base_name]}"
+        else:
+            used_names[base_name] = 0
+            clip_name = base_name
+
+        dur = max(0.0, float(end_ms - start_ms) / 1000.0)
+        tracks = [
+            (bk, path, tv[0], tv[1], tv[2])
+            for (bk, path), tv in sorted(channel_map.items())
+        ]
+        clips.append({"name": clip_name, "duration": dur, "tracks": tracks})
+
+    return clips
+
+
+# =============================================================================
+# Pure-Python M3/M3A (MD34) -> glTF 2.0 Binary (.glb) Converter
 # =============================================================================
 def convert_m3_to_glb(
     m3_path: Path,
     glb_path: Path,
     *,
+    m3a_paths: list[Path] | None = None,
     embed_textures: bool = True,
     embed_skin: bool = True,
+    embed_anims: bool = True,
+    max_anims: int | None = None,
     resolver: TextureResolver | None = None,
 ) -> dict:
     b = m3_path.read_bytes()
-    magic, idx_off, idx_cnt = struct.unpack_from("<4sII", b, 0)
-    if magic != b"43DM":
-        raise ValueError(f"Not an M3 MD34 file: {m3_path} (magic={magic!r})")
-
-    entries: list[tuple[str, int, int, int]] = []
-    for i in range(idx_cnt):
-        t, off, cnt, ver = struct.unpack_from("<4sIII", b, idx_off + i * 16)
-        entries.append((t[::-1].decode("ascii", "replace"), off, cnt, ver))
+    entries, idx_off = _parse_md34(b, str(m3_path))
+    idx_cnt = len(entries)
 
     def get_char_str(ref_idx: int) -> str:
-        if 0 < ref_idx < idx_cnt and entries[ref_idx][0] == "CHAR":
-            _, o, c, _ = entries[ref_idx]
-            return b[o : o + c].rstrip(b"\x00").decode("utf-8", "replace")
-        return ""
+        return _md34_char(b, entries, ref_idx)
 
     def chunk_span(entry_idx: int) -> int:
-        nxt = entries[entry_idx + 1][1] if entry_idx + 1 < idx_cnt else idx_off
-        return max(0, nxt - entries[entry_idx][1])
+        return _md34_span(entries, idx_off, entry_idx)
 
     # Locate MODL & DIV_
     modl_idx = next((i for i, e in enumerate(entries) if e[0] == "MODL"), None)
@@ -397,7 +720,6 @@ def convert_m3_to_glb(
     regn_ver = entries[regn_ref][3]
     regn_stride = chunk_span(regn_ref) // max(regn_cnt, 1)
 
-    # Parse REGN entries (including firstBoneLookupIndex / numberOfBoneLookupIndices)
     regions: list[dict] = []
     total_verts = 0
     for r in range(regn_cnt):
@@ -464,7 +786,6 @@ def convert_m3_to_glb(
     bone_idx = next((i for i, e in enumerate(entries) if e[0] == "BONE"), None)
     iref_idx = next((i for i, e in enumerate(entries) if e[0] == "IREF"), None)
     bone_lookup: tuple[int, ...] = ()
-    # In MODL, boneLookup ref immediately follows the DIV_ ref (12 bytes later)
     for o in range(0, min(256, len(b) - modl_off - 24), 4):
         c_div, r_div, _ = struct.unpack_from("<III", b, modl_off + o)
         if r_div == div_idx and c_div == 1:
@@ -484,7 +805,6 @@ def convert_m3_to_glb(
     )
     bone_cnt = entries[bone_idx][2] if has_skin else 0
 
-    # Build vertex -> region lookup for bone index remapping
     vert_region: list[dict | None] = [None] * total_verts
     for reg in regions:
         fv, nv = reg["first_v"], reg["num_v"]
@@ -532,14 +852,12 @@ def convert_m3_to_glb(
                         j_out[k] = g_bone
                         w_out[k] = bw[k] * inv_sum
             else:
-                # Fallback rigid bind to region's first bone so vertex stays valid
                 fallback_bone = bone_lookup[first_bl] if first_bl < len(bone_lookup) else 0
                 j_out[0] = fallback_bone if fallback_bone < bone_cnt else 0
                 w_out[0] = 1.0
             joints_buf.extend(struct.pack("<4H", *j_out))
             weights_buf.extend(struct.pack("<4f", *w_out))
 
-        # Normal at offset 20 (4 u8s: nx, ny, nz, sign)
         if vstride >= 24:
             nx = (b[vo + 20] / 127.5) - 1.0
             ny = (b[vo + 21] / 127.5) - 1.0
@@ -554,7 +872,6 @@ def convert_m3_to_glb(
             gnx, gny, gnz = 0.0, 1.0, 0.0
         normals.extend(struct.pack("<3f", gnx, gny, gnz))
 
-        # UV0 at offset 24
         if vstride >= 28:
             if norm_uv:
                 u_raw, v_raw = struct.unpack_from("<2H", b, vo + 24)
@@ -581,7 +898,6 @@ def convert_m3_to_glb(
         c, ref, _ = struct.unpack_from("<III", b, mat_base + field_off)
         if c >= 1 and 0 < ref < idx_cnt and entries[ref][0] == "LAYR":
             lo = entries[ref][1]
-            # LAYR+0 is u32 id, LAYR+4 is imagePath CHAR ref (cnt, idx, flg)
             lc, lref, _ = struct.unpack_from("<III", b, lo + 4)
             if lc > 1:
                 return get_char_str(lref)
@@ -595,27 +911,24 @@ def convert_m3_to_glb(
             base = m_off + m * m_stride
             name_ref = struct.unpack_from("<I", b, base + 4)[0] if base + 8 <= len(b) else 0
             mat_name = get_char_str(name_ref) or f"{m3_path.stem}_mat_{m}"
-            diff_tex = read_layr_tex(base, 52)
-            emis_tex = read_layr_tex(base, 100)
-            norm_tex = read_layr_tex(base, 172)
             mat_defs.append(
                 {
                     "name": mat_name,
-                    "diff": diff_tex,
-                    "emis": emis_tex,
-                    "norm": norm_tex,
+                    "diff": read_layr_tex(base, 52),
+                    "emis": read_layr_tex(base, 100),
+                    "norm": read_layr_tex(base, 172),
                 }
             )
 
-    # Assemble binary buffer segments with helper
+    # Binary buffer builder
     bin_chunks: list[bytes] = []
     bin_offset = 0
     buffer_views: list[dict] = []
     accessors: list[dict] = []
 
-    def add_buffer_view(raw: bytes | bytearray, target: int | None = None) -> int:
+    def add_buffer_view(raw_data: bytes | bytearray, target: int | None = None) -> int:
         nonlocal bin_offset
-        raw_bytes = bytes(raw)
+        raw_bytes = bytes(raw_data)
         bv: dict = {"buffer": 0, "byteOffset": bin_offset, "byteLength": len(raw_bytes)}
         if target is not None:
             bv["target"] = target
@@ -627,7 +940,7 @@ def convert_m3_to_glb(
         return bv_idx
 
     def add_accessor(
-        raw: bytes | bytearray,
+        raw_data: bytes | bytearray,
         component_type: int,
         count: int,
         acc_type: str,
@@ -635,7 +948,7 @@ def convert_m3_to_glb(
         min_v: list[float] | None = None,
         max_v: list[float] | None = None,
     ) -> int:
-        bv_idx = add_buffer_view(raw, target=target)
+        bv_idx = add_buffer_view(raw_data, target=target)
         acc: dict = {
             "bufferView": bv_idx,
             "componentType": component_type,
@@ -656,7 +969,6 @@ def convert_m3_to_glb(
     acc_joints = add_accessor(joints_buf, 5123, total_verts, "VEC4", target=34962) if has_skin else None
     acc_weights = add_accessor(weights_buf, 5126, total_verts, "VEC4", target=34962) if has_skin else None
 
-    # Build glTF materials & embedded PNG images/textures
     if resolver is None and embed_textures:
         resolver = TextureResolver()
 
@@ -690,7 +1002,6 @@ def convert_m3_to_glb(
         embedded_tex_names.append(f"{dds_path.name} ({meta['width']}x{meta['height']} {meta['format']})")
         return tex_idx
 
-    # Map matm_idx -> gltf_material_idx
     matm_to_gltf: dict[int, int] = {}
 
     def get_gltf_material(matm_i: int | None) -> int:
@@ -704,7 +1015,6 @@ def convert_m3_to_glb(
             if m_type == 1 and 0 <= m_sub < len(mat_defs):
                 mat_def = mat_defs[m_sub]
         if mat_def is None and mat_defs:
-            # Fallback to primary standard material if composite/displacement ref
             mat_def = mat_defs[0]
 
         pbr: dict = {"metallicFactor": 0.08, "roughnessFactor": 0.72}
@@ -713,7 +1023,6 @@ def convert_m3_to_glb(
             "pbrMetallicRoughness": pbr,
         }
         if mat_def:
-            # Blizzard HoS hero/unit diffuse alpha holds team-color mask, so force opaque alpha on baseColor
             diff_tex_idx = embed_texture(mat_def["diff"], opaque_alpha=True)
             emis_tex_idx = embed_texture(mat_def["emis"], opaque_alpha=True)
             norm_tex_idx = embed_texture(mat_def["norm"], is_normal=True)
@@ -721,7 +1030,6 @@ def convert_m3_to_glb(
                 pbr["baseColorTexture"] = {"index": diff_tex_idx}
                 pbr["baseColorFactor"] = [1.0, 1.0, 1.0, 1.0]
             elif emis_tex_idx is not None:
-                # VFX meshes like RegenGlobe HeartInner only author an emissive map
                 pbr["baseColorTexture"] = {"index": emis_tex_idx}
                 pbr["baseColorFactor"] = [1.0, 1.0, 1.0, 1.0]
             else:
@@ -739,7 +1047,6 @@ def convert_m3_to_glb(
         matm_to_gltf[key] = g_idx
         return g_idx
 
-    # Build per-region mesh primitives (grouped by glTF material index for draw-call efficiency)
     indices_by_mat: dict[int, bytearray] = {}
     total_indices = 0
     for reg in regions:
@@ -765,36 +1072,47 @@ def convert_m3_to_glb(
             attrs["WEIGHTS_0"] = acc_weights
         primitives.append({"attributes": attrs, "indices": acc_idx, "material": g_mat, "mode": 4})
 
-    # Build scene graph & optional skeletal skin
+    # Scene graph, skeleton, and optional M3/M3A animations
     nodes: list[dict] = []
     skins: list[dict] = []
+    gltf_animations: list[dict] = []
+    anim_names: list[str] = []
+    bone_anim_map: dict[int, tuple[int, str, bool]] = {}
+    bone_by_name: dict[str, tuple[int, bool]] = {}
+
     if has_skin:
-        # Node 0 = Root container, Node 1 = Skinned Mesh, Nodes 2..2+bone_cnt-1 = Bones
         root_children: list[int] = [1]
         nodes.append({"name": m3_path.stem, "children": root_children})
         nodes.append({"name": f"{m3_path.stem}_mesh", "mesh": 0, "skin": 0})
 
         bone_off = entries[bone_idx][1]
         bone_stride = 160 if entries[bone_idx][3] == 1 else (chunk_span(bone_idx) // max(bone_cnt, 1))
-        bone_parents: list[int] = []
         bone_children: list[list[int]] = [[] for _ in range(bone_cnt)]
 
-        # Pre-create bone node dicts
-        q_c = (-SQRT2_HALF, 0.0, 0.0, SQRT2_HALF)  # R_x(-90°): Z-up -> Y-up
         for k in range(bone_cnt):
             base = bone_off + k * bone_stride
             name_ref = struct.unpack_from("<I", b, base + 8)[0]
             bname = get_char_str(name_ref) or f"Bone_{k}"
             parent = struct.unpack_from("<h", b, base + 20)[0]
+            loc_aid = struct.unpack_from("<I", b, base + 28)[0]
             pos = struct.unpack_from("<3f", b, base + 32)
+            rot_aid = struct.unpack_from("<I", b, base + 64)[0]
             rot = struct.unpack_from("<4f", b, base + 68)
-            scl = struct.unpack_from("<3f", b, base + 116)
-            bone_parents.append(parent)
+            scl_aid = struct.unpack_from("<I", b, base + 108)[0]
+            scl = struct.unpack_from("<3f", b, base + 112)
 
-            if parent < 0 or parent >= bone_cnt:
-                # Root bone: left-multiply local TRS by C = R_x(-90°)
+            is_root = parent < 0 or parent >= bone_cnt
+            bone_by_name[bname.lower()] = (k, is_root)
+            if loc_aid:
+                bone_anim_map[loc_aid] = (k, "translation", is_root)
+            if rot_aid:
+                bone_anim_map[rot_aid] = (k, "rotation", is_root)
+            if scl_aid:
+                bone_anim_map[scl_aid] = (k, "scale", is_root)
+
+            if is_root:
                 t = _sanitize_vec3((pos[0], pos[2], -pos[1]), 0.0)
-                q = _quat_normalize(_quat_mul(q_c, rot))
+                q = _quat_normalize(_quat_mul(Q_ZUP_TO_YUP, rot))
                 s = _sanitize_vec3(scl, 1.0)
                 root_children.append(2 + k)
             else:
@@ -809,23 +1127,20 @@ def convert_m3_to_glb(
             if bone_children[k]:
                 nodes[2 + k]["children"] = bone_children[k]
 
-        # Inverse Bind Matrices: IBM_gltf = IREF_m3 * C^{-1}
-        # Since C^{-1} = R_x(+90°) maps [x, y, z] -> [x, -z, y], columns become (c0, c2, -c1, c3)
         iref_off = entries[iref_idx][1]
         ibm_buf = bytearray()
         for k in range(bone_cnt):
             m = struct.unpack_from("<16f", b, iref_off + k * 64)
-            c0 = m[0:4]
-            c1 = m[4:8]
-            c2 = m[8:12]
-            c3 = m[12:16]
-            ibm_cols = (
-                c0[0], c0[1], c0[2], c0[3],
-                c2[0], c2[1], c2[2], c2[3],
-                -c1[0], -c1[1], -c1[2], -c1[3],
-                c3[0], c3[1], c3[2], c3[3],
+            c0, c1, c2, c3 = m[0:4], m[4:8], m[8:12], m[12:16]
+            ibm_buf.extend(
+                struct.pack(
+                    "<16f",
+                    c0[0], c0[1], c0[2], c0[3],
+                    c2[0], c2[1], c2[2], c2[3],
+                    -c1[0], -c1[1], -c1[2], -c1[3],
+                    c3[0], c3[1], c3[2], c3[3],
+                )
             )
-            ibm_buf.extend(struct.pack("<16f", *ibm_cols))
 
         acc_ibm = add_accessor(ibm_buf, 5126, bone_cnt, "MAT4")
         skins.append(
@@ -835,12 +1150,82 @@ def convert_m3_to_glb(
                 "inverseBindMatrices": acc_ibm,
             }
         )
+
+        # Extract embedded animations from .m3 + external .m3a sources
+        if embed_anims and bone_anim_map:
+            raw_clips = _extract_md34_animations(b, entries, idx_off, bone_anim_map, max_anims=max_anims)
+            for m3a_p in (m3a_paths or []):
+                if not m3a_p.exists():
+                    continue
+                rem = None if max_anims is None else max(0, max_anims - len(raw_clips))
+                if rem == 0:
+                    break
+                ba = m3a_p.read_bytes()
+                ea, a_idx_off = _parse_md34(ba, str(m3a_p))
+                # Merge direct animId matches with cross-skin .m3a BONE-name retargeting
+                merged_map = dict(bone_anim_map)
+                a_bone_i = next((i for i, e in enumerate(ea) if e[0] == "BONE"), None)
+                if a_bone_i is not None:
+                    abo, abc, abv = ea[a_bone_i][1], ea[a_bone_i][2], ea[a_bone_i][3]
+                    ab_stride = 160 if abv == 1 else (_md34_span(ea, a_idx_off, a_bone_i) // max(abc, 1))
+                    for ak in range(abc):
+                        abase = abo + ak * ab_stride
+                        anm = _md34_char(ba, ea, struct.unpack_from("<I", ba, abase + 8)[0]).lower()
+                        if anm in bone_by_name:
+                            tk, t_root = bone_by_name[anm]
+                            for off_aid, prop in ((28, "translation"), (64, "rotation"), (108, "scale")):
+                                a_aid = struct.unpack_from("<I", ba, abase + off_aid)[0]
+                                if a_aid and a_aid not in merged_map:
+                                    merged_map[a_aid] = (tk, prop, t_root)
+                raw_clips.extend(_extract_md34_animations(ba, ea, a_idx_off, merged_map, max_anims=rem))
+
+            # Share identical timestamp accessors across tracks to keep GLB compact
+            time_acc_cache: dict[bytes, int] = {}
+            for clip in raw_clips:
+                channels: list[dict] = []
+                samplers: list[dict] = []
+                for bk, path, times, vals, is_quat in clip["tracks"]:
+                    t_bytes = struct.pack(f"<{len(times)}f", *times)
+                    if t_bytes not in time_acc_cache:
+                        time_acc_cache[t_bytes] = add_accessor(
+                            t_bytes,
+                            5126,
+                            len(times),
+                            "SCALAR",
+                            min_v=[times[0]],
+                            max_v=[times[-1]],
+                        )
+                    t_acc = time_acc_cache[t_bytes]
+                    v_bytes = struct.pack(f"<{len(vals)}f", *vals)
+                    v_acc = add_accessor(
+                        v_bytes,
+                        5126,
+                        len(times),
+                        "VEC4" if is_quat else "VEC3",
+                    )
+                    samp_idx = len(samplers)
+                    samplers.append({"input": t_acc, "interpolation": "LINEAR", "output": v_acc})
+                    channels.append(
+                        {
+                            "sampler": samp_idx,
+                            "target": {"node": 2 + bk, "path": path},
+                        }
+                    )
+                if channels:
+                    gltf_animations.append(
+                        {
+                            "name": clip["name"],
+                            "channels": channels,
+                            "samplers": samplers,
+                        }
+                    )
+                    anim_names.append(clip["name"])
     else:
         nodes.append({"name": m3_path.stem, "mesh": 0})
 
     bin_blob = b"".join(bin_chunks)
     gltf: dict = {
-        "asset": {"version": "2.0", "generator": "Forge-Games-HoS convert_m3_dds.py v2"},
+        "asset": {"version": "2.0", "generator": "Forge-Games-HoS convert_m3_dds.py v3"},
         "scene": 0,
         "scenes": [{"nodes": [0]}],
         "nodes": nodes,
@@ -852,6 +1237,8 @@ def convert_m3_to_glb(
     }
     if skins:
         gltf["skins"] = skins
+    if gltf_animations:
+        gltf["animations"] = gltf_animations
     if images:
         gltf["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]
         gltf["images"] = images
@@ -874,6 +1261,7 @@ def convert_m3_to_glb(
 
     return {
         "src": m3_path.name,
+        "m3a": [p.name for p in (m3a_paths or []) if p.exists()],
         "out": str(glb_path),
         "vertices": total_verts,
         "triangles": total_indices // 3,
@@ -883,59 +1271,85 @@ def convert_m3_to_glb(
         "textures_embedded": embedded_tex_names,
         "bones": bone_cnt,
         "skinned": has_skin,
+        "animations": len(gltf_animations),
+        "animation_sample": anim_names[:10],
         "vstride": vstride,
         "vflags": hex(vflags),
         "glb_bytes": len(glb),
     }
 
 
-def run_sample_pack(out_dir: Path, *, embed_textures: bool = True, embed_skin: bool = True) -> None:
+def run_sample_pack(
+    out_dir: Path,
+    *,
+    embed_textures: bool = True,
+    embed_skin: bool = True,
+    embed_anims: bool = True,
+) -> None:
     models_out = out_dir / "models"
     icons_out = out_dir / "icons"
-    report: dict = {"models": [], "icons": [], "errors": []}
+    audio_out = out_dir / "audio"
+    report: dict = {"models": [], "icons": [], "audio": [], "errors": []}
     resolver = TextureResolver()
 
-    # Representative HoS 3D models: Heroes (Gul'dan, Arthas), Minion, Tower, Regen Globe
-    m3_patterns = [
-        "storm_hero_guldan_base.m3",
-        "storm_hero_arthas_base_v15.m3",
-        "storm_luxcrypt_minionmega_base.m3",
-        "storm_building_arenadocks_fortifiedtower.m3",
-        "storm_effect_regenglobe.m3",
+    base_assets = EXTRACTED_ASSETS / "mods" / "heroes.stormmod" / "base.stormassets" / "assets"
+
+    # Representative HoS 3D models + companion .m3a animation packs
+    specs = [
+        (
+            base_assets / "units/heroes/storm_hero_guldan_base/storm_hero_guldan_base.m3",
+            [base_assets / "units/heroes/storm_hero_guldan_requiredanims/storm_hero_guldan_requiredanims.m3a"],
+        ),
+        (
+            base_assets / "units/heroes/storm_hero_arthas_base/storm_hero_arthas_base_v15.m3",
+            [base_assets / "units/heroes/storm_hero_arthas_requiredanims/storm_hero_arthas_requiredanims_v15.m3a"],
+        ),
+        (
+            base_assets / "units/minions/storm_luxcrypt_minionmega_base/storm_luxcrypt_minionmega_base.m3",
+            [base_assets / "units/minions/storm_luxoria_minionmega_requiredanims/storm_luxoria_minionmega_requiredanims.m3a"],
+        ),
+        (
+            base_assets / "buildings/arenadocks/storm_building_arenadocks_fortifiedtower/storm_building_arenadocks_fortifiedtower.m3",
+            [],
+        ),
+        (
+            base_assets / "effects/storm_effect_regenglobe/storm_effect_regenglobe.m3",
+            [],
+        ),
     ]
-    for pat in m3_patterns:
-        hit = None
-        for cand in EXTRACTED_ASSETS.rglob(pat):
-            try:
-                if cand.stat().st_size > 4000:
-                    hit = cand
-                    break
-            except OSError:
+
+    for m3_p, m3a_list in specs:
+        if not m3_p.exists():
+            hit = next((c for c in EXTRACTED_ASSETS.rglob(m3_p.name) if c.stat().st_size > 4000), None)
+            if hit is None:
                 continue
-        if hit is None:
-            continue
+            m3_p = hit
         try:
             res = convert_m3_to_glb(
-                hit,
-                models_out / f"{hit.stem}.glb",
+                m3_p,
+                models_out / f"{m3_p.stem}.glb",
+                m3a_paths=[p for p in m3a_list if p.exists()],
                 embed_textures=embed_textures,
                 embed_skin=embed_skin,
+                embed_anims=embed_anims,
                 resolver=resolver,
             )
             report["models"].append(res)
             print(
                 f"[M3->GLB] {res['src']:42s} verts={res['vertices']:6,} tris={res['triangles']:6,} "
-                f"bones={res['bones']:3d} mats={res['materials']} tex={len(res['textures_embedded'])} "
+                f"bones={res['bones']:3d} anims={res['animations']:2d} tex={len(res['textures_embedded'])} "
                 f"-> {res['glb_bytes']:,} B"
             )
         except Exception as e:
-            report["errors"].append(f"{hit.name}: {e}")
-            print(f"[M3 ERR]  {hit.name}: {e}")
+            report["errors"].append(f"{m3_p.name}: {e}")
+            print(f"[M3 ERR]  {m3_p.name}: {e}")
 
     # Convert representative UI ability/hero icons (.dds -> .png)
-    dds_hits = []
-    for pat in ["*storm_ui_icon_guldan*.dds", "*storm_ui_icon_arthas*.dds", "*storm_ui_icon_valla*.dds"]:
-        dds_hits.extend(sorted(EXTRACTED_ASSETS.rglob(pat))[:4])
+    tex_dir = base_assets / "textures"
+    dds_hits: list[Path] = []
+    if tex_dir.exists():
+        for pat in ["*storm_ui_icon_guldan*.dds", "*storm_ui_icon_arthas*.dds", "*storm_ui_icon_valla*.dds"]:
+            dds_hits.extend(sorted(tex_dir.glob(pat))[:4])
     for dp in dds_hits:
         try:
             res = convert_dds_to_png(dp, icons_out / f"{dp.stem}.png")
@@ -945,22 +1359,45 @@ def run_sample_pack(out_dir: Path, *, embed_textures: bool = True, embed_skin: b
             report["errors"].append(f"{dp.name}: {e}")
             print(f"[DDS ERR]  {dp.name}: {e}")
 
+    # Stage representative HoS audio samples (.ogg + IMA-ADPCM .wav -> PCM16 .wav)
+    snd_dir = base_assets / "sounds"
+    if snd_dir.exists():
+        audio_out.mkdir(parents=True, exist_ok=True)
+        for ap in sorted(snd_dir.rglob("*.ogg"))[:3]:
+            dst = audio_out / ap.name
+            shutil.copy2(ap, dst)
+            report["audio"].append({"src": ap.name, "out": str(dst), "codec": "OGG_VORBIS", "bytes": dst.stat().st_size})
+            print(f"[AUDIO]   {ap.name:48s} OGG_VORBIS        -> {dst.stat().st_size:,} B")
+        for ap in sorted(snd_dir.rglob("*.wav"))[:3]:
+            dst = audio_out / ap.name
+            try:
+                ares = convert_wav_to_pcm16(ap, dst)
+                report["audio"].append(ares)
+                print(f"[AUDIO]   {ap.name:48s} {ares['codec']:17s} -> {ares['bytes']:,} B")
+            except Exception as e:
+                report["errors"].append(f"{ap.name}: {e}")
+                print(f"[AUD ERR] {ap.name}: {e}")
+
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "conversion_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(
         f"Sample pack complete: {len(report['models'])} GLBs, {len(report['icons'])} PNGs, "
-        f"{len(report['errors'])} errors -> {out_dir}"
+        f"{len(report['audio'])} audio files, {len(report['errors'])} errors -> {out_dir}"
     )
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--m3", type=Path, default=None)
+    ap.add_argument("--m3a", type=Path, action="append", default=[])
     ap.add_argument("--dds", type=Path, default=None)
+    ap.add_argument("--wav", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--sample-pack", action="store_true")
     ap.add_argument("--no-textures", action="store_true")
     ap.add_argument("--no-skin", action="store_true")
+    ap.add_argument("--no-anims", action="store_true")
+    ap.add_argument("--max-anims", type=int, default=None)
     args = ap.parse_args()
 
     if args.sample_pack:
@@ -968,6 +1405,7 @@ def main():
             args.out or DEFAULT_OUT_DIR,
             embed_textures=not args.no_textures,
             embed_skin=not args.no_skin,
+            embed_anims=not args.no_anims,
         )
     elif args.m3 and args.out:
         print(
@@ -975,14 +1413,19 @@ def main():
                 convert_m3_to_glb(
                     args.m3,
                     args.out,
+                    m3a_paths=args.m3a,
                     embed_textures=not args.no_textures,
                     embed_skin=not args.no_skin,
+                    embed_anims=not args.no_anims,
+                    max_anims=args.max_anims,
                 ),
                 indent=2,
             )
         )
     elif args.dds and args.out:
         print(json.dumps(convert_dds_to_png(args.dds, args.out), indent=2))
+    elif args.wav and args.out:
+        print(json.dumps(convert_wav_to_pcm16(args.wav, args.out), indent=2))
     else:
         ap.print_help()
 
