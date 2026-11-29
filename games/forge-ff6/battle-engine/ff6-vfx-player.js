@@ -48,25 +48,80 @@ window.FF6VfxPlayer = (() => {
     venom: loadImage('ConditionEffect/Sprites/Common_Conditon_Effect_Venom.png'),
   };
 
+  function normalizeBgPath(rel) {
+    if (!rel) return '';
+    return rel.replace(/bg_ff6_(\d+)/gi, (_, n) => `BG_FF6_${n}`);
+  }
+
   /**
    * Draw BG_FF6_* (512x256, PPU=1.0) uniformly without aspect distortion, clipped to 640x272 stage.
+   * Supports authentic FF6 EffectReactionInspector background choreography:
+   *   - bgFx.bgOverrideTex (Mog's 8 Dances dynamic terrain switch!)
+   *   - bgFx.raster ({ freq, ampX, ampY, spd, age } SNES horizontal scanline wave distortion, e.g. Ifrit Hellfire!)
+   *   - bgFx.bgTint ({ r, g, b, a, mode } e.g. Meteor crimson sky, Firaga/Death/Stop backdrop darken!)
    */
-  function drawBattleBackground(ctx, bgImg) {
+  function drawBattleBackground(ctx, bgImg, bgFx) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, STAGE_W, STAGE_H);
     ctx.clip();
-    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
-      const natW = bgImg.naturalWidth;
-      const natH = bgImg.naturalHeight;
-      // Uniform aspect-preserving scale covering the entire 640x272 stage (for 512x256 -> 1.25x = 640x320)
+
+    let useImg = bgImg;
+    if (bgFx && bgFx.bgOverrideTex) {
+      const ov = loadImage(normalizeBgPath(bgFx.bgOverrideTex));
+      if (ov && ov.complete && ov.naturalWidth > 0) useImg = ov;
+    }
+
+    if (useImg && useImg.complete && useImg.naturalWidth > 0) {
+      const natW = useImg.naturalWidth;
+      const natH = useImg.naturalHeight;
       const scale = Math.max(STAGE_W / natW, STAGE_H / natH);
       const dw = Math.round(natW * scale);
       const dh = Math.round(natH * scale);
       const dx = Math.round((STAGE_W - dw) / 2);
-      // Show top horizon + battle floor; bottom portion naturally sits behind the FF6 bottom HUD window
       const dy = Math.round(Math.min(0, (STAGE_H - dh) * 0.25));
-      ctx.drawImage(bgImg, dx, dy, dw, dh);
+
+      if (bgFx && bgFx.raster && bgFx.raster.weight > 0.02) {
+        // Authentic SNES Mode-7 / Pixel Remaster horizontal scanline raster wave (e.g. Ifrit Hellfire, Bushido, Blitz!)
+        const { freq, ampX, spd, age, weight } = bgFx.raster;
+        const stripH = 4;
+        const maxShift = Math.min(18, Math.max(1.5, Math.abs(ampX || 3.0) * 1.8)) * weight;
+        for (let y = 0; y < STAGE_H; y += stripH) {
+          const phase = y * Math.max(0.06, Math.min(0.6, (freq || 0.4) * 0.25)) + age * (spd || 2.0) * 3.8;
+          const shiftX = Math.round(Math.sin(phase) * maxShift);
+          const srcY = Math.max(0, Math.min(natH - 1, (y - dy) / scale));
+          const srcH = Math.min(natH - srcY, stripH / scale);
+          ctx.drawImage(useImg, 0, srcY, natW, srcH, dx + shiftX, y, dw, stripH + 0.5);
+          // Seamless horizontal edge wrap if shifted
+          if (shiftX > 0) {
+            ctx.drawImage(useImg, natW - shiftX / scale, srcY, shiftX / scale, srcH, dx, y, shiftX + 1, stripH + 0.5);
+          } else if (shiftX < 0) {
+            ctx.drawImage(useImg, 0, srcY, -shiftX / scale, srcH, dx + dw + shiftX, y, -shiftX + 1, stripH + 0.5);
+          }
+        }
+      } else {
+        ctx.drawImage(useImg, dx, dy, dw, dh);
+      }
+
+      // Authentic Background MultiplicationColor / AdditionalColor tint (Meteor crimson sky, Firaga/Death/Stop darken!)
+      if (bgFx && bgFx.bgTint && bgFx.bgTint.weight > 0.01) {
+        const bt = bgFx.bgTint;
+        const w = Math.max(0, Math.min(1, bt.weight));
+        if (bt.mode === 'add') {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = `rgba(${Math.round(bt.r * 255)},${Math.round(bt.g * 255)},${Math.round(bt.b * 255)},${(w * 0.7).toFixed(3)})`;
+          ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+        } else {
+          // Lerp from white (no multiply effect) toward (r,g,b) by weight w
+          const mr = Math.round((1 + (bt.r - 1) * w) * 255);
+          const mg = Math.round((1 + (bt.g - 1) * w) * 255);
+          const mb = Math.round((1 + (bt.b - 1) * w) * 255);
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.fillStyle = `rgb(${mr},${mg},${mb})`;
+          ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
     } else {
       ctx.fillStyle = '#122044';
       ctx.fillRect(0, 0, STAGE_W, STAGE_H);
@@ -108,6 +163,12 @@ window.FF6VfxPlayer = (() => {
       (data.sprites || []).forEach((sp) => {
         if (sp.tex) loadImage(sp.tex);
       });
+      (data.reactions || []).forEach((r) => {
+        if (r.bgTex) loadImage(normalizeBgPath(r.bgTex));
+      });
+      if (data.audio && window.FF6Audio) {
+        window.FF6Audio.preloadSkillAudio(data.audio);
+      }
       vfxJsonCache.set(key, data);
       return data;
     } catch (_) {
@@ -116,17 +177,24 @@ window.FF6VfxPlayer = (() => {
     }
   }
 
-  // Create/fetch cached colorized + luminance-alpha processed offscreen canvas for a texture
-  function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive) {
+  // Create/fetch cached colorized + Square Enix 2-tone luminance gradient ramp + luminance-alpha canvas!
+  function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive, gradBlack, gradWhite) {
     const im = loadImage(relPath);
     if (!im || !im.complete || !im.naturalWidth) return null;
     const qr = Math.min(255, Math.max(0, Math.round((r * 255) / 24) * 24));
     const qg = Math.min(255, Math.max(0, Math.round((g * 255) / 24) * 24));
     const qb = Math.min(255, Math.max(0, Math.round((b * 255) / 24) * 24));
-    const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}`;
+    const hasGrad = !!(gradBlack || gradWhite);
+    let gKey = '';
+    if (hasGrad) {
+      const gb = gradBlack || [0, 0, 0];
+      const gw = gradWhite || [1, 1, 1];
+      gKey = `|${Math.round(gb[0]*15)},${Math.round(gb[1]*15)},${Math.round(gb[2]*15)}>${Math.round(gw[0]*15)},${Math.round(gw[1]*15)},${Math.round(gw[2]*15)}`;
+    }
+    const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}${gKey}`;
     if (tintedCache.has(key)) return tintedCache.get(key);
 
-    if (tintedCache.size > 360) {
+    if (tintedCache.size > 420) {
       const firstKey = tintedCache.keys().next().value;
       tintedCache.delete(firstKey);
     }
@@ -143,10 +211,25 @@ window.FF6VfxPlayer = (() => {
       const idata = cctx.getImageData(0, 0, w, h);
       const px = idata.data;
       const rf = qr / 255, gf = qg / 255, bf = qb / 255;
+      const gb = gradBlack || [0, 0, 0];
+      const gw = gradWhite || [1, 1, 1];
       for (let i = 0; i < px.length; i += 4) {
         const sr = px[i], sg = px[i + 1], sb = px[i + 2], sa = px[i + 3];
-        if (baseToAlpha || additive) {
-          const lum = sr * 0.299 + sg * 0.587 + sb * 0.114;
+        if (sa === 0) continue;
+        const lum = sr * 0.299 + sg * 0.587 + sb * 0.114;
+        if (hasGrad) {
+          // Square Enix Pixel Remaster 2-tone palette ramp: lerp(_GradientBlackColor, _GradientWhiteColor, lum)
+          const t = Math.min(1, lum / 255);
+          const gr = gb[0] + (gw[0] - gb[0]) * t;
+          const gg = gb[1] + (gw[1] - gb[1]) * t;
+          const gbl = gb[2] + (gw[2] - gb[2]) * t;
+          px[i] = Math.min(255, Math.round(gr * rf * 255));
+          px[i + 1] = Math.min(255, Math.round(gg * gf * 255));
+          px[i + 2] = Math.min(255, Math.round(gbl * bf * 255));
+          if (baseToAlpha || additive) {
+            px[i + 3] = Math.min(sa, Math.round(lum * 1.18));
+          }
+        } else if (baseToAlpha || additive) {
           const na = Math.min(sa, Math.round(lum * 1.15));
           px[i] = Math.min(255, Math.round(sr * rf * 1.12));
           px[i + 1] = Math.min(255, Math.round(sg * gf * 1.12));
@@ -361,6 +444,8 @@ window.FF6VfxPlayer = (() => {
       ));
       this.emitterStates = [];
       this.spriteStates = [];
+      this.se1Fired = false;
+      this.se2Fired = false;
 
       if (prefab && ((prefab.emitters && prefab.emitters.length) || (prefab.sprites && prefab.sprites.length))) {
         const emitters = (prefab.emitters || []).slice(0, 42);
@@ -497,14 +582,18 @@ window.FF6VfxPlayer = (() => {
       ];
 
       const initRotDeg = randRange(em.rotZ[0], em.rotZ[1]);
+      const rotSpdDeg = em.rotSpeed ? randRange(em.rotSpeed[0], em.rotSpeed[1]) : 0;
       const p = {
         simSpace,
         st,
         age: 0,
         life,
         grav: (em.grav || 0) * -9.81, // Unity Y-up gravity (units/s^2)
-        // Unity ParticleSystem.startRotation is clockwise when viewed from camera (+Z into screen) == Canvas +rad!
+        // Unity ParticleSystem.startRotation & RotationModule are clockwise when viewed from camera (+Z into screen) == Canvas +rad!
         rot: (initRotDeg * Math.PI) / 180,
+        vrot: (rotSpdDeg * Math.PI) / 180,
+        noise: em.noise || null,
+        seed: Math.random() * 62.8,
         pivot: em.pivot || [0, 0],
         flip: em.flip || [0, 0],
         renderMode: em.renderMode || 0,
@@ -514,6 +603,12 @@ window.FF6VfxPlayer = (() => {
         tex: mat.tex || '',
         additive: mat.additive !== false,
         baseToAlpha: !!mat.baseToAlpha,
+        gradBlack: mat.gradBlack || null,
+        gradWhite: mat.gradWhite || null,
+        scrollX: mat.scrollX || 0,
+        scrollY: mat.scrollY || 0,
+        tileX: mat.tileX || 1,
+        tileY: mat.tileY || 1,
         uv: em.uv || null,
         grad: em.grad || null,
         sizeCurve: em.sizeCurve || null,
@@ -556,6 +651,22 @@ window.FF6VfxPlayer = (() => {
 
     update(dt) {
       this.age += dt;
+
+      // Trigger synchronized VFX audio cues (se1 at delaySeTime, se2 at authentic climax se2At!)
+      const au = (this.prefab && this.prefab.audio) || this.opts.audio;
+      if (au && !this.opts.silent) {
+        const dly1 = (this.prefab && this.prefab.delaySeTime) || 0;
+        if (!this.se1Fired && au.se1 && this.age >= dly1) {
+          this.se1Fired = true;
+          if (this.opts.onAudioCue) this.opts.onAudioCue(au.se1, 'se1');
+          else if (window.FF6Audio) window.FF6Audio.playSe(au.se1, { vol: 0.9, label: '주 효과음' });
+        }
+        if (!this.se2Fired && au.se2 && this.age >= (au.se2At != null ? au.se2At : Math.min(2.0, this.duration * 0.48))) {
+          this.se2Fired = true;
+          if (this.opts.onAudioCue) this.opts.onAudioCue(au.se2, 'se2');
+          else if (window.FF6Audio) window.FF6Audio.playSe(au.se2, { vol: 0.95, label: '적중/절정음' });
+        }
+      }
 
       for (const st of this.emitterStates) {
         const em = st.em;
@@ -616,6 +727,7 @@ window.FF6VfxPlayer = (() => {
           this.particles.splice(i, 1);
           continue;
         }
+        if (p.vrot) p.rot += p.vrot * dt;
         if (p.simSpace === 0) {
           p.lvy += p.grav * dt;
           p.lx += p.lvx * dt;
@@ -626,6 +738,99 @@ window.FF6VfxPlayer = (() => {
           p.y += p.vy * dt;
         }
       }
+    }
+
+    /**
+     * Evaluate active FF6 EffectReactionInspector choreography at current age!
+     * Drives CameraShake, Background Tint/Raster/Swap, NegativePositive inversion,
+     * Entity DamageColor/Tint flashes, and Odin Zantetsuken Cutting slice!
+     */
+    getReactionState() {
+      const out = {
+        shakeX: 0, shakeY: 0,
+        bgTint: null, bgRaster: null, bgOverrideTex: '',
+        screenInvert: 0,
+        entityFlash: null, entityTint: null, entityCut: null,
+        activeLabels: [],
+      };
+      const recs = this.prefab && this.prefab.reactions;
+      if (!recs || !recs.length) return out;
+      const t = this.age;
+      const seenLbl = new Set();
+      const addLbl = (l) => { if (!seenLbl.has(l)) { seenLbl.add(l); out.activeLabels.push(l); } };
+
+      for (const r of recs) {
+        const dly = r.delay || 0;
+        const play = Math.max(0.05, r.play || 0.6);
+        if (t < dly || t > dly + play) continue;
+        const u = Math.max(0, Math.min(1, (t - dly) / play));
+        const fadeW = r.fade && r.fade.length ? Math.max(0, Math.min(1, sampleCurve(r.fade, u, 1.0))) : 1.0;
+
+        if (r.type === 0) {
+          // CameraShake (shakerType 1..5: horizontal/vertical/earthquake tremor)
+          const sh = r.shaker || 1;
+          const amp = (sh >= 5 ? 7.5 : sh === 4 ? 5.5 : sh === 3 ? 4.2 : 3.0) * Math.max(0.25, fadeW);
+          const freq = sh >= 4 ? 42 : 34;
+          out.shakeX += Math.sin(t * freq + sh) * amp;
+          out.shakeY += Math.cos(t * (freq * 1.13) + sh * 2) * amp * (sh === 5 ? 1.1 : 0.75);
+          addLbl('카메라 진동');
+        } else if (r.type === 2) {
+          // DamageColor oscillating rapidly between DamageColor1 and DamageColor2
+          const c1 = r.dmgC1 || [1, 0.7, 0.2, 1];
+          const c2 = r.dmgC2 || [0.3, 0.05, 0, 1];
+          const spd = Math.max(1, r.dmgSpd || 2) * 10;
+          const k = 0.5 + 0.5 * Math.sin(t * spd);
+          out.entityFlash = {
+            r: lerp(c1[0], c2[0], k),
+            g: lerp(c1[1], c2[1], k),
+            b: lerp(c1[2], c2[2], k),
+            weight: Math.min(1, fadeW * Math.min(1, (r.dmgW || 1) * 0.55)),
+          };
+          addLbl('피격 색조 플래시');
+        } else if (r.type === 3 || r.type === 4 || r.type === 13) {
+          // MultiplicationColor (3) / AdditionalColor (4) / OverrideColor (13)
+          const rgba = r.tintGrad ? sampleGradient(r.tintGrad, u, [1, 1, 1, 1]) : (r.ovrCol || [0.6, 0.6, 0.6, 1]);
+          const w = Math.max(0, Math.min(1, (r.tintW != null ? r.tintW : 1) * fadeW));
+          const mode = r.type === 4 ? 'add' : (r.type === 13 ? 'override' : 'mul');
+          if (r.tType === 1) {
+            out.bgTint = { r: rgba[0], g: rgba[1], b: rgba[2], a: rgba[3], weight: w, mode };
+            addLbl(rgba[0] > 0.8 && rgba[1] < 0.25 ? '배경 적화' : '배경 암전/색조');
+          } else {
+            out.entityTint = { r: rgba[0], g: rgba[1], b: rgba[2], a: rgba[3], weight: w, mode };
+            addLbl(r.type === 4 ? '유닛 발광' : (rgba[3] < 0.5 ? '유닛 투명화' : '유닛 색조'));
+          }
+        } else if (r.type === 5) {
+          // NegativePositive (SNES color inversion flash: Stop, Cyan Tiger Break!)
+          const nw = Math.max(0, Math.min(1, (r.negaW != null ? r.negaW : 1) * fadeW));
+          if (nw > out.screenInvert) out.screenInvert = nw;
+          addLbl('네가포지 반전');
+        } else if (r.type === 9) {
+          // Raster (SNES horizontal scanline heat/shockwave distortion: Ifrit Hellfire, Blitz, Bushido!)
+          const amp = r.amp || [3, 1];
+          out.bgRaster = {
+            freq: r.freq || 0.4,
+            ampX: amp[0] || 3,
+            ampY: amp[1] || 1,
+            spd: r.spd || 2,
+            age: t - dly,
+            weight: fadeW,
+          };
+          addLbl('래스터 파동 왜곡');
+        } else if (r.type === 10) {
+          // Cutting (Odin Zantetsuken horizontal sprite slice!)
+          out.entityCut = {
+            progress: u,
+            range: r.cutRange || 8.0,
+            height: r.cutH != null ? r.cutH : 0.5,
+          };
+          addLbl('수평 절단');
+        } else if (r.type === 22 && r.bgTex) {
+          // ChangeBackGround (Mog's 8 Dances!)
+          out.bgOverrideTex = r.bgTex;
+          addLbl('지형 배경 전환');
+        }
+      }
+      return out;
     }
 
     isDone() {
@@ -743,6 +948,20 @@ window.FF6VfxPlayer = (() => {
           vdy = p.vy;
         }
 
+        // Subtle organic turbulence from Unity NoiseModule (position/size modulation)
+        if (p.noise) {
+          const [nstr, nfrq, npos, nsz] = p.noise;
+          const np = p.age * Math.max(0.5, nfrq) * 5.5 + p.seed;
+          if (npos > 0.01) {
+            px += Math.sin(np) * nstr * npos * VFX_SCALE * 3.0;
+            py += Math.cos(np * 1.17) * nstr * npos * VFX_SCALE * 3.0;
+          }
+          if (nsz > 0.01) {
+            const ns = 1 + Math.sin(np * 1.3) * Math.min(0.35, nstr * nsz * 0.5);
+            curW *= ns; curH *= ns;
+          }
+        }
+
         if (curW < 0.8 || curH < 0.8) continue;
 
         if (!p.tex) {
@@ -762,7 +981,7 @@ window.FF6VfxPlayer = (() => {
         const alpha = Math.max(0, Math.min(1, rgba[3] * autoFade * emAlpha));
         if (alpha <= 0.01) continue;
 
-        const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive);
+        const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive, p.gradBlack, p.gradWhite);
         if (!tc) continue;
 
         // StretchedBillboard (renderMode === 1): align to velocity vector & stretch along motion axis
@@ -799,6 +1018,24 @@ window.FF6VfxPlayer = (() => {
           const cw = tc.width / tx;
           const ch = tc.height / ty;
           ctx.drawImage(tc, colIdx * cw, rowIdx * ch, cw, ch, drawX, drawY, curW, curH);
+        } else if (Math.abs(p.scrollX) > 0.01 || Math.abs(p.scrollY) > 0.01 || p.tileX > 1.05 || p.tileY > 1.05) {
+          // Real-time Unity Shader UV Tiling & Scrolling (_BaseScrollX/Y, _TileX/Y)!
+          const tX = Math.max(1, Math.min(4, Math.round(p.tileX || 1)));
+          const tY = Math.max(1, Math.min(4, Math.round(p.tileY || 1)));
+          const cellW = curW / tX;
+          const cellH = curH / tY;
+          const offX = (((p.scrollX * p.age) % 1) + 1) % 1;
+          const offY = (((-p.scrollY * p.age) % 1) + 1) % 1;
+          ctx.beginPath();
+          ctx.rect(drawX, drawY, curW, curH);
+          ctx.clip();
+          const startX = drawX - offX * cellW;
+          const startY = drawY - offY * cellH;
+          for (let ix = 0; ix <= tX; ix++) {
+            for (let iy = 0; iy <= tY; iy++) {
+              ctx.drawImage(tc, startX + ix * cellW, startY + iy * cellH, cellW + 0.5, cellH + 0.5);
+            }
+          }
         } else {
           ctx.drawImage(tc, drawX, drawY, curW, curH);
         }
@@ -1057,6 +1294,104 @@ window.FF6VfxPlayer = (() => {
     ctx.restore();
   }
 
+  /**
+   * Merge active EffectReactionInspector choreography states from all playing VfxInstances.
+   */
+  function mergeReactionStates(vfxList) {
+    const agg = {
+      shakeX: 0, shakeY: 0,
+      bgTint: null, bgRaster: null, bgOverrideTex: '',
+      screenInvert: 0,
+      entityFlash: null, entityTint: null, entityCut: null,
+      activeLabels: [],
+    };
+    const seen = new Set();
+    for (const v of (vfxList || [])) {
+      if (!v || typeof v.getReactionState !== 'function') continue;
+      const st = v.getReactionState();
+      agg.shakeX += st.shakeX;
+      agg.shakeY += st.shakeY;
+      if (st.bgTint) agg.bgTint = st.bgTint;
+      if (st.bgRaster) agg.bgRaster = st.bgRaster;
+      if (st.bgOverrideTex) agg.bgOverrideTex = st.bgOverrideTex;
+      if (st.screenInvert > agg.screenInvert) agg.screenInvert = st.screenInvert;
+      if (st.entityFlash) agg.entityFlash = st.entityFlash;
+      if (st.entityTint) agg.entityTint = st.entityTint;
+      if (st.entityCut) agg.entityCut = st.entityCut;
+      for (const l of st.activeLabels) {
+        if (!seen.has(l)) { seen.add(l); agg.activeLabels.push(l); }
+      }
+    }
+    return agg;
+  }
+
+  /**
+   * Draw Odin Zantetsuken horizontal sprite slice (ReactitonType.Cutting = 10)!
+   */
+  function drawCutMonster(ctx, img, dx, dy, dw, dh, cut) {
+    if (!img || !img.complete || !img.naturalWidth) return;
+    const hRatio = Math.max(0.2, Math.min(0.8, cut.height || 0.5));
+    const p = Math.max(0, Math.min(1, cut.progress || 0));
+    const slide = p * (cut.range || 8.0) * 3.6;
+    const srcSplit = Math.round(img.naturalHeight * hRatio);
+    const dstSplit = Math.round(dh * hRatio);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.15, 1 - Math.max(0, p - 0.55) * 1.8);
+    // Bottom half stays anchored
+    ctx.drawImage(img, 0, srcSplit, img.naturalWidth, img.naturalHeight - srcSplit, Math.round(dx), Math.round(dy + dstSplit), Math.round(dw), Math.round(dh - dstSplit));
+    // Top half slides diagonally off!
+    ctx.drawImage(img, 0, 0, img.naturalWidth, srcSplit, Math.round(dx + slide), Math.round(dy - slide * 0.25), Math.round(dw), dstSplit);
+    // Crisp glowing blade cut flash along the seam during first 45%
+    if (p < 0.45) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(255, 250, 220, ${(1 - p / 0.45).toFixed(2)})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(dx - 16, dy + dstSplit + 3);
+      ctx.lineTo(dx + dw + slide + 16, dy + dstSplit - 3);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Compute CSS canvas filter / alpha for active Entity DamageColor / Tint reactions.
+   */
+  function getEntityReactionStyle(rState) {
+    if (!rState) return { filter: 'none', alpha: 1 };
+    let filter = 'none';
+    let alpha = 1;
+    if (rState.entityTint) {
+      const et = rState.entityTint;
+      if (et.a < 0.95) alpha = Math.max(0.15, lerp(1, et.a, et.weight));
+      if (et.mode === 'add' && et.weight > 0.1) {
+        const hue = et.r > et.b ? -15 : 190;
+        filter = `brightness(${(1 + et.weight * 0.55).toFixed(2)}) saturate(${(1 + et.weight * 1.6).toFixed(2)}) hue-rotate(${hue}deg)`;
+      }
+    }
+    if (rState.entityFlash && rState.entityFlash.weight > 0.12) {
+      const ef = rState.entityFlash;
+      const hue = ef.b > ef.r ? 185 : (ef.g > 0.5 ? 25 : -10);
+      filter = `brightness(${(1 + ef.weight * 1.4).toFixed(2)}) sepia(${(ef.weight * 0.65).toFixed(2)}) saturate(${(1 + ef.weight * 3.5).toFixed(2)}) hue-rotate(${hue}deg)`;
+    }
+    return { filter, alpha };
+  }
+
+  /**
+   * Draw stage-wide post-processing reactions (ReactitonType.NegativePositive = 5 color inversion!).
+   */
+  function drawScreenPostFx(ctx, rState) {
+    if (!rState || !(rState.screenInvert > 0.04)) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, STAGE_W, STAGE_H);
+    ctx.clip();
+    ctx.globalCompositeOperation = 'difference';
+    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, rState.screenInvert).toFixed(3)})`;
+    ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    ctx.restore();
+  }
+
   return {
     STAGE_W,
     STAGE_H,
@@ -1070,6 +1405,10 @@ window.FF6VfxPlayer = (() => {
     getUnitSpriteSize,
     applyPositionType,
     VfxInstance,
+    mergeReactionStates,
+    drawCutMonster,
+    getEntityReactionStyle,
+    drawScreenPostFx,
     drawDamagePopup,
     drawWeaponSwing,
     drawCursor,

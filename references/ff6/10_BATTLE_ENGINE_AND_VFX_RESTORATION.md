@@ -13,8 +13,8 @@
 
 | 항목 | 산출 경로 (`artifacts/ff6-extracted/`) | 수량 | 세부 내용 |
 |---|---|---:|---|
-| **Unity VFX 프리팹 JSON (v2)** | `assets/effects_prefabs/*.json` | **`781`개** | APK 내 전체 `ef_*` 번들의 정본 `EffectPrefab` 루트 계층만 파싱(서브 프리팹 2중 중복 제거 · `PSR.m_Enabled=0` / `renderMode=5` 필터링) → **`5,272` ParticleSystem 이미터(`1,489`종 `m_StreamedClip` 애니 트랙 포함) + `88` SpriteRenderer(`85`종 애니+PPtr 플립북)** + `effects_meshes_assets_all` **181종 Mesh `m_LocalAABB` 크기·피벗 반영** |
-| **전투 VFX 통합 DB (v2)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`4,981 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`), `CAB-3011fe2a...` PathID → `Effects/Textures/` 및 `Effects/Textures/Sprites/` 실물 PNG **`1,013/1,015` 매칭**(`1,015` 텍스처 + `542` 스프라이트) |
+| **Unity VFX 프리팹 JSON (v3)** | `assets/effects_prefabs/*.json` | **`781`개** | 정본 `EffectPrefab` 루트 단일 순회 → **`5,272` 이미터(`1,489` `m_StreamedClip`, `RotationModule`, `NoiseModule`, 2톤 셰이더 그라데이션·UV 스크롤) + `88` SpriteRenderer(`85` 애니+PPtr 플립북)** + **`181` Mesh `m_LocalAABB`** + **`EffectReactionInspector` 전체 연출 페이로드** + **VFX 동기화 SE 큐(`464`종)** |
+| **전투 VFX 통합 DB (v3)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`5,363 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`), `Effects/Textures/`·`Sprites/` **`1,013/1,015` 매칭**, `se_asset.csv` **`649/649` (`100.0%`) WAV 복호화 완료** (`1,377` WAV 인덱싱) |
 | **전투 엔진 통합 DB** | `data/compiled/battle_engine_db.json` | **`1,108 KB`** | 14인 플레이어블 캐릭터·`growth_curve`·91 무기(25% 추가마법 포함)·50 아이템·28 에스퍼·1,538 어빌리티·508 몬스터(속성 약점/반감/무효/흡수 & AI 매핑)·1,062 포메이션·58 배경·정확한 OST BGM 매핑(`bgm_asset.csv` `id=6→05 Battle`, `7→06 Victory`, `25→24 Decisive`, `54→48 Fierce`, `70→59e Dancing Mad`)·51건 한국어 AI 대사 |
 | **웹 카탈로그 VFX 연동** | `data/compiled/skills_web_catalog.json` | **`534`스킬** | `vfx_name` / `vfx_pos_type` / `cond_ids` / `prog` 필드 추가 |
 
@@ -48,6 +48,7 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
 |---|---|
 | [ff6-formulas.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/battle-engine/ff6-formulas.js) | IL2CPP 1:1 복원 전투 수식·ATB·영창·상태이상·훔치기·던지기·특수기 엔진 (Browser + CommonJS 겸용) |
 | [ff6-ai-vm.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/battle-engine/ff6-ai-vm.js) | `logic/scripts/monster_ai/sc_ai_*.json` 430종 몬스터 AI 바이트코드 실행 VM (`Act`, `LoopAct`, `FirstAttackAct`, `FinalAttackAct`, `CounterAct*`, `IsCheckHp`, `IsMyCondition`, `IsOnlyAlive`, `DamagedJump`, `ModeSet`/`ValueCalc` 등) |
+| [ff6-audio-engine.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/battle-engine/ff6-audio-engine.js) | Web Audio API 기반 저지연 다채널 사운드·BGM 연출 엔진 (`AudioBuffer` 캐시·샘플 정밀 지연 스케줄링·27종 시스템/전투 상주 SE(`SYS_SE`)·시전음→주 효과음→적중/크리음 큐 타임라인) |
 | [ff6-vfx-player.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/battle-engine/ff6-vfx-player.js) | Unity `ef_ff6_*` ParticleSystem(이미터·버스트·그라데이션·사이즈 커브·UV 플립북·가산 블렌드·루마 알파) + 에스퍼 SpriteRenderer + 픽셀 데미지 숫자(`Battle_Common_DamageNumber_0..9.png` / `Miss_1.png`) + 상태이상 비주얼 오버레이(`Poison`/`Blind`/`Sleep`/`Confuse`/`Stop`/`Protect`/`Shell`/`Regen`/`Doom`/`Image`) + 무기 스윙 + 보스 적색 디졸브 렌더러 |
 | [ff6-minigames.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/battle-engine/ff6-minigames.js) | FF6 고유 커맨드 3종 원작 미니게임: 카이엔 **필살검 1~8 실시간 차징 게이지**, 매슈 **필살기 8방향 커맨드 입력 패드**, 세쳐 **슬롯 3릴 회전 머신** |
 | [battle-sim.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/skill-catalog/battle-sim.js) | 스킬 일람표 `⚔ 미리보기` 팝업(Unity VFX 업그레이드) + **풀 플레이 가능 원작 FF6 ATB 전투 시뮬레이터**(18종 대표 보스/희귀 프리셋 + 1,062 포메이션 검색 + 25종 보스 배틀 스크립트(`sc_b_*`) 오프닝 대사 + 14인 파티/91 무기/악세 편성 + WAIT/ACTIVE ATB + 풀 키보드 조작(`↑↓/Z/X/Tab/Shift`) + 28 에스퍼 소환 + 마봉검/리플렉/무기 추가마법 + 실시간 IL2CPP·AI VM 트레이스 콘솔) |
@@ -84,4 +85,31 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
 - **HTTP 200 점검**: v2 VFX JSON 및 `Effects/Textures/Sprites/MN_FF6_{187,171,109}_C00.png` 포함 10/10 통과.
 - **Headless Chrome V8 단위 테스트**: **12/12 PASS** (Unity 카메라 상수·유닛 비율·`ef_ff6_fire` 크기/피벗·`ef_ff6_thunder` 비정방형/Local 스케일·`ef_ff6_cure` 나선 반경·`ef_ff6_ultima` `m_StreamedClip` 팽창·`ef_ff6_esphellfire` 4프레임 플립북·회귀 4종).
 - **Headless Chrome 6종 절정 프레임 스크린샷 시각 검수 (콘솔 오류 0건)**: `파이어`, `케알`, `선더`, `알테마`, `이프리트`, `바하무트` 모두 원작 비율·위치·레이어 정렬 확인 완료.
+
+---
+
+## 5. 비주얼 이펙트 연출(`EffectReactionInspector`·셰이더) 및 사운드 100% 추출·복원 (v3)
+
+### 5.1 미복호화 오디오 전수 추출 및 사운드 매핑 100% 달성
+- 기존 미복호화 2종 댄스 효과음(`SWAV_ff6_se750_dancewombat_01.sab`, `SWAV_ff6_se764_dancemeercat_01.sab`)을 `vgmstream`으로 WAV 변환 완료 → **`se_asset.csv` 649/649 (`100.0%`)** 및 APK 오디오 `1,377` WAV 전수 확보.
+- [ff6-audio-engine.js](file:///d:/Github/GoDotProjects-worktrees/Forge-Games-FF6/games/forge-ff6/battle-engine/ff6-audio-engine.js) 신설: HTML5 `<audio>` 지연을 Web Audio API `AudioContext` + `AudioBuffer` 캐시·다채널 스케줄러로 전환하고, `battle_engine_db.json`(`audioSys` 32키) 및 `skills_web_catalog.json`(`cast_se_wav`/`se_wav`/`se_wav2`/`crit_se_wav`)에 27종 시스템·전투 상주 SE를 전면 연동:
+  - UI/흐름: 커서(`choice`)·결정(`decision`)·취소(`chancel`)·경고(`beep`)·ATB 만충(`se046_atbfull`)·도주(`escape`)·일반/보스 격파(`dead02`/`boss_dead`)·케프카 보스 인트로 웃음(`se015_laughter_kefka`)·트랜스(`se034_trance`)
+  - 시전/적중: 백/흑/간접/청/소환/빈사필살기 6종 고유 시전음(`se040..045`) → `VfxInstance` 타임라인 동기화 `se1`/`se2`(`DamageColor`/`Cutting`/`NegativePositive` 딜레이 기준 `se2At`) → 크리티컬(`critical_sword`/`critical_enemy`)·미스(`miss`)·가드/마봉검(`guard`)
+
+### 5.2 Square Enix 셰이더 & `EffectReactionInspector` (`ReactitonType`) 연출 복원
+- **커스텀 셰이더 2톤 그라데이션 & UV 스크롤**: `_GradientBlackColor → _GradientWhiteColor` 휘도 팔레트 램프(`알테마` 17종 청백 돔·`이프리트` 10종 용암 화염·`파이어` 오렌지-백열 불꽃) 및 `_BaseScrollX/Y`·`_TileX/Y` 실시간 UV 스크롤링, `RotationModule` 각속도(`vrot`)·`NoiseModule` 난류 흔들림 복원.
+- **`EffectReactionInspector` 8종 핵심 연출 실시간 구동 (`getReactionState`)**:
+  - `type=0 CameraShake`: `shakerType 1..5` 카메라 진동 (`알테마`, `퀘이크`, `이프리트`)
+  - `type=2 DamageColor`: `DamageColor1 ↔ DamageColor2` 고속 피격 색조 플래시 (`파이어`, `알테마`, `이프리트`)
+  - `type=3/4/13 Multiplication/Additional/OverrideColor`: 배경 적화(`메테오` 혈적 하늘)·배경 암전(`파이가`/`데스`/`스톱`)·유닛 발광/투명화(`헤이스트`/`배니시`)
+  - `type=5 NegativePositive`: SNES 네가포지 색 반전 (`스톱`, `필살검 호`)
+  - `type=9 Raster`: SNES 수평 스캔라인 래스터 파동 왜곡 (`이프리트 지옥의 화염`, `필살기 몽환투무`, `필살검`)
+  - `type=10 Cutting`: 오딘 `참철검` 수평 2등분 절단 + 광섬 궤적(`drawCutMonster`)
+  - `type=22 ChangeBackGround`: 모그 8종 춤 실시간 전투 지형 배경 전환(`BG_FF6_19` 설원 등)
+
+### 5.3 v3 검증 결과
+- **HTTP 200 점검**: `14/14` 통과 (`ff6-audio-engine.js`, 신규 복호화 댄스 WAV 2종, 상주 SE, v3 VFX JSON).
+- **Headless Chrome V8 단위 테스트**: **`16/16 PASS`** (카메라·좌표·셰이더 그라데이션/스크롤/회전·6종 리액션·Web Audio 엔진·SE 큐 콜백·기존 수식/AI/미니게임 회귀).
+- **Headless Chrome 연출 스크린샷 시각 검수 (콘솔 오류 0건)**: `알테마`(2톤 청백 돔+시안 피격 플래시), `메테오`(배경 적화+성운 회전), `이프리트`(2톤 용암 화염+래스터 왜곡+진동), `오딘`(수평 절단), `스톱`(네가포지 반전+적군 타겟) 확인 완료.
+
 
