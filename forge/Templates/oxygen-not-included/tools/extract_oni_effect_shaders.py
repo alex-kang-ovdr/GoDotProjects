@@ -66,6 +66,10 @@ EFFECT_TEXTURE_SPECS = [
     ("sharedassets0.assets", "dream_tear_swirly_0", "portal_swirl", 128, 64, "webp"),
     ("sharedassets0.assets", "building_upgrade_fx_0", "tuneup_spark", 64, 128, "webp"),
     ("sharedassets0.assets", "sparks_radial_build_0", "cryo_spark", 128, 64, "png"),
+    ("sharedassets0.assets", "temporal_tear_closed", "tear_vortex", 128, 128, "webp"),
+    ("sharedassets0.assets", "projectile_fx_0", "hep_projectile", 128, 64, "webp"),
+    ("sharedassets0.assets", "fiery_fx_0", "campfire_ember", 128, 128, "webp"),
+    ("sharedassets0.assets", "polluted_oxygen_bubble_fx_0", "sublim_bubble", 128, 64, "webp"),
 ]
 
 TARGET_MATERIALS = {
@@ -92,6 +96,8 @@ TARGET_MATERIALS = {
     "tiles_solid",
     "BGPlanet",
     "Sparkle",
+    "pollinated_fx",
+    "VistaParallax_light",
 }
 
 TARGET_SHADERS = [
@@ -140,15 +146,15 @@ TARGET_SHADERS = [
     ("sharedassets0.assets", 2817, "Klei/PostFX/ClusterCoverPostFX", "oni_space_sky.gdshader"),
     ("sharedassets0.assets", 2793, "Klei/Lightbuffer", "oni_light_compositor.gdshader"),
     ("sharedassets0.assets", 2763, "Klei/AnimationInvisible", "oni_holo_bridge_fx.gdshader"),
-    ("sharedassets0.assets", 2814, "Klei/AnimationSimple", "oni_laser_nuclear_fx.gdshader"),
-    ("sharedassets0.assets", 2774, "Klei/Biome/Unlit Transparent", "oni_holo_bridge_fx.gdshader"),
+    ("sharedassets0.assets", 2814, "Klei/AnimationSimple", "oni_laser_nuclear_fx.gdshader + oni_reactor_hep_fx.gdshader"),
+    ("sharedassets0.assets", 2774, "Klei/Biome/Unlit Transparent", "oni_holo_bridge_fx.gdshader + oni_campfire_mercury_fx.gdshader"),
     ("sharedassets0.assets", 2780, "Klei/PostFX/CameraRenderTexture", "oni_atmosphere_fx.gdshader"),
     ("sharedassets0.assets", 2784, "Klei/PostFX/Desaturate", "oni_holo_bridge_fx.gdshader"),
     ("sharedassets0.assets", 2777, "Klei/PostFX/Fill", "oni_overlay_fx.gdshader"),
     ("sharedassets0.assets", 2768, "Klei/PostFX/FullScreen", "oni_atmosphere_fx.gdshader"),
-    ("sharedassets0.assets", 2791, "Klei/Sprite2DMask", "oni_laser_nuclear_fx.gdshader + oni_portal_tuneup_fx.gdshader"),
-    ("sharedassets0.assets", 2778, "Klei/TexturePage", "oni_holo_bridge_fx.gdshader + oni_thermal_station_fx.gdshader"),
-    ("sharedassets0.assets", 2789, "Klei/Unlit Transparent", "oni_laser_nuclear_fx.gdshader + oni_thermal_station_fx.gdshader"),
+    ("sharedassets0.assets", 2791, "Klei/Sprite2DMask", "oni_laser_nuclear_fx.gdshader + oni_portal_tuneup_fx.gdshader + oni_reactor_hep_fx.gdshader"),
+    ("sharedassets0.assets", 2778, "Klei/TexturePage", "oni_holo_bridge_fx.gdshader + oni_thermal_station_fx.gdshader + oni_campfire_mercury_fx.gdshader"),
+    ("sharedassets0.assets", 2789, "Klei/Unlit Transparent", "oni_laser_nuclear_fx.gdshader + oni_thermal_station_fx.gdshader + oni_reactor_hep_fx.gdshader"),
     ("sharedassets2.assets", 84, "Hidden/BlurEffectConeTap", "oni_bloom_lights.gdshader"),
     ("sharedassets2.assets", 85, "Hidden/ColorCorrection3DLut", "oni_atmosphere_fx.gdshader"),
 ]

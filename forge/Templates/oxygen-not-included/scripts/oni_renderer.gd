@@ -125,6 +125,16 @@ var _portal_tuneup_tex: ImageTexture
 var _portal_tuneup_mat: ShaderMaterial
 var _portal_tuneup_sprite: Sprite2D
 
+var _reactor_hep_img: Image
+var _reactor_hep_tex: ImageTexture
+var _reactor_hep_mat: ShaderMaterial
+var _reactor_hep_sprite: Sprite2D
+
+var _campfire_mercury_img: Image
+var _campfire_mercury_tex: ImageTexture
+var _campfire_mercury_mat: ShaderMaterial
+var _campfire_mercury_sprite: Sprite2D
+
 var _terrain_fg_node: Node2D
 var _fg_node: Node2D
 var _conduit_fg_node: Node2D
@@ -164,6 +174,8 @@ func get_active_shader_materials() -> Dictionary:
 		"holo_bridge_fx": _holo_bridge_mat,
 		"thermal_station_fx": _thermal_station_mat,
 		"portal_tuneup_fx": _portal_tuneup_mat,
+		"reactor_hep_fx": _reactor_hep_mat,
+		"campfire_mercury_fx": _campfire_mercury_mat,
 	}
 
 func _setup_render_layers() -> void:
@@ -443,6 +455,44 @@ func _setup_render_layers() -> void:
 		_portal_tuneup_sprite.material = _portal_tuneup_mat
 	add_child(_portal_tuneup_sprite)
 
+	# Layer 5e: Wave 11 바이오디젤·고체부스터 플룸·임무관제 빔·4kW변압·디멀티플렉서 패스
+	_reactor_hep_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_reactor_hep_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_reactor_hep_tex = ImageTexture.create_from_image(_reactor_hep_img)
+	_reactor_hep_sprite = Sprite2D.new()
+	_reactor_hep_sprite.centered = false
+	_reactor_hep_sprite.position = Vector2.ZERO
+	_reactor_hep_sprite.scale = Vector2(ts_f, ts_f)
+	_reactor_hep_sprite.texture = _reactor_hep_tex
+	_reactor_hep_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_reactor_hep_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_reactor_hep_sprite.z_index = 5
+	_reactor_hep_mat = _load_shader_mat("res://shaders/oni_reactor_hep_fx.gdshader")
+	if _reactor_hep_mat != null:
+		_reactor_hep_mat.set_shader_parameter("tear_vortex_tex", OniMedia.get_shader_texture("tear_vortex"))
+		_reactor_hep_mat.set_shader_parameter("hep_projectile_tex", OniMedia.get_shader_texture("hep_projectile"))
+		_reactor_hep_sprite.material = _reactor_hep_mat
+	add_child(_reactor_hep_sprite)
+
+	# Layer 4e: Wave 11 복사/단열 기체관·진료소/클리닉·브래큰왁스/직조/재수화·동물콘도 패스
+	_campfire_mercury_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_campfire_mercury_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_campfire_mercury_tex = ImageTexture.create_from_image(_campfire_mercury_img)
+	_campfire_mercury_sprite = Sprite2D.new()
+	_campfire_mercury_sprite.centered = false
+	_campfire_mercury_sprite.position = Vector2.ZERO
+	_campfire_mercury_sprite.scale = Vector2(ts_f, ts_f)
+	_campfire_mercury_sprite.texture = _campfire_mercury_tex
+	_campfire_mercury_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_campfire_mercury_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_campfire_mercury_sprite.z_index = 4
+	_campfire_mercury_mat = _load_shader_mat("res://shaders/oni_campfire_mercury_fx.gdshader")
+	if _campfire_mercury_mat != null:
+		_campfire_mercury_mat.set_shader_parameter("campfire_ember_tex", OniMedia.get_shader_texture("campfire_ember"))
+		_campfire_mercury_mat.set_shader_parameter("sublim_bubble_tex", OniMedia.get_shader_texture("sublim_bubble"))
+		_campfire_mercury_sprite.material = _campfire_mercury_mat
+	add_child(_campfire_mercury_sprite)
+
 	# Layer 6: GPU 실시간 2D 라이트맵 + FogOfWar 합성 (blend_mul)
 	_light_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
 	_light_img.fill(Color(1, 1, 1, 1))
@@ -654,6 +704,12 @@ func tick_fx(delta: float) -> void:
 
 	if _portal_tuneup_mat != null:
 		_portal_tuneup_mat.set_shader_parameter("sim_time", _anim_time)
+
+	if _reactor_hep_mat != null:
+		_reactor_hep_mat.set_shader_parameter("sim_time", _anim_time)
+
+	if _campfire_mercury_mat != null:
+		_campfire_mercury_mat.set_shader_parameter("sim_time", _anim_time)
 
 	var alive: Array[Dictionary] = []
 	for p: Dictionary in _fx_particles:
@@ -1414,6 +1470,45 @@ func _update_gpu_textures() -> void:
 					_portal_tuneup_img.set_pixel(px_t, py_t, Color(0.0, pg_t, pb_v2, pa_t))
 		_portal_tuneup_tex.update(_portal_tuneup_img)
 
+	# 2o) Wave 11 바이오디젤·고체부스터 플룸·임무관제 빔·갠트리·4kW변압·디멀티플렉서 필드
+	if _reactor_hep_img != null and _reactor_hep_tex != null:
+		_reactor_hep_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		for ry_w in range(1, h - 1):
+			for rx_w in range(1, w - 1):
+				var ri_w := world.idx(rx_w, ry_w)
+				var rb_w := world.building[ri_w]
+				if rb_w.is_empty():
+					continue
+				var rr_w := 0.92 if rb_w == "biodiesel_engine" else (0.52 if rb_w == "solid_booster" else 0.0)
+				var rg_w := 0.88 if (rb_w == "mission_control" and world.machine_running[ri_w] == 1) else (0.48 if rb_w in ["gantry", "mission_control"] else 0.0)
+				var rbl_w := 0.82 if (rb_w in ["planetarium", "radbolt_gen"] and world.machine_running[ri_w] == 1) else 0.0
+				var ra_w := 0.86 if rb_w == "logic_demultiplexer" else (0.50 if rb_w == "large_transformer" else 0.0)
+				if rr_w > 0.0 or rg_w > 0.0 or rbl_w > 0.0 or ra_w > 0.0:
+					_reactor_hep_img.set_pixel(rx_w, ry_w, Color(rr_w, rg_w, rbl_w, ra_w))
+		_reactor_hep_tex.update(_reactor_hep_img)
+
+	# 2p) Wave 11 복사/단열 기체관·진료소/클리닉·브래큰왁스/직조/재수화·소형펌프·동물콘도 필드
+	if _campfire_mercury_img != null and _campfire_mercury_tex != null:
+		_campfire_mercury_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		for cy_w in range(1, h - 1):
+			for cx_w in range(1, w - 1):
+				var ci_w := world.idx(cx_w, cy_w)
+				var cb_w := world.building[ci_w]
+				var run_w := world.machine_running[ci_w] == 1
+				var cr_w := 0.88 if (run_w and cb_w in ["food_rehydrator", "milk_press", "egg_cracker"]) else (0.52 if cb_w in ["clothing_loom", "milk_separator"] else 0.0)
+				var cg_w := 0.90 if cb_w == "disease_clinic" else (0.54 if cb_w == "doctor_station" else 0.0)
+				var cb_v := 0.0
+				if world.has_gas_pipe[ci_w] == 1:
+					var gt_v := int(world.gpipe_tier[ci_w])
+					if gt_v == 1:
+						cb_v = 0.86
+					elif gt_v == 2:
+						cb_v = 0.42
+				var ca_w := 0.84 if cb_w == "critter_condo" else (0.48 if (run_w and cb_w in ["mini_liquid_pump", "mini_gas_pump"]) else 0.0)
+				if cr_w > 0.0 or cg_w > 0.0 or cb_v > 0.0 or ca_w > 0.0:
+					_campfire_mercury_img.set_pixel(cx_w, cy_w, Color(cr_w, cg_w, cb_v, ca_w))
+		_campfire_mercury_tex.update(_campfire_mercury_img)
+
 func _biome_backwall_element(x: int, y: int) -> String:
 	if Vector2(x - 7, y - 14).length() < 6.8:
 		return "Ice"
@@ -1836,7 +1931,7 @@ func _draw_overlay_front() -> void:
 				var i := world.idx(x, y)
 				var is_lw := world.has_logic_wire[i] == 1
 				var b := world.building[i]
-				var is_lb := b in ["smart_battery", "smart_storage", "logic_bridge", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "pixel_pack", "mech_door", "space_scanner", "bunker_door", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_alarm"]
+				var is_lb := b in ["smart_battery", "smart_storage", "logic_bridge", "logic_demultiplexer", "gantry", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "pixel_pack", "mech_door", "space_scanner", "bunker_door", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_alarm"]
 				if not is_lw and not is_lb:
 					continue
 				var sig := world.logic_signal[i] == 1
@@ -1910,6 +2005,10 @@ func _draw_overlay_front() -> void:
 							gtag = "SST"
 						elif b == "logic_bridge":
 							gtag = "LBR"
+						elif b == "logic_demultiplexer":
+							gtag = "DMX"
+						elif b == "gantry":
+							gtag = "GNT"
 						if not gtag.is_empty():
 							_conduit_fg_node.draw_rect(Rect2(cx - 15.0, cy - 19.0, 30.0, 12.0), Color(0.05, 0.08, 0.14, 0.92), true)
 							_conduit_fg_node.draw_string(lfont, Vector2(cx - 14.0, cy - 10.0), gtag, HORIZONTAL_ALIGNMENT_CENTER, 28, 8, lc)
@@ -2118,7 +2217,9 @@ func _draw_conduit_layers_on(c: Node2D, ts: int, bright: bool) -> void:
 			if world.has_gas_pipe[i] == 1:
 				var gp_dmg := world.gpipe_hp[i] < 95.0
 				var gp_pulse := 0.55 + 0.45 * sin(_anim_time * 9.0)
-				var gpc := Color(1.0, 0.24, 0.22, gp_pulse) if gp_dmg else Color(0.36, 0.90, 0.78, pipe_a)
+				var gp_tier_i := int(world.gpipe_tier[i])
+				var base_gpc := Color(0.56, 0.98, 0.44, pipe_a) if gp_tier_i == 1 else (Color(0.86, 0.74, 0.52, pipe_a) if gp_tier_i == 2 else Color(0.36, 0.90, 0.78, pipe_a))
+				var gpc := Color(1.0, 0.24, 0.22, gp_pulse) if gp_dmg else base_gpc
 				var offset := Vector2(4, 4)
 				c.draw_circle(Vector2(cx, cy) + offset, pipe_w * 0.6, gpc)
 				for d: Vector2i in dirs:

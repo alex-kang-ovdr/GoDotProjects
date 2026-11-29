@@ -61,13 +61,13 @@ const CATEGORIES := [
 
 const CAT_TOOLS := {
 	"base": ["tile", "insulated_tile", "airflow_tile", "mesh_tile", "plastic_tile", "metal_tile", "glass_tile", "drywall", "door", "ladder", "fire_pole", "cot", "storage", "ceiling_light"],
-	"living": ["outhouse", "wash_basin", "flush_toilet", "luxury_bed", "mess_table", "ration_box", "fridge", "microbe_musher", "electric_grill", "gas_range", "food_dehydrator", "spice_grinder", "carpet_tile", "flower_pot", "decor_painting", "pixel_pack", "sculpture", "great_monument"],
-	"med": ["medical_cot", "apothecary", "hand_sanitizer", "ore_scrubber", "massage_table", "wash_sink", "shower", "water_cooler", "jukebot", "arcade_cabinet", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard", "sauna", "hottub", "beach_chair", "sun_lamp"],
-	"power": ["diffuser", "algae_terrarium", "rust_deoxidizer", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "generator", "coal_gen", "wood_burner", "natgas_gen", "hydrogen_gen", "petrol_gen", "steam_turbine", "solar_panel", "power_control_station", "power_transformer", "battery", "wire", "wire_bridge"],
-	"pipe": ["liquid_pipe", "radiant_liquid_pipe", "insulated_liquid_pipe", "liquid_bridge", "liquid_pump", "liquid_vent", "liquid_reservoir", "liquid_filter", "liquid_shutoff", "liquid_tepidizer", "desalinator", "conductive_panel", "gas_pipe", "gas_bridge", "gas_pump", "gas_vent", "high_pressure_vent", "gas_reservoir", "gas_filter", "gas_shutoff"],
-	"auto": ["logic_wire", "logic_bridge", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_alarm", "smart_battery", "smart_storage", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "mech_door", "travel_tube", "travel_tube_entrance", "auto_sweeper", "auto_miner", "sweep_station", "conveyor_rail", "conveyor_bridge", "solid_filter", "solid_shutoff", "conveyor_loader", "conveyor_chute"],
-	"colony": ["farm_tile", "hydroponic_tile", "planter_box", "farm_station", "fertilizer_maker", "wheezewort", "ice_fan", "ice_maker", "space_heater", "compost", "tempshift_plate", "ranch_station", "shearing_station", "milking_station", "incubator", "research_station", "super_computer", "rock_crusher", "kiln", "glass_forge", "oxylite_refinery", "chlorinator", "ethanol_distiller", "algae_distiller", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_well", "oil_refinery", "polymer_press", "suit_maker", "suit_dock", "suit_checkpoint"],
-	"space": ["space_scanner", "bunker_tile", "bunker_door", "missile_fabricator", "meteor_blaster", "telescope", "planetarium", "geotuner", "uranium_centrifuge", "molecular_forge", "radbolt_gen", "jetsuit_dock", "jetsuit_checkpoint", "rocket_steam_engine", "rocket_petroleum_engine", "rocket_hydrogen_engine", "rocket_fuel_tank", "rocket_oxidizer_tank", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"],
+	"living": ["outhouse", "wash_basin", "flush_toilet", "luxury_bed", "mess_table", "ration_box", "fridge", "microbe_musher", "electric_grill", "gas_range", "food_dehydrator", "food_rehydrator", "spice_grinder", "egg_cracker", "clothing_loom", "carpet_tile", "flower_pot", "decor_painting", "pixel_pack", "sculpture", "great_monument"],
+	"med": ["medical_cot", "doctor_station", "disease_clinic", "apothecary", "hand_sanitizer", "ore_scrubber", "massage_table", "wash_sink", "shower", "water_cooler", "jukebot", "arcade_cabinet", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard", "sauna", "hottub", "beach_chair", "sun_lamp"],
+	"power": ["diffuser", "algae_terrarium", "rust_deoxidizer", "deodorizer", "electrolyzer", "co2_skimmer", "water_sieve", "generator", "coal_gen", "wood_burner", "natgas_gen", "hydrogen_gen", "petrol_gen", "steam_turbine", "solar_panel", "power_control_station", "power_transformer", "large_transformer", "battery", "wire", "wire_bridge"],
+	"pipe": ["liquid_pipe", "radiant_liquid_pipe", "insulated_liquid_pipe", "liquid_bridge", "liquid_pump", "mini_liquid_pump", "liquid_vent", "liquid_reservoir", "liquid_filter", "liquid_shutoff", "liquid_tepidizer", "desalinator", "conductive_panel", "gas_pipe", "radiant_gas_pipe", "insulated_gas_pipe", "gas_bridge", "gas_pump", "mini_gas_pump", "gas_vent", "high_pressure_vent", "gas_reservoir", "gas_filter", "gas_shutoff"],
+	"auto": ["logic_wire", "logic_bridge", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_demultiplexer", "logic_alarm", "smart_battery", "smart_storage", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "mech_door", "travel_tube", "travel_tube_entrance", "auto_sweeper", "auto_miner", "sweep_station", "conveyor_rail", "conveyor_bridge", "solid_filter", "solid_shutoff", "conveyor_loader", "conveyor_chute"],
+	"colony": ["farm_tile", "hydroponic_tile", "planter_box", "farm_station", "fertilizer_maker", "wheezewort", "ice_fan", "ice_maker", "space_heater", "compost", "tempshift_plate", "ranch_station", "critter_condo", "shearing_station", "milking_station", "milk_press", "milk_separator", "incubator", "research_station", "super_computer", "rock_crusher", "kiln", "glass_forge", "oxylite_refinery", "chlorinator", "ethanol_distiller", "algae_distiller", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "oil_well", "oil_refinery", "polymer_press", "suit_maker", "suit_dock", "suit_checkpoint"],
+	"space": ["space_scanner", "mission_control", "gantry", "bunker_tile", "bunker_door", "missile_fabricator", "meteor_blaster", "telescope", "planetarium", "geotuner", "uranium_centrifuge", "molecular_forge", "radbolt_gen", "jetsuit_dock", "jetsuit_checkpoint", "rocket_steam_engine", "rocket_petroleum_engine", "biodiesel_engine", "rocket_hydrogen_engine", "solid_booster", "rocket_fuel_tank", "rocket_oxidizer_tank", "rocket_cargo_bay", "rocket_research_module", "rocket_command_module"],
 }
 
 const WORLD_PRESETS := ["terra", "rime", "oceana", "badlands"]
@@ -127,6 +127,8 @@ func _seed_showcase_backwalls() -> void:
 	world.has_wire[world.idx(22, 14)] = 1
 	world.has_liquid_pipe[world.idx(23, 17)] = 1
 	world.lpipe_tier[world.idx(23, 17)] = 1
+	world.has_gas_pipe[world.idx(24, 17)] = 1
+	world.gpipe_tier[world.idx(24, 17)] = 1
 	world._recompute_decor()
 
 func _install_ui_font() -> void:
@@ -903,12 +905,12 @@ func _run_logic_self_test() -> void:
 	var details_arr: Array = _last_self_test.get("details", [])
 	var p_cnt := int(_last_self_test.get("passed", 0))
 	var f_cnt := int(_last_self_test.get("failed", 0))
-	if bound_n == 20:
+	if bound_n == 22:
 		p_cnt += 1
-		details_arr.append("PASS [70/70] 런타임 GPU 셰이더 파이프라인 바인딩 20/20 (우주·배경벽·기체·액체·광택열·채굴파손·바이옴·활력오라·홀로브리지·열조절화염·차원튠업·가산입자·데몰리오·레이저핵·라이트·5탭블룸·오버레이·영역표시·배관펄스·3DLUT)")
+		details_arr.append("PASS [75/75] 런타임 GPU 셰이더 파이프라인 바인딩 22/22 (우주·배경벽·기체·액체·광택열·채굴파손·바이옴·활력오라·홀로브리지·열조절화염·차원튠업·로켓관제빔·진료기체관·가산입자·데몰리오·레이저핵·라이트·5탭블룸·오버레이·영역표시·배관펄스·3DLUT)")
 	else:
 		f_cnt += 1
-		details_arr.append("FAIL [70/70] 런타임 GPU 셰이더 바인딩 부족 (%d/20)" % bound_n)
+		details_arr.append("FAIL [75/75] 런타임 GPU 셰이더 바인딩 부족 (%d/22)" % bound_n)
 	var t_cnt := p_cnt + f_cnt
 	_last_self_test["passed"] = p_cnt
 	_last_self_test["failed"] = f_cnt
@@ -1572,7 +1574,7 @@ func _refresh_hud() -> void:
 				extra = " (감지 원소: %s · 클릭 전환)" % OniElements.get_element_name(String(info.get("filter_target", "")))
 			elif b_id in ["atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "logic_counter"]:
 				extra = " (%s)" % String(info.get("sensor_desc", ""))
-			elif b_id in ["algae_terrarium", "rust_deoxidizer", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ice_fan", "ice_maker", "space_heater", "liquid_tepidizer", "gas_range", "food_dehydrator", "spice_grinder", "power_control_station", "farm_station", "hand_sanitizer", "ore_scrubber", "geotuner", "oil_well", "auto_miner", "chlorinator", "uranium_centrifuge", "shearing_station", "milking_station", "pixel_pack", "conductive_panel"]:
+			elif b_id in ["algae_terrarium", "rust_deoxidizer", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ice_fan", "ice_maker", "space_heater", "liquid_tepidizer", "gas_range", "food_dehydrator", "food_rehydrator", "spice_grinder", "egg_cracker", "clothing_loom", "milk_press", "milk_separator", "doctor_station", "disease_clinic", "mission_control", "gantry", "mini_liquid_pump", "mini_gas_pump", "large_transformer", "critter_condo", "power_control_station", "farm_station", "hand_sanitizer", "ore_scrubber", "geotuner", "oil_well", "auto_miner", "chlorinator", "uranium_centrifuge", "shearing_station", "milking_station", "pixel_pack", "conductive_panel"]:
 				extra = " [가동]" if bool(info["machine_running"]) else " [대기]"
 			elif b_id == "travel_tube_entrance":
 				extra = " (충전 %.1f/40kJ)" % (float(info.get("tube_charge_j", 0.0)) / 1000.0)
@@ -1615,7 +1617,8 @@ func _refresh_hud() -> void:
 			var gpt := float(info.get("gpipe_temp", 22.0))
 			var gphp := float(info.get("gpipe_hp", 100.0))
 			var gp_dmg_s := " [파손HP%.0f%%]" % gphp if gphp < 99.0 else ""
-			lines.append("기체관: %s %.0f g (%.1f°C)%s" % [OniElements.get_element_name(gpe), gpm, gpt, gp_dmg_s])
+			var gp_tier_ko := String(info.get("gpipe_tier_ko", "일반"))
+			lines.append("기체관(%s): %s %.0f g (%.1f°C)%s" % [gp_tier_ko, OniElements.get_element_name(gpe), gpm, gpt, gp_dmg_s])
 		if bool(info["has_wire"]):
 			var wmax := float(info.get("wire_max_w", 1000.0))
 			var wt_s := "고전력(20kW)" if wmax >= 10000.0 else ("전도성(2kW)" if wmax >= 2000.0 else "일반(1kW)")

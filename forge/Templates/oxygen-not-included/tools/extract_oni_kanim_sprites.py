@@ -271,6 +271,28 @@ EXTENDED_RECIPES_11 = {
     "mechanical_surfboard": (["mechanical_surfboard"], "mechanical_surfboard", ["working_loop", "on", "off"], 84),
 }
 
+# 13th KAnim shard (Pass 21 Wave 11 Rocketry/Brackwax/Loom/Medical/GasPipeTiers/MiniPumps/4kWTransformer/Demux/Condo)
+EXTENDED_RECIPES_12 = {
+    "biodiesel_engine": (["rocket_biodiesel_engine"], "rocket_biodiesel_engine", ["working_loop", "on", "off"], 76),
+    "solid_booster": (["rocket_solid_booster"], "rocket_solid_booster", ["working_loop", "on", "off"], 72),
+    "mission_control": (["mission_control_station"], "mission_control_station", ["working_loop", "on", "off"], 72),
+    "gantry": (["gantry"], "gantry", ["extended", "on", "off"], 76),
+    "milk_press": (["milkpress"], "milkpress", ["working_loop", "on", "off"], 72),
+    "milk_separator": (["milk_separator"], "milk_separator", ["working_loop", "on", "off"], 72),
+    "clothing_loom": (["clothingfactory"], "clothingfactory", ["working_loop", "on", "off"], 72),
+    "egg_cracker": (["egg_cracker"], "egg_cracker", ["working_loop", "on", "off"], 68),
+    "food_rehydrator": (["rehydrator"], "rehydrator", ["working_loop", "on", "off"], 68),
+    "doctor_station": (["treatment_chair"], "treatment_chair", ["working_loop", "on", "off"], 72),
+    "disease_clinic": (["bed_medical"], "bed_medical", ["working_loop", "on", "off"], 72),
+    "radiant_gas_pipe": (["utilities_gas_radiant"], "utilities_gas_radiant", ["LR", "LRUD", "UD"], 60),
+    "insulated_gas_pipe": (["utilities_gas_insulated"], "utilities_gas_insulated", ["LR", "LRUD", "UD"], 60),
+    "mini_liquid_pump": (["miniwaterpump"], "miniwaterpump", ["working_loop", "on", "off"], 64),
+    "mini_gas_pump": (["minigaspump"], "minigaspump", ["working_loop", "on", "off"], 64),
+    "large_transformer": (["transformer"], "transformer", ["working_loop", "on", "off"], 72),
+    "logic_demultiplexer": (["logic_demultiplexer"], "logic_demultiplexer", ["3_1", "0_1", "off"], 68),
+    "critter_condo": (["critter_condo"], "critter_condo", ["working_loop", "on", "off"], 72),
+}
+
 # Duplicant KAnim recipes (combine body_comp_default + body_swap + head_swap + hair_swap + atmosuit + jetsuit)
 DUPE_BUILD_SET = ["body_comp_default", "body_swap", "head_swap", "hair_swap", "atmosuit_basic_blue", "jetsuit_black_default"]
 
@@ -612,6 +634,7 @@ def main() -> int:
     all_recipes.update(EXTENDED_RECIPES_9)
     all_recipes.update(EXTENDED_RECIPES_10)
     all_recipes.update(EXTENDED_RECIPES_11)
+    all_recipes.update(EXTENDED_RECIPES_12)
     for _k, (blist, aname, _clips, _sz) in all_recipes.items():
         for b in blist:
             need_builds.add(b)
@@ -695,6 +718,7 @@ def main() -> int:
     out_buildings_ext9 = {}
     out_buildings_ext10 = {}
     out_buildings_ext11 = {}
+    out_buildings_ext12 = {}
     preview_list = []
 
     for key, (blist, aname, pref_clips, out_sz) in all_recipes.items():
@@ -772,7 +796,8 @@ def main() -> int:
                 out_buildings_ext8 if key in EXTENDED_RECIPES_8 else
                 out_buildings_ext9 if key in EXTENDED_RECIPES_9 else
                 out_buildings_ext10 if key in EXTENDED_RECIPES_10 else
-                out_buildings_ext11
+                out_buildings_ext11 if key in EXTENDED_RECIPES_11 else
+                out_buildings_ext12
             )
             target_dict[key] = {
                 "size": out_sz,
@@ -1023,6 +1048,14 @@ def main() -> int:
     with open(ext11_path, "w", encoding="utf-8") as f:
         json.dump(ext11_doc, f, ensure_ascii=False, separators=(",", ":"))
 
+    ext12_doc = {
+        "extracted_at_utc": datetime.now(timezone.utc).isoformat(),
+        "building_sprites": out_buildings_ext12,
+    }
+    ext12_path = os.path.join(args.out, "kanim_sprites_ext12_extracted.txt")
+    with open(ext12_path, "w", encoding="utf-8") as f:
+        json.dump(ext12_doc, f, ensure_ascii=False, separators=(",", ":"))
+
     # Build visual preview sheet
     if preview_list and args.preview:
         cols = 10
@@ -1049,6 +1082,9 @@ def main() -> int:
         "buildings_composited_ext9": len(out_buildings_ext9),
         "buildings_composited_ext10": len(out_buildings_ext10),
         "buildings_composited_ext11": len(out_buildings_ext11),
+        "buildings_composited_ext12": len(out_buildings_ext12),
+        "ext12_keys": list(out_buildings_ext12.keys()),
+        "ext12_file_bytes": os.path.getsize(ext12_path),
         "ext11_keys": list(out_buildings_ext11.keys()),
         "ext11_file_bytes": os.path.getsize(ext11_path),
         "ext10_keys": list(out_buildings_ext10.keys()),

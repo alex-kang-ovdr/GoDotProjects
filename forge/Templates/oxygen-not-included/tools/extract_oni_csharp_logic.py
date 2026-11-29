@@ -208,6 +208,24 @@ BUILDING_CONFIG_MAP = {
     "insulated_liquid_pipe": "InsulatedLiquidConduitConfig",
     "luxury_bed": "LuxuryBedConfig",
     "mechanical_surfboard": "MechanicalSurfboardConfig",
+    "biodiesel_engine": "BiodieselEngineConfig",
+    "solid_booster": "SolidBoosterConfig",
+    "mission_control": "MissionControlConfig",
+    "gantry": "GantryConfig",
+    "milk_press": "MilkPressConfig",
+    "milk_separator": "MilkFatSeparatorConfig",
+    "clothing_loom": "ClothingFabricatorConfig",
+    "egg_cracker": "EggCrackerConfig",
+    "food_rehydrator": "FoodRehydratorConfig",
+    "doctor_station": "DoctorStationConfig",
+    "disease_clinic": "AdvancedDoctorStationConfig",
+    "radiant_gas_pipe": "GasConduitRadiantConfig",
+    "insulated_gas_pipe": "InsulatedGasConduitConfig",
+    "mini_liquid_pump": "LiquidMiniPumpConfig",
+    "mini_gas_pump": "GasMiniPumpConfig",
+    "large_transformer": "PowerTransformerConfig",
+    "logic_demultiplexer": "LogicGateDemultiplexerConfig",
+    "critter_condo": "CritterCondoConfig",
 }
 
 CRITTER_TUNING_MAP = {
@@ -807,6 +825,16 @@ def main():
             "gas_range": [
                 {"id": "SurfAndTurf", "name_ko": "서프 앤 터프(+6 최고급)", "in_el": "Carbon", "in_kg": 20.0, "out_food_kcal": 6000.0, "time_s": 14.0},
                 {"id": "FrostBurger", "name_ko": "프로스트 버거(+6 최고급)", "in_el": "Dirt", "in_kg": 25.0, "out_food_kcal": 6000.0, "time_s": 15.0},
+            ],
+            "clothing_loom": [
+                {"id": "WarmSweater", "name_ko": "보온 스웨터(추위면역·장식+10)", "in_el": "ReedFiber", "in_kg": 4.0, "out_el": "SnazzySuit", "out_kg": 1.0, "time_s": 14.0},
+                {"id": "SnazzySuit", "name_ko": "멋쟁이 정장(장식+30·사기+2)", "in_el": "ReedFiber", "in_kg": 4.0, "out_el": "SnazzySuit", "out_kg": 1.0, "time_s": 16.0},
+            ],
+            "egg_cracker": [
+                {"id": "CrackEgg", "name_ko": "날달걀+달걀껍질(석회)", "in_el": "CritterEgg", "in_kg": 2.0, "out_food_kcal": 2800.0, "by_el": "Lime", "by_kg": 1.0, "time_s": 5.0},
+            ],
+            "milk_press": [
+                {"id": "PressBrackene", "name_ko": "식물성 브래큰+바이오디젤 착유", "in_el": "Dirt", "in_kg": 10.0, "out_el": "Milk", "out_kg": 10.0, "by_el": "Biodiesel", "by_kg": 5.0, "time_s": 10.0},
             ],
         },
     }
@@ -1412,6 +1440,58 @@ def main():
                 "stamina_mult": 1.50,
                 "bedroom_morale": 3,
             },
+            "biodiesel_engine": {
+                "max_range_km": 50000,
+                "fuel_el": "Biodiesel",
+                "max_fuel_kg": 900.0,
+                "fuel_per_10k_km": 180.0,
+                "needs_oxidizer": True,
+            },
+            "solid_booster": {
+                "bonus_range_km": 12000,
+                "iron_kg": 200.0,
+                "carbon_kg": 200.0,
+            },
+            "mission_control": {
+                "power_w": float(buildings_cs.get("mission_control", {}).get("energy_w", 120.0)),
+                "speed_mult": 1.20,
+                "buff_s": 60.0,
+            },
+            "milk_separator": {
+                "power_w": float(buildings_cs.get("milk_separator", {}).get("energy_w", 120.0)),
+                "in_milk_kg_s": 1.0,
+                "out_brackwax_kg_s": 0.15,
+                "out_brine_kg_s": 0.85,
+                "transit_speed_bonus": 0.15,
+            },
+            "clothing_loom": {
+                "power_w": float(buildings_cs.get("clothing_loom", {}).get("energy_w", 240.0)),
+                "reed_fiber_kg": 4.0,
+                "decor_bonus": 30.0,
+                "morale_bonus": 2,
+            },
+            "doctor_station": {
+                "hospital_speed_mult": 1.50,
+                "cures": ["FoodPoisoning", "SlimeLung"],
+            },
+            "disease_clinic": {
+                "power_w": float(buildings_cs.get("disease_clinic", {}).get("energy_w", 240.0)),
+                "cures": ["ZombieSpores", "RadiationSickness"],
+                "rad_flush": 150.0,
+            },
+            "mini_pumps": {
+                "liquid_power_w": float(buildings_cs.get("mini_liquid_pump", {}).get("energy_w", 60.0)),
+                "liquid_kg_s": 1.0,
+                "gas_power_w": float(buildings_cs.get("mini_gas_pump", {}).get("energy_w", 60.0)),
+                "gas_kg_s": 0.1,
+            },
+            "large_transformer": {
+                "max_wattage_w": 4000.0,
+            },
+            "critter_condo": {
+                "happiness_bonus": 1,
+                "repro_mult": 1.50,
+            },
             "critter_metabolisms": {
                 "critter_slickster": {"in_el": "CarbonDioxide", "out_el": "CrudeOil", "ratio": 0.5, "min_c": 35.0},
                 "critter_drecko": {"scale_gas": "Hydrogen", "shear_el": "ReedFiber", "shear_kg": 2.0},
@@ -1508,7 +1588,7 @@ def main():
             "csharp_rooms": len(room_type_ids),
             "csharp_recipes": sum(len(v) for v in recipes_cs["stations"].values()),
             "csharp_skills": len(cs_skill_ids),
-            "godot_ported_shaders": 20,
+            "godot_ported_shaders": 22,
         })
         with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
             json.dump(mf, f, ensure_ascii=False, indent=2)

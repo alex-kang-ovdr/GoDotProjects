@@ -280,6 +280,24 @@ const BUILDING_COLORS := {
 	"insulated_liquid_pipe": Color(0.76, 0.66, 0.52, 1.0),
 	"luxury_bed": Color(0.88, 0.62, 0.96, 1.0),
 	"mechanical_surfboard": Color(0.32, 0.86, 1.0, 1.0),
+	"biodiesel_engine": Color(0.46, 0.96, 0.52, 1.0),
+	"solid_booster": Color(0.98, 0.62, 0.24, 1.0),
+	"mission_control": Color(0.36, 0.90, 0.98, 1.0),
+	"gantry": Color(0.92, 0.78, 0.28, 1.0),
+	"milk_press": Color(0.92, 0.94, 0.84, 1.0),
+	"milk_separator": Color(0.88, 0.92, 1.0, 1.0),
+	"clothing_loom": Color(0.88, 0.52, 0.96, 1.0),
+	"egg_cracker": Color(0.98, 0.86, 0.44, 1.0),
+	"food_rehydrator": Color(0.44, 0.88, 0.96, 1.0),
+	"doctor_station": Color(0.56, 0.96, 0.78, 1.0),
+	"disease_clinic": Color(0.36, 0.98, 0.86, 1.0),
+	"radiant_gas_pipe": Color(0.56, 0.98, 0.48, 1.0),
+	"insulated_gas_pipe": Color(0.86, 0.74, 0.54, 1.0),
+	"mini_liquid_pump": Color(0.38, 0.82, 0.98, 1.0),
+	"mini_gas_pump": Color(0.46, 0.96, 0.76, 1.0),
+	"large_transformer": Color(1.0, 0.76, 0.24, 1.0),
+	"logic_demultiplexer": Color(0.42, 0.96, 0.82, 1.0),
+	"critter_condo": Color(0.96, 0.64, 0.78, 1.0),
 }
 
 static func ensure_loaded() -> void:
@@ -365,6 +383,30 @@ static func ensure_loaded() -> void:
 			"name_ko": "건조 비상식량", "state": "solid", "shc": 1.20, "tc": 0.15, "molar_mass": 40.0,
 			"default_mass": 10.0, "max_mass": 200.0, "low_c": null, "high_c": null,
 			"color_val": Color(0.94, 0.78, 0.36, 1.0),
+		}
+	if not elements.has("Biodiesel"):
+		elements["Biodiesel"] = {
+			"name_ko": "바이오디젤", "state": "liquid", "shc": 2.10, "tc": 0.18, "molar_mass": 180.0,
+			"default_mass": 800.0, "max_mass": 1000.0, "low_c": -40.0, "high_c": 320.0,
+			"color_val": Color(0.52, 0.96, 0.44, 1.0),
+		}
+	if not elements.has("Brackwax"):
+		elements["Brackwax"] = {
+			"name_ko": "브래큰 왁스", "state": "solid", "shc": 1.60, "tc": 0.25, "molar_mass": 90.0,
+			"default_mass": 200.0, "max_mass": 1000.0, "low_c": null, "high_c": 160.0,
+			"color_val": Color(0.92, 0.88, 0.98, 1.0),
+		}
+	if not elements.has("SnazzySuit"):
+		elements["SnazzySuit"] = {
+			"name_ko": "멋쟁이 정장", "state": "solid", "shc": 1.30, "tc": 0.12, "molar_mass": 30.0,
+			"default_mass": 4.0, "max_mass": 100.0, "low_c": null, "high_c": null,
+			"color_val": Color(0.86, 0.48, 0.96, 1.0),
+		}
+	if not elements.has("CritterEgg"):
+		elements["CritterEgg"] = {
+			"name_ko": "생물 알", "state": "solid", "shc": 1.50, "tc": 0.20, "molar_mass": 50.0,
+			"default_mass": 2.0, "max_mass": 100.0, "low_c": null, "high_c": 72.0,
+			"color_val": Color(0.98, 0.92, 0.72, 1.0),
 		}
 
 	var raw_tt: Variant = _load_json("res://data/tech_tree_extracted.txt")
@@ -918,6 +960,114 @@ static func ensure_loaded() -> void:
 			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
 			"color": BUILDING_COLORS["mechanical_surfboard"],
 		},
+		"biodiesel_engine": {
+			"name_ko": "바이오디젤 엔진", "cat": "space",
+			"desc": "식물성 바이오디젤 친환경 고효율 로켓 추진 모듈 (최대 50,000km)",
+			"cost_element": "Steel", "cost_kg": 400.0, "build_time": 3.8, "needs_floor": true,
+			"color": BUILDING_COLORS["biodiesel_engine"],
+		},
+		"solid_booster": {
+			"name_ko": "고체 연료 추진기", "cat": "space",
+			"desc": "정제 철+석탄 고체 부스터 — 모든 로켓 엔진 최대 항속거리 +12,000km 확장",
+			"cost_element": "Steel", "cost_kg": 200.0, "build_time": 3.0,
+			"color": BUILDING_COLORS["solid_booster"],
+		},
+		"mission_control": {
+			"name_ko": "임무 관제소", "cat": "space",
+			"desc": "우주 시야 확보 시 운항 중 로켓에 궤도 유도 빔 송출 — 비행 속도 +20% (120W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.8, "needs_floor": true,
+			"color": BUILDING_COLORS["mission_control"],
+		},
+		"gantry": {
+			"name_ko": "갠트리", "cat": "space",
+			"desc": "로켓 조종석 탑승 개폐식 공중 교량 — 자동화 신호로 인입·전개 제어 (1200W)",
+			"cost_element": "Steel", "cost_kg": 200.0, "build_time": 2.4,
+			"color": BUILDING_COLORS["gantry"],
+		},
+		"milk_press": {
+			"name_ko": "식물성 착유기", "cat": "colony",
+			"desc": "식물 종자·흙 압착 → 브래킨 우유(Milk) + 바이오디젤(Biodiesel) 생산",
+			"cost_element": "SandStone", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["milk_press"],
+		},
+		"milk_separator": {
+			"name_ko": "유지방 분리기", "cat": "colony",
+			"desc": "브래킨 우유 원심 분리 → 브래큰 왁스(수송튜브·플라스틱타일 속도 +15%) + 염수 (120W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["milk_separator"],
+		},
+		"clothing_loom": {
+			"name_ko": "의류 직조기", "cat": "living",
+			"desc": "갈대 섬유(ReedFiber) 4kg 직조 → 멋쟁이 정장(복제체 장식+30·사기+2) 제작 (240W)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["clothing_loom"],
+		},
+		"egg_cracker": {
+			"name_ko": "알 분쇄기", "cat": "living",
+			"desc": "잉여 생물 알(CritterEgg) 파쇄 → 식량 +2,800 kcal 및 강철 제련용 석회(Lime) 획득",
+			"cost_element": "SandStone", "cost_kg": 100.0, "build_time": 1.8, "needs_floor": true,
+			"color": BUILDING_COLORS["egg_cracker"],
+		},
+		"food_rehydrator": {
+			"name_ko": "식품 재수화기", "cat": "living",
+			"desc": "건조 비상식량 + 청수 1kg 재수화 → 따끈한 식사 4,000 kcal 및 사기 +1 버프 (120W)",
+			"cost_element": "Plastic", "cost_kg": 150.0, "build_time": 2.2, "needs_floor": true,
+			"color": BUILDING_COLORS["food_rehydrator"],
+		},
+		"doctor_station": {
+			"name_ko": "진료소", "cat": "med",
+			"desc": "치료 알약 투여로 식중독·점액폐 즉시 치료 (병원 방 배치 시 1.5배 고속 치료)",
+			"cost_element": "Cuprite", "cost_kg": 200.0, "build_time": 2.4, "needs_floor": true,
+			"color": BUILDING_COLORS["doctor_station"],
+		},
+		"disease_clinic": {
+			"name_ko": "질병 클리닉", "cat": "med",
+			"desc": "중증 방사능 병·포자 감염 정밀 해독 및 피폭량 -150 rad 즉시 정화 (240W)",
+			"cost_element": "Steel", "cost_kg": 200.0, "build_time": 3.0, "needs_floor": true,
+			"color": BUILDING_COLORS["disease_clinic"],
+		},
+		"radiant_gas_pipe": {
+			"name_ko": "복사 기체관", "cat": "pipe", "layer": "gas_pipe", "pipe_tier": 1,
+			"desc": "열전도율 8배 초고속 기체 열교환 배관 (수소 냉각·증기 방열 전용)",
+			"cost_element": "Cuprite", "cost_kg": 50.0, "build_time": 1.4,
+			"color": BUILDING_COLORS["radiant_gas_pipe"],
+		},
+		"insulated_gas_pipe": {
+			"name_ko": "단열 기체관", "cat": "pipe", "layer": "gas_pipe", "pipe_tier": 2,
+			"desc": "열전도율 98% 차단(0.02x) 고온 증기·극저온 산소 무손실 기체 배관",
+			"cost_element": "SandStone", "cost_kg": 200.0, "build_time": 1.6,
+			"color": BUILDING_COLORS["insulated_gas_pipe"],
+		},
+		"mini_liquid_pump": {
+			"name_ko": "소형 액체 펌프", "cat": "pipe",
+			"desc": "60W 초절전 플라스틱 소형 펌프 — 1.0 kg/s 정밀 액체 흡입 (과부하 부담 최소화)",
+			"cost_element": "Plastic", "cost_kg": 50.0, "build_time": 1.6,
+			"color": BUILDING_COLORS["mini_liquid_pump"],
+		},
+		"mini_gas_pump": {
+			"name_ko": "소형 기체 펌프", "cat": "pipe",
+			"desc": "60W 초절전 플라스틱 소형 기체 펌프 — 0.1 kg/s 진공 형성·소량 가스 분리",
+			"cost_element": "Plastic", "cost_kg": 50.0, "build_time": 1.6,
+			"color": BUILDING_COLORS["mini_gas_pump"],
+		},
+		"large_transformer": {
+			"name_ko": "대형 변압기(4kW)", "cat": "power",
+			"desc": "고전력망→전도성 전선 4,000W(4kW) 대용량 안전 변압 보호",
+			"cost_element": "Copper", "cost_kg": 200.0, "build_time": 2.6, "needs_floor": true,
+			"color": BUILDING_COLORS["large_transformer"],
+		},
+		"logic_demultiplexer": {
+			"name_ko": "논리 디멀티플렉서", "cat": "auto",
+			"desc": "단일 입력 신호를 2비트 선택 신호(0~3)에 따라 4개 출력 포트 중 하나로 분배",
+			"cost_element": "Copper", "cost_kg": 50.0, "build_time": 1.4,
+			"color": BUILDING_COLORS["logic_demultiplexer"],
+		},
+		"critter_condo": {
+			"name_ko": "동물 콘도", "cat": "colony",
+			"desc": "길들인 목장 생물 안락함 행복도 +1 부여 → 산란(번식) 속도 1.5배 가속",
+			"cost_element": "SandStone", "cost_kg": 200.0, "build_time": 2.2, "needs_floor": true,
+			"color": BUILDING_COLORS["critter_condo"],
+		},
 	}
 	for ek_v in extra_buildings.keys():
 		var ek := String(ek_v)
@@ -1023,7 +1173,7 @@ static func get_building_overheat_c(id: String) -> float:
 	return float(cs.get("overheat_c", 9999.0))
 
 static func is_building_floodable(id: String) -> bool:
-	if id in ["pixel_pack", "conductive_panel", "liquid_bridge", "gas_bridge", "conveyor_bridge", "wire_bridge", "logic_bridge", "solid_filter", "liquid_tepidizer", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "logic_multiplexer"]:
+	if id in ["pixel_pack", "conductive_panel", "liquid_bridge", "gas_bridge", "conveyor_bridge", "wire_bridge", "logic_bridge", "solid_filter", "liquid_tepidizer", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "logic_multiplexer", "logic_demultiplexer", "gantry", "mini_liquid_pump", "mini_gas_pump"]:
 		return false
 	var cs := get_building_cs(id)
 	if cs.is_empty():
@@ -1097,9 +1247,9 @@ static func get_building_aoe_radius(b_id: String) -> int:
 	match b_id:
 		"sun_lamp", "meteor_blaster", "great_monument":
 			return 5
-		"auto_sweeper", "auto_miner", "shearing_station", "milking_station", "space_scanner", "telescope", "motion_sensor", "critter_sensor", "power_control_station", "farm_station":
+		"auto_sweeper", "auto_miner", "shearing_station", "milking_station", "space_scanner", "telescope", "motion_sensor", "critter_sensor", "power_control_station", "farm_station", "mission_control", "critter_condo":
 			return 4
-		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture", "uranium_centrifuge", "pixel_pack", "luxury_bed":
+		"ceiling_light", "wheezewort", "diffuser", "deodorizer", "sculpture", "uranium_centrifuge", "pixel_pack", "luxury_bed", "doctor_station", "disease_clinic":
 			return 3
 		"flower_pot", "decor_painting", "radbolt_gen", "ice_fan", "algae_terrarium", "carpet_tile", "space_heater":
 			return 2
@@ -1120,6 +1270,8 @@ static func get_crop_spec(crop_id: String) -> Dictionary:
 
 static func get_rocket_engine_spec(b_id: String) -> Dictionary:
 	ensure_loaded()
+	if b_id == "biodiesel_engine":
+		return {"max_range_km": 50000, "max_fuel_kg": 900.0, "fuel_per_10k_km": 180.0, "needs_oxidizer": true, "exhaust_el": "CarbonDioxide", "exhaust_c": 260.0}
 	var engs: Dictionary = csharp_rocketry.get("engines", {}) as Dictionary
 	return engs.get(b_id, {})
 

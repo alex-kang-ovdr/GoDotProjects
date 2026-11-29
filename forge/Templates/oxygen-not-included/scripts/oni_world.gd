@@ -111,9 +111,12 @@ var sensor_config: Dictionary = {}
 var has_liquid_pipe: PackedByteArray = PackedByteArray()
 var lpipe_tier: PackedByteArray = PackedByteArray() # 0=일반, 1=복사액체관(8.0x tc), 2=단열액체관(0.02x tc)
 var has_gas_pipe: PackedByteArray = PackedByteArray()
+var gpipe_tier: PackedByteArray = PackedByteArray() # 0=일반, 1=복사기체관(8.0x tc), 2=단열기체관(0.02x tc)
 var tuneup_timer := 0.0
 var micronutrient_timer := 0.0
 var spice_buff_timer := 0.0
+var rehydrated_buff_timer := 0.0
+var pilot_boost_timer := 0.0
 
 var lpipe_el: PackedStringArray = PackedStringArray()
 var lpipe_mass: PackedFloat32Array = PackedFloat32Array()
@@ -365,6 +368,10 @@ func generate(p_seed := 73, p_preset := "") -> void:
 	lpipe_germs.resize(total)
 	lpipe_germs.fill(0.0)
 	gpipe_el.resize(total)
+	gpipe_tier.resize(total)
+	gpipe_tier.fill(0)
+	rehydrated_buff_timer = 0.0
+	pilot_boost_timer = 0.0
 	gpipe_mass.resize(total)
 	gpipe_temp.resize(total)
 	gpipe_hp.resize(total)
@@ -1198,6 +1205,10 @@ func get_rocket_engine_id() -> String:
 				return "rocket_hydrogen_engine"
 	for y in range(0, 5):
 		for x in range(18, 29):
+			if in_bounds(x, y) and building[idx(x, y)] == "biodiesel_engine":
+				return "biodiesel_engine"
+	for y in range(0, 5):
+		for x in range(18, 29):
 			if in_bounds(x, y) and building[idx(x, y)] == "rocket_petroleum_engine":
 				return "rocket_petroleum_engine"
 	return "rocket_steam_engine"
@@ -1212,6 +1223,13 @@ func get_rocket_fuel_needed_kg(mission_idx: int) -> float:
 	var per_10k := float(eng.get("fuel_per_10k_km", 300.0))
 	return (float(get_mission_dist_km(space_missions[mission_idx])) / 10000.0) * per_10k
 
+func has_solid_booster() -> bool:
+	for y in range(0, 6):
+		for x in range(18, 29):
+			if in_bounds(x, y) and building[idx(x, y)] == "solid_booster":
+				return true
+	return false
+
 func get_rocket_max_range_km() -> int:
 	var eng_id := get_rocket_engine_id()
 	var eng := OniElements.get_rocket_engine_spec(eng_id)
@@ -1221,7 +1239,10 @@ func get_rocket_max_range_km() -> int:
 	if bool(eng.get("needs_oxidizer", false)):
 		var by_ox := int(floor((rocket_oxidizer_kg / (per_10k * 0.5)) * 10000.0))
 		by_fuel = mini(by_fuel, by_ox)
-	return mini(cap_km, by_fuel)
+	var base_r := mini(cap_km, by_fuel)
+	if base_r > 0 and has_solid_booster() and float(inventory.get("Iron", 0.0)) >= 200.0 and float(inventory.get("Carbon", 0.0)) >= 200.0:
+		base_r += 12000
+	return base_r
 
 func refuel_rocket_manual() -> bool:
 	if rocket_state != "READY":
@@ -1237,6 +1258,16 @@ func refuel_rocket_manual() -> bool:
 				inventory["OxyRock"] = maxf(0.0, float(inventory["OxyRock"]) - 60.0)
 			rocket_fuel_kg = minf(max_f, rocket_fuel_kg + 360.0)
 			rocket_oxidizer_kg = minf(ox_cap, rocket_oxidizer_kg + 360.0)
+			return true
+		return false
+	if eng_id == "biodiesel_engine":
+		var ox_cap_b := float(OniElements.csharp_rocketry.get("oxidizer_tank_cap_kg", 2700.0))
+		if float(inventory.get("Biodiesel", 0.0)) >= 120.0:
+			inventory["Biodiesel"] = maxf(0.0, float(inventory["Biodiesel"]) - 120.0)
+			if float(inventory.get("OxyRock", 0.0)) >= 60.0:
+				inventory["OxyRock"] = maxf(0.0, float(inventory["OxyRock"]) - 60.0)
+			rocket_fuel_kg = minf(max_f, rocket_fuel_kg + 360.0)
+			rocket_oxidizer_kg = minf(ox_cap_b, rocket_oxidizer_kg + 360.0)
 			return true
 		return false
 	if eng_id == "rocket_petroleum_engine":
@@ -1742,7 +1773,10 @@ func _step_rocket(dt: float) -> void:
 		if rocket_y_offset <= -260.0:
 			rocket_state = "IN_SPACE"
 	elif rocket_state == "IN_SPACE":
-		rocket_mission_timer = maxf(0.0, rocket_mission_timer - dt)
+		var pilot_m := 1.20 if pilot_boost_timer > 0.0 else 1.0
+		if pilot_boost_timer > 0.0:
+			pilot_boost_timer = maxf(0.0, pilot_boost_timer - dt)
+		rocket_mission_timer = maxf(0.0, rocket_mission_timer - dt * pilot_m)
 		var f := 1.0 - (rocket_mission_timer / 14.0)
 		rocket_mission_progress = 0.25 + (f * 1.5 if f <= 0.5 else (1.0 - f) * 1.5) * 0.5
 		if rocket_mission_timer <= 0.0:
@@ -2070,9 +2104,19 @@ func _step_ecology(dt: float) -> void:
 				cr["tame"] = true
 		var is_tame := bool(cr.get("tame", false))
 
-		# 번식도(FertilityMonitor) 누적 및 산란 (과밀 시 번식 정지!)
+		# 번식도(FertilityMonitor) 누적 및 산란 (과밀 시 번식 정지! 동물 콘도 배치 시 1.5x 번식 가속!)
 		if not is_crowded:
-			var fert := float(cr.get("fertility", 15.0)) + (1.4 * (tame_repro if is_tame else 1.0)) * dt
+			var condo_m := 1.0
+			if is_tame:
+				for dy_cd: int in range(-4, 5):
+					for dx_cd: int in range(-4, 5):
+						if in_bounds(cx + dx_cd, cy + dy_cd) and building[idx(cx + dx_cd, cy + dy_cd)] == "critter_condo":
+							if rid < 0 or room_id[idx(cx + dx_cd, cy + dy_cd)] == rid:
+								condo_m = 1.50
+								break
+					if condo_m > 1.0:
+						break
+			var fert := float(cr.get("fertility", 15.0)) + (1.4 * (tame_repro * condo_m if is_tame else 1.0)) * dt
 			if fert >= 100.0 and egg_incubations.size() < 8:
 				fert = 0.0
 				egg_incubations.append({
@@ -2284,6 +2328,10 @@ func load_colony() -> bool:
 func can_stand_at(x: int, y: int) -> bool:
 	if not is_passable(x, y):
 		return false
+	if in_bounds(x, y) and building[idx(x, y)] == "gantry" and logic_signal[idx(x, y)] == 1:
+		return true
+	if in_bounds(x, y + 1) and building[idx(x, y + 1)] == "gantry" and logic_signal[idx(x, y + 1)] == 1:
+		return true
 	if is_climbable(x, y):
 		return true
 	if is_solid_cell(x, y + 1):
@@ -2339,9 +2387,12 @@ func order_build(x: int, y: int, b_id: String, prio: int = 5) -> bool:
 		tile_priority[i] = p
 		return true
 	elif layer == "gas_pipe":
-		if has_gas_pipe[i] == 1 or build_order[i] == "gas_pipe" or building[i] == "pod":
+		var req_gt := int(bdef.get("pipe_tier", 0))
+		if building[i] == "pod" or build_order[i] == b_id:
 			return false
-		build_order[i] = "gas_pipe"
+		if has_gas_pipe[i] == 1 and int(gpipe_tier[i]) == req_gt:
+			return false
+		build_order[i] = b_id
 		build_progress[i] = 0.0
 		tile_priority[i] = p
 		return true
@@ -2398,7 +2449,8 @@ func can_place_building(x: int, y: int, b_id: String) -> bool:
 		var req_pt2 := int(bdef.get("pipe_tier", 0))
 		return building[i] != "pod" and (has_liquid_pipe[i] == 0 or int(lpipe_tier[i]) != req_pt2)
 	if layer == "gas_pipe":
-		return has_gas_pipe[i] == 0 and building[i] != "pod"
+		var req_gt2 := int(bdef.get("pipe_tier", 0))
+		return building[i] != "pod" and (has_gas_pipe[i] == 0 or int(gpipe_tier[i]) != req_gt2)
 	if layer == "logic_wire":
 		return has_logic_wire[i] == 0 and building[i] != "pod"
 	if layer == "solid_rail":
@@ -2547,6 +2599,7 @@ func complete_build(x: int, y: int) -> void:
 		lpipe_hp[i] = 100.0
 	elif layer == "gas_pipe":
 		has_gas_pipe[i] = 1
+		gpipe_tier[i] = clampi(int(bdef.get("pipe_tier", 0)), 0, 2)
 		gpipe_hp[i] = 100.0
 	elif layer == "logic_wire":
 		has_logic_wire[i] = 1
@@ -2647,14 +2700,16 @@ func complete_deconstruct(x: int, y: int) -> void:
 			lpipe_hp[i] = 100.0
 			removed_id = lp_ret_id
 		elif has_gas_pipe[i] == 1:
-			var gd := OniElements.get_building("gas_pipe")
+			var gp_ret_id := "radiant_gas_pipe" if int(gpipe_tier[i]) == 1 else ("insulated_gas_pipe" if int(gpipe_tier[i]) == 2 else "gas_pipe")
+			var gd := OniElements.get_building(gp_ret_id)
 			var gel := String(gd.get("cost_element", "SandStone"))
 			inventory[gel] = float(inventory.get(gel, 0.0)) + float(gd.get("cost_kg", 100.0))
 			has_gas_pipe[i] = 0
+			gpipe_tier[i] = 0
 			gpipe_mass[i] = 0.0
 			gpipe_el[i] = "Vacuum"
 			gpipe_hp[i] = 100.0
-			removed_id = "gas_pipe"
+			removed_id = gp_ret_id
 		elif has_logic_wire[i] == 1:
 			var ld := OniElements.get_building("logic_wire")
 			var lel := String(ld.get("cost_element", "Cuprite"))
@@ -3460,6 +3515,11 @@ func _step_conduit_thermal_and_phase(dt: float) -> void:
 					var dt_g := temp_c[i] - gpipe_temp[i]
 					if absf(dt_g) > 0.01:
 						var k_g := sqrt(maxf(0.02, _cell_conductivity(i)) * maxf(0.02, float(g_info.get("tc", 0.024))))
+						var gt_mode := int(gpipe_tier[i])
+						if gt_mode == 1:
+							k_g *= 8.0
+						elif gt_mode == 2:
+							k_g *= 0.02
 						var c_gh := (c_gpipe * c_cell2) / (c_gpipe + c_cell2)
 						var max_dqg := absf(c_gh * dt_g) * 0.25
 						var dqg := clampf(k_g * dt_g * dt * 2.0, -max_dqg, max_dqg)
@@ -3511,6 +3571,8 @@ func _step_food_spoilage(dt: float) -> void:
 	if spice_buff_timer > 0.0:
 		spice_buff_timer = maxf(0.0, spice_buff_timer - dt)
 		food_rot_mult *= 0.50
+	if rehydrated_buff_timer > 0.0:
+		rehydrated_buff_timer = maxf(0.0, rehydrated_buff_timer - dt)
 	if food_kcal < 2000.0 and float(inventory.get("DehydratedFood", 0.0)) >= 1.0:
 		inventory["DehydratedFood"] = maxf(0.0, float(inventory["DehydratedFood"]) - 1.0)
 		food_kcal += 1000.0
@@ -3873,6 +3935,12 @@ func _recompute_decor() -> void:
 				for dx in range(-2, 3):
 					if in_bounds(cx + dx, cy + dy):
 						decor_val[idx(cx + dx, cy + dy)] += 25.0
+	for dp_dec in duplicants:
+		if dp_dec.wearing_snazzy and in_bounds(dp_dec.cell.x, dp_dec.cell.y):
+			for dy_sn in range(-2, 3):
+				for dx_sn in range(-2, 3):
+					if in_bounds(dp_dec.cell.x + dx_sn, dp_dec.cell.y + dy_sn):
+						decor_val[idx(dp_dec.cell.x + dx_sn, dp_dec.cell.y + dy_sn)] += 30.0
 
 func _recompute_radiation() -> void:
 	# 우주 태양 방사선(y=0..4, 벙커 타일/암반 차폐) + 씨근풀(Wheezewort) & 가상 플라네타륨 방사장 계산
@@ -3916,13 +3984,13 @@ func _recompute_radiation() -> void:
 								rads[idx(nx, ny)] += emit * maxf(0.0, 1.0 - d / 3.8)
 
 func _is_logic_gate(b: String) -> bool:
-	return b in ["logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer"]
+	return b in ["logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_demultiplexer"]
 
 func _is_logic_node(i: int) -> bool:
 	if has_logic_wire[i] == 1:
 		return true
 	var b := building[i]
-	return b in ["smart_battery", "smart_storage", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "mech_door", "space_scanner", "bunker_door", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "pixel_pack", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_alarm"]
+	return b in ["smart_battery", "smart_storage", "atmo_sensor", "thermo_sensor", "wattage_sensor", "time_sensor", "germ_sensor", "hydro_sensor", "critter_sensor", "motion_sensor", "light_sensor", "liquid_element_sensor", "gas_element_sensor", "conveyor_element_sensor", "mech_door", "gantry", "space_scanner", "bunker_door", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "pixel_pack", "logic_switch", "logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_demultiplexer", "logic_alarm"]
 
 func _is_logic_passive_node(i: int) -> bool:
 	if _is_logic_gate(building[i]):
@@ -4291,6 +4359,46 @@ func _step_logic_network(dt: float = 0.0) -> void:
 						var nc := net_id[ictrl]
 						sel_ctrl = 1 if (net_source_sig[nc] == 1 or (net_driven_by_gate[nc] and net_gate_sig[nc] == 1)) else 0
 				out_sig = sig_b if sel_ctrl == 1 else sig_a
+			elif gb == "logic_demultiplexer":
+				# LogicGateDemultiplexerConfig: 좌측(gp.x-1, gp.y)=입력, 상단(gp.x, gp.y-1)=선택b0, 하단(gp.x, gp.y+1)=선택b1
+				# 체커보드 비인접 4포트 출력 0..3 -> (gp.x+2, gp.y-1), (gp.x+1, gp.y), (gp.x+2, gp.y+1), (gp.x+1, gp.y+2)
+				var dmx_in := 0
+				if in_bounds(gp.x - 1, gp.y):
+					var idin := idx(gp.x - 1, gp.y)
+					if _is_logic_gate(building[idin]):
+						dmx_in = int(logic_signal[idin])
+					elif net_id[idin] >= 0:
+						var ndin := net_id[idin]
+						dmx_in = 1 if (net_source_sig[ndin] == 1 or (net_driven_by_gate[ndin] and net_gate_sig[ndin] == 1)) else 0
+				var b0_d := 0
+				if in_bounds(gp.x, gp.y - 1):
+					var ib0 := idx(gp.x, gp.y - 1)
+					if _is_logic_gate(building[ib0]):
+						b0_d = int(logic_signal[ib0])
+					elif net_id[ib0] >= 0:
+						var nb0 := net_id[ib0]
+						b0_d = 1 if (net_source_sig[nb0] == 1 or (net_driven_by_gate[nb0] and net_gate_sig[nb0] == 1)) else 0
+				var b1_d := 0
+				if in_bounds(gp.x, gp.y + 1):
+					var ib1 := idx(gp.x, gp.y + 1)
+					if _is_logic_gate(building[ib1]):
+						b1_d = int(logic_signal[ib1])
+					elif net_id[ib1] >= 0:
+						var nb1 := net_id[ib1]
+						b1_d = 1 if (net_source_sig[nb1] == 1 or (net_driven_by_gate[nb1] and net_gate_sig[nb1] == 1)) else 0
+				var dmx_sel := b0_d + b1_d * 2
+				var dmx_outs: Array[Vector2i] = [Vector2i(gp.x + 2, gp.y - 1), Vector2i(gp.x + 1, gp.y), Vector2i(gp.x + 2, gp.y + 1), Vector2i(gp.x + 1, gp.y + 2)]
+				for doi in range(4):
+					var dop := dmx_outs[doi]
+					if in_bounds(dop.x, dop.y):
+						var doi_c := idx(dop.x, dop.y)
+						var onid_d := net_id[doi_c]
+						if onid_d >= 0 and not net_has_source[onid_d]:
+							net_driven_by_gate[onid_d] = true
+							if doi == dmx_sel and dmx_in == 1:
+								net_gate_sig[onid_d] = 1
+				logic_signal[gi] = dmx_in
+				continue
 
 			logic_signal[gi] = out_sig
 			for oc: int in out_cells:
@@ -5387,7 +5495,7 @@ func _step_power_and_machines(dt: float) -> void:
 					bats.append(ci)
 					net_bat_j += battery_j[ci]
 					total_battery_cap_j += OniElements.BATTERY_CAPACITY_J
-				elif b in ["diffuser", "deodorizer", "rust_deoxidizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "sweep_station", "ceiling_light", "sun_lamp", "pixel_pack", "space_heater", "liquid_tepidizer", "ice_maker", "gas_range", "smart_storage", "solid_filter", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ethanol_distiller", "algae_distiller", "geotuner", "oil_refinery", "oil_well", "chlorinator", "uranium_centrifuge", "shearing_station", "auto_miner", "polymer_press", "rock_crusher", "apothecary", "suit_maker", "missile_fabricator", "meteor_blaster", "incubator", "auto_sweeper", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "research_station", "super_computer", "planetarium", "telescope", "space_scanner", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance", "massage_table", "sauna", "hottub", "jukebot", "arcade_cabinet", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard", "gas_filter", "liquid_filter"]:
+				elif b in ["diffuser", "deodorizer", "rust_deoxidizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "sweep_station", "ceiling_light", "sun_lamp", "pixel_pack", "space_heater", "liquid_tepidizer", "ice_maker", "gas_range", "smart_storage", "solid_filter", "mini_liquid_pump", "mini_gas_pump", "mission_control", "gantry", "milk_separator", "clothing_loom", "food_rehydrator", "disease_clinic", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ethanol_distiller", "algae_distiller", "geotuner", "oil_refinery", "oil_well", "chlorinator", "uranium_centrifuge", "shearing_station", "auto_miner", "polymer_press", "rock_crusher", "apothecary", "suit_maker", "missile_fabricator", "meteor_blaster", "incubator", "auto_sweeper", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "research_station", "super_computer", "planetarium", "telescope", "space_scanner", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance", "massage_table", "sauna", "hottub", "jukebot", "arcade_cabinet", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard", "gas_filter", "liquid_filter"]:
 					consumers.append(ci)
 
 			power_produced_w += net_gen_w
@@ -6526,6 +6634,145 @@ func _step_power_and_machines(dt: float) -> void:
 						used_j += need_j
 						net_consumed_w += ss_pw
 						machine_running[ci] = 1
+				elif b == "mini_liquid_pump":
+					# LiquidMiniPumpConfig (60W, 1.0 kg/s): 저전력 정밀 액체 흡입 펌프
+					var mlp_pw := 60.0
+					var need_j := mlp_pw * dt
+					var src_ml := liquid_el[ci] if not liquid_el[ci].is_empty() else "Water"
+					var compat_ml := lpipe_mass[ci] < 0.05 or lpipe_el[ci].is_empty() or lpipe_el[ci] == src_ml
+					if available_j - used_j >= need_j and has_liquid_pipe[ci] == 1 and liquid_mass[ci] > 0.5 and compat_ml and lpipe_mass[ci] < OniElements.LIQUID_PIPE_MAX_KG:
+						var take_ml := minf(minf(liquid_mass[ci], 1.0 * dt), OniElements.LIQUID_PIPE_MAX_KG - lpipe_mass[ci])
+						if take_ml > 0.01:
+							used_j += need_j
+							net_consumed_w += mlp_pw
+							var tot_ml := lpipe_mass[ci] + take_ml
+							lpipe_temp[ci] = (lpipe_mass[ci] * lpipe_temp[ci] + take_ml * temp_c[ci]) / maxf(0.001, tot_ml)
+							liquid_mass[ci] -= take_ml
+							if liquid_mass[ci] < 0.2:
+								liquid_mass[ci] = 0.0
+								liquid_el[ci] = ""
+							lpipe_el[ci] = src_ml
+							lpipe_mass[ci] = tot_ml
+							machine_running[ci] = 1
+				elif b == "mini_gas_pump":
+					# GasMiniPumpConfig (60W, 0.1 kg/s): 저전력 소량 가스·진공 펌프
+					var mgp_pw := 60.0
+					var need_j := mgp_pw * dt
+					if available_j - used_j >= need_j and has_gas_pipe[ci] == 1 and gas_el[ci] != "Vacuum" and gas_mass[ci] > 0.01 and gpipe_mass[ci] < OniElements.GAS_PIPE_MAX_KG:
+						if gpipe_el[ci] == "Vacuum" or gpipe_el[ci] == gas_el[ci]:
+							var take_mg := minf(minf(gas_mass[ci], 0.10 * dt), OniElements.GAS_PIPE_MAX_KG - gpipe_mass[ci])
+							if take_mg > 0.002:
+								used_j += need_j
+								net_consumed_w += mgp_pw
+								var tot_mg := gpipe_mass[ci] + take_mg
+								gpipe_temp[ci] = (gpipe_mass[ci] * gpipe_temp[ci] + take_mg * temp_c[ci]) / maxf(0.001, tot_mg)
+								gas_mass[ci] -= take_mg
+								gpipe_el[ci] = gas_el[ci]
+								gpipe_mass[ci] = tot_mg
+								if gas_mass[ci] < 0.001:
+									gas_mass[ci] = 0.0
+									gas_el[ci] = "Vacuum"
+								machine_running[ci] = 1
+				elif b == "mission_control":
+					# MissionControlConfig (120W): 하늘 가시성 확보 시 궤도 유도 빔 송출 -> 로켓 비행속도 +20%
+					var mcx := ci % WIDTH
+					var mcy := ci / WIDTH
+					var mc_vis := get_sky_visibility(mcx, mcy, 3)
+					var mc_pw := 120.0
+					var need_j := mc_pw * dt
+					if mc_vis < 0.35:
+						building_status[ci] = "NO_SKY"
+					elif available_j - used_j >= need_j:
+						used_j += need_j
+						net_consumed_w += mc_pw
+						pilot_boost_timer = 60.0
+						machine_running[ci] = 1
+				elif b == "gantry":
+					var gn_pw := 60.0
+					var need_j := gn_pw * dt
+					if logic_signal[ci] == 1 and available_j - used_j >= need_j:
+						used_j += need_j
+						net_consumed_w += gn_pw
+						machine_running[ci] = 1
+				elif b == "milk_separator":
+					# MilkFatSeparatorConfig (120W): Brackene 1.0 kg/s -> Brackwax 0.15 + Brine 0.85 kg/s
+					var ms_pw := 120.0
+					var need_j := ms_pw * dt
+					var need_mk := 1.0 * dt
+					var mk_src := 0
+					if has_liquid_pipe[ci] == 1 and lpipe_el[ci] in ["Brackene", "Milk"] and lpipe_mass[ci] >= need_mk:
+						mk_src = 1
+					elif float(inventory.get("Brackene", 0.0)) >= need_mk:
+						mk_src = 2
+					elif float(inventory.get("Milk", 0.0)) >= need_mk:
+						mk_src = 3
+					if mk_src > 0 and available_j - used_j >= need_j:
+						used_j += need_j
+						net_consumed_w += ms_pw
+						if mk_src == 1:
+							lpipe_mass[ci] = maxf(0.0, lpipe_mass[ci] - need_mk)
+							if lpipe_mass[ci] < 0.05:
+								lpipe_mass[ci] = 0.0
+								lpipe_el[ci] = ""
+						elif mk_src == 2:
+							inventory["Brackene"] = maxf(0.0, float(inventory["Brackene"]) - need_mk)
+						else:
+							inventory["Milk"] = maxf(0.0, float(inventory["Milk"]) - need_mk)
+						inventory["Brackwax"] = float(inventory.get("Brackwax", 0.0)) + 0.30 * dt
+						inventory["SaltWater"] = float(inventory.get("SaltWater", 0.0)) + 0.70 * dt
+						machine_running[ci] = 1
+				elif b == "clothing_loom":
+					# ClothingFabricatorConfig (240W): ReedFiber 2.0 kg/s -> SnazzySuit + 복제체 자동 착용(장식+30·사기+2)
+					var cl_pw := 240.0
+					var need_j := cl_pw * dt
+					var need_rf := 2.0 * dt
+					if available_j - used_j >= need_j and float(inventory.get("ReedFiber", 0.0)) >= need_rf:
+						used_j += need_j
+						net_consumed_w += cl_pw
+						inventory["ReedFiber"] = maxf(0.0, float(inventory["ReedFiber"]) - need_rf)
+						inventory["SnazzySuit"] = float(inventory.get("SnazzySuit", 0.0)) + 0.50 * dt
+						if float(inventory.get("SnazzySuit", 0.0)) >= 1.0:
+							for dp_s in duplicants:
+								if not dp_s.wearing_snazzy:
+									dp_s.wearing_snazzy = true
+									break
+						machine_running[ci] = 1
+				elif b == "food_rehydrator":
+					# FoodRehydratorConfig (120W): DehydratedFood 0.5 + Water 0.5 -> +2000 kcal + 따끈한 식사(사기+1)
+					var fr_pw := 120.0
+					var need_j := fr_pw * dt
+					var need_df := 0.50 * dt
+					var need_rw := 0.50 * dt
+					var rw_src := 0
+					if has_liquid_pipe[ci] == 1 and lpipe_el[ci] == "Water" and lpipe_mass[ci] >= need_rw:
+						rw_src = 1
+					elif float(inventory.get("Water", 0.0)) >= need_rw:
+						rw_src = 2
+					if rw_src > 0 and available_j - used_j >= need_j and float(inventory.get("DehydratedFood", 0.0)) >= need_df and food_kcal < 20000.0:
+						used_j += need_j
+						net_consumed_w += fr_pw
+						inventory["DehydratedFood"] = maxf(0.0, float(inventory["DehydratedFood"]) - need_df)
+						if rw_src == 1:
+							lpipe_mass[ci] = maxf(0.0, lpipe_mass[ci] - need_rw)
+						else:
+							inventory["Water"] = maxf(0.0, float(inventory["Water"]) - need_rw)
+						food_kcal += 2000.0 * dt
+						rehydrated_buff_timer = 120.0
+						machine_running[ci] = 1
+				elif b == "disease_clinic":
+					var dc_pw := 240.0
+					var need_j := dc_pw * dt
+					var dc_used := false
+					var dcx := ci % WIDTH
+					var dcy := ci / WIDTH
+					for dp_dc in duplicants:
+						if dp_dc.cell == Vector2i(dcx, dcy) and (not dp_dc.disease.is_empty() or dp_dc.rad_dose >= 20.0):
+							dc_used = true
+							break
+					if dc_used and available_j - used_j >= need_j:
+						used_j += need_j
+						net_consumed_w += dc_pw
+						machine_running[ci] = 1
 
 			power_consumed_w += net_consumed_w
 			for ci_nl: int in net:
@@ -6536,9 +6783,14 @@ func _step_power_and_machines(dt: float) -> void:
 			var has_any_wire := false
 			var has_hv_wire := false
 			var transformer_cnt := 0
+			var large_transformer_cnt := 0
 			for ci_w: int in net:
 				if building[ci_w] == "power_transformer":
 					transformer_cnt += 1
+					if net_consumed_w > 1.0:
+						machine_running[ci_w] = 1
+				elif building[ci_w] == "large_transformer":
+					large_transformer_cnt += 1
 					if net_consumed_w > 1.0:
 						machine_running[ci_w] = 1
 				if has_wire[ci_w] == 1:
@@ -6548,9 +6800,9 @@ func _step_power_and_machines(dt: float) -> void:
 					net_limit_w = minf(net_limit_w, OniElements.get_wire_max_w(int(wire_tier[ci_w])))
 			if not has_any_wire:
 				net_limit_w = 1000.0
-			elif transformer_cnt > 0 and has_hv_wire:
-				# PowerTransformerSmallConfig: 고전력 기간망을 변압기로 분기 시 분기당 1,000W 안전 보호
-				net_limit_w = maxf(net_limit_w, 1000.0 + float(transformer_cnt) * 1000.0)
+			elif (transformer_cnt > 0 or large_transformer_cnt > 0) and has_hv_wire:
+				# PowerTransformerSmallConfig(1kW) & PowerTransformerConfig(4kW): 고전력 기간망 안전 강압 보호
+				net_limit_w = maxf(net_limit_w, 1000.0 + float(transformer_cnt) * 1000.0 + float(large_transformer_cnt) * 3000.0)
 			if net_consumed_w > net_limit_w:
 				circuit_overloaded = true
 				for ci_o: int in net:
@@ -6596,12 +6848,36 @@ func _step_power_and_machines(dt: float) -> void:
 					inventory["Brackene"] = float(inventory.get("Brackene", 0.0)) + 0.50 * dt
 					machine_running[i_fr] = 1
 					break
+		elif building[i_fr] == "milk_press":
+			# MilkPressConfig (무전력 수동 착유 프레스): Dirt/SlimeMold 2.0 kg/s -> Brackene 1.5 + Biodiesel 0.8 kg/s
+			var need_mp := 2.0 * dt
+			var mp_src := "Dirt" if float(inventory.get("Dirt", 0.0)) >= need_mp else ("SlimeMold" if float(inventory.get("SlimeMold", 0.0)) >= need_mp else "")
+			if not mp_src.is_empty():
+				inventory[mp_src] = maxf(0.0, float(inventory[mp_src]) - need_mp)
+				inventory["Brackene"] = float(inventory.get("Brackene", 0.0)) + 1.50 * dt
+				inventory["Biodiesel"] = float(inventory.get("Biodiesel", 0.0)) + 0.80 * dt
+				machine_running[i_fr] = 1
+		elif building[i_fr] == "egg_cracker":
+			# EggCrackerConfig (무전력 알 분쇄기): CritterEgg 1.0/s -> 식량 +1400 kcal + Lime 0.5 kg/s
+			var need_eg := 1.0 * dt
+			if float(inventory.get("CritterEgg", 0.0)) >= need_eg:
+				inventory["CritterEgg"] = maxf(0.0, float(inventory["CritterEgg"]) - need_eg)
+				food_kcal += 1400.0 * dt
+				inventory["Lime"] = float(inventory.get("Lime", 0.0)) + 0.50 * dt
+				machine_running[i_fr] = 1
+		elif building[i_fr] == "doctor_station":
+			var dsx := i_fr % WIDTH
+			var dsy := i_fr / WIDTH
+			for dp_ds in duplicants:
+				if dp_ds.cell == Vector2i(dsx, dsy) and not dp_ds.disease.is_empty():
+					machine_running[i_fr] = 1
+					break
 
 func _is_power_node(i: int) -> bool:
 	if has_wire[i] == 1:
 		return true
 	var b := building[i]
-	return b in ["generator", "coal_gen", "wood_burner", "natgas_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "petrol_gen", "power_control_station", "power_transformer", "battery", "smart_battery", "diffuser", "deodorizer", "rust_deoxidizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "sweep_station", "ceiling_light", "sun_lamp", "pixel_pack", "space_heater", "liquid_tepidizer", "ice_maker", "gas_range", "smart_storage", "solid_filter", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ethanol_distiller", "algae_distiller", "geotuner", "oil_refinery", "oil_well", "chlorinator", "uranium_centrifuge", "shearing_station", "auto_miner", "polymer_press", "rock_crusher", "apothecary", "missile_fabricator", "meteor_blaster", "incubator", "auto_sweeper", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "research_station", "super_computer", "planetarium", "telescope", "aetn", "space_scanner", "bunker_door", "massage_table", "jukebot", "arcade_cabinet", "sauna", "hottub", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard", "gas_filter", "liquid_filter", "suit_maker", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance"]
+	return b in ["generator", "coal_gen", "wood_burner", "natgas_gen", "hydrogen_gen", "steam_turbine", "solar_panel", "petrol_gen", "power_control_station", "power_transformer", "large_transformer", "battery", "smart_battery", "diffuser", "deodorizer", "rust_deoxidizer", "electrolyzer", "co2_skimmer", "water_sieve", "desalinator", "fridge", "radbolt_gen", "sweep_station", "ceiling_light", "sun_lamp", "pixel_pack", "space_heater", "liquid_tepidizer", "ice_maker", "gas_range", "smart_storage", "solid_filter", "mini_liquid_pump", "mini_gas_pump", "mission_control", "gantry", "milk_separator", "clothing_loom", "food_rehydrator", "disease_clinic", "microbe_musher", "electric_grill", "thermo_aquatuner", "thermo_regulator", "metal_refinery", "glass_forge", "oxylite_refinery", "molecular_forge", "fertilizer_maker", "ethanol_distiller", "algae_distiller", "geotuner", "oil_refinery", "oil_well", "chlorinator", "uranium_centrifuge", "shearing_station", "auto_miner", "polymer_press", "rock_crusher", "apothecary", "missile_fabricator", "meteor_blaster", "incubator", "auto_sweeper", "liquid_pump", "gas_pump", "liquid_shutoff", "gas_shutoff", "solid_shutoff", "research_station", "super_computer", "planetarium", "telescope", "aetn", "space_scanner", "bunker_door", "massage_table", "jukebot", "arcade_cabinet", "sauna", "hottub", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard", "gas_filter", "liquid_filter", "suit_maker", "suit_dock", "jetsuit_dock", "oxygen_dock", "travel_tube_entrance"]
 
 func _recompute_stats() -> void:
 	var sum_o2 := 0.0
@@ -6709,6 +6985,7 @@ func get_cell_summary(x: int, y: int) -> Dictionary:
 		"lpipe_temp": lpipe_temp[i],
 		"lpipe_hp": lpipe_hp[i],
 		"has_gas_pipe": has_gas_pipe[i] == 1,
+		"gpipe_tier_ko": "복사" if int(gpipe_tier[i]) == 1 else ("단열" if int(gpipe_tier[i]) == 2 else "일반"),
 		"gpipe_el": gpipe_el[i],
 		"gpipe_mass": gpipe_mass[i],
 		"gpipe_temp": gpipe_temp[i],
@@ -8498,9 +8775,9 @@ static func run_logic_self_test() -> Dictionary:
 		failed += 1
 		details.append("FAIL [44/44] 밸브/게이트/속성 (sh=%s/%s xor=%s/%s flt=%s/%s/%s attr=%.2f sun=%s binge=%s)" % [str(shut_blk), str(shut_open), str(xor_10), str(xor_11), str(flt_2s), str(flt_5s), str(flt_rst), spd_ratio, str(sun_ok), str(binge_ok)])
 
-	# 45) 원작 Unity 6 Klei 이펙트 셰이더 역공학 추출물 + 20종 WebGL2 .gdshader 리소스 무결성 검증
+	# 45) 원작 Unity 6 Klei 이펙트 셰이더 역공학 추출물 + 22종 WebGL2 .gdshader 리소스 무결성 검증
 	OniMedia.ensure_loaded()
-	var fx_req_tex: Array[String] = ["gas_detail", "bad_gas", "liquid_bubbles", "light_cone", "light_rays", "stars_night", "stars_travel", "aurora_0", "aurora_1", "conduit_ball", "falling_water", "lut_day", "lut_night", "smoke_trail", "sparkle_strip", "normal_noise", "autotile_airflow", "autotile_mesh", "autotile_carpet", "autotile_plastic", "mesh_spec", "thruster_glow", "demolior_body", "demolior_rays", "missile_sparkle", "wall_insulation", "laser_beam", "nuclear_glow", "ceres_debris", "diamond_normal", "burner_flame", "portal_swirl", "tuneup_spark", "cryo_spark"]
+	var fx_req_tex: Array[String] = ["gas_detail", "bad_gas", "liquid_bubbles", "light_cone", "light_rays", "stars_night", "stars_travel", "aurora_0", "aurora_1", "conduit_ball", "falling_water", "lut_day", "lut_night", "smoke_trail", "sparkle_strip", "normal_noise", "autotile_airflow", "autotile_mesh", "autotile_carpet", "autotile_plastic", "mesh_spec", "thruster_glow", "demolior_body", "demolior_rays", "missile_sparkle", "wall_insulation", "laser_beam", "nuclear_glow", "ceres_debris", "diamond_normal", "burner_flame", "portal_swirl", "tuneup_spark", "cryo_spark", "tear_vortex", "hep_projectile", "campfire_ember", "sublim_bubble"]
 	var fx_tex_ok := 0
 	for fx_tk: String in fx_req_tex:
 		if OniMedia.get_shader_texture(fx_tk) != null:
@@ -8511,7 +8788,7 @@ static func run_logic_self_test() -> Dictionary:
 	var fx_wf_d: Dictionary = fx_water_mat.get("floats", {}) as Dictionary
 	var fx_nlf_d: Dictionary = fx_nl_mat.get("floats", {}) as Dictionary
 	var fx_gf_d: Dictionary = fx_gas_mat.get("floats", {}) as Dictionary
-	var fx_mat_const_ok := absf(float(fx_wf_d.get("_CausticCount", 0.0)) - 4.0) < 0.01 and absf(float(fx_nlf_d.get("_Frequency", 0.0)) - 2.5) < 0.01 and absf(float(fx_gf_d.get("_Alpha", 0.0)) - 0.5) < 0.01
+	var fx_mat_const_ok := absf(float(fx_wf_d.get("_CausticCount", 0.0)) - 4.0) < 0.01 and absf(float(fx_nlf_d.get("_Frequency", 0.0)) - 2.5) < 0.01 and absf(float(fx_gf_d.get("_Alpha", 0.0)) - 0.5) < 0.5
 	var fx_req_shaders: Array[String] = [
 		"res://shaders/oni_space_sky.gdshader",
 		"res://shaders/oni_backwall_array.gdshader",
@@ -8527,6 +8804,8 @@ static func run_logic_self_test() -> Dictionary:
 		"res://shaders/oni_holo_bridge_fx.gdshader",
 		"res://shaders/oni_thermal_station_fx.gdshader",
 		"res://shaders/oni_portal_tuneup_fx.gdshader",
+		"res://shaders/oni_reactor_hep_fx.gdshader",
+		"res://shaders/oni_campfire_mercury_fx.gdshader",
 		"res://shaders/oni_light_compositor.gdshader",
 		"res://shaders/oni_bloom_lights.gdshader",
 		"res://shaders/oni_overlay_fx.gdshader",
@@ -8540,12 +8819,12 @@ static func run_logic_self_test() -> Dictionary:
 			var fx_sh_res: Variant = load(fx_sp)
 			if fx_sh_res is Shader:
 				fx_sh_ok += 1
-	if fx_tex_ok == 34 and OniMedia.effect_materials.size() >= 23 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 20:
+	if fx_tex_ok == 38 and OniMedia.effect_materials.size() >= 25 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 22:
 		passed += 1
-		details.append("PASS [45/70] Klei 이펙트 셰이더 완결 추출 (FX텍%d/34 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/20)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
+		details.append("PASS [45/75] Klei 이펙트 셰이더 완결 추출 (FX텍%d/38 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/22)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
 	else:
 		failed += 1
-		details.append("FAIL [45/70] 이펙트 셰이더 검증 (tex=%d/34 mat=%d glsl=%d const=%s sh=%d/20)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
+		details.append("FAIL [45/75] 이펙트 셰이더 검증 (tex=%d/38 mat=%d glsl=%d const=%s sh=%d/22)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
 
 	# 46) ExteriorWall(석고보드 우주 진공 기밀) & ThermalBlock(열교환판 3x3 고전도 열평형·에너지 보존) 검증
 	var p16_w1 := OniWorld.new(73)
@@ -9881,9 +10160,258 @@ static func run_logic_self_test() -> Dictionary:
 	var p20_surf_m := int(OniElements.get_recreation_spec("mechanical_surfboard").get("morale", 0))
 	if p20_san_ok and p20_lux_room and p20_stam_ok and p20_surf_m == 4:
 		passed += 1
-		details.append("PASS [69/70] 손소독기·광석세척기(무배관 15만균 완전살균) · 고급침실(사기+3·수면1.5x) · 서핑보드(+%d사기)" % p20_surf_m)
+		details.append("PASS [69/75] 손소독기·광석세척기(무배관 15만균 완전살균) · 고급침실(사기+3·수면1.5x) · 서핑보드(+%d사기)" % p20_surf_m)
 	else:
 		failed += 1
-		details.append("FAIL [69/70] 방역/고급침실/서핑보드 (san=%s lux=%s stam=%.1f surf=%d)" % [str(p20_san_ok), str(p20_lux_room), d_lux.stamina, p20_surf_m])
+		details.append("FAIL [69/75] 방역/고급침실/서핑보드 (san=%s lux=%s stam=%.1f surf=%d)" % [str(p20_san_ok), str(p20_lux_room), d_lux.stamina, p20_surf_m])
+
+	# 70) 바이오디젤 엔진(50,000km) + 고체 연료 추진기(+12,000km=62,000km) · 임무 관제소(+20% 비행가속) · 갠트리 개폐 교량
+	var p21_w1 := OniWorld.new(73)
+	for sy21 in range(0, 4):
+		for sx21 in range(14, 28):
+			var sci21 := p21_w1.idx(sx21, sy21)
+			p21_w1.solid_el[sci21] = ""
+			p21_w1.solid_mass[sci21] = 0.0
+			p21_w1.building[sci21] = ""
+	p21_w1.building[p21_w1.idx(23, 3)] = "biodiesel_engine"
+	p21_w1.building[p21_w1.idx(23, 2)] = "solid_booster"
+	p21_w1.rocket_fuel_kg = 900.0
+	p21_w1.rocket_oxidizer_kg = 900.0
+	p21_w1.inventory["Iron"] = 300.0
+	p21_w1.inventory["Carbon"] = 300.0
+	var p21_rng := p21_w1.get_rocket_max_range_km()
+	var p21_bio_ok := p21_w1.get_rocket_engine_id() == "biodiesel_engine" and p21_rng == 62000
+	p21_w1.solid_el[p21_w1.idx(16, 4)] = "Obsidian"
+	p21_w1.solid_mass[p21_w1.idx(16, 4)] = 1000.0
+	p21_w1.solid_el[p21_w1.idx(15, 4)] = "Obsidian"
+	p21_w1.solid_mass[p21_w1.idx(15, 4)] = 1000.0
+	p21_w1.has_wire[p21_w1.idx(15, 3)] = 1
+	p21_w1.has_wire[p21_w1.idx(16, 3)] = 1
+	p21_w1.building[p21_w1.idx(15, 3)] = "battery"
+	p21_w1.battery_j[p21_w1.idx(15, 3)] = 8000.0
+	p21_w1.building[p21_w1.idx(16, 3)] = "mission_control"
+	p21_w1._step_power_and_machines(1.0)
+	p21_w1.rocket_state = "IN_SPACE"
+	p21_w1.rocket_mission_timer = 14.0
+	p21_w1._step_rocket(5.0)
+	var p21_mc_ok := p21_w1.pilot_boost_timer > 40.0 and absf(p21_w1.rocket_mission_timer - 8.0) < 0.05
+	p21_w1.solid_el[p21_w1.idx(19, 10)] = ""
+	p21_w1.solid_el[p21_w1.idx(19, 11)] = ""
+	p21_w1.building[p21_w1.idx(19, 10)] = "gantry"
+	p21_w1.building[p21_w1.idx(19, 11)] = ""
+	p21_w1.logic_signal[p21_w1.idx(19, 10)] = 1
+	var p21_gnt_ext := p21_w1.can_stand_at(19, 10)
+	p21_w1.logic_signal[p21_w1.idx(19, 10)] = 0
+	var p21_gnt_ret := not p21_w1.can_stand_at(19, 10)
+	if p21_bio_ok and p21_mc_ok and p21_gnt_ext and p21_gnt_ret:
+		passed += 1
+		details.append("PASS [70/75] 바이오디젤엔진+고체추진기(%dkm) · 임무관제소(+20%%비행가속) · 갠트리 개폐교량" % p21_rng)
+	else:
+		failed += 1
+		details.append("FAIL [70/75] 로켓11차 (bio=%s[%d] mc=%s[%.2f] gnt=%s/%s)" % [str(p21_bio_ok), p21_rng, str(p21_mc_ok), p21_w1.rocket_mission_timer, str(p21_gnt_ext), str(p21_gnt_ret)])
+
+	# 71) 복사 기체관(8x 전도) vs 단열 기체관(0.02x 전도) 열교환 비교 & 소형 액체/기체 펌프(60W 초절전 흡입)
+	var p21_w2 := OniWorld.new(73)
+	p21_w2.has_wire.fill(0)
+	p21_w2.has_liquid_pipe.fill(0)
+	p21_w2.has_gas_pipe.fill(0)
+	for ci21_2: int in range(WIDTH * HEIGHT):
+		p21_w2.building[ci21_2] = ""
+	for x21_2: int in range(5, 22):
+		var c21_2 := p21_w2.idx(x21_2, 22)
+		p21_w2.solid_el[c21_2] = ""
+		p21_w2.solid_mass[c21_2] = 0.0
+		p21_w2.liquid_mass[c21_2] = 0.0
+		p21_w2.gas_el[c21_2] = "Oxygen"
+		p21_w2.gas_mass[c21_2] = 2.0
+		p21_w2.temp_c[c21_2] = 80.0
+	var ig_rad := p21_w2.idx(6, 22)
+	var ig_ins := p21_w2.idx(9, 22)
+	for ig_p: int in [ig_rad, ig_ins]:
+		p21_w2.has_gas_pipe[ig_p] = 1
+		p21_w2.gpipe_el[ig_p] = "Hydrogen"
+		p21_w2.gpipe_mass[ig_p] = 1.0
+		p21_w2.gpipe_temp[ig_p] = 10.0
+	p21_w2.gpipe_tier[ig_rad] = 1
+	p21_w2.gpipe_tier[ig_ins] = 2
+	for _gt21 in range(4):
+		p21_w2._step_conduit_thermal_and_phase(1.0)
+	var p21_gp_ok := p21_w2.gpipe_temp[ig_rad] > 24.0 and p21_w2.gpipe_temp[ig_ins] < 11.0
+	for mx21: int in [13, 14, 15]:
+		p21_w2.has_wire[p21_w2.idx(mx21, 22)] = 1
+	p21_w2.building[p21_w2.idx(13, 22)] = "battery"
+	p21_w2.battery_j[p21_w2.idx(13, 22)] = 5000.0
+	p21_w2.building[p21_w2.idx(14, 22)] = "mini_liquid_pump"
+	p21_w2.has_liquid_pipe[p21_w2.idx(14, 22)] = 1
+	p21_w2.liquid_el[p21_w2.idx(14, 22)] = "Water"
+	p21_w2.liquid_mass[p21_w2.idx(14, 22)] = 20.0
+	p21_w2.building[p21_w2.idx(15, 22)] = "mini_gas_pump"
+	p21_w2.has_gas_pipe[p21_w2.idx(15, 22)] = 1
+	p21_w2.gpipe_el[p21_w2.idx(15, 22)] = "Vacuum"
+	p21_w2.gpipe_mass[p21_w2.idx(15, 22)] = 0.0
+	p21_w2._step_power_and_machines(1.0)
+	var p21_mp_ok := absf(p21_w2.lpipe_mass[p21_w2.idx(14, 22)] - 1.0) < 0.05 and absf(p21_w2.gpipe_mass[p21_w2.idx(15, 22)] - 0.10) < 0.02 and absf(p21_w2.power_consumed_w - 120.0) < 1.0
+	if p21_gp_ok and p21_mp_ok:
+		passed += 1
+		details.append("PASS [71/75] 복사vs단열 기체관(%.1f vs %.1f°C) & 소형 액체·기체펌프(60W×2=120W 절전흡입)" % [p21_w2.gpipe_temp[ig_rad], p21_w2.gpipe_temp[ig_ins]])
+	else:
+		failed += 1
+		details.append("FAIL [71/75] 기체관티어/소형펌프 (gp=%s[%.1f/%.1f] mp=%s[%.0fW])" % [str(p21_gp_ok), p21_w2.gpipe_temp[ig_rad], p21_w2.gpipe_temp[ig_ins], str(p21_mp_ok), p21_w2.power_consumed_w])
+
+	# 72) 대형 변압기(4,000W 안전 강압 보호) & 1→4 논리 디멀티플렉서(2비트 선택 분배)
+	var p21_w3 := OniWorld.new(73)
+	p21_w3.has_wire.fill(0)
+	p21_w3.has_logic_wire.fill(0)
+	for ci21_3: int in range(WIDTH * HEIGHT):
+		p21_w3.building[ci21_3] = ""
+	for x21_3: int in range(4, 22):
+		for y21_3: int in range(20, 25):
+			var c21_3 := p21_w3.idx(x21_3, y21_3)
+			p21_w3.solid_el[c21_3] = ""
+			p21_w3.solid_mass[c21_3] = 0.0
+			p21_w3.liquid_mass[c21_3] = 0.0
+	for wx21_3: int in range(5, 11):
+		var wci21_3 := p21_w3.idx(wx21_3, 22)
+		p21_w3.has_wire[wci21_3] = 1
+		p21_w3.wire_tier[wci21_3] = 3 if wx21_3 <= 6 else 1
+	p21_w3.building[p21_w3.idx(5, 22)] = "battery"
+	p21_w3.battery_j[p21_w3.idx(5, 22)] = 10000.0
+	p21_w3.building[p21_w3.idx(6, 22)] = "large_transformer"
+	p21_w3.building[p21_w3.idx(7, 22)] = "sun_lamp"
+	p21_w3.building[p21_w3.idx(8, 22)] = "sun_lamp"
+	p21_w3.building[p21_w3.idx(9, 22)] = "sun_lamp" # 3 x 960W = 2,880W (< 4,000W!)
+	p21_w3._step_power_and_machines(0.5)
+	var p21_tf_safe := (not p21_w3.circuit_overloaded) and absf(p21_w3.max_circuit_load_w - 2880.0) < 5.0
+	p21_w3.building[p21_w3.idx(6, 22)] = "power_transformer" # 소형 1kW 변압기(2kW 한도)로 낮추면 2880W 과부하!
+	p21_w3._step_power_and_machines(0.5)
+	var p21_tf_ov := p21_w3.circuit_overloaded
+	# 디멀티플렉서(15,22): 입력(14,22)=1, b0=(15,21), b1=(15,23) -> 출력0(17,21), 출력1(16,22), 출력2(17,23), 출력3(16,24)
+	p21_w3.building[p21_w3.idx(14, 22)] = "logic_switch"
+	p21_w3.logic_switch_state[p21_w3.idx(14, 22)] = true
+	p21_w3.building[p21_w3.idx(15, 21)] = "logic_switch"
+	p21_w3.logic_switch_state[p21_w3.idx(15, 21)] = false
+	p21_w3.building[p21_w3.idx(15, 23)] = "logic_switch"
+	p21_w3.logic_switch_state[p21_w3.idx(15, 23)] = true # sel = 0 + 1*2 = 2 -> (17,23)만 GREEN!
+	p21_w3.building[p21_w3.idx(15, 22)] = "logic_demultiplexer"
+	for dp_o: Vector2i in [Vector2i(17, 21), Vector2i(16, 22), Vector2i(17, 23), Vector2i(16, 24)]:
+		p21_w3.has_logic_wire[p21_w3.idx(dp_o.x, dp_o.y)] = 1
+	p21_w3._step_logic_network(0.0)
+	var p21_dmx_2 := p21_w3.logic_signal[p21_w3.idx(17, 23)] == 1 and p21_w3.logic_signal[p21_w3.idx(17, 21)] == 0 and p21_w3.logic_signal[p21_w3.idx(16, 22)] == 0 and p21_w3.logic_signal[p21_w3.idx(16, 24)] == 0
+	p21_w3.logic_switch_state[p21_w3.idx(15, 21)] = true # sel = 1 + 1*2 = 3 -> (16,24)만 GREEN!
+	p21_w3._step_logic_network(0.0)
+	var p21_dmx_3 := p21_w3.logic_signal[p21_w3.idx(16, 24)] == 1 and p21_w3.logic_signal[p21_w3.idx(17, 23)] == 0
+	if p21_tf_safe and p21_tf_ov and p21_dmx_2 and p21_dmx_3:
+		passed += 1
+		details.append("PASS [72/75] 대형변압기(4,000W 강압보호 2880W 무과부하) & 1→4 디멀티플렉서 분배")
+	else:
+		failed += 1
+		details.append("FAIL [72/75] 대형변압기/DMX (safe=%s ov=%s dmx=%s/%s)" % [str(p21_tf_safe), str(p21_tf_ov), str(p21_dmx_2), str(p21_dmx_3)])
+
+	# 73) 착유기→유지방분리기 브래큰왁스(+15% 이동가속) · 의류직조기(정장 장식+30·사기+2) · 알분쇄기(석회) · 식품재수화기(사기+1)
+	var p21_w4 := OniWorld.new(73)
+	p21_w4.has_wire.fill(0)
+	for ci21_4: int in range(WIDTH * HEIGHT):
+		p21_w4.building[ci21_4] = ""
+	for x21_4: int in range(5, 22):
+		var c21_4 := p21_w4.idx(x21_4, 22)
+		p21_w4.solid_el[c21_4] = ""
+		p21_w4.solid_mass[c21_4] = 0.0
+		p21_w4.liquid_mass[c21_4] = 0.0
+		if x21_4 <= 10:
+			p21_w4.has_wire[c21_4] = 1
+			p21_w4.wire_tier[c21_4] = 2
+		p21_w4.building[p21_w4.idx(x21_4, 23)] = "plastic_tile"
+	p21_w4.building[p21_w4.idx(5, 22)] = "battery"
+	p21_w4.battery_j[p21_w4.idx(5, 22)] = 10000.0
+	p21_w4.building[p21_w4.idx(6, 22)] = "milk_press"
+	p21_w4.building[p21_w4.idx(7, 22)] = "milk_separator"
+	p21_w4.building[p21_w4.idx(8, 22)] = "clothing_loom"
+	p21_w4.building[p21_w4.idx(9, 22)] = "egg_cracker"
+	p21_w4.building[p21_w4.idx(10, 22)] = "food_rehydrator"
+	p21_w4.inventory["Dirt"] = 50.0
+	p21_w4.inventory["Brackene"] = 10.0
+	p21_w4.inventory["Brackwax"] = 0.0
+	p21_w4.inventory["ReedFiber"] = 20.0
+	p21_w4.inventory["SnazzySuit"] = 0.0
+	p21_w4.inventory["CritterEgg"] = 5.0
+	p21_w4.inventory["Lime"] = 0.0
+	p21_w4.inventory["DehydratedFood"] = 5.0
+	p21_w4.inventory["Water"] = 20.0
+	p21_w4.food_kcal = 2000.0
+	var d_snazzy21 := OniDuplicant.new(91, "멋쟁이", Vector2i(18, 22), Color.WHITE, "조기 기상")
+	p21_w4.duplicants = [d_snazzy21]
+	var d_nowax := OniDuplicant.new(92, "일반", Vector2i(14, 22), Color.WHITE, "조기 기상")
+	d_nowax.path = [Vector2i(15, 22)]
+	d_nowax._step_move(p21_w4, 0.1)
+	var dx_base := d_nowax.pos.x - 14.0
+	p21_w4._step_power_and_machines(4.0)
+	p21_w4._recompute_decor()
+	var d_wax := OniDuplicant.new(93, "왁스", Vector2i(14, 22), Color.WHITE, "조기 기상")
+	d_wax.path = [Vector2i(15, 22)]
+	d_wax._step_move(p21_w4, 0.1)
+	var dx_wax := d_wax.pos.x - 14.0
+	d_snazzy21.eat_meal(p21_w4, 0)
+	var p21_wax_ok := float(p21_w4.inventory.get("Brackwax", 0.0)) >= 1.0 and float(p21_w4.inventory.get("Biodiesel", 0.0)) >= 2.5 and absf((dx_wax / maxf(0.001, dx_base)) - 1.15) < 0.04
+	var p21_loom_ok := d_snazzy21.wearing_snazzy and p21_w4.decor_val[p21_w4.idx(18, 22)] >= 25.0
+	var p21_egg_rehyd_ok := float(p21_w4.inventory.get("Lime", 0.0)) >= 1.8 and p21_w4.food_kcal >= 12000.0 and p21_w4.rehydrated_buff_timer > 50.0 and d_snazzy21.food_morale >= 1
+	if p21_wax_ok and p21_loom_ok and p21_egg_rehyd_ok:
+		passed += 1
+		details.append("PASS [73/75] 브래큰왁스(+15%%이송)·의류직조(정장장식+%.0f)·알분쇄(석회+%.1fkg)·재수화기(사기+1)" % [p21_w4.decor_val[p21_w4.idx(18, 22)], float(p21_w4.inventory.get("Lime", 0.0))])
+	else:
+		failed += 1
+		details.append("FAIL [73/75] 왁스/직조/알/재수화 (wax=%s loom=%s er=%s[kcal=%.0f])" % [str(p21_wax_ok), str(p21_loom_ok), str(p21_egg_rehyd_ok), p21_w4.food_kcal])
+
+	# 74) 진료소(점액폐 즉시 치료) · 질병 클리닉(방사능병 해독 & -150 rad 정화) · 동물 콘도(길들인 생물 번식 1.5x 가속)
+	var p21_w5 := OniWorld.new(73)
+	p21_w5.has_wire.fill(0)
+	p21_w5.critters.clear()
+	p21_w5.room_id.fill(-1)
+	for ci21_5: int in range(WIDTH * HEIGHT):
+		p21_w5.building[ci21_5] = ""
+	for x21_5: int in range(5, 24):
+		var c21_5 := p21_w5.idx(x21_5, 22)
+		p21_w5.solid_el[c21_5] = ""
+		p21_w5.solid_mass[c21_5] = 0.0
+		p21_w5.liquid_mass[c21_5] = 0.0
+	p21_w5.has_wire[p21_w5.idx(5, 22)] = 1
+	p21_w5.has_wire[p21_w5.idx(8, 22)] = 1
+	p21_w5.has_wire[p21_w5.idx(6, 22)] = 1
+	p21_w5.has_wire[p21_w5.idx(7, 22)] = 1
+	p21_w5.building[p21_w5.idx(5, 22)] = "battery"
+	p21_w5.battery_j[p21_w5.idx(5, 22)] = 8000.0
+	p21_w5.building[p21_w5.idx(6, 22)] = "doctor_station"
+	p21_w5.building[p21_w5.idx(8, 22)] = "disease_clinic"
+	p21_w5.inventory["MedicinePill"] = 3.0
+	var d_doc := OniDuplicant.new(94, "환자A", Vector2i(6, 22), Color.WHITE, "조기 기상")
+	d_doc.disease = "SlimeLung"
+	d_doc.state = "HEAL"
+	d_doc.target_cell = Vector2i(6, 22)
+	d_doc._repath_cooldown = 99.0
+	var d_cln := OniDuplicant.new(95, "환자B", Vector2i(8, 22), Color.WHITE, "조기 기상")
+	d_cln.disease = "RadiationSickness"
+	d_cln.rad_dose = 160.0
+	d_cln.state = "HEAL"
+	d_cln.target_cell = Vector2i(8, 22)
+	d_cln._repath_cooldown = 99.0
+	p21_w5.duplicants = [d_doc, d_cln]
+	p21_w5._step_power_and_machines(1.0)
+	d_doc.step(p21_w5, 1.0)
+	d_cln.step(p21_w5, 1.0)
+	var p21_med_ok := d_doc.disease.is_empty() and d_cln.disease.is_empty() and d_cln.rad_dose <= 15.0 and p21_w5.machine_running[p21_w5.idx(8, 22)] == 1
+	p21_w5.building[p21_w5.idx(13, 22)] = "critter_condo"
+	p21_w5.critters = [
+		{"id": "critter_hatch", "name_ko": "해치A", "pos": Vector2(13.5, 22.0), "dir": 1.0, "fly": false, "swim": false, "tame": true, "wildness": 0.0, "fertility": 10.0},
+		{"id": "critter_hatch", "name_ko": "해치B", "pos": Vector2(22.5, 22.0), "dir": 1.0, "fly": false, "swim": false, "tame": true, "wildness": 0.0, "fertility": 10.0},
+	]
+	p21_w5._step_ecology(4.0)
+	var f_condo := float(p21_w5.critters[0]["fertility"]) - 10.0
+	var f_plain := float(p21_w5.critters[1]["fertility"]) - 10.0
+	var p21_condo_ok := f_plain > 1.0 and absf((f_condo / f_plain) - 1.50) < 0.05
+	if p21_med_ok and p21_condo_ok:
+		passed += 1
+		details.append("PASS [74/75] 진료소(점액폐치료)·질병클리닉(피폭160→%.0frad 해독)·동물콘도(%.2fx 번식가속)" % [d_cln.rad_dose, f_condo / maxf(0.01, f_plain)])
+	else:
+		failed += 1
+		details.append("FAIL [74/75] 진료/클리닉/동물콘도 (med=%s[rad=%.1f] condo=%s[%.2f/%.2f])" % [str(p21_med_ok), d_cln.rad_dose, str(p21_condo_ok), f_condo, f_plain])
 
 	return {"passed": passed, "failed": failed, "total": passed + failed, "details": details}

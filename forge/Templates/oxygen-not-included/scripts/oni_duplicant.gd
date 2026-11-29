@@ -50,6 +50,7 @@ var disease := "" # "", "FoodPoisoning", "SlimeLung", "RadiationSickness"
 var disease_timer := 0.0
 var wearing_suit := false
 var wearing_jetsuit := false
+var wearing_snazzy := false
 var suit_o2 := 100.0
 var trait_ko := "조기 기상"
 var skill_level := 0
@@ -115,9 +116,9 @@ func get_disease_ko() -> String:
 	return "건강"
 
 func eat_meal(world: OniWorld, quality: int = 0) -> void:
-	food_morale = OniElements.get_food_quality_morale(quality) + (3 if world.spice_buff_timer > 0.0 else 0)
+	food_morale = OniElements.get_food_quality_morale(quality) + (3 if world.spice_buff_timer > 0.0 else 0) + (1 if world.rehydrated_buff_timer > 0.0 else 0)
 	food_buff_timer = OniElements.CYCLE_SECONDS
-	morale = 1 + world.colony_morale_bonus + decor_morale + shower_morale + rec_morale + food_morale
+	morale = 1 + world.colony_morale_bonus + decor_morale + shower_morale + rec_morale + food_morale + (2 if wearing_snazzy else 0)
 
 func step(world: OniWorld, dt: float) -> void:
 	# 0) Assembly-CSharp.dll 특성(Trait) 시간대별 작업속도/스트레스 효과 갱신
@@ -379,7 +380,21 @@ func step(world: OniWorld, dt: float) -> void:
 		"HEAL":
 			state_ko = "치료·휴게"
 			stamina = minf(100.0, stamina + 8.0 * dt)
-			if stress <= 5.0 and disease.is_empty():
+			if world.in_bounds(target_cell.x, target_cell.y):
+				var hb := world.building[world.idx(target_cell.x, target_cell.y)]
+				if hb == "doctor_station":
+					var h_mult := 1.50 if world.get_room_type_at(target_cell.x, target_cell.y) == "hospital" else 1.0
+					hp = minf(100.0, hp + 18.0 * h_mult * dt)
+					if disease in ["FoodPoisoning", "SlimeLung"] and float(world.inventory.get("MedicinePill", 0.0)) >= 1.0:
+						world.inventory["MedicinePill"] = maxf(0.0, float(world.inventory["MedicinePill"]) - 1.0)
+						disease = ""
+						disease_timer = 0.0
+				elif hb == "disease_clinic":
+					hp = minf(100.0, hp + 25.0 * dt)
+					rad_dose = maxf(0.0, rad_dose - 150.0 * dt)
+					disease = ""
+					disease_timer = 0.0
+			if stress <= 5.0 and disease.is_empty() and rad_dose < 20.0:
 				_clear_job()
 
 func _step_breathing(world: OniWorld, dt: float) -> void:
@@ -439,19 +454,20 @@ func _step_move(world: OniWorld, dt: float) -> void:
 	if world.in_bounds(cell.x, cell.y):
 		var cur_i := world.idx(cell.x, cell.y)
 		var cur_b := world.building[cur_i]
+		var wax_m := 1.15 if float(world.inventory.get("Brackwax", 0.0)) >= 1.0 else 1.0
 		if cur_b == "travel_tube_entrance":
 			var j_launch := float(OniElements.get_utility_spec("travel_tube").get("joules_per_launch", 10000.0))
 			if world.tube_charge_j[cur_i] >= j_launch:
 				world.tube_charge_j[cur_i] -= j_launch
-				spd = move_speed * 5.0
+				spd = move_speed * 5.0 * wax_m
 			else:
-				spd = move_speed * 1.5
+				spd = move_speed * 1.5 * wax_m
 		elif cur_b == "travel_tube":
-			spd = move_speed * 5.0
+			spd = move_speed * 5.0 * wax_m
 		elif world.in_bounds(cell.x, cell.y + 1):
 			var floor_b := world.building[world.idx(cell.x, cell.y + 1)]
 			if floor_b == "plastic_tile":
-				spd *= 1.50
+				spd *= 1.50 * wax_m
 			elif floor_b == "metal_tile":
 				spd *= 1.40
 	if diff.y > 0.1 and world.in_bounds(cell.x, cell.y) and world.building[world.idx(cell.x, cell.y)] == "fire_pole":
@@ -804,7 +820,7 @@ func _assign_next_job(world: OniWorld) -> void:
 			for x in range(OniWorld.WIDTH):
 				var i := world.idx(x, y)
 				var b := world.building[i]
-				var match_med := ((not disease.is_empty() or rad_dose >= 60.0 or hp < 75.0) and b in ["medical_cot", "apothecary", "wash_sink"])
+				var match_med := ((not disease.is_empty() or rad_dose >= 60.0 or hp < 75.0) and b in ["disease_clinic", "doctor_station", "medical_cot", "apothecary", "wash_sink"])
 				var match_rel := (stress >= 30.0 and b in ["massage_table", "jukebot", "arcade_cabinet", "water_cooler", "sauna", "hottub", "beach_chair", "espresso_machine", "wind_tunnel", "soda_fountain", "juicer", "mechanical_surfboard"])
 				if match_med or match_rel:
 					var c := Vector2i(x, y)
