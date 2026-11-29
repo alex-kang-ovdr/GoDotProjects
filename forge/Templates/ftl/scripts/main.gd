@@ -66,6 +66,9 @@ var _hud_accum: float = 0.0
 
 
 func _ready() -> void:
+	if OS.has_feature("web") and JavaScriptBridge.eval("Boolean(window.__FTL_CATALOG_PREVIEW_MODE)") == true:
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/ftl_catalog_web_preview.tscn")
+		return
 	if get_tree() != null and get_tree().root != null:
 		get_tree().root.set_meta("playhub_native_touch_controls", true)
 	_configure_fixed_landscape_fullscreen()

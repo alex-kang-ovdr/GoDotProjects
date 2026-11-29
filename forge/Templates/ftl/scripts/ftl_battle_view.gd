@@ -772,23 +772,53 @@ func _draw_ship(ship: FTLShip, origin: Vector2, sc: float, is_player_side: bool)
 		if cloak_tex != null:
 			draw_texture_rect(cloak_tex, img_rect, false, Color(0.65, 0.9, 1.0, 0.55))
 
-	# 9. Orbiting drones (real original FTL drone PNG sprites!)
+	# 9. Orbiting drones (real original multi-layer FTL drone PNG sprites: base/off + on/charged/glow + gun + engine!)
 	for d in ship.drones:
 		if bool(d.powered):
 			var ang := float(d.angle)
 			var orbit_r := maxf(bounds.size.x, bounds.size.y) * 0.62
 			var dp := bounds.get_center() + Vector2(cos(ang) * orbit_r, sin(ang) * orbit_r * 0.72)
 			var dtex: Texture2D = null
+			var on_tex: Texture2D = null
+			var glow_tex: Texture2D = null
+			var gun_tex: Texture2D = null
+			var eng_tex: Texture2D = null
+			var d_cd := float(d.get("cooldown", 1.0))
+			var is_ready := d_cd <= 0.35
 			if pkg != null and pkg.is_loaded:
 				var dimg := str(d.bp.get("droneImage", ""))
 				if not dimg.is_empty():
 					dtex = pkg.load_texture("ship/drones/%s_base.png" % dimg)
+					if dtex == null:
+						dtex = pkg.load_texture("ship/drones/%s_off.png" % dimg)
+					if dtex == null and dimg in ["battle", "repair"]:
+						dtex = pkg.load_texture("people/%s_base.png" % dimg)
+					if is_ready:
+						on_tex = pkg.load_texture("ship/drones/%s_charged.png" % dimg)
+					if on_tex == null:
+						on_tex = pkg.load_texture("ship/drones/%s_on.png" % dimg)
+					glow_tex = pkg.load_texture("ship/drones/%s_glow.png" % dimg)
+					gun_tex = pkg.load_texture("ship/drones/%s_gun_charged.png" % dimg) if is_ready else pkg.load_texture("ship/drones/%s_gun_on.png" % dimg)
+					if gun_tex == null:
+						gun_tex = pkg.load_texture("ship/drones/%s_gun.png" % dimg)
+					eng_tex = pkg.load_texture("ship/drones/drone_engine.png")
 				if dtex == null:
 					var dtype := str(d.bp.get("type", "COMBAT"))
-					var fallback_img := "drone_defense_base.png" if dtype == "DEFENSE" else ("drone_shield_base.png" if dtype == "SHIELD" else ("drone_shiprepair_base.png" if dtype == "SHIP_REPAIR" else "drone_combat_base.png"))
+					var fallback_img := "drone_defense_base.png" if dtype == "DEFENSE" else ("drone_shield_off.png" if dtype == "SHIELD" else ("drone_shiprepair_base.png" if dtype == "SHIP_REPAIR" else "drone_combat_base.png"))
 					dtex = pkg.load_texture("ship/drones/%s" % fallback_img)
 			if dtex != null:
-				draw_texture_rect(dtex, Rect2(dp - Vector2(18, 18), Vector2(36, 36)), false)
+				var drect := Rect2(dp - Vector2(18, 18), Vector2(36, 36))
+				if eng_tex != null:
+					var epulse := 0.72 + 0.28 * absf(sin(anim_clock * 18.0 + ang))
+					draw_texture_rect(eng_tex, Rect2(dp - Vector2(18, 18), Vector2(36, 36)), false, Color(1, 1, 1, epulse))
+				draw_texture_rect(dtex, drect, false)
+				if on_tex != null:
+					draw_texture_rect(on_tex, drect, false)
+				if glow_tex != null:
+					var gpulse := 0.55 + 0.45 * absf(sin(anim_clock * 6.0))
+					draw_texture_rect(glow_tex, drect, false, Color(1, 1, 1, gpulse))
+				if gun_tex != null:
+					draw_texture_rect(gun_tex, Rect2(dp - Vector2(14, 14), Vector2(28, 28)), false)
 			else:
 				_draw_procedural_drone(dp, ang, str(d.bp.get("type", "COMBAT")))
 
@@ -798,15 +828,20 @@ func _draw_ship(ship: FTLShip, origin: Vector2, sc: float, is_player_side: bool)
 func _load_ship_tex(img_name: String, suffix: String) -> Texture2D:
 	if pkg == null or not pkg.is_loaded:
 		return null
-	var candidates := [
-		"ship/%s_%s.png" % [img_name, suffix],
-		"ships_glow/%s_%s.png" % [img_name, suffix],
-		"ships_noglow/%s_%s.png" % [img_name, suffix],
-	]
-	for c in candidates:
-		var t := pkg.load_texture(c)
-		if t != null:
-			return t
+	var names: Array[String] = [img_name]
+	if img_name == "rebel_long_hard":
+		names.append("rebel_long_elite")
+		names.append("rebel_long")
+	for nm in names:
+		var candidates := [
+			"ship/%s_%s.png" % [nm, suffix],
+			"ships_glow/%s_%s.png" % [nm, suffix],
+			"ships_noglow/%s_%s.png" % [nm, suffix],
+		]
+		for c in candidates:
+			var t := pkg.load_texture(c)
+			if t != null:
+				return t
 	return null
 
 
@@ -819,16 +854,20 @@ func _draw_ship_weapons(ship: FTLShip, img_rect: Rect2) -> void:
 		var m: Dictionary = mounts[i]
 		var mpos := img_rect.position + Vector2(float(m.x), float(m.y))
 		var slide_px := 6.0 if bool(w.powered) else 0.0
+		var recoil_px := clampf(float(w.get("fire_anim", 0.0)) * 9.0, 0.0, 5.0)
+		var eff_slide := slide_px - recoil_px
 		var slide_vec := Vector2.ZERO
 		match str(m.slide):
-			"up": slide_vec = Vector2(0, -slide_px)
-			"down": slide_vec = Vector2(0, slide_px)
-			"left": slide_vec = Vector2(-slide_px, 0)
-			"right": slide_vec = Vector2(slide_px, 0)
+			"up": slide_vec = Vector2(0, -eff_slide)
+			"down": slide_vec = Vector2(0, eff_slide)
+			"left": slide_vec = Vector2(-eff_slide, 0)
+			"right": slide_vec = Vector2(eff_slide, 0)
 		var pos := mpos + slide_vec
 		var drew := false
 		if pkg != null and pkg.is_loaded and db != null:
 			var wart := str(w.bp.get("weaponArt", ""))
+			if not db.weapon_anims.has(wart) and wart == "crystal_shard":
+				wart = "crystal_burst_1"
 			var wanim: Dictionary = db.weapon_anims.get(wart, {})
 			var sheet_name := str(wanim.get("sheet", ""))
 			var sheet: Dictionary = db.anim_sheets.get(sheet_name, {})
@@ -838,15 +877,47 @@ func _draw_ship_weapons(ship: FTLShip, img_rect: Rect2) -> void:
 					var fw := float(sheet.fw)
 					var fh := float(sheet.fh)
 					var total_f := maxi(1, int(wanim.get("length", 1)))
+					var charged_f := clampi(int(wanim.get("chargedFrame", 1)), 0, total_f - 1)
+					var fire_f := clampi(int(wanim.get("fireFrame", 2)), 0, total_f - 1)
+					var delay_a := float(wanim.get("delayChargeAnim", 0.0))
+					var ratio := clampf(float(w.charge) / maxf(0.1, float(w.cooldown)), 0.0, 1.0) if bool(w.powered) else 0.0
 					var frame := 0
-					if float(w.fire_anim) > 0.2:
-						frame = clampi(int(wanim.get("fireFrame", 2)), 0, total_f - 1)
+					if float(w.fire_anim) > 0.05:
+						var f_prog := clampf(1.0 - float(w.fire_anim) / 0.45, 0.0, 1.0)
+						frame = clampi(fire_f + int(floor(f_prog * float(maxi(1, total_f - fire_f)))), fire_f, total_f - 1)
 					elif bool(w.powered):
-						var ratio := clampf(float(w.charge) / maxf(0.1, float(w.cooldown)), 0.0, 1.0)
-						frame = clampi(int(round(ratio * float(wanim.get("chargedFrame", 1)))), 0, total_f - 1)
+						if delay_a > 0.01 and ratio < delay_a:
+							frame = 0
+						elif delay_a > 0.01:
+							var sub_r := clampf((ratio - delay_a) / maxf(0.01, 1.0 - delay_a), 0.0, 1.0)
+							frame = clampi(int(round(sub_r * float(charged_f))), 0, total_f - 1)
+						else:
+							frame = clampi(int(round(ratio * float(charged_f))), 0, total_f - 1)
 					var src := Rect2(float(frame) * fw, 0.0, fw, fh)
 					var dst := Rect2(pos - Vector2(fw * 0.5, fh * 0.5), Vector2(fw, fh))
-					draw_texture_rect_region(tex, dst, src, Color.WHITE if bool(w.powered) else Color(0.6, 0.6, 0.65, 0.85))
+					var base_tint := Color.WHITE if bool(w.powered) else Color(0.6, 0.6, 0.65, 0.85)
+					draw_texture_rect_region(tex, dst, src, base_tint)
+					# Authentic FTL <chargeImage> weapon glow overlay!
+					var cimg_path := str(wanim.get("chargeImage", ""))
+					if bool(w.powered) and ratio > 0.05 and not cimg_path.is_empty():
+						var ctex := pkg.load_texture(cimg_path)
+						if ctex != null:
+							draw_texture_rect(ctex, dst, false, Color(1.0, 1.0, 1.0, clampf(ratio, 0.0, 1.0) * 0.92))
+					# Authentic FTL <boost> stack charge indicator strip (Chain Vulcan / Charge Laser / Charge Ion)!
+					var boost_anim_id := str(wanim.get("boostAnim", ""))
+					if bool(w.powered) and not boost_anim_id.is_empty():
+						var b_stacks := maxi(int(w.get("boost_stacks", 0)), maxi(0, int(w.get("charge_stacks", 0)) - 1))
+						if b_stacks > 0 and db.anims.has(boost_anim_id):
+							var banim: Dictionary = db.anims[boost_anim_id]
+							var bsheet: Dictionary = db.anim_sheets.get(str(banim.get("sheet", "")), {})
+							if not bsheet.is_empty():
+								var btex := pkg.load_texture(str(bsheet.path))
+								if btex != null:
+									var bfw := float(bsheet.fw)
+									var bfh := float(bsheet.fh)
+									var blen := maxi(1, int(banim.get("length", 1)))
+									var bfr := clampi(b_stacks - 1, 0, blen - 1)
+									draw_texture_rect_region(btex, Rect2(pos - Vector2(bfw * 0.5, bfh * 0.5), Vector2(bfw, bfh)), Rect2(float(bfr) * bfw, 0.0, bfw, bfh))
 					drew = true
 		if not drew:
 			_draw_procedural_weapon_mount(pos, w)

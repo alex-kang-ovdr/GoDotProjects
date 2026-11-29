@@ -113,6 +113,7 @@ func load_all(p_pkg: FTLPkg) -> void:
 		_parse_names_xml(pkg.read_text("data/names.xml"))
 
 	_finalize_player_ships()
+	load_user_weapon_overrides()
 
 
 func _clear_all() -> void:
@@ -559,6 +560,10 @@ func _parse_animations_xml(xml_text: String) -> void:
 			var desc := _child(n, "desc")
 			var fp := _child(n, "firePoint")
 			var mp := _child(n, "mountPoint")
+			var charge_img := resolve_text(_child(n, "chargeImage"), "").strip_edges()
+			if charge_img.ends_with("blank.png"):
+				charge_img = ""
+			var delay_str := resolve_text(_child(n, "delayChargeAnim"), "0").strip_edges()
 			weapon_anims[name] = {
 				"sheet": resolve_text(_child(n, "sheet"), ""),
 				"length": int(desc.attrs.get("length", "1")) if not desc.is_empty() else 1,
@@ -567,7 +572,11 @@ func _parse_animations_xml(xml_text: String) -> void:
 				"chargedFrame": int(resolve_text(_child(n, "chargedFrame"), "1")),
 				"fireFrame": int(resolve_text(_child(n, "fireFrame"), "2")),
 				"firePoint": Vector2(float(fp.attrs.get("x", "0")), float(fp.attrs.get("y", "0"))) if not fp.is_empty() else Vector2.ZERO,
+				"firePointCharge": float(fp.attrs.get("charge", "0")) if not fp.is_empty() else 0.0,
 				"mountPoint": Vector2(float(mp.attrs.get("x", "0")), float(mp.attrs.get("y", "0"))) if not mp.is_empty() else Vector2.ZERO,
+				"chargeImage": charge_img,
+				"boostAnim": resolve_text(_child(n, "boost"), "").strip_edges(),
+				"delayChargeAnim": float(delay_str) if not delay_str.is_empty() else 0.0,
 			}
 
 
@@ -1553,3 +1562,148 @@ func _fallback_layout(layout_name: String) -> Dictionary:
 			{"x": 140, "y": 210, "rotate": true, "mirror": false, "slide": "down"},
 		],
 	}
+
+
+const USER_WEAPON_OVERRIDES_PATH := "user://ftl_weapon_overrides.json"
+
+func load_user_weapon_overrides(custom_path: String = USER_WEAPON_OVERRIDES_PATH) -> int:
+	if not FileAccess.file_exists(custom_path):
+		return 0
+	var raw := FileAccess.get_file_as_string(custom_path)
+	if raw.strip_edges().is_empty():
+		return 0
+	var parsed_v: Variant = JSON.parse_string(raw)
+	if not (parsed_v is Dictionary):
+		return 0
+	var parsed: Dictionary = parsed_v
+	return apply_weapon_overrides_from_dict(parsed)
+
+
+func apply_weapon_overrides_from_dict(ov_root: Dictionary) -> int:
+	var applied := 0
+	var wmap_v: Variant = ov_root.get("weapons", ov_root)
+	if not (wmap_v is Dictionary):
+		return 0
+	var wmap: Dictionary = wmap_v
+	for wid_k in wmap.keys():
+		var wid := str(wid_k)
+		if not weapons.has(wid):
+			continue
+		var entry_v: Variant = wmap[wid_k]
+		if not (entry_v is Dictionary):
+			continue
+		var entry: Dictionary = entry_v
+		var wbp: Dictionary = weapons[wid]
+		var stats_v: Variant = entry.get("stats", entry)
+		var stats_d: Dictionary = stats_v if (stats_v is Dictionary) else {}
+		for int_k in ["damage", "shots", "power", "sp", "ion", "fireChance", "breachChance", "stunChance", "missiles", "cost", "rarity", "sysDamage", "persDamage", "chargeLevels", "boostCount"]:
+			if stats_d.has(int_k):
+				wbp[int_k] = int(round(float(stats_d[int_k])))
+		for flt_k in ["cooldown", "speed", "length", "radius", "stun", "boostAmount"]:
+			if stats_d.has(flt_k):
+				wbp[flt_k] = float(stats_d[flt_k])
+		for bool_k in ["hullBust", "lockdown"]:
+			if stats_d.has(bool_k):
+				wbp[bool_k] = bool(stats_d[bool_k])
+		applied += 1
+	return applied
+
+
+func audit_restored_assets() -> Dictionary:
+	var report := {
+		"ok": false,
+		"weapons_total": weapons.size(),
+		"drones_total": drones.size(),
+		"ships_total": ships.size(),
+		"player_ships_total": player_ship_ids.size(),
+		"systems_total": systems.size(),
+		"crew_total": crew_species.size(),
+		"augments_total": augments.size(),
+		"missing_weapons": [],
+		"missing_projectiles": [],
+		"missing_drones": [],
+		"missing_ships": [],
+		"missing_interiors": [],
+		"missing_systems": [],
+		"missing_crew": [],
+	}
+	if pkg == null or not pkg.is_loaded:
+		return report
+
+	for wid_k in weapons.keys():
+		var wid := str(wid_k)
+		var w: Dictionary = weapons[wid]
+		var wart := str(w.get("weaponArt", ""))
+		if not weapon_anims.has(wart) and wart == "crystal_shard":
+			wart = "crystal_burst_1"
+		var wanim: Dictionary = weapon_anims.get(wart, {})
+		var sheet: Dictionary = anim_sheets.get(str(wanim.get("sheet", "")), {})
+		var spath := str(sheet.get("path", ""))
+		if spath.is_empty() or pkg.load_texture(spath) == null:
+			(report["missing_weapons"] as Array).append(wid)
+		if str(w.get("type", "")) != "BEAM":
+			var pimg := str(w.get("image", ""))
+			var panim: Dictionary = anims.get(pimg, {})
+			var psheet: Dictionary = anim_sheets.get(str(panim.get("sheet", "")), {})
+			var ppath := str(psheet.get("path", ""))
+			if ppath.is_empty() or pkg.load_texture(ppath) == null:
+				(report["missing_projectiles"] as Array).append(wid)
+
+	for did_k in drones.keys():
+		var did := str(did_k)
+		var d: Dictionary = drones[did]
+		var dimg := str(d.get("droneImage", ""))
+		var dtex := pkg.load_texture("ship/drones/%s_base.png" % dimg)
+		if dtex == null:
+			dtex = pkg.load_texture("ship/drones/%s_off.png" % dimg)
+		if dtex == null and dimg in ["battle", "repair"]:
+			dtex = pkg.load_texture("people/%s_base.png" % dimg)
+		if dtex == null:
+			(report["missing_drones"] as Array).append(did)
+
+	for sid_k in ships.keys():
+		var sid := str(sid_k)
+		var sh: Dictionary = ships[sid]
+		var inm := str(sh.get("img", ""))
+		var check_names: Array[String] = [inm]
+		if inm == "rebel_long_hard":
+			check_names.append("rebel_long_elite")
+			check_names.append("rebel_long")
+		var found_hull := false
+		for cnm in check_names:
+			if pkg.load_texture("ship/%s_base.png" % cnm) != null or pkg.load_texture("ships_glow/%s_base.png" % cnm) != null or pkg.load_texture("ships_noglow/%s_base.png" % cnm) != null:
+				found_hull = true
+				break
+		if not found_hull:
+			(report["missing_ships"] as Array).append(sid)
+		var smap: Dictionary = sh.get("systems", {})
+		for sk in smap.keys():
+			var simg := str(smap[sk].get("img", ""))
+			if not simg.is_empty() and pkg.load_texture("ship/interior/%s.png" % simg) == null:
+				if not (report["missing_interiors"] as Array).has(simg):
+					(report["missing_interiors"] as Array).append(simg)
+
+	for sys_k in systems.keys():
+		var sys_id := str(sys_k)
+		var base_s := "artillery" if sys_id.begins_with("artillery") else sys_id
+		if pkg.load_texture("icons/s_%s_green1.png" % base_s) == null and pkg.load_texture("icons/s_%s_overlay.png" % base_s) == null:
+			(report["missing_systems"] as Array).append(sys_id)
+
+	for cid_k in crew_species.keys():
+		var cid := str(cid_k)
+		var cpath := "people/human_base.png" if cid == "ghost" else ("people/%s_base.png" % cid)
+		if pkg.load_texture(cpath) == null:
+			(report["missing_crew"] as Array).append(cid)
+
+	var total_missing := (
+		(report["missing_weapons"] as Array).size() +
+		(report["missing_projectiles"] as Array).size() +
+		(report["missing_drones"] as Array).size() +
+		(report["missing_ships"] as Array).size() +
+		(report["missing_interiors"] as Array).size() +
+		(report["missing_systems"] as Array).size() +
+		(report["missing_crew"] as Array).size()
+	)
+	report["total_missing"] = total_missing
+	report["ok"] = (total_missing == 0)
+	return report

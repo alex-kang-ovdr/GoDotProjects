@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "vanilla_pkg_entries": 3219,
+  "embedded_pkg_entries": 1545,
+  "weapons_total": 68,
+  "drones_total": 21,
+  "ships_total_blueprints": 135,
+  "ships_verified_hulls": 135,
+  "ships_featured_interactive": 41,
+  "systems_total": 16,
+  "crew_total": 11,
+  "augments_total": 32,
+  "effects_total": 10,
+  "sprite_bank_count": 487,
+  "binary_cpp_classes_mapped": 132,
+  "missing_count": 0,
+  "missing_entries": []
+}

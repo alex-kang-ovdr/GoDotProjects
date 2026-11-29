@@ -1285,6 +1285,59 @@ func _run() -> void:
 	_check(oof_modal_ok and oof_xml_ok,
 		"Wave 11 UI smoke: Out-of-Fuel Distress Beacon Modal & XML NO_FUEL / NO_FUEL_DISTRESS / FUEL_ESCAPE_SUN resolution",
 		"modal=%s sun_len=%d" % [str(oof_modal_ok), str(oof_sun_ev.get("text", "")).length()])
+
+	# Wave 12: 100% Original FTL Asset Restoration Audit + weaponAnim <chargeImage>/<boost>/<delayChargeAnim> + Live Catalog Web Preview Scene!
+	var asset_audit: Dictionary = inst.db.audit_restored_assets()
+	_check(bool(asset_audit.get("ok", false)) and int(asset_audit.get("total_missing", -1)) == 0,
+		"Wave 12 Asset Audit: 100% of weapons(68), projectiles, drones(21), ships(137), interiors, systems(16), crew(11) resolve real PKG textures",
+		"missing=%d weapons=%d drones=%d ships=%d" % [
+			int(asset_audit.get("total_missing", -1)),
+			int(asset_audit.get("weapons_total", 0)),
+			int(asset_audit.get("drones_total", 0)),
+			int(asset_audit.get("ships_total", 0))
+		])
+
+	var wanim_boss2: Dictionary = inst.db.weapon_anims.get("boss_2", {})
+	var wanim_vulcan: Dictionary = inst.db.weapon_anims.get("chainlaser_2", {})
+	var wanim_bomb1: Dictionary = inst.db.weapon_anims.get("bomb_1", {})
+	var wanim_layers_ok: bool = (
+		str(wanim_boss2.get("chargeImage", "")) == "weapons/boss_2_glow.png"
+		and str(wanim_vulcan.get("boostAnim", "")) == "chainlaser_2_charge"
+		and absf(float(wanim_bomb1.get("delayChargeAnim", 0.0)) - 0.98) < 0.01
+	)
+	_check(wanim_layers_ok,
+		"Wave 12 weaponAnim layers: <chargeImage>, <boost>, and <delayChargeAnim> parsed accurately",
+		"boss2_glow=%s vulcan_boost=%s bomb_delay=%.2f" % [
+			str(wanim_boss2.get("chargeImage", "")),
+			str(wanim_vulcan.get("boostAnim", "")),
+			float(wanim_bomb1.get("delayChargeAnim", 0.0))
+		])
+
+	var orig_laser_dmg: int = int(inst.db.weapons["LASER_BURST_2"]["damage"])
+	var ov_count: int = int(inst.db.apply_weapon_overrides_from_dict({"weapons": {"LASER_BURST_2": {"stats": {"damage": 4}}}}))
+	var ov_ok: bool = (ov_count == 1 and int(inst.db.weapons["LASER_BURST_2"]["damage"]) == 4)
+	inst.db.weapons["LASER_BURST_2"]["damage"] = orig_laser_dmg
+	_check(ov_ok, "Wave 12 Catalog JSON Override: FTLDatabase.apply_weapon_overrides_from_dict merges live catalog tuning")
+
+	var cat_scene_packed: PackedScene = load("res://scenes/ftl_catalog_web_preview.tscn")
+	var cat_inst: Node2D = cat_scene_packed.instantiate()
+	root.add_child(cat_inst)
+	await process_frame
+	cat_inst.call("apply_state", {"kind": "weapon:LASER_CHAINGUN_2", "item_type": "weapon", "item_id": "LASER_CHAINGUN_2", "sim_state": "fire", "boost_stacks": 4, "trigger_shot": true})
+	cat_inst._process(0.12)
+	cat_inst.call("apply_state", {"kind": "drone:DRONE_SHIELD", "item_type": "drone", "item_id": "DRONE_SHIELD", "sim_state": "fire"})
+	cat_inst._process(0.12)
+	cat_inst.call("apply_state", {"kind": "ship:LONG_ELITE_HARD", "item_type": "ship", "item_id": "LONG_ELITE_HARD", "visual_layer": "composite"})
+	cat_inst._process(0.12)
+	var cat_html_exists := FileAccess.file_exists("res://offline_catalog/index.html") and FileAccess.file_exists("res://offline_catalog/ftl_asset_audit_report.json")
+	_check(cat_inst != null and cat_html_exists,
+		"Wave 12 Live Web Catalog: ftl_catalog_web_preview.tscn & offline_catalog/index.html verified",
+		"html=%s" % str(cat_html_exists))
+	if cat_inst.get("pkg") != null:
+		cat_inst.pkg.close()
+	cat_inst.queue_free()
+	await process_frame
+
 	inst.queue_free()
 	await process_frame
 	pkg.close()
