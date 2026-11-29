@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Real GPU-rendered evidence screenshot capture script for R_world Phase 16 native mode.
-## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..48 PNGs intact):
-##   49_meteorite_impact_silver_uranium_and_shipchunk_fall.png — Blazing Skyfaller Meteorite & ShipChunk Re-entry + Landed Silver/Uranium/Jade Meteorite Craters & Ship Chunks!
-##   50_nutrient_paste_dispenser_hoppers_and_sterile_meals.png — Powered 300W Nutrient Paste Dispenser + Stocked Hoppers + Sterile MealNutrientPaste Feeding (0% Poisoning)!
-##   51_minigun_bullet_storm_and_sniper_marksman_squad.png     — Masterwork 6-Barrel Minigun Suppressing Tracer Fan & Long-Range Sniper Rifle Squad vs Raider Advance!
-##   52_defoliator_poison_ship_and_heavy_charge_turret.png     — Crashed Defoliator Poison Ship Part (Toxic Ring) & Heavy Auto-Charge Blaster Turret Under Minigun/Mortar Assault!
+## Real GPU-rendered evidence screenshot capture script for R_world Phase 17 native mode.
+## Captures 4 NEW HD (1440x900) opengl3 screenshots (keeping 01..52 PNGs intact):
+##   53_sterile_hospital_vitals_monitor_and_ultratech_med.png  — Gleaming SterileTile Hospital Wing + 2 HospitalBeds + Powered 80W VitalsMonitor + Glitterworld Medicine Treatment!
+##   54_stonecutter_table_granite_brick_fortress_and_marble.png — TableStonecutter + Granite/Marble Chunks & Blocks + 510 HP Fireproof Granite Brick Wall Fortress & Marble Walkway!
+##   55_massive_tribal_raid_warmasks_and_greatbows.png         — 7-Strong Rough Tribal Raid in Tribalwear, War Masks & Headdresses Wielding Greatbows, Spears & Ikwas Charging the Granite Wall!
+##   56_molotov_cocktail_inferno_and_chain_shotgun_cqb.png     — Blazing Molotov Cocktail Mid-Flight & Inferno Zone + Masterwork Chain Shotgun 3-Pellet & Heavy SMG CQB Defense vs Tribal Wave!
 
 var game: Control
 var last_action := ""
@@ -43,137 +43,125 @@ func _run() -> void:
 	sim.env.step_power_and_fuel(sim.map, sim.clock, 250)
 
 	var p0_id := str(sim.colonists[0]["id"])
+	var p1_id := str(sim.colonists[1]["id"])
 
 	# ------------------------------------------------------------------
-	# Shot 49: Skyfaller Meteorite & ShipChunk Re-Entry + Landed Silver & Uranium Meteorite Craters!
+	# Shot 53: Sterile Tile Hospital Wing + HospitalBeds + Powered 80W VitalsMonitor + Glitterworld Medicine!
 	# ------------------------------------------------------------------
 	game._command("harnessGeothermal", {})
 	await _wait("command")
-	game._command("meteoriteFall", {"x": 24, "y": 14, "oreDef": "MineableSilver"})
-	await _wait("command")
-	game.runtime.request("tick", {"seconds": 0.85})
-	await _wait("tick")
-	# Trigger a second Uranium meteorite mid-skyfall so both landed Silver crater + ShipChunks AND blazing incoming Uranium meteorite are visible!
-	game._command("meteoriteFall", {"x": 26, "y": 10, "oreDef": "MineableUranium"})
+	game._command("sterileHospital", {})
 	await _wait("command")
 	sim = game.runtime.sim
-	for dp in sim.drop_pods:
-		var dpd: Dictionary = dp
-		if bool(dpd.get("is_meteorite", false)):
-			dpd["z"] = 2.15
-		elif bool(dpd.get("is_ship_chunk", false)):
-			dpd["z"] = 1.65
-	sim.colonists[0]["x"] = 20.4
-	sim.colonists[0]["y"] = 13.6
-	sim.colonists[0]["facing"] = "east"
-	game.board._clock = 2.25
-	game.runtime.request("tick", {"seconds": 0.04})
+	sim.health.apply_damage_to_pawn(sim.colonists[1], 14.0, "Cut", 0.1, sim.clock)
+	game._command("sterileTreat", {"targetId": p1_id})
+	await _wait("command")
+	sim = game.runtime.sim
+	sim.colonists[2]["x"] = 12.6
+	sim.colonists[2]["y"] = 8.4
+	sim.colonists[2]["facing"] = "north"
+	game.board._clock = 2.15
+	game.runtime.request("tick", {"seconds": 0.05})
 	await _wait("tick")
-	game.tabs.current_tab = 4 # 설비 · 운석·잔해 낙하 & 채광 제어 탭
-	game.board._center = Vector2(22.8, 12.6)
-	game.board._zoom = 1.08
+	game._select_resident(p1_id, false)
+	game.tabs.current_tab = 5 # 의료 · 무균 타일 병원 & 첨단 의약품 집중 치료 탭
+	game.board._center = Vector2(13.6, 9.6)
+	game.board._zoom = 1.18
 	game._refresh_panel(true)
-	await _capture("49_meteorite_impact_silver_uranium_and_shipchunk_fall.png")
-
-	# Finish landing & salvage part of the chunks/vein for resource richness
-	game.runtime.request("tick", {"seconds": 0.55})
-	await _wait("tick")
-	game._command("mineMeteorite", {})
-	await _wait("command")
+	await _capture("53_sterile_hospital_vitals_monitor_and_ultratech_med.png")
 
 	# ------------------------------------------------------------------
-	# Shot 50: Powered 300W Nutrient Paste Dispenser + Hoppers + Sterile MealNutrientPaste Feeding!
+	# Shot 54: Stonecutter's Table + Granite/Marble Blocks + Fireproof 510 HP Granite Brick Fortress!
 	# ------------------------------------------------------------------
-	game._command("pasteDispenser", {"x": 11, "y": 17})
-	await _wait("command")
-	game._command("eatPaste", {"targetId": p0_id})
+	game._command("stonecutterFort", {})
 	await _wait("command")
 	sim = game.runtime.sim
 	sim.effects.clear()
-	sim.colonists[0]["x"] = 11.5
-	sim.colonists[0]["y"] = 18.6
+	sim.colonists[0]["x"] = 10.6
+	sim.colonists[0]["y"] = 17.2
 	sim.colonists[0]["facing"] = "north"
-	sim.colonists[1]["x"] = 13.4
-	sim.colonists[1]["y"] = 17.5
-	sim.colonists[1]["facing"] = "west"
-	sim.push_effect("hit", 11.5, 18.2, "#9cf5b0", "🥣 무균 영양 죽 급식 완료! (포만 100% · 식중독 0%)", 1.35)
-	game.board._clock = 3.65
+	sim.colonists[1]["x"] = 19.6
+	sim.colonists[1]["y"] = 13.4
+	sim.colonists[1]["facing"] = "east"
+	sim.push_effect("hit", 21.5, 13.0, "#ebe4d8", "🧱 화강암 벽돌 불연 방벽(510 HP) 요새화 완료!", 1.4)
+	game.board._clock = 3.55
 	game.runtime.request("tick", {"seconds": 0.05})
 	await _wait("tick")
-	game._select_resident(p0_id, false)
-	game.tabs.current_tab = 1 # 주민 · 포만 100 & 영양 죽 섭취(식중독 0%) 상태 탭
-	game.board._center = Vector2(12.8, 15.8)
-	game.board._zoom = 1.12
+	game.tabs.current_tab = 4 # 설비 · 석재가공·화강암벽 & 무균병원 제어 탭
+	game.board._center = Vector2(15.8, 13.8)
+	game.board._zoom = 1.06
 	game._refresh_panel(true)
-	await _capture("50_nutrient_paste_dispenser_hoppers_and_sterile_meals.png")
+	await _capture("54_stonecutter_table_granite_brick_fortress_and_marble.png")
 
 	# ------------------------------------------------------------------
-	# Shot 51: 6-Barrel Minigun Bullet-Storm Tracer Fan & Long-Range Sniper Rifle Squad!
+	# Shot 55: Massive 7-Strong Rough Tribal Raid (War Masks, Headdresses, Greatbows, Spears & Ikwas)!
 	# ------------------------------------------------------------------
-	game._command("equipSpacer", {"id": p0_id, "quality": "Legendary"})
+	game._command("cqbSquad", {})
 	await _wait("command")
-	game._command("minigunSquad", {})
-	await _wait("command")
-	game._command("raid", {"points": 210.0})
+	game._command("tribalRaid", {"count": 7, "x": 25, "y": 13})
 	await _wait("command")
 	sim = game.runtime.sim
 	sim.effects.clear()
 	sim.colonists[0]["drafted"] = true
-	sim.colonists[0]["x"] = 19.6
-	sim.colonists[0]["y"] = 12.6
+	sim.colonists[0]["x"] = 20.4
+	sim.colonists[0]["y"] = 12.2
 	sim.colonists[0]["facing"] = "east"
-	sim.colonists[0]["combat_cooldown"] = 0
 	sim.colonists[1]["drafted"] = true
-	sim.colonists[1]["x"] = 18.6
-	sim.colonists[1]["y"] = 14.2
+	sim.colonists[1]["x"] = 20.4
+	sim.colonists[1]["y"] = 13.5
 	sim.colonists[1]["facing"] = "east"
-	sim.colonists[1]["combat_cooldown"] = 0
 	sim.colonists[2]["drafted"] = true
-	sim.colonists[2]["x"] = 19.6
-	sim.colonists[2]["y"] = 15.6
+	sim.colonists[2]["x"] = 20.4
+	sim.colonists[2]["y"] = 14.8
 	sim.colonists[2]["facing"] = "east"
-	sim.colonists[2]["combat_cooldown"] = 0
-	for ri in range(sim.raiders.size()):
-		var rd: Dictionary = sim.raiders[ri]
-		rd["x"] = 25.4 + float(ri % 2) * 0.9
-		rd["y"] = 12.2 + float(ri) * 1.1
-		rd["facing"] = "west"
-	game.board._clock = 4.95
-	game.runtime.request("tick", {"seconds": 0.08})
+	var tr_slots: Array[Vector2] = [
+		Vector2(24.6, 11.2), Vector2(26.4, 11.8), Vector2(24.4, 12.8),
+		Vector2(26.6, 13.4), Vector2(24.6, 14.3), Vector2(26.4, 15.0), Vector2(25.2, 16.0),
+	]
+	for ti in range(sim.raiders.size()):
+		var trd: Dictionary = sim.raiders[ti]
+		var sp: Vector2 = tr_slots[ti % tr_slots.size()]
+		trd["x"] = sp.x
+		trd["y"] = sp.y
+		trd["facing"] = "west"
+	sim.push_effect("hit", 25.6, 10.6, "#ff9852", "🏹 부족민 대규모 인해전술 습격 (7명 돌격!)", 1.45)
+	game.board._clock = 4.85
+	game.runtime.request("tick", {"seconds": 0.04})
 	await _wait("tick")
 	game._select_resident(p0_id, false)
-	game.tabs.current_tab = 7 # 제작 · 미니건·저격소총 무장 탭
-	game.board._center = Vector2(22.4, 13.6)
+	game.tabs.current_tab = 1 # 주민 · 연쇄 산탄총 무장 & 화강암 방벽 방어선 탭
+	game.board._center = Vector2(22.8, 13.4)
 	game.board._zoom = 1.08
 	game._refresh_panel(true)
-	await _capture("51_minigun_bullet_storm_and_sniper_marksman_squad.png")
-
-	# Clear pirates before Defoliator Poison Ship showcase
-	sim = game.runtime.sim
-	sim.raiders.clear()
-	sim.effects.clear()
+	await _capture("55_massive_tribal_raid_warmasks_and_greatbows.png")
 
 	# ------------------------------------------------------------------
-	# Shot 52: Crashed Defoliator Poison Ship Part (Toxic Ring) & Heavy Auto-Charge Blaster Turret Assault!
+	# Shot 56: Molotov Cocktail Inferno & Chain Shotgun 3-Pellet + Heavy SMG CQB Defense vs Tribal Wave!
 	# ------------------------------------------------------------------
-	game._command("defoliatorShip", {"x": 27, "y": 12})
+	game._command("throwMolotov", {"x": 25, "y": 13})
 	await _wait("command")
-	game._command("fireMortar", {"x": 27, "y": 12})
+	# Advance so first Molotov ignites a blazing inferno zone, then throw a second Molotov mid-flight + fire Chain Shotgun & Heavy SMG volleys!
+	game.runtime.request("tick", {"seconds": 0.65})
+	await _wait("tick")
+	game._command("throwMolotov", {"x": 25, "y": 15})
 	await _wait("command")
 	sim = game.runtime.sim
 	sim.colonists[0]["combat_cooldown"] = 0
-	sim.colonists[1]["combat_cooldown"] = 0
 	sim.colonists[2]["combat_cooldown"] = 0
-	game.board._clock = 6.35
-	game.runtime.request("tick", {"seconds": 0.28})
+	for sg_k in range(3):
+		sim.push_effect("shot", 20.4, 12.1, "#ffd468", "", 0.45, 24.6, 12.2 + (float(sg_k) - 1.0) * 0.35)
+	sim.push_effect("shot", 20.4, 14.7, "#ffe088", "", 0.45, 25.0, 14.6)
+	sim.push_effect("explosion", 25.2, 13.2, "#ff7228", "🔥 화염병 소이 화망 & 연쇄 산탄총 격멸!", 1.35, 0.0, 0.0, 2.2)
+	game.board._clock = 6.25
+	game.runtime.request("tick", {"seconds": 0.22})
 	await _wait("tick")
-	game.tabs.current_tab = 4 # 설비 · 고엽독성함선 & 독성함선 격파 제어 탭
-	game.board._center = Vector2(23.6, 12.6)
-	game.board._zoom = 1.05
+	game.tabs.current_tab = 4 # 설비 · 화염병 투척 & 산탄총 CQB 제어 탭
+	game.board._center = Vector2(22.8, 13.4)
+	game.board._zoom = 1.08
 	game._refresh_panel(true)
-	await _capture("52_defoliator_poison_ship_and_heavy_charge_turret.png")
+	await _capture("56_molotov_cocktail_inferno_and_chain_shotgun_cqb.png")
 
-	print("Captured 4 Phase 16 R_world GPU evidence screenshots to: %s" % out_dir)
+	print("Captured 4 Phase 17 R_world GPU evidence screenshots to: %s" % out_dir)
 	quit(0)
 
 

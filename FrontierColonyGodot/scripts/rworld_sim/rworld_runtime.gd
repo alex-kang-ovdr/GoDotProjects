@@ -76,6 +76,9 @@ const BUILDING_KEY_TO_DEF := {
 	"drug_lab": "DrugLab",
 	"paste_dispenser": "NutrientPasteDispenser",
 	"hopper": "Hopper",
+	"hospital_bed": "HospitalBed",
+	"vitals_monitor": "VitalsMonitor",
+	"stonecutter": "TableStonecutter",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -100,6 +103,9 @@ const DEF_TO_BUILDING_KEY := {
 	"ShipChunk": "ship_chunk",
 	"DefoliatorShipPart": "defoliator_ship",
 	"Turret_AutoChargeBlaster": "mech_turret_big",
+	"HospitalBed": "hospital_bed",
+	"VitalsMonitor": "vitals_monitor",
+	"TableStonecutter": "stonecutter",
 	"TorchLamp": "torch",
 	"Campfire": "campfire",
 	"SimpleResearchBench": "researchbench",
@@ -816,6 +822,36 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(dd_res.get("ok", false)):
 				_add_log("info", "고엽·독성 함선 격파!", str(dd_res.get("message", "")))
 			return dd_res
+		"sterileHospital":
+			var sh_res := sim.setup_sterile_hospital_wing()
+			if bool(sh_res.get("ok", false)):
+				_add_log("info", "무균 타일 병원 완공", str(sh_res.get("message", "")))
+			return sh_res
+		"sterileTreat":
+			var st_res := sim.treat_patient_in_sterile_hospital(str(p.get("targetId", "")))
+			if bool(st_res.get("ok", false)):
+				_add_log("info", "무균 병원 첨단 치료", str(st_res.get("message", "")))
+			return st_res
+		"stonecutterFort":
+			var sf_res := sim.setup_stonecutter_and_granite_fortress()
+			if bool(sf_res.get("ok", false)):
+				_add_log("info", "석재 가공·화강암 방벽", str(sf_res.get("message", "")))
+			return sf_res
+		"cqbSquad":
+			var cq_res := sim.equip_cqb_molotov_shotgun_squad()
+			if bool(cq_res.get("ok", false)):
+				_add_log("info", "산탄총·화염병 CQB 무장", str(cq_res.get("message", "")))
+			return cq_res
+		"throwMolotov":
+			var ml_res := sim.throw_molotov_cocktail(Vector2i(int(p.get("x", 24)), int(p.get("y", 13))))
+			if bool(ml_res.get("ok", false)):
+				_add_log("info", "화염병 투척!", str(ml_res.get("message", "")))
+			return ml_res
+		"tribalRaid":
+			var tr_res := sim.spawn_tribal_raid(int(p.get("count", 7)), Vector2i(int(p.get("x", 26)), int(p.get("y", 13))))
+			if bool(tr_res.get("ok", false)):
+				_add_log("alert", "부족민 대규모 습격!", str(tr_res.get("message", "")))
+			return tr_res
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1626,6 +1662,9 @@ func _build_snapshot() -> Dictionary:
 		"pasteCount": sim.map.count_item_everywhere("MealNutrientPaste"),
 		"minigunCount": sim.map.count_item_everywhere("Gun_Minigun"),
 		"sniperRifleCount": sim.map.count_item_everywhere("Gun_SniperRifle"),
+		"ultratechMedCount": sim.map.count_item_everywhere("MedicineUltratech"),
+		"graniteBlockCount": sim.map.count_item_everywhere("BlocksGranite"),
+		"marbleBlockCount": sim.map.count_item_everywhere("BlocksMarble"),
 		"defoliatorShip": {"cell": sim.defoliator_ship_cell.duplicate(true), "radius": sim.defoliator_radius},
 		"neurotrainerCount": sim.map.count_item_everywhere("MechSerumNeurotrainer"),
 		"researchSpeedFactor": sim.get_research_speed_factor(),

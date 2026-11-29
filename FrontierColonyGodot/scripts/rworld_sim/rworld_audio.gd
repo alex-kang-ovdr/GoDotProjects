@@ -75,6 +75,11 @@ const SFX_CLIPS := {
 	"shot_sniper": "res://assets/r_world/audio/weapon/sniperrifle/type24_1a.ogg",
 	"meteor_impact": "res://assets/r_world/audio/impact/buildingdestroyed/stone/big/buildingdestroyed_stone_large_01a.ogg",
 	"mech_turret_big": "res://assets/r_world/audio/buildings/turrets/mechturretbig_call/mechturretbig_call_01a.ogg",
+	"shot_shotgun": "res://assets/r_world/audio/weapon/shotgun/shot/type27_1a.ogg",
+	"shot_smg": "res://assets/r_world/audio/weapon/heavysmg/type7_1a.ogg",
+	"shot_bow": "res://assets/r_world/audio/weapon/bowa.ogg",
+	"molotov_throw": "res://assets/r_world/audio/weapon/flamethrower/flamethrower_firing_start_a.ogg",
+	"stone_cut": "res://assets/r_world/audio/interact/work/construct/stone/hammer_stone/hammer_stone_1a.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

@@ -808,6 +808,45 @@ func _run() -> void:
 	_check(bool(def_ship_res.get("ok", false)) and had_def_ship and bool(dest_def_res.get("ok", false)) and sim.defoliator_ship_cell.is_empty() and (plasteel_a16 - plasteel_b16) >= 55 and (ai_core_a16 - ai_core_b16) >= 1, "고엽·독성 함선(DefoliatorShipPart) 식생 고사 및 격파 보급(AI코어 +%d, 플라스틸 +%d) 확인" % [ai_core_a16 - ai_core_b16, plasteel_a16 - plasteel_b16])
 	sim.raiders.clear()
 
+	# 12r. Phase 17 checks: Sterile Hospital Wing (SterileTile + HospitalBed + 80W VitalsMonitor + Glitterworld Medicine), Stonecutter's Table & Fireproof 510 HP Granite Brick Fortress, CQB Molotov & Chain Shotgun vs Massive Tribal Raid (7 Raiders)
+	var hosp_res := sim.setup_sterile_hospital_wing()
+	var c1_id17: String = str(sim.colonists[1]["id"])
+	sim.health.apply_damage_to_pawn(sim.colonists[1], 14.0, "Cut", 0.1, sim.clock)
+	var treat_res := sim.treat_patient_in_sterile_hospital(c1_id17)
+	_check(bool(hosp_res.get("ok", false)) and float(hosp_res.get("cleanliness", 0.0)) >= 1.50 and bool(treat_res.get("ok", false)) and bool(treat_res.get("vitalsLinked", false)) and float(treat_res.get("tendQuality", 0.0)) >= 1.0, "무균 타일 병원(청결도 %.2f)·생체신호 모니터(80W)·첨단 의약품 집중 치료(품질 %.0f%%) 확인" % [float(hosp_res.get("cleanliness", 0.0)), float(treat_res.get("tendQuality", 0.0)) * 100.0])
+
+	var fort_res := sim.setup_stonecutter_and_granite_fortress()
+	var gw_b: Dictionary = sim.map.buildings.get(sim.map.idx(Vector2i(21, 10)), {})
+	_check(bool(fort_res.get("ok", false)) and int(fort_res.get("graniteWalls", 0)) >= 5 and str(gw_b.get("stuff", "")) == "BlocksGranite" and is_equal_approx(float(gw_b.get("maxHp", 0.0)), 510.0), "석재 가공대(TableStonecutter) 및 510 HP 불연 화강암 벽돌 방벽(%d칸)·대리석 타일 시공 확인" % int(fort_res.get("graniteWalls", 0)))
+
+	var trb_res := sim.spawn_tribal_raid(7, Vector2i(26, 13))
+	var has_warmask_or_hd := false
+	for tr_r in sim.raiders:
+		var trd: Dictionary = tr_r
+		if str((trd.get("appearance", {}) as Dictionary).get("apparel_type", "")) == "tribala" and not str((trd.get("appearance", {}) as Dictionary).get("helmet_type", "")).is_empty():
+			has_warmask_or_hd = true
+			break
+	_check(bool(trb_res.get("ok", false)) and sim.raiders.size() >= 7 and has_warmask_or_hd, "거친 부족민 대규모 인해전술 습격(%d명 · 부족복/전쟁가면/대궁/창) 스폰 확인" % sim.raiders.size())
+
+	var cqb_res := sim.equip_cqb_molotov_shotgun_squad()
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 20.5
+	sim.colonists[0]["y"] = 12.5
+	sim.colonists[0]["combat_cooldown"] = 0
+	sim.map.filth_grid.clear()
+	sim.map.fire_grid.clear()
+	sim.effects.clear()
+	var mol_res := sim.throw_molotov_cocktail(Vector2i(25, 13))
+	sim.step_ticks(3) # Chain Shotgun fires 3-pellet burst immediately!
+	var sg_fx := 0
+	for fx17 in sim.effects:
+		if str((fx17 as Dictionary).get("kind", "")) == "shot":
+			sg_fx += 1
+	sim.step_ticks(45) # Molotov bottle lands igniting tribal raiders!
+	_check(bool(cqb_res.get("ok", false)) and bool(mol_res.get("ok", false)) and sg_fx >= 3 and not sim.map.fire_grid.is_empty(), "연쇄 산탄총 3연발 사격(%d트레이서) 및 화염병(Molotov) 착탄 화염 지대(%d칸) 점화 확인" % [sg_fx, sim.map.fire_grid.size()])
+	sim.raiders.clear()
+	sim.map.fire_grid.clear()
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

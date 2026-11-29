@@ -14,7 +14,7 @@ const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
 const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine", "watermill", "vanometric_cell", "chemfuel_generator", "wood_generator"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "long_range_scanner", "paste_dispenser", "autocannon", "uranium_turret", "rocketswarm_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery", "psychic_emanator"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "long_range_scanner", "paste_dispenser", "vitals_monitor", "autocannon", "uranium_turret", "rocketswarm_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery", "psychic_emanator"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -31,6 +31,8 @@ const TERRAIN_TEX_MAP := {
 	"PavedTile": "terrain/surfaces/pavedtile.png",
 	"CarpetRed": "terrain/surfaces/carpet.png",
 	"AncientTile": "terrain/surfaces/ancienttile.png",
+	"SterileTile": "terrain/surfaces/genericfloortile.png",
+	"TileMarble": "terrain/surfaces/tilestone.png",
 }
 const LINKED_ATLAS_MAP := {
 	"Wall": "things/building/linked/wall/wall_atlas_planks.png",
@@ -121,6 +123,9 @@ const BUILDING_TEX_MAP := {
 	"ShipChunk": "things/building/exotic/shipchunk/shipchunka.png",
 	"DefoliatorShipPart": "things/building/exotic/crashedpoisonshippart.png",
 	"Turret_AutoChargeBlaster": "things/building/mech/turretmechlarge_base.png",
+	"HospitalBed": "things/building/furniture/bed/hospitalbed_south.png",
+	"VitalsMonitor": "things/building/misc/vitalsmonitor_south.png",
+	"TableStonecutter": "things/building/production/tablestonecutter_south.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -191,6 +196,18 @@ const ITEM_TEX_MAP := {
 	"MealNutrientPaste": "things/item/meal/nutrientpaste/nutrientpaste_b.png",
 	"Gun_Minigun": "things/item/equipment/weaponranged/minigun.png",
 	"Gun_SniperRifle": "things/item/equipment/weaponranged/sniperrifle.png",
+	"MedicineUltratech": "things/item/resource/medicine/medicineultratech/medicineultratech_b.png",
+	"ChunkGranite": "things/item/chunk/chunkstone/rocklowa.png",
+	"ChunkMarble": "things/item/chunk/chunkstone/rocklowb.png",
+	"BlocksGranite": "things/item/resource/stoneblocks/stoneblocks_b.png",
+	"BlocksMarble": "things/item/resource/stoneblocks/stoneblocks_a.png",
+	"Gun_ChainShotgun": "things/item/equipment/weaponranged/chainshotgun.png",
+	"Gun_HeavySMG": "things/item/equipment/weaponranged/heavysmg.png",
+	"Weapon_GrenadeMolotov": "things/item/equipment/weaponranged/molotov.png",
+	"Bow_Great": "things/item/equipment/weaponranged/bowgreat.png",
+	"Bow_Recurve": "things/item/equipment/weaponranged/bowrecurve.png",
+	"MeleeWeapon_Spear": "things/item/equipment/weaponmelee/spear.png",
+	"MeleeWeapon_Ikwa": "things/item/equipment/weaponmelee/ikwa.png",
 }
 const ANIMAL_SCALE := {
 	"Thrumbo": 1.78,
@@ -1126,6 +1143,10 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 				col = Color("#cce0ee")
 			elif td == "CarpetRed":
 				col = Color("#982d32")
+			elif td == "SterileTile":
+				col = Color("#b8e6ec")
+			elif td == "TileMarble":
+				col = Color("#dfd8cc")
 			elif td == "AncientTile" or td == "PavedTile":
 				col = Color("#5b6870")
 			elif td == "Bridge":
@@ -1294,6 +1315,10 @@ func _draw_rworld_ground(cell: Vector2i, tile: Dictionary, tiles: Array, dims: V
 				tint = Color(0.76 * ambient * cool_r, 0.80 * ambient * cool_g, 0.84 * ambient * cool_b, 1.0)
 			elif t_def == "CarpetRed":
 				tint = Color(0.84 * ambient * cool_r, 0.25 * ambient * cool_g, 0.28 * ambient * cool_b, 1.0)
+			elif t_def == "SterileTile":
+				tint = Color(0.86 * ambient * cool_r, 0.96 * ambient * cool_g, 0.99 * ambient * cool_b, 1.0)
+			elif t_def == "TileMarble":
+				tint = Color(0.95 * ambient * cool_r, 0.92 * ambient * cool_g, 0.87 * ambient * cool_b, 1.0)
 			elif t_def == "AncientTile":
 				tint = Color(0.68 * ambient * cool_r, 0.74 * ambient * cool_g, 0.78 * ambient * cool_b, 1.0)
 			elif t_def == "Gravel":
@@ -1493,7 +1518,7 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 
 	# 1. Linked 4x4 atlas buildings
 	if LINKED_ATLAS_MAP.has(def_name):
-		var atlas := _sprite_for_def(def_name, stuff, rot)
+		var atlas := _load_rw_tex("things/building/linked/wall/wall_atlas_bricks.png") if (def_name == "Wall" and stuff in ["BlocksGranite", "BlocksMarble"]) else _sprite_for_def(def_name, stuff, rot)
 		if atlas != null:
 			var mask := _linked_mask(cell, def_name, tiles, dims)
 			var col := mask % 4
@@ -1503,7 +1528,7 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			var src := Rect2(float(col) * cw, float(row) * ch, cw, ch)
 			var tint := Color.WHITE
 			if def_name == "Wall":
-				tint = Color("#d8b082") if stuff == "WoodLog" else Color("#c2c6c2")
+				tint = Color("#9e9890") if stuff == "BlocksGranite" else (Color("#ebe6dc") if stuff == "BlocksMarble" else (Color("#d8b082") if stuff == "WoodLog" else Color("#c2c6c2")))
 				draw_rect(Rect2(pos + Vector2(0.08, 0.12), Vector2(0.96, 0.94)), Color(0.08, 0.10, 0.08, 0.30))
 			elif def_name == "Granite":
 				tint = Color("#9b958e")
@@ -2189,6 +2214,39 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			_draw_building_hp(pos, building)
 			return
 
+	# 2o. Phase 17: Sterile Hospital (HospitalBed & 80W VitalsMonitor) & Stonecutter's Table
+	if def_name in ["HospitalBed", "VitalsMonitor", "TableStonecutter"]:
+		if def_name == "HospitalBed":
+			var hb_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(0.04, -0.22), Vector2(0.92, 1.44)), Color(0.06, 0.10, 0.12, 0.28))
+			if hb_tex != null:
+				draw_texture_rect(hb_tex, Rect2(pos + Vector2(-0.04, -0.34), Vector2(1.08, 1.62)), false)
+			draw_circle(pos + Vector2(0.50, 0.72), 0.16, Color("#d44646"), true, -1.0, true)
+			_cross(pos + Vector2(0.50, 0.72), 0.10, IVORY)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "VitalsMonitor":
+			var vm_tex := _sprite_for_def(def_name, stuff, rot)
+			var vm_on := bool(building.get("powered", false)) and str(_state.get("gameCondition", "")) != "SolarFlare"
+			draw_circle(pos + Vector2(0.50, 0.56), 0.38, Color(0.06, 0.10, 0.10, 0.32), true, -1.0, true)
+			if vm_on:
+				var ecg_p := 0.86 + sin(_clock * 6.5) * 0.14
+				draw_arc(pos + Vector2(0.50, 0.48), 0.56 * ecg_p, 0.0, TAU, 24, Color(0.36, 0.96, 0.86, 0.68), 0.045, true)
+			if vm_tex != null:
+				draw_texture_rect(vm_tex, Rect2(pos + Vector2(0.02, 0.02), Vector2(0.96, 0.96)), false)
+			draw_circle(pos + Vector2(0.76, 0.26), 0.08, Color("#5cf7a8") if vm_on else Color("#e06855"), true, -1.0, true)
+			_draw_name_pill(pos + Vector2(0.50, -0.52), "💓 생체신호 모니터 (80W · 무균 병원)", Color(0.05, 0.24, 0.26, 0.92), Color("#8ef7ff"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "TableStonecutter":
+			var sc_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(-0.34, 0.06), Vector2(1.68, 0.96)), Color(0.06, 0.08, 0.08, 0.36))
+			if sc_tex != null:
+				draw_texture_rect(sc_tex, Rect2(pos + Vector2(-0.42, -0.06), Vector2(1.84, 1.10)), false)
+			_draw_name_pill(pos + Vector2(0.50, -0.48), "🪨 석재 가공대 (화강암·대리석 벽돌)", Color(0.18, 0.19, 0.20, 0.92), Color("#ebe4d8"))
+			_draw_building_hp(pos, building)
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -2413,7 +2471,23 @@ func _draw_rworld_projectile(proj: Dictionary) -> void:
 	var kind := str(proj.get("kind", "Shell_HighExplosive"))
 	var is_rkt := bool(proj.get("is_rocket", false))
 	var is_orb_sh := bool(proj.get("is_orbital_shell", false))
+	var is_mol := bool(proj.get("is_molotov", false))
 	var blast_r := float(proj.get("radius", 2.8))
+	if is_mol:
+		var m_pos := Vector2(x, y - z * 0.36)
+		draw_arc(Vector2(tx, ty), blast_r * 0.45, 0.0, TAU, 24, Color(1.0, 0.48, 0.16, 0.80), 0.055, true)
+		var m_dir := (Vector2(tx, ty) - Vector2(sx, sy)).normalized()
+		draw_line(m_pos - m_dir * 0.55, m_pos, Color(1.0, 0.55, 0.14, 0.88), 0.22, true)
+		draw_circle(m_pos + Vector2(0.0, -0.14), 0.22, Color(1.0, 0.86, 0.32, 0.85), true, -1.0, true)
+		var mtex := _load_rw_tex("things/projectile/molotov.png")
+		if mtex != null:
+			var world_scale := _scale()
+			var origin := size * 0.5 - _center * world_scale
+			var px_m := origin + m_pos * world_scale
+			draw_set_transform(px_m, _clock * 12.0, Vector2.ONE * world_scale)
+			draw_texture_rect(mtex, Rect2(Vector2(-0.38, -0.38), Vector2(0.76, 0.76)), false)
+			draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+		return
 	if is_rkt:
 		var dir_v := (Vector2(tx, ty) - Vector2(sx, sy)).normalized()
 		var draw_pos_r := Vector2(x, y - z * 0.28)
@@ -2589,6 +2663,8 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 	var has_power_helmet: bool = (str(app.get("helmet_type", "")) == "powerarmorhelmet") or ("Apparel_PowerArmorHelmet" in ap_list)
 	var has_recon_helmet: bool = (str(app.get("helmet_type", "")) == "reconhelmet")
 	var has_foil_helmet: bool = (str(app.get("helmet_type", "")) == "psychicfoilhelmet") or ("Apparel_PsychicFoilHelmet" in ap_list)
+	var has_warmask: bool = (str(app.get("helmet_type", "")) == "warmask") or ("Apparel_WarMask" in ap_list)
+	var has_headdress: bool = (str(app.get("helmet_type", "")) == "tribalheaddress") or ("Apparel_TribalHeaddress" in ap_list)
 	var has_smokepop: bool = ("Apparel_SmokepopBelt" in ap_list)
 	var has_firefoam_pack: bool = ("Apparel_FirefoamPopPack" in ap_list)
 	_draw_tex_flipped(body_tex, body_rect, flip_x, Color(skin_col.r * fade, skin_col.g * fade, skin_col.b * fade, 1.0))
@@ -2615,6 +2691,14 @@ func _draw_rworld_pawn(actor: Dictionary, pos: Vector2, kind: String) -> void:
 		var helm_tex := _load_rw_tex("things/pawn/humanlike/apparel/powerarmorhelmet/powerarmorhelmet_%s.png" % dir_suf)
 		if helm_tex != null:
 			_draw_tex_flipped(helm_tex, Rect2(pos + Vector2(-0.50, -0.78), Vector2(1.00, 1.00)), flip_x, Color(0.90 * fade, 0.95 * fade, 1.0 * fade, 1.0))
+	elif has_headdress:
+		var hd_tex := _load_rw_tex("things/pawn/humanlike/apparel/tribalheaddress/tribalheaddress_%s.png" % dir_suf)
+		if hd_tex != null:
+			_draw_tex_flipped(hd_tex, Rect2(pos + Vector2(-0.52, -0.84), Vector2(1.04, 1.04)), flip_x, Color(0.96 * fade, 0.88 * fade, 0.72 * fade, 1.0))
+	elif has_warmask:
+		var wm_tex := _load_rw_tex("things/pawn/humanlike/apparel/warmask/warmask_%s.png" % dir_suf)
+		if wm_tex != null:
+			_draw_tex_flipped(wm_tex, Rect2(pos + Vector2(-0.48, -0.76), Vector2(0.96, 0.96)), flip_x, Color(0.94 * fade, 0.84 * fade, 0.72 * fade, 1.0))
 	else:
 		_draw_tex_flipped(hair_tex, hair_rect, flip_x, Color(hair_col.r * fade, hair_col.g * fade, hair_col.b * fade, 1.0))
 

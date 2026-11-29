@@ -236,6 +236,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("영양 죽 배급기(300W) & 무균 영양 죽 자동 급식! (R_world)", 66)
 	menu_popup.add_item("6총신 미니건 탄막 & 초장거리 저격소총 무장! (R_world)", 67)
 	menu_popup.add_item("고엽·독성 함선(Defoliator) 추락 & 중형 블래스터 포탑! (R_world)", 68)
+	menu_popup.add_item("무균 타일 병원·생체신호 모니터(80W) & 첨단 의약품! (R_world)", 69)
+	menu_popup.add_item("석재 가공대 & 510 HP 화강암 불연 방벽 요새화! (R_world)", 70)
+	menu_popup.add_item("연쇄 산탄총·화염병·중형 기관단총 CQB 근접화력 분대! (R_world)", 71)
+	menu_popup.add_item("거친 부족민 대규모 인해전술 습격(7명)! (R_world)", 72)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -1133,6 +1137,14 @@ func _systems() -> void:
 			var gc_ko := str(gc_ko_map.get(gc_s, "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
 			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n황금 %d · 플라스틸 %d · 반물질탄 %d · 동맹지원 %d명\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("goldCount", 0)), int(state.get("plasteelCount", 0)), int(state.get("antigrainCount", 0)), (state.get("allies", []) as Array).size(), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		var r17_hos := _row(panel_body, 5)
+		_button(r17_hos, "무균 병원(80W)", _command.bind("sterileHospital", {}))
+		_button(r17_hos, "석재가공·화강암벽", _command.bind("stonecutterFort", {}))
+		_button(r17_hos, "부족민 대습격(7명)!", _command.bind("tribalRaid", {"count": 7, "x": 26, "y": 13}))
+		var r17_cqb := _row(panel_body, 5)
+		_button(r17_cqb, "산탄총·화염병 CQB", _command.bind("cqbSquad", {}))
+		_button(r17_cqb, "화염병 투척! 🔥", _command.bind("throwMolotov", {"x": 24, "y": 13}))
+		_button(r17_cqb, "첨단 무균 치료!", _command.bind("sterileTreat", {}))
 		var r16_met := _row(panel_body, 5)
 		_button(r16_met, "운석·잔해 낙하!", _command.bind("meteoriteFall", {"x": 24, "y": 15, "oreDef": "MineableSilver"}))
 		_button(r16_met, "운석채광·잔해해체", _command.bind("mineMeteorite", {}))
@@ -1248,6 +1260,15 @@ func _care() -> void:
 		_button(row, "구조 지시", _care_order.bind("rescue", id))
 		_button(row, "치료 지시", _care_order.bind("tend", id))
 	if engine_mode == "rworld":
+		_line()
+		_text(panel_body, "무균 타일 병원 · 생체신호 모니터 (Sterile Hospital)", 17, ACCENT)
+		_live(panel_body, func() -> String:
+			return "첨단 의약품(Ultratech) %d개 · 화강암 벽돌 %d · 대리석 벽돌 %d" % [int(state.get("ultratechMedCount", 0)), int(state.get("graniteBlockCount", 0)), int(state.get("marbleBlockCount", 0))], GREEN, 13)
+		var hos_row := _row(panel_body, 5)
+		_button(hos_row, "무균 병원·모니터 완공", _command.bind("sterileHospital", {}))
+		_button(hos_row, "첨단 의약품 집중 치료!", func() -> void:
+			var pid_h17 := str(selected[0]) if not selected.is_empty() else ""
+			_command("sterileTreat", {"targetId": pid_h17}))
 		_line()
 		_text(panel_body, "화학 약물 연구실 · 전투 각성제 (Drug Lab)", 17, ACCENT)
 		_live(panel_body, func() -> String:
@@ -1878,6 +1899,28 @@ func _menu_action(id: int) -> void:
 		68:
 			if engine_mode == "rworld":
 				_command("defoliatorShip", {"x": 27, "y": 11})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		69:
+			if engine_mode == "rworld":
+				tabs.current_tab = 5
+				_command("sterileHospital", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		70:
+			if engine_mode == "rworld":
+				_command("stonecutterFort", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		71:
+			if engine_mode == "rworld":
+				_command("cqbSquad", {})
+				_command("throwMolotov", {"x": 24, "y": 13})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		72:
+			if engine_mode == "rworld":
+				_command("tribalRaid", {"count": 7, "x": 26, "y": 13})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

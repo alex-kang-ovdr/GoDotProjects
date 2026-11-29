@@ -26,6 +26,13 @@ const WEAPON_STATS := {
 	"Gun_IncendiaryLauncher": {"range": 19.5, "damage": 18.0, "ap": 0.25, "cooldown": 68, "damageDef": "Flame", "melee": false, "tracer": "#ff7830", "incendiary_burst": true},
 	"Gun_Minigun": {"range": 22.9, "damage": 11.0, "ap": 0.18, "cooldown": 42, "damageDef": "Bullet", "melee": false, "tracer": "#ffd966", "minigun_volley": true},
 	"Gun_SniperRifle": {"range": 31.5, "damage": 40.0, "ap": 0.38, "cooldown": 62, "damageDef": "Bullet", "melee": false, "tracer": "#fff4b8", "sniper_shot": true},
+	"Gun_ChainShotgun": {"range": 13.0, "damage": 18.0, "ap": 0.16, "cooldown": 46, "damageDef": "Bullet", "melee": false, "tracer": "#ffcf66", "shotgun_burst": true},
+	"Gun_HeavySMG": {"range": 22.5, "damage": 12.0, "ap": 0.18, "cooldown": 40, "damageDef": "Bullet", "melee": false, "tracer": "#ffe088", "smg_burst": true},
+	"Weapon_GrenadeMolotov": {"range": 12.5, "damage": 10.0, "ap": 0.10, "cooldown": 74, "damageDef": "Flame", "melee": false, "tracer": "#ff6a28", "molotov_throw": true},
+	"Bow_Great": {"range": 24.0, "damage": 17.0, "ap": 0.15, "cooldown": 64, "damageDef": "Arrow", "melee": false, "tracer": "#d6b888", "bow_shot": true},
+	"Bow_Recurve": {"range": 21.0, "damage": 14.0, "ap": 0.12, "cooldown": 56, "damageDef": "Arrow", "melee": false, "tracer": "#d6b888", "bow_shot": true},
+	"MeleeWeapon_Spear": {"range": 1.85, "damage": 23.0, "ap": 0.34, "cooldown": 54, "damageDef": "Stab", "melee": true, "tracer": "#e0cca0"},
+	"MeleeWeapon_Ikwa": {"range": 1.65, "damage": 18.0, "ap": 0.28, "cooldown": 44, "damageDef": "Stab", "melee": true, "tracer": "#e0cca0"},
 }
 const ANIMAL_SPECIES := {
 	"LabradorRetriever": {"label": "래브라도 리트리버", "hp": 55.0, "speed": 4.8, "meat": 24, "leather": 18, "wildness": 0.0, "predator": false, "sprite": "labrador/labrador"},
@@ -4364,6 +4371,262 @@ func destroy_defoliator_ship_part() -> Dictionary:
 	return {"ok": true, "plasteel": 55, "spacerComp": 4, "message": "고엽·독성 함선을 격파해 오염 확산을 저지하고 AI 코어·플라스틸 55개를 회수했습니다!"}
 
 
+func setup_sterile_hospital_wing() -> Dictionary:
+	# Builds a dedicated enclosed 6x5 Sterile Hospital Wing at (10..15, 5..9) with SterileTile, 2 HospitalBeds, 80W VitalsMonitor & Glitterworld Medicine!
+	for hy in range(5, 10):
+		for hx in range(10, 16):
+			var hc := Vector2i(hx, hy)
+			if not map.in_bounds(hc):
+				continue
+			var hci := map.idx(hc)
+			map.plants.erase(hci)
+			map.buildings.erase(hci)
+			map.filth_grid.erase(hci)
+			var on_edge := (hx == 10 or hx == 15 or hy == 5 or hy == 9)
+			if on_edge:
+				if hx == 13 and hy == 9:
+					_spawn_building(hc, "Autodoor", "Steel")
+				else:
+					_spawn_building(hc, "Wall", "Steel")
+			else:
+				map.terrain_grid[hci] = "SterileTile"
+	var hb1 := _spawn_building(Vector2i(11, 7), "HospitalBed", "Steel")
+	hb1["medical"] = true
+	hb1["quality"] = "Masterwork"
+	var hb2 := _spawn_building(Vector2i(14, 7), "HospitalBed", "Steel")
+	hb2["medical"] = true
+	hb2["quality"] = "Excellent"
+	var vm := _spawn_building(Vector2i(12, 7), "VitalsMonitor", "Steel")
+	vm["powered"] = true
+	for cx in range(13, 18):
+		var pc := Vector2i(cx, 9)
+		if map.in_bounds(pc) and not map.buildings.has(map.idx(pc)):
+			_spawn_building(pc, "PowerConduit", "Steel")
+	for cy in range(7, 12):
+		var pc2 := Vector2i(17, cy)
+		if map.in_bounds(pc2) and not map.buildings.has(map.idx(pc2)):
+			_spawn_building(pc2, "PowerConduit", "Steel")
+	for cx2 in range(13, 18):
+		var pc3 := Vector2i(cx2, 7)
+		if map.in_bounds(pc3) and not map.buildings.has(map.idx(pc3)):
+			_spawn_building(pc3, "PowerConduit", "Steel")
+	map.add_item_at(Vector2i(13, 8), {"id": clock.next_id("itm"), "defName": "MedicineUltratech", "count": 8, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	var hosp_rid: int = map.room_id_grid[map.idx(Vector2i(12, 8))]
+	var hosp_room: Dictionary = env.rooms.get(hosp_rid, {})
+	var clean_v := float(hosp_room.get("cleanliness", 1.6))
+	push_effect("mech_serum", 12.5, 7.5, "#8ef7ff", "🏥 무균 타일 병원·생체신호 모니터(80W) 완공!", 1.4, 0.0, 0.0, 2.0)
+	push_letter("positive", "무균 병원 완공!", "무균 타일 병원(Sterile Hospital) & 생체신호 모니터(Vitals Monitor) 가동!", "무균 타일(청결도 %.2f), 의료용 침대 2기, 전력 연결 생체신호 모니터(80W)와 번역계 첨단 의약품(MedicineUltratech 8개)이 완비되어 치료 품질과 면역 속도가 극대화됩니다!" % clean_v)
+	push_audio("build")
+	return {"ok": true, "role": str(hosp_room.get("role", "Hospital")), "cleanliness": clean_v, "ultratechMed": map.count_item_everywhere("MedicineUltratech"), "message": "무균 타일 병원·생체신호 모니터(80W)·첨단 의약품 8개 완비! (청결도 %.2f)" % clean_v}
+
+
+func treat_patient_in_sterile_hospital(patient_id: String = "") -> Dictionary:
+	var pat := _find_standing_or_downed_colonist(patient_id, false)
+	if pat.is_empty():
+		return {"ok": false, "message": "치료할 환자가 없습니다."}
+	var bed_c := Vector2i(-1, -1)
+	var has_vitals := false
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) == "HospitalBed":
+			bed_c = map.cell_from_idx(int(bi))
+			break
+	if bed_c.x < 0:
+		setup_sterile_hospital_wing()
+		bed_c = Vector2i(11, 7)
+	for bi2 in map.buildings.keys():
+		var b2: Dictionary = map.buildings[bi2]
+		if str(b2.get("defName", "")) == "VitalsMonitor" and bool(b2.get("powered", false)):
+			if map.cell_from_idx(int(bi2)).distance_to(bed_c) <= 2.5:
+				has_vitals = true
+				break
+	pat["x"] = float(bed_c.x) + 0.5
+	pat["y"] = float(bed_c.y) + 0.5
+	pat["facing"] = "south"
+	pat["drafted"] = false
+	var doc: Dictionary = colonists[2] if (colonists.size() > 2 and str(colonists[2]["id"]) != str(pat["id"])) else (colonists[0] if not colonists.is_empty() else {})
+	var med_def := "MedicineUltratech" if map.count_item_everywhere("MedicineUltratech") > 0 else ("MedicineIndustrial" if map.count_item_everywhere("MedicineIndustrial") > 0 else "")
+	if not med_def.is_empty():
+		map.consume_items(med_def, 1)
+	var bed_off := 0.10 + (0.05 if has_vitals else 0.0) + (0.05 if map.terrain_grid[map.idx(bed_c)] == "SterileTile" else 0.0)
+	var q_val := health.tend_pawn(doc, pat, med_def, bed_off)
+	for h in pat.get("hediffs", []):
+		if not bool(h.get("bionic", false)) and not bool(h.get("injury", false)):
+			h["immunity"] = minf(1.0, float(h.get("immunity", 0.0)) + (0.38 if med_def == "MedicineUltratech" else 0.18))
+			h["tended"] = true
+			h["tendQuality"] = maxf(float(h.get("tendQuality", 0.0)), q_val)
+	if not doc.is_empty():
+		mind.learn_skill(doc, "Medicine", 260.0)
+	var q_pct := int(round(q_val * 100.0))
+	push_effect("mech_serum", float(bed_c.x) + 0.5, float(bed_c.y) + 0.3, "#7cf7e4", "✚ 첨단 무균 치료 완료! (품질 %d%%)" % q_pct, 1.35, 0.0, 0.0, 1.6)
+	push_audio("surgery")
+	return {"ok": true, "patient": str(pat["name"]), "tendQuality": q_val, "vitalsLinked": has_vitals, "medicine": med_def, "message": "%s 무균 병원 집중 치료 완료! (품질 %d%% · 생체모니터 %s · %s)" % [str(pat["name"]), q_pct, "연동" if has_vitals else "미연동", med_def]}
+
+
+func setup_stonecutter_and_granite_fortress() -> Dictionary:
+	# Builds Stonecutter's Table, cuts Granite & Marble chunks into stone blocks, and fortifies the eastern perimeter with fireproof 510 HP Granite Brick Walls & Marble Walkway!
+	var sc_c := Vector2i(10, 16)
+	if map.in_bounds(sc_c):
+		var sci := map.idx(sc_c)
+		map.plants.erase(sci)
+		map.buildings.erase(sci)
+		_spawn_building(sc_c, "TableStonecutter", "BlocksGranite")
+	map.add_item_at(Vector2i(9, 16), {"id": clock.next_id("itm"), "defName": "ChunkGranite", "count": 3, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(9, 17), {"id": clock.next_id("itm"), "defName": "ChunkMarble", "count": 2, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(11, 16), {"id": clock.next_id("itm"), "defName": "BlocksGranite", "count": 60, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(12, 16), {"id": clock.next_id("itm"), "defName": "BlocksMarble", "count": 40, "rot_progress": 0.0})
+	# Lay Marble Tile walkway & fortify outer eastern defense bastions with 510 HP fireproof Granite Brick Walls!
+	for my in range(11, 16):
+		var mc := Vector2i(18, my)
+		if map.in_bounds(mc) and not map.buildings.has(map.idx(mc)):
+			map.terrain_grid[map.idx(mc)] = "TileMarble"
+	var built_granite := 0
+	var fort_cells: Array[Vector2i] = [
+		Vector2i(21, 10), Vector2i(21, 11), Vector2i(21, 13), Vector2i(21, 15), Vector2i(21, 16),
+		Vector2i(20, 10), Vector2i(20, 16),
+	]
+	for fc in fort_cells:
+		if not map.in_bounds(fc):
+			continue
+		var fci := map.idx(fc)
+		map.plants.erase(fci)
+		map.buildings.erase(fci)
+		var gw := _spawn_building(fc, "Wall", "BlocksGranite")
+		gw["hp"] = 510.0
+		gw["maxHp"] = 510.0
+		built_granite += 1
+	for sb_c in [Vector2i(21, 12), Vector2i(21, 14)]:
+		if map.in_bounds(sb_c):
+			map.plants.erase(map.idx(sb_c))
+			map.buildings.erase(map.idx(sb_c))
+			_spawn_building(sb_c, "Sandbags", "Leather_Plain")
+	if not colonists.is_empty():
+		mind.learn_skill(colonists[0], "Crafting", 220.0)
+	env.rebuild_rooms(map)
+	push_effect("hit", 21.5, 13.0, "#dcd6cc", "🧱 화강암 석조 방벽(510 HP · 불연) 요새화 완료!", 1.4)
+	push_letter("positive", "석재 가공·화강암 방벽!", "석재 가공대(TableStonecutter) & 화강암 불연 방벽(510 HP) 완공!", "화강암·대리석 덩어리를 절단해 석재 벽돌(화강암 60·대리석 40)을 생산하고, 동쪽 방어선에 화재에 면역인 510 HP 화강암 벽돌 방벽 %d칸과 대리석 통로를 구축했습니다!" % built_granite)
+	push_audio("stone_cut")
+	return {"ok": true, "graniteWalls": built_granite, "graniteBlocks": map.count_item_everywhere("BlocksGranite"), "marbleBlocks": map.count_item_everywhere("BlocksMarble"), "message": "석재 가공대 완공 및 화강암 불연 방벽(%d칸 · 510 HP)·대리석 석재 타일 시공 완료!" % built_granite}
+
+
+func equip_cqb_molotov_shotgun_squad() -> Dictionary:
+	if not colonists.is_empty() and not bool(colonists[0].get("dead", false)):
+		colonists[0]["equipment"]["primary"] = {"defName": "Gun_ChainShotgun", "stuff": "", "quality": "Masterwork", "hp": 170.0}
+	if colonists.size() > 1 and not bool(colonists[1].get("dead", false)):
+		colonists[1]["equipment"]["primary"] = {"defName": "Weapon_GrenadeMolotov", "stuff": "", "quality": "Excellent", "hp": 120.0}
+	if colonists.size() > 2 and not bool(colonists[2].get("dead", false)):
+		colonists[2]["equipment"]["primary"] = {"defName": "Gun_HeavySMG", "stuff": "", "quality": "Masterwork", "hp": 165.0}
+	map.add_item_at(Vector2i(14, 14), {"id": clock.next_id("itm"), "defName": "Gun_ChainShotgun", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(15, 14), {"id": clock.next_id("itm"), "defName": "Weapon_GrenadeMolotov", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(16, 14), {"id": clock.next_id("itm"), "defName": "Gun_HeavySMG", "count": 1, "rot_progress": 0.0})
+	push_effect("hit", 15.0, 13.8, "#ffaa52", "🔥 연쇄 산탄총·화염병·중형 기관단총 근접화력 분대 무장!", 1.35)
+	push_letter("positive", "근접 화력 분대!", "연쇄 산탄총(Chain Shotgun)·화염병(Molotov)·중형 기관단총(Heavy SMG) 무장!", "킬박스 근접 방어에 특화된 3연사 산탄총(Chain Shotgun), 화염 지대를 형성하는 화염병(Molotov), 높은 저지력의 중형 기관단총(Heavy SMG)으로 분대를 무장했습니다!")
+	push_audio("click")
+	return {"ok": true, "message": "연쇄 산탄총·화염병·중형 기관단총 근접 화력(CQB) 분대 무장을 완료했습니다!"}
+
+
+func throw_molotov_cocktail(target_cell: Vector2i = Vector2i(24, 13)) -> Dictionary:
+	var thrower: Dictionary = colonists[1] if colonists.size() > 1 else (colonists[0] if not colonists.is_empty() else {})
+	var sx := float(thrower.get("x", 19.5))
+	var sy := float(thrower.get("y", 13.5))
+	var tx := clampf(float(target_cell.x) + 0.5, 1.5, float(map.width - 1.5))
+	var ty := clampf(float(target_cell.y) + 0.5, 1.5, float(map.height - 1.5))
+	if not thrower.is_empty():
+		thrower["facing"] = _facing_from_vec(Vector2(tx - sx, ty - sy))
+	projectiles.append({
+		"id": clock.next_id("mol"),
+		"kind": "Molotov_Cocktail",
+		"is_molotov": true,
+		"start_x": sx,
+		"start_y": sy,
+		"tx": tx,
+		"ty": ty,
+		"x": sx,
+		"y": sy,
+		"z": 0.4,
+		"progress": 0.0,
+		"duration": 0.58,
+		"radius": 2.4,
+		"damage": 16.0,
+	})
+	push_effect("hit", sx, sy - 0.2, "#ff8236", "🔥 화염병 투척!", 0.95)
+	push_audio("molotov_throw")
+	return {"ok": true, "target": [target_cell.x, target_cell.y], "message": "(%d, %d) 지점으로 화염병(Molotov Cocktail)을 투척했습니다!" % [target_cell.x, target_cell.y]}
+
+
+func spawn_tribal_raid(count: int = 7, origin: Vector2i = Vector2i(26, 13)) -> Dictionary:
+	var n := clampi(count, 4, 10)
+	var ox := clampi(origin.x, 22, map.width - 4)
+	var oy := clampi(origin.y, 4, map.height - 5)
+	var archetypes: Array = [
+		{"name": "부족 족장 토마호크", "weapon": "MeleeWeapon_Spear", "helm": "tribalheaddress", "body": "hulk", "color": "#b86b3a", "gender": "male"},
+		{"name": "부족 대궁수 카이아", "weapon": "Bow_Great", "helm": "warmask", "body": "female", "color": "#945e36", "gender": "female"},
+		{"name": "부족 용사 우루크", "weapon": "MeleeWeapon_Ikwa", "helm": "warmask", "body": "male", "color": "#8c4a2e", "gender": "male"},
+		{"name": "부족 명사수 나리", "weapon": "Bow_Recurve", "helm": "tribalheaddress", "body": "thin", "color": "#a86e42", "gender": "female"},
+		{"name": "부족 창병 바르가", "weapon": "MeleeWeapon_Spear", "helm": "warmask", "body": "hulk", "color": "#7d462b", "gender": "male"},
+		{"name": "부족 궁수 타로", "weapon": "Bow_Great", "helm": "", "body": "male", "color": "#9c6438", "gender": "male"},
+		{"name": "부족 돌격병 루나", "weapon": "MeleeWeapon_Ikwa", "helm": "warmask", "body": "female", "color": "#b05c34", "gender": "female"},
+	]
+	var spawned: Array = []
+	for i in range(n):
+		var spec: Dictionary = archetypes[i % archetypes.size()]
+		var gender_s := str(spec["gender"])
+		var helm_s := str(spec["helm"])
+		var rx := clampf(float(ox + (i % 3)) + 0.5, 2.0, float(map.width - 2.0))
+		var ry := clampf(float(oy - 2 + (i % 5)) + 0.5, 2.0, float(map.height - 2.0))
+		var ap_list: Array = [{"defName": "Apparel_TribalA", "stuff": "Leather_Plain", "quality": "Normal", "hp": 100.0}]
+		if helm_s == "warmask":
+			ap_list.append({"defName": "Apparel_WarMask", "stuff": "WoodLog", "quality": "Normal", "hp": 90.0})
+		elif helm_s == "tribalheaddress":
+			ap_list.append({"defName": "Apparel_TribalHeaddress", "stuff": "Leather_Plain", "quality": "Good", "hp": 95.0})
+		var tr := {
+			"id": clock.next_id("trb"),
+			"name": str(spec["name"]) + ("" if i < archetypes.size() else " #%d" % (i + 1)),
+			"race": "Human",
+			"hostile": true,
+			"is_tribal": true,
+			"x": rx,
+			"y": ry,
+			"facing": "west",
+			"traits": [],
+			"equipment": {
+				"primary": {"defName": str(spec["weapon"]), "stuff": "Steel" if "Melee" in str(spec["weapon"]) else "WoodLog", "quality": "Good", "hp": 110.0},
+				"apparel": ap_list,
+			},
+			"appearance": {
+				"gender": gender_s,
+				"body_type": str(spec["body"]),
+				"head_type": "female_average_normal" if gender_s == "female" else "male_heavyjaw_normal",
+				"hair_style": "flowy" if gender_s == "female" else "bravo",
+				"hair_color": "#261a14",
+				"skin_color": "#d6a47e",
+				"apparel_color": str(spec["color"]),
+				"apparel_type": "tribala",
+				"helmet_type": helm_s,
+				"role": "거친 부족민 전사 (TribeRough)",
+			},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 10 + i * 5,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(tr)
+		health.init_pawn_health(tr)
+		tr["skills"]["Shooting"]["level"] = 8
+		tr["skills"]["Melee"]["level"] = 10
+		raiders.append(tr)
+		spawned.append(tr)
+	push_effect("hit", float(ox) + 0.5, float(oy) + 0.5, "#ff9252", "🏹 부족민 대규모 인해전술 습격 (%d명)!" % spawned.size(), 1.45)
+	push_letter("threat", "부족민 대습격!", "거친 부족민 대규모 인해전술 습격 (%d명)!" % spawned.size(), "전쟁 가면과 부족 머리장식을 쓴 족장·대궁수·창병·이콰 돌격병 등 %d명의 부족민 전사가 (%d, %d)에서 화강암 방벽을 향해 돌격합니다! 화염병과 연쇄 산탄총으로 저지하세요!" % [spawned.size(), ox, oy])
+	push_audio("raid_big")
+	return {"ok": true, "count": spawned.size(), "raiders": spawned, "message": "부족민 대규모 인해전술 부대(%d명)가 동쪽에서 돌격합니다!" % spawned.size()}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -4493,8 +4756,8 @@ func _step_projectiles_tick() -> void:
 			if not blocked_by_dome:
 				if p_kind == "Shell_AntigrainWarhead":
 					detonate_antigrain_warhead(impact, float(pr.get("radius", 6.2)))
-				elif p_kind == "Shell_Incendiary":
-					detonate_incendiary_blast(impact, float(pr.get("radius", 3.4)))
+				elif p_kind == "Shell_Incendiary" or p_kind == "Molotov_Cocktail":
+					detonate_incendiary_blast(impact, float(pr.get("radius", 2.6 if p_kind == "Molotov_Cocktail" else 3.4)))
 				else:
 					detonate_explosion(impact, float(pr.get("radius", 3.4)), float(pr.get("damage", 56.0)))
 				if is_rkt:
@@ -5160,6 +5423,9 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 			if bool(target.get("firefoam_pack_ready", false)):
 				pop_firefoam_pack(str(target.get("id", "")))
 			return
+		if bool(ws.get("molotov_throw", false)):
+			throw_molotov_cocktail(Vector2i(int(floor(tx)), int(floor(ty))))
+			return
 		var t_cell := Vector2i(int(floor(tx)), int(floor(ty)))
 		var report := health.compute_shot_report(attacker, t_cell, weapon_def, map, ecology.weather_accuracy_multiplier(), 1.0, bool(target.get("downed", false)))
 		hit_chance = float(report["totalHitChance"])
@@ -5183,9 +5449,15 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 					var cdmg := _apply_damage_with_mech_armor(opp_p, float(ws["damage"]) * 1.4, "Bullet", float(ws["ap"]))
 					if float(cdmg.get("applied", 0.0)) > 0.0:
 						push_effect("hit", opos.x, opos.y, "#ffd066", "탄막 -%d" % int(round(float(cdmg["applied"]))), 0.78)
+		elif bool(ws.get("shotgun_burst", false)):
+			for sg_i in range(3):
+				var sg_y := (float(sg_i) - 1.0) * 0.26
+				push_effect("shot", ax, ay - 0.1, "#ffd468", "", 0.36, tx, ty + sg_y)
+			push_audio("shot_shotgun")
+			hit_chance = clampf(hit_chance + 0.14, 0.30, 0.95)
 		else:
 			push_effect("shot", ax, ay - 0.1, tracer_col, "", 0.35, tx, ty - 0.1)
-			var aud_ev := "shot_sniper" if bool(ws.get("sniper_shot", false)) else ("charge_shot" if (bool(attacker.get("is_mechanoid", false)) or "Charge" in weapon_def) else "shot")
+			var aud_ev := "shot_bow" if bool(ws.get("bow_shot", false)) else ("shot_smg" if bool(ws.get("smg_burst", false)) else ("shot_sniper" if bool(ws.get("sniper_shot", false)) else ("charge_shot" if (bool(attacker.get("is_mechanoid", false)) or "Charge" in weapon_def) else "shot")))
 			push_audio(aud_ev)
 		mind.learn_skill(attacker, "Shooting", 45.0)
 		if bool(target.get("smokepop_ready", false)):

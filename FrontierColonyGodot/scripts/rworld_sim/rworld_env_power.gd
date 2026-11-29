@@ -291,7 +291,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["fuel"] = maxf(0.0, float(b["fuel"]) - rate_per_day * float(ticks) / float(RWorldClock.TICKS_PER_DAY))
 		var pcomp := _find_comp(bdef, "CompProperties_Power")
 		var bat_comp := _find_comp(bdef, "CompProperties_Battery")
-		var custom_pow := dn_b in ["WindTurbine", "WatermillGenerator", "VanometricPowerCell", "PsychicEmanator", "Turret_Autocannon", "Turret_Sniper", "Turret_RocketswarmLauncher", "DeepDrill", "GroundPenetratingScanner", "LongRangeMineralScanner", "NutrientPasteDispenser", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
+		var custom_pow := dn_b in ["WindTurbine", "WatermillGenerator", "VanometricPowerCell", "PsychicEmanator", "Turret_Autocannon", "Turret_Sniper", "Turret_RocketswarmLauncher", "DeepDrill", "GroundPenetratingScanner", "LongRangeMineralScanner", "NutrientPasteDispenser", "VitalsMonitor", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
 		if pcomp.is_empty() and bat_comp.is_empty() and not custom_pow:
 			continue
 		if bool(pcomp.get("transmitsPower", false)) or bool(bat_comp.get("transmitsPower", false)) or dn_b in ["GeothermalGenerator", "Ship_Reactor", "WindTurbine", "WatermillGenerator", "VanometricPowerCell", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]:
@@ -367,7 +367,7 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				b["stored_energy"] = cur_e
 				bats.append({"b": b, "max": max_e, "eff": eff})
 				continue
-			var custom_pow := def_name in ["WindTurbine", "WatermillGenerator", "VanometricPowerCell", "PsychicEmanator", "Turret_Autocannon", "Turret_Sniper", "Turret_RocketswarmLauncher", "DeepDrill", "GroundPenetratingScanner", "LongRangeMineralScanner", "NutrientPasteDispenser", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
+			var custom_pow := def_name in ["WindTurbine", "WatermillGenerator", "VanometricPowerCell", "PsychicEmanator", "Turret_Autocannon", "Turret_Sniper", "Turret_RocketswarmLauncher", "DeepDrill", "GroundPenetratingScanner", "LongRangeMineralScanner", "NutrientPasteDispenser", "VitalsMonitor", "GeothermalGenerator", "Ship_Reactor", "HiTechResearchBench", "MultiAnalyzer", "FabricationBench", "ChemfuelPoweredGenerator", "WoodFiredGenerator", "BiofuelRefinery"]
 			if (pcomp.is_empty() and not custom_pow) or bool(b.get("broken_down", false)):
 				b["powered"] = false
 				continue
@@ -394,6 +394,8 @@ func step_power_and_fuel(map: RWorldMap, clock: RWorldClock, ticks: int = 1) -> 
 				base_p = 700.0
 			elif def_name == "NutrientPasteDispenser":
 				base_p = 300.0
+			elif def_name == "VitalsMonitor":
+				base_p = 80.0
 			elif def_name == "HiTechResearchBench" or def_name == "FabricationBench":
 				base_p = 250.0
 			elif def_name == "MultiAnalyzer":
@@ -490,7 +492,7 @@ func _classify_room_role(map: RWorldMap, cells: Array[int], is_outdoor: bool) ->
 			ancient += 1
 		elif "Bed" in dn:
 			beds += 1
-			if bool(b.get("medical", false)):
+			if bool(b.get("medical", false)) or dn == "HospitalBed":
 				med_beds += 1
 			if bool(b.get("prisoner", false)):
 				pris_beds += 1
@@ -534,11 +536,19 @@ func _compute_room_impressiveness(map: RWorldMap, cells: Array[int], is_outdoor:
 	var beauty_sum := 0.0
 	var wealth_sum := 0.0
 	var filth_penalty := 0.0
+	var sterile_sum := 0.0
 	for ci in cells:
 		var tdef := map.terrain_grid[ci]
 		if tdef == "CarpetRed":
 			beauty_sum += 2.5
 			wealth_sum += 28.0
+		elif tdef == "SterileTile":
+			beauty_sum += 0.6
+			wealth_sum += 38.0
+			sterile_sum += 0.60
+		elif tdef == "TileMarble":
+			beauty_sum += 1.8
+			wealth_sum += 24.0
 		elif tdef == "AncientTile" or tdef == "PavedTile":
 			beauty_sum += 0.6
 			wealth_sum += 14.0
@@ -571,7 +581,8 @@ func _compute_room_impressiveness(map: RWorldMap, cells: Array[int], is_outdoor:
 				beauty_sum += 1.5 * qm
 				wealth_sum += 85.0 * qm
 	var avg_beauty := beauty_sum / float(cells.size())
-	var clean := clampf(1.0 - filth_penalty / maxf(float(cells.size()) * 0.25, 1.0), -2.0, 1.0)
+	var sterile_avg := sterile_sum / float(cells.size())
+	var clean := clampf(1.0 + sterile_avg - filth_penalty / maxf(float(cells.size()) * 0.25, 1.0), -2.0, 1.60)
 	var space_score := clampf(float(cells.size()) * 1.8, 5.0, 90.0)
 	var beauty_score := clampf(25.0 + avg_beauty * 5.2, 0.0, 180.0)
 	var wealth_score := clampf(wealth_sum * 0.045, 5.0, 160.0)
