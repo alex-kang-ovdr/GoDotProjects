@@ -85,10 +85,12 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     abil_csv = load_csv(master / "ability.csv")
     cond_csv = load_csv(master / "condition.csv")
     cond_grp_csv = load_csv(master / "condition_group.csv")
+    attr_grp_csv = load_csv(master / "attribute_group.csv")
     char_asset_csv = load_csv(master / "character_asset.csv")
     mon_csv = load_csv(master / "monster.csv")
     mon_asset_csv = load_csv(master / "monster_asset.csv")
     mon_ai_csv = load_csv(master / "monster_ai_script.csv")
+    mon_party_csv = load_csv(master / "monster_party.csv")
 
     content_by_id = {r["id"]: r for r in content_csv}
     content_by_ab = {r["type_value"]: r for r in content_csv if r["type_id"] == "4"}
@@ -295,6 +297,10 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "boss_immune": a["invalid_boss"] == "1",
             "system_id": int(a["system_id"]),
             "type_id": int(a["type_id"]),
+            "process_prog": a.get("process_prog", "None"),
+            "data_a": int(a.get("data_a") or 0),
+            "data_b": int(a.get("data_b") or 0),
+            "data_c": int(a.get("data_c") or 0),
             "job_id": default_job_id,
             "abp": 0,
             "abp_total": 0,
@@ -366,6 +372,10 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                     "boss_immune": (linked_ab["invalid_boss"] == "1") if linked_ab else False,
                     "system_id": int(linked_ab["system_id"]) if linked_ab else 0,
                     "type_id": int(linked_ab["type_id"]) if linked_ab else 0,
+                    "process_prog": linked_ab.get("process_prog", "None") if linked_ab else "None",
+                    "data_a": int(linked_ab.get("data_a") or 0) if linked_ab else 0,
+                    "data_b": int(linked_ab.get("data_b") or 0) if linked_ab else 0,
+                    "data_c": int(linked_ab.get("data_c") or 0) if linked_ab else 0,
                     "job_id": jid,
                     "abp": step_abp,
                     "abp_total": tot_abp,
@@ -417,11 +427,25 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                     poses[pose] = f"sprites/party/{dst_nm}"
         sim_party.append({"id": pid, "name": pname, "poses": poses})
 
-    # Copy iconic monsters (actual battle sprites from minimap/MN_FF5_*.png, fallback to sprites/monster/)
+    # Copy iconic monsters with real attribute resistances, stats, ABP, and sc_ai_*.json scripts
+    attr_resist_by_grp: Dict[str, Dict[int, int]] = collections.defaultdict(dict)
+    for r in attr_grp_csv:
+        attr_resist_by_grp[r["group_id"]][int(r["attribute_id"])] = int(r["type_id"])
+
+    abp_by_mon: Dict[int, int] = {}
+    for mp in mon_party_csv:
+        ap = int(mp.get("get_ap") or 0)
+        m1 = int(mp.get("monster1") or 0)
+        if m1 and (m1 not in abp_by_mon or ap > abp_by_mon[m1]):
+            abp_by_mon[m1] = ap
+
     mon_out = out_dir / "sprites" / "monsters"
     mon_out.mkdir(parents=True, exist_ok=True)
     mon_asset_map = {r["id"]: f"{r['group_name']}_{r['asset_name']}".lower() for r in mon_asset_csv}
-    mn_png_index = {f.stem.lower(): f for f in (assets_root / "minimap").glob("*.png")}
+    mn_dir = assets_root / "sprites" / "monster_battle"
+    if not mn_dir.exists():
+        mn_dir = assets_root / "minimap"
+    mn_png_index = {f.stem.lower(): f for f in mn_dir.glob("*.png")}
     mt_png_index = {f.stem.lower(): f for f in (assets_root / "sprites" / "monster").glob("*.png")}
     mon_by_id = {int(r["id"]): r for r in mon_csv}
     sim_monsters = []
@@ -443,6 +467,13 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             dst_nm = f"mon_{mid}_{src_file.name}"
             shutil.copy2(src_file, mon_out / dst_nm)
             src_rel = f"sprites/monsters/{dst_nm}"
+        ai_name = ai_script_by_id.get(mr["script_id"], "")
+        ai_json = None
+        if ai_name and (ai_dir / f"{ai_name}.json").exists():
+            try:
+                ai_json = json.loads((ai_dir / f"{ai_name}.json").read_text(encoding="utf-8", errors="ignore"))
+            except Exception:
+                ai_json = None
         sim_monsters.append(
             {
                 "id": mid,
@@ -450,14 +481,50 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "en": clean_text(en.get(mr["mes_id_name"], str(mid))),
                 "lv": int(mr["lv"]),
                 "hp": int(mr["hp"]),
+                "mp": int(mr["mp"]),
+                "exp": int(mr["exp"]),
+                "abp": abp_by_mon.get(mid, 5),
+                "str": int(mr["strength"] or 30),
+                "agi": int(mr["agility"] or 25),
+                "mag": int(mr["magic"] or 25),
+                "weight": int(mr["weight"] or 0),
                 "defense": int(mr["defense"]),
                 "mdef": int(mr["ability_defense"]),
                 "is_boss": mr["boss"] == "1" or int(mr["hp"]) >= 10000,
+                "attr_resist": attr_resist_by_grp.get(mr["resistance_attribute"], {}),
                 "count": count,
                 "default_bg": default_bg,
                 "src": src_rel,
+                "ai_name": ai_name,
+                "ai_script": ai_json,
             }
         )
+
+    # Copy real FF5 effect textures (PNGs from effects_textures) for authentic additive FX rendering
+    fx_out = out_dir / "sprites" / "fx"
+    fx_out.mkdir(parents=True, exist_ok=True)
+    ef_tex_dir = assets_root / "effects" / "effects_textures"
+    fx_presets = {
+        "fire": "EF_Fire01_SA.png",
+        "explosion": "EF_Explosion02_SA.png",
+        "ice": "EF_Crystal00_KA.png",
+        "thunder": "EF_Thunder00_ST.png",
+        "holy": "EF_Light07_SA.png",
+        "flash": "EF_Flash01_SA.png",
+        "slash": "EF_Slash00_ST.png",
+        "star": "EF_Star00_ST.png",
+        "ring": "EF_Ring00_ST.png",
+        "water": "EF_Water01_SA.png",
+        "bubble": "EF_Bubble03_AK.png",
+        "wind": "EF_Wind00_KN.png",
+        "crack": "EF_Crack01_SA.png",
+    }
+    sim_fx: Dict[str, str] = {}
+    for fk, fname in fx_presets.items():
+        src = ef_tex_dir / fname
+        if src.exists():
+            shutil.copy2(src, fx_out / fname)
+            sim_fx[fk] = f"sprites/fx/{fname}"
 
     # Copy sword weapon sprite
     sword_rel = ""
@@ -481,6 +548,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "backgrounds": sim_bgs,
             "party": sim_party,
             "monsters": sim_monsters,
+            "fx_sprites": sim_fx,
             "sword_sprite": sword_rel,
         },
         "attributes": list(ATTR_META.values()),
@@ -493,7 +561,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     (data_out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # Copy frontend static files
-    for fname in ("index.html", "styles.css", "app.js", "battle-sim.js"):
+    for fname in ("index.html", "styles.css", "app.js", "ff5-battle-engine.js", "battle-sim.js"):
         src = frontend_src / fname
         if src.exists():
             shutil.copy2(src, out_dir / fname)
@@ -504,6 +572,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "job_sprites": job_sprites_copied,
         "sim_bgs": len(sim_bgs),
         "sim_monsters": len(sim_monsters),
+        "sim_fx": len(sim_fx),
         "categories": dict(cat_counts),
     }
 

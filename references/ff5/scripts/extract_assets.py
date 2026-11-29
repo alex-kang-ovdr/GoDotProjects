@@ -207,8 +207,8 @@ def main() -> None:
                 False,
                 True,
             ),
-            ("minimap", [b for b in bundles if "/mn_ff5_" in b], False, False),
-            ("effects", [b for b in bundles if "/ef_ff5_" in b or "/effects_textures_" in b], False, True),
+            ("sprites/monster_battle", [b for b in bundles if "/mn_ff5_" in b], False, False),
+            ("effects", [b for b in bundles if "/ef_" in b or "/effects_textures_" in b], False, True),
         ]
         if not args.skip_gallery:
             categories.append(("gallery", [b for b in bundles if "/gl_ff5_" in b], False, False))

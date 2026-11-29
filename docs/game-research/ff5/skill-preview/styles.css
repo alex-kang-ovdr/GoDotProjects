@@ -802,6 +802,40 @@ body {
   margin: 2px 0;
 }
 
+.ghost-btn.live-active {
+  background: linear-gradient(180deg, #27a86b 0%, #197046 100%);
+  border-color: #84f5be;
+  color: #fff;
+  font-weight: 700;
+}
+
+.sim-command-bar {
+  background: linear-gradient(180deg, #1b2f6c 0%, #0d183b 100%);
+  border: 2px solid #b8d3ff;
+  border-radius: 8px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+
+.sim-cmd-actor {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.sim-cmd-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.sim-cmd-wait {
+  font-size: 0.76rem;
+  color: var(--text-sub);
+}
+
 @media (max-width: 640px) {
   .hero { position: static; padding: 14px; }
   .hero h1 { font-size: 1.05rem; }
