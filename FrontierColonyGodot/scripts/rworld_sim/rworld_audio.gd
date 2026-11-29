@@ -70,6 +70,11 @@ const SFX_CLIPS := {
 	"muffalo_call": "res://assets/r_world/audio/pawn/animal/muffalo/muffalo_calls/muffalow_call_1a.ogg",
 	"drug_pills": "res://assets/r_world/audio/interact/drugs/pills/pills1.ogg",
 	"mineral_scanner": "res://assets/r_world/audio/interact/work/scanner/longrangemineral/scannerlongrangemineral_ambience_start.ogg",
+	"dispense_paste": "res://assets/r_world/audio/interact/food/dispense/dispensepaste.ogg",
+	"shot_minigun": "res://assets/r_world/audio/weapon/minigun/shot/type6_1a.ogg",
+	"shot_sniper": "res://assets/r_world/audio/weapon/sniperrifle/type24_1a.ogg",
+	"meteor_impact": "res://assets/r_world/audio/impact/buildingdestroyed/stone/big/buildingdestroyed_stone_large_01a.ogg",
+	"mech_turret_big": "res://assets/r_world/audio/buildings/turrets/mechturretbig_call/mechturretbig_call_01a.ogg",
 }
 const MUSIC_CLIP := "res://assets/r_world/audio/songs/relax/a_new_day.ogg"
 

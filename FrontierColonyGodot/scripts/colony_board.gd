@@ -14,7 +14,7 @@ const NO_CELL := Vector2i(-1, -1)
 const FARMS := ["farm", "zone:farm"]
 const STOCKPILES := ["stockpile", "zone:stockpile"]
 const CONDUCTORS := ["conduit", "solar", "battery", "geothermal", "ship_reactor", "wind_turbine", "watermill", "vanometric_cell", "chemfuel_generator", "wood_generator"]
-const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "long_range_scanner", "autocannon", "uranium_turret", "rocketswarm_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery", "psychic_emanator"]
+const CONSUMERS := ["heater", "cooler", "beacon", "stove", "turret", "sunlamp", "hydroponics", "comms_console", "deep_drill", "ground_scanner", "long_range_scanner", "paste_dispenser", "autocannon", "uranium_turret", "rocketswarm_turret", "hitech_bench", "multi_analyzer", "fabrication_bench", "biofuel_refinery", "psychic_emanator"]
 const BATTERY_CAPACITY := 18000.0
 
 const RW_TEX_ROOT := "res://assets/r_world/textures/"
@@ -37,6 +37,10 @@ const LINKED_ATLAS_MAP := {
 	"Granite": "things/building/linked/rock_atlas.png",
 	"MineableSteel": "things/building/linked/rockflecked_atlas.png",
 	"MineableComponentsIndustrial": "things/building/linked/rockflecked_atlas.png",
+	"MineableSilver": "things/building/linked/rockflecked_atlas.png",
+	"MineableUranium": "things/building/linked/rockflecked_atlas.png",
+	"MineableJade": "things/building/linked/rockflecked_atlas.png",
+	"MineablePlasteel": "things/building/linked/rockflecked_atlas.png",
 	"PowerConduit": "things/building/linked/powerconduit_atlas.png",
 	"Sandbags": "things/building/linked/sandbags_atlas.png",
 }
@@ -112,6 +116,11 @@ const BUILDING_TEX_MAP := {
 	"TrapIED_AntigrainWarhead": "things/building/security/iedantigrainwarhead.png",
 	"LongRangeMineralScanner": "things/building/misc/longrangemineralscanner_south.png",
 	"DrugLab": "things/building/production/tabledruglab_south.png",
+	"NutrientPasteDispenser": "things/building/production/nutrientdispenser_south.png",
+	"Hopper": "things/building/production/hopper_north.png",
+	"ShipChunk": "things/building/exotic/shipchunk/shipchunka.png",
+	"DefoliatorShipPart": "things/building/exotic/crashedpoisonshippart.png",
+	"Turret_AutoChargeBlaster": "things/building/mech/turretmechlarge_base.png",
 }
 const ITEM_TEX_MAP := {
 	"WoodLog": "things/item/resource/woodlog/woodlog_b.png",
@@ -179,6 +188,9 @@ const ITEM_TEX_MAP := {
 	"Gun_IncendiaryLauncher": "things/item/equipment/weaponranged/incendiarylauncher.png",
 	"Apparel_FirefoamPopPack": "things/pawn/humanlike/apparel/firefoampack/firefoampack.png",
 	"Apparel_ReconArmor": "things/pawn/humanlike/apparel/reconarmor/reconarmor.png",
+	"MealNutrientPaste": "things/item/meal/nutrientpaste/nutrientpaste_b.png",
+	"Gun_Minigun": "things/item/equipment/weaponranged/minigun.png",
+	"Gun_SniperRifle": "things/item/equipment/weaponranged/sniperrifle.png",
 }
 const ANIMAL_SCALE := {
 	"Thrumbo": 1.78,
@@ -193,8 +205,8 @@ const ANIMAL_SCALE := {
 	"Turkey": 0.78,
 	"Hare": 0.64,
 }
-const WALL_LINK_DEFS := ["Wall", "Door", "Autodoor", "Cooler", "Vent", "Granite", "MineableSteel", "MineableComponentsIndustrial"]
-const ROCK_LINK_DEFS := ["Granite", "MineableSteel", "MineableComponentsIndustrial", "Wall"]
+const WALL_LINK_DEFS := ["Wall", "Door", "Autodoor", "Cooler", "Vent", "Granite", "MineableSteel", "MineableComponentsIndustrial", "MineableSilver", "MineableUranium", "MineableJade", "MineablePlasteel"]
+const ROCK_LINK_DEFS := ["Granite", "MineableSteel", "MineableComponentsIndustrial", "MineableSilver", "MineableUranium", "MineableJade", "MineablePlasteel", "Wall"]
 const CONDUIT_LINK_DEFS := ["PowerConduit", "SolarGenerator", "Battery", "GeothermalGenerator", "WindTurbine", "WatermillGenerator", "VanometricPowerCell", "ChemfuelPoweredGenerator", "WoodFiredGenerator"]
 
 var overlay: String = "":
@@ -1133,8 +1145,12 @@ func _draw_rworld_minimap(tiles: Array, dims: Vector2i, cam_start: Vector2i, cam
 					col = Color("#7cf2ff")
 				elif bdn == "DeepDrill" or bdn == "GroundPenetratingScanner" or bdn == "LongRangeMineralScanner":
 					col = Color("#4be8ff")
-				elif bdn == "DrugLab":
+				elif bdn == "DrugLab" or bdn == "NutrientPasteDispenser" or bdn == "Hopper":
 					col = Color("#7ef5d8")
+				elif bdn == "DefoliatorShipPart":
+					col = Color("#96e84e")
+				elif bdn in ["MineableSilver", "MineableUranium", "MineableJade", "MineablePlasteel", "ShipChunk"]:
+					col = Color("#dce8f2")
 				elif bdn == "Turret_Autocannon" or bdn == "Turret_Sniper" or bdn == "Turret_RocketswarmLauncher":
 					col = Color("#ffd268")
 				elif bdn in ["HiTechResearchBench", "FabricationBench", "MultiAnalyzer"]:
@@ -1498,6 +1514,18 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			elif def_name == "MineableComponentsIndustrial":
 				tint = Color("#d4b46a")
 				draw_rect(Rect2(pos + Vector2(0.08, 0.12), Vector2(0.96, 0.94)), Color(0.08, 0.10, 0.08, 0.34))
+			elif def_name == "MineableSilver":
+				tint = Color("#d8e4ee")
+				draw_rect(Rect2(pos + Vector2(0.08, 0.12), Vector2(0.96, 0.94)), Color(0.08, 0.10, 0.12, 0.38))
+			elif def_name == "MineableUranium":
+				tint = Color("#78be88")
+				draw_rect(Rect2(pos + Vector2(0.08, 0.12), Vector2(0.96, 0.94)), Color(0.06, 0.12, 0.08, 0.38))
+			elif def_name == "MineableJade":
+				tint = Color("#4ec982")
+				draw_rect(Rect2(pos + Vector2(0.08, 0.12), Vector2(0.96, 0.94)), Color(0.06, 0.12, 0.08, 0.38))
+			elif def_name == "MineablePlasteel":
+				tint = Color("#76d6ec")
+				draw_rect(Rect2(pos + Vector2(0.08, 0.12), Vector2(0.96, 0.94)), Color(0.06, 0.10, 0.12, 0.38))
 			elif def_name == "Sandbags":
 				tint = Color("#dfd2b0")
 			draw_texture_rect_region(atlas, Rect2(pos, Vector2.ONE * 1.015), src, tint)
@@ -1507,6 +1535,18 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			elif def_name == "MineableComponentsIndustrial":
 				draw_circle(pos + Vector2(0.35, 0.44), 0.07, Color("#f2cf6d"))
 				draw_circle(pos + Vector2(0.66, 0.58), 0.06, Color("#d99a3e"))
+			elif def_name == "MineableSilver":
+				draw_circle(pos + Vector2(0.34, 0.42), 0.08, Color("#f5fbff"))
+				draw_circle(pos + Vector2(0.66, 0.58), 0.065, Color("#b8d0e4"))
+			elif def_name == "MineableUranium":
+				draw_circle(pos + Vector2(0.34, 0.42), 0.08, Color("#9eff9e"))
+				draw_circle(pos + Vector2(0.66, 0.58), 0.065, Color("#5ed678"))
+			elif def_name == "MineableJade":
+				draw_circle(pos + Vector2(0.34, 0.42), 0.08, Color("#8cfcc0"))
+				draw_circle(pos + Vector2(0.66, 0.58), 0.065, Color("#36ba72"))
+			elif def_name == "MineablePlasteel":
+				draw_circle(pos + Vector2(0.34, 0.42), 0.08, Color("#b4f6ff"))
+				draw_circle(pos + Vector2(0.66, 0.58), 0.065, Color("#56cbe6"))
 			_draw_building_hp(pos, building)
 			return
 
@@ -2079,6 +2119,76 @@ func _draw_rworld_structure(cell: Vector2i, building: Dictionary, tiles: Array, 
 			_draw_building_hp(pos, building)
 			return
 
+	# 2n. Phase 16: Nutrient Paste Dispenser (300W) & Hopper, ShipChunk Salvage, Crashed Defoliator Ship Part & Heavy Auto-Charge Turret
+	if def_name in ["NutrientPasteDispenser", "Hopper", "ShipChunk", "DefoliatorShipPart", "Turret_AutoChargeBlaster"]:
+		if def_name == "NutrientPasteDispenser":
+			var npd_tex := _sprite_for_def(def_name, stuff, rot)
+			var is_emp16 := (str(_state.get("gameCondition", "")) == "SolarFlare")
+			var active_npd := bool(building.get("powered", false)) and not is_emp16
+			draw_rect(Rect2(pos + Vector2(-0.36, -0.28), Vector2(1.72, 1.64)), Color(0.05, 0.09, 0.08, 0.42))
+			if active_npd:
+				var vpulse := 0.88 + sin(_clock * 4.6 + pos.x) * 0.12
+				draw_circle(pos + Vector2(0.50, 0.45), 0.68 * vpulse, Color(0.45, 0.96, 0.66, 0.22), true, -1.0, true)
+			if npd_tex != null:
+				draw_texture_rect(npd_tex, Rect2(pos + Vector2(-0.42, -0.42), Vector2(1.84, 1.84)), false)
+			draw_circle(pos + Vector2(1.04, 1.02), 0.09, Color("#7ef59e") if active_npd else Color("#e06855"), true, -1.0, true)
+			_draw_name_pill(pos + Vector2(0.50, -0.64), "🥣 영양 죽 배급기 (300W · 식중독 0%)", Color(0.06, 0.24, 0.16, 0.90), Color("#9ef7b8"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "Hopper":
+			var hop_tex := _sprite_for_def(def_name, stuff, rot)
+			draw_rect(Rect2(pos + Vector2(0.04, 0.08), Vector2(0.92, 0.88)), Color(0.06, 0.08, 0.08, 0.34))
+			if hop_tex != null:
+				draw_texture_rect(hop_tex, Rect2(pos + Vector2(0.02, 0.02), Vector2(0.96, 0.96)), false)
+			draw_circle(pos + Vector2(0.50, 0.48), 0.16, Color(0.92, 0.84, 0.56, 0.65), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "ShipChunk":
+			var sc_vars: Array[String] = [
+				"things/building/exotic/shipchunk/shipchunka.png",
+				"things/building/exotic/shipchunk/shipchunkb.png",
+				"things/building/exotic/shipchunk/shipchunkc.png",
+			]
+			var sc_tex := _load_rw_tex(sc_vars[int(building.get("variant", 0)) % sc_vars.size()])
+			draw_circle(pos + Vector2(0.50, 0.58), 0.68, Color(0.06, 0.08, 0.10, 0.42), true, -1.0, true)
+			if sc_tex != null:
+				draw_texture_rect(sc_tex, Rect2(pos + Vector2(-0.32, -0.32), Vector2(1.64, 1.64)), false)
+			_draw_name_pill(pos + Vector2(0.50, -0.52), "🛰 우주선 잔해 (해체: 강철+부품)", Color(0.08, 0.20, 0.28, 0.90), Color("#a8eeff"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "DefoliatorShipPart":
+			var def_tex := _sprite_for_def(def_name, stuff, rot)
+			var def_info: Dictionary = _state.get("defoliatorShip", {})
+			var d_rad := maxf(4.2, float(def_info.get("radius", 4.5)))
+			var dpulse := 0.94 + sin(_clock * 3.6) * 0.06
+			draw_circle(pos + Vector2(0.50, 0.50), d_rad * 0.65, Color(0.54, 0.86, 0.22, 0.12), true, -1.0, true)
+			draw_arc(pos + Vector2(0.50, 0.50), d_rad * dpulse, 0.0, TAU, 48, Color(0.66, 0.96, 0.28, 0.68), 0.06, true)
+			draw_circle(pos + Vector2(0.50, 0.58), 0.95, Color(0.08, 0.12, 0.05, 0.48), true, -1.0, true)
+			if def_tex != null:
+				draw_texture_rect(def_tex, Rect2(pos + Vector2(-0.72, -0.38), Vector2(2.44, 1.68)), false)
+			_draw_name_pill(pos + Vector2(0.50, -0.68), "☣ 고엽·독성 함선 (식생 고사 반경 %.1fm)" % d_rad, Color(0.18, 0.28, 0.06, 0.94), Color("#c6ff72"))
+			_draw_building_hp(pos, building)
+			return
+		elif def_name == "Turret_AutoChargeBlaster":
+			var lb_tex := _load_rw_tex("things/building/mech/turretmechlarge_base.png")
+			var lt_tex := _load_rw_tex("things/building/mech/turretmechmini_top.png")
+			draw_circle(pos + Vector2(0.50, 0.58), 0.72, Color(0.06, 0.09, 0.12, 0.48), true, -1.0, true)
+			if lb_tex != null:
+				draw_texture_rect(lb_tex, Rect2(pos + Vector2(-0.56, -0.56), Vector2(2.12, 2.12)), false)
+			if lt_tex != null:
+				var aim_b := float(building.get("aimAngle", PI))
+				var world_scale := _scale()
+				var origin := size * 0.5 - _center * world_scale
+				var center_px := origin + (pos + Vector2(0.50, 0.48)) * world_scale
+				draw_set_transform(center_px, aim_b, Vector2.ONE * world_scale)
+				draw_texture_rect(lt_tex, Rect2(Vector2(-1.18, -1.18), Vector2(2.36, 2.36)), false, Color("#9ee8ff"))
+				draw_set_transform(origin, 0.0, Vector2.ONE * world_scale)
+			if int(building.get("empStunTicks", 0)) > 0:
+				_draw_emp_sparks(pos + Vector2(0.50, 0.48))
+			draw_circle(pos + Vector2(1.02, 1.02), 0.10, Color("#5ee8ff") if int(building.get("empStunTicks", 0)) > 0 else Color("#ff5448"), true, -1.0, true)
+			_draw_building_hp(pos, building)
+			return
+
 	# 3. Regular & multi-directional extracted building sprites
 	var sprite := _sprite_for_def(def_name, stuff, rot)
 	if sprite != null:
@@ -2382,7 +2492,35 @@ func _draw_rworld_drop_pod(dpod: Dictionary) -> void:
 	var z := maxf(float(dpod.get("z", 0.0)), 0.0)
 	var asc := bool(dpod.get("ascending", false))
 	var is_mech := bool(dpod.get("mechanoid", false))
+	var is_meteor := bool(dpod.get("is_meteorite", false))
+	var is_chunk := bool(dpod.get("is_ship_chunk", false))
 	var ground := Vector2(x, y)
+	if is_meteor:
+		var m_sh := _load_rw_tex("things/skyfaller/skyfallershadowcircle.png")
+		var m_sz := clampf(2.2 - z * 0.12, 0.85, 2.2)
+		if m_sh != null:
+			draw_texture_rect(m_sh, Rect2(ground - Vector2(m_sz * 0.5, m_sz * 0.35), Vector2(m_sz, m_sz * 0.7)), false, Color(0.0, 0.0, 0.0, 0.50))
+		draw_arc(ground, 1.25, 0.0, TAU, 32, Color(1.0, 0.58, 0.20, 0.78), 0.06, true)
+		var m_sky := ground + Vector2(z * 0.34, -z * 0.76)
+		draw_line(m_sky + Vector2(1.15, -2.55), m_sky, Color(1.0, 0.52, 0.16, 0.85), 0.56, true)
+		draw_line(m_sky + Vector2(0.65, -1.45), m_sky, Color(1.0, 0.94, 0.70, 0.95), 0.26, true)
+		var met_tex := _load_rw_tex("things/skyfaller/meteorite.png")
+		if met_tex != null:
+			draw_texture_rect(met_tex, Rect2(m_sky - Vector2(1.05, 1.05), Vector2(2.10, 2.10)), false)
+		else:
+			draw_circle(m_sky, 0.72, Color("#d8b078"))
+		return
+	if is_chunk:
+		var c_sh := _load_rw_tex("things/skyfaller/skyfallershadowrectangle.png")
+		if c_sh != null:
+			draw_texture_rect(c_sh, Rect2(ground - Vector2(0.85, 0.55), Vector2(1.70, 1.10)), false, Color(0.0, 0.0, 0.0, 0.45))
+		draw_arc(ground, 0.85, 0.0, TAU, 24, Color(0.55, 0.88, 1.0, 0.70), 0.05, true)
+		var c_sky := ground + Vector2(z * 0.28, -z * 0.72)
+		draw_line(c_sky + Vector2(0.85, -1.95), c_sky, Color(1.0, 0.64, 0.24, 0.82), 0.38, true)
+		var chk_tex := _load_rw_tex("things/building/exotic/shipchunk/shipchunka.png")
+		if chk_tex != null:
+			draw_texture_rect(chk_tex, Rect2(c_sky - Vector2(0.82, 0.82), Vector2(1.64, 1.64)), false)
+		return
 	var sh_tex := _load_rw_tex("things/skyfaller/skyfallershadowdroppod.png")
 	var sh_sz := clampf(1.35 - z * 0.08, 0.45, 1.35)
 	if sh_tex != null:

@@ -74,6 +74,8 @@ const BUILDING_KEY_TO_DEF := {
 	"ied_antigrain": "TrapIED_AntigrainWarhead",
 	"long_range_scanner": "LongRangeMineralScanner",
 	"drug_lab": "DrugLab",
+	"paste_dispenser": "NutrientPasteDispenser",
+	"hopper": "Hopper",
 }
 const DEF_TO_BUILDING_KEY := {
 	"Wall": "wall",
@@ -93,6 +95,11 @@ const DEF_TO_BUILDING_KEY := {
 	"TrapIED_AntigrainWarhead": "ied_antigrain",
 	"LongRangeMineralScanner": "long_range_scanner",
 	"DrugLab": "drug_lab",
+	"NutrientPasteDispenser": "paste_dispenser",
+	"Hopper": "hopper",
+	"ShipChunk": "ship_chunk",
+	"DefoliatorShipPart": "defoliator_ship",
+	"Turret_AutoChargeBlaster": "mech_turret_big",
 	"TorchLamp": "torch",
 	"Campfire": "campfire",
 	"SimpleResearchBench": "researchbench",
@@ -774,6 +781,41 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(ma_res.get("ok", false)):
 				_add_log("info", "동맹군 긴급 강하 지원!", str(ma_res.get("message", "")))
 			return ma_res
+		"meteoriteFall":
+			var met_res := sim.trigger_meteorite_and_shipchunk_fall(Vector2i(int(p.get("x", 24)), int(p.get("y", 15))), str(p.get("oreDef", "MineableSilver")))
+			if bool(met_res.get("ok", false)):
+				_add_log("info", "운석·우주선 잔해 낙하!", str(met_res.get("message", "")))
+			return met_res
+		"mineMeteorite":
+			var mm_res := sim.mine_meteorite_and_deconstruct_chunks()
+			if bool(mm_res.get("ok", false)):
+				_add_log("info", "운석 채광 & 잔해 해체", str(mm_res.get("message", "")))
+			return mm_res
+		"pasteDispenser":
+			var pd_res := sim.setup_nutrient_paste_dispenser(Vector2i(int(p.get("x", 10)), int(p.get("y", 17))))
+			if bool(pd_res.get("ok", false)):
+				_add_log("info", "영양 죽 배급기 완공", str(pd_res.get("message", "")))
+			return pd_res
+		"eatPaste":
+			var ep_res := sim.dispense_and_eat_nutrient_paste(str(p.get("targetId", "")))
+			if bool(ep_res.get("ok", false)):
+				_add_log("info", "무균 영양 죽 배급 섭취", str(ep_res.get("message", "")))
+			return ep_res
+		"minigunSquad":
+			var mg_res := sim.equip_minigun_and_sniper_squad()
+			if bool(mg_res.get("ok", false)):
+				_add_log("info", "미니건·저격소총 무장", str(mg_res.get("message", "")))
+			return mg_res
+		"defoliatorShip":
+			var df_res := sim.spawn_defoliator_ship_part(Vector2i(int(p.get("x", 27)), int(p.get("y", 11))))
+			if bool(df_res.get("ok", false)):
+				_add_log("alert", "고엽·독성 함선 추락!", str(df_res.get("message", "")))
+			return df_res
+		"destroyDefoliator":
+			var dd_res := sim.destroy_defoliator_ship_part()
+			if bool(dd_res.get("ok", false)):
+				_add_log("info", "고엽·독성 함선 격파!", str(dd_res.get("message", "")))
+			return dd_res
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1224,6 +1266,7 @@ func _build_snapshot() -> Dictionary:
 					"fermentProgress": float(b.get("ferment_progress", 0.0)),
 					"drillProgress": float(b.get("drill_progress", 0.0)),
 					"rotation": int(b.get("rotation", 0)),
+					"variant": int(b.get("variant", 0)),
 					"aimAngle": float(b.get("aim_angle", 0.0)),
 					"armed": bool(b.get("armed", true)),
 					"loaded": bool(b.get("loaded", true)),
@@ -1345,7 +1388,7 @@ func _build_snapshot() -> Dictionary:
 	var res_counts: Dictionary = {}
 	for rk in RESOURCE_KEY_TO_DEF.keys():
 		res_counts[rk] = sim.map.count_item_everywhere(str(RESOURCE_KEY_TO_DEF[rk]))
-	res_counts["meals"] = int(res_counts["meals"]) + sim.map.count_item_everywhere("MealSimple") + sim.map.count_item_everywhere("MealFine")
+	res_counts["meals"] = int(res_counts["meals"]) + sim.map.count_item_everywhere("MealSimple") + sim.map.count_item_everywhere("MealFine") + sim.map.count_item_everywhere("MealNutrientPaste")
 	res_counts["rawfood"] = int(res_counts["rawfood"]) + sim.map.count_item_everywhere("RawBerries") + sim.map.count_item_everywhere("Meat_Big")
 
 	var col_out: Array = []
@@ -1580,6 +1623,10 @@ func _build_snapshot() -> Dictionary:
 		"neutroamineCount": sim.map.count_item_everywhere("Neutroamine"),
 		"goldCount": sim.map.count_item_everywhere("Gold"),
 		"plasteelCount": sim.map.count_item_everywhere("Plasteel"),
+		"pasteCount": sim.map.count_item_everywhere("MealNutrientPaste"),
+		"minigunCount": sim.map.count_item_everywhere("Gun_Minigun"),
+		"sniperRifleCount": sim.map.count_item_everywhere("Gun_SniperRifle"),
+		"defoliatorShip": {"cell": sim.defoliator_ship_cell.duplicate(true), "radius": sim.defoliator_radius},
 		"neurotrainerCount": sim.map.count_item_everywhere("MechSerumNeurotrainer"),
 		"researchSpeedFactor": sim.get_research_speed_factor(),
 		"seed": sim.clock.rng_state,

@@ -746,6 +746,68 @@ func _run() -> void:
 	sim.raiders.clear()
 	sim.allies.clear()
 
+	# 12q. Phase 16 checks: Meteorite & ShipChunk Skyfaller Impact + Salvage, Nutrient Paste Dispenser (300W + Hoppers + 0% Food Poisoning), Minigun 6-Tracer Volley & Sniper Rifle Squad, Defoliator Poison Ship Part + Heavy Auto-Charge Turret
+	var silver_b16: int = sim.map.count_item_everywhere("Silver")
+	var comp_b16: int = sim.map.count_item_everywhere("ComponentIndustrial")
+	var met_res := sim.trigger_meteorite_and_shipchunk_fall(Vector2i(24, 15), "MineableSilver")
+	sim.step_ticks(45) # Skyfaller meteorite & ship chunk slam down -> spawn MineableSilver vein + ShipChunk!
+	var has_silver_rock := false
+	var has_ship_chunk := false
+	for b16 in sim.map.buildings.values():
+		var dn16 := str((b16 as Dictionary).get("defName", ""))
+		if dn16 == "MineableSilver":
+			has_silver_rock = true
+		elif dn16 == "ShipChunk":
+			has_ship_chunk = true
+	var mine_met_res := sim.mine_meteorite_and_deconstruct_chunks()
+	var silver_a16: int = sim.map.count_item_everywhere("Silver")
+	var comp_a16: int = sim.map.count_item_everywhere("ComponentIndustrial")
+	_check(bool(met_res.get("ok", false)) and has_silver_rock and has_ship_chunk and bool(mine_met_res.get("ok", false)) and (silver_a16 - silver_b16) >= 160 and (comp_a16 - comp_b16) >= 12, "거대 순은 운석(Meteorite)·우주선 잔해(ShipChunk) 낙하 및 채광·해체(은 +%d, 부품 +%d) 확인" % [silver_a16 - silver_b16, comp_a16 - comp_b16])
+
+	var npd_res := sim.setup_nutrient_paste_dispenser(Vector2i(10, 17))
+	var c0_id16: String = str(sim.colonists[0]["id"])
+	sim.colonists[0]["needs"]["food"] = 0.22
+	var eat_p_res := sim.dispense_and_eat_nutrient_paste(c0_id16)
+	var paste_cnt16: int = sim.map.count_item_everywhere("MealNutrientPaste")
+	_check(bool(npd_res.get("ok", false)) and bool(eat_p_res.get("ok", false)) and is_equal_approx(float(sim.colonists[0]["needs"]["food"]), 1.0) and is_equal_approx(float(eat_p_res.get("foodPoisonRisk", 1.0)), 0.0) and paste_cnt16 >= 2, "영양 죽 배급기(300W)·투입기(Hopper) 완공 및 무균 영양 죽 급식(포만 100%%·식중독 0%%·재고 %d) 확인" % paste_cnt16)
+
+	var mg_sq_res := sim.equip_minigun_and_sniper_squad()
+	var mg_foes := sim.spawn_raid(120.0)
+	sim.colonists[0]["drafted"] = true
+	sim.colonists[0]["x"] = 19.5
+	sim.colonists[0]["y"] = 13.5
+	sim.colonists[0]["combat_cooldown"] = 0
+	sim.colonists[1]["drafted"] = true
+	sim.colonists[1]["x"] = 18.5
+	sim.colonists[1]["y"] = 14.5
+	sim.colonists[1]["combat_cooldown"] = 0
+	for rf_i in range(mg_foes.size()):
+		var rfd: Dictionary = mg_foes[rf_i]
+		rfd["x"] = 25.5 + float(rf_i) * 0.6
+		rfd["y"] = 13.5 + float(rf_i % 2) * 0.6
+	sim.effects.clear()
+	sim.step_ticks(4)
+	var shot_fx_cnt := 0
+	for fx16 in sim.effects:
+		if str((fx16 as Dictionary).get("kind", "")) == "shot":
+			shot_fx_cnt += 1
+	_check(bool(mg_sq_res.get("ok", false)) and shot_fx_cnt >= 6, "6총신 미니건(Gun_Minigun) 다중 탄막(%d발 트레이서) 및 대구경 저격소총(Gun_SniperRifle) 사격 확인" % shot_fx_cnt)
+	sim.raiders.clear()
+
+	var plasteel_b16: int = sim.map.count_item_everywhere("Plasteel")
+	var ai_core_b16: int = sim.map.count_item_everywhere("AIPersonaCore")
+	for px16 in range(25, 29):
+		var pci16 := sim.map.idx(Vector2i(px16, 11))
+		if not sim.map.buildings.has(pci16):
+			sim.map.plants[pci16] = {"defName": "Plant_Berry", "growth": 0.8}
+	var def_ship_res := sim.spawn_defoliator_ship_part(Vector2i(27, 11))
+	var had_def_ship: bool = sim.defoliator_ship_cell.size() == 2 and int(def_ship_res.get("killedPlants", 0)) >= 1
+	var dest_def_res := sim.destroy_defoliator_ship_part()
+	var plasteel_a16: int = sim.map.count_item_everywhere("Plasteel")
+	var ai_core_a16: int = sim.map.count_item_everywhere("AIPersonaCore")
+	_check(bool(def_ship_res.get("ok", false)) and had_def_ship and bool(dest_def_res.get("ok", false)) and sim.defoliator_ship_cell.is_empty() and (plasteel_a16 - plasteel_b16) >= 55 and (ai_core_a16 - ai_core_b16) >= 1, "고엽·독성 함선(DefoliatorShipPart) 식생 고사 및 격파 보급(AI코어 +%d, 플라스틸 +%d) 확인" % [ai_core_a16 - ai_core_b16, plasteel_a16 - plasteel_b16])
+	sim.raiders.clear()
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

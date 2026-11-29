@@ -24,6 +24,8 @@ const WEAPON_STATS := {
 	"MeleeWeapon_Mace": {"range": 1.75, "damage": 22.0, "ap": 0.50, "cooldown": 52, "damageDef": "Blunt", "melee": true, "tracer": "#ffe082"},
 	"Gun_SmokeLauncher": {"range": 18.0, "damage": 0.0, "ap": 0.0, "cooldown": 85, "damageDef": "Smoke", "melee": false, "tracer": "#d8dce0"},
 	"Gun_IncendiaryLauncher": {"range": 19.5, "damage": 18.0, "ap": 0.25, "cooldown": 68, "damageDef": "Flame", "melee": false, "tracer": "#ff7830", "incendiary_burst": true},
+	"Gun_Minigun": {"range": 22.9, "damage": 11.0, "ap": 0.18, "cooldown": 42, "damageDef": "Bullet", "melee": false, "tracer": "#ffd966", "minigun_volley": true},
+	"Gun_SniperRifle": {"range": 31.5, "damage": 40.0, "ap": 0.38, "cooldown": 62, "damageDef": "Bullet", "melee": false, "tracer": "#fff4b8", "sniper_shot": true},
 }
 const ANIMAL_SPECIES := {
 	"LabradorRetriever": {"label": "래브라도 리트리버", "hp": 55.0, "speed": 4.8, "meat": 24, "leather": 18, "wildness": 0.0, "predator": false, "sprite": "labrador/labrador"},
@@ -91,6 +93,8 @@ var social_relations: Dictionary = {} # "idA|idB" -> {opinion: int, relation: St
 var orbital_ship: Dictionary = {} # {name, kind, silver}
 var drop_pods: Array = [] # Array[{id, x, y, z, ascending, cargo, progress, mechanoid}]
 var psychic_ship_cell: Array = [] # [x, y] when active
+var defoliator_ship_cell: Array = [] # [x, y] when active
+var defoliator_radius: float = 0.0
 var deep_ore_grid: Dictionary = {} # cell_idx -> {defName, count}
 var smoke_clouds: Array = [] # Array[{id, x, y, radius, ticks_left}]
 var victory: bool = false
@@ -243,6 +247,8 @@ func setup_crashlanded_colony() -> void:
 	orbital_ship = {}
 	drop_pods.clear()
 	psychic_ship_cell = []
+	defoliator_ship_cell = []
+	defoliator_radius = 0.0
 	deep_ore_grid.clear()
 	smoke_clouds.clear()
 	env.game_condition = ""
@@ -3306,7 +3312,7 @@ func detonate_emp_blast(center: Vector2, radius: float = 4.5) -> Dictionary:
 				b["emp_disabled_ticks"] = 600
 				disabled_shields += 1
 				push_effect("hit", bc.x, bc.y - 0.3, "#62e8ff", "⚡ 방어막 EMP 과부하 해제!", 1.35)
-			elif bdn == "Turret_AutoMiniTurret" and bool(b.get("hostile_mech", false)):
+			elif bdn in ["Turret_AutoMiniTurret", "Turret_AutoChargeBlaster"] and bool(b.get("hostile_mech", false)):
 				b["emp_stun_ticks"] = 420
 				disabled_shields += 1
 				push_effect("hit", bc.x, bc.y - 0.2, "#62e8ff", "⚡ 포탑 마비!", 1.2)
@@ -4013,6 +4019,351 @@ func _spawn_ally_from_pod(px: float, py: float, spec: Dictionary) -> void:
 	allies.append(ally)
 
 
+func trigger_meteorite_and_shipchunk_fall(center: Vector2i = Vector2i(24, 15), ore_def: String = "MineableSilver") -> Dictionary:
+	var cx := clampi(center.x, 18, map.width - 4)
+	var cy := clampi(center.y, 4, map.height - 4)
+	var ore_ko_map := {
+		"MineableSilver": "순은(Silver)",
+		"MineableUranium": "농축 우라늄(Uranium)",
+		"MineableJade": "비취(Jade)",
+		"MineablePlasteel": "플라스틸(Plasteel)",
+	}
+	var ore_ko := str(ore_ko_map.get(ore_def, "순은(Silver)"))
+	drop_pods.append({
+		"id": clock.next_id("met"),
+		"x": float(cx) + 0.5,
+		"y": float(cy) + 0.5,
+		"z": 5.4,
+		"ascending": false,
+		"mechanoid": false,
+		"is_meteorite": true,
+		"ore_def": ore_def,
+		"cargo": [],
+	})
+	var sc_x := clampi(cx - 3, 16, map.width - 4)
+	var sc_y := clampi(cy - 2, 3, map.height - 4)
+	drop_pods.append({
+		"id": clock.next_id("schk"),
+		"x": float(sc_x) + 0.5,
+		"y": float(sc_y) + 0.5,
+		"z": 4.2,
+		"ascending": false,
+		"mechanoid": false,
+		"is_ship_chunk": true,
+		"cargo": [],
+	})
+	push_letter("positive", "운석·잔해 낙하!", "거대 %s 운석 & 우주선 잔해 낙하!" % ore_ko.split("(")[0], "대기권을 돌파한 %s 거대 운석이 (%d, %d)에, 고대 궤도 우주선 잔해(Ship Chunk)가 (%d, %d)에 낙하합니다! 채광 및 해체하여 귀금속·우라늄·부품을 대량 확보하세요!" % [ore_ko, cx, cy, sc_x, sc_y])
+	push_audio("pod_fall")
+	return {"ok": true, "center": [cx, cy], "shipChunkCell": [sc_x, sc_y], "oreDef": ore_def, "message": "(%d, %d) 일대에 %s 거대 운석과 우주선 잔해가 낙하합니다!" % [cx, cy, ore_ko]}
+
+
+func _impact_meteorite_crater(center_cell: Vector2i, ore_def: String) -> void:
+	var lump_offsets: Array[Vector2i] = [
+		Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 1),
+	]
+	for off in lump_offsets:
+		var oc := Vector2i(clampi(center_cell.x + off.x, 1, map.width - 2), clampi(center_cell.y + off.y, 1, map.height - 2))
+		var oci := map.idx(oc)
+		if map.terrain_grid[oci] in ["WaterShallow", "Bridge"]:
+			continue
+		map.plants.erase(oci)
+		map.buildings.erase(oci)
+		map.add_filth(oc, "rubble")
+		var mb := _spawn_building(oc, ore_def, "")
+		mb["hp"] = 360.0
+		mb["maxHp"] = 360.0
+	push_effect("explosion", float(center_cell.x) + 0.5, float(center_cell.y) + 0.5, "#ffd478", "☄ 거대 광물 운석 충돌!", 1.45, 0.0, 0.0, 2.8)
+	push_audio("meteor_impact")
+
+
+func _impact_ship_chunks(center_cell: Vector2i) -> void:
+	var chunk_cells: Array[Vector2i] = [center_cell, Vector2i(clampi(center_cell.x + 2, 1, map.width - 2), clampi(center_cell.y + 1, 1, map.height - 2))]
+	for idx_s in range(chunk_cells.size()):
+		var sc: Vector2i = chunk_cells[idx_s]
+		var sci := map.idx(sc)
+		if map.terrain_grid[sci] in ["WaterShallow", "Bridge"]:
+			continue
+		map.plants.erase(sci)
+		map.buildings.erase(sci)
+		map.add_filth(sc, "rubble")
+		var sb := _spawn_building(sc, "ShipChunk", "Steel")
+		sb["variant"] = idx_s % 3
+		sb["hp"] = 300.0
+		sb["maxHp"] = 300.0
+	push_effect("explosion", float(center_cell.x) + 0.5, float(center_cell.y) + 0.5, "#9ee2ff", "🛰 우주선 잔해(Ship Chunk) 추락!", 1.25, 0.0, 0.0, 2.0)
+	push_audio("meteor_impact")
+
+
+func mine_meteorite_and_deconstruct_chunks() -> Dictionary:
+	var mined_tiles := 0
+	var chunks_salvaged := 0
+	var silver_gain := 0
+	var uranium_gain := 0
+	var jade_gain := 0
+	var steel_gain := 0
+	var comp_gain := 0
+	var to_erase: Array[int] = []
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		var dn := str(b.get("defName", ""))
+		var bc := map.cell_from_idx(int(bi))
+		if dn in ["MineableSilver", "MineableUranium", "MineableJade", "MineablePlasteel"]:
+			to_erase.append(int(bi))
+			mined_tiles += 1
+			if dn == "MineableSilver":
+				map.add_item_at(bc, {"id": clock.next_id("itm"), "defName": "Silver", "count": 40, "rot_progress": 0.0})
+				silver_gain += 40
+			elif dn == "MineableUranium":
+				map.add_item_at(bc, {"id": clock.next_id("itm"), "defName": "Uranium", "count": 28, "rot_progress": 0.0})
+				uranium_gain += 28
+			elif dn == "MineableJade":
+				map.add_item_at(bc, {"id": clock.next_id("itm"), "defName": "Jade", "count": 32, "rot_progress": 0.0})
+				jade_gain += 32
+			else:
+				map.add_item_at(bc, {"id": clock.next_id("itm"), "defName": "Plasteel", "count": 35, "rot_progress": 0.0})
+		elif dn == "ShipChunk":
+			to_erase.append(int(bi))
+			chunks_salvaged += 1
+			map.add_item_at(bc, {"id": clock.next_id("itm"), "defName": "Steel", "count": 25, "rot_progress": 0.0})
+			map.add_item_at(bc, {"id": clock.next_id("itm"), "defName": "ComponentIndustrial", "count": 8, "rot_progress": 0.0})
+			steel_gain += 25
+			comp_gain += 8
+			push_effect("hit", float(bc.x) + 0.5, float(bc.y) - 0.2, "#a8eeff", "잔해 해체! +25 강철 · +8 부품", 1.25)
+	for e_bi in to_erase:
+		map.buildings.erase(e_bi)
+	if not colonists.is_empty() and (mined_tiles > 0 or chunks_salvaged > 0):
+		mind.learn_skill(colonists[0], "Mining", 280.0)
+	push_audio("mine")
+	return {
+		"ok": (mined_tiles + chunks_salvaged) > 0,
+		"minedTiles": mined_tiles,
+		"chunksSalvaged": chunks_salvaged,
+		"silver": silver_gain,
+		"uranium": uranium_gain,
+		"jade": jade_gain,
+		"steel": steel_gain,
+		"components": comp_gain,
+		"message": "운석 %d칸 채광 및 우주선 잔해 %d기 해체 완료! (은 +%d · 우라늄 +%d · 비취 +%d · 강철 +%d · 부품 +%d)" % [mined_tiles, chunks_salvaged, silver_gain, uranium_gain, jade_gain, steel_gain, comp_gain],
+	}
+
+
+func setup_nutrient_paste_dispenser(cell: Vector2i = Vector2i(10, 17)) -> Dictionary:
+	var np_c := Vector2i(clampi(cell.x, 3, map.width - 4), clampi(cell.y, 3, map.height - 4))
+	var hop1 := Vector2i(clampi(np_c.x - 1, 2, map.width - 3), np_c.y)
+	var hop2 := Vector2i(np_c.x, clampi(np_c.y - 1, 2, map.height - 3))
+	for c16 in [np_c, hop1, hop2]:
+		var ci16 := map.idx(c16)
+		map.plants.erase(ci16)
+		map.buildings.erase(ci16)
+	var npd := _spawn_building(np_c, "NutrientPasteDispenser", "Steel")
+	npd["powered"] = true
+	var hb1 := _spawn_building(hop1, "Hopper", "Steel")
+	hb1["raw_count"] = 36
+	var hb2 := _spawn_building(hop2, "Hopper", "Steel")
+	hb2["raw_count"] = 24
+	map.add_item_at(hop1, {"id": clock.next_id("itm"), "defName": "RawRice", "count": 36, "rot_progress": 0.0})
+	map.add_item_at(hop2, {"id": clock.next_id("itm"), "defName": "Meat_Big", "count": 24, "rot_progress": 0.0})
+	var out_nozzle := Vector2i(np_c.x, clampi(np_c.y + 1, 2, map.height - 2))
+	map.add_item_at(out_nozzle, {"id": clock.next_id("itm"), "defName": "MealNutrientPaste", "count": 6, "rot_progress": 0.0})
+	for cx in range(mini(np_c.x, 17), maxi(np_c.x, 17) + 1):
+		var cc := Vector2i(cx, np_c.y)
+		if map.in_bounds(cc) and not map.buildings.has(map.idx(cc)):
+			_spawn_building(cc, "PowerConduit", "Steel")
+	for cy in range(mini(np_c.y, 13), maxi(np_c.y, 13) + 1):
+		var cc2 := Vector2i(17, cy)
+		if map.in_bounds(cc2) and not map.buildings.has(map.idx(cc2)):
+			_spawn_building(cc2, "PowerConduit", "Steel")
+	env.rebuild_rooms(map)
+	env.step_power_and_fuel(map, clock, 0)
+	push_effect("hit", float(np_c.x) + 0.5, float(np_c.y) - 0.25, "#a6f7ba", "🥣 영양 죽 배급기(300W) & 투입기 2기 가동!", 1.35)
+	push_letter("positive", "영양 죽 배급기!", "자동 영양 죽 배급기(Nutrient Paste Dispenser · 300W) 완공!", "조리 인력 없이 생식재료 6개로 식중독 위험 0%%의 무균 영양 죽(MealNutrientPaste)을 즉시 추출하는 배급기와 투입기(Hopper) 2기가 전력망에 연결되었습니다!")
+	push_audio("build")
+	push_audio("dispense_paste")
+	return {"ok": true, "cell": [np_c.x, np_c.y], "hoppers": 2, "pasteCount": map.count_item_everywhere("MealNutrientPaste"), "message": "영양 죽 배급기(300W)와 투입기(Hopper) 2기를 완공해 영양 죽 6인분을 추출했습니다!"}
+
+
+func dispense_and_eat_nutrient_paste(pawn_id: String = "") -> Dictionary:
+	var eater := _find_standing_or_downed_colonist(pawn_id, false)
+	if eater.is_empty():
+		return {"ok": false, "message": "영양 죽을 섭취할 정착민이 없습니다."}
+	var npd_cell := Vector2i(-1, -1)
+	var npd_powered := false
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) == "NutrientPasteDispenser":
+			npd_cell = map.cell_from_idx(int(bi))
+			npd_powered = bool(b.get("powered", false)) and env.game_condition != "SolarFlare"
+			break
+	if npd_cell.x < 0 or not npd_powered:
+		return {"ok": false, "message": "전력이 공급된 영양 죽 배급기(NutrientPasteDispenser)가 필요합니다."}
+	var consumed := false
+	for raw_dn in ["RawRice", "Meat_Big", "RawBerries"]:
+		if map.count_item_everywhere(raw_dn) >= 6:
+			map.consume_items(raw_dn, 6)
+			consumed = true
+			break
+	if not consumed and map.count_item_everywhere("MealNutrientPaste") > 0:
+		map.consume_items("MealNutrientPaste", 1)
+		consumed = true
+	var out_c := Vector2i(npd_cell.x, clampi(npd_cell.y + 1, 1, map.height - 2))
+	map.add_item_at(out_c, {"id": clock.next_id("itm"), "defName": "MealNutrientPaste", "count": 2, "rot_progress": 0.0})
+	eater["needs"]["food"] = 1.0
+	var is_ascetic := false
+	for tr in eater.get("traits", []):
+		if tr is Dictionary and str(tr.get("defName", "")) in ["Ascetic", "Transhumanist"]:
+			is_ascetic = true
+			break
+	var th_arr: Array = eater.get("thoughts", [])
+	for ti in range(th_arr.size() - 1, -1, -1):
+		if str(th_arr[ti].get("defName", "")) == "AteAwfulMeal":
+			th_arr.remove_at(ti)
+	var mood_delta := 0.0 if is_ascetic else -4.0
+	if not is_ascetic:
+		th_arr.append({"defName": "AteAwfulMeal", "label": "맛없는 영양 죽 섭취 (-4 · 식중독 0%)", "stage": 0, "moodOffset": -4.0, "expiresTick": clock.ticks_game + RWorldClock.TICKS_PER_DAY})
+	push_effect("hit", float(eater["x"]), float(eater["y"]) - 0.25, "#9cf5b0", "🥣 무균 영양 죽 급식! (포만 100% · 식중독 0%)", 1.25)
+	push_audio("dispense_paste")
+	return {"ok": true, "pawn": str(eater["name"]), "food": 1.0, "foodPoisonRisk": 0.0, "moodOffset": mood_delta, "message": "%s 영양 죽 배급 섭취 완료! (포만 100%% · 식중독 확률 0%% · 기분 %+.0f)" % [str(eater["name"]), mood_delta]}
+
+
+func equip_minigun_and_sniper_squad() -> Dictionary:
+	if not colonists.is_empty() and not bool(colonists[0].get("dead", false)):
+		colonists[0]["equipment"]["primary"] = {"defName": "Gun_Minigun", "stuff": "", "quality": "Masterwork", "hp": 180.0}
+	if colonists.size() > 1 and not bool(colonists[1].get("dead", false)):
+		colonists[1]["equipment"]["primary"] = {"defName": "Gun_SniperRifle", "stuff": "", "quality": "Masterwork", "hp": 160.0}
+	if colonists.size() > 2 and not bool(colonists[2].get("dead", false)):
+		colonists[2]["equipment"]["primary"] = {"defName": "Gun_Minigun", "stuff": "", "quality": "Excellent", "hp": 170.0}
+	map.add_item_at(Vector2i(14, 14), {"id": clock.next_id("itm"), "defName": "Gun_Minigun", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(Vector2i(15, 14), {"id": clock.next_id("itm"), "defName": "Gun_SniperRifle", "count": 1, "rot_progress": 0.0})
+	push_effect("hit", 15.0, 13.8, "#ffe275", "🔥 6총신 미니건(Minigun) 화망 & 대구경 저격소총 무장!", 1.35)
+	push_letter("positive", "미니건·저격소총!", "다총신 미니건(Minigun) 탄막 & 초장거리 저격소총(Sniper Rifle) 무장!", "정착민 분대가 6연발 광역 제압 탄막을 퍼붓는 명품 미니건(Gun_Minigun) 2정과 사거리 31.5칸 장갑관통 저격소총(Gun_SniperRifle)으로 무장했습니다!")
+	push_audio("click")
+	return {"ok": true, "miniguns": 2, "sniperRifles": 1, "message": "명품 6총신 미니건(Gun_Minigun) 2정 및 초장거리 저격소총(Gun_SniperRifle) 무장을 완료했습니다!"}
+
+
+func spawn_defoliator_ship_part(origin: Vector2i = Vector2i(27, 11)) -> Dictionary:
+	var ox := clampi(origin.x, 20, map.width - 4)
+	var oy := clampi(origin.y, 4, map.height - 5)
+	for dy in range(-1, 2):
+		for dx in range(-2, 2):
+			var cc := Vector2i(ox + dx, oy + dy)
+			if map.in_bounds(cc):
+				var ci := map.idx(cc)
+				map.plants.erase(ci)
+				map.buildings.erase(ci)
+				map.add_filth(cc, "rubble")
+	var def_b := _spawn_building(Vector2i(ox, oy), "DefoliatorShipPart", "Plasteel")
+	def_b["hostile_mech"] = true
+	def_b["hp"] = 450.0
+	def_b["maxHp"] = 450.0
+	defoliator_ship_cell = [ox, oy]
+	defoliator_radius = 4.5
+	var killed_plants := _apply_defoliator_ring(Vector2i(ox, oy), defoliator_radius)
+	var tur_c := Vector2i(clampi(ox - 2, 16, map.width - 3), oy)
+	var big_t := _spawn_building(tur_c, "Turret_AutoChargeBlaster", "Plasteel")
+	big_t["hostile_mech"] = true
+	big_t["powered"] = true
+	big_t["aim_angle"] = PI
+	big_t["burst_cooldown"] = 14
+	big_t["hp"] = 340.0
+	big_t["maxHp"] = 340.0
+	var guards: Array[String] = ["Mech_Pikeman", "Mech_Scyther"]
+	for i in range(guards.size()):
+		var mdef: String = guards[i]
+		var spec: Dictionary = MECH_SPECS[mdef]
+		var m := {
+			"id": clock.next_id("mech"),
+			"name": "독성함선 " + str(spec["name"]),
+			"race": "Human",
+			"hostile": true,
+			"is_mechanoid": true,
+			"mech_def": mdef,
+			"mech_sprite": str(spec["sprite"]),
+			"mech_armor": float(spec["armor"]),
+			"mech_speed": float(spec["speed"]),
+			"x": float(ox - 1 + i * 2) + 0.5,
+			"y": float(oy + 2) + 0.5,
+			"facing": "west",
+			"traits": [],
+			"equipment": {"primary": {"defName": str(spec["weapon"]), "stuff": "", "quality": "Excellent", "hp": 200.0}, "apparel": []},
+			"appearance": {"role": "고엽 독성 함선 수호기"},
+			"work_priorities": {},
+			"drafted": false,
+			"sleeping": false,
+			"job": null,
+			"carry": null,
+			"combat_cooldown": 10 + i * 8,
+			"attack_target_id": "",
+		}
+		mind.init_pawn_mind(m)
+		health.init_pawn_health(m)
+		m["skills"]["Shooting"]["level"] = 10
+		m["skills"]["Melee"]["level"] = 11
+		raiders.append(m)
+	env.rebuild_rooms(map)
+	push_effect("explosion", float(ox) + 0.5, float(oy) + 0.5, "#96e84e", "☣ 고엽·독성 함선 추락! (식생 고사 확산)", 1.45, 0.0, 0.0, 3.0)
+	push_letter("threat", "고엽 독성 함선!", "추락한 고엽·독성 함선 부위(Defoliator Ship Part) & 중형 전자기 포탑!", "유독성 고엽 입자를 방출해 반경 %.1f칸의 작물과 숲을 말라 죽이는 독성 함선이 (%d, %d)에 추락했습니다! 중형 전자기 블래스터 포탑을 제압하고 함선을 파괴해 AI 코어를 회수하세요!" % [defoliator_radius, ox, oy])
+	push_audio("mech_turret_big")
+	push_audio("raid_big")
+	return {"ok": true, "cell": [ox, oy], "radius": defoliator_radius, "killedPlants": killed_plants, "message": "(%d, %d)에 고엽·독성 함선 부위와 중형 메카 블래스터 포탑이 추락했습니다! (식생 %d칸 고사)" % [ox, oy, killed_plants]}
+
+
+func _apply_defoliator_ring(center_cell: Vector2i, radius: float) -> int:
+	var killed := 0
+	var cpos := Vector2(center_cell) + Vector2(0.5, 0.5)
+	var r_int := int(ceil(radius)) + 1
+	for dy in range(-r_int, r_int + 1):
+		for dx in range(-r_int, r_int + 1):
+			var tc := Vector2i(center_cell.x + dx, center_cell.y + dy)
+			if not map.in_bounds(tc):
+				continue
+			if (Vector2(tc) + Vector2(0.5, 0.5)).distance_to(cpos) <= radius:
+				var tci := map.idx(tc)
+				if map.plants.has(tci):
+					map.plants.erase(tci)
+					killed += 1
+				if map.terrain_grid[tci] in ["Soil", "SoilRich"] and not map.is_roofed(tc):
+					map.terrain_grid[tci] = "Gravel"
+	return killed
+
+
+func _step_defoliator_rare() -> void:
+	if defoliator_ship_cell.size() < 2:
+		return
+	var sc := Vector2i(int(defoliator_ship_cell[0]), int(defoliator_ship_cell[1]))
+	if not map.buildings.has(map.idx(sc)) or str(map.buildings[map.idx(sc)].get("defName", "")) != "DefoliatorShipPart":
+		defoliator_ship_cell = []
+		defoliator_radius = 0.0
+		return
+	defoliator_radius = minf(14.0, defoliator_radius + 0.35)
+	_apply_defoliator_ring(sc, defoliator_radius)
+
+
+func destroy_defoliator_ship_part() -> Dictionary:
+	if defoliator_ship_cell.size() < 2:
+		return {"ok": false, "message": "활성 고엽·독성 함선 부위가 없습니다."}
+	var sc := Vector2i(int(defoliator_ship_cell[0]), int(defoliator_ship_cell[1]))
+	map.buildings.erase(map.idx(sc))
+	var to_clear_t: Array[int] = []
+	for bi in map.buildings.keys():
+		var b: Dictionary = map.buildings[bi]
+		if str(b.get("defName", "")) == "Turret_AutoChargeBlaster":
+			var bc := map.cell_from_idx(int(bi))
+			if bc.distance_to(sc) <= 5.0:
+				to_clear_t.append(int(bi))
+	for tbi in to_clear_t:
+		map.buildings.erase(tbi)
+	defoliator_ship_cell = []
+	defoliator_radius = 0.0
+	map.add_item_at(sc, {"id": clock.next_id("itm"), "defName": "AIPersonaCore", "count": 1, "rot_progress": 0.0})
+	map.add_item_at(sc, {"id": clock.next_id("itm"), "defName": "Plasteel", "count": 55, "rot_progress": 0.0})
+	map.add_item_at(sc, {"id": clock.next_id("itm"), "defName": "ComponentSpacer", "count": 4, "rot_progress": 0.0})
+	env.rebuild_rooms(map)
+	push_effect("explosion", float(sc.x) + 0.5, float(sc.y) + 0.5, "#9cf772", "독성 함선 격파! +AI코어 · +55 플라스틸", 1.4, 0.0, 0.0, 2.8)
+	push_letter("positive", "독성 함선 격파!", "고엽·독성 함선 완파 & 생태계 오염 중단!", "고엽·독성 함선과 중형 블래스터 포탑을 격파하여 토양 오염 확산을 저지하고 AI 페르소나 코어·플라스틸 55개·고급 부품 4개를 회수했습니다!")
+	push_audio("explosion")
+	return {"ok": true, "plasteel": 55, "spacerComp": 4, "message": "고엽·독성 함선을 격파해 오염 확산을 저지하고 AI 코어·플라스틸 55개를 회수했습니다!"}
+
+
 func step_ticks(count: int) -> void:
 	for _i in range(count):
 		clock.step_one_tick()
@@ -4061,6 +4412,7 @@ func step_ticks(count: int) -> void:
 			if env.game_condition in ["Aurora", "PsychicDroneHigh"]:
 				_apply_aurora_or_drone_thoughts()
 			_step_toxic_fallout_rare()
+			_step_defoliator_rare()
 			_step_extreme_temp_rare()
 			for ba in animals:
 				if not bool(ba.get("dead", false)) and str(ba.get("species", "")) == "Boomalope":
@@ -4149,6 +4501,8 @@ func _step_projectiles_tick() -> void:
 					push_audio("rocket_explode")
 				if psychic_ship_cell.size() >= 2 and impact.distance_to(Vector2(float(psychic_ship_cell[0]) + 0.5, float(psychic_ship_cell[1]) + 0.5)) <= 3.6:
 					destroy_crashed_ship_part()
+				if defoliator_ship_cell.size() >= 2 and impact.distance_to(Vector2(float(defoliator_ship_cell[0]) + 0.5, float(defoliator_ship_cell[1]) + 0.5)) <= 3.8:
+					destroy_defoliator_ship_part()
 			projectiles.remove_at(i)
 
 
@@ -4178,6 +4532,14 @@ func _step_drop_pods_tick() -> void:
 					_spawn_ally_from_pod(float(pod["x"]), float(pod["y"]), pod.get("ally_spec", {}))
 					push_effect("mech_serum", float(pod["x"]), float(pod["y"]), "#68f2c8", "★ 동맹 특공대 강하!", 1.15, 0.0, 0.0, 1.5)
 					push_audio("pod_open")
+					drop_pods.remove_at(i)
+					continue
+				if bool(pod.get("is_meteorite", false)):
+					_impact_meteorite_crater(cell, str(pod.get("ore_def", "MineableSilver")))
+					drop_pods.remove_at(i)
+					continue
+				if bool(pod.get("is_ship_chunk", false)):
+					_impact_ship_chunks(cell)
 					drop_pods.remove_at(i)
 					continue
 				for cg in pod.get("cargo", []):
@@ -4541,26 +4903,30 @@ func _step_defenses_tick() -> void:
 						})
 					push_effect("hit", rtpos.x, rtpos.y - 0.2, "#ff8c42", "🚀 스웜 포탑 자동 포화!", 1.0)
 					push_audio("rocket_launch")
-		elif dn == "Turret_AutoMiniTurret" and bool(b.get("hostile_mech", false)) and env.game_condition != "SolarFlare":
+		elif dn in ["Turret_AutoMiniTurret", "Turret_AutoChargeBlaster"] and bool(b.get("hostile_mech", false)) and env.game_condition != "SolarFlare":
 			if int(b.get("emp_stun_ticks", 0)) > 0:
 				b["emp_stun_ticks"] = int(b["emp_stun_ticks"]) - 1
 				continue
 			b["burst_cooldown"] = maxi(0, int(b.get("burst_cooldown", 0)) - 1)
+			var is_big_mech_t := (dn == "Turret_AutoChargeBlaster")
 			var mtc := map.cell_from_idx(int(bi))
 			var mtpos := Vector2(mtc) + Vector2(0.5, 0.5)
 			var mtgt := _nearest_standing(mtpos, colonists)
 			if not mtgt.is_empty():
 				var cpos_m := Vector2(float(mtgt["x"]), float(mtgt["y"]))
 				var mdist := mtpos.distance_to(cpos_m)
-				if mdist <= 16.5 and not is_line_obscured_by_smoke(mtpos, cpos_m):
+				var mrng := 22.5 if is_big_mech_t else 16.5
+				if mdist <= mrng and not is_line_obscured_by_smoke(mtpos, cpos_m):
 					b["aim_angle"] = (cpos_m - mtpos).angle()
 					if int(b["burst_cooldown"]) <= 0:
-						b["burst_cooldown"] = 46
-						push_effect("shot", mtpos.x, mtpos.y - 0.1, "#ff6858", "", 0.34, cpos_m.x, cpos_m.y - 0.1)
+						b["burst_cooldown"] = 38 if is_big_mech_t else 46
+						push_effect("shot", mtpos.x, mtpos.y - 0.1, "#5ce8ff" if is_big_mech_t else "#ff6858", "", 0.36, cpos_m.x, cpos_m.y - 0.1)
 						push_audio("charge_shot")
-						if clock.randf() <= 0.62:
-							if not _try_absorb_ranged_with_shield(mtgt, 12.0):
-								var mdres := _apply_damage_with_mech_armor(mtgt, 12.0, "Bullet", 0.22)
+						var m_raw := 18.0 if is_big_mech_t else 12.0
+						var m_ap := 0.32 if is_big_mech_t else 0.22
+						if clock.randf() <= (0.68 if is_big_mech_t else 0.62):
+							if not _try_absorb_ranged_with_shield(mtgt, m_raw):
+								var mdres := _apply_damage_with_mech_armor(mtgt, m_raw, "Bullet", m_ap)
 								if float(mdres.get("applied", 0.0)) > 0.0:
 									push_effect("hit", cpos_m.x, cpos_m.y, "#ff6b58", "-%d" % int(round(float(mdres["applied"]))), 0.75)
 		elif dn == "Turret_Mortar":
@@ -4797,11 +5163,30 @@ func _perform_attack(attacker: Dictionary, target: Dictionary, weapon_def: Strin
 		var t_cell := Vector2i(int(floor(tx)), int(floor(ty)))
 		var report := health.compute_shot_report(attacker, t_cell, weapon_def, map, ecology.weather_accuracy_multiplier(), 1.0, bool(target.get("downed", false)))
 		hit_chance = float(report["totalHitChance"])
+		if bool(ws.get("sniper_shot", false)):
+			hit_chance = clampf(hit_chance + 0.22, 0.28, 0.96)
 		if is_line_obscured_by_smoke(Vector2(ax, ay), Vector2(tx, ty)):
 			hit_chance *= 0.30
 		var tracer_col := str(ws.get("tracer", "#ff9472" if bool(attacker.get("hostile", false)) else "#f8e29b"))
-		push_effect("shot", ax, ay - 0.1, tracer_col, "", 0.35, tx, ty - 0.1)
-		push_audio("charge_shot" if (bool(attacker.get("is_mechanoid", false)) or "Charge" in weapon_def) else "shot")
+		if bool(ws.get("minigun_volley", false)):
+			for mv_i in range(6):
+				var spread_y := (float(mv_i) - 2.5) * 0.24
+				var spread_x := ((mv_i % 2) - 0.5) * 0.22
+				push_effect("shot", ax, ay - 0.1, "#ffd966" if (mv_i % 2 == 0) else "#ffb84d", "", 0.42, tx + spread_x, ty + spread_y)
+			push_audio("shot_minigun")
+			var opp_grp: Array = colonists if bool(attacker.get("hostile", false)) else raiders
+			for opp_p in opp_grp:
+				if opp_p == target or bool(opp_p.get("dead", false)):
+					continue
+				var opos := Vector2(float(opp_p["x"]), float(opp_p["y"]))
+				if opos.distance_to(Vector2(tx, ty)) <= 1.95 and clock.randf() <= 0.65:
+					var cdmg := _apply_damage_with_mech_armor(opp_p, float(ws["damage"]) * 1.4, "Bullet", float(ws["ap"]))
+					if float(cdmg.get("applied", 0.0)) > 0.0:
+						push_effect("hit", opos.x, opos.y, "#ffd066", "탄막 -%d" % int(round(float(cdmg["applied"]))), 0.78)
+		else:
+			push_effect("shot", ax, ay - 0.1, tracer_col, "", 0.35, tx, ty - 0.1)
+			var aud_ev := "shot_sniper" if bool(ws.get("sniper_shot", false)) else ("charge_shot" if (bool(attacker.get("is_mechanoid", false)) or "Charge" in weapon_def) else "shot")
+			push_audio(aud_ev)
 		mind.learn_skill(attacker, "Shooting", 45.0)
 		if bool(target.get("smokepop_ready", false)):
 			target["smokepop_ready"] = false
@@ -4956,6 +5341,8 @@ func to_dict() -> Dictionary:
 		"orbital_ship": orbital_ship.duplicate(true),
 		"drop_pods": drop_pods.duplicate(true),
 		"psychic_ship_cell": psychic_ship_cell.duplicate(true),
+		"defoliator_ship_cell": defoliator_ship_cell.duplicate(true),
+		"defoliator_radius": defoliator_radius,
 		"deep_ore_grid": deep_ore_grid.duplicate(true),
 		"smoke_clouds": smoke_clouds.duplicate(true),
 		"game_condition": env.game_condition,
@@ -5017,6 +5404,8 @@ func from_dict(d: Dictionary) -> void:
 	orbital_ship = d.get("orbital_ship", {}).duplicate(true)
 	drop_pods = d.get("drop_pods", []).duplicate(true)
 	psychic_ship_cell = d.get("psychic_ship_cell", []).duplicate(true)
+	defoliator_ship_cell = d.get("defoliator_ship_cell", []).duplicate(true)
+	defoliator_radius = float(d.get("defoliator_radius", 0.0))
 	var raw_ore: Dictionary = d.get("deep_ore_grid", {})
 	deep_ore_grid.clear()
 	for ok in raw_ore.keys():

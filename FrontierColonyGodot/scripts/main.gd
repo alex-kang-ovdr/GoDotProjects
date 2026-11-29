@@ -232,6 +232,10 @@ func _create_interface() -> void:
 	menu_popup.add_item("화학 약물 연구실 & 고주스·웨이크업·페녹시실린! (R_world)", 62)
 	menu_popup.add_item("소방 거품 배낭 vs 인페르노 화염 센티피드 습격! (R_world)", 63)
 	menu_popup.add_item("외지인 동맹 군사 지원 강하 특공대(4명) 호출! (R_world)", 64)
+	menu_popup.add_item("거대 순은·우라늄 운석 & 우주선 잔해 낙하·채굴! (R_world)", 65)
+	menu_popup.add_item("영양 죽 배급기(300W) & 무균 영양 죽 자동 급식! (R_world)", 66)
+	menu_popup.add_item("6총신 미니건 탄막 & 초장거리 저격소총 무장! (R_world)", 67)
+	menu_popup.add_item("고엽·독성 함선(Defoliator) 추락 & 중형 블래스터 포탑! (R_world)", 68)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -1129,6 +1133,14 @@ func _systems() -> void:
 			var gc_ko := str(gc_ko_map.get(gc_s, "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
 			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n황금 %d · 플라스틸 %d · 반물질탄 %d · 동맹지원 %d명\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("goldCount", 0)), int(state.get("plasteelCount", 0)), int(state.get("antigrainCount", 0)), (state.get("allies", []) as Array).size(), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		var r16_met := _row(panel_body, 5)
+		_button(r16_met, "운석·잔해 낙하!", _command.bind("meteoriteFall", {"x": 24, "y": 15, "oreDef": "MineableSilver"}))
+		_button(r16_met, "운석채광·잔해해체", _command.bind("mineMeteorite", {}))
+		_button(r16_met, "영양죽 배급기(300W)", _command.bind("pasteDispenser", {"x": 10, "y": 17}))
+		var r16_def := _row(panel_body, 5)
+		_button(r16_def, "미니건·저격무장", _command.bind("minigunSquad", {}))
+		_button(r16_def, "고엽독성함선!", _command.bind("defoliatorShip", {"x": 27, "y": 11}))
+		_button(r16_def, "독성함선 격파!", _command.bind("destroyDefoliator", {}))
 		var r15_scn := _row(panel_body, 5)
 		_button(r15_scn, "장거리 광물스캐너", _command.bind("longRangeScanner", {"mineral": "Gold"}))
 		_button(r15_scn, "광맥 원정채굴!", _command.bind("mineralExpedition", {"mineral": "Gold"}))
@@ -1369,6 +1381,9 @@ func _industry(pawn: Dictionary) -> void:
 		var eq_row := _row(panel_body)
 		_button(eq_row, "전설 강화복·소총", _command.bind("equipSpacer", {"id": sp_id, "quality": "Legendary"}))
 		_button(eq_row, "에너지 방어막 벨트", _command.bind("equipShield", {"id": sp_id, "quality": "Masterwork"}))
+		var mg_row := _row(panel_body)
+		_button(mg_row, "미니건·저격소총 분대", _command.bind("minigunSquad", {}))
+		_button(mg_row, "영양 죽 배급·급식!", _command.bind("eatPaste", {"targetId": sp_id}))
 		_live(panel_body, func() -> String:
 			return "고급 부품 %d개 · 방어막 벨트 %d개 · 연구 배율 %d%%\n수제 맥주 %d병 · 암브로시아 %d개 · 화학연료 %d" % [int(state.get("spacerCompCount", 0)), int(state.get("shieldBeltCount", 0)), int(round(float(state.get("researchSpeedFactor", 1.0)) * 100.0)), int(state.get("beerCount", 0)), int(state.get("ambrosiaCount", 0)), int(state.get("chemfuelCount", 0))], ACCENT, 13)
 		var fab_row := _row(panel_body, 5)
@@ -1841,6 +1856,28 @@ func _menu_action(id: int) -> void:
 		64:
 			if engine_mode == "rworld":
 				_command("militaryAid", {"x": 22, "y": 13})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		65:
+			if engine_mode == "rworld":
+				_command("meteoriteFall", {"x": 24, "y": 15, "oreDef": "MineableSilver"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		66:
+			if engine_mode == "rworld":
+				var pid16 := str(selected[0]) if not selected.is_empty() else ""
+				_command("pasteDispenser", {"x": 10, "y": 17})
+				_command("eatPaste", {"targetId": pid16})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		67:
+			if engine_mode == "rworld":
+				_command("minigunSquad", {})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		68:
+			if engine_mode == "rworld":
+				_command("defoliatorShip", {"x": 27, "y": 11})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 
