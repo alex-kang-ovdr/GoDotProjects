@@ -598,6 +598,16 @@
         "hub/tests/contract.change-request-*.test.mjs",
         "hub/tests/smoke.change-request-build.test.mjs"
       ]
+    },
+    "Forge-Games-HoS": {
+      "role": "Heroes of the Storm 게임 분석·역설계 및 MOBA 프로토타입/템플릿 연구",
+      "owns": [
+        "references/hos/**",
+        "docs/game-research/hos/**",
+        "forge/Templates/hos/**",
+        "forge/Tests/hos*.test.cjs",
+        "games/forge-hos/**"
+      ]
     }
   }
 }
