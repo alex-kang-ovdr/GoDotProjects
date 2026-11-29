@@ -2018,6 +2018,97 @@ func _run() -> void:
 	art_lab.queue_free()
 	await process_frame
 
+	# 32. 더블 터치 시작·종료·핀치 줌 인/아웃 화면 튐 방지 회귀 검증 (BuildMode + TouchPinchHelper)
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = Vector2i(1280, 720)
+	var bm_pinch := (load("res://scenes/build_mode.tscn") as PackedScene).instantiate() as BuildMode
+	root.add_child(bm_pinch)
+	for _bp in 3:
+		await process_frame
+	bm_pinch.set_camera_zoom(1.0)
+	bm_pinch.camera.offset = Vector2(20.0, -10.0)
+	bm_pinch.camera.force_update_scroll()
+	var vp_half := Vector2(640.0, 360.0)
+	var mid_screen := Vector2(300.0, 220.0)
+	var p0_start := mid_screen + Vector2(-60.0, 0.0)
+	var p1_start := mid_screen + Vector2(60.0, 0.0)
+	# (a) 더블 터치 시작: 1번 손가락 착지 -> 2번 손가락 착지 직후 카메라 줌·오프셋 0.0px 유지!
+	var off_before_start := bm_pinch.camera.offset
+	var zoom_before_start := bm_pinch.camera.zoom.x
+	var pt0_down := InputEventScreenTouch.new()
+	pt0_down.index = 0; pt0_down.pressed = true; pt0_down.position = p0_start
+	bm_pinch._unhandled_input(pt0_down)
+	var pt1_down := InputEventScreenTouch.new()
+	pt1_down.index = 1; pt1_down.pressed = true; pt1_down.position = p1_start
+	bm_pinch._unhandled_input(pt1_down)
+	assert(bm_pinch.camera.offset.distance_to(off_before_start) < 0.01 and absf(bm_pinch.camera.zoom.x - zoom_before_start) < 0.001,
+		"Double-touch start must not jump camera offset or zoom")
+	# (b) 핀치 줌 인(비중심 앵커 300,220 + 비정상 sd.relative 주입에도 중점 아래 월드 좌표 정확히 고정!)
+	var anchor_world_before: Vector2 = bm_pinch.camera.global_position + bm_pinch.camera.offset + (mid_screen - vp_half) / bm_pinch.camera.zoom.x
+	for zi in range(1, 7):
+		var spread := 60.0 + float(zi) * 10.0
+		var d0 := InputEventScreenDrag.new()
+		d0.index = 0; d0.position = mid_screen + Vector2(-spread, 0.0); d0.relative = Vector2(280.0, -210.0)
+		bm_pinch._unhandled_input(d0)
+		var d1 := InputEventScreenDrag.new()
+		d1.index = 1; d1.position = mid_screen + Vector2(spread, 0.0); d1.relative = Vector2(-260.0, 190.0)
+		bm_pinch._unhandled_input(d1)
+	assert(bm_pinch.camera.zoom.x > 1.75, "Pinch zoom-in must smoothly increase zoom (got %.3f)" % bm_pinch.camera.zoom.x)
+	var anchor_world_after_in: Vector2 = bm_pinch.camera.global_position + bm_pinch.camera.offset + (mid_screen - vp_half) / bm_pinch.camera.zoom.x
+	assert(anchor_world_after_in.distance_to(anchor_world_before) < 0.5,
+		"Pinch zoom-in must keep world point under midpoint fixed (drift=%.3fpx)" % anchor_world_after_in.distance_to(anchor_world_before))
+	# (c) 핀치 줌 아웃: 원래 거리로 복귀 시 줌·중점 월드 좌표 모두 오차 0.5px 이내!
+	for zo in range(5, -1, -1):
+		var spread_o := 60.0 + float(zo) * 10.0
+		var do0 := InputEventScreenDrag.new()
+		do0.index = 0; do0.position = mid_screen + Vector2(-spread_o, 0.0); do0.relative = Vector2(-240.0, 180.0)
+		bm_pinch._unhandled_input(do0)
+		var do1 := InputEventScreenDrag.new()
+		do1.index = 1; do1.position = mid_screen + Vector2(spread_o, 0.0); do1.relative = Vector2(240.0, -180.0)
+		bm_pinch._unhandled_input(do1)
+	assert(absf(bm_pinch.camera.zoom.x - 1.0) < 0.05, "Pinch zoom-out back to start spread must restore zoom ~1.0 (got %.3f)" % bm_pinch.camera.zoom.x)
+	var anchor_world_after_out: Vector2 = bm_pinch.camera.global_position + bm_pinch.camera.offset + (mid_screen - vp_half) / bm_pinch.camera.zoom.x
+	assert(anchor_world_after_out.distance_to(anchor_world_before) < 0.5,
+		"Pinch zoom-out must keep world point under midpoint fixed (drift=%.3fpx)" % anchor_world_after_out.distance_to(anchor_world_before))
+	# (d) 3->2 손가락 전환 + 스파이크 드래그 + 더블 터치 종료(2->1->0) + 직후 MagnifyGesture 중복 차단 검증
+	var pt2_down := InputEventScreenTouch.new()
+	pt2_down.index = 2; pt2_down.pressed = true; pt2_down.position = Vector2(920.0, 500.0)
+	bm_pinch._unhandled_input(pt2_down)
+	var off_before_3to2 := bm_pinch.camera.offset
+	var zoom_before_3to2 := bm_pinch.camera.zoom.x
+	var pt0_up := InputEventScreenTouch.new()
+	pt0_up.index = 0; pt0_up.pressed = false; pt0_up.position = p0_start
+	bm_pinch._input(pt0_up)
+	bm_pinch._unhandled_input(pt0_up)
+	assert(bm_pinch.camera.offset.distance_to(off_before_3to2) < 0.01 and absf(bm_pinch.camera.zoom.x - zoom_before_3to2) < 0.001,
+		"3->2 finger release must re-anchor cleanly with zero camera jump")
+	var pt2_up := InputEventScreenTouch.new()
+	pt2_up.index = 2; pt2_up.pressed = false; pt2_up.position = Vector2(920.0, 500.0)
+	bm_pinch._input(pt2_up)
+	bm_pinch._unhandled_input(pt2_up)
+	# 2->1 잔여 손가락 1이 80px 드래그해도 화면·줌은 절대 튀지 않아야 함!
+	var off_after_2to1 := bm_pinch.camera.offset
+	var zoom_after_2to1 := bm_pinch.camera.zoom.x
+	var rem_drag := InputEventScreenDrag.new()
+	rem_drag.index = 1; rem_drag.position = p1_start + Vector2(80.0, 60.0); rem_drag.relative = Vector2(80.0, 60.0)
+	bm_pinch._unhandled_input(rem_drag)
+	var stray_mag := InputEventMagnifyGesture.new()
+	stray_mag.factor = 2.4; stray_mag.position = mid_screen
+	bm_pinch._unhandled_input(stray_mag)
+	var pt1_up := InputEventScreenTouch.new()
+	pt1_up.index = 1; pt1_up.pressed = false; pt1_up.position = p1_start + Vector2(80.0, 60.0)
+	bm_pinch._input(pt1_up)
+	bm_pinch._unhandled_input(pt1_up)
+	var trailing_mag := InputEventMagnifyGesture.new()
+	trailing_mag.factor = 0.4; trailing_mag.position = mid_screen
+	bm_pinch._unhandled_input(trailing_mag)
+	assert(bm_pinch.camera.offset.distance_to(off_after_2to1) < 0.01 and absf(bm_pinch.camera.zoom.x - zoom_after_2to1) < 0.001,
+		"Double-touch release (2->1->0) and trailing MagnifyGesture must not jump camera")
+	assert(bm_pinch._pinch.touch_count() == 0 and not bm_pinch._pinch.is_pinching(),
+		"All touches lifted must cleanly clear pinch state")
+	bm_pinch.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()

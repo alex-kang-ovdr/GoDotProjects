@@ -1185,6 +1185,8 @@ func _on_viewport_gui_input(event: InputEvent) -> void:
 	var is_right := false
 	var local_p := Vector2.ZERO
 	if event is InputEventMouseButton and event.pressed:
+		if event.device == -1:
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			clicked = true
 			local_p = event.position

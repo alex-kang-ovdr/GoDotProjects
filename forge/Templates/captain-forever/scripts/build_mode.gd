@@ -10,6 +10,7 @@ const PartCatalogScript = preload("res://scripts/part_catalog.gd")
 const BlueprintLibraryScript = preload("res://scripts/blueprint_library.gd")
 const FlickScrollScript = preload("res://scripts/flick_scroll_container.gd")
 const UiTheme = preload("res://scripts/ui_scale_theme.gd")
+const TouchPinchScript = preload("res://scripts/touch_pinch_helper.gd")
 
 const MAX_UNDO_HISTORY := 60
 
@@ -589,8 +590,11 @@ var _flight_btn: Button
 var _catalog_btn: Button
 var _orient_toggle_btn: Button
 
-var _touch_points: Dictionary = {}
-var _pinch_prev_dist := 0.0
+var _pinch: TouchPinchHelper = TouchPinchScript.new()
+var _touch_points: Dictionary = _pinch.touches
+var _last_touch_place_msec: int = -100000
+var _last_touch_place_index: int = -1
+var _last_touch_place_undo_size: int = -1
 var _pan_dragging := false
 var _ui_font: Font
 var _ui_theme: Theme
@@ -2809,6 +2813,69 @@ func _is_on_ui(screen_pos: Vector2) -> bool:
 func _viewport_to_world(screen_pos: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform().affine_inverse() * screen_pos
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_pinch.reset()
+		_pan_dragging = false
+		_sym_press_active = false
+		_dragging_sym_axis = false
+		_sym_drag_moved = false
+		_last_touch_place_index = -1
+		if _remove_sweep_active:
+			end_remove_sweep()
+
+func _apply_pinch_zoom_pan(step: Dictionary) -> void:
+	if camera == null or not bool(step.get("apply", false)):
+		return
+	var old_z := maxf(0.14, camera.zoom.x)
+	var new_z := clampf(old_z * float(step.get("zoom_ratio", 1.0)), 0.14, 2.40)
+	var prev_mid: Vector2 = step.get("prev_mid", Vector2.ZERO)
+	var curr_mid: Vector2 = step.get("curr_mid", Vector2.ZERO)
+	camera.offset = TouchPinchScript.compute_anchored_offset(
+		camera.global_position, camera.offset, get_viewport_rect().size, old_z, new_z, prev_mid, curr_mid
+	)
+	set_camera_zoom(new_z)
+	camera.force_update_scroll()
+
+func _zoom_camera_at_screen(target_z: float, screen_pos: Vector2) -> void:
+	if camera == null:
+		return
+	var old_z := maxf(0.14, camera.zoom.x)
+	var new_z := clampf(target_z, 0.14, 2.40)
+	if is_equal_approx(old_z, new_z):
+		return
+	camera.offset = TouchPinchScript.compute_anchored_offset(
+		camera.global_position, camera.offset, get_viewport_rect().size, old_z, new_z, screen_pos, screen_pos
+	)
+	set_camera_zoom(new_z)
+	camera.force_update_scroll()
+
+func _input(event: InputEvent) -> void:
+	# 터치 릴리스/취소는 UI 위에서 일어나도 항상 정리하여 잔류 유령 터치로 인한 화면 튐을 원천 차단
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if not st.pressed or st.canceled:
+			var was_pinch := _pinch.is_pinching()
+			_pinch.on_touch_release(st.index)
+			if _remove_sweep_active and _remove_sweep_pointer == st.index:
+				end_remove_sweep()
+			if was_pinch:
+				_sym_press_active = false
+				_dragging_sym_axis = false
+				_sym_drag_moved = false
+	elif event is InputEventScreenDrag and not is_modal_open():
+		var sd := event as InputEventScreenDrag
+		if _pinch.is_two_finger_active() and _pinch.has_touch(sd.index):
+			var step := _pinch.on_touch_drag(sd.index, sd.position)
+			_apply_pinch_zoom_pan(step)
+			get_viewport().set_input_as_handled()
+			return
+		if _pinch.has_touch(sd.index):
+			_pinch.sync_drag_position(sd.index, sd.position)
+			if _pinch.is_pinching():
+				get_viewport().set_input_as_handled()
+				return
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouse and event.device == -1:
 		return
@@ -2855,7 +2922,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif ke.is_action_pressed("zoom_out") or ke.keycode == KEY_MINUS:
 			set_camera_zoom(camera.zoom.x / 1.15)
 	elif event is InputEventMagnifyGesture and not is_modal_open():
-		set_camera_zoom(camera.zoom.x * (event as InputEventMagnifyGesture).factor)
+		if _pinch.should_ignore_magnify():
+			return
+		var mg := event as InputEventMagnifyGesture
+		var safe_factor := clampf(float(mg.factor), 0.80, 1.25)
+		_zoom_camera_at_screen(camera.zoom.x * safe_factor, mg.position)
 	elif event is InputEventMouseMotion and not test_flight_active and not is_modal_open():
 		var mm := event as InputEventMouseMotion
 		var need_redraw := false
@@ -2909,10 +2980,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_open_drawer("")
 			return
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			set_camera_zoom(camera.zoom.x * 1.14)
+			_zoom_camera_at_screen(camera.zoom.x * 1.14, mb.position)
 			return
 		if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			set_camera_zoom(camera.zoom.x / 1.14)
+			_zoom_camera_at_screen(camera.zoom.x / 1.14, mb.position)
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if is_screen_on_axis_arrow(mb.position):
@@ -2935,16 +3006,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			begin_remove_sweep(_viewport_to_world(mb.position), -1)
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
-		if st.pressed:
+		if st.pressed and not st.canceled:
 			if _is_on_ui(st.position):
 				return
-			_touch_points[st.index] = st.position
-			if _touch_points.size() >= 2:
+			var became_pinch := _pinch.on_touch_press(st.index, st.position)
+			if became_pinch:
 				_sym_press_active = false
 				_dragging_sym_axis = false
-				end_remove_sweep()
-				var pts := _touch_points.values()
-				_pinch_prev_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+				_sym_drag_moved = false
+				if _remove_sweep_active:
+					end_remove_sweep()
+				# 2손가락 핀치 시작 직전 180ms 이내 첫 손가락의 의도치 않은 파츠 설치 롤백
+				if _last_touch_place_index != -1 and _last_touch_place_index != st.index and (Time.get_ticks_msec() - _last_touch_place_msec) <= 180 and _undo_stack.size() == _last_touch_place_undo_size:
+					_last_touch_place_index = -1
+					undo()
+				return
+			if _pinch.is_in_grace():
 				return
 			if not open_drawer.is_empty():
 				set_open_drawer("")
@@ -2966,15 +3043,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			if remove_mode:
 				begin_remove_sweep(world_pos, st.index)
 			else:
-				try_interact_world(world_pos, false, true)
+				var placed := try_interact_world(world_pos, false, true)
+				if placed:
+					_last_touch_place_msec = Time.get_ticks_msec()
+					_last_touch_place_index = st.index
+					_last_touch_place_undo_size = _undo_stack.size()
 		else:
-			_touch_points.erase(st.index)
-			if _touch_points.size() < 2:
-				_pinch_prev_dist = 0.0
+			var was_pinch := _pinch.is_pinching()
+			_pinch.on_touch_release(st.index)
 			if _remove_sweep_active and _remove_sweep_pointer == st.index:
 				end_remove_sweep()
 				return
-			if _sym_press_active and _touch_points.is_empty():
+			if was_pinch:
+				_sym_press_active = false
+				_dragging_sym_axis = false
+				_sym_drag_moved = false
+				return
+			if _sym_press_active and _pinch.touch_count() == 0:
 				var was_arrow := _sym_press_arrow
 				var was_moved := _sym_drag_moved
 				_sym_press_active = false
@@ -2988,16 +3073,15 @@ func _unhandled_input(event: InputEvent) -> void:
 					try_interact_world(wp, false, true)
 	elif event is InputEventScreenDrag and not is_modal_open():
 		var sd := event as InputEventScreenDrag
-		if _touch_points.has(sd.index):
-			_touch_points[sd.index] = sd.position
-		if _touch_points.size() >= 2:
-			var pts := _touch_points.values()
-			var dist := (pts[0] as Vector2).distance_to(pts[1] as Vector2)
-			if _pinch_prev_dist > 8.0 and dist > 8.0:
-				set_camera_zoom(camera.zoom.x * (dist / _pinch_prev_dist))
-			_pinch_prev_dist = dist
-			camera.offset -= sd.relative * 0.5 / maxf(0.14, camera.zoom.x)
-		elif not test_flight_active:
+		if _pinch.is_two_finger_active() and _pinch.has_touch(sd.index):
+			var step := _pinch.on_touch_drag(sd.index, sd.position)
+			_apply_pinch_zoom_pan(step)
+			return
+		if _pinch.is_pinching():
+			_pinch.sync_drag_position(sd.index, sd.position)
+			return
+		_pinch.sync_drag_position(sd.index, sd.position)
+		if not test_flight_active:
 			if _sym_press_active:
 				if not _sym_drag_moved and sd.position.distance_to(_sym_press_screen) >= 8.0:
 					_sym_drag_moved = true

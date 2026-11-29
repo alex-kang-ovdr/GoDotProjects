@@ -16,6 +16,7 @@ const TrackingVisual = preload("res://scripts/target_tracking_visual.gd")
 const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
 const FlickScrollScript = preload("res://scripts/flick_scroll_container.gd")
 const UiTheme = preload("res://scripts/ui_scale_theme.gd")
+const TouchPinchScript = preload("res://scripts/touch_pinch_helper.gd")
 
 const SLIDER_SPECS := [
 	{"key": "reel_force", "label": "끌어당기기 힘 (Pull Force)", "min": 1000.0, "max": 80000.0, "step": 1000.0, "fmt": "%.0f"},
@@ -78,9 +79,11 @@ var tracking_order = TrackingOrderScript.new()
 var _pointer_down_pos := Vector2.ZERO
 var _pointer_dragged := false
 var _active_touch_id := -1
-var _pinch_touches: Dictionary = {}
-var _pinch_active := false
-var _pinch_prev_dist := 0.0
+var _pinch: TouchPinchHelper = TouchPinchScript.new()
+var _pinch_touches: Dictionary = _pinch.touches
+var _pre_touch_nav_active := false
+var _pre_touch_nav_target := Vector2.ZERO
+var _first_touch_msec: int = -100000
 var _touch_forward := false
 var _touch_reverse := false
 var _touch_turn_left := false
@@ -590,10 +593,8 @@ func _is_point_on_ui(screen_pos: Vector2) -> bool:
 	return false
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_pinch_touches.clear()
-		_pinch_active = false
-		_pinch_prev_dist = 0.0
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_pinch.reset()
 		_active_touch_id = -1
 		_pointer_dragged = false
 		_touch_forward = false
@@ -603,14 +604,22 @@ func _notification(what: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and (not event.pressed or event.canceled):
-		_pinch_touches.erase(event.index)
-		if _pinch_touches.size() < 2:
-			_pinch_prev_dist = 0.0
-		if _pinch_touches.is_empty():
-			_pinch_active = false
+		_pinch.on_touch_release(event.index)
 		if event.index == _active_touch_id and not tracking_order.dragging:
 			_active_touch_id = -1
 			_pointer_dragged = false
+	elif event is InputEventScreenDrag:
+		if _pinch.is_two_finger_active() and _pinch.has_touch(event.index):
+			var step := _pinch.on_touch_drag(event.index, event.position)
+			if bool(step.get("apply", false)):
+				_set_zoom(camera.zoom.x * float(step.get("zoom_ratio", 1.0)))
+			get_viewport().set_input_as_handled()
+			return
+		if _pinch.has_touch(event.index):
+			_pinch.sync_drag_position(event.index, event.position)
+			if _pinch.is_pinching():
+				get_viewport().set_input_as_handled()
+				return
 	if tracking_order.dragging:
 		if event is InputEventMouse and event.device == -1:
 			return
@@ -703,50 +712,52 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("zoom_out"):
 			_set_zoom(camera.zoom.x / 1.15)
 	elif event is InputEventMagnifyGesture:
-		_set_zoom(camera.zoom.x * float(event.factor))
+		if _pinch.should_ignore_magnify():
+			return
+		_set_zoom(camera.zoom.x * clampf(float(event.factor), 0.80, 1.25))
 	elif event is InputEventScreenTouch:
 		if event.pressed and not event.canceled:
 			if _is_point_on_ui(event.position):
 				return
-			_pinch_touches[event.index] = event.position
-			if _pinch_touches.size() >= 2:
-				_pinch_active = true
+			if _pinch.touch_count() == 0:
+				_pre_touch_nav_active = navigation_active
+				_pre_touch_nav_target = navigation_target
+				_first_touch_msec = Time.get_ticks_msec()
+			if _pinch.on_touch_press(event.index, event.position):
 				_active_touch_id = -1
 				_pointer_dragged = false
 				if tracking_order.dragging:
 					tracking_order.cancel()
-				var pts := _pinch_touches.values()
-				_pinch_prev_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+				if (Time.get_ticks_msec() - _first_touch_msec) <= 220:
+					navigation_active = _pre_touch_nav_active
+					navigation_target = _pre_touch_nav_target
 				return
-			_pinch_active = false
-			if _active_touch_id != -1 and not _pinch_touches.has(_active_touch_id):
+			if _pinch.is_in_grace():
+				return
+			if _active_touch_id != -1 and not _pinch.has_touch(_active_touch_id):
 				_active_touch_id = -1
 			_active_touch_id = event.index
 			_pointer_down_pos = event.position
 			_pointer_dragged = false
 			_begin_world_pointer(event.position, true)
 		else:
-			_pinch_touches.erase(event.index)
-			if _pinch_touches.size() < 2:
-				_pinch_prev_dist = 0.0
-			if _pinch_active:
-				if _pinch_touches.is_empty():
-					_pinch_active = false
+			var was_pinch := _pinch.is_pinching()
+			_pinch.on_touch_release(event.index)
+			if was_pinch:
 				return
 			if event.index == _active_touch_id:
 				_active_touch_id = -1
 				_pointer_dragged = false
 	elif event is InputEventScreenDrag:
-		if _pinch_touches.has(event.index):
-			_pinch_touches[event.index] = event.position
-		if _pinch_touches.size() >= 2:
-			_pinch_active = true
-			var pts := _pinch_touches.values()
-			var dist := (pts[0] as Vector2).distance_to(pts[1] as Vector2)
-			if _pinch_prev_dist > 12.0 and dist > 12.0:
-				_set_zoom(camera.zoom.x * (dist / _pinch_prev_dist))
-			_pinch_prev_dist = dist
+		if _pinch.is_two_finger_active() and _pinch.has_touch(event.index):
+			var step := _pinch.on_touch_drag(event.index, event.position)
+			if bool(step.get("apply", false)):
+				_set_zoom(camera.zoom.x * float(step.get("zoom_ratio", 1.0)))
 			return
+		if _pinch.is_pinching():
+			_pinch.sync_drag_position(event.index, event.position)
+			return
+		_pinch.sync_drag_position(event.index, event.position)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_set_zoom(camera.zoom.x * 1.12)
