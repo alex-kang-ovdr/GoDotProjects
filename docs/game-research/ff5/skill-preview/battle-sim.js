@@ -60,6 +60,9 @@
     berserk: { txt: "광", bg: "#d93434" },
     paralyze: { txt: "마", bg: "#c49422" },
     float: { txt: "부", bg: "#3fa7d6" },
+    petrify: { txt: "석", bg: "#7d828f" },
+    toad: { txt: "개", bg: "#2ca84a" },
+    mini: { txt: "소", bg: "#3b84d4" },
   };
 
   const BATTLE_ITEMS = [
@@ -311,6 +314,9 @@
       this.flashAlpha = 0;
       this.flashColor = "#ffffff";
       this.dimAlpha = 0;
+      this.backdropDeathTimer = 0;
+      this.backdropDeathMax = 0;
+      this._isScrubbingVfx = false;
       this.logs = [];
 
       // Phase 15 Interactive VFX & Sound Studio State
@@ -427,6 +433,10 @@
       this.studioPaneBgmBox = document.getElementById("studioTabBgmBox");
       this.studioLayerReplayBtn = document.getElementById("studioLayerReplayBtn");
       this.studioVfxPauseBtn = document.getElementById("studioVfxPauseBtn");
+      this.studioStepBackBtn = document.getElementById("studioStepBackBtn");
+      this.studioStepFwdBtn = document.getElementById("studioStepFwdBtn");
+      this.studioVfxScrub = document.getElementById("studioVfxScrub");
+      this.studioScrubTime = document.getElementById("studioScrubTime");
       this.studioVfxSpeedSel = document.getElementById("studioVfxSpeedSel");
       this.studioResetLayersBtn = document.getElementById("studioResetLayersBtn");
       this.studioLayerSummary = document.getElementById("studioLayerSummary");
@@ -501,6 +511,57 @@
           this.vfxPlayer.setPaused(nextP);
           this.studioVfxPauseBtn.textContent = nextP ? "▶ 재개" : "⏸ 일시정지";
           this.studioVfxPauseBtn.classList.toggle("live-active", nextP);
+        });
+      }
+      const ensurePrimaryPrimedForScrub = () => {
+        if (!this.vfxPlayer || !this.selVfx) return false;
+        const an = this.selVfx.value;
+        if (!an || !this.vfxPlayer.hasDef(an)) return false;
+        if (!this.vfxPlayer.lastPlayArgs || this.vfxPlayer.lastPlayArgs.assetName !== an) {
+          const isHealOrBuff = /cure|curaga|raise|protect|shell|blink|haste|regen|float|carbuncle|golem|mightyguard|phoenix/.test(an);
+          const tgs = isHealOrBuff ? this.units.party : this.units.enemies;
+          const caster = this.units.party[0] || { x: 380, y: 110, isEnemy: false };
+          this.vfxPlayer.clear();
+          this.vfxPlayer.play(an, { targets: tgs, caster, isAll: tgs.length > 1, label: an });
+        }
+        return true;
+      };
+      const syncScrubUi = (info) => {
+        if (!info) return;
+        if (this.studioVfxScrub) {
+          const pct = info.dur > 0 ? Math.max(0, Math.min(1000, Math.round((info.t / info.dur) * 1000))) : 0;
+          this.studioVfxScrub.value = String(pct);
+        }
+        if (this.studioScrubTime) {
+          this.studioScrubTime.textContent = `${info.t.toFixed(2)} / ${info.dur.toFixed(2)}s`;
+        }
+        if (this.studioVfxPauseBtn && info.paused) {
+          this.studioVfxPauseBtn.textContent = "▶ 재개";
+          this.studioVfxPauseBtn.classList.add("live-active");
+        }
+      };
+      if (this.studioStepBackBtn) {
+        this.studioStepBackBtn.addEventListener("click", () => {
+          if (!ensurePrimaryPrimedForScrub() || !this.vfxPlayer.stepPrimary) return;
+          syncScrubUi(this.vfxPlayer.stepPrimary(-1 / 30));
+        });
+      }
+      if (this.studioStepFwdBtn) {
+        this.studioStepFwdBtn.addEventListener("click", () => {
+          if (!ensurePrimaryPrimedForScrub() || !this.vfxPlayer.stepPrimary) return;
+          syncScrubUi(this.vfxPlayer.stepPrimary(1 / 30));
+        });
+      }
+      if (this.studioVfxScrub) {
+        this.studioVfxScrub.addEventListener("pointerdown", () => { this._isScrubbingVfx = true; });
+        this.studioVfxScrub.addEventListener("pointerup", () => { this._isScrubbingVfx = false; });
+        this.studioVfxScrub.addEventListener("change", () => { this._isScrubbingVfx = false; });
+        this.studioVfxScrub.addEventListener("input", () => {
+          if (!ensurePrimaryPrimedForScrub() || !this.vfxPlayer.seekPrimaryTo) return;
+          const info = this.vfxPlayer.getPrimaryTime();
+          if (!info) return;
+          const targetT = (Number(this.studioVfxScrub.value) / 1000) * info.dur;
+          syncScrubUi(this.vfxPlayer.seekPrimaryTo(targetT));
         });
       }
       if (this.studioVfxSpeedSel) {
@@ -1315,14 +1376,21 @@
           defending: false,
           hurtTimer: 0,
           castFlash: 0,
+          deathTimer: 0,
+          deathMax: 0,
           atb: this.mode === "preview" ? (idx === 0 && e.category === "enemy" ? 15 : 25) : Math.random() * 45,
           ai: new window.FF5BattleEngine.MonsterAiVm(m.ai_script, this.abilitiesById, this.bossMessages),
         };
       });
 
-      // Preload sprites
+      // Preload sprites (including Phase 17 Toad & Mini status sprites!)
       party.forEach((u) => {
         Object.values(u.poses || {}).forEach((s) => this.loadImg(s));
+        const stMap = this.simData.party_status_sprites?.[u.pid];
+        if (stMap) {
+          Object.values(stMap.toad || {}).forEach((s) => this.loadImg(s));
+          Object.values(stMap.mini || {}).forEach((s) => this.loadImg(s));
+        }
         if (u.weapon?.sprite) this.loadImg(u.weapon.sprite);
       });
       enemies.forEach((u) => {
@@ -1361,6 +1429,8 @@
       this.shakeTime = 0;
       this.flashAlpha = 0;
       this.dimAlpha = 0;
+      this.backdropDeathTimer = 0;
+      this.backdropDeathMax = 0;
       this.logs = [];
       if (this.cmdDrawerEl) this.cmdDrawerEl.classList.add("hidden");
 
@@ -1938,10 +2008,14 @@
       }
     }
 
-    resolveSkillVfxName(skill, profile) {
+    resolveSkillVfxName(skill, profile, caster = null) {
       if (skill?.vfx_name) return skill.vfx_name;
       if (profile.isCoin) return "ef_ff5_zeninage";
       if (profile.isGolem) return "ef_ff5_golem";
+      // Phase 17: Authentic weapon.csv battle_effect_asset_id for physical weapon swings (Arrow, SlashBlue, Sound, Axe, etc.)!
+      if (profile.isPhysical && !profile.isThrow && caster && !caster.isEnemy && caster.weapon?.vfx_name) {
+        return caster.weapon.vfx_name;
+      }
       if (profile.isHeal) return "ef_ff0_curaga";
       if (profile.isBuff) return "ef_ff0_protect";
       const map = {
@@ -2008,7 +2082,17 @@
         });
         this.studioTlStartTs = performance.now();
         this.studioTlTotalDur = maxEnd;
-        if (this.studioOpen) this.renderStudioTimeline();
+        if (this.vfxPlayer && this.vfxPlayer.paused) {
+          this.vfxPlayer.setPaused(false);
+          if (this.studioVfxPauseBtn) {
+            this.studioVfxPauseBtn.textContent = "⏸ 일시정지";
+            this.studioVfxPauseBtn.classList.remove("live-active");
+          }
+        }
+        if (this.studioOpen) {
+          if (this.studioTab === "vfx_layers") this.renderStudioLayers();
+          else this.renderStudioTimeline();
+        }
         if (this.studioLoopVfx && !this.backdrop.classList.contains("hidden")) {
           this.studioTlLoopTimer = window.setTimeout(() => {
             if (this.studioLoopVfx && !this.backdrop.classList.contains("hidden")) {
@@ -2178,6 +2262,13 @@
           pl.a === 0 ? "애니활성" : "",
           pl.rm === 1 ? "스트레치" : pl.rm === 5 ? "None" : "",
           pl.szy ? "3D크기" : "",
+          pl.cv ? "드래그" : "",
+          pl.ns ? "노이즈" : "",
+          pl.ptl ? "파티클트레일" : "",
+          pl.frc ? "외력" : "",
+          pl.subs ? `서브이미터(${pl.subs.length})` : "",
+          pl.subt ? "서브타깃" : "",
+          m.dis ? "디졸브" : "",
           m.sc ? `UV스크롤(${m.sc[0]},${m.sc[1]})` : "",
           m.gr ? "그라데이션" : "",
           m.b === "additive" ? "가산" : m.b === "subtract" ? "감산" : "알파",
@@ -2192,6 +2283,16 @@
 
       html += `<div class="vfx-layer-grid">${rows.join("")}</div>`;
       this.studioLayersBox.innerHTML = html;
+
+      if (this.studioScrubTime && this.vfxPlayer.getPrimaryTime) {
+        const pt = this.vfxPlayer.getPrimaryTime();
+        const dur = pt && pt.an === an ? pt.dur : Math.max(0.55, Number(def.dur || 1.2));
+        const curT = pt && pt.an === an ? pt.t : 0;
+        this.studioScrubTime.textContent = `${curT.toFixed(2)} / ${dur.toFixed(2)}s`;
+        if (this.studioVfxScrub && !this._isScrubbingVfx) {
+          this.studioVfxScrub.value = String(Math.max(0, Math.min(1000, Math.round((curT / dur) * 1000))));
+        }
+      }
 
       this.studioLayersBox.querySelectorAll("[data-lmute]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2507,6 +2608,19 @@
         if (!active) this.studioTlStartTs = 0;
       }
 
+      // Update Phase 17 Interactive Frame Scrubber while playing
+      if (this.studioTab === "vfx_layers" && !this._isScrubbingVfx && this.vfxPlayer && this.vfxPlayer.getPrimaryTime) {
+        const pt = this.vfxPlayer.getPrimaryTime();
+        if (pt && pt.active && pt.dur > 0) {
+          if (this.studioVfxScrub) {
+            this.studioVfxScrub.value = String(Math.max(0, Math.min(1000, Math.round((pt.t / pt.dur) * 1000))));
+          }
+          if (this.studioScrubTime) {
+            this.studioScrubTime.textContent = `${pt.t.toFixed(2)} / ${pt.dur.toFixed(2)}s`;
+          }
+        }
+      }
+
       // Update BGM Jukebox playhead
       if (this.studioTab === "bgm_box" && this.studioBgmList && this.sfx.getBgmProgress) {
         const prog = this.sfx.getBgmProgress();
@@ -2525,7 +2639,7 @@
       if (allTgs.length === 0) return;
       const tgs = p.isRapid ? [allTgs[Math.floor(Math.random() * allTgs.length)]] : allTgs;
 
-      const vfxName = this.resolveSkillVfxName(act.skill, p);
+      const vfxName = this.resolveSkillVfxName(act.skill, p, act.caster);
       let playedAuthenticVfx = false;
       let vfxDef = null;
       if (this.vfxPlayer && (hitIndex === 0 || p.isRapid)) {
@@ -2680,7 +2794,18 @@
 
           if (tg.isEnemy && prevHp > 0 && tg.hp === 0) {
             enemyDiedAny = true;
-            if (tg.isBoss || tg.maxHp >= 5000) enemyDiedBoss = true;
+            const bigBoss = !!(tg.isBoss || tg.maxHp >= 5000);
+            if (bigBoss) enemyDiedBoss = true;
+            // Phase 17: Authentic FF5 enemy/boss horizontal scanline disintegration animation!
+            tg.deathMax = bigBoss ? 2.5 : 1.15;
+            tg.deathTimer = tg.deathMax;
+            if (bigBoss) this.shakeTime = Math.max(this.shakeTime, 0.55);
+            const encNow = this.getEncounterPreset();
+            if (encNow?.backdrop_sprite && this.units.enemies.every((e) => e.hp <= 0)) {
+              this.backdropDeathMax = 2.6;
+              this.backdropDeathTimer = 2.6;
+              enemyDiedBoss = true;
+            }
           }
           // Live mode: Necrophobe Barrier check immediately when a Barrier falls!
           if (this.mode === "live" && tg.id === 386 && prevHp > 0 && tg.hp === 0) {
@@ -2810,7 +2935,39 @@
       [...this.units.party, ...this.units.enemies].forEach((u) => {
         if (u.hurtTimer > 0) u.hurtTimer = Math.max(0, u.hurtTimer - dt);
         if (u.castFlash > 0) u.castFlash = Math.max(0, u.castFlash - dt);
+        if (u.deathTimer > 0) {
+          u.deathTimer = Math.max(0, u.deathTimer - dt);
+          if (Math.random() < (u.isBoss ? 0.55 : 0.25)) {
+            this.particles.push({
+              kind: "orb",
+              x: u.x + (Math.random() - 0.5) * (u.isBoss ? 72 : 34),
+              y: u.y + (Math.random() - 0.5) * (u.isBoss ? 68 : 30),
+              vx: (Math.random() - 0.5) * 32,
+              vy: -36 - Math.random() * 52,
+              size: u.isBoss ? 3.5 : 2.5,
+              color: Math.random() < 0.5 ? "#ff6826" : "#ffd866",
+              life: 0.42,
+              maxLife: 0.42,
+            });
+          }
+        }
       });
+      if (this.backdropDeathTimer > 0) {
+        this.backdropDeathTimer = Math.max(0, this.backdropDeathTimer - dt);
+        if (Math.random() < 0.75) {
+          this.particles.push({
+            kind: "orb",
+            x: 118 + (Math.random() - 0.5) * 140,
+            y: 112 + (Math.random() - 0.5) * 130,
+            vx: (Math.random() - 0.5) * 40,
+            vy: -45 - Math.random() * 65,
+            size: 4,
+            color: Math.random() < 0.5 ? "#ff5222" : "#ffe680",
+            life: 0.52,
+            maxLife: 0.52,
+          });
+        }
+      }
 
       this.particles = this.particles.filter((pt) => {
         pt.life -= dt;
@@ -3015,7 +3172,11 @@
             c.pose = "LeftAttack_01";
           } else if (p.isPhysical && tgs[0]) {
             c.x = tgs[0].x + 34;
-            c.pose = Math.floor(act.t * 16) % 2 ? "LeftAttack_00" : "LeftAttack_01";
+            const useRightHand = p.hasDualWield && (act.hitDone % 2 === 1) && c.poses?.RightAttack_00;
+            const swingStep = Math.floor(act.t * 16) % 2;
+            c.pose = useRightHand
+              ? (swingStep ? "RightAttack_00" : "RightAttack_01")
+              : (swingStep ? "LeftAttack_00" : "LeftAttack_01");
           }
         }
         const expected = Math.min(p.multiHits, Math.floor(act.t / hitInt) + 1);
@@ -3066,6 +3227,47 @@
       ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
     }
 
+    /** Phase 17: Authentic FF5 enemy/boss crimson-orange horizontal scanline disintegration */
+    _drawDisintegratingSprite(ctx, img, dx, dy, dw, dh, prog, isBoss) {
+      const p = Math.max(0, Math.min(1, prog));
+      const inv = 1 - p;
+      if (inv <= 0.01) return;
+      const strips = Math.max(12, Math.min(64, Math.round(dh / 2)));
+      const srcStripH = img.naturalHeight / strips;
+      const dstStripH = dh / strips;
+      const nowTick = Math.floor(performance.now() * 0.032);
+      ctx.save();
+      for (let i = 0; i < strips; i++) {
+        const rowFrac = i / strips;
+        // Dissolve progressively from top & alternating horizontal scanlines
+        const threshold = rowFrac * 0.55 + ((i % 2) * 0.14);
+        const stripLife = Math.max(0, Math.min(1, (inv - (1 - threshold) * 0.22) / 0.78));
+        if (stripLife <= 0.02) continue;
+        const spread = (i % 2 === 0 ? 1 : -1) * p * p * (isBoss ? 26 : 14);
+        const jitter = (Math.sin(i * 1.9 + p * 28) * p * (isBoss ? 5 : 2.5));
+        ctx.globalAlpha = Math.max(0, Math.min(1, stripLife * (nowTick % 2 === 0 ? 1.0 : 0.78)));
+        ctx.drawImage(
+          img,
+          0,
+          i * srcStripH,
+          img.naturalWidth,
+          srcStripH,
+          Math.round(dx + spread + jitter),
+          Math.round(dy + i * dstStripH - p * (isBoss ? 12 : 6)),
+          dw,
+          Math.ceil(dstStripH)
+        );
+      }
+      // Iconic FF5 fiery crimson-orange dissolve flash overlay
+      if (nowTick % 2 === 0 && p < 0.88) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = Math.max(0, inv * (isBoss ? 0.52 : 0.36));
+        ctx.fillStyle = isBoss ? "#ff4e1a" : "#ff8833";
+        ctx.fillRect(Math.round(dx), Math.round(dy), dw, Math.round(dh * inv));
+      }
+      ctx.restore();
+    }
+
     render() {
       const ctx = this.ctx;
       ctx.save();
@@ -3106,27 +3308,47 @@
         }
       }
 
-      // 2. Encounter Boss Backdrop (e.g. Neo Exdeath giant composite sprite behind 4 target parts!)
+      // 2. Encounter Boss Backdrop (e.g. Neo Exdeath giant composite sprite behind 4 target parts + boss death disintegration!)
       const enc = this.getEncounterPreset();
       const anyEnemyAlive = this.units.enemies.some((e) => e.hp > 0);
-      if (enc?.backdrop_sprite && anyEnemyAlive) {
+      if (enc?.backdrop_sprite && (anyEnemyAlive || this.backdropDeathTimer > 0)) {
         const bimg = this.loadImg(enc.backdrop_sprite);
         if (bimg && bimg.complete && bimg.naturalWidth > 0) {
           const ratio = Math.min(188 / bimg.naturalWidth, 174 / bimg.naturalHeight, 2.0);
           const dw = Math.round(bimg.naturalWidth * ratio);
           const dh = Math.round(bimg.naturalHeight * ratio);
-          const hurtAny = this.units.enemies.some((e) => e.hurtTimer > 0 && Math.floor(e.hurtTimer * 24) % 2 === 0);
-          if (!hurtAny) {
-            ctx.drawImage(bimg, Math.round(118 - dw / 2), Math.round(112 - dh / 2), dw, dh);
+          const bx = Math.round(118 - dw / 2);
+          const by = Math.round(112 - dh / 2);
+          if (!anyEnemyAlive && this.backdropDeathTimer > 0) {
+            const prog = 1 - this.backdropDeathTimer / Math.max(0.1, this.backdropDeathMax || 2.6);
+            this._drawDisintegratingSprite(ctx, bimg, bx, by, dw, dh, prog, true);
+          } else {
+            const hurtAny = this.units.enemies.some((e) => e.hurtTimer > 0 && Math.floor(e.hurtTimer * 24) % 2 === 0);
+            if (!hurtAny) {
+              ctx.drawImage(bimg, bx, by, dw, dh);
+            }
           }
         }
       }
 
-      // 2.5 Enemies + Selected Target Marker
+      // 2.5 Enemies + Authentic Disintegration + Selected Target Marker
       const selEnemy = this.getSelectedEnemy();
       const entShake = this.vfxPlayer && this.vfxPlayer.getEntityShakeOffset ? this.vfxPlayer.getEntityShakeOffset() : { x: 0, y: 0 };
       for (const en of this.units.enemies) {
-        if (en.hp <= 0) continue;
+        if (en.hp <= 0) {
+          if (en.deathTimer > 0 && en.src) {
+            const img = this.loadImg(en.src);
+            if (img && img.complete && img.naturalWidth > 0) {
+              const maxDim = this.units.enemies.length >= 4 ? 54 : en.isBoss ? 128 : 58;
+              const ratio = Math.min(maxDim / img.naturalWidth, maxDim / img.naturalHeight, 2.0);
+              const dw = Math.round(img.naturalWidth * ratio);
+              const dh = Math.round(img.naturalHeight * ratio);
+              const prog = 1 - en.deathTimer / Math.max(0.1, en.deathMax || 1.15);
+              this._drawDisintegratingSprite(ctx, img, Math.round(en.x - dw / 2), Math.round(en.y - dh / 2), dw, dh, prog, !!(en.isBoss || en.maxHp >= 5000));
+            }
+          }
+          continue;
+        }
         const img = en.src ? this.loadImg(en.src) : null;
         const blink = en.hurtTimer > 0 && Math.floor(en.hurtTimer * 24) % 2 === 0;
         const knock = (en.hurtTimer > 0 ? -Math.sin(en.hurtTimer * 25) * 6 : 0) + entShake.x;
@@ -3180,16 +3402,34 @@
         }
       }
 
-      // 3. Party
+      // 3. Party (Phase 17: 12-pose Dying_00/RightAttack, Toad/Mini Sprite Swaps, Float/Petrify/Poison/Sleep/Confuse visuals!)
       const activeMenuPc = this.mode === "live" ? this.getActiveMenuPlayer() : null;
+      const nowSec = performance.now() * 0.001;
       for (const pc of this.units.party) {
-        const poseKey = pc.hp <= 0 ? (pc.poses?.Down_00 ? "Down_00" : "Damage_00") : pc.pose;
-        const img = this.loadImg(pc.poses?.[poseKey] || pc.poses?.Default_00);
+        const isToad = pc.statuses.has("toad");
+        const isMini = !isToad && pc.statuses.has("mini");
+        const stSprites = isToad
+          ? this.simData.party_status_sprites?.[pc.pid]?.toad
+          : isMini
+            ? this.simData.party_status_sprites?.[pc.pid]?.mini
+            : null;
+        const activePoseSet = stSprites && stSprites.Default_00 ? stSprites : pc.poses;
+
+        let poseKey = pc.hp <= 0 ? (activePoseSet?.Down_00 ? "Down_00" : "Damage_00") : pc.pose;
+        if (pc.hp > 0 && pc.hp <= pc.maxHp * 0.25 && poseKey === "Default_00" && !stSprites && pc.poses?.Dying_00) {
+          poseKey = "Dying_00";
+        }
+        if (stSprites && !stSprites[poseKey]) {
+          poseKey = /Attack/.test(poseKey) ? "LeftAttack_00" : poseKey === "Win_00" ? "Win_00" : "Default_00";
+        }
+        const img = this.loadImg(activePoseSet?.[poseKey] || activePoseSet?.Default_00 || pc.poses?.Default_00);
         const blink = pc.hurtTimer > 0 && Math.floor(pc.hurtTimer * 24) % 2 === 0;
+        const floatY = pc.hp > 0 && !pc.airborne && pc.statuses.has("float") ? -10 + Math.sin(nowSec * 5.2 + pc.idx) * 2.5 : 0;
+        const drawY = Math.round(pc.y - 21 + pc.jumpY + floatY);
 
         ctx.fillStyle = "rgba(0,0,0,0.4)";
         ctx.beginPath();
-        ctx.ellipse(pc.x, pc.y + 18, pc.airborne ? 7 : 12, 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(pc.x, pc.y + 18, pc.airborne ? 7 : isMini ? 8 : 12, 4, 0, 0, Math.PI * 2);
         ctx.fill();
 
         if (pc === activeMenuPc) {
@@ -3216,13 +3456,52 @@
           if (pc.blinkStacks > 0) {
             ctx.save();
             ctx.globalAlpha = 0.35;
-            ctx.drawImage(img, Math.round(pc.x - 15), Math.round(pc.y - 21 + pc.jumpY), 42, 42);
+            ctx.drawImage(img, Math.round(pc.x - 15), drawY, 42, 42);
             ctx.restore();
           }
           ctx.save();
           if (pc.hp <= 0) ctx.globalAlpha = 0.5;
-          ctx.drawImage(img, Math.round(pc.x - 21), Math.round(pc.y - 21 + pc.jumpY), 42, 42);
+          if (pc.statuses.has("petrify")) {
+            ctx.filter = "grayscale(1) contrast(1.12) brightness(0.9)";
+          }
+          ctx.drawImage(img, Math.round(pc.x - 21), drawY, 42, 42);
           ctx.restore();
+
+          // Poison subtle violet pulse overlay
+          if (pc.hp > 0 && pc.statuses.has("poison") && Math.sin(nowSec * 7 + pc.idx) > 0.35) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            ctx.fillStyle = "rgba(176, 82, 255, 0.28)";
+            ctx.beginPath();
+            ctx.arc(pc.x, pc.y + floatY, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Sleep floating Zzz indicator
+          if (pc.hp > 0 && pc.statuses.has("sleep")) {
+            const zy = drawY - 2 - ((nowSec * 14) % 10);
+            ctx.save();
+            ctx.font = "bold 9px monospace";
+            ctx.fillStyle = "#081028";
+            ctx.fillText("Zzz", pc.x + 9, zy + 1);
+            ctx.fillStyle = "#9ce6ff";
+            ctx.fillText("Zzz", pc.x + 8, zy);
+            ctx.restore();
+          }
+
+          // Confuse orbiting golden stars
+          if (pc.hp > 0 && pc.statuses.has("confuse")) {
+            ctx.save();
+            for (let si = 0; si < 2; si++) {
+              const ang = nowSec * 6.5 + si * Math.PI;
+              const sx2 = pc.x + Math.cos(ang) * 11;
+              const sy2 = drawY + 2 + Math.sin(ang) * 3.5;
+              ctx.fillStyle = "#ffe066";
+              ctx.fillRect(Math.round(sx2) - 1, Math.round(sy2) - 1, 3, 3);
+            }
+            ctx.restore();
+          }
 
           // Equipped weapon sprite swing (or Spellblade aura)
           if (
@@ -3234,7 +3513,7 @@
             const sw = this.loadImg(weapSrc);
             if (sw && sw.complete && sw.naturalWidth > 0) {
               ctx.save();
-              ctx.translate(pc.x - 16, pc.y - 4 + pc.jumpY);
+              ctx.translate(pc.x - 16, pc.y - 4 + pc.jumpY + floatY);
               ctx.rotate(this.activeAction.phase === "impact" ? -0.9 + Math.sin(this.activeAction.t * 30) * 0.85 : -0.3);
               if (pc.spellblade) {
                 ctx.shadowColor = ATTR_COLORS[pc.spellblade.attrCode]?.[1] || "#ffe066";
@@ -3252,7 +3531,7 @@
           ctx.strokeStyle = scol;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.arc(pc.x - 14, pc.y - 4, 4, 0, Math.PI * 2);
+          ctx.arc(pc.x - 14, pc.y - 4 + floatY, 4, 0, Math.PI * 2);
           ctx.stroke();
         }
       }

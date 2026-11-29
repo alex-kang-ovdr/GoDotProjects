@@ -195,18 +195,25 @@
           <div id="studioTimelineBox" class="studio-timeline-box"></div>
         </div>
 
-        <!-- Tab 1.5: Phase 16 Unity VFX Layer, AnimationClip & Shader Inspector -->
+        <!-- Tab 1.5: Phase 16+17 Unity VFX Layer, AnimationClip, Shuriken v4 & Interactive Frame Scrubber -->
         <div id="studioTabLayers" class="studio-pane hidden">
           <div class="studio-tl-actions">
             <button id="studioLayerReplayBtn" type="button" class="sim-primary-btn compact-btn">▶ 현재 VFX 재생</button>
             <button id="studioVfxPauseBtn" type="button" class="ghost-btn compact-btn">⏸ 일시정지</button>
+            <button id="studioStepBackBtn" type="button" class="ghost-btn compact-btn" title="1프레임 뒤로 (-33ms)">⏮ -1f</button>
+            <button id="studioStepFwdBtn" type="button" class="ghost-btn compact-btn" title="1프레임 앞으로 (+33ms)">⏭ +1f</button>
             <select id="studioVfxSpeedSel" class="studio-mini-sel" aria-label="VFX 슬로우모션 배속">
               <option value="1">배속 1.0x</option>
               <option value="0.5">슬로우 0.5x</option>
               <option value="0.25">프레임 분석 0.25x</option>
             </select>
             <button id="studioResetLayersBtn" type="button" class="ghost-btn compact-btn">👁 전체 레이어 표시</button>
-            <span id="studioLayerSummary" class="studio-meta-pill">Scene Graph · AnimationClip · Trail · Shader</span>
+            <span id="studioLayerSummary" class="studio-meta-pill">Scene Graph · AnimationClip · Shuriken v4</span>
+          </div>
+          <div class="studio-scrub-bar">
+            <span class="studio-scrub-label">🎞 프레임 스크러버</span>
+            <input id="studioVfxScrub" type="range" min="0" max="1000" value="0" aria-label="VFX 타임라인 프레임 스크러버" />
+            <span id="studioScrubTime" class="studio-meta-pill">0.00 / 0.00s</span>
           </div>
           <div id="studioLayersBox" class="studio-layers-box"></div>
         </div>

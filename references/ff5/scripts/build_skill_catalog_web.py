@@ -279,7 +279,11 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     for jid in abp_by_job:
         abp_by_job[jid].sort()
 
-    POSES_CORE = ("Default_00", "Ready_00", "SkillReady_00", "SkillReady_01", "LeftAttack_00", "LeftAttack_01", "Damage_00", "Down_00", "Win_00")
+    POSES_CORE = (
+        "Default_00", "Ready_00", "SkillReady_00", "SkillReady_01",
+        "LeftAttack_00", "LeftAttack_01", "RightAttack_00", "RightAttack_01",
+        "Damage_00", "Dying_00", "Down_00", "Win_00",
+    )
 
     jobs_out = []
     job_sprites_copied = 0
@@ -398,6 +402,22 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                     jposes[pose] = f"sprites/party_jobs/{dst_nm}"
                     party_job_sprites_copied += 1
         party_job_sprites["p005"][str(jid)] = jposes
+
+    # Phase 17: Bundle authentic Toad (bc_ff5_p001_t..p005_t) & Mini (bc_ff5_p001_m..p005_m) status sprites!
+    party_status_sprites: Dict[str, Dict[str, Dict[str, str]]] = {}
+    for pid in ("p001", "p002", "p003", "p004", "p005"):
+        party_status_sprites[pid] = {}
+        for skey, suf in (("toad", "t"), ("mini", "m")):
+            sdir = bc_root / f"bc_ff5_{pid}_{suf}"
+            sposes: Dict[str, str] = {}
+            if sdir.exists():
+                for pose in ("Default_00", "Damage_00", "Down_00", "LeftAttack_00", "Win_00"):
+                    src = sdir / f"{pose}.png"
+                    if src.exists():
+                        dst_nm = f"{pid}_{skey}_{pose}.png"
+                        shutil.copy2(src, party_jobs_out / dst_nm)
+                        sposes[pose] = f"sprites/party_jobs/{dst_nm}"
+            party_status_sprites[pid][skey] = sposes
 
     # Category classification for abilities
     def classify_ability(a: Dict[str, str]) -> Tuple[str, str, int]:
@@ -707,7 +727,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "effective_species": p14w.get("effective_species", []),
                 "trigger_ability_id": p14w.get("trigger_ability_id", 0),
                 "boost_attrs": p14w.get("boost_attrs", []),
-                "vfx_name": p14w.get("vfx_name", ""),
+                "vfx_name": p14w.get("vfx_name", "") or vfx_id_to_asset.get(str(w.get("battle_effect_asset_id") or "0"), ""),
                 "weapon_prog": wp_info.get("weapon_prog", "SWORD"),
                 "data_a": wp_info.get("data_a", 0),
                 "data_b": wp_info.get("data_b", 0),
@@ -1293,7 +1313,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                     active_anim_nids.add(int(tr["nid"]))
 
         def _is_layer_reachable(layer: dict) -> bool:
-            if layer.get("active", True):
+            if layer.get("active", True) or layer.get("is_sub_target", False):
                 return True
             cur = layer.get("nid", -1)
             while cur >= 0:
@@ -1324,6 +1344,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 m_out["sc"] = sc_uv
             if m.get("premul_alpha"):
                 m_out["pm"] = 1
+            if m.get("dissolve"):
+                m_out["dis"] = 1
             if m.get("emission", 0.0) and abs(float(m.get("emission", 0.0))) > 1e-3:
                 m_out["em"] = m.get("emission", 0.0)
 
@@ -1365,6 +1387,18 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             if pl.get("render_mode") == 1:
                 ps_item["lsc"] = pl.get("length_scale", 2.0)
                 ps_item["vsc"] = pl.get("velocity_scale", 0.0)
+            if pl.get("clamp_vel"):
+                ps_item["cv"] = pl["clamp_vel"]
+            if pl.get("noise"):
+                ps_item["ns"] = pl["noise"]
+            if pl.get("p_trail"):
+                ps_item["ptl"] = pl["p_trail"]
+            if pl.get("force"):
+                ps_item["frc"] = pl["force"]
+            if pl.get("sub_emitters"):
+                ps_item["subs"] = pl["sub_emitters"]
+            if pl.get("is_sub_target"):
+                ps_item["subt"] = 1
             comp_ps.append(ps_item)
 
         comp_spr = []
@@ -1613,6 +1647,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "backgrounds": sim_bgs,
             "party": sim_party,
             "party_job_sprites": party_job_sprites,
+            "party_status_sprites": party_status_sprites,
             "weapons": sim_weapons,
             "armors": sim_armors,
             "chanting_vfx": p14.get("chanting_vfx", {}),

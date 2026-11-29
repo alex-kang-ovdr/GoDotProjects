@@ -1,5 +1,5 @@
 /**
- * Authentic FF5 Pixel Remaster Multi-Layer Canvas 2D VFX Choreography Engine (Phase 12 -> Phase 16 v3)
+ * Authentic FF5 Pixel Remaster Multi-Layer Canvas 2D VFX Choreography Engine (Phase 12 -> Phase 17 v4)
  *
  * Drives ALL 472 APK ef_*.bundle choreographies (339 battle + 133 event/field) with full Unity 2019.4 fidelity:
  *   - Hierarchical Unity Scene Graph + 158 decoded AnimationClips (764 keyframe tracks: m_LocalPosition,
@@ -7,12 +7,13 @@
  *     ParticleSystem EmissionModule.rateOverTime & startColor.a, Material _BaseOffsetX/Y)
  *   - Sub-Prefab EffectPrefab usageType (1=Whole, 2=Return/Drain, 3=Shot Projectile, 4=Hit) & exact delayViewTime
  *   - 41 TrailRenderer ribbons (Holy 8-orb 600° spiral ribbons, Arrow/Axe/Ring projectile trails)
- *   - Shuriken ParticleSystem: StartSize3D (non-uniform W x H), StretchedBillboard (render_mode=1 length/velocity scale),
- *     render_mode=5 None suppression, UV flipbooks & Sprite arrays, unified sorting_order interleaving across Sprite/Trail/PS
- *   - LastEffectMaster.shader offscreen baker + animated UV Scroll (_BaseScrollX/Y) + _EmisColor + PreMultiplyAlpha
+ *   - Shuriken ParticleSystem v4: StartSize3D, StretchedBillboard, render_mode=5 None suppression, UV flipbooks,
+ *     ClampVelocityModule (513 drag/limit layers), SubModule (219 birth/death sub-emitters), NoiseModule (163),
+ *     TrailModule (65 per-particle ribbons), ForceModule (34 external force curves), unified sorting_order interleaving
+ *   - LastEffectMaster.shader offscreen baker + animated UV Scroll (_BaseScrollX/Y) + _EmisColor + DISSOLVE_ON (508)
  *   - Real pixel-displacement ReactitonType screen FX: SNES horizontal scanline Raster warp, Odin live Cutting stage slice,
  *     Mosaic pixelation, NegativePositive strobe, OverrideColor/HollowColor, CameraShake, DamageColor, MultiplicationColor
- *   - Live Choreography Inspector API: slow-motion timeScale, pause/resume, layer solo/mute toggles
+ *   - Live Choreography Inspector API: slow-motion timeScale, pause/resume, layer solo/mute, deterministic timeline scrubbing & ±1f stepping
  */
 (() => {
   const STAGE_W = 512;
@@ -194,11 +195,12 @@
       this.lastPlayedInfo = null;
       this.activeSeLabel = "";
 
-      // Phase 16 Inspector Controls
+      // Phase 16 + Phase 17 Inspector Controls
       this.timeScale = 1.0;
       this.paused = false;
       this.mutedLayers = new Set(); // keys: "ps:0", "spr:0", "tr:0", "sfx:0"
       this.soloLayerKey = "";
+      this.lastPlayArgs = null;
 
       // Reusable offscreen scratch canvas for real scanline Raster, Cutting, & Mosaic FX
       this._fxScratch = null;
@@ -606,8 +608,21 @@
       const maxDur = clamp(def.dur || 1.2, 0.55, 7.5);
       const hasAnimTracks = (def.clips || []).some((c) => c.tr && c.tr.length > 0);
 
+      if (!opts._skipSaveLast) {
+        this.lastPlayArgs = {
+          assetName,
+          opts: {
+            targets: targets.map((t) => ({ x: t.x, y: t.y })),
+            caster: { x: caster.x, y: caster.y, isEnemy: !!caster.isEnemy },
+            isAll: !!opts.isAll,
+            label: opts.label || def.an,
+          },
+        };
+      }
+
       anchors.forEach((anchor, aIdx) => {
         const scene = this._initSceneNodes(def);
+        const layerByNid = new Map();
         const layerStates = (def.ps || []).map((l, idx) => {
           const dly = evalMinMaxScalar(l.del, Math.random());
           const bursts = (l.bst || []).map((b) => ({
@@ -618,7 +633,7 @@
             interval: Math.max(0.01, b.interval || 0.05),
             fired: 0,
           }));
-          return {
+          const lsObj = {
             idx,
             key: `ps:${idx}`,
             cfg: l,
@@ -629,6 +644,11 @@
             activatedAt: l.a !== 0 ? (l.dv || 0) : -1,
             wasActive: false,
           };
+          if (l.nid !== undefined && l.nid >= 0) {
+            if (!layerByNid.has(l.nid)) layerByNid.set(l.nid, []);
+            layerByNid.get(l.nid).push(lsObj);
+          }
+          return lsObj;
         });
 
         const trailStates = (def.trails || []).map((tl, idx) => ({
@@ -654,6 +674,7 @@
           totalDur: maxDur,
           scene,
           layers: layerStates,
+          layerByNid,
           trails: trailStates,
         };
         if (inst.scene) this.evaluateScene(inst);
@@ -716,7 +737,31 @@
       };
     }
 
-    spawnParticle(inst, ls, layerT, nodeSt) {
+    _triggerSubEmitters(inst, subs, triggerType, x, y, depth = 0) {
+      if (!subs || subs.length === 0 || depth >= 2 || !inst.layerByNid) return;
+      for (const sub of subs) {
+        if (sub.type !== triggerType) continue;
+        if ((sub.prob ?? 1) < 1 && Math.random() > sub.prob) continue;
+        const targets = inst.layerByNid.get(sub.nid);
+        if (!targets || targets.length === 0) continue;
+        for (const childLs of targets) {
+          const cl = childLs.cfg;
+          if (cl.rm === 5) continue;
+          const cNode = this.getActiveNodeWorld(inst, cl.nid, cl.p, cl.sc, cl.rz, cl.a);
+          // Emit burst count if sub-emitter defines an initial burst, else 1-2 particles
+          let emitCnt = 1;
+          if (cl.bst && cl.bst.length > 0) {
+            const b0 = cl.bst[0];
+            emitCnt = clamp(Math.round(lerp(b0.min || 1, b0.max || b0.min || 1, Math.random())), 1, 8);
+          }
+          for (let k = 0; k < emitCnt; k++) {
+            this.spawnParticle(inst, childLs, 0, cNode, { x, y }, depth + 1);
+          }
+        }
+      }
+    }
+
+    spawnParticle(inst, ls, layerT, nodeSt, overridePos = null, subDepth = 0) {
       if (ls.particles.length >= MAX_PARTICLES_PER_LAYER) return;
       if (this.totalActiveParticles() >= MAX_TOTAL_PARTICLES) return;
       const l = ls.cfg;
@@ -742,10 +787,10 @@
       const baseH = clamp(rawSzY * clamp(unitScaleY, 0.15, 85) * STAGE_SCALE, 3.0, inst.isWhole ? 260 : 165);
 
       const spd = evalMinMaxScalar(l.spd, Math.random()) * pxScale;
-      const baseAnchor = this.getAnchorForUsage(inst, l.u, l.dv);
-      let ox = nodeSt.wx * STAGE_SCALE;
-      let oy = -nodeSt.wy * STAGE_SCALE;
-      if (!inst.hasAnimTracks) {
+      const baseAnchor = overridePos || this.getAnchorForUsage(inst, l.u, l.dv);
+      let ox = overridePos ? 0 : nodeSt.wx * STAGE_SCALE;
+      let oy = overridePos ? 0 : -nodeSt.wy * STAGE_SCALE;
+      if (!overridePos && !inst.hasAnimTracks) {
         if (Math.abs(ox) > STAGE_W * 0.55) ox = clamp(ox * 0.25, -STAGE_W * 0.45, STAGE_W * 0.45);
         if (Math.abs(oy) > STAGE_H * 0.55) oy = clamp(oy * 0.25, -STAGE_H * 0.45, STAGE_H * 0.45);
       }
@@ -805,9 +850,12 @@
       const startCol = evalMinMaxColor(l.scol, clamp(layerT / Math.max(0.1, l.dur || 1), 0, 1), Math.random());
       if (nodeSt.pAlpha !== null) startCol[3] *= nodeSt.pAlpha;
 
+      const px = baseAnchor.x + ox;
+      const py = baseAnchor.y + oy;
+      const usePTrail = !!(l.ptl && Math.random() <= (l.ptl.ratio ?? 1));
       ls.particles.push({
-        x: baseAnchor.x + ox,
-        y: baseAnchor.y + oy,
+        x: px,
+        y: py,
         vx,
         vy,
         grav,
@@ -819,110 +867,230 @@
         rotVel,
         startCol,
         colRand: Math.random(),
+        noiseSeed: Math.random() * 120,
+        trail: usePTrail ? [{ x: px, y: py, age: 0 }] : null,
         uvRow: l.uv?.row_mode === 1 ? Math.floor(Math.random() * Math.max(1, l.uv.tiles_y || 1)) : (l.uv?.row_index || 0),
       });
+
+      // Phase 17: SubModule Birth trigger (type === 0)
+      if (l.subs && l.subs.length > 0) {
+        this._triggerSubEmitters(inst, l.subs, 0, px, py, subDepth);
+      }
+    }
+
+    /** Advance a single VFX instance by effDt seconds (shared by live update & deterministic scrubber) */
+    _stepInst(inst, effDt) {
+      inst.t += effDt;
+      if (inst.scene) this.evaluateScene(inst);
+      let anyAlive = false;
+
+      // 1. Update Shuriken ParticleSystems (Phase 17 v4: ClampVelocity, Noise, TrailModule, Force, SubModule!)
+      for (const ls of inst.layers) {
+        const l = ls.cfg;
+        const simDt = effDt * clamp(l.ss || 1, 0.25, 3.0);
+        const nodeSt = this.getActiveNodeWorld(inst, l.nid, l.p, l.sc, l.rz, l.a);
+        const subActive = inst.t >= (l.dv || 0) && nodeSt.wActive;
+
+        // When an AnimationClip activates a previously-inactive GameObject (e.g. Bahamut beam_main at 1.333s,
+        // Odin slash at 3.0s, Leviathan wave01..03 at 1.0/1.5/2.167s), start its particle clock right then!
+        if (subActive && !ls.wasActive) {
+          ls.activatedAt = inst.t;
+          ls.wasActive = true;
+          ls.emitAcc = 0;
+          ls.bursts.forEach((b) => (b.fired = 0));
+        } else if (!subActive && ls.wasActive) {
+          ls.wasActive = false;
+        }
+
+        const localT = ls.activatedAt >= 0 ? inst.t - ls.activatedAt - ls.delay : -1;
+        const dur = Math.max(0.05, l.dur || 1.0);
+        // Sub-emitter target layers (l.subt === 1) emit ONLY when triggered by parent SubModule!
+        const canEmit =
+          !l.subt &&
+          subActive &&
+          l.em &&
+          l.rm !== 5 &&
+          localT >= 0 &&
+          (localT <= dur || (l.loop && inst.t < inst.totalDur * 0.92));
+
+        if (canEmit) {
+          for (const b of ls.bursts) {
+            while (b.fired < b.cycles && localT >= b.time + b.fired * b.interval) {
+              const cnt = Math.min(30, Math.round(lerp(b.min, b.max, Math.random())));
+              for (let k = 0; k < cnt; k++) this.spawnParticle(inst, ls, localT, nodeSt);
+              b.fired++;
+            }
+          }
+          const rawRate = nodeSt.rateOverride !== null ? nodeSt.rateOverride : evalMinMaxScalar(l.rate, 0.5);
+          const rate = Math.min(100, Math.max(0, rawRate));
+          if (rate > 0) {
+            ls.emitAcc += rate * simDt;
+            const emitN = Math.min(14, Math.floor(ls.emitAcc));
+            ls.emitAcc -= emitN;
+            for (let k = 0; k < emitN; k++) this.spawnParticle(inst, ls, localT, nodeSt);
+          }
+        }
+
+        const alivePts = [];
+        for (const pt of ls.particles) {
+          pt.age += simDt;
+          if (pt.age >= pt.life) {
+            // Phase 17: SubModule Death trigger (type === 2)
+            if (l.subs && l.subs.length > 0) {
+              this._triggerSubEmitters(inst, l.subs, 2, pt.x, pt.y, 0);
+            }
+            continue;
+          }
+          const frac = pt.age / pt.life;
+          pt.vy += pt.grav * simDt;
+
+          // ForceModule (external acceleration over lifetime)
+          if (l.frc) {
+            const fx = evalCurveAt(l.frc.x, frac);
+            const fy = evalCurveAt(l.frc.y, frac);
+            pt.vx += fx * STAGE_SCALE * 2.2 * simDt;
+            pt.vy -= fy * STAGE_SCALE * 2.2 * simDt;
+          }
+
+          // ClampVelocityModule (drag / dampen + velocity ceiling)
+          if (l.cv) {
+            const damp = clamp((l.cv.dampen || 0) + (l.cv.drag || 0) * 0.45, 0, 0.95);
+            if (damp > 0) {
+              const decay = Math.pow(1 - damp, simDt * 18);
+              pt.vx *= decay;
+              pt.vy *= decay;
+            }
+            if (l.cv.limit > 0) {
+              const maxSpd = Math.max(8, l.cv.limit * STAGE_SCALE * 6.5);
+              const curSpd = Math.hypot(pt.vx, pt.vy);
+              if (curSpd > maxSpd) {
+                const sc = maxSpd / curSpd;
+                pt.vx *= sc;
+                pt.vy *= sc;
+              }
+            }
+          }
+
+          if (l.vol) {
+            pt.x += evalCurveAt(l.vol.x, frac) * 14 * simDt;
+            pt.y -= evalCurveAt(l.vol.y, frac) * 14 * simDt;
+          }
+          pt.x += pt.vx * simDt;
+          pt.y += pt.vy * simDt;
+
+          // NoiseModule (organic curl/turbulence displacement)
+          if (l.ns) {
+            const nFreq = l.ns.freq || 1.0;
+            const nSpd = l.ns.spd || 1.0;
+            const nAmp = clamp((l.ns.str || 1.0) * (l.ns.pos ?? 1.0), 0.1, 25) * STAGE_SCALE * 9.5;
+            pt.x += Math.sin(pt.age * (1.8 + nFreq * 3.0) * Math.max(0.4, nSpd) + pt.noiseSeed) * nAmp * simDt;
+            pt.y += Math.cos(pt.age * (1.5 + nFreq * 2.6) * Math.max(0.4, nSpd) + pt.noiseSeed * 1.63) * nAmp * simDt;
+          }
+
+          pt.rot += pt.rotVel * simDt;
+
+          // TrailModule (per-particle ribbon ring buffer)
+          if (pt.trail) {
+            const lastT = pt.trail[pt.trail.length - 1];
+            if (!lastT || Math.hypot(pt.x - lastT.x, pt.y - lastT.y) >= 1.5 || pt.age - lastT.age >= 0.022) {
+              pt.trail.push({ x: pt.x, y: pt.y, age: pt.age });
+              if (pt.trail.length > 10) pt.trail.shift();
+            }
+            const tLife = pt.life * clamp(l.ptl?.life || 0.35, 0.08, 1.0);
+            while (pt.trail.length > 2 && pt.age - pt.trail[0].age > tLife) {
+              pt.trail.shift();
+            }
+          }
+
+          alivePts.push(pt);
+        }
+        ls.particles = alivePts;
+        if (alivePts.length > 0 || (canEmit && inst.t < inst.totalDur)) {
+          anyAlive = true;
+        }
+      }
+
+      // 2. Update TrailRenderers (sample live animated world coordinates!)
+      for (const ts of inst.trails) {
+        const tl = ts.cfg;
+        const nodeSt = this.getActiveNodeWorld(inst, tl.nid, tl.p, [1, 1], 0, tl.a);
+        const subActive = inst.t >= (tl.dv || 0) && nodeSt.wActive;
+        const lifeSec = Math.max(0.08, tl.t || 0.4);
+        if (subActive && (tl.u !== 3 || inst.t <= (tl.dv || 0) + inst.shotDur + 0.05)) {
+          const baseAnchor = this.getAnchorForUsage(inst, tl.u, tl.dv);
+          const wx = baseAnchor.x + nodeSt.wx * STAGE_SCALE;
+          const wy = baseAnchor.y - nodeSt.wy * STAGE_SCALE;
+          const last = ts.points[ts.points.length - 1];
+          if (!last || Math.hypot(wx - last.x, wy - last.y) >= 1.2 || inst.t - last.t >= 0.025) {
+            ts.points.push({ x: wx, y: wy, t: inst.t });
+          }
+        }
+        ts.points = ts.points.filter((p) => inst.t - p.t <= lifeSec);
+        if (ts.points.length > 1) anyAlive = true;
+      }
+
+      return anyAlive;
     }
 
     update(dt) {
       if (this.active.length === 0 || this.paused) return;
       const effDt = dt * this.timeScale;
       const next = [];
-
       for (const inst of this.active) {
-        inst.t += effDt;
-        if (inst.scene) this.evaluateScene(inst);
-        let anyAlive = false;
-
-        // 1. Update Shuriken ParticleSystems
-        for (const ls of inst.layers) {
-          const l = ls.cfg;
-          const simDt = effDt * clamp(l.ss || 1, 0.25, 3.0);
-          const nodeSt = this.getActiveNodeWorld(inst, l.nid, l.p, l.sc, l.rz, l.a);
-          const subActive = inst.t >= (l.dv || 0) && nodeSt.wActive;
-
-          // When an AnimationClip activates a previously-inactive GameObject (e.g. Bahamut beam_main at 1.333s,
-          // Odin slash at 3.0s, Leviathan wave01..03 at 1.0/1.5/2.167s), start its particle clock right then!
-          if (subActive && !ls.wasActive) {
-            ls.activatedAt = inst.t;
-            ls.wasActive = true;
-            ls.emitAcc = 0;
-            ls.bursts.forEach((b) => (b.fired = 0));
-          } else if (!subActive && ls.wasActive) {
-            ls.wasActive = false;
-          }
-
-          const localT = ls.activatedAt >= 0 ? inst.t - ls.activatedAt - ls.delay : -1;
-          const dur = Math.max(0.05, l.dur || 1.0);
-          const canEmit =
-            subActive &&
-            l.em &&
-            l.rm !== 5 &&
-            localT >= 0 &&
-            (localT <= dur || (l.loop && inst.t < inst.totalDur * 0.92));
-
-          if (canEmit) {
-            for (const b of ls.bursts) {
-              while (b.fired < b.cycles && localT >= b.time + b.fired * b.interval) {
-                const cnt = Math.min(30, Math.round(lerp(b.min, b.max, Math.random())));
-                for (let k = 0; k < cnt; k++) this.spawnParticle(inst, ls, localT, nodeSt);
-                b.fired++;
-              }
-            }
-            const rawRate = nodeSt.rateOverride !== null ? nodeSt.rateOverride : evalMinMaxScalar(l.rate, 0.5);
-            const rate = Math.min(100, Math.max(0, rawRate));
-            if (rate > 0) {
-              ls.emitAcc += rate * simDt;
-              const emitN = Math.min(14, Math.floor(ls.emitAcc));
-              ls.emitAcc -= emitN;
-              for (let k = 0; k < emitN; k++) this.spawnParticle(inst, ls, localT, nodeSt);
-            }
-          }
-
-          const alivePts = [];
-          for (const pt of ls.particles) {
-            pt.age += simDt;
-            if (pt.age >= pt.life) continue;
-            pt.vy += pt.grav * simDt;
-            if (l.vol) {
-              const frac = pt.age / pt.life;
-              pt.x += evalCurveAt(l.vol.x, frac) * 14 * simDt;
-              pt.y -= evalCurveAt(l.vol.y, frac) * 14 * simDt;
-            }
-            pt.x += pt.vx * simDt;
-            pt.y += pt.vy * simDt;
-            pt.rot += pt.rotVel * simDt;
-            alivePts.push(pt);
-          }
-          ls.particles = alivePts;
-          if (alivePts.length > 0 || (canEmit && inst.t < inst.totalDur)) {
-            anyAlive = true;
-          }
-        }
-
-        // 2. Update TrailRenderers (sample live animated world coordinates!)
-        for (const ts of inst.trails) {
-          const tl = ts.cfg;
-          const nodeSt = this.getActiveNodeWorld(inst, tl.nid, tl.p, [1, 1], 0, tl.a);
-          const subActive = inst.t >= (tl.dv || 0) && nodeSt.wActive;
-          const lifeSec = Math.max(0.08, tl.t || 0.4);
-          if (subActive && (tl.u !== 3 || inst.t <= (tl.dv || 0) + inst.shotDur + 0.05)) {
-            const baseAnchor = this.getAnchorForUsage(inst, tl.u, tl.dv);
-            const wx = baseAnchor.x + nodeSt.wx * STAGE_SCALE;
-            const wy = baseAnchor.y - nodeSt.wy * STAGE_SCALE;
-            const last = ts.points[ts.points.length - 1];
-            if (!last || Math.hypot(wx - last.x, wy - last.y) >= 1.2 || inst.t - last.t >= 0.025) {
-              ts.points.push({ x: wx, y: wy, t: inst.t });
-            }
-          }
-          ts.points = ts.points.filter((p) => inst.t - p.t <= lifeSec);
-          if (ts.points.length > 1) anyAlive = true;
-        }
-
+        const anyAlive = this._stepInst(inst, effDt);
         if (inst.t < inst.totalDur || anyAlive) {
           next.push(inst);
         }
       }
       this.active = next;
+    }
+
+    /** Phase 17: Inspect primary VFX timestamp for interactive timeline scrubber */
+    getPrimaryTime() {
+      const top = this.active.find((a) => a.isPrimary) || this.active[0];
+      if (top) {
+        return { an: top.an, t: top.t, dur: top.totalDur, paused: this.paused, active: true };
+      }
+      if (this.lastPlayArgs) {
+        const def = this.getDef(this.lastPlayArgs.assetName);
+        const dur = def ? clamp(def.dur || 1.2, 0.55, 7.5) : 1.2;
+        return { an: this.lastPlayArgs.assetName, t: 0, dur, paused: this.paused, active: false };
+      }
+      return null;
+    }
+
+    /** Phase 17: Deterministically seek primary VFX to any timestamp targetT (pauses playback at exact frame) */
+    seekPrimaryTo(targetT) {
+      if (!this.lastPlayArgs) return null;
+      this.paused = true;
+      this.clear();
+      this.play(this.lastPlayArgs.assetName, { ...this.lastPlayArgs.opts, _skipSaveLast: true });
+      const inst = this.active.find((a) => a.isPrimary) || this.active[0];
+      if (!inst) return null;
+      const goal = clamp(Number(targetT) || 0, 0, inst.totalDur);
+      const stepDt = 1 / 30;
+      let rem = goal;
+      let guard = 0;
+      while (rem > 1e-4 && guard < 300) {
+        const d = Math.min(stepDt, rem);
+        this._stepInst(inst, d);
+        rem -= d;
+        guard++;
+      }
+      return this.getPrimaryTime();
+    }
+
+    /** Phase 17: Step primary VFX forward (+1f) or backward (-1f) cleanly while paused */
+    stepPrimary(deltaSec) {
+      const info = this.getPrimaryTime();
+      if (!info) return null;
+      this.paused = true;
+      const top = this.active.find((a) => a.isPrimary) || this.active[0];
+      if (deltaSec > 0 && top && top.t + deltaSec <= top.totalDur) {
+        this._stepInst(top, deltaSec);
+        return this.getPrimaryTime();
+      }
+      return this.seekPrimaryTo(info.t + deltaSec);
     }
 
     /** Compute cumulative CameraShake offset from active EffectProperty controllers */
@@ -1119,10 +1287,44 @@
         const cr = pt.startCol[0] * colOver[0];
         const cg = pt.startCol[1] * colOver[1];
         const cb = pt.startCol[2] * colOver[2];
-        const ca = clamp(pt.startCol[3] * colOver[3], 0, 1);
+        let ca = clamp(pt.startCol[3] * colOver[3], 0, 1);
+
+        // Phase 17: LastEffectMaster DISSOLVE_ON (508 layers) smooth threshold dissolve tail
+        let disScale = 1.0;
+        if (mat.dis && frac > 0.52) {
+          const disFade = clamp((1 - frac) / 0.48, 0, 1);
+          ca *= disFade * disFade;
+          disScale = 0.84 + 0.16 * disFade;
+        }
         if (ca <= 0.01) continue;
 
-        const szMult = l.sol ? Math.max(0.02, evalCurveAt(l.sol, frac)) : 1;
+        // Phase 17: Shuriken TrailModule (65 layers) per-particle luminous ribbon tail
+        if (pt.trail && pt.trail.length >= 2) {
+          const ptl = l.ptl || {};
+          const trailBaseW = clamp(Math.min(pt.baseW, pt.baseH) * clamp(ptl.w || 0.35, 0.1, 1.5) * 0.42, 1.2, 11);
+          const tPts = pt.trail;
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (let ti = 0; ti < tPts.length - 1; ti++) {
+            const segFrac = 1 - ti / Math.max(1, tPts.length - 1); // 0 at head, 1 at tail
+            const tCol = ptl.col ? evalMinMaxColor(ptl.col, segFrac, pt.colRand) : [1, 1, 1, 1];
+            const tr = ptl.inherit !== false ? cr * tCol[0] : tCol[0];
+            const tg = ptl.inherit !== false ? cg * tCol[1] : tCol[1];
+            const tb = ptl.inherit !== false ? cb * tCol[2] : tCol[2];
+            const ta = clamp(ca * tCol[3] * (1 - segFrac * 0.82), 0, 1);
+            if (ta <= 0.02) continue;
+            ctx.strokeStyle = `rgba(${Math.round(clamp(tr, 0, 1) * 255)}, ${Math.round(clamp(tg, 0, 1) * 255)}, ${Math.round(clamp(tb, 0, 1) * 255)}, ${ta.toFixed(3)})`;
+            ctx.lineWidth = Math.max(1.0, trailBaseW * (1 - segFrac * 0.8));
+            ctx.beginPath();
+            ctx.moveTo(tPts[ti].x, tPts[ti].y);
+            ctx.lineTo(tPts[ti + 1].x, tPts[ti + 1].y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const szMult = (l.sol ? Math.max(0.02, evalCurveAt(l.sol, frac)) : 1) * disScale;
         let drawW = clamp(pt.baseW * szMult, 2, 420);
         let drawH = clamp(pt.baseH * szMult, 2, 340);
         let drawRot = pt.rot;

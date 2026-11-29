@@ -632,6 +632,7 @@ def _parse_material(
         "base_to_alpha": "BASE_TO_ALPHA_ON" in kw_set or floats.get("_BaseToAlpha", 0.0) >= 0.5,
         "premul_alpha": "PREMULTIPLYALPHA_ON" in kw_set or floats.get("_PreMultiplyAlpha", 0.0) >= 0.5,
         "use_gradient": "GRDIENT_ON" in kw_set or floats.get("_UseGradient", 0.0) >= 0.5,
+        "dissolve": "DISSOLVE_ON" in kw_set or floats.get("_Dissolve", 0.0) >= 0.5,
         "scroll": [_r3(floats.get("_BaseScrollX", 0.0)), _r3(floats.get("_BaseScrollY", 0.0))],
         "tile": [_r3(floats.get("_TileX", 1.0)), _r3(floats.get("_TileY", 1.0))],
         "emission": _r3(floats.get("_Emission", 0.0)),
@@ -886,6 +887,63 @@ def extract_single_vfx_bundle(
             rm = ps.get("RotationModule", {})
             vm = ps.get("VelocityModule", {})
             uv = ps.get("UVModule", {})
+            cvm = ps.get("ClampVelocityModule", {})
+            nm_mod = ps.get("NoiseModule", {})
+            tr_mod = ps.get("TrailModule", {})
+            fm = ps.get("ForceModule", {})
+            subm = ps.get("SubModule", {})
+
+            clamp_vel_info = None
+            if isinstance(cvm, dict) and cvm.get("enabled"):
+                dr_mm = _minmax_curve(cvm.get("drag"))
+                lim_mm = _minmax_curve(cvm.get("magnitude"))
+                clamp_vel_info = {
+                    "dampen": _r3(cvm.get("dampen", 0.0)),
+                    "drag": _r3(dr_mm["max"]),
+                    "limit": _r3(lim_mm["max"]),
+                }
+
+            noise_info = None
+            if isinstance(nm_mod, dict) and nm_mod.get("enabled"):
+                st_mm = _minmax_curve(nm_mod.get("strength"))
+                sp_mm = _minmax_curve(nm_mod.get("scrollSpeed"))
+                pa_mm = _minmax_curve(nm_mod.get("positionAmount"))
+                noise_info = {
+                    "str": _r3(st_mm["max"]),
+                    "freq": _r3(nm_mod.get("frequency", 0.5)),
+                    "spd": _r3(sp_mm["max"]),
+                    "pos": _r3(pa_mm["max"] if pa_mm["max"] else 1.0),
+                }
+
+            p_trail_info = None
+            if isinstance(tr_mod, dict) and tr_mod.get("enabled"):
+                tl_mm = _minmax_curve(tr_mod.get("lifetime"))
+                tw_mm = _minmax_curve(tr_mod.get("widthOverTrail"))
+                p_trail_info = {
+                    "ratio": _r3(tr_mod.get("ratio", 1.0)),
+                    "life": _r3(tl_mm["max"] if tl_mm["max"] > 0 else 0.5),
+                    "w": _r3(tw_mm["max"] if tw_mm["max"] > 0 else 1.0),
+                    "inherit": bool(tr_mod.get("inheritParticleColor", True)),
+                    "col": _minmax_gradient(tr_mod.get("colorOverTrail")),
+                }
+
+            force_info = None
+            if isinstance(fm, dict) and fm.get("enabled"):
+                fx_mm = _minmax_curve(fm.get("x"))
+                fy_mm = _minmax_curve(fm.get("y"))
+                if abs(fx_mm["max"]) > 1e-3 or abs(fy_mm["max"]) > 1e-3:
+                    force_info = {"x": fx_mm, "y": fy_mm}
+
+            raw_sub_refs = []
+            if isinstance(subm, dict) and subm.get("enabled"):
+                for se_item in subm.get("subEmitters", []):
+                    epid = se_item.get("emitter", {}).get("m_PathID", 0)
+                    if epid:
+                        raw_sub_refs.append({
+                            "ps_pid": epid,
+                            "type": int(se_item.get("type", 0)),  # 0=Birth, 1=Collision, 2=Death
+                            "prob": _r3(se_item.get("emitProbability", 1.0)),
+                        })
 
             delay = _minmax_curve(ps.get("startDelay"))
             life = _minmax_curve(im.get("startLifetime"))
@@ -976,6 +1034,12 @@ def extract_single_vfx_bundle(
                     "x": _minmax_curve(vm.get("x")),
                     "y": _minmax_curve(vm.get("y")),
                 } if vm.get("enabled") else None,
+                "clamp_vel": clamp_vel_info,
+                "noise": noise_info,
+                "p_trail": p_trail_info,
+                "force": force_info,
+                "_ps_pid": ps_pids[0],
+                "_sub_refs": raw_sub_refs,
                 "emission_enabled": bool(em.get("enabled", True)),
                 "rate": _minmax_curve(em.get("rateOverTime")),
                 "bursts": bursts,
@@ -991,6 +1055,7 @@ def extract_single_vfx_bundle(
                     "base_to_alpha": mat_info.get("base_to_alpha", False),
                     "premul_alpha": mat_info.get("premul_alpha", False),
                     "use_gradient": mat_info.get("use_gradient", False),
+                    "dissolve": mat_info.get("dissolve", False),
                     "scroll": mat_info.get("scroll", [0.0, 0.0]),
                     "tile": mat_info.get("tile", [1.0, 1.0]),
                     "emission": mat_info.get("emission", 0.0),
@@ -1275,6 +1340,23 @@ def extract_single_vfx_bundle(
 
     compact_nodes = [scene_nodes[i] for i in sorted(keep_nids)]
 
+    # Phase 17: Resolve SubModule (Sub-Emitter) ParticleSystem PathIDs -> target nid & mark sub-targets!
+    ps_pid_to_nid: Dict[int, int] = {pl["_ps_pid"]: pl["nid"] for pl in particle_layers if "_ps_pid" in pl}
+    sub_target_nids: set = set()
+    for pl in particle_layers:
+        resolved_subs = []
+        for sr in pl.pop("_sub_refs", []):
+            tnid = ps_pid_to_nid.get(sr["ps_pid"])
+            if tnid is not None and tnid != pl["nid"]:
+                resolved_subs.append({"nid": tnid, "type": sr["type"], "prob": sr["prob"]})
+                sub_target_nids.add(tnid)
+        pl.pop("_ps_pid", None)
+        if resolved_subs:
+            pl["sub_emitters"] = resolved_subs
+    for pl in particle_layers:
+        if pl["nid"] in sub_target_nids:
+            pl["is_sub_target"] = True
+
     # Sort layers by sorting_order then original order
     particle_layers.sort(key=lambda x: x["sorting_order"])
     sprite_layers.sort(key=lambda x: x["sorting_order"])
@@ -1358,6 +1440,12 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         total_anim_tracks = 0
         total_size3d = 0
         total_scrolling = 0
+        total_clamp_vel = 0
+        total_noise = 0
+        total_p_trail = 0
+        total_force = 0
+        total_sub_emit = 0
+        total_dissolve = 0
         all_textures: Counter = Counter()
         blend_counts: Counter = Counter()
         missing_bundles: List[str] = []
@@ -1395,6 +1483,18 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                 sc = pl["material"].get("scroll", [0.0, 0.0])
                 if abs(sc[0]) > 1e-4 or abs(sc[1]) > 1e-4:
                     total_scrolling += 1
+                if pl.get("clamp_vel"):
+                    total_clamp_vel += 1
+                if pl.get("noise"):
+                    total_noise += 1
+                if pl.get("p_trail"):
+                    total_p_trail += 1
+                if pl.get("force"):
+                    total_force += 1
+                if pl.get("sub_emitters"):
+                    total_sub_emit += 1
+                if pl["material"].get("dissolve"):
+                    total_dissolve += 1
 
             catalog_effects[key] = {
                 "canonical_name": meta["canonical_name"],
@@ -1458,7 +1558,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
 
     elapsed = round(time.time() - t0, 2)
     summary = {
-        "schema": "ff5_vfx_choreography_v3",
+        "schema": "ff5_vfx_choreography_v4",
         "source_apk": apk_path.name,
         "csv_rows": len(id_to_asset),
         "unique_effects_extracted": len(catalog_effects),
@@ -1473,6 +1573,12 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         "total_anim_tracks": total_anim_tracks + extra_tracks,
         "total_size3d_layers": total_size3d,
         "total_scrolling_layers": total_scrolling,
+        "total_clamp_vel_layers": total_clamp_vel,
+        "total_noise_layers": total_noise,
+        "total_p_trail_layers": total_p_trail,
+        "total_force_layers": total_force,
+        "total_sub_emitter_layers": total_sub_emit,
+        "total_dissolve_layers": total_dissolve,
         "unique_textures_referenced": len(all_textures),
         "blend_modes": dict(blend_counts),
         "top_textures": all_textures.most_common(25),
@@ -1489,7 +1595,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Extract all FF5 Pixel Remaster battle VFX choreographies (v3).")
+    ap = argparse.ArgumentParser(description="Extract all FF5 Pixel Remaster battle VFX choreographies (v4).")
     ap.add_argument("--apk", default=ufs.DEFAULT_APK_PATH)
     ap.add_argument("--csv", default=str(DEFAULT_CSV_PATH))
     ap.add_argument("--out", default=str(DEFAULT_OUT_DIR))
@@ -1498,7 +1604,7 @@ def main() -> None:
     res = extract_all_vfx(Path(args.apk), Path(args.csv), Path(args.out))
     print(f"[extract_vfx] Done in {res['elapsed_sec']}s (schema={res['schema']}):")
     print(f"  Effects extracted : {res['unique_effects_extracted']} battle + {res['extra_event_effects_extracted']} event = {res['total_ef_bundles_extracted']}/472 (missing={len(res['missing_bundles'])})")
-    print(f"  Particle layers   : {res['total_particle_layers']} (size3D={res['total_size3d_layers']}, UV-scroll={res['total_scrolling_layers']})")
+    print(f"  Particle layers   : {res['total_particle_layers']} (size3D={res['total_size3d_layers']}, UV-scroll={res['total_scrolling_layers']}, drag={res['total_clamp_vel_layers']}, noise={res['total_noise_layers']}, pTrail={res['total_p_trail_layers']}, force={res['total_force_layers']}, subEmit={res['total_sub_emitter_layers']}, dissolve={res['total_dissolve_layers']})")
     print(f"  Sprite / Trail    : {res['total_sprite_layers']} sprites, {res['total_trail_layers']} TrailRenderers")
     print(f"  Screen FX         : {res['total_screen_fx']}")
     print(f"  AnimationClips    : {res['total_anim_clips']} clips, {res['total_anim_tracks']} decoded keyframe tracks!")
