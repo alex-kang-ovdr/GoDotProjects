@@ -49,9 +49,10 @@
     QUICK: 60,
   };
 
+  // Verified 1:1 from attribute_group.csv + system_ko.txt (MSG_SYSTEM_022..029)
   const ATTR_NAMES = {
-    0: '무속성', 1: '화염', 2: '냉기', 3: '번개', 4: '독',
-    5: '바람', 6: '성', 7: '대지', 8: '수속성', 9: '수속성', 10: '바람',
+    0: '무속성', 1: '화염', 2: '얼음', 3: '번개', 4: '대지',
+    5: '물', 6: '독', 7: '신성', 8: '바람',
   };
 
   function randInt(min, max, rng) {
@@ -66,7 +67,7 @@
   /**
    * Compute hero stats at target level using exact growth_curve.csv increments.
    */
-  function calcHeroStatsAtLevel(hero, lv, growthCurve, weapon, accessories) {
+  function calcHeroStatsAtLevel(hero, lv, growthCurve, weapon, accessories, equippedArmors) {
     const clampedLv = Math.max(1, Math.min(99, lv || 1));
     let hp = hero.hp || 50;
     let mp = hero.mp || 15;
@@ -86,25 +87,90 @@
         }
       }
     }
-    // Slight natural armor scaling with level so mid/high level fights feel authentic to geared party
-    const gearDef = Math.min(180, Math.round(clampedLv * 1.65));
-    const gearMDef = Math.min(170, Math.round(clampedLv * 1.45));
     const wpAtk = weapon ? weapon.atk : 20;
-    const acc = accessories || {};
+    const acc = { ...(accessories || {}) };
+    const gearList = Array.isArray(equippedArmors) ? equippedArmors.filter(Boolean) : [];
+    let gearDef = 0, gearMDef = 0, gearEva = 0, gearMEva = 0;
+    let bStr = 0, bVit = 0, bAgi = 0, bMag = 0, hpPct = 0, mpPct = 0;
+    const weakSet = new Set(), halfSet = new Set(), nullSet = new Set(), absorbSet = new Set();
+    const wearCondSet = new Set(), resCondSet = new Set();
+
+    if (gearList.length > 0) {
+      let earCnt = Number(acc.earrings) || 0;
+      for (const g of gearList) {
+        gearDef += g.def || 0;
+        gearMDef += g.mdef || 0;
+        gearEva += g.eva || 0;
+        gearMEva += g.meva || 0;
+        bStr += g.str || 0;
+        bVit += g.vit || 0;
+        bAgi += g.agi || 0;
+        bMag += g.mag || 0;
+        hpPct += g.hpUp || 0;
+        mpPct += g.mpUp || 0;
+        (g.weak || []).forEach((a) => weakSet.add(a));
+        (g.half || []).forEach((a) => halfSet.add(a));
+        (g.null || []).forEach((a) => nullSet.add(a));
+        (g.absorb || []).forEach((a) => absorbSet.add(a));
+        (g.wearConds || []).forEach((c) => wearCondSet.add(c));
+        (g.resConds || []).forEach((c) => resCondSet.add(c));
+        if (g.flags) {
+          if (g.flags.earrings || g.flags.heroRing) earCnt++;
+          if (g.flags.atlas || g.flags.heroRing) acc.atlas = true;
+          if (g.flags.thiefBracer) acc.thiefBracer = true;
+          if (g.flags.ribbon) acc.ribbon = true;
+          if (g.flags.gauntlet) acc.gauntlet = true;
+          if (g.flags.genji) acc.genji = true;
+          if (g.flags.offering) acc.offering = true;
+          if (g.flags.celestriad) acc.celestriad = true;
+          if (g.flags.goldHairpin) acc.goldHairpin = true;
+          if (g.flags.dualcast) acc.dualcast = true;
+          if (g.flags.counter) acc.counter = true;
+          if (g.flags.growthEgg) acc.growthEgg = true;
+        }
+      }
+      if (earCnt > 0) acc.earrings = Math.min(2, earCnt);
+    } else {
+      // Legacy fallback if caller does not supply armor objects
+      gearDef = Math.min(180, Math.round(clampedLv * 1.65));
+      gearMDef = Math.min(170, Math.round(clampedLv * 1.45));
+    }
+
+    if (hpPct > 0) hp = Math.round(hp * (1 + Math.min(100, hpPct) / 100));
+    if (mpPct > 0) mp = Math.round(mp * (1 + Math.min(100, mpPct) / 100));
+
     return {
       lv: clampedLv,
       maxHp: Math.min(9999, Math.max(30, Math.round(hp))),
       maxMp: Math.min(999, Math.max(0, Math.round(mp))),
-      str: Math.min(128, hero.str + Math.floor(clampedLv * 0.25)),
-      vit: Math.min(128, hero.vit + Math.floor(clampedLv * 0.2)),
-      agi: Math.min(128, hero.agi + Math.floor(clampedLv * 0.12)),
-      mag: Math.min(128, hero.mag + Math.floor(clampedLv * 0.3)),
+      str: Math.min(128, Math.max(1, hero.str + Math.floor(clampedLv * 0.25) + bStr)),
+      vit: Math.min(128, Math.max(1, hero.vit + Math.floor(clampedLv * 0.2) + bVit)),
+      agi: Math.min(128, Math.max(1, hero.agi + Math.floor(clampedLv * 0.12) + bAgi)),
+      mag: Math.min(128, Math.max(1, hero.mag + Math.floor(clampedLv * 0.3) + bMag)),
       atk: wpAtk,
       def: Math.min(255, hero.def + gearDef),
       mdef: Math.min(255, hero.mdef + gearMDef),
-      eva: Math.min(128, hero.eva + Math.floor(clampedLv * 0.25) + (acc.evadeBonus || 0)),
-      meva: Math.min(128, hero.meva + Math.floor(clampedLv * 0.25)),
+      eva: Math.min(128, hero.eva + Math.floor(clampedLv * 0.15) + gearEva + (acc.evadeBonus || 0)),
+      meva: Math.min(128, hero.meva + Math.floor(clampedLv * 0.15) + gearMEva),
+      weak: [...weakSet],
+      half: [...halfSet],
+      null: [...nullSet],
+      absorb: [...absorbSet],
+      wearConds: [...wearCondSet],
+      condImm: [...resCondSet],
+      accFlags: acc,
     };
+  }
+
+  /**
+   * Authentic FF6 MP Cost Modifier (Celestriad = 1 MP, Gold Hairpin = 50% MP).
+   */
+  function calcEffectiveMpCost(baseMp, unit) {
+    if (!baseMp || baseMp <= 0) return 0;
+    const af = (unit && unit.accFlags) || {};
+    if (af.celestriad) return 1;
+    if (af.goldHairpin) return Math.max(1, Math.floor(baseMp / 2));
+    return baseMp;
   }
 
   /**
@@ -630,6 +696,7 @@
     ATB_TOTAL, ATP_COEFF_PLAYER, ATP_COEFF_ENEMY, DYING_MIN_SEC, RATE_NEAR_DEATH,
     COND, ATTR_NAMES,
     calcHeroStatsAtLevel,
+    calcEffectiveMpCost,
     calcInitialATB,
     calcATBIncrement,
     calcChantingTime,

@@ -215,6 +215,11 @@ window.FF6VfxPlayer = (() => {
     };
   }
 
+  function registerVfxPrefab(vfxName, data) {
+    if (!vfxName || !data) return;
+    vfxJsonCache.set(String(vfxName).toLowerCase(), data);
+  }
+
   async function loadVfxPrefab(vfxName) {
     if (!vfxName) return null;
     const key = vfxName.toLowerCase();
@@ -657,18 +662,20 @@ window.FF6VfxPlayer = (() => {
         dirX = ea[0]; dirY = ea[1];
       }
 
-      const spd = randRange(em.speed[0], em.speed[1]);
-      const ev = em.vel || [0, 0, 0];
-      const lvx = dirX * spd + ev[0];
-      const lvy = dirY * spd + ev[1];
-
-      const life = Math.max(0.08, Math.min(4.0, randRange(em.life[0], em.life[1])));
       const sxRange = em.sizeX || em.size || [1, 1];
       const syRange = em.sizeY || sxRange;
       const baseSzX = randRange(sxRange[0], sxRange[1]);
       const baseSzY = (em.sizeY && (em.sizeY[0] !== sxRange[0] || em.sizeY[1] !== sxRange[1]))
         ? randRange(syRange[0], syRange[1])
         : baseSzX;
+
+      const isOrbitalTrail = stype === -1 && baseSzX < 0.1 && !!em.trail;
+      const spd = isOrbitalTrail ? 0 : randRange(em.speed[0], em.speed[1]);
+      const ev = em.vel || [0, 0, 0];
+      const lvx = dirX * spd + ev[0];
+      const lvy = dirY * spd + ev[1];
+
+      const life = Math.max(0.08, Math.min(4.0, randRange(em.life[0], em.life[1])));
 
       const mat = em.mat || {};
       const mcol = mat.color || [1, 1, 1, 1];
@@ -696,6 +703,8 @@ window.FF6VfxPlayer = (() => {
         force: em.force || null,
         trail: em.trail || null,
         trailPts: em.trail ? [] : null,
+        orbitRad: isOrbitalTrail ? Math.max(6, rad || 10) : 0,
+        orbitAng: isOrbitalTrail ? (Math.random() * Math.PI * 2) : 0,
         seed: Math.random() * 62.8,
         pivot: em.pivot || [0, 0],
         flip: em.flip || [0, 0],
@@ -807,7 +816,12 @@ window.FF6VfxPlayer = (() => {
           st.burstFired = (em.bursts || []).map(() => 0);
         }
 
-        const localT = st.playClock - (em.delay || 0);
+        const dly = em.delay || 0;
+        if (em.loop && em.dur > 0.05 && st.playClock - dly >= em.dur) {
+          st.playClock = dly + ((st.playClock - dly) % em.dur);
+          st.burstFired = (em.bursts || []).map(() => 0);
+        }
+        const localT = st.playClock - dly;
         st.playClock += dt;
         if (localT < 0) continue;
 
@@ -861,8 +875,14 @@ window.FF6VfxPlayer = (() => {
               p.lvx *= k; p.lvy *= k;
             }
           }
-          p.lx += p.lvx * dt;
-          p.ly += p.lvy * dt;
+          if (p.orbitRad > 0) {
+            p.orbitAng += 7.5 * dt;
+            p.lx = Math.cos(p.orbitAng) * p.orbitRad;
+            p.ly = Math.sin(p.orbitAng) * p.orbitRad * 0.42;
+          } else {
+            p.lx += p.lvx * dt;
+            p.ly += p.lvy * dt;
+          }
           if (p.trailPts && p.st) {
             const cur = p.st.curState;
             const anc = p.st.liveAnchor || p.st.anchor;
@@ -1274,19 +1294,20 @@ window.FF6VfxPlayer = (() => {
           }
         }
 
-        if (curW < 0.8 || curH < 0.8) continue;
-
-        // v5 TrailModule: draw glowing tapering ribbon behind moving particle!
+        // v5/v6 TrailModule: draw glowing tapering ribbon behind moving particle (even for trail-only emitters with sizeX=0 like ef_ff6_statconfuse!)
         if (p.trailPts && p.trailPts.length >= 2) {
-          const rgbaT = sampleGradient(p.grad, u, p.color || [1, 1, 1, 1]);
-          const trW = Math.max(1.2, curW * 0.28 * ((p.trail && p.trail[1]) || 0.7));
+          const fallbackCol = p.gradWhite ? [p.gradWhite[0], p.gradWhite[1], p.gradWhite[2], 1]
+            : (p.gradBlack ? [p.gradBlack[0], p.gradBlack[1], p.gradBlack[2], 1] : (p.color || [1, 1, 1, 1]));
+          const rgbaT = sampleGradient(p.grad, u, fallbackCol);
+          const baseTr = curW >= 1 ? curW * 0.28 : 1.4;
+          const trW = Math.max(1.2, Math.min(3.5, baseTr * ((p.trail && p.trail[1]) || 0.7)));
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           ctx.lineCap = 'round';
           for (let ti = 1; ti < p.trailPts.length; ti++) {
             const frac = ti / p.trailPts.length;
-            ctx.strokeStyle = `rgba(${Math.round(rgbaT[0]*255)},${Math.round(rgbaT[1]*255)},${Math.round(rgbaT[2]*255)},${(frac * 0.65 * emAlpha).toFixed(3)})`;
-            ctx.lineWidth = Math.max(0.8, trW * frac);
+            ctx.strokeStyle = `rgba(${Math.round(rgbaT[0]*255)},${Math.round(rgbaT[1]*255)},${Math.round(rgbaT[2]*255)},${(frac * 0.72 * emAlpha).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.9, trW * frac);
             ctx.beginPath();
             ctx.moveTo(p.trailPts[ti - 1][0], p.trailPts[ti - 1][1]);
             ctx.lineTo(p.trailPts[ti][0], p.trailPts[ti][1]);
@@ -1294,6 +1315,8 @@ window.FF6VfxPlayer = (() => {
           }
           ctx.restore();
         }
+
+        if (curW < 0.8 || curH < 0.8) continue;
 
         if (!p.tex) {
           ctx.save();
@@ -1532,16 +1555,101 @@ window.FF6VfxPlayer = (() => {
     ctx.restore();
   }
 
+  // Authentic FF6 Status Condition -> Real Unity ef_ff0_stat* / ef_ff6_stat* VFX Prefabs!
+  const STATUS_VFX_MAP = Object.freeze({
+    6:  'ef_ff6_statsilence',
+    7:  'ef_ff6_statsleep',
+    9:  'ef_ff6_statblind',
+    10: 'ef_ff6_statpoison',
+    11: 'ef_ff0_statmineralization',
+    12: 'ef_ff6_statconfuse',
+    21: 'ef_ff0_stathaste',
+    22: 'ef_ff0_statshell',
+    23: 'ef_ff0_statproteus',
+    24: 'ef_ff0_statreflex',
+    25: 'ef_ff0_statslow',
+    26: 'ef_ff0_statstop',
+  });
+  let statusPreloadStarted = false;
+  function preloadStatusVfx() {
+    if (statusPreloadStarted) return;
+    statusPreloadStarted = true;
+    Object.values(STATUS_VFX_MAP).forEach((name) => { loadVfxPrefab(name); });
+  }
+
   /**
-   * Draw authentic FF6 status ailment & buff visual overlays directly on units
+   * Draw authentic FF6 status ailment & buff visual overlays directly on units,
+   * powered by the 13 real extracted Unity ef_ff6_stat* & ef_ff0_stat* VFX prefabs!
    */
-  function drawStatusOverlays(ctx, unit, tSec, F) {
+  function drawStatusOverlays(ctx, unit, tSec, F, dt) {
     if (!unit || unit.hp <= 0 || !unit.conds || unit.conds.size === 0 || !F) return;
+    preloadStatusVfx();
     const x = unit.x;
     const y = unit.y;
+    const stepDt = Math.min(0.05, Math.max(0.008, dt || 1 / 60));
+    if (!unit._statVfx) unit._statVfx = new Map();
+
+    // Remove expired status VfxInstances
+    for (const cid of unit._statVfx.keys()) {
+      if (!unit.conds.has(cid)) unit._statVfx.delete(cid);
+    }
+
+    const handledByUnity = new Set();
+    const boxW = (unit._box && unit._box.w) || 53;
+    const boxH = (unit._box && unit._box.h) || 53;
+
+    // 1. Play real Unity ParticleSystem / SpriteRenderer & OverrideColor status prefabs!
+    let haloIdx = 0;
+    const baseBox = { x, y, w: boxW, h: boxH };
+    for (const cid of unit.conds) {
+      const pfName = STATUS_VFX_MAP[cid];
+      if (!pfName) continue;
+      const pf = vfxJsonCache.get(pfName);
+      if (!pf) continue;
+
+      if ((pf.emitters && pf.emitters.length) || (pf.sprites && pf.sprites.length)) {
+        handledByUnity.add(cid);
+        let inst = unit._statVfx.get(cid);
+        if (!inst || inst.isDone()) {
+          inst = new VfxInstance(pf, [baseBox], { silent: true });
+          unit._statVfx.set(cid, inst);
+        }
+        // Keep status VFX anchored to live unit position while preserving authentic Unity PositionType (e.g. CenterTop)!
+        for (const st of inst.emitterStates) {
+          const ap = applyPositionType(baseBox, st.em.posType || pf.positionType || 5);
+          st.anchor.x = ap.x; st.anchor.y = ap.y;
+        }
+        for (const sst of inst.spriteStates) {
+          const ap = applyPositionType(baseBox, sst.sp.posType || pf.positionType || 5);
+          sst.anchor.x = ap.x; sst.anchor.y = ap.y;
+        }
+        inst.update(stepDt);
+        inst.drawFront(ctx);
+      } else if (pf.reactions && pf.reactions.length) {
+        // Authentic Square Enix OverrideColor (type=13) / DamageColor (type=2) pulsing halo from real Unity prefab!
+        const rec = pf.reactions[0];
+        const dur = Math.max(0.5, rec.play || pf.duration || 1.5);
+        const u = ((tSec + haloIdx * 0.35) % dur) / dur;
+        const rgba = rec.tintGrad ? sampleGradient(rec.tintGrad, u, [1, 1, 1, 1]) : (rec.ovrCol || [1, 1, 1, 1]);
+        const pulse = 0.42 + 0.38 * Math.sin(u * Math.PI * 2);
+        const cr = Math.round(rgba[0] * 255), cg = Math.round(rgba[1] * 255), cb = Math.round(rgba[2] * 255);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(${cr},${cg},${cb},${pulse.toFixed(2)})`;
+        ctx.lineWidth = cid === F.COND.STOP ? 2.5 : 1.8;
+        const r = Math.max(17, boxW * 0.35) + haloIdx * 3.5 + Math.sin(tSec * 6 + cid) * 2.0;
+        ctx.beginPath();
+        ctx.ellipse(x, y, r, Math.max(19, boxH * 0.40) + haloIdx * 2.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        haloIdx++;
+        handledByUnity.add(cid);
+      }
+    }
+
     ctx.save();
 
-    if (unit.conds.has(F.COND.POISON)) {
+    if (unit.conds.has(F.COND.POISON) && !handledByUnity.has(F.COND.POISON)) {
       const im = COND_IMGS.poison;
       for (let i = 0; i < 3; i++) {
         const phase = (tSec * 1.4 + i * 0.33) % 1;
@@ -1558,7 +1666,7 @@ window.FF6VfxPlayer = (() => {
       ctx.globalAlpha = 1;
     }
 
-    if (unit.conds.has(F.COND.BLIND)) {
+    if (unit.conds.has(F.COND.BLIND) && !handledByUnity.has(F.COND.BLIND)) {
       const im = COND_IMGS.blind;
       if (im && im.complete && im.naturalWidth > 0) {
         ctx.globalAlpha = 0.85;
@@ -1567,7 +1675,7 @@ window.FF6VfxPlayer = (() => {
       }
     }
 
-    if (unit.conds.has(F.COND.SLEEP)) {
+    if (unit.conds.has(F.COND.SLEEP) && !handledByUnity.has(F.COND.SLEEP)) {
       const lift = (tSec * 14) % 14;
       ctx.font = '800 11px Consolas, monospace';
       ctx.textAlign = 'center';
@@ -1577,7 +1685,7 @@ window.FF6VfxPlayer = (() => {
       ctx.fillText('Zzz', x + 10, y - 16 - lift * 0.5);
     }
 
-    if (unit.conds.has(F.COND.CONFUSE)) {
+    if (unit.conds.has(F.COND.CONFUSE) && !handledByUnity.has(F.COND.CONFUSE)) {
       for (let i = 0; i < 3; i++) {
         const ang = tSec * 5 + (i * Math.PI * 2) / 3;
         const sx = x + Math.cos(ang) * 13;
@@ -1587,7 +1695,7 @@ window.FF6VfxPlayer = (() => {
       }
     }
 
-    if (unit.conds.has(F.COND.STOP) || unit.conds.has(F.COND.FREEZE)) {
+    if ((unit.conds.has(F.COND.STOP) && !handledByUnity.has(F.COND.STOP)) || unit.conds.has(F.COND.FREEZE)) {
       ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
       ctx.strokeStyle = '#bae6fd';
       ctx.lineWidth = 1.5;
@@ -1595,7 +1703,7 @@ window.FF6VfxPlayer = (() => {
       ctx.strokeRect(Math.round(x - 18), Math.round(y - 24), 36, 44);
     }
 
-    if (unit.conds.has(F.COND.PROTECT) || unit.conds.has(F.COND.SHELL)) {
+    if ((unit.conds.has(F.COND.PROTECT) && !handledByUnity.has(F.COND.PROTECT)) || (unit.conds.has(F.COND.SHELL) && !handledByUnity.has(F.COND.SHELL))) {
       ctx.strokeStyle = unit.conds.has(F.COND.PROTECT) ? 'rgba(96, 165, 250, 0.7)' : 'rgba(52, 211, 153, 0.7)';
       ctx.lineWidth = 1.5;
       const r = 20 + Math.sin(tSec * 6) * 2;
@@ -1819,6 +1927,7 @@ window.FF6VfxPlayer = (() => {
     MOTION_TO_FRAME,
     loadImage,
     loadVfxPrefab,
+    registerVfxPrefab,
     getCastAuraVfxName,
     drawBattleBackground,
     drawMultiSpriteOverlay,
@@ -1835,6 +1944,8 @@ window.FF6VfxPlayer = (() => {
     drawWeaponSwing,
     drawCursor,
     drawDissolvingMonster,
+    STATUS_VFX_MAP,
+    preloadStatusVfx,
     drawStatusOverlays,
     COND_IMGS,
   };

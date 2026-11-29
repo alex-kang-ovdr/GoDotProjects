@@ -880,10 +880,10 @@ window.FF6BattleSim = (() => {
       atbMode: 'wait', // 'wait' | 'active'
       autoBattle: false,
       partySetup: [
-        { heroId: 1, row: 'back',  weaponId: 24, acc: { earrings: 1 } },
-        { heroId: 2, row: 'front', weaponId: 12, acc: { thiefBracer: true } },
-        { heroId: 6, row: 'front', weaponId: 64, acc: { atlas: true } },
-        { heroId: 7, row: 'front', weaponId: 29, acc: { earrings: 1 } },
+        { heroId: 1, row: 'back',  weaponId: 24, shieldId: 11, helmId: 23, bodyId: 55, relic1Id: 98,  relic2Id: 119 },
+        { heroId: 2, row: 'front', weaponId: 12, shieldId: 7,  helmId: 25, bodyId: 54, relic1Id: 102, relic2Id: 89  },
+        { heroId: 6, row: 'front', weaponId: 89, shieldId: 0,  helmId: 21, bodyId: 50, relic1Id: 99,  relic2Id: 116 },
+        { heroId: 7, row: 'front', weaponId: 29, shieldId: 12, helmId: 27, bodyId: 53, relic1Id: 105, relic2Id: 127 },
       ],
     };
 
@@ -1006,30 +1006,72 @@ window.FF6BattleSim = (() => {
       while (traceEl.children.length > 60) traceEl.removeChild(traceEl.lastChild);
     }
 
+    function describeArmorTag(a) {
+      if (!a) return '';
+      const tags = [];
+      if (a.def || a.mdef) tags.push(`방${a.def}/마${a.mdef}`);
+      if (a.absorb && a.absorb.length) tags.push('흡수:' + a.absorb.map((x) => F.ATTR_NAMES[x] || x).join('/'));
+      if (a.flags) {
+        if (a.flags.celestriad) tags.push('MP=1');
+        if (a.flags.goldHairpin) tags.push('MP½');
+        if (a.flags.dualcast) tags.push('연속마법');
+        if (a.flags.genji) tags.push('이도류');
+        if (a.flags.offering) tags.push('4연타');
+        if (a.flags.counter) tags.push('반격');
+        if (a.flags.ribbon) tags.push('상태면역');
+        if (a.flags.growthEgg) tags.push('EXP×2');
+        if (a.flags.earrings) tags.push('마법×1.25');
+        if (a.flags.atlas) tags.push('물리×1.25');
+        if (a.flags.heroRing) tags.push('공마×1.25');
+      }
+      if (a.wearConds && a.wearConds.length) {
+        const wcNames = a.wearConds.map((c) => (STATUS_BADGE[c] && STATUS_BADGE[c].t) || '').filter(Boolean);
+        if (wcNames.length) tags.push('자동:' + wcNames.slice(0, 3).join('/'));
+      }
+      return tags.length ? ` (${tags.join('·')})` : '';
+    }
+
     function renderPartyDrawer() {
       const heroOpts = db.heroes.map((h) => `<option value="${h.id}">${esc(h.ko)} (${esc(h.cmdKo)})</option>`).join('');
       const wpList = Object.values(db.weapons).filter((w) => w.id > 1).sort((a, b) => b.atk - a.atk);
       const wpOpts = wpList.map((w) => `<option value="${w.id}">${esc(w.ko)} (ATK ${w.atk}${w.addMagic ? ' ★마법' : ''}${w.prog && w.prog !== 'None' ? ' [' + w.prog + ']' : ''})</option>`).join('');
+      const allArmors = Object.values(db.armors || {});
+      const mkSlotOpts = (slot, noneLbl) => `<option value="0">${noneLbl}</option>` +
+        allArmors.filter((a) => a.slot === slot).sort((a, b) => (b.def + b.mdef) - (a.def + a.mdef) || a.id - b.id)
+          .map((a) => `<option value="${a.id}">${esc(a.ko)}${esc(describeArmorTag(a))}</option>`).join('');
+      const shOpts = mkSlotOpts('shield', '방패 없음');
+      const hmOpts = mkSlotOpts('helm', '투구 없음');
+      const bdOpts = mkSlotOpts('body', '갑옷 없음');
+      const rlOpts = mkSlotOpts('relic', '액세서리 없음');
 
       partyDrawerEl.innerHTML = `
         <div class="fb-party-grid">
-          ${config.partySetup.map((ps, idx) => `
+          ${config.partySetup.map((ps, idx) => {
+            const hObj = db.heroes.find((x) => x.id === ps.heroId) || db.heroes[0];
+            const faceUrl = hObj && hObj.faceImg ? TEX + encodeURI(hObj.faceImg) : '';
+            return `
             <div class="fb-party-slot">
-              <strong>슬롯 ${idx + 1}</strong>
-              <select class="fp-hero" data-idx="${idx}">${heroOpts}</select>
-              <select class="fp-wp" data-idx="${idx}">${wpOpts}</select>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                ${faceUrl ? `<img class="fp-face" data-idx="${idx}" src="${faceUrl}" alt="${esc(hObj.ko)}" style="width:40px;height:40px;image-rendering:pixelated;border:1px solid #60a5fa;border-radius:4px;background:#0a1638;flex-shrink:0" />` : ''}
+                <div style="flex:1;min-width:0">
+                  <strong>슬롯 ${idx + 1}</strong>
+                  <select class="fp-hero" data-idx="${idx}" style="width:100%">${heroOpts}</select>
+                </div>
+              </div>
+              <select class="fp-wp" data-idx="${idx}" title="무기">${wpOpts}</select>
+              <select class="fp-sh" data-idx="${idx}" title="방패">${shOpts}</select>
+              <select class="fp-hm" data-idx="${idx}" title="투구">${hmOpts}</select>
+              <select class="fp-bd" data-idx="${idx}" title="갑옷">${bdOpts}</select>
+              <select class="fp-r1" data-idx="${idx}" title="액세서리 1">${rlOpts}</select>
+              <select class="fp-r2" data-idx="${idx}" title="액세서리 2">${rlOpts}</select>
               <div class="fp-flags">
                 <select class="fp-row" data-idx="${idx}">
-                  <option value="front" ${ps.row === 'front' ? 'selected' : ''}>전열</option>
-                  <option value="back" ${ps.row === 'back' ? 'selected' : ''}>후열</option>
+                  <option value="front" ${ps.row === 'front' ? 'selected' : ''}>전열 (물리 100%)</option>
+                  <option value="back" ${ps.row === 'back' ? 'selected' : ''}>후열 (물리 50%)</option>
                 </select>
-                <label><input type="checkbox" class="fp-ear" data-idx="${idx}" ${ps.acc.earrings ? 'checked' : ''}/>이어링</label>
-                <label><input type="checkbox" class="fp-genji" data-idx="${idx}" ${ps.acc.genji ? 'checked' : ''}/>겐지</label>
-                <label><input type="checkbox" class="fp-atlas" data-idx="${idx}" ${ps.acc.atlas ? 'checked' : ''}/>거인</label>
-                <label><input type="checkbox" class="fp-rib" data-idx="${idx}" ${ps.acc.ribbon ? 'checked' : ''}/>리본</label>
               </div>
-            </div>
-          `).join('')}
+            </div>`;
+          }).join('')}
         </div>
         <div style="margin-top:8px;text-align:right">
           <button id="fbApplyPartyBtn" class="btn-audio-primary" type="button">적용 후 전투 시작</button>
@@ -1037,7 +1079,12 @@ window.FF6BattleSim = (() => {
       `;
       config.partySetup.forEach((ps, idx) => {
         partyDrawerEl.querySelector(`.fp-hero[data-idx="${idx}"]`).value = String(ps.heroId);
-        partyDrawerEl.querySelector(`.fp-wp[data-idx="${idx}"]`).value = String(ps.weaponId);
+        partyDrawerEl.querySelector(`.fp-wp[data-idx="${idx}"]`).value = String(ps.weaponId || 2);
+        partyDrawerEl.querySelector(`.fp-sh[data-idx="${idx}"]`).value = String(ps.shieldId || 0);
+        partyDrawerEl.querySelector(`.fp-hm[data-idx="${idx}"]`).value = String(ps.helmId || 0);
+        partyDrawerEl.querySelector(`.fp-bd[data-idx="${idx}"]`).value = String(ps.bodyId || 0);
+        partyDrawerEl.querySelector(`.fp-r1[data-idx="${idx}"]`).value = String(ps.relic1Id || 0);
+        partyDrawerEl.querySelector(`.fp-r2[data-idx="${idx}"]`).value = String(ps.relic2Id || 0);
       });
       partyDrawerEl.querySelectorAll('.fp-hero').forEach((sel) => {
         sel.addEventListener('change', () => {
@@ -1045,6 +1092,8 @@ window.FF6BattleSim = (() => {
           const h = db.heroes.find((x) => x.id === Number(sel.value));
           if (h) {
             partyDrawerEl.querySelector(`.fp-wp[data-idx="${idx}"]`).value = String(h.weaponId);
+            const faceEl = partyDrawerEl.querySelector(`.fp-face[data-idx="${idx}"]`);
+            if (faceEl && h.faceImg) { faceEl.src = TEX + encodeURI(h.faceImg); faceEl.alt = h.ko; }
           }
         });
       });
@@ -1052,14 +1101,12 @@ window.FF6BattleSim = (() => {
         config.partySetup.forEach((ps, idx) => {
           ps.heroId = Number(partyDrawerEl.querySelector(`.fp-hero[data-idx="${idx}"]`).value);
           ps.weaponId = Number(partyDrawerEl.querySelector(`.fp-wp[data-idx="${idx}"]`).value);
+          ps.shieldId = Number(partyDrawerEl.querySelector(`.fp-sh[data-idx="${idx}"]`).value);
+          ps.helmId = Number(partyDrawerEl.querySelector(`.fp-hm[data-idx="${idx}"]`).value);
+          ps.bodyId = Number(partyDrawerEl.querySelector(`.fp-bd[data-idx="${idx}"]`).value);
+          ps.relic1Id = Number(partyDrawerEl.querySelector(`.fp-r1[data-idx="${idx}"]`).value);
+          ps.relic2Id = Number(partyDrawerEl.querySelector(`.fp-r2[data-idx="${idx}"]`).value);
           ps.row = partyDrawerEl.querySelector(`.fp-row[data-idx="${idx}"]`).value;
-          ps.acc = {
-            earrings: partyDrawerEl.querySelector(`.fp-ear[data-idx="${idx}"]`).checked ? 1 : 0,
-            genji: partyDrawerEl.querySelector(`.fp-genji[data-idx="${idx}"]`).checked,
-            atlas: partyDrawerEl.querySelector(`.fp-atlas[data-idx="${idx}"]`).checked,
-            ribbon: partyDrawerEl.querySelector(`.fp-rib[data-idx="${idx}"]`).checked,
-            thiefBracer: ps.heroId === 2,
-          };
         });
         partyDrawerEl.hidden = true;
         startBattle();
@@ -1117,11 +1164,17 @@ window.FF6BattleSim = (() => {
       const bgImg = V.loadImage(fm.bg);
       const eCoords = layoutEnemies(fm.monsters);
 
-      // Instantiate Party
+      // Preload all 13 authentic Unity Status Effect VFX prefabs!
+      V.preloadStatusVfx();
+
+      // Instantiate Party with Full 6-Slot Equipment (Weapon + Shield + Helm + Body + Relic 1 + Relic 2)!
       const party = config.partySetup.map((ps, idx) => {
         const h = db.heroes.find((x) => x.id === ps.heroId) || db.heroes[0];
         const wp = db.weapons[ps.weaponId] || db.weapons[h.weaponId] || db.weapons[2];
-        const st = F.calcHeroStatsAtLevel(h, config.partyLv, db.growthCurve, wp, ps.acc);
+        const gearObjs = [ps.shieldId, ps.helmId, ps.bodyId, ps.relic1Id, ps.relic2Id]
+          .map((id) => id && db.armors && db.armors[id])
+          .filter(Boolean);
+        const st = F.calcHeroStatsAtLevel(h, config.partyLv, db.growthCurve, wp, ps.acc || {}, gearObjs);
         const baseX = ps.row === 'back' ? 512 + idx * 10 : 468 + idx * 10;
         const baseY = 98 + idx * 40;
         // Preload battle poses (including v4 choreography frames HandsUpB_00, WinR_00!)
@@ -1132,19 +1185,21 @@ window.FF6BattleSim = (() => {
         });
         return {
           uid: 'p' + idx, slot: idx, heroId: h.id, isEnemy: false,
-          name: h.ko, en: h.en, spriteDir: h.spriteDir, tranceDir: h.tranceDir,
+          name: h.ko, en: h.en, spriteDir: h.spriteDir, tranceDir: h.tranceDir, faceImg: h.faceImg || '',
           cmdKo: h.cmdKo, cmdKey: h.cmdKey,
           cmdSkillIds: h.cmdSkillIds || [], magicIds: h.magicIds || [],
           desperationId: h.desperationId || 0,
-          row: ps.row, weapon: wp, accFlags: ps.acc || {},
+          row: ps.row, weapon: wp, gear: gearObjs, accFlags: st.accFlags || {},
           lv: st.lv, hp: st.maxHp, maxHp: st.maxHp, mp: st.maxMp, maxMp: st.maxMp,
           str: st.str, vit: st.vit, agi: st.agi, mag: st.mag, atk: st.atk,
           def: st.def, mdef: st.mdef, eva: st.eva, meva: st.meva,
+          weak: st.weak || [], half: st.half || [], null: st.null || [], absorb: st.absorb || [],
+          condImm: st.condImm || [],
           atb: F.calcInitialATB(config.encounterType, false),
           x: baseX, y: baseY, baseX, baseY,
           frame: 'Idle_00', hitFlash: 0, swingProg: -1, flipX: false,
           afterimages: [], afterimageAcc: 0,
-          conds: new Set(), condTimers: new Map(), golemHp: 0,
+          conds: new Set(st.wearConds || []), condTimers: new Map(), golemHp: 0,
           tranceTimer: 0, readyQueued: false,
         };
       });
@@ -1352,6 +1407,32 @@ window.FF6BattleSim = (() => {
       const actEntry = { actor: hero, action: finalAction, target: singleTarget };
       battle.lastHeroAction = actEntry;
       battle.actionQueue.push(actEntry);
+
+      // Authentic FF6 Relic multi-action procs: Genji Glove (2-hit), Master's Scroll (4-hit Offering), Soul of Thamasa (Dualcast)!
+      const af = hero.accFlags || {};
+      if (finalAction.type === 'fight' && !finalAction.isBonusHit) {
+        const extraHits = af.offering ? 3 : (af.genji ? 1 : 0);
+        if (extraHits > 0) {
+          pushLog(af.offering ? '전수의 증표!' : '겐지 이도류!', `${hero.name} 연속 ${extraHits + 1}연타 발동!`);
+          for (let k = 0; k < extraHits; k++) {
+            battle.actionQueue.push({
+              actor: hero,
+              action: { ...finalAction, isBonusHit: true, label: af.offering ? `★전수 ${k + 2}타` : '★이도류 2타' },
+              target: af.offering ? pickRandomAlive(battle.enemies) : singleTarget,
+            });
+          }
+        }
+      } else if (finalAction.type === 'ability' && !finalAction.isBonusCast && af.dualcast) {
+        const dab = db.abilities[finalAction.abilityId];
+        if (dab && (dab.type === 1 || dab.type === 2 || dab.type === 3)) {
+          pushLog('연속마법!', `${hero.name} 소울 오브 사마사 발동 → [${dab.ko}] 2연속 영창!`);
+          battle.actionQueue.push({
+            actor: hero,
+            action: { ...finalAction, isBonusCast: true, label: `★연속마법 ${dab.ko}` },
+            target: singleTarget,
+          });
+        }
+      }
       renderCommandDeck();
     }
 
@@ -1448,8 +1529,10 @@ window.FF6BattleSim = (() => {
         const perHeroExp = aliveHeroes.length > 0 ? Math.floor(totalExp / aliveHeroes.length) : 0;
         const levelUps = [];
         aliveHeroes.forEach((h) => {
-          const expNeeded = Math.max(45, Math.round(h.lv * h.lv * 16));
-          if (perHeroExp >= expNeeded && h.lv < 99) {
+          const heroExp = (h.accFlags && h.accFlags.growthEgg) ? perHeroExp * 2 : perHeroExp;
+          const et = db.expTable;
+          const expNeeded = (et && et[h.lv + 1] > et[h.lv]) ? (et[h.lv + 1] - et[h.lv]) : Math.max(45, Math.round(h.lv * h.lv * 16));
+          if (heroExp >= expNeeded && h.lv < 99) {
             const oldLv = h.lv;
             h.lv = Math.min(99, h.lv + 1);
             const gc = (db.growthCurve && db.growthCurve[h.lv - 1]) || [24, 6];
@@ -1469,10 +1552,14 @@ window.FF6BattleSim = (() => {
             drops.push(Math.random() < 0.12 && e.drop[1] ? e.drop[1] : e.drop[0]);
           }
         });
+        const portraitStrip = aliveHeroes.filter((h) => h.faceImg).map((h) =>
+          `<img src="${TEX + encodeURI(h.faceImg)}" alt="${esc(h.name)}" title="${esc(h.name)} Lv.${h.lv}" style="width:36px;height:36px;image-rendering:pixelated;border:1px solid #fde047;border-radius:4px;background:#0a1638" />`
+        ).join('');
         pushLog('승리!', `전투 승리! EXP +${totalExp} (인당 +${perHeroExp}), 길 +${totalGil}, 마법습득치 +${totalAp}${drops.length ? ', 획득: ' + drops.join(', ') : ''}${levelUps.length ? ' · 🎉 ' + levelUps.join(' / ') : ''}`);
         resultOverlayEl.innerHTML = `
           <div class="fb-result-card">
             <h3>🏆 VICTORY!</h3>
+            ${portraitStrip ? `<div style="display:flex;justify-content:center;gap:6px;margin-bottom:6px">${portraitStrip}</div>` : ''}
             <p>EXP <strong>+${totalExp.toLocaleString()}</strong> <small>(인당 +${perHeroExp.toLocaleString()})</small> · GIL <strong>+${totalGil.toLocaleString()}</strong> · AP <strong>+${totalAp}</strong></p>
             ${levelUps.length ? `<p style="color:#fde047;font-weight:700">🎉 LEVEL UP! ${esc(levelUps.join(' · '))}</p>` : ''}
             ${drops.length ? `<p style="color:#86efac">🎁 전리품: ${esc(drops.join(', '))}</p>` : ''}
@@ -1727,13 +1814,17 @@ window.FF6BattleSim = (() => {
         ex.vfxFired = true;
         actor.shakeX = 0;
 
-        // Deduct MP
+        // Deduct MP (honoring Celestriad = 1 MP and Gold Hairpin = 50% MP!)
         if (action.type === 'ability' && ab && ab.mp > 0) {
-          actor.mp = Math.max(0, actor.mp - ab.mp);
+          const mpCost = F.calcEffectiveMpCost(ab.mp, actor);
+          actor.mp = Math.max(0, actor.mp - mpCost);
         }
         if (action.type === 'esper') {
           battle.esperUsed = true;
-          if (ab && ab.mp > 0) actor.mp = Math.max(0, actor.mp - ab.mp);
+          if (ab && ab.mp > 0) {
+            const mpCost = F.calcEffectiveMpCost(ab.mp, actor);
+            actor.mp = Math.max(0, actor.mp - mpCost);
+          }
         }
 
         // Cast pose + authentic school cast chime + synchronized VFX SE cues
@@ -2199,6 +2290,17 @@ window.FF6BattleSim = (() => {
         (res.trace || []).join(' → ')
       );
 
+      // Authentic FF6 Black Belt Relic: automatic physical Counter-Attack when hit by enemy!
+      if (!tg.isEnemy && actor.isEnemy && tg.hp > 0 && res.hit && !res.heal && hitCtx.commandType === 4 && tg.accFlags && tg.accFlags.counter) {
+        pushLog('블랙 벨트 반격!', `${tg.name} 블랙 벨트 발동 → ${actor.name}에게 즉시 반격!`);
+        battle.actionQueue.unshift({
+          actor: tg,
+          action: { type: 'fight', abilityId: 1, targetSide: 'enemy', isMulti: false, isBonusHit: true, label: '★블랙벨트 반격' },
+          target: actor,
+          isCounter: true,
+        });
+      }
+
       // Monster AI VM: FinalAttackAct on death OR CounterAct on hit!
       if (tg.isEnemy && tg.aiVM && !actor.isEnemy) {
         if (wasAlive && tg.hp <= 0) {
@@ -2494,7 +2596,16 @@ window.FF6BattleSim = (() => {
       const ah = battle.party[battle.activeHeroSlot];
       if (ah) {
         const condNames = [...ah.conds].map((c) => STATUS_BADGE[c] ? STATUS_BADGE[c].t : '').filter(Boolean);
-        turnHintEl.textContent = `${ah.name} 행동 선택 (${ah.weapon.ko} · ${ah.row === 'back' ? '후열' : '전열'}${condNames.length ? ' · ' + condNames.join(',') : ''})`;
+        const relicTags = [];
+        if (ah.accFlags && ah.accFlags.celestriad) relicTags.push('MP=1');
+        if (ah.accFlags && ah.accFlags.dualcast) relicTags.push('연속마법');
+        if (ah.accFlags && ah.accFlags.offering) relicTags.push('4연타');
+        else if (ah.accFlags && ah.accFlags.genji) relicTags.push('이도류');
+        if (ah.accFlags && ah.accFlags.counter) relicTags.push('반격');
+        const faceHtml = ah.faceImg
+          ? `<img src="${TEX + encodeURI(ah.faceImg)}" alt="${esc(ah.name)}" style="width:26px;height:26px;image-rendering:pixelated;border:1px solid #fde047;border-radius:4px;vertical-align:middle;margin-right:6px;background:#0a1638" />`
+          : '';
+        turnHintEl.innerHTML = `${faceHtml}<span><strong>${esc(ah.name)}</strong> (${esc(ah.weapon.ko)} · ${ah.row === 'back' ? '후열' : '전열'}${relicTags.length ? ' · ★' + esc(relicTags.join('/')) : ''}${condNames.length ? ' · ' + esc(condNames.join(',')) : ''})</span>`;
       }
     }
 
@@ -2668,10 +2779,12 @@ window.FF6BattleSim = (() => {
         }
 
         subPanelEl.innerHTML = `<div class="fb-sub-grid">${list.map((ab) => {
-          const noMp = ab.mp > h.mp;
+          const effMp = F.calcEffectiveMpCost(ab.mp, h);
+          const noMp = effMp > h.mp;
+          const mpLbl = ab.mp > 0 ? (effMp !== ab.mp ? `MP ${effMp} (원${ab.mp})` : `MP ${ab.mp}`) : 'MP 0';
           return `<button class="fb-sub-btn" data-aid="${ab.id}" ${noMp ? 'disabled' : ''} type="button">
             <span>${esc(ab.ko)}${ab.vfx ? ' ✨' : ''}</span>
-            <small>${ab.mp > 0 ? 'MP ' + ab.mp : 'MP 0'} · 위력 ${ab.power || '-'}</small>
+            <small>${mpLbl} · 위력 ${ab.power || '-'}</small>
           </button>`;
         }).join('')}</div>`;
         subPanelEl.querySelectorAll('[data-aid]').forEach((btn) => {
@@ -2703,10 +2816,11 @@ window.FF6BattleSim = (() => {
 
       if (battle.uiMode === 'esper') {
         subPanelEl.innerHTML = `<div class="fb-sub-grid">${db.espers.map((sp) => {
-          const noMp = sp.mp > h.mp;
+          const effMp = F.calcEffectiveMpCost(sp.mp, h);
+          const noMp = effMp > h.mp;
           return `<button class="fb-sub-btn fb-esper-btn" data-aid="${sp.abilityId}" ${noMp ? 'disabled' : ''} type="button">
             <span>💎 ${esc(sp.ko)}${sp.vfx ? ' ✨' : ''}</span>
-            <small>MP ${sp.mp}</small>
+            <small>MP ${effMp}${effMp !== sp.mp ? ` (원${sp.mp})` : ''}</small>
           </button>`;
         }).join('')}</div>`;
         subPanelEl.querySelectorAll('[data-aid]').forEach((btn) => {
@@ -2957,6 +3071,10 @@ window.FF6BattleSim = (() => {
       battle = null;
     };
 
+    if (opts && opts.openDrawer) {
+      renderPartyDrawer();
+      partyDrawerEl.hidden = false;
+    }
     startBattle();
   }
 

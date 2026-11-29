@@ -438,7 +438,8 @@
         if (sk) window.FF6BattleSim.open(sk, simt > 0 ? { jumpToSec: simt } : undefined);
       } else if (location.hash === '#battle' || qp.get('mode') === 'battle') {
         const fid = Number(qp.get('formation')) || 0;
-        if (window.FF6BattleSim) window.FF6BattleSim.openFullBattle(fid ? { formationId: fid } : undefined);
+        const openDrawer = qp.get('drawer') === '1';
+        if (window.FF6BattleSim) window.FF6BattleSim.openFullBattle({ formationId: fid || undefined, openDrawer });
       }
     } catch (err) {
       els.statsPill.textContent = '데이터 로드 오류';

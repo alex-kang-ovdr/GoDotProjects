@@ -15,8 +15,8 @@
 |---|---|---:|---|
 | **Unity VFX 프리팹 JSON (v5)** | `assets/effects_prefabs/*.json` | **`781`개** | 정본 `EffectPrefab` + 동적 서브 프리팹(`CreatePrefab(21)`/`Curve(11)`/`Follow(23)`) 통합 추출 → **`6,521` 이미터(`1,865` 애니·`1,105` 서브 프리팹·`861` `ClampVelocity`·`98` `Trail`) + `115` SpriteRenderer(`112` 애니)** + `MultiSprite(8)`·`Dice(37)`·모션/포즈 리액션 `2,071`건 + 공식 `sound_delay_list` 동기화 SE 큐(`464`종) |
 | **전투 VFX 통합 DB (v5)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`7,235 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`) + `ef_ff6_white`/`black`/`summon`/`dance`/`startaction*` 포함, `Effects/Textures/`·`Sprites/` **`1,013/1,015` 매칭**, `se_asset.csv` **`649/649` (`100.0%`) WAV 복호화 완료** (`1,377` WAV 인덱싱) |
-| **전투 엔진 통합 DB** | `data/compiled/battle_engine_db.json` | **`1,196 KB`** | 14인 영웅·`growth_curve`·91 무기(`weapon_attack_sound_ids` 투척/적중 8종 SE + 25% 추가마법)·50 아이템·28 에스퍼·1,538 어빌리티(모그 8종 춤 `danceGroups` + **가우 252종 날뛰기 `rageGroups`**·회전톱·필살검 공·슬롯)·508 몬스터·1,062 포메이션·58 배경·51건 AI 대사·25건 보스 스크립트 |
-| **웹 카탈로그 VFX·SE 연동** | `data/compiled/skills_web_catalog.json` | **`798/805` (`99.1%`)** | VFX **`798/805`**, SE **`797/805`** 연동 완료 (가우 날뛰기 252/252, 회전톱, 필살검 공, 슬롯, 모그 춤 8/8, 시전음/주 효과음/적중음/크리음 풀 타임라인) |
+| **전투 엔진 통합 DB (v6)** | `data/compiled/battle_engine_db.json` | **`1,228 KB`** | 14인 영웅(`Chara/Face/FA_FF6_P001..P014` 초상화 포함)·`growth_curve`·**`exp_table.csv` 99레벨 정본 경험치표**·91 무기(`weapon_attack_sound_ids` 투척/적중 8종 SE + 25% 추가마법)·**128종 실측 방어구/액세서리(`armor.csv`: 방패 15·투구 27·갑옷 31·액세서리 55, 8속성 내성·자동버프·상태면역·15종 고유 특수 플래그)**·50 아이템·28 에스퍼·1,538 어빌리티(`danceGroups` 8종 + `rageGroups` 252종)·508 몬스터·1,062 포메이션·58 배경·51건 AI 대사·25건 보스 스크립트 |
+| **웹 카탈로그 VFX·SE·OST 연동** | `data/compiled/skills_web_catalog.json` | **`798/805` (`99.1%`)** | VFX **`798/805`**, SE **`797/805`** 연동 완료 + **`sound_player_list.csv` 공식 61곡 로컬라이즈 OST 제목**(`티나의 테마`, `결전`, `요성난무` 등) 반영 |
 
 ---
 
@@ -167,6 +167,37 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
 - **HTTP 200 점검**: `24/24` 통과 (`회전톱`/`필살검 공`/`오라 캐논`/`봉황의 춤`/`바늘 천 개`/`헤이스가`/`다이스`/`레이즈` 프리팹·WAV).
 - **Headless Chrome V8 단위 테스트**: **`30/30 PASS`** (`CreatePrefab`/`Curve`/`Follow`/`MultiSprite`/`Dice`/`TrailModule`/`ClampVelocityModule`, 공식 `sound_delay_list`, `weapon_attack_sound_ids`, 카탈로그 `798/805` VFX & `797/805` SE, 가우 `252/252` 날뛰기 풀, v2/v3/v4 전체 회귀).
 - **Headless Chrome 6종 v5 쇼케이스 스크린샷 시각 검수 (콘솔 오류 0건)**: `몽환투무`(`H00_0` 7이미터+시안 잔상+사운드 큐 바), `오라 캐논`(매슈 손에서 직발사되는 40이미터 기공포 빔), `봉황의 춤`(21이미터 화염 파동), `바늘 천 개`(`Curve` 비행 바늘+3큐 사운드 바), `헤이스가`(`EF_Clock00_NY` 스크롤 시계 오버레이+아군 타겟), `회전톱`(6이미터+이중 톱/제이슨 SE 바) 확인 완료.
+
+---
+
+## 8. 128종 실측 방어구/액세서리·13종 Unity 상태이상 VFX·14인 초상화·`exp_table`·61곡 공식 OST 복원 (v6)
+
+### 8.1 원작 데이터 추가 추출·컴파일 및 속성 테이블 1:1 교정
+- **`armor.csv` 128종 실측 방어구·액세서리 전수 추출** (`parts_group_id` 실측 검증: `2=방패(15)`, `3=갑옷(31)`, `4=투구(27)`, `5=액세서리(55)`):
+  - `defense`, `ability_defense`, `evasion_rate`, `ability_evasion_rate`, `str/vit/agi/mag`, `max_hp_up`(`머슬 벨트` +50%), `max_mp_up`(`크리스탈 구슬` +50%), 속성 내성(`weak`/`half`/`null`/`absorb`), 착용 자동 버프(`wear_condition_group_id` 별칭 `92→24` 등 정규화), 상태이상 내성(`resistance_condition`) 및 FF6 핵심 액세서리 15종 특수 플래그 컴파일.
+- **`attribute_group.csv` × `system_ko.txt`(`MSG_SYSTEM_022..029`) 8속성 ID 1:1 검증 및 `ATTR_NAMES` 교정**:
+  - 실측 확인: `1=화염, 2=얼음, 3=번개, 4=대지, 5=물, 6=독, 7=신성, 8=바람` (`플레임 실드`: 화염 흡수·얼음 무효·물 약점 / `아이스 실드`: 얼음 흡수·화염 무효·바람 약점 / `뇌신의 방패`: 번개 흡수·바람 무효·화염/얼음 반감).
+- **`exp_table.csv` Lv.1..99 정본 경험치 임계표(`db.expTable`)**: `Lv.1=0`, `Lv.2=32`, `Lv.50=343,248`, `Lv.99=2,637,112`를 승리 화면 레벨업 계산에 직접 연동.
+- **14인 영웅 실측 페이스 초상화(`Chara/Face/FA_FF6_P001..P014/Default_00.png`)** 및 **`sound_player_list.csv` 공식 61곡 로컬라이즈 OST 제목**(`티나의 테마`, `결전`, `요성난무` 등)을 전투 DB와 웹 카탈로그에 통합.
+
+### 8.2 풀 6슬롯 장비·핵심 액세서리 전투 메커니즘 & 13종 Unity 상태이상 VFX 복원
+- **6슬롯 장비 시스템 & FF6 상징 액세서리 전투 규칙 (`ff6-formulas.js`, `battle-sim.js`)**:
+  - 무기 + 방패 + 투구 + 갑옷 + 액세서리 1 + 액세서리 2 6슬롯 스탯·속성·면역·자동버프 합산(`calcHeroStatsAtLevel`, 기존 호출 하위호환 유지).
+  - **스리 스타즈(`Celestriad`)** 전 마법 MP=1 및 **금 머리 장식(`Gold Hairpin`)** MP 소비 ½(`calcEffectiveMpCost`)을 마법·소환 메뉴 표시와 실제 MP 차감에 반영.
+  - **소울 오브 사마사(`Soul of Thamasa`)** 연속마법(Dualcast), **겐지의 팔 보호대(`Genji Glove`)** 이도류 2연타, **전수의 증표(`Master's Scroll`)** 무작위 4연타, **블랙 벨트(`Black Belt`)** 물리 피격 즉시 반격, **그로우 에그(`Growth Egg`)** EXP ×2, **리본(`Ribbon`)** 10종 상태이상 면역, **미라클 슈즈(`Miracle Shoes`)** 자동 리제네/헤이스트/셸/프로테스, **헤르메스의 신발(`Hermes Sandals`)** 자동 헤이스트 구현.
+  - 파티 편성 드로어(`?mode=battle&formation=440&drawer=1`)·활성 턴 커맨드 헤더·승리 결과 화면에 실제 `FA_FF6_P*` 픽셀 초상화 출력.
+- **13종 정본 Unity 상태이상 VFX 프리팹 실시간 구동 (`STATUS_VFX_MAP`, `preloadStatusVfx`, `drawStatusOverlays`)**:
+  - 파티클/스프라이트형: `ef_ff6_statpoison`(머리 위 녹색 독거품 `CenterTop`), `ef_ff6_statblind`(눈 위 선글라스), `ef_ff6_statconfuse`(Trail 전용 2톤 궤도 혼란 고리 + `em.loop` 루프 버스트 랩), `ef_ff6_statsleep`(보라색 `Zz`), `ef_ff6_statsilence`(`...` 말풍선), `ef_ff0_statparalyze`.
+  - `OverrideColor(13)` / `DamageColor(2)` 광륜형: `ef_ff0_stathaste`(적색)·`ef_ff0_statproteus`(금색)·`ef_ff0_statshell`(청록색)·`ef_ff0_statreflex`·`ef_ff0_statslow`·`ef_ff0_statstop`·`ef_ff0_statmineralization` 다중 버프 겹침 시 동심원 오프셋으로 선명하게 분리 렌더.
+
+### 8.3 v6 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: **`33/33` 통과** (`FA_FF6_P001..P014` 초상화 14종, `ef_ff6_stat*`/`ef_ff0_stat*` 상태이상 프리팹 13종, `battle-db.json`/`catalog.json`/엔진 스크립트).
+- **Headless Chrome V8 단위 테스트**: **`40/40 PASS`** (128종 방어구 슬롯 분포, 플레임/아이스/뇌신 방패 속성 흡수·무효·약점, `ATTR_NAMES` 8속성 교정, 미라클 슈즈·헤르메스 신발 자동 버프, 리본 상태면역, 머슬 벨트/크리스탈 구슬 HP·MP +50%, 스리 스타즈 MP=1 / 금 머리 장식 MP½, 소울 오브 사마사/겐지/전수/블랙벨트/그로우에그/브레이브링 플래그, `exp_table.csv` Lv.1..99, 14인 초상화, 61곡 공식 OST, Unity 상태이상 `CenterTop`·`OverrideColor` 렌더, v2~v5 전체 회귀).
+- **Headless Chrome 3종 시각 검수 (콘솔 오류 0건)**:
+  - `v6_battle_drawer.png` (`?mode=battle&formation=440&drawer=1`): 이프리트&시바 보스전 위 4인 실측 초상화 + 6슬롯 장비/액세서리 드로어(`플레임 실드`, `아이스 실드`, `버닝 너클`, `소울 오브 사마사`, `블랙 벨트`, `리본`, `미라클 슈즈`) 확인.
+  - `v6_battle_kefka.png` (`?mode=battle&formation=515`): 최종 보스 케프카 `sc_b_2022` 오프닝 대사 배너(`생명... 꿈... 희망....`) + 로크/셀리스 Unity `Haste`/`Protect`/`Shell` 광륜 확인.
+  - `v6_status_showcase.png`: 독 거품·암흑 선글라스·혼란 궤도 고리·수면 `Zz`·침묵 말풍선·미라클 슈즈 3중 동심원 광륜 정상 렌더 확인.
+
 
 
 
