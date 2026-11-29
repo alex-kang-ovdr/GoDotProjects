@@ -101,3 +101,66 @@ py references/hos/scripts/casc_extract.py --extract "mods/heroesdata.stormmod/ba
 
 ### 다음 단계 (Phase 1 준비 완료)
 - **Phase 1 (`02_CORE_LOOP_AND_SIM.md`)**: `gamedata.xml` + `gamelib.galaxy` + `behaviordata.xml`을 직접 읽어 16Hz 고정 틱 규칙, 팀 공유 경험치(XP) 테이블(Lv 1~30), 4% 레벨 스케일링, 부활 타이머, 특성 티어(1/4/7/10/13/16/20) 및 퀘스트/특성 해금 로직을 정밀 분석한다.
+
+---
+
+## 5. 일괄 추출 결과 (로직 · 데이터 · UI · 로컬라이징 · 에셋 전체 전개)
+
+일괄 추출기 [extract_all.py](scripts/extract_all.py)로 `.gitignore` 대상 로컬 경로 `artifacts/hos-extracted/`에 **전체 전개 완료** (총 **152,948개 파일**, 약 **25.70 GB**, CKey 중복 경로 **30,772건**은 `asset_aliases.json`으로 매핑 보존).
+
+### 5.1 로컬 디스크 추출 완료 현황 (`artifacts/hos-extracted/`)
+| 분류 | 하위 경로 | 추출 파일 수 | 용량 | 누락/오류 | 무결성 검증 |
+|---|---|---:|---:|---:|---|
+| **로직** (`.galaxy`) | `artifacts/hos-extracted/logic/` | **215** | 13.96 MB | 0 | 평문 `include "TriggerLibs/..."` 확인 |
+| **데이터** (`GameData/*.xml`) | `artifacts/hos-extracted/data/` | **5,518** | 75.60 MB | 0 | XML ElementTree 파싱 확인 |
+| **UI 레이아웃** (`.StormLayout`) | `artifacts/hos-extracted/ui/` | **667** | 12.18 MB | 4 (미보유) | XML 레이아웃 추출 확인 |
+| **한국어 문자열** (`koKR *.txt`) | `artifacts/hos-extracted/l10n/` | **187** | 8.42 MB | 0 | UTF-8 BOM 디코딩 확인 |
+| **전체 바이너리 에셋** (`--assets-all`) | `artifacts/hos-extracted/assets/` | **146,361** | **25.59 GB** | **0** | `.m3`(`43DM`), `.dds`(`DDS `) 헤더 확인, 긴 경로 60건 `\\?\` 확장 경로로 100% 복구 |
+| **메타데이터** | `asset_manifest.json`, `asset_aliases.json`, `assets_all_summary.json` | 3 | — | 0 | CKey 중복 제거·별칭 매핑 기록 |
+
+### 5.2 전체 전개된 바이너리 에셋 확장자별 내역 (146,361개 / 25.59 GB)
+| 확장자 | 용도 | 추출 파일 수 | 비압축 용량 |
+|---|---|---:|---:|
+| `.dds` | 월드·영웅·UI 텍스처 및 아이콘 | 38,364 | 16.83 GB |
+| `.m3` | 3D 모델 (영웅·돌격병·건물·전장 프롭) | 18,509 | 3.36 GB |
+| `.ogg` | 효과음·음악·`koKR` 음성 | 60,345 | 2.71 GB |
+| `.wav` | 효과음·음성 | 26,380 | 1.77 GB |
+| `.m3a` | 스켈레탈 애니메이션 | 674 | 0.85 GB |
+| `.stormcutscene` | 컷신 시퀀스 | 2,074 | 37.84 MB |
+| `.ttf` / `.otf` | UI 폰트 | 15 | 33.62 MB |
+| **합계** | | **146,361** | **25.59 GB** |
+
+> 재추출·부분 선별 CLI:
+> ```powershell
+> py references/hos/scripts/extract_all.py --logic --data --assets-all --workers 8
+> py references/hos/scripts/extract_all.py --assets-filter "hero_guldan.*\.(m3|m3a|dds)$"
+> ```
+
+---
+
+## 6. Google Drive (`HoS`) 원격 아카이브 보관 완료
+
+아카이브 스크립트 [archive_to_gdrive.py](scripts/archive_to_gdrive.py)로 전체 전개본(**152,948개 원본 파일 / ~25.70 GB**)을 15개 분류별 ZIP 번들(압축 합계 **~14.2 GB**) + 체크섬 인덱스(`README_ARCHIVE_INDEX.md`)로 업로드 완료.
+
+- **Google Drive 폴더**: https://drive.google.com/drive/folders/12BN6m8b0-Fm5HLK9Covr6Cg53UhzFup_ (`HoS`, ID: `12BN6m8b0-Fm5HLK9Covr6Cg53UhzFup_`)
+- **인덱스 문서 (SHA-256 포함)**: `README_ARCHIVE_INDEX.md` (ID: `1uc8cAP05BeAsUsDPj3gcofM208NCbr13`)
+
+| 번들 파일명 | 내용 | ZIP 용량 | Drive ID |
+|---|---|---:|---|
+| `HoS_2.57.1.98785_00_metadata_and_docs.zip` | 매니페스트·별칭 JSON·추출기·분석 문서 | 248.2 KB | `1bEy0CBZ_pF_NSKaZUtH5EaVBcr6xdjoQ` |
+| `HoS_2.57.1.98785_01_logic_galaxy.zip` | Galaxy 스크립트 전체 (215개) | 1.7 MB | `1iw3APMo-wKXNCAxOxXRb0ZqFqLQ8Cf_Y` |
+| `HoS_2.57.1.98785_02_data_gamedata_xml.zip` | GameData XML 전체 (5,518개) | 9.9 MB | `1Mytqr5BXz9rtHgig8oooNguq4UOzGoah` |
+| `HoS_2.57.1.98785_03_ui_l10n_koKR.zip` | UI 레이아웃(667) + `koKR` 문자열(187) | 3.2 MB | `1eCjY0AmUV51TH4tKwTDk5mhnhnNgmZob` |
+| `HoS_2.57.1.98785_04_assets_models_m3.zip` | 3D 모델 `.m3` 전체 (18,509개) | 1.6 GB | `10R1ctd81EYNOvm22WcJgcO7oSS1domqT` |
+| `HoS_2.57.1.98785_05_assets_anim_cutscene_fonts.zip` | `.m3a` · `.stormcutscene` · `.ttf`/`.otf` (2,763개) | 467.2 MB | `1_y4r3yjYZhEqh4RWfPcvvOnJyQ6H6Cgt` |
+| `HoS_2.57.1.98785_06_assets_audio_ogg.zip` | `.ogg` 오디오/음성 전체 (60,345개) | 2.7 GB | `1smEzzCcD3KnVGkvGVSYLhoqLzAzAuPwI` |
+| `HoS_2.57.1.98785_07_assets_audio_wav.zip` | `.wav` 효과음/음성 전체 (26,380개) | 1.4 GB | `1vWfz388x62PaHVCykFqdyNtMb75ki3-O` |
+| `HoS_2.57.1.98785_08_assets_textures_ui_dds.zip` | UI/영웅 아이콘 `.dds` 전체 (9,863개) | 684.9 MB | `1G7kInbbigscygv5N6vhf6ZkG0Tj2wFs2` |
+| `HoS_2.57.1.98785_09_assets_textures_world_dds_part01.zip` | 월드/캐릭터 `.dds` 파트 01 (7,378개) | 1.1 GB | `1QAj92IlvbYH2nGPo4GlR24nDxN5rc3Vb` |
+| `HoS_2.57.1.98785_09_assets_textures_world_dds_part02.zip` | 월드/캐릭터 `.dds` 파트 02 (5,154개) | 1.2 GB | `1s3rY6G0ULv7v9mvr5jCF5IIhh_xYuzX9` |
+| `HoS_2.57.1.98785_09_assets_textures_world_dds_part03.zip` | 월드/캐릭터 `.dds` 파트 03 (2,825개) | 1.3 GB | `1QLwz8NMz3qDnhdUinAz9s5N2aTduLSGh` |
+| `HoS_2.57.1.98785_09_assets_textures_world_dds_part04.zip` | 월드/캐릭터 `.dds` 파트 04 (2,792개) | 1.2 GB | `1E24mk9jGky3vsgm8B_DteDWDDDT2n025` |
+| `HoS_2.57.1.98785_09_assets_textures_world_dds_part05.zip` | 월드/캐릭터 `.dds` 파트 05 (4,111개) | 1.1 GB | `1a3J4Baa4F_Rpkl3SQwMFcOlfs41tX3eo` |
+| `HoS_2.57.1.98785_09_assets_textures_world_dds_part06.zip` | 월드/캐릭터 `.dds` 파트 06 (6,241개) | 1.1 GB | `1eULUioeqL_9KLvIDHGAHPDcofrzUmPgs` |
+
+
