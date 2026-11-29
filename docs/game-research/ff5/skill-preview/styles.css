@@ -654,6 +654,154 @@ body {
   color: var(--text-sub);
 }
 
+/* Preview Buttons & Battle Simulator Modal */
+.card-footer-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(143, 180, 255, 0.14);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-launch-btn {
+  background: linear-gradient(180deg, #3264d6 0%, #1f4299 100%);
+  border: 1px solid #96c2ff;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: transform 0.1s, filter 0.15s;
+}
+
+.sim-launch-btn:hover {
+  filter: brightness(1.16);
+  transform: translateY(-1px);
+}
+
+.sim-launch-btn.compact {
+  padding: 4px 8px;
+  font-size: 0.72rem;
+}
+
+.detail-hint-btn {
+  background: transparent;
+  border: 1px solid rgba(143, 180, 255, 0.28);
+  color: var(--text-sub);
+  font-size: 0.72rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.detail-hint-btn:hover {
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.sim-modal-card {
+  width: min(820px, 100%);
+  padding: 18px;
+}
+
+.sim-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 212, 102, 0.18);
+  border: 1px solid rgba(255, 212, 102, 0.5);
+  color: var(--gold);
+}
+
+.sim-sub {
+  font-size: 0.78rem;
+  color: var(--text-sub);
+}
+
+.sim-stage-wrap {
+  margin: 12px 0;
+  background: #040712;
+  border: 2px solid #9ec3ff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+#battleSimCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.sim-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sim-btn-group, .sim-select-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.sim-primary-btn {
+  background: linear-gradient(180deg, #ff9933 0%, #d96218 100%);
+  border: 1px solid #ffd29b;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 6px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.sim-primary-btn:hover {
+  filter: brightness(1.1);
+}
+
+.sim-select-group select {
+  flex: 1 1 180px;
+  background: rgba(7, 11, 24, 0.9);
+  border: 1px solid rgba(143, 180, 255, 0.42);
+  color: #fff;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+}
+
+.sim-log-box {
+  background: rgba(6, 10, 22, 0.85);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  color: #cfe0ff;
+  min-height: 62px;
+  max-height: 112px;
+  overflow-y: auto;
+}
+
+.sim-log-box div {
+  margin: 2px 0;
+}
+
 @media (max-width: 640px) {
   .hero { position: static; padding: 14px; }
   .hero h1 { font-size: 1.05rem; }

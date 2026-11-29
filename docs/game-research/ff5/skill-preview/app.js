@@ -30,6 +30,7 @@
     flagPassive: false,
     flagHasMonsters: false,
     animTimer: null,
+    battleSim: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -211,10 +212,20 @@
                 ${e.boss_immune ? `<span class="m-chip warn">보스 면역</span>` : ""}
                 ${e.monsters && e.monsters.length ? `<span class="m-chip">몬스터 ${e.monsters.length}종</span>` : ""}
               </div>
+              <div class="card-footer-actions">
+                <button type="button" class="sim-launch-btn" data-sim="${esc(e.uid)}">▶ 전투 미리보기</button>
+                <button type="button" class="detail-hint-btn" data-detail="${esc(e.uid)}">상세 수치</button>
+              </div>
             </article>`;
         })
         .join("");
 
+      $("cardsGrid").querySelectorAll(".sim-launch-btn").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openBattleSim(btn.dataset.sim);
+        });
+      });
       $("cardsGrid").querySelectorAll(".skill-card").forEach((el) => {
         el.addEventListener("click", () => openModal(el.dataset.uid));
       });
@@ -225,6 +236,7 @@
           const attrCode = e.attr?.code || "none";
           return `
             <tr data-uid="${esc(e.uid)}">
+              <td><button type="button" class="sim-launch-btn compact" data-sim="${esc(e.uid)}">▶ 시뮬</button></td>
               <td>${e.id}</td>
               <td><span class="cat-badge cat-${esc(e.category)}">${esc(e.category_ko)}</span></td>
               <td><strong>${esc(displayName(e))}</strong>${displaySubName(e) ? `<div class="card-subname">${esc(displaySubName(e))}</div>` : ""}</td>
@@ -240,10 +252,23 @@
         })
         .join("");
 
+      $("tableBody").querySelectorAll(".sim-launch-btn").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openBattleSim(btn.dataset.sim);
+        });
+      });
       $("tableBody").querySelectorAll("tr").forEach((tr) => {
         tr.addEventListener("click", () => openModal(tr.dataset.uid));
       });
     }
+  }
+
+  function openBattleSim(uid) {
+    const e = state.catalog.entries.find((x) => x.uid === uid);
+    if (!e || !state.battleSim) return;
+    closeModal();
+    state.battleSim.open(e);
   }
 
   function openModal(uid) {
@@ -264,6 +289,7 @@
           <span class="cat-badge cat-${esc(e.category)}">${esc(e.category_ko)}</span>
           <h2 id="modalTitle" style="margin:6px 0 2px;font-size:1.2rem;">${esc(e.ko)} <span style="font-size:0.85rem;color:var(--text-sub);font-weight:500;">${esc(e.en)}</span></h2>
           <div style="font-size:0.8rem;color:var(--text-sub);">ID #${e.id} ${j ? `· ${esc(j.ko)} (${esc(j.en)})` : ""} ${e.lv ? `· Lv.${e.lv}` : ""}</div>
+          <div style="margin-top:8px;"><button type="button" id="modalOpenSimBtn" class="sim-launch-btn">▶ 전투 시뮬레이션 팝업으로 보기</button></div>
         </div>
       </div>
 
@@ -306,6 +332,8 @@
     `;
 
     $("detailBackdrop").classList.remove("hidden");
+    const simBtn = $("modalOpenSimBtn");
+    if (simBtn) simBtn.addEventListener("click", () => openBattleSim(e.uid));
     if (frame0 && frame1 && frame0 !== frame1) {
       let toggle = false;
       state.animTimer = setInterval(() => {
@@ -326,6 +354,9 @@
     const res = await fetch("data/catalog.json");
     state.catalog = await res.json();
     state.catalog.jobs.forEach((j) => state.jobsById.set(j.id, j));
+    if (window.FF5BattleSimulator) {
+      state.battleSim = new window.FF5BattleSimulator(state.catalog, state.jobsById);
+    }
 
     const cc = state.catalog.meta.category_counts || {};
     $("statTotal").textContent = `${state.catalog.meta.total_entries}종`;

@@ -87,6 +87,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     cond_grp_csv = load_csv(master / "condition_group.csv")
     char_asset_csv = load_csv(master / "character_asset.csv")
     mon_csv = load_csv(master / "monster.csv")
+    mon_asset_csv = load_csv(master / "monster_asset.csv")
     mon_ai_csv = load_csv(master / "monster_ai_script.csv")
 
     content_by_id = {r["id"]: r for r in content_csv}
@@ -178,7 +179,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         asset_name = job_sprite_asset.get(j["id"], "")
         sprite_paths: Dict[str, str] = {}
         if asset_name and (bc_root / asset_name).exists():
-            for pose in ("Default_00", "SkillReady_00", "SkillReady_01", "Win_00"):
+            for pose in ("Default_00", "Ready_00", "SkillReady_00", "SkillReady_01", "LeftAttack_00", "LeftAttack_01", "Damage_00", "Win_00"):
                 src = bc_root / asset_name / f"{pose}.png"
                 if src.exists():
                     dst_name = f"j{jid:02d}_{pose}.png"
@@ -374,6 +375,97 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 }
             )
 
+    # Bundle battle simulation sprites (backgrounds, iconic monsters, party members, weapon)
+    bg_out = out_dir / "sprites" / "bg"
+    bg_out.mkdir(parents=True, exist_ok=True)
+    sim_bgs = []
+    bg_presets = [
+        ("BG_FF5_01.png", "초원 (Plains)"),
+        ("BG_FF5_03.png", "사막 (Desert)"),
+        ("BG_FF5_05.png", "동굴/던전 (Cavern)"),
+        ("BG_FF5_15.png", "성채/탑 (Castle)"),
+        ("BG_FF5_21.png", "빅 브릿지 (Big Bridge)"),
+        ("BG_FF5_31.png", "차원의 틈 (Interdimensional Rift)"),
+    ]
+    for fname, label in bg_presets:
+        src = assets_root / "battle_bg" / fname
+        if src.exists():
+            shutil.copy2(src, bg_out / fname)
+            sim_bgs.append({"id": fname.replace(".png", ""), "label": label, "src": f"sprites/bg/{fname}"})
+
+    # Copy party companion poses (p002 Lenna WhiteMage j05, p003 Galuf Knight j07, p004 Faris BlackMage j06)
+    party_out = out_dir / "sprites" / "party"
+    party_out.mkdir(parents=True, exist_ok=True)
+    sim_party = []
+    party_presets = [
+        ("p001", "바츠", "j00"),
+        ("p002", "레나", "j05"),
+        ("p003", "가라프", "j07"),
+        ("p004", "파리스", "j06"),
+    ]
+    for pid, pname, jcode in party_presets:
+        pdir = bc_root / f"bc_ff5_{pid}_{jcode}"
+        if not pdir.exists():
+            pdir = bc_root / f"bc_ff5_{pid}_j00"
+        poses: Dict[str, str] = {}
+        if pdir.exists():
+            for pose in ("Default_00", "Ready_00", "SkillReady_00", "SkillReady_01", "LeftAttack_00", "LeftAttack_01", "Damage_00", "Win_00"):
+                src = pdir / f"{pose}.png"
+                if src.exists():
+                    dst_nm = f"{pid}_{pose}.png"
+                    shutil.copy2(src, party_out / dst_nm)
+                    poses[pose] = f"sprites/party/{dst_nm}"
+        sim_party.append({"id": pid, "name": pname, "poses": poses})
+
+    # Copy iconic monsters (actual battle sprites from minimap/MN_FF5_*.png, fallback to sprites/monster/)
+    mon_out = out_dir / "sprites" / "monsters"
+    mon_out.mkdir(parents=True, exist_ok=True)
+    mon_asset_map = {r["id"]: f"{r['group_name']}_{r['asset_name']}".lower() for r in mon_asset_csv}
+    mn_png_index = {f.stem.lower(): f for f in (assets_root / "minimap").glob("*.png")}
+    mt_png_index = {f.stem.lower(): f for f in (assets_root / "sprites" / "monster").glob("*.png")}
+    mon_by_id = {int(r["id"]): r for r in mon_csv}
+    sim_monsters = []
+    for mid, count, default_bg in [
+        (1, 3, "BG_FF5_01"),
+        (217, 1, "BG_FF5_21"),
+        (357, 1, "BG_FF5_15"),
+        (254, 1, "BG_FF5_31"),
+        (385, 1, "BG_FF5_31"),
+        (12, 1, "BG_FF5_05"),
+    ]:
+        mr = mon_by_id.get(mid)
+        if not mr:
+            continue
+        key = mon_asset_map.get(mr["monster_asset_id"], "")
+        src_file = mn_png_index.get(key) or mt_png_index.get(key.replace("mn_", "mt_") + "_thumbnail")
+        src_rel = ""
+        if src_file and src_file.exists():
+            dst_nm = f"mon_{mid}_{src_file.name}"
+            shutil.copy2(src_file, mon_out / dst_nm)
+            src_rel = f"sprites/monsters/{dst_nm}"
+        sim_monsters.append(
+            {
+                "id": mid,
+                "ko": clean_text(ko.get(mr["mes_id_name"], str(mid))),
+                "en": clean_text(en.get(mr["mes_id_name"], str(mid))),
+                "lv": int(mr["lv"]),
+                "hp": int(mr["hp"]),
+                "defense": int(mr["defense"]),
+                "mdef": int(mr["ability_defense"]),
+                "is_boss": mr["boss"] == "1" or int(mr["hp"]) >= 10000,
+                "count": count,
+                "default_bg": default_bg,
+                "src": src_rel,
+            }
+        )
+
+    # Copy sword weapon sprite
+    sword_rel = ""
+    sword_src = assets_root / "sprites" / "weapon" / "wp_ff5_sw00_c00" / "Default_00.png"
+    if sword_src.exists():
+        shutil.copy2(sword_src, out_dir / "sprites" / "weapon_sword.png")
+        sword_rel = "sprites/weapon_sword.png"
+
     # Category summary counts
     cat_counts = collections.Counter(e["category"] for e in entries)
 
@@ -385,6 +477,12 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "total_jobs": len(jobs_out),
             "category_counts": dict(cat_counts),
         },
+        "battle_sim": {
+            "backgrounds": sim_bgs,
+            "party": sim_party,
+            "monsters": sim_monsters,
+            "sword_sprite": sword_rel,
+        },
         "attributes": list(ATTR_META.values()),
         "jobs": jobs_out,
         "entries": entries,
@@ -394,13 +492,20 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     data_out.mkdir(parents=True, exist_ok=True)
     (data_out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-    # Copy frontend static files (index.html, styles.css, app.js)
-    for fname in ("index.html", "styles.css", "app.js"):
+    # Copy frontend static files
+    for fname in ("index.html", "styles.css", "app.js", "battle-sim.js"):
         src = frontend_src / fname
         if src.exists():
             shutil.copy2(src, out_dir / fname)
 
-    return {"entries": len(entries), "jobs": len(jobs_out), "job_sprites": job_sprites_copied, "categories": dict(cat_counts)}
+    return {
+        "entries": len(entries),
+        "jobs": len(jobs_out),
+        "job_sprites": job_sprites_copied,
+        "sim_bgs": len(sim_bgs),
+        "sim_monsters": len(sim_monsters),
+        "categories": dict(cat_counts),
+    }
 
 
 def main() -> None:

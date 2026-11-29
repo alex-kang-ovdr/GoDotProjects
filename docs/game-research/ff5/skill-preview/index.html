@@ -86,6 +86,7 @@
         <table class="data-table">
           <thead>
             <tr>
+              <th>미리보기</th>
               <th>ID</th>
               <th>계통</th>
               <th>이름</th>
@@ -114,10 +115,51 @@
     </div>
   </div>
 
+  <!-- Battle Simulation Preview Popup -->
+  <div id="battleSimBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="simSkillTitle">
+    <div class="modal-card sim-modal-card">
+      <button id="simCloseBtn" class="modal-close" aria-label="닫기">✕</button>
+      <div class="sim-header">
+        <div>
+          <span class="sim-badge">⚔ FF5 BATTLE SIMULATION PREVIEW</span>
+          <h2 id="simSkillTitle" style="margin:4px 0 2px;font-size:1.12rem;">전투 시뮬레이션</h2>
+          <div id="simSkillSub" class="sim-sub"></div>
+        </div>
+      </div>
+
+      <div class="sim-stage-wrap">
+        <canvas id="battleSimCanvas" width="512" height="288"></canvas>
+      </div>
+
+      <div class="sim-controls">
+        <div class="sim-btn-group">
+          <button id="simReplayBtn" class="sim-primary-btn">▶ 다시 시전</button>
+          <button id="simSpeedBtn" class="ghost-btn">배속 1x</button>
+          <button id="simSfxBtn" class="ghost-btn">🔊 SFX ON</button>
+          <label class="toggle-chip"><input type="checkbox" id="simReflectCheck" /><span>적 리플렉 ON</span></label>
+        </div>
+        <div class="sim-select-group">
+          <select id="simMonsterSelect" aria-label="대상 몬스터"></select>
+          <select id="simBgSelect" aria-label="전투 배경"></select>
+          <select id="simElemSelect" aria-label="속성 상성">
+            <option value="normal">상성: 보통 (1x)</option>
+            <option value="weak">상성: 약점 (2x)</option>
+            <option value="resist">상성: 반감 (0.5x)</option>
+            <option value="immune">상성: 무효 (0)</option>
+            <option value="absorb">상성: 흡수 (+HP)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="simLogBox" class="sim-log-box"></div>
+    </div>
+  </div>
+
   <footer class="footer">
-    <p>Extracted directly from <code>FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2</code> (<code>master_assets_all</code>, <code>message_assets_all</code>, <code>monster_ai_assets_all</code>, <code>bc_ff5_*</code>) · Forge-Games-FF5 Research Preview</p>
+    <p>Extracted directly from <code>FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2</code> (<code>master_assets_all</code>, <code>message_assets_all</code>, <code>monster_ai_assets_all</code>, <code>bc_ff5_*</code>, <code>bg_ff5_*</code>, <code>mn_ff5_*</code>) · Forge-Games-FF5 Research Preview</p>
   </footer>
 
+  <script src="battle-sim.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
