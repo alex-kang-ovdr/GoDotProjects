@@ -1281,13 +1281,58 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                     if not dst.exists() or dst.stat().st_size != sp.stat().st_size:
                         shutil.copy2(sp, dst)
                     vfx_textures_copied.add(tname)
+
+        # Phase 16: Keep layers that start inactive IF an AnimationClip activates them or an ancestor!
+        nodes_raw = vd.get("nodes", [])
+        node_by_id = {nd["id"]: nd for nd in nodes_raw}
+        clips_raw = vd.get("anim_clips", [])
+        active_anim_nids: Set[int] = set()
+        for ac in clips_raw:
+            for tr in ac.get("tracks", []):
+                if tr.get("prop") == "active":
+                    active_anim_nids.add(int(tr["nid"]))
+
+        def _is_layer_reachable(layer: dict) -> bool:
+            if layer.get("active", True):
+                return True
+            cur = layer.get("nid", -1)
+            while cur >= 0:
+                if cur in active_anim_nids:
+                    return True
+                nd = node_by_id.get(cur)
+                if not nd:
+                    break
+                cur = nd.get("p", -1)
+            return False
+
         comp_ps = []
         for pl in vd.get("particle_layers", []):
-            if not pl.get("active", True):
+            if not _is_layer_reachable(pl):
                 continue
             m = pl.get("material", {})
-            comp_ps.append({
+            m_out: Dict[str, object] = {
+                "t": m.get("texture", ""),
+                "tw": m.get("tex_w", 0),
+                "th": m.get("tex_h", 0),
+                "b": m.get("blend", "additive"),
+                "b2a": 1 if m.get("base_to_alpha") else 0,
+                "gr": 1 if m.get("use_gradient") else 0,
+                "c": m.get("colors", {}),
+            }
+            sc_uv = m.get("scroll", [0.0, 0.0])
+            if sc_uv and (abs(sc_uv[0]) > 1e-4 or abs(sc_uv[1]) > 1e-4):
+                m_out["sc"] = sc_uv
+            if m.get("premul_alpha"):
+                m_out["pm"] = 1
+            if m.get("emission", 0.0) and abs(float(m.get("emission", 0.0))) > 1e-3:
+                m_out["em"] = m.get("emission", 0.0)
+
+            ps_item: Dict[str, object] = {
+                "nid": pl.get("nid", -1),
                 "n": pl["name"],
+                "a": 1 if pl.get("active", True) else 0,
+                "u": pl.get("usage_type", 0),
+                "dv": pl.get("delay_view", 0.0),
                 "cam": pl.get("camera_type", 0),
                 "p": pl.get("pos", [0, 0, 0])[:2],
                 "sc": pl.get("scale", [1, 1, 1])[:2],
@@ -1313,23 +1358,26 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "bst": pl.get("bursts", []),
                 "shp": pl.get("shape", {"enabled": False}),
                 "uv": pl.get("uv", {"enabled": False}),
-                "m": {
-                    "t": m.get("texture", ""),
-                    "tw": m.get("tex_w", 0),
-                    "th": m.get("tex_h", 0),
-                    "b": m.get("blend", "additive"),
-                    "b2a": 1 if m.get("base_to_alpha") else 0,
-                    "gr": 1 if m.get("use_gradient") else 0,
-                    "c": m.get("colors", {}),
-                },
-            })
+                "m": m_out,
+            }
+            if pl.get("size3d") and pl.get("size_y"):
+                ps_item["szy"] = pl["size_y"]
+            if pl.get("render_mode") == 1:
+                ps_item["lsc"] = pl.get("length_scale", 2.0)
+                ps_item["vsc"] = pl.get("velocity_scale", 0.0)
+            comp_ps.append(ps_item)
+
         comp_spr = []
         for sl in vd.get("sprite_layers", []):
-            if not sl.get("active", True):
+            if not _is_layer_reachable(sl):
                 continue
             sp_meta = sl.get("sprite") or {}
             comp_spr.append({
+                "nid": sl.get("nid", -1),
                 "n": sl["name"],
+                "a": 1 if sl.get("active", True) else 0,
+                "u": sl.get("usage_type", 0),
+                "dv": sl.get("delay_view", 0.0),
                 "p": sl.get("pos", [0, 0, 0])[:2],
                 "sc": sl.get("scale", [1, 1, 1])[:2],
                 "rz": sl.get("rot_z", 0),
@@ -1342,6 +1390,61 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "th": sp_meta.get("tex_h", 0),
                 "r": sp_meta.get("rect", [0, 0, 0, 0]),
             })
+
+        comp_trails = []
+        for tl in vd.get("trail_layers", []):
+            if not _is_layer_reachable(tl):
+                continue
+            tm = tl.get("material", {})
+            comp_trails.append({
+                "nid": tl.get("nid", -1),
+                "n": tl["name"],
+                "a": 1 if tl.get("active", True) else 0,
+                "u": tl.get("usage_type", 0),
+                "dv": tl.get("delay_view", 0.0),
+                "p": tl.get("pos", [0, 0, 0])[:2],
+                "ord": tl.get("sorting_order", 0),
+                "t": tl.get("time", 0.4),
+                "w": tl.get("width", 4.0),
+                "wc": tl.get("width_curve", []),
+                "cg": tl.get("color_gradient"),
+                "m": {
+                    "t": tm.get("texture", ""),
+                    "b": tm.get("blend", "additive"),
+                    "c": tm.get("colors", {}),
+                },
+            })
+
+        comp_clips = []
+        total_tracks = 0
+        for ac in clips_raw:
+            trks = ac.get("tracks", [])
+            total_tracks += len(trks)
+            ce: Dict[str, object] = {
+                "n": ac.get("name", ""),
+                "rn": ac.get("root_nid", -1),
+                "dv": ac.get("delay_view", 0.0),
+                "st": ac.get("stop_time", 0.0),
+                "tr": trks,
+            }
+            if ac.get("sprites"):
+                ce["spr"] = ac["sprites"]
+            comp_clips.append(ce)
+
+        # Compact scene graph nodes [id, parent_id, lx, ly, sx, sy, lrz, local_active, usage, delay_view]
+        # Only serialize nodes when AnimationClips or TrailRenderers actually use hierarchical evaluation
+        comp_nodes = []
+        if total_tracks > 0 or comp_trails:
+            for nd in nodes_raw:
+                lp = nd.get("lp", [0, 0, 0])
+                ls = nd.get("ls", [1, 1, 1])
+                comp_nodes.append([
+                    nd["id"], nd["p"],
+                    lp[0], lp[1], ls[0], ls[1],
+                    nd.get("lrz", 0), nd.get("a", 1),
+                    nd.get("u", 0), nd.get("dv", 0.0),
+                ])
+
         # Phase 13 + 15: Attach authentic FF5 timed SE cues + SEAD sabf_vol + 48-bar waveform!
         va = vfx_audio_by_an.get(an, {}) if not is_extra else {}
         cues_out = []
@@ -1379,7 +1482,9 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "cse": cse_out,
             "dur": vd.get("duration", 1.2),
             "sfx": vd.get("screen_fx", []),
-            "clips": [c.get("stop_time", 0) for c in vd.get("anim_clips", [])],
+            "clips": comp_clips,
+            "nodes": comp_nodes,
+            "trails": comp_trails,
             "spr": comp_spr,
             "ps": comp_ps,
         }
@@ -1465,6 +1570,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "dur": vd["dur"],
             "ps": len(vd["ps"]),
             "spr": len(vd["spr"]),
+            "tr": len(vd.get("trails", [])),
+            "ac": sum(len(c.get("tr", [])) for c in vd.get("clips", [])),
             "sfx": len(vd["sfx"]),
             "se": len(vd.get("cues", [])),
         }
@@ -1477,6 +1584,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "dur": vd["dur"],
             "ps": len(vd["ps"]),
             "spr": len(vd["spr"]),
+            "tr": len(vd.get("trails", [])),
+            "ac": sum(len(c.get("tr", [])) for c in vd.get("clips", [])),
             "sfx": len(vd["sfx"]),
             "se": 0,
             "ex": 1,

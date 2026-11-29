@@ -380,10 +380,10 @@
         const extraIdx = this.simData.vfx_extra_index || [];
         const scOpts = showcase.map((x) => `<option value="${x.an}">${x.label}</option>`).join("");
         const allOpts = allIdx
-          .map((x) => `<option value="${x.an}">${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.sfx ? ` FX:${x.sfx}` : ""}${x.se ? ` SE:${x.se}` : ""} · ${x.dur}s)</option>`)
+          .map((x) => `<option value="${x.an}">${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.tr ? ` TR:${x.tr}` : ""}${x.ac ? ` ANIM:${x.ac}` : ""}${x.sfx ? ` FX:${x.sfx}` : ""}${x.se ? ` SE:${x.se}` : ""} · ${x.dur}s)</option>`)
           .join("");
         const exOpts = extraIdx
-          .map((x) => `<option value="${x.an}">[이벤트] ${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""} · ${x.dur}s)</option>`)
+          .map((x) => `<option value="${x.an}">[이벤트] ${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.tr ? ` TR:${x.tr}` : ""}${x.ac ? ` ANIM:${x.ac}` : ""} · ${x.dur}s)</option>`)
           .join("");
         this.selVfx.innerHTML =
           `<optgroup label="★ 대표 FF5 원작 연출 (${showcase.length}종)">${scOpts}</optgroup>` +
@@ -392,6 +392,7 @@
         // Prefetch selected VFX's authentic SE WAV so clicking Play has 0ms audio latency
         this.selVfx.addEventListener("change", () => {
           const an = this.selVfx.value;
+          if (this.vfxPlayer && this.vfxPlayer.resetLayerFilters) this.vfxPlayer.resetLayerFilters();
           if (an && this.vfxPlayer) {
             this.vfxPlayer.ensureLoaded().then(() => {
               const def = this.vfxPlayer.getDef(an);
@@ -399,7 +400,10 @@
                 (def?.cues || []).forEach((c) => c?.f && this.sfx.loadSeBuffer(c.f));
                 if (def?.cse?.f) this.sfx.loadSeBuffer(def.cse.f);
               }
-              if (this.studioOpen) this.renderStudioTimeline();
+              if (this.studioOpen) {
+                if (this.studioTab === "vfx_layers") this.renderStudioLayers();
+                else this.renderStudioTimeline();
+              }
             });
           }
         });
@@ -413,13 +417,20 @@
         });
       }
 
-      // Phase 15 Studio DOM bindings
+      // Phase 15 + Phase 16 Studio DOM bindings
       this.btnStudioToggle = document.getElementById("simStudioToggleBtn");
       this.studioPanel = document.getElementById("simStudioPanel");
       this.studioTabsEl = document.getElementById("studioTabs");
       this.studioPaneTimeline = document.getElementById("studioTabTimeline");
+      this.studioPaneLayers = document.getElementById("studioTabLayers");
       this.studioPaneSeLib = document.getElementById("studioTabSeLib");
       this.studioPaneBgmBox = document.getElementById("studioTabBgmBox");
+      this.studioLayerReplayBtn = document.getElementById("studioLayerReplayBtn");
+      this.studioVfxPauseBtn = document.getElementById("studioVfxPauseBtn");
+      this.studioVfxSpeedSel = document.getElementById("studioVfxSpeedSel");
+      this.studioResetLayersBtn = document.getElementById("studioResetLayersBtn");
+      this.studioLayerSummary = document.getElementById("studioLayerSummary");
+      this.studioLayersBox = document.getElementById("studioLayersBox");
       this.studioMasterVol = document.getElementById("studioMasterVol");
       this.studioSeVol = document.getElementById("studioSeVol");
       this.studioBgmVol = document.getElementById("studioBgmVol");
@@ -473,6 +484,39 @@
       }
       if (this.studioPlayBothBtn) {
         this.studioPlayBothBtn.addEventListener("click", () => this.playSelectedVfxDirect());
+      }
+      if (this.studioLayerReplayBtn) {
+        this.studioLayerReplayBtn.addEventListener("click", () => {
+          if (this.vfxPlayer && this.vfxPlayer.setPaused) {
+            this.vfxPlayer.setPaused(false);
+            if (this.studioVfxPauseBtn) this.studioVfxPauseBtn.textContent = "⏸ 일시정지";
+          }
+          this.playSelectedVfxDirect();
+        });
+      }
+      if (this.studioVfxPauseBtn) {
+        this.studioVfxPauseBtn.addEventListener("click", () => {
+          if (!this.vfxPlayer || !this.vfxPlayer.setPaused) return;
+          const nextP = !this.vfxPlayer.paused;
+          this.vfxPlayer.setPaused(nextP);
+          this.studioVfxPauseBtn.textContent = nextP ? "▶ 재개" : "⏸ 일시정지";
+          this.studioVfxPauseBtn.classList.toggle("live-active", nextP);
+        });
+      }
+      if (this.studioVfxSpeedSel) {
+        this.studioVfxSpeedSel.addEventListener("change", () => {
+          if (this.vfxPlayer && this.vfxPlayer.setTimeScale) {
+            this.vfxPlayer.setTimeScale(Number(this.studioVfxSpeedSel.value) || 1);
+          }
+        });
+      }
+      if (this.studioResetLayersBtn) {
+        this.studioResetLayersBtn.addEventListener("click", () => {
+          if (this.vfxPlayer && this.vfxPlayer.resetLayerFilters) {
+            this.vfxPlayer.resetLayerFilters();
+            this.renderStudioLayers();
+          }
+        });
       }
       if (this.studioPlaySeOnlyBtn) {
         this.studioPlaySeOnlyBtn.addEventListener("click", () => this.playSelectedVfxSeOnly(false));
@@ -1128,6 +1172,14 @@
 
     close() {
       this.stopStudioLoop();
+      if (this.vfxPlayer && this.vfxPlayer.setPaused) {
+        this.vfxPlayer.setPaused(false);
+        this.vfxPlayer.resetLayerFilters();
+        if (this.studioVfxPauseBtn) {
+          this.studioVfxPauseBtn.textContent = "⏸ 일시정지";
+          this.studioVfxPauseBtn.classList.remove("live-active");
+        }
+      }
       if (this.sfx.stopAllSe) this.sfx.stopAllSe();
       this.sfx.stopBgm();
       this.backdrop.classList.add("hidden");
@@ -2021,16 +2073,141 @@
         });
       }
       if (this.studioPaneTimeline) this.studioPaneTimeline.classList.toggle("hidden", this.studioTab !== "timeline");
+      if (this.studioPaneLayers) this.studioPaneLayers.classList.toggle("hidden", this.studioTab !== "vfx_layers");
       if (this.studioPaneSeLib) this.studioPaneSeLib.classList.toggle("hidden", this.studioTab !== "se_lib");
       if (this.studioPaneBgmBox) this.studioPaneBgmBox.classList.toggle("hidden", this.studioTab !== "bgm_box");
 
       if (this.studioTab === "timeline") {
         if (this.vfxPlayer) this.vfxPlayer.ensureLoaded().then(() => this.renderStudioTimeline());
+      } else if (this.studioTab === "vfx_layers") {
+        if (this.vfxPlayer) this.vfxPlayer.ensureLoaded().then(() => this.renderStudioLayers());
       } else if (this.studioTab === "se_lib") {
         this.ensureAudioCatalog().then(() => this.renderStudioSeBrowser());
       } else if (this.studioTab === "bgm_box") {
         this.ensureAudioCatalog().then(() => this.renderStudioBgmAndExtra());
       }
+    }
+
+    renderStudioLayers() {
+      if (!this.studioLayersBox || !this.vfxPlayer || !this.selVfx) return;
+      const an = this.selVfx.value;
+      const def = this.vfxPlayer.getDef(an);
+      if (!def) {
+        this.studioLayersBox.innerHTML = `<div class="sim-cmd-wait">VFX 데이터를 불러오는 중...</div>`;
+        return;
+      }
+      const clips = def.clips || [];
+      const totalTracks = clips.reduce((s, c) => s + (c.tr ? c.tr.length : 0), 0);
+      const sprs = def.spr || [];
+      const trails = def.trails || [];
+      const psList = def.ps || [];
+      const sfxList = def.sfx || [];
+      if (this.studioLayerSummary) {
+        this.studioLayerSummary.textContent =
+          `${an} · PS ${psList.length} · SPR ${sprs.length} · TR ${trails.length} · ANIM ${clips.length}클립(${totalTracks}트랙) · FX ${sfxList.length}`;
+      }
+
+      const usageLabels = { 1: "전체(W)", 2: "흡수(R)", 3: "투사체(S)", 4: "피격(H)" };
+      let html = "";
+
+      if (clips.length > 0) {
+        const clipHtml = clips
+          .map((c) => {
+            const pCnts = {};
+            (c.tr || []).forEach((t) => {
+              pCnts[t.prop] = (pCnts[t.prop] || 0) + 1;
+            });
+            const pStr = Object.entries(pCnts)
+              .map(([k, v]) => `${k}:${v}`)
+              .join(" ");
+            return `<span class="vfx-clip-pill" title="root_nid=${c.rn} delay=${c.dv}s">🎬 ${c.n || "clip"} (${Number(c.st || 0).toFixed(2)}s${pStr ? ` · ${pStr}` : ""})</span>`;
+          })
+          .join("");
+        html += `<div class="vfx-clip-summary"><strong>AnimationClip (${clips.length})</strong>${clipHtml}</div>`;
+      }
+
+      const rows = [];
+      const addRow = (key, tagCls, tagTxt, name, flags, tex) => {
+        const isSolo = this.vfxPlayer.soloLayerKey === key;
+        const isMuted = this.vfxPlayer.mutedLayers.has(key) || (this.vfxPlayer.soloLayerKey && !isSolo);
+        const resolvedTex = tex === "EF_Wind01_SA.png" ? "EF_Wind03_SA.png" : tex;
+        const thumb = resolvedTex
+          ? `<img class="vfx-layer-thumb" src="sprites/vfx/${resolvedTex}" alt="" loading="lazy" />`
+          : `<div class="vfx-layer-thumb" style="display:grid;place-items:center;font-size:0.65rem;color:#7ca2e8">✦</div>`;
+        rows.push(`
+          <div class="vfx-layer-row ${isMuted ? "muted" : ""} ${isSolo ? "solo" : ""}">
+            <button type="button" class="vfx-layer-btn ${!this.vfxPlayer.mutedLayers.has(key) ? "on" : ""}" data-lmute="${key}" title="레이어 표시/숨기기">👁</button>
+            <button type="button" class="vfx-layer-btn ${isSolo ? "on" : ""}" data-lsolo="${key}" title="이 레이어만 단독 보기">S</button>
+            ${thumb}
+            <span class="vfx-layer-tag ${tagCls}">${tagTxt}</span>
+            <div class="vfx-layer-info">
+              <div class="vfx-layer-name" title="${name}">${name}</div>
+              <div class="vfx-layer-flags" title="${flags}">${flags}</div>
+            </div>
+          </div>
+        `);
+      };
+
+      sprs.forEach((sl, idx) => {
+        const fl = [
+          `ord:${sl.ord || 0}`,
+          usageLabels[sl.u] || "",
+          sl.dv > 0 ? `+${sl.dv}s` : "",
+          sl.b === "additive" ? "가산" : "알파",
+          sl.t || "",
+        ].filter(Boolean).join(" · ");
+        addRow(`spr:${idx}`, "vfx-tag-spr", "SPR", sl.n || `sprite_${idx}`, fl, sl.t || "");
+      });
+
+      trails.forEach((tl, idx) => {
+        const fl = [
+          `ord:${tl.ord || 0}`,
+          usageLabels[tl.u] || "",
+          `t:${tl.t}s w:${tl.w}`,
+          tl.m?.b === "additive" ? "가산" : "알파",
+        ].filter(Boolean).join(" · ");
+        addRow(`tr:${idx}`, "vfx-tag-tr", "TRAIL", tl.n || `trail_${idx}`, fl, tl.m?.t || "");
+      });
+
+      psList.forEach((pl, idx) => {
+        const m = pl.m || {};
+        const fl = [
+          `ord:${pl.ord || 0}`,
+          usageLabels[pl.u] || "",
+          pl.dv > 0 ? `+${pl.dv}s` : "",
+          pl.a === 0 ? "애니활성" : "",
+          pl.rm === 1 ? "스트레치" : pl.rm === 5 ? "None" : "",
+          pl.szy ? "3D크기" : "",
+          m.sc ? `UV스크롤(${m.sc[0]},${m.sc[1]})` : "",
+          m.gr ? "그라데이션" : "",
+          m.b === "additive" ? "가산" : m.b === "subtract" ? "감산" : "알파",
+        ].filter(Boolean).join(" · ");
+        addRow(`ps:${idx}`, "vfx-tag-ps", "PS", pl.n || `ps_${idx}`, fl, m.t || "");
+      });
+
+      sfxList.forEach((s, idx) => {
+        const fl = `delay:${s.delay}s · play:${s.play}s · target:${s.target}`;
+        addRow(`sfx:${idx}`, "vfx-tag-sfx", "FX", s.type_name || `fx_${idx}`, fl, "");
+      });
+
+      html += `<div class="vfx-layer-grid">${rows.join("")}</div>`;
+      this.studioLayersBox.innerHTML = html;
+
+      this.studioLayersBox.querySelectorAll("[data-lmute]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.lmute;
+          if (this.vfxPlayer.mutedLayers.has(k)) this.vfxPlayer.mutedLayers.delete(k);
+          else this.vfxPlayer.mutedLayers.add(k);
+          this.renderStudioLayers();
+        });
+      });
+      this.studioLayersBox.querySelectorAll("[data-lsolo]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.lsolo;
+          this.vfxPlayer.soloLayerKey = this.vfxPlayer.soloLayerKey === k ? "" : k;
+          this.renderStudioLayers();
+        });
+      });
     }
 
     playSelectedVfxSeOnly(useCrit = false) {
@@ -2947,11 +3124,12 @@
 
       // 2.5 Enemies + Selected Target Marker
       const selEnemy = this.getSelectedEnemy();
+      const entShake = this.vfxPlayer && this.vfxPlayer.getEntityShakeOffset ? this.vfxPlayer.getEntityShakeOffset() : { x: 0, y: 0 };
       for (const en of this.units.enemies) {
         if (en.hp <= 0) continue;
         const img = en.src ? this.loadImg(en.src) : null;
         const blink = en.hurtTimer > 0 && Math.floor(en.hurtTimer * 24) % 2 === 0;
-        const knock = en.hurtTimer > 0 ? -Math.sin(en.hurtTimer * 25) * 6 : 0;
+        const knock = (en.hurtTimer > 0 ? -Math.sin(en.hurtTimer * 25) * 6 : 0) + entShake.x;
 
         if (!blink && img && img.complete && img.naturalWidth > 0) {
           ctx.fillStyle = "rgba(0,0,0,0.4)";

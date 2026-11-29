@@ -24,6 +24,7 @@ import struct
 import sys
 import time
 import zipfile
+import zlib
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -430,6 +431,133 @@ REACTION_TYPE_NAMES = [
 
 TARGET_TYPE_NAMES = ["Entity", "Background", "Object", "Attacker"]
 
+# Unity 2019.4 AnimationClip genericBindings attribute CRC32 lookup
+_ANIM_ATTR_NAMES: Dict[int, str] = {
+    1: "m_LocalPosition",
+    2: "m_LocalRotation",
+    3: "m_LocalScale",
+    4: "localEulerAnglesRaw",
+}
+for _attr_str in (
+    "m_IsActive", "m_Enabled",
+    "m_Color.r", "m_Color.g", "m_Color.b", "m_Color.a",
+    "m_FlipX", "m_FlipY", "m_Sprite", "m_SortingOrder",
+    "m_Time", "m_Emitting", "m_Parameters.widthMultiplier",
+    "EmissionModule.enabled", "EmissionModule.rateOverTime.scalar",
+    "InitialModule.startColor.maxColor.r", "InitialModule.startColor.maxColor.g",
+    "InitialModule.startColor.maxColor.b", "InitialModule.startColor.maxColor.a",
+    "InitialModule.startSize.scalar", "InitialModule.startSpeed.scalar",
+):
+    _ANIM_ATTR_NAMES[zlib.crc32(_attr_str.encode("utf-8")) & 0xFFFFFFFF] = _attr_str
+
+# Unity customType==22 (kBindMaterialProperty): lower 28 bits = crc32(prop) & 0x0FFFFFFF, top 4 bits = channel (4=r,5=g,6=b,7=a,8=float)
+_MAT_PROP_CRC28: Dict[int, str] = {}
+for _mp in (
+    "_Color", "_TintColor", "_AlphaEdgeColor", "_EmissionColor", "_EmisColor",
+    "_GradientBlackColor", "_GradientWhiteColor",
+    "_BaseOffsetX", "_BaseOffsetY", "_BaseScrollX", "_BaseScrollY",
+    "_MOffsetX", "_MOffsetY", "_MaskScrollX", "_MaskScrollY",
+    "_NOffsetX", "_NOffsetY", "_NoiseScrollX", "_NoiseScrollY",
+    "_TileX", "_TileY", "_MTileX", "_MTileY", "_NTileX", "_NTileY",
+    "_Alpha", "_AlphaEdge", "_AlphaEdgeMax", "_AlphaEdgeMin",
+    "_Cutoff", "_CutOffThreshold", "_Dissolve", "_DissolveOffset",
+    "_Emission", "_AEmission", "_NoiseScale", "_PixelScale", "_Rspeed",
+    "_MainTex_ST", "_MaskTex_ST", "_NoiseTex_ST",
+):
+    _MAT_PROP_CRC28[zlib.crc32(_mp.encode("utf-8")) & 0x0FFFFFFF] = _mp
+
+
+def _resolve_anim_attr(attr_id: int, custom_type: int, is_pptr: int, type_id: int) -> str:
+    if is_pptr and type_id == 212:
+        return "m_Sprite"
+    if custom_type == 22:
+        ch = (attr_id >> 28) & 0xF
+        pname = _MAT_PROP_CRC28.get(attr_id & 0x0FFFFFFF)
+        if pname:
+            suffix = {4: ".r", 5: ".g", 6: ".b", 7: ".a"}.get(ch, "")
+            return f"mat.{pname}{suffix}"
+        return f"mat_{attr_id}"
+    return _ANIM_ATTR_NAMES.get(attr_id, f"attr_{attr_id}")
+
+
+def _decode_streamed_clip(sc: dict) -> Dict[int, List[Tuple[float, float]]]:
+    """Decode Unity 2019.4 StreamedClip uint32 words into {curve_idx: [(time, value), ...]}."""
+    words = sc.get("data") or []
+    if not words:
+        return {}
+    raw = struct.pack(f"<{len(words)}I", *words)
+    pos = 0
+    end = len(raw)
+    curves: Dict[int, List[Tuple[float, float]]] = {}
+    while pos + 8 <= end:
+        t, cnt = struct.unpack_from("<fI", raw, pos)
+        pos += 8
+        for _ in range(cnt):
+            if pos + 20 > end:
+                break
+            cidx, _c0, _c1, _c2, c3 = struct.unpack_from("<Iffff", raw, pos)
+            pos += 20
+            if -10.0 < t < 1e5 and not math.isnan(c3) and not math.isinf(c3):
+                pts = curves.setdefault(cidx, [])
+                rt = round(float(t), 4)
+                rv = round(float(c3), 4)
+                if not pts or abs(pts[-1][0] - rt) > 1e-4 or abs(pts[-1][1] - rv) > 1e-4:
+                    pts.append((rt, rv))
+    return curves
+
+
+def _decode_dense_clip(dc: dict, base_idx: int) -> Dict[int, List[Tuple[float, float]]]:
+    """Decode Unity 2019.4 DenseClip fixed-rate samples if present."""
+    fcnt = int(dc.get("m_FrameCount", 0) or 0)
+    ccnt = int(dc.get("m_CurveCount", 0) or 0)
+    sr = float(dc.get("m_SampleRate", 30.0) or 30.0)
+    t0 = float(dc.get("m_BeginTime", 0.0) or 0.0)
+    arr = dc.get("m_SampleArray") or []
+    if fcnt <= 0 or ccnt <= 0 or len(arr) < fcnt * ccnt:
+        return {}
+    out: Dict[int, List[Tuple[float, float]]] = {}
+    step = max(1, fcnt // 24)
+    frames = list(range(0, fcnt, step))
+    if (fcnt - 1) not in frames:
+        frames.append(fcnt - 1)
+    for c in range(ccnt):
+        pts = []
+        for f in frames:
+            val = float(arr[f * ccnt + c])
+            if not math.isnan(val) and not math.isinf(val):
+                pts.append((round(t0 + f / sr, 4), round(val, 4)))
+        out[base_idx + c] = pts
+    return out
+
+
+def _sample_curve_val(pts: List[Tuple[float, float]], t: float) -> float:
+    if not pts:
+        return 0.0
+    if t <= pts[0][0]:
+        return pts[0][1]
+    if t >= pts[-1][0]:
+        return pts[-1][1]
+    for i in range(len(pts) - 1):
+        t0, v0 = pts[i]
+        t1, v1 = pts[i + 1]
+        if t0 <= t <= t1:
+            span = t1 - t0
+            if span <= 1e-6:
+                return v1
+            return v0 + (v1 - v0) * ((t - t0) / span)
+    return pts[-1][1]
+
+
+def _downsample_keyframes(pts: List[Tuple[float, ...]], max_pts: int = 24) -> List[List[float]]:
+    if len(pts) <= max_pts:
+        return [[_r3(x) for x in p] for p in pts]
+    step = (len(pts) - 1) / float(max_pts - 1)
+    out = []
+    for i in range(max_pts):
+        p = pts[int(round(i * step))]
+        out.append([_r3(x) for x in p])
+    return out
+
 
 def _parse_material(
     mat_val: dict,
@@ -520,11 +648,11 @@ def extract_single_vfx_bundle(
     tex_map: Dict[int, dict],
     sprite_map: Dict[int, dict],
 ) -> dict:
-    """Extract complete deduplicated VFX choreography from one battle effect bundle."""
+    """Extract complete deduplicated VFX choreography (v3: Scene Graph + AnimationClips + Trails + Size3D + SubPrefab delays)."""
     st, nodes = ufs.decompress_unityfs(bundle_bytes)
     cab = st[nodes[0].offset : nodes[0].offset + nodes[0].size]
 
-    want = {1, 4, 21, 74, 114, 198, 199, 212}
+    want = {1, 4, 21, 74, 91, 95, 96, 114, 198, 199, 212}
     objs, externals, container = parse_serialized_with_typetree(cab, want_cids=want)
 
     ext_kind: Dict[int, str] = {}
@@ -544,6 +672,12 @@ def extract_single_vfx_bundle(
         if cid == 21:
             materials[pid] = _parse_material(val, ext_kind, shader_map, tex_map)
 
+    # Pre-index AnimatorControllers (91) -> AnimationClip PathIDs (74)
+    ctrl_to_clips: Dict[int, List[int]] = {}
+    for pid, (cid, _nc, val) in objs.items():
+        if cid == 91:
+            ctrl_to_clips[pid] = [c.get("m_PathID", 0) for c in val.get("m_AnimationClips", []) if c.get("m_PathID", 0)]
+
     # Index GameObject -> components
     go_info: Dict[int, dict] = {}
     tf_by_go: Dict[int, int] = {}
@@ -560,7 +694,7 @@ def extract_single_vfx_bundle(
             gopid = val.get("m_GameObject", {}).get("m_PathID", 0)
             tf_by_go[gopid] = pid
             go_by_tf[pid] = gopid
-        elif cid in (114, 198, 199, 212):
+        elif cid in (95, 96, 114, 198, 199, 212):
             gopid = val.get("m_GameObject", {}).get("m_PathID", 0)
             comp_by_go.setdefault(gopid, {}).setdefault(cid, []).append(pid)
 
@@ -575,9 +709,15 @@ def extract_single_vfx_bundle(
             if cid == 4 and val.get("m_Father", {}).get("m_PathID", 0) == 0:
                 root_tfs.append(pid)
 
-    # DFS traverse from root_tfs computing cumulative world pos/scale/rot & camera context
+    # DFS traverse from root_tfs computing scene graph nodes, cumulative world transforms, sub-prefab timing,
+    # ParticleSystems, SpriteRenderers, TrailRenderers, EffectProperty screen FX, and Animator bindings
+    scene_nodes: List[dict] = []
+    tf_to_nid: Dict[int, int] = {}
+    nid_children: Dict[int, List[int]] = {}
+    animator_bindings: List[Tuple[int, int, float]] = []  # (anim_root_nid, clip_pid, delay_view)
     particle_layers: List[dict] = []
     sprite_layers: List[dict] = []
+    trail_layers: List[dict] = []
     screen_fx: List[dict] = []
     prefab_roots: List[dict] = []
     textures_used: set = set()
@@ -585,11 +725,14 @@ def extract_single_vfx_bundle(
 
     def walk_tf(
         tf_pid: int,
+        parent_nid: int,
         p_pos: Tuple[float, float, float],
         p_scl: Tuple[float, float, float],
         p_rot_z: float,
         parent_active: bool,
         cam_type: int,
+        usage_type: int,
+        delay_view: float,
         depth: int,
     ) -> None:
         nonlocal max_duration
@@ -598,7 +741,8 @@ def extract_single_vfx_bundle(
         _cid, _nc, tf_val = objs[tf_pid]
         gopid = go_by_tf.get(tf_pid, 0)
         g = go_info.get(gopid, {"name": "", "active": True})
-        active = parent_active and g["active"]
+        local_active = g["active"]
+        active = parent_active and local_active
 
         lp = _vec3(tf_val.get("m_LocalPosition"))
         ls = _vec3(tf_val.get("m_LocalScale"))
@@ -616,25 +760,37 @@ def extract_single_vfx_bundle(
 
         comps = comp_by_go.get(gopid, {})
 
-        # 1. MonoBehaviour (EffectPrefab metadata OR EffectProperty screen/camera/BG fx)
+        # 1. MonoBehaviour (EffectPrefab sub-root metadata OR EffectProperty screen/camera/BG fx)
         cur_cam = cam_type
+        cur_usage = usage_type
+        cur_delay_v = delay_view
+        is_sub_prefab_root = False
         for mb_pid in comps.get(114, []):
             _, mb_nc, mb_val = objs[mb_pid]
-            if mb_nc == 26:  # EffectPrefab root descriptor
+            if mb_nc == 26:  # EffectPrefab root descriptor (independently instantiated at origin at runtime!)
+                is_sub_prefab_root = True
                 cur_cam = int(mb_val.get("selectedCameraType", cur_cam))
+                cur_usage = int(mb_val.get("usageType", cur_usage))
+                cur_delay_v = _r3(mb_val.get("delayViewTime", 0.0))
                 prefab_roots.append({
                     "name": g["name"],
-                    "usage_type": int(mb_val.get("usageType", 0)),
+                    "usage_type": cur_usage,
                     "camera_type": cur_cam,
                     "position_type": int(mb_val.get("positionType", 0)),
-                    "delay_view": _r3(mb_val.get("delayViewTime", 0.0)),
+                    "delay_view": cur_delay_v,
                     "delay_se": _r3(mb_val.get("delaySeTime", 0.0)),
                     "scale_up": bool(mb_val.get("isScaleUp", 0)),
                 })
-            elif mb_nc > 100:  # EffectProperty controller (759 nodes)
+        # Reset Unity Prefab Editor staging offset (e.g. y=-800 / -1620) on EffectPrefab sub-roots!
+        if is_sub_prefab_root:
+            lp = [0.0, 0.0, 0.0]
+            w_pos = (0.0, 0.0, 0.0)
+        for mb_pid in comps.get(114, []):
+            _, mb_nc, mb_val = objs[mb_pid]
+            if mb_nc > 100:  # EffectProperty controller (759 nodes)
                 ep = mb_val.get("effectProperty", {})
                 if isinstance(ep, dict):
-                    delay_t = _r3(ep.get("delayTime", 0.0))
+                    delay_t = _r3(ep.get("delayTime", 0.0) + cur_delay_v)
                     play_t = _r3(ep.get("playTime", 0.0))
                     if delay_t + play_t > max_duration:
                         max_duration = delay_t + play_t
@@ -668,7 +824,7 @@ def extract_single_vfx_bundle(
                         sfx_entry["damage_color1"] = _rgba(sh.get("DamageColor1"))
                         sfx_entry["damage_color2"] = _rgba(sh.get("DamageColor2"))
                         sfx_entry["damage_speed"] = _r3(sh.get("DamageSpeed", 0.0))
-                    elif rname in ("MultiplicationColor", "AdditionalColor", "OverrideColor", "WhiteOut"):
+                    elif rname in ("MultiplicationColor", "AdditionalColor", "OverrideColor", "WhiteOut", "HollowColor"):
                         if "TintColor" in sh:
                             sfx_entry["tint_gradient"] = _extract_gradient(sh.get("TintColor"))
                         if "OverrideTargetColor" in sh:
@@ -677,6 +833,31 @@ def extract_single_vfx_bundle(
                         sfx_entry["cutting_height"] = _r3(sh.get("CuttingHeight", 0.5))
                         sfx_entry["cutting_range"] = _r3(sh.get("CuttingRange", 0.0))
                     screen_fx.append(sfx_entry)
+
+        nid = len(scene_nodes)
+        tf_to_nid[tf_pid] = nid
+        if parent_nid >= 0:
+            nid_children.setdefault(parent_nid, []).append(nid)
+        scene_nodes.append({
+            "id": nid,
+            "p": parent_nid,
+            "n": g["name"],
+            "lp": lp,
+            "ls": ls,
+            "lrz": lrz,
+            "a": 1 if local_active else 0,
+            "u": cur_usage,
+            "dv": cur_delay_v,
+            "cam": cur_cam,
+        })
+
+        # Collect Animator (95) -> AnimatorController (91) -> AnimationClips (74)
+        for anim_pid in comps.get(95, []):
+            _, _, anim_val = objs[anim_pid]
+            cpid = anim_val.get("m_Controller", {}).get("m_PathID", 0)
+            for clip_pid in ctrl_to_clips.get(cpid, []):
+                if clip_pid in objs:
+                    animator_bindings.append((nid, clip_pid, cur_delay_v))
 
         # 2. ParticleSystem (198) + ParticleSystemRenderer (199)
         ps_pids = comps.get(198, [])
@@ -694,6 +875,8 @@ def extract_single_vfx_bundle(
                     break
             if mat_info.get("texture"):
                 textures_used.add(mat_info["texture"])
+            if mat_info.get("mask_texture"):
+                textures_used.add(mat_info["mask_texture"])
 
             im = ps.get("InitialModule", {})
             em = ps.get("EmissionModule", {})
@@ -707,11 +890,11 @@ def extract_single_vfx_bundle(
             delay = _minmax_curve(ps.get("startDelay"))
             life = _minmax_curve(im.get("startLifetime"))
             dur = _r3(ps.get("lengthInSec", 1.0))
-            total_t = delay["max"] + dur + life["max"]
+            total_t = cur_delay_v + delay["max"] + dur + life["max"]
             if total_t > max_duration and not bool(ps.get("looping", False)):
                 max_duration = total_t
-            elif delay["max"] + dur > max_duration:
-                max_duration = delay["max"] + dur
+            elif cur_delay_v + delay["max"] + dur > max_duration:
+                max_duration = cur_delay_v + delay["max"] + dur
 
             bursts = []
             for b in em.get("m_Bursts", []):
@@ -758,9 +941,13 @@ def extract_single_vfx_bundle(
                     "pos": _vec3(sh.get("m_Position")),
                 })
 
+            is_size3d = bool(im.get("size3D", False))
             layer = {
+                "nid": nid,
                 "name": g["name"],
                 "active": active,
+                "usage_type": cur_usage,
+                "delay_view": cur_delay_v,
                 "camera_type": cur_cam,
                 "pos": list(w_pos),
                 "scale": list(w_scl),
@@ -768,6 +955,7 @@ def extract_single_vfx_bundle(
                 "sorting_order": int(psr.get("m_SortingOrder", 0)),
                 "render_mode": int(psr.get("m_RenderMode", 0)),
                 "length_scale": _r3(psr.get("m_LengthScale", 2.0)),
+                "velocity_scale": _r3(psr.get("m_VelocityScale", 0.0)),
                 "duration": dur,
                 "looping": bool(ps.get("looping", False)),
                 "sim_speed": _r3(ps.get("simulationSpeed", 1.0)),
@@ -775,7 +963,8 @@ def extract_single_vfx_bundle(
                 "lifetime": life,
                 "speed": _minmax_curve(im.get("startSpeed")),
                 "size": _minmax_curve(im.get("startSize")),
-                "size3d": bool(im.get("size3D", False)),
+                "size3d": is_size3d,
+                "size_y": _minmax_curve(im.get("startSizeY")) if is_size3d else None,
                 "rotation": _minmax_curve(im.get("startRotation")),
                 "gravity": _minmax_curve(im.get("gravityModifier")),
                 "max_particles": int(im.get("maxNumParticles", 1000)),
@@ -795,6 +984,7 @@ def extract_single_vfx_bundle(
                 "material": {
                     "name": mat_info.get("name", ""),
                     "texture": mat_info.get("texture", ""),
+                    "mask_texture": mat_info.get("mask_texture", ""),
                     "tex_w": mat_info.get("tex_w", 0),
                     "tex_h": mat_info.get("tex_h", 0),
                     "blend": mat_info.get("blend", "additive"),
@@ -802,6 +992,8 @@ def extract_single_vfx_bundle(
                     "premul_alpha": mat_info.get("premul_alpha", False),
                     "use_gradient": mat_info.get("use_gradient", False),
                     "scroll": mat_info.get("scroll", [0.0, 0.0]),
+                    "tile": mat_info.get("tile", [1.0, 1.0]),
+                    "emission": mat_info.get("emission", 0.0),
                     "colors": mat_info.get("colors", {}),
                 },
             }
@@ -824,8 +1016,11 @@ def extract_single_vfx_bundle(
             if tex_file:
                 textures_used.add(tex_file)
             sprite_layers.append({
+                "nid": nid,
                 "name": g["name"],
                 "active": active,
+                "usage_type": cur_usage,
+                "delay_view": cur_delay_v,
                 "camera_type": cur_cam,
                 "pos": list(w_pos),
                 "scale": list(w_scl),
@@ -839,31 +1034,251 @@ def extract_single_vfx_bundle(
                 "blend": mat_info.get("blend", "alpha"),
             })
 
+        # 4. TrailRenderer (96) — Holy orbiting light ribbons, Arrow/Axe/Ring projectile trails!
+        for tr_pid in comps.get(96, []):
+            _, _, tr = objs[tr_pid]
+            mat_info = {}
+            for mp in tr.get("m_Materials", []):
+                mpid = mp.get("m_PathID", 0)
+                if mpid and mpid in materials:
+                    mat_info = materials[mpid]
+                    break
+            if mat_info.get("texture"):
+                textures_used.add(mat_info["texture"])
+            tparams = tr.get("m_Parameters", {}) if isinstance(tr.get("m_Parameters"), dict) else {}
+            w_keys = [
+                [_r3(k.get("time", 0.0)), _r3(k.get("value", 1.0))]
+                for k in tparams.get("widthCurve", {}).get("m_Curve", [])[:8]
+            ]
+            trail_layers.append({
+                "nid": nid,
+                "name": g["name"],
+                "active": active,
+                "usage_type": cur_usage,
+                "delay_view": cur_delay_v,
+                "camera_type": cur_cam,
+                "pos": list(w_pos),
+                "sorting_order": int(tr.get("m_SortingOrder", 0)),
+                "time": _r3(tr.get("m_Time", 0.4)),
+                "width": _r3(tparams.get("widthMultiplier", 4.0)),
+                "width_curve": w_keys,
+                "color_gradient": _extract_gradient(tparams.get("colorGradient")),
+                "material": {
+                    "texture": mat_info.get("texture", ""),
+                    "blend": mat_info.get("blend", "additive"),
+                    "base_to_alpha": mat_info.get("base_to_alpha", False),
+                    "use_gradient": mat_info.get("use_gradient", False),
+                    "scroll": mat_info.get("scroll", [0.0, 0.0]),
+                    "colors": mat_info.get("colors", {}),
+                },
+            })
+
         for ch in tf_val.get("m_Children", []):
             ch_pid = ch.get("m_PathID", 0)
             if ch_pid:
-                walk_tf(ch_pid, w_pos, w_scl, w_rot_z, active, cur_cam, depth + 1)
+                walk_tf(ch_pid, nid, w_pos, w_scl, w_rot_z, active, cur_cam, cur_usage, cur_delay_v, depth + 1)
 
     for rtf in root_tfs:
-        walk_tf(rtf, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0), 0.0, True, 0, 0)
+        walk_tf(rtf, -1, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0), 0.0, True, 0, 0, 0.0, 0)
 
-    # Collect AnimationClips (classID 74)
+    # Helper: resolve relative CRC32 path hashes under any Animator root nid
+    def _build_rel_hash_map(root_nid: int) -> Dict[int, int]:
+        hmap: Dict[int, int] = {0: root_nid}
+        def _dfs(cur: int, prefix: str) -> None:
+            for ch in nid_children.get(cur, []):
+                nm = scene_nodes[ch]["n"]
+                rp = f"{prefix}/{nm}" if prefix else nm
+                h = zlib.crc32(rp.encode("utf-8")) & 0xFFFFFFFF
+                if h not in hmap:
+                    hmap[h] = ch
+                _dfs(ch, rp)
+        _dfs(root_nid, "")
+        return hmap
+
+    def _decode_one_clip(clip_pid: int, root_nid: int, clip_delay_v: float) -> Optional[dict]:
+        entry = objs.get(clip_pid)
+        if not entry or entry[0] != 74:
+            return None
+        val = entry[2]
+        mc = val.get("m_MuscleClip", {})
+        stop_t = _r3(mc.get("m_StopTime", 0.0))
+        if clip_delay_v + stop_t > max_duration:
+            max_duration_box[0] = max(max_duration_box[0], clip_delay_v + stop_t)
+        clip_data = mc.get("m_Clip", {}).get("data", {})
+        sc = clip_data.get("m_StreamedClip", {})
+        dc = clip_data.get("m_DenseClip", {})
+        cc = clip_data.get("m_ConstantClip", {})
+
+        sc_count = int(sc.get("curveCount", 0) or 0)
+        dc_count = int(dc.get("m_CurveCount", 0) or 0)
+        curves = _decode_streamed_clip(sc)
+        if dc_count > 0:
+            curves.update(_decode_dense_clip(dc, sc_count))
+        const_arr = cc.get("data") or []
+        const_base = sc_count + dc_count
+        for ci, cv in enumerate(const_arr):
+            if (const_base + ci) not in curves:
+                curves[const_base + ci] = [(0.0, _r3(float(cv)))]
+
+        cbc = val.get("m_ClipBindingConstant", {})
+        gb = cbc.get("genericBindings", [])
+        pptr_map = cbc.get("pptrCurveMapping", [])
+
+        hmap = _build_rel_hash_map(root_nid) if root_nid >= 0 else {}
+        tracks: List[dict] = []
+        pptr_sprites: List[dict] = []
+        sprite_idx_map: Dict[Tuple[int, int], int] = {}
+
+        cidx = 0
+        for b in gb:
+            ph = int(b.get("path", 0))
+            attr_id = int(b.get("attribute", 0))
+            tid = int(b.get("typeID", 0))
+            ctype = int(b.get("customType", 0))
+            is_pptr = int(b.get("isPPtrCurve", 0))
+            dim = 3 if attr_id in (1, 3, 4) else (4 if attr_id == 2 else 1)
+
+            target_nid = hmap.get(ph, -1)
+            aname = _resolve_anim_attr(attr_id, ctype, is_pptr, tid)
+
+            if target_nid >= 0:
+                if attr_id == 1:  # m_LocalPosition (x, y, z)
+                    cx = curves.get(cidx, [])
+                    cy = curves.get(cidx + 1, [])
+                    ts = sorted({t for t, _ in cx} | {t for t, _ in cy})
+                    if ts:
+                        pts = [(t, _sample_curve_val(cx, t), _sample_curve_val(cy, t)) for t in ts]
+                        tracks.append({"nid": target_nid, "prop": "pos", "k": _downsample_keyframes(pts, 28)})
+                elif attr_id == 3:  # m_LocalScale (x, y, z)
+                    cx = curves.get(cidx, [])
+                    cy = curves.get(cidx + 1, [])
+                    ts = sorted({t for t, _ in cx} | {t for t, _ in cy})
+                    if ts:
+                        pts = [(t, _sample_curve_val(cx, t), _sample_curve_val(cy, t)) for t in ts]
+                        tracks.append({"nid": target_nid, "prop": "scale", "k": _downsample_keyframes(pts, 24)})
+                elif attr_id == 4:  # localEulerAnglesRaw (x, y, z deg)
+                    cz = curves.get(cidx + 2, [])
+                    if cz:
+                        tracks.append({"nid": target_nid, "prop": "rot_z", "k": _downsample_keyframes(cz, 24)})
+                elif attr_id == 2:  # m_LocalRotation (quat x,y,z,w -> rot_z deg)
+                    qx = curves.get(cidx, [])
+                    qy = curves.get(cidx + 1, [])
+                    qz = curves.get(cidx + 2, [])
+                    qw = curves.get(cidx + 3, [])
+                    ts = sorted({t for t, _ in qx} | {t for t, _ in qy} | {t for t, _ in qz} | {t for t, _ in qw})
+                    if ts:
+                        pts = []
+                        for t in ts:
+                            q = {
+                                "x": _sample_curve_val(qx, t),
+                                "y": _sample_curve_val(qy, t),
+                                "z": _sample_curve_val(qz, t),
+                                "w": _sample_curve_val(qw, t),
+                            }
+                            pts.append((t, _quat_to_euler_z_deg(q)))
+                        tracks.append({"nid": target_nid, "prop": "rot_z", "k": _downsample_keyframes(pts, 24)})
+                elif is_pptr and tid == 212 and pptr_map:
+                    c0 = curves.get(cidx, [])
+                    if c0:
+                        s_keys = []
+                        for t, raw_idx in c0:
+                            idx_i = int(round(raw_idx))
+                            if 0 <= idx_i < len(pptr_map):
+                                pp = pptr_map[idx_i]
+                                fid, spid = pp.get("m_FileID", 0), pp.get("m_PathID", 0)
+                                if ext_kind.get(fid) == "tex" and spid in sprite_map:
+                                    skey = (fid, spid)
+                                    if skey not in sprite_idx_map:
+                                        sp_obj = sprite_map[spid]
+                                        if sp_obj["tex_file"]:
+                                            textures_used.add(sp_obj["tex_file"])
+                                        sprite_idx_map[skey] = len(pptr_sprites)
+                                        pptr_sprites.append({
+                                            "t": sp_obj["tex_file"],
+                                            "tw": sp_obj["tex_w"],
+                                            "th": sp_obj["tex_h"],
+                                            "r": sp_obj["rect"],
+                                        })
+                                    s_keys.append([_r3(t), sprite_idx_map[skey]])
+                        if s_keys:
+                            tracks.append({"nid": target_nid, "prop": "sprite", "k": s_keys[:48]})
+                else:
+                    c0 = curves.get(cidx, [])
+                    if c0:
+                        prop_alias = {
+                            "m_IsActive": "active",
+                            "m_Color.r": "col_r",
+                            "m_Color.g": "col_g",
+                            "m_Color.b": "col_b",
+                            "m_Color.a": "col_a",
+                            "m_FlipX": "flip_x",
+                            "EmissionModule.rateOverTime.scalar": "rate",
+                            "InitialModule.startColor.maxColor.a": "p_alpha",
+                            "mat._BaseOffsetX": "uv_ox",
+                            "mat._BaseOffsetY": "uv_oy",
+                            "mat._Color.a": "col_a",
+                        }.get(aname)
+                        if prop_alias:
+                            tracks.append({"nid": target_nid, "prop": prop_alias, "k": _downsample_keyframes(c0, 24)})
+            cidx += dim
+
+        out_clip: Dict[str, Any] = {
+            "name": val.get("m_Name", ""),
+            "root_nid": root_nid,
+            "delay_view": clip_delay_v,
+            "stop_time": stop_t,
+            "binding_count": len(gb),
+            "tracks": tracks,
+        }
+        if pptr_sprites:
+            out_clip["sprites"] = pptr_sprites
+        return out_clip
+
+    max_duration_box = [max_duration]
     anim_clips: List[dict] = []
-    for pid, (cid, _nc, val) in objs.items():
-        if cid == 74:
-            stop_t = _r3(val.get("m_MuscleClip", {}).get("m_StopTime", 0.0))
-            if stop_t > max_duration:
-                max_duration = stop_t
-            cbc = val.get("m_ClipBindingConstant", {})
-            anim_clips.append({
-                "name": val.get("m_Name", ""),
-                "stop_time": stop_t,
-                "binding_count": len(cbc.get("genericBindings", [])),
-            })
+    decoded_pairs: set = set()
+    for root_nid, clip_pid, clip_dv in animator_bindings:
+        key = (root_nid, clip_pid)
+        if key in decoded_pairs:
+            continue
+        decoded_pairs.add(key)
+        dc = _decode_one_clip(clip_pid, root_nid, clip_dv)
+        if dc:
+            anim_clips.append(dc)
+    # Fallback: capture any AnimationClip not referenced by an Animator under root
+    used_clip_pids = {cp for _, cp in decoded_pairs}
+    for pid, (cid, _nc, _val) in objs.items():
+        if cid == 74 and pid not in used_clip_pids:
+            dc = _decode_one_clip(pid, 0 if scene_nodes else -1, 0.0)
+            if dc:
+                anim_clips.append(dc)
 
-    # Sort particle layers by sorting_order then original order
+    max_duration = max_duration_box[0]
+
+    # Prune scene_nodes to only nodes referenced by layers, trails, animation tracks, or their ancestors
+    keep_nids: set = set()
+    def _mark_ancestors(nid: int) -> None:
+        cur = nid
+        while cur >= 0 and cur not in keep_nids:
+            keep_nids.add(cur)
+            cur = scene_nodes[cur]["p"]
+
+    for pl in particle_layers:
+        _mark_ancestors(pl["nid"])
+    for sl in sprite_layers:
+        _mark_ancestors(sl["nid"])
+    for tl in trail_layers:
+        _mark_ancestors(tl["nid"])
+    for ac in anim_clips:
+        for tr in ac.get("tracks", []):
+            _mark_ancestors(tr["nid"])
+
+    compact_nodes = [scene_nodes[i] for i in sorted(keep_nids)]
+
+    # Sort layers by sorting_order then original order
     particle_layers.sort(key=lambda x: x["sorting_order"])
     sprite_layers.sort(key=lambda x: x["sorting_order"])
+    trail_layers.sort(key=lambda x: x["sorting_order"])
 
     return {
         "asset_name": asset_name,
@@ -875,9 +1290,11 @@ def extract_single_vfx_bundle(
         "critical_se_asset_id": csv_meta.get("critical_se_asset_id", 0),
         "duration": _r3(min(max_duration, 10.0) if max_duration > 0 else 1.2),
         "prefab_roots": prefab_roots,
+        "nodes": compact_nodes,
         "screen_fx": screen_fx,
         "anim_clips": anim_clips,
         "sprite_layers": sprite_layers,
+        "trail_layers": trail_layers,
         "particle_layers": particle_layers,
         "textures": sorted(textures_used),
     }
@@ -935,8 +1352,12 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         catalog_effects: Dict[str, dict] = {}
         total_ps = 0
         total_spr = 0
+        total_trails = 0
         total_sfx = 0
         total_clips = 0
+        total_anim_tracks = 0
+        total_size3d = 0
+        total_scrolling = 0
         all_textures: Counter = Counter()
         blend_counts: Counter = Counter()
         missing_bundles: List[str] = []
@@ -961,12 +1382,19 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
             )
             total_ps += len(data["particle_layers"])
             total_spr += len(data["sprite_layers"])
+            total_trails += len(data.get("trail_layers", []))
             total_sfx += len(data["screen_fx"])
             total_clips += len(data["anim_clips"])
+            total_anim_tracks += sum(len(ac.get("tracks", [])) for ac in data["anim_clips"])
             for t in data["textures"]:
                 all_textures[t] += 1
             for pl in data["particle_layers"]:
                 blend_counts[pl["material"]["blend"]] += 1
+                if pl.get("size3d"):
+                    total_size3d += 1
+                sc = pl["material"].get("scroll", [0.0, 0.0])
+                if abs(sc[0]) > 1e-4 or abs(sc[1]) > 1e-4:
+                    total_scrolling += 1
 
             catalog_effects[key] = {
                 "canonical_name": meta["canonical_name"],
@@ -977,8 +1405,10 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                 "duration": data["duration"],
                 "particle_layer_count": len(data["particle_layers"]),
                 "sprite_layer_count": len(data["sprite_layers"]),
+                "trail_layer_count": len(data.get("trail_layers", [])),
                 "screen_fx_count": len(data["screen_fx"]),
                 "anim_clip_count": len(data["anim_clips"]),
+                "anim_track_count": sum(len(ac.get("tracks", [])) for ac in data["anim_clips"]),
                 "textures": data["textures"],
                 "has_summon_sprite": any(
                     (sl.get("texture", "").startswith("MN_FF5_") or "FF5_" in sl.get("texture", ""))
@@ -986,10 +1416,12 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                 ),
             }
 
-        # Phase 15: Also extract ALL remaining 133 event/field `ef_*.bundle` files (472/472 = 100% of APK ef_*!)
+        # Phase 15 + 16: Also extract ALL remaining 133 event/field `ef_*.bundle` files (472/472 = 100% of APK ef_*!)
         extra_dir = out_dir / "effects_extra"
         extra_dir.mkdir(parents=True, exist_ok=True)
         extra_effects: Dict[str, dict] = {}
+        extra_trails = 0
+        extra_tracks = 0
         for prefix in sorted(bundle_by_prefix):
             if not prefix.startswith("ef_") or prefix in rows_by_asset:
                 continue
@@ -1007,12 +1439,18 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                     json.dumps(data, ensure_ascii=False, separators=(",", ":")),
                     encoding="utf-8",
                 )
+                et = len(data.get("trail_layers", []))
+                ea = sum(len(ac.get("tracks", [])) for ac in data["anim_clips"])
+                extra_trails += et
+                extra_tracks += ea
                 extra_effects[prefix] = {
                     "duration": data["duration"],
                     "particle_layer_count": len(data["particle_layers"]),
                     "sprite_layer_count": len(data["sprite_layers"]),
+                    "trail_layer_count": et,
                     "screen_fx_count": len(data["screen_fx"]),
                     "anim_clip_count": len(data["anim_clips"]),
+                    "anim_track_count": ea,
                     "textures": data["textures"],
                 }
             except Exception as exc:
@@ -1020,7 +1458,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
 
     elapsed = round(time.time() - t0, 2)
     summary = {
-        "schema": "ff5_vfx_choreography_v2",
+        "schema": "ff5_vfx_choreography_v3",
         "source_apk": apk_path.name,
         "csv_rows": len(id_to_asset),
         "unique_effects_extracted": len(catalog_effects),
@@ -1029,8 +1467,12 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         "missing_bundles": missing_bundles,
         "total_particle_layers": total_ps,
         "total_sprite_layers": total_spr,
+        "total_trail_layers": total_trails + extra_trails,
         "total_screen_fx": total_sfx,
-        "total_anim_clips": total_clips,
+        "total_anim_clips": total_clips + sum(e.get("anim_clip_count", 0) for e in extra_effects.values() if isinstance(e, dict)),
+        "total_anim_tracks": total_anim_tracks + extra_tracks,
+        "total_size3d_layers": total_size3d,
+        "total_scrolling_layers": total_scrolling,
         "unique_textures_referenced": len(all_textures),
         "blend_modes": dict(blend_counts),
         "top_textures": all_textures.most_common(25),
@@ -1047,19 +1489,19 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Extract all FF5 Pixel Remaster battle VFX choreographies.")
+    ap = argparse.ArgumentParser(description="Extract all FF5 Pixel Remaster battle VFX choreographies (v3).")
     ap.add_argument("--apk", default=ufs.DEFAULT_APK_PATH)
     ap.add_argument("--csv", default=str(DEFAULT_CSV_PATH))
     ap.add_argument("--out", default=str(DEFAULT_OUT_DIR))
     args = ap.parse_args()
 
     res = extract_all_vfx(Path(args.apk), Path(args.csv), Path(args.out))
-    print(f"[extract_vfx] Done in {res['elapsed_sec']}s:")
-    print(f"  Effects extracted : {res['unique_effects_extracted']}/{res['csv_rows']} CSV rows (missing={len(res['missing_bundles'])})")
-    print(f"  Particle layers   : {res['total_particle_layers']} (deduplicated from EffectPrefab root)")
-    print(f"  Sprite layers     : {res['total_sprite_layers']}")
+    print(f"[extract_vfx] Done in {res['elapsed_sec']}s (schema={res['schema']}):")
+    print(f"  Effects extracted : {res['unique_effects_extracted']} battle + {res['extra_event_effects_extracted']} event = {res['total_ef_bundles_extracted']}/472 (missing={len(res['missing_bundles'])})")
+    print(f"  Particle layers   : {res['total_particle_layers']} (size3D={res['total_size3d_layers']}, UV-scroll={res['total_scrolling_layers']})")
+    print(f"  Sprite / Trail    : {res['total_sprite_layers']} sprites, {res['total_trail_layers']} TrailRenderers")
     print(f"  Screen FX         : {res['total_screen_fx']}")
-    print(f"  Animation clips   : {res['total_anim_clips']}")
+    print(f"  AnimationClips    : {res['total_anim_clips']} clips, {res['total_anim_tracks']} decoded keyframe tracks!")
     print(f"  Textures used     : {res['unique_textures_referenced']} unique PNGs")
     print(f"  Blend modes       : {res['blend_modes']}")
 

@@ -1544,6 +1544,135 @@ body {
   color: #fff;
 }
 
+/* Phase 16 VFX Layer, AnimationClip & Shader Inspector */
+.studio-mini-sel {
+  background: rgba(7, 11, 24, 0.94);
+  border: 1px solid rgba(118, 228, 255, 0.45);
+  color: #fff;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+}
+
+.studio-layers-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 235px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.vfx-clip-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 8px;
+  background: rgba(16, 26, 58, 0.88);
+  border: 1px solid rgba(164, 148, 255, 0.35);
+  border-radius: 6px;
+  font-size: 0.69rem;
+  color: #d8ccff;
+}
+
+.vfx-clip-pill {
+  background: rgba(124, 92, 255, 0.22);
+  border: 1px solid rgba(168, 144, 255, 0.45);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.65rem;
+}
+
+.vfx-layer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 5px;
+}
+
+.vfx-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(13, 22, 50, 0.9);
+  border: 1px solid rgba(143, 180, 255, 0.26);
+  border-radius: 6px;
+  padding: 5px 7px;
+}
+
+.vfx-layer-row.muted {
+  opacity: 0.42;
+}
+
+.vfx-layer-row.solo {
+  border-color: #ffe066;
+  background: rgba(54, 48, 20, 0.55);
+}
+
+.vfx-layer-thumb {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  background: #040712;
+  border: 1px solid rgba(143, 180, 255, 0.28);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.vfx-layer-btn {
+  background: rgba(24, 38, 78, 0.9);
+  border: 1px solid rgba(143, 180, 255, 0.36);
+  color: #dceaff;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.vfx-layer-btn.on {
+  border-color: #ffe066;
+  color: #ffe066;
+}
+
+.vfx-layer-tag {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-family: ui-monospace, monospace;
+  flex-shrink: 0;
+}
+
+.vfx-tag-spr { background: rgba(255, 180, 64, 0.25); color: #ffd480; }
+.vfx-tag-tr { background: rgba(114, 240, 200, 0.24); color: #84ffe0; }
+.vfx-tag-ps { background: rgba(92, 168, 255, 0.25); color: #9ad2ff; }
+.vfx-tag-sfx { background: rgba(255, 108, 152, 0.26); color: #ffacc4; }
+
+.vfx-layer-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.vfx-layer-name {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #eef4ff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vfx-layer-flags {
+  font-size: 0.61rem;
+  font-family: ui-monospace, monospace;
+  color: #93b4eb;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 720px) {
   .sim-party-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

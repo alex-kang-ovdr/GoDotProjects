@@ -1,27 +1,26 @@
 /**
- * Authentic FF5 Pixel Remaster Multi-Layer Canvas 2D VFX Choreography Engine (Phase 12)
+ * Authentic FF5 Pixel Remaster Multi-Layer Canvas 2D VFX Choreography Engine (Phase 12 -> Phase 16 v3)
  *
- * Drives all 339 battle VFX bundles extracted from FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2
- * (assets/assetpack/ef_*.bundle + effects_textures decoded KTX1 ETC1/ETC2_EAC -> RGBA8 PNG):
- *   - Unity 2019.4 Shuriken ParticleSystem simulation (delay, bursts, rateOverTime, lifetime,
- *     speed, size & size_over_life curve, rotation, gravity, shape emitter, color_over_life,
- *     UVModule grid tilesX x tilesY flipbooks & Sprite arrays)
- *   - Square Enix LastEffectMaster.shader offscreen canvas material baker:
- *     2-stop luminance gradient (_GradientBlackColor -> _GradientWhiteColor),
- *     BASE_TO_ALPHA_ON luminance-to-alpha conversion, _Src/_Dst additive/alpha/subtract blending
- *   - SpriteRenderer summon & prop choreography (all 15 FF5 summons: Bahamut, Odin + 4 trails,
- *     Ifrit, Shiva, Ramuh, Leviathan, Phoenix, Titan, Golem, Carbuncle, Syldra, Catoblepas, etc.)
- *   - Square Enix EffectReactionInspector / EffectProperty (ReactitonType):
- *     CameraShake, MultiplicationColor, AdditionalColor, NegativePositive, Raster (SNES wave),
- *     Cutting (Odin Zantetsuken horizontal slice), DamageColor, WhiteOut
+ * Drives ALL 472 APK ef_*.bundle choreographies (339 battle + 133 event/field) with full Unity 2019.4 fidelity:
+ *   - Hierarchical Unity Scene Graph + 158 decoded AnimationClips (764 keyframe tracks: m_LocalPosition,
+ *     m_LocalScale, localEulerAnglesRaw/m_LocalRotation, m_IsActive step-hold, SpriteRenderer m_Color/m_FlipX/m_Sprite,
+ *     ParticleSystem EmissionModule.rateOverTime & startColor.a, Material _BaseOffsetX/Y)
+ *   - Sub-Prefab EffectPrefab usageType (1=Whole, 2=Return/Drain, 3=Shot Projectile, 4=Hit) & exact delayViewTime
+ *   - 41 TrailRenderer ribbons (Holy 8-orb 600° spiral ribbons, Arrow/Axe/Ring projectile trails)
+ *   - Shuriken ParticleSystem: StartSize3D (non-uniform W x H), StretchedBillboard (render_mode=1 length/velocity scale),
+ *     render_mode=5 None suppression, UV flipbooks & Sprite arrays, unified sorting_order interleaving across Sprite/Trail/PS
+ *   - LastEffectMaster.shader offscreen baker + animated UV Scroll (_BaseScrollX/Y) + _EmisColor + PreMultiplyAlpha
+ *   - Real pixel-displacement ReactitonType screen FX: SNES horizontal scanline Raster warp, Odin live Cutting stage slice,
+ *     Mosaic pixelation, NegativePositive strobe, OverrideColor/HollowColor, CameraShake, DamageColor, MultiplicationColor
+ *   - Live Choreography Inspector API: slow-motion timeScale, pause/resume, layer solo/mute toggles
  */
 (() => {
   const STAGE_W = 512;
   const STAGE_H = 200;
   const STAGE_SCALE = 0.66;
-  const MAX_PARTICLES_PER_LAYER = 96;
-  const MAX_TOTAL_PARTICLES = 420;
-  const MAX_BAKE_CACHE = 180;
+  const MAX_PARTICLES_PER_LAYER = 110;
+  const MAX_TOTAL_PARTICLES = 520;
+  const MAX_BAKE_CACHE = 220;
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
@@ -55,6 +54,41 @@
       }
     }
     return last[1];
+  }
+
+  function evalKey1D(keys, t, stepHold = false) {
+    if (!keys || keys.length === 0) return 0;
+    if (t <= keys[0][0]) return keys[0][1];
+    const last = keys[keys.length - 1];
+    if (t >= last[0]) return last[1];
+    for (let i = 0; i < keys.length - 1; i++) {
+      const a = keys[i];
+      const b = keys[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        if (stepHold) return a[1];
+        const span = b[0] - a[0];
+        return span <= 1e-5 ? b[1] : lerp(a[1], b[1], (t - a[0]) / span);
+      }
+    }
+    return last[1];
+  }
+
+  function evalKey2D(keys, t) {
+    if (!keys || keys.length === 0) return [0, 0];
+    if (t <= keys[0][0]) return [keys[0][1], keys[0][2]];
+    const last = keys[keys.length - 1];
+    if (t >= last[0]) return [last[1], last[2]];
+    for (let i = 0; i < keys.length - 1; i++) {
+      const a = keys[i];
+      const b = keys[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        const span = b[0] - a[0];
+        if (span <= 1e-5) return [b[1], b[2]];
+        const f = (t - a[0]) / span;
+        return [lerp(a[1], b[1], f), lerp(a[2], b[2], f)];
+      }
+    }
+    return [last[1], last[2]];
   }
 
   function evalGradient(grad, t) {
@@ -103,10 +137,11 @@
 
   function evalMinMaxColor(mmg, t, rand01) {
     if (!mmg) return [1, 1, 1, 1];
-    if (mmg.mode === 0) return mmg.color || [1, 1, 1, 1];
-    if (mmg.mode === 2) {
+    const m = mmg.mode || 0;
+    if (m === 0) return mmg.color || [1, 1, 1, 1];
+    if (m === 2) {
       const c0 = mmg.min || [1, 1, 1, 1];
-      const c1 = mmg.max || [1, 1, 1, 1];
+      const c1 = mmg.max || c0;
       return [
         lerp(c0[0], c1[0], rand01),
         lerp(c0[1], c1[1], rand01),
@@ -114,7 +149,7 @@
         lerp(c0[3], c1[3], rand01),
       ];
     }
-    if (mmg.mode === 1) return evalGradient(mmg.gradient, t);
+    if (m === 1) return evalGradient(mmg.gradient, t);
     const g0 = evalGradient(mmg.min_gradient, t);
     const g1 = evalGradient(mmg.max_gradient, t);
     return [
@@ -125,37 +160,31 @@
     ];
   }
 
-  function evalFadeCurve(keys, t) {
-    if (!keys || keys.length === 0) {
-      // Default smooth bell fade-in / fade-out
-      return Math.sin(clamp(t, 0, 1) * Math.PI);
-    }
-    if (t <= keys[0][0]) return keys[0][1];
-    const last = keys[keys.length - 1];
-    if (t >= last[0]) return last[1];
-    for (let i = 0; i < keys.length - 1; i++) {
-      const k0 = keys[i];
-      const k1 = keys[i + 1];
-      if (t >= k0[0] && t <= k1[0]) {
-        const f = (t - k0[0]) / Math.max(0.0001, k1[0] - k0[0]);
-        return lerp(k0[1], k1[1], f);
+  function evalFadeCurve(pts, frac) {
+    if (!pts || pts.length === 0) return Math.sin(frac * Math.PI);
+    if (frac <= pts[0][0]) return pts[0][1];
+    const last = pts[pts.length - 1];
+    if (frac >= last[0]) return last[1];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      if (frac >= p0[0] && frac <= p1[0]) {
+        const span = Math.max(0.0001, p1[0] - p0[0]);
+        return lerp(p0[1], p1[1], (frac - p0[0]) / span);
       }
     }
     return last[1];
   }
 
-  function quantizeColorKey(rgba) {
-    if (!rgba) return "w";
-    const r = Math.round(clamp(rgba[0], 0, 1) * 5);
-    const g = Math.round(clamp(rgba[1], 0, 1) * 5);
-    const b = Math.round(clamp(rgba[2], 0, 1) * 5);
-    return `${r}${g}${b}`;
+  function quantizeColorKey(c) {
+    if (!c) return "111";
+    return `${Math.round(clamp(c[0], 0, 1) * 5)}${Math.round(clamp(c[1], 0, 1) * 5)}${Math.round(clamp(c[2], 0, 1) * 5)}`;
   }
 
   class FF5VfxPlayer {
-    constructor(texBaseUrl = "sprites/vfx/", vfxJsonUrl = "data/vfx.json") {
+    constructor(texBaseUrl = "sprites/vfx/", jsonUrl = "data/vfx.json") {
       this.texBaseUrl = texBaseUrl;
-      this.vfxJsonUrl = vfxJsonUrl;
+      this.jsonUrl = jsonUrl;
       this.defs = null;
       this.loadingPromise = null;
       this.imgCache = new Map();
@@ -163,13 +192,34 @@
       this.active = [];
       this.showHud = true;
       this.lastPlayedInfo = null;
+      this.activeSeLabel = "";
+
+      // Phase 16 Inspector Controls
+      this.timeScale = 1.0;
+      this.paused = false;
+      this.mutedLayers = new Set(); // keys: "ps:0", "spr:0", "tr:0", "sfx:0"
+      this.soloLayerKey = "";
+
+      // Reusable offscreen scratch canvas for real scanline Raster, Cutting, & Mosaic FX
+      this._fxScratch = null;
+      this._fxScratchCtx = null;
+    }
+
+    _ensureFxScratch() {
+      if (!this._fxScratch && typeof document !== "undefined") {
+        this._fxScratch = document.createElement("canvas");
+        this._fxScratch.width = STAGE_W;
+        this._fxScratch.height = STAGE_H;
+        this._fxScratchCtx = this._fxScratch.getContext("2d");
+      }
+      return this._fxScratchCtx;
     }
 
     ensureLoaded() {
       if (this.defs) return Promise.resolve(this.defs);
       if (this.loadingPromise) return this.loadingPromise;
-      this.loadingPromise = fetch(this.vfxJsonUrl)
-        .then((r) => (r.ok ? r.json() : {}))
+      this.loadingPromise = fetch(this.jsonUrl)
+        .then((res) => (res.ok ? res.json() : {}))
         .then((data) => {
           this.defs = data || {};
           return this.defs;
@@ -193,6 +243,24 @@
       this.active = [];
     }
 
+    resetLayerFilters() {
+      this.mutedLayers.clear();
+      this.soloLayerKey = "";
+    }
+
+    isLayerVisible(key) {
+      if (this.soloLayerKey) return this.soloLayerKey === key;
+      return !this.mutedLayers.has(key);
+    }
+
+    setTimeScale(s) {
+      this.timeScale = clamp(Number(s) || 1.0, 0.1, 2.0);
+    }
+
+    setPaused(p) {
+      this.paused = !!p;
+    }
+
     loadImg(texFile) {
       if (!texFile) return null;
       // EF_Wind01_SA is the sole Unity ETC_RGB4Crunched (format 64) texture among 404 referenced VFX textures;
@@ -208,7 +276,7 @@
     /**
      * Offscreen LastEffectMaster material baker:
      * Applies _GradientBlackColor -> _GradientWhiteColor luminance ramp,
-     * BASE_TO_ALPHA_ON brightness-to-alpha conversion, and quantized particle tint!
+     * BASE_TO_ALPHA_ON brightness-to-alpha conversion, _EmisColor glow boost, and quantized tint!
      */
     getMaterialSurface(mat, tintRgb) {
       const texFile = mat.t;
@@ -219,29 +287,31 @@
       const mc = mat.c || {};
       const gb = mc._GradientBlackColor;
       const gw = mc._GradientWhiteColor;
+      const emis = mc._EmisColor || mc._EmissionColor;
       const baseCol = mc._Color || mc._TintColor || [1, 1, 1, 1];
       const needGrad = !!(mat.gr && (gb || gw));
       const needB2A = !!mat.b2a;
-      const qTint = tintRgb ? [
-        Math.round(clamp(tintRgb[0] * baseCol[0], 0, 1) * 5) / 5,
-        Math.round(clamp(tintRgb[1] * baseCol[1], 0, 1) * 5) / 5,
-        Math.round(clamp(tintRgb[2] * baseCol[2], 0, 1) * 5) / 5,
-      ] : [
-        Math.round(clamp(baseCol[0], 0, 1) * 5) / 5,
-        Math.round(clamp(baseCol[1], 0, 1) * 5) / 5,
-        Math.round(clamp(baseCol[2], 0, 1) * 5) / 5,
-      ];
+      const needEmis = !!(emis && (emis[0] + emis[1] + emis[2] > 0.05) && (emis[3] ?? 1) > 0.05);
+      const qTint = tintRgb
+        ? [
+            Math.round(clamp(tintRgb[0] * baseCol[0], 0, 1) * 5) / 5,
+            Math.round(clamp(tintRgb[1] * baseCol[1], 0, 1) * 5) / 5,
+            Math.round(clamp(tintRgb[2] * baseCol[2], 0, 1) * 5) / 5,
+          ]
+        : [
+            Math.round(clamp(baseCol[0], 0, 1) * 5) / 5,
+            Math.round(clamp(baseCol[1], 0, 1) * 5) / 5,
+            Math.round(clamp(baseCol[2], 0, 1) * 5) / 5,
+          ];
       const isWhiteTint = qTint[0] >= 0.99 && qTint[1] >= 0.99 && qTint[2] >= 0.99;
 
-      // Fast path: raw PNG with no shader remap and white tint
-      if (!needGrad && !needB2A && isWhiteTint) {
+      if (!needGrad && !needB2A && !needEmis && isWhiteTint) {
         return img;
       }
 
-      const key = `${texFile}|${needB2A ? 1 : 0}|${needGrad ? quantizeColorKey(gb) + quantizeColorKey(gw) : 0}|${quantizeColorKey(qTint)}`;
+      const key = `${texFile}|${needB2A ? 1 : 0}|${needGrad ? quantizeColorKey(gb) + quantizeColorKey(gw) : 0}|${needEmis ? quantizeColorKey(emis) : 0}|${quantizeColorKey(qTint)}`;
       if (this.bakeCache.has(key)) return this.bakeCache.get(key);
 
-      // Evict oldest if cache exceeds cap
       if (this.bakeCache.size >= MAX_BAKE_CACHE) {
         const firstKey = this.bakeCache.keys().next().value;
         this.bakeCache.delete(firstKey);
@@ -263,6 +333,9 @@
         const tr = qTint[0];
         const tg = qTint[1];
         const tb = qTint[2];
+        const er = needEmis ? emis[0] * (emis[3] ?? 1) * 90 : 0;
+        const eg = needEmis ? emis[1] * (emis[3] ?? 1) * 90 : 0;
+        const eb = needEmis ? emis[2] * (emis[3] ?? 1) * 90 : 0;
 
         for (let i = 0; i < d.length; i += 4) {
           const r = d[i];
@@ -285,6 +358,11 @@
             const peak = Math.max(r, g, b) / 255;
             na = a * peak;
           }
+          if (needEmis) {
+            nr += er * luma;
+            ng += eg * luma;
+            nb += eb * luma;
+          }
           d[i] = clamp(Math.round(nr * tr), 0, 255);
           d[i + 1] = clamp(Math.round(ng * tg), 0, 255);
           d[i + 2] = clamp(Math.round(nb * tb), 0, 255);
@@ -300,13 +378,187 @@
     }
 
     /**
+     * Build per-instance Unity Scene Graph node runtime map from compact def.nodes
+     * Compact node layout: [id, parentId, lx, ly, sx, sy, lrz, localActive, usage, delayView]
+     */
+    _initSceneNodes(def) {
+      const nodes = def.nodes || [];
+      if (nodes.length === 0) return null;
+      const list = [];
+      const byId = new Map();
+      for (const nd of nodes) {
+        const st = {
+          id: nd[0],
+          p: nd[1],
+          baseLx: nd[2] || 0,
+          baseLy: nd[3] || 0,
+          baseSx: nd[4] ?? 1,
+          baseSy: nd[5] ?? 1,
+          baseLrz: nd[6] || 0,
+          baseActive: nd[7] !== 0,
+          usage: nd[8] || 0,
+          dv: nd[9] || 0,
+          // Animated local & computed world state:
+          lx: nd[2] || 0,
+          ly: nd[3] || 0,
+          sx: nd[4] ?? 1,
+          sy: nd[5] ?? 1,
+          lrz: nd[6] || 0,
+          active: nd[7] !== 0,
+          wx: 0,
+          wy: 0,
+          wsx: 1,
+          wsy: 1,
+          wrz: 0,
+          wActive: true,
+          col: null,
+          flipX: null,
+          rateOverride: null,
+          pAlpha: null,
+          uvOx: 0,
+          uvOy: 0,
+          animSprite: null,
+        };
+        list.push(st);
+        byId.set(st.id, st);
+      }
+      return { list, byId };
+    }
+
+    /** Evaluate all Unity AnimationClips and propagate parent->child world transforms at inst.t */
+    evaluateScene(inst) {
+      const scene = inst.scene;
+      if (!scene) return;
+      const t = inst.t;
+      const { list, byId } = scene;
+
+      // 1. Reset to prefab base state (nodes with delayView > t stay inactive until sub-prefab spawns)
+      for (const nd of list) {
+        nd.lx = nd.baseLx;
+        nd.ly = nd.baseLy;
+        nd.sx = nd.baseSx;
+        nd.sy = nd.baseSy;
+        nd.lrz = nd.baseLrz;
+        nd.active = nd.baseActive && t >= nd.dv;
+        nd.col = null;
+        nd.flipX = null;
+        nd.rateOverride = null;
+        nd.pAlpha = null;
+        nd.uvOx = 0;
+        nd.uvOy = 0;
+        nd.animSprite = null;
+      }
+
+      // 2. Apply all AnimationClip tracks
+      const clips = inst.def.clips || [];
+      for (const clip of clips) {
+        const trks = clip.tr;
+        if (!trks || trks.length === 0) continue;
+        const ct = t - (clip.dv || 0);
+        if (ct < 0) continue;
+        for (const tr of trks) {
+          const nd = byId.get(tr.nid);
+          if (!nd) continue;
+          const k = tr.k;
+          if (!k || k.length === 0) continue;
+          const prop = tr.prop;
+          if (prop === "pos") {
+            const [px, py] = evalKey2D(k, ct);
+            nd.lx = px;
+            nd.ly = py;
+          } else if (prop === "scale") {
+            const [sx, sy] = evalKey2D(k, ct);
+            nd.sx = sx;
+            nd.sy = sy;
+          } else if (prop === "rot_z") {
+            nd.lrz = evalKey1D(k, ct, false);
+          } else if (prop === "active") {
+            nd.active = evalKey1D(k, ct, true) >= 0.5 && t >= nd.dv;
+          } else if (prop === "col_r" || prop === "col_g" || prop === "col_b" || prop === "col_a") {
+            if (!nd.col) nd.col = [null, null, null, null];
+            const ci = prop === "col_r" ? 0 : prop === "col_g" ? 1 : prop === "col_b" ? 2 : 3;
+            nd.col[ci] = evalKey1D(k, ct, false);
+          } else if (prop === "flip_x") {
+            nd.flipX = evalKey1D(k, ct, true) >= 0.5;
+          } else if (prop === "rate") {
+            nd.rateOverride = Math.max(0, evalKey1D(k, ct, false));
+          } else if (prop === "p_alpha") {
+            nd.pAlpha = clamp(evalKey1D(k, ct, false), 0, 1);
+          } else if (prop === "uv_ox") {
+            nd.uvOx = evalKey1D(k, ct, false);
+          } else if (prop === "uv_oy") {
+            nd.uvOy = evalKey1D(k, ct, false);
+          } else if (prop === "sprite" && clip.spr && clip.spr.length > 0) {
+            const sidx = Math.round(evalKey1D(k, ct, true));
+            if (sidx >= 0 && sidx < clip.spr.length) {
+              nd.animSprite = clip.spr[sidx];
+            }
+          }
+        }
+      }
+
+      // 3. Propagate world transforms top-down (list is sorted by id; parent id < child id)
+      for (const nd of list) {
+        const par = nd.p >= 0 ? byId.get(nd.p) : null;
+        if (!par) {
+          nd.wx = nd.lx;
+          nd.wy = nd.ly;
+          nd.wsx = nd.sx;
+          nd.wsy = nd.sy;
+          nd.wrz = nd.lrz;
+          nd.wActive = nd.active;
+        } else {
+          const rad = (par.wrz * Math.PI) / 180;
+          const cos = Math.cos(rad);
+          const sin = Math.sin(rad);
+          const sx = nd.lx * par.wsx;
+          const sy = nd.ly * par.wsy;
+          nd.wx = par.wx + sx * cos - sy * sin;
+          nd.wy = par.wy + sx * sin + sy * cos;
+          nd.wsx = par.wsx * nd.sx;
+          nd.wsy = par.wsy * nd.sy;
+          nd.wrz = par.wrz + nd.lrz;
+          nd.wActive = par.wActive && nd.active;
+        }
+      }
+    }
+
+    /** Compute authentic Canvas stage anchor for sub-prefab usageType (1=Whole, 2=Return, 3=Shot, 4=Hit) */
+    getAnchorForUsage(inst, usage, dv) {
+      const t = inst.t;
+      if (usage === 3) {
+        // Shot / Projectile: flies from caster -> primary target over shotDur
+        const sd = Math.max(0.18, inst.shotDur || 0.36);
+        const p = clamp((t - (dv || 0)) / sd, 0, 1);
+        const arc = Math.sin(p * Math.PI) * -14;
+        return {
+          x: lerp(inst.caster.x, inst.anchor.x, p),
+          y: lerp(inst.caster.y - 6, inst.anchor.y, p) + arc,
+        };
+      }
+      if (usage === 2) {
+        // Return / Drain (Drain / Osmose): flies from target -> caster starting at delay_view
+        const p = clamp((t - (dv || 0)) / 0.55, 0, 1);
+        const arc = Math.sin(p * Math.PI) * -18;
+        return {
+          x: lerp(inst.anchor.x, inst.caster.x, p),
+          y: lerp(inst.anchor.y, inst.caster.y - 6, p) + arc,
+        };
+      }
+      if (usage === 1) {
+        // Whole / Full-Stage (Summons, wide cinematics)
+        return { x: STAGE_W * 0.5, y: STAGE_H * 0.52 };
+      }
+      return inst.anchor;
+    }
+
+    /**
      * Play an extracted FF5 VFX bundle at target(s) or full battle stage.
      * Returns duration in seconds (0 if not loaded/found).
      */
     play(assetName, opts = {}) {
       const def = this.getDef(assetName);
       if (!def) {
-        // Trigger lazy load and play if requested
         if (!this.defs) {
           this.ensureLoaded().then(() => {
             if (this.hasDef(assetName) && opts.retryOnLoad) {
@@ -317,39 +569,46 @@
         return 0;
       }
 
-      // Pre-warm textures immediately
-      def.ps.forEach((l) => {
+      // Pre-warm all referenced textures (ParticleSystems, Sprites, Trails, AnimationClip PPtr sprites)
+      (def.ps || []).forEach((l) => {
         if (l.m?.t) this.loadImg(l.m.t);
         if (l.uv?.sprites) l.uv.sprites.forEach((sp) => sp.tex_file && this.loadImg(sp.tex_file));
       });
-      def.spr.forEach((sl) => sl.t && this.loadImg(sl.t));
+      (def.spr || []).forEach((sl) => sl.t && this.loadImg(sl.t));
+      (def.trails || []).forEach((tl) => tl.m?.t && this.loadImg(tl.m.t));
+      (def.clips || []).forEach((cl) => (cl.spr || []).forEach((sp) => sp.t && this.loadImg(sp.t)));
 
       const targets = opts.targets && opts.targets.length > 0 ? opts.targets : [{ x: 132, y: 118 }];
       const caster = opts.caster || { x: 388, y: 118, isEnemy: false };
-      const isSummon = def.spr.length > 0 && def.an.startsWith("ef_ff5_");
-      const hasWideCam = def.ps.some((l) => l.cam >= 2) || def.pt === 5 || isSummon;
-      const isWhole = hasWideCam || !!opts.isAll || def.dur >= 2.8;
+      const isSummon = (def.spr || []).length > 0 && def.an.startsWith("ef_ff5_");
+      const hasWholeUsage =
+        (def.ps || []).some((l) => l.u === 1 || l.cam >= 2) ||
+        (def.spr || []).some((s) => s.u === 1);
+      const isWhole = hasWholeUsage || isSummon || !!opts.isAll || def.dur >= 2.8;
+
+      // Detect shot duration from Hit sub-prefab delayViewTime (e.g. Arrow H00 dv=0.36s!)
+      let shotDur = 0.36;
+      const hitDvs = [
+        ...(def.ps || []).filter((l) => l.u === 4 && l.dv > 0.05).map((l) => l.dv),
+        ...(def.spr || []).filter((s) => s.u === 4 && s.dv > 0.05).map((s) => s.dv),
+      ];
+      if (hitDvs.length > 0) shotDur = Math.min(...hitDvs);
 
       const anchors = isWhole
         ? [
             {
-              x:
-                isSummon || def.pt === 5
-                  ? STAGE_W * 0.44
-                  : targets.reduce((s, t) => s + t.x, 0) / targets.length,
-              y:
-                isSummon || def.pt === 5
-                  ? STAGE_H * 0.52
-                  : targets.reduce((s, t) => s + t.y, 0) / targets.length - 6,
+              x: isSummon ? STAGE_W * 0.5 : targets.reduce((s, t) => s + t.x, 0) / targets.length,
+              y: isSummon ? STAGE_H * 0.52 : targets.reduce((s, t) => s + t.y, 0) / targets.length - 6,
             },
           ]
         : targets.slice(0, 5).map((t) => ({ x: t.x, y: t.y - 6 }));
 
-      // Scale playback speed smoothly so 5s summons feel epic without dragging endlessly
-      const maxDur = clamp(def.dur || 1.2, 0.55, 6.2);
+      const maxDur = clamp(def.dur || 1.2, 0.55, 7.5);
+      const hasAnimTracks = (def.clips || []).some((c) => c.tr && c.tr.length > 0);
 
       anchors.forEach((anchor, aIdx) => {
-        const layerStates = def.ps.map((l) => {
+        const scene = this._initSceneNodes(def);
+        const layerStates = (def.ps || []).map((l, idx) => {
           const dly = evalMinMaxScalar(l.del, Math.random());
           const bursts = (l.bst || []).map((b) => ({
             time: b.time || 0,
@@ -360,15 +619,26 @@
             fired: 0,
           }));
           return {
+            idx,
+            key: `ps:${idx}`,
             cfg: l,
             delay: dly,
             emitAcc: 0,
             bursts,
             particles: [],
+            activatedAt: l.a !== 0 ? (l.dv || 0) : -1,
+            wasActive: false,
           };
         });
 
-        this.active.push({
+        const trailStates = (def.trails || []).map((tl, idx) => ({
+          idx,
+          key: `tr:${idx}`,
+          cfg: tl,
+          points: [], // [{x, y, t}]
+        }));
+
+        const inst = {
           def,
           an: def.an,
           label: opts.label || def.an,
@@ -377,18 +647,26 @@
           caster,
           isWhole,
           isSummon,
+          hasAnimTracks,
+          shotDur,
           isPrimary: aIdx === 0,
           t: 0,
           totalDur: maxDur,
+          scene,
           layers: layerStates,
-        });
+          trails: trailStates,
+        };
+        if (inst.scene) this.evaluateScene(inst);
+        this.active.push(inst);
       });
 
       this.lastPlayedInfo = {
         an: def.an,
-        ps: def.ps.length,
-        spr: def.spr.length,
-        sfx: def.sfx.map((s) => s.type_name),
+        ps: (def.ps || []).length,
+        spr: (def.spr || []).length,
+        trails: (def.trails || []).length,
+        tracks: (def.clips || []).reduce((s, c) => s + (c.tr ? c.tr.length : 0), 0),
+        sfx: (def.sfx || []).map((s) => s.type_name),
         dur: maxDur,
       };
       return maxDur;
@@ -402,51 +680,94 @@
       return n;
     }
 
-    spawnParticle(inst, ls, layerT) {
+    getActiveNodeWorld(inst, nid, fallbackPos, fallbackScale, fallbackRot, fallbackActive) {
+      const nd = inst.scene && nid >= 0 ? inst.scene.byId.get(nid) : null;
+      if (nd) {
+        return {
+          wx: nd.wx,
+          wy: nd.wy,
+          wsx: nd.wsx,
+          wsy: nd.wsy,
+          wrz: nd.wrz,
+          wActive: nd.wActive,
+          col: nd.col,
+          flipX: nd.flipX,
+          rateOverride: nd.rateOverride,
+          pAlpha: nd.pAlpha,
+          uvOx: nd.uvOx,
+          uvOy: nd.uvOy,
+          animSprite: nd.animSprite,
+        };
+      }
+      return {
+        wx: fallbackPos?.[0] || 0,
+        wy: fallbackPos?.[1] || 0,
+        wsx: fallbackScale?.[0] ?? 1,
+        wsy: fallbackScale?.[1] ?? 1,
+        wrz: fallbackRot || 0,
+        wActive: fallbackActive !== 0,
+        col: null,
+        flipX: null,
+        rateOverride: null,
+        pAlpha: null,
+        uvOx: 0,
+        uvOy: 0,
+        animSprite: null,
+      };
+    }
+
+    spawnParticle(inst, ls, layerT, nodeSt) {
       if (ls.particles.length >= MAX_PARTICLES_PER_LAYER) return;
       if (this.totalActiveParticles() >= MAX_TOTAL_PARTICLES) return;
       const l = ls.cfg;
-      const r0 = Math.random();
-      const life = clamp(evalMinMaxScalar(l.life, r0), 0.08, 4.5);
+      if (l.rm === 5) return; // ParticleSystemRenderMode.None — invisible container!
 
-      // Unify Unity meter-scale (ef_ff0_* scale ~17..42) and pixel-scale (ef_ff5_* scale ~1)
-      const scX = Math.abs(l.sc?.[0] ?? 1) || 1;
-      const scY = Math.abs(l.sc?.[1] ?? 1) || 1;
-      const unitScale = clamp(Math.sqrt(scX * scY), 0.15, 65);
+      const r0 = Math.random();
+      const life = clamp(evalMinMaxScalar(l.life, r0), 0.08, 4.8);
+
+      const scX = Math.abs(nodeSt.wsx) || 1;
+      const scY = Math.abs(nodeSt.wsy) || 1;
+      const unitScaleX = clamp(scX, 0.1, 320);
+      const unitScaleY = clamp(scY, 0.1, 320);
+      const unitScale = clamp(Math.sqrt(unitScaleX * unitScaleY), 0.15, 75);
       const pxScale = unitScale * STAGE_SCALE;
 
-      let rawSz = evalMinMaxScalar(l.sz, Math.random());
-      if (rawSz <= 0) rawSz = 1;
-      let baseSize = rawSz * pxScale;
-      // Gently normalize extremes so tiny sparkles stay visible and mega flashes fit stage
-      baseSize = clamp(baseSize, 3.5, inst.isWhole ? 310 : 145);
+      let rawSzX = evalMinMaxScalar(l.sz, Math.random());
+      if (rawSzX <= 0) rawSzX = 1;
+      let rawSzY = l.szy ? evalMinMaxScalar(l.szy, Math.random()) : rawSzX;
+      if (rawSzY <= 0) rawSzY = rawSzX;
+
+      // Handle huge world-scale beams (e.g. Bahamut beam_main scale [300, 100]) vs standard particles
+      const baseW = clamp(rawSzX * clamp(unitScaleX, 0.15, 85) * STAGE_SCALE, 3.0, inst.isWhole ? 380 : 165);
+      const baseH = clamp(rawSzY * clamp(unitScaleY, 0.15, 85) * STAGE_SCALE, 3.0, inst.isWhole ? 260 : 165);
 
       const spd = evalMinMaxScalar(l.spd, Math.random()) * pxScale;
-      let ox = (l.p?.[0] || 0) * STAGE_SCALE;
-      let oy = -(l.p?.[1] || 0) * STAGE_SCALE;
-      // Keep wildly offset 3D world coords inside visible stage bounds
-      if (Math.abs(ox) > STAGE_W * 0.48) ox = clamp(ox * 0.25, -STAGE_W * 0.42, STAGE_W * 0.42);
-      if (Math.abs(oy) > STAGE_H * 0.48) oy = clamp(oy * 0.25, -STAGE_H * 0.42, STAGE_H * 0.42);
+      const baseAnchor = this.getAnchorForUsage(inst, l.u, l.dv);
+      let ox = nodeSt.wx * STAGE_SCALE;
+      let oy = -nodeSt.wy * STAGE_SCALE;
+      if (!inst.hasAnimTracks) {
+        if (Math.abs(ox) > STAGE_W * 0.55) ox = clamp(ox * 0.25, -STAGE_W * 0.45, STAGE_W * 0.45);
+        if (Math.abs(oy) > STAGE_H * 0.55) oy = clamp(oy * 0.25, -STAGE_H * 0.45, STAGE_H * 0.45);
+      }
 
       let vx = 0;
       let vy = 0;
       const shp = l.shp || {};
+      const nodeRotRad = -(nodeSt.wrz * Math.PI) / 180;
       if (shp.enabled) {
         const stype = shp.type || 0;
-        const rad = clamp((shp.radius || 0) * pxScale, 0, inst.isWhole ? 180 : 75);
+        const rad = clamp((shp.radius || 0) * pxScale, 0, inst.isWhole ? 190 : 78);
         const sScaleX = Math.abs(shp.scale?.[0] ?? 1) || 1;
         const sScaleY = Math.abs(shp.scale?.[1] ?? 1) || 1;
         if (stype === 4 || stype === 8) {
-          // Cone / ConeVolume: emit upward or radially within angle
           const halfAng = ((shp.angle || 25) * Math.PI) / 180;
-          const a = -Math.PI / 2 + (Math.random() * 2 - 1) * halfAng + ((l.rz || 0) * Math.PI) / 180;
+          const a = -Math.PI / 2 + (Math.random() * 2 - 1) * halfAng + nodeRotRad;
           const rr = Math.random() * rad;
           ox += Math.cos(a) * rr * 0.5;
           oy += Math.sin(a) * rr * 0.3;
           vx = Math.cos(a) * spd;
           vy = Math.sin(a) * spd;
         } else if (stype === 5 || stype === 15 || stype === 16) {
-          // Box
           const bx = clamp(sScaleX * pxScale * 0.5, 4, inst.isWhole ? 220 : 64);
           const by = clamp(sScaleY * pxScale * 0.5, 4, inst.isWhole ? 90 : 54);
           ox += (Math.random() * 2 - 1) * bx;
@@ -455,11 +776,9 @@
           vx = Math.cos(a) * spd * 0.5;
           vy = Math.sin(a) * spd * 0.5 - spd * 0.3;
         } else if (stype === 12) {
-          // SingleSidedEdge
           ox += (Math.random() * 2 - 1) * Math.max(rad, 20);
           vy = -spd;
         } else {
-          // Sphere (0) / Hemisphere (2) / Circle (10)
           const a = stype === 2 ? -Math.random() * Math.PI : Math.random() * Math.PI * 2;
           const rr = Math.sqrt(Math.random()) * rad;
           ox += Math.cos(a) * rr * clamp(sScaleX, 0.3, 2.2);
@@ -473,28 +792,29 @@
         vy = Math.sin(a) * spd;
       }
 
-      // Clamp crazy 3D velocities so particles remain legible in 2D stage
       const vMag = Math.hypot(vx, vy);
-      if (vMag > 420) {
-        const s = 420 / vMag;
+      if (vMag > 440) {
+        const s = 440 / vMag;
         vx *= s;
         vy *= s;
       }
 
-      const startRot = evalMinMaxScalar(l.rot, Math.random());
+      const startRot = evalMinMaxScalar(l.rot, Math.random()) + nodeRotRad;
       const rotVel = l.rol ? evalMinMaxScalar(l.rol, Math.random()) : 0;
       const grav = evalMinMaxScalar(l.grav, 0.5) * 95;
       const startCol = evalMinMaxColor(l.scol, clamp(layerT / Math.max(0.1, l.dur || 1), 0, 1), Math.random());
+      if (nodeSt.pAlpha !== null) startCol[3] *= nodeSt.pAlpha;
 
       ls.particles.push({
-        x: inst.anchor.x + ox,
-        y: inst.anchor.y + oy,
+        x: baseAnchor.x + ox,
+        y: baseAnchor.y + oy,
         vx,
         vy,
         grav,
         age: 0,
         life,
-        baseSize,
+        baseW,
+        baseH,
         rot: startRot,
         rotVel,
         startCol,
@@ -504,39 +824,60 @@
     }
 
     update(dt) {
-      if (this.active.length === 0) return;
+      if (this.active.length === 0 || this.paused) return;
+      const effDt = dt * this.timeScale;
       const next = [];
+
       for (const inst of this.active) {
-        inst.t += dt;
+        inst.t += effDt;
+        if (inst.scene) this.evaluateScene(inst);
         let anyAlive = false;
 
+        // 1. Update Shuriken ParticleSystems
         for (const ls of inst.layers) {
           const l = ls.cfg;
-          const simDt = dt * clamp(l.ss || 1, 0.25, 3.0);
-          const localT = inst.t - ls.delay;
+          const simDt = effDt * clamp(l.ss || 1, 0.25, 3.0);
+          const nodeSt = this.getActiveNodeWorld(inst, l.nid, l.p, l.sc, l.rz, l.a);
+          const subActive = inst.t >= (l.dv || 0) && nodeSt.wActive;
+
+          // When an AnimationClip activates a previously-inactive GameObject (e.g. Bahamut beam_main at 1.333s,
+          // Odin slash at 3.0s, Leviathan wave01..03 at 1.0/1.5/2.167s), start its particle clock right then!
+          if (subActive && !ls.wasActive) {
+            ls.activatedAt = inst.t;
+            ls.wasActive = true;
+            ls.emitAcc = 0;
+            ls.bursts.forEach((b) => (b.fired = 0));
+          } else if (!subActive && ls.wasActive) {
+            ls.wasActive = false;
+          }
+
+          const localT = ls.activatedAt >= 0 ? inst.t - ls.activatedAt - ls.delay : -1;
           const dur = Math.max(0.05, l.dur || 1.0);
-          const canEmit = l.em && localT >= 0 && (localT <= dur || (l.loop && inst.t < inst.totalDur * 0.85));
+          const canEmit =
+            subActive &&
+            l.em &&
+            l.rm !== 5 &&
+            localT >= 0 &&
+            (localT <= dur || (l.loop && inst.t < inst.totalDur * 0.92));
 
           if (canEmit) {
-            // 1. Bursts
             for (const b of ls.bursts) {
               while (b.fired < b.cycles && localT >= b.time + b.fired * b.interval) {
-                const cnt = Math.min(28, Math.round(lerp(b.min, b.max, Math.random())));
-                for (let k = 0; k < cnt; k++) this.spawnParticle(inst, ls, localT);
+                const cnt = Math.min(30, Math.round(lerp(b.min, b.max, Math.random())));
+                for (let k = 0; k < cnt; k++) this.spawnParticle(inst, ls, localT, nodeSt);
                 b.fired++;
               }
             }
-            // 2. Rate over time
-            const rate = Math.min(95, Math.max(0, evalMinMaxScalar(l.rate, 0.5)));
+            const rawRate = nodeSt.rateOverride !== null ? nodeSt.rateOverride : evalMinMaxScalar(l.rate, 0.5);
+            const rate = Math.min(100, Math.max(0, rawRate));
             if (rate > 0) {
               ls.emitAcc += rate * simDt;
-              const emitN = Math.min(12, Math.floor(ls.emitAcc));
+              const emitN = Math.min(14, Math.floor(ls.emitAcc));
               ls.emitAcc -= emitN;
-              for (let k = 0; k < emitN; k++) this.spawnParticle(inst, ls, localT);
+              for (let k = 0; k < emitN; k++) this.spawnParticle(inst, ls, localT, nodeSt);
             }
           }
 
-          // Update live particles
           const alivePts = [];
           for (const pt of ls.particles) {
             pt.age += simDt;
@@ -558,6 +899,25 @@
           }
         }
 
+        // 2. Update TrailRenderers (sample live animated world coordinates!)
+        for (const ts of inst.trails) {
+          const tl = ts.cfg;
+          const nodeSt = this.getActiveNodeWorld(inst, tl.nid, tl.p, [1, 1], 0, tl.a);
+          const subActive = inst.t >= (tl.dv || 0) && nodeSt.wActive;
+          const lifeSec = Math.max(0.08, tl.t || 0.4);
+          if (subActive && (tl.u !== 3 || inst.t <= (tl.dv || 0) + inst.shotDur + 0.05)) {
+            const baseAnchor = this.getAnchorForUsage(inst, tl.u, tl.dv);
+            const wx = baseAnchor.x + nodeSt.wx * STAGE_SCALE;
+            const wy = baseAnchor.y - nodeSt.wy * STAGE_SCALE;
+            const last = ts.points[ts.points.length - 1];
+            if (!last || Math.hypot(wx - last.x, wy - last.y) >= 1.2 || inst.t - last.t >= 0.025) {
+              ts.points.push({ x: wx, y: wy, t: inst.t });
+            }
+          }
+          ts.points = ts.points.filter((p) => inst.t - p.t <= lifeSec);
+          if (ts.points.length > 1) anyAlive = true;
+        }
+
         if (inst.t < inst.totalDur || anyAlive) {
           next.push(inst);
         }
@@ -570,12 +930,13 @@
       let amp = 0;
       for (const inst of this.active) {
         if (!inst.isPrimary) continue;
-        for (const s of inst.def.sfx || []) {
+        (inst.def.sfx || []).forEach((s, idx) => {
+          if (!this.isLayerVisible(`sfx:${idx}`)) return;
           if (s.type_name === "CameraShake" && inst.t >= s.delay && inst.t <= s.delay + Math.max(0.2, s.play)) {
             const st = s.shaker_type || 2;
             amp = Math.max(amp, 2 + st * 2.1);
           }
-        }
+        });
       }
       if (amp <= 0) return { x: 0, y: 0 };
       return {
@@ -584,12 +945,31 @@
       };
     }
 
+    /** Compute target entity shake offset from ShakeEntity / MoveEntity / MoveCharaV2 EffectProperties */
+    getEntityShakeOffset() {
+      let amp = 0;
+      for (const inst of this.active) {
+        if (!inst.isPrimary) continue;
+        (inst.def.sfx || []).forEach((s, idx) => {
+          if (!this.isLayerVisible(`sfx:${idx}`)) return;
+          if (
+            (s.type_name === "ShakeEntity" || s.type_name === "MoveEntity" || s.type_name === "MoveCharaV2") &&
+            inst.t >= s.delay &&
+            inst.t <= s.delay + Math.max(0.2, s.play)
+          ) {
+            amp = Math.max(amp, s.type_name === "ShakeEntity" ? 6 : 4);
+          }
+        });
+      }
+      if (amp <= 0) return { x: 0, y: 0 };
+      return { x: (Math.random() - 0.5) * amp * 2, y: (Math.random() - 0.5) * amp };
+    }
+
     /** Render background dim / MultiplicationColor tint & summon atmosphere BEHIND characters */
     renderBack(ctx) {
       if (this.active.length === 0) return;
       for (const inst of this.active) {
         if (!inst.isPrimary) continue;
-        // Summon backdrop dim
         if (inst.isSummon) {
           const p = inst.t / inst.totalDur;
           const dim = p < 0.12 ? (p / 0.12) * 0.52 : p > 0.85 ? ((1 - p) / 0.15) * 0.52 : 0.52;
@@ -598,9 +978,9 @@
             ctx.fillRect(0, 0, STAGE_W, STAGE_H);
           }
         }
-        // MultiplicationColor / bg_darkness from EffectProperty
-        for (const s of inst.def.sfx || []) {
-          if (inst.t < s.delay || inst.t > s.delay + Math.max(0.15, s.play)) continue;
+        (inst.def.sfx || []).forEach((s, idx) => {
+          if (!this.isLayerVisible(`sfx:${idx}`)) return;
+          if (inst.t < s.delay || inst.t > s.delay + Math.max(0.15, s.play)) return;
           const frac = (inst.t - s.delay) / Math.max(0.15, s.play);
           const w = clamp(evalFadeCurve(s.fade_curve, frac), 0, 1);
           if (s.type_name === "MultiplicationColor") {
@@ -612,107 +992,52 @@
             ctx.fillStyle = `rgba(0, 0, 12, ${(s.bg_darkness * w * 0.65).toFixed(3)})`;
             ctx.fillRect(0, 0, STAGE_W, STAGE_H);
           }
-        }
+        });
       }
     }
 
-    /** Render authentic SpriteRenderer summons, Shuriken particle layers, EffectProperty post-FX, & HUD */
+    /** Render unified sorting_order-interleaved SpriteRenderers, TrailRenderers, ParticleSystems, Screen FX & HUD */
     renderFront(ctx) {
       if (this.active.length === 0) return;
       ctx.save();
-      // Clip strictly to battle stage so massive VFX never bleed over bottom blue HUD
       ctx.beginPath();
       ctx.rect(0, 0, STAGE_W, STAGE_H);
       ctx.clip();
 
       for (const inst of this.active) {
-        // 1. SpriteRenderer Summon & Prop Layers (MN_FF5_* / EF_FF5_*)
-        if (inst.isPrimary && inst.def.spr && inst.def.spr.length > 0) {
-          this.renderSpriteLayers(ctx, inst);
+        // Unified sorting_order draw queue across SpriteRenderer + TrailRenderer + ParticleSystem!
+        const drawList = [];
+
+        if (inst.isPrimary) {
+          (inst.def.spr || []).forEach((sl, idx) => {
+            if (this.isLayerVisible(`spr:${idx}`)) {
+              drawList.push({ kind: "spr", ord: sl.ord || 0, idx, sl });
+            }
+          });
         }
-
-        // 2. Shuriken ParticleSystem Layers
-        for (const ls of inst.layers) {
-          if (ls.particles.length === 0) continue;
-          const l = ls.cfg;
-          const mat = l.m || {};
-          const uv = l.uv || {};
-          const isAdd = mat.b === "additive";
-          const isSub = mat.b === "subtract";
-
-          ctx.save();
-          ctx.globalCompositeOperation = isAdd ? "lighter" : isSub ? "multiply" : "source-over";
-          ctx.imageSmoothingEnabled = !inst.isSummon;
-
-          for (const pt of ls.particles) {
-            const frac = clamp(pt.age / pt.life, 0, 1);
-            const colOver = l.col ? evalMinMaxColor(l.col, frac, pt.colRand) : [1, 1, 1, 1];
-            const cr = pt.startCol[0] * colOver[0];
-            const cg = pt.startCol[1] * colOver[1];
-            const cb = pt.startCol[2] * colOver[2];
-            const ca = clamp(pt.startCol[3] * colOver[3], 0, 1);
-            if (ca <= 0.01) continue;
-
-            const szMult = l.sol ? Math.max(0.02, evalCurveAt(l.sol, frac)) : 1;
-            const drawSz = clamp(pt.baseSize * szMult, 2, 340);
-
-            // Handle UVModule Sprite Array mode (mode===1) vs Grid Flipbook (mode===0)
-            let surface = null;
-            let sx = 0, sy = 0, sw = 0, sh = 0;
-
-            if (uv.enabled && uv.mode === 1 && uv.sprites && uv.sprites.length > 0) {
-              const fIdx = Math.floor(frac * (uv.cycles || 1) * uv.sprites.length) % uv.sprites.length;
-              const sp = uv.sprites[fIdx];
-              const img = this.loadImg(sp.tex_file);
-              if (img && img.complete && img.naturalWidth > 0) {
-                surface = img;
-                const r = sp.rect || [0, 0, img.naturalWidth, img.naturalHeight];
-                sx = r[0];
-                sw = r[2] || img.naturalWidth;
-                sh = r[3] || img.naturalHeight;
-                sy = (sp.tex_h || img.naturalHeight) - r[1] - sh;
-              }
-            } else {
-              surface = this.getMaterialSurface(mat, [cr, cg, cb]);
-              if (surface) {
-                const fullW = surface.width || surface.naturalWidth || 0;
-                const fullH = surface.height || surface.naturalHeight || 0;
-                if (uv.enabled && (uv.tiles_x > 1 || uv.tiles_y > 1)) {
-                  const tx = Math.max(1, uv.tiles_x || 1);
-                  const ty = Math.max(1, uv.tiles_y || 1);
-                  const totalFrames = tx * ty;
-                  const fIdx = Math.floor(frac * Math.max(0.5, uv.cycles || 1) * totalFrames) % totalFrames;
-                  const col = fIdx % tx;
-                  const row = Math.floor(fIdx / tx) % ty;
-                  sw = fullW / tx;
-                  sh = fullH / ty;
-                  sx = col * sw;
-                  sy = row * sh;
-                } else {
-                  sx = 0; sy = 0; sw = fullW; sh = fullH;
-                }
-              }
-            }
-
-            ctx.save();
-            ctx.globalAlpha = ca;
-            ctx.translate(pt.x, pt.y);
-            if (pt.rot) ctx.rotate(pt.rot);
-            if (surface && sw > 0 && sh > 0) {
-              ctx.drawImage(surface, sx, sy, sw, sh, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
-            } else {
-              // Crisp luminous glow fallback while PNG finishes first-time network load
-              ctx.fillStyle = `rgb(${Math.round(cr * 255)}, ${Math.round(cg * 255)}, ${Math.round(cb * 255)})`;
-              ctx.beginPath();
-              ctx.arc(0, 0, Math.max(2, drawSz * 0.25), 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.restore();
+        for (const ts of inst.trails) {
+          if (ts.points.length > 1 && this.isLayerVisible(ts.key)) {
+            drawList.push({ kind: "tr", ord: ts.cfg.ord || 0, ts });
           }
-          ctx.restore();
+        }
+        for (const ls of inst.layers) {
+          if (ls.particles.length > 0 && this.isLayerVisible(ls.key)) {
+            drawList.push({ kind: "ps", ord: ls.cfg.ord || 0, ls });
+          }
         }
 
-        // 3. EffectProperty / ReactitonType Screen & Special Cinematics!
+        drawList.sort((a, b) => a.ord - b.ord);
+
+        for (const item of drawList) {
+          if (item.kind === "spr") {
+            this.renderOneSpriteLayer(ctx, inst, item.sl, item.idx);
+          } else if (item.kind === "tr") {
+            this.renderOneTrailLayer(ctx, inst, item.ts);
+          } else {
+            this.renderOneParticleLayer(ctx, inst, item.ls);
+          }
+        }
+
         if (inst.isPrimary) {
           this.renderScreenFx(ctx, inst);
         }
@@ -720,7 +1045,6 @@
 
       ctx.restore();
 
-      // 4. Optional Live VFX Layer Telemetry HUD
       if (this.showHud) {
         const top = this.active.find((a) => a.isPrimary) || this.active[0];
         if (top) {
@@ -729,77 +1053,240 @@
       }
     }
 
-    renderSpriteLayers(ctx, inst) {
-      const clipDur = (inst.def.clips && inst.def.clips[0] > 0 ? inst.def.clips[0] : inst.totalDur) || inst.totalDur;
-      const p = clamp(inst.t / Math.max(0.5, clipDur), 0, 1);
-      const isOdin = inst.an.includes("odin") || inst.an.includes("gungnir");
-      const isDash = isOdin || inst.an.includes("chocobo") || inst.an.includes("syldra") || inst.an.includes("falcon") || inst.an.includes("boar");
+    renderOneTrailLayer(ctx, inst, ts) {
+      const tl = ts.cfg;
+      const pts = ts.points;
+      if (pts.length < 2) return;
+      const lifeSec = Math.max(0.08, tl.t || 0.4);
+      const isAdd = (tl.m?.b || "additive") === "additive";
+      const baseCol = tl.m?.c?._Color || tl.m?.c?._TintColor || [1, 1, 1, 1];
+      const baseW = clamp((tl.w || 4) * STAGE_SCALE * 1.15, 1.5, 22);
 
-      // Envelope: crisp fade in -> dramatic hold -> luminous fade out
-      const baseAlpha = p < 0.14 ? p / 0.14 : p > 0.82 ? (1 - p) / 0.18 : 1.0;
+      ctx.save();
+      ctx.globalCompositeOperation = isAdd ? "lighter" : "source-over";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
 
-      inst.def.spr.forEach((sl, idx) => {
-        if (!sl.t) return;
-        const img = this.loadImg(sl.t);
-        if (!img || !img.complete || img.naturalWidth === 0) return;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        // frac = 0 at head (newest), 1 at tail (oldest)
+        const frac = clamp((inst.t - p0.t) / lifeSec, 0, 1);
+        const wMult = tl.wc && tl.wc.length > 0 ? evalFadeCurve(tl.wc, frac) : 1 - frac;
+        const gc = tl.cg ? evalGradient(tl.cg, frac) : [1, 1, 1, 1 - frac];
+        const alpha = clamp(gc[3] * baseCol[3] * (1 - frac * 0.65), 0, 1);
+        if (alpha <= 0.02) continue;
 
-        const r = sl.r && sl.r[2] > 0 ? sl.r : [0, 0, img.naturalWidth, img.naturalHeight];
-        const sw = r[2];
-        const sh = r[3];
-        const sx = r[0];
-        const sy = (sl.tw ? sl.th : img.naturalHeight) - r[1] - sh;
+        const r = Math.round(clamp(gc[0] * baseCol[0], 0, 1) * 255);
+        const g = Math.round(clamp(gc[1] * baseCol[1], 0, 1) * 255);
+        const b = Math.round(clamp(gc[2] * baseCol[2], 0, 1) * 255);
+        const lw = Math.max(1.0, baseW * Math.max(0.12, wMult));
 
-        const lname = (sl.n || "").toLowerCase();
-        const isAddGlow = lname.includes("add") || lname.includes("white") || sl.b === "additive";
-        const trailMatch = lname.match(/trail0?(\d)/);
-        const trailIdx = trailMatch ? Number(trailMatch[1]) : 0;
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
 
-        // Compute expressive FF5 summon motion
-        const targetRatio = Math.min(132 / sw, 118 / sh, 1.85);
-        const dw = Math.round(sw * targetRatio);
-        const dh = Math.round(sh * targetRatio);
+        // Crisp luminous inner core for additive magic ribbons (Holy!)
+        if (isAdd && lw > 2.5) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.55).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1, lw * 0.35);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
 
-        let dx = STAGE_W * 0.42;
-        let dy = STAGE_H * 0.48;
-        let alpha = baseAlpha * (sl.col?.[3] ?? 1);
+    renderOneParticleLayer(ctx, inst, ls) {
+      const l = ls.cfg;
+      const mat = l.m || {};
+      const uv = l.uv || {};
+      const isAdd = mat.b === "additive";
+      const isSub = mat.b === "subtract";
+      const scroll = mat.sc || null;
+      const hasScroll = !!(scroll && (Math.abs(scroll[0]) > 1e-4 || Math.abs(scroll[1]) > 1e-4));
+      const nodeSt = this.getActiveNodeWorld(inst, l.nid, l.p, l.sc, l.rz, l.a);
 
-        if (isDash) {
-          // Cavalry / Flying charge from right -> left (with real Odin afterimage trail lag!)
-          const lag = trailIdx * 0.045;
-          const dp = clamp((p - lag) * 1.18, 0, 1);
-          dx = lerp(STAGE_W + dw * 0.4, -dw * 0.35, dp);
-          dy = STAGE_H * 0.48 + Math.sin(dp * Math.PI * 5) * (isOdin ? 5 : 10);
-          if (trailIdx > 0) alpha *= 0.65 / trailIdx;
-        } else {
-          // Majestic summon materialization & levitation
-          const rise = p < 0.2 ? (1 - p / 0.2) * 26 : Math.sin(inst.t * 4.5) * 4;
-          dx = STAGE_W * 0.42 + (sl.p?.[0] || 0) * 0.2;
-          dy = STAGE_H * 0.46 + rise - (sl.p?.[1] || 0) * 0.15;
-          if (inst.def.spr.length >= 4 && !isAddGlow) {
-            // Multiple critters (Remora / Sylph / Rabbits): fan cleanly
-            dx += ((idx % 4) - 1.5) * 34;
-            dy += Math.sin(inst.t * 6 + idx * 1.4) * 14;
+      ctx.save();
+      ctx.globalCompositeOperation = isAdd ? "lighter" : isSub ? "multiply" : "source-over";
+      ctx.imageSmoothingEnabled = !inst.isSummon;
+
+      for (const pt of ls.particles) {
+        const frac = clamp(pt.age / pt.life, 0, 1);
+        const colOver = l.col ? evalMinMaxColor(l.col, frac, pt.colRand) : [1, 1, 1, 1];
+        const cr = pt.startCol[0] * colOver[0];
+        const cg = pt.startCol[1] * colOver[1];
+        const cb = pt.startCol[2] * colOver[2];
+        const ca = clamp(pt.startCol[3] * colOver[3], 0, 1);
+        if (ca <= 0.01) continue;
+
+        const szMult = l.sol ? Math.max(0.02, evalCurveAt(l.sol, frac)) : 1;
+        let drawW = clamp(pt.baseW * szMult, 2, 420);
+        let drawH = clamp(pt.baseH * szMult, 2, 340);
+        let drawRot = pt.rot;
+
+        // StretchedBillboard (render_mode === 1): orient along velocity & stretch by lengthScale + velocityScale!
+        if (l.rm === 1) {
+          const spd = Math.hypot(pt.vx, pt.vy);
+          if (spd > 6) {
+            drawRot = Math.atan2(pt.vy, pt.vx) + Math.PI / 2;
+            const stretch = clamp(Math.abs(l.lsc || 2.0) + (l.vsc || 0) * (spd / 55), 1.0, 9.0);
+            drawH = clamp(drawH * stretch, 4, 320);
           }
         }
 
-        if (isAddGlow) {
-          alpha *= 0.45 + 0.45 * Math.sin(inst.t * 14);
+        let surface = null;
+        let sx = 0, sy = 0, sw = 0, sh = 0;
+
+        if (uv.enabled && uv.mode === 1 && uv.sprites && uv.sprites.length > 0) {
+          const fIdx = Math.floor(frac * (uv.cycles || 1) * uv.sprites.length) % uv.sprites.length;
+          const sp = uv.sprites[fIdx];
+          const img = this.loadImg(sp.tex_file);
+          if (img && img.complete && img.naturalWidth > 0) {
+            surface = img;
+            const r = sp.rect || [0, 0, img.naturalWidth, img.naturalHeight];
+            sx = r[0];
+            sw = r[2] || img.naturalWidth;
+            sh = r[3] || img.naturalHeight;
+            sy = (sp.tex_h || img.naturalHeight) - r[1] - sh;
+          }
+        } else {
+          surface = this.getMaterialSurface(mat, [cr, cg, cb]);
+          if (surface) {
+            const fullW = surface.width || surface.naturalWidth || 0;
+            const fullH = surface.height || surface.naturalHeight || 0;
+            if (uv.enabled && (uv.tiles_x > 1 || uv.tiles_y > 1)) {
+              const tx = Math.max(1, uv.tiles_x || 1);
+              const ty = Math.max(1, uv.tiles_y || 1);
+              const totalFrames = tx * ty;
+              const fIdx = Math.floor(frac * Math.max(0.5, uv.cycles || 1) * totalFrames) % totalFrames;
+              const col = fIdx % tx;
+              const row = Math.floor(fIdx / tx) % ty;
+              sw = fullW / tx;
+              sh = fullH / ty;
+              sx = col * sw;
+              sy = row * sh;
+            } else {
+              sx = 0; sy = 0; sw = fullW; sh = fullH;
+            }
+          }
         }
-        if (alpha <= 0.02) return;
 
         ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.globalCompositeOperation = isAddGlow ? "lighter" : "source-over";
-        ctx.globalAlpha = clamp(alpha, 0, 1);
-        ctx.translate(Math.round(dx), Math.round(dy));
-        if (sl.fx) ctx.scale(-1, 1);
-        ctx.drawImage(img, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
+        ctx.globalAlpha = ca;
+        ctx.translate(pt.x, pt.y);
+        if (drawRot) ctx.rotate(drawRot);
+
+        if (surface && sw > 0 && sh > 0) {
+          if ((hasScroll || nodeSt.uvOx || nodeSt.uvOy) && (!uv.enabled || (uv.tiles_x <= 1 && uv.tiles_y <= 1))) {
+            // Animated tiled UV Scroll (LastEffectMaster _BaseScrollX / _BaseScrollY)!
+            const uOff = (((scroll ? scroll[0] * pt.age : 0) + (nodeSt.uvOx || 0)) % 1 + 1) % 1;
+            const vOff = (((scroll ? -scroll[1] * pt.age : 0) + (nodeSt.uvOy || 0)) % 1 + 1) % 1;
+            const oxPx = uOff * drawW;
+            const oyPx = vOff * drawH;
+            ctx.beginPath();
+            ctx.rect(-drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.clip();
+            for (let tx = -1; tx <= 0; tx++) {
+              for (let ty = -1; ty <= 0; ty++) {
+                ctx.drawImage(surface, sx, sy, sw, sh, -drawW / 2 + oxPx + tx * drawW, -drawH / 2 + oyPx + ty * drawH, drawW, drawH);
+              }
+            }
+          } else {
+            ctx.drawImage(surface, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
+          }
+        } else {
+          ctx.fillStyle = `rgb(${Math.round(cr * 255)}, ${Math.round(cg * 255)}, ${Math.round(cb * 255)})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(2, Math.min(drawW, drawH) * 0.25), 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
-      });
+      }
+      ctx.restore();
+    }
+
+    renderOneSpriteLayer(ctx, inst, sl, idx) {
+      const nodeSt = this.getActiveNodeWorld(inst, sl.nid, sl.p, sl.sc, sl.rz, sl.a);
+      if (inst.t < (sl.dv || 0) || !nodeSt.wActive) return;
+
+      // Support animated PPtr Sprite frame swaps if present!
+      const spAnim = nodeSt.animSprite;
+      const texFile = spAnim ? spAnim.t : sl.t;
+      if (!texFile) return;
+      const img = this.loadImg(texFile);
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+
+      const r = spAnim
+        ? spAnim.r
+        : sl.r && sl.r[2] > 0
+          ? sl.r
+          : [0, 0, img.naturalWidth, img.naturalHeight];
+      const sw = r[2] || img.naturalWidth;
+      const sh = r[3] || img.naturalHeight;
+      const sx = r[0] || 0;
+      const texH = spAnim ? spAnim.th || img.naturalHeight : sl.th || img.naturalHeight;
+      const sy = texH - (r[1] || 0) - sh;
+
+      const lname = (sl.n || "").toLowerCase();
+      const isAddGlow = lname.includes("add") || lname.includes("white") || sl.b === "additive";
+
+      // Resolve RGBA color: AnimationClip m_Color curves override static SpriteRenderer m_Color!
+      const baseC = sl.col || [1, 1, 1, 1];
+      const animC = nodeSt.col;
+      let alpha = animC && animC[3] !== null ? animC[3] : baseC[3];
+      const flipX = nodeSt.flipX !== null ? nodeSt.flipX : !!sl.fx;
+
+      let dx = STAGE_W * 0.5;
+      let dy = STAGE_H * 0.52;
+      let dw = sw;
+      let dh = sh;
+      let drawRot = -(nodeSt.wrz * Math.PI) / 180;
+
+      if (inst.hasAnimTracks && inst.scene && sl.nid >= 0) {
+        // AUTHENTIC UNITY ANIMATIONCLIP CHOREOGRAPHY!
+        const baseAnchor = this.getAnchorForUsage(inst, sl.u || 1, sl.dv);
+        dx = baseAnchor.x + nodeSt.wx * STAGE_SCALE;
+        dy = baseAnchor.y - nodeSt.wy * STAGE_SCALE;
+        // FF5 Pixel Remaster summon sprites have PPU=1 (pixel units), scaled to battle stage cleanly
+        const sprScale = STAGE_SCALE * 1.45;
+        dw = Math.max(4, Math.round(sw * Math.abs(nodeSt.wsx || 1) * sprScale));
+        dh = Math.max(4, Math.round(sh * Math.abs(nodeSt.wsy || 1) * sprScale));
+      } else {
+        // Fallback for non-animated static SpriteRenderer props
+        const p = clamp(inst.t / Math.max(0.5, inst.totalDur), 0, 1);
+        const env = p < 0.14 ? p / 0.14 : p > 0.82 ? (1 - p) / 0.18 : 1.0;
+        alpha *= env;
+        const targetRatio = Math.min(132 / sw, 118 / sh, 1.85);
+        dw = Math.round(sw * targetRatio);
+        dh = Math.round(sh * targetRatio);
+        const rise = p < 0.2 ? (1 - p / 0.2) * 24 : Math.sin(inst.t * 4.5) * 4;
+        const baseAnchor = this.getAnchorForUsage(inst, sl.u || 1, sl.dv);
+        dx = baseAnchor.x + (sl.p?.[0] || 0) * STAGE_SCALE * 0.5;
+        dy = baseAnchor.y + rise - (sl.p?.[1] || 0) * STAGE_SCALE * 0.5;
+      }
+
+      if (alpha <= 0.015) return;
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalCompositeOperation = isAddGlow ? "lighter" : "source-over";
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.translate(Math.round(dx), Math.round(dy));
+      if (drawRot) ctx.rotate(drawRot);
+      if (flipX || nodeSt.wsx < 0) ctx.scale(-1, 1);
+      if (nodeSt.wsy < 0) ctx.scale(1, -1);
+      ctx.drawImage(img, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
     }
 
     renderScreenFx(ctx, inst) {
-      for (const s of inst.def.sfx || []) {
+      const sfxList = inst.def.sfx || [];
+      for (let idx = 0; idx < sfxList.length; idx++) {
+        if (!this.isLayerVisible(`sfx:${idx}`)) continue;
+        const s = sfxList[idx];
         const play = Math.max(0.18, s.play || 0.35);
         if (inst.t < s.delay || inst.t > s.delay + play) continue;
         const frac = clamp((inst.t - s.delay) / play, 0, 1);
@@ -812,56 +1299,102 @@
           ctx.fillStyle = `rgba(${Math.round(col[0] * 255)}, ${Math.round(col[1] * 255)}, ${Math.round(col[2] * 255)}, ${(w * 0.48).toFixed(3)})`;
           ctx.fillRect(0, 0, STAGE_W, STAGE_H);
           ctx.restore();
+        } else if (s.type_name === "OverrideColor" || s.type_name === "HollowColor") {
+          const oc = s.override_color || (s.tint_gradient ? evalGradient(s.tint_gradient, frac) : [1, 0.85, 0.5, 0.6]);
+          ctx.save();
+          ctx.globalCompositeOperation = s.type_name === "HollowColor" ? "lighter" : "source-over";
+          ctx.fillStyle = `rgba(${Math.round(oc[0] * 255)}, ${Math.round(oc[1] * 255)}, ${Math.round(oc[2] * 255)}, ${(w * 0.36).toFixed(3)})`;
+          ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+          ctx.restore();
         } else if (s.type_name === "NegativePositive") {
-          // Authentic FF5 color-invert strobe!
           if (Math.floor(inst.t * 18) % 2 === 0) {
             ctx.save();
             ctx.globalCompositeOperation = "difference";
-            ctx.fillStyle = `rgba(255, 255, 255, ${(clamp(w, 0.35, 0.92)).toFixed(3)})`;
+            ctx.fillStyle = `rgba(255, 255, 255, ${clamp(w, 0.35, 0.92).toFixed(3)})`;
             ctx.fillRect(0, 0, STAGE_W, STAGE_H);
             ctx.restore();
           }
         } else if (s.type_name === "Raster") {
-          // Authentic SNES Mode-7 / horizontal heat-haze raster wave bands (Ifrit, Phoenix!)
+          // REAL SNES Mode-7 / horizontal scanline wave pixel displacement (Ifrit, Phoenix, Leviathan!)
+          const sctx = this._ensureFxScratch();
+          if (sctx && ctx.canvas) {
+            try {
+              sctx.clearRect(0, 0, STAGE_W, STAGE_H);
+              sctx.drawImage(ctx.canvas, 0, 0, STAGE_W, STAGE_H, 0, 0, STAGE_W, STAGE_H);
+              const amp = 5.5 * Math.max(0.35, w);
+              const stripH = 4;
+              for (let y = 0; y < STAGE_H; y += stripH) {
+                const shift = Math.round(Math.sin(y * 0.16 + inst.t * 17) * amp);
+                ctx.drawImage(this._fxScratch, 0, y, STAGE_W, stripH, shift, y, STAGE_W, stripH);
+              }
+            } catch (_e) {}
+          }
+          // Subtle thermal/aquatic glow shimmer
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
           const isFire = inst.an.includes("ifrit") || inst.an.includes("phoenix") || inst.an.includes("fire");
-          const bandCol = isFire ? "255, 120, 32" : "120, 210, 255";
-          for (let y = 0; y < STAGE_H; y += 6) {
-            const wave = Math.sin(y * 0.14 + inst.t * 16);
-            if (wave > 0.15) {
-              ctx.fillStyle = `rgba(${bandCol}, ${(wave * w * 0.16).toFixed(3)})`;
-              ctx.fillRect(0, y, STAGE_W, 3);
-            }
-          }
+          const bandCol = isFire ? "255, 118, 30" : "100, 200, 255";
+          ctx.fillStyle = `rgba(${bandCol}, ${(w * 0.12).toFixed(3)})`;
+          ctx.fillRect(0, 0, STAGE_W, STAGE_H);
           ctx.restore();
         } else if (s.type_name === "Cutting") {
-          // Authentic Odin Zantetsuken razor-sharp horizontal slice flash across all enemies!
-          ctx.save();
+          // REAL Odin Zantetsuken live stage horizontal slice & split!
           const cutY = Math.round(STAGE_H * (s.cutting_height || 0.52));
+          if (frac >= 0.32) {
+            const sctx = this._ensureFxScratch();
+            if (sctx && ctx.canvas) {
+              try {
+                const splitP = clamp((frac - 0.32) / 0.68, 0, 1);
+                const shift = Math.round(Math.sin(splitP * Math.PI) * 18);
+                sctx.clearRect(0, 0, STAGE_W, STAGE_H);
+                sctx.drawImage(ctx.canvas, 0, 0, STAGE_W, STAGE_H, 0, 0, STAGE_W, STAGE_H);
+                ctx.fillStyle = "#040814";
+                ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+                ctx.drawImage(this._fxScratch, 0, 0, STAGE_W, cutY, shift, 0, STAGE_W, cutY);
+                ctx.drawImage(this._fxScratch, 0, cutY, STAGE_W, STAGE_H - cutY, -shift, cutY, STAGE_W, STAGE_H - cutY);
+              } catch (_e) {}
+            }
+          }
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
           if (frac < 0.35) {
             const p = frac / 0.35;
             const xEnd = STAGE_W * (1 - p);
-            ctx.globalCompositeOperation = "lighter";
             ctx.strokeStyle = "#ffffff";
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.moveTo(STAGE_W, cutY - 12);
-            ctx.lineTo(xEnd, cutY + 12);
+            ctx.moveTo(STAGE_W, cutY - 10);
+            ctx.lineTo(xEnd, cutY + 10);
             ctx.stroke();
             ctx.strokeStyle = "rgba(150, 225, 255, 0.85)";
             ctx.lineWidth = 10;
             ctx.stroke();
           } else {
             const fa = clamp((1 - frac) / 0.65, 0, 1);
-            ctx.globalCompositeOperation = "lighter";
-            ctx.fillStyle = `rgba(240, 248, 255, ${(fa * 0.55).toFixed(3)})`;
-            ctx.fillRect(0, cutY - 2, STAGE_W, 5);
+            ctx.fillStyle = `rgba(240, 248, 255, ${(fa * 0.72).toFixed(3)})`;
+            ctx.fillRect(0, cutY - 2, STAGE_W, 4);
           }
           ctx.restore();
+        } else if (s.type_name === "Mosaic") {
+          // Real pixelation mosaic effect!
+          const sctx = this._ensureFxScratch();
+          if (sctx && ctx.canvas) {
+            try {
+              const blk = Math.max(2, Math.round(2 + w * 10));
+              const mw = Math.max(8, Math.floor(STAGE_W / blk));
+              const mh = Math.max(8, Math.floor(STAGE_H / blk));
+              sctx.imageSmoothingEnabled = false;
+              sctx.clearRect(0, 0, STAGE_W, STAGE_H);
+              sctx.drawImage(ctx.canvas, 0, 0, STAGE_W, STAGE_H, 0, 0, mw, mh);
+              ctx.save();
+              ctx.imageSmoothingEnabled = false;
+              ctx.drawImage(this._fxScratch, 0, 0, mw, mh, 0, 0, STAGE_W, STAGE_H);
+              ctx.restore();
+            } catch (_e) {}
+          }
         } else if (s.type_name === "DamageColor") {
           const dc = Math.floor(inst.t * 20) % 2 === 0 ? s.damage_color1 : s.damage_color2;
-          if (dc && (dc[0] + dc[1] + dc[2] > 0.05)) {
+          if (dc && dc[0] + dc[1] + dc[2] > 0.05) {
             ctx.save();
             ctx.globalCompositeOperation = "lighter";
             for (const tg of inst.targets) {
@@ -880,16 +1413,27 @@
       const def = inst.def;
       const fxTags = [...new Set((def.sfx || []).map((s) => s.type_name))].slice(0, 2).join("+");
       const activePts = this.totalActiveParticles();
+      const trCnt = (def.trails || []).length;
+      const acCnt = (def.clips || []).reduce((s, c) => s + (c.tr ? c.tr.length : 0), 0);
       const seTag = this.activeSeLabel
-        ? ` · 🔊 ${this.activeSeLabel.replace(/^SWAV_/, "").replace(/\.wav$/i, "")}`
+        ? ` · 🔊${this.activeSeLabel.replace(/^SWAV_/, "").replace(/\.wav$/i, "")}`
         : "";
-      const txt = `✨ ${def.an} · PS:${def.ps.length} SPR:${def.spr.length} PT:${activePts}${fxTags ? ` · ${fxTags}` : ""}${seTag} (${inst.t.toFixed(1)}/${inst.totalDur.toFixed(1)}s)`;
+      const spdTag = this.timeScale !== 1 ? ` [${this.timeScale}x]` : "";
+      const txt =
+        `✨ ${def.an} · PS:${(def.ps || []).length}` +
+        ((def.spr || []).length ? ` SPR:${def.spr.length}` : "") +
+        (trCnt ? ` TR:${trCnt}` : "") +
+        (acCnt ? ` ANIM:${acCnt}` : "") +
+        ` PT:${activePts}` +
+        (fxTags ? ` · ${fxTags}` : "") +
+        seTag +
+        `${spdTag} (${inst.t.toFixed(2)}/${inst.totalDur.toFixed(2)}s)`;
       ctx.save();
       ctx.font = "bold 9px monospace";
       const tw = Math.min(STAGE_W - 16, ctx.measureText(txt).width + 14);
-      ctx.fillStyle = "rgba(8, 16, 44, 0.78)";
+      ctx.fillStyle = "rgba(8, 16, 44, 0.82)";
       ctx.fillRect(6, STAGE_H - 20, tw, 15);
-      ctx.strokeStyle = "rgba(130, 195, 255, 0.65)";
+      ctx.strokeStyle = "rgba(130, 195, 255, 0.7)";
       ctx.lineWidth = 1;
       ctx.strokeRect(6.5, STAGE_H - 19.5, tw - 1, 14);
       ctx.fillStyle = "#b8f2ff";
