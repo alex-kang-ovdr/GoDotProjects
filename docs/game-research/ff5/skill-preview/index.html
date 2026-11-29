@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF5 Pixel Remaster — 마법 · 스킬 · 어빌리티 실측 일람표</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-brand">
+        <div class="crystal-badge" aria-hidden="true">◆</div>
+        <div>
+          <h1>FINAL FANTASY V <span class="sub-tag">PIXEL REMASTER</span></h1>
+          <p class="subtitle">APK 마스터 CSV·AI 스크립트·도트 스프라이트 실측 기반 마법 · 스킬 · 직업 어빌리티 일람표</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <div class="segmented" id="langToggle" role="group" aria-label="언어 표시">
+          <button data-lang="ko" class="active">한국어</button>
+          <button data-lang="both">한/영</button>
+          <button data-lang="en">EN</button>
+        </div>
+        <div class="segmented" id="viewToggle" role="group" aria-label="보기 방식">
+          <button data-view="cards" class="active">카드</button>
+          <button data-view="table">테이블</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-strip" id="statsStrip">
+      <div class="stat-pill"><span class="stat-label">총 수록</span><strong id="statTotal">-</strong></div>
+      <div class="stat-pill"><span class="stat-label">마법 6계통</span><strong id="statMagic">-</strong></div>
+      <div class="stat-pill"><span class="stat-label">직업 어빌리티</span><strong id="statJobAbil">-</strong></div>
+      <div class="stat-pill"><span class="stat-label">조합·노래·춤</span><strong id="statSpec">-</strong></div>
+      <div class="stat-pill"><span class="stat-label">현재 필터</span><strong id="statFiltered">-</strong></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 22 Jobs Pixel Sprite Strip -->
+    <section class="panel jobs-panel">
+      <div class="panel-header">
+        <h2>22개 직업 도트 필터 <span class="hint">직업 클릭 시 해당 직업 어빌리티 · 관련 마법만 표시</span></h2>
+        <button id="clearJobBtn" class="ghost-btn hidden">전체 직업 보기</button>
+      </div>
+      <div class="jobs-rail" id="jobsRail"></div>
+    </section>
+
+    <!-- Category Tabs & Search/Filter Controls -->
+    <section class="panel controls-panel">
+      <div class="tabs-bar" id="categoryTabs" role="tablist"></div>
+
+      <div class="filter-row">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="search" placeholder="마법·스킬명(한/영), 설명, 몬스터, ID 검색..." autocomplete="off" />
+        </div>
+        <select id="sortSelect" aria-label="정렬">
+          <option value="default">기본 ID·레벨순</option>
+          <option value="lv_asc">레벨 낮은순</option>
+          <option value="mp_desc">MP 소모 높은순</option>
+          <option value="mp_asc">MP 소모 낮은순</option>
+          <option value="power_desc">위력(표준치) 높은순</option>
+          <option value="abp_desc">필요 ABP 높은순</option>
+          <option value="name_asc">이름 가나다순</option>
+        </select>
+      </div>
+
+      <div class="chip-row">
+        <div class="attr-chips" id="attrChips"></div>
+        <div class="flag-chips">
+          <label class="toggle-chip"><input type="checkbox" id="flagReflect" /><span>리플렉 관통</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="flagBossOk" /><span>보스 유효</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="flagPassive" /><span>패시브만</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="flagHasMonsters" /><span>시전 몬스터 있음</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Grid / Table -->
+    <section id="resultsSection" class="results-section">
+      <div id="cardsGrid" class="cards-grid"></div>
+      <div id="tableWrap" class="table-wrap hidden">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>계통</th>
+              <th>이름</th>
+              <th>Lv / 직업</th>
+              <th>속성</th>
+              <th>MP</th>
+              <th>위력</th>
+              <th>명중</th>
+              <th>ABP</th>
+              <th>범위 / 특성</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state hidden">조건에 맞는 마법·스킬이 없습니다.</div>
+    </section>
+  </main>
+
+  <!-- Detail Inspector Modal -->
+  <div id="detailBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="modalClose" class="modal-close" aria-label="닫기">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Extracted directly from <code>FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2</code> (<code>master_assets_all</code>, <code>message_assets_all</code>, <code>monster_ai_assets_all</code>, <code>bc_ff5_*</code>) · Forge-Games-FF5 Research Preview</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
