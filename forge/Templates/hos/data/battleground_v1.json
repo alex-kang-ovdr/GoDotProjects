@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "shrine_of_the_nexus",
+  "name": "Shrine of the Nexus (2-Lane MVP)",
+  "bounds": { "minX": -72.0, "maxX": 72.0, "minZ": -38.0, "maxZ": 38.0 },
+  "spawns": {
+    "0": { "x": -64.0, "z": 0.0 },
+    "1": { "x": 64.0, "z": 0.0 }
+  },
+  "lanes": [
+    {
+      "id": "top",
+      "waypoints": [
+        { "x": -56.0, "z": -6.0 },
+        { "x": -40.0, "z": -22.0 },
+        { "x": -18.0, "z": -24.0 },
+        { "x": 0.0, "z": -24.0 },
+        { "x": 18.0, "z": -24.0 },
+        { "x": 40.0, "z": -22.0 },
+        { "x": 56.0, "z": -6.0 }
+      ]
+    },
+    {
+      "id": "bot",
+      "waypoints": [
+        { "x": -56.0, "z": 6.0 },
+        { "x": -40.0, "z": 22.0 },
+        { "x": -18.0, "z": 24.0 },
+        { "x": 0.0, "z": 24.0 },
+        { "x": 18.0, "z": 24.0 },
+        { "x": 40.0, "z": 22.0 },
+        { "x": 56.0, "z": 6.0 }
+      ]
+    }
+  ],
+  "structureTemplates": {
+    "core": { "hp": 14000.0, "shield": 7000.0, "shieldRegen": 100.0, "shieldDelay": 8.0, "radius": 4.0, "range": 8.0, "damage": 220.0, "period": 1.0, "xp": 0.0 },
+    "keep": { "hp": 22550.0, "shield": 0.0, "radius": 3.0, "range": 8.0, "damage": 165.0, "period": 1.0, "xp": 0.0, "trickleBonus": true },
+    "fort": { "hp": 17380.0, "shield": 0.0, "radius": 2.5, "range": 8.0, "damage": 140.0, "period": 1.0, "xp": 0.0, "trickleBonus": true },
+    "tower_l2": { "hp": 4850.0, "shield": 0.0, "radius": 1.2, "range": 7.75, "damage": 115.0, "period": 1.0, "xp": 125.0 },
+    "tower_l3": { "hp": 6000.0, "shield": 0.0, "radius": 1.2, "range": 7.75, "damage": 135.0, "period": 1.0, "xp": 400.0 },
+    "fountain": { "hp": 700.0, "shield": 250.0, "radius": 1.5, "range": 0.0, "damage": 0.0, "period": 0.0, "xp": 0.0, "isFountain": true }
+  },
+  "structures": [
+    { "id": "order_core", "team": 0, "lane": "mid", "kind": "core", "x": -56.0, "z": 0.0 },
+    { "id": "order_top_keep", "team": 0, "lane": "top", "kind": "keep", "x": -40.0, "z": -22.0 },
+    { "id": "order_top_keep_tower", "team": 0, "lane": "top", "kind": "tower_l3", "x": -34.0, "z": -22.0 },
+    { "id": "order_top_fort", "team": 0, "lane": "top", "kind": "fort", "x": -22.0, "z": -24.0 },
+    { "id": "order_top_fort_tower", "team": 0, "lane": "top", "kind": "tower_l2", "x": -15.0, "z": -24.0 },
+    { "id": "order_top_fountain", "team": 0, "lane": "top", "kind": "fountain", "x": -26.0, "z": -20.0 },
+    { "id": "order_bot_keep", "team": 0, "lane": "bot", "kind": "keep", "x": -40.0, "z": 22.0 },
+    { "id": "order_bot_keep_tower", "team": 0, "lane": "bot", "kind": "tower_l3", "x": -34.0, "z": 22.0 },
+    { "id": "order_bot_fort", "team": 0, "lane": "bot", "kind": "fort", "x": -22.0, "z": 24.0 },
+    { "id": "order_bot_fort_tower", "team": 0, "lane": "bot", "kind": "tower_l2", "x": -15.0, "z": 24.0 },
+    { "id": "order_bot_fountain", "team": 0, "lane": "bot", "kind": "fountain", "x": -26.0, "z": 20.0 },
+
+    { "id": "chaos_core", "team": 1, "lane": "mid", "kind": "core", "x": 56.0, "z": 0.0 },
+    { "id": "chaos_top_keep", "team": 1, "lane": "top", "kind": "keep", "x": 40.0, "z": -22.0 },
+    { "id": "chaos_top_keep_tower", "team": 1, "lane": "top", "kind": "tower_l3", "x": 34.0, "z": -22.0 },
+    { "id": "chaos_top_fort", "team": 1, "lane": "top", "kind": "fort", "x": 22.0, "z": -24.0 },
+    { "id": "chaos_top_fort_tower", "team": 1, "lane": "top", "kind": "tower_l2", "x": 15.0, "z": -24.0 },
+    { "id": "chaos_top_fountain", "team": 1, "lane": "top", "kind": "fountain", "x": 26.0, "z": -20.0 },
+    { "id": "chaos_bot_keep", "team": 1, "lane": "bot", "kind": "keep", "x": 40.0, "z": 22.0 },
+    { "id": "chaos_bot_keep_tower", "team": 1, "lane": "bot", "kind": "tower_l3", "x": 34.0, "z": 22.0 },
+    { "id": "chaos_bot_fort", "team": 1, "lane": "bot", "kind": "fort", "x": 22.0, "z": 24.0 },
+    { "id": "chaos_bot_fort_tower", "team": 1, "lane": "bot", "kind": "tower_l2", "x": 15.0, "z": 24.0 },
+    { "id": "chaos_bot_fountain", "team": 1, "lane": "bot", "kind": "fountain", "x": 26.0, "z": 20.0 }
+  ],
+  "mercCamps": [
+    { "id": "order_siege", "kind": "siege", "lane": "bot", "x": -22.0, "z": 10.0, "defenderHp": 3000.0, "defenderCount": 2, "defenderXp": 140.0, "lanerHp": 1800.0, "lanerDamage": 85.0, "lanerRange": 7.5, "respawn": 150.0 },
+    { "id": "order_bruiser", "kind": "bruiser", "lane": "top", "x": -22.0, "z": -10.0, "defenderHp": 3000.0, "defenderCount": 4, "defenderXp": 112.5, "lanerHp": 3300.0, "lanerDamage": 60.0, "lanerRange": 1.5, "respawn": 180.0 },
+    { "id": "chaos_siege", "kind": "siege", "lane": "bot", "x": 22.0, "z": 10.0, "defenderHp": 3000.0, "defenderCount": 2, "defenderXp": 140.0, "lanerHp": 1800.0, "lanerDamage": 85.0, "lanerRange": 7.5, "respawn": 150.0 },
+    { "id": "chaos_bruiser", "kind": "bruiser", "lane": "top", "x": 22.0, "z": -10.0, "defenderHp": 3000.0, "defenderCount": 4, "defenderXp": 112.5, "lanerHp": 3300.0, "lanerDamage": 60.0, "lanerRange": 1.5, "respawn": 180.0 }
+  ],
+  "objective": {
+    "id": "center_shrine",
+    "name": "Nexus Shrine",
+    "x": 0.0,
+    "z": 0.0,
+    "captureRadius": 5.5,
+    "captureDuration": 12.0,
+    "previewDelay": 30.0,
+    "firstTriggerTime": 90.0,
+    "cooldown": 120.0,
+    "bossPusher": {
+      "hp": 19000.0,
+      "damage": 400.0,
+      "period": 1.0,
+      "range": 2.2,
+      "radius": 1.8,
+      "speed": 3.5
+    }
+  }
+}

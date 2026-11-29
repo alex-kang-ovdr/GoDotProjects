@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "sourceBuild": "2.57.1.98785",
+  "simulation": {
+    "tickHz": 20,
+    "dt": 0.05,
+    "maxTeams": 2,
+    "playersPerTeam": 5,
+    "maxLevel": 30
+  },
+  "timers": {
+    "openGatesDelay": 35.0,
+    "xpTrickleStartDelay": 35.0,
+    "xpTricklePeriod": 1.0,
+    "minionWaveInterval": 30.0,
+    "scalingInterval": 60.0,
+    "maxScalingTicks": 60,
+    "mercInitialSpawnDelay": 30.0,
+    "bossInitialSpawnDelay": 300.0,
+    "siegeMercRespawn": 150.0,
+    "bruiserMercRespawn": 180.0,
+    "objectivePreviewDelay": 30.0,
+    "objectiveFirstTrigger": 90.0,
+    "objectiveCooldown": 120.0
+  },
+  "xp": {
+    "trickleBasePerSec": 23.0,
+    "trickleTownHallBonus": 0.20,
+    "heroKillBasePerLevel": 50.0,
+    "heroKillLevelModifier": 5,
+    "heroKillRadius": 20.0,
+    "catchupPerLevelStep": 0.25,
+    "catchupMinMultiplier": 0.25,
+    "catchupMaxMultiplier": 2.0,
+    "minionWaveXpBase": {
+      "footman": 70.0,
+      "wizard": 62.0,
+      "ranged": 60.0,
+      "catapult": 0.0
+    },
+    "xpCurveDelta": [
+      0,
+      2010, 2154, 2154, 2154, 2154,
+      3303, 3303, 3303, 3303, 3303,
+      4452, 4452, 4452, 4452, 4452,
+      5600, 5600, 5600, 5600,
+      9000, 10000, 11500, 13000, 15000,
+      17000, 19500, 22000, 25000, 28000
+    ]
+  },
+  "deathTimers": [
+    15.0, 16.0, 17.0, 18.0, 19.0, 20.0,
+    22.0, 24.0, 25.0, 27.0, 29.0, 31.0,
+    34.0, 36.0, 39.0, 41.0, 44.0, 48.0,
+    51.0, 54.0, 59.0, 65.0,
+    70.0, 70.0, 70.0, 70.0, 70.0, 70.0, 70.0, 70.0
+  ],
+  "talentTierLevels": [1, 4, 7, 10, 13, 16, 20],
+  "combat": {
+    "heroBaseMovementSpeed": 4.8398,
+    "heroBaseSight": 12.0,
+    "heroBaseEnergyMax": 500.0,
+    "heroBaseEnergyRegen": 3.0,
+    "mountSpeedBonus": 0.30,
+    "mountCastTime": 1.0,
+    "mountCooldown": 4.0,
+    "hearthstoneCastTime": 6.0,
+    "armorMinCap": -75.0,
+    "armorMaxCap": 75.0,
+    "maxVitalForFractionalDamage": 3651.0,
+    "fountainCooldown": 120.0,
+    "fountainDuration": 20.0,
+    "fountainHpFractionPerSec": 0.0195,
+    "fountainMpFractionPerSec": 0.0156,
+    "regenGlobeDuration": 5.0,
+    "regenGlobeHpFlatPerSec": 15.0,
+    "regenGlobeHpFractionPerSec": 0.018,
+    "regenGlobeMpFlatPerSec": 4.0,
+    "regenGlobeMpFractionPerSec": 0.014
+  },
+  "minions": {
+    "catapultCapPerTeam": 15,
+    "fortCatapultWavePeriod": 3,
+    "waveComposition": {
+      "footman": 3,
+      "wizard": 1,
+      "ranged": 3
+    },
+    "stats": {
+      "footman": { "hp": 990.0, "radius": 0.6875, "period": 1.5, "range": 1.2, "damage": 20.0, "speed": 4.0 },
+      "wizard": { "hp": 495.0, "radius": 0.5625, "period": 1.5, "range": 3.0, "damage": 28.0, "speed": 4.0, "dropsGlobe": true },
+      "ranged": { "hp": 660.0, "radius": 0.6875, "period": 1.5, "range": 5.0, "damage": 35.0, "speed": 4.0 },
+      "catapult": { "hp": 550.0, "radius": 1.125, "period": 3.0, "range": 11.0, "damage": 160.0, "speed": 3.6 }
+    }
+  },
+  "camera": {
+    "fovDeg": 27.8,
+    "distance": 34.0,
+    "pitchDeg": 56.0,
+    "yawDeg": 0.0,
+    "nearClip": 0.1,
+    "farClip": 600.0
+  }
+}

@@ -6561,6 +6561,35 @@
         "live"
       ],
       "owner": "Hub-ChangeRequest"
+    },
+    {
+      "path": "forge/Tests/hos.contract.test.cjs",
+      "tier": "fast",
+      "suites": [
+        "smoke",
+        "component",
+        "forge",
+        "game"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Forge-Games-HoS"
+    },
+    {
+      "path": "forge/Tests/hos.godot.test.cjs",
+      "tier": "integration",
+      "suites": [
+        "godot",
+        "forge",
+        "game"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Forge-Games-HoS"
     }
   ]
 }

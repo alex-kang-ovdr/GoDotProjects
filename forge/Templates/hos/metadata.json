@@ -1,0 +1,62 @@
+{
+  "id": "hos",
+  "name": "HoS MOBA Prototype",
+  "description": "Data-driven 5v5 team-XP MOBA starter modeled on Heroes of the Storm (2.57.1.98785): 20Hz simulation core, 6 hero roles, 7 talent tiers, 2-lane battleground with shrine objective, merc camps, and bots.",
+  "dimension": "3d",
+  "assetPaths": [
+    "data/match_rules.json",
+    "data/heroes.json",
+    "data/battleground_v1.json"
+  ],
+  "guideOrder": [
+    "data/match_rules.json",
+    "data/heroes.json",
+    "data/battleground_v1.json",
+    "scripts/sim/hos_match_sim.gd",
+    "scripts/view/hos_arena_main.gd",
+    "scenes/main.tscn",
+    "project.godot"
+  ],
+  "guide": "README.md",
+  "publishDefaults": {
+    "deployProfile": {
+      "deployMode": "mo",
+      "serverRuntime": "godot-ds-v1",
+      "specTier": "standard",
+      "lobbyMode": "stateless_ui",
+      "channelPolicy": {
+        "autoChanneling": true,
+        "softCapPerChannel": 10,
+        "hideChannelUiWhenSingle": true
+      },
+      "lifecycle": {
+        "alwaysOn": false,
+        "idleSleepSec": 300,
+        "afkKickSec": 600
+      }
+    },
+    "gameMetadata": {
+      "slug": "forge-hos",
+      "title": {
+        "ko": "히어로즈 오브 더 스톰 프로토타입 (HoS)",
+        "en": "HoS MOBA Prototype"
+      },
+      "summary": {
+        "ko": "팀 공유 XP·7단계 특성·전장 오브젝트 기반 5v5 MOBA 프로토타입",
+        "en": "5v5 team-XP MOBA prototype with 7 talent tiers and shrine objectives."
+      },
+      "instructions": {
+        "ko": "우클릭 이동/공격, Q/W/E/R 스킬, Z 탈것, B 귀환, 1/2/3 특성 선택, Space 카메라 중앙 고정.",
+        "en": "Right-click to move/attack, Q/W/E/R abilities, Z mount, B hearthstone, 1/2/3 talents, Space center camera."
+      },
+      "tags": ["moba", "action", "strategy", "multiplayer"],
+      "controls": ["keyboard", "mouse"],
+      "viewport": {
+        "width": 1280,
+        "height": 800,
+        "orientation": "landscape",
+        "resize": "fit"
+      }
+    }
+  }
+}
