@@ -115,8 +115,12 @@ class CutawayCanvas extends Control:
 		for p in host.ship_model.parts:
 			var rect := p.cell_bounds_rect()
 			var is_cor := ShipInteriorSim.is_corridor_kind(p.kind)
+			var is_broken := p.hp <= 0.0
 			var fill_col := Color("193244") if is_cor else Color(str(p.spec().get("fill", "283848"))).darkened(0.25)
 			var border_col := Color("5ce1ff") if is_cor else Color(str(p.spec().get("stroke", "7ea8c4")))
+			if is_broken:
+				fill_col = Color("191014")
+				border_col = Color("a8323e")
 			draw_rect(rect.grow(-1.0), fill_col, true)
 			var ctex := CosmoteerAssets.get_part_texture(p.kind, "cutaway")
 			if ctex != null:
@@ -124,18 +128,25 @@ class CutawayCanvas extends Control:
 				var rot := float(p.quarter_turn) * PI * 0.5
 				draw_set_transform(orig + center * view_scale, rot, Vector2.ONE * view_scale)
 				var dsize := Vector2(rect.size.y, rect.size.x) if (posmod(p.quarter_turn, 2) == 1) else rect.size
-				draw_texture_rect(ctex, Rect2(-dsize * 0.48, dsize * 0.96), false, Color.WHITE)
+				draw_texture_rect(ctex, Rect2(-dsize * 0.48, dsize * 0.96), false, Color(0.38, 0.30, 0.32, 0.72) if is_broken else Color.WHITE)
 				draw_set_transform(orig, 0.0, Vector2.ONE * view_scale)
-			if p.kind == "cosmo_conveyor":
+			if is_broken:
+				for bc in p.cells():
+					var bpos := Vector2(bc) * cs
+					var br := Rect2(bpos - Vector2.ONE * (cs * 0.45), Vector2.ONE * (cs * 0.90))
+					draw_rect(br, Color(0.06, 0.02, 0.03, 0.52), true)
+					draw_line(br.position + Vector2(4, 4), br.end - Vector2(4, 4), Color(0.55, 0.16, 0.20, 0.72), 1.8)
+					draw_line(Vector2(br.end.x - 4, br.position.y + 4), Vector2(br.position.x + 4, br.end.y - 4), Color(0.55, 0.16, 0.20, 0.72), 1.8)
+			elif p.kind == "cosmo_conveyor":
 				var cc := rect.get_center()
 				var cdir := Vector2.UP.rotated(float(p.quarter_turn) * PI * 0.5)
 				var cp := Vector2(-cdir.y, cdir.x)
 				draw_line(cc - cdir * 6.0 - cp * 6.0, cc + cdir * 6.0, Color("74f2ce"), 2.2)
 				draw_line(cc - cdir * 6.0 + cp * 6.0, cc + cdir * 6.0, Color("74f2ce"), 2.2)
-			draw_rect(rect.grow(-1.0), border_col, false, 1.8 if is_cor else 1.3)
+			draw_rect(rect.grow(-1.0), border_col, false, 1.8 if (is_cor or is_broken) else 1.3)
 
 			var hpr := clampf(p.hp / maxf(1.0, p.max_hp), 0.0, 1.0)
-			if hpr < 0.99:
+			if hpr < 0.99 and not is_broken:
 				var hb := Rect2(rect.get_center() + Vector2(-15, 13), Vector2(30, 3.8))
 				draw_rect(hb, Color(0.05, 0.07, 0.12, 0.92), true)
 				draw_rect(Rect2(hb.position, Vector2(30.0 * hpr, 3.8)), GREEN if hpr > 0.5 else RED, true)
@@ -797,25 +808,30 @@ func _physics_process(delta: float) -> void:
 		_telemetry_accum = 0.0
 		var pipe_state_txt := "피격단절 %d건!" % sim.wires_destroyed_count if sim.wires_destroyed_count > 0 else "1방향 수송 정상"
 		var no_pwr_cnt := 0
-		for uid in sim.part_status.keys():
-			if str(sim.part_status[uid]) == "NO_POWER":
-				no_pwr_cnt += 1
+		var broken_cnt := 0
+		if ship_model != null:
+			for p_st in ship_model.parts:
+				var active_st := sim.get_part_active_badges(p_st)
+				if active_st.has("BROKEN"):
+					broken_cnt += 1
+				elif active_st.has("NO_POWER"):
+					no_pwr_cnt += 1
 		var wstats := sim.get_wiring_efficiency_stats()
 		var c_parts := PackedStringArray()
 		for ci in mini(sim.circuits.size(), 4):
 			var net: Dictionary = sim.circuits[ci]
 			c_parts.append("P%d:%.1fkW" % [ci + 1, float(net.consumed_w) / 1000.0])
 		var c_line := " | ".join(c_parts) if not c_parts.is_empty() else "-"
-		_power_summary_label.text = "생산 %.0fW / 소비 %.0fW (%d배관망)\n계통: %s\n에너지입자 %d알 1방향 이동 · 충전 %d회 | 냉매 %d개 · %.0f°C\n배관재료 %.0fkg (-%.0f%%) · 설치 %.1fs (-%.0f%%)\n규격: 소형 %d · 중형 %d · 대형 %d · 피격파괴 %d건\n격벽 %d개 · 독가스 %d칸 · 보급 %d회 · 무전력 %d · %s" % [
+		_power_summary_label.text = "생산 %.0fW / 소비 %.0fW (%d배관망)\n계통: %s\n에너지입자 %d알 1방향 이동 · 충전 %d회 | 냉매 %d개 · %.0f°C\n배관재료 %.0fkg (-%.0f%%) · 설치 %.1fs (-%.0f%%)\n규격: 소형 %d · 중형 %d · 대형 %d · 피격파괴 %d건\n격벽 %d개 · 독가스 %d칸 · 보급 %d회 · 파괴 %d · 무전력 %d · %s" % [
 			sim.power_produced_w, sim.power_consumed_w, sim.circuits.size(),
 			c_line,
 			sim.energy_packets.size(), sim.energy_deliveries, sim.coolant_packets.size(), sim.max_part_temp_c,
 			float(wstats.total_metal_kg), float(wstats.metal_saved_pct),
 			float(wstats.total_build_time_s), float(wstats.time_saved_pct),
 			int(wstats.tier1_cells), int(wstats.tier2_cells), int(wstats.tier3_cells), sim.wires_destroyed_count,
-			sim.bulkheads.size(), sim.bio_gas.size(), sim.ammo_deliveries, no_pwr_cnt, pipe_state_txt,
+			sim.bulkheads.size(), sim.bio_gas.size(), sim.ammo_deliveries, broken_cnt, no_pwr_cnt, pipe_state_txt,
 		]
-		_power_summary_label.add_theme_color_override("font_color", RED if (no_pwr_cnt > 0 or sim.wires_destroyed_count > 0 or not sim.bio_gas.is_empty()) else GREEN)
+		_power_summary_label.add_theme_color_override("font_color", RED if (broken_cnt > 0 or no_pwr_cnt > 0 or sim.wires_destroyed_count > 0 or not sim.bio_gas.is_empty()) else GREEN)
 
 		var tail := PackedStringArray()
 		for i in range(maxi(0, sim.events_log.size() - 4), sim.events_log.size()):

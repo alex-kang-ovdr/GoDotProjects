@@ -19,14 +19,20 @@ const WIRE_SPECS := {
 }
 
 const CORRIDOR_KINDS := ["cosmo_corridor", "cosmo_conveyor", "cosmo_airlock", "core"]
+const SOLID_HULL_KINDS := [
+	"armor", "cosmo_armor", "cosmo_armor_2x1", "cosmo_armor_wedge", "cosmo_structure",
+	"wedge", "wedge_long", "block", "beam2", "beam3", "beam4", "plate4", "scrap",
+]
 const NEIGHBORS := [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 const COMBAT_MASTERY_MULT := [1.0, 1.10, 1.20]
 const REPAIR_MASTERY_MULT := [1.0, 1.10, 1.20]
+const BADGE_CYCLE_INTERVAL_SEC := 1.1
 
 const CREW_NAMES := ["Kestrel", "Vance", "Sora", "Elena", "Marek", "Talia", "Dax", "Lyra", "Orin", "Juno"]
 
 var model: ShipModel = null
 var on_structure_changed: Callable = Callable()
+var on_part_repaired: Callable = Callable()
 
 # 1-Way Directed Energy Pipeline State (서킷·과부하 스펙아웃 -> 1방향 수송 에너지 배관 + 피격 파괴)
 var wires: Dictionary = {}                 # Vector2i -> int (1=소형, 2=중형, 3=대형 에너지 배관)
@@ -62,6 +68,7 @@ var _packets_wire_dirty := true
 
 # ONI Cooling Pipe & Thermal State
 var cooling_pipes: Dictionary = {}         # Vector2i -> int (1=일반 냉각관, 2=복사 냉각관)
+var destroyed_cooling_pipes: Dictionary = {} # Vector2i -> int (파괴 전 냉각관 등급 — 수리 완료 시 자동 복구)
 var part_temp_c: Dictionary = {}           # part.uid -> float (°C, ambient 24.0)
 var coolant_packets: Array[Dictionary] = [] # [{cell:Vector2i, next_cell:Vector2i, prev_cell:Vector2i, t:float, temp_c:float}]
 var _coolant_spawn_accum := 0.0
@@ -86,6 +93,8 @@ var build_ghosts: Dictionary = {}     # Vector2i -> {kind, turn, prio, progress,
 var repair_progress: Dictionary = {}  # key ("part:uid" | "wire:x,y") -> float (0..1)
 var part_fires: Dictionary = {}       # part.uid -> float (0..100 fire_hp)
 var sabotage_progress: Dictionary = {} # part.uid -> float (0..1)
+var parts_auto_repaired_count: int = 0
+var wires_auto_repaired_count: int = 0
 
 # FTL Crew & Combat State
 var crew: Array[Dictionary] = []
@@ -129,13 +138,21 @@ var _wire_segs_t3 := PackedVector2Array()
 var _wire_arrow_segs := PackedVector2Array()
 var _wire_isolated_cells: Array[Vector2i] = []
 
+var _walkability_dirty := true
+var _last_walk_model_rev: int = -1
+var _last_walk_alive_sig: int = -1
+var _last_walk_bh_sig: int = -1
+var _cached_walkability: Dictionary = {}
+
 var _env_substep_accum := 0.0
+var badge_time_override: float = -1.0
 
 func _mark_interior_topology_dirty() -> void:
 	_power_topology_dirty = true
 	_wiring_stats_dirty = true
 	_overlay_geom_dirty = true
 	_packets_wire_dirty = true
+	_walkability_dirty = true
 
 func _compute_alive_signature() -> int:
 	if model == null:
@@ -161,8 +178,19 @@ func attach_model(p_model: ShipModel, auto_seed_wires_and_crew: bool = true) -> 
 	_energy_spawn_accum = 0.25
 	if model == null:
 		return
-	if not model.wires.is_empty():
-		wires = model.wires.duplicate(true)
+	var incoming_wires := model.wires.duplicate(true)
+	var incoming_pipes := model.cooling_pipes.duplicate(true)
+	var incoming_bh := model.bulkheads.duplicate(true)
+	wires.clear()
+	wire_hp.clear()
+	_damaged_wire_cells.clear()
+	destroyed_wire_cells.clear()
+	cooling_pipes.clear()
+	destroyed_cooling_pipes.clear()
+	bulkheads.clear()
+	repair_progress.clear()
+	if not incoming_wires.is_empty():
+		wires = incoming_wires
 		for c in wires.keys():
 			if not wire_hp.has(c):
 				wire_hp[c] = 100.0
@@ -188,12 +216,13 @@ func attach_model(p_model: ShipModel, auto_seed_wires_and_crew: bool = true) -> 
 		var dcap := depot_ammo_cap(p.kind)
 		if dcap > 0 and not depot_stock.has(p.uid):
 			depot_stock[p.uid] = dcap
-	if not model.cooling_pipes.is_empty():
-		cooling_pipes = model.cooling_pipes.duplicate(true)
-	elif auto_seed_wires_and_crew and cooling_pipes.is_empty():
+	if not incoming_pipes.is_empty():
+		cooling_pipes = incoming_pipes
+	elif auto_seed_wires_and_crew:
 		auto_seed_cooling_loop()
-	if not model.bulkheads.is_empty():
-		bulkheads = model.bulkheads.duplicate(true)
+	if not incoming_bh.is_empty():
+		bulkheads = incoming_bh
+	sync_wires_to_model()
 	if auto_seed_wires_and_crew and crew.is_empty():
 		seed_default_crew()
 	step_power_grid(0.05)
@@ -270,6 +299,10 @@ func drain_all_consumer_buffers() -> int:
 	_energy_spawn_accum = 0.25
 	var drained := 0
 	for p in model.parts:
+		if p.hp <= 0.0:
+			part_powered[p.uid] = false
+			part_status[p.uid] = "BROKEN"
+			continue
 		var ecap := _part_energy_buffer_cap_j(p.kind)
 		if ecap > 0.0:
 			part_energy_cap_j[p.uid] = ecap
@@ -465,6 +498,8 @@ func auto_wire_all_parts(tier: int = 2) -> void:
 	if model == null:
 		return
 	var clamped := clampi(tier, 1, 3)
+	wires.clear()
+	wire_hp.clear()
 	_manual_wire_dirs.clear()
 	wire_dirs.clear()
 	for p in model.parts:
@@ -762,6 +797,9 @@ func step_power_grid(dt: float) -> void:
 		_power_sig_frames = 0
 		var alive_sig := _compute_alive_signature()
 		if _power_topology_dirty or _last_power_model_rev != model.revision or _last_alive_part_sig != alive_sig:
+			if _last_alive_part_sig != alive_sig:
+				model.mark_dirty()
+				model._ensure_index()
 			_rebuild_power_topology(alive_sig)
 
 	power_produced_w = 0.0
@@ -787,7 +825,7 @@ func step_power_grid(dt: float) -> void:
 	for c in crew:
 		if bool(c.is_friendly) and float(c.hp) > 0.0 and str(c.species) == "zoltan":
 			var zp := model.part_at(c.cell)
-			if zp != null:
+			if zp != null and zp.hp > 0.0:
 				zoltan_uids.append(zp.uid)
 
 	for desc in _compiled_circuits:
@@ -1015,6 +1053,20 @@ func _step_energy_packets(dt: float, zoltan_uids: Array[int] = []) -> void:
 					continue
 				var route := _extract_wire_path(src_trees, net_adj, src_cell, tgt_part.cell)
 				if route.is_empty():
+					for alt_src in sources:
+						if alt_src != tgt_part.cell:
+							route = _extract_wire_path(src_trees, net_adj, alt_src, tgt_part.cell)
+							if not route.is_empty():
+								src_cell = alt_src
+								break
+				if route.is_empty():
+					for alt_tgt in pool:
+						if alt_tgt.cell != src_cell:
+							route = _extract_wire_path(src_trees, net_adj, src_cell, alt_tgt.cell)
+							if not route.is_empty():
+								tgt_part = alt_tgt
+								break
+				if route.is_empty():
 					continue
 				var w_tier := clampi(int(wires.get(src_cell, int(wires.get(route[0], 2)))), 1, 3)
 				var orb_j := 240.0 if w_tier == 1 else (380.0 if w_tier == 2 else 680.0)
@@ -1103,15 +1155,564 @@ func _step_energy_packets(dt: float, zoltan_uids: Array[int] = []) -> void:
 static func is_corridor_kind(kind: String) -> bool:
 	return kind in CORRIDOR_KINDS
 
+static func is_solid_hull_kind(kind: String) -> bool:
+	return kind in SOLID_HULL_KINDS
+
+## 전용 복도(corridor / conveyor / airlock)가 배치된 함선인지 판별.
+## 전용 복도가 없는 소형 기본함(starter 등)에서는 전투 중 승조원이 인접 모듈을 통과해 외곽 파손 부위까지 자동 수리할 수 있다.
+func _has_dedicated_corridors() -> bool:
+	if model == null:
+		return false
+	for p in model.parts:
+		if p.kind == "cosmo_corridor" or p.kind == "cosmo_conveyor" or p.kind == "cosmo_airlock":
+			return true
+	return false
+
+## 전투 피격·고장·파괴 발생 시 대기/배치 중인 아군 승조원이 지연 없이 즉시 자동 수리에 출동하도록 깨운다.
+func notify_part_damaged(part: PartData = null) -> void:
+	if part != null and part.hp <= 0.0:
+		var cooling_changed := false
+		for pc in part.cells():
+			if cooling_pipes.has(pc):
+				destroyed_cooling_pipes[pc] = clampi(int(cooling_pipes[pc]), 1, 2)
+				cooling_pipes.erase(pc)
+				cooling_changed = true
+		if cooling_changed:
+			sync_wires_to_model()
+	for c in crew:
+		if not bool(c.is_friendly) or float(c.hp) <= 0.0:
+			continue
+		var jk := str(c.get("job_kind", ""))
+		var st := str(c.get("state", "idle"))
+		if jk == "move":
+			continue
+		if st in ["idle", "man"] or (jk.is_empty() and (c.path as Array).is_empty()):
+			c.repath_cd = 0.0
+
+## 전용 복도가 없는 소형 함선 전용 선체 인접 BFS 트리 (전투 자동 수리 폴백)
+func _compute_hull_tree(origin: Vector2i, for_enemy: bool = false) -> Dictionary:
+	if model == null:
+		return {}
+	var cell_map := model.cell_to_part_map()
+	if not cell_map.has(origin):
+		return {}
+	var queue: Array[Vector2i] = [origin]
+	var prev: Dictionary = {origin: origin}
+	var head := 0
+	while head < queue.size():
+		var cur: Vector2i = queue[head]
+		head += 1
+		for dir in NEIGHBORS:
+			var nxt: Vector2i = cur + dir
+			if prev.has(nxt) or not cell_map.has(nxt):
+				continue
+			if not for_enemy and is_edge_blocking_friendly(cur, nxt):
+				continue
+			if for_enemy and is_edge_blocking_enemy(cur, nxt):
+				continue
+			prev[nxt] = cur
+			queue.append(nxt)
+	return prev
+
+func _is_cell_on_or_adjacent_to_part(cell: Vector2i, part: PartData, friendly: bool = true) -> bool:
+	if part == null:
+		return false
+	for pc in part.cells():
+		if pc == cell:
+			return true
+		if absi(pc.x - cell.x) + absi(pc.y - cell.y) == 1:
+			if friendly and not is_edge_blocking_friendly(cell, pc):
+				return true
+			if not friendly and not is_edge_blocking_enemy(cell, pc):
+				return true
+	return false
+
+## 수리 완료된 파트 셀의 단절/손상 에너지 배관과 냉각관을 자동 복구한다.
+func _restore_destroyed_pipes_for_part(part: PartData) -> bool:
+	if part == null:
+		return false
+	var restored := false
+	for pc in part.cells():
+		if destroyed_wire_cells.has(pc):
+			var drec: Dictionary = destroyed_wire_cells[pc]
+			var tier := clampi(int(drec.get("tier", 2)), 1, 3)
+			wires[pc] = tier
+			wire_hp[pc] = 100.0
+			_damaged_wire_cells.erase(pc)
+			destroyed_wire_cells.erase(pc)
+			repair_progress.erase("wire:%d,%d" % [pc.x, pc.y])
+			wires_auto_repaired_count += 1
+			restored = true
+		elif wires.has(pc) and float(wire_hp.get(pc, 100.0)) < 100.0:
+			wire_hp[pc] = 100.0
+			_damaged_wire_cells.erase(pc)
+			repair_progress.erase("wire:%d,%d" % [pc.x, pc.y])
+			restored = true
+		if destroyed_cooling_pipes.has(pc):
+			cooling_pipes[pc] = clampi(int(destroyed_cooling_pipes[pc]), 1, 2)
+			destroyed_cooling_pipes.erase(pc)
+			restored = true
+	if restored:
+		sync_wires_to_model()
+	return restored
+
+## 손상·파괴된 파트에 대한 최적 수리 위치(모듈 내부 / 인접 복도 / 인접 접근 가능 구획 / 소형함 선체 폴백) 및 경로 탐색
+func _find_repair_stand_and_path(origin: Vector2i, corridor_tree: Dictionary, hull_tree: Dictionary, target_part: PartData, ignore_crew_id: int = -1, has_corridors: bool = true) -> Dictionary:
+	if model == null or target_part == null:
+		return {}
+	# 1) 복도 네트워크로 모듈 내부 또는 인접 복도까지 직접 도달
+	var direct := find_free_part_cell_and_path(origin, corridor_tree, target_part, true, ignore_crew_id, true)
+	if not direct.is_empty():
+		return direct
+	# 2) 복도형 함선: 외곽 장갑/추진기/무기 등 복도와 1칸 떨어진 파츠는 인접 접근 가능 구획에 서서 용접 수리
+	var best_cell := Vector2i(9999, 9999)
+	var best_path: Array[Vector2i] = []
+	for pc in target_part.cells():
+		for dir in NEIGHBORS:
+			var adj: Vector2i = pc + dir
+			if model.part_at(adj) == null:
+				continue
+			if is_edge_blocking_friendly(adj, pc):
+				continue
+			if is_cell_claimed_by_team(adj, true, ignore_crew_id):
+				continue
+			if adj == origin:
+				return {"cell": origin, "path": [] as Array[Vector2i]}
+			var r_adj := _route_from_tree(corridor_tree, origin, adj, false)
+			if not r_adj.is_empty() and (best_cell.x == 9999 or r_adj.size() < best_path.size()):
+				best_cell = adj
+				best_path = r_adj
+	if best_cell.x != 9999:
+		return {"cell": best_cell, "path": best_path}
+	# 3) 전용 복도가 없는 소형 함선(starter 등): 인접 선체 셀 경유 자동 수리 폴백
+	if not has_corridors and not hull_tree.is_empty():
+		for pc2 in target_part.cells():
+			if is_cell_claimed_by_team(pc2, true, ignore_crew_id):
+				continue
+			if pc2 == origin:
+				return {"cell": origin, "path": [] as Array[Vector2i]}
+			if hull_tree.has(pc2):
+				var hr: Array[Vector2i] = []
+				var hc := pc2
+				while hc != origin:
+					hr.append(hc)
+					hc = hull_tree[hc]
+				hr.reverse()
+				if best_cell.x == 9999 or hr.size() < best_path.size():
+					best_cell = pc2
+					best_path = hr
+		if best_cell.x != 9999:
+			return {"cell": best_cell, "path": best_path}
+		for pc3 in target_part.cells():
+			for dir3 in NEIGHBORS:
+				var adj3: Vector2i = pc3 + dir3
+				if not hull_tree.has(adj3) or is_edge_blocking_friendly(adj3, pc3):
+					continue
+				if is_cell_claimed_by_team(adj3, true, ignore_crew_id):
+					continue
+				if adj3 == origin:
+					return {"cell": origin, "path": [] as Array[Vector2i]}
+				var hr3: Array[Vector2i] = []
+				var hc3 := adj3
+				while hc3 != origin:
+					hr3.append(hc3)
+					hc3 = hull_tree[hc3]
+				hr3.reverse()
+				if best_cell.x == 9999 or hr3.size() < best_path.size():
+					best_cell = adj3
+					best_path = hr3
+		if best_cell.x != 9999:
+			return {"cell": best_cell, "path": best_path}
+	return {}
+
+func _apply_crew_part_repair(c: Dictionary, target_part: PartData, work_rate: float, dt: float) -> void:
+	if target_part == null:
+		return
+	var was_broken := target_part.hp <= 0.0
+	c.state = "repair"
+	c.job_kind = "repair_part"
+	c.job_uid = target_part.uid
+	var to_target := target_part.local_center_px() - Vector2(c.pos)
+	if to_target.length_squared() > 4.0:
+		c.facing = _cardinal_facing(to_target)
+	target_part.hp = minf(target_part.max_hp, target_part.hp + 20.0 * work_rate * dt)
+	repair_progress["part:%d" % target_part.uid] = clampf(target_part.hp / maxf(1.0, target_part.max_hp), 0.0, 1.0)
+	if was_broken and target_part.hp > 0.0:
+		model.mark_dirty()
+		_mark_interior_topology_dirty()
+		if on_structure_changed.is_valid():
+			on_structure_changed.call()
+	if target_part.hp >= target_part.max_hp - 0.1:
+		target_part.hp = target_part.max_hp
+		repair_progress.erase("part:%d" % target_part.uid)
+		_restore_destroyed_pipes_for_part(target_part)
+		var st_prev := str(part_status.get(target_part.uid, ""))
+		if st_prev == "BROKEN" or st_prev == "SABOTAGED":
+			part_status[target_part.uid] = ""
+		c.skills["repair"] = int(c.skills.get("repair", 0)) + 1
+		parts_auto_repaired_count += 1
+		c.job_kind = ""
+		c.job_uid = -1
+		model.mark_dirty()
+		_mark_interior_topology_dirty()
+		step_power_grid(0.0)
+		log_event("자동 수리 완료! %s 복구 (%s)" % [target_part.kind, str(c.name)])
+		if on_structure_changed.is_valid():
+			on_structure_changed.call()
+		if on_part_repaired.is_valid():
+			on_part_repaired.call(target_part, c)
+
+func _compute_bulkhead_signature() -> int:
+	var h := bulkheads.size() * 97 + (13 if doors_master_locked else 0)
+	for bk in bulkheads.keys():
+		var bh: Dictionary = bulkheads[bk]
+		if float(bh.get("hp", 0.0)) <= 0.0:
+			continue
+		var a: Vector2i = bh.a
+		var b: Vector2i = bh.b
+		var code := (a.x * 7 + a.y * 13 + b.x * 19 + b.y * 23)
+		var state_bits := (1 if str(bh.get("kind", "")) == "firewall" else 0) | (2 if bool(bh.get("locked", false)) else 0) | (4 if bool(bh.get("open", true)) else 0)
+		h = (h * 31 + code * 11 + state_bits) & 0x3FFFFFFF
+	return h
+
+## 크루 이동 가능 영역 분석 (BuildMode 크루 이동 영역 뷰모드용 O(N) 캐시):
+## 코어(Core)에서 출발하여 복도(corridor/conveyor/airlock/core) 네트워크로 도달 가능한 통로,
+## 인접 접근 가능 구획, 고립 복도, 이동 불가 구획, 비통행 장갑/구조체를 분류한다.
+func compute_crew_walkability() -> Dictionary:
+	if model == null:
+		return {
+			"cell_states": {},
+			"corridor_cells": [] as Array[Vector2i],
+			"conveyor_cells": [] as Array[Dictionary],
+			"reachable_room_cells": [] as Array[Vector2i],
+			"isolated_corridor_cells": [] as Array[Vector2i],
+			"unreachable_room_cells": [] as Array[Vector2i],
+			"solid_cells": [] as Array[Vector2i],
+			"corridor_edges": PackedVector2Array(),
+			"entry_edges": PackedVector2Array(),
+			"blocked_edges": PackedVector2Array(),
+			"core_cells": [] as Array[Vector2i],
+			"walkable_count": 0,
+			"corridor_count": 0,
+			"reachable_room_count": 0,
+			"isolated_count": 0,
+			"unreachable_count": 0,
+			"solid_count": 0,
+			"total_cells": 0,
+		}
+	model._ensure_index()
+	var alive_sig := _compute_alive_signature()
+	var bh_sig := _compute_bulkhead_signature()
+	if not _walkability_dirty and _last_walk_model_rev == model.revision and _last_walk_alive_sig == alive_sig and _last_walk_bh_sig == bh_sig and not _cached_walkability.is_empty():
+		return _cached_walkability
+
+	_walkability_dirty = false
+	_last_walk_model_rev = model.revision
+	_last_walk_alive_sig = alive_sig
+	_last_walk_bh_sig = bh_sig
+
+	var cell_map := model.cell_to_part_map()
+	var cs := BalanceData.CELL
+
+	# 1) 시드(코어 우선, 없으면 첫 복도)로부터 연결된 복도 네트워크 BFS (망가진 복도도 이동 가능!)
+	var reachable_corridors: Dictionary = {}
+	var core_cells: Array[Vector2i] = []
+	var queue: Array[Vector2i] = []
+	var core_part := model.core_part()
+	if core_part != null:
+		for cc in core_part.cells():
+			core_cells.append(cc)
+			reachable_corridors[cc] = true
+			queue.append(cc)
+	else:
+		for p in model.parts:
+			if is_corridor_kind(p.kind):
+				for cc in p.cells():
+					reachable_corridors[cc] = true
+					queue.append(cc)
+				break
+
+	var head := 0
+	while head < queue.size():
+		var cur: Vector2i = queue[head]
+		head += 1
+		for dir in NEIGHBORS:
+			var nxt: Vector2i = cur + dir
+			if reachable_corridors.has(nxt):
+				continue
+			var np: PartData = cell_map.get(nxt, null)
+			if np == null or not is_corridor_kind(np.kind):
+				continue
+			if is_edge_blocking_friendly(cur, nxt):
+				continue
+			reachable_corridors[nxt] = true
+			queue.append(nxt)
+
+	# 2) 연결된 복도에 인접한 기능 구획(비장갑·비복도) 진입 가능 영역 계산 (파괴된 구획도 수리 진입 가능!)
+	var reachable_rooms: Dictionary = {}
+	var entry_edges := PackedVector2Array()
+	var entry_seen: Dictionary = {}
+	for rc_var in reachable_corridors.keys():
+		var rc: Vector2i = rc_var
+		for dir in NEIGHBORS:
+			var adj: Vector2i = rc + dir
+			var ap: PartData = cell_map.get(adj, null)
+			if ap == null or is_corridor_kind(ap.kind) or is_solid_hull_kind(ap.kind):
+				continue
+			if is_edge_blocking_friendly(rc, adj):
+				continue
+			var ek := edge_key(rc, adj)
+			if not entry_seen.has(ek):
+				entry_seen[ek] = true
+				var mid := (Vector2(rc) + Vector2(adj)) * 0.5 * cs
+				var dv := Vector2(adj - rc) * (cs * 0.24)
+				entry_edges.append(mid - dv)
+				entry_edges.append(mid + dv)
+			if not reachable_rooms.has(adj):
+				var rq: Array[Vector2i] = [adj]
+				reachable_rooms[adj] = true
+				var rhead := 0
+				while rhead < rq.size():
+					var rcur: Vector2i = rq[rhead]
+					rhead += 1
+					for rdir in NEIGHBORS:
+						var rnxt: Vector2i = rcur + rdir
+						if reachable_rooms.has(rnxt):
+							continue
+						var rnp: PartData = cell_map.get(rnxt, null)
+						if rnp == null or rnp.uid != ap.uid:
+							continue
+						if is_edge_blocking_friendly(rcur, rnxt):
+							continue
+						reachable_rooms[rnxt] = true
+						rq.append(rnxt)
+
+	# 3) 셀별 상태 분류 및 복도 연결선 배치 생성
+	var cell_states: Dictionary = {}
+	var corridor_cells: Array[Vector2i] = []
+	var conveyor_cells: Array[Dictionary] = []
+	var reachable_room_cells: Array[Vector2i] = []
+	var isolated_corridor_cells: Array[Vector2i] = []
+	var unreachable_room_cells: Array[Vector2i] = []
+	var solid_cells: Array[Vector2i] = []
+	var corridor_edges := PackedVector2Array()
+	var blocked_edges := PackedVector2Array()
+	var total_cells := 0
+
+	for p in model.parts:
+		var is_cor := is_corridor_kind(p.kind)
+		var is_solid := is_solid_hull_kind(p.kind)
+		for cell in p.cells():
+			total_cells += 1
+			if is_solid:
+				cell_states[cell] = "solid"
+				solid_cells.append(cell)
+			elif is_cor:
+				if reachable_corridors.has(cell):
+					if p.kind == "cosmo_conveyor" and p.hp > 0.0:
+						cell_states[cell] = "conveyor"
+						conveyor_cells.append({"cell": cell, "turn": posmod(p.quarter_turn, 4)})
+					else:
+						cell_states[cell] = "corridor"
+						corridor_cells.append(cell)
+				else:
+					cell_states[cell] = "isolated_corridor"
+					isolated_corridor_cells.append(cell)
+			else:
+				if reachable_rooms.has(cell):
+					cell_states[cell] = "room_reachable"
+					reachable_room_cells.append(cell)
+				else:
+					cell_states[cell] = "room_unreachable"
+					unreachable_room_cells.append(cell)
+
+	for rc_var in reachable_corridors.keys():
+		var rc: Vector2i = rc_var
+		for dir in [Vector2i.RIGHT, Vector2i.DOWN]:
+			var nb: Vector2i = rc + dir
+			if reachable_corridors.has(nb) and not is_edge_blocking_friendly(rc, nb):
+				corridor_edges.append(Vector2(rc) * cs)
+				corridor_edges.append(Vector2(nb) * cs)
+
+	for bk in bulkheads.keys():
+		var bh: Dictionary = bulkheads[bk]
+		if float(bh.get("hp", 0.0)) <= 0.0:
+			continue
+		var a: Vector2i = bh.a
+		var b: Vector2i = bh.b
+		if not is_edge_blocking_friendly(a, b):
+			continue
+		if not cell_map.has(a) and not cell_map.has(b):
+			continue
+		var emid := (Vector2(a) + Vector2(b)) * 0.5 * cs
+		var ediff := b - a
+		var etan := Vector2(-float(ediff.y), float(ediff.x)) * (cs * 0.48)
+		blocked_edges.append(emid - etan)
+		blocked_edges.append(emid + etan)
+
+	_cached_walkability = {
+		"cell_states": cell_states,
+		"corridor_cells": corridor_cells,
+		"conveyor_cells": conveyor_cells,
+		"reachable_room_cells": reachable_room_cells,
+		"isolated_corridor_cells": isolated_corridor_cells,
+		"unreachable_room_cells": unreachable_room_cells,
+		"solid_cells": solid_cells,
+		"corridor_edges": corridor_edges,
+		"entry_edges": entry_edges,
+		"blocked_edges": blocked_edges,
+		"core_cells": core_cells,
+		"walkable_count": corridor_cells.size() + conveyor_cells.size() + reachable_room_cells.size(),
+		"corridor_count": corridor_cells.size() + conveyor_cells.size(),
+		"reachable_room_count": reachable_room_cells.size(),
+		"isolated_count": isolated_corridor_cells.size(),
+		"unreachable_count": unreachable_room_cells.size(),
+		"solid_count": solid_cells.size(),
+		"total_cells": total_cells,
+	}
+	return _cached_walkability
+
+## 크루 이동 가능 영역 뷰모드 전용 오버레이 렌더러
+func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, crew_size: float = 26.0) -> void:
+	if model == null:
+		return
+	var info := compute_crew_walkability()
+	var cs := BalanceData.CELL
+	var hs := cs * 0.47
+	var box_sz := Vector2(hs * 2.0, hs * 2.0)
+
+	# 1) 비통행 장갑/구조체 (어두운 슬레이트 + 대각 빗금)
+	for sc in (info.solid_cells as Array):
+		var cpos := Vector2(sc as Vector2i) * cs + offset
+		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
+		canvas.draw_rect(r, Color(0.05, 0.08, 0.14, 0.54), true)
+		canvas.draw_rect(r, Color(0.36, 0.44, 0.56, 0.46), false, 1.1)
+		canvas.draw_line(r.position + Vector2(5, 5), r.end - Vector2(5, 5), Color(0.45, 0.54, 0.66, 0.34), 1.2)
+
+	# 2) 이동 불가 기능 구획 (코랄 레드 경고 + X 표시)
+	for uc in (info.unreachable_room_cells as Array):
+		var cpos := Vector2(uc as Vector2i) * cs + offset
+		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
+		canvas.draw_rect(r, Color(0.98, 0.24, 0.30, 0.36), true)
+		canvas.draw_rect(r, Color(1.0, 0.46, 0.50, 0.92), false, 1.9)
+		canvas.draw_line(cpos + Vector2(-7, -7), cpos + Vector2(7, 7), Color(1.0, 0.58, 0.60, 0.85), 2.0)
+		canvas.draw_line(cpos + Vector2(-7, 7), cpos + Vector2(7, -7), Color(1.0, 0.58, 0.60, 0.85), 2.0)
+
+	# 3) 고립 복도 (앰버 주황 경고)
+	for ic in (info.isolated_corridor_cells as Array):
+		var cpos := Vector2(ic as Vector2i) * cs + offset
+		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
+		canvas.draw_rect(r, Color(1.0, 0.68, 0.16, 0.38), true)
+		canvas.draw_rect(r, Color(1.0, 0.84, 0.36, 0.94), false, 2.0)
+		canvas.draw_arc(cpos, 7.5, 0.0, TAU, 14, Color(1.0, 0.86, 0.42, 0.92), 2.0)
+
+	# 4) 접근 가능 기능 구획 (스카이 블루/틸)
+	for arc in (info.reachable_room_cells as Array):
+		var cpos := Vector2(arc as Vector2i) * cs + offset
+		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
+		canvas.draw_rect(r, Color(0.18, 0.72, 1.0, 0.30), true)
+		canvas.draw_rect(r, Color(0.42, 0.88, 1.0, 0.82), false, 1.6)
+
+	# 5) 연결 통로 (에메랄드 그린)
+	for cc in (info.corridor_cells as Array):
+		var cpos := Vector2(cc as Vector2i) * cs + offset
+		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
+		canvas.draw_rect(r, Color(0.14, 0.90, 0.56, 0.38), true)
+		canvas.draw_rect(r, Color(0.36, 1.0, 0.72, 0.94), false, 2.1)
+		canvas.draw_circle(cpos, 3.0, Color(0.55, 1.0, 0.82, 0.88))
+
+	# 6) 가속 컨베이어 통로 (아쿠아 시안 + 방향 화살표)
+	for cv in (info.conveyor_cells as Array):
+		var cpos := Vector2(cv.cell as Vector2i) * cs + offset
+		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
+		canvas.draw_rect(r, Color(0.14, 0.94, 0.90, 0.42), true)
+		canvas.draw_rect(r, Color(0.50, 1.0, 0.98, 0.96), false, 2.2)
+		var rot := int(cv.turn)
+		var fdir := Vector2.UP
+		match rot:
+			1: fdir = Vector2.RIGHT
+			2: fdir = Vector2.DOWN
+			3: fdir = Vector2.LEFT
+		var perp := Vector2(-fdir.y, fdir.x)
+		for step_off: float in [-4.5, 4.5]:
+			var tip: Vector2 = cpos + fdir * (step_off + 3.5)
+			var tail: Vector2 = cpos + fdir * (step_off - 2.5)
+			canvas.draw_line(tail - perp * 5.5, tip, Color(0.92, 1.0, 1.0, 0.96), 2.2)
+			canvas.draw_line(tail + perp * 5.5, tip, Color(0.92, 1.0, 1.0, 0.96), 2.2)
+
+	# 7) 복도 연결 경로선 & 구획 진입구 틱 (단일 배치 드로우)
+	var c_edges: PackedVector2Array = info.corridor_edges
+	if not c_edges.is_empty():
+		var col_c := Color(0.45, 1.0, 0.78, 0.86)
+		if offset == Vector2.ZERO:
+			canvas.draw_multiline(c_edges, col_c, 3.2)
+		else:
+			for i in range(0, c_edges.size(), 2):
+				canvas.draw_line(c_edges[i] + offset, c_edges[i + 1] + offset, col_c, 3.2)
+
+	var e_edges: PackedVector2Array = info.entry_edges
+	if not e_edges.is_empty():
+		var col_e := Color(0.55, 0.92, 1.0, 0.92)
+		if offset == Vector2.ZERO:
+			canvas.draw_multiline(e_edges, col_e, 3.0)
+		else:
+			for i in range(0, e_edges.size(), 2):
+				canvas.draw_line(e_edges[i] + offset, e_edges[i + 1] + offset, col_e, 3.0)
+
+	# 8) 코어 기점 링
+	for core_c in (info.core_cells as Array):
+		var cp := Vector2(core_c as Vector2i) * cs + offset
+		canvas.draw_arc(cp, 12.5, 0.0, TAU, 20, Color("ffe27a"), 2.4)
+
+	# 9) 격벽/방화문 차단선 & 기존 격벽 비주얼
+	if not bulkheads.is_empty():
+		var valid_bhs: Dictionary = {}
+		for bk in bulkheads.keys():
+			var bh: Dictionary = bulkheads[bk]
+			if float(bh.hp) <= 0.0:
+				continue
+			if model.part_at(bh.a as Vector2i) == null and model.part_at(bh.b as Vector2i) == null:
+				continue
+			valid_bhs[bk] = bh
+		BulkheadVis.draw_edge_barriers(canvas, valid_bhs, cs, offset, true, true, "", null, false)
+	var b_edges: PackedVector2Array = info.blocked_edges
+	if not b_edges.is_empty():
+		var col_b := Color(1.0, 0.36, 0.30, 0.95)
+		if offset == Vector2.ZERO:
+			canvas.draw_multiline(b_edges, col_b, 4.0)
+		else:
+			for i in range(0, b_edges.size(), 2):
+				canvas.draw_line(b_edges[i] + offset, b_edges[i + 1] + offset, col_b, 4.0)
+
+	# 10) 생존 크루 위치 표시 (유효 셀 기준)
+	for c in crew:
+		if float(c.hp) <= 0.0:
+			continue
+		if model.part_at(c.cell as Vector2i) == null:
+			continue
+		var cpos: Vector2 = Vector2(c.pos) + offset
+		FtlCrew.draw_crew_sprite(
+			canvas,
+			cpos,
+			str(c.species),
+			str(c.state),
+			c.facing,
+			float(c.anim_t),
+			bool(c.is_friendly),
+			float(c.hp) / maxf(1.0, float(c.max_hp)),
+			bool(c.selected),
+			crew_size
+		)
+
 func is_corridor_cell(cell: Vector2i) -> bool:
 	if model == null:
 		return false
 	var p := model.part_at(cell)
-	return p != null and p.hp > 0.0 and is_corridor_kind(p.kind)
+	return p != null and is_corridor_kind(p.kind)
 
 ## 코스모티어 원작 복도 전용 이동 규칙 (cosmoteer/sim/ship_battle.gd _path):
 ## 출발 방(from_uid)과 도착 방(goal_uid) 내부 타일은 걸을 수 있으나,
-## 두 방 사이의 모든 경유 타일은 반드시 살아있는 복도(corridor / conveyor / airlock / core)여야 한다.
+## 두 방 사이의 모든 경유 타일은 복도(corridor / conveyor / airlock / core — 파괴된 복도 포함)여야 한다.
 ## 복도를 거치지 않는 인접 일반 구획 간 직접 이동은 엄격히 차단된다!
 func find_corridor_path(origin: Vector2i, goal: Vector2i, for_enemy: bool = false) -> Array[Vector2i]:
 	if model == null or origin == goal:
@@ -1119,7 +1720,7 @@ func find_corridor_path(origin: Vector2i, goal: Vector2i, for_enemy: bool = fals
 	var cell_map := model.cell_to_part_map()
 	var origin_part: PartData = cell_map.get(origin, null)
 	var goal_part: PartData = cell_map.get(goal, null)
-	if origin_part == null or origin_part.hp <= 0.0 or goal_part == null or goal_part.hp <= 0.0:
+	if origin_part == null or goal_part == null:
 		return []
 	var from_uid := origin_part.uid
 	var goal_uid := goal_part.uid
@@ -1138,7 +1739,7 @@ func find_corridor_path(origin: Vector2i, goal: Vector2i, for_enemy: bool = fals
 			if previous.has(nxt):
 				continue
 			var nxt_p: PartData = cell_map.get(nxt, null)
-			if nxt_p == null or nxt_p.hp <= 0.0:
+			if nxt_p == null:
 				continue
 			if not for_enemy and is_edge_blocking_friendly(current, nxt):
 				continue
@@ -1166,7 +1767,7 @@ func _compute_corridor_tree(origin: Vector2i, for_enemy: bool = false) -> Dictio
 		return {}
 	var cell_map := model.cell_to_part_map()
 	var origin_p: PartData = cell_map.get(origin, null)
-	if origin_p == null or origin_p.hp <= 0.0:
+	if origin_p == null:
 		return {}
 	var from_uid := origin_p.uid
 	var queue: Array[Vector2i] = [origin]
@@ -1183,13 +1784,13 @@ func _compute_corridor_tree(origin: Vector2i, for_enemy: bool = false) -> Dictio
 			if prev.has(nxt):
 				continue
 			var np: PartData = cell_map.get(nxt, null)
-			if np == null or np.hp <= 0.0:
+			if np == null:
 				continue
 			if not for_enemy and is_edge_blocking_friendly(cur, nxt):
 				continue
 			var nxt_uid := np.uid
 			var nxt_is_cor := is_corridor_kind(np.kind)
-			# Allow expanding through origin's own room and all connected corridors;
+			# Allow expanding through origin's own room and all connected corridors (including broken corridors);
 			# non-corridor destination rooms are entered on the final step in _route_from_tree!
 			if nxt_uid != from_uid and not nxt_is_cor:
 				continue
@@ -1213,7 +1814,7 @@ func _route_from_tree(prev_tree: Dictionary, origin: Vector2i, goal: Vector2i, f
 	# Goal is inside a non-corridor room: check if any cell of goal's room borders a corridor cell in prev_tree!
 	var cell_map := model.cell_to_part_map()
 	var goal_p: PartData = cell_map.get(goal, null)
-	if goal_p == null or goal_p.hp <= 0.0:
+	if goal_p == null:
 		return []
 	if goal_p.cells().size() == 1:
 		for dir in NEIGHBORS:
@@ -1250,7 +1851,7 @@ func find_work_stand_cell_and_path(origin: Vector2i, target_cell: Vector2i, frie
 	for dir in NEIGHBORS:
 		var cand: Vector2i = target_cell + dir
 		var cp := model.part_at(cand)
-		if cp == null or cp.hp <= 0.0:
+		if cp == null:
 			continue
 		if cand != origin and not is_corridor_kind(cp.kind):
 			continue
@@ -1273,7 +1874,7 @@ func crew_cell_speed_mult(cell: Vector2i, move_dir: Vector2i) -> float:
 	if p == null:
 		return 1.0
 	var mult := 1.0
-	if p.kind == "cosmo_conveyor" and is_part_powered(p.uid) and move_dir != Vector2i.ZERO:
+	if p.hp > 0.0 and p.kind == "cosmo_conveyor" and is_part_powered(p.uid) and move_dir != Vector2i.ZERO:
 		var rot := posmod(p.quarter_turn, 4)
 		var fwd := Vector2i.UP
 		match rot:
@@ -1288,9 +1889,9 @@ func crew_cell_speed_mult(cell: Vector2i, move_dir: Vector2i) -> float:
 		else:
 			mult = 0.75
 	elif is_corridor_kind(p.kind):
-		mult = 1.25
+		mult = 1.25 if p.hp > 0.0 else 0.85
 	else:
-		mult = 0.65
+		mult = 0.65 if p.hp > 0.0 else 0.50
 	if float(part_fires.get(p.uid, 0.0)) > 1.0:
 		mult *= 0.45
 	return mult
@@ -1368,7 +1969,7 @@ func find_nearest_free_team_cell(origin: Vector2i, friendly: bool, ignore_crew_i
 	if model == null or model.parts.is_empty():
 		return Vector2i(9999, 9999)
 	var op := model.part_at(origin)
-	if op != null and op.hp > 0.0 and not is_cell_claimed_by_team(origin, friendly, ignore_crew_id):
+	if op != null and not is_cell_claimed_by_team(origin, friendly, ignore_crew_id):
 		return origin
 	var cell_map := model.cell_to_part_map()
 	if cell_map.has(origin):
@@ -1384,7 +1985,7 @@ func find_nearest_free_team_cell(origin: Vector2i, friendly: bool, ignore_crew_i
 				if visited.has(nxt) or not cell_map.has(nxt):
 					continue
 				var nxt_p: PartData = cell_map[nxt]
-				if nxt_p == null or nxt_p.hp <= 0.0:
+				if nxt_p == null:
 					continue
 				if friendly and is_edge_blocking_friendly(cur, nxt):
 					continue
@@ -1399,7 +2000,7 @@ func find_nearest_free_team_cell(origin: Vector2i, friendly: bool, ignore_crew_i
 	for c_key in cell_map.keys():
 		var cand: Vector2i = c_key
 		var cp: PartData = cell_map[cand]
-		if cp == null or cp.hp <= 0.0:
+		if cp == null:
 			continue
 		if is_cell_claimed_by_team(cand, friendly, ignore_crew_id):
 			continue
@@ -1411,7 +2012,7 @@ func find_nearest_free_team_cell(origin: Vector2i, friendly: bool, ignore_crew_i
 
 ## 다중 타일(2x2 등) 모듈 내부 또는 인접 복도에서 같은 팀이 점유하지 않은 최적 도착 칸과 4방향 경로 탐색
 func find_free_part_cell_and_path(origin: Vector2i, reach_tree: Dictionary, target_part: PartData, friendly: bool, ignore_crew_id: int = -1, allow_adj_corridor: bool = false) -> Dictionary:
-	if model == null or target_part == null or target_part.hp <= 0.0:
+	if model == null or target_part == null:
 		return {}
 	var best_cell := Vector2i(9999, 9999)
 	var best_path: Array[Vector2i] = []
@@ -1431,7 +2032,7 @@ func find_free_part_cell_and_path(origin: Vector2i, reach_tree: Dictionary, targ
 			for dir in NEIGHBORS:
 				var adj: Vector2i = pc2 + dir
 				var ap := model.part_at(adj)
-				if ap == null or ap.hp <= 0.0 or not is_corridor_kind(ap.kind):
+				if ap == null or not is_corridor_kind(ap.kind):
 					continue
 				if friendly and is_edge_blocking_friendly(adj, pc2):
 					continue
@@ -1627,6 +2228,7 @@ func _step_crew_and_combat(dt: float) -> void:
 	shield_recharge_mult = 1.0
 	thrust_manning_mult = 1.0
 
+	var has_corridors := _has_dedicated_corridors()
 	var dead_ids: Array[int] = []
 	for c in crew:
 		if float(c.hp) <= 0.0:
@@ -1635,9 +2237,9 @@ func _step_crew_and_combat(dt: float) -> void:
 		c.anim_t = float(c.anim_t) + dt
 		c.repath_cd = maxf(0.0, float(c.repath_cd) - dt)
 
-		# Snap crew back onto nearest free cell near core if their module was blown off in space combat
+		# Snap crew back onto nearest free cell near core ONLY if their tile no longer exists (removed in build mode)
 		var cur_part := model.part_at(c.cell)
-		if cur_part == null or cur_part.hp <= 0.0:
+		if cur_part == null:
 			var core := model.core_part()
 			if core == null:
 				continue
@@ -1673,8 +2275,8 @@ func _step_crew_and_combat(dt: float) -> void:
 					dead_ids.append(int(c.id))
 					continue
 
-		# FTL Medbay / Crew Quarters healing when powered
-		if bool(c.is_friendly) and cur_part.kind == "cosmo_crew_quarters" and is_part_powered(cur_part.uid):
+		# FTL Medbay / Crew Quarters healing when intact & powered
+		if bool(c.is_friendly) and cur_part.hp > 0.0 and cur_part.kind == "cosmo_crew_quarters" and is_part_powered(cur_part.uid):
 			c.hp = minf(float(c.max_hp), float(c.hp) + 12.0 * dt)
 
 		var cur_path: Array = c.path
@@ -1722,9 +2324,9 @@ func _step_crew_and_combat(dt: float) -> void:
 			var next_cell: Vector2i = cur_path[0]
 			var step_dir: Vector2i = next_cell - (c.cell as Vector2i)
 			var next_part := model.part_at(next_cell)
-			var valid_step: bool = (absi(step_dir.x) + absi(step_dir.y) == 1) and next_part != null and next_part.hp > 0.0
+			var valid_step: bool = (absi(step_dir.x) + absi(step_dir.y) == 1) and next_part != null
 			if valid_step and next_part.uid != cur_part.uid:
-				if not is_corridor_kind(next_part.kind) and not is_corridor_kind(cur_part.kind):
+				if has_corridors and not is_corridor_kind(next_part.kind) and not is_corridor_kind(cur_part.kind):
 					valid_step = false
 			if not valid_step:
 				c.path = [] as Array[Vector2i]
@@ -1805,9 +2407,9 @@ func _step_crew_and_combat(dt: float) -> void:
 				var cand_next: Vector2i = cur_path[0]
 				var cand_dir: Vector2i = cand_next - (c.cell as Vector2i)
 				var cand_part := model.part_at(cand_next)
-				var can_chain: bool = (absi(cand_dir.x) + absi(cand_dir.y) == 1) and cand_part != null and cand_part.hp > 0.0
+				var can_chain: bool = (absi(cand_dir.x) + absi(cand_dir.y) == 1) and cand_part != null
 				if can_chain and cur_part != null and cand_part.uid != cur_part.uid:
-					if not is_corridor_kind(cand_part.kind) and not is_corridor_kind(cur_part.kind):
+					if has_corridors and not is_corridor_kind(cand_part.kind) and not is_corridor_kind(cur_part.kind):
 						can_chain = false
 				if can_chain:
 					if not bool(c.is_friendly) and is_edge_blocking_enemy(c.cell as Vector2i, cand_next):
@@ -1902,32 +2504,61 @@ func _step_crew_and_combat(dt: float) -> void:
 
 		if str(c.job_kind) == "repair_wire":
 			var wcell: Vector2i = c.job_target
-			if not wires.has(wcell) or float(wire_hp.get(wcell, 100.0)) >= 99.9 or wcell != c.cell:
+			var wpart := model.part_at(wcell)
+			var wdist := absi(wcell.x - int(c.cell.x)) + absi(wcell.y - int(c.cell.y))
+			var wire_reachable := wpart != null and wpart.hp > 0.0 and (wdist == 0 or (wdist == 1 and not is_edge_blocking_friendly(c.cell as Vector2i, wcell)))
+			var is_damaged_wire := wires.has(wcell) and float(wire_hp.get(wcell, 100.0)) < 99.9
+			var is_destroyed_wire := destroyed_wire_cells.has(wcell)
+			if not wire_reachable or (not is_damaged_wire and not is_destroyed_wire):
 				c.job_kind = ""
 			else:
 				c.state = "repair"
-				wire_hp[wcell] = minf(100.0, float(wire_hp.get(wcell, 0.0)) + 48.0 * work_rate * dt)
-				repair_progress["wire:%d,%d" % [wcell.x, wcell.y]] = float(wire_hp[wcell]) / 100.0
-				if float(wire_hp[wcell]) >= 99.9:
-					wire_hp[wcell] = 100.0
-					_damaged_wire_cells.erase(wcell)
-					repair_progress.erase("wire:%d,%d" % [wcell.x, wcell.y])
-					c.skills["repair"] = int(c.skills.get("repair", 0)) + 1
-					c.job_kind = ""
-					log_event("ONI 전선 수리 완료! (%d,%d)" % [wcell.x, wcell.y])
+				if wdist == 1:
+					c.facing = Vector2(wcell - (c.cell as Vector2i))
+				var wkey := "wire:%d,%d" % [wcell.x, wcell.y]
+				if is_destroyed_wire:
+					var prog := clampf(float(repair_progress.get(wkey, 0.0)) + 0.62 * work_rate * dt, 0.0, 1.0)
+					repair_progress[wkey] = prog
+					if prog >= 1.0:
+						var drec: Dictionary = destroyed_wire_cells[wcell]
+						var wtier := clampi(int(drec.get("tier", 2)), 1, 3)
+						wires[wcell] = wtier
+						wire_hp[wcell] = 100.0
+						_damaged_wire_cells.erase(wcell)
+						destroyed_wire_cells.erase(wcell)
+						repair_progress.erase(wkey)
+						wires_auto_repaired_count += 1
+						c.skills["repair"] = int(c.skills.get("repair", 0)) + 1
+						c.job_kind = ""
+						sync_wires_to_model()
+						step_power_grid(0.0)
+						log_event("자동 배관 복구 완료! (%d,%d) [%s]" % [wcell.x, wcell.y, str(c.name)])
+						if on_structure_changed.is_valid():
+							on_structure_changed.call()
+				else:
+					wire_hp[wcell] = minf(100.0, float(wire_hp.get(wcell, 0.0)) + 48.0 * work_rate * dt)
+					repair_progress[wkey] = float(wire_hp[wcell]) / 100.0
+					if float(wire_hp[wcell]) >= 99.9:
+						wire_hp[wcell] = 100.0
+						_damaged_wire_cells.erase(wcell)
+						repair_progress.erase(wkey)
+						wires_auto_repaired_count += 1
+						c.skills["repair"] = int(c.skills.get("repair", 0)) + 1
+						c.job_kind = ""
+						log_event("ONI 전선 수리 완료! (%d,%d)" % [wcell.x, wcell.y])
 				continue
 
 		if cur_part.hp < cur_part.max_hp - 0.1:
-			c.state = "repair"
-			cur_part.hp = minf(cur_part.max_hp, cur_part.hp + 18.0 * work_rate * dt)
-			repair_progress["part:%d" % cur_part.uid] = clampf(cur_part.hp / maxf(1.0, cur_part.max_hp), 0.0, 1.0)
-			if cur_part.hp >= cur_part.max_hp - 0.1:
-				cur_part.hp = cur_part.max_hp
-				repair_progress.erase("part:%d" % cur_part.uid)
-				c.skills["repair"] = int(c.skills.get("repair", 0)) + 1
-				c.job_kind = ""
-				log_event("ONI 모듈 수리 완료! %s (%s)" % [cur_part.kind, str(c.name)])
+			_apply_crew_part_repair(c, cur_part, work_rate, dt)
 			continue
+
+		if str(c.job_kind) == "repair_part":
+			var rpart := model.part_by_uid(int(c.job_uid))
+			if rpart != null and rpart.hp < rpart.max_hp - 0.1 and _is_cell_on_or_adjacent_to_part(c.cell as Vector2i, rpart, true):
+				_apply_crew_part_repair(c, rpart, work_rate, dt)
+				continue
+			c.job_kind = ""
+			c.job_uid = -1
 
 		# Cosmoteer Physical Ammo / Missile Hauling Completion (Pickup at Depot -> Deliver to Weapon)
 		if str(c.job_kind) == "haul_pickup":
@@ -1983,8 +2614,8 @@ func _step_crew_and_combat(dt: float) -> void:
 				continue
 			c.repath_cd = 0.55 + jitter
 
-		# 5) FTL System Manning Bonus when idle inside functional powered room
-		if is_part_powered(cur_part.uid):
+		# 5) FTL System Manning Bonus when idle inside intact functional powered room
+		if cur_part.hp > 0.0 and is_part_powered(cur_part.uid):
 			if cur_part.kind in ["core", "cosmo_control_small", "cosmo_engine_room"]:
 				thrust_manning_mult = maxf(thrust_manning_mult, 1.12)
 				c.state = "man"
@@ -2091,10 +2722,10 @@ func _assign_friendly_chore(member: Dictionary) -> bool:
 		if not bool(other_b.is_friendly) and float(other_b.hp) > 0.0:
 			has_any_boarder = true
 			break
-	if not has_any_boarder and part_fires.is_empty() and _damaged_wire_cells.is_empty() and build_ghosts.is_empty():
+	if not has_any_boarder and part_fires.is_empty() and _damaged_wire_cells.is_empty() and destroyed_wire_cells.is_empty() and build_ghosts.is_empty():
 		var has_damaged_part := false
 		for p_chk in model.parts:
-			if p_chk.hp > 0.0 and p_chk.hp < p_chk.max_hp - 0.2:
+			if p_chk.hp < p_chk.max_hp - 0.2:
 				has_damaged_part = true
 				break
 		if not has_damaged_part:
@@ -2106,15 +2737,23 @@ func _assign_friendly_chore(member: Dictionary) -> bool:
 			if not has_hungry_wp:
 				return false
 
+	var has_corridors := _has_dedicated_corridors()
 	var reach_tree := _compute_corridor_tree(m_cell, false)
+	var hull_tree: Dictionary = {} if has_corridors else _compute_hull_tree(m_cell, false)
 	var claimed_builds: Dictionary = {}
 	var claimed_wires: Dictionary = {}
+	var claimed_repair_uids: Dictionary = {}
 	for other in crew:
 		if int(other.id) != m_id and bool(other.is_friendly) and float(other.hp) > 0.0:
-			if str(other.job_kind) == "build":
+			var ojk := str(other.job_kind)
+			if ojk == "build":
 				claimed_builds[other.job_target] = true
-			elif str(other.job_kind) == "repair_wire":
+			elif ojk == "repair_wire":
 				claimed_wires[other.job_target] = true
+			elif ojk == "repair_part":
+				var ouid := int(other.get("job_uid", -1))
+				if ouid >= 0:
+					claimed_repair_uids[ouid] = int(claimed_repair_uids.get(ouid, 0)) + 1
 
 	# A) FTL Mantis / Combatant auto-intercepts enemy boarders (1 friendly per cell, using room cells + adjacent corridor cells!)
 	if has_any_boarder:
@@ -2150,23 +2789,39 @@ func _assign_friendly_chore(member: Dictionary) -> bool:
 					member.state = "walk"
 					return true
 
-	# C) ONI Broken/Damaged Wire Repair
+	# C) ONI Broken/Damaged Wire Repair (손상 배관 + 살아있는 파트 위의 단절 배관 모두 자동 복구!)
+	var wire_repair_cands: Array[Vector2i] = []
 	for wc in _damaged_wire_cells.keys():
 		if not wires.has(wc) or float(wire_hp.get(wc, 100.0)) >= 99.0:
 			_damaged_wire_cells.erase(wc)
 			continue
-		if not claimed_wires.has(wc) and model.part_at(wc) != null and not is_cell_claimed_by_team(wc as Vector2i, true, m_id):
-			if wc == m_cell:
-				member.job_kind = "repair_wire"
-				member.job_target = wc
-				return true
-			var wroute := _route_from_tree(reach_tree, m_cell, wc as Vector2i, false)
-			if not wroute.is_empty():
+		wire_repair_cands.append(wc as Vector2i)
+	for dc in destroyed_wire_cells.keys():
+		var dcell: Vector2i = dc
+		var dpart := model.part_at(dcell)
+		if dpart != null and dpart.hp > 0.0 and not (dcell in wire_repair_cands):
+			wire_repair_cands.append(dcell)
+	for wc2 in wire_repair_cands:
+		if claimed_wires.has(wc2):
+			continue
+		var wp_wire := model.part_at(wc2)
+		if wp_wire == null or wp_wire.hp <= 0.0:
+			continue
+		if wc2 == m_cell and not is_cell_stationary_occupied_by_team(wc2, true, m_id):
+			member.job_kind = "repair_wire"
+			member.job_target = wc2
+			return true
+		var wdest := _find_repair_stand_and_path(m_cell, reach_tree, hull_tree, wp_wire, m_id, has_corridors)
+		if not wdest.is_empty():
+			var wstand: Vector2i = wdest.cell
+			var wdist_s := absi(wstand.x - wc2.x) + absi(wstand.y - wc2.y)
+			if wdist_s <= 1:
+				var wroute: Array[Vector2i] = wdest.path
 				member.path = wroute
-				member.goal_cell = wc
+				member.goal_cell = wstand
 				member.job_kind = "repair_wire"
-				member.job_target = wc
-				member.state = "walk"
+				member.job_target = wc2
+				member.state = "walk" if not wroute.is_empty() else "repair"
 				return true
 
 	# D) ONI Construction Ghosts (sorted by Priority P9..P1, then distance)
@@ -2197,29 +2852,39 @@ func _assign_friendly_chore(member: Dictionary) -> bool:
 			member.state = "walk" if not best_gpath.is_empty() else "build"
 			return true
 
-	# E) ONI Damaged Ship Module Repair (single-source corridor tree lookup, 1 crew per cell)
+	# E) ONI Damaged & Destroyed Ship Module Auto-Repair (파괴 파트 최우선 + 다수 승조원 분산 투입 + 인접/소형함 폴백)
 	var best_part: PartData = null
 	var best_pcell := Vector2i.ZERO
 	var best_pscore := -1.0
 	var best_ppath: Array[Vector2i] = []
 	for p in model.parts:
-		if p.hp <= 0.0 or p.hp >= p.max_hp - 0.2:
+		if p.hp >= p.max_hp - 0.2:
 			continue
 		if model.part_at(m_cell) == p and not is_cell_stationary_occupied_by_team(m_cell, true, m_id):
 			member.job_kind = "repair_part"
 			member.job_uid = p.uid
 			return true
-		var prio_w := 90.0 if p.kind == "core" else (75.0 if "reactor" in p.kind or "shield" in p.kind else 50.0)
+		var is_broken_p := p.hp <= 0.0
+		var broken_bonus := 45.0 if is_broken_p else 0.0
+		var prio_w := 50.0
+		if p.kind == "core":
+			prio_w = 92.0 if (is_broken_p or p.hp < p.max_hp * 0.85) else 46.0
+		elif "reactor" in p.kind or "shield" in p.kind:
+			prio_w = 78.0
+		elif BalanceData.WEAPONS.has(p.kind) or p.kind in ["missile_launcher", "mini_missile_launcher"]:
+			prio_w = 72.0
+		elif (is_corridor_kind(p.kind) and is_broken_p) or not str(p.spec().get("actuator", "")).is_empty():
+			prio_w = 68.0
 		var missing_ratio := 1.0 - (p.hp / maxf(1.0, p.max_hp))
-		if prio_w + missing_ratio * 30.0 <= best_pscore:
+		var spread_pen := float(int(claimed_repair_uids.get(p.uid, 0))) * 22.0
+		var upper_score := prio_w + broken_bonus + missing_ratio * 30.0 - spread_pen
+		if upper_score <= best_pscore:
 			continue
-		var pdest := find_free_part_cell_and_path(m_cell, reach_tree, p, true, m_id, false)
+		var pdest := _find_repair_stand_and_path(m_cell, reach_tree, hull_tree, p, m_id, has_corridors)
 		if pdest.is_empty():
 			continue
 		var proute: Array[Vector2i] = pdest.path
-		if proute.is_empty():
-			continue
-		var score := prio_w + missing_ratio * 30.0 - float(proute.size()) * 2.5
+		var score := upper_score - float(proute.size()) * 2.2
 		if score > best_pscore:
 			best_pscore = score
 			best_part = p
@@ -2230,7 +2895,7 @@ func _assign_friendly_chore(member: Dictionary) -> bool:
 		member.goal_cell = best_pcell
 		member.job_kind = "repair_part"
 		member.job_uid = best_part.uid
-		member.state = "walk"
+		member.state = "walk" if not best_ppath.is_empty() else "repair"
 		return true
 
 	# F) Cosmoteer Physical Ammo / Missile Resupply Chore (pre-bucketed weapons & depots!)
@@ -2505,6 +3170,7 @@ func auto_seed_cooling_loop() -> void:
 	if model == null:
 		return
 	cooling_pipes.clear()
+	destroyed_cooling_pipes.clear()
 	var key_cells: Array[Vector2i] = []
 	for p in model.parts:
 		if p.kind in ["oni_cooler", "cosmo_radiator", "core"] or "reactor" in p.kind or "ion_beam" in p.kind or "heavy_laser" in p.kind:
@@ -2531,6 +3197,16 @@ func auto_seed_cooling_loop() -> void:
 			else:
 				break
 			cooling_pipes[cur] = 2 if not is_corridor_kind((occ[cur] as PartData).kind) else 1
+	var seeded_keys := cooling_pipes.keys()
+	for ck in seeded_keys:
+		var cc: Vector2i = ck
+		var mc := ShipModel.mirror_cell(cc, model.diagonal_45, 0)
+		if occ.has(mc):
+			var base_t := int(cooling_pipes[cc])
+			var exist_t := int(cooling_pipes.get(mc, 0))
+			var sym_t := maxi(base_t, exist_t)
+			cooling_pipes[cc] = sym_t
+			cooling_pipes[mc] = sym_t
 	sync_wires_to_model()
 
 static func _part_heat_rate(kind: String) -> float:
@@ -2647,8 +3323,12 @@ func _pick_next_pipe_cell(cur: Vector2i, prev: Vector2i) -> Vector2i:
 	var back_opt := cur
 	for dir in NEIGHBORS:
 		var cand: Vector2i = cur + (dir as Vector2i)
-		if not cooling_pipes.has(cand) or (model != null and model.part_at(cand) == null):
+		if not cooling_pipes.has(cand):
 			continue
+		if model != null:
+			var cp := model.part_at(cand)
+			if cp == null or cp.hp <= 0.0:
+				continue
 		if cand == prev:
 			back_opt = cand
 		else:
@@ -2690,6 +3370,10 @@ static func depot_matches_ammo(depot_kind: String, ammo_kind: String) -> bool:
 	return false
 
 func consume_weapon_mag(uid: int, amount: int = 1) -> bool:
+	if model != null:
+		var wp := model.part_by_uid(uid)
+		if wp == null or wp.hp <= 0.0:
+			return false
 	if not weapon_mag.has(uid):
 		return true
 	var cur := int(weapon_mag[uid])
@@ -2704,12 +3388,17 @@ func consume_weapon_mag(uid: int, amount: int = 1) -> bool:
 func drain_all_weapon_mags() -> int:
 	var cnt := 0
 	for uid in weapon_mag.keys():
+		var wp := model.part_by_uid(int(uid)) if model != null else null
+		if wp != null and wp.hp <= 0.0:
+			weapon_mag[uid] = 0
+			part_status[int(uid)] = "BROKEN"
+			continue
 		weapon_mag[uid] = 0
 		part_status[int(uid)] = "NO_AMMO"
 		cnt += 1
 	for duid in depot_stock.keys():
 		var dp := model.part_by_uid(int(duid))
-		if dp != null:
+		if dp != null and dp.hp > 0.0:
 			depot_stock[duid] = depot_ammo_cap(dp.kind)
 	if cnt > 0:
 		log_event("탄약·미사일 일제 사격 소모! (%d문 탄창 고갈 -> 승조원 수송 개시)" % cnt)
@@ -2730,14 +3419,20 @@ func detonate_reactor(reactor_uid: int) -> Dictionary:
 	for rc in rpart.cells():
 		wires.erase(rc)
 		wire_hp.erase(rc)
-		cooling_pipes.erase(rc)
+		if cooling_pipes.has(rc):
+			destroyed_cooling_pipes[rc] = clampi(int(cooling_pipes[rc]), 1, 2)
+			cooling_pipes.erase(rc)
 		destroyed_wire_cells[rc] = {"tier": 3, "scorch_t": 20.0}
-	model.remove(reactor_uid)
+	rpart.hp = 0.0
+	part_powered[reactor_uid] = false
+	part_status[reactor_uid] = "BROKEN"
 
 	var damaged_parts := 0
 	var destroyed_parts := 0
 	var victim_snapshot := model.parts.duplicate()
 	for vp in victim_snapshot:
+		if vp.uid == reactor_uid:
+			continue
 		if vp.kind == "core":
 			var cd := Vector2(rcell).distance_to(Vector2(vp.cell))
 			if cd <= rad_cells:
@@ -2745,22 +3440,33 @@ func detonate_reactor(reactor_uid: int) -> Dictionary:
 				vp.hp = maxf(8.0, vp.hp - peak_dmg * 0.35 * cmult)
 				damaged_parts += 1
 			continue
+		if vp.hp <= 0.0:
+			continue
 		var d_cells := Vector2(rcell).distance_to(Vector2(vp.cell))
 		if d_cells > rad_cells:
 			continue
 		var falloff := clampf(1.0 - (d_cells / rad_cells) * 0.72, 0.20, 1.0)
 		var wall_mult := edge_blast_mult(rcell, vp.cell)
 		var dmg := peak_dmg * falloff * wall_mult
-		vp.hp -= dmg
+		vp.hp = maxf(0.0, vp.hp - dmg)
 		damaged_parts += 1
 		if vp.hp <= 0.0:
+			vp.hp = 0.0
 			for vc in vp.cells():
+				if wires.has(vc):
+					destroyed_wire_cells[vc] = {"tier": clampi(int(wires[vc]), 1, 3), "scorch_t": 18.0}
 				wires.erase(vc)
-				cooling_pipes.erase(vc)
-			model.remove(vp.uid)
+				wire_hp.erase(vc)
+				if cooling_pipes.has(vc):
+					destroyed_cooling_pipes[vc] = clampi(int(cooling_pipes[vc]), 1, 2)
+					cooling_pipes.erase(vc)
+			part_powered[vp.uid] = false
+			part_status[vp.uid] = "BROKEN"
 			destroyed_parts += 1
 		elif wall_mult > 0.45:
 			ignite_part_fire(vp.uid, 75.0 * wall_mult)
+
+	model.mark_dirty()
 
 	for c in crew:
 		var dc := Vector2(rcell).distance_to(Vector2(c.cell as Vector2i))
@@ -2777,6 +3483,7 @@ func detonate_reactor(reactor_uid: int) -> Dictionary:
 	})
 	sync_wires_to_model()
 	step_power_grid(0.016)
+	notify_part_damaged(rpart)
 	log_event("코스모티어 원자로 대폭발! %s (%d,%d) -> 주변 %d개 손상 · %d개 완파!" % [rkind, rcell.x, rcell.y, damaged_parts, destroyed_parts])
 	if on_structure_changed.is_valid():
 		on_structure_changed.call()
@@ -2886,6 +3593,71 @@ func _rebuild_overlay_geometry(alive_sig: int) -> void:
 			_wire_arrow_segs.append(tip)
 			_wire_arrow_segs.append(tip - dv * 5.2 - pv * 3.8)
 			_wire_arrow_segs.append(tip)
+
+## 파트에 활성화된 상태 뱃지 목록 반환:
+## - 파괴됨(BROKEN)은 단독 최우선으로 ["BROKEN"]만 반환 (타 뱃지와 순환하지 않음)
+## - 파괴 외 상태(NO_POWER, NO_AMMO, OVERHEAT)는 동일 우선순위로 모두 수집하여 순환 표시에 사용
+func get_part_active_badges(part: PartData) -> Array[String]:
+	var out: Array[String] = []
+	if part == null:
+		return out
+	if part.hp <= 0.0 or str(part_status.get(part.uid, "")) == "BROKEN":
+		out.append("BROKEN")
+		return out
+	if str(part_status.get(part.uid, "")) == "NO_POWER":
+		out.append("NO_POWER")
+	if weapon_mag.has(part.uid) and int(weapon_mag[part.uid]) <= 0:
+		out.append("NO_AMMO")
+	if float(part_temp_c.get(part.uid, 24.0)) > 80.0:
+		out.append("OVERHEAT")
+	return out
+
+## 파트당 표시할 단일 상태 뱃지 반환:
+## - 파괴됨(BROKEN)이 항상 단독 최우선
+## - 그 외 동일 우선순위 뱃지가 2개 이상이면 BADGE_CYCLE_INTERVAL_SEC 주기로 1개씩 순환 표시
+func get_part_primary_badge(part: PartData, time_sec: float = -1.0) -> String:
+	var badges := get_part_active_badges(part)
+	if badges.is_empty():
+		return ""
+	if badges.size() == 1:
+		return badges[0]
+	var t := time_sec
+	if t < 0.0:
+		t = badge_time_override if badge_time_override >= 0.0 else float(Time.get_ticks_msec()) * 0.001
+	var idx := posmod(int(floor(t / BADGE_CYCLE_INTERVAL_SEC)), badges.size())
+	return badges[idx]
+
+const STATUS_BADGE_RADIUS := 7.6
+const STATUS_BADGE_RING_WIDTH := 1.8
+
+static func draw_status_badge(canvas: CanvasItem, badge_kind: String, pos: Vector2) -> void:
+	var r := STATUS_BADGE_RADIUS
+	var rw := STATUS_BADGE_RING_WIDTH
+	match badge_kind:
+		"BROKEN":
+			# 모든 상태 뱃지 공통 원형 규격 (반경 7.6, 파트 중심) + 파괴됨(파손 X) 엠블럼
+			canvas.draw_circle(pos, r, Color(0.16, 0.03, 0.05, 0.94))
+			canvas.draw_arc(pos, r, 0.0, TAU, 16, Color("ff3b4e"), rw)
+			canvas.draw_line(pos + Vector2(-4.0, -4.0), pos + Vector2(4.0, 4.0), Color("ff5c6a"), 2.4)
+			canvas.draw_line(pos + Vector2(4.0, -4.0), pos + Vector2(-4.0, 4.0), Color("ff5c6a"), 2.4)
+			canvas.draw_line(pos + Vector2(-3.2, -3.2), pos + Vector2(3.2, 3.2), Color("fff0f0"), 1.2)
+			canvas.draw_line(pos + Vector2(3.2, -3.2), pos + Vector2(-3.2, 3.2), Color("fff0f0"), 1.2)
+		"NO_POWER":
+			canvas.draw_circle(pos, r, Color(0.12, 0.06, 0.04, 0.94))
+			canvas.draw_arc(pos, r, 0.0, TAU, 16, Color("ff5252"), rw)
+			canvas.draw_line(pos + Vector2(1.7, -4.6), pos + Vector2(-2.3, 0.5), Color("ffd866"), 2.0)
+			canvas.draw_line(pos + Vector2(-2.3, 0.5), pos + Vector2(2.3, 0.5), Color("ffd866"), 2.0)
+			canvas.draw_line(pos + Vector2(2.3, 0.5), pos + Vector2(-1.7, 4.7), Color("ffd866"), 2.0)
+		"NO_AMMO":
+			canvas.draw_circle(pos, r, Color(0.14, 0.09, 0.03, 0.94))
+			canvas.draw_arc(pos, r, 0.0, TAU, 16, Color("ffae42"), rw)
+			canvas.draw_rect(Rect2(pos - Vector2(2.8, 4.0), Vector2(5.6, 8.0)), Color("ffd875"), true)
+			canvas.draw_line(pos + Vector2(-2.8, -1.5), pos + Vector2(2.8, -1.5), Color(0.24, 0.14, 0.04, 0.85), 1.2)
+		"OVERHEAT":
+			canvas.draw_circle(pos, r, Color(0.18, 0.05, 0.03, 0.94))
+			canvas.draw_arc(pos, r, 0.0, TAU, 16, Color("ff6e38"), rw)
+			canvas.draw_circle(pos, 3.6, Color("ff9b42"))
+			canvas.draw_circle(pos, 1.8, Color("fff0b0"))
 
 func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, show_power_grid: bool = false, crew_size: float = 28.0) -> void:
 	if model == null:
@@ -3040,28 +3812,36 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 		canvas.draw_rect(br, Color(0.05, 0.08, 0.14, 0.92), true)
 		canvas.draw_rect(Rect2(br.position, Vector2(30.0 * prog, 4.5)), Color("ffd866"), true)
 
-	# 3. Module Status Badges (ONI NO_POWER ⚡ / Fire 🔥 / Sabotage)
+	# 3. Module Status Badges (파트당 1개 표시: BROKEN 단독 최우선 / 그 외 동일 우선순위 다중 뱃지 순환 표시)
+	var badge_t := badge_time_override if badge_time_override >= 0.0 else now_s
 	for p in model.parts:
-		var center := Vector2(p.cell) * BalanceData.CELL + offset
+		var center := p.local_center_px() + offset
 		if part_fires.has(p.uid):
 			var fr := 8.0 + 5.0 * (float(part_fires[p.uid]) / 100.0) + 1.8 * sin(now_s * 12.0 + float(p.uid))
 			canvas.draw_circle(center, fr, Color(1.0, 0.36, 0.12, 0.55))
 			canvas.draw_circle(center + Vector2(0, -2), fr * 0.55, Color(1.0, 0.86, 0.32, 0.85))
-		if str(part_status.get(p.uid, "")) == "NO_POWER" and (show_power_grid or fmod(now_s, 1.2) < 0.75):
-			var bp := center + Vector2(10, -10)
-			canvas.draw_circle(bp, 6.5, Color(0.12, 0.06, 0.04, 0.88))
-			canvas.draw_arc(bp, 6.5, 0.0, TAU, 12, Color("ff5252"), 1.5)
-			canvas.draw_line(bp + Vector2(1.5, -4), bp + Vector2(-2.0, 0.5), Color("ffd866"), 1.8)
-			canvas.draw_line(bp + Vector2(-2.0, 0.5), bp + Vector2(2.0, 0.5), Color("ffd866"), 1.8)
-			canvas.draw_line(bp + Vector2(2.0, 0.5), bp + Vector2(-1.5, 4.2), Color("ffd866"), 1.8)
-		elif weapon_mag.has(p.uid) and int(weapon_mag[p.uid]) <= 0:
-			var ap := center + Vector2(-10, -10)
-			canvas.draw_circle(ap, 6.2, Color(0.14, 0.09, 0.03, 0.90))
-			canvas.draw_arc(ap, 6.2, 0.0, TAU, 12, Color("ffae42"), 1.5)
-			canvas.draw_rect(Rect2(ap - Vector2(2.5, 3.5), Vector2(5.0, 7.0)), Color("ffd875"), true)
-		if float(part_temp_c.get(p.uid, 24.0)) > 80.0:
-			var tp := center + Vector2(-10, 10)
-			canvas.draw_circle(tp, 5.5, Color(1.0, 0.28, 0.14, 0.82))
+		var active_badges := get_part_active_badges(p)
+		if active_badges.is_empty():
+			continue
+		var primary_badge := get_part_primary_badge(p, badge_t)
+		if primary_badge == "BROKEN":
+			draw_status_badge(canvas, "BROKEN", center)
+		else:
+			var is_cycling := active_badges.size() > 1
+			var bpos := center
+			if primary_badge == "NO_POWER" and (show_power_grid or is_cycling or fmod(now_s, 1.2) < 0.75):
+				draw_status_badge(canvas, "NO_POWER", bpos)
+			elif primary_badge == "NO_AMMO":
+				draw_status_badge(canvas, "NO_AMMO", bpos)
+			elif primary_badge == "OVERHEAT":
+				draw_status_badge(canvas, "OVERHEAT", bpos)
+			if is_cycling:
+				var cur_idx := active_badges.find(primary_badge)
+				var total_b := active_badges.size()
+				var dot_span := float(total_b - 1) * 4.4
+				for di in total_b:
+					var dpos := bpos + Vector2(-dot_span * 0.5 + float(di) * 4.4, STATUS_BADGE_RADIUS + 3.0)
+					canvas.draw_circle(dpos, 1.5 if di == cur_idx else 1.1, Color.WHITE if di == cur_idx else Color(0.70, 0.78, 0.88, 0.50))
 
 	# 3b. Cosmoteer Reactor Meltdown Shockwaves
 	for ex in active_explosions:
@@ -3072,6 +3852,33 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 		canvas.draw_circle(ex_pos, ex_r * 0.58, Color(1.0, 0.58, 0.18, 0.36 * ex_a))
 		canvas.draw_arc(ex_pos, ex_r, 0.0, TAU, 36, Color(1.0, 0.88, 0.42, 0.92 * ex_a), 5.0 * ex_a + 1.5)
 		canvas.draw_arc(ex_pos, ex_r * 0.72, 0.0, TAU, 28, Color(0.42, 0.95, 1.0, 0.75 * ex_a), 3.0 * ex_a + 1.0)
+
+	# 2b. Active Auto-Repair Progress Bars & Welding Sparks (전투 중 승조원 자동 수리 진행도 바 & 용접 아크)
+	if not repair_progress.is_empty():
+		for rkey_v in repair_progress.keys():
+			var rkey := str(rkey_v)
+			var rprog := clampf(float(repair_progress[rkey_v]), 0.0, 1.0)
+			var rpos := Vector2.ZERO
+			var rvalid := false
+			if rkey.begins_with("part:"):
+				var ruid := int(rkey.substr(5))
+				var rp := model.part_by_uid(ruid)
+				if rp != null and rp.hp < rp.max_hp - 0.1:
+					rpos = rp.local_center_px() + offset
+					rvalid = true
+			elif rkey.begins_with("wire:"):
+				var coords := rkey.substr(5).split(",")
+				if coords.size() == 2:
+					var wcell_r := Vector2i(int(coords[0]), int(coords[1]))
+					if model.part_at(wcell_r) != null:
+						rpos = Vector2(wcell_r) * BalanceData.CELL + offset
+						rvalid = true
+			if not rvalid:
+				continue
+			var rbar := Rect2(rpos + Vector2(-15.0, -16.5), Vector2(30.0, 4.4))
+			canvas.draw_rect(rbar, Color(0.03, 0.08, 0.12, 0.92), true)
+			canvas.draw_rect(Rect2(rbar.position, Vector2(30.0 * rprog, 4.4)), Color("46f2b4"), true)
+			canvas.draw_rect(rbar, Color(0.55, 1.0, 0.84, 0.85), false, 1.0)
 
 	# 4. Authentic FTL Crew Visuals
 	for c in crew:
@@ -3084,6 +3891,23 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 				var nxt: Vector2 = Vector2(wp as Vector2i) * BalanceData.CELL + offset
 				canvas.draw_line(prev, nxt, Color(0.45, 1.0, 0.68, 0.45), 1.6)
 				prev = nxt
+		if str(c.state) == "repair":
+			var weld_tgt := cpos + Vector2(c.facing) * 10.0
+			if str(c.job_kind) == "repair_part" and int(c.get("job_uid", -1)) >= 0:
+				var wpart_v := model.part_by_uid(int(c.job_uid))
+				if wpart_v != null:
+					weld_tgt = wpart_v.local_center_px() + offset
+			elif str(c.job_kind) == "repair_wire":
+				weld_tgt = Vector2(c.job_target as Vector2i) * BalanceData.CELL + offset
+			var spark_pulse := 0.55 + 0.45 * sin(now_s * 24.0 + float(c.id) * 2.1)
+			canvas.draw_line(cpos, weld_tgt, Color(0.32, 0.98, 0.86, 0.68 * spark_pulse), 2.2)
+			canvas.draw_line(cpos, weld_tgt, Color(0.92, 1.0, 0.96, 0.85 * spark_pulse), 1.0)
+			canvas.draw_circle(weld_tgt, 3.2 + 2.0 * spark_pulse, Color(0.35, 1.0, 0.84, 0.55))
+			canvas.draw_circle(weld_tgt, 1.8, Color("fff4b0", 0.95))
+			for sp_i in 3:
+				var sa := now_s * 14.0 + float(sp_i) * 2.1 + float(c.id)
+				var sdir := Vector2(cos(sa), sin(sa)) * (4.0 + 3.5 * spark_pulse)
+				canvas.draw_line(weld_tgt, weld_tgt + sdir, Color("ffd866", 0.88), 1.3)
 		FtlCrew.draw_crew_sprite(
 			canvas,
 			cpos,

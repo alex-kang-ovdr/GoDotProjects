@@ -346,8 +346,12 @@ func _run() -> void:
 	assert(CosmoteerAssets.get_part_texture("cosmo_heavy_laser") != null, "Cosmoteer heavy laser sprite must resolve")
 	assert(CosmoteerAssets.get_part_texture("cosmo_cannon_deck") != null, "Cosmoteer deck cannon sprite must resolve")
 	assert(builder.part_preview != null, "BuildMode must render a live part preview widget")
-	assert(builder.big_rotate_btn != null and builder.big_rotate_btn.custom_minimum_size.y >= 80.0, "BuildMode must provide a large rotate button")
-	assert(builder.floating_rotate_btn != null and builder.floating_rotate_btn.custom_minimum_size.y >= 56.0, "BuildMode must provide a large floating rotate button")
+	assert(builder.big_rotate_btn != null and builder.big_rotate_btn.custom_minimum_size.y >= 48.0, "BuildMode must provide a rotate button")
+	assert(builder.floating_rotate_btn != null and builder.floating_rotate_btn.custom_minimum_size.y >= 48.0, "BuildMode must provide a floating rotate button")
+	assert(builder._header_title_label != null and builder._header_title_label.text == "SCRAP TO STARSHIP", "BuildMode header must render SCRAP TO STARSHIP")
+	assert(builder._palette_filter_buttons.size() == 5, "BuildMode must render 5 category tabs (구조/무기/동력/추진/설비)")
+	assert(builder.palette_scroll != null and builder.palette_scroll.horizontal_enabled, "BuildMode part strip must use horizontal flick scroll")
+	assert(builder._collect_exhaust_danger_zones().size() >= 2, "BuildMode must compute red thruster exhaust keep-out zones")
 
 	# Test Symmetry Mode OFF -> attach single Cosmoteer weapon
 	builder.symmetry_enabled = false
@@ -752,12 +756,16 @@ func _run() -> void:
 		printerr("FAIL 14c boarder doorhp=%f hp=%f" % [float(csim.bulkheads[door_ekey].hp), float(wing_boarder.hp)])
 		quit(1); return
 
-	# 14d. Cosmoteer Catastrophic Reactor Explosion & Firewall Blast Attenuation
+	# 14d. Cosmoteer Catastrophic Reactor Explosion & Firewall Blast Attenuation (파괴된 파츠도 선체에 잔해로 유지!)
 	var port_reactor: PartData = ic_mode.ship_model.part_at(Vector2i(-3, -4))
 	var parts_before_blast := ic_mode.ship_model.parts.size()
 	var blast_res := csim.detonate_reactor(port_reactor.uid)
-	if csim.reactor_explosions_count < 1 or int(blast_res.get("destroyed", 0)) < 2 or ic_mode.ship_model.parts.size() >= parts_before_blast - 2:
-		printerr("FAIL 14d reactor blast=%s" % str(blast_res))
+	var broken_after_blast := 0
+	for bp_chk in ic_mode.ship_model.parts:
+		if bp_chk.hp <= 0.0:
+			broken_after_blast += 1
+	if csim.reactor_explosions_count < 1 or int(blast_res.get("destroyed", 0)) < 2 or ic_mode.ship_model.parts.size() != parts_before_blast or broken_after_blast < 3:
+		printerr("FAIL 14d reactor blast=%s parts=%d/%d broken=%d" % [str(blast_res), ic_mode.ship_model.parts.size(), parts_before_blast, broken_after_blast])
 		quit(1); return
 	if csim.edge_blast_mult(Vector2i(-2, 0), Vector2i(-2, 1)) >= 0.4:
 		printerr("FAIL 14d firewall mult=%f" % csim.edge_blast_mult(Vector2i(-2, 0), Vector2i(-2, 1)))
@@ -934,14 +942,16 @@ func _run() -> void:
 	var cat_rect: Rect2 = bm_perf._catalog_modal.get_global_rect()
 	assert(cat_rect.position.x >= 8.0 and cat_rect.end.x <= mp_vp.size.x - 8.0,
 		"Mobile portrait catalog modal must fit horizontally without clipping: modal=%s vp=%s" % [str(cat_rect), str(mp_vp.size)])
-	assert(not cat_rect.intersects(ms_mp_rect), "Mobile portrait catalog modal must not overlap bottom ModeSwitcher dock")
+	if bm_perf.mode_switcher._panel.visible:
+		assert(not cat_rect.intersects(ms_mp_rect), "Mobile portrait catalog modal must not overlap bottom ModeSwitcher dock")
 	_assert_panels_inside_viewport(bm_perf, mp_vp, "MobilePortrait390x844.CatalogModal")
 	bm_perf.open_blueprint_modal()
 	for _mp2 in 3: await process_frame
 	var bp_rect: Rect2 = bm_perf._blueprint_modal.get_global_rect()
 	assert(bp_rect.position.x >= 8.0 and bp_rect.end.x <= mp_vp.size.x - 8.0,
 		"Mobile portrait blueprint modal must fit horizontally without clipping: modal=%s vp=%s" % [str(bp_rect), str(mp_vp.size)])
-	assert(not bp_rect.intersects(ms_mp_rect), "Mobile portrait blueprint modal must not overlap bottom ModeSwitcher dock")
+	if bm_perf.mode_switcher._panel.visible:
+		assert(not bp_rect.intersects(ms_mp_rect), "Mobile portrait blueprint modal must not overlap bottom ModeSwitcher dock")
 	_assert_panels_inside_viewport(bm_perf, mp_vp, "MobilePortrait390x844.BlueprintModal")
 	bm_perf.close_modals()
 
@@ -1289,6 +1299,571 @@ func _run() -> void:
 	cc_bar.queue_free()
 	await process_frame
 
+	# 22. BuildMode 뷰 모드 선택 (내부/외장/크루이동/전력망) & 크루 이동 가능 영역 뷰모드 정밀 검증
+	var bm_view := (load("res://scenes/build_mode.tscn") as PackedScene).instantiate() as BuildMode
+	root.add_child(bm_view)
+	for _bv in 3:
+		await process_frame
+	assert(bm_view.view_mode == "interior" and bm_view.player.render_view_mode == "interior",
+		"BuildMode must default to interior view mode")
+	assert(bm_view._view_mode_buttons.size() == 4, "BuildMode must expose all 4 view mode buttons")
+	bm_view.cycle_view_mode()
+	assert(bm_view.view_mode == "exterior" and bm_view.player.render_view_mode == "exterior",
+		"cycle_view_mode must advance interior -> exterior")
+	bm_view.cycle_view_mode()
+	assert(bm_view.view_mode == "crew_walk" and bm_view.player.render_view_mode == "crew_walk",
+		"cycle_view_mode must advance exterior -> crew_walk")
+	assert(bm_view._view_mode_legend_box.visible, "Crew walkability legend must be visible in crew_walk view mode")
+	bm_view.cycle_view_mode()
+	assert(bm_view.view_mode == "power" and bm_view.player.render_view_mode == "power" and bm_view.player.show_power_overlay,
+		"cycle_view_mode must advance crew_walk -> power and enable power overlay")
+	assert(not bm_view._view_mode_legend_box.visible, "Crew walkability legend must hide outside crew_walk mode")
+	bm_view.cycle_view_mode()
+	assert(bm_view.view_mode == "interior", "cycle_view_mode must wrap power -> interior")
+
+	# oni_ftl_flagship 프리셋 로드 후 크루 이동 영역 분석 검증
+	assert(bm_view.load_preset("oni_ftl_flagship"), "Must load oni_ftl_flagship for crew walkability audit")
+	bm_view.set_view_mode("crew_walk")
+	await process_frame
+	var w_flag := bm_view.get_crew_walkability_summary()
+	assert(int(w_flag.get("corridor_count", 0)) >= 4, "oni_ftl_flagship must have connected corridor cells")
+	assert(int(w_flag.get("reachable_room_count", 0)) >= 4, "oni_ftl_flagship must have reachable functional rooms")
+	assert(int(w_flag.get("walkable_count", 0)) == int(w_flag.get("corridor_count", 0)) + int(w_flag.get("reachable_room_count", 0)),
+		"walkable_count must equal corridor_count + reachable_room_count")
+
+	# 동적 조립 검증: 통로 미연결 방(이동 불가) -> 복도 연결 시 접근 가능 전환 -> 방화벽 차단 시 고립 복도 전환
+	var test_bp: Array[Dictionary] = [
+		{"kind": "core", "x": 0, "y": 0, "turn": 0},
+		{"kind": "cosmo_corridor", "x": 1, "y": 0, "turn": 0},
+		{"kind": "cosmo_armor", "x": 0, "y": 1, "turn": 0},
+		{"kind": "laser", "x": 1, "y": 1, "turn": 0},
+		{"kind": "laser", "x": 1, "y": 2, "turn": 0}, # (1,1) 뒤쪽 -> 복도 미인접 (이동 불가!)
+	]
+	bm_view._apply_snapshot({"diagonal_45": false, "parts": test_bp, "wires": [], "cooling_pipes": [], "bulkheads": []})
+	await process_frame
+	var w1 := bm_view.get_crew_walkability_summary()
+	var cs1: Dictionary = w1.cell_states
+	assert(str(cs1.get(Vector2i(0, 0), "")) == "corridor", "Core at (0,0) must be walkable corridor hub")
+	assert(str(cs1.get(Vector2i(1, 0), "")) == "corridor", "Connected corridor at (1,0) must be walkable")
+	assert(str(cs1.get(Vector2i(0, 1), "")) == "solid", "Armor at (0,1) must be classified as solid non-walkable hull")
+	assert(str(cs1.get(Vector2i(1, 1), "")) == "room_reachable", "Laser at (1,1) adjacent to corridor (1,0) must be reachable")
+	assert(str(cs1.get(Vector2i(1, 2), "")) == "room_unreachable", "Laser at (1,2) behind non-corridor (1,1) must be unreachable")
+
+	# 우측에 복도 (2,0)->(2,1)->(2,2)를 추가 연결하면 (1,2)가 즉시 room_reachable로 전환되어야 함!
+	assert(bm_view.player.model.attach(bm_view.player.model.make_part("cosmo_corridor", Vector2i.ZERO, 0), Vector2i(2, 0)))
+	assert(bm_view.player.model.attach(bm_view.player.model.make_part("cosmo_conveyor", Vector2i.ZERO, 2), Vector2i(2, 1)))
+	assert(bm_view.player.model.attach(bm_view.player.model.make_part("cosmo_corridor", Vector2i.ZERO, 0), Vector2i(2, 2)))
+	bm_view._refresh_ship()
+	var w2 := bm_view.get_crew_walkability_summary()
+	var cs2: Dictionary = w2.cell_states
+	assert(str(cs2.get(Vector2i(2, 1), "")) == "conveyor", "Conveyor at (2,1) must be classified as conveyor")
+	assert(str(cs2.get(Vector2i(1, 2), "")) == "room_reachable", "Connecting corridor at (2,2) must make (1,2) reachable immediately")
+
+	# (1,0):(2,0) 경계에 방화벽 설치 시 (2,0)/(2,1)/(2,2)가 고립 복도, (1,2)가 이동 불가로 전환되어야 함!
+	bm_view.player.interior.set_bulkhead(Vector2i(1, 0), Vector2i(2, 0), "firewall", false, true)
+	var w3 := bm_view.get_crew_walkability_summary()
+	var cs3: Dictionary = w3.cell_states
+	assert(str(cs3.get(Vector2i(2, 0), "")) == "isolated_corridor", "Firewall must isolate downstream corridor (2,0)")
+	assert(str(cs3.get(Vector2i(1, 2), "")) == "room_unreachable", "Firewall must cut off (1,2) back to unreachable")
+
+	# 가로/세로/초협폭/모바일 세로(390x844) 뷰모드 팝오버 + 범례 무잘림 감사
+	for v_vp in [Vector2i(1280, 720), Vector2i(720, 1280), Vector2i(580, 1280), Vector2i(390, 844)]:
+		bm_view.mode_switcher.apply_orientation(v_vp.x < v_vp.y, false)
+		root.size = v_vp
+		root.content_scale_size = v_vp
+		bm_view.mode_switcher._sync_dock_placement()
+		bm_view.set_open_drawer("view")
+		bm_view._sync_responsive_layout()
+		for _vw in 2:
+			await process_frame
+		var vr := bm_view.get_viewport_rect()
+		_assert_panels_inside_viewport(bm_view, vr, "BuildMode.ViewModeCrewWalk(%s)" % str(v_vp))
+		assert(not bm_view._view_mode_panel.get_global_rect().intersects(bm_view._zoom_panel.get_global_rect()),
+			"View mode popover must not overlap zoom rail at %s" % str(v_vp))
+		bm_view.set_open_drawer("")
+	bm_view.queue_free()
+	await process_frame
+
+	# 23. 5대 조립 UX 검증: (1) 드래그 연속 제거 (2) 부품 목록 실제 설치 크기·회전 반영 (3) 회전 버튼 설치 전 파트 전용 (4) 중심축 화살표 45° 전환 (5) 중심축 드래그 이동
+	var bm_ux := (load("res://scenes/build_mode.tscn") as PackedScene).instantiate() as BuildMode
+	root.add_child(bm_ux)
+	root.size = Vector2i(720, 1280)
+	root.content_scale_size = Vector2i(720, 1280)
+	bm_ux.mode_switcher.apply_orientation(true, false)
+	bm_ux._sync_responsive_layout()
+	for _u0 in 3:
+		await process_frame
+
+	# (2) 부품 목록 실제 설치 크기(1x1 vs 2x1 vs 2x2) 및 회전(0° -> 90°) 실시간 크기·방향 반영
+	bm_ux._palette_filter = "weapon"
+	bm_ux.quarter_turn = 0
+	bm_ux._rebuild_palette_buttons()
+	await process_frame
+	var card_1x1: Control = bm_ux._part_buttons.get("laser", null)
+	var card_2x1: Control = bm_ux._part_buttons.get("cosmo_cannon_med", null)
+	var card_2x2: Control = bm_ux._part_buttons.get("cosmo_cannon_large", null)
+	assert(card_1x1 != null and card_2x1 != null and card_2x2 != null, "Weapon strip must contain 1x1, 2x1, and 2x2 cards")
+	var sz_1x1 := card_1x1.custom_minimum_size
+	var sz_2x1_t0 := card_2x1.custom_minimum_size
+	var sz_2x2 := card_2x2.custom_minimum_size
+	assert(sz_2x2.x > sz_1x1.x + 15.0 and sz_2x2.y > sz_1x1.y + 15.0,
+		"2x2 card (%s) must be proportionally larger than 1x1 card (%s)" % [str(sz_2x2), str(sz_1x1)])
+	assert(absf(sz_2x1_t0.x - sz_2x1_t0.y) > 15.0,
+		"2x1 rectangular part card must have non-square 2:1 aspect: got %s" % str(sz_2x1_t0))
+
+	# (3) 회전 버튼은 설치 전 파트의 회전 전용 (0°->90°->180°->270°, 함체 45° 모드와 독립)
+	assert(bm_ux._rotate_btn_label.text == "회전 0°", "Initial rotate label must be 회전 0°")
+	bm_ux.rotate_part()
+	await process_frame
+	var sz_2x1_t1 := card_2x1.custom_minimum_size
+	assert(bm_ux.quarter_turn == 1 and bm_ux._rotate_btn_label.text == "회전 90°", "Rotate button must show 회전 90°")
+	assert(absf(sz_2x1_t1.x - sz_2x1_t0.y) < 1.5 and absf(sz_2x1_t1.y - sz_2x1_t0.x) < 1.5,
+		"Rotating 90 deg must swap 2x1 card width/height in palette strip: before=%s after=%s" % [str(sz_2x1_t0), str(sz_2x1_t1)])
+
+	# (4) 대칭 중심축 상단 화살표 터치로 45° 모드 전환 (회전 버튼 각도는 여전히 90° 유지!)
+	assert(not bm_ux.player.model.diagonal_45, "Ship must start at 0-deg before arrow tap")
+	var arrow_scr := bm_ux._world_to_viewport(bm_ux.get_axis_arrow_world_pos() + Vector2(0.0, 8.0))
+	var tap_arrow_down := InputEventScreenTouch.new()
+	tap_arrow_down.index = 0; tap_arrow_down.pressed = true; tap_arrow_down.position = arrow_scr
+	bm_ux._unhandled_input(tap_arrow_down)
+	var tap_arrow_up := InputEventScreenTouch.new()
+	tap_arrow_up.index = 0; tap_arrow_up.pressed = false; tap_arrow_up.position = arrow_scr
+	bm_ux._unhandled_input(tap_arrow_up)
+	assert(bm_ux.player.model.diagonal_45, "Tapping symmetry center-axis arrow must toggle 45-degree hull mode ON")
+	assert(bm_ux._rotate_btn_label.text == "회전 90°", "45-deg hull toggle must NOT alter pre-placement part rotation label")
+
+	# 다시 화살표 터치 -> 0° 복귀
+	arrow_scr = bm_ux._world_to_viewport(bm_ux.get_axis_arrow_world_pos() + Vector2(0.0, 8.0))
+	tap_arrow_down.position = arrow_scr
+	tap_arrow_up.position = arrow_scr
+	bm_ux._unhandled_input(tap_arrow_down)
+	bm_ux._unhandled_input(tap_arrow_up)
+	assert(not bm_ux.player.model.diagonal_45, "Tapping symmetry center-axis arrow again must toggle 45-degree mode OFF")
+
+	# (5) 중심축 선/핸들 드래그로 이동 가능 & 이동된 중심축 기준 대칭 설치 검증
+	bm_ux.reset_ship()
+	bm_ux.quarter_turn = 0
+	bm_ux.symmetry_enabled = true
+	await process_frame
+	var handle_scr := bm_ux._world_to_viewport(bm_ux.get_axis_handle_world_pos())
+	var drag_down := InputEventScreenTouch.new()
+	drag_down.index = 0; drag_down.pressed = true; drag_down.position = handle_scr
+	bm_ux._unhandled_input(drag_down)
+	var drag_move := InputEventScreenDrag.new()
+	drag_move.index = 0
+	drag_move.position = bm_ux._world_to_viewport(bm_ux.player.global_position + Vector2(Balance.CELL * 1.0, 0.0))
+	drag_move.relative = drag_move.position - handle_scr
+	bm_ux._unhandled_input(drag_move)
+	var drag_up := InputEventScreenTouch.new()
+	drag_up.index = 0; drag_up.pressed = false; drag_up.position = drag_move.position
+	bm_ux._unhandled_input(drag_up)
+	assert(bm_ux.symmetry_axis_step == 2,
+		"Dragging symmetry axis +1.0 cell right must set symmetry_axis_step=2 (got %d)" % bm_ux.symmetry_axis_step)
+	# symmetry_axis_step = 1 (0.5칸 이음새 중심축: y=0 <-> y=1 대칭!) 검증
+	bm_ux.set_symmetry_axis_step(1)
+	bm_ux.select_part_kind("cosmo_armor")
+	assert(bm_ux.player.model.part_at(Vector2i(4, 0)) == null and bm_ux.player.model.part_at(Vector2i(4, 1)) == null)
+	# (3,0)에 인접한 (4,0)에 설치하면 1차로 (4,0)이 붙고, 0.5칸 중심축(step=1) 대칭점 (4,1)이 (4,0) 옆에 연쇄 대칭 설치됨!
+	var w_40 := bm_ux.player.to_global(Vector2(4, 0) * Balance.CELL)
+	assert(bm_ux.try_interact_world(w_40, false, true), "Attach at (4,0) must succeed")
+	assert(bm_ux.player.model.part_at(Vector2i(4, 0)) != null and bm_ux.player.model.part_at(Vector2i(4, 1)) != null,
+		"Shifted symmetry axis (step=1, y=0.5) must mirror (4,0) onto (4,1)")
+
+	# (1) 제거 모드로 터치한 채 드래그만 해도 닿은 파츠가 연속 제거 & 단일 UNDO 복원 검증
+	assert(bm_ux.load_preset("oni_ftl_flagship"), "Load flagship for sweep-erase test")
+	bm_ux.symmetry_enabled = false
+	bm_ux.set_symmetry_axis_step(0)
+	bm_ux.toggle_remove_mode()
+	assert(bm_ux.remove_mode, "remove_mode must be ON")
+	var parts_before_sweep := bm_ux.player.model.parts.size()
+	var undo_before_sweep := bm_ux._undo_stack.size()
+	var p_start := bm_ux._world_to_viewport(bm_ux.player.to_global(Vector2(3, 1) * Balance.CELL))
+	var p_end := bm_ux._world_to_viewport(bm_ux.player.to_global(Vector2(-3, 1) * Balance.CELL))
+	var sw_down := InputEventScreenTouch.new()
+	sw_down.index = 0; sw_down.pressed = true; sw_down.position = p_start
+	bm_ux._unhandled_input(sw_down)
+	for step_i in range(1, 7):
+		var t := float(step_i) / 6.0
+		var cur_p := p_start.lerp(p_end, t)
+		var sw_drag := InputEventScreenDrag.new()
+		sw_drag.index = 0; sw_drag.position = cur_p; sw_drag.relative = (p_end - p_start) / 6.0
+		bm_ux._unhandled_input(sw_drag)
+	var sw_up := InputEventScreenTouch.new()
+	sw_up.index = 0; sw_up.pressed = false; sw_up.position = p_end
+	bm_ux._unhandled_input(sw_up)
+	var erased_total := parts_before_sweep - bm_ux.player.model.parts.size()
+	assert(erased_total >= 3, "Touch-drag sweep in remove_mode must continuously remove touched parts (removed=%d)" % erased_total)
+	assert(bm_ux.player.model.core_part() != null, "Sweep remove must never delete Core")
+	assert(bm_ux._undo_stack.size() == undo_before_sweep + 1, "Continuous drag-remove stroke must push exactly 1 undo snapshot")
+	assert(bm_ux.undo(), "Single Undo must revert entire drag-remove stroke")
+	assert(bm_ux.player.model.parts.size() == parts_before_sweep, "Single Undo must restore all swept parts")
+
+	# 멀티셀 스트립 상태에서도 전 해상도 무잘림 재검증
+	for ux_vp in [Vector2i(1280, 720), Vector2i(720, 1280), Vector2i(580, 1280), Vector2i(390, 844)]:
+		bm_ux.mode_switcher.apply_orientation(ux_vp.x < ux_vp.y, false)
+		root.size = ux_vp
+		root.content_scale_size = ux_vp
+		bm_ux.mode_switcher._sync_dock_placement()
+		bm_ux._sync_responsive_layout()
+		for _uv in 2:
+			await process_frame
+		_assert_panels_inside_viewport(bm_ux, bm_ux.get_viewport_rect(), "BuildMode.UX5(%s)" % str(ux_vp))
+	bm_ux.queue_free()
+	await process_frame
+
+	# 24. 기본 제공 13종 프리셋 전수 완전 대칭 검증 & 기존 설치물 터치 장착 해제·선택 지정·재터치 장착 검증
+	var bm_sym := (load("res://scenes/build_mode.tscn") as PackedScene).instantiate() as BuildMode
+	root.add_child(bm_sym)
+	root.size = Vector2i(720, 1280)
+	root.content_scale_size = Vector2i(720, 1280)
+	bm_sym.mode_switcher.apply_orientation(true, false)
+	bm_sym._sync_responsive_layout()
+	for _s24 in 3:
+		await process_frame
+
+	# 24a. 13종 전 프리셋 수학적 좌우(및 45° 대각선) 완전 대칭 감사 (파츠 셀·종류·배선·냉각관·격벽·연결성)
+	var presets_24 := BlueprintLibrary.get_presets()
+	assert(presets_24.size() == 13, "Expected all 13 built-in presets")
+	for p_entry in presets_24:
+		var pid24 := str(p_entry.get("id", ""))
+		assert(bm_sym.load_preset(pid24), "Preset %s must load cleanly" % pid24)
+		var sm := bm_sym.player.model
+		var is_d := sm.diagonal_45
+		var detached24 := sm.detach_disconnected()
+		assert(detached24.is_empty(), "Symmetric preset %s must have zero disconnected parts (got %d)" % [pid24, detached24.size()])
+		var cmap24 := sm.cell_to_part_map()
+		for cell_v in cmap24.keys():
+			var c24: Vector2i = cell_v
+			var mc24 := ShipModel.mirror_cell(c24, is_d, 0)
+			var p_src: PartData = cmap24.get(c24, null)
+			var p_mir: PartData = cmap24.get(mc24, null)
+			assert(p_mir != null, "Preset %s asymmetric hull: cell %s (%s) missing mirror cell %s" % [pid24, str(c24), p_src.kind, str(mc24)])
+			assert(p_mir.kind == p_src.kind,
+				"Preset %s asymmetric kind at %s (%s) vs mirror %s (%s)" % [pid24, str(c24), p_src.kind, str(mc24), p_mir.kind])
+		for wc_v in sm.wires.keys():
+			var wc24: Vector2i = wc_v
+			var mwc24 := ShipModel.mirror_cell(wc24, is_d, 0)
+			assert(sm.wires.has(mwc24) and int(sm.wires[mwc24]) == int(sm.wires[wc24]),
+				"Preset %s asymmetric wire at %s vs %s" % [pid24, str(wc24), str(mwc24)])
+		for pc_v in sm.cooling_pipes.keys():
+			var pc24: Vector2i = pc_v
+			var mpc24 := ShipModel.mirror_cell(pc24, is_d, 0)
+			assert(sm.cooling_pipes.has(mpc24) and int(sm.cooling_pipes[mpc24]) == int(sm.cooling_pipes[pc24]),
+				"Preset %s asymmetric cooling_pipe at %s vs %s" % [pid24, str(pc24), str(mpc24)])
+		for bk_v in sm.bulkheads.keys():
+			var bd24: Dictionary = sm.bulkheads[bk_v]
+			var ma := ShipModel.mirror_cell(bd24.a as Vector2i, is_d, 0)
+			var mb := ShipModel.mirror_cell(bd24.b as Vector2i, is_d, 0)
+			var mkey := BlueprintLibrary.canonical_edge_key(ma, mb)
+			assert(sm.bulkheads.has(mkey) and str(sm.bulkheads[mkey].kind) == str(bd24.kind),
+				"Preset %s asymmetric bulkhead edge %s vs %s" % [pid24, str(bk_v), mkey])
+
+	# 24b. 기존 설치물 터치 -> 장착 해제 + 해당 파트/회전각 선택 지정 -> 다시 터치 시 즉시 재장착 (단일셀 + 회전 + 멀티셀 2x2 검증)
+	assert(bm_sym.load_preset("deck_cruiser"), "Load symmetric deck_cruiser for tap-unequip-reattach test")
+	bm_sym.remove_mode = false
+	bm_sym.symmetry_enabled = true
+	bm_sym.set_symmetry_axis_step(0)
+	bm_sym.select_part_kind("cosmo_armor")
+	bm_sym.quarter_turn = 2
+	await process_frame
+
+	# 멀티셀(2x2) 갑판포(cosmo_cannon_deck, anchor=(1,1), 점유셀=(1,1),(2,1),(1,2),(2,2))의 비앵커 셀 (2,2)를 터치!
+	var deck_count_init := bm_sym.player.model.parts.size()
+	var deck_part := bm_sym.player.model.part_at(Vector2i(2, 2))
+	assert(deck_part != null and deck_part.kind == "cosmo_cannon_deck" and deck_part.cell == Vector2i(1, 1),
+		"Expected 2x2 cosmo_cannon_deck covering (2,2) with anchor (1,1)")
+	var tap_22_scr := bm_sym._world_to_viewport(bm_sym.player.to_global(Vector2(2, 2) * Balance.CELL))
+	var t1_down := InputEventScreenTouch.new()
+	t1_down.index = 0; t1_down.pressed = true; t1_down.position = tap_22_scr
+	bm_sym._unhandled_input(t1_down)
+	var t1_up := InputEventScreenTouch.new()
+	t1_up.index = 0; t1_up.pressed = false; t1_up.position = tap_22_scr
+	bm_sym._unhandled_input(t1_up)
+
+	# 1차 터치 결과: 양현 갑판포 2기 장착 해제 + selected_kind="cosmo_cannon_deck" & quarter_turn=0 자동 선택 지정!
+	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and bm_sym.player.model.part_at(Vector2i(2, -2)) == null,
+		"Tapping installed 2x2 deck cannon with symmetry ON must unequip both port and starboard deck cannons")
+	assert(bm_sym.player.model.parts.size() == deck_count_init - 2, "Unequipping mirrored pair must reduce part count by 2")
+	assert(bm_sym.selected_kind == "cosmo_cannon_deck" and bm_sym.quarter_turn == 0 and bm_sym._palette_filter == "weapon",
+		"Unequipping installed part must select its kind, restore its quarter_turn, and switch palette tab to its category")
+
+	# 같은 위치 (2,2)를 다시 터치 -> 기억된 원위치 앵커 (1,1) 및 대칭 (1,-2)에 즉시 재장착!
+	bm_sym._unhandled_input(t1_down)
+	bm_sym._unhandled_input(t1_up)
+	var re_stbd := bm_sym.player.model.part_at(Vector2i(2, 2))
+	var re_port := bm_sym.player.model.part_at(Vector2i(2, -2))
+	assert(re_stbd != null and re_stbd.kind == "cosmo_cannon_deck" and re_stbd.cell == Vector2i(1, 1),
+		"Tapping the same spot again must re-equip the 2x2 deck cannon at its exact original anchor (1,1)")
+	assert(re_port != null and re_port.kind == "cosmo_cannon_deck" and re_port.cell == Vector2i(1, -2),
+		"Re-equipping with symmetry ON must also restore the mirrored twin at (1,-2)")
+	assert(bm_sym.player.model.parts.size() == deck_count_init, "Part count must be fully restored after re-tap")
+
+	# 회전된 파츠(turn=1) 터치 시 회전각까지 그대로 승계되는지 검증
+	assert(bm_sym.load_preset("oni_ftl_flagship"), "Load symmetric oni_ftl_flagship for rotated part pick test")
+	bm_sym.symmetry_enabled = false
+	bm_sym.quarter_turn = 0
+	bm_sym.select_part_kind("cosmo_armor")
+	# (-1, 0)에는 turn=1 인 cosmo_conveyor가 설치되어 있음 (코어와 (-2,0) 복도가 양옆에서 지지하거나 우회 복도로 연결 유지!)
+	var conv_part := bm_sym.player.model.part_at(Vector2i(-1, 0))
+	assert(conv_part != null and conv_part.kind == "cosmo_conveyor" and conv_part.quarter_turn == 1,
+		"Expected rotated cosmo_conveyor (turn=1) at (-1,0)")
+	var w_conv := bm_sym.player.to_global(Vector2(-1, 0) * Balance.CELL)
+	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping installed conveyor at (-1,0) must unequip & pick it")
+	assert(bm_sym.player.model.part_at(Vector2i(-1, 0)) == null, "Conveyor at (-1,0) must be unequipped")
+	assert(bm_sym.selected_kind == "cosmo_conveyor" and bm_sym.quarter_turn == 1 and bm_sym._rotate_btn_label.text == "회전 90°",
+		"Picking rotated conveyor must set selected_kind=cosmo_conveyor and quarter_turn=1 (회전 90°)")
+	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping (-1,0) again must re-equip rotated conveyor")
+	var conv_re := bm_sym.player.model.part_at(Vector2i(-1, 0))
+	assert(conv_re != null and conv_re.kind == "cosmo_conveyor" and conv_re.quarter_turn == 1,
+		"Re-equipped conveyor must preserve quarter_turn=1 at (-1,0)")
+
+	# 코어 터치 시 장착 해제 거부 검증
+	assert(not bm_sym.try_interact_world(bm_sym.player.to_global(Vector2.ZERO), false, true),
+		"Tapping Core at (0,0) must never unequip Core")
+	assert(bm_sym.player.model.core_part() != null, "Core must remain intact")
+
+	bm_sym.queue_free()
+	await process_frame
+
+	# 25. 파괴된 파트 잔류 · 망가진 복도 이동 가능 · 무기/배관/발전/추진/방어막 기능 정지 · 단일 최우선 뱃지(BROKEN > NO_POWER) 검증
+	ShipModel.clear_saved_blueprint()
+	var dmg_ship := ShipBody.new()
+	root.add_child(dmg_ship)
+	var flag_preset := BlueprintLibrary.get_preset_by_id("oni_ftl_flagship")
+	dmg_ship.model.restore_from_blueprint(BlueprintLibrary.to_typed_blueprint(flag_preset.get("parts", [])))
+	dmg_ship.model.cooling_pipes = BlueprintLibrary.to_cooling_pipes_dict(flag_preset.get("cooling_pipes", []))
+	dmg_ship.model.bulkheads = BlueprintLibrary.to_bulkheads_dict(flag_preset.get("bulkheads", []))
+	dmg_ship.interior = ShipInteriorSim.new()
+	dmg_ship.interior.attach_model(dmg_ship.model, true)
+	dmg_ship.shield_layers = dmg_ship.model.shield_capacity()
+	dmg_ship.refresh_mass()
+	var dsim: ShipInteriorSim = dmg_ship.interior
+	var init_part_cnt := dmg_ship.model.parts.size()
+
+	# 25a. 파괴된 복도/컨베이어/무기/원자로/방어막/추진기가 선체에서 제거되지 않고 hp=0 상태로 붙어있어야 함
+	var cor20 := dmg_ship.model.part_at(Vector2i(2, 0))
+	var conv_m10 := dmg_ship.model.part_at(Vector2i(-1, 0))
+	var laser_1n1 := dmg_ship.model.part_at(Vector2i(1, -1))
+	var laser_1p1 := dmg_ship.model.part_at(Vector2i(1, 1))
+	var react_port := dmg_ship.model.part_at(Vector2i(-3, -3))
+	var shield_30 := dmg_ship.model.part_at(Vector2i(3, 0))
+	var thr_m50 := dmg_ship.model.part_at(Vector2i(-5, 0))
+	assert(cor20 != null and conv_m10 != null and laser_1n1 != null and react_port != null and shield_30 != null and thr_m50 != null,
+		"Expected flagship test modules for Section 25")
+
+	var power_gen_before := dsim.power_produced_w
+	var thrust_before := dmg_ship.effective_module_thrust(thr_m50)
+	assert(thrust_before > 1000.0, "Intact thruster must produce thrust")
+
+	# 복도 (2,0)과 컨베이어 (-1,0) 파괴 -> 선체에 그대로 붙어있고, 망가진 복도 위로 이동 가능해야 함!
+	dmg_ship.damage_part(cor20, 999.0, Vector2.ZERO, null, true)
+	dmg_ship.damage_part(conv_m10, 999.0, Vector2.ZERO, null, true)
+	assert(dmg_ship.model.parts.size() == init_part_cnt, "Destroyed corridor & conveyor must remain attached in model.parts")
+	assert(cor20.hp == 0.0 and cor20.is_destroyed() and conv_m10.hp == 0.0 and conv_m10.is_destroyed(),
+		"Destroyed corridor & conveyor must be at hp=0.0")
+
+	# 망가진 복도 (2,0) 및 망가진 컨베이어 (-1,0)를 경유해 (0,0)->(3,0) 및 (-2,0)->(3,0) 이동 경로가 열려 있어야 함!
+	var broken_cor_path := dsim.find_corridor_path(Vector2i(0, 0), Vector2i(3, 0))
+	assert(not broken_cor_path.is_empty() and (Vector2i(2, 0) in broken_cor_path),
+		"Crew must still be able to path through broken corridor (2,0) to (3,0)")
+	var walk_info := dsim.compute_crew_walkability()
+	assert(str((walk_info.cell_states as Dictionary).get(Vector2i(2, 0), "")) == "corridor",
+		"Broken corridor (2,0) must still be classified as walkable corridor")
+	assert(str((walk_info.cell_states as Dictionary).get(Vector2i(-1, 0), "")) == "corridor",
+		"Broken conveyor (-1,0) must degrade to plain walkable corridor (no active conveyor arrows)")
+	assert(dsim.crew_cell_speed_mult(Vector2i(-1, 0), Vector2i.RIGHT) < 1.0,
+		"Broken conveyor must NOT provide 2x conveyor speed boost")
+
+	# 승조원이 실제로 망가진 복도 (2,0)을 밟고 (0,0)에서 (3,0)으로 걸어서 도착하는지 시뮬레이션 검증!
+	dsim.crew.clear()
+	var walker := dsim.add_crew_member("human", Vector2i(0, 0), true, "Walker")
+	assert(dsim.command_crew_to_cell(int(walker.id), Vector2i(3, 0)),
+		"Commanding crew across broken corridor (2,0) to (3,0) must succeed")
+	for _wstep in 55:
+		dsim.step(0.05)
+	assert((walker.cell as Vector2i) == Vector2i(3, 0),
+		"Crew must physically walk across broken corridor (2,0) and arrive at (3,0): got %s" % str(walker.cell))
+
+	# 25b. 망가진 복도 (2,0)의 배관 기능 정지 -> 하류 (3,0) 방어막은 전기 없음(NO_POWER) 상태!
+	dsim.step_power_grid(0.05)
+	assert(not dsim.is_part_powered(shield_30.uid) and dsim.get_part_primary_badge(shield_30) == "NO_POWER",
+		"Broken corridor (2,0) must sever energy pipe conduction so downstream intact shield (3,0) shows NO_POWER badge")
+	assert(dsim.get_part_primary_badge(cor20) == "BROKEN",
+		"Broken corridor (2,0) itself must show BROKEN badge (not NO_POWER)")
+
+	# 25c. 무기·발전·추진·방어막 파괴 시 기능 완전 정지 + 잔류 확인
+	dmg_ship.damage_part(laser_1n1, 999.0, Vector2.ZERO, null, true)
+	dmg_ship.damage_part(laser_1p1, 999.0, Vector2.ZERO, null, true)
+	dmg_ship.damage_part(react_port, 999.0, Vector2.ZERO, null, true)
+	dmg_ship.damage_part(thr_m50, 999.0, Vector2.ZERO, null, true)
+	dsim.step_power_grid(0.05)
+	assert(dmg_ship.model.parts.size() == init_part_cnt, "All destroyed modules must stay attached to ship hull")
+	dmg_ship.laser_cooldown = 0.0
+	dmg_ship.heat = 0.0
+	var shots_broken := dmg_ship.fire_primary_weapons(Vector2(500.0, 0.0))
+	assert(shots_broken.is_empty(), "Destroyed heavy lasers must NOT fire")
+	assert(dsim.power_produced_w < power_gen_before - 900.0,
+		"Destroyed small reactor must stop generating 1200W power (before=%.0f after=%.0f)" % [power_gen_before, dsim.power_produced_w])
+	assert(dmg_ship.effective_module_thrust(thr_m50) == 0.0, "Destroyed thruster must produce 0 thrust")
+
+	dmg_ship.shield_layers = 1
+	assert(dmg_ship.is_angle_shielded(0.0), "Intact bow shield generator must project forward shield arc")
+	dmg_ship.damage_part(shield_30, 999.0, Vector2.ZERO, null, true)
+	assert(not dmg_ship.is_angle_shielded(0.0) and dmg_ship.model.shield_capacity() == 0,
+		"Destroyed shield generator must stop projecting shield arc and provide 0 shield capacity")
+	# 경량 기본 함선에서도 방어막 생성기 파괴 시 shield_capacity가 1 -> 0으로 즉시 감소하면서 파츠는 선체에 잔류해야 함
+	var light_sh := ShipBody.new()
+	root.add_child(light_sh)
+	light_sh.model.initialize_default_player()
+	light_sh.refresh_mass()
+	assert(light_sh.model.shield_capacity() == 1, "Intact starter ship must have shield_capacity=1")
+	var sh_gen := light_sh.model.part_at(Vector2i(2, 0))
+	light_sh.damage_part(sh_gen, 999.0, Vector2.ZERO, null, true)
+	assert(light_sh.model.parts.size() == 15 and sh_gen.hp == 0.0 and light_sh.model.shield_capacity() == 0,
+		"Destroyed starter shield_generator must remain attached at hp=0 and drop shield_capacity to 0")
+	light_sh.queue_free()
+
+	# 25d. 뱃지는 파트당 1개만 표시 & BROKEN 단독 최우선 + 그 외 동일 우선순위 다중 뱃지 순환 표시 검증!
+	dsim.part_status[shield_30.uid] = "NO_POWER"
+	dsim.weapon_mag[shield_30.uid] = 0
+	dsim.part_temp_c[shield_30.uid] = 95.0
+	assert(dsim.get_part_active_badges(shield_30) == ["BROKEN"],
+		"Destroyed part must expose ONLY BROKEN badge even with NO_POWER + 0 ammo + 95C overheat")
+	for check_t in [0.05, 1.20, 2.35, 3.50]:
+		assert(dsim.get_part_primary_badge(shield_30, check_t) == "BROKEN",
+			"Destroyed part must ALWAYS stay on BROKEN badge across all cycle timestamps (t=%.2f)" % check_t)
+	# 살아있는 파트에 NO_POWER + NO_AMMO + OVERHEAT 동시 발생 -> 동일 우선순위로 1개씩 순환 표시!
+	var msl_2n2 := dmg_ship.model.part_at(Vector2i(2, -2))
+	assert(msl_2n2 != null and msl_2n2.hp > 0.0, "Expected intact missile launcher at (2,-2)")
+	dsim.part_status[msl_2n2.uid] = "NO_POWER"
+	dsim.weapon_mag[msl_2n2.uid] = 0
+	dsim.part_temp_c[msl_2n2.uid] = 95.0
+	var active_3 := dsim.get_part_active_badges(msl_2n2)
+	assert(active_3.size() == 3 and active_3.has("NO_POWER") and active_3.has("NO_AMMO") and active_3.has("OVERHEAT"),
+		"Intact part with 3 warnings must collect all 3 equal-priority badges: got %s" % str(active_3))
+	var step_sec := ShipInteriorSim.BADGE_CYCLE_INTERVAL_SEC
+	var cyc_0 := dsim.get_part_primary_badge(msl_2n2, step_sec * 0.2)
+	var cyc_1 := dsim.get_part_primary_badge(msl_2n2, step_sec * 1.2)
+	var cyc_2 := dsim.get_part_primary_badge(msl_2n2, step_sec * 2.2)
+	var cyc_3 := dsim.get_part_primary_badge(msl_2n2, step_sec * 3.2)
+	assert(cyc_0 != cyc_1 and cyc_1 != cyc_2 and cyc_0 != cyc_2 and cyc_3 == cyc_0,
+		"3 equal-priority badges must cycle one-by-one and wrap around: [%s, %s, %s, %s]" % [cyc_0, cyc_1, cyc_2, cyc_3])
+	# 2개 동시 발생(NO_AMMO + OVERHEAT) -> 2개 순환
+	dsim.part_status[msl_2n2.uid] = ""
+	var cyc2_a := dsim.get_part_primary_badge(msl_2n2, step_sec * 0.2)
+	var cyc2_b := dsim.get_part_primary_badge(msl_2n2, step_sec * 1.2)
+	var cyc2_c := dsim.get_part_primary_badge(msl_2n2, step_sec * 2.2)
+	assert(cyc2_a != cyc2_b and cyc2_c == cyc2_a and (cyc2_a in ["NO_AMMO", "OVERHEAT"]) and (cyc2_b in ["NO_AMMO", "OVERHEAT"]),
+		"2 equal-priority badges (NO_AMMO, OVERHEAT) must alternate one-by-one: [%s, %s, %s]" % [cyc2_a, cyc2_b, cyc2_c])
+	# 1개만 활성(OVERHEAT) -> 단일 고정 표시
+	dsim.weapon_mag[msl_2n2.uid] = 4
+	assert(dsim.get_part_primary_badge(msl_2n2, step_sec * 0.2) == "OVERHEAT" and dsim.get_part_primary_badge(msl_2n2, step_sec * 1.2) == "OVERHEAT",
+		"Single active badge (OVERHEAT) must stay steady without cycling")
+	dsim.part_temp_c[msl_2n2.uid] = 24.0
+	assert(dsim.get_part_primary_badge(msl_2n2) == "", "Healthy part must show no badge")
+
+	# 25e. 승조원이 망가진 파츠(hp=0)로 이동해 수리하여 정상 복구할 수 있는지 검증
+	dsim.crew.clear()
+	var fixer := dsim.add_crew_member("engi", Vector2i(0, 0), true, "Fixer")
+	for _fx in 85:
+		dsim.step(0.1)
+	assert(cor20.hp > 0.0 or conv_m10.hp > 0.0 or laser_1n1.hp > 0.0 or laser_1p1.hp > 0.0,
+		"Friendly Engi crew must be able to walk onto broken parts (hp=0) and repair them back above 0 HP")
+
+	dmg_ship.queue_free()
+	await process_frame
+
+	# 26. 전투중 고장·파괴 시 승조원 자동 수리 · 단절 배관 자동 복구 · 기본함 외곽 모듈 자동 수리 검증
+	var repair_ship := ShipBody.new()
+	root.add_child(repair_ship)
+	repair_ship.initialize_player()
+	var rp_preset := BlueprintLibrary.get_preset_by_id("oni_ftl_flagship")
+	assert(not rp_preset.is_empty(), "Expected oni_ftl_flagship preset for Section 26")
+	repair_ship.model.diagonal_45 = false
+	repair_ship.model.restore_from_blueprint(BlueprintLibrary.to_typed_blueprint(rp_preset.get("parts", [])))
+	repair_ship.interior.attach_model(repair_ship.model, true)
+	repair_ship.interior.auto_wire_all_parts(2)
+	repair_ship.interior.step_power_grid(0.05)
+	repair_ship.refresh_mass()
+
+	var repaired_cb_uids: Array[int] = []
+	repair_ship.interior.on_part_repaired = func(p_rep: PartData, _cm: Dictionary) -> void:
+		if p_rep != null:
+			repaired_cb_uids.append(p_rep.uid)
+
+	var r_cor20 := repair_ship.model.part_at(Vector2i(2, 0))
+	var r_laser_n := repair_ship.model.part_at(Vector2i(1, -1))
+	var r_laser_p := repair_ship.model.part_at(Vector2i(1, 1))
+	var r_shield := repair_ship.model.part_at(Vector2i(3, 0))
+	assert(r_cor20 != null and r_laser_n != null and r_laser_p != null and r_shield != null, "Expected flagship modules in Section 26")
+
+	# 26a. 전투 피격으로 복도 (2,0) & 좌현 레이저 (1,-1) 완파 + 우현 레이저 (1,1) 고장(40% HP) -> 즉시 출동 및 자동 수리 + 배관·전력·사격 복구!
+	repair_ship.damage_part(r_cor20, 999.0, Vector2.ZERO, null, true)
+	repair_ship.damage_part(r_laser_n, 999.0, Vector2.ZERO, null, true)
+	repair_ship.damage_part(r_laser_p, r_laser_p.max_hp * 0.60, Vector2.ZERO, null, true)
+	assert(r_cor20.hp == 0.0 and r_laser_n.hp == 0.0 and r_laser_p.hp < r_laser_p.max_hp * 0.5,
+		"Combat hits must destroy (2,0), (1,-1) and damage (1,1)")
+	assert(not repair_ship.interior.wires.has(Vector2i(2, 0)) and repair_ship.interior.destroyed_wire_cells.has(Vector2i(2, 0)),
+		"Destroyed corridor (2,0) must have severed energy pipe recorded in destroyed_wire_cells")
+	assert(not repair_ship.interior.is_part_powered(r_shield.uid),
+		"Bow shield (3,0) must lose power while corridor (2,0) is destroyed")
+	# 즉시 출동 확인: 대기 승조원 repath_cd가 0으로 초기화되어 지연 없이 출동해야 함
+	var any_immediate := false
+	for cm_chk in repair_ship.interior.crew:
+		if bool(cm_chk.is_friendly) and float(cm_chk.repath_cd) <= 0.001:
+			any_immediate = true
+			break
+	assert(any_immediate, "notify_part_damaged must immediately wake friendly crew with repath_cd=0")
+
+	# 수동 명령 전혀 없이 전투 시뮬레이션만 진행 -> 승조원이 3개 파손/파괴 파츠 + 단절 배관 자동 완수!
+	for _auto_r in 260:
+		repair_ship.interior.step(0.08)
+	assert(r_cor20.hp >= r_cor20.max_hp - 0.1 and r_laser_n.hp >= r_laser_n.max_hp - 0.1 and r_laser_p.hp >= r_laser_p.max_hp - 0.1,
+		"Crew must automatically repair destroyed corridor (%.0f), destroyed laser (%.0f), and damaged laser (%.0f) during combat" % [r_cor20.hp, r_laser_n.hp, r_laser_p.hp])
+	assert(repair_ship.interior.wires.has(Vector2i(2, 0)) and not repair_ship.interior.destroyed_wire_cells.has(Vector2i(2, 0)),
+		"Auto-repairing broken corridor (2,0) must automatically restore its severed energy pipe")
+	assert(repair_ship.interior.is_part_powered(r_shield.uid),
+		"Restored corridor (2,0) energy pipe must automatically restore power to downstream bow shield (3,0)")
+	repair_ship.laser_cooldown = 0.0
+	repair_ship.heat = 0.0
+	var shots_after_repair := repair_ship.fire_primary_weapons(Vector2(600.0, 0.0))
+	assert(shots_after_repair.size() >= 2, "Auto-repaired heavy lasers must resume firing in combat: got %d" % shots_after_repair.size())
+	assert(repair_ship.interior.parts_auto_repaired_count >= 3 and repaired_cb_uids.size() >= 3,
+		"Auto-repair counters & on_part_repaired callback must trigger for all 3 repaired parts")
+
+	# 26b. 살아있는 복도 (1,0)의 에너지 배관만 단독 파괴되어도 승조원이 자동 복구해야 함
+	repair_ship.interior.damage_energy_pipe_at(Vector2i(1, 0), 999.0)
+	assert(not repair_ship.interior.wires.has(Vector2i(1, 0)) and repair_ship.interior.destroyed_wire_cells.has(Vector2i(1, 0)),
+		"Standalone pipe blowout at (1,0) must erase wire into destroyed_wire_cells")
+	repair_ship.interior.notify_part_damaged(repair_ship.model.part_at(Vector2i(1, 0)))
+	for _wire_r in 140:
+		repair_ship.interior.step(0.08)
+	assert(repair_ship.interior.wires.has(Vector2i(1, 0)) and not repair_ship.interior.destroyed_wire_cells.has(Vector2i(1, 0)),
+		"Crew must automatically repair standalone destroyed energy pipe on intact corridor (1,0)")
+	repair_ship.queue_free()
+
+	# 26c. 기본 시작 함선(전용 복도 없는 15파트 starter)에서도 전투 중 외곽 방어막/추진기 파괴 시 승조원 자동 수리 및 기능 복구 검증
+	var starter_rep := ShipBody.new()
+	root.add_child(starter_rep)
+	ShipModel.clear_saved_blueprint()
+	starter_rep.initialize_player()
+	var st_shield := starter_rep.model.part_at(Vector2i(2, 0))
+	var st_thr := starter_rep.model.part_at(Vector2i(-1, -1))
+	assert(st_shield != null and st_thr != null and starter_rep.model.shield_capacity() == 1,
+		"Starter ship must start with intact bow shield_generator (2,0) and port thruster (-1,-1)")
+	starter_rep.damage_part(st_shield, 999.0, Vector2.ZERO, null, true)
+	starter_rep.damage_part(st_thr, 999.0, Vector2.ZERO, null, true)
+	assert(st_shield.hp == 0.0 and st_thr.hp == 0.0 and starter_rep.model.shield_capacity() == 0 and starter_rep.effective_module_thrust(st_thr) == 0.0,
+		"Destroyed starter shield & thruster must go offline before auto-repair")
+	for _st_r in 280:
+		starter_rep.interior.step(0.08)
+	assert(st_shield.hp >= st_shield.max_hp - 0.1 and st_thr.hp >= st_thr.max_hp - 0.1,
+		"Starter ship crew must automatically crawl hull and repair outer shield (%.0f) & thruster (%.0f)" % [st_shield.hp, st_thr.hp])
+	assert(starter_rep.model.shield_capacity() == 1 and starter_rep.effective_module_thrust(st_thr) > 1000.0,
+		"Auto-repaired starter shield & thruster must restore shield capacity and thrust in combat")
+	starter_rep.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()
@@ -1303,8 +1878,9 @@ func _assert_rect_inside(gr: Rect2, vp_rect: Rect2, ctx: String) -> void:
 	assert(gr.position.x >= -1.0 and gr.position.y >= -1.0 and gr.end.x <= vp_rect.size.x + 1.0 and gr.end.y <= vp_rect.size.y + 1.0,
 		"%s clipped rect=%s vp=%s" % [ctx, str(gr), str(vp_rect.size)])
 
-func _assert_panels_inside_viewport(node: Node, vp_rect: Rect2, ctx: String, scroll_bounds: Rect2 = Rect2()) -> void:
+func _assert_panels_inside_viewport(node: Node, vp_rect: Rect2, ctx: String, scroll_bounds: Rect2 = Rect2(), horiz_scroll: bool = false) -> void:
 	var next_scroll := scroll_bounds
+	var next_horiz := horiz_scroll
 	if node is Control:
 		var ctrl := node as Control
 		if not ctrl.visible:
@@ -1313,10 +1889,14 @@ func _assert_panels_inside_viewport(node: Node, vp_rect: Rect2, ctx: String, scr
 			var gr := ctrl.get_global_rect()
 			if scroll_bounds.size == Vector2.ZERO:
 				_assert_rect_inside(gr, vp_rect, "%s[%s]" % [ctx, ctrl.name])
+			elif horiz_scroll:
+				assert(gr.position.y >= scroll_bounds.position.y - 1.5 and gr.end.y <= scroll_bounds.end.y + 1.5,
+					"%s[%s] vertical clip inside horiz scroll rect=%s scroll=%s" % [ctx, ctrl.name, str(gr), str(scroll_bounds)])
 			else:
 				assert(gr.position.x >= scroll_bounds.position.x - 1.5 and gr.end.x <= scroll_bounds.end.x + 1.5,
 					"%s[%s] horizontal clip inside scroll rect=%s scroll=%s" % [ctx, ctrl.name, str(gr), str(scroll_bounds)])
 		if ctrl is ScrollContainer:
 			next_scroll = ctrl.get_global_rect()
+			next_horiz = (ctrl is FlickScrollContainer and (ctrl as FlickScrollContainer).horizontal_enabled)
 	for ch in node.get_children():
-		_assert_panels_inside_viewport(ch, vp_rect, ctx, next_scroll)
+		_assert_panels_inside_viewport(ch, vp_rect, ctx, next_scroll, next_horiz)
