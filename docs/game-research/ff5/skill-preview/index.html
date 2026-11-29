@@ -138,8 +138,9 @@
           <button id="simAtbModeBtn" class="ghost-btn hidden">ATB: WAIT</button>
           <button id="simPartyToggleBtn" class="ghost-btn">⚙ 파티 편성 (4인 22전직)</button>
           <button id="simSpeedBtn" class="ghost-btn">배속 1x</button>
+          <button id="simAudioModeBtn" class="ghost-btn live-active" title="원작 FF5 Pixel Remaster CRI HCA→WAV 음원 / 16비트 칩튠 전환">🎧 원작 음원</button>
           <button id="simSfxBtn" class="ghost-btn">🔊 SFX ON</button>
-          <button id="simBgmBtn" class="ghost-btn">🎵 BGM OFF</button>
+          <button id="simBgmBtn" class="ghost-btn">🎵 원작 BGM OFF</button>
           <label class="toggle-chip"><input type="checkbox" id="simReflectCheck" /><span>적 리플렉 ON</span></label>
         </div>
         <div class="sim-select-group">
@@ -155,10 +156,11 @@
           </select>
         </div>
         <div class="sim-vfx-bar">
-          <span class="sim-vfx-label">✨ 원작 VFX 연출 (339종)</span>
+          <span class="sim-vfx-label">✨ 원작 VFX·SE (339종)</span>
           <select id="simVfxSelect" aria-label="원작 VFX 연출 선택"></select>
-          <button id="simPlayVfxBtn" type="button" class="ghost-btn compact-btn">✨ VFX 단독 재생</button>
-          <label class="toggle-chip"><input type="checkbox" id="simVfxHudCheck" checked /><span>VFX 레이어 HUD</span></label>
+          <button id="simPlayVfxBtn" type="button" class="ghost-btn compact-btn">✨ VFX+SE 단독 재생</button>
+          <label class="toggle-chip"><input type="checkbox" id="simVfxHudCheck" checked /><span>VFX·SE HUD</span></label>
+          <span id="simAudioNow" class="sim-audio-now" title="현재 재생 중인 원작 SE / BGM">🔇 대기 중</span>
         </div>
       </div>
 
@@ -189,11 +191,12 @@
   </div>
 
   <footer class="footer">
-    <p>Extracted directly from <code>FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2</code> (<code>master_assets_all</code>, <code>message_assets_all</code>, <code>monster_ai_assets_all</code>, <code>bc_ff5_*</code>, <code>bg_ff5_*</code>, <code>mn_ff5_*</code>, <code>effects_textures</code>, <code>libil2cpp.so</code>) · Forge-Games-FF5 Authentic Engine Preview</p>
+    <p>Extracted directly from <code>FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2</code> (<code>master_assets_all</code>, <code>message_assets_all</code>, <code>monster_ai_assets_all</code>, <code>bc_ff5_*</code>, <code>bg_ff5_*</code>, <code>mn_ff5_*</code>, <code>ef_*.bundle</code>, <code>effects_textures</code>, <code>libsead.so</code> CRI HCA v2.0 SE/BGM, <code>libil2cpp.so</code>) · Forge-Games-FF5 Authentic Engine Preview</p>
   </footer>
 
   <script src="ff5-battle-engine.js"></script>
   <script src="ff5-vfx-player.js"></script>
+  <script src="ff5-audio-player.js"></script>
   <script src="battle-sim.js"></script>
   <script src="app.js"></script>
 </body>

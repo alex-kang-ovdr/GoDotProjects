@@ -20,11 +20,13 @@ Phase 10 Authentic Battle Simulator Bundler:
 from __future__ import annotations
 
 import argparse
+import array
 import collections
 import csv
 import json
 import re
 import shutil
+import wave
 from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
@@ -88,6 +90,38 @@ def load_all_ko_messages(msg_dir: Path) -> Dict[str, str]:
 def load_csv(path: Path) -> List[Dict[str, str]]:
     with path.open(encoding="utf-8-sig") as fp:
         return list(csv.DictReader(fp))
+
+
+def export_web_wav(src_wav: Path, dst_wav: Path, *, downsample_2x: bool = True, to_mono: bool = True) -> int:
+    """Convert a 44.1kHz PCM16 WAV to compact 22.05kHz mono PCM16 WAV for fast web/LTE streaming."""
+    if dst_wav.exists() and dst_wav.stat().st_mtime >= src_wav.stat().st_mtime and dst_wav.stat().st_size > 44:
+        return dst_wav.stat().st_size
+    dst_wav.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(src_wav), "rb") as rf:
+        ch = rf.getnchannels()
+        sw = rf.getsampwidth()
+        sr = rf.getframerate()
+        raw = rf.readframes(rf.getnframes())
+    if sw != 2:
+        shutil.copy2(src_wav, dst_wav)
+        return dst_wav.stat().st_size
+    samples = array.array("h")
+    samples.frombytes(raw)
+    if to_mono and ch == 2:
+        n = len(samples) >> 1
+        samples = array.array("h", ((samples[i << 1] + samples[(i << 1) + 1]) >> 1 for i in range(n)))
+        ch = 1
+    out_sr = sr
+    if downsample_2x and sr >= 32000 and ch == 1:
+        m = len(samples) >> 1
+        samples = array.array("h", ((samples[i << 1] + samples[(i << 1) + 1]) >> 1 for i in range(m)))
+        out_sr = sr >> 1
+    with wave.open(str(dst_wav), "wb") as wf:
+        wf.setnchannels(ch)
+        wf.setsampwidth(2)
+        wf.setframerate(out_sr)
+        wf.writeframes(samples.tobytes())
+    return dst_wav.stat().st_size
 
 
 def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_dir: Path) -> Dict[str, int]:
@@ -922,7 +956,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "gilgamesh_bridge": "bridge",
         "gilgamesh_excalipoor": "bridge",
         "neo_exdeath": "final",
-        "exdeath": "final",
+        "exdeath": "exdeath",
         "omega": "final",
         "shinryu": "final",
     }
@@ -1001,6 +1035,36 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         ("ef_ff0_curaga", "💚 케알가 (백마법)"),
         ("ef_ff0_fire", "🔥 파이어 (흑마법 Lv.1)"),
     ]
+    # Load Phase 13 Authentic VFX Audio & Battle BGM manifest (artifacts/ff5/vfx/vfx_audio_manifest.json)
+    vfx_audio_manifest_path = vfx_root / "vfx_audio_manifest.json"
+    vfx_audio_manifest = (
+        json.loads(vfx_audio_manifest_path.read_text(encoding="utf-8"))
+        if vfx_audio_manifest_path.exists()
+        else {}
+    )
+    vfx_audio_by_an = vfx_audio_manifest.get("vfx_audio", {})
+    wav_se_src_dir = assets_root / "audio_wav" / "se"
+    wav_bgm_src_dir = assets_root / "audio_wav" / "bgm"
+    web_se_out_dir = out_dir / "audio" / "se"
+    web_bgm_out_dir = out_dir / "audio" / "bgm"
+    web_se_bundled: Set[str] = set()
+    web_se_bytes = 0
+    web_bgm_bytes = 0
+
+    def _bundle_se_wav(wav_name: str) -> bool:
+        nonlocal web_se_bytes
+        if not wav_name:
+            return False
+        if wav_name in web_se_bundled:
+            return True
+        sp = wav_se_src_dir / wav_name
+        if not sp.exists():
+            return False
+        sz = export_web_wav(sp, web_se_out_dir / wav_name, downsample_2x=True, to_mono=True)
+        web_se_bundled.add(wav_name)
+        web_se_bytes += sz
+        return True
+
     if vfx_effects_dir.exists():
         for jf in sorted(vfx_effects_dir.glob("*.json")):
             vd = json.loads(jf.read_text(encoding="utf-8"))
@@ -1076,16 +1140,59 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                     "th": sp_meta.get("tex_h", 0),
                     "r": sp_meta.get("rect", [0, 0, 0, 0]),
                 })
+            # Phase 13: Attach authentic FF5 timed SE cues + critical SE & bundle compact web WAVs
+            va = vfx_audio_by_an.get(an, {})
+            cues_out = []
+            for cue in va.get("cues", []):
+                wf_name = cue.get("wav", "")
+                if _bundle_se_wav(wf_name):
+                    cues_out.append({
+                        "t": round(float(cue.get("delay", 0.0)), 3),
+                        "id": int(cue.get("se_id", 0)),
+                        "f": wf_name,
+                        "d": round(float(cue.get("duration", 0.0)), 3),
+                    })
+            cse_out = None
+            cmeta = va.get("critical_se")
+            if cmeta and _bundle_se_wav(cmeta.get("wav", "")):
+                cse_out = {"id": int(cmeta["se_id"]), "f": cmeta["wav"]}
+
             vfx_bundle[an] = {
                 "an": an,
                 "pt": vd.get("position_type", 0),
                 "dt": vd.get("display_type", 0),
                 "se": vd.get("se_asset_id", 0),
+                "cues": cues_out,
+                "cse": cse_out,
                 "dur": vd.get("duration", 1.2),
                 "sfx": vd.get("screen_fx", []),
                 "clips": [c.get("stop_time", 0) for c in vd.get("anim_clips", [])],
                 "spr": comp_spr,
                 "ps": comp_ps,
+            }
+
+    # Bundle resident/system UI battle SEs & 6 iconic FF5 Battle BGMs
+    ui_se_web: Dict[str, dict] = {}
+    for uk, umeta in vfx_audio_manifest.get("ui_battle_se", {}).items():
+        wf_name = umeta.get("wav", "")
+        if _bundle_se_wav(wf_name):
+            ui_se_web[uk] = {"id": int(umeta["se_id"]), "f": wf_name, "d": round(float(umeta.get("duration", 0.0)), 3)}
+
+    bgms_web: Dict[str, dict] = {}
+    for bkey, bmeta in vfx_audio_manifest.get("battle_bgms", {}).items():
+        src_bgm = wav_bgm_src_dir / bmeta["wav_name"]
+        if src_bgm.exists():
+            web_name = f"{bkey}.wav"
+            sz = export_web_wav(src_bgm, web_bgm_out_dir / web_name, downsample_2x=True, to_mono=True)
+            web_bgm_bytes += sz
+            bgms_web[bkey] = {
+                "f": web_name,
+                "orig": bmeta["wav_name"],
+                "title": bmeta["title"],
+                "desc": bmeta["desc"],
+                "dur": bmeta["duration_sec"],
+                "ls": bmeta.get("loop_start_sec"),
+                "le": bmeta.get("loop_end_sec"),
             }
 
     vfx_index = [
@@ -1095,6 +1202,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "ps": len(vd["ps"]),
             "spr": len(vd["spr"]),
             "sfx": len(vd["sfx"]),
+            "se": len(vd.get("cues", [])),
         }
         for an, vd in sorted(vfx_bundle.items())
     ]
@@ -1104,10 +1212,12 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     catalog = {
         "meta": {
             "title": "FINAL FANTASY V Pixel Remaster — 마법·스킬·어빌리티 실측 일람표 & 원작 전투 시뮬레이터",
-            "source": "FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2 (Unity 2019.4 / master_assets_all / battle_extra_data / ef_*.bundle / libil2cpp.so)",
+            "source": "FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2 (Unity 2019.4 / master_assets_all / battle_extra_data / ef_*.bundle / libsead.so HCA v2.0 / libil2cpp.so)",
             "total_entries": len(entries),
             "total_jobs": len(jobs_out),
             "total_vfx": len(vfx_bundle),
+            "total_se_wavs": len(web_se_bundled),
+            "total_battle_bgms": len(bgms_web),
             "category_counts": dict(cat_counts),
         },
         "battle_sim": {
@@ -1125,6 +1235,13 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "sword_sprite": sword_rel,
             "vfx_showcase": [{"an": an, "label": lbl} for an, lbl in vfx_showcase if an in vfx_bundle],
             "vfx_index": vfx_index,
+            "audio": {
+                "se_base": "audio/se/",
+                "bgm_base": "audio/bgm/",
+                "ui_se": ui_se_web,
+                "bgms": bgms_web,
+                "total_se_bundled": len(web_se_bundled),
+            },
         },
         "attributes": list(ATTR_META.values()),
         "jobs": jobs_out,
@@ -1137,7 +1254,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     if vfx_bundle:
         (data_out / "vfx.json").write_text(json.dumps(vfx_bundle, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-    for fname in ("index.html", "styles.css", "app.js", "ff5-battle-engine.js", "ff5-vfx-player.js", "battle-sim.js"):
+    for fname in ("index.html", "styles.css", "app.js", "ff5-battle-engine.js", "ff5-vfx-player.js", "ff5-audio-player.js", "battle-sim.js"):
         src = frontend_src / fname
         if src.exists():
             shutil.copy2(src, out_dir / fname)
@@ -1155,6 +1272,10 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "sim_fx": len(sim_fx),
         "vfx_bundled": len(vfx_bundle),
         "vfx_pngs": len(vfx_textures_copied),
+        "web_se_wavs": len(web_se_bundled),
+        "web_se_mb": round(web_se_bytes / 1e6, 2),
+        "web_bgm_wavs": len(bgms_web),
+        "web_bgm_mb": round(web_bgm_bytes / 1e6, 2),
         "categories": dict(cat_counts),
     }
 

@@ -254,7 +254,10 @@
         bonus: p.bonus || { str: 2, vit: 2, agi: 2, mag: 2 },
       }));
 
-      this.sfx = new RetroSfx();
+      this.retroSfx = new RetroSfx();
+      this.sfx = window.FF5AudioPlayer
+        ? new window.FF5AudioPlayer(this.simData.audio || {}, this.retroSfx)
+        : this.retroSfx;
       this.vfxPlayer = window.FF5VfxPlayer ? new window.FF5VfxPlayer("sprites/vfx/", "data/vfx.json") : null;
       this.imgCache = new Map();
       this.rafId = 0;
@@ -322,6 +325,7 @@
       this.selVfx = document.getElementById("simVfxSelect");
       this.btnPlayVfx = document.getElementById("simPlayVfxBtn");
       this.chkVfxHud = document.getElementById("simVfxHudCheck");
+      this.audioNowEl = document.getElementById("simAudioNow");
       this.chkReflect = document.getElementById("simReflectCheck");
       this.btnReplay = document.getElementById("simReplayBtn");
       this.btnMode = document.getElementById("simModeBtn");
@@ -331,6 +335,7 @@
       this.partyGrid = document.getElementById("simPartyGrid");
       this.chkMasterInherit = document.getElementById("simMasterInheritCheck");
       this.btnSpeed = document.getElementById("simSpeedBtn");
+      this.btnAudioMode = document.getElementById("simAudioModeBtn");
       this.btnSfx = document.getElementById("simSfxBtn");
       this.btnBgm = document.getElementById("simBgmBtn");
       this.btnClose = document.getElementById("simCloseBtn");
@@ -353,11 +358,21 @@
         const allIdx = this.simData.vfx_index || [];
         const scOpts = showcase.map((x) => `<option value="${x.an}">${x.label}</option>`).join("");
         const allOpts = allIdx
-          .map((x) => `<option value="${x.an}">${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.sfx ? ` FX:${x.sfx}` : ""} · ${x.dur}s)</option>`)
+          .map((x) => `<option value="${x.an}">${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.sfx ? ` FX:${x.sfx}` : ""}${x.se ? ` SE:${x.se}` : ""} · ${x.dur}s)</option>`)
           .join("");
         this.selVfx.innerHTML =
           `<optgroup label="★ 대표 FF5 원작 연출 (${showcase.length}종)">${scOpts}</optgroup>` +
           `<optgroup label="전체 추출 전투 이펙트 (${allIdx.length}종)">${allOpts}</optgroup>`;
+        // Prefetch selected VFX's authentic SE WAV so clicking Play has 0ms audio latency
+        this.selVfx.addEventListener("change", () => {
+          const an = this.selVfx.value;
+          if (an && this.vfxPlayer && this.sfx.loadSeBuffer) {
+            this.vfxPlayer.ensureLoaded().then(() => {
+              const def = this.vfxPlayer.getDef(an);
+              (def?.cues || []).forEach((c) => c?.f && this.sfx.loadSeBuffer(c.f));
+            });
+          }
+        });
       }
       if (this.btnPlayVfx) {
         this.btnPlayVfx.addEventListener("click", () => this.playSelectedVfxDirect());
@@ -414,17 +429,52 @@
         this.speedMult = this.speedMult === 1 ? 2 : 1;
         this.btnSpeed.textContent = `배속 ${this.speedMult}x`;
       });
+      if (this.btnAudioMode) {
+        this.btnAudioMode.addEventListener("click", () => {
+          const nextMode = this.sfx.mode === "authentic" ? "chiptune" : "authentic";
+          if (this.sfx.setMode) this.sfx.setMode(nextMode);
+          this.btnAudioMode.textContent = nextMode === "authentic" ? "🎧 원작 음원" : "🎹 칩튠";
+          this.btnAudioMode.classList.toggle("live-active", nextMode === "authentic");
+          this.updateAudioBadge(nextMode === "authentic" ? "🎧 원작 HCA→WAV 활성" : "🎹 16비트 칩튠 모드");
+        });
+      }
       this.btnSfx.addEventListener("click", () => {
-        this.sfx.enabled = !this.sfx.enabled;
-        this.btnSfx.textContent = this.sfx.enabled ? "🔊 SFX ON" : "🔇 SFX OFF";
+        const nextOn = !this.sfx.enabled;
+        if (this.sfx.setEnabled) this.sfx.setEnabled(nextOn);
+        else this.sfx.enabled = nextOn;
+        this.btnSfx.textContent = nextOn ? "🔊 SFX ON" : "🔇 SFX OFF";
       });
+      if (this.sfx && "onBgmStateChange" in this.sfx) {
+        this.sfx.onBgmStateChange = (state, theme, meta) => {
+          if (!this.btnBgm) return;
+          const shortTitle = meta ? meta.title.split(" (")[0] : theme;
+          if (!this.sfx.bgmEnabled && theme !== "victory") {
+            this.btnBgm.textContent = "🎵 원작 BGM OFF";
+            this.btnBgm.classList.remove("live-active");
+          } else if (state === "loading") {
+            this.btnBgm.textContent = `🎵 로딩: ${shortTitle}...`;
+            this.btnBgm.classList.add("live-active");
+          } else if (state === "playing") {
+            const prefix = this.sfx.mode === "authentic" ? "🎵" : "🎹";
+            this.btnBgm.textContent = `${prefix} ${shortTitle}`;
+            this.btnBgm.classList.add("live-active");
+            if (meta) this.updateAudioBadge(`🎵 ${shortTitle}${meta.ls != null ? ` (루프 ${meta.ls.toFixed(1)}s)` : ""}`);
+          } else if (state === "error") {
+            this.btnBgm.textContent = "🎵 BGM 로드 실패";
+          }
+        };
+      }
       if (this.btnBgm) {
         this.btnBgm.addEventListener("click", () => {
           this.sfx.bgmEnabled = !this.sfx.bgmEnabled;
-          this.btnBgm.textContent = this.sfx.bgmEnabled ? "🎵 BGM ON" : "🎵 BGM OFF";
-          this.btnBgm.classList.toggle("live-active", this.sfx.bgmEnabled);
-          if (this.sfx.bgmEnabled) this.sfx.startBgm(this.getEncounterPreset()?.bgm_theme || "normal");
-          else this.sfx.stopBgm();
+          if (this.sfx.bgmEnabled) {
+            this.btnBgm.classList.add("live-active");
+            this.sfx.startBgm(this.getEncounterPreset()?.bgm_theme || "normal");
+          } else {
+            this.sfx.stopBgm();
+            this.btnBgm.textContent = "🎵 원작 BGM OFF";
+            this.btnBgm.classList.remove("live-active");
+          }
         });
       }
       if (this.chkMasterInherit) {
@@ -465,7 +515,8 @@
       });
       if (bestEnemy >= 0) {
         this.selectedEnemyIdx = bestEnemy;
-        this.sfx.tone(1100, 0.04, "square", 0.035);
+        if (this.sfx.playCursor) this.sfx.playCursor();
+        else this.sfx.tone(1100, 0.04, "square", 0.035);
         this.updateTargetHint();
         return;
       }
@@ -481,9 +532,16 @@
       });
       if (bestAlly >= 0) {
         this.selectedAllyIdx = bestAlly;
-        this.sfx.tone(1320, 0.04, "triangle", 0.035);
+        if (this.sfx.playConfirm) this.sfx.playConfirm();
+        else this.sfx.tone(1320, 0.04, "triangle", 0.035);
         this.updateTargetHint();
       }
+    }
+
+    updateAudioBadge(txt) {
+      if (!this.audioNowEl) return;
+      this.audioNowEl.textContent = txt || "🔇 대기 중";
+      this.audioNowEl.title = txt || "";
     }
 
     updateTargetHint() {
@@ -1527,12 +1585,21 @@
                 : isHealOrBuff
                   ? "heal"
                   : "summon";
-        this.sfx.playCast(def.spr?.length ? "summon" : isHealOrBuff ? "heal" : "magic");
-        window.setTimeout(() => this.sfx.playImpact(style, isHealOrBuff), 260);
+        let playedSeNames = [];
+        if (this.sfx.playVfxAudio && def.cues?.length) {
+          playedSeNames = this.sfx.playVfxAudio(def, { isHeal: isHealOrBuff, fallbackStyle: style });
+          if (playedSeNames.length) {
+            this.updateAudioBadge(`🔊 ${playedSeNames.map((n) => n.replace(/^SWAV_/, "").replace(/\.wav$/i, "")).join(" → ")}`);
+          }
+        } else {
+          this.sfx.playCast(def.spr?.length ? "summon" : isHealOrBuff ? "heal" : "magic");
+          window.setTimeout(() => this.sfx.playImpact(style, isHealOrBuff), 260);
+        }
         const fxList = (def.sfx || []).map((s) => s.type_name).join(", ");
         this.pushLog(
-          `[VFX 단독재생] ${an} · 길이 ${dur.toFixed(2)}s · 파티클 ${def.ps.length}레이어` +
+          `[VFX+SE 단독재생] ${an} · 길이 ${dur.toFixed(2)}s · 파티클 ${def.ps.length}레이어` +
             (def.spr.length ? ` · 스프라이트 ${def.spr.length}(${def.spr[0].t})` : "") +
+            (playedSeNames.length ? ` · 🔊원작SE[${playedSeNames.join(" → ")}]` : "") +
             (fxList ? ` · 화면연출[${fxList}]` : "")
         );
       });
@@ -1545,11 +1612,10 @@
       if (allTgs.length === 0) return;
       const tgs = p.isRapid ? [allTgs[Math.floor(Math.random() * allTgs.length)]] : allTgs;
 
-      this.sfx.playImpact(p.fxStyle, p.isHeal || p.isBuff);
-
+      const vfxName = this.resolveSkillVfxName(act.skill, p);
       let playedAuthenticVfx = false;
+      let vfxDef = null;
       if (this.vfxPlayer && (hitIndex === 0 || p.isRapid)) {
-        const vfxName = this.resolveSkillVfxName(act.skill, p);
         const dur = this.vfxPlayer.play(vfxName, {
           targets: tgs,
           caster: act.caster,
@@ -1557,33 +1623,77 @@
           label: act.skill.ko,
           retryOnLoad: hitIndex === 0,
         });
+        vfxDef = this.vfxPlayer.getDef(vfxName);
         if (dur > 0) {
           playedAuthenticVfx = true;
           if (hitIndex === 0) {
             act.vfxHold = this.mode === "preview" ? Math.min(3.8, Math.max(0.65, dur * 0.82)) : Math.min(1.25, dur * 0.32);
-            const def = this.vfxPlayer.getDef(vfxName);
-            if (def) {
-              const fxTags = [...new Set((def.sfx || []).map((s) => s.type_name))].join("+");
+            if (vfxDef) {
+              const fxTags = [...new Set((vfxDef.sfx || []).map((s) => s.type_name))].join("+");
+              const seTags = (vfxDef.cues || []).map((c) => c.f.replace(/^SWAV_/, "").replace(/\.wav$/i, "")).join("→");
               this.pushLog(
-                `[원작 VFX] ${vfxName} · PS ${def.ps.length}레이어` +
-                  (def.spr.length ? ` · SPR ${def.spr.length}` : "") +
+                `[원작 VFX] ${vfxName} · PS ${vfxDef.ps.length}레이어` +
+                  (vfxDef.spr.length ? ` · SPR ${vfxDef.spr.length}` : "") +
+                  (seTags ? ` · 🔊SE[${seTags}]` : "") +
                   (fxTags ? ` · ${fxTags}` : "")
               );
             }
           }
         }
+      } else if (this.vfxPlayer) {
+        vfxDef = this.vfxPlayer.getDef(vfxName);
       }
       if (!playedAuthenticVfx) {
         this.spawnRealFx(tgs, p.fxStyle);
       }
 
-      for (const tg of tgs) {
-        const res = window.FF5BattleEngine.resolveAction(act.caster, tg, act.skill, {
+      // Evaluate battle engine outcomes first so Critical / Miss / Avoid / Golem Guard select the exact FF5 SE!
+      const resolvedPairs = tgs.map((tg) => ({
+        tg,
+        res: window.FF5BattleEngine.resolveAction(act.caster, tg, act.skill, {
           isAll: p.isAll,
           elemOverride: this.elemMode,
           fieldState: this.fieldState,
           enchantSelf: !!act.extraOpts?.enchantSelf,
-        });
+        }),
+      }));
+
+      const anyCrit = resolvedPairs.some((x) => x.res.kind === "crit");
+      const allMiss = resolvedPairs.length > 0 && resolvedPairs.every((x) => x.res.kind === "miss");
+      const allBlink = resolvedPairs.length > 0 && resolvedPairs.every((x) => x.res.kind === "blink");
+      const allGolemBlock = resolvedPairs.length > 0 && resolvedPairs.every((x) => x.res.kind === "golem_block");
+
+      const triggerHitAudio = (defObj) => {
+        if (allMiss && this.sfx.playMiss) {
+          this.sfx.playMiss();
+        } else if (allBlink && this.sfx.playAvoid) {
+          this.sfx.playAvoid();
+        } else if (allGolemBlock && this.sfx.playGuard) {
+          this.sfx.playGuard();
+        } else if (this.sfx.playVfxAudio && defObj && (defObj.cues?.length || (anyCrit && defObj.cse))) {
+          const played = this.sfx.playVfxAudio(defObj, {
+            isCrit: anyCrit,
+            isHeal: p.isHeal || p.isBuff,
+            fallbackStyle: p.fxStyle,
+          });
+          if (played.length) {
+            this.updateAudioBadge(`🔊 ${played.map((n) => n.replace(/^SWAV_/, "").replace(/\.wav$/i, "")).join(" → ")}`);
+          }
+        } else {
+          this.sfx.playImpact(p.fxStyle, p.isHeal || p.isBuff);
+        }
+      };
+
+      if (vfxDef || !this.vfxPlayer || this.sfx.mode !== "authentic") {
+        triggerHitAudio(vfxDef);
+      } else {
+        // First hit while vfx.json is still fetching: decode & play as soon as loaded
+        this.vfxPlayer.ensureLoaded().then(() => triggerHitAudio(this.vfxPlayer.getDef(vfxName)));
+      }
+
+      let enemyDiedBoss = false;
+      let enemyDiedAny = false;
+      for (const { tg, res } of resolvedPairs) {
 
         if (res.extraMpCost && !act.caster.isEnemy) {
           act.caster.mp = Math.max(0, act.caster.mp - res.extraMpCost);
@@ -1645,6 +1755,10 @@
             act.caster.hp = Math.min(act.caster.maxHp, act.caster.hp + res.drainHeal);
           }
 
+          if (tg.isEnemy && prevHp > 0 && tg.hp === 0) {
+            enemyDiedAny = true;
+            if (tg.isBoss || tg.maxHp >= 5000) enemyDiedBoss = true;
+          }
           // Live mode: Necrophobe Barrier check immediately when a Barrier falls!
           if (this.mode === "live" && tg.id === 386 && prevHp > 0 && tg.hp === 0) {
             const necro = this.units.enemies.find((e) => e.id === 369 && e.hp > 0);
@@ -1716,6 +1830,9 @@
           const hitTag = p.multiHits > 1 ? ` [${hitIndex + 1}/${p.multiHits}타]` : "";
           this.pushLog(`[공식] ${tg.name}${hitTag}: ${res.formula}${act.reflected ? " [리플렉 반사!]" : ""}`);
         }
+      }
+      if (enemyDiedAny && this.sfx.playEnemyDefeated) {
+        window.setTimeout(() => this.sfx.playEnemyDefeated(enemyDiedBoss), 200);
       }
       this.updateTargetHint();
     }
@@ -1897,7 +2014,21 @@
         if (prog >= 1) {
           act.phase = "cast";
           act.t = 0;
-          this.sfx.playCast(p.isSummon ? "summon" : p.isHeal ? "heal" : p.isBuff ? "buff" : "magic");
+          if (!p.isPhysical || p.isSpellblade) {
+            const cat = act.skill.category || "";
+            const castKind = p.isSummon
+              ? "summon"
+              : p.isSpellblade || cat === "spellblade"
+                ? "spellblade"
+                : cat === "white" || p.isHeal || p.isBuff
+                  ? "white"
+                  : cat === "time"
+                    ? "time"
+                    : cat === "blue"
+                      ? "blue"
+                      : "black";
+            this.sfx.playCast(castKind);
+          }
         }
       } else if (act.phase === "cast") {
         const castDur = p.isSummon ? 0.72 : p.isJump ? 0.52 : 0.44;
@@ -2194,7 +2325,10 @@
       }
 
       // 4. Authentic Extracted FF5 Multi-Layer VFX Player (339 Unity Shuriken + Summons + EffectProperty!)
-      if (this.vfxPlayer) this.vfxPlayer.renderFront(ctx);
+      if (this.vfxPlayer) {
+        this.vfxPlayer.activeSeLabel = this.sfx.getLastSeLabel ? this.sfx.getLastSeLabel() : "";
+        this.vfxPlayer.renderFront(ctx);
+      }
 
       // 4.5 Legacy Fallback FX PNG Overlays
       for (const fx of this.fxOverlays) {

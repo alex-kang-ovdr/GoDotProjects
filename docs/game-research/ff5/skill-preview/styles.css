@@ -1055,6 +1055,20 @@ body {
   font-size: 0.76rem;
 }
 
+.sim-audio-now {
+  font-size: 0.71rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #ffe28a;
+  background: rgba(8, 15, 36, 0.85);
+  border: 1px solid rgba(255, 224, 128, 0.32);
+  border-radius: 999px;
+  padding: 3px 9px;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 720px) {
   .sim-party-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

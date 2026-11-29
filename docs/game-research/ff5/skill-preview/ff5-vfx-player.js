@@ -877,7 +877,10 @@
       const def = inst.def;
       const fxTags = [...new Set((def.sfx || []).map((s) => s.type_name))].slice(0, 2).join("+");
       const activePts = this.totalActiveParticles();
-      const txt = `✨ ${def.an} · PS:${def.ps.length} SPR:${def.spr.length} PT:${activePts}${fxTags ? ` · ${fxTags}` : ""} (${inst.t.toFixed(1)}/${inst.totalDur.toFixed(1)}s)`;
+      const seTag = this.activeSeLabel
+        ? ` · 🔊 ${this.activeSeLabel.replace(/^SWAV_/, "").replace(/\.wav$/i, "")}`
+        : "";
+      const txt = `✨ ${def.an} · PS:${def.ps.length} SPR:${def.spr.length} PT:${activePts}${fxTags ? ` · ${fxTags}` : ""}${seTag} (${inst.t.toFixed(1)}/${inst.totalDur.toFixed(1)}s)`;
       ctx.save();
       ctx.font = "bold 9px monospace";
       const tw = Math.min(STAGE_W - 16, ctx.measureText(txt).width + 14);
