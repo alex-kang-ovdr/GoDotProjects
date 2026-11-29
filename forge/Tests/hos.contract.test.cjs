@@ -28,9 +28,17 @@ test('hos template metadata, project.godot, showcase.json, and games/forge-hos W
   const gameDir = path.resolve(__dirname, '../../games/forge-hos');
   const gameManifest = JSON.parse(fs.readFileSync(path.join(gameDir, 'game.manifest.json'), 'utf8'));
   assert.equal(gameManifest.id, 'forge-hos');
+  assert.equal(gameManifest.slug, 'forge-hos');
+  assert.equal(gameManifest.entry, 'index.html');
+  assert.equal(gameManifest.save?.enabled, true);
+  assert.ok(Array.isArray(gameManifest.supportedLocales) && gameManifest.supportedLocales.length === 8);
   assert.ok(fs.existsSync(path.join(gameDir, 'Web/index.html')));
   assert.ok(fs.existsSync(path.join(gameDir, 'Web/index.pck')));
   assert.ok(fs.existsSync(path.join(gameDir, 'Web/index.wasm')));
+  assert.ok(fs.existsSync(path.join(gameDir, 'Web/playhub-godot-shell.js')));
+  const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../games/catalog.json'), 'utf8'));
+  const catEntry = (catalog.entries || []).find(e => e.id === 'forge-hos');
+  assert.ok(catEntry && catEntry.enabled === true && catEntry.path === 'forge-hos', 'forge-hos must be registered in games/catalog.json');
 });
 
 test('hos match_rules.json preserves HotS 2.57.1.98785 extracted balance invariants', () => {

@@ -5,19 +5,43 @@
   "deployMode": "mo",
   "title": {
     "ko": "히어로즈 오브 더 스톰 프로토타입 (HoS)",
-    "en": "HoS MOBA Prototype"
+    "en": "HoS MOBA Prototype (Forge)",
+    "ja": "HoS MOBA Prototype (Forge)",
+    "zh-CN": "HoS MOBA Prototype (Forge)",
+    "fr": "HoS MOBA Prototype (Forge)",
+    "es": "HoS MOBA Prototype (Forge)",
+    "pt-BR": "HoS MOBA Prototype (Forge)",
+    "hi": "HoS MOBA Prototype (Forge)"
   },
   "summary": {
-    "ko": "팀 공유 XP·7단계 특성·6역할군·중앙 신단 오브젝트 기반 5v5 3D MOBA 프로토타입",
-    "en": "5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, and Nexus Shrine objectives."
+    "ko": "팀 공유 XP·7단계 특성(1/4/7/10/13/16/20)·6역할군·중앙 신단 오브젝트·안개(FoW) AOI 기반 Godot 4.7.2 5v5 3D MOBA 프로토타입입니다.",
+    "en": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
+    "ja": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
+    "zh-CN": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
+    "fr": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
+    "es": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
+    "pt-BR": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
+    "hi": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI."
   },
   "instructions": {
-    "ko": "우클릭 이동/공격/샘 사용, Q/W/E/R 스킬, Z 탈것, B 귀환, G 5방향 핑, 1/2/3 특성 선택, Space/L 카메라 제어.",
-    "en": "Right-click move/attack/fountain, Q/W/E/R abilities, Z mount, B hearthstone, G ping wheel, 1/2/3 talents, Space/L camera."
+    "ko": "우클릭으로 이동·공격·치유의 샘을 사용하고 Q/W/E/R로 영웅 스킬을 시전하세요. Z로 탈것 탑승, B로 귀환석, G로 5방향 핑 휠, 1/2/3으로 특성을 선택하며 Space/L로 카메라를 제어합니다.",
+    "en": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
+    "ja": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
+    "zh-CN": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
+    "fr": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
+    "es": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
+    "pt-BR": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
+    "hi": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control."
   },
   "rules": {
-    "ko": "적 요새와 성채를 돌파하고 중앙 신단 우두머리와 함께 적 핵(Core)을 파괴하면 승리합니다.",
-    "en": "Push through enemy Forts and Keeps, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core."
+    "ko": "2개 공격로에서 적 요새와 성채를 돌파하고 중앙 신단 우두머리를 소환해 적 핵(Core)을 파괴하면 승리합니다.",
+    "en": "Push through enemy Forts and Keeps across 2 lanes, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core to win.",
+    "ja": "Push through enemy Forts and Keeps across 2 lanes, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core to win.",
+    "zh-CN": "Push through enemy Forts and Keeps across 2 lanes, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core to win.",
+    "fr": "Push through enemy Forts and Keeps across 2 lanes, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core to win.",
+    "es": "Push through enemy Forts and Keeps across 2 lanes, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core to win.",
+    "pt-BR": "Push through enemy Forts and Keeps across 2 lanes, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core to win.",
+    "hi": "Push through enemy Forts and Keeps across 2 lanes, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core to win."
   },
   "entry": "index.html",
   "version": "1.0.0",
@@ -32,7 +56,8 @@
   ],
   "controls": [
     "keyboard",
-    "mouse"
+    "mouse",
+    "touch"
   ],
   "viewport": {
     "width": 1280,
@@ -49,9 +74,9 @@
     "externalNetwork": []
   },
   "save": {
-    "enabled": false,
+    "enabled": true,
     "schemaVersion": 1,
-    "maxSlots": 0
+    "maxSlots": 1
   },
   "media": {
     "cover": "assets/cover.svg",
@@ -61,6 +86,12 @@
   "referenceGame": "PlayForge Template (hos)",
   "supportedLocales": [
     "ko",
-    "en"
+    "en",
+    "ja",
+    "zh-CN",
+    "fr",
+    "es",
+    "pt-BR",
+    "hi"
   ]
 }
