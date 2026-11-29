@@ -202,13 +202,50 @@ body {
   margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 6px;
   padding-top: 6px; border-top: 1px solid rgba(72, 104, 173, 0.22);
 }
+.card-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .flags-text { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview-btn {
+  flex-shrink: 0; background: #26487a; color: #fde047; border: 1px solid rgba(245, 201, 105, 0.55);
+  border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.preview-btn:hover { background: #335f9e; border-color: #fde047; }
 .se-btn {
   flex-shrink: 0; background: #1c449e; color: #fff; border: 1px solid #5b8eff;
   border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
 .se-btn:hover { background: #295bd0; }
 .se-btn.playing { background: #16a34a; border-color: #4ade80; }
+.se-none { font-size: 11px; color: var(--muted); padding: 0 4px; }
+
+/* Battle Simulation Modal */
+.modal-sim { max-width: 760px; padding: 18px 20px; }
+.sim-modal-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+  gap: 8px; padding-right: 36px; margin-bottom: 10px;
+}
+.sim-title { font-size: 19px; font-weight: 800; color: #fff; margin-top: 3px; }
+.sim-title small { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.sim-head-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.sim-stage-wrap {
+  width: 100%; border: 2px solid #7aa7ff; border-radius: 10px; overflow: hidden;
+  background: #050a18; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+#ff6BattleCanvas {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.sim-toolbar {
+  margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.sim-toolbar select {
+  background: #0c1733; color: var(--text); border: 1px solid var(--border);
+  border-radius: 7px; padding: 5px 8px; font-size: 12px;
+}
+.sim-log-box {
+  margin-top: 10px; background: rgba(5, 11, 26, 0.85); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 11px; font-size: 12.5px; color: #dbe7ff;
+}
+.sim-log-box strong { color: var(--gold); }
 
 .load-more-wrap { text-align: center; margin-top: 22px; }
 .btn-load-more {

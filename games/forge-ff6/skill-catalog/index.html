@@ -98,10 +98,19 @@
     </div>
   </div>
 
+  <!-- Battle Simulation Popup Modal -->
+  <div class="modal-backdrop" id="battleSimBackdrop" hidden>
+    <div class="modal-window modal-sim" role="dialog" aria-modal="true" aria-labelledby="battleSimTitle">
+      <button class="modal-close" id="battleSimClose" aria-label="닫기">✕</button>
+      <div id="battleSimBody"></div>
+    </div>
+  </div>
+
   <footer class="footer">
     <p>Forge-Games-FF6 · Final Fantasy VI Pixel Remaster (`v1.0.1`) 정적 분석 미리보기 · 로컬 WAV/PNG 자산 실시간 서빙</p>
   </footer>
 
+  <script src="battle-sim.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -181,7 +181,10 @@
         </div>
         <div class="card-footer">
           <span class="flags-text" title="${esc(flags)}">${esc(flags || sk.sys_ko)}</span>
-          ${sk.se_wav ? `<button class="se-btn" data-wav="${esc(sk.se_wav)}" type="button">▶ 효과음</button>` : '<span class="flags-text">무음</span>'}
+          <div class="card-actions">
+            <button class="preview-btn" data-id="${sk.id}" type="button">⚔ 미리보기</button>
+            ${sk.se_wav ? `<button class="se-btn" data-wav="${esc(sk.se_wav)}" type="button">▶ 효과음</button>` : '<span class="se-none">무음</span>'}
+          </div>
         </div>
       </article>`;
     }).join('');
@@ -236,8 +239,9 @@
       </div>
 
       <div class="modal-section">
-        <h3>오디오 &amp; 이펙트 자산</h3>
+        <h3>전투 미리보기 &amp; 오디오 자산</h3>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button class="preview-btn" id="mPreviewBtn" type="button">⚔ 전투 시뮬레이션 미리보기</button>
           ${sk.se_wav ? `<button class="se-btn" id="mSe1" data-wav="${esc(sk.se_wav)}">▶ 메인 효과음 재생</button>` : '<span style="color:var(--muted);font-size:12px">연결된 효과음 없음</span>'}
           ${sk.se_wav2 ? `<button class="se-btn" id="mSe2" data-wav="${esc(sk.se_wav2)}">▶ 보조 효과음 재생</button>` : ''}
           ${sk.effect_name ? `<span class="pill pill-prog">Effect: ${esc(sk.effect_name)}</span>` : ''}
@@ -305,6 +309,11 @@
     });
     recalcSim();
 
+    const mp = document.getElementById('mPreviewBtn');
+    if (mp) mp.addEventListener('click', () => {
+      els.modalBackdrop.hidden = true;
+      window.FF6BattleSim.open(sk);
+    });
     const s1 = document.getElementById('mSe1');
     const s2 = document.getElementById('mSe2');
     if (s1) s1.addEventListener('click', () => playSe(s1.dataset.wav, s1));
@@ -341,6 +350,13 @@
     els.loadMoreBtn.addEventListener('click', () => { state.pageSize += 120; renderGrid(); });
 
     els.skillGrid.addEventListener('click', (e) => {
+      const prevBtn = e.target.closest('.preview-btn');
+      if (prevBtn) {
+        e.stopPropagation();
+        const sk = catalog.skills.find((x) => x.id === Number(prevBtn.dataset.id));
+        if (sk && window.FF6BattleSim) window.FF6BattleSim.open(sk);
+        return;
+      }
       const seBtn = e.target.closest('.se-btn');
       if (seBtn) {
         e.stopPropagation();
@@ -356,7 +372,16 @@
 
     els.modalClose.addEventListener('click', () => { els.modalBackdrop.hidden = true; });
     els.modalBackdrop.addEventListener('click', (e) => { if (e.target === els.modalBackdrop) els.modalBackdrop.hidden = true; });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') els.modalBackdrop.hidden = true; });
+    const simClose = document.getElementById('battleSimClose');
+    const simBackdrop = document.getElementById('battleSimBackdrop');
+    if (simClose) simClose.addEventListener('click', () => window.FF6BattleSim.close());
+    if (simBackdrop) simBackdrop.addEventListener('click', (e) => { if (e.target === simBackdrop) window.FF6BattleSim.close(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        els.modalBackdrop.hidden = true;
+        if (window.FF6BattleSim) window.FF6BattleSim.close();
+      }
+    });
 
     els.bgmPlayBtn.addEventListener('click', () => {
       const wav = els.bgmSelect.value;
