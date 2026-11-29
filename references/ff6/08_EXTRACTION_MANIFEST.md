@@ -14,8 +14,8 @@
 |---|---|---:|---:|---|
 | **로직 (`logic/`)** | `logic/il2cpp/`, `logic/scripts/` | **`3,319`** | `101.00 MB` | IL2CPP 전체 덤프 + 호출/상수 주석 ARM64 디스어셈블 + 게임 내 전체 스크립트 |
 | **데이터 (`data/`)** | `data/{master,message,maps,compiled,extra,bundle_configs}/` | **`4,011`** | `69.72 MB` | 96 CSV + 48 TSV + 3,334 Tiled JSON + **11종 KO/EN/JA 조인 JSON DB** |
-| **에셋 (`assets/`)** | `assets/{textures,sprites_sliced,meshes,audio}/` + 메타 JSON | **`12,056`** | `1,916.54 MB` | **5,466 PNG (ETC2 859건 포함 100% 변환)** + 3,002 개별 스프라이트 + 185 OBJ 메시 + 1,269 SEAD / 1,271 HCA |
-| **합계** | `artifacts/ff6-extracted/` | **`19,386`** | **`2,087.26 MB`** | **2,350개 번들 100% 처리, 오류 `0`건** |
+| **에셋 (`assets/`)** | `assets/{textures,sprites_sliced,meshes,audio}/` + 메타 JSON | **`13,328`** | `4,098.05 MB` | **5,466 PNG (ETC2 859건 포함 100% 변환)** + 3,002 개별 스프라이트 + 185 OBJ 메시 + 1,269 SEAD / 1,271 HCA / **1,271 디코딩 WAV** |
+| **합계** | `artifacts/ff6-extracted/` | **`20,658`** | **`4,268.77 MB`** | **2,350개 번들 100% 처리, 1,271/1,271 오디오 WAV 디코딩 완료, 오류 `0`건** |
 
 ---
 
@@ -52,9 +52,10 @@
 - `assets/sprites_sliced/` (`3,002`개 `.png`, `2.24 MB`): `307`개 `SpriteAtlas`(`mo_ff6_*` 필드 캐릭터/NPC 아틀라스 등)에서 `SpriteAtlas.m_RenderDataMap` 좌표로 개별 프레임 PNG 정밀 슬라이싱 완료
 - `assets/sprites_metadata.json` (`1.66 MB`): **`7,483`개** Unity `Sprite` 객체의 `rect`, `border`, `ppu`, `pivot` 메타데이터
 - `assets/meshes/` (`185`개 `.obj`, `1.98 MB`): `effects_meshes` 및 `ff6_opera_*` 3D 무대 메시를 TypeTree 파서로 Wavefront `.obj`(정점·UV·삼각형) 변환
-- `assets/audio/` (`2,540`개, `738.94 MB`):
+- `assets/audio/` (`3,812`개, `2,920.45 MB`):
   - `assets/audio/sead/` (`1,269`개): 전체 SEAD `.sab`/`.mab` 뱅크 (`ff6_bgm` 105곡, `ff6_se` 100종, `ff6_battle_effect` 463종, 공용 `ff0`~`ff5` SE)
   - `assets/audio/hca/` (`1,271`개): 바이트 단위 정밀 추출 CRI `.hca` 스트림 + `assets/audio_metadata.json` (`0.20 MB`)
+  - **`assets/audio/wav/` (`1,271`개, `2,181.51 MB`)**: 전체 재생 가능 PCM `.wav` 디코딩 완료 — SE/전투 효과음 `1,166`건(`VGAudio 2.2.1`) + OST BGM `105`곡(`vgmstream-cli`) + `assets/audio/wav_manifest.json`
 
 ---
 

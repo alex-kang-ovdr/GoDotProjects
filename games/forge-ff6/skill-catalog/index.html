@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF6 Pixel Remaster — 마법 · 스킬 일람표</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-brand">
+        <span class="badge-ff">FINAL FANTASY VI · PIXEL REMASTER</span>
+        <h1>마법 · 스킬 일람표 &amp; 오디오 미리보기</h1>
+        <p class="subtitle">APK v1.0.1 마스터 CSV · IL2CPP ARM64 수식 · 디코딩 WAV 효과음/BGM 실측 연동</p>
+      </div>
+      <div class="hero-controls">
+        <div class="lang-switch" role="group" aria-label="언어 전환">
+          <button class="lang-btn active" data-lang="ko">한국어</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ja">日本語</button>
+        </div>
+        <div class="stats-pill" id="statsPill">로딩 중...</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BGM Jukebox Bar -->
+  <section class="bgm-bar" aria-label="FF6 OST 주크박스">
+    <div class="bgm-inner">
+      <span class="bgm-label">♫ OST BGM</span>
+      <select id="bgmSelect" aria-label="BGM 선택"></select>
+      <button id="bgmPlayBtn" class="btn-audio-primary">▶ 재생</button>
+      <button id="bgmStopBtn" class="btn-audio-ghost">■ 정지</button>
+      <span id="bgmStatus" class="bgm-status">대기 중</span>
+      <audio id="bgmPlayer" preload="none"></audio>
+      <audio id="sePlayer" preload="none"></audio>
+    </div>
+  </section>
+
+  <!-- Sticky Filter Toolbar -->
+  <nav class="toolbar" aria-label="카테고리 및 필터">
+    <div class="toolbar-inner">
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="filter-row">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="스킬명(한/영/일), 설명, 상태이상, process_prog 검색..." autocomplete="off" />
+        </div>
+        <select id="attrFilter" aria-label="속성 필터">
+          <option value="all">모든 속성</option>
+          <option value="0">무속성</option>
+          <option value="1">화염</option>
+          <option value="2">냉기</option>
+          <option value="3">번개</option>
+          <option value="4">대지</option>
+          <option value="5">수속성</option>
+          <option value="6">독</option>
+          <option value="7">신성</option>
+          <option value="8">바람</option>
+        </select>
+        <select id="sortSelect" aria-label="정렬 기준">
+          <option value="id">ID 순</option>
+          <option value="power_desc">위력 높은 순</option>
+          <option value="mp_desc">MP 높은 순</option>
+          <option value="mp_asc">MP 낮은 순</option>
+          <option value="acc_desc">명중률 순</option>
+          <option value="name">이름 순</option>
+        </select>
+        <label class="toggle-chip">
+          <input type="checkbox" id="onlyAudioChk" />
+          <span>🔊 효과음 보유만</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="onlyPlayerChk" checked />
+          <span>플레이어 기술 우선</span>
+        </label>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Grid -->
+  <main class="container">
+    <div class="result-bar">
+      <span id="resultCount">0개 표시</span>
+      <span class="hint">카드를 클릭하면 상세 정보 · 습득 경로 · IL2CPP 수식 시뮬레이터를 볼 수 있습니다.</span>
+    </div>
+    <div class="skill-grid" id="skillGrid"></div>
+    <div class="load-more-wrap" id="loadMoreWrap" hidden>
+      <button id="loadMoreBtn" class="btn-load-more">더 보기</button>
+    </div>
+  </main>
+
+  <!-- Detail & Formula Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="닫기">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Forge-Games-FF6 · Final Fantasy VI Pixel Remaster (`v1.0.1`) 정적 분석 미리보기 · 로컬 WAV/PNG 자산 실시간 서빙</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
