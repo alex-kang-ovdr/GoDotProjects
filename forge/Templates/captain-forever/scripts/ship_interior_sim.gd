@@ -2792,7 +2792,9 @@ func _find_hostile_for_crew(c: Dictionary, part_uid: int) -> Dictionary:
 		if opp_part_map.has(part_uid):
 			var same_p: Dictionary = opp_part_map[part_uid]
 			if float(same_p.hp) > 0.0:
-				return same_p
+				var sp_cell: Vector2i = same_p.cell
+				if not (absi(sp_cell.x - my_cell.x) + absi(sp_cell.y - my_cell.y) == 1 and is_edge_blocking_enemy(my_cell, sp_cell)):
+					return same_p
 		var opp_cell_map := _crew_cell_e if my_friendly else _crew_cell_f
 		if opp_cell_map.is_empty():
 			return {}
@@ -2821,10 +2823,12 @@ func _find_hostile_for_crew(c: Dictionary, part_uid: int) -> Dictionary:
 	for other in crew:
 		if float(other.hp) <= 0.0 or bool(other.is_friendly) == my_friendly:
 			continue
-		var op := model.part_at(other.cell)
+		var ocell: Vector2i = other.cell
+		var op := model.part_at(ocell)
+		if absi(ocell.x - my_cell.x) + absi(ocell.y - my_cell.y) == 1 and is_edge_blocking_enemy(my_cell, ocell):
+			continue
 		if op != null and op.uid == part_uid:
 			return other
-		var ocell: Vector2i = other.cell
 		var adx := absi(ocell.x - my_cell.x)
 		var ady := absi(ocell.y - my_cell.y)
 		if adx + ady == 1:

@@ -1296,6 +1296,27 @@ func _run() -> void:
 		cc_bar._step_gas_diffusion(0.1)
 	assert(float(cc_bar.cell_gas.get(Vector2i(5, 1), 0.0)) > 50.0,
 		"Removing Compartment Wall at (4,1):(5,1) must allow Biochemical Gas to flood into (5,1)")
+	# 21c. 방어조 바로 앞 잠긴 방화문 데드락 회귀 검증 (공격조가 방화문을 타격 돌파 후 교전 승리)
+	cc_bar.barriers.clear()
+	cc_bar._custom_barriers_dirty = true
+	cc_bar.door_locked = true
+	cc_bar.bio_gas_active = false
+	cc_bar.fire_active = false
+	cc_bar.medbay_powered = false
+	cc_bar.defend_in_medbay = false
+	cc_bar.params["atk_count"] = 2.0
+	cc_bar.params["def_count"] = 1.0
+	cc_bar.params["def_armor_pct"] = 0.0
+	cc_bar.install_barrier(Vector2i(3, 0), Vector2i(4, 0), "wall", 3, true)
+	cc_bar.install_barrier(Vector2i(3, 1), Vector2i(4, 1), "fire_door", 1, true)
+	cc_bar.install_barrier(Vector2i(3, 2), Vector2i(4, 2), "wall", 3, true)
+	cc_bar.set_matchup("mantis", "engi")
+	for _cb_dl in 120:
+		cc_bar.step_combat(0.1)
+		if cc_bar.outcome != "ongoing":
+			break
+	assert(cc_bar.get_barrier(Vector2i(3, 1), Vector2i(4, 1)).is_empty() and cc_bar.outcome == "attacker_win",
+		"Attackers must breach locked Fire Door right in front of defender without idle deadlock")
 	cc_bar.queue_free()
 	await process_frame
 
@@ -1962,6 +1983,39 @@ func _run() -> void:
 	assert(cc_8dir.can_melee_attack_tile(Vector2i(3, 0), Vector2i(4, 1)),
 		"Opening one corner edge (3,1)<->(4,1) must re-enable diagonal 8-dir melee attack")
 	cc_8dir.queue_free()
+	await process_frame
+
+	# 31. 격벽 22종(B01~B10 + 12티어 BH_01~BH_12) · 도어 10종(D01~D10) 범프맵 + 빌드모드 42px 규격 + 9x5 라이트 그리드 프로브 · 크루 주변광 통합 검증
+	assert(BulkheadArtAssets.ensure_loaded(), "BulkheadArtAssets manifest must load")
+	assert(BulkheadArtAssets.get_bulkheads().size() >= 22 and BulkheadArtAssets.get_doors().size() >= 10,
+		"Must expose 22 bulkheads (Rai 10 + 12-Tier) and 10 doors with normal maps")
+	assert(not BulkheadArtAssets.get_bulkhead_meta("BH_05").is_empty(), "12-Tier bulkhead BH_05 must be registered")
+	var bh05_tex := BulkheadArtAssets.get_bulkhead_textures("BH_05")
+	assert(bh05_tex.get("seg_albedo") != null and bh05_tex.get("seg_normal") != null, "BH_05 must have baked albedo + normal map")
+	var art_lab := (load("res://scenes/bulkhead_art_lab_mode.tscn") as PackedScene).instantiate() as BulkheadArtLabMode
+	root.add_child(art_lab)
+	for _al in 2: await process_frame
+	assert(art_lab._light_grid_img != null and art_lab._light_grid_img.get_size() == Vector2i(9, 5),
+		"BulkheadArtLabMode must initialize 9x5 Light Grid Probe texture")
+	assert(art_lab.apply_lighting_preset("crew_only"), "crew_only lighting preset must apply")
+	art_lab.step_preview(0.1)
+	assert(art_lab._light_grid_img.get_pixel(4, 2).g > art_lab._light_grid_img.get_pixel(1, 2).g + 0.12,
+		"Crew local light probe must illuminate crew room and attenuate across sealed walls")
+	assert(art_lab.apply_lighting_preset("blackout_crew"), "blackout_crew lighting preset must apply")
+	art_lab.select_bulkhead("B03")
+	art_lab.select_door("D03")
+	for art_test_vp in [Vector2i(1280, 720), Vector2i(720, 1280), Vector2i(580, 1280)]:
+		var art_is_p: bool = art_test_vp.x < art_test_vp.y
+		art_lab.mode_switcher.apply_orientation(art_is_p, false)
+		root.size = art_test_vp
+		root.content_scale_size = art_test_vp
+		art_lab.mode_switcher._sync_dock_placement()
+		art_lab._sync_responsive_layout()
+		for _alf in 2: await process_frame
+		_assert_panels_inside_viewport(art_lab, root.get_visible_rect(), "BulkheadArtLabMode(%s)" % str(art_test_vp))
+	art_lab.mode_switcher.apply_orientation(false, true)
+	BulkheadArtAssets.set_active_styles("B01", "D01", true)
+	art_lab.queue_free()
 	await process_frame
 
 	root.size = Vector2i(1280, 720)
