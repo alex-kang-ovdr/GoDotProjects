@@ -19,6 +19,7 @@
     "assets/shaders/tractor_beam.gdshader",
     "assets/shaders/planet_halo.gdshader",
     "assets/shaders/nebula_shroud.gdshader",
+    "assets/shaders/cosmoteer_bump_lit.gdshader",
     "assets/bundled/sfx/manifest.json",
     "assets/bundled/sfx/destroyed.txt",
     "assets/bundled/sfx/fire_ignite.txt",

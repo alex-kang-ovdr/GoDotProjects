@@ -732,15 +732,23 @@ func _draw() -> void:
 		draw_arc(wpos, 34.0, 0.0, TAU, 32, Color(GOLD, 0.45 + 0.25 * sin(elapsed * 8.0)), 2.2, true)
 	draw_rect(Rect2(wpos - Vector2(28, 28), Vector2(56, 56)), Color("#2b1f14") if overclock_enabled else Color("#152836"), true)
 	draw_rect(Rect2(wpos - Vector2(28, 28), Vector2(56, 56)), GOLD if overclock_enabled else Color("#34586e"), false, 1.5)
-	var wtex: Texture2D = AssetLoader.get_part_texture(weapon_id, "cutaway")
-	if wtex != null:
-		draw_set_transform(draw_wpos, PI * 0.5, Vector2.ONE)
-		draw_texture_rect(wtex, Rect2(-26, -26, 52, 52), false, Color.WHITE)
-		draw_set_transform(Vector2.ZERO)
 	var ttex: Texture2D = AssetLoader.get_part_texture(weapon_id, "turret")
+	var wtex: Texture2D = AssetLoader.get_part_texture(weapon_id, "base" if ttex != null else "cutaway")
+	var w_scale := 1.0
+	if wtex != null:
+		var ww := maxf(1.0, float(wtex.get_width()))
+		var wh := maxf(1.0, float(wtex.get_height()))
+		w_scale = 52.0 / maxf(ww, wh)
+		var b_draw := Vector2(ww * w_scale, wh * w_scale)
+		draw_set_transform(draw_wpos if ttex == null else wpos, PI * 0.5, Vector2.ONE)
+		draw_texture_rect(wtex, Rect2(-b_draw * 0.5, b_draw), false, Color.WHITE)
+		draw_set_transform(Vector2.ZERO)
 	if ttex != null:
+		var tw := float(ttex.get_width()) * w_scale
+		var th := float(ttex.get_height()) * w_scale
+		var t_draw := Vector2(clampf(tw, 36.0, 88.0), clampf(th, 36.0, 88.0))
 		draw_set_transform(draw_wpos, turret_angle + PI * 0.5, Vector2.ONE)
-		draw_texture_rect(ttex, Rect2(-26, -26, 52, 52), false, Color.WHITE)
+		draw_texture_rect(ttex, Rect2(-t_draw * 0.5, t_draw), false, Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
 	if muzzle_flash > 0.05:
 		var mpt := draw_wpos + Vector2.from_angle(turret_angle) * 26.0

@@ -1,0 +1,923 @@
+extends Node2D
+
+## Cosmoteer 원작 파트 복원 라이브 웹 카탈로그 — 실시간 Godot 4.7 WebGL2 GPU 프리뷰 렌더러.
+## - 96종 테란 전 부품 + 5종 미사일 탄두 변종 + 원작 도어(개폐) + 내/외벽 실시간 GPU 렌더링
+## - 분리 포탑(base + 1:1 turret) 회전·반동 + 외장 지붕(roof) + 청사진(blueprint) + 원작 노멀맵 범프 라이팅
+## - 원작 손상 단계(_33 / _66 / 파괴됨 / 정상↔손상 비교) 및 실제 GPU 셰이더(이온빔·트랙터빔·방어막·추진플룸·화염·충격파) 구동
+## - Camera2D 마우스 휠 줌(0.30x~3.50x) · 우클릭 팬 · 좌클릭 동적 광원 드래그 · 양방향 JS postMessage 브리지
+
+const AssetLoader = preload("res://sim/asset_loader.gd")
+const CELL_PX := 44.0
+
+const BUMP_SHADER_PATH := "res://assets/shaders/cosmoteer_bump_lit.gdshader"
+const ION_BEAM_SHADER_PATH := "res://assets/shaders/ion_beam.gdshader"
+const TRACTOR_BEAM_SHADER_PATH := "res://assets/shaders/tractor_beam.gdshader"
+const SHIELD_ARC_SHADER_PATH := "res://assets/shaders/shield_arc.gdshader"
+const THRUSTER_PLUME_SHADER_PATH := "res://assets/shaders/thruster_plume.gdshader"
+const FIRE_EFFECT_SHADER_PATH := "res://assets/shaders/fire_effect.gdshader"
+const SHOCKWAVE_SHADER_PATH := "res://assets/shaders/shockwave.gdshader"
+
+const BG_COLOR := Color("#040a13")
+const GRID_COLOR := Color(0.20, 0.48, 0.68, 0.30)
+const AXIS_COLOR := Color(0.32, 0.72, 0.90, 0.48)
+const GOLD := Color("#ffd175")
+
+const LIVERY_TINTS := {
+	"default": Color(1.0, 1.0, 1.0, 1.0),
+	"monolith": Color(0.86, 0.95, 1.08, 1.0),
+	"imperium": Color(1.08, 0.88, 0.84, 1.0),
+	"cabal": Color(1.08, 0.98, 0.78, 1.0),
+	"fringe": Color(0.92, 1.06, 0.86, 1.0),
+}
+
+class BgGrid2D extends Node2D:
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2(-2400.0, -2400.0), Vector2(4800.0, 4800.0)), BG_COLOR, true)
+		var half_cells := 24
+		var span := float(half_cells) * CELL_PX
+		for i in range(-half_cells, half_cells + 1):
+			var p := float(i) * CELL_PX
+			var col := AXIS_COLOR if i == 0 else GRID_COLOR
+			var lw := 1.4 if i == 0 else 1.0
+			draw_line(Vector2(p, -span), Vector2(p, span), col, lw)
+			draw_line(Vector2(-span, p), Vector2(span, p), col, lw)
+
+class FgOverlay2D extends Node2D:
+	var host: Node2D
+	func _draw() -> void:
+		if host != null:
+			host._draw_foreground_fx(self)
+
+var _loader: Node = null
+var _camera: Camera2D
+var _bg_grid: BgGrid2D
+var _part_root: Node2D
+var _base_sprite: Sprite2D
+var _turret_sprite: Sprite2D
+var _compare_right_sprite: Sprite2D
+var _fg_overlay: FgOverlay2D
+
+# Real GPU Shader FX Nodes
+var _beam_rect: ColorRect
+var _beam_mat: ShaderMaterial
+var _tractor_mat: ShaderMaterial
+var _plume_rect: ColorRect
+var _plume_mat: ShaderMaterial
+var _shield_rect: ColorRect
+var _shield_mat: ShaderMaterial
+var _fire_rect: ColorRect
+var _fire_mat: ShaderMaterial
+var _dmg_fire_rect: ColorRect
+var _dmg_fire_mat: ShaderMaterial
+var _shockwave_rect: ColorRect
+var _shockwave_mat: ShaderMaterial
+
+var _bump_shader: Shader
+var _base_mat: ShaderMaterial
+var _turret_mat: ShaderMaterial
+var _compare_mat: ShaderMaterial
+
+# Optional extended high-res catalog atlases (normal / _33 & _66 damage / blueprint) loaded from ../atlases/
+var _ext_meta: Dictionary = {}
+var _normal_atlas_tex: Texture2D = null
+var _damage_atlas_tex: Texture2D = null
+var _blueprint_atlas_tex: Texture2D = null
+var _http_queue: Array[String] = []
+var _http_cur := ""
+var _http_req: HTTPRequest = null
+
+# Current Preview State (synced live from Web Catalog via JS Bridge)
+var part_id := "cosmoteer.cannon_large"
+var sprite_key := "" # Optional sprite key override (e.g. missile_icon_emp, door_closed, wall_ext)
+var item_type := "part" # "part" | "missile_variant" | "door" | "wall"
+var size_cells := Vector2(3.0, 3.0)
+var visual_layer := "composite" # "cutaway" | "composite" | "base" | "roof" | "turret" | "blueprint" | "lit_bump" | "normal" | "compare_roof"
+var damage_state := "intact" # "intact" | "dmg33" | "dmg66" | "destroyed" | "compare_dmg"
+var door_open := false
+var livery := "default"
+var part_rot_deg := 0.0
+var overclock_on := false
+
+# Simulation & Effects state
+var sim_state := "idle" # "offline" | "idle" | "charge" | "fire" | "damaged" | "destroyed" | "auto"
+var sim_hp_pct := 100
+var sim_time := 0.0
+var fire_impulse := 0.0
+var destroy_flash := 0.0
+var weapon_color := Color("#6ef2ff")
+var weapon_cooldown := 0.72
+var has_weapon := true
+var is_thruster := false
+var is_shield := false
+var is_power := false
+var is_beam := false
+
+# Live Dynamic Lighting state
+var bump_strength := 1.15
+var light_intensity := 0.95
+var crew_light_on := true
+var room_light_on := true
+var fire_light_on := false
+var alarm_light_on := false
+var normal_debug_on := false
+
+var crew_world_pos := Vector2(-42.0, -32.0)
+var room_world_pos := Vector2(54.0, -40.0)
+var fire_world_pos := Vector2(-58.0, 24.0)
+var alarm_world_pos := Vector2(60.0, -24.0)
+
+const BASE_FIT_ZOOM := 1.75
+var target_zoom := BASE_FIT_ZOOM
+var min_zoom := 0.45
+var max_zoom := 6.50
+var _panning := false
+var _dragging_light := false
+var _drag_start_screen := Vector2.ZERO
+var _cam_start_pos := Vector2.ZERO
+var _active_sprite_size := Vector2(132.0, 132.0)
+
+var _last_js_seq := -1
+var _last_reported_zoom := -1.0
+var _auto_last_bucket := -1
+
+
+func _ready() -> void:
+	RenderingServer.set_default_clear_color(BG_COLOR)
+	_loader = AssetLoader.new()
+	add_child(_loader)
+	_load_shaders()
+	_build_scene_graph()
+	_rebuild_part_visuals()
+	_sync_shader_uniforms()
+	if OS.has_feature("web"):
+		_start_extended_atlas_fetch()
+		JavaScriptBridge.eval("window.__COSMO_GODOT_READY = true; if (window.parent) { window.parent.postMessage({ type: 'cosmo_godot_ready' }, '*'); }")
+
+
+func _start_extended_atlas_fetch() -> void:
+	var href_v: Variant = JavaScriptBridge.eval("window.location.href", true)
+	var href := str(href_v) if href_v != null else ""
+	if href.is_empty():
+		return
+	var q_idx := href.find("?")
+	if q_idx >= 0:
+		href = href.substr(0, q_idx)
+	var slash_idx := href.rfind("/")
+	if slash_idx < 0:
+		return
+	var base_dir := href.substr(0, slash_idx)
+	var parent_slash := base_dir.rfind("/")
+	if parent_slash < 0:
+		return
+	var cat_root := base_dir.substr(0, parent_slash) + "/atlases/"
+	_http_req = HTTPRequest.new()
+	add_child(_http_req)
+	_http_req.request_completed.connect(_on_ext_http_done)
+	_http_queue = [
+		"meta|" + cat_root + "meta.bin",
+		"normal|" + cat_root + "normal.webp",
+		"damage|" + cat_root + "damage.webp",
+		"blueprint|" + cat_root + "blueprint.webp",
+	]
+	_pop_next_http()
+
+
+func _pop_next_http() -> void:
+	if _http_queue.is_empty() or _http_req == null:
+		_http_cur = ""
+		return
+	var item: String = _http_queue.pop_front()
+	var sep := item.find("|")
+	_http_cur = item.substr(0, sep)
+	var url := item.substr(sep + 1)
+	_http_req.request(url)
+
+
+func _on_ext_http_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200 and not body.is_empty():
+		if _http_cur == "meta":
+			var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+			if parsed is Dictionary:
+				_ext_meta = parsed
+		else:
+			var img := Image.new()
+			if img.load_webp_from_buffer(body) == OK:
+				var tex := ImageTexture.create_from_image(img)
+				if _http_cur == "normal":
+					_normal_atlas_tex = tex
+				elif _http_cur == "damage":
+					_damage_atlas_tex = tex
+				elif _http_cur == "blueprint":
+					_blueprint_atlas_tex = tex
+				_rebuild_part_visuals()
+	_pop_next_http()
+
+
+func _load_shaders() -> void:
+	_bump_shader = load(BUMP_SHADER_PATH) as Shader
+	_base_mat = ShaderMaterial.new()
+	_base_mat.shader = _bump_shader
+	_turret_mat = ShaderMaterial.new()
+	_turret_mat.shader = _bump_shader
+	_compare_mat = ShaderMaterial.new()
+	_compare_mat.shader = _bump_shader
+
+	_beam_mat = ShaderMaterial.new()
+	_beam_mat.shader = load(ION_BEAM_SHADER_PATH) as Shader
+	_tractor_mat = ShaderMaterial.new()
+	_tractor_mat.shader = load(TRACTOR_BEAM_SHADER_PATH) as Shader
+	_plume_mat = ShaderMaterial.new()
+	_plume_mat.shader = load(THRUSTER_PLUME_SHADER_PATH) as Shader
+	_shield_mat = ShaderMaterial.new()
+	_shield_mat.shader = load(SHIELD_ARC_SHADER_PATH) as Shader
+	_fire_mat = ShaderMaterial.new()
+	_fire_mat.shader = load(FIRE_EFFECT_SHADER_PATH) as Shader
+	_dmg_fire_mat = ShaderMaterial.new()
+	_dmg_fire_mat.shader = load(FIRE_EFFECT_SHADER_PATH) as Shader
+	_shockwave_mat = ShaderMaterial.new()
+	_shockwave_mat.shader = load(SHOCKWAVE_SHADER_PATH) as Shader
+
+
+func _build_scene_graph() -> void:
+	_bg_grid = BgGrid2D.new()
+	_bg_grid.z_index = -10
+	add_child(_bg_grid)
+
+	_camera = Camera2D.new()
+	_camera.enabled = true
+	_camera.zoom = Vector2.ONE * target_zoom
+	add_child(_camera)
+
+	_part_root = Node2D.new()
+	_part_root.z_index = 2
+	add_child(_part_root)
+
+	_base_sprite = Sprite2D.new()
+	_base_sprite.material = _base_mat
+	_base_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_part_root.add_child(_base_sprite)
+
+	_turret_sprite = Sprite2D.new()
+	_turret_sprite.material = _turret_mat
+	_turret_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_turret_sprite.z_index = 2
+	_part_root.add_child(_turret_sprite)
+
+	_compare_right_sprite = Sprite2D.new()
+	_compare_right_sprite.material = _compare_mat
+	_compare_right_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_compare_right_sprite.visible = false
+	_part_root.add_child(_compare_right_sprite)
+
+	_plume_rect = ColorRect.new()
+	_plume_rect.material = _plume_mat
+	_plume_rect.visible = false
+	_plume_rect.z_index = 4
+	_plume_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_plume_rect)
+
+	_beam_rect = ColorRect.new()
+	_beam_rect.material = _beam_mat
+	_beam_rect.visible = false
+	_beam_rect.z_index = 5
+	_beam_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_beam_rect)
+
+	_shield_rect = ColorRect.new()
+	_shield_rect.material = _shield_mat
+	_shield_rect.visible = false
+	_shield_rect.z_index = 6
+	_shield_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_shield_rect)
+
+	_dmg_fire_rect = ColorRect.new()
+	_dmg_fire_rect.material = _dmg_fire_mat
+	_dmg_fire_rect.size = Vector2(40.0, 40.0)
+	_dmg_fire_rect.position = Vector2(-20.0, -20.0)
+	_dmg_fire_rect.visible = false
+	_dmg_fire_rect.z_index = 7
+	_dmg_fire_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_dmg_fire_rect)
+
+	_fire_rect = ColorRect.new()
+	_fire_rect.material = _fire_mat
+	_fire_rect.size = Vector2(36.0, 36.0)
+	_fire_rect.visible = false
+	_fire_rect.z_index = 8
+	_fire_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fire_rect)
+
+	_shockwave_rect = ColorRect.new()
+	_shockwave_rect.material = _shockwave_mat
+	_shockwave_rect.size = Vector2(240.0, 240.0)
+	_shockwave_rect.position = Vector2(-120.0, -120.0)
+	_shockwave_rect.visible = false
+	_shockwave_rect.z_index = 9
+	_shockwave_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shockwave_rect)
+
+	_fg_overlay = FgOverlay2D.new()
+	_fg_overlay.host = self
+	_fg_overlay.z_index = 12
+	add_child(_fg_overlay)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			set_zoom_level(target_zoom * 1.15)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			set_zoom_level(target_zoom / 1.15)
+		elif mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
+			_panning = mb.pressed
+			if mb.pressed:
+				_drag_start_screen = mb.position
+				_cam_start_pos = _camera.position
+		elif mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.double_click:
+				reset_camera()
+			else:
+				_dragging_light = mb.pressed
+				if mb.pressed:
+					_move_active_light_to_screen(mb.position)
+	elif event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		if _panning:
+			var delta := (mm.position - _drag_start_screen) / maxf(0.1, _camera.zoom.x)
+			_camera.position = _cam_start_pos - delta
+		elif _dragging_light:
+			_move_active_light_to_screen(mm.position)
+	elif event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		set_zoom_level(target_zoom * clampf(mg.factor, 0.8, 1.25))
+
+
+func _move_active_light_to_screen(screen_pos: Vector2) -> void:
+	var wp := get_canvas_transform().affine_inverse() * screen_pos
+	crew_world_pos = wp.clamp(Vector2(-320.0, -240.0), Vector2(320.0, 240.0))
+	if not crew_light_on:
+		crew_light_on = true
+
+
+func set_zoom_level(z: float) -> void:
+	target_zoom = clampf(z, min_zoom, max_zoom)
+	var rel := target_zoom / BASE_FIT_ZOOM
+	if OS.has_feature("web") and absf(rel - _last_reported_zoom) > 0.01:
+		_last_reported_zoom = rel
+		JavaScriptBridge.eval("if (window.parent) { window.parent.postMessage({ type: 'cosmo_godot_zoom', zoom: %s }, '*'); }" % String.num(rel, 2))
+
+
+func reset_camera() -> void:
+	_camera.position = Vector2.ZERO
+	var max_span := maxf(size_cells.x, size_cells.y) * CELL_PX
+	var fit_mult := clampf(155.0 / maxf(88.0, max_span), 0.55, 1.35)
+	set_zoom_level(BASE_FIT_ZOOM * fit_mult)
+
+
+func _poll_js_bridge() -> void:
+	if not OS.has_feature("web"):
+		return
+	var seq_v: Variant = JavaScriptBridge.eval("window.__COSMO_PREVIEW_SEQ || 0")
+	var seq := int(seq_v) if seq_v != null else 0
+	if seq == _last_js_seq:
+		return
+	_last_js_seq = seq
+	var raw_v: Variant = JavaScriptBridge.eval("window.__COSMO_PREVIEW_JSON || ''")
+	var raw := str(raw_v) if raw_v != null else ""
+	if raw.is_empty():
+		return
+	var parsed: Variant = JSON.parse_string(raw)
+	if parsed is Dictionary:
+		apply_preview_state(parsed as Dictionary)
+
+
+func apply_preview_state(d: Dictionary) -> void:
+	var needs_rebuild := false
+	var prev_id := part_id
+	var new_id := str(d.get("part_id", part_id))
+	var new_sk := str(d.get("sprite_key", sprite_key))
+	var new_type := str(d.get("item_type", item_type))
+	var new_layer := str(d.get("visual_layer", visual_layer))
+	var new_dmg := str(d.get("damage_state", damage_state))
+	var new_dopen := bool(d.get("door_open", door_open))
+	var new_liv := str(d.get("livery", livery))
+	var new_oc := bool(d.get("overclock_on", overclock_on))
+
+	if new_id != part_id or new_sk != sprite_key or new_type != item_type \
+		or new_layer != visual_layer or new_dmg != damage_state \
+		or new_dopen != door_open or new_liv != livery or new_oc != overclock_on:
+		needs_rebuild = true
+
+	part_id = new_id
+	sprite_key = new_sk
+	item_type = new_type
+	visual_layer = new_layer
+	damage_state = new_dmg
+	door_open = new_dopen
+	livery = new_liv
+	overclock_on = new_oc
+	part_rot_deg = float(d.get("rot_deg", part_rot_deg))
+
+	if d.has("size_w") and d.has("size_h"):
+		size_cells = Vector2(maxf(1.0, float(d.get("size_w", 1.0))), maxf(1.0, float(d.get("size_h", 1.0))))
+	if new_id != prev_id:
+		reset_camera()
+
+	var new_sim := str(d.get("sim_state", sim_state))
+	if new_sim != sim_state:
+		sim_state = new_sim
+		sim_time = 0.0
+		if sim_state == "fire":
+			fire_impulse = 1.0
+		elif sim_state == "destroyed":
+			destroy_flash = 1.0
+		needs_rebuild = true
+
+	var prev_hp := sim_hp_pct
+	sim_hp_pct = clampi(int(d.get("sim_hp_pct", sim_hp_pct)), 0, 100)
+	if _hp_bucket(prev_hp) != _hp_bucket(sim_hp_pct):
+		needs_rebuild = true
+		if sim_hp_pct == 0:
+			destroy_flash = 1.0
+
+	if bool(d.get("trigger_shot", false)):
+		fire_impulse = 1.0
+	if d.has("weapon_color"):
+		weapon_color = Color.html(str(d.get("weapon_color", "#6ef2ff")))
+	weapon_cooldown = clampf(float(d.get("weapon_cooldown", weapon_cooldown)), 0.14, 2.5)
+	has_weapon = bool(d.get("has_weapon", has_weapon))
+	is_thruster = bool(d.get("is_thruster", is_thruster))
+	is_shield = bool(d.get("is_shield", is_shield))
+	is_power = bool(d.get("is_power", is_power))
+	is_beam = bool(d.get("is_beam", is_beam))
+
+	bump_strength = clampf(float(d.get("bump_strength", bump_strength)), 0.0, 2.4)
+	light_intensity = clampf(float(d.get("light_intensity", light_intensity)), 0.0, 2.0)
+	crew_light_on = bool(d.get("crew_light_on", crew_light_on))
+	room_light_on = bool(d.get("room_light_on", room_light_on))
+	fire_light_on = bool(d.get("fire_light_on", fire_light_on))
+	alarm_light_on = bool(d.get("alarm_light_on", alarm_light_on))
+	normal_debug_on = bool(d.get("normal_debug_on", normal_debug_on))
+
+	if d.has("zoom"):
+		target_zoom = clampf(float(d.get("zoom", 1.0)) * BASE_FIT_ZOOM, min_zoom, max_zoom)
+	if bool(d.get("reset_camera", false)):
+		reset_camera()
+
+	if needs_rebuild:
+		_rebuild_part_visuals()
+	_sync_shader_uniforms()
+
+
+func _hp_bucket(hp: int) -> int:
+	if hp <= 0:
+		return 0
+	if hp <= 33:
+		return 1
+	if hp <= 66:
+		return 2
+	return 3
+
+
+func _get_effective_sim() -> Dictionary:
+	var phase := sim_state
+	var hp := sim_hp_pct
+	var charge := 0.0
+	var fimp := fire_impulse
+	var dflash := destroy_flash
+
+	if phase == "auto":
+		var cyc := fmod(sim_time, 9.6)
+		if cyc < 1.0:
+			phase = "offline"; hp = 100; charge = 0.0
+		elif cyc < 2.0:
+			phase = "idle"; hp = 100; charge = 0.0
+		elif cyc < 3.8:
+			phase = "charge"; hp = 100; charge = (cyc - 2.0) / 1.8
+		elif cyc < 5.8:
+			phase = "fire"; hp = 100; charge = 1.0
+			var ft := fmod(cyc - 3.8, 0.85)
+			fimp = maxf(0.0, 1.0 - ft * 2.2)
+		elif cyc < 7.8:
+			phase = "damaged"
+			hp = int(round(65.0 - ((cyc - 5.8) / 2.0) * 48.0))
+		else:
+			phase = "destroyed"
+			hp = 0
+			dflash = maxf(0.0, 1.0 - (cyc - 7.8) * 2.0)
+	elif phase == "charge":
+		charge = fmod(sim_time, 1.8) / 1.8
+	elif phase == "fire":
+		charge = 1.0
+	elif phase == "damaged" and hp > 66:
+		hp = 33
+	elif phase == "destroyed":
+		hp = 0
+
+	return {"phase": phase, "hp": hp, "charge": charge, "fire_imp": fimp, "dest_flash": dflash}
+
+
+func _make_ext_atlas_tex(atlas: Texture2D, section: String, key: String) -> AtlasTexture:
+	if atlas == null or not _ext_meta.has(section):
+		return null
+	var sec: Dictionary = _ext_meta[section]
+	if not sec.has(key):
+		return null
+	var r: Array = sec[key]
+	if r.size() < 4:
+		return null
+	var at := AtlasTexture.new()
+	at.atlas = atlas
+	at.region = Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+	return at
+
+
+func _apply_normal_to_mat(mat: ShaderMaterial, key: String, enable_bump: bool) -> void:
+	if not enable_bump or _normal_atlas_tex == null or not _ext_meta.has("normals"):
+		mat.set_shader_parameter("use_normal_tex", 0.0)
+		return
+	var sec: Dictionary = _ext_meta["normals"]
+	if not sec.has(key):
+		mat.set_shader_parameter("use_normal_tex", 0.0)
+		return
+	var r: Array = sec[key]
+	if r.size() < 4:
+		mat.set_shader_parameter("use_normal_tex", 0.0)
+		return
+	var aw := maxf(1.0, float(_normal_atlas_tex.get_width()))
+	var ah := maxf(1.0, float(_normal_atlas_tex.get_height()))
+	mat.set_shader_parameter("normal_tex", _normal_atlas_tex)
+	mat.set_shader_parameter("normal_uv_rect", Vector4(float(r[0]) / aw, float(r[1]) / ah, float(r[2]) / aw, float(r[3]) / ah))
+	mat.set_shader_parameter("use_normal_tex", 1.0)
+
+
+func _rebuild_part_visuals() -> void:
+	_base_sprite.visible = false
+	_turret_sprite.visible = false
+	_compare_right_sprite.visible = false
+	_base_sprite.position = Vector2.ZERO
+	_turret_sprite.position = Vector2.ZERO
+	_compare_right_sprite.position = Vector2.ZERO
+	_base_sprite.scale = Vector2.ONE
+	_turret_sprite.scale = Vector2.ONE
+	_compare_right_sprite.scale = Vector2.ONE
+
+	var sim := _get_effective_sim()
+	var hp := int(sim.hp)
+	var tint: Color = LIVERY_TINTS.get(livery, Color.WHITE)
+	if hp == 0 or damage_state == "destroyed":
+		tint = Color(0.42, 0.36, 0.42, 0.92)
+	elif overclock_on:
+		tint = tint.lerp(Color(1.15, 0.90, 0.68, 1.0), 0.32)
+
+	_active_sprite_size = size_cells * CELL_PX
+
+	# 1) Special original Cosmoteer Door / Wall / Missile Warhead sprite items
+	if item_type == "door":
+		var dkey := "door_open" if door_open else "door_closed"
+		var dtex: Texture2D = AssetLoader.get_sprite(dkey)
+		if dtex != null:
+			_base_sprite.texture = dtex
+			var dsc := CELL_PX / maxf(1.0, float(dtex.get_width()))
+			_base_sprite.scale = Vector2(dsc, dsc)
+			_base_sprite.modulate = tint
+			_apply_normal_to_mat(_base_mat, part_id, visual_layer in ["lit_bump", "normal"])
+			_base_sprite.visible = true
+		return
+
+	if item_type == "wall":
+		var wkey := "wall_ext" if visual_layer == "roof" else "wall_int"
+		var wtex: Texture2D = AssetLoader.get_sprite(wkey)
+		if wtex != null:
+			_base_sprite.texture = wtex
+			var wsc := CELL_PX / maxf(1.0, float(wtex.get_width()))
+			_base_sprite.scale = Vector2(wsc, wsc)
+			_base_sprite.modulate = tint
+			_apply_normal_to_mat(_base_mat, part_id, visual_layer in ["lit_bump", "normal"])
+			_base_sprite.visible = true
+		return
+
+	if item_type == "missile_variant" and not sprite_key.is_empty() and visual_layer in ["cutaway", "composite", "lit_bump"]:
+		var mtex: Texture2D = AssetLoader.get_sprite(sprite_key)
+		if mtex != null:
+			_base_sprite.texture = mtex
+			var msc := (size_cells.x * CELL_PX) / maxf(1.0, float(mtex.get_width()))
+			_base_sprite.scale = Vector2(msc, msc)
+			_base_sprite.modulate = tint
+			_apply_normal_to_mat(_base_mat, "cosmoteer.missile_launcher", visual_layer in ["lit_bump", "normal"])
+			_base_sprite.visible = true
+			_active_sprite_size = mtex.get_size() * msc
+			return
+
+	var base_pid := "cosmoteer.missile_launcher" if item_type == "missile_variant" else part_id
+
+	# 2) Side-by-side Comparison modes (Cutaway vs Roof, or Intact vs _66 Damaged)
+	if visual_layer == "compare_roof":
+		var left_t: Texture2D = AssetLoader.get_part_texture(base_pid, "cutaway")
+		var right_t: Texture2D = AssetLoader.get_part_texture(base_pid, "roof")
+		if left_t != null and right_t != null:
+			var sep := maxf(46.0, _active_sprite_size.x * 0.62 + 16.0)
+			_base_sprite.texture = left_t
+			_base_sprite.position = Vector2(-sep, 0.0)
+			_base_sprite.modulate = tint
+			_base_mat.set_shader_parameter("use_normal_tex", 0.0)
+			_base_sprite.visible = true
+
+			_compare_right_sprite.texture = right_t
+			_compare_right_sprite.position = Vector2(sep, 0.0)
+			_compare_right_sprite.modulate = tint
+			_apply_normal_to_mat(_compare_mat, base_pid, true)
+			_compare_right_sprite.visible = true
+			return
+
+	if damage_state == "compare_dmg":
+		var intact_t: Texture2D = AssetLoader.get_part_texture(base_pid, "cutaway")
+		var dmg66_t: Texture2D = _make_ext_atlas_tex(_damage_atlas_tex, "dmg66", base_pid)
+		if dmg66_t == null:
+			dmg66_t = intact_t
+		if intact_t != null:
+			var sep2 := maxf(46.0, _active_sprite_size.x * 0.62 + 16.0)
+			_base_sprite.texture = intact_t
+			_base_sprite.position = Vector2(-sep2, 0.0)
+			_base_sprite.modulate = Color.WHITE
+			_base_mat.set_shader_parameter("use_normal_tex", 0.0)
+			_base_sprite.visible = true
+
+			_compare_right_sprite.texture = dmg66_t
+			var dsc2 := float(intact_t.get_width()) / maxf(1.0, float(dmg66_t.get_width()))
+			_compare_right_sprite.scale = Vector2(dsc2, dsc2)
+			_compare_right_sprite.position = Vector2(sep2, 0.0)
+			_compare_right_sprite.modulate = Color(0.92, 0.86, 0.84, 1.0)
+			_compare_mat.set_shader_parameter("use_normal_tex", 0.0)
+			_compare_right_sprite.visible = true
+			return
+
+	# 3) Blueprint schematic view
+	if visual_layer == "blueprint":
+		var bp_t := _make_ext_atlas_tex(_blueprint_atlas_tex, "blueprints", base_pid)
+		if bp_t != null:
+			var bsc := (size_cells.x * CELL_PX) / maxf(1.0, float(bp_t.get_width()))
+			_base_sprite.texture = bp_t
+			_base_sprite.scale = Vector2(bsc, bsc)
+			_base_sprite.modulate = Color.WHITE
+			_base_mat.set_shader_parameter("use_normal_tex", 0.0)
+			_base_sprite.visible = true
+			return
+
+	# 4) Explicit Damage Sprite Override (_33 / _66 from Cosmoteer Data)
+	var eff_dmg := damage_state
+	if eff_dmg == "intact" and hp > 0 and hp <= 66:
+		eff_dmg = "dmg66" if hp <= 33 else "dmg33"
+	if eff_dmg in ["dmg33", "dmg66"] and visual_layer not in ["turret", "normal"]:
+		var dtex_ext := _make_ext_atlas_tex(_damage_atlas_tex, eff_dmg, base_pid)
+		if dtex_ext != null:
+			var dsc_e := (size_cells.x * CELL_PX) / maxf(1.0, float(dtex_ext.get_width()))
+			_base_sprite.texture = dtex_ext
+			_base_sprite.scale = Vector2(dsc_e, dsc_e)
+			_base_sprite.modulate = tint
+			_apply_normal_to_mat(_base_mat, base_pid, visual_layer == "lit_bump")
+			_base_sprite.visible = true
+			if visual_layer == "composite":
+				var ttex_d: Texture2D = AssetLoader.get_part_texture(base_pid, "turret")
+				if ttex_d != null:
+					_turret_sprite.texture = ttex_d
+					_turret_sprite.modulate = tint
+					_turret_mat.set_shader_parameter("use_normal_tex", 0.0)
+					_turret_sprite.visible = true
+			return
+
+	# 5) Standard Cosmoteer Restored Layers (cutaway / composite / base / roof / turret / lit_bump / normal)
+	var tur_tex: Texture2D = AssetLoader.get_part_texture(base_pid, "turret")
+	var use_bump := visual_layer in ["lit_bump", "normal", "roof"]
+
+	if visual_layer == "turret" and tur_tex != null:
+		_turret_sprite.texture = tur_tex
+		_turret_sprite.modulate = tint
+		_turret_mat.set_shader_parameter("use_normal_tex", 0.0)
+		_turret_sprite.visible = true
+		_active_sprite_size = tur_tex.get_size()
+		return
+
+	var want_variant := "cutaway"
+	if visual_layer in ["roof", "lit_bump", "normal"]:
+		want_variant = "roof"
+	elif visual_layer == "base":
+		want_variant = "base"
+	elif visual_layer == "composite" and tur_tex != null:
+		want_variant = "base"
+
+	var ctex: Texture2D = AssetLoader.get_part_texture(base_pid, want_variant)
+	if ctex == null:
+		ctex = AssetLoader.get_part_texture(base_pid, "cutaway")
+	if ctex != null:
+		_base_sprite.texture = ctex
+		_base_sprite.modulate = tint
+		_apply_normal_to_mat(_base_mat, base_pid, use_bump)
+		_base_sprite.visible = true
+		_active_sprite_size = ctex.get_size()
+
+	if tur_tex != null and visual_layer in ["composite", "roof", "lit_bump"]:
+		_turret_sprite.texture = tur_tex
+		_turret_sprite.modulate = tint
+		_turret_mat.set_shader_parameter("use_normal_tex", 0.0)
+		_turret_sprite.visible = true
+
+
+func _sync_shader_uniforms() -> void:
+	var sim := _get_effective_sim()
+	var phase := str(sim.phase)
+	var hp := int(sim.hp)
+	var is_off := (phase == "offline")
+	var show_norm := normal_debug_on or visual_layer == "normal"
+	var use_lit := visual_layer in ["lit_bump", "roof", "normal"] or crew_light_on or fire_light_on or alarm_light_on
+
+	var amb := 0.18 if is_off else (0.54 if use_lit else 0.96)
+	var key_i := 0.08 if is_off else (0.58 if use_lit else 0.06)
+	var crew_i := 0.0 if (is_off or not crew_light_on) else (light_intensity * 1.05)
+	var room_i := 0.0 if (is_off or not room_light_on) else (light_intensity * 0.58)
+	var fire_i := 0.0 if not (fire_light_on or (hp > 0 and hp <= 33)) else (light_intensity * 1.15)
+	var alarm_i := 0.0 if not (alarm_light_on or overclock_on) else (light_intensity * 1.15)
+
+	for m in [_base_mat, _turret_mat, _compare_mat]:
+		if m == null:
+			continue
+		m.set_shader_parameter("bump_strength", bump_strength)
+		m.set_shader_parameter("ambient_light", amb)
+		m.set_shader_parameter("key_light_intensity", key_i)
+		m.set_shader_parameter("spec_intensity", 0.56 if use_lit else 0.12)
+		m.set_shader_parameter("crew_light_enabled", 1.0 if crew_i > 0.001 else 0.0)
+		m.set_shader_parameter("crew_world_pos", crew_world_pos)
+		m.set_shader_parameter("crew_light_intensity", crew_i)
+		m.set_shader_parameter("room_light_enabled", 1.0 if room_i > 0.001 else 0.0)
+		m.set_shader_parameter("room_world_pos", room_world_pos)
+		m.set_shader_parameter("room_light_intensity", room_i)
+		m.set_shader_parameter("fire_enabled", 1.0 if fire_i > 0.001 else 0.0)
+		m.set_shader_parameter("fire_world_pos", fire_world_pos if fire_light_on else Vector2(-8.0, -4.0))
+		m.set_shader_parameter("fire_intensity", fire_i)
+		m.set_shader_parameter("alarm_enabled", 1.0 if alarm_i > 0.001 else 0.0)
+		m.set_shader_parameter("alarm_world_pos", alarm_world_pos)
+		m.set_shader_parameter("alarm_intensity", alarm_i)
+		m.set_shader_parameter("sim_time", sim_time)
+		m.set_shader_parameter("show_normal_debug", 1.0 if show_norm else 0.0)
+
+
+func _process(delta: float) -> void:
+	_poll_js_bridge()
+	sim_time += delta
+	if fire_impulse > 0.0:
+		fire_impulse = maxf(0.0, fire_impulse - delta * 2.3)
+	if destroy_flash > 0.0:
+		destroy_flash = maxf(0.0, destroy_flash - delta * 1.8)
+
+	if sim_state == "fire":
+		var eff_cd := weapon_cooldown * (0.55 if overclock_on else 1.0)
+		var prev_c := int(floor((sim_time - delta) / eff_cd))
+		var cur_c := int(floor(sim_time / eff_cd))
+		if cur_c > prev_c:
+			fire_impulse = 1.0
+
+	var cz := lerpf(_camera.zoom.x, target_zoom, clampf(delta * 12.0, 0.0, 1.0))
+	_camera.zoom = Vector2(cz, cz)
+
+	var sim := _get_effective_sim()
+	var cur_b := _hp_bucket(int(sim.hp))
+	if cur_b != _auto_last_bucket:
+		_auto_last_bucket = cur_b
+		_rebuild_part_visuals()
+
+	var fimp := float(sim.fire_imp)
+	var dflash := float(sim.dest_flash)
+	var rot_rad := deg_to_rad(part_rot_deg)
+	var shake := Vector2.ZERO
+	if fimp > 0.12 or dflash > 0.08:
+		shake = Vector2(sin(sim_time * 92.0), cos(sim_time * 81.0)) * (fimp * 1.8 + dflash * 3.4)
+	_part_root.rotation = rot_rad
+	_part_root.position = shake
+
+	var recoil := (fimp * fimp * 9.5) if (has_weapon and fimp > 0.01) else 0.0
+	if _turret_sprite.visible:
+		var sweep := sin(sim_time * 2.1) * 0.24 if (str(sim.phase) == "charge" or str(sim.phase) == "fire") else 0.0
+		_turret_sprite.rotation = sweep
+		_turret_sprite.position = Vector2(0.0, recoil).rotated(sweep)
+	elif not _compare_right_sprite.visible:
+		_base_sprite.position = Vector2(0.0, recoil)
+
+	var dw := size_cells.x * CELL_PX
+	var dh := size_cells.y * CELL_PX
+
+	# GPU Beam Shader
+	var show_beam := has_weapon and is_beam and int(sim.hp) > 0 and fimp > 0.04
+	_beam_rect.visible = show_beam
+	if show_beam:
+		var is_trac := part_id.contains("tractor") or part_id.contains("manipulator")
+		_beam_rect.material = _tractor_mat if is_trac else _beam_mat
+		var blen := maxf(120.0, dh * 1.55)
+		var bw := 18.0 + fimp * 18.0
+		_beam_rect.size = Vector2(blen, bw)
+		_beam_rect.position = Vector2(-bw * 0.5, -dh * 0.46)
+		_beam_rect.rotation = -PI * 0.5
+		if is_trac:
+			_tractor_mat.set_shader_parameter("beam_length", blen)
+		else:
+			_beam_mat.set_shader_parameter("base_color", weapon_color)
+			_beam_mat.set_shader_parameter("intensity", (0.75 + fimp * 0.95) * (1.25 if overclock_on else 1.0))
+			_beam_mat.set_shader_parameter("beam_length", blen)
+
+	# GPU Thruster Plume Shader
+	var show_plume := is_thruster and int(sim.hp) > 0 and (str(sim.phase) == "charge" or str(sim.phase) == "fire" or fimp > 0.05)
+	_plume_rect.visible = show_plume
+	if show_plume:
+		var boost := (1.45 if overclock_on else 1.15) if (str(sim.phase) == "fire" or fimp > 0.1) else (0.55 + 0.45 * float(sim.charge))
+		var pw := maxf(24.0, dw * 0.72)
+		var plen := (42.0 + dh * 0.55) * boost
+		_plume_rect.size = Vector2(plen, pw)
+		_plume_rect.position = Vector2(pw * 0.5, dh * 0.46)
+		_plume_rect.rotation = PI * 0.5
+		_plume_mat.set_shader_parameter("thrust", clampf(boost, 0.2, 1.5))
+		_plume_mat.set_shader_parameter("boost_mix", 1.0 if overclock_on else 0.25)
+
+	# GPU Shield Arc Shader
+	var show_shield := is_shield and int(sim.hp) > 0 and (str(sim.phase) == "charge" or str(sim.phase) == "fire" or fimp > 0.05)
+	_shield_rect.visible = show_shield
+	if show_shield:
+		var ssz := maxf(dw, dh) * 1.85
+		_shield_rect.size = Vector2(ssz, ssz)
+		_shield_rect.position = Vector2(-ssz * 0.5, -ssz * 0.5)
+		_shield_mat.set_shader_parameter("power_level", 1.0 if str(sim.phase) == "fire" else maxf(0.35, float(sim.charge)))
+		_shield_mat.set_shader_parameter("facing_angle", -PI * 0.5)
+		_shield_mat.set_shader_parameter("hit_flash", fimp)
+
+	_dmg_fire_rect.visible = (int(sim.hp) > 0 and int(sim.hp) <= 33)
+	if _dmg_fire_rect.visible:
+		_dmg_fire_mat.set_shader_parameter("fire_size", clampf(0.45 + (33.0 - float(sim.hp)) / 50.0, 0.35, 0.88))
+
+	_fire_rect.visible = fire_light_on and not normal_debug_on
+	if _fire_rect.visible:
+		_fire_rect.position = fire_world_pos - _fire_rect.size * 0.5
+		_fire_mat.set_shader_parameter("fire_size", clampf(light_intensity * 0.55, 0.30, 0.82))
+
+	_shockwave_rect.visible = (dflash > 0.02)
+	if _shockwave_rect.visible:
+		_shockwave_mat.set_shader_parameter("progress", clampf(1.0 - dflash, 0.02, 0.98))
+
+	_sync_shader_uniforms()
+	_fg_overlay.queue_redraw()
+
+
+func _draw_foreground_fx(canvas: CanvasItem) -> void:
+	var sim := _get_effective_sim()
+	var phase := str(sim.phase)
+	var hp := int(sim.hp)
+	var charge := float(sim.charge)
+	var fimp := float(sim.fire_imp)
+	var dw := size_cells.x * CELL_PX
+	var dh := size_cells.y * CELL_PX
+	var rot_rad := deg_to_rad(part_rot_deg)
+
+	if crew_light_on and not normal_debug_on:
+		canvas.draw_circle(crew_world_pos, 10.0, Color(0.55, 0.92, 1.0, 0.16))
+		canvas.draw_circle(crew_world_pos, 4.2, Color(1.0, 0.88, 0.58, 0.94))
+		canvas.draw_arc(crew_world_pos, 4.6, 0.0, TAU, 16, Color.WHITE, 1.1)
+	if (alarm_light_on or overclock_on) and not normal_debug_on:
+		var ap := 0.35 + 0.65 * (0.5 + 0.5 * sin(sim_time * 1.15 * TAU))
+		canvas.draw_circle(alarm_world_pos, 14.0 * ap, Color(1.0, 0.16, 0.18, 0.18 * ap))
+		canvas.draw_circle(alarm_world_pos, 4.5, Color(1.0, 0.22, 0.24, 0.45 + 0.55 * ap))
+
+	canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+
+	if hp > 0 and phase != "offline":
+		if has_weapon and (phase == "charge" or phase == "fire"):
+			var muzzle_y := -dh * 0.48
+			var r_c := 5.0 + charge * 9.0
+			canvas.draw_circle(Vector2(0.0, muzzle_y), r_c, Color(weapon_color.r, weapon_color.g, weapon_color.b, 0.28 + charge * 0.45))
+			canvas.draw_circle(Vector2(0.0, muzzle_y), r_c * 0.42, Color(1.0, 1.0, 1.0, 0.45 + charge * 0.5))
+			var bw := minf(dw * 0.92, 86.0)
+			var by := dh * 0.5 + 8.0
+			canvas.draw_rect(Rect2(-bw * 0.5, by, bw, 5.0), Color(0.02, 0.05, 0.09, 0.88), true)
+			var fill_c := GOLD if charge >= 0.98 else weapon_color
+			canvas.draw_rect(Rect2(-bw * 0.5 + 1.0, by + 1.0, (bw - 2.0) * clampf(charge, 0.0, 1.0), 3.0), fill_c, true)
+			canvas.draw_rect(Rect2(-bw * 0.5, by, bw, 5.0), Color(0.24, 0.52, 0.70, 0.9), false, 1.0)
+
+			if not is_beam and fimp > 0.04:
+				var travel := (1.0 - fimp) * 96.0
+				canvas.draw_circle(Vector2(0.0, muzzle_y - 3.0), 8.0 + fimp * 14.0, Color(1.0, 0.62, 0.22, fimp * 0.58))
+				canvas.draw_circle(Vector2(0.0, muzzle_y - 3.0), 4.0 + fimp * 6.0, Color(1.0, 0.97, 0.85, fimp * 0.92))
+				canvas.draw_line(Vector2(0.0, muzzle_y - travel), Vector2(0.0, muzzle_y - travel - 18.0), Color("#ffe59e"), 2.8)
+
+		if is_power and (phase == "charge" or phase == "fire" or fimp > 0.05):
+			var p_glow := 0.35 + 0.45 * (0.5 + 0.5 * sin(sim_time * 7.0)) + fimp * 0.3
+			canvas.draw_circle(Vector2.ZERO, minf(dw, dh) * 0.44, Color(0.58, 1.0, 0.54, 0.24 * p_glow))
+
+	if hp == 0:
+		for i in 3:
+			var p := fmod(sim_time * 0.55 + float(i) * 0.33, 1.0)
+			var sx := sin(sim_time * 1.6 + float(i) * 2.1) * (dw * 0.16)
+			var sy := -p * (dh * 0.45)
+			canvas.draw_circle(Vector2(sx, sy), 4.0 + p * 9.0, Color(0.45, 0.50, 0.56, (1.0 - p) * 0.34))
+		if sin(sim_time * 19.0) > 0.55:
+			canvas.draw_polyline(PackedVector2Array([Vector2(-5.0, 3.0), Vector2(4.0, -7.0), Vector2(11.0, -2.0)]), GOLD, 1.4)
+
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _compare_right_sprite.visible:
+		canvas.draw_line(Vector2(0.0, -84.0), Vector2(0.0, 84.0), Color(0.43, 0.95, 1.0, 0.48), 1.3)

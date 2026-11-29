@@ -229,6 +229,14 @@ static func get_part_texture(part_id: String, variant: String = "cutaway") -> Te
 	return instance.resolve_part_texture(part_id, variant)
 
 
+static func has_part_variant(part_id: String, variant: String) -> bool:
+	if instance == null or not instance.use_original_sprites:
+		return false
+	if not instance.atlas_parts.has(part_id):
+		return false
+	return (instance.atlas_parts[part_id] as Dictionary).has(variant)
+
+
 static func get_sprite(key: String) -> Texture2D:
 	if instance == null or not instance.use_original_sprites:
 		return null

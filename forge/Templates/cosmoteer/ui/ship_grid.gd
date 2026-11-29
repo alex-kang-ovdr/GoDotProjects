@@ -224,7 +224,14 @@ func _draw_module(part: Dictionary, rect: Rect2, cell_size: Vector2, dead: bool)
 		var severed: bool = (not dead) and bool(part.get("severed", false))
 		var tint_tex := Color(0.42, 0.36, 0.42, 0.85) if dead else (Color(0.56, 0.64, 0.74, 0.74) if severed else livery_tint)
 		draw_set_transform(rect.get_center(), float(rot_q) * PI * 0.5 * mirror_x, Vector2(mirror_x, 1.0))
-		draw_texture_rect(orig_tex, Rect2(-base_sz * 0.5, base_sz), false, tint_tex)
+		var tex_ar := float(orig_tex.get_height()) / maxf(1.0, float(orig_tex.get_width()))
+		var box_ar := base_sz.y / maxf(1.0, base_sz.x)
+		if tex_ar > box_ar * 1.08:
+			var draw_h := base_sz.x * tex_ar
+			var draw_pos := Vector2(-base_sz.x * 0.5, -base_sz.y * 0.5) if id.begins_with("cosmoteer.thruster_") else Vector2(-base_sz.x * 0.5, base_sz.y * 0.5 - draw_h)
+			draw_texture_rect(orig_tex, Rect2(draw_pos, Vector2(base_sz.x, draw_h)), false, tint_tex)
+		else:
+			draw_texture_rect(orig_tex, Rect2(-base_sz * 0.5, base_sz), false, tint_tex)
 		draw_set_transform(Vector2.ZERO)
 		draw_rect(rect, color.darkened(0.15), false, maxf(1.0, cell_size.x * 0.035))
 		if dead:

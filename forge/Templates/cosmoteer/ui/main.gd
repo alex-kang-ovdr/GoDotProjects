@@ -66,6 +66,9 @@ func _load_ui_font() -> Font:
 	return chosen
 
 func _ready() -> void:
+	if OS.has_feature("catalog_preview"):
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/catalog_web_preview.tscn")
+		return
 	asset_loader = AssetLoader.new()
 	add_child(asset_loader)
 	asset_loader.assets_ready.connect(_on_assets_ready)

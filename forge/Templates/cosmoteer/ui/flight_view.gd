@@ -422,7 +422,9 @@ func _draw_ship(ship: Dictionary, camera: Vector2, zoom: float, viewport_center:
 			if dot.is_finite() and dot.x >= -3.0 and dot.y >= -3.0 and dot.x <= size.x + 3.0 and dot.y <= size.y + 3.0:
 				draw_circle(dot, 1.3, color)
 			continue
-		var orig_tex: Texture2D = AssetLoader.get_part_texture(id, "cutaway" if show_cutaway else "roof")
+		var turret_tex: Texture2D = AssetLoader.get_part_texture(id, "turret")
+		var hull_variant := ("base" if turret_tex != null else "cutaway") if show_cutaway else "roof"
+		var orig_tex: Texture2D = AssetLoader.get_part_texture(id, hull_variant)
 		var border := PackedVector2Array(quad)
 		border.append(quad[0])
 		if orig_tex != null:
@@ -434,16 +436,18 @@ func _draw_ship(ship: Dictionary, camera: Vector2, zoom: float, viewport_center:
 			var severed: bool = (not dead) and bool(part.get("severed", false))
 			var tint := Color(0.45, 0.38, 0.45, 0.85) if dead else (Color(0.54, 0.62, 0.72, 0.72) if severed else base_tint)
 			draw_polygon(quad, PackedColorArray([tint, tint, tint, tint]), uvs, orig_tex)
-			if not show_cutaway:
-				var turret_tex: Texture2D = AssetLoader.get_part_texture(id, "turret")
-				if turret_tex != null:
-					var p_dims := _part_screen_size(part, zoom)
-					var t_sz := Vector2(p_dims.y, p_dims.x) if (rot_q % 2 == 1) else p_dims
-					var local_t := float(part.get("turret_angle_local", float(rot_q - 1) * PI * 0.5))
-					var t_center := _center_of(quad)
-					draw_set_transform(t_center, float(ship.heading) + local_t + PI * 0.5, Vector2.ONE)
-					draw_texture_rect(turret_tex, Rect2(-t_sz * 0.5, t_sz), false, tint)
-					draw_set_transform(Vector2.ZERO)
+			if turret_tex != null:
+				var p_dims := _part_screen_size(part, zoom)
+				var unrot_sz := Vector2(p_dims.y, p_dims.x) if (rot_q % 2 == 1) else p_dims
+				var raw_cells: Variant = part.get("base_size", part.get("size", Vector2i.ONE))
+				var cell_w := maxf(1.0, float(raw_cells.x if raw_cells is Vector2i else raw_cells[0]))
+				var cell_px_scr := unrot_sz.x / cell_w
+				var t_sz := Vector2(float(turret_tex.get_width()) / 44.0, float(turret_tex.get_height()) / 44.0) * cell_px_scr
+				var local_t := float(part.get("turret_angle_local", float(rot_q - 1) * PI * 0.5))
+				var t_center := _center_of(quad)
+				draw_set_transform(t_center, float(ship.heading) + local_t + PI * 0.5, Vector2.ONE)
+				draw_texture_rect(turret_tex, Rect2(-t_sz * 0.5, t_sz), false, tint)
+				draw_set_transform(Vector2.ZERO)
 			if not dead and float(part.hp) < float(part.max_hp) * 0.66:
 				var crack_tex: Texture2D = AssetLoader.get_sprite("damage_cracks")
 				var dmg_a := 0.58 if float(part.hp) < float(part.max_hp) * 0.33 else 0.28

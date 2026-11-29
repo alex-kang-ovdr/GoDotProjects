@@ -3,5 +3,8 @@ __pycache__/
 /analysis/bin/
 /analysis/obj/
 /extracted_assets/
+/offline_catalog/godot_preview/
+/offline_catalog/atlases/
+/export_presets.cfg
 /tests/results/*
 !/tests/results/.gdignore

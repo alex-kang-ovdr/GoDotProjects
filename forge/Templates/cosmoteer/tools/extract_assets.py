@@ -24,10 +24,11 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from PIL import Image, ImageChops
+    from PIL import Image, ImageChops, ImageOps
 except ImportError:
     Image = None
     ImageChops = None
+    ImageOps = None
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCE = Path(r"C:\Temp\Cosmoteer")
@@ -109,15 +110,16 @@ def build_part_sprite_map(data_root: Path) -> dict[str, dict[str, Any]]:
                 if cand.is_dir():
                     pdir = cand
         rel_dir = pdir.relative_to(data_root).as_posix() if pdir.is_dir() else ""
-        floor = pick_best_png(pdir, ["floor.png", "floor_on1.png", "floor_on.png", "armor.png", "structure.png"])
+        icon = pick_best_png(pdir, ["icon.png"])
+        floor = pick_best_png(pdir, ["floor_straight.png", "floor.png", "floor_on1.png", "floor_on.png", "armor.png", "structure.png"])
         roof = pick_best_png(pdir, ["roof.png", "roof_lights.png", "armor.png", "structure.png"])
         walls = pick_best_png(pdir, ["walls.png"])
         ext_walls = pick_best_png(pdir, ["external_walls.png"])
-        doodad = pick_best_png(pdir, ["reactor.png", "doodads_on1.png", "doodads_on_a1.png", "doodads_on.png", "doodad_external.png"])
+        doodad = pick_best_png(pdir, ["reactor.png", "doodads_on1.png", "doodads_on_a1.png", "doodads_on.png", "conveyor1.png", "doodad_external.png"])
         glow = pick_best_png(pdir, ["reactor_core_on.png", "lights1.png", "lights.png", "OClights.png"])
-        roof_glow = pick_best_png(pdir, ["roof_glows.png", "doodad_external.png"])
-        turret = pick_best_png(pdir, ["turret_on.png", "turret.png", "barrel.png", "barrel1.png", "weapon.png", "emitter.png", "nozzle.png"])
-        blueprint = pick_best_png(pdir, ["blueprints.png", "blueprints_he.png", "blueprint.png"])
+        roof_glow = pick_best_png(pdir, ["roof_glows.png", "roof_glows1.png", "doodad_external.png"])
+        turret = pick_best_png(pdir, ["turret_on.png", "turret_on1.png", "turret.png", "barrel1.png", "barrel.png", "weapon1.png", "weapon_on.png", "weapon.png", "emitter.png", "nozzle.png"])
+        blueprint = pick_best_png(pdir, ["blueprints_straight.png", "blueprints.png", "blueprints_he.png", "blueprint.png"])
         # Fallback to first non-normal PNG if still none
         if not any([floor, roof, blueprint]) and pdir.is_dir():
             any_png = [
@@ -129,10 +131,18 @@ def build_part_sprite_map(data_root: Path) -> dict[str, dict[str, Any]]:
                 blueprint = any_png[0]
         rec: dict[str, Any] = {"size": entry["size"]}
         if rel_dir:
+            if icon:
+                rec["icon"] = f"{rel_dir}/{icon}"
+            elif short == "missile_launcher" and (pdir / "he" / "icon_he.png").is_file():
+                rec["icon"] = f"{rel_dir}/he/icon_he.png"
             if floor:
                 rec["floor"] = f"{rel_dir}/{floor}"
+            elif short == "conveyor" and (terran_root / "corridor" / "floor.png").is_file():
+                rec["floor"] = "ships/terran/corridor/floor.png"
             if roof:
                 rec["roof"] = f"{rel_dir}/{roof}"
+            elif short == "conveyor" and (terran_root / "corridor" / "roof.png").is_file():
+                rec["roof"] = "ships/terran/corridor/roof.png"
             if walls:
                 rec["walls"] = f"{rel_dir}/{walls}"
             if ext_walls:
@@ -356,6 +366,16 @@ def _collect_extra_sprites(data_root: Path) -> list[tuple[str, Any]]:
         ("thruster_plume", "common_effects/particles/thruster.png", (64, 64), None),
         ("damage_cracks", "common_effects/particles/noise_cracks.png", (96, 96), None),
         ("shield_energy", "ships/terran/shield_gen_small/shield_energy.png", (96, 96), None),
+        # Authentic Cosmoteer missile launcher warhead configurations + interior doors & walls
+        ("missile_icon_he", "ships/terran/missile_launcher/he/icon_he.png", (88, 176), None),
+        ("missile_icon_emp", "ships/terran/missile_launcher/emp/icon_emp.png", (88, 220), None),
+        ("missile_icon_nuke", "ships/terran/missile_launcher/nuke/icon_nuke.png", (88, 220), None),
+        ("missile_icon_mine", "ships/terran/missile_launcher/mine/icon_mine.png", (88, 220), None),
+        ("missile_icon_thermal", "ships/terran/missile_launcher/thermal/icon_thermal.png", (88, 198), None),
+        ("door_closed", "ships/terran/door/door1.png", (64, 64), None),
+        ("door_open", "ships/terran/door/door12.png", (64, 64), None),
+        ("wall_int", "ships/terran/walls/wall00.png", (64, 64), None),
+        ("wall_ext", "ships/terran/walls/external00.png", (64, 64), None),
     ]
     out: list[tuple[str, Any]] = []
     for key, rel, target_size, grid in specs:
@@ -417,8 +437,270 @@ def _additive_composite(base: Any, glow: Any) -> Any:
     ))
 
 
+def _open_rgba(path: Path, decode_mask: bool = False) -> Any:
+    if not path.is_file():
+        return None
+    img = Image.open(path).convert("RGBA")
+    return _decode_cosmoteer_roof_mask(img) if decode_mask else img
+
+
+def _paste_center(dst: Any, src: Any, cx: float, cy: float, additive: bool = False) -> Any:
+    if src is None:
+        return dst
+    px = int(round(cx - src.width * 0.5))
+    py = int(round(cy - src.height * 0.5))
+    tmp = Image.new("RGBA", dst.size, (0, 0, 0, 0))
+    tmp.paste(src.convert("RGBA"), (px, py))
+    if additive:
+        br, bg, bb, ba = dst.split()
+        gr, gg, gb, ga = tmp.split()
+        gr = ImageChops.multiply(gr, ga)
+        gg = ImageChops.multiply(gg, ga)
+        gb = ImageChops.multiply(gb, ga)
+        return Image.merge("RGBA", (
+            ImageChops.add(br, gr),
+            ImageChops.add(bg, gg),
+            ImageChops.add(bb, gb),
+            ba,
+        ))
+    dst.alpha_composite(tmp)
+    return dst
+
+
+def _scale_64_to_cell(img: Any, cell_px: int) -> Any:
+    if img is None:
+        return None
+    sw = max(1, int(round(img.width * cell_px / 64.0)))
+    sh = max(1, int(round(img.height * cell_px / 64.0)))
+    if (sw, sh) == img.size:
+        return img
+    return img.resize((sw, sh), Image.Resampling.LANCZOS)
+
+
+def _build_turret_and_base_64(short: str, pdir: Path, w_cells: int, h_cells: int) -> tuple[Any, Any]:
+    """Build pixel-accurate 64px/cell turret-free base (gw x gh) and centered 1:1 rotating turret assembly."""
+    gw, gh = w_cells * 64, h_cells * 64
+    base = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+    tur = None
+
+    if short == "laser_blaster_small":
+        _paste_center(base, _open_rgba(pdir / "turret_holder.png", True), 32, 32)
+        for fn in ("floor.png", "walls.png", "doodads_on1.png", "batteries4.png"):
+            _paste_center(base, _open_rgba(pdir / fn), 32, 128)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 32, 128, additive=True)
+        tur = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "weapon1.png", True), 96, 64)
+        _paste_center(tur, _open_rgba(pdir / "turret_doodads_on1.png", True), 96, 92)
+    elif short == "laser_blaster_large":
+        _paste_center(base, _open_rgba(pdir / "turret_holder.png", True), 64, 96)
+        for fn in ("floor.png", "walls.png", "doodads_on1.png", "batteries10.png"):
+            im = _open_rgba(pdir / fn)
+            if im:
+                _paste_center(base, im, 64, 224 if im.height == 192 else 200)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 64, 224, additive=True)
+        tur = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+        wl = _open_rgba(pdir / "weapon1.png", True)
+        if wl is not None:
+            wr = ImageOps.mirror(wl)
+            _paste_center(tur, wl, 96, 96)
+            _paste_center(tur, wr, 160, 96)
+        _paste_center(tur, _open_rgba(pdir / "turret_doodads_on1.png", True), 128, 128)
+    elif short == "disruptor":
+        _paste_center(base, _open_rgba(pdir / "turret_holder.png", True), 32, 32)
+        for fn in ("floor.png", "walls.png", "doodads_on1.png", "batteries6.png"):
+            _paste_center(base, _open_rgba(pdir / fn), 32, 160)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 32, 160, additive=True)
+        tur = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "weapon1.png", True), 96, 68)
+        _paste_center(tur, _open_rgba(pdir / "turret.png", True), 96, 84)
+    elif short == "ion_beam_prism":
+        _paste_center(base, _open_rgba(pdir / "structure.png", True), 64, 64)
+        tur = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "prism.png", True), 96, 80)
+        tur = _paste_center(tur, _open_rgba(pdir / "energy1.png"), 96, 80, additive=True)
+    elif short == "resonance_beam_turret":
+        for fn in ("floor.png", "walls.png", "doodads_on1.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 128, 128)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 128, 128, additive=True)
+        tur = Image.new("RGBA", (448, 448), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "turret_firing1.png", True), 224, 160)
+    elif short == "cannon_med":
+        _paste_center(base, _open_rgba(pdir / "external_walls.png", True), 64, 32)
+        for fn in ("floor.png", "walls.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 64, 64)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 64, 64, additive=True)
+        tur = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "barrel1.png", True), 128, 96)
+        _paste_center(tur, _open_rgba(pdir / "turret_floor.png", True), 128, 128)
+        _paste_center(tur, _open_rgba(pdir / "console_on1.png"), 128, 124)
+    elif short == "cannon_large":
+        _paste_center(base, _open_rgba(pdir / "external_walls.png", True), 96, 64)
+        for fn in ("floor.png", "walls.png"):
+            im = _open_rgba(pdir / fn, True)
+            if im:
+                _paste_center(base, im, 96, 64 if im.height == 256 else 96)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 96, 64, additive=True)
+        tur = Image.new("RGBA", (384, 384), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "barrel1.png", True), 192, 144)
+        _paste_center(tur, _open_rgba(pdir / "turret_floor.png", True), 192, 192)
+        _paste_center(tur, _open_rgba(pdir / "console_on1.png"), 192, 186)
+        _paste_center(tur, _open_rgba(pdir / "bullets4.png"), 192, 176)
+    elif short == "cannon_deck":
+        for fn in ("floor.png", "walls.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 128, 160)
+        _paste_center(base, _open_rgba(pdir / "doodads_on1.png"), 128, 288)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 128, 160, additive=True)
+        tur = Image.new("RGBA", (448, 448), (0, 0, 0, 0))
+        bl = _open_rgba(pdir / "barrel1.png", True)
+        if bl is not None:
+            br = ImageOps.mirror(bl)
+            _paste_center(tur, bl, 192, 90)
+            _paste_center(tur, br, 256, 90)
+        _paste_center(tur, _open_rgba(pdir / "turret_on.png", True), 224, 224)
+    elif short == "chaingun":
+        _paste_center(base, _open_rgba(pdir / "external_walls.png", True), 96, 32)
+        for fn in ("floor.png", "walls.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 96, 256)
+        _paste_center(base, _open_rgba(pdir / "internal_defensive_shell1.png", True), 96, 128)
+        _paste_center(base, _open_rgba(pdir / "doodads_on1.png"), 96, 352)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 96, 256, additive=True)
+        tur = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "turret_floor.png", True), 128, 128)
+        _paste_center(tur, _open_rgba(pdir / "turret_barrel1.png", True), 128, 72)
+        _paste_center(tur, _open_rgba(pdir / "turret_doodads_on1.png", True), 128, 112)
+    elif short == "flak_cannon_large":
+        _paste_center(base, _open_rgba(pdir / "external_walls.png", True), 96, 64)
+        for fn in ("floor.png", "walls.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 96, 224)
+        _paste_center(base, _open_rgba(pdir / "rear_doodads_on1.png"), 96, 352)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 96, 224, additive=True)
+        tur = Image.new("RGBA", (384, 384), (0, 0, 0, 0))
+        bl = _open_rgba(pdir / "barrel1.png", True)
+        if bl is not None:
+            br = ImageOps.mirror(bl)
+            _paste_center(tur, bl, 160, 128)
+            _paste_center(tur, br, 224, 128)
+        _paste_center(tur, _open_rgba(pdir / "gun_doodads_on1.png", True), 192, 192)
+    elif short == "point_defense":
+        _paste_center(base, _open_rgba(pdir / "turret_holder.png", True), 32, 32)
+        for fn in ("floor.png", "walls.png", "doodads.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 32, 96)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 32, 96, additive=True)
+        tur = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "weapon1.png", True), 80, 48)
+        _paste_center(tur, _open_rgba(pdir / "turret_on.png", True), 80, 80)
+    elif short == "mining_laser_small":
+        for fn in ("floor.png", "walls.png", "doodads_on1.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 64, 96)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 64, 96, additive=True)
+        tur = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "rotor.png", True), 96, 96)
+        wm = _open_rgba(pdir / "weapon_on.png", True)
+        if wm is not None:
+            _paste_center(tur, wm.rotate(180), 96, 84)
+    elif short == "manipulator_beam_emitter":
+        for fn in ("floor.png", "walls.png", "doodads_on.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 64, 64)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 64, 64, additive=True)
+        tur = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "turret_beam.png", True), 64, 64)
+    elif short == "tractor_beam_emitter":
+        for fn in ("floor.png", "walls.png", "doodads_on1.png"):
+            _paste_center(base, _open_rgba(pdir / fn, True), 160, 160)
+        base = _paste_center(base, _open_rgba(pdir / "lights.png"), 160, 160, additive=True)
+        tur = Image.new("RGBA", (320, 320), (0, 0, 0, 0))
+        _paste_center(tur, _open_rgba(pdir / "turret_on1.png", True), 160, 160)
+        _paste_center(tur, _open_rgba(pdir / "turret_interior_on.png", True), 160, 160)
+    return base, tur
+
+
+def _build_part_cutaway_and_roof_64(
+    pid: str,
+    rec: dict[str, Any],
+    data_root: Path,
+    turreted_parts: set[str],
+    base_64: Any = None,
+) -> tuple[Any, Any]:
+    """Restore 100% authentic 64px/cell cutaway & exterior roof without stretching sub-layers."""
+    short = pid.removeprefix("cosmoteer.")
+    w_cells, h_cells = int(rec["size"][0]), int(rec["size"][1])
+    gw, gh = w_cells * 64, h_cells * 64
+
+    # 1) Authentic pre-composited Cutaway (Walt Destler's official 64px/cell icon.png or decoded structure.png)
+    cutaway_64 = None
+    if rec.get("icon"):
+        cutaway_64 = _open_rgba(data_root / rec["icon"], decode_mask=False)
+    if cutaway_64 is None and rec.get("floor"):
+        cutaway_64 = _open_rgba(data_root / rec["floor"], decode_mask=True)
+    if cutaway_64 is None and rec.get("blueprint"):
+        cutaway_64 = _open_rgba(data_root / rec["blueprint"], decode_mask=False)
+    if cutaway_64 is None:
+        cutaway_64 = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+
+    # Build grid-aligned backdrop (gw x gh) for exterior parts whose roof covers only the enclosed room
+    grid_backdrop = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+    if pid in turreted_parts and base_64 is not None:
+        grid_backdrop.alpha_composite(base_64)
+    elif cutaway_64.size == (gw, gh):
+        grid_backdrop.alpha_composite(cutaway_64)
+    elif short.startswith("thruster_"):
+        # Thruster exhaust bell protrudes past bottom (+Y); top gw x gh is the grid body + bell neck
+        crop_box = (0, 0, min(gw, cutaway_64.width), min(gh, cutaway_64.height))
+        grid_backdrop.paste(cutaway_64.crop(crop_box), (0, 0))
+    elif short == "radiator":
+        # Radiator fins start at bottom of mounting collar
+        oy = max(0, gh - cutaway_64.height)
+        grid_backdrop.paste(cutaway_64, (0, oy))
+    else:
+        # Protruding weapon barrel extends above row 0 (-Y); bottom gw x gh is the grid body
+        oy = max(0, cutaway_64.height - gh)
+        crop_box = (0, oy, min(gw, cutaway_64.width), min(cutaway_64.height, oy + gh))
+        grid_backdrop.paste(cutaway_64.crop(crop_box), (0, 0))
+
+    # 2) Authentic Exterior Roof (96/96 parts, zero green mask stripes, .rules-aligned placement)
+    roof_64 = grid_backdrop.copy()
+    if rec.get("roof"):
+        r_img = _open_rgba(data_root / rec["roof"], decode_mask=True)
+        if r_img is not None:
+            rx, ry = 0, 0
+            if r_img.size == (gw, gh):
+                rx, ry = 0, 0
+            elif short == "thruster_small_2way":
+                rx, ry = 0, 0
+            elif short == "thruster_small_3way":
+                rx, ry = 64, 0
+            elif short.startswith("thruster_"):
+                rx, ry = 0, 0
+            elif short == "cannon_large":
+                # cannon_large roof.png is 192x256 centered at [1.5, 1] -> y = -64..192
+                r_img = r_img.crop((0, max(0, r_img.height - gh), gw, r_img.height))
+                rx, ry = 0, 0
+            elif short == "radiator":
+                rx, ry = 0, 0
+            else:
+                # Turret-bay weapons & large shield: enclosed roof sits at bottom of grid footprint
+                rx = max(0, (gw - r_img.width) // 2)
+                ry = max(0, gh - r_img.height)
+            tmp_r = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+            tmp_r.paste(r_img, (rx, ry))
+            roof_64.alpha_composite(tmp_r)
+            if rec.get("roof_glow"):
+                rg_img = _open_rgba(data_root / rec["roof_glow"], decode_mask=False)
+                if rg_img is not None:
+                    gx = rx + (r_img.width - rg_img.width) // 2
+                    gy = ry + (r_img.height - rg_img.height) // 2
+                    roof_64 = _paste_center(
+                        roof_64,
+                        rg_img,
+                        gx + rg_img.width * 0.5,
+                        gy + rg_img.height * 0.5,
+                        additive=True,
+                    )
+    return cutaway_64, roof_64
+
+
 def build_web_atlas(data_root: Path, part_map: dict[str, dict[str, Any]], out_dir: Path, cell_px: int = 44) -> dict[str, Any]:
-    """Build a composited HD RGBA sprite atlas (96 Terran parts + glows + turrets + environment/crew/shots/fire/debris)."""
+    """Build a composited HD RGBA sprite atlas (96 Terran parts + turret-free bases + 1:1 turrets + roofs + VFX)."""
     if Image is None:
         return {"generated": False, "reason": "Pillow not installed"}
 
@@ -432,82 +714,30 @@ def build_web_atlas(data_root: Path, part_map: dict[str, dict[str, Any]], out_di
     }
 
     tiles: list[tuple[str, str, Any]] = []
+    terran_root = data_root / "ships" / "terran"
     for pid, rec in sorted(part_map.items()):
+        short = pid.removeprefix("cosmoteer.")
         w_cells, h_cells = int(rec["size"][0]), int(rec["size"][1])
-        tw, th = w_cells * cell_px, h_cells * cell_px
+        pdir = terran_root / short
 
-        # Interior/cutaway composite: floor -> walls -> ext_walls -> doodad -> glow -> turret
-        cutaway = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
-        layered = False
-        for layer_key in ("floor", "walls", "ext_walls", "doodad", "glow", "turret"):
-            rel = rec.get(layer_key)
-            if not rel:
-                continue
-            p = data_root / rel
-            if not p.is_file():
-                continue
-            try:
-                raw_img = Image.open(p)
-                if layer_key == "turret":
-                    raw_img = _decode_cosmoteer_roof_mask(raw_img)
-                img = raw_img.convert("RGBA").resize((tw, th), Image.Resampling.LANCZOS)
-                if layer_key == "glow" and layered:
-                    cutaway = _additive_composite(cutaway, img)
-                else:
-                    cutaway.alpha_composite(img)
-                    layered = True
-            except Exception:
-                continue
-        if not layered and rec.get("blueprint"):
-            p = data_root / rec["blueprint"]
-            if p.is_file():
-                try:
-                    img = Image.open(p).convert("RGBA").resize((tw, th), Image.Resampling.LANCZOS)
-                    cutaway.alpha_composite(img)
-                    layered = True
-                except Exception:
-                    pass
-        if layered:
-            tiles.append(("part", f"{pid}|cutaway", cutaway))
+        base_64 = None
+        tur_64 = None
+        if pid in TURRETED_PARTS and pdir.is_dir():
+            base_64, tur_64 = _build_turret_and_base_64(short, pdir, w_cells, h_cells)
 
-        # Exterior/roof composite: decode Cosmoteer green hull-paint mask + exterior glow vents
-        if rec.get("roof"):
-            p = data_root / rec["roof"]
-            if p.is_file():
-                try:
-                    ext = _decode_cosmoteer_roof_mask(Image.open(p)).resize((tw, th), Image.Resampling.LANCZOS)
-                    for extra_k in ("ext_walls", "roof_glow"):
-                        erel = rec.get(extra_k)
-                        if not erel:
-                            continue
-                        ep = data_root / erel
-                        if ep.is_file():
-                            eimg = Image.open(ep).convert("RGBA").resize((tw, th), Image.Resampling.LANCZOS)
-                            if extra_k == "roof_glow":
-                                ext = _additive_composite(ext, eimg)
-                            else:
-                                ext.alpha_composite(eimg)
-                    if rec.get("turret") and pid not in TURRETED_PARTS:
-                        tp = data_root / rec["turret"]
-                        if tp.is_file():
-                            timg = _decode_cosmoteer_roof_mask(Image.open(tp)).resize((tw, th), Image.Resampling.LANCZOS)
-                            ext.alpha_composite(timg)
-                    tiles.append(("part", f"{pid}|roof", ext))
-                except Exception:
-                    pass
+        cutaway_64, roof_64 = _build_part_cutaway_and_roof_64(pid, rec, data_root, TURRETED_PARTS, base_64)
 
-        # Separate rotating turret layer for turreted weapons
-        if pid in TURRETED_PARTS and rec.get("turret"):
-            tp = data_root / rec["turret"]
-            if tp.is_file():
-                try:
-                    timg = _decode_cosmoteer_roof_mask(Image.open(tp)).resize((tw, th), Image.Resampling.LANCZOS)
-                    tiles.append(("part", f"{pid}|turret", timg))
-                except Exception:
-                    pass
+        tiles.append(("part", f"{pid}|cutaway", _scale_64_to_cell(cutaway_64, cell_px)))
+        tiles.append(("part", f"{pid}|roof", _scale_64_to_cell(roof_64, cell_px)))
+        if base_64 is not None:
+            tiles.append(("part", f"{pid}|base", _scale_64_to_cell(base_64, cell_px)))
+        if tur_64 is not None:
+            tiles.append(("part", f"{pid}|turret", _scale_64_to_cell(tur_64, cell_px)))
 
-    # Add environment, asteroid, crew, projectile, and explosion sprites
+    # Add environment, asteroid, crew, projectile, warhead, door, wall, and explosion sprites
     for skey, simg in _collect_extra_sprites(data_root):
+        if skey == "wall_ext":
+            simg = _decode_cosmoteer_roof_mask(simg)
         tiles.append(("sprite", skey, simg))
 
     # Shelf-pack into a compact atlas (max width 2048)
@@ -543,7 +773,7 @@ def build_web_atlas(data_root: Path, part_map: dict[str, dict[str, Any]], out_di
     atlas_json = out_dir / "web_atlas.json"
     sheet.save(atlas_png, format="PNG", optimize=True)
     meta = {
-        "version": 2,
+        "version": 3,
         "cell_px": cell_px,
         "width": atlas_w,
         "height": atlas_h,
@@ -622,7 +852,7 @@ def build_bundled_assets(
     out_dir: Path,
     bundled_dir: Path = DEFAULT_BUNDLED,
     webp_quality: int = 90,
-    chunk_chars: int = 560000,
+    chunk_chars: int = 660000,
 ) -> dict[str, Any]:
     """Internalize restored HD visual atlas (WebP) & compact SFX (WAV) as Godot res:// text bundles.
 
@@ -831,7 +1061,26 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="Re-copy all files even if size & mtime match")
     parser.add_argument("--skip-hash", action="store_true", help="Skip SHA-256 verification")
     parser.add_argument("--bundle-only", action="store_true", help="Rebuild res://assets/bundled/ from extracted_assets/")
+    parser.add_argument("--atlas-only", action="store_true", help="Rebuild part sprite map, web_atlas, and bundled WebP from Data/")
     args = parser.parse_args()
+
+    if args.atlas_only:
+        data_dir = (args.out / "Data") if (args.out / "Data").is_dir() else (args.source / "Data")
+        args.out.mkdir(parents=True, exist_ok=True)
+        part_sprites = build_part_sprite_map(data_dir)
+        atlas_info = build_web_atlas(data_dir, part_sprites, args.out)
+        if args.index.is_file():
+            idx_doc = json.loads(args.index.read_text(encoding="utf-8"))
+            idx_doc["part_sprites"] = part_sprites
+            idx_doc["summary"]["terran_parts_mapped"] = len(part_sprites)
+            args.index.write_text(json.dumps(idx_doc, indent=2) + "\n", encoding="utf-8")
+        b = build_bundled_assets(args.out, DEFAULT_BUNDLED)
+        print(
+            f"Built Restored Atlas: {atlas_info['width']}x{atlas_info['height']} "
+            f"({atlas_info['part_count']} parts, {atlas_info['sprite_count']} sprites, {atlas_info['tile_count']} tiles) | "
+            f"Bundled WebP: {b['webp_bytes'] / 1024:.1f} KB ({len(b['chunks'])} chunks)"
+        )
+        return 0
 
     if args.bundle_only:
         b = build_bundled_assets(args.out, DEFAULT_BUNDLED)
