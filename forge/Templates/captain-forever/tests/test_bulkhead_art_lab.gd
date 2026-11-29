@@ -38,8 +38,8 @@ func _run() -> void:
 		_fail("1: BulkheadArtAssets manifest failed to load"); return
 	var b_list := BulkheadArtAssets.get_bulkheads()
 	var d_list := BulkheadArtAssets.get_doors()
-	if b_list.size() != 10 or d_list.size() != 10:
-		_fail("1: expected 10 bulkheads & 10 doors, got %d / %d" % [b_list.size(), d_list.size()]); return
+	if b_list.size() < 22 or d_list.size() < 10:
+		_fail("1: expected >=22 bulkheads (B01~B10 + BH_01~BH_12) & >=10 doors, got %d / %d" % [b_list.size(), d_list.size()]); return
 
 	for bm in b_list:
 		var bid := str(bm.id)
