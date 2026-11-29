@@ -598,6 +598,16 @@
         "hub/tests/contract.change-request-*.test.mjs",
         "hub/tests/smoke.change-request-build.test.mjs"
       ]
+    },
+    "Forge-Games-FF5": {
+      "role": "Final Fantasy V Pixel Remaster 게임 분석·역설계 및 ATB·잡 시스템 RPG 프로토타입/템플릿 연구",
+      "owns": [
+        "references/ff5/**",
+        "docs/game-research/ff5/**",
+        "forge/Templates/ff5/**",
+        "forge/Tests/ff5*.test.cjs",
+        "games/forge-ff5/**"
+      ]
     }
   }
 }

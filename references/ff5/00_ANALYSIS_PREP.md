@@ -1,0 +1,65 @@
+# Final Fantasy V Pixel Remaster 게임 분석 준비서 (`Forge-Games-FF5`)
+
+작성일: 2026-11-29  
+브랜치 / 워크트리: `Forge-Games-FF5` (`d:\Github\GoDotProjects-worktrees\Forge-Games-FF5`)  
+베이스 커밋: `PlayHub-Platform` (`80f9e53da4`)
+
+> 본 문서는 `AGENTS.md` 6절 규칙에 따라 **확인된 사실**, **직접 관찰**, **해석/추정**, **자체 기획(분석 계획)**을 구분해 기록한다.
+
+---
+
+## 1. 확인된 사실 (워크트리·소유권 및 분석 도구 환경)
+
+- 워크트리 및 브랜치:
+  - 브랜치: `Forge-Games-FF5` (`PlayHub-Platform` `80f9e53da4`에서 분기)
+  - 워크트리 경로: `d:\Github\GoDotProjects-worktrees\Forge-Games-FF5`
+- `tools/worktree-ownership/owners.json` 등록 소유 경로(`owns`):
+  - `references/ff5/**`
+  - `docs/game-research/ff5/**`
+  - `forge/Templates/ff5/**`
+  - `forge/Tests/ff5*.test.cjs`
+  - `games/forge-ff5/**`
+- 분석 대상 원본 패키지:
+  - 경로: `d:\games\FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2.apk`
+  - 크기: `780,224,371` bytes (`744.08 MB`)
+- 로컬 분석 도구 환경:
+  - Python `3.13` (`py`) — 표준 라이브러리(`zipfile`, `struct`, `csv`, `json`) + 순수 Python LZ4 디코더로 비암호화 UnityFS 번들 직접 파싱 검증 완료
+  - Node.js 24 (`artifacts/local-runtime/node24/node.exe`)
+
+---
+
+## 2. 직접 관찰 (1차 스캔 요약)
+
+상세 실측 결과는 [01_APK_ARCHITECTURE_AND_DATA.md](01_APK_ARCHITECTURE_AND_DATA.md)에 기록했다.
+
+- 패키지 ID / 버전: `com.square_enix.android_googleplay.FFPR5` / `1.0.2`
+- 빌드 리비전(`assets/revision.dat`): `build_ff5_21_11_11_16_41` (`develop-5`, commit `560d6a49...`, rev `32570`)
+- 엔진 / 런타임: **Unity `2019.4.19f1`** + **IL2CPP** (`arm64-v8a`, `armeabi-v7a`) + **Square Enix Audio Driver (`libsead.so`)**
+- 에셋 배포 구조: **Unity Addressables `1.16.10`** (`assets/aa/catalog.json`, 25,094개 내부 ID, `assets/assetpack/*.bundle` 2,401개 UnityFS v7 LZ4 번들)
+- 보호 수준:
+  - `global-metadata.dat` (`9.17 MB`): **비암호화** 표준 IL2CPP v24 (`magic=0xFAB11BAF`, 메타데이터 문자열 71,381개)
+  - `master_assets_all_*.bundle` (`230 KB` 압축 / `806 KB` 해제): **비암호화** UnityFS v7(LZ4) — 80여 종 마스터 CSV 테이블 전체가 평문 TextAsset으로 포함됨
+  - `message_assets_all_*.bundle` (`1.79 MB`): **비암호화** — 한국어(`system_ko`, 2,218개 엔트리) 포함 12개 언어 텍스트 포함
+
+---
+
+## 3. 해석/추정
+
+- Pixel Remaster 시리즈(FF1~FF6)는 공통 프레임워크(`Last.*`, `Serial.Template.*`) 위에 타이틀별 파생 모듈(`Serial.FF5.*`, `*FF5` 전투 함수)을 얹는 데이터 드리븐 아키텍처로 구현되어 있다.
+- 마스터 CSV(`job.csv`, `ability.csv`, `monster.csv`, `learning.csv`, `exp_table.csv`, `game_constant_int.csv`, `map.csv`, `encount_area.csv` 등)와 스크립트 번들(`battle_script`, `map_script`), IL2CPP 메타데이터가 모두 비암호화 상태이므로, 별도 APK 디컴파일 없이도 Python 추출 파이프라인만으로 **정확한 FF5 수치·전투/ATB/잡-ABP·맵/인카운터 스펙**을 정량적으로 역설계할 수 있다.
+
+---
+
+## 4. 자체 기획 (단계별 분석 로드맵)
+
+분석 산출물은 `references/ff5/` 아래 주제별 `.md`로 누적한다.
+
+| 단계 | 산출물 | 핵심 분석 범위 | 상태 |
+|---|---|---|---|
+| Phase 0 | `00_ANALYSIS_PREP.md` | 워크트리·소유권·분석 환경 및 로드맵 수립 | 완료 |
+| Phase 1 | `01_APK_ARCHITECTURE_AND_DATA.md` | APK 구조, Unity/IL2CPP/Addressables/SEAD 구성, 마스터 CSV 스키마, 22개 직업·핵심 상수 실측 | 완료 |
+| Phase 2 | `02_JOB_ABP_AND_ABILITY_SYSTEM.md` | 22개 직업 스탯·성장 곡선·장비 가능 그룹·ABP(`exp_table` type 101)·`learning.csv` 습득 트리·자유직/흉내쟁이 계승 규칙 | 완료 |
+| Phase 3 | `03_ATB_AND_BATTLE_MATH.md` | ATB 게이지/속도/웨이트/보스 배율, `ability.csv`·`command.csv`·`condition.csv` 구조, `*FF5` 데미지/명중/상태이상 공식 | 완료 |
+| Phase 4 | `04_MONSTER_AI_AND_ENCOUNTERS.md` | `monster.csv`(407종), `monster_ai_script.csv`, `monster_party`/`monster_set`, `encount_area` 그리드·스텝 카운터 | 완료 |
+| Phase 5 | `05_FIELD_MAP_AND_EVENT_SCRIPT.md` | `map.csv`(641맵), 맵 타일/오브젝트/이벤트 스크립트(`map_script_assets`), 월드맵/탈것(초코보·비공정·잠수정) 전환 구조 | 예정 |
+| Phase 6 | `06_GODOT_PORT_ARCHITECTURE.md` | PlayForge / Godot 4.7.2 기반 ATB·잡 시스템 RPG 템플릿 아키텍처(데이터 드리븐 CSV/JSON 로더, 전투 상태머신, UI/터치·키 입력 분리) 설계 | 예정 |
