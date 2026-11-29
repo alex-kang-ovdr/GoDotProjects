@@ -986,12 +986,46 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                 ),
             }
 
+        # Phase 15: Also extract ALL remaining 133 event/field `ef_*.bundle` files (472/472 = 100% of APK ef_*!)
+        extra_dir = out_dir / "effects_extra"
+        extra_dir.mkdir(parents=True, exist_ok=True)
+        extra_effects: Dict[str, dict] = {}
+        for prefix in sorted(bundle_by_prefix):
+            if not prefix.startswith("ef_") or prefix in rows_by_asset:
+                continue
+            bn = bundle_by_prefix[prefix]
+            try:
+                data = extract_single_vfx_bundle(
+                    zf.read(bn),
+                    asset_name=prefix,
+                    csv_meta={"ids": [], "canonical_name": prefix, "position_type": 0, "display_type": 0, "se_asset_id": 0, "se_asset_id_2": 0, "critical_se_asset_id": 0},
+                    shader_map=shader_map,
+                    tex_map=tex_map,
+                    sprite_map=sprite_map,
+                )
+                (extra_dir / f"{prefix}.json").write_text(
+                    json.dumps(data, ensure_ascii=False, separators=(",", ":")),
+                    encoding="utf-8",
+                )
+                extra_effects[prefix] = {
+                    "duration": data["duration"],
+                    "particle_layer_count": len(data["particle_layers"]),
+                    "sprite_layer_count": len(data["sprite_layers"]),
+                    "screen_fx_count": len(data["screen_fx"]),
+                    "anim_clip_count": len(data["anim_clips"]),
+                    "textures": data["textures"],
+                }
+            except Exception as exc:
+                extra_effects[prefix] = {"error": str(exc)}
+
     elapsed = round(time.time() - t0, 2)
     summary = {
-        "schema": "ff5_vfx_choreography_v1",
+        "schema": "ff5_vfx_choreography_v2",
         "source_apk": apk_path.name,
         "csv_rows": len(id_to_asset),
         "unique_effects_extracted": len(catalog_effects),
+        "extra_event_effects_extracted": len(extra_effects),
+        "total_ef_bundles_extracted": len(catalog_effects) + len(extra_effects),
         "missing_bundles": missing_bundles,
         "total_particle_layers": total_ps,
         "total_sprite_layers": total_spr,
@@ -1003,6 +1037,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         "elapsed_sec": elapsed,
         "id_to_asset": {str(k): v for k, v in sorted(id_to_asset.items())},
         "effects": catalog_effects,
+        "extra_effects": extra_effects,
     }
     (out_dir / "vfx_catalog.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2),

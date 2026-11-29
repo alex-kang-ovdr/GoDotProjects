@@ -408,6 +408,20 @@
     });
 
     $("modalClose").addEventListener("click", closeModal);
+    const studioHeroBtn = $("openStudioBtn");
+    if (studioHeroBtn) {
+      studioHeroBtn.addEventListener("click", () => {
+        if (!state.battleSim) return;
+        const featured =
+          state.catalog.entries.find((x) => x.id === 176) ||
+          state.catalog.entries.find((x) => x.vfx_name === "ef_ff5_bahamut") ||
+          state.catalog.entries[0];
+        if (featured) {
+          closeModal();
+          state.battleSim.open(featured, { openStudio: true });
+        }
+      });
+    }
     $("detailBackdrop").addEventListener("click", (ev) => {
       if (ev.target === $("detailBackdrop")) closeModal();
     });

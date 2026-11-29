@@ -313,6 +313,20 @@
       this.dimAlpha = 0;
       this.logs = [];
 
+      // Phase 15 Interactive VFX & Sound Studio State
+      this.studioOpen = false;
+      this.studioTab = "timeline";
+      this.audioCatalog = null;
+      this.audioCatalogPromise = null;
+      this.studioSeGroup = "all";
+      this.studioSeQuery = "";
+      this.studioExtraQuery = "";
+      this.studioLoopVfx = false;
+      this.studioTlStartTs = 0;
+      this.studioTlTotalDur = 0;
+      this.studioTlLoopTimer = 0;
+      this._lastStudioHudTick = 0;
+
       this.bindDom();
       this.renderPartyBuilder();
     }
@@ -363,20 +377,29 @@
       if (this.selVfx) {
         const showcase = this.simData.vfx_showcase || [];
         const allIdx = this.simData.vfx_index || [];
+        const extraIdx = this.simData.vfx_extra_index || [];
         const scOpts = showcase.map((x) => `<option value="${x.an}">${x.label}</option>`).join("");
         const allOpts = allIdx
           .map((x) => `<option value="${x.an}">${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.sfx ? ` FX:${x.sfx}` : ""}${x.se ? ` SE:${x.se}` : ""} · ${x.dur}s)</option>`)
           .join("");
+        const exOpts = extraIdx
+          .map((x) => `<option value="${x.an}">[이벤트] ${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""} · ${x.dur}s)</option>`)
+          .join("");
         this.selVfx.innerHTML =
           `<optgroup label="★ 대표 FF5 원작 연출 (${showcase.length}종)">${scOpts}</optgroup>` +
-          `<optgroup label="전체 추출 전투 이펙트 (${allIdx.length}종)">${allOpts}</optgroup>`;
+          `<optgroup label="전체 추출 전투 이펙트 (${allIdx.length}종)">${allOpts}</optgroup>` +
+          (extraIdx.length ? `<optgroup label="🌠 이벤트·필드 이펙트 (${extraIdx.length}종 · 472/472 완전복원)">${exOpts}</optgroup>` : "");
         // Prefetch selected VFX's authentic SE WAV so clicking Play has 0ms audio latency
         this.selVfx.addEventListener("change", () => {
           const an = this.selVfx.value;
-          if (an && this.vfxPlayer && this.sfx.loadSeBuffer) {
+          if (an && this.vfxPlayer) {
             this.vfxPlayer.ensureLoaded().then(() => {
               const def = this.vfxPlayer.getDef(an);
-              (def?.cues || []).forEach((c) => c?.f && this.sfx.loadSeBuffer(c.f));
+              if (this.sfx.loadSeBuffer) {
+                (def?.cues || []).forEach((c) => c?.f && this.sfx.loadSeBuffer(c.f));
+                if (def?.cse?.f) this.sfx.loadSeBuffer(def.cse.f);
+              }
+              if (this.studioOpen) this.renderStudioTimeline();
             });
           }
         });
@@ -387,6 +410,93 @@
       if (this.chkVfxHud) {
         this.chkVfxHud.addEventListener("change", () => {
           if (this.vfxPlayer) this.vfxPlayer.showHud = this.chkVfxHud.checked;
+        });
+      }
+
+      // Phase 15 Studio DOM bindings
+      this.btnStudioToggle = document.getElementById("simStudioToggleBtn");
+      this.studioPanel = document.getElementById("simStudioPanel");
+      this.studioTabsEl = document.getElementById("studioTabs");
+      this.studioPaneTimeline = document.getElementById("studioTabTimeline");
+      this.studioPaneSeLib = document.getElementById("studioTabSeLib");
+      this.studioPaneBgmBox = document.getElementById("studioTabBgmBox");
+      this.studioMasterVol = document.getElementById("studioMasterVol");
+      this.studioSeVol = document.getElementById("studioSeVol");
+      this.studioBgmVol = document.getElementById("studioBgmVol");
+      this.studioStopAudioBtn = document.getElementById("studioStopAudioBtn");
+      this.studioPlayBothBtn = document.getElementById("studioPlayBothBtn");
+      this.studioPlaySeOnlyBtn = document.getElementById("studioPlaySeOnlyBtn");
+      this.studioPlayCritBtn = document.getElementById("studioPlayCritBtn");
+      this.studioLoopVfxCheck = document.getElementById("studioLoopVfxCheck");
+      this.studioTlMeta = document.getElementById("studioTlMeta");
+      this.studioTimelineBox = document.getElementById("studioTimelineBox");
+      this.studioSeSearch = document.getElementById("studioSeSearch");
+      this.studioSeCount = document.getElementById("studioSeCount");
+      this.studioSeGroups = document.getElementById("studioSeGroups");
+      this.studioSeList = document.getElementById("studioSeList");
+      this.studioBgmList = document.getElementById("studioBgmList");
+      this.studioExtraVfxSearch = document.getElementById("studioExtraVfxSearch");
+      this.studioExtraVfxList = document.getElementById("studioExtraVfxList");
+
+      if (this.btnStudioToggle) {
+        this.btnStudioToggle.addEventListener("click", () => this.toggleStudio());
+      }
+      if (this.studioTabsEl) {
+        this.studioTabsEl.querySelectorAll(".studio-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => this.switchStudioTab(btn.dataset.stab));
+        });
+      }
+      if (this.studioMasterVol) {
+        this.studioMasterVol.addEventListener("input", () => {
+          if (this.sfx.setMasterVolume) this.sfx.setMasterVolume(Number(this.studioMasterVol.value) / 100);
+        });
+      }
+      if (this.studioSeVol) {
+        this.studioSeVol.addEventListener("input", () => {
+          if (this.sfx.setSeVolume) this.sfx.setSeVolume(Number(this.studioSeVol.value) / 100);
+        });
+      }
+      if (this.studioBgmVol) {
+        this.studioBgmVol.addEventListener("input", () => {
+          if (this.sfx.setBgmVolume) this.sfx.setBgmVolume(Number(this.studioBgmVol.value) / 100);
+        });
+      }
+      if (this.studioStopAudioBtn) {
+        this.studioStopAudioBtn.addEventListener("click", () => {
+          this.stopStudioLoop();
+          if (this.sfx.stopAllSe) this.sfx.stopAllSe();
+          this.sfx.bgmEnabled = false;
+          this.sfx.stopBgm();
+          this.updateAudioBadge("⏹ 사운드 정지됨");
+          if (this.studioOpen && this.studioTab === "bgm_box") this.renderStudioBgmAndExtra();
+        });
+      }
+      if (this.studioPlayBothBtn) {
+        this.studioPlayBothBtn.addEventListener("click", () => this.playSelectedVfxDirect());
+      }
+      if (this.studioPlaySeOnlyBtn) {
+        this.studioPlaySeOnlyBtn.addEventListener("click", () => this.playSelectedVfxSeOnly(false));
+      }
+      if (this.studioPlayCritBtn) {
+        this.studioPlayCritBtn.addEventListener("click", () => this.playSelectedVfxSeOnly(true));
+      }
+      if (this.studioLoopVfxCheck) {
+        this.studioLoopVfxCheck.addEventListener("change", () => {
+          this.studioLoopVfx = this.studioLoopVfxCheck.checked;
+          if (this.studioLoopVfx) this.playSelectedVfxDirect();
+          else this.stopStudioLoop();
+        });
+      }
+      if (this.studioSeSearch) {
+        this.studioSeSearch.addEventListener("input", () => {
+          this.studioSeQuery = this.studioSeSearch.value.trim().toLowerCase();
+          this.renderStudioSeBrowser();
+        });
+      }
+      if (this.studioExtraVfxSearch) {
+        this.studioExtraVfxSearch.addEventListener("input", () => {
+          this.studioExtraQuery = this.studioExtraVfxSearch.value.trim().toLowerCase();
+          this.renderStudioBgmAndExtra();
         });
       }
 
@@ -468,6 +578,9 @@
             if (meta) this.updateAudioBadge(`🎵 ${shortTitle}${meta.ls != null ? ` (루프 ${meta.ls.toFixed(1)}s)` : ""}`);
           } else if (state === "error") {
             this.btnBgm.textContent = "🎵 BGM 로드 실패";
+          }
+          if (this.studioOpen && this.studioTab === "bgm_box") {
+            this.renderStudioBgmAndExtra();
           }
         };
       }
@@ -957,7 +1070,11 @@
       };
     }
 
-    open(skillEntry) {
+    open(skillEntry, opts = {}) {
+      // Phase 15: Unlock Web Audio synchronously inside user click gesture!
+      if (this.sfx && this.sfx.ensureContext) {
+        this.sfx.ensureContext();
+      }
       this.skill = skillEntry;
       this.mode = "preview";
       this.syncModeButtons();
@@ -972,11 +1089,25 @@
       this.subEl.textContent = `#${skillEntry.id} · ${skillEntry.category_ko}${job ? ` · ${job.ko}` : ""} · prog=${skillEntry.process_prog || "None"} · MP ${skillEntry.mp} · 위력 ${skillEntry.power} · ${skillEntry.attr?.ko || "무속성"}${vfxTag}`;
 
       if (this.vfxPlayer) {
-        this.vfxPlayer.ensureLoaded();
-        if (this.selVfx && skillEntry.vfx_name) {
-          const hasOpt = Array.from(this.selVfx.options).some((o) => o.value === skillEntry.vfx_name);
-          if (hasOpt) this.selVfx.value = skillEntry.vfx_name;
+        const targetVfx = skillEntry.vfx_name || "";
+        if (this.selVfx && targetVfx) {
+          const hasOpt = Array.from(this.selVfx.options).some((o) => o.value === targetVfx);
+          if (hasOpt) this.selVfx.value = targetVfx;
         }
+        // Immediately prefetch vfx.json & this skill's SE WAVs so first-hit audio fires with 0ms delay!
+        this.vfxPlayer.ensureLoaded().then(() => {
+          const an = targetVfx || (this.selVfx ? this.selVfx.value : "");
+          const def = an ? this.vfxPlayer.getDef(an) : null;
+          if (def && this.sfx && this.sfx.loadSeBuffer) {
+            (def.cues || []).forEach((c) => c?.f && this.sfx.loadSeBuffer(c.f));
+            if (def.cse?.f) this.sfx.loadSeBuffer(def.cse.f);
+          }
+          if (this.studioOpen) this.renderStudioTimeline();
+        });
+      }
+
+      if (opts && opts.openStudio) {
+        this.toggleStudio(true);
       }
 
       this.backdrop.classList.remove("hidden");
@@ -988,6 +1119,7 @@
           this.lastTs = now;
           this.update(dt);
           this.render();
+          this.tickStudioPlayheads(now);
           this.rafId = requestAnimationFrame(loop);
         };
         this.rafId = requestAnimationFrame(loop);
@@ -995,6 +1127,8 @@
     }
 
     close() {
+      this.stopStudioLoop();
+      if (this.sfx.stopAllSe) this.sfx.stopAllSe();
       this.sfx.stopBgm();
       this.backdrop.classList.add("hidden");
       if (this.rafId) {
@@ -1775,6 +1909,8 @@
 
     playSelectedVfxDirect() {
       if (!this.vfxPlayer || !this.selVfx) return;
+      if (this.sfx && this.sfx.ensureContext) this.sfx.ensureContext();
+      this.stopStudioLoop();
       const an = this.selVfx.value;
       if (!an) return;
       const optLabel = this.selVfx.options[this.selVfx.selectedIndex]?.textContent || an;
@@ -1808,18 +1944,401 @@
           if (playedSeNames.length) {
             this.updateAudioBadge(`🔊 ${playedSeNames.map((n) => n.replace(/^SWAV_/, "").replace(/\.wav$/i, "")).join(" → ")}`);
           }
-        } else {
+        } else if (!def.ex) {
           this.sfx.playCast(def.spr?.length ? "summon" : isHealOrBuff ? "heal" : "magic");
           window.setTimeout(() => this.sfx.playImpact(style, isHealOrBuff), 260);
         }
+        // Track playhead duration for Studio synchronized timeline
+        let maxEnd = Math.max(0.5, Number(def.dur || dur || 1.2));
+        (def.cues || []).forEach((c) => {
+          const end = Number(c.t || 0) + Number(c.d || 0);
+          if (end > maxEnd) maxEnd = end;
+        });
+        this.studioTlStartTs = performance.now();
+        this.studioTlTotalDur = maxEnd;
+        if (this.studioOpen) this.renderStudioTimeline();
+        if (this.studioLoopVfx && !this.backdrop.classList.contains("hidden")) {
+          this.studioTlLoopTimer = window.setTimeout(() => {
+            if (this.studioLoopVfx && !this.backdrop.classList.contains("hidden")) {
+              this.playSelectedVfxDirect();
+            }
+          }, Math.round((maxEnd + 0.35) * 1000));
+        }
+
         const fxList = (def.sfx || []).map((s) => s.type_name).join(", ");
         this.pushLog(
-          `[VFX+SE 단독재생] ${an} · 길이 ${dur.toFixed(2)}s · 파티클 ${def.ps.length}레이어` +
+          `[VFX+SE 재생] ${an} · 길이 ${dur.toFixed(2)}s · 파티클 ${def.ps.length}레이어` +
             (def.spr.length ? ` · 스프라이트 ${def.spr.length}(${def.spr[0].t})` : "") +
             (playedSeNames.length ? ` · 🔊원작SE[${playedSeNames.join(" → ")}]` : "") +
             (fxList ? ` · 화면연출[${fxList}]` : "")
         );
       });
+    }
+
+    // =========================================================================
+    // Phase 15: Interactive VFX & Sound Studio (472 VFX · 536 Zero-Clip SE · 12 BGM)
+    // =========================================================================
+    stopStudioLoop() {
+      if (this.studioTlLoopTimer) {
+        clearTimeout(this.studioTlLoopTimer);
+        this.studioTlLoopTimer = 0;
+      }
+    }
+
+    async ensureAudioCatalog() {
+      if (this.audioCatalog) return this.audioCatalog;
+      if (this.audioCatalogPromise) return this.audioCatalogPromise;
+      this.audioCatalogPromise = fetch("data/audio_catalog.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          this.audioCatalog = j;
+          return j;
+        })
+        .catch(() => null);
+      return this.audioCatalogPromise;
+    }
+
+    toggleStudio(forceOpen = null) {
+      if (!this.studioPanel) return;
+      this.studioOpen = forceOpen === null ? !this.studioOpen : !!forceOpen;
+      this.studioPanel.classList.toggle("hidden", !this.studioOpen);
+      if (this.btnStudioToggle) {
+        this.btnStudioToggle.classList.toggle("live-active", this.studioOpen);
+      }
+      if (this.studioOpen) {
+        if (this.sfx && this.sfx.ensureContext) this.sfx.ensureContext();
+        this.switchStudioTab(this.studioTab || "timeline");
+      } else {
+        this.stopStudioLoop();
+      }
+    }
+
+    switchStudioTab(tabKey) {
+      this.studioTab = tabKey || "timeline";
+      if (this.studioTabsEl) {
+        this.studioTabsEl.querySelectorAll(".studio-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.stab === this.studioTab);
+        });
+      }
+      if (this.studioPaneTimeline) this.studioPaneTimeline.classList.toggle("hidden", this.studioTab !== "timeline");
+      if (this.studioPaneSeLib) this.studioPaneSeLib.classList.toggle("hidden", this.studioTab !== "se_lib");
+      if (this.studioPaneBgmBox) this.studioPaneBgmBox.classList.toggle("hidden", this.studioTab !== "bgm_box");
+
+      if (this.studioTab === "timeline") {
+        if (this.vfxPlayer) this.vfxPlayer.ensureLoaded().then(() => this.renderStudioTimeline());
+      } else if (this.studioTab === "se_lib") {
+        this.ensureAudioCatalog().then(() => this.renderStudioSeBrowser());
+      } else if (this.studioTab === "bgm_box") {
+        this.ensureAudioCatalog().then(() => this.renderStudioBgmAndExtra());
+      }
+    }
+
+    playSelectedVfxSeOnly(useCrit = false) {
+      if (!this.vfxPlayer || !this.selVfx) return;
+      if (this.sfx && this.sfx.ensureContext) this.sfx.ensureContext();
+      const an = this.selVfx.value;
+      this.vfxPlayer.ensureLoaded().then(() => {
+        const def = this.vfxPlayer.getDef(an);
+        if (!def) return;
+        if (useCrit && def.cse?.f) {
+          this.sfx.playSeFile(def.cse.f, 0, 1.0);
+          this.updateAudioBadge(`⚡ ${def.cse.f.replace(/^SWAV_/, "").replace(/\.wav$/i, "")}`);
+          this.studioTlStartTs = performance.now();
+          this.studioTlTotalDur = Math.max(0.5, Number(def.cse.d || def.dur || 1.0));
+          return;
+        }
+        const played = this.sfx.playVfxAudio ? this.sfx.playVfxAudio(def, { isCrit: false }) : [];
+        if (played.length) {
+          this.updateAudioBadge(`🔊 ${played.map((n) => n.replace(/^SWAV_/, "").replace(/\.wav$/i, "")).join(" → ")}`);
+          let maxEnd = Math.max(0.5, Number(def.dur || 1.0));
+          (def.cues || []).forEach((c) => {
+            const end = Number(c.t || 0) + Number(c.d || 0);
+            if (end > maxEnd) maxEnd = end;
+          });
+          this.studioTlStartTs = performance.now();
+          this.studioTlTotalDur = maxEnd;
+        }
+      });
+    }
+
+    _wfBarsHtml(wf, count = 48) {
+      if (!Array.isArray(wf) || wf.length === 0) return "";
+      const step = wf.length / count;
+      let html = "";
+      for (let i = 0; i < count; i++) {
+        const v = wf[Math.min(wf.length - 1, Math.floor(i * step))] || 0;
+        const pct = Math.max(10, Math.min(100, v));
+        html += `<i style="height:${pct}%"></i>`;
+      }
+      return html;
+    }
+
+    renderStudioTimeline() {
+      if (!this.studioTimelineBox || !this.vfxPlayer || !this.selVfx) return;
+      const an = this.selVfx.value;
+      const def = this.vfxPlayer.getDef(an);
+      if (!def) {
+        this.studioTimelineBox.innerHTML = `<div class="sim-cmd-wait">VFX 데이터를 불러오는 중...</div>`;
+        return;
+      }
+      const cues = def.cues || [];
+      const cse = def.cse || null;
+      const vfxDur = Math.max(0.4, Number(def.dur || 1.2));
+      let totalDur = vfxDur;
+      cues.forEach((c) => {
+        const end = Number(c.t || 0) + Number(c.d || 0.3);
+        if (end > totalDur) totalDur = end;
+      });
+      if (cse && Number(cse.d || 0) > totalDur) totalDur = Number(cse.d);
+      this.studioTlTotalDur = totalDur;
+
+      if (this.studioPlayCritBtn) {
+        this.studioPlayCritBtn.classList.toggle("hidden", !cse);
+      }
+      const fxNames = [...new Set((def.sfx || []).map((s) => s.type_name))].join(" · ");
+      if (this.studioTlMeta) {
+        this.studioTlMeta.textContent =
+          `${an} · ${vfxDur.toFixed(2)}s · PS ${def.ps.length}` +
+          (def.spr.length ? ` · SPR ${def.spr.length}` : "") +
+          (cues.length ? ` · SE ${cues.length}큐` : " · SE 없음") +
+          (fxNames ? ` · ${fxNames}` : "") +
+          (def.ex ? " · [이벤트/필드 VFX]" : "");
+      }
+
+      const vfxPct = Math.min(100, (vfxDur / totalDur) * 100);
+      const rowsHtml = [];
+      rowsHtml.push(`
+        <div class="tl-ruler">
+          <span>0.00s</span>
+          <span>${(totalDur * 0.25).toFixed(2)}s</span>
+          <span>${(totalDur * 0.5).toFixed(2)}s</span>
+          <span>${(totalDur * 0.75).toFixed(2)}s</span>
+          <span>${totalDur.toFixed(2)}s</span>
+        </div>
+      `);
+      rowsHtml.push(`
+        <div class="tl-row">
+          <div class="tl-row-label" title="${an}">✨ VFX 연출</div>
+          <div class="tl-track">
+            <div class="tl-bar vfx-bar" data-tl-action="vfx" style="left:0%;width:${vfxPct.toFixed(1)}%">
+              <span class="tl-bar-txt">${an} · PS:${def.ps.length}${def.spr.length ? ` SPR:${def.spr.length}` : ""}${fxNames ? ` [${fxNames}]` : ""} (${vfxDur.toFixed(2)}s)</span>
+            </div>
+            <div class="tl-playhead studio-tl-ph" style="left:0%;display:none"></div>
+          </div>
+        </div>
+      `);
+
+      if (cues.length === 0) {
+        rowsHtml.push(`
+          <div class="tl-row">
+            <div class="tl-row-label">🔊 SE 큐</div>
+            <div class="tl-track"><div class="tl-bar-txt" style="padding:6px 8px;font-size:0.68rem;color:#8fa6d4">이 VFX에 매핑된 전투 SE 없음 (전체 536 SE 탭에서 단독 청취 가능)</div></div>
+          </div>
+        `);
+      } else {
+        cues.forEach((cue, idx) => {
+          const leftPct = Math.min(96, (Number(cue.t || 0) / totalDur) * 100);
+          const widthPct = Math.max(6, Math.min(100 - leftPct, (Number(cue.d || 0.3) / totalDur) * 100));
+          const shortF = (cue.f || "").replace(/^SWAV_/, "").replace(/\.wav$/i, "");
+          rowsHtml.push(`
+            <div class="tl-row">
+              <div class="tl-row-label" title="SE #${cue.id} · ${cue.f}">🔊 SE ${idx + 1} (+${Number(cue.t || 0).toFixed(2)}s)</div>
+              <div class="tl-track">
+                <div class="tl-bar se-bar" data-tl-se="${cue.f}" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%" title="클릭 시 단독 재생 · SE #${cue.id} · SEAD vol=${cue.vol ?? 1}">
+                  <div class="tl-wf-bars">${this._wfBarsHtml(cue.wf, 36)}</div>
+                  <span class="tl-bar-txt">#${cue.id} ${shortF} (${Number(cue.d || 0).toFixed(2)}s · vol ${cue.vol ?? 1})</span>
+                </div>
+                <div class="tl-playhead studio-tl-ph" style="left:0%;display:none"></div>
+              </div>
+            </div>
+          `);
+        });
+      }
+
+      if (cse) {
+        const wPct = Math.max(8, Math.min(100, (Number(cse.d || 0.6) / totalDur) * 100));
+        const shortC = (cse.f || "").replace(/^SWAV_/, "").replace(/\.wav$/i, "");
+        rowsHtml.push(`
+          <div class="tl-row">
+            <div class="tl-row-label" title="크리티컬 전용 SE #${cse.id}">⚡ 크리티컬 SE</div>
+            <div class="tl-track">
+              <div class="tl-bar crit-bar" data-tl-se="${cse.f}" style="left:0%;width:${wPct.toFixed(1)}%" title="클릭 시 크리티컬 SE 재생 · SEAD vol=${cse.vol ?? 1}">
+                <div class="tl-wf-bars">${this._wfBarsHtml(cse.wf, 32)}</div>
+                <span class="tl-bar-txt">#${cse.id} ${shortC} (${Number(cse.d || 0).toFixed(2)}s · vol ${cse.vol ?? 1})</span>
+              </div>
+              <div class="tl-playhead studio-tl-ph" style="left:0%;display:none"></div>
+            </div>
+          </div>
+        `);
+      }
+
+      this.studioTimelineBox.innerHTML = rowsHtml.join("");
+      this.studioTimelineBox.querySelectorAll("[data-tl-se]").forEach((bar) => {
+        bar.addEventListener("click", () => {
+          const fname = bar.dataset.tlSe;
+          if (!fname) return;
+          this.sfx.playSeFile(fname, 0, 1.0);
+          this.updateAudioBadge(`🔊 ${fname.replace(/^SWAV_/, "").replace(/\.wav$/i, "")}`);
+        });
+      });
+      this.studioTimelineBox.querySelectorAll("[data-tl-action='vfx']").forEach((bar) => {
+        bar.addEventListener("click", () => this.playSelectedVfxDirect());
+      });
+    }
+
+    renderStudioSeBrowser() {
+      if (!this.studioSeList || !this.studioSeGroups) return;
+      const cat = this.audioCatalog;
+      if (!cat) {
+        this.studioSeList.innerHTML = `<div class="sim-cmd-wait">536종 SE 파형 카탈로그 로딩 중...</div>`;
+        return;
+      }
+      // Render group chips
+      const grps = [{ name: "all", count: cat.meta?.total_se || cat.se_list.length }, ...(cat.groups || [])];
+      this.studioSeGroups.innerHTML = grps
+        .map((g) => {
+          const active = this.studioSeGroup === g.name ? "active" : "";
+          const label = g.name === "all" ? `전체 (${g.count})` : `${g.name} (${g.count})`;
+          return `<button type="button" class="se-grp-chip ${active}" data-segrp="${g.name}">${label}</button>`;
+        })
+        .join("");
+      this.studioSeGroups.querySelectorAll(".se-grp-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.studioSeGroup = btn.dataset.segrp;
+          this.renderStudioSeBrowser();
+        });
+      });
+
+      const q = this.studioSeQuery || "";
+      const filtered = (cat.se_list || []).filter((s) => {
+        if (this.studioSeGroup !== "all" && s.grp !== this.studioSeGroup) return false;
+        if (q) {
+          const hay = `${s.id} ${s.stem} ${s.grp}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (this.studioSeCount) {
+        this.studioSeCount.textContent = `${filtered.length} / ${cat.se_list.length} SE · 무클리핑(0/${cat.se_list.length})`;
+      }
+
+      this.studioSeList.innerHTML = filtered
+        .map((s) => {
+          const shortName = s.stem.replace(/^SWAV_/, "");
+          const silCls = s.silent ? "is-silent" : "";
+          const badge = s.silent ? "무음더미" : `${s.d.toFixed(2)}s · vol ${s.vol}${s.loop ? " · 🔁" : ""}`;
+          return `
+            <div class="se-row-item ${silCls}" data-sef="${s.silent ? "" : s.f}" data-seloop="${s.loop}" title="#${s.id} ${s.f} · group=${s.grp} · SEAD vol=${s.vol} · peak=${s.pk} · rms=${s.rms}">
+              <div class="se-play-ico">${s.silent ? "∅" : "▶"}</div>
+              <div class="se-row-main">
+                <div class="se-row-name">#${s.id} ${shortName}</div>
+                <div class="se-row-meta">${badge}</div>
+              </div>
+              <div class="mini-wf">${this._wfBarsHtml(s.wf, 18)}</div>
+            </div>`;
+        })
+        .join("");
+
+      this.studioSeList.querySelectorAll(".se-row-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const fn = el.dataset.sef;
+          if (!fn) return;
+          if (this.sfx && this.sfx.ensureContext) this.sfx.ensureContext();
+          this.sfx.playSeFile(fn, 0, 1.0);
+          this.updateAudioBadge(`🔊 ${fn.replace(/^SWAV_/, "").replace(/\.wav$/i, "")}`);
+        });
+      });
+    }
+
+    renderStudioBgmAndExtra() {
+      if (!this.studioBgmList || !this.studioExtraVfxList) return;
+      const cat = this.audioCatalog;
+      const bgms = cat?.bgms || this.simData.audio?.bgms || {};
+      const activeKey = this.sfx.bgmState === "playing" || this.sfx.bgmState === "loading" ? this.sfx.activeBgmTheme : "";
+
+      this.studioBgmList.innerHTML = Object.entries(bgms)
+        .map(([k, b]) => {
+          const isPlaying = k === activeKey;
+          const dur = Number(b.dur || 1);
+          const lsPct = b.ls != null ? Math.min(98, (b.ls / dur) * 100) : 0;
+          const lePct = b.le != null ? Math.min(100, (b.le / dur) * 100) : 100;
+          const lzW = Math.max(0, lePct - lsPct);
+          return `
+            <div class="bgm-card ${isPlaying ? "playing" : ""}" data-bgmkey="${k}">
+              <div class="bgm-card-top">
+                <div class="bgm-card-title">${isPlaying ? "⏹" : "▶"} ${b.title}</div>
+                <span class="studio-meta-pill">vol ${b.vol ?? 0.6}</span>
+              </div>
+              <div class="bgm-card-sub">${b.desc} · ${dur.toFixed(1)}s${b.ls != null ? ` · 루프 ${b.ls.toFixed(1)}s~${b.le.toFixed(1)}s` : ""}</div>
+              <div class="bgm-wf-wrap">
+                ${lzW > 0 ? `<div class="bgm-loop-zone" style="left:${lsPct.toFixed(1)}%;width:${lzW.toFixed(1)}%"></div>` : ""}
+                <div class="bgm-wf-bars">${this._wfBarsHtml(b.wf || [], 40)}</div>
+                <div class="bgm-playhead" data-bgmph="${k}"></div>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      this.studioBgmList.querySelectorAll(".bgm-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const k = card.dataset.bgmkey;
+          if (!k) return;
+          if (this.sfx && this.sfx.ensureContext) this.sfx.ensureContext();
+          if (this.sfx.bgmState === "playing" && this.sfx.activeBgmTheme === k) {
+            this.sfx.bgmEnabled = false;
+            this.sfx.stopBgm();
+          } else if (this.sfx.playBgmDirect) {
+            this.sfx.playBgmDirect(k);
+          } else {
+            this.sfx.bgmEnabled = true;
+            this.sfx.startBgm(k);
+          }
+          this.renderStudioBgmAndExtra();
+        });
+      });
+
+      const extras = cat?.extra_vfx || this.simData.vfx_extra_index || [];
+      const eq = this.studioExtraQuery || "";
+      const filteredEx = extras.filter((x) => !eq || x.an.toLowerCase().includes(eq));
+      this.studioExtraVfxList.innerHTML = filteredEx
+        .map((x) => `<button type="button" class="extra-vfx-chip" data-exvfx="${x.an}" title="PS:${x.ps} SPR:${x.spr} · ${x.dur}s">${x.an} (${x.ps})</button>`)
+        .join("");
+      this.studioExtraVfxList.querySelectorAll(".extra-vfx-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const an = btn.dataset.exvfx;
+          if (!an || !this.selVfx) return;
+          this.selVfx.value = an;
+          this.playSelectedVfxDirect();
+        });
+      });
+    }
+
+    tickStudioPlayheads(now) {
+      if (!this.studioOpen) return;
+      if (now - this._lastStudioHudTick < 55) return;
+      this._lastStudioHudTick = now;
+
+      // Update Timeline playhead
+      if (this.studioTab === "timeline" && this.studioTlStartTs > 0 && this.studioTlTotalDur > 0 && this.studioTimelineBox) {
+        const elapsed = (now - this.studioTlStartTs) / 1000;
+        const active = elapsed >= 0 && elapsed <= this.studioTlTotalDur + 0.08;
+        const pct = Math.min(100, (elapsed / this.studioTlTotalDur) * 100);
+        this.studioTimelineBox.querySelectorAll(".studio-tl-ph").forEach((ph) => {
+          ph.style.display = active ? "block" : "none";
+          if (active) ph.style.left = `${pct.toFixed(1)}%`;
+        });
+        if (!active) this.studioTlStartTs = 0;
+      }
+
+      // Update BGM Jukebox playhead
+      if (this.studioTab === "bgm_box" && this.studioBgmList && this.sfx.getBgmProgress) {
+        const prog = this.sfx.getBgmProgress();
+        this.studioBgmList.querySelectorAll(".bgm-playhead").forEach((ph) => {
+          const match = prog.playing && ph.dataset.bgmph === prog.theme;
+          ph.style.display = match ? "block" : "none";
+          if (match) ph.style.left = `${(prog.pct * 100).toFixed(1)}%`;
+        });
+      }
     }
 
     executeHit(act, hitIndex) {

@@ -163,7 +163,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     vfx_id_to_asset: Dict[str, str] = {
         str(k): v["asset_name"] for k, v in vfx_catalog.get("id_to_asset", {}).items()
     }
-    # Direct 1-to-1 FF5 Summon menu ability (162..176) -> authentic summon VFX bundle mapping
+    # Direct 1-to-1 FF5 Summon menu (162..176), Call Summon (640..654), Phoenix act (189), Arise (1088) -> authentic VFX bundle mapping
     SUMMON_MENU_VFX = {
         162: "ef_ff5_chocobo",
         163: "ef_ff5_sylph",
@@ -180,6 +180,23 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         174: "ef_ff5_phoenix",
         175: "ef_ff5_leviathan",
         176: "ef_ff5_bahamut",
+        189: "ef_ff5_phoenix",     # 윤회의 불꽃 (Flames of Rebirth)
+        640: "ef_ff5_chocobo",     # 불러내기: 초코보
+        641: "ef_ff5_sylph",       # 불러내기: 실프
+        642: "ef_ff5_remora",      # 불러내기: 레모라
+        643: "ef_ff5_shiva",       # 불러내기: 시바
+        644: "ef_ff5_ramuh",       # 불러내기: 라무
+        645: "ef_ff5_ifrit",       # 불러내기: 이프리트
+        646: "ef_ff5_titan",       # 불러내기: 타이탄
+        647: "ef_ff5_golem",       # 불러내기: 골렘
+        648: "ef_ff5_catoblepas",  # 불러내기: 카토블레파스
+        649: "ef_ff5_carbuncle",   # 불러내기: 카벙클
+        650: "ef_ff5_syldra",      # 불러내기: 실드라
+        651: "ef_ff5_odin",        # 불러내기: 오딘
+        652: "ef_ff5_phoenix",     # 불러내기: 피닉스
+        653: "ef_ff5_leviathan",   # 불러내기: 리바이어선
+        654: "ef_ff5_bahamut",     # 불러내기: 바하무트
+        1088: "ef_ff0_arise",      # 아레이즈 (Arise)
     }
 
     content_by_id = {r["id"]: r for r in content_csv}
@@ -1186,12 +1203,14 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             shutil.copy2(src, fx_out / fname)
             sim_fx[fk] = f"sprites/fx/{fname}"
 
-    # Bundle Phase 12 Authentic FF5 VFX Choreographies (data/vfx.json) + decoded PNGs (sprites/vfx/)
+    # Bundle Phase 12 + Phase 15 Authentic FF5 VFX Choreographies (339 Battle + 133 Event/Field = 472/472) + decoded PNGs
     vfx_png_src = assets_root / "effects" / "effects_textures_png"
     vfx_png_out = out_dir / "sprites" / "vfx"
     vfx_png_out.mkdir(parents=True, exist_ok=True)
     vfx_effects_dir = vfx_root / "effects"
+    vfx_extra_dir = vfx_root / "effects_extra"
     vfx_bundle: Dict[str, dict] = {}
+    vfx_extra_keys: Set[str] = set()
     vfx_textures_copied: Set[str] = set()
     vfx_showcase = [
         ("ef_ff5_bahamut", "🐉 바하무트 — 메가플레어 (소환수·카메라진동)"),
@@ -1221,7 +1240,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         ("ef_ff0_curaga", "💚 케알가 (백마법)"),
         ("ef_ff0_fire", "🔥 파이어 (흑마법 Lv.1)"),
     ]
-    # Load Phase 13 Authentic VFX Audio & Battle BGM manifest (artifacts/ff5/vfx/vfx_audio_manifest.json)
+    # Load Phase 13 + Phase 15 Authentic VFX Audio & Battle BGM manifest (artifacts/ff5/vfx/vfx_audio_manifest.json)
     vfx_audio_manifest_path = vfx_root / "vfx_audio_manifest.json"
     vfx_audio_manifest = (
         json.loads(vfx_audio_manifest_path.read_text(encoding="utf-8"))
@@ -1229,6 +1248,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         else {}
     )
     vfx_audio_by_an = vfx_audio_manifest.get("vfx_audio", {})
+    se_by_id = vfx_audio_manifest.get("se_by_id", {})
     wav_se_src_dir = assets_root / "audio_wav" / "se"
     wav_bgm_src_dir = assets_root / "audio_wav" / "bgm"
     web_se_out_dir = out_dir / "audio" / "se"
@@ -1251,127 +1271,182 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         web_se_bytes += sz
         return True
 
+    def _compact_vfx(vd: dict, is_extra: bool = False) -> dict:
+        an = vd["asset_name"]
+        for tname in vd.get("textures", []):
+            if tname and tname not in vfx_textures_copied:
+                sp = vfx_png_src / tname
+                if sp.exists():
+                    dst = vfx_png_out / tname
+                    if not dst.exists() or dst.stat().st_size != sp.stat().st_size:
+                        shutil.copy2(sp, dst)
+                    vfx_textures_copied.add(tname)
+        comp_ps = []
+        for pl in vd.get("particle_layers", []):
+            if not pl.get("active", True):
+                continue
+            m = pl.get("material", {})
+            comp_ps.append({
+                "n": pl["name"],
+                "cam": pl.get("camera_type", 0),
+                "p": pl.get("pos", [0, 0, 0])[:2],
+                "sc": pl.get("scale", [1, 1, 1])[:2],
+                "rz": pl.get("rot_z", 0),
+                "ord": pl.get("sorting_order", 0),
+                "rm": pl.get("render_mode", 0),
+                "dur": pl.get("duration", 1.0),
+                "loop": 1 if pl.get("looping") else 0,
+                "ss": pl.get("sim_speed", 1.0),
+                "del": pl.get("delay", {"mode": 0, "min": 0, "max": 0}),
+                "life": pl.get("lifetime", {"mode": 0, "min": 0.5, "max": 0.5}),
+                "spd": pl.get("speed", {"mode": 0, "min": 0, "max": 0}),
+                "sz": pl.get("size", {"mode": 0, "min": 1, "max": 1}),
+                "rot": pl.get("rotation", {"mode": 0, "min": 0, "max": 0}),
+                "grav": pl.get("gravity", {"mode": 0, "min": 0, "max": 0}),
+                "scol": pl.get("start_color"),
+                "col": pl.get("color_over_life"),
+                "sol": pl.get("size_over_life"),
+                "rol": pl.get("rot_over_life"),
+                "vol": pl.get("vel_over_life"),
+                "em": 1 if pl.get("emission_enabled", True) else 0,
+                "rate": pl.get("rate", {"mode": 0, "min": 0, "max": 0}),
+                "bst": pl.get("bursts", []),
+                "shp": pl.get("shape", {"enabled": False}),
+                "uv": pl.get("uv", {"enabled": False}),
+                "m": {
+                    "t": m.get("texture", ""),
+                    "tw": m.get("tex_w", 0),
+                    "th": m.get("tex_h", 0),
+                    "b": m.get("blend", "additive"),
+                    "b2a": 1 if m.get("base_to_alpha") else 0,
+                    "gr": 1 if m.get("use_gradient") else 0,
+                    "c": m.get("colors", {}),
+                },
+            })
+        comp_spr = []
+        for sl in vd.get("sprite_layers", []):
+            if not sl.get("active", True):
+                continue
+            sp_meta = sl.get("sprite") or {}
+            comp_spr.append({
+                "n": sl["name"],
+                "p": sl.get("pos", [0, 0, 0])[:2],
+                "sc": sl.get("scale", [1, 1, 1])[:2],
+                "rz": sl.get("rot_z", 0),
+                "ord": sl.get("sorting_order", 0),
+                "col": sl.get("color", [1, 1, 1, 1]),
+                "fx": 1 if sl.get("flip_x") else 0,
+                "t": sl.get("texture", ""),
+                "b": sl.get("blend", "alpha"),
+                "tw": sp_meta.get("tex_w", 0),
+                "th": sp_meta.get("tex_h", 0),
+                "r": sp_meta.get("rect", [0, 0, 0, 0]),
+            })
+        # Phase 13 + 15: Attach authentic FF5 timed SE cues + SEAD sabf_vol + 48-bar waveform!
+        va = vfx_audio_by_an.get(an, {}) if not is_extra else {}
+        cues_out = []
+        for cue in va.get("cues", []):
+            wf_name = cue.get("wav", "")
+            sid = int(cue.get("se_id", 0))
+            smeta = se_by_id.get(str(sid), {})
+            if _bundle_se_wav(wf_name):
+                cues_out.append({
+                    "t": round(float(cue.get("delay", 0.0)), 3),
+                    "id": sid,
+                    "f": wf_name,
+                    "d": round(float(cue.get("duration", 0.0)), 3),
+                    "vol": round(float(smeta.get("sead_vol", 1.0)), 3),
+                    "wf": smeta.get("waveform", []),
+                })
+        cse_out = None
+        cmeta = va.get("critical_se")
+        if cmeta and _bundle_se_wav(cmeta.get("wav", "")):
+            csid = int(cmeta["se_id"])
+            csmeta = se_by_id.get(str(csid), {})
+            cse_out = {
+                "id": csid,
+                "f": cmeta["wav"],
+                "d": round(float(csmeta.get("duration_sec", 0.0)), 3),
+                "vol": round(float(csmeta.get("sead_vol", 1.0)), 3),
+                "wf": csmeta.get("waveform", []),
+            }
+        out_entry = {
+            "an": an,
+            "pt": vd.get("position_type", 0),
+            "dt": vd.get("display_type", 0),
+            "se": vd.get("se_asset_id", 0),
+            "cues": cues_out,
+            "cse": cse_out,
+            "dur": vd.get("duration", 1.2),
+            "sfx": vd.get("screen_fx", []),
+            "clips": [c.get("stop_time", 0) for c in vd.get("anim_clips", [])],
+            "spr": comp_spr,
+            "ps": comp_ps,
+        }
+        if is_extra:
+            out_entry["ex"] = 1
+        return out_entry
+
     if vfx_effects_dir.exists():
         for jf in sorted(vfx_effects_dir.glob("*.json")):
             vd = json.loads(jf.read_text(encoding="utf-8"))
+            vfx_bundle[vd["asset_name"]] = _compact_vfx(vd, is_extra=False)
+
+    if vfx_extra_dir.exists():
+        for jf in sorted(vfx_extra_dir.glob("*.json")):
+            vd = json.loads(jf.read_text(encoding="utf-8"))
             an = vd["asset_name"]
-            # Copy all referenced decoded PNG textures
-            for tname in vd.get("textures", []):
-                if tname and tname not in vfx_textures_copied:
-                    sp = vfx_png_src / tname
-                    if sp.exists():
-                        dst = vfx_png_out / tname
-                        if not dst.exists() or dst.stat().st_size != sp.stat().st_size:
-                            shutil.copy2(sp, dst)
-                        vfx_textures_copied.add(tname)
-            # Compact representation preserving full Shuriken + LastEffectMaster + SpriteRenderer + EffectProperty fidelity
-            comp_ps = []
-            for pl in vd.get("particle_layers", []):
-                if not pl.get("active", True):
-                    continue
-                m = pl.get("material", {})
-                comp_ps.append({
-                    "n": pl["name"],
-                    "cam": pl.get("camera_type", 0),
-                    "p": pl.get("pos", [0, 0, 0])[:2],
-                    "sc": pl.get("scale", [1, 1, 1])[:2],
-                    "rz": pl.get("rot_z", 0),
-                    "ord": pl.get("sorting_order", 0),
-                    "rm": pl.get("render_mode", 0),
-                    "dur": pl.get("duration", 1.0),
-                    "loop": 1 if pl.get("looping") else 0,
-                    "ss": pl.get("sim_speed", 1.0),
-                    "del": pl.get("delay", {"mode": 0, "min": 0, "max": 0}),
-                    "life": pl.get("lifetime", {"mode": 0, "min": 0.5, "max": 0.5}),
-                    "spd": pl.get("speed", {"mode": 0, "min": 0, "max": 0}),
-                    "sz": pl.get("size", {"mode": 0, "min": 1, "max": 1}),
-                    "rot": pl.get("rotation", {"mode": 0, "min": 0, "max": 0}),
-                    "grav": pl.get("gravity", {"mode": 0, "min": 0, "max": 0}),
-                    "scol": pl.get("start_color"),
-                    "col": pl.get("color_over_life"),
-                    "sol": pl.get("size_over_life"),
-                    "rol": pl.get("rot_over_life"),
-                    "vol": pl.get("vel_over_life"),
-                    "em": 1 if pl.get("emission_enabled", True) else 0,
-                    "rate": pl.get("rate", {"mode": 0, "min": 0, "max": 0}),
-                    "bst": pl.get("bursts", []),
-                    "shp": pl.get("shape", {"enabled": False}),
-                    "uv": pl.get("uv", {"enabled": False}),
-                    "m": {
-                        "t": m.get("texture", ""),
-                        "tw": m.get("tex_w", 0),
-                        "th": m.get("tex_h", 0),
-                        "b": m.get("blend", "additive"),
-                        "b2a": 1 if m.get("base_to_alpha") else 0,
-                        "gr": 1 if m.get("use_gradient") else 0,
-                        "c": m.get("colors", {}),
-                    },
-                })
-            comp_spr = []
-            for sl in vd.get("sprite_layers", []):
-                if not sl.get("active", True):
-                    continue
-                sp_meta = sl.get("sprite") or {}
-                comp_spr.append({
-                    "n": sl["name"],
-                    "p": sl.get("pos", [0, 0, 0])[:2],
-                    "sc": sl.get("scale", [1, 1, 1])[:2],
-                    "rz": sl.get("rot_z", 0),
-                    "ord": sl.get("sorting_order", 0),
-                    "col": sl.get("color", [1, 1, 1, 1]),
-                    "fx": 1 if sl.get("flip_x") else 0,
-                    "t": sl.get("texture", ""),
-                    "b": sl.get("blend", "alpha"),
-                    "tw": sp_meta.get("tex_w", 0),
-                    "th": sp_meta.get("tex_h", 0),
-                    "r": sp_meta.get("rect", [0, 0, 0, 0]),
-                })
-            # Phase 13: Attach authentic FF5 timed SE cues + critical SE & bundle compact web WAVs
-            va = vfx_audio_by_an.get(an, {})
-            cues_out = []
-            for cue in va.get("cues", []):
-                wf_name = cue.get("wav", "")
-                if _bundle_se_wav(wf_name):
-                    cues_out.append({
-                        "t": round(float(cue.get("delay", 0.0)), 3),
-                        "id": int(cue.get("se_id", 0)),
-                        "f": wf_name,
-                        "d": round(float(cue.get("duration", 0.0)), 3),
-                    })
-            cse_out = None
-            cmeta = va.get("critical_se")
-            if cmeta and _bundle_se_wav(cmeta.get("wav", "")):
-                cse_out = {"id": int(cmeta["se_id"]), "f": cmeta["wav"]}
+            if an not in vfx_bundle:
+                vfx_bundle[an] = _compact_vfx(vd, is_extra=True)
+                vfx_extra_keys.add(an)
 
-            vfx_bundle[an] = {
-                "an": an,
-                "pt": vd.get("position_type", 0),
-                "dt": vd.get("display_type", 0),
-                "se": vd.get("se_asset_id", 0),
-                "cues": cues_out,
-                "cse": cse_out,
-                "dur": vd.get("duration", 1.2),
-                "sfx": vd.get("screen_fx", []),
-                "clips": [c.get("stop_time", 0) for c in vd.get("anim_clips", [])],
-                "spr": comp_spr,
-                "ps": comp_ps,
-            }
+    # Phase 15: Bundle ALL audible SEs (527/536 non-silent WAVs) for the full VFX & Sound Studio!
+    se_group_counts: collections.Counter = collections.Counter()
+    se_catalog_list: List[dict] = []
+    for sid_str, smeta in sorted(se_by_id.items(), key=lambda kv: int(kv[0])):
+        wf_name = smeta.get("wav_name", "")
+        is_sil = bool(smeta.get("is_silent", False))
+        grp = smeta.get("bundle_group", smeta.get("se_name", "unknown"))
+        se_group_counts[grp] += 1
+        bundled_ok = False if is_sil else _bundle_se_wav(wf_name)
+        se_catalog_list.append({
+            "id": int(smeta.get("id", sid_str)),
+            "grp": grp,
+            "f": wf_name,
+            "stem": smeta.get("stem", wf_name.replace(".wav", "")),
+            "d": round(float(smeta.get("duration_sec", 0.0)), 3),
+            "vol": round(float(smeta.get("sead_vol", 1.0)), 3),
+            "pk": round(float(smeta.get("peak", 0.0)), 3),
+            "rms": round(float(smeta.get("rms", 0.0)), 3),
+            "loop": 1 if smeta.get("has_loop") else 0,
+            "silent": 1 if is_sil else 0,
+            "ok": 1 if bundled_ok else 0,
+            "wf": smeta.get("waveform", []),
+        })
 
-    # Bundle resident/system UI battle SEs & 6 iconic FF5 Battle BGMs
+    # Bundle resident/system UI battle SEs (now mapped to REAL audible chanting SEs!) & ALL 12 iconic FF5 BGMs
     ui_se_web: Dict[str, dict] = {}
     for uk, umeta in vfx_audio_manifest.get("ui_battle_se", {}).items():
         wf_name = umeta.get("wav", "")
+        sid = int(umeta["se_id"])
+        smeta = se_by_id.get(str(sid), {})
         if _bundle_se_wav(wf_name):
-            ui_se_web[uk] = {"id": int(umeta["se_id"]), "f": wf_name, "d": round(float(umeta.get("duration", 0.0)), 3)}
+            ui_se_web[uk] = {
+                "id": sid,
+                "f": wf_name,
+                "d": round(float(umeta.get("duration", 0.0)), 3),
+                "vol": round(float(smeta.get("sead_vol", 1.0)), 3),
+            }
 
     bgms_web: Dict[str, dict] = {}
+    bgms_studio: Dict[str, dict] = {}
     for bkey, bmeta in vfx_audio_manifest.get("battle_bgms", {}).items():
         src_bgm = wav_bgm_src_dir / bmeta["wav_name"]
         if src_bgm.exists():
             web_name = f"{bkey}.wav"
             sz = export_web_wav(src_bgm, web_bgm_out_dir / web_name, downsample_2x=True, to_mono=True)
             web_bgm_bytes += sz
-            bgms_web[bkey] = {
+            b_entry = {
                 "f": web_name,
                 "orig": bmeta["wav_name"],
                 "title": bmeta["title"],
@@ -1379,7 +1454,10 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "dur": bmeta["duration_sec"],
                 "ls": bmeta.get("loop_start_sec"),
                 "le": bmeta.get("loop_end_sec"),
+                "vol": round(float(bmeta.get("mabf_vol", 0.60)), 3),
             }
+            bgms_web[bkey] = b_entry
+            bgms_studio[bkey] = {**b_entry, "wf": bmeta.get("waveform", [])}
 
     vfx_index = [
         {
@@ -1391,6 +1469,20 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "se": len(vd.get("cues", [])),
         }
         for an, vd in sorted(vfx_bundle.items())
+        if an not in vfx_extra_keys
+    ]
+    vfx_extra_index = [
+        {
+            "an": an,
+            "dur": vd["dur"],
+            "ps": len(vd["ps"]),
+            "spr": len(vd["spr"]),
+            "sfx": len(vd["sfx"]),
+            "se": 0,
+            "ex": 1,
+        }
+        for an, vd in sorted(vfx_bundle.items())
+        if an in vfx_extra_keys
     ]
 
     cat_counts = collections.Counter(e["category"] for e in entries)
@@ -1401,7 +1493,9 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "source": "FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2 (Unity 2019.4 / master_assets_all / battle_extra_data / ef_*.bundle / libsead.so HCA v2.0 / libil2cpp.so)",
             "total_entries": len(entries),
             "total_jobs": len(jobs_out),
-            "total_vfx": len(vfx_bundle),
+            "total_vfx": len(vfx_index),
+            "total_extra_vfx": len(vfx_extra_index),
+            "total_vfx_all": len(vfx_bundle),
             "total_se_wavs": len(web_se_bundled),
             "total_battle_bgms": len(bgms_web),
             "category_counts": dict(cat_counts),
@@ -1425,12 +1519,14 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "sword_sprite": sword_rel,
             "vfx_showcase": [{"an": an, "label": lbl} for an, lbl in vfx_showcase if an in vfx_bundle],
             "vfx_index": vfx_index,
+            "vfx_extra_index": vfx_extra_index,
             "audio": {
                 "se_base": "audio/se/",
                 "bgm_base": "audio/bgm/",
                 "ui_se": ui_se_web,
                 "bgms": bgms_web,
                 "total_se_bundled": len(web_se_bundled),
+                "total_se_catalog": len(se_catalog_list),
             },
         },
         "attributes": list(ATTR_META.values()),
@@ -1438,11 +1534,29 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "entries": entries,
     }
 
+    audio_catalog = {
+        "meta": {
+            "total_se": len(se_catalog_list),
+            "audible_se": sum(1 for x in se_catalog_list if not x["silent"]),
+            "silent_dummies": sum(1 for x in se_catalog_list if x["silent"]),
+            "clipped_se": int(vfx_audio_manifest.get("meta", {}).get("se_clipped_count", 0)),
+            "total_bgms": len(bgms_studio),
+            "battle_vfx": len(vfx_index),
+            "extra_event_vfx": len(vfx_extra_index),
+            "total_ef_bundles": len(vfx_bundle),
+        },
+        "groups": [{"name": g, "count": cnt} for g, cnt in se_group_counts.most_common()],
+        "se_list": se_catalog_list,
+        "bgms": bgms_studio,
+        "extra_vfx": vfx_extra_index,
+    }
+
     data_out = out_dir / "data"
     data_out.mkdir(parents=True, exist_ok=True)
     (data_out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if vfx_bundle:
         (data_out / "vfx.json").write_text(json.dumps(vfx_bundle, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (data_out / "audio_catalog.json").write_text(json.dumps(audio_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     for fname in ("index.html", "styles.css", "app.js", "ff5-battle-engine.js", "ff5-vfx-player.js", "ff5-audio-player.js", "battle-sim.js"):
         src = frontend_src / fname
@@ -1461,7 +1575,9 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "ai_abilities": len(ai_abilities),
         "boss_messages": len(boss_messages),
         "sim_fx": len(sim_fx),
-        "vfx_bundled": len(vfx_bundle),
+        "vfx_bundled": len(vfx_index),
+        "vfx_extra_bundled": len(vfx_extra_index),
+        "vfx_total_bundled": len(vfx_bundle),
         "vfx_pngs": len(vfx_textures_copied),
         "web_se_wavs": len(web_se_bundled),
         "web_se_mb": round(web_se_bytes / 1e6, 2),

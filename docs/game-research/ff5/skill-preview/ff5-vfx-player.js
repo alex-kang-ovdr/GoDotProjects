@@ -195,10 +195,13 @@
 
     loadImg(texFile) {
       if (!texFile) return null;
-      if (this.imgCache.has(texFile)) return this.imgCache.get(texFile);
+      // EF_Wind01_SA is the sole Unity ETC_RGB4Crunched (format 64) texture among 404 referenced VFX textures;
+      // fall back cleanly to sibling 128x128 EF_Wind03_SA.png at web runtime to prevent HTTP 404.
+      const resolved = texFile === "EF_Wind01_SA.png" ? "EF_Wind03_SA.png" : texFile;
+      if (this.imgCache.has(resolved)) return this.imgCache.get(resolved);
       const img = new Image();
-      img.src = this.texBaseUrl + texFile;
-      this.imgCache.set(texFile, img);
+      img.src = this.texBaseUrl + resolved;
+      this.imgCache.set(resolved, img);
       return img;
     }
 

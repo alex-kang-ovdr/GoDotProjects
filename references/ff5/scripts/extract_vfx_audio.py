@@ -52,7 +52,7 @@ SE_BUNDLE_PREFIXES = (
     "ff3_battle_effect_assets_all_",
 )
 
-# 6 Iconic FF5 Battle BGM tracks (matching sound_player_list.csv & bgm_asset.csv)
+# 12 Iconic FF5 Battle + Field/Event BGM tracks (matching sound_player_list.csv & bgm_asset.csv)
 BATTLE_BGMS = [
     ("normal", "SWAV_BGM_FF5_07", "배틀 1 (Battle 1)", "일반 전투 테마"),
     ("victory", "SWAV_BGM_FF5_08", "승리의 팡파르 (Victory Fanfare)", "전투 승리 팡파르"),
@@ -60,9 +60,17 @@ BATTLE_BGMS = [
     ("bridge", "SWAV_BGM_FF5_37", "빅 브리지의 사투 (Battle at the Big Bridge)", "길가메시 전용 테마"),
     ("exdeath", "SWAV_BGM_FF5_50", "결전 (The Decisive Battle)", "엑스데스 결전 테마"),
     ("final", "SWAV_BGM_FF5_51", "마지막 싸움 (The Final Battle)", "네오 엑스데스 · 오메가 · 신룡 테마"),
+    ("main_theme", "SWAV_BGM_FF5_01", "메인 테마 (Main Theme of FF5)", "필드 대표 메인 테마"),
+    ("four_hearts", "SWAV_BGM_FF5_03", "4개의 마음 (Four Hearts)", "제1세계 필드 테마"),
+    ("library", "SWAV_BGM_FF5_25", "고대 도서관 (Library of Ancients)", "고대 도서관 테마"),
+    ("mambo", "SWAV_BGM_FF5_30", "맘보 데 초코보 (Mambo de Chocobo)", "초코보 경쾌 테마"),
+    ("exdeath_castle", "SWAV_BGM_FF5_35", "엑스데스 성 (Exdeath's Castle)", "엑스데스 성 던전 테마"),
+    ("prelude", "SWAV_BGM_FF5_56", "프렐류드 (The Prelude)", "시리즈 대표 프렐류드"),
 ]
 
 # Curated Resident/System/Battle UI SE IDs from se_asset.csv
+# Phase 15 FIX: Replaced silent placeholder IDs 935..939 (`w_magic`/`b_magic`/`bl_magic`/`s_magic`, peak=0.0)
+# with the REAL audible chanting SEs verified in `battle_effect_asset.csv` (`201`, `202`, `292`, `293`, `453`, `560`, `578`)!
 UI_BATTLE_SE_IDS = {
     "cursor": 2,          # SWAV_ff0_se001_choice.sab
     "confirm": 3,         # SWAV_ff0_se003_decision.sab
@@ -78,26 +86,35 @@ UI_BATTLE_SE_IDS = {
     "guard": 34,          # SWAV_ff0_se048_guard.sab
     "avoid": 35,          # SWAV_ff0_se049_avoid.sab
     "reflect": 264,       # SWAV_ff0_se165_reflect.sab
-    "summon_chime": 292,  # SWAV_ff5_se006_summon.sab
-    "cast_white": 935,    # SWAV_ff0_se040_w_magic.sab
-    "cast_black": 936,    # SWAV_ff0_se041_b_magic.sab
-    "cast_time": 937,     # SWAV_ff0_se042_e_magic.sab
-    "cast_blue": 938,     # SWAV_ff0_se043_bl_magic.sab
-    "cast_summon": 939,   # SWAV_ff0_se044_s_magic.sab
+    "summon_chime": 292,  # SWAV_ff5_se006_summon.sab (REAL audible 2.69s summon cast!)
+    "cast_white": 201,    # SWAV_ff0_se001_white.sab (REAL audible 1.51s white magic cast!)
+    "cast_black": 202,    # SWAV_ff0_se003_black.sab (REAL audible 1.46s black magic cast!)
+    "cast_time": 578,     # SWAV_ff5_se_617_acttimespace.sab (REAL audible 1.40s time magic cast!)
+    "cast_blue": 293,     # SWAV_ff5_se007_blue.sab (REAL audible 2.41s blue magic cast!)
+    "cast_summon": 292,   # SWAV_ff5_se006_summon.sab
+    "cast_spellblade": 453, # SWAV_ff5_se179_spellblade.sab (REAL audible 1.87s spellblade cast!)
+    "cast_song": 560,     # SWAV_ff4_se010_sing.sab (REAL audible 1.95s bard song cast!)
+    "cast_dance": 560,    # SWAV_ff4_se010_sing.sab
     "hit_slash": 457,     # SWAV_ff0_se444_hitslashlwhite.sab
     "hit_punch": 476,     # SWAV_ff0_se476_hitpunch.sab
 }
 
 
-def _decode_one_hca_job(job: Tuple[str, str, str]) -> Dict[str, Any]:
-    """Worker function for ProcessPoolExecutor: decode one .hca file to PCM16 WAV."""
-    key, hca_path_str, wav_path_str = job
+def _decode_one_hca_job(job: Tuple[str, str, str, float]) -> Dict[str, Any]:
+    """Worker function for ProcessPoolExecutor: decode one .hca file to zero-clip PCM16 WAV with SEAD volume."""
+    key, hca_path_str, wav_path_str, sead_gain = job
     hca_path = Path(hca_path_str)
     wav_path = Path(wav_path_str)
     t0 = time.time()
     hca_bytes = hca_path.read_bytes()
     hdr, pcm, stats = hd.decode_hca(hca_bytes, trim=True)
-    oc, osr, ofr = hd.write_wav_pcm16(wav_path, pcm, hdr.sample_rate)
+    use_gain = sead_gain if 0.05 <= sead_gain <= 2.0 else 1.0
+    oc, osr, ofr, eff_gain = hd.write_wav_pcm16(
+        wav_path, pcm, hdr.sample_rate, gain=use_gain, prevent_clip=True
+    )
+    wf_peaks = hd.compute_waveform_peaks(pcm, bars=48)
+    raw_peak = float(stats["peak"])
+    final_peak = round(raw_peak * eff_gain, 4)
     return {
         "key": key,
         "wav_name": wav_path.name,
@@ -116,8 +133,13 @@ def _decode_one_hca_job(job: Tuple[str, str, str]) -> Dict[str, Any]:
         "bit_overruns": stats["bit_overruns"],
         "trailing_nz": stats["trailing_nz"],
         "sead_dkey_offset": stats["sead_dkey_offset"],
-        "peak": stats["peak"],
-        "rms": stats["rms"],
+        "sead_vol": round(sead_gain, 4),
+        "applied_gain": eff_gain,
+        "raw_peak": raw_peak,
+        "peak": final_peak,
+        "rms": round(float(stats["rms"]) * eff_gain, 4),
+        "is_silent": raw_peak < 1e-4,
+        "waveform": wf_peaks,
         "boundary_ratio": stats["boundary_ratio"],
         "elapsed_sec": round(time.time() - t0, 3),
     }
@@ -168,11 +190,12 @@ def extract_all_se_from_apk(
                     continue
                 if key_l in extracted_assets:
                     continue
-                # Save .sab
+                # Save .sab & read exact Square Enix SEAD sabf volume (`snd + 0x6C`)
                 grp_dir = sab_out_dir / bshort
                 grp_dir.mkdir(parents=True, exist_ok=True)
                 sab_p = grp_dir / fname
                 sab_p.write_bytes(raw)
+                sead_meta = hd.extract_sead_metadata(raw)
                 # Extract raw CRI HCA stream from SEAD sabf container
                 hca_bytes = hd.extract_hca_from_sead(raw)
                 stem = Path(fname).stem
@@ -185,6 +208,7 @@ def extract_all_se_from_apk(
                     "sab_bytes": len(raw),
                     "hca_bytes": len(hca_bytes),
                     "hca_path": str(hca_p),
+                    "sead_vol": sead_meta["sead_vol"] if sead_meta["sead_vol"] is not None else 1.0,
                 }
                 b_hits += 1
             print(f"  - {bshort}: {b_hits} SEs extracted")
@@ -194,7 +218,7 @@ def extract_all_se_from_apk(
         raise RuntimeError(f"Missing {len(missing)} SE assets from APK: {missing[:10]}")
 
     se_meta_by_id: Dict[int, Dict[str, Any]] = {}
-    unique_jobs: Dict[str, Tuple[str, str, str]] = {}
+    unique_jobs: Dict[str, Tuple[str, str, str, float]] = {}
     for r in se_rows:
         sid = int(r["id"])
         an = r["asset_name"].strip()
@@ -208,8 +232,9 @@ def extract_all_se_from_apk(
             "bundle_group": ea["bundle_group"],
             "sab_bytes": ea["sab_bytes"],
             "hca_bytes": ea["hca_bytes"],
+            "sead_vol": ea["sead_vol"],
         }
-        unique_jobs[ea["stem"]] = (ea["stem"], ea["hca_path"], "")
+        unique_jobs[ea["stem"]] = (ea["stem"], ea["hca_path"], "", float(ea["sead_vol"]))
 
     print(f"[audio] Matched {len(se_meta_by_id)}/{len(se_rows)} se_asset.csv rows ({len(unique_jobs)} unique HCA streams).")
     return se_meta_by_id, list(unique_jobs.values())
@@ -394,10 +419,10 @@ def main() -> int:
 
     # 1. Extract all 536 SEs from APK -> .sab + .hca
     se_meta_by_id, raw_se_jobs = extract_all_se_from_apk(args.apk, se_rows, sab_out, hca_se_out)
-    se_jobs = [(stem, hca_p, str(wav_se_out / f"{stem}.wav")) for stem, hca_p, _ in raw_se_jobs]
+    se_jobs = [(stem, hca_p, str(wav_se_out / f"{stem}.wav"), gain) for stem, hca_p, _, gain in raw_se_jobs]
 
-    # 2. Decode all 536 SEs in parallel via pure-Python CRI HCA v2.0 decoder!
-    print(f"[audio] Decoding {len(se_jobs)} SE CRI HCA v2.0 streams -> 44.1kHz PCM16 WAV ({args.workers} workers)...")
+    # 2. Decode all 536 SEs in parallel with exact SEAD sabf mixing gain + zero-clipping headroom!
+    print(f"[audio] Decoding {len(se_jobs)} SE CRI HCA v2.0 streams -> zero-clip 44.1kHz PCM16 WAV ({args.workers} workers)...")
     t_se = time.time()
     se_decoded: Dict[str, Dict[str, Any]] = {}
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
@@ -411,7 +436,7 @@ def main() -> int:
                 print(f"  SE progress: {done}/{len(se_jobs)} ({time.time() - t_se:.1f}s)")
 
     # Merge decoded stats into se_meta_by_id
-    se_crc_ok = se_frames = se_overruns = se_trailing = 0
+    se_crc_ok = se_frames = se_overruns = se_trailing = se_clipped = se_silent = 0
     max_b_ratio = 0.0
     for sid, meta in se_meta_by_id.items():
         dec = se_decoded[meta["stem"]]
@@ -422,12 +447,18 @@ def main() -> int:
             "sample_rate": dec["sample_rate"],
             "samples": dec["samples"],
             "duration_sec": dec["duration_sec"],
+            "has_loop": dec["has_loop"],
             "frames": dec["frames"],
             "crc_ok": dec["crc_ok"],
             "bit_overruns": dec["bit_overruns"],
             "trailing_nz": dec["trailing_nz"],
+            "sead_vol": dec["sead_vol"],
+            "applied_gain": dec["applied_gain"],
+            "raw_peak": dec["raw_peak"],
             "peak": dec["peak"],
             "rms": dec["rms"],
+            "is_silent": dec["is_silent"],
+            "waveform": dec["waveform"],
             "boundary_ratio": dec["boundary_ratio"],
         })
     for dec in se_decoded.values():
@@ -435,23 +466,37 @@ def main() -> int:
         se_frames += int(dec["frames"])
         se_overruns += int(dec["bit_overruns"])
         se_trailing += int(dec["trailing_nz"])
+        if float(dec["peak"]) > 1.0:
+            se_clipped += 1
+        if dec["is_silent"]:
+            se_silent += 1
         if float(dec["boundary_ratio"]) > max_b_ratio:
             max_b_ratio = float(dec["boundary_ratio"])
     print(
         f"[audio] Decoded {len(se_decoded)}/536 SEs in {time.time() - t_se:.2f}s | "
         f"frames CRC OK={se_crc_ok}/{se_frames}, bit_overruns={se_overruns}, "
-        f"trailing_nz={se_trailing}, max_boundary_ratio={max_b_ratio:.3f}"
+        f"clipped={se_clipped}, silent_dummies={se_silent}, max_boundary_ratio={max_b_ratio:.3f}"
     )
 
-    # 3. Decode the 6 iconic FF5 Battle BGM tracks in parallel!
-    bgm_jobs: List[Tuple[str, str, str]] = []
+    # 3. Decode the 12 iconic FF5 Battle + Field/Event BGM tracks in parallel (preserving exact mabf mtrl volume)!
+    mab_bgm_dir = artifacts / "assets" / "audio" / "bgm"
+    bgm_jobs: List[Tuple[str, str, str, float]] = []
+    bgm_mabf_vols: Dict[str, float] = {}
     for theme_key, stem, title, desc in BATTLE_BGMS:
         hp = hca_bgm_dir / f"{stem}.hca"
         if not hp.exists():
             raise FileNotFoundError(f"Missing BGM HCA: {hp}")
-        bgm_jobs.append((theme_key, str(hp), str(wav_bgm_out / f"{stem}.wav")))
+        mp = mab_bgm_dir / f"{stem}.adr.mab"
+        mvol = 0.60
+        if mp.exists():
+            mm = hd.extract_sead_metadata(mp.read_bytes())
+            if mm["sead_vol"] is not None:
+                mvol = mm["sead_vol"]
+        bgm_mabf_vols[theme_key] = mvol
+        # Keep BGM WAV at clean full dynamic range (gain=1.0 + anti-clip) and pass exact mabf_vol to Web Audio GainNode!
+        bgm_jobs.append((theme_key, str(hp), str(wav_bgm_out / f"{stem}.wav"), 1.0))
 
-    print(f"[audio] Decrypting (SEAD dkey) & decoding {len(bgm_jobs)} iconic Battle BGM tracks in parallel...")
+    print(f"[audio] Decrypting (SEAD dkey) & decoding {len(bgm_jobs)} iconic FF5 BGM tracks in parallel...")
     t_bgm = time.time()
     bgm_decoded: Dict[str, Dict[str, Any]] = {}
     with ProcessPoolExecutor(max_workers=min(args.workers, len(bgm_jobs))) as ex:
@@ -460,12 +505,12 @@ def main() -> int:
             res = f.result()
             bgm_decoded[res["key"]] = res
             print(
-                f"  BGM [{res['key']:7s}] {res['wav_name']}: {res['duration_sec']:.2f}s, "
+                f"  BGM [{res['key']:14s}] {res['wav_name']}: {res['duration_sec']:.2f}s, "
                 f"loop={res['loop_start_sec']}s..{res['loop_end_sec']}s, "
-                f"dkey={res['sead_dkey_offset']}, crc={res['crc_ok']}/{res['frames']}, "
-                f"overruns={res['bit_overruns']}, b_ratio={res['boundary_ratio']} ({res['elapsed_sec']}s)"
+                f"dkey={res['sead_dkey_offset']}, mabf_vol={bgm_mabf_vols[res['key']]}, "
+                f"crc={res['crc_ok']}/{res['frames']}, overruns={res['bit_overruns']}, b_ratio={res['boundary_ratio']} ({res['elapsed_sec']}s)"
             )
-    print(f"[audio] Decoded all {len(bgm_decoded)} Battle BGM tracks in {time.time() - t_bgm:.2f}s!")
+    print(f"[audio] Decoded all {len(bgm_decoded)} BGM tracks in {time.time() - t_bgm:.2f}s!")
 
     bgm_manifest: Dict[str, Dict[str, Any]] = {}
     for theme_key, stem, title, desc in BATTLE_BGMS:
@@ -487,11 +532,13 @@ def main() -> int:
             "loop_start_sec": bd["loop_start_sec"],
             "loop_end_sec": bd["loop_end_sec"],
             "sead_dkey_offset": bd["sead_dkey_offset"],
+            "mabf_vol": bgm_mabf_vols[theme_key],
             "frames": bd["frames"],
             "crc_ok": bd["crc_ok"],
             "bit_overruns": bd["bit_overruns"],
             "peak": bd["peak"],
             "rms": bd["rms"],
+            "waveform": bd["waveform"],
             "boundary_ratio": bd["boundary_ratio"],
         }
 
@@ -520,6 +567,8 @@ def main() -> int:
             "se_frames_crc_ok": se_crc_ok,
             "se_bit_overruns": se_overruns,
             "se_trailing_nz": se_trailing,
+            "se_clipped_count": se_clipped,
+            "se_silent_dummy_count": se_silent,
             "battle_bgm_count": len(bgm_manifest),
             "vfx_mapped_count": len(vfx_cues),
             "vfx_with_se1": sum(1 for v in vfx_cues.values() if v["se_asset_id"] > 0),

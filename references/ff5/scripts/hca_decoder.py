@@ -715,6 +715,55 @@ def decode_hca(
     return hdr, out_ch, stats
 
 
+def extract_sead_metadata(raw: bytes) -> Dict[str, Optional[float]]:
+    """Extract Square Enix SEAD `sabf`/`mabf` container mixing volume & duration metadata.
+
+    Verified across all 536 SE `.sab` and 68 BGM `.mab` files:
+      - `sabf` `snd ` chunk +0x6C (108): exact per-SE float32 mixing gain (`0.0..1.0`)
+      - `sabf` `snd ` chunk +0x84 (132): exact per-SE float32 duration in seconds
+      - `mabf` `mtrl` chunk +0x58 (88): exact per-BGM float32 mixing gain (`0.55..0.65`)
+    """
+    meta: Dict[str, Optional[float]] = {"sead_vol": None, "sead_dur": None, "kind": None}
+    if raw[:4] == b"sabf":
+        meta["kind"] = "sabf"
+        si = raw.find(b"snd ")
+        if si >= 0 and si + 136 <= len(raw):
+            vol = struct.unpack_from("<f", raw, si + 108)[0]
+            dur = struct.unpack_from("<f", raw, si + 132)[0]
+            if 0.0 <= vol <= 2.5 and not math.isnan(vol):
+                meta["sead_vol"] = round(float(vol), 4)
+            if 0.0 <= dur <= 3600.0 and not math.isnan(dur):
+                meta["sead_dur"] = round(float(dur), 4)
+    elif raw[:4] == b"mabf":
+        meta["kind"] = "mabf"
+        mi = raw.find(b"mtrl")
+        if mi >= 0 and mi + 92 <= len(raw):
+            vol = struct.unpack_from("<f", raw, mi + 88)[0]
+            if 0.05 <= vol <= 2.5 and not math.isnan(vol):
+                meta["sead_vol"] = round(float(vol), 4)
+    return meta
+
+
+def compute_waveform_peaks(channels_pcm: Sequence[Sequence[float]], bars: int = 48) -> List[int]:
+    """Compute a normalized `0..100` amplitude envelope (max peak per bucket) for UI waveform rendering."""
+    if not channels_pcm or not channels_pcm[0]:
+        return [0] * bars
+    c0 = channels_pcm[0]
+    n = len(c0)
+    if n == 0:
+        return [0] * bars
+    raw_peaks: List[float] = []
+    for bi in range(bars):
+        s = (bi * n) // bars
+        e = max(s + 1, ((bi + 1) * n) // bars)
+        pk = max((abs(c0[i]) for i in range(s, min(e, n))), default=0.0)
+        raw_peaks.append(pk)
+    mx = max(raw_peaks) if raw_peaks else 0.0
+    if mx <= 1e-6:
+        return [0] * bars
+    return [min(100, int(round((p / mx) * 100.0))) for p in raw_peaks]
+
+
 def write_wav_pcm16(
     out_path: Path,
     channels_pcm: Sequence[Sequence[float]],
@@ -722,10 +771,14 @@ def write_wav_pcm16(
     *,
     downsample_2x: bool = False,
     to_mono: bool = False,
-) -> Tuple[int, int, int]:
+    gain: float = 1.0,
+    prevent_clip: bool = True,
+) -> Tuple[int, int, int, float]:
     """Write floating-point PCM channels to 16-bit signed little-endian WAV.
 
-    Returns `(out_channels, out_sample_rate, out_frames)`.
+    Applies Square Enix SEAD `gain` (`snd + 0x6C`) and optional proportional peak
+    headroom limiting (`prevent_clip=True`) so zero samples hard-clip in PCM16.
+    Returns `(out_channels, out_sample_rate, out_frames, effective_scale)`.
     """
     ch_data: List[Sequence[float]] = list(channels_pcm)
     if to_mono and len(ch_data) > 1:
@@ -743,27 +796,34 @@ def write_wav_pcm16(
         ch_data = ds
         out_sr = sample_rate >> 1
 
+    eff_gain = float(gain) if gain and gain > 0.0 else 1.0
+    if prevent_clip and ch_data and ch_data[0]:
+        raw_peak = max((max((abs(x) for x in c), default=0.0) for c in ch_data), default=0.0)
+        if raw_peak * eff_gain > 0.985:
+            eff_gain = 0.985 / raw_peak
+
     out_ch = len(ch_data)
     n_frames = len(ch_data[0]) if out_ch else 0
     pcm = array.array("h")
+    scale_i16 = eff_gain * 32767.0
     if out_ch == 1:
         c0 = ch_data[0]
         pcm.extend(
-            32767 if x >= 1.0 else (-32768 if x <= -1.0 else int(round(x * 32767.0)))
+            32767 if (v := int(round(x * scale_i16))) > 32767 else (-32768 if v < -32768 else v)
             for x in c0
         )
     elif out_ch == 2:
         c0, c1 = ch_data[0], ch_data[1]
         for i in range(n_frames):
-            x0 = c0[i]
-            x1 = c1[i]
-            pcm.append(32767 if x0 >= 1.0 else (-32768 if x0 <= -1.0 else int(round(x0 * 32767.0))))
-            pcm.append(32767 if x1 >= 1.0 else (-32768 if x1 <= -1.0 else int(round(x1 * 32767.0))))
+            v0 = int(round(c0[i] * scale_i16))
+            v1 = int(round(c1[i] * scale_i16))
+            pcm.append(32767 if v0 > 32767 else (-32768 if v0 < -32768 else v0))
+            pcm.append(32767 if v1 > 32767 else (-32768 if v1 < -32768 else v1))
     else:
         for i in range(n_frames):
             for c in ch_data:
-                x = c[i]
-                pcm.append(32767 if x >= 1.0 else (-32768 if x <= -1.0 else int(round(x * 32767.0))))
+                v = int(round(c[i] * scale_i16))
+                pcm.append(32767 if v > 32767 else (-32768 if v < -32768 else v))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(out_path), "wb") as wf:
@@ -771,7 +831,7 @@ def write_wav_pcm16(
         wf.setsampwidth(2)
         wf.setframerate(out_sr)
         wf.writeframes(pcm.tobytes())
-    return out_ch, out_sr, n_frames
+    return out_ch, out_sr, n_frames, round(eff_gain, 4)
 
 
 def main() -> int:
@@ -783,15 +843,17 @@ def main() -> int:
     args = ap.parse_args()
 
     raw = args.input.read_bytes()
+    sead_meta = extract_sead_metadata(raw)
     hca = extract_hca_from_sead(raw)
     hdr, pcm, stats = decode_hca(hca)
     out_wav = args.output or args.input.with_suffix(".wav")
-    oc, osr, ofr = write_wav_pcm16(
-        out_wav, pcm, hdr.sample_rate, downsample_2x=args.downsample_2x, to_mono=args.mono
+    gain = sead_meta["sead_vol"] if (sead_meta["sead_vol"] is not None and sead_meta["sead_vol"] >= 0.05) else 1.0
+    oc, osr, ofr, eff_g = write_wav_pcm16(
+        out_wav, pcm, hdr.sample_rate, downsample_2x=args.downsample_2x, to_mono=args.mono, gain=gain
     )
     print(
         f"Decoded {args.input.name} -> {out_wav} "
-        f"({oc}ch, {osr}Hz, {ofr / osr:.2f}s, crc={stats['crc_ok']}/{stats['frames']}, "
+        f"({oc}ch, {osr}Hz, {ofr / osr:.2f}s, gain={eff_g}, crc={stats['crc_ok']}/{stats['frames']}, "
         f"overruns={stats['bit_overruns']}, boundary_ratio={stats['boundary_ratio']})"
     )
     return 0

@@ -1,21 +1,19 @@
 /**
- * Authentic FF5 Pixel Remaster Web Audio SE & Seamless-Loop BGM Player (Phase 13)
+ * Authentic FF5 Pixel Remaster Web Audio SE & Seamless-Loop BGM Player (Phase 13 -> Phase 15)
  *
- * Plays real decoded FF5 Pixel Remaster CRI HCA v2.0 -> PCM16 WAV sound effects
- * (all battle VFX SEs + 22 resident/system battle SEs) and the 6 iconic Battle BGMs
- * (`Battle 1`, `Battle 2`, `Battle at the Big Bridge`, `The Decisive Battle`,
- * `The Final Battle`, `Victory Fanfare`) with sample-exact CRI HCA loop points
- * (`AudioBufferSourceNode.loopStart` / `loopEnd`).
+ * Plays real decoded FF5 Pixel Remaster CRI HCA v2.0 -> zero-clip SEAD-mastered PCM16 WAVs:
+ *   - All 527 audible SEs (from 11 UnityFS SE bundles, mixed with exact SEAD sabf snd+0x6C gain)
+ *   - All 7 authentic chanting SEs (White/Black/Time/Blue/Summon/Spellblade/Song)
+ *   - All 12 iconic FF5 BGMs with exact SEAD mabf mtrl+0x58 volume and sample-exact HCA loop points
  *
- * Features:
- *   - Lazy on-demand HTTP fetch + Web Audio `decodeAudioData` with LRU cache
- *   - Millisecond-accurate multi-stage VFX SE scheduling (`se_asset_id`, `se_asset_id_2`,
- *     `critical_se_asset_id`, Unity `EffectPrefab` `delayViewTime` + `delaySeTime`)
- *   - Instant toggle between Authentic Original Audio (`authentic`) and 16-bit Chiptune (`chiptune`)
- *   - Automatic preload of core resident battle UI SEs upon first user audio gesture
+ * Phase 15 Enhancements:
+ *   - Automatic one-time global pointerdown/keydown AudioContext unlock (eliminates autoplay mute)
+ *   - 4.0s LTE-safe async SE fetch window + active source tracking (stopAllSe)
+ *   - Live Master / SE / BGM gain controls + per-BGM mabf_vol balance
+ *   - Real-time BGM playhead telemetry (getBgmProgress) for the VFX & Sound Studio Jukebox
  */
 (() => {
-  const MAX_SE_CACHE = 96;
+  const MAX_SE_CACHE = 128;
 
   class FF5AudioPlayer {
     constructor(audioMeta = {}, retroFallback = null) {
@@ -30,8 +28,9 @@
       this.enabled = true;
       this.bgmEnabled = false;
       this.bgmTheme = "normal";
-      this.seVolume = 0.88;
-      this.bgmVolume = 0.58;
+      this.masterVolume = 1.0;
+      this.seVolume = 0.90;
+      this.bgmVolume = 0.85; // multiplied by each track's exact SEAD mabf_vol (0.50..0.70)
 
       this.ctx = null;
       this.masterGain = null;
@@ -43,16 +42,43 @@
       this.bgmCache = new Map(); // theme -> AudioBuffer
       this.bgmInflight = new Map(); // theme -> Promise<AudioBuffer|null>
 
+      this.activeSeSources = new Set();
       this.activeBgmSrc = null;
+      this.activeBgmTrackGain = null;
       this.activeBgmTheme = "";
       this.bgmRequestId = 0;
       this.bgmState = "idle"; // idle | loading | playing | error
+      this.bgmStartCtxTime = 0;
+      this.bgmBufferDur = 0;
+      this.bgmLoopStart = 0;
+      this.bgmLoopEnd = 0;
       this.preloadedUi = false;
 
-      // Live telemetry for HUD / UI badge
+      // Live telemetry for HUD / Studio UI
       this.lastSeName = "";
       this.lastSeTs = 0;
       this.onBgmStateChange = null;
+      this.onSePlayed = null;
+
+      this._bindGlobalUnlock();
+    }
+
+    _bindGlobalUnlock() {
+      if (typeof window === "undefined") return;
+      const unlock = () => {
+        if (this.ctx && this.ctx.state === "running") {
+          window.removeEventListener("pointerdown", unlock, true);
+          window.removeEventListener("keydown", unlock, true);
+          return;
+        }
+        this.ensureContext();
+        if (this.ctx && this.ctx.state === "running") {
+          window.removeEventListener("pointerdown", unlock, true);
+          window.removeEventListener("keydown", unlock, true);
+        }
+      };
+      window.addEventListener("pointerdown", unlock, { capture: true, passive: true });
+      window.addEventListener("keydown", unlock, { capture: true, passive: true });
     }
 
     ensureContext() {
@@ -61,7 +87,7 @@
       if (!this.ctx) {
         this.ctx = new AC();
         this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = 1.0;
+        this.masterGain.gain.value = this.masterVolume;
         this.masterGain.connect(this.ctx.destination);
 
         this.seGain = this.ctx.createGain();
@@ -82,6 +108,21 @@
       return this.ctx;
     }
 
+    setMasterVolume(val) {
+      this.masterVolume = Math.max(0, Math.min(1.5, Number(val) || 0));
+      if (this.masterGain) this.masterGain.gain.value = this.masterVolume;
+    }
+
+    setSeVolume(val) {
+      this.seVolume = Math.max(0, Math.min(1.5, Number(val) || 0));
+      if (this.seGain) this.seGain.gain.value = this.seVolume;
+    }
+
+    setBgmVolume(val) {
+      this.bgmVolume = Math.max(0, Math.min(1.5, Number(val) || 0));
+      if (this.bgmGain) this.bgmGain.gain.value = this.bgmVolume;
+    }
+
     preloadCoreUiSe() {
       const coreKeys = [
         "cursor",
@@ -89,8 +130,11 @@
         "atb_ready",
         "cast_black",
         "cast_white",
+        "cast_time",
+        "cast_blue",
         "cast_summon",
-        "summon_chime",
+        "cast_spellblade",
+        "cast_song",
         "hit_slash",
         "crit_sword",
         "miss",
@@ -115,7 +159,18 @@
 
     setEnabled(on) {
       this.enabled = !!on;
+      if (!this.enabled) this.stopAllSe();
       if (this.fallback) this.fallback.enabled = this.enabled;
+    }
+
+    stopAllSe() {
+      for (const src of Array.from(this.activeSeSources)) {
+        try {
+          src.stop();
+          src.disconnect();
+        } catch (_e) {}
+      }
+      this.activeSeSources.clear();
     }
 
     getLastSeLabel(maxAgeMs = 4500) {
@@ -127,6 +182,29 @@
     getCurrentBgmTitle() {
       const m = this.bgms[this.activeBgmTheme || this.bgmTheme];
       return m ? m.title : this.bgmTheme;
+    }
+
+    getBgmProgress() {
+      if (!this.activeBgmSrc || !this.ctx || !this.bgmBufferDur || this.bgmState !== "playing") {
+        return { playing: false, theme: this.activeBgmTheme || this.bgmTheme, elapsed: 0, dur: 0, loopStart: 0, loopEnd: 0, pct: 0 };
+      }
+      const raw = Math.max(0, this.ctx.currentTime - this.bgmStartCtxTime);
+      let pos = raw;
+      if (this.bgmLoopEnd > this.bgmLoopStart && raw > this.bgmLoopEnd) {
+        const loopSpan = Math.max(0.1, this.bgmLoopEnd - this.bgmLoopStart);
+        pos = this.bgmLoopStart + ((raw - this.bgmLoopStart) % loopSpan);
+      } else if (this.bgmBufferDur > 0) {
+        pos = raw % this.bgmBufferDur;
+      }
+      return {
+        playing: true,
+        theme: this.activeBgmTheme,
+        elapsed: pos,
+        dur: this.bgmBufferDur,
+        loopStart: this.bgmLoopStart,
+        loopEnd: this.bgmLoopEnd,
+        pct: Math.min(1, pos / Math.max(0.01, this.bgmBufferDur)),
+      };
     }
 
     _touchSeLru(fname, buf) {
@@ -166,40 +244,53 @@
       return prom;
     }
 
-    _scheduleBuffer(buf, delaySec = 0, vol = 1.0, label = "") {
-      if (!this.enabled || !buf) return;
+    _scheduleBuffer(buf, delaySec = 0, vol = 1.0, label = "", loop = false) {
+      if (!this.enabled || !buf) return null;
       const ctx = this.ensureContext();
-      if (!ctx || !this.seGain) return;
+      if (!ctx || !this.seGain) return null;
       const src = ctx.createBufferSource();
       src.buffer = buf;
+      src.loop = !!loop;
       const g = ctx.createGain();
       g.gain.value = vol;
       src.connect(g);
       g.connect(this.seGain);
       const t0 = ctx.currentTime + Math.max(0, delaySec);
+      this.activeSeSources.add(src);
+      src.onended = () => {
+        this.activeSeSources.delete(src);
+        try {
+          g.disconnect();
+        } catch (_e) {}
+      };
       src.start(t0);
       if (label) {
         this.lastSeName = label;
         this.lastSeTs = performance.now();
+        if (typeof this.onSePlayed === "function") {
+          this.onSePlayed(label, { delaySec, duration: buf.duration });
+        }
       }
+      return src;
     }
 
-    playSeFile(fname, delaySec = 0, vol = 1.0) {
+    playSeFile(fname, delaySec = 0, vol = 1.0, opts = {}) {
       if (!this.enabled || !fname) return false;
       const ctx = this.ensureContext();
       if (!ctx) return false;
+      const loop = !!opts.loop;
       const cached = this.seCache.get(fname);
       if (cached) {
-        this._scheduleBuffer(cached, delaySec, vol, fname);
+        this._scheduleBuffer(cached, delaySec, vol, fname, loop);
         return true;
       }
       const reqStart = performance.now();
       this.loadSeBuffer(fname).then((buf) => {
         if (!buf || !this.enabled) return;
         const waitedSec = (performance.now() - reqStart) / 1000;
-        // Play immediately if remaining delay still makes sense (within 1.5s window)
-        if (waitedSec <= delaySec + 1.5) {
-          this._scheduleBuffer(buf, Math.max(0, delaySec - waitedSec), vol, fname);
+        // Generous 4.0s window so mobile LTE first-time fetches never drop SE audio
+        if (waitedSec <= delaySec + 4.0) {
+          this._scheduleBuffer(buf, Math.max(0, delaySec - waitedSec), vol, fname, loop);
         }
       });
       return true;
@@ -207,8 +298,8 @@
 
     /**
      * Play authentic FF5 VFX cue schedule:
-     *   cues: [{ t: delaySec, id: seId, f: "SWAV_....wav" }, ...]
-     *   crit: optional { id, f } played instead when isCrit === true
+     *   cues: [{ t: delaySec, id: seId, f: "SWAV_....wav", d, vol, wf }, ...]
+     *   cse: optional { id, f, d, vol, wf } played instead when isCrit === true
      */
     playVfxAudio(vfxDef, opts = {}) {
       if (!this.enabled) return [];
@@ -222,7 +313,7 @@
       }
 
       if (isCrit && vfxDef.cse?.f) {
-        this.playSeFile(vfxDef.cse.f, 0, 1.05);
+        this.playSeFile(vfxDef.cse.f, 0, 1.04);
         return [vfxDef.cse.f];
       }
 
@@ -242,7 +333,7 @@
       return scheduled;
     }
 
-    playUiSe(key, vol = 0.85) {
+    playUiSe(key, vol = 0.88) {
       if (!this.enabled) return false;
       if (this.mode === "authentic") {
         const entry = this.uiSe[key];
@@ -256,7 +347,7 @@
 
     // Convenience wrappers mirroring RetroSfx API so battle-sim.js delegates cleanly
     playAtbReady() {
-      if (!this.playUiSe("atb_ready", 0.72) && this.fallback) {
+      if (!this.playUiSe("atb_ready", 0.78) && this.fallback) {
         this.fallback.playAtbReady();
       }
     }
@@ -272,11 +363,13 @@
           black: "cast_black",
           time: "cast_time",
           blue: "cast_blue",
-          spellblade: "cast_summon",
+          spellblade: "cast_spellblade",
+          song: "cast_song",
+          dance: "cast_dance",
           magic: "cast_black",
         };
         const uiKey = map[kind] || "cast_black";
-        if (this.playUiSe(uiKey, 0.78)) return;
+        if (this.playUiSe(uiKey, 0.84)) return;
       }
       if (this.fallback) this.fallback.playCast(kind);
     }
@@ -285,7 +378,7 @@
       if (!this.enabled) return;
       if (this.mode === "authentic") {
         const key = isHeal ? "cast_white" : style === "physical" ? "hit_slash" : "hit_punch";
-        if (this.playUiSe(key, 0.82)) return;
+        if (this.playUiSe(key, 0.86)) return;
       }
       if (this.fallback) this.fallback.playImpact(style, isHeal);
     }
@@ -297,7 +390,7 @@
     }
 
     playMiss() {
-      if (!this.playUiSe("miss", 0.85) && this.fallback) {
+      if (!this.playUiSe("miss", 0.86) && this.fallback) {
         this.fallback.tone(240, 0.08, "triangle", 0.04, 150);
       }
     }
@@ -309,19 +402,19 @@
     }
 
     playAvoid() {
-      if (!this.playUiSe("avoid", 0.85) && this.fallback) {
+      if (!this.playUiSe("avoid", 0.86) && this.fallback) {
         this.fallback.tone(920, 0.07, "triangle", 0.04, 1380);
       }
     }
 
     playCursor() {
-      if (!this.playUiSe("cursor", 0.65) && this.fallback) {
+      if (!this.playUiSe("cursor", 0.68) && this.fallback) {
         this.fallback.tone(1100, 0.04, "square", 0.035);
       }
     }
 
     playConfirm() {
-      if (!this.playUiSe("confirm", 0.72) && this.fallback) {
+      if (!this.playUiSe("confirm", 0.74) && this.fallback) {
         this.fallback.tone(1320, 0.04, "triangle", 0.035);
       }
     }
@@ -344,7 +437,7 @@
     }
 
     // ---------------------------------------------------------------------
-    // Authentic FF5 Pixel Remaster Seamless-Loop BGM (HCA loopStart/loopEnd)
+    // Authentic FF5 Pixel Remaster Seamless-Loop BGM (HCA loopStart/loopEnd + mabf_vol)
     // ---------------------------------------------------------------------
     async loadBgmBuffer(theme) {
       const meta = this.bgms[theme] || this.bgms.normal;
@@ -399,16 +492,30 @@
 
         const src = ctx.createBufferSource();
         src.buffer = buf;
+        let ls = 0;
+        let le = buf.duration;
         if (meta.ls != null && meta.le != null && meta.le > meta.ls && meta.le <= buf.duration + 0.05) {
           src.loop = true;
-          src.loopStart = meta.ls;
-          src.loopEnd = Math.min(meta.le, buf.duration);
+          ls = meta.ls;
+          le = Math.min(meta.le, buf.duration);
+          src.loopStart = ls;
+          src.loopEnd = le;
         } else {
           src.loop = true;
         }
-        src.connect(this.bgmGain);
-        src.start(ctx.currentTime + 0.02);
+        // Apply exact SEAD mabf mtrl+0x58 mixing volume (typically 0.50..0.70)
+        const trackGain = ctx.createGain();
+        trackGain.gain.value = typeof meta.vol === "number" ? meta.vol : 0.6;
+        src.connect(trackGain);
+        trackGain.connect(this.bgmGain);
+        const startAt = ctx.currentTime + 0.02;
+        src.start(startAt);
         this.activeBgmSrc = src;
+        this.activeBgmTrackGain = trackGain;
+        this.bgmStartCtxTime = startAt;
+        this.bgmBufferDur = buf.duration;
+        this.bgmLoopStart = ls;
+        this.bgmLoopEnd = le;
         this._notifyBgm("playing", theme);
       });
     }
@@ -421,17 +528,43 @@
         } catch (_e) {}
         this.activeBgmSrc = null;
       }
+      if (this.activeBgmTrackGain) {
+        try {
+          this.activeBgmTrackGain.disconnect();
+        } catch (_e) {}
+        this.activeBgmTrackGain = null;
+      }
+      this.bgmBufferDur = 0;
+    }
+
+    playBgmDirect(theme) {
+      if (!this.bgms[theme]) return;
+      this.bgmEnabled = true;
+      this.bgmTheme = theme;
+      this.stopBgm();
+      this.bgmEnabled = true;
+      if (this.mode === "authentic") {
+        this._playAuthenticBgm(theme);
+      } else {
+        this.startBgm(theme);
+      }
     }
 
     startBgm(theme = "normal") {
       this.bgmTheme = this.bgms[theme] ? theme : "normal";
       if (!this.bgmEnabled) return;
       this.stopBgm();
+      this.bgmEnabled = true;
       if (this.mode === "authentic" && this.bgms[this.bgmTheme]) {
         this._playAuthenticBgm(this.bgmTheme);
       } else if (this.fallback) {
         this.fallback.bgmEnabled = true;
-        this.fallback.startBgm(this.bgmTheme === "exdeath" ? "final" : this.bgmTheme);
+        const fbTheme = ["normal", "boss", "bridge", "final"].includes(this.bgmTheme)
+          ? this.bgmTheme
+          : this.bgmTheme === "exdeath" || this.bgmTheme === "exdeath_castle"
+            ? "final"
+            : "normal";
+        this.fallback.startBgm(fbTheme);
         this._notifyBgm("playing", this.bgmTheme);
       }
     }
@@ -445,7 +578,7 @@
       this._notifyBgm("idle", this.bgmTheme);
     }
 
-    // Legacy tone fallback passthrough (used by rare UI actions)
+    // Legacy tone fallback passthrough
     tone(freq, dur, type, gain, endFreq, delay) {
       if (this.fallback && this.enabled) {
         this.fallback.tone(freq, dur, type, gain, endFreq, delay);

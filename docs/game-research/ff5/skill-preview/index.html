@@ -17,6 +17,7 @@
         </div>
       </div>
       <div class="hero-actions">
+        <button id="openStudioBtn" type="button" class="studio-hero-btn" title="472종 원작 VFX · 536종 무클리핑 SE · 12곡 BGM 인터랙티브 스튜디오">🎬🔊 VFX·사운드 스튜디오</button>
         <div class="segmented" id="langToggle" role="group" aria-label="언어 표시">
           <button data-lang="ko" class="active">한국어</button>
           <button data-lang="both">한/영</button>
@@ -156,11 +157,63 @@
           </select>
         </div>
         <div class="sim-vfx-bar">
-          <span class="sim-vfx-label">✨ 원작 VFX·SE (339종)</span>
+          <span class="sim-vfx-label">✨ 원작 VFX·SE (472종)</span>
           <select id="simVfxSelect" aria-label="원작 VFX 연출 선택"></select>
-          <button id="simPlayVfxBtn" type="button" class="ghost-btn compact-btn">✨ VFX+SE 단독 재생</button>
+          <button id="simPlayVfxBtn" type="button" class="ghost-btn compact-btn">✨ VFX+SE 재생</button>
+          <button id="simStudioToggleBtn" type="button" class="ghost-btn compact-btn" title="VFX+SE 파형 타임라인 · 전체 536 SE · 12곡 BGM 주크박스">🎬🔊 스튜디오</button>
           <label class="toggle-chip"><input type="checkbox" id="simVfxHudCheck" checked /><span>VFX·SE HUD</span></label>
           <span id="simAudioNow" class="sim-audio-now" title="현재 재생 중인 원작 SE / BGM">🔇 대기 중</span>
+        </div>
+      </div>
+
+      <!-- Phase 15 Interactive VFX & Sound Studio (472 VFX Timeline + 536 Zero-Clip SE Browser + 12 BGM Jukebox) -->
+      <div id="simStudioPanel" class="sim-studio-panel hidden">
+        <div class="studio-top-bar">
+          <div class="studio-tabs" id="studioTabs" role="tablist">
+            <button type="button" class="studio-tab-btn active" data-stab="timeline">✨ VFX+SE 타임라인</button>
+            <button type="button" class="studio-tab-btn" data-stab="se_lib">🔊 전체 536 SE</button>
+            <button type="button" class="studio-tab-btn" data-stab="bgm_box">🎵 BGM 12곡 · 이벤트 VFX</button>
+          </div>
+          <div class="studio-mixer">
+            <label title="마스터 볼륨"><span>Master</span><input id="studioMasterVol" type="range" min="0" max="150" value="100" /></label>
+            <label title="효과음 볼륨 (SEAD sabf_vol 적용)"><span>SE</span><input id="studioSeVol" type="range" min="0" max="150" value="90" /></label>
+            <label title="BGM 볼륨 (SEAD mabf_vol 적용)"><span>BGM</span><input id="studioBgmVol" type="range" min="0" max="150" value="85" /></label>
+            <button id="studioStopAudioBtn" type="button" class="ghost-btn compact-btn">⏹ 정지</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Synchronized VFX + SE Waveform Timeline -->
+        <div id="studioTabTimeline" class="studio-pane">
+          <div class="studio-tl-actions">
+            <button id="studioPlayBothBtn" type="button" class="sim-primary-btn compact-btn">✨ VFX+SE 동시 재생</button>
+            <button id="studioPlaySeOnlyBtn" type="button" class="ghost-btn compact-btn">🔊 SE 큐만 재생</button>
+            <button id="studioPlayCritBtn" type="button" class="ghost-btn compact-btn hidden">⚡ 크리티컬 SE</button>
+            <label class="toggle-chip"><input type="checkbox" id="studioLoopVfxCheck" /><span>🔁 자동 반복</span></label>
+            <span id="studioTlMeta" class="studio-meta-pill">SEAD sabf_vol · 클리핑 0/536 · 472종 ef_*.bundle</span>
+          </div>
+          <div id="studioTimelineBox" class="studio-timeline-box"></div>
+        </div>
+
+        <!-- Tab 2: Full 536 SE Library Browser -->
+        <div id="studioTabSeLib" class="studio-pane hidden">
+          <div class="studio-se-toolbar">
+            <input id="studioSeSearch" type="search" placeholder="SE 파일명, ID(예: 201, bahamut, blizzaga, white) 검색..." autocomplete="off" />
+            <span id="studioSeCount" class="studio-meta-pill">536 SE</span>
+          </div>
+          <div id="studioSeGroups" class="studio-se-groups"></div>
+          <div id="studioSeList" class="studio-se-list"></div>
+        </div>
+
+        <!-- Tab 3: 12 Iconic FF5 BGMs Jukebox + 133 Event/Field VFX -->
+        <div id="studioTabBgmBox" class="studio-pane hidden">
+          <div id="studioBgmList" class="studio-bgm-grid"></div>
+          <div class="studio-extra-vfx-wrap">
+            <div class="studio-extra-head">
+              <span>🌠 추가 추출 이벤트·필드 VFX (133종 · 클릭 시 캔버스 즉시 재생)</span>
+              <input id="studioExtraVfxSearch" type="search" placeholder="이벤트 VFX 필터 (예: ff5_e, crystal)..." autocomplete="off" />
+            </div>
+            <div id="studioExtraVfxList" class="studio-extra-vfx-list"></div>
+          </div>
         </div>
       </div>
 
