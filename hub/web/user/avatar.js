@@ -380,12 +380,6 @@
           <div class="avatar-viewport" id="avatar-viewport" data-preview-runtime="${esc(previewRuntime)}">
             <canvas id="avatar-canvas" aria-label="웹 3D 아바타 미리보기" ${previewRuntime === 'godot-desktop' ? 'hidden' : ''}></canvas>
             <img id="avatar-godot-frame" class="avatar-godot-frame" alt="Godot 런타임 아바타 미리보기" draggable="false" ${previewRuntime === 'godot-desktop' ? '' : 'hidden'} />
-            <div class="avatar-viewport-badges">
-              <span class="avatar-seal-badge">🔒 포지 직접 수정 불가 · 봉인 런타임</span>
-              <span id="avatar-runtime-badge" class="avatar-runtime-badge ${esc(previewRuntime)}" data-preview-runtime="${esc(previewRuntime)}">
-                ${previewRuntime === 'godot-desktop' ? '🎮 데스크톱 · Godot' : '🌐 웹 3D · JS WebGL'}
-              </span>
-            </div>
             <div id="avatar-godot-loading" class="avatar-godot-loading" hidden>Godot 4.7.2 런타임 준비 중…</div>
             <div id="avatar-emote-float" class="avatar-emote-float" hidden></div>
             <div id="avatar-tryon-banner" class="avatar-tryon-banner" hidden>
