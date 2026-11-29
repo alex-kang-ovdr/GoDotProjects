@@ -7,6 +7,7 @@ signal target_selected(uid: int)
 const SPACE := Color("#07101b")
 const AssetLoader := preload("res://sim/asset_loader.gd")
 const CombatSystems := preload("res://sim/combat_systems.gd")
+const WeaponRigs := preload("res://sim/weapon_rigs.gd")
 const ShaderFx := preload("res://sim/shader_fx.gd")
 const GRID := Color("#173143")
 const AXIS := Color("#25455a")
@@ -444,8 +445,14 @@ func _draw_ship(ship: Dictionary, camera: Vector2, zoom: float, viewport_center:
 				var cell_px_scr := unrot_sz.x / cell_w
 				var t_sz := Vector2(float(turret_tex.get_width()) / 44.0, float(turret_tex.get_height()) / 44.0) * cell_px_scr
 				var local_t := float(part.get("turret_angle_local", float(rot_q - 1) * PI * 0.5))
-				var t_center := _center_of(quad)
-				draw_set_transform(t_center, float(ship.heading) + local_t + PI * 0.5, Vector2.ONE)
+				var world_aim := float(ship.heading) + local_t
+				var mount_grid: Vector2 = part.get("mount_local", Vector2(part.cell) + Vector2(part.size) * 0.5)
+				var t_center := _world_to_screen(_grid_world(ship, mount_grid), camera, zoom, viewport_center)
+				var shot_ticks_ago := int(battle.get("_tick")) - int(part.get("last_shot_tick", -999))
+				if shot_ticks_ago >= 0 and shot_ticks_ago < 8:
+					var rec_k := 1.0 - float(shot_ticks_ago) / 8.0
+					t_center -= Vector2.from_angle(world_aim) * (cell_px_scr * 0.16 * rec_k)
+				draw_set_transform(t_center, world_aim + PI * 0.5, Vector2.ONE)
 				draw_texture_rect(turret_tex, Rect2(-t_sz * 0.5, t_sz), false, tint)
 				draw_set_transform(Vector2.ZERO)
 			if not dead and float(part.hp) < float(part.max_hp) * 0.66:
@@ -658,31 +665,68 @@ func _draw_shields(ship: Dictionary, camera: Vector2, zoom: float, viewport_cent
 
 
 func _draw_ion_beams(camera: Vector2, zoom: float, viewport_center: Vector2) -> void:
+	var pulse := 0.86 + 0.14 * sin(float(battle.elapsed) * 26.0)
 	for beam in battle.get("ion_beams"):
 		var a := _world_to_screen(beam.from, camera, zoom, viewport_center)
 		var b := _world_to_screen(beam.to, camera, zoom, viewport_center)
 		var strength := clampf(float(beam.get("strength", 1.0)), 0.8, 3.0)
 		var bkind := str(beam.get("beam_kind", "ion"))
-		var outer := Color("#ff47a3") if beam.side == "player" else Color("#ff5b5b")
+		var seg := b - a
+		var seg_len := maxf(2.0, seg.length())
+		var seg_ang := seg.angle()
+		var outer := Color("#ff2038")
 		if bkind == "resonance":
-			outer = Color("#ff5514")
+			outer = Color("#ff4a14")
+			var rb_tex: Texture2D = AssetLoader.get_sprite("resonance_beam_tex")
+			if rb_tex != null:
+				var r_th := maxf(6.0, zoom * 1.15 * strength)
+				draw_set_transform((a + b) * 0.5, seg_ang, Vector2.ONE)
+				draw_texture_rect(rb_tex, Rect2(-Vector2(seg_len * 0.5, r_th * 0.5), Vector2(seg_len, r_th)), false, Color(1.0, 0.96, 0.9, 0.92 * pulse))
+				draw_set_transform(Vector2.ZERO)
 		elif bkind == "mining":
-			outer = Color("#ffe36e")
+			outer = Color("#ffbe3c")
+			var sb_tex: Texture2D = AssetLoader.get_sprite("salvage_beam_tex")
+			var lat_off := Vector2.from_angle(seg_ang + PI * 0.5) * (0.44 * zoom)
+			for side_s in [-1.0, 1.0]:
+				var m_a: Vector2 = a + lat_off * side_s
+				var m_seg := b - m_a
+				if sb_tex != null:
+					var m_th := maxf(4.0, zoom * 0.58)
+					draw_set_transform((m_a + b) * 0.5, m_seg.angle(), Vector2.ONE)
+					draw_texture_rect(sb_tex, Rect2(-Vector2(m_seg.length() * 0.5, m_th * 0.5), Vector2(m_seg.length(), m_th)), false, Color(1.0, 0.92, 0.55, 0.92 * pulse))
+					draw_set_transform(Vector2.ZERO)
+				else:
+					draw_line(m_a, b, Color(outer, 0.85), maxf(2.2, zoom * 0.35), true)
 		elif bkind == "tractor":
 			outer = Color("#59e8ff")
 		elif bkind == "manipulator":
 			outer = Color("#3dffaa")
-		draw_line(a, b, Color(outer, 0.35), maxf(5.5, zoom * 1.05 * strength), true)
-		draw_line(a, b, Color(outer.lightened(0.25), 0.88), maxf(2.4, zoom * 0.40 * strength), true)
-		draw_line(a, b, Color.WHITE, maxf(1.2, zoom * 0.16 * strength), true)
+			var mb_tex: Texture2D = AssetLoader.get_sprite("salvage_beam_tex")
+			if mb_tex != null:
+				var mb_th := maxf(4.0, zoom * 0.55)
+				draw_set_transform((a + b) * 0.5, seg_ang, Vector2.ONE)
+				draw_texture_rect(mb_tex, Rect2(-Vector2(seg_len * 0.5, mb_th * 0.5), Vector2(seg_len, mb_th)), false, Color("#68ffbe", 0.88 * pulse))
+				draw_set_transform(Vector2.ZERO)
+		if bkind != "mining":
+			draw_line(a, b, Color(outer, 0.34), maxf(5.5, zoom * 1.05 * strength), true)
+			draw_line(a, b, Color(outer.lightened(0.28), 0.88), maxf(2.4, zoom * 0.40 * strength), true)
+			draw_line(a, b, Color.WHITE, maxf(1.2, zoom * 0.16 * strength), true)
+		if bkind == "ion":
+			var sp_tex: Texture2D = AssetLoader.get_sprite("ion_spikes")
+			if sp_tex != null:
+				var sp_r := maxf(5.5, zoom * 0.85 * strength)
+				draw_set_transform(a, seg_ang, Vector2.ONE)
+				draw_texture_rect(sp_tex, Rect2(-Vector2(sp_r, sp_r), Vector2(sp_r * 2.0, sp_r * 2.0)), false, Color(1.0, 0.85, 0.88, 0.9 * pulse))
+				draw_set_transform(Vector2.ZERO)
 		if beam.hit_kind != "miss":
-			var bspark: Texture2D = AssetLoader.get_sprite("ion_hit")
+			var hit_key := "resonance_hit_aura" if bkind == "resonance" else ("exp_spark" if bkind in ["mining", "manipulator"] else "ion_hit")
+			var bspark: Texture2D = AssetLoader.get_sprite(hit_key)
 			if bspark == null:
 				bspark = AssetLoader.get_sprite("exp_spark")
 			if bspark != null:
 				var bsr := maxf(6.5, zoom * 1.15 * strength)
 				draw_set_transform(b, float(battle.elapsed) * 8.0, Vector2.ONE)
-				draw_texture_rect(bspark, Rect2(-Vector2(bsr, bsr), Vector2(bsr * 2.0, bsr * 2.0)), false, outer.lightened(0.42))
+				draw_texture_rect(bspark, Rect2(-Vector2(bsr, bsr), Vector2(bsr * 2.0, bsr * 2.0)), false, Color.WHITE if bkind == "resonance" else outer.lightened(0.42))
 				draw_set_transform(Vector2.ZERO)
 			else:
 				draw_circle(b, maxf(3.5, zoom * 0.42 * strength), outer.lightened(0.45))
@@ -705,15 +749,25 @@ func _draw_fires(ship: Dictionary, camera: Vector2, zoom: float, viewport_center
 
 
 func _draw_pd_beams(camera: Vector2, zoom: float, viewport_center: Vector2) -> void:
+	var pd_tex: Texture2D = AssetLoader.get_sprite("shot_pd")
 	for beam in battle.get("pd_beams"):
 		var a := _world_to_screen(beam.from, camera, zoom, viewport_center)
 		var b := _world_to_screen(beam.to, camera, zoom, viewport_center)
-		var tint := Color("#8cf7ff") if beam.side == "player" else Color("#ffb38f")
-		draw_line(a, b, Color(tint, 0.85), maxf(1.5, zoom * 0.16), true)
-		draw_circle(b, maxf(2.5, zoom * 0.22), Color.WHITE)
+		if pd_tex != null:
+			var plen := maxf(6.0, a.distance_to(b))
+			var pth := maxf(3.0, zoom * 0.28)
+			draw_set_transform((a + b) * 0.5, (b - a).angle(), Vector2.ONE)
+			draw_texture_rect(pd_tex, Rect2(-Vector2(plen * 0.5, pth * 0.5), Vector2(plen, pth)), false, Color("#fff4a8", 0.92))
+			draw_set_transform(Vector2.ZERO)
+		else:
+			var tint := Color("#fff08c") if beam.side == "player" else Color("#ffb38f")
+			draw_line(a, b, Color(tint, 0.85), maxf(1.5, zoom * 0.16), true)
+		draw_circle(b, maxf(2.2, zoom * 0.2), Color.WHITE)
 
 
 func _draw_projectiles(camera: Vector2, zoom: float, viewport_center: Vector2) -> void:
+	var glow_tex: Texture2D = AssetLoader.get_sprite("blob_glow")
+	var ring_tex: Texture2D = AssetLoader.get_sprite("railgun_ring")
 	for bolt in battle.projectiles:
 		var a := _world_to_screen(bolt.get("previous_pos", bolt.pos), camera, zoom, viewport_center)
 		var b := _world_to_screen(bolt.pos, camera, zoom, viewport_center)
@@ -724,20 +778,45 @@ func _draw_projectiles(camera: Vector2, zoom: float, viewport_center: Vector2) -
 			direction = bolt.velocity.normalized() * maxf(6.0, zoom * 1.5)
 		var tip := b if a.distance_to(b) > 1.5 else b + direction
 		var skey := ""
+		var glow_col := Color("#ff281e", 0.38)
 		var anim_odd := (int(floor(float(battle.elapsed) * 20.0)) + int(bolt.get("uid", 0))) % 2 == 1
 		match kind:
-			"mine": skey = "shot_mine"
-			"missile": skey = "shot_missile_he"
-			"missile_emp": skey = "shot_missile_emp"
-			"missile_nuke": skey = "shot_missile_nuke"
-			"missile_thermal": skey = "shot_missile_thermal"
-			"cannon_deck", "cannon_large": skey = "shot_bullet_large_1" if anim_odd else "shot_bullet_large"
-			"cannon": skey = "shot_bullet_med"
-			"chaingun": skey = "shot_chaingun"
-			"disruptor": skey = "shot_disruptor"
-			"railgun": skey = "shot_railgun_1" if anim_odd else "shot_railgun"
-			"heavy_laser": skey = "shot_laser_large_1" if anim_odd else "shot_laser_large"
-			"laser": skey = "shot_laser_small_1" if anim_odd else "shot_laser_small"
+			"mine":
+				skey = "shot_mine"
+				glow_col = Color("#ff5c66", 0.28)
+			"missile":
+				skey = "shot_missile_he"
+				glow_col = Color("#ff9248", 0.35)
+			"missile_emp":
+				skey = "shot_missile_emp"
+				glow_col = Color("#62d8ff", 0.38)
+			"missile_nuke":
+				skey = "shot_missile_nuke"
+				glow_col = Color("#ffd85c", 0.42)
+			"missile_thermal":
+				skey = "shot_missile_thermal"
+				glow_col = Color("#ff5e3a", 0.38)
+			"cannon_deck", "cannon_large":
+				skey = "shot_bullet_large_1" if anim_odd else "shot_bullet_large"
+				glow_col = Color("#ff6a10", 0.34)
+			"cannon", "flak":
+				skey = "shot_bullet_med"
+				glow_col = Color("#ff7818", 0.3)
+			"chaingun":
+				skey = "shot_chaingun"
+				glow_col = Color("#ffa83d", 0.3)
+			"disruptor":
+				skey = "shot_disruptor"
+				glow_col = Color("#d8ff24", 0.38)
+			"railgun":
+				skey = "shot_railgun_1" if anim_odd else "shot_railgun"
+				glow_col = Color("#62e8ff", 0.48)
+			"heavy_laser":
+				skey = "shot_laser_large_1" if anim_odd else "shot_laser_large"
+				glow_col = Color("#ff2418", 0.42)
+			"laser":
+				skey = "shot_laser_small_1" if anim_odd else "shot_laser_small"
+				glow_col = Color("#ff281e", 0.40)
 		var stex: Texture2D = AssetLoader.get_sprite(skey) if not skey.is_empty() else null
 		if stex != null:
 			# Cosmoteer projectile sprites are authored pointing horizontally right (+X).
@@ -748,14 +827,25 @@ func _draw_projectiles(camera: Vector2, zoom: float, viewport_center: Vector2) -
 			elif kind == "heavy_laser" or kind == "railgun":
 				s_scale *= 1.12
 			elif kind == "mine":
+				vel_ang = float(battle.elapsed) * 3.6 + float(bolt.get("source_uid", 0))
 				var prox_r := maxf(8.0, float(bolt.get("proximity", 22.0)) * zoom * 0.18)
 				draw_arc(tip, prox_r, 0.0, TAU, 16, Color("#ff4757", 0.25), 1.1, true)
-			var s_tint := Color.WHITE
-			if kind == "laser" or kind == "heavy_laser":
-				s_tint = Color("#a8ffe4") if bolt.side == "player" else Color("#ff9a8c")
+			if kind == "railgun" and ring_tex != null:
+				var back_dir := -Vector2(bolt.velocity).normalized()
+				for ri in [1, 2]:
+					var rpos := tip + back_dir * (float(ri) * maxf(6.0, zoom * 1.1))
+					var rsz := Vector2(maxf(4.0, zoom * (0.55 + 0.2 * float(ri))), maxf(7.5, zoom * (1.05 + 0.35 * float(ri))))
+					draw_set_transform(rpos, vel_ang, Vector2.ONE)
+					draw_texture_rect(ring_tex, Rect2(-rsz * 0.5, rsz), false, Color(0.65, 0.94, 1.0, 0.65 - 0.18 * float(ri)))
+					draw_set_transform(Vector2.ZERO)
 			var s_sz := stex.get_size() * s_scale
+			if glow_tex != null:
+				var g_sz := s_sz * 1.45
+				draw_set_transform(tip, vel_ang, Vector2.ONE)
+				draw_texture_rect(glow_tex, Rect2(-g_sz * 0.5, g_sz), false, glow_col)
+				draw_set_transform(Vector2.ZERO)
 			draw_set_transform(tip, vel_ang, Vector2.ONE)
-			draw_texture_rect(stex, Rect2(-s_sz * 0.5, s_sz), false, s_tint)
+			draw_texture_rect(stex, Rect2(-s_sz * 0.5, s_sz), false, Color.WHITE)
 			draw_set_transform(Vector2.ZERO)
 			continue
 		if kind == "mine":
@@ -1073,36 +1163,55 @@ func _draw_effects(camera: Vector2, zoom: float, viewport_center: Vector2) -> vo
 			var ring_c := Color("#9dffdc", alpha * 0.95) if bk == "meltdown" else (Color("#d8b4ff", alpha * 0.92) if bk == "emp" else (Color("#ffec80", alpha * 0.95) if bk == "nuke" else Color("#ffd166", alpha * 0.9)))
 			draw_arc(pos, br, 0.0, TAU, 24, ring_c, maxf(2.0, zoom * 0.32), true)
 		elif kind == "hit":
-			var r := maxf(3.5, (1.0 + 3.0 * t) * zoom)
-			var stex_h: Texture2D = AssetLoader.get_sprite("spark")
+			var r := maxf(4.5, (1.2 + 3.4 * t) * zoom)
+			var wk := str(ev.get("weapon_kind", "laser"))
+			var hkey := "hit_laser_small"
+			match wk:
+				"heavy_laser": hkey = "hit_laser_large"
+				"cannon": hkey = "hit_cannon_med"
+				"cannon_large", "cannon_deck": hkey = "hit_cannon_large"
+				"railgun": hkey = "hit_railgun"
+				"chaingun": hkey = "hit_chaingun"
+				"disruptor", "missile_emp": hkey = "disruptor_lightning"
+				"missile_nuke": hkey = "hit_missile_nuke"
+				"missile", "mine": hkey = "hit_missile_he"
+				"missile_thermal": hkey = "resonance_hit_aura"
+			var stex_h: Texture2D = AssetLoader.get_sprite(hkey)
 			if stex_h == null:
 				stex_h = AssetLoader.get_sprite("exp_spark")
 			if stex_h != null:
-				draw_texture_rect(stex_h, Rect2(pos - Vector2(r * 1.4, r * 1.4), Vector2(r * 2.8, r * 2.8)), false, Color(1.0, 0.92, 0.75, alpha * 0.92))
+				draw_texture_rect(stex_h, Rect2(pos - Vector2(r * 1.35, r * 1.35), Vector2(r * 2.7, r * 2.7)), false, Color(1.0, 1.0, 1.0, alpha * 0.95))
 			else:
 				draw_arc(pos, r, 0.0, TAU, 14, Color("#ffd180", alpha * 0.8), 1.5, true)
-	# Brief muzzle flash on recent weapon shots
-	var mspark: Texture2D = AssetLoader.get_sprite("spark")
-	if mspark == null:
-		mspark = AssetLoader.get_sprite("exp_spark")
+	# Authentic Cosmoteer directional barrel-tip muzzle flash on recent weapon shots
 	for ev in battle.events:
 		if str(ev.get("kind", "")) != "shot":
 			continue
 		var age_s := now - float(ev.get("time", 0.0))
-		if age_s < 0.0 or age_s > 0.14:
+		if age_s < 0.0 or age_s > 0.13:
 			continue
 		var side_ship: Dictionary = battle.player if ev.get("side") == "player" else battle.enemy
 		var suid := int(ev.get("uid", -1))
 		if not side_ship.get("parts", {}).has(suid):
 			continue
 		var p_gun: Dictionary = side_ship.parts[suid]
-		var m_world := _grid_world(side_ship, p_gun.get("mount_local", Vector2(p_gun.cell) + Vector2(p_gun.size) * 0.5))
+		var wid := str(ev.get("weapon_id", p_gun.get("id", "")))
+		var wh := str(ev.get("warhead", ""))
+		var rig := WeaponRigs.get_rig(wid, wh)
+		var m_world: Vector2 = Vector2(ev.pos) if ev.has("pos") else _grid_world(side_ship, p_gun.get("mount_local", Vector2(p_gun.cell) + Vector2(p_gun.size) * 0.5))
+		var m_ang: float = float(ev.get("muzzle_angle", float(side_ship.heading) + float(p_gun.get("turret_angle_local", 0.0))))
 		var m_scr := _world_to_screen(m_world, camera, zoom, viewport_center)
-		var ma := 1.0 - age_s / 0.14
-		var mr := maxf(4.0, zoom * 0.85 * ma)
-		if mspark != null:
-			draw_texture_rect(mspark, Rect2(m_scr - Vector2(mr, mr), Vector2(mr * 2.0, mr * 2.0)), false, Color(1.0, 0.95, 0.75, ma * 0.85))
+		var ma := 1.0 - age_s / 0.13
+		var m_tex: Texture2D = AssetLoader.get_sprite(str(rig.get("muzzle_sprite", "muzzle_cannon")))
+		var m_cells: Vector2 = rig.get("muzzle_size", Vector2(1.4, 1.1))
+		if m_tex != null:
+			var m_draw := Vector2(maxf(5.0, m_cells.x * zoom * (0.7 + 0.4 * ma)), maxf(4.0, m_cells.y * zoom * (0.7 + 0.4 * ma)))
+			var m_center := m_scr + Vector2.from_angle(m_ang) * (m_draw.x * 0.24)
+			draw_set_transform(m_center, m_ang, Vector2.ONE)
+			draw_texture_rect(m_tex, Rect2(-m_draw * 0.5, m_draw), false, Color(1.0, 1.0, 1.0, ma * 0.95))
+			draw_set_transform(Vector2.ZERO)
 		else:
+			var mr := maxf(4.0, zoom * 0.85 * ma)
 			draw_circle(m_scr, mr * 0.55, Color("#fff2b2", ma * 0.8))
 
 

@@ -376,7 +376,37 @@ def _collect_extra_sprites(data_root: Path) -> list[tuple[str, Any]]:
         ("door_open", "ships/terran/door/door12.png", (64, 64), None),
         ("wall_int", "ships/terran/walls/wall00.png", (64, 64), None),
         ("wall_ext", "ships/terran/walls/external00.png", (64, 64), None),
+        # Authentic Cosmoteer weapon muzzle shoot flashes, beam textures, casings, shock rings & hit bursts
+        ("muzzle_laser_small", "ships/terran/laser_blaster_small/particles/laser_blaster_small_shoot.png", (72, 72), (4, 4, 0)),
+        ("muzzle_laser_large", "ships/terran/laser_blaster_large/particles/laser_blaster_large_shoot.png", (84, 84), (4, 4, 0)),
+        ("muzzle_cannon", "ships/terran/cannon_large/particles/cannon_shoot_large.png", (96, 56), (4, 8, 6)),
+        ("muzzle_chaingun", "ships/terran/chaingun/particles/chaingun_shoot.png", (76, 76), (4, 8, 24)),
+        ("muzzle_pd", "ships/terran/point_defense/particles/point_defense_shoot.png", (84, 44), (2, 16, 4)),
+        ("muzzle_missile", "ships/terran/missile_launcher/particles/missile_launcher_shoot.png", (84, 84), (4, 4, 4)),
+        ("muzzle_railgun", "ships/terran/railgun_launcher/particles/railgun_shoot.png", (96, 96), (4, 4, 3)),
+        ("railgun_ring", "shots/bullet_railgun/particles/railgun_ring.png", (48, 84), (4, 8, 0)),
+        ("chaingun_casing", "ships/terran/chaingun/particles/chaingun_casing.png", (32, 20), (2, 2, 0)),
+        ("resonance_beam_tex", "shots/resonance_beam/resonance_beam.png", (128, 64), None),
+        ("resonance_hit_aura", "shots/resonance_beam/resonance_beam_hit_aura.png", (88, 88), None),
+        ("salvage_beam_tex", "crew/salvage_beam.png", (96, 64), None),
+        ("ion_spikes", "shots/ion_beam/particles/ion_beam_spikes.png", (72, 72), (2, 2, 1)),
+        ("disruptor_lightning", "shots/disruptor_bolt/particles/disruptor_bolt_lightning.png", (80, 56), (2, 2, 0)),
+        ("hit_laser_small", "shots/laser_bolt_small/particles/laser_bolt_small_hit.png", (72, 72), (4, 4, 9)),
+        ("hit_laser_large", "shots/laser_bolt_large/particles/laser_bolt_large_hit.png", (84, 84), (4, 4, 5)),
+        ("hit_cannon_med", "shots/bullet_med/particles/bullet_hit_med.png", (80, 80), (4, 4, 6)),
+        ("hit_cannon_large", "shots/bullet_large/particles/bullet_hit_large.png", (96, 96), (4, 8, 12)),
+        ("hit_railgun", "shots/bullet_railgun/particles/bullet_hit_railgun.png", (96, 96), (4, 4, 7)),
+        ("hit_chaingun", "shots/chaingun_shot/particles/chaingun_hit.png", (76, 76), (4, 8, 26)),
+        ("hit_missile_he", "shots/missile_he/particles/missile_he_hit.png", (96, 96), (4, 8, 3)),
+        ("hit_missile_nuke", "shots/missile_nuke/particles/missile_nuke_hit.png", (112, 112), (4, 8, 14)),
+        ("blob_glow", "common_effects/particles/blob.png", (48, 48), None),
     ]
+    additive_black_keys = {
+        "muzzle_chaingun", "muzzle_pd", "resonance_beam_tex", "resonance_hit_aura",
+        "salvage_beam_tex", "ion_spikes", "disruptor_lightning", "shot_chaingun",
+        "hit_laser_small", "hit_laser_large", "hit_cannon_med", "hit_cannon_large",
+        "hit_railgun", "hit_chaingun", "hit_missile_he", "hit_missile_nuke",
+    }
     out: list[tuple[str, Any]] = []
     for key, rel, target_size, grid in specs:
         p = data_root / rel
@@ -390,6 +420,25 @@ def _collect_extra_sprites(data_root: Path) -> list[tuple[str, Any]]:
                 r, c = divmod(fidx, cols)
                 img = img.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch))
             img.thumbnail(target_size, Image.Resampling.LANCZOS)
+            if key == "chaingun_casing":
+                # Apply Cosmoteer chaingun_casing.rules brass ColorRamp tint
+                px = img.load()
+                for y in range(img.height):
+                    for x in range(img.width):
+                        cr, cg, cb, ca = px[x, y]
+                        if ca > 0:
+                            px[x, y] = (min(255, int(cr * 1.35)), min(255, int(cg * 1.02)), int(cb * 0.48), ca)
+            elif key in additive_black_keys:
+                # Convert opaque-black additive particle sheets to luminance alpha so zero black boxes appear
+                px = img.load()
+                c0 = px[0, 0]
+                if c0[3] > 235 and (c0[0] + c0[1] + c0[2]) < 24:
+                    for y in range(img.height):
+                        for x in range(img.width):
+                            cr, cg, cb, ca = px[x, y]
+                            lum = max(cr, cg, cb)
+                            na = min(ca, min(255, int(lum * 1.25)))
+                            px[x, y] = (cr, cg, cb, na)
             out.append((key, img))
         except Exception:
             continue

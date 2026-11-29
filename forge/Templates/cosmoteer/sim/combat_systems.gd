@@ -7,6 +7,7 @@ extends RefCounted
 ## and Fire / Extinguisher simulation.
 
 const Flight := preload("res://sim/flight_dynamics.gd")
+const WeaponRigs := preload("res://sim/weapon_rigs.gd")
 
 const LASER_SMALL := "cosmoteer.laser_blaster_small"
 const LASER_LARGE := "cosmoteer.laser_blaster_large"
@@ -2396,7 +2397,9 @@ static func tick_ion_beams(ship: Dictionary, other: Dictionary, side: String, ta
 		if ion_oc > 1.0:
 			emitter["heat"] = minf(120.0, float(emitter.get("heat", 0.0)) + 16.0 * dt)
 		var dir := Vector2.from_angle(float(ship.heading) + float(emitter.turret_angle_local))
-		beams.append(_trace_ion_beam(muzzle, dir, float(emitter.stats.get("range", 310.0)), float(emitter.stats.get("beam_dps", 2400.0)) * ion_oc, float(emitter.stats.get("beam_structural_dps", 1400.0)) * ion_oc, float(emitter.stats.get("ignite_intensity", 0.45)), ion_oc, other, side, uid, dt))
+		var ion_fl := WeaponRigs.muzzle_local_offset(ION_BEAM, 0)
+		var ion_muz := WeaponRigs.muzzle_world_from_pivot(muzzle, dir, Vector2(minf(ion_fl.x, 1.25), ion_fl.y), 1.0, 0.0)
+		beams.append(_trace_ion_beam(ion_muz, dir, float(emitter.stats.get("range", 310.0)), float(emitter.stats.get("beam_dps", 2400.0)) * ion_oc, float(emitter.stats.get("beam_structural_dps", 1400.0)) * ion_oc, float(emitter.stats.get("ignite_intensity", 0.45)), ion_oc, other, side, uid, dt))
 	# Fire combined beams from energized Ion Prisms toward target (360-degree prism aim)
 	for puid in prism_inputs:
 		var prism: Dictionary = ship.parts[puid]
@@ -2433,8 +2436,10 @@ static func tick_ion_beams(ship: Dictionary, other: Dictionary, side: String, ta
 			var spend := mini(int(emitter.energy), int(floor(power_cost)))
 			emitter.ion_power_accum = power_cost - float(spend)
 			emitter.energy -= spend
-			var muzzle := shield_world_center(ship, emitter)
+			var pivot_m := shield_world_center(ship, emitter)
 			var dir := Vector2.from_angle(float(ship.heading) + float(emitter.turret_angle_local))
+			var b_fl := WeaponRigs.muzzle_local_offset(bid, 0)
+			var muzzle := WeaponRigs.muzzle_world_from_pivot(pivot_m, dir, Vector2(minf(b_fl.x, 1.15), 0.0), 1.0, 0.0)
 			var th_bonus := thermal_resonance_bonuses(ship) if bid == RESONANCE_LANCE else {"dps_mult": 1.0, "range_mult": 1.0}
 			var beam_oc := 1.35 if bool(ship.get("overclock", false)) else 1.0
 			if bid == RESONANCE_LANCE or beam_oc > 1.0:

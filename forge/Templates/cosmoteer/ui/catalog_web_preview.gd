@@ -1,12 +1,11 @@
 extends Node2D
 
 ## Cosmoteer 원작 파트 복원 라이브 웹 카탈로그 — 실시간 Godot 4.7 WebGL2 GPU 프리뷰 렌더러.
-## - 96종 테란 전 부품 + 5종 미사일 탄두 변종 + 원작 도어(개폐) + 내/외벽 실시간 GPU 렌더링
-## - 분리 포탑(base + 1:1 turret) 회전·반동 + 외장 지붕(roof) + 청사진(blueprint) + 원작 노멀맵 범프 라이팅
-## - 원작 손상 단계(_33 / _66 / 파괴됨 / 정상↔손상 비교) 및 실제 GPU 셰이더(이온빔·트랙터빔·방어막·추진플룸·화염·충격파) 구동
-## - Camera2D 마우스 휠 줌(0.30x~3.50x) · 우클릭 팬 · 좌클릭 동적 광원 드래그 · 양방향 JS postMessage 브리지
+## - 원작 .rules 기반 정밀 포탑 회전축(Turret.Location) + 총구 발사 시작 위치(좌우 교차 포신·3연장 미사일 발사관)
+## - 원작 발사 화염(muzzle_*), 실제 투사체(shot_*), 레일건 충격파 링, 체인건 탄피, 빔 스파이크·오라, 피격 폭발(hit_*) 구동
 
 const AssetLoader = preload("res://sim/asset_loader.gd")
+const WeaponRigs = preload("res://sim/weapon_rigs.gd")
 const CELL_PX := 44.0
 
 const BUMP_SHADER_PATH := "res://assets/shaders/cosmoteer_bump_lit.gdshader"
@@ -33,7 +32,7 @@ const LIVERY_TINTS := {
 class BgGrid2D extends Node2D:
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2(-2400.0, -2400.0), Vector2(4800.0, 4800.0)), BG_COLOR, true)
-		var half_cells := 24
+		var half_cells := 28
 		var span := float(half_cells) * CELL_PX
 		for i in range(-half_cells, half_cells + 1):
 			var p := float(i) * CELL_PX
@@ -71,13 +70,13 @@ var _dmg_fire_rect: ColorRect
 var _dmg_fire_mat: ShaderMaterial
 var _shockwave_rect: ColorRect
 var _shockwave_mat: ShaderMaterial
+var _add_canvas_mat: CanvasItemMaterial
 
 var _bump_shader: Shader
 var _base_mat: ShaderMaterial
 var _turret_mat: ShaderMaterial
 var _compare_mat: ShaderMaterial
 
-# Optional extended high-res catalog atlases (normal / _33 & _66 damage / blueprint) loaded from ../atlases/
 var _ext_meta: Dictionary = {}
 var _normal_atlas_tex: Texture2D = null
 var _damage_atlas_tex: Texture2D = null
@@ -86,25 +85,25 @@ var _http_queue: Array[String] = []
 var _http_cur := ""
 var _http_req: HTTPRequest = null
 
-# Current Preview State (synced live from Web Catalog via JS Bridge)
+# Preview state
 var part_id := "cosmoteer.cannon_large"
-var sprite_key := "" # Optional sprite key override (e.g. missile_icon_emp, door_closed, wall_ext)
-var item_type := "part" # "part" | "missile_variant" | "door" | "wall"
+var sprite_key := ""
+var item_type := "part"
 var size_cells := Vector2(3.0, 3.0)
-var visual_layer := "composite" # "cutaway" | "composite" | "base" | "roof" | "turret" | "blueprint" | "lit_bump" | "normal" | "compare_roof"
-var damage_state := "intact" # "intact" | "dmg33" | "dmg66" | "destroyed" | "compare_dmg"
+var visual_layer := "composite"
+var damage_state := "intact"
 var door_open := false
 var livery := "default"
 var part_rot_deg := 0.0
 var overclock_on := false
 
-# Simulation & Effects state
-var sim_state := "idle" # "offline" | "idle" | "charge" | "fire" | "damaged" | "destroyed" | "auto"
+# Simulation & Live Projectile/VFX state
+var sim_state := "idle"
 var sim_hp_pct := 100
 var sim_time := 0.0
 var fire_impulse := 0.0
 var destroy_flash := 0.0
-var weapon_color := Color("#6ef2ff")
+var weapon_color := Color("#ff7414")
 var weapon_cooldown := 0.72
 var has_weapon := true
 var is_thruster := false
@@ -112,7 +111,15 @@ var is_shield := false
 var is_power := false
 var is_beam := false
 
-# Live Dynamic Lighting state
+var _shot_counter := 0
+var _active_barrel_idx := 0
+var _active_shots: Array[Dictionary] = []
+var _active_rings: Array[Dictionary] = []
+var _active_casings: Array[Dictionary] = []
+var _active_hits: Array[Dictionary] = []
+var _active_smoke: Array[Dictionary] = []
+
+# Dynamic Lighting state
 var bump_strength := 1.15
 var light_intensity := 0.95
 var crew_light_on := true
@@ -126,10 +133,10 @@ var room_world_pos := Vector2(54.0, -40.0)
 var fire_world_pos := Vector2(-58.0, 24.0)
 var alarm_world_pos := Vector2(60.0, -24.0)
 
-const BASE_FIT_ZOOM := 1.75
+const BASE_FIT_ZOOM := 1.42
 var target_zoom := BASE_FIT_ZOOM
-var min_zoom := 0.45
-var max_zoom := 6.50
+var min_zoom := 0.35
+var max_zoom := 6.00
 var _panning := false
 var _dragging_light := false
 var _drag_start_screen := Vector2.ZERO
@@ -139,6 +146,7 @@ var _active_sprite_size := Vector2(132.0, 132.0)
 var _last_js_seq := -1
 var _last_reported_zoom := -1.0
 var _auto_last_bucket := -1
+var _auto_was_firing := false
 
 
 func _ready() -> void:
@@ -148,6 +156,7 @@ func _ready() -> void:
 	_load_shaders()
 	_build_scene_graph()
 	_rebuild_part_visuals()
+	reset_camera()
 	_sync_shader_uniforms()
 	if OS.has_feature("web"):
 		_start_extended_atlas_fetch()
@@ -237,6 +246,9 @@ func _load_shaders() -> void:
 	_shockwave_mat = ShaderMaterial.new()
 	_shockwave_mat.shader = load(SHOCKWAVE_SHADER_PATH) as Shader
 
+	_add_canvas_mat = CanvasItemMaterial.new()
+	_add_canvas_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
 
 func _build_scene_graph() -> void:
 	_bg_grid = BgGrid2D.new()
@@ -322,6 +334,17 @@ func _build_scene_graph() -> void:
 	add_child(_fg_overlay)
 
 
+func _current_rig() -> Dictionary:
+	return WeaponRigs.get_rig(part_id)
+
+
+func _turret_pivot_px() -> Vector2:
+	var rig := _current_rig()
+	if rig.is_empty():
+		return Vector2.ZERO
+	return (rig.get("pivot", Vector2.ZERO) as Vector2) * CELL_PX
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -369,10 +392,20 @@ func set_zoom_level(z: float) -> void:
 
 
 func reset_camera() -> void:
-	_camera.position = Vector2.ZERO
-	var max_span := maxf(size_cells.x, size_cells.y) * CELL_PX
-	var fit_mult := clampf(155.0 / maxf(88.0, max_span), 0.55, 1.35)
+	# Shift camera slightly upward when viewing weapons so flying projectiles & beams have generous headroom
+	var rig := _current_rig()
+	_camera.position = Vector2(0.0, -48.0) if not rig.is_empty() else Vector2.ZERO
+	var max_span := maxf(size_cells.x, size_cells.y + (2.0 if not rig.is_empty() else 0.0)) * CELL_PX
+	var fit_mult := clampf(165.0 / maxf(88.0, max_span), 0.52, 1.35)
 	set_zoom_level(BASE_FIT_ZOOM * fit_mult)
+
+
+func _clear_live_vfx() -> void:
+	_active_shots.clear()
+	_active_rings.clear()
+	_active_casings.clear()
+	_active_hits.clear()
+	_active_smoke.clear()
 
 
 func _poll_js_bridge() -> void:
@@ -421,7 +454,21 @@ func apply_preview_state(d: Dictionary) -> void:
 
 	if d.has("size_w") and d.has("size_h"):
 		size_cells = Vector2(maxf(1.0, float(d.get("size_w", 1.0))), maxf(1.0, float(d.get("size_h", 1.0))))
+
+	if d.has("weapon_color"):
+		weapon_color = Color.html(str(d.get("weapon_color", "#ff7414")))
+	weapon_cooldown = clampf(float(d.get("weapon_cooldown", weapon_cooldown)), 0.12, 2.8)
+	has_weapon = bool(d.get("has_weapon", has_weapon))
+	is_thruster = bool(d.get("is_thruster", is_thruster))
+	is_shield = bool(d.get("is_shield", is_shield))
+	is_power = bool(d.get("is_power", is_power))
+	var rig := _current_rig()
+	is_beam = bool(rig.get("is_beam", d.get("is_beam", is_beam))) if not rig.is_empty() else bool(d.get("is_beam", is_beam))
+	if not rig.is_empty() and rig.has("glow"):
+		weapon_color = Color.html(str(rig["glow"]))
+
 	if new_id != prev_id:
+		_clear_live_vfx()
 		reset_camera()
 
 	var new_sim := str(d.get("sim_state", sim_state))
@@ -429,7 +476,7 @@ func apply_preview_state(d: Dictionary) -> void:
 		sim_state = new_sim
 		sim_time = 0.0
 		if sim_state == "fire":
-			fire_impulse = 1.0
+			_trigger_weapon_discharge()
 		elif sim_state == "destroyed":
 			destroy_flash = 1.0
 		needs_rebuild = true
@@ -442,15 +489,7 @@ func apply_preview_state(d: Dictionary) -> void:
 			destroy_flash = 1.0
 
 	if bool(d.get("trigger_shot", false)):
-		fire_impulse = 1.0
-	if d.has("weapon_color"):
-		weapon_color = Color.html(str(d.get("weapon_color", "#6ef2ff")))
-	weapon_cooldown = clampf(float(d.get("weapon_cooldown", weapon_cooldown)), 0.14, 2.5)
-	has_weapon = bool(d.get("has_weapon", has_weapon))
-	is_thruster = bool(d.get("is_thruster", is_thruster))
-	is_shield = bool(d.get("is_shield", is_shield))
-	is_power = bool(d.get("is_power", is_power))
-	is_beam = bool(d.get("is_beam", is_beam))
+		_trigger_weapon_discharge()
 
 	bump_strength = clampf(float(d.get("bump_strength", bump_strength)), 0.0, 2.4)
 	light_intensity = clampf(float(d.get("light_intensity", light_intensity)), 0.0, 2.0)
@@ -468,6 +507,88 @@ func apply_preview_state(d: Dictionary) -> void:
 	if needs_rebuild:
 		_rebuild_part_visuals()
 	_sync_shader_uniforms()
+
+
+func _current_sweep_rad(phase: String) -> float:
+	if not _turret_sprite.visible:
+		return 0.0
+	if phase == "charge" or phase == "fire":
+		return sin(sim_time * 1.9) * 0.22
+	return 0.0
+
+
+func _trigger_weapon_discharge() -> void:
+	fire_impulse = 1.0
+	var rig := _current_rig()
+	if rig.is_empty() or not has_weapon:
+		return
+	var muzzles: Array = rig.get("muzzles", [Vector2(1.0, 0.0)])
+	_active_barrel_idx = posmod(_shot_counter, maxi(1, muzzles.size()))
+	_shot_counter += 1
+	if bool(rig.get("is_beam", false)):
+		return
+
+	var sim := _get_effective_sim()
+	var sweep := _current_sweep_rad(str(sim.phase))
+	var fire_angle := -PI * 0.5 + sweep
+	var fwd := Vector2.from_angle(fire_angle)
+	var right := fwd.orthogonal()
+	var pivot_px := _turret_pivot_px()
+	var m_fl: Vector2 = muzzles[_active_barrel_idx] as Vector2
+	var spawn_local := pivot_px + fwd * (m_fl.x * CELL_PX) + right * (m_fl.y * CELL_PX)
+
+	var trail_kind := str(rig.get("trail", ""))
+	var shot_spd := 420.0
+	if trail_kind == "railgun_rings":
+		shot_spd = 760.0
+	elif trail_kind == "chaingun_casings" or trail_kind == "pd_pulse":
+		shot_spd = 580.0
+	elif trail_kind.begins_with("missile"):
+		shot_spd = 250.0
+	elif trail_kind == "mine_spin":
+		shot_spd = 145.0
+	if overclock_on:
+		shot_spd *= 1.25
+
+	var spread := (sin(float(_shot_counter) * 2.7) * 0.05) if trail_kind in ["chaingun_casings", "flak_burst"] else 0.0
+	var s_dir := fwd.rotated(spread)
+	var max_dist := 230.0 if trail_kind != "mine_spin" else 140.0
+
+	_active_shots.append({
+		"pos": spawn_local,
+		"vel": s_dir * shot_spd,
+		"angle": s_dir.angle(),
+		"spin": 0.0,
+		"dist": 0.0,
+		"max_dist": max_dist,
+		"ring_acc": 0.0,
+		"sprite": str(rig.get("shot_sprite", "shot_laser_small")),
+		"size": (rig.get("shot_size", Vector2(1.2, 0.7)) as Vector2) * CELL_PX,
+		"hit_sprite": str(rig.get("hit_sprite", "hit_laser_small")),
+		"glow": Color.html(str(rig.get("glow", "#ff7414"))),
+		"trail": trail_kind,
+	})
+
+	if trail_kind == "cannon_smoke":
+		for side_s in [-1.0, 1.0]:
+			_active_smoke.append({
+				"pos": spawn_local + right * (side_s * 6.0),
+				"vel": fwd * 28.0 + right * (side_s * 26.0),
+				"age": 0.0,
+				"dur": 0.55,
+				"r0": 6.0,
+				"r1": 22.0,
+			})
+	elif trail_kind == "chaingun_casings":
+		var side_c := 1.0 if (_shot_counter % 2 == 0) else -1.0
+		_active_casings.append({
+			"pos": pivot_px + right * (side_c * 14.0),
+			"vel": right * (side_c * 68.0) - fwd * 24.0,
+			"rot": float(_shot_counter) * 0.7,
+			"vrot": side_c * 14.0,
+			"age": 0.0,
+			"dur": 0.65,
+		})
 
 
 func _hp_bucket(hp: int) -> int:
@@ -557,7 +678,7 @@ func _rebuild_part_visuals() -> void:
 	_turret_sprite.visible = false
 	_compare_right_sprite.visible = false
 	_base_sprite.position = Vector2.ZERO
-	_turret_sprite.position = Vector2.ZERO
+	_turret_sprite.position = _turret_pivot_px()
 	_compare_right_sprite.position = Vector2.ZERO
 	_base_sprite.scale = Vector2.ONE
 	_turret_sprite.scale = Vector2.ONE
@@ -573,7 +694,6 @@ func _rebuild_part_visuals() -> void:
 
 	_active_sprite_size = size_cells * CELL_PX
 
-	# 1) Special original Cosmoteer Door / Wall / Missile Warhead sprite items
 	if item_type == "door":
 		var dkey := "door_open" if door_open else "door_closed"
 		var dtex: Texture2D = AssetLoader.get_sprite(dkey)
@@ -604,15 +724,18 @@ func _rebuild_part_visuals() -> void:
 			_base_sprite.texture = mtex
 			var msc := (size_cells.x * CELL_PX) / maxf(1.0, float(mtex.get_width()))
 			_base_sprite.scale = Vector2(msc, msc)
+			# Align bottom of protruding warheads (EMP/Nuke/Mine/Thermal) with bottom of 2x4 grid cell box!
+			var drawn_h := float(mtex.get_height()) * msc
+			var grid_h := size_cells.y * CELL_PX
+			_base_sprite.position = Vector2(0.0, (grid_h - drawn_h) * 0.5)
 			_base_sprite.modulate = tint
 			_apply_normal_to_mat(_base_mat, "cosmoteer.missile_launcher", visual_layer in ["lit_bump", "normal"])
 			_base_sprite.visible = true
-			_active_sprite_size = mtex.get_size() * msc
+			_active_sprite_size = Vector2(size_cells.x * CELL_PX, drawn_h)
 			return
 
 	var base_pid := "cosmoteer.missile_launcher" if item_type == "missile_variant" else part_id
 
-	# 2) Side-by-side Comparison modes (Cutaway vs Roof, or Intact vs _66 Damaged)
 	if visual_layer == "compare_roof":
 		var left_t: Texture2D = AssetLoader.get_part_texture(base_pid, "cutaway")
 		var right_t: Texture2D = AssetLoader.get_part_texture(base_pid, "roof")
@@ -653,19 +776,21 @@ func _rebuild_part_visuals() -> void:
 			_compare_right_sprite.visible = true
 			return
 
-	# 3) Blueprint schematic view
 	if visual_layer == "blueprint":
-		var bp_t := _make_ext_atlas_tex(_blueprint_atlas_tex, "blueprints", base_pid)
+		var bp_t := _make_ext_atlas_tex(_blueprint_atlas_tex, "blueprints", part_id)
+		if bp_t == null:
+			bp_t = _make_ext_atlas_tex(_blueprint_atlas_tex, "blueprints", base_pid)
 		if bp_t != null:
 			var bsc := (size_cells.x * CELL_PX) / maxf(1.0, float(bp_t.get_width()))
+			var b_h := float(bp_t.get_height()) * bsc
 			_base_sprite.texture = bp_t
 			_base_sprite.scale = Vector2(bsc, bsc)
+			_base_sprite.position = Vector2(0.0, (size_cells.y * CELL_PX - b_h) * 0.5)
 			_base_sprite.modulate = Color.WHITE
 			_base_mat.set_shader_parameter("use_normal_tex", 0.0)
 			_base_sprite.visible = true
 			return
 
-	# 4) Explicit Damage Sprite Override (_33 / _66 from Cosmoteer Data)
 	var eff_dmg := damage_state
 	if eff_dmg == "intact" and hp > 0 and hp <= 66:
 		eff_dmg = "dmg66" if hp <= 33 else "dmg33"
@@ -682,17 +807,18 @@ func _rebuild_part_visuals() -> void:
 				var ttex_d: Texture2D = AssetLoader.get_part_texture(base_pid, "turret")
 				if ttex_d != null:
 					_turret_sprite.texture = ttex_d
+					_turret_sprite.position = _turret_pivot_px()
 					_turret_sprite.modulate = tint
 					_turret_mat.set_shader_parameter("use_normal_tex", 0.0)
 					_turret_sprite.visible = true
 			return
 
-	# 5) Standard Cosmoteer Restored Layers (cutaway / composite / base / roof / turret / lit_bump / normal)
 	var tur_tex: Texture2D = AssetLoader.get_part_texture(base_pid, "turret")
 	var use_bump := visual_layer in ["lit_bump", "normal", "roof"]
 
 	if visual_layer == "turret" and tur_tex != null:
 		_turret_sprite.texture = tur_tex
+		_turret_sprite.position = Vector2.ZERO
 		_turret_sprite.modulate = tint
 		_turret_mat.set_shader_parameter("use_normal_tex", 0.0)
 		_turret_sprite.visible = true
@@ -712,6 +838,12 @@ func _rebuild_part_visuals() -> void:
 		ctex = AssetLoader.get_part_texture(base_pid, "cutaway")
 	if ctex != null:
 		_base_sprite.texture = ctex
+		# If showing full cutaway with protruding barrel/nozzle, align to grid footprint
+		if want_variant == "cutaway":
+			var grid_h := size_cells.y * CELL_PX
+			var tex_h := float(ctex.get_height())
+			if tex_h > grid_h + 2.0:
+				_base_sprite.position = Vector2(0.0, (tex_h - grid_h) * 0.5 if base_pid.begins_with("cosmoteer.thruster_") else (grid_h - tex_h) * 0.5)
 		_base_sprite.modulate = tint
 		_apply_normal_to_mat(_base_mat, base_pid, use_bump)
 		_base_sprite.visible = true
@@ -719,6 +851,7 @@ func _rebuild_part_visuals() -> void:
 
 	if tur_tex != null and visual_layer in ["composite", "roof", "lit_bump"]:
 		_turret_sprite.texture = tur_tex
+		_turret_sprite.position = _turret_pivot_px()
 		_turret_sprite.modulate = tint
 		_turret_mat.set_shader_parameter("use_normal_tex", 0.0)
 		_turret_sprite.visible = true
@@ -762,25 +895,111 @@ func _sync_shader_uniforms() -> void:
 		m.set_shader_parameter("show_normal_debug", 1.0 if show_norm else 0.0)
 
 
+func _step_live_projectiles(delta: float) -> void:
+	var next_shots: Array[Dictionary] = []
+	for s in _active_shots:
+		var vel: Vector2 = s.vel
+		var tr := str(s.trail)
+		if tr.begins_with("missile"):
+			vel = vel.normalized() * minf(520.0, vel.length() + delta * 340.0)
+			s.vel = vel
+			if fmod(float(s.dist), 18.0) < vel.length() * delta:
+				_active_smoke.append({
+					"pos": Vector2(s.pos) - vel.normalized() * 12.0,
+					"vel": -vel.normalized() * 18.0,
+					"age": 0.0,
+					"dur": 0.45,
+					"r0": 4.0,
+					"r1": 14.0,
+				})
+		elif tr == "mine_spin":
+			s.spin = float(s.spin) + delta * 5.2
+
+		var step_v := vel * delta
+		s.pos = Vector2(s.pos) + step_v
+		s.dist = float(s.dist) + step_v.length()
+		if tr == "railgun_rings":
+			s.ring_acc = float(s.ring_acc) + step_v.length()
+			if float(s.ring_acc) >= 34.0:
+				s.ring_acc = 0.0
+				_active_rings.append({
+					"pos": Vector2(s.pos),
+					"angle": float(s.angle),
+					"age": 0.0,
+					"dur": 0.42,
+				})
+
+		if float(s.dist) >= float(s.max_dist):
+			_active_hits.append({
+				"pos": Vector2(s.pos),
+				"sprite": str(s.hit_sprite),
+				"glow": s.glow,
+				"trail": tr,
+				"age": 0.0,
+				"dur": 0.36,
+			})
+		else:
+			next_shots.append(s)
+	_active_shots = next_shots
+
+	var next_rings: Array[Dictionary] = []
+	for rg in _active_rings:
+		rg.age = float(rg.age) + delta
+		if float(rg.age) < float(rg.dur):
+			next_rings.append(rg)
+	_active_rings = next_rings
+
+	var next_casings: Array[Dictionary] = []
+	for cs in _active_casings:
+		cs.age = float(cs.age) + delta
+		cs.pos = Vector2(cs.pos) + Vector2(cs.vel) * delta
+		cs.rot = float(cs.rot) + float(cs.vrot) * delta
+		if float(cs.age) < float(cs.dur):
+			next_casings.append(cs)
+	_active_casings = next_casings
+
+	var next_hits: Array[Dictionary] = []
+	for ht in _active_hits:
+		ht.age = float(ht.age) + delta
+		if float(ht.age) < float(ht.dur):
+			next_hits.append(ht)
+	_active_hits = next_hits
+
+	var next_smoke: Array[Dictionary] = []
+	for sm in _active_smoke:
+		sm.age = float(sm.age) + delta
+		sm.pos = Vector2(sm.pos) + Vector2(sm.vel) * delta
+		if float(sm.age) < float(sm.dur):
+			next_smoke.append(sm)
+	_active_smoke = next_smoke
+
+
 func _process(delta: float) -> void:
 	_poll_js_bridge()
 	sim_time += delta
 	if fire_impulse > 0.0:
-		fire_impulse = maxf(0.0, fire_impulse - delta * 2.3)
+		fire_impulse = maxf(0.0, fire_impulse - delta * 2.6)
 	if destroy_flash > 0.0:
 		destroy_flash = maxf(0.0, destroy_flash - delta * 1.8)
 
-	if sim_state == "fire":
-		var eff_cd := weapon_cooldown * (0.55 if overclock_on else 1.0)
+	var sim := _get_effective_sim()
+	var phase := str(sim.phase)
+
+	if phase == "fire":
+		var eff_cd := clampf(weapon_cooldown * (0.55 if overclock_on else 1.0), 0.14, 1.4)
 		var prev_c := int(floor((sim_time - delta) / eff_cd))
 		var cur_c := int(floor(sim_time / eff_cd))
-		if cur_c > prev_c:
-			fire_impulse = 1.0
+		if cur_c > prev_c or not _auto_was_firing:
+			_trigger_weapon_discharge()
+		_auto_was_firing = true
+	else:
+		_auto_was_firing = false
+
+	_step_live_projectiles(delta)
 
 	var cz := lerpf(_camera.zoom.x, target_zoom, clampf(delta * 12.0, 0.0, 1.0))
 	_camera.zoom = Vector2(cz, cz)
 
-	var sim := _get_effective_sim()
 	var cur_b := _hp_bucket(int(sim.hp))
 	if cur_b != _auto_last_bucket:
 		_auto_last_bucket = cur_b
@@ -790,61 +1009,72 @@ func _process(delta: float) -> void:
 	var dflash := float(sim.dest_flash)
 	var rot_rad := deg_to_rad(part_rot_deg)
 	var shake := Vector2.ZERO
-	if fimp > 0.12 or dflash > 0.08:
-		shake = Vector2(sin(sim_time * 92.0), cos(sim_time * 81.0)) * (fimp * 1.8 + dflash * 3.4)
+	if fimp > 0.15 or dflash > 0.08:
+		shake = Vector2(sin(sim_time * 92.0), cos(sim_time * 81.0)) * (fimp * 1.4 + dflash * 3.4)
 	_part_root.rotation = rot_rad
 	_part_root.position = shake
 
-	var recoil := (fimp * fimp * 9.5) if (has_weapon and fimp > 0.01) else 0.0
+	var recoil := (fimp * fimp * 8.5) if (has_weapon and not is_beam and fimp > 0.01) else 0.0
+	var sweep := _current_sweep_rad(phase)
+	var fire_angle := -PI * 0.5 + sweep
+	var fwd := Vector2.from_angle(fire_angle)
+
+	var pivot_px := Vector2.ZERO if visual_layer == "turret" else _turret_pivot_px()
 	if _turret_sprite.visible:
-		var sweep := sin(sim_time * 2.1) * 0.24 if (str(sim.phase) == "charge" or str(sim.phase) == "fire") else 0.0
 		_turret_sprite.rotation = sweep
-		_turret_sprite.position = Vector2(0.0, recoil).rotated(sweep)
-	elif not _compare_right_sprite.visible:
-		_base_sprite.position = Vector2(0.0, recoil)
+		_turret_sprite.position = pivot_px - fwd * recoil
+	elif not _compare_right_sprite.visible and visual_layer not in ["blueprint"]:
+		if not (item_type == "missile_variant" or _base_sprite.position.length() > 1.0):
+			_base_sprite.position = -fwd * (recoil * 0.45)
 
 	var dw := size_cells.x * CELL_PX
 	var dh := size_cells.y * CELL_PX
 
-	# GPU Beam Shader
-	var show_beam := has_weapon and is_beam and int(sim.hp) > 0 and fimp > 0.04
-	_beam_rect.visible = show_beam
-	if show_beam:
-		var is_trac := part_id.contains("tractor") or part_id.contains("manipulator")
+	# GPU Beam Shader anchored at EXACT emitter muzzle tip!
+	var rig := _current_rig()
+	var beam_active := has_weapon and is_beam and int(sim.hp) > 0 and (phase == "fire" or fimp > 0.04)
+	var is_mining_twin := str(rig.get("trail", "")) == "mining_twin"
+	var is_res_tex := str(rig.get("trail", "")) == "resonance_beam"
+	_beam_rect.visible = beam_active and not is_mining_twin and not is_res_tex
+	if _beam_rect.visible:
+		var is_trac := part_id.contains("tractor")
 		_beam_rect.material = _tractor_mat if is_trac else _beam_mat
-		var blen := maxf(120.0, dh * 1.55)
-		var bw := 18.0 + fimp * 18.0
+		var m_fl: Vector2 = WeaponRigs.muzzle_local_offset(part_id, 0)
+		var m_pos := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, m_fl, CELL_PX, 0.0)
+		var blen := 215.0
+		var bw := (56.0 if is_trac else (20.0 + fimp * 12.0)) * (1.25 if overclock_on else 1.0)
 		_beam_rect.size = Vector2(blen, bw)
-		_beam_rect.position = Vector2(-bw * 0.5, -dh * 0.46)
-		_beam_rect.rotation = -PI * 0.5
+		# Rotate around muzzle point: offset perpendicular by -bw*0.5
+		_beam_rect.position = m_pos - fwd.orthogonal() * (bw * 0.5)
+		_beam_rect.rotation = fire_angle
 		if is_trac:
 			_tractor_mat.set_shader_parameter("beam_length", blen)
 		else:
 			_beam_mat.set_shader_parameter("base_color", weapon_color)
-			_beam_mat.set_shader_parameter("intensity", (0.75 + fimp * 0.95) * (1.25 if overclock_on else 1.0))
-			_beam_mat.set_shader_parameter("beam_length", blen)
+			_beam_mat.set_shader_parameter("intensity", (0.88 + fimp * 0.65) * (1.25 if overclock_on else 1.0))
+			_beam_rect.material.set_shader_parameter("beam_length", blen)
 
-	# GPU Thruster Plume Shader
-	var show_plume := is_thruster and int(sim.hp) > 0 and (str(sim.phase) == "charge" or str(sim.phase) == "fire" or fimp > 0.05)
+	# GPU Thruster Plume Shader at exact nozzle exit
+	var show_plume := is_thruster and int(sim.hp) > 0 and (phase == "charge" or phase == "fire" or fimp > 0.05)
 	_plume_rect.visible = show_plume
 	if show_plume:
-		var boost := (1.45 if overclock_on else 1.15) if (str(sim.phase) == "fire" or fimp > 0.1) else (0.55 + 0.45 * float(sim.charge))
+		var boost := (1.45 if overclock_on else 1.15) if (phase == "fire" or fimp > 0.1) else (0.55 + 0.45 * float(sim.charge))
 		var pw := maxf(24.0, dw * 0.72)
-		var plen := (42.0 + dh * 0.55) * boost
+		var plen := (46.0 + dh * 0.55) * boost
 		_plume_rect.size = Vector2(plen, pw)
-		_plume_rect.position = Vector2(pw * 0.5, dh * 0.46)
+		_plume_rect.position = Vector2(pw * 0.5, dh * 0.48)
 		_plume_rect.rotation = PI * 0.5
 		_plume_mat.set_shader_parameter("thrust", clampf(boost, 0.2, 1.5))
 		_plume_mat.set_shader_parameter("boost_mix", 1.0 if overclock_on else 0.25)
 
 	# GPU Shield Arc Shader
-	var show_shield := is_shield and int(sim.hp) > 0 and (str(sim.phase) == "charge" or str(sim.phase) == "fire" or fimp > 0.05)
+	var show_shield := is_shield and int(sim.hp) > 0 and (phase == "charge" or phase == "fire" or fimp > 0.05)
 	_shield_rect.visible = show_shield
 	if show_shield:
 		var ssz := maxf(dw, dh) * 1.85
 		_shield_rect.size = Vector2(ssz, ssz)
 		_shield_rect.position = Vector2(-ssz * 0.5, -ssz * 0.5)
-		_shield_mat.set_shader_parameter("power_level", 1.0 if str(sim.phase) == "fire" else maxf(0.35, float(sim.charge)))
+		_shield_mat.set_shader_parameter("power_level", 1.0 if phase == "fire" else maxf(0.35, float(sim.charge)))
 		_shield_mat.set_shader_parameter("facing_angle", -PI * 0.5)
 		_shield_mat.set_shader_parameter("hit_flash", fimp)
 
@@ -886,28 +1116,174 @@ func _draw_foreground_fx(canvas: CanvasItem) -> void:
 
 	canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
 
-	if hp > 0 and phase != "offline":
-		if has_weapon and (phase == "charge" or phase == "fire"):
-			var muzzle_y := -dh * 0.48
-			var r_c := 5.0 + charge * 9.0
-			canvas.draw_circle(Vector2(0.0, muzzle_y), r_c, Color(weapon_color.r, weapon_color.g, weapon_color.b, 0.28 + charge * 0.45))
-			canvas.draw_circle(Vector2(0.0, muzzle_y), r_c * 0.42, Color(1.0, 1.0, 1.0, 0.45 + charge * 0.5))
+	var rig := _current_rig()
+	var pivot_px := Vector2.ZERO if visual_layer == "turret" else _turret_pivot_px()
+	var sweep := _current_sweep_rad(phase)
+	var fire_angle := -PI * 0.5 + sweep
+	var fwd := Vector2.from_angle(fire_angle)
+	var recoil := (fimp * fimp * 8.5) if (has_weapon and not is_beam and fimp > 0.01) else 0.0
+
+	# 1) Smoke puffs & Brass Chaingun Shell Casings
+	var smoke_tex: Texture2D = AssetLoader.get_sprite("smoke")
+	for sm in _active_smoke:
+		var t_sm := clampf(float(sm.age) / maxf(0.05, float(sm.dur)), 0.0, 1.0)
+		var r_sm := lerpf(float(sm.r0), float(sm.r1), t_sm)
+		var col_sm := Color(0.82, 0.86, 0.90, (1.0 - t_sm) * 0.42)
+		if smoke_tex != null:
+			canvas.draw_texture_rect(smoke_tex, Rect2(Vector2(sm.pos) - Vector2(r_sm, r_sm), Vector2(r_sm * 2.0, r_sm * 2.0)), false, col_sm)
+		else:
+			canvas.draw_circle(Vector2(sm.pos), r_sm, col_sm)
+
+	var casing_tex: Texture2D = AssetLoader.get_sprite("chaingun_casing")
+	for cs in _active_casings:
+		var t_cs := clampf(float(cs.age) / maxf(0.05, float(cs.dur)), 0.0, 1.0)
+		if casing_tex != null:
+			canvas.draw_set_transform(_part_root.position + Vector2(cs.pos).rotated(rot_rad), rot_rad + float(cs.rot), Vector2.ONE)
+			canvas.draw_texture_rect(casing_tex, Rect2(Vector2(-6.0, -3.5), Vector2(12.0, 7.0)), false, Color(1.0, 0.95, 0.78, 1.0 - t_cs))
+		canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+
+	# 2) Railgun Concentric Shockwave Rings along shot trajectory
+	var ring_tex: Texture2D = AssetLoader.get_sprite("railgun_ring")
+	for rg in _active_rings:
+		var t_rg := clampf(float(rg.age) / maxf(0.05, float(rg.dur)), 0.0, 1.0)
+		var r_sc := 0.55 + t_rg * 1.15
+		if ring_tex != null:
+			var rsz := Vector2(22.0, 44.0) * r_sc
+			canvas.draw_set_transform(_part_root.position + Vector2(rg.pos).rotated(rot_rad), rot_rad + float(rg.angle), Vector2.ONE)
+			canvas.draw_texture_rect(ring_tex, Rect2(-rsz * 0.5, rsz), false, Color(0.62, 0.95, 1.0, (1.0 - t_rg) * 0.88))
+			canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+
+	# 3) Authentic Cosmoteer Beams (Resonance Beam Texture, Mining Twin Beams, Ion Spikes + Hit Flare)
+	var blob_tex: Texture2D = AssetLoader.get_sprite("blob_glow")
+	if hp > 0 and phase != "offline" and has_weapon and not rig.is_empty():
+		var muzzles: Array = rig.get("muzzles", [Vector2(1.0, 0.0)])
+		var active_m: Vector2 = muzzles[posmod(_active_barrel_idx, maxi(1, muzzles.size()))] as Vector2
+		var muzzle_pt := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, active_m, CELL_PX, recoil)
+
+		# Charge glow at exact barrel muzzle tip(s) + charge bar beneath part
+		if phase == "charge" or phase == "fire":
+			for m_v in muzzles:
+				var mp := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, m_v as Vector2, CELL_PX, recoil)
+				var cr := 6.0 + charge * 11.0
+				if blob_tex != null:
+					canvas.draw_texture_rect(blob_tex, Rect2(mp - Vector2(cr, cr), Vector2(cr * 2.0, cr * 2.0)), false, Color(weapon_color.r, weapon_color.g, weapon_color.b, 0.32 + charge * 0.45))
+				canvas.draw_circle(mp, cr * 0.26, Color(1.0, 1.0, 1.0, 0.45 + charge * 0.5))
+
 			var bw := minf(dw * 0.92, 86.0)
-			var by := dh * 0.5 + 8.0
+			var by := dh * 0.5 + 10.0
 			canvas.draw_rect(Rect2(-bw * 0.5, by, bw, 5.0), Color(0.02, 0.05, 0.09, 0.88), true)
-			var fill_c := GOLD if charge >= 0.98 else weapon_color
-			canvas.draw_rect(Rect2(-bw * 0.5 + 1.0, by + 1.0, (bw - 2.0) * clampf(charge, 0.0, 1.0), 3.0), fill_c, true)
+			canvas.draw_rect(Rect2(-bw * 0.5 + 1.0, by + 1.0, (bw - 2.0) * clampf(charge, 0.0, 1.0), 3.0), GOLD if charge >= 0.98 else weapon_color, true)
 			canvas.draw_rect(Rect2(-bw * 0.5, by, bw, 5.0), Color(0.24, 0.52, 0.70, 0.9), false, 1.0)
 
-			if not is_beam and fimp > 0.04:
-				var travel := (1.0 - fimp) * 96.0
-				canvas.draw_circle(Vector2(0.0, muzzle_y - 3.0), 8.0 + fimp * 14.0, Color(1.0, 0.62, 0.22, fimp * 0.58))
-				canvas.draw_circle(Vector2(0.0, muzzle_y - 3.0), 4.0 + fimp * 6.0, Color(1.0, 0.97, 0.85, fimp * 0.92))
-				canvas.draw_line(Vector2(0.0, muzzle_y - travel), Vector2(0.0, muzzle_y - travel - 18.0), Color("#ffe59e"), 2.8)
+		# Authentic Textured Beams (Resonance Lance & Twin Mining Laser & Ion Spikes)
+		if is_beam and (phase == "fire" or fimp > 0.04):
+			var blen := 215.0
+			var trail_k := str(rig.get("trail", ""))
+			if trail_k == "mining_twin":
+				var sb_tex: Texture2D = AssetLoader.get_sprite("salvage_beam_tex")
+				var hit_pt := pivot_px + fwd * (blen + 28.0)
+				for m_v in muzzles:
+					var mp2 := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, m_v as Vector2, CELL_PX, 0.0)
+					var seg := hit_pt - mp2
+					if sb_tex != null:
+						canvas.draw_set_transform(_part_root.position + mp2.rotated(rot_rad), rot_rad + seg.angle(), Vector2.ONE)
+						canvas.draw_texture_rect(sb_tex, Rect2(Vector2(0.0, -9.0), Vector2(seg.length(), 18.0)), false, Color(1.0, 0.86, 0.35, 0.95))
+						canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+					else:
+						canvas.draw_line(mp2, hit_pt, Color("#ffd24c"), 4.0, true)
+				var spk: Texture2D = AssetLoader.get_sprite("exp_spark")
+				if spk != null:
+					var sr := 22.0 + 5.0 * sin(sim_time * 28.0)
+					canvas.draw_texture_rect(spk, Rect2(hit_pt - Vector2(sr, sr), Vector2(sr * 2.0, sr * 2.0)), false, Color(1.0, 0.92, 0.55, 0.95))
+			elif trail_k == "resonance_beam":
+				var rb_tex: Texture2D = AssetLoader.get_sprite("resonance_beam_tex")
+				var aura_tex: Texture2D = AssetLoader.get_sprite("resonance_hit_aura")
+				var end_r := muzzle_pt + fwd * blen
+				if rb_tex != null:
+					canvas.draw_set_transform(_part_root.position + muzzle_pt.rotated(rot_rad), rot_rad + fire_angle, Vector2.ONE)
+					canvas.draw_texture_rect(rb_tex, Rect2(Vector2(0.0, -18.0), Vector2(blen, 36.0)), false, Color(1.0, 0.48, 0.16, 0.96))
+					canvas.draw_line(Vector2.ZERO, Vector2(blen, 0.0), Color(1.0, 0.95, 0.82, 0.92), 3.2, true)
+					canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+				if aura_tex != null:
+					var ar := 30.0 + 6.0 * sin(sim_time * 18.0)
+					canvas.draw_texture_rect(aura_tex, Rect2(muzzle_pt - Vector2(ar * 0.6, ar * 0.6), Vector2(ar * 1.2, ar * 1.2)), false, Color(1.0, 0.55, 0.2, 0.85))
+					canvas.draw_texture_rect(aura_tex, Rect2(end_r - Vector2(ar, ar), Vector2(ar * 2.0, ar * 2.0)), false, Color(1.0, 0.62, 0.25, 0.95))
+			else:
+				var end_b := muzzle_pt + fwd * blen
+				var spk_i: Texture2D = AssetLoader.get_sprite(str(rig.get("muzzle_sprite", "ion_spikes")))
+				if spk_i != null:
+					var ms_i := 24.0 + 4.0 * sin(sim_time * 24.0)
+					canvas.draw_set_transform(_part_root.position + muzzle_pt.rotated(rot_rad), rot_rad + sim_time * 4.5, Vector2.ONE)
+					canvas.draw_texture_rect(spk_i, Rect2(Vector2(-ms_i, -ms_i), Vector2(ms_i * 2.0, ms_i * 2.0)), false, Color(1.0, 0.55, 0.62, 0.92))
+					canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+				var hit_i: Texture2D = AssetLoader.get_sprite(str(rig.get("hit_sprite", "ion_hit")))
+				if hit_i != null:
+					var hs_i := 28.0 + 5.0 * cos(sim_time * 20.0)
+					canvas.draw_set_transform(_part_root.position + end_b.rotated(rot_rad), rot_rad - sim_time * 6.0, Vector2.ONE)
+					canvas.draw_texture_rect(hit_i, Rect2(Vector2(-hs_i, -hs_i), Vector2(hs_i * 2.0, hs_i * 2.0)), false, Color(1.0, 0.72, 0.78, 0.96))
+					canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
 
-		if is_power and (phase == "charge" or phase == "fire" or fimp > 0.05):
-			var p_glow := 0.35 + 0.45 * (0.5 + 0.5 * sin(sim_time * 7.0)) + fimp * 0.3
-			canvas.draw_circle(Vector2.ZERO, minf(dw, dh) * 0.44, Color(0.58, 1.0, 0.54, 0.24 * p_glow))
+		# Authentic Muzzle Shoot Flash Sprite right at the active barrel tip!
+		if not is_beam and fimp > 0.08:
+			var m_spr_key := str(rig.get("muzzle_sprite", "muzzle_cannon"))
+			var m_tex: Texture2D = AssetLoader.get_sprite(m_spr_key)
+			var m_sz := (rig.get("muzzle_size", Vector2(1.6, 1.2)) as Vector2) * CELL_PX * (0.65 + 0.55 * fimp)
+			if blob_tex != null:
+				var gr := maxf(m_sz.x, m_sz.y) * 0.72
+				canvas.draw_texture_rect(blob_tex, Rect2(muzzle_pt - Vector2(gr, gr), Vector2(gr * 2.0, gr * 2.0)), false, Color(weapon_color.r, weapon_color.g, weapon_color.b, fimp * 0.62))
+			if m_tex != null:
+				canvas.draw_set_transform(_part_root.position + muzzle_pt.rotated(rot_rad), rot_rad + fire_angle, Vector2.ONE)
+				# Anchor flame base near muzzle tip so blast projects forward (+X) out of barrel!
+				var anchor := Vector2(-m_sz.x * 0.18, -m_sz.y * 0.5) if m_spr_key in ["muzzle_cannon", "muzzle_chaingun", "muzzle_pd"] else (-m_sz * 0.5)
+				canvas.draw_texture_rect(m_tex, Rect2(anchor, m_sz), false, Color(1.0, 0.98, 0.92, clampf(fimp * 1.25, 0.0, 1.0)))
+				canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+
+	# 4) Live Flying Authentic Cosmoteer Projectiles!
+	for s in _active_shots:
+		var spos := Vector2(s.pos)
+		var sang := float(s.angle) + float(s.spin)
+		var ssz: Vector2 = s.size
+		var sglow: Color = s.glow
+		var str_k := str(s.trail)
+		if blob_tex != null:
+			var hr := maxf(ssz.x, ssz.y) * 0.78
+			canvas.draw_texture_rect(blob_tex, Rect2(spos - Vector2(hr, hr), Vector2(hr * 2.0, hr * 2.0)), false, Color(sglow.r, sglow.g, sglow.b, 0.42))
+		if str_k == "mine_spin":
+			canvas.draw_arc(spos, 28.0, 0.0, TAU, 24, Color(1.0, 0.28, 0.32, 0.35 + 0.2 * sin(sim_time * 12.0)), 1.3, true)
+		elif str_k.begins_with("missile"):
+			var back_dir := -Vector2.from_angle(float(s.angle))
+			var tail_pos := spos + back_dir * (ssz.x * 0.48)
+			canvas.draw_circle(tail_pos, 7.5, Color(1.0, 0.65, 0.22, 0.82))
+			canvas.draw_circle(tail_pos, 3.8, Color(1.0, 0.98, 0.86, 0.95))
+		elif str_k == "disruptor_arc":
+			var dl_tex: Texture2D = AssetLoader.get_sprite("disruptor_lightning")
+			if dl_tex != null:
+				canvas.draw_set_transform(_part_root.position + spos.rotated(rot_rad), rot_rad + sim_time * 16.0, Vector2.ONE)
+				canvas.draw_texture_rect(dl_tex, Rect2(Vector2(-24.0, -18.0), Vector2(48.0, 36.0)), false, Color(0.75, 0.96, 1.0, 0.85))
+				canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+		var stex: Texture2D = AssetLoader.get_sprite(str(s.sprite))
+		if stex != null:
+			canvas.draw_set_transform(_part_root.position + spos.rotated(rot_rad), rot_rad + sang, Vector2.ONE)
+			canvas.draw_texture_rect(stex, Rect2(-ssz * 0.5, ssz), false, Color.WHITE)
+			canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+
+	# 5) Authentic Cosmoteer Impact Hit Bursts!
+	for ht in _active_hits:
+		var t_h := clampf(float(ht.age) / maxf(0.05, float(ht.dur)), 0.0, 1.0)
+		var hpos := Vector2(ht.pos)
+		var htex: Texture2D = AssetLoader.get_sprite(str(ht.sprite))
+		var hrad := (26.0 + 30.0 * t_h) * (1.45 if str(ht.trail) == "missile_nuke" else 1.0)
+		if blob_tex != null:
+			var hglow: Color = ht.glow
+			canvas.draw_texture_rect(blob_tex, Rect2(hpos - Vector2(hrad, hrad), Vector2(hrad * 2.0, hrad * 2.0)), false, Color(hglow.r, hglow.g, hglow.b, (1.0 - t_h) * 0.55))
+		if htex != null:
+			canvas.draw_set_transform(_part_root.position + hpos.rotated(rot_rad), rot_rad + t_h * 1.4, Vector2.ONE)
+			canvas.draw_texture_rect(htex, Rect2(Vector2(-hrad, -hrad), Vector2(hrad * 2.0, hrad * 2.0)), false, Color(1.0, 0.96, 0.90, 1.0 - t_h * 0.85))
+			canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+
+	if hp > 0 and phase != "offline" and is_power and (phase == "charge" or phase == "fire" or fimp > 0.05):
+		var p_glow := 0.35 + 0.45 * (0.5 + 0.5 * sin(sim_time * 7.0)) + fimp * 0.3
+		canvas.draw_circle(Vector2.ZERO, minf(dw, dh) * 0.44, Color(0.58, 1.0, 0.54, 0.24 * p_glow))
 
 	if hp == 0:
 		for i in 3:
@@ -915,8 +1291,6 @@ func _draw_foreground_fx(canvas: CanvasItem) -> void:
 			var sx := sin(sim_time * 1.6 + float(i) * 2.1) * (dw * 0.16)
 			var sy := -p * (dh * 0.45)
 			canvas.draw_circle(Vector2(sx, sy), 4.0 + p * 9.0, Color(0.45, 0.50, 0.56, (1.0 - p) * 0.34))
-		if sin(sim_time * 19.0) > 0.55:
-			canvas.draw_polyline(PackedVector2Array([Vector2(-5.0, 3.0), Vector2(4.0, -7.0), Vector2(11.0, -2.0)]), GOLD, 1.4)
 
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _compare_right_sprite.visible:

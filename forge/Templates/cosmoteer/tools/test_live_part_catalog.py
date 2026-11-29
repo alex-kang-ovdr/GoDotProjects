@@ -35,6 +35,20 @@ class LivePartCatalogTests(unittest.TestCase):
 
         self.assertGreaterEqual(len(data["sfx_uris"]), 17)
         self.assertGreaterEqual(len(data["resource_icons"]), 18)
+        self.assertIn("vfx_sprites", data)
+        for vfx_k in (
+            "muzzle_cannon", "muzzle_laser_large", "muzzle_railgun", "railgun_ring",
+            "chaingun_casing", "resonance_beam_tex", "salvage_beam_tex", "ion_spikes",
+            "shot_bullet_large", "shot_missile_nuke", "hit_cannon_large", "blob_glow",
+        ):
+            self.assertIn(vfx_k, data["vfx_sprites"], f"missing VFX sprite rect: {vfx_k}")
+
+        by_id = {p["id"]: p for p in parts}
+        self.assertEqual(by_id["cosmoteer.cannon_deck"]["rig"]["pattern"], "alternating")
+        self.assertEqual(len(by_id["cosmoteer.cannon_deck"]["rig"]["muzzles"]), 2)
+        self.assertEqual(by_id["cosmoteer.mining_laser_small"]["rig"]["pattern"], "twin_beam")
+        self.assertEqual(len(by_id["cosmoteer.missile_launcher"]["rig"]["muzzles"]), 3)
+        self.assertEqual(by_id["cosmoteer.missile_launcher_nuke"]["rig"]["shot_sprite"], "shot_missile_nuke")
 
         if META_BIN.is_file():
             ext_meta = json.loads(META_BIN.read_text(encoding="utf-8"))

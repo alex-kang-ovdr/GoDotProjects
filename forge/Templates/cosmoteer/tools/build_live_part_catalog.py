@@ -370,17 +370,70 @@ def infer_sfx_kind(pid: str) -> str:
 
 
 def weapon_tint_hex(pid: str) -> str:
-    if "ion" in pid or "resonance" in pid:
-        return "#ff5c7c"
+    if "ion" in pid:
+        return "#ff2038"
+    if "resonance" in pid:
+        return "#ff4a14"
     if "laser" in pid:
-        return "#ff6458"
-    if "disruptor" in pid or "tractor" in pid or "manipulator" in pid:
-        return "#5cd6ff"
+        return "#ff281e"
+    if "disruptor" in pid:
+        return "#d8ff24"
+    if "tractor" in pid:
+        return "#5ce8ff"
+    if "manipulator" in pid:
+        return "#48ffaa"
     if "mining" in pid:
-        return "#ffd24c"
+        return "#ffbe3c"
     if "railgun" in pid:
-        return "#7ef2ff"
-    return "#ffbe64"
+        return "#62e8ff"
+    return "#ff9248"
+
+
+def parse_weapon_rigs() -> dict[str, dict[str, Any]]:
+    rig_path = ROOT / "sim" / "weapon_rigs.gd"
+    if not rig_path.is_file():
+        return {}
+    txt = rig_path.read_text(encoding="utf-8")
+    m = re.search(r"const\s+RIGS\s*:=\s*\{(.*?)\n\}", txt, re.S)
+    if not m:
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    cur_id = ""
+    cur: dict[str, Any] = {}
+    for raw_line in m.group(1).splitlines():
+        s = raw_line.strip()
+        if not s or s.startswith("#"):
+            continue
+        km = re.match(r'^"(cosmoteer\.[^"]+)"\s*:\s*\{', s)
+        if km:
+            cur_id = km.group(1)
+            cur = {}
+            continue
+        if cur_id and s.startswith("},"):
+            out[cur_id] = cur
+            cur_id = ""
+            continue
+        if not cur_id:
+            continue
+        vm = re.match(r'^"([^"]+)"\s*:\s*Vector2\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)', s)
+        if vm:
+            cur[vm.group(1)] = [float(vm.group(2)), float(vm.group(3))]
+            continue
+        am = re.match(r'^"muzzles"\s*:\s*\[(.*)\]', s)
+        if am:
+            cur["muzzles"] = [
+                [float(a), float(b)]
+                for a, b in re.findall(r"Vector2\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)", am.group(1))
+            ]
+            continue
+        bm = re.match(r'^"([^"]+)"\s*:\s*(true|false)', s)
+        if bm:
+            cur[bm.group(1)] = bm.group(2) == "true"
+            continue
+        sm = re.match(r'^"([^"]+)"\s*:\s*"([^"]*)"', s)
+        if sm:
+            cur[sm.group(1)] = sm.group(2)
+    return out
 
 
 def build_catalog_payload(data_root: Path) -> dict[str, Any]:
@@ -390,6 +443,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
     idx_doc = json.loads((ROOT / "data" / "asset_index.json").read_text(encoding="utf-8"))
     ko_names = parse_shipyard_ko_names()
     extra_stats = parse_combat_extra_stats()
+    weapon_rigs = parse_weapon_rigs()
 
     bundled_dir = ROOT / "assets" / "bundled"
     atlas_meta = json.loads((bundled_dir / "web_atlas.json").read_text(encoding="utf-8"))
@@ -450,6 +504,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
             arc = float(merged_stats.get("firing_arc_deg") or (180 if has_turret else 18))
             pen = float(merged_stats.get("pierce") or (12 if "railgun" in pid else (4 if "cannon_large" in pid or "cannon_deck" in pid else 0)))
             heat_shot = float(merged_stats.get("heat_per_shot") or round(dmg * 0.04, 1))
+            rig_info = weapon_rigs.get(pid)
             weapon_block = {
                 "damage": dmg,
                 "cooldown": round(cd, 3),
@@ -458,7 +513,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
                 "firing_arc_deg": arc,
                 "penetration": pen,
                 "heat": heat_shot,
-                "color": weapon_tint_hex(pid),
+                "color": str(rig_info.get("glow")) if rig_info and rig_info.get("glow") else weapon_tint_hex(pid),
             }
 
         src_rec = idx_doc.get("part_sprites", {}).get(pid, {})
@@ -484,6 +539,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
             "has_turret": has_turret,
             "has_overclock": has_overclock,
             "sfx": infer_sfx_kind(pid),
+            "rig": weapon_rigs.get(pid),
             "verification": {
                 "cutaway": "cutaway" in rects,
                 "roof": "roof" in rects,
@@ -544,6 +600,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
             "has_turret": False,
             "has_overclock": True,
             "sfx": "shot_missile",
+            "rig": weapon_rigs.get(vid),
             "verification": {
                 "cutaway": bool(srect),
                 "roof": True,
@@ -662,6 +719,11 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
         for k, v in atlas_meta.get("sprites", {}).items()
         if k.startswith("res_")
     }
+    vfx_sprites = {
+        k: v
+        for k, v in atlas_meta.get("sprites", {}).items()
+        if not k.startswith("res_")
+    }
 
     return {
         "schema_version": 1,
@@ -674,6 +736,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
         "damage_atlas_uri": ext_atlases["uris"]["damage"],
         "blueprint_atlas_uri": ext_atlases["uris"]["blueprint"],
         "resource_icons": resource_icons,
+        "vfx_sprites": vfx_sprites,
         "sfx_uris": sfx_uris,
         "parts": parts_out,
     }
@@ -1228,6 +1291,10 @@ let state = {
   simTime: 0,
   fireImpulse: 0,
   destroyFlash: 0,
+  shotSeq: 0,
+  canvasShots: [],
+  canvasRings: [],
+  canvasHits: [],
   previewEngine: (location.protocol === "file:" ? "2d" : "godot"),
   godotReady: false,
   lights: { crew: true, room: true, fire: false, alarm: false, normal: false },
@@ -1479,7 +1546,7 @@ function pushStateToGodot(extra = {}) {
   const p = CATALOG_DATA.parts.find(x => x.id === state.selectedId);
   if (!p) return;
   const eff = getEffectivePart(p);
-  const isBeam = !!eff.weapon && /laser|ion|mining|resonance|tractor|manipulator|disruptor/.test(p.id);
+  const isBeam = p.rig ? !!p.rig.is_beam : (!!eff.weapon && /ion_beam|mining|resonance|tractor|manipulator/.test(p.id));
   const payload = Object.assign({
     part_id: p.id,
     sprite_key: p.sprite_key || "",
@@ -1514,8 +1581,28 @@ function pushStateToGodot(extra = {}) {
 
 let _rafId = 0;
 let _lastTs = 0;
+function spawnCanvasShotForSelected() {
+  const p = CATALOG_DATA.parts.find(x => x.id === state.selectedId);
+  if (!p || !p.rig || p.rig.is_beam) return;
+  const muzzles = p.rig.muzzles || [[1.2, 0]];
+  const mIdx = (p.rig.pattern === "alternating" && muzzles.length > 1) ? (state.shotSeq % muzzles.length) : 0;
+  state.shotSeq++;
+  const sweep = (state.simState === "charge" || state.simState === "fire" || state.simState === "auto") ? Math.sin(state.simTime * 2.1) * 0.24 : 0;
+  const aimAngle = (p.has_turret ? sweep : 0) - Math.PI * 0.5;
+  state.canvasShots.push({
+    partId: p.id,
+    muzzle: muzzles[mIdx],
+    aimAngle,
+    distCells: 0,
+    maxCells: p.rig.trail === "mine_spin" ? 3.2 : 5.6,
+    speedCells: p.rig.trail === "railgun_rings" ? 13.5 : (p.rig.trail === "mine_spin" ? 3.6 : 8.5),
+    age: 0,
+    nextRingCells: 0.55,
+    rig: p.rig,
+  });
+}
 function isSimAnimated() {
-  return (state.simState !== "idle" && state.simState !== "offline") || state.fireImpulse > 0.01 || state.destroyFlash > 0.01;
+  return (state.simState !== "idle" && state.simState !== "offline") || state.fireImpulse > 0.01 || state.destroyFlash > 0.01 || state.canvasShots.length > 0 || state.canvasRings.length > 0 || state.canvasHits.length > 0;
 }
 function ensureSimLoop() {
   if (_rafId || !isSimAnimated()) return;
@@ -1531,7 +1618,35 @@ function ensureSimLoop() {
       const cd = Math.max(0.22, Math.min(1.4, (p?.weapon?.cooldown || 0.75) * (state.overclock ? 0.55 : 1.0)));
       if (Math.floor(state.simTime / cd) > Math.floor((state.simTime - dt) / cd)) {
         state.fireImpulse = 1.0;
+        spawnCanvasShotForSelected();
       }
+    } else if (state.simState === "auto") {
+      const cyc = state.simTime % 9.6;
+      const prevCyc = Math.max(0, state.simTime - dt) % 9.6;
+      if (cyc >= 3.8 && cyc < 5.8 && Math.floor((cyc - 3.8) / 0.85) > Math.floor(Math.max(0, prevCyc - 3.8) / 0.85)) {
+        spawnCanvasShotForSelected();
+      }
+    }
+    for (let i = state.canvasShots.length - 1; i >= 0; i--) {
+      const s = state.canvasShots[i];
+      s.age += dt;
+      s.distCells += s.speedCells * dt;
+      if (s.rig.trail === "railgun_rings" && s.distCells >= s.nextRingCells) {
+        state.canvasRings.push({ muzzle: s.muzzle, aimAngle: s.aimAngle, distCells: s.distCells, age: 0, maxAge: 0.36 });
+        s.nextRingCells += 0.75;
+      }
+      if (s.distCells >= s.maxCells) {
+        state.canvasHits.push({ muzzle: s.muzzle, aimAngle: s.aimAngle, distCells: s.maxCells, sprite: s.rig.hit_sprite, glow: s.rig.glow, age: 0, maxAge: 0.28 });
+        state.canvasShots.splice(i, 1);
+      }
+    }
+    for (let i = state.canvasRings.length - 1; i >= 0; i--) {
+      state.canvasRings[i].age += dt;
+      if (state.canvasRings[i].age >= state.canvasRings[i].maxAge) state.canvasRings.splice(i, 1);
+    }
+    for (let i = state.canvasHits.length - 1; i >= 0; i--) {
+      state.canvasHits[i].age += dt;
+      if (state.canvasHits[i].age >= state.canvasHits[i].maxAge) state.canvasHits.splice(i, 1);
     }
     renderPreview();
     if (isSimAnimated()) _rafId = requestAnimationFrame(tick);
@@ -1554,7 +1669,7 @@ function setSimState(st) {
   state.simState = st;
   state.simTime = 0;
   if (st === "offline" || st === "idle" || st === "charge" || st === "auto") { state.simHpPct = 100; state.fireImpulse = 0; }
-  else if (st === "fire") { state.simHpPct = 100; state.fireImpulse = 1.0; playSelectedSfx(); }
+  else if (st === "fire") { state.simHpPct = 100; state.fireImpulse = 1.0; spawnCanvasShotForSelected(); playSelectedSfx(); }
   else if (st === "damaged") { state.simHpPct = 28; state.fireImpulse = 0; }
   else if (st === "destroyed") { state.simHpPct = 0; state.destroyFlash = 1.0; playSfx("destroyed"); }
   syncStatePreviewUi();
@@ -1581,6 +1696,7 @@ function setSimHpPct(pct) {
 function triggerOneShot() {
   if (state.simHpPct === 0) { state.simHpPct = 100; state.simState = "idle"; }
   state.fireImpulse = 1.0;
+  spawnCanvasShotForSelected();
   playSelectedSfx();
   syncStatePreviewUi();
   pushStateToGodot({ trigger_shot: true });
@@ -1759,30 +1875,51 @@ function drawPartToCanvas(canvas, eff, opts = {}) {
   }
 
   if (!srcImg || !srcRect) return;
-  const maxW = turRect ? Math.max(srcRect[2], turRect[2] * 0.85) : srcRect[2];
-  const maxH = turRect ? Math.max(srcRect[3], turRect[3] * 0.85) : srcRect[3];
-  const scale = Math.min((cw * pad) / Math.max(1, maxW), (ch * pad) / Math.max(1, maxH));
-  const dw = srcRect[2] * scale, dh = srcRect[3] * scale;
+  const baseCellPx = (srcImg === mainAtlasImg) ? (CATALOG_DATA.cell_px || 44) : (CATALOG_DATA.ext_cell_px || 36);
+  const mainCellPx = CATALOG_DATA.cell_px || 44;
+  const turUnitRatio = baseCellPx / mainCellPx;
+  const gridW = p.size[0] * baseCellPx, gridH = p.size[1] * baseCellPx;
+  const rig = p.rig || null;
+  const pivC = (rig && rig.pivot) ? rig.pivot : [0, 0];
+  const pivSrcX = (layer === "turret" ? 0 : pivC[0] * baseCellPx);
+  const pivSrcY = (layer === "turret" ? 0 : pivC[1] * baseCellPx);
+  const protrudesUp = (layer !== "turret") && (srcRect[3] > gridH + 2) && (layer === "cutaway" || layer === "blueprint" || p.item_type === "missile_variant");
+  const hullOffSrcY = protrudesUp ? (gridH - srcRect[3]) * 0.5 : 0;
 
-  const recoil = (!isThumb && sim && eff.weapon) ? (sim.fireImp * sim.fireImp * 9 * dpr) : 0;
-  const sweep = (!isThumb && sim && (sim.phase === "charge" || sim.phase === "fire")) ? Math.sin(sim.t * 2.1) * 0.24 : 0;
+  const turSrcW = turRect ? turRect[2] * turUnitRatio : 0;
+  const turSrcH = turRect ? turRect[3] * turUnitRatio : 0;
+  const halfExtX = Math.max(srcRect[2] * 0.5, turRect ? Math.abs(pivSrcX) + turSrcW * 0.46 : 0);
+  const halfExtY = Math.max(Math.abs(hullOffSrcY) + srcRect[3] * 0.5, turRect ? Math.abs(pivSrcY) + turSrcH * 0.46 : 0);
+  const scale = Math.min((cw * pad) / Math.max(1, halfExtX * 2), (ch * pad) / Math.max(1, halfExtY * 2));
+  const dw = srcRect[2] * scale, dh = srcRect[3] * scale;
+  const cellS = baseCellPx * scale;
+  const hullOffY = hullOffSrcY * scale;
+
+  const recoil = (!isThumb && sim && eff.weapon) ? (sim.fireImp * sim.fireImp * 0.18 * cellS) : 0;
+  const sweep = (!isThumb && sim && p.has_turret && (sim.phase === "charge" || sim.phase === "fire")) ? Math.sin(sim.t * 2.1) * 0.24 : 0;
+  const aimAngle = sweep - Math.PI * 0.5;
+  const fx = Math.cos(aimAngle), fy = Math.sin(aimAngle);
+  const lx = -fy, ly = fx;
 
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(rotRad);
   if (dmg === "destroyed") ctx.filter = "brightness(0.45) contrast(1.1)";
 
+  const fixedRecoilY = (turRect || (rig && rig.is_beam)) ? 0 : recoil;
   if (layer === "lit_bump" && p.normal_rect && normalAtlasImg && srcImg === mainAtlasImg) {
-    drawLitBumpRect(ctx, srcImg, srcRect, normalAtlasImg, p.normal_rect, -dw * 0.5, -dh * 0.5 + (turRect ? 0 : recoil), dw, dh, Number(eff.stats.bump_strength ?? 1.15), Number(eff.stats.light_intensity ?? 0.95), state.lightX, state.lightY);
+    drawLitBumpRect(ctx, srcImg, srcRect, normalAtlasImg, p.normal_rect, -dw * 0.5, -dh * 0.5 + hullOffY + fixedRecoilY, dw, dh, Number(eff.stats.bump_strength ?? 1.15), Number(eff.stats.light_intensity ?? 0.95), state.lightX, state.lightY);
   } else {
-    ctx.drawImage(srcImg, srcRect[0], srcRect[1], srcRect[2], srcRect[3], -dw * 0.5, -dh * 0.5 + (turRect ? 0 : recoil), dw, dh);
+    ctx.drawImage(srcImg, srcRect[0], srcRect[1], srcRect[2], srcRect[3], -dw * 0.5, -dh * 0.5 + hullOffY + fixedRecoilY, dw, dh);
   }
 
   if (turRect && mainAtlasImg) {
-    const tw = turRect[2] * scale, th = turRect[3] * scale;
+    const tw = turSrcW * scale, th = turSrcH * scale;
+    const turRecoil = (rig && rig.is_beam) ? 0 : recoil;
     ctx.save();
+    ctx.translate(pivSrcX * scale - fx * turRecoil, pivSrcY * scale - fy * turRecoil);
     ctx.rotate(sweep);
-    ctx.drawImage(mainAtlasImg, turRect[0], turRect[1], turRect[2], turRect[3], -tw * 0.5, -th * 0.5 + recoil, tw, th);
+    ctx.drawImage(mainAtlasImg, turRect[0], turRect[1], turRect[2], turRect[3], -tw * 0.5, -th * 0.5, tw, th);
     ctx.restore();
   }
 
@@ -1790,24 +1927,103 @@ function drawPartToCanvas(canvas, eff, opts = {}) {
   if (livTint && layer !== "blueprint" && layer !== "normal") {
     ctx.globalCompositeOperation = "source-atop";
     ctx.fillStyle = livTint;
-    ctx.fillRect(-dw * 0.6, -dh * 0.6, dw * 1.2, dh * 1.2);
+    ctx.fillRect(-halfExtX * scale * 1.15, -halfExtY * scale * 1.15, halfExtX * scale * 2.3, halfExtY * scale * 2.3);
     ctx.globalCompositeOperation = "source-over";
   }
 
-  // Live firing / plume / shield VFX in 2D Canvas inspector
-  if (!isThumb && sim && sim.hpPct > 0 && sim.phase !== "offline") {
-    if (eff.weapon && sim.fireImp > 0.05) {
-      const my = -dh * 0.48;
+  // Authentic Cosmoteer Barrel-Tip Muzzles, Projectiles, Beams & Hit VFX in 2D Canvas Inspector
+  if (!isThumb && sim && sim.hpPct > 0 && sim.phase !== "offline" && mainAtlasImg) {
+    const vfx = CATALOG_DATA.vfx_sprites || {};
+    const pivX = pivSrcX * scale, pivY = pivSrcY * scale;
+    const drawVfxSprite = (key, x, y, wCells, hCells, ang, alpha = 1.0) => {
+      const r = vfx[key];
+      if (!r) return;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      const sw = wCells * cellS, sh = hCells * cellS;
+      ctx.drawImage(mainAtlasImg, r[0], r[1], r[2], r[3], -sw * 0.5, -sh * 0.5, sw, sh);
+      ctx.restore();
+    };
+
+    if (rig && rig.is_beam && (sim.phase === "fire" || sim.fireImp > 0.05)) {
+      const bPow = sim.phase === "fire" ? (0.85 + 0.15 * Math.sin(sim.t * 26)) : sim.fireImp;
+      const muzzles = rig.muzzles || [[1.2, 0]];
+      const beamLen = 4.2 * cellS;
+      const tgtX = pivX + fx * (muzzles[0][0] * cellS + beamLen);
+      const tgtY = pivY + fy * (muzzles[0][0] * cellS + beamLen);
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = eff.weapon.color || "#6ef2ff";
-      ctx.lineWidth = (4 + sim.fireImp * 8) * dpr;
-      ctx.beginPath();
-      ctx.moveTo(0, my);
-      ctx.lineTo(0, my - (isThumb ? 20 : 85 * dpr));
-      ctx.stroke();
+      for (const mz of muzzles) {
+        const mx = pivX + fx * (mz[0] * cellS) + lx * (mz[1] * cellS);
+        const my = pivY + fy * (mz[0] * cellS) + ly * (mz[1] * cellS);
+        const ex = rig.pattern === "twin_beam" ? tgtX : (mx + fx * beamLen);
+        const ey = rig.pattern === "twin_beam" ? tgtY : (my + fy * beamLen);
+        const segLen = Math.hypot(ex - mx, ey - my);
+        const segAng = Math.atan2(ey - my, ex - mx);
+        if (rig.trail === "resonance_beam" && vfx.resonance_beam_tex) {
+          drawVfxSprite("resonance_beam_tex", (mx + ex) * 0.5, (my + ey) * 0.5, segLen / cellS, 0.95, segAng, bPow);
+        } else if ((rig.trail === "mining_twin" || rig.trail === "manipulator_beam") && vfx.salvage_beam_tex) {
+          drawVfxSprite("salvage_beam_tex", (mx + ex) * 0.5, (my + ey) * 0.5, segLen / cellS, 0.55, segAng, bPow);
+        } else {
+          ctx.strokeStyle = rig.glow || eff.weapon?.color || "#ff2838";
+          ctx.lineWidth = (rig.trail === "tractor_cone" ? 16 : 9) * bPow * dpr;
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.88)";
+          ctx.lineWidth = 3.2 * bPow * dpr;
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+        }
+        drawVfxSprite(rig.muzzle_sprite, mx, my, rig.muzzle_size[0], rig.muzzle_size[1], segAng, bPow * 0.92);
+        if (rig.pattern !== "twin_beam") {
+          drawVfxSprite(rig.hit_sprite, ex, ey, rig.muzzle_size[0] * 1.15, rig.muzzle_size[1] * 1.15, sim.t * 4, bPow * 0.9);
+        }
+      }
+      if (rig.pattern === "twin_beam") {
+        drawVfxSprite(rig.hit_sprite, tgtX, tgtY, 1.1, 1.1, sim.t * 6, bPow * 0.95);
+      }
+      ctx.restore();
+    } else if (rig && !rig.is_beam) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      if (sim.fireImp > 0.25) {
+        const muzzles = rig.muzzles || [[1.2, 0]];
+        const mIdx = (rig.pattern === "alternating" && muzzles.length > 1) ? ((Math.max(0, state.shotSeq - 1)) % muzzles.length) : 0;
+        const mz = muzzles[mIdx];
+        const mx = pivX + fx * (mz[0] * cellS - recoil) + lx * (mz[1] * cellS);
+        const my = pivY + fy * (mz[0] * cellS - recoil) + ly * (mz[1] * cellS);
+        const fAlpha = Math.min(1, (sim.fireImp - 0.2) * 1.35);
+        drawVfxSprite(rig.muzzle_sprite, mx + fx * (rig.muzzle_size[0] * cellS * 0.28), my + fy * (rig.muzzle_size[0] * cellS * 0.28), rig.muzzle_size[0], rig.muzzle_size[1], aimAngle, fAlpha);
+      }
+      for (const rg of state.canvasRings) {
+        const rfx = Math.cos(rg.aimAngle), rfy = Math.sin(rg.aimAngle);
+        const rlx = -rfy, rly = rfx;
+        const rx = pivX + rfx * ((rg.muzzle[0] + rg.distCells) * cellS) + rlx * (rg.muzzle[1] * cellS);
+        const ry = pivY + rfy * ((rg.muzzle[0] + rg.distCells) * cellS) + rly * (rg.muzzle[1] * cellS);
+        const k = rg.age / rg.maxAge;
+        drawVfxSprite("railgun_ring", rx, ry, 0.75 + k * 0.85, 1.35 + k * 1.4, rg.aimAngle, (1 - k) * 0.85);
+      }
+      for (const sh of state.canvasShots) {
+        const sfxX = Math.cos(sh.aimAngle), sfxY = Math.sin(sh.aimAngle);
+        const slx = -sfxY, sly = sfxX;
+        const sx = pivX + sfxX * ((sh.muzzle[0] + sh.distCells) * cellS) + slx * (sh.muzzle[1] * cellS);
+        const sy = pivY + sfxY * ((sh.muzzle[0] + sh.distCells) * cellS) + sly * (sh.muzzle[1] * cellS);
+        drawVfxSprite("blob_glow", sx, sy, sh.rig.shot_size[0] * 1.35, sh.rig.shot_size[1] * 1.65, sh.aimAngle, 0.42);
+        ctx.globalCompositeOperation = "source-over";
+        drawVfxSprite(sh.rig.shot_sprite, sx, sy, sh.rig.shot_size[0], sh.rig.shot_size[1], sh.rig.trail === "mine_spin" ? sh.age * 4.5 : sh.aimAngle, 1.0);
+        ctx.globalCompositeOperation = "lighter";
+      }
+      for (const ht of state.canvasHits) {
+        const hfx = Math.cos(ht.aimAngle), hfy = Math.sin(ht.aimAngle);
+        const hlx = -hfy, hly = hfx;
+        const hx = pivX + hfx * ((ht.muzzle[0] + ht.distCells) * cellS) + hlx * (ht.muzzle[1] * cellS);
+        const hy = pivY + hfy * ((ht.muzzle[0] + ht.distCells) * cellS) + hly * (ht.muzzle[1] * cellS);
+        const hk = ht.age / ht.maxAge;
+        drawVfxSprite(ht.sprite, hx, hy, 1.25 + hk * 1.15, 1.25 + hk * 1.15, hk * 2.2, 1 - hk);
+      }
       ctx.restore();
     }
+
     if (p.category === "flight" && p.id.includes("thruster") && (sim.phase === "charge" || sim.phase === "fire" || sim.fireImp > 0.05)) {
       const ny = dh * 0.46, plen = (32 + sim.fireImp * 28) * dpr;
       ctx.save();
@@ -1911,6 +2127,9 @@ function renderGrid() {
 function selectPart(id) {
   state.selectedId = id;
   state.rotDeg = 0;
+  state.canvasShots = [];
+  state.canvasRings = [];
+  state.canvasHits = [];
   document.querySelectorAll(".card.selected").forEach(el => el.classList.remove("selected"));
   const cur = document.querySelector(`.card[data-id="${id}"]`);
   if (cur) cur.classList.add("selected");

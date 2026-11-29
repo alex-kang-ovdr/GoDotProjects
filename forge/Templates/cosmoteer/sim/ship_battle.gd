@@ -5,6 +5,7 @@ const Flight := preload("res://sim/flight_dynamics.gd")
 const Special := preload("res://sim/special_propulsion.gd")
 const EngineRoom := preload("res://sim/engine_room.gd")
 const CombatSystems := preload("res://sim/combat_systems.gd")
+const WeaponRigs := preload("res://sim/weapon_rigs.gd")
 const REACTOR := "cosmoteer.reactor_small"
 const GUN := "cosmoteer.laser_blaster_small"
 const BRIDGE := "cosmoteer.control_room_small"
@@ -723,8 +724,9 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			gun.ready = _tick + maxi(1, roundi(base_interval * HZ))
 		if _tick >= gun.release:
 			gun.release = -1
-			var muzzle := grid_world(ship, gun.mount_local)
+			var pivot_world := grid_world(ship, gun.mount_local)
 			var base_dir := Vector2.from_angle(ship.heading + gun.turret_angle_local)
+			var dist_to_tgt := pivot_world.distance_to(part_world(other, target))
 			var spent := mini(gun.energy, int(gun.stats.battery_per_shot))
 			gun.energy -= spent
 			var use_wh := (not warhead.is_empty()) and (not custom_ov)
@@ -738,11 +740,16 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 			var pen_val := pen_override if pen_override >= 0.0 else float(gun.stats.get("penetration", CombatSystems.projectile_penetration(bolt_kind, dmg_mult)))
 			var aoe_val := maxf(float(warhead.aoe_radius) if use_wh else float(gun.stats.get("aoe_radius", 0.0)), float(oc_prof.get("aoe_radius", 0.0)))
 			var sh_mult_val := (float(warhead.shield_damage_mult) if use_wh else float(gun.stats.get("shield_damage_mult", 1.0))) * float(oc_prof.get("shield_mult", 1.0))
+			var wh_key := active_mode if gun.id == CombatSystems.MISSILE_LAUNCHER else ""
 			if ship_oc:
 				gun["heat"] = minf(135.0, float(gun.get("heat", 0.0)) + float(oc_prof.get("sim_heat", 10.0)))
 			for b_idx in burst_n:
 				var spread := (float(b_idx) - float(burst_n - 1) * 0.5) * 0.04
 				var direction := base_dir.rotated(spread)
+				var m_fl := WeaponRigs.muzzle_local_offset(str(gun.id), int(gun.shots), wh_key)
+				var safe_fwd := minf(m_fl.x, maxf(0.15, dist_to_tgt * 0.42))
+				var muzzle := WeaponRigs.muzzle_world_from_pivot(pivot_world, direction, Vector2(safe_fwd, m_fl.y), 1.0, 0.0)
+				gun["last_shot_tick"] = _tick
 				gun.shots += 1
 				ship.shots += 1
 				projectiles.append({
@@ -778,6 +785,10 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 				})
 				CombatSystems.apply_weapon_recoil(ship, muzzle, direction, bolt_kind, dmg_mult)
 				_record("shot", side, uid, target)
+				events[-1].pos = muzzle
+				events[-1].muzzle_angle = direction.angle()
+				events[-1].weapon_id = str(gun.id)
+				events[-1].warhead = wh_key
 	var active_ions: Array[Dictionary] = []
 	if eff_fire_mode != "hold":
 		active_ions = CombatSystems.tick_ion_beams(ship, other, side, target, DT)
@@ -1132,6 +1143,7 @@ func _fly() -> void:
 		_last_hit = _tick
 		_record("hit", bolt.side, uid, bolt.target_uid)
 		events[-1].pos = contact.pos
+		events[-1].weapon_kind = bkind
 		var ignite := float(bolt.get("ignite", 0.0))
 		if part.hp > 0.0 and ignite > 0.0 and CombatSystems.ignite_part(part, ignite):
 			_record("fire_start", "enemy" if bolt.side == "player" else "player", uid, uid)
