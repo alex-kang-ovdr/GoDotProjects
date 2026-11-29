@@ -232,6 +232,13 @@ def main() -> None:
     knight_anims = merge_anims(get_zip("knight.zip"))
     frog_anims = merge_anims(get_zip("frog.zip"))
     tentacle_anims = merge_anims(get_zip("tentacle.zip"))
+    beequeen_anims = merge_anims(get_zip("bee_queen_basic.zip"), get_zip("bee_queen_actions.zip"))
+    klaus_anims = merge_anims(get_zip("klaus_basic.zip"), get_zip("klaus_actions.zip"))
+    antlion_anims = merge_anims(get_zip("antlion_basic.zip"), get_zip("antlion_action.zip"))
+    toadstool_anims = merge_anims(get_zip("toadstool_basic.zip"), get_zip("toadstool_actions.zip"))
+    malbatross_anims = merge_anims(get_zip("malbatross_basic.zip"), get_zip("malbatross_actions.zip"))
+    glommer_anims = merge_anims(get_zip("glommer.zip"))
+    merm_anims = merge_anims(get_zip("ds_pig_basic.zip"), get_zip("ds_pig_actions.zip"), get_zip("merm_actions.zip"))
 
     # Load existing single-frame bundle so we preserve every static fallback
     existing_path = DATA_OUT / "dst_kanim_sprites_extracted.txt"
@@ -319,6 +326,11 @@ def main() -> None:
     add_clip("eyeturret", "idle", ["eyeball_turret.zip"], None, ["idle_loop", "idle"], 112, 4, 6.5, update_static=True)
     add_clip("eyeturret", "atk", ["eyeball_turret.zip"], None, ["atk", "idle_loop"], 112, 4, 10.0)
     add_clip("pighouse", "idle", ["pig_house.zip"], None, ["lit", "idle"], 116, 4, 5.0, update_static=True)
+    add_clip("mermhouse", "idle", ["merm_house.zip"], None, ["idle"], 112, 4, 5.0, update_static=True)
+    add_clip("saltbox", "idle", ["saltbox.zip"], None, ["closed", "open"], 100, 4, 5.0, update_static=True)
+    add_clip("statueglommer", "idle", ["glommer_statue.zip"], None, ["full", "med"], 112, 4, 5.0, update_static=True)
+    add_clip("glommer", "idle", ["glommer.zip"], glommer_anims, ["idle_loop", "walk_loop"], 92, 4, 7.5, update_static=True)
+    add_clip("glommer", "run", ["glommer.zip"], glommer_anims, ["walk_loop", "idle_loop"], 92, 4, 9.0)
 
     # 4. Swaying World Foliage
     add_clip("evergreen", "idle", ["evergreen_new.zip"], get_zip("evergreen_tall_old.zip").get("anims"), ["sway1_loop_tall", "idle_tall"], 112, 4, 4.5)
@@ -340,6 +352,12 @@ def main() -> None:
         ("frog", ["frog.zip"], frog_anims, 84),
         ("knight", ["knight_build.zip"], knight_anims, 104),
         ("tentacle", ["tentacle.zip"], tentacle_anims, 112),
+        ("merm", ["merm_build.zip"], merm_anims, 96),
+        ("beequeen", ["bee_queen_build.zip"], beequeen_anims, 128),
+        ("klaus", ["klaus_build.zip"], klaus_anims, 128),
+        ("antlion", ["antlion_build.zip"], antlion_anims, 124),
+        ("toadstool", ["toadstool_build.zip"], toadstool_anims, 128),
+        ("malbatross", ["malbatross_build.zip"], malbatross_anims, 128),
         ("crawlinghorror", ["shadow_insanity1_basic.zip"], None, 96),
         ("terrorbeak", ["shadow_insanity2_basic.zip"], None, 96),
         ("deerclops", ["deerclops_build.zip"], deerclops_anims, 128),
@@ -353,8 +371,8 @@ def main() -> None:
     for ckey, bfiles, canims, csz in creatures_spec:
         sk = ("dropshadow", "fx_glow", "swap_") if ckey in ("crawlinghorror", "terrorbeak") else ("shadow", "fx_glow", "swap_")
         add_clip(ckey, "idle", bfiles, canims, ["idle_loop", "idle"], csz, 4, 6.5, skip_names=sk, update_static=(ckey in ("crawlinghorror", "terrorbeak")))
-        add_clip(ckey, "run", bfiles, canims, ["walk_loop", "run_loop", "walk", "idle_loop"], csz, 4, 8.5, skip_names=sk)
-        add_clip(ckey, "atk", bfiles, canims, ["atk", "attack", "gore", "pound", "swipe", "taunt", "walk_loop"], csz, 4, 10.0, skip_names=sk)
+        add_clip(ckey, "run", bfiles, canims, ["walk_loop", "run_loop", "walk", "lookaround", "idle_loop", "idle"], csz, 4, 8.5, skip_names=sk)
+        add_clip(ckey, "atk", bfiles, canims, ["atk", "attack", "stab", "attack_doubleclaw", "attack_basic", "gore", "pound", "swipe", "taunt", "walk_loop", "idle"], csz, 4, 10.0, skip_names=sk)
 
     out_bundle = {
         "source_version": version,
@@ -450,6 +468,18 @@ def main() -> None:
             "pocketwatch_heal": ["pocketwatch_heal.tex"],
             "book_tentacles": ["book_tentacles.tex"],
             "livinglog": ["livinglog.tex"],
+            "saltbox": ["saltbox.tex"],
+            "saltrock": ["saltrock.tex"],
+            "hivehat": ["hivehat.tex"],
+            "royal_jelly": ["royal_jelly.tex"],
+            "jellybean": ["jellybean.tex"],
+            "deserthat": ["deserthat.tex"],
+            "townportaltalisman": ["townportaltalisman.tex"],
+            "glommerflower": ["glommerflower.tex"],
+            "glommerwings": ["glommerwings.tex"],
+            "orangestaff": ["orangestaff.tex"],
+            "yellowamulet": ["yellowamulet.tex"],
+            "mermhat": ["mermhat.tex"],
         }
         added_ic = 0
         with zipfile.ZipFile(dst_root / "data" / "databundles" / "images.zip") as iz:

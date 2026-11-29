@@ -24,6 +24,9 @@ var abigail_sprite: Sprite3D
 var chester_root: Node3D
 var chester_sprite: Sprite3D
 
+var glommer_root: Node3D
+var glommer_sprite: Sprite3D
+
 var ally_root: Node3D
 var ally_sprite: Sprite3D
 var click_ring: MeshInstance3D
@@ -66,6 +69,7 @@ func setup(world_sim: DSTWorldSim) -> void:
 	_build_boat_visual()
 	_build_abigail_visual()
 	_build_chester_visual()
+	_build_glommer_visual()
 	_build_ally_visual()
 	_build_click_ring()
 	_build_weather_pool()
@@ -375,6 +379,15 @@ func _build_chester_visual() -> void:
 	chester_root.add_child(chester_sprite)
 
 
+func _build_glommer_visual() -> void:
+	glommer_root = Node3D.new()
+	glommer_root.visible = false
+	add_child(glommer_root)
+	glommer_root.add_child(_make_shadow(0.9))
+	glommer_sprite = _make_billboard(_get_sprite_tex("glommer", Color(0.76, 0.62, 0.88)), 2.05)
+	glommer_root.add_child(glommer_sprite)
+
+
 func _build_ally_visual() -> void:
 	ally_root = Node3D.new()
 	ally_root.visible = false
@@ -615,7 +628,7 @@ func sync_visuals(dt: float) -> void:
 	player_root.position = Vector3(sim.player_pos.x, 0.0, sim.player_pos.y)
 	player_sprite.position = Vector3(lunge_off.x, walk_bob + ghost_bob + boat_elev, lunge_off.y)
 	var is_p_flip: bool = sim.player_facing.x < -0.15
-	var has_head_lamp: bool = str(sim.equip_head.get("id", "")) == "minerhat"
+	var has_head_lamp: bool = str(sim.equip_head.get("id", "")) == "minerhat" or str(sim.equip_body.get("id", "")) == "yellowamulet"
 	var has_hot_stone: bool = int(sim.inventory.get("heatrock", 0)) > 0 and sim.heatrock_range >= 5
 	if sim.is_ghost:
 		if player_sprite.material_override != _player_ghost_mat:
@@ -676,6 +689,13 @@ func sync_visuals(dt: float) -> void:
 			chester_root.position = Vector3(sim.chester_pos.x, 0.0, sim.chester_pos.y)
 			chester_sprite.position = Vector3(0.0, ch_hop_y, 0.0)
 			_apply_kanim_clip(chester_sprite, null, "chester", "run" if ch_hopping else "idle", 1.95, _anim_time, sim.player_pos.x < sim.chester_pos.x, Color(0.84, 0.52, 0.24))
+
+	if glommer_root != null:
+		glommer_root.visible = (int(sim.inventory.get("glommerflower", 0)) > 0 and not sim.is_ghost)
+		if glommer_root.visible:
+			glommer_root.position = Vector3(sim.glommer_pos.x, 0.0, sim.glommer_pos.y)
+			glommer_sprite.position = Vector3(0.0, 0.42 + sin(_anim_time * 5.2) * 0.16, 0.0)
+			_apply_kanim_clip(glommer_sprite, null, "glommer", "run" if moving else "idle", 2.05, _anim_time, sim.player_pos.x < sim.glommer_pos.x, Color(0.76, 0.62, 0.88))
 
 	# 5. 모닥불/라이터 동적 광원 + 불꽃 플리커링
 	var best_fire_energy: float = 0.0
@@ -788,10 +808,13 @@ func sync_visuals(dt: float) -> void:
 			"cookpot": col = Color(0.28, 0.28, 0.32); h = 2.6; sh_s = 1.15
 			"meatrack": col = Color(0.68, 0.50, 0.32); h = 2.9; sh_s = 1.2
 			"icebox": col = Color(0.78, 0.86, 0.92); h = 2.3; sh_s = 1.15
+			"saltbox": col = Color(0.88, 0.92, 0.96); h = 2.5; sh_s = 1.2
 			"beebox": col = Color(0.92, 0.74, 0.32); h = 2.6; sh_s = 1.2
 			"birdcage": col = Color(0.85, 0.72, 0.35); h = 3.1; sh_s = 1.15
 			"tent": col = Color(0.86, 0.82, 0.68); h = 3.1; sh_s = 1.85
 			"pighouse": col = Color(0.76, 0.56, 0.38); h = 3.9; sh_s = 1.65
+			"mermhouse": col = Color(0.46, 0.58, 0.42); h = 3.7; sh_s = 1.6
+			"statueglommer": col = Color(0.72, 0.70, 0.78); h = 3.5; sh_s = 1.5
 			"firesuppressor": col = Color(0.72, 0.82, 0.90); h = 3.2; sh_s = 1.35
 			"eyeturret": col = Color(0.88, 0.78, 0.42); h = 3.6; sh_s = 1.35; fx_port = "entity_anim_fx"
 			"resurrectionstone": col = Color(0.64, 0.68, 0.72); h = 3.3; sh_s = 1.75; fx_port = "entity_anim_fx"
@@ -814,8 +837,14 @@ func sync_visuals(dt: float) -> void:
 		match k:
 			"hound": col = Color(0.38, 0.26, 0.22); h = 1.9; sh_s = 0.95
 			"frog": col = Color(0.36, 0.68, 0.28); h = 1.45; sh_s = 0.75
+			"merm": col = Color(0.38, 0.62, 0.44); h = 2.55; sh_s = 1.05
 			"knight": col = Color(0.66, 0.58, 0.48); h = 3.1; sh_s = 1.2
 			"tentacle": col = Color(0.48, 0.24, 0.56); h = 3.5; sh_s = 1.15
+			"beequeen": col = Color(0.95, 0.78, 0.22); h = 5.7; sh_s = 2.2
+			"klaus": col = Color(0.82, 0.24, 0.24); h = 5.6; sh_s = 2.2
+			"antlion": col = Color(0.82, 0.64, 0.36); h = 5.0; sh_s = 2.3
+			"toadstool": col = Color(0.56, 0.32, 0.68); h = 5.8; sh_s = 2.3
+			"malbatross": col = Color(0.34, 0.52, 0.78); h = 5.5; sh_s = 2.1
 			"beefalo": col = Color(0.52, 0.38, 0.24); h = 3.3; sh_s = 1.65
 			"pigman": col = Color(0.92, 0.68, 0.66); h = 2.5; sh_s = 1.05
 			"werepig": col = Color(0.42, 0.28, 0.22); h = 2.85; sh_s = 1.25
@@ -875,6 +904,8 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 		ally_sprite.billboard = bb_mode
 	if chester_sprite != null:
 		chester_sprite.billboard = bb_mode
+	if glommer_sprite != null:
+		glommer_sprite.billboard = bb_mode
 
 	var seen: Dictionary = {}
 	for it in items:
@@ -926,7 +957,7 @@ func _sync_entities(items: Array, cache: Dictionary, factory: Callable, hide_whe
 				if fx_mat != null:
 					fx_mat.set_shader_parameter("glow_strength", 1.3 if firing_t else 0.35)
 					fx_mat.set_shader_parameter("glow_color", Vector3(1.0, 0.85, 0.30))
-			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush", "spiderden", "beehive", "researchlab2", "researchlab4", "researchlab3", "icebox", "beebox", "birdcage", "tent", "pighouse", "firesuppressor", "pigking"]:
+			elif kind_s in ["evergreen", "sapling", "grass_tuft", "berrybush", "spiderden", "beehive", "researchlab2", "researchlab4", "researchlab3", "icebox", "saltbox", "beebox", "birdcage", "tent", "pighouse", "mermhouse", "statueglommer", "firesuppressor", "pigking"]:
 				_apply_kanim_clip(sp, fx_mat, kind_s, "idle", height_m, _anim_time + float(uid) * 0.63, false, Color(0.24, 0.50, 0.24))
 				if fx_mat != null and kind_s == "researchlab3":
 					fx_mat.set_shader_parameter("glow_strength", 0.95)
@@ -997,6 +1028,8 @@ func _sync_telegraphs() -> void:
 		ally_sprite.billboard = bb_mode
 	if chester_sprite != null:
 		chester_sprite.billboard = bb_mode
+	if glommer_sprite != null:
+		glommer_sprite.billboard = bb_mode
 
 	var seen: Dictionary = {}
 	for tg in sim.boss_telegraphs:

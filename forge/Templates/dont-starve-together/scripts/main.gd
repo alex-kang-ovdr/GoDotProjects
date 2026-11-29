@@ -15,7 +15,7 @@ var _hud_accum: float = 0.0
 var _orbit_dragging: bool = false
 var _char_keys: Array = ["wilson", "willow", "wolfgang", "wendy", "wathgrithr", "wx78", "woodie", "waxwell", "wickerbottom", "webber", "winona", "wes"]
 var _boss_keys: Array = ["deerclops", "bearger", "moose", "dragonfly"]
-var _endgame_boss_keys: Array = ["celestial_champion", "fuelweaver", "mutated_deerclops"]
+var _endgame_boss_keys: Array = ["beequeen", "klaus", "toadstool", "malbatross", "antlion", "celestial_champion", "fuelweaver", "mutated_deerclops"]
 var _boss_idx: int = 0
 var _endgame_idx: int = 0
 
@@ -129,6 +129,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_hud_action("toggle_minimap", "")
 		elif k == KEY_G:
 			_on_hud_action("transmute", "")
+		elif k == KEY_H:
+			if sim.blink_with_orangestaff():
+				renderer.spawn_vfx_burst(sim.player_pos, "spark", 12)
+				renderer.spawn_reveal_ring(sim.player_pos, Color(1.0, 0.68, 0.22, 0.9), 3.4, 0.45)
+				_play_sfx("magic")
+				hud.refresh()
 		elif k == KEY_R:
 			_on_hud_action("char_skill", "")
 		elif k == KEY_TAB:
@@ -191,9 +197,15 @@ func _on_hud_action(action: String, arg: String) -> void:
 				if sim.eat_food(arg):
 					_play_sfx("eat")
 			elif db.data["weapons"].has(arg) or arg == "torch":
-				sim.equip_hands = arg
-				sim.push_log("장착: %s" % arg)
-				_play_sfx("ui_click")
+				if arg == "orangestaff" and sim.equip_hands == "orangestaff":
+					if sim.blink_with_orangestaff():
+						renderer.spawn_vfx_burst(sim.player_pos, "spark", 12)
+						renderer.spawn_reveal_ring(sim.player_pos, Color(1.0, 0.68, 0.22, 0.9), 3.4, 0.45)
+						_play_sfx("magic")
+				else:
+					sim.equip_hands = arg
+					sim.push_log("장착: %s" % arg)
+					_play_sfx("ui_click")
 			elif db.data["armors"].has(arg):
 				sim.equip_armor(arg)
 				sim.push_log("장비 착용: %s" % arg)

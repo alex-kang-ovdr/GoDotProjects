@@ -110,6 +110,7 @@
     "pickaxe": { "name": "Pickaxe", "damage": 27.2, "planar_damage": 0.0, "uses": 33, "range": 2.2, "tool": "mine" },
     "goldenpickaxe": { "name": "황금 곡괭이 (Golden Pickaxe)", "damage": 27.2, "planar_damage": 0.0, "uses": 132, "range": 2.2, "tool": "mine" },
     "cane": { "name": "워킹 케인 (Walking Cane)", "damage": 17.0, "planar_damage": 0.0, "uses": 999999, "range": 2.2, "speed_mult": 1.25 },
+    "orangestaff": { "name": "게으른 탐험가 (Lazy Explorer)", "damage": 17.0, "planar_damage": 0.0, "uses": 20, "range": 2.4, "speed_mult": 1.25, "blink": true },
     "spear": { "name": "Spear", "damage": 34.0, "planar_damage": 0.0, "uses": 150, "range": 2.6 },
     "hambat": { "name": "Ham Bat", "damage": 59.5, "planar_damage": 0.0, "uses": 9999, "range": 2.6 },
     "icestaff": { "name": "얼음 지팡이 (Ice Staff)", "damage": 20.0, "planar_damage": 0.0, "uses": 20, "range": 8.5, "ranged": "ice" },
@@ -131,7 +132,10 @@
     "minerhat": { "name": "광부 모자 (Miner Hat)", "slot": "head", "durability": 9999.0, "absorption": 0.0, "planar_defense": 0.0, "light_source": true },
     "beefalohat": { "name": "비팔로 모자 (Beefalo Hat)", "slot": "head", "durability": 9999.0, "absorption": 0.0, "planar_defense": 0.0, "winter_insulation": 240.0 },
     "walrushat": { "name": "맥터스크 베레모 (Tam o' Shanter)", "slot": "head", "durability": 9999.0, "absorption": 0.0, "planar_defense": 0.0, "winter_insulation": 120.0, "dapperness": 0.111 },
-    "eyebrellahat": { "name": "눈우산 (Eyebrella)", "slot": "head", "durability": 9999.0, "absorption": 0.0, "planar_defense": 0.0, "summer_insulation": 240.0, "waterproof": 1.0 }
+    "eyebrellahat": { "name": "눈우산 (Eyebrella)", "slot": "head", "durability": 9999.0, "absorption": 0.0, "planar_defense": 0.0, "summer_insulation": 240.0, "waterproof": 1.0 },
+    "hivehat": { "name": "여왕벌 왕관 (Bee Queen Crown)", "slot": "head", "durability": 945.0, "absorption": 0.70, "planar_defense": 0.0, "invert_insanity_aura": true },
+    "deserthat": { "name": "사막 고글 (Desert Goggles)", "slot": "head", "durability": 9999.0, "absorption": 0.0, "planar_defense": 0.0, "summer_insulation": 120.0, "storm_immune": true },
+    "yellowamulet": { "name": "마기루미네선스 (Magiluminescence)", "slot": "body", "durability": 9999.0, "absorption": 0.0, "planar_defense": 0.0, "speed_mult": 1.20, "light_source": true, "dapperness": 0.055 }
   },
   "recipes": [
     { "id": "axe", "name": "도끼 (Axe)", "tech": 0, "category": "TOOLS", "ingredients": { "twigs": 1, "flint": 1 }, "result_type": "weapon" },
@@ -159,6 +163,7 @@
     { "id": "cookpot", "name": "요리 냄비 (Crock Pot)", "tech": 1, "category": "COOKING", "ingredients": { "rocks": 6, "log": 3, "twigs": 6 }, "result_type": "structure" },
     { "id": "meatrack", "name": "건조대 (육포 제작)", "tech": 1, "category": "COOKING", "ingredients": { "twigs": 3, "cutgrass": 3, "log": 2 }, "result_type": "structure" },
     { "id": "icebox", "name": "냉장고 (신선도 2배)", "tech": 2, "category": "COOKING", "ingredients": { "goldnugget": 2, "rocks": 2 }, "result_type": "structure" },
+    { "id": "saltbox", "name": "소금 상자 (신선도 4배)", "tech": 2, "category": "COOKING", "ingredients": { "saltrock": 3, "bluegem": 1, "rocks": 2 }, "result_type": "structure" },
     { "id": "beebox", "name": "양봉장 (꿀 자동 생산)", "tech": 1, "category": "COOKING", "ingredients": { "log": 2, "honeycomb": 1, "honey": 2 }, "result_type": "structure" },
     { "id": "birdcage", "name": "새장 (괴물고기→계란)", "tech": 2, "category": "COOKING", "ingredients": { "goldnugget": 2, "twigs": 4 }, "result_type": "structure" },
     { "id": "tent", "name": "천막 (야간 숙면 회복)", "tech": 2, "category": "SURVIVAL", "ingredients": { "silk": 4, "twigs": 4, "cutgrass": 3 }, "result_type": "structure" },
@@ -167,6 +172,9 @@
     { "id": "eyeturret", "name": "하운드리우스 포탑 (자동요격)", "tech": 3, "category": "ANCIENT", "ingredients": { "thulecite": 2, "goldnugget": 2 }, "result_type": "structure" },
     { "id": "panflute", "name": "판 플루트 (광역 수면)", "tech": 2, "category": "MAGIC", "ingredients": { "cutgrass": 4, "twigs": 2, "purplegem": 1 }, "result_type": "item" },
     { "id": "amulet", "name": "생명을 주는 부적 (즉시부활)", "tech": 2, "category": "MAGIC", "ingredients": { "goldnugget": 2, "redgem": 1 }, "result_type": "item" },
+    { "id": "deserthat", "name": "사막 고글 (폭풍감속 면역)", "tech": 2, "category": "SUMMER", "ingredients": { "pigskin": 1, "goldnugget": 1 }, "result_type": "armor" },
+    { "id": "orangestaff", "name": "게으른 탐험가 (순간이동)", "tech": 3, "category": "ANCIENT", "ingredients": { "cane": 1, "thulecite": 2, "nightmarefuel": 2 }, "result_type": "weapon" },
+    { "id": "yellowamulet", "name": "마기루미네선스 (광원·가속)", "tech": 3, "category": "ANCIENT", "ingredients": { "thulecite": 2, "goldnugget": 2, "nightmarefuel": 2 }, "result_type": "armor" },
     { "id": "farm_plot", "name": "농경지 (Farm Soil)", "tech": 1, "category": "GARDENING", "ingredients": { "cutgrass": 4, "twigs": 2, "log": 2 }, "result_type": "structure" },
     { "id": "boat_item", "name": "보트 키트 (Boat Kit)", "tech": 1, "category": "SEAFARING", "ingredients": { "log": 4, "cutgrass": 4 }, "result_type": "boat" },
     { "id": "mast", "name": "돛 장착 (Mast 0.7^k)", "tech": 1, "category": "SEAFARING", "ingredients": { "log": 2, "twigs": 2, "cutgrass": 2 }, "result_type": "mast" },
@@ -203,7 +211,9 @@
     { "id": "monstermeat_dried", "name": "괴물 육포", "health": -3.0, "hunger": 18.75, "sanity": -5.0, "perish_days": 20.0, "tags": { "meat": 1.0, "monster": 1.0 } },
     { "id": "tallbirdegg", "name": "키다리새 알", "health": 3.0, "hunger": 25.0, "sanity": 0.0, "perish_days": 999.0, "tags": { "egg": 4.0 } },
     { "id": "froglegs", "name": "개구리 다리", "health": 0.0, "hunger": 12.5, "sanity": -10.0, "perish_days": 6.0, "tags": { "meat": 0.5 } },
-    { "id": "frogglebunwich", "name": "개구리 번위치", "priority": 1, "weight": 1.0, "health": 20.0, "hunger": 37.5, "sanity": 5.0, "perish_days": 15.0, "cooktime": 2.0 }
+    { "id": "frogglebunwich", "name": "개구리 번위치", "priority": 1, "weight": 1.0, "health": 20.0, "hunger": 37.5, "sanity": 5.0, "perish_days": 15.0, "cooktime": 2.0 },
+    { "id": "royal_jelly", "name": "로열 젤리", "health": 40.0, "hunger": 37.5, "sanity": 15.0, "perish_days": 10.0, "tags": { "sweetener": 3.0 } },
+    { "id": "jellybean", "name": "젤리빈 (여왕벌 비약)", "priority": 12, "weight": 1.0, "health": 122.0, "hunger": 0.0, "sanity": 5.0, "perish_days": 999.0, "cooktime": 2.5 }
   ],
   "nightmare_cycle": {
     "order": ["calm", "warn", "wild", "dawn"],
@@ -213,6 +223,7 @@
     "spider": { "name": "거미", "health": 100.0, "damage": 20.0, "planar_damage": 0.0, "attack_period": 3.0, "speed": 3.2, "range": 2.1, "planar_entity": false, "loot": { "monstermeat": 1, "silk": 1 } },
     "hound": { "name": "하운드", "health": 150.0, "damage": 20.0, "planar_damage": 0.0, "attack_period": 2.0, "speed": 5.8, "range": 2.2, "planar_entity": false, "loot": { "monstermeat": 1, "houndstooth": 1 } },
     "frog": { "name": "개구리", "health": 100.0, "damage": 10.0, "planar_damage": 0.0, "attack_period": 2.2, "speed": 4.6, "range": 2.2, "planar_entity": false, "loot": { "froglegs": 1 } },
+    "merm": { "name": "늪지 어인", "health": 500.0, "damage": 30.0, "planar_damage": 0.0, "attack_period": 2.5, "speed": 5.6, "range": 2.4, "planar_entity": false, "loot": { "fish": 1, "froglegs": 1 } },
     "knight": { "name": "태엽장치 나이트", "health": 900.0, "damage": 40.0, "planar_damage": 0.0, "attack_period": 2.2, "speed": 5.0, "range": 2.5, "planar_entity": false, "loot": { "gears": 2, "purplegem": 1 } },
     "tentacle": { "name": "늪지 촉수", "health": 500.0, "damage": 34.0, "planar_damage": 0.0, "attack_period": 2.0, "speed": 0.0, "range": 3.6, "planar_entity": false, "loot": { "monstermeat": 2, "spear": 1 } },
     "beefalo": { "name": "비팔로", "health": 1000.0, "damage": 34.0, "planar_damage": 0.0, "attack_period": 4.0, "speed": 6.6, "range": 2.6, "planar_entity": false, "neutral": true, "naughty": 4, "loot": { "meat": 4, "beefalowool": 3 } },
@@ -228,6 +239,11 @@
     "bearger": { "name": "곰소리 (가을 보스)", "health": 6000.0, "damage": 200.0, "player_dmg_pct": 0.5, "planar_damage": 0.0, "attack_period": 3.0, "speed": 4.2, "range": 4.5, "planar_entity": false, "boss": true, "loot": { "meat": 6, "honey": 3 } },
     "moose": { "name": "큰사슴/거위 (봄 보스)", "health": 6000.0, "damage": 150.0, "player_dmg_pct": 0.5, "planar_damage": 0.0, "attack_period": 3.0, "speed": 4.8, "range": 4.2, "planar_entity": false, "boss": true, "loot": { "meat": 6, "egg": 4 } },
     "dragonfly": { "name": "용파리 (여름 레이드)", "health": 27500.0, "damage": 150.0, "player_dmg_pct": 0.5, "planar_damage": 0.0, "attack_period": 3.5, "speed": 5.0, "range": 4.8, "planar_entity": false, "boss": true, "loot": { "meat": 8, "goldnugget": 8, "dragonfruit": 2 } },
+    "beequeen": { "name": "여왕벌 (레이드 보스)", "health": 22500.0, "damage": 120.0, "player_dmg_pct": 0.5, "planar_damage": 0.0, "attack_period": 3.0, "speed": 4.5, "range": 4.4, "planar_entity": false, "boss": true, "loot": { "hivehat": 1, "royal_jelly": 3, "honey": 6, "honeycomb": 2 } },
+    "klaus": { "name": "클라우스 (겨울 전리품 보스)", "health": 10000.0, "damage": 150.0, "player_dmg_pct": 0.5, "planar_damage": 0.0, "attack_period": 3.0, "speed": 4.4, "range": 4.4, "planar_entity": false, "boss": true, "loot": { "krampus_sack": 1, "amulet": 1, "goldnugget": 6, "bluegem": 2, "redgem": 2 } },
+    "antlion": { "name": "개미사자 (사막 보스)", "health": 6000.0, "damage": 100.0, "player_dmg_pct": 0.5, "planar_damage": 0.0, "attack_period": 3.2, "speed": 0.0, "range": 5.2, "planar_entity": false, "boss": true, "neutral": true, "loot": { "deserthat": 1, "townportaltalisman": 4, "meat": 4, "rocks": 6 } },
+    "toadstool": { "name": "독꺼비버섯 (동굴 레이드)", "health": 52500.0, "damage": 160.0, "player_dmg_pct": 0.5, "planar_damage": 0.0, "attack_period": 3.4, "speed": 3.6, "range": 4.6, "planar_entity": false, "boss": true, "loot": { "livinglog": 4, "redgem": 2, "purplegem": 2, "meat": 6 } },
+    "malbatross": { "name": "말바트로스 (해양 레이드)", "health": 5000.0, "damage": 150.0, "player_dmg_pct": 0.5, "planar_damage": 0.0, "attack_period": 3.0, "speed": 5.4, "range": 4.5, "planar_entity": false, "boss": true, "loot": { "fish": 6, "saltrock": 4, "meat": 4 } },
     "mutated_deerclops": { "name": "결정화 외눈사슴 (Planar)", "health": 6000.0, "damage": 150.0, "player_dmg_pct": 0.5, "planar_damage": 30.0, "attack_period": 3.0, "speed": 3.8, "range": 4.5, "planar_entity": true, "alignment": "lunar", "boss": true, "loot": { "purebrilliance": 4, "meat": 4 } },
     "fuelweaver": { "name": "고대 연료직조기 (Shadow 최종)", "health": 16000.0, "damage": 100.0, "player_dmg_pct": 0.5, "planar_damage": 25.0, "attack_period": 3.0, "speed": 4.0, "range": 4.6, "planar_entity": true, "alignment": "shadow", "boss": true, "loot": { "horrorfuel": 6, "thulecite": 4, "nightmarefuel": 6 } },
     "celestial_champion": { "name": "천체 대변자 (Lunar 최종)", "health": 13000.0, "damage": 120.0, "player_dmg_pct": 0.5, "planar_damage": 35.0, "attack_period": 3.2, "speed": 4.2, "range": 5.0, "planar_entity": true, "alignment": "lunar", "boss": true, "loot": { "purebrilliance": 6, "goldnugget": 6 } }

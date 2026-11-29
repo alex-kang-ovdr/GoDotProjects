@@ -391,7 +391,7 @@ func _build_ui() -> void:
 	var row3: HBoxContainer = HBoxContainer.new()
 	tbox.add_child(row3)
 	_add_small_btn(row3, "4계절 보스", "spawn_seasonal_boss")
-	_add_small_btn(row3, "최종 보스", "spawn_endgame_boss")
+	_add_small_btn(row3, "레이드보스", "spawn_endgame_boss")
 	_add_small_btn(row3, "고유스킬(R)", "char_skill")
 
 	var row4: HBoxContainer = HBoxContainer.new()
@@ -668,8 +668,9 @@ func refresh() -> void:
 	if not boss.is_empty():
 		boss_panel.visible = true
 		var ptag: String = " [PLANAR]" if bool(boss.get("planar_entity", false)) else ""
+		var utag: String = " [⛓️2페이즈!]" if bool(boss.get("unchained", false)) else ""
 		var stag: String = " [🛡방패!]" if float(boss.get("shield_timer", 0.0)) > 0.0 else ""
-		boss_label.text = "%s%s%s — %.0f / %.0f HP" % [str(boss["name"]), ptag, stag, max(0.0, float(boss["hp"])), float(boss["max_hp"])]
+		boss_label.text = "%s%s%s%s — %.0f / %.0f HP" % [str(boss["name"]), ptag, utag, stag, max(0.0, float(boss["hp"])), float(boss["max_hp"])]
 		boss_bar.max_value = float(boss["max_hp"])
 		boss_bar.value = max(0.0, float(boss["hp"]))
 	else:
@@ -696,12 +697,13 @@ func refresh() -> void:
 	if sim.equip_hands != "":
 		hands_str = "%s(%d)" % [sim.equip_hands, int(sim.tool_durability[sim.equip_hands])] if sim.tool_durability.has(sim.equip_hands) else sim.equip_hands
 	var ch_tag: String = " | 🐾체스터" if int(sim.inventory.get("chester_eyebone", 0)) > 0 else ""
+	var gl_tag: String = " | 🌸글로머" if int(sim.inventory.get("glommerflower", 0)) > 0 else ""
 	var ng_tag: String = (" | 악행:%d" % int(sim.krampus_state.get("actions", 0))) if int(sim.krampus_state.get("actions", 0)) > 0 else ""
-	equip_label.text = "[장비] 손:%s | 머리:%s | 몸통:%s | 테크Lv:%d | 스킬:%d개 | 공격:%.2f×%s%s" % [
+	equip_label.text = "[장비] 손:%s | 머리:%s | 몸통:%s | 테크Lv:%d | 스킬:%d개 | 공격:%.2f×%s%s%s" % [
 		hands_str,
 		head_str, body_str, sim.get_nearby_tech_level(),
 		sim.unlocked_skills.size(), sim.get_effective_damage_mult(),
-		ch_tag, ng_tag,
+		ch_tag, gl_tag, ng_tag,
 	]
 
 	# 하단 원작 아이콘 클릭형 인벤토리 슬롯 갱신
@@ -752,7 +754,7 @@ func refresh() -> void:
 				sb.icon = null
 		for ch in cook_picker_box.get_children():
 			ch.queue_free()
-		var cookables: Array = ["meat", "meat_dried", "monstermeat", "monstermeat_dried", "froglegs", "egg", "tallbirdegg", "carrot", "berries", "honey", "dragonfruit", "fish", "ice", "twigs"]
+		var cookables: Array = ["meat", "meat_dried", "monstermeat", "monstermeat_dried", "froglegs", "royal_jelly", "egg", "tallbirdegg", "carrot", "berries", "honey", "dragonfruit", "fish", "ice", "twigs"]
 		for cid in cookables:
 			var have: int = int(sim.inventory.get(cid, 0))
 			var used: int = cook_slots.count(cid)

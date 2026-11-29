@@ -35,9 +35,9 @@ func _run() -> void:
 	DSTMedia.ensure_loaded()
 	_check(DSTMedia.terrain_tiles.size() >= 10, "MEDIA_TILES", "tiles=%d" % DSTMedia.terrain_tiles.size())
 	_check(DSTMedia.portraits.size() >= 12, "MEDIA_PORTRAITS_12", "portraits=%d" % DSTMedia.portraits.size())
-	_check(DSTMedia.icons.size() >= 93, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
-	_check(DSTMedia.kanim_sprites.size() >= 66, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
-	_check(DSTMedia.kanim_clips.size() >= 128, "MEDIA_KANIM_CLIPS_128", "clips=%d" % DSTMedia.kanim_clips.size())
+	_check(DSTMedia.icons.size() >= 104, "MEDIA_ICONS", "icons=%d" % DSTMedia.icons.size())
+	_check(DSTMedia.kanim_sprites.size() >= 76, "MEDIA_KANIM", "kanim=%d" % DSTMedia.kanim_sprites.size())
+	_check(DSTMedia.kanim_clips.size() >= 151, "MEDIA_KANIM_CLIPS_151", "clips=%d" % DSTMedia.kanim_clips.size())
 	var w_run_clip: Dictionary = DSTMedia.get_kanim_clip("wilson", "run")
 	var ab_clip: Dictionary = DSTMedia.get_kanim_clip("abigail", "idle")
 	var cf_clip: Dictionary = DSTMedia.get_kanim_clip("campfire", "idle")
@@ -902,6 +902,57 @@ func _run() -> void:
 		_check(v19_sim.use_panflute() and float(kt_enemy.get("sleep_timer", 0.0)) >= 8.0 and not bool(kt_enemy["aggro"]), "V19_PANFLUTE_AOE_SLEEP")
 		v19_sim.apply_health_delta(-999.0, "test_amulet")
 		_check(not v19_sim.is_ghost and v19_sim.health >= 50.0 and int(v19_sim.inventory.get("amulet", 0)) == 0, "V19_LIFE_AMULET_AUTO_REVIVE")
+
+		# v1.10.0 레이드 보스 5종(여왕벌·클라우스 2페이즈·개미사자 공물·독꺼비·말바트로스) + 글로머 조각상 + 소금상자(0.25x) + 여왕벌 왕관 + 게으른 탐험가 순간이동 검증
+		var v20_sim: DSTWorldSim = DSTWorldSim.new()
+		v20_sim.init_world(db, 2032, "wilson")
+		# 1) 초기 월드에 개미사자가 중립으로 존재하되 보스 체력바를 침범하지 않고, 공물 헌납 시 사막석+사막고글 보상 지급
+		_check(v20_sim.get_active_boss().is_empty(), "V110_PEACEFUL_ANTLION_NO_FALSE_BOSSBAR")
+		var ant_ref: Dictionary = {}
+		for cr in v20_sim.creatures:
+			if str(cr["kind"]) == "antlion":
+				ant_ref = cr
+		v20_sim.player_pos = ant_ref["pos"] + Vector2(1.2, 0.0)
+		_check(v20_sim.interact_nearest() and int(v20_sim.inventory.get("townportaltalisman", 0)) >= 2 and int(v20_sim.inventory.get("deserthat", 0)) >= 1, "V110_ANTLION_TRIBUTE_DESERTHAT")
+		# 2) 여름 사막 모래폭풍(0.4x 감속) vs 사막 고글 착용 시 100% 감속 면역
+		v20_sim.season_index = 3 # summer
+		v20_sim.player_pos = Vector2(-30.0, 0.0)
+		var p_slow0: Vector2 = v20_sim.player_pos
+		v20_sim.step(1.0, Vector2(1.0, 0.0))
+		var slow_dist: float = v20_sim.player_pos.distance_to(p_slow0)
+		v20_sim.equip_armor("deserthat")
+		var p_fast0: Vector2 = v20_sim.player_pos
+		v20_sim.step(1.0, Vector2(1.0, 0.0))
+		var fast_dist: float = v20_sim.player_pos.distance_to(p_fast0)
+		_check(slow_dist < 3.0 and fast_dist > 5.5, "V110_DESERTHAT_SANDSTORM_IMMUNE", "slow=%.2f fast=%.2f" % [slow_dist, fast_dist])
+		# 3) 글로머 조각상 꽃 채집 -> 글로머 동행 + 여왕벌 왕관(hivehat) 정신력 감소 역전
+		for s in v20_sim.structures:
+			if str(s["kind"]) == "statueglommer":
+				v20_sim.player_pos = s["pos"] + Vector2(0.8, 0.0)
+		_check(v20_sim.interact_nearest() and int(v20_sim.inventory.get("glommerflower", 0)) == 1, "V110_GLOMMER_STATUE_FLOWER")
+		v20_sim.equip_armor("hivehat")
+		v20_sim.equip_hands = "nightsword" # -0.33/s drain -> inverted to positive by hivehat!
+		v20_sim.sanity = 120.0
+		v20_sim.step(3.0, Vector2.ZERO)
+		_check(v20_sim.sanity > 120.1, "V110_HIVEHAT_INVERT_SANITY_DRAIN", "san=%.2f" % v20_sim.sanity)
+		# 4) 클라우스 1페이즈 처치 -> 2페이즈 사슬 해방 부활(5000 HP) -> 최종 처치 크람푸스 가방 드랍
+		var kl: Dictionary = v20_sim.spawn_creature("klaus", v20_sim.player_pos + Vector2(1.8, 0.0))
+		kl["hp"] = 10.0
+		v20_sim.attack_cooldown = 0.0
+		v20_sim.player_attack_nearest()
+		_check(bool(kl.get("unchained", false)) and _approx(float(kl["hp"]), 5000.0), "V110_KLAUS_PHASE2_UNCHAINED_REVIVE")
+		kl["hp"] = 10.0
+		v20_sim.attack_cooldown = 0.0
+		v20_sim.player_attack_nearest()
+		_check(int(v20_sim.inventory.get("krampus_sack", 0)) >= 1, "V110_KLAUS_FINAL_LOOT_KRAMPUS_SACK")
+		# 5) 소금 상자(0.25x 부패율) & 게으른 탐험가(orangestaff) 순간이동(Blink) + 여왕벌/독꺼비/말바트로스 스폰
+		v20_sim.add_item("orangestaff", 1)
+		var bl_p0: Vector2 = v20_sim.player_pos
+		_check(v20_sim.blink_with_orangestaff() and v20_sim.player_pos.distance_to(bl_p0) > 6.5, "V110_ORANGESTAFF_BLINK_TELEPORT")
+		var bq: Dictionary = v20_sim.spawn_creature("beequeen", Vector2(8, 0))
+		var ts_b: Dictionary = v20_sim.spawn_creature("toadstool", Vector2(10, 0))
+		var mb_b: Dictionary = v20_sim.spawn_creature("malbatross", Vector2(12, 0))
+		_check(_approx(float(bq["max_hp"]), 22500.0) and _approx(float(ts_b["max_hp"]), 52500.0) and _approx(float(mb_b["max_hp"]), 5000.0), "V110_RAID_BOSSES_STATS")
 
 		inst.queue_free()
 

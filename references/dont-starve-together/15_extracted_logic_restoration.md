@@ -126,3 +126,13 @@
   - **우디(`woodie`)**: `step_woodie_wereness` 보름달 및 `[R]` 비버인간(`werebeaver`) 실시간 외형·스탯 변신 및 상록수 1타 즉발 벌목
   - **맥스웰(`waxwell`) / 위커바텀(`wickerbottom`) / 웨버(`webber`) / 위노나(`winona`) / 웨스(`wes`)**: 그림자 분신 소환·정신력 오라, 내장 과학 Lv 1·마법서 작물 즉시 만개 및 촉수 낙뢰, 거미 비선공 동족 친화·괴물고기 페널티 면역, 투석기 광역 포격·화로 완충, 마임 풍선 기절 연쇄 폭발
   - **거점 자동 방어 & 마법 아티팩트**: `eyeturret`(반경 `12.5m` 적 자동 레이저 요격), `firesuppressor`(주변 농장 자동 수분 공급 및 과열 냉각), `panflute`(`step_sleeper_diminishing` 반경 `12.5m` 광역 수면 `💤`), `amulet`(치명타 사망 시 유령화 없이 즉시 부활) 복원
+
+## 15. 5대 레이드 보스(여왕벌·클라우스·개미사자·독꺼비·말바트로스)·글로머·소금 상자·순간이동 복원 (`v1.10.0`)
+- **추가 KAnim 클립(151종)·정적 스프라이트(76종)·아이콘(104종) 무결점 추출 (`extract_dst_kanim_clips.py`)**:
+  - **5종 대형 레이드 보스**(`beequeen`, `klaus`, `antlion`, `toadstool`, `malbatross`) 및 늪지 어인(`merm` / `mermhouse`), 글로머(`glommer` / `statueglommer`), 소금 상자(`saltbox`)의 원작 4프레임 KAnim 스프라이트시트 추출 완료
+  - 신규 전설 보상 및 고대 아티팩트 원작 아이콘: `hivehat`(여왕벌 왕관), `royal_jelly`·`jellybean`, `deserthat`(사막 고글), `townportaltalisman`(사막석), `glommerflower`·`glommerwings`, `saltbox`·`saltrock`, `orangestaff`(게으른 탐험가), `yellowamulet`(마기루미네선스)
+- **레이드 보스 기믹·사막 개미사자 공물·글로머·소금 상자·고대 유물 연동 (`dst_world_sim.gd`, `dst_renderer.gd`, `dst_hud.gd`, `main.gd`)**:
+  - **클라우스(`klaus`) 2페이즈 사슬 해방 부활**: 1페이즈(`10,000 HP`) 격파 시 족쇄 해방과 함께 `5,000 HP` 고속 폭주 2페이즈로 부활하며, 최종 처치 시 `krampus_sack`·`amulet`·보석 드랍
+  - **개미사자(`antlion`) 평화 공물 & 사막 모래폭풍(`stormwatcher.lua`)**: 평화 상태 개미사자에게 장신구·보온석·돌 헌납 시 분노 타이머 연장(`step_antlion_rage`) 및 `townportaltalisman`·`deserthat`(여름 사막 모래폭풍 `0.4×` 감속 `100%` 면역) 지급, 선공 시 `sand_spike` 보스전 전환
+  - **여왕벌(`beequeen`) · 독꺼비버섯(`toadstool`) · 말바트로스(`malbatross`)**: 끈적한 꿀 감속 장판(`honey_snare`) 및 `hivehat`(정신력 감소 오라 → 회복 오라 역전), 독성 포자 폭발(`spore_bomb`), 해일 급강하(`tidal_swoop`) 구현
+  - **글로머 조각상(`statueglommer`) · 소금 상자(`saltbox`) · 게으른 탐험가(`orangestaff`) · 마기루미네선스(`yellowamulet`)**: 글로머의 꽃 채집 시 비행 글로머 추종 및 정신력 회복 오라(보름달 재개화), 소금 상자 식량 부패율 `0.25×`(신선도 4배 연장), 게으른 탐험가(`H`/재클릭) 전방 `7.5m` 순간이동(`Blink`), 마기루미네선스 몸통 광원 및 `+20%` 가속 복원
