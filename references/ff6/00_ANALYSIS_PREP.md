@@ -57,7 +57,7 @@
 |---|---|---|
 | Phase 0 | `01_APK_ARCHITECTURE_ANALYSIS.md` (완료) | APK 패키징, Unity/Addressables 구조, 번들 분류, IL2CPP 네임스페이스·씬 아키텍처 |
 | Phase 1 | `02_MASTER_DATA_SCHEMA.md`, `03_AI_AND_SCRIPT_SYSTEM.md` (완료) | 순수 Python UnityFS/LZ4 추출기 구축, 96종 Master CSV 스키마·상수·캐릭터/커맨드, 430종 Monster AI + 배틀/맵 스크립트 VM 분석 |
-| Phase 2 | `04_BATTLE_ATB_AND_FORMULAS.md` (예정) | `Last.Battle` / `Last.Battle.Function` / `Serial.FF6.Battle` / `Serial.FF6.Calc` 기반 ATB·데미지·명중·상태이상·FF6 고유 커맨드 분석 |
-| Phase 3 | `05_MAP_WORLD_AND_EVENT_SCRIPT.md` (예정) | 211개 맵 구조, `world1`/`world2` 버드뷰(비공정/초코보), 개별 맵 타일·충돌·엔티티·이벤트 JSON 분석 |
-| Phase 4 | `06_UI_AUDIO_AND_OPERA.md` (예정) | Touch/KeyInput 이원 UI 아키텍처, `libsead.so` BGM/SE 구조, HD-2D 오페라 시퀀스(`ff6_opera_*`) 분석 |
-| Phase 5 | `07_GODOT_PORT_ARCHITECTURE.md` (예정) | PlayForge / Godot 4.7.2 기반 데이터 드리븐 2D JRPG 템플릿 아키텍처 설계 |
+| Phase 2 | `04_BATTLE_ATB_AND_FORMULAS.md` (완료) | `BattleProgressATBFF6`, `CalcExecuteFF6`, `ProcessProgName`(44종), `Last.Defaine.*` Enum, 27마석, `battle_extra_data`·`serial_misc_assets` 분석 |
+| Phase 3 | `05_MAP_WORLD_AND_EVENT_SCRIPT.md` (완료) | Tiled JSON 6레이어 파이프라인, 649개 맵, WoB/WoR `256×256` 월드맵 & BirdView 3D 투영, `ScriptEditor/common_master`(243옵코드) 분석 |
+| Phase 4 | `06_UI_AUDIO_AND_OPERA.md` (완료) | Touch/KeyInput 이원 UI 아키텍처, `libsead.so` (`sabf`/`mabf` + `HCA`), 폰트 AES 암호화, HD-2D 오페라 시퀀스(`ff6_opera_*`) 분석 |
+| Phase 5 | `07_GODOT_PORT_ARCHITECTURE.md` (완료) | PlayForge / Godot 4.7.2 기반 데이터 드리븐 2D JRPG 템플릿 아키텍처 및 M1~M5 구현 로드맵 설계 |
