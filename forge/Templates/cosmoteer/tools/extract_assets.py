@@ -243,6 +243,36 @@ def build_audio_map(data_root: Path) -> dict[str, str]:
              "ships/terran/reactor_med/sounds/destroyed/reactor_destroyed_01.wav"],
             "ships/terran/reactor_*/**/reactor_destroyed*.wav",
         ),
+        "thruster_small": (
+            ["ships/terran/thruster_small/sounds/small_thruster_loop.wav",
+             "ships/terran/thruster_small/sounds/small_thruster_start_01.wav"],
+            "ships/terran/thruster_small/**/*.wav",
+        ),
+        "thruster_med": (
+            ["ships/terran/thruster_med/sounds/standard_thruster_loop_01.wav",
+             "ships/terran/thruster_med/sounds/standard_thruster_start_01.wav"],
+            "ships/terran/thruster_med/**/*.wav",
+        ),
+        "thruster_large": (
+            ["ships/terran/thruster_large/sounds/large_thruster_loop_01.wav",
+             "ships/terran/thruster_large/sounds/large_thruster_start_01.wav"],
+            "ships/terran/thruster_large/**/*.wav",
+        ),
+        "thruster_huge": (
+            ["ships/terran/thruster_huge/sounds/huge_thruster_loop_01.wav",
+             "ships/terran/thruster_huge/sounds/huge_thruster_start_01.wav"],
+            "ships/terran/thruster_huge/**/*.wav",
+        ),
+        "thruster_boost": (
+            ["ships/terran/thruster_boost/sounds/boost_thruster_loop.wav",
+             "ships/terran/thruster_boost/sounds/boost_thruster_start.wav"],
+            "ships/terran/thruster_boost/**/*.wav",
+        ),
+        "engine_room": (
+            ["ships/terran/engine_room/sounds/engine_room_idle.wav",
+             "common_effects/sounds/thruster_operating.wav"],
+            "ships/terran/engine_room/**/*.wav",
+        ),
     }
     audio: dict[str, str] = {}
     for key, (cands, pattern) in specs.items():
@@ -400,6 +430,12 @@ def _collect_extra_sprites(data_root: Path) -> list[tuple[str, Any]]:
         ("hit_missile_he", "shots/missile_he/particles/missile_he_hit.png", (96, 96), (4, 8, 3)),
         ("hit_missile_nuke", "shots/missile_nuke/particles/missile_nuke_hit.png", (112, 112), (4, 8, 14)),
         ("blob_glow", "common_effects/particles/blob.png", (48, 48), None),
+        # Authentic Cosmoteer thruster plume masks, noise, nozzle lights & plasma exhaust puffs
+        ("thruster_plume_mask", "ships/terran/thruster_small/particles/thruster_plume.png", (160, 128), None),
+        ("thruster_noise", "common_effects/particles/noise_gradient.png", (128, 128), None),
+        ("thruster_nozzle_glow", "ships/terran/thruster_small/particles/thruster_plume_light.png", (96, 96), None),
+        ("thruster_fire_puff", "common_effects/particles/flame.png", (64, 64), None),
+        ("thruster_boost_puff", "ships/terran/thruster_boost/particles/fire_boost.png", (80, 80), (2, 4, 0)),
     ]
     additive_black_keys = {
         "muzzle_chaingun", "muzzle_pd", "resonance_beam_tex", "resonance_hit_aura",
@@ -428,6 +464,24 @@ def _collect_extra_sprites(data_root: Path) -> list[tuple[str, Any]]:
                         cr, cg, cb, ca = px[x, y]
                         if ca > 0:
                             px[x, y] = (min(255, int(cr * 1.35)), min(255, int(cg * 1.02)), int(cb * 0.48), ca)
+            elif key == "thruster_nozzle_glow":
+                # thruster_plume_light.png stores radial falloff in R/B channels on black; convert to warm Cosmoteer nozzle light RGBA
+                px = img.load()
+                for y in range(img.height):
+                    for x in range(img.width):
+                        cr, cg, cb, _ = px[x, y]
+                        val = max(cr, cb) / 255.0
+                        na = min(255, int((val ** 1.15) * 240.0))
+                        px[x, y] = (255, min(255, int(144 + 75 * val)), min(255, int(28 + 90 * (val ** 2))), na)
+            elif key == "thruster_fire_puff":
+                # Apply thruster_trail_def.rules orange flame ColorRamp [255, 127, 0] with clean alpha
+                px = img.load()
+                for y in range(img.height):
+                    for x in range(img.width):
+                        cr, cg, cb, ca = px[x, y]
+                        val = (max(cr, cg, cb) / 255.0) * (ca / 255.0)
+                        na = min(255, int(val * 235.0))
+                        px[x, y] = (255, min(255, int(128 + 92 * val)), min(255, int(48 * (val ** 2))), na)
             elif key in additive_black_keys:
                 # Convert opaque-black additive particle sheets to luminance alpha so zero black boxes appear
                 px = img.load()
@@ -442,6 +496,43 @@ def _collect_extra_sprites(data_root: Path) -> list[tuple[str, Any]]:
             out.append((key, img))
         except Exception:
             continue
+
+    # Bake pre-shaded Cosmoteer thruster_plume.shader sprites (standard orange-red & plasma boost yellow-white)
+    plume_src = data_root / "ships/terran/thruster_small/particles/thruster_plume.png"
+    if plume_src.is_file():
+        try:
+            pm = Image.open(plume_src).convert("RGBA").resize((160, 112), Image.Resampling.LANCZOS)
+            pm_px = pm.load()
+            for out_key, hot_c, cold_c, ctr_c in [
+                ("thruster_plume_std", (1.0, 0.569, 0.110), (0.969, 0.114, 0.0), (0.969, 1.0, 0.627)),
+                ("thruster_plume_boost", (1.0, 0.569, 0.110), (1.0, 1.0, 0.031), (1.0, 1.0, 1.0)),
+            ]:
+                baked = Image.new("RGBA", pm.size, (0, 0, 0, 0))
+                b_px = baked.load()
+                pw_i, ph_i = pm.size
+                for y in range(ph_i):
+                    for x in range(pw_i):
+                        tr_i, _, _, ta_i = pm_px[x, y]
+                        if ta_i <= 2:
+                            continue
+                        tex_r = tr_i / 255.0
+                        tex_a = ta_i / 255.0
+                        u = x / max(1, pw_i - 1)
+                        x_grad = max(0.0, min(1.0, u - 0.15))
+                        t_mix = max(0.0, min(1.0, 1.0 - (0.35 * x_grad * tex_a)))
+                        edge_k = (1.0 - tex_r) ** 14.0
+                        core_k = tex_r ** max(0.35, 1.0 - x_grad * 0.35)
+                        rgb = [0, 0, 0]
+                        for ci in range(3):
+                            c1 = hot_c[ci] * (1.0 - t_mix) + cold_c[ci] * t_mix
+                            c1 = c1 * (1.0 - edge_k) + cold_c[ci] * edge_k
+                            c2 = cold_c[ci] * (1.0 - core_k) + ctr_c[ci] * core_k
+                            c2 = max(0.0, min(1.0, c2)) ** 1.85
+                            rgb[ci] = min(255, int(max(0.0, min(1.0, c1 + c2 * 0.92)) * 255.0))
+                        b_px[x, y] = (rgb[0], rgb[1], rgb[2], min(255, int(tex_a * 242.0)))
+                out.append((out_key, baked))
+        except Exception:
+            pass
     return out
 
 
@@ -686,15 +777,15 @@ def _build_part_cutaway_and_roof_64(
     if cutaway_64 is None:
         cutaway_64 = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
 
-    # Build grid-aligned backdrop (gw x gh) for exterior parts whose roof covers only the enclosed room
-    grid_backdrop = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+    # Build grid-aligned backdrop (gw x gh, or full height for downward-protruding thruster bells)
+    out_h = max(gh, cutaway_64.height) if short.startswith("thruster_") else gh
+    grid_backdrop = Image.new("RGBA", (gw, out_h), (0, 0, 0, 0))
     if pid in turreted_parts and base_64 is not None:
         grid_backdrop.alpha_composite(base_64)
-    elif cutaway_64.size == (gw, gh):
+    elif cutaway_64.size == (gw, out_h):
         grid_backdrop.alpha_composite(cutaway_64)
     elif short.startswith("thruster_"):
-        # Thruster exhaust bell protrudes past bottom (+Y); top gw x gh is the grid body + bell neck
-        crop_box = (0, 0, min(gw, cutaway_64.width), min(gh, cutaway_64.height))
+        crop_box = (0, 0, min(gw, cutaway_64.width), min(out_h, cutaway_64.height))
         grid_backdrop.paste(cutaway_64.crop(crop_box), (0, 0))
     elif short == "radiator":
         # Radiator fins start at bottom of mounting collar
@@ -730,7 +821,7 @@ def _build_part_cutaway_and_roof_64(
                 # Turret-bay weapons & large shield: enclosed roof sits at bottom of grid footprint
                 rx = max(0, (gw - r_img.width) // 2)
                 ry = max(0, gh - r_img.height)
-            tmp_r = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+            tmp_r = Image.new("RGBA", grid_backdrop.size, (0, 0, 0, 0))
             tmp_r.paste(r_img, (rx, ry))
             roof_64.alpha_composite(tmp_r)
             if rec.get("roof_glow"):
@@ -846,45 +937,68 @@ def build_web_atlas(data_root: Path, part_map: dict[str, dict[str, Any]], out_di
     }
 
 
+def _read_wav_mono_resampled(src: Path, target_rate: int, max_sec: float) -> list[int]:
+    with wave.open(str(src), "rb") as w:
+        nch = w.getnchannels()
+        sw = w.getsampwidth()
+        rate = w.getframerate()
+        nframes = min(w.getnframes(), int(rate * max_sec))
+        raw = w.readframes(nframes)
+    if sw not in (2, 3) or nframes <= 0:
+        return []
+    if sw == 2:
+        samples = struct.unpack(f"<{len(raw) // 2}h", raw)
+    else:
+        samples = [struct.unpack("<h", raw[i + 1:i + 3])[0] for i in range(0, len(raw) - 2, 3)]
+    if nch >= 2:
+        mono = [int((samples[i] + samples[i + 1]) * 0.5) for i in range(0, len(samples) - 1, nch)]
+    else:
+        mono = list(samples)
+    if rate != target_rate and len(mono) > 1:
+        out_len = max(1, int(len(mono) * target_rate / rate))
+        step = (len(mono) - 1) / max(1, out_len - 1)
+        resampled = []
+        for idx in range(out_len):
+            pos = idx * step
+            i0 = int(pos)
+            frac = pos - i0
+            i1 = min(len(mono) - 1, i0 + 1)
+            resampled.append(int(mono[i0] * (1.0 - frac) + mono[i1] * frac))
+        mono = resampled
+    return mono
+
+
 def build_web_sfx(data_root: Path, audio_map: dict[str, str], out_dir: Path, target_rate: int = 22050, max_sec: float = 1.2) -> dict[str, Any]:
     """Export compact 16-bit mono 22050Hz WAVs for Web Godot (WASM) HTTP audio streaming."""
     sfx_dir = out_dir / "web_sfx"
     sfx_dir.mkdir(parents=True, exist_ok=True)
     exported: dict[str, int] = {}
+    start_companions = {
+        "thruster_small": "ships/terran/thruster_small/sounds/small_thruster_start_01.wav",
+        "thruster_med": "ships/terran/thruster_med/sounds/standard_thruster_start_01.wav",
+        "thruster_large": "ships/terran/thruster_large/sounds/large_thruster_start_01.wav",
+        "thruster_huge": "ships/terran/thruster_huge/sounds/huge_thruster_start_01.wav",
+        "thruster_boost": "ships/terran/thruster_boost/sounds/boost_thruster_start.wav",
+    }
     for kind, rel in sorted(audio_map.items()):
         src = data_root / rel
         if not src.is_file():
             continue
         try:
-            with wave.open(str(src), "rb") as w:
-                nch = w.getnchannels()
-                sw = w.getsampwidth()
-                rate = w.getframerate()
-                nframes = min(w.getnframes(), int(rate * max_sec))
-                raw = w.readframes(nframes)
-            if sw not in (2, 3) or nframes <= 0:
+            mono = _read_wav_mono_resampled(src, target_rate, max_sec)
+            if not mono:
                 continue
-            if sw == 2:
-                samples = struct.unpack(f"<{len(raw) // 2}h", raw)
-            else:
-                samples = [struct.unpack("<h", raw[i + 1:i + 3])[0] for i in range(0, len(raw) - 2, 3)]
-            # Mix down to mono
-            if nch >= 2:
-                mono = [int((samples[i] + samples[i + 1]) * 0.5) for i in range(0, len(samples) - 1, nch)]
-            else:
-                mono = list(samples)
-            # Linear resample to target_rate
-            if rate != target_rate and len(mono) > 1:
-                out_len = max(1, int(len(mono) * target_rate / rate))
-                step = (len(mono) - 1) / max(1, out_len - 1)
-                resampled = []
-                for idx in range(out_len):
-                    pos = idx * step
-                    i0 = int(pos)
-                    frac = pos - i0
-                    i1 = min(len(mono) - 1, i0 + 1)
-                    resampled.append(int(mono[i0] * (1.0 - frac) + mono[i1] * frac))
-                mono = resampled
+            comp_rel = start_companions.get(kind)
+            if comp_rel and (data_root / comp_rel).is_file():
+                start_pcm = _read_wav_mono_resampled(data_root / comp_rel, target_rate, 0.55)
+                for idx in range(min(len(mono), len(start_pcm))):
+                    fade = max(0.0, 1.0 - idx / max(1, len(start_pcm)))
+                    mixed = int(mono[idx] * 0.72 + start_pcm[idx] * 0.65 * fade)
+                    mono[idx] = max(-32767, min(32767, mixed))
+            if kind.startswith("thruster_") or kind == "engine_room":
+                fade_n = min(len(mono) // 4, int(target_rate * 0.09))
+                for k in range(fade_n):
+                    mono[-1 - k] = int(mono[-1 - k] * (k / max(1, fade_n)))
             dst = sfx_dir / f"{kind}.wav"
             with wave.open(str(dst), "wb") as ow:
                 ow.setnchannels(1)
@@ -1117,17 +1231,22 @@ def main() -> int:
         data_dir = (args.out / "Data") if (args.out / "Data").is_dir() else (args.source / "Data")
         args.out.mkdir(parents=True, exist_ok=True)
         part_sprites = build_part_sprite_map(data_dir)
+        audio_map = build_audio_map(data_dir)
         atlas_info = build_web_atlas(data_dir, part_sprites, args.out)
+        web_sfx_info = build_web_sfx(data_dir, audio_map, args.out)
         if args.index.is_file():
             idx_doc = json.loads(args.index.read_text(encoding="utf-8"))
             idx_doc["part_sprites"] = part_sprites
+            idx_doc["audio_sfx"] = audio_map
+            idx_doc["web_sfx"] = web_sfx_info
             idx_doc["summary"]["terran_parts_mapped"] = len(part_sprites)
+            idx_doc["summary"]["audio_sfx_mapped"] = len(audio_map)
             args.index.write_text(json.dumps(idx_doc, indent=2) + "\n", encoding="utf-8")
         b = build_bundled_assets(args.out, DEFAULT_BUNDLED)
         print(
             f"Built Restored Atlas: {atlas_info['width']}x{atlas_info['height']} "
             f"({atlas_info['part_count']} parts, {atlas_info['sprite_count']} sprites, {atlas_info['tile_count']} tiles) | "
-            f"Bundled WebP: {b['webp_bytes'] / 1024:.1f} KB ({len(b['chunks'])} chunks)"
+            f"Bundled WebP: {b['webp_bytes'] / 1024:.1f} KB ({len(b['chunks'])} chunks) + {b['sfx_count']} SFX"
         )
         return 0
 

@@ -336,6 +336,18 @@ def categorize_part(entry: dict[str, Any]) -> str:
 
 
 def infer_sfx_kind(pid: str) -> str:
+    if "thruster_boost" in pid:
+        return "thruster_boost"
+    if "thruster_huge" in pid or "thruster_rocket" in pid:
+        return "thruster_huge"
+    if "thruster_large" in pid:
+        return "thruster_large"
+    if "thruster_med" in pid:
+        return "thruster_med"
+    if "thruster_small" in pid:
+        return "thruster_small"
+    if "engine_room" in pid:
+        return "engine_room"
     if "laser_blaster_large" in pid:
         return "shot_heavy_laser"
     if "laser" in pid or "resonance" in pid:
@@ -436,6 +448,56 @@ def parse_weapon_rigs() -> dict[str, dict[str, Any]]:
     return out
 
 
+def parse_thruster_rigs() -> dict[str, dict[str, Any]]:
+    rig_path = ROOT / "sim" / "weapon_rigs.gd"
+    if not rig_path.is_file():
+        return {}
+    txt = rig_path.read_text(encoding="utf-8")
+    m = re.search(r"const\s+THRUSTER_RIGS\s*:=\s*\{(.*?)\n\}", txt, re.S)
+    if not m:
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    cur_id = ""
+    cur: dict[str, Any] = {}
+    for raw_line in m.group(1).splitlines():
+        s = raw_line.strip()
+        if not s or s.startswith("#"):
+            continue
+        km = re.match(r'^"(cosmoteer\.[^"]+)"\s*:\s*\{', s)
+        if km:
+            cur_id = km.group(1)
+            cur = {}
+            continue
+        if cur_id and s.startswith("},"):
+            out[cur_id] = cur
+            cur_id = ""
+            continue
+        if not cur_id:
+            continue
+        nm = re.match(r'^"nozzles"\s*:\s*\[(.*)\]', s)
+        if nm:
+            cur["nozzles"] = [
+                [float(a), float(b), float(c), float(d)]
+                for a, b, c, d in re.findall(
+                    r"Vector4\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)",
+                    nm.group(1),
+                )
+            ]
+            continue
+        vm = re.match(r'^"([^"]+)"\s*:\s*Vector2\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)', s)
+        if vm:
+            cur[vm.group(1)] = [float(vm.group(2)), float(vm.group(3))]
+            continue
+        fm = re.match(r'^"([^"]+)"\s*:\s*(-?\d+(?:\.\d+)?)', s)
+        if fm:
+            cur[fm.group(1)] = float(fm.group(2))
+            continue
+        sm = re.match(r'^"([^"]+)"\s*:\s*"([^"]*)"', s)
+        if sm:
+            cur[sm.group(1)] = sm.group(2)
+    return out
+
+
 def build_catalog_payload(data_root: Path) -> dict[str, Any]:
     cat_doc = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
     rules_doc = json.loads((ROOT / "data" / "extracted_rules.json").read_text(encoding="utf-8"))
@@ -444,6 +506,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
     ko_names = parse_shipyard_ko_names()
     extra_stats = parse_combat_extra_stats()
     weapon_rigs = parse_weapon_rigs()
+    thruster_rigs = parse_thruster_rigs()
 
     bundled_dir = ROOT / "assets" / "bundled"
     atlas_meta = json.loads((bundled_dir / "web_atlas.json").read_text(encoding="utf-8"))
@@ -540,6 +603,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
             "has_overclock": has_overclock,
             "sfx": infer_sfx_kind(pid),
             "rig": weapon_rigs.get(pid),
+            "thruster_rig": thruster_rigs.get(pid),
             "verification": {
                 "cutaway": "cutaway" in rects,
                 "roof": "roof" in rects,
@@ -1295,6 +1359,7 @@ let state = {
   canvasShots: [],
   canvasRings: [],
   canvasHits: [],
+  canvasExhaust: [],
   previewEngine: (location.protocol === "file:" ? "2d" : "godot"),
   godotReady: false,
   lights: { crew: true, room: true, fire: false, alarm: false, normal: false },
@@ -1583,6 +1648,10 @@ let _rafId = 0;
 let _lastTs = 0;
 function spawnCanvasShotForSelected() {
   const p = CATALOG_DATA.parts.find(x => x.id === state.selectedId);
+  if (p && p.thruster_rig) {
+    spawnCanvasThrusterExhaust(6);
+    return;
+  }
   if (!p || !p.rig || p.rig.is_beam) return;
   const muzzles = p.rig.muzzles || [[1.2, 0]];
   const mIdx = (p.rig.pattern === "alternating" && muzzles.length > 1) ? (state.shotSeq % muzzles.length) : 0;
@@ -1601,8 +1670,33 @@ function spawnCanvasShotForSelected() {
     rig: p.rig,
   });
 }
+function spawnCanvasThrusterExhaust(count = 4) {
+  const p = CATALOG_DATA.parts.find(x => x.id === state.selectedId);
+  const tr = p && p.thruster_rig;
+  if (!tr || !tr.nozzles) return;
+  const isBoost = p.id === "cosmoteer.thruster_boost" || state.overclock;
+  const pSz = (isBoost ? tr.boost_plume_size : tr.plume_size) || [3.5, 1.4];
+  for (const nz of tr.nozzles) {
+    for (let k = 0; k < count; k++) {
+      state.canvasExhaust.push({
+        nx: nz[0],
+        ny: nz[1],
+        dx: nz[2],
+        dy: nz[3],
+        lateral: (Math.random() - 0.5) * pSz[1] * 0.55,
+        distCells: Math.random() * 0.35,
+        speedCells: (4.8 + Math.random() * 3.8) * Math.max(0.75, pSz[0] * 0.25),
+        sizeCells: pSz[1] * (0.48 + Math.random() * 0.34),
+        age: 0,
+        maxAge: 0.30 + Math.random() * 0.22,
+        sprite: isBoost ? "thruster_boost_puff" : "thruster_fire_puff",
+      });
+    }
+  }
+  if (state.canvasExhaust.length > 96) state.canvasExhaust.splice(0, state.canvasExhaust.length - 96);
+}
 function isSimAnimated() {
-  return (state.simState !== "idle" && state.simState !== "offline") || state.fireImpulse > 0.01 || state.destroyFlash > 0.01 || state.canvasShots.length > 0 || state.canvasRings.length > 0 || state.canvasHits.length > 0;
+  return (state.simState !== "idle" && state.simState !== "offline") || state.fireImpulse > 0.01 || state.destroyFlash > 0.01 || state.canvasShots.length > 0 || state.canvasRings.length > 0 || state.canvasHits.length > 0 || state.canvasExhaust.length > 0;
 }
 function ensureSimLoop() {
   if (_rafId || !isSimAnimated()) return;
@@ -1611,21 +1705,43 @@ function ensureSimLoop() {
     const dt = Math.min(0.05, Math.max(0.001, (now - _lastTs) / 1000));
     _lastTs = now;
     state.simTime += dt;
-    if (state.fireImpulse > 0) state.fireImpulse = Math.max(0, state.fireImpulse - dt * 2.3);
+    const curP = CATALOG_DATA.parts.find(x => x.id === state.selectedId);
+    const decayRate = (curP && curP.thruster_rig) ? 1.35 : 2.3;
+    if (state.fireImpulse > 0) state.fireImpulse = Math.max(0, state.fireImpulse - dt * decayRate);
     if (state.destroyFlash > 0) state.destroyFlash = Math.max(0, state.destroyFlash - dt * 1.8);
     if (state.simState === "fire") {
-      const p = CATALOG_DATA.parts.find(x => x.id === state.selectedId);
-      const cd = Math.max(0.22, Math.min(1.4, (p?.weapon?.cooldown || 0.75) * (state.overclock ? 0.55 : 1.0)));
-      if (Math.floor(state.simTime / cd) > Math.floor((state.simTime - dt) / cd)) {
+      if (curP && curP.thruster_rig) {
         state.fireImpulse = 1.0;
-        spawnCanvasShotForSelected();
+        if (Math.floor(state.simTime / 0.09) > Math.floor((state.simTime - dt) / 0.09)) {
+          spawnCanvasThrusterExhaust(1);
+        }
+      } else {
+        const cd = Math.max(0.22, Math.min(1.4, (curP?.weapon?.cooldown || 0.75) * (state.overclock ? 0.55 : 1.0)));
+        if (Math.floor(state.simTime / cd) > Math.floor((state.simTime - dt) / cd)) {
+          state.fireImpulse = 1.0;
+          spawnCanvasShotForSelected();
+        }
+      }
+    } else if (state.simState === "charge" && curP && curP.thruster_rig) {
+      if (Math.floor(state.simTime / 0.14) > Math.floor((state.simTime - dt) / 0.14)) {
+        spawnCanvasThrusterExhaust(1);
       }
     } else if (state.simState === "auto") {
       const cyc = state.simTime % 9.6;
       const prevCyc = Math.max(0, state.simTime - dt) % 9.6;
-      if (cyc >= 3.8 && cyc < 5.8 && Math.floor((cyc - 3.8) / 0.85) > Math.floor(Math.max(0, prevCyc - 3.8) / 0.85)) {
+      if (curP && curP.thruster_rig && cyc >= 2.0 && cyc < 5.8) {
+        if (Math.floor(state.simTime / 0.10) > Math.floor((state.simTime - dt) / 0.10)) {
+          spawnCanvasThrusterExhaust(1);
+        }
+      } else if (cyc >= 3.8 && cyc < 5.8 && Math.floor((cyc - 3.8) / 0.85) > Math.floor(Math.max(0, prevCyc - 3.8) / 0.85)) {
         spawnCanvasShotForSelected();
       }
+    }
+    for (let i = state.canvasExhaust.length - 1; i >= 0; i--) {
+      const ex = state.canvasExhaust[i];
+      ex.age += dt;
+      ex.distCells += ex.speedCells * dt;
+      if (ex.age >= ex.maxAge) state.canvasExhaust.splice(i, 1);
     }
     for (let i = state.canvasShots.length - 1; i >= 0; i--) {
       const s = state.canvasShots[i];
@@ -1720,10 +1836,16 @@ function computeLiveSimSnapshot() {
 
   const badge = document.getElementById("state-live-badge");
   if (badge) {
+    const selP = CATALOG_DATA.parts.find(x => x.id === state.selectedId);
+    const isThr = !!(selP && selP.thruster_rig);
     let txt = `IDLE · HP ${hpPct}%`, cls = "state-live-tag";
     if (phase === "offline") { txt = "OFFLINE · 미전력"; cls += " off"; }
-    else if (phase === "charge") txt = `CHARGE ${Math.round(charge * 100)}%`;
-    else if (phase === "fire" || fireImp > 0.08) { txt = `FIRE! RECOIL ${Math.round(fireImp * 100)}%`; cls += " fire"; }
+    else if (phase === "charge") txt = isThr ? `RAMP-UP · 예열 ${Math.round(charge * 100)}%` : `CHARGE ${Math.round(charge * 100)}%`;
+    else if (phase === "fire" || fireImp > 0.08) {
+      const tPct = phase === "fire" ? 100 : Math.round(fireImp * 100);
+      txt = isThr ? `THRUST FIRE! · 추진 ${tPct}%` : `FIRE! RECOIL ${Math.round(fireImp * 100)}%`;
+      cls += " fire";
+    }
     else if (hpPct > 0 && hpPct <= 66) { txt = `DAMAGED · HP ${hpPct}% (${hpPct <= 33 ? "_66" : "_33"})`; cls += " dmg"; }
     else if (hpPct === 0) { txt = "DESTROYED · HP 0%"; cls += " dmg"; }
     badge.textContent = txt;
@@ -1880,22 +2002,30 @@ function drawPartToCanvas(canvas, eff, opts = {}) {
   const turUnitRatio = baseCellPx / mainCellPx;
   const gridW = p.size[0] * baseCellPx, gridH = p.size[1] * baseCellPx;
   const rig = p.rig || null;
+  const trig = p.thruster_rig || null;
   const pivC = (rig && rig.pivot) ? rig.pivot : [0, 0];
   const pivSrcX = (layer === "turret" ? 0 : pivC[0] * baseCellPx);
   const pivSrcY = (layer === "turret" ? 0 : pivC[1] * baseCellPx);
-  const protrudesUp = (layer !== "turret") && (srcRect[3] > gridH + 2) && (layer === "cutaway" || layer === "blueprint" || p.item_type === "missile_variant");
-  const hullOffSrcY = protrudesUp ? (gridH - srcRect[3]) * 0.5 : 0;
+  const isProtrudingThruster = !!trig && (layer !== "turret") && (srcRect[3] > gridH + 2) && (layer === "cutaway" || layer === "roof" || layer === "lit_bump" || layer === "blueprint");
+  const protrudesUp = (!isProtrudingThruster) && (layer !== "turret") && (srcRect[3] > gridH + 2) && (layer === "cutaway" || layer === "blueprint" || p.item_type === "missile_variant");
+  const hullOffSrcY = isProtrudingThruster ? (srcRect[3] - gridH) * 0.5 : (protrudesUp ? (gridH - srcRect[3]) * 0.5 : 0);
 
   const turSrcW = turRect ? turRect[2] * turUnitRatio : 0;
   const turSrcH = turRect ? turRect[3] * turUnitRatio : 0;
+  const plumeActEst = (!isThumb && sim && trig) ? ((sim.phase === "fire") ? 1.0 : ((sim.phase === "charge") ? (0.35 + 0.65 * sim.charge) : sim.fireImp)) : 0;
+  const plumeDownHeadroomSrc = (plumeActEst > 0.05 && trig) ? Math.min(4.2, ((trig.plume_size || [2, 1])[0]) * 0.52) * baseCellPx : 0;
   const halfExtX = Math.max(srcRect[2] * 0.5, turRect ? Math.abs(pivSrcX) + turSrcW * 0.46 : 0);
-  const halfExtY = Math.max(Math.abs(hullOffSrcY) + srcRect[3] * 0.5, turRect ? Math.abs(pivSrcY) + turSrcH * 0.46 : 0);
+  const halfExtY = Math.max(Math.abs(hullOffSrcY) + srcRect[3] * 0.5 + plumeDownHeadroomSrc * 0.5, turRect ? Math.abs(pivSrcY) + turSrcH * 0.46 : 0);
   const scale = Math.min((cw * pad) / Math.max(1, halfExtX * 2), (ch * pad) / Math.max(1, halfExtY * 2));
   const dw = srcRect[2] * scale, dh = srcRect[3] * scale;
   const cellS = baseCellPx * scale;
-  const hullOffY = hullOffSrcY * scale;
+  const hullOffY = (hullOffSrcY - plumeDownHeadroomSrc * 0.42) * scale;
 
   const recoil = (!isThumb && sim && eff.weapon) ? (sim.fireImp * sim.fireImp * 0.18 * cellS) : 0;
+  const thrustKick = (!isThumb && sim && trig && plumeActEst > 0.04) ? (plumeActEst * 0.11 * cellS) : 0;
+  const noz0 = (trig && trig.nozzles && trig.nozzles[0]) ? trig.nozzles[0] : [0, 1, 0, 1];
+  const thrustShiftX = -noz0[2] * thrustKick;
+  const thrustShiftY = -noz0[3] * thrustKick;
   const sweep = (!isThumb && sim && p.has_turret && (sim.phase === "charge" || sim.phase === "fire")) ? Math.sin(sim.t * 2.1) * 0.24 : 0;
   const aimAngle = sweep - Math.PI * 0.5;
   const fx = Math.cos(aimAngle), fy = Math.sin(aimAngle);
@@ -1908,9 +2038,9 @@ function drawPartToCanvas(canvas, eff, opts = {}) {
 
   const fixedRecoilY = (turRect || (rig && rig.is_beam)) ? 0 : recoil;
   if (layer === "lit_bump" && p.normal_rect && normalAtlasImg && srcImg === mainAtlasImg) {
-    drawLitBumpRect(ctx, srcImg, srcRect, normalAtlasImg, p.normal_rect, -dw * 0.5, -dh * 0.5 + hullOffY + fixedRecoilY, dw, dh, Number(eff.stats.bump_strength ?? 1.15), Number(eff.stats.light_intensity ?? 0.95), state.lightX, state.lightY);
+    drawLitBumpRect(ctx, srcImg, srcRect, normalAtlasImg, p.normal_rect, -dw * 0.5 + thrustShiftX, -dh * 0.5 + hullOffY + fixedRecoilY + thrustShiftY, dw, dh, Number(eff.stats.bump_strength ?? 1.15), Number(eff.stats.light_intensity ?? 0.95), state.lightX, state.lightY);
   } else {
-    ctx.drawImage(srcImg, srcRect[0], srcRect[1], srcRect[2], srcRect[3], -dw * 0.5, -dh * 0.5 + hullOffY + fixedRecoilY, dw, dh);
+    ctx.drawImage(srcImg, srcRect[0], srcRect[1], srcRect[2], srcRect[3], -dw * 0.5 + thrustShiftX, -dh * 0.5 + hullOffY + fixedRecoilY + thrustShiftY, dw, dh);
   }
 
   if (turRect && mainAtlasImg) {
@@ -2024,12 +2154,45 @@ function drawPartToCanvas(canvas, eff, opts = {}) {
       ctx.restore();
     }
 
-    if (p.category === "flight" && p.id.includes("thruster") && (sim.phase === "charge" || sim.phase === "fire" || sim.fireImp > 0.05)) {
-      const ny = dh * 0.46, plen = (32 + sim.fireImp * 28) * dpr;
+    if (trig && (sim.phase === "charge" || sim.phase === "fire" || sim.fireImp > 0.04 || state.canvasExhaust.length > 0)) {
+      const gridBaseOffY = (-plumeDownHeadroomSrc * 0.42) * scale + thrustShiftY;
+      const gridBaseOffX = thrustShiftX;
+      const act = Math.max(sim.fireImp, sim.phase === "fire" ? 1.0 : (sim.phase === "charge" ? (0.35 + 0.65 * sim.charge) : 0));
+      const isBoost = p.id === "cosmoteer.thruster_boost" || state.overclock;
+      const pSz = (isBoost ? trig.boost_plume_size : trig.plume_size) || [3.5, 1.4];
+      const lSz = trig.light_size || [2.4, 1.8];
+      const plumeKey = isBoost ? "thruster_plume_boost" : "thruster_plume_std";
+      const pr = vfx[plumeKey];
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.fillStyle = "rgba(95, 225, 255, 0.78)";
-      ctx.beginPath(); ctx.moveTo(-dw * 0.25, ny); ctx.lineTo(dw * 0.25, ny); ctx.lineTo(0, ny + plen); ctx.closePath(); ctx.fill();
+      if (act > 0.03) {
+        for (let ni = 0; ni < (trig.nozzles || []).length; ni++) {
+          const nz = trig.nozzles[ni];
+          const nx = gridBaseOffX + nz[0] * cellS;
+          const ny = gridBaseOffY + nz[1] * cellS;
+          const ang = Math.atan2(nz[3], nz[2]);
+          const flick = 0.94 + 0.08 * Math.sin(sim.t * 38.0 + ni * 1.9);
+          drawVfxSprite("thruster_nozzle_glow", nx + nz[2] * cellS * 0.25, ny + nz[3] * cellS * 0.25, lSz[0] * (0.65 + 0.35 * act), lSz[1] * (0.65 + 0.35 * act), ang, act * 0.88);
+          if (pr) {
+            const pLen = pSz[0] * cellS * (0.42 + 0.58 * act) * flick;
+            const pWid = pSz[1] * cellS * (0.72 + 0.28 * act);
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, 0.35 + 0.65 * act);
+            ctx.translate(nx, ny);
+            ctx.rotate(ang);
+            ctx.drawImage(mainAtlasImg, pr[0], pr[1], pr[2], pr[3], -pLen * 0.04, -pWid * 0.5, pLen, pWid);
+            ctx.restore();
+          }
+        }
+      }
+      for (const ex of state.canvasExhaust) {
+        const k = ex.age / ex.maxAge;
+        const exAng = Math.atan2(ex.dy, ex.dx);
+        const px = gridBaseOffX + (ex.nx + ex.dx * ex.distCells - ex.dy * ex.lateral * (0.5 + k)) * cellS;
+        const py = gridBaseOffY + (ex.ny + ex.dy * ex.distCells + ex.dx * ex.lateral * (0.5 + k)) * cellS;
+        const sz = ex.sizeCells * (0.7 + k * 0.85);
+        drawVfxSprite(ex.sprite, px, py, sz, sz, exAng + k * 2.1, (1 - k) * 0.82);
+      }
       ctx.restore();
     }
   }
@@ -2130,6 +2293,7 @@ function selectPart(id) {
   state.canvasShots = [];
   state.canvasRings = [];
   state.canvasHits = [];
+  state.canvasExhaust = [];
   document.querySelectorAll(".card.selected").forEach(el => el.classList.remove("selected"));
   const cur = document.querySelector(`.card[data-id="${id}"]`);
   if (cur) cur.classList.add("selected");

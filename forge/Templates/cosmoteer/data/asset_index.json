@@ -243,7 +243,7 @@
       }
     },
     "terran_parts_mapped": 96,
-    "audio_sfx_mapped": 17
+    "audio_sfx_mapped": 23
   },
   "part_sprites": {
     "cosmoteer.corridor": {
@@ -1480,13 +1480,20 @@
     "intercept": "ships/terran/point_defense/sounds/point_defense_shot_01.wav",
     "fire_ignite": "statuses/fire/fire.wav",
     "destroyed": "ships/terran/ion_beam_prism/sounds/explosion_part_energy/explosion_part_energy_01.wav",
-    "reactor_meltdown": "ships/terran/reactor_large/destroyed/reactor_destroyed_01.wav"
+    "reactor_meltdown": "ships/terran/reactor_large/destroyed/reactor_destroyed_01.wav",
+    "thruster_small": "ships/terran/thruster_small/sounds/small_thruster_loop.wav",
+    "thruster_med": "ships/terran/thruster_med/sounds/standard_thruster_loop_01.wav",
+    "thruster_large": "ships/terran/thruster_large/sounds/large_thruster_loop_01.wav",
+    "thruster_huge": "ships/terran/thruster_huge/sounds/huge_thruster_loop_01.wav",
+    "thruster_boost": "ships/terran/thruster_boost/sounds/boost_thruster_loop.wav",
+    "engine_room": "ships/terran/engine_room/sounds/engine_room_idle.wav"
   },
   "web_sfx": {
-    "count": 17,
-    "total_bytes": 814252,
+    "count": 23,
+    "total_bytes": 1132036,
     "files": {
       "destroyed": 52964,
+      "engine_room": 52964,
       "fire_ignite": 52964,
       "intercept": 27270,
       "reactor_meltdown": 52964,
@@ -1502,7 +1509,12 @@
       "shot_ion": 52964,
       "shot_laser": 31668,
       "shot_missile": 52964,
-      "shot_railgun": 52964
+      "shot_railgun": 52964,
+      "thruster_boost": 52964,
+      "thruster_huge": 52964,
+      "thruster_large": 52964,
+      "thruster_med": 52964,
+      "thruster_small": 52964
     }
   }
 }

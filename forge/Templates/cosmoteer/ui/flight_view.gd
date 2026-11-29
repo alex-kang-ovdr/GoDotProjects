@@ -436,7 +436,18 @@ func _draw_ship(ship: Dictionary, camera: Vector2, zoom: float, viewport_center:
 				uvs.append(base_uv[posmod(k - rot_q, 4)])
 			var severed: bool = (not dead) and bool(part.get("severed", false))
 			var tint := Color(0.45, 0.38, 0.45, 0.85) if dead else (Color(0.54, 0.62, 0.72, 0.72) if severed else base_tint)
-			draw_polygon(quad, PackedColorArray([tint, tint, tint, tint]), uvs, orig_tex)
+			var draw_quad := PackedVector2Array(quad)
+			var trig_hull := WeaponRigs.get_thruster_rig(id)
+			var protrude_cells := float(trig_hull.get("protrudes_down", 0.0))
+			if protrude_cells > 0.01:
+				for k in 4:
+					if uvs[k].y > 0.5:
+						for kt in 4:
+							if absf(uvs[kt].x - uvs[k].x) < 0.1 and uvs[kt].y < 0.5:
+								var ext_dir := (quad[k] - quad[kt]).normalized()
+								draw_quad[k] = quad[k] + ext_dir * (protrude_cells * zoom)
+								break
+			draw_polygon(draw_quad, PackedColorArray([tint, tint, tint, tint]), uvs, orig_tex)
 			if turret_tex != null:
 				var p_dims := _part_screen_size(part, zoom)
 				var unrot_sz := Vector2(p_dims.y, p_dims.x) if (rot_q % 2 == 1) else p_dims
@@ -589,45 +600,56 @@ func _draw_thruster_plumes(ship: Dictionary, camera: Vector2, zoom: float, viewp
 	for part in ship.parts.values():
 		if float(part.get("hp", 0.0)) <= 0.0:
 			continue
+		var pid := str(part.get("id", ""))
+		var trig := WeaponRigs.get_thruster_rig(pid)
+		var lip_off := float(trig.get("lip_offset", 0.0))
+		var oc := bool(part.get("overclocked", false))
+		var boosted := bool(part.get("boost_active", false))
+		var p_sz: Vector2 = trig.get("boost_plume_size" if (boosted or oc) else "plume_size", Vector2(2.6, 1.15))
+		var l_sz: Vector2 = trig.get("light_size", Vector2(2.2, 1.8))
+		var hot := Color(str(trig.get("hot", "#ff911c")))
+		var bright := Color(str(trig.get("boost_center" if (boosted or oc) else "center", "#f7ffa0")))
+		var plume_tex: Texture2D = AssetLoader.get_sprite("thruster_plume_boost" if (boosted or oc) else "thruster_plume_std")
+		var glow_tex: Texture2D = AssetLoader.get_sprite("thruster_nozzle_glow")
+		var puff_tex: Texture2D = AssetLoader.get_sprite("thruster_boost_puff" if (boosted or oc) else "thruster_fire_puff")
 		var nozzles: Array = part.get("nozzles", [])
 		if nozzles.is_empty() and float(part.get("activation", 0.0)) > 0.0:
 			nozzles = [{"location_local": Vector2(part.cell) + Vector2(part.size) * 0.5,
 				"direction_local": part.get("force_local", Vector2.LEFT), "activation": part.activation}]
-		for nozzle in nozzles:
+		for ni in nozzles.size():
+			var nozzle: Dictionary = nozzles[ni]
 			var activation := clampf(float(nozzle.get("activation", part.get("activation", 0.0))), 0.0, 1.0)
 			if activation <= 0.01:
 				continue
-			var origin_world := _grid_world(ship, nozzle.get("location_local", Vector2(part.cell) + Vector2(part.size) * 0.5))
 			var direction_local: Vector2 = nozzle.get("direction_local", part.get("force_local", Vector2.LEFT))
-			var exhaust_dir := -direction_local.rotated(float(ship.heading))
-			var tail_world := origin_world + exhaust_dir * (1.5 + activation * 3.0)
+			var exhaust_dir := (-direction_local.rotated(float(ship.heading))).normalized()
+			var origin_world := _grid_world(ship, nozzle.get("location_local", Vector2(part.cell) + Vector2(part.size) * 0.5)) + exhaust_dir * lip_off
 			var p0 := _world_to_screen(origin_world, camera, zoom, viewport_center)
-			var p1 := _world_to_screen(tail_world, camera, zoom, viewport_center)
-			var bright := Color("#ecffff")
-			var hot := Color("#75d7ff") if ship == battle.player else Color("#ffb185")
-			if part.get("overclocked", false):
-				hot = Color("#ff9840")
-			elif part.get("boost_active",false):
-				hot = Color("#ff8e59")
-			elif part.id.ends_with("rocket_nozzle"):
-				hot = Color("#c0a2ff")
-			var flame_tex: Texture2D = AssetLoader.get_sprite("flame")
-			var core_tex: Texture2D = AssetLoader.get_sprite("thruster_plume")
-			if flame_tex != null:
-				var f_len := maxf(8.0, p0.distance_to(p1) * (1.18 + 0.14 * sin(float(battle.elapsed) * 32.0 + float(part.uid))))
-				var f_wid := maxf(4.0, zoom * 0.85 * activation)
-				var f_mid := p0.lerp(p1, 0.52)
-				draw_set_transform(f_mid, exhaust_dir.angle() + PI * 0.5, Vector2.ONE)
-				draw_texture_rect(flame_tex, Rect2(-Vector2(f_wid * 0.5, f_len * 0.5), Vector2(f_wid, f_len)), false, Color(hot, 0.82 * activation))
-				draw_texture_rect(flame_tex, Rect2(-Vector2(f_wid * 0.28, f_len * 0.35), Vector2(f_wid * 0.56, f_len * 0.7)), false, Color(bright, 0.85 * activation))
+			var flick := 0.94 + 0.08 * sin(float(battle.elapsed) * 36.0 + float(part.uid) * 1.7 + float(ni) * 2.1)
+			var f_len := maxf(8.0, p_sz.x * zoom * (0.42 + 0.58 * activation) * flick)
+			var f_wid := maxf(4.0, p_sz.y * zoom * (0.72 + 0.28 * activation))
+			if glow_tex != null:
+				var gw := maxf(6.0, l_sz.x * zoom * (0.6 + 0.4 * activation))
+				var gh := maxf(5.0, l_sz.y * zoom * (0.6 + 0.4 * activation))
+				draw_set_transform(p0 + exhaust_dir * (zoom * 0.22), exhaust_dir.angle(), Vector2.ONE)
+				draw_texture_rect(glow_tex, Rect2(-Vector2(gw, gh) * 0.5, Vector2(gw, gh)), false, Color(1.0, 1.0, 1.0, 0.84 * activation))
 				draw_set_transform(Vector2.ZERO)
-				if core_tex != null:
-					var c_sz := maxf(4.5, zoom * 0.72 * activation)
-					draw_texture_rect(core_tex, Rect2(p0 - Vector2(c_sz, c_sz) * 0.5, Vector2(c_sz, c_sz)), false, Color(bright, 0.78 * activation))
+			if plume_tex != null:
+				draw_set_transform(p0, exhaust_dir.angle(), Vector2.ONE)
+				draw_texture_rect(plume_tex, Rect2(Vector2(-f_len * 0.04, -f_wid * 0.5), Vector2(f_len, f_wid)), false, Color(1.0, 1.0, 1.0, (0.45 + 0.55 * activation)))
+				draw_set_transform(Vector2.ZERO)
+				if puff_tex != null:
+					var cyc := fposmod(float(battle.elapsed) * 3.8 + float(part.uid) * 0.29 + float(ni) * 0.41, 1.0)
+					var puff_pos := p0 + exhaust_dir * (f_len * (0.28 + 0.62 * cyc))
+					var puff_sz := maxf(4.0, f_wid * (0.55 + 0.5 * cyc))
+					draw_set_transform(puff_pos, exhaust_dir.angle() + cyc * 2.4, Vector2.ONE)
+					draw_texture_rect(puff_tex, Rect2(-Vector2(puff_sz, puff_sz) * 0.5, Vector2(puff_sz, puff_sz)), false, Color(1.0, 1.0, 1.0, (1.0 - cyc) * 0.72 * activation))
+					draw_set_transform(Vector2.ZERO)
 			else:
-				draw_line(p0, p1, Color(hot, 0.35 * activation), maxf(3.0, zoom * 0.68 * activation), true)
-				draw_line(p0, p0.lerp(p1, 0.72), hot.lightened(0.12), maxf(1.5, zoom * 0.24 * activation), true)
-				draw_line(p0, p0.lerp(p1, 0.28), bright, maxf(1.0, zoom * 0.11 * activation), true)
+				var p1 := p0 + exhaust_dir * f_len
+				draw_line(p0, p1, Color(hot, 0.42 * activation), maxf(3.0, f_wid * 0.65), true)
+				draw_line(p0, p0.lerp(p1, 0.72), hot.lightened(0.18), maxf(1.5, f_wid * 0.30), true)
+				draw_line(p0, p0.lerp(p1, 0.30), bright, maxf(1.0, f_wid * 0.14), true)
 
 
 func _draw_shields(ship: Dictionary, camera: Vector2, zoom: float, viewport_center: Vector2, tint: Color) -> void:

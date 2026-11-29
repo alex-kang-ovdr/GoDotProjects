@@ -3,7 +3,9 @@ extends Control
 ## Pooled GPU Shader FX overlay driving 8 restored Cosmoteer .gdshader effects
 ## inside FlightView (WebGL2 / GL Compatibility & Desktop safe, zero per-frame allocations).
 
+const AssetLoader := preload("res://sim/asset_loader.gd")
 const CombatSystems := preload("res://sim/combat_systems.gd")
+const WeaponRigs := preload("res://sim/weapon_rigs.gd")
 
 const SHADER_PATHS := {
 	"shield_arc": "res://assets/shaders/shield_arc.gdshader",
@@ -21,6 +23,8 @@ var nebula_rect: ColorRect
 var planet_rect: ColorRect
 var _pools: Dictionary = {}
 var active_counts: Dictionary = {}
+var _plume_mask_tex: Texture2D = null
+var _plume_noise_tex: Texture2D = null
 
 
 func _ready() -> void:
@@ -54,7 +58,19 @@ func _make_quad(shader_key: String) -> ColorRect:
 	return rect
 
 
+func _standalone_sprite_tex(key: String) -> Texture2D:
+	var spr: Texture2D = AssetLoader.get_sprite(key)
+	if spr == null:
+		return null
+	var img := spr.get_image()
+	if img == null or img.is_empty():
+		return null
+	return ImageTexture.create_from_image(img)
+
+
 func _build_layers() -> void:
+	_plume_mask_tex = _standalone_sprite_tex("thruster_plume_mask")
+	_plume_noise_tex = _standalone_sprite_tex("thruster_noise")
 	nebula_rect = _make_quad("nebula_shroud")
 	nebula_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	planet_rect = _make_quad("planet_halo")
@@ -69,7 +85,14 @@ func _build_layers() -> void:
 	for k in caps:
 		var arr: Array[ColorRect] = []
 		for _i in int(caps[k]):
-			arr.append(_make_quad(k))
+			var q := _make_quad(k)
+			if k == "thruster_plume" and _plume_mask_tex != null and _plume_noise_tex != null:
+				var pmat: ShaderMaterial = q.material as ShaderMaterial
+				if pmat != null:
+					pmat.set_shader_parameter("plume_tex", _plume_mask_tex)
+					pmat.set_shader_parameter("noise_tex", _plume_noise_tex)
+					pmat.set_shader_parameter("use_plume_tex", 1.0)
+			arr.append(q)
 		_pools[k] = arr
 
 
@@ -180,6 +203,14 @@ func _sync_thruster_plumes(battle: Variant, _view: Control, cam: Vector2, zoom: 
 			var oc := bool(eng.get("overclocked", false))
 			var boosted := bool(eng.get("boost_active", false))
 			var er_buff := float(eng.get("er_buff_mult", 1.0)) > 1.01
+			var trig := WeaponRigs.get_thruster_rig(str(eng.get("id", "")))
+			var lip_off := float(trig.get("lip_offset", 0.0))
+			var p_sz: Vector2 = trig.get("boost_plume_size" if (boosted or oc) else "plume_size", Vector2(3.5, 1.4))
+			var hot_col := Color(str(trig.get("hot", "#ff911c")))
+			var cold_col := Color(str(trig.get("boost_cold" if (boosted or oc) else "cold", "#f71d00")))
+			var ctr_col := Color(str(trig.get("boost_center" if (boosted or oc) else "center", "#f7ffa0")))
+			if oc and not boosted:
+				hot_col = Color("#ffb340")
 			for n in eng.get("nozzles", []):
 				var act := float(n.get("activation", 0.0))
 				if act <= 0.04:
@@ -188,10 +219,10 @@ func _sync_thruster_plumes(battle: Variant, _view: Control, cam: Vector2, zoom: 
 				if q == null:
 					break
 				var exhaust_dir := (-Vector2(n.direction_local)).rotated(float(ship.heading)).normalized()
-				var world_nozzle := Vector2(ship.position) + (Vector2(n.location_local) - Vector2(ship.center_of_mass)).rotated(float(ship.heading))
+				var world_nozzle := Vector2(ship.position) + (Vector2(n.location_local) - Vector2(ship.center_of_mass)).rotated(float(ship.heading)) + exhaust_dir * lip_off
 				var scr := _world_to_screen(world_nozzle, cam, zoom, vp_center)
-				var p_len := maxf(14.0, (1.6 + 3.2 * act) * zoom * (1.28 if (oc or boosted) else 1.0))
-				var p_wid := maxf(8.0, (0.95 + 0.55 * act) * zoom * (1.2 if oc else 1.0))
+				var p_len := maxf(14.0, p_sz.x * (0.42 + 0.58 * act) * zoom * (1.12 if er_buff else 1.0))
+				var p_wid := maxf(8.0, p_sz.y * (0.72 + 0.28 * act) * zoom)
 				q.size = Vector2(p_len, p_wid)
 				q.pivot_offset = Vector2(0.0, p_wid * 0.5)
 				q.position = scr - q.pivot_offset
@@ -200,15 +231,9 @@ func _sync_thruster_plumes(battle: Variant, _view: Control, cam: Vector2, zoom: 
 				if mat != null:
 					mat.set_shader_parameter("activation", act)
 					mat.set_shader_parameter("buff_amount", 1.0 if oc else (0.75 if boosted else (0.45 if er_buff else 0.0)))
-					if oc:
-						mat.set_shader_parameter("hot_color", Color("#70ffdf"))
-						mat.set_shader_parameter("cold_color", Color("#3298ff"))
-					elif boosted:
-						mat.set_shader_parameter("hot_color", Color("#ff8f3a"))
-						mat.set_shader_parameter("cold_color", Color("#ff4d2e"))
-					else:
-						mat.set_shader_parameter("hot_color", Color("#ffb840"))
-						mat.set_shader_parameter("cold_color", Color("#2d93ff"))
+					mat.set_shader_parameter("hot_color", hot_col)
+					mat.set_shader_parameter("cold_color", cold_col)
+					mat.set_shader_parameter("center_color", ctr_col)
 				q.visible = true
 				used += 1
 	_hide_unused("thruster_plume", used)

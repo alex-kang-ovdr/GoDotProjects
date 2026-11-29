@@ -60,8 +60,10 @@ var _fg_overlay: FgOverlay2D
 var _beam_rect: ColorRect
 var _beam_mat: ShaderMaterial
 var _tractor_mat: ShaderMaterial
-var _plume_rect: ColorRect
-var _plume_mat: ShaderMaterial
+var _plume_rects: Array[ColorRect] = []
+var _plume_mats: Array[ShaderMaterial] = []
+var _plume_mask_tex: Texture2D = null
+var _plume_noise_tex: Texture2D = null
 var _shield_rect: ColorRect
 var _shield_mat: ShaderMaterial
 var _fire_rect: ColorRect
@@ -118,6 +120,8 @@ var _active_rings: Array[Dictionary] = []
 var _active_casings: Array[Dictionary] = []
 var _active_hits: Array[Dictionary] = []
 var _active_smoke: Array[Dictionary] = []
+var _active_exhaust: Array[Dictionary] = []
+var _exhaust_accum := 0.0
 
 # Dynamic Lighting state
 var bump_strength := 1.15
@@ -235,8 +239,22 @@ func _load_shaders() -> void:
 	_beam_mat.shader = load(ION_BEAM_SHADER_PATH) as Shader
 	_tractor_mat = ShaderMaterial.new()
 	_tractor_mat.shader = load(TRACTOR_BEAM_SHADER_PATH) as Shader
-	_plume_mat = ShaderMaterial.new()
-	_plume_mat.shader = load(THRUSTER_PLUME_SHADER_PATH) as Shader
+	var plume_sh := load(THRUSTER_PLUME_SHADER_PATH) as Shader
+	var pm_spr: Texture2D = AssetLoader.get_sprite("thruster_plume_mask")
+	if pm_spr != null and pm_spr.get_image() != null:
+		_plume_mask_tex = ImageTexture.create_from_image(pm_spr.get_image())
+	var pn_spr: Texture2D = AssetLoader.get_sprite("thruster_noise")
+	if pn_spr != null and pn_spr.get_image() != null:
+		_plume_noise_tex = ImageTexture.create_from_image(pn_spr.get_image())
+	_plume_mats.clear()
+	for _pi in 3:
+		var pmat := ShaderMaterial.new()
+		pmat.shader = plume_sh
+		if _plume_mask_tex != null and _plume_noise_tex != null:
+			pmat.set_shader_parameter("plume_tex", _plume_mask_tex)
+			pmat.set_shader_parameter("noise_tex", _plume_noise_tex)
+			pmat.set_shader_parameter("use_plume_tex", 1.0)
+		_plume_mats.append(pmat)
 	_shield_mat = ShaderMaterial.new()
 	_shield_mat.shader = load(SHIELD_ARC_SHADER_PATH) as Shader
 	_fire_mat = ShaderMaterial.new()
@@ -281,12 +299,15 @@ func _build_scene_graph() -> void:
 	_compare_right_sprite.visible = false
 	_part_root.add_child(_compare_right_sprite)
 
-	_plume_rect = ColorRect.new()
-	_plume_rect.material = _plume_mat
-	_plume_rect.visible = false
-	_plume_rect.z_index = 4
-	_plume_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_part_root.add_child(_plume_rect)
+	_plume_rects.clear()
+	for pi in 3:
+		var pr := ColorRect.new()
+		pr.material = _plume_mats[pi]
+		pr.visible = false
+		pr.z_index = -1
+		pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_part_root.add_child(pr)
+		_plume_rects.append(pr)
 
 	_beam_rect = ColorRect.new()
 	_beam_rect.material = _beam_mat
@@ -336,6 +357,10 @@ func _build_scene_graph() -> void:
 
 func _current_rig() -> Dictionary:
 	return WeaponRigs.get_rig(part_id)
+
+
+func _current_thruster_rig() -> Dictionary:
+	return WeaponRigs.get_thruster_rig(part_id)
 
 
 func _turret_pivot_px() -> Vector2:
@@ -392,8 +417,16 @@ func set_zoom_level(z: float) -> void:
 
 
 func reset_camera() -> void:
-	# Shift camera slightly upward when viewing weapons so flying projectiles & beams have generous headroom
+	# Shift camera upward for weapons (+projectile headroom) and downward for thrusters (+exhaust plume headroom)
 	var rig := _current_rig()
+	var trig := _current_thruster_rig()
+	if not trig.is_empty():
+		var p_sz: Vector2 = trig.get("plume_size", Vector2(3.0, 1.5))
+		_camera.position = Vector2(0.0, clampf(p_sz.x * CELL_PX * 0.28, 28.0, 96.0)).rotated(deg_to_rad(part_rot_deg))
+		var max_t_span := maxf(size_cells.x + 1.5, size_cells.y + p_sz.x * 0.85) * CELL_PX
+		var t_fit := clampf(185.0 / maxf(88.0, max_t_span), 0.36, 1.25)
+		set_zoom_level(BASE_FIT_ZOOM * t_fit)
+		return
 	_camera.position = Vector2(0.0, -48.0) if not rig.is_empty() else Vector2.ZERO
 	var max_span := maxf(size_cells.x, size_cells.y + (2.0 if not rig.is_empty() else 0.0)) * CELL_PX
 	var fit_mult := clampf(165.0 / maxf(88.0, max_span), 0.52, 1.35)
@@ -406,6 +439,8 @@ func _clear_live_vfx() -> void:
 	_active_casings.clear()
 	_active_hits.clear()
 	_active_smoke.clear()
+	_active_exhaust.clear()
+	_exhaust_accum = 0.0
 
 
 func _poll_js_bridge() -> void:
@@ -517,8 +552,40 @@ func _current_sweep_rad(phase: String) -> float:
 	return 0.0
 
 
+func _spawn_thruster_exhaust_burst(trig: Dictionary, count_per_nozzle: int = 4, intensity: float = 1.0) -> void:
+	var nozzles: Array = trig.get("nozzles", [])
+	var p_sz: Vector2 = trig.get("boost_plume_size" if (overclock_on and part_id == "cosmoteer.thruster_boost") else "plume_size", Vector2(2.5, 1.2))
+	var is_boost_part := (part_id == "cosmoteer.thruster_boost")
+	for nz_v in nozzles:
+		var nz: Vector4 = nz_v
+		var n_pos := Vector2(nz.x, nz.y) * CELL_PX
+		var n_dir := Vector2(nz.z, nz.w).normalized()
+		var n_lat := n_dir.orthogonal()
+		for i in count_per_nozzle:
+			var spread := sin(sim_time * 31.0 + float(_shot_counter * 7 + i * 13)) * 0.22
+			var v_dir := n_dir.rotated(spread)
+			var spd := (140.0 + 75.0 * float(i % 3) + p_sz.x * 22.0) * intensity
+			var lat_j := cos(sim_time * 19.0 + float(i * 5)) * (p_sz.y * CELL_PX * 0.22)
+			_active_exhaust.append({
+				"pos": n_pos + n_lat * lat_j + n_dir * 4.0,
+				"vel": v_dir * spd,
+				"rot": float(i) * 1.1 + sim_time * 3.0,
+				"vrot": (5.5 if i % 2 == 0 else -5.5),
+				"age": 0.0,
+				"dur": clampf(0.24 + p_sz.x * 0.045, 0.26, 0.62),
+				"r0": maxf(7.0, p_sz.y * CELL_PX * 0.26),
+				"r1": maxf(16.0, p_sz.y * CELL_PX * 0.62),
+				"sprite": "thruster_boost_puff" if (is_boost_part and (overclock_on or i % 2 == 0)) else ("spark" if i == count_per_nozzle - 1 else "thruster_fire_puff"),
+			})
+
+
 func _trigger_weapon_discharge() -> void:
 	fire_impulse = 1.0
+	var trig := _current_thruster_rig()
+	if not trig.is_empty():
+		_shot_counter += 1
+		_spawn_thruster_exhaust_burst(trig, 5, 1.15)
+		return
 	var rig := _current_rig()
 	if rig.is_empty() or not has_weapon:
 		return
@@ -838,8 +905,8 @@ func _rebuild_part_visuals() -> void:
 		ctex = AssetLoader.get_part_texture(base_pid, "cutaway")
 	if ctex != null:
 		_base_sprite.texture = ctex
-		# If showing full cutaway with protruding barrel/nozzle, align to grid footprint
-		if want_variant == "cutaway":
+		# Align protruding weapon barrel (-Y upward) or protruding thruster bell (+Y downward) to grid footprint
+		if want_variant in ["cutaway", "roof"]:
 			var grid_h := size_cells.y * CELL_PX
 			var tex_h := float(ctex.get_height())
 			if tex_h > grid_h + 2.0:
@@ -973,12 +1040,23 @@ func _step_live_projectiles(delta: float) -> void:
 			next_smoke.append(sm)
 	_active_smoke = next_smoke
 
+	var next_exhaust: Array[Dictionary] = []
+	for ex in _active_exhaust:
+		ex.age = float(ex.age) + delta
+		ex.pos = Vector2(ex.pos) + Vector2(ex.vel) * delta
+		ex.rot = float(ex.rot) + float(ex.vrot) * delta
+		if float(ex.age) < float(ex.dur):
+			next_exhaust.append(ex)
+	_active_exhaust = next_exhaust
+
 
 func _process(delta: float) -> void:
 	_poll_js_bridge()
 	sim_time += delta
+	var trig := _current_thruster_rig()
+	var has_trig := not trig.is_empty()
 	if fire_impulse > 0.0:
-		fire_impulse = maxf(0.0, fire_impulse - delta * 2.6)
+		fire_impulse = maxf(0.0, fire_impulse - delta * (1.35 if has_trig else 2.6))
 	if destroy_flash > 0.0:
 		destroy_flash = maxf(0.0, destroy_flash - delta * 1.8)
 
@@ -986,7 +1064,7 @@ func _process(delta: float) -> void:
 	var phase := str(sim.phase)
 
 	if phase == "fire":
-		var eff_cd := clampf(weapon_cooldown * (0.55 if overclock_on else 1.0), 0.14, 1.4)
+		var eff_cd := 0.55 if has_trig else clampf(weapon_cooldown * (0.55 if overclock_on else 1.0), 0.14, 1.4)
 		var prev_c := int(floor((sim_time - delta) / eff_cd))
 		var cur_c := int(floor(sim_time / eff_cd))
 		if cur_c > prev_c or not _auto_was_firing:
@@ -994,6 +1072,14 @@ func _process(delta: float) -> void:
 		_auto_was_firing = true
 	else:
 		_auto_was_firing = false
+
+	# Continuous Cosmoteer thruster exhaust flame & spark stream while firing / ramping / bursting
+	if has_trig and int(sim.hp) > 0 and (phase == "fire" or phase == "charge" or float(sim.fire_imp) > 0.05):
+		var act_lvl := 1.0 if phase == "fire" else maxf(float(sim.charge), float(sim.fire_imp))
+		_exhaust_accum += delta * (26.0 * act_lvl)
+		while _exhaust_accum >= 1.0:
+			_exhaust_accum -= 1.0
+			_spawn_thruster_exhaust_burst(trig, 1, clampf(0.55 + 0.65 * act_lvl, 0.4, 1.35))
 
 	_step_live_projectiles(delta)
 
@@ -1010,7 +1096,12 @@ func _process(delta: float) -> void:
 	var rot_rad := deg_to_rad(part_rot_deg)
 	var shake := Vector2.ZERO
 	if fimp > 0.15 or dflash > 0.08:
-		shake = Vector2(sin(sim_time * 92.0), cos(sim_time * 81.0)) * (fimp * 1.4 + dflash * 3.4)
+		shake = Vector2(sin(sim_time * 92.0), cos(sim_time * 81.0)) * (fimp * (0.9 if has_trig else 1.4) + dflash * 3.4)
+	if has_trig and int(sim.hp) > 0 and (phase == "fire" or phase == "charge" or fimp > 0.04):
+		var thrust_act := 1.0 if phase == "fire" else maxf(float(sim.charge), fimp)
+		var nozzles_k: Array = trig.get("nozzles", [Vector4(0.0, 0.5, 0.0, 1.0)])
+		var main_ex_dir := Vector2((nozzles_k[0] as Vector4).z, (nozzles_k[0] as Vector4).w).rotated(rot_rad)
+		shake -= main_ex_dir * (3.5 * thrust_act + 3.0 * fimp)
 	_part_root.rotation = rot_rad
 	_part_root.position = shake
 
@@ -1054,18 +1145,37 @@ func _process(delta: float) -> void:
 			_beam_mat.set_shader_parameter("intensity", (0.88 + fimp * 0.65) * (1.25 if overclock_on else 1.0))
 			_beam_rect.material.set_shader_parameter("beam_length", blen)
 
-	# GPU Thruster Plume Shader at exact nozzle exit
-	var show_plume := is_thruster and int(sim.hp) > 0 and (phase == "charge" or phase == "fire" or fimp > 0.05)
-	_plume_rect.visible = show_plume
-	if show_plume:
-		var boost := (1.45 if overclock_on else 1.15) if (phase == "fire" or fimp > 0.1) else (0.55 + 0.45 * float(sim.charge))
-		var pw := maxf(24.0, dw * 0.72)
-		var plen := (46.0 + dh * 0.55) * boost
-		_plume_rect.size = Vector2(plen, pw)
-		_plume_rect.position = Vector2(pw * 0.5, dh * 0.48)
-		_plume_rect.rotation = PI * 0.5
-		_plume_mat.set_shader_parameter("thrust", clampf(boost, 0.2, 1.5))
-		_plume_mat.set_shader_parameter("boost_mix", 1.0 if overclock_on else 0.25)
+	# GPU Thruster Plume Shaders at EXACT .rules Nozzle Exit(s) (1-way, 2-way, 3-way, Boost, Huge, M.R.T.)
+	var show_plume := has_trig and int(sim.hp) > 0 and phase != "offline" and (phase == "charge" or phase == "fire" or fimp > 0.03)
+	var nozzles_arr: Array = trig.get("nozzles", []) if show_plume else []
+	var is_boost_mode := (part_id == "cosmoteer.thruster_boost") and (overclock_on or phase == "fire" or fimp > 0.45)
+	var base_psize: Vector2 = trig.get("boost_plume_size" if is_boost_mode else "plume_size", Vector2(2.5, 1.2))
+	var act_val := (1.28 if overclock_on else 1.0) if phase == "fire" else maxf(float(sim.charge), fimp * (1.2 if overclock_on else 1.0))
+	var hot_c := Color.html(str(trig.get("hot", "#ff911c")))
+	var cold_c := Color.html(str(trig.get("boost_cold" if (is_boost_mode or overclock_on) else "cold", "#f71d00")))
+	var ctr_c := Color.html(str(trig.get("boost_center" if (is_boost_mode or overclock_on) else "center", "#f7ffa0")))
+	for pi in _plume_rects.size():
+		var pr := _plume_rects[pi]
+		if not show_plume or pi >= nozzles_arr.size():
+			pr.visible = false
+			continue
+		var nz4: Vector4 = nozzles_arr[pi]
+		var n_pos := Vector2(nz4.x, nz4.y) * CELL_PX
+		var n_dir := Vector2(nz4.z, nz4.w).normalized()
+		var flicker := 0.94 + 0.06 * sin(sim_time * 38.0 + float(pi) * 2.1)
+		var plen := maxf(18.0, base_psize.x * CELL_PX * clampf(0.32 + 0.68 * act_val, 0.25, 1.35) * flicker)
+		var pw := maxf(14.0, base_psize.y * CELL_PX * clampf(0.55 + 0.45 * act_val, 0.45, 1.25))
+		pr.size = Vector2(plen, pw)
+		pr.pivot_offset = Vector2(0.0, pw * 0.5)
+		pr.position = n_pos - pr.pivot_offset
+		pr.rotation = n_dir.angle()
+		var pmat := _plume_mats[pi]
+		pmat.set_shader_parameter("hot_color", hot_c)
+		pmat.set_shader_parameter("cold_color", cold_c)
+		pmat.set_shader_parameter("center_color", ctr_c)
+		pmat.set_shader_parameter("activation", clampf(act_val, 0.15, 1.5))
+		pmat.set_shader_parameter("buff_amount", 0.9 if (is_boost_mode or overclock_on) else 0.2)
+		pr.visible = true
 
 	# GPU Shield Arc Shader
 	var show_shield := is_shield and int(sim.hp) > 0 and (phase == "charge" or phase == "fire" or fimp > 0.05)
@@ -1280,6 +1390,51 @@ func _draw_foreground_fx(canvas: CanvasItem) -> void:
 			canvas.draw_set_transform(_part_root.position + hpos.rotated(rot_rad), rot_rad + t_h * 1.4, Vector2.ONE)
 			canvas.draw_texture_rect(htex, Rect2(Vector2(-hrad, -hrad), Vector2(hrad * 2.0, hrad * 2.0)), false, Color(1.0, 0.96, 0.90, 1.0 - t_h * 0.85))
 			canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+
+	# 6) Authentic Cosmoteer Thruster Nozzle Light Glow, Core Plume & Streaming Exhaust Fire/Sparks!
+	var trig_fg := _current_thruster_rig()
+	if not trig_fg.is_empty():
+		for ex in _active_exhaust:
+			var t_ex := clampf(float(ex.age) / maxf(0.05, float(ex.dur)), 0.0, 1.0)
+			var r_ex := lerpf(float(ex.r0), float(ex.r1), t_ex)
+			var ex_key := str(ex.sprite)
+			var ex_tex: Texture2D = AssetLoader.get_sprite(ex_key)
+			if ex_tex != null:
+				var ex_col := Color(1.0, 0.96, 0.65, (1.0 - t_ex) * 0.88) if ex_key == "thruster_boost_puff" else (Color(1.0, 0.85, 0.35, 1.0 - t_ex) if ex_key == "spark" else Color(1.0, 0.72, 0.28, (1.0 - t_ex) * 0.76))
+				var ex_sz := Vector2(r_ex * 1.4, r_ex * 0.45) if ex_key == "spark" else Vector2(r_ex * 2.0, r_ex * 2.0)
+				var ex_ang := Vector2(ex.vel).angle() if ex_key == "spark" else float(ex.rot)
+				canvas.draw_set_transform(_part_root.position + Vector2(ex.pos).rotated(rot_rad), rot_rad + ex_ang, Vector2.ONE)
+				canvas.draw_texture_rect(ex_tex, Rect2(-ex_sz * 0.5, ex_sz), false, ex_col)
+				canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+		if hp > 0 and phase != "offline" and (phase == "charge" or phase == "fire" or fimp > 0.03):
+			var t_act := 1.0 if phase == "fire" else maxf(charge, fimp)
+			var is_bst := (part_id == "cosmoteer.thruster_boost") and (overclock_on or phase == "fire" or fimp > 0.45)
+			var ng_tex: Texture2D = AssetLoader.get_sprite("thruster_nozzle_glow")
+			var l_sz: Vector2 = (trig_fg.get("light_size", Vector2(2.6, 2.0)) as Vector2) * CELL_PX * (0.7 + 0.45 * t_act)
+			var p_sz_fg: Vector2 = trig_fg.get("boost_plume_size" if is_bst else "plume_size", Vector2(2.5, 1.2))
+			var core_tex: Texture2D = AssetLoader.get_sprite("thruster_plume_boost" if is_bst else "thruster_plume_std")
+			for nz_raw in trig_fg.get("nozzles", []):
+				var nz_fg: Vector4 = nz_raw
+				var np_fg := Vector2(nz_fg.x, nz_fg.y) * CELL_PX
+				var nd_fg := Vector2(nz_fg.z, nz_fg.w).normalized()
+				if ng_tex != null:
+					var g_center := np_fg + nd_fg * (l_sz.x * 0.16)
+					canvas.draw_set_transform(_part_root.position + g_center.rotated(rot_rad), rot_rad + nd_fg.angle(), Vector2.ONE)
+					canvas.draw_texture_rect(ng_tex, Rect2(-l_sz * 0.5, l_sz), false, Color(1.0, 0.92, 0.68, clampf(0.45 + 0.45 * t_act, 0.0, 0.92)))
+					canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+				if core_tex != null:
+					var flk := 0.95 + 0.05 * cos(sim_time * 44.0)
+					var clen := maxf(16.0, p_sz_fg.x * CELL_PX * clampf(0.32 + 0.68 * t_act, 0.25, 1.25) * flk)
+					var cwid := maxf(12.0, p_sz_fg.y * CELL_PX * clampf(0.55 + 0.45 * t_act, 0.45, 1.15))
+					canvas.draw_set_transform(_part_root.position + np_fg.rotated(rot_rad), rot_rad + nd_fg.angle(), Vector2.ONE)
+					canvas.draw_texture_rect(core_tex, Rect2(Vector2(-2.0, -cwid * 0.5), Vector2(clen, cwid)), false, Color(1.0, 1.0, 1.0, clampf(0.65 * t_act, 0.0, 0.78)))
+					canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
+			# Cosmoteer orange RampProgressBar [255, 127, 0] above thruster room
+			var rbw := minf(dw * 0.92, 84.0)
+			var rby := -dh * 0.5 - 14.0
+			canvas.draw_rect(Rect2(-rbw * 0.5, rby, rbw, 5.0), Color(0.02, 0.05, 0.09, 0.88), true)
+			canvas.draw_rect(Rect2(-rbw * 0.5 + 1.0, rby + 1.0, (rbw - 2.0) * clampf(t_act, 0.0, 1.0), 3.0), Color("#ffef08") if is_bst else Color("#ff7f00"), true)
+			canvas.draw_rect(Rect2(-rbw * 0.5, rby, rbw, 5.0), Color(0.75, 0.45, 0.16, 0.9), false, 1.0)
 
 	if hp > 0 and phase != "offline" and is_power and (phase == "charge" or phase == "fire" or fimp > 0.05):
 		var p_glow := 0.35 + 0.45 * (0.5 + 0.5 * sin(sim_time * 7.0)) + fimp * 0.3

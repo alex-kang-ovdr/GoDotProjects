@@ -319,3 +319,141 @@ static func muzzle_world_from_pivot(pivot_pos: Vector2, fire_dir: Vector2, muzzl
 	var fwd := fire_dir.normalized() if fire_dir.length_squared() > 0.0001 else Vector2.RIGHT
 	var right := fwd.orthogonal()
 	return pivot_pos + fwd * (muzzle_fl.x * cell_scale - recoil_dist) + right * (muzzle_fl.y * cell_scale)
+
+
+## Authentic Cosmoteer .rules Thruster Nozzle Exit & Plume Rigs (ships/terran/thruster_*/thruster_*.rules).
+## - nozzles: Array of [x_cells, y_cells, dir_x, dir_y] in unrotated part space relative to grid center (size * 0.5).
+## - plume_size: Vector2(length_cells, width_cells) from particles/thruster_plume_*.rules.
+## - lip_offset: Exhaust plume start offset (in cells along exhaust_dir) from MainThruster.Location.
+const THRUSTER_RIGS := {
+	"cosmoteer.thruster_small": {
+		"nozzles": [Vector4(0.0, 0.46875, 0.0, 1.0)],
+		"plume_size": Vector2(1.67, 1.0),
+		"boost_plume_size": Vector2(2.25, 1.25),
+		"light_size": Vector2(2.2, 1.8),
+		"lip_offset": -0.03125,
+		"protrudes_down": 0.0,
+		"ramp_up": 0.15,
+		"hot": "#ff9000",
+		"cold": "#ff1d00",
+		"center": "#ffbc3c",
+		"boost_cold": "#ff3b00",
+		"boost_center": "#fff4b8",
+		"sfx": "thruster_small",
+	},
+	"cosmoteer.thruster_small_2way": {
+		"nozzles": [Vector4(-0.5, 0.46875, 0.0, 1.0), Vector4(0.46875, -0.5, 1.0, 0.0)],
+		"plume_size": Vector2(1.67, 1.0),
+		"boost_plume_size": Vector2(2.25, 1.25),
+		"light_size": Vector2(2.2, 1.8),
+		"lip_offset": -0.03125,
+		"protrudes_down": 0.0,
+		"ramp_up": 0.15,
+		"hot": "#ff9000",
+		"cold": "#ff1d00",
+		"center": "#ffbc3c",
+		"boost_cold": "#ff3b00",
+		"boost_center": "#fff4b8",
+		"sfx": "thruster_small",
+	},
+	"cosmoteer.thruster_small_3way": {
+		"nozzles": [Vector4(0.0, 0.46875, 0.0, 1.0), Vector4(0.96875, -0.5, 1.0, 0.0), Vector4(-0.96875, -0.5, -1.0, 0.0)],
+		"plume_size": Vector2(1.67, 1.0),
+		"boost_plume_size": Vector2(2.25, 1.25),
+		"light_size": Vector2(2.2, 1.8),
+		"lip_offset": -0.03125,
+		"protrudes_down": 0.0,
+		"ramp_up": 0.15,
+		"hot": "#ff9000",
+		"cold": "#ff1d00",
+		"center": "#ffbc3c",
+		"boost_cold": "#ff3b00",
+		"boost_center": "#fff4b8",
+		"sfx": "thruster_small",
+	},
+	"cosmoteer.thruster_med": {
+		"nozzles": [Vector4(0.0, 1.09375, 0.0, 1.0)],
+		"plume_size": Vector2(3.93, 1.33),
+		"boost_plume_size": Vector2(5.1, 1.68),
+		"light_size": Vector2(3.0, 2.2),
+		"lip_offset": 0.09375,
+		"protrudes_down": 0.0,
+		"ramp_up": 1.0,
+		"hot": "#ff911c",
+		"cold": "#f71d00",
+		"center": "#f7ffa0",
+		"boost_cold": "#ff4500",
+		"boost_center": "#ffffd0",
+		"sfx": "thruster_med",
+	},
+	"cosmoteer.thruster_large": {
+		"nozzles": [Vector4(0.0, 1.296875, 0.0, 1.0)],
+		"plume_size": Vector2(5.07, 2.40),
+		"boost_plume_size": Vector2(6.6, 3.0),
+		"light_size": Vector2(4.0, 3.0),
+		"lip_offset": 0.296875,
+		"protrudes_down": 0.0,
+		"ramp_up": 2.0,
+		"hot": "#ff911c",
+		"cold": "#f71d00",
+		"center": "#f7ffa0",
+		"boost_cold": "#ff4500",
+		"boost_center": "#ffffd0",
+		"sfx": "thruster_large",
+	},
+	"cosmoteer.thruster_huge": {
+		"nozzles": [Vector4(0.0, 2.234375, 0.0, 1.0)],
+		"plume_size": Vector2(7.27, 3.36),
+		"boost_plume_size": Vector2(9.4, 4.2),
+		"light_size": Vector2(5.2, 4.0),
+		"lip_offset": 0.734375,
+		"protrudes_down": 1.0,
+		"ramp_up": 4.0,
+		"hot": "#ff911c",
+		"cold": "#f71d00",
+		"center": "#f7ffa0",
+		"boost_cold": "#ff4d00",
+		"boost_center": "#ffffdc",
+		"sfx": "thruster_huge",
+	},
+	"cosmoteer.thruster_boost": {
+		"nozzles": [Vector4(0.0, 2.21875, 0.0, 1.0)],
+		"plume_size": Vector2(5.07, 2.40),
+		"boost_plume_size": Vector2(10.67, 2.40),
+		"light_size": Vector2(4.8, 3.5),
+		"lip_offset": 0.21875,
+		"protrudes_down": 0.0,
+		"ramp_up": 0.35,
+		"hot": "#ff911c",
+		"cold": "#f71d00",
+		"center": "#f7ffa0",
+		"boost_cold": "#ffff08",
+		"boost_center": "#ffffff",
+		"sfx": "thruster_boost",
+	},
+	"cosmoteer.thruster_rocket_nozzle": {
+		"nozzles": [Vector4(0.0, 2.734375, 0.0, 1.0)],
+		"plume_size": Vector2(7.27, 3.36),
+		"boost_plume_size": Vector2(9.8, 4.3),
+		"light_size": Vector2(5.4, 4.2),
+		"lip_offset": 0.734375,
+		"protrudes_down": 1.0,
+		"ramp_up": 4.0,
+		"hot": "#ff911c",
+		"cold": "#f71d00",
+		"center": "#f7ffa0",
+		"boost_cold": "#ff5500",
+		"boost_center": "#ffffe0",
+		"sfx": "thruster_huge",
+	},
+}
+
+
+static func get_thruster_rig(part_id: String) -> Dictionary:
+	if THRUSTER_RIGS.has(part_id):
+		return THRUSTER_RIGS[part_id]
+	return {}
+
+
+static func is_thruster_part(part_id: String) -> bool:
+	return THRUSTER_RIGS.has(part_id)

@@ -24,6 +24,12 @@ const KINDS := [
 	"fire_ignite",
 	"destroyed",
 	"reactor_meltdown",
+	"thruster_small",
+	"thruster_med",
+	"thruster_large",
+	"thruster_huge",
+	"thruster_boost",
+	"engine_room",
 ]
 
 var enabled := true
@@ -62,6 +68,12 @@ func build_streams() -> void:
 	streams["fire_ignite"] = _make_sweep(0.16, 420.0, 260.0, 0.26, true)
 	streams["destroyed"] = _make_sweep(0.32, 160.0, 38.0, 0.48, true)
 	streams["reactor_meltdown"] = _make_sweep(0.55, 190.0, 28.0, 0.58, true)
+	streams["thruster_small"] = _make_sweep(0.32, 195.0, 125.0, 0.28, true)
+	streams["thruster_med"] = _make_sweep(0.38, 155.0, 95.0, 0.34, true)
+	streams["thruster_large"] = _make_sweep(0.45, 120.0, 72.0, 0.40, true)
+	streams["thruster_huge"] = _make_sweep(0.52, 92.0, 52.0, 0.46, true)
+	streams["thruster_boost"] = _make_sweep(0.48, 240.0, 110.0, 0.48, true)
+	streams["engine_room"] = _make_chime(0.36, 98.0, 147.0, 0.22)
 	if AssetLoader.instance != null:
 		if not AssetLoader.instance.sfx_ready.is_connected(_on_sfx_ready):
 			AssetLoader.instance.sfx_ready.connect(_on_sfx_ready)

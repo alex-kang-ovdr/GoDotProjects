@@ -3,6 +3,7 @@ extends SceneTree
 const PreviewScene := preload("res://scenes/catalog_web_preview.tscn")
 const WeaponRigs := preload("res://sim/weapon_rigs.gd")
 const AssetLoader := preload("res://sim/asset_loader.gd")
+const SfxBank := preload("res://sim/sfx.gd")
 
 var checks := 0
 var failed := 0
@@ -109,9 +110,48 @@ func run() -> void:
 		"muzzle_pd", "muzzle_missile", "muzzle_railgun", "railgun_ring", "chaingun_casing",
 		"resonance_beam_tex", "salvage_beam_tex", "ion_spikes", "disruptor_lightning",
 		"hit_laser_small", "hit_cannon_large", "hit_railgun", "hit_missile_nuke", "blob_glow",
+		"thruster_plume_mask", "thruster_noise", "thruster_plume_std", "thruster_plume_boost",
+		"thruster_nozzle_glow", "thruster_fire_puff", "thruster_boost_puff",
 	]:
 		_check(AssetLoader.get_sprite(vfx_key) != null, "Bundled atlas contains authentic Cosmoteer VFX sprite: " + vfx_key)
 	_check(WeaponRigs.RIGS.size() >= 22, "WeaponRigs defines exact .rules emitter rigs for all 22 weapon/variant IDs")
+	_check(WeaponRigs.THRUSTER_RIGS.size() == 8, "WeaponRigs defines exact .rules nozzle rigs for all 8 Cosmoteer thrusters")
+
+	# Verify 3-way thruster fires all 3 nozzles simultaneously on fire / trigger_shot
+	preview.apply_preview_state({
+		"part_id": "cosmoteer.thruster_small_3way",
+		"item_type": "part",
+		"size_w": 3,
+		"size_h": 2,
+		"visual_layer": "cutaway",
+		"is_thruster": true,
+		"sim_state": "fire",
+		"trigger_shot": true,
+	})
+	preview._process(0.05)
+	_check(preview._plume_rects.size() == 3 and preview._plume_rects[0].visible and preview._plume_rects[1].visible and preview._plume_rects[2].visible, "3-way thruster activates all 3 Cosmoteer nozzle plumes simultaneously")
+	_check(preview._active_exhaust.size() >= 3, "Thruster firing spawns authentic exhaust flame/spark particles")
+
+	# Verify protruding Huge Thruster roof bell & nozzle lip offset (+2.234 cells below grid center)
+	preview.apply_preview_state({
+		"part_id": "cosmoteer.thruster_huge",
+		"item_type": "part",
+		"size_w": 3,
+		"size_h": 4,
+		"visual_layer": "roof",
+		"is_thruster": true,
+		"sim_state": "fire",
+	})
+	preview._process(0.05)
+	_check(preview._base_sprite.texture != null and preview._base_sprite.texture.get_height() > 4 * 44, "Huge Thruster roof preserves full 3x5 protruding nozzle bell")
+	_check(preview._plume_rects[0].visible and (preview._plume_rects[0].position.y + preview._plume_rects[0].pivot_offset.y) > 2.0 * 44.0, "Huge Thruster plume starts at protruding nozzle lip (+2.234 cells)")
+
+	# Verify all 6 authentic Cosmoteer propulsion WAVs load in SfxBank
+	var sfx_bank := SfxBank.new()
+	root.add_child(sfx_bank)
+	await process_frame
+	for thr_sfx in ["thruster_small", "thruster_med", "thruster_large", "thruster_huge", "thruster_boost", "engine_room"]:
+		_check(sfx_bank.streams.size() >= 23 and sfx_bank.streams.has(thr_sfx) and preview._loader.load_sfx_wav(thr_sfx) != null, "SfxBank loads authentic Cosmoteer propulsion WAV: " + thr_sfx)
 
 	print("CatalogWebPreview checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

@@ -6,6 +6,7 @@ const Battle = preload("res://sim/ship_battle.gd")
 const CombatSystems = preload("res://sim/combat_systems.gd")
 const EngineRoom = preload("res://sim/engine_room.gd")
 const SfxBank = preload("res://sim/sfx.gd")
+const WeaponRigs = preload("res://sim/weapon_rigs.gd")
 const Grid = preload("res://ui/ship_grid.gd")
 const FlightView = preload("res://ui/flight_view.gd")
 const RESULTS := {"win":"승리", "loss":"패배", "draw":"무승부"}
@@ -65,6 +66,8 @@ var command_button: Button
 var sfx_button: Button
 var sfx
 var _sfx_event_time := -1.0
+var _was_thrusting := false
+var _thruster_sfx_cooldown := 0.0
 var held := {}
 var telemetry_age := 0.0
 
@@ -391,11 +394,40 @@ func _select_engine(index: int) -> void:
 		selected_engine_uid = int(thermal_engines[index].get("uid",-1))
 		_update_overclock_readout()
 
+func _dominant_active_thruster_sfx() -> String:
+	if battle == null or battle.player.is_empty():
+		return ""
+	var best_rank := -1
+	var best_sfx := ""
+	for uid in battle.player.get("engines", []):
+		var eng: Dictionary = battle.player.parts.get(uid, {})
+		if float(eng.get("hp", 0.0)) <= 0.0 or bool(eng.get("severed", false)):
+			continue
+		var max_act := 0.0
+		for n in eng.get("nozzles", []):
+			max_act = maxf(max_act, float(n.get("activation", 0.0)))
+		if max_act <= 0.15:
+			continue
+		if bool(eng.get("boost_active", false)):
+			return "thruster_boost"
+		var trig := WeaponRigs.get_thruster_rig(str(eng.get("id", "")))
+		var sk := str(trig.get("sfx", "thruster_small"))
+		var rank := 4 if sk == "thruster_huge" else (3 if sk == "thruster_large" else (2 if sk == "thruster_med" else 1))
+		if rank > best_rank:
+			best_rank = rank
+			best_sfx = sk
+	return best_sfx
+
+
 func _toggle_boost() -> void:
 	if battle == null or paused or battle.result != "active":
 		return
 	var state: Dictionary = battle.propulsion_state(battle.player)
-	battle.request_boost(state.boost_active == 0)
+	var next_on := int(state.get("boost_active", 0)) == 0
+	battle.request_boost(next_on)
+	if next_on and sfx != null:
+		sfx.play("thruster_boost")
+		_thruster_sfx_cooldown = 1.4
 	_refresh()
 
 func _axis(negative: String,positive: String) -> float:
@@ -428,6 +460,8 @@ func launch(design, mission: Dictionary = {}) -> bool:
 	held.clear()
 	telemetry_age = 0
 	_sfx_event_time = -1.0
+	_was_thrusting = false
+	_thruster_sfx_cooldown = 0.0
 	paused = false
 	speed = 1
 	speed_button.select(0)
@@ -438,9 +472,19 @@ func _physics_process(delta: float) -> void:
 	if not is_visible_in_tree() or battle == null:
 		return
 	if not paused and battle.result == "active":
-		battle.set_flight_input(Vector2(_axis("flight_reverse","flight_forward"),_axis("flight_port","flight_starboard")),_axis("flight_turn_left","flight_turn_right"))
+		var flight_vec := Vector2(_axis("flight_reverse","flight_forward"),_axis("flight_port","flight_starboard"))
+		var turn_in := _axis("flight_turn_left","flight_turn_right")
+		battle.set_flight_input(flight_vec, turn_in)
 		battle.step(delta*speed)
 		_play_new_sfx()
+		_thruster_sfx_cooldown = maxf(0.0, _thruster_sfx_cooldown - delta)
+		var thr_sfx := _dominant_active_thruster_sfx()
+		var now_thrusting := not thr_sfx.is_empty()
+		var manual_thrust := flight_vec.length_squared() > 0.01 or absf(turn_in) > 0.01
+		if now_thrusting and sfx != null and ((not _was_thrusting) or (manual_thrust and _thruster_sfx_cooldown <= 0.0)):
+			sfx.play(thr_sfx)
+			_thruster_sfx_cooldown = 1.65
+		_was_thrusting = now_thrusting
 		if flight_page.visible:
 			flight_view.queue_redraw()
 		else:
