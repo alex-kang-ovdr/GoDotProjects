@@ -388,6 +388,15 @@
           formula: `AddCalcGrandCross: ConditionType=4 → GetOneDigitDamageResult (잔여 HP ${remain})`,
         };
       }
+      if (target.isRibbon || target.statusImmune?.has(pick.key)) {
+        return {
+          kind: "immune",
+          value: 0,
+          label: "리본 면역!",
+          condLabel: "그랜드 크로스",
+          formula: `AddCalcGrandCross: [${pick.label}] → 대상 방어구/리본 상태이상 내성으로 완전 방어!`,
+        };
+      }
       return {
         kind: "debuff",
         value: 0,
@@ -582,9 +591,12 @@
       else if (/컨퓨|혼란/.test(name)) statusKey = "confuse";
       else if (/버서크/.test(name)) statusKey = "berserk";
 
-      const isHarmful = ["stop", "poison", "sleep", "confuse", "silence", "slow"].includes(statusKey);
+      const isHarmful = ["stop", "poison", "sleep", "confuse", "silence", "slow", "paralyze", "blind", "petrify", "berserk", "toad", "mini", "aging", "zombie"].includes(statusKey);
       if (target.isEnemy && target.isBoss && skill.boss_immune && isHarmful) {
         return { kind: "immune", value: 0, label: "IMMUNE", formula: `${prog}: 보스 상태이상 면역` };
+      }
+      if (!target.isEnemy && isHarmful && (target.isRibbon || target.statusImmune?.has(statusKey))) {
+        return { kind: "immune", value: 0, label: "장비 면역!", formula: `${prog}: 방어구/리본 상태이상 내성 [${condName}] 차단!` };
       }
       const acc4 = (skill.data_a || skill.accuracy || 100) + lv - (target.lv || 1);
       return {
@@ -597,16 +609,32 @@
       };
     }
 
-    // 12. Physical Blink Evade & Golem Physical Shield Interception!
+    // 12. Physical Blink Evade, Elven Mantle (33%), Shield Evasion & Golem Physical Shield Interception!
     if (isPhysical && !isRapid && !isCoin) {
       if ((target.blinkStacks || 0) > 0) {
         target.blinkStacks--;
         if (target.blinkStacks <= 0) target.statuses.delete("blink");
         return {
-          kind: "immune",
+          kind: "blink",
           value: 0,
           label: "분신 회피!",
           formula: `Blink(분신): 물리 공격 완전 회피 (남은 분신 ${target.blinkStacks}회)`,
+        };
+      }
+      if (!target.isEnemy && target.isElvenMantle && Math.random() < 0.333) {
+        return {
+          kind: "blink",
+          value: 0,
+          label: "엘프 망토 회피!",
+          formula: `ElvenMantle(엘프의 망토): 1/3 확률 물리 회피 발동!`,
+        };
+      }
+      if (!target.isEnemy && (target.evasion || 0) > 0 && Math.random() * 100 < Math.min(60, target.evasion)) {
+        return {
+          kind: "blink",
+          value: 0,
+          label: "방패 회피!",
+          formula: `ShieldEvade(회피 ${target.evasion}%): 방패/장비 물리 회피!`,
         };
       }
     }
@@ -673,6 +701,24 @@
         M *= 4;
         notes.push("검의 춤 ×4");
       }
+      // Weapon effective_species (species_group.csv): 2x multiplier against matching monster species!
+      if (weapon?.effective_species?.length && target.species?.length) {
+        const hitSp = target.species.some((sp) => weapon.effective_species.includes(sp));
+        if (hitSp) {
+          M *= 2;
+          notes.push(`${weapon.ko} 종족 특효 ×2!`);
+        }
+      }
+      // Healing Staff (id=79): heals target instead of dealing damage!
+      if (weapon?.id === 79 && !isSpellbladeDirect && !activeEnchant) {
+        const healVal = Math.min(CONST.MAX_HIT_VALUE, Math.max(80, Math.floor(lv * 18 + mag * 12)));
+        return {
+          kind: "heal",
+          value: healVal,
+          label: `+${healVal}`,
+          formula: `치유의 지팡이(id=79): 물리 타격 시 대상 HP +${healVal} 회복!`,
+        };
+      }
       // Spellblade attack bonus & weakness M*2!
       if (isSpellbladeDirect || activeEnchant) {
         const sb = activeEnchant;
@@ -732,8 +778,8 @@
 
     let rawDmg = Math.max(1, atk - def) * M;
 
-    // Back-row halving (ignored by Bow, Whip, Jump, Coin, Throw, Rapid Fire, Goblin Punch)
-    if (isPhysical && !isJump && !isCoin && !isGoblinPunch && !isRapid && !weapon?.back_ok && !/던지기|조준/.test(name)) {
+    // Back-row halving (ignored by Bow, Whip, Harp, Flail, Boomerang, Jump, Coin, Throw, Rapid Fire, Goblin Punch)
+    if (isPhysical && !isJump && !isCoin && !isGoblinPunch && !isRapid && !weapon?.back_ok && !weapon?.back_flag && !/던지기|조준/.test(name)) {
       if (caster.row === "back" || target.row === "back") {
         rawDmg = Math.floor(rawDmg / 2);
         notes.push("후열 ×0.5");
@@ -755,10 +801,15 @@
       notes.push("전체화 ×0.5");
     }
 
-    // attribute_enhancement_weapon (+50% matching elemental boost!)
-    if (effAttrId > 0 && weapon?.elem_boost?.includes(effAttrId)) {
+    // attribute_enhancement_weapon / armor (+50% matching elemental boost!)
+    const hasElemBoost =
+      effAttrId > 0 &&
+      (weapon?.elem_boost?.includes(effAttrId) ||
+        weapon?.boost_attrs?.includes(effAttrId) ||
+        caster.armorElemBoost?.includes(effAttrId));
+    if (hasElemBoost) {
       rawDmg = Math.floor(rawDmg * 1.5);
-      notes.push(`${weapon.ko} ${effAttrKo}강화 ×1.5`);
+      notes.push(`${effAttrKo} 속성강화 ×1.5`);
     }
 
     if (elemType === 1) {
@@ -1076,12 +1127,34 @@
         };
       }
 
-      // 4. Byblos reacts specifically to Ifrit (167/182)
-      if (u.id === 33 && incoming && /이프리트|ifrit/.test(`${incoming.ko} ${incoming.en}`.toLowerCase()) && !this.firedOneShots.has("byblos_ifrit")) {
-        this.firedOneShots.add("byblos_ifrit");
+      // 4. Byblos (33) & Apanda (376) react specifically to Ifrit (167/182)
+      if ((u.id === 33 || u.id === 376) && incoming && /이프리트|ifrit/.test(`${incoming.ko} ${incoming.en}`.toLowerCase()) && !this.firedOneShots.has("ifrit_fear")) {
+        this.firedOneShots.add("ifrit_fear");
         return {
           skill: this.makeBasicAttack(381),
-          msg: this.bossMessages["M205_01_01"] || "이, 이프리트….",
+          msg: this.bossMessages["M205_01_01"] || "이, 이프리트…!",
+        };
+      }
+
+      // 4.5 Omniscient (349): warns/heals on physical strikes!
+      if (u.id === 349 && incoming && /공격|난사|점프|검무/.test(incoming.ko || "") && !this.firedOneShots.has("omni_phys")) {
+        this.firedOneShots.add("omni_phys");
+        return {
+          skill: this.lookupAbility(152),
+          msg: "모든 것을 아는 자: 물리 공격에 반격해 『리턴』 발동 준비! (마법으로 공략하라!)",
+        };
+      }
+
+      // 4.6 Siren (285) toggles Normal <-> Undead form on hit!
+      if (u.id === 285 && u.altSprites?.undead && this.mode === 0 && u.hp < u.maxHp * 0.65) {
+        this.mode = 1;
+        u.isUndead = true;
+        u.attrResist = { ...(u.attrResist || {}), 1: 1 }; // Fire weak in undead form!
+        u.src = u.altSprites.undead;
+        u.name = "세이렌 [언데드]";
+        return {
+          skill: this.lookupAbility(381),
+          msg: "세이렌이 언데드 형태로 변신했다! (화염 약점·물리 방어 상승!)",
         };
       }
 
@@ -1130,21 +1203,21 @@
   }
 
   /**
-   * Exact ARM64 recovery of BattleStealItemPlug (MONSTER_STEAL_RATE_1=93%, RATE_2=7%)
+   * Exact ARM64 recovery of BattleStealItemPlug (MONSTER_STEAL_RATE_1=93%, RATE_2=7%, Thief's Gloves 2x)
    */
   function resolveSteal(caster, target) {
     const steals = target.stealItems || [];
     if (target.stolen || steals.length === 0) {
       return { ok: false, item: "", label: "없음", formula: `BattleStealItemPlug: ${target.name}에게 훔칠 아이템이 없음` };
     }
-    const baseRate = caster.jobId === 2 ? 0.82 : 0.6; // Thief bonus!
+    const baseRate = caster.isThiefGloves ? 0.92 : caster.jobId === 2 ? 0.8 : 0.4;
     if (Math.random() > baseRate) {
       return { ok: false, item: "", label: "실패!", formula: `BattleStealItemPlug: 훔치기 실패 (확률 ${Math.round(baseRate * 100)}%)` };
     }
-    // Common (slot 0: 93%) vs Rare (slot 1: 7% — or 30% for fun/Thief Glove)
     let item = steals[0];
     let isRare = false;
-    if (steals.length >= 2 && Math.random() * 100 < (caster.jobId === 2 ? 25 : CONST.MONSTER_STEAL_RATE_2)) {
+    const rarePct = caster.isThiefGloves ? 35 : caster.jobId === 2 ? 25 : CONST.MONSTER_STEAL_RATE_2;
+    if (steals.length >= 2 && Math.random() * 100 < rarePct) {
       item = steals[1];
       isRare = true;
     }
@@ -1154,7 +1227,127 @@
       item,
       isRare,
       label: `훔침: ${item}!`,
-      formula: `BattleStealItemPlug(${isRare ? "레어 7%슬롯" : "일반 93%슬롯"}): 『${item}』 획득!`,
+      formula: `BattleStealItemPlug(${isRare ? `레어 ${rarePct}%슬롯` : "일반 93%슬롯"}${caster.isThiefGloves ? "·도적팔보호대" : ""}): 『${item}』 획득!`,
+    };
+  }
+
+  /**
+   * Authentic FF5 ability_random_group.csv weighted rollers (Gaia / Dance / Animals / Call / Summon Variants)
+   */
+  function rollWeightedEntry(entries) {
+    if (!entries || entries.length === 0) return null;
+    const total = entries.reduce((s, e) => s + Math.max(1, Number(e.rate || 1)), 0);
+    let r = Math.random() * total;
+    for (const e of entries) {
+      r -= Math.max(1, Number(e.rate || 1));
+      if (r <= 0) return e;
+    }
+    return entries[entries.length - 1];
+  }
+
+  function rollGaiaSkill(bgId, randomTables, abilitiesById) {
+    const key = String(bgId || "BG_FF5_01").toUpperCase();
+    const bgInfo = randomTables?.bg_to_gaia?.[key] || randomTables?.bg_to_gaia?.BG_FF5_01;
+    const pool = bgInfo?.gaia_abilities || [];
+    const pick = rollWeightedEntry(pool);
+    if (!pick) return null;
+    const ab = abilitiesById?.get(pick.ability_id);
+    return {
+      groupId: bgInfo?.gaia_group_id || 18,
+      bgId: key,
+      entry: pick,
+      skill: ab || {
+        id: pick.ability_id,
+        ko: pick.ko,
+        en: pick.en,
+        category: "job_ability",
+        category_ko: "지형",
+        power: 72,
+        mp: 0,
+        accuracy: 100,
+        hits: 1,
+        attr: { id: 8, ko: "바람", code: "wind" },
+        range_ko: "적 전체",
+        process_prog: "None",
+        pierce_reflect: true,
+        boss_immune: false,
+        conditions: [],
+      },
+    };
+  }
+
+  function rollDanceSkill(actor, randomTables, abilitiesById) {
+    const boosted = !!(actor?.isSwordDanceBoost || /댄싱\s*대거/i.test(actor?.weapon?.ko || ""));
+    const pool = boosted ? randomTables?.dance_boosted : randomTables?.dance_normal;
+    const pick = rollWeightedEntry(pool || []);
+    if (!pick) return null;
+    const ab = abilitiesById?.get(pick.ability_id);
+    return {
+      boosted,
+      entry: pick,
+      skill: ab || {
+        id: pick.ability_id,
+        ko: pick.ko,
+        en: pick.en,
+        category: "dance",
+        category_ko: "춤",
+        power: pick.ability_id === 556 ? 0 : 40,
+        mp: 0,
+        accuracy: 100,
+        hits: 1,
+        attr: { id: 0, ko: "무속성", code: "none" },
+        range_ko: "적 단일",
+        process_prog: pick.ability_id === 552 ? "ASPIL" : pick.ability_id === 553 ? "DRAIN" : pick.ability_id === 554 ? "SET_STATUS_C" : "None",
+        pierce_reflect: true,
+        boss_immune: false,
+        conditions: pick.ability_id === 554 ? [{ ko: "혼란" }] : [],
+      },
+    };
+  }
+
+  function rollAnimalsSkill(randomTables, abilitiesById) {
+    const pick = rollWeightedEntry(randomTables?.animals || []);
+    if (!pick) return null;
+    const ab = abilitiesById?.get(pick.ability_id);
+    const isHeal = pick.ability_id === 276 || pick.ability_id === 281;
+    return {
+      entry: pick,
+      skill: ab || {
+        id: pick.ability_id,
+        ko: pick.ko,
+        en: pick.en,
+        category: "job_ability",
+        category_ko: "동물",
+        power: isHeal ? 85 : 58,
+        mp: 0,
+        accuracy: 100,
+        hits: 1,
+        attr: { id: 0, ko: "무속성", code: "none" },
+        range_ko: isHeal ? "아군 전체" : "적 단일",
+        process_prog: isHeal ? "HEAL" : "None",
+        pierce_reflect: true,
+        boss_immune: false,
+        conditions: [],
+      },
+    };
+  }
+
+  function rollCallSummonSkill(randomTables, abilitiesById) {
+    const pick = rollWeightedEntry(randomTables?.call_summon || []);
+    if (!pick) return null;
+    // Map call_summon 640..654 -> actual summon ability by name match in abilitiesById
+    let matched = abilitiesById?.get(pick.ability_id);
+    if (!matched && abilitiesById) {
+      for (const ab of abilitiesById.values()) {
+        if (ab.category === "summon" && ab.ko === pick.ko) {
+          matched = ab;
+          break;
+        }
+      }
+    }
+    return {
+      entry: pick,
+      skill: matched ? { ...matched, mp: 0 } : null,
     };
   }
 
@@ -1164,6 +1357,11 @@
     stepStatusTicks,
     resolveAction,
     resolveSteal,
+    rollWeightedEntry,
+    rollGaiaSkill,
+    rollDanceSkill,
+    rollAnimalsSkill,
+    rollCallSummonSkill,
     MonsterAiVm,
   };
 })();

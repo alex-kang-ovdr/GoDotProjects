@@ -308,17 +308,25 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             }
         )
 
-    # Copy 4-party x 22-job sprites (p001 Bartz reuses sprites/jobs/, p002..p004 copied to sprites/party_jobs/)
+    # Load Phase 14 extracted battle systems (weapons 108, armors 83, chanting VFX, status VFX, Gaia/Dance/Animals)
+    p14_path = data_root / "battle_extra" / "battle_systems_phase14.json"
+    p14 = json.loads(p14_path.read_text(encoding="utf-8")) if p14_path.exists() else {}
+    species_grp_csv = load_csv(master / "species_group.csv")
+    species_by_grp: Dict[int, List[int]] = collections.defaultdict(list)
+    for r in species_grp_csv:
+        species_by_grp[int(r["group_id"])].append(int(r["species_id"]))
+
+    # Copy 5-protagonist (p001 Bartz..p004 Faris + p005 Krile!) x 22-job sprites!
     party_defs = [
-        (1, "p001", "바츠", "Bartz", 1, "front", "excalibur", "rapid_fire", 4, 3, 1, 1),
-        (2, "p002", "레나", "Lenna", 5, "back", "sages_staff", "dualcast", 1, 1, 2, 4),
-        (3, "p003", "가라프", "Galuf", 7, "front", "ragnarok", "dual_wield", 3, 4, 0, 0),
-        (4, "p004", "파리스", "Faris", 20, "front", "chicken_knife", "spellblade", 3, 2, 3, 2),
+        (1, "p001", "바츠", "Bartz", 1, "front", "excalibur", "rapid_fire", 67, 79, 4, 3, 1, 1),
+        (2, "p002", "레나", "Lenna", 5, "back", "sages_staff", "dualcast", 30, 84, 1, 1, 2, 4),
+        (3, "p003", "가라프", "Galuf", 7, "front", "ragnarok", "dual_wield", 12, 82, 3, 4, 0, 0),
+        (4, "p004", "파리스", "Faris", 20, "front", "chicken_knife", "spellblade", 42, 80, 3, 2, 3, 2),
     ]
     party_job_sprites: Dict[str, Dict[str, Dict[str, str]]] = {}
     party_job_sprites_copied = 0
     sim_party = []
-    for char_id, pid, pname, pen, def_job, def_row, def_weap, def_sub, b_str, b_vit, b_agi, b_mag in party_defs:
+    for char_id, pid, pname, pen, def_job, def_row, def_weap, def_sub, def_armor, def_acc, b_str, b_vit, b_agi, b_mag in party_defs:
         party_job_sprites[pid] = {}
         for j in jobs_out:
             jid = j["id"]
@@ -349,10 +357,30 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "default_row": def_row,
                 "default_weapon": def_weap,
                 "default_sub": def_sub,
+                "default_armor": def_armor,
+                "default_acc": def_acc,
                 "bonus": {"str": b_str, "vit": b_vit, "agi": b_agi, "mag": b_mag},
                 "poses": party_job_sprites[pid].get(str(def_job), {}),
             }
         )
+    # Bundle Krile (p005) 22-job sprites for Galuf <-> Krile World 2->3 swap!
+    party_job_sprites["p005"] = {}
+    for j in jobs_out:
+        jid = j["id"]
+        aname = char_job_asset.get((5, jid)) or char_job_asset.get((5, 1), "")
+        pdir = bc_root / aname if aname else None
+        if not pdir or not pdir.exists():
+            pdir = bc_root / "bc_ff5_p005_j00"
+        jposes = {}
+        if pdir.exists():
+            for pose in POSES_CORE:
+                src = pdir / f"{pose}.png"
+                if src.exists():
+                    dst_nm = f"p005_j{jid:02d}_{pose}.png"
+                    shutil.copy2(src, party_jobs_out / dst_nm)
+                    jposes[pose] = f"sprites/party_jobs/{dst_nm}"
+                    party_job_sprites_copied += 1
+        party_job_sprites["p005"][str(jid)] = jposes
 
     # Category classification for abilities
     def classify_ability(a: Dict[str, str]) -> Tuple[str, str, int]:
@@ -532,35 +560,65 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 }
             )
 
-    # Bundle 13 authentic battle backgrounds
+    # Bundle ALL 36 authentic FF5 Battle Backgrounds (with exact Gaia terrain labels!)
     bg_out = out_dir / "sprites" / "bg"
     bg_out.mkdir(parents=True, exist_ok=True)
+    bg_label_map = {
+        "BG_FF5_01": "초원 (Plains)",
+        "BG_FF5_02": "숲 (Forest)",
+        "BG_FF5_03": "사막 (Desert)",
+        "BG_FF5_04": "늪지 (Swamp)",
+        "BG_FF5_05": "동굴/던전 (Cavern)",
+        "BG_FF5_06": "마을/성내 (Town/Castle)",
+        "BG_FF5_07": "차원의 틈 폭포 (Omega Cave)",
+        "BG_FF5_08": "해저/수중 동굴 (Underwater)",
+        "BG_FF5_09": "산악/북쪽 산 (Mountain)",
+        "BG_FF5_10": "배리어 타워 (Barrier Tower)",
+        "BG_FF5_11": "발 성 지하 (Castle Bal)",
+        "BG_FF5_12": "성채 내부 (Fortress)",
+        "BG_FF5_13": "론카 유적 (Ronka Ruins)",
+        "BG_FF5_14": "피라미드 (Pyramid)",
+        "BG_FF5_15": "고대 도서관 (Ancient Library)",
+        "BG_FF5_16": "화산/용암 지대 (Volcano)",
+        "BG_FF5_17": "고대 사원 (Shrine)",
+        "BG_FF5_18": "바람의 신전 (Wind Shrine)",
+        "BG_FF5_19": "엑스데스 결전 (Exdeath)",
+        "BG_FF5_20": "엑스데스 성 (Exdeath Castle)",
+        "BG_FF5_21": "빅 브리지 (Big Bridge)",
+        "BG_FF5_22": "화력선 (Fire-Powered Ship)",
+        "BG_FF5_23": "차원의 틈 최심부 (Rift Deep)",
+        "BG_FF5_24": "운석/유적 내부 (Meteor/Ruins)",
+        "BG_FF5_25": "바다/해적선 (Sea/Ship)",
+        "BG_FF5_26": "비공정 갑판 (Airship)",
+        "BG_FF5_27": "설원/빙하 (Snowfield)",
+        "BG_FF5_28": "무의 세계 최종전 (The Void)",
+        "BG_FF5_29": "가라앉은 월스의 탑 (Walse Tower)",
+        "BG_FF5_30": "차원의 틈 숲 (Rift Forest)",
+        "BG_FF5_32": "차원의 틈 사막 (Rift Desert)",
+        "BG_FF5_33": "차원의 틈 동굴 (Rift Cave)",
+        "BG_FF5_34": "차원의 틈 성 (Rift Castle)",
+        "BG_FF5_35": "차원의 틈 차원성 (Dimensional)",
+        "BG_FF5_36": "차원의 틈 심연 (Abyss)",
+        "BG_FF5_37": "크리스탈 룸 (Crystal Room)",
+    }
+    bg_gaia_map = p14.get("random_tables", {}).get("bg_to_gaia", {})
     sim_bgs = []
-    bg_presets = [
-        ("BG_FF5_01.png", "초원 (Plains)"),
-        ("BG_FF5_05.png", "동굴/던전 (Cavern)"),
-        ("BG_FF5_07.png", "차원의 틈 폭포 (Omega Cave)"),
-        ("BG_FF5_10.png", "배리어 타워 (Barrier Tower)"),
-        ("BG_FF5_11.png", "발 성 지하 (Castle Bal)"),
-        ("BG_FF5_15.png", "고대 도서관/성채 (Library)"),
-        ("BG_FF5_19.png", "엑스데스 결전 (Exdeath)"),
-        ("BG_FF5_20.png", "엑스데스 성 (Exdeath Castle)"),
-        ("BG_FF5_21.png", "빅 브릿지 (Big Bridge)"),
-        ("BG_FF5_22.png", "화력선 (Fire-Powered Ship)"),
-        ("BG_FF5_23.png", "차원의 틈 최심부 (Rift Deep)"),
-        ("BG_FF5_28.png", "무의 세계 최종전 (The Void)"),
-        ("BG_FF5_29.png", "가라앉은 월스의 탑 (Walse Tower)"),
-    ]
-    for fname, label in bg_presets:
-        src = assets_root / "battle_bg" / fname
-        if src.exists():
-            shutil.copy2(src, bg_out / fname)
-            sim_bgs.append({"id": fname.replace(".png", ""), "label": label, "src": f"sprites/bg/{fname}"})
+    for bg_png in sorted((assets_root / "battle_bg").glob("BG_FF5_*.png")):
+        bg_id = bg_png.stem.upper()
+        if not re.match(r"^BG_FF5_\d{2}$", bg_id):
+            continue
+        shutil.copy2(bg_png, bg_out / bg_png.name)
+        g_list = [g["ko"] for g in bg_gaia_map.get(bg_id, {}).get("gaia_abilities", [])]
+        g_uniq = list(dict.fromkeys(g_list))
+        base_lbl = bg_label_map.get(bg_id, bg_id)
+        gaia_hint = f" [지형: {'·'.join(g_uniq[:2])}]" if g_uniq else ""
+        sim_bgs.append({"id": bg_id, "label": f"{base_lbl}{gaia_hint}", "src": f"sprites/bg/{bg_png.name}"})
 
-    # Bundle 12 Representative FF5 Weapons from weapon.csv + battle_extra_data.json + wp_ff5_* PNGs
+    # Bundle 24 Iconic FF5 Weapons from weapon.csv + battle_extra_data.json + Phase 14 species/procs
     wp_out = out_dir / "sprites" / "weapons"
     wp_out.mkdir(parents=True, exist_ok=True)
     weapon_by_id = {int(w["id"]): w for w in weapon_csv}
+    p14_weap_by_id = {int(w["id"]): w for w in p14.get("weapons", [])}
     beq_by_id = {int(b["id"]): b["asset_name"] for b in beq_asset_csv}
     wprog_by_wid = {r["weapon_id"]: r for r in battle_extra.get("weapon_prog_list", [])}
     enh_by_cid = {r["content_id"]: r["attribute_ids"] for r in battle_extra.get("attribute_enhancement_weapon", [])}
@@ -574,21 +632,33 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         ("ragnarok", 35, "wp_ff5_sw07_c00"),
         ("brave_blade", 37, "wp_ff5_sw00_c00"),
         ("chicken_knife", 14, "wp_ff5_kn00_c00"),
-        ("air_knife", 8, "wp_ff5_kn00_c03"),
         ("masamune", 66, "wp_ff5_ka01_c00"),
         ("dragon_lance", 47, "wp_ff5_sp01_c00"),
         ("rune_axe", 56, "wp_ff5_ax03_c00"),
         ("yoichi_bow", 97, "wp_ff5_bw01_c00"),
         ("wizard_rod", 75, "wp_ff5_ro00_c05"),
         ("sages_staff", 82, "wp_ff5_st00_c03"),
+        ("air_knife", 8, "wp_ff5_kn00_c03"),
         ("dragon_whisker", 109, "wp_ff5_wi00_c04"),
         ("apollo_harp", 103, "wp_ff5_ha00_c02"),
+        ("defender", 33, "wp_ff5_sw04_c00"),
+        ("man_eater", 12, "wp_ff5_kn00_c00"),
+        ("dancing_dagger", 11, "wp_ff5_kn00_c03"),
+        ("assassin_dagger", 13, "wp_ff5_kn00_c00"),
+        ("blood_sword", 29, "wp_ff5_sw04_c00"),
+        ("flame_tongue", 27, "wp_ff5_sw04_c00"),
+        ("ice_brand", 28, "wp_ff5_sw04_c00"),
+        ("thor_hammer", 57, "wp_ff5_ax03_c00"),
+        ("healing_staff", 79, "wp_ff5_st00_c03"),
+        ("wonder_wand", 76, "wp_ff5_ro00_c05"),
+        ("fire_rod", 70, "wp_ff5_ro00_c05"),
     ]
     sim_weapons = []
     for wkey, wid, fallback_dir in weapon_presets_spec:
         w = weapon_by_id.get(wid)
         if not w:
             continue
+        p14w = p14_weap_by_id.get(wid, {})
         crow = content_by_wp.get(str(wid), {})
         cid = int(crow["id"]) if crow else 0
         w_ko = clean_text(ko.get(crow.get("mes_id_name", ""), f"wp_{wid}"))
@@ -603,7 +673,6 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             dst = f"{wkey}.png"
             shutil.copy2(sdir / "Default_00.png", wp_out / dst)
             spr_rel = f"sprites/weapons/{dst}"
-        # Chicken Knife base attack in CSV is 0 (scales up to 127 from flees); give authentic maxed 127 preset
         atk_val = 127 if wid == 14 else int(w["attack"])
         sim_weapons.append(
             {
@@ -616,6 +685,12 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "weight": int(w["weight"]),
                 "attr_id": int(w["attribute_id"]),
                 "back_ok": w["back_flag"] == "1" or wp_info.get("weapon_prog") in ("BOW1", "BOW2", "SP_BOW", "WHIP", "ROD", "GRAVITON", "AQ_BREATH"),
+                "back_flag": w["back_flag"] == "1",
+                "two_handed": w.get("two_handed_flag") == "1",
+                "effective_species": p14w.get("effective_species", []),
+                "trigger_ability_id": p14w.get("trigger_ability_id", 0),
+                "boost_attrs": p14w.get("boost_attrs", []),
+                "vfx_name": p14w.get("vfx_name", ""),
                 "weapon_prog": wp_info.get("weapon_prog", "SWORD"),
                 "data_a": wp_info.get("data_a", 0),
                 "data_b": wp_info.get("data_b", 0),
@@ -627,6 +702,16 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "sprite": spr_rel,
             }
         )
+
+    # Bundle 24 Iconic FF5 Armors (Shield/Helm/Body) & Accessories (Rings/Shoes/Gloves/Mantle) from Phase 14!
+    ICONIC_ARMOR_IDS = (
+        # Armor/Shield/Helm slot (parts 2,3,4)
+        30, 67, 15, 12, 13, 10, 42, 52, 43, 58, 59, 41, 25, 39, 66,
+        # Accessory slot (part 5)
+        79, 84, 82, 83, 85, 80, 89, 70, 87, 72, 81, 86,
+    )
+    p14_armors_by_id = {int(a["id"]): a for a in p14.get("armors", [])}
+    sim_armors = [p14_armors_by_id[aid] for aid in ICONIC_ARMOR_IDS if aid in p14_armors_by_id]
 
     # Copy sword fallback
     sword_rel = sim_weapons[0]["sprite"] if sim_weapons else ""
@@ -741,7 +826,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "mdef": int(mr["ability_defense"]),
             "evasion": int(mr["evasion_rate"] or 0),
             "is_boss": mr["boss"] == "1" or int(mr["hp"]) >= 10000,
-            "is_undead": mr["species"] == "4",
+            "is_undead": 6 in species_by_grp.get(int(mr.get("species") or 0), []) or mr["species"] == "6",
+            "species": species_by_grp.get(int(mr.get("species") or 0), [int(mr["species"])] if int(mr.get("species") or 0) else []),
             "attr_resist": attr_resist_by_grp.get(mr["resistance_attribute"], {}),
             "steal_items": steals,
             "drop_items": drops,
@@ -930,6 +1016,104 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "intro_msg": "M244_01",
             "units": [build_unit_spec(12, "매직 포트", 124, 134, 1)],
         },
+        {
+            "id": 281,
+            "key": "wing_raptor",
+            "ko": "윙 랩터 (바람의 신전 첫 보스)",
+            "en": "Wing Raptor",
+            "subtitle": "Lv.1 HP 250 · 날개 접기 카운터 기믹",
+            "default_bg": "BG_FF5_18",
+            "units": [build_unit_spec(281, "윙 랩터", 124, 122, 1)],
+        },
+        {
+            "id": 285,
+            "key": "siren",
+            "ko": "세이렌 (배의 묘지 · 언데드 변신!)",
+            "en": "Siren",
+            "subtitle": "Lv.2 HP 900 · 통상↔언데드 변신 · 화염 약점",
+            "default_bg": "BG_FF5_07",
+            "units": [build_unit_spec(285, "세이렌", 124, 122, 1, extra_sprites={"undead": ensure_mon_sprite(286)})],
+        },
+        {
+            "id": 301,
+            "key": "archeoaevis",
+            "ko": "아르키오에이비스 (론카 유적 5형태)",
+            "en": "Archeoaevis",
+            "subtitle": "Lv.21 HP 1,600 · 속성 배리어 전환 보스",
+            "default_bg": "BG_FF5_13",
+            "units": [build_unit_spec(301, "아르키오에이비스", 122, 122, 1)],
+        },
+        {
+            "id": 308,
+            "key": "purobolos4",
+            "ko": "퓨로볼로스 ×4 (아레이즈 연쇄 부활)",
+            "en": "Purobolos x4",
+            "subtitle": "Lv.22 HP 1,500 ×4 · 전원 동시 격파 필요!",
+            "default_bg": "BG_FF5_24",
+            "units": [
+                build_unit_spec(308, "퓨로볼로스 A", 82, 90, 1),
+                build_unit_spec(308, "퓨로볼로스 B", 150, 96, 2),
+                build_unit_spec(308, "퓨로볼로스 C", 84, 152, 3),
+                build_unit_spec(308, "퓨로볼로스 D", 152, 158, 4),
+            ],
+        },
+        {
+            "id": 325,
+            "key": "gilgamesh_enkidu",
+            "ko": "길가메시 & 엔키두 (배리어 타워 2차전!)",
+            "en": "Gilgamesh & Enkidu",
+            "subtitle": "HP 8,888 + 엔키두 HP 4,000 · 화이트윈드·에어로가!",
+            "default_bg": "BG_FF5_21",
+            "units": [
+                build_unit_spec(325, "길가메시", 104, 118, 1),
+                build_unit_spec(326, "엔키두", 162, 148, 2),
+            ],
+        },
+        {
+            "id": 349,
+            "key": "omniscient",
+            "ko": "모든 것을 아는 자 (포크 타워 마법전)",
+            "en": "Omniscient",
+            "subtitle": "Lv.53 HP 16,999 · 물리 반격 시 리턴! 마법으로 공략",
+            "default_bg": "BG_FF5_10",
+            "units": [build_unit_spec(349, "모든 것을 아는 자", 124, 122, 1)],
+        },
+        {
+            "id": 350,
+            "key": "minotaur",
+            "ko": "미노타우로스 (포크 타워 물리 혈투)",
+            "en": "Minotaur",
+            "subtitle": "Lv.37 HP 19,850 · 최후의 반격 홀리 · 물리 정면 승부",
+            "default_bg": "BG_FF5_09",
+            "units": [build_unit_spec(350, "미노타우로스", 124, 122, 1)],
+        },
+        {
+            "id": 344,
+            "key": "odin_boss",
+            "ko": "오딘 (발 성 지하 · 참철검!)",
+            "en": "Odin",
+            "subtitle": "Lv.2 HP 17,000 · 1분 타임어택 소환수 보스전",
+            "default_bg": "BG_FF5_11",
+            "units": [build_unit_spec(344, "오딘", 124, 122, 1)],
+        },
+        {
+            "id": 351,
+            "key": "leviathan_boss",
+            "ko": "리바이어선 (이스트리의 폭포 · 대해일)",
+            "en": "Leviathan",
+            "subtitle": "Lv.37 HP 40,000 · 번개 약점 · 산호 반지 수속성 흡수!",
+            "default_bg": "BG_FF5_08",
+            "units": [build_unit_spec(351, "리바이어선", 124, 122, 1)],
+        },
+        {
+            "id": 354,
+            "key": "bahamut_boss",
+            "ko": "바하무트 (북쪽 산 · 메가플레어!)",
+            "en": "Bahamut",
+            "subtitle": "Lv.99 HP 40,000 · 카운트다운 메가플레어 · 리플렉트 링!",
+            "default_bg": "BG_FF5_09",
+            "units": [build_unit_spec(354, "바하무트", 124, 120, 1)],
+        },
     ]
 
     # Bundle 78 official Chemist Mix recipes & 12 ingredients from battle_extra_data.json
@@ -955,6 +1139,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "magic_pot": "normal",
         "gilgamesh_bridge": "bridge",
         "gilgamesh_excalipoor": "bridge",
+        "gilgamesh_enkidu": "bridge",
         "neo_exdeath": "final",
         "exdeath": "exdeath",
         "omega": "final",
@@ -963,8 +1148,9 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     for enc in encounters_spec:
         enc["bgm_theme"] = bgm_by_key.get(enc["key"], "boss")
 
-    # Bundle ALL enemy/AI abilities referenced by the 15 encounters + core utility abilities
-    for must_aid in (1, 7, 20, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 107, 111, 114, 115, 117, 118, 119, 120, 121, 124, 125, 139, 140, 141, 143, 148, 151, 152, 155, 157, 159, 160, 161, 171, 172, 174, 175, 176, 189, 193, 217, 224, 236, 239, 268, 269, 381, 383, 391, 396, 399, 404, 405, 415, 419, 420, 431, 451, 452, 455, 462, 474, 479, 608, 632, 633, 634, 691, 898, 899, 900, 901, 909):
+    # Bundle ALL enemy/AI abilities + Phase 14 Gaia(282..305), Animals(273..281), Dance(552..556), Summon(177..193)
+    extra_phase14_aids = list(range(177, 194)) + list(range(273, 306)) + [552, 553, 554, 556]
+    for must_aid in (1, 7, 20, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 107, 111, 114, 115, 117, 118, 119, 120, 121, 124, 125, 139, 140, 141, 143, 148, 151, 152, 155, 157, 159, 160, 161, 171, 172, 174, 175, 176, 189, 193, 217, 224, 236, 239, 268, 269, 381, 383, 391, 396, 399, 404, 405, 415, 419, 420, 431, 451, 452, 455, 462, 474, 479, 608, 632, 633, 634, 691, 898, 899, 900, 901, 909, *extra_phase14_aids):
         if str(must_aid) in abil_by_id:
             referenced_ai_ability_ids.add(must_aid)
 
@@ -1225,6 +1411,10 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "party": sim_party,
             "party_job_sprites": party_job_sprites,
             "weapons": sim_weapons,
+            "armors": sim_armors,
+            "chanting_vfx": p14.get("chanting_vfx", {}),
+            "status_vfx": p14.get("status_vfx", {}),
+            "random_tables": p14.get("random_tables", {}),
             "encounters": encounters_spec,
             "monsters": encounters_spec,  # backward-compatible alias
             "ai_abilities": ai_abilities,
@@ -1265,6 +1455,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "job_sprites": job_sprites_copied,
         "party_job_sprites": party_job_sprites_copied,
         "sim_weapons": len(sim_weapons),
+        "sim_armors": len(sim_armors),
         "sim_bgs": len(sim_bgs),
         "sim_encounters": len(encounters_spec),
         "ai_abilities": len(ai_abilities),

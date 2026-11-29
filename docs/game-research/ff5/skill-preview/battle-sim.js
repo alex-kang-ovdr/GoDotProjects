@@ -34,6 +34,10 @@
     { key: "dualcast", label: "연속마법 (마법 2연속 시전)" },
     { key: "spellblade", label: "마법검 (선더가·플레어·브레이크)" },
     { key: "blue", label: "청마법 (마이티가드·고블린펀치)" },
+    { key: "gaia", label: "지형 (풍수사 · 36배경 연동!)" },
+    { key: "dance", label: "춤 (무용수 · 빨간구두 검무50%!)" },
+    { key: "animals", label: "동물 (사냥꾼 · 9종 야생 호출)" },
+    { key: "call_summon", label: "불러내기 (0MP 15소환수 랜덤)" },
     { key: "jump", label: "점프 (체공 무적 + 2배 낙하)" },
     { key: "zeninage", label: "동전 던지기 (전체 고정배율)" },
     { key: "summon_golem", label: "소환: 골렘 (물리 방벽)" },
@@ -232,6 +236,7 @@
       };
       this.encounters = this.simData.encounters || this.simData.monsters || [];
       this.weaponsByKey = new Map((this.simData.weapons || []).map((w) => [w.key, w]));
+      this.armorsById = new Map((this.simData.armors || []).map((a) => [a.id, a]));
       this.bossMessages = this.simData.boss_messages || {};
 
       // Merge catalog abilities + all AI-referenced enemy abilities into abilitiesById
@@ -243,12 +248,14 @@
         if (e.kind === "ability") this.abilitiesById.set(e.id, e);
       });
 
-      // Persistent 4-Party Custom Configuration (Job / Weapon / Sub-Ability)
+      // Persistent 4-Party Custom Configuration (Job / Weapon / Armor / Accessory / Sub-Ability / Galuf↔Krile)
       this.partyConfig = (this.simData.party || []).slice(0, 4).map((p, idx) => ({
         pid: p.id,
         name: p.name,
         jobId: p.default_job || [1, 5, 7, 20][idx] || 1,
         weaponKey: p.default_weapon || ["excalibur", "sages_staff", "ragnarok", "chicken_knife"][idx] || "excalibur",
+        armorId: p.default_armor || [67, 30, 12, 42][idx] || 0,
+        accId: p.default_acc || [79, 84, 82, 80][idx] || 0,
         subKey: p.default_sub || ["rapid_fire", "dualcast", "dual_wield", "spellblade"][idx] || "rapid_fire",
         row: p.default_row || (idx === 1 ? "back" : "front"),
         bonus: p.bonus || { str: 2, vit: 2, agi: 2, mag: 2 },
@@ -567,6 +574,84 @@
       this.syncScopeButton();
     }
 
+    computeEquipProfile(cfg, weap) {
+      const arm = this.armorsById.get(cfg.armorId) || null;
+      const acc = this.armorsById.get(cfg.accId) || null;
+      const gear = [arm, acc].filter(Boolean);
+      let def = 14;
+      let mdef = 12;
+      let eva = 8;
+      let meva = 5;
+      let addStr = weap?.str || 0;
+      let addVit = weap?.vit || 0;
+      let addAgi = weap?.agi || 0;
+      let addMag = weap?.mag || 0;
+      let weight = weap?.weight || 2;
+      const attrResist = {};
+      const statusImmune = new Set();
+      const autoStatuses = new Set();
+      const armorElemBoost = [];
+      let isRibbon = false;
+      let isUndead = false;
+      let isSwordDanceBoost = false;
+      let isThiefGloves = false;
+      let isElvenMantle = false;
+      const traitLabels = [];
+
+      gear.forEach((g) => {
+        def += g.defense || 0;
+        mdef += g.mdef || 0;
+        eva += g.evasion || 0;
+        meva += g.mevasion || 0;
+        weight += g.weight || 0;
+        addStr += g.str || 0;
+        addVit += g.vit || 0;
+        addAgi += g.agi || 0;
+        addMag += g.mag || 0;
+        Object.entries(g.attr_resist || {}).forEach(([aid, tid]) => {
+          // Higher immunity/absorb takes priority (4=absorb > 3=immune > 2=half > 1=weak)
+          const prev = attrResist[aid] || 0;
+          if (tid > prev) attrResist[aid] = tid;
+        });
+        (g.status_immune || []).forEach((s) => statusImmune.add(s));
+        (g.auto_statuses || []).forEach((s) => autoStatuses.add(s));
+        if (g.is_ribbon) { isRibbon = true; traitLabels.push("리본면역"); }
+        if (g.is_undead_armor) { isUndead = true; traitLabels.push("언데드"); }
+        if (g.is_sword_dance_boost) { isSwordDanceBoost = true; traitLabels.push("검무50%"); }
+        if (g.is_thief_gloves) { isThiefGloves = true; traitLabels.push("훔치기↑"); }
+        if (g.is_elven_mantle) { isElvenMantle = true; traitLabels.push("1/3회피"); }
+        if (g.id === 58) armorElemBoost.push(1, 2, 3); // Black Robe
+      });
+      if (autoStatuses.has("haste")) traitLabels.push("상시헤이스트");
+      if (autoStatuses.has("reflect")) traitLabels.push("상시리플렉");
+      if (autoStatuses.has("blink")) traitLabels.push("개막분신");
+      if (autoStatuses.has("regen")) traitLabels.push("상시리제네");
+
+      return {
+        arm,
+        acc,
+        defense: def,
+        mdef,
+        evasion: eva,
+        mevasion: meva,
+        weight,
+        addStr,
+        addVit,
+        addAgi,
+        addMag,
+        attrResist,
+        statusImmune,
+        autoStatuses,
+        armorElemBoost,
+        isRibbon,
+        isUndead,
+        isSwordDanceBoost,
+        isThiefGloves,
+        isElvenMantle,
+        traitLabels,
+      };
+    }
+
     renderPartyBuilder() {
       if (!this.partyGrid) return;
       const jobOpts = (selId) =>
@@ -575,7 +660,19 @@
           .join("");
       const weapOpts = (selKey) =>
         (this.simData.weapons || [])
-          .map((w) => `<option value="${w.key}"${w.key === selKey ? " selected" : ""}>${w.ko} (공${w.attack})</option>`)
+          .map((w) => `<option value="${w.key}"${w.key === selKey ? " selected" : ""}>⚔ ${w.ko} (공${w.attack})</option>`)
+          .join("");
+      const armorList = (this.simData.armors || []).filter((a) => a.part_id !== 5);
+      const accList = (this.simData.armors || []).filter((a) => a.part_id === 5);
+      const armorOpts = (selId) =>
+        `<option value="0">🛡 방어구 없음</option>` +
+        armorList
+          .map((a) => `<option value="${a.id}"${a.id === selId ? " selected" : ""}>🛡 ${a.ko} (방${a.defense}${a.is_ribbon ? "·전면역" : ""})</option>`)
+          .join("");
+      const accOpts = (selId) =>
+        `<option value="0">💍 장신구 없음</option>` +
+        accList
+          .map((a) => `<option value="${a.id}"${a.id === selId ? " selected" : ""}>💍 ${a.ko}${a.auto_statuses?.length ? ` (${a.auto_statuses[0]})` : a.is_sword_dance_boost ? " (검무50%)" : ""}</option>`)
           .join("");
       const subOpts = (selKey) =>
         SUB_ABILITIES.map((s) => `<option value="${s.key}"${s.key === selKey ? " selected" : ""}>${s.label}</option>`).join("");
@@ -583,17 +680,26 @@
       this.partyGrid.innerHTML = this.partyConfig
         .map((cfg, idx) => {
           const j = this.jobsById.get(cfg.jobId) || this.jobsById.get(1);
+          const weap = this.weaponsByKey.get(cfg.weaponKey) || null;
+          const eq = this.computeEquipProfile(cfg, weap);
           const spr = this.simData.party_job_sprites?.[cfg.pid]?.[String(cfg.jobId)]?.Default_00 || j?.sprites?.Default_00 || "";
+          const krileBtn =
+            idx === 2 && this.simData.party_job_sprites?.p005
+              ? `<button type="button" class="ghost-btn compact-btn pc-krile-btn" data-pidx="2" title="FF5 2세계→3세계 쿠루루 교체">${cfg.pid === "p005" ? "↔ 가라프" : "↔ 쿠루루"}</button>`
+              : "";
+          const traitTxt = eq.traitLabels.length ? ` · ${eq.traitLabels.slice(0, 2).join("/")}` : "";
           return `<div class="sim-party-card" data-pidx="${idx}">
             <div class="sim-party-card-head">
               <img class="sim-party-mini-spr" src="${spr}" alt="${cfg.name}" />
-              <div>
-                <div class="sim-party-card-name">${cfg.name}</div>
-                <div class="sim-party-card-stats">STR ${(j?.str || 24) + cfg.bonus.str} · AGI ${(j?.agi || 24) + cfg.bonus.agi} · MAG ${(j?.mag || 24) + cfg.bonus.mag}</div>
+              <div style="flex:1;min-width:0">
+                <div class="sim-party-card-name" style="display:flex;align-items:center;justify-content:space-between;gap:4px"><span>${cfg.name}</span>${krileBtn}</div>
+                <div class="sim-party-card-stats">DEF ${eq.defense} · MDEF ${eq.mdef}${traitTxt}</div>
               </div>
             </div>
             <select class="pc-job-sel" data-pidx="${idx}" aria-label="${cfg.name} 직업">${jobOpts(cfg.jobId)}</select>
             <select class="pc-weap-sel" data-pidx="${idx}" aria-label="${cfg.name} 무기">${weapOpts(cfg.weaponKey)}</select>
+            <select class="pc-armor-sel" data-pidx="${idx}" aria-label="${cfg.name} 방어구">${armorOpts(cfg.armorId)}</select>
+            <select class="pc-acc-sel" data-pidx="${idx}" aria-label="${cfg.name} 장신구">${accOpts(cfg.accId)}</select>
             <select class="pc-sub-sel" data-pidx="${idx}" aria-label="${cfg.name} 서브 어빌리티">${subOpts(cfg.subKey)}</select>
           </div>`;
         })
@@ -614,11 +720,42 @@
           this.applyPartyConfigLive(i);
         });
       });
+      this.partyGrid.querySelectorAll(".pc-armor-sel").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const i = Number(sel.dataset.pidx);
+          this.partyConfig[i].armorId = Number(sel.value);
+          this.applyPartyConfigLive(i);
+          this.renderPartyBuilder();
+        });
+      });
+      this.partyGrid.querySelectorAll(".pc-acc-sel").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const i = Number(sel.dataset.pidx);
+          this.partyConfig[i].accId = Number(sel.value);
+          this.applyPartyConfigLive(i);
+          this.renderPartyBuilder();
+        });
+      });
       this.partyGrid.querySelectorAll(".pc-sub-sel").forEach((sel) => {
         sel.addEventListener("change", () => {
           const i = Number(sel.dataset.pidx);
           this.partyConfig[i].subKey = sel.value;
           this.applyPartyConfigLive(i);
+        });
+      });
+      this.partyGrid.querySelectorAll(".pc-krile-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cfg = this.partyConfig[2];
+          if (!cfg) return;
+          if (cfg.pid === "p005") {
+            cfg.pid = "p003";
+            cfg.name = "가라프";
+          } else {
+            cfg.pid = "p005";
+            cfg.name = "쿠루루";
+          }
+          this.applyPartyConfigLive(2);
+          this.renderPartyBuilder();
         });
       });
     }
@@ -642,23 +779,46 @@
       if (!pc || !cfg) return;
       const job = this.jobsById.get(cfg.jobId) || this.jobsById.get(1);
       const weap = this.weaponsByKey.get(cfg.weaponKey) || this.simData.weapons?.[0] || null;
+      const eq = this.computeEquipProfile(cfg, weap);
       const poses = this.simData.party_job_sprites?.[cfg.pid]?.[String(cfg.jobId)] || job?.sprites || pc.poses;
       const st = this.getEffectiveJobStats(cfg.jobId, cfg.bonus);
+      pc.pid = cfg.pid;
+      pc.shortName = cfg.name;
       pc.jobId = cfg.jobId;
       pc.name = `${cfg.name}(${job?.ko || ""}${st.inherited ? "★" : ""})`;
-      pc.str = st.str;
-      pc.vit = st.vit;
-      pc.agi = st.agi;
-      pc.agility = st.agi;
-      pc.mag = st.mag;
+      pc.str = st.str + eq.addStr;
+      pc.vit = st.vit + eq.addVit;
+      pc.agi = Math.max(1, st.agi + eq.addAgi);
+      pc.agility = pc.agi;
+      pc.mag = Math.max(1, st.mag + eq.addMag);
       pc.weapon = weap;
       pc.weaponAtk = weap?.attack || 75;
-      pc.weight = weap?.weight || 2;
+      pc.weight = eq.weight;
+      pc.defense = eq.defense;
+      pc.mdef = eq.mdef;
+      pc.evasion = eq.evasion;
+      pc.attrResist = eq.attrResist;
+      pc.statusImmune = eq.statusImmune;
+      pc.armorElemBoost = eq.armorElemBoost;
+      pc.isRibbon = eq.isRibbon;
+      pc.isUndead = eq.isUndead;
+      pc.isSwordDanceBoost = eq.isSwordDanceBoost;
+      pc.isThiefGloves = eq.isThiefGloves;
+      pc.isElvenMantle = eq.isElvenMantle;
+      eq.autoStatuses.forEach((s) => {
+        pc.statuses.add(s);
+        if (s === "blink") pc.blinkStacks = Math.max(pc.blinkStacks || 0, 2);
+      });
       pc.subKey = cfg.subKey;
       pc.poses = poses;
       Object.values(poses || {}).forEach((s) => this.loadImg(s));
       if (weap?.sprite) this.loadImg(weap.sprite);
-      this.pushLog(`[편성] ${cfg.name} → ${job?.ko}${st.inherited ? "(마스터 계승!)" : ""} · 무기=${weap?.ko || "-"} · 서브=${SUB_ABILITIES.find((s) => s.key === cfg.subKey)?.label || cfg.subKey}`);
+      this.pushLog(
+        `[편성] ${cfg.name} → ${job?.ko}${st.inherited ? "(마스터 계승!)" : ""} · 무기=${weap?.ko || "-"}` +
+          (eq.arm ? ` · 방어구=${eq.arm.ko}` : "") +
+          (eq.acc ? ` · 장신구=${eq.acc.ko}` : "") +
+          (eq.traitLabels.length ? ` [${eq.traitLabels.join("/")}]` : "")
+      );
       if (this.mode === "live") this.renderCommandBar();
     }
 
@@ -860,33 +1020,35 @@
         const effectiveJobId = this.mode === "preview" && idx === 0 && e.job_id ? e.job_id : cfg.jobId;
         const job = this.jobsById.get(effectiveJobId) || this.jobsById.get(1);
         const weap = this.weaponsByKey.get(cfg.weaponKey) || this.simData.weapons?.[0] || null;
+        const eq = this.computeEquipProfile(cfg, weap);
         const poses = this.simData.party_job_sprites?.[cfg.pid]?.[String(effectiveJobId)] || job?.sprites || {};
         const st = this.getEffectiveJobStats(effectiveJobId, cfg.bonus);
-        const maxHp = 2200 + st.vit * 35;
-        const maxMp = 180 + st.mag * 8;
+        const maxHp = 2200 + (st.vit + eq.addVit) * 35;
+        const maxMp = 180 + Math.max(1, st.mag + eq.addMag) * 8;
         const rowOffset = cfg.row === "back" ? 18 : 0;
+        const initStatuses = new Set(eq.autoStatuses);
         return {
           idx,
           pid: cfg.pid,
           isEnemy: false,
           isBoss: false,
-          isUndead: false,
+          isUndead: eq.isUndead,
           name: `${cfg.name}(${job?.ko || ""}${st.inherited ? "★" : ""})`,
           shortName: cfg.name,
           lv: 45, // Matches Castle Bal Statues Lv.45 for authentic Goblin Punch 8x demo!
           jobId: effectiveJobId,
-          str: st.str,
-          vit: st.vit,
-          agi: st.agi,
-          agility: st.agi,
-          mag: st.mag,
-          weight: weap?.weight || 2,
+          str: st.str + eq.addStr,
+          vit: st.vit + eq.addVit,
+          agi: Math.max(1, st.agi + eq.addAgi),
+          agility: Math.max(1, st.agi + eq.addAgi),
+          mag: Math.max(1, st.mag + eq.addMag),
+          weight: eq.weight,
           weapon: weap,
           weaponAtk: weap?.attack || 80,
           subKey: cfg.subKey,
-          defense: 28,
-          mdef: 24,
-          evasion: 18,
+          defense: eq.defense,
+          mdef: eq.mdef,
+          evasion: eq.evasion,
           row: cfg.row,
           x: baseCoords[idx].x + rowOffset,
           y: baseCoords[idx].y,
@@ -899,16 +1061,22 @@
           atb: this.mode === "preview" ? (idx === 0 && e.category !== "enemy" ? 15 : 42 + idx * 10) : Math.random() * 55,
           poses,
           pose: "Default_00",
-          statuses: new Set(),
+          statuses: initStatuses,
           statusTimers: {},
-          blinkStacks: 0,
+          blinkStacks: initStatuses.has("blink") ? 2 : 0,
           spellblade: null,
           airborne: false,
           airborneTargetIdx: 0,
           defending: false,
           hurtTimer: 0,
           jumpY: 0,
-          attrResist: {},
+          attrResist: eq.attrResist,
+          statusImmune: eq.statusImmune,
+          armorElemBoost: eq.armorElemBoost,
+          isRibbon: eq.isRibbon,
+          isSwordDanceBoost: eq.isSwordDanceBoost,
+          isThiefGloves: eq.isThiefGloves,
+          isElvenMantle: eq.isElvenMantle,
         };
       });
 
@@ -923,6 +1091,7 @@
           isEnemy: true,
           isBoss: !!m.is_boss,
           isUndead: !!m.is_undead,
+          species: m.species || [],
           invincibleBarrier: enc.gimmick === "necrophobe" && m.id === 369,
           name: m.ko,
           baseName: m.ko,
@@ -1078,6 +1247,54 @@
         const gPunch = this.abilitiesById.get(383) || { id: 383, ko: "고블린 펀치", en: "Goblin Punch", category: "blue", category_ko: "청마법", power: pc.weaponAtk, mp: 0, accuracy: 100, hits: 1, attr: { id: 0, ko: "무속성", code: "none" }, range_ko: "적 단일", process_prog: "None", pierce_reflect: true, boss_immune: false, conditions: [] };
         out.push({ key: "sub1", label: `🛡 마이티 가드`, fn: () => this.issuePlayerCommand(pc, { ...mighty, range_ko: "아군 전체" }) });
         out.push({ key: "sub2", label: `👊 고블린 펀치(동Lv 8×)`, fn: () => this.issuePlayerCommand(pc, gPunch) });
+      } else if (sub === "gaia") {
+        out.push({
+          key: "sub1",
+          label: `🌿 지형 (${this.bgId})`,
+          fn: () => {
+            const rolled = window.FF5BattleEngine.rollGaiaSkill(this.bgId, this.simData.random_tables, this.abilitiesById);
+            if (rolled?.skill) {
+              this.pushLog(`[지형·${rolled.bgId}] 그룹#${rolled.groupId} → 『${rolled.skill.ko}』 발동!`);
+              this.issuePlayerCommand(pc, rolled.skill);
+            }
+          },
+        });
+      } else if (sub === "dance") {
+        out.push({
+          key: "sub1",
+          label: `💃 춤${pc.isSwordDanceBoost ? "(검무50%!)" : ""}`,
+          fn: () => {
+            const rolled = window.FF5BattleEngine.rollDanceSkill(pc, this.simData.random_tables, this.abilitiesById);
+            if (rolled?.skill) {
+              this.pushLog(`[춤${rolled.boosted ? "·무용장비 검무50%!" : ""}] → 『${rolled.skill.ko}』!`);
+              this.issuePlayerCommand(pc, rolled.skill);
+            }
+          },
+        });
+      } else if (sub === "animals") {
+        out.push({
+          key: "sub1",
+          label: `🐾 동물 (9종 랜덤)`,
+          fn: () => {
+            const rolled = window.FF5BattleEngine.rollAnimalsSkill(this.simData.random_tables, this.abilitiesById);
+            if (rolled?.skill) {
+              this.pushLog(`[동물] 야생 동료 호출 → 『${rolled.skill.ko}』!`);
+              this.issuePlayerCommand(pc, rolled.skill);
+            }
+          },
+        });
+      } else if (sub === "call_summon") {
+        out.push({
+          key: "sub1",
+          label: `🌀 불러내기 (0MP 소환)`,
+          fn: () => {
+            const rolled = window.FF5BattleEngine.rollCallSummonSkill(this.simData.random_tables, this.abilitiesById);
+            if (rolled?.skill) {
+              this.pushLog(`[불러내기 0MP] 랜덤 소환수 → 『${rolled.skill.ko}』!`);
+              this.issuePlayerCommand(pc, rolled.skill);
+            }
+          },
+        });
       } else if (sub === "jump") {
         out.push({ key: "sub1", label: `🦘 점프 (체공 무적→2×)`, fn: () => this.issueJumpLaunch(pc) });
       } else if (sub === "zeninage") {
@@ -1726,18 +1943,28 @@
           tg.hp = Math.min(tg.maxHp, tg.hp + res.value);
           if (res.mpHeal) tg.mp = Math.min(tg.maxMp || 999, (tg.mp || 0) + res.mpHeal);
         } else if (res.kind === "buff" || res.kind === "debuff") {
+          const appliedKeys = [];
           if (res.multiStatuses) {
             res.multiStatuses.forEach((s) => {
               tg.statuses.add(s);
+              appliedKeys.push(s);
               if (s === "blink") tg.blinkStacks = 2;
             });
           } else if (res.statusKey === "cure_petrify") {
             tg.statuses.delete("petrify");
           } else if (res.statusKey) {
             tg.statuses.add(res.statusKey);
+            appliedKeys.push(res.statusKey);
             if (res.statusKey === "blink") tg.blinkStacks = 2;
             if (res.statusKey === "haste") tg.statuses.delete("slow");
             if (res.statusKey === "slow") tg.statuses.delete("haste");
+          }
+          // Phase 14: Trigger authentic condition.csv status overlay VFX on target!
+          if (this.vfxPlayer && appliedKeys.length && this.simData.status_vfx) {
+            const stVfx = this.simData.status_vfx[appliedKeys[0]];
+            if (stVfx && stVfx !== vfxName) {
+              this.vfxPlayer.play(stVfx, { targets: [tg], caster: act.caster, isAll: false, label: appliedKeys[0] });
+            }
           }
         } else if (res.kind === "dmg" || res.kind === "crit" || res.kind === "drain") {
           const prevHp = tg.hp;
@@ -2020,14 +2247,23 @@
               ? "summon"
               : p.isSpellblade || cat === "spellblade"
                 ? "spellblade"
-                : cat === "white" || p.isHeal || p.isBuff
-                  ? "white"
-                  : cat === "time"
-                    ? "time"
-                    : cat === "blue"
-                      ? "blue"
-                      : "black";
+                : cat === "dance"
+                  ? "dance"
+                  : cat === "song"
+                    ? "song"
+                    : cat === "white" || p.isHeal || p.isBuff
+                      ? "white"
+                      : cat === "time"
+                        ? "time"
+                        : cat === "blue"
+                          ? "blue"
+                          : "black";
             this.sfx.playCast(castKind);
+            // Phase 14: Play authentic chanting.csv Spell-School Casting VFX Aura on caster!
+            const chantVfx = this.simData.chanting_vfx?.[castKind];
+            if (chantVfx && this.vfxPlayer && !c.isEnemy) {
+              this.vfxPlayer.play(chantVfx, { targets: [c], caster: c, isAll: false, label: `${castKind} 영창` });
+            }
           }
         }
       } else if (act.phase === "cast") {
