@@ -48,6 +48,72 @@ window.FF6VfxPlayer = (() => {
     venom: loadImage('ConditionEffect/Sprites/Common_Conditon_Effect_Venom.png'),
   };
 
+  // Verified 1:1 IL2CPP MotionType enum -> Chara/Battle/BC_FF6_P*/<frame>.png
+  const MOTION_TO_FRAME = Object.freeze({
+    0: 'Default_00', 1: 'Default_01', 2: 'Damage_00', 3: 'Down_00', 4: 'Dying_00',
+    5: 'LeftAttack_00', 6: 'LeftAttack_00', 7: 'Ready_00', 8: 'RightAttack_00', 9: 'RightAttack_00',
+    10: 'SkillReady_01', 11: 'SkillReady_00', 12: 'Win_00', 13: 'HandsUp_00',
+    14: 'LeftAttack_00', 15: 'RightAttack_00', 16: 'FingerUp_00', 17: 'FingerUp_00', 18: 'FingerUp_01',
+    19: 'HandsUp_00', 20: 'HandsUpB_00', 21: 'Laugh_00', 22: 'Laugh_01', 23: 'Surprise_00',
+    24: 'WalkB_00', 25: 'WalkL_00', 26: 'WalkL_01', 27: 'WalkL_02', 28: 'Idle_00', 29: 'Default_02',
+    30: 'DamageR_00', 31: 'DyingR_00', 32: 'LeftAttackR_00', 33: 'ReadyR_00', 34: 'WinR_00',
+    35: 'WalkB_01', 36: 'WalkB_02', 37: 'WalkR_00', 38: 'WalkR_01', 39: 'WalkR_02', 40: 'IdleR_00',
+    44: 'Fall_00',
+  });
+
+  /**
+   * Return the authentic Unity Cast Aura prefab name for a given skill category or ability type.
+   * Verified from APK bundles: ef_ff6_white (5 emitters), ef_ff6_black (5 emitters), ef_ff6_summon (15 emitters).
+   */
+  function getCastAuraVfxName(catOrAbType, actionType) {
+    if (actionType === 'esper' || catOrAbType === 'esper' || catOrAbType === 9) return 'ef_ff6_summon';
+    if (catOrAbType === 'white_magic' || catOrAbType === 1) return 'ef_ff6_white';
+    if (catOrAbType === 'black_magic' || catOrAbType === 'effect_magic' || catOrAbType === 'lore'
+      || catOrAbType === 2 || catOrAbType === 3 || catOrAbType === 13) return 'ef_ff6_black';
+    return '';
+  }
+
+  function resolveMoveEndpoint(targetType, curPos, initPos, primaryTarget, endPosT, inj, directPos) {
+    let x = curPos.x;
+    let y = curPos.y;
+    if (targetType === 1 && primaryTarget) {
+      const tp = applyPositionType(primaryTarget, endPosT || 5);
+      x = tp.x;
+      y = tp.y;
+    } else if (targetType === 2 && directPos) {
+      x = WORLD_ORIGIN.x + (directPos[0] || 0) * VFX_SCALE;
+      y = WORLD_ORIGIN.y - (directPos[1] || 0) * VFX_SCALE;
+    } else if (targetType === 3 || targetType === 5) {
+      x = initPos.x;
+      y = initPos.y;
+    }
+    if (inj) {
+      x += (inj[0] || 0) * VFX_SCALE;
+      y -= (inj[1] || 0) * VFX_SCALE;
+    }
+    return { x, y };
+  }
+
+  /**
+   * Draw authentic FF6 translucent glowing motion afterimage trail (Sabin Phantom Rush / Blitz / Mirage Dive!).
+   */
+  function drawAfterimageTrail(ctx, trail, img, dw, dh) {
+    if (!trail || !trail.length || !img || !img.complete || !img.naturalWidth) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < trail.length; i++) {
+      const g = trail[i];
+      const frac = Math.max(0, 1 - g.age / Math.max(0.05, g.life));
+      if (frac <= 0.04) continue;
+      ctx.globalAlpha = frac * Math.min(0.85, (g.alpha || 0.55) * 1.25);
+      ctx.filter = 'brightness(1.75) sepia(0.75) saturate(3.2) hue-rotate(165deg)';
+      const gsp = g.img && g.img.complete && g.img.naturalWidth ? g.img : img;
+      ctx.drawImage(gsp, Math.round(g.x - dw / 2), Math.round(g.y - dh / 2), dw, dh);
+    }
+    ctx.filter = 'none';
+    ctx.restore();
+  }
+
   function normalizeBgPath(rel) {
     if (!rel) return '';
     return rel.replace(/bg_ff6_(\d+)/gi, (_, n) => `BG_FF6_${n}`);
@@ -159,6 +225,7 @@ window.FF6VfxPlayer = (() => {
       const data = await resp.json();
       (data.emitters || []).forEach((em) => {
         if (em.mat && em.mat.tex) loadImage(em.mat.tex);
+        if (em.mat && em.mat.maskTex) loadImage(em.mat.maskTex);
       });
       (data.sprites || []).forEach((sp) => {
         if (sp.tex) loadImage(sp.tex);
@@ -177,10 +244,12 @@ window.FF6VfxPlayer = (() => {
     }
   }
 
-  // Create/fetch cached colorized + Square Enix 2-tone luminance gradient ramp + luminance-alpha canvas!
-  function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive, gradBlack, gradWhite) {
+  // Create/fetch cached colorized + Square Enix 2-tone luminance gradient ramp + _MaskTex alpha mask canvas!
+  function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive, gradBlack, gradWhite, maskTexRel) {
     const im = loadImage(relPath);
     if (!im || !im.complete || !im.naturalWidth) return null;
+    const mim = maskTexRel ? loadImage(maskTexRel) : null;
+    const maskReady = !!(mim && mim.complete && mim.naturalWidth > 0);
     const qr = Math.min(255, Math.max(0, Math.round((r * 255) / 24) * 24));
     const qg = Math.min(255, Math.max(0, Math.round((g * 255) / 24) * 24));
     const qb = Math.min(255, Math.max(0, Math.round((b * 255) / 24) * 24));
@@ -191,10 +260,11 @@ window.FF6VfxPlayer = (() => {
       const gw = gradWhite || [1, 1, 1];
       gKey = `|${Math.round(gb[0]*15)},${Math.round(gb[1]*15)},${Math.round(gb[2]*15)}>${Math.round(gw[0]*15)},${Math.round(gw[1]*15)},${Math.round(gw[2]*15)}`;
     }
-    const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}${gKey}`;
+    const mKey = maskReady ? `|m:${maskTexRel}` : '';
+    const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}${gKey}${mKey}`;
     if (tintedCache.has(key)) return tintedCache.get(key);
 
-    if (tintedCache.size > 420) {
+    if (tintedCache.size > 480) {
       const firstKey = tintedCache.keys().next().value;
       tintedCache.delete(firstKey);
     }
@@ -210,6 +280,15 @@ window.FF6VfxPlayer = (() => {
     try {
       const idata = cctx.getImageData(0, 0, w, h);
       const px = idata.data;
+      let maskPx = null;
+      if (maskReady) {
+        const mc = document.createElement('canvas');
+        mc.width = w;
+        mc.height = h;
+        const mctx = mc.getContext('2d');
+        mctx.drawImage(mim, 0, 0, w, h);
+        maskPx = mctx.getImageData(0, 0, w, h).data;
+      }
       const rf = qr / 255, gf = qg / 255, bf = qb / 255;
       const gb = gradBlack || [0, 0, 0];
       const gw = gradWhite || [1, 1, 1];
@@ -240,13 +319,19 @@ window.FF6VfxPlayer = (() => {
           px[i + 1] = Math.round(sg * gf);
           px[i + 2] = Math.round(sb * bf);
         }
+        if (maskPx) {
+          const mlum = (maskPx[i] * 0.299 + maskPx[i + 1] * 0.587 + maskPx[i + 2] * 0.114) * (maskPx[i + 3] / 255);
+          px[i + 3] = Math.round(px[i + 3] * (mlum / 255));
+        }
       }
       cctx.putImageData(idata, 0, 0);
     } catch (_) {
       // Fallback if canvas tainted
     }
 
-    tintedCache.set(key, c);
+    if (!maskTexRel || maskReady) {
+      tintedCache.set(key, c);
+    }
     return c;
   }
 
@@ -475,7 +560,7 @@ window.FF6VfxPlayer = (() => {
             this.spriteStates.push({ sp, anchor: anc });
           }
         }
-      } else {
+      } else if (!(prefab && prefab.reactions && prefab.reactions.length)) {
         this._spawnFallbackParticles(this.anchors);
       }
     }
@@ -601,6 +686,7 @@ window.FF6VfxPlayer = (() => {
         velScale: em.velScale || 0.0,
         color: combinedColor,
         tex: mat.tex || '',
+        maskTex: mat.maskTex || '',
         additive: mat.additive !== false,
         baseToAlpha: !!mat.baseToAlpha,
         gradBlack: mat.gradBlack || null,
@@ -742,15 +828,24 @@ window.FF6VfxPlayer = (() => {
 
     /**
      * Evaluate active FF6 EffectReactionInspector choreography at current age!
-     * Drives CameraShake, Background Tint/Raster/Swap, NegativePositive inversion,
-     * Entity DamageColor/Tint flashes, and Odin Zantetsuken Cutting slice!
+     * Drives CameraShake, Background Tint/Raster/Swap, NegativePositive/WhiteOut,
+     * Entity DamageColor/Tint/Cutting/Shake, AND v4 Character Motion Choreography:
+     *   - MoveCharaV2 (24): sequential hero leaps, dashes, & Suplex sky-launch
+     *   - TargetMove (28): Suplex enemy sky-toss & slam
+     *   - CharaReverse (32): Suplex 180-degree upside-down enemy flip!
+     *   - CharaVoltex (33): Phantom Rush high-speed circular vortex around target!
+     *   - MoveCharaRandom (34): Rapid multi-angle dash strikes
+     *   - Afterimage (26): Trailing translucent motion silhouettes
+     *   - Sprite (16): Exact IL2CPP MotionType hero pose keyframes!
      */
     getReactionState() {
       const out = {
         shakeX: 0, shakeY: 0,
         bgTint: null, bgRaster: null, bgOverrideTex: '',
-        screenInvert: 0,
+        screenInvert: 0, screenWhite: 0,
         entityFlash: null, entityTint: null, entityCut: null,
+        casterMove: null, targetMove: null, targetFlipY: false,
+        casterAfterimage: null, casterMotion: '', casterFlipX: false,
         activeLabels: [],
       };
       const recs = this.prefab && this.prefab.reactions;
@@ -759,9 +854,87 @@ window.FF6VfxPlayer = (() => {
       const seenLbl = new Set();
       const addLbl = (l) => { if (!seenLbl.has(l)) { seenLbl.add(l); out.activeLabels.push(l); } };
 
+      const initCaster = this.casterAnchor || { x: 468, y: 150, w: 53, h: 53 };
+      const primaryTarget = this.anchors && this.anchors.length ? this.anchors[0] : { x: 175, y: 168, w: 80, h: 80 };
+      let curCaster = { x: initCaster.x, y: initCaster.y };
+      let hasCasterMove = false;
+      let latestMotion = '';
+      let latestMotionFlip = false;
+      let latestMotionTime = -1;
+
       for (const r of recs) {
         const dly = r.delay || 0;
-        const play = Math.max(0.05, r.play || 0.6);
+        const rawPlay = r.play || 0;
+
+        // 1) Sprite pose keyframes (type=16) often have play=0 (instant state hold until next cue!)
+        if (r.type === 16) {
+          if (t >= dly && dly >= latestMotionTime) {
+            const fr = MOTION_TO_FRAME[r.motion];
+            if (fr) {
+              latestMotion = fr;
+              latestMotionFlip = !!r.rev;
+              latestMotionTime = dly;
+            }
+          }
+          continue;
+        }
+
+        // 2) Sequential Caster MoveCharaV2 (type=24) must accumulate completed segments so later moves start from new pos!
+        if (r.type === 24) {
+          const play = Math.max(0.05, rawPlay || 0.3);
+          if (t < dly) continue;
+          const u = Math.min(1, (t - dly) / play);
+          const startPos = resolveMoveEndpoint(r.st || 0, curCaster, initCaster, primaryTarget, 5, r.stInj, null);
+          const endPos = resolveMoveEndpoint(r.en || 0, startPos, initCaster, primaryTarget, r.endPosT || 5, r.endInj, r.endDir);
+          const kx = r.cx ? sampleCurve(r.cx, u, u) : u;
+          const ky = r.cy ? sampleCurve(r.cy, u, u) : u;
+          const paraLift = (r.para || 0) * Math.sin(u * Math.PI) * VFX_SCALE;
+          curCaster = {
+            x: lerp(startPos.x, endPos.x, kx),
+            y: lerp(startPos.y, endPos.y, ky) - paraLift,
+          };
+          hasCasterMove = true;
+          if (t <= dly + play) addLbl('캐릭터 도약/이동');
+          continue;
+        }
+
+        // 3) CharaVoltex (type=33) — Sabin Phantom Rush high-speed circular vortex orbit!
+        if (r.type === 33) {
+          const play = Math.max(0.1, rawPlay || r.vDur || 2.0);
+          if (t >= dly && t <= dly + play) {
+            const u = (t - dly) / play;
+            const spins = (Math.abs(r.spin || 1.34) * 5.2) * (r.spin < 0 ? -1 : 1);
+            const ang = u * Math.PI * 2 * spins;
+            const rx = 78 * (0.72 + 0.28 * Math.sin(u * Math.PI * 5));
+            const ry = 38 * (0.76 + 0.24 * Math.cos(u * Math.PI * 4));
+            curCaster = {
+              x: primaryTarget.x + Math.cos(ang) * rx,
+              y: primaryTarget.y + Math.sin(ang) * ry - 6,
+            };
+            hasCasterMove = true;
+            addLbl('볼텍스 고속 난무');
+          }
+          continue;
+        }
+
+        // 4) MoveCharaRandom (type=34) — Rapid multi-angle dash strikes around target
+        if (r.type === 34) {
+          const play = Math.max(0.1, rawPlay || 1.0);
+          if (t >= dly && t <= dly + play) {
+            const step = Math.floor((t - dly) / Math.max(0.08, r.atkT || 0.16));
+            const ang = step * 2.39996;
+            curCaster = {
+              x: primaryTarget.x + Math.cos(ang) * 46,
+              y: primaryTarget.y + Math.sin(ang) * 22,
+            };
+            hasCasterMove = true;
+            addLbl('연속 난무');
+          }
+          continue;
+        }
+
+        // Remaining reactions are strictly time-windowed [dly, dly + play]
+        const play = Math.max(0.05, rawPlay || r.actT || 0.6);
         if (t < dly || t > dly + play) continue;
         const u = Math.max(0, Math.min(1, (t - dly) / play));
         const fadeW = r.fade && r.fade.length ? Math.max(0, Math.min(1, sampleCurve(r.fade, u, 1.0))) : 1.0;
@@ -828,7 +1001,44 @@ window.FF6VfxPlayer = (() => {
           // ChangeBackGround (Mog's 8 Dances!)
           out.bgOverrideTex = r.bgTex;
           addLbl('지형 배경 전환');
+        } else if (r.type === 26) {
+          // Afterimage (Sabin Phantom Rush / Mirage Dive trailing silhouettes!)
+          out.casterAfterimage = {
+            size: Math.min(10, Math.max(3, r.aiSize || 5)),
+            life: Math.max(0.1, r.aiLife || 0.16),
+            alpha: Math.min(0.75, Math.max(0.25, r.aiAlpha || 0.5)),
+          };
+          addLbl('잔상 연출');
+        } else if (r.type === 28) {
+          // TargetMove (Suplex lifting enemy +250u into the sky and slamming back down!)
+          const kx = r.cx ? sampleCurve(r.cx, u, u) : u;
+          const ky = r.cy ? sampleCurve(r.cy, u, u) : u;
+          const inj = r.endInj || [0, 0];
+          out.targetMove = {
+            dx: (inj[0] || 0) * kx * VFX_SCALE,
+            dy: -(inj[1] || 0) * ky * VFX_SCALE,
+          };
+          addLbl('타겟 공중 투척');
+        } else if (r.type === 29) {
+          // WhiteOut (Dramatic full-stage white flash on Ultima/Esper/Desperation climax!)
+          const ww = Math.max(0, Math.min(0.85, fadeW * 0.8));
+          if (ww > out.screenWhite) out.screenWhite = ww;
+          addLbl('화이트아웃');
+        } else if (r.type === 32) {
+          // CharaReverse (Suplex 180-degree upside-down enemy flip!)
+          out.targetFlipY = true;
+          addLbl('상하 반전');
+        } else if (r.type === 40) {
+          // ShakeEntity
+          out.targetMove = out.targetMove || { dx: 0, dy: 0 };
+          out.targetMove.dx += Math.sin(t * 58) * 5 * fadeW;
         }
+      }
+
+      if (hasCasterMove) out.casterMove = curCaster;
+      if (latestMotion) {
+        out.casterMotion = latestMotion;
+        out.casterFlipX = latestMotionFlip;
       }
       return out;
     }
@@ -981,7 +1191,7 @@ window.FF6VfxPlayer = (() => {
         const alpha = Math.max(0, Math.min(1, rgba[3] * autoFade * emAlpha));
         if (alpha <= 0.01) continue;
 
-        const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive, p.gradBlack, p.gradWhite);
+        const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive, p.gradBlack, p.gradWhite, p.maskTex);
         if (!tc) continue;
 
         // StretchedBillboard (renderMode === 1): align to velocity vector & stretch along motion axis
@@ -1301,8 +1511,10 @@ window.FF6VfxPlayer = (() => {
     const agg = {
       shakeX: 0, shakeY: 0,
       bgTint: null, bgRaster: null, bgOverrideTex: '',
-      screenInvert: 0,
+      screenInvert: 0, screenWhite: 0,
       entityFlash: null, entityTint: null, entityCut: null,
+      casterMove: null, targetMove: null, targetFlipY: false,
+      casterAfterimage: null, casterMotion: '', casterFlipX: false,
       activeLabels: [],
     };
     const seen = new Set();
@@ -1315,9 +1527,15 @@ window.FF6VfxPlayer = (() => {
       if (st.bgRaster) agg.bgRaster = st.bgRaster;
       if (st.bgOverrideTex) agg.bgOverrideTex = st.bgOverrideTex;
       if (st.screenInvert > agg.screenInvert) agg.screenInvert = st.screenInvert;
+      if (st.screenWhite > agg.screenWhite) agg.screenWhite = st.screenWhite;
       if (st.entityFlash) agg.entityFlash = st.entityFlash;
       if (st.entityTint) agg.entityTint = st.entityTint;
       if (st.entityCut) agg.entityCut = st.entityCut;
+      if (st.casterMove) agg.casterMove = st.casterMove;
+      if (st.targetMove) agg.targetMove = st.targetMove;
+      if (st.targetFlipY) agg.targetFlipY = true;
+      if (st.casterAfterimage) agg.casterAfterimage = st.casterAfterimage;
+      if (st.casterMotion) { agg.casterMotion = st.casterMotion; agg.casterFlipX = st.casterFlipX; }
       for (const l of st.activeLabels) {
         if (!seen.has(l)) { seen.add(l); agg.activeLabels.push(l); }
       }
@@ -1381,15 +1599,23 @@ window.FF6VfxPlayer = (() => {
    * Draw stage-wide post-processing reactions (ReactitonType.NegativePositive = 5 color inversion!).
    */
   function drawScreenPostFx(ctx, rState) {
-    if (!rState || !(rState.screenInvert > 0.04)) return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, STAGE_W, STAGE_H);
-    ctx.clip();
-    ctx.globalCompositeOperation = 'difference';
-    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, rState.screenInvert).toFixed(3)})`;
-    ctx.fillRect(0, 0, STAGE_W, STAGE_H);
-    ctx.restore();
+    if (!rState) return;
+    if (rState.screenInvert > 0.04) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, STAGE_W, STAGE_H);
+      ctx.clip();
+      ctx.globalCompositeOperation = 'difference';
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, rState.screenInvert).toFixed(3)})`;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      ctx.restore();
+    }
+    if (rState.screenWhite > 0.04) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.85, rState.screenWhite).toFixed(3)})`;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      ctx.restore();
+    }
   }
 
   return {
@@ -1399,9 +1625,12 @@ window.FF6VfxPlayer = (() => {
     BATTLE_SCALE,
     VFX_SCALE,
     WORLD_ORIGIN,
+    MOTION_TO_FRAME,
     loadImage,
     loadVfxPrefab,
+    getCastAuraVfxName,
     drawBattleBackground,
+    drawAfterimageTrail,
     getUnitSpriteSize,
     applyPositionType,
     VfxInstance,

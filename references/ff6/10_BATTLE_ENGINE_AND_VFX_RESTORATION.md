@@ -13,10 +13,10 @@
 
 | 항목 | 산출 경로 (`artifacts/ff6-extracted/`) | 수량 | 세부 내용 |
 |---|---|---:|---|
-| **Unity VFX 프리팹 JSON (v3)** | `assets/effects_prefabs/*.json` | **`781`개** | 정본 `EffectPrefab` 루트 단일 순회 → **`5,272` 이미터(`1,489` `m_StreamedClip`, `RotationModule`, `NoiseModule`, 2톤 셰이더 그라데이션·UV 스크롤) + `88` SpriteRenderer(`85` 애니+PPtr 플립북)** + **`181` Mesh `m_LocalAABB`** + **`EffectReactionInspector` 전체 연출 페이로드** + **VFX 동기화 SE 큐(`464`종)** |
-| **전투 VFX 통합 DB (v3)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`5,363 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`), `Effects/Textures/`·`Sprites/` **`1,013/1,015` 매칭**, `se_asset.csv` **`649/649` (`100.0%`) WAV 복호화 완료** (`1,377` WAV 인덱싱) |
-| **전투 엔진 통합 DB** | `data/compiled/battle_engine_db.json` | **`1,108 KB`** | 14인 플레이어블 캐릭터·`growth_curve`·91 무기(25% 추가마법 포함)·50 아이템·28 에스퍼·1,538 어빌리티·508 몬스터(속성 약점/반감/무효/흡수 & AI 매핑)·1,062 포메이션·58 배경·정확한 OST BGM 매핑(`bgm_asset.csv` `id=6→05 Battle`, `7→06 Victory`, `25→24 Decisive`, `54→48 Fierce`, `70→59e Dancing Mad`)·51건 한국어 AI 대사 |
-| **웹 카탈로그 VFX 연동** | `data/compiled/skills_web_catalog.json` | **`534`스킬** | `vfx_name` / `vfx_pos_type` / `cond_ids` / `prog` 필드 추가 |
+| **Unity VFX 프리팹 JSON (v4)** | `assets/effects_prefabs/*.json` | **`781`개** | 정본 `EffectPrefab` 루트 단일 순회 → **`5,272` 이미터(`1,489` `m_StreamedClip`, `RotationModule`, `NoiseModule`, 2톤 셰이더 그라데이션·UV 스크롤·`_MaskTex`) + `88` SpriteRenderer(`85` 애니+PPtr 플립북)** + **`181` Mesh `m_LocalAABB`** + **`EffectReactionInspector` 전체 연출 & 캐릭터 모션/포즈 리액션(`2,071`건)** + **VFX 동기화 SE 큐(`464`종)** |
+| **전투 VFX 통합 DB (v4)** | `data/compiled/battle_vfx_db.json` | **`690`종 (`5,560 KB`)** | `battle_effect_asset.csv` 691개 중 690개 매핑(`99.86%`) + `ef_ff6_white`/`black`/`summon`/`dance`/`startaction*` 포함, `Effects/Textures/`·`Sprites/` **`1,013/1,015` 매칭**, `se_asset.csv` **`649/649` (`100.0%`) WAV 복호화 완료** (`1,377` WAV 인덱싱) |
+| **전투 엔진 통합 DB** | `data/compiled/battle_engine_db.json` | **`1,156 KB`** | 14인 플레이어블 캐릭터·`growth_curve`·91 무기(25% 추가마법 포함)·50 아이템·28 에스퍼·1,538 어빌리티(모그 8종 춤 `ef_ff6_dance*` 및 `danceGroups` 8×4 가중치 풀 포함)·508 몬스터(속성 약점/반감/무효/흡수 & AI 매핑)·1,062 포메이션·58 배경·정확한 OST BGM 매핑·51건 한국어 AI 대사·25건 보스 스크립트 |
+| **웹 카탈로그 VFX 연동** | `data/compiled/skills_web_catalog.json` | **`542`스킬** | `vfx_name` / `vfx_pos_type` / `cond_ids` / `prog` / `dance_group` / `cast_se_wav` / `se_wav` / `se_wav2` / `crit_se_wav` 필드 추가 |
 
 ---
 
@@ -111,5 +111,36 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
 - **HTTP 200 점검**: `14/14` 통과 (`ff6-audio-engine.js`, 신규 복호화 댄스 WAV 2종, 상주 SE, v3 VFX JSON).
 - **Headless Chrome V8 단위 테스트**: **`16/16 PASS`** (카메라·좌표·셰이더 그라데이션/스크롤/회전·6종 리액션·Web Audio 엔진·SE 큐 콜백·기존 수식/AI/미니게임 회귀).
 - **Headless Chrome 연출 스크린샷 시각 검수 (콘솔 오류 0건)**: `알테마`(2톤 청백 돔+시안 피격 플래시), `메테오`(배경 적화+성운 회전), `이프리트`(2톤 용암 화염+래스터 왜곡+진동), `오딘`(수평 절단), `스톱`(네가포지 반전+적군 타겟) 확인 완료.
+
+---
+
+## 6. 캐릭터 모션 코레오그래피·Unity 시전 오라·`_MaskTex`·모그 8종 춤·승리 연출 복원 (v4)
+
+### 6.1 `EffectReactionInspector` 캐릭터/타겟 모션 코레오그래피 7종 추출 및 실시간 재생
+- `extract_all_effect_prefabs.py` 스키마를 **v4**로 고도화해 `781/781` 번들(오류 `0`건)에서 캐릭터·타겟 모션/포즈 리액션 **`2,071`건**을 전수 추출하고 `ff6-vfx-player.js`·`battle-sim.js`(모드 1 스킬 미리보기 + 모드 2 풀 ATB 전투 공통)에 1:1 복원했다:
+  - `type=24 MoveCharaV2`: 순차적 캐릭터 이동·포물선 도약(`parabolaValue`)·복귀(`startTargetType`/`endTargetType` 0=MyUnit, 1=Target, 2=Direct, 3=InitPosition + `endInjectionPosition` + X/Y `AnimationCurve`).
+  - `type=28 TargetMove`: 적 타겟 공중 투척·내리꽂기 (`메테오 스트라이크(Suplex)` 적 `+250u` 공중 투척 `cy: 0→1→0`).
+  - `type=32 CharaReverse`: 타겟 스프라이트 **180° 상하 반전** (`메테오 스트라이크` 적을 거꾸로 뒤집어 지면에 내리꽂는 원작 연출).
+  - `type=33 CharaVoltex`: 타겟 주위 고속 볼텍스 회전 궤적 (`매슈 몽환투무(Phantom Rush)` `spinCount=-1.34`, `vortexMoveTime=3.0s`).
+  - `type=34 MoveCharaRandom`: 다각도 고속 연속 난무 대시.
+  - `type=26 Afterimage`: 가산 발광 시안-화이트 고속 잔상 링버퍼(`drawAfterimageTrail`, `몽환투무` 등).
+  - `type=16 Sprite`: IL2CPP `enum MotionType` 1:1 실측 테이블(`MOTION_TO_FRAME`: `Ready_00`, `HandsUp_00`, `HandsUpB_00`, `Dying_00`, `LeftAttack_00`, `WinR_00` 등) 실시간 포즈 키프레임 전환 + `type=29 WhiteOut` 전화면 화이트아웃 + `type=40 ShakeEntity`.
+
+### 6.2 실제 Unity 시전 오라·`_MaskTex` 셰이더 마스킹·모그의 춤 8종·스프라이트 및 승리 연출 보강
+- **실제 Unity 시전 오라 프리팹 연동 (`getCastAuraVfxName`)**: 기존 절차적 타원(`ctx.ellipse`)을 제거하고 APK 정본 `ef_ff6_white`(백마법 5이미터)·`ef_ff6_black`(흑/간접/청마법 5이미터 루비 구체)·`ef_ff6_summon`(소환 15이미터 마석 링)을 영창 단계에 실시간 재생.
+- **`_MaskTex` 셰이더 알파 마스킹**: `getTintedCanvas()`에서 머티리얼의 `maskTex` 휘도 채널을 픽셀 알파에 곱해 빔·오라·돔의 사각 경계 제거(`알테마` 11이미터 등).
+- **모드 1 더미 몬스터 스프라이트 실측 정정**: `제국군 병사`→`MN_FF6_002`, `마도 아머`→`MN_FF6_064`, `베히모스`→`MN_FF6_030` 정본 경로 적용.
+- **모그 8종 춤(`164..171`) 지형 변화 + 가중치 랜덤 풀 복원**: `ef_ff6_dancewindrhapsody`..`ef_ff6_dancesnowmanrondo` VFX 및 춤 SE(`se_asset=643`)를 카탈로그·전투 DB에 직결하고, `ability_random_group.csv` 8지형×4기술(`37/37/19/7%`) `danceGroups`를 연동해 전투 중 지형 배경 영구 전환 + 랜덤 춤 기술 자동 연쇄 실행 구현.
+- **승리 축하 포즈 및 레벨업 성장 UI**: 승리 후 생존 아군 `Win_00`/`Idle_00` 축하 바운스 애니메이션 유지, 인당 EXP 분배 및 `growth_curve.csv` 실측 HP/MP 성장치 기반 `LEVEL UP!` 팝업·결과 카드 표시.
+
+### 6.3 v4 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: `20/20` 통과 (정본 몬스터 `MN_FF6_002/064/030`, `BG_FF6_19`, 영웅 모션 포즈 PNG, Cast Aura 3종, v4 모션 프리팹).
+- **Headless Chrome V8 단위 테스트**: **`22/22 PASS`** (v4 `MoveCharaV2`/`TargetMove`/`CharaReverse`/`CharaVoltex`/`Afterimage`/`Sprite`, Cast Aura 3종 라우터, `_MaskTex`, 모그 8종 춤 및 8×4 가중치 합 100%, v2/v3 전체 회귀).
+- **Headless Chrome 6종 쇼케이스 스크린샷 시각 검수 (콘솔 오류 0건)**:
+  - `메테오 스트라이크`(공중 투척+180° 반전 / 지면 반전 내리꽂기+카메라 진동+`1548` 데미지)
+  - `몽환투무`(볼텍스 고속 궤적+가산 발광 시안 잔상 궤적)
+  - `눈사람 론도`(실시간 `BG_FF6_19` 설원 지형 전환 + 실측 3종 몬스터 스프라이트)
+  - `파이어` 영창(`ef_ff6_black` 실제 Unity 루비 시전 구체) / `이프리트` 영창(`ef_ff6_summon` 실제 Unity 3중 마석 링)
+
 
 
