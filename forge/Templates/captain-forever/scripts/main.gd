@@ -93,6 +93,9 @@ func _install_ui_font() -> void:
 
 
 func _ready() -> void:
+	if OS.has_feature("catalog_preview"):
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/catalog_web_preview.tscn")
+		return
 	if get_tree() != null and get_tree().root != null:
 		get_tree().root.set_meta("playhub_native_touch_controls", true)
 	_install_ui_font()

@@ -690,7 +690,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border-radius: 10px;
     overflow: hidden;
   }
-  .preview-box canvas { width: 100%; height: 224px; display: block; cursor: crosshair; }
+  .godot-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 5px; padding: 6px 8px; background: #071323; border-bottom: 1px solid #1a3d57;
+  }
+  .godot-bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .godot-bar .pill { padding: 3px 7px; font-size: 11px; }
+  .godot-bar .pill.godot-on { background: #123c36; border-color: var(--green); color: var(--green); }
+  .godot-bar .pill.light-fire { background: #3b1e0e; border-color: #ff8e3c; color: #ffd175; }
+  .godot-bar .pill.light-alarm { background: #3b1218; border-color: #ff545c; color: #ffb3b8; }
+  .preview-stage { position: relative; width: 100%; height: 292px; background: #040a13; overflow: hidden; }
+  .preview-stage canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .godot-frame {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    background: #040a13; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 4;
+  }
+  .godot-frame.visible { opacity: 1; pointer-events: auto; }
+  .godot-status-pill {
+    position: absolute; top: 8px; right: 8px; z-index: 6; pointer-events: none;
+    font-size: 10.5px; font-weight: 700; font-family: ui-monospace, Consolas, monospace;
+    padding: 3px 8px; border-radius: 6px; background: rgba(6, 15, 28, 0.88);
+    border: 1px solid #286485; color: #74f2ce;
+  }
+  .godot-hint {
+    position: absolute; left: 8px; bottom: 6px; z-index: 6; pointer-events: none;
+    font-size: 10px; color: rgba(175, 214, 236, 0.82); background: rgba(4, 10, 19, 0.72);
+    padding: 2px 7px; border-radius: 5px; display: none;
+  }
+  .godot-hint.visible { display: block; }
   .preview-bar {
     display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 8px;
     background: #081322; border-top: 1px solid #1a3d57;
@@ -878,7 +905,33 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
 
     <div class="preview-box">
-      <canvas id="preview-canvas" width="412" height="224"></canvas>
+      <div class="godot-bar" id="godot-bar">
+        <div class="godot-bar-group">
+          <button class="pill godot-on" id="btn-engine-godot" onclick="setPreviewEngine('godot')">Godot WebGL ⚡</button>
+          <button class="pill" id="btn-engine-2d" onclick="setPreviewEngine('2d')">2D Canvas</button>
+        </div>
+        <div class="godot-bar-group" id="godot-zoom-group">
+          <button class="pill" title="축소" onclick="stepGodotZoom(1 / 1.25)">−</button>
+          <button class="pill" id="btn-godot-zoom-val" title="기본 배율 리셋" onclick="resetGodotCamera()">1.55×</button>
+          <button class="pill" title="확대" onclick="stepGodotZoom(1.25)">+</button>
+        </div>
+      </div>
+      <div class="godot-bar" id="godot-light-bar">
+        <div class="godot-bar-group">
+          <span style="font-size:10.5px;color:#8bb6d0;font-weight:700">조명:</span>
+          <button class="pill active" data-glight="crew" onclick="toggleGodotLight('crew')">크루 광원</button>
+          <button class="pill active" data-glight="room" onclick="toggleGodotLight('room')">시설 조명</button>
+          <button class="pill" data-glight="fire" onclick="toggleGodotLight('fire')">화재 조명</button>
+          <button class="pill" data-glight="alarm" onclick="toggleGodotLight('alarm')">붉은 경고등</button>
+          <button class="pill" data-glight="normal" onclick="toggleGodotLight('normal')">노멀 디버그</button>
+        </div>
+      </div>
+      <div class="preview-stage" id="preview-stage">
+        <canvas id="preview-canvas" width="412" height="292"></canvas>
+        <iframe id="godot-preview-frame" class="godot-frame" title="Godot 4.7 WebGL2 Preview" allow="autoplay"></iframe>
+        <span class="godot-status-pill" id="godot-status-pill">2D Canvas</span>
+        <span class="godot-hint" id="godot-hint">좌드래그: 광원 이동 · 휠: 확대/축소 · 우드래그: 이동 · 더블클릭: 리셋</span>
+      </div>
       <div class="preview-bar" id="preview-controls"></div>
       <div class="state-bar" id="state-preview-bar">
         <div class="state-bar-head">
@@ -1022,8 +1075,133 @@ let state = {
   simTime: 0,
   fireImpulse: 0,   // 0..1 damped recoil & muzzle flash impulse
   destroyFlash: 0,  // 0..1 detonation shockwave on entering destroyed
+  previewEngine: (location.protocol === "file:" ? "2d" : "godot"), // "godot" | "2d"
+  godotReady: false,
+  godotZoom: 1.00,
+  godotLights: { crew: true, room: true, fire: false, alarm: false, normal: false },
   overrides: {}, // kind -> { enabled, stats, meta, weapon }
 };
+
+function syncGodotToolbarUi() {
+  const isG = state.previewEngine === "godot";
+  const bG = document.getElementById("btn-engine-godot");
+  const b2 = document.getElementById("btn-engine-2d");
+  if (bG) bG.className = "pill" + (isG ? " godot-on" : "");
+  if (b2) b2.className = "pill" + (!isG ? " active" : "");
+  const zBtn = document.getElementById("btn-godot-zoom-val");
+  if (zBtn) zBtn.textContent = (isG ? state.godotZoom : state.previewZoom).toFixed(2) + "×";
+  const stPill = document.getElementById("godot-status-pill");
+  const frame = document.getElementById("godot-preview-frame");
+  const hint = document.getElementById("godot-hint");
+  if (isG) {
+    if (frame) frame.classList.toggle("visible", state.godotReady);
+    if (hint) hint.classList.toggle("visible", state.godotReady);
+    if (stPill) stPill.textContent = state.godotReady ? `Godot 4.7 WebGL2 · ${state.godotZoom.toFixed(2)}×` : "Godot WebGL 로딩 중...";
+  } else {
+    if (frame) frame.classList.remove("visible");
+    if (hint) hint.classList.remove("visible");
+    if (stPill) stPill.textContent = location.protocol === "file:" ? "2D 오프라인 폴백 (file://)" : "2D Canvas";
+  }
+  document.querySelectorAll("#godot-light-bar .pill[data-glight]").forEach(b => {
+    const k = b.dataset.glight;
+    const on = !!state.godotLights[k];
+    b.className = "pill" + (on ? (k === "fire" ? " light-fire" : (k === "alarm" ? " light-alarm" : " active")) : "");
+  });
+}
+
+function bootGodotPreviewIfNeeded() {
+  if (state.previewEngine !== "godot" || location.protocol === "file:") return;
+  const frame = document.getElementById("godot-preview-frame");
+  if (!frame) return;
+  if (!frame.dataset.loaded) {
+    frame.dataset.loaded = "1";
+    frame.src = "godot_preview/index.html";
+  }
+  syncGodotToolbarUi();
+}
+
+function setPreviewEngine(eng) {
+  if (eng === "godot" && location.protocol === "file:") {
+    showToast("file:/// 로컬 파일에서는 브라우저 보안상 WebGL WASM이 차단됩니다. HTTP 서버로 열면 Godot WebGL이 자동 구동됩니다.");
+    return;
+  }
+  state.previewEngine = eng;
+  if (eng === "godot") bootGodotPreviewIfNeeded();
+  syncGodotToolbarUi();
+  renderPreview();
+}
+
+function stepGodotZoom(mult) {
+  if (state.previewEngine === "godot") {
+    state.godotZoom = Math.max(0.30, Math.min(3.30, Math.round(state.godotZoom * mult * 100) / 100));
+    syncGodotToolbarUi();
+    pushStateToGodot({ zoom: state.godotZoom });
+  } else {
+    state.previewZoom = Math.max(0.6, Math.min(2.6, Math.round(state.previewZoom * mult * 100) / 100));
+    syncGodotToolbarUi();
+    renderPreview();
+  }
+}
+
+function resetGodotCamera() {
+  state.godotZoom = 1.00;
+  state.previewZoom = 1.0;
+  syncGodotToolbarUi();
+  if (state.previewEngine === "godot") {
+    pushStateToGodot({ reset_camera: true, zoom: 1.00 });
+  } else {
+    renderPreview();
+  }
+}
+
+function toggleGodotLight(key) {
+  state.godotLights[key] = !state.godotLights[key];
+  syncGodotToolbarUi();
+  pushStateToGodot();
+}
+
+function pushStateToGodot(extra = {}) {
+  if (state.previewEngine !== "godot" || !state.godotReady) return;
+  const frame = document.getElementById("godot-preview-frame");
+  if (!frame || !frame.contentWindow) return;
+  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
+  if (!p) return;
+  const eff = getEffectivePart(p);
+  const modStyle = p.item_type === "module" ? resolveModuleStyle(eff) : "default";
+  const dmgState = p.item_type === "module" ? resolveModuleDamageState(eff) : "intact";
+  const isBeam = !!eff.weapon && /laser|ion|mining|resonance|tractor|disruptor/.test(p.kind);
+  const payload = Object.assign({
+    kind: p.kind,
+    item_type: p.item_type,
+    art_id: p.art_id || "",
+    art_style: modStyle,
+    damage_state: dmgState,
+    visual_layer: eff.meta.visual_layer || "composite",
+    ac_view: eff.meta.ac_view || "lit_bump",
+    autotile_shape: eff.meta.autotile_shape || "seg_hub",
+    door_open: !!state.previewDoorOpen,
+    design_theme: eff.meta.design_theme || "terran_human",
+    rot_deg: state.previewRot,
+    sim_state: state.simState,
+    sim_hp_pct: state.simHpPct,
+    weapon_color: eff.weapon?.color || "#6ef2ff",
+    weapon_cooldown: eff.weapon?.cooldown || 0.72,
+    has_weapon: !!eff.weapon,
+    is_thruster: !!p.actuator || p.category === "flight",
+    is_shield: (eff.stats.shield || 0) > 0 || p.kind.includes("shield"),
+    is_power: (eff.stats.gen_watts || 0) > 0 || p.category === "power",
+    is_beam: isBeam,
+    bump_strength: Number(eff.stats.bump_strength ?? 1.15),
+    light_intensity: Number(eff.stats.light_intensity ?? 0.90),
+    crew_light_on: !!state.godotLights.crew,
+    room_light_on: !!state.godotLights.room,
+    fire_light_on: !!state.godotLights.fire,
+    alarm_light_on: !!state.godotLights.alarm,
+    normal_debug_on: !!state.godotLights.normal,
+    zoom: state.godotZoom,
+  }, extra);
+  frame.contentWindow.postMessage({ type: "sts_preview_state", payload }, "*");
+}
 
 let _animRafId = 0;
 let _animLastTs = 0;
@@ -1110,6 +1288,7 @@ function triggerOneShot() {
   }
   state.fireImpulse = 1.0;
   syncStatePreviewUi();
+  pushStateToGodot({ trigger_shot: true });
   renderPreview();
   ensureSimLoop();
 }
@@ -2160,6 +2339,11 @@ function renderPreview() {
   const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
   if (!p) return;
   const eff = getEffectivePart(p);
+  if (state.previewEngine === "godot" && state.godotReady) {
+    computeLiveSimSnapshot(eff);
+    pushStateToGodot();
+    return;
+  }
   drawPartToCanvas(document.getElementById("preview-canvas"), eff, { showGrid: true, rotDeg: state.previewRot });
 }
 
@@ -2707,6 +2891,19 @@ async function init() {
   renderSummary();
   renderGrid();
   renderInspector();
+  syncGodotToolbarUi();
+  window.addEventListener("message", (ev) => {
+    if (!ev || !ev.data) return;
+    if (ev.data.type === "sts_godot_ready") {
+      state.godotReady = true;
+      syncGodotToolbarUi();
+      pushStateToGodot({ reset_camera: true, zoom: state.godotZoom });
+    } else if (ev.data.type === "sts_godot_zoom" && typeof ev.data.zoom === "number") {
+      state.godotZoom = ev.data.zoom;
+      syncGodotToolbarUi();
+    }
+  });
+  bootGodotPreviewIfNeeded();
   window.addEventListener("resize", redrawAllCanvases);
 }
 
