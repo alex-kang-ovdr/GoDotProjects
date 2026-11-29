@@ -122,6 +122,32 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         bed_path = data_root / "battle_extra" / "battle_extra_data.txt"
     battle_extra = json.loads(bed_path.read_text(encoding="utf-8-sig")) if bed_path.exists() else {}
 
+    # Load extracted Phase 12 VFX catalog (339 unique battle effects from battle_effect_asset.csv)
+    vfx_root = data_root.parent / "vfx"
+    vfx_cat_path = vfx_root / "vfx_catalog.json"
+    vfx_catalog = json.loads(vfx_cat_path.read_text(encoding="utf-8")) if vfx_cat_path.exists() else {}
+    vfx_id_to_asset: Dict[str, str] = {
+        str(k): v["asset_name"] for k, v in vfx_catalog.get("id_to_asset", {}).items()
+    }
+    # Direct 1-to-1 FF5 Summon menu ability (162..176) -> authentic summon VFX bundle mapping
+    SUMMON_MENU_VFX = {
+        162: "ef_ff5_chocobo",
+        163: "ef_ff5_sylph",
+        164: "ef_ff5_remora",
+        165: "ef_ff5_shiva",
+        166: "ef_ff5_ramuh",
+        167: "ef_ff5_ifrit",
+        168: "ef_ff5_titan",
+        169: "ef_ff5_golem",
+        170: "ef_ff5_catoblepas",
+        171: "ef_ff5_carbuncle",
+        172: "ef_ff5_syldra",
+        173: "ef_ff5_odin",
+        174: "ef_ff5_phoenix",
+        175: "ef_ff5_leviathan",
+        176: "ef_ff5_bahamut",
+    }
+
     content_by_id = {r["id"]: r for r in content_csv}
     content_by_ab = {r["type_value"]: r for r in content_csv if r["type_id"] == "4"}
     content_by_wp = {r["type_value"]: r for r in content_csv if r["type_id"] == "2"}
@@ -335,6 +361,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         attr_id = int(a["attribute_id"])
         rng_id = int(a["battle_renge_id"] or a["renge_id"] or 0)
         rng_ko, rng_en = RANGE_META.get(rng_id, (f"범위#{rng_id}", f"Range#{rng_id}"))
+        beid = str(a.get("battle_effect_asset_id") or "0")
+        vfx_name = vfx_id_to_asset.get(beid, "") or SUMMON_MENU_VFX.get(aid, "")
         return {
             "uid": f"ab_{aid}",
             "id": aid,
@@ -364,6 +392,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "data_a": int(a.get("data_a") or 0),
             "data_b": int(a.get("data_b") or 0),
             "data_c": int(a.get("data_c") or 0),
+            "battle_effect_id": int(beid) if beid.isdigit() else 0,
+            "vfx_name": vfx_name,
             "job_id": default_job_id,
             "abp": 0,
             "abp_total": 0,
@@ -457,6 +487,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                     "data_a": int(linked_ab.get("data_a") or 0) if linked_ab else 0,
                     "data_b": int(linked_ab.get("data_b") or 0) if linked_ab else 0,
                     "data_c": int(linked_ab.get("data_c") or 0) if linked_ab else 0,
+                    "battle_effect_id": int(linked_ab.get("battle_effect_asset_id") or 0) if linked_ab else 0,
+                    "vfx_name": vfx_id_to_asset.get(str(linked_ab.get("battle_effect_asset_id") or "0"), "") if linked_ab else "",
                     "job_id": jid,
                     "abp": step_abp,
                     "abp_total": tot_abp,
@@ -934,14 +966,148 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             shutil.copy2(src, fx_out / fname)
             sim_fx[fk] = f"sprites/fx/{fname}"
 
+    # Bundle Phase 12 Authentic FF5 VFX Choreographies (data/vfx.json) + decoded PNGs (sprites/vfx/)
+    vfx_png_src = assets_root / "effects" / "effects_textures_png"
+    vfx_png_out = out_dir / "sprites" / "vfx"
+    vfx_png_out.mkdir(parents=True, exist_ok=True)
+    vfx_effects_dir = vfx_root / "effects"
+    vfx_bundle: Dict[str, dict] = {}
+    vfx_textures_copied: Set[str] = set()
+    vfx_showcase = [
+        ("ef_ff5_bahamut", "🐉 바하무트 — 메가플레어 (소환수·카메라진동)"),
+        ("ef_ff5_odin", "⚔ 오딘 — 참철검 (6레이어 잔상·적 수평절단!)"),
+        ("ef_ff5_ifrit", "🔥 이프리트 — 지옥의 화염 (SNES 열기 라스터!)"),
+        ("ef_ff5_shiva", "❄ 시바 — 다이아몬드 더스트 (25레이어)"),
+        ("ef_ff5_ramuh", "⚡ 라무 — 심판의 번개"),
+        ("ef_ff5_leviathan", "🌊 리바이어선 — 대회오리"),
+        ("ef_ff5_phoenix", "🕊 피닉스 — 전생의 불꽃 (32레이어·라스터)"),
+        ("ef_ff5_titan", "⛰ 타이탄 — 대지의 분노 (최대 지진 진동)"),
+        ("ef_ff5_carbuncle", "💎 카벙클 — 루비의 빛"),
+        ("ef_ff5_syldra", "⛈ 실드라 — 썬더스톰"),
+        ("ef_ff5_golem", "🗿 골렘 — 어스 월 (26레이어)"),
+        ("ef_ff5_catoblepas", "👁 카토블레파스 — 악마의 눈동자"),
+        ("ef_ff5_fatchocobo", "🐥 뚱보 초코보"),
+        ("ef_ff5_sylph", "🧚 실프 — 속삭이는 바람"),
+        ("ef_ff5_remora", "🐟 레모라 — 달라붙기"),
+        ("ef_ff0_meteor", "☄ 메테오 (시공 Lv.6)"),
+        ("ef_ff0_flare", "💥 플레어 (흑마법 Lv.6)"),
+        ("ef_ff0_holy", "✨ 홀리 (백마법 Lv.6 · 46레이어!)"),
+        ("ef_ff0_firaga", "🔥 파이가 (흑마법 Lv.5)"),
+        ("ef_ff0_blizzaga", "❄ 블리자가 (흑마법 Lv.5)"),
+        ("ef_ff5_sbthundaga", "⚡ 마법검 선더가"),
+        ("ef_ff5_atomicray", "☢ 아토믹 레이 (청마법/오메가)"),
+        ("ef_ff5_mightyguard", "🛡 마이티 가드 (청마법 · 30레이어)"),
+        ("ef_ff5_zeninage", "🪙 동전 던지기 (사무라이)"),
+        ("ef_ff0_curaga", "💚 케알가 (백마법)"),
+        ("ef_ff0_fire", "🔥 파이어 (흑마법 Lv.1)"),
+    ]
+    if vfx_effects_dir.exists():
+        for jf in sorted(vfx_effects_dir.glob("*.json")):
+            vd = json.loads(jf.read_text(encoding="utf-8"))
+            an = vd["asset_name"]
+            # Copy all referenced decoded PNG textures
+            for tname in vd.get("textures", []):
+                if tname and tname not in vfx_textures_copied:
+                    sp = vfx_png_src / tname
+                    if sp.exists():
+                        dst = vfx_png_out / tname
+                        if not dst.exists() or dst.stat().st_size != sp.stat().st_size:
+                            shutil.copy2(sp, dst)
+                        vfx_textures_copied.add(tname)
+            # Compact representation preserving full Shuriken + LastEffectMaster + SpriteRenderer + EffectProperty fidelity
+            comp_ps = []
+            for pl in vd.get("particle_layers", []):
+                if not pl.get("active", True):
+                    continue
+                m = pl.get("material", {})
+                comp_ps.append({
+                    "n": pl["name"],
+                    "cam": pl.get("camera_type", 0),
+                    "p": pl.get("pos", [0, 0, 0])[:2],
+                    "sc": pl.get("scale", [1, 1, 1])[:2],
+                    "rz": pl.get("rot_z", 0),
+                    "ord": pl.get("sorting_order", 0),
+                    "rm": pl.get("render_mode", 0),
+                    "dur": pl.get("duration", 1.0),
+                    "loop": 1 if pl.get("looping") else 0,
+                    "ss": pl.get("sim_speed", 1.0),
+                    "del": pl.get("delay", {"mode": 0, "min": 0, "max": 0}),
+                    "life": pl.get("lifetime", {"mode": 0, "min": 0.5, "max": 0.5}),
+                    "spd": pl.get("speed", {"mode": 0, "min": 0, "max": 0}),
+                    "sz": pl.get("size", {"mode": 0, "min": 1, "max": 1}),
+                    "rot": pl.get("rotation", {"mode": 0, "min": 0, "max": 0}),
+                    "grav": pl.get("gravity", {"mode": 0, "min": 0, "max": 0}),
+                    "scol": pl.get("start_color"),
+                    "col": pl.get("color_over_life"),
+                    "sol": pl.get("size_over_life"),
+                    "rol": pl.get("rot_over_life"),
+                    "vol": pl.get("vel_over_life"),
+                    "em": 1 if pl.get("emission_enabled", True) else 0,
+                    "rate": pl.get("rate", {"mode": 0, "min": 0, "max": 0}),
+                    "bst": pl.get("bursts", []),
+                    "shp": pl.get("shape", {"enabled": False}),
+                    "uv": pl.get("uv", {"enabled": False}),
+                    "m": {
+                        "t": m.get("texture", ""),
+                        "tw": m.get("tex_w", 0),
+                        "th": m.get("tex_h", 0),
+                        "b": m.get("blend", "additive"),
+                        "b2a": 1 if m.get("base_to_alpha") else 0,
+                        "gr": 1 if m.get("use_gradient") else 0,
+                        "c": m.get("colors", {}),
+                    },
+                })
+            comp_spr = []
+            for sl in vd.get("sprite_layers", []):
+                if not sl.get("active", True):
+                    continue
+                sp_meta = sl.get("sprite") or {}
+                comp_spr.append({
+                    "n": sl["name"],
+                    "p": sl.get("pos", [0, 0, 0])[:2],
+                    "sc": sl.get("scale", [1, 1, 1])[:2],
+                    "rz": sl.get("rot_z", 0),
+                    "ord": sl.get("sorting_order", 0),
+                    "col": sl.get("color", [1, 1, 1, 1]),
+                    "fx": 1 if sl.get("flip_x") else 0,
+                    "t": sl.get("texture", ""),
+                    "b": sl.get("blend", "alpha"),
+                    "tw": sp_meta.get("tex_w", 0),
+                    "th": sp_meta.get("tex_h", 0),
+                    "r": sp_meta.get("rect", [0, 0, 0, 0]),
+                })
+            vfx_bundle[an] = {
+                "an": an,
+                "pt": vd.get("position_type", 0),
+                "dt": vd.get("display_type", 0),
+                "se": vd.get("se_asset_id", 0),
+                "dur": vd.get("duration", 1.2),
+                "sfx": vd.get("screen_fx", []),
+                "clips": [c.get("stop_time", 0) for c in vd.get("anim_clips", [])],
+                "spr": comp_spr,
+                "ps": comp_ps,
+            }
+
+    vfx_index = [
+        {
+            "an": an,
+            "dur": vd["dur"],
+            "ps": len(vd["ps"]),
+            "spr": len(vd["spr"]),
+            "sfx": len(vd["sfx"]),
+        }
+        for an, vd in sorted(vfx_bundle.items())
+    ]
+
     cat_counts = collections.Counter(e["category"] for e in entries)
 
     catalog = {
         "meta": {
             "title": "FINAL FANTASY V Pixel Remaster — 마법·스킬·어빌리티 실측 일람표 & 원작 전투 시뮬레이터",
-            "source": "FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2 (Unity 2019.4 / master_assets_all / battle_extra_data / libil2cpp.so)",
+            "source": "FINAL-FANTASY-V-PIXEL-REMASTER-APK-1.0.2 (Unity 2019.4 / master_assets_all / battle_extra_data / ef_*.bundle / libil2cpp.so)",
             "total_entries": len(entries),
             "total_jobs": len(jobs_out),
+            "total_vfx": len(vfx_bundle),
             "category_counts": dict(cat_counts),
         },
         "battle_sim": {
@@ -957,6 +1123,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "mix_recipes": mix_recipes,
             "fx_sprites": sim_fx,
             "sword_sprite": sword_rel,
+            "vfx_showcase": [{"an": an, "label": lbl} for an, lbl in vfx_showcase if an in vfx_bundle],
+            "vfx_index": vfx_index,
         },
         "attributes": list(ATTR_META.values()),
         "jobs": jobs_out,
@@ -966,8 +1134,10 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     data_out = out_dir / "data"
     data_out.mkdir(parents=True, exist_ok=True)
     (data_out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if vfx_bundle:
+        (data_out / "vfx.json").write_text(json.dumps(vfx_bundle, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-    for fname in ("index.html", "styles.css", "app.js", "ff5-battle-engine.js", "battle-sim.js"):
+    for fname in ("index.html", "styles.css", "app.js", "ff5-battle-engine.js", "ff5-vfx-player.js", "battle-sim.js"):
         src = frontend_src / fname
         if src.exists():
             shutil.copy2(src, out_dir / fname)
@@ -983,6 +1153,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "ai_abilities": len(ai_abilities),
         "boss_messages": len(boss_messages),
         "sim_fx": len(sim_fx),
+        "vfx_bundled": len(vfx_bundle),
+        "vfx_pngs": len(vfx_textures_copied),
         "categories": dict(cat_counts),
     }
 

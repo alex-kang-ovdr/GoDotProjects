@@ -1,0 +1,1033 @@
+#!/usr/bin/env python3
+"""Pure-Python Unity 2019.4 Battle VFX Choreography Extractor for FF5 Pixel Remaster.
+
+Zero external dependencies (Python 3.13 stdlib only).
+Parses all 339 unique battle_effect_asset.csv UnityFS bundles (351 rows) via full
+Unity 2019.4 TypeTree binary deserialization, resolving:
+  - EffectPrefab hierarchy (deduplicated from EffectPrefab.prefab root)
+  - Shuriken ParticleSystem + ParticleSystemRenderer + LastEffectMaster Material
+    (textures, _Src/_Dst blend modes, shader keywords, gradient colors, UV flipbooks/sprites)
+  - SpriteRenderer summon & prop layers (e.g. Bahamut MN_FF5_155_C00, Ifrit MN_FF5_046_C00,
+    Odin MN_FF5_149_C00, Leviathan MN_FF5_159_C00, Phoenix, Carbuncle, Syldra, etc.)
+  - AnimationClip durations & binding summaries
+  - Square Enix EffectProperty screen/camera/background controllers (NegaPosi invert,
+    ShakerType camera shake, background darkness, fade curves, tint gradients, SE/BG switches)
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import struct
+import sys
+import time
+import zipfile
+from collections import Counter
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import unityfs_core as ufs
+
+DEFAULT_CSV_PATH = Path(
+    r"D:\Github\GoDotProjects-worktrees\Forge-Games-FF5\artifacts\ff5\data\master\battle_effect_asset.csv"
+)
+DEFAULT_OUT_DIR = Path(
+    r"D:\Github\GoDotProjects-worktrees\Forge-Games-FF5\artifacts\ff5\vfx"
+)
+
+# Exact Unity 2019.4 CommonString table (byte-offset indexed)
+_COMMON_STRING_LIST = [
+    "AABB", "AnimationClip", "AnimationCurve", "AnimationState", "Array",
+    "Base", "BitField", "bitset", "bool", "char", "ColorRGBA", "Component",
+    "data", "deque", "double", "dynamic_array", "FastPropertyName", "first",
+    "float", "Font", "GameObject", "Generic Mono", "GradientNEW", "GUID",
+    "GUIStyle", "int", "list", "long long", "map", "Matrix4x4f", "MdFour",
+    "MonoBehaviour", "MonoScript", "m_ByteSize", "m_Curve",
+    "m_EditorClassIdentifier", "m_EditorHideFlags", "m_Enabled",
+    "m_ExtensionPtr", "m_GameObject", "m_Index", "m_IsArray", "m_IsStatic",
+    "m_MetaFlag", "m_Name", "m_ObjectHideFlags", "m_PrefabInternal",
+    "m_PrefabParentObject", "m_Script", "m_StaticEditorFlags", "m_Type",
+    "m_Version", "Object", "pair", "PPtr<Component>", "PPtr<GameObject>",
+    "PPtr<Material>", "PPtr<MonoBehaviour>", "PPtr<MonoScript>",
+    "PPtr<Object>", "PPtr<Prefab>", "PPtr<Sprite>", "PPtr<TextAsset>",
+    "PPtr<Texture>", "PPtr<Texture2D>", "PPtr<Transform>", "Prefab",
+    "Quaternionf", "Rectf", "RectInt", "RectOffset", "second", "set",
+    "short", "size", "SInt16", "SInt32", "SInt64", "SInt8", "staticvector",
+    "string", "TextAsset", "TextMesh", "Texture", "Texture2D", "Transform",
+    "TypelessData", "UInt16", "UInt32", "UInt64", "UInt8", "unsigned int",
+    "unsigned long long", "unsigned short", "vector", "Vector2f", "Vector3f",
+    "Vector4f", "m_ScriptingClassIdentifier", "Gradient", "Type*",
+    "int2_storage", "int3_storage", "BoundsInt",
+    "m_CorrespondingSourceObject", "m_PrefabInstance", "m_PrefabAsset",
+    "FileSize", "Hash128",
+]
+
+COMMON_STRINGS: Dict[int, str] = {}
+_off = 0
+for _s in _COMMON_STRING_LIST:
+    COMMON_STRINGS[_off] = _s
+    _off += len(_s) + 1
+
+
+class TTNode:
+    __slots__ = ("level", "type", "name", "byte_size", "meta_flag", "children")
+
+    def __init__(self, level: int, typ: str, name: str, byte_size: int, meta_flag: int) -> None:
+        self.level = level
+        self.type = typ
+        self.name = name
+        self.byte_size = byte_size
+        self.meta_flag = meta_flag
+        self.children: List[TTNode] = []
+
+
+def _read_tt_str(sbuf: bytes, off: int) -> str:
+    if off & 0x80000000:
+        idx = off & 0x7FFFFFFF
+        return COMMON_STRINGS.get(idx, f"common_{idx}")
+    end = sbuf.index(b"\x00", off)
+    return sbuf[off:end].decode("utf-8", "ignore")
+
+
+def _build_tt_tree(flat_nodes: List[Tuple[int, str, str, int, int]]) -> Optional[TTNode]:
+    if not flat_nodes:
+        return None
+    root = TTNode(*flat_nodes[0])
+    stack = [root]
+    for row in flat_nodes[1:]:
+        nd = TTNode(*row)
+        while len(stack) > nd.level:
+            stack.pop()
+        stack[-1].children.append(nd)
+        stack.append(nd)
+    return root
+
+
+def _read_tt_value(buf: bytes, pos: int, node: TTNode) -> Tuple[Any, int]:
+    t = node.type
+    align = bool(node.meta_flag & 0x4000)
+    if t == "bool":
+        v = buf[pos] != 0
+        pos += 1
+    elif t in ("SInt8", "char"):
+        v = struct.unpack_from("<b", buf, pos)[0]
+        pos += 1
+    elif t == "UInt8":
+        v = buf[pos]
+        pos += 1
+    elif t in ("SInt16", "short"):
+        v = struct.unpack_from("<h", buf, pos)[0]
+        pos += 2
+    elif t in ("UInt16", "unsigned short"):
+        v = struct.unpack_from("<H", buf, pos)[0]
+        pos += 2
+    elif t in ("SInt32", "int"):
+        v = struct.unpack_from("<i", buf, pos)[0]
+        pos += 4
+    elif t in ("UInt32", "unsigned int", "Type*"):
+        v = struct.unpack_from("<I", buf, pos)[0]
+        pos += 4
+    elif t in ("SInt64", "long long"):
+        v = struct.unpack_from("<q", buf, pos)[0]
+        pos += 8
+    elif t in ("UInt64", "unsigned long long", "FileSize"):
+        v = struct.unpack_from("<Q", buf, pos)[0]
+        pos += 8
+    elif t == "float":
+        v = struct.unpack_from("<f", buf, pos)[0]
+        pos += 4
+    elif t == "double":
+        v = struct.unpack_from("<d", buf, pos)[0]
+        pos += 8
+    elif t == "string":
+        sz = struct.unpack_from("<i", buf, pos)[0]
+        pos += 4
+        v = buf[pos : pos + sz].decode("utf-8", "ignore")
+        pos = (pos + sz + 3) & ~3
+        align = False
+    elif t == "TypelessData":
+        sz = struct.unpack_from("<i", buf, pos)[0]
+        pos += 4
+        v = None
+        pos += sz
+    elif node.children and node.children[0].type == "Array":
+        an = node.children[0]
+        arr_align = bool(an.meta_flag & 0x4000) or align
+        en = an.children[1]
+        cnt = struct.unpack_from("<i", buf, pos)[0]
+        pos += 4
+        if en.type in ("UInt8", "SInt8", "char"):
+            v = None
+            pos += cnt
+        else:
+            v = []
+            for _ in range(cnt):
+                ev, pos = _read_tt_value(buf, pos, en)
+                v.append(ev)
+        if arr_align:
+            pos = (pos + 3) & ~3
+        align = False
+    elif t == "pair":
+        v0, pos = _read_tt_value(buf, pos, node.children[0])
+        v1, pos = _read_tt_value(buf, pos, node.children[1])
+        v = (v0, v1)
+    else:
+        v = {}
+        for ch in node.children:
+            cv, pos = _read_tt_value(buf, pos, ch)
+            v[ch.name] = cv
+    if align:
+        pos = (pos + 3) & ~3
+    return v, pos
+
+
+def parse_serialized_with_typetree(
+    cab: bytes,
+    want_cids: Optional[set] = None,
+) -> Tuple[Dict[int, Tuple[int, int, Any]], List[str], Dict[int, str]]:
+    """Parse a Unity 2019.4 SerializedFile using embedded TypeTrees.
+
+    Returns:
+      objects_map: {path_id: (class_id, tt_node_count, parsed_dict)}
+      externals: list of external archive paths (1-based indexed by m_FileID)
+      container: {path_id: asset_path} from AssetBundle (classID 142)
+    """
+    _ms, _fs, ver, data_off = struct.unpack_from(">IIII", cab, 0)
+    bo = "<" if cab[16] == 0 else ">"
+    pos = cab.index(b"\x00", 20) + 1 + 4
+    enable_tt = cab[pos]
+    pos += 1
+    type_cnt = struct.unpack_from(bo + "i", cab, pos)[0]
+    pos += 4
+    types: List[Tuple[int, int, Optional[TTNode]]] = []
+    for _ in range(type_cnt):
+        cid = struct.unpack_from(bo + "i", cab, pos)[0]
+        pos += 7
+        if cid == 114:
+            pos += 16
+        pos += 16
+        flat: List[Tuple[int, str, str, int, int]] = []
+        if enable_tt:
+            nc, sbs = struct.unpack_from(bo + "ii", cab, pos)
+            pos += 8
+            node_sz = 32 if ver >= 19 else 24
+            raw_nodes = cab[pos : pos + nc * node_sz]
+            pos += nc * node_sz
+            sbuf = cab[pos : pos + sbs]
+            pos += sbs
+            if ver >= 21:
+                dep_cnt = struct.unpack_from(bo + "i", cab, pos)[0]
+                pos += 4 + dep_cnt * 4
+            if want_cids is None or cid in want_cids or cid == 142:
+                for i in range(nc):
+                    _, lvl, _, toff, noff, bsz, _, mf = struct.unpack_from(bo + "HBBIIiiI", raw_nodes, i * node_sz)
+                    flat.append((lvl, _read_tt_str(sbuf, toff), _read_tt_str(sbuf, noff), bsz, mf))
+            types.append((cid, nc, _build_tt_tree(flat) if flat else None))
+        else:
+            types.append((cid, 0, None))
+
+    obj_cnt = struct.unpack_from(bo + "i", cab, pos)[0]
+    pos += 4
+    raw_objs: List[Tuple[int, int, int, int]] = []
+    for _ in range(obj_cnt):
+        pos = (pos + 3) & ~3
+        pid = struct.unpack_from(bo + "q", cab, pos)[0]
+        pos += 8
+        b_start, b_size, t_idx = struct.unpack_from(bo + "III", cab, pos)
+        pos += 12
+        raw_objs.append((pid, data_off + b_start, b_size, t_idx))
+
+    sc_cnt = struct.unpack_from(bo + "i", cab, pos)[0]
+    pos += 4
+    for _ in range(sc_cnt):
+        pos += 4
+        pos = (pos + 3) & ~3
+        pos += 8
+
+    ext_cnt = struct.unpack_from(bo + "i", cab, pos)[0]
+    pos += 4
+    externals: List[str] = []
+    for _ in range(ext_cnt):
+        pos = cab.index(b"\x00", pos) + 1
+        pos += 20
+        end = cab.index(b"\x00", pos)
+        externals.append(cab[pos:end].decode("utf-8", "ignore"))
+        pos = end + 1
+
+    container: Dict[int, str] = {}
+    parsed: Dict[int, Tuple[int, int, Any]] = {}
+    for pid, off, sz, t_idx in raw_objs:
+        cid, nc, tree = types[t_idx]
+        if cid == 142:
+            try:
+                container.update(ufs._parse_assetbundle_container(cab, off, sz))
+            except Exception:
+                pass
+            continue
+        if want_cids is not None and cid not in want_cids:
+            continue
+        if tree is None:
+            continue
+        val, _ = _read_tt_value(cab, off, tree)
+        parsed[pid] = (cid, nc, val)
+
+    return parsed, externals, container
+
+
+def _r3(v: float) -> float:
+    if not isinstance(v, (int, float)) or math.isnan(v) or math.isinf(v):
+        return 0.0
+    return round(float(v), 3)
+
+
+def _rgba(c: Optional[dict]) -> List[float]:
+    if not isinstance(c, dict):
+        return [1.0, 1.0, 1.0, 1.0]
+    return [_r3(c.get("r", 1.0)), _r3(c.get("g", 1.0)), _r3(c.get("b", 1.0)), _r3(c.get("a", 1.0))]
+
+
+def _vec3(v: Optional[dict]) -> List[float]:
+    if not isinstance(v, dict):
+        return [0.0, 0.0, 0.0]
+    return [_r3(v.get("x", 0.0)), _r3(v.get("y", 0.0)), _r3(v.get("z", 0.0))]
+
+
+def _quat_to_euler_z_deg(q: Optional[dict]) -> float:
+    if not isinstance(q, dict):
+        return 0.0
+    x, y, z, w = q.get("x", 0.0), q.get("y", 0.0), q.get("z", 0.0), q.get("w", 1.0)
+    siny_cosp = 2.0 * (w * z + x * y)
+    cosy_cosp = 1.0 - 2.0 * (y * y + z * z)
+    return _r3(math.degrees(math.atan2(siny_cosp, cosy_cosp)))
+
+
+def _minmax_curve(mm: Optional[dict]) -> Dict[str, Any]:
+    if not isinstance(mm, dict):
+        return {"mode": 0, "min": 0.0, "max": 0.0}
+    state = int(mm.get("minMaxState", 0))
+    sc = _r3(mm.get("scalar", 0.0))
+    mn = _r3(mm.get("minScalar", sc))
+    if state == 0:
+        out: Dict[str, Any] = {"mode": 0, "min": sc, "max": sc}
+    elif state == 3:
+        lo, hi = (mn, sc) if mn <= sc else (sc, mn)
+        out = {"mode": 3, "min": lo, "max": hi}
+    else:
+        keys = mm.get("maxCurve", {}).get("m_Curve", [])
+        pts = [[_r3(k.get("time", 0.0)), _r3(k.get("value", 0.0) * (sc if sc != 0 else 1.0))] for k in keys[:8]]
+        out = {"mode": state, "min": min(mn, sc), "max": max(mn, sc), "curve": pts}
+    return out
+
+
+def _extract_gradient(g: Optional[dict]) -> Dict[str, Any]:
+    if not isinstance(g, dict):
+        return {"colors": [[0.0, 1.0, 1.0, 1.0]], "alphas": [[0.0, 1.0]]}
+    nc = max(1, min(8, int(g.get("m_NumColorKeys", 2))))
+    na = max(1, min(8, int(g.get("m_NumAlphaKeys", 2))))
+    colors = []
+    for i in range(nc):
+        k = g.get(f"key{i}", {})
+        t = _r3(g.get(f"ctime{i}", 0) / 65535.0)
+        colors.append([t, _r3(k.get("r", 1.0)), _r3(k.get("g", 1.0)), _r3(k.get("b", 1.0))])
+    alphas = []
+    for i in range(na):
+        k = g.get(f"key{i}", {})
+        t = _r3(g.get(f"atime{i}", 0) / 65535.0)
+        alphas.append([t, _r3(k.get("a", 1.0))])
+    return {"colors": colors, "alphas": alphas}
+
+
+def _minmax_gradient(mmg: Optional[dict]) -> Dict[str, Any]:
+    if not isinstance(mmg, dict):
+        return {"mode": 0, "color": [1.0, 1.0, 1.0, 1.0]}
+    state = int(mmg.get("minMaxState", 0))
+    if state == 0:
+        return {"mode": 0, "color": _rgba(mmg.get("maxColor"))}
+    if state == 2:
+        return {"mode": 2, "min": _rgba(mmg.get("minColor")), "max": _rgba(mmg.get("maxColor"))}
+    if state == 1:
+        return {"mode": 1, "gradient": _extract_gradient(mmg.get("maxGradient"))}
+    return {
+        "mode": state,
+        "min_gradient": _extract_gradient(mmg.get("minGradient")),
+        "max_gradient": _extract_gradient(mmg.get("maxGradient")),
+    }
+
+
+def _build_global_asset_indices(zf: zipfile.ZipFile) -> Tuple[Dict[int, str], Dict[int, dict], Dict[int, dict]]:
+    """Index shaders_assets_all and effects_textures_assets_all once."""
+    # 1. Shaders
+    sh_bn = next(n for n in zf.namelist() if "shaders_assets_all_" in n)
+    st, nodes = ufs.decompress_unityfs(zf.read(sh_bn))
+    cab = st[nodes[0].offset : nodes[0].offset + nodes[0].size]
+    sf = ufs.parse_serialized_file(cab)
+    shader_map: Dict[int, str] = {}
+    for o in sf.objects:
+        if o.class_id == 48:
+            cname = sf.container.get(o.path_id, "")
+            sname, _ = ufs._read_aligned_string(cab, o.offset)
+            shader_map[o.path_id] = Path(cname).name if cname else sname
+
+    # 2. Effects textures (Texture2D + Sprite)
+    et_bn = next(n for n in zf.namelist() if "effects_textures_assets_all_" in n)
+    st, nodes = ufs.decompress_unityfs(zf.read(et_bn))
+    cab = st[nodes[0].offset : nodes[0].offset + nodes[0].size]
+    sf = ufs.parse_serialized_file(cab)
+    tex_map: Dict[int, dict] = {}
+    for o in sf.objects:
+        if o.class_id == 28:
+            ti = ufs.parse_texture2d(cab, o)
+            tex_map[o.path_id] = {
+                "name": ti.name,
+                "file": f"{ti.name}.png",
+                "w": ti.width,
+                "h": ti.height,
+                "fmt": ti.texture_format,
+            }
+
+    parsed_spr, _, _ = parse_serialized_with_typetree(cab, want_cids={213})
+    sprite_map: Dict[int, dict] = {}
+    for pid, (_cid, _nc, val) in parsed_spr.items():
+        rd = val.get("m_RD", {})
+        tex_pid = rd.get("texture", {}).get("m_PathID", 0)
+        rect = val.get("m_Rect", {})
+        tinfo = tex_map.get(tex_pid)
+        sprite_map[pid] = {
+            "name": val.get("m_Name", ""),
+            "tex_name": tinfo["name"] if tinfo else "",
+            "tex_file": tinfo["file"] if tinfo else "",
+            "tex_w": tinfo["w"] if tinfo else 0,
+            "tex_h": tinfo["h"] if tinfo else 0,
+            "rect": [
+                _r3(rect.get("x", 0.0)),
+                _r3(rect.get("y", 0.0)),
+                _r3(rect.get("width", 0.0)),
+                _r3(rect.get("height", 0.0)),
+            ],
+            "ppu": _r3(val.get("m_PixelsToUnits", 100.0)),
+        }
+
+    return shader_map, tex_map, sprite_map
+
+
+# Official Last.Battle.Effect / Global.ReactitonType enum (Token 0x0200173e)
+REACTION_TYPE_NAMES = [
+    "CameraShake", "CameraShakeStop", "DamageColor", "MultiplicationColor",
+    "AdditionalColor", "NegativePositive", "BlendMode", "Mosaic",
+    "MultiSprite", "Raster", "Cutting", "Curve",
+    "Preset", "OverrideColor", "MoveCharaProg", "MoveEffect",
+    "Sprite", "DirectSprite", "Unique", "MoveEntity",
+    "EnemyChangeSprite", "CreatePrefab", "ChangeBackGround", "Follow",
+    "MoveCharaV2", "HollowColor", "Afterimage", "Zpos",
+    "TargetMove", "WhiteOut", "CaracterMask", "MoveCharaMulti",
+    "CharaReverse", "CharaVoltex", "MoveCharaRandom", "MoveCharaV2Target",
+    "Dissolve", "Dice", "Rotation", "Offset",
+    "ShakeEntity", "PlaySe",
+]
+
+TARGET_TYPE_NAMES = ["Entity", "Background", "Object", "Attacker"]
+
+
+def _parse_material(
+    mat_val: dict,
+    ext_kind: Dict[int, str],
+    shader_map: Dict[int, str],
+    tex_map: Dict[int, dict],
+) -> dict:
+    sh_pptr = mat_val.get("m_Shader", {})
+    sh_name = ""
+    if ext_kind.get(sh_pptr.get("m_FileID", 0)) == "shader":
+        sh_name = shader_map.get(sh_pptr.get("m_PathID", 0), "")
+
+    sp = mat_val.get("m_SavedProperties", {})
+    tex_envs = {k: v for k, v in sp.get("m_TexEnvs", [])}
+    floats = {k: float(v) for k, v in sp.get("m_Floats", [])}
+    colors = {k: _rgba(v) for k, v in sp.get("m_Colors", [])}
+
+    def _resolve_tex(prop: str) -> Optional[dict]:
+        te = tex_envs.get(prop)
+        if not isinstance(te, dict):
+            return None
+        tp = te.get("m_Texture", {})
+        fid, pid = tp.get("m_FileID", 0), tp.get("m_PathID", 0)
+        if pid == 0:
+            return None
+        if ext_kind.get(fid) == "tex" and pid in tex_map:
+            return tex_map[pid]
+        return None
+
+    main_t = _resolve_tex("_MainTex")
+    mask_t = _resolve_tex("_MaskTex")
+    kws = [k for k in mat_val.get("m_ShaderKeywords", "").split() if k]
+    kw_set = set(kws)
+
+    src_b = int(round(floats.get("_Src", floats.get("_SrcBlend", 5.0))))
+    dst_b = int(round(floats.get("_Dst", floats.get("_DstBlend", 10.0))))
+    # Unity BlendMode: 1=One, 5=SrcAlpha, 10=OneMinusSrcAlpha
+    if "SUBTRACT_ON" in kw_set or floats.get("_Subtract", 0.0) >= 0.5:
+        blend = "subtract" if dst_b == 10 else "additive"
+    elif dst_b == 1:
+        blend = "additive"
+    else:
+        blend = "alpha"
+
+    # Extract ALL LastEffectMaster color & gradient ramp properties
+    mat_colors: Dict[str, List[float]] = {}
+    for ck in (
+        "_Color", "_TintColor", "_AlphaEdgeColor",
+        "_GradientBlackColor", "_GradientWhiteColor",
+        "_Color1", "_Color2", "_Color3", "_Color4",
+        "_EmisColor", "_EmissionColor",
+    ):
+        if ck in colors:
+            c = colors[ck]
+            if ck in ("_Color", "_TintColor", "_GradientBlackColor", "_GradientWhiteColor") or c not in (
+                [1.0, 1.0, 1.0, 1.0],
+                [0.0, 0.0, 0.0, 1.0],
+            ):
+                mat_colors[ck] = c
+
+    return {
+        "name": mat_val.get("m_Name", ""),
+        "shader": sh_name,
+        "texture": main_t["file"] if main_t else "",
+        "tex_w": main_t["w"] if main_t else 0,
+        "tex_h": main_t["h"] if main_t else 0,
+        "tex_fmt": main_t["fmt"] if main_t else 0,
+        "mask_texture": mask_t["file"] if mask_t else "",
+        "blend": blend,
+        "src_blend": src_b,
+        "dst_blend": dst_b,
+        "base_to_alpha": "BASE_TO_ALPHA_ON" in kw_set or floats.get("_BaseToAlpha", 0.0) >= 0.5,
+        "premul_alpha": "PREMULTIPLYALPHA_ON" in kw_set or floats.get("_PreMultiplyAlpha", 0.0) >= 0.5,
+        "use_gradient": "GRDIENT_ON" in kw_set or floats.get("_UseGradient", 0.0) >= 0.5,
+        "scroll": [_r3(floats.get("_BaseScrollX", 0.0)), _r3(floats.get("_BaseScrollY", 0.0))],
+        "tile": [_r3(floats.get("_TileX", 1.0)), _r3(floats.get("_TileY", 1.0))],
+        "emission": _r3(floats.get("_Emission", 0.0)),
+        "colors": mat_colors,
+        "keywords": kws,
+    }
+
+
+def extract_single_vfx_bundle(
+    bundle_bytes: bytes,
+    asset_name: str,
+    csv_meta: dict,
+    shader_map: Dict[int, str],
+    tex_map: Dict[int, dict],
+    sprite_map: Dict[int, dict],
+) -> dict:
+    """Extract complete deduplicated VFX choreography from one battle effect bundle."""
+    st, nodes = ufs.decompress_unityfs(bundle_bytes)
+    cab = st[nodes[0].offset : nodes[0].offset + nodes[0].size]
+
+    want = {1, 4, 21, 74, 114, 198, 199, 212}
+    objs, externals, container = parse_serialized_with_typetree(cab, want_cids=want)
+
+    ext_kind: Dict[int, str] = {}
+    for idx, e in enumerate(externals, start=1):
+        if "1180b6d2" in e:
+            ext_kind[idx] = "shader"
+        elif "3af328a2" in e:
+            ext_kind[idx] = "tex"
+        elif "54a19281" in e:
+            ext_kind[idx] = "mesh"
+        else:
+            ext_kind[idx] = e
+
+    # Pre-parse all local Materials
+    materials: Dict[int, dict] = {}
+    for pid, (cid, _nc, val) in objs.items():
+        if cid == 21:
+            materials[pid] = _parse_material(val, ext_kind, shader_map, tex_map)
+
+    # Index GameObject -> components
+    go_info: Dict[int, dict] = {}
+    tf_by_go: Dict[int, int] = {}
+    go_by_tf: Dict[int, int] = {}
+    comp_by_go: Dict[int, Dict[int, List[int]]] = {}
+
+    for pid, (cid, nc, val) in objs.items():
+        if cid == 1:
+            go_info[pid] = {
+                "name": val.get("m_Name", ""),
+                "active": bool(val.get("m_IsActive", True)),
+            }
+        elif cid == 4:
+            gopid = val.get("m_GameObject", {}).get("m_PathID", 0)
+            tf_by_go[gopid] = pid
+            go_by_tf[pid] = gopid
+        elif cid in (114, 198, 199, 212):
+            gopid = val.get("m_GameObject", {}).get("m_PathID", 0)
+            comp_by_go.setdefault(gopid, {}).setdefault(cid, []).append(pid)
+
+    # Find canonical root Transform: EffectPrefab.prefab if present, else all root transforms
+    root_tfs: List[int] = []
+    for pid, cpath in container.items():
+        if cpath.lower().endswith("/effectprefab.prefab") and pid in tf_by_go:
+            root_tfs = [tf_by_go[pid]]
+            break
+    if not root_tfs:
+        for pid, (cid, _nc, val) in objs.items():
+            if cid == 4 and val.get("m_Father", {}).get("m_PathID", 0) == 0:
+                root_tfs.append(pid)
+
+    # DFS traverse from root_tfs computing cumulative world pos/scale/rot & camera context
+    particle_layers: List[dict] = []
+    sprite_layers: List[dict] = []
+    screen_fx: List[dict] = []
+    prefab_roots: List[dict] = []
+    textures_used: set = set()
+    max_duration = 0.0
+
+    def walk_tf(
+        tf_pid: int,
+        p_pos: Tuple[float, float, float],
+        p_scl: Tuple[float, float, float],
+        p_rot_z: float,
+        parent_active: bool,
+        cam_type: int,
+        depth: int,
+    ) -> None:
+        nonlocal max_duration
+        if tf_pid not in objs:
+            return
+        _cid, _nc, tf_val = objs[tf_pid]
+        gopid = go_by_tf.get(tf_pid, 0)
+        g = go_info.get(gopid, {"name": "", "active": True})
+        active = parent_active and g["active"]
+
+        lp = _vec3(tf_val.get("m_LocalPosition"))
+        ls = _vec3(tf_val.get("m_LocalScale"))
+        if ls == [0.0, 0.0, 0.0]:
+            ls = [1.0, 1.0, 1.0]
+        lrz = _quat_to_euler_z_deg(tf_val.get("m_LocalRotation"))
+
+        w_pos = (
+            _r3(p_pos[0] + lp[0] * p_scl[0]),
+            _r3(p_pos[1] + lp[1] * p_scl[1]),
+            _r3(p_pos[2] + lp[2] * p_scl[2]),
+        )
+        w_scl = (_r3(p_scl[0] * ls[0]), _r3(p_scl[1] * ls[1]), _r3(p_scl[2] * ls[2]))
+        w_rot_z = _r3(p_rot_z + lrz)
+
+        comps = comp_by_go.get(gopid, {})
+
+        # 1. MonoBehaviour (EffectPrefab metadata OR EffectProperty screen/camera/BG fx)
+        cur_cam = cam_type
+        for mb_pid in comps.get(114, []):
+            _, mb_nc, mb_val = objs[mb_pid]
+            if mb_nc == 26:  # EffectPrefab root descriptor
+                cur_cam = int(mb_val.get("selectedCameraType", cur_cam))
+                prefab_roots.append({
+                    "name": g["name"],
+                    "usage_type": int(mb_val.get("usageType", 0)),
+                    "camera_type": cur_cam,
+                    "position_type": int(mb_val.get("positionType", 0)),
+                    "delay_view": _r3(mb_val.get("delayViewTime", 0.0)),
+                    "delay_se": _r3(mb_val.get("delaySeTime", 0.0)),
+                    "scale_up": bool(mb_val.get("isScaleUp", 0)),
+                })
+            elif mb_nc > 100:  # EffectProperty controller (759 nodes)
+                ep = mb_val.get("effectProperty", {})
+                if isinstance(ep, dict):
+                    delay_t = _r3(ep.get("delayTime", 0.0))
+                    play_t = _r3(ep.get("playTime", 0.0))
+                    if delay_t + play_t > max_duration:
+                        max_duration = delay_t + play_t
+                    fade_keys = [
+                        [_r3(k.get("time", 0.0)), _r3(k.get("value", 0.0))]
+                        for k in ep.get("fade", {}).get("m_Curve", [])[:8]
+                    ]
+                    cam = ep.get("cameraProperty", {}) if isinstance(ep.get("cameraProperty"), dict) else {}
+                    bg = ep.get("backGroundProperty", {}) if isinstance(ep.get("backGroundProperty"), dict) else {}
+                    sh = ep.get("shaderProperty", {}) if isinstance(ep.get("shaderProperty"), dict) else {}
+                    rtype = int(mb_val.get("currentType", 0))
+                    rname = REACTION_TYPE_NAMES[rtype] if 0 <= rtype < len(REACTION_TYPE_NAMES) else f"Unknown_{rtype}"
+                    ttype = int(ep.get("targetType", 0))
+                    tname = TARGET_TYPE_NAMES[ttype] if 0 <= ttype < len(TARGET_TYPE_NAMES) else f"Target_{ttype}"
+                    sfx_entry: Dict[str, Any] = {
+                        "go": g["name"],
+                        "type": rtype,
+                        "type_name": rname,
+                        "target": tname,
+                        "delay": delay_t,
+                        "play": play_t,
+                        "bg_darkness": _r3(ep.get("backGroundDarknessRatio", 0.0)),
+                        "shaker_type": int(cam.get("shakerType", 0)) if rname == "CameraShake" else 0,
+                        "negaposi": _r3(bg.get("NegaPosiWeight", 0.0)) if rname == "NegativePositive" else 0.0,
+                        "change_bg_id": int(ep.get("changeBgId", 0)),
+                        "change_se_id": int(ep.get("changeSeId", 0)),
+                        "is_fade": bool(ep.get("isFade", 0)),
+                        "fade_curve": fade_keys,
+                    }
+                    if rname == "DamageColor":
+                        sfx_entry["damage_color1"] = _rgba(sh.get("DamageColor1"))
+                        sfx_entry["damage_color2"] = _rgba(sh.get("DamageColor2"))
+                        sfx_entry["damage_speed"] = _r3(sh.get("DamageSpeed", 0.0))
+                    elif rname in ("MultiplicationColor", "AdditionalColor", "OverrideColor", "WhiteOut"):
+                        if "TintColor" in sh:
+                            sfx_entry["tint_gradient"] = _extract_gradient(sh.get("TintColor"))
+                        if "OverrideTargetColor" in sh:
+                            sfx_entry["override_color"] = _rgba(sh.get("OverrideTargetColor"))
+                    elif rname == "Cutting":
+                        sfx_entry["cutting_height"] = _r3(sh.get("CuttingHeight", 0.5))
+                        sfx_entry["cutting_range"] = _r3(sh.get("CuttingRange", 0.0))
+                    screen_fx.append(sfx_entry)
+
+        # 2. ParticleSystem (198) + ParticleSystemRenderer (199)
+        ps_pids = comps.get(198, [])
+        psr_pids = comps.get(199, [])
+        if ps_pids:
+            _, _, ps = objs[ps_pids[0]]
+            psr = objs[psr_pids[0]][2] if psr_pids else {}
+
+            # Resolve material
+            mat_info: dict = {}
+            for mp in psr.get("m_Materials", []):
+                mpid = mp.get("m_PathID", 0)
+                if mpid and mpid in materials:
+                    mat_info = materials[mpid]
+                    break
+            if mat_info.get("texture"):
+                textures_used.add(mat_info["texture"])
+
+            im = ps.get("InitialModule", {})
+            em = ps.get("EmissionModule", {})
+            sh = ps.get("ShapeModule", {})
+            cm = ps.get("ColorModule", {})
+            sm = ps.get("SizeModule", {})
+            rm = ps.get("RotationModule", {})
+            vm = ps.get("VelocityModule", {})
+            uv = ps.get("UVModule", {})
+
+            delay = _minmax_curve(ps.get("startDelay"))
+            life = _minmax_curve(im.get("startLifetime"))
+            dur = _r3(ps.get("lengthInSec", 1.0))
+            total_t = delay["max"] + dur + life["max"]
+            if total_t > max_duration and not bool(ps.get("looping", False)):
+                max_duration = total_t
+            elif delay["max"] + dur > max_duration:
+                max_duration = delay["max"] + dur
+
+            bursts = []
+            for b in em.get("m_Bursts", []):
+                bc = _minmax_curve(b.get("countCurve"))
+                bursts.append({
+                    "time": _r3(b.get("time", 0.0)),
+                    "min": int(round(bc["min"])),
+                    "max": int(round(bc["max"])),
+                    "cycles": int(b.get("cycleCount", 1)),
+                    "interval": _r3(b.get("repeatInterval", 0.01)),
+                })
+
+            uv_info: Dict[str, Any] = {"enabled": bool(uv.get("enabled", False))}
+            if uv_info["enabled"]:
+                uv_mode = int(uv.get("mode", 0))
+                uv_info["mode"] = uv_mode
+                uv_info["tiles_x"] = max(1, int(uv.get("tilesX", 1)))
+                uv_info["tiles_y"] = max(1, int(uv.get("tilesY", 1)))
+                uv_info["cycles"] = _r3(uv.get("cycles", 1.0))
+                uv_info["fps"] = _r3(uv.get("fps", 30.0))
+                uv_info["row_mode"] = int(uv.get("rowMode", 0))
+                uv_info["row_index"] = int(uv.get("rowIndex", 0))
+                if uv_mode == 1:
+                    uv_sprites = []
+                    for sp_item in uv.get("sprites", []):
+                        sp_pptr = sp_item.get("sprite", {})
+                        if ext_kind.get(sp_pptr.get("m_FileID", 0)) == "tex":
+                            sp_obj = sprite_map.get(sp_pptr.get("m_PathID", 0))
+                            if sp_obj:
+                                uv_sprites.append(sp_obj)
+                                if sp_obj["tex_file"]:
+                                    textures_used.add(sp_obj["tex_file"])
+                    uv_info["sprites"] = uv_sprites
+
+            # Check shape module
+            shape_info: Dict[str, Any] = {"enabled": bool(sh.get("enabled", False))}
+            if shape_info["enabled"]:
+                rad = sh.get("radius", {})
+                shape_info.update({
+                    "type": int(sh.get("type", 0)),
+                    "radius": _r3(rad.get("value", 1.0) if isinstance(rad, dict) else float(rad or 0.0)),
+                    "angle": _r3(sh.get("angle", 25.0)),
+                    "scale": _vec3(sh.get("m_Scale")),
+                    "pos": _vec3(sh.get("m_Position")),
+                })
+
+            layer = {
+                "name": g["name"],
+                "active": active,
+                "camera_type": cur_cam,
+                "pos": list(w_pos),
+                "scale": list(w_scl),
+                "rot_z": w_rot_z,
+                "sorting_order": int(psr.get("m_SortingOrder", 0)),
+                "render_mode": int(psr.get("m_RenderMode", 0)),
+                "length_scale": _r3(psr.get("m_LengthScale", 2.0)),
+                "duration": dur,
+                "looping": bool(ps.get("looping", False)),
+                "sim_speed": _r3(ps.get("simulationSpeed", 1.0)),
+                "delay": delay,
+                "lifetime": life,
+                "speed": _minmax_curve(im.get("startSpeed")),
+                "size": _minmax_curve(im.get("startSize")),
+                "size3d": bool(im.get("size3D", False)),
+                "rotation": _minmax_curve(im.get("startRotation")),
+                "gravity": _minmax_curve(im.get("gravityModifier")),
+                "max_particles": int(im.get("maxNumParticles", 1000)),
+                "start_color": _minmax_gradient(im.get("startColor")),
+                "color_over_life": _minmax_gradient(cm.get("gradient")) if cm.get("enabled") else None,
+                "size_over_life": _minmax_curve(sm.get("curve")) if sm.get("enabled") else None,
+                "rot_over_life": _minmax_curve(rm.get("curve")) if rm.get("enabled") else None,
+                "vel_over_life": {
+                    "x": _minmax_curve(vm.get("x")),
+                    "y": _minmax_curve(vm.get("y")),
+                } if vm.get("enabled") else None,
+                "emission_enabled": bool(em.get("enabled", True)),
+                "rate": _minmax_curve(em.get("rateOverTime")),
+                "bursts": bursts,
+                "shape": shape_info,
+                "uv": uv_info,
+                "material": {
+                    "name": mat_info.get("name", ""),
+                    "texture": mat_info.get("texture", ""),
+                    "tex_w": mat_info.get("tex_w", 0),
+                    "tex_h": mat_info.get("tex_h", 0),
+                    "blend": mat_info.get("blend", "additive"),
+                    "base_to_alpha": mat_info.get("base_to_alpha", False),
+                    "premul_alpha": mat_info.get("premul_alpha", False),
+                    "use_gradient": mat_info.get("use_gradient", False),
+                    "scroll": mat_info.get("scroll", [0.0, 0.0]),
+                    "colors": mat_info.get("colors", {}),
+                },
+            }
+            particle_layers.append(layer)
+
+        # 3. SpriteRenderer (212) — Summon bodies, trails, coins, props!
+        for sr_pid in comps.get(212, []):
+            _, _, sr = objs[sr_pid]
+            sp_pptr = sr.get("m_Sprite", {})
+            sp_obj = None
+            if ext_kind.get(sp_pptr.get("m_FileID", 0)) == "tex":
+                sp_obj = sprite_map.get(sp_pptr.get("m_PathID", 0))
+            mat_info = {}
+            for mp in sr.get("m_Materials", []):
+                mpid = mp.get("m_PathID", 0)
+                if mpid and mpid in materials:
+                    mat_info = materials[mpid]
+                    break
+            tex_file = sp_obj["tex_file"] if sp_obj else mat_info.get("texture", "")
+            if tex_file:
+                textures_used.add(tex_file)
+            sprite_layers.append({
+                "name": g["name"],
+                "active": active,
+                "camera_type": cur_cam,
+                "pos": list(w_pos),
+                "scale": list(w_scl),
+                "rot_z": w_rot_z,
+                "sorting_order": int(sr.get("m_SortingOrder", 0)),
+                "color": _rgba(sr.get("m_Color")),
+                "flip_x": bool(sr.get("m_FlipX", False)),
+                "flip_y": bool(sr.get("m_FlipY", False)),
+                "sprite": sp_obj,
+                "texture": tex_file,
+                "blend": mat_info.get("blend", "alpha"),
+            })
+
+        for ch in tf_val.get("m_Children", []):
+            ch_pid = ch.get("m_PathID", 0)
+            if ch_pid:
+                walk_tf(ch_pid, w_pos, w_scl, w_rot_z, active, cur_cam, depth + 1)
+
+    for rtf in root_tfs:
+        walk_tf(rtf, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0), 0.0, True, 0, 0)
+
+    # Collect AnimationClips (classID 74)
+    anim_clips: List[dict] = []
+    for pid, (cid, _nc, val) in objs.items():
+        if cid == 74:
+            stop_t = _r3(val.get("m_MuscleClip", {}).get("m_StopTime", 0.0))
+            if stop_t > max_duration:
+                max_duration = stop_t
+            cbc = val.get("m_ClipBindingConstant", {})
+            anim_clips.append({
+                "name": val.get("m_Name", ""),
+                "stop_time": stop_t,
+                "binding_count": len(cbc.get("genericBindings", [])),
+            })
+
+    # Sort particle layers by sorting_order then original order
+    particle_layers.sort(key=lambda x: x["sorting_order"])
+    sprite_layers.sort(key=lambda x: x["sorting_order"])
+
+    return {
+        "asset_name": asset_name,
+        "effect_ids": csv_meta.get("ids", []),
+        "position_type": csv_meta.get("position_type", 0),
+        "display_type": csv_meta.get("display_type", 0),
+        "se_asset_id": csv_meta.get("se_asset_id", 0),
+        "se_asset_id_2": csv_meta.get("se_asset_id_2", 0),
+        "critical_se_asset_id": csv_meta.get("critical_se_asset_id", 0),
+        "duration": _r3(min(max_duration, 10.0) if max_duration > 0 else 1.2),
+        "prefab_roots": prefab_roots,
+        "screen_fx": screen_fx,
+        "anim_clips": anim_clips,
+        "sprite_layers": sprite_layers,
+        "particle_layers": particle_layers,
+        "textures": sorted(textures_used),
+    }
+
+
+def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
+    t0 = time.time()
+    effects_dir = out_dir / "effects"
+    effects_dir.mkdir(parents=True, exist_ok=True)
+
+    # Load battle_effect_asset.csv
+    rows_by_asset: Dict[str, dict] = {}
+    id_to_asset: Dict[int, dict] = {}
+    with open(csv_path, encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            aname = row["asset_name"].strip()
+            if not aname:
+                continue
+            eid = int(row["id"])
+            key = aname.lower()
+            entry = rows_by_asset.setdefault(
+                key,
+                {
+                    "canonical_name": aname,
+                    "ids": [],
+                    "position_type": int(row["position_type"] or 0),
+                    "display_type": int(row["display_type"] or 0),
+                    "se_asset_id": int(row["se_asset_id"] or 0),
+                    "se_asset_id_2": int(row["se_asset_id_2"] or 0),
+                    "critical_se_asset_id": int(row["critical_se_asset_id"] or 0),
+                },
+            )
+            entry["ids"].append(eid)
+            id_to_asset[eid] = {
+                "id": eid,
+                "asset_name": key,
+                "canonical_name": aname,
+                "position_type": int(row["position_type"] or 0),
+                "display_type": int(row["display_type"] or 0),
+                "se_asset_id": int(row["se_asset_id"] or 0),
+                "se_asset_id_2": int(row["se_asset_id_2"] or 0),
+                "critical_se_asset_id": int(row["critical_se_asset_id"] or 0),
+            }
+
+    with zipfile.ZipFile(apk_path, "r") as zf:
+        shader_map, tex_map, sprite_map = _build_global_asset_indices(zf)
+        all_bundles = [n for n in zf.namelist() if n.startswith("assets/assetpack/") and n.endswith(".bundle")]
+        bundle_by_prefix: Dict[str, str] = {}
+        for bn in all_bundles:
+            stem = Path(bn).name.lower()
+            if "_assets_all_" in stem:
+                prefix = stem.split("_assets_all_")[0]
+                bundle_by_prefix[prefix] = bn
+
+        catalog_effects: Dict[str, dict] = {}
+        total_ps = 0
+        total_spr = 0
+        total_sfx = 0
+        total_clips = 0
+        all_textures: Counter = Counter()
+        blend_counts: Counter = Counter()
+        missing_bundles: List[str] = []
+
+        for key in sorted(rows_by_asset):
+            meta = rows_by_asset[key]
+            bn = bundle_by_prefix.get(key)
+            if not bn:
+                missing_bundles.append(key)
+                continue
+            data = extract_single_vfx_bundle(
+                zf.read(bn),
+                asset_name=key,
+                csv_meta=meta,
+                shader_map=shader_map,
+                tex_map=tex_map,
+                sprite_map=sprite_map,
+            )
+            (effects_dir / f"{key}.json").write_text(
+                json.dumps(data, ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            total_ps += len(data["particle_layers"])
+            total_spr += len(data["sprite_layers"])
+            total_sfx += len(data["screen_fx"])
+            total_clips += len(data["anim_clips"])
+            for t in data["textures"]:
+                all_textures[t] += 1
+            for pl in data["particle_layers"]:
+                blend_counts[pl["material"]["blend"]] += 1
+
+            catalog_effects[key] = {
+                "canonical_name": meta["canonical_name"],
+                "effect_ids": meta["ids"],
+                "position_type": meta["position_type"],
+                "display_type": meta["display_type"],
+                "se_asset_id": meta["se_asset_id"],
+                "duration": data["duration"],
+                "particle_layer_count": len(data["particle_layers"]),
+                "sprite_layer_count": len(data["sprite_layers"]),
+                "screen_fx_count": len(data["screen_fx"]),
+                "anim_clip_count": len(data["anim_clips"]),
+                "textures": data["textures"],
+                "has_summon_sprite": any(
+                    (sl.get("texture", "").startswith("MN_FF5_") or "FF5_" in sl.get("texture", ""))
+                    for sl in data["sprite_layers"]
+                ),
+            }
+
+    elapsed = round(time.time() - t0, 2)
+    summary = {
+        "schema": "ff5_vfx_choreography_v1",
+        "source_apk": apk_path.name,
+        "csv_rows": len(id_to_asset),
+        "unique_effects_extracted": len(catalog_effects),
+        "missing_bundles": missing_bundles,
+        "total_particle_layers": total_ps,
+        "total_sprite_layers": total_spr,
+        "total_screen_fx": total_sfx,
+        "total_anim_clips": total_clips,
+        "unique_textures_referenced": len(all_textures),
+        "blend_modes": dict(blend_counts),
+        "top_textures": all_textures.most_common(25),
+        "elapsed_sec": elapsed,
+        "id_to_asset": {str(k): v for k, v in sorted(id_to_asset.items())},
+        "effects": catalog_effects,
+    }
+    (out_dir / "vfx_catalog.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return summary
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Extract all FF5 Pixel Remaster battle VFX choreographies.")
+    ap.add_argument("--apk", default=ufs.DEFAULT_APK_PATH)
+    ap.add_argument("--csv", default=str(DEFAULT_CSV_PATH))
+    ap.add_argument("--out", default=str(DEFAULT_OUT_DIR))
+    args = ap.parse_args()
+
+    res = extract_all_vfx(Path(args.apk), Path(args.csv), Path(args.out))
+    print(f"[extract_vfx] Done in {res['elapsed_sec']}s:")
+    print(f"  Effects extracted : {res['unique_effects_extracted']}/{res['csv_rows']} CSV rows (missing={len(res['missing_bundles'])})")
+    print(f"  Particle layers   : {res['total_particle_layers']} (deduplicated from EffectPrefab root)")
+    print(f"  Sprite layers     : {res['total_sprite_layers']}")
+    print(f"  Screen FX         : {res['total_screen_fx']}")
+    print(f"  Animation clips   : {res['total_anim_clips']}")
+    print(f"  Textures used     : {res['unique_textures_referenced']} unique PNGs")
+    print(f"  Blend modes       : {res['blend_modes']}")
+
+
+if __name__ == "__main__":
+    main()

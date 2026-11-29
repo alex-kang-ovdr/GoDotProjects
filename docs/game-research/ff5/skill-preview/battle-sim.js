@@ -255,6 +255,7 @@
       }));
 
       this.sfx = new RetroSfx();
+      this.vfxPlayer = window.FF5VfxPlayer ? new window.FF5VfxPlayer("sprites/vfx/", "data/vfx.json") : null;
       this.imgCache = new Map();
       this.rafId = 0;
       this.lastTs = 0;
@@ -295,6 +296,7 @@
       this.particles = [];
       this.fxOverlays = [];
       this.popups = [];
+      if (this.vfxPlayer) this.vfxPlayer.clear();
       this.shakeTime = 0;
       this.flashAlpha = 0;
       this.flashColor = "#ffffff";
@@ -317,6 +319,9 @@
       this.selMonster = document.getElementById("simMonsterSelect");
       this.selBg = document.getElementById("simBgSelect");
       this.selElem = document.getElementById("simElemSelect");
+      this.selVfx = document.getElementById("simVfxSelect");
+      this.btnPlayVfx = document.getElementById("simPlayVfxBtn");
+      this.chkVfxHud = document.getElementById("simVfxHudCheck");
       this.chkReflect = document.getElementById("simReflectCheck");
       this.btnReplay = document.getElementById("simReplayBtn");
       this.btnMode = document.getElementById("simModeBtn");
@@ -342,6 +347,26 @@
       this.selBg.innerHTML = this.simData.backgrounds
         .map((b) => `<option value="${b.id}">${b.label}</option>`)
         .join("");
+
+      if (this.selVfx) {
+        const showcase = this.simData.vfx_showcase || [];
+        const allIdx = this.simData.vfx_index || [];
+        const scOpts = showcase.map((x) => `<option value="${x.an}">${x.label}</option>`).join("");
+        const allOpts = allIdx
+          .map((x) => `<option value="${x.an}">${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.sfx ? ` FX:${x.sfx}` : ""} · ${x.dur}s)</option>`)
+          .join("");
+        this.selVfx.innerHTML =
+          `<optgroup label="★ 대표 FF5 원작 연출 (${showcase.length}종)">${scOpts}</optgroup>` +
+          `<optgroup label="전체 추출 전투 이펙트 (${allIdx.length}종)">${allOpts}</optgroup>`;
+      }
+      if (this.btnPlayVfx) {
+        this.btnPlayVfx.addEventListener("click", () => this.playSelectedVfxDirect());
+      }
+      if (this.chkVfxHud) {
+        this.chkVfxHud.addEventListener("change", () => {
+          if (this.vfxPlayer) this.vfxPlayer.showHud = this.chkVfxHud.checked;
+        });
+      }
 
       this.selMonster.addEventListener("change", () => {
         this.encounterKey = this.selMonster.value;
@@ -725,7 +750,16 @@
 
       const job = this.jobsById.get(skillEntry.job_id);
       this.titleEl.textContent = `${skillEntry.ko} (${skillEntry.en})`;
-      this.subEl.textContent = `#${skillEntry.id} · ${skillEntry.category_ko}${job ? ` · ${job.ko}` : ""} · prog=${skillEntry.process_prog || "None"} · MP ${skillEntry.mp} · 위력 ${skillEntry.power} · ${skillEntry.attr?.ko || "무속성"}`;
+      const vfxTag = skillEntry.vfx_name ? ` · VFX=${skillEntry.vfx_name}` : "";
+      this.subEl.textContent = `#${skillEntry.id} · ${skillEntry.category_ko}${job ? ` · ${job.ko}` : ""} · prog=${skillEntry.process_prog || "None"} · MP ${skillEntry.mp} · 위력 ${skillEntry.power} · ${skillEntry.attr?.ko || "무속성"}${vfxTag}`;
+
+      if (this.vfxPlayer) {
+        this.vfxPlayer.ensureLoaded();
+        if (this.selVfx && skillEntry.vfx_name) {
+          const hasOpt = Array.from(this.selVfx.options).some((o) => o.value === skillEntry.vfx_name);
+          if (hasOpt) this.selVfx.value = skillEntry.vfx_name;
+        }
+      }
 
       this.backdrop.classList.remove("hidden");
       this.startBattle();
@@ -910,6 +944,7 @@
       this.particles = [];
       this.fxOverlays = [];
       this.popups = [];
+      if (this.vfxPlayer) this.vfxPlayer.clear();
       this.shakeTime = 0;
       this.flashAlpha = 0;
       this.dimAlpha = 0;
@@ -1442,6 +1477,67 @@
       }
     }
 
+    resolveSkillVfxName(skill, profile) {
+      if (skill?.vfx_name) return skill.vfx_name;
+      if (profile.isCoin) return "ef_ff5_zeninage";
+      if (profile.isGolem) return "ef_ff5_golem";
+      if (profile.isHeal) return "ef_ff0_curaga";
+      if (profile.isBuff) return "ef_ff0_protect";
+      const map = {
+        fire: "ef_ff0_fira",
+        ice: "ef_ff0_blizzara",
+        thunder: "ef_ff0_thundara",
+        earth: "ef_ff0_quake",
+        water: "ef_ff5_aqua",
+        holy: "ef_ff0_holy",
+        wind: "ef_ff5_aera",
+        poison: "ef_ff0_bio",
+        dark: "ef_ff0_gravity",
+        summon: "ef_ff5_bahamut",
+      };
+      return map[profile.fxStyle] || "ef_ff0_hitorange";
+    }
+
+    playSelectedVfxDirect() {
+      if (!this.vfxPlayer || !this.selVfx) return;
+      const an = this.selVfx.value;
+      if (!an) return;
+      const optLabel = this.selVfx.options[this.selVfx.selectedIndex]?.textContent || an;
+      this.vfxPlayer.ensureLoaded().then(() => {
+        const def = this.vfxPlayer.getDef(an);
+        if (!def) return;
+        const isHealOrBuff = /cure|curaga|raise|protect|shell|blink|haste|regen|float|carbuncle|golem|mightyguard|phoenix/.test(an);
+        const aliveEnemies = this.units.enemies.filter((e) => e.hp > 0);
+        const aliveParty = this.units.party.filter((p) => p.hp > 0);
+        const tgs = isHealOrBuff
+          ? (aliveParty.length ? aliveParty : this.units.party)
+          : (aliveEnemies.length ? aliveEnemies : this.units.enemies);
+        const caster = this.units.party[0] || { x: 380, y: 110, isEnemy: false };
+        this.vfxPlayer.clear();
+        const dur = this.vfxPlayer.play(an, { targets: tgs, caster, isAll: tgs.length > 1, label: optLabel });
+        this.bannerText = `✨ ${an}`;
+        const style = /ifrit|fire|fira|firaga|flare|meteor|phoenix|bahamut/.test(an)
+          ? "fire"
+          : /shiva|blizz/.test(an)
+            ? "ice"
+            : /ramuh|thund|syldra/.test(an)
+              ? "thunder"
+              : /holy|carbuncle/.test(an)
+                ? "holy"
+                : isHealOrBuff
+                  ? "heal"
+                  : "summon";
+        this.sfx.playCast(def.spr?.length ? "summon" : isHealOrBuff ? "heal" : "magic");
+        window.setTimeout(() => this.sfx.playImpact(style, isHealOrBuff), 260);
+        const fxList = (def.sfx || []).map((s) => s.type_name).join(", ");
+        this.pushLog(
+          `[VFX 단독재생] ${an} · 길이 ${dur.toFixed(2)}s · 파티클 ${def.ps.length}레이어` +
+            (def.spr.length ? ` · 스프라이트 ${def.spr.length}(${def.spr[0].t})` : "") +
+            (fxList ? ` · 화면연출[${fxList}]` : "")
+        );
+      });
+    }
+
     executeHit(act, hitIndex) {
       const p = act.profile;
       const aliveEnemies = this.units.enemies.filter((u) => u.hp > 0);
@@ -1450,7 +1546,36 @@
       const tgs = p.isRapid ? [allTgs[Math.floor(Math.random() * allTgs.length)]] : allTgs;
 
       this.sfx.playImpact(p.fxStyle, p.isHeal || p.isBuff);
-      this.spawnRealFx(tgs, p.fxStyle);
+
+      let playedAuthenticVfx = false;
+      if (this.vfxPlayer && (hitIndex === 0 || p.isRapid)) {
+        const vfxName = this.resolveSkillVfxName(act.skill, p);
+        const dur = this.vfxPlayer.play(vfxName, {
+          targets: tgs,
+          caster: act.caster,
+          isAll: p.isAll,
+          label: act.skill.ko,
+          retryOnLoad: hitIndex === 0,
+        });
+        if (dur > 0) {
+          playedAuthenticVfx = true;
+          if (hitIndex === 0) {
+            act.vfxHold = this.mode === "preview" ? Math.min(3.8, Math.max(0.65, dur * 0.82)) : Math.min(1.25, dur * 0.32);
+            const def = this.vfxPlayer.getDef(vfxName);
+            if (def) {
+              const fxTags = [...new Set((def.sfx || []).map((s) => s.type_name))].join("+");
+              this.pushLog(
+                `[원작 VFX] ${vfxName} · PS ${def.ps.length}레이어` +
+                  (def.spr.length ? ` · SPR ${def.spr.length}` : "") +
+                  (fxTags ? ` · ${fxTags}` : "")
+              );
+            }
+          }
+        }
+      }
+      if (!playedAuthenticVfx) {
+        this.spawnRealFx(tgs, p.fxStyle);
+      }
 
       for (const tg of tgs) {
         const res = window.FF5BattleEngine.resolveAction(act.caster, tg, act.skill, {
@@ -1658,6 +1783,7 @@
         fx.life -= dt;
         return fx.life > 0;
       });
+      if (this.vfxPlayer) this.vfxPlayer.update(dt);
       this.popups = this.popups.filter((pp) => {
         pp.life -= dt;
         if (pp.life <= 0) return false;
@@ -1834,7 +1960,8 @@
           this.executeHit(act, act.hitDone);
           act.hitDone++;
         }
-        if (act.t >= p.multiHits * hitInt + 0.42) {
+        const impactEnd = Math.max(p.multiHits * hitInt + 0.42, act.vfxHold || 0);
+        if (act.t >= impactEnd) {
           act.phase = "settle";
           act.t = 0;
         }
@@ -1880,7 +2007,10 @@
       const ctx = this.ctx;
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      if (this.shakeTime > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 6);
+      const vfxShake = this.vfxPlayer ? this.vfxPlayer.getShakeOffset() : { x: 0, y: 0 };
+      const sx = (this.shakeTime > 0 ? (Math.random() - 0.5) * 7 : 0) + vfxShake.x;
+      const sy = (this.shakeTime > 0 ? (Math.random() - 0.5) * 6 : 0) + vfxShake.y;
+      if (sx !== 0 || sy !== 0) ctx.translate(sx, sy);
 
       // 1. Background
       ctx.fillStyle = "#080d1c";
@@ -1889,6 +2019,9 @@
       if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
         ctx.drawImage(bgImg, 0, 0, bgImg.naturalWidth, bgImg.naturalHeight, 0, 0, W, STAGE_H);
       }
+
+      // 1.5 Authentic FF5 VFX Back Layer (MultiplicationColor / Summon Dim)
+      if (this.vfxPlayer) this.vfxPlayer.renderBack(ctx);
 
       // Dim + Summon circle
       if (this.dimAlpha > 0) {
@@ -2060,7 +2193,10 @@
         }
       }
 
-      // 4. Authentic Extracted FF5 Effect PNG Overlays (Additive blending)
+      // 4. Authentic Extracted FF5 Multi-Layer VFX Player (339 Unity Shuriken + Summons + EffectProperty!)
+      if (this.vfxPlayer) this.vfxPlayer.renderFront(ctx);
+
+      // 4.5 Legacy Fallback FX PNG Overlays
       for (const fx of this.fxOverlays) {
         const img = this.loadImg(fx.src);
         if (!img || !img.complete || img.naturalWidth === 0) continue;

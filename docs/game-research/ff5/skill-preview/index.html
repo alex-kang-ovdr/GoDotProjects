@@ -154,6 +154,12 @@
             <option value="absorb">강제: 흡수 (+HP)</option>
           </select>
         </div>
+        <div class="sim-vfx-bar">
+          <span class="sim-vfx-label">✨ 원작 VFX 연출 (339종)</span>
+          <select id="simVfxSelect" aria-label="원작 VFX 연출 선택"></select>
+          <button id="simPlayVfxBtn" type="button" class="ghost-btn compact-btn">✨ VFX 단독 재생</button>
+          <label class="toggle-chip"><input type="checkbox" id="simVfxHudCheck" checked /><span>VFX 레이어 HUD</span></label>
+        </div>
       </div>
 
       <!-- 4-Party 22-Job / Weapon / Sub-Ability Builder -->
@@ -187,6 +193,7 @@
   </footer>
 
   <script src="ff5-battle-engine.js"></script>
+  <script src="ff5-vfx-player.js"></script>
   <script src="battle-sim.js"></script>
   <script src="app.js"></script>
 </body>
