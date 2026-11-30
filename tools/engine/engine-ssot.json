@@ -6,8 +6,8 @@
   "submodulePath": "godot-engine",
   "upstreamBaseVersion": "4.7.2-stable",
   "upstreamBaseCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
-  "pinnedForkCommit": "b9adf2d1968d289a3e9513d9e675866cce2c338a",
-  "releaseTag": "playforge-4.7.2-b9adf2d1",
+  "pinnedForkCommit": "c1469f4b28e32bc2f18e3d77b37206ffd572e9e3",
+  "releaseTag": "playforge-4.7.2-c1469f4b",
   "requiredForkSymbols": [
     "PlayForgePlatform",
     "playforge-core-pack"
@@ -57,12 +57,12 @@
       "notes": "현재 godotengine/godot-builds 공식 릴리스 다운로드. 포크 릴리스(alex-kang-ovdr/godot-engine) 아티팩트 + SHA-256 핀닝으로 전환 필요."
     },
     "android-aar": {
-      "status": "migrated",
+      "status": "pending_fork_rebuild",
       "description": "Android Play Hub 내장 godot-lib.template_release.aar",
       "profilePath": "tools/aos/custom.py",
       "lockPath": "tools/aos/godot-aar.lock.json",
       "expectedForkCommit": "b9adf2d1968d289a3e9513d9e675866cce2c338a",
-      "notes": "커스텀 포크 b9adf2d1 arm64-v8a AAR(18.61 MiB) 빌드·락파일 갱신 및 Play Hub Release APK(18.62 MiB) 5대 품질/보안 게이트·유닛 테스트 통과."
+      "notes": "커스텀 포크 b9adf2d1(5단계) arm64-v8a AAR 적용 상태. 6단계 c1469f4b AAR 리빌드 후 lockfile 갱신 시 migrated 복귀 예정."
     },
     "ios-xcframework": {
       "status": "pending_fork_rebuild",
