@@ -68,9 +68,22 @@ func _process(dt: float) -> void:
 			_play_sfx(ev)
 	_sim_accum += min(dt, 0.1)
 	var fixed_step: float = 1.0 / 30.0 # 원작 30 FPS 시뮬레이션 틱
-	while _sim_accum >= fixed_step:
-		_sim_accum -= fixed_step
-		sim.step(fixed_step, move_vec)
+	if sim.hit_stop_timer > 0.0:
+		sim.hit_stop_timer = max(0.0, sim.hit_stop_timer - dt)
+		_sim_accum = min(_sim_accum, fixed_step)
+	else:
+		while _sim_accum >= fixed_step:
+			_sim_accum -= fixed_step
+			sim.step(fixed_step, move_vec)
+
+	# REA CameraShake 이벤트 소비 (보스 강타 / 치명타 / 순간이동 흔들림)
+	for sh_ev in sim.consume_camera_shakes():
+		cam.shake(
+			str(sh_ev.get("mode", "FULL")),
+			float(sh_ev.get("duration", 0.35)),
+			float(sh_ev.get("speed", 0.03)),
+			float(sh_ev.get("scale", 0.40))
+		)
 
 	if not cam.current:
 		cam.make_current()

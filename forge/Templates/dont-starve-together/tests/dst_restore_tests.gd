@@ -605,9 +605,9 @@ func _run() -> void:
 	var kr_font: Font = DSTMedia.get_ui_font()
 	_check(kr_font is FontFile and kr_font.has_char("한".unicode_at(0)) and kr_font.has_char("글".unicode_at(0)), "KR_UI_FONT_LOADED_AND_GLYPHS_OK")
 
-	# 원작 70종 .ksh/.glsl 이펙트 셰이더 추출 및 Godot 4.7.2 런타임 포트 9종 검증
+	# 원작 70종 .ksh/.glsl 이펙트 셰이더 추출 및 Godot 4.7.2 런타임 포트 10종 검증 (REA ground_creep 포함)
 	var sh_ver: Dictionary = DSTShaders.verify_all_shaders()
-	_check(bool(sh_ver["all_ok"]) and int(sh_ver["compiled"]) == 9, "SHADERS_9_PORTS_COMPILED", str(sh_ver))
+	_check(bool(sh_ver["all_ok"]) and int(sh_ver["compiled"]) == 10, "SHADERS_10_PORTS_COMPILED", str(sh_ver))
 	_check(int(DSTMedia.shader_catalog.get("shader_count", 0)) == 70 and int(DSTMedia.shader_catalog.get("ported_source_shader_count", 0)) >= 40, "SHADER_CATALOG_70_EXTRACTED", str(DSTMedia.shader_catalog.get("ported_source_shader_count", 0)))
 	var pp_mat: ShaderMaterial = DSTShaders.make_postprocess_material()
 	var haunt_mat: ShaderMaterial = DSTShaders.make_entity_material("entity_haunted_plasma", null)
@@ -616,7 +616,8 @@ func _run() -> void:
 	var vfx_add_mat: ShaderMaterial = DSTShaders.make_vfx_add_material(Color(1.0, 0.6, 0.2, 1.0), 1.0)
 	var vfx_rev_mat: ShaderMaterial = DSTShaders.make_vfx_reveal_material(Color(0.5, 0.9, 1.0, 1.0))
 	var tg_mat: ShaderMaterial = DSTShaders.make_telegraph_material(Color(1.0, 0.25, 0.15, 0.85))
-	_check(pp_mat.shader != null and haunt_mat.shader != null and holo_mat.shader != null and ghost_mat.shader != null and vfx_add_mat.shader != null and vfx_rev_mat.shader != null and tg_mat.shader != null, "SHADERS_ALL_MATERIALS_VALID")
+	var gc_mat: ShaderMaterial = DSTShaders.make_ground_creep_material()
+	_check(pp_mat.shader != null and haunt_mat.shader != null and holo_mat.shader != null and ghost_mat.shader != null and vfx_add_mat.shader != null and vfx_rev_mat.shader != null and tg_mat.shader != null and gc_mat.shader != null, "SHADERS_ALL_MATERIALS_VALID")
 
 	# 메인 씬 로드/인스턴스화 + 포스트프로세스/VFX 통합 동작 검증
 	var packed: PackedScene = load("res://scenes/main.tscn")
@@ -953,6 +954,78 @@ func _run() -> void:
 		var ts_b: Dictionary = v20_sim.spawn_creature("toadstool", Vector2(10, 0))
 		var mb_b: Dictionary = v20_sim.spawn_creature("malbatross", Vector2(12, 0))
 		_check(_approx(float(bq["max_hp"]), 22500.0) and _approx(float(ts_b["max_hp"]), 52500.0) and _approx(float(mb_b["max_hp"]), 5000.0), "V110_RAID_BOSSES_STATS")
+
+		# v1.11.0 REA (morluto/rea v7.0.0) 네이티브 바이너리·ColourCube 3D LUT·EnvelopeManager VFX·CameraShake·Physics:SetCapsule·GroundCreep 검증
+		_check(db.rea_loaded and DSTMedia.colour_cubes.size() >= 19, "V111_REA_DATA_AND_19_COLOURCUBE_LUTS", "cc=%d" % DSTMedia.colour_cubes.size())
+		var rea_sim: DSTWorldSim = DSTWorldSim.new()
+		rea_sim.init_world(db, 2033, "wilson")
+		var cc_day: Dictionary = rea_sim.get_active_colourcube_spec()
+		rea_sim.season_index = 1; rea_sim.phase = "dusk" # winter dusk -> snowdusk_cc
+		var cc_wdusk: Dictionary = rea_sim.get_active_colourcube_spec()
+		rea_sim.phase = "night"; rea_sim.moon_phase = "full" # full moon -> purple_moon_cc
+		var cc_fm: Dictionary = rea_sim.get_active_colourcube_spec()
+		rea_sim.sanity = 10.0 # insanity -> insane_night_cc
+		var cc_ins: Dictionary = rea_sim.get_active_colourcube_spec()
+		rea_sim.shard = "caves"
+		var cc_cave: Dictionary = rea_sim.get_active_colourcube_spec()
+		_check(
+			str(cc_day["primary_lut"]) == "day05_cc"
+			and str(cc_wdusk["primary_lut"]) == "snowdusk_cc"
+			and str(cc_fm["primary_lut"]) == "purple_moon_cc"
+			and str(cc_ins["secondary_lut"]) == "insane_night_cc" and float(cc_ins["secondary_lerp"]) > 0.5
+			and str(cc_cave["primary_lut"]) == "caves_default",
+			"V111_REA_COLOURCUBE_STATE_MACHINE",
+			"%s / %s / %s / %s / %s" % [cc_day["primary_lut"], cc_wdusk["primary_lut"], cc_fm["primary_lut"], cc_ins["secondary_lut"], cc_cave["primary_lut"]]
+		)
+		# CameraShake (FULL / SIDE / VERTICAL) 생성·변위·감쇠 검증
+		var sh_cam: DSTCamera = DSTCamera.new()
+		sh_cam.shake("FULL", 0.30, 0.03, 0.55)
+		sh_cam.update_camera(0.04, Vector2.ZERO)
+		var sh_active: bool = sh_cam.is_shaking() and sh_cam.last_shake_offset.length() > 0.05
+		sh_cam.update_camera(0.50, Vector2.ZERO)
+		_check(sh_active and not sh_cam.is_shaking(), "V111_REA_CAMERASHAKE_IMPULSE_AND_DECAY")
+		sh_cam.free()
+		# EnvelopeManager RGBA & Scale 보간 검증
+		var ember_env: Dictionary = db.get_rea_vfx_envelope("ember")
+		var c0: Color = DSTRenderer.eval_colour_envelope(ember_env.get("colour_envelope", []), 0.0)
+		var c1: Color = DSTRenderer.eval_colour_envelope(ember_env.get("colour_envelope", []), 1.0)
+		var sc_mid: float = DSTRenderer.eval_scale_envelope(ember_env.get("scale_envelope", []), 0.3)
+		_check(c0.a > 0.8 and c1.a < 0.05 and sc_mid > 0.30, "V111_REA_ENVELOPE_MANAGER_CURVES")
+		# Physics:SetCapsule 충돌 분리 검증
+		rea_sim.shard = "master"
+		var bld_pos: Vector2 = Vector2.ZERO
+		for r in rea_sim.resources:
+			if str(r.get("kind", "")) == "boulder" and int(r.get("hp", 0)) > 0:
+				bld_pos = r["pos"]
+				break
+		rea_sim.player_pos = bld_pos + Vector2(0.15, 0.0)
+		var push_n: int = rea_sim.resolve_capsule_collisions()
+		_check(push_n >= 1 and rea_sim.player_pos.distance_to(bld_pos) >= 1.40, "V111_REA_PHYSICS_CAPSULE_PUSHBACK", "d=%.2f" % rea_sim.player_pos.distance_to(bld_pos))
+		# GroundCreep 거미줄 둔화 (윌슨 0.6x vs 웨버 면역) 검증
+		var zones: Array = rea_sim.get_ground_creep_zones()
+		_check(zones.size() >= 1, "V111_REA_GROUNDCREEP_ZONES", "zones=%d" % zones.size())
+		if zones.size() >= 1:
+			var zpos: Vector2 = zones[0]["pos"]
+			rea_sim.season_index = 0; rea_sim.phase = "day"; rea_sim.sanity = 180.0
+			rea_sim.select_character("wilson")
+			rea_sim.player_pos = zpos + Vector2(2.4, 0.0)
+			var w0: Vector2 = rea_sim.player_pos
+			rea_sim.step(0.5, Vector2(0.0, 1.0))
+			var wil_d: float = rea_sim.player_pos.distance_to(w0)
+			rea_sim.select_character("webber")
+			rea_sim.player_pos = zpos + Vector2(2.4, 0.0)
+			var wb0: Vector2 = rea_sim.player_pos
+			rea_sim.step(0.5, Vector2(0.0, 1.0))
+			var web_d: float = rea_sim.player_pos.distance_to(wb0)
+			_check(rea_sim.is_on_ground_creep(zpos + Vector2(2.4, 0.0)) and wil_d < 2.1 and web_d > 2.7, "V111_REA_GROUNDCREEP_SLOW_AND_WEBBER_IMMUNE", "wil=%.2f web=%.2f" % [wil_d, web_d])
+		# CameraShake 이벤트 큐 검증 (orangestaff blink -> shake emit)
+		rea_sim.add_item("orangestaff", 1)
+		rea_sim.consume_camera_shakes()
+		rea_sim.blink_with_orangestaff(Vector2(2.0, 2.0))
+		var emitted_sh: Array = rea_sim.consume_camera_shakes()
+		_check(emitted_sh.size() >= 1 and str(emitted_sh[0]["preset"]) == "blink_teleport", "V111_REA_SHAKE_QUEUE_EMIT")
+		var rea_st: Dictionary = rea_sim.get_rea_engine_state()
+		_check(bool(rea_st["rea_loaded"]) and int(rea_st["unwind_total_functions"]) == 24407, "V111_REA_ENGINE_STATE_TELEMETRY", str(rea_st))
 
 		inst.queue_free()
 

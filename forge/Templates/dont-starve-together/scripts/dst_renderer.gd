@@ -32,6 +32,7 @@ var ally_sprite: Sprite3D
 var click_ring: MeshInstance3D
 var click_ring_mat: StandardMaterial3D
 var telegraph_nodes: Dictionary = {} # uid -> { root, outer, inner }
+var creep_nodes: Dictionary = {} # uid -> { root, mat }
 
 var resource_nodes: Dictionary = {} # uid -> Node3D { root, sprite }
 var structure_nodes: Dictionary = {}
@@ -47,9 +48,10 @@ var _player_ghost_mat: ShaderMaterial
 var _abigail_ghost_mat: ShaderMaterial
 var _vfx_quad_mesh: QuadMesh
 var _vfx_ring_mesh: PlaneMesh
-var _vfx_particles: Array = [] # Array of Dictionary { node, mat, vel, age, max_age, base_scale }
+var _vfx_particles: Array = [] # Array of Dictionary { node, mat, vel, age, max_age, base_scale, drag, colour_env, scale_env }
 var _vfx_rings: Array = [] # Array of Dictionary { node, mat, age, max_age, max_radius }
 var _ember_accum: float = 0.0
+var _env_vfx_accum: float = 0.0
 var _impact_pulse: float = 0.0
 var _weather_drops: Array = [] # Array of Dictionary { node, vel }
 var _floating_popups: Array = [] # Array of Dictionary { node, age, max_age }
@@ -167,14 +169,127 @@ func spawn_reveal_ring(pos: Vector2, col: Color, max_radius: float = 3.2, durati
 	})
 
 
+static func eval_colour_envelope(stops: Array, t: float) -> Color:
+	if stops.is_empty():
+		return Color(1.0, 1.0, 1.0, 1.0)
+	var ct: float = clamp(t, 0.0, 1.0)
+	if ct <= float(stops[0].get("t", 0.0)):
+		var a0: Array = stops[0].get("rgba", [1, 1, 1, 1])
+		return Color(float(a0[0]), float(a0[1]), float(a0[2]), float(a0[3]))
+	for i in range(stops.size() - 1):
+		var s0: Dictionary = stops[i]
+		var s1: Dictionary = stops[i + 1]
+		var t0: float = float(s0.get("t", 0.0))
+		var t1: float = float(s1.get("t", 1.0))
+		if ct <= t1:
+			var f: float = clamp((ct - t0) / max(0.0001, t1 - t0), 0.0, 1.0)
+			var c0: Array = s0.get("rgba", [1, 1, 1, 1])
+			var c1: Array = s1.get("rgba", [1, 1, 1, 1])
+			return Color(
+				lerp(float(c0[0]), float(c1[0]), f),
+				lerp(float(c0[1]), float(c1[1]), f),
+				lerp(float(c0[2]), float(c1[2]), f),
+				lerp(float(c0[3]), float(c1[3]), f)
+			)
+	var last: Array = stops[stops.size() - 1].get("rgba", [1, 1, 1, 0])
+	return Color(float(last[0]), float(last[1]), float(last[2]), float(last[3]))
+
+
+static func eval_scale_envelope(stops: Array, t: float) -> float:
+	if stops.is_empty():
+		return 0.4
+	var ct: float = clamp(t, 0.0, 1.0)
+	if ct <= float(stops[0].get("t", 0.0)):
+		return float(stops[0].get("scale", 0.4))
+	for i in range(stops.size() - 1):
+		var s0: Dictionary = stops[i]
+		var s1: Dictionary = stops[i + 1]
+		var t0: float = float(s0.get("t", 0.0))
+		var t1: float = float(s1.get("t", 1.0))
+		if ct <= t1:
+			var f: float = clamp((ct - t0) / max(0.0001, t1 - t0), 0.0, 1.0)
+			return lerp(float(s0.get("scale", 0.4)), float(s1.get("scale", 0.4)), f)
+	return float(stops[stops.size() - 1].get("scale", 0.4))
+
+
+## REA 추출 EnvelopeManager(AddColourEnvelope + AddVector2Envelope) + VFXEffect(Drag/Accel) 파티클 생성
+func spawn_envelope_vfx(pos: Vector2, env_id: String, count: int = 3) -> int:
+	if sim == null or sim.db == null:
+		return 0
+	var env_def: Dictionary = sim.db.get_rea_vfx_envelope(env_id)
+	if env_def.is_empty():
+		return 0
+	if _vfx_quad_mesh == null:
+		_init_vfx_meshes()
+	var c_env: Array = env_def.get("colour_envelope", [])
+	var s_env: Array = env_def.get("scale_envelope", [])
+	var max_life: float = float(env_def.get("max_lifetime", 1.2))
+	var grav: float = float(env_def.get("gravity", -0.5))
+	var drag: float = float(env_def.get("drag", 0.10))
+	var shape_mode: float = 0.0
+	if env_id == "lunar_goop" or env_id == "shadow_wisp":
+		shape_mode = 3.0
+	elif env_id == "frostbreath":
+		shape_mode = 2.0
+	var init_col: Color = eval_colour_envelope(c_env, 0.0)
+	var init_sc: float = eval_scale_envelope(s_env, 0.0)
+	var allowed: int = min(count, max(0, 96 - _vfx_particles.size()))
+	for _i in range(allowed):
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = _vfx_quad_mesh
+		var mat: ShaderMaterial = DSTShaders.make_vfx_add_material(init_col, shape_mode)
+		mi.material_override = mat
+		var ang: float = _weather_rng.randf_range(0.0, TAU)
+		var spd: float = _weather_rng.randf_range(0.35, 1.45)
+		var up_v: float = _weather_rng.randf_range(0.55, 1.95)
+		var spread: float = 0.45 if env_id == "ember" else 1.8
+		mi.position = Vector3(
+			pos.x + _weather_rng.randf_range(-spread, spread),
+			_weather_rng.randf_range(0.45, 1.35),
+			pos.y + _weather_rng.randf_range(-spread, spread)
+		)
+		mi.scale = Vector3.ONE * init_sc
+		add_child(mi)
+		_vfx_particles.append({
+			"node": mi,
+			"mat": mat,
+			"vel": Vector3(cos(ang) * spd, up_v, sin(ang) * spd),
+			"gravity": grav,
+			"drag": drag,
+			"age": 0.0,
+			"max_age": max_life * _weather_rng.randf_range(0.85, 1.15),
+			"base_scale": init_sc,
+			"colour_env": c_env,
+			"scale_env": s_env,
+		})
+	return allowed
+
+
 func _step_vfx_pools(dt: float) -> void:
-	# 모닥불 불티(vfx_particle_add) 지속 생성
+	# 모닥불 불티(EnvelopeManager ember) 지속 생성
 	_ember_accum += dt
 	if _ember_accum >= 0.18:
 		_ember_accum = 0.0
 		for s in sim.structures:
 			if str(s["kind"]) == "campfire" and float(s["fuel"]) > 0.0:
-				spawn_vfx_burst(s["pos"], "ember", 2)
+				if spawn_envelope_vfx(s["pos"], "ember", 2) == 0:
+					spawn_vfx_burst(s["pos"], "ember", 2)
+
+	# 계절·바이옴·정신력별 REA EnvelopeManager 환경 파티클 지속 생성
+	_env_vfx_accum += dt
+	if _env_vfx_accum >= 0.28:
+		_env_vfx_accum = 0.0
+		var sname: String = sim.get_season_name()
+		if sim.shard == "caves":
+			spawn_envelope_vfx(sim.player_pos + Vector2(_weather_rng.randf_range(-4.0, 4.0), _weather_rng.randf_range(-4.0, 4.0)), "miasma_spore", 2)
+		elif sim.get_biome_at(sim.player_pos) == "moon_island" or sim.is_enlightened():
+			spawn_envelope_vfx(sim.player_pos + Vector2(_weather_rng.randf_range(-3.5, 3.5), _weather_rng.randf_range(-3.5, 3.5)), "lunar_goop", 2)
+		elif sim.is_insane():
+			spawn_envelope_vfx(sim.player_pos + Vector2(_weather_rng.randf_range(-3.5, 3.5), _weather_rng.randf_range(-3.5, 3.5)), "shadow_wisp", 2)
+		elif sname == "winter":
+			spawn_envelope_vfx(sim.player_pos, "frostbreath", 1)
+		elif sname == "spring":
+			spawn_envelope_vfx(sim.player_pos + Vector2(_weather_rng.randf_range(-5.0, 5.0), _weather_rng.randf_range(-5.0, 5.0)), "pollen", 2)
 
 	for i in range(_vfx_particles.size() - 1, -1, -1):
 		var vp: Dictionary = _vfx_particles[i]
@@ -183,13 +298,25 @@ func _step_vfx_pools(dt: float) -> void:
 		var mi: MeshInstance3D = vp["node"]
 		var vel: Vector3 = vp["vel"]
 		vel.y -= float(vp["gravity"]) * dt
+		var drag_k: float = float(vp.get("drag", 0.0))
+		if drag_k > 0.0:
+			vel *= max(0.0, 1.0 - drag_k * dt * 4.0)
 		vp["vel"] = vel
 		mi.position += vel * dt
 		if mi.position.y < 0.08:
 			mi.position.y = 0.08
-		var sc: float = float(vp["base_scale"]) * (1.0 + ratio * 0.45)
-		mi.scale = Vector3(sc, sc, sc)
 		var mat: ShaderMaterial = vp["mat"]
+		var c_env: Array = vp.get("colour_env", [])
+		var s_env: Array = vp.get("scale_env", [])
+		if not c_env.is_empty():
+			var ec: Color = eval_colour_envelope(c_env, ratio)
+			mat.set_shader_parameter("particle_color", Color(ec.r, ec.g, ec.b, max(ec.a, 0.28 * (1.0 - ratio))))
+		if not s_env.is_empty():
+			var esc: float = eval_scale_envelope(s_env, ratio)
+			mi.scale = Vector3(esc, esc, esc)
+		else:
+			var sc: float = float(vp["base_scale"]) * (1.0 + ratio * 0.45)
+			mi.scale = Vector3(sc, sc, sc)
 		mat.set_shader_parameter("life_ratio", ratio)
 		if ratio >= 1.0:
 			mi.queue_free()
@@ -570,33 +697,34 @@ func _spawn_floating_popup(pos: Vector2, text: String, col: Color) -> void:
 func sync_visuals(dt: float) -> void:
 	_anim_time += dt
 
-	# 1. 시간대/계절/정신력/동굴 악몽 주기에 따른 조명(ColourCube 유사 컬러 그레이딩)
+	# 1. 시간대/계절/정신력/동굴 악몽 주기에 따른 조명 (REA ambientlighting.lua RGB + Light 프로필)
 	if _ground_mat != null:
 		_ground_mat.set_shader_parameter("is_caves", 1.0 if sim.shard == "caves" else 0.0)
-	var amb_col: Color = Color(0.88, 0.85, 0.76)
+	var cc_spec_lit: Dictionary = sim.get_active_colourcube_spec()
+	var amb_col: Color = cc_spec_lit.get("ambient_rgb", Color(0.88, 0.85, 0.76))
 	var sun_e: float = 1.15
 	if sim.shard == "caves":
-		amb_col = Color(0.46, 0.50, 0.62)
+		amb_col = amb_col.lerp(Color(0.46, 0.50, 0.62), 0.55)
 		sun_e = 0.62
 		if sim.nightmare_phase == "warn":
 			amb_col = amb_col.lerp(Color(0.72, 0.35, 0.42), 0.40)
 		elif sim.nightmare_phase == "wild":
 			amb_col = amb_col.lerp(Color(0.82, 0.20, 0.28), 0.58)
 	elif sim.phase == "dusk":
-		amb_col = Color(0.82, 0.50, 0.36)
+		amb_col = amb_col.lerp(Color(0.82, 0.50, 0.36), 0.45)
 		sun_e = 0.65
 	elif sim.phase == "night":
-		amb_col = Color(0.32, 0.42, 0.62) if sim.moon_phase == "full" else Color(0.08, 0.10, 0.16)
-		sun_e = 0.45 if sim.moon_phase == "full" else 0.12
+		amb_col = amb_col if sim.moon_phase == "full" else amb_col.lerp(Color(0.08, 0.10, 0.16), 0.55)
+		sun_e = 0.48 if sim.moon_phase == "full" else 0.14
 	if sim.shard != "caves":
 		if sim.get_season_name() == "winter":
-			amb_col = amb_col.lerp(Color(0.68, 0.82, 0.98), 0.30)
+			amb_col = amb_col.lerp(Color(0.68, 0.82, 0.98), 0.28)
 		elif sim.get_season_name() == "summer":
-			amb_col = amb_col.lerp(Color(1.0, 0.76, 0.48), 0.25)
+			amb_col = amb_col.lerp(Color(1.0, 0.76, 0.48), 0.22)
 	if sim.is_enlightened():
-		amb_col = amb_col.lerp(Color(0.75, 0.95, 1.0), 0.45)
+		amb_col = amb_col.lerp(Color(0.75, 0.95, 1.0), 0.38)
 	elif sim.is_insane():
-		amb_col = amb_col.lerp(Color(0.42, 0.18, 0.28), 0.35)
+		amb_col = amb_col.lerp(Color(0.42, 0.18, 0.28), 0.30)
 
 	env_node.environment.ambient_light_color = amb_col
 	sun_light.light_energy = sun_e
@@ -652,8 +780,9 @@ func sync_visuals(dt: float) -> void:
 		var ally_st: String = "atk" if ally_atk else "run"
 		_apply_kanim_clip(ally_sprite, null, "wathgrithr", ally_st, 2.55, _anim_time + 0.35, sim.player_pos.x < sim.coop_ally_pos.x, Color(0.78, 0.28, 0.28))
 
-	# 2c. 보스 특수 패턴 바닥 텔레그래프 링 및 클릭 타겟 링 동기화
+	# 2c. 보스 특수 패턴 바닥 텔레그래프 링, 거미줄 GroundCreep 셰이더 매트 및 클릭 타겟 링 동기화
 	_sync_telegraphs()
+	_sync_ground_creep()
 	if click_ring != null:
 		if sim.click_target.is_empty():
 			click_ring.visible = false
@@ -697,22 +826,33 @@ func sync_visuals(dt: float) -> void:
 			glommer_sprite.position = Vector3(0.0, 0.42 + sin(_anim_time * 5.2) * 0.16, 0.0)
 			_apply_kanim_clip(glommer_sprite, null, "glommer", "run" if moving else "idle", 2.05, _anim_time, sim.player_pos.x < sim.glommer_pos.x, Color(0.76, 0.62, 0.88))
 
-	# 5. 모닥불/라이터 동적 광원 + 불꽃 플리커링
+	# 5. 모닥불/라이터/광부모자 동적 광원 (REA Light::SetRadius / SetColour 프로필) + 플리커링
 	var best_fire_energy: float = 0.0
 	var fire_pos: Vector3 = Vector3(sim.player_pos.x, 1.6, sim.player_pos.y)
+	var active_lp_id: String = "campfire"
 	if sim.character_id == "willow":
 		best_fire_energy = 2.0
+		active_lp_id = "torch"
 	if sim.equip_hands == "torch" and int(sim.inventory.get("torch", 0)) > 0:
 		best_fire_energy = max(best_fire_energy, 3.0)
+		active_lp_id = "torch"
 	if has_head_lamp:
 		best_fire_energy = max(best_fire_energy, 3.6)
+		active_lp_id = "minerhat" if str(sim.equip_head.get("id", "")) == "minerhat" else "yellowamulet"
 	elif has_hot_stone:
 		best_fire_energy = max(best_fire_energy, 2.2)
+		active_lp_id = "campfire"
 	for s in sim.structures:
 		if str(s["kind"]) == "campfire" and float(s["fuel"]) > 0.0:
 			best_fire_energy = 5.6
 			fire_pos = Vector3(s["pos"].x, 1.6, s["pos"].y)
+			active_lp_id = "campfire"
 			break
+	var lp: Dictionary = sim.db.get_rea_light_profile(active_lp_id) if sim.db != null else {}
+	if not lp.is_empty():
+		fire_light.omni_range = float(lp.get("radius", 14.0))
+		var lrgb: Array = lp.get("rgb", [1.0, 0.72, 0.32])
+		fire_light.light_color = Color(float(lrgb[0]), float(lrgb[1]), float(lrgb[2]))
 	var flicker: float = 1.0 + sin(_anim_time * 14.0) * 0.09 + cos(_anim_time * 23.0) * 0.05
 	fire_light.position = fire_pos
 	fire_light.light_energy = best_fire_energy * flicker
@@ -1067,3 +1207,39 @@ func _sync_telegraphs() -> void:
 			_impact_pulse = max(_impact_pulse, 0.65)
 			old["root"].queue_free()
 			telegraph_nodes.erase(uid)
+
+
+## REA 추출 shaders/creep.ksh + GroundCreep.cpp 거미줄 지면 오버레이 동기화
+func _sync_ground_creep() -> void:
+	if sim == null:
+		return
+	var zones: Array = sim.get_ground_creep_zones()
+	var seen: Dictionary = {}
+	for z in zones:
+		var uid: int = int(z["id"])
+		seen[uid] = true
+		var entry: Dictionary
+		if creep_nodes.has(uid):
+			entry = creep_nodes[uid]
+		else:
+			var mi: MeshInstance3D = MeshInstance3D.new()
+			var pm: PlaneMesh = PlaneMesh.new()
+			pm.size = Vector2(2.0, 2.0)
+			var cmat: ShaderMaterial = DSTShaders.make_ground_creep_material()
+			mi.mesh = pm
+			mi.material_override = cmat
+			add_child(mi)
+			entry = {"root": mi, "mat": cmat}
+			creep_nodes[uid] = entry
+		var zp: Vector2 = z["pos"]
+		var zr: float = float(z["radius"])
+		var mi_n: MeshInstance3D = entry["root"]
+		mi_n.position = Vector3(zp.x, 0.04, zp.y)
+		mi_n.scale = Vector3(zr, 1.0, zr)
+		var alerted: float = 1.0 if (sim.on_ground_creep and sim.player_pos.distance_to(zp) <= zr + 0.5) else 0.0
+		entry["mat"].set_shader_parameter("alert_pulse", alerted)
+
+	for uid in creep_nodes.keys():
+		if not seen.has(uid):
+			creep_nodes[uid]["root"].queue_free()
+			creep_nodes.erase(uid)

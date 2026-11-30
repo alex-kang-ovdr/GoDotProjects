@@ -21,6 +21,27 @@ var zoom_step: float = 4.0
 var target_offset: Vector3 = Vector3(0.0, 1.2, 0.0)
 var current_pos: Vector3 = Vector3.ZERO
 
+# REA 추출 원작 CameraShake (Shank2 / Ninja CameraShake.cpp — scripts/camerashake.lua)
+const _SHAKE_FULL: Array = [
+	Vector2(0.0, -1.0),
+	Vector2(0.707107, 0.707107),
+	Vector2(-1.0, 0.0),
+	Vector2(0.707107, -0.707107),
+	Vector2(0.0, 1.0),
+	Vector2(-0.707107, -0.707107),
+	Vector2(1.0, 0.0),
+	Vector2(-0.707107, 0.707107),
+]
+const _SHAKE_SIDE: Array = [Vector2(-1.0, 0.0), Vector2(1.0, 0.0)]
+const _SHAKE_VERTICAL: Array = [Vector2(0.0, 1.0), Vector2(0.0, -1.0)]
+
+var shake_mode: String = ""
+var shake_time: float = 0.0
+var shake_duration: float = 0.0
+var shake_speed: float = 0.03
+var shake_scale: float = 0.0
+var last_shake_offset: Vector2 = Vector2.ZERO
+
 
 func configure_from_db(cam_cfg: Dictionary) -> void:
 	fov = float(cam_cfg.get("fov", 35.0))
@@ -91,6 +112,69 @@ func zoom_out() -> void:
 	distance_target = clamp(distance_target + zoom_step, min_dist, max_dist)
 
 
+func shake(mode: String = "FULL", duration: float = 0.4, speed: float = 0.03, scale: float = 0.45) -> void:
+	if duration <= 0.0 or speed <= 0.0 or scale <= 0.0:
+		return
+	# 더 강한 흔들림이 오면 덮어쓰고, 약하면 현재 흔들림 유지
+	if is_shaking() and scale < shake_scale * 0.7:
+		return
+	shake_mode = mode.to_upper()
+	shake_time = 0.0
+	shake_duration = duration
+	shake_speed = max(0.01, speed)
+	shake_scale = scale
+
+
+func stop_shake() -> void:
+	shake_mode = ""
+	shake_time = 0.0
+	shake_duration = 0.0
+	shake_scale = 0.0
+	last_shake_offset = Vector2.ZERO
+
+
+func is_shaking() -> bool:
+	return shake_mode != "" and shake_duration > 0.0 and shake_time <= shake_duration + 2.0 * shake_speed
+
+
+func _step_camera_shake(dt: float) -> Vector2:
+	if not is_shaking():
+		last_shake_offset = Vector2.ZERO
+		return Vector2.ZERO
+	shake_time += max(0.0, dt)
+	if shake_time > shake_duration + 2.0 * shake_speed:
+		stop_shake()
+		return Vector2.ZERO
+	var deltas: Array = _SHAKE_FULL
+	if shake_mode == "SIDE":
+		deltas = _SHAKE_SIDE
+	elif shake_mode == "VERTICAL":
+		deltas = _SHAKE_VERTICAL
+	var n: int = deltas.size()
+	var from_p: Vector2 = Vector2.ZERO
+	var to_p: Vector2 = deltas[0]
+	var t: float = 0.0
+	if shake_time < shake_speed:
+		from_p = Vector2.ZERO
+		to_p = deltas[0]
+		t = shake_time / shake_speed
+	elif shake_time >= shake_duration + shake_speed:
+		var last_idx: int = int(floor(shake_duration / shake_speed)) % n
+		from_p = deltas[last_idx]
+		to_p = Vector2.ZERO
+		t = clamp((shake_time - (shake_duration + shake_speed)) / shake_speed, 0.0, 1.0)
+	else:
+		var step_f: float = (shake_time - shake_speed) / shake_speed
+		var idx: int = int(floor(step_f))
+		from_p = deltas[idx % n]
+		to_p = deltas[(idx + 1) % n]
+		t = step_f - floor(step_f)
+	var fade: float = clamp(1.0 - (shake_time / max(0.05, shake_duration + 2.0 * shake_speed)) * 0.65, 0.25, 1.0)
+	var eased: float = t * t * (3.0 - 2.0 * t)
+	last_shake_offset = from_p.lerp(to_p, eased) * shake_scale * fade
+	return last_shake_offset
+
+
 func get_planar_basis() -> Dictionary:
 	var h: float = deg_to_rad(heading_deg)
 	var forward: Vector2 = Vector2(-cos(h), -sin(h)).normalized()
@@ -115,8 +199,13 @@ func update_camera(dt: float, target_xz: Vector2) -> void:
 	var dx: float = -cos(pitch) * cos(heading)
 	var dy: float = -sin(pitch)
 	var dz: float = -cos(pitch) * sin(heading)
-	var cam_pos: Vector3 = current_pos - Vector3(dx, dy, dz) * distance
-	look_at_from_position(cam_pos, current_pos, Vector3.UP)
+	var shake_2d: Vector2 = _step_camera_shake(dt)
+	var basis_p: Dictionary = get_planar_basis()
+	var right_xz: Vector2 = basis_p["right"]
+	var shake_world: Vector3 = Vector3(right_xz.x * shake_2d.x, shake_2d.y * 0.75, right_xz.y * shake_2d.x)
+	var aim_pos: Vector3 = current_pos + shake_world
+	var cam_pos: Vector3 = aim_pos - Vector3(dx, dy, dz) * distance
+	look_at_from_position(cam_pos, aim_pos, Vector3.UP)
 
 
 ## 마우스/터치 화면 좌표를 지면(Y=0) XZ 월드 좌표로 투영 (클릭 이동·채집·공격용)

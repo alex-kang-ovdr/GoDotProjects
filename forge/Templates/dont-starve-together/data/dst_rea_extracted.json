@@ -1,0 +1,1368 @@
+{
+  "schema_version": "dst-rea-1.11.0",
+  "rea_evidence": {
+    "tool": "morluto/rea (rea-agents@7.0.0)",
+    "target_binary": "bin64/dontstarve_steam_x64.exe",
+    "evidence_records": {
+      "desktop_app": {
+        "evidence_id": "ev_1e42599cdeb2bddaf50655ae7773a2322fee86d1394c64d72a878c3344adccb5",
+        "operation": "inspect_analysis_view"
+      },
+      "pe_imports": {
+        "evidence_id": "ev_9ff786a9b614123ff8e0fe8e2effe463fac3440ca8b872334104905f0d65a6d1",
+        "operation": "inspect_pe_imports"
+      },
+      "hardening": {
+        "evidence_id": "ev_615cc40288e50ce04844793ea5f0c410fe84a07acc6a731ca1ea942530dea0ee",
+        "operation": "inspect_binary_hardening"
+      },
+      "pe_load_config": {
+        "evidence_id": "ev_8ee3dfe1cd01c20e4df89fbd8688cd249686ff7f899bf325ac96dddf9da31932",
+        "operation": "inspect_pe_load_config"
+      },
+      "pe_unwind": {
+        "evidence_id": "ev_ea3fc5126bb85c6b40fa388407e6039eb57c6b200a2badaefbe6b4348033752a",
+        "operation": "inspect_pe_unwind_ranges"
+      },
+      "byte_entropy": {
+        "evidence_id": "ev_4eed92f82ad900e094aadfb310cc4624620d4b30b1a8bfd9bcd8583a050efcab",
+        "operation": "inspect_analysis_view"
+      },
+      "release_exposure": {
+        "evidence_id": "ev_abc718f4368843059057e1aebfe253f1846d9889b9f3c156f3744b0b75a4893e",
+        "operation": "audit_release_exposure"
+      },
+      "shaders_zip": {
+        "evidence_id": "ev_2b083e23a60b35371fb625f39f5d21286de2855432dfeec6c17c30434c983aa1",
+        "operation": "inspect_analysis_view"
+      },
+      "scripts_zip": {
+        "evidence_id": "ev_10312f014dffed503527854e6ee55292e82c91aef3439b4a8ceeeaafc2f5d5f4",
+        "operation": "inspect_analysis_view"
+      },
+      "fmod_exports": {
+        "evidence_id": "ev_855b1ec3e28b5cb9711fe5cff3a64c4ac208c96309493260ed3d451950b49de4",
+        "operation": "inspect_analysis_view"
+      }
+    },
+    "pe_sections": [
+      {
+        "name": ".text",
+        "vma": "0x00001000",
+        "virtual_size": 4951470,
+        "file_offset": "0x00000400",
+        "raw_size": 4951552
+      },
+      {
+        "name": ".rdata",
+        "vma": "0x004ba000",
+        "virtual_size": 983119,
+        "file_offset": "0x004b9200",
+        "raw_size": 983552
+      },
+      {
+        "name": ".data",
+        "vma": "0x005ab000",
+        "virtual_size": 942280,
+        "file_offset": "0x005a9400",
+        "raw_size": 330240
+      },
+      {
+        "name": ".pdata",
+        "vma": "0x00692000",
+        "virtual_size": 292884,
+        "file_offset": "0x005f9e00",
+        "raw_size": 293376
+      },
+      {
+        "name": ".tls",
+        "vma": "0x006da000",
+        "virtual_size": 33,
+        "file_offset": "0x00641800",
+        "raw_size": 512
+      },
+      {
+        "name": ".rsrc",
+        "vma": "0x006db000",
+        "virtual_size": 563916,
+        "file_offset": "0x00641a00",
+        "raw_size": 564224
+      },
+      {
+        "name": ".reloc",
+        "vma": "0x00765000",
+        "virtual_size": 58794,
+        "file_offset": "0x006cb600",
+        "raw_size": 58880
+      }
+    ],
+    "imports_summary": {
+      "import_hash": null,
+      "dll_count": 25,
+      "dlls": {
+        "dbghelp.dll": 1,
+        "PSAPI.DLL": 1,
+        "libEGL.dll": 12,
+        "libGLESv2.dll": 76,
+        "WSOCK32.dll": 30,
+        "WS2_32.dll": 4,
+        "WLDAP32.dll": 16,
+        "WINMM.dll": 2,
+        "SHLWAPI.dll": 2,
+        "XINPUT1_3.dll": 5,
+        "DINPUT8.dll": 1,
+        "IPHLPAPI.DLL": 3,
+        "fmodex64.dll": 24,
+        "fmod_event64.dll": 26,
+        "steam_api64.dll": 14,
+        "KERNEL32.dll": 98,
+        "USER32.dll": 49,
+        "GDI32.dll": 1,
+        "ADVAPI32.dll": 4,
+        "SHELL32.dll": 6,
+        "ole32.dll": 6,
+        "OLEAUT32.dll": 4,
+        "MSVCP90.dll": 160,
+        "MSVCR90.dll": 204,
+        "SETUPAPI.dll": 5
+      }
+    },
+    "unwind_functions": {
+      "total_entries": 24407,
+      "primary_entries": 14381,
+      "chained_entries": 10026,
+      "pdata_rva": "0x692000",
+      "pdata_size": 292884
+    },
+    "hardening": [
+      {
+        "property": "dynamic_base",
+        "state": "enabled"
+      },
+      {
+        "property": "high_entropy_va",
+        "state": "disabled"
+      },
+      {
+        "property": "nx_compat",
+        "state": "enabled"
+      },
+      {
+        "property": "force_integrity",
+        "state": "disabled"
+      },
+      {
+        "property": "no_seh",
+        "state": "disabled"
+      },
+      {
+        "property": "guard_cf",
+        "state": "disabled"
+      },
+      {
+        "property": "cfg_instrumented",
+        "state": "unknown"
+      },
+      {
+        "property": "authenticode_present",
+        "state": "disabled"
+      },
+      {
+        "property": "debug_record_present",
+        "state": "enabled"
+      }
+    ],
+    "native_cpp_bindings": {
+      "PostProcessor": {
+        "source_hint": "..\\source\\game\\render\\PostProcessor.cpp",
+        "methods": [
+          "SetColourCubeSamplerEffect",
+          "SetBloomSamplerParams",
+          "AddPostProcessEffect",
+          "AddUniformVariable",
+          "SetUniformVariable",
+          "SetOverlayTexture",
+          "SetOverlayColor0",
+          "SetOverlayColor1",
+          "SetOverlayColor2",
+          "SetOverlayLerp",
+          "SetBloomEffectHandle",
+          "UseColourCube"
+        ]
+      },
+      "VFXEffect": {
+        "methods": [
+          "SetRenderResources",
+          "SetMaxNumParticles",
+          "SetMaxLifetime",
+          "SetColourEnvelope",
+          "SetScaleEnvelope",
+          "SetBlendMode",
+          "SetAcceleration",
+          "SetDragCoefficient",
+          "SetRotationStatus",
+          "SetUVFrameSize",
+          "SetSpawnVectors",
+          "EnableDepthTest",
+          "EnableBloomPass",
+          "SetSortOrder",
+          "SetSortOffset",
+          "AddParticle",
+          "AddParticleUV"
+        ]
+      },
+      "EnvelopeManager": {
+        "methods": [
+          "AddColourEnvelope",
+          "AddFloatEnvelope",
+          "SetScaleEnvelope",
+          "SetColourEnvelope"
+        ]
+      },
+      "Light": {
+        "methods": [
+          "SetRadius",
+          "SetFalloff",
+          "SetIntensity",
+          "SetColour",
+          "EnableClientModulation",
+          "SetColourWrite",
+          "SetColourCubeSamplerEffect"
+        ]
+      },
+      "Physics": {
+        "methods": [
+          "SetCapsule",
+          "SetCylinder",
+          "SetSphere",
+          "SetMass",
+          "SetDamping",
+          "SetFriction",
+          "SetRestitution",
+          "SetCollisionGroup",
+          "SetCollisionMask",
+          "CollidesWith",
+          "ClearCollisionMask",
+          "ClearCollidesWith",
+          "SetMotorVel",
+          "SetMotorVelOverride",
+          "SetMotorVelExternal"
+        ]
+      },
+      "GroundCreep": {
+        "source_hint": "..\\source\\game\\components\\GroundCreep.cpp",
+        "methods": [
+          "GroundCreep",
+          "GroundCreepEntity",
+          "OnCreep",
+          "TriggerCreepSpawners",
+          "GetTriggeredCreepSpawners",
+          "creepactivate"
+        ]
+      },
+      "AnimState": {
+        "methods": [
+          "SetBank",
+          "SetBuild",
+          "PlayAnimation",
+          "PushAnimation",
+          "OverrideSymbol",
+          "ClearOverrideSymbol",
+          "SetMultColour",
+          "SetAddColour",
+          "SetSaturation",
+          "SetBrightness",
+          "SetErosionParams",
+          "SetHaunted",
+          "SetBloomEffectHandle",
+          "SetDefaultEffectHandle",
+          "SetLightOverride",
+          "SetOceanBlendParams"
+        ]
+      },
+      "SoundEmitter": {
+        "methods": [
+          "PlaySound",
+          "PlaySoundWithParams",
+          "SetVolume",
+          "SetParameter",
+          "KillSound"
+        ]
+      }
+    },
+    "hardcoded_ksh_shaders": [
+      "shaders/anim.ksh",
+      "shaders/anim_bloom.ksh",
+      "shaders/anim_bloom_haunted.ksh",
+      "shaders/anim_bloom_skinned.ksh",
+      "shaders/anim_fade.ksh",
+      "shaders/anim_fade_haunted.ksh",
+      "shaders/anim_haunted.ksh",
+      "shaders/anim_holo.ksh",
+      "shaders/anim_skinned.ksh",
+      "shaders/blendoceantexture.ksh",
+      "shaders/creep.ksh",
+      "shaders/debug_line.ksh",
+      "shaders/debug_tri.ksh",
+      "shaders/font.ksh",
+      "shaders/font_packed.ksh",
+      "shaders/font_packed_outline.ksh",
+      "shaders/ground.ksh",
+      "shaders/ground_lights.ksh",
+      "shaders/ground_overlay.ksh",
+      "shaders/ground_underground.ksh",
+      "shaders/lighting.ksh",
+      "shaders/minimap.ksh",
+      "shaders/minimapblend.ksh",
+      "shaders/minimapocean.ksh",
+      "shaders/ocean.ksh",
+      "shaders/ocean_combined.ksh",
+      "shaders/postprocess_none.ksh",
+      "shaders/render_depth.ksh",
+      "shaders/shade.ksh",
+      "shaders/splat.ksh",
+      "shaders/sprite.ksh",
+      "shaders/ui.ksh",
+      "shaders/ui_anim.ksh",
+      "shaders/ui_anim_holo.ksh",
+      "shaders/ui_yuv.ksh",
+      "shaders/waterfall2.ksh"
+    ],
+    "bundle_inventories": {
+      "shaders_zip": {
+        "evidence_id": "ev_2b083e23a60b35371fb625f39f5d21286de2855432dfeec6c17c30434c983aa1",
+        "counts": null
+      },
+      "scripts_zip": {
+        "evidence_id": "ev_10312f014dffed503527854e6ee55292e82c91aef3439b4a8ceeeaafc2f5d5f4",
+        "counts": null
+      }
+    },
+    "binary_sha256": "0f2dd692cfa432245a2c1d96f4ba3573985992c59783105eaaf7d7c3a7280be8",
+    "binary_bytes": 7183360,
+    "architecture": "x86_64",
+    "image_base": "0x140000000",
+    "fmodex64_export_count": 0
+  },
+  "colourcube_luts": {
+    "count": 19,
+    "identity_max_error": 0.01765,
+    "ktex_vertical_flip_applied": true,
+    "luts": {
+      "identity_colourcube": {
+        "path": "res://assets/colour_cubes/identity_colourcube.png",
+        "source_tex": "data/images/colour_cubes/identity_colourcube.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.5176,
+          0.5176,
+          0.5
+        ],
+        "bytes": 276
+      },
+      "day05_cc": {
+        "path": "res://assets/colour_cubes/day05_cc.png",
+        "source_tex": "data/images/colour_cubes/day05_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.7961,
+          0.7471,
+          0.5588
+        ],
+        "bytes": 30937
+      },
+      "dusk03_cc": {
+        "path": "res://assets/colour_cubes/dusk03_cc.png",
+        "source_tex": "data/images/colour_cubes/dusk03_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          1.0,
+          0.5176,
+          0.5
+        ],
+        "bytes": 2558
+      },
+      "night03_cc": {
+        "path": "res://assets/colour_cubes/night03_cc.png",
+        "source_tex": "data/images/colour_cubes/night03_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.5353,
+          0.6667,
+          0.7078
+        ],
+        "bytes": 21356
+      },
+      "snow_cc": {
+        "path": "res://assets/colour_cubes/snow_cc.png",
+        "source_tex": "data/images/colour_cubes/snow_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.6137,
+          0.7176,
+          0.8765
+        ],
+        "bytes": 16997
+      },
+      "snowdusk_cc": {
+        "path": "res://assets/colour_cubes/snowdusk_cc.png",
+        "source_tex": "data/images/colour_cubes/snowdusk_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.4824,
+          0.4569,
+          0.5529
+        ],
+        "bytes": 18150
+      },
+      "night04_cc": {
+        "path": "res://assets/colour_cubes/night04_cc.png",
+        "source_tex": "data/images/colour_cubes/night04_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.5118,
+          0.5118,
+          0.5059
+        ],
+        "bytes": 15792
+      },
+      "spring_day_cc": {
+        "path": "res://assets/colour_cubes/spring_day_cc.png",
+        "source_tex": "data/images/colour_cubes/spring_day_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.7765,
+          0.7667,
+          0.6118
+        ],
+        "bytes": 23444
+      },
+      "spring_dusk_cc": {
+        "path": "res://assets/colour_cubes/spring_dusk_cc.png",
+        "source_tex": "data/images/colour_cubes/spring_dusk_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.6431,
+          0.7294,
+          0.5333
+        ],
+        "bytes": 23158
+      },
+      "summer_day_cc": {
+        "path": "res://assets/colour_cubes/summer_day_cc.png",
+        "source_tex": "data/images/colour_cubes/summer_day_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.9294,
+          0.7922,
+          0.5549
+        ],
+        "bytes": 28116
+      },
+      "summer_dusk_cc": {
+        "path": "res://assets/colour_cubes/summer_dusk_cc.png",
+        "source_tex": "data/images/colour_cubes/summer_dusk_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.8745,
+          0.5569,
+          0.1843
+        ],
+        "bytes": 22452
+      },
+      "summer_night_cc": {
+        "path": "res://assets/colour_cubes/summer_night_cc.png",
+        "source_tex": "data/images/colour_cubes/summer_night_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.9059,
+          0.7843,
+          0.4863
+        ],
+        "bytes": 27336
+      },
+      "purple_moon_cc": {
+        "path": "res://assets/colour_cubes/purple_moon_cc.png",
+        "source_tex": "data/images/colour_cubes/purple_moon_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.4941,
+          0.5569,
+          0.6745
+        ],
+        "bytes": 17419
+      },
+      "caves_default": {
+        "path": "res://assets/colour_cubes/caves_default.png",
+        "source_tex": "data/images/colour_cubes/caves_default.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.4804,
+          0.5549,
+          0.698
+        ],
+        "bytes": 20608
+      },
+      "insane_day_cc": {
+        "path": "res://assets/colour_cubes/insane_day_cc.png",
+        "source_tex": "data/images/colour_cubes/insane_day_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          1.0,
+          0.8667,
+          0.7882
+        ],
+        "bytes": 3420
+      },
+      "insane_dusk_cc": {
+        "path": "res://assets/colour_cubes/insane_dusk_cc.png",
+        "source_tex": "data/images/colour_cubes/insane_dusk_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.9588,
+          0.7549,
+          0.8118
+        ],
+        "bytes": 4926
+      },
+      "insane_night_cc": {
+        "path": "res://assets/colour_cubes/insane_night_cc.png",
+        "source_tex": "data/images/colour_cubes/insane_night_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          1.0,
+          0.7216,
+          0.7216
+        ],
+        "bytes": 3488
+      },
+      "lunacy_regular_cc": {
+        "path": "res://assets/colour_cubes/lunacy_regular_cc.png",
+        "source_tex": "data/images/colour_cubes/lunacy_regular_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.7902,
+          0.7824,
+          0.8059
+        ],
+        "bytes": 11182
+      },
+      "beaver_vision_cc": {
+        "path": "res://assets/colour_cubes/beaver_vision_cc.png",
+        "source_tex": "data/images/colour_cubes/beaver_vision_cc.tex",
+        "width": 1024,
+        "height": 32,
+        "cube_dim": 32,
+        "midgray_response": [
+          0.9451,
+          0.7608,
+          0.549
+        ],
+        "bytes": 30840
+      }
+    }
+  },
+  "engine_tables": {
+    "colourcube": {
+      "season_colourcubes": {
+        "autumn": {
+          "day": "day05_cc",
+          "dusk": "dusk03_cc",
+          "night": "night03_cc",
+          "full_moon": "purple_moon_cc"
+        },
+        "winter": {
+          "day": "snow_cc",
+          "dusk": "snowdusk_cc",
+          "night": "night04_cc",
+          "full_moon": "purple_moon_cc"
+        },
+        "spring": {
+          "day": "spring_day_cc",
+          "dusk": "spring_dusk_cc",
+          "night": "spring_dusk_cc",
+          "full_moon": "purple_moon_cc"
+        },
+        "summer": {
+          "day": "summer_day_cc",
+          "dusk": "summer_dusk_cc",
+          "night": "summer_night_cc",
+          "full_moon": "purple_moon_cc"
+        }
+      },
+      "insanity_colourcubes": {
+        "day": "insane_day_cc",
+        "dusk": "insane_dusk_cc",
+        "night": "insane_night_cc",
+        "full_moon": "insane_night_cc"
+      },
+      "lunacy_colourcubes": {
+        "regular": "lunacy_regular_cc",
+        "full_moon": "purple_moon_cc"
+      },
+      "cave_colourcubes": {
+        "default": "caves_default"
+      },
+      "special_colourcubes": {
+        "werebeaver": "beaver_vision_cc",
+        "identity": "identity_colourcube"
+      },
+      "phase_blend_times_sec": {
+        "day": 4.0,
+        "dusk": 6.0,
+        "night": 8.0,
+        "full_moon": 8.0,
+        "season": 10.0,
+        "default": 0.25
+      },
+      "source_verified": true
+    },
+    "ambient_lighting": {
+      "default": {
+        "day": {
+          "rgb": [
+            1.0,
+            0.9019607843137255,
+            0.6196078431372549
+          ],
+          "blend_sec": 4.0
+        },
+        "dusk": {
+          "rgb": [
+            0.5882352941176471,
+            0.5882352941176471,
+            0.5882352941176471
+          ],
+          "blend_sec": 6.0
+        },
+        "night": {
+          "rgb": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "blend_sec": 8.0
+        }
+      },
+      "spring": {
+        "day": {
+          "rgb": [
+            1.0,
+            0.9568627450980393,
+            0.8352941176470589
+          ],
+          "blend_sec": 4.0
+        },
+        "dusk": {
+          "rgb": [
+            0.6705882352941176,
+            0.5725490196078431,
+            0.5764705882352941
+          ],
+          "blend_sec": 6.0
+        },
+        "night": {
+          "rgb": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "blend_sec": 8.0
+        }
+      },
+      "full_moon": {
+        "rgb": [
+          0.32941176470588235,
+          0.47843137254901963,
+          0.611764705882353
+        ],
+        "blend_sec": 8.0
+      },
+      "cave": {
+        "rgb": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "blend_sec": 2.0
+      },
+      "nightvision": {
+        "day": {
+          "rgb": [
+            0.7843137254901961,
+            0.7843137254901961,
+            0.7843137254901961
+          ],
+          "blend_sec": 4.0
+        },
+        "dusk": {
+          "rgb": [
+            0.47058823529411764,
+            0.47058823529411764,
+            0.47058823529411764
+          ],
+          "blend_sec": 6.0
+        },
+        "night": {
+          "rgb": [
+            0.7843137254901961,
+            0.7843137254901961,
+            0.7843137254901961
+          ],
+          "blend_sec": 8.0
+        }
+      },
+      "source_verified": true
+    },
+    "camera_shake": {
+      "source_engine": "Shank2 / Ninja CameraShake.cpp (scripts/camerashake.lua)",
+      "source_verified": true,
+      "patterns": {
+        "FULL": [
+          [
+            0.0,
+            -1.0
+          ],
+          [
+            0.707107,
+            0.707107
+          ],
+          [
+            -1.0,
+            0.0
+          ],
+          [
+            0.707107,
+            -0.707107
+          ],
+          [
+            0.0,
+            1.0
+          ],
+          [
+            -0.707107,
+            -0.707107
+          ],
+          [
+            1.0,
+            0.0
+          ],
+          [
+            -0.707107,
+            0.707107
+          ]
+        ],
+        "SIDE": [
+          [
+            -1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0
+          ]
+        ],
+        "VERTICAL": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            -1.0
+          ]
+        ]
+      },
+      "presets": {
+        "giant_step": {
+          "mode": "VERTICAL",
+          "duration": 0.25,
+          "speed": 0.03,
+          "scale": 0.28
+        },
+        "boss_slam": {
+          "mode": "FULL",
+          "duration": 0.65,
+          "speed": 0.035,
+          "scale": 0.68
+        },
+        "deerclops_ice": {
+          "mode": "FULL",
+          "duration": 0.55,
+          "speed": 0.03,
+          "scale": 0.58
+        },
+        "bearger_pound": {
+          "mode": "FULL",
+          "duration": 0.85,
+          "speed": 0.03,
+          "scale": 0.85
+        },
+        "antlion_quake": {
+          "mode": "FULL",
+          "duration": 0.9,
+          "speed": 0.04,
+          "scale": 0.72
+        },
+        "player_crit": {
+          "mode": "SIDE",
+          "duration": 0.16,
+          "speed": 0.028,
+          "scale": 0.22
+        },
+        "player_hit": {
+          "mode": "FULL",
+          "duration": 0.22,
+          "speed": 0.03,
+          "scale": 0.3
+        },
+        "blink_teleport": {
+          "mode": "VERTICAL",
+          "duration": 0.2,
+          "speed": 0.025,
+          "scale": 0.26
+        }
+      }
+    },
+    "vfx_envelopes": {
+      "torchfire": {
+        "source_lua": "scripts/prefabs/torchfire.lua",
+        "max_lifetime": 0.55,
+        "gravity": -0.45,
+        "drag": 0.08,
+        "colour_envelope": [
+          {
+            "t": 0.0,
+            "rgba": [
+              0.1373,
+              0.1255,
+              0.1176,
+              0.0
+            ]
+          },
+          {
+            "t": 0.3,
+            "rgba": [
+              0.1373,
+              0.1255,
+              0.1176,
+              0.3922
+            ]
+          },
+          {
+            "t": 0.55,
+            "rgba": [
+              0.1176,
+              0.1176,
+              0.1176,
+              0.1098
+            ]
+          },
+          {
+            "t": 1.0,
+            "rgba": [
+              0.1176,
+              0.1176,
+              0.1176,
+              0.0
+            ]
+          }
+        ],
+        "scale_envelope": [
+          {
+            "t": 0.0,
+            "scale": 0.35
+          },
+          {
+            "t": 0.45,
+            "scale": 0.55
+          },
+          {
+            "t": 1.0,
+            "scale": 0.12
+          }
+        ]
+      },
+      "frostbreath": {
+        "source_lua": "scripts/prefabs/frostbreath.lua",
+        "max_lifetime": 2.2,
+        "gravity": 0.15,
+        "drag": 0.18,
+        "colour_envelope": [
+          {
+            "t": 0.0,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "t": 0.1,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.502
+            ]
+          },
+          {
+            "t": 0.3,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.251
+            ]
+          },
+          {
+            "t": 1.0,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        ],
+        "scale_envelope": [
+          {
+            "t": 0.0,
+            "scale": 0.22
+          },
+          {
+            "t": 0.45,
+            "scale": 0.58
+          },
+          {
+            "t": 1.0,
+            "scale": 0.82
+          }
+        ]
+      },
+      "pollen": {
+        "source_lua": "scripts/prefabs/pollen.lua",
+        "max_lifetime": 4.5,
+        "gravity": 0.02,
+        "drag": 0.04,
+        "colour_envelope": [
+          {
+            "t": 0.0,
+            "rgba": [
+              1.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "t": 0.5,
+            "rgba": [
+              1.0,
+              1.0,
+              0.0,
+              0.498
+            ]
+          },
+          {
+            "t": 1.0,
+            "rgba": [
+              1.0,
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "scale_envelope": [
+          {
+            "t": 0.0,
+            "scale": 0.16
+          },
+          {
+            "t": 0.45,
+            "scale": 0.24
+          },
+          {
+            "t": 1.0,
+            "scale": 0.16
+          }
+        ]
+      },
+      "lunar_goop": {
+        "source_lua": "scripts/prefabs/lunar_goop_cloud_fx.lua",
+        "max_lifetime": 1.5,
+        "gravity": 0.05,
+        "drag": 0.12,
+        "colour_envelope": [
+          {
+            "t": 0.0,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "t": 0.1,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.0235
+            ]
+          },
+          {
+            "t": 0.3,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.0471
+            ]
+          }
+        ],
+        "scale_envelope": [
+          {
+            "t": 0.0,
+            "scale": 0.36
+          },
+          {
+            "t": 0.45,
+            "scale": 0.62
+          },
+          {
+            "t": 1.0,
+            "scale": 0.78
+          }
+        ]
+      },
+      "miasma_spore": {
+        "source_lua": "scripts/prefabs/miasma_cloud_fx.lua",
+        "max_lifetime": 2.4,
+        "gravity": 0.08,
+        "drag": 0.15,
+        "colour_envelope": [
+          {
+            "t": 0.0,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "t": 0.1,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "t": 0.9,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "t": 1.0,
+            "rgba": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        ],
+        "scale_envelope": [
+          {
+            "t": 0.0,
+            "scale": 0.42
+          },
+          {
+            "t": 0.45,
+            "scale": 0.72
+          },
+          {
+            "t": 1.0,
+            "scale": 0.92
+          }
+        ]
+      },
+      "ember": {
+        "source_lua": "scripts/prefabs/torchfire.lua",
+        "max_lifetime": 0.95,
+        "gravity": -1.4,
+        "drag": 0.12,
+        "colour_envelope": [
+          {
+            "t": 0.0,
+            "rgba": [
+              1.0,
+              0.94,
+              0.45,
+              0.95
+            ]
+          },
+          {
+            "t": 0.35,
+            "rgba": [
+              1.0,
+              0.56,
+              0.14,
+              0.88
+            ]
+          },
+          {
+            "t": 0.75,
+            "rgba": [
+              0.85,
+              0.2,
+              0.05,
+              0.52
+            ]
+          },
+          {
+            "t": 1.0,
+            "rgba": [
+              0.25,
+              0.05,
+              0.02,
+              0.0
+            ]
+          }
+        ],
+        "scale_envelope": [
+          {
+            "t": 0.0,
+            "scale": 0.18
+          },
+          {
+            "t": 0.3,
+            "scale": 0.34
+          },
+          {
+            "t": 1.0,
+            "scale": 0.08
+          }
+        ]
+      },
+      "shadow_wisp": {
+        "source_lua": "scripts/prefabs/nightsword_sharp_fx.lua",
+        "max_lifetime": 0.85,
+        "gravity": -0.6,
+        "drag": 0.16,
+        "colour_envelope": [
+          {
+            "t": 0.0,
+            "rgba": [
+              0.78,
+              0.28,
+              0.98,
+              0.0
+            ]
+          },
+          {
+            "t": 0.25,
+            "rgba": [
+              0.68,
+              0.2,
+              0.95,
+              0.92
+            ]
+          },
+          {
+            "t": 0.75,
+            "rgba": [
+              0.35,
+              0.08,
+              0.55,
+              0.55
+            ]
+          },
+          {
+            "t": 1.0,
+            "rgba": [
+              0.12,
+              0.02,
+              0.22,
+              0.0
+            ]
+          }
+        ],
+        "scale_envelope": [
+          {
+            "t": 0.0,
+            "scale": 0.26
+          },
+          {
+            "t": 0.5,
+            "scale": 0.56
+          },
+          {
+            "t": 1.0,
+            "scale": 0.12
+          }
+        ]
+      }
+    },
+    "physics_capsules": {
+      "source_engine": "Physics:SetCapsule / standardcomponents.lua",
+      "player_radius": 0.5,
+      "player_mass": 75.0,
+      "player_damping": 5.0,
+      "obstacles": {
+        "evergreen": 0.42,
+        "boulder": 0.92,
+        "moon_rock": 0.95,
+        "cave_rock": 0.95,
+        "ruins_statue": 0.85,
+        "sinkhole": 0.0,
+        "glommer_statue": 0.9,
+        "campfire": 0.55,
+        "science_machine": 0.85,
+        "alchemy_engine": 0.95,
+        "prestihatitator": 0.85,
+        "shadow_manipulator": 0.95,
+        "cookpot": 0.65,
+        "icebox": 0.65,
+        "saltbox": 0.65,
+        "meatrack": 0.6,
+        "beebox": 0.72,
+        "birdcage": 0.62,
+        "tent": 1.1,
+        "pighouse": 1.15,
+        "mermhouse": 1.15,
+        "eyeturret": 0.78,
+        "firesuppressor": 0.88,
+        "pigking": 1.65,
+        "touchstone": 0.8,
+        "spiderden": 1.15
+      },
+      "creatures": {
+        "default": 0.55,
+        "beefalo": 0.75,
+        "koalefant": 0.85,
+        "tallbird": 0.65,
+        "deerclops": 1.35,
+        "bearger": 1.45,
+        "dragonfly": 1.45,
+        "moose": 1.35,
+        "beequeen": 1.4,
+        "klaus": 1.35,
+        "antlion": 1.5,
+        "toadstool": 1.65,
+        "malbatross": 1.4,
+        "ancient_fuelweaver": 1.35,
+        "celestial_champion": 1.45
+      }
+    },
+    "ground_creep": {
+      "source_engine": "..\\source\\game\\components\\GroundCreep.cpp + shaders/creep.ksh",
+      "spiderden_radius": 5.8,
+      "player_speed_mult": 0.6,
+      "immune_characters": [
+        "webber"
+      ],
+      "alert_interval_sec": 3.5,
+      "shader_port": "ground_creep"
+    },
+    "light_profiles": {
+      "source_engine": "Light::SetRadius / SetFalloff / SetIntensity / SetColour",
+      "campfire": {
+        "radius": 14.0,
+        "falloff": 0.5,
+        "intensity": 0.85,
+        "rgb": [
+          1.0,
+          0.72,
+          0.32
+        ]
+      },
+      "torch": {
+        "radius": 7.5,
+        "falloff": 0.65,
+        "intensity": 0.75,
+        "rgb": [
+          1.0,
+          0.68,
+          0.28
+        ]
+      },
+      "minerhat": {
+        "radius": 11.0,
+        "falloff": 0.55,
+        "intensity": 0.82,
+        "rgb": [
+          0.92,
+          0.96,
+          1.0
+        ]
+      },
+      "yellowamulet": {
+        "radius": 9.5,
+        "falloff": 0.58,
+        "intensity": 0.8,
+        "rgb": [
+          1.0,
+          0.9,
+          0.45
+        ]
+      },
+      "glommer": {
+        "radius": 4.2,
+        "falloff": 0.75,
+        "intensity": 0.45,
+        "rgb": [
+          0.76,
+          0.52,
+          0.96
+        ]
+      }
+    }
+  }
+}

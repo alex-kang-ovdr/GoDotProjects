@@ -25,6 +25,7 @@ const PORT_IDS: Array = [
 	"vfx_particle_add",
 	"vfx_particle_reveal",
 	"boss_telegraph_ring",
+	"ground_creep",
 ]
 
 const _Y_BILLBOARD_VERT := """
@@ -123,6 +124,12 @@ static func make_telegraph_material(col: Color) -> ShaderMaterial:
 	return mat
 
 
+static func make_ground_creep_material() -> ShaderMaterial:
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = get_shader("ground_creep")
+	return mat
+
+
 static func verify_all_shaders() -> Dictionary:
 	var ok_count: int = 0
 	var missing: Array = []
@@ -160,6 +167,8 @@ static func _get_shader_source(port_id: String) -> String:
 			return _src_vfx_particle_reveal()
 		"boss_telegraph_ring":
 			return _src_boss_telegraph_ring()
+		"ground_creep":
+			return _src_ground_creep()
 	return ""
 
 
@@ -182,6 +191,30 @@ uniform float nightmare_amt : hint_range(0.0, 1.0) = 0.0;
 uniform float zoomblur_amt : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 grade_tint = vec3(1.0, 1.0, 1.0);
 uniform float grade_strength : hint_range(0.0, 1.0) = 0.22;
+
+// REA 추출 Klei 원작 32x32x32 ColourCube 3D LUT 샘플러 (postprocess_colourcube.ksh 정밀 포트)
+uniform sampler2D cc_primary_tex : filter_linear;
+uniform sampler2D cc_secondary_tex : filter_linear;
+uniform float cc_use_lut : hint_range(0.0, 1.0) = 0.0;
+uniform float cc_secondary_lerp : hint_range(0.0, 1.0) = 0.0;
+uniform float cc_lut_strength : hint_range(0.0, 1.0) = 0.88;
+
+vec3 apply_klei_colourcube(sampler2D lut_tex, vec3 colour) {
+	const float CUBE_DIM = 32.0;
+	const float CUBE_W = 1024.0;
+	const float CUBE_H = 32.0;
+	vec3 clamped = clamp(colour, 0.0, 1.0);
+	vec3 inter = clamped * (CUBE_DIM - 1.0);
+	float b_floor = floor(inter.b);
+	float b_ceil = min(CUBE_DIM - 1.0, ceil(inter.b));
+	float u_r = min(inter.r + 0.5, CUBE_DIM - 0.5);
+	float v_g = min(inter.g + 0.5, CUBE_DIM - 0.5) / CUBE_H;
+	vec2 uv0 = vec2((u_r + b_floor * CUBE_DIM) / CUBE_W, v_g);
+	vec2 uv1 = vec2((u_r + b_ceil * CUBE_DIM) / CUBE_W, v_g);
+	vec3 c0 = texture(lut_tex, uv0).rgb;
+	vec3 c1 = texture(lut_tex, uv1).rgb;
+	return mix(c0, c1, fract(inter.b));
+}
 
 float dst_rand(vec2 seed) {
 	return fract(sin(dot(seed, vec2(9.5674, 55.359))) * 29913.8854726);
@@ -250,9 +283,18 @@ void fragment() {
 		base_col = mix(base_col, zb, clamp(zoomblur_amt * 0.72, 0.0, 0.75));
 	}
 
-	// 4. postprocess_colourcube.glsl 계절·시간대·동굴 톤 그레이딩
-	vec3 graded = base_col * grade_tint;
-	base_col = mix(base_col, graded, grade_strength);
+	// 4. postprocess_colourcube.ksh 실제 32x32x32 3D LUT 보간 (REA 추출 KTEX)
+	if (cc_use_lut > 0.5) {
+		vec3 lut_col = apply_klei_colourcube(cc_primary_tex, base_col);
+		if (cc_secondary_lerp > 0.005) {
+			vec3 lut_sec = apply_klei_colourcube(cc_secondary_tex, base_col);
+			lut_col = mix(lut_col, lut_sec, cc_secondary_lerp);
+		}
+		base_col = mix(base_col, lut_col, cc_lut_strength);
+	} else {
+		vec3 graded = base_col * grade_tint;
+		base_col = mix(base_col, graded, grade_strength);
+	}
 
 	// 5. postprocess_lunacy.glsl + postprocess_moonpulse.glsl 원작 달 계몽 파동
 	if (lunacy_amt > 0.005) {
@@ -728,6 +770,58 @@ void fragment() {
 	float alpha = clamp(outer_border * 0.85 + fill_mask * 0.34 + wave_ring * 0.45 + ticks * 0.25, 0.0, 0.92) * ring_color.a;
 	vec3 col = ring_color.rgb * (0.9 + 0.45 * (wave_ring + ticks) * pulse);
 	ALBEDO = col;
+	ALPHA = alpha;
+}
+"""
+
+
+static func _src_ground_creep() -> String:
+	return """shader_type spatial;
+render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
+
+// DST 원작 shaders/creep.ksh + GroundCreep.cpp 역공학 포트 (거미줄 지면 크립 셰이더)
+uniform float creep_intensity : hint_range(0.0, 1.0) = 0.85;
+uniform vec3 creep_tint = vec3(0.86, 0.88, 0.92);
+uniform float alert_pulse : hint_range(0.0, 1.0) = 0.0;
+
+float creep_hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float creep_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(creep_hash(i + vec2(0.0, 0.0)), creep_hash(i + vec2(1.0, 0.0)), u.x),
+		mix(creep_hash(i + vec2(0.0, 1.0)), creep_hash(i + vec2(1.0, 1.0)), u.x),
+		u.y
+	);
+}
+
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float ang = atan(p.y, p.x);
+	float n = creep_noise(p * 4.5 + vec2(TIME * 0.04, -TIME * 0.03));
+	float edge = r + (n - 0.5) * 0.24;
+	if (edge > 0.98) {
+		discard;
+	}
+	// 방사형 거미줄 가닥 + 동심원 거미줄 고리 (creep.ksh multilayer web 근사)
+	float spokes = abs(sin(ang * 9.0 + n * 1.4));
+	float spoke_line = smoothstep(0.92, 0.99, spokes);
+	float rings = abs(sin(r * 22.0 + n * 2.2 - TIME * 0.35 * alert_pulse));
+	float ring_line = smoothstep(0.88, 0.98, rings);
+	float web_strand = max(spoke_line, ring_line);
+	float membrane = smoothstep(0.96, 0.22, edge) * (0.28 + 0.26 * n);
+	float alpha = clamp((membrane + web_strand * 0.58 * smoothstep(0.98, 0.35, edge)) * creep_intensity, 0.0, 0.82);
+	if (alpha < 0.02) {
+		discard;
+	}
+	vec3 base_web = mix(creep_tint * 0.72, creep_tint * 1.08, web_strand);
+	vec3 alert_col = vec3(0.95, 0.62, 0.68);
+	ALBEDO = mix(base_web, alert_col, alert_pulse * 0.38 * web_strand);
 	ALPHA = alpha;
 }
 """

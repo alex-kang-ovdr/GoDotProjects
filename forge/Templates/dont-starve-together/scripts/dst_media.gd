@@ -18,6 +18,7 @@ static var sfx_streams: Dictionary = {} # sfx_key -> AudioStreamWAV
 static var audio_summary: Dictionary = {}
 static var shader_count: int = 0
 static var shader_catalog: Dictionary = {}
+static var colour_cubes: Dictionary = {} # lut_id -> ImageTexture (1024x32 Klei 3D LUT strip)
 static var total_inventory_atlas_elements: int = 0
 static var ui_font: FontFile = null
 static var ui_theme: Theme = null
@@ -96,6 +97,10 @@ static func ensure_loaded() -> void:
 		shader_count = int(sh_doc.get("shader_count", 0))
 		shader_catalog = sh_doc
 
+	var cc_doc: Variant = _load_json("res://data/dst_rea_colourcubes.txt")
+	if cc_doc is Dictionary:
+		_decode_tex_dict(cc_doc.get("colour_cubes", {}), colour_cubes, {})
+
 
 static func _load_json(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
@@ -151,6 +156,13 @@ static func get_portrait_texture(char_id: String) -> Texture2D:
 static func get_sfx(key: String) -> AudioStreamWAV:
 	ensure_loaded()
 	return sfx_streams.get(key, null)
+
+
+static func get_colourcube_texture(lut_id: String) -> Texture2D:
+	ensure_loaded()
+	if colour_cubes.has(lut_id):
+		return colour_cubes[lut_id]
+	return colour_cubes.get("identity_colourcube", null)
 
 
 static func get_ui_font() -> Font:

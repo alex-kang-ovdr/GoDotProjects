@@ -646,6 +646,19 @@ func update_postprocess(dt: float, impact_pulse: float = 0.0) -> void:
 	postprocess_mat.set_shader_parameter("grade_tint", g_tint)
 	postprocess_mat.set_shader_parameter("grade_strength", g_str)
 
+	# REA 추출 Klei 원작 32x32x32 ColourCube 3D LUT 바인딩
+	var cc_spec: Dictionary = sim.get_active_colourcube_spec()
+	var cc_pri: Texture2D = DSTMedia.get_colourcube_texture(str(cc_spec.get("primary_lut", "day05_cc")))
+	var cc_sec: Texture2D = DSTMedia.get_colourcube_texture(str(cc_spec.get("secondary_lut", "day05_cc")))
+	if cc_pri != null:
+		postprocess_mat.set_shader_parameter("cc_primary_tex", cc_pri)
+		postprocess_mat.set_shader_parameter("cc_secondary_tex", cc_sec if cc_sec != null else cc_pri)
+		postprocess_mat.set_shader_parameter("cc_secondary_lerp", float(cc_spec.get("secondary_lerp", 0.0)))
+		postprocess_mat.set_shader_parameter("cc_use_lut", 1.0)
+		postprocess_mat.set_shader_parameter("cc_lut_strength", 0.82)
+	else:
+		postprocess_mat.set_shader_parameter("cc_use_lut", 0.0)
+
 
 func refresh() -> void:
 	if sim == null:
@@ -684,10 +697,13 @@ func refresh() -> void:
 	var hr_txt: String = (" · 보온석%.0f°C" % sim.heatrock_temp) if int(sim.inventory.get("heatrock", 0)) > 0 else ""
 	var shard_txt: String = (" [동굴·악몽:%s]" % sim.nightmare_phase.to_upper()) if sim.shard == "caves" else ""
 	var cam_txt: String = (" · 시점:%s %.0f° 줌%.0fm" % [cam.get_view_mode_name(), cam.pitch_deg, cam.distance]) if cam != null else ""
+	var cc_spec_ui: Dictionary = sim.get_active_colourcube_spec()
+	var lut_txt: String = " · LUT:%s" % str(cc_spec_ui.get("primary_lut", "day05_cc"))
+	var creep_txt: String = " [🕸거미줄둔화]" if sim.on_ground_creep else ""
 	stats_label.text = (
 		"Day %d (%s %d일) · %s · 달:%s · %.0f×%s\n" % [sim.day, sim.get_season_name().to_upper(), sim.day_in_season, sim.phase.to_upper(), sim.moon_phase, sim.time_scale, shard_txt]
-		+ "%s%s (%s)%s%s\n" % [str(cdef["name"]), wform, sim.get_biome_at(sim.player_pos), boat_txt, ghost_txt]
-		+ "특성: %s%s\n" % [str(cdef.get("trait", "")), cam_txt]
+		+ "%s%s (%s)%s%s%s\n" % [str(cdef["name"]), wform, sim.get_biome_at(sim.player_pos), boat_txt, ghost_txt, creep_txt]
+		+ "특성: %s%s%s\n" % [str(cdef.get("trait", "")), cam_txt, lut_txt]
 		+ "체온 %.1f°C(세계 %.1f°C)%s · 습기 %.0f%s · %s · 인사이트 %dpt" % [sim.temperature, sim.world_temperature, hr_txt, sim.moisture, " [젖음]" if sim.is_wet else "", sstate_txt, sim.insight_points]
 	)
 

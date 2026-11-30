@@ -9,6 +9,8 @@ var data: Dictionary = {}
 var foods_by_id: Dictionary = {}
 var recipes_by_id: Dictionary = {}
 var logic: DSTLogicEngine = DSTLogicEngine.new()
+var rea_data: Dictionary = {}
+var rea_loaded: bool = false
 
 
 func load_from_path(path: String = "res://data/dst_tuning.json") -> bool:
@@ -22,6 +24,7 @@ func load_from_path(path: String = "res://data/dst_tuning.json") -> bool:
 		return false
 	data = parsed
 	logic.load_from_path("res://data/dst_logic_extracted.json")
+	_load_rea_data("res://data/dst_rea_extracted.json")
 	foods_by_id.clear()
 	# 먼저 역공학 추출된 79종 전체 요리 등록 후, 로컬 한글명/보조 필드 병합
 	if logic.loaded:
@@ -237,3 +240,59 @@ static func calc_boat_max_velocity(
 			sum_vel += fv * mult
 			mult *= 0.7
 	return min(sum_vel * base_max_velocity * drag_mod, max_allowed)
+
+
+func _load_rea_data(path: String = "res://data/dst_rea_extracted.json") -> void:
+	rea_loaded = false
+	rea_data.clear()
+	if not FileAccess.file_exists(path):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) == TYPE_DICTIONARY:
+		rea_data = parsed
+		rea_loaded = true
+
+
+func get_rea_engine_tables() -> Dictionary:
+	return rea_data.get("engine_tables", {})
+
+
+func get_rea_colourcube_table() -> Dictionary:
+	return get_rea_engine_tables().get("colourcube", {})
+
+
+func get_rea_ambient_table() -> Dictionary:
+	return get_rea_engine_tables().get("ambient_lighting", {})
+
+
+func get_rea_shake_preset(preset_id: String) -> Dictionary:
+	var presets: Dictionary = get_rea_engine_tables().get("camera_shake", {}).get("presets", {})
+	return presets.get(preset_id, {})
+
+
+func get_rea_vfx_envelope(env_id: String) -> Dictionary:
+	var envs: Dictionary = get_rea_engine_tables().get("vfx_envelopes", {})
+	return envs.get(env_id, {})
+
+
+func get_rea_capsule_radius(kind: String, is_creature: bool = false) -> float:
+	var phys: Dictionary = get_rea_engine_tables().get("physics_capsules", {})
+	if is_creature:
+		var cmap: Dictionary = phys.get("creatures", {})
+		return float(cmap.get(kind, cmap.get("default", 0.55)))
+	var omap: Dictionary = phys.get("obstacles", {})
+	return float(omap.get(kind, 0.0))
+
+
+func get_rea_ground_creep_cfg() -> Dictionary:
+	return get_rea_engine_tables().get("ground_creep", {
+		"spiderden_radius": 5.8,
+		"player_speed_mult": 0.60,
+		"immune_characters": ["webber"],
+		"alert_interval_sec": 3.5,
+	})
+
+
+func get_rea_light_profile(profile_id: String) -> Dictionary:
+	var lps: Dictionary = get_rea_engine_tables().get("light_profiles", {})
+	return lps.get(profile_id, {})

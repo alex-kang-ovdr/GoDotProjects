@@ -98,6 +98,10 @@ var click_target: Dictionary = {} # { mode: "move"|"interact"|"attack", pos: Vec
 
 # 시각 피드백 큐 (렌더러가 소비)
 var floating_events: Array = [] # { pos: Vector2, text: String, color: Color }
+var camera_shakes: Array = [] # REA CameraShake 큐: { mode, duration, speed, scale, reason }
+var on_ground_creep: bool = false
+var _creep_alert_timer: float = 0.0
+var hit_stop_timer: float = 0.0
 
 # 인벤토리 & 장비 (4슬롯: hands, head, body, beard) & 프로토타입
 var inventory: Dictionary = {} # item_id -> count (단순화하되 15종 슬롯 한도 검사)
@@ -184,6 +188,10 @@ func init_world(database: DSTDatabase, seed_value: int = 20261126, char_id: Stri
 	insight_points = 3
 	unlocked_skills.clear()
 	floating_events.clear()
+	camera_shakes.clear()
+	on_ground_creep = false
+	_creep_alert_timer = 0.0
+	hit_stop_timer = 0.0
 	shard = "master"
 	nightmare_phase = "calm"
 	nightmare_timer = 120.0
@@ -840,6 +848,22 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		if get_season_name() == "summer" and player_pos.x < -22.0 and shard == "master":
 			var st_ev: Dictionary = DSTLogicEngine.calc_storm_speed_mult(0.85, str(equip_head.get("id", "")) == "deserthat")
 			move_speed *= float(st_ev.get("speed_mult", 1.0))
+	# REA GroundCreep.cpp: 거미줄 지면 위 이동 속도 40% 둔화 (웨버 면역) + 거미집 경보
+	var creep_cfg: Dictionary = db.get_rea_ground_creep_cfg() if db != null else {"player_speed_mult": 0.60, "immune_characters": ["webber"], "alert_interval_sec": 3.5}
+	on_ground_creep = (not on_boat) and (not is_ghost) and is_on_ground_creep(player_pos)
+	if on_ground_creep:
+		var immune_list: Array = creep_cfg.get("immune_characters", ["webber"])
+		if not immune_list.has(character_id):
+			move_speed *= float(creep_cfg.get("player_speed_mult", 0.60))
+			_creep_alert_timer += sim_dt
+			if _creep_alert_timer >= float(creep_cfg.get("alert_interval_sec", 3.5)):
+				_creep_alert_timer = 0.0
+				for cr in creatures:
+					if str(cr.get("kind", "")) == "spider" and player_pos.distance_to(cr["pos"]) <= 12.0:
+						cr["aggro"] = true
+				push_log("거미줄 크립 감지(GroundCreep)! 주변 거미가 반응합니다.")
+	else:
+		_creep_alert_timer = 0.0
 	if is_ghost:
 		move_speed = 7.5
 	var max_radius: float = 68.0 if on_boat else 53.0
@@ -851,6 +875,8 @@ func step(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		var next_pos: Vector2 = player_pos + dir * move_speed * sim_dt
 		if next_pos.length() <= max_radius:
 			player_pos = next_pos
+		if not on_boat and not is_ghost:
+			resolve_capsule_collisions()
 		if on_boat:
 			boat_pos = player_pos
 		elif riding_beefalo:
@@ -1284,6 +1310,9 @@ func receive_attack(raw_damage: float, raw_planar: float = 0.0, source_name: Str
 
 	apply_health_delta(-float(res["total_damage"]), source_name)
 	player_hit_flash = 0.25
+	push_camera_shake("boss_slam" if float(res["total_damage"]) >= 35.0 else "player_hit", source_name)
+	if float(res["total_damage"]) >= 35.0:
+		hit_stop_timer = max(hit_stop_timer, 0.04)
 	push_floating(player_pos, "-%.0f HP" % float(res["total_damage"]), Color(1.0, 0.32, 0.28))
 	return res
 
@@ -1444,6 +1473,9 @@ func player_attack_nearest() -> Dictionary:
 		delta_sanity(1.5)
 
 	push_log("%s 타격: 물리 %.1f + 평면 %.1f = %.1f (잔여 HP %.0f)" % [str(target["name"]), phys_dmg, planar_dmg, total_dmg, max(0.0, float(target["hp"]))])
+	if total_dmg >= 45.0 or bool(target.get("boss", false)):
+		push_camera_shake("player_crit", "attack:" + str(target.get("kind", "")))
+		hit_stop_timer = max(hit_stop_timer, 0.03)
 
 	if float(target["hp"]) <= 0.0:
 		_handle_creature_death(best_idx)
@@ -1496,6 +1528,7 @@ func blink_with_orangestaff(dest_override: Vector2 = Vector2(9999.0, 9999.0)) ->
 		tool_durability["orangestaff"] = cur_os
 	push_log("게으른 탐험가 순간이동(Blink)! (-15 정신력 · 남은 횟수 %d)" % max(0, cur_os))
 	push_floating(player_pos, "✨ 순간이동!", Color(1.0, 0.68, 0.24))
+	push_camera_shake("blink_teleport", "orangestaff")
 	return true
 
 
@@ -2479,3 +2512,172 @@ func load_from_disk(path: String = "user://dst_save.json") -> bool:
 	if parsed is Dictionary:
 		return deserialize_state(parsed)
 	return false
+
+
+# ==============================================================================
+# REA (morluto/rea v7.0.0) 네이티브 엔진 추출 복원 로직
+# (PostProcessor ColourCube, AmbientLighting, CameraShake, Physics:SetCapsule, GroundCreep)
+# ==============================================================================
+
+func push_camera_shake(preset_id: String, reason: String = "") -> void:
+	var preset: Dictionary = db.get_rea_shake_preset(preset_id) if db != null else {}
+	var ev: Dictionary = {
+		"mode": str(preset.get("mode", "FULL")),
+		"duration": float(preset.get("duration", 0.35)),
+		"speed": float(preset.get("speed", 0.03)),
+		"scale": float(preset.get("scale", 0.40)),
+		"preset": preset_id,
+		"reason": reason,
+	}
+	camera_shakes.append(ev)
+
+
+func consume_camera_shakes() -> Array:
+	if camera_shakes.is_empty():
+		return []
+	var out: Array = camera_shakes.duplicate(true)
+	camera_shakes.clear()
+	return out
+
+
+func get_ground_creep_zones() -> Array:
+	var cfg: Dictionary = db.get_rea_ground_creep_cfg() if db != null else {}
+	var radius: float = float(cfg.get("spiderden_radius", 5.8))
+	var zones: Array = []
+	for r in resources:
+		if str(r.get("kind", "")) == "spiderden" and int(r.get("hp", 0)) > 0:
+			zones.append({"id": int(r["id"]), "pos": r["pos"], "radius": radius})
+	return zones
+
+
+func is_on_ground_creep(pos: Vector2) -> bool:
+	var zones: Array = get_ground_creep_zones()
+	for z in zones:
+		var zpos: Vector2 = z["pos"]
+		var zr: float = float(z["radius"])
+		if pos.distance_to(zpos) <= zr:
+			return true
+	return false
+
+
+## Physics:SetCapsule 기반 장애물·거대 보스 충돌 분리 (겹침 방지 + 접선 슬라이드)
+func resolve_capsule_collisions() -> int:
+	if db == null:
+		return 0
+	var p_rad: float = float(db.get_rea_engine_tables().get("physics_capsules", {}).get("player_radius", 0.5))
+	var pushed: int = 0
+	# 1. 자원 (상록수, 바위, 거미집 등)
+	for r in resources:
+		if int(r.get("hp", 0)) <= 0:
+			continue
+		var orad: float = db.get_rea_capsule_radius(str(r.get("kind", "")), false)
+		if orad <= 0.01:
+			continue
+		var delta: Vector2 = player_pos - r["pos"]
+		var dist: float = delta.length()
+		var min_d: float = p_rad + orad
+		if dist < min_d:
+			var n: Vector2 = delta / dist if dist > 0.0001 else Vector2(1.0, 0.0)
+			player_pos = r["pos"] + n * min_d
+			pushed += 1
+	# 2. 구조물 (과학기계, 모닥불, 돼지왕 등)
+	for s in structures:
+		var srad: float = db.get_rea_capsule_radius(str(s.get("kind", "")), false)
+		if srad <= 0.01:
+			continue
+		var delta: Vector2 = player_pos - s["pos"]
+		var dist: float = delta.length()
+		var min_d: float = p_rad + srad
+		if dist < min_d:
+			var n: Vector2 = delta / dist if dist > 0.0001 else Vector2(1.0, 0.0)
+			player_pos = s["pos"] + n * min_d
+			pushed += 1
+	# 3. 거대 보스 캡슐 충돌
+	for c in creatures:
+		if not bool(c.get("boss", false)):
+			continue
+		var crad: float = db.get_rea_capsule_radius(str(c.get("kind", "")), true)
+		if crad <= 0.01:
+			continue
+		var delta: Vector2 = player_pos - c["pos"]
+		var dist: float = delta.length()
+		var min_d: float = p_rad + crad
+		if dist < min_d:
+			var n: Vector2 = delta / dist if dist > 0.0001 else Vector2(1.0, 0.0)
+			player_pos = c["pos"] + n * min_d
+			pushed += 1
+	return pushed
+
+
+## colourcube.lua + ambientlighting.lua 원작 규칙에 따른 실시간 LUT & 앰비언트 RGB 계산
+func get_active_colourcube_spec() -> Dictionary:
+	var cc_tbl: Dictionary = db.get_rea_colourcube_table() if db != null else {}
+	var amb_tbl: Dictionary = db.get_rea_ambient_table() if db != null else {}
+	var sname: String = get_season_name()
+	var is_full_moon: bool = (phase == "night" and moon_phase == "full")
+	var phase_key: String = "full_moon" if is_full_moon else phase
+
+	var primary_lut: String = "day05_cc"
+	if shard == "caves":
+		primary_lut = str(cc_tbl.get("cave_colourcubes", {}).get("default", "caves_default"))
+	else:
+		var sc: Dictionary = cc_tbl.get("season_colourcubes", {}).get(sname, {})
+		primary_lut = str(sc.get(phase_key, "day05_cc"))
+
+	var secondary_lut: String = primary_lut
+	var secondary_lerp: float = 0.0
+	if character_id == "woodie" and str(woodie_were.get("weremode", "none")) != "none":
+		secondary_lut = "beaver_vision_cc"
+		secondary_lerp = 0.85
+	elif sanity_mode == 1:
+		var lun_ratio: float = clamp((sanity / max(1.0, max_sanity) - 0.35) / 0.50, 0.0, 1.0)
+		if lun_ratio > 0.02:
+			secondary_lut = "purple_moon_cc" if is_full_moon else "lunacy_regular_cc"
+			secondary_lerp = clamp(lun_ratio * 0.85, 0.0, 0.88)
+	else:
+		var ins_ratio: float = clamp((0.60 - sanity / max(1.0, max_sanity)) / 0.45, 0.0, 1.0)
+		if ins_ratio > 0.02:
+			var ic: Dictionary = cc_tbl.get("insanity_colourcubes", {})
+			secondary_lut = str(ic.get(phase_key, "insane_day_cc"))
+			secondary_lerp = clamp(ins_ratio * 0.85, 0.0, 0.88)
+
+	# ambientlighting.lua RGB 추출
+	var amb_rgb: Array = [1.0, 0.902, 0.620]
+	if shard == "caves":
+		amb_rgb = amb_tbl.get("cave", {}).get("rgb", [0.18, 0.20, 0.28])
+		# 동굴 가시성 최소 바이어스 보존 (렌더러와 조화)
+		if float(amb_rgb[0]) < 0.05:
+			amb_rgb = [0.22, 0.25, 0.34]
+	elif is_full_moon:
+		amb_rgb = amb_tbl.get("full_moon", {}).get("rgb", [0.329, 0.478, 0.612])
+	else:
+		var set_key: String = "spring" if sname == "spring" else "default"
+		var p_entry: Dictionary = amb_tbl.get(set_key, {}).get(phase, {})
+		amb_rgb = p_entry.get("rgb", amb_rgb)
+		if phase == "night" and float(amb_rgb[0]) < 0.05:
+			amb_rgb = [0.14, 0.17, 0.28]
+
+	var blend_sec: float = float(cc_tbl.get("phase_blend_times_sec", {}).get(phase_key, 4.0))
+	return {
+		"primary_lut": primary_lut,
+		"secondary_lut": secondary_lut,
+		"secondary_lerp": secondary_lerp,
+		"ambient_rgb": Color(float(amb_rgb[0]), float(amb_rgb[1]), float(amb_rgb[2])),
+		"blend_sec": blend_sec,
+	}
+
+
+func get_rea_engine_state() -> Dictionary:
+	var cc: Dictionary = get_active_colourcube_spec()
+	var ev: Dictionary = db.rea_data.get("rea_evidence", {}) if db != null else {}
+	return {
+		"rea_loaded": db != null and db.rea_loaded,
+		"binary_sha256": str(ev.get("binary_sha256", "")),
+		"unwind_total_functions": int(ev.get("unwind_functions", {}).get("total_entries", 0)),
+		"colourcube_primary": str(cc["primary_lut"]),
+		"colourcube_secondary": str(cc["secondary_lut"]),
+		"colourcube_secondary_lerp": float(cc["secondary_lerp"]),
+		"on_ground_creep": on_ground_creep,
+		"ground_creep_zones": get_ground_creep_zones().size(),
+		"pending_shakes": camera_shakes.size(),
+	}

@@ -167,6 +167,26 @@ test('DST extracted 70-shader catalog maps 43 core shaders to 9 Godot 4.7.2 port
   assert.equal(sh.extracted_formulas.ocean_combined.noise_layers, 3);
 });
 
+test('DST REA (morluto/rea v7.0.0) binary evidence, 19 ColourCube 3D LUTs, and engine tables are verified', () => {
+  const reaPath = path.join(templateDir, 'data', 'dst_rea_extracted.json');
+  const ccBundlePath = path.join(templateDir, 'data', 'dst_rea_colourcubes.txt');
+  assert.ok(fs.existsSync(reaPath), 'data/dst_rea_extracted.json must exist');
+  assert.ok(fs.existsSync(ccBundlePath), 'data/dst_rea_colourcubes.txt must exist');
+  const rea = JSON.parse(fs.readFileSync(reaPath, 'utf8'));
+  const ccBundle = JSON.parse(fs.readFileSync(ccBundlePath, 'utf8'));
+  assert.equal(rea.rea_evidence.tool, 'morluto/rea (rea-agents@7.0.0)');
+  assert.equal(rea.rea_evidence.binary_sha256, '0f2dd692cfa432245a2c1d96f4ba3573985992c59783105eaaf7d7c3a7280be8');
+  assert.equal(rea.rea_evidence.unwind_functions.total_entries, 24407);
+  assert.ok(rea.rea_evidence.hardcoded_ksh_shaders.length >= 30);
+  assert.equal(rea.colourcube_luts.count, 19);
+  assert.ok(rea.colourcube_luts.identity_max_error < 0.025);
+  assert.equal(ccBundle.count, 19);
+  assert.equal(rea.engine_tables.colourcube.source_verified, true);
+  assert.equal(rea.engine_tables.ambient_lighting.source_verified, true);
+  assert.equal(rea.engine_tables.camera_shake.source_verified, true);
+  assert.ok(Object.keys(rea.engine_tables.vfx_envelopes).length >= 7);
+});
+
 test('DST Godot 4.7.2 restoration passes QA-01~QA-10 formulas, 3-day simulation, and main scene checks', {
   skip: engine.available ? false : engine.error || 'Godot editor unavailable',
 }, t => {
