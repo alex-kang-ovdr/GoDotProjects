@@ -11,6 +11,7 @@ signal sfx_ready(kind: String, stream: AudioStreamWAV)
 const INDEX_PATH := "res://data/asset_index.json"
 const BUNDLED_DIR := "res://assets/bundled"
 const BUNDLED_ATLAS_JSON := "res://assets/bundled/web_atlas.json"
+const BUNDLED_MOTIONS_JSON := "res://assets/bundled/weapon_motions.json"
 const BUNDLED_SFX_DIR := "res://assets/bundled/sfx"
 
 static var instance: Node = null
@@ -22,6 +23,8 @@ var extracted_root := ""
 var atlas_texture: Texture2D = null
 var atlas_parts: Dictionary = {}   # id -> {"cutaway": AtlasTexture, "roof": AtlasTexture, "turret": AtlasTexture}
 var atlas_sprites: Dictionary = {} # key -> AtlasTexture (clouds, asteroids, crew, shots, explosions)
+var motion_texture: Texture2D = null
+var motion_frames: Dictionary = {} # key -> AtlasTexture (authentic Cosmoteer multi-frame weapon motions)
 var direct_cache: Dictionary = {}  # "id|variant" -> Texture2D
 var wav_cache: Dictionary = {}    # sfx_kind -> AudioStreamWAV
 var use_original_sprites := true
@@ -38,6 +41,7 @@ var _pending_meta: Dictionary = {}
 func _ready() -> void:
 	instance = self
 	load_index()
+	_load_bundled_weapon_motions()
 	if _load_bundled_atlas():
 		source_mode = "bundled"
 		if not OS.has_feature("web"):
@@ -77,6 +81,48 @@ func _load_bundled_atlas() -> bool:
 		return false
 	_apply_atlas(img, meta)
 	return loaded_count > 0
+
+
+func _load_bundled_weapon_motions() -> bool:
+	if not FileAccess.file_exists(BUNDLED_MOTIONS_JSON):
+		return false
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(BUNDLED_MOTIONS_JSON))
+	if not meta is Dictionary or not meta.has("frames"):
+		return false
+	var chunks: Array = meta.get("chunks", [])
+	if chunks.is_empty():
+		return false
+	var parts := PackedStringArray()
+	for cname in chunks:
+		var cpath := BUNDLED_DIR.path_join(str(cname))
+		if not FileAccess.file_exists(cpath):
+			return false
+		parts.append(FileAccess.get_file_as_string(cpath).strip_edges())
+	var raw := Marshalls.base64_to_raw("".join(parts))
+	if raw.is_empty():
+		return false
+	var img := Image.new()
+	var fmt := str(meta.get("format", "webp")).to_lower()
+	var err := img.load_webp_from_buffer(raw) if fmt == "webp" else img.load_png_from_buffer(raw)
+	if err != OK:
+		return false
+	motion_texture = ImageTexture.create_from_image(img)
+	motion_frames.clear()
+	var fdict: Dictionary = meta.get("frames", {})
+	for fk in fdict:
+		var r: Array = fdict[fk]
+		if r.size() == 4:
+			var at := AtlasTexture.new()
+			at.atlas = motion_texture
+			at.region = Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+			motion_frames[str(fk)] = at
+	return not motion_frames.is_empty()
+
+
+static func get_motion_frame(key: String) -> Texture2D:
+	if instance == null or not instance.use_original_sprites:
+		return null
+	return instance.motion_frames.get(key, null)
 
 
 func load_index() -> void:

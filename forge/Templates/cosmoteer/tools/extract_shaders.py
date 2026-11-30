@@ -134,6 +134,14 @@ RESTORED_PORTS: dict[str, dict[str, Any]] = {
         ],
         "effect": "Polar-coordinate segmented proximity-armed mine sensor ring & danger pulse (REA verified)",
     },
+    "assets/shaders/weapon_muzzle_flash.gdshader": {
+        "sources": [
+            "common_effects/fancy_light.shader",
+            "common_effects/particles/particle_light_emissive.shader",
+            "common_effects/particles/particle_dissolve.shader",
+        ],
+        "effect": "Directional muzzle blast cone, emissive fancy_light bloom & dissolve fade at animated barrel tip (REA verified)",
+    },
 }
 
 _INCLUDE_RE = re.compile(r'^\s*#include\s+"([^"]+)"', re.MULTILINE)

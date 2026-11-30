@@ -65,6 +65,10 @@ var beam_hit_kind := "miss"
 var pd_beams: Array[Dictionary] = []
 var last_muzzle_pos := Vector2.ZERO
 var last_muzzle_angle := 0.0
+var barrel_shot_age := PackedFloat32Array([99.0, 99.0])
+var single_shot_age := 99.0
+var shell_open_t := 0.0
+var rail_slide_t := 1.0
 var _mat_add: CanvasItemMaterial = null
 
 # GPU restored shader overlays
@@ -73,6 +77,7 @@ var _beam_rect: ColorRect = null
 var _tractor_rect: ColorRect = null
 var _fire_rect: ColorRect = null
 var _shock_rect: ColorRect = null
+var _muzzle_flash_rect: ColorRect = null
 
 
 func _ready() -> void:
@@ -90,6 +95,7 @@ func _setup_shaders() -> void:
 	_tractor_rect = _make_shader_rect("res://assets/shaders/tractor_beam.gdshader")
 	_fire_rect = _make_shader_rect("res://assets/shaders/fire_effect.gdshader")
 	_shock_rect = _make_shader_rect("res://assets/shaders/shockwave.gdshader")
+	_muzzle_flash_rect = _make_shader_rect("res://assets/shaders/weapon_muzzle_flash.gdshader")
 
 
 func _make_shader_rect(path: String) -> ColorRect:
@@ -126,6 +132,10 @@ func reset_demo() -> void:
 	recoil_offset = 0.0
 	chaingun_spin = 0.0
 	muzzle_flash = 0.0
+	barrel_shot_age = PackedFloat32Array([99.0, 99.0])
+	single_shot_age = 99.0
+	shell_open_t = 0.0
+	rail_slide_t = 1.0
 	weapon_heat = 0.0
 	target_max_hp = 12000.0
 	target_hp = target_max_hp
@@ -240,6 +250,15 @@ func step_demo(dt: float) -> void:
 	if dt <= 0.0:
 		return
 	elapsed += dt
+	single_shot_age = minf(99.0, single_shot_age + dt)
+	barrel_shot_age[0] = minf(99.0, barrel_shot_age[0] + dt)
+	barrel_shot_age[1] = minf(99.0, barrel_shot_age[1] + dt)
+	rail_slide_t = minf(1.0, rail_slide_t + dt * 3.8)
+	if demo_kind == "chaingun":
+		if playing and not out_of_range:
+			shell_open_t = minf(1.0, shell_open_t + dt / 0.6)
+		else:
+			shell_open_t = maxf(0.0, shell_open_t - dt / 1.2)
 	recoil_offset = move_toward(recoil_offset, 0.0, dt * 36.0)
 	muzzle_flash = maxf(0.0, muzzle_flash - dt * 6.5)
 	target_shield_flash = maxf(0.0, target_shield_flash - dt * 3.2)
@@ -411,8 +430,13 @@ func _fire_projectile() -> void:
 			"crew_stun_radius": float(oc_prof.get("crew_stun_radius", 0.0)),
 		})
 		shots_fired += 1
+	single_shot_age = 0.0
+	rail_slide_t = 0.0
+	barrel_shot_age[posmod(shots_fired - 1, 2)] = 0.0
 	muzzle_flash = 1.0
-	recoil_offset = clampf(float(params.get("recoil", 12.0)) * (0.11 if overclock_enabled else 0.07), 1.5, 13.0)
+	var m_spec := WeaponRigs.get_weapon_motion(weapon_id, _warhead_from_demo_kind())
+	var m_rec_px := float(m_spec.get("recoil_px", 7.0)) if not m_spec.is_empty() else 7.0
+	recoil_offset = 0.0 if m_rec_px <= 0.01 else clampf(float(params.get("recoil", 12.0)) * (0.11 if overclock_enabled else 0.07), 1.5, 13.0)
 	if sfx != null:
 		sfx.play("shot_" + ("missile" if demo_kind.begins_with("missile") or demo_kind == "mine" else demo_kind))
 
@@ -778,6 +802,26 @@ func _sync_shader_overlays() -> void:
 				mat.set_shader_parameter("progress", t)
 			_shock_rect.visible = true
 
+	# 5. Weapon Muzzle Flash GPU Shader (fancy_light + particle_dissolve)
+	if _muzzle_flash_rect != null:
+		var show_mf := muzzle_flash > 0.08 and not beam_active and last_muzzle_pos.length_squared() > 1.0
+		_muzzle_flash_rect.visible = show_mf
+		if show_mf:
+			var rig_mf := _arena_rig()
+			var mf_sz_c: Vector2 = rig_mf.get("muzzle_size", Vector2(1.6, 1.2))
+			var mf_len := maxf(34.0, mf_sz_c.x * _arena_cell_px() * 1.45)
+			var mf_wid := maxf(24.0, mf_sz_c.y * _arena_cell_px() * 1.35)
+			var fdir := Vector2.from_angle(last_muzzle_angle)
+			_muzzle_flash_rect.size = Vector2(mf_len, mf_wid)
+			_muzzle_flash_rect.position = last_muzzle_pos - fdir.orthogonal() * (mf_wid * 0.5) - fdir * (mf_len * 0.14)
+			_muzzle_flash_rect.rotation = last_muzzle_angle
+			var mf_mat: ShaderMaterial = _muzzle_flash_rect.material as ShaderMaterial
+			if mf_mat != null:
+				mf_mat.set_shader_parameter("core_color", Color(1.0, 0.97, 0.86, 1.0))
+				mf_mat.set_shader_parameter("flash_color", Color.html(str(rig_mf.get("glow", "#ff8428"))))
+				mf_mat.set_shader_parameter("flash_progress", clampf(1.0 - muzzle_flash, 0.0, 1.0))
+				mf_mat.set_shader_parameter("intensity", 1.35 if overclock_enabled else 1.1)
+
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), SPACE, true)
@@ -827,6 +871,8 @@ func _draw() -> void:
 	if wtex == null:
 		wtex = AssetLoader.get_part_texture(weapon_id, "base" if ttex != null else "cutaway")
 	var w_scale := cell_px / 44.0
+	var motion := WeaponRigs.get_weapon_motion(weapon_id, wk)
+	var m_mode := str(motion.get("motion_mode", ""))
 	if wtex != null:
 		var ww := maxf(1.0, float(wtex.get_width()))
 		var wh := maxf(1.0, float(wtex.get_height()))
@@ -835,10 +881,88 @@ func _draw() -> void:
 		draw_texture_rect(wtex, Rect2(-b_draw * 0.5, b_draw), false, Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
 	if ttex != null:
-		var t_draw := Vector2(float(ttex.get_width()), float(ttex.get_height())) * w_scale
-		draw_set_transform(piv_scr - rec_vec, turret_angle + PI * 0.5, Vector2.ONE)
-		draw_texture_rect(ttex, Rect2(-t_draw * 0.5, t_draw), false, Color.WHITE)
-		draw_set_transform(Vector2.ZERO)
+		var draw_rot := turret_angle + PI * 0.5
+		if m_mode == "twin_alternating_recoil":
+			var htex := AssetLoader.get_motion_frame(str(motion.get("housing_key", "")))
+			var ltex := AssetLoader.get_motion_frame(WeaponRigs.sample_recoil_frame(motion, barrel_shot_age[0]))
+			var rtex := AssetLoader.get_motion_frame(WeaponRigs.sample_recoil_frame(motion, barrel_shot_age[1]))
+			if htex != null and ltex != null and rtex != null:
+				var offs: Array = motion.get("barrel_offsets_cells", [[-0.5, -1.0], [0.5, -1.0]])
+				var b_cells: Array = motion.get("barrel_size_cells", [1.0, 2.0])
+				var h_cells: Array = motion.get("housing_size_cells", [2.0, 2.0])
+				var b_sz := Vector2(float(b_cells[0]), float(b_cells[1])) * cell_px
+				var h_sz := Vector2(float(h_cells[0]), float(h_cells[1])) * cell_px
+				var loff := Vector2(float(offs[0][0]), float(offs[0][1])) * cell_px
+				var roff := Vector2(float(offs[1][0]), float(offs[1][1])) * cell_px
+				draw_set_transform(piv_scr + loff.rotated(draw_rot), draw_rot, Vector2.ONE)
+				draw_texture_rect(ltex, Rect2(-b_sz * 0.5, b_sz), false, Color.WHITE)
+				var r_sc := Vector2(-1.0, 1.0) if bool(motion.get("mirror_right_barrel", false)) else Vector2.ONE
+				draw_set_transform(piv_scr + roff.rotated(draw_rot), draw_rot, r_sc)
+				draw_texture_rect(rtex, Rect2(-b_sz * 0.5, b_sz), false, Color.WHITE)
+				draw_set_transform(piv_scr, draw_rot, Vector2.ONE)
+				draw_texture_rect(htex, Rect2(-h_sz * 0.5, h_sz), false, Color.WHITE)
+				draw_set_transform(Vector2.ZERO)
+			else:
+				var t_draw_fb := Vector2(float(ttex.get_width()), float(ttex.get_height())) * w_scale
+				draw_set_transform(piv_scr - rec_vec, draw_rot, Vector2.ONE)
+				draw_texture_rect(ttex, Rect2(-t_draw_fb * 0.5, t_draw_fb), false, Color.WHITE)
+				draw_set_transform(Vector2.ZERO)
+		else:
+			var draw_t: Texture2D = ttex
+			var t_cells: Variant = null
+			if m_mode == "barrel_recoil":
+				var ft := AssetLoader.get_motion_frame(WeaponRigs.sample_recoil_frame(motion, single_shot_age))
+				if ft != null:
+					draw_t = ft
+					t_cells = motion.get("turret_scale_cells")
+			elif m_mode == "rotary_shell_spin":
+				var fk := WeaponRigs.sample_loop_frame(motion, elapsed, 1.0 + 4.5 * chaingun_spin) if (chaingun_spin > 0.05 or muzzle_flash > 0.05) else str(motion.get("rest_frame", ""))
+				var ft_cg := AssetLoader.get_motion_frame(fk)
+				if ft_cg != null:
+					draw_t = ft_cg
+					t_cells = motion.get("turret_scale_cells")
+			elif m_mode == "beam_loop":
+				var bk := WeaponRigs.sample_loop_frame(motion, elapsed, 1.25 if overclock_enabled else 1.0) if beam_active else str(motion.get("rest_frame", ""))
+				var ft_b := AssetLoader.get_motion_frame(bk)
+				if ft_b != null:
+					draw_t = ft_b
+					t_cells = motion.get("turret_scale_cells")
+			var t_draw := Vector2(float(t_cells[0]), float(t_cells[1])) * cell_px if (t_cells is Array and (t_cells as Array).size() >= 2) else Vector2(float(draw_t.get_width()), float(draw_t.get_height())) * w_scale
+			draw_set_transform(piv_scr - rec_vec, draw_rot, Vector2.ONE)
+			draw_texture_rect(draw_t, Rect2(-t_draw * 0.5, t_draw), false, Color.WHITE)
+			draw_set_transform(Vector2.ZERO)
+			if m_mode == "rotary_shell_spin":
+				var sh_tex := AssetLoader.get_motion_frame(WeaponRigs.sample_shell_frame(motion, shell_open_t))
+				if sh_tex != null:
+					var soff_a: Array = motion.get("shell_offset_cells", [0.0, -1.0])
+					var ssz_a: Array = motion.get("shell_size_cells", [3.0, 4.0])
+					var soff := Vector2(float(soff_a[0]), float(soff_a[1])) * cell_px
+					var ssz := Vector2(float(ssz_a[0]), float(ssz_a[1])) * cell_px
+					draw_set_transform(wpos + soff.rotated(PI * 0.5), PI * 0.5, Vector2.ONE)
+					draw_texture_rect(sh_tex, Rect2(-ssz * 0.5, ssz), false, Color.WHITE)
+					draw_set_transform(Vector2.ZERO)
+	elif m_mode in ["fixed_overlay_loop", "silo_launch", "railgun_charge_slide"]:
+		var ov_on := beam_active or single_shot_age < 0.85 or muzzle_flash > 0.05
+		var okey_a := WeaponRigs.sample_loop_frame(motion, elapsed, 1.5) if ov_on else str(motion.get("rest_frame", ""))
+		var otex_a := AssetLoader.get_motion_frame(okey_a)
+		if otex_a != null:
+			var ooff_a: Array = motion.get("overlay_offset_cells", [0.0, 0.0])
+			var osz_a: Array = motion.get("overlay_size_cells", [2.0, 2.0])
+			var ooff := Vector2(float(ooff_a[0]), float(ooff_a[1])) * cell_px
+			var osz := Vector2(float(osz_a[0]), float(osz_a[1])) * cell_px
+			draw_set_transform(wpos + ooff.rotated(PI * 0.5), PI * 0.5, Vector2.ONE)
+			draw_texture_rect(otex_a, Rect2(-osz * 0.5, osz), false, Color.WHITE)
+			draw_set_transform(Vector2.ZERO)
+		if m_mode == "railgun_charge_slide" and rail_slide_t < 0.98:
+			var gtex_a := AssetLoader.get_motion_frame(str(motion.get("glow_key", "")))
+			if gtex_a != null:
+				var ys_a: Array = motion.get("glow_slide_y_cells", [1.1, -1.85])
+				var gsz_a: Array = motion.get("glow_size_cells", [2.0, 3.0])
+				var gy_a := lerpf(float(ys_a[0]), float(ys_a[1]), rail_slide_t) * cell_px
+				var gsz := Vector2(float(gsz_a[0]), float(gsz_a[1])) * cell_px
+				draw_set_transform(wpos + Vector2(0.0, gy_a).rotated(PI * 0.5), PI * 0.5, Vector2.ONE)
+				draw_texture_rect(gtex_a, Rect2(-gsz * 0.5, gsz), false, Color(0.75, 0.96, 1.0, 1.0 - rail_slide_t * 0.65))
+				draw_set_transform(Vector2.ZERO)
 
 	# Authentic Cosmoteer beam textures & aperture/impact flares (Mining twin salvage beams, Resonance wave, Ion spikes)
 	if beam_active and demo_kind in ["ion", "resonance", "mining"]:

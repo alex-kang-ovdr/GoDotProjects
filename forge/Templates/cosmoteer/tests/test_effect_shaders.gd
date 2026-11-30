@@ -5,6 +5,7 @@ const FlightView := preload("res://ui/flight_view.gd")
 const ShipDesign := preload("res://sim/ship_design.gd")
 const ShipBattle := preload("res://sim/ship_battle.gd")
 const CombatSystems := preload("res://sim/combat_systems.gd")
+const WeaponRigs := preload("res://sim/weapon_rigs.gd")
 
 var checks := 0
 var failed := 0
@@ -22,10 +23,10 @@ func _check(ok: bool, label: String) -> void:
 
 
 func test() -> void:
-	# 1. Verify shader_catalog.json covers all 149 original Cosmoteer shaders & 14 restored ports (including 6 REA ports)
+	# 1. Verify shader_catalog.json covers all 149 original Cosmoteer shaders & 15 restored ports (including 7 REA ports)
 	var cat: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/shader_catalog.json"))
 	_check(cat is Dictionary and int(cat.get("summary", {}).get("total_original_shaders", 0)) >= 149, "shader_catalog.json catalogs >= 149 original Cosmoteer .shader files")
-	_check(int(cat.get("summary", {}).get("restored_gdshaders", 0)) == 14, "shader_catalog.json maps all 14 restored .gdshader ports")
+	_check(int(cat.get("summary", {}).get("restored_gdshaders", 0)) == 15, "shader_catalog.json maps all 15 restored .gdshader ports")
 
 	# 2. Verify all 14 .gdshader files load cleanly as Godot Shader resources & REA manifest loads
 	for key in ShaderFx.SHADER_PATHS:
@@ -41,12 +42,12 @@ func test() -> void:
 	_check(absf(CombatSystems.railgun_stack_multiplier(1, 0.20, false) - 1.20) < 0.001, "Railgun 1-accelerator multiplier = 1.20")
 	_check(CombatSystems.railgun_stack_multiplier(4, 0.20, true) > CombatSystems.railgun_stack_multiplier(4, 0.20, false), "Railgun overclock exponent (0.9) exceeds normal (0.8) on multi-accelerator chains")
 
-	# 3. Verify live ShaderFx GPU pool mounts on FlightView and drives all 14 effect types
+	# 3. Verify live ShaderFx GPU pool mounts on FlightView and drives all 15 effect types
 	var view := FlightView.new()
 	view.size = Vector2(960, 560)
 	root.add_child(view)
 	await process_frame
-	_check(view.shader_fx != null and view.shader_fx.shaders.size() == 14, "FlightView mounts ShaderFx with all 14 live shaders loaded")
+	_check(view.shader_fx != null and view.shader_fx.shaders.size() == 15, "FlightView mounts ShaderFx with all 15 live shaders loaded")
 
 	var player_design := ShipDesign.new()
 	player_design.dreadnought_battleship()
@@ -57,10 +58,15 @@ func test() -> void:
 	battle.set_flight_input(Vector2.RIGHT, 0.0)
 	battle.step(0.6)
 
-	# Inject synthetic active effects to verify all 14 pooled GPU shaders
+	# Inject synthetic active effects to verify all 15 pooled GPU shaders
 	var any_uid: int = int(battle.enemy.parts.keys()[0])
 	battle.enemy.parts[any_uid]["fire"] = 0.8
 	battle.enemy.parts[any_uid]["heat"] = 85.0
+	for p_uid in battle.player.parts:
+		var pp: Dictionary = battle.player.parts[p_uid]
+		if not WeaponRigs.get_rig(str(pp.get("id", ""))).is_empty():
+			pp["last_shot_tick"] = battle._tick
+			break
 	battle.ion_beams.append({"from": battle.player.position, "to": battle.enemy.position, "side": "player", "hit_kind": "hull", "beam_kind": "ion", "strength": 1.4})
 	battle.ion_beams.append({"from": battle.player.position, "to": battle.enemy.position, "side": "player", "hit_kind": "tractor", "beam_kind": "tractor", "strength": 1.1})
 	battle.ion_beams.append({"from": battle.player.position, "to": battle.enemy.position, "side": "player", "hit_kind": "hull", "beam_kind": "resonance", "strength": 1.3})
@@ -91,6 +97,7 @@ func test() -> void:
 	_check(int(counts.get("mine_armed", 0)) >= 1, "mine_armed.gdshader active on armed proximity mine")
 	_check(int(counts.get("ftl_warp", 0)) >= 1, "ftl_warp.gdshader active on FTL warp burst")
 	_check(int(counts.get("shockwave", 0)) >= 1, "shockwave.gdshader active on EMP blast shockwave")
+	_check(int(counts.get("weapon_muzzle_flash", 0)) >= 1, "weapon_muzzle_flash.gdshader active on firing weapon muzzle")
 
 	print("Effect shader checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

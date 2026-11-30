@@ -11,6 +11,8 @@
     "assets/bundled/web_atlas_00.txt",
     "assets/bundled/web_atlas_01.txt",
     "assets/bundled/web_atlas_02.txt",
+    "assets/bundled/weapon_motions.json",
+    "assets/bundled/weapon_motions_00.txt",
     "assets/shaders/shield_arc.gdshader",
     "assets/shaders/ion_beam.gdshader",
     "assets/shaders/thruster_plume.gdshader",
@@ -26,6 +28,7 @@
     "assets/shaders/heat_shimmer.gdshader",
     "assets/shaders/railgun_ring.gdshader",
     "assets/shaders/mine_armed.gdshader",
+    "assets/shaders/weapon_muzzle_flash.gdshader",
     "assets/bundled/sfx/manifest.json",
     "assets/bundled/sfx/destroyed.txt",
     "assets/bundled/sfx/engine_room.txt",
@@ -58,7 +61,8 @@
     "data/shader_catalog.json",
     "data/asset_index.json",
     "data/extracted_rules.json",
-    "data/rea_reconstruction.json"
+    "data/rea_reconstruction.json",
+    "data/weapon_motions.json"
   ],
   "guideOrder": [
     "sim/asset_loader.gd",

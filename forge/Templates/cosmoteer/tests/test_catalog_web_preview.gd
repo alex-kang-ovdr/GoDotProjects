@@ -61,7 +61,7 @@ func run() -> void:
 	})
 	_check(preview._base_sprite.visible and preview._base_sprite.texture != null, "CatalogWebPreview renders open Cosmoteer door")
 
-	# Verify exact .rules turret pivot & alternating twin-barrel muzzle spawn on Deck Cannon
+	# Verify exact .rules turret pivot & alternating twin-barrel muzzle spawn + independent barrel recoil frames on Deck Cannon
 	preview.apply_preview_state({
 		"part_id": "cosmoteer.cannon_deck",
 		"item_type": "part",
@@ -71,17 +71,23 @@ func run() -> void:
 		"sim_state": "idle",
 		"trigger_shot": true,
 	})
+	preview._process(0.05)
 	_check(absf(preview._turret_sprite.position.y - (-0.59 * 44.0)) < 0.5, "Deck Cannon turret sits on exact .rules pivot (0, -0.59 cells)")
+	_check(preview._barrel_left_sprite.visible and preview._barrel_right_sprite.visible, "Deck Cannon renders separated independent left & right barrel sprites behind housing")
+	_check(preview._active_motion_frame_key == "cannon_deck_b1|cannon_deck_b0", "Deck Cannon first shot recoils left barrel (b1) while right barrel remains extended (b0): " + preview._active_motion_frame_key)
+	_check(preview._muzzle_flash_rect.visible, "Deck Cannon activates weapon_muzzle_flash.gdshader on discharge")
 	_check(preview._active_shots.size() >= 1, "Deck Cannon spawns live projectile on trigger_shot")
 	var first_shot: Dictionary = preview._active_shots[0]
 	var first_pos: Vector2 = first_shot.pos
 	preview.apply_preview_state({"trigger_shot": true})
+	preview._process(0.05)
 	var second_shot: Dictionary = preview._active_shots[1]
 	var second_pos: Vector2 = second_shot.pos
 	_check(first_pos.y < preview._turret_sprite.position.y - 100.0, "Deck Cannon projectile spawns at forward barrel tip (+3.05 cells ahead of pivot)")
 	_check(signf(first_pos.x) != signf(second_pos.x) and absf(first_pos.x - second_pos.x) > 30.0, "Deck Cannon alternates left and right twin barrels (±0.50 cells)")
+	_check(preview._active_motion_frame_key == "cannon_deck_b2|cannon_deck_b1", "Deck Cannon second shot recoils right barrel (b1) while left advances (b2): " + preview._active_motion_frame_key)
 
-	# Verify Railgun concentric rings & Chaingun brass casings + 23 extracted Cosmoteer VFX sprites
+	# Verify Railgun concentric rings + sliding projectile_glow & charge lights
 	preview.apply_preview_state({
 		"part_id": "cosmoteer.railgun_launcher",
 		"item_type": "part",
@@ -93,17 +99,23 @@ func run() -> void:
 	})
 	preview._process(0.08)
 	_check(preview._active_rings.size() >= 1, "Railgun spawns concentric shockwave rings along bolt trajectory")
+	_check(preview._motion_overlay_sprite.visible and preview._railgun_glow_sprite.visible, "Railgun renders animated charge lights and sliding projectile_glow")
 
+	# Verify Chaingun brass casings + armored defensive_shell opening + spinning rotary blur barrel
 	preview.apply_preview_state({
 		"part_id": "cosmoteer.chaingun",
 		"item_type": "part",
 		"size_w": 3,
 		"size_h": 6,
 		"visual_layer": "composite",
-		"sim_state": "idle",
+		"sim_state": "fire",
 		"trigger_shot": true,
 	})
+	preview._process(0.18)
 	_check(preview._active_casings.size() >= 1, "Chaingun ejects brass shell casings on shot")
+	_check(preview._motion_overlay_sprite.visible and preview._shell_open_t > 0.5, "Chaingun opens armored defensive_shell clamshell during fire")
+	_check(preview._active_motion_frame_key.begins_with("chaingun_rot"), "Chaingun animates rotary blur barrel sequence: " + preview._active_motion_frame_key)
+	_check(AssetLoader.instance != null and AssetLoader.instance.motion_frames.size() == 107, "AssetLoader bundles all 107 authentic Cosmoteer weapon motion frames")
 
 	for vfx_key in [
 		"muzzle_laser_small", "muzzle_laser_large", "muzzle_cannon", "muzzle_chaingun",

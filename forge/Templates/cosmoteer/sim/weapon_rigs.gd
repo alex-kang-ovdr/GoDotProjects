@@ -457,3 +457,63 @@ static func get_thruster_rig(part_id: String) -> Dictionary:
 
 static func is_thruster_part(part_id: String) -> bool:
 	return THRUSTER_RIGS.has(part_id)
+
+
+const WEAPON_MOTIONS_PATH := "res://data/weapon_motions.json"
+static var _motions_cache: Dictionary = {}
+
+
+static func get_motion_manifest() -> Dictionary:
+	if not _motions_cache.is_empty():
+		return _motions_cache
+	if FileAccess.file_exists(WEAPON_MOTIONS_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(WEAPON_MOTIONS_PATH))
+		if parsed is Dictionary:
+			_motions_cache = parsed
+			return _motions_cache
+	return {}
+
+
+static func get_weapon_motion(part_id: String, warhead_kind: String = "") -> Dictionary:
+	var weapons: Dictionary = get_motion_manifest().get("weapons", {})
+	if part_id == "cosmoteer.missile_launcher" and not warhead_kind.is_empty():
+		var wk_id := "cosmoteer.missile_launcher_" + warhead_kind
+		if weapons.has(wk_id):
+			return weapons[wk_id]
+	if weapons.has(part_id):
+		return weapons[part_id]
+	return {}
+
+
+## Cosmoteer PartGraphics.UpdateSprites + ResetAnimationTrigger + ClampAnimation frame sampler.
+static func sample_recoil_frame(motion: Dictionary, time_since_shot: float) -> String:
+	var rest := str(motion.get("rest_frame", ""))
+	var seq: Array = motion.get("fire_sequence", [])
+	if seq.is_empty() or time_since_shot < 0.0:
+		return rest
+	var interval := maxf(0.01, float(motion.get("animation_interval", 0.0625)))
+	var idx := int(floor(time_since_shot / interval))
+	if bool(motion.get("clamp_animation", true)):
+		if idx >= seq.size():
+			return rest
+		return str(seq[idx])
+	return str(seq[posmod(idx, seq.size())])
+
+
+## Cosmoteer PartGraphics.OnAnimationSpeedFactorChanged continuous loop sampler.
+static func sample_loop_frame(motion: Dictionary, elapsed: float, speed_mult: float = 1.0) -> String:
+	var seq: Array = motion.get("fire_sequence", [])
+	if seq.is_empty():
+		return str(motion.get("rest_frame", ""))
+	var interval := maxf(0.008, float(motion.get("animation_interval", 0.08)) / maxf(0.1, speed_mult))
+	var idx := posmod(int(floor(maxf(0.0, elapsed) / interval)), seq.size())
+	return str(seq[idx])
+
+
+## Cosmoteer PartOpenCloseSprite + PartValueTween defensive_shell sampler (open_t in [0, 1]).
+static func sample_shell_frame(motion: Dictionary, open_t: float) -> String:
+	var shells: Array = motion.get("shell_frames", [])
+	if shells.is_empty():
+		return ""
+	var idx := clampi(int(round(clampf(open_t, 0.0, 1.0) * float(shells.size() - 1))), 0, shells.size() - 1)
+	return str(shells[idx])

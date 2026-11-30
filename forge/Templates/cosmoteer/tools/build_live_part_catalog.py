@@ -503,6 +503,11 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
     rules_doc = json.loads((ROOT / "data" / "extracted_rules.json").read_text(encoding="utf-8"))
     dll_doc = json.loads((ROOT / "data" / "dll_mechanics.json").read_text(encoding="utf-8"))
     idx_doc = json.loads((ROOT / "data" / "asset_index.json").read_text(encoding="utf-8"))
+    motions_path = ROOT / "data" / "weapon_motions.json"
+    motions_doc = json.loads(motions_path.read_text(encoding="utf-8")) if motions_path.is_file() else {}
+    weapon_motions = motions_doc.get("weapons") or {}
+    shader_cat_path = ROOT / "data" / "shader_catalog.json"
+    shader_cat_doc = json.loads(shader_cat_path.read_text(encoding="utf-8")) if shader_cat_path.is_file() else {}
     ko_names = parse_shipyard_ko_names()
     extra_stats = parse_combat_extra_stats()
     weapon_rigs = parse_weapon_rigs()
@@ -603,6 +608,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
             "has_overclock": has_overclock,
             "sfx": infer_sfx_kind(pid),
             "rig": weapon_rigs.get(pid),
+            "motion": weapon_motions.get(pid),
             "thruster_rig": thruster_rigs.get(pid),
             "verification": {
                 "cutaway": "cutaway" in rects,
@@ -665,6 +671,7 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
             "has_overclock": True,
             "sfx": "shot_missile",
             "rig": weapon_rigs.get(vid),
+            "motion": weapon_motions.get(vid),
             "verification": {
                 "cutaway": bool(srect),
                 "roof": True,
@@ -795,6 +802,13 @@ def build_catalog_payload(data_root: Path) -> dict[str, Any]:
         "ext_cell_px": ext_meta["cell_px"],
         "extraction_summary": idx_doc.get("summary", {}),
         "dll_version": dll_doc.get("version", 13),
+        "rea_summary": {
+            "shader_count": int((shader_cat_doc.get("summary") or {}).get("restored_gdshaders", 15)),
+            "hlsl_source_count": int((shader_cat_doc.get("summary") or {}).get("covered_original_sources", 44)),
+            "motion_frame_count": int((motions_doc.get("atlas") or {}).get("frame_count", 107)),
+            "motion_weapon_count": len(weapon_motions),
+            "motion_controller_count": int((motions_doc.get("rea_motion_evidence") or {}).get("types_inspected", 15)),
+        },
         "atlas_uri": main_atlas_uri,
         "normal_atlas_uri": ext_atlases["uris"]["normal"],
         "damage_atlas_uri": ext_atlases["uris"]["damage"],
@@ -2207,8 +2221,9 @@ function renderHeaderSummary() {
   const nNorm = parts.filter(p => p.verification.normal).length;
   const nMod = parts.filter(p => isPartModified(p.id)).length;
   const ex = CATALOG_DATA.extraction_summary || {};
+  const rea = CATALOG_DATA.rea_summary || {};
   document.getElementById("hdr-summary").textContent =
-    `총 ${parts.length}종 (원작 테란 ${nTerran}파트 + 미사일 탄두 5종 + 도어·외벽 2종) · 분리 회전포탑 ${nTurret}종 · 청사진 ${nBp}종 · 노멀맵 ${nNorm}종 · REA 복원 14 GPU 셰이더(원작 41 HLSL) · 무결성 추출 ${(ex.extracted_files || 12085).toLocaleString()}파일 (누락 ${ex.missing_files || 0}) · DLL v${CATALOG_DATA.dll_version}` +
+    `총 ${parts.length}종 (원작 테란 ${nTerran}파트 + 미사일 탄두 5종 + 도어·외벽 2종) · 분리 회전포탑 ${nTurret}종 · 청사진 ${nBp}종 · 노멀맵 ${nNorm}종 · REA 복원 ${rea.shader_count || 15} GPU 셰이더(원작 ${rea.hlsl_source_count || 44} HLSL) · 무기 모션 ${rea.motion_frame_count || 107}프레임 · 무결성 추출 ${(ex.extracted_files || 12085).toLocaleString()}파일 (누락 ${ex.missing_files || 0}) · DLL v${CATALOG_DATA.dll_version}` +
     (nMod > 0 ? ` · 수정됨 ${nMod}건` : "");
 }
 
@@ -2312,6 +2327,7 @@ function renderDerivedChips() {
     ["청사진(Blueprint)", v.blueprint],
     ["노멀맵(Normal)", v.normal],
     ...(v.damage_33_66 ? [["손상(_33/_66)", true]] : []),
+    ...(p.motion ? [[`REA 무기 모션: ${p.motion.motion_mode} (${(p.motion.fire_sequence || []).length}f · ${p.motion.rotate_speed_deg || 0}°/s)`, true]] : []),
   ];
   document.getElementById("verify-chips").innerHTML =
     vChips.map(([lbl, ok]) => `<span class="chip ${ok ? "ok" : ""}">${ok ? "✓" : "·"} ${lbl}</span>`).join("") +

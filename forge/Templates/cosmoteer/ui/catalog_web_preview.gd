@@ -21,6 +21,7 @@ const FTL_WARP_SHADER_PATH := "res://assets/shaders/ftl_warp.gdshader"
 const HEAT_SHIMMER_SHADER_PATH := "res://assets/shaders/heat_shimmer.gdshader"
 const RAILGUN_RING_SHADER_PATH := "res://assets/shaders/railgun_ring.gdshader"
 const MINE_ARMED_SHADER_PATH := "res://assets/shaders/mine_armed.gdshader"
+const WEAPON_MUZZLE_FLASH_SHADER_PATH := "res://assets/shaders/weapon_muzzle_flash.gdshader"
 
 const BG_COLOR := Color("#040a13")
 const GRID_COLOR := Color(0.20, 0.48, 0.68, 0.30)
@@ -59,6 +60,10 @@ var _bg_grid: BgGrid2D
 var _part_root: Node2D
 var _base_sprite: Sprite2D
 var _turret_sprite: Sprite2D
+var _barrel_left_sprite: Sprite2D
+var _barrel_right_sprite: Sprite2D
+var _motion_overlay_sprite: Sprite2D
+var _railgun_glow_sprite: Sprite2D
 var _compare_right_sprite: Sprite2D
 var _fg_overlay: FgOverlay2D
 
@@ -79,6 +84,8 @@ var _railgun_ring_rect: ColorRect
 var _railgun_ring_mat: ShaderMaterial
 var _mine_ring_rect: ColorRect
 var _mine_ring_mat: ShaderMaterial
+var _muzzle_flash_rect: ColorRect
+var _muzzle_flash_mat: ShaderMaterial
 var _plume_rects: Array[ColorRect] = []
 var _plume_mats: Array[ShaderMaterial] = []
 var _plume_mask_tex: Texture2D = null
@@ -134,6 +141,12 @@ var is_beam := false
 
 var _shot_counter := 0
 var _active_barrel_idx := 0
+var _barrel_shot_age := PackedFloat32Array([99.0, 99.0])
+var _single_shot_age := 99.0
+var _shell_open_t := 0.0
+var _cg_spin := 0.0
+var _rail_slide_t := 1.0
+var _active_motion_frame_key := ""
 var _active_shots: Array[Dictionary] = []
 var _active_rings: Array[Dictionary] = []
 var _active_casings: Array[Dictionary] = []
@@ -297,6 +310,8 @@ func _load_shaders() -> void:
 	_railgun_ring_mat.shader = load(RAILGUN_RING_SHADER_PATH) as Shader
 	_mine_ring_mat = ShaderMaterial.new()
 	_mine_ring_mat.shader = load(MINE_ARMED_SHADER_PATH) as Shader
+	_muzzle_flash_mat = ShaderMaterial.new()
+	_muzzle_flash_mat.shader = load(WEAPON_MUZZLE_FLASH_SHADER_PATH) as Shader
 
 	_add_canvas_mat = CanvasItemMaterial.new()
 	_add_canvas_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -321,11 +336,39 @@ func _build_scene_graph() -> void:
 	_base_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_part_root.add_child(_base_sprite)
 
+	_barrel_left_sprite = Sprite2D.new()
+	_barrel_left_sprite.material = _turret_mat
+	_barrel_left_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_barrel_left_sprite.z_index = 1
+	_barrel_left_sprite.visible = false
+	_part_root.add_child(_barrel_left_sprite)
+
+	_barrel_right_sprite = Sprite2D.new()
+	_barrel_right_sprite.material = _turret_mat
+	_barrel_right_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_barrel_right_sprite.z_index = 1
+	_barrel_right_sprite.visible = false
+	_part_root.add_child(_barrel_right_sprite)
+
 	_turret_sprite = Sprite2D.new()
 	_turret_sprite.material = _turret_mat
 	_turret_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_turret_sprite.z_index = 2
 	_part_root.add_child(_turret_sprite)
+
+	_motion_overlay_sprite = Sprite2D.new()
+	_motion_overlay_sprite.material = _base_mat
+	_motion_overlay_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_motion_overlay_sprite.z_index = 3
+	_motion_overlay_sprite.visible = false
+	_part_root.add_child(_motion_overlay_sprite)
+
+	_railgun_glow_sprite = Sprite2D.new()
+	_railgun_glow_sprite.material = _add_canvas_mat
+	_railgun_glow_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_railgun_glow_sprite.z_index = 4
+	_railgun_glow_sprite.visible = false
+	_part_root.add_child(_railgun_glow_sprite)
 
 	_compare_right_sprite = Sprite2D.new()
 	_compare_right_sprite.material = _compare_mat
@@ -392,6 +435,13 @@ func _build_scene_graph() -> void:
 	_mine_ring_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_part_root.add_child(_mine_ring_rect)
 
+	_muzzle_flash_rect = ColorRect.new()
+	_muzzle_flash_rect.material = _muzzle_flash_mat
+	_muzzle_flash_rect.visible = false
+	_muzzle_flash_rect.z_index = 6
+	_muzzle_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_muzzle_flash_rect)
+
 	_shield_rect = ColorRect.new()
 	_shield_rect.material = _shield_mat
 	_shield_rect.visible = false
@@ -433,6 +483,10 @@ func _build_scene_graph() -> void:
 
 func _current_rig() -> Dictionary:
 	return WeaponRigs.get_rig(part_id)
+
+
+func _current_motion() -> Dictionary:
+	return WeaponRigs.get_weapon_motion(part_id)
 
 
 func _current_thruster_rig() -> Dictionary:
@@ -517,6 +571,12 @@ func _clear_live_vfx() -> void:
 	_active_smoke.clear()
 	_active_exhaust.clear()
 	_exhaust_accum = 0.0
+	_barrel_shot_age = PackedFloat32Array([99.0, 99.0])
+	_single_shot_age = 99.0
+	_shell_open_t = 0.0
+	_cg_spin = 0.0
+	_rail_slide_t = 1.0
+	_active_motion_frame_key = ""
 
 
 func _poll_js_bridge() -> void:
@@ -624,6 +684,15 @@ func _current_sweep_rad(phase: String) -> float:
 	if not _turret_sprite.visible:
 		return 0.0
 	if phase == "charge" or phase == "fire":
+		var motion := _current_motion()
+		if not motion.is_empty():
+			var rot_spd := float(motion.get("rotate_speed_deg", 60.0))
+			if rot_spd <= 0.01:
+				return 0.0
+			var arc_deg := float(motion.get("firing_arc_deg", 120.0))
+			var arc_amp := clampf(deg_to_rad(arc_deg) * 0.22, 0.14, 0.40)
+			var rate := clampf(rot_spd / 42.0, 0.75, 4.8)
+			return sin(sim_time * rate) * arc_amp
 		return sin(sim_time * 1.9) * 0.22
 	return 0.0
 
@@ -668,6 +737,12 @@ func _trigger_weapon_discharge() -> void:
 	var muzzles: Array = rig.get("muzzles", [Vector2(1.0, 0.0)])
 	_active_barrel_idx = posmod(_shot_counter, maxi(1, muzzles.size()))
 	_shot_counter += 1
+	_single_shot_age = 0.0
+	_rail_slide_t = 0.0
+	_barrel_shot_age[posmod(_active_barrel_idx, 2)] = 0.0
+	if part_id == "cosmoteer.chaingun":
+		_shell_open_t = maxf(_shell_open_t, 0.45)
+		_cg_spin = maxf(_cg_spin, 0.35)
 	if bool(rig.get("is_beam", false)):
 		return
 
@@ -819,6 +894,10 @@ func _apply_normal_to_mat(mat: ShaderMaterial, key: String, enable_bump: bool) -
 func _rebuild_part_visuals() -> void:
 	_base_sprite.visible = false
 	_turret_sprite.visible = false
+	_barrel_left_sprite.visible = false
+	_barrel_right_sprite.visible = false
+	_motion_overlay_sprite.visible = false
+	_railgun_glow_sprite.visible = false
 	_compare_right_sprite.visible = false
 	_base_sprite.position = Vector2.ZERO
 	_turret_sprite.position = _turret_pivot_px()
@@ -1126,6 +1205,167 @@ func _step_live_projectiles(delta: float) -> void:
 	_active_exhaust = next_exhaust
 
 
+func _scale_sprite_to_cells(spr: Sprite2D, tex: Texture2D, cells_arr: Variant) -> void:
+	if tex == null:
+		spr.scale = Vector2.ONE
+		return
+	if cells_arr is Array and (cells_arr as Array).size() >= 2:
+		var arr := cells_arr as Array
+		var want := Vector2(float(arr[0]), float(arr[1])) * CELL_PX
+		var ts := tex.get_size()
+		spr.scale = Vector2(want.x / maxf(1.0, ts.x), want.y / maxf(1.0, ts.y))
+	else:
+		spr.scale = Vector2.ONE
+
+
+func _update_weapon_motions(delta: float, sim: Dictionary, pivot_px: Vector2, sweep: float, fwd: Vector2) -> float:
+	_single_shot_age = minf(99.0, _single_shot_age + delta)
+	_barrel_shot_age[0] = minf(99.0, _barrel_shot_age[0] + delta)
+	_barrel_shot_age[1] = minf(99.0, _barrel_shot_age[1] + delta)
+	_rail_slide_t = minf(1.0, _rail_slide_t + delta * 3.8)
+
+	_barrel_left_sprite.visible = false
+	_barrel_right_sprite.visible = false
+	_motion_overlay_sprite.visible = false
+	_railgun_glow_sprite.visible = false
+	_active_motion_frame_key = ""
+
+	var fimp := float(sim.fire_imp)
+	var phase := str(sim.phase)
+	var hp := int(sim.hp)
+	var motion := _current_motion()
+	var fallback_recoil := (fimp * fimp * 8.5) if (has_weapon and not is_beam and fimp > 0.01) else 0.0
+	if motion.is_empty() or hp <= 0 or damage_state == "destroyed" or damage_state == "compare_dmg" \
+		or visual_layer in ["compare_roof", "blueprint", "normal", "base"]:
+		return fallback_recoil
+
+	var mode := str(motion.get("motion_mode", ""))
+	var is_active := (phase == "fire" or fimp > 0.04)
+	var tint: Color = _turret_sprite.modulate if _turret_sprite.visible else _base_sprite.modulate
+
+	if mode == "barrel_recoil" and _turret_sprite.visible:
+		var fk := WeaponRigs.sample_recoil_frame(motion, _single_shot_age)
+		var ftex := AssetLoader.get_motion_frame(fk)
+		if ftex != null:
+			_turret_sprite.texture = ftex
+			_scale_sprite_to_cells(_turret_sprite, ftex, motion.get("turret_scale_cells"))
+			_active_motion_frame_key = fk
+	elif mode == "twin_alternating_recoil" and _turret_sprite.visible:
+		var hkey := str(motion.get("housing_key", ""))
+		var htex := AssetLoader.get_motion_frame(hkey)
+		var lkey := WeaponRigs.sample_recoil_frame(motion, _barrel_shot_age[0])
+		var rkey := WeaponRigs.sample_recoil_frame(motion, _barrel_shot_age[1])
+		var ltex := AssetLoader.get_motion_frame(lkey)
+		var rtex := AssetLoader.get_motion_frame(rkey)
+		if htex != null and ltex != null and rtex != null:
+			_turret_sprite.texture = htex
+			_scale_sprite_to_cells(_turret_sprite, htex, motion.get("housing_size_cells"))
+			var offs: Array = motion.get("barrel_offsets_cells", [[-0.5, -1.0], [0.5, -1.0]])
+			var loff := Vector2(float(offs[0][0]), float(offs[0][1])) * CELL_PX
+			var roff := Vector2(float(offs[1][0]), float(offs[1][1])) * CELL_PX
+			var bsz: Variant = motion.get("barrel_size_cells")
+			var mirror_r := bool(motion.get("mirror_right_barrel", false))
+			_barrel_left_sprite.texture = ltex
+			_scale_sprite_to_cells(_barrel_left_sprite, ltex, bsz)
+			_barrel_left_sprite.flip_h = false
+			_barrel_left_sprite.position = pivot_px + loff.rotated(sweep)
+			_barrel_left_sprite.rotation = sweep
+			_barrel_left_sprite.modulate = tint
+			_barrel_left_sprite.visible = true
+			_barrel_right_sprite.texture = rtex
+			_scale_sprite_to_cells(_barrel_right_sprite, rtex, bsz)
+			_barrel_right_sprite.flip_h = mirror_r
+			_barrel_right_sprite.position = pivot_px + roff.rotated(sweep)
+			_barrel_right_sprite.rotation = sweep
+			_barrel_right_sprite.modulate = tint
+			_barrel_right_sprite.visible = true
+			_active_motion_frame_key = lkey + "|" + rkey
+	elif mode == "rotary_shell_spin":
+		var on_sec := maxf(0.1, float(motion.get("on_tween_sec", 0.6)))
+		var off_sec := maxf(0.1, float(motion.get("off_tween_sec", 1.2)))
+		if phase == "charge" or phase == "fire" or fimp > 0.05:
+			_shell_open_t = minf(1.0, _shell_open_t + delta / on_sec)
+		else:
+			_shell_open_t = maxf(0.0, _shell_open_t - delta / off_sec)
+		if phase == "fire":
+			_cg_spin = minf(1.0, _cg_spin + delta / 2.2)
+		elif phase == "charge":
+			_cg_spin = lerpf(_cg_spin, 0.35, clampf(delta * 3.0, 0.0, 1.0))
+		else:
+			_cg_spin = maxf(0.0, _cg_spin - delta / 1.8)
+		if _turret_sprite.visible:
+			var rkey_cg := WeaponRigs.sample_loop_frame(motion, sim_time, 1.0 + 4.5 * _cg_spin) if (_cg_spin > 0.06 or phase == "fire") else str(motion.get("rest_frame", ""))
+			var rtex_cg := AssetLoader.get_motion_frame(rkey_cg)
+			if rtex_cg != null:
+				_turret_sprite.texture = rtex_cg
+				_scale_sprite_to_cells(_turret_sprite, rtex_cg, motion.get("turret_scale_cells"))
+				_active_motion_frame_key = rkey_cg
+		if _base_sprite.visible and visual_layer != "turret":
+			var skey := WeaponRigs.sample_shell_frame(motion, _shell_open_t)
+			var stex := AssetLoader.get_motion_frame(skey)
+			if stex != null:
+				var soff_a: Array = motion.get("shell_offset_cells", [0.0, -1.0])
+				_motion_overlay_sprite.texture = stex
+				_scale_sprite_to_cells(_motion_overlay_sprite, stex, motion.get("shell_size_cells"))
+				_motion_overlay_sprite.position = Vector2(float(soff_a[0]), float(soff_a[1])) * CELL_PX
+				_motion_overlay_sprite.rotation = 0.0
+				_motion_overlay_sprite.modulate = tint
+				_motion_overlay_sprite.visible = true
+	elif mode == "beam_loop" and _turret_sprite.visible:
+		var bkey := WeaponRigs.sample_loop_frame(motion, sim_time, 1.25 if overclock_on else 1.0) if is_active else str(motion.get("rest_frame", ""))
+		var btex := AssetLoader.get_motion_frame(bkey)
+		if btex != null:
+			_turret_sprite.texture = btex
+			_scale_sprite_to_cells(_turret_sprite, btex, motion.get("turret_scale_cells"))
+			_active_motion_frame_key = bkey
+	elif (mode == "fixed_overlay_loop" or mode == "silo_launch") and _base_sprite.visible:
+		var anim_on := is_active or (mode == "silo_launch" and (phase == "charge" or _single_shot_age < 0.85))
+		var okey := WeaponRigs.sample_loop_frame(motion, sim_time, 1.25 if overclock_on else 1.0) if anim_on else str(motion.get("rest_frame", ""))
+		var otex := AssetLoader.get_motion_frame(okey)
+		if otex != null:
+			var ooff_a: Array = motion.get("overlay_offset_cells", [0.0, 0.0])
+			_motion_overlay_sprite.texture = otex
+			_scale_sprite_to_cells(_motion_overlay_sprite, otex, motion.get("overlay_size_cells"))
+			_motion_overlay_sprite.position = Vector2(float(ooff_a[0]), float(ooff_a[1])) * CELL_PX
+			_motion_overlay_sprite.rotation = 0.0
+			_motion_overlay_sprite.modulate = Color.WHITE if anim_on else tint
+			_motion_overlay_sprite.visible = true
+			_active_motion_frame_key = okey
+	elif mode == "railgun_charge_slide" and _base_sprite.visible:
+		var rseq: Array = motion.get("fire_sequence", [])
+		var rg_key := str(motion.get("rest_frame", ""))
+		if not rseq.is_empty():
+			if phase == "fire" or fimp > 0.05:
+				rg_key = WeaponRigs.sample_loop_frame(motion, sim_time, 2.2)
+			elif phase == "charge":
+				var cidx := clampi(int(floor(float(sim.charge) * float(rseq.size()))), 0, rseq.size() - 1)
+				rg_key = str(rseq[cidx])
+		var rg_tex := AssetLoader.get_motion_frame(rg_key)
+		if rg_tex != null:
+			var roff_a: Array = motion.get("overlay_offset_cells", [0.0, -0.5])
+			_motion_overlay_sprite.texture = rg_tex
+			_scale_sprite_to_cells(_motion_overlay_sprite, rg_tex, motion.get("overlay_size_cells"))
+			_motion_overlay_sprite.position = Vector2(float(roff_a[0]), float(roff_a[1])) * CELL_PX
+			_motion_overlay_sprite.rotation = 0.0
+			_motion_overlay_sprite.modulate = Color.WHITE
+			_motion_overlay_sprite.visible = true
+			_active_motion_frame_key = rg_key
+		var gtex := AssetLoader.get_motion_frame(str(motion.get("glow_key", "")))
+		if gtex != null and (phase == "charge" or phase == "fire" or _rail_slide_t < 0.98):
+			var ys: Array = motion.get("glow_slide_y_cells", [1.1, -1.85])
+			var slide_t := _rail_slide_t if (_rail_slide_t < 0.98) else (fposmod(sim_time * 1.4, 1.0) if phase == "fire" else float(sim.charge))
+			var gy := lerpf(float(ys[0]), float(ys[1]), clampf(slide_t, 0.0, 1.0)) * CELL_PX
+			_railgun_glow_sprite.texture = gtex
+			_scale_sprite_to_cells(_railgun_glow_sprite, gtex, motion.get("glow_size_cells"))
+			_railgun_glow_sprite.position = Vector2(0.0, gy)
+			_railgun_glow_sprite.rotation = 0.0
+			_railgun_glow_sprite.modulate = Color(0.75, 0.96, 1.0, 0.95 if (phase == "fire" or _rail_slide_t < 0.98) else (0.35 + 0.65 * float(sim.charge)))
+			_railgun_glow_sprite.visible = true
+
+	var motion_recoil_px := float(motion.get("recoil_px", 0.0))
+	return (fimp * fimp * motion_recoil_px) if (has_weapon and not is_beam and fimp > 0.01) else 0.0
+
+
 func _process(delta: float) -> void:
 	_poll_js_bridge()
 	sim_time += delta
@@ -1181,12 +1421,12 @@ func _process(delta: float) -> void:
 	_part_root.rotation = rot_rad
 	_part_root.position = shake
 
-	var recoil := (fimp * fimp * 8.5) if (has_weapon and not is_beam and fimp > 0.01) else 0.0
 	var sweep := _current_sweep_rad(phase)
 	var fire_angle := -PI * 0.5 + sweep
 	var fwd := Vector2.from_angle(fire_angle)
 
 	var pivot_px := Vector2.ZERO if visual_layer == "turret" else _turret_pivot_px()
+	var recoil := _update_weapon_motions(delta, sim, pivot_px, sweep, fwd)
 	if _turret_sprite.visible:
 		_turret_sprite.rotation = sweep
 		_turret_sprite.position = pivot_px - fwd * recoil
@@ -1316,6 +1556,25 @@ func _process(delta: float) -> void:
 		_mine_ring_rect.position = m_center - Vector2(mrsz * 0.5, mrsz * 0.5)
 		_mine_ring_mat.set_shader_parameter("armed_state", 1.0)
 
+	# REA-Restored Weapon Muzzle Flash Shader (fancy_light + particle_light_emissive + particle_dissolve)
+	var show_mf := has_weapon and not is_beam and not rig.is_empty() and int(sim.hp) > 0 and fimp > 0.08
+	_muzzle_flash_rect.visible = show_mf
+	if show_mf:
+		var muzzles_mf: Array = rig.get("muzzles", [Vector2(1.0, 0.0)])
+		var act_m_mf: Vector2 = muzzles_mf[posmod(_active_barrel_idx, maxi(1, muzzles_mf.size()))] as Vector2
+		var mf_pt := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, act_m_mf, CELL_PX, recoil)
+		var ms_cells: Vector2 = rig.get("muzzle_size", Vector2(1.6, 1.2))
+		var mf_len := maxf(54.0, ms_cells.x * CELL_PX * 1.45)
+		var mf_wid := maxf(40.0, ms_cells.y * CELL_PX * 1.35)
+		_muzzle_flash_rect.size = Vector2(mf_len, mf_wid)
+		_muzzle_flash_rect.position = mf_pt - fwd.orthogonal() * (mf_wid * 0.5) - fwd * (mf_len * 0.14)
+		_muzzle_flash_rect.rotation = fire_angle
+		_muzzle_flash_mat.set_shader_parameter("core_color", Color(1.0, 0.97, 0.86, 1.0))
+		_muzzle_flash_mat.set_shader_parameter("flash_color", weapon_color)
+		_muzzle_flash_mat.set_shader_parameter("flash_progress", clampf(1.0 - fimp, 0.0, 1.0))
+		_muzzle_flash_mat.set_shader_parameter("intensity", 1.35 if overclock_on else 1.15)
+		_muzzle_flash_mat.set_shader_parameter("directional_cone", 0.9 if str(rig.get("trail", "")) != "mine_spin" else 0.45)
+
 	# GPU Thruster Plume Shaders at EXACT .rules Nozzle Exit(s) (1-way, 2-way, 3-way, Boost, Huge, M.R.T.)
 	var show_plume := has_trig and int(sim.hp) > 0 and phase != "offline" and (phase == "charge" or phase == "fire" or fimp > 0.03)
 	var nozzles_arr: Array = trig.get("nozzles", []) if show_plume else []
@@ -1398,11 +1657,13 @@ func _draw_foreground_fx(canvas: CanvasItem) -> void:
 	canvas.draw_set_transform(_part_root.position, rot_rad, Vector2.ONE)
 
 	var rig := _current_rig()
+	var motion_fg := _current_motion()
 	var pivot_px := Vector2.ZERO if visual_layer == "turret" else _turret_pivot_px()
 	var sweep := _current_sweep_rad(phase)
 	var fire_angle := -PI * 0.5 + sweep
 	var fwd := Vector2.from_angle(fire_angle)
-	var recoil := (fimp * fimp * 8.5) if (has_weapon and not is_beam and fimp > 0.01) else 0.0
+	var recoil_max := float(motion_fg.get("recoil_px", 8.5)) if not motion_fg.is_empty() else 8.5
+	var recoil := (fimp * fimp * recoil_max) if (has_weapon and not is_beam and fimp > 0.01) else 0.0
 
 	# 1) Smoke puffs & Brass Chaingun Shell Casings
 	var smoke_tex: Texture2D = AssetLoader.get_sprite("smoke")

@@ -448,24 +448,7 @@ func _draw_ship(ship: Dictionary, camera: Vector2, zoom: float, viewport_center:
 								draw_quad[k] = quad[k] + ext_dir * (protrude_cells * zoom)
 								break
 			draw_polygon(draw_quad, PackedColorArray([tint, tint, tint, tint]), uvs, orig_tex)
-			if turret_tex != null:
-				var p_dims := _part_screen_size(part, zoom)
-				var unrot_sz := Vector2(p_dims.y, p_dims.x) if (rot_q % 2 == 1) else p_dims
-				var raw_cells: Variant = part.get("base_size", part.get("size", Vector2i.ONE))
-				var cell_w := maxf(1.0, float(raw_cells.x if raw_cells is Vector2i else raw_cells[0]))
-				var cell_px_scr := unrot_sz.x / cell_w
-				var t_sz := Vector2(float(turret_tex.get_width()) / 44.0, float(turret_tex.get_height()) / 44.0) * cell_px_scr
-				var local_t := float(part.get("turret_angle_local", float(rot_q - 1) * PI * 0.5))
-				var world_aim := float(ship.heading) + local_t
-				var mount_grid: Vector2 = part.get("mount_local", Vector2(part.cell) + Vector2(part.size) * 0.5)
-				var t_center := _world_to_screen(_grid_world(ship, mount_grid), camera, zoom, viewport_center)
-				var shot_ticks_ago := int(battle.get("_tick")) - int(part.get("last_shot_tick", -999))
-				if shot_ticks_ago >= 0 and shot_ticks_ago < 8:
-					var rec_k := 1.0 - float(shot_ticks_ago) / 8.0
-					t_center -= Vector2.from_angle(world_aim) * (cell_px_scr * 0.16 * rec_k)
-				draw_set_transform(t_center, world_aim + PI * 0.5, Vector2.ONE)
-				draw_texture_rect(turret_tex, Rect2(-t_sz * 0.5, t_sz), false, tint)
-				draw_set_transform(Vector2.ZERO)
+			_draw_part_weapon_motion(ship, part, id, rot_q, turret_tex, tint, dead, quad, camera, zoom, viewport_center)
 			if not dead and float(part.hp) < float(part.max_hp) * 0.66:
 				var crack_tex: Texture2D = AssetLoader.get_sprite("damage_cracks")
 				var dmg_a := 0.58 if float(part.hp) < float(part.max_hp) * 0.33 else 0.28
@@ -532,6 +515,137 @@ func _draw_ship(ship: Dictionary, camera: Vector2, zoom: float, viewport_center:
 						draw_texture_rect(btex, Rect2(c_scr - Vector2(bsz, bsz) * 0.5, Vector2(bsz, bsz)), false, Color.WHITE)
 			else:
 				draw_circle(c_scr, maxf(1.8, csz * 0.3), MINT if role == "carrier" else AMBER)
+
+
+func _motion_draw_size(tex: Texture2D, cells_arr: Variant, cell_px_scr: float) -> Vector2:
+	if cells_arr is Array and (cells_arr as Array).size() >= 2:
+		var arr := cells_arr as Array
+		return Vector2(float(arr[0]), float(arr[1])) * cell_px_scr
+	return Vector2(float(tex.get_width()) / 44.0, float(tex.get_height()) / 44.0) * cell_px_scr
+
+
+func _draw_part_weapon_motion(ship: Dictionary, part: Dictionary, id: String, rot_q: int, turret_tex: Texture2D, tint: Color, dead: bool, quad: PackedVector2Array, camera: Vector2, zoom: float, viewport_center: Vector2) -> void:
+	var motion := WeaponRigs.get_weapon_motion(id, str(part.get("warhead_kind", "")))
+	if turret_tex == null and (motion.is_empty() or dead):
+		return
+	var p_dims := _part_screen_size(part, zoom)
+	var unrot_sz := Vector2(p_dims.y, p_dims.x) if (rot_q % 2 == 1) else p_dims
+	var raw_cells: Variant = part.get("base_size", part.get("size", Vector2i.ONE))
+	var cell_w := maxf(1.0, float(raw_cells.x if raw_cells is Vector2i else raw_cells[0]))
+	var cell_px_scr := unrot_sz.x / cell_w
+	var cur_tick := int(battle.get("_tick"))
+	var shot_ticks_ago := cur_tick - int(part.get("last_shot_tick", -999))
+	var time_since_shot := float(shot_ticks_ago) / 60.0 if shot_ticks_ago >= 0 else 99.0
+	var elapsed_t := float(battle.get("elapsed"))
+	var mode := str(motion.get("motion_mode", "")) if not dead else ""
+
+	if turret_tex != null:
+		var local_t := float(part.get("turret_angle_local", float(rot_q - 1) * PI * 0.5))
+		var world_aim := float(ship.heading) + local_t
+		var mount_grid: Vector2 = part.get("mount_local", Vector2(part.cell) + Vector2(part.size) * 0.5)
+		var t_center := _world_to_screen(_grid_world(ship, mount_grid), camera, zoom, viewport_center)
+		var draw_rot := world_aim + PI * 0.5
+		if mode == "twin_alternating_recoil":
+			var htex := AssetLoader.get_motion_frame(str(motion.get("housing_key", "")))
+			var scnt := int(part.get("shot_count", 0))
+			var last_b := posmod(scnt - 1, 2) if scnt > 0 else 0
+			var l_age := time_since_shot if last_b == 0 else 99.0
+			var r_age := time_since_shot if last_b == 1 else 99.0
+			var ltex := AssetLoader.get_motion_frame(WeaponRigs.sample_recoil_frame(motion, l_age))
+			var rtex := AssetLoader.get_motion_frame(WeaponRigs.sample_recoil_frame(motion, r_age))
+			if htex != null and ltex != null and rtex != null:
+				var offs: Array = motion.get("barrel_offsets_cells", [[-0.5, -1.0], [0.5, -1.0]])
+				var loff := Vector2(float(offs[0][0]), float(offs[0][1])) * cell_px_scr
+				var roff := Vector2(float(offs[1][0]), float(offs[1][1])) * cell_px_scr
+				var b_sz := _motion_draw_size(ltex, motion.get("barrel_size_cells"), cell_px_scr)
+				draw_set_transform(t_center + loff.rotated(draw_rot), draw_rot, Vector2.ONE)
+				draw_texture_rect(ltex, Rect2(-b_sz * 0.5, b_sz), false, tint)
+				var r_scale := Vector2(-1.0, 1.0) if bool(motion.get("mirror_right_barrel", false)) else Vector2.ONE
+				draw_set_transform(t_center + roff.rotated(draw_rot), draw_rot, r_scale)
+				draw_texture_rect(rtex, Rect2(-b_sz * 0.5, b_sz), false, tint)
+				var h_sz := _motion_draw_size(htex, motion.get("housing_size_cells"), cell_px_scr)
+				draw_set_transform(t_center, draw_rot, Vector2.ONE)
+				draw_texture_rect(htex, Rect2(-h_sz * 0.5, h_sz), false, tint)
+				draw_set_transform(Vector2.ZERO)
+				return
+		var draw_tex: Texture2D = turret_tex
+		var scale_cells: Variant = null
+		var apply_recoil_px := float(motion.get("recoil_px", 7.0)) if not motion.is_empty() else 7.0
+		if mode == "barrel_recoil":
+			var btex := AssetLoader.get_motion_frame(WeaponRigs.sample_recoil_frame(motion, time_since_shot))
+			if btex != null:
+				draw_tex = btex
+				scale_cells = motion.get("turret_scale_cells")
+		elif mode == "rotary_shell_spin":
+			var cg_spin := float(part.get("chaingun_spin", 0.0))
+			var spinning := cg_spin > 0.05 or (shot_ticks_ago >= 0 and shot_ticks_ago < 20)
+			var ckey := WeaponRigs.sample_loop_frame(motion, elapsed_t, 1.0 + 4.5 * cg_spin) if spinning else str(motion.get("rest_frame", ""))
+			var ctex := AssetLoader.get_motion_frame(ckey)
+			if ctex != null:
+				draw_tex = ctex
+				scale_cells = motion.get("turret_scale_cells")
+		elif mode == "beam_loop":
+			var firing_beam := (shot_ticks_ago >= 0 and shot_ticks_ago < 18) or float(part.get("beam_intensity", 0.0)) > 0.05
+			var lkey := WeaponRigs.sample_loop_frame(motion, elapsed_t, 1.0) if firing_beam else str(motion.get("rest_frame", ""))
+			var ltex := AssetLoader.get_motion_frame(lkey)
+			if ltex != null:
+				draw_tex = ltex
+				scale_cells = motion.get("turret_scale_cells")
+		if apply_recoil_px > 0.01 and shot_ticks_ago >= 0 and shot_ticks_ago < 8:
+			var rec_k := 1.0 - float(shot_ticks_ago) / 8.0
+			t_center -= Vector2.from_angle(world_aim) * (cell_px_scr * (apply_recoil_px / 44.0) * rec_k)
+		var t_sz := _motion_draw_size(draw_tex, scale_cells, cell_px_scr)
+		draw_set_transform(t_center, draw_rot, Vector2.ONE)
+		draw_texture_rect(draw_tex, Rect2(-t_sz * 0.5, t_sz), false, tint)
+		draw_set_transform(Vector2.ZERO)
+		if mode == "rotary_shell_spin":
+			var open_t := clampf(float(part.get("chaingun_spin", 0.0)) * 2.5 + (0.75 if (shot_ticks_ago >= 0 and shot_ticks_ago < 45) else 0.0), 0.0, 1.0)
+			var stex := AssetLoader.get_motion_frame(WeaponRigs.sample_shell_frame(motion, open_t))
+			if stex != null:
+				var hull_rot := float(ship.heading) + float(rot_q) * PI * 0.5
+				var soff_a: Array = motion.get("shell_offset_cells", [0.0, -1.0])
+				var soff := Vector2(float(soff_a[0]), float(soff_a[1])) * cell_px_scr
+				var s_sz := _motion_draw_size(stex, motion.get("shell_size_cells"), cell_px_scr)
+				draw_set_transform(_center_of(quad) + soff.rotated(hull_rot), hull_rot, Vector2.ONE)
+				draw_texture_rect(stex, Rect2(-s_sz * 0.5, s_sz), false, tint)
+				draw_set_transform(Vector2.ZERO)
+		return
+
+	# Fixed weapon overlays (Ion Emitter crystal, Railgun lights + sliding glow, Missile silo doodad)
+	var hull_rot_f := float(ship.heading) + float(rot_q) * PI * 0.5
+	var center_f := _center_of(quad)
+	if mode == "fixed_overlay_loop" or mode == "silo_launch":
+		var active_ov := (shot_ticks_ago >= 0 and shot_ticks_ago < 36)
+		var okey := WeaponRigs.sample_loop_frame(motion, elapsed_t, 1.0) if active_ov else str(motion.get("rest_frame", ""))
+		var otex := AssetLoader.get_motion_frame(okey)
+		if otex != null:
+			var ooff_a: Array = motion.get("overlay_offset_cells", [0.0, 0.0])
+			var ooff := Vector2(float(ooff_a[0]), float(ooff_a[1])) * cell_px_scr
+			var o_sz := _motion_draw_size(otex, motion.get("overlay_size_cells"), cell_px_scr)
+			draw_set_transform(center_f + ooff.rotated(hull_rot_f), hull_rot_f, Vector2.ONE)
+			draw_texture_rect(otex, Rect2(-o_sz * 0.5, o_sz), false, Color.WHITE if active_ov else tint)
+			draw_set_transform(Vector2.ZERO)
+	elif mode == "railgun_charge_slide":
+		var rg_active := (shot_ticks_ago >= 0 and shot_ticks_ago < 30)
+		var okey_r := WeaponRigs.sample_loop_frame(motion, elapsed_t, 2.0) if rg_active else str(motion.get("rest_frame", ""))
+		var otex_r := AssetLoader.get_motion_frame(okey_r)
+		if otex_r != null:
+			var roff_a: Array = motion.get("overlay_offset_cells", [0.0, -0.5])
+			var roff := Vector2(float(roff_a[0]), float(roff_a[1])) * cell_px_scr
+			var r_sz := _motion_draw_size(otex_r, motion.get("overlay_size_cells"), cell_px_scr)
+			draw_set_transform(center_f + roff.rotated(hull_rot_f), hull_rot_f, Vector2.ONE)
+			draw_texture_rect(otex_r, Rect2(-r_sz * 0.5, r_sz), false, Color.WHITE)
+			draw_set_transform(Vector2.ZERO)
+		if rg_active:
+			var gtex := AssetLoader.get_motion_frame(str(motion.get("glow_key", "")))
+			if gtex != null:
+				var ys: Array = motion.get("glow_slide_y_cells", [1.1, -1.85])
+				var st := clampf(time_since_shot * 3.8, 0.0, 1.0)
+				var gy := lerpf(float(ys[0]), float(ys[1]), st) * cell_px_scr
+				var g_sz := _motion_draw_size(gtex, motion.get("glow_size_cells"), cell_px_scr)
+				draw_set_transform(center_f + Vector2(0.0, gy).rotated(hull_rot_f), hull_rot_f, Vector2.ONE)
+				draw_texture_rect(gtex, Rect2(-g_sz * 0.5, g_sz), false, Color(0.75, 0.96, 1.0, 1.0 - st * 0.65))
+				draw_set_transform(Vector2.ZERO)
 
 
 func _draw_part_icon(ship: Dictionary, part: Dictionary, quad: PackedVector2Array, color: Color, zoom: float) -> void:

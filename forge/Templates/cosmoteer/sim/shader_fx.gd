@@ -22,6 +22,7 @@ const SHADER_PATHS := {
 	"heat_shimmer": "res://assets/shaders/heat_shimmer.gdshader",
 	"railgun_ring": "res://assets/shaders/railgun_ring.gdshader",
 	"mine_armed": "res://assets/shaders/mine_armed.gdshader",
+	"weapon_muzzle_flash": "res://assets/shaders/weapon_muzzle_flash.gdshader",
 }
 
 var shaders: Dictionary = {}
@@ -92,6 +93,7 @@ func _build_layers() -> void:
 		"railgun_ring": 16,
 		"mine_armed": 12,
 		"ftl_warp": 8,
+		"weapon_muzzle_flash": 12,
 		"shockwave": 10,
 	}
 	for k in caps:
@@ -150,8 +152,9 @@ func sync(view: Control) -> void:
 	_sync_heat_and_statuses(battle, view, cam, zoom, vp_center)
 	# 6. Ion / Resonance / Tractor / Manipulator / Mining Beams
 	_sync_beams(battle, view, cam, zoom, vp_center)
-	# 7. Electric Lightning (Disruptor / EMP), Railgun Rings / Chaingun Tracers, Armed Mines & FTL Warp
+	# 7. Electric Lightning (Disruptor / EMP), Railgun Rings / Chaingun Tracers, Armed Mines, Muzzle Flashes & FTL Warp
 	_sync_projectile_fx(battle, view, cam, zoom, vp_center)
+	_sync_weapon_muzzle_flashes(battle, view, cam, zoom, vp_center)
 	_sync_ftl_warp(battle, view, cam, zoom, vp_center)
 	# 8. Shockwaves (HE / EMP / Nuke / Reactor Meltdown)
 	_sync_shockwaves(battle, view, cam, zoom, vp_center)
@@ -529,6 +532,51 @@ func _sync_projectile_fx(battle: Variant, _view: Control, cam: Vector2, zoom: fl
 	_hide_unused("electric_lightning", used_elec)
 	_hide_unused("railgun_ring", used_ring)
 	_hide_unused("mine_armed", used_mine)
+
+
+func _sync_weapon_muzzle_flashes(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
+	var used := 0
+	var cur_tick := int(battle.get("_tick"))
+	for ship in [battle.player, battle.enemy]:
+		for part in ship.get("parts", {}).values():
+			if float(part.get("hp", 0.0)) <= 0.0:
+				continue
+			var ago := cur_tick - int(part.get("last_shot_tick", -999))
+			if ago < 0 or ago > 10:
+				continue
+			var pid := str(part.get("id", ""))
+			var rig := WeaponRigs.get_rig(pid)
+			if rig.is_empty():
+				continue
+			var q := _acquire("weapon_muzzle_flash", used)
+			if q == null:
+				break
+			var prog := clampf(float(ago) / 10.0, 0.0, 1.0)
+			var rot_q: int = posmod(int(part.get("rotation", 0)), 4)
+			var local_t := float(part.get("turret_angle_local", float(rot_q - 1) * PI * 0.5))
+			var world_aim := float(ship.heading) + local_t
+			var fwd := Vector2.from_angle(world_aim)
+			var mount_grid: Vector2 = part.get("mount_local", Vector2(part.cell) + Vector2(part.size) * 0.5)
+			var pivot_w := Vector2(ship.position) + (mount_grid - Vector2(ship.center_of_mass)).rotated(float(ship.heading))
+			var shot_idx := maxi(0, int(part.get("shot_seq", 1)) - 1)
+			var m_off := WeaponRigs.muzzle_local_offset(pid, shot_idx)
+			var muzzle_w := WeaponRigs.muzzle_world_from_pivot(pivot_w, fwd, m_off, 1.0, 0.0)
+			var scr := _world_to_screen(muzzle_w, cam, zoom, vp_center)
+			var m_sz: Vector2 = rig.get("muzzle_size", Vector2(1.8, 1.2))
+			var f_len := maxf(18.0, m_sz.x * 1.45 * zoom)
+			var f_wid := maxf(12.0, m_sz.y * 1.35 * zoom)
+			q.size = Vector2(f_len, f_wid)
+			q.pivot_offset = Vector2(0.0, f_wid * 0.5)
+			q.position = scr - q.pivot_offset
+			q.rotation = world_aim
+			var mat: ShaderMaterial = q.material as ShaderMaterial
+			if mat != null:
+				mat.set_shader_parameter("flash_color", Color(str(rig.get("glow", "#ff9248"))))
+				mat.set_shader_parameter("flash_progress", prog)
+				mat.set_shader_parameter("intensity", 1.35)
+			q.visible = true
+			used += 1
+	_hide_unused("weapon_muzzle_flash", used)
 
 
 func _sync_ftl_warp(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:

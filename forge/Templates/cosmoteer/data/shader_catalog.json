@@ -2,8 +2,8 @@
   "version": 1,
   "summary": {
     "total_original_shaders": 149,
-    "restored_gdshaders": 14,
-    "covered_original_sources": 41,
+    "restored_gdshaders": 15,
+    "covered_original_sources": 44,
     "by_category": {
       "backgrounds": 2,
       "common_effects": 15,
@@ -187,6 +187,18 @@
         "shots/mine/particles/mine_armed.shader"
       ],
       "effect": "Polar-coordinate segmented proximity-armed mine sensor ring & danger pulse (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/weapon_muzzle_flash.gdshader",
+      "exists": true,
+      "bytes": 2396,
+      "sha256": "c45917ee2d5d24b154d3a54e8881aaba2bc6e258f0b1b00089923511a403d92f",
+      "sources": [
+        "common_effects/fancy_light.shader",
+        "common_effects/particles/particle_light_emissive.shader",
+        "common_effects/particles/particle_dissolve.shader"
+      ],
+      "effect": "Directional muzzle blast cone, emissive fancy_light bloom & dissolve fade at animated barrel tip (REA verified)"
     }
   ],
   "shaders": [
@@ -350,7 +362,8 @@
         "_z"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
     },
     {
       "path": "common_effects/particles/base_particle.shader",
@@ -376,7 +389,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
     },
     {
       "path": "common_effects/particles/particle_distort.shader",
@@ -450,7 +464,8 @@
         "_z"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
     },
     {
       "path": "common_effects/particles/particle_lit.shader",
