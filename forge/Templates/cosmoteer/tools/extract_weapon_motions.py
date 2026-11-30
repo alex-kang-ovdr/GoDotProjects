@@ -260,6 +260,7 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
         "animation_interval": 0.065,
         "clamp_animation": True,
         "rest_frame": ls_frames[0],
+        "charge_sequence": ls_frames[:4],
         "fire_sequence": ls_frames[1:] + [ls_frames[0]],
         "recoil_px": 0.0,
         "rea_controllers": ["PartGraphics", "TurretWeapon", "BulletEmitter"],
@@ -293,12 +294,13 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
         "mirror_right_barrel": True,
         "barrels_behind_housing": True,
         "rest_frame": ll_bframes[0],
+        "charge_sequence": ll_bframes[:4],
         "fire_sequence": ll_bframes[1:] + [ll_bframes[0]],
         "recoil_px": 0.0,
         "rea_controllers": ["PartGraphics", "TurretWeapon", "BulletEmitter", "PartTriggerProxy"],
     }
 
-    # 7) Disruptor: 8-frame discharge prongs recoil & arc recovery on 192x192 turret canvas
+    # 7) Disruptor: 4-frame pre-fire electrical charge arc (turret_holder1..7) + 8-frame discharge prongs recoil on 192x192 turret canvas
     pdir = terran / "disruptor"
     rtxt = _read_rules("disruptor")
     dtur = _open_rgba(pdir / "turret.png", True)
@@ -310,6 +312,16 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
         k = f"disruptor_f{idx}"
         _add(k, cv)
         dis_frames.append(k)
+    dis_chg: list[str] = []
+    w1_dis = _open_rgba(pdir / "weapon1.png", True)
+    for idx, fn in enumerate(["turret_holder1.png", "turret_holder3.png", "turret_holder5.png", "turret_holder7.png"]):
+        cv = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+        _paste_center(cv, w1_dis, 96, 68)
+        _paste_center(cv, dtur, 96, 84)
+        _paste_center(cv, _open_rgba(pdir / fn, True), 96, 96)
+        k = f"disruptor_chg{idx}"
+        _add(k, cv)
+        dis_chg.append(k)
     specs["cosmoteer.disruptor"] = {
         "motion_mode": "barrel_recoil",
         "rotate_speed_deg": _extract_rules_float(rtxt, r"RotateSpeed\s*=\s*(\d+(?:\.\d+)?)d", 90.0),
@@ -319,9 +331,10 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
         "animation_interval": 0.05,
         "clamp_animation": True,
         "rest_frame": dis_frames[0],
+        "charge_sequence": dis_chg,
         "fire_sequence": dis_frames[1:] + [dis_frames[0]],
         "recoil_px": 0.0,
-        "rea_controllers": ["PartGraphics", "TurretWeapon", "BulletEmitter"],
+        "rea_controllers": ["PartGraphics", "TurretWeapon", "BulletEmitter", "ParticleLightningRenderer"],
     }
 
     # 8) Chaingun: 6-frame opening/closing armored defensive_shell (ValueTween 0.6s/1.2s) + 5-frame rotary spinning blur barrel!
@@ -393,16 +406,25 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
         "rea_controllers": ["PartGraphics", "TurretWeapon", "BulletEmitter"],
     }
 
-    # 10) Resonance Beam Turret: 4 key frames of turret_firing1..8 thermal lance firing loop (32px/cell)
+    # 10) Resonance Beam Turret: thermal ramp-up (turret_heating1..7) + turret_firing1..7 + overclock overlay (30px/cell)
     pdir = terran / "resonance_beam_turret"
     rtxt = _read_rules("resonance_beam_turret")
     res_frames: list[str] = []
+    res_idle = _open_rgba(pdir / "turret_idle1.png", True)
     for idx, fn in enumerate(["turret_idle1.png", "turret_firing1.png", "turret_firing3.png", "turret_firing5.png", "turret_firing7.png"]):
         cv = Image.new("RGBA", (448, 448), (0, 0, 0, 0))
         _paste_center(cv, _open_rgba(pdir / fn, True), 224, 160)
         k = f"resonance_f{idx}"
         _add(k, cv, 30)
         res_frames.append(k)
+    res_chg: list[str] = []
+    for idx, fn in enumerate(["turret_heating1.png", "turret_heating3.png", "turret_heating5.png", "turret_heating7.png"]):
+        cv = Image.new("RGBA", (448, 448), (0, 0, 0, 0))
+        _paste_center(cv, res_idle, 224, 160)
+        _paste_center(cv, _open_rgba(pdir / fn, True), 224, 160)
+        k = f"resonance_chg{idx}"
+        _add(k, cv, 30)
+        res_chg.append(k)
     specs["cosmoteer.resonance_beam_turret"] = {
         "motion_mode": "beam_loop",
         "rotate_speed_deg": _extract_rules_float(rtxt, r"RotateSpeed\s*=\s*(\d+(?:\.\d+)?)d", 30.0),
@@ -412,10 +434,11 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
         "animation_interval": 0.075,
         "clamp_animation": False,
         "rest_frame": res_frames[0],
+        "charge_sequence": res_chg,
         "fire_sequence": res_frames[1:],
         "turret_scale_cells": [7.0, 7.0],
         "recoil_px": 0.0,
-        "rea_controllers": ["PartGraphics", "TurretWeapon", "BeamEmitter", "BeamRegulator"],
+        "rea_controllers": ["PartGraphics", "TurretWeapon", "BeamEmitter", "BeamRegulator", "BeamEffect"],
     }
 
     # 11) Mining Laser Small: 7-frame weapon_shooting1..7 twin beam firing loop on 192x192 turret canvas
@@ -531,7 +554,77 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
         "rea_controllers": ["PartGraphics", "FixedWeapon", "RailgunProjectile", "BulletEmitter"],
     }
 
-    # 15) Missile Launcher + 5 Warhead Variants: animated internal silo loader doodads_on1..8
+    # 14b) Railgun Accelerator (fixed chain module): sequential lights1..6 + OClights1..7 + shared sliding projectile_glow!
+    pdir_acc = terran / "railgun_accelerator"
+    rga_lights: list[str] = []
+    for idx, fn in enumerate([f"lights{i}.png" for i in range(1, 7)]):
+        im = _open_rgba(pdir_acc / fn, False)
+        if im is not None:
+            k = f"rg_acc_l{idx}"
+            _add(k, im, 36)
+            rga_lights.append(k)
+    rga_oc: list[str] = []
+    for idx, fn in enumerate(["OClights1.png", "OClights3.png", "OClights5.png", "OClights7.png"]):
+        im = _open_rgba(pdir_acc / fn, False)
+        if im is not None:
+            cv = Image.new("RGBA", (128, 192), (0, 0, 0, 0))
+            _paste_center(cv, _open_rgba(pdir_acc / f"lights{min(6, idx + 2)}.png", False), 64, 96)
+            _paste_center(cv, im, 64, 96)
+            k = f"rg_acc_oc{idx}"
+            _add(k, cv, 36)
+            rga_oc.append(k)
+    specs["cosmoteer.railgun_accelerator"] = {
+        "motion_mode": "railgun_charge_slide",
+        "rotate_speed_deg": 0.0,
+        "firing_arc_deg": 0.0,
+        "fire_interval": 4.0,
+        "fire_delay": 0.0,
+        "animation_interval": 0.1,
+        "clamp_animation": False,
+        "overlay_offset_cells": [0.0, 0.0],
+        "overlay_size_cells": [2.0, 3.0],
+        "rest_frame": rga_lights[0],
+        "charge_sequence": rga_lights,
+        "fire_sequence": rga_lights,
+        "overclock_sequence": rga_oc,
+        "glow_key": "railgun_proj_glow",
+        "glow_size_cells": [2.0, 3.0],
+        "glow_slide_y_cells": [1.3, -1.4],
+        "recoil_px": 0.0,
+        "rea_controllers": ["PartGraphics", "RailgunProjectile", "PartValueAccumulator"],
+    }
+
+    # 14c) Railgun Loader (fixed breech module): sequential lights1..6 + animated breech doodads + sliding projectile_glow!
+    pdir_ldr = terran / "railgun_loader"
+    rgl_lights: list[str] = []
+    for idx in range(1, 7):
+        cv = Image.new("RGBA", (128, 192), (0, 0, 0, 0))
+        _paste_center(cv, _open_rgba(pdir_ldr / f"doodads_on{idx}.png", False), 64, 128)
+        _paste_center(cv, _open_rgba(pdir_ldr / f"lights{idx}.png", False), 64, 96)
+        k = f"rg_load_l{idx - 1}"
+        _add(k, cv, 36)
+        rgl_lights.append(k)
+    specs["cosmoteer.railgun_loader"] = {
+        "motion_mode": "railgun_charge_slide",
+        "rotate_speed_deg": 0.0,
+        "firing_arc_deg": 0.0,
+        "fire_interval": 4.0,
+        "fire_delay": 0.0,
+        "animation_interval": 0.1,
+        "clamp_animation": False,
+        "overlay_offset_cells": [0.0, 0.0],
+        "overlay_size_cells": [2.0, 3.0],
+        "rest_frame": rgl_lights[0],
+        "charge_sequence": rgl_lights,
+        "fire_sequence": rgl_lights,
+        "glow_key": "railgun_proj_glow",
+        "glow_size_cells": [2.0, 2.5],
+        "glow_slide_y_cells": [0.8, -1.4],
+        "recoil_px": 0.0,
+        "rea_controllers": ["PartGraphics", "RailgunProjectile", "PartBurstTrigger"],
+    }
+
+    # 15) Missile Launcher + 5 Warhead-Specific Silo Motions (HE dual bay, EMP plasma orb, Nuke bay, Mine carousel, Thermal rack)
     pdir = terran / "missile_launcher"
     ml_dood: list[str] = []
     for idx, fn in enumerate(["doodads_on1.png", "doodads_on3.png", "doodads_on5.png", "doodads_on7.png"]):
@@ -540,13 +633,69 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
             k = f"missile_dood{idx}"
             _add(k, im)
             ml_dood.append(k)
-    for m_id, m_int in [
-        ("cosmoteer.missile_launcher", 2.4),
-        ("cosmoteer.missile_launcher_he", 2.4),
-        ("cosmoteer.missile_launcher_emp", 2.8),
-        ("cosmoteer.missile_launcher_nuke", 5.2),
-        ("cosmoteer.missile_launcher_mine", 3.4),
-        ("cosmoteer.missile_launcher_thermal", 2.6),
+    ml_he: list[str] = []
+    for idx, n_m in enumerate([4, 3, 2, 1, 0]):
+        im = _open_rgba(pdir / "he" / f"missile_{n_m}.png", False)
+        if im is not None:
+            cv = Image.new("RGBA", (128, 192), (0, 0, 0, 0))
+            _paste_center(cv, im, 32, 96)
+            _paste_center(cv, im.transpose(Image.FLIP_LEFT_RIGHT), 96, 96)
+            k = f"ml_he{idx}"
+            _add(k, cv, 36)
+            ml_he.append(k)
+    ml_emp: list[str] = []
+    for idx, fn in enumerate(["emp_sphere_lights1.png", "emp_sphere_lights3.png", "emp_sphere_lights5.png", "emp_sphere_lights7.png"]):
+        im = _open_rgba(pdir / "emp" / fn, False)
+        if im is not None:
+            k = f"ml_emp{idx}"
+            _add(k, im, 36)
+            ml_emp.append(k)
+    ml_nuke: list[str] = []
+    for idx, fn in enumerate(["nuke0.png", "nuke3.png", "nuke6.png", "nuke9.png", "nuke12.png"]):
+        im = _open_rgba(pdir / "nuke" / fn, False)
+        if im is not None:
+            k = f"ml_nuke{idx}"
+            _add(k, im, 34)
+            ml_nuke.append(k)
+    ml_mine: list[str] = []
+    for idx, fn in enumerate(["mine0.png", "mine6.png", "mine12.png", "mine18.png", "mine24.png"]):
+        im = _open_rgba(pdir / "mine" / fn, False)
+        if im is not None:
+            k = f"ml_mine{idx}"
+            _add(k, im, 36)
+            ml_mine.append(k)
+    ml_therm: list[str] = []
+    for idx, fn in enumerate(["rack_heat1.png", "rack_heat3.png", "rack_heat5.png", "rack_heat7.png"]):
+        im = _open_rgba(pdir / "thermal" / fn, False)
+        if im is not None:
+            cv = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+            _paste_center(cv, im, 32, 32)
+            _paste_center(cv, im.transpose(Image.FLIP_LEFT_RIGHT), 96, 32)
+            k = f"ml_therm{idx}"
+            _add(k, cv, 36)
+            ml_therm.append(k)
+
+    specs["cosmoteer.missile_launcher"] = {
+        "motion_mode": "silo_launch",
+        "rotate_speed_deg": 0.0,
+        "firing_arc_deg": 25.0,
+        "fire_interval": 2.4,
+        "fire_delay": 0.0,
+        "animation_interval": 0.12,
+        "clamp_animation": False,
+        "overlay_offset_cells": [0.0, 1.5],
+        "overlay_size_cells": [2.0, 1.0],
+        "rest_frame": ml_dood[0],
+        "fire_sequence": ml_dood,
+        "recoil_px": 2.0,
+        "rea_controllers": ["PartGraphics", "FixedWeapon", "BulletEmitter", "PartBurstTrigger", "BulletTargetHoming"],
+    }
+    for m_id, m_int, seq, off_c, sz_c, ctrls in [
+        ("cosmoteer.missile_launcher_he", 2.4, ml_he, [0.0, -0.5], [2.0, 3.0], ["PartGraphics", "FixedWeapon", "PartValueSprites", "BulletTargetHoming", "BulletAcceleration"]),
+        ("cosmoteer.missile_launcher_emp", 2.8, ml_emp, [0.0, -0.5], [2.0, 2.0], ["PartGraphics", "FixedWeapon", "BulletTargetHoming", "ParticleLightningRenderer"]),
+        ("cosmoteer.missile_launcher_nuke", 5.2, ml_nuke, [0.0, -0.5], [2.0, 3.0], ["PartGraphics", "FixedWeapon", "PartOpenCloseSprite", "BulletVolumeHit", "TwoColorParticleQuadRenderer"]),
+        ("cosmoteer.missile_launcher_mine", 3.4, ml_mine, [0.0, -1.0], [2.0, 1.0], ["PartGraphics", "FixedWeapon", "BulletDeathByEnemyProximity", "BulletProximityAcceleration"]),
+        ("cosmoteer.missile_launcher_thermal", 2.6, ml_therm, [0.0, -0.5], [2.0, 1.0], ["PartGraphics", "FixedWeapon", "BulletTargetHoming", "BulletVolumeHit"]),
     ]:
         specs[m_id] = {
             "motion_mode": "silo_launch",
@@ -554,38 +703,64 @@ def _build_motion_tiles_and_specs(data_root: Path, cell_px: int = 44) -> tuple[l
             "firing_arc_deg": 25.0,
             "fire_interval": m_int,
             "fire_delay": 0.0,
-            "animation_interval": 0.12,
+            "animation_interval": 0.14,
             "clamp_animation": False,
-            "overlay_offset_cells": [0.0, 1.5],
-            "overlay_size_cells": [2.0, 1.0],
-            "rest_frame": ml_dood[0],
-            "fire_sequence": ml_dood,
+            "overlay_offset_cells": off_c,
+            "overlay_size_cells": sz_c,
+            "rest_frame": seq[0],
+            "fire_sequence": seq,
             "recoil_px": 2.0,
-            "rea_controllers": ["PartGraphics", "FixedWeapon", "BulletEmitter", "PartBurstTrigger"],
+            "rea_controllers": ctrls,
         }
 
-    # 16) Ion Beam Prism & Manipulator Beam Emitter (oscillating/rotating emitters)
+    # 16) Ion Beam Prism (rotating crystal + pulsing energy1..4 refractive core) & Manipulator Beam (roof_glows1..4)
+    pdir_pr = terran / "ion_beam_prism"
+    prism_im = _open_rgba(pdir_pr / "prism.png", True)
+    pr_frames: list[str] = []
+    for idx in range(1, 5):
+        cv = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+        _paste_center(cv, prism_im, 96, 96)
+        _paste_center(cv, _open_rgba(pdir_pr / f"energy{idx}.png", False), 96, 96)
+        k = f"ion_prism_e{idx - 1}"
+        _add(k, cv, 38)
+        pr_frames.append(k)
     specs["cosmoteer.ion_beam_prism"] = {
-        "motion_mode": "turret_track",
+        "motion_mode": "beam_loop",
         "rotate_speed_deg": 60.0,
         "firing_arc_deg": 360.0,
         "fire_interval": 0.2,
         "fire_delay": 0.0,
         "animation_interval": 0.08,
         "clamp_animation": False,
+        "rest_frame": pr_frames[0],
+        "fire_sequence": pr_frames,
+        "turret_scale_cells": [3.0, 3.0],
         "recoil_px": 0.0,
-        "rea_controllers": ["TurretWeapon", "BeamEmitter", "Oscillator"],
+        "rea_controllers": ["TurretWeapon", "BeamEmitter", "BeamEmitterProxy", "Oscillator", "BeamEffect"],
     }
+
+    pdir_man = terran / "manipulator_beam_emitter"
+    man_frames: list[str] = []
+    for idx in range(1, 5):
+        im = _open_rgba(pdir_man / f"roof_glows{idx}.png", False)
+        if im is not None:
+            k = f"manip_g{idx - 1}"
+            _add(k, im, 40)
+            man_frames.append(k)
     specs["cosmoteer.manipulator_beam_emitter"] = {
-        "motion_mode": "turret_track",
+        "motion_mode": "fixed_overlay_loop",
         "rotate_speed_deg": 360.0,
         "firing_arc_deg": 360.0,
         "fire_interval": 0.2,
         "fire_delay": 0.0,
-        "animation_interval": 0.08,
+        "animation_interval": 0.09,
         "clamp_animation": False,
+        "overlay_offset_cells": [0.0, 0.0],
+        "overlay_size_cells": [2.0, 2.0],
+        "rest_frame": man_frames[0],
+        "fire_sequence": man_frames,
         "recoil_px": 0.0,
-        "rea_controllers": ["TurretWeapon", "BeamEmitter"],
+        "rea_controllers": ["TurretWeapon", "BeamEmitter", "BeamEffect"],
     }
 
     return tiles, specs
@@ -615,11 +790,13 @@ def _shelf_pack(tiles: list[tuple[str, Image.Image]], max_w: int = 1536) -> tupl
     return sheet, rects
 
 
-def _summarize_rea_motion_evidence(evidence_path: Path | None) -> dict[str, Any]:
-    if evidence_path is None or not evidence_path.is_file():
+def _summarize_rea_motion_evidence(evidence_paths: list[Path]) -> dict[str, Any]:
+    valid_paths = [p for p in evidence_paths if p is not None and p.is_file()]
+    if not valid_paths:
         return {
             "tool": "morluto/rea",
             "package": "rea-agents@7.0.0",
+            "evidence_ids": [],
             "evidence_id": "",
             "types_inspected": 0,
             "methods_inspected": 0,
@@ -627,40 +804,52 @@ def _summarize_rea_motion_evidence(evidence_path: Path | None) -> dict[str, Any]
             "motion_keywords": [],
             "controllers": [],
         }
-    raw = json.loads(evidence_path.read_text(encoding="utf-8"))
-    rec = (raw.get("evidence") or raw.get("records") or [raw])[0]
-    nr = rec.get("normalized_result") or {}
-    methods = nr.get("methods") or []
-    by_t: dict[str, list[dict[str, Any]]] = {}
-    for m in methods:
-        dt = str(m.get("declaring_type", ""))
-        b = m.get("body") or {}
-        by_t.setdefault(dt, []).append({
-            "name": str(m.get("name", "")),
-            "il_instructions": int(b.get("instruction_count", 0)),
-            "il_sha256": str(b.get("il_sha256", ""))[:16],
-        })
-    lits = sorted({
-        x.get("value", "") if isinstance(x, dict) else str(x)
-        for x in (nr.get("user_strings") or {}).get("literals", [])
-    })
-    controllers = []
-    for ty in sorted(nr.get("types") or [], key=lambda x: str(x.get("full_name", ""))):
-        fn = str(ty.get("full_name", ""))
-        ms = sorted(by_t.get(fn, []), key=lambda x: (-x["il_instructions"], x["name"]))[:6]
-        controllers.append({
-            "full_name": fn,
-            "method_count": len(by_t.get(fn, [])),
-            "key_methods": ms,
-        })
+    evidence_ids: list[str] = []
+    all_lits: set[str] = set()
+    controllers_by_name: dict[str, dict[str, Any]] = {}
+    total_methods = 0
+    total_edges = 0
+    for ep in valid_paths:
+        raw = json.loads(ep.read_text(encoding="utf-8"))
+        rec = (raw.get("evidence") or raw.get("records") or [raw])[0]
+        eid = str(rec.get("evidence_id", ""))
+        if eid:
+            evidence_ids.append(eid)
+        nr = rec.get("normalized_result") or {}
+        methods = nr.get("methods") or []
+        total_methods += len(methods)
+        total_edges += len(nr.get("call_edges") or [])
+        by_t: dict[str, list[dict[str, Any]]] = {}
+        for m in methods:
+            dt = str(m.get("declaring_type", ""))
+            b = m.get("body") or {}
+            by_t.setdefault(dt, []).append({
+                "name": str(m.get("name", "")),
+                "il_instructions": int(b.get("instruction_count", 0)),
+                "il_sha256": str(b.get("il_sha256", ""))[:16],
+            })
+        for x in (nr.get("user_strings") or {}).get("literals", []):
+            val = x.get("value", "") if isinstance(x, dict) else str(x)
+            if val:
+                all_lits.add(val)
+        for ty in nr.get("types") or []:
+            fn = str(ty.get("full_name", ""))
+            ms = sorted(by_t.get(fn, []), key=lambda x: (-x["il_instructions"], x["name"]))[:6]
+            controllers_by_name[fn] = {
+                "full_name": fn,
+                "method_count": len(by_t.get(fn, [])),
+                "key_methods": ms,
+            }
+    controllers = [controllers_by_name[k] for k in sorted(controllers_by_name.keys())]
     return {
         "tool": "morluto/rea",
         "package": "rea-agents@7.0.0",
-        "evidence_id": str(rec.get("evidence_id", "")),
+        "evidence_id": evidence_ids[0] if evidence_ids else "",
+        "evidence_ids": evidence_ids,
         "types_inspected": len(controllers),
-        "methods_inspected": len(methods),
-        "call_edges": len(nr.get("call_edges") or []),
-        "motion_keywords": lits,
+        "methods_inspected": total_methods,
+        "call_edges": total_edges,
+        "motion_keywords": sorted(all_lits),
         "controllers": controllers,
     }
 
@@ -668,7 +857,7 @@ def _summarize_rea_motion_evidence(evidence_path: Path | None) -> dict[str, Any]
 def main() -> int:
     parser = argparse.ArgumentParser(description="Extract authentic Cosmoteer weapon motions & bundled WebP frame atlas.")
     parser.add_argument("--cosmoteer-root", type=Path, default=DEFAULT_COSMOTEER)
-    parser.add_argument("--evidence", type=Path, default=None, help="Path to REA cosmoteer_weapon_motion_evidence.json")
+    parser.add_argument("--evidence", type=Path, action="append", default=[], help="Path(s) to REA evidence JSON bundle(s)")
     parser.add_argument("--data-out", type=Path, default=DEFAULT_DATA_OUT)
     parser.add_argument("--bundled-dir", type=Path, default=DEFAULT_BUNDLED_DIR)
     args = parser.parse_args()

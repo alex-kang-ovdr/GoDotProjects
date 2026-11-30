@@ -115,7 +115,46 @@ func run() -> void:
 	_check(preview._active_casings.size() >= 1, "Chaingun ejects brass shell casings on shot")
 	_check(preview._motion_overlay_sprite.visible and preview._shell_open_t > 0.5, "Chaingun opens armored defensive_shell clamshell during fire")
 	_check(preview._active_motion_frame_key.begins_with("chaingun_rot"), "Chaingun animates rotary blur barrel sequence: " + preview._active_motion_frame_key)
-	_check(AssetLoader.instance != null and AssetLoader.instance.motion_frames.size() == 107, "AssetLoader bundles all 107 authentic Cosmoteer weapon motion frames")
+	_check(AssetLoader.instance != null and AssetLoader.instance.motion_frames.size() == 162, "AssetLoader bundles all 162 authentic Cosmoteer weapon motion frames")
+
+	# Verify Disruptor FireDelay pre-fire charge_sequence (turret_holder1..7 arc rings)
+	preview.apply_preview_state({
+		"part_id": "cosmoteer.disruptor",
+		"item_type": "part",
+		"size_w": 1,
+		"size_h": 4,
+		"visual_layer": "composite",
+		"sim_state": "charge",
+	})
+	preview._process(0.15)
+	_check(preview._active_motion_frame_key.begins_with("disruptor_chg"), "Disruptor plays FireDelay electrical arc charge_sequence: " + preview._active_motion_frame_key)
+
+	# Verify Railgun Accelerator Overclock OClights + Ion Beam Prism crystal refraction shader
+	preview.apply_preview_state({
+		"part_id": "cosmoteer.railgun_accelerator",
+		"item_type": "part",
+		"size_w": 2,
+		"size_h": 3,
+		"visual_layer": "cutaway",
+		"overclock_on": true,
+		"sim_state": "fire",
+	})
+	preview._process(0.12)
+	_check(preview._active_motion_frame_key.begins_with("rg_acc_oc"), "Railgun Accelerator plays Overclock OClights sequence: " + preview._active_motion_frame_key)
+
+	preview.apply_preview_state({
+		"part_id": "cosmoteer.ion_beam_prism",
+		"item_type": "part",
+		"size_w": 2,
+		"size_h": 2,
+		"visual_layer": "composite",
+		"has_weapon": true,
+		"overclock_on": false,
+		"sim_state": "fire",
+	})
+	preview._process(0.12)
+	_check(preview._active_motion_frame_key.begins_with("ion_prism_e"), "Ion Beam Prism plays pulsing crystal energy1..4 loop: " + preview._active_motion_frame_key)
+	_check(preview._heat_absorb_rect.visible and preview._beam_halo_rect.visible, "Ion Beam Prism activates heat_absorb crystal refraction & beam_light_halo GPU shaders")
 
 	for vfx_key in [
 		"muzzle_laser_small", "muzzle_laser_large", "muzzle_cannon", "muzzle_chaingun",

@@ -17,19 +17,19 @@ class WeaponMotionExtractionTests(unittest.TestCase):
 
         rea = doc["rea_motion_evidence"]
         self.assertEqual(rea["tool"], "morluto/rea")
-        self.assertGreaterEqual(rea["types_inspected"], 15)
-        self.assertGreaterEqual(rea["methods_inspected"], 250)
-        self.assertGreaterEqual(rea["call_edges"], 1800)
+        self.assertGreaterEqual(rea["types_inspected"], 33)
+        self.assertGreaterEqual(rea["methods_inspected"], 460)
+        self.assertGreaterEqual(rea["call_edges"], 4000)
 
-        self.assertEqual(atlas["frame_count"], 107)
-        self.assertEqual(len(atlas["frames"]), 107)
+        self.assertEqual(atlas["frame_count"], 162)
+        self.assertEqual(len(atlas["frames"]), 162)
         for chunk in atlas["chunks"]:
             chunk_path = ROOT / "assets" / "bundled" / chunk
             self.assertTrue(chunk_path.is_file(), f"missing motion atlas chunk: {chunk}")
             self.assertGreater(chunk_path.stat().st_size, 10000)
 
         weapons = doc["weapons"]
-        self.assertGreaterEqual(len(weapons), 22)
+        self.assertGreaterEqual(len(weapons), 24)
 
         # Verify twin-alternating barrels & exact .rules rotate speeds
         deck = weapons["cosmoteer.cannon_deck"]
@@ -54,11 +54,33 @@ class WeaponMotionExtractionTests(unittest.TestCase):
         self.assertTrue(all(sk in atlas["frames"] for sk in cg["shell_frames"]))
         self.assertTrue(all(rk in atlas["frames"] for rk in cg["fire_sequence"]))
 
-        # Verify Railgun charge lights + sliding projectile_glow
+        # Verify Railgun full chain (launcher + accelerator + loader), Disruptor pre-fire charge, Ion Prism, & 5 Missile warheads
         rg = weapons["cosmoteer.railgun_launcher"]
         self.assertEqual(rg["motion_mode"], "railgun_charge_slide")
         self.assertIn(rg["glow_key"], atlas["frames"])
         self.assertEqual(len(rg["fire_sequence"]), 6)
+
+        rga = weapons["cosmoteer.railgun_accelerator"]
+        self.assertEqual(rga["motion_mode"], "railgun_charge_slide")
+        self.assertEqual(len(rga["overclock_sequence"]), 4)
+        self.assertTrue(all(k in atlas["frames"] for k in rga["overclock_sequence"]))
+
+        rgl = weapons["cosmoteer.railgun_loader"]
+        self.assertEqual(rgl["motion_mode"], "railgun_charge_slide")
+        self.assertEqual(len(rgl["fire_sequence"]), 6)
+
+        dis = weapons["cosmoteer.disruptor"]
+        self.assertEqual(len(dis["charge_sequence"]), 4)
+        self.assertTrue(all(k in atlas["frames"] for k in dis["charge_sequence"]))
+
+        prism = weapons["cosmoteer.ion_beam_prism"]
+        self.assertEqual(prism["motion_mode"], "beam_loop")
+        self.assertEqual(len(prism["fire_sequence"]), 4)
+
+        for wid in ["cosmoteer.missile_launcher_he", "cosmoteer.missile_launcher_emp", "cosmoteer.missile_launcher_nuke", "cosmoteer.missile_launcher_mine", "cosmoteer.missile_launcher_thermal"]:
+            mw = weapons[wid]
+            self.assertEqual(mw["motion_mode"], "silo_launch")
+            self.assertTrue(all(k in atlas["frames"] for k in mw["fire_sequence"]))
 
 
 if __name__ == "__main__":

@@ -2223,7 +2223,7 @@ function renderHeaderSummary() {
   const ex = CATALOG_DATA.extraction_summary || {};
   const rea = CATALOG_DATA.rea_summary || {};
   document.getElementById("hdr-summary").textContent =
-    `총 ${parts.length}종 (원작 테란 ${nTerran}파트 + 미사일 탄두 5종 + 도어·외벽 2종) · 분리 회전포탑 ${nTurret}종 · 청사진 ${nBp}종 · 노멀맵 ${nNorm}종 · REA 복원 ${rea.shader_count || 15} GPU 셰이더(원작 ${rea.hlsl_source_count || 44} HLSL) · 무기 모션 ${rea.motion_frame_count || 107}프레임 · 무결성 추출 ${(ex.extracted_files || 12085).toLocaleString()}파일 (누락 ${ex.missing_files || 0}) · DLL v${CATALOG_DATA.dll_version}` +
+    `총 ${parts.length}종 (원작 테란 ${nTerran}파트 + 미사일 탄두 5종 + 도어·외벽 2종) · 분리 회전포탑 ${nTurret}종 · 청사진 ${nBp}종 · 노멀맵 ${nNorm}종 · REA 복원 ${rea.shader_count || 18} GPU 셰이더(원작 ${rea.hlsl_source_count || 61} HLSL) · 무기 모션 ${rea.motion_frame_count || 162}프레임(${rea.motion_controller_count || 33} REA 클래스) · 무결성 추출 ${(ex.extracted_files || 12085).toLocaleString()}파일 (누락 ${ex.missing_files || 0}) · DLL v${CATALOG_DATA.dll_version}` +
     (nMod > 0 ? ` · 수정됨 ${nMod}건` : "");
 }
 
@@ -2327,7 +2327,10 @@ function renderDerivedChips() {
     ["청사진(Blueprint)", v.blueprint],
     ["노멀맵(Normal)", v.normal],
     ...(v.damage_33_66 ? [["손상(_33/_66)", true]] : []),
-    ...(p.motion ? [[`REA 무기 모션: ${p.motion.motion_mode} (${(p.motion.fire_sequence || []).length}f · ${p.motion.rotate_speed_deg || 0}°/s)`, true]] : []),
+    ...(p.motion ? [
+      [`REA 모션: ${p.motion.motion_mode} (${(p.motion.fire_sequence || []).length}f · ${p.motion.rotate_speed_deg || 0}°/s${p.motion.fire_delay ? ` · 선충전 ${p.motion.fire_delay}s` : ""})`, true],
+      ...((p.motion.rea_controllers || []).length ? [[`REA DLL: ${(p.motion.rea_controllers || []).slice(0, 3).join(", ")}`, true]] : []),
+    ] : []),
   ];
   document.getElementById("verify-chips").innerHTML =
     vChips.map(([lbl, ok]) => `<span class="chip ${ok ? "ok" : ""}">${ok ? "✓" : "·"} ${lbl}</span>`).join("") +

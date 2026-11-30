@@ -517,3 +517,22 @@ static func sample_shell_frame(motion: Dictionary, open_t: float) -> String:
 		return ""
 	var idx := clampi(int(round(clampf(open_t, 0.0, 1.0) * float(shells.size() - 1))), 0, shells.size() - 1)
 	return str(shells[idx])
+
+
+## Cosmoteer FireDelay pre-fire charge_sequence sampler (charge_t in [0, 1]).
+static func sample_charge_frame(motion: Dictionary, charge_t: float) -> String:
+	var seq: Array = motion.get("charge_sequence", [])
+	if seq.is_empty():
+		return str(motion.get("rest_frame", ""))
+	var idx := clampi(int(floor(clampf(charge_t, 0.0, 0.999) * float(seq.size()))), 0, seq.size() - 1)
+	return str(seq[idx])
+
+
+## Overclock lights / boost loop sampler (e.g. Railgun Accelerator OClights1..8).
+static func sample_overclock_frame(motion: Dictionary, elapsed: float) -> String:
+	var seq: Array = motion.get("overclock_sequence", [])
+	if seq.is_empty():
+		return sample_loop_frame(motion, elapsed, 1.4)
+	var interval := maxf(0.02, float(motion.get("animation_interval", 0.09)) * 0.8)
+	var idx := posmod(int(floor(maxf(0.0, elapsed) / interval)), seq.size())
+	return str(seq[idx])

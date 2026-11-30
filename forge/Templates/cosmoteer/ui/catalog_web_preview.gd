@@ -22,6 +22,9 @@ const HEAT_SHIMMER_SHADER_PATH := "res://assets/shaders/heat_shimmer.gdshader"
 const RAILGUN_RING_SHADER_PATH := "res://assets/shaders/railgun_ring.gdshader"
 const MINE_ARMED_SHADER_PATH := "res://assets/shaders/mine_armed.gdshader"
 const WEAPON_MUZZLE_FLASH_SHADER_PATH := "res://assets/shaders/weapon_muzzle_flash.gdshader"
+const PARTICLE_DISTORT_SHADER_PATH := "res://assets/shaders/particle_distort.gdshader"
+const BEAM_LIGHT_HALO_SHADER_PATH := "res://assets/shaders/beam_light_halo.gdshader"
+const HEAT_ABSORB_SHADER_PATH := "res://assets/shaders/heat_absorb.gdshader"
 
 const BG_COLOR := Color("#040a13")
 const GRID_COLOR := Color(0.20, 0.48, 0.68, 0.30)
@@ -86,6 +89,12 @@ var _mine_ring_rect: ColorRect
 var _mine_ring_mat: ShaderMaterial
 var _muzzle_flash_rect: ColorRect
 var _muzzle_flash_mat: ShaderMaterial
+var _beam_halo_rect: ColorRect
+var _beam_halo_mat: ShaderMaterial
+var _particle_distort_rect: ColorRect
+var _particle_distort_mat: ShaderMaterial
+var _heat_absorb_rect: ColorRect
+var _heat_absorb_mat: ShaderMaterial
 var _plume_rects: Array[ColorRect] = []
 var _plume_mats: Array[ShaderMaterial] = []
 var _plume_mask_tex: Texture2D = null
@@ -312,6 +321,12 @@ func _load_shaders() -> void:
 	_mine_ring_mat.shader = load(MINE_ARMED_SHADER_PATH) as Shader
 	_muzzle_flash_mat = ShaderMaterial.new()
 	_muzzle_flash_mat.shader = load(WEAPON_MUZZLE_FLASH_SHADER_PATH) as Shader
+	_beam_halo_mat = ShaderMaterial.new()
+	_beam_halo_mat.shader = load(BEAM_LIGHT_HALO_SHADER_PATH) as Shader
+	_particle_distort_mat = ShaderMaterial.new()
+	_particle_distort_mat.shader = load(PARTICLE_DISTORT_SHADER_PATH) as Shader
+	_heat_absorb_mat = ShaderMaterial.new()
+	_heat_absorb_mat.shader = load(HEAT_ABSORB_SHADER_PATH) as Shader
 
 	_add_canvas_mat = CanvasItemMaterial.new()
 	_add_canvas_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -441,6 +456,27 @@ func _build_scene_graph() -> void:
 	_muzzle_flash_rect.z_index = 6
 	_muzzle_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_part_root.add_child(_muzzle_flash_rect)
+
+	_beam_halo_rect = ColorRect.new()
+	_beam_halo_rect.material = _beam_halo_mat
+	_beam_halo_rect.visible = false
+	_beam_halo_rect.z_index = 4
+	_beam_halo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_beam_halo_rect)
+
+	_particle_distort_rect = ColorRect.new()
+	_particle_distort_rect.material = _particle_distort_mat
+	_particle_distort_rect.visible = false
+	_particle_distort_rect.z_index = 7
+	_particle_distort_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_particle_distort_rect)
+
+	_heat_absorb_rect = ColorRect.new()
+	_heat_absorb_rect.material = _heat_absorb_mat
+	_heat_absorb_rect.visible = false
+	_heat_absorb_rect.z_index = 6
+	_heat_absorb_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_heat_absorb_rect)
 
 	_shield_rect = ColorRect.new()
 	_shield_rect.material = _shield_mat
@@ -1244,7 +1280,7 @@ func _update_weapon_motions(delta: float, sim: Dictionary, pivot_px: Vector2, sw
 	var tint: Color = _turret_sprite.modulate if _turret_sprite.visible else _base_sprite.modulate
 
 	if mode == "barrel_recoil" and _turret_sprite.visible:
-		var fk := WeaponRigs.sample_recoil_frame(motion, _single_shot_age)
+		var fk := WeaponRigs.sample_charge_frame(motion, float(sim.charge)) if (phase == "charge" and motion.has("charge_sequence")) else WeaponRigs.sample_recoil_frame(motion, _single_shot_age)
 		var ftex := AssetLoader.get_motion_frame(fk)
 		if ftex != null:
 			_turret_sprite.texture = ftex
@@ -1253,8 +1289,9 @@ func _update_weapon_motions(delta: float, sim: Dictionary, pivot_px: Vector2, sw
 	elif mode == "twin_alternating_recoil" and _turret_sprite.visible:
 		var hkey := str(motion.get("housing_key", ""))
 		var htex := AssetLoader.get_motion_frame(hkey)
-		var lkey := WeaponRigs.sample_recoil_frame(motion, _barrel_shot_age[0])
-		var rkey := WeaponRigs.sample_recoil_frame(motion, _barrel_shot_age[1])
+		var use_chg := (phase == "charge" and motion.has("charge_sequence"))
+		var lkey := WeaponRigs.sample_charge_frame(motion, float(sim.charge)) if use_chg else WeaponRigs.sample_recoil_frame(motion, _barrel_shot_age[0])
+		var rkey := WeaponRigs.sample_charge_frame(motion, float(sim.charge)) if use_chg else WeaponRigs.sample_recoil_frame(motion, _barrel_shot_age[1])
 		var ltex := AssetLoader.get_motion_frame(lkey)
 		var rtex := AssetLoader.get_motion_frame(rkey)
 		if htex != null and ltex != null and rtex != null:
@@ -1312,7 +1349,11 @@ func _update_weapon_motions(delta: float, sim: Dictionary, pivot_px: Vector2, sw
 				_motion_overlay_sprite.modulate = tint
 				_motion_overlay_sprite.visible = true
 	elif mode == "beam_loop" and _turret_sprite.visible:
-		var bkey := WeaponRigs.sample_loop_frame(motion, sim_time, 1.25 if overclock_on else 1.0) if is_active else str(motion.get("rest_frame", ""))
+		var bkey := str(motion.get("rest_frame", ""))
+		if is_active:
+			bkey = WeaponRigs.sample_loop_frame(motion, sim_time, 1.25 if overclock_on else 1.0)
+		elif phase == "charge" and motion.has("charge_sequence"):
+			bkey = WeaponRigs.sample_charge_frame(motion, float(sim.charge))
 		var btex := AssetLoader.get_motion_frame(bkey)
 		if btex != null:
 			_turret_sprite.texture = btex
@@ -1334,7 +1375,9 @@ func _update_weapon_motions(delta: float, sim: Dictionary, pivot_px: Vector2, sw
 	elif mode == "railgun_charge_slide" and _base_sprite.visible:
 		var rseq: Array = motion.get("fire_sequence", [])
 		var rg_key := str(motion.get("rest_frame", ""))
-		if not rseq.is_empty():
+		if overclock_on and motion.has("overclock_sequence") and (phase == "fire" or phase == "charge" or fimp > 0.05):
+			rg_key = WeaponRigs.sample_overclock_frame(motion, sim_time)
+		elif not rseq.is_empty():
 			if phase == "fire" or fimp > 0.05:
 				rg_key = WeaponRigs.sample_loop_frame(motion, sim_time, 2.2)
 			elif phase == "charge":
@@ -1452,8 +1495,8 @@ func _process(delta: float) -> void:
 		var blen := 215.0
 		var bw := (56.0 if is_trac else (34.0 if is_res_tex else (20.0 + fimp * 12.0))) * (1.25 if overclock_on else 1.0)
 		_beam_rect.size = Vector2(blen, bw)
-		# Rotate around muzzle point: offset perpendicular by -bw*0.5
-		_beam_rect.position = m_pos - fwd.orthogonal() * (bw * 0.5)
+		_beam_rect.pivot_offset = Vector2(0.0, bw * 0.5)
+		_beam_rect.position = m_pos - _beam_rect.pivot_offset
 		_beam_rect.rotation = fire_angle
 		if is_res_tex:
 			_resonance_beam_mat.set_shader_parameter("intensity", (1.05 + fimp * 0.6) * (1.3 if overclock_on else 1.0))
@@ -1483,7 +1526,8 @@ func _process(delta: float) -> void:
 		var elen := 175.0
 		var ewid := 56.0
 		_lightning_rect.size = Vector2(elen, ewid)
-		_lightning_rect.position = m_pos_e - fwd.orthogonal() * (ewid * 0.5)
+		_lightning_rect.pivot_offset = Vector2(0.0, ewid * 0.5)
+		_lightning_rect.position = m_pos_e - _lightning_rect.pivot_offset
 		_lightning_rect.rotation = fire_angle
 		var is_emp_m := part_id == "cosmoteer.missile_launcher_emp"
 		_lightning_mat.set_shader_parameter("outer_color", Color("#62d8ff") if is_emp_m else Color("#d8ff24"))
@@ -1528,7 +1572,8 @@ func _process(delta: float) -> void:
 			var clen := 185.0
 			var cwid := 26.0
 			_railgun_ring_rect.size = Vector2(clen, cwid)
-			_railgun_ring_rect.position = m_pos_r - fwd.orthogonal() * (cwid * 0.5)
+			_railgun_ring_rect.pivot_offset = Vector2(0.0, cwid * 0.5)
+			_railgun_ring_rect.position = m_pos_r - _railgun_ring_rect.pivot_offset
 			_railgun_ring_rect.rotation = fire_angle
 			_railgun_ring_mat.set_shader_parameter("mode", 1.0)
 			_railgun_ring_mat.set_shader_parameter("progress", fposmod(sim_time * 4.5, 1.0))
@@ -1567,13 +1612,78 @@ func _process(delta: float) -> void:
 		var mf_len := maxf(54.0, ms_cells.x * CELL_PX * 1.45)
 		var mf_wid := maxf(40.0, ms_cells.y * CELL_PX * 1.35)
 		_muzzle_flash_rect.size = Vector2(mf_len, mf_wid)
-		_muzzle_flash_rect.position = mf_pt - fwd.orthogonal() * (mf_wid * 0.5) - fwd * (mf_len * 0.14)
+		_muzzle_flash_rect.pivot_offset = Vector2(mf_len * 0.14, mf_wid * 0.5)
+		_muzzle_flash_rect.position = mf_pt - _muzzle_flash_rect.pivot_offset
 		_muzzle_flash_rect.rotation = fire_angle
 		_muzzle_flash_mat.set_shader_parameter("core_color", Color(1.0, 0.97, 0.86, 1.0))
 		_muzzle_flash_mat.set_shader_parameter("flash_color", weapon_color)
 		_muzzle_flash_mat.set_shader_parameter("flash_progress", clampf(1.0 - fimp, 0.0, 1.0))
 		_muzzle_flash_mat.set_shader_parameter("intensity", 1.35 if overclock_on else 1.15)
 		_muzzle_flash_mat.set_shader_parameter("directional_cone", 0.9 if str(rig.get("trail", "")) != "mine_spin" else 0.45)
+
+	# REA-Restored Capsule Beam Light Halo Shader (fancy_beam_light.shader)
+	var show_bhalo := beam_active
+	_beam_halo_rect.visible = show_bhalo
+	if show_bhalo:
+		var m_fl_h: Vector2 = WeaponRigs.muzzle_local_offset(part_id, 0)
+		var m_pos_h := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, m_fl_h, CELL_PX, 0.0)
+		var hlen := 230.0
+		var hwid := 72.0 * (1.2 if overclock_on else 1.0)
+		_beam_halo_rect.size = Vector2(hlen, hwid)
+		_beam_halo_rect.pivot_offset = Vector2(12.0, hwid * 0.5)
+		_beam_halo_rect.position = m_pos_h - _beam_halo_rect.pivot_offset
+		_beam_halo_rect.rotation = fire_angle
+		_beam_halo_mat.set_shader_parameter("beam_color", weapon_color)
+		_beam_halo_mat.set_shader_parameter("intensity", 1.25 if overclock_on else 0.95)
+
+	# REA-Restored TwoColor Particle Distort Fireball Shader (particle_distort.shader)
+	var show_pdist := (_active_hits.size() > 0) or (dflash > 0.04)
+	_particle_distort_rect.visible = show_pdist
+	if show_pdist:
+		if _active_hits.size() > 0:
+			var lh: Dictionary = _active_hits[_active_hits.size() - 1]
+			var th := clampf(float(lh.age) / maxf(0.05, float(lh.dur)), 0.0, 1.0)
+			var pdr := (42.0 + 34.0 * th) * (1.4 if str(lh.trail) == "missile_nuke" else 1.0)
+			_particle_distort_rect.size = Vector2(pdr * 2.0, pdr * 2.0)
+			_particle_distort_rect.position = Vector2(lh.pos) - Vector2(pdr, pdr)
+			_particle_distort_mat.set_shader_parameter("color1", lh.glow)
+			_particle_distort_mat.set_shader_parameter("color2", Color(1.0, 0.97, 0.84, 1.0))
+			_particle_distort_mat.set_shader_parameter("progress", th)
+			_particle_distort_mat.set_shader_parameter("intensity", 1.35)
+		else:
+			var pdr2 := 96.0 + 52.0 * (1.0 - dflash)
+			_particle_distort_rect.size = Vector2(pdr2 * 2.0, pdr2 * 2.0)
+			_particle_distort_rect.position = Vector2(-pdr2, -pdr2)
+			_particle_distort_mat.set_shader_parameter("color1", Color("#ff4c18"))
+			_particle_distort_mat.set_shader_parameter("color2", Color("#fff4c4"))
+			_particle_distort_mat.set_shader_parameter("progress", clampf(1.0 - dflash, 0.0, 1.0))
+			_particle_distort_mat.set_shader_parameter("intensity", 1.5)
+
+	# REA-Restored Heat Absorb & Ion Prism Crystal Refraction Shader (heat_absorb.shader)
+	var is_prism_p := part_id == "cosmoteer.ion_beam_prism"
+	var is_habsorb := is_prism_p or part_id == "cosmoteer.heat_exchanger" or part_id == "cosmoteer.missile_launcher_thermal"
+	var show_hab := is_habsorb and int(sim.hp) > 0 and phase != "offline" and (phase == "charge" or phase == "fire" or fimp > 0.04)
+	_heat_absorb_rect.visible = show_hab
+	if show_hab:
+		if is_prism_p:
+			var pr_sz := maxf(dw, dh) * 1.95
+			_heat_absorb_rect.size = Vector2(pr_sz, pr_sz)
+			_heat_absorb_rect.position = Vector2(-pr_sz * 0.5, -pr_sz * 0.5)
+			_heat_absorb_rect.rotation = 0.0
+			_heat_absorb_mat.set_shader_parameter("mode", 1.0)
+			_heat_absorb_mat.set_shader_parameter("absorb_color", Color("#ff4274"))
+			_heat_absorb_mat.set_shader_parameter("core_color", Color("#ffeef4"))
+			_heat_absorb_mat.set_shader_parameter("intensity", 1.3 if phase == "fire" else 0.85)
+		else:
+			var h_len := maxf(dw, dh) * 1.55
+			var h_wid := minf(dw, dh) * 0.95
+			_heat_absorb_rect.size = Vector2(h_len, h_wid)
+			_heat_absorb_rect.position = Vector2(-h_wid * 0.5, h_len * 0.5)
+			_heat_absorb_rect.rotation = -PI * 0.5
+			_heat_absorb_mat.set_shader_parameter("mode", 0.0)
+			_heat_absorb_mat.set_shader_parameter("absorb_color", Color("#5ce8ff") if part_id == "cosmoteer.heat_exchanger" else Color("#ff7428"))
+			_heat_absorb_mat.set_shader_parameter("core_color", Color("#fff6d4"))
+			_heat_absorb_mat.set_shader_parameter("intensity", 1.15)
 
 	# GPU Thruster Plume Shaders at EXACT .rules Nozzle Exit(s) (1-way, 2-way, 3-way, Boost, Huge, M.R.T.)
 	var show_plume := has_trig and int(sim.hp) > 0 and phase != "offline" and (phase == "charge" or phase == "fire" or fimp > 0.03)

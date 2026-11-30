@@ -41,9 +41,11 @@ RESTORED_PORTS: dict[str, dict[str, Any]] = {
     "assets/shaders/thruster_plume.gdshader": {
         "sources": [
             "ships/terran/thruster_small/particles/thruster_plume.shader",
+            "ships/terran/thruster_small/particles/thruster_plume_light.shader",
             "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_rocket.shader",
+            "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_light_rocket.shader",
         ],
-        "effect": "Turbulent hot/cold/core exhaust plume with engine-room overclock overdrive",
+        "effect": "Turbulent hot/cold/core exhaust plume & nozzle light with engine-room overclock overdrive",
     },
     "assets/shaders/shockwave.gdshader": {
         "sources": [
@@ -63,6 +65,7 @@ RESTORED_PORTS: dict[str, dict[str, Any]] = {
     "assets/shaders/tractor_beam.gdshader": {
         "sources": [
             "shots/tractor_beam/tractor_beam.shader",
+            "shots/tractor_beam/tractor_beam_simple.shader",
             "crew/salvage_beam.shader",
         ],
         "effect": "Travelling displacement wave rings & harmonic bands along tractor/manipulator beams",
@@ -137,10 +140,39 @@ RESTORED_PORTS: dict[str, dict[str, Any]] = {
     "assets/shaders/weapon_muzzle_flash.gdshader": {
         "sources": [
             "common_effects/fancy_light.shader",
+            "common_effects/point_light.shader",
+            "common_effects/particles/particle_light.shader",
+            "common_effects/particles/particle_light_directional.shader",
             "common_effects/particles/particle_light_emissive.shader",
             "common_effects/particles/particle_dissolve.shader",
         ],
         "effect": "Directional muzzle blast cone, emissive fancy_light bloom & dissolve fade at animated barrel tip (REA verified)",
+    },
+    "assets/shaders/particle_distort.gdshader": {
+        "sources": [
+            "common_effects/particles/particle_distort.shader",
+            "common_effects/particles/base_particle.shader",
+            "common_effects/particles/particle_lit.shader",
+            "common_effects/particles/particle_lit_additive.shader",
+        ],
+        "effect": "TwoColor noise-eroded plasma fireball & explosion blast distortion (REA TwoColorParticleQuadRenderer verified)",
+    },
+    "assets/shaders/beam_light_halo.gdshader": {
+        "sources": [
+            "common_effects/fancy_beam_light.shader",
+            "common_effects/basic_beam.shader",
+            "common_effects/base_beam.shader",
+        ],
+        "effect": "Capsule-segment beam light halo with reflective/additive/unlit falloff along ion/resonance/mining beams (REA BeamEffect verified)",
+    },
+    "assets/shaders/heat_absorb.gdshader": {
+        "sources": [
+            "ships/terran/heat_exchanger/particles/heat_absorb.shader",
+            "ships/terran/radiator/radiator_line.shader",
+            "statuses/scorched/particles/scorched_simple.shader",
+            "statuses/fire/particles/fire_smoke.shader",
+        ],
+        "effect": "Sine-wave thermal/energy absorption stream, ion prism crystal refraction & scorched ember glow (REA ParticleEffect verified)",
     },
 }
 

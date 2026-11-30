@@ -626,8 +626,8 @@ func _draw_part_weapon_motion(ship: Dictionary, part: Dictionary, id: String, ro
 			draw_texture_rect(otex, Rect2(-o_sz * 0.5, o_sz), false, Color.WHITE if active_ov else tint)
 			draw_set_transform(Vector2.ZERO)
 	elif mode == "railgun_charge_slide":
-		var rg_active := (shot_ticks_ago >= 0 and shot_ticks_ago < 30)
-		var okey_r := WeaponRigs.sample_loop_frame(motion, elapsed_t, 2.0) if rg_active else str(motion.get("rest_frame", ""))
+		var rg_active := (shot_ticks_ago >= 0 and shot_ticks_ago < 30) or bool(part.get("overclocked", false))
+		var okey_r := WeaponRigs.sample_overclock_frame(motion, elapsed_t) if (bool(part.get("overclocked", false)) and motion.has("overclock_sequence")) else (WeaponRigs.sample_loop_frame(motion, elapsed_t, 2.0) if rg_active else str(motion.get("rest_frame", "")))
 		var otex_r := AssetLoader.get_motion_frame(okey_r)
 		if otex_r != null:
 			var roff_a: Array = motion.get("overlay_offset_cells", [0.0, -0.5])

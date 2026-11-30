@@ -2,8 +2,8 @@
   "version": 1,
   "summary": {
     "total_original_shaders": 149,
-    "restored_gdshaders": 15,
-    "covered_original_sources": 44,
+    "restored_gdshaders": 18,
+    "covered_original_sources": 61,
     "by_category": {
       "backgrounds": 2,
       "common_effects": 15,
@@ -51,9 +51,11 @@
       "sha256": "8eb713211214261ac14c7914eec071c26267bf29fb8b9bda8b64b47c64cd203b",
       "sources": [
         "ships/terran/thruster_small/particles/thruster_plume.shader",
-        "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_rocket.shader"
+        "ships/terran/thruster_small/particles/thruster_plume_light.shader",
+        "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_rocket.shader",
+        "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_light_rocket.shader"
       ],
-      "effect": "Turbulent hot/cold/core exhaust plume with engine-room overclock overdrive"
+      "effect": "Turbulent hot/cold/core exhaust plume & nozzle light with engine-room overclock overdrive"
     },
     {
       "gdshader": "assets/shaders/shockwave.gdshader",
@@ -85,6 +87,7 @@
       "sha256": "4847b66b7e6003babc3cc09c454f52ec2d2f479d2703b662388aa6ecb80fcc51",
       "sources": [
         "shots/tractor_beam/tractor_beam.shader",
+        "shots/tractor_beam/tractor_beam_simple.shader",
         "crew/salvage_beam.shader"
       ],
       "effect": "Travelling displacement wave rings & harmonic bands along tractor/manipulator beams"
@@ -195,10 +198,51 @@
       "sha256": "c45917ee2d5d24b154d3a54e8881aaba2bc6e258f0b1b00089923511a403d92f",
       "sources": [
         "common_effects/fancy_light.shader",
+        "common_effects/point_light.shader",
+        "common_effects/particles/particle_light.shader",
+        "common_effects/particles/particle_light_directional.shader",
         "common_effects/particles/particle_light_emissive.shader",
         "common_effects/particles/particle_dissolve.shader"
       ],
       "effect": "Directional muzzle blast cone, emissive fancy_light bloom & dissolve fade at animated barrel tip (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/particle_distort.gdshader",
+      "exists": true,
+      "bytes": 2358,
+      "sha256": "dd8bf03715ab55685626ae7b5e16b3f5e5c6775f9b0b058cc32acb78b8de638a",
+      "sources": [
+        "common_effects/particles/particle_distort.shader",
+        "common_effects/particles/base_particle.shader",
+        "common_effects/particles/particle_lit.shader",
+        "common_effects/particles/particle_lit_additive.shader"
+      ],
+      "effect": "TwoColor noise-eroded plasma fireball & explosion blast distortion (REA TwoColorParticleQuadRenderer verified)"
+    },
+    {
+      "gdshader": "assets/shaders/beam_light_halo.gdshader",
+      "exists": true,
+      "bytes": 2226,
+      "sha256": "4e1140dfe5b13f03e45722543361b9dad1cbe3527a0f7f8a0bc0616ea9438ec3",
+      "sources": [
+        "common_effects/fancy_beam_light.shader",
+        "common_effects/basic_beam.shader",
+        "common_effects/base_beam.shader"
+      ],
+      "effect": "Capsule-segment beam light halo with reflective/additive/unlit falloff along ion/resonance/mining beams (REA BeamEffect verified)"
+    },
+    {
+      "gdshader": "assets/shaders/heat_absorb.gdshader",
+      "exists": true,
+      "bytes": 2238,
+      "sha256": "2d92506f8cd07b059027ca88aa11f3e7ea6cdef7e7c8c613c476d0ebe9f6ce4a",
+      "sources": [
+        "ships/terran/heat_exchanger/particles/heat_absorb.shader",
+        "ships/terran/radiator/radiator_line.shader",
+        "statuses/scorched/particles/scorched_simple.shader",
+        "statuses/fire/particles/fire_smoke.shader"
+      ],
+      "effect": "Sine-wave thermal/energy absorption stream, ion prism crystal refraction & scorched ember glow (REA ParticleEffect verified)"
     }
   ],
   "shaders": [
@@ -311,7 +355,8 @@
         "_extraEndLength"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/beam_light_halo.gdshader"
     },
     {
       "path": "common_effects/basic_beam.shader",
@@ -323,7 +368,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/beam_light_halo.gdshader"
     },
     {
       "path": "common_effects/fancy_beam_light.shader",
@@ -344,7 +390,8 @@
         "_z"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/beam_light_halo.gdshader"
     },
     {
       "path": "common_effects/fancy_light.shader",
@@ -377,7 +424,8 @@
         "_baseSize"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/particle_distort.gdshader"
     },
     {
       "path": "common_effects/particles/particle_dissolve.shader",
@@ -411,7 +459,8 @@
       "textures": [
         "_noiseTexture"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/particle_distort.gdshader"
     },
     {
       "path": "common_effects/particles/particle_light.shader",
@@ -428,7 +477,8 @@
         "_z"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
     },
     {
       "path": "common_effects/particles/particle_light_directional.shader",
@@ -446,7 +496,8 @@
         "_z"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
     },
     {
       "path": "common_effects/particles/particle_light_emissive.shader",
@@ -477,7 +528,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/particle_distort.gdshader"
     },
     {
       "path": "common_effects/particles/particle_lit_additive.shader",
@@ -489,7 +541,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/particle_distort.gdshader"
     },
     {
       "path": "common_effects/particles/particle_normals.shader",
@@ -527,7 +580,8 @@
         "_pointLightSource"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
     },
     {
       "path": "crew/base_crew.shader",
@@ -1852,7 +1906,8 @@
       "textures": [
         "_capturedBackBuffer"
       ],
-      "uses_backbuffer": true
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/heat_absorb.gdshader"
     },
     {
       "path": "ships/terran/hyperdrive_beacon/hyperdrive_beacon.shader",
@@ -1923,7 +1978,8 @@
         "_alphaExponent"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_absorb.gdshader"
     },
     {
       "path": "ships/terran/reactor_small/particles/reactor_shockwave.shader",
@@ -2025,7 +2081,8 @@
         "_z"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/thruster_plume.gdshader"
     },
     {
       "path": "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_rocket.shader",
@@ -2088,7 +2145,8 @@
         "_z"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/thruster_plume.gdshader"
     },
     {
       "path": "shots/bullet_railgun/particles/rings_distortion.shader",
@@ -2502,7 +2560,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/tractor_beam.gdshader"
     },
     {
       "path": "sprite_lit.shader",
@@ -2566,7 +2625,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_absorb.gdshader"
     },
     {
       "path": "statuses/fire_foam/particles/fire_foam.shader",
@@ -2647,7 +2707,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_absorb.gdshader"
     }
   ]
 }

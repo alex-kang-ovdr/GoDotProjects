@@ -23,10 +23,10 @@ func _check(ok: bool, label: String) -> void:
 
 
 func test() -> void:
-	# 1. Verify shader_catalog.json covers all 149 original Cosmoteer shaders & 15 restored ports (including 7 REA ports)
+	# 1. Verify shader_catalog.json covers all 149 original Cosmoteer shaders & 18 restored ports (including 10 REA ports)
 	var cat: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/shader_catalog.json"))
 	_check(cat is Dictionary and int(cat.get("summary", {}).get("total_original_shaders", 0)) >= 149, "shader_catalog.json catalogs >= 149 original Cosmoteer .shader files")
-	_check(int(cat.get("summary", {}).get("restored_gdshaders", 0)) == 15, "shader_catalog.json maps all 15 restored .gdshader ports")
+	_check(int(cat.get("summary", {}).get("restored_gdshaders", 0)) == 18, "shader_catalog.json maps all 18 restored .gdshader ports")
 
 	# 2. Verify all 14 .gdshader files load cleanly as Godot Shader resources & REA manifest loads
 	for key in ShaderFx.SHADER_PATHS:
@@ -42,12 +42,12 @@ func test() -> void:
 	_check(absf(CombatSystems.railgun_stack_multiplier(1, 0.20, false) - 1.20) < 0.001, "Railgun 1-accelerator multiplier = 1.20")
 	_check(CombatSystems.railgun_stack_multiplier(4, 0.20, true) > CombatSystems.railgun_stack_multiplier(4, 0.20, false), "Railgun overclock exponent (0.9) exceeds normal (0.8) on multi-accelerator chains")
 
-	# 3. Verify live ShaderFx GPU pool mounts on FlightView and drives all 15 effect types
+	# 3. Verify live ShaderFx GPU pool mounts on FlightView and drives all 18 effect types
 	var view := FlightView.new()
 	view.size = Vector2(960, 560)
 	root.add_child(view)
 	await process_frame
-	_check(view.shader_fx != null and view.shader_fx.shaders.size() == 15, "FlightView mounts ShaderFx with all 15 live shaders loaded")
+	_check(view.shader_fx != null and view.shader_fx.shaders.size() == 18, "FlightView mounts ShaderFx with all 18 live shaders loaded")
 
 	var player_design := ShipDesign.new()
 	player_design.dreadnought_battleship()
@@ -98,6 +98,9 @@ func test() -> void:
 	_check(int(counts.get("ftl_warp", 0)) >= 1, "ftl_warp.gdshader active on FTL warp burst")
 	_check(int(counts.get("shockwave", 0)) >= 1, "shockwave.gdshader active on EMP blast shockwave")
 	_check(int(counts.get("weapon_muzzle_flash", 0)) >= 1, "weapon_muzzle_flash.gdshader active on firing weapon muzzle")
+	_check(int(counts.get("beam_light_halo", 0)) >= 1, "beam_light_halo.gdshader active on continuous beams")
+	_check(int(counts.get("particle_distort", 0)) >= 1, "particle_distort.gdshader active on blast explosion")
+	_check(int(counts.get("heat_absorb", 0)) >= 1, "heat_absorb.gdshader active on thermal/prism modules")
 
 	print("Effect shader checks: %d; failures: %d" % [checks, failed])
 	quit(1 if failed else 0)

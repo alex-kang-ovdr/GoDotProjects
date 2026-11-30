@@ -4,9 +4,13 @@
     "tool": "morluto/rea",
     "package": "rea-agents@7.0.0",
     "evidence_id": "ev_f67b741079cbf4643b3a70b99b05e8680567907b07662eb17b0d3ba1b2f09db3",
-    "types_inspected": 15,
-    "methods_inspected": 253,
-    "call_edges": 1906,
+    "evidence_ids": [
+      "ev_f67b741079cbf4643b3a70b99b05e8680567907b07662eb17b0d3ba1b2f09db3",
+      "ev_4e2860cd560d4a896e251b94fea2f69cc2b1da981a27090528b5c20dc07dbaa1"
+    ],
+    "types_inspected": 33,
+    "methods_inspected": 466,
+    "call_edges": 4258,
     "motion_keywords": [
       "AnimationSpeedFactor",
       "AnimationToggle",
@@ -14,17 +18,96 @@
       "FireWeaponsAsyncStep",
       "FixedUpdate",
       "GetTotalFirePower",
+      "PartQuadEffect used but no HitPart was provided",
       "ResetAnimationTrigger",
       "ValueFrom",
+      "Volume hits only support bullets with BulletCirclePhysics",
+      "color2",
+      "dest_location",
       "emitter",
+      "light_normal",
       "reader",
+      "rules",
       "selfTargetMap",
+      "source_location",
       "targetLines",
       "targets",
       "weapon",
       "writer"
     ],
     "controllers": [
+      {
+        "full_name": "Cosmoteer.Bullets.Death.BulletDeathByEnemyProximity",
+        "method_count": 8,
+        "key_methods": [
+          {
+            "name": "FixedUpdate",
+            "il_instructions": 129,
+            "il_sha256": "85fcc5cc120030c7"
+          },
+          {
+            "name": "DetectBullets",
+            "il_instructions": 63,
+            "il_sha256": "4c0e0825e17d3ec5"
+          },
+          {
+            "name": "<DetectShips>g___ValidShip|9_0",
+            "il_instructions": 35,
+            "il_sha256": "3db1d09ebda4051a"
+          },
+          {
+            "name": "DetectShips",
+            "il_instructions": 27,
+            "il_sha256": "f0f784181040f49d"
+          },
+          {
+            "name": "Cosmoteer.Bullets.IBulletComponentFactor.get_Factor",
+            "il_instructions": 20,
+            "il_sha256": "8046203c99990811"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 18,
+            "il_sha256": "50b7279d1c23ed61"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Bullets.Death.BulletDeathByPredictedTargetDistance",
+        "method_count": 7,
+        "key_methods": [
+          {
+            "name": "OnComponentActivated",
+            "il_instructions": 78,
+            "il_sha256": "cf84c564d5cad31b"
+          },
+          {
+            "name": "FixedUpdate",
+            "il_instructions": 35,
+            "il_sha256": "64942fbd1c29d06d"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 15,
+            "il_sha256": "39d4d230f6747b4a"
+          },
+          {
+            "name": "GetIntegrityHash",
+            "il_instructions": 9,
+            "il_sha256": "0f4458e4b94edc31"
+          },
+          {
+            "name": "get_Rules",
+            "il_instructions": 4,
+            "il_sha256": "5e9e060a45854e70"
+          },
+          {
+            "name": "set_DistanceRemaining",
+            "il_instructions": 4,
+            "il_sha256": "7d0726a3a9394c21"
+          }
+        ]
+      },
       {
         "full_name": "Cosmoteer.Bullets.Graphics.BulletSpriteRenderer",
         "method_count": 26,
@@ -74,6 +157,202 @@
             "name": ".ctor",
             "il_instructions": 21,
             "il_sha256": "9643e6491ffd9325"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Bullets.Hits.BulletDamagePool",
+        "method_count": 9,
+        "key_methods": [
+          {
+            "name": "add_DamageRemainingChanged",
+            "il_instructions": 20,
+            "il_sha256": "6f1341b4dfe09e4b"
+          },
+          {
+            "name": "remove_DamageRemainingChanged",
+            "il_instructions": 20,
+            "il_sha256": "8b0786f205910f99"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 15,
+            "il_sha256": "6af4b1507b0c2e5e"
+          },
+          {
+            "name": "set_DamageRemaining",
+            "il_instructions": 15,
+            "il_sha256": "0158306a054410fb"
+          },
+          {
+            "name": "get_Factor",
+            "il_instructions": 10,
+            "il_sha256": "2bdbfcea67d1ed0d"
+          },
+          {
+            "name": "get_InitialDamage",
+            "il_instructions": 10,
+            "il_sha256": "c99506e3691ff7ca"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Bullets.Hits.BulletPenetratingHit",
+        "method_count": 23,
+        "key_methods": [
+          {
+            "name": "OnCollision",
+            "il_instructions": 477,
+            "il_sha256": "321aed28e075a3b5"
+          },
+          {
+            "name": "DoHitEffect",
+            "il_instructions": 451,
+            "il_sha256": "044dd6d46403ca82"
+          },
+          {
+            "name": "HandlePenetrationDamage",
+            "il_instructions": 338,
+            "il_sha256": "2a7d5025c771dbcf"
+          },
+          {
+            "name": "OnHitPart",
+            "il_instructions": 211,
+            "il_sha256": "6f2e48ebd48038ad"
+          },
+          {
+            "name": "DoQueuedHitEffect",
+            "il_instructions": 120,
+            "il_sha256": "db65874c7c4cf728"
+          },
+          {
+            "name": "HandleDestroyedPartPenetrationResistance",
+            "il_instructions": 119,
+            "il_sha256": "d922e6e34483b028"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Bullets.Hits.BulletVolumeHit",
+        "method_count": 10,
+        "key_methods": [
+          {
+            "name": "DoHitEffects",
+            "il_instructions": 350,
+            "il_sha256": "c72f015d2b1d2274"
+          },
+          {
+            "name": "CalculateIntersectionData",
+            "il_instructions": 135,
+            "il_sha256": "c7c781a06d132dbf"
+          },
+          {
+            "name": "OnBodyCreated",
+            "il_instructions": 85,
+            "il_sha256": "be1c48e181479e64"
+          },
+          {
+            "name": "<CalculateIntersectionData>g___GetClosestPoint|11_1",
+            "il_instructions": 78,
+            "il_sha256": "f60e4f6a2ffe0aa1"
+          },
+          {
+            "name": "OnCollision",
+            "il_instructions": 60,
+            "il_sha256": "e0a12e9a75d24fdf"
+          },
+          {
+            "name": "AttenuateBeam",
+            "il_instructions": 50,
+            "il_sha256": "e61b54da41cacd13"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Bullets.Physics.BulletAcceleration",
+        "method_count": 3,
+        "key_methods": [
+          {
+            "name": "FixedUpdate",
+            "il_instructions": 155,
+            "il_sha256": "9633cb9c29fff921"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 10,
+            "il_sha256": "272b291868a56339"
+          },
+          {
+            "name": "get_Rules",
+            "il_instructions": 3,
+            "il_sha256": "a9894795d7d2156e"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Bullets.Physics.BulletProximityAcceleration",
+        "method_count": 5,
+        "key_methods": [
+          {
+            "name": "GetShipsTotal",
+            "il_instructions": 150,
+            "il_sha256": "b89d6662444392ca"
+          },
+          {
+            "name": "GetBulletsTotal",
+            "il_instructions": 100,
+            "il_sha256": "6e3c64b61b573efe"
+          },
+          {
+            "name": "FixedUpdate",
+            "il_instructions": 85,
+            "il_sha256": "973da3e07098da63"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 10,
+            "il_sha256": "0e19826a9268c352"
+          },
+          {
+            "name": "get_Rules",
+            "il_instructions": 3,
+            "il_sha256": "74aaaa5b29563048"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Bullets.Physics.BulletTargetHoming",
+        "method_count": 7,
+        "key_methods": [
+          {
+            "name": "FixedUpdate",
+            "il_instructions": 210,
+            "il_sha256": "03735b345d47391d"
+          },
+          {
+            "name": "ModifyDirectionForAvoidance",
+            "il_instructions": 115,
+            "il_sha256": "316914f58d079422"
+          },
+          {
+            "name": "<ModifyDirectionForAvoidance>g___Raycast|8_0",
+            "il_instructions": 82,
+            "il_sha256": "b77e74af445a30db"
+          },
+          {
+            "name": ".cctor",
+            "il_instructions": 69,
+            "il_sha256": "92e56556749ff449"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 18,
+            "il_sha256": "6deaa0eab8323833"
+          },
+          {
+            "name": "GetIntegrityHash",
+            "il_instructions": 5,
+            "il_sha256": "b96bbf628174cc12"
           }
         ]
       },
@@ -402,6 +681,42 @@
         ]
       },
       {
+        "full_name": "Cosmoteer.Ships.Parts.Weapons.BeamEmitterProxy",
+        "method_count": 29,
+        "key_methods": [
+          {
+            "name": "add_Triggered",
+            "il_instructions": 20,
+            "il_sha256": "3b8f1e1528e4892f"
+          },
+          {
+            "name": "add_ValueChanged",
+            "il_instructions": 20,
+            "il_sha256": "ea8f59150e82ca8b"
+          },
+          {
+            "name": "remove_Triggered",
+            "il_instructions": 20,
+            "il_sha256": "38fe467c963fe97b"
+          },
+          {
+            "name": "remove_ValueChanged",
+            "il_instructions": 20,
+            "il_sha256": "81244639d0ed3d8e"
+          },
+          {
+            "name": "TryGetAimLocation",
+            "il_instructions": 16,
+            "il_sha256": "1b638c997055780c"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 15,
+            "il_sha256": "19350a526ded8a4d"
+          }
+        ]
+      },
+      {
         "full_name": "Cosmoteer.Ships.Parts.Weapons.BeamRegulator",
         "method_count": 8,
         "key_methods": [
@@ -510,6 +825,42 @@
         ]
       },
       {
+        "full_name": "Cosmoteer.Ships.Parts.Weapons.PartToggleEmitterSelector",
+        "method_count": 21,
+        "key_methods": [
+          {
+            "name": "OnToggleChanged",
+            "il_instructions": 56,
+            "il_sha256": "a1dfb46a299bb90e"
+          },
+          {
+            "name": "OnAddedToPart2",
+            "il_instructions": 32,
+            "il_sha256": "8c11c9b2b3d52352"
+          },
+          {
+            "name": "add_Triggered",
+            "il_instructions": 20,
+            "il_sha256": "482a350d547b0dd3"
+          },
+          {
+            "name": "remove_Triggered",
+            "il_instructions": 20,
+            "il_sha256": "d9f1f79d86dd4bed"
+          },
+          {
+            "name": "OnRemovedFromPart2",
+            "il_instructions": 16,
+            "il_sha256": "40463a2a9404382a"
+          },
+          {
+            "name": "get_Emitter",
+            "il_instructions": 15,
+            "il_sha256": "db883f7c9d25a629"
+          }
+        ]
+      },
+      {
         "full_name": "Cosmoteer.Ships.Parts.Weapons.WeaponManager",
         "method_count": 58,
         "key_methods": [
@@ -544,15 +895,283 @@
             "il_sha256": "536668f486e0f805"
           }
         ]
+      },
+      {
+        "full_name": "Cosmoteer.Simulation.MediaEffects.BeamEffect",
+        "method_count": 10,
+        "key_methods": [
+          {
+            "name": "GenerateQuadVertexData",
+            "il_instructions": 274,
+            "il_sha256": "0782e3e6473f8efe"
+          },
+          {
+            "name": "PlayOneShot",
+            "il_instructions": 89,
+            "il_sha256": "19fe7f243416fc05"
+          },
+          {
+            "name": "FinaliseValues",
+            "il_instructions": 83,
+            "il_sha256": "3800d78038693c8f"
+          },
+          {
+            "name": "GetRenderBounds",
+            "il_instructions": 82,
+            "il_sha256": "e6294540a91cbf2d"
+          },
+          {
+            "name": "GetDesiredIntensity",
+            "il_instructions": 50,
+            "il_sha256": "289cb2d6e5f6d8ee"
+          },
+          {
+            "name": "UpdateValues",
+            "il_instructions": 36,
+            "il_sha256": "bc24937c797bdc72"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Simulation.MediaEffects.PartQuadEffect",
+        "method_count": 7,
+        "key_methods": [
+          {
+            "name": "CalculateColor",
+            "il_instructions": 89,
+            "il_sha256": "625c01b06d51e0ef"
+          },
+          {
+            "name": "FinaliseValues",
+            "il_instructions": 49,
+            "il_sha256": "aa72589e6a1d5fe0"
+          },
+          {
+            "name": "GeneratePrimitives",
+            "il_instructions": 49,
+            "il_sha256": "2ee371180e7e780c"
+          },
+          {
+            "name": "GetRect",
+            "il_instructions": 24,
+            "il_sha256": "bcd03fa271f1214f"
+          },
+          {
+            "name": "UpdateLastValues",
+            "il_instructions": 10,
+            "il_sha256": "40c6cbbbf1072d62"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 5,
+            "il_sha256": "2cd64d9523eca63d"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Simulation.MediaEffects.ParticleEffect",
+        "method_count": 14,
+        "key_methods": [
+          {
+            "name": "PlayOneShot",
+            "il_instructions": 316,
+            "il_sha256": "9d02b3ba01232241"
+          },
+          {
+            "name": "Update",
+            "il_instructions": 192,
+            "il_sha256": "85964b7b8ce44b6c"
+          },
+          {
+            "name": "PlayContinuous",
+            "il_instructions": 101,
+            "il_sha256": "f434429b9c5e04e6"
+          },
+          {
+            "name": "<IsOnScreenForEmission>g___IsOnMiniview|12_1",
+            "il_instructions": 74,
+            "il_sha256": "eb74ceb30e8e91de"
+          },
+          {
+            "name": "<IsOnScreenForEmission>g___IsOnMainView|12_0",
+            "il_instructions": 54,
+            "il_sha256": "09b59f8fc91011ec"
+          },
+          {
+            "name": "<IsOnScreenForEmission>g___IsWithinSight|12_2",
+            "il_instructions": 48,
+            "il_sha256": "0695e8b335e82250"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Simulation.MediaEffects.ParticleRenderers.LightParticleQuadRenderer",
+        "method_count": 2,
+        "key_methods": [
+          {
+            "name": "DrawGeometry",
+            "il_instructions": 32,
+            "il_sha256": "f751ce4c0580beab"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 3,
+            "il_sha256": "827ade6972d92220"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Simulation.MediaEffects.ParticleRenderers.LitParticleQuadRenderer",
+        "method_count": 12,
+        "key_methods": [
+          {
+            "name": "DrawGeometryImpl",
+            "il_instructions": 91,
+            "il_sha256": "4bb2c062031f515e"
+          },
+          {
+            "name": "UpdateGeometry",
+            "il_instructions": 70,
+            "il_sha256": "b94e16642e378a61"
+          },
+          {
+            "name": "<DrawGeometryImpl>g___Draw|15_0",
+            "il_instructions": 28,
+            "il_sha256": "b1d7d05f8ffbfde3"
+          },
+          {
+            "name": "PreUpdateGeometry",
+            "il_instructions": 17,
+            "il_sha256": "6fc1f0001e9f09e6"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 7,
+            "il_sha256": "c40406709b0f66f8"
+          },
+          {
+            "name": "set_DiffuseShader",
+            "il_instructions": 4,
+            "il_sha256": "e82df9dd9d0f20e4"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Simulation.MediaEffects.ParticleRenderers.ParticleLightningRenderer",
+        "method_count": 31,
+        "key_methods": [
+          {
+            "name": "UpdateVertexColors",
+            "il_instructions": 368,
+            "il_sha256": "9dd0d460cd9fd50b"
+          },
+          {
+            "name": "DrawBolt",
+            "il_instructions": 263,
+            "il_sha256": "92949e64f0b690b1"
+          },
+          {
+            "name": "DrawGeometry",
+            "il_instructions": 209,
+            "il_sha256": "14e476fe8678033e"
+          },
+          {
+            "name": "CalculateBoundingRect",
+            "il_instructions": 56,
+            "il_sha256": "dcc1b0a6799397fb"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 29,
+            "il_sha256": "bebe9c5065158e82"
+          },
+          {
+            "name": "set_BulgeExponent",
+            "il_instructions": 4,
+            "il_sha256": "5aea17086acc63e1"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Simulation.MediaEffects.ParticleRenderers.TwoColorParticleQuadRenderer",
+        "method_count": 7,
+        "key_methods": [
+          {
+            "name": "UpdateGeometry",
+            "il_instructions": 70,
+            "il_sha256": "18e48b0c42b6a15d"
+          },
+          {
+            "name": "DrawGeometryImpl",
+            "il_instructions": 19,
+            "il_sha256": "940db99912ce9529"
+          },
+          {
+            "name": "PreUpdateGeometry",
+            "il_instructions": 17,
+            "il_sha256": "5726630c8dd8aba4"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 7,
+            "il_sha256": "28de85313a8121a0"
+          },
+          {
+            "name": "set_Color2In",
+            "il_instructions": 4,
+            "il_sha256": "b0ae0a2ee26795e4"
+          },
+          {
+            "name": "get_Color2In",
+            "il_instructions": 3,
+            "il_sha256": "247b1da87a34a35e"
+          }
+        ]
+      },
+      {
+        "full_name": "Cosmoteer.Simulation.MediaEffects.ScreenShakeEffect",
+        "method_count": 8,
+        "key_methods": [
+          {
+            "name": "Update",
+            "il_instructions": 142,
+            "il_sha256": "8444e6896782ed88"
+          },
+          {
+            "name": "PlayOneShot",
+            "il_instructions": 43,
+            "il_sha256": "2967b30ba6e48b3a"
+          },
+          {
+            "name": ".ctor",
+            "il_instructions": 18,
+            "il_sha256": "4d78ff75ae6988e2"
+          },
+          {
+            "name": "PlayContinuous",
+            "il_instructions": 14,
+            "il_sha256": "90573423a579ed9a"
+          },
+          {
+            "name": "EndContinuous",
+            "il_instructions": 12,
+            "il_sha256": "281bbe64a0d7c691"
+          },
+          {
+            "name": "PlayContinuous",
+            "il_instructions": 4,
+            "il_sha256": "6009411d2a4695bf"
+          }
+        ]
       }
     ]
   },
   "atlas": {
     "meta_path": "assets/bundled/weapon_motions.json",
     "width": 1536,
-    "height": 1442,
-    "frame_count": 107,
-    "webp_bytes": 234154
+    "height": 1830,
+    "frame_count": 162,
+    "webp_bytes": 318452
   },
   "weapons": {
     "cosmoteer.cannon_med": {
@@ -713,6 +1332,12 @@
       "animation_interval": 0.065,
       "clamp_animation": true,
       "rest_frame": "laser_sm_f0",
+      "charge_sequence": [
+        "laser_sm_f0",
+        "laser_sm_f1",
+        "laser_sm_f2",
+        "laser_sm_f3"
+      ],
       "fire_sequence": [
         "laser_sm_f1",
         "laser_sm_f2",
@@ -760,6 +1385,12 @@
       "mirror_right_barrel": true,
       "barrels_behind_housing": true,
       "rest_frame": "laser_lg_b0",
+      "charge_sequence": [
+        "laser_lg_b0",
+        "laser_lg_b1",
+        "laser_lg_b2",
+        "laser_lg_b3"
+      ],
       "fire_sequence": [
         "laser_lg_b1",
         "laser_lg_b2",
@@ -787,6 +1418,12 @@
       "animation_interval": 0.05,
       "clamp_animation": true,
       "rest_frame": "disruptor_f0",
+      "charge_sequence": [
+        "disruptor_chg0",
+        "disruptor_chg1",
+        "disruptor_chg2",
+        "disruptor_chg3"
+      ],
       "fire_sequence": [
         "disruptor_f1",
         "disruptor_f2",
@@ -801,7 +1438,8 @@
       "rea_controllers": [
         "PartGraphics",
         "TurretWeapon",
-        "BulletEmitter"
+        "BulletEmitter",
+        "ParticleLightningRenderer"
       ]
     },
     "cosmoteer.chaingun": {
@@ -878,6 +1516,12 @@
       "animation_interval": 0.075,
       "clamp_animation": false,
       "rest_frame": "resonance_f0",
+      "charge_sequence": [
+        "resonance_chg0",
+        "resonance_chg1",
+        "resonance_chg2",
+        "resonance_chg3"
+      ],
       "fire_sequence": [
         "resonance_f1",
         "resonance_f2",
@@ -893,7 +1537,8 @@
         "PartGraphics",
         "TurretWeapon",
         "BeamEmitter",
-        "BeamRegulator"
+        "BeamRegulator",
+        "BeamEffect"
       ]
     },
     "cosmoteer.mining_laser_small": {
@@ -1024,6 +1669,110 @@
         "BulletEmitter"
       ]
     },
+    "cosmoteer.railgun_accelerator": {
+      "motion_mode": "railgun_charge_slide",
+      "rotate_speed_deg": 0.0,
+      "firing_arc_deg": 0.0,
+      "fire_interval": 4.0,
+      "fire_delay": 0.0,
+      "animation_interval": 0.1,
+      "clamp_animation": false,
+      "overlay_offset_cells": [
+        0.0,
+        0.0
+      ],
+      "overlay_size_cells": [
+        2.0,
+        3.0
+      ],
+      "rest_frame": "rg_acc_l0",
+      "charge_sequence": [
+        "rg_acc_l0",
+        "rg_acc_l1",
+        "rg_acc_l2",
+        "rg_acc_l3",
+        "rg_acc_l4",
+        "rg_acc_l5"
+      ],
+      "fire_sequence": [
+        "rg_acc_l0",
+        "rg_acc_l1",
+        "rg_acc_l2",
+        "rg_acc_l3",
+        "rg_acc_l4",
+        "rg_acc_l5"
+      ],
+      "overclock_sequence": [
+        "rg_acc_oc0",
+        "rg_acc_oc1",
+        "rg_acc_oc2",
+        "rg_acc_oc3"
+      ],
+      "glow_key": "railgun_proj_glow",
+      "glow_size_cells": [
+        2.0,
+        3.0
+      ],
+      "glow_slide_y_cells": [
+        1.3,
+        -1.4
+      ],
+      "recoil_px": 0.0,
+      "rea_controllers": [
+        "PartGraphics",
+        "RailgunProjectile",
+        "PartValueAccumulator"
+      ]
+    },
+    "cosmoteer.railgun_loader": {
+      "motion_mode": "railgun_charge_slide",
+      "rotate_speed_deg": 0.0,
+      "firing_arc_deg": 0.0,
+      "fire_interval": 4.0,
+      "fire_delay": 0.0,
+      "animation_interval": 0.1,
+      "clamp_animation": false,
+      "overlay_offset_cells": [
+        0.0,
+        0.0
+      ],
+      "overlay_size_cells": [
+        2.0,
+        3.0
+      ],
+      "rest_frame": "rg_load_l0",
+      "charge_sequence": [
+        "rg_load_l0",
+        "rg_load_l1",
+        "rg_load_l2",
+        "rg_load_l3",
+        "rg_load_l4",
+        "rg_load_l5"
+      ],
+      "fire_sequence": [
+        "rg_load_l0",
+        "rg_load_l1",
+        "rg_load_l2",
+        "rg_load_l3",
+        "rg_load_l4",
+        "rg_load_l5"
+      ],
+      "glow_key": "railgun_proj_glow",
+      "glow_size_cells": [
+        2.0,
+        2.5
+      ],
+      "glow_slide_y_cells": [
+        0.8,
+        -1.4
+      ],
+      "recoil_px": 0.0,
+      "rea_controllers": [
+        "PartGraphics",
+        "RailgunProjectile",
+        "PartBurstTrigger"
+      ]
+    },
     "cosmoteer.missile_launcher": {
       "motion_mode": "silo_launch",
       "rotate_speed_deg": 0.0,
@@ -1052,7 +1801,8 @@
         "PartGraphics",
         "FixedWeapon",
         "BulletEmitter",
-        "PartBurstTrigger"
+        "PartBurstTrigger",
+        "BulletTargetHoming"
       ]
     },
     "cosmoteer.missile_launcher_he": {
@@ -1061,29 +1811,31 @@
       "firing_arc_deg": 25.0,
       "fire_interval": 2.4,
       "fire_delay": 0.0,
-      "animation_interval": 0.12,
+      "animation_interval": 0.14,
       "clamp_animation": false,
       "overlay_offset_cells": [
         0.0,
-        1.5
+        -0.5
       ],
       "overlay_size_cells": [
         2.0,
-        1.0
+        3.0
       ],
-      "rest_frame": "missile_dood0",
+      "rest_frame": "ml_he0",
       "fire_sequence": [
-        "missile_dood0",
-        "missile_dood1",
-        "missile_dood2",
-        "missile_dood3"
+        "ml_he0",
+        "ml_he1",
+        "ml_he2",
+        "ml_he3",
+        "ml_he4"
       ],
       "recoil_px": 2.0,
       "rea_controllers": [
         "PartGraphics",
         "FixedWeapon",
-        "BulletEmitter",
-        "PartBurstTrigger"
+        "PartValueSprites",
+        "BulletTargetHoming",
+        "BulletAcceleration"
       ]
     },
     "cosmoteer.missile_launcher_emp": {
@@ -1092,29 +1844,29 @@
       "firing_arc_deg": 25.0,
       "fire_interval": 2.8,
       "fire_delay": 0.0,
-      "animation_interval": 0.12,
+      "animation_interval": 0.14,
       "clamp_animation": false,
       "overlay_offset_cells": [
         0.0,
-        1.5
+        -0.5
       ],
       "overlay_size_cells": [
         2.0,
-        1.0
+        2.0
       ],
-      "rest_frame": "missile_dood0",
+      "rest_frame": "ml_emp0",
       "fire_sequence": [
-        "missile_dood0",
-        "missile_dood1",
-        "missile_dood2",
-        "missile_dood3"
+        "ml_emp0",
+        "ml_emp1",
+        "ml_emp2",
+        "ml_emp3"
       ],
       "recoil_px": 2.0,
       "rea_controllers": [
         "PartGraphics",
         "FixedWeapon",
-        "BulletEmitter",
-        "PartBurstTrigger"
+        "BulletTargetHoming",
+        "ParticleLightningRenderer"
       ]
     },
     "cosmoteer.missile_launcher_nuke": {
@@ -1123,29 +1875,31 @@
       "firing_arc_deg": 25.0,
       "fire_interval": 5.2,
       "fire_delay": 0.0,
-      "animation_interval": 0.12,
+      "animation_interval": 0.14,
       "clamp_animation": false,
       "overlay_offset_cells": [
         0.0,
-        1.5
+        -0.5
       ],
       "overlay_size_cells": [
         2.0,
-        1.0
+        3.0
       ],
-      "rest_frame": "missile_dood0",
+      "rest_frame": "ml_nuke0",
       "fire_sequence": [
-        "missile_dood0",
-        "missile_dood1",
-        "missile_dood2",
-        "missile_dood3"
+        "ml_nuke0",
+        "ml_nuke1",
+        "ml_nuke2",
+        "ml_nuke3",
+        "ml_nuke4"
       ],
       "recoil_px": 2.0,
       "rea_controllers": [
         "PartGraphics",
         "FixedWeapon",
-        "BulletEmitter",
-        "PartBurstTrigger"
+        "PartOpenCloseSprite",
+        "BulletVolumeHit",
+        "TwoColorParticleQuadRenderer"
       ]
     },
     "cosmoteer.missile_launcher_mine": {
@@ -1154,29 +1908,30 @@
       "firing_arc_deg": 25.0,
       "fire_interval": 3.4,
       "fire_delay": 0.0,
-      "animation_interval": 0.12,
+      "animation_interval": 0.14,
       "clamp_animation": false,
       "overlay_offset_cells": [
         0.0,
-        1.5
+        -1.0
       ],
       "overlay_size_cells": [
         2.0,
         1.0
       ],
-      "rest_frame": "missile_dood0",
+      "rest_frame": "ml_mine0",
       "fire_sequence": [
-        "missile_dood0",
-        "missile_dood1",
-        "missile_dood2",
-        "missile_dood3"
+        "ml_mine0",
+        "ml_mine1",
+        "ml_mine2",
+        "ml_mine3",
+        "ml_mine4"
       ],
       "recoil_px": 2.0,
       "rea_controllers": [
         "PartGraphics",
         "FixedWeapon",
-        "BulletEmitter",
-        "PartBurstTrigger"
+        "BulletDeathByEnemyProximity",
+        "BulletProximityAcceleration"
       ]
     },
     "cosmoteer.missile_launcher_thermal": {
@@ -1185,58 +1940,87 @@
       "firing_arc_deg": 25.0,
       "fire_interval": 2.6,
       "fire_delay": 0.0,
-      "animation_interval": 0.12,
+      "animation_interval": 0.14,
       "clamp_animation": false,
       "overlay_offset_cells": [
         0.0,
-        1.5
+        -0.5
       ],
       "overlay_size_cells": [
         2.0,
         1.0
       ],
-      "rest_frame": "missile_dood0",
+      "rest_frame": "ml_therm0",
       "fire_sequence": [
-        "missile_dood0",
-        "missile_dood1",
-        "missile_dood2",
-        "missile_dood3"
+        "ml_therm0",
+        "ml_therm1",
+        "ml_therm2",
+        "ml_therm3"
       ],
       "recoil_px": 2.0,
       "rea_controllers": [
         "PartGraphics",
         "FixedWeapon",
-        "BulletEmitter",
-        "PartBurstTrigger"
+        "BulletTargetHoming",
+        "BulletVolumeHit"
       ]
     },
     "cosmoteer.ion_beam_prism": {
-      "motion_mode": "turret_track",
+      "motion_mode": "beam_loop",
       "rotate_speed_deg": 60.0,
       "firing_arc_deg": 360.0,
       "fire_interval": 0.2,
       "fire_delay": 0.0,
       "animation_interval": 0.08,
       "clamp_animation": false,
+      "rest_frame": "ion_prism_e0",
+      "fire_sequence": [
+        "ion_prism_e0",
+        "ion_prism_e1",
+        "ion_prism_e2",
+        "ion_prism_e3"
+      ],
+      "turret_scale_cells": [
+        3.0,
+        3.0
+      ],
       "recoil_px": 0.0,
       "rea_controllers": [
         "TurretWeapon",
         "BeamEmitter",
-        "Oscillator"
+        "BeamEmitterProxy",
+        "Oscillator",
+        "BeamEffect"
       ]
     },
     "cosmoteer.manipulator_beam_emitter": {
-      "motion_mode": "turret_track",
+      "motion_mode": "fixed_overlay_loop",
       "rotate_speed_deg": 360.0,
       "firing_arc_deg": 360.0,
       "fire_interval": 0.2,
       "fire_delay": 0.0,
-      "animation_interval": 0.08,
+      "animation_interval": 0.09,
       "clamp_animation": false,
+      "overlay_offset_cells": [
+        0.0,
+        0.0
+      ],
+      "overlay_size_cells": [
+        2.0,
+        2.0
+      ],
+      "rest_frame": "manip_g0",
+      "fire_sequence": [
+        "manip_g0",
+        "manip_g1",
+        "manip_g2",
+        "manip_g3"
+      ],
       "recoil_px": 0.0,
       "rea_controllers": [
         "TurretWeapon",
-        "BeamEmitter"
+        "BeamEmitter",
+        "BeamEffect"
       ]
     }
   }

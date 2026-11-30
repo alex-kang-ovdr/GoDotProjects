@@ -23,6 +23,9 @@ const SHADER_PATHS := {
 	"railgun_ring": "res://assets/shaders/railgun_ring.gdshader",
 	"mine_armed": "res://assets/shaders/mine_armed.gdshader",
 	"weapon_muzzle_flash": "res://assets/shaders/weapon_muzzle_flash.gdshader",
+	"particle_distort": "res://assets/shaders/particle_distort.gdshader",
+	"beam_light_halo": "res://assets/shaders/beam_light_halo.gdshader",
+	"heat_absorb": "res://assets/shaders/heat_absorb.gdshader",
 }
 
 var shaders: Dictionary = {}
@@ -94,6 +97,9 @@ func _build_layers() -> void:
 		"mine_armed": 12,
 		"ftl_warp": 8,
 		"weapon_muzzle_flash": 12,
+		"beam_light_halo": 12,
+		"heat_absorb": 12,
+		"particle_distort": 12,
 		"shockwave": 10,
 	}
 	for k in caps:
@@ -156,7 +162,8 @@ func sync(view: Control) -> void:
 	_sync_projectile_fx(battle, view, cam, zoom, vp_center)
 	_sync_weapon_muzzle_flashes(battle, view, cam, zoom, vp_center)
 	_sync_ftl_warp(battle, view, cam, zoom, vp_center)
-	# 8. Shockwaves (HE / EMP / Nuke / Reactor Meltdown)
+	# 8. Shockwaves (HE / EMP / Nuke / Reactor Meltdown), TwoColor Particle Distort Fireballs & Heat/Prism Refraction
+	_sync_heat_absorb_and_prisms(battle, view, cam, zoom, vp_center)
 	_sync_shockwaves(battle, view, cam, zoom, vp_center)
 
 
@@ -324,6 +331,7 @@ func _sync_beams(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_
 	var used_ion := 0
 	var used_trac := 0
 	var used_res := 0
+	var used_halo := 0
 	for beam in battle.ion_beams:
 		var bkind := str(beam.get("beam_kind", "ion"))
 		var a := _world_to_screen(Vector2(beam.from), cam, zoom, vp_center)
@@ -333,6 +341,20 @@ func _sync_beams(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_
 		if dist < 2.0:
 			continue
 		var strength := clampf(float(beam.get("strength", 1.0)), 0.4, 3.0)
+		var qhalo := _acquire("beam_light_halo", used_halo)
+		if qhalo != null:
+			var h_thick := maxf(26.0, 42.0 * sqrt(strength))
+			qhalo.size = Vector2(dist + 18.0, h_thick)
+			qhalo.pivot_offset = Vector2(9.0, h_thick * 0.5)
+			qhalo.position = a - qhalo.pivot_offset
+			qhalo.rotation = delta.angle()
+			var hmat_b: ShaderMaterial = qhalo.material as ShaderMaterial
+			if hmat_b != null:
+				var bc := Color("#ff6224") if bkind == "resonance" else (Color("#ffd53d") if bkind == "mining" else (Color("#4fc3ff") if bkind == "tractor" else (Color("#4dffb8") if bkind == "manipulator" else Color("#ff2e84"))))
+				hmat_b.set_shader_parameter("beam_color", bc)
+				hmat_b.set_shader_parameter("intensity", clampf(strength * 0.95, 0.5, 2.4))
+			qhalo.visible = true
+			used_halo += 1
 		if bkind == "resonance":
 			var qr := _acquire("resonance_beam", used_res)
 			if qr != null:
@@ -401,6 +423,7 @@ func _sync_beams(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_
 	_hide_unused("ion_beam", used_ion)
 	_hide_unused("tractor_beam", used_trac)
 	_hide_unused("resonance_beam", used_res)
+	_hide_unused("beam_light_halo", used_halo)
 
 
 func _sync_heat_and_statuses(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
@@ -633,8 +656,48 @@ func _sync_ftl_warp(battle: Variant, _view: Control, cam: Vector2, zoom: float, 
 	_hide_unused("ftl_warp", used)
 
 
+func _sync_heat_absorb_and_prisms(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
+	var used := 0
+	for ship in [battle.player, battle.enemy]:
+		for uid_key in ship.get("parts", {}):
+			var part: Dictionary = ship.parts[uid_key]
+			if float(part.get("hp", 0.0)) <= 0.0 or bool(part.get("severed", false)):
+				continue
+			var pid := str(part.get("id", ""))
+			var is_prism := pid == "cosmoteer.ion_beam_prism"
+			var is_thermal := pid.contains("heat_exchanger") or pid.contains("radiator") or float(part.get("heat", 0.0)) >= 45.0 or bool(part.get("overclocked", false))
+			if not is_prism and not is_thermal:
+				continue
+			var q := _acquire("heat_absorb", used)
+			if q == null:
+				break
+			var local_c := Vector2(part.cell) + Vector2(part.size) * 0.5 - Vector2(ship.center_of_mass)
+			var scr := _world_to_screen(Vector2(ship.position) + local_c.rotated(float(ship.heading)), cam, zoom, vp_center)
+			var rad := maxf(18.0, maxf(float(part.size.x), float(part.size.y)) * zoom * 0.9)
+			q.size = Vector2(rad * 2.0, rad * 2.0)
+			q.pivot_offset = Vector2(rad, rad)
+			q.position = scr - q.pivot_offset
+			q.rotation = float(ship.heading)
+			var mat: ShaderMaterial = q.material as ShaderMaterial
+			if mat != null:
+				if is_prism:
+					mat.set_shader_parameter("mode", 1.0)
+					mat.set_shader_parameter("absorb_color", Color("#ff4c74"))
+					mat.set_shader_parameter("core_color", Color("#ffe8f0"))
+					mat.set_shader_parameter("intensity", 1.15)
+				else:
+					mat.set_shader_parameter("mode", 0.0)
+					mat.set_shader_parameter("absorb_color", Color("#5ce8ff") if pid.contains("heat_exchanger") else Color("#ff8838"))
+					mat.set_shader_parameter("core_color", Color("#fff2cc"))
+					mat.set_shader_parameter("intensity", 0.85)
+			q.visible = true
+			used += 1
+	_hide_unused("heat_absorb", used)
+
+
 func _sync_shockwaves(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
 	var used := 0
+	var used_distort := 0
 	var now := float(battle.elapsed)
 	for ev in battle.events:
 		if str(ev.get("kind", "")) != "blast" or not ev.has("pos"):
@@ -644,12 +707,29 @@ func _sync_shockwaves(battle: Variant, _view: Control, cam: Vector2, zoom: float
 		var dur := 1.15 if bk in ["nuke", "meltdown"] else 0.72
 		if age < 0.0 or age > dur:
 			continue
-		var q := _acquire("shockwave", used)
-		if q == null:
-			break
 		var t := clampf(age / dur, 0.0, 1.0)
 		var pos := _world_to_screen(Vector2(ev.pos), cam, zoom, vp_center)
 		var r_px := maxf(24.0, float(ev.get("radius", 5.0)) * zoom * (0.45 + 1.15 * t))
+		var qd := _acquire("particle_distort", used_distort)
+		if qd != null:
+			var dr := r_px * 0.92
+			qd.position = pos - Vector2(dr, dr)
+			qd.size = Vector2(dr * 2.0, dr * 2.0)
+			qd.pivot_offset = Vector2(dr, dr)
+			qd.rotation = 0.0
+			var dmat: ShaderMaterial = qd.material as ShaderMaterial
+			if dmat != null:
+				var c1 := Color("#7848ff") if bk == "emp" else (Color("#ff4412") if bk in ["he", "nuke"] else Color("#34e8c0"))
+				var c2 := Color("#d8f4ff") if bk == "emp" else Color("#fff6c4")
+				dmat.set_shader_parameter("color1", c1)
+				dmat.set_shader_parameter("color2", c2)
+				dmat.set_shader_parameter("progress", t)
+				dmat.set_shader_parameter("intensity", 1.35)
+			qd.visible = true
+			used_distort += 1
+		var q := _acquire("shockwave", used)
+		if q == null:
+			continue
 		q.position = pos - Vector2(r_px, r_px)
 		q.size = Vector2(r_px * 2.0, r_px * 2.0)
 		q.rotation = 0.0
@@ -672,3 +752,4 @@ func _sync_shockwaves(battle: Variant, _view: Control, cam: Vector2, zoom: float
 		q.visible = true
 		used += 1
 	_hide_unused("shockwave", used)
+	_hide_unused("particle_distort", used_distort)

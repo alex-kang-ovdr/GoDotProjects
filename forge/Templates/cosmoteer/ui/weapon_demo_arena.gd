@@ -78,6 +78,8 @@ var _tractor_rect: ColorRect = null
 var _fire_rect: ColorRect = null
 var _shock_rect: ColorRect = null
 var _muzzle_flash_rect: ColorRect = null
+var _beam_halo_rect: ColorRect = null
+var _particle_distort_rect: ColorRect = null
 
 
 func _ready() -> void:
@@ -96,6 +98,8 @@ func _setup_shaders() -> void:
 	_fire_rect = _make_shader_rect("res://assets/shaders/fire_effect.gdshader")
 	_shock_rect = _make_shader_rect("res://assets/shaders/shockwave.gdshader")
 	_muzzle_flash_rect = _make_shader_rect("res://assets/shaders/weapon_muzzle_flash.gdshader")
+	_beam_halo_rect = _make_shader_rect("res://assets/shaders/beam_light_halo.gdshader")
+	_particle_distort_rect = _make_shader_rect("res://assets/shaders/particle_distort.gdshader")
 
 
 func _make_shader_rect(path: String) -> ColorRect:
@@ -811,9 +815,9 @@ func _sync_shader_overlays() -> void:
 			var mf_sz_c: Vector2 = rig_mf.get("muzzle_size", Vector2(1.6, 1.2))
 			var mf_len := maxf(34.0, mf_sz_c.x * _arena_cell_px() * 1.45)
 			var mf_wid := maxf(24.0, mf_sz_c.y * _arena_cell_px() * 1.35)
-			var fdir := Vector2.from_angle(last_muzzle_angle)
 			_muzzle_flash_rect.size = Vector2(mf_len, mf_wid)
-			_muzzle_flash_rect.position = last_muzzle_pos - fdir.orthogonal() * (mf_wid * 0.5) - fdir * (mf_len * 0.14)
+			_muzzle_flash_rect.pivot_offset = Vector2(mf_len * 0.14, mf_wid * 0.5)
+			_muzzle_flash_rect.position = last_muzzle_pos - _muzzle_flash_rect.pivot_offset
 			_muzzle_flash_rect.rotation = last_muzzle_angle
 			var mf_mat: ShaderMaterial = _muzzle_flash_rect.material as ShaderMaterial
 			if mf_mat != null:
@@ -821,6 +825,44 @@ func _sync_shader_overlays() -> void:
 				mf_mat.set_shader_parameter("flash_color", Color.html(str(rig_mf.get("glow", "#ff8428"))))
 				mf_mat.set_shader_parameter("flash_progress", clampf(1.0 - muzzle_flash, 0.0, 1.0))
 				mf_mat.set_shader_parameter("intensity", 1.35 if overclock_enabled else 1.1)
+
+	# 6. Capsule Beam Light Halo GPU Shader (fancy_beam_light.shader)
+	if _beam_halo_rect != null:
+		var show_bh := beam_active and demo_kind in ["ion", "resonance", "mining", "tractor"]
+		_beam_halo_rect.visible = show_bh
+		if show_bh:
+			var from_bh := _muzzle_screen_pos(0)
+			var delta_bh := beam_hit_pos - from_bh
+			var dist_bh := maxf(4.0, delta_bh.length())
+			var thick_bh := 52.0 if overclock_enabled else 40.0
+			_beam_halo_rect.size = Vector2(dist_bh + 14.0, thick_bh)
+			_beam_halo_rect.pivot_offset = Vector2(7.0, thick_bh * 0.5)
+			_beam_halo_rect.position = from_bh - _beam_halo_rect.pivot_offset
+			_beam_halo_rect.rotation = delta_bh.angle()
+			var bh_mat: ShaderMaterial = _beam_halo_rect.material as ShaderMaterial
+			if bh_mat != null:
+				var bh_col := Color("#ff7c24") if demo_kind == "resonance" else (Color("#ffd53d") if demo_kind == "mining" else (Color("#4fc3ff") if demo_kind == "tractor" else Color("#ff2e84")))
+				bh_mat.set_shader_parameter("beam_color", bh_col)
+				bh_mat.set_shader_parameter("intensity", 1.25 if overclock_enabled else 0.95)
+
+	# 7. TwoColor Particle Distort Fireball GPU Shader (particle_distort.shader)
+	if _particle_distort_rect != null:
+		if bursts.is_empty():
+			_particle_distort_rect.visible = false
+		else:
+			var lb: Dictionary = bursts[bursts.size() - 1]
+			var tb := clampf(float(lb.age) / maxf(0.08, float(lb.dur)), 0.0, 1.0)
+			var pr := float(lb.radius) * (0.55 + 0.85 * tb)
+			_particle_distort_rect.position = Vector2(lb.pos) - Vector2(pr, pr)
+			_particle_distort_rect.size = Vector2(pr * 2.0, pr * 2.0)
+			var pd_mat: ShaderMaterial = _particle_distort_rect.material as ShaderMaterial
+			if pd_mat != null:
+				var pbk := str(lb.kind)
+				pd_mat.set_shader_parameter("color1", Color("#7848ff") if pbk == "emp" else Color("#ff4c18"))
+				pd_mat.set_shader_parameter("color2", Color("#d8f4ff") if pbk == "emp" else Color("#fff6c4"))
+				pd_mat.set_shader_parameter("progress", tb)
+				pd_mat.set_shader_parameter("intensity", 1.3)
+			_particle_distort_rect.visible = true
 
 
 func _draw() -> void:
