@@ -1338,14 +1338,20 @@ func damage_part(part: PartData, damage: float, hit_velocity: Vector2 = Vector2.
 	queue_redraw()
 	return []
 
+func alive() -> bool:
+	if is_destroying or model == null:
+		return false
+	var core := model.core_part()
+	return core != null and core.hp > 0.0
+
 func begin_destruction() -> void:
 	if is_destroying:
 		return
 	is_destroying = true
 	active_exhausts.clear()
 	sync_exhaust_particles()
-	collision_layer = 0
-	collision_mask = 0
+	# 파괴 연출 중에도 함선이 완전히 사라지기 전까지는 물리 충돌을 유지한다.
+	# (finish_ship_destruction 에서 최종 소멸 시 collision_layer/mask = 0 처리)
 
 func local_cell_at(world_point: Vector2) -> Vector2i:
 	var local := to_local(world_point)

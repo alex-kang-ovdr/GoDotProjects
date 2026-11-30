@@ -2521,6 +2521,61 @@ func _run() -> void:
 	bm_v32.queue_free()
 	await process_frame
 
+	# 38. V38 함선 파괴 시 완전히 사라지기 전까지 충돌 유지 + 파괴 시 그래플 즉시 제거 검증
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = Vector2i(1280, 720)
+	var main_v38: Variant = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main_v38)
+	for _mv in 4:
+		await process_frame
+	main_v38.spawn_enemy(1, "", "raider")
+	var tgt_a: EnemyShip = main_v38.enemies[-1]
+	tgt_a.global_position = main_v38.player.global_position + Vector2(220.0, 0.0)
+	tgt_a.mass = minf(tgt_a.mass, main_v38.player.mass * 0.8)
+	main_v38.selected_target = tgt_a
+	main_v38.toggle_grapple()
+	assert(main_v38.grapple != null and is_instance_valid(main_v38.grapple), "Grapple must launch toward tgt_a")
+	for _gf in 20:
+		await physics_frame
+	assert(main_v38.grapple != null and main_v38.grapple.connected, "Grapple must connect to tgt_a before destruction")
+	# 38a. 적 함선 파괴 시작 -> 그래플 즉시 제거 + 완전히 사라지기 전까지 충돌(collision_layer/mask/collider) 유지!
+	var orig_layer: int = tgt_a.collision_layer
+	var orig_mask: int = tgt_a.collision_mask
+	assert(orig_layer != 0 and orig_mask != 0 and tgt_a.active_collider_count() > 0, "Intact enemy must have active physics collision")
+	main_v38.destroy_enemy(tgt_a)
+	assert(main_v38.grapple == null, "Destroying grappled target ship must immediately remove grapple")
+	assert(tgt_a.is_destroying and tgt_a.collision_layer == orig_layer and tgt_a.collision_mask == orig_mask and tgt_a.active_collider_count() > 0,
+		"Destroyed ship must keep physics collision active until it completely disappears (layer=%d mask=%d colliders=%d)" % [tgt_a.collision_layer, tgt_a.collision_mask, tgt_a.active_collider_count()])
+	# 일부 파트가 분해되는 동안에도 잔여 파트가 남아있으면 충돌 유지
+	if tgt_a.model.parts.size() >= 2:
+		var first_uid: int = tgt_a.model.parts[0].uid
+		main_v38.release_destroyed_ship_part(tgt_a, first_uid)
+		assert(tgt_a.collision_layer != 0 and tgt_a.collision_mask != 0 and tgt_a.active_collider_count() > 0,
+			"Partially collapsed ship with remaining parts must still collide")
+	# 완전히 사라지면 충돌 해제
+	main_v38.finish_ship_destruction(tgt_a)
+	assert(tgt_a.collision_layer == 0 and tgt_a.collision_mask == 0 and not tgt_a.visible,
+		"Ship collision must turn off only once destruction finishes and ship disappears")
+	# 38b. 플레이어(owner) 파괴 시에도 그래플 즉시 제거 + 완전 소멸 전까지 충돌 유지
+	main_v38.spawn_enemy(1, "", "raider")
+	var tgt_b: EnemyShip = main_v38.enemies[-1]
+	tgt_b.global_position = main_v38.player.global_position + Vector2(210.0, 0.0)
+	tgt_b.mass = minf(tgt_b.mass, main_v38.player.mass * 0.8)
+	main_v38.selected_target = tgt_b
+	main_v38.toggle_grapple()
+	for _gf2 in 20:
+		await physics_frame
+	assert(main_v38.grapple != null and main_v38.grapple.connected, "Grapple must connect to tgt_b before player destruction")
+	main_v38.destroy_player_ship()
+	assert(main_v38.grapple == null, "Destroying player (grapple owner) must immediately remove grapple")
+	assert(main_v38.player.is_destroying and main_v38.player.collision_layer != 0 and main_v38.player.collision_mask != 0,
+		"Destroying player ship must retain physics collision until collapse finishes")
+	main_v38.finish_ship_destruction(main_v38.player)
+	assert(main_v38.player.collision_layer == 0 and main_v38.player.collision_mask == 0 and not main_v38.player.visible,
+		"Player collision must disable once completely disappeared")
+	main_v38.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()

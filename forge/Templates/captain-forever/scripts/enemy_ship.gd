@@ -259,6 +259,8 @@ func can_fire_at_player() -> bool:
 	return is_attacking_player() and target_ship != null and is_instance_valid(target_ship) and is_within_surface_range(target_ship, weapon_range)
 
 func alive() -> bool:
+	if is_destroying or model == null:
+		return false
 	var core := model.core_part()
 	return core != null and core.hp > 0.0
 
