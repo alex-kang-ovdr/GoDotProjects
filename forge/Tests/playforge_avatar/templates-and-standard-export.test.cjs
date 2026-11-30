@@ -14,7 +14,7 @@ const { buildCorePack, buildThinUgcPack } = require('../../Tools/build-core-pack
 const { NativeRuntime } = require('../../Tools/native-runtime.cjs');
 
 const forgeRoot = path.resolve(__dirname, '../..');
-const engineBin = path.resolve(forgeRoot, '..', '..', 'Forge-GodotEngine', 'bin', 'godot.windows.template_debug.x86_64.console.exe');
+const engineBin = process.env.PLAYFORGE_ENGINE_BIN || path.resolve(forgeRoot, '..', 'godot-engine', 'bin', 'godot.windows.template_debug.x86_64.console.exe');
 const officialGodot = NativeRuntime.availability(forgeRoot);
 const evidenceDir = path.join(forgeRoot, 'Saved', 'Tests', 'avatar-templates-export');
 

@@ -5,8 +5,11 @@ $gameSource = Join-Path $projectRoot 'Projects/TappyChicken/Scripts/Game.gd'
 $smokeScript = Join-Path $projectRoot 'Saved/Tests/tappy-chicken-smoke.gd'
 $logPath = Join-Path $projectRoot 'Saved/Tests/godot-game-validation.log'
 
+$repoRoot = Split-Path -Parent $projectRoot
 $candidates = @(
     $env:GODOT_BIN,
+    (Join-Path $repoRoot 'godot-engine/bin/godot.windows.editor.x86_64.console.exe'),
+    (Join-Path $repoRoot 'godot-engine/bin/godot.windows.editor.x86_64.exe'),
     (Join-Path $projectRoot 'Godot/bin/godot.exe')
 ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
 if (-not $candidates) {

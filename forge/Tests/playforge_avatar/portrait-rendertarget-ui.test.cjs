@@ -21,8 +21,8 @@ function resolveEngineBin(gui = false) {
     : 'godot.windows.template_debug.x86_64.console.exe';
   const candidates = [
     process.env.PLAYFORGE_ENGINE_BIN,
-    path.resolve(forgeRoot, `../../Forge-GodotEngine/bin/${name}`),
-    path.resolve(forgeRoot, '../../Forge-GodotEngine/bin/godot.windows.template_debug.x86_64.exe'),
+    path.resolve(forgeRoot, `../godot-engine/bin/${name}`),
+    path.resolve(forgeRoot, '../godot-engine/bin/godot.windows.template_debug.x86_64.exe'),
   ].filter(Boolean);
   return candidates.find((p) => fs.existsSync(p)) || null;
 }

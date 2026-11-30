@@ -5,7 +5,7 @@
 # desktop-needed modules (jolt_physics, enet, fbx, lightmapper_rd, raycast,
 # theora, astcenc/etcpak/ktx, etc.) while keeping XR/VR & CameraServer disabled across all targets.
 #
-# Usage (from godot-engine / Forge-GodotEngine with emsdk 4.0.11+ activated):
+# Usage (from PlayHub-Platform/godot-engine with emsdk 4.0.11+ activated):
 #   scons platform=web target=editor profile=<path>/web_editor_release_slim.py -j28
 
 platform = "web"

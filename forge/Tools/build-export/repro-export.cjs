@@ -22,12 +22,12 @@ const { lintProject } = require('./repro-lint.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const DEFAULT_PROJECT = path.join(REPO_ROOT, 'forge', 'Tests', 'build-export', 'fixtures', 'minimal');
-// Stock roots only (the worktrees root also holds Forge-GodotEngine/bin, whose template binaries are rejected).
+// Stock roots only (godot-engine/bin may hold template binaries, which are rejected for export).
 const STOCK_SEARCH = [path.join(REPO_ROOT, 'artifacts', 'local-runtime', 'godot'), path.resolve(REPO_ROOT, '..', '..', 'GoDotProjects')];
 
 /**
  * Resolve an EDITOR-capable Godot binary. tools/engine/resolve-godot may return a fork *template* binary
- * (e.g. Forge-GodotEngine/bin/godot.windows.template_debug...), which cannot import/export; such a hit is
+ * (e.g. godot-engine/bin/godot.windows.template_debug...), which cannot import/export; such a hit is
  * rejected and we fall back to the stock search roots.
  */
 function resolveExportGodot(explicit) {

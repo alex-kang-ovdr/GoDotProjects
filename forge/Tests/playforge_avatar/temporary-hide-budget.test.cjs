@@ -13,7 +13,7 @@ const { PlatformStore } = require('../../Tools/platform-store.cjs');
 const { NativeRuntime } = require('../../Tools/native-runtime.cjs');
 
 const forgeRoot = path.resolve(__dirname, '../..');
-const engineBin = path.resolve(forgeRoot, '..', '..', 'Forge-GodotEngine', 'bin', 'godot.windows.template_debug.x86_64.console.exe');
+const engineBin = process.env.PLAYFORGE_ENGINE_BIN || path.resolve(forgeRoot, '..', 'godot-engine', 'bin', 'godot.windows.template_debug.x86_64.console.exe');
 const officialGodot = NativeRuntime.availability(forgeRoot);
 
 test('1. Forge-GodotEngine C++ Engine Seal: max 30s temporary avatar hide, auto-restore, 0.2s/s recharge, anti-cheat & scene-reload persistence', {

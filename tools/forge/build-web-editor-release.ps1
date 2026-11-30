@@ -1,13 +1,20 @@
 param(
-  [string]$EngineDir = "D:\Github\GoDotProjects-worktrees\Forge-GodotEngine",
+  [string]$EngineDir = "",
   [string]$EmsdkDir = "D:\SDK\emsdk",
-  [string]$OutputDir = "D:\Github\GoDotProjects-worktrees\PlayHub-Platform\forge\OfficialGodot\vendor-release",
+  [string]$OutputDir = "",
   [int]$Jobs = 32
 )
 
 $ErrorActionPreference = "Stop"
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+if ([string]::IsNullOrWhiteSpace($EngineDir)) {
+  $EngineDir = Join-Path $RepoRoot "godot-engine"
+}
+if ([string]::IsNullOrWhiteSpace($OutputDir)) {
+  $OutputDir = Join-Path $RepoRoot "forge\OfficialGodot\vendor-release"
+}
 $profilePath = Join-Path $PSScriptRoot "web_editor_release_slim.py"
-$nodeBin = "D:\Github\GoDotProjects-worktrees\PlayHub-Platform\artifacts\local-runtime\node24\node.exe"
+$nodeBin = Join-Path $RepoRoot "artifacts\local-runtime\node24\node.exe"
 if (-not (Test-Path $nodeBin)) { $nodeBin = "node" }
 
 if (-not (Test-Path "$EmsdkDir\upstream\emscripten\emcc.bat")) {

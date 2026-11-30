@@ -11,9 +11,10 @@ function findGodotStudioExecutable(forgeRoot, env = process.env) {
     env.PLAYHUB_DESKTOP_GODOT_BIN,
     env.GODOT_BIN,
     path.resolve(forgeRoot, '..', 'godot-engine', 'bin', 'godot.windows.editor.x86_64.console.exe'),
-    path.resolve(forgeRoot, '..', '..', 'Forge-GodotEngine', 'bin', 'godot.windows.editor.x86_64.console.exe'),
-    path.resolve(forgeRoot, '..', '..', 'GoDotProjects', 'Godot_v4.7.2-stable_win64_console.exe'),
+    path.resolve(forgeRoot, '..', 'godot-engine', 'bin', 'godot.windows.editor.x86_64.exe'),
+    path.resolve(forgeRoot, '..', 'artifacts', 'local-runtime', 'godot-fork', 'godot.windows.editor.x86_64.console.exe'),
     path.resolve(forgeRoot, '..', 'artifacts', 'local-runtime', 'godot', 'Godot_v4.7.2-stable_win64_console.exe'),
+    path.resolve(forgeRoot, '..', '..', 'GoDotProjects', 'Godot_v4.7.2-stable_win64_console.exe'),
     'D:\\Github\\GoDotProjects\\Godot_v4.7.2-stable_win64_console.exe',
   ].filter(Boolean);
 

@@ -6,8 +6,8 @@
   "submodulePath": "godot-engine",
   "upstreamBaseVersion": "4.7.2-stable",
   "upstreamBaseCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
-  "pinnedForkCommit": "c1469f4b28e32bc2f18e3d77b37206ffd572e9e3",
-  "releaseTag": "playforge-4.7.2-c1469f4b",
+  "pinnedForkCommit": "b78c4070b25347e6ab82ebc4fd1096b83bf25190",
+  "releaseTag": "playforge-4.7.2-b78c4070",
   "requiredForkSymbols": [
     "PlayForgePlatform",
     "playforge-core-pack"
@@ -62,7 +62,7 @@
       "profilePath": "tools/aos/custom.py",
       "lockPath": "tools/aos/godot-aar.lock.json",
       "expectedForkCommit": "b9adf2d1968d289a3e9513d9e675866cce2c338a",
-      "notes": "커스텀 포크 b9adf2d1(5단계) arm64-v8a AAR 적용 상태. 6단계 c1469f4b AAR 리빌드 후 lockfile 갱신 시 migrated 복귀 예정."
+      "notes": "커스텀 포크 b9adf2d1(5단계) arm64-v8a AAR 적용 상태. 통합 포크 b78c4070(Godot-Refactoring) AAR 리빌드 후 lockfile 갱신 시 migrated 복귀 예정."
     },
     "ios-xcframework": {
       "status": "pending_fork_rebuild",

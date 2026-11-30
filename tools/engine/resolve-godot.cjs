@@ -94,7 +94,7 @@ function selectBinaryFromDir(dir, patterns) {
  * Single SSOT Godot binary resolver.
  * Priority:
  *   1. Explicit override (options.godotBin / GODOT_BIN / GODOT_CONSOLE_BIN / GODOT_EDITOR)
- *   2. Custom fork builds (godot-engine/bin, artifacts/local-runtime/godot-fork, sibling Forge-GodotEngine/bin)
+ *   2. Custom fork builds (godot-engine/bin, artifacts/local-runtime/godot-fork)
  *   3. Stock fallback (artifacts/local-runtime/godot, GoDotProjects/Godot_v4.*, PATH) — blocked if requireFork: true
  *
  * Fork discovery returns editor builds only. Export templates (template_debug/template_release) are
@@ -156,15 +156,11 @@ function resolveGodotBinary(options = {}) {
 
   const roots = collectRepoRoots(options.searchFrom, { searchOnly: options.searchOnly === true });
 
-  // 2. Custom fork build directories (SSOT priority)
+  // 2. Custom fork build directories (SSOT priority: local godot-engine/bin directly)
   const forkDirs = [];
   for (const r of roots) {
     forkDirs.push(path.join(r, 'godot-engine', 'bin'));
     forkDirs.push(path.join(r, 'artifacts', 'local-runtime', 'godot-fork'));
-    // Fork worktree of the maintained branch (godot-engine Forge-Refactoring), then the older one.
-    forkDirs.push(path.join(r, 'Forge-Refactoring-engine', 'bin'));
-    forkDirs.push(path.join(r, 'GoDotProjects-worktrees', 'Forge-Refactoring-engine', 'bin'));
-    forkDirs.push(path.join(r, 'Forge-GodotEngine', 'bin'));
   }
 
   const allForkPatterns = isWin
@@ -207,7 +203,7 @@ function resolveGodotBinary(options = {}) {
       executable: null,
       source: null,
       isFork: false,
-      reason: 'PlayForge custom Godot fork binary not found in godot-engine/bin, artifacts/local-runtime/godot-fork, or Forge-GodotEngine/bin. Set GODOT_BIN to a custom fork build.',
+      reason: 'PlayForge custom Godot fork binary not found in godot-engine/bin or artifacts/local-runtime/godot-fork. Build godot-engine or set GODOT_BIN.',
     };
   }
 
