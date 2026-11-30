@@ -3442,48 +3442,6 @@
       "stats": {}
     },
     {
-      "id": "cosmoteer.reactor_large",
-      "name_key": "Parts/ReactorLarge",
-      "group": "Power",
-      "groups": [
-        "Power"
-      ],
-      "health_type": "Operational",
-      "size": [
-        4,
-        4
-      ],
-      "physical_rect": null,
-      "max_health": 4000,
-      "mass": null,
-      "density": 1,
-      "crew_speed_factor": 0.5,
-      "categories": [
-        "reactor",
-        "provides_power"
-      ],
-      "resources": {
-        "steel": 120,
-        "coil2": 80,
-        "enriched_uranium": 24
-      },
-      "source": "ships/terran/reactor_large/reactor_large.rules",
-      "provenance": {
-        "id": "ships/terran/reactor_large/reactor_large.rules:20",
-        "name_key": "ships/terran/reactor_large/reactor_large.rules:18",
-        "group": "ships/terran/reactor_large/reactor_large.rules:21",
-        "health_type": "ships/base_part.rules:6",
-        "size": "ships/terran/reactor_large/reactor_large.rules:30",
-        "max_health": "ships/terran/reactor_large/reactor_large.rules:34",
-        "density": "ships/base_part.rules:5",
-        "crew_speed_factor": "ships/base_part.rules:15",
-        "categories": "ships/terran/reactor_large/reactor_large.rules:36",
-        "resources": "ships/terran/reactor_large/reactor_large.rules:23",
-        "groups": "ships/terran/reactor_large/reactor_large.rules:21"
-      },
-      "stats": {}
-    },
-    {
       "id": "cosmoteer.power_storage",
       "name_key": "Parts/PowerStorage",
       "group": "Power",

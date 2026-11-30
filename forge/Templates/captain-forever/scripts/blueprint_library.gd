@@ -224,7 +224,10 @@ static func get_presets() -> Array[Dictionary]:
 				{"kind": "cosmo_corridor", "x": 6, "y": 0, "turn": 0},
 				{"kind": "cosmo_armor_wedge", "x": 7, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": -1, "y": 0, "turn": 0},
-				{"kind": "cosmo_reactor_large", "x": -2, "y": -1, "turn": 1},
+				{"kind": "cosmo_corridor", "x": -2, "y": 0, "turn": 0},
+				{"kind": "cosmo_corridor", "x": -3, "y": 0, "turn": 0},
+				{"kind": "cosmo_reactor_med", "x": -3, "y": -2, "turn": 0},
+				{"kind": "cosmo_reactor_med", "x": -3, "y": 1, "turn": 0},
 				{"kind": "oni_cooler", "x": -1, "y": -1, "turn": 0},
 				{"kind": "oni_cooler", "x": -1, "y": 1, "turn": 0},
 				{"kind": "battery", "x": 1, "y": -1, "turn": 0},
@@ -250,10 +253,6 @@ static func get_presets() -> Array[Dictionary]:
 				{"kind": "cosmo_corridor", "x": 0, "y": 2, "turn": 0},
 				{"kind": "cosmo_corridor", "x": -1, "y": -2, "turn": 0},
 				{"kind": "cosmo_corridor", "x": -1, "y": 2, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -2, "y": -2, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -2, "y": 2, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -3, "y": -2, "turn": 0},
-				{"kind": "cosmo_corridor", "x": -3, "y": 2, "turn": 0},
 				{"kind": "cosmo_corridor", "x": -4, "y": -2, "turn": 0},
 				{"kind": "cosmo_corridor", "x": -4, "y": 2, "turn": 0},
 				{"kind": "cosmo_corridor", "x": -4, "y": -1, "turn": 0},
@@ -313,7 +312,8 @@ static func get_presets() -> Array[Dictionary]:
 			],
 			"wires": [
 				# 회로 1 (20kW 고압 간선 · 완전 좌우 대칭)
-				{"x": -2, "y": 0, "tier": 3}, {"x": -1, "y": 0, "tier": 3}, {"x": 0, "y": 0, "tier": 3},
+				{"x": -2, "y": 0, "tier": 3}, {"x": -2, "y": -1, "tier": 3}, {"x": -2, "y": 1, "tier": 3},
+				{"x": -1, "y": 0, "tier": 3}, {"x": 0, "y": 0, "tier": 3},
 				{"x": 1, "y": 0, "tier": 3}, {"x": 2, "y": 0, "tier": 3}, {"x": 3, "y": 0, "tier": 3}, {"x": 4, "y": 0, "tier": 3},
 				{"x": -1, "y": -1, "tier": 3}, {"x": -1, "y": 1, "tier": 3},
 				{"x": 1, "y": -1, "tier": 3}, {"x": 1, "y": 1, "tier": 3},
@@ -503,7 +503,7 @@ static func _generate_capital_preset(cfg: Dictionary) -> Dictionary:
 	# 3. Heavy Reactors, Capacitors & ONI Liquid Coolers (완전 좌우 대칭 쌍 배치)
 	_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_med", Vector2i(-2, 1), 0)
 	if is_super:
-		_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_large", Vector2i(-6, 1), 0)
+		_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_med", Vector2i(-6, 1), 0)
 		_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_med", Vector2i(1, 4), 0)
 	else:
 		_try_place_symmetric_pair(parts_out, occ, "cosmo_reactor_small", Vector2i(-5, 1), 0)

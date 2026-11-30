@@ -779,25 +779,6 @@
     "notes": ""
   },
   {
-    "part_id": "reactor_large",
-    "display_name_ko": "대형 원자로 (3x2)",
-    "category_ko": "전력·열",
-    "grid_w": 3,
-    "grid_h": 2,
-    "enabled": true,
-    "hp": 104,
-    "damage": null,
-    "arc_deg": null,
-    "thrust": null,
-    "power_value": 32,
-    "shield_layers": null,
-    "mass": null,
-    "source_tag": "Cosmoteer",
-    "source_image": "19149.jpg",
-    "source_row": 9,
-    "notes": ""
-  },
-  {
     "part_id": "power_capacitor",
     "display_name_ko": "전력 축전기",
     "category_ko": "전력·열",

@@ -675,22 +675,6 @@
       "runtime_durability_value": null
     },
     {
-      "part_id": "reactor_large",
-      "display_name_ko": "대형 원자로 (3x2)",
-      "category_ko": "전력·열",
-      "grid_w": 3,
-      "grid_h": 2,
-      "source_enabled": true,
-      "visual_state": "destroyed",
-      "visual_state_ko": "파괴됨",
-      "damage_intent_ko": "대형 원자로의 길쭉한 코어 용기가 파열되고 양쪽 지지 프레임 일부가 붕괴한 잔해. 코어 발광은 사라져 있다.",
-      "damage_intent_en": "Large reactor wreck with its elongated core vessel ruptured and parts of both support frames collapsed; retain its long reactor identity, with a fractured dark core and no luminous energy.",
-      "effects_intent": "static_inert_wreckage_no_fire_smoke_exhaust_or_active_energy",
-      "source_balance_modified": false,
-      "runtime_transition_rule": null,
-      "runtime_durability_value": null
-    },
-    {
       "part_id": "power_capacitor",
       "display_name_ko": "전력 축전기",
       "category_ko": "전력·열",

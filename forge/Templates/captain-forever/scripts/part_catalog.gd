@@ -59,7 +59,6 @@ const ENTRIES := [
 	# 전력·열
 	{"kind": "cosmo_reactor_small", "label": "소형 원자로", "category": "power", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "cosmo_reactor_med", "label": "중형 원자로", "category": "power", "source": "Cosmoteer", "default_enabled": true},
-	{"kind": "cosmo_reactor_large", "label": "대형 원자로 (3x2)", "category": "power", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "cosmo_power_storage", "label": "전력 축전기", "category": "power", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "oni_cooler", "label": "액체 냉각기 (ONI)", "category": "power", "source": "ONI", "default_enabled": true},
 	{"kind": "cosmo_radiator", "label": "방열 라디에이터", "category": "power", "source": "Cosmoteer", "default_enabled": true},

@@ -715,13 +715,13 @@ func _run() -> void:
 	# 14a. ONI Cooling Pipes, Liquid Cooler & Animated Coolant Flow Heat Exchange
 	assert(not csim.cooling_pipes.is_empty() and csim.active_cooler_count >= 1,
 		"Colossal Dreadnought must initialize ONI cooling pipe loop with active cooler/radiator")
-	var lrg_reactor: PartData = ic_mode.ship_model.part_at(Vector2i(-2, 0))
-	assert(lrg_reactor != null and lrg_reactor.kind == "cosmo_reactor_large", "Expected Large Reactor at (-2,0)")
-	csim.part_temp_c[lrg_reactor.uid] = 88.0
+	var med_reactor: PartData = ic_mode.ship_model.part_at(Vector2i(-2, -1))
+	assert(med_reactor != null and med_reactor.kind == "cosmo_reactor_med", "Expected Medium Reactor at (-2,-1)")
+	csim.part_temp_c[med_reactor.uid] = 88.0
 	for _ct in 25:
 		csim.step(0.1)
 	assert(csim.coolant_packets.size() > 0, "ONI cooling loop must spawn animated coolant flow packets")
-	assert(float(csim.part_temp_c[lrg_reactor.uid]) < 78.0, "Flowing ONI coolant packets must absorb heat and cool down hot reactor")
+	assert(float(csim.part_temp_c[med_reactor.uid]) < 78.0, "Flowing ONI coolant packets must absorb heat and cool down hot reactor")
 
 	# 14b. Crew Physical Ammo & Missile Hauling (Electricity NEVER refills ballistic/missile weapons!)
 	var drained_cnt := csim.drain_all_weapon_mags()
@@ -1625,7 +1625,7 @@ func _run() -> void:
 	assert(bm_sym._reinstall_panel.get_global_rect().end.y <= bm_sym._bottom_dock_panel.get_global_rect().position.y + 1.0,
 		"Floating reinstall panel must sit directly above bottom dock's left structure tab")
 
-	# 느린 재터치(>360ms 경과) -> 재설치 파트가 최우선으로 원위치 앵커 (1,1) 및 대칭 (1,-2)에 재장착되고 플로팅 슬롯 해제!
+	# 느린 재터치(>360ms 경과) -> 재설치 파트가 원위치 앵커 (1,1) 및 대칭 (1,-2)에 재장착되고, 선택된 파트 창은 그대로 해당 파트 유지!
 	bm_sym._reinstall_source_msec = Time.get_ticks_msec() - 500
 	bm_sym._unhandled_input(t1_down)
 	bm_sym._unhandled_input(t1_up)
@@ -1635,19 +1635,20 @@ func _run() -> void:
 		"Tapping after double-tap window must prioritize reinstalling 2x2 deck cannon at anchor (1,1)")
 	assert(re_port != null and re_port.kind == "cosmo_cannon_deck" and re_port.cell == Vector2i(1, -2),
 		"Re-equipping with symmetry ON must also restore the mirrored twin at (1,-2)")
-	assert(not bm_sym.has_reinstall_part() and not bm_sym._reinstall_panel.visible,
-		"Reinstall part badge must clear after reinstalling")
+	assert(bm_sym.get_active_place_kind() == "cosmo_cannon_deck" and bm_sym._reinstall_panel.visible,
+		"Selected part panel must KEEP the reinstalled part after reinstalling")
 	assert(bm_sym.player.model.parts.size() == deck_count_init, "Part count must be fully restored after reinstall")
 
-	# 빠른 더블 터치(<=360ms 연속 2회 터치) -> 해당 파트 즉시 제거 + 재설치 파트 폐기!
+	# 빠른 더블 터치(<=360ms 연속 2회 터치) -> 해당 파트 즉시 제거 + 재설치 파트 폐기 (공용 창은 기본 선택 파트로 표시)!
 	bm_sym._unhandled_input(t1_down)
 	bm_sym._unhandled_input(t1_up)
 	assert(bm_sym.has_reinstall_part(), "First tap of double-tap lifts part into reinstall slot")
 	bm_sym._unhandled_input(t1_down)
 	bm_sym._unhandled_input(t1_up)
-	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and not bm_sym.has_reinstall_part() and not bm_sym._reinstall_panel.visible,
+	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and not bm_sym.has_reinstall_part(),
 		"Rapid double-tap must permanently remove the part and clear the reinstall slot")
-	assert(bm_sym.selected_kind == "cosmo_armor", "Rapid double-tap remove must preserve base selected_kind")
+	assert(bm_sym.selected_kind == "cosmo_armor" and bm_sym._reinstall_panel.visible,
+		"Rapid double-tap remove must preserve base selected_kind and show it in unified selected part panel")
 
 	# 덮어쓰기 ON 모드 검증: 기존 파츠 위 터치 시 기본 선택 파츠로 즉시 덮어쓰기!
 	assert(bm_sym.load_preset("oni_ftl_flagship"), "Load oni_ftl_flagship for overwrite & rotated reinstall test")
@@ -1670,8 +1671,11 @@ func _run() -> void:
 	var conv_re := bm_sym.player.model.part_at(Vector2i(-1, 0))
 	assert(conv_re != null and conv_re.kind == "cosmo_conveyor" and conv_re.quarter_turn == 1,
 		"Re-equipped conveyor must preserve quarter_turn=1 at (-1,0)")
+	assert(bm_sym.get_active_place_kind() == "cosmo_conveyor" and bm_sym._reinstall_panel.visible,
+		"Reinstalling conveyor must keep conveyor displayed in selected part panel")
 
-	# 덮어쓰기 ON 토글 -> (-1, 0) 컨베이어를 cosmo_armor로 즉시 덮어쓰기!
+	# 덮어쓰기 ON 토글 -> cosmo_armor 선택 후 (-1, 0) 컨베이어를 cosmo_armor로 즉시 덮어쓰기!
+	bm_sym.select_part_kind("cosmo_armor")
 	bm_sym.toggle_overwrite_mode()
 	assert(bm_sym.overwrite_mode and bm_sym._overwrite_btn_label.text == "덮어쓰기 ON", "Overwrite toggle must turn ON")
 	assert(bm_sym.try_interact_world(w_conv, false, true), "Overwrite ON must replace conveyor at (-1,0) with cosmo_armor")
@@ -2306,6 +2310,126 @@ func _run() -> void:
 		"LOW_CORE badge must clear once core capacity is sufficient")
 	assert(bm_v32.player.model.can_remove_part(starter_core),
 		"With 2 control rooms installed, removing one control room must be permitted")
+
+	# 34. V33 뱃지 점멸·순환 규칙 검증: 1.0초 표시 / 0.5초 숨김 반복 · 다중 뱃지 순환 · 파괴 시 순환 없이 BROKEN 단독
+	assert(is_equal_approx(ShipInteriorSim.BADGE_SHOW_DURATION_SEC, 1.0) and is_equal_approx(ShipInteriorSim.BADGE_HIDE_DURATION_SEC, 0.5) and is_equal_approx(ShipInteriorSim.BADGE_CYCLE_INTERVAL_SEC, 1.5),
+		"Badge timing constants must be 1.0s show + 0.5s hide = 1.5s cycle")
+	var bsim: ShipInteriorSim = bm_v32.player.interior
+	var test_part := bm_v32.player.model.part_at(Vector2i(0, -1))
+	assert(test_part != null and test_part.hp > 0.0, "Expected intact part at (0,-1)")
+	# 34a. 단일 뱃지(NO_POWER): [0.0, 1.0) 표시 -> [1.0, 1.5) 숨김 -> [1.5, 2.5) 표시 -> [2.5, 3.0) 숨김
+	bsim.part_status[test_part.uid] = "NO_POWER"
+	bsim.weapon_mag.erase(test_part.uid)
+	bsim.part_temp_c[test_part.uid] = 24.0
+	assert(bsim.get_part_displayed_badge(test_part, 0.0) == "NO_POWER", "Single badge visible at t=0.0")
+	assert(bsim.get_part_displayed_badge(test_part, 0.95) == "NO_POWER", "Single badge visible at t=0.95")
+	assert(bsim.get_part_displayed_badge(test_part, 1.05) == "", "Single badge hidden during 0.5s gap at t=1.05")
+	assert(bsim.get_part_displayed_badge(test_part, 1.45) == "", "Single badge hidden during 0.5s gap at t=1.45")
+	assert(bsim.get_part_displayed_badge(test_part, 1.55) == "NO_POWER", "Single badge visible again at t=1.55")
+	assert(bsim.get_part_displayed_badge(test_part, 2.60) == "", "Single badge hidden again at t=2.60")
+	# 34b. 다중 뱃지 동시 해당 (NO_POWER + NO_AMMO + OVERHEAT): 1초 표시 -> 0.5초 숨김 -> 다음 뱃지 1초 표시 순환
+	bsim.weapon_mag[test_part.uid] = 0
+	bsim.part_temp_c[test_part.uid] = 96.0
+	assert(bsim.get_part_displayed_badge(test_part, 0.25) == "NO_POWER", "Multi badge slot 0 visible (NO_POWER)")
+	assert(bsim.get_part_displayed_badge(test_part, 1.20) == "", "Multi badge hidden between slot 0 and 1 (t=1.20)")
+	assert(bsim.get_part_displayed_badge(test_part, 1.75) == "NO_AMMO", "Multi badge slot 1 visible (NO_AMMO)")
+	assert(bsim.get_part_displayed_badge(test_part, 2.75) == "", "Multi badge hidden between slot 1 and 2 (t=2.75)")
+	assert(bsim.get_part_displayed_badge(test_part, 3.25) == "OVERHEAT", "Multi badge slot 2 visible (OVERHEAT)")
+	assert(bsim.get_part_displayed_badge(test_part, 4.25) == "", "Multi badge hidden between slot 2 and wrap (t=4.25)")
+	assert(bsim.get_part_displayed_badge(test_part, 4.75) == "NO_POWER", "Multi badge wraps back to slot 0 (NO_POWER)")
+	# 34c. 빌드 클린 뷰 다중 뱃지 (NO_POWER + NO_ACCESS): 1초 표시 / 0.5초 숨김 순환
+	var fake_blocked: Dictionary = {test_part.cell: true}
+	assert(bsim.get_part_displayed_badge(test_part, 0.30, true, fake_blocked) == "NO_POWER", "Build clean slot 0 = NO_POWER")
+	assert(bsim.get_part_displayed_badge(test_part, 1.25, true, fake_blocked) == "", "Build clean hidden at t=1.25")
+	assert(bsim.get_part_displayed_badge(test_part, 1.80, true, fake_blocked) == "NO_ACCESS", "Build clean slot 1 = NO_ACCESS")
+	assert(bsim.get_part_displayed_badge(test_part, 2.75, true, fake_blocked) == "", "Build clean hidden at t=2.75")
+	assert(bsim.get_part_displayed_badge(test_part, 3.30, true, fake_blocked) == "NO_POWER", "Build clean wraps back to NO_POWER")
+	# 34d. 파괴(BROKEN) 시 순환 없이 파괴 뱃지만 1초 표시 / 0.5초 숨김 반복!
+	test_part.hp = 0.0
+	assert(bsim.get_part_displayed_badge(test_part, 0.25) == "BROKEN", "Broken part shows BROKEN at t=0.25")
+	assert(bsim.get_part_displayed_badge(test_part, 1.25) == "", "Broken part hides during 0.5s off window at t=1.25")
+	assert(bsim.get_part_displayed_badge(test_part, 1.80) == "BROKEN", "Broken part stays on BROKEN (no cycling) at t=1.80")
+	assert(bsim.get_part_displayed_badge(test_part, 2.75) == "", "Broken part hides during 0.5s off window at t=2.75")
+	assert(bsim.get_part_displayed_badge(test_part, 3.30, true, fake_blocked) == "BROKEN", "Broken part in build clean view stays on BROKEN only")
+
+	# 35. V33 설치가능 녹색 오버레이(피봇+부피) & 대칭 모드 중심선 겹침 시 대칭 OFF 동작 검증
+	bm_v32.reset_ship()
+	await process_frame
+	bm_v32.symmetry_enabled = true
+	bm_v32.overwrite_mode = false
+	bm_v32.select_part_kind("cosmo_control_small") # 2x2 파트
+	var probe_2x2 := PartData.new(0, "cosmo_control_small", Vector2i.ZERO, 0)
+	var green_ov := bm_v32.get_installable_green_overlay_cells(probe_2x2)
+	var g_pivots: Array[Vector2i] = green_ov.pivots
+	var g_vol: Array[Vector2i] = green_ov.volume_cells
+	assert(not g_pivots.is_empty() and g_vol.size() > g_pivots.size(),
+		"Green installable overlay for 2x2 part must fill volume beyond pivot cells (pivots=%d vol=%d)" % [g_pivots.size(), g_vol.size()])
+	var g_vol_set: Dictionary = {}
+	for vc in g_vol:
+		g_vol_set[vc] = true
+	for piv in g_pivots:
+		for off in probe_2x2.cells():
+			assert(g_vol_set.has(piv + off),
+				"Every footprint cell %s of pivot %s must be filled in green overlay" % [str(piv + off), str(piv)])
+	# 대칭 ON + 중심선(y=0)에 겹치는 위치 (4,0)에 2x2 설치 시도 -> 대칭 쌍 (4,-1)과 겹치므로 대칭 OFF처럼 단일 표시 & 단일 설치!
+	var overlap_mirror := bm_v32.compute_non_overlapping_mirror(probe_2x2, Vector2i(4, 0))
+	assert(not bool(overlap_mirror.valid),
+		"Symmetry mirror overlapping primary across centerline at (4,0) must be disabled (treated as symmetry OFF)")
+	var cnt_before_center := bm_v32.player.model.parts.size()
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(4, 0) * Balance.CELL), false, false),
+		"Centerline-straddling 2x2 install at (4,0) must succeed as single part")
+	assert(bm_v32.player.model.parts.size() == cnt_before_center + 1,
+		"Centerline-straddling 2x2 install must place ONLY 1 part like symmetry OFF (delta=%d)" % (bm_v32.player.model.parts.size() - cnt_before_center))
+	assert(bm_v32.player.model.part_at(Vector2i(4, -1)) == null,
+		"Overlapping mirrored twin must NOT be placed at (4,-1)")
+	# 덮어쓰기 ON에서도 중심선 겹침 위치 (4,0)은 단일 덮어쓰기 (대칭 쌍 미생성)
+	bm_v32.overwrite_mode = true
+	var cnt_before_ov_center := bm_v32.player.model.parts.size()
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(4, 0) * Balance.CELL), false, false),
+		"Overwrite ON centerline-straddling 2x2 install at (4,0) must succeed as single part")
+	assert(bm_v32.player.model.parts.size() == cnt_before_ov_center,
+		"Overwrite ON centerline-straddling 2x2 must replace only 1 part (no mirror twin)")
+	# 중심선과 겹치지 않는 외곽 위치 (6, 2) -> 정상 대칭 쌍 2개 설치!
+	bm_v32.overwrite_mode = false
+	var clean_mirror := bm_v32.compute_non_overlapping_mirror(probe_2x2, Vector2i(6, 2))
+	assert(bool(clean_mirror.valid), "Off-center 2x2 at (6,2) must have valid non-overlapping mirror")
+	var cnt_before_wing := bm_v32.player.model.parts.size()
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(6, 2) * Balance.CELL), false, false),
+		"Off-center 2x2 symmetric install at (6,2) must succeed")
+	assert(bm_v32.player.model.parts.size() == cnt_before_wing + 2,
+		"Non-overlapping 2x2 install with symmetry ON must place symmetric pair (+2 parts)")
+
+	# 35b. V33 공용 '선택된 파트 창' (파트 선택 공용 표시 · '재설치 우선' 텍스트 삭제 · 회전/취소 버튼 내장 · 재설치 후 유지)
+	bm_v32.quarter_turn = 0
+	bm_v32.select_part_kind("cosmo_heavy_laser")
+	assert(bm_v32._reinstall_panel.visible and bm_v32._reinstall_card.kind == "cosmo_heavy_laser",
+		"Selecting a part from palette must show it in the unified selected part panel")
+	assert(bm_v32._selected_part_rotate_btn != null and bm_v32._reinstall_clear_btn != null,
+		"Unified selected part panel must contain built-in rotate and cancel buttons")
+	# '재설치 우선' 텍스트가 패널 내 어느 라벨에도 없어야 함
+	var panel_queue: Array[Node] = [bm_v32._reinstall_panel]
+	while not panel_queue.is_empty():
+		var pn: Node = panel_queue.pop_front()
+		if pn is Label:
+			assert(not ("재설치 우선" in (pn as Label).text),
+				"'재설치 우선' text must be removed from unified selected part panel")
+		for ch in pn.get_children():
+			panel_queue.append(ch)
+	# 내장 회전 버튼 클릭 -> 90° 회전 + 라벨 갱신
+	bm_v32._selected_part_rotate_btn.pressed.emit()
+	assert(bm_v32.get_active_place_turn() == 1 and bm_v32._reinstall_rot_label.text == "회전 90°",
+		"Built-in rotate button must rotate active part to 90° (got '%s')" % bm_v32._reinstall_rot_label.text)
+	# 내장 취소 버튼 클릭 -> 선택 해제 + 창 숨김
+	bm_v32._reinstall_clear_btn.pressed.emit()
+	assert(bm_v32.get_active_place_kind() == "" and not bm_v32._reinstall_panel.visible,
+		"Built-in cancel button must deselect active part and hide selected part panel")
+
+	# 35c. V33 대형 원자로 (3x2) 파트 및 에셋 완전 삭제 검증
+	assert(not Balance.MODULES.has("cosmo_reactor_large"), "cosmo_reactor_large must be removed from Balance.MODULES")
+	assert(CosmoteerAssets.get_part_texture("cosmo_reactor_large") == null, "cosmo_reactor_large texture asset must be removed")
+	for pc_entry in PartCatalog.ENTRIES:
+		assert(str(pc_entry.kind) != "cosmo_reactor_large", "cosmo_reactor_large must be removed from PartCatalog.ENTRIES")
+
 	bm_v32.queue_free()
 	await process_frame
 

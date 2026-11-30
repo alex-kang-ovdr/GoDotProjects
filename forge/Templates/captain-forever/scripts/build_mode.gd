@@ -611,11 +611,12 @@ var _overwrite_btn_label: Label
 var _remove_btn: Button
 var _remove_btn_label: Label
 
-# 왼쪽 하단 '구조' 탭 위 플로팅 재설치 파트 배지
+# 왼쪽 하단 '구조' 탭 위 공용 '선택된 파트 창' (파트 선택 · 장착해제/재설치 공용 + 회전/취소 버튼 내장)
 var _reinstall_panel: PanelContainer
 var _reinstall_card: PartSlotCard
 var _reinstall_title_label: Label
 var _reinstall_rot_label: Label
+var _selected_part_rotate_btn: Button
 var _reinstall_clear_btn: Button
 
 # 우상단 ⚙ 통합 설정·도구·도안 드로어 (기존 set_open_drawer("tools"/"manage") 완벽 호환)
@@ -1314,20 +1315,21 @@ func _build_bottom_mockup_dock() -> void:
 	act_row.add_child(_remove_btn)
 
 func _build_reinstall_floating_panel() -> void:
+	# 왼쪽 하단 '구조' 탭 위 공용 '선택된 파트 창' (선택 파트 & 재설치 공용 · 회전/취소 버튼 내장)
 	_reinstall_panel = PanelContainer.new()
 	_reinstall_panel.visible = false
 	_reinstall_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	if _ui_theme != null:
 		_reinstall_panel.theme = _ui_theme
 	_reinstall_panel.add_theme_stylebox_override("panel", _make_panel_style(
-		Color(0.055, 0.133, 0.196, 0.96),
+		Color(0.055, 0.118, 0.184, 0.96),
 		Color("52e8ff"),
 		11, 8, 6, 2
 	))
 	_ui_layer.add_child(_reinstall_panel)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 8)
+	hbox.add_theme_constant_override("separation", 7)
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	_reinstall_panel.add_child(hbox)
 
@@ -1341,12 +1343,6 @@ func _build_reinstall_floating_panel() -> void:
 	info_col.add_theme_constant_override("separation", 2)
 	hbox.add_child(info_col)
 
-	var tag_lbl := Label.new()
-	tag_lbl.text = "재설치 우선"
-	tag_lbl.add_theme_font_size_override("font_size", 11)
-	tag_lbl.add_theme_color_override("font_color", Color("6ef2ff"))
-	info_col.add_child(tag_lbl)
-
 	_reinstall_title_label = Label.new()
 	_reinstall_title_label.text = ""
 	_reinstall_title_label.clip_text = true
@@ -1355,22 +1351,38 @@ func _build_reinstall_floating_panel() -> void:
 	info_col.add_child(_reinstall_title_label)
 
 	_reinstall_rot_label = Label.new()
-	_reinstall_rot_label.text = "회전 0° · 터치 재설치"
+	_reinstall_rot_label.text = "회전 0°"
 	_reinstall_rot_label.clip_text = true
-	_reinstall_rot_label.add_theme_font_size_override("font_size", 11)
+	_reinstall_rot_label.add_theme_font_size_override("font_size", 12)
 	_reinstall_rot_label.add_theme_color_override("font_color", Color("ffd47a"))
 	info_col.add_child(_reinstall_rot_label)
 
+	var btn_box := HBoxContainer.new()
+	btn_box.add_theme_constant_override("separation", 5)
+	btn_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hbox.add_child(btn_box)
+
+	_selected_part_rotate_btn = Button.new()
+	_selected_part_rotate_btn.text = "회전"
+	_selected_part_rotate_btn.custom_minimum_size = Vector2(46, 36)
+	_selected_part_rotate_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_selected_part_rotate_btn.focus_mode = Control.FOCUS_NONE
+	_selected_part_rotate_btn.add_theme_font_size_override("font_size", 13)
+	_selected_part_rotate_btn.add_theme_color_override("font_color", Color("e6f7ff"))
+	_apply_button_box(_selected_part_rotate_btn, Color(0.065, 0.155, 0.235, 0.96), Color("46d8ea"), 8, 6, 4, 1)
+	_selected_part_rotate_btn.pressed.connect(rotate_part)
+	btn_box.add_child(_selected_part_rotate_btn)
+
 	_reinstall_clear_btn = Button.new()
-	_reinstall_clear_btn.text = "×"
-	_reinstall_clear_btn.custom_minimum_size = Vector2(28, 28)
+	_reinstall_clear_btn.text = "취소"
+	_reinstall_clear_btn.custom_minimum_size = Vector2(46, 36)
 	_reinstall_clear_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_reinstall_clear_btn.focus_mode = Control.FOCUS_NONE
-	_reinstall_clear_btn.add_theme_font_size_override("font_size", 16)
+	_reinstall_clear_btn.add_theme_font_size_override("font_size", 13)
 	_reinstall_clear_btn.add_theme_color_override("font_color", Color("ffd4d8"))
-	_apply_button_box(_reinstall_clear_btn, Color(0.24, 0.08, 0.11, 0.94), Color("e05862"), 7, 2, 2, 1)
-	_reinstall_clear_btn.pressed.connect(clear_reinstall_part)
-	hbox.add_child(_reinstall_clear_btn)
+	_apply_button_box(_reinstall_clear_btn, Color(0.26, 0.08, 0.11, 0.95), Color("e05862"), 8, 6, 4, 1)
+	_reinstall_clear_btn.pressed.connect(cancel_selected_part)
+	btn_box.add_child(_reinstall_clear_btn)
 
 # ==============================================================================
 # 5. 우상단 ⚙ 설정 · 뷰 모드 · 도안 · 조립 도구 팝오버
@@ -1707,11 +1719,11 @@ func _sync_responsive_layout() -> void:
 		if _remove_btn_label != null:
 			_remove_btn_label.add_theme_font_size_override("font_size", 13 if ultra_narrow else 15)
 
-	# 4b) 왼쪽 하단 '구조' 카테고리 탭 바로 위 플로팅 재설치 파트 배지 배치
+	# 4b) 왼쪽 하단 '구조' 카테고리 탭 바로 위 공용 '선택된 파트 창' 배치
 	if _reinstall_panel != null and _bottom_dock_panel != null:
-		var show_re := has_reinstall_part() and not is_modal_open() and not test_flight_active
-		_reinstall_panel.visible = show_re
-		var rp_w := minf(224.0 if not ultra_narrow else 196.0, vp.x - 24.0)
+		var show_sel := (not get_active_place_kind().is_empty()) and not remove_mode and not is_modal_open() and not test_flight_active
+		_reinstall_panel.visible = show_sel
+		var rp_w := minf(296.0 if not ultra_narrow else 258.0, vp.x - 24.0)
 		var rp_h := 74.0
 		_reinstall_panel.anchor_left = _bottom_dock_panel.anchor_left
 		_reinstall_panel.anchor_right = _bottom_dock_panel.anchor_left
@@ -1721,6 +1733,13 @@ func _sync_responsive_layout() -> void:
 		_reinstall_panel.anchor_bottom = 1.0
 		_reinstall_panel.offset_bottom = _bottom_dock_panel.offset_top - 8.0
 		_reinstall_panel.offset_top = _reinstall_panel.offset_bottom - rp_h
+		var btn_w := 40.0 if ultra_narrow else 46.0
+		var btn_h := 32.0 if ultra_narrow else 36.0
+		var btn_fsz := 12 if ultra_narrow else 13
+		for sb in [_selected_part_rotate_btn, _reinstall_clear_btn]:
+			if sb != null:
+				sb.custom_minimum_size = Vector2(btn_w, btn_h)
+				sb.add_theme_font_size_override("font_size", btn_fsz)
 
 	# 5) 우상단 ⚙ 설정 팝오버
 	if _settings_panel != null:
@@ -2560,21 +2579,32 @@ func get_active_place_turn() -> int:
 func _sync_reinstall_badge() -> void:
 	if _reinstall_panel == null:
 		return
-	var active := has_reinstall_part() and not is_modal_open() and not test_flight_active
+	var active_kind := get_active_place_kind()
+	var active_turn := get_active_place_turn()
+	var active := (not active_kind.is_empty()) and not remove_mode and not is_modal_open() and not test_flight_active
 	_reinstall_panel.visible = active
-	if not has_reinstall_part():
+	if active_kind.is_empty():
 		return
+	var is_re := has_reinstall_part()
+	_reinstall_panel.add_theme_stylebox_override("panel", _make_panel_style(
+		Color(0.055, 0.133, 0.196, 0.96) if is_re else Color(0.055, 0.105, 0.168, 0.96),
+		Color("52e8ff") if is_re else Color("f0ad3e"),
+		11, 8, 6, 2
+	))
 	if _reinstall_card != null:
-		_reinstall_card.kind = reinstall_kind
+		_reinstall_card.kind = active_kind
 		_reinstall_card.selected = true
-		var r_span := PartSlotCard.compute_screen_span(reinstall_kind, reinstall_turn)
+		var r_span := PartSlotCard.compute_screen_span(active_kind, active_turn)
 		var max_dim := maxi(r_span.x, r_span.y)
 		var r_unit := 20.0 if max_dim <= 1 else (16.0 if max_dim == 2 else 12.0)
-		_reinstall_card.update_transform(reinstall_turn, false, r_unit)
+		_reinstall_card.update_transform(active_turn, false, r_unit)
 	if _reinstall_title_label != null:
-		_reinstall_title_label.text = _part_display_title(reinstall_kind)
+		_reinstall_title_label.text = _part_display_title(active_kind)
 	if _reinstall_rot_label != null:
-		_reinstall_rot_label.text = "회전 %d° · 터치 재설치" % (posmod(reinstall_turn, 4) * 90)
+		_reinstall_rot_label.text = "회전 %d°" % (active_turn * 90)
+
+func cancel_selected_part() -> void:
+	deselect_part()
 
 func clear_reinstall_part() -> void:
 	var had := has_reinstall_part()
@@ -3073,7 +3103,46 @@ func _resolve_overwrite_anchor(cell: Vector2i, probe: PartData) -> Vector2i:
 			return cand_anchor
 	return Vector2i(9999, 9999)
 
-func _try_overwrite_place(cell: Vector2i, place_kind: String, place_turn: int, is_diag: bool) -> bool:
+func compute_non_overlapping_mirror(probe: PartData, anchor: Vector2i) -> Dictionary:
+	if not symmetry_enabled or player == null or player.model == null or probe == null:
+		return {"valid": false}
+	var is_diag := player.model.diagonal_45
+	var m_info := ShipModel.mirrored_placement(probe, anchor, is_diag, symmetry_axis_step)
+	var m_cell: Vector2i = m_info.cell
+	var m_turn: int = int(m_info.turn)
+	if m_cell == anchor:
+		return {"valid": false}
+	var primary_copy := probe.duplicate_part()
+	primary_copy.cell = anchor
+	var primary_set: Dictionary = {}
+	for pc in primary_copy.cells():
+		primary_set[pc] = true
+	var m_probe := PartData.new(0, probe.kind, m_cell, m_turn)
+	for mc in m_probe.cells():
+		if primary_set.has(mc):
+			return {"valid": false}
+	return {"valid": true, "cell": m_cell, "turn": m_turn, "probe": m_probe}
+
+func get_installable_green_overlay_cells(probe: PartData) -> Dictionary:
+	var pivots: Array[Vector2i] = []
+	var volume_cells: Array[Vector2i] = []
+	if player == null or player.model == null or probe == null:
+		return {"pivots": pivots, "volume_cells": volume_cells}
+	var candidates := _get_cached_candidates(probe)
+	var offsets: Array[Vector2i] = []
+	for bc in probe.cells():
+		offsets.append(bc - probe.cell)
+	var seen_vol: Dictionary = {}
+	for cand in candidates:
+		pivots.append(cand)
+		for off in offsets:
+			var vc: Vector2i = cand + off
+			if not seen_vol.has(vc):
+				seen_vol[vc] = true
+				volume_cells.append(vc)
+	return {"pivots": pivots, "volume_cells": volume_cells}
+
+func _try_overwrite_place(cell: Vector2i, place_kind: String, place_turn: int, _is_diag: bool) -> bool:
 	if place_kind.is_empty():
 		_status_msg = "먼저 하단 목록에서 설치할 파츠를 선택하세요"
 		_update_preview_and_stats()
@@ -3091,36 +3160,33 @@ func _try_overwrite_place(cell: Vector2i, place_kind: String, place_turn: int, i
 
 	var before_overwrite := _capture_snapshot()
 	var probe_offsets := probe.cells()
-	var primary_cells: Array[Vector2i] = []
 	var remove_parts: Dictionary = {} # uid -> PartData
 	for po in probe_offsets:
 		var pc := anchor + po
-		primary_cells.append(pc)
 		var occ_p := player.model.part_at(pc)
 		if occ_p != null:
 			remove_parts[occ_p.uid] = occ_p
 
+	# 대칭 모드에서 주 파트와 대칭 파트가 1칸이라도 겹치면(중심선 넘침) 대칭 OFF처럼 단일 설치!
 	var do_mirror := false
 	var m_anchor := anchor
 	var m_turn := place_turn
-	if symmetry_enabled:
-		var m_info := ShipModel.mirrored_placement(probe, anchor, is_diag, symmetry_axis_step)
-		m_anchor = m_info.cell
-		m_turn = int(m_info.turn)
-		if m_anchor != anchor:
-			var m_probe_chk := player.model.make_part(place_kind, Vector2i.ZERO, m_turn)
-			var m_conflict := false
-			for mpo in m_probe_chk.cells():
-				var mc := m_anchor + mpo
-				if protected_core_cells.has(mc) or (mc in primary_cells):
-					m_conflict = true
-					break
-			if not m_conflict:
-				do_mirror = true
-				for mpo in m_probe_chk.cells():
-					var mocc := player.model.part_at(m_anchor + mpo)
-					if mocc != null:
-						remove_parts[mocc.uid] = mocc
+	var mirror := compute_non_overlapping_mirror(probe, anchor)
+	if bool(mirror.get("valid", false)):
+		m_anchor = mirror.cell
+		m_turn = int(mirror.turn)
+		var m_probe_chk: PartData = mirror.probe
+		var m_hits_core := false
+		for mc in m_probe_chk.cells():
+			if protected_core_cells.has(mc):
+				m_hits_core = true
+				break
+		if not m_hits_core:
+			do_mirror = true
+			for mc in m_probe_chk.cells():
+				var mocc := player.model.part_at(mc)
+				if mocc != null:
+					remove_parts[mocc.uid] = mocc
 
 	# 겹치는 기존 파츠 일괄 삭제 + 크레딧 환불 계산
 	var refunded := 0
@@ -3143,11 +3209,10 @@ func _try_overwrite_place(cell: Vector2i, place_kind: String, place_turn: int, i
 	last_refund_credits = refunded
 	refund_credits_total += refunded
 
-	if has_reinstall_part():
-		clear_reinstall_part()
-	else:
-		_last_picked_cells.clear()
-		_last_picked_anchor = Vector2i(9999, 9999)
+	# 재설치 후에도 선택된 파트 창에 해당 파트를 그대로 유지 (더블터치 타이머/임시 스냅만 리셋)
+	_reinstall_source_msec = -100000
+	_last_picked_cells.clear()
+	_last_picked_anchor = Vector2i(9999, 9999)
 	_push_undo_snapshot(before_overwrite)
 	_refresh_ship()
 	ShipModel.save_player_blueprint(player.model)
@@ -3259,20 +3324,20 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 	var probe := player.model.make_part(place_kind, Vector2i.ZERO, place_turn)
 	var snap_cell := _resolve_free_place_anchor(world_pos, cell, probe, is_touch)
 	var before_attach := _capture_snapshot()
+	# 대칭 모드에서 주 파트와 대칭 파트가 겹치면(중심선 넘침) 대칭 OFF처럼 단일 설치!
+	var mirror := compute_non_overlapping_mirror(probe, snap_cell)
 	if player.model.attach_free(probe, snap_cell):
 		var mirrored_ok := false
-		if symmetry_enabled:
-			var m_info := ShipModel.mirrored_placement(probe, snap_cell, is_diag, symmetry_axis_step)
-			var m_cell: Vector2i = m_info.cell
-			var m_turn: int = int(m_info.turn)
+		if bool(mirror.get("valid", false)):
+			var m_cell: Vector2i = mirror.cell
+			var m_turn: int = int(mirror.turn)
 			var m_probe := player.model.make_part(place_kind, Vector2i.ZERO, m_turn)
-			if m_cell != snap_cell and player.model.can_place_free(m_probe, m_cell):
+			if player.model.can_place_free(m_probe, m_cell):
 				mirrored_ok = player.model.attach_free(m_probe, m_cell)
-		if using_reinstall:
-			clear_reinstall_part()
-		else:
-			_last_picked_cells.clear()
-			_last_picked_anchor = Vector2i(9999, 9999)
+		# 파트 설치 해제 후 재설치해도 선택된 파트 창은 그대로 해당 파트로 유지!
+		_reinstall_source_msec = -100000
+		_last_picked_cells.clear()
+		_last_picked_anchor = Vector2i(9999, 9999)
 		_push_undo_snapshot(before_attach)
 		_refresh_ship()
 		ShipModel.save_player_blueprint(player.model)
@@ -3966,12 +4031,37 @@ func _draw() -> void:
 			hover_preview_anchor = get_hover_preview_anchor()
 			active_socket = hover_preview_anchor if hover_preview_anchor.x != 999 else _pick_display_socket(candidates)
 
-			for cell in candidates:
-				if cell == active_socket:
+			# 설치 가능 녹색 오버레이: 설치 피봇 위치 + 설치 파트 부피만큼 채워서 표시
+			var green_info := get_installable_green_overlay_cells(probe)
+			var green_vol: Array[Vector2i] = green_info.volume_cells
+			var green_pivots: Array[Vector2i] = green_info.pivots
+			var active_skip: Dictionary = {}
+			if active_socket.x != 999:
+				var act_copy := probe.duplicate_part()
+				act_copy.cell = active_socket
+				for ac in act_copy.cells():
+					active_skip[ac] = true
+			for vc in green_vol:
+				if active_skip.has(vc):
 					continue
-				var rect := Rect2(Vector2(cell) * cs - Vector2.ONE * half, Vector2.ONE * cs)
-				draw_rect(rect, Color(0.18, 0.86, 0.46, 0.11), true)
-				draw_rect(rect, Color(0.32, 0.95, 0.56, 0.52), false, 1.2)
+				var vrect := Rect2(Vector2(vc) * cs - Vector2.ONE * half, Vector2.ONE * cs)
+				draw_rect(vrect, Color(0.18, 0.86, 0.46, 0.14), true)
+				draw_rect(vrect, Color(0.32, 0.95, 0.56, 0.46), false, 1.2)
+			for piv in green_pivots:
+				if active_skip.has(piv):
+					continue
+				var pcenter := Vector2(piv) * cs
+				var prect := Rect2(pcenter - Vector2.ONE * half, Vector2.ONE * cs)
+				draw_rect(prect, Color(0.22, 0.94, 0.54, 0.16), true)
+				draw_rect(prect, Color(0.48, 1.0, 0.70, 0.78), false, 1.6)
+				# 피봇 마커 (다이아몬드 도트)
+				var pd := PackedVector2Array([
+					pcenter + Vector2(0.0, -3.8),
+					pcenter + Vector2(3.8, 0.0),
+					pcenter + Vector2(0.0, 3.8),
+					pcenter + Vector2(-3.8, 0.0),
+				])
+				draw_colored_polygon(pd, Color(0.72, 1.0, 0.84, 0.92))
 
 			if overwrite_mode and _mouse_hover_active and _hover_cell.x != 999:
 				var hov_p := player.model.part_at(_hover_cell)
@@ -3983,20 +4073,28 @@ func _draw() -> void:
 
 			if hover_preview_anchor.x != 999:
 				_draw_part_hover_preview(probe, hover_preview_anchor, true, overwrite_mode)
-				if symmetry_enabled:
-					var m_info := ShipModel.mirrored_placement(probe, hover_preview_anchor, player.model.diagonal_45, symmetry_axis_step)
-					var m_cell: Vector2i = m_info.cell
-					var m_probe := PartData.new(0, active_kind, Vector2i.ZERO, int(m_info.turn))
-					var m_ok: bool = (m_cell != hover_preview_anchor) and (overwrite_mode or player.model.can_place_free(m_probe, m_cell))
+				# 대칭 모드에서 주 파트와 대칭 파트가 겹치면(중심선 넘침) 대칭 OFF처럼 단일 표시!
+				var mirror_hov := compute_non_overlapping_mirror(probe, hover_preview_anchor)
+				if bool(mirror_hov.get("valid", false)):
+					var m_probe: PartData = mirror_hov.probe
+					var m_cell: Vector2i = mirror_hov.cell
+					var m_ok: bool = overwrite_mode or player.model.can_place_free(m_probe, m_cell)
+					if m_ok and overwrite_mode:
+						var prot_cells := _sole_core_protected_cells(active_kind)
+						for mc_chk in m_probe.cells():
+							if prot_cells.has(mc_chk):
+								m_ok = false
+								break
 					if m_ok:
 						_draw_part_hover_preview(m_probe, m_cell, false, overwrite_mode)
 			elif active_socket.x != 999:
 				_draw_cyan_socket_ghost(probe, active_socket, true)
-				if symmetry_enabled:
-					var m_info2 := ShipModel.mirrored_placement(probe, active_socket, player.model.diagonal_45, symmetry_axis_step)
-					var m_probe2 := PartData.new(0, active_kind, Vector2i.ZERO, int(m_info2.turn))
-					if m_info2.cell != active_socket and player.model.can_place_free(m_probe2, m_info2.cell):
-						_draw_cyan_socket_ghost(m_probe2, m_info2.cell, false)
+				var mirror_sock := compute_non_overlapping_mirror(probe, active_socket)
+				if bool(mirror_sock.get("valid", false)):
+					var m_probe2: PartData = mirror_sock.probe
+					var m_cell2: Vector2i = mirror_sock.cell
+					if player.model.can_place_free(m_probe2, m_cell2):
+						_draw_cyan_socket_ghost(m_probe2, m_cell2, false)
 	else:
 		for p in player.model.parts:
 			if not player.model.can_remove_part(p):
