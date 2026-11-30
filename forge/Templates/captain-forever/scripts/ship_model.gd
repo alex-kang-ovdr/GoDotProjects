@@ -545,6 +545,12 @@ func is_core_capacity_exceeded() -> bool:
 	_ensure_index()
 	return _cached_core_usage > _cached_core_capacity
 
+func total_credit_cost() -> int:
+	var total := 0
+	for p in parts:
+		total += BalanceData.part_credit_cost(p.kind)
+	return total
+
 func connected_uids() -> Dictionary:
 	_ensure_index()
 	if _core_parts.is_empty():

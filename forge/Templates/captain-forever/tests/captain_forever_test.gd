@@ -2443,6 +2443,49 @@ func _run() -> void:
 	for pc_entry in PartCatalog.ENTRIES:
 		assert(str(pc_entry.kind) != "cosmo_reactor_large", "cosmo_reactor_large must be removed from PartCatalog.ENTRIES")
 
+	# 36. V35 외곽 대표 뱃지 1개 텍스트 설명 콜아웃 + 상단 '사용된 비용 / 소유 자금' 표시 검증
+	bm_v32.reset_ship()
+	await process_frame
+	bm_v32.set_view_mode("interior")
+	# 36a. 상단 텔레메트리 '사용된 비용 / 소유 자금' 및 '전력 사용량 / 발전 용량' 표시
+	var init_cost := bm_v32.player.model.total_credit_cost()
+	assert(init_cost > 0, "Starter ship total_credit_cost() must be positive (got %d)" % init_cost)
+	assert("/" in bm_v32._stat_parts_val.text and not ("파츠" in bm_v32._stat_parts_val.text),
+		"Top telemetry must show used_cost / owned_credits instead of part count (got '%s')" % bm_v32._stat_parts_val.text)
+	assert("/" in bm_v32._stat_power_val.text and not ("%" in bm_v32._stat_power_val.text),
+		"Top telemetry power must show demand / supply instead of percent (got '%s')" % bm_v32._stat_power_val.text)
+	# 36c. 대칭 기준선이 함선 크기보다 크게 상하 길이 자동 조절되는지 검증
+	var yb_small := bm_v32.get_symmetry_axis_world_y_bounds()
+	var ship_min_y_s := INF
+	var ship_max_y_s := -INF
+	for sp_p in bm_v32.player.model.parts:
+		for sc in sp_p.cells():
+			var wy_s := bm_v32.player.to_global(Vector2(sc) * Balance.CELL).y
+			ship_min_y_s = minf(ship_min_y_s, wy_s - Balance.CELL * 0.5)
+			ship_max_y_s = maxf(ship_max_y_s, wy_s + Balance.CELL * 0.5)
+	assert(yb_small.x < ship_min_y_s - Balance.CELL * 1.5 and yb_small.y > ship_max_y_s + Balance.CELL * 1.5,
+		"Symmetry axis must extend well above & below ship bounds: axis=%s ship=[%.1f, %.1f]" % [str(yb_small), ship_min_y_s, ship_max_y_s])
+	bm_v32.symmetry_enabled = false
+	bm_v32.overwrite_mode = false
+	bm_v32.select_part_kind("cosmo_armor")
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(4, 0) * Balance.CELL), false, false), "Attach armor at (4,0)")
+	assert(bm_v32.player.model.total_credit_cost() > init_cost, "Installing a part must increase used credit cost")
+	# 함선을 앞으로 더 길게 늘리면 대칭 기준선 상단도 함께 자동 연장돼야 함
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(5, 0) * Balance.CELL), false, false), "Attach armor at (5,0)")
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(6, 0) * Balance.CELL), false, false), "Attach armor at (6,0)")
+	var yb_tall := bm_v32.get_symmetry_axis_world_y_bounds()
+	assert(yb_tall.x < yb_small.x - Balance.CELL * 2.5,
+		"Symmetry axis top must auto-extend upward as ship grows longer: small=%s tall=%s" % [str(yb_small), str(yb_tall)])
+	# 36b. 뱃지 중 외곽 대표 1개만 텍스트 설명 ("이동 불가", "전력 없음" 등) 선정 및 0.5초 숨김 구간 동기화
+	bm_v32.player.interior.badge_time_override = 0.30
+	var bco := bm_v32.pick_outer_badge_callout()
+	assert(not bco.is_empty() and str(bco.text) in ["이동 불가", "전력 없음", "코어 용량 부족", "파괴됨", "과열 경고", "탄약 없음"],
+		"Outer badge callout must pick 1 representative outer badge with Korean text (got %s)" % str(bco))
+	bm_v32.player.interior.badge_time_override = 1.25
+	assert(bm_v32.pick_outer_badge_callout().is_empty(),
+		"Outer badge callout must hide during 0.5s badge hide window (t=1.25)")
+	bm_v32.player.interior.badge_time_override = -1.0
+
 	bm_v32.queue_free()
 	await process_frame
 
