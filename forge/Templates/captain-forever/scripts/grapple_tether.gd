@@ -33,6 +33,7 @@ var reeling_in := false
 var _reel_anim_time := 0.0
 var _oscillation_stress := 0.0
 var _prev_v_rel := 0.0
+var _detached := false
 
 func _cfg(key: String, default_value: float) -> float:
 	if config_override.has(key):
@@ -75,8 +76,15 @@ static func ship_active_thrust_along(ship: ShipBody, world_axis: Vector2) -> flo
 			total += intensity * aligned
 	return total
 
+static func _ship_intact(ship: ShipBody) -> bool:
+	if ship == null or not is_instance_valid(ship) or ship.is_queued_for_deletion():
+		return false
+	if ship.is_destroying:
+		return false
+	return ship.alive()
+
 static func can_tow(tower: ShipBody, target: ShipBody, cfg: Dictionary = {}) -> bool:
-	if tower == null or target == null:
+	if not _ship_intact(tower) or not _ship_intact(target):
 		return false
 	var min_ratio := float(cfg.get("tow_min_mass_ratio", BalanceData.GRAPPLE.get("tow_min_mass_ratio", TOW_MIN_MASS_RATIO)))
 	return tower.mass >= target.mass * min_ratio
@@ -95,6 +103,9 @@ func oscillation_stress() -> float:
 func launch(next_owner: ShipBody, next_target: ShipBody, next_config: Dictionary = {}) -> void:
 	owner_ship = next_owner
 	target_ship = next_target
+	if not _ship_intact(owner_ship) or not _ship_intact(target_ship):
+		detach("SHIP DESTROYED")
+		return
 	if not next_config.is_empty():
 		apply_config(next_config, false)
 	else:
@@ -104,8 +115,13 @@ func launch(next_owner: ShipBody, next_target: ShipBody, next_config: Dictionary
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	if _detached:
+		return
 	if owner_ship == null or target_ship == null or not is_instance_valid(owner_ship) or not is_instance_valid(target_ship):
 		detach("TARGET LOST")
+		return
+	if not _ship_intact(owner_ship) or not _ship_intact(target_ship):
+		detach("SHIP DESTROYED")
 		return
 	var max_range := _cfg("max_range", 980.0)
 	if hook_flying:
@@ -377,6 +393,12 @@ func _step_visual_chain(delta: float) -> void:
 			_chain_nodes[i + 1] = b - diff * (err * (w_b / w_sum))
 
 func detach(reason: String = "MANUAL RELEASE") -> void:
+	if _detached:
+		return
+	_detached = true
+	connected = false
+	hook_flying = false
+	reeling_in = false
 	detached.emit(reason)
 	queue_free()
 

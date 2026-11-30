@@ -935,10 +935,12 @@ func toggle_grapple() -> void:
 	if grapple != null and is_instance_valid(grapple):
 		grapple.detach()
 		return
+	if player == null or player_destroyed or player.is_destroying or not player.alive():
+		return
 	var target := selected_enemy()
 	if target == null:
 		target = nearest_enemy_at(get_global_mouse_position(), 160.0)
-	if target == null:
+	if target == null or target.is_destroying or not target.alive():
 		announce("GRAPPLE TARGET · 다른 우주선을 조준한 뒤 G를 누르세요.")
 		return
 	if not player.is_within_surface_range(target, float(BalanceData.GRAPPLE.max_range)):
@@ -1206,6 +1208,10 @@ func destroy_player_ship() -> void:
 func begin_ship_destruction(ship: ShipBody) -> void:
 	if ship == null or not is_instance_valid(ship) or ship.is_destroying:
 		return
+	# 함선 파괴 시 연결된 그래플 즉시 제거
+	if grapple != null and is_instance_valid(grapple) and (grapple.owner_ship == ship or grapple.target_ship == ship):
+		grapple.detach("SHIP DESTROYED")
+		grapple = null
 	ship.begin_destruction()
 	var explosion_points: Array[Vector2] = []
 	var part_uids: Array[int] = []
@@ -1233,6 +1239,8 @@ func release_destroyed_ship_part(ship: ShipBody, part_uid: int) -> void:
 		return
 	var wreckage := destroyed_wreckage_from_part(removed)
 	spawn_salvage_data(wreckage, part_position, "", debris_velocity_from_ship(ship, part_position), ship.angular_velocity * PhysicsData.DEBRIS_ANGULAR_VELOCITY_TRANSFER, PhysicsData.DEBRIS_COLLISION_GRACE_SECONDS, ship.rotation)
+	# 잔존 파츠 형태에 맞춰 충돌 박스 갱신 (완전히 사라지기 전까지 충돌 유지)
+	ship.refresh_mass()
 	ship.rebuild_voxel_renderer()
 	ship.queue_redraw()
 
