@@ -52,19 +52,28 @@ SE_BUNDLE_PREFIXES = (
     "ff3_battle_effect_assets_all_",
 )
 
-# 12 Iconic FF5 Battle + Field/Event BGM tracks (matching sound_player_list.csv & bgm_asset.csv)
+# 21 Iconic FF5 Battle + Boss + Field/Event + Game Over BGM tracks (matching sound_player_list.csv & bgm_asset.csv)
 BATTLE_BGMS = [
     ("normal", "SWAV_BGM_FF5_07", "배틀 1 (Battle 1)", "일반 전투 테마"),
     ("victory", "SWAV_BGM_FF5_08", "승리의 팡파르 (Victory Fanfare)", "전투 승리 팡파르"),
+    ("gameover", "SWAV_BGM_FF5_09", "레퀴엠 (Requiem)", "전멸 · 게임 오버 테마"),
     ("boss", "SWAV_BGM_FF5_19", "배틀 2 (Battle 2)", "보스전 테마"),
     ("bridge", "SWAV_BGM_FF5_37", "빅 브리지의 사투 (Battle at the Big Bridge)", "길가메시 전용 테마"),
+    ("evil_exdeath", "SWAV_BGM_FF5_34", "사악한 자 엑스데스 (The Evil Lord Exdeath)", "엑스데스 등장 · 대치 테마"),
     ("exdeath", "SWAV_BGM_FF5_50", "결전 (The Decisive Battle)", "엑스데스 결전 테마"),
     ("final", "SWAV_BGM_FF5_51", "마지막 싸움 (The Final Battle)", "네오 엑스데스 · 오메가 · 신룡 테마"),
+    ("void", "SWAV_BGM_FF5_48", "무의 서곡 (Prelude to the Void)", "차원의 틈 · 무의 세계 보스전"),
+    ("crisis", "SWAV_BGM_FF5_18", "위기일발 (Close Call)", "긴급 보스 · 탈출 전투 테마"),
+    ("opening", "SWAV_BGM_FF5_02", "오프닝 테마 (Opening Theme)", "FF5 서막 오프닝"),
     ("main_theme", "SWAV_BGM_FF5_01", "메인 테마 (Main Theme of FF5)", "필드 대표 메인 테마"),
     ("four_hearts", "SWAV_BGM_FF5_03", "4개의 마음 (Four Hearts)", "제1세계 필드 테마"),
+    ("dawn_warriors", "SWAV_BGM_FF5_36", "새벽의 전사들 (The Dawn Warriors)", "갈라프 · 새벽의 4전사 테마"),
+    ("hiryu", "SWAV_BGM_FF5_20", "비룡의 테마 (Spreading Grand Wings)", "비룡 비행 테마"),
+    ("airship", "SWAV_BGM_FF5_33", "비공정 (The Airship)", "비공정 비행 테마"),
     ("library", "SWAV_BGM_FF5_25", "고대 도서관 (Library of Ancients)", "고대 도서관 테마"),
     ("mambo", "SWAV_BGM_FF5_30", "맘보 데 초코보 (Mambo de Chocobo)", "초코보 경쾌 테마"),
     ("exdeath_castle", "SWAV_BGM_FF5_35", "엑스데스 성 (Exdeath's Castle)", "엑스데스 성 던전 테마"),
+    ("dear_friends", "SWAV_BGM_FF5_53", "친애하는 친구여 (Dear Friends)", "FF5 대표 서정 테마"),
     ("prelude", "SWAV_BGM_FF5_56", "프렐류드 (The Prelude)", "시리즈 대표 프렐류드"),
 ]
 
@@ -75,6 +84,7 @@ UI_BATTLE_SE_IDS = {
     "cursor": 2,          # SWAV_ff0_se001_choice.sab
     "confirm": 3,         # SWAV_ff0_se003_decision.sab
     "cancel": 902,        # SWAV_ff0_se004_chancel.sab
+    "encount": 13,        # SWAV_ff0_se022_encount.sab (Phase 18: authentic encount_effect.csv battle transition SE!)
     "atb_ready": 14,      # SWAV_ff0_se046_atbfull.sab
     "enemy_dead": 15,     # SWAV_ff0_se038_dead02.sab
     "boss_dead": 16,      # SWAV_ff0_se039_boss_dead.sab
@@ -478,15 +488,21 @@ def main() -> int:
         f"clipped={se_clipped}, silent_dummies={se_silent}, max_boundary_ratio={max_b_ratio:.3f}"
     )
 
-    # 3. Decode the 12 iconic FF5 Battle + Field/Event BGM tracks in parallel (preserving exact mabf mtrl volume)!
+    # 3. Decode the 21 iconic FF5 Battle + Boss + Field/Event + Game Over BGM tracks in parallel (preserving exact mabf mtrl volume)!
     mab_bgm_dir = artifacts / "assets" / "audio" / "bgm"
     bgm_jobs: List[Tuple[str, str, str, float]] = []
     bgm_mabf_vols: Dict[str, float] = {}
     for theme_key, stem, title, desc in BATTLE_BGMS:
         hp = hca_bgm_dir / f"{stem}.hca"
+        mp = mab_bgm_dir / f"{stem}.adr.mab"
+        if not hp.exists() and mp.exists():
+            raw_m = mp.read_bytes()
+            h_off = raw_m.find(b"HCA\x00")
+            if h_off >= 0:
+                hp.parent.mkdir(parents=True, exist_ok=True)
+                hp.write_bytes(raw_m[h_off:])
         if not hp.exists():
             raise FileNotFoundError(f"Missing BGM HCA: {hp}")
-        mp = mab_bgm_dir / f"{stem}.adr.mab"
         mvol = 0.60
         if mp.exists():
             mm = hd.extract_sead_metadata(mp.read_bytes())

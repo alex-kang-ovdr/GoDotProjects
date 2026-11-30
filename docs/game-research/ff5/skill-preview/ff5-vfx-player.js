@@ -195,12 +195,13 @@
       this.lastPlayedInfo = null;
       this.activeSeLabel = "";
 
-      // Phase 16 + Phase 17 Inspector Controls
+      // Phase 16 + Phase 17 + Phase 18 Inspector Controls & Live BG Switch hook
       this.timeScale = 1.0;
       this.paused = false;
       this.mutedLayers = new Set(); // keys: "ps:0", "spr:0", "tr:0", "sfx:0"
       this.soloLayerKey = "";
       this.lastPlayArgs = null;
+      this._pendingBgChange = 0;
 
       // Reusable offscreen scratch canvas for real scanline Raster, Cutting, & Mosaic FX
       this._fxScratch = null;
@@ -276,9 +277,12 @@
     }
 
     /**
-     * Offscreen LastEffectMaster material baker:
+     * Offscreen LastEffectMaster material baker (Phase 18 v5):
      * Applies _GradientBlackColor -> _GradientWhiteColor luminance ramp,
-     * BASE_TO_ALPHA_ON brightness-to-alpha conversion, _EmisColor glow boost, and quantized tint!
+     * BASE_TO_ALPHA_ON brightness-to-alpha, MASK_ON (_MaskTex alpha/luma compositing),
+     * ALPHA_EDGE_ON (_AlphaEdgeColor glowing rim), CUTOFF_ON (crisp 16-bit silhouette),
+     * COLOR_REDUCTION_ON (4-bit palette quantize), PIXELATE_ON (blocky retro filter),
+     * _EmisColor glow boost, and quantized tint!
      */
     getMaterialSurface(mat, tintRgb) {
       const texFile = mat.t;
@@ -290,10 +294,20 @@
       const gb = mc._GradientBlackColor;
       const gw = mc._GradientWhiteColor;
       const emis = mc._EmisColor || mc._EmissionColor;
+      const edgeCol = mc._AlphaEdgeColor || null;
       const baseCol = mc._Color || mc._TintColor || [1, 1, 1, 1];
       const needGrad = !!(mat.gr && (gb || gw));
       const needB2A = !!mat.b2a;
       const needEmis = !!(emis && (emis[0] + emis[1] + emis[2] > 0.05) && (emis[3] ?? 1) > 0.05);
+      const maskFile = mat.mt || "";
+      const maskImg = maskFile ? this.loadImg(maskFile) : null;
+      const maskReady = !!(maskImg && maskImg.complete && maskImg.naturalWidth > 0);
+      const needMask = !!maskFile;
+      const needEdge = !!(mat.ae && edgeCol);
+      const needCutoff = !!mat.co;
+      const needPixel = !!mat.px;
+      const needColRed = !!mat.cr;
+
       const qTint = tintRgb
         ? [
             Math.round(clamp(tintRgb[0] * baseCol[0], 0, 1) * 5) / 5,
@@ -307,12 +321,15 @@
           ];
       const isWhiteTint = qTint[0] >= 0.99 && qTint[1] >= 0.99 && qTint[2] >= 0.99;
 
-      if (!needGrad && !needB2A && !needEmis && isWhiteTint) {
+      if (!needGrad && !needB2A && !needEmis && !needMask && !needEdge && !needCutoff && !needPixel && !needColRed && isWhiteTint) {
         return img;
       }
 
-      const key = `${texFile}|${needB2A ? 1 : 0}|${needGrad ? quantizeColorKey(gb) + quantizeColorKey(gw) : 0}|${needEmis ? quantizeColorKey(emis) : 0}|${quantizeColorKey(qTint)}`;
-      if (this.bakeCache.has(key)) return this.bakeCache.get(key);
+      const key =
+        `${texFile}|${needB2A ? 1 : 0}|${needGrad ? quantizeColorKey(gb) + quantizeColorKey(gw) : 0}|` +
+        `${needEmis ? quantizeColorKey(emis) : 0}|${maskReady ? maskFile : 0}|` +
+        `${needEdge ? quantizeColorKey(edgeCol) : 0}|${needCutoff ? 1 : 0}${needPixel ? 1 : 0}${needColRed ? 1 : 0}|${quantizeColorKey(qTint)}`;
+      if ((!needMask || maskReady) && this.bakeCache.has(key)) return this.bakeCache.get(key);
 
       if (this.bakeCache.size >= MAX_BAKE_CACHE) {
         const firstKey = this.bakeCache.keys().next().value;
@@ -330,6 +347,15 @@
       try {
         const idata = c2.getImageData(0, 0, w, h);
         const d = idata.data;
+        let md = null;
+        if (maskReady) {
+          const mcv = document.createElement("canvas");
+          mcv.width = w;
+          mcv.height = h;
+          const mc2 = mcv.getContext("2d", { willReadFrequently: true });
+          mc2.drawImage(maskImg, 0, 0, w, h);
+          md = mc2.getImageData(0, 0, w, h).data;
+        }
         const c0 = gb || [0, 0, 0, 1];
         const c1 = gw || [1, 1, 1, 1];
         const tr = qTint[0];
@@ -338,6 +364,7 @@
         const er = needEmis ? emis[0] * (emis[3] ?? 1) * 90 : 0;
         const eg = needEmis ? emis[1] * (emis[3] ?? 1) * 90 : 0;
         const eb = needEmis ? emis[2] * (emis[3] ?? 1) * 90 : 0;
+        const edgeW = clamp(mat.aew || 0.28, 0.08, 0.85);
 
         for (let i = 0; i < d.length; i += 4) {
           const r = d[i];
@@ -360,22 +387,63 @@
             const peak = Math.max(r, g, b) / 255;
             na = a * peak;
           }
+          if (md) {
+            const mPeak = Math.max(md[i], md[i + 1], md[i + 2]) / 255;
+            const mAlp = md[i + 3] / 255;
+            na = na * mPeak * mAlp;
+          }
           if (needEmis) {
             nr += er * luma;
             ng += eg * luma;
             nb += eb * luma;
           }
-          d[i] = clamp(Math.round(nr * tr), 0, 255);
-          d[i + 1] = clamp(Math.round(ng * tg), 0, 255);
-          d[i + 2] = clamp(Math.round(nb * tb), 0, 255);
+          if (needEdge && na > 12 && na < 185) {
+            const af = na / 255;
+            const rim = Math.sin(clamp(af / 0.72, 0, 1) * Math.PI) * clamp(edgeW * 1.6, 0.25, 0.95);
+            nr = lerp(nr, edgeCol[0] * 255, rim);
+            ng = lerp(ng, edgeCol[1] * 255, rim);
+            nb = lerp(nb, edgeCol[2] * 255, rim);
+          }
+          if (needCutoff) {
+            na = na < 76 ? 0 : Math.min(255, na * 1.25);
+          }
+          nr = clamp(Math.round(nr * tr), 0, 255);
+          ng = clamp(Math.round(ng * tg), 0, 255);
+          nb = clamp(Math.round(nb * tb), 0, 255);
+          if (needColRed) {
+            nr = Math.min(255, Math.round(nr / 32) * 32);
+            ng = Math.min(255, Math.round(ng / 32) * 32);
+            nb = Math.min(255, Math.round(nb / 32) * 32);
+          }
+          d[i] = nr;
+          d[i + 1] = ng;
+          d[i + 2] = nb;
           d[i + 3] = clamp(Math.round(na), 0, 255);
         }
         c2.putImageData(idata, 0, 0);
+
+        // PIXELATE_ON: crisp SNES pixel-art block quantization!
+        if (needPixel && w >= 16 && h >= 16) {
+          const blk = w >= 128 ? 3 : 2;
+          const pw = Math.max(8, Math.floor(w / blk));
+          const ph = Math.max(8, Math.floor(h / blk));
+          const pcv = document.createElement("canvas");
+          pcv.width = pw;
+          pcv.height = ph;
+          const pc2 = pcv.getContext("2d");
+          pc2.imageSmoothingEnabled = false;
+          pc2.drawImage(cv, 0, 0, pw, ph);
+          c2.clearRect(0, 0, w, h);
+          c2.imageSmoothingEnabled = false;
+          c2.drawImage(pcv, 0, 0, pw, ph, 0, 0, w, h);
+        }
       } catch (_e) {
         return img;
       }
 
-      this.bakeCache.set(key, cv);
+      if (!needMask || maskReady) {
+        this.bakeCache.set(key, cv);
+      }
       return cv;
     }
 
@@ -571,9 +639,10 @@
         return 0;
       }
 
-      // Pre-warm all referenced textures (ParticleSystems, Sprites, Trails, AnimationClip PPtr sprites)
+      // Pre-warm all referenced textures (ParticleSystems, Masks, Sprites, Trails, AnimationClip PPtr sprites)
       (def.ps || []).forEach((l) => {
         if (l.m?.t) this.loadImg(l.m.t);
+        if (l.m?.mt) this.loadImg(l.m.mt);
         if (l.uv?.sprites) l.uv.sprites.forEach((sp) => sp.tex_file && this.loadImg(sp.tex_file));
       });
       (def.spr || []).forEach((sl) => sl.t && this.loadImg(sl.t));
@@ -1382,18 +1451,30 @@
         if (drawRot) ctx.rotate(drawRot);
 
         if (surface && sw > 0 && sh > 0) {
+          const tileX = mat.tl ? Math.max(1, Math.min(4, Math.round(mat.tl[0] || 1))) : 1;
+          const tileY = mat.tl ? Math.max(1, Math.min(4, Math.round(mat.tl[1] || 1))) : 1;
           if ((hasScroll || nodeSt.uvOx || nodeSt.uvOy) && (!uv.enabled || (uv.tiles_x <= 1 && uv.tiles_y <= 1))) {
-            // Animated tiled UV Scroll (LastEffectMaster _BaseScrollX / _BaseScrollY)!
+            // Animated tiled UV Scroll (LastEffectMaster _BaseScrollX / _BaseScrollY + _TileX/_TileY)!
+            const cellW = drawW / tileX;
+            const cellH = drawH / tileY;
             const uOff = (((scroll ? scroll[0] * pt.age : 0) + (nodeSt.uvOx || 0)) % 1 + 1) % 1;
             const vOff = (((scroll ? -scroll[1] * pt.age : 0) + (nodeSt.uvOy || 0)) % 1 + 1) % 1;
-            const oxPx = uOff * drawW;
-            const oyPx = vOff * drawH;
+            const oxPx = uOff * cellW;
+            const oyPx = vOff * cellH;
             ctx.beginPath();
             ctx.rect(-drawW / 2, -drawH / 2, drawW, drawH);
             ctx.clip();
-            for (let tx = -1; tx <= 0; tx++) {
-              for (let ty = -1; ty <= 0; ty++) {
-                ctx.drawImage(surface, sx, sy, sw, sh, -drawW / 2 + oxPx + tx * drawW, -drawH / 2 + oyPx + ty * drawH, drawW, drawH);
+            for (let tx = -1; tx < tileX; tx++) {
+              for (let ty = -1; ty < tileY; ty++) {
+                ctx.drawImage(surface, sx, sy, sw, sh, -drawW / 2 + oxPx + tx * cellW, -drawH / 2 + oyPx + ty * cellH, cellW, cellH);
+              }
+            }
+          } else if (tileX > 1 || tileY > 1) {
+            const cellW = drawW / tileX;
+            const cellH = drawH / tileY;
+            for (let tx = 0; tx < tileX; tx++) {
+              for (let ty = 0; ty < tileY; ty++) {
+                ctx.drawImage(surface, sx, sy, sw, sh, -drawW / 2 + tx * cellW, -drawH / 2 + ty * cellH, cellW, cellH);
               }
             }
           } else {
@@ -1484,15 +1565,37 @@
       ctx.restore();
     }
 
+    /** Phase 18: Poll & clear any live EffectProperty change_bg_id request (e.g. ef_ff5_lastchange2 -> BG_FF5_31 Void!) */
+    consumePendingBgChange() {
+      const id = this._pendingBgChange;
+      this._pendingBgChange = 0;
+      return id;
+    }
+
     renderScreenFx(ctx, inst) {
       const sfxList = inst.def.sfx || [];
       for (let idx = 0; idx < sfxList.length; idx++) {
         if (!this.isLayerVisible(`sfx:${idx}`)) continue;
         const s = sfxList[idx];
         const play = Math.max(0.18, s.play || 0.35);
+        if (s.change_bg_id > 0 && inst.t >= (s.delay || 0) && !inst._bgChangedFired) {
+          inst._bgChangedFired = true;
+          this._pendingBgChange = s.change_bg_id;
+        }
         if (inst.t < s.delay || inst.t > s.delay + play) continue;
         const frac = clamp((inst.t - s.delay) / play, 0, 1);
         const w = clamp(evalFadeCurve(s.fade_curve, frac), 0, 1);
+
+        if (s.type_name === "Dissolve") {
+          // Authentic Neo Exdeath ef_ff5_lastbossend cosmic void dissolve flare!
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const pulse = 0.25 + 0.35 * Math.abs(Math.sin(inst.t * 11));
+          ctx.fillStyle = `rgba(255, 224, 150, ${(w * pulse).toFixed(3)})`;
+          ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+          ctx.restore();
+          continue;
+        }
 
         if (s.type_name === "AdditionalColor" || s.type_name === "WhiteOut") {
           const col = s.tint_gradient ? evalGradient(s.tint_gradient, frac) : [1, 1, 1, 1];

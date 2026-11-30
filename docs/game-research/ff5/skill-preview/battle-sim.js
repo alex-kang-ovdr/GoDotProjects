@@ -316,6 +316,9 @@
       this.dimAlpha = 0;
       this.backdropDeathTimer = 0;
       this.backdropDeathMax = 0;
+      this.encountTimer = 0;
+      this.encountMax = 0.62;
+      this.encountType = "screenscale";
       this._isScrubbingVfx = false;
       this.logs = [];
 
@@ -612,7 +615,7 @@
           this.bgId = enc.default_bg;
           this.selBg.value = this.bgId;
         }
-        this.startBattle();
+        this.startBattle(true);
       });
       this.selBg.addEventListener("change", () => {
         this.bgId = this.selBg.value;
@@ -633,7 +636,7 @@
       this.btnMode.addEventListener("click", () => {
         this.mode = this.mode === "preview" ? "live" : "preview";
         this.syncModeButtons();
-        this.startBattle();
+        this.startBattle(this.mode === "live");
       });
       this.btnAtbMode.addEventListener("click", () => {
         this.atbMode = this.atbMode === "wait" ? "active" : "wait";
@@ -1376,6 +1379,10 @@
           defending: false,
           hurtTimer: 0,
           castFlash: 0,
+          disappearType: m.disappear_type || (m.is_boss ? 2 : 1),
+          inType: m.in_type || 2,
+          enterTimer: (m.in_type || 2) >= 5 ? 0.58 : 0,
+          enterMax: 0.58,
           deathTimer: 0,
           deathMax: 0,
           atb: this.mode === "preview" ? (idx === 0 && e.category === "enemy" ? 15 : 25) : Math.random() * 45,
@@ -1407,9 +1414,18 @@
       this.selectedAllyIdx = 0;
     }
 
-    startBattle() {
+    startBattle(withEncounterFx = false) {
       if (!this.skill) return;
       this.buildUnits();
+      const enc0 = this.getEncounterPreset();
+      if (withEncounterFx) {
+        this.encountType = enc0?.encount_type || "screenscale";
+        this.encountMax = this.encountType === "bossec" ? 0.78 : 0.62;
+        this.encountTimer = this.encountMax;
+        if (this.sfx && this.sfx.playEncounter) this.sfx.playEncounter();
+      } else {
+        this.encountTimer = 0;
+      }
       this.fieldState = { golemHp: 0, golemMaxHp: 0 };
       this.quickState = null;
       this.activeDrawer = "";
@@ -2268,6 +2284,12 @@
           pl.frc ? "외력" : "",
           pl.subs ? `서브이미터(${pl.subs.length})` : "",
           pl.subt ? "서브타깃" : "",
+          m.mt ? "마스크" : "",
+          m.ae ? "엣지발광" : "",
+          m.co ? "컷오프" : "",
+          m.px ? "픽셀화" : "",
+          m.cr ? "감색" : "",
+          m.tl ? `타일(${m.tl[0]}x${m.tl[1]})` : "",
           m.dis ? "디졸브" : "",
           m.sc ? `UV스크롤(${m.sc[0]},${m.sc[1]})` : "",
           m.gr ? "그라데이션" : "",
@@ -2794,17 +2816,24 @@
 
           if (tg.isEnemy && prevHp > 0 && tg.hp === 0) {
             enemyDiedAny = true;
-            const bigBoss = !!(tg.isBoss || tg.maxHp >= 5000);
+            const dType = tg.disappearType || (tg.isBoss || tg.maxHp >= 5000 ? 2 : 1);
+            const bigBoss = dType === 2 || dType === 3 || !!(tg.isBoss || tg.maxHp >= 5000);
             if (bigBoss) enemyDiedBoss = true;
-            // Phase 17: Authentic FF5 enemy/boss horizontal scanline disintegration animation!
-            tg.deathMax = bigBoss ? 2.5 : 1.15;
+            // Phase 17+18: Exact monster.csv disappear_type_id (1=Normal, 2=Boss scanline, 3=Neo Exdeath cosmic dissolve, 4=Gilgamesh/Page warp!)
+            tg.deathMax = dType === 3 ? 3.4 : dType === 2 ? 2.5 : dType === 4 ? 1.25 : 1.05;
             tg.deathTimer = tg.deathMax;
             if (bigBoss) this.shakeTime = Math.max(this.shakeTime, 0.55);
+            if (dType === 4 && this.vfxPlayer && this.vfxPlayer.hasDef("ef_ff5_gilgameshjump")) {
+              this.vfxPlayer.play("ef_ff5_gilgameshjump", { targets: [tg], caster: tg, isAll: false, label: `${tg.name} 퇴장` });
+            }
             const encNow = this.getEncounterPreset();
             if (encNow?.backdrop_sprite && this.units.enemies.every((e) => e.hp <= 0)) {
-              this.backdropDeathMax = 2.6;
-              this.backdropDeathTimer = 2.6;
+              this.backdropDeathMax = 3.2;
+              this.backdropDeathTimer = 3.2;
               enemyDiedBoss = true;
+              if (this.vfxPlayer && this.vfxPlayer.hasDef("ef_ff5_lastbossend")) {
+                this.vfxPlayer.play("ef_ff5_lastbossend", { targets: [tg], caster: tg, isAll: true, label: "네오 엑스데스 소멸" });
+              }
             }
           }
           // Live mode: Necrophobe Barrier check immediately when a Barrier falls!
@@ -2919,12 +2948,15 @@
         this.renderCommandBar();
       } else if (aliveParty.length === 0) {
         this.battleResult = "defeat";
-        this.pushLog(`[전멸] 파티가 전멸했습니다.`);
+        this.sfx.stopBgm();
+        if (this.sfx.playGameOver) this.sfx.playGameOver();
+        this.pushLog(`[전멸] 파티가 전멸했습니다. (레퀴엠 재생)`);
         this.renderCommandBar();
       }
     }
 
     update(dt) {
+      if (this.encountTimer > 0) this.encountTimer = Math.max(0, this.encountTimer - dt);
       if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
       if (this.flashAlpha > 0) this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.9);
       if (this.dialogueTimer > 0) {
@@ -2935,6 +2967,7 @@
       [...this.units.party, ...this.units.enemies].forEach((u) => {
         if (u.hurtTimer > 0) u.hurtTimer = Math.max(0, u.hurtTimer - dt);
         if (u.castFlash > 0) u.castFlash = Math.max(0, u.castFlash - dt);
+        if (u.enterTimer > 0) u.enterTimer = Math.max(0, u.enterTimer - dt);
         if (u.deathTimer > 0) {
           u.deathTimer = Math.max(0, u.deathTimer - dt);
           if (Math.random() < (u.isBoss ? 0.55 : 0.25)) {
@@ -2980,7 +3013,22 @@
         fx.life -= dt;
         return fx.life > 0;
       });
-      if (this.vfxPlayer) this.vfxPlayer.update(dt);
+      if (this.vfxPlayer) {
+        this.vfxPlayer.update(dt);
+        if (this.vfxPlayer.consumePendingBgChange) {
+          const nextBgNum = this.vfxPlayer.consumePendingBgChange();
+          if (nextBgNum > 0) {
+            const targetBgId = `BG_FF5_${String(nextBgNum).padStart(2, "0")}`;
+            if ((this.simData.backgrounds || []).some((b) => b.id === targetBgId)) {
+              this.bgId = targetBgId;
+              if (this.selBg) this.selBg.value = targetBgId;
+              this.flashColor = "#e8d6ff";
+              this.flashAlpha = 0.55;
+              this.pushLog(`[배경 전환] 원작 VFX change_bg_id=${nextBgNum} → ${targetBgId} 실시간 전환!`);
+            }
+          }
+        }
+      }
       this.popups = this.popups.filter((pp) => {
         pp.life -= dt;
         if (pp.life <= 0) return false;
@@ -3227,24 +3275,35 @@
       ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
     }
 
-    /** Phase 17: Authentic FF5 enemy/boss crimson-orange horizontal scanline disintegration */
-    _drawDisintegratingSprite(ctx, img, dx, dy, dw, dh, prog, isBoss) {
+    /** Phase 17+18: Authentic FF5 monster.csv 4-type disintegration (1=Normal, 2=Boss scanline, 3=Neo Exdeath cosmic void, 4=Gilgamesh/Page warp) */
+    _drawDisintegratingSprite(ctx, img, dx, dy, dw, dh, prog, isBoss, disType = 2) {
       const p = Math.max(0, Math.min(1, prog));
       const inv = 1 - p;
       if (inv <= 0.01) return;
+      if (disType === 4) {
+        // Gilgamesh / Library Page warp-leap upward spin exit!
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, inv * 1.15);
+        ctx.translate(dx + dw / 2, dy + dh / 2 - p * p * 110);
+        ctx.rotate(p * Math.PI * 3.5);
+        ctx.scale(Math.max(0.12, inv), Math.max(0.12, inv));
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+        return;
+      }
       const strips = Math.max(12, Math.min(64, Math.round(dh / 2)));
       const srcStripH = img.naturalHeight / strips;
       const dstStripH = dh / strips;
       const nowTick = Math.floor(performance.now() * 0.032);
+      const isCosmic = disType === 3;
       ctx.save();
       for (let i = 0; i < strips; i++) {
         const rowFrac = i / strips;
-        // Dissolve progressively from top & alternating horizontal scanlines
         const threshold = rowFrac * 0.55 + ((i % 2) * 0.14);
         const stripLife = Math.max(0, Math.min(1, (inv - (1 - threshold) * 0.22) / 0.78));
         if (stripLife <= 0.02) continue;
-        const spread = (i % 2 === 0 ? 1 : -1) * p * p * (isBoss ? 26 : 14);
-        const jitter = (Math.sin(i * 1.9 + p * 28) * p * (isBoss ? 5 : 2.5));
+        const spread = (i % 2 === 0 ? 1 : -1) * p * p * (isCosmic ? 42 : isBoss ? 26 : 14);
+        const jitter = Math.sin(i * 1.9 + p * 28) * p * (isCosmic ? 8 : isBoss ? 5 : 2.5);
         ctx.globalAlpha = Math.max(0, Math.min(1, stripLife * (nowTick % 2 === 0 ? 1.0 : 0.78)));
         ctx.drawImage(
           img,
@@ -3253,16 +3312,16 @@
           img.naturalWidth,
           srcStripH,
           Math.round(dx + spread + jitter),
-          Math.round(dy + i * dstStripH - p * (isBoss ? 12 : 6)),
+          Math.round(dy + i * dstStripH - p * (isCosmic ? 22 : isBoss ? 12 : 6)),
           dw,
           Math.ceil(dstStripH)
         );
       }
-      // Iconic FF5 fiery crimson-orange dissolve flash overlay
+      // Iconic FF5 fiery crimson-orange (boss) or golden-white (Neo Exdeath) dissolve flash overlay
       if (nowTick % 2 === 0 && p < 0.88) {
         ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = Math.max(0, inv * (isBoss ? 0.52 : 0.36));
-        ctx.fillStyle = isBoss ? "#ff4e1a" : "#ff8833";
+        ctx.globalAlpha = Math.max(0, inv * (isCosmic ? 0.68 : isBoss ? 0.52 : 0.36));
+        ctx.fillStyle = isCosmic ? "#fff0b0" : isBoss ? "#ff4e1a" : "#ff8833";
         ctx.fillRect(Math.round(dx), Math.round(dy), dw, Math.round(dh * inv));
       }
       ctx.restore();
@@ -3320,8 +3379,8 @@
           const bx = Math.round(118 - dw / 2);
           const by = Math.round(112 - dh / 2);
           if (!anyEnemyAlive && this.backdropDeathTimer > 0) {
-            const prog = 1 - this.backdropDeathTimer / Math.max(0.1, this.backdropDeathMax || 2.6);
-            this._drawDisintegratingSprite(ctx, bimg, bx, by, dw, dh, prog, true);
+            const prog = 1 - this.backdropDeathTimer / Math.max(0.1, this.backdropDeathMax || 3.2);
+            this._drawDisintegratingSprite(ctx, bimg, bx, by, dw, dh, prog, true, 3);
           } else {
             const hurtAny = this.units.enemies.some((e) => e.hurtTimer > 0 && Math.floor(e.hurtTimer * 24) % 2 === 0);
             if (!hurtAny) {
@@ -3331,7 +3390,7 @@
         }
       }
 
-      // 2.5 Enemies + Authentic Disintegration + Selected Target Marker
+      // 2.5 Enemies + Authentic 4-Type Entrance & Disintegration + Selected Target Marker
       const selEnemy = this.getSelectedEnemy();
       const entShake = this.vfxPlayer && this.vfxPlayer.getEntityShakeOffset ? this.vfxPlayer.getEntityShakeOffset() : { x: 0, y: 0 };
       for (const en of this.units.enemies) {
@@ -3344,7 +3403,7 @@
               const dw = Math.round(img.naturalWidth * ratio);
               const dh = Math.round(img.naturalHeight * ratio);
               const prog = 1 - en.deathTimer / Math.max(0.1, en.deathMax || 1.15);
-              this._drawDisintegratingSprite(ctx, img, Math.round(en.x - dw / 2), Math.round(en.y - dh / 2), dw, dh, prog, !!(en.isBoss || en.maxHp >= 5000));
+              this._drawDisintegratingSprite(ctx, img, Math.round(en.x - dw / 2), Math.round(en.y - dh / 2), dw, dh, prog, !!(en.isBoss || en.maxHp >= 5000), en.disappearType || 2);
             }
           }
           continue;
@@ -3352,17 +3411,36 @@
         const img = en.src ? this.loadImg(en.src) : null;
         const blink = en.hurtTimer > 0 && Math.floor(en.hurtTimer * 24) % 2 === 0;
         const knock = (en.hurtTimer > 0 ? -Math.sin(en.hurtTimer * 25) * 6 : 0) + entShake.x;
+        const entFrac = en.enterTimer > 0 ? 1 - en.enterTimer / Math.max(0.1, en.enterMax || 0.58) : 1;
 
         if (!blink && img && img.complete && img.naturalWidth > 0) {
           ctx.fillStyle = "rgba(0,0,0,0.4)";
           ctx.beginPath();
-          ctx.ellipse(en.x, en.y + 24, 22, 6, 0, 0, Math.PI * 2);
+          ctx.ellipse(en.x, en.y + 24, 22 * Math.min(1, entFrac + 0.2), 6, 0, 0, Math.PI * 2);
           ctx.fill();
           const maxDim = this.units.enemies.length >= 4 ? 54 : en.isBoss ? 128 : 58;
           const ratio = Math.min(maxDim / img.naturalWidth, maxDim / img.naturalHeight, 2.0);
           const dw = Math.round(img.naturalWidth * ratio);
           const dh = Math.round(img.naturalHeight * ratio);
-          ctx.drawImage(img, Math.round(en.x - dw / 2 + knock), Math.round(en.y - dh / 2), dw, dh);
+          ctx.save();
+          let ex = Math.round(en.x - dw / 2 + knock);
+          let ey = Math.round(en.y - dh / 2);
+          if (entFrac < 1) {
+            if (en.inType === 5) {
+              ex -= Math.round((1 - entFrac) * 95);
+            } else if (en.inType === 7) {
+              // Book/Warp emerge vertical beam!
+              ctx.globalAlpha = Math.max(0.15, entFrac);
+              ey -= Math.round((1 - entFrac) * 28);
+              ctx.fillStyle = `rgba(140, 220, 255, ${((1 - entFrac) * 0.55).toFixed(3)})`;
+              ctx.fillRect(Math.round(en.x - 16), 0, 32, Math.round(en.y + 24));
+            } else {
+              // inType === 6: Boss dramatic fade-in materialize
+              ctx.globalAlpha = Math.max(0.08, entFrac);
+            }
+          }
+          ctx.drawImage(img, ex, ey, dw, dh);
+          ctx.restore();
         } else if (!en.src) {
           // Invisible body-part cursor orb for Neo Exdeath 4-part segments
           ctx.fillStyle = en === selEnemy ? "rgba(255, 224, 102, 0.35)" : "rgba(160, 195, 255, 0.16)";
@@ -3503,7 +3581,7 @@
             ctx.restore();
           }
 
-          // Equipped weapon sprite swing (or Spellblade aura)
+          // Phase 18: Authentic battle_equipment_asset.csv 3-Type Weapon Motion (1=Slash arc, 2=Thrust lunge, 3=Bow/Harp/Spin)
           if (
             this.activeAction?.caster === pc &&
             this.activeAction.profile.isPhysical &&
@@ -3512,9 +3590,31 @@
             const weapSrc = pc.weapon?.sprite || this.simData.sword_sprite;
             const sw = this.loadImg(weapSrc);
             if (sw && sw.complete && sw.naturalWidth > 0) {
+              const mType = pc.weapon?.motion_type || 1;
+              const isImp = this.activeAction.phase === "impact";
+              const at = this.activeAction.t;
               ctx.save();
-              ctx.translate(pc.x - 16, pc.y - 4 + pc.jumpY + floatY);
-              ctx.rotate(this.activeAction.phase === "impact" ? -0.9 + Math.sin(this.activeAction.t * 30) * 0.85 : -0.3);
+              let wx = pc.x - 16;
+              let wy = pc.y - 4 + pc.jumpY + floatY;
+              let wRot = -0.3;
+              if (mType === 2) {
+                // Spears / Lances / Staves / Rods: horizontal linear thrust!
+                wx += isImp ? -Math.abs(Math.sin(at * 24)) * 18 : 2;
+                wRot = -0.08;
+              } else if (mType === 3) {
+                // Bows / Harps / Axes / Boomerangs: draw/strum vibration or overhead spin
+                if (pc.weapon?.weapon_prog === "AXE") {
+                  wRot = isImp ? -at * 22 : -0.4;
+                } else {
+                  wx += isImp ? Math.sin(at * 42) * 3 : 0;
+                  wRot = isImp ? -0.15 + Math.sin(at * 34) * 0.16 : -0.1;
+                }
+              } else {
+                // Swords / Knives / Katanas: classic overhead slash arc!
+                wRot = isImp ? -0.9 + Math.sin(at * 30) * 0.85 : -0.3;
+              }
+              ctx.translate(wx, wy);
+              ctx.rotate(wRot);
               if (pc.spellblade) {
                 ctx.shadowColor = ATTR_COLORS[pc.spellblade.attrCode]?.[1] || "#ffe066";
                 ctx.shadowBlur = 10;
@@ -3593,12 +3693,42 @@
         ctx.restore();
       }
 
-      // 6. Flash
+      // 6. Flash + Phase 18 Authentic FF5 Encounter Transition Overlay (encount_effect.csv + SE #13!)
       if (this.flashAlpha > 0) {
         ctx.fillStyle = this.flashColor;
         ctx.globalAlpha = this.flashAlpha;
         ctx.fillRect(0, 0, W, STAGE_H);
         ctx.globalAlpha = 1;
+      }
+      if (this.encountTimer > 0) {
+        const ep = 1 - this.encountTimer / Math.max(0.1, this.encountMax || 0.62); // 0 -> 1
+        const inv = 1 - ep;
+        const isVoid = this.encountType === "bossec";
+        const isBossEnc = this.encountType === "boss";
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, STAGE_H);
+        ctx.clip();
+        // Expanding radial swirl shutter bars
+        ctx.translate(W * 0.5, STAGE_H * 0.5);
+        ctx.rotate(ep * (isVoid ? 3.2 : 2.1));
+        const rays = isVoid ? 12 : 8;
+        for (let ri = 0; ri < rays; ri++) {
+          ctx.rotate((Math.PI * 2) / rays);
+          ctx.fillStyle = isVoid
+            ? `rgba(130, 72, 255, ${(inv * 0.52).toFixed(3)})`
+            : isBossEnc
+              ? `rgba(255, 76, 42, ${(inv * 0.45).toFixed(3)})`
+              : `rgba(180, 226, 255, ${(inv * 0.42).toFixed(3)})`;
+          ctx.fillRect(Math.round(ep * 180), -10 * inv, 320, Math.max(2, 26 * inv));
+        }
+        ctx.restore();
+        // Initial white/crimson flash fade-out
+        if (ep < 0.45) {
+          const fa = (1 - ep / 0.45) * 0.72;
+          ctx.fillStyle = isVoid ? `rgba(220, 185, 255, ${fa.toFixed(3)})` : isBossEnc ? `rgba(255, 200, 170, ${fa.toFixed(3)})` : `rgba(255, 255, 255, ${fa.toFixed(3)})`;
+          ctx.fillRect(0, 0, W, STAGE_H);
+        }
       }
 
       // 7. Top Action / Boss Korean Dialogue Banner!

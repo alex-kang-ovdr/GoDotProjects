@@ -618,6 +618,16 @@ def _parse_material(
             ):
                 mat_colors[ck] = c
 
+    use_mask = ("MASK_ON" in kw_set or floats.get("_UseMask", 0.0) >= 0.5) and bool(mask_t)
+    mask_scroll_on = "MASK_SCROLL_ON" in kw_set or floats.get("_MaskScroll", 0.0) >= 0.5
+    alpha_edge = "ALPHA_EDGE_ON" in kw_set or floats.get("_AlphaEdge", 0.0) >= 0.5
+    cutoff_on = "CUTOFF_ON" in kw_set
+    pixelate_on = "PIXELATE_ON" in kw_set
+    color_red_on = "COLOR_REDUCTION_ON" in kw_set
+    # Only suppress _BaseScrollX/Y when shader explicitly has _BaseScroll toggle turned OFF (and no SCROLL_ON keyword)
+    scroll_disabled = ("_BaseScroll" in floats and floats.get("_BaseScroll", 0.0) < 0.5 and "SCROLL_ON" not in kw_set)
+    base_scroll = [0.0, 0.0] if scroll_disabled else [_r3(floats.get("_BaseScrollX", 0.0)), _r3(floats.get("_BaseScrollY", 0.0))]
+
     return {
         "name": mat_val.get("m_Name", ""),
         "shader": sh_name,
@@ -625,7 +635,9 @@ def _parse_material(
         "tex_w": main_t["w"] if main_t else 0,
         "tex_h": main_t["h"] if main_t else 0,
         "tex_fmt": main_t["fmt"] if main_t else 0,
-        "mask_texture": mask_t["file"] if mask_t else "",
+        "mask_texture": mask_t["file"] if use_mask else "",
+        "use_mask": use_mask,
+        "mask_scroll": [_r3(floats.get("_MaskScrollX", 0.0)), _r3(floats.get("_MaskScrollY", 0.0))] if (use_mask and mask_scroll_on) else [0.0, 0.0],
         "blend": blend,
         "src_blend": src_b,
         "dst_blend": dst_b,
@@ -633,7 +645,12 @@ def _parse_material(
         "premul_alpha": "PREMULTIPLYALPHA_ON" in kw_set or floats.get("_PreMultiplyAlpha", 0.0) >= 0.5,
         "use_gradient": "GRDIENT_ON" in kw_set or floats.get("_UseGradient", 0.0) >= 0.5,
         "dissolve": "DISSOLVE_ON" in kw_set or floats.get("_Dissolve", 0.0) >= 0.5,
-        "scroll": [_r3(floats.get("_BaseScrollX", 0.0)), _r3(floats.get("_BaseScrollY", 0.0))],
+        "alpha_edge": alpha_edge,
+        "edge_width": _r3(floats.get("_AlphaEdgeWidth", 0.2)) if alpha_edge else 0.0,
+        "cutoff": cutoff_on,
+        "pixelate": pixelate_on,
+        "color_reduction": color_red_on,
+        "scroll": base_scroll,
         "tile": [_r3(floats.get("_TileX", 1.0)), _r3(floats.get("_TileY", 1.0))],
         "emission": _r3(floats.get("_Emission", 0.0)),
         "colors": mat_colors,
@@ -1049,6 +1066,8 @@ def extract_single_vfx_bundle(
                     "name": mat_info.get("name", ""),
                     "texture": mat_info.get("texture", ""),
                     "mask_texture": mat_info.get("mask_texture", ""),
+                    "use_mask": mat_info.get("use_mask", False),
+                    "mask_scroll": mat_info.get("mask_scroll", [0.0, 0.0]),
                     "tex_w": mat_info.get("tex_w", 0),
                     "tex_h": mat_info.get("tex_h", 0),
                     "blend": mat_info.get("blend", "additive"),
@@ -1056,12 +1075,19 @@ def extract_single_vfx_bundle(
                     "premul_alpha": mat_info.get("premul_alpha", False),
                     "use_gradient": mat_info.get("use_gradient", False),
                     "dissolve": mat_info.get("dissolve", False),
+                    "alpha_edge": mat_info.get("alpha_edge", False),
+                    "edge_width": mat_info.get("edge_width", 0.0),
+                    "cutoff": mat_info.get("cutoff", False),
+                    "pixelate": mat_info.get("pixelate", False),
+                    "color_reduction": mat_info.get("color_reduction", False),
                     "scroll": mat_info.get("scroll", [0.0, 0.0]),
                     "tile": mat_info.get("tile", [1.0, 1.0]),
                     "emission": mat_info.get("emission", 0.0),
                     "colors": mat_info.get("colors", {}),
                 },
             }
+            if mat_info.get("mask_texture"):
+                textures_used.add(mat_info["mask_texture"])
             particle_layers.append(layer)
 
         # 3. SpriteRenderer (212) — Summon bodies, trails, coins, props!
@@ -1446,6 +1472,11 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         total_force = 0
         total_sub_emit = 0
         total_dissolve = 0
+        total_mask = 0
+        total_alpha_edge = 0
+        total_cutoff = 0
+        total_pixelate = 0
+        total_tile = 0
         all_textures: Counter = Counter()
         blend_counts: Counter = Counter()
         missing_bundles: List[str] = []
@@ -1495,6 +1526,17 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                     total_sub_emit += 1
                 if pl["material"].get("dissolve"):
                     total_dissolve += 1
+                if pl["material"].get("use_mask"):
+                    total_mask += 1
+                if pl["material"].get("alpha_edge"):
+                    total_alpha_edge += 1
+                if pl["material"].get("cutoff"):
+                    total_cutoff += 1
+                if pl["material"].get("pixelate"):
+                    total_pixelate += 1
+                tl_uv = pl["material"].get("tile", [1.0, 1.0])
+                if abs(tl_uv[0] - 1.0) > 1e-2 or abs(tl_uv[1] - 1.0) > 1e-2:
+                    total_tile += 1
 
             catalog_effects[key] = {
                 "canonical_name": meta["canonical_name"],
@@ -1558,7 +1600,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
 
     elapsed = round(time.time() - t0, 2)
     summary = {
-        "schema": "ff5_vfx_choreography_v4",
+        "schema": "ff5_vfx_choreography_v5",
         "source_apk": apk_path.name,
         "csv_rows": len(id_to_asset),
         "unique_effects_extracted": len(catalog_effects),
@@ -1579,6 +1621,11 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         "total_force_layers": total_force,
         "total_sub_emitter_layers": total_sub_emit,
         "total_dissolve_layers": total_dissolve,
+        "total_mask_layers": total_mask,
+        "total_alpha_edge_layers": total_alpha_edge,
+        "total_cutoff_layers": total_cutoff,
+        "total_pixelate_layers": total_pixelate,
+        "total_tile_layers": total_tile,
         "unique_textures_referenced": len(all_textures),
         "blend_modes": dict(blend_counts),
         "top_textures": all_textures.most_common(25),
@@ -1604,7 +1651,7 @@ def main() -> None:
     res = extract_all_vfx(Path(args.apk), Path(args.csv), Path(args.out))
     print(f"[extract_vfx] Done in {res['elapsed_sec']}s (schema={res['schema']}):")
     print(f"  Effects extracted : {res['unique_effects_extracted']} battle + {res['extra_event_effects_extracted']} event = {res['total_ef_bundles_extracted']}/472 (missing={len(res['missing_bundles'])})")
-    print(f"  Particle layers   : {res['total_particle_layers']} (size3D={res['total_size3d_layers']}, UV-scroll={res['total_scrolling_layers']}, drag={res['total_clamp_vel_layers']}, noise={res['total_noise_layers']}, pTrail={res['total_p_trail_layers']}, force={res['total_force_layers']}, subEmit={res['total_sub_emitter_layers']}, dissolve={res['total_dissolve_layers']})")
+    print(f"  Particle layers   : {res['total_particle_layers']} (size3D={res['total_size3d_layers']}, UV-scroll={res['total_scrolling_layers']}, drag={res['total_clamp_vel_layers']}, noise={res['total_noise_layers']}, pTrail={res['total_p_trail_layers']}, force={res['total_force_layers']}, subEmit={res['total_sub_emitter_layers']}, dissolve={res['total_dissolve_layers']}, mask={res['total_mask_layers']}, edge={res['total_alpha_edge_layers']}, cutoff={res['total_cutoff_layers']}, pixel={res['total_pixelate_layers']}, tile={res['total_tile_layers']})")
     print(f"  Sprite / Trail    : {res['total_sprite_layers']} sprites, {res['total_trail_layers']} TrailRenderers")
     print(f"  Screen FX         : {res['total_screen_fx']}")
     print(f"  AnimationClips    : {res['total_anim_clips']} clips, {res['total_anim_tracks']} decoded keyframe tracks!")

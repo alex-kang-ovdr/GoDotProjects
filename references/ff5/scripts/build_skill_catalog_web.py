@@ -657,6 +657,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
     weapon_by_id = {int(w["id"]): w for w in weapon_csv}
     p14_weap_by_id = {int(w["id"]): w for w in p14.get("weapons", [])}
     beq_by_id = {int(b["id"]): b["asset_name"] for b in beq_asset_csv}
+    beq_row_by_id = {int(b["id"]): b for b in beq_asset_csv}
     wprog_by_wid = {r["weapon_id"]: r for r in battle_extra.get("weapon_prog_list", [])}
     enh_by_cid = {r["content_id"]: r["attribute_ids"] for r in battle_extra.get("attribute_enhancement_weapon", [])}
     add_ab_by_wid = {r["weapon_id"]: r for r in battle_extra.get("add_ability_weapon", [])}
@@ -701,7 +702,9 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         w_ko = clean_text(ko.get(crow.get("mes_id_name", ""), f"wp_{wid}"))
         w_en = clean_text(en.get(crow.get("mes_id_name", ""), w_ko))
         wp_info = wprog_by_wid.get(wid, {})
-        aname = beq_by_id.get(int(w.get("battle_equipment_asset_id") or 0), fallback_dir)
+        beq_id = int(w.get("battle_equipment_asset_id") or 0)
+        beq_row = beq_row_by_id.get(beq_id, {})
+        aname = beq_by_id.get(beq_id, fallback_dir)
         sdir = wp_sprite_root / aname
         if not (sdir / "Default_00.png").exists():
             sdir = wp_sprite_root / fallback_dir
@@ -728,6 +731,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 "trigger_ability_id": p14w.get("trigger_ability_id", 0),
                 "boost_attrs": p14w.get("boost_attrs", []),
                 "vfx_name": p14w.get("vfx_name", "") or vfx_id_to_asset.get(str(w.get("battle_effect_asset_id") or "0"), ""),
+                "motion_type": int(beq_row.get("motion_type") or 1),
+                "equip_type_id": int(beq_row.get("type_id") or 1),
                 "weapon_prog": wp_info.get("weapon_prog", "SWORD"),
                 "data_a": wp_info.get("data_a", 0),
                 "data_b": wp_info.get("data_b", 0),
@@ -864,6 +869,8 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "evasion": int(mr["evasion_rate"] or 0),
             "is_boss": mr["boss"] == "1" or int(mr["hp"]) >= 10000,
             "is_undead": 6 in species_by_grp.get(int(mr.get("species") or 0), []) or mr["species"] == "6",
+            "disappear_type": int(mr.get("disappear_type_id") or 1),
+            "in_type": int(mr.get("in_type_id") or 2),
             "species": species_by_grp.get(int(mr.get("species") or 0), [int(mr["species"])] if int(mr.get("species") or 0) else []),
             "attr_resist": attr_resist_by_grp.get(mr["resistance_attribute"], {}),
             "steal_items": steals,
@@ -1151,6 +1158,51 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "default_bg": "BG_FF5_09",
             "units": [build_unit_spec(354, "바하무트", 124, 120, 1)],
         },
+        {
+            "id": 54,
+            "key": "ifrit_library",
+            "ko": "이프리트 (고대 도서관 · 책 속 마수)",
+            "en": "Ifrit (Library)",
+            "subtitle": "Lv.22 HP 3,000 · 냉기 약점 · 책 속 워프 등장(in=7)!",
+            "default_bg": "BG_FF5_15",
+            "units": [build_unit_spec(54, "이프리트", 124, 122, 1)],
+        },
+        {
+            "id": 366,
+            "key": "calofisteri",
+            "ko": "칼로피스테리 (차원의 틈 숲)",
+            "en": "Calofisteri",
+            "subtitle": "Lv.68 HP 18,000 · 리플렉 반사 전술 보스",
+            "default_bg": "BG_FF5_31",
+            "units": [build_unit_spec(366, "칼로피스테리", 124, 122, 1)],
+        },
+        {
+            "id": 368,
+            "key": "catastrophe",
+            "ko": "카타스트로피 (100G · 어스셰이커)",
+            "en": "Catastrophe",
+            "subtitle": "Lv.71 HP 19,997 · 레비테트(부유) vs 중력100 공방!",
+            "default_bg": "BG_FF5_31",
+            "units": [build_unit_spec(368, "카타스트로피", 124, 122, 1)],
+        },
+        {
+            "id": 356,
+            "key": "halicarnassus",
+            "ko": "할리카르나소스 (쿠루루루! 개구리 변신)",
+            "en": "Halicarnassus",
+            "subtitle": "Lv.97 HP 33,333 · 개구리 상태 변신 & 홀리 보스!",
+            "default_bg": "BG_FF5_23",
+            "units": [build_unit_spec(356, "할리카르나소스", 124, 122, 1)],
+        },
+        {
+            "id": 373,
+            "key": "gilgamesh_void",
+            "ko": "길가메시 (차원의 틈 최후의 재회)",
+            "en": "Gilgamesh (The Rift)",
+            "subtitle": "Lv.53 HP 55,000 · 특수 퇴장(dis=4) · 겐지 방패!",
+            "default_bg": "BG_FF5_23",
+            "units": [build_unit_spec(373, "길가메시", 124, 122, 1)],
+        },
     ]
 
     # Bundle 78 official Chemist Mix recipes & 12 ingredients from battle_extra_data.json
@@ -1169,7 +1221,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         if str(r["ability_id"]) in abil_by_id:
             referenced_ai_ability_ids.add(int(r["ability_id"]))
 
-    # Tag BGM theme per encounter (normal / boss / bridge / final)
+    # Tag BGM theme & authentic encount_effect.csv transition type per encounter
     bgm_by_key = {
         "goblin3": "normal",
         "statues5": "normal",
@@ -1177,13 +1229,29 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         "gilgamesh_bridge": "bridge",
         "gilgamesh_excalipoor": "bridge",
         "gilgamesh_enkidu": "bridge",
+        "gilgamesh_void": "bridge",
         "neo_exdeath": "final",
         "exdeath": "exdeath",
         "omega": "final",
         "shinryu": "final",
+        "calofisteri": "void",
+        "catastrophe": "void",
+        "halicarnassus": "void",
+        "necrophobe": "evil_exdeath",
+        "twintania": "void",
+    }
+    encount_by_key = {
+        "goblin3": "screenscale",
+        "statues5": "screenscale",
+        "magic_pot": "screenscale",
+        "neo_exdeath": "bossec",
+        "exdeath": "bossec",
+        "omega": "bossec",
+        "shinryu": "bossec",
     }
     for enc in encounters_spec:
         enc["bgm_theme"] = bgm_by_key.get(enc["key"], "boss")
+        enc["encount_type"] = encount_by_key.get(enc["key"], "boss")
 
     # Bundle ALL enemy/AI abilities + Phase 14 Gaia(282..305), Animals(273..281), Dance(552..556), Summon(177..193)
     extra_phase14_aids = list(range(177, 194)) + list(range(273, 306)) + [552, 553, 554, 556]
@@ -1346,6 +1414,32 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 m_out["pm"] = 1
             if m.get("dissolve"):
                 m_out["dis"] = 1
+            if m.get("use_mask") and m.get("mask_texture"):
+                mt_name = m["mask_texture"]
+                m_out["mt"] = mt_name
+                if mt_name not in vfx_textures_copied:
+                    sp_m = vfx_png_src / mt_name
+                    if sp_m.exists():
+                        dst_m = vfx_png_out / mt_name
+                        if not dst_m.exists() or dst_m.stat().st_size != sp_m.stat().st_size:
+                            shutil.copy2(sp_m, dst_m)
+                        vfx_textures_copied.add(mt_name)
+                msc = m.get("mask_scroll", [0.0, 0.0])
+                if msc and (abs(msc[0]) > 1e-4 or abs(msc[1]) > 1e-4):
+                    m_out["msc"] = msc
+            if m.get("alpha_edge"):
+                m_out["ae"] = 1
+                if m.get("edge_width", 0.0) > 0:
+                    m_out["aew"] = m["edge_width"]
+            if m.get("cutoff"):
+                m_out["co"] = 1
+            if m.get("pixelate"):
+                m_out["px"] = 1
+            if m.get("color_reduction"):
+                m_out["cr"] = 1
+            tl_uv = m.get("tile", [1.0, 1.0])
+            if tl_uv and (abs(tl_uv[0] - 1.0) > 1e-2 or abs(tl_uv[1] - 1.0) > 1e-2):
+                m_out["tl"] = tl_uv
             if m.get("emission", 0.0) and abs(float(m.get("emission", 0.0))) > 1e-3:
                 m_out["em"] = m.get("emission", 0.0)
 

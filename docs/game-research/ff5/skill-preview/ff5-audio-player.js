@@ -426,6 +426,14 @@
       }
     }
 
+    /** Phase 18: Authentic encount_effect.csv battle encounter transition SE (#13 SWAV_ff0_se022_encount.wav) */
+    playEncounter() {
+      if (!this.playUiSe("encount", 0.92) && this.fallback) {
+        this.fallback.tone(620, 0.14, "sawtooth", 0.05, 180, 0);
+        this.fallback.tone(420, 0.18, "sawtooth", 0.05, 90, 0.1);
+      }
+    }
+
     playVictory() {
       if (!this.enabled) return;
       if (this.mode === "authentic" && this.bgms.victory) {
@@ -434,6 +442,19 @@
         return;
       }
       if (this.fallback) this.fallback.playVictory();
+    }
+
+    /** Phase 18: Authentic FF5 Requiem (SWAV_BGM_FF5_09.wav) on party defeat */
+    playGameOver() {
+      if (!this.enabled) return;
+      if (this.mode === "authentic" && this.bgms.gameover) {
+        this.stopBgm();
+        this._playAuthenticBgm("gameover", { forcePlay: true });
+        return;
+      }
+      if (this.fallback) {
+        [330, 311, 294, 247].forEach((f, i) => this.fallback.tone(f, 0.25, "triangle", 0.05, f * 0.96, i * 0.22));
+      }
     }
 
     // ---------------------------------------------------------------------
@@ -501,7 +522,7 @@
           src.loopStart = ls;
           src.loopEnd = le;
         } else {
-          src.loop = true;
+          src.loop = !(theme === "gameover" || theme === "opening");
         }
         // Apply exact SEAD mabf mtrl+0x58 mixing volume (typically 0.50..0.70)
         const trackGain = ctx.createGain();
