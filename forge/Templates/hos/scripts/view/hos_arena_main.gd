@@ -2,29 +2,63 @@ class_name HosArenaMain
 extends Node3D
 
 ## Playable 3D MOBA Arena binding HosMatchSim (20Hz headless core) to Godot 4.7.2 3D View + HUD.
-## Includes M2.5 floating 3D HP/Shield bars, ground AoE/Ping VFX rings, and 5-way Ping Wheel.
+## M5: GL-Compatibility WebGL2 custom shaders (FoW terrain, AoE splat telegraph, additive energy,
+## stylized hero teamcolor/status), MultiMesh PAR_-style VFX director, procedural PCM16 SFX synth,
+## and deterministic Zero-Bleed 6-hero switching (F1-F6) / Clean Reset (F9) / Audio Mute (M).
+
+const HERO_HOTKEYS := [
+	"vanguard",
+	"ravager",
+	"shadowblade",
+	"arcanist",
+	"luminary",
+	"aegis",
+]
 
 var sim: HosMatchSim
 var camera_rig: HosCameraRig
 var hud: HosHud
+var sfx_synth: HosSfxSynth
+var vfx_director: HosVfxDirector
 
 var _accum: float = 0.0
+var _suppress_match_reset_event: bool = false
 var _hero_nodes: Array[Node3D] = []
 var _hero_hp_bars: Array[MeshInstance3D] = []
 var _hero_sh_bars: Array[MeshInstance3D] = []
+var _hero_mats: Array[ShaderMaterial] = []
+var _hero_hit_flash: Array[float] = []
 var _structure_nodes: Dictionary = {} # id -> Node3D
 var _structure_hp_bars: Dictionary = {} # id -> MeshInstance3D
 var _shrine_ring: MeshInstance3D
+var _shrine_mat: ShaderMaterial
+var _floor_mat: ShaderMaterial
+var _hero_shader: Shader
+var _splat_shader: Shader
+var _fow_shader: Shader
 var _minion_mm_order: MultiMeshInstance3D
 var _minion_mm_chaos: MultiMeshInstance3D
 var _proj_mm: MultiMeshInstance3D
 var _globe_mm: MultiMeshInstance3D
-var _vfx_rings: Array[Dictionary] = [] # [{ node: MeshInstance3D, rem: float, dur: float, max_r: float }]
 
 
 func _ready() -> void:
+	_hero_shader = load("res://shaders/hos_hero_teamcolor.gdshader") as Shader
+	_splat_shader = load("res://shaders/hos_splat_telegraph.gdshader") as Shader
+	_fow_shader = load("res://shaders/hos_fow_ground.gdshader") as Shader
+
 	sim = HosMatchSim.new()
 	sim.match_event.connect(_on_sim_event)
+
+	sfx_synth = HosSfxSynth.new()
+	sfx_synth.name = "SfxSynth"
+	add_child(sfx_synth)
+
+	vfx_director = HosVfxDirector.new()
+	vfx_director.name = "VfxDirector"
+	add_child(vfx_director)
+	vfx_director.setup(sfx_synth)
+
 	_build_environment()
 	_build_battleground_meshes()
 	_build_multimeshes()
@@ -41,52 +75,91 @@ func _ready() -> void:
 	hud.setup(sim)
 	hud.talent_selected.connect(func(tier: int, tid: String) -> void: sim.pick_talent(0, tier, tid))
 	hud.ping_requested.connect(func(kind: String, xz: Vector2) -> void: sim.issue_ping(0, kind, xz))
-	hud.refresh()
+	hud.hero_switch_requested.connect(func(hid: String) -> void: switch_player_hero(hid))
+	hud.clean_reset_requested.connect(func() -> void: clean_reset_match())
+	hud.mute_toggled.connect(func() -> void: toggle_mute())
+	hud.refresh(vfx_director.get_diagnostics(), sfx_synth.sound_enabled)
+
+
+func switch_player_hero(hero_id: String) -> Dictionary:
+	return clean_reset_match(hero_id)
+
+
+func clean_reset_match(hero_id: String = "") -> Dictionary:
+	var target_id := hero_id
+	if target_id.is_empty():
+		target_id = str(sim.heroes[0]["hero_id"]) if not sim.heroes.is_empty() else "arcanist"
+	var report := vfx_director.reset_all("switch:" + target_id)
+	if camera_rig != null:
+		camera_rig.reset_shake()
+	_accum = 0.0
+	_suppress_match_reset_event = true
+	sim.reset_match(target_id)
+	_suppress_match_reset_event = false
+	_rebuild_hero_meshes()
+	if camera_rig != null and not sim.heroes.is_empty():
+		camera_rig.focus_xz = Vector2(sim.heroes[0]["pos"])
+		camera_rig._apply_transform()
+	if hud != null:
+		hud.reset_ui_cache()
+		hud.refresh(vfx_director.get_diagnostics(), sfx_synth.sound_enabled)
+	return report
+
+
+func toggle_mute() -> bool:
+	if sfx_synth == null:
+		return false
+	sfx_synth.sound_enabled = not sfx_synth.sound_enabled
+	if not sfx_synth.sound_enabled:
+		sfx_synth.stop_all()
+	if hud != null:
+		hud.refresh(vfx_director.get_diagnostics(), sfx_synth.sound_enabled)
+	return sfx_synth.sound_enabled
 
 
 func _on_sim_event(ev_type: String, payload: Dictionary) -> void:
-	if ev_type == "ability_cast":
-		var tgt: Vector2 = payload.get("target", Vector2.ZERO)
-		var rad := maxf(1.2, float(payload.get("radius", 2.0)))
-		var uid := int(payload.get("uid", 0))
-		var col := Color(0.35, 0.78, 1.0) if (uid < sim.heroes.size() and int(sim.heroes[uid]["team"]) == 0) else Color(1.0, 0.35, 0.30)
-		_spawn_ring_vfx(tgt, rad, col, 0.45)
-	elif ev_type == "ping_issued":
-		var p: Vector2 = payload.get("pos", Vector2.ZERO)
-		_spawn_ring_vfx(p, 2.8, Color(1.0, 0.90, 0.25), 1.2)
-
-
-func _spawn_ring_vfx(pos_xz: Vector2, max_rad: float, col: Color, dur: float) -> void:
-	if _vfx_rings.size() > 24:
-		var old: Dictionary = _vfx_rings.pop_front()
-		if is_instance_valid(old["node"]):
-			(old["node"] as Node).queue_free()
-	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 1.0
-	cm.bottom_radius = 1.0
-	cm.height = 0.08
-	mi.mesh = cm
-	mi.material_override = _make_mat(col, true)
-	mi.position = Vector3(pos_xz.x, 0.12, pos_xz.y)
-	mi.scale = Vector3(0.3, 1.0, 0.3)
-	add_child(mi)
-	_vfx_rings.append({ "node": mi, "rem": dur, "dur": dur, "max_r": max_rad })
+	if vfx_director == null:
+		return
+	match ev_type:
+		"ability_cast":
+			vfx_director.spawn_ability_vfx(payload, true)
+		"ping_issued":
+			var p: Vector2 = payload.get("pos", Vector2.ZERO)
+			vfx_director.spawn_ping_vfx(p, str(payload.get("kind", "Alert")), true)
+		"hero_hit":
+			var uid := int(payload.get("uid", -1))
+			if uid >= 0 and uid < _hero_hit_flash.size():
+				_hero_hit_flash[uid] = 1.0
+			vfx_director.spawn_hit_spark(payload.get("pos", Vector2.ZERO), str(payload.get("kind", "ability")))
+		"hero_killed":
+			var v_pos: Vector2 = payload.get("pos", Vector2.ZERO)
+			var v_team := int(payload.get("team", 0))
+			vfx_director.spawn_kill_burst(v_pos, v_team, true)
+		"fountain_used":
+			vfx_director.spawn_fountain_vfx(payload.get("pos", Vector2.ZERO), true)
+		"match_reset":
+			if not _suppress_match_reset_event:
+				vfx_director.reset_all("match_reset")
+				if camera_rig != null:
+					camera_rig.reset_shake()
+				_rebuild_hero_meshes()
+				if hud != null:
+					hud.reset_ui_cache()
 
 
 func _build_environment() -> void:
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-55.0, 25.0, 0.0)
-	light.light_energy = 1.2
+	light.light_energy = 1.25
 	add_child(light)
 
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.07, 0.09, 0.13)
+	e.background_color = Color(0.06, 0.08, 0.12)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.55, 0.62, 0.72)
-	e.ambient_light_energy = 0.75
+	e.ambient_light_color = Color(0.55, 0.62, 0.74)
+	e.ambient_light_energy = 0.78
 	env.environment = e
 	add_child(env)
 
@@ -110,10 +183,18 @@ func _make_bar_quad(width: float, height: float, col: Color) -> MeshInstance3D:
 
 func _build_battleground_meshes() -> void:
 	var floor_mi := MeshInstance3D.new()
+	floor_mi.name = "BattlegroundFloor"
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(150.0, 82.0)
 	floor_mi.mesh = pm
-	floor_mi.material_override = _make_mat(Color(0.14, 0.18, 0.15))
+	if _fow_shader != null:
+		_floor_mat = ShaderMaterial.new()
+		_floor_mat.shader = _fow_shader
+		_floor_mat.set_shader_parameter("sight_radius", 16.0)
+		_floor_mat.set_shader_parameter("fow_darkness", 0.54)
+		floor_mi.material_override = _floor_mat
+	else:
+		floor_mi.material_override = _make_mat(Color(0.14, 0.18, 0.15))
 	add_child(floor_mi)
 
 	for z_off in [-24.0, 24.0]:
@@ -122,17 +203,27 @@ func _build_battleground_meshes() -> void:
 		bm.size = Vector3(112.0, 0.06, 7.5)
 		lane_mi.mesh = bm
 		lane_mi.position = Vector3(0.0, 0.03, z_off)
-		lane_mi.material_override = _make_mat(Color(0.24, 0.23, 0.20))
+		lane_mi.material_override = _make_mat(Color(0.22, 0.22, 0.21))
 		add_child(lane_mi)
 
 	_shrine_ring = MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = float(sim.objective.get("capture_radius", 5.5))
-	cm.bottom_radius = cm.top_radius
-	cm.height = 0.14
-	_shrine_ring.mesh = cm
-	_shrine_ring.position = Vector3(0.0, 0.07, 0.0)
-	_shrine_ring.material_override = _make_mat(Color(0.35, 0.35, 0.45), true)
+	_shrine_ring.name = "NexusShrineRing"
+	var cap_r := float(sim.objective.get("capture_radius", 5.5))
+	var spm := PlaneMesh.new()
+	spm.size = Vector2(cap_r * 2.0, cap_r * 2.0)
+	_shrine_ring.mesh = spm
+	_shrine_ring.position = Vector3(0.0, 0.08, 0.0)
+	if _splat_shader != null:
+		_shrine_mat = ShaderMaterial.new()
+		_shrine_mat.shader = _splat_shader
+		_shrine_mat.set_shader_parameter("border_color", Color(0.35, 0.62, 0.85, 0.72))
+		_shrine_mat.set_shader_parameter("fill_color", Color(0.18, 0.36, 0.55, 0.18))
+		_shrine_mat.set_shader_parameter("progress", 0.15)
+		_shrine_mat.set_shader_parameter("strobe_speed", 1.8)
+		_shrine_mat.set_shader_parameter("life_fade", 1.0)
+		_shrine_ring.material_override = _shrine_mat
+	else:
+		_shrine_ring.material_override = _make_mat(Color(0.35, 0.35, 0.45), true)
 	add_child(_shrine_ring)
 
 	for st in sim.structures:
@@ -194,6 +285,18 @@ func _create_mm(max_cnt: int, col: Color, rad: float, height: float, is_sphere: 
 	return mmi
 
 
+func _rebuild_hero_meshes() -> void:
+	for n in _hero_nodes:
+		if is_instance_valid(n):
+			n.free()
+	_hero_nodes.clear()
+	_hero_hp_bars.clear()
+	_hero_sh_bars.clear()
+	_hero_mats.clear()
+	_hero_hit_flash.clear()
+	_build_hero_meshes()
+
+
 func _build_hero_meshes() -> void:
 	for h in sim.heroes:
 		var root_n := Node3D.new()
@@ -204,7 +307,24 @@ func _build_hero_meshes() -> void:
 		cap.height = 2.0
 		body.mesh = cap
 		body.position = Vector3(0.0, 1.0, 0.0)
-		body.material_override = _make_mat(Color.html(str(h["color"])))
+
+		var base_c := Color.html(str(h["color"]))
+		var team_c := Color(0.18, 0.96, 0.45) if bool(h["is_player"]) else (Color(0.24, 0.62, 1.0) if int(h["team"]) == 0 else Color(0.98, 0.25, 0.25))
+		var hmat: ShaderMaterial = null
+		if _hero_shader != null:
+			hmat = ShaderMaterial.new()
+			hmat.shader = _hero_shader
+			hmat.set_shader_parameter("base_color", base_c)
+			hmat.set_shader_parameter("team_color", team_c)
+			hmat.set_shader_parameter("fresnel_strength", 0.75 if bool(h["is_player"]) else 0.50)
+			hmat.set_shader_parameter("hit_flash", 0.0)
+			hmat.set_shader_parameter("unstoppable_glow", 0.0)
+			hmat.set_shader_parameter("stealth_alpha", 1.0)
+			body.material_override = hmat
+		else:
+			body.material_override = _make_mat(base_c)
+		_hero_mats.append(hmat)
+		_hero_hit_flash.append(0.0)
 		root_n.add_child(body)
 
 		var ring := MeshInstance3D.new()
@@ -214,8 +334,7 @@ func _build_hero_meshes() -> void:
 		rm.height = 0.08
 		ring.mesh = rm
 		ring.position = Vector3(0.0, 0.05, 0.0)
-		var rcol := Color(0.15, 0.95, 0.40) if bool(h["is_player"]) else (Color(0.25, 0.60, 1.0) if int(h["team"]) == 0 else Color(0.95, 0.25, 0.25))
-		ring.material_override = _make_mat(rcol, true)
+		ring.material_override = _make_mat(team_c, true)
 		root_n.add_child(ring)
 
 		# Floating 3D Health + Shield Bars
@@ -236,7 +355,36 @@ func _build_hero_meshes() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if sim == null or sim.game_over:
+	if sim == null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_F1:
+				switch_player_hero(HERO_HOTKEYS[0])
+				return
+			KEY_F2:
+				switch_player_hero(HERO_HOTKEYS[1])
+				return
+			KEY_F3:
+				switch_player_hero(HERO_HOTKEYS[2])
+				return
+			KEY_F4:
+				switch_player_hero(HERO_HOTKEYS[3])
+				return
+			KEY_F5:
+				switch_player_hero(HERO_HOTKEYS[4])
+				return
+			KEY_F6:
+				switch_player_hero(HERO_HOTKEYS[5])
+				return
+			KEY_F9:
+				clean_reset_match()
+				return
+			KEY_M:
+				toggle_mute()
+				return
+
+	if sim.game_over:
 		return
 	if event is InputEventMouseMotion and hud.ping_wheel_active:
 		hud.update_ping_wheel(event.position)
@@ -280,6 +428,8 @@ func _physics_process(delta: float) -> void:
 
 func _sync_views(delta: float) -> void:
 	for i in range(sim.heroes.size()):
+		if i >= _hero_nodes.size():
+			break
 		var h: Dictionary = sim.heroes[i]
 		var n: Node3D = _hero_nodes[i]
 		n.visible = bool(h["alive"])
@@ -293,6 +443,21 @@ func _sync_views(delta: float) -> void:
 			if sh > 1.0:
 				_hero_sh_bars[i].scale = Vector3(clampf(sh / maxf(float(h["max_hp"]), 1.0), 0.05, 1.0), 1.0, 1.0)
 
+			# Update hero teamcolor / hit_flash / defense status shader
+			if i < _hero_hit_flash.size():
+				_hero_hit_flash[i] = maxf(0.0, _hero_hit_flash[i] - delta * 4.5)
+			var hmat: ShaderMaterial = _hero_mats[i] if i < _hero_mats.size() else null
+			if hmat != null:
+				var def_flags := 0
+				for b in h.get("buffs", []):
+					if str(b.get("kind", "")) == "def":
+						def_flags |= int(b.get("flag", 0))
+				var is_gold := (def_flags & (HosCombat.DEF_UNSTOPPABLE | HosCombat.DEF_PROTECTED | HosCombat.DEF_INVULNERABLE)) != 0
+				var is_evade := (def_flags & HosCombat.DEF_EVASION) != 0
+				hmat.set_shader_parameter("hit_flash", _hero_hit_flash[i])
+				hmat.set_shader_parameter("unstoppable_glow", 1.0 if is_gold else 0.0)
+				hmat.set_shader_parameter("stealth_alpha", 0.55 if is_evade else 1.0)
+
 	for st in sim.structures:
 		var sid := str(st["id"])
 		var sn: Node3D = _structure_nodes.get(sid)
@@ -303,26 +468,37 @@ func _sync_views(delta: float) -> void:
 			var r := clampf(float(st["hp"]) / maxf(float(st["max_hp"]), 1.0), 0.02, 1.0)
 			sbar.scale = Vector3(r, 1.0, 1.0)
 
-	# Update transient VFX rings
-	var kept_vfx: Array[Dictionary] = []
-	for v in _vfx_rings:
-		v["rem"] = float(v["rem"]) - delta
-		var mi: MeshInstance3D = v["node"]
-		if float(v["rem"]) <= 0.0:
-			if is_instance_valid(mi):
-				mi.queue_free()
-		else:
-			var t := 1.0 - (float(v["rem"]) / maxf(float(v["dur"]), 0.01))
-			var cur_r := lerpf(0.35, float(v["max_r"]), t)
-			mi.scale = Vector3(cur_r, 1.0, cur_r)
-			kept_vfx.append(v)
-	_vfx_rings = kept_vfx
+	# Step isolated 3D VFX Director + camera shake
+	if vfx_director != null:
+		var shake := vfx_director.step_vfx(delta)
+		if camera_rig != null:
+			camera_rig.shake_offset = shake
 
-	if _shrine_ring != null:
+	# Update Shrine Splat Telegraph Shader
+	if _shrine_mat != null:
 		var ost := str(sim.objective.get("state", "idle"))
-		var mat := _shrine_ring.material_override as StandardMaterial3D
-		if mat != null:
-			mat.albedo_color = Color(0.98, 0.82, 0.20) if ost == "active" else (Color(0.95, 0.55, 0.18) if ost == "preview" else Color(0.32, 0.36, 0.45))
+		if ost == "active":
+			var cap_d := maxf(1.0, float(sim.objective.get("capture_duration", 12.0)))
+			var prog: Array = sim.objective.get("progress", [0.0, 0.0])
+			var p0 := float(prog[0]) / cap_d
+			var p1 := float(prog[1]) / cap_d
+			var lead_order := p0 >= p1
+			var bcol := Color(0.25, 0.90, 1.0, 1.0) if lead_order else Color(1.0, 0.30, 0.24, 1.0)
+			var fcol := Color(0.98, 0.84, 0.22, 0.42) if maxf(p0, p1) < 0.05 else Color(bcol.r, bcol.g, bcol.b, 0.44)
+			_shrine_mat.set_shader_parameter("border_color", bcol if maxf(p0, p1) >= 0.05 else Color(1.0, 0.88, 0.25, 1.0))
+			_shrine_mat.set_shader_parameter("fill_color", fcol)
+			_shrine_mat.set_shader_parameter("progress", clampf(maxf(p0, p1), 0.14, 1.0))
+			_shrine_mat.set_shader_parameter("strobe_speed", 6.8)
+		elif ost == "preview":
+			_shrine_mat.set_shader_parameter("border_color", Color(1.0, 0.62, 0.18, 0.95))
+			_shrine_mat.set_shader_parameter("fill_color", Color(0.95, 0.46, 0.12, 0.28))
+			_shrine_mat.set_shader_parameter("progress", 0.35)
+			_shrine_mat.set_shader_parameter("strobe_speed", 4.8)
+		else:
+			_shrine_mat.set_shader_parameter("border_color", Color(0.35, 0.62, 0.85, 0.65))
+			_shrine_mat.set_shader_parameter("fill_color", Color(0.18, 0.36, 0.55, 0.16))
+			_shrine_mat.set_shader_parameter("progress", 0.12)
+			_shrine_mat.set_shader_parameter("strobe_speed", 1.8)
 
 	var o_cnt := 0
 	var c_cnt := 0
@@ -354,5 +530,10 @@ func _sync_views(delta: float) -> void:
 	_globe_mm.multimesh.visible_instance_count = g_cnt
 
 	if not sim.heroes.is_empty():
-		camera_rig.update_camera(delta, Vector2(sim.heroes[0]["pos"]))
-	hud.refresh()
+		var ph_pos := Vector2(sim.heroes[0]["pos"])
+		if _floor_mat != null:
+			_floor_mat.set_shader_parameter("hero_world_pos", Vector3(ph_pos.x, 0.0, ph_pos.y))
+		camera_rig.update_camera(delta, ph_pos)
+	var diag := vfx_director.get_diagnostics() if vfx_director != null else {}
+	var snd := sfx_synth.sound_enabled if sfx_synth != null else true
+	hud.refresh(diag, snd)

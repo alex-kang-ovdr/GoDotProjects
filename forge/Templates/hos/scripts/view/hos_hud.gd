@@ -3,6 +3,7 @@ extends CanvasLayer
 
 ## MOBA HUD modeled on core.stormmod .StormLayout:
 ## - Top 5v5 PartyFrame (Team Levels, XP%, Kills, 10 Hero HP/Death badges, Objective Banner)
+## - Top M5 Hero Switcher (F1-F6), Clean Zero-Bleed Reset (F9), Procedural SFX Mute (M), VFX Telemetry
 ## - Bottom CommandCard (Q/W/E/R/Z/B + Ping G)
 ## - Bottom-Left TalentPicker (Keys 1-3)
 ## - Center-Right DeathRecap (auto-shown while dead, top 3 damage sources in last 9.9s)
@@ -11,6 +12,18 @@ extends CanvasLayer
 
 signal talent_selected(tier: int, talent_id: String)
 signal ping_requested(kind: String, world_xz: Vector2)
+signal hero_switch_requested(hero_id: String)
+signal clean_reset_requested()
+signal mute_toggled()
+
+const HERO_STRIP := [
+	{ "id": "vanguard", "key": "F1", "short": "Vanguard" },
+	{ "id": "ravager", "key": "F2", "short": "Ravager" },
+	{ "id": "shadowblade", "key": "F3", "short": "Shadow" },
+	{ "id": "arcanist", "key": "F4", "short": "Arcanist" },
+	{ "id": "luminary", "key": "F5", "short": "Luminary" },
+	{ "id": "aegis", "key": "F6", "short": "Aegis" },
+]
 
 var sim: HosMatchSim
 var top_label: Label
@@ -18,6 +31,9 @@ var party_strip_label: Label
 var objective_label: Label
 var hero_status_label: Label
 var command_label: Label
+var hero_switch_buttons: Dictionary = {} # hero_id -> Button
+var mute_button: Button
+var vfx_status_label: Label
 var talent_box: VBoxContainer
 var talent_title: Label
 var talent_buttons: Array[Button] = []
@@ -135,6 +151,49 @@ func setup(p_sim: HosMatchSim) -> void:
 	objective_label.modulate = Color(1.0, 0.88, 0.42)
 	top_vbox.add_child(objective_label)
 
+	# M5 Hero Switcher + Clean Zero-Bleed Reset + Procedural Audio Bar
+	var m5_panel := PanelContainer.new()
+	m5_panel.name = "M5ControlBar"
+	m5_panel.position = Vector2(140, 90)
+	m5_panel.size = Vector2(1000, 36)
+	add_child(m5_panel)
+
+	var m5_hbox := HBoxContainer.new()
+	m5_hbox.add_theme_constant_override("separation", 6)
+	m5_panel.add_child(m5_hbox)
+
+	for item in HERO_STRIP:
+		var hid: String = str(item["id"])
+		var hbtn := Button.new()
+		hbtn.text = "%s:%s" % [str(item["key"]), str(item["short"])]
+		hbtn.focus_mode = Control.FOCUS_NONE
+		hbtn.add_theme_font_size_override("font_size", 12)
+		hbtn.pressed.connect(func() -> void: hero_switch_requested.emit(hid))
+		m5_hbox.add_child(hbtn)
+		hero_switch_buttons[hid] = hbtn
+
+	var reset_btn := Button.new()
+	reset_btn.text = "[F9] Reset"
+	reset_btn.focus_mode = Control.FOCUS_NONE
+	reset_btn.add_theme_font_size_override("font_size", 12)
+	reset_btn.pressed.connect(func() -> void: clean_reset_requested.emit())
+	m5_hbox.add_child(reset_btn)
+
+	mute_button = Button.new()
+	mute_button.text = "[M] SFX:ON"
+	mute_button.focus_mode = Control.FOCUS_NONE
+	mute_button.add_theme_font_size_override("font_size", 12)
+	mute_button.pressed.connect(func() -> void: mute_toggled.emit())
+	m5_hbox.add_child(mute_button)
+
+	vfx_status_label = Label.new()
+	vfx_status_label.text = "S#0 | FX:0 P:0 | A:0"
+	vfx_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vfx_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	vfx_status_label.add_theme_font_size_override("font_size", 12)
+	vfx_status_label.modulate = Color(0.62, 0.90, 1.0)
+	m5_hbox.add_child(vfx_status_label)
+
 	# Bottom CommandCard
 	var cmd_panel := PanelContainer.new()
 	cmd_panel.position = Vector2(300, 704)
@@ -169,6 +228,7 @@ func setup(p_sim: HosMatchSim) -> void:
 	for i in range(3):
 		var btn := Button.new()
 		btn.visible = false
+		btn.focus_mode = Control.FOCUS_NONE
 		var idx := i
 		btn.pressed.connect(func() -> void: _on_talent_btn(idx))
 		talent_box.add_child(btn)
@@ -201,6 +261,16 @@ func setup(p_sim: HosMatchSim) -> void:
 	mm.size = Vector2(256, 166)
 	add_child(mm)
 	minimap = mm
+
+
+func reset_ui_cache() -> void:
+	_shown_tier = -1
+	_shown_talents.clear()
+	ping_wheel_active = false
+	if ping_wheel != null:
+		ping_wheel.visible = false
+	if death_recap_panel != null:
+		death_recap_panel.visible = false
 
 
 func open_ping_wheel(screen_pos: Vector2, world_xz: Vector2) -> void:
@@ -249,7 +319,7 @@ func pick_talent_by_hotkey(idx: int) -> void:
 	_on_talent_btn(idx)
 
 
-func refresh() -> void:
+func refresh(vfx_diag: Dictionary = {}, sound_on: bool = true) -> void:
 	if sim == null:
 		return
 	var mins := int(sim.match_time) / 60
@@ -291,6 +361,22 @@ func refresh() -> void:
 			objective_label.text = "Wave #%d | Scale Ticks: %d | Next Shrine Preview: %.0fs" % [
 				sim.wave_counter, sim.scaling_ticks, maxf(0.0, float(sim.objective["next_preview_at"]) - sim.match_time)
 			]
+
+	# Update M5 toolbar highlight, mute button, and VFX telemetry
+	var cur_hid := str(sim.heroes[0]["hero_id"]) if not sim.heroes.is_empty() else ""
+	for hid in hero_switch_buttons.keys():
+		var b: Button = hero_switch_buttons[hid]
+		b.modulate = Color(0.45, 1.0, 0.65) if hid == cur_hid else Color(0.85, 0.90, 0.98)
+	if mute_button != null:
+		mute_button.text = "[M] SFX:ON" if sound_on else "[M] SFX:OFF"
+		mute_button.modulate = Color(0.55, 0.95, 1.0) if sound_on else Color(1.0, 0.55, 0.50)
+	if vfx_status_label != null and not vfx_diag.is_empty():
+		vfx_status_label.text = "S#%d | FX:%d P:%d | A:%d" % [
+			int(vfx_diag.get("session_id", 0)),
+			int(vfx_diag.get("active_effects", 0)),
+			int(vfx_diag.get("visible_mm_particles", 0)),
+			int(vfx_diag.get("active_voices", 0)),
+		]
 
 	if not sim.heroes.is_empty():
 		var ph: Dictionary = sim.heroes[0]

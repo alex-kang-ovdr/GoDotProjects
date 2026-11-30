@@ -14,24 +14,24 @@
     "hi": "HoS MOBA Prototype (Forge)"
   },
   "summary": {
-    "ko": "팀 공유 XP·7단계 특성(1/4/7/10/13/16/20)·6역할군·중앙 신단 오브젝트·안개(FoW) AOI 기반 Godot 4.7.2 5v5 3D MOBA 프로토타입입니다.",
-    "en": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
-    "ja": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
-    "zh-CN": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
-    "fr": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
-    "es": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
-    "pt-BR": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI.",
-    "hi": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers (1/4/7/10/13/16/20), 6 hero roles, Nexus Shrine boss objective, and Fog-of-War AOI."
+    "ko": "팀 공유 XP·7단계 특성(1/4/7/10/13/16/20)·6역할군·중앙 신단·커스텀 GL-Compat 셰이더(FoW/Splat/Additive/TeamColor)·프로시저럴 PCM16 사운드·Zero-Bleed 영웅 전환이 포함된 Godot 4.7.2 5v5 3D MOBA 프로토타입입니다.",
+    "en": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, Nexus Shrine objective, custom GL-Compat shaders (FoW/Splat/Additive/TeamColor), procedural PCM16 audio, and zero-bleed hero switching.",
+    "ja": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, Nexus Shrine objective, custom GL-Compat shaders (FoW/Splat/Additive/TeamColor), procedural PCM16 audio, and zero-bleed hero switching.",
+    "zh-CN": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, Nexus Shrine objective, custom GL-Compat shaders (FoW/Splat/Additive/TeamColor), procedural PCM16 audio, and zero-bleed hero switching.",
+    "fr": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, Nexus Shrine objective, custom GL-Compat shaders (FoW/Splat/Additive/TeamColor), procedural PCM16 audio, and zero-bleed hero switching.",
+    "es": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, Nexus Shrine objective, custom GL-Compat shaders (FoW/Splat/Additive/TeamColor), procedural PCM16 audio, and zero-bleed hero switching.",
+    "pt-BR": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, Nexus Shrine objective, custom GL-Compat shaders (FoW/Splat/Additive/TeamColor), procedural PCM16 audio, and zero-bleed hero switching.",
+    "hi": "Godot 4.7.2 5v5 3D MOBA prototype with team shared XP, 7 talent tiers, 6 hero roles, Nexus Shrine objective, custom GL-Compat shaders (FoW/Splat/Additive/TeamColor), procedural PCM16 audio, and zero-bleed hero switching."
   },
   "instructions": {
-    "ko": "우클릭으로 이동·공격·치유의 샘을 사용하고 Q/W/E/R로 영웅 스킬을 시전하세요. Z로 탈것 탑승, B로 귀환석, G로 5방향 핑 휠, 1/2/3으로 특성을 선택하며 Space/L로 카메라를 제어합니다.",
-    "en": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
-    "ja": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
-    "zh-CN": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
-    "fr": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
-    "es": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
-    "pt-BR": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control.",
-    "hi": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities. Press Z to mount, B to hearthstone, G for the 5-way ping wheel, 1/2/3 to pick talents, and Space/L for camera control."
+    "ko": "우클릭으로 이동·공격·치유의 샘을 사용하고 Q/W/E/R로 영웅 스킬(3D VFX+사운드)을 시전하세요. F1~F6으로 6영웅 즉시 전환(Zero-Bleed), F9로 클린 리셋, M으로 사운드 토글, Z(탈것)·B(귀환)·G(5방향 핑)·1/2/3(특성)·Space/L(카메라)을 지원합니다.",
+    "en": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities (3D VFX + SFX). Press F1-F6 for zero-bleed 6-hero switch, F9 for clean reset, M to toggle audio, Z to mount, B to hearthstone, G for 5-way ping, 1/2/3 for talents, and Space/L for camera.",
+    "ja": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities (3D VFX + SFX). Press F1-F6 for zero-bleed 6-hero switch, F9 for clean reset, M to toggle audio, Z to mount, B to hearthstone, G for 5-way ping, 1/2/3 for talents, and Space/L for camera.",
+    "zh-CN": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities (3D VFX + SFX). Press F1-F6 for zero-bleed 6-hero switch, F9 for clean reset, M to toggle audio, Z to mount, B to hearthstone, G for 5-way ping, 1/2/3 for talents, and Space/L for camera.",
+    "fr": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities (3D VFX + SFX). Press F1-F6 for zero-bleed 6-hero switch, F9 for clean reset, M to toggle audio, Z to mount, B to hearthstone, G for 5-way ping, 1/2/3 for talents, and Space/L for camera.",
+    "es": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities (3D VFX + SFX). Press F1-F6 for zero-bleed 6-hero switch, F9 for clean reset, M to toggle audio, Z to mount, B to hearthstone, G for 5-way ping, 1/2/3 for talents, and Space/L for camera.",
+    "pt-BR": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities (3D VFX + SFX). Press F1-F6 for zero-bleed 6-hero switch, F9 for clean reset, M to toggle audio, Z to mount, B to hearthstone, G for 5-way ping, 1/2/3 for talents, and Space/L for camera.",
+    "hi": "Right-click to move, attack, or use Healing Fountains, and press Q/W/E/R for abilities (3D VFX + SFX). Press F1-F6 for zero-bleed 6-hero switch, F9 for clean reset, M to toggle audio, Z to mount, B to hearthstone, G for 5-way ping, 1/2/3 for talents, and Space/L for camera."
   },
   "rules": {
     "ko": "2개 공격로에서 적 요새와 성채를 돌파하고 중앙 신단 우두머리를 소환해 적 핵(Core)을 파괴하면 승리합니다.",
@@ -44,7 +44,7 @@
     "hi": "Push through enemy Forts and Keeps across 2 lanes, capture the Nexus Shrine for a Boss Pusher, and destroy the enemy Core to win."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-11-30",
   "updatedOn": "2026-11-30",
   "tags": [

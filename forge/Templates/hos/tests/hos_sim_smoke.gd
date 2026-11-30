@@ -141,11 +141,11 @@ func _run() -> void:
 			break
 	_check(sim.game_over and sim.winner_team == 0, "Destroying Chaos Core must end match with Order victory")
 
-	# 5. M2.5 HUD: Verify 5-Way Ping Wheel, VFX ring spawn, and 9.9s Death Recap panel
+	# 5. M2.5 HUD: Verify 5-Way Ping Wheel, VFX choreography spawn, and 9.9s Death Recap panel
 	main.hud.open_ping_wheel(Vector2(640, 400), Vector2(0.0, 0.0))
 	main.hud.close_and_emit_ping(Vector2(640, 350)) # Up -> Danger
 	_check(main.sim.pings.size() >= 1 and str(main.sim.pings[0]["kind"]) == "Danger", "5-way ping wheel must emit Danger ping")
-	_check(main._vfx_rings.size() >= 1, "Ping/ability must spawn 3D ground VFX ring")
+	_check(main.vfx_director != null and main.vfx_director._effects.size() >= 1, "Ping/ability must spawn 3D VFX choreography via HosVfxDirector")
 
 	var m_ph: Dictionary = main.sim.heroes[0]
 	var m_enemy: Dictionary = main.sim.heroes[5]
@@ -198,9 +198,59 @@ func _run() -> void:
 	_check(HosNetSession.verify_and_restore_rejoin_snapshot(restored_sim, rejoin_json), "Rejoin snapshot restore failed")
 	_check(restored_sim.tick_count == net_sim.tick_count and absf(restored_sim.team_xp[0] - net_sim.team_xp[0]) < 0.01, "Restored rejoin sim state mismatch")
 
+	# 7. M5 Shaders, Procedural PCM16 Audio, 3D VFX Choreography & 6-Hero Zero-Bleed Switch Isolation
+	var shader_paths := [
+		"res://shaders/hos_splat_telegraph.gdshader",
+		"res://shaders/hos_vfx_additive_energy.gdshader",
+		"res://shaders/hos_hero_teamcolor.gdshader",
+		"res://shaders/hos_fow_ground.gdshader",
+	]
+	for sp in shader_paths:
+		var sh := load(sp) as Shader
+		_check(sh != null, "Failed to load M5 shader: %s" % sp)
+
+	_check(main.sfx_synth != null and main.sfx_synth.streams.size() >= 11, "HosSfxSynth must synthesize >=11 procedural PCM16 cues")
+	for cue_id in main.sfx_synth.streams.keys():
+		var wav := main.sfx_synth.streams[cue_id] as AudioStreamWAV
+		_check(wav != null and wav.data.size() > 1000, "Procedural WAV stream invalid for cue: %s" % str(cue_id))
+	_check(HosVfxDirector.ABILITY_STYLES.size() >= 24, "Expected all 24 hero abilities styled in HosVfxDirector")
+
+	var heroes_tested := 0
+	var total_casts_verified := 0
+	for hid in HosArenaMain.HERO_HOTKEYS:
+		var rep := main.switch_player_hero(hid)
+		var post: Dictionary = rep.get("post", {})
+		_check(str(main.sim.heroes[0]["hero_id"]) == hid, "Hero switch must bind player slot 0 to %s, got %s" % [hid, str(main.sim.heroes[0]["hero_id"])])
+		_check(int(post.get("active_effects", -1)) == 0, "Zero-bleed failed (effects) on switch to %s" % hid)
+		_check(int(post.get("active_particles", -1)) == 0, "Zero-bleed failed (particles) on switch to %s" % hid)
+		_check(int(post.get("visible_mm_particles", -1)) == 0, "Zero-bleed failed (MultiMesh) on switch to %s" % hid)
+		_check(float(post.get("camera_shake", -1.0)) == 0.0, "Zero-bleed failed (shake) on switch to %s" % hid)
+		_check(int(post.get("active_voices", -1)) == 0, "Zero-bleed failed (audio voices) on switch to %s" % hid)
+
+		var ppos: Vector2 = main.sim.heroes[0]["pos"]
+		for slot in ["Q", "W", "E"]:
+			var ok := main.sim.cast_ability(0, slot, ppos + Vector2(3.5, 0.0))
+			_check(ok, "Hero %s failed to cast %s" % [hid, slot])
+			total_casts_verified += 1
+		main.vfx_director.step_vfx(0.05)
+		var mid := main.vfx_director.get_diagnostics()
+		_check(int(mid.get("active_effects", 0)) >= 1 and int(mid.get("visible_mm_particles", 0)) >= 1,
+			"Expected active 3D VFX & MultiMesh particles for hero %s" % hid)
+		heroes_tested += 1
+
+	var final_rep := main.clean_reset_match("arcanist")
+	var final_post: Dictionary = final_rep.get("post", {})
+	_check(int(final_post.get("active_effects", -1)) == 0 and int(final_post.get("active_particles", -1)) == 0
+		and int(final_post.get("visible_mm_particles", -1)) == 0 and float(final_post.get("camera_shake", -1.0)) == 0.0
+		and int(final_post.get("active_voices", -1)) == 0 and main.camera_rig.shake_offset == Vector3.ZERO,
+		"Final clean_reset_match must leave zero VFX/particle/shake/audio bleed")
+	_check(main.sfx_synth.play_count >= 18, "Expected >=18 procedural SFX cues triggered across 6 heroes, got %d" % main.sfx_synth.play_count)
+	_check(main.toggle_mute() == false and main.toggle_mute() == true, "Audio mute toggle contract failed")
+
 	if _failed:
 		return
-	print("HOS_SIM_SMOKE_OK ticks=%d waves=%d order_lv=%d chaos_lv=%d rejoin_bytes=%d" % [
-		sim.tick_count, sim.wave_counter, sim.team_level[0], sim.team_level[1], rejoin_json.length()
+	print("HOS_SIM_SMOKE_OK ticks=%d waves=%d order_lv=%d chaos_lv=%d rejoin_bytes=%d shaders=%d sfx=%d heroes_isolated=%d casts=%d session=%d" % [
+		sim.tick_count, sim.wave_counter, sim.team_level[0], sim.team_level[1], rejoin_json.length(),
+		shader_paths.size(), main.sfx_synth.streams.size(), heroes_tested, total_casts_verified, main.vfx_director.session_id
 	])
 	quit(0)

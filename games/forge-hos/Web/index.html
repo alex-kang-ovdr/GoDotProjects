@@ -92,8 +92,7 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
-	  <script src="playhub-godot-shell.js"></script>
+<script src="playhub-godot-shell.js"></script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -112,7 +111,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":115504,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":151760,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -151,9 +150,6 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	function displayFailureNotice(err) {
-		const __phMsg = err instanceof Error ? err.message : (typeof err === 'string' ? err : 'An unknown error occurred.');
-		const __phCode = /missing|webgl/i.test(__phMsg) ? 'GODOT_MISSING_FEATURES' : 'GODOT_INIT_FAILED';
-		if (window.PlayHubBridge && typeof window.PlayHubBridge.fail === 'function') { void window.PlayHubBridge.fail(__phCode, __phMsg); }
 		console.error(err);
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
@@ -215,7 +211,6 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			setStatusMode('hidden');
-			if (window.PlayHubBridge && typeof window.PlayHubBridge.ready === 'function') { void window.PlayHubBridge.ready(); }
 		}, displayFailureNotice);
 	}
 }());

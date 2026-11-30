@@ -12,6 +12,11 @@ var fov_deg: float = 27.8
 var locked_to_hero: bool = true
 var pan_speed: float = 32.0
 var bounds: Rect2 = Rect2(-72.0, -38.0, 144.0, 76.0)
+var shake_offset: Vector3 = Vector3.ZERO
+
+
+func reset_shake() -> void:
+	shake_offset = Vector3.ZERO
 
 
 func setup(rules: Dictionary, bg: Dictionary) -> void:
@@ -59,8 +64,8 @@ func _apply_transform() -> void:
 	var height := sin(pitch_rad) * distance
 	var back := cos(pitch_rad) * distance
 	var target := Vector3(focus_xz.x, 0.0, focus_xz.y)
-	camera.position = target + Vector3(0.0, height, back)
-	camera.look_at(target, Vector3.UP)
+	camera.position = target + Vector3(0.0, height, back) + shake_offset
+	camera.look_at(target + shake_offset * 0.4, Vector3.UP)
 
 
 func screen_to_ground_xz(screen_pos: Vector2) -> Vector2:

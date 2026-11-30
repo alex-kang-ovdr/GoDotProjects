@@ -91,6 +91,7 @@ func reset_match(player_hero_id: String = "arcanist") -> void:
 	_init_merc_camps()
 	_init_objective()
 	_init_heroes(player_hero_id)
+	_emit("match_reset", { "player_hero_id": player_hero_id })
 
 
 func _emit(ev_type: String, payload: Dictionary) -> void:
@@ -178,7 +179,7 @@ func _init_objective() -> void:
 func _init_heroes(player_hero_id: String) -> void:
 	var order_roster: Array[String] = ["vanguard", "ravager", "shadowblade", "arcanist", "luminary"]
 	if catalog.heroes_by_id.has(player_hero_id) and not order_roster.has(player_hero_id):
-		order_roster[3] = player_hero_id
+		order_roster[0] = player_hero_id
 	elif catalog.heroes_by_id.has(player_hero_id):
 		var idx := order_roster.find(player_hero_id)
 		var tmp := order_roster[0]
@@ -453,7 +454,7 @@ func use_healing_fountain(hero_uid: int) -> bool:
 				h["fountain_cd"] = float(c.get("fountainCooldown", 120.0))
 				h["fountain_hot_timer"] = float(c.get("fountainDuration", 20.0))
 				h["fountain_hot_accum"] = 0.0
-				_emit("fountain_used", { "uid": hero_uid, "fountain": st["id"] })
+				_emit("fountain_used", { "uid": hero_uid, "fountain": st["id"], "pos": st["pos"] })
 				return true
 	return false
 
@@ -556,7 +557,19 @@ func cast_ability(hero_uid: int, slot: String, aim_xz: Vector2) -> bool:
 					if ab.has("allyBuff"):
 						_apply_def_buff(ally_a, ab["allyBuff"])
 
-	_emit("ability_cast", { "uid": hero_uid, "slot": slot, "origin": origin, "target": target_pt, "radius": rad, "type": ab_type })
+	_emit("ability_cast", {
+		"uid": hero_uid,
+		"hero_id": str(h["hero_id"]),
+		"ability_id": str(ab.get("id", "")),
+		"slot": slot,
+		"team": int(h["team"]),
+		"heroic": bool(ab.get("heroic", false)),
+		"is_player": bool(h["is_player"]),
+		"origin": origin,
+		"target": target_pt,
+		"radius": rad,
+		"type": ab_type,
+	})
 	return true
 
 
@@ -690,6 +703,8 @@ func deal_damage_to_hero(attacker: Dictionary, target: Dictionary, raw_damage: f
 	while hist.size() > 30:
 		hist.pop_front()
 
+	_emit("hero_hit", { "uid": int(target["uid"]), "pos": target["pos"], "kind": kind, "damage": dmg })
+
 	if float(target["hp"]) <= 0.0:
 		_kill_hero(target, attacker)
 	return dmg
@@ -725,7 +740,14 @@ func _kill_hero(victim: Dictionary, killer: Dictionary) -> void:
 
 	var kill_xp := HosCombat.compute_hero_kill_xp(v_lvl, team_combined_level[v_team], team_combined_level[k_team], rules)
 	grant_team_xp(k_team, kill_xp, "hero_kill", killer_uid)
-	_emit("hero_killed", { "victim": victim["uid"], "killer": killer_uid, "xp": kill_xp, "respawn": victim["respawn_timer"] })
+	_emit("hero_killed", {
+		"victim": victim["uid"],
+		"killer": killer_uid,
+		"xp": kill_xp,
+		"respawn": victim["respawn_timer"],
+		"pos": victim["pos"],
+		"team": v_team,
+	})
 
 
 func _heal_hero(healer: Dictionary, target: Dictionary, amount: float) -> void:
