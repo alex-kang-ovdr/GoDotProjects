@@ -265,6 +265,38 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
   - `v8_slotchokobo.png`: 셰이더 토글 정제 후 선명한 원작 황금빛 초코보 떼 돌진 + `타겟 공중 투척` 확인 완료.
   - `v8_slotdivebomb.png`: 칠흑 배경 전환 + 거대 화염구 전체 폭격(`세븐스 플래시`/`다이브 봄`).
 
+---
+
+## 11. 스키마 v7 셰이더(`ALPHA_EDGE_ON`·`SUBTRACT_ON`·5모드 `startColor`)·전설 무기·12인 빈사 필살기 복원 (v9)
+
+### 11.1 APK 781종 번들 전수 감사 기반 스키마 v7 추출 (`781/781` 오류 `0`건, 빈 프리팹 `1`건)
+- **Unity Custom Effect 셰이더 핵심 키워드 3종 추가 추출 (`3,401`개 머티리얼 전수 분석)**:
+  - **`ALPHA_EDGE_ON` (`2,007`개 활성 이미터 / 전체의 30.2%)**: `_AlphaEdgeColor`, `_AlphaEdgeMin`, `_AlphaEdgeMax`를 `alphaEdge: [r, g, b, min, max]`로 추출해 `getTintedCanvas()`에서 GLSL/HLSL `smoothstep(aeMin, aeMax, aNorm)` 기반 외곽 발광 림 컬러링을 복원 (`ef_ff6_runic` 사파이어 블루 오라, `ef_ff6_hitslashultima` 백색 코어+시안 광선검, `ef_ff6_raise` 황금/청색 천사광, `ef_ff6_dspriotblade` 에메랄드 성광, `ef_ff6_dspstarprism` 황금 별빛).
+  - **`SUBTRACT_ON` (`133`개 활성 이미터)**: 가산 백화 대신 어두운 감산 그림자 패스(`subtract: true`)로 분리해 `ef_ff6_raise`, `ef_ff6_bushitigerr`, `ef_ff6_impsong` 등의 암흑/음영 대비를 복원.
+  - **`MASK_SCROLL_ON` (`181`개 머티리얼)** 및 **`SpriteRenderer` 커스텀 셰이더 (`27`개 활성 스프라이트)**: `SpriteRenderer`에도 `gradBlack`/`gradWhite`/`alphaEdge`/`baseToAlpha`/`subtract` 셰이더 파이프라인을 연결하고 `TrailRenderer` 외곽 색상에 `alphaEdge` 폴백을 연동.
+- **Unity `InitialModule.startColor` 5모드 전수 복원 (`877`개 활성 이미터) & 물리 모듈 3종**:
+  - 단일색(`0`) 외 `Gradient(1)`, `RandomBetweenTwoColors(2)`, `TwoGradients(3)`, `RandomColor(4)`를 `colorMin`/`startColorMode`/`startColorGrad`/`startColorGradMin`으로 추출·샘플링 (`ef_ff6_cyclonic`, `ef_ff6_espearthenwall` 등 백색 고정 해소).
+  - `InheritVelocityModule`(`inheritVel`), `RotationBySpeedModule`(`rotBySpd`), `CollisionModule`(`bounce` 지면 탄성 바운스) 추출·구동 (`49`개 활성 이미터).
+
+### 11.2 전설 무기 `weapon.csv` 실측 ID 교정·특수 프로크 & 12인 빈사 필살기 연출 보강
+- **`ff6-formulas.js` 전설 무기 실측 ID 교정 및 특수 `process_prog` 복원**:
+  - **알테마 웨폰(`id=30`)** HP 비율 방어무시 판정(`weapon.id === 30`) 및 **밸리언트 나이프(`id=11`)** 감소 HP 보너스·방어무시 판정 교정.
+  - **블러드 소드(`id=20`)** HP 흡수(`drainHp`), **힐 로드(`id=53`)** 대상 회복, **참철검(`id=27`, `SWORD_THAT_CUTS_IRON`)**·**암살 무기(`ASSASIN_WEAPON`: `7`/`43`/`78`/`82`)** 비보스 25% 즉사(`instantKill`), **도적의 나이프(`id=6`, `THIEFS_KNIFE`)** 50% 자동 훔치기(`autoSteal`)를 `calcPhysicalDamage()`와 모드 2 전투(`battle-sim.js`)에 연동.
+- **12인 빈사 필살기(`ef_ff6_dsp*`) 시전자 라우팅 및 포즈 폴백 (`battle-sim.js`)**:
+  - `DSP_CASTER_MAP`으로 12종 빈사 필살기 전원을 각 고유 영웅(티나·로크·카이엔·섀도우·에드거·매슈·셀리스·스트라고스·릴름·세쳐·모그·가우)과 정확히 매핑.
+  - 모드 1·모드 2 영웅 스프라이트 프리로드에 `WalkL_02`, `RightAttack_00`, `FingerUp_00/01`, `IdleR_00` 등 `MOTION_TO_FRAME` 포즈를 추가하고 미로드 프레임에 `Idle_00` 폴백을 적용해 `ReactionType 16` 모션 키프레임 전환 시 영웅 깜빡임을 완전 제거.
+
+### 11.3 v9 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: **`27/27` 통과** (12종 `ef_ff6_dsp*` 빈사 필살기 전원, `ef_ff6_runic`, `ef_ff6_hitslashultima`, `ef_ff6_raise`, `ef_ff6_hitassassin`, `ef_ff6_cyclonic`, `ef_ff6_espearthenwall` 등).
+- **Headless Chrome V8 단위 테스트**: **`36/36 PASS`** (v9 신규 10종: 스키마 v7 `ALPHA_EDGE_ON`/`SUBTRACT_ON` 추출, 픽셀 실측 검증 `plainRGB=255,255,255 → runicRGB=39,113,176 / subRGB=6,14,32`, 5모드 `startColor`, 12인 빈사 필살기 프리팹, 알테마 웨폰 `fullHP=7087 / lowHP=708`, 밸리언트 나이프 `fullHP=5250 / lowHP=9570`, 블러드 소드 흡수/힐 로드 회복, 참철검·암살 무기 보스 면역 즉사/도적의 나이프 자동 훔치기, `CollisionModule` 바운스 + `RotationBySpeedModule`, 풀 캔버스 렌더 패스 + v2~v8 전체 26종 회귀).
+- **Headless Chrome 5종 시각 검수 (콘솔 오류 0건)**:
+  - `v9_runic_sapphire.png`: 셀리스 마봉검(`ef_ff6_runic`) `ALPHA_EDGE_ON` 사파이어-아이스블루 검기 오라 실측 확인.
+  - `v9_dspriotblade.png`: 티나 빈사 필살기 `라이엇 소드` 에메랄드 성광 폭발 확인.
+  - `v9_dspredcard.png`: 세쳐(`BC_FF6_P010`) 스텝인 포즈 유지 + `블러디 카드` 연속 카드 타격 확인.
+  - `v9_dspstarprism.png`: 릴름(`BC_FF6_P009`) 시전 + `스타 프리즘` 황금 `ALPHA_EDGE_ON` 별빛·스크롤·래스터 파동 확인.
+  - `v9_raise_alphaedge.png`: 셀리스 `레이즈` 황금/청색 `ALPHA_EDGE_ON` 천사광 + `SUBTRACT_ON` 대비 확인.
+
+
 
 
 

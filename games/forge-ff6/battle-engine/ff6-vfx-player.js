@@ -296,8 +296,8 @@ window.FF6VfxPlayer = (() => {
     }
   }
 
-  // Create/fetch cached colorized + Square Enix 2-tone luminance gradient ramp + _MaskTex alpha mask canvas!
-  function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive, gradBlack, gradWhite, maskTexRel) {
+  // Create/fetch cached colorized + Square Enix 2-tone luminance gradient ramp + ALPHA_EDGE_ON + SUBTRACT_ON + _MaskTex alpha mask canvas!
+  function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive, gradBlack, gradWhite, maskTexRel, alphaEdge, subtract) {
     const im = loadImage(relPath);
     if (!im || !im.complete || !im.naturalWidth) return null;
     const mim = maskTexRel ? loadImage(maskTexRel) : null;
@@ -312,11 +312,16 @@ window.FF6VfxPlayer = (() => {
       const gw = gradWhite || [1, 1, 1];
       gKey = `|${Math.round(gb[0]*15)},${Math.round(gb[1]*15)},${Math.round(gb[2]*15)}>${Math.round(gw[0]*15)},${Math.round(gw[1]*15)},${Math.round(gw[2]*15)}`;
     }
+    let aeKey = '';
+    if (alphaEdge && alphaEdge.length >= 5) {
+      aeKey = `|ae:${Math.round(alphaEdge[0]*15)},${Math.round(alphaEdge[1]*15)},${Math.round(alphaEdge[2]*15)},${Math.round(alphaEdge[3]*10)},${Math.round(alphaEdge[4]*10)}`;
+    }
+    const sKey = subtract ? '|s:1' : '';
     const mKey = maskReady ? `|m:${maskTexRel}` : '';
-    const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}${gKey}${mKey}`;
+    const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}${gKey}${aeKey}${sKey}${mKey}`;
     if (tintedCache.has(key)) return tintedCache.get(key);
 
-    if (tintedCache.size > 480) {
+    if (tintedCache.size > 560) {
       const firstKey = tintedCache.keys().next().value;
       tintedCache.delete(firstKey);
     }
@@ -344,6 +349,13 @@ window.FF6VfxPlayer = (() => {
       const rf = qr / 255, gf = qg / 255, bf = qb / 255;
       const gb = gradBlack || [0, 0, 0];
       const gw = gradWhite || [1, 1, 1];
+      const hasAe = !!(alphaEdge && alphaEdge.length >= 5);
+      const aer = hasAe ? alphaEdge[0] * rf * 255 : 0;
+      const aeg = hasAe ? alphaEdge[1] * gf * 255 : 0;
+      const aeb = hasAe ? alphaEdge[2] * bf * 255 : 0;
+      const aeMin = hasAe ? alphaEdge[3] : 0;
+      const aeMax = hasAe ? alphaEdge[4] : 1;
+      const aeSpan = aeMax - aeMin;
       for (let i = 0; i < px.length; i += 4) {
         const sr = px[i], sg = px[i + 1], sb = px[i + 2], sa = px[i + 3];
         if (sa === 0) continue;
@@ -357,10 +369,10 @@ window.FF6VfxPlayer = (() => {
           px[i] = Math.min(255, Math.round(gr * rf * 255));
           px[i + 1] = Math.min(255, Math.round(gg * gf * 255));
           px[i + 2] = Math.min(255, Math.round(gbl * bf * 255));
-          if (baseToAlpha || additive) {
+          if (baseToAlpha || additive || subtract) {
             px[i + 3] = Math.min(sa, Math.round(lum * 1.18));
           }
-        } else if (baseToAlpha || additive) {
+        } else if (baseToAlpha || additive || subtract) {
           const na = Math.min(sa, Math.round(lum * 1.15));
           px[i] = Math.min(255, Math.round(sr * rf * 1.12));
           px[i + 1] = Math.min(255, Math.round(sg * gf * 1.12));
@@ -370,6 +382,28 @@ window.FF6VfxPlayer = (() => {
           px[i] = Math.round(sr * rf);
           px[i + 1] = Math.round(sg * gf);
           px[i + 2] = Math.round(sb * bf);
+        }
+        if (hasAe) {
+          // Square Enix Pixel Remaster ALPHA_EDGE_ON: smoothstep(_AlphaEdgeMin, _AlphaEdgeMax, aNorm)
+          // Colors the outer halo/rim with _AlphaEdgeColor while preserving bright hot white core (Runic, Ultima Weapon, Raise, Riot Blade!)
+          const aNorm = (baseToAlpha || additive || subtract) ? Math.min(1, (lum / 255) * (sa / 255)) : (sa / 255);
+          let et;
+          if (aeSpan <= 0.001) {
+            et = aNorm >= aeMax ? 1 : 0;
+          } else {
+            const x = Math.max(0, Math.min(1, (aNorm - aeMin) / aeSpan));
+            et = x * x * (3 - 2 * x);
+          }
+          px[i] = Math.min(255, Math.round(aer + (px[i] - aer) * et));
+          px[i + 1] = Math.min(255, Math.round(aeg + (px[i + 1] - aeg) * et));
+          px[i + 2] = Math.min(255, Math.round(aeb + (px[i + 2] - aeb) * et));
+        }
+        if (subtract) {
+          // Unity SUBTRACT_ON: dark void/shadow subtraction instead of additive brightening
+          px[i] = Math.round(px[i] * 0.14);
+          px[i + 1] = Math.round(px[i + 1] * 0.12);
+          px[i + 2] = Math.round(px[i + 2] * 0.18);
+          px[i + 3] = Math.min(220, Math.round(px[i + 3] * 0.72));
         }
         if (maskPx) {
           const mlum = (maskPx[i] * 0.299 + maskPx[i + 1] * 0.587 + maskPx[i + 2] * 0.114) * (maskPx[i + 3] / 255);
@@ -796,7 +830,29 @@ window.FF6VfxPlayer = (() => {
 
       const mat = em.mat || {};
       const mcol = mat.color || [1, 1, 1, 1];
-      const pcol = em.color || [1, 1, 1, 1];
+      // Schema v7: Full 5-mode Unity InitialModule.startColor (Color / Gradient / RandomBetweenTwoColors / TwoGradients / RandomColor)!
+      let pcol = em.color || [1, 1, 1, 1];
+      if (em.colorMin) {
+        const tc = Math.random();
+        pcol = [
+          lerp(em.colorMin[0], pcol[0], tc),
+          lerp(em.colorMin[1], pcol[1], tc),
+          lerp(em.colorMin[2], pcol[2], tc),
+          lerp(em.colorMin[3], pcol[3], tc),
+        ];
+      } else if (em.startColorGrad) {
+        const scm = em.startColorMode || 1;
+        const emU = em.dur > 0.01 ? Math.max(0, Math.min(1, ((st.playClock || 0) - (em.delay || 0)) / em.dur)) : 0;
+        const sampleU = scm === 4 ? Math.random() : emU;
+        const hiCol = sampleGradient(em.startColorGrad, sampleU, [1, 1, 1, 1]);
+        if (scm === 3 && em.startColorGradMin) {
+          const loCol = sampleGradient(em.startColorGradMin, sampleU, [1, 1, 1, 1]);
+          const tc = Math.random();
+          pcol = [lerp(loCol[0], hiCol[0], tc), lerp(loCol[1], hiCol[1], tc), lerp(loCol[2], hiCol[2], tc), lerp(loCol[3], hiCol[3], tc)];
+        } else {
+          pcol = hiCol;
+        }
+      }
       const combinedColor = [
         pcol[0] * mcol[0],
         pcol[1] * mcol[1],
@@ -815,6 +871,8 @@ window.FF6VfxPlayer = (() => {
         // Unity ParticleSystem.startRotation & RotationModule are clockwise when viewed from camera (+Z into screen) == Canvas +rad!
         rot: (initRotDeg * Math.PI) / 180,
         vrot: (rotSpdDeg * Math.PI) / 180,
+        rotBySpd: em.rotBySpd || null,
+        bounce: em.bounce || null,
         noise: em.noise || null,
         clamp: em.clamp || null,
         force: em.force || null,
@@ -835,10 +893,12 @@ window.FF6VfxPlayer = (() => {
         color: combinedColor,
         tex: mat.tex || '',
         maskTex: mat.maskTex || '',
-        additive: mat.additive !== false,
+        additive: mat.additive !== false && !mat.subtract,
+        subtract: !!mat.subtract,
         baseToAlpha: !!mat.baseToAlpha,
         gradBlack: mat.gradBlack || null,
         gradWhite: mat.gradWhite || null,
+        alphaEdge: mat.alphaEdge || null,
         scrollX: mat.scrollX || 0,
         scrollY: mat.scrollY || 0,
         tileX: mat.tileX || 1,
@@ -869,11 +929,13 @@ window.FF6VfxPlayer = (() => {
         const wy = cur.y + (slx * s + sly * c);
         const [msx, msy] = getParticleSizeScale(em, cur);
         const svx = lvx * msx, svy = lvy * msy;
-        const wvx = svx * c - svy * s;
-        const wvy = svx * s + svy * c;
+        const inh = em.inheritVel || 0;
+        const wvx = (svx * c - svy * s) + (inh ? (st.curVelX || 0) * inh : 0);
+        const wvy = (svx * s + svy * c) + (inh ? (st.curVelY || 0) * inh : 0);
         const anc = overrideCanvasPos || st.liveAnchor || st.anchor;
         p.x = overrideCanvasPos ? (anc.x + lx * VFX_SCALE * 0.35) : (anc.x + wx * VFX_SCALE);
         p.y = overrideCanvasPos ? (anc.y - ly * VFX_SCALE * 0.35) : (anc.y - wy * VFX_SCALE);
+        p.groundY = (st.anchor ? st.anchor.y : p.y) + 26;
         p.vx = wvx * VFX_SCALE;
         p.vy = -wvy * VFX_SCALE;
         p.w = baseSzX * msx * VFX_SCALE;
@@ -926,6 +988,15 @@ window.FF6VfxPlayer = (() => {
           st.liveAnchor = st.anchor;
         }
         const cur = evalNodeState(em, this.age - spDelay);
+        if (st.prevCurX != null && dt > 1e-4) {
+          st.curVelX = (cur.x - st.prevCurX) / dt;
+          st.curVelY = (cur.y - st.prevCurY) / dt;
+        } else {
+          st.curVelX = 0;
+          st.curVelY = 0;
+        }
+        st.prevCurX = cur.x;
+        st.prevCurY = cur.y;
         st.curState = cur;
         if (em.subOnly) continue; // Unity SubModule targets emit ONLY when triggered by parent particles!
 
@@ -1014,6 +1085,12 @@ window.FF6VfxPlayer = (() => {
           continue;
         }
         if (p.vrot) p.rot += p.vrot * dt;
+        if (p.rotBySpd) {
+          const [rbLo, rbHi, spdMin, spdMax] = p.rotBySpd;
+          const pSpd = p.simSpace === 0 ? Math.hypot(p.lvx, p.lvy) : (Math.hypot(p.vx, p.vy) / VFX_SCALE);
+          const rk = Math.max(0, Math.min(1, (pSpd - spdMin) / Math.max(0.01, spdMax - spdMin)));
+          p.rot += (lerp(rbLo, rbHi, rk) * Math.PI / 180) * dt;
+        }
         if (p.simSpace === 0) {
           if (p.force) { p.lvx += p.force[0] * dt; p.lvy += p.force[1] * dt; }
           p.lvy += p.grav * dt;
@@ -1033,6 +1110,11 @@ window.FF6VfxPlayer = (() => {
           } else {
             p.lx += p.lvx * dt;
             p.ly += p.lvy * dt;
+            if (p.bounce && p.ly < -18 && p.lvy < 0) {
+              p.ly = -18;
+              p.lvy = -p.lvy * Math.max(0.15, Math.min(0.95, p.bounce[0]));
+              p.lvx *= (1 - Math.max(0, Math.min(0.8, p.bounce[1])));
+            }
             if (p.orb) {
               // Unity VelocityModule Orbital Vortex (Cyclonic, Tornado, Aero, Holy, Summon swirls!)
               const [ox, oy, oz] = p.orb;
@@ -1078,6 +1160,11 @@ window.FF6VfxPlayer = (() => {
           }
           p.x += p.vx * dt;
           p.y += p.vy * dt;
+          if (p.bounce && p.groundY != null && p.y > p.groundY && p.vy > 0) {
+            p.y = p.groundY;
+            p.vy = -p.vy * Math.max(0.15, Math.min(0.95, p.bounce[0]));
+            p.vx *= (1 - Math.max(0, Math.min(0.8, p.bounce[1])));
+          }
           if ((p.orb || p.radVel) && p.st) {
             const anc = p.st.liveAnchor || p.st.anchor;
             let dx = p.x - anc.x, dy = p.y - anc.y;
@@ -1486,7 +1573,14 @@ window.FF6VfxPlayer = (() => {
 
           const drawX = Math.round(-w * piv[0]);
           const drawY = Math.round(-h * (1 - piv[1]));
-          ctx.drawImage(im, sx, sy, sw, sh, drawX, drawY, Math.round(w), Math.round(h));
+          const spMat = sp.mat;
+          const spCanvas = spMat
+            ? getTintedCanvas(sp.tex, col[0], col[1], col[2], !!spMat.baseToAlpha, !!sp.additive && !spMat.subtract, spMat.gradBlack, spMat.gradWhite, null, spMat.alphaEdge, !!spMat.subtract)
+            : im;
+          if (spMat && spMat.subtract) ctx.globalCompositeOperation = 'source-over';
+          if (spCanvas) {
+            ctx.drawImage(spCanvas, sx, sy, sw, sh, drawX, drawY, Math.round(w), Math.round(h));
+          }
           ctx.restore();
         }
       };
@@ -1503,10 +1597,10 @@ window.FF6VfxPlayer = (() => {
         const mat = tr.mat || {};
         const maxLife = Math.max(0.08, tr.time || 0.15);
         const baseW = Math.max(2, (tr.width || 8) * VFX_SCALE * 0.75);
-        const additive = mat.additive !== false;
-        // Resolve Square Enix 2-tone palette or gradient color
+        const additive = mat.additive !== false && !mat.subtract;
+        // Resolve Square Enix 2-tone palette, ALPHA_EDGE_ON rim, or gradient color
         const gCol0 = sampleGradient(tr.grad, 0, [1, 1, 1, 1]);
-        const colB = mat.gradBlack || [gCol0[0], gCol0[1], gCol0[2]];
+        const colB = mat.gradBlack || (mat.alphaEdge ? mat.alphaEdge.slice(0, 3) : [gCol0[0], gCol0[1], gCol0[2]]);
         const colW = mat.gradWhite || colB;
         const mCol = mat.color || [1, 1, 1, 1];
         const rr = Math.min(255, Math.round(((colB[0] + colW[0]) * 0.5) * gCol0[0] * mCol[0] * 255));
@@ -1640,7 +1734,7 @@ window.FF6VfxPlayer = (() => {
         const alpha = Math.max(0, Math.min(1, rgba[3] * autoFade * emAlpha));
         if (alpha <= 0.01) continue;
 
-        const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive, p.gradBlack, p.gradWhite, p.maskTex);
+        const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive, p.gradBlack, p.gradWhite, p.maskTex, p.alphaEdge, p.subtract);
         if (!tc) continue;
 
         // StretchedBillboard (renderMode === 1): align to velocity vector & stretch along motion axis
@@ -1655,7 +1749,7 @@ window.FF6VfxPlayer = (() => {
 
         ctx.save();
         ctx.globalAlpha = alpha;
-        if (p.additive) ctx.globalCompositeOperation = 'lighter';
+        if (p.additive && !p.subtract) ctx.globalCompositeOperation = 'lighter';
         ctx.translate(Math.round(px), Math.round(py));
         if (rotRad) ctx.rotate(rotRad);
         const fx = (p.flip && p.flip[0] > 0.5) ? -1 : 1;
@@ -2253,6 +2347,7 @@ window.FF6VfxPlayer = (() => {
     WORLD_ORIGIN,
     MOTION_TO_FRAME,
     loadImage,
+    getTintedCanvas,
     loadVfxPrefab,
     registerVfxPrefab,
     getCastAuraVfxName,

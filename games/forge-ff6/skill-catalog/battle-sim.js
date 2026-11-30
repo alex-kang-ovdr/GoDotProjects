@@ -109,9 +109,25 @@ window.FF6BattleSim = (() => {
     gau:    { dir: 'BC_FF6_P012', name: '가우', hp: 3510, mp: 220, wp: '' },
   };
 
+  const DSP_CASTER_MAP = {
+    ef_ff6_dspriotblade: 'terra',
+    ef_ff6_dspmiragedive: 'locke',
+    ef_ff6_dsptsubamegaeshi: 'cyan',
+    ef_ff6_dspshadowfang: 'shadow',
+    ef_ff6_dsproyalshock: 'edgar',
+    ef_ff6_dsptigerbreak: 'sabin',
+    ef_ff6_dspspinningedge: 'celes',
+    ef_ff6_dspsabresoul: 'strago',
+    ef_ff6_dspstarprism: 'relm',
+    ef_ff6_dspredcard: 'setzer',
+    ef_ff6_dspmooglerush: 'mog',
+    ef_ff6_dsppunishingmeteor: 'gau',
+  };
+
   function pickCasterKey(sk, isTrance) {
     const vn = (sk.vfx_name || '').toLowerCase();
-    if (vn === 'ef_ff6_iswildfang' || vn === 'ef_ff6_istakedown') return 'shadow';
+    if (DSP_CASTER_MAP[vn]) return DSP_CASTER_MAP[vn];
+    if (vn === 'ef_ff6_iswildfang' || vn === 'ef_ff6_istakedown' || vn === 'ef_ff6_hitassassin') return 'shadow';
     if (vn === 'ef_ff6_runic') return 'celes';
     if (vn === 'ef_ff6_sketch') return 'relm';
     if (vn === 'ef_ff6_transform') return 'terra';
@@ -320,7 +336,9 @@ window.FF6BattleSim = (() => {
       });
 
       party.forEach((h) => {
-        ['Idle_00', 'WalkL_00', 'WalkL_01', 'Ready_00', 'SkillReady_00', 'SkillReady_01', 'HandsUp_00', 'HandsUpB_00', 'LeftAttack_00', 'Dying_00', 'Damage_00', 'Win_00', 'WinR_00']
+        ['Idle_00', 'IdleR_00', 'WalkL_00', 'WalkL_01', 'WalkL_02', 'WalkR_00', 'WalkB_00', 'Ready_00', 'ReadyR_00',
+         'SkillReady_00', 'SkillReady_01', 'HandsUp_00', 'HandsUpB_00', 'FingerUp_00', 'FingerUp_01',
+         'LeftAttack_00', 'LeftAttackR_00', 'RightAttack_00', 'Dying_00', 'Damage_00', 'Win_00', 'WinR_00']
           .forEach((f) => {
             heroSprite(h.dir, f);
             if (h.dir === 'BC_FF6_P001') heroSprite('BC_FF6_P001_TR', f);
@@ -660,7 +678,8 @@ window.FF6BattleSim = (() => {
           const hx = h.x + (pm ? pm.dx : 0);
           const hy = h.y + (pm ? pm.dy : 0);
           const fr = h.hitFlash > 0 && !isAllyHeal ? 'Damage_00' : (pm && pm.dy < -12 ? 'HandsUp_00' : h.frame);
-          const sp = heroSprite(h.dir, fr);
+          let sp = heroSprite(h.dir, fr);
+          if (!sp || !sp.complete || !sp.naturalWidth) sp = heroSprite(h.dir, 'Idle_00');
           const shadowY = (idx === 0 && !isMonsterCast && rState.casterMove) || pm ? Math.max(hy + 22, h.baseY + 22) : hy + 22;
           V.drawGroundShadow(ctx, hx, shadowY, 1.0);
           if (sp && sp.complete && sp.naturalWidth > 0) {
@@ -1196,9 +1215,10 @@ window.FF6BattleSim = (() => {
         const st = F.calcHeroStatsAtLevel(h, config.partyLv, db.growthCurve, wp, ps.acc || {}, gearObjs);
         const baseX = ps.row === 'back' ? 512 + idx * 10 : 468 + idx * 10;
         const baseY = 98 + idx * 40;
-        // Preload battle poses (including v4 choreography frames HandsUpB_00, WinR_00!)
-        ['Idle_00', 'WalkL_00', 'WalkL_01', 'Ready_00', 'LeftAttack_00', 'SkillReady_00', 'SkillReady_01',
-         'HandsUp_00', 'HandsUpB_00', 'Damage_00', 'Dying_00', 'Fall_00', 'Float_00', 'Win_00', 'WinR_00'].forEach((fr) => {
+        // Preload battle poses (including v4/v9 choreography frames WalkL_02, RightAttack_00, HandsUpB_00, WinR_00!)
+        ['Idle_00', 'IdleR_00', 'WalkL_00', 'WalkL_01', 'WalkL_02', 'WalkR_00', 'WalkB_00', 'Ready_00', 'ReadyR_00',
+         'LeftAttack_00', 'LeftAttackR_00', 'RightAttack_00', 'SkillReady_00', 'SkillReady_01',
+         'HandsUp_00', 'HandsUpB_00', 'FingerUp_00', 'FingerUp_01', 'Damage_00', 'Dying_00', 'Fall_00', 'Float_00', 'Win_00', 'WinR_00'].forEach((fr) => {
           heroSprite(h.spriteDir, fr);
           if (h.tranceDir) heroSprite(h.tranceDir, fr);
         });
@@ -2327,6 +2347,36 @@ window.FF6BattleSim = (() => {
           });
         }
 
+        // Authentic Legendary Weapon Special Procs (Blood Sword HP Drain, Zantetsuken/Assassin Instant-Kill, Thief's Knife Auto-Steal!)
+        if (action.type === 'fight' && !actor.isEnemy && res.hit) {
+          if (res.drainHp && res.damage > 0 && actor.hp > 0) {
+            const drained = Math.min(actor.maxHp - actor.hp, res.damage);
+            if (drained > 0) {
+              actor.hp += drained;
+              spawnPopup(actor, `+${drained}`, false, true, '블러드 흡수');
+              pushLog('블러드 소드', `${actor.name} HP +${drained} 흡수!`);
+            }
+          }
+          if (res.instantKill && tg.hp > 0 && !tg.boss) {
+            tg.hp = 0;
+            tg.conds.add(F.COND.KO);
+            const ikLbl = res.instantKillKind === 'zantetsuken' ? '일도양단!' : '암살 즉사!';
+            spawnPopup(tg, ikLbl, true, false, actor.weapon ? actor.weapon.ko : '');
+            pushLog('무기 즉사', `${actor.name}의 [${actor.weapon ? actor.weapon.ko : '무기'}] → ${tg.name} ${ikLbl}`);
+            V.loadVfxPrefab(res.instantKillKind === 'zantetsuken' ? 'ef_ff6_espzantetsuken' : 'ef_ff6_hitassassin').then((ikPf) => {
+              if (!disposed && ikPf) battle.activeVfx.push(new V.VfxInstance(ikPf, [unitAnchor(tg)], { casterAnchor: unitAnchor(actor), silent: false }));
+            });
+          }
+          if (res.autoSteal && tg.isEnemy && tg.steal && tg.steal.length && !tg._stolen) {
+            tg._stolen = true;
+            const stolenId = tg.steal[0];
+            const stItem = db.items[stolenId];
+            const stName = (stItem && stItem.ko) || `아이템#${stolenId}`;
+            spawnPopup(tg, 'STEAL!', false, true, stName);
+            pushLog('도적의 나이프', `${actor.name} 자동 훔치기 성공 → [${stName}] 획득!`);
+          }
+        }
+
         // Weapon Bonus Spell Proc from battle_extra_data.json (25% e.g. Flame Tongue -> Fire)!
         if (action.type === 'fight' && !actor.isEnemy && actor.weapon && actor.weapon.addMagic && tg.hp > 0) {
           const proc = actor.weapon.addMagic;
@@ -2553,7 +2603,8 @@ window.FF6BattleSim = (() => {
         const hy = h.y + (pm ? pm.dy : 0);
         const dir = (h.conds.has(F.COND.TRANCE) && h.tranceDir) ? h.tranceDir : h.spriteDir;
         const fr = h.hp <= 0 ? 'Fall_00' : (h.hitFlash > 0 ? 'Damage_00' : (pm && pm.dy < -12 ? 'HandsUp_00' : h.frame));
-        const sp = heroSprite(dir, fr);
+        let sp = heroSprite(dir, fr);
+        if (!sp || !sp.complete || !sp.naturalWidth) sp = heroSprite(dir, 'Idle_00');
         const floatY = h.conds.has(F.COND.FLOAT) ? Math.sin(tSec * 5 + idx) * 4 - 8 : 0;
 
         // Authentic FF6 Pixel Remaster ground shadow sprite (Chara/Battle/shadow_bt.png)

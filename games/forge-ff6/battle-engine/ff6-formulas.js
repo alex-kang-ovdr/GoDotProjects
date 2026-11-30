@@ -348,8 +348,11 @@
 
     // 5. Base Damage ([1657..1678])
     let dmg = 0;
-    const isUltima = wpProg === 'UltimaWeapon';
-    const isValiant = wpProg === 'VALIANT_KNIFE' || (weapon && /배리언트|Valiant/i.test(weapon.ko + weapon.en));
+    const wid = weapon ? weapon.id : 0;
+    const isUltima = wpProg === 'UltimaWeapon' || wid === 30;
+    const isValiant = wpProg === 'VALIANT_KNIFE' || wid === 11 || (weapon && /밸리언트|배리언트|Valiant/i.test((weapon.ko || '') + (weapon.en || '')));
+    const isBloodSword = wid === 20;
+    const isHealRod = wid === 53;
     const powerOverride = (ability && ability.power > 0 && ability.id !== 1) ? ability.power : 0;
 
     if (isPlayer) {
@@ -465,16 +468,40 @@
     dmg = res.damage;
 
     // Golem physical barrier ([1774])
-    if (target.golemHp > 0 && dmg > 0) {
+    if (target.golemHp > 0 && dmg > 0 && !isHealRod) {
       const blocked = Math.min(target.golemHp, dmg);
       trace.push(`골렘 물리 배리어 흡수 (${blocked} 방어)`);
       return { hit: true, damage: 0, golemAbsorbed: blocked, crit, heal: false, resType: 'golem', label: 'GUARD', trace };
     }
 
+    // Authentic weapon.csv special weapon procs (Heal Rod, Blood Sword, Zantetsuken, Assassin, Thief's Knife)
+    if (isHealRod && dmg > 0) {
+      dmg = -dmg;
+      trace.push(`힐 로드 HP 회복 효과 (+${Math.abs(Math.trunc(dmg))})`);
+    }
+    const isBoss = !!(target && (target.boss || target.isBoss));
+    let instantKill = false;
+    let instantKillKind = '';
+    if (!isBoss && !isHealRod && dmg > 0) {
+      if (wpProg === 'SWORD_THAT_CUTS_IRON' && randInt(0, 99, rng) < 25) {
+        instantKill = true;
+        instantKillKind = 'zantetsuken';
+        trace.push('참철검(SWORD_THAT_CUTS_IRON) 일도양단 발동!');
+      } else if (wpProg === 'ASSASIN_WEAPON' && randInt(0, 99, rng) < 25) {
+        instantKill = true;
+        instantKillKind = 'assassin';
+        trace.push('암살 무기(ASSASIN_WEAPON) 즉사 발동!');
+      }
+    }
+    const autoSteal = !!(wpProg === 'THIEFS_KNIFE' && randInt(0, 99, rng) < 50);
+    if (autoSteal) trace.push('도적의 나이프(THIEFS_KNIFE) 자동 훔치기 발동!');
+
     const heal = dmg < 0;
     const finalVal = Math.min(9999, Math.abs(Math.trunc(dmg)));
+    const drainHp = !!(isBloodSword && !heal && finalVal > 0);
+    if (drainHp) trace.push(`블러드 소드 HP 흡수 (+${finalVal})`);
     const label = finalVal === 0 && res.resType === 'null' ? '무효' : (heal ? `+${finalVal}` : String(finalVal));
-    return { hit: true, damage: finalVal, crit, heal, resType: res.resType, label, trace };
+    return { hit: true, damage: finalVal, crit, heal, drainHp, instantKill, instantKillKind, autoSteal, resType: res.resType, label, trace };
   }
 
   /**
