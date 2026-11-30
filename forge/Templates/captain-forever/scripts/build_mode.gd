@@ -141,6 +141,16 @@ class VectorIcon extends Control:
 					c + Vector2(-r * 0.78, r * 0.78),
 				])
 				draw_colored_polygon(body, tint)
+			"stat_coin":
+				draw_circle(c, r * 0.84, tint.darkened(0.32))
+				draw_arc(c, r * 0.84, 0.0, TAU, 20, tint, 2.0, true)
+				var cdia := PackedVector2Array([
+					c + Vector2(0, -r * 0.46),
+					c + Vector2(r * 0.36, 0),
+					c + Vector2(0, r * 0.46),
+					c + Vector2(-r * 0.36, 0),
+				])
+				draw_colored_polygon(cdia, tint.lightened(0.20))
 			"stat_bolt", "cat_power":
 				var bolt := PackedVector2Array([
 					c + Vector2(r * 0.16, -r * 0.95),
@@ -510,6 +520,7 @@ var test_flight_active := false
 var view_mode := "interior" # "interior" | "exterior" | "crew_walk" | "power" | "cooling"
 var _hover_cell := Vector2i(999, 999)
 var _mouse_hover_active := false
+var owned_credits: int = 10000
 var refund_credits_total: int = 0
 var last_refund_credits: int = 0
 var _palette_empty_press := false
@@ -847,20 +858,20 @@ func _build_top_telemetry_pill() -> void:
 
 	_top_info_icons.clear()
 
-	# 파츠
+	# 사용된 비용 / 소유 자금
 	var p_grp := HBoxContainer.new()
 	p_grp.alignment = BoxContainer.ALIGNMENT_CENTER
 	p_grp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p_grp.add_theme_constant_override("separation", 5)
 	p_grp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var p_ic := VectorIcon.new().setup("stat_cube", Color("89a8c6"), Vector2(18, 18))
+	var p_ic := VectorIcon.new().setup("stat_coin", Color("ffd875"), Vector2(18, 18))
 	_top_info_icons.append(p_ic)
 	p_grp.add_child(p_ic)
 	_stat_parts_val = Label.new()
-	_stat_parts_val.text = "파츠 15"
+	_stat_parts_val.text = "0 / 10,000"
 	_stat_parts_val.clip_text = false
 	_stat_parts_val.add_theme_font_size_override("font_size", 17)
-	_stat_parts_val.add_theme_color_override("font_color", Color("eaf4ff"))
+	_stat_parts_val.add_theme_color_override("font_color", Color("ffd875"))
 	p_grp.add_child(_stat_parts_val)
 	hbox.add_child(p_grp)
 
@@ -908,7 +919,7 @@ func _build_top_telemetry_pill() -> void:
 	_stat_power_lbl.add_theme_color_override("font_color", Color("c8deef"))
 	e_grp.add_child(_stat_power_lbl)
 	_stat_power_val = Label.new()
-	_stat_power_val.text = "125%"
+	_stat_power_val.text = "0 / 6"
 	_stat_power_val.clip_text = false
 	_stat_power_val.add_theme_font_size_override("font_size", 17)
 	_stat_power_val.add_theme_color_override("font_color", Color("56e4f2"))
@@ -1699,7 +1710,7 @@ func _sync_responsive_layout() -> void:
 		var show_sel := (not get_active_place_kind().is_empty()) and not remove_mode and not is_modal_open() and not test_flight_active
 		_reinstall_panel.visible = show_sel
 		var card_sz := _reinstall_card.custom_minimum_size if _reinstall_card != null else Vector2(44.0, 44.0)
-		var rp_w := minf(maxf(296.0 if not ultra_narrow else 264.0, card_sz.x + (236.0 if not ultra_narrow else 206.0)), vp.x - 24.0)
+		var rp_w := minf(maxf(332.0 if not ultra_narrow else 274.0, card_sz.x + (280.0 if not ultra_narrow else 218.0)), vp.x - 24.0)
 		var rp_h := maxf(68.0, card_sz.y + 18.0)
 		_reinstall_panel.anchor_left = _bottom_dock_panel.anchor_left
 		_reinstall_panel.anchor_right = _bottom_dock_panel.anchor_left
@@ -1812,13 +1823,16 @@ func fit_camera_to_ship() -> void:
 	var vp := get_viewport_rect().size
 	var narrow := vp.x < 960.0 or ModeSwitcherScript.is_portrait_mode
 	var top_reserved := 118.0 if narrow else 108.0
-	var bot_reserved := 248.0 if narrow else 224.0
+	var bot_reserved := 274.0 if narrow else 256.0
 	var usable_w := maxf(240.0, vp.x - 96.0)
 	var usable_h := maxf(200.0, vp.y - top_reserved - bot_reserved)
 	var ship_diam := maxf(230.0, (player.hull_bound_radius + 76.0) * 2.0)
-	var target_z := clampf(minf(usable_w / ship_diam, usable_h / ship_diam), 0.16, 1.24)
-	var vertical_bias := (bot_reserved - top_reserved) * 0.5 / maxf(target_z, 0.16)
-	camera.offset = Vector2(0.0, vertical_bias)
+	var yb := get_symmetry_axis_world_y_bounds()
+	var axis_h := maxf(ship_diam, (yb.y - (yb.x - 20.0)) + 44.0)
+	var target_z := clampf(minf(usable_w / ship_diam, usable_h / axis_h), 0.14, 1.24)
+	var ship_mid_y_off := (yb.x + yb.y) * 0.5 - player.global_position.y
+	var vertical_bias := (bot_reserved - top_reserved) * 0.5 / maxf(target_z, 0.14)
+	camera.offset = Vector2(0.0, ship_mid_y_off + vertical_bias)
 	set_camera_zoom(target_z)
 
 # ==============================================================================
@@ -2577,7 +2591,7 @@ func _sync_reinstall_badge() -> void:
 			var vp := get_viewport_rect().size
 			var ultra_narrow := vp.x < 500.0
 			var card_sz := _reinstall_card.custom_minimum_size
-			var rp_w := minf(maxf(296.0 if not ultra_narrow else 264.0, card_sz.x + (236.0 if not ultra_narrow else 206.0)), vp.x - 24.0)
+			var rp_w := minf(maxf(332.0 if not ultra_narrow else 274.0, card_sz.x + (280.0 if not ultra_narrow else 218.0)), vp.x - 24.0)
 			var rp_h := maxf(68.0, card_sz.y + 18.0)
 			_reinstall_panel.offset_right = _bottom_dock_panel.offset_left + rp_w
 			_reinstall_panel.offset_bottom = _bottom_dock_panel.offset_top - 8.0
@@ -2828,6 +2842,23 @@ func _refresh_palette_highlights() -> void:
 		if card != null:
 			card.set_selected(not remove_mode and k == selected_kind)
 
+static func _format_credits(val: int) -> String:
+	var neg := val < 0
+	var s := str(absi(val))
+	var out := ""
+	var n := s.length()
+	for i in n:
+		if i > 0 and (n - i) % 3 == 0:
+			out += ","
+		out += s[i]
+	return ("-" + out) if neg else out
+
+static func _format_power(val: float) -> String:
+	var rounded := roundf(val)
+	if absf(val - rounded) < 0.05:
+		return str(int(rounded))
+	return "%.1f" % val
+
 func _update_preview_and_stats() -> void:
 	var active_k := get_active_place_kind()
 	if part_preview != null and not active_k.is_empty():
@@ -2836,20 +2867,26 @@ func _update_preview_and_stats() -> void:
 	if player == null or player.model == null:
 		return
 
-	var p_cnt := player.model.parts.size()
+	var used_cost := player.model.total_credit_cost()
+	var over_budget := used_cost > owned_credits
 	var mass_v := player.model.total_mass()
-	var pwr_pct := player.model.power_efficiency() * 100.0
+	var pwr_used := player.model.power_demand()
+	var pwr_cap := player.model.power_supply()
+	var pwr_over := pwr_used > pwr_cap + 0.01
 	var core_used := player.model.core_usage()
 	var core_cap := player.model.core_capacity()
 	var core_over := player.model.is_core_capacity_exceeded()
 
+	var vp_w_stat := get_viewport_rect().size.x
+	var sep_str := "/" if vp_w_stat < 500.0 else " / "
 	if _stat_parts_val != null:
-		_stat_parts_val.text = "파츠 %d" % p_cnt
+		_stat_parts_val.text = "%s%s%s" % [_format_credits(used_cost), sep_str, _format_credits(owned_credits)]
+		_stat_parts_val.add_theme_color_override("font_color", Color("ff6478") if over_budget else Color("ffd875"))
 	if _stat_mass_val != null:
 		_stat_mass_val.text = "질량 %.1f" % mass_v
 	if _stat_power_val != null:
-		_stat_power_val.text = "%.0f%%" % pwr_pct
-		_stat_power_val.add_theme_color_override("font_color", Color("56e4f2") if pwr_pct >= 99.5 else Color("ffb84d"))
+		_stat_power_val.text = "%s%s%s" % [_format_power(pwr_used), sep_str, _format_power(pwr_cap)]
+		_stat_power_val.add_theme_color_override("font_color", Color("ff7866") if pwr_over else Color("56e4f2"))
 	if _stat_core_val != null:
 		_stat_core_val.text = ("⚠ 코어 %d/%d" % [core_used, core_cap]) if core_over else ("코어 %d/%d" % [core_used, core_cap])
 		_stat_core_val.add_theme_color_override("font_color", Color("ff6478") if core_over else Color("66ecff"))
@@ -2887,8 +2924,9 @@ func _update_preview_and_stats() -> void:
 			_part_stat_hint_label.text = PartCatalogScript.stat_summary(selected_kind)
 
 	if _stats_label != null:
-		_stats_label.text = "파츠 %d | 질량 %.1f | 전력 %.0f%% | 코어 %d/%d | 방어막 %d층" % [
-			p_cnt, mass_v, pwr_pct, core_used, core_cap, player.model.shield_capacity()
+		_stats_label.text = "비용 %s/%s | 질량 %.1f | 전력 %s/%s | 코어 %d/%d | 방어막 %d층" % [
+			_format_credits(used_cost), _format_credits(owned_credits), mass_v,
+			_format_power(pwr_used), _format_power(pwr_cap), core_used, core_cap, player.model.shield_capacity()
 		]
 	if _status_label != null:
 		_status_label.text = _status_msg
@@ -2971,15 +3009,34 @@ func set_symmetry_axis_from_world_x(world_x: float) -> void:
 	var step_px := maxf(1.0, _symmetry_step_world_px())
 	set_symmetry_axis_step(roundi((world_x - player.global_position.x) / step_px))
 
+func get_symmetry_axis_world_y_bounds() -> Vector2:
+	# 함선의 실제 상·하단 월드 Y 범위를 계산해 함선 크기보다 크게 상하 길이를 자동 조절한다.
+	var cs := BalanceData.CELL
+	if player == null or player.model == null or player.model.parts.is_empty():
+		var oy := player.global_position.y if player != null else 0.0
+		return Vector2(oy - 190.0, oy + 190.0)
+	var cell_half_y := cs * (0.7071 if player.model.diagonal_45 else 0.5)
+	var min_y := INF
+	var max_y := -INF
+	for p in player.model.parts:
+		for c in p.cells():
+			var wy := player.to_global(Vector2(c) * cs).y
+			min_y = minf(min_y, wy - cell_half_y)
+			max_y = maxf(max_y, wy + cell_half_y)
+	if min_y > max_y:
+		var oy2 := player.global_position.y
+		return Vector2(oy2 - 190.0, oy2 + 190.0)
+	var ship_h := maxf(max_y - min_y, cs * 2.0)
+	var pad_y := maxf(cs * 2.2, ship_h * 0.22)
+	return Vector2(min_y - pad_y, max_y + pad_y)
+
 func get_axis_arrow_world_pos() -> Vector2:
-	var span_r := maxf(player.hull_bound_radius + 48.0, 168.0) if player != null else 168.0
-	var oy := player.global_position.y if player != null else 0.0
-	return Vector2(get_symmetry_axis_world_x(), oy - span_r - 22.0)
+	var yb := get_symmetry_axis_world_y_bounds()
+	return Vector2(get_symmetry_axis_world_x(), yb.x - 20.0)
 
 func get_axis_handle_world_pos() -> Vector2:
-	var span_r := maxf(player.hull_bound_radius + 48.0, 168.0) if player != null else 168.0
-	var oy := player.global_position.y if player != null else 0.0
-	return Vector2(get_symmetry_axis_world_x(), oy + span_r + 28.0)
+	var yb := get_symmetry_axis_world_y_bounds()
+	return Vector2(get_symmetry_axis_world_x(), yb.y)
 
 func _world_to_viewport(world_pos: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform() * world_pos
@@ -3877,7 +3934,80 @@ func _draw_cyan_socket_ghost(probe: PartData, at_cell: Vector2i, primary: bool) 
 			draw_line(br.end, br.end - Vector2(b_len, 0), bc, 2.5)
 			draw_line(br.end, br.end - Vector2(0, b_len), bc, 2.5)
 
-func _draw_world_callout(anchor_world: Vector2, offset_px: Vector2, text: String, bg: Color, border: Color, text_col: Color) -> void:
+static func badge_callout_style(badge_kind: String) -> Dictionary:
+	match badge_kind:
+		"BROKEN":
+			return {"text": "파괴됨", "bg": Color(0.165, 0.035, 0.055, 0.95), "border": Color("ff4757"), "fg": Color("ffe0e2")}
+		"LOW_CORE":
+			return {"text": "코어 용량 부족", "bg": Color(0.180, 0.035, 0.082, 0.95), "border": Color("ff477e"), "fg": Color("ffe2ec")}
+		"NO_POWER":
+			return {"text": "전력 없음", "bg": Color(0.160, 0.095, 0.025, 0.95), "border": Color("ffae42"), "fg": Color("fff0c4")}
+		"NO_ACCESS":
+			return {"text": "이동 불가", "bg": Color(0.155, 0.042, 0.065, 0.95), "border": Color("ff5c66"), "fg": Color("ffe0e4")}
+		"NO_AMMO":
+			return {"text": "탄약 없음", "bg": Color(0.160, 0.095, 0.025, 0.95), "border": Color("ffae42"), "fg": Color("fff0c4")}
+		"OVERHEAT":
+			return {"text": "과열 경고", "bg": Color(0.180, 0.055, 0.025, 0.95), "border": Color("ff6e38"), "fg": Color("ffe6d2")}
+	return {}
+
+## 현재 화면에 표시 중인 상태 뱃지 중 함선 외곽에 위치한 대표 1개만 텍스트 콜아웃 대상으로 선정
+func pick_outer_badge_callout(avoid_world_pts: Array[Vector2] = []) -> Dictionary:
+	if player == null or player.model == null or player.interior == null:
+		return {}
+	if view_mode == "exterior" or view_mode == "crew_walk":
+		return {}
+	var sim: ShipInteriorSim = player.interior
+	var badge_t := sim._resolve_badge_time(-1.0)
+	if not ShipInteriorSim.is_badge_visible_at(badge_t):
+		return {}
+	var is_clean := (view_mode == "interior")
+	var is_cooling := (view_mode == "cooling")
+	var blocked_cells: Dictionary = {}
+	if is_clean:
+		var wi := sim.compute_crew_walkability()
+		for uc in (wi.unreachable_room_cells as Array):
+			blocked_cells[uc as Vector2i] = true
+		for ic in (wi.isolated_corridor_cells as Array):
+			blocked_cells[ic as Vector2i] = true
+
+	var origin := player.global_position
+	var best: Dictionary = {}
+	var best_score := -999999.0
+	for p in player.model.parts:
+		var bkind := ""
+		if is_cooling:
+			if p.hp <= 0.0 or str(sim.part_status.get(p.uid, "")) == "BROKEN":
+				bkind = "BROKEN"
+			elif float(sim.part_temp_c.get(p.uid, 24.0)) >= 75.0:
+				bkind = "OVERHEAT"
+		else:
+			bkind = sim.get_part_displayed_badge(p, badge_t, is_clean, blocked_cells)
+		if bkind.is_empty():
+			continue
+		var st := badge_callout_style(bkind)
+		if st.is_empty():
+			continue
+		var wpos := player.to_global(p.local_center_px())
+		var rel := wpos - origin
+		# 함선 외곽(중심에서 멀수록 + 좌측/상좌측 외곽 우선)을 선택하여 우하단 "발화 구역"·우측 "설치 가능"과 겹치지 않게 배치
+		var score := rel.length() * 1.15 + maxf(0.0, -rel.x) * 0.55 - absf(rel.y) * 0.10
+		for av in avoid_world_pts:
+			if wpos.distance_to(av) < BalanceData.CELL * 2.2:
+				score -= 140.0
+		if score > best_score:
+			best_score = score
+			best = {
+				"part": p,
+				"badge": bkind,
+				"text": str(st.text),
+				"bg": st.bg,
+				"border": st.border,
+				"fg": st.fg,
+				"world_pos": wpos,
+			}
+	return best
+
+func _draw_world_callout(anchor_world: Vector2, offset_px: Vector2, text: String, bg: Color, border: Color, text_col: Color, align_right: bool = false) -> void:
 	var font := _ui_font if _ui_font != null else ThemeDB.fallback_font
 	if font == null or camera == null:
 		return
@@ -3887,6 +4017,8 @@ func _draw_world_callout(anchor_world: Vector2, offset_px: Vector2, text: String
 	var pad := Vector2(12.0, 7.0) * clampf(inv_z, 0.75, 1.85)
 	var box_sz := text_sz + pad * 2.0
 	var box_pos := anchor_world + offset_px * clampf(inv_z, 0.75, 1.85)
+	if align_right:
+		box_pos.x -= box_sz.x
 
 	# 화면 좌우 클리핑 방지 클램프
 	var vp := get_viewport_rect().size
@@ -3928,7 +4060,11 @@ func _draw() -> void:
 	var cs := BalanceData.CELL
 	var half := cs * 0.5
 	var origin := player.global_position
-	var span_r := maxf(player.hull_bound_radius + 48.0, 168.0)
+	var axis_yb := get_symmetry_axis_world_y_bounds()
+	var span_r := maxf(
+		maxf(player.hull_bound_radius + 48.0, 168.0),
+		maxf(absf(axis_yb.x - origin.y), absf(axis_yb.y - origin.y)) + 48.0
+	)
 
 	# 0) 은은한 설계도 격자 (함선 로컬 셀 정렬)
 	draw_set_transform(player.global_position, player.global_rotation)
@@ -4095,8 +4231,10 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0)
 
 	# 3) 화면 정렬 시안·적색 콜아웃 배지 ("설치 가능" / "재설치 가능" / "강제 덮어쓰기" / "발화 구역 · 설치 불가")
+	var avoid_callout_pts: Array[Vector2] = []
 	if not remove_mode and active_socket.x != 999 and not get_active_place_kind().is_empty():
 		var sock_world := player.to_global(Vector2(active_socket) * cs)
+		avoid_callout_pts.append(sock_world)
 		var callout_txt := "강제 덮어쓰기" if (overwrite_mode and hover_preview_anchor.x != 999) else ("재설치 가능" if has_reinstall_part() else "설치 가능")
 		var c_bg := Color(0.20, 0.13, 0.03, 0.94) if (overwrite_mode and hover_preview_anchor.x != 999) else Color(0.035, 0.133, 0.188, 0.94)
 		var c_bd := Color("f5b544") if (overwrite_mode and hover_preview_anchor.x != 999) else Color("46d8ea")
@@ -4112,6 +4250,7 @@ func _draw() -> void:
 
 	if exhaust_callout_cell.x != 9999:
 		var ex_world := player.to_global(Vector2(exhaust_callout_cell) * cs)
+		avoid_callout_pts.append(ex_world)
 		_draw_world_callout(
 			ex_world + Vector2(half * 0.75, 0.0),
 			Vector2(34.0, -6.0),
@@ -4119,4 +4258,21 @@ func _draw() -> void:
 			Color(0.145, 0.047, 0.078, 0.95),
 			Color("e24c56"),
 			Color("ffe0e2")
+		)
+
+	# 3b) 상태 뱃지 중 함선 외곽 대표 1개만 텍스트 설명 콜아웃 표시 ("이동 불가", "전력 없음", "코어 용량 부족", "파괴됨" 등)
+	var badge_callout := pick_outer_badge_callout(avoid_callout_pts)
+	if not badge_callout.is_empty():
+		var b_world: Vector2 = badge_callout.world_pos
+		var go_left := (b_world.x <= origin.x + 1.0)
+		var anchor_pt := b_world + Vector2(-half * 0.65 if go_left else half * 0.65, 0.0)
+		var off_px := Vector2(-34.0, -14.0) if go_left else Vector2(34.0, -14.0)
+		_draw_world_callout(
+			anchor_pt,
+			off_px,
+			str(badge_callout.text),
+			badge_callout.bg as Color,
+			badge_callout.border as Color,
+			badge_callout.fg as Color,
+			go_left
 		)
