@@ -1320,14 +1320,16 @@ func _run() -> void:
 	cc_bar.queue_free()
 	await process_frame
 
-	# 22. BuildMode 뷰 모드 선택 (내부/외장/크루이동/전력망) & 크루 이동 가능 영역 뷰모드 정밀 검증
+	# 22. BuildMode 뷰 모드 선택 (내부/외장/크루이동/전력망/냉각관) & 크루 이동 가능 영역 · 전력 오버레이 승조원 숨김 검증
 	var bm_view := (load("res://scenes/build_mode.tscn") as PackedScene).instantiate() as BuildMode
 	root.add_child(bm_view)
 	for _bv in 3:
 		await process_frame
 	assert(bm_view.view_mode == "interior" and bm_view.player.render_view_mode == "interior",
 		"BuildMode must default to interior view mode")
-	assert(bm_view._view_mode_buttons.size() == 4, "BuildMode must expose all 4 view mode buttons")
+	assert(bm_view.player.build_clean_view and bm_view.player.hide_crew_in_power_overlay,
+		"BuildMode must enable bright clean build view and hide crew in power overlay")
+	assert(bm_view._view_mode_buttons.size() == 5, "BuildMode must expose all 5 view mode buttons (incl. cooling)")
 	bm_view.cycle_view_mode()
 	assert(bm_view.view_mode == "exterior" and bm_view.player.render_view_mode == "exterior",
 		"cycle_view_mode must advance interior -> exterior")
@@ -1340,7 +1342,10 @@ func _run() -> void:
 		"cycle_view_mode must advance crew_walk -> power and enable power overlay")
 	assert(not bm_view._view_mode_legend_box.visible, "Crew walkability legend must hide outside crew_walk mode")
 	bm_view.cycle_view_mode()
-	assert(bm_view.view_mode == "interior", "cycle_view_mode must wrap power -> interior")
+	assert(bm_view.view_mode == "cooling" and bm_view.player.render_view_mode == "cooling" and not bm_view.player.show_power_overlay,
+		"cycle_view_mode must advance power -> cooling")
+	bm_view.cycle_view_mode()
+	assert(bm_view.view_mode == "interior", "cycle_view_mode must wrap cooling -> interior")
 
 	# oni_ftl_flagship 프리셋 로드 후 크루 이동 영역 분석 검증
 	assert(bm_view.load_preset("oni_ftl_flagship"), "Must load oni_ftl_flagship for crew walkability audit")
@@ -1579,16 +1584,23 @@ func _run() -> void:
 			assert(sm.bulkheads.has(mkey) and str(sm.bulkheads[mkey].kind) == str(bd24.kind),
 				"Preset %s asymmetric bulkhead edge %s vs %s" % [pid24, str(bk_v), mkey])
 
-	# 24b. 기존 설치물 터치 -> 장착 해제 + 해당 파트/회전각 선택 지정 -> 다시 터치 시 즉시 재장착 (단일셀 + 회전 + 멀티셀 2x2 검증)
-	assert(bm_sym.load_preset("deck_cruiser"), "Load symmetric deck_cruiser for tap-unequip-reattach test")
+	# 24b. 재설치 우선 슬롯(기본 선택 유지 + 좌하단 구조 위 표시) · 빠른 더블터치 제거 · 덮어쓰기 ON/OFF · 45° 무관 90° 회전 검증
+	assert(bm_sym.load_preset("deck_cruiser"), "Load symmetric deck_cruiser for unequip/reinstall/double-tap/overwrite test")
 	bm_sym.remove_mode = false
+	bm_sym.overwrite_mode = false
 	bm_sym.symmetry_enabled = true
 	bm_sym.set_symmetry_axis_step(0)
 	bm_sym.select_part_kind("cosmo_armor")
 	bm_sym.quarter_turn = 2
+	bm_sym._sync_toggle_buttons()
 	await process_frame
 
-	# 멀티셀(2x2) 갑판포(cosmo_cannon_deck, anchor=(1,1), 점유셀=(1,1),(2,1),(1,2),(2,2))의 비앵커 셀 (2,2)를 터치!
+	# 덮어쓰기 버튼이 제거 버튼 바로 왼쪽에 배치되어 있는지 확인
+	assert(bm_sym._overwrite_btn != null and bm_sym._remove_btn != null, "Overwrite button and remove button must exist")
+	assert(bm_sym._overwrite_btn.get_index() == bm_sym._remove_btn.get_index() - 1,
+		"Overwrite toggle button must be placed directly to the left of the remove button")
+
+	# 멀티셀(2x2) 갑판포(cosmo_cannon_deck, anchor=(1,1))의 비앵커 셀 (2,2)를 터치!
 	var deck_count_init := bm_sym.player.model.parts.size()
 	var deck_part := bm_sym.player.model.part_at(Vector2i(2, 2))
 	assert(deck_part != null and deck_part.kind == "cosmo_cannon_deck" and deck_part.cell == Vector2i(1, 1),
@@ -1601,42 +1613,83 @@ func _run() -> void:
 	t1_up.index = 0; t1_up.pressed = false; t1_up.position = tap_22_scr
 	bm_sym._unhandled_input(t1_up)
 
-	# 1차 터치 결과: 양현 갑판포 2기 장착 해제 + selected_kind="cosmo_cannon_deck" & quarter_turn=0 자동 선택 지정!
+	# 1차 터치 결과: 양현 갑판포 장착 해제 + 재설치 파트로 선택 + 좌하단 구조 위 플로팅 표시 + 기본 선택(cosmo_armor/turn=2/defense)은 유지!
 	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and bm_sym.player.model.part_at(Vector2i(2, -2)) == null,
 		"Tapping installed 2x2 deck cannon with symmetry ON must unequip both port and starboard deck cannons")
 	assert(bm_sym.player.model.parts.size() == deck_count_init - 2, "Unequipping mirrored pair must reduce part count by 2")
-	assert(bm_sym.selected_kind == "cosmo_cannon_deck" and bm_sym.quarter_turn == 0 and bm_sym._palette_filter == "weapon",
-		"Unequipping installed part must select its kind, restore its quarter_turn, and switch palette tab to its category")
+	assert(bm_sym.has_reinstall_part() and bm_sym.reinstall_kind == "cosmo_cannon_deck" and bm_sym.reinstall_turn == 0,
+		"Unequipping must set floating reinstall part (kind=cosmo_cannon_deck, turn=0)")
+	assert(bm_sym.selected_kind == "cosmo_armor" and bm_sym.quarter_turn == 2 and bm_sym._palette_filter == "defense",
+		"Unequipping into reinstall part must NOT alter base selected_kind, quarter_turn, or palette category")
+	assert(bm_sym._reinstall_panel.visible, "Floating reinstall part badge must be visible above bottom-left structure tab")
+	assert(bm_sym._reinstall_panel.get_global_rect().end.y <= bm_sym._bottom_dock_panel.get_global_rect().position.y + 1.0,
+		"Floating reinstall panel must sit directly above bottom dock's left structure tab")
 
-	# 같은 위치 (2,2)를 다시 터치 -> 기억된 원위치 앵커 (1,1) 및 대칭 (1,-2)에 즉시 재장착!
+	# 느린 재터치(>360ms 경과) -> 재설치 파트가 최우선으로 원위치 앵커 (1,1) 및 대칭 (1,-2)에 재장착되고 플로팅 슬롯 해제!
+	bm_sym._reinstall_source_msec = Time.get_ticks_msec() - 500
 	bm_sym._unhandled_input(t1_down)
 	bm_sym._unhandled_input(t1_up)
 	var re_stbd := bm_sym.player.model.part_at(Vector2i(2, 2))
 	var re_port := bm_sym.player.model.part_at(Vector2i(2, -2))
 	assert(re_stbd != null and re_stbd.kind == "cosmo_cannon_deck" and re_stbd.cell == Vector2i(1, 1),
-		"Tapping the same spot again must re-equip the 2x2 deck cannon at its exact original anchor (1,1)")
+		"Tapping after double-tap window must prioritize reinstalling 2x2 deck cannon at anchor (1,1)")
 	assert(re_port != null and re_port.kind == "cosmo_cannon_deck" and re_port.cell == Vector2i(1, -2),
 		"Re-equipping with symmetry ON must also restore the mirrored twin at (1,-2)")
-	assert(bm_sym.player.model.parts.size() == deck_count_init, "Part count must be fully restored after re-tap")
+	assert(not bm_sym.has_reinstall_part() and not bm_sym._reinstall_panel.visible,
+		"Reinstall part badge must clear after reinstalling")
+	assert(bm_sym.player.model.parts.size() == deck_count_init, "Part count must be fully restored after reinstall")
 
-	# 회전된 파츠(turn=1) 터치 시 회전각까지 그대로 승계되는지 검증
-	assert(bm_sym.load_preset("oni_ftl_flagship"), "Load symmetric oni_ftl_flagship for rotated part pick test")
+	# 빠른 더블 터치(<=360ms 연속 2회 터치) -> 해당 파트 즉시 제거 + 재설치 파트 폐기!
+	bm_sym._unhandled_input(t1_down)
+	bm_sym._unhandled_input(t1_up)
+	assert(bm_sym.has_reinstall_part(), "First tap of double-tap lifts part into reinstall slot")
+	bm_sym._unhandled_input(t1_down)
+	bm_sym._unhandled_input(t1_up)
+	assert(bm_sym.player.model.part_at(Vector2i(2, 2)) == null and not bm_sym.has_reinstall_part() and not bm_sym._reinstall_panel.visible,
+		"Rapid double-tap must permanently remove the part and clear the reinstall slot")
+	assert(bm_sym.selected_kind == "cosmo_armor", "Rapid double-tap remove must preserve base selected_kind")
+
+	# 덮어쓰기 ON 모드 검증: 기존 파츠 위 터치 시 기본 선택 파츠로 즉시 덮어쓰기!
+	assert(bm_sym.load_preset("oni_ftl_flagship"), "Load oni_ftl_flagship for overwrite & rotated reinstall test")
 	bm_sym.symmetry_enabled = false
 	bm_sym.quarter_turn = 0
 	bm_sym.select_part_kind("cosmo_armor")
-	# (-1, 0)에는 turn=1 인 cosmo_conveyor가 설치되어 있음 (코어와 (-2,0) 복도가 양옆에서 지지하거나 우회 복도로 연결 유지!)
+	# (-1, 0) 회전된 cosmo_conveyor(turn=1) 장착 해제 -> 재설치 파트 회전각 승계 + 기본 선택 유지 검증
 	var conv_part := bm_sym.player.model.part_at(Vector2i(-1, 0))
 	assert(conv_part != null and conv_part.kind == "cosmo_conveyor" and conv_part.quarter_turn == 1,
 		"Expected rotated cosmo_conveyor (turn=1) at (-1,0)")
 	var w_conv := bm_sym.player.to_global(Vector2(-1, 0) * Balance.CELL)
-	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping installed conveyor at (-1,0) must unequip & pick it")
+	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping installed conveyor at (-1,0) must unequip into reinstall slot")
 	assert(bm_sym.player.model.part_at(Vector2i(-1, 0)) == null, "Conveyor at (-1,0) must be unequipped")
-	assert(bm_sym.selected_kind == "cosmo_conveyor" and bm_sym.quarter_turn == 1 and bm_sym._rotate_btn_label.text == "회전 90°",
-		"Picking rotated conveyor must set selected_kind=cosmo_conveyor and quarter_turn=1 (회전 90°)")
-	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping (-1,0) again must re-equip rotated conveyor")
+	assert(bm_sym.reinstall_kind == "cosmo_conveyor" and bm_sym.reinstall_turn == 1 and bm_sym._rotate_btn_label.text == "회전 90°",
+		"Unequipping rotated conveyor must set reinstall_kind=cosmo_conveyor and reinstall_turn=1 (회전 90°)")
+	assert(bm_sym.selected_kind == "cosmo_armor" and bm_sym.quarter_turn == 0,
+		"Base selected_kind and quarter_turn must remain unchanged while reinstall part is active")
+	bm_sym._reinstall_source_msec = Time.get_ticks_msec() - 500
+	assert(bm_sym.try_interact_world(w_conv, false, true), "Tapping (-1,0) again must prioritize reinstalling rotated conveyor")
 	var conv_re := bm_sym.player.model.part_at(Vector2i(-1, 0))
 	assert(conv_re != null and conv_re.kind == "cosmo_conveyor" and conv_re.quarter_turn == 1,
 		"Re-equipped conveyor must preserve quarter_turn=1 at (-1,0)")
+
+	# 덮어쓰기 ON 토글 -> (-1, 0) 컨베이어를 cosmo_armor로 즉시 덮어쓰기!
+	bm_sym.toggle_overwrite_mode()
+	assert(bm_sym.overwrite_mode and bm_sym._overwrite_btn_label.text == "덮어쓰기 ON", "Overwrite toggle must turn ON")
+	assert(bm_sym.try_interact_world(w_conv, false, true), "Overwrite ON must replace conveyor at (-1,0) with cosmo_armor")
+	var ov_p := bm_sym.player.model.part_at(Vector2i(-1, 0))
+	assert(ov_p != null and ov_p.kind == "cosmo_armor", "Overwritten cell (-1,0) must now hold cosmo_armor")
+	bm_sym.toggle_overwrite_mode()
+	assert(not bm_sym.overwrite_mode and bm_sym._overwrite_btn_label.text == "덮어쓰기 OFF", "Overwrite toggle must turn OFF")
+
+	# 회전 버튼 45° 미고려 검증: 함체 45° ON 상태에서 회전 버튼 클릭 시 팔레트/미리보기 카드는 순수 90° 회전(diagonal_45=false)!
+	bm_sym.toggle_diagonal_45()
+	assert(bm_sym.player.model.diagonal_45, "Hull 45-degree mode must be ON")
+	bm_sym.quarter_turn = 0
+	bm_sym.rotate_part()
+	assert(bm_sym.quarter_turn == 1 and bm_sym._rotate_btn_label.text == "회전 90°",
+		"Rotate button must rotate purely in 90-degree increments ignoring 45-degree hull tilt")
+	var armor_card: Variant = bm_sym._part_buttons.get("cosmo_armor", null)
+	assert(armor_card != null and not bool(armor_card.diagonal_45) and int(armor_card.quarter_turn) == 1,
+		"Palette part card must ignore 45-degree hull state on rotate_part()")
 
 	# 코어 터치 시 장착 해제 거부 검증
 	assert(not bm_sym.try_interact_world(bm_sym.player.to_global(Vector2.ZERO), false, true),

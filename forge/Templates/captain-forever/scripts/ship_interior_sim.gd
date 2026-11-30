@@ -1593,45 +1593,45 @@ func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2
 	var hs := cs * 0.47
 	var box_sz := Vector2(hs * 2.0, hs * 2.0)
 
-	# 1) 비통행 장갑/구조체 (어두운 슬레이트 + 대각 빗금)
+	# 1) 비통행 장갑/구조체 (강하게 어둡게 처리하여 이동 가능 영역과 선명히 대비)
 	for sc in (info.solid_cells as Array):
 		var cpos := Vector2(sc as Vector2i) * cs + offset
 		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.05, 0.08, 0.14, 0.54), true)
-		canvas.draw_rect(r, Color(0.36, 0.44, 0.56, 0.46), false, 1.1)
-		canvas.draw_line(r.position + Vector2(5, 5), r.end - Vector2(5, 5), Color(0.45, 0.54, 0.66, 0.34), 1.2)
+		canvas.draw_rect(r, Color(0.02, 0.04, 0.09, 0.74), true)
+		canvas.draw_rect(r, Color(0.24, 0.32, 0.44, 0.36), false, 1.0)
+		canvas.draw_line(r.position + Vector2(6, 6), r.end - Vector2(6, 6), Color(0.32, 0.40, 0.52, 0.24), 1.0)
 
-	# 2) 이동 불가 기능 구획 (코랄 레드 경고 + X 표시)
+	# 2) 이동 불가 기능 구획 (어두운 배경 + 코랄 레드 경고 + 이동 불가 뱃지)
 	for uc in (info.unreachable_room_cells as Array):
 		var cpos := Vector2(uc as Vector2i) * cs + offset
 		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.98, 0.24, 0.30, 0.36), true)
-		canvas.draw_rect(r, Color(1.0, 0.46, 0.50, 0.92), false, 1.9)
-		canvas.draw_line(cpos + Vector2(-7, -7), cpos + Vector2(7, 7), Color(1.0, 0.58, 0.60, 0.85), 2.0)
-		canvas.draw_line(cpos + Vector2(-7, 7), cpos + Vector2(7, -7), Color(1.0, 0.58, 0.60, 0.85), 2.0)
+		canvas.draw_rect(r, Color(0.10, 0.03, 0.05, 0.72), true)
+		canvas.draw_rect(r, Color(1.0, 0.38, 0.42, 0.90), false, 1.8)
+		canvas.draw_line(cpos + Vector2(-6, -6), cpos + Vector2(6, 6), Color(1.0, 0.52, 0.56, 0.85), 1.9)
+		canvas.draw_line(cpos + Vector2(-6, 6), cpos + Vector2(6, -6), Color(1.0, 0.52, 0.56, 0.85), 1.9)
 
-	# 3) 고립 복도 (앰버 주황 경고)
+	# 3) 고립 복도 (어두운 배경 + 앰버 주황 경고)
 	for ic in (info.isolated_corridor_cells as Array):
 		var cpos := Vector2(ic as Vector2i) * cs + offset
 		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(1.0, 0.68, 0.16, 0.38), true)
-		canvas.draw_rect(r, Color(1.0, 0.84, 0.36, 0.94), false, 2.0)
-		canvas.draw_arc(cpos, 7.5, 0.0, TAU, 14, Color(1.0, 0.86, 0.42, 0.92), 2.0)
+		canvas.draw_rect(r, Color(0.12, 0.07, 0.02, 0.70), true)
+		canvas.draw_rect(r, Color(1.0, 0.78, 0.28, 0.92), false, 1.9)
+		canvas.draw_arc(cpos, 7.0, 0.0, TAU, 14, Color(1.0, 0.84, 0.38, 0.90), 1.9)
 
-	# 4) 접근 가능 기능 구획 (스카이 블루/틸)
+	# 4) 접근 가능 기능 구획 (밝은 스카이 시안 강조)
 	for arc in (info.reachable_room_cells as Array):
 		var cpos := Vector2(arc as Vector2i) * cs + offset
 		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.18, 0.72, 1.0, 0.30), true)
-		canvas.draw_rect(r, Color(0.42, 0.88, 1.0, 0.82), false, 1.6)
+		canvas.draw_rect(r, Color(0.24, 0.84, 1.0, 0.28), true)
+		canvas.draw_rect(r, Color(0.56, 0.96, 1.0, 0.94), false, 2.0)
 
-	# 5) 연결 통로 (에메랄드 그린)
+	# 5) 연결 통로 (환하게 빛나는 에메랄드 그린 강조)
 	for cc in (info.corridor_cells as Array):
 		var cpos := Vector2(cc as Vector2i) * cs + offset
 		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.14, 0.90, 0.56, 0.38), true)
-		canvas.draw_rect(r, Color(0.36, 1.0, 0.72, 0.94), false, 2.1)
-		canvas.draw_circle(cpos, 3.0, Color(0.55, 1.0, 0.82, 0.88))
+		canvas.draw_rect(r, Color(0.20, 0.96, 0.64, 0.36), true)
+		canvas.draw_rect(r, Color(0.48, 1.0, 0.80, 0.98), false, 2.3)
+		canvas.draw_circle(cpos, 3.2, Color(0.72, 1.0, 0.90, 0.94))
 
 	# 6) 가속 컨베이어 통로 (아쿠아 시안 + 방향 화살표)
 	for cv in (info.conveyor_cells as Array):
@@ -3847,8 +3847,134 @@ static func draw_status_badge(canvas: CanvasItem, badge_kind: String, pos: Vecto
 			canvas.draw_arc(pos, r, 0.0, TAU, 16, Color("ff6e38"), rw)
 			canvas.draw_circle(pos, 3.6, Color("ff9b42"))
 			canvas.draw_circle(pos, 1.8, Color("fff0b0"))
+		"NO_ACCESS":
+			# 이동 불가 경고 뱃지 (코랄/앰버 원 + 보행 차단 사선)
+			canvas.draw_circle(pos, r, Color(0.18, 0.04, 0.06, 0.95))
+			canvas.draw_arc(pos, r, 0.0, TAU, 16, Color("ff5c66"), rw)
+			canvas.draw_circle(pos + Vector2(0.0, -3.4), 1.9, Color("ffd4d8"))
+			canvas.draw_line(pos + Vector2(0.0, -1.2), pos + Vector2(0.0, 2.4), Color("ffd4d8"), 1.6, true)
+			canvas.draw_line(pos + Vector2(0.0, 2.4), pos + Vector2(-2.2, 5.2), Color("ffd4d8"), 1.5, true)
+			canvas.draw_line(pos + Vector2(0.0, 2.4), pos + Vector2(2.2, 5.2), Color("ffd4d8"), 1.5, true)
+			canvas.draw_line(pos + Vector2(-5.2, -5.2), pos + Vector2(5.2, 5.2), Color("ff5c66"), 2.1, true)
 
-func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, show_power_grid: bool = false, crew_size: float = 28.0) -> void:
+## 기본 빌드 모드 전용 클린 뱃지 렌더러 (환한 파트 아이콘 유지 + 전력 없음 / 이동 불가 뱃지만 깔끔히 표시, 승조원·배관 없음)
+func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
+	if model == null:
+		return
+	model._ensure_index()
+	var walk_info := compute_crew_walkability()
+	var blocked_cells: Dictionary = {}
+	for uc in (walk_info.unreachable_room_cells as Array):
+		blocked_cells[uc as Vector2i] = true
+	for ic in (walk_info.isolated_corridor_cells as Array):
+		blocked_cells[ic as Vector2i] = true
+
+	for p in model.parts:
+		if p.kind == "core" or p.hp <= 0.0:
+			continue
+		var need_power := (str(part_status.get(p.uid, "")) == "NO_POWER")
+		var no_access := false
+		for pc in p.cells():
+			if blocked_cells.has(pc):
+				no_access = true
+				break
+		if not need_power and not no_access:
+			continue
+		var center := p.local_center_px() + offset
+		if need_power and no_access:
+			draw_status_badge(canvas, "NO_POWER", center + Vector2(-9.5, 0.0))
+			draw_status_badge(canvas, "NO_ACCESS", center + Vector2(9.5, 0.0))
+		elif need_power:
+			draw_status_badge(canvas, "NO_POWER", center)
+		else:
+			draw_status_badge(canvas, "NO_ACCESS", center)
+
+## 냉각 파이프 오버레이 전용 렌더러 (비냉각 구역 어둡게 + ONI 냉각 배관·냉각수 패킷·열원/라디에이터 강조, 승조원 없음)
+func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
+	if model == null:
+		return
+	model._ensure_index()
+	var alive_sig := _compute_alive_signature()
+	if _overlay_geom_dirty or _last_overlay_model_rev != model.revision or _last_overlay_alive_sig != alive_sig:
+		_rebuild_overlay_geometry(alive_sig)
+	var now_s := float(Time.get_ticks_msec()) * 0.001
+	var cs := BalanceData.CELL
+	var hs := cs * 0.47
+	var box_sz := Vector2(hs * 2.0, hs * 2.0)
+
+	# 1) 셀별 냉각/열 상태 음영 (비냉각 셀 어둡게, 냉각 파이프/냉각기/발열 파트 강조)
+	for p in model.parts:
+		var spec := p.spec()
+		var is_cooler := (p.kind == "oni_cooler" or p.kind == "cooler" or p.kind == "cosmo_thermal_radiator")
+		var is_heat_src := (float(spec.get("heat", 0.0)) > 0.0 or float(spec.get("power_output", 0.0)) > 0.0 or str(spec.get("actuator", "")) != "" or str(spec.get("category", "")) == "weapon")
+		for pc in p.cells():
+			var cpos := Vector2(pc) * cs + offset
+			var r := Rect2(cpos - Vector2(hs, hs), box_sz)
+			var has_pipe := cooling_pipes.has(pc)
+			if is_cooler:
+				canvas.draw_rect(r, Color(0.10, 0.72, 0.96, 0.34), true)
+				canvas.draw_rect(r, Color(0.46, 0.96, 1.0, 0.95), false, 2.2)
+			elif has_pipe:
+				canvas.draw_rect(r, Color(0.08, 0.44, 0.68, 0.24), true)
+				canvas.draw_rect(r, Color(0.32, 0.88, 1.0, 0.72), false, 1.4)
+			elif is_heat_src:
+				canvas.draw_rect(r, Color(0.32, 0.12, 0.06, 0.44), true)
+				canvas.draw_rect(r, Color(1.0, 0.56, 0.28, 0.72), false, 1.4)
+			else:
+				canvas.draw_rect(r, Color(0.02, 0.04, 0.09, 0.66), true)
+
+	# 2) ONI 냉각 파이프 강조 렌더링 (1티어 일반관 / 2티어 방열관 + 발광 코어)
+	if not cooling_pipes.is_empty():
+		var glow1 := Color(0.24, 0.78, 1.0, 0.45)
+		var pcol1 := Color(0.42, 0.92, 1.0, 0.96)
+		var glow2 := Color(0.38, 0.96, 1.0, 0.55)
+		var pcol2 := Color(0.76, 0.99, 1.0, 1.0)
+		if offset == Vector2.ZERO:
+			if not _pipe_segs_t1.is_empty():
+				canvas.draw_multiline(_pipe_segs_t1, glow1, 6.2)
+				canvas.draw_multiline(_pipe_segs_t1, pcol1, 3.0)
+			if not _pipe_segs_t2.is_empty():
+				canvas.draw_multiline(_pipe_segs_t2, glow2, 7.6)
+				canvas.draw_multiline(_pipe_segs_t2, pcol2, 3.8)
+		else:
+			for i in range(0, _pipe_segs_t1.size(), 2):
+				canvas.draw_line(_pipe_segs_t1[i] + offset, _pipe_segs_t1[i + 1] + offset, glow1, 6.2)
+				canvas.draw_line(_pipe_segs_t1[i] + offset, _pipe_segs_t1[i + 1] + offset, pcol1, 3.0)
+			for i in range(0, _pipe_segs_t2.size(), 2):
+				canvas.draw_line(_pipe_segs_t2[i] + offset, _pipe_segs_t2[i + 1] + offset, glow2, 7.6)
+				canvas.draw_line(_pipe_segs_t2[i] + offset, _pipe_segs_t2[i + 1] + offset, pcol2, 3.8)
+		# 파이프 노드 접합 점
+		for pcell_v in cooling_pipes.keys():
+			var pcell: Vector2i = pcell_v
+			if model.part_at(pcell) == null:
+				continue
+			var ptier := int(cooling_pipes[pcell])
+			var np := Vector2(pcell) * cs + offset + Vector2(-4.0, 4.0)
+			canvas.draw_circle(np, 4.0 if ptier >= 2 else 3.1, pcol2 if ptier >= 2 else pcol1)
+
+	# 3) 활성 냉각기/방열기 회전 링 & 냉각수 패킷 흐름
+	for cp_part in _cooler_parts_cache:
+		if cp_part.hp > 0.0:
+			var cp_pos := cp_part.local_center_px() + offset
+			canvas.draw_arc(cp_pos, 13.0, now_s * 2.6, now_s * 2.6 + PI * 1.45, 16, Color("56f7ff"), 2.6)
+			canvas.draw_arc(cp_pos, 8.5, -now_s * 3.1, -now_s * 3.1 + PI * 1.15, 14, Color("c4fdff"), 1.8)
+	for pkt in coolant_packets:
+		var c_from := Vector2(pkt.cell as Vector2i) * cs + offset + Vector2(-4.0, 4.0)
+		var c_to := Vector2(pkt.next_cell as Vector2i) * cs + offset + Vector2(-4.0, 4.0)
+		var dpos := c_from.lerp(c_to, clampf(float(pkt.t), 0.0, 1.0))
+		var heat_r := clampf((float(pkt.temp_c) - 8.0) / 68.0, 0.0, 1.0)
+		var dcol := Color("46f8ff").lerp(Color("ff8438"), heat_r)
+		canvas.draw_circle(dpos, 5.2, dcol)
+		canvas.draw_circle(dpos, 2.4, Color.WHITE)
+
+	# 4) 과열 경고 뱃지
+	for p in model.parts:
+		if p.hp <= 0.0:
+			continue
+		if float(part_temp_c.get(p.uid, 24.0)) >= 75.0:
+			draw_status_badge(canvas, "OVERHEAT", p.local_center_px() + offset)
+
+func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, show_power_grid: bool = false, crew_size: float = 28.0, show_crew: bool = true, show_cooling_grid: bool = true) -> void:
 	if model == null:
 		return
 	model._ensure_index()
@@ -3870,7 +3996,7 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 		canvas.draw_circle(gpos + swirl, 8.5 * gstr + 2.0, Color(0.56, 1.0, 0.38, 0.42 * gstr))
 		canvas.draw_circle(gpos - swirl * 0.7, 5.0 * gstr + 1.5, Color(0.76, 0.38, 1.0, 0.45 * gstr))
 
-	if not cooling_pipes.is_empty():
+	if show_cooling_grid and not cooling_pipes.is_empty():
 		var pcol1 := Color(0.18, 0.62, 0.86, 0.65)
 		var pcol2 := Color(0.22, 0.88, 1.0, 0.78)
 		if offset == Vector2.ZERO:
@@ -4070,6 +4196,8 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 			canvas.draw_rect(rbar, Color(0.55, 1.0, 0.84, 0.85), false, 1.0)
 
 	# 4. Authentic FTL Crew Visuals
+	if not show_crew:
+		return
 	for c in crew:
 		if float(c.hp) <= 0.0:
 			continue
