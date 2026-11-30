@@ -1,0 +1,2714 @@
+{
+  "version": 1,
+  "summary": {
+    "total_original_shaders": 149,
+    "restored_gdshaders": 18,
+    "covered_original_sources": 61,
+    "by_category": {
+      "backgrounds": 2,
+      "common_effects": 15,
+      "crew": 10,
+      "galaxy_map": 1,
+      "gui": 24,
+      "modes": 2,
+      "nebulas": 8,
+      "planets": 4,
+      "post_shaders": 4,
+      "root": 9,
+      "ships": 42,
+      "shots": 20,
+      "statuses": 8
+    }
+  },
+  "restored_ports": [
+    {
+      "gdshader": "assets/shaders/shield_arc.gdshader",
+      "exists": true,
+      "bytes": 3077,
+      "sha256": "2f232c608de9345f91df718fd92f0da691b37bf643a3c9c86015915105d4ba3d",
+      "sources": [
+        "ships/terran/shield_gen_small/shield.shader",
+        "ships/terran/shield_gen_small/shield_overload.shader"
+      ],
+      "effect": "Arc energy shield plasma wave, hex damage shimmer, power ramp & hit flash"
+    },
+    {
+      "gdshader": "assets/shaders/ion_beam.gdshader",
+      "exists": true,
+      "bytes": 2414,
+      "sha256": "96a237ccd6d0751c9ec1f1c01b54ab249625ff9872c962d5c0918423de3ad8aa",
+      "sources": [
+        "shots/ion_beam/ion_beam.shader",
+        "shots/ion_beam/ion_beam_overclocked.shader",
+        "shots/resonance_beam/resonance_beam_base.shader"
+      ],
+      "effect": "Dual-scrolling cylindrical plasma ion/resonance beam with pinched end caps"
+    },
+    {
+      "gdshader": "assets/shaders/thruster_plume.gdshader",
+      "exists": true,
+      "bytes": 3049,
+      "sha256": "8eb713211214261ac14c7914eec071c26267bf29fb8b9bda8b64b47c64cd203b",
+      "sources": [
+        "ships/terran/thruster_small/particles/thruster_plume.shader",
+        "ships/terran/thruster_small/particles/thruster_plume_light.shader",
+        "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_rocket.shader",
+        "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_light_rocket.shader"
+      ],
+      "effect": "Turbulent hot/cold/core exhaust plume & nozzle light with engine-room overclock overdrive"
+    },
+    {
+      "gdshader": "assets/shaders/shockwave.gdshader",
+      "exists": true,
+      "bytes": 2046,
+      "sha256": "6d5ce80c7fdc2bc1fbe870f0bd64aa60487d9b20cbb45db9061fdb405d74b4aa",
+      "sources": [
+        "ships/terran/reactor_small/particles/reactor_shockwave.shader",
+        "shots/missile_emp/particles/missile_emp_shockwave.shader",
+        "shots/missile_nuke/particles/missile_nuke_shockwave.shader",
+        "shots/missile_thermal/particles/missile_thermal_shockwave.shader"
+      ],
+      "effect": "Expanding shockwave ring with HE/Nuke/Meltdown blast & EMP sinusoidal waves"
+    },
+    {
+      "gdshader": "assets/shaders/fire_effect.gdshader",
+      "exists": true,
+      "bytes": 1829,
+      "sha256": "3b339634bcf138a7a06ea06c7a94e598152bf248b3c707946e5bbb044e1085fa",
+      "sources": [
+        "statuses/fire/particles/fire.shader"
+      ],
+      "effect": "Opposing dual-scroll fire noise mask with authentic Cosmoteer thermal color ramp"
+    },
+    {
+      "gdshader": "assets/shaders/tractor_beam.gdshader",
+      "exists": true,
+      "bytes": 1319,
+      "sha256": "4847b66b7e6003babc3cc09c454f52ec2d2f479d2703b662388aa6ecb80fcc51",
+      "sources": [
+        "shots/tractor_beam/tractor_beam.shader",
+        "shots/tractor_beam/tractor_beam_simple.shader",
+        "crew/salvage_beam.shader"
+      ],
+      "effect": "Travelling displacement wave rings & harmonic bands along tractor/manipulator beams"
+    },
+    {
+      "gdshader": "assets/shaders/planet_halo.gdshader",
+      "exists": true,
+      "bytes": 1495,
+      "sha256": "a0af1e9fb422fb45f8e847888758017cb3d0669ae25023eb0471a92e5c031921",
+      "sources": [
+        "planets/halo.shader",
+        "planets/planet.shader"
+      ],
+      "effect": "3D hemisphere-lit rotating atmospheric planetary corona halo"
+    },
+    {
+      "gdshader": "assets/shaders/nebula_shroud.gdshader",
+      "exists": true,
+      "bytes": 2986,
+      "sha256": "2643d2aa56e9d02855a7283cebb0e9e4c08e7e732316b0b0e4e4c051daa4bd0e",
+      "sources": [
+        "nebulas/nebula_base.shader",
+        "nebulas/electron/nebula_electron.shader",
+        "nebulas/ion_storm/nebula_ion_storm_lightning.shader",
+        "backgrounds/shroud.shader"
+      ],
+      "effect": "GPU space nebula clouds, Voronoi ion storm arcs, and circular sonar shroud sweep"
+    },
+    {
+      "gdshader": "assets/shaders/resonance_beam.gdshader",
+      "exists": true,
+      "bytes": 3588,
+      "sha256": "ca1d70437faa7b2d243a8ddd9d1362b2df5d5e1d0b980739d02e563c8c4c47f7",
+      "sources": [
+        "shots/resonance_beam/resonance_beam.shader",
+        "shots/resonance_beam/resonance_beam_hit.shader",
+        "shots/resonance_beam/resonance_beam_light.shader",
+        "shots/resonance_beam/resonance_beam_distortion.shader"
+      ],
+      "effect": "Thermal harmonic resonance wave beam with dilation ramp & polar hit shimmer (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/electric_lightning.gdshader",
+      "exists": true,
+      "bytes": 2746,
+      "sha256": "dbc9e4a44bd89612a2bf1cf656aa1d68ae01cbfc444ca81f642d349aff4b6060",
+      "sources": [
+        "shots/disruptor_bolt/particles/particle_lightning.shader",
+        "shots/missile_emp/particles/sprite_lightning.shader",
+        "shots/disruptor_bolt/particles/drain.shader",
+        "shots/ion_beam/particles/ion_storm.shader"
+      ],
+      "effect": "Forward/backward sawtooth electric lightning arcs & shield-drain sparks (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/ftl_warp.gdshader",
+      "exists": true,
+      "bytes": 3272,
+      "sha256": "b97711f7497c1de053506ff2b0b93685bfee1252e75beeb7d6096c32c3e993dd",
+      "sources": [
+        "ships/common/ftl_distortion.shader",
+        "ships/common/ftl_light_speed.shader",
+        "ships/terran/hyperdrive_beacon/hyperdrive_beacon.shader",
+        "ships/terran/hyperdrive_beacon/hyperdrive_beacon_simple.shader"
+      ],
+      "effect": "FTL warp ring distortion, light-speed streak stretch & polar beacon harmonic rings (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/heat_shimmer.gdshader",
+      "exists": true,
+      "bytes": 3023,
+      "sha256": "c873de1c3cab3a8803dc0c4bab7a3abf3f6c45f80f0c165ebb1f92b12573be93",
+      "sources": [
+        "statuses/heat/heat.shader",
+        "statuses/heat/heat_simple.shader",
+        "statuses/scorched/particles/scorched.shader",
+        "statuses/fire_foam/particles/fire_foam.shader",
+        "ships/terran/radiator/particles/radiator_heat_distortion.shader"
+      ],
+      "effect": "Dual-scroll ship-space thermal heat shimmer, scorched ember glow & fire-extinguisher foam (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/railgun_ring.gdshader",
+      "exists": true,
+      "bytes": 2795,
+      "sha256": "fe8e3fe3f14e9b135f3eacd3bb6e6cfb54e70837cf0a93fa66bce102e506572c",
+      "sources": [
+        "shots/bullet_railgun/particles/rings_distortion.shader",
+        "shots/chaingun_shot/chaingun_bullet.shader",
+        "shots/chaingun_shot/chaingun_distortion.shader"
+      ],
+      "effect": "Railgun electromagnetic radial shockwave distortion rings & Chaingun tracer stream (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/mine_armed.gdshader",
+      "exists": true,
+      "bytes": 1569,
+      "sha256": "f4c3bb57c85f43bdd1c9d265811436842c313a9cdca65a92e9a3f4b05f88e1c8",
+      "sources": [
+        "shots/mine/particles/mine_armed.shader"
+      ],
+      "effect": "Polar-coordinate segmented proximity-armed mine sensor ring & danger pulse (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/weapon_muzzle_flash.gdshader",
+      "exists": true,
+      "bytes": 2396,
+      "sha256": "c45917ee2d5d24b154d3a54e8881aaba2bc6e258f0b1b00089923511a403d92f",
+      "sources": [
+        "common_effects/fancy_light.shader",
+        "common_effects/point_light.shader",
+        "common_effects/particles/particle_light.shader",
+        "common_effects/particles/particle_light_directional.shader",
+        "common_effects/particles/particle_light_emissive.shader",
+        "common_effects/particles/particle_dissolve.shader"
+      ],
+      "effect": "Directional muzzle blast cone, emissive fancy_light bloom & dissolve fade at animated barrel tip (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/particle_distort.gdshader",
+      "exists": true,
+      "bytes": 2358,
+      "sha256": "dd8bf03715ab55685626ae7b5e16b3f5e5c6775f9b0b058cc32acb78b8de638a",
+      "sources": [
+        "common_effects/particles/particle_distort.shader",
+        "common_effects/particles/base_particle.shader",
+        "common_effects/particles/particle_lit.shader",
+        "common_effects/particles/particle_lit_additive.shader"
+      ],
+      "effect": "TwoColor noise-eroded plasma fireball & explosion blast distortion (REA TwoColorParticleQuadRenderer verified)"
+    },
+    {
+      "gdshader": "assets/shaders/beam_light_halo.gdshader",
+      "exists": true,
+      "bytes": 2226,
+      "sha256": "4e1140dfe5b13f03e45722543361b9dad1cbe3527a0f7f8a0bc0616ea9438ec3",
+      "sources": [
+        "common_effects/fancy_beam_light.shader",
+        "common_effects/basic_beam.shader",
+        "common_effects/base_beam.shader"
+      ],
+      "effect": "Capsule-segment beam light halo with reflective/additive/unlit falloff along ion/resonance/mining beams (REA BeamEffect verified)"
+    },
+    {
+      "gdshader": "assets/shaders/heat_absorb.gdshader",
+      "exists": true,
+      "bytes": 2238,
+      "sha256": "2d92506f8cd07b059027ca88aa11f3e7ea6cdef7e7c8c613c476d0ebe9f6ce4a",
+      "sources": [
+        "ships/terran/heat_exchanger/particles/heat_absorb.shader",
+        "ships/terran/radiator/radiator_line.shader",
+        "statuses/scorched/particles/scorched_simple.shader",
+        "statuses/fire/particles/fire_smoke.shader"
+      ],
+      "effect": "Sine-wave thermal/energy absorption stream, ion prism crystal refraction & scorched ember glow (REA ParticleEffect verified)"
+    }
+  ],
+  "shaders": [
+    {
+      "path": "backgrounds/background.shader",
+      "category": "backgrounds",
+      "bytes": 798,
+      "sha256": "a4256ed8c9f96134f6d545f69f7444394fd95eb886dc9a22b1b2da4a3d7d4844",
+      "includes": [
+        "../base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "backgrounds/shroud.shader",
+      "category": "backgrounds",
+      "bytes": 533,
+      "sha256": "996e88bb89bdc62c3e42db1b58519ecbf36b8f1e9286f6cb176ecff0a5e47558",
+      "includes": [
+        "../base.shader"
+      ],
+      "uniforms": [
+        "_blackAndWhiteFactor",
+        "_borderAddColor",
+        "_dimColor"
+      ],
+      "textures": [
+        "_sightTarget"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/nebula_shroud.gdshader"
+    },
+    {
+      "path": "base.shader",
+      "category": "root",
+      "bytes": 9524,
+      "sha256": "056a685268ef09870becc827a49e033e540880558d09a274d200a3bc992310f8",
+      "includes": [],
+      "uniforms": [
+        "_color",
+        "_gameTime",
+        "_globalAmbientLight",
+        "_globalDiffuseLight",
+        "_globalMinDiffuseLight",
+        "_globalSpecularLight",
+        "_lightNormal",
+        "_screenSize",
+        "_time",
+        "_transform",
+        "_viewportScale"
+      ],
+      "textures": [
+        "_diffuseTarget",
+        "_normalsTarget",
+        "_normalsTexture",
+        "_normalsXYTexture",
+        "_normalsZATexture",
+        "_stencilTarget",
+        "_texture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "base_atlas.shader",
+      "category": "root",
+      "bytes": 6792,
+      "sha256": "bdc7f445ee7e868e9c3485a38f6615ddb5d854d8d642315e259b695117075b5e",
+      "includes": [
+        "base.shader"
+      ],
+      "uniforms": [
+        "_roofBaseAlpha",
+        "_roofBaseTextureScale",
+        "_roofOpacity",
+        "_shipBounds"
+      ],
+      "textures": [
+        "_roofBaseTexture",
+        "_roofDecalsTarget"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "base_shipquad.shader",
+      "category": "root",
+      "bytes": 3813,
+      "sha256": "89e85f20bc82e8f315397efa55102a83a7e16da1c7b01f8d3cc82cf6824c3cde",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_invShipRotMatrix",
+        "_roofOpacity"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "common_effects/base_beam.shader",
+      "category": "common_effects",
+      "bytes": 4798,
+      "sha256": "e32c6da7905bd36c84bc873625f41391dd5c218c6e63c1e9c548ec20c9d5b1ab",
+      "includes": [
+        "../base.shader"
+      ],
+      "uniforms": [
+        "_extraBeginLength",
+        "_extraEndLength"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/beam_light_halo.gdshader"
+    },
+    {
+      "path": "common_effects/basic_beam.shader",
+      "category": "common_effects",
+      "bytes": 105,
+      "sha256": "e0c9fd4de2032fa5be5fa3240deb05c425eaea31553d38d28be7a12a6a1c7f1d",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/beam_light_halo.gdshader"
+    },
+    {
+      "path": "common_effects/fancy_beam_light.shader",
+      "category": "common_effects",
+      "bytes": 2626,
+      "sha256": "320c7b20d385e0c6900d4021df4327296accf5a59325f40634b88c4c2c5d98c1",
+      "includes": [
+        "base_beam.shader"
+      ],
+      "uniforms": [
+        "_baseExtraEndLength",
+        "_extraBeginLength",
+        "_extraEndLength",
+        "_litAdditiveStrength",
+        "_litReflectiveStrength",
+        "_nrmlStrengthLimit",
+        "_unlitAdditiveStrength",
+        "_z"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/beam_light_halo.gdshader"
+    },
+    {
+      "path": "common_effects/fancy_light.shader",
+      "category": "common_effects",
+      "bytes": 1525,
+      "sha256": "27d3a68e44b6d46a23749b19f01694cc0ce41e56b538affefc38ca0bebac5c16",
+      "includes": [
+        "../base.shader"
+      ],
+      "uniforms": [
+        "_litAdditiveStrength",
+        "_litReflectiveStrength",
+        "_nrmlStrengthLimit",
+        "_unlitAdditiveStrength",
+        "_z"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
+    },
+    {
+      "path": "common_effects/particles/base_particle.shader",
+      "category": "common_effects",
+      "bytes": 2137,
+      "sha256": "fd066d58e23c2963096b195b5e4f0c45646e0320d678b93ba391194eacc36002",
+      "includes": [
+        "../../base.shader"
+      ],
+      "uniforms": [
+        "_baseSize"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/particle_distort.gdshader"
+    },
+    {
+      "path": "common_effects/particles/particle_dissolve.shader",
+      "category": "common_effects",
+      "bytes": 391,
+      "sha256": "d9457b800177e58af1efca01761bca6140edf9dc7e07dd368e884501a3f71e28",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
+    },
+    {
+      "path": "common_effects/particles/particle_distort.shader",
+      "category": "common_effects",
+      "bytes": 1007,
+      "sha256": "b555296f630862a536bf542c545bf114cf265bee35cc6ca5b2486b27e9d4bf02",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_color2",
+        "_distortMultiplier",
+        "_erodeMultiplier",
+        "_noiseScale",
+        "_scrollSpeed"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/particle_distort.gdshader"
+    },
+    {
+      "path": "common_effects/particles/particle_light.shader",
+      "category": "common_effects",
+      "bytes": 894,
+      "sha256": "01c200a76d73671ab8da96a76a6586ebbf6bfd4971ae5ef5bc4cac94f6fcc007",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [
+        "_litAdditiveStrength",
+        "_litReflectiveStrength",
+        "_unlitAdditiveStrength",
+        "_z"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
+    },
+    {
+      "path": "common_effects/particles/particle_light_directional.shader",
+      "category": "common_effects",
+      "bytes": 1071,
+      "sha256": "aee0c5269d59f8fdcf0063d0d2502261b3e6f0e17a3e02c3b7ecb153b11b2322",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [
+        "_lightCenterOffset",
+        "_litAdditiveStrength",
+        "_litReflectiveStrength",
+        "_unlitAdditiveStrength",
+        "_z"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
+    },
+    {
+      "path": "common_effects/particles/particle_light_emissive.shader",
+      "category": "common_effects",
+      "bytes": 1069,
+      "sha256": "0b1f95e21c47e4e057e146cd5ef9ae377c4dc496e436a79925bd820448473a05",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [
+        "_emissiveStrength",
+        "_litAdditiveStrength",
+        "_litReflectiveStrength",
+        "_unlitAdditiveStrength",
+        "_z"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
+    },
+    {
+      "path": "common_effects/particles/particle_lit.shader",
+      "category": "common_effects",
+      "bytes": 386,
+      "sha256": "2c3e85553114d1a3b45dc667dbf1b5d8491a184285ece9268a0a0991c8002942",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/particle_distort.gdshader"
+    },
+    {
+      "path": "common_effects/particles/particle_lit_additive.shader",
+      "category": "common_effects",
+      "bytes": 397,
+      "sha256": "37fd4b3b1a808cf6d3588e0a841084f111692362b09123afcebb1903cabb820b",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/particle_distort.gdshader"
+    },
+    {
+      "path": "common_effects/particles/particle_normals.shader",
+      "category": "common_effects",
+      "bytes": 405,
+      "sha256": "a9308585a1cdbb6056cbee7b13b0d488f681ae4bfb077008a786848514b9084d",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "common_effects/particles/particle_normals_smoke.shader",
+      "category": "common_effects",
+      "bytes": 450,
+      "sha256": "aa4395c239db1ef267206eb1b00d510d66dcf2b0a26c71c09194266f1caff6fe",
+      "includes": [
+        "base_particle.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "common_effects/point_light.shader",
+      "category": "common_effects",
+      "bytes": 994,
+      "sha256": "0b96550a22df8b41fc49be93a9f6458358e199c739130733e1b4568d6e33e2c3",
+      "includes": [
+        "../base.shader"
+      ],
+      "uniforms": [
+        "_pointLightSource"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/weapon_muzzle_flash.gdshader"
+    },
+    {
+      "path": "crew/base_crew.shader",
+      "category": "crew",
+      "bytes": 1953,
+      "sha256": "84125cdd4da9708a283500645b084c4815f1cfca9aae98de4e272d1046890ff8",
+      "includes": [
+        "../base_atlas.shader"
+      ],
+      "uniforms": [
+        "_crewTime"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/construction_beam.shader",
+      "category": "crew",
+      "bytes": 1585,
+      "sha256": "9376e02b31dd487dac13e4dcff86d065e2365b234f3ec9053aa24281748b5172",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_coldColor",
+        "_endCapSize",
+        "_gradientColor",
+        "_gradientIntensity",
+        "_gradientPow",
+        "_hotColor",
+        "_startCapSize"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/crew.shader",
+      "category": "crew",
+      "bytes": 174,
+      "sha256": "3406f7e9c47bfd1de281465aaa0033eedb96b098bce5bf5ba7fed850283c38e8",
+      "includes": [
+        "base_crew.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/crew_icon.shader",
+      "category": "crew",
+      "bytes": 412,
+      "sha256": "cf56a574e91ca54d8944f57355baaf282dc0289792239479e8ab96a4f22b1a79",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_hairColor",
+        "_shirtColor",
+        "_skinColor"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/crew_lit.shader",
+      "category": "crew",
+      "bytes": 645,
+      "sha256": "5f5f63c6a3227f92756b5536007d17fb681e61fb171c70c59b76c5c557828389",
+      "includes": [
+        "base_crew.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/crew_normals.shader",
+      "category": "crew",
+      "bytes": 339,
+      "sha256": "f7edfc88c24d690e64443dfd54caf793e5bb9d41c658babfce4d4755ed113770",
+      "includes": [
+        "base_crew.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/crew_warning.shader",
+      "category": "crew",
+      "bytes": 426,
+      "sha256": "6b359f28f89365cdc18520ea6da03b3ecdf2b6e2a0104cf3908b3e3e7b81ae3e",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/crew_warning_circle.shader",
+      "category": "crew",
+      "bytes": 912,
+      "sha256": "398382f6f0386d398012cd608dc7036d8a66384aaf7379ecf66b5c56de2ff9a9",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_innerRadius",
+        "_thickness"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/particles/fire_death.shader",
+      "category": "crew",
+      "bytes": 1867,
+      "sha256": "344f3af0e6c5398ca6934fb91e3cc26cebf5a79d83989044ff5f41f72bb157bd",
+      "includes": [],
+      "uniforms": [
+        "_baseSize",
+        "_color",
+        "_transform"
+      ],
+      "textures": [
+        "_texture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "crew/salvage_beam.shader",
+      "category": "crew",
+      "bytes": 2447,
+      "sha256": "ff63ae02b1f9bb73673860fc9849a3cae4e9fa024666beea9f9e7130d0a8bf30",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_endCapSize",
+        "_gradientIntensity",
+        "_gradientPow",
+        "_noiseAmp",
+        "_sineAmp",
+        "_sineFreq",
+        "_startCapSize"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/tractor_beam.gdshader"
+    },
+    {
+      "path": "default.shader",
+      "category": "root",
+      "bytes": 73,
+      "sha256": "7232249776d45ca6161e23e1918f1fcd660ad374fdebadc03efea413d30f9e20",
+      "includes": [
+        "base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "galaxy_map/faction_border.shader",
+      "category": "galaxy_map",
+      "bytes": 289,
+      "sha256": "4bd2f59074c9676ff094a3dd96a8d8244b73be640fd7db643f05047b4399713a",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/blur.shader",
+      "category": "gui",
+      "bytes": 1425,
+      "sha256": "da704eddc92f16e6ae41cd7ba089e7ab3ffd58a18042f51fad3a472cfef8b653",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_blurDirection",
+        "_textureSize"
+      ],
+      "textures": [
+        "_mask"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/blur_fallback.shader",
+      "category": "gui",
+      "bytes": 288,
+      "sha256": "a8e7e36272fd84939a7d4094d0d3ec5155c8da0b58f3b38222ecdd4f3abaa114",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/disabled.shader",
+      "category": "gui",
+      "bytes": 349,
+      "sha256": "2c7bc7567928c05f5e6549b6ec78bd880759fbe7f43782efb679317491a9078e",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/circle_dotted.shader",
+      "category": "gui",
+      "bytes": 891,
+      "sha256": "e7c07cce545a6c3cce7e07735dee10da5bf7c999d3ca51e4904fcf9e2dce879d",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_innerRadius",
+        "_t",
+        "_thickness"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/comms/radio_underlay.shader",
+      "category": "gui",
+      "bytes": 1202,
+      "sha256": "e4760a38c36f07054e5f7a0f14c9dc04e506c5b091e91b3b49230677ec708371",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_radioDist",
+        "_radioFromLoc",
+        "_radioFromRadius",
+        "_radioSpeed",
+        "_radioToLoc",
+        "_radioToRadius"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/crew/crew_highlight.shader",
+      "category": "gui",
+      "bytes": 178,
+      "sha256": "c568b2011d8e6b56bedd3dfa3161b7052723a7b76dcddbf3b9fc2a060f713044",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/crew/role.shader",
+      "category": "gui",
+      "bytes": 527,
+      "sha256": "21421b9d2c5f80788e98b8e34fa11523f35f6675d47ab0ad6a40d83697bf10f8",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_shirtTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/designer/color_replace.shader",
+      "category": "gui",
+      "bytes": 205,
+      "sha256": "532d1f601b69cd6bda34183805465cb3e01506ed6c5eb071437194919da638da",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/designer/paintscheme_background.shader",
+      "category": "gui",
+      "bytes": 756,
+      "sha256": "d736a779f5cd656f74271f600e470af295862e4eb3a95b44be6436cfba0abc35",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_roofBaseColor",
+        "_roofBaseTextureScale",
+        "_roofDecalColor1",
+        "_roofDecalColor2",
+        "_roofDecalColor3"
+      ],
+      "textures": [
+        "_roofBaseTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/designer/stat_block.shader",
+      "category": "gui",
+      "bytes": 358,
+      "sha256": "648f9b5c0ae90adbc8fd1edbc08329b1a4b40665f626cfe80414a56158a835c6",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_lerpFrom",
+        "_lerpTo"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/minimap/minimap_shroud.shader",
+      "category": "gui",
+      "bytes": 400,
+      "sha256": "7fb89091e361e533c9a6c99c66e629d65540fc1f828aa936b44cc45cefa9b761",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_bgColor",
+        "_borderAddColor"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/overlay_highlight.shader",
+      "category": "gui",
+      "bytes": 428,
+      "sha256": "eb53f8a761268bccad1afd502caf5fd3df6e91376f7e946718aca161359c8153",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/parts/networks/overlay_icons.shader",
+      "category": "gui",
+      "bytes": 100,
+      "sha256": "4b37fed89c4898aa2d39f284855e126e4c35663c417a1f3443e885b7e34713a6",
+      "includes": [
+        "./Data/base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/parts/networks/split_scroll_vertical.shader",
+      "category": "gui",
+      "bytes": 325,
+      "sha256": "9ba3a8b021c1f6d8138b97173e6f64502bd0071107ef5161dc98b7866c1a81b6",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_speed",
+        "_splitV"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/resources/progress_anim.shader",
+      "category": "gui",
+      "bytes": 452,
+      "sha256": "a7475e342dfb124640bddeae274c4a76509e28f77ec0fb1a1133df31ac40b344",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_transferDir"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/game/ship_icon_glow.shader",
+      "category": "gui",
+      "bytes": 748,
+      "sha256": "860d8abf78bb70da400fd2b141de8bfa427a0c46d9638594ef7fdadf900ba7f7",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_direction"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/grayscale.shader",
+      "category": "gui",
+      "bytes": 340,
+      "sha256": "faa6f6d5953b4187dfc5875b87ade2b6163b262d49f76272a5466fe0f1ddba19",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/gui.shader",
+      "category": "gui",
+      "bytes": 555,
+      "sha256": "45077a7bc491dc7e986220dd9fa6ce8fbf4cb05e0993dff1998a10f129383f55",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_unhighlightTime"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/gui_highlight.shader",
+      "category": "gui",
+      "bytes": 924,
+      "sha256": "5742ffb226446f18b8bc37eb0cc408c81b66034f37b50e0e58d77538e4945a18",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_clickTime",
+        "_highlightTime"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/gui_in_progress.shader",
+      "category": "gui",
+      "bytes": 398,
+      "sha256": "54b2410999c7363bfe18911b559a4ae40bf95d0decd26e0c8cd3ebd80d23ca63",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_rotSpeed"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/gui_selected.shader",
+      "category": "gui",
+      "bytes": 732,
+      "sha256": "3f79758271acf63f3a34ae6d87bf0b56eca14fdf6b03d0809b2936ef487a2bbd",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_clickTime"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/line_split_channel.shader",
+      "category": "gui",
+      "bytes": 661,
+      "sha256": "39a5bab0f34d1c516f9bb9661143cad0c0bc00aa95819714d0744c71b6dac7d2",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_baseColor",
+        "_glowColor"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/loading_bg.shader",
+      "category": "gui",
+      "bytes": 716,
+      "sha256": "9eb15232f90ab9bb306371bcab4f80bee3f020f181ba494c500534832d60edb2",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "gui/pulsing.shader",
+      "category": "gui",
+      "bytes": 274,
+      "sha256": "73ce06aa52a52d9fbdd30caf66bf6c16ad7d97a7e46610b5263aa3cb0a3a5648",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "indicators_cycle.shader",
+      "category": "root",
+      "bytes": 1888,
+      "sha256": "6bc8635f6217374d7c4d61867b63f0342427552413622674e3b61837ed6facc0",
+      "includes": [
+        "base_atlas.shader"
+      ],
+      "uniforms": [
+        "_camScale",
+        "_colorFluctuateHigh",
+        "_colorFluctuateLow",
+        "_cycleInterval",
+        "_fluctuateInterval",
+        "_invShipRotMatrix",
+        "_maxScale"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "modes/career/unexplored.shader",
+      "category": "modes",
+      "bytes": 392,
+      "sha256": "b9174e38066a0d8b4778fc1c80c3e3dd097681f7f8be1133e6ac6f2b54acafd7",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "modes/pvp/perimeter.shader",
+      "category": "modes",
+      "bytes": 1062,
+      "sha256": "ecced5865139034112c70325df79bc8e3dcc640d283f28d35e50fa819ed96694",
+      "includes": [],
+      "uniforms": [
+        "_color",
+        "_innerRadius",
+        "_thickness",
+        "_transform"
+      ],
+      "textures": [
+        "_texture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "nebulas/electron/nebula_electron.shader",
+      "category": "nebulas",
+      "bytes": 3172,
+      "sha256": "de3dab237bc05c5847b872371ea2f84e1057a28748d75e81ce83ae91abe9f6f9",
+      "includes": [
+        "../nebula_base.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_color2",
+        "_color3",
+        "_color4",
+        "_color5",
+        "_unexploredWorldToUVTransform",
+        "_worldLightSource",
+        "_worldUVOffset",
+        "_zoomT"
+      ],
+      "textures": [
+        "_noiseTex2"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/nebula_shroud.gdshader"
+    },
+    {
+      "path": "nebulas/ion_storm/nebula_ion_storm_lightning.shader",
+      "category": "nebulas",
+      "bytes": 2896,
+      "sha256": "832b8728613b51c14b190f22dc9b3d10ae6b94335bcd325c670e78bb465571af",
+      "includes": [
+        "../nebula_base.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_unexploredWorldToUVTransform",
+        "_worldLightSource",
+        "_worldUVOffset",
+        "_zoomT"
+      ],
+      "textures": [
+        "_noiseTex2"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/nebula_shroud.gdshader"
+    },
+    {
+      "path": "nebulas/nebula.shader",
+      "category": "nebulas",
+      "bytes": 2161,
+      "sha256": "5ddd4ec17b8253fac54d436b69f34e2ea4ec0587473d1e7a0441802b08b52fa5",
+      "includes": [
+        "nebula_base.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_color2",
+        "_color3",
+        "_unexploredWorldToUVTransform",
+        "_worldLightSource",
+        "_worldUVOffset",
+        "_zoomT"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "nebulas/nebula_base.shader",
+      "category": "nebulas",
+      "bytes": 7456,
+      "sha256": "cd6356bcccece7e75afc0a5f0e7f07535a97d74592cdf8a5cf2c456ab4efc44e",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_camScale",
+        "_lodMaxBlend",
+        "_macroTexScale",
+        "_microScrollSpeed",
+        "_microTexScale",
+        "_microWaveScale",
+        "_microWaveSpeed",
+        "_microWaveStrength",
+        "_midScrollSpeed",
+        "_midTexScale",
+        "_midWaveScale",
+        "_midWaveSpeed",
+        "_midWaveStrength",
+        "_noiseScaleFactor",
+        "_parallaxIntensity",
+        "_parallaxLoc",
+        "_percentScale",
+        "_worldUVScale"
+      ],
+      "textures": [
+        "_lodNoise",
+        "_noiseTex1",
+        "_unexploredTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/nebula_shroud.gdshader"
+    },
+    {
+      "path": "nebulas/nebula_diffuse.shader",
+      "category": "nebulas",
+      "bytes": 1498,
+      "sha256": "fa6f7408d2afd59bd60be06b087abf6c11cc2256937e13259b971cb36ed0b3e3",
+      "includes": [
+        "nebula_base.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_color2",
+        "_unexploredWorldToUVTransform",
+        "_worldUVOffset",
+        "_zoomT"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "nebulas/nebula_normals.shader",
+      "category": "nebulas",
+      "bytes": 1645,
+      "sha256": "db66d23694658058b9ae0cf4d26696dd59a9d5b558804bb38045f42e607f124b",
+      "includes": [
+        "nebula_base.shader"
+      ],
+      "uniforms": [
+        "_unexploredWorldToUVTransform",
+        "_worldUVOffset",
+        "_zoomT"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "nebulas/nebula_plain.shader",
+      "category": "nebulas",
+      "bytes": 1417,
+      "sha256": "50042dae9800124b8a583fac3b5d30196dfa9d4e772761600d0b60d3732e19b9",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_unexploredWorldToUVTransform",
+        "_worldUVOffset",
+        "_worldUVScale",
+        "_zoomT"
+      ],
+      "textures": [
+        "_unexploredTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "nebulas/nebula_simple.shader",
+      "category": "nebulas",
+      "bytes": 75,
+      "sha256": "eb353ece22e2f8bc332f75dd0be71b9b02f77daf63bf2e693fabf002a5100c05",
+      "includes": [
+        "nebula.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "no_normals.shader",
+      "category": "root",
+      "bytes": 274,
+      "sha256": "13f44c489a616d45a24412e73add68501a4cf6edf14c7fbec5584146456733f5",
+      "includes": [
+        "base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "pivot.shader",
+      "category": "root",
+      "bytes": 547,
+      "sha256": "c6186336d3cead21d6770a10f9b427a1138aecc5dbdbc2504a4f6c15f134eb86",
+      "includes": [
+        "base.shader"
+      ],
+      "uniforms": [
+        "_pivotRotate",
+        "_pivotScale"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "planets/halo.shader",
+      "category": "planets",
+      "bytes": 1247,
+      "sha256": "318593b8e3ec6c408261986d9efeb402bb5443bffdec32863b07c33ecf9e528c",
+      "includes": [
+        "../base.shader"
+      ],
+      "uniforms": [
+        "_diffuseDarkness",
+        "_haloAnimateSpeed",
+        "_haloInnerWidth",
+        "_haloOuterWidth",
+        "_planetTime"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/planet_halo.gdshader"
+    },
+    {
+      "path": "planets/planet.shader",
+      "category": "planets",
+      "bytes": 2088,
+      "sha256": "4e9767af2cacec72e7c2b1832982b0fa6135afbc9d44e9b2e9231fa457eb1470",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_diffuseDarkness",
+        "_diffuseDarknessExponent",
+        "_planetTime",
+        "_specularShine",
+        "_specularStrength",
+        "_spin"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/planet_halo.gdshader"
+    },
+    {
+      "path": "planets/ring.shader",
+      "category": "planets",
+      "bytes": 1648,
+      "sha256": "49e95bc1d90dc35287a9cf612447a6234168b3e4744a120e87c6dac31760c21e",
+      "includes": [
+        "../base.shader"
+      ],
+      "uniforms": [
+        "_cosTilt",
+        "_diffuseDarkness",
+        "_diffuseDarknessExponent",
+        "_ringWidth",
+        "_shadowLightRadius",
+        "_shadowSphereRadius",
+        "_sinTilt"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "planets/waves.shader",
+      "category": "planets",
+      "bytes": 2393,
+      "sha256": "87ec2ee7c1aa478b4a5a85315f968063af82572f8283488a423c500a7c2d9df1",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_diffuseDarkness",
+        "_diffuseDarknessExponent",
+        "_planetTime",
+        "_specularShine",
+        "_specularStrength",
+        "_spin",
+        "_waveT1",
+        "_waveT2"
+      ],
+      "textures": [
+        "_normalsTexture2"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "post_shaders/apple2.shader",
+      "category": "post_shaders",
+      "bytes": 526,
+      "sha256": "3d21a8d9e755be5ca0dfa458d91173a8b5dc6135160760d38dcea60ea005bbb9",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "post_shaders/blackandwhite.shader",
+      "category": "post_shaders",
+      "bytes": 485,
+      "sha256": "f456a5199bdcd897cdb8712c13757c2ab0ed4681fc02dd4401e84085467d35b4",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "post_shaders/inversion.shader",
+      "category": "post_shaders",
+      "bytes": 253,
+      "sha256": "2a68a2fa8e6e55de8ee3e75cfa11032d0b1b5938c1a142abfd781e8c231ff1d8",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "post_shaders/newspaper.shader",
+      "category": "post_shaders",
+      "bytes": 835,
+      "sha256": "b9fc4938207f53ad85c2deecd29ebf277d7c45e5047dcd6420a1066479e3f462",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/blueprints.shader",
+      "category": "ships",
+      "bytes": 461,
+      "sha256": "9b5171aa9df82f779829352ca041256ddf12dd3cfc439ec5f98784deb45e4ae9",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [
+        "_colorFluctuateHigh",
+        "_colorFluctuateLow",
+        "_flickerTime",
+        "_fluctuateInterval"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/decals.shader",
+      "category": "ships",
+      "bytes": 761,
+      "sha256": "64117fc6f64aaf8aed547a5d1a06e7a209d894b7b674bafb14854c8af1930b1a",
+      "includes": [
+        "./Data/base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/ftl_distortion.shader",
+      "category": "ships",
+      "bytes": 864,
+      "sha256": "85f8f0c28d307cb74445fd2d02d714abcf6a41cbad5988f9d1afb0da569080a7",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_ftlBackground",
+        "_warpTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ftl_warp.gdshader"
+    },
+    {
+      "path": "ships/common/ftl_light_speed.shader",
+      "category": "ships",
+      "bytes": 1026,
+      "sha256": "32d4322557f24c41efe5490472a0b69ae3fb803a8786650c7c670ca23cf2fa4b",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [
+        "_cropLoc",
+        "_cropShipSize",
+        "_jumpDirNormal"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ftl_warp.gdshader"
+    },
+    {
+      "path": "ships/common/indicators.shader",
+      "category": "ships",
+      "bytes": 833,
+      "sha256": "5ed5f399ed6c30f12553ecec97f581d29b34e67604aa6aae067824f83356cb97",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [
+        "_camScale",
+        "_colorFluctuateHigh",
+        "_colorFluctuateLow",
+        "_fluctuateInterval",
+        "_invShipRotMatrix",
+        "_maxScale"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/no_normals.shader",
+      "category": "ships",
+      "bytes": 324,
+      "sha256": "b249c1e5200b4204e2d290ce5a88c99c269011b024b451e6a103c04419965fb5",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/normals.shader",
+      "category": "ships",
+      "bytes": 551,
+      "sha256": "0bd55312a5906424e03fad240875ff486fa02b0c6d2aca0cc5fa50b1ce2814bb",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/construction_base.shader",
+      "category": "ships",
+      "bytes": 1897,
+      "sha256": "50e3c3b394b73707af0439013715028fefc730d4db88b8832fa340b9b06494cb",
+      "includes": [
+        "../../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/construction_delta.shader",
+      "category": "ships",
+      "bytes": 1479,
+      "sha256": "79fa9caf5753efb124b550fe7099f7fc4a4fa851f66b682d0e97564aca2be097",
+      "includes": [
+        "construction_base.shader"
+      ],
+      "uniforms": [
+        "_coldColor",
+        "_hotColor"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/construction_delta_diffuse.shader",
+      "category": "ships",
+      "bytes": 741,
+      "sha256": "05dd2d615bbb08ca6d7f07c9846654c51a8b339f255e6f36a680e76df6f63b76",
+      "includes": [
+        "construction_base.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/construction_delta_normals.shader",
+      "category": "ships",
+      "bytes": 946,
+      "sha256": "6c642b13db8ca756ac01dfbe1b0d76b8011d2786bd27c635588429ca41522d54",
+      "includes": [
+        "construction_base.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/construction_struct.shader",
+      "category": "ships",
+      "bytes": 1322,
+      "sha256": "ea3d8a816089654a1503c7fa6185c82983dbb872684949aeb9c81c1e379e7e8c",
+      "includes": [
+        "construction_base.shader"
+      ],
+      "uniforms": [
+        "_coldColor",
+        "_hotColor"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/construction_struct_diffuse.shader",
+      "category": "ships",
+      "bytes": 713,
+      "sha256": "6084f79b456701081f43468041d9e3d92bb269407d1d7f9f9a0a985f7b165422",
+      "includes": [
+        "construction_base.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/construction_struct_normals.shader",
+      "category": "ships",
+      "bytes": 918,
+      "sha256": "6ee234102c904a04ed07ac26a0f04a064a1356deca8548f39c5a87aef0bf3696",
+      "includes": [
+        "construction_base.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/salvage.shader",
+      "category": "ships",
+      "bytes": 1269,
+      "sha256": "3649d12622d07ee2310d169285b057bd9d705a833addb7be1572205051a16e89",
+      "includes": [
+        "./Data/base_shipquad.shader"
+      ],
+      "uniforms": [
+        "_coldColor",
+        "_hotColor",
+        "_normalIntensity"
+      ],
+      "textures": [
+        "_maskTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/particles/scaffolding_quad.shader",
+      "category": "ships",
+      "bytes": 1098,
+      "sha256": "672d0337f2f15f1888e59a8d1c55b91c162f37a54ad17267d2c30d04852cc870",
+      "includes": [
+        "./Data/base_shipquad.shader"
+      ],
+      "uniforms": [
+        "_coldColor",
+        "_hotColor",
+        "_intensity",
+        "_normalIntensity"
+      ],
+      "textures": [
+        "_maskTexture"
+      ],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/parts.shader",
+      "category": "ships",
+      "bytes": 99,
+      "sha256": "c0c770a9a990dc8a30891bd5206c0bed73f6c667e0bc4da36768ea950964d6a7",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/parts_ghost.shader",
+      "category": "ships",
+      "bytes": 264,
+      "sha256": "519d5887e148c089456c7167f7a4cae5f4a4a6f0f95da68d90d65c60fe82791a",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/parts_lit.shader",
+      "category": "ships",
+      "bytes": 131,
+      "sha256": "16d7307ad4abcedb4cfadaecac78cb50fdb75ec4fe7a60cd473e369186970a99",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/redprints.shader",
+      "category": "ships",
+      "bytes": 761,
+      "sha256": "75f4813feea26122336f305e6a9072dd0aaad61726427b2af8a81aef494b31fc",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [
+        "_colorFluctuateHigh",
+        "_colorFluctuateLow",
+        "_fluctuateInterval",
+        "_fluctuationTime"
+      ],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/roof_colored.shader",
+      "category": "ships",
+      "bytes": 165,
+      "sha256": "1548925bdeedd7aed8a5bb3a46ca9d5d0c2d9d45df02220a12ad1a077e5e3325",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/roof_colored_lit.shader",
+      "category": "ships",
+      "bytes": 197,
+      "sha256": "ff572619b69ae02a81bea2e437339f2aa810bbc68641b50838932c7e8bb5bae8",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/roof_light.shader",
+      "category": "ships",
+      "bytes": 133,
+      "sha256": "fb9d78126e4a280c7371d77a9f0b52b02d26b676e10d5b7fce6d8d40d5eb3cf9",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/roof_normals.shader",
+      "category": "ships",
+      "bytes": 52,
+      "sha256": "4eae8fb6bd5ee9bd4d5005ae905ab24bb8432751f2915b78ee98e1d86c43bb83",
+      "includes": [
+        "normals.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/roof_uncolored.shader",
+      "category": "ships",
+      "bytes": 126,
+      "sha256": "d579e1309059f616f1f07fe545c8f3f4d533e1f08c83ee352d515a90858f5190",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/roof_uncolored_lit.shader",
+      "category": "ships",
+      "bytes": 158,
+      "sha256": "d3ca6102107e73099df247bc1df9dfea192923f12186b768de5faa30f3d4cca6",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/walls.shader",
+      "category": "ships",
+      "bytes": 149,
+      "sha256": "cfd25cd5808832d57fe5e0b4c1ebc852cdd8ea6c355d4080612f6b07e72e5f30",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/walls_external.shader",
+      "category": "ships",
+      "bytes": 188,
+      "sha256": "312f25fd2f61ab87b755bd98e5331665d3acb93f3671d63ad50c7189d5b9a4c9",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/walls_external_lit.shader",
+      "category": "ships",
+      "bytes": 220,
+      "sha256": "e7f60b473e159c3762bdbc9fb8dc05efbaa32629ec2bea73d5fb6a9083ecefde",
+      "includes": [
+        "../../base_atlas.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/common/walls_external_normals.shader",
+      "category": "ships",
+      "bytes": 77,
+      "sha256": "1d312c9225be14c98b6a3d5f4e3586ff141d0f0a29056a9c5257807db5298091",
+      "includes": [
+        "normals.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "ships/terran/heat_exchanger/particles/heat_absorb.shader",
+      "category": "ships",
+      "bytes": 2157,
+      "sha256": "10209497b91fc5c4a765d5aee2a6d05087c34c874baf021656ffb3a0e7cf9921",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_bloomColor",
+        "_centerColor",
+        "_outerColor"
+      ],
+      "textures": [
+        "_capturedBackBuffer"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/heat_absorb.gdshader"
+    },
+    {
+      "path": "ships/terran/hyperdrive_beacon/hyperdrive_beacon.shader",
+      "category": "ships",
+      "bytes": 3079,
+      "sha256": "40558383b03596877d24f201f2b377fb03c8953e5166cc734379b0b70bb703d9",
+      "includes": [
+        "./Data/base_shipquad.shader"
+      ],
+      "uniforms": [
+        "_brightColor",
+        "_darkColor"
+      ],
+      "textures": [
+        "_maskTexture",
+        "_noiseTexture1",
+        "_noiseTexture2",
+        "_noiseTexture3"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ftl_warp.gdshader"
+    },
+    {
+      "path": "ships/terran/hyperdrive_beacon/hyperdrive_beacon_simple.shader",
+      "category": "ships",
+      "bytes": 88,
+      "sha256": "d746f98f6293f78b424104e32c5fbf50dbe5d15fe1a375e60e594dfe05f803fa",
+      "includes": [
+        "hyperdrive_beacon.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ftl_warp.gdshader"
+    },
+    {
+      "path": "ships/terran/radiator/particles/radiator_heat_distortion.shader",
+      "category": "ships",
+      "bytes": 4043,
+      "sha256": "f8a49b077f66e6728a989e597c1c89d3f093b3d73dd4207eede5a4042fb388c6",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_camRotMatrix",
+        "_camRotation",
+        "_color1",
+        "_color2",
+        "_percentScale",
+        "_shockwaveStrength"
+      ],
+      "textures": [
+        "_capturedBackBuffer",
+        "_rampTex"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
+    },
+    {
+      "path": "ships/terran/radiator/radiator_line.shader",
+      "category": "ships",
+      "bytes": 251,
+      "sha256": "1ea5d0c2d0e1a104d621fdddd5e6ec36e007ad172562ecc62f2960443af563ee",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_alphaExponent"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_absorb.gdshader"
+    },
+    {
+      "path": "ships/terran/reactor_small/particles/reactor_shockwave.shader",
+      "category": "ships",
+      "bytes": 1545,
+      "sha256": "e911f5cba0102c42e97864638bac2b6fde1ee6c1adf749e321b8a8fd868d2d98",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_shockwaveStrength"
+      ],
+      "textures": [
+        "_capturedBackBuffer"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/shockwave.gdshader"
+    },
+    {
+      "path": "ships/terran/shield_gen_small/shield.shader",
+      "category": "ships",
+      "bytes": 2779,
+      "sha256": "6ad763d991cad4f43434dae5315c001ef7d21bf4e9732edf8abe2de6bd9c5d24",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_fullPowerColor1",
+        "_fullPowerColor2",
+        "_hexDamageIntensity",
+        "_lowPowerColor1",
+        "_lowPowerColor2",
+        "_lowPowerThicknessExponent",
+        "_waveAlpha",
+        "_waveCurveInterval",
+        "_waveCurveMagnitude",
+        "_waveCurveUOffsetPerSecond",
+        "_waveSpeed",
+        "_xScale"
+      ],
+      "textures": [
+        "_maskTex",
+        "_waveTex"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/shield_arc.gdshader"
+    },
+    {
+      "path": "ships/terran/shield_gen_small/shield_overload.shader",
+      "category": "ships",
+      "bytes": 4459,
+      "sha256": "017dbda10b31f858be0349a850bf8d1fcb3c8c006ac75b170f8f1e98fb047188",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_color2",
+        "_fullPowerColor1",
+        "_fullPowerColor2",
+        "_gradientXWidth",
+        "_hexDamageIntensity",
+        "_lowPowerColor1",
+        "_lowPowerColor2",
+        "_maxGreen",
+        "_thermalIntensityExponent",
+        "_waveAlpha",
+        "_waveCurveInterval",
+        "_waveCurveMagnitude",
+        "_waveCurveUOffsetPerSecond",
+        "_waveSpeed",
+        "_xScale"
+      ],
+      "textures": [
+        "_baseShieldTex",
+        "_noiseTex1",
+        "_noiseTex2"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/shield_arc.gdshader"
+    },
+    {
+      "path": "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_light_rocket.shader",
+      "category": "ships",
+      "bytes": 3012,
+      "sha256": "ffa2a1a962ab787e8da58502cda3513e818bd95f8d797ed2986f036de33bc7be",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_coldColor",
+        "_hotColor",
+        "_lightLength",
+        "_litAdditiveStrength",
+        "_litReflectiveStrength",
+        "_nrmlStrengthLimit",
+        "_pivot",
+        "_unlitAdditiveStrength",
+        "_z"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/thruster_plume.gdshader"
+    },
+    {
+      "path": "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_rocket.shader",
+      "category": "ships",
+      "bytes": 2640,
+      "sha256": "1cd9dd63847acfb97ae5b3a8f4508720b6856ee80854e00fc8c58c194abde3a5",
+      "includes": [],
+      "uniforms": [
+        "_additionalBuffedIntensity",
+        "_additionalBuffedThickness",
+        "_centerColor",
+        "_coldColor",
+        "_extraEndArc",
+        "_hotColor",
+        "_thicknessOverIntensity"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/thruster_plume.gdshader"
+    },
+    {
+      "path": "ships/terran/thruster_small/particles/thruster_plume.shader",
+      "category": "ships",
+      "bytes": 2411,
+      "sha256": "f31a4d4c97a055838c72fcd37db587c861df0fc977c6586087b919b52cfbcc79",
+      "includes": [],
+      "uniforms": [
+        "_additionalBuffedIntensity",
+        "_additionalBuffedThickness",
+        "_centerColor",
+        "_coldColor",
+        "_hotColor",
+        "_thicknessOverIntensity"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/thruster_plume.gdshader"
+    },
+    {
+      "path": "ships/terran/thruster_small/particles/thruster_plume_light.shader",
+      "category": "ships",
+      "bytes": 2650,
+      "sha256": "a4c456fd0334bec2941f5d6ac67393e185e20df24c169590516ddb9d20aab0ce",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_coldColor",
+        "_hotColor",
+        "_lightLength",
+        "_litAdditiveStrength",
+        "_litReflectiveStrength",
+        "_nrmlStrengthLimit",
+        "_pivot",
+        "_unlitAdditiveStrength",
+        "_z"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/thruster_plume.gdshader"
+    },
+    {
+      "path": "shots/bullet_railgun/particles/rings_distortion.shader",
+      "category": "shots",
+      "bytes": 1563,
+      "sha256": "f11198407e883fde11101ae107e1b6a6a20b571ee0e1da5e35ef68237a70cf24",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_shockwaveStrength"
+      ],
+      "textures": [
+        "_capturedBackBuffer"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/railgun_ring.gdshader"
+    },
+    {
+      "path": "shots/chaingun_shot/chaingun_bullet.shader",
+      "category": "shots",
+      "bytes": 3944,
+      "sha256": "97e66cd4f2639aaa0027545f98e2cba78b3d92d4fa5d7958f4e62b64747d75d6",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_color2",
+        "_endFadeLength",
+        "_extraBeginLength",
+        "_extraEndLength"
+      ],
+      "textures": [
+        "_noiseTex"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/railgun_ring.gdshader"
+    },
+    {
+      "path": "shots/chaingun_shot/chaingun_distortion.shader",
+      "category": "shots",
+      "bytes": 3885,
+      "sha256": "4ee165903a9dc62bee2db5a03c6ac22dbff0cec50a990bc4b1edde17c0d6d882",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_color2",
+        "_endFadeLength",
+        "_extraBeginLength",
+        "_extraEndLength"
+      ],
+      "textures": [
+        "_capturedBackBuffer",
+        "_noiseTex"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/railgun_ring.gdshader"
+    },
+    {
+      "path": "shots/disruptor_bolt/particles/drain.shader",
+      "category": "shots",
+      "bytes": 3523,
+      "sha256": "f4d5afc26546e3b7b7d8f80e422bb5e55e64bfe1b910e1d3a98f701727b215d2",
+      "includes": [
+        "./Data/base_shipquad.shader"
+      ],
+      "uniforms": [
+        "_coldColor",
+        "_coldColorAdd",
+        "_distortionStrength",
+        "_hotColor",
+        "_invertTex",
+        "_noiseScale",
+        "_noiseScrollSpeed",
+        "_normalIntensity",
+        "_texScale",
+        "_texScrollSpeed",
+        "_twistStrength"
+      ],
+      "textures": [
+        "_maskTexture",
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/electric_lightning.gdshader"
+    },
+    {
+      "path": "shots/disruptor_bolt/particles/particle_lightning.shader",
+      "category": "shots",
+      "bytes": 1873,
+      "sha256": "9edfd8efffe4317abec11e210fbfc6b76772a39a0209af8bfb7450e6ff2a2c32",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_bloomColor",
+        "_centerColor",
+        "_outerColor"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/electric_lightning.gdshader"
+    },
+    {
+      "path": "shots/ion_beam/ion_beam.shader",
+      "category": "shots",
+      "bytes": 4267,
+      "sha256": "6ec10f6adfc83134dcce96c662d61b48dbaca15cc5948d5b0f2b059442dd44d4",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_baseColor",
+        "_endCapSize",
+        "_extraBeginLength",
+        "_extraEndLength",
+        "_halfHighlightColor"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ion_beam.gdshader"
+    },
+    {
+      "path": "shots/ion_beam/ion_beam_overclocked.shader",
+      "category": "shots",
+      "bytes": 4472,
+      "sha256": "658096fcd6cced3c4187f6c6de7517d7df82ce0ef290bfbb82a5ff69ba7ca9ad",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_baseColor",
+        "_endCapSize",
+        "_extraBeginLength",
+        "_extraEndLength",
+        "_halfHighlightColor"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ion_beam.gdshader"
+    },
+    {
+      "path": "shots/ion_beam/particles/ion_storm.shader",
+      "category": "shots",
+      "bytes": 2564,
+      "sha256": "abf6e944f07696399fef4b953e1206a43f62d31b5e04a215b8ecc8c2f2cf65ea",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_color1",
+        "_color2",
+        "_noise1ScrollSpeed",
+        "_noise2ScrollSpeed"
+      ],
+      "textures": [
+        "_noiseTex1"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/electric_lightning.gdshader"
+    },
+    {
+      "path": "shots/mine/particles/mine_armed.shader",
+      "category": "shots",
+      "bytes": 872,
+      "sha256": "807550c04f607574f49cc97c3909657e883b17e342dbffe7ea583e93f1cf0fe4",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_circleSegments",
+        "_thickness"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/mine_armed.gdshader"
+    },
+    {
+      "path": "shots/missile_emp/particles/missile_emp_shockwave.shader",
+      "category": "shots",
+      "bytes": 1733,
+      "sha256": "2813c945886845bbdaab8142f8a79109623c66ef3ec8c08dc035aa896466ac6f",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_shockwaveStrength",
+        "_waveCount",
+        "_waveSpeed"
+      ],
+      "textures": [
+        "_capturedBackBuffer"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/shockwave.gdshader"
+    },
+    {
+      "path": "shots/missile_emp/particles/sprite_lightning.shader",
+      "category": "shots",
+      "bytes": 1855,
+      "sha256": "8c2b09b3aa5c2e0a2e4b969a8416f4cf55504929d2e1a54e80d3fc5ae5902c31",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_bloomColor",
+        "_centerColor",
+        "_outerColor"
+      ],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/electric_lightning.gdshader"
+    },
+    {
+      "path": "shots/missile_nuke/particles/missile_nuke_shockwave.shader",
+      "category": "shots",
+      "bytes": 1518,
+      "sha256": "6d23a80ea1f211e72950b65ce815a5c0fedcaa4563a7ee44dc37bf27d15026cf",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_shockwaveStrength"
+      ],
+      "textures": [
+        "_capturedBackBuffer"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/shockwave.gdshader"
+    },
+    {
+      "path": "shots/missile_thermal/particles/missile_thermal_shockwave.shader",
+      "category": "shots",
+      "bytes": 2719,
+      "sha256": "5c46dd89113be71f97628bed92ce425cd6fc1f40c74f991c69750ac71a84e9c5",
+      "includes": [
+        "./Data/common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [
+        "_shockwaveStrength"
+      ],
+      "textures": [
+        "_capturedBackBuffer",
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/shockwave.gdshader"
+    },
+    {
+      "path": "shots/resonance_beam/resonance_beam.shader",
+      "category": "shots",
+      "bytes": 767,
+      "sha256": "0a45f841c0bdf994f126fd26587b26f9246b8c4628e9a426353ed80c64644b79",
+      "includes": [
+        "resonance_beam_base.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_rampTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/resonance_beam.gdshader"
+    },
+    {
+      "path": "shots/resonance_beam/resonance_beam_base.shader",
+      "category": "shots",
+      "bytes": 3912,
+      "sha256": "b5c4a31bae4a0115f12980b7506ea855544cda7e465dece462e6a67995b25d05",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_ampVisualExponent",
+        "_amplificationPerPump",
+        "_beamBaseAmplification",
+        "_beamBaseDilation",
+        "_camRotation",
+        "_dilationPerPump",
+        "_endFadeLength",
+        "_extraBeginLength",
+        "_extraEndLength",
+        "_maxAmplificationPumps",
+        "_maxDilationPumps",
+        "_maxWidth",
+        "_minWidth",
+        "_visualDilationFactor"
+      ],
+      "textures": [
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ion_beam.gdshader"
+    },
+    {
+      "path": "shots/resonance_beam/resonance_beam_distortion.shader",
+      "category": "shots",
+      "bytes": 1138,
+      "sha256": "36b2df200cf57c2ef39ab0944a70c8b8b44fb80ffc93d97f2063e3c467f14a09",
+      "includes": [
+        "resonance_beam_base.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_capturedBackBuffer"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/resonance_beam.gdshader"
+    },
+    {
+      "path": "shots/resonance_beam/resonance_beam_hit.shader",
+      "category": "shots",
+      "bytes": 3574,
+      "sha256": "83a1dcb2f58e128ec7dfdbdfdf0baa368b7b2da63db47092e0efdd11afbb241e",
+      "includes": [
+        "./Data/base.shader"
+      ],
+      "uniforms": [
+        "_ampVisualExponent",
+        "_amplificationPerPump",
+        "_beamBaseAmplification",
+        "_maxAmplificationPumps"
+      ],
+      "textures": [
+        "_maskTexture",
+        "_noiseTexture2",
+        "_rampTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/resonance_beam.gdshader"
+    },
+    {
+      "path": "shots/resonance_beam/resonance_beam_light.shader",
+      "category": "shots",
+      "bytes": 3672,
+      "sha256": "83ed8fc1cd9d98c62870e76c4d00d283b34ee7bbcff54f1649ba0da570e2da26",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_ampVisualExponent",
+        "_amplificationPerPump",
+        "_beamBaseAmplification",
+        "_beamBaseDilation",
+        "_dilationPerPump",
+        "_extraBeginLength",
+        "_extraEndLength",
+        "_litAdditiveStrength",
+        "_litReflectiveStrength",
+        "_maxAmplificationPumps",
+        "_maxDilationPumps",
+        "_maxWidth",
+        "_minWidth",
+        "_nrmlStrengthLimit",
+        "_unlitAdditiveStrength",
+        "_unlitBeginLengthFade",
+        "_visualDilationFactor",
+        "_z"
+      ],
+      "textures": [
+        "_rampTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/resonance_beam.gdshader"
+    },
+    {
+      "path": "shots/tractor_beam/tractor_beam.shader",
+      "category": "shots",
+      "bytes": 3499,
+      "sha256": "5e45ce9aa68feb84a07a68ee552e42fbca41aec26da12a32932dba7854ca7a31",
+      "includes": [
+        "./Data/common_effects/base_beam.shader"
+      ],
+      "uniforms": [
+        "_additiveStrength",
+        "_color1",
+        "_color2",
+        "_displacementLength",
+        "_displacementSpeed",
+        "_displacementStrength",
+        "_endFadeLength",
+        "_extraBeginLength",
+        "_extraEndArc",
+        "_extraEndLength",
+        "_minAlpha",
+        "_noisePanSpeed",
+        "_noiseScaleX",
+        "_noiseScaleY",
+        "_noiseScrollSpeed"
+      ],
+      "textures": [
+        "_capturedBackBuffer",
+        "_noiseTex"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/tractor_beam.gdshader"
+    },
+    {
+      "path": "shots/tractor_beam/tractor_beam_simple.shader",
+      "category": "shots",
+      "bytes": 83,
+      "sha256": "ae470b54695e0b54a52cca02eb07d4d6f37ed50efbb6dfbe8bcd2b01557657c8",
+      "includes": [
+        "tractor_beam.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/tractor_beam.gdshader"
+    },
+    {
+      "path": "sprite_lit.shader",
+      "category": "root",
+      "bytes": 1036,
+      "sha256": "a7da93eb8d1302798fc30d4a060a4b1bdf99faff2e38d2d4f4c4147c89d0e0cc",
+      "includes": [
+        "base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "sprite_normals.shader",
+      "category": "root",
+      "bytes": 943,
+      "sha256": "cd429ccc066ee223335e933ce1fe8043934a3cfd68411fd347d50248a7e05313",
+      "includes": [
+        "base.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "statuses/fire/indicators_fire.shader",
+      "category": "statuses",
+      "bytes": 1142,
+      "sha256": "017bcab6c4e144a08554538a00ec9930893e9d789783420233c5f109b5a8455e",
+      "includes": [
+        "../../base_shipquad.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false
+    },
+    {
+      "path": "statuses/fire/particles/fire.shader",
+      "category": "statuses",
+      "bytes": 2071,
+      "sha256": "a7b126ef9cb07fad02dd3152910fbcfad4a56cf8e832954a233ee52e529c85ff",
+      "includes": [
+        "../../../common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_noiseTex",
+        "_rampTex"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/fire_effect.gdshader"
+    },
+    {
+      "path": "statuses/fire/particles/fire_smoke.shader",
+      "category": "statuses",
+      "bytes": 442,
+      "sha256": "5060b922903a0fab62d241cbe57d77ee33dd8bde188de853a2920a13f3469fcb",
+      "includes": [
+        "../../../common_effects/particles/base_particle.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_absorb.gdshader"
+    },
+    {
+      "path": "statuses/fire_foam/particles/fire_foam.shader",
+      "category": "statuses",
+      "bytes": 1194,
+      "sha256": "28e4e8aba2cb96e058ee1d6d02a87ead40dd98d63fdeb1a218cea4f155b44f61",
+      "includes": [
+        "./Data/base_shipquad.shader"
+      ],
+      "uniforms": [],
+      "textures": [
+        "_maskTexture",
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
+    },
+    {
+      "path": "statuses/heat/heat.shader",
+      "category": "statuses",
+      "bytes": 2582,
+      "sha256": "2791100fec6fed8a6fb48b14154b2ca27a56613c71080b8042caaf607b225c2b",
+      "includes": [
+        "./Data/base_shipquad.shader"
+      ],
+      "uniforms": [
+        "_camScale",
+        "_coldColor",
+        "_hotColor",
+        "_normalIntensity"
+      ],
+      "textures": [
+        "_capturedBackBuffer",
+        "_maskTexture",
+        "_noiseTexture2"
+      ],
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
+    },
+    {
+      "path": "statuses/heat/heat_simple.shader",
+      "category": "statuses",
+      "bytes": 38,
+      "sha256": "5c13427e8504d52bcf4930a2505cde12cb76fe804de81f11947254dee08c9db2",
+      "includes": [
+        "heat.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
+    },
+    {
+      "path": "statuses/scorched/particles/scorched.shader",
+      "category": "statuses",
+      "bytes": 1997,
+      "sha256": "d35b1c472d4a719db0c0cb583d4d1fad87794a78093fda16b1e5898b8b13a8f0",
+      "includes": [
+        "./Data/base_shipquad.shader"
+      ],
+      "uniforms": [
+        "_useRoofAlpha"
+      ],
+      "textures": [
+        "_maskTexture",
+        "_noiseTexture"
+      ],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
+    },
+    {
+      "path": "statuses/scorched/particles/scorched_simple.shader",
+      "category": "statuses",
+      "bytes": 42,
+      "sha256": "52269606458294990e4323eebd5ae2107f36432b3e91397e87eaba6d8794bd45",
+      "includes": [
+        "scorched.shader"
+      ],
+      "uniforms": [],
+      "textures": [],
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_absorb.gdshader"
+    }
+  ]
+}

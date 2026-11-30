@@ -51,8 +51,12 @@ var voxel_renderer: Node2D
 var overdrive_active := false
 var initial_blueprint: Array[Dictionary] = []
 
-# Cosmoteer 물리·시각 피드백 상태
+# Cosmoteer 물리·시각 피드백 & 원작 107프레임 무기 모션 상태
 var weapon_recoil: Dictionary = {}
+var weapon_shot_age: Dictionary = {}    # part.uid -> float (초, 마지막 사격 이후 경과)
+var weapon_shot_count: Dictionary = {}  # part.uid -> int (쌍열/3연장 교대 발사 카운터)
+var weapon_barrel_age: Dictionary = {}  # part.uid -> Array[float] ([좌포신 경과, 우포신 경과])
+var weapon_spin: Dictionary = {}        # part.uid -> float (체인건 회전·장갑 쉘 개폐 0..1)
 var shield_arc_flash: Dictionary = {}
 var last_hit_shield_absorbed := false
 var last_damage_leftover := 0.0
@@ -165,7 +169,7 @@ func _rebuild_model_caches() -> void:
 				_cached_battery_count += 1.0
 			if part.kind == "shield_generator":
 				_cached_shield_parts.append(part)
-		if part.kind in DYNAMIC_DETAIL_KINDS:
+		if part.kind in DYNAMIC_DETAIL_KINDS or CosmoteerWeaponRigs.has_weapon_rig(part.kind) or CosmoteerAssetsScript.get_turret_texture(part.kind) != null:
 			_cached_dynamic_draw_parts.append(part)
 		var act := str(part.spec().get("actuator", ""))
 		if act == "forward" or act == "reverse":
@@ -502,6 +506,27 @@ func _physics_process(delta: float) -> void:
 			weapon_recoil.erase(uid)
 		else:
 			weapon_recoil[uid] = next_rec
+	var anim_active := false
+	for uid in weapon_shot_age.keys():
+		var next_age: float = float(weapon_shot_age[uid]) + delta
+		if next_age >= 3.0:
+			weapon_shot_age.erase(uid)
+			weapon_barrel_age.erase(uid)
+		else:
+			weapon_shot_age[uid] = next_age
+			if next_age < 1.2:
+				anim_active = true
+			if weapon_barrel_age.has(uid):
+				var ba: Array = weapon_barrel_age[uid]
+				for bi in ba.size():
+					ba[bi] = minf(99.0, float(ba[bi]) + delta)
+	for uid in weapon_spin.keys():
+		var next_sp: float = maxf(0.0, float(weapon_spin[uid]) - delta * 0.55)
+		if next_sp <= 0.005:
+			weapon_spin.erase(uid)
+		else:
+			weapon_spin[uid] = next_sp
+			anim_active = true
 	for uid in shield_arc_flash.keys():
 		var next_flash: float = maxf(0.0, float(shield_arc_flash[uid]) - delta * 4.2)
 		if next_flash <= 0.001:
@@ -513,7 +538,7 @@ func _physics_process(delta: float) -> void:
 		mark_hull_visual_dirty()
 		return
 	_draw_accum += delta
-	var urgent := break_shake_time > 0.0 or not weapon_recoil.is_empty() or not shield_arc_flash.is_empty()
+	var urgent := break_shake_time > 0.0 or anim_active or not weapon_recoil.is_empty() or not shield_arc_flash.is_empty()
 	var interval := 0.033 if is_player else 0.066
 	if urgent or _draw_accum >= interval:
 		_draw_accum = 0.0
@@ -1042,6 +1067,46 @@ func _apply_weapon_recoil(part: PartData, shot_dir: Vector2, weapon_kind: String
 	var dir := shot_dir.normalized() if shot_dir.length_squared() > 0.0001 else Vector2.RIGHT.rotated(rotation)
 	apply_impulse(-dir * mag, module_force_offset(part).rotated(rotation))
 
+func _part_geom_center_local(part: PartData) -> Vector2:
+	var cells := part.cells()
+	if cells.is_empty():
+		return module_local_center(part)
+	var min_v := Vector2(INF, INF)
+	var max_v := Vector2(-INF, -INF)
+	for c in cells:
+		min_v.x = minf(min_v.x, float(c.x))
+		min_v.y = minf(min_v.y, float(c.y))
+		max_v.x = maxf(max_v.x, float(c.x))
+		max_v.y = maxf(max_v.y, float(c.y))
+	return ((min_v + max_v) * 0.5) * BalanceData.CELL
+
+func _record_weapon_fire_motion(part: PartData, target: Vector2) -> Dictionary:
+	var scnt: int = int(weapon_shot_count.get(part.uid, 0))
+	var bidx := posmod(scnt, 2)
+	weapon_shot_count[part.uid] = scnt + 1
+	weapon_shot_age[part.uid] = 0.0
+	if not weapon_barrel_age.has(part.uid):
+		weapon_barrel_age[part.uid] = [99.0, 99.0]
+	var ba: Array = weapon_barrel_age[part.uid]
+	ba[bidx] = 0.0
+	if part.kind == "cosmo_chaingun":
+		weapon_spin[part.uid] = minf(1.0, float(weapon_spin.get(part.uid, 0.25)) + 0.32)
+
+	var rig := CosmoteerWeaponRigs.get_rig(part.kind)
+	var center_local := _part_geom_center_local(part)
+	var sprite_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
+	var piv_off: Vector2 = (rig.get("pivot", Vector2.ZERO) as Vector2) if not rig.is_empty() else Vector2.ZERO
+	var pivot_world := to_global(center_local + (piv_off * BalanceData.CELL).rotated(sprite_rot))
+	var shot_dir := pivot_world.direction_to(target) if pivot_world.distance_squared_to(target) > 1.0 else Vector2.RIGHT.rotated(rotation + float(part.quarter_turn) * PI * 0.5)
+	var muzzle_fl := CosmoteerWeaponRigs.muzzle_local_offset(part.kind, scnt)
+	var muzzle_world := CosmoteerWeaponRigs.muzzle_world_from_pivot(pivot_world, shot_dir, muzzle_fl, BalanceData.CELL * 0.85) if not rig.is_empty() else pivot_world
+	return {
+		"source": muzzle_world,
+		"dir": shot_dir,
+		"barrel_idx": scnt,
+		"rig": rig,
+	}
+
 func fire_primary_weapons(target: Vector2) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if laser_cooldown > 0.0 or heat > 100.0:
@@ -1067,20 +1132,27 @@ func fire_primary_weapons(target: Vector2) -> Array[Dictionary]:
 	heat += (float(laser_spec.get("heat", 11.0)) + float(lasers.size() + cosmo_weapons.size()) * 2.5) * (0.65 if overdrive_active else 1.0)
 	turret_target = target
 	for part in lasers:
-		var source := to_global(module_local_center(part))
-		var shot_dir := source.direction_to(target) if source.distance_squared_to(target) > 1.0 else Vector2.RIGHT.rotated(rotation)
+		var m := _record_weapon_fire_motion(part, target)
+		var source: Vector2 = m.source
+		var shot_dir: Vector2 = m.dir
+		var rig: Dictionary = m.rig
 		_apply_weapon_recoil(part, shot_dir, "laser")
 		result.append({
 			"position": source,
 			"velocity": linear_velocity + shot_dir * float(laser_spec.get("speed", 720.0)),
+			"fire_dir": shot_dir,
 			"damage": float(laser_spec.get("damage", 7.0)),
-			"color": Color("ff92e8"),
+			"color": Color(str(rig.get("glow", "ff92e8"))),
 			"team": "player" if is_player else "enemy",
 			"kind": "laser",
 			"life": float(laser_spec.get("life", 2.25)),
 			"shield_mult": float(laser_spec.get("shield_mult", 1.0)),
 			"penetration": float(laser_spec.get("penetration", 0.0)),
-			"shot_sprite": str(laser_spec.get("shot_sprite", "")),
+			"shot_sprite": str(rig.get("shot_sprite", laser_spec.get("shot_sprite", ""))),
+			"muzzle_sprite": str(rig.get("muzzle_sprite", "muzzle_laser_small")),
+			"hit_sprite": str(rig.get("hit_sprite", "hit_laser_small")),
+			"trail": str(rig.get("trail", "laser_glow")),
+			"barrel_idx": int(m.barrel_idx),
 		})
 	for part in ballistics:
 		var tuning: Dictionary = BalanceData.weapon_spec(part.kind)
@@ -1089,37 +1161,51 @@ func fire_primary_weapons(target: Vector2) -> Array[Dictionary]:
 			continue
 		if interior == null and not model.consume_ammo("bullet", bcost):
 			continue
-		var source := to_global(module_local_center(part))
-		var shot_dir := source.direction_to(target) if source.distance_squared_to(target) > 1.0 else Vector2.RIGHT.rotated(rotation)
+		var m := _record_weapon_fire_motion(part, target)
+		var source: Vector2 = m.source
+		var shot_dir: Vector2 = m.dir
+		var rig: Dictionary = m.rig
 		_apply_weapon_recoil(part, shot_dir, part.kind)
 		result.append({
 			"position": source,
 			"velocity": linear_velocity + shot_dir * float(tuning.get("speed", 760.0)),
+			"fire_dir": shot_dir,
 			"damage": float(tuning.get("damage", 4.0)),
-			"color": Color("d6b3ff") if part.kind == "railgun" else Color("b9d8ff"),
+			"color": Color("62e8ff") if part.kind == "railgun" else Color("ff9b52"),
 			"team": "player" if is_player else "enemy",
 			"kind": part.kind,
 			"life": float(tuning.get("life", 1.8)),
 			"shield_mult": float(tuning.get("shield_mult", 1.0)),
 			"penetration": float(tuning.get("penetration", 15.0 if part.kind == "railgun" else 0.0)),
-			"shot_sprite": str(tuning.get("shot_sprite", "")),
+			"shot_sprite": str(rig.get("shot_sprite", tuning.get("shot_sprite", ""))),
+			"muzzle_sprite": str(rig.get("muzzle_sprite", "muzzle_railgun" if part.kind == "railgun" else "muzzle_cannon")),
+			"hit_sprite": str(rig.get("hit_sprite", "hit_railgun" if part.kind == "railgun" else "hit_cannon_med")),
+			"trail": str(rig.get("trail", "railgun_rings" if part.kind == "railgun" else "cannon_smoke")),
+			"barrel_idx": int(m.barrel_idx),
 		})
 	for part in cosmo_weapons:
 		var cw: Dictionary = BalanceData.weapon_spec(part.kind)
-		var source := to_global(module_local_center(part))
-		var shot_dir := source.direction_to(target) if source.distance_squared_to(target) > 1.0 else Vector2.RIGHT.rotated(rotation)
+		var m := _record_weapon_fire_motion(part, target)
+		var source: Vector2 = m.source
+		var shot_dir: Vector2 = m.dir
+		var rig: Dictionary = m.rig
 		_apply_weapon_recoil(part, shot_dir, "laser")
 		result.append({
 			"position": source,
 			"velocity": linear_velocity + shot_dir * float(cw.get("speed", 760.0)),
+			"fire_dir": shot_dir,
 			"damage": float(cw.get("damage", 16.0)),
-			"color": Color(str(cw.get("color", "ff92e8"))),
+			"color": Color(str(rig.get("glow", cw.get("color", "ff92e8")))),
 			"team": "player" if is_player else "enemy",
 			"kind": part.kind,
 			"life": float(cw.get("life", 2.2)),
 			"shield_mult": float(cw.get("shield_mult", 1.0)),
 			"penetration": float(cw.get("penetration", 0.0)),
-			"shot_sprite": str(cw.get("shot_sprite", "")),
+			"shot_sprite": str(rig.get("shot_sprite", cw.get("shot_sprite", ""))),
+			"muzzle_sprite": str(rig.get("muzzle_sprite", "")),
+			"hit_sprite": str(rig.get("hit_sprite", "")),
+			"trail": str(rig.get("trail", "")),
+			"barrel_idx": int(m.barrel_idx),
 		})
 	return result
 
@@ -1137,12 +1223,15 @@ func fire_missile(target: Vector2) -> Dictionary:
 	if not model.consume_ammo("missile", int(mspec.get("ammo_cost", 2))):
 		return {}
 	missile_cooldown = float(mspec.get("cooldown", 0.72))
-	var source := to_global(module_local_center(launcher_part))
-	var shot_dir := source.direction_to(target) if source.distance_squared_to(target) > 1.0 else Vector2.RIGHT.rotated(rotation)
+	var m := _record_weapon_fire_motion(launcher_part, target)
+	var source: Vector2 = m.source
+	var shot_dir: Vector2 = m.dir
+	var rig: Dictionary = m.rig
 	_apply_weapon_recoil(launcher_part, shot_dir, "missile")
 	return {
 		"position": source,
 		"velocity": linear_velocity + shot_dir * float(mspec.get("speed", 460.0)),
+		"fire_dir": shot_dir,
 		"damage": float(mspec.get("damage", 30.0)),
 		"color": Color("ffbd78"),
 		"guided": true,
@@ -1152,7 +1241,11 @@ func fire_missile(target: Vector2) -> Dictionary:
 		"life": float(mspec.get("life", 3.2)),
 		"shield_mult": float(mspec.get("shield_mult", 1.0)),
 		"penetration": float(mspec.get("penetration", 0.0)),
-		"shot_sprite": str(mspec.get("shot_sprite", "")),
+		"shot_sprite": str(rig.get("shot_sprite", mspec.get("shot_sprite", "shot_missile_he"))),
+		"muzzle_sprite": str(rig.get("muzzle_sprite", "muzzle_missile")),
+		"hit_sprite": str(rig.get("hit_sprite", "hit_missile_he")),
+		"trail": str(rig.get("trail", "missile_plume")),
+		"barrel_idx": int(m.barrel_idx),
 	}
 
 func fire_auto_mini_missiles(target: Vector2) -> Array[Dictionary]:
@@ -1496,9 +1589,11 @@ func _draw_static_cosmoteer_hull(canvas: CanvasItem) -> void:
 			draw_size = Vector2(span_cells.y, span_cells.x) * BalanceData.CELL * 0.96
 		canvas.draw_set_transform(center_local, sprite_rot)
 		canvas.draw_texture_rect(tex, Rect2(-draw_size * 0.5, draw_size), false)
-		var turret_tex := CosmoteerAssetsScript.get_turret_texture(part.kind)
-		if turret_tex != null:
-			canvas.draw_texture_rect(turret_tex, Rect2(-draw_size * 0.5, draw_size), false)
+		# 동적 107프레임 무기 모션 대상 파트는 Pass 4 동적 렌더러(_draw_cosmoteer_weapon_motion)가 회전·후퇴 애니메이션으로 그린다.
+		if not CosmoteerWeaponRigs.has_weapon_rig(part.kind):
+			var turret_tex := CosmoteerAssetsScript.get_turret_texture(part.kind)
+			if turret_tex != null:
+				canvas.draw_texture_rect(turret_tex, Rect2(-draw_size * 0.5, draw_size), false)
 		canvas.draw_set_transform(Vector2.ZERO, 0.0)
 
 	# Pass 3: 외곽 노출면에만 두꺼운 이중 베벨 건메탈 장갑 외벽(Hull Armor Rim)
@@ -1686,9 +1781,133 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 func _draw_hazard_strip(rect: Rect2) -> void:
 	_draw_hazard_strip_on(self, rect)
 
+func _draw_cosmoteer_weapon_motion(part: PartData, shake: Vector2, now_ms: float) -> bool:
+	var motion := CosmoteerWeaponRigs.get_weapon_motion(part.kind)
+	var turret_tex := CosmoteerAssetsScript.get_turret_texture(part.kind)
+	if turret_tex == null and motion.is_empty():
+		return false
+	var rig := CosmoteerWeaponRigs.get_rig(part.kind)
+	var cell_px := BalanceData.CELL * 0.96
+	var center_local := _part_geom_center_local(part) + shake
+	var hull_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
+	var default_aim := float(part.quarter_turn) * PI * 0.5
+	var aim_local := default_aim
+	if not freeze and turret_target != Vector2.ZERO:
+		aim_local = (to_local(turret_target) - center_local).angle()
+	var time_since_shot := float(weapon_shot_age.get(part.uid, 99.0))
+	var elapsed_t := now_ms * 0.001
+	var mode := str(motion.get("motion_mode", ""))
+
+	if turret_tex != null:
+		var piv_off: Vector2 = (rig.get("pivot", Vector2.ZERO) as Vector2) if not rig.is_empty() else Vector2.ZERO
+		var t_center := center_local + (piv_off * cell_px).rotated(hull_rot)
+		var draw_rot := aim_local + PI * 0.5
+		if mode == "twin_alternating_recoil":
+			var htex := CosmoteerAssetsScript.get_motion_frame(str(motion.get("housing_key", "")))
+			var ba: Array = weapon_barrel_age.get(part.uid, [99.0, 99.0])
+			var ltex := CosmoteerAssetsScript.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, float(ba[0])))
+			var rtex := CosmoteerAssetsScript.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, float(ba[1])))
+			if htex != null and ltex != null and rtex != null:
+				var offs: Array = motion.get("barrel_offsets_cells", [[-0.5, -1.0], [0.5, -1.0]])
+				var loff := Vector2(float(offs[0][0]), float(offs[0][1])) * cell_px
+				var roff := Vector2(float(offs[1][0]), float(offs[1][1])) * cell_px
+				var b_sz := CosmoteerWeaponRigs.motion_draw_size(ltex, motion.get("barrel_size_cells"), cell_px)
+				draw_set_transform(t_center + loff.rotated(draw_rot), draw_rot, Vector2.ONE)
+				draw_texture_rect(ltex, Rect2(-b_sz * 0.5, b_sz), false)
+				var r_scale := Vector2(-1.0, 1.0) if bool(motion.get("mirror_right_barrel", false)) else Vector2.ONE
+				draw_set_transform(t_center + roff.rotated(draw_rot), draw_rot, r_scale)
+				draw_texture_rect(rtex, Rect2(-b_sz * 0.5, b_sz), false)
+				var h_sz := CosmoteerWeaponRigs.motion_draw_size(htex, motion.get("housing_size_cells"), cell_px)
+				draw_set_transform(t_center, draw_rot, Vector2.ONE)
+				draw_texture_rect(htex, Rect2(-h_sz * 0.5, h_sz), false)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				return true
+
+		var draw_tex: Texture2D = turret_tex
+		var scale_cells: Variant = null
+		var apply_recoil_px := float(motion.get("recoil_px", 6.5)) if not motion.is_empty() else 6.5
+		if mode == "barrel_recoil":
+			var btex := CosmoteerAssetsScript.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, time_since_shot))
+			if btex != null:
+				draw_tex = btex
+				scale_cells = motion.get("turret_scale_cells")
+		elif mode == "rotary_shell_spin":
+			var cg_spin := float(weapon_spin.get(part.uid, 0.0))
+			var spinning := cg_spin > 0.05 or time_since_shot < 0.35
+			var ckey := CosmoteerWeaponRigs.sample_loop_frame(motion, elapsed_t, 1.0 + 4.5 * cg_spin) if spinning else str(motion.get("rest_frame", ""))
+			var ctex := CosmoteerAssetsScript.get_motion_frame(ckey)
+			if ctex != null:
+				draw_tex = ctex
+				scale_cells = motion.get("turret_scale_cells")
+		elif mode == "beam_loop":
+			var firing_beam := time_since_shot < 0.32
+			var lkey := CosmoteerWeaponRigs.sample_loop_frame(motion, elapsed_t, 1.0) if firing_beam else str(motion.get("rest_frame", ""))
+			var ltex := CosmoteerAssetsScript.get_motion_frame(lkey)
+			if ltex != null:
+				draw_tex = ltex
+				scale_cells = motion.get("turret_scale_cells")
+		if apply_recoil_px > 0.01 and time_since_shot < 0.14:
+			var rec_k := 1.0 - time_since_shot / 0.14
+			t_center -= Vector2.from_angle(aim_local) * (cell_px * (apply_recoil_px / 44.0) * rec_k)
+		var t_sz := CosmoteerWeaponRigs.motion_draw_size(draw_tex, scale_cells, cell_px)
+		draw_set_transform(t_center, draw_rot, Vector2.ONE)
+		draw_texture_rect(draw_tex, Rect2(-t_sz * 0.5, t_sz), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if mode == "rotary_shell_spin":
+			var open_t := clampf(float(weapon_spin.get(part.uid, 0.0)) * 2.5 + (0.75 if time_since_shot < 0.75 else 0.0), 0.0, 1.0)
+			var stex := CosmoteerAssetsScript.get_motion_frame(CosmoteerWeaponRigs.sample_shell_frame(motion, open_t))
+			if stex != null:
+				var soff_a: Array = motion.get("shell_offset_cells", [0.0, -1.0])
+				var soff := Vector2(float(soff_a[0]), float(soff_a[1])) * cell_px
+				var s_sz := CosmoteerWeaponRigs.motion_draw_size(stex, motion.get("shell_size_cells"), cell_px)
+				draw_set_transform(center_local + soff.rotated(hull_rot), hull_rot, Vector2.ONE)
+				draw_texture_rect(stex, Rect2(-s_sz * 0.5, s_sz), false)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return true
+
+	# 고정형 무기 오버레이 (이온 크리스탈 발사 루프, 레일건 충전등·슬라이딩 발광체, 미사일 사일로)
+	if mode == "fixed_overlay_loop" or mode == "silo_launch":
+		var active_ov := time_since_shot < 0.60
+		var okey := CosmoteerWeaponRigs.sample_loop_frame(motion, elapsed_t, 1.0) if active_ov else str(motion.get("rest_frame", ""))
+		var otex := CosmoteerAssetsScript.get_motion_frame(okey)
+		if otex != null:
+			var ooff_a: Array = motion.get("overlay_offset_cells", [0.0, 0.0])
+			var ooff := Vector2(float(ooff_a[0]), float(ooff_a[1])) * cell_px
+			var o_sz := CosmoteerWeaponRigs.motion_draw_size(otex, motion.get("overlay_size_cells"), cell_px)
+			draw_set_transform(center_local + ooff.rotated(hull_rot), hull_rot, Vector2.ONE)
+			draw_texture_rect(otex, Rect2(-o_sz * 0.5, o_sz), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return true
+	elif mode == "railgun_charge_slide":
+		var rg_active := time_since_shot < 0.55 or overdrive_active
+		var okey_r := CosmoteerWeaponRigs.sample_overclock_frame(motion, elapsed_t) if (overdrive_active and motion.has("overclock_sequence")) else (CosmoteerWeaponRigs.sample_loop_frame(motion, elapsed_t, 2.0) if rg_active else str(motion.get("rest_frame", "")))
+		var otex_r := CosmoteerAssetsScript.get_motion_frame(okey_r)
+		if otex_r != null:
+			var roff_a: Array = motion.get("overlay_offset_cells", [0.0, -0.5])
+			var roff := Vector2(float(roff_a[0]), float(roff_a[1])) * cell_px
+			var r_sz := CosmoteerWeaponRigs.motion_draw_size(otex_r, motion.get("overlay_size_cells"), cell_px)
+			draw_set_transform(center_local + roff.rotated(hull_rot), hull_rot, Vector2.ONE)
+			draw_texture_rect(otex_r, Rect2(-r_sz * 0.5, r_sz), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if rg_active:
+			var gtex := CosmoteerAssetsScript.get_motion_frame(str(motion.get("glow_key", "")))
+			if gtex != null:
+				var ys: Array = motion.get("glow_slide_y_cells", [1.1, -1.85])
+				var st := clampf(time_since_shot * 3.8, 0.0, 1.0)
+				var gy := lerpf(float(ys[0]), float(ys[1]), st) * cell_px
+				var g_sz := CosmoteerWeaponRigs.motion_draw_size(gtex, motion.get("glow_size_cells"), cell_px)
+				draw_set_transform(center_local + Vector2(0.0, gy).rotated(hull_rot), hull_rot, Vector2.ONE)
+				draw_texture_rect(gtex, Rect2(-g_sz * 0.5, g_sz), false, Color(0.75, 0.96, 1.0, 1.0 - st * 0.6))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return true
+	return false
+
 func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: Dictionary, now_ms: float, has_missile_ammo: bool = true) -> void:
 	if part.hp <= 0.0:
 		return
+	if CosmoteerWeaponRigs.has_weapon_rig(part.kind):
+		if _draw_cosmoteer_weapon_motion(part, shake, now_ms):
+			return
 	match part.kind:
 		"armor", "block", "beam2", "beam3", "beam4", "plate4", "shield_generator", "wedge", "wedge_long", "scrap":
 			return

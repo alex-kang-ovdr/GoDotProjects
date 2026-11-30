@@ -521,7 +521,7 @@ func _run() -> void:
 	await process_frame
 
 	# 11. Cosmoteer 실험 조종석 & 무기 일람표 모드 + 데이터/SFX/오버라이드 실전투 연동 검증
-	assert(CosmoteerSfx.bundled_sfx_count() == 17, "Must load all 17 bundled Cosmoteer WAV SFX streams")
+	assert(CosmoteerSfx.bundled_sfx_count() == 23, "Must load all 23 bundled Cosmoteer WAV SFX streams (17 weapon/combat + 6 thruster/engine)")
 	var w_roster := CosmoteerWeaponData.get_roster()
 	assert(w_roster.size() == 18, "Cosmoteer Weapon Roster must expose all 18 weapons")
 	CosmoteerWeaponData.clear_weapon_override()
@@ -2608,6 +2608,43 @@ func _run() -> void:
 	assert(main_v39.target_lock_stage == -1 and is_equal_approx(main_v39.target_lock_progress, 0.0),
 		"Destroying locked target must reset target_lock_stage to NONE")
 	main_v39.queue_free()
+	await process_frame
+
+	# 40. V40 코스모티어 워크트리 무기 모션(107프레임)·발사체/머즐/피격 스프라이트·셰이더·SFX 이관 검증
+	assert(CosmoteerAssets.motion_frame_count() >= 100,
+		"Migrated Cosmoteer weapon motion atlas must load >=100 frames (got %d)" % CosmoteerAssets.motion_frame_count())
+	assert(CosmoteerAssets.sprite_count() >= 140,
+		"Migrated Cosmoteer web_atlas v3 must expose >=140 sprites incl. muzzle/hit/beam/ring/casing (got %d)" % CosmoteerAssets.sprite_count())
+	for req_spr in ["muzzle_cannon", "muzzle_laser_small", "muzzle_laser_large", "muzzle_chaingun", "muzzle_railgun", "hit_laser_large", "hit_cannon_large", "hit_railgun", "railgun_ring", "chaingun_casing", "disruptor_lightning", "ion_spikes", "resonance_beam_tex", "blob_glow"]:
+		assert(CosmoteerAssets.get_sprite_texture(req_spr) != null, "Migrated Cosmoteer FX sprite '%s' must load" % req_spr)
+	assert(ResourceLoader.exists("res://assets/shaders/weapon_muzzle_flash.gdshader"), "weapon_muzzle_flash.gdshader must be migrated")
+	assert(ResourceLoader.exists("res://assets/shaders/railgun_ring.gdshader"), "railgun_ring.gdshader must be migrated")
+	assert(ResourceLoader.exists("res://assets/shaders/electric_lightning.gdshader"), "electric_lightning.gdshader must be migrated")
+	assert(ResourceLoader.exists("res://assets/shaders/resonance_beam.gdshader"), "resonance_beam.gdshader must be migrated")
+	assert(CosmoteerAssets.get_part_texture("cosmo_reactor_large") == null, "V33 removal of cosmo_reactor_large must remain preserved")
+	# 원작 무기 모션 샘플러 (갑판포 쌍열 후퇴, 체인건 쉘 개폐, 레일건 충전 슬라이드)
+	var deck_m := CosmoteerWeaponRigs.get_weapon_motion("cosmo_cannon_deck")
+	assert(str(deck_m.get("motion_mode", "")) == "twin_alternating_recoil", "Deck cannon must use twin_alternating_recoil")
+	assert(CosmoteerAssets.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(deck_m, 0.02)) != null, "Deck cannon recoil frame must resolve")
+	var cg_m := CosmoteerWeaponRigs.get_weapon_motion("cosmo_chaingun")
+	assert(str(cg_m.get("motion_mode", "")) == "rotary_shell_spin", "Chaingun must use rotary_shell_spin")
+	assert(CosmoteerAssets.get_motion_frame(CosmoteerWeaponRigs.sample_shell_frame(cg_m, 1.0)) != null, "Chaingun open shell frame must resolve")
+	var rg_m := CosmoteerWeaponRigs.get_weapon_motion("railgun")
+	assert(str(rg_m.get("motion_mode", "")) == "railgun_charge_slide", "Railgun must use railgun_charge_slide")
+	# 실전투 발사 시 총구 좌표·머즐 스프라이트·피격 스프라이트·모션 카운터 연동 검증
+	var main_v40: Variant = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main_v40)
+	for _m40 in 4:
+		await process_frame
+	main_v40.player.model.force_attach(main_v40.player.model.make_part("cosmo_cannon_deck", Vector2i(0, 4), 0), Vector2i(0, 4))
+	main_v40.player.model.force_attach(main_v40.player.model.make_part("cosmo_chaingun", Vector2i(0, -4), 0), Vector2i(0, -4))
+	main_v40.player.refresh_mass()
+	main_v40.player.laser_cooldown = 0.0
+	main_v40.fire_primary_at(main_v40.player.global_position + Vector2(0.0, -450.0))
+	assert(main_v40.combat_fx.flashes.size() >= 1, "Firing migrated Cosmoteer weapons must spawn muzzle flashes")
+	assert(not main_v40.player.weapon_shot_age.is_empty() and not main_v40.player.weapon_barrel_age.is_empty(),
+		"Firing migrated weapons must update weapon_shot_age and alternating weapon_barrel_age")
+	main_v40.queue_free()
 	await process_frame
 
 	root.size = Vector2i(1280, 720)

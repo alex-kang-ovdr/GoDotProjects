@@ -1,12 +1,12 @@
 class_name CosmoteerSfx
 extends Node
 
-## 코스모티어 내재화 WAV 효과음(17종 base64 PCM) 로더 및 절차적 폴백 사운드 뱅크.
+## 코스모티어 내재화 WAV 효과음(23종 base64 PCM — 무기·전투 17종 + 추진·엔진 6종) 로더 및 절차적 폴백 사운드 뱅크.
 ## WebAssembly 및 --headless 실행 환경 모두 100% 안전하게 동작한다.
 
 const SFX_DIR := "res://assets/cosmoteer/sfx"
 const SAMPLE_RATE := 22050
-const POOL_SIZE := 6
+const POOL_SIZE := 8
 const KINDS := [
 	"shot_laser",
 	"shot_heavy_laser",
@@ -25,6 +25,12 @@ const KINDS := [
 	"fire_ignite",
 	"destroyed",
 	"reactor_meltdown",
+	"thruster_small",
+	"thruster_med",
+	"thruster_large",
+	"thruster_huge",
+	"thruster_boost",
+	"engine_room",
 ]
 
 static var _wav_cache: Dictionary = {}
@@ -63,6 +69,12 @@ func build_streams() -> void:
 	streams["fire_ignite"] = _make_sweep(0.16, 420.0, 260.0, 0.26, true)
 	streams["destroyed"] = _make_sweep(0.32, 160.0, 38.0, 0.48, true)
 	streams["reactor_meltdown"] = _make_sweep(0.55, 190.0, 28.0, 0.58, true)
+	streams["thruster_small"] = _make_sweep(0.32, 195.0, 125.0, 0.28, true)
+	streams["thruster_med"] = _make_sweep(0.38, 155.0, 95.0, 0.34, true)
+	streams["thruster_large"] = _make_sweep(0.45, 120.0, 72.0, 0.40, true)
+	streams["thruster_huge"] = _make_sweep(0.52, 92.0, 52.0, 0.46, true)
+	streams["thruster_boost"] = _make_sweep(0.48, 240.0, 110.0, 0.48, true)
+	streams["engine_room"] = _make_chime(0.36, 98.0, 147.0, 0.22)
 	for k in KINDS:
 		var bundled := load_bundled_wav(k)
 		if bundled != null:
@@ -91,8 +103,10 @@ static func load_bundled_wav(kind: String) -> AudioStreamWAV:
 
 static func sfx_for_weapon_kind(kind: String) -> String:
 	match kind:
-		"laser", "cosmo_pd", "cosmo_mining_laser", "mining", "pd":
+		"laser", "cosmo_mining_laser", "mining":
 			return "shot_laser"
+		"cosmo_pd", "pd":
+			return "intercept"
 		"cosmo_heavy_laser", "heavy_laser":
 			return "shot_heavy_laser"
 		"cosmo_disruptor", "disruptor":
@@ -111,9 +125,18 @@ static func sfx_for_weapon_kind(kind: String) -> String:
 			return "shot_flak"
 		"railgun":
 			return "shot_railgun"
-		"missile", "mini_missile", "missile_launcher", "missile_emp", "missile_nuke", "mine":
+		"missile", "mini_missile", "missile_launcher", "mini_missile_launcher", "missile_emp", "missile_nuke", "missile_thermal", "mine":
 			return "shot_missile"
 	return "shot_laser"
+
+static func sfx_for_thruster_kind(kind: String) -> String:
+	match kind:
+		"cosmo_thruster_boost": return "thruster_boost"
+		"cosmo_thruster_huge": return "thruster_huge"
+		"cosmo_thruster_large": return "thruster_large"
+		"cosmo_thruster_med": return "thruster_med"
+		"cosmo_engine_room": return "engine_room"
+	return "thruster_small"
 
 func play(kind: String) -> void:
 	if not enabled or _players.is_empty():

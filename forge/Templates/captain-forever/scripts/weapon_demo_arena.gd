@@ -65,6 +65,9 @@ var _beam_rect: ColorRect = null
 var _tractor_rect: ColorRect = null
 var _fire_rect: ColorRect = null
 var _shock_rect: ColorRect = null
+var _muzzle_rect: ColorRect = null
+var _single_shot_age := 99.0
+var _barrel_shot_age: Array[float] = [99.0, 99.0]
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -79,6 +82,7 @@ func _setup_shaders() -> void:
 	_tractor_rect = _make_shader_rect("res://assets/shaders/tractor_beam.gdshader")
 	_fire_rect = _make_shader_rect("res://assets/shaders/fire_effect.gdshader")
 	_shock_rect = _make_shader_rect("res://assets/shaders/shockwave.gdshader")
+	_muzzle_rect = _make_shader_rect("res://assets/shaders/weapon_muzzle_flash.gdshader")
 
 func _make_shader_rect(path: String) -> ColorRect:
 	var r := ColorRect.new()
@@ -188,6 +192,9 @@ func step_demo(dt: float) -> void:
 	if dt <= 0.0:
 		return
 	elapsed += dt
+	_single_shot_age = minf(99.0, _single_shot_age + dt)
+	_barrel_shot_age[0] = minf(99.0, _barrel_shot_age[0] + dt)
+	_barrel_shot_age[1] = minf(99.0, _barrel_shot_age[1] + dt)
 	recoil_offset = move_toward(recoil_offset, 0.0, dt * 36.0)
 	muzzle_flash = maxf(0.0, muzzle_flash - dt * 6.5)
 	target_shield_flash = maxf(0.0, target_shield_flash - dt * 3.2)
@@ -308,6 +315,8 @@ func _fire_projectile() -> void:
 		"pierced": false,
 	})
 	shots_fired += 1
+	_single_shot_age = 0.0
+	_barrel_shot_age[posmod(maxi(0, shots_fired - 1), 2)] = 0.0
 	muzzle_flash = 1.0
 	recoil_offset = clampf(float(params.get("recoil", 12.0)) * 0.07, 1.5, 11.0)
 	if sfx != null:
@@ -575,6 +584,28 @@ func _sync_shader_overlays() -> void:
 				mat.set_shader_parameter("progress", t)
 			_shock_rect.visible = true
 
+	if _muzzle_rect != null:
+		var show_m := muzzle_flash > 0.04
+		_muzzle_rect.visible = show_m
+		if show_m:
+			var rig := CosmoteerWeaponRigs.get_rig(weapon_id)
+			var draw_wpos := wpos - Vector2.from_angle(turret_angle) * recoil_offset
+			var m_off := CosmoteerWeaponRigs.muzzle_local_offset(weapon_id, maxi(0, shots_fired - 1))
+			var mpt := CosmoteerWeaponRigs.muzzle_world_from_pivot(draw_wpos, Vector2.from_angle(turret_angle), m_off, 24.0 * 0.9) if not rig.is_empty() else (draw_wpos + Vector2.from_angle(turret_angle) * 26.0)
+			var msz: Vector2 = (rig.get("muzzle_size", Vector2(1.4, 1.2)) as Vector2) if not rig.is_empty() else Vector2(1.4, 1.2)
+			var mw := clampf(maxf(msz.x, msz.y) * 28.0, 30.0, 76.0)
+			var mh := clampf(minf(msz.x, msz.y) * 24.0, 22.0, 58.0)
+			_muzzle_rect.size = Vector2(mw, mh)
+			_muzzle_rect.pivot_offset = Vector2(0.0, mh * 0.5)
+			_muzzle_rect.position = mpt - Vector2.from_angle(turret_angle) * 4.0 - _muzzle_rect.pivot_offset
+			_muzzle_rect.rotation = turret_angle
+			var mat: ShaderMaterial = _muzzle_rect.material as ShaderMaterial
+			if mat != null:
+				var mcol := Color(str(rig.get("glow", "#ff9d3b"))) if not str(rig.get("glow", "")).is_empty() else GOLD
+				mat.set_shader_parameter("flash_color", mcol)
+				mat.set_shader_parameter("flash_progress", clampf(1.0 - muzzle_flash, 0.0, 1.0))
+				mat.set_shader_parameter("intensity", 1.35 * muzzle_flash)
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), SPACE, true)
 	if size.x < 10.0 or size.y < 10.0:
@@ -610,20 +641,76 @@ func _draw() -> void:
 	draw_rect(Rect2(wpos - Vector2(28, 28), Vector2(56, 56)), Color("#34586e"), false, 1.5)
 	var wtex: Texture2D = CosmoteerAssets.get_part_texture(weapon_id, "cutaway")
 	if wtex != null:
-		draw_set_transform(draw_wpos, PI * 0.5, Vector2.ONE)
+		draw_set_transform(wpos, PI * 0.5, Vector2.ONE)
 		draw_texture_rect(wtex, Rect2(-26, -26, 52, 52), false, Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
+
+	# 코스모티어 원작 107프레임 무기 모션 렌더링 (쌍열 교대 후퇴·체인건 회전/쉘 개폐·레일건 충전등·이온 루프)
+	var rig := CosmoteerWeaponRigs.get_rig(weapon_id)
+	var motion := CosmoteerWeaponRigs.get_weapon_motion(weapon_id)
+	var mode := str(motion.get("motion_mode", ""))
+	var cell_px := 24.0
 	var ttex: Texture2D = CosmoteerAssets.get_turret_texture(weapon_id)
-	if ttex != null:
-		draw_set_transform(draw_wpos, turret_angle + PI * 0.5, Vector2.ONE)
+	var drew_motion := false
+	var draw_rot := turret_angle + PI * 0.5
+	if ttex != null and mode == "twin_alternating_recoil":
+		var htex := CosmoteerAssets.get_motion_frame(str(motion.get("housing_key", "")))
+		var ltex := CosmoteerAssets.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, _barrel_shot_age[0]))
+		var rtex := CosmoteerAssets.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, _barrel_shot_age[1]))
+		if htex != null and ltex != null and rtex != null:
+			var offs: Array = motion.get("barrel_offsets_cells", [[-0.5, -1.0], [0.5, -1.0]])
+			var loff := Vector2(float(offs[0][0]), float(offs[0][1])) * cell_px
+			var roff := Vector2(float(offs[1][0]), float(offs[1][1])) * cell_px
+			var b_sz := CosmoteerWeaponRigs.motion_draw_size(ltex, motion.get("barrel_size_cells"), cell_px)
+			draw_set_transform(wpos + loff.rotated(draw_rot), draw_rot, Vector2.ONE)
+			draw_texture_rect(ltex, Rect2(-b_sz * 0.5, b_sz), false, Color.WHITE)
+			var r_scale := Vector2(-1.0, 1.0) if bool(motion.get("mirror_right_barrel", false)) else Vector2.ONE
+			draw_set_transform(wpos + roff.rotated(draw_rot), draw_rot, r_scale)
+			draw_texture_rect(rtex, Rect2(-b_sz * 0.5, b_sz), false, Color.WHITE)
+			var h_sz := CosmoteerWeaponRigs.motion_draw_size(htex, motion.get("housing_size_cells"), cell_px)
+			draw_set_transform(wpos, draw_rot, Vector2.ONE)
+			draw_texture_rect(htex, Rect2(-h_sz * 0.5, h_sz), false, Color.WHITE)
+			draw_set_transform(Vector2.ZERO)
+			drew_motion = true
+	elif ttex != null and not mode.is_empty():
+		var m_tex: Texture2D = null
+		if mode == "barrel_recoil":
+			m_tex = CosmoteerAssets.get_motion_frame(CosmoteerWeaponRigs.sample_recoil_frame(motion, _single_shot_age))
+		elif mode == "rotary_shell_spin":
+			var ckey := CosmoteerWeaponRigs.sample_loop_frame(motion, elapsed, 1.0 + 4.5 * chaingun_spin) if (chaingun_spin > 0.05 or _single_shot_age < 0.4) else str(motion.get("rest_frame", ""))
+			m_tex = CosmoteerAssets.get_motion_frame(ckey)
+		elif mode == "beam_loop":
+			var lkey := CosmoteerWeaponRigs.sample_loop_frame(motion, elapsed, 1.0) if beam_active else str(motion.get("rest_frame", ""))
+			m_tex = CosmoteerAssets.get_motion_frame(lkey)
+		if m_tex != null:
+			var t_sz := CosmoteerWeaponRigs.motion_draw_size(m_tex, motion.get("turret_scale_cells"), cell_px)
+			draw_set_transform(draw_wpos, draw_rot, Vector2.ONE)
+			draw_texture_rect(m_tex, Rect2(-t_sz * 0.5, t_sz), false, Color.WHITE)
+			draw_set_transform(Vector2.ZERO)
+			if mode == "rotary_shell_spin":
+				var stex := CosmoteerAssets.get_motion_frame(CosmoteerWeaponRigs.sample_shell_frame(motion, clampf(chaingun_spin * 2.0 + (0.6 if _single_shot_age < 0.6 else 0.0), 0.0, 1.0)))
+				if stex != null:
+					var s_sz := CosmoteerWeaponRigs.motion_draw_size(stex, motion.get("shell_size_cells"), cell_px)
+					draw_set_transform(wpos, PI * 0.5, Vector2.ONE)
+					draw_texture_rect(stex, Rect2(-s_sz * 0.5, s_sz), false, Color.WHITE)
+					draw_set_transform(Vector2.ZERO)
+			drew_motion = true
+	if not drew_motion and ttex != null:
+		draw_set_transform(draw_wpos, draw_rot, Vector2.ONE)
 		draw_texture_rect(ttex, Rect2(-26, -26, 52, 52), false, Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
 	if muzzle_flash > 0.05:
-		var mpt := draw_wpos + Vector2.from_angle(turret_angle) * 26.0
-		var mtex: Texture2D = CosmoteerAssets.get_sprite_texture("spark")
+		var m_off := CosmoteerWeaponRigs.muzzle_local_offset(weapon_id, maxi(0, shots_fired - 1))
+		var mpt := CosmoteerWeaponRigs.muzzle_world_from_pivot(draw_wpos, Vector2.from_angle(turret_angle), m_off, cell_px * 0.9) if not rig.is_empty() else (draw_wpos + Vector2.from_angle(turret_angle) * 26.0)
+		var m_key := str(rig.get("muzzle_sprite", "muzzle_cannon"))
+		var mtex: Texture2D = CosmoteerAssets.get_sprite_texture(m_key)
+		if mtex == null:
+			mtex = CosmoteerAssets.get_sprite_texture("spark")
 		if mtex != null:
-			var ms := 18.0 * muzzle_flash
-			draw_texture_rect(mtex, Rect2(mpt - Vector2(ms, ms), Vector2(ms * 2.0, ms * 2.0)), false, Color(1.0, 0.95, 0.72, muzzle_flash))
+			var ms_v: Vector2 = (rig.get("muzzle_size", Vector2(1.4, 1.2)) as Vector2) * (20.0 * (0.65 + 0.45 * muzzle_flash))
+			draw_set_transform(mpt, turret_angle, Vector2.ONE)
+			draw_texture_rect(mtex, Rect2(-ms_v * 0.5, ms_v), false, Color(1.0, 1.0, 1.0, muzzle_flash))
+			draw_set_transform(Vector2.ZERO)
 		else:
 			draw_circle(mpt, 8.0 * muzzle_flash, Color(GOLD, muzzle_flash))
 
