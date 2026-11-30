@@ -1,7 +1,7 @@
-﻿{
+{
     "godotVersion":  "4.7.2-stable",
-    "forkCommit":  "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "forkCommit":  "b9adf2d1968d289a3e9513d9e675866cce2c338a",
     "artifact":  "libs/release/godot-lib.template_release.aar",
-    "bytes":  103251267,
-    "sha256":  "8791eecfe7c96a4de2d188a0bccfe9b83b92589a5a6825847473416a990e8629"
+    "bytes":  19512560,
+    "sha256":  "081c89e70feaa26f98121ace91ed99f13e68789b7b28b3f1cef81a62d378305f"
 }

@@ -44,9 +44,9 @@
     "hi": "Top-down arena brawler: move, aim, fight bots, and collect gems."
   },
   "entry": "index.html",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "publishedOn": "2026-11-21",
-  "updatedOn": "2026-11-25",
+  "updatedOn": "2026-11-30",
   "tags": [
     "forge",
     "action",

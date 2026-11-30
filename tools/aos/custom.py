@@ -1,29 +1,33 @@
-# Godot 4.7.2 Android Minimal Runtime SCons Profile (Stage 2)
+# Godot 4.7.2 Android Minimal Runtime SCons Profile (Custom Fork SSOT)
 # Usage (inside godot-engine submodule):
-#   scons platform=android arch=arm64 target=template_release profile=../../tools/aos/custom.py -j8
+#   scons platform=android arch=arm64 target=template_release profile=../../tools/aos/custom.py -j20
 #   cd platform/android/java && ./gradlew generateGodotTemplates
 
 target = "template_release"
 debug_symbols = "no"
 separate_debug_symbols = "no"
 optimize = "size"
-use_lto = "yes"
+lto = "none"
 deprecated = "no"
 disable_path_overrides = "no"
 minizip = "yes"
 
-# Exclude editor / tools / unused heavy modules (PlayHub is game play runtime only, no Forge)
-tools = "no"
-tests = "no"
+# Global Engine SSOT Invariants (tools/engine/engine-ssot.json)
 openxr = "no"
+module_playforge_core_enabled = "yes"
+module_openxr_enabled = "no"
+module_webxr_enabled = "no"
+module_mobile_vr_enabled = "no"
+module_camera_enabled = "no"
+
+# Rendering backends (PlayHub Android runtime)
+tests = "no"
 vulkan = "yes"
 opengl3 = "yes"
 
-# Strip unused modules for Play Hub minimal APK target (<= 20 MiB arm64-v8a)
+# Strip unused modules for Play Hub minimal APK target (<= 28 MiB arm64-v8a)
 module_mono_enabled = "no"
-module_openxr_enabled = "no"
-module_mobile_vr_enabled = "no"
-module_camera_enabled = "no"
+module_jolt_physics_enabled = "yes"
 module_dds_enabled = "no"
 module_hdr_enabled = "no"
 module_tga_enabled = "no"

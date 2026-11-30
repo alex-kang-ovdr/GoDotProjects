@@ -44,9 +44,9 @@
     "hi": "Official Unity 2D Roguelike (Scavengers) auto-ported to Godot 4.7.2: 8x8 procedural dungeon, turn-based combat, destructible walls, and 12 converted SFX/BGM."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-11-22",
-  "updatedOn": "2026-11-22",
+  "updatedOn": "2026-11-30",
   "tags": [
     "forge",
     "arcade"

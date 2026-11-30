@@ -44,9 +44,9 @@
     "hi": "MIT 오픈소스 strict Luau 낙하 타일 파티 게임(lukaririnki26/lantai-runtuh)을 Godot 4.7.2로 자동 포팅한 3D 템플릿: 12×12(144타일) 안전색 패턴 생성(Pattern), 라운드 보상(Rewards) 및 비안전 타일 낙하 시뮬레이션 포함."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-11-22",
-  "updatedOn": "2026-11-22",
+  "updatedOn": "2026-11-30",
   "tags": [
     "forge",
     "action"

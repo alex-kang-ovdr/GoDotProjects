@@ -44,9 +44,9 @@
     "hi": "Official Unity 3D Tanks! tutorial auto-ported to Godot 4.7.2: 26 converted 3D meshes, 103 desert arena objects from binary LevelArt.prefab, 2P local battle, ballistic shells, and dynamic ortho camera."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-11-22",
-  "updatedOn": "2026-11-22",
+  "updatedOn": "2026-11-30",
   "tags": [
     "forge",
     "action"

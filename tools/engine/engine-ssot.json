@@ -31,8 +31,8 @@
       "profilePath": "tools/forge/web_editor_release_slim.py",
       "buildScript": "tools/forge/build-web-editor-release.ps1",
       "localOutputDir": "forge/OfficialGodot/vendor-release",
-      "expectedForkCommit": "fe0b4fe19e39a270229eef9b85af1d8722af7188",
-      "notes": "ae7c5e7b에서 커스텀 포크 슬림 릴리즈 WASM 전환 완료. 구 vendor/ fallback(install-web-editor.ps1, upstream.json)은 릴리스 아티팩트 배포 후 제거 예정."
+      "expectedForkCommit": "b9adf2d1968d289a3e9513d9e675866cce2c338a",
+      "notes": "b9adf2d1(5단계 Jolt + playforge_core) 커스텀 포크 슬림 릴리즈 WASM(ThinLTO, .br/.gz 사전압축) 갱신 완료. 구 vendor/ fallback(install-web-editor.ps1, upstream.json)은 릴리스 아티팩트 배포 후 제거 예정."
     },
     "desktop-windows": {
       "status": "pending_fork_rebuild",
@@ -43,11 +43,11 @@
       "notes": "custom.py 프로파일은 준비됨. 포크 태그 릴리스 Windows 에디터/템플릿 아티팩트 배포 후 prepare-player.ps1·package-windows-server.ps1 전환 필요."
     },
     "web-template": {
-      "status": "pending_fork_rebuild",
-      "description": "배포 웹 게임 18종(games/forge-*/Web/index.wasm) 웹 익스포트 템플릿",
-      "profilePath": "tools/forge/web_editor_release_slim.py",
-      "expectedForkCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
-      "notes": "현재 games/forge-*/Web/index.wasm은 순정 4.7.2-stable 익스포트 템플릿. 포크 web template_release 빌드 후 18종 재익스포트 필요."
+      "status": "migrated",
+      "description": "배포 웹 게임 19종(games/forge-*/Web/index.wasm) 웹 익스포트 템플릿",
+      "profilePath": "tools/forge/web_template_release.py",
+      "expectedForkCommit": "b9adf2d1968d289a3e9513d9e675866cce2c338a",
+      "notes": "19종 PlayForge 웹 게임(games/forge-*/Web/index.wasm)을 커스텀 포크 b9adf2d1(nothreads SIMD128, 28.55 MiB, 게임당 -9.13 MiB)으로 전면 교체 및 Chrome WebGL2 스모크 테스트 통과."
     },
     "cloudrun-worker": {
       "status": "pending_fork_rebuild",
@@ -57,11 +57,12 @@
       "notes": "현재 godotengine/godot-builds 공식 릴리스 다운로드. 포크 릴리스(alex-kang-ovdr/godot-engine) 아티팩트 + SHA-256 핀닝으로 전환 필요."
     },
     "android-aar": {
-      "status": "pending_fork_rebuild",
+      "status": "migrated",
       "description": "Android Play Hub 내장 godot-lib.template_release.aar",
+      "profilePath": "tools/aos/custom.py",
       "lockPath": "tools/aos/godot-aar.lock.json",
-      "expectedForkCommit": "ed1daf0bf001b61586d9930840f2f1394092c079",
-      "notes": "현재 락파일 forkCommit이 순정 ed1daf0bf00. 포크 Android AAR 빌드 후 lockfile과 libs/ 갱신 필요."
+      "expectedForkCommit": "b9adf2d1968d289a3e9513d9e675866cce2c338a",
+      "notes": "커스텀 포크 b9adf2d1 arm64-v8a AAR(18.61 MiB) 빌드·락파일 갱신 및 Play Hub Release APK(18.62 MiB) 5대 품질/보안 게이트·유닛 테스트 통과."
     },
     "ios-xcframework": {
       "status": "pending_fork_rebuild",

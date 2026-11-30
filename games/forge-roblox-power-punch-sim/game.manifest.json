@@ -44,9 +44,9 @@
     "hi": "MIT 오픈소스 Roblox 클리커 시뮬레이터(LILRINO71/power-punch-simulator)를 Godot 4.7.2로 자동 포팅한 3D 템플릿: 5개 트레이닝 존(Beach·City·Volcano·Space·VIP), Formulas 배율·약어 계산 및 MarketplaceService X등급 스텁 포함."
   },
   "entry": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publishedOn": "2026-11-22",
-  "updatedOn": "2026-11-22",
+  "updatedOn": "2026-11-30",
   "tags": [
     "forge",
     "action"
