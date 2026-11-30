@@ -20,7 +20,7 @@ const VIEW_MODES := [
 	{"id": "exterior", "label": "외장", "short": "외장", "title": "외장 지붕", "color": Color("c8d8ec")},
 	{"id": "crew_walk", "label": "크루이동", "short": "크루", "title": "크루 이동 영역", "color": Color("48f5a8")},
 	{"id": "power", "label": "전력망", "short": "전력", "title": "전력망 (승조원 숨김)", "color": Color("ffd466")},
-	{"id": "cooling", "label": "냉각관", "short": "냉각", "title": "냉각 파이프", "color": Color("52e8ff")},
+	{"id": "cooling", "label": "온도제어", "short": "온도", "title": "온도제어", "color": Color("ff7848")},
 ]
 
 const MOCKUP_CATEGORIES := [
@@ -575,6 +575,8 @@ var _stat_power_val: Label
 var _stat_core_val: Label
 var _crew_legend_panel: PanelContainer
 var _view_mode_legend_box: HBoxContainer
+var _thermal_legend_box: HBoxContainer
+var _thermal_range_label: Label
 
 var part_preview: PartPreviewCanvas
 var _stats_label: Label
@@ -959,12 +961,17 @@ func _build_top_telemetry_pill() -> void:
 	))
 	_ui_layer.add_child(_crew_legend_panel)
 
+	var leg_stack := VBoxContainer.new()
+	leg_stack.add_theme_constant_override("separation", 0)
+	leg_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crew_legend_panel.add_child(leg_stack)
+
 	_view_mode_legend_box = HBoxContainer.new()
 	_view_mode_legend_box.visible = false
 	_view_mode_legend_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_view_mode_legend_box.add_theme_constant_override("separation", 8)
 	_view_mode_legend_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_crew_legend_panel.add_child(_view_mode_legend_box)
+	leg_stack.add_child(_view_mode_legend_box)
 
 	for item in [
 		[Color("2ee89a"), "이동 통로"],
@@ -986,6 +993,50 @@ func _build_top_telemetry_pill() -> void:
 		cl.add_theme_color_override("font_color", Color("dceeff"))
 		chip.add_child(cl)
 		_view_mode_legend_box.add_child(chip)
+
+	# 온도제어 16단계 청→적 열화상 그라데이션 범례
+	_thermal_legend_box = HBoxContainer.new()
+	_thermal_legend_box.visible = false
+	_thermal_legend_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_thermal_legend_box.add_theme_constant_override("separation", 6)
+	_thermal_legend_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leg_stack.add_child(_thermal_legend_box)
+
+	var cold_lbl := Label.new()
+	cold_lbl.text = "저온"
+	cold_lbl.clip_text = false
+	cold_lbl.add_theme_font_size_override("font_size", 13)
+	cold_lbl.add_theme_color_override("font_color", Color("66b8ff"))
+	_thermal_legend_box.add_child(cold_lbl)
+
+	var grad_strip := HBoxContainer.new()
+	grad_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grad_strip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	grad_strip.add_theme_constant_override("separation", 1)
+	grad_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_thermal_legend_box.add_child(grad_strip)
+	for gcol in ShipInteriorSim.THERMAL_GRADIENT_16:
+		var gsw := ColorRect.new()
+		gsw.color = gcol
+		gsw.custom_minimum_size = Vector2(6, 12)
+		gsw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gsw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		gsw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		grad_strip.add_child(gsw)
+
+	var hot_lbl := Label.new()
+	hot_lbl.text = "고온"
+	hot_lbl.clip_text = false
+	hot_lbl.add_theme_font_size_override("font_size", 13)
+	hot_lbl.add_theme_color_override("font_color", Color("ff6e54"))
+	_thermal_legend_box.add_child(hot_lbl)
+
+	_thermal_range_label = Label.new()
+	_thermal_range_label.text = "16단계"
+	_thermal_range_label.clip_text = false
+	_thermal_range_label.add_theme_font_size_override("font_size", 12)
+	_thermal_range_label.add_theme_color_override("font_color", Color("d2e8ff"))
+	_thermal_legend_box.add_child(_thermal_range_label)
 
 # ==============================================================================
 # 3. 우측 플로팅 스퀘어 버튼 (+ / - / 뷰모드 팝오버)
@@ -1602,12 +1653,21 @@ func _sync_responsive_layout() -> void:
 			22, 8 if ultra_narrow else (12 if narrow else 16), 6, 2 if core_over_lay else 1
 		))
 
-	# 2b) 크루 이동 영역 범례 알약
+	# 2b) 크루 이동 영역 / 온도제어 16단계 범례 알약
 	if _crew_legend_panel != null:
-		var show_leg := (view_mode == "crew_walk") and not is_modal_open()
+		var show_crew_leg := (view_mode == "crew_walk") and not is_modal_open()
+		var show_thermal_leg := (view_mode == "cooling") and not is_modal_open()
+		var show_leg := show_crew_leg or show_thermal_leg
 		_crew_legend_panel.visible = show_leg
 		if _view_mode_legend_box != null:
-			_view_mode_legend_box.visible = show_leg
+			_view_mode_legend_box.visible = show_crew_leg
+		if _thermal_legend_box != null:
+			_thermal_legend_box.visible = show_thermal_leg
+		_crew_legend_panel.add_theme_stylebox_override("panel", _make_panel_style(
+			Color(0.055, 0.065, 0.115, 0.94) if show_thermal_leg else Color(0.035, 0.085, 0.145, 0.93),
+			Color(0.96, 0.44, 0.28, 0.84) if show_thermal_leg else Color(0.24, 0.78, 0.62, 0.80),
+			16, 12, 5, 1
+		))
 		var leg_top := pill_top + pill_h + 6.0
 		if narrow:
 			_crew_legend_panel.anchor_left = 0.0
@@ -1626,7 +1686,8 @@ func _sync_responsive_layout() -> void:
 		_crew_legend_panel.offset_bottom = leg_top + 32.0
 
 	# 3) 우측 플로팅 + / - / 뷰 버튼 및 뷰모드 팝오버
-	var rail_top := (pill_top + pill_h + (44.0 if view_mode == "crew_walk" else 10.0)) if narrow else (header_h + 10.0)
+	var has_top_legend := (view_mode == "crew_walk" or view_mode == "cooling")
+	var rail_top := (pill_top + pill_h + (44.0 if has_top_legend else 10.0)) if narrow else (header_h + 10.0)
 	if _zoom_panel != null:
 		_zoom_panel.visible = not is_modal_open() and open_drawer not in ["tools", "manage"]
 		_zoom_panel.anchor_left = 1.0
@@ -1846,6 +1907,8 @@ func _view_mode_title(mode_id: String) -> String:
 	return "내부 단면"
 
 func set_view_mode(mode_id: String, announce: bool = true) -> void:
+	if mode_id == "thermal":
+		mode_id = "cooling"
 	var valid := false
 	for spec in VIEW_MODES:
 		if str(spec.id) == mode_id:
@@ -1865,9 +1928,11 @@ func set_view_mode(mode_id: String, announce: bool = true) -> void:
 			"exterior":
 				_status_msg = "뷰 모드: 외장 지붕 (V 전환)"
 			"crew_walk":
-				_status_msg = "뷰 모드: 크루 이동 영역 · 빨간 구획에 복도를 연결하세요"
+				_status_msg = "뷰 모드: 크루 이동 영역 · 이동 가능 구역을 확인하세요"
 			"power":
-				_status_msg = "뷰 모드: 전력·냉각망 표시 (V 전환)"
+				_status_msg = "뷰 모드: 전력망 표시 (V 전환)"
+			"cooling":
+				_status_msg = "뷰 모드: 온도제어 · 16단계 청→적 열화상 오버레이 (V 전환)"
 	_update_preview_and_stats()
 	queue_redraw()
 
@@ -2918,10 +2983,18 @@ func _update_preview_and_stats() -> void:
 		if view_mode == "crew_walk" and player.interior != null:
 			var wi := player.interior.compute_crew_walkability()
 			_part_stat_hint_label.text = "이동 %d칸 · 불가 %d" % [int(wi.get("walkable_count", 0)), int(wi.get("unreachable_count", 0))]
+		elif view_mode == "cooling" and player.interior != null:
+			var tf_h := player.interior.compute_thermal_field()
+			_part_stat_hint_label.text = "온도 %.0f~%.0f°C · 고발열 %d칸" % [
+				float(tf_h.get("min_temp_c", 24.0)), float(tf_h.get("max_temp_c", 24.0)), int(tf_h.get("hot_cells", 0))
+			]
 		elif selected_kind.is_empty():
 			_part_stat_hint_label.text = "목록에서 파츠를 선택하세요"
 		else:
 			_part_stat_hint_label.text = PartCatalogScript.stat_summary(selected_kind)
+	if _thermal_range_label != null and view_mode == "cooling" and player.interior != null:
+		var tf_l := player.interior.compute_thermal_field()
+		_thermal_range_label.text = "%.0f°~%.0f°C" % [float(tf_l.get("min_temp_c", 24.0)), float(tf_l.get("max_temp_c", 24.0))]
 
 	if _stats_label != null:
 		_stats_label.text = "비용 %s/%s | 질량 %.1f | 전력 %s/%s | 코어 %d/%d | 방어막 %d층" % [
