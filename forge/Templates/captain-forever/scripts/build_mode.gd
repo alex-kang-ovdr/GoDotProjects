@@ -1883,7 +1883,7 @@ func fit_camera_to_ship() -> void:
 		return
 	var vp := get_viewport_rect().size
 	var narrow := vp.x < 960.0 or ModeSwitcherScript.is_portrait_mode
-	var top_reserved := 118.0 if narrow else 108.0
+	var top_reserved := (118.0 if narrow else 108.0) + (38.0 if (view_mode == "crew_walk" or view_mode == "cooling") else 0.0)
 	var bot_reserved := 274.0 if narrow else 256.0
 	var usable_w := maxf(240.0, vp.x - 96.0)
 	var usable_h := maxf(200.0, vp.y - top_reserved - bot_reserved)
@@ -3083,11 +3083,12 @@ func set_symmetry_axis_from_world_x(world_x: float) -> void:
 	set_symmetry_axis_step(roundi((world_x - player.global_position.x) / step_px))
 
 func get_symmetry_axis_world_y_bounds() -> Vector2:
-	# 함선의 실제 상·하단 월드 Y 범위를 계산해 함선 크기보다 크게 상하 길이를 자동 조절한다.
+	# 함선의 실제 상·하단 월드 Y 범위를 계산해 함선 크기보다 크게(기본 여백 + 상하 2칸 추가) 상하 길이를 자동 조절한다.
 	var cs := BalanceData.CELL
 	if player == null or player.model == null or player.model.parts.is_empty():
 		var oy := player.global_position.y if player != null else 0.0
-		return Vector2(oy - 190.0, oy + 190.0)
+		var fb := 190.0 + cs * 2.0
+		return Vector2(oy - fb, oy + fb)
 	var cell_half_y := cs * (0.7071 if player.model.diagonal_45 else 0.5)
 	var min_y := INF
 	var max_y := -INF
@@ -3098,9 +3099,10 @@ func get_symmetry_axis_world_y_bounds() -> Vector2:
 			max_y = maxf(max_y, wy + cell_half_y)
 	if min_y > max_y:
 		var oy2 := player.global_position.y
-		return Vector2(oy2 - 190.0, oy2 + 190.0)
+		var fb2 := 190.0 + cs * 2.0
+		return Vector2(oy2 - fb2, oy2 + fb2)
 	var ship_h := maxf(max_y - min_y, cs * 2.0)
-	var pad_y := maxf(cs * 2.2, ship_h * 0.22)
+	var pad_y := maxf(cs * 2.2, ship_h * 0.22) + cs * 2.0
 	return Vector2(min_y - pad_y, max_y + pad_y)
 
 func get_axis_arrow_world_pos() -> Vector2:

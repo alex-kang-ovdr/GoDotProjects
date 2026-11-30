@@ -2463,8 +2463,8 @@ func _run() -> void:
 			var wy_s := bm_v32.player.to_global(Vector2(sc) * Balance.CELL).y
 			ship_min_y_s = minf(ship_min_y_s, wy_s - Balance.CELL * 0.5)
 			ship_max_y_s = maxf(ship_max_y_s, wy_s + Balance.CELL * 0.5)
-	assert(yb_small.x < ship_min_y_s - Balance.CELL * 1.5 and yb_small.y > ship_max_y_s + Balance.CELL * 1.5,
-		"Symmetry axis must extend well above & below ship bounds: axis=%s ship=[%.1f, %.1f]" % [str(yb_small), ship_min_y_s, ship_max_y_s])
+	assert(yb_small.x < ship_min_y_s - Balance.CELL * 4.0 and yb_small.y > ship_max_y_s + Balance.CELL * 4.0,
+		"Symmetry axis must extend >=4 cells above & below ship bounds (+2 extra cells): axis=%s ship=[%.1f, %.1f]" % [str(yb_small), ship_min_y_s, ship_max_y_s])
 	bm_v32.symmetry_enabled = false
 	bm_v32.overwrite_mode = false
 	bm_v32.select_part_kind("cosmo_armor")
