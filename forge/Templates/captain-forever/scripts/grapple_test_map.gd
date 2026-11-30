@@ -189,12 +189,12 @@ func _spawn_test_targets() -> void:
 		ship.enemy_name = str(spec.label)
 		if spec.role == "light":
 			ship.model.parts.clear()
-			ship.model.add("core", Vector2i.ZERO)
+			ship.model.add("cosmo_cockpit", Vector2i.ZERO)
 			ship.model.add("thruster", Vector2i(-1, 0))
 			ship.refresh_mass()
 		elif spec.role == "tug":
 			ship.model.parts.clear()
-			ship.model.add("core", Vector2i.ZERO)
+			ship.model.add("cosmo_cockpit", Vector2i.ZERO)
 			ship.model.add("armor", Vector2i(1, 0))
 			ship.model.add("armor", Vector2i(0, -1))
 			ship.model.add("armor", Vector2i(0, 1))
@@ -205,7 +205,7 @@ func _spawn_test_targets() -> void:
 			ship.refresh_mass()
 		elif spec.role == "heavy":
 			ship.model.parts.clear()
-			ship.model.add("core", Vector2i.ZERO)
+			ship.model.add("cosmo_cockpit", Vector2i.ZERO)
 			ship.model.add("plate4", Vector2i(1, 0))
 			ship.model.add("plate4", Vector2i(-2, 0))
 			ship.model.add("armor", Vector2i(0, -1))

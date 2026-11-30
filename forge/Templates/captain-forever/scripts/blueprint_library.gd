@@ -17,7 +17,7 @@ static func get_presets() -> Array[Dictionary]:
 			"desc": "기본 균형형 15파트 함선",
 			"diagonal_45": false,
 			"parts": [
-				{"kind": "core", "x": 0, "y": 0, "turn": 0},
+				{"kind": "cosmo_cockpit", "x": 0, "y": 0, "turn": 0},
 				{"kind": "armor", "x": 1, "y": 0, "turn": 0},
 				{"kind": "laser", "x": 0, "y": -1, "turn": 0},
 				{"kind": "laser", "x": 0, "y": 1, "turn": 0},
@@ -40,7 +40,7 @@ static func get_presets() -> Array[Dictionary]:
 			"desc": "대형 레이저 x2 · 디스럽터 x2 · 소형 방어막",
 			"diagonal_45": false,
 			"parts": [
-				{"kind": "core", "x": 0, "y": 0, "turn": 0},
+				{"kind": "cosmo_cockpit", "x": 0, "y": 0, "turn": 0},
 				{"kind": "cosmo_armor", "x": 1, "y": 0, "turn": 0},
 				{"kind": "cosmo_shield_small", "x": 2, "y": 0, "turn": 0},
 				{"kind": "cosmo_armor_wedge", "x": 4, "y": 0, "turn": 0},
@@ -67,7 +67,7 @@ static func get_presets() -> Array[Dictionary]:
 			"desc": "갑판포 270° x2 · 플랙 대공포 x2 · 쌍열 원자로 · 부스트 추진",
 			"diagonal_45": false,
 			"parts": [
-				{"kind": "core", "x": 0, "y": 0, "turn": 0},
+				{"kind": "cosmo_cockpit", "x": 0, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 1, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 2, "y": 0, "turn": 0},
 				{"kind": "cosmo_shield_small", "x": 3, "y": 0, "turn": 0},
@@ -102,7 +102,7 @@ static func get_presets() -> Array[Dictionary]:
 			"desc": "코스모티어 45° 대각선 대칭 · 이온빔 x2 · 중형 캐논 x2",
 			"diagonal_45": true,
 			"parts": [
-				{"kind": "core", "x": 0, "y": 0, "turn": 0},
+				{"kind": "cosmo_cockpit", "x": 0, "y": 0, "turn": 0},
 				{"kind": "cosmo_armor", "x": 1, "y": -1, "turn": 0},
 				{"kind": "shield_generator", "x": 2, "y": -2, "turn": 0},
 				{"kind": "battery", "x": -1, "y": 1, "turn": 0},
@@ -128,7 +128,7 @@ static func get_presets() -> Array[Dictionary]:
 			"desc": "레일건 x4 · 체인건 x2 · 점방어 x2",
 			"diagonal_45": false,
 			"parts": [
-				{"kind": "core", "x": 0, "y": 0, "turn": 0},
+				{"kind": "cosmo_cockpit", "x": 0, "y": 0, "turn": 0},
 				{"kind": "cosmo_armor", "x": 1, "y": 0, "turn": 0},
 				{"kind": "cosmo_armor", "x": 2, "y": 0, "turn": 0},
 				{"kind": "cosmo_armor_wedge", "x": 3, "y": 0, "turn": 0},
@@ -153,7 +153,7 @@ static func get_presets() -> Array[Dictionary]:
 			"desc": "코스모티어 대칭 복도·컨베이어 망 + ONI 쌍열 원자로·축전기 + FTL 승조원 의무실",
 			"diagonal_45": false,
 			"parts": [
-				{"kind": "core", "x": 0, "y": 0, "turn": 0},
+				{"kind": "cosmo_cockpit", "x": 0, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 1, "y": 0, "turn": 0},
 				{"kind": "cosmo_corridor", "x": 2, "y": 0, "turn": 0},
 				{"kind": "cosmo_shield_small", "x": 3, "y": 0, "turn": 0},
@@ -215,7 +215,7 @@ static func get_presets() -> Array[Dictionary]:
 			"diagonal_45": false,
 			"parts": [
 				# 1. 중앙 코어 & 함수 고압 주포/대형 방어막 (회로 1: 20kW, 완전 좌우 대칭)
-				{"kind": "core", "x": 0, "y": 0, "turn": 0},
+				{"kind": "cosmo_cockpit", "x": 0, "y": 0, "turn": 0},
 				{"kind": "cosmo_conveyor", "x": 1, "y": 0, "turn": 1},
 				{"kind": "cosmo_corridor", "x": 2, "y": 0, "turn": 0},
 				{"kind": "cosmo_conveyor", "x": 3, "y": 0, "turn": 1},
@@ -474,7 +474,7 @@ static func _generate_capital_preset(cfg: Dictionary) -> Dictionary:
 	var thruster_kind := str(cfg.get("thruster", "cosmo_thruster_small"))
 
 	# 1. Core + Central Conveyor/Corridor Spine (y = 0)
-	_try_place_part(parts_out, occ, "core", Vector2i.ZERO, 0)
+	_try_place_part(parts_out, occ, "cosmo_cockpit", Vector2i.ZERO, 0)
 	for x in range(1, bow_len + 1):
 		var k := "cosmo_conveyor" if (x % 2 == 1 and x < bow_len) else "cosmo_corridor"
 		_try_place_part(parts_out, occ, k, Vector2i(x, 0), 1 if k == "cosmo_conveyor" else 0)

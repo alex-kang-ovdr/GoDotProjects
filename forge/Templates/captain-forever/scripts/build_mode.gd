@@ -507,9 +507,14 @@ var symmetry_axis_step: int = 0 # 대칭 중심축 이동 스텝 (0° 모드: 0.
 var overwrite_mode := false
 var remove_mode := false
 var test_flight_active := false
-var view_mode := "interior" # "interior" | "exterior" | "crew_walk" | "power"
+var view_mode := "interior" # "interior" | "exterior" | "crew_walk" | "power" | "cooling"
 var _hover_cell := Vector2i(999, 999)
-var _status_msg := "구조·무기·동력·추진·설비 탭에서 파츠를 선택해 초록 슬롯에 설치하세요"
+var _mouse_hover_active := false
+var refund_credits_total: int = 0
+var last_refund_credits: int = 0
+var _palette_empty_press := false
+var _palette_empty_press_pos := Vector2.ZERO
+var _status_msg := "구조·무기·동력·추진·설비 탭에서 파츠를 선택해 원하는 위치에 설치하세요"
 
 # 드래그 연속 제거 상태 & 대칭축 화살표/선 터치·드래그 상태
 var _remove_sweep_active := false
@@ -550,9 +555,13 @@ var _header_title_label: Label
 var _header_subtitle_label: Label
 
 var _top_info_panel: PanelContainer
+var _top_info_hbox: HBoxContainer
+var _top_info_icons: Array[Control] = []
 var _stat_parts_val: Label
 var _stat_mass_val: Label
+var _stat_power_lbl: Label
 var _stat_power_val: Label
+var _stat_core_val: Label
 var _crew_legend_panel: PanelContainer
 var _view_mode_legend_box: HBoxContainer
 
@@ -832,15 +841,20 @@ func _build_top_telemetry_pill() -> void:
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	hbox.add_theme_constant_override("separation", 10)
 	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_info_hbox = hbox
 	_top_info_panel.add_child(hbox)
+
+	_top_info_icons.clear()
 
 	# 파츠
 	var p_grp := HBoxContainer.new()
 	p_grp.alignment = BoxContainer.ALIGNMENT_CENTER
 	p_grp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p_grp.add_theme_constant_override("separation", 6)
+	p_grp.add_theme_constant_override("separation", 5)
 	p_grp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p_grp.add_child(VectorIcon.new().setup("stat_cube", Color("89a8c6"), Vector2(18, 18)))
+	var p_ic := VectorIcon.new().setup("stat_cube", Color("89a8c6"), Vector2(18, 18))
+	_top_info_icons.append(p_ic)
+	p_grp.add_child(p_ic)
 	_stat_parts_val = Label.new()
 	_stat_parts_val.text = "파츠 15"
 	_stat_parts_val.clip_text = false
@@ -859,9 +873,11 @@ func _build_top_telemetry_pill() -> void:
 	var m_grp := HBoxContainer.new()
 	m_grp.alignment = BoxContainer.ALIGNMENT_CENTER
 	m_grp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m_grp.add_theme_constant_override("separation", 6)
+	m_grp.add_theme_constant_override("separation", 5)
 	m_grp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m_grp.add_child(VectorIcon.new().setup("stat_weight", Color("89a8c6"), Vector2(18, 18)))
+	var m_ic := VectorIcon.new().setup("stat_weight", Color("89a8c6"), Vector2(18, 18))
+	_top_info_icons.append(m_ic)
+	m_grp.add_child(m_ic)
 	_stat_mass_val = Label.new()
 	_stat_mass_val.text = "질량 18.0"
 	_stat_mass_val.clip_text = false
@@ -880,14 +896,16 @@ func _build_top_telemetry_pill() -> void:
 	var e_grp := HBoxContainer.new()
 	e_grp.alignment = BoxContainer.ALIGNMENT_CENTER
 	e_grp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	e_grp.add_theme_constant_override("separation", 5)
+	e_grp.add_theme_constant_override("separation", 4)
 	e_grp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	e_grp.add_child(VectorIcon.new().setup("stat_bolt", Color("f5c85b"), Vector2(18, 18)))
-	var e_lbl := Label.new()
-	e_lbl.text = "전력"
-	e_lbl.add_theme_font_size_override("font_size", 17)
-	e_lbl.add_theme_color_override("font_color", Color("c8deef"))
-	e_grp.add_child(e_lbl)
+	var e_ic := VectorIcon.new().setup("stat_bolt", Color("f5c85b"), Vector2(18, 18))
+	_top_info_icons.append(e_ic)
+	e_grp.add_child(e_ic)
+	_stat_power_lbl = Label.new()
+	_stat_power_lbl.text = "전력"
+	_stat_power_lbl.add_theme_font_size_override("font_size", 17)
+	_stat_power_lbl.add_theme_color_override("font_color", Color("c8deef"))
+	e_grp.add_child(_stat_power_lbl)
 	_stat_power_val = Label.new()
 	_stat_power_val.text = "125%"
 	_stat_power_val.clip_text = false
@@ -895,6 +913,26 @@ func _build_top_telemetry_pill() -> void:
 	_stat_power_val.add_theme_color_override("font_color", Color("56e4f2"))
 	e_grp.add_child(_stat_power_val)
 	hbox.add_child(e_grp)
+
+	var sep3 := Label.new()
+	sep3.text = "|"
+	sep3.add_theme_font_size_override("font_size", 16)
+	sep3.add_theme_color_override("font_color", Color("2d4966"))
+	hbox.add_child(sep3)
+
+	# 코어 용량 (조종실 = 코어 · 초과 시 경고 뱃지)
+	var c_grp := HBoxContainer.new()
+	c_grp.alignment = BoxContainer.ALIGNMENT_CENTER
+	c_grp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c_grp.add_theme_constant_override("separation", 4)
+	c_grp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stat_core_val = Label.new()
+	_stat_core_val.text = "코어 14/20"
+	_stat_core_val.clip_text = false
+	_stat_core_val.add_theme_font_size_override("font_size", 16)
+	_stat_core_val.add_theme_color_override("font_color", Color("66ecff"))
+	c_grp.add_child(_stat_core_val)
+	hbox.add_child(c_grp)
 
 	# 크루 이동 영역 활성 시 표시되는 상단 슬림 범례 알약
 	_crew_legend_panel = PanelContainer.new()
@@ -1072,9 +1110,11 @@ func _build_bottom_mockup_dock() -> void:
 		_palette_filter_buttons[cid] = tb
 		_palette_filter_icons[cid] = {"icon": ic, "label": lbl}
 
-	# Tier 2: 선택 파트 헤더 + 가로 메탈릭 썸네일 스트립
+	# Tier 2: 선택 파트 헤더 + 가로 메탈릭 썸네일 스트립 (빈 공간 터치 시 선택 해제)
 	_strip_panel = PanelContainer.new()
 	_strip_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_strip_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_strip_panel.gui_input.connect(_on_palette_area_gui_input)
 	_strip_panel.add_theme_stylebox_override("panel", _make_panel_style(
 		Color(0.039, 0.078, 0.133, 0.95),
 		Color(0.145, 0.243, 0.349, 0.94),
@@ -1084,6 +1124,7 @@ func _build_bottom_mockup_dock() -> void:
 
 	var strip_col := VBoxContainer.new()
 	strip_col.add_theme_constant_override("separation", 6)
+	strip_col.mouse_filter = Control.MOUSE_FILTER_PASS
 	_strip_panel.add_child(strip_col)
 
 	var title_row := HBoxContainer.new()
@@ -1119,10 +1160,13 @@ func _build_bottom_mockup_dock() -> void:
 	palette_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	palette_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	palette_scroll.custom_minimum_size = Vector2(0, 76)
+	palette_scroll.gui_input.connect(_on_palette_area_gui_input)
 	strip_col.add_child(palette_scroll)
 
 	_palette_strip_row = HBoxContainer.new()
 	_palette_strip_row.add_theme_constant_override("separation", 8)
+	_palette_strip_row.mouse_filter = Control.MOUSE_FILTER_PASS
+	_palette_strip_row.gui_input.connect(_on_palette_area_gui_input)
 	palette_scroll.add_child(_palette_strip_row)
 
 	# Tier 3: 하단 6버튼 액션바 (UNDO | REDO | 대칭 ON | 회전 0° | 덮어쓰기 OFF | 제거)
@@ -1532,7 +1576,7 @@ func _sync_responsive_layout() -> void:
 			_top_info_panel.offset_left = 10.0
 			_top_info_panel.offset_right = -10.0
 		else:
-			var pw := minf(620.0, vp.x - 160.0)
+			var pw := minf(760.0, vp.x - 160.0)
 			_top_info_panel.anchor_left = 0.5
 			_top_info_panel.anchor_right = 0.5
 			_top_info_panel.anchor_top = 0.0
@@ -1541,10 +1585,22 @@ func _sync_responsive_layout() -> void:
 			_top_info_panel.offset_right = pw * 0.5
 		_top_info_panel.offset_top = pill_top
 		_top_info_panel.offset_bottom = pill_top + pill_h
-		var sfsz := 14 if ultra_narrow else 17
-		for sl in [_stat_parts_val, _stat_mass_val, _stat_power_val]:
+		if _top_info_hbox != null:
+			_top_info_hbox.add_theme_constant_override("separation", 3 if ultra_narrow else (5 if vp.x < 620.0 else 10))
+		var show_stat_icons := vp.x >= 480.0
+		for sic in _top_info_icons:
+			if sic != null:
+				sic.visible = show_stat_icons
+		var sfsz := 11 if ultra_narrow else (13 if vp.x < 620.0 else (15 if narrow else 17))
+		for sl in [_stat_parts_val, _stat_mass_val, _stat_power_lbl, _stat_power_val, _stat_core_val]:
 			if sl != null:
 				sl.add_theme_font_size_override("font_size", sfsz)
+		var core_over_lay := player != null and player.model != null and player.model.is_core_capacity_exceeded()
+		_top_info_panel.add_theme_stylebox_override("panel", _make_panel_style(
+			Color(0.16, 0.04, 0.07, 0.95) if core_over_lay else Color(0.043, 0.086, 0.141, 0.92),
+			Color("ff5c77") if core_over_lay else Color(0.165, 0.278, 0.388, 0.92),
+			22, 8 if ultra_narrow else (12 if narrow else 16), 6, 2 if core_over_lay else 1
+		))
 
 	# 2b) 크루 이동 영역 범례 알약
 	if _crew_legend_panel != null:
@@ -1923,13 +1979,14 @@ func _rebuild_palette_buttons() -> void:
 		(meta.label as Label).add_theme_color_override("font_color", Color("ffd984") if active else Color("d0e2f2"))
 
 	var all_enabled := PartCatalogScript.enabled_entries()
-	var selected_still_valid := false
-	for item in all_enabled:
-		if str(item.kind) == selected_kind:
-			selected_still_valid = true
-			break
-	if not selected_still_valid and not all_enabled.is_empty():
-		selected_kind = str(all_enabled[0].kind)
+	if not selected_kind.is_empty():
+		var selected_still_valid := false
+		for item in all_enabled:
+			if str(item.kind) == selected_kind:
+				selected_still_valid = true
+				break
+		if not selected_still_valid and not all_enabled.is_empty():
+			selected_kind = str(all_enabled[0].kind)
 
 	var unit_px := _palette_unit_cell_px()
 
@@ -2606,6 +2663,57 @@ func select_part_kind(kind: String) -> void:
 	_update_preview_and_stats()
 	queue_redraw()
 
+func deselect_part() -> void:
+	selected_kind = ""
+	remove_mode = false
+	end_remove_sweep()
+	clear_reinstall_part()
+	_sync_toggle_buttons()
+	_refresh_palette_highlights()
+	_status_msg = "파트 선택 해제 (목록에서 파츠를 선택하세요)"
+	_update_preview_and_stats()
+	queue_redraw()
+
+func _is_point_on_any_palette_card(global_pt: Vector2) -> bool:
+	for k in _part_buttons:
+		var card := _part_buttons[k] as PartSlotCard
+		if card != null and card.visible and card.get_global_rect().has_point(global_pt):
+			return true
+	return false
+
+func _on_palette_area_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var mb := event as InputEventMouseButton
+		if mb.device == -1:
+			return
+		if mb.pressed:
+			if not _is_point_on_any_palette_card(mb.global_position):
+				_palette_empty_press = true
+				_palette_empty_press_pos = mb.global_position
+			else:
+				_palette_empty_press = false
+		elif _palette_empty_press:
+			_palette_empty_press = false
+			if mb.global_position.distance_to(_palette_empty_press_pos) < 11.0 and not _is_point_on_any_palette_card(mb.global_position):
+				deselect_part()
+	elif event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if st.pressed:
+			if not _is_point_on_any_palette_card(st.position):
+				_palette_empty_press = true
+				_palette_empty_press_pos = st.position
+			else:
+				_palette_empty_press = false
+		elif _palette_empty_press:
+			_palette_empty_press = false
+			if st.position.distance_to(_palette_empty_press_pos) < 12.0 and not _is_point_on_any_palette_card(st.position):
+				deselect_part()
+
+func set_mouse_hover_cell(cell: Vector2i, active: bool = true) -> void:
+	_hover_cell = cell
+	_mouse_hover_active = active
+	queue_redraw()
+
 func rotate_part() -> void:
 	# 회전 버튼은 45° 함체 회전 상태를 고려하지 않고 순수 90° 단위로만 회전
 	if has_reinstall_part():
@@ -2705,8 +2813,9 @@ func _refresh_palette_highlights() -> void:
 			card.set_selected(not remove_mode and k == selected_kind)
 
 func _update_preview_and_stats() -> void:
-	if part_preview != null:
-		part_preview.set_part(get_active_place_kind(), get_active_place_turn(), false)
+	var active_k := get_active_place_kind()
+	if part_preview != null and not active_k.is_empty():
+		part_preview.set_part(active_k, get_active_place_turn(), false)
 	_sync_reinstall_badge()
 	if player == null or player.model == null:
 		return
@@ -2714,6 +2823,9 @@ func _update_preview_and_stats() -> void:
 	var p_cnt := player.model.parts.size()
 	var mass_v := player.model.total_mass()
 	var pwr_pct := player.model.power_efficiency() * 100.0
+	var core_used := player.model.core_usage()
+	var core_cap := player.model.core_capacity()
+	var core_over := player.model.is_core_capacity_exceeded()
 
 	if _stat_parts_val != null:
 		_stat_parts_val.text = "파츠 %d" % p_cnt
@@ -2722,6 +2834,17 @@ func _update_preview_and_stats() -> void:
 	if _stat_power_val != null:
 		_stat_power_val.text = "%.0f%%" % pwr_pct
 		_stat_power_val.add_theme_color_override("font_color", Color("56e4f2") if pwr_pct >= 99.5 else Color("ffb84d"))
+	if _stat_core_val != null:
+		_stat_core_val.text = ("⚠ 코어 %d/%d" % [core_used, core_cap]) if core_over else ("코어 %d/%d" % [core_used, core_cap])
+		_stat_core_val.add_theme_color_override("font_color", Color("ff6478") if core_over else Color("66ecff"))
+	if _top_info_panel != null:
+		var vp_w := get_viewport_rect().size.x
+		var pad_x := 8 if vp_w < 500.0 else (12 if vp_w < 960.0 else 16)
+		_top_info_panel.add_theme_stylebox_override("panel", _make_panel_style(
+			Color(0.16, 0.04, 0.07, 0.95) if core_over else Color(0.043, 0.086, 0.141, 0.92),
+			Color("ff5c77") if core_over else Color(0.165, 0.278, 0.388, 0.92),
+			22, pad_x, 6, 2 if core_over else 1
+		))
 
 	if _header_subtitle_label != null:
 		if test_flight_active:
@@ -2732,17 +2855,24 @@ func _update_preview_and_stats() -> void:
 			_header_subtitle_label.text = "빌드 모드 · %s" % _view_mode_title(view_mode)
 
 	if _part_title_label != null:
-		_part_title_label.text = ("파츠 제거 모드" if remove_mode else _part_display_title(selected_kind))
+		if remove_mode:
+			_part_title_label.text = "파츠 제거 모드"
+		elif selected_kind.is_empty():
+			_part_title_label.text = "선택된 파트 없음"
+		else:
+			_part_title_label.text = _part_display_title(selected_kind)
 	if _part_stat_hint_label != null:
 		if view_mode == "crew_walk" and player.interior != null:
 			var wi := player.interior.compute_crew_walkability()
 			_part_stat_hint_label.text = "이동 %d칸 · 불가 %d" % [int(wi.get("walkable_count", 0)), int(wi.get("unreachable_count", 0))]
+		elif selected_kind.is_empty():
+			_part_stat_hint_label.text = "목록에서 파츠를 선택하세요"
 		else:
 			_part_stat_hint_label.text = PartCatalogScript.stat_summary(selected_kind)
 
 	if _stats_label != null:
-		_stats_label.text = "파츠 %d | 질량 %.1f | 전력 %.0f%% | 방어막 %d층" % [
-			p_cnt, mass_v, pwr_pct, player.model.shield_capacity()
+		_stats_label.text = "파츠 %d | 질량 %.1f | 전력 %.0f%% | 코어 %d/%d | 방어막 %d층" % [
+			p_cnt, mass_v, pwr_pct, core_used, core_cap, player.model.shield_capacity()
 		]
 	if _status_label != null:
 		_status_label.text = _status_msg
@@ -2868,7 +2998,7 @@ func _erase_at_world_point(world_pos: Vector2) -> int:
 	var is_diag := player.model.diagonal_45
 	var cell := player.local_cell_at(world_pos)
 	var existing := player.model.part_at(cell)
-	if existing == null or existing.kind == "core":
+	if existing == null or not player.model.can_remove_part(existing):
 		return 0
 	if _remove_sweep_erased_count == 0 and not _remove_sweep_pre_snap.is_empty():
 		_push_undo_snapshot(_remove_sweep_pre_snap)
@@ -2878,9 +3008,8 @@ func _erase_at_world_point(world_pos: Vector2) -> int:
 	player.model.remove(existing.uid)
 	if symmetry_enabled and mirror_c != cell:
 		var twin := player.model.part_at(mirror_c)
-		if twin != null and twin.kind != "core":
+		if twin != null and player.model.can_remove_part(twin):
 			player.model.remove(twin.uid)
-	player.model.detach_disconnected()
 	var removed_now := maxi(1, before_cnt - player.model.parts.size())
 	_remove_sweep_erased_count += removed_now
 	_refresh_ship()
@@ -2918,51 +3047,58 @@ func end_remove_sweep() -> int:
 	_remove_sweep_pre_snap = {}
 	return cnt
 
+func _sole_core_protected_cells(place_kind: String) -> Dictionary:
+	var protected: Dictionary = {}
+	if player == null or player.model == null or ShipModel.is_core_kind(place_kind):
+		return protected
+	var cores := player.model.core_parts()
+	if cores.size() == 1:
+		for cc in cores[0].cells():
+			protected[cc] = true
+	return protected
+
+func _resolve_overwrite_anchor(cell: Vector2i, probe: PartData) -> Vector2i:
+	var protected := _sole_core_protected_cells(probe.kind)
+	if protected.is_empty():
+		return cell
+	var probe_offsets := probe.cells()
+	for off in probe_offsets:
+		var cand_anchor := cell - off
+		var hits_protected := false
+		for po in probe_offsets:
+			if protected.has(cand_anchor + po):
+				hits_protected = true
+				break
+		if not hits_protected:
+			return cand_anchor
+	return Vector2i(9999, 9999)
+
 func _try_overwrite_place(cell: Vector2i, place_kind: String, place_turn: int, is_diag: bool) -> bool:
-	var target_existing := player.model.part_at(cell)
-	if target_existing == null:
-		return false
-	if target_existing.kind == "core":
-		_status_msg = "코어는 덮어쓸 수 없습니다"
+	if place_kind.is_empty():
+		_status_msg = "먼저 하단 목록에서 설치할 파츠를 선택하세요"
 		_update_preview_and_stats()
 		return false
 
-	# 멀티셀 파츠도 대상 셀을 덮으면서 코어를 침범하지 않는 앵커를 자동 선택
+	# 덮어쓰기 ON: 설치 가능 여부(인접/발화구역/중복) 확인 없이 강제 설치!
+	# 단, 마지막 1개 남은 조종실(코어) 위에 비-조종실 파츠를 덮어쓰는 것만 방지.
 	var probe := player.model.make_part(place_kind, Vector2i.ZERO, place_turn)
-	var core_p := player.model.core_part()
-	var core_cells: Dictionary = {}
-	if core_p != null:
-		for cc in core_p.cells():
-			core_cells[cc] = true
-
-	var anchor := cell
-	var probe_offsets := probe.cells()
-	var valid_anchor := false
-	for off in probe_offsets:
-		var cand_anchor := cell - off
-		var hits_core := false
-		for po in probe_offsets:
-			if core_cells.has(cand_anchor + po):
-				hits_core = true
-				break
-		if not hits_core:
-			anchor = cand_anchor
-			valid_anchor = true
-			break
-	if not valid_anchor:
-		_status_msg = "코어 영역과 겹쳐 덮어쓸 수 없습니다"
+	var protected_core_cells := _sole_core_protected_cells(place_kind)
+	var anchor := _resolve_overwrite_anchor(cell, probe)
+	if anchor.x == 9999:
+		_status_msg = "마지막 조종실(코어)은 덮어쓸 수 없습니다"
 		_update_preview_and_stats()
 		return false
 
 	var before_overwrite := _capture_snapshot()
+	var probe_offsets := probe.cells()
 	var primary_cells: Array[Vector2i] = []
-	var remove_uids: Dictionary = {}
+	var remove_parts: Dictionary = {} # uid -> PartData
 	for po in probe_offsets:
 		var pc := anchor + po
 		primary_cells.append(pc)
 		var occ_p := player.model.part_at(pc)
-		if occ_p != null and occ_p.kind != "core":
-			remove_uids[occ_p.uid] = true
+		if occ_p != null:
+			remove_parts[occ_p.uid] = occ_p
 
 	var do_mirror := false
 	var m_anchor := anchor
@@ -2976,69 +3112,36 @@ func _try_overwrite_place(cell: Vector2i, place_kind: String, place_turn: int, i
 			var m_conflict := false
 			for mpo in m_probe_chk.cells():
 				var mc := m_anchor + mpo
-				if core_cells.has(mc) or (mc in primary_cells):
+				if protected_core_cells.has(mc) or (mc in primary_cells):
 					m_conflict = true
 					break
 			if not m_conflict:
 				do_mirror = true
 				for mpo in m_probe_chk.cells():
 					var mocc := player.model.part_at(m_anchor + mpo)
-					if mocc != null and mocc.kind != "core":
-						remove_uids[mocc.uid] = true
+					if mocc != null:
+						remove_parts[mocc.uid] = mocc
 
-	for uid_v in remove_uids.keys():
+	# 겹치는 기존 파츠 일괄 삭제 + 크레딧 환불 계산
+	var refunded := 0
+	var deleted_cnt := 0
+	for uid_v in remove_parts.keys():
+		var rp: PartData = remove_parts[uid_v]
+		if rp != null:
+			refunded += BalanceData.part_credit_cost(rp.kind)
+			deleted_cnt += 1
 		player.model.remove(int(uid_v))
 
 	var primary_part := player.model.make_part(place_kind, anchor, place_turn)
-	var attached_primary := player.model.attach(primary_part, anchor)
-	if not attached_primary:
-		# 중간 다리 파츠 덮어쓰기 시 임시 단절 보정: 인접 파츠가 1개 이상 있으면 직접 삽입 후 연결성 검증
-		var has_adj := false
-		for pc in primary_part.cells():
-			for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-				if player.model.part_at(pc + d) != null:
-					has_adj = true
-					break
-			if has_adj:
-				break
-		if has_adj and not player.model.would_block_exhaust(primary_part, anchor):
-			primary_part.cell = anchor
-			player.model.parts.append(primary_part)
-			player.model._mark_dirty()
-			attached_primary = true
-
-	if not attached_primary:
-		_apply_snapshot(before_overwrite, false)
-		_status_msg = "발화 구역 또는 비연결 위치라 덮어쓸 수 없습니다"
-		_update_preview_and_stats()
-		return false
+	player.model.force_attach(primary_part, anchor)
 
 	var mirrored_ok := false
 	if do_mirror:
 		var m_part := player.model.make_part(place_kind, m_anchor, m_turn)
-		if player.model.attach(m_part, m_anchor):
-			mirrored_ok = true
-		else:
-			var m_adj := false
-			for mc in m_part.cells():
-				for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-					if player.model.part_at(mc + d) != null:
-						m_adj = true
-						break
-				if m_adj:
-					break
-			if m_adj and not player.model.would_block_exhaust(m_part, m_anchor):
-				m_part.cell = m_anchor
-				player.model.parts.append(m_part)
-				player.model._mark_dirty()
-				mirrored_ok = true
+		mirrored_ok = player.model.force_attach(m_part, m_anchor)
 
-	player.model.detach_disconnected()
-	if player.model.part_by_uid(primary_part.uid) == null:
-		_apply_snapshot(before_overwrite, false)
-		_status_msg = "함체 연결이 끊어져 덮어쓸 수 없습니다"
-		_update_preview_and_stats()
-		return false
+	last_refund_credits = refunded
+	refund_credits_total += refunded
 
 	if has_reinstall_part():
 		clear_reinstall_part()
@@ -3048,7 +3151,13 @@ func _try_overwrite_place(cell: Vector2i, place_kind: String, place_turn: int, i
 	_push_undo_snapshot(before_overwrite)
 	_refresh_ship()
 	ShipModel.save_player_blueprint(player.model)
-	_status_msg = "대칭 덮어쓰기 완료 (%s)" % _part_display_title(place_kind) if mirrored_ok else "덮어쓰기 완료 (%s)" % _part_display_title(place_kind)
+	if deleted_cnt > 0:
+		_status_msg = "%s (%s · 기존 %d개 삭제 · +%d CR 환불)" % [
+			"대칭 강제 덮어쓰기" if mirrored_ok else "강제 덮어쓰기",
+			_part_display_title(place_kind), deleted_cnt, refunded
+		]
+	else:
+		_status_msg = "대칭 강제 설치 완료 (%s)" % _part_display_title(place_kind) if mirrored_ok else "강제 설치 완료 (%s)" % _part_display_title(place_kind)
 	_update_preview_and_stats()
 	queue_redraw()
 	return true
@@ -3060,22 +3169,21 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 	var cell := player.local_cell_at(world_pos)
 	if remove_mode or is_right_click:
 		var existing := player.model.part_at(cell)
-		if existing != null and existing.kind != "core":
+		if existing != null and player.model.can_remove_part(existing):
 			var before_snap := _capture_snapshot()
 			var mirror_c := ShipModel.mirror_cell(cell, is_diag, symmetry_axis_step)
 			player.model.remove(existing.uid)
 			if symmetry_enabled and mirror_c != cell:
 				var twin := player.model.part_at(mirror_c)
-				if twin != null and twin.kind != "core":
+				if twin != null and player.model.can_remove_part(twin):
 					player.model.remove(twin.uid)
-			player.model.detach_disconnected()
 			_push_undo_snapshot(before_snap)
 			_refresh_ship()
 			ShipModel.save_player_blueprint(player.model)
-			_status_msg = "파츠 제거 완료 (%s)" % existing.kind
+			_status_msg = "파츠 제거 완료 (%s)" % _part_display_title(existing.kind)
 			_update_preview_and_stats()
 			return true
-		_status_msg = "코어는 제거할 수 없거나 빈 칸입니다"
+		_status_msg = "마지막 조종실(코어)은 제거할 수 없거나 빈 칸입니다"
 		_update_preview_and_stats()
 		return false
 
@@ -3097,14 +3205,14 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 	var place_turn := get_active_place_turn()
 	var existing_installed := player.model.part_at(cell)
 
-	# 덮어쓰기 ON + 기존 설치물 터치 -> 현재 활성 파트(재설치 우선, 없으면 기본 선택)로 즉시 덮어쓰기
-	if existing_installed != null and overwrite_mode:
+	# 덮어쓰기 ON -> 설치 가능 여부 확인 없이 빈 공간/기존 파츠/발화 구역 모두 강제 설치 (겹치면 삭제 + 환불)
+	if overwrite_mode:
 		return _try_overwrite_place(cell, place_kind, place_turn, is_diag)
 
 	# 덮어쓰기 OFF + 기존 설치물 터치 -> 장착 해제 후 재설치 파트로 지정 (기본 선택 파트는 변경하지 않음!)
 	if existing_installed != null:
-		if existing_installed.kind == "core":
-			_status_msg = "코어는 장착 해제할 수 없습니다"
+		if not player.model.can_remove_part(existing_installed):
+			_status_msg = "마지막 조종실(코어)은 장착 해제할 수 없습니다"
 			_update_preview_and_stats()
 			return false
 		var picked_kind := existing_installed.kind
@@ -3116,9 +3224,8 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 		player.model.remove(existing_installed.uid)
 		if symmetry_enabled and mirror_c != cell:
 			var twin_installed := player.model.part_at(mirror_c)
-			if twin_installed != null and twin_installed.kind != "core":
+			if twin_installed != null and player.model.can_remove_part(twin_installed):
 				player.model.remove(twin_installed.uid)
-		player.model.detach_disconnected()
 		_push_undo_snapshot(before_unequip)
 		_refresh_ship()
 		ShipModel.save_player_blueprint(player.model)
@@ -3141,20 +3248,26 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 		queue_redraw()
 		return true
 
-	# 빈 슬롯 터치: 재설치 파트가 떠있으면 재설치가 최우선!
+	# 빈 공간 터치 (덮어쓰기 OFF): 선택된 파츠가 없으면 설치하지 않음
+	if place_kind.is_empty():
+		_status_msg = "먼저 하단 목록에서 설치할 파츠를 선택하세요"
+		_update_preview_and_stats()
+		return false
+
+	# 빈 공간에는 인접하지 않고 떠있어도 설치 가능! (재설치 파트가 떠있으면 재설치가 최우선)
 	var using_reinstall := has_reinstall_part()
 	var probe := player.model.make_part(place_kind, Vector2i.ZERO, place_turn)
-	var snap_cell := _nearest_valid_socket(world_pos, probe, BalanceData.CELL * (0.95 if is_touch else 0.55))
+	var snap_cell := _resolve_free_place_anchor(world_pos, cell, probe, is_touch)
 	var before_attach := _capture_snapshot()
-	if player.model.attach(probe, snap_cell):
+	if player.model.attach_free(probe, snap_cell):
 		var mirrored_ok := false
 		if symmetry_enabled:
 			var m_info := ShipModel.mirrored_placement(probe, snap_cell, is_diag, symmetry_axis_step)
 			var m_cell: Vector2i = m_info.cell
 			var m_turn: int = int(m_info.turn)
 			var m_probe := player.model.make_part(place_kind, Vector2i.ZERO, m_turn)
-			if m_cell != snap_cell and player.model.can_place(m_probe, m_cell):
-				mirrored_ok = player.model.attach(m_probe, m_cell)
+			if m_cell != snap_cell and player.model.can_place_free(m_probe, m_cell):
+				mirrored_ok = player.model.attach_free(m_probe, m_cell)
 		if using_reinstall:
 			clear_reinstall_part()
 		else:
@@ -3170,11 +3283,37 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 		_update_preview_and_stats()
 		return true
 	if player.model.would_block_exhaust(probe, snap_cell):
-		_status_msg = "발화 구역 · 추진기 배기 간섭으로 설치할 수 없습니다"
+		_status_msg = "발화 구역 · 추진기 배기 간섭으로 설치할 수 없습니다 (덮어쓰기 ON 시 강제 설치)"
 	else:
-		_status_msg = "설치 가능 슬롯(초록 격자)을 터치하세요"
+		_status_msg = "겹치는 파츠가 있어 설치할 수 없습니다"
 	_update_preview_and_stats()
 	return false
+
+func _resolve_free_place_anchor(world_pos: Vector2, direct_cell: Vector2i, probe: PartData, is_touch: bool) -> Vector2i:
+	if not _last_picked_cells.is_empty() and probe.kind == _last_picked_kind and probe.quarter_turn == _last_picked_turn:
+		if (direct_cell in _last_picked_cells) and player.model.can_place_free(probe, _last_picked_anchor):
+			return _last_picked_anchor
+	if player.model.can_place_free(probe, direct_cell):
+		return direct_cell
+	# 멀티셀 파츠가 direct_cell을 포함하면서 빈 공간에 들어맞는 앵커 탐색
+	var probe_offsets := probe.cells()
+	if probe_offsets.size() > 1:
+		var best_cand := Vector2i(9999, 9999)
+		var best_d2 := INF
+		var test_p := probe.duplicate_part()
+		for off in probe_offsets:
+			var cand := direct_cell - off
+			if player.model.can_place_free(probe, cand):
+				test_p.cell = cand
+				var d2 := player.to_global(test_p.local_center_px()).distance_squared_to(world_pos)
+				if d2 < best_d2:
+					best_d2 = d2
+					best_cand = cand
+		if best_cand.x != 9999:
+			return best_cand
+	if is_touch:
+		return _nearest_valid_socket(world_pos, probe, BalanceData.CELL * 0.95)
+	return direct_cell
 
 func _refresh_ship() -> void:
 	player.refresh_mass()
@@ -3338,6 +3477,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and not test_flight_active and not is_modal_open():
 		var mm := event as InputEventMouseMotion
 		var need_redraw := false
+		var over_canvas := not _is_on_ui(mm.position)
+		if over_canvas != _mouse_hover_active:
+			_mouse_hover_active = over_canvas
+			need_redraw = true
 		if _sym_press_active:
 			if not _sym_drag_moved and mm.position.distance_to(_sym_press_screen) >= 7.0:
 				_sym_drag_moved = true
@@ -3353,10 +3496,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _pan_dragging:
 			camera.offset -= mm.relative / maxf(0.14, camera.zoom.x)
 			need_redraw = true
-		var next_hover := player.local_cell_at(_viewport_to_world(mm.position))
-		if next_hover != _hover_cell:
-			_hover_cell = next_hover
-			need_redraw = true
+		if over_canvas:
+			var next_hover := player.local_cell_at(_viewport_to_world(mm.position))
+			if next_hover != _hover_cell:
+				_hover_cell = next_hover
+				need_redraw = true
 		if need_redraw:
 			queue_redraw()
 	elif event is InputEventMouseButton:
@@ -3564,6 +3708,95 @@ func _pick_display_socket(candidates: Array[Vector2i]) -> Vector2i:
 			best = c
 	return best
 
+func get_hover_preview_anchor() -> Vector2i:
+	if player == null or player.model == null or remove_mode or not _mouse_hover_active or _hover_cell.x == 999:
+		return Vector2i(999, 999)
+	var active_kind := get_active_place_kind()
+	if active_kind.is_empty():
+		return Vector2i(999, 999)
+	var active_turn := get_active_place_turn()
+	var probe := PartData.new(0, active_kind, Vector2i.ZERO, active_turn)
+	if overwrite_mode:
+		var ov_anchor := _resolve_overwrite_anchor(_hover_cell, probe)
+		return ov_anchor if ov_anchor.x != 9999 else Vector2i(999, 999)
+	if player.model.can_place_free(probe, _hover_cell):
+		return _hover_cell
+	var probe_offsets := probe.cells()
+	if probe_offsets.size() > 1:
+		for off in probe_offsets:
+			var cand := _hover_cell - off
+			if player.model.can_place_free(probe, cand):
+				return cand
+	return Vector2i(999, 999)
+
+func _draw_part_hover_preview(probe: PartData, anchor_cell: Vector2i, primary: bool, is_overwrite: bool) -> void:
+	var cs := BalanceData.CELL
+	var half := cs * 0.5
+	var ghost := probe.duplicate_part()
+	ghost.cell = anchor_cell
+	var cells := ghost.cells()
+	if cells.is_empty():
+		return
+	var min_v := Vector2(INF, INF)
+	var max_v := Vector2(-INF, -INF)
+	for c in cells:
+		min_v.x = minf(min_v.x, float(c.x))
+		min_v.y = minf(min_v.y, float(c.y))
+		max_v.x = maxf(max_v.x, float(c.x))
+		max_v.y = maxf(max_v.y, float(c.y))
+	var center_local := ((min_v + max_v) * 0.5) * cs
+	var span_cells := Vector2(max_v.x - min_v.x + 1.0, max_v.y - min_v.y + 1.0)
+	var draw_size := span_cells * cs * 0.96
+	var sprite_rot := float(ghost.quarter_turn) * PI * 0.5 + PI * 0.5
+	if ghost.quarter_turn % 2 == 0:
+		draw_size = Vector2(span_cells.y, span_cells.x) * cs * 0.96
+
+	var alpha_mul := 1.0 if primary else 0.72
+	# 설치 가능 위치 마우스 오버: 실제 설치된 파츠 스프라이트를 약간 어둡게(0.64~0.76) 표시
+	var dark_tint := Color(0.64, 0.70, 0.78, 0.88 * alpha_mul)
+	var tex_variant := "roof" if view_mode == "exterior" else "cutaway"
+	var tex := CosmoteerAssetsScript.get_part_texture(ghost.kind, tex_variant)
+
+	# 1) 어두운 베이스 데크 백플레이트 (빈 공간/기존 파츠 위에서도 실제 설치 실루엣이 선명하게 보이도록)
+	draw_set_transform(player.global_position, player.global_rotation)
+	for pc in cells:
+		var cpos := Vector2(pc) * cs
+		var rect := Rect2(cpos - Vector2.ONE * (half * 0.96), Vector2.ONE * (cs * 0.96))
+		draw_rect(rect, Color(0.05, 0.08, 0.13, 0.58 * alpha_mul), true)
+
+	# 2) 실제 설치된 모습 스프라이트 (약간 어둡게 변조)
+	var world_center := player.to_global(center_local)
+	var world_rot := player.global_rotation + sprite_rot
+	draw_set_transform(world_center, world_rot)
+	if tex != null:
+		draw_texture_rect(tex, Rect2(-draw_size * 0.5, draw_size), false, dark_tint)
+		var turret_tex := CosmoteerAssetsScript.get_turret_texture(ghost.kind)
+		if turret_tex != null:
+			draw_texture_rect(turret_tex, Rect2(-draw_size * 0.5, draw_size), false, dark_tint)
+	else:
+		PartSlotCard.draw_part_emblem(self, ghost.kind, Rect2(-draw_size * 0.5, draw_size))
+		draw_rect(Rect2(-draw_size * 0.5, draw_size), Color(0.03, 0.06, 0.10, 0.42), true)
+
+	# 3) 외곽 정렬 테두리 + 코너 브래킷 (일반=시안, 덮어쓰기=앰버 골드)
+	draw_set_transform(player.global_position, player.global_rotation)
+	var border_col := (Color(1.0, 0.80, 0.34, 0.92 * alpha_mul) if is_overwrite else Color(0.42, 0.94, 1.0, 0.86 * alpha_mul))
+	for pc in cells:
+		var cpos := Vector2(pc) * cs
+		var rect := Rect2(cpos - Vector2.ONE * (half * 0.96), Vector2.ONE * (cs * 0.96))
+		draw_rect(rect, border_col, false, 1.8 if primary else 1.3)
+		if primary:
+			var b_len := cs * 0.22
+			var br := rect.grow(2.0)
+			var bc := Color(1.0, 0.90, 0.56, 0.96) if is_overwrite else Color(0.84, 0.99, 1.0, 0.96)
+			draw_line(br.position, br.position + Vector2(b_len, 0), bc, 2.2)
+			draw_line(br.position, br.position + Vector2(0, b_len), bc, 2.2)
+			draw_line(Vector2(br.end.x, br.position.y), Vector2(br.end.x - b_len, br.position.y), bc, 2.2)
+			draw_line(Vector2(br.end.x, br.position.y), Vector2(br.end.x, br.position.y + b_len), bc, 2.2)
+			draw_line(Vector2(br.position.x, br.end.y), Vector2(br.position.x + b_len, br.end.y), bc, 2.2)
+			draw_line(Vector2(br.position.x, br.end.y), Vector2(br.position.x, br.end.y - b_len), bc, 2.2)
+			draw_line(br.end, br.end - Vector2(b_len, 0), bc, 2.2)
+			draw_line(br.end, br.end - Vector2(0, b_len), bc, 2.2)
+
 func _draw_cyan_socket_ghost(probe: PartData, at_cell: Vector2i, primary: bool) -> void:
 	var cs := BalanceData.CELL
 	var half := cs * 0.5
@@ -3723,38 +3956,50 @@ func _draw() -> void:
 			exhaust_callout_cell = ecell
 
 	var active_socket := Vector2i(999, 999)
+	var hover_preview_anchor := Vector2i(999, 999)
 	if not remove_mode:
 		var active_kind := get_active_place_kind()
 		var active_turn := get_active_place_turn()
-		var probe := PartData.new(0, active_kind, Vector2i.ZERO, active_turn)
-		var candidates := _get_cached_candidates(probe)
-		active_socket = _pick_display_socket(candidates)
+		if not active_kind.is_empty():
+			var probe := PartData.new(0, active_kind, Vector2i.ZERO, active_turn)
+			var candidates := _get_cached_candidates(probe)
+			hover_preview_anchor = get_hover_preview_anchor()
+			active_socket = hover_preview_anchor if hover_preview_anchor.x != 999 else _pick_display_socket(candidates)
 
-		for cell in candidates:
-			if cell == active_socket:
-				continue
-			var rect := Rect2(Vector2(cell) * cs - Vector2.ONE * half, Vector2.ONE * cs)
-			draw_rect(rect, Color(0.18, 0.86, 0.46, 0.11), true)
-			draw_rect(rect, Color(0.32, 0.95, 0.56, 0.52), false, 1.2)
+			for cell in candidates:
+				if cell == active_socket:
+					continue
+				var rect := Rect2(Vector2(cell) * cs - Vector2.ONE * half, Vector2.ONE * cs)
+				draw_rect(rect, Color(0.18, 0.86, 0.46, 0.11), true)
+				draw_rect(rect, Color(0.32, 0.95, 0.56, 0.52), false, 1.2)
 
-		if overwrite_mode:
-			var hov_p := player.model.part_at(_hover_cell)
-			if hov_p != null and hov_p.kind != "core":
-				for hc in hov_p.cells():
-					var hrect := Rect2(Vector2(hc) * cs - Vector2.ONE * half, Vector2.ONE * cs)
-					draw_rect(hrect, Color(0.98, 0.72, 0.20, 0.28), true)
-					draw_rect(hrect, Color(1.0, 0.84, 0.36, 0.94), false, 2.0)
+			if overwrite_mode and _mouse_hover_active and _hover_cell.x != 999:
+				var hov_p := player.model.part_at(_hover_cell)
+				if hov_p != null and (player.model.can_remove_part(hov_p) or ShipModel.is_core_kind(active_kind)):
+					for hc in hov_p.cells():
+						var hrect := Rect2(Vector2(hc) * cs - Vector2.ONE * half, Vector2.ONE * cs)
+						draw_rect(hrect, Color(0.98, 0.72, 0.20, 0.24), true)
+						draw_rect(hrect, Color(1.0, 0.84, 0.36, 0.90), false, 2.0)
 
-		if active_socket.x != 999:
-			_draw_cyan_socket_ghost(probe, active_socket, true)
-			if symmetry_enabled:
-				var m_info := ShipModel.mirrored_placement(probe, active_socket, player.model.diagonal_45, symmetry_axis_step)
-				var m_probe := PartData.new(0, active_kind, Vector2i.ZERO, int(m_info.turn))
-				if m_info.cell != active_socket and player.model.can_place(m_probe, m_info.cell):
-					_draw_cyan_socket_ghost(m_probe, m_info.cell, false)
+			if hover_preview_anchor.x != 999:
+				_draw_part_hover_preview(probe, hover_preview_anchor, true, overwrite_mode)
+				if symmetry_enabled:
+					var m_info := ShipModel.mirrored_placement(probe, hover_preview_anchor, player.model.diagonal_45, symmetry_axis_step)
+					var m_cell: Vector2i = m_info.cell
+					var m_probe := PartData.new(0, active_kind, Vector2i.ZERO, int(m_info.turn))
+					var m_ok: bool = (m_cell != hover_preview_anchor) and (overwrite_mode or player.model.can_place_free(m_probe, m_cell))
+					if m_ok:
+						_draw_part_hover_preview(m_probe, m_cell, false, overwrite_mode)
+			elif active_socket.x != 999:
+				_draw_cyan_socket_ghost(probe, active_socket, true)
+				if symmetry_enabled:
+					var m_info2 := ShipModel.mirrored_placement(probe, active_socket, player.model.diagonal_45, symmetry_axis_step)
+					var m_probe2 := PartData.new(0, active_kind, Vector2i.ZERO, int(m_info2.turn))
+					if m_info2.cell != active_socket and player.model.can_place_free(m_probe2, m_info2.cell):
+						_draw_cyan_socket_ghost(m_probe2, m_info2.cell, false)
 	else:
 		for p in player.model.parts:
-			if p.kind == "core":
+			if not player.model.can_remove_part(p):
 				continue
 			for cell in p.cells():
 				var rect := Rect2(Vector2(cell) * cs - Vector2.ONE * half, Vector2.ONE * cs)
@@ -3763,16 +4008,20 @@ func _draw() -> void:
 				draw_rect(rect, Color(1.0, 0.48, 0.52, 0.95 if is_h else 0.72), false, 2.2 if is_h else 1.4)
 	draw_set_transform(Vector2.ZERO, 0.0)
 
-	# 3) 화면 정렬 시안·적색 콜아웃 배지 ("설치 가능" / "재설치 가능" / "발화 구역 · 설치 불가")
-	if not remove_mode and active_socket.x != 999:
-		var sock_world := player.to_global(Vector2(active_socket) * cs + Vector2(0.0, 0.0))
+	# 3) 화면 정렬 시안·적색 콜아웃 배지 ("설치 가능" / "재설치 가능" / "강제 덮어쓰기" / "발화 구역 · 설치 불가")
+	if not remove_mode and active_socket.x != 999 and not get_active_place_kind().is_empty():
+		var sock_world := player.to_global(Vector2(active_socket) * cs)
+		var callout_txt := "강제 덮어쓰기" if (overwrite_mode and hover_preview_anchor.x != 999) else ("재설치 가능" if has_reinstall_part() else "설치 가능")
+		var c_bg := Color(0.20, 0.13, 0.03, 0.94) if (overwrite_mode and hover_preview_anchor.x != 999) else Color(0.035, 0.133, 0.188, 0.94)
+		var c_bd := Color("f5b544") if (overwrite_mode and hover_preview_anchor.x != 999) else Color("46d8ea")
+		var c_tx := Color("ffe6a0") if (overwrite_mode and hover_preview_anchor.x != 999) else Color("ccfaff")
 		_draw_world_callout(
 			sock_world + Vector2(0.0, -half * 0.65),
 			Vector2(-18.0, -58.0),
-			"재설치 가능" if has_reinstall_part() else "설치 가능",
-			Color(0.035, 0.133, 0.188, 0.94),
-			Color("46d8ea"),
-			Color("ccfaff")
+			callout_txt,
+			c_bg,
+			c_bd,
+			c_tx
 		)
 
 	if exhaust_callout_cell.x != 9999:

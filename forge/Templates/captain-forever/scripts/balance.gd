@@ -97,8 +97,7 @@ const WORLD := {
 	],
 }
 const MODULES := {
-	"scrap": {"label":"SCRAP", "hp":1.0, "mass":0.45, "fill":"303844", "stroke":"8795a4"},
-	"core": {"label":"CORE", "hp":100.0, "mass":2.0, "fill":"17365e", "stroke":"70ddff"},
+	"scrap": {"label":"SCRAP", "hp":1.0, "mass":0.45, "cost":5, "fill":"303844", "stroke":"8795a4"},
 	"armor": {"label":"PLATE", "hp":18.0, "mass":1.8, "fill":"334661", "stroke":"a9bed9"},
 	"thruster": {"label":"MAIN DRIVE", "hp":14.0, "mass":1.1, "force":4750.0, "fill":"174a5a", "stroke":"62e7ff", "actuator":"forward"},
 	"reverse_thruster": {"label":"REV DRIVE", "hp":9.0, "mass":0.65, "force":4750.0, "fill":"4d3c55", "stroke":"e3a8ff", "actuator":"reverse"},
@@ -158,7 +157,10 @@ const MODULES := {
 	"cosmo_conveyor": {"label":"CONVEYOR", "hp":15.0, "mass":0.65, "power":-0.5, "fill":"26403c", "stroke":"74f2ce", "cosmo_id":"cosmoteer.conveyor"},
 	"cosmo_airlock": {"label":"AIRLOCK", "hp":18.0, "mass":0.85, "fill":"2d3c4a", "stroke":"9cd8f0", "cosmo_id":"cosmoteer.airlock"},
 	"cosmo_extinguisher": {"label":"EXTINGUISH", "hp":16.0, "mass":0.90, "fill":"4f2828", "stroke":"ff8c7a", "cosmo_id":"cosmoteer.fire_extinguisher"},
-	"cosmo_control_small": {"label":"COCKPIT", "hp":28.0, "mass":2.2, "power":2.0, "fill":"204061", "stroke":"84d8ff", "cosmo_id":"cosmoteer.control_room_small", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(0,1), Vector2i(1,1)]},
+	"cosmo_cockpit": {"label":"COCKPIT 1x1", "hp":100.0, "mass":2.0, "power":2.0, "core_capacity":20, "cost":80, "is_core":true, "fill":"17365e", "stroke":"70ddff", "cosmo_id":"cosmoteer.control_room_small"},
+	"cosmo_control_small": {"label":"COCKPIT 2x2", "hp":160.0, "mass":2.8, "power":3.0, "core_capacity":50, "cost":160, "is_core":true, "fill":"204061", "stroke":"84d8ff", "cosmo_id":"cosmoteer.control_room_small", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(0,1), Vector2i(1,1)]},
+	"cosmo_control_med": {"label":"BRIDGE 3x3", "hp":260.0, "mass":4.5, "power":5.0, "core_capacity":120, "cost":320, "is_core":true, "fill":"1e4469", "stroke":"96e6ff", "cosmo_id":"cosmoteer.control_room_med", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(2,0), Vector2i(0,1), Vector2i(1,1), Vector2i(2,1), Vector2i(0,2), Vector2i(1,2), Vector2i(2,2)]},
+	"cosmo_control_large": {"label":"COMMAND 4x4", "hp":400.0, "mass":7.0, "power":8.0, "core_capacity":280, "cost":600, "is_core":true, "fill":"1b4973", "stroke":"aef0ff", "cosmo_id":"cosmoteer.control_room_large", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(2,0), Vector2i(3,0), Vector2i(0,1), Vector2i(1,1), Vector2i(2,1), Vector2i(3,1), Vector2i(0,2), Vector2i(1,2), Vector2i(2,2), Vector2i(3,2), Vector2i(0,3), Vector2i(1,3), Vector2i(2,3), Vector2i(3,3)]},
 	"cosmo_sensor_array": {"label":"SENSORS", "hp":24.0, "mass":2.0, "power":-1.0, "fill":"2a445e", "stroke":"8ceeff", "cosmo_id":"cosmoteer.sensor_array", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(0,1), Vector2i(1,1)]},
 	"cosmo_crew_quarters": {"label":"CREW BUNK", "hp":18.0, "mass":1.4, "fill":"3c4857", "stroke":"b4c8dc", "cosmo_id":"cosmoteer.crew_quarters_small", "footprint":[Vector2i(0,0), Vector2i(1,0)]},
 	"cosmo_storage": {"label":"CARGO 2x2", "hp":32.0, "mass":2.8, "ammo":10, "capacity":10, "ammo_type":"missile", "fill":"4f4833", "stroke":"ebd38f", "cosmo_id":"cosmoteer.storage_2x2", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(0,1), Vector2i(1,1)]},
@@ -173,9 +175,20 @@ const PART_TUNING_OVERRIDE_PATH := "user://part_tuning_overrides.csv"
 ## 외형 분류도 CSV에서 관리한다. 등급/테마는 게임 수치가 아니라 표시·검색·아트 선택용 메타데이터다.
 static var part_tuning_headers := PackedStringArray(["id", "display_name", "description", "hull", "shield", "power", "weapon_type", "thrust", "reverse_thrust", "rcs_thrust", "ammo_type", "ammo", "capacity", "coverage_mass", "weapon_display_name", "weapon_display_desc", "mass", "material", "grade", "grade_color", "design_theme", "theme_code", "themed_name"])
 
+static func normalize_kind(kind: String) -> String:
+	return "cosmo_cockpit" if kind == "core" else kind
+
+static func part_credit_cost(kind: String) -> int:
+	var norm := normalize_kind(kind)
+	var sp := module_spec(norm)
+	if sp.has("cost"):
+		return int(sp.get("cost", 20))
+	return maxi(10, roundi(float(sp.get("mass", 1.0)) * 20.0))
+
 static func module_spec(kind: String) -> Dictionary:
-	var result: Dictionary = MODULES.get(kind, MODULES["block"]).duplicate(true)
-	var tuning := part_tuning(kind)
+	var norm := normalize_kind(kind)
+	var result: Dictionary = MODULES.get(norm, MODULES["block"]).duplicate(true)
+	var tuning := part_tuning(norm)
 	if tuning.is_empty():
 		var base_hp := float(result.get("hp", 20.0)) * DURABILITY_MULTIPLIER
 		result["hp"] = base_hp

@@ -1210,12 +1210,11 @@ func begin_ship_destruction(ship: ShipBody) -> void:
 	var explosion_points: Array[Vector2] = []
 	var part_uids: Array[int] = []
 	for part in ship.model.parts:
-		if part.kind == "core":
+		if ShipModel.is_core_kind(part.kind):
 			continue
 		explosion_points.append(ship.to_global(Vector2(part.cell) * BalanceData.CELL))
 		part_uids.append(part.uid)
-	var core := ship.model.core_part()
-	if core != null:
+	for core in ship.model.core_parts():
 		explosion_points.append(ship.to_global(Vector2(core.cell) * BalanceData.CELL))
 		part_uids.append(core.uid)
 	var effect: Variant = spawn_ship_destruction_effect(ship.global_position, explosion_points, part_uids, ship)

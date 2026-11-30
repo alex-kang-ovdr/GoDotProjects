@@ -46,7 +46,7 @@ func setup(next_level: int, boss_name: String = "", next_archetype: String = "ro
 	roam_anchor = global_position
 	pick_roam_target()
 	model.parts.clear()
-	var core := model.add("core", Vector2i.ZERO)
+	var core := model.add("cosmo_cockpit", Vector2i.ZERO)
 	core.hp = ((160.0 + level * 38.0) if boss else (70.0 + level * 24.0)) * BalanceData.DURABILITY_MULTIPLIER
 	core.max_hp = core.hp
 

@@ -5,6 +5,7 @@ const PartDataScript = preload("res://scripts/part_data.gd")
 const BalanceData = preload("res://scripts/balance.gd")
 const BLUEPRINT_SAVE_PATH := "user://player_ship_blueprint.json"
 const CARDINAL_AXES := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+const CORE_KINDS := ["cosmo_cockpit", "cosmo_control_small", "cosmo_control_med", "cosmo_control_large"]
 
 static var saved_player_blueprint: Array[Dictionary] = []
 static var saved_player_wires: Dictionary = {}
@@ -30,6 +31,7 @@ var _occupied_uid: Dictionary = {}          # Vector2i -> int(uid)
 var _cell_to_part: Dictionary = {}          # Vector2i -> PartData
 var _uid_to_part: Dictionary = {}           # int(uid) -> PartData
 var _core_part_ref: PartData = null
+var _core_parts: Array[PartData] = []
 var _exposed_perimeter: Array[Vector2i] = [] # 선체 외곽 빈 격자 목록
 var _exhaust_keepout_cells: Dictionary = {}  # Vector2i -> true (타 파트 배치 시 기존 추진기 배기를 막는 셀)
 var _rcs_parts: Array[PartData] = []
@@ -42,6 +44,12 @@ var _cached_power_supply := 4.0
 var _cached_power_demand := 0.0
 var _cached_power_balance := 0.0
 var _cached_shield_cap := 0
+var _cached_core_capacity := 20
+var _cached_core_usage := 0
+
+static func is_core_kind(kind: String) -> bool:
+	var normalized := BalanceData.normalize_kind(kind)
+	return normalized in CORE_KINDS or bool(BalanceData.module_spec(normalized).get("is_core", false))
 
 func mark_dirty() -> void:
 	_index_dirty = true
@@ -63,6 +71,7 @@ func _ensure_index() -> void:
 	_cell_to_part.clear()
 	_uid_to_part.clear()
 	_core_part_ref = null
+	_core_parts.clear()
 	_exposed_perimeter.clear()
 	_exhaust_keepout_cells.clear()
 	_rcs_parts.clear()
@@ -80,16 +89,26 @@ func _ensure_index() -> void:
 	var p_balance := 0.0
 	var cover_mass := 0.0
 	var shield_gens := 0
+	var core_cap_sum := 0
+	var core_usage_sum := 0
 
 	for part in parts:
 		_uid_to_part[part.uid] = part
-		if part.kind == "core" and _core_part_ref == null:
-			_core_part_ref = part
 		var sp := part.spec()
+		var alive := part.hp > 0.0
+		if is_core_kind(part.kind):
+			_core_parts.append(part)
+			if alive:
+				if _core_part_ref == null or _core_part_ref.hp <= 0.0:
+					_core_part_ref = part
+				core_cap_sum += maxi(int(sp.get("core_capacity", 20)), 1)
+			elif _core_part_ref == null:
+				_core_part_ref = part
+		else:
+			core_usage_sum += 1
 		var pmass := float(sp.get("mass", 1.0))
 		mass_sum += pmass
 		com_weighted += part.local_center_px() * pmass
-		var alive := part.hp > 0.0
 		if alive:
 			var pwr := float(sp.get("power", 0.0))
 			p_balance += pwr
@@ -120,6 +139,8 @@ func _ensure_index() -> void:
 	_cached_power_balance = p_balance
 	var mass_limited := int(floor(cover_mass / _cached_total_mass))
 	_cached_shield_cap = clampi(mini(shield_gens, mass_limited), 0, int(BalanceData.SHIELD.max_layers))
+	_cached_core_capacity = core_cap_sum
+	_cached_core_usage = core_usage_sum
 
 	if n == 0 or min_cx > max_cx:
 		_cached_collision_rect = Rect2(-Vector2.ONE * BalanceData.CELL * 0.5, Vector2.ONE * BalanceData.CELL)
@@ -288,23 +309,24 @@ func restore_from_blueprint(blueprint: Array[Dictionary], preserve_core_max_hp: 
 	next_uid = 1
 	var has_core := false
 	for entry in blueprint:
-		var kind := str(entry.get("kind", "block"))
+		var kind := BalanceData.normalize_kind(str(entry.get("kind", "block")))
 		var cell := Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))
 		var turn := posmod(int(entry.get("turn", 0)), 4)
 		var part := make_part(kind, cell, turn)
 		parts.append(part)
-		if kind == "core":
-			has_core = true
-			part.max_hp = target_core_max
-			part.hp = target_core_max
+		if is_core_kind(kind):
+			if not has_core:
+				has_core = true
+				part.max_hp = maxf(part.max_hp, target_core_max)
+			part.hp = part.max_hp
 		else:
 			part.hp = part.max_hp
 		part.ammo = part.capacity
 	if not has_core:
-		var core := make_part("core", Vector2i.ZERO, 0)
+		var core := make_part("cosmo_cockpit", Vector2i.ZERO, 0)
 		parts.append(core)
-		core.max_hp = target_core_max
-		core.hp = target_core_max
+		core.max_hp = maxf(core.max_hp, target_core_max)
+		core.hp = core.max_hp
 	mark_dirty()
 	return true
 
@@ -322,7 +344,7 @@ func add(kind: String, cell: Vector2i, turns: int = 0) -> PartData:
 func initialize_default_player() -> void:
 	parts.clear()
 	next_uid = 1
-	var core := add("core", Vector2i.ZERO)
+	var core := add("cosmo_cockpit", Vector2i.ZERO)
 	core.hp = float(BalanceData.PLAYER.core_hp)
 	core.max_hp = core.hp
 	add("armor", Vector2i(1, 0))
@@ -431,6 +453,42 @@ func is_adjacent_to_hull(part: PartData, ignored_uid: int = -1) -> bool:
 				return true
 	return false
 
+func can_place_free(part: PartData, at: Vector2i, ignored_uid: int = -1) -> bool:
+	_ensure_index()
+	var map := _occupied_uid if ignored_uid == -1 else occupied(ignored_uid)
+	var delta := at - part.cell
+	for base_c in part.cells():
+		var p: Vector2i = base_c + delta
+		if map.has(p):
+			return false
+	if would_block_exhaust(part, at, ignored_uid):
+		return false
+	return true
+
+func attach_free(part: PartData, at: Vector2i) -> bool:
+	if part.kind == "scrap":
+		return false
+	if not can_place_free(part, at):
+		return false
+	part.cell = at
+	if part_by_uid(part.uid) != null:
+		part.uid = next_uid
+	next_uid = maxi(next_uid, part.uid + 1)
+	parts.append(part)
+	mark_dirty()
+	return true
+
+func force_attach(part: PartData, at: Vector2i) -> bool:
+	if part.kind == "scrap":
+		return false
+	part.cell = at
+	if part_by_uid(part.uid) != null:
+		part.uid = next_uid
+	next_uid = maxi(next_uid, part.uid + 1)
+	parts.append(part)
+	mark_dirty()
+	return true
+
 func attach(part: PartData, at: Vector2i) -> bool:
 	if part.kind == "scrap":
 		return false
@@ -464,12 +522,38 @@ func core_part() -> PartData:
 	_ensure_index()
 	return _core_part_ref
 
+func core_parts() -> Array[PartData]:
+	_ensure_index()
+	return _core_parts
+
+func can_remove_part(part: PartData) -> bool:
+	if part == null:
+		return false
+	if not is_core_kind(part.kind):
+		return true
+	return core_parts().size() > 1
+
+func core_capacity() -> int:
+	_ensure_index()
+	return _cached_core_capacity
+
+func core_usage() -> int:
+	_ensure_index()
+	return _cached_core_usage
+
+func is_core_capacity_exceeded() -> bool:
+	_ensure_index()
+	return _cached_core_usage > _cached_core_capacity
+
 func connected_uids() -> Dictionary:
 	_ensure_index()
-	if _core_part_ref == null:
+	if _core_parts.is_empty():
 		return {}
-	var visited := {_core_part_ref.uid: true}
-	var queue: Array[int] = [_core_part_ref.uid]
+	var visited := {}
+	var queue: Array[int] = []
+	for cp in _core_parts:
+		visited[cp.uid] = true
+		queue.append(cp.uid)
 	var head := 0
 	while head < queue.size():
 		var uid: int = queue[head]
