@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a1524'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%236ef2ff'/%3E%3C/svg%3E">
+<title>FTL: Faster Than Light — 원작 캐릭터 스프라이트 모션 편집 카탈로그</title>
+<style>
+  :root {
+    --bg: #040a13;
+    --panel: #0a1524;
+    --panel-2: #0f1f33;
+    --border: #204261;
+    --border-hi: #48a9d6;
+    --text: #e6f2ff;
+    --soft: #8cb2d4;
+    --cyan: #6ef2ff;
+    --mint: #74f2ce;
+    --gold: #ffd175;
+    --red: #ff6e66;
+    --purple: #d87cff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 20% 0%, #0b1c32 0%, #040a13 62%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  button, input, select { font: inherit; color: inherit; }
+
+  /* Top Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(6, 14, 26, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 16.5px; color: var(--gold); letter-spacing: 0.2px; }
+  .brand .sub { font-size: 11.5px; color: var(--soft); margin-top: 2px; }
+  .audit-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(116, 242, 206, 0.12);
+    border: 1px solid rgba(116, 242, 206, 0.45);
+    color: var(--mint); font-size: 11px; font-weight: 700;
+  }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .btn {
+    background: #10243a; border: 1px solid var(--border);
+    color: var(--text); padding: 5px 10px; border-radius: 7px;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: 0.12s;
+  }
+  .btn:hover { background: #183656; border-color: var(--border-hi); }
+  .btn.active { background: #143f5c; border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 0 1px rgba(110,242,255,0.25); }
+  .btn.mint { background: rgba(116,242,206,0.14); border-color: rgba(116,242,206,0.55); color: var(--mint); }
+  .btn.mint:hover { background: rgba(116,242,206,0.24); }
+  .btn.gold { background: rgba(255,209,117,0.14); border-color: rgba(255,209,117,0.55); color: var(--gold); }
+  .btn.gold:hover { background: rgba(255,209,117,0.24); }
+  .btn.danger { background: rgba(255,110,102,0.12); border-color: rgba(255,110,102,0.5); color: var(--red); }
+  .btn.danger:hover { background: rgba(255,110,102,0.24); }
+  .btn.sm { padding: 3px 7px; font-size: 11px; border-radius: 5px; }
+
+  /* 3-Column Studio Layout */
+  .studio {
+    display: grid;
+    grid-template-columns: 310px minmax(470px, 1fr) 410px;
+    gap: 12px;
+    padding: 12px 14px 20px;
+    align-items: start;
+  }
+  @media (max-width: 1260px) {
+    .studio { grid-template-columns: 280px 1fr; }
+    .col-right { grid-column: 1 / -1; }
+  }
+  @media (max-width: 820px) {
+    .studio { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: rgba(10, 21, 36, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .panel-title {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 0 9px; padding-bottom: 7px;
+    border-bottom: 1px solid rgba(32, 66, 97, 0.7);
+    font-size: 13px; font-weight: 700; color: var(--cyan);
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .search-input {
+    width: 100%; background: #07111e; border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 9px; font-size: 12px; color: var(--text);
+    margin-bottom: 8px;
+  }
+  .search-input:focus { outline: none; border-color: var(--cyan); }
+
+  /* Character Catalog Grid */
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    max-height: calc(100vh - 195px);
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .char-card {
+    background: #081322;
+    border: 1px solid #1c3a57;
+    border-radius: 9px;
+    padding: 7px;
+    cursor: pointer;
+    transition: 0.12s;
+    position: relative;
+  }
+  .char-card:hover { border-color: #4695c7; background: #0d1d33; }
+  .char-card.active {
+    border-color: var(--cyan);
+    background: #102842;
+    box-shadow: 0 0 0 1px rgba(110,242,255,0.4), 0 4px 16px rgba(0,180,255,0.16);
+  }
+  .char-thumb-wrap {
+    height: 76px;
+    background: radial-gradient(circle at 50% 55%, #12263f 0%, #050c17 100%);
+    border: 1px solid rgba(38, 82, 118, 0.5);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 6px; position: relative;
+  }
+  .char-badge-mod {
+    position: absolute; top: 4px; right: 4px;
+    font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+    background: rgba(255, 209, 117, 0.22); border: 1px solid var(--gold); color: var(--gold);
+  }
+  .char-badge-grp {
+    position: absolute; top: 4px; left: 4px;
+    font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 4px;
+    background: rgba(110, 242, 255, 0.14); color: var(--cyan);
+  }
+  .char-name { font-weight: 700; font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char-sub { font-size: 10.5px; color: var(--soft); margin-top: 1px; display: flex; justify-content: space-between; }
+  .char-dots { display: flex; gap: 3px; margin-top: 5px; align-items: center; }
+  .cdot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); }
+
+  /* Center Live Stage */
+  .stage-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .char-title-lg { font-size: 16px; font-weight: 800; color: var(--gold); }
+  .stat-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .chip {
+    background: #0c1c30; border: 1px solid #22476a; border-radius: 6px;
+    padding: 2px 7px; font-size: 11px; color: #c7e3ff; font-family: ui-monospace, Consolas, monospace;
+  }
+  .chip b { color: var(--mint); }
+  .stage-canvas-wrap {
+    position: relative;
+    background: #040912;
+    border: 1px solid #2a557c;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  #stage-canvas { width: 100%; height: 276px; display: block; cursor: pointer; }
+  .stage-hud-tl {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(5, 13, 24, 0.86); border: 1px solid rgba(72,169,214,0.45);
+    border-radius: 6px; padding: 3px 8px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--cyan);
+    pointer-events: none;
+  }
+  .stage-hud-tr {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(5, 13, 24, 0.86); border: 1px solid rgba(116,242,206,0.45);
+    border-radius: 6px; padding: 3px 8px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--mint);
+    pointer-events: none;
+  }
+  .stage-hud-bl {
+    position: absolute; bottom: 8px; left: 8px;
+    background: rgba(5, 13, 24, 0.84); border: 1px solid rgba(255,209,117,0.4);
+    border-radius: 6px; padding: 2px 7px;
+    font-size: 10.5px; color: var(--gold); pointer-events: none;
+  }
+
+  .ctrl-box {
+    background: #071120; border: 1px solid #1b3855; border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 8px;
+  }
+  .ctrl-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .ctrl-row:last-child { margin-bottom: 0; }
+  .lbl { font-size: 11px; color: var(--soft); font-weight: 700; min-width: 68px; }
+  .swatch-btn {
+    width: 22px; height: 22px; border-radius: 6px; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.28); padding: 0;
+  }
+  .swatch-btn.active { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(110,242,255,0.35); transform: scale(1.08); }
+  input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+  input[type="number"] {
+    background: #0a182b; border: 1px solid var(--border); border-radius: 5px;
+    padding: 2px 6px; width: 64px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+  }
+  select.mini-sel {
+    background: #0a182b; border: 1px solid var(--border); border-radius: 6px;
+    padding: 3px 7px; font-size: 11.5px;
+  }
+
+  /* Frame Timeline Strip */
+  .timeline-strip {
+    display: flex; gap: 6px; overflow-x: auto; padding: 6px 4px 8px;
+    background: #050d18; border: 1px solid #1b3855; border-radius: 8px;
+    margin-bottom: 8px; min-height: 92px; align-items: center;
+  }
+  .frame-card {
+    flex: 0 0 auto; width: 72px;
+    background: #0b192c; border: 1px solid #224669; border-radius: 7px;
+    padding: 4px; cursor: pointer; text-align: center; position: relative;
+    transition: 0.1s;
+  }
+  .frame-card:hover { border-color: #55a8db; }
+  .frame-card.selected { border-color: var(--gold); background: #172d47; box-shadow: 0 0 0 1px rgba(255,209,117,0.45); }
+  .frame-card.playing { border-color: var(--mint); box-shadow: 0 0 0 2px rgba(116,242,206,0.45); }
+  .frame-card canvas { display: block; margin: 0 auto 3px; background: #040912; border-radius: 4px; }
+  .frame-meta { font-family: ui-monospace, Consolas, monospace; font-size: 9.5px; color: var(--soft); line-height: 1.25; }
+  .frame-meta b { color: var(--text); }
+  .frame-idx-badge {
+    position: absolute; top: 3px; left: 4px; font-size: 9px; font-weight: 800;
+    color: var(--cyan); font-family: ui-monospace, Consolas, monospace;
+  }
+
+  /* Combo Sequence Bar */
+  .combo-queue {
+    display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 28px;
+    padding: 4px 6px; background: #050c17; border: 1px dashed #244b70; border-radius: 7px;
+    flex: 1;
+  }
+  .combo-chip {
+    background: #13314d; border: 1px solid #3c86b8; color: var(--cyan);
+    padding: 2px 7px; border-radius: 999px; font-size: 11px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .combo-chip.active { background: #1d574b; border-color: var(--mint); color: var(--mint); font-weight: 700; }
+
+  /* Right Column: Motion List & Atlas */
+  .motion-list {
+    max-height: 245px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px;
+    padding-right: 2px; margin-bottom: 10px;
+  }
+  .motion-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #081322; border: 1px solid #1a3753; border-radius: 7px;
+    padding: 5px 8px; cursor: pointer; transition: 0.1s;
+  }
+  .motion-row:hover { background: #0f233b; border-color: #4694c5; }
+  .motion-row.active { background: #12314d; border-color: var(--cyan); }
+  .motion-row .m-name { font-weight: 700; font-size: 11.5px; color: var(--text); }
+  .motion-row .m-id { font-family: ui-monospace, Consolas, monospace; font-size: 10px; color: var(--soft); }
+  .motion-row .m-stat { font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; color: var(--mint); text-align: right; white-space: nowrap; }
+  .tag-mod { color: var(--gold); font-size: 10px; font-weight: 800; margin-left: 4px; }
+
+  .atlas-wrap {
+    background: #040a12; border: 1px solid #224669; border-radius: 8px;
+    padding: 6px; overflow: auto; max-height: 390px;
+    position: relative; text-align: center;
+  }
+  #atlas-canvas { cursor: crosshair; display: inline-block; }
+  .atlas-info {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; color: var(--soft);
+    margin-top: 5px;
+  }
+
+  pre.xml-box {
+    margin: 6px 0 0; padding: 8px; background: #050b14; border: 1px solid #1c3a56;
+    border-radius: 7px; font-family: ui-monospace, Consolas, monospace; font-size: 10.5px;
+    color: #b7e4ff; overflow-x: auto; max-height: 112px; line-height: 1.4;
+  }
+
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 90;
+    background: rgba(10, 32, 52, 0.96); border: 1px solid var(--mint);
+    color: var(--mint); padding: 9px 14px; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    opacity: 0; transform: translateY(10px); transition: 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div>
+      <h1>🧑‍🚀 FTL 원작 캐릭터 스프라이트 모션 편집 카탈로그</h1>
+      <div class="sub" id="top-summary">FTL 1.6 원작 아카이브 연동 로딩 중...</div>
+    </div>
+    <span class="audit-pill" id="audit-pill">✓ 원작 시트 검증 중</span>
+  </div>
+  <div class="top-actions">
+    <a class="btn" href="../">← 무기·에셋 카탈로그</a>
+    <button class="btn mint" onclick="exportSelectedPngStrip()">🖼 PNG 스트립 저장</button>
+    <button class="btn gold" onclick="downloadXmlFile()">📄 animations.xml 저장</button>
+    <button class="btn" onclick="exportAllJson()">💾 JSON 내보내기</button>
+    <label class="btn" style="cursor:pointer;">
+      📂 JSON 불러오기
+      <input type="file" id="import-json-input" accept=".json" style="display:none" onchange="importJsonFile(event)">
+    </label>
+    <button class="btn danger" onclick="resetAllEdits()">↺ 전체 원작 복원</button>
+  </div>
+</header>
+
+<main class="studio">
+  <!-- LEFT: Character Catalog Grid -->
+  <section class="panel col-left">
+    <div class="panel-title">
+      <span>1. 원작 캐릭터 카탈로그</span>
+      <span id="char-count-lbl" style="font-size:11px;color:var(--soft);">13종</span>
+    </div>
+    <input class="search-input" id="char-search" type="search" placeholder="캐릭터명·종족·특성 검색 (예: 맨티스, 엔지, 드론...)" oninput="renderCharGrid()">
+    <div class="pill-row" id="char-group-pills">
+      <button class="btn sm active" data-grp="all" onclick="setCharGroup('all')">전체</button>
+      <button class="btn sm" data-grp="organic" onclick="setCharGroup('organic')">유기체 승무원</button>
+      <button class="btn sm" data-grp="drone" onclick="setCharGroup('drone')">선실 드론</button>
+      <button class="btn sm" data-grp="modified" onclick="setCharGroup('modified')">편집됨 ★</button>
+    </div>
+    <div class="char-grid" id="char-grid"></div>
+  </section>
+
+  <!-- CENTER: Live Motion Stage & Frame Timeline Sequencer -->
+  <section class="panel col-center">
+    <div class="stage-header">
+      <div>
+        <div class="char-title-lg" id="stage-char-title">인간 (남성) · Human (Male)</div>
+        <div style="font-size:11px;color:var(--soft);" id="stage-char-desc"></div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;">
+        <button class="btn sm active" id="btn-sfx" onclick="toggleSfx()">🔊 원작 사운드 ON</button>
+        <button class="btn sm" id="btn-onion" onclick="toggleOnion()">🧅 어니언 스킨</button>
+        <button class="btn sm active" id="btn-gizmo" onclick="toggleGizmo()">📐 35px 기즈모</button>
+      </div>
+    </div>
+
+    <div class="stat-chips" id="stage-stat-chips"></div>
+
+    <div class="stage-canvas-wrap">
+      <canvas id="stage-canvas" width="520" height="276" onclick="togglePlay()"></canvas>
+      <div class="stage-hud-tl" id="hud-tl">human_walk_down · #0/4</div>
+      <div class="stage-hud-tr" id="hud-tr">4.0 FPS · 1.00×</div>
+      <div class="stage-hud-bl" id="hud-bl">클릭: 재생/일시정지 · Space · , / . 프레임 이동</div>
+    </div>
+
+    <!-- Transport & Speed & Backdrop Controls -->
+    <div class="ctrl-box">
+      <div class="ctrl-row">
+        <button class="btn sm mint" id="btn-play" onclick="togglePlay()">⏸ 일시정지</button>
+        <button class="btn sm" onclick="stepFrame(-1)" title="이전 프레임 (,)">⏮</button>
+        <button class="btn sm" onclick="stepFrame(1)" title="다음 프레임 (.)">⏭</button>
+        <span style="width:1px;height:16px;background:var(--border);"></span>
+        <span class="lbl" style="min-width:34px;">배속</span>
+        <button class="btn sm" data-spd="0.25" onclick="setSpeed(0.25)">0.25×</button>
+        <button class="btn sm" data-spd="0.5" onclick="setSpeed(0.5)">0.5×</button>
+        <button class="btn sm active" data-spd="1" onclick="setSpeed(1)">1×</button>
+        <button class="btn sm" data-spd="2" onclick="setSpeed(2)">2×</button>
+        <button class="btn sm" data-spd="4" onclick="setSpeed(4)">4×</button>
+        <span style="width:1px;height:16px;background:var(--border);"></span>
+        <select class="mini-sel" id="sel-loop" onchange="setMotionLoopMode(this.value)">
+          <option value="loop">🔁 반복 (Loop)</option>
+          <option value="once">⏹ 1회 (Once)</option>
+          <option value="pingpong">↔ 왕복 (Ping-Pong)</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <span class="lbl">배경 / 줌</span>
+        <select class="mini-sel" id="sel-bg" onchange="setBackdrop(this.value)">
+          <option value="room_weapons">FTL 무기실 (35px 타일)</option>
+          <option value="room_medbay">FTL 의무실 (35px 타일)</option>
+          <option value="room_shields">FTL 방어막실 (35px 타일)</option>
+          <option value="room_pilot">FTL 조종실 (35px 타일)</option>
+          <option value="checker">투명 체커보드</option>
+          <option value="grid">다크 픽셀 그리드</option>
+        </select>
+        <input type="range" id="zoom-slider" min="2" max="8" step="0.5" value="5" style="width:92px;" oninput="setStageZoom(Number(this.value))">
+        <span id="zoom-lbl" style="font-family:ui-monospace,monospace;font-size:11px;color:var(--cyan);min-width:32px;">5.0×</span>
+        <span class="lbl" style="min-width:48px;">총 시간</span>
+        <input type="range" id="time-slider" min="0.1" max="3.0" step="0.05" value="1.0" style="width:96px;" oninput="scaleMotionTotalTime(Number(this.value))">
+        <span id="time-lbl" style="font-family:ui-monospace,monospace;font-size:11px;color:var(--gold);">1.00s</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="lbl">상태 VFX</span>
+        <button class="btn sm" data-ov="heal" onclick="toggleOverlay('heal')">💚 치유</button>
+        <button class="btn sm" data-ov="stun" onclick="toggleOverlay('stun')">⚡ 기절</button>
+        <button class="btn sm" data-ov="mind" onclick="toggleOverlay('mind')">🧠 정신지배</button>
+        <button class="btn sm" data-ov="fire" onclick="toggleOverlay('fire')">🧯 소화연무</button>
+        <button class="btn sm" data-ov="crystal" onclick="toggleOverlay('crystal')">💎 크리스탈</button>
+        <button class="btn sm active" data-ov="hpbar" onclick="toggleOverlay('hpbar')">❤️ 체력바</button>
+      </div>
+    </div>
+
+    <!-- Original Multi-Layer Color Studio -->
+    <div class="ctrl-box" id="color-layer-box"></div>
+
+    <!-- Frame Timeline Sequencer -->
+    <div class="panel-title" style="margin-top:4px;">
+      <span>2. 프레임 타임라인 편집기 (<span id="tl-motion-title">walk_down</span>)</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn sm" onclick="moveSelectedFrame(-1)">◀ 앞으로</button>
+        <button class="btn sm" onclick="moveSelectedFrame(1)">▶ 뒤로</button>
+        <button class="btn sm mint" onclick="duplicateSelectedFrame()">+ 복제</button>
+        <button class="btn sm danger" onclick="deleteSelectedFrame()">× 삭제</button>
+        <button class="btn sm" onclick="resetCurrentMotion()">↺ 모션 복원</button>
+      </div>
+    </div>
+
+    <div class="timeline-strip" id="timeline-strip"></div>
+
+    <!-- Selected Frame Fine Editor -->
+    <div class="ctrl-box" id="frame-editor-box">
+      <div class="ctrl-row">
+        <span class="lbl">선택 프레임</span>
+        <span id="fe-coord" style="font-family:ui-monospace,monospace;color:var(--cyan);font-weight:700;">#0 (x=0, y=12)</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--soft);">지속(ms)</span>
+        <input type="number" id="fe-dur" min="20" max="2000" step="10" value="250" onchange="updateSelectedFrame('durationMs', Math.max(20, Number(this.value)||100))">
+        <span style="font-size:11px;color:var(--soft);">dx</span>
+        <input type="number" id="fe-dx" min="-35" max="35" step="1" value="0" style="width:52px;" onchange="updateSelectedFrame('dx', Number(this.value)||0)">
+        <span style="font-size:11px;color:var(--soft);">dy</span>
+        <input type="number" id="fe-dy" min="-35" max="35" step="1" value="0" style="width:52px;" onchange="updateSelectedFrame('dy', Number(this.value)||0)">
+        <button class="btn sm" id="fe-flipx" onclick="toggleSelectedFrameFlipX()">⇄ 좌우반전</button>
+      </div>
+    </div>
+
+    <!-- Multi-Motion Combo Sequence Runner -->
+    <div class="ctrl-box">
+      <div class="ctrl-row">
+        <span class="lbl">연속 시퀀스</span>
+        <button class="btn sm mint" onclick="addCurrentMotionToCombo()">+ 현재 모션 추가</button>
+        <button class="btn sm gold" id="btn-combo-play" onclick="toggleComboPlay()">▶ 시퀀스 재생</button>
+        <button class="btn sm" onclick="loadDefaultCombo()">⚡ 추천 콤보</button>
+        <button class="btn sm danger" onclick="clearCombo()">비우기</button>
+      </div>
+      <div class="combo-queue" id="combo-queue"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Original Motion Catalog & Clickable Sprite Sheet Atlas -->
+  <section class="panel col-right">
+    <div class="panel-title">
+      <span>3. 원작 XML 모션 목록</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn sm mint" onclick="createNewMotion()">+ 새 모션</button>
+        <button class="btn sm" onclick="duplicateCurrentMotion()">복제</button>
+        <button class="btn sm danger" id="btn-del-motion" onclick="deleteCustomMotion()" style="display:none;">삭제</button>
+      </div>
+    </div>
+
+    <div class="pill-row" id="motion-cat-pills">
+      <button class="btn sm active" data-mcat="all" onclick="setMotionCat('all')">전체</button>
+      <button class="btn sm" data-mcat="walk" onclick="setMotionCat('walk')">이동</button>
+      <button class="btn sm" data-mcat="shoot" onclick="setMotionCat('shoot')">사격</button>
+      <button class="btn sm" data-mcat="punch" onclick="setMotionCat('punch')">격투</button>
+      <button class="btn sm" data-mcat="fire" onclick="setMotionCat('fire')">소화</button>
+      <button class="btn sm" data-mcat="repair" onclick="setMotionCat('repair')">수리</button>
+      <button class="btn sm" data-mcat="type" onclick="setMotionCat('type')">조종</button>
+      <button class="btn sm" data-mcat="special" onclick="setMotionCat('special')">특수</button>
+    </div>
+
+    <div class="motion-list" id="motion-list"></div>
+
+    <div class="panel-title" style="margin-top:4px;">
+      <span>4. 원본 스프라이트 시트 피커 (35×35)</span>
+      <div style="display:flex;gap:4px;">
+        <button class="btn sm active" id="atlas-mode-append" onclick="setAtlasClickMode('append')">+ 프레임 추가</button>
+        <button class="btn sm" id="atlas-mode-replace" onclick="setAtlasClickMode('replace')">선택 교체</button>
+      </div>
+    </div>
+
+    <div class="atlas-wrap">
+      <canvas id="atlas-canvas"></canvas>
+      <div class="atlas-info">
+        <span id="atlas-sheet-meta">315×455 · 9×13</span>
+        <span id="atlas-hover-meta">셀 클릭으로 프레임 추가</span>
+      </div>
+    </div>
+
+    <div class="panel-title" style="margin-top:10px;margin-bottom:4px;">
+      <span>5. 원작 FTL animations.xml 미리보기</span>
+      <button class="btn sm" onclick="copyXmlSnippet()">📋 XML 복사</button>
+    </div>
+    <pre class="xml-box" id="xml-preview"></pre>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CREW_DATA = __FTL_CREW_MOTION_DATA_JSON__;
+const STORAGE_KEY = "ftl_crew_motion_editor_v1";
+
+const imgCache = new Map();
+const composedSheetCache = new Map();
+let audioCtx = null;
+const audioBufferCache = new Map();
+
+const state = {
+  charGroup: "all",
+  selectedCharId: CREW_DATA.characters[0]?.id || "human",
+  selectedMotionId: "walk_down",
+  motionCat: "all",
+  selectedFrameIdx: 0,
+  atlasClickMode: "append", // "append" | "replace"
+  playing: true,
+  playFrameIdx: 0,
+  playDir: 1,
+  frameElapsedMs: 0,
+  speed: 1.0,
+  stageZoom: 5.0,
+  backdrop: "room_weapons",
+  onionSkin: false,
+  showGizmo: true,
+  sfxEnabled: true,
+  overlays: { heal: false, stun: false, mind: false, fire: false, crystal: false, hpbar: true },
+  // Per-character user edits: { [charId]: { colorCfg: {...}, motions: { [motionId]: {...} }, customMotions: [...] } }
+  edits: {},
+  // Multi-motion combo queue: Array<motionId>
+  comboQueue: [],
+  comboPlaying: false,
+  comboIdx: 0,
+  hoverAtlasCell: null,
+  clockSec: 0,
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function loadStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && parsed.edits) {
+      state.edits = parsed.edits;
+    }
+  } catch (e) {}
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ edits: state.edits }));
+  } catch (e) {}
+}
+
+function getChar(cid = state.selectedCharId) {
+  return CREW_DATA.characters.find(c => c.id === cid) || CREW_DATA.characters[0];
+}
+
+function getDefaultColorCfg(ch) {
+  const l0 = ch.colorLayers?.[0]?.[0] || { r: 255, g: 255, b: 255, a: 0 };
+  const l1 = ch.colorLayers?.[1]?.[0] || { r: 255, g: 255, b: 255, a: 0 };
+  return {
+    layer1: { ...l0, presetIdx: 0 },
+    layer2: { ...l1, presetIdx: 0 },
+    teamMode: "ally", // "ally" | "enemy" | "mind" | "none"
+  };
+}
+
+function getCharColorCfg(ch) {
+  const ed = state.edits[ch.id];
+  if (ed?.colorCfg) return ed.colorCfg;
+  return getDefaultColorCfg(ch);
+}
+
+function ensureCharEdit(cid) {
+  if (!state.edits[cid]) state.edits[cid] = { motions: {}, customMotions: [] };
+  if (!state.edits[cid].motions) state.edits[cid].motions = {};
+  if (!state.edits[cid].customMotions) state.edits[cid].customMotions = [];
+  return state.edits[cid];
+}
+
+function cloneMotion(m) {
+  return JSON.parse(JSON.stringify(m));
+}
+
+function getCharMotions(ch) {
+  const ed = state.edits[ch.id];
+  const baseList = ch.motions.map(m => {
+    const ov = ed?.motions?.[m.id];
+    return ov ? { ...cloneMotion(ov), isModified: true, isCustom: false } : { ...cloneMotion(m), isModified: false, isCustom: false };
+  });
+  const customs = (ed?.customMotions || []).map(cm => ({ ...cloneMotion(cm), isModified: true, isCustom: true }));
+  return [...baseList, ...customs];
+}
+
+function isCharModified(ch) {
+  const ed = state.edits[ch.id];
+  if (!ed) return false;
+  if (ed.motions && Object.keys(ed.motions).length > 0) return true;
+  if (ed.customMotions && ed.customMotions.length > 0) return true;
+  return false;
+}
+
+function getCurrentMotion() {
+  const ch = getChar();
+  const list = getCharMotions(ch);
+  let m = list.find(x => x.id === state.selectedMotionId);
+  if (!m) {
+    m = list[0];
+    if (m) state.selectedMotionId = m.id;
+  }
+  return m;
+}
+
+function saveMotionEdit(ch, motionObj) {
+  const ed = ensureCharEdit(ch.id);
+  const clean = cloneMotion(motionObj);
+  delete clean.isModified;
+  delete clean.isCustom;
+  if (ch.motions.some(m => m.id === clean.id)) {
+    ed.motions[clean.id] = clean;
+  } else {
+    const idx = ed.customMotions.findIndex(m => m.id === clean.id);
+    if (idx >= 0) ed.customMotions[idx] = clean;
+    else ed.customMotions.push(clean);
+  }
+  saveStorage();
+}
+
+/* ==================== IMAGE & MULTI-LAYER COMPOSITOR ==================== */
+function getImage(key) {
+  if (!key) return null;
+  if (imgCache.has(key)) return imgCache.get(key);
+  const uri = CREW_DATA.spriteBank[key];
+  if (!uri) return null;
+  const im = new Image();
+  im.src = uri;
+  imgCache.set(key, im);
+  return im;
+}
+
+function preloadAllSprites() {
+  const promises = [];
+  for (const [key, uri] of Object.entries(CREW_DATA.spriteBank)) {
+    promises.push(new Promise(resolve => {
+      const im = new Image();
+      im.onload = () => { imgCache.set(key, im); resolve(); };
+      im.onerror = () => resolve();
+      im.src = uri;
+    }));
+  }
+  return Promise.all(promises);
+}
+
+function colorCfgHash(ch, cfg) {
+  return `${ch.id}|${cfg.layer1.r},${cfg.layer1.g},${cfg.layer1.b},${cfg.layer1.a}|${cfg.layer2.r},${cfg.layer2.g},${cfg.layer2.b},${cfg.layer2.a}|${cfg.teamMode}`;
+}
+
+function drawTintedLayer(targetCtx, layerImg, r, g, b, a, multiplyRgb = true) {
+  if (!layerImg || !layerImg.complete || !layerImg.naturalWidth || a <= 0.001) return;
+  const w = layerImg.naturalWidth, h = layerImg.naturalHeight;
+  const tmp = document.createElement("canvas");
+  tmp.width = w; tmp.height = h;
+  const tctx = tmp.getContext("2d");
+  tctx.imageSmoothingEnabled = false;
+  tctx.drawImage(layerImg, 0, 0);
+  if (multiplyRgb) {
+    // Authentic FTL OpenGL glColor4f(r/255, g/255, b/255, a) pixel-wise RGB multiply preserving all pixel shading!
+    const imgData = tctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const rf = r / 255, gf = g / 255, bf = b / 255;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      d[i] = Math.round(d[i] * rf);
+      d[i + 1] = Math.round(d[i + 1] * gf);
+      d[i + 2] = Math.round(d[i + 2] * bf);
+    }
+    tctx.putImageData(imgData, 0, 0);
+  } else {
+    tctx.globalCompositeOperation = "source-in";
+    tctx.fillStyle = `rgb(${r},${g},${b})`;
+    tctx.fillRect(0, 0, w, h);
+  }
+  targetCtx.save();
+  targetCtx.globalAlpha = Math.max(0, Math.min(1, a));
+  targetCtx.drawImage(tmp, 0, 0);
+  targetCtx.restore();
+}
+
+function getComposedSheet(ch, cfgOverride = null) {
+  const cfg = cfgOverride || getCharColorCfg(ch);
+  const key = colorCfgHash(ch, cfg);
+  if (composedSheetCache.has(key)) return composedSheetCache.get(key);
+
+  const baseIm = getImage(ch.sprites.base);
+  if (!baseIm || !baseIm.complete || !baseIm.naturalWidth) return null;
+
+  const w = baseIm.naturalWidth, h = baseIm.naturalHeight;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  // 1. Team silhouette 1px outer halo (*_color.png drawn BEHIND base, matching original FTL CrewAnimation::OnRender!)
+  if (ch.sprites.color && cfg.teamMode !== "none") {
+    const colIm = getImage(ch.sprites.color);
+    if (cfg.teamMode === "ally") drawTintedLayer(ctx, colIm, 76, 236, 128, 0.90, false);
+    else if (cfg.teamMode === "enemy") drawTintedLayer(ctx, colIm, 255, 72, 72, 0.95, false);
+    else if (cfg.teamMode === "mind") drawTintedLayer(ctx, colIm, 214, 108, 255, 0.95, false);
+  }
+
+  // 2. Original shaded pixel-art base sprite (*_base.png)
+  ctx.drawImage(baseIm, 0, 0);
+
+  // 3. Original FTL <colorList> layer1 & layer2 RGB-multiply tinting ON TOP!
+  if (ch.sprites.layer1) {
+    const l1Im = getImage(ch.sprites.layer1);
+    drawTintedLayer(ctx, l1Im, cfg.layer1.r, cfg.layer1.g, cfg.layer1.b, cfg.layer1.a, true);
+  }
+  if (ch.sprites.layer2) {
+    const l2Im = getImage(ch.sprites.layer2);
+    drawTintedLayer(ctx, l2Im, cfg.layer2.r, cfg.layer2.g, cfg.layer2.b, cfg.layer2.a, true);
+  }
+
+  // 4. Ghost spectral cyan phase tint
+  if (ch.spectralAlpha && ch.spectralAlpha < 0.99) {
+    const ghostC = document.createElement("canvas");
+    ghostC.width = w; ghostC.height = h;
+    const gctx = ghostC.getContext("2d");
+    gctx.imageSmoothingEnabled = false;
+    gctx.globalAlpha = ch.spectralAlpha;
+    gctx.drawImage(c, 0, 0);
+    gctx.globalCompositeOperation = "source-atop";
+    gctx.fillStyle = "rgba(155, 224, 255, 0.42)";
+    gctx.fillRect(0, 0, w, h);
+    composedSheetCache.set(key, ghostC);
+    return ghostC;
+  }
+
+  composedSheetCache.set(key, c);
+  return c;
+}
+
+/* ==================== AUDIO ENGINE ==================== */
+function playSfx(sfxKey) {
+  if (!state.sfxEnabled || !sfxKey || !CREW_DATA.audioBank[sfxKey]) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (audioBufferCache.has(sfxKey)) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = audioBufferCache.get(sfxKey);
+      const g = audioCtx.createGain();
+      g.gain.value = 0.36;
+      src.connect(g); g.connect(audioCtx.destination);
+      src.start();
+      return;
+    }
+    fetch(CREW_DATA.audioBank[sfxKey])
+      .then(r => r.arrayBuffer())
+      .then(ab => audioCtx.decodeAudioData(ab))
+      .then(buf => {
+        audioBufferCache.set(sfxKey, buf);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.36;
+        src.connect(g); g.connect(audioCtx.destination);
+        src.start();
+      })
+      .catch(() => {});
+  } catch (e) {}
+}
+
+/* ==================== UI RENDERING ==================== */
+function renderHeaderSummary() {
+  const a = CREW_DATA.audit;
+  const modChars = CREW_DATA.characters.filter(c => isCharModified(c)).length;
+  document.getElementById("top-summary").textContent =
+    `FTL 1.6 원작 아카이브(${CREW_DATA.sourceArchive}) 추출 · 캐릭터 ${a.characterCount}종(승무원 ${a.organicCount} + 선실 드론 ${a.droneCount}) · 원작 XML 모션 ${a.totalMotions}개 · 스프라이트 ${a.spriteBankCount}장 & 원작 사운드 ${a.audioBankCount}종 내장 · 편집됨 ${modChars}종`;
+  document.getElementById("audit-pill").textContent =
+    a.ok ? `✓ 원작 시트 100% 검증 (누락 0건)` : `⚠ 누락 ${a.missingAssets.length}건`;
+}
+
+function setCharGroup(grp) {
+  state.charGroup = grp;
+  document.querySelectorAll("#char-group-pills button").forEach(b => b.classList.toggle("active", b.dataset.grp === grp));
+  renderCharGrid();
+}
+
+function getFilteredChars() {
+  const q = (document.getElementById("char-search").value || "").trim().toLowerCase();
+  return CREW_DATA.characters.filter(c => {
+    if (state.charGroup === "organic" && c.group !== "organic") return false;
+    if (state.charGroup === "drone" && c.group !== "drone") return false;
+    if (state.charGroup === "modified" && !isCharModified(c)) return false;
+    if (!q) return true;
+    return c.id.includes(q) || c.nameEn.toLowerCase().includes(q) || c.nameKo.toLowerCase().includes(q) ||
+      c.traits.some(t => t.toLowerCase().includes(q));
+  });
+}
+
+function renderCharGrid() {
+  const list = getFilteredChars();
+  document.getElementById("char-count-lbl").textContent = `${list.length} / ${CREW_DATA.characters.length}종`;
+  const wrap = document.getElementById("char-grid");
+  wrap.innerHTML = list.map(ch => {
+    const active = ch.id === state.selectedCharId ? "active" : "";
+    const mod = isCharModified(ch);
+    const motions = getCharMotions(ch);
+    const dots = (ch.colorLayers?.[0] || []).slice(0, 6).map(cl =>
+      `<span class="cdot" style="background:rgba(${cl.r},${cl.g},${cl.b},${Math.max(0.35, cl.a)})"></span>`
+    ).join("");
+    return `
+      <div class="char-card ${active}" onclick="selectCharacter('${ch.id}')">
+        <div class="char-thumb-wrap">
+          <span class="char-badge-grp">${ch.group === "drone" ? "DRONE" : "CREW"}</span>
+          ${mod ? `<span class="char-badge-mod">★ 편집</span>` : ""}
+          <canvas data-char-thumb="${ch.id}" width="70" height="70" style="width:66px;height:66px;"></canvas>
+        </div>
+        <div class="char-name">${ch.nameKo}</div>
+        <div class="char-sub">
+          <span>${ch.nameEn}</span>
+          <span>${motions.length}모션</span>
+        </div>
+        <div class="char-dots">
+          <span style="font-size:10px;color:var(--mint);font-family:ui-monospace,monospace;">HP ${ch.stats.max_hp}</span>
+          <span style="margin-left:auto;display:flex;gap:3px;">${dots}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+  drawAllCharCardThumbs();
+}
+
+function drawAllCharCardThumbs() {
+  document.querySelectorAll("canvas[data-char-thumb]").forEach(cv => {
+    const ch = getChar(cv.dataset.charThumb);
+    if (!ch) return;
+    const sheet = getComposedSheet(ch);
+    if (!sheet) return;
+    const ctx = cv.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const motions = getCharMotions(ch);
+    const m = motions.find(x => x.id === "walk_down") || motions[0];
+    if (!m || !m.frames.length) return;
+    const fidx = Math.floor(state.clockSec * 5.0) % m.frames.length;
+    const fr = m.frames[fidx];
+    ctx.drawImage(sheet, fr.col * ch.fw, fr.rowTop * ch.fh, ch.fw, ch.fh, 0, 0, 70, 70);
+  });
+}
+
+function selectCharacter(cid) {
+  state.selectedCharId = cid;
+  const ch = getChar(cid);
+  const motions = getCharMotions(ch);
+  if (!motions.some(m => m.id === state.selectedMotionId)) {
+    state.selectedMotionId = (motions.find(m => m.id === "walk_down") || motions[0])?.id || "";
+  }
+  state.selectedFrameIdx = 0;
+  state.playFrameIdx = 0;
+  state.playDir = 1;
+  state.frameElapsedMs = 0;
+  state.comboPlaying = false;
+  state.comboQueue = [];
+  renderAll();
+}
+
+function renderCharacterHeader() {
+  const ch = getChar();
+  document.getElementById("stage-char-title").textContent = `${ch.nameKo} · ${ch.nameEn}`;
+  document.getElementById("stage-char-desc").textContent = `${ch.desc}  [${ch.sheetW}×${ch.sheetH} · ${ch.cols}×${ch.rows} 그리드 · ${ch.fw}×${ch.fh}px]`;
+  const s = ch.stats;
+  const chips = [
+    `HP <b>${s.max_hp}</b>`,
+    `이동 <b>${s.move.toFixed(2)}×</b>`,
+    `수리 <b>${s.repair.toFixed(1)}×</b>`,
+    `전투 <b>${s.combat.toFixed(1)}×</b>`,
+    ...ch.traits.map(t => `<span style="color:var(--gold)">★</span> ${t}`),
+  ];
+  document.getElementById("stage-stat-chips").innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join("");
+}
+
+function renderColorLayerBox() {
+  const ch = getChar();
+  const cfg = getCharColorCfg(ch);
+  const box = document.getElementById("color-layer-box");
+  const rgbToHex = (r, g, b) => "#" + [r, g, b].map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("");
+
+  let html = "";
+  // Layer 1 (Species Carapace / Skin)
+  if (ch.sprites.layer1) {
+    const presets = ch.colorLayers?.[0] || [];
+    const swatches = presets.map((p, idx) =>
+      `<button class="swatch-btn ${cfg.layer1.presetIdx === idx ? "active" : ""}" style="background:rgba(${p.r},${p.g},${p.b},${Math.max(0.35, p.a)})" title="원작 프리셋 #${idx + 1} (RGBA ${p.r},${p.g},${p.b},${p.a})" onclick="applyLayerPreset(1, ${idx})"></button>`
+    ).join("");
+    html += `
+      <div class="ctrl-row">
+        <span class="lbl">컬러 레이어1</span>
+        ${swatches || `<span style="font-size:11px;color:var(--soft);">커스텀 틴트</span>`}
+        <input type="color" value="${rgbToHex(cfg.layer1.r, cfg.layer1.g, cfg.layer1.b)}" style="width:28px;height:22px;padding:0;border:none;background:none;cursor:pointer;" oninput="setCustomLayerColor(1, this.value)">
+        <input type="range" min="0" max="1" step="0.05" value="${cfg.layer1.a}" style="width:74px;" oninput="setCustomLayerAlpha(1, Number(this.value))">
+        <span style="font-family:ui-monospace,monospace;font-size:10.5px;color:var(--soft);">α=${Number(cfg.layer1.a).toFixed(2)}</span>
+      </div>
+    `;
+  }
+  // Layer 2 (Human/Female Hair/Uniform)
+  if (ch.sprites.layer2) {
+    const presets2 = ch.colorLayers?.[1] || [];
+    const swatches2 = presets2.map((p, idx) =>
+      `<button class="swatch-btn ${cfg.layer2.presetIdx === idx ? "active" : ""}" style="background:rgba(${p.r},${p.g},${p.b},${Math.max(0.35, p.a)})" title="원작 레이어2 프리셋 #${idx + 1}" onclick="applyLayerPreset(2, ${idx})"></button>`
+    ).join("");
+    html += `
+      <div class="ctrl-row">
+        <span class="lbl">컬러 레이어2</span>
+        ${swatches2}
+        <input type="color" value="${rgbToHex(cfg.layer2.r, cfg.layer2.g, cfg.layer2.b)}" style="width:28px;height:22px;padding:0;border:none;background:none;cursor:pointer;" oninput="setCustomLayerColor(2, this.value)">
+        <input type="range" min="0" max="1" step="0.05" value="${cfg.layer2.a}" style="width:74px;" oninput="setCustomLayerAlpha(2, Number(this.value))">
+        <span style="font-family:ui-monospace,monospace;font-size:10.5px;color:var(--soft);">α=${Number(cfg.layer2.a).toFixed(2)}</span>
+      </div>
+    `;
+  }
+  // Team Outline (*_color.png)
+  html += `
+    <div class="ctrl-row">
+      <span class="lbl">소속 외곽선</span>
+      <button class="btn sm ${cfg.teamMode === "ally" ? "active" : ""}" onclick="setTeamMode('ally')">🟢 아군 (Player)</button>
+      <button class="btn sm ${cfg.teamMode === "enemy" ? "active" : ""}" onclick="setTeamMode('enemy')">🔴 적군 (Boarder)</button>
+      <button class="btn sm ${cfg.teamMode === "mind" ? "active" : ""}" onclick="setTeamMode('mind')">🟣 정신지배</button>
+      <button class="btn sm ${cfg.teamMode === "none" ? "active" : ""}" onclick="setTeamMode('none')">없음</button>
+    </div>
+  `;
+  box.innerHTML = html;
+}
+
+function setColorCfgMutate(mutator) {
+  const ch = getChar();
+  const ed = ensureCharEdit(ch.id);
+  const cfg = JSON.parse(JSON.stringify(getCharColorCfg(ch)));
+  mutator(cfg, ch);
+  ed.colorCfg = cfg;
+  composedSheetCache.clear();
+  saveStorage();
+  renderColorLayerBox();
+  renderTimeline();
+  renderAtlas();
+  drawAllCharCardThumbs();
+}
+
+function applyLayerPreset(layerNum, idx) {
+  setColorCfgMutate((cfg, ch) => {
+    const p = ch.colorLayers?.[layerNum - 1]?.[idx];
+    if (!p) return;
+    cfg[`layer${layerNum}`] = { r: p.r, g: p.g, b: p.b, a: p.a, presetIdx: idx };
+  });
+}
+
+function setCustomLayerColor(layerNum, hex) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  setColorCfgMutate(cfg => {
+    cfg[`layer${layerNum}`].r = r;
+    cfg[`layer${layerNum}`].g = g;
+    cfg[`layer${layerNum}`].b = b;
+    cfg[`layer${layerNum}`].presetIdx = -1;
+    if (cfg[`layer${layerNum}`].a <= 0.01) cfg[`layer${layerNum}`].a = 0.65;
+  });
+}
+
+function setCustomLayerAlpha(layerNum, a) {
+  setColorCfgMutate(cfg => {
+    cfg[`layer${layerNum}`].a = a;
+    cfg[`layer${layerNum}`].presetIdx = -1;
+  });
+}
+
+function setTeamMode(mode) {
+  setColorCfgMutate(cfg => { cfg.teamMode = mode; });
+}
+
+/* ==================== MOTION LIST & TIMELINE ==================== */
+function setMotionCat(cat) {
+  state.motionCat = cat;
+  document.querySelectorAll("#motion-cat-pills button").forEach(b => b.classList.toggle("active", b.dataset.mcat === cat));
+  renderMotionList();
+}
+
+function getMotionTotalMs(m) {
+  return Math.max(20, m.frames.reduce((s, f) => s + (f.durationMs || 100), 0));
+}
+
+function renderMotionList() {
+  const ch = getChar();
+  const list = getCharMotions(ch).filter(m => state.motionCat === "all" || m.category === state.motionCat);
+  const wrap = document.getElementById("motion-list");
+  wrap.innerHTML = list.map(m => {
+    const active = m.id === state.selectedMotionId ? "active" : "";
+    const totalSec = getMotionTotalMs(m) / 1000;
+    const fps = (m.frames.length / Math.max(0.05, totalSec)).toFixed(1);
+    return `
+      <div class="motion-row ${active}" onclick="selectMotion('${m.id}')">
+        <div>
+          <div class="m-name">${m.labelKo}${m.isModified ? `<span class="tag-mod">★${m.isCustom ? "커스텀" : "편집"}</span>` : ""}</div>
+          <div class="m-id">${m.xmlName} · (x=${m.frames[0]?.col ?? 0}, y=${m.frames[0]?.ftlY ?? 0})</div>
+        </div>
+        <div class="m-stat">
+          <div>${m.frames.length}f · ${totalSec.toFixed(2)}s</div>
+          <div style="color:var(--soft);font-size:9.5px;">${fps} FPS</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  const cur = getCurrentMotion();
+  document.getElementById("btn-del-motion").style.display = cur?.isCustom ? "inline-flex" : "none";
+}
+
+function selectMotion(mid) {
+  state.selectedMotionId = mid;
+  state.selectedFrameIdx = 0;
+  state.playFrameIdx = 0;
+  state.playDir = 1;
+  state.frameElapsedMs = 0;
+  state.comboPlaying = false;
+  const m = getCurrentMotion();
+  if (m?.sfx) playSfx(m.sfx);
+  renderMotionControls();
+  renderMotionList();
+  renderTimeline();
+  renderAtlas();
+  renderXmlPreview();
+}
+
+function renderMotionControls() {
+  const m = getCurrentMotion();
+  if (!m) return;
+  document.getElementById("tl-motion-title").textContent = `${m.labelKo} (${m.xmlName})`;
+  document.getElementById("sel-loop").value = m.loopMode || "loop";
+  const totalSec = Math.max(0.1, Math.min(3.0, getMotionTotalMs(m) / 1000));
+  document.getElementById("time-slider").value = totalSec.toFixed(2);
+  document.getElementById("time-lbl").textContent = `${(getMotionTotalMs(m) / 1000).toFixed(2)}s`;
+}
+
+function renderTimeline() {
+  const ch = getChar();
+  const m = getCurrentMotion();
+  if (!m) return;
+  if (state.selectedFrameIdx >= m.frames.length) state.selectedFrameIdx = Math.max(0, m.frames.length - 1);
+  const sheet = getComposedSheet(ch);
+  const strip = document.getElementById("timeline-strip");
+  strip.innerHTML = m.frames.map((fr, idx) => {
+    const sel = idx === state.selectedFrameIdx ? "selected" : "";
+    const ply = idx === state.playFrameIdx ? "playing" : "";
+    return `
+      <div class="frame-card ${sel} ${ply}" data-fidx="${idx}" onclick="selectFrame(${idx})">
+        <span class="frame-idx-badge">#${idx}</span>
+        <canvas data-tl-fidx="${idx}" width="54" height="54" style="width:54px;height:54px;"></canvas>
+        <div class="frame-meta">
+          <b>${fr.durationMs}ms</b><br>
+          x${fr.col} y${fr.ftlY}${fr.flipX ? " ⇄" : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  if (sheet) {
+    strip.querySelectorAll("canvas[data-tl-fidx]").forEach(cv => {
+      const idx = Number(cv.dataset.tlFidx);
+      const fr = m.frames[idx];
+      if (!fr) return;
+      const ctx = cv.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, 54, 54);
+      ctx.save();
+      ctx.translate(27 + (fr.dx || 0) * 1.2, 27 + (fr.dy || 0) * 1.2);
+      if (fr.flipX) ctx.scale(-1, 1);
+      ctx.drawImage(sheet, fr.col * ch.fw, fr.rowTop * ch.fh, ch.fw, ch.fh, -26, -26, 52, 52);
+      ctx.restore();
+    });
+  }
+  renderFrameEditor();
+  renderMotionControls();
+}
+
+function selectFrame(idx) {
+  state.selectedFrameIdx = idx;
+  state.playFrameIdx = idx;
+  state.frameElapsedMs = 0;
+  renderTimeline();
+  renderAtlas();
+}
+
+function renderFrameEditor() {
+  const m = getCurrentMotion();
+  const fr = m?.frames?.[state.selectedFrameIdx];
+  if (!fr) return;
+  document.getElementById("fe-coord").textContent = `#${state.selectedFrameIdx} (x=${fr.col}, y=${fr.ftlY})`;
+  document.getElementById("fe-dur").value = fr.durationMs;
+  document.getElementById("fe-dx").value = fr.dx || 0;
+  document.getElementById("fe-dy").value = fr.dy || 0;
+  document.getElementById("fe-flipx").classList.toggle("active", Boolean(fr.flipX));
+}
+
+function mutateCurrentMotion(fn) {
+  const ch = getChar();
+  const m = cloneMotion(getCurrentMotion());
+  fn(m, ch);
+  saveMotionEdit(ch, m);
+  renderHeaderSummary();
+  renderCharGrid();
+  renderMotionList();
+  renderTimeline();
+  renderAtlas();
+  renderXmlPreview();
+}
+
+function updateSelectedFrame(field, val) {
+  mutateCurrentMotion(m => {
+    const fr = m.frames[state.selectedFrameIdx];
+    if (fr) fr[field] = val;
+  });
+}
+
+function toggleSelectedFrameFlipX() {
+  mutateCurrentMotion(m => {
+    const fr = m.frames[state.selectedFrameIdx];
+    if (fr) fr.flipX = !fr.flipX;
+  });
+}
+
+function moveSelectedFrame(dir) {
+  mutateCurrentMotion(m => {
+    const i = state.selectedFrameIdx;
+    const ni = i + dir;
+    if (ni < 0 || ni >= m.frames.length) return;
+    const tmp = m.frames[i];
+    m.frames[i] = m.frames[ni];
+    m.frames[ni] = tmp;
+    state.selectedFrameIdx = ni;
+    state.playFrameIdx = ni;
+  });
+}
+
+function duplicateSelectedFrame() {
+  mutateCurrentMotion(m => {
+    const fr = m.frames[state.selectedFrameIdx];
+    if (!fr) return;
+    m.frames.splice(state.selectedFrameIdx + 1, 0, { ...fr });
+    state.selectedFrameIdx += 1;
+  });
+  showToast("프레임을 복제했습니다.");
+}
+
+function deleteSelectedFrame() {
+  const m = getCurrentMotion();
+  if (!m || m.frames.length <= 1) {
+    showToast("최소 1개 프레임이 필요합니다.");
+    return;
+  }
+  mutateCurrentMotion(mm => {
+    mm.frames.splice(state.selectedFrameIdx, 1);
+    state.selectedFrameIdx = Math.max(0, Math.min(state.selectedFrameIdx, mm.frames.length - 1));
+    state.playFrameIdx = Math.min(state.playFrameIdx, mm.frames.length - 1);
+  });
+}
+
+function scaleMotionTotalTime(targetSec) {
+  mutateCurrentMotion(m => {
+    const curMs = getMotionTotalMs(m);
+    const ratio = (targetSec * 1000) / Math.max(20, curMs);
+    for (const fr of m.frames) {
+      fr.durationMs = Math.max(25, Math.round((fr.durationMs || 100) * ratio));
+    }
+  });
+}
+
+function setMotionLoopMode(mode) {
+  mutateCurrentMotion(m => { m.loopMode = mode; });
+}
+
+function resetCurrentMotion() {
+  const ch = getChar();
+  const ed = state.edits[ch.id];
+  if (ed?.motions?.[state.selectedMotionId]) {
+    delete ed.motions[state.selectedMotionId];
+    saveStorage();
+    renderAll();
+    showToast("현재 모션을 원작 FTL 1.6 기본값으로 복원했습니다.");
+  }
+}
+
+function createNewMotion() {
+  const ch = getChar();
+  const baseId = `custom_${Date.now().toString(36).slice(-4)}`;
+  const label = prompt("새 커스텀 모션 이름(한글 또는 영문):", "커스텀 콤보");
+  if (!label) return;
+  const cur = getCurrentMotion();
+  const seedFrame = cur?.frames?.[0] ? { ...cur.frames[0] } : { col: 0, rowTop: 0, ftlY: ch.rows - 1, durationMs: 180, dx: 0, dy: 0, flipX: false };
+  const newM = {
+    id: baseId,
+    xmlName: `${ch.id}_${baseId}`,
+    origXmlName: `${ch.id}_${baseId}`,
+    category: "special",
+    labelKo: label.trim(),
+    sfx: "",
+    origX: seedFrame.col,
+    origY: seedFrame.ftlY,
+    origLength: 1,
+    origTime: 0.2,
+    loopMode: "loop",
+    srcXml: "custom",
+    frames: [seedFrame],
+  };
+  saveMotionEdit(ch, newM);
+  state.motionCat = "all";
+  selectMotion(baseId);
+  renderHeaderSummary();
+  renderCharGrid();
+  showToast(`새 모션 [${label.trim()}] 생성 — 우측 시트에서 셀을 클릭해 프레임을 추가하세요!`);
+}
+
+function duplicateCurrentMotion() {
+  const ch = getChar();
+  const cur = getCurrentMotion();
+  if (!cur) return;
+  const newId = `${cur.id}_edit_${Date.now().toString(36).slice(-3)}`;
+  const copy = cloneMotion(cur);
+  copy.id = newId;
+  copy.xmlName = `${ch.id}_${newId}`;
+  copy.labelKo = `${cur.labelKo} (복제)`;
+  saveMotionEdit(ch, copy);
+  selectMotion(newId);
+  renderHeaderSummary();
+  renderCharGrid();
+  showToast(`모션 복제 완료: ${copy.labelKo}`);
+}
+
+function deleteCustomMotion() {
+  const ch = getChar();
+  const cur = getCurrentMotion();
+  if (!cur?.isCustom) return;
+  const ed = ensureCharEdit(ch.id);
+  ed.customMotions = ed.customMotions.filter(m => m.id !== cur.id);
+  saveStorage();
+  state.selectedMotionId = ch.motions[0]?.id || "walk_down";
+  renderAll();
+  showToast("커스텀 모션을 삭제했습니다.");
+}
+
+/* ==================== CLICKABLE SPRITE SHEET ATLAS ==================== */
+function setAtlasClickMode(mode) {
+  state.atlasClickMode = mode;
+  document.getElementById("atlas-mode-append").classList.toggle("active", mode === "append");
+  document.getElementById("atlas-mode-replace").classList.toggle("active", mode === "replace");
+}
+
+function renderAtlas() {
+  const ch = getChar();
+  const m = getCurrentMotion();
+  const sheet = getComposedSheet(ch);
+  const cv = document.getElementById("atlas-canvas");
+  if (!sheet || !cv) return;
+
+  const padL = 22, padT = 18;
+  const cellPx = Math.max(28, Math.min(38, Math.floor(355 / ch.cols)));
+  const W = padL + ch.cols * cellPx;
+  const H = padT + ch.rows * cellPx;
+  cv.width = W; cv.height = H;
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+  cv._atlasGeom = { padL, padT, cellPx };
+
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#060e1a";
+  ctx.fillRect(0, 0, W, H);
+
+  // Checker cells
+  for (let r = 0; r < ch.rows; r++) {
+    for (let c = 0; c < ch.cols; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? "#0a1626" : "#0d1c30";
+      ctx.fillRect(padL + c * cellPx, padT + r * cellPx, cellPx, cellPx);
+    }
+  }
+
+  // Draw composited character sprite sheet
+  ctx.drawImage(sheet, 0, 0, sheet.width, sheet.height, padL, padT, ch.cols * cellPx, ch.rows * cellPx);
+
+  // Grid lines & FTL bottom-up Y labels!
+  ctx.strokeStyle = "rgba(80, 148, 200, 0.28)";
+  ctx.lineWidth = 1;
+  ctx.font = "700 9.5px ui-monospace, Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#82b1d6";
+  for (let c = 0; c < ch.cols; c++) {
+    const x = padL + c * cellPx;
+    ctx.beginPath(); ctx.moveTo(x + 0.5, padT); ctx.lineTo(x + 0.5, H); ctx.stroke();
+    ctx.fillText(`x${c}`, x + cellPx * 0.5, 12);
+  }
+  ctx.textAlign = "right";
+  for (let r = 0; r < ch.rows; r++) {
+    const y = padT + r * cellPx;
+    const ftlY = ch.rows - 1 - r;
+    ctx.beginPath(); ctx.moveTo(padL, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
+    ctx.fillText(`y${ftlY}`, padL - 3, y + cellPx * 0.62);
+  }
+
+  // Highlight cells belonging to active motion with order numbers!
+  if (m) {
+    m.frames.forEach((fr, idx) => {
+      const x = padL + fr.col * cellPx;
+      const y = padT + fr.rowTop * cellPx;
+      const isSel = idx === state.selectedFrameIdx;
+      ctx.strokeStyle = isSel ? "#ffd175" : "#74f2ce";
+      ctx.lineWidth = isSel ? 2.5 : 1.5;
+      ctx.strokeRect(x + 1.5, y + 1.5, cellPx - 3, cellPx - 3);
+      ctx.fillStyle = isSel ? "rgba(255,209,117,0.92)" : "rgba(116,242,206,0.88)";
+      ctx.fillRect(x + 2, y + 2, 14, 11);
+      ctx.fillStyle = "#040a13";
+      ctx.textAlign = "left";
+      ctx.font = "800 8.5px ui-monospace, monospace";
+      ctx.fillText(`${idx}`, x + 4, y + 10.5);
+    });
+  }
+
+  // Hover reticle
+  if (state.hoverAtlasCell) {
+    const { col, rowTop } = state.hoverAtlasCell;
+    const x = padL + col * cellPx;
+    const y = padT + rowTop * cellPx;
+    ctx.strokeStyle = "#6ef2ff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, y + 1, cellPx - 2, cellPx - 2);
+  }
+
+  document.getElementById("atlas-sheet-meta").textContent =
+    `${ch.sprites.base} (${ch.sheetW}×${ch.sheetH} · ${ch.cols}×${ch.rows})`;
+}
+
+(function bindAtlasEvents() {
+  const cv = document.getElementById("atlas-canvas");
+  function cellFromEvent(e) {
+    const ch = getChar();
+    const g = cv._atlasGeom;
+    if (!g) return null;
+    const rect = cv.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (cv.width / rect.width);
+    const my = (e.clientY - rect.top) * (cv.height / rect.height);
+    const col = Math.floor((mx - g.padL) / g.cellPx);
+    const rowTop = Math.floor((my - g.padT) / g.cellPx);
+    if (col < 0 || col >= ch.cols || rowTop < 0 || rowTop >= ch.rows) return null;
+    return { col, rowTop, ftlY: ch.rows - 1 - rowTop };
+  }
+  cv.addEventListener("mousemove", e => {
+    const cell = cellFromEvent(e);
+    state.hoverAtlasCell = cell;
+    document.getElementById("atlas-hover-meta").textContent = cell
+      ? `셀 (x=${cell.col}, FTL y=${cell.ftlY}) · 클릭 시 ${state.atlasClickMode === "append" ? "프레임 추가" : "선택 프레임 교체"}`
+      : "셀 클릭으로 프레임 추가";
+    renderAtlas();
+  });
+  cv.addEventListener("mouseleave", () => {
+    state.hoverAtlasCell = null;
+    renderAtlas();
+  });
+  cv.addEventListener("click", e => {
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+    mutateCurrentMotion(m => {
+      if (state.atlasClickMode === "replace" && m.frames[state.selectedFrameIdx]) {
+        m.frames[state.selectedFrameIdx].col = cell.col;
+        m.frames[state.selectedFrameIdx].rowTop = cell.rowTop;
+        m.frames[state.selectedFrameIdx].ftlY = cell.ftlY;
+      } else {
+        const defMs = m.frames[state.selectedFrameIdx]?.durationMs || 180;
+        m.frames.push({ col: cell.col, rowTop: cell.rowTop, ftlY: cell.ftlY, durationMs: defMs, dx: 0, dy: 0, flipX: false });
+        state.selectedFrameIdx = m.frames.length - 1;
+      }
+    });
+    showToast(state.atlasClickMode === "replace"
+      ? `프레임 #${state.selectedFrameIdx} → (x=${cell.col}, y=${cell.ftlY}) 교체됨`
+      : `프레임 추가됨: (x=${cell.col}, y=${cell.ftlY})`);
+  });
+})();
+
+/* ==================== COMBO SEQUENCE ==================== */
+function addCurrentMotionToCombo() {
+  const m = getCurrentMotion();
+  if (!m) return;
+  state.comboQueue.push(m.id);
+  renderComboQueue();
+}
+
+function loadDefaultCombo() {
+  const ch = getChar();
+  const avail = new Set(getCharMotions(ch).map(m => m.id));
+  const seq = ["teleport", "walk_right", "punch_down", "shoot_right", "repair", "death_right", "power_up", "attack", "ion", "power_down"].filter(id => avail.has(id));
+  state.comboQueue = seq.slice(0, 6);
+  state.comboIdx = 0;
+  state.comboPlaying = true;
+  state.playing = true;
+  if (state.comboQueue[0]) {
+    state.selectedMotionId = state.comboQueue[0];
+    state.playFrameIdx = 0;
+    state.frameElapsedMs = 0;
+  }
+  renderAll();
+  showToast(`추천 전투/액션 시퀀스 ${state.comboQueue.length}단 콤보 재생 시작!`);
+}
+
+function toggleComboPlay() {
+  if (!state.comboQueue.length) {
+    loadDefaultCombo();
+    return;
+  }
+  state.comboPlaying = !state.comboPlaying;
+  if (state.comboPlaying) {
+    state.comboIdx = 0;
+    state.selectedMotionId = state.comboQueue[0];
+    state.playFrameIdx = 0;
+    state.frameElapsedMs = 0;
+    state.playing = true;
+  }
+  renderComboQueue();
+  renderMotionList();
+  renderTimeline();
+}
+
+function clearCombo() {
+  state.comboQueue = [];
+  state.comboPlaying = false;
+  renderComboQueue();
+}
+
+function removeComboAt(idx) {
+  state.comboQueue.splice(idx, 1);
+  if (state.comboIdx >= state.comboQueue.length) state.comboIdx = 0;
+  if (!state.comboQueue.length) state.comboPlaying = false;
+  renderComboQueue();
+}
+
+function renderComboQueue() {
+  const ch = getChar();
+  const byId = new Map(getCharMotions(ch).map(m => [m.id, m]));
+  const wrap = document.getElementById("combo-queue");
+  document.getElementById("btn-combo-play").textContent = state.comboPlaying ? "⏹ 시퀀스 정지" : "▶ 시퀀스 재생";
+  if (!state.comboQueue.length) {
+    wrap.innerHTML = `<span style="font-size:11px;color:var(--soft);">[+ 현재 모션 추가] 또는 [⚡ 추천 콤보]로 연속 모션 테스트 가능</span>`;
+    return;
+  }
+  wrap.innerHTML = state.comboQueue.map((mid, idx) => {
+    const m = byId.get(mid);
+    const active = state.comboPlaying && idx === state.comboIdx ? "active" : "";
+    return `<span class="combo-chip ${active}" title="클릭 시 제거" onclick="removeComboAt(${idx})">${idx + 1}. ${m ? m.labelKo : mid} ×</span>`;
+  }).join("");
+}
+
+/* ==================== LIVE STAGE RENDERER & LOOP ==================== */
+function togglePlay() {
+  state.playing = !state.playing;
+  document.getElementById("btn-play").textContent = state.playing ? "⏸ 일시정지" : "▶ 재생";
+}
+
+function stepFrame(dir) {
+  const m = getCurrentMotion();
+  if (!m || !m.frames.length) return;
+  state.playing = false;
+  document.getElementById("btn-play").textContent = "▶ 재생";
+  state.playFrameIdx = (state.playFrameIdx + dir + m.frames.length) % m.frames.length;
+  state.selectedFrameIdx = state.playFrameIdx;
+  state.frameElapsedMs = 0;
+  renderTimeline();
+  renderAtlas();
+}
+
+function setSpeed(s) {
+  state.speed = s;
+  document.querySelectorAll("button[data-spd]").forEach(b => b.classList.toggle("active", Number(b.dataset.spd) === s));
+}
+
+function setBackdrop(bg) { state.backdrop = bg; }
+function setStageZoom(z) {
+  state.stageZoom = z;
+  document.getElementById("zoom-lbl").textContent = z.toFixed(1) + "×";
+}
+function toggleOnion() {
+  state.onionSkin = !state.onionSkin;
+  document.getElementById("btn-onion").classList.toggle("active", state.onionSkin);
+}
+function toggleGizmo() {
+  state.showGizmo = !state.showGizmo;
+  document.getElementById("btn-gizmo").classList.toggle("active", state.showGizmo);
+}
+function toggleSfx() {
+  state.sfxEnabled = !state.sfxEnabled;
+  const b = document.getElementById("btn-sfx");
+  b.classList.toggle("active", state.sfxEnabled);
+  b.textContent = state.sfxEnabled ? "🔊 원작 사운드 ON" : "🔇 사운드 OFF";
+}
+function toggleOverlay(key) {
+  state.overlays[key] = !state.overlays[key];
+  document.querySelector(`button[data-ov="${key}"]`)?.classList.toggle("active", state.overlays[key]);
+  if (state.overlays[key]) {
+    if (key === "heal") playSfx("heal");
+    else if (key === "mind") playSfx("mind");
+    else if (key === "crystal") playSfx("crystal_lock");
+    else if (key === "fire") playSfx("fire");
+  }
+}
+
+function drawStage() {
+  const ch = getChar();
+  const m = getCurrentMotion();
+  const cv = document.getElementById("stage-canvas");
+  if (!ch || !m || !cv) return;
+  const W = cv.width, H = cv.height;
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, W, H);
+
+  const cx = Math.floor(W * 0.5);
+  const cy = Math.floor(H * 0.52);
+  const z = state.stageZoom;
+  const cellDraw = Math.round(ch.fw * z);
+
+  // 1. Backdrop
+  if (state.backdrop === "checker") {
+    const sq = 16;
+    for (let y = 0; y < H; y += sq) {
+      for (let x = 0; x < W; x += sq) {
+        ctx.fillStyle = ((x / sq + y / sq) & 1) ? "#16212f" : "#0e1722";
+        ctx.fillRect(x, y, sq, sq);
+      }
+    }
+  } else if (state.backdrop === "grid") {
+    ctx.fillStyle = "#040a13";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(48, 114, 162, 0.25)";
+    ctx.lineWidth = 1;
+    const step = Math.max(16, Math.round(35 * z * 0.5));
+    for (let x = cx % step; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
+    for (let y = cy % step; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+  } else {
+    // Authentic FTL 2x2 Room Interior Tile!
+    ctx.fillStyle = "#040a13";
+    ctx.fillRect(0, 0, W, H);
+    const roomW = Math.round(70 * Math.min(3.4, z * 0.62));
+    const roomH = Math.round(70 * Math.min(3.4, z * 0.62));
+    const rx = Math.round(cx - roomW * 0.5);
+    const ry = Math.round(cy - roomH * 0.5);
+    ctx.fillStyle = "#d5cfc0";
+    ctx.fillRect(rx, ry, roomW, roomH);
+    const roomIm = getImage(`ship/interior/${state.backdrop}.png`);
+    if (roomIm && roomIm.complete && roomIm.naturalWidth) {
+      ctx.globalAlpha = 0.86;
+      ctx.drawImage(roomIm, rx, ry, roomW, roomH);
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = "rgba(85,82,76,0.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, ry); ctx.lineTo(cx, ry + roomH);
+    ctx.moveTo(rx, cy); ctx.lineTo(rx + roomW, cy);
+    ctx.stroke();
+    ctx.strokeStyle = "#1a2028";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(rx, ry, roomW, roomH);
+  }
+
+  const sheet = getComposedSheet(ch);
+  const fIdx = Math.max(0, Math.min(m.frames.length - 1, state.playFrameIdx));
+  const fr = m.frames[fIdx];
+
+  function drawFrameObj(fObj, alpha = 1.0, tint = null) {
+    if (!sheet || !fObj) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const drawX = cx + Math.round((fObj.dx || 0) * z);
+    const drawY = cy + Math.round((fObj.dy || 0) * z);
+    ctx.translate(drawX, drawY);
+    if (fObj.flipX) ctx.scale(-1, 1);
+    if (tint) {
+      const tmp = document.createElement("canvas");
+      tmp.width = ch.fw; tmp.height = ch.fh;
+      const tctx = tmp.getContext("2d");
+      tctx.imageSmoothingEnabled = false;
+      tctx.drawImage(sheet, fObj.col * ch.fw, fObj.rowTop * ch.fh, ch.fw, ch.fh, 0, 0, ch.fw, ch.fh);
+      tctx.globalCompositeOperation = "source-atop";
+      tctx.fillStyle = tint;
+      tctx.fillRect(0, 0, ch.fw, ch.fh);
+      ctx.drawImage(tmp, -cellDraw * 0.5, -cellDraw * 0.5, cellDraw, cellDraw);
+    } else {
+      ctx.drawImage(sheet, fObj.col * ch.fw, fObj.rowTop * ch.fh, ch.fw, ch.fh, -cellDraw * 0.5, -cellDraw * 0.5, cellDraw, cellDraw);
+    }
+    ctx.restore();
+  }
+
+  // 2. Onion Skin (prev = warm red, next = cool cyan)
+  if (state.onionSkin && m.frames.length > 1) {
+    const prevFr = m.frames[(fIdx - 1 + m.frames.length) % m.frames.length];
+    const nextFr = m.frames[(fIdx + 1) % m.frames.length];
+    drawFrameObj(prevFr, 0.30, "rgba(255, 90, 90, 0.72)");
+    drawFrameObj(nextFr, 0.28, "rgba(90, 225, 255, 0.72)");
+  }
+
+  // 3. Status VFX Behind Character (Healing Aura / Crystal Burst)
+  if (state.overlays.heal) {
+    const him = getImage("people/healing_strip11.png");
+    if (him && him.complete && him.naturalWidth) {
+      const hfr = Math.floor(state.clockSec * 12) % 11;
+      const hs = Math.round(32 * z);
+      ctx.drawImage(him, hfr * 32, 0, 32, 32, cx - hs * 0.5, cy - hs * 0.5, hs, hs);
+    }
+  }
+  if (state.overlays.crystal) {
+    const cim = getImage("people/crystal_burst.png");
+    if (cim && cim.complete && cim.naturalWidth) {
+      const cs = Math.round(35 * z * (0.95 + 0.08 * Math.sin(state.clockSec * 8)));
+      ctx.globalAlpha = 0.78;
+      ctx.drawImage(cim, cx - cs * 0.5, cy - cs * 0.5, cs, cs);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // 4. Active Character Sprite Frame
+  drawFrameObj(fr, 1.0, null);
+
+  // 5. Status VFX Over Character (Stun, Mind Control, Firefight Cloud, HP Bar)
+  if (state.overlays.stun) {
+    const sim = getImage("people/stun_strip5.png");
+    if (sim && sim.complete && sim.naturalWidth) {
+      const sfr = Math.floor(state.clockSec * 10) % 5;
+      const sw = Math.round(14 * z), sh = Math.round(14 * z);
+      ctx.drawImage(sim, sfr * 14, 0, 14, 14, cx - sw * 0.5, cy - cellDraw * 0.55 - sh * 0.3, sw, sh);
+    }
+  }
+  if (state.overlays.mind) {
+    const mim = getImage("people/mindcontrol_strip8.png");
+    if (mim && mim.complete && mim.naturalWidth) {
+      const mfr = Math.floor(state.clockSec * 10) % 8;
+      const mw = Math.round(14 * z), mh = Math.round(14 * z);
+      ctx.drawImage(mim, mfr * 14, 0, 14, 14, cx - mw * 0.5, cy - cellDraw * 0.55 - mh * 0.25, mw, mh);
+    }
+  }
+  if (state.overlays.fire) {
+    const fim = getImage("people/firefight_cloud.png");
+    if (fim && fim.complete && fim.naturalWidth) {
+      const fs = Math.round(24 * z * (0.9 + 0.14 * Math.sin(state.clockSec * 12)));
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(fim, cx + cellDraw * 0.18, cy - fs * 0.45, fs, fs);
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (state.overlays.hpbar) {
+    const bw = Math.round(28 * Math.min(3.5, z * 0.65));
+    const bh = 6;
+    ctx.fillStyle = "rgba(8,14,22,0.9)";
+    ctx.fillRect(cx - bw * 0.5 - 1, cy - cellDraw * 0.48 - 10, bw + 2, bh + 2);
+    ctx.fillStyle = getCharColorCfg(ch).teamMode === "enemy" ? "#ff5c5c" : "#64f082";
+    ctx.fillRect(cx - bw * 0.5, cy - cellDraw * 0.48 - 9, bw, bh);
+  }
+
+  // 6. 35x35 Bounding & Pivot Gizmo
+  if (state.showGizmo) {
+    ctx.strokeStyle = "rgba(110, 242, 255, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(cx - cellDraw * 0.5 + 0.5, cy - cellDraw * 0.5 + 0.5, cellDraw, cellDraw);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ffd175";
+    ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // HUD readouts
+  const totalSec = getMotionTotalMs(m) / 1000;
+  const effFps = (m.frames.length / Math.max(0.05, totalSec)) * state.speed;
+  document.getElementById("hud-tl").textContent =
+    `${m.xmlName} · #${fIdx}/${m.frames.length} (x=${fr.col}, y=${fr.ftlY})`;
+  document.getElementById("hud-tr").textContent =
+    `${effFps.toFixed(1)} FPS · ${state.speed.toFixed(2)}× · ${m.loopMode}`;
+}
+
+/* ==================== XML & JSON & PNG EXPORT ==================== */
+function buildMotionXml(ch, m) {
+  const totalSec = (getMotionTotalMs(m) / 1000).toFixed(3).replace(/0+$/, "").replace(/\.$/, ".0");
+  const f0 = m.frames[0] || { col: 0, ftlY: 0 };
+  const isContiguous = m.frames.every((f, i) => f.rowTop === f0.rowTop && f.col === f0.col + i && !f.dx && !f.dy && !f.flipX);
+  let comment = isContiguous
+    ? `<!-- FTL 1.6 원작 규격 연속 시퀀스 -->`
+    : `<!-- 커스텀 비연속/오프셋 프레임 시퀀스 (${m.frames.length}f: ${m.frames.map(f => `[x${f.col},y${f.ftlY},${f.durationMs}ms]`).join(" ")}) -->`;
+  return `${comment}\n<anim name="${m.xmlName}">\n\t<sheet>${ch.sheetName}</sheet>\n\t<desc length="${m.frames.length}" x="${f0.col}" y="${f0.ftlY}"/>\n\t<time>${totalSec}</time>\n</anim>`;
+}
+
+function renderXmlPreview() {
+  const ch = getChar();
+  const m = getCurrentMotion();
+  if (!ch || !m) return;
+  document.getElementById("xml-preview").textContent = buildMotionXml(ch, m);
+}
+
+function copyXmlSnippet() {
+  const txt = document.getElementById("xml-preview").textContent;
+  navigator.clipboard?.writeText(txt).then(() => showToast("animations.xml 스니펫을 클립보드에 복사했습니다."));
+}
+
+function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadXmlFile() {
+  const ch = getChar();
+  const motions = getCharMotions(ch);
+  const header = `<?xml version="1.0" encoding="utf-8"?>\n<!-- Exported from FTL Original Crew Motion Editor Catalog (${ch.id}) -->\n<FTL>\n<animSheet name="${ch.sheetName}" w="${ch.sheetW}" h="${ch.sheetH}" fw="${ch.fw}" fh="${ch.fh}">${ch.sprites.base}</animSheet>\n\n`;
+  const body = motions.map(m => buildMotionXml(ch, m)).join("\n\n");
+  downloadBlob(`ftl_${ch.id}_animations.xml`, new Blob([header + body + "\n</FTL>\n"], { type: "application/xml" }));
+  showToast(`ftl_${ch.id}_animations.xml 다운로드 완료!`);
+}
+
+function exportSelectedPngStrip() {
+  const ch = getChar();
+  const m = getCurrentMotion();
+  const sheet = getComposedSheet(ch);
+  if (!ch || !m || !sheet) return;
+  const out = document.createElement("canvas");
+  out.width = ch.fw * m.frames.length;
+  out.height = ch.fh;
+  const ctx = out.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  m.frames.forEach((fr, i) => {
+    ctx.save();
+    ctx.translate(i * ch.fw + ch.fw * 0.5 + (fr.dx || 0), ch.fh * 0.5 + (fr.dy || 0));
+    if (fr.flipX) ctx.scale(-1, 1);
+    ctx.drawImage(sheet, fr.col * ch.fw, fr.rowTop * ch.fh, ch.fw, ch.fh, -ch.fw * 0.5, -ch.fh * 0.5, ch.fw, ch.fh);
+    ctx.restore();
+  });
+  out.toBlob(blob => {
+    if (blob) {
+      downloadBlob(`${m.xmlName}_strip${m.frames.length}.png`, blob);
+      showToast(`${m.xmlName}_strip${m.frames.length}.png (${out.width}×${out.height}) 저장 완료!`);
+    }
+  });
+}
+
+function exportAllJson() {
+  const payload = {
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    edits: state.edits,
+  };
+  downloadBlob("ftl_crew_motions.json", new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  showToast("ftl_crew_motions.json 내보내기 완료!");
+}
+
+function importJsonFile(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || "{}"));
+      if (parsed && parsed.edits && typeof parsed.edits === "object") {
+        state.edits = parsed.edits;
+        composedSheetCache.clear();
+        saveStorage();
+        renderAll();
+        showToast("JSON 모션 데이터를 성공적으로 불러왔습니다!");
+      }
+    } catch (e) {
+      showToast("JSON 파일 형식이 올바르지 않습니다.");
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
+function resetAllEdits() {
+  if (!confirm("모든 캐릭터의 커스텀 모션 및 컬러 편집을 원작 FTL 1.6 기본값으로 초기화할까요?")) return;
+  state.edits = {};
+  composedSheetCache.clear();
+  saveStorage();
+  renderAll();
+  showToast("전체 캐릭터 모션을 원작 기본값으로 초기화했습니다.");
+}
+
+/* ==================== MAIN ANIMATION TICK ==================== */
+let lastTs = performance.now();
+let thumbAccum = 0;
+
+function tick(now) {
+  const dt = Math.min(0.1, (now - lastTs) / 1000);
+  lastTs = now;
+  state.clockSec += dt;
+
+  const m = getCurrentMotion();
+  if (state.playing && m && m.frames.length > 0) {
+    const curFr = m.frames[state.playFrameIdx] || m.frames[0];
+    state.frameElapsedMs += dt * 1000 * state.speed;
+    const dur = Math.max(20, curFr.durationMs || 150);
+    if (state.frameElapsedMs >= dur) {
+      state.frameElapsedMs -= dur;
+      if (state.comboPlaying && state.comboQueue.length > 0) {
+        if (state.playFrameIdx + 1 < m.frames.length) {
+          state.playFrameIdx += 1;
+        } else {
+          state.comboIdx = (state.comboIdx + 1) % state.comboQueue.length;
+          state.selectedMotionId = state.comboQueue[state.comboIdx];
+          state.playFrameIdx = 0;
+          state.selectedFrameIdx = 0;
+          const nm = getCurrentMotion();
+          if (nm?.sfx) playSfx(nm.sfx);
+          renderComboQueue();
+          renderMotionList();
+          renderTimeline();
+          renderAtlas();
+          renderXmlPreview();
+        }
+      } else if (m.loopMode === "pingpong" && m.frames.length > 1) {
+        let next = state.playFrameIdx + state.playDir;
+        if (next >= m.frames.length || next < 0) {
+          state.playDir *= -1;
+          next = Math.max(0, Math.min(m.frames.length - 1, state.playFrameIdx + state.playDir));
+        }
+        state.playFrameIdx = next;
+      } else if (m.loopMode === "once") {
+        if (state.playFrameIdx + 1 < m.frames.length) {
+          state.playFrameIdx += 1;
+        } else {
+          state.playFrameIdx = 0; // Restart cleanly after brief hold
+          if (m.sfx) playSfx(m.sfx);
+        }
+      } else {
+        state.playFrameIdx = (state.playFrameIdx + 1) % m.frames.length;
+        if (state.playFrameIdx === 0 && m.sfx) playSfx(m.sfx);
+      }
+
+      // Highlight playing frame card cheaply without full DOM rebuild
+      document.querySelectorAll(".frame-card").forEach(el => {
+        el.classList.toggle("playing", Number(el.dataset.fidx) === state.playFrameIdx);
+      });
+    }
+  }
+
+  drawStage();
+
+  thumbAccum += dt;
+  if (thumbAccum >= 0.16) {
+    thumbAccum = 0;
+    drawAllCharCardThumbs();
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ==================== KEYBOARD SHORTCUTS ==================== */
+window.addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key === ",") { e.preventDefault(); stepFrame(-1); }
+  else if (e.key === ".") { e.preventDefault(); stepFrame(1); }
+});
+
+function renderAll() {
+  renderHeaderSummary();
+  renderCharGrid();
+  renderCharacterHeader();
+  renderColorLayerBox();
+  renderMotionList();
+  renderTimeline();
+  renderAtlas();
+  renderComboQueue();
+  renderXmlPreview();
+}
+
+// Expose state/helpers cleanly for automation & debugging
+window.CREW_DATA = CREW_DATA;
+window.state = state;
+window.selectCharacter = selectCharacter;
+window.selectMotion = selectMotion;
+window.loadDefaultCombo = loadDefaultCombo;
+
+loadStorage();
+preloadAllSprites().then(() => {
+  renderAll();
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>

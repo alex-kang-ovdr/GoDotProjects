@@ -1631,6 +1631,22 @@ func _run() -> void:
 		"Wave 15 Ship Destruction & Space Hazards: 1.5s chain blasts -> 6 spinning gibs (0x493f70) + Pulsar/Solar/Lightning/Jump VFX",
 		"pre=%s post=%s space=%s sfx=%d" % [str(pre_shatter_ok), str(post_shatter_ok), str(space_fx_ok), inst.battle_view.pending_ambient_sfx.size()])
 
+	# Crew Sprite Motion Editing Catalog Web Page verification (13 original characters, 279 XML motions, 0 missing)
+	var crew_audit_raw := FileAccess.get_file_as_string("res://offline_catalog/crew_motion/ftl_crew_motion_audit.json")
+	var crew_audit_v: Variant = JSON.parse_string(crew_audit_raw)
+	var crew_audit: Dictionary = crew_audit_v if crew_audit_v is Dictionary else {}
+	var crew_html_ok := FileAccess.file_exists("res://offline_catalog/crew_motion/index.html")
+	var crew_cat_ok := (
+		crew_html_ok
+		and bool(crew_audit.get("ok", false))
+		and int(crew_audit.get("characterCount", 0)) == 13
+		and int(crew_audit.get("totalMotions", 0)) >= 270
+		and (crew_audit.get("missingAssets", []) as Array).is_empty()
+	)
+	_check(crew_cat_ok,
+		"Original FTL Crew Sprite Motion Editing Catalog Web Page: 13 characters, 279 XML motions, multi-layer sheets & 0 missing",
+		"chars=%d motions=%d sprites=%d audio=%d" % [int(crew_audit.get("characterCount", 0)), int(crew_audit.get("totalMotions", 0)), int(crew_audit.get("spriteBankCount", 0)), int(crew_audit.get("audioBankCount", 0))])
+
 	if cat_inst.get("pkg") != null:
 		cat_inst.pkg.close()
 	cat_inst.queue_free()

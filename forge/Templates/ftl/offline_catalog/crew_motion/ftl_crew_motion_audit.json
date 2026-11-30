@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "characterCount": 13,
+  "organicCount": 10,
+  "droneCount": 3,
+  "totalMotions": 279,
+  "spriteBankCount": 57,
+  "audioBankCount": 18,
+  "missingAssets": []
+}
