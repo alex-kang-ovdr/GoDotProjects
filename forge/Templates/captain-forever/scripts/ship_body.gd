@@ -20,7 +20,9 @@ class StaticHullLayer extends Node2D:
 var model: ShipModel = ShipModelScript.new()
 var interior: ShipInteriorSim = null
 var show_power_overlay := false
-var render_view_mode := "interior" # "interior" | "exterior" | "crew_walk" | "power"
+var hide_crew_in_power_overlay := false
+var build_clean_view := false
+var render_view_mode := "interior" # "interior" | "exterior" | "crew_walk" | "power" | "cooling"
 var shield_layers := 0
 var shield_recharge_left := 0.0
 var break_shake := 0.0
@@ -208,7 +210,7 @@ func mark_hull_visual_dirty() -> void:
 	queue_redraw()
 
 func set_render_view_mode(mode_id: String) -> void:
-	var next_mode := mode_id if mode_id in ["interior", "exterior", "crew_walk", "power"] else "interior"
+	var next_mode := mode_id if mode_id in ["interior", "exterior", "crew_walk", "power", "cooling"] else "interior"
 	render_view_mode = next_mode
 	show_power_overlay = (next_mode == "power")
 	if interior != null and next_mode == "crew_walk":
@@ -1602,9 +1604,10 @@ func _draw_hazard_strip_on(canvas: CanvasItem, rect: Rect2) -> void:
 func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 	var now_ms: float = float(Time.get_ticks_msec())
 
-	# Pass 2 Dynamic: 전력 버스 도관 맥동 (외장 뷰에서는 생략)
+	# Pass 2 Dynamic: 전력 버스 도관 맥동 (외장 뷰 및 기본 빌드 클린 뷰에서는 생략하여 파트 아이콘 환하게 유지)
 	var is_exterior_view := (render_view_mode == "exterior")
-	if not is_exterior_view and not _cached_conduit_segments.is_empty():
+	var is_build_clean := build_clean_view and render_view_mode == "interior" and not show_power_overlay
+	if not is_exterior_view and not is_build_clean and render_view_mode != "cooling" and not _cached_conduit_segments.is_empty():
 		var pwr_eff: float = _cached_power_efficiency
 		var conduit_pulse: float = 0.55 + 0.45 * sin(now_ms * 0.007)
 		var bus_col := (Color("48e5ff") if is_player else Color("ff6280"))
@@ -1657,12 +1660,19 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 		draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width, 3.4)), Color(0.02, 0.04, 0.09, 0.88), true)
 		draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width * hp_ratio, 3.4)), Color("6ee7a4") if hp_ratio > 0.5 else Color("ff7866"), true)
 
-	# Pass 6: 뷰모드별 내부 오버레이 (외장 지붕=숨김, 크루 이동 영역=통행 오버레이, 전력망/내부=ONI 전력·승조원)
+	# Pass 6: 뷰모드별 내부 오버레이 (외장=숨김, 기본 빌드=전력없음/이동불가 뱃지만, 크루이동=통행 강조/비통행 어둡게, 전력망=배선·승조원없음, 냉각관=냉각파이프·승조원없음)
 	if interior != null and not is_exterior_view:
 		if render_view_mode == "crew_walk":
 			interior.draw_crew_walkability_overlay(self, shake, 26.0)
+		elif render_view_mode == "cooling":
+			interior.draw_cooling_pipe_overlay(self, shake)
+		elif is_build_clean:
+			interior.draw_build_clean_badges(self, shake)
 		else:
-			interior.draw_interior_overlays(self, shake, show_power_overlay or render_view_mode == "power", 26.0)
+			var is_power_view := show_power_overlay or render_view_mode == "power"
+			var draw_crew := not (hide_crew_in_power_overlay and is_power_view)
+			var draw_cooling := not (hide_crew_in_power_overlay and is_power_view)
+			interior.draw_interior_overlays(self, shake, is_power_view, 26.0, draw_crew, draw_cooling)
 
 func _draw_hazard_strip(rect: Rect2) -> void:
 	_draw_hazard_strip_on(self, rect)
