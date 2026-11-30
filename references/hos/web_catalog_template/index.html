@@ -102,6 +102,8 @@
             <h2>이펙트 · 연출 선택 (<span id="choreo-count">0</span>)</h2>
           </div>
           <div class="muted" style="margin-bottom:8px">항목 클릭 즉시 이전 연출을 완전 초기화하고 새 미리보기를 재생합니다.</div>
+          <input id="choreo-search" class="search-input" style="width:100%;margin-bottom:8px" placeholder="영웅·스킬·ID 검색 (전체 91영웅)..." />
+          <select id="choreo-hero-select" style="width:100%;margin-bottom:8px" title="영웅 필터"></select>
           <div class="chip-row" id="choreo-hero-chips"></div>
           <div class="item-list tall" id="choreo-list"></div>
         </aside>
@@ -127,6 +129,7 @@
               <span class="pill fel">CLEAN SANDBOX</span>
               <span id="isolation-text" class="mono">대기 중 — 항목 선택 시 이전 파티클·오디오·타이머·GPU 버퍼를 100% 초기화합니다.</span>
             </div>
+            <div class="phase-bar" id="choreo-phase-bar"></div>
             <div class="dual-stage">
               <div class="stage-3d-wrap">
                 <div class="stage-3d-head">

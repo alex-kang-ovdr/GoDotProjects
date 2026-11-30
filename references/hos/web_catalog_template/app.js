@@ -283,24 +283,57 @@
     });
   }
 
+  let choreoSearchQuery = '';
+  let choreoControlsBound = false;
+
   function renderChoreoList() {
-    $('choreo-count').textContent = DATA.choreographies.length;
-    const heroes = ['ALL', ...new Set(DATA.choreographies.map(c => c.hero_ko))];
-    $('choreo-hero-chips').innerHTML = heroes.map(h => `<button class="chip ${h === activeChoreoHero ? 'active' : ''}" data-h="${esc(h)}">${h === 'ALL' ? '전체' : esc(h)}</button>`).join('');
+    const allHeroes = [...new Set(DATA.choreographies.map(c => c.hero_ko))].sort((a, b) => a.localeCompare(b, 'ko'));
+    const popularHeroes = ['ALL', '굴단', '아서스', '제이나', '디아블로', '노바', '리밍', '제라툴', '티리엘', '일리단', '케리건', '우서'].filter(
+      h => h === 'ALL' || allHeroes.includes(h)
+    );
+
+    if (!choreoControlsBound) {
+      choreoControlsBound = true;
+      $('choreo-hero-select').innerHTML =
+        `<option value="ALL">전체 영웅 (${allHeroes.length}영웅 · ${DATA.choreographies.length}스킬)</option>` +
+        allHeroes.map(h => {
+          const cnt = DATA.choreographies.filter(c => c.hero_ko === h).length;
+          return `<option value="${esc(h)}">${esc(h)} (${cnt})</option>`;
+        }).join('');
+      $('choreo-hero-select').addEventListener('change', e => {
+        activeChoreoHero = e.target.value;
+        renderChoreoList();
+      });
+      $('choreo-search').addEventListener('input', e => {
+        choreoSearchQuery = e.target.value.trim().toLowerCase();
+        renderChoreoList();
+      });
+    }
+    $('choreo-hero-select').value = activeChoreoHero;
+
+    $('choreo-hero-chips').innerHTML = popularHeroes.map(h => `<button class="chip ${h === activeChoreoHero ? 'active' : ''}" data-h="${esc(h)}">${h === 'ALL' ? '전체' : esc(h)}</button>`).join('');
     $('choreo-hero-chips').querySelectorAll('.chip').forEach(b => {
       b.addEventListener('click', () => { activeChoreoHero = b.dataset.h; renderChoreoList(); });
     });
 
-    const filtered = activeChoreoHero === 'ALL'
-      ? DATA.choreographies
-      : DATA.choreographies.filter(c => c.hero_ko === activeChoreoHero);
+    const filtered = DATA.choreographies.filter(c => {
+      if (activeChoreoHero !== 'ALL' && c.hero_ko !== activeChoreoHero) return false;
+      if (!choreoSearchQuery) return true;
+      return (
+        c.hero_ko.toLowerCase().includes(choreoSearchQuery) ||
+        c.hero_id.toLowerCase().includes(choreoSearchQuery) ||
+        c.name_ko.toLowerCase().includes(choreoSearchQuery) ||
+        c.id.toLowerCase().includes(choreoSearchQuery)
+      );
+    });
+    $('choreo-count').textContent = `${filtered.length}/${DATA.choreographies.length}`;
 
     $('choreo-list').innerHTML = filtered.map(c => {
       const tags = [
         `PAR_ ${(c.par_emitters || []).length}`,
         (c.proj_decals || []).length ? `PROJ ${c.proj_decals.length}` : '',
         (c.rib_emitters || []).length ? `RIB_ ${c.rib_emitters.length}` : '',
-        (c.vfx_textures || []).length ? `TEX ${c.vfx_textures.length}` : '',
+        (c.phases || []).length > 1 ? `${c.phases.length}단계` : '',
         c.vfx_glb ? '3D' : '',
       ].filter(Boolean).join(' · ');
       return `
@@ -311,6 +344,42 @@
     }).join('');
     $('choreo-list').querySelectorAll('.list-item').forEach(b => {
       b.addEventListener('click', () => selectChoreography(b.dataset.id, true));
+    });
+  }
+
+  function renderPhaseBar(c, activePhaseIdx = -1) {
+    const phases = c.phases || [];
+    const bar = $('choreo-phase-bar');
+    if (phases.length <= 1) {
+      bar.innerHTML = '';
+      return;
+    }
+    const defIdx = activePhaseIdx >= 0 ? activePhaseIdx : Math.max(0, phases.findIndex(p => p.phase === 'main'));
+    bar.innerHTML = `<span class="muted mono" style="margin-right:4px">멀티페이즈 M3:</span>` +
+      phases.map((ph, i) => `
+        <button class="chip ${i === defIdx ? 'active' : ''}" data-pi="${i}" title="${esc(ph.m3)}">
+          ${esc(ph.label)} (${esc(ph.m3.replace('.m3', '').split('_').slice(-1)[0])})
+        </button>`).join('');
+    bar.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pi = Number(btn.dataset.pi);
+        const ph = phases[pi];
+        if (!ph) return;
+        const phaseSpec = {
+          ...c,
+          id: `${c.id}__${ph.phase}`,
+          vfx_glb: ph.glb_url || '',
+          par_emitters: ph.par_emitters || [],
+          rib_emitters: ph.rib_emitters || [],
+          proj_decals: ph.proj_decals || [],
+          lights: ph.lights || [],
+          vfx_textures: ph.vfx_textures || [],
+          vfx_chunks: ph.vfx_chunks || {},
+        };
+        renderPhaseBar(c, pi);
+        renderParEmitters(phaseSpec);
+        previewChoreographySpec(phaseSpec, true);
+      });
     });
   }
 
@@ -383,6 +452,7 @@
     }
     const parHtml = list.map(em => {
       const fbStr = (em.flipbook && (em.flipbook[0] > 1 || em.flipbook[1] > 1)) ? ` · FB ${em.flipbook[0]}x${em.flipbook[1]}` : '';
+      const rateStr = em.rate_curve ? `peak ${em.peak_rate}/s (SDR3)` : `${em.rate}/s`;
       return `
         <div class="par-card mono">
           <div><strong>PAR_[${em.index}]</strong> bone=${em.bone} · ${esc(em.blend || 'Alpha')}${esc(fbStr)}
@@ -392,7 +462,7 @@
               <span class="swatch" style="background:${esc(em.color_end)}" title="End ${esc(em.color_end)}"></span>
             </span>
           </div>
-          <div class="muted">rate=${em.rate}/s · life=${em.lifespan[0]}~${em.lifespan[1]}s · spd=${em.speed[0]}~${em.speed[1]}</div>
+          <div class="muted">rate=${esc(rateStr)} · life=${em.lifespan[0]}~${em.lifespan[1]}s · spd=${em.speed[0]}~${em.speed[1]}</div>
         </div>`;
     }).join('');
     const liteHtml = lights.map(lt => `
@@ -440,6 +510,7 @@
       vfxBtn.style.display = 'none';
     }
 
+    renderPhaseBar(c);
     renderParEmitters(c);
     renderEffectDagSvg(c.effect_dag);
     $('dag-stats').textContent = `노드 ${c.effect_dag.nodes.length}개 · 연결 ${c.effect_dag.edges.length}개`;
@@ -522,6 +593,7 @@
     $('choreo-summary').textContent = spec.summary_ko;
     $('choreo-icon').style.display = 'none';
     $('btn-open-vfx-3d').style.display = 'none';
+    $('choreo-phase-bar').innerHTML = '';
     renderParEmitters(spec);
     renderEffectDagSvg(spec.effect_dag);
     $('dag-stats').textContent = `노드 ${nodes.length}개 · 연결 ${edges.length}개`;

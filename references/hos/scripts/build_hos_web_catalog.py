@@ -452,7 +452,13 @@ def inspect_m3_vfx_chunks(
             )
         return rel_url, src_dds, w, h
 
-    # Pass 2: Extract PAR_ v24 (with flipbook + sprite PNG), RIB_ v9, PROJ v5, LITE v7
+    # Pass 2: Extract SD2V/SDR3 VFX animation curves + PAR_ v24 (flipbook + rate_curve + sprite PNG), RIB_ v9, PROJ v5, LITE v7
+    sd2v_tracks, sdr3_tracks = conv.extract_md34_vfx_tracks(b, entries, idx_off)
+    if sd2v_tracks:
+        counts["SD2V"] = len(sd2v_tracks)
+    if sdr3_tracks:
+        counts["SDR3"] = len(sdr3_tracks)
+
     for i, (tag, off, cnt, ver) in enumerate(entries):
         if tag == "PAR_":
             stride = 1496 if ver == 24 else (conv._md34_span(entries, idx_off, i) // max(cnt, 1))
@@ -469,6 +475,15 @@ def inspect_m3_vfx_chunks(
                 c2 = b[base + 320 : base + 324]
                 c3 = b[base + 340 : base + 344]
                 rate = _safe_f32(b, base + 412, 0.0, 500.0, 20.0)
+                # Verified SDR3 emission-rate keyframe animId at PAR_ v24 +408 or +404
+                rate_curve = None
+                for r_off in (408, 404):
+                    if base + r_off + 4 <= len(b):
+                        r_aid = struct.unpack_from("<I", b, base + r_off)[0]
+                        if r_aid in sdr3_tracks:
+                            rate_curve = sdr3_tracks[r_aid]
+                            break
+                peak_rate = max([rate] + (rate_curve["vals"] if rate_curve else []))
                 sz1 = _safe_f32(b, base + 508, 0.01, 20.0, 0.2)
                 sz2 = _safe_f32(b, base + 528, 0.01, 20.0, sz1)
                 # Verified flipbook cols x rows at PAR_ v24 +728
@@ -479,28 +494,30 @@ def inspect_m3_vfx_chunks(
                         fb_cols, fb_rows = fc, fr
                 minfo = resolve_matm(matm_i)
                 tex_url, src_dds, tw, th = export_mat_png(minfo, "PAR_", [fb_cols, fb_rows])
-                par_emitters.append(
-                    {
-                        "index": k,
-                        "bone": bone_i,
-                        "matm": matm_i,
-                        "mat_name": minfo["name"] if minfo else f"matm_{matm_i}",
-                        "blend": minfo["blend"] if minfo else "AlphaBlend",
-                        "texture": tex_url,
-                        "src_dds": src_dds,
-                        "flipbook": [fb_cols, fb_rows],
-                        "speed": [spd1, spd2],
-                        "lifespan": [life1, life2],
-                        "rate": rate,
-                        "size": [sz1, sz2],
-                        "color_start": _bgra_to_hex(c1[0], c1[1], c1[2]),
-                        "color_mid": _bgra_to_hex(c2[0], c2[1], c2[2]),
-                        "color_end": _bgra_to_hex(c3[0], c3[1], c3[2]),
-                        "alpha_start": round(c1[3] / 255.0, 2),
-                        "alpha_mid": round(c2[3] / 255.0, 2),
-                        "alpha_end": round(c3[3] / 255.0, 2),
-                    }
-                )
+                em_rec = {
+                    "index": k,
+                    "bone": bone_i,
+                    "matm": matm_i,
+                    "mat_name": minfo["name"] if minfo else f"matm_{matm_i}",
+                    "blend": minfo["blend"] if minfo else "AlphaBlend",
+                    "texture": tex_url,
+                    "src_dds": src_dds,
+                    "flipbook": [fb_cols, fb_rows],
+                    "speed": [spd1, spd2],
+                    "lifespan": [life1, life2],
+                    "rate": rate,
+                    "peak_rate": round(peak_rate, 2),
+                    "size": [sz1, sz2],
+                    "color_start": _bgra_to_hex(c1[0], c1[1], c1[2]),
+                    "color_mid": _bgra_to_hex(c2[0], c2[1], c2[2]),
+                    "color_end": _bgra_to_hex(c3[0], c3[1], c3[2]),
+                    "alpha_start": round(c1[3] / 255.0, 2),
+                    "alpha_mid": round(c2[3] / 255.0, 2),
+                    "alpha_end": round(c3[3] / 255.0, 2),
+                }
+                if rate_curve:
+                    em_rec["rate_curve"] = rate_curve
+                par_emitters.append(em_rec)
         elif tag == "RIB_":
             stride = 760 if ver == 9 else (conv._md34_span(entries, idx_off, i) // max(cnt, 1))
             for k in range(min(cnt, 8)):
@@ -1288,6 +1305,7 @@ def extract_effects_actors_sounds() -> dict:
         "actors_table": act_sample,
         "sounds_table": snd_sample,
         "all_sounds_index": all_sounds,
+        "build_choreo_fn": build_ability_choreography,
     }
 
 
@@ -1313,10 +1331,11 @@ def main() -> None:
     print("[2/6] Extracting global Effects (CEffect*), Visual Choreography (CActor*), and Sounds (CSound)...")
     xml_bundle = extract_effects_actors_sounds()
     all_sounds_idx = xml_bundle.pop("all_sounds_index")
+    build_choreo_fn = xml_bundle.pop("build_choreo_fn")
     tots = xml_bundle["totals"]
-    print(f"      -> Effects={tots['effects_total']:,}, Actors={tots['actors_total']:,}, Sounds={tots['sounds_total']:,}, Choreography blueprints={len(xml_bundle['choreographies'])}")
+    print(f"      -> Effects={tots['effects_total']:,}, Actors={tots['actors_total']:,}, Sounds={tots['sounds_total']:,}, Flagship blueprints={len(xml_bundle['choreographies'])}")
 
-    print("[3/6] Indexing M3 assets & converting Hero/Unit/Structure + 33 Ability VFX (.m3 -> alpha-blended .glb + PAR_/RIB_/PROJ PNGs)...")
+    print("[3/6] Indexing M3/WAV assets & auto-restoring ALL 91 Heroes Multi-Phase VFX (.m3 -> SD2V/SDR3 alpha .glb + PAR_/RIB_/PROJ PNGs)...")
     base_assets = ASSETS_ROOT / "mods" / "heroes.stormmod" / "base.stormassets" / "assets"
     resolver = conv.TextureResolver()
     m3_index: dict[str, Path] = {}
@@ -1324,7 +1343,13 @@ def main() -> None:
         kl = mp.name.lower()
         if kl not in m3_index:
             m3_index[kl] = mp
+    audio_index: dict[str, Path] = {}
+    for sp in ASSETS_ROOT.rglob("*.wav"):
+        kl = sp.name.lower()
+        if kl not in audio_index:
+            audio_index[kl] = sp
     vfx_tex_cache: dict[str, tuple[int, int]] = {}
+    heroes_91_data = json.loads(HEROES_91_JSON.read_text(encoding="utf-8")) if HEROES_91_JSON.exists() else {"heroCount": 0, "heroes": []}
 
     model_specs = [
         ("Hero", "굴단 (Gul'dan)", "storm_hero_guldan_base.m3", [base_assets / "units/heroes/storm_hero_guldan_requiredanims/storm_hero_guldan_requiredanims.m3a"]),
@@ -1370,63 +1395,236 @@ def main() -> None:
 
     restored_models: list[dict] = []
     vfx_meta_by_stem: dict[str, dict] = {}
-    for cat, label, m3_fname, m3a_list in model_specs:
-        m3_p = m3_index.get(m3_fname.lower())
-        if m3_p is None:
-            print(f"      [SKIP] missing {m3_fname}")
-            continue
-        vfx_meta = inspect_m3_vfx_chunks(
-            m3_p,
-            resolver=resolver,
-            vfx_tex_dir=vfx_tex_dir,
-            vfx_tex_cache=vfx_tex_cache,
-        )
-        vfx_meta_by_stem[m3_p.stem.lower()] = vfx_meta
+    converted_stems: set[str] = set()
+
+    def ensure_m3_restored(cat: str, label: str, m3_p: Path, m3a_list: list[Path] | None = None, *, add_to_model_list: bool = True, max_bytes: int = 12_000_000) -> tuple[str, dict | None]:
+        stem_l = m3_p.stem.lower()
+        if stem_l in vfx_meta_by_stem:
+            glb_u = f"assets/models/{m3_p.stem}.glb" if stem_l in converted_stems else ""
+            return glb_u, vfx_meta_by_stem[stem_l]
+        if m3_p.stat().st_size > max_bytes:
+            return "", None
+        try:
+            vfx_meta = inspect_m3_vfx_chunks(
+                m3_p,
+                resolver=resolver,
+                vfx_tex_dir=vfx_tex_dir,
+                vfx_tex_cache=vfx_tex_cache,
+            )
+        except Exception:
+            return "", None
+        vfx_meta_by_stem[stem_l] = vfx_meta
         if vfx_meta["chunks"].get("REGN", 0) == 0:
-            print(f"      [PAR-ONLY] {label:38s} chunks={vfx_meta['chunks']} par={len(vfx_meta['par_emitters'])} tex={len(vfx_meta['vfx_textures'])}")
-            continue
+            return "", vfx_meta
         out_glb = models_dir / f"{m3_p.stem}.glb"
         try:
             res = conv.convert_m3_to_glb(
                 m3_p,
                 out_glb,
-                m3a_paths=[p for p in m3a_list if p.exists()],
+                m3a_paths=[p for p in (m3a_list or []) if p.exists()],
                 embed_textures=True,
                 embed_skin=True,
                 embed_anims=True,
                 resolver=resolver,
             )
-            restored_models.append(
-                {
-                    "id": m3_p.stem,
-                    "category": cat,
-                    "label": label,
-                    "glb_url": f"assets/models/{out_glb.name}",
-                    "src": m3_p.name,
-                    "m3a": res["m3a"],
-                    "vertices": res["vertices"],
-                    "triangles": res["triangles"],
-                    "bones": res["bones"],
-                    "animations": res["animations"],
-                    "animation_sample": res["animation_sample"],
-                    "materials": res["materials"],
-                    "textures_embedded": res["textures_embedded"],
-                    "glb_bytes": res["glb_bytes"],
-                    "vfx_chunks": vfx_meta["chunks"],
-                    "vfx_materials": vfx_meta["materials"],
-                    "par_emitters": vfx_meta["par_emitters"],
-                    "rib_emitters": vfx_meta["rib_emitters"],
-                    "proj_decals": vfx_meta["proj_decals"],
-                    "lights": vfx_meta["lights"],
-                    "vfx_textures": vfx_meta["vfx_textures"],
-                }
-            )
-            print(f"      [GLB] {label:38s} v={res['vertices']:6,} b={res['bones']:3d} a={res['animations']:2d} par={len(vfx_meta['par_emitters'])} rib={len(vfx_meta['rib_emitters'])} proj={len(vfx_meta['proj_decals'])} tex={len(vfx_meta['vfx_textures'])}")
+            converted_stems.add(stem_l)
+            glb_url = f"assets/models/{out_glb.name}"
+            if add_to_model_list:
+                restored_models.append(
+                    {
+                        "id": m3_p.stem,
+                        "category": cat,
+                        "label": label,
+                        "glb_url": glb_url,
+                        "src": m3_p.name,
+                        "m3a": res["m3a"],
+                        "vertices": res["vertices"],
+                        "triangles": res["triangles"],
+                        "bones": res["bones"],
+                        "animations": res["animations"],
+                        "animation_sample": res["animation_sample"],
+                        "materials": res["materials"],
+                        "textures_embedded": res["textures_embedded"],
+                        "glb_bytes": res["glb_bytes"],
+                        "vfx_chunks": vfx_meta["chunks"],
+                        "vfx_materials": vfx_meta["materials"],
+                        "par_emitters": vfx_meta["par_emitters"],
+                        "rib_emitters": vfx_meta["rib_emitters"],
+                        "proj_decals": vfx_meta["proj_decals"],
+                        "lights": vfx_meta["lights"],
+                        "vfx_textures": vfx_meta["vfx_textures"],
+                    }
+                )
+            return glb_url, vfx_meta
         except Exception as e:
             print(f"      [ERR] {m3_p.name}: {e}")
+            return "", vfx_meta
 
-    # Attach extracted PAR_/RIB_/PROJ/LITE/vfx_textures & clear invalid vfx_glb if pure-particle-only
-    converted_stems = {m["id"].lower() for m in restored_models}
+    for cat, label, m3_fname, m3a_list in model_specs:
+        m3_p = m3_index.get(m3_fname.lower())
+        if m3_p is None:
+            continue
+        glb_u, vm = ensure_m3_restored(cat, label, m3_p, m3a_list, add_to_model_list=True)
+        if vm:
+            tag_s = "GLB" if glb_u else "PAR-ONLY"
+            print(f"      [{tag_s:8s}] {label:38s} par={len(vm['par_emitters'])} rib={len(vm['rib_emitters'])} proj={len(vm['proj_decals'])} sd2v={vm['chunks'].get('SD2V',0)} sdr3={vm['chunks'].get('SDR3',0)}")
+
+    def classify_m3_phase(m3_name: str) -> tuple[str, str]:
+        nl = m3_name.lower()
+        if any(k in nl for k in ("cast", "reticle", "warning", "cursor", "target", "telegraph", "pre")):
+            return "cast", "Phase 1 · 시전/예고"
+        if any(k in nl for k in ("impact", "hit", "explode", "death", "detonat")):
+            return "impact", "Phase 3 · 임팩트/폭발"
+        if any(k in nl for k in ("missile", "beam", "trail", "breath")):
+            return "missile", "Phase 2 · 투사/빔"
+        return "main", "Phase 2 · 메인 연출"
+
+    def infer_archetype_from_dag(dag: dict, actors: list[dict], abil_id: str) -> str:
+        types = " ".join(n.get("type", "") for n in dag.get("nodes", [])) + " " + " ".join(a.get("type", "") for a in actors)
+        low = (types + " " + abil_id).lower()
+        if "beam" in low or "drain" in low or "disintegrate" in low or "lightning" in low:
+            return "channel_beam"
+        if "missile" in low or "bolt" in low or "arrow" in low or "orb" in low or "spear" in low or "hammer" in low:
+            return "homing_missile"
+        if "cone" in low or "breath" in low or "flame" in low or "slash" in low or "cleave" in low or "wave" in low:
+            return "cone_wave"
+        if "leap" in low or "toss" in low or "charge" in low or "dive" in low or "jump" in low:
+            return "leap_slam"
+        if "orbital" in low or "strike" in low or "moonfire" in low or "meteor" in low or "starfall" in low:
+            return "orbital_strike"
+        if "root" in low or "sanctif" in low or "tranquil" in low or "heal" in low or "totem" in low:
+            return "expanding_roots"
+        if "blizzard" in low or "rain" in low or "barrage" in low:
+            return "triple_meteor_rain"
+        if "apoc" in low or "rune" in low or "ring" in low:
+            return "rune_detonation"
+        if "persistent" in low:
+            return "triple_blast"
+        return "aoe_fear_ring"
+
+    def palette_from_vfx(vm: dict | None) -> list[str]:
+        if vm:
+            for e in vm.get("par_emitters", []):
+                c1, c2 = e.get("color_start", "#000000"), e.get("color_mid", "#000000")
+                if c1 not in ("#000000", "#ffffff") or c2 not in ("#000000", "#ffffff"):
+                    p1 = c1 if c1 != "#000000" else c2
+                    p2 = c2 if c2 not in ("#000000", p1) else "#e0f2fe"
+                    return [p1, p2, "#101b33"]
+            for lt in vm.get("lights", []):
+                if lt.get("color") and lt["color"] != "#000000":
+                    return [lt["color"], "#f0f9ff", "#0e1a30"]
+        return ["#38bdf8", "#a5f3fc", "#0c253a"]
+
+    # Auto-discover real VFX choreographies for ALL remaining heroes across all 91 heroes!
+    existing_abils = {c["id"] for c in xml_bundle["choreographies"]}
+    existing_heroes = {c["hero_id"] for c in xml_bundle["choreographies"]}
+    skin_junk = ("skin", "mech", "cyber", "lunar", "winter", "angel", "kandy", "pirate", "star", "neon", "candy", "beach", "craft", "var", "alt", "claus", "summer", "spider", "toon", "master", "count", "guanyu")
+
+    def find_hero_abil_m3s(hero_id: str, abil_id: str, actors: list[dict]) -> list[Path]:
+        found: list[Path] = []
+        seen_fn: set[str] = set()
+        # 1. Direct CActor -> CModel .m3 links
+        for act in actors:
+            mp = act.get("model_m3", "")
+            if not mp:
+                continue
+            bn = Path(mp).name.lower()
+            if bn in seen_fn or "invisible" in bn or "cursor" in bn or "placement" in bn:
+                continue
+            p = m3_index.get(bn)
+            if p and p.stat().st_size <= 2_500_000:
+                seen_fn.add(bn)
+                found.append(p)
+        # 2. Fallback: filename match storm_(fx|effect)_<hero>_base_<skill>*.m3
+        if not found:
+            hl = hero_id.lower()
+            # strip hero prefix from abil_id to get skill stem
+            sk = abil_id.lower()
+            if sk.startswith(hl):
+                sk = sk[len(hl):]
+            sk = re.sub(r"^(ability|heroic|trait)", "", sk)
+            if len(sk) >= 4:
+                cands = [
+                    p for fn, p in m3_index.items()
+                    if hl in fn and sk[:6] in fn and ("_fx_" in fn or "_effect_" in fn)
+                    and not any(j in fn for j in skin_junk) and p.stat().st_size <= 2_500_000
+                ]
+                cands.sort(key=lambda p: (0 if "_base_" in p.name.lower() else 1, len(p.name)))
+                for p in cands[:3]:
+                    if p.name.lower() not in seen_fn:
+                        seen_fn.add(p.name.lower())
+                        found.append(p)
+        return found[:4]
+
+    auto_added = 0
+    for h in heroes_91_data.get("heroes", []):
+        hid = h["id"]
+        hko = h["name_ko"]
+        # Pick up to 2 best VFX-backed abilities for every hero not already heavily covered
+        target_slots = 1 if hid in existing_heroes else 2
+        picked_for_hero = 0
+        slot_counters = {"Basic": 0, "Heroic": 0, "Trait": 0}
+        basic_labels = ["Q", "W", "E", "D"]
+        for ab in h.get("abilities", []):
+            if picked_for_hero >= target_slots:
+                break
+            skind = ab.get("slot_kind", "")
+            if skind not in ("Basic", "Heroic"):
+                continue
+            aid = ab.get("abil") or ""
+            if not aid or aid in existing_abils:
+                continue
+            slot_lbl = basic_labels[min(slot_counters["Basic"], 3)] if skind == "Basic" else f"R{slot_counters['Heroic'] + 1}"
+            slot_counters[skind] += 1
+            spec_tmp = {
+                "abil": aid,
+                "hero_id": hid,
+                "hero_ko": hko,
+                "name_ko": f"{ab.get('name_ko') or aid} ({slot_lbl})",
+                "slot": slot_lbl,
+                "visual_archetype": "aoe_fear_ring",
+                "palette": ["#38bdf8", "#a5f3fc", "#0c253a"],
+                "vfx_glb": "",
+                "sfx_launch": "",
+                "sfx_impact": "",
+                "icon_png": f"assets/icons/{Path(ab.get('icon_dds', '')).stem.lower()}.png" if ab.get("icon_dds") else "",
+                "summary_ko": f"[91영웅 자동 복원] {hko} {ab.get('name_ko') or aid} — CAbil→CEffect DAG + CActor→CModel 실제 M3 VFX/파티클/사운드 추출.",
+            }
+            ch_rec = build_choreo_fn(spec_tmp)
+            m3_hits = find_hero_abil_m3s(hid, aid, ch_rec["actors"])
+            if not m3_hits:
+                continue
+            # Prefer a rich VFX m3 (with REGN or PAR_) as main
+            best_glb, best_vm, best_m3 = "", None, None
+            for mp in m3_hits:
+                glb_u, vm = ensure_m3_restored("VFX", f"{hko} {slot_lbl} · {ab.get('name_ko') or aid}", mp, add_to_model_list=True, max_bytes=2_500_000)
+                if vm is None:
+                    continue
+                score_new = (20 if glb_u else 0) + len(vm["par_emitters"]) * 3 + len(vm["proj_decals"]) * 3 + len(vm["rib_emitters"]) * 2
+                score_cur = ((20 if best_glb else 0) + len(best_vm["par_emitters"]) * 3 + len(best_vm["proj_decals"]) * 3 + len(best_vm["rib_emitters"]) * 2) if best_vm else -1
+                if score_new > score_cur:
+                    best_glb, best_vm, best_m3 = glb_u, vm, mp
+            if best_vm is None:
+                continue
+            ch_rec["vfx_glb"] = best_glb
+            ch_rec["vfx_m3_src"] = best_m3.name if best_m3 else ""
+            ch_rec["visual_archetype"] = infer_archetype_from_dag(ch_rec["effect_dag"], ch_rec["actors"], aid)
+            ch_rec["palette"] = palette_from_vfx(best_vm)
+            ch_rec["par_emitters"] = best_vm["par_emitters"]
+            ch_rec["rib_emitters"] = best_vm["rib_emitters"]
+            ch_rec["proj_decals"] = best_vm["proj_decals"]
+            ch_rec["lights"] = best_vm["lights"]
+            ch_rec["vfx_textures"] = best_vm["vfx_textures"]
+            ch_rec["vfx_chunks"] = best_vm["chunks"]
+            ch_rec["vfx_materials"] = best_vm["materials"]
+            xml_bundle["choreographies"].append(ch_rec)
+            existing_abils.add(aid)
+            picked_for_hero += 1
+            auto_added += 1
+
+    print(f"      -> Auto-discovered {auto_added} additional real VFX abilities across 91 heroes (total choreographies={len(xml_bundle['choreographies'])})!")
+
+    # Attach extracted PAR_/RIB_/PROJ/LITE/vfx_textures + Multi-Phase (Cast/Main/Impact) M3 chains to ALL choreographies
     for ch_item in xml_bundle["choreographies"]:
         g_url = ch_item.get("vfx_glb", "")
         if g_url:
@@ -1450,6 +1648,53 @@ def main() -> None:
         ch_item.setdefault("vfx_chunks", {})
         ch_item.setdefault("vfx_materials", [])
 
+        # Discover multi-phase sub-M3s (cast/reticle, missile/main, impact) for this ability
+        phase_map: dict[str, dict] = {}
+        main_stem = Path(ch_item["vfx_glb"]).stem.lower() if ch_item["vfx_glb"] else ""
+        if main_stem or ch_item["par_emitters"] or ch_item["proj_decals"]:
+            phase_map["main"] = {
+                "phase": "main",
+                "label": "Phase 2 · 메인 연출",
+                "m3": (main_stem + ".m3") if main_stem else ch_item.get("vfx_m3_src", ""),
+                "glb_url": ch_item["vfx_glb"],
+                "par_emitters": ch_item["par_emitters"],
+                "rib_emitters": ch_item["rib_emitters"],
+                "proj_decals": ch_item["proj_decals"],
+                "lights": ch_item["lights"],
+                "vfx_textures": ch_item["vfx_textures"],
+                "vfx_chunks": ch_item["vfx_chunks"],
+            }
+        # Scan sibling _cast / _reticle / _target / _missile / _impact .m3 files for flagship skills
+        if main_stem:
+            base_prefix = re.sub(r"_(missile|ground|beam|impact|in|ta)$", "", main_stem)
+            for suf, pkey, plbl in [
+                ("_cast.m3", "cast", "Phase 1 · 시전"),
+                ("_reticle.m3", "cast", "Phase 1 · 조준 예고"),
+                ("_target.m3", "cast", "Phase 1 · 범위 예고"),
+                ("_missile.m3", "missile", "Phase 2 · 투사체"),
+                ("_impact.m3", "impact", "Phase 3 · 임팩트"),
+            ]:
+                if pkey in phase_map:
+                    continue
+                cand_p = m3_index.get(base_prefix + suf)
+                if cand_p and cand_p.stem.lower() != main_stem:
+                    p_glb, p_vm = ensure_m3_restored("VFX", f"{ch_item['hero_ko']} · {ch_item['name_ko']} ({pkey})", cand_p, add_to_model_list=False, max_bytes=1_500_000)
+                    if p_vm and (p_glb or p_vm["par_emitters"] or p_vm["proj_decals"]):
+                        phase_map[pkey] = {
+                            "phase": pkey,
+                            "label": plbl,
+                            "m3": cand_p.name,
+                            "glb_url": p_glb,
+                            "par_emitters": p_vm["par_emitters"],
+                            "rib_emitters": p_vm["rib_emitters"],
+                            "proj_decals": p_vm["proj_decals"],
+                            "lights": p_vm["lights"],
+                            "vfx_textures": p_vm["vfx_textures"],
+                            "vfx_chunks": p_vm["chunks"],
+                        }
+        order_k = ["cast", "missile", "main", "impact"]
+        ch_item["phases"] = [phase_map[k] for k in order_k if k in phase_map]
+
     # Also capture pure-particle/ribbon VFX chunk breakdowns (no mesh REGN) for VFX Inspector
     pure_vfx_refs = []
     for fname in (
@@ -1462,15 +1707,10 @@ def main() -> None:
         if p:
             pure_vfx_refs.append(inspect_m3_vfx_chunks(p, resolver=resolver, vfx_tex_dir=vfx_tex_dir, vfx_tex_cache=vfx_tex_cache))
 
-    print(f"      -> {len(restored_models)} GLBs converted, {len(vfx_tex_cache)} VFX sprite/splat/ribbon PNG textures restored.")
+    print(f"      -> {len(restored_models)} catalog GLBs ({len(converted_stems)} total incl. multi-phase), {len(vfx_tex_cache)} VFX PNG textures restored.")
 
-    print("[4/6] Restoring curated Audio Bank (33 Hero Ability SFX + UI + Battleground Ambience)...")
+    print("[4/6] Restoring Audio Bank (All-Hero Ability SFX + UI + Battleground Ambience)...")
     snd_root = base_assets / "sounds"
-    audio_index: dict[str, Path] = {}
-    for sp in ASSETS_ROOT.rglob("*.wav"):
-        kl = sp.name.lower()
-        if kl not in audio_index:
-            audio_index[kl] = sp
     audio_entries: list[dict] = []
     added_audio: set[str] = set()
 
@@ -1641,6 +1881,37 @@ def main() -> None:
         lk, ik = choreo_sfx_bind.get(ch_item["id"], ("", ""))
         ch_item["sfx_launch"] = picked_sfx_map.get(lk, "")
         ch_item["sfx_impact"] = picked_sfx_map.get(ik, ch_item["sfx_launch"])
+        if not ch_item["sfx_launch"]:
+            # Auto-resolve real .wav from CActor sound_files or hero+skill stem!
+            launch_p = None
+            impact_p = None
+            for act in ch_item.get("actors", []):
+                for sf in act.get("sound_files", []):
+                    bn = Path(sf).name.lower()
+                    if bn in audio_index:
+                        if ("impact" in bn or "hit" in bn or "explod" in bn) and impact_p is None:
+                            impact_p = audio_index[bn]
+                        elif launch_p is None:
+                            launch_p = audio_index[bn]
+            if launch_p is None and impact_p is None:
+                hl = ch_item["hero_id"].lower()
+                sk = ch_item["id"].lower()
+                if sk.startswith(hl):
+                    sk = sk[len(hl):]
+                sk = re.sub(r"^(ability|heroic|trait)", "", sk)
+                if len(sk) >= 4:
+                    launch_p = find_wav_global([f"*{hl}*{sk[:6]}*launch*.wav", f"*{hl}*{sk[:6]}*cast*.wav", f"*{hl}*{sk[:6]}*.wav"])
+                    impact_p = find_wav_global([f"*{hl}*{sk[:6]}*impact*.wav", f"*{hl}*{sk[:6]}*hit*.wav"])
+            if launch_p:
+                ch_item["sfx_launch"] = add_audio_file(launch_p, "Ability SFX", ch_item["hero_ko"], f"{ch_item['hero_ko']} · {ch_item['name_ko']} 시전")
+            if impact_p and impact_p != launch_p:
+                ch_item["sfx_impact"] = add_audio_file(impact_p, "Ability SFX", ch_item["hero_ko"], f"{ch_item['hero_ko']} · {ch_item['name_ko']} 적중")
+            elif ch_item["sfx_launch"]:
+                ch_item["sfx_impact"] = ch_item["sfx_launch"]
+            elif impact_p:
+                u = add_audio_file(impact_p, "Ability SFX", ch_item["hero_ko"], f"{ch_item['hero_ko']} · {ch_item['name_ko']}")
+                ch_item["sfx_launch"] = u
+                ch_item["sfx_impact"] = u
 
     # Add UI sounds + Battleground Ambience (.ogg)
     ui_dir = snd_root / "ui"

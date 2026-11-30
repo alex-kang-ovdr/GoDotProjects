@@ -95,8 +95,45 @@
     ];
   }
 
+  function evalScalarCurve(curve, t, fallback = 1.0) {
+    if (!curve || !curve.frames || !curve.frames.length) return fallback;
+    const fs = curve.frames, vs = curve.vals;
+    const dur = Math.max(0.05, fs[fs.length - 1] || 1.0);
+    const tc = t % dur;
+    if (tc <= fs[0] || fs.length === 1) return vs[0];
+    if (tc >= fs[fs.length - 1]) return vs[vs.length - 1];
+    for (let i = 0; i < fs.length - 1; i++) {
+      if (tc >= fs[i] && tc <= fs[i + 1]) {
+        const span = fs[i + 1] - fs[i];
+        const u = span > 1e-5 ? (tc - fs[i]) / span : 0;
+        return vs[i] + (vs[i + 1] - vs[i]) * u;
+      }
+    }
+    return vs[vs.length - 1];
+  }
+
+  function evalVec2Curve(curve, t) {
+    if (!curve || !curve.frames || !curve.frames.length) return [0, 0];
+    const fs = curve.frames, vs = curve.vals;
+    const dur = Math.max(0.05, fs[fs.length - 1] || 1.0);
+    const tc = t % dur;
+    if (tc <= fs[0] || fs.length === 1) return vs[0];
+    if (tc >= fs[fs.length - 1]) return vs[vs.length - 1];
+    for (let i = 0; i < fs.length - 1; i++) {
+      if (tc >= fs[i] && tc <= fs[i + 1]) {
+        const span = fs[i + 1] - fs[i];
+        const u = span > 1e-5 ? (tc - fs[i]) / span : 0;
+        return [
+          vs[i][0] + (vs[i + 1][0] - vs[i][0]) * u,
+          vs[i][1] + (vs[i + 1][1] - vs[i][1]) * u,
+        ];
+      }
+    }
+    return vs[vs.length - 1];
+  }
+
   // ---------------------------------------------------------------------------
-  // Shaders: 1) Skinned Mesh + VFX Blend   2) Grid   3) 3D Billboard/Splat/Ribbon VFX
+  // Shaders: 1) Skinned Mesh + SD2V UV-Scroll + SDR3 Opacity/Bright + VFX Blend
   // ---------------------------------------------------------------------------
   const VS_SRC = `#version 300 es
 precision highp float;
@@ -111,6 +148,7 @@ layout(location=4) in vec4 aWeights;
 uniform mat4 uProj;
 uniform mat4 uView;
 uniform int uSkinned;
+uniform vec2 uUvOffset;
 uniform sampler2D uBoneTex;
 
 out vec3 vNormal;
@@ -140,7 +178,7 @@ void main() {
   }
   vWorldPos = pos.xyz;
   vNormal = normalize(nrm + vec3(0.0, 0.0001, 0.0));
-  vUV = aUV;
+  vUV = aUV + uUvOffset;
   gl_Position = uProj * uView * pos;
 }`;
 
@@ -157,6 +195,8 @@ uniform int uHasBaseTex;
 uniform int uHasEmisTex;
 uniform int uWireframe;
 uniform int uVfxMode; // 0=Opaque PBR, 1=AlphaBlend VFX, 2=Additive VFX
+uniform float uAlphaMult;
+uniform float uBrightMult;
 uniform float uTime;
 uniform vec3 uCamPos;
 uniform sampler2D uBaseTex;
@@ -178,14 +218,15 @@ void main() {
     if (uHasEmisTex == 1) {
       col = max(col, emisSample.rgb * 1.25) + emisSample.rgb * uEmissiveFactor * 0.55;
     }
-    float alpha = baseSample.a * uBaseColor.a;
+    col *= clamp(uBrightMult, 0.35, 3.2);
+    float alpha = baseSample.a * uBaseColor.a * clamp(uAlphaMult, 0.0, 1.5);
     if (uHasEmisTex == 1 && uHasBaseTex == 0) {
-      alpha = max(emisSample.a, max(emisSample.r, max(emisSample.g, emisSample.b)));
+      alpha = max(emisSample.a, max(emisSample.r, max(emisSample.g, emisSample.b))) * clamp(uAlphaMult, 0.0, 1.5);
     }
     if (uVfxMode == 2) {
       float lum = max(col.r, max(col.g, col.b));
       alpha = clamp(alpha * (0.45 + 0.85 * lum), 0.0, 1.0);
-      col *= 1.38;
+      col *= 1.35;
     }
     if (alpha < 0.02) discard;
     fragColor = vec4(col, alpha);
@@ -306,6 +347,7 @@ void main() {
         proj: gl.getUniformLocation(this.prog, 'uProj'),
         view: gl.getUniformLocation(this.prog, 'uView'),
         skinned: gl.getUniformLocation(this.prog, 'uSkinned'),
+        uvOffset: gl.getUniformLocation(this.prog, 'uUvOffset'),
         boneTex: gl.getUniformLocation(this.prog, 'uBoneTex'),
         baseColor: gl.getUniformLocation(this.prog, 'uBaseColor'),
         emisFactor: gl.getUniformLocation(this.prog, 'uEmissiveFactor'),
@@ -313,6 +355,8 @@ void main() {
         hasEmisTex: gl.getUniformLocation(this.prog, 'uHasEmisTex'),
         wireframe: gl.getUniformLocation(this.prog, 'uWireframe'),
         vfxMode: gl.getUniformLocation(this.prog, 'uVfxMode'),
+        alphaMult: gl.getUniformLocation(this.prog, 'uAlphaMult'),
+        brightMult: gl.getUniformLocation(this.prog, 'uBrightMult'),
         time: gl.getUniformLocation(this.prog, 'uTime'),
         camPos: gl.getUniformLocation(this.prog, 'uCamPos'),
         baseTex: gl.getUniformLocation(this.prog, 'uBaseTex'),
@@ -666,8 +710,9 @@ void main() {
         const pbr = m.pbrMetallicRoughness || {};
         const btIdx = pbr.baseColorTexture ? gltf.textures[pbr.baseColorTexture.index].source : -1;
         const etIdx = m.emissiveTexture ? gltf.textures[m.emissiveTexture.index].source : -1;
-        const hosBlend = (m.extras && m.extras.hos_blend) ? m.extras.hos_blend : (m.alphaMode === 'BLEND' ? 'AlphaBlend' : 'Opaque');
-        const isAdditive = hosBlend === 'Add' || hosBlend === 'AlphaAdd';
+        const ex = m.extras || {};
+        const hosBlend = ex.hos_blend || (m.alphaMode === 'BLEND' ? 'AlphaBlend' : 'Opaque');
+        const isAdditive = hosBlend === 'Add' || hosBlend === 'AlphaAdd' || Boolean(ex.hos_emissive_only);
         const isBlend = m.alphaMode === 'BLEND' || hosBlend !== 'Opaque';
         return {
           baseColor: pbr.baseColorFactor || [0.85, 0.85, 0.9, 1],
@@ -678,6 +723,9 @@ void main() {
           isAdditive,
           isBlend,
           doubleSided: Boolean(m.doubleSided || isBlend),
+          uvAnim: ex.hos_uv_anim || null,
+          brightAnim: ex.hos_bright_anim || null,
+          alphaAnim: ex.hos_alpha_anim || null,
         };
       });
 
@@ -782,17 +830,35 @@ void main() {
         return { name: a.name || 'Anim', duration: Math.max(0.05, duration), channels };
       });
 
-      this.model = { prims, nodes, topo, skin, animations };
-      this.animIndex = 0;
-      const pref = animations.findIndex(a => a.name === 'Stand' || a.name === 'GLstand' || a.name === 'Attack' || a.name === 'Birth');
-      if (pref >= 0) this.animIndex = pref;
+      // Build natural Blizzard lifecycle sequence (Build -> Birth -> Stand -> Death) when present
+      const seqOrder = [];
+      for (const nm of ['Build', 'Birth', 'Stand', 'GLstand', 'GLstand A', 'Attack', 'Death']) {
+        const idx = animations.findIndex(a => a.name === nm);
+        if (idx >= 0 && !seqOrder.includes(idx)) seqOrder.push(idx);
+      }
+      this.model = { prims, nodes, topo, skin, animations, seqOrder: seqOrder.length > 1 ? seqOrder : null, seqCursor: 0 };
+      this.animIndex = seqOrder.length ? seqOrder[0] : 0;
       this.animTime = 0;
 
-      const cx = (minP[0] + maxP[0]) * 0.5;
-      const cy = (minP[1] + maxP[1]) * 0.5;
-      const cz = (minP[2] + maxP[2]) * 0.5;
-      const radius = Math.max(0.8, Math.min(10.0, Math.hypot(maxP[0] - minP[0], maxP[1] - minP[1], maxP[2] - minP[2]) * 0.55));
-      this.defaultCam = { yaw: 0.55, pitch: 0.32, dist: Math.max(3.2, radius * 2.4), target: [cx, Math.max(0.4, cy), cz] };
+      // Ground-anchored smart camera framing (prevents sky-drop VFX like JainaBlizzard Y=15 or Nova Y=32 from staring at empty sky!)
+      let cx = (minP[0] + maxP[0]) * 0.5;
+      let cy = (minP[1] + maxP[1]) * 0.5;
+      let cz = (minP[2] + maxP[2]) * 0.5;
+      let spanX = maxP[0] - minP[0], spanY = maxP[1] - minP[1], spanZ = maxP[2] - minP[2];
+      let radius = Math.max(0.9, Math.hypot(spanX, Math.min(spanY, 7.5), spanZ) * 0.55);
+      if (minP[1] > 3.5) {
+        // Sky-drop projectile (e.g. Blizzard shard starting at Y=15 falling to ground): anchor camera on arena floor!
+        cx = 0; cy = 1.6; cz = 0;
+        radius = Math.max(2.6, Math.min(5.5, radius * 1.4));
+      } else if (maxP[1] > 9.0) {
+        // Tall vertical beam/pillar (e.g. Nova Orbital Strike Y=32, Tyrael Sanctification Y=17): frame ground impact + lower column!
+        cy = Math.min(3.0, maxP[1] * 0.16);
+        radius = Math.max(3.6, Math.min(7.2, Math.hypot(spanX, spanZ) * 0.65));
+      } else {
+        cy = Math.max(0.35, Math.min(3.5, cy));
+        radius = Math.min(8.5, radius);
+      }
+      this.defaultCam = { yaw: 0.55, pitch: 0.36, dist: Math.max(3.2, radius * 2.35), target: [cx, cy, cz] };
       this.resetCamera();
 
       return animations.map(a => ({ name: a.name, duration: a.duration, channels: a.channels.length }));
@@ -804,8 +870,8 @@ void main() {
         if (nodeIdx >= 0 && nodeIdx < this.model.nodes.length) {
           const wm = this.model.nodes[nodeIdx].worldMat;
           const x = wm[12], y = wm[13], z = wm[14];
-          if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z) && Math.hypot(x, y, z) < 25) {
-            return [x, Math.max(0.08, y), z];
+          if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z) && Math.hypot(x, y, z) < 18) {
+            return [x, Math.max(0.08, Math.min(6.5, y)), z];
           }
         }
       }
@@ -816,13 +882,14 @@ void main() {
     _stepVfx3d(dt) {
       const vb = this._vfxBundle;
       if (!vb) return;
-      this._elapsed += dt;
 
       if (this.layers.par && vb.par_emitters.length) {
         const maxTotal = 240;
         for (let ei = 0; ei < vb.par_emitters.length; ei++) {
           const em = vb.par_emitters[ei];
-          const effRate = Math.max(6, Math.min(48, em.rate > 0 ? em.rate * 0.45 : 14));
+          // Evaluate real Blizzard SDR3 burst emission rate_curve when available!
+          const curveRate = em.rate_curve ? evalScalarCurve(em.rate_curve, this._elapsed, em.peak_rate || em.rate || 18) : (em.peak_rate || em.rate || 18);
+          const effRate = Math.max(curveRate > 0 ? 5 : 0, Math.min(54, curveRate * 0.42));
           this._emitAccum[ei] = (this._emitAccum[ei] || 0) + effRate * dt;
           const toSpawn = Math.floor(this._emitAccum[ei]);
           if (toSpawn <= 0) continue;
@@ -881,7 +948,18 @@ void main() {
       }
       if (m.animations.length) {
         const anim = m.animations[this.animIndex] || m.animations[0];
-        if (this.playing) this.animTime = (this.animTime + dt * this.speed) % anim.duration;
+        if (this.playing) {
+          this.animTime += dt * this.speed;
+          if (this.animTime >= anim.duration) {
+            if (m.seqOrder && m.seqOrder.length > 1) {
+              m.seqCursor = (m.seqCursor + 1) % m.seqOrder.length;
+              this.animIndex = m.seqOrder[m.seqCursor];
+              this.animTime = 0;
+            } else {
+              this.animTime = this.animTime % anim.duration;
+            }
+          }
+        }
         const t = this.animTime;
         const tmpQ = new Float32Array(4);
         for (const ch of anim.channels) {
@@ -950,6 +1028,14 @@ void main() {
       gl.uniform3fv(this.u.emisFactor, p.material.emisFactor);
       const vfxMode = p.material.isAdditive ? 2 : (p.material.isBlend ? 1 : 0);
       gl.uniform1i(this.u.vfxMode, vfxMode);
+
+      // Evaluate real Blizzard SD2V UV-scroll & SDR3 opacity/brightness keyframes!
+      const uvOff = p.material.uvAnim ? evalVec2Curve(p.material.uvAnim, this._elapsed) : [0, 0];
+      const aMult = p.material.alphaAnim ? Math.max(0.08, evalScalarCurve(p.material.alphaAnim, this._elapsed, 1.0)) : 1.0;
+      const bMult = p.material.brightAnim ? Math.max(0.6, evalScalarCurve(p.material.brightAnim, this._elapsed, 1.0)) : 1.0;
+      gl.uniform2f(this.u.uvOffset, uvOff[0], uvOff[1]);
+      gl.uniform1f(this.u.alphaMult, aMult);
+      gl.uniform1f(this.u.brightMult, bMult);
 
       if (p.material.baseTex) {
         gl.activeTexture(gl.TEXTURE0);
@@ -1132,6 +1218,7 @@ void main() {
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
+      if (this.playing) this._elapsed += dt * this.speed;
 
       if (this.autoSpin) this.yaw += dt * 0.35;
 

@@ -592,6 +592,61 @@ def _md34_span(entries: list[tuple[str, int, int, int]], idx_off: int, entry_idx
     return max(0, nxt - entries[entry_idx][1])
 
 
+def extract_md34_vfx_tracks(
+    raw: bytes,
+    entries: list[tuple[str, int, int, int]],
+    idx_off: int,
+) -> tuple[dict[int, dict], dict[int, dict]]:
+    """Extract SD2V (slot 1: UV offset scroll) and SDR3 (slot 5: opacity/brightness/emission rate)
+    keyframe tracks from STC_ chunks keyed by animId (u32).
+    """
+    sd2v_map: dict[int, dict] = {}
+    sdr3_map: dict[int, dict] = {}
+    stc_i = next((i for i, e in enumerate(entries) if e[0] == "STC_"), None)
+    if stc_i is None:
+        return sd2v_map, sdr3_map
+    idx_cnt = len(entries)
+    co, cc, cv = entries[stc_i][1], entries[stc_i][2], entries[stc_i][3]
+    stc_stride = 204 if cv == 4 else (_md34_span(entries, idx_off, stc_i) // max(cc, 1))
+
+    for c in range(cc):
+        base = co + c * stc_stride
+        if base + 120 > len(raw):
+            continue
+        aid_cnt, aid_ref, _ = struct.unpack_from("<III", raw, base + 20)
+        aref_cnt, aref_ref, _ = struct.unpack_from("<III", raw, base + 32)
+        if not (0 < aid_ref < idx_cnt and 0 < aref_ref < idx_cnt and aid_cnt == aref_cnt and aid_cnt > 0):
+            continue
+        aids = struct.unpack_from(f"<{aid_cnt}I", raw, entries[aid_ref][1])
+        arefs = [struct.unpack_from("<HH", raw, entries[aref_ref][1] + j * 4) for j in range(aref_cnt)]
+
+        sd2v_cnt, sd2v_ref, _ = struct.unpack_from("<III", raw, base + 60)
+        sdr3_cnt, sdr3_ref, _ = struct.unpack_from("<III", raw, base + 108)
+        has_sd2v = 0 < sd2v_ref < idx_cnt and entries[sd2v_ref][0] == "SD2V"
+        has_sdr3 = 0 < sdr3_ref < idx_cnt and entries[sdr3_ref][0] == "SDR3"
+
+        for aid, (aidx, atype) in zip(aids, arefs):
+            if atype == 1 and has_sd2v and aidx < sd2v_cnt:
+                sd_off = entries[sd2v_ref][1] + aidx * 32
+                f_cnt, f_ref, _, _, _, k_cnt, k_ref, _ = struct.unpack_from("<8I", raw, sd_off)
+                if f_cnt > 0 and f_cnt == k_cnt and f_ref < idx_cnt and k_ref < idx_cnt:
+                    frames = [round(f / 1000.0, 3) for f in struct.unpack_from(f"<{f_cnt}i", raw, entries[f_ref][1])]
+                    vals = [[round(v, 3) for v in struct.unpack_from("<2f", raw, entries[k_ref][1] + fi * 8)] for fi in range(min(k_cnt, 16))]
+                    if aid not in sd2v_map or len(frames) > len(sd2v_map[aid]["frames"]):
+                        sd2v_map[aid] = {"frames": frames[:16], "vals": vals}
+            elif atype == 5 and has_sdr3 and aidx < sdr3_cnt:
+                sd_off = entries[sdr3_ref][1] + aidx * 32
+                f_cnt, f_ref, _, _, _, k_cnt, k_ref, _ = struct.unpack_from("<8I", raw, sd_off)
+                if f_cnt > 0 and f_cnt == k_cnt and f_ref < idx_cnt and k_ref < idx_cnt:
+                    frames = [round(f / 1000.0, 3) for f in struct.unpack_from(f"<{f_cnt}i", raw, entries[f_ref][1])]
+                    raw_v = struct.unpack_from(f"<{k_cnt}f", raw, entries[k_ref][1])
+                    vals = [round(v, 3) if math.isfinite(v) else 0.0 for v in raw_v[:16]]
+                    if aid not in sdr3_map or len(frames) > len(sdr3_map[aid]["frames"]):
+                        sdr3_map[aid] = {"frames": frames[:16], "vals": vals}
+
+    return sd2v_map, sdr3_map
+
+
 def _extract_md34_animations(
     raw: bytes,
     entries: list[tuple[str, int, int, int]],
@@ -980,16 +1035,29 @@ def convert_m3_to_glb(
         for k in range(mc):
             matm_table.append(struct.unpack_from("<II", b, mo + k * 8))
 
-    def read_layr_tex(mat_base: int, field_off: int) -> str:
+    sd2v_tracks, sdr3_tracks = extract_md34_vfx_tracks(b, entries, idx_off)
+
+    def read_layr_info(mat_base: int, field_off: int) -> dict:
         if mat_base + field_off + 12 > len(b):
-            return ""
+            return {"tex": "", "uv_anim": None, "bright_anim": None}
         c, ref, _ = struct.unpack_from("<III", b, mat_base + field_off)
         if c >= 1 and 0 < ref < idx_cnt and entries[ref][0] == "LAYR":
             lo = entries[ref][1]
             lc, lref, _ = struct.unpack_from("<III", b, lo + 4)
-            if lc > 1:
-                return get_char_str(lref)
-        return ""
+            tex = get_char_str(lref) if lc > 1 else ""
+            # Verified LAYR v26 offsets: +52 = SDR3 brightness/opacity animId, +192 = SD2V UV offset animId
+            bright_anim = None
+            uv_anim = None
+            if lo + 56 <= len(b):
+                b_aid = struct.unpack_from("<I", b, lo + 52)[0]
+                if b_aid in sdr3_tracks:
+                    bright_anim = sdr3_tracks[b_aid]
+            if lo + 196 <= len(b):
+                u_aid = struct.unpack_from("<I", b, lo + 192)[0]
+                if u_aid in sd2v_tracks:
+                    uv_anim = sd2v_tracks[u_aid]
+            return {"tex": tex, "uv_anim": uv_anim, "bright_anim": bright_anim}
+        return {"tex": "", "uv_anim": None, "bright_anim": None}
 
     blend_labels = {0: "Opaque", 1: "AlphaBlend", 2: "Add", 3: "AlphaAdd", 4: "Mod", 5: "Mod2x"}
     mat_defs: list[dict] = []
@@ -1001,17 +1069,25 @@ def convert_m3_to_glb(
             name_ref = struct.unpack_from("<I", b, base + 4)[0] if base + 8 <= len(b) else 0
             mat_name = get_char_str(name_ref) or f"{m3_path.stem}_mat_{m}"
             m_flags, m_blend = struct.unpack_from("<II", b, base + 16) if base + 24 <= len(b) else (0, 0)
+            l_diff = read_layr_info(base, 52)
+            l_emis = read_layr_info(base, 100)
+            l_a1 = read_layr_info(base, 148)
+            l_a2 = read_layr_info(base, 160)
+            l_norm = read_layr_info(base, 172)
             mat_defs.append(
                 {
                     "name": mat_name,
                     "flags": m_flags,
                     "blend": m_blend,
                     "blend_name": blend_labels.get(m_blend, f"Mode_{m_blend}"),
-                    "diff": read_layr_tex(base, 52),
-                    "emis": read_layr_tex(base, 100),
-                    "alpha1": read_layr_tex(base, 148),
-                    "alpha2": read_layr_tex(base, 160),
-                    "norm": read_layr_tex(base, 172),
+                    "diff": l_diff["tex"],
+                    "emis": l_emis["tex"],
+                    "alpha1": l_a1["tex"],
+                    "alpha2": l_a2["tex"],
+                    "norm": l_norm["tex"],
+                    "uv_anim": l_emis["uv_anim"] or l_diff["uv_anim"] or l_a1["uv_anim"],
+                    "bright_anim": l_emis["bright_anim"] or l_diff["bright_anim"],
+                    "alpha_anim": l_a1["bright_anim"] or l_a2["bright_anim"],
                 }
             )
 
@@ -1158,11 +1234,20 @@ def convert_m3_to_glb(
                     mat_obj["emissiveFactor"] = [1.0, 1.0, 1.0]
                 mat_obj["alphaMode"] = "BLEND"
                 mat_obj["doubleSided"] = True
-                mat_obj["extras"] = {
+                emissive_only = bool(mat_def["emis"]) and not bool(mat_def["diff"])
+                extras_d: dict = {
                     "hos_blend": blend_name,
                     "hos_blend_raw": blend_raw,
                     "hos_mat_flags": hex(int(mat_def.get("flags", 0))),
+                    "hos_emissive_only": emissive_only,
                 }
+                if mat_def.get("uv_anim"):
+                    extras_d["hos_uv_anim"] = mat_def["uv_anim"]
+                if mat_def.get("bright_anim"):
+                    extras_d["hos_bright_anim"] = mat_def["bright_anim"]
+                if mat_def.get("alpha_anim"):
+                    extras_d["hos_alpha_anim"] = mat_def["alpha_anim"]
+                mat_obj["extras"] = extras_d
             else:
                 diff_tex_idx = embed_texture(mat_def["diff"], opaque_alpha=True)
                 emis_tex_idx = embed_texture(mat_def["emis"], opaque_alpha=True)
