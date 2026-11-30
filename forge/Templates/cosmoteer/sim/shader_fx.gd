@@ -16,6 +16,12 @@ const SHADER_PATHS := {
 	"tractor_beam": "res://assets/shaders/tractor_beam.gdshader",
 	"planet_halo": "res://assets/shaders/planet_halo.gdshader",
 	"nebula_shroud": "res://assets/shaders/nebula_shroud.gdshader",
+	"resonance_beam": "res://assets/shaders/resonance_beam.gdshader",
+	"electric_lightning": "res://assets/shaders/electric_lightning.gdshader",
+	"ftl_warp": "res://assets/shaders/ftl_warp.gdshader",
+	"heat_shimmer": "res://assets/shaders/heat_shimmer.gdshader",
+	"railgun_ring": "res://assets/shaders/railgun_ring.gdshader",
+	"mine_armed": "res://assets/shaders/mine_armed.gdshader",
 }
 
 var shaders: Dictionary = {}
@@ -78,8 +84,14 @@ func _build_layers() -> void:
 		"thruster_plume": 24,
 		"shield_arc": 12,
 		"fire_effect": 20,
+		"heat_shimmer": 20,
 		"ion_beam": 12,
+		"resonance_beam": 12,
 		"tractor_beam": 12,
+		"electric_lightning": 12,
+		"railgun_ring": 16,
+		"mine_armed": 12,
+		"ftl_warp": 8,
 		"shockwave": 10,
 	}
 	for k in caps:
@@ -133,11 +145,15 @@ func sync(view: Control) -> void:
 	_sync_thruster_plumes(battle, view, cam, zoom, vp_center)
 	# 4. Arc Energy Shields
 	_sync_shields(battle, view, cam, zoom, vp_center)
-	# 5. Ship Fires
+	# 5. Ship Fires & Thermal Heat / Scorched / Fire Foam Shimmer
 	_sync_fires(battle, view, cam, zoom, vp_center)
+	_sync_heat_and_statuses(battle, view, cam, zoom, vp_center)
 	# 6. Ion / Resonance / Tractor / Manipulator / Mining Beams
 	_sync_beams(battle, view, cam, zoom, vp_center)
-	# 7. Shockwaves (HE / EMP / Nuke / Reactor Meltdown)
+	# 7. Electric Lightning (Disruptor / EMP), Railgun Rings / Chaingun Tracers, Armed Mines & FTL Warp
+	_sync_projectile_fx(battle, view, cam, zoom, vp_center)
+	_sync_ftl_warp(battle, view, cam, zoom, vp_center)
+	# 8. Shockwaves (HE / EMP / Nuke / Reactor Meltdown)
 	_sync_shockwaves(battle, view, cam, zoom, vp_center)
 
 
@@ -304,6 +320,7 @@ func _sync_fires(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_
 func _sync_beams(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
 	var used_ion := 0
 	var used_trac := 0
+	var used_res := 0
 	for beam in battle.ion_beams:
 		var bkind := str(beam.get("beam_kind", "ion"))
 		var a := _world_to_screen(Vector2(beam.from), cam, zoom, vp_center)
@@ -313,6 +330,37 @@ func _sync_beams(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_
 		if dist < 2.0:
 			continue
 		var strength := clampf(float(beam.get("strength", 1.0)), 0.4, 3.0)
+		if bkind == "resonance":
+			var qr := _acquire("resonance_beam", used_res)
+			if qr != null:
+				var r_thick := maxf(14.0, 22.0 * sqrt(strength))
+				qr.size = Vector2(dist, r_thick)
+				qr.pivot_offset = Vector2(0.0, r_thick * 0.5)
+				qr.position = a - qr.pivot_offset
+				qr.rotation = delta.angle()
+				var rmat: ShaderMaterial = qr.material as ShaderMaterial
+				if rmat != null:
+					rmat.set_shader_parameter("intensity", strength)
+					rmat.set_shader_parameter("dilation", clampf((strength - 0.5) * 0.65, 0.2, 1.0))
+					rmat.set_shader_parameter("fade_alpha", 1.0)
+					rmat.set_shader_parameter("hit_mode", 0.0)
+				qr.visible = true
+				used_res += 1
+			var qh := _acquire("resonance_beam", used_res)
+			if qh != null:
+				var hr := maxf(16.0, 2.2 * zoom * sqrt(strength))
+				qh.position = b - Vector2(hr, hr)
+				qh.size = Vector2(hr * 2.0, hr * 2.0)
+				qh.pivot_offset = Vector2(hr, hr)
+				qh.rotation = 0.0
+				var hmat: ShaderMaterial = qh.material as ShaderMaterial
+				if hmat != null:
+					hmat.set_shader_parameter("intensity", strength)
+					hmat.set_shader_parameter("fade_alpha", 0.95)
+					hmat.set_shader_parameter("hit_mode", 1.0)
+				qh.visible = true
+				used_res += 1
+			continue
 		var is_tractor := bkind in ["tractor", "manipulator"]
 		var q := _acquire("tractor_beam" if is_tractor else "ion_beam", used_trac if is_tractor else used_ion)
 		if q == null:
@@ -336,10 +384,7 @@ func _sync_beams(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_
 					mat.set_shader_parameter("pull_direction", -1.0)
 			else:
 				mat.set_shader_parameter("intensity", strength)
-				if bkind == "resonance":
-					mat.set_shader_parameter("base_color", Color("#ff7c24"))
-					mat.set_shader_parameter("highlight_color", Color("#fff5c0"))
-				elif bkind == "mining":
+				if bkind == "mining":
 					mat.set_shader_parameter("base_color", Color("#ffd53d"))
 					mat.set_shader_parameter("highlight_color", Color("#fffbe0"))
 				else:
@@ -352,6 +397,192 @@ func _sync_beams(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_
 			used_ion += 1
 	_hide_unused("ion_beam", used_ion)
 	_hide_unused("tractor_beam", used_trac)
+	_hide_unused("resonance_beam", used_res)
+
+
+func _sync_heat_and_statuses(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
+	var used := 0
+	for ship in [battle.player, battle.enemy]:
+		for uid_key in ship.get("parts", {}):
+			var part: Dictionary = ship.parts[uid_key]
+			if float(part.hp) <= 0.0:
+				continue
+			var foam := float(part.get("fire_foam", 0.0))
+			var scorch := float(part.get("scorched", 0.0))
+			var heat_v := float(part.get("heat", 0.0)) / 100.0
+			var oc_hot := 0.55 if bool(part.get("overclocked", false)) else 0.0
+			var mode := -1.0
+			var inten := 0.0
+			if foam > 0.08:
+				mode = 2.0
+				inten = clampf(foam, 0.25, 1.2)
+			elif maxf(heat_v, oc_hot) > 0.22:
+				mode = 0.0
+				inten = clampf(maxf(heat_v, oc_hot), 0.25, 1.35)
+			elif scorch > 0.08:
+				mode = 1.0
+				inten = clampf(scorch, 0.25, 1.1)
+			if mode < 0.0:
+				continue
+			var q := _acquire("heat_shimmer", used)
+			if q == null:
+				break
+			var pworld := Vector2(ship.position) + (Vector2(part.cell) + Vector2(part.size) * 0.5 - Vector2(ship.center_of_mass)).rotated(float(ship.heading))
+			var scr := _world_to_screen(pworld, cam, zoom, vp_center)
+			var rad := maxf(10.0, maxf(float(part.size.x), float(part.size.y)) * zoom * 0.85)
+			q.position = scr - Vector2(rad, rad)
+			q.size = Vector2(rad * 2.0, rad * 2.0)
+			q.pivot_offset = Vector2(rad, rad)
+			q.rotation = 0.0
+			var mat: ShaderMaterial = q.material as ShaderMaterial
+			if mat != null:
+				mat.set_shader_parameter("status_mode", mode)
+				mat.set_shader_parameter("intensity", inten)
+				mat.set_shader_parameter("seed_offset", fmod(float(int(uid_key)) * 0.43, 12.0))
+			q.visible = true
+			used += 1
+	_hide_unused("heat_shimmer", used)
+
+
+func _sync_projectile_fx(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
+	var used_elec := 0
+	var used_ring := 0
+	var used_mine := 0
+	var now := float(battle.elapsed)
+	for bi in battle.projectiles.size():
+		var bolt: Dictionary = battle.projectiles[bi]
+		var bkind := str(bolt.get("kind", ""))
+		var pos := _world_to_screen(Vector2(bolt.pos), cam, zoom, vp_center)
+		var vel := Vector2(bolt.get("velocity", Vector2.RIGHT))
+		var ang := vel.angle() if vel.length_squared() > 0.01 else 0.0
+		if bool(bolt.get("is_mine", false)) or bkind == "mine":
+			var qm := _acquire("mine_armed", used_mine)
+			if qm != null:
+				var armed := bool(bolt.get("mine_armed", false))
+				var mr := maxf(14.0, (3.2 if armed else 1.8) * zoom)
+				qm.position = pos - Vector2(mr, mr)
+				qm.size = Vector2(mr * 2.0, mr * 2.0)
+				qm.pivot_offset = Vector2(mr, mr)
+				qm.rotation = 0.0
+				var mmat: ShaderMaterial = qm.material as ShaderMaterial
+				if mmat != null:
+					mmat.set_shader_parameter("armed_state", 1.0 if armed else 0.45)
+					mmat.set_shader_parameter("ring_color", Color("#ff3b28") if armed else Color("#ffaa38"))
+				qm.visible = true
+				used_mine += 1
+		elif bkind == "disruptor" or bkind == "missile_emp":
+			var qe := _acquire("electric_lightning", used_elec)
+			if qe != null:
+				var elen := maxf(24.0, (4.2 if bkind == "missile_emp" else 3.0) * zoom)
+				var ewid := maxf(14.0, 1.5 * zoom)
+				qe.size = Vector2(elen, ewid)
+				qe.pivot_offset = Vector2(elen * 0.5, ewid * 0.5)
+				qe.position = pos - qe.pivot_offset
+				qe.rotation = ang
+				var emat: ShaderMaterial = qe.material as ShaderMaterial
+				if emat != null:
+					emat.set_shader_parameter("outer_color", Color("#62d8ff") if bkind == "missile_emp" else Color("#d8ff24"))
+					emat.set_shader_parameter("bloom_color", Color("#4c8dff") if bkind == "missile_emp" else Color("#5ce8ff"))
+					emat.set_shader_parameter("intensity", 1.25)
+					emat.set_shader_parameter("seed_offset", float(bi) * 1.37)
+				qe.visible = true
+				used_elec += 1
+		elif bkind == "railgun" or bkind == "chaingun":
+			var qr := _acquire("railgun_ring", used_ring)
+			if qr != null:
+				var is_cg := bkind == "chaingun"
+				var rlen := maxf(18.0, (3.8 if is_cg else 2.8) * zoom)
+				var rwid := maxf(12.0, (0.95 if is_cg else 2.8) * zoom)
+				qr.size = Vector2(rlen, rwid)
+				qr.pivot_offset = Vector2(rlen * 0.5, rwid * 0.5)
+				qr.position = pos - qr.pivot_offset
+				qr.rotation = ang
+				var rmat: ShaderMaterial = qr.material as ShaderMaterial
+				if rmat != null:
+					rmat.set_shader_parameter("mode", 1.0 if is_cg else 0.0)
+					rmat.set_shader_parameter("progress", fposmod(now * (4.2 if is_cg else 2.8) + float(bi) * 0.31, 1.0))
+					rmat.set_shader_parameter("color1", Color("#ff8828") if is_cg else Color("#62e8ff"))
+					rmat.set_shader_parameter("color2", Color("#fff6c4") if is_cg else Color("#eefcff"))
+					rmat.set_shader_parameter("intensity", 1.2)
+				qr.visible = true
+				used_ring += 1
+	# Also trigger electric_lightning arcs on recent EMP blasts
+	for ev in battle.events:
+		if str(ev.get("kind", "")) == "blast" and str(ev.get("blast_kind", "")) == "emp" and ev.has("pos"):
+			var age := now - float(ev.get("time", 0.0))
+			if age >= 0.0 and age <= 0.65:
+				var qe2 := _acquire("electric_lightning", used_elec)
+				if qe2 != null:
+					var pos2 := _world_to_screen(Vector2(ev.pos), cam, zoom, vp_center)
+					var span := maxf(36.0, float(ev.get("radius", 6.0)) * zoom * 1.6)
+					qe2.size = Vector2(span, span * 0.55)
+					qe2.pivot_offset = qe2.size * 0.5
+					qe2.position = pos2 - qe2.pivot_offset
+					qe2.rotation = age * 4.5
+					var emat2: ShaderMaterial = qe2.material as ShaderMaterial
+					if emat2 != null:
+						emat2.set_shader_parameter("outer_color", Color("#72c8ff"))
+						emat2.set_shader_parameter("bloom_color", Color("#b580ff"))
+						emat2.set_shader_parameter("intensity", 1.35 * (1.0 - age / 0.65))
+					qe2.visible = true
+					used_elec += 1
+	_hide_unused("electric_lightning", used_elec)
+	_hide_unused("railgun_ring", used_ring)
+	_hide_unused("mine_armed", used_mine)
+
+
+func _sync_ftl_warp(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:
+	var used := 0
+	var now := float(battle.elapsed)
+	# 1) Active FTL Warp jump light-speed distortion bursts
+	for ev in battle.events:
+		if str(ev.get("kind", "")) != "ftl_warp" or not ev.has("pos"):
+			continue
+		var age := now - float(ev.get("time", 0.0))
+		var dur := 1.35
+		if age < 0.0 or age > dur:
+			continue
+		var q := _acquire("ftl_warp", used)
+		if q == null:
+			break
+		var t := clampf(age / dur, 0.0, 1.0)
+		var pos := _world_to_screen(Vector2(ev.pos), cam, zoom, vp_center)
+		var r_px := maxf(32.0, float(ev.get("radius", 9.0)) * zoom * (0.65 + 1.05 * t))
+		q.size = Vector2(r_px * 2.4, r_px * 1.6)
+		q.pivot_offset = q.size * 0.5
+		q.position = pos - q.pivot_offset
+		var jdir := Vector2(ev.get("jump_dir", Vector2.RIGHT))
+		q.rotation = jdir.angle() if jdir.length_squared() > 0.01 else 0.0
+		var mat: ShaderMaterial = q.material as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("mode", 0.0)
+			mat.set_shader_parameter("progress", t)
+			mat.set_shader_parameter("intensity", 1.35 * (1.0 - t * 0.45))
+		q.visible = true
+		used += 1
+	# 2) Live Hyperdrive Beacon harmonic polar rings on operational beacons
+	for ship in [battle.player, battle.enemy]:
+		for uid in ship.get("ids", {}).get("cosmoteer.hyperdrive_beacon", []):
+			var bp: Dictionary = ship.parts[uid]
+			if float(bp.get("hp", 0.0)) <= 0.0 or bool(bp.get("severed", false)):
+				continue
+			var qb := _acquire("ftl_warp", used)
+			if qb == null:
+				break
+			var bworld := Vector2(ship.position) + (Vector2(bp.cell) + Vector2(bp.size) * 0.5 - Vector2(ship.center_of_mass)).rotated(float(ship.heading))
+			var scr := _world_to_screen(bworld, cam, zoom, vp_center)
+			var rad := maxf(24.0, 5.5 * zoom)
+			qb.position = scr - Vector2(rad, rad)
+			qb.size = Vector2(rad * 2.0, rad * 2.0)
+			qb.pivot_offset = Vector2(rad, rad)
+			qb.rotation = 0.0
+			var bmat: ShaderMaterial = qb.material as ShaderMaterial
+			if bmat != null:
+				bmat.set_shader_parameter("mode", 1.0)
+				bmat.set_shader_parameter("intensity", 0.85)
+			qb.visible = true
+			used += 1
+	_hide_unused("ftl_warp", used)
 
 
 func _sync_shockwaves(battle: Variant, _view: Control, cam: Vector2, zoom: float, vp_center: Vector2) -> void:

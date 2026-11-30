@@ -12,7 +12,8 @@ class ShaderExtractionTests(unittest.TestCase):
         cat = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
         summary = cat["summary"]
         self.assertGreaterEqual(summary["total_original_shaders"], 149)
-        self.assertEqual(summary["restored_gdshaders"], 8)
+        self.assertEqual(summary["restored_gdshaders"], 14)
+        self.assertGreaterEqual(summary["covered_original_sources"], 41)
         self.assertEqual(len(cat["shaders"]), summary["total_original_shaders"])
         for port in cat["restored_ports"]:
             self.assertTrue(port["exists"], f"missing restored gdshader: {port['gdshader']}")

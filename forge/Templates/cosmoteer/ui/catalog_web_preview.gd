@@ -15,6 +15,12 @@ const SHIELD_ARC_SHADER_PATH := "res://assets/shaders/shield_arc.gdshader"
 const THRUSTER_PLUME_SHADER_PATH := "res://assets/shaders/thruster_plume.gdshader"
 const FIRE_EFFECT_SHADER_PATH := "res://assets/shaders/fire_effect.gdshader"
 const SHOCKWAVE_SHADER_PATH := "res://assets/shaders/shockwave.gdshader"
+const RESONANCE_BEAM_SHADER_PATH := "res://assets/shaders/resonance_beam.gdshader"
+const ELECTRIC_LIGHTNING_SHADER_PATH := "res://assets/shaders/electric_lightning.gdshader"
+const FTL_WARP_SHADER_PATH := "res://assets/shaders/ftl_warp.gdshader"
+const HEAT_SHIMMER_SHADER_PATH := "res://assets/shaders/heat_shimmer.gdshader"
+const RAILGUN_RING_SHADER_PATH := "res://assets/shaders/railgun_ring.gdshader"
+const MINE_ARMED_SHADER_PATH := "res://assets/shaders/mine_armed.gdshader"
 
 const BG_COLOR := Color("#040a13")
 const GRID_COLOR := Color(0.20, 0.48, 0.68, 0.30)
@@ -60,6 +66,19 @@ var _fg_overlay: FgOverlay2D
 var _beam_rect: ColorRect
 var _beam_mat: ShaderMaterial
 var _tractor_mat: ShaderMaterial
+var _resonance_beam_mat: ShaderMaterial
+var _resonance_hit_rect: ColorRect
+var _resonance_hit_mat: ShaderMaterial
+var _lightning_rect: ColorRect
+var _lightning_mat: ShaderMaterial
+var _ftl_warp_rect: ColorRect
+var _ftl_warp_mat: ShaderMaterial
+var _heat_shimmer_rect: ColorRect
+var _heat_shimmer_mat: ShaderMaterial
+var _railgun_ring_rect: ColorRect
+var _railgun_ring_mat: ShaderMaterial
+var _mine_ring_rect: ColorRect
+var _mine_ring_mat: ShaderMaterial
 var _plume_rects: Array[ColorRect] = []
 var _plume_mats: Array[ShaderMaterial] = []
 var _plume_mask_tex: Texture2D = null
@@ -263,6 +282,21 @@ func _load_shaders() -> void:
 	_dmg_fire_mat.shader = load(FIRE_EFFECT_SHADER_PATH) as Shader
 	_shockwave_mat = ShaderMaterial.new()
 	_shockwave_mat.shader = load(SHOCKWAVE_SHADER_PATH) as Shader
+	_resonance_beam_mat = ShaderMaterial.new()
+	_resonance_beam_mat.shader = load(RESONANCE_BEAM_SHADER_PATH) as Shader
+	_resonance_hit_mat = ShaderMaterial.new()
+	_resonance_hit_mat.shader = load(RESONANCE_BEAM_SHADER_PATH) as Shader
+	_resonance_hit_mat.set_shader_parameter("hit_mode", 1.0)
+	_lightning_mat = ShaderMaterial.new()
+	_lightning_mat.shader = load(ELECTRIC_LIGHTNING_SHADER_PATH) as Shader
+	_ftl_warp_mat = ShaderMaterial.new()
+	_ftl_warp_mat.shader = load(FTL_WARP_SHADER_PATH) as Shader
+	_heat_shimmer_mat = ShaderMaterial.new()
+	_heat_shimmer_mat.shader = load(HEAT_SHIMMER_SHADER_PATH) as Shader
+	_railgun_ring_mat = ShaderMaterial.new()
+	_railgun_ring_mat.shader = load(RAILGUN_RING_SHADER_PATH) as Shader
+	_mine_ring_mat = ShaderMaterial.new()
+	_mine_ring_mat.shader = load(MINE_ARMED_SHADER_PATH) as Shader
 
 	_add_canvas_mat = CanvasItemMaterial.new()
 	_add_canvas_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -315,6 +349,48 @@ func _build_scene_graph() -> void:
 	_beam_rect.z_index = 5
 	_beam_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_part_root.add_child(_beam_rect)
+
+	_resonance_hit_rect = ColorRect.new()
+	_resonance_hit_rect.material = _resonance_hit_mat
+	_resonance_hit_rect.visible = false
+	_resonance_hit_rect.z_index = 6
+	_resonance_hit_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_resonance_hit_rect)
+
+	_lightning_rect = ColorRect.new()
+	_lightning_rect.material = _lightning_mat
+	_lightning_rect.visible = false
+	_lightning_rect.z_index = 6
+	_lightning_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_lightning_rect)
+
+	_ftl_warp_rect = ColorRect.new()
+	_ftl_warp_rect.material = _ftl_warp_mat
+	_ftl_warp_rect.visible = false
+	_ftl_warp_rect.z_index = 6
+	_ftl_warp_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_ftl_warp_rect)
+
+	_heat_shimmer_rect = ColorRect.new()
+	_heat_shimmer_rect.material = _heat_shimmer_mat
+	_heat_shimmer_rect.visible = false
+	_heat_shimmer_rect.z_index = 6
+	_heat_shimmer_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_heat_shimmer_rect)
+
+	_railgun_ring_rect = ColorRect.new()
+	_railgun_ring_rect.material = _railgun_ring_mat
+	_railgun_ring_rect.visible = false
+	_railgun_ring_rect.z_index = 6
+	_railgun_ring_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_railgun_ring_rect)
+
+	_mine_ring_rect = ColorRect.new()
+	_mine_ring_rect.material = _mine_ring_mat
+	_mine_ring_rect.visible = false
+	_mine_ring_rect.z_index = 6
+	_mine_ring_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_part_root.add_child(_mine_ring_rect)
 
 	_shield_rect = ColorRect.new()
 	_shield_rect.material = _shield_mat
@@ -1126,24 +1202,119 @@ func _process(delta: float) -> void:
 	var beam_active := has_weapon and is_beam and int(sim.hp) > 0 and (phase == "fire" or fimp > 0.04)
 	var is_mining_twin := str(rig.get("trail", "")) == "mining_twin"
 	var is_res_tex := str(rig.get("trail", "")) == "resonance_beam"
-	_beam_rect.visible = beam_active and not is_mining_twin and not is_res_tex
+	_beam_rect.visible = beam_active and not is_mining_twin
+	_resonance_hit_rect.visible = beam_active and is_res_tex
 	if _beam_rect.visible:
 		var is_trac := part_id.contains("tractor")
-		_beam_rect.material = _tractor_mat if is_trac else _beam_mat
+		_beam_rect.material = _resonance_beam_mat if is_res_tex else (_tractor_mat if is_trac else _beam_mat)
 		var m_fl: Vector2 = WeaponRigs.muzzle_local_offset(part_id, 0)
 		var m_pos := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, m_fl, CELL_PX, 0.0)
 		var blen := 215.0
-		var bw := (56.0 if is_trac else (20.0 + fimp * 12.0)) * (1.25 if overclock_on else 1.0)
+		var bw := (56.0 if is_trac else (34.0 if is_res_tex else (20.0 + fimp * 12.0))) * (1.25 if overclock_on else 1.0)
 		_beam_rect.size = Vector2(blen, bw)
 		# Rotate around muzzle point: offset perpendicular by -bw*0.5
 		_beam_rect.position = m_pos - fwd.orthogonal() * (bw * 0.5)
 		_beam_rect.rotation = fire_angle
-		if is_trac:
+		if is_res_tex:
+			_resonance_beam_mat.set_shader_parameter("intensity", (1.05 + fimp * 0.6) * (1.3 if overclock_on else 1.0))
+			_resonance_beam_mat.set_shader_parameter("dilation", 0.85 if overclock_on else 0.55)
+			_resonance_beam_mat.set_shader_parameter("fade_alpha", 1.0)
+			_resonance_beam_mat.set_shader_parameter("hit_mode", 0.0)
+			var hit_p := m_pos + fwd * blen
+			var hsz := 74.0 * (1.25 if overclock_on else 1.0)
+			_resonance_hit_rect.size = Vector2(hsz, hsz)
+			_resonance_hit_rect.position = hit_p - Vector2(hsz * 0.5, hsz * 0.5)
+			_resonance_hit_mat.set_shader_parameter("intensity", 1.35 if overclock_on else 1.0)
+			_resonance_hit_mat.set_shader_parameter("fade_alpha", 0.95)
+		elif is_trac:
 			_tractor_mat.set_shader_parameter("beam_length", blen)
 		else:
 			_beam_mat.set_shader_parameter("base_color", weapon_color)
 			_beam_mat.set_shader_parameter("intensity", (0.88 + fimp * 0.65) * (1.25 if overclock_on else 1.0))
 			_beam_rect.material.set_shader_parameter("beam_length", blen)
+
+	# REA-Restored Electric Lightning Shader (Disruptor & EMP Missile)
+	var is_elec_part := part_id == "cosmoteer.disruptor" or part_id == "cosmoteer.missile_launcher_emp"
+	var show_elec := is_elec_part and int(sim.hp) > 0 and (phase == "fire" or phase == "charge" or fimp > 0.05)
+	_lightning_rect.visible = show_elec
+	if show_elec:
+		var m_fl_e: Vector2 = WeaponRigs.muzzle_local_offset(part_id, 0)
+		var m_pos_e := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, m_fl_e, CELL_PX, 0.0)
+		var elen := 175.0
+		var ewid := 56.0
+		_lightning_rect.size = Vector2(elen, ewid)
+		_lightning_rect.position = m_pos_e - fwd.orthogonal() * (ewid * 0.5)
+		_lightning_rect.rotation = fire_angle
+		var is_emp_m := part_id == "cosmoteer.missile_launcher_emp"
+		_lightning_mat.set_shader_parameter("outer_color", Color("#62d8ff") if is_emp_m else Color("#d8ff24"))
+		_lightning_mat.set_shader_parameter("bloom_color", Color("#9a6cff") if is_emp_m else Color("#5ce8ff"))
+		_lightning_mat.set_shader_parameter("intensity", (0.85 + 0.55 * fimp) * (1.25 if overclock_on else 1.0))
+
+	# REA-Restored FTL Warp & Hyperdrive Beacon Shader
+	var is_ftl_part := part_id.contains("hyperdrive")
+	var show_ftl := is_ftl_part and int(sim.hp) > 0 and phase != "offline" and (phase == "charge" or phase == "fire" or fimp > 0.04 or part_id == "cosmoteer.hyperdrive_beacon")
+	_ftl_warp_rect.visible = show_ftl
+	if show_ftl:
+		var is_beacon := part_id == "cosmoteer.hyperdrive_beacon"
+		var fsz := maxf(dw, dh) * (2.25 if is_beacon else 2.6)
+		_ftl_warp_rect.size = Vector2(fsz, fsz * (1.0 if is_beacon else 0.78))
+		_ftl_warp_rect.position = -_ftl_warp_rect.size * 0.5
+		_ftl_warp_rect.rotation = 0.0 if is_beacon else -PI * 0.5
+		_ftl_warp_mat.set_shader_parameter("mode", 1.0 if is_beacon else 0.0)
+		_ftl_warp_mat.set_shader_parameter("progress", fposmod(sim_time * 0.85, 1.0) if phase == "fire" else maxf(0.25, float(sim.charge)))
+		_ftl_warp_mat.set_shader_parameter("intensity", 1.15 if (phase == "fire" or fimp > 0.1) else 0.78)
+
+	# REA-Restored Thermal Heat / Radiator / Overclock / Fire Foam Shimmer Shader
+	var is_foam_part := part_id == "cosmoteer.fire_extinguisher"
+	var is_thermal_part := part_id.contains("radiator") or part_id.contains("heat_") or part_id.contains("thermal_battery")
+	var show_heat := int(sim.hp) > 0 and phase != "offline" and (overclock_on or ((is_thermal_part or is_foam_part) and (phase == "charge" or phase == "fire" or fimp > 0.05)))
+	_heat_shimmer_rect.visible = show_heat
+	if show_heat:
+		var hsz2 := maxf(dw, dh) * 1.45
+		_heat_shimmer_rect.size = Vector2(hsz2, hsz2)
+		_heat_shimmer_rect.position = Vector2(-hsz2 * 0.5, -hsz2 * 0.5)
+		_heat_shimmer_mat.set_shader_parameter("status_mode", 2.0 if is_foam_part else 0.0)
+		_heat_shimmer_mat.set_shader_parameter("intensity", 1.15 if (phase == "fire" or overclock_on) else 0.75)
+
+	# REA-Restored Railgun Distortion Ring & Chaingun Incandescent Tracer Shader
+	var is_rg := part_id == "cosmoteer.railgun_launcher"
+	var is_cg := part_id == "cosmoteer.chaingun"
+	var show_rg := (is_rg or is_cg) and int(sim.hp) > 0 and (phase == "fire" or fimp > 0.08)
+	_railgun_ring_rect.visible = show_rg
+	if show_rg:
+		var m_fl_r: Vector2 = WeaponRigs.muzzle_local_offset(part_id, 0)
+		var m_pos_r := WeaponRigs.muzzle_world_from_pivot(pivot_px, fwd, m_fl_r, CELL_PX, recoil)
+		if is_cg:
+			var clen := 185.0
+			var cwid := 26.0
+			_railgun_ring_rect.size = Vector2(clen, cwid)
+			_railgun_ring_rect.position = m_pos_r - fwd.orthogonal() * (cwid * 0.5)
+			_railgun_ring_rect.rotation = fire_angle
+			_railgun_ring_mat.set_shader_parameter("mode", 1.0)
+			_railgun_ring_mat.set_shader_parameter("progress", fposmod(sim_time * 4.5, 1.0))
+			_railgun_ring_mat.set_shader_parameter("color1", Color("#ff8828"))
+			_railgun_ring_mat.set_shader_parameter("color2", Color("#fff6c4"))
+			_railgun_ring_mat.set_shader_parameter("intensity", 1.25)
+		else:
+			var rsz := 112.0
+			_railgun_ring_rect.size = Vector2(rsz, rsz)
+			_railgun_ring_rect.position = m_pos_r + fwd * 64.0 - Vector2(rsz * 0.5, rsz * 0.5)
+			_railgun_ring_rect.rotation = fire_angle
+			_railgun_ring_mat.set_shader_parameter("mode", 0.0)
+			_railgun_ring_mat.set_shader_parameter("progress", clampf(1.0 - fimp, 0.1, 0.92))
+			_railgun_ring_mat.set_shader_parameter("color1", Color("#62e8ff"))
+			_railgun_ring_mat.set_shader_parameter("color2", Color("#eefcff"))
+			_railgun_ring_mat.set_shader_parameter("intensity", 1.35)
+
+	# REA-Restored Armed Proximity Mine Polar Ring Shader
+	var show_mine := (part_id == "cosmoteer.missile_launcher_mine") and int(sim.hp) > 0 and (phase == "fire" or fimp > 0.05 or _active_shots.size() > 0)
+	_mine_ring_rect.visible = show_mine
+	if show_mine:
+		var m_center := Vector2(_active_shots[0].pos) if _active_shots.size() > 0 else (pivot_px + fwd * (3.2 * CELL_PX))
+		var mrsz := 124.0
+		_mine_ring_rect.size = Vector2(mrsz, mrsz)
+		_mine_ring_rect.position = m_center - Vector2(mrsz * 0.5, mrsz * 0.5)
+		_mine_ring_mat.set_shader_parameter("armed_state", 1.0)
 
 	# GPU Thruster Plume Shaders at EXACT .rules Nozzle Exit(s) (1-way, 2-way, 3-way, Boost, Huge, M.R.T.)
 	var show_plume := has_trig and int(sim.hp) > 0 and phase != "offline" and (phase == "charge" or phase == "fire" or fimp > 0.03)

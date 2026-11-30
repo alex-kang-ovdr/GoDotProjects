@@ -20,6 +20,12 @@
     "assets/shaders/planet_halo.gdshader",
     "assets/shaders/nebula_shroud.gdshader",
     "assets/shaders/cosmoteer_bump_lit.gdshader",
+    "assets/shaders/resonance_beam.gdshader",
+    "assets/shaders/electric_lightning.gdshader",
+    "assets/shaders/ftl_warp.gdshader",
+    "assets/shaders/heat_shimmer.gdshader",
+    "assets/shaders/railgun_ring.gdshader",
+    "assets/shaders/mine_armed.gdshader",
     "assets/bundled/sfx/manifest.json",
     "assets/bundled/sfx/destroyed.txt",
     "assets/bundled/sfx/engine_room.txt",
@@ -51,7 +57,8 @@
     "data/dll_mechanics.json",
     "data/shader_catalog.json",
     "data/asset_index.json",
-    "data/extracted_rules.json"
+    "data/extracted_rules.json",
+    "data/rea_reconstruction.json"
   ],
   "guideOrder": [
     "sim/asset_loader.gd",

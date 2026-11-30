@@ -1456,6 +1456,42 @@ static func get_dll_mechanics() -> Dictionary:
 	return {}
 
 
+const REA_RECONSTRUCTION_PATH := "res://data/rea_reconstruction.json"
+static var _rea_cache: Dictionary = {}
+
+
+## Load morluto/rea canonical managed-assembly reconstruction manifest (Cosmoteer.dll + HalflingCore.dll).
+static func get_rea_reconstruction() -> Dictionary:
+	if not _rea_cache.is_empty():
+		return _rea_cache
+	if FileAccess.file_exists(REA_RECONSTRUCTION_PATH):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(REA_RECONSTRUCTION_PATH))
+		if parsed is Dictionary:
+			_rea_cache = parsed
+			return _rea_cache
+	return {}
+
+
+## Cosmoteer chaingun.rules + REA-verified Weapon.TryFireSyncStep hyperbolic RateOfFire ramp:
+## FireInterval = BaseValue / (1.0 + (max_rate_mult - 1.0) * spin) clamped for 60Hz stability.
+static func chaingun_fire_interval(base_interval: float, spin: float, overclocked: bool = false, min_interval: float = 0.05) -> float:
+	var cfg: Dictionary = get_rea_reconstruction().get("restored_formulas", {}).get("chaingun_ramp", {})
+	var max_mult := float(cfg.get("overclock_max_multiplier" if overclocked else "max_rate_multiplier", 10.5))
+	var s := clampf(spin, 0.0, 1.0)
+	var rof_divisor := 1.0 + maxf(0.0, max_mult - 1.0) * s
+	return maxf(min_interval, base_interval / maxf(1.0, rof_divisor))
+
+
+## Cosmoteer buffs.rules RailgunShot + REA-verified RailgunProjectile sublinear accelerator stacking:
+## 1.0 + coeff * pow(accelerators, exponent) where exponent = 0.8 (normal) or 0.9 (overclocked).
+static func railgun_stack_multiplier(accelerators: int, coeff: float = 0.20, overclocked: bool = false) -> float:
+	if accelerators <= 0:
+		return 1.0
+	var cfg: Dictionary = get_rea_reconstruction().get("restored_formulas", {}).get("railgun_stacking", {})
+	var exp_val := float(cfg.get("overclock_exponent" if overclocked else "normal_exponent", 0.9 if overclocked else 0.8))
+	return 1.0 + coeff * pow(float(accelerators), exp_val)
+
+
 ## Cosmoteer.Bullets.Hits.BulletPenetratingHit: projectile penetration budget.
 static func projectile_penetration(kind: String, rail_mult: float = 1.0) -> float:
 	var projs: Dictionary = get_dll_mechanics().get("penetration", {}).get("projectiles", {})
@@ -2175,11 +2211,12 @@ static func refresh_railguns(ship: Dictionary) -> void:
 					break
 				else:
 					break
+		var is_oc := bool(ship.get("overclock", false))
 		launcher.rail_accel_count = accel
 		launcher.rail_has_loader = has_loader
-		launcher.rail_damage_mult = 1.0 + 0.25 * float(accel)
-		launcher.rail_range_mult = 1.0 + 0.20 * float(accel)
-		launcher.rail_speed_mult = 1.0 + 0.20 * float(accel)
+		launcher.rail_damage_mult = railgun_stack_multiplier(accel, 0.25, is_oc)
+		launcher.rail_range_mult = railgun_stack_multiplier(accel, 0.20, is_oc)
+		launcher.rail_speed_mult = railgun_stack_multiplier(accel, 0.20, is_oc)
 		launcher.rail_reload_mult = 0.72 if has_loader else 1.0
 
 

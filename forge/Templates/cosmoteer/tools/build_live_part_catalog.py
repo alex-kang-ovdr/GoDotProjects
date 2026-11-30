@@ -2208,7 +2208,7 @@ function renderHeaderSummary() {
   const nMod = parts.filter(p => isPartModified(p.id)).length;
   const ex = CATALOG_DATA.extraction_summary || {};
   document.getElementById("hdr-summary").textContent =
-    `총 ${parts.length}종 (원작 테란 ${nTerran}파트 + 미사일 탄두 5종 + 도어·외벽 2종) · 분리 회전포탑 ${nTurret}종 · 청사진 ${nBp}종 · 노멀맵 ${nNorm}종 · 무결성 추출 ${(ex.extracted_files || 12085).toLocaleString()}파일 (누락 ${ex.missing_files || 0}) · DLL v${CATALOG_DATA.dll_version}` +
+    `총 ${parts.length}종 (원작 테란 ${nTerran}파트 + 미사일 탄두 5종 + 도어·외벽 2종) · 분리 회전포탑 ${nTurret}종 · 청사진 ${nBp}종 · 노멀맵 ${nNorm}종 · REA 복원 14 GPU 셰이더(원작 41 HLSL) · 무결성 추출 ${(ex.extracted_files || 12085).toLocaleString()}파일 (누락 ${ex.missing_files || 0}) · DLL v${CATALOG_DATA.dll_version}` +
     (nMod > 0 ? ` · 수정됨 ${nMod}건` : "");
 }
 

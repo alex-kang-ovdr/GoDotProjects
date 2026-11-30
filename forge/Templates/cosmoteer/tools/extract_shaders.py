@@ -83,6 +83,57 @@ RESTORED_PORTS: dict[str, dict[str, Any]] = {
         ],
         "effect": "GPU space nebula clouds, Voronoi ion storm arcs, and circular sonar shroud sweep",
     },
+    "assets/shaders/resonance_beam.gdshader": {
+        "sources": [
+            "shots/resonance_beam/resonance_beam.shader",
+            "shots/resonance_beam/resonance_beam_hit.shader",
+            "shots/resonance_beam/resonance_beam_light.shader",
+            "shots/resonance_beam/resonance_beam_distortion.shader",
+        ],
+        "effect": "Thermal harmonic resonance wave beam with dilation ramp & polar hit shimmer (REA verified)",
+    },
+    "assets/shaders/electric_lightning.gdshader": {
+        "sources": [
+            "shots/disruptor_bolt/particles/particle_lightning.shader",
+            "shots/missile_emp/particles/sprite_lightning.shader",
+            "shots/disruptor_bolt/particles/drain.shader",
+            "shots/ion_beam/particles/ion_storm.shader",
+        ],
+        "effect": "Forward/backward sawtooth electric lightning arcs & shield-drain sparks (REA verified)",
+    },
+    "assets/shaders/ftl_warp.gdshader": {
+        "sources": [
+            "ships/common/ftl_distortion.shader",
+            "ships/common/ftl_light_speed.shader",
+            "ships/terran/hyperdrive_beacon/hyperdrive_beacon.shader",
+            "ships/terran/hyperdrive_beacon/hyperdrive_beacon_simple.shader",
+        ],
+        "effect": "FTL warp ring distortion, light-speed streak stretch & polar beacon harmonic rings (REA verified)",
+    },
+    "assets/shaders/heat_shimmer.gdshader": {
+        "sources": [
+            "statuses/heat/heat.shader",
+            "statuses/heat/heat_simple.shader",
+            "statuses/scorched/particles/scorched.shader",
+            "statuses/fire_foam/particles/fire_foam.shader",
+            "ships/terran/radiator/particles/radiator_heat_distortion.shader",
+        ],
+        "effect": "Dual-scroll ship-space thermal heat shimmer, scorched ember glow & fire-extinguisher foam (REA verified)",
+    },
+    "assets/shaders/railgun_ring.gdshader": {
+        "sources": [
+            "shots/bullet_railgun/particles/rings_distortion.shader",
+            "shots/chaingun_shot/chaingun_bullet.shader",
+            "shots/chaingun_shot/chaingun_distortion.shader",
+        ],
+        "effect": "Railgun electromagnetic radial shockwave distortion rings & Chaingun tracer stream (REA verified)",
+    },
+    "assets/shaders/mine_armed.gdshader": {
+        "sources": [
+            "shots/mine/particles/mine_armed.shader",
+        ],
+        "effect": "Polar-coordinate segmented proximity-armed mine sensor ring & danger pulse (REA verified)",
+    },
 }
 
 _INCLUDE_RE = re.compile(r'^\s*#include\s+"([^"]+)"', re.MULTILINE)

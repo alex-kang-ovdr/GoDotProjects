@@ -2,8 +2,8 @@
   "version": 1,
   "summary": {
     "total_original_shaders": 149,
-    "restored_gdshaders": 8,
-    "covered_original_sources": 20,
+    "restored_gdshaders": 14,
+    "covered_original_sources": 41,
     "by_category": {
       "backgrounds": 2,
       "common_effects": 15,
@@ -47,8 +47,8 @@
     {
       "gdshader": "assets/shaders/thruster_plume.gdshader",
       "exists": true,
-      "bytes": 2059,
-      "sha256": "a37414ff6ad556dab881947a7a5262cea6f4c07ac360decd527b18ae0ef7527d",
+      "bytes": 3049,
+      "sha256": "8eb713211214261ac14c7914eec071c26267bf29fb8b9bda8b64b47c64cd203b",
       "sources": [
         "ships/terran/thruster_small/particles/thruster_plume.shader",
         "ships/terran/thruster_rocket_nozzle/particles/thruster_plume_rocket.shader"
@@ -112,6 +112,81 @@
         "backgrounds/shroud.shader"
       ],
       "effect": "GPU space nebula clouds, Voronoi ion storm arcs, and circular sonar shroud sweep"
+    },
+    {
+      "gdshader": "assets/shaders/resonance_beam.gdshader",
+      "exists": true,
+      "bytes": 3588,
+      "sha256": "ca1d70437faa7b2d243a8ddd9d1362b2df5d5e1d0b980739d02e563c8c4c47f7",
+      "sources": [
+        "shots/resonance_beam/resonance_beam.shader",
+        "shots/resonance_beam/resonance_beam_hit.shader",
+        "shots/resonance_beam/resonance_beam_light.shader",
+        "shots/resonance_beam/resonance_beam_distortion.shader"
+      ],
+      "effect": "Thermal harmonic resonance wave beam with dilation ramp & polar hit shimmer (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/electric_lightning.gdshader",
+      "exists": true,
+      "bytes": 2746,
+      "sha256": "dbc9e4a44bd89612a2bf1cf656aa1d68ae01cbfc444ca81f642d349aff4b6060",
+      "sources": [
+        "shots/disruptor_bolt/particles/particle_lightning.shader",
+        "shots/missile_emp/particles/sprite_lightning.shader",
+        "shots/disruptor_bolt/particles/drain.shader",
+        "shots/ion_beam/particles/ion_storm.shader"
+      ],
+      "effect": "Forward/backward sawtooth electric lightning arcs & shield-drain sparks (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/ftl_warp.gdshader",
+      "exists": true,
+      "bytes": 3272,
+      "sha256": "b97711f7497c1de053506ff2b0b93685bfee1252e75beeb7d6096c32c3e993dd",
+      "sources": [
+        "ships/common/ftl_distortion.shader",
+        "ships/common/ftl_light_speed.shader",
+        "ships/terran/hyperdrive_beacon/hyperdrive_beacon.shader",
+        "ships/terran/hyperdrive_beacon/hyperdrive_beacon_simple.shader"
+      ],
+      "effect": "FTL warp ring distortion, light-speed streak stretch & polar beacon harmonic rings (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/heat_shimmer.gdshader",
+      "exists": true,
+      "bytes": 3023,
+      "sha256": "c873de1c3cab3a8803dc0c4bab7a3abf3f6c45f80f0c165ebb1f92b12573be93",
+      "sources": [
+        "statuses/heat/heat.shader",
+        "statuses/heat/heat_simple.shader",
+        "statuses/scorched/particles/scorched.shader",
+        "statuses/fire_foam/particles/fire_foam.shader",
+        "ships/terran/radiator/particles/radiator_heat_distortion.shader"
+      ],
+      "effect": "Dual-scroll ship-space thermal heat shimmer, scorched ember glow & fire-extinguisher foam (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/railgun_ring.gdshader",
+      "exists": true,
+      "bytes": 2795,
+      "sha256": "fe8e3fe3f14e9b135f3eacd3bb6e6cfb54e70837cf0a93fa66bce102e506572c",
+      "sources": [
+        "shots/bullet_railgun/particles/rings_distortion.shader",
+        "shots/chaingun_shot/chaingun_bullet.shader",
+        "shots/chaingun_shot/chaingun_distortion.shader"
+      ],
+      "effect": "Railgun electromagnetic radial shockwave distortion rings & Chaingun tracer stream (REA verified)"
+    },
+    {
+      "gdshader": "assets/shaders/mine_armed.gdshader",
+      "exists": true,
+      "bytes": 1569,
+      "sha256": "f4c3bb57c85f43bdd1c9d265811436842c313a9cdca65a92e9a3f4b05f88e1c8",
+      "sources": [
+        "shots/mine/particles/mine_armed.shader"
+      ],
+      "effect": "Polar-coordinate segmented proximity-armed mine sensor ring & danger pulse (REA verified)"
     }
   ],
   "shaders": [
@@ -1371,7 +1446,8 @@
         "_ftlBackground",
         "_warpTexture"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ftl_warp.gdshader"
     },
     {
       "path": "ships/common/ftl_light_speed.shader",
@@ -1387,7 +1463,8 @@
         "_jumpDirNormal"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ftl_warp.gdshader"
     },
     {
       "path": "ships/common/indicators.shader",
@@ -1780,7 +1857,8 @@
         "_noiseTexture2",
         "_noiseTexture3"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ftl_warp.gdshader"
     },
     {
       "path": "ships/terran/hyperdrive_beacon/hyperdrive_beacon_simple.shader",
@@ -1792,7 +1870,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/ftl_warp.gdshader"
     },
     {
       "path": "ships/terran/radiator/particles/radiator_heat_distortion.shader",
@@ -1814,7 +1893,8 @@
         "_capturedBackBuffer",
         "_rampTex"
       ],
-      "uses_backbuffer": true
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
     },
     {
       "path": "ships/terran/radiator/radiator_line.shader",
@@ -2009,7 +2089,8 @@
       "textures": [
         "_capturedBackBuffer"
       ],
-      "uses_backbuffer": true
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/railgun_ring.gdshader"
     },
     {
       "path": "shots/chaingun_shot/chaingun_bullet.shader",
@@ -2029,7 +2110,8 @@
       "textures": [
         "_noiseTex"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/railgun_ring.gdshader"
     },
     {
       "path": "shots/chaingun_shot/chaingun_distortion.shader",
@@ -2050,7 +2132,8 @@
         "_capturedBackBuffer",
         "_noiseTex"
       ],
-      "uses_backbuffer": true
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/railgun_ring.gdshader"
     },
     {
       "path": "shots/disruptor_bolt/particles/drain.shader",
@@ -2077,7 +2160,8 @@
         "_maskTexture",
         "_noiseTexture"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/electric_lightning.gdshader"
     },
     {
       "path": "shots/disruptor_bolt/particles/particle_lightning.shader",
@@ -2093,7 +2177,8 @@
         "_outerColor"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/electric_lightning.gdshader"
     },
     {
       "path": "shots/ion_beam/ion_beam.shader",
@@ -2154,7 +2239,8 @@
       "textures": [
         "_noiseTex1"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/electric_lightning.gdshader"
     },
     {
       "path": "shots/mine/particles/mine_armed.shader",
@@ -2169,7 +2255,8 @@
         "_thickness"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/mine_armed.gdshader"
     },
     {
       "path": "shots/missile_emp/particles/missile_emp_shockwave.shader",
@@ -2204,7 +2291,8 @@
         "_outerColor"
       ],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/electric_lightning.gdshader"
     },
     {
       "path": "shots/missile_nuke/particles/missile_nuke_shockwave.shader",
@@ -2253,7 +2341,8 @@
       "textures": [
         "_rampTexture"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/resonance_beam.gdshader"
     },
     {
       "path": "shots/resonance_beam/resonance_beam_base.shader",
@@ -2297,7 +2386,8 @@
       "textures": [
         "_capturedBackBuffer"
       ],
-      "uses_backbuffer": true
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/resonance_beam.gdshader"
     },
     {
       "path": "shots/resonance_beam/resonance_beam_hit.shader",
@@ -2318,7 +2408,8 @@
         "_noiseTexture2",
         "_rampTexture"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/resonance_beam.gdshader"
     },
     {
       "path": "shots/resonance_beam/resonance_beam_light.shader",
@@ -2351,7 +2442,8 @@
       "textures": [
         "_rampTexture"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/resonance_beam.gdshader"
     },
     {
       "path": "shots/tractor_beam/tractor_beam.shader",
@@ -2474,7 +2566,8 @@
         "_maskTexture",
         "_noiseTexture"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
     },
     {
       "path": "statuses/heat/heat.shader",
@@ -2495,7 +2588,8 @@
         "_maskTexture",
         "_noiseTexture2"
       ],
-      "uses_backbuffer": true
+      "uses_backbuffer": true,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
     },
     {
       "path": "statuses/heat/heat_simple.shader",
@@ -2507,7 +2601,8 @@
       ],
       "uniforms": [],
       "textures": [],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
     },
     {
       "path": "statuses/scorched/particles/scorched.shader",
@@ -2524,7 +2619,8 @@
         "_maskTexture",
         "_noiseTexture"
       ],
-      "uses_backbuffer": false
+      "uses_backbuffer": false,
+      "restored_port": "assets/shaders/heat_shimmer.gdshader"
     },
     {
       "path": "statuses/scorched/particles/scorched_simple.shader",

@@ -1,0 +1,2037 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "morluto/rea",
+    "package": "rea-agents@7.0.0",
+    "repository": "https://github.com/morluto/rea",
+    "operations": [
+      "inspect_managed_artifact",
+      "inspect_managed_members",
+      "inspect_managed_native_boundaries"
+    ]
+  },
+  "assemblies": {
+    "cosmoteer": {
+      "evidence_id": "ev_1885ce942fc370ff6af0ee95a87dd83c9263f7fef93c15fc039e2421f3b43ef0",
+      "assembly_name": "Cosmoteer",
+      "module_name": "Cosmoteer.dll",
+      "sha256": "da314bf6d4d84224c7ab380c8b6cb6f67f1626e0ae92a6a8690fe3e997dfe788",
+      "byte_length": 18366464,
+      "mvid": "fa6be9cc-2b84-4c21-9785-52d5c53c9c4c",
+      "target_frameworks": [
+        ".NETCoreApp,Version=v10.0"
+      ],
+      "type_defs": 4754,
+      "method_defs": 33144,
+      "fields": 22162,
+      "custom_attributes": 53497,
+      "constants": 2824,
+      "native_boundaries": {
+        "evidence_id": "",
+        "module_refs": 0,
+        "pinvokes": 0
+      }
+    },
+    "halfling_core": {
+      "evidence_id": "ev_4ac5e01e3e089776630bcffe9a7da10a97ce09f3de52b8a4b783fb935828bc10",
+      "assembly_name": "HalflingCore",
+      "module_name": "HalflingCore.dll",
+      "sha256": "8ff005d8c7dd7ddfc8ba4afc68af1c0a1cf3e551335fcae770a110437cdb0011",
+      "byte_length": 10514432,
+      "mvid": "8b32c558-287f-4aea-a45c-4088e96c5bda",
+      "target_frameworks": [
+        ".NETCoreApp,Version=v10.0"
+      ],
+      "type_defs": 2432,
+      "method_defs": 25886,
+      "fields": 9748,
+      "custom_attributes": 32790,
+      "constants": 3306,
+      "native_boundaries": {
+        "evidence_id": "",
+        "module_refs": 0,
+        "pinvokes": 0
+      }
+    }
+  },
+  "shader_uniform_contract": {
+    "source_class": "Halfling.Graphics.BuiltinShaderConstantIDs",
+    "evidence_id": "ev_6b3cb465c4a9fe8d501744e69caa3beadf7901de5bff444593aa496f277f6c67",
+    "builtin_uniforms": [
+      "_baseSize",
+      "_color",
+      "_gameTime",
+      "_innerRadius",
+      "_mode",
+      "_screenSize",
+      "_texture",
+      "_thickness",
+      "_time",
+      "_transform"
+    ]
+  },
+  "managed_members": {
+    "cosmoteer": {
+      "evidence_id": "ev_b5e72319be5e49127ec1e02c1e02812f097aa0c94e07c0848fe9c911b9f312ee",
+      "types_inspected": 20,
+      "total_methods": 572,
+      "total_fields": 182,
+      "total_call_edges": 6350,
+      "total_field_accesses": 2905,
+      "user_string_count": 55,
+      "user_strings": [
+        "#",
+        "' - discarding",
+        ".",
+        "/",
+        "0.0#",
+        "<white>Arc:</white> ",
+        "<white>Reload Time Remaining:</white> ",
+        "<white>Shield Health:</white> ",
+        "AttachBeamMediaEffectsTo",
+        "Attempting to set ActivationRecoveryLevel to NaN.",
+        "Attempting to set UncomittedActivationLevel to NaN.",
+        "AutoFireToggle",
+        "Cannot process shield collision with shape of type ",
+        "Cannot use a Bullet as a frame of reference in a beam emitter.",
+        "ConditionalEffectToggle",
+        "DrainResourcesFrom",
+        "EffectsScaleFactor",
+        "ExplicitTargets",
+        "FirePermissionToggle",
+        "FuelStorage",
+        "HoldTargetTimers",
+        "Layer",
+        "PartHandlers",
+        "PartQuadEffect used but no HitPart was provided",
+        "PerformDiffusion",
+        "PowerStorage",
+        "PrepareLists",
+        "Status type is not on part layer",
+        "Status type is not on tile layer",
+        "The ship has no FTL drives.",
+        "The specified FTL drive does not belong to this manager's ship.",
+        "The specified FTL drive is already managed by this manager.",
+        "The specified FTL drive is not managed by this manager.",
+        "The specified thruster does not belong to this manager's ship.",
+        "This ship has no FTL drives.",
+        "TileHandlers",
+        "Unable to find StatusType for id '",
+        "ValueScaleFactor",
+        "Wasn't associated with a part.",
+        "Wasn't associated with a ship.",
+        "Weapons do not support being used as a value source for components that require change notifications.",
+        "aiFirepowerRatingCache",
+        "arcType",
+        "dest_location",
+        "drive",
+        "gateShip",
+        "jumpPath",
+        "part",
+        "rules",
+        "selfTargetMap",
+        "ship",
+        "source_location",
+        "statusType",
+        "thruster",
+        "value"
+      ],
+      "types": [
+        {
+          "full_name": "Cosmoteer.Bullets.Hits.BulletPenetratingHit",
+          "token": "0x020007eb",
+          "method_count": 23,
+          "field_count": 13,
+          "call_edge_count": 611,
+          "key_methods": [
+            {
+              "name": "OnCollision",
+              "token": "0x060059fe",
+              "il_instructions": 477,
+              "il_sha256": "321aed28e075a3b5"
+            },
+            {
+              "name": "DoHitEffect",
+              "token": "0x06005a06",
+              "il_instructions": 451,
+              "il_sha256": "044dd6d46403ca82"
+            },
+            {
+              "name": "HandlePenetrationDamage",
+              "token": "0x060059fd",
+              "il_instructions": 338,
+              "il_sha256": "2a7d5025c771dbcf"
+            },
+            {
+              "name": "OnHitPart",
+              "token": "0x06005a01",
+              "il_instructions": 211,
+              "il_sha256": "6f2e48ebd48038ad"
+            },
+            {
+              "name": "DoQueuedHitEffect",
+              "token": "0x06005a08",
+              "il_instructions": 120,
+              "il_sha256": "db65874c7c4cf728"
+            },
+            {
+              "name": "HandleDestroyedPartPenetrationResistance",
+              "token": "0x06005a09",
+              "il_instructions": 119,
+              "il_sha256": "d922e6e34483b028"
+            },
+            {
+              "name": "OnPenetratingPart",
+              "token": "0x06005a02",
+              "il_instructions": 113,
+              "il_sha256": "166adbae806e7334"
+            },
+            {
+              "name": "<HandlePenetrationDamage>g___IsOverPart|21_0",
+              "token": "0x06005a0b",
+              "il_instructions": 112,
+              "il_sha256": "7c79bfa18c13e628"
+            },
+            {
+              "name": "OnFinishedPenetratingPart",
+              "token": "0x06005a03",
+              "il_instructions": 89,
+              "il_sha256": "35a88409ca6c0adf"
+            },
+            {
+              "name": "OnBodyCreated",
+              "token": "0x060059fb",
+              "il_instructions": 77,
+              "il_sha256": "5972f4b06e4067eb"
+            },
+            {
+              "name": "<HandlePenetrationDamage>g___CalculateCellHitNormal|21_1",
+              "token": "0x06005a0c",
+              "il_instructions": 51,
+              "il_sha256": "5c2416a4bb91b4a0"
+            },
+            {
+              "name": "OnHitShield",
+              "token": "0x06005a00",
+              "il_instructions": 51,
+              "il_sha256": "f416c1f629055d5f"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Bullets.Physics.BulletTargetHoming",
+          "token": "0x020007e7",
+          "method_count": 7,
+          "field_count": 3,
+          "call_edge_count": 132,
+          "key_methods": [
+            {
+              "name": "FixedUpdate",
+              "token": "0x060059e6",
+              "il_instructions": 210,
+              "il_sha256": "03735b345d47391d"
+            },
+            {
+              "name": "ModifyDirectionForAvoidance",
+              "token": "0x060059e7",
+              "il_instructions": 115,
+              "il_sha256": "316914f58d079422"
+            },
+            {
+              "name": "<ModifyDirectionForAvoidance>g___Raycast|8_0",
+              "token": "0x060059e9",
+              "il_instructions": 82,
+              "il_sha256": "b77e74af445a30db"
+            },
+            {
+              "name": ".cctor",
+              "token": "0x060059e8",
+              "il_instructions": 69,
+              "il_sha256": "92e56556749ff449"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x060059e4",
+              "il_instructions": 18,
+              "il_sha256": "6deaa0eab8323833"
+            },
+            {
+              "name": "GetIntegrityHash",
+              "token": "0x060059e5",
+              "il_instructions": 5,
+              "il_sha256": "b96bbf628174cc12"
+            },
+            {
+              "name": "get_Rules",
+              "token": "0x060059e3",
+              "il_instructions": 3,
+              "il_sha256": "cbbfde5f3ba2f0fb"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Defenses.ArcShield",
+          "token": "0x02000403",
+          "method_count": 53,
+          "field_count": 13,
+          "call_edge_count": 643,
+          "key_methods": [
+            {
+              "name": "<SetNeedsRefreshShieldEffects>b__67_0",
+              "token": "0x0600302d",
+              "il_instructions": 289,
+              "il_sha256": "ab8e88d1b0fe9b08"
+            },
+            {
+              "name": "GetBlockedArc",
+              "token": "0x06003022",
+              "il_instructions": 236,
+              "il_sha256": "4232e087ab9a4afc"
+            },
+            {
+              "name": "OnHit",
+              "token": "0x0600300d",
+              "il_instructions": 111,
+              "il_sha256": "9422228f56cfe6c7"
+            },
+            {
+              "name": "OnOperational",
+              "token": "0x0600301a",
+              "il_instructions": 107,
+              "il_sha256": "fb0ff45d4264ab19"
+            },
+            {
+              "name": "OnNonOperational",
+              "token": "0x0600301b",
+              "il_instructions": 94,
+              "il_sha256": "8a25b28c98199573"
+            },
+            {
+              "name": "OnUpdateShieldArcs",
+              "token": "0x06003023",
+              "il_instructions": 93,
+              "il_sha256": "26a29b3d43e5f70c"
+            },
+            {
+              "name": "ValidateShieldHit",
+              "token": "0x0600300c",
+              "il_instructions": 92,
+              "il_sha256": "871aa015f102fec7"
+            },
+            {
+              "name": "OnCollision",
+              "token": "0x0600301e",
+              "il_instructions": 90,
+              "il_sha256": "26409d0a24609e04"
+            },
+            {
+              "name": "CheckBlocked",
+              "token": "0x06003025",
+              "il_instructions": 83,
+              "il_sha256": "82e6bd4c8561b96c"
+            },
+            {
+              "name": "<SetNeedsRefreshShieldEffects>g___ProcessBlockedArc|67_1",
+              "token": "0x0600302e",
+              "il_instructions": 81,
+              "il_sha256": "e478e32e2987b4a6"
+            },
+            {
+              "name": "OnLocationChanged",
+              "token": "0x06003026",
+              "il_instructions": 65,
+              "il_sha256": "4fe24034a6d650fb"
+            },
+            {
+              "name": "RecalculateArcRadius",
+              "token": "0x06003019",
+              "il_instructions": 58,
+              "il_sha256": "e50452215da0da06"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Ftl.FtlBeacon",
+          "token": "0x020003f4",
+          "method_count": 6,
+          "field_count": 1,
+          "call_edge_count": 15,
+          "key_methods": [
+            {
+              "name": "OnOperational",
+              "token": "0x06002f81",
+              "il_instructions": 18,
+              "il_sha256": "36f0814747dd849b"
+            },
+            {
+              "name": "HasOnShip",
+              "token": "0x06002f80",
+              "il_instructions": 17,
+              "il_sha256": "c0a87dbc5d96b615"
+            },
+            {
+              "name": "GetAllOnShip",
+              "token": "0x06002f7f",
+              "il_instructions": 14,
+              "il_sha256": "d2417297896cb9a2"
+            },
+            {
+              "name": "OnNonOperational",
+              "token": "0x06002f82",
+              "il_instructions": 14,
+              "il_sha256": "cfd0d4f3b6690448"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x06002f7e",
+              "il_instructions": 4,
+              "il_sha256": "9ff32abd7ca28e9a"
+            },
+            {
+              "name": ".cctor",
+              "token": "0x06002f83",
+              "il_instructions": 3,
+              "il_sha256": "4b2109672f2667ce"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Ftl.FtlDrive",
+          "token": "0x020003f6",
+          "method_count": 26,
+          "field_count": 6,
+          "call_edge_count": 111,
+          "key_methods": [
+            {
+              "name": "set_IsToggleOn",
+              "token": "0x06002f8c",
+              "il_instructions": 76,
+              "il_sha256": "cc6aa98fa0f9b158"
+            },
+            {
+              "name": "PlayJumpInMediaEffects",
+              "token": "0x06002f97",
+              "il_instructions": 69,
+              "il_sha256": "ecc65a6a36e50666"
+            },
+            {
+              "name": "PlayJumpOutMediaEffects",
+              "token": "0x06002f96",
+              "il_instructions": 69,
+              "il_sha256": "b3ca3d8d96a0fe4d"
+            },
+            {
+              "name": "OnSpinningDown",
+              "token": "0x06002f9f",
+              "il_instructions": 61,
+              "il_sha256": "2a6b7343bc727b2d"
+            },
+            {
+              "name": "OnAddedToPart2",
+              "token": "0x06002f99",
+              "il_instructions": 27,
+              "il_sha256": "31aa7adf22fa7449"
+            },
+            {
+              "name": "add_ToggleChanged",
+              "token": "0x06002f86",
+              "il_instructions": 20,
+              "il_sha256": "35a319c1000ed38d"
+            },
+            {
+              "name": "remove_ToggleChanged",
+              "token": "0x06002f87",
+              "il_instructions": 20,
+              "il_sha256": "364bb7e1fe9d5111"
+            },
+            {
+              "name": "Cosmoteer.Ships.Parts.Logic.IComponentValueProvider.add_ValueChanged",
+              "token": "0x06002f88",
+              "il_instructions": 18,
+              "il_sha256": "273ae51c78259d30"
+            },
+            {
+              "name": "Cosmoteer.Ships.Parts.Logic.IComponentValueProvider.remove_ValueChanged",
+              "token": "0x06002f89",
+              "il_instructions": 18,
+              "il_sha256": "0b23c86e120a3935"
+            },
+            {
+              "name": "get_IsReadyToJump",
+              "token": "0x06002f8e",
+              "il_instructions": 18,
+              "il_sha256": "9b0c05667f593de9"
+            },
+            {
+              "name": "set_Fuel",
+              "token": "0x06002f93",
+              "il_instructions": 18,
+              "il_sha256": "4c71af0d1469a435"
+            },
+            {
+              "name": "DoExpandedDebugGui",
+              "token": "0x06002f98",
+              "il_instructions": 16,
+              "il_sha256": "9dfd682fee0b2326"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Ftl.FtlManager",
+          "token": "0x020003f8",
+          "method_count": 24,
+          "field_count": 2,
+          "call_edge_count": 159,
+          "key_methods": [
+            {
+              "name": "CalculateJumpCostFactor",
+              "token": "0x06002fb0",
+              "il_instructions": 107,
+              "il_sha256": "cef112360c8b08ee"
+            },
+            {
+              "name": "<FixedUpdate>g___HasSufficientFuel|27_0",
+              "token": "0x06002fba",
+              "il_instructions": 97,
+              "il_sha256": "64830cc33d556aa0"
+            },
+            {
+              "name": "SubtractFuel",
+              "token": "0x06002fb1",
+              "il_instructions": 59,
+              "il_sha256": "7143e9910fbf6d3d"
+            },
+            {
+              "name": "GetTotalFtlMapJumpFuelCost",
+              "token": "0x06002fab",
+              "il_instructions": 50,
+              "il_sha256": "c251076e3ca8285b"
+            },
+            {
+              "name": "GetFtlLocalJumpFuelCost",
+              "token": "0x06002faf",
+              "il_instructions": 42,
+              "il_sha256": "72b57ec2944cd098"
+            },
+            {
+              "name": "GetFtlMapJumpFuelCost",
+              "token": "0x06002fac",
+              "il_instructions": 42,
+              "il_sha256": "2ae4641af26601e3"
+            },
+            {
+              "name": "RefreshFixedUpdatingEnabled",
+              "token": "0x06002fb7",
+              "il_instructions": 35,
+              "il_sha256": "c61396973ccf5510"
+            },
+            {
+              "name": "get_FtlReadinessProgress",
+              "token": "0x06002fa8",
+              "il_instructions": 34,
+              "il_sha256": "2b43beaf5881ddd8"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x06002fa9",
+              "il_instructions": 28,
+              "il_sha256": "3676ee85ee5043b8"
+            },
+            {
+              "name": "FixedUpdate",
+              "token": "0x06002fb6",
+              "il_instructions": 28,
+              "il_sha256": "804502c64e320745"
+            },
+            {
+              "name": "Cosmoteer.Ships.Parts.Ftl.FtlDrive.IFtlManagerMembers.OnFtlDriveOperational",
+              "token": "0x06002fb4",
+              "il_instructions": 25,
+              "il_sha256": "a50fdccb96ed5920"
+            },
+            {
+              "name": "GetTotalFuel",
+              "token": "0x06002faa",
+              "il_instructions": 25,
+              "il_sha256": "ed51e042b4876e07"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Thrusters.Thruster",
+          "token": "0x0200031f",
+          "method_count": 37,
+          "field_count": 16,
+          "call_edge_count": 269,
+          "key_methods": [
+            {
+              "name": "ApplyForce",
+              "token": "0x06002885",
+              "il_instructions": 155,
+              "il_sha256": "4a69cfc414cdc6f3"
+            },
+            {
+              "name": "OnPartBuffsChanged",
+              "token": "0x06002891",
+              "il_instructions": 93,
+              "il_sha256": "e04c48bd623b1c09"
+            },
+            {
+              "name": "OnOperational",
+              "token": "0x0600288e",
+              "il_instructions": 82,
+              "il_sha256": "2a3602f92b4d49e8"
+            },
+            {
+              "name": "OnAddedToPart3",
+              "token": "0x0600288c",
+              "il_instructions": 76,
+              "il_sha256": "297d2a912f09d85b"
+            },
+            {
+              "name": "OnNonOperational",
+              "token": "0x0600288f",
+              "il_instructions": 63,
+              "il_sha256": "801fc056b369fea6"
+            },
+            {
+              "name": "GetSRF",
+              "token": "0x06002889",
+              "il_instructions": 46,
+              "il_sha256": "45f17f7fed856792"
+            },
+            {
+              "name": "set_IsSoftOperational",
+              "token": "0x06002874",
+              "il_instructions": 42,
+              "il_sha256": "5310ea300db5ff66"
+            },
+            {
+              "name": "DoExpandedDebugGui",
+              "token": "0x0600288a",
+              "il_instructions": 39,
+              "il_sha256": "3fbf69dcc3a09f77"
+            },
+            {
+              "name": "GetWRF",
+              "token": "0x06002888",
+              "il_instructions": 38,
+              "il_sha256": "a361138511368367"
+            },
+            {
+              "name": "OnRemovedFromPart3",
+              "token": "0x0600288d",
+              "il_instructions": 28,
+              "il_sha256": "cc79c8fdf2ca6839"
+            },
+            {
+              "name": "set_ActivationLevel",
+              "token": "0x06002876",
+              "il_instructions": 25,
+              "il_sha256": "a78c8c3a04536d3e"
+            },
+            {
+              "name": "get_ActivationDecreaseTime",
+              "token": "0x0600287f",
+              "il_instructions": 24,
+              "il_sha256": "3224c41ed5fd87b3"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Thrusters.ThrusterManager",
+          "token": "0x02000320",
+          "method_count": 39,
+          "field_count": 9,
+          "call_edge_count": 425,
+          "key_methods": [
+            {
+              "name": "CalculateDesiredSRF",
+              "token": "0x0600289c",
+              "il_instructions": 548,
+              "il_sha256": "89a66f0abe4f54d2"
+            },
+            {
+              "name": "CalculateRampTimes",
+              "token": "0x060028a6",
+              "il_instructions": 162,
+              "il_sha256": "4f0988fd529aaee8"
+            },
+            {
+              "name": "ApplyThrusterForces",
+              "token": "0x060028b2",
+              "il_instructions": 144,
+              "il_sha256": "d09e5d1a12483ad3"
+            },
+            {
+              "name": "CommitActivationLevels",
+              "token": "0x060028a3",
+              "il_instructions": 133,
+              "il_sha256": "a921b2398f021bf3"
+            },
+            {
+              "name": "CalculateMaximumAccelerationAndRampTimeCached",
+              "token": "0x060028a7",
+              "il_instructions": 90,
+              "il_sha256": "ea9d53ee61f2df00"
+            },
+            {
+              "name": ".cctor",
+              "token": "0x06002899",
+              "il_instructions": 76,
+              "il_sha256": "03a3f94c8694ec41"
+            },
+            {
+              "name": "CalculateDesiredWRF",
+              "token": "0x0600289d",
+              "il_instructions": 67,
+              "il_sha256": "5e70fa37d830fce3"
+            },
+            {
+              "name": "AssertThrustersInOrder",
+              "token": "0x060028b3",
+              "il_instructions": 53,
+              "il_sha256": "bd3663512cd7d7b3"
+            },
+            {
+              "name": "GetCurrentSRV",
+              "token": "0x060028a1",
+              "il_instructions": 49,
+              "il_sha256": "2cce04e574992737"
+            },
+            {
+              "name": "CalculateDesiredSRA",
+              "token": "0x0600289e",
+              "il_instructions": 48,
+              "il_sha256": "3fc58d976e0d1726"
+            },
+            {
+              "name": "<CalculateDesiredSRF>g___RotateAndFactorSRF|22_0",
+              "token": "0x060028b8",
+              "il_instructions": 47,
+              "il_sha256": "e759fa39c9676677"
+            },
+            {
+              "name": "CalculateDesiredWRA",
+              "token": "0x0600289f",
+              "il_instructions": 47,
+              "il_sha256": "b483690d79b6ab1d"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Weapons.BeamEmitter",
+          "token": "0x020002e9",
+          "method_count": 80,
+          "field_count": 28,
+          "call_edge_count": 1113,
+          "key_methods": [
+            {
+              "name": "Emit",
+              "token": "0x060025ba",
+              "il_instructions": 692,
+              "il_sha256": "9849f212eed5cd41"
+            },
+            {
+              "name": "Cosmoteer.Ships.Parts.Weapons.WeaponManager.IBeamEmitterMembers.DoEmitBeam",
+              "token": "0x060025c1",
+              "il_instructions": 682,
+              "il_sha256": "6900f8cf968848c5"
+            },
+            {
+              "name": "StartEmission",
+              "token": "0x060025be",
+              "il_instructions": 505,
+              "il_sha256": "14b8a46d488f1c55"
+            },
+            {
+              "name": "GetHitInfo",
+              "token": "0x060025c3",
+              "il_instructions": 362,
+              "il_sha256": "ca99d33353eebe7e"
+            },
+            {
+              "name": "UpdateMediaNodes",
+              "token": "0x060025c2",
+              "il_instructions": 255,
+              "il_sha256": "0519c20e61feac4b"
+            },
+            {
+              "name": "DoHitEffect",
+              "token": "0x060025cc",
+              "il_instructions": 253,
+              "il_sha256": "f98cf18ea2e84ddf"
+            },
+            {
+              "name": "StartMediaEffect",
+              "token": "0x060025ce",
+              "il_instructions": 189,
+              "il_sha256": "f917a4e52d9afd7e"
+            },
+            {
+              "name": "<StartMediaEffect>g___StartEffect|91_0",
+              "token": "0x060025e8",
+              "il_instructions": 184,
+              "il_sha256": "d7da0b715503a90c"
+            },
+            {
+              "name": "DoOneShotMediaEffect",
+              "token": "0x060025cd",
+              "il_instructions": 180,
+              "il_sha256": "b04e9b50848f0eb0"
+            },
+            {
+              "name": "StopEmission",
+              "token": "0x060025c0",
+              "il_instructions": 172,
+              "il_sha256": "848470c15a3b4a21"
+            },
+            {
+              "name": "ValidateSecondaryHit",
+              "token": "0x060025cb",
+              "il_instructions": 146,
+              "il_sha256": "4451bc4a5ecb6828"
+            },
+            {
+              "name": "<GetHitInfo>g___TryGetSecondaryInfo|80_3",
+              "token": "0x060025d8",
+              "il_instructions": 139,
+              "il_sha256": "2746a9d98bed4cf2"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Weapons.BulletEmitter",
+          "token": "0x020002ef",
+          "method_count": 11,
+          "field_count": 1,
+          "call_edge_count": 201,
+          "key_methods": [
+            {
+              "name": "Emit",
+              "token": "0x0600261d",
+              "il_instructions": 278,
+              "il_sha256": "d84445beb4e6b952"
+            },
+            {
+              "name": "UpdateBulletOffsetsBeforeUpdate",
+              "token": "0x0600261e",
+              "il_instructions": 95,
+              "il_sha256": "05326fb0e28caef9"
+            },
+            {
+              "name": "<Emit>g___AddFakeEmissionTimeOffset|6_0",
+              "token": "0x06002620",
+              "il_instructions": 80,
+              "il_sha256": "005b6ed4851c0925"
+            },
+            {
+              "name": "TryGetAimLocation",
+              "token": "0x0600261a",
+              "il_instructions": 48,
+              "il_sha256": "2d01b332a719cb8c"
+            },
+            {
+              "name": "<TryGetAimLocation>g___GetBulletSpeed|3_0",
+              "token": "0x0600261f",
+              "il_instructions": 42,
+              "il_sha256": "cb00fe35addf2c26"
+            },
+            {
+              "name": "<Emit>g___GetPelletSpread|6_1",
+              "token": "0x06002621",
+              "il_instructions": 30,
+              "il_sha256": "4444bd5156325ca5"
+            },
+            {
+              "name": "<Emit>g___GetPelletProgress|6_2",
+              "token": "0x06002622",
+              "il_instructions": 15,
+              "il_sha256": "2dc619d5b79e4eb9"
+            },
+            {
+              "name": "OnPartAttached",
+              "token": "0x0600261b",
+              "il_instructions": 9,
+              "il_sha256": "ccff574108452285"
+            },
+            {
+              "name": "OnPartDetaching",
+              "token": "0x0600261c",
+              "il_instructions": 9,
+              "il_sha256": "2e8534f311d78818"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x06002619",
+              "il_instructions": 7,
+              "il_sha256": "431de66b995cd6c7"
+            },
+            {
+              "name": "get_Rules",
+              "token": "0x06002618",
+              "il_instructions": 4,
+              "il_sha256": "9f5c066af4bb60dc"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Weapons.RailgunProjectile",
+          "token": "0x02000300",
+          "method_count": 19,
+          "field_count": 9,
+          "call_edge_count": 152,
+          "key_methods": [
+            {
+              "name": "get_Time",
+              "token": "0x060026cd",
+              "il_instructions": 112,
+              "il_sha256": "bc7acd724ff6d68b"
+            },
+            {
+              "name": "OnOperational",
+              "token": "0x060026d1",
+              "il_instructions": 92,
+              "il_sha256": "629d0e0d5378aea0"
+            },
+            {
+              "name": "OnUpdateProjectile",
+              "token": "0x060026d3",
+              "il_instructions": 68,
+              "il_sha256": "3cdcf245a8d7a842"
+            },
+            {
+              "name": "GetRulesLocation",
+              "token": "0x060026d5",
+              "il_instructions": 35,
+              "il_sha256": "72a54aa717383958"
+            },
+            {
+              "name": "OnNonOperational",
+              "token": "0x060026d2",
+              "il_instructions": 23,
+              "il_sha256": "6f5a1853d1592496"
+            },
+            {
+              "name": "add_TimeChanged",
+              "token": "0x060026c8",
+              "il_instructions": 20,
+              "il_sha256": "b662a1691c4cc881"
+            },
+            {
+              "name": "add_Triggered",
+              "token": "0x060026c4",
+              "il_instructions": 20,
+              "il_sha256": "6894ca63b1a91d88"
+            },
+            {
+              "name": "add_ValueChanged",
+              "token": "0x060026c6",
+              "il_instructions": 20,
+              "il_sha256": "acacb480b6859ca6"
+            },
+            {
+              "name": "remove_TimeChanged",
+              "token": "0x060026c9",
+              "il_instructions": 20,
+              "il_sha256": "4155ec2660aad8f7"
+            },
+            {
+              "name": "remove_Triggered",
+              "token": "0x060026c5",
+              "il_instructions": 20,
+              "il_sha256": "cecc57bbc11a1be2"
+            },
+            {
+              "name": "remove_ValueChanged",
+              "token": "0x060026c7",
+              "il_instructions": 20,
+              "il_sha256": "4919fa56617f3755"
+            },
+            {
+              "name": "set_Value",
+              "token": "0x060026cc",
+              "il_instructions": 18,
+              "il_sha256": "5145fdceb58de2b0"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Weapons.TurretWeapon",
+          "token": "0x02000305",
+          "method_count": 63,
+          "field_count": 12,
+          "call_edge_count": 805,
+          "key_methods": [
+            {
+              "name": "AcquireTarget",
+              "token": "0x06002729",
+              "il_instructions": 337,
+              "il_sha256": "e9ef528919c2b181"
+            },
+            {
+              "name": "IsTargetValid",
+              "token": "0x06002738",
+              "il_instructions": 183,
+              "il_sha256": "c26cd761c88c4c3f"
+            },
+            {
+              "name": "GetDesiredRotation",
+              "token": "0x06002733",
+              "il_instructions": 165,
+              "il_sha256": "e679c24b6c9b3600"
+            },
+            {
+              "name": "TryAcquireShipTarget",
+              "token": "0x0600272b",
+              "il_instructions": 161,
+              "il_sha256": "f50040102c58952e"
+            },
+            {
+              "name": "AdjustAimAsyncStep",
+              "token": "0x0600271e",
+              "il_instructions": 151,
+              "il_sha256": "835247f93e9fe37e"
+            },
+            {
+              "name": "TryAcquireSalvageTarget",
+              "token": "0x0600272f",
+              "il_instructions": 140,
+              "il_sha256": "820dc177a427729c"
+            },
+            {
+              "name": "TryAcquireShipPartTarget",
+              "token": "0x0600272c",
+              "il_instructions": 140,
+              "il_sha256": "ae19955cc796103c"
+            },
+            {
+              "name": "TryAcquireCollectNuggetsTarget",
+              "token": "0x06002730",
+              "il_instructions": 137,
+              "il_sha256": "cd65f1656cf37140"
+            },
+            {
+              "name": "IsFixtureBlocking",
+              "token": "0x0600273d",
+              "il_instructions": 127,
+              "il_sha256": "76632f7f5417859a"
+            },
+            {
+              "name": "TryAcquireMoveCrewTarget",
+              "token": "0x06002731",
+              "il_instructions": 125,
+              "il_sha256": "631353d745899ec0"
+            },
+            {
+              "name": "TryAcquireBulletTarget",
+              "token": "0x0600272d",
+              "il_instructions": 116,
+              "il_sha256": "42f43f92847a6533"
+            },
+            {
+              "name": "WantsToFire",
+              "token": "0x06002732",
+              "il_instructions": 114,
+              "il_sha256": "334e07480e76d956"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Parts.Weapons.Weapon",
+          "token": "0x02000307",
+          "method_count": 61,
+          "field_count": 13,
+          "call_edge_count": 307,
+          "key_methods": [
+            {
+              "name": "RaycastForTarget",
+              "token": "0x06002792",
+              "il_instructions": 120,
+              "il_sha256": "f87d46f08c3b2de3"
+            },
+            {
+              "name": "GetAIFirepowerRating",
+              "token": "0x0600277e",
+              "il_instructions": 99,
+              "il_sha256": "1afc5e9f6012b973"
+            },
+            {
+              "name": "OnAddedToPart3",
+              "token": "0x06002783",
+              "il_instructions": 98,
+              "il_sha256": "c34febfb68e14662"
+            },
+            {
+              "name": "TryFireSyncStep",
+              "token": "0x06002777",
+              "il_instructions": 94,
+              "il_sha256": "74062087966bf665"
+            },
+            {
+              "name": "GetFireTarget",
+              "token": "0x06002778",
+              "il_instructions": 83,
+              "il_sha256": "02952ee0ef5cd9c3"
+            },
+            {
+              "name": "GetShipTarget",
+              "token": "0x06002779",
+              "il_instructions": 71,
+              "il_sha256": "2691a0267eefccb6"
+            },
+            {
+              "name": "HasResources",
+              "token": "0x0600277b",
+              "il_instructions": 71,
+              "il_sha256": "d8bdcdbc9ce19cc1"
+            },
+            {
+              "name": "set_DirectControlBinding",
+              "token": "0x06002763",
+              "il_instructions": 69,
+              "il_sha256": "a2d5c5acc2d28dd3"
+            },
+            {
+              "name": "<TryFireSyncStep>g___FireMultiple|54_1",
+              "token": "0x06002795",
+              "il_instructions": 52,
+              "il_sha256": "50023d6f3122db7d"
+            },
+            {
+              "name": "get_IsUnderDirectControl",
+              "token": "0x0600276a",
+              "il_instructions": 51,
+              "il_sha256": "0df06695d37d3630"
+            },
+            {
+              "name": "get_ShouldEstimateFirepower",
+              "token": "0x06002765",
+              "il_instructions": 47,
+              "il_sha256": "213f230b07961978"
+            },
+            {
+              "name": "OnRemovedFromPart3",
+              "token": "0x06002785",
+              "il_instructions": 43,
+              "il_sha256": "835ba6420fc3821a"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Statuses.ShipStatusManager",
+          "token": "0x02000168",
+          "method_count": 28,
+          "field_count": 4,
+          "call_edge_count": 139,
+          "key_methods": [
+            {
+              "name": "GetStatusCount",
+              "token": "0x06001124",
+              "il_instructions": 53,
+              "il_sha256": "33643328cb0d1daa"
+            },
+            {
+              "name": "HasStatus",
+              "token": "0x06001125",
+              "il_instructions": 53,
+              "il_sha256": "53f980031c65a5ee"
+            },
+            {
+              "name": "GetStatusCount",
+              "token": "0x06001123",
+              "il_instructions": 50,
+              "il_sha256": "c571a35b45e99e8c"
+            },
+            {
+              "name": "<ClearOnShipJunked>g___ClearStatuses|23_0",
+              "token": "0x06001137",
+              "il_instructions": 47,
+              "il_sha256": "e30856cd915975e0"
+            },
+            {
+              "name": "ClearPlayerSources",
+              "token": "0x0600112e",
+              "il_instructions": 43,
+              "il_sha256": "235283a2faa3d1c6"
+            },
+            {
+              "name": "<Halfling.Serialization.Generic.IGenericSerializable.WriteTo>g___WriteHandlers|9_0",
+              "token": "0x06001134",
+              "il_instructions": 41,
+              "il_sha256": "abba5c9d36f0e729"
+            },
+            {
+              "name": "GetIntegrityHash",
+              "token": "0x06001130",
+              "il_instructions": 41,
+              "il_sha256": "fc79893da2532545"
+            },
+            {
+              "name": "<Halfling.Serialization.Generic.IGenericContentDeserializable.ReadContentFrom>g___ReadHandlers|10_0",
+              "token": "0x06001135",
+              "il_instructions": 36,
+              "il_sha256": "e126f03f4171a5f6"
+            },
+            {
+              "name": "GetPartHandler",
+              "token": "0x06001129",
+              "il_instructions": 35,
+              "il_sha256": "715e233569ab1bec"
+            },
+            {
+              "name": "GetTileHandler",
+              "token": "0x06001128",
+              "il_instructions": 34,
+              "il_sha256": "7a8d78222a5c4454"
+            },
+            {
+              "name": "Halfling.Serialization.Generic.IGenericContentDeserializable.ReadContentFrom",
+              "token": "0x06001122",
+              "il_instructions": 33,
+              "il_sha256": "67971bf1cf2f7800"
+            },
+            {
+              "name": "TryGetLocationInfo",
+              "token": "0x0600112d",
+              "il_instructions": 31,
+              "il_sha256": "684381405c26f30a"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Ships.Statuses.Subhandlers.StatusDiffuser",
+          "token": "0x0200018a",
+          "method_count": 22,
+          "field_count": 9,
+          "call_edge_count": 96,
+          "key_methods": [
+            {
+              "name": "ApplyDiffusedValues",
+              "token": "0x060012bb",
+              "il_instructions": 97,
+              "il_sha256": "b36baab6d3647dae"
+            },
+            {
+              "name": "DiffuseCell",
+              "token": "0x060012b4",
+              "il_instructions": 83,
+              "il_sha256": "7c7b14d9a9f086e5"
+            },
+            {
+              "name": "GetNeighbourDelta",
+              "token": "0x060012b6",
+              "il_instructions": 65,
+              "il_sha256": "39b84141bff813f4"
+            },
+            {
+              "name": "<PrepareLists>g___SetupIndices|23_0",
+              "token": "0x060012c3",
+              "il_instructions": 52,
+              "il_sha256": "33b6b0c6c8a7401b"
+            },
+            {
+              "name": "GetSelfOccupancyDelta",
+              "token": "0x060012b5",
+              "il_instructions": 52,
+              "il_sha256": "3261514c5cdd52bc"
+            },
+            {
+              "name": "PrepareLists",
+              "token": "0x060012bc",
+              "il_instructions": 46,
+              "il_sha256": "b15d0d1f02798c4d"
+            },
+            {
+              "name": "<ApplyDiffusedValues>g___TryGetOrCreateStatusList|22_0",
+              "token": "0x060012c0",
+              "il_instructions": 38,
+              "il_sha256": "46a4beae174fe2fa"
+            },
+            {
+              "name": "<ApplyDiffusedValues>g___CreateStatusIfValid|22_1",
+              "token": "0x060012c1",
+              "il_instructions": 35,
+              "il_sha256": "319af9d42f1d19b4"
+            },
+            {
+              "name": "<PrepareLists>g___EnsureInputCapacity|23_1",
+              "token": "0x060012c4",
+              "il_instructions": 30,
+              "il_sha256": "cf4ba0c75217b447"
+            },
+            {
+              "name": "PerformDiffusion",
+              "token": "0x060012b3",
+              "il_instructions": 28,
+              "il_sha256": "6226bb73a74ca041"
+            },
+            {
+              "name": "<PerformDiffusion>g___Diffuse|14_0",
+              "token": "0x060012bf",
+              "il_instructions": 20,
+              "il_sha256": "a0c3ffc8b7f83aa0"
+            },
+            {
+              "name": "add_StatusesDiffused",
+              "token": "0x060012af",
+              "il_instructions": 20,
+              "il_sha256": "5fb569cea683e7dd"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Simulation.MediaEffects.ArcShieldEffect",
+          "token": "0x02000074",
+          "method_count": 11,
+          "field_count": 13,
+          "call_edge_count": 49,
+          "key_methods": [
+            {
+              "name": "AddToBatch",
+              "token": "0x060006eb",
+              "il_instructions": 53,
+              "il_sha256": "0526254756863a02"
+            },
+            {
+              "name": "PlayOneShot",
+              "token": "0x060006e7",
+              "il_instructions": 37,
+              "il_sha256": "14500e0146f42d57"
+            },
+            {
+              "name": "Update",
+              "token": "0x060006ed",
+              "il_instructions": 17,
+              "il_sha256": "f8cabf92d2e0f6aa"
+            },
+            {
+              "name": "PlayContinuous",
+              "token": "0x060006e8",
+              "il_instructions": 16,
+              "il_sha256": "17568102e026e33b"
+            },
+            {
+              "name": "EndContinuous",
+              "token": "0x060006ea",
+              "il_instructions": 15,
+              "il_sha256": "f1c320eafeb00840"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x060006e6",
+              "il_instructions": 12,
+              "il_sha256": "a7fb5743ca839177"
+            },
+            {
+              "name": "PlayContinuous",
+              "token": "0x060006e9",
+              "il_instructions": 9,
+              "il_sha256": "152be829174896e3"
+            },
+            {
+              "name": "RemoveFromBatch",
+              "token": "0x060006ec",
+              "il_instructions": 8,
+              "il_sha256": "4d9ea81674d6fe95"
+            },
+            {
+              "name": "OnFinished",
+              "token": "0x060006ee",
+              "il_instructions": 5,
+              "il_sha256": "a7ec69550ee09e88"
+            },
+            {
+              "name": ".cctor",
+              "token": "0x060006ef",
+              "il_instructions": 3,
+              "il_sha256": "4c6f77c08e084c63"
+            },
+            {
+              "name": "get_Rules",
+              "token": "0x060006e5",
+              "il_instructions": 3,
+              "il_sha256": "8505ba9dad775542"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Simulation.MediaEffects.BeamEffect",
+          "token": "0x02000082",
+          "method_count": 10,
+          "field_count": 3,
+          "call_edge_count": 172,
+          "key_methods": [
+            {
+              "name": "GenerateQuadVertexData",
+              "token": "0x0600074d",
+              "il_instructions": 274,
+              "il_sha256": "0782e3e6473f8efe"
+            },
+            {
+              "name": "PlayOneShot",
+              "token": "0x06000747",
+              "il_instructions": 89,
+              "il_sha256": "19fe7f243416fc05"
+            },
+            {
+              "name": "FinaliseValues",
+              "token": "0x0600074b",
+              "il_instructions": 83,
+              "il_sha256": "3800d78038693c8f"
+            },
+            {
+              "name": "GetRenderBounds",
+              "token": "0x0600074e",
+              "il_instructions": 82,
+              "il_sha256": "e6294540a91cbf2d"
+            },
+            {
+              "name": "GetDesiredIntensity",
+              "token": "0x0600074c",
+              "il_instructions": 50,
+              "il_sha256": "289cb2d6e5f6d8ee"
+            },
+            {
+              "name": "UpdateValues",
+              "token": "0x0600074a",
+              "il_instructions": 36,
+              "il_sha256": "bc24937c797bdc72"
+            },
+            {
+              "name": "PlayContinuous",
+              "token": "0x06000748",
+              "il_instructions": 19,
+              "il_sha256": "eee1e0873ff32a3f"
+            },
+            {
+              "name": "OnFinished",
+              "token": "0x06000749",
+              "il_instructions": 11,
+              "il_sha256": "8e75ef75ab15b0c3"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x06000745",
+              "il_instructions": 5,
+              "il_sha256": "8ab505fabd5814ef"
+            },
+            {
+              "name": "get_Rules",
+              "token": "0x06000746",
+              "il_instructions": 4,
+              "il_sha256": "8a4e2204c1135322"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Simulation.MediaEffects.PartQuadEffect",
+          "token": "0x02000094",
+          "method_count": 7,
+          "field_count": 2,
+          "call_edge_count": 67,
+          "key_methods": [
+            {
+              "name": "CalculateColor",
+              "token": "0x060007db",
+              "il_instructions": 89,
+              "il_sha256": "625c01b06d51e0ef"
+            },
+            {
+              "name": "FinaliseValues",
+              "token": "0x060007d9",
+              "il_instructions": 49,
+              "il_sha256": "aa72589e6a1d5fe0"
+            },
+            {
+              "name": "GeneratePrimitives",
+              "token": "0x060007d8",
+              "il_instructions": 49,
+              "il_sha256": "2ee371180e7e780c"
+            },
+            {
+              "name": "GetRect",
+              "token": "0x060007da",
+              "il_instructions": 24,
+              "il_sha256": "bcd03fa271f1214f"
+            },
+            {
+              "name": "UpdateLastValues",
+              "token": "0x060007dc",
+              "il_instructions": 10,
+              "il_sha256": "40c6cbbbf1072d62"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x060007d6",
+              "il_instructions": 5,
+              "il_sha256": "2cd64d9523eca63d"
+            },
+            {
+              "name": "get_Rules",
+              "token": "0x060007d7",
+              "il_instructions": 4,
+              "il_sha256": "b5531acadb1f9f0b"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Simulation.MediaEffects.ParticleEffect",
+          "token": "0x02000091",
+          "method_count": 14,
+          "field_count": 3,
+          "call_edge_count": 271,
+          "key_methods": [
+            {
+              "name": "PlayOneShot",
+              "token": "0x060007c8",
+              "il_instructions": 316,
+              "il_sha256": "9d02b3ba01232241"
+            },
+            {
+              "name": "Update",
+              "token": "0x060007cc",
+              "il_instructions": 192,
+              "il_sha256": "85964b7b8ce44b6c"
+            },
+            {
+              "name": "PlayContinuous",
+              "token": "0x060007c9",
+              "il_instructions": 101,
+              "il_sha256": "f434429b9c5e04e6"
+            },
+            {
+              "name": "<IsOnScreenForEmission>g___IsOnMiniview|12_1",
+              "token": "0x060007d0",
+              "il_instructions": 74,
+              "il_sha256": "eb74ceb30e8e91de"
+            },
+            {
+              "name": "<IsOnScreenForEmission>g___IsOnMainView|12_0",
+              "token": "0x060007cf",
+              "il_instructions": 54,
+              "il_sha256": "09b59f8fc91011ec"
+            },
+            {
+              "name": "<IsOnScreenForEmission>g___IsWithinSight|12_2",
+              "token": "0x060007d1",
+              "il_instructions": 48,
+              "il_sha256": "0695e8b335e82250"
+            },
+            {
+              "name": "EndContinuous",
+              "token": "0x060007cb",
+              "il_instructions": 41,
+              "il_sha256": "b898ada66e9d314b"
+            },
+            {
+              "name": "OnAfterUpdateParticles",
+              "token": "0x060007ce",
+              "il_instructions": 26,
+              "il_sha256": "ba74024174390ae6"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x060007c6",
+              "il_instructions": 18,
+              "il_sha256": "88dbdbb81be20da6"
+            },
+            {
+              "name": "Dispose",
+              "token": "0x060007c7",
+              "il_instructions": 14,
+              "il_sha256": "1b836a5dae1e52ea"
+            },
+            {
+              "name": "IsOnScreenForEmission",
+              "token": "0x060007cd",
+              "il_instructions": 11,
+              "il_sha256": "9435986d0194c433"
+            },
+            {
+              "name": "<OnAfterUpdateParticles>b__13_0",
+              "token": "0x060007d2",
+              "il_instructions": 4,
+              "il_sha256": "a57fe1a6e512fc87"
+            }
+          ]
+        },
+        {
+          "full_name": "Cosmoteer.Simulation.MediaEffects.ParticleRenderers.ParticleLightningRenderer",
+          "token": "0x020000c0",
+          "method_count": 31,
+          "field_count": 22,
+          "call_edge_count": 146,
+          "key_methods": [
+            {
+              "name": "UpdateVertexColors",
+              "token": "0x0600092a",
+              "il_instructions": 368,
+              "il_sha256": "9dd0d460cd9fd50b"
+            },
+            {
+              "name": "DrawBolt",
+              "token": "0x06000929",
+              "il_instructions": 263,
+              "il_sha256": "92949e64f0b690b1"
+            },
+            {
+              "name": "DrawGeometry",
+              "token": "0x06000928",
+              "il_instructions": 209,
+              "il_sha256": "14e476fe8678033e"
+            },
+            {
+              "name": "CalculateBoundingRect",
+              "token": "0x0600092b",
+              "il_instructions": 56,
+              "il_sha256": "dcc1b0a6799397fb"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x0600092c",
+              "il_instructions": 29,
+              "il_sha256": "bebe9c5065158e82"
+            },
+            {
+              "name": "set_BulgeExponent",
+              "token": "0x06000923",
+              "il_instructions": 4,
+              "il_sha256": "5aea17086acc63e1"
+            },
+            {
+              "name": "set_ColorIn",
+              "token": "0x06000915",
+              "il_instructions": 4,
+              "il_sha256": "8b4828b6a6ca9487"
+            },
+            {
+              "name": "set_DestLocationIn",
+              "token": "0x06000911",
+              "il_instructions": 4,
+              "il_sha256": "4c8dc95e097c8376"
+            },
+            {
+              "name": "set_DistPerSegment",
+              "token": "0x0600091d",
+              "il_instructions": 4,
+              "il_sha256": "b1b65c8b36ce11af"
+            },
+            {
+              "name": "set_ScaleIn",
+              "token": "0x06000913",
+              "il_instructions": 4,
+              "il_sha256": "6fd2a99fa92583b1"
+            },
+            {
+              "name": "set_SeedIn",
+              "token": "0x0600091b",
+              "il_instructions": 4,
+              "il_sha256": "10ee64657c67f877"
+            },
+            {
+              "name": "set_SourceLocationIn",
+              "token": "0x0600090f",
+              "il_instructions": 4,
+              "il_sha256": "40c326f7b57c2e44"
+            }
+          ]
+        }
+      ]
+    },
+    "halfling_core": {
+      "evidence_id": "ev_6b3cb465c4a9fe8d501744e69caa3beadf7901de5bff444593aa496f277f6c67",
+      "types_inspected": 4,
+      "total_methods": 44,
+      "total_fields": 26,
+      "total_call_edges": 167,
+      "total_field_accesses": 80,
+      "user_string_count": 20,
+      "user_strings": [
+        "'.",
+        "Color",
+        "Shader",
+        "TargetBlendMode",
+        "Texture",
+        "Unable to read Material from non-Group node at path '",
+        "_baseSize",
+        "_color",
+        "_gameTime",
+        "_innerRadius",
+        "_mode",
+        "_screenSize",
+        "_texture",
+        "_thickness",
+        "_time",
+        "_transform",
+        "createParams",
+        "material",
+        "reader",
+        "writer"
+      ],
+      "types": [
+        {
+          "full_name": "Halfling.Graphics.BuiltinShaderConstantIDs",
+          "token": "0x02000490",
+          "method_count": 1,
+          "field_count": 10,
+          "call_edge_count": 0,
+          "key_methods": [
+            {
+              "name": ".cctor",
+              "token": "0x0600320a",
+              "il_instructions": 41,
+              "il_sha256": "de6b657ca38ece87"
+            }
+          ]
+        },
+        {
+          "full_name": "Halfling.Graphics.Material",
+          "token": "0x020004a8",
+          "method_count": 22,
+          "field_count": 5,
+          "call_edge_count": 73,
+          "key_methods": [
+            {
+              "name": "ReadContentFrom",
+              "token": "0x06003757",
+              "il_instructions": 156,
+              "il_sha256": "91beae6d619d99bd"
+            },
+            {
+              "name": "WriteTo",
+              "token": "0x06003756",
+              "il_instructions": 147,
+              "il_sha256": "392f96c501350a83"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x06003752",
+              "il_instructions": 41,
+              "il_sha256": "27224f8e5040d56a"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x06003750",
+              "il_instructions": 18,
+              "il_sha256": "cc0b5c0565be5435"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x06003751",
+              "il_instructions": 18,
+              "il_sha256": "6394ae2ef7075151"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x0600374f",
+              "il_instructions": 15,
+              "il_sha256": "bc01a717a172ee42"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x0600374d",
+              "il_instructions": 12,
+              "il_sha256": "092043f164d91f5e"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x0600374e",
+              "il_instructions": 12,
+              "il_sha256": "13c30ffbade47c59"
+            },
+            {
+              "name": "GetDefaultColor",
+              "token": "0x06003755",
+              "il_instructions": 7,
+              "il_sha256": "c99c33df9fcb9c42"
+            },
+            {
+              "name": "Halfling.Serialization.Base.IBaseContentDeserializable<Halfling.Serialization.ObjectText.ObjectTextSerializer,Halfling.ObjectText.IOTNode>.ReadContentFrom",
+              "token": "0x06003754",
+              "il_instructions": 7,
+              "il_sha256": "6077ea20a3fdaf25"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x0600374c",
+              "il_instructions": 6,
+              "il_sha256": "4ac0f4e717ce5004"
+            },
+            {
+              "name": "Halfling.Serialization.Base.IBaseSerializable<Halfling.Serialization.ObjectText.ObjectTextSerializer,Halfling.ObjectText.IOTNode>.WriteTo",
+              "token": "0x06003753",
+              "il_instructions": 6,
+              "il_sha256": "b44de5bbd240bd6d"
+            }
+          ]
+        },
+        {
+          "full_name": "Halfling.Graphics.PostProcessParams",
+          "token": "0x020004aa",
+          "method_count": 7,
+          "field_count": 7,
+          "call_edge_count": 33,
+          "key_methods": [
+            {
+              "name": "Equals",
+              "token": "0x06003758",
+              "il_instructions": 62,
+              "il_sha256": "cfe1dab07d77c8bc"
+            },
+            {
+              "name": "WriteTo",
+              "token": "0x0600375b",
+              "il_instructions": 49,
+              "il_sha256": "cf00e2909ddf1299"
+            },
+            {
+              "name": "ReadFrom",
+              "token": "0x0600375c",
+              "il_instructions": 43,
+              "il_sha256": "b3d8473c5c04ff25"
+            },
+            {
+              "name": "GetHashCode",
+              "token": "0x0600375a",
+              "il_instructions": 16,
+              "il_sha256": "eb01cd4c8f63717b"
+            },
+            {
+              "name": "Equals",
+              "token": "0x06003759",
+              "il_instructions": 12,
+              "il_sha256": "dd54a1d52b4150d0"
+            },
+            {
+              "name": "op_Inequality",
+              "token": "0x0600375e",
+              "il_instructions": 6,
+              "il_sha256": "01dc2db595e8f92e"
+            },
+            {
+              "name": "op_Equality",
+              "token": "0x0600375d",
+              "il_instructions": 4,
+              "il_sha256": "2e83f0f9b839f940"
+            }
+          ]
+        },
+        {
+          "full_name": "Halfling.Graphics.Shader",
+          "token": "0x020004b2",
+          "method_count": 14,
+          "field_count": 4,
+          "call_edge_count": 10,
+          "key_methods": [
+            {
+              "name": "TryGetConstant",
+              "token": "0x060037d2",
+              "il_instructions": 16,
+              "il_sha256": "6924f4227aa45ae3"
+            },
+            {
+              "name": ".ctor",
+              "token": "0x060037cd",
+              "il_instructions": 13,
+              "il_sha256": "57bb5cf63c259519"
+            },
+            {
+              "name": "Dispose",
+              "token": "0x060037cf",
+              "il_instructions": 13,
+              "il_sha256": "4ae6732995eb1b94"
+            },
+            {
+              "name": "DefinesConstant",
+              "token": "0x060037d4",
+              "il_instructions": 12,
+              "il_sha256": "735a2399d2ed4e00"
+            },
+            {
+              "name": "GetConstant",
+              "token": "0x060037d0",
+              "il_instructions": 7,
+              "il_sha256": "a85d0ed5cbf9b2fe"
+            },
+            {
+              "name": "Dispose",
+              "token": "0x060037ce",
+              "il_instructions": 4,
+              "il_sha256": "0e48ccd948c5e69b"
+            },
+            {
+              "name": "get_CreateParams",
+              "token": "0x060037ca",
+              "il_instructions": 3,
+              "il_sha256": "b462b8bb706d96e2"
+            },
+            {
+              "name": "DefinesConstant",
+              "token": "0x060037d5",
+              "il_instructions": 0,
+              "il_sha256": "None"
+            },
+            {
+              "name": "GetConstant",
+              "token": "0x060037d1",
+              "il_instructions": 0,
+              "il_sha256": "None"
+            },
+            {
+              "name": "GetGraphicsManager",
+              "token": "0x060037d6",
+              "il_instructions": 0,
+              "il_sha256": "None"
+            },
+            {
+              "name": "TryGetConstant",
+              "token": "0x060037d3",
+              "il_instructions": 0,
+              "il_sha256": "None"
+            },
+            {
+              "name": "get_Constants",
+              "token": "0x060037c9",
+              "il_instructions": 0,
+              "il_sha256": "None"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "restored_formulas": {
+    "chaingun_ramp": {
+      "source_rules": "ships/terran/chaingun/chaingun.rules",
+      "source_class": "Cosmoteer.Ships.Parts.Weapons.Weapon",
+      "base_fire_interval": 0.35,
+      "max_rate_multiplier": 10.5,
+      "ramp_up_seconds": 10.0,
+      "ramp_down_seconds": 5.0,
+      "overclock_max_multiplier": 12.0,
+      "godot_target": "sim/combat_systems.gd"
+    },
+    "railgun_stacking": {
+      "source_rules": "buffs/buffs.rules",
+      "source_class": "Cosmoteer.Ships.Parts.Weapons.RailgunProjectile",
+      "per_accelerator_multiplier": 0.2,
+      "normal_exponent": 0.8,
+      "overclock_exponent": 0.9,
+      "formula": "1.0 + per_accelerator_multiplier * (accelerators ** exponent)",
+      "godot_target": "sim/combat_systems.gd"
+    },
+    "resonance_thermal": {
+      "source_rules": "ships/terran/resonance_beam_turret/resonance_beam_turret.rules",
+      "source_class": "Cosmoteer.Ships.Parts.Weapons.BeamEmitter",
+      "heat_transfer_per_sec": 0.42,
+      "shield_overload_duration": 3.5,
+      "shield_overload_drain_mult": 1.45,
+      "amp_pump_bonus": 0.25,
+      "dilation_pump_bonus": 0.3,
+      "godot_target": "sim/combat_systems.gd"
+    },
+    "mine_deployment": {
+      "source_rules": "shots/mine/mine_deployed.rules",
+      "source_class": "Cosmoteer.Bullets.Physics.BulletTargetHoming",
+      "arm_min_speed": 30.0,
+      "armed_lifetime": 60.0,
+      "trigger_radius": 22.5,
+      "shrapnel_count": 16,
+      "shrapnel_speed": 35.0,
+      "godot_target": "sim/combat_systems.gd"
+    },
+    "ftl_warp_and_beacon": {
+      "source_rules": "ships/terran/hyperdrive_beacon/hyperdrive_beacon.rules",
+      "source_class": "Cosmoteer.Ships.Parts.Ftl.FtlManager",
+      "beacon_range_bonus": 1.45,
+      "beacon_fuel_discount": 0.3,
+      "warp_visual_duration": 1.35,
+      "light_speed_offset_exponent": 2.5,
+      "godot_target": "sim/combat_systems.gd"
+    }
+  },
+  "restored_shaders": [
+    {
+      "gdshader": "assets/shaders/resonance_beam.gdshader",
+      "rea_source_classes": [
+        "Cosmoteer.Simulation.MediaEffects.BeamEffect",
+        "Halfling.Graphics.BuiltinShaderConstantIDs"
+      ],
+      "original_hlsl": [
+        "shots/resonance_beam/resonance_beam.shader",
+        "shots/resonance_beam/resonance_beam_hit.shader",
+        "shots/resonance_beam/resonance_beam_light.shader",
+        "shots/resonance_beam/resonance_beam_distortion.shader"
+      ],
+      "effect": "Pulsing thermal harmonic resonance wave beam with dilation width ramp & polar hit shimmer"
+    },
+    {
+      "gdshader": "assets/shaders/electric_lightning.gdshader",
+      "rea_source_classes": [
+        "Cosmoteer.Simulation.MediaEffects.ParticleRenderers.ParticleLightningRenderer",
+        "Halfling.Graphics.BuiltinShaderConstantIDs"
+      ],
+      "original_hlsl": [
+        "shots/disruptor_bolt/particles/particle_lightning.shader",
+        "shots/missile_emp/particles/sprite_lightning.shader",
+        "shots/disruptor_bolt/particles/drain.shader",
+        "shots/ion_beam/particles/ion_storm.shader"
+      ],
+      "effect": "Sawtooth-animated forward/backward arcing electric lightning & shield drain sparks"
+    },
+    {
+      "gdshader": "assets/shaders/ftl_warp.gdshader",
+      "rea_source_classes": [
+        "Cosmoteer.Ships.Parts.Ftl.FtlManager",
+        "Cosmoteer.Ships.Parts.Ftl.FtlBeacon"
+      ],
+      "original_hlsl": [
+        "ships/common/ftl_distortion.shader",
+        "ships/common/ftl_light_speed.shader",
+        "ships/terran/hyperdrive_beacon/hyperdrive_beacon.shader",
+        "ships/terran/hyperdrive_beacon/hyperdrive_beacon_simple.shader"
+      ],
+      "effect": "FTL warp ring distortion, light-speed streak stretch (exponent 2.5) & polar beacon harmonic rings"
+    },
+    {
+      "gdshader": "assets/shaders/heat_shimmer.gdshader",
+      "rea_source_classes": [
+        "Cosmoteer.Ships.Statuses.ShipStatusManager",
+        "Cosmoteer.Ships.Statuses.Subhandlers.StatusDiffuser"
+      ],
+      "original_hlsl": [
+        "statuses/heat/heat.shader",
+        "statuses/heat/heat_simple.shader",
+        "statuses/scorched/particles/scorched.shader",
+        "statuses/fire_foam/particles/fire_foam.shader",
+        "ships/terran/radiator/particles/radiator_heat_distortion.shader"
+      ],
+      "effect": "Dual-scroll ship-space thermal heat shimmer, scorched hull ember glow & fire-extinguisher foam"
+    },
+    {
+      "gdshader": "assets/shaders/railgun_ring.gdshader",
+      "rea_source_classes": [
+        "Cosmoteer.Ships.Parts.Weapons.RailgunProjectile",
+        "Cosmoteer.Simulation.MediaEffects.ParticleEffect"
+      ],
+      "original_hlsl": [
+        "shots/bullet_railgun/particles/rings_distortion.shader",
+        "shots/chaingun_shot/chaingun_bullet.shader",
+        "shots/chaingun_shot/chaingun_distortion.shader"
+      ],
+      "effect": "Railgun electromagnetic radial shockwave distortion rings & incandescent Chaingun tracer aura"
+    },
+    {
+      "gdshader": "assets/shaders/mine_armed.gdshader",
+      "rea_source_classes": [
+        "Cosmoteer.Simulation.MediaEffects.PartQuadEffect",
+        "Halfling.Graphics.BuiltinShaderConstantIDs"
+      ],
+      "original_hlsl": [
+        "shots/mine/particles/mine_armed.shader"
+      ],
+      "effect": "Polar-coordinate segmented proximity-armed mine sensor ring & danger pulse"
+    }
+  ]
+}

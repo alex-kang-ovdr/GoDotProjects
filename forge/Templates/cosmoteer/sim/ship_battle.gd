@@ -157,12 +157,23 @@ func request_ftl_jump(side: String = "player") -> bool:
 	var rep := CombatSystems.execute_tactical_ftl_jump(ship, other)
 	if not bool(rep.get("jumped", false)):
 		return false
+	var from_pos := Vector2(rep.get("from", ship.position))
+	var to_pos := Vector2(rep.get("to", ship.position))
+	var jdir := (to_pos - from_pos).normalized() if from_pos.distance_squared_to(to_pos) > 0.01 else Vector2.from_angle(float(ship.heading))
+	_record("ftl_warp", side, 0, 0)
+	events[-1].pos = from_pos
+	events[-1].radius = 8.5
+	events[-1].jump_dir = jdir
+	_record("ftl_warp", side, 0, 0)
+	events[-1].pos = to_pos
+	events[-1].radius = 9.5
+	events[-1].jump_dir = jdir
 	_record("blast", side, 0, 0)
-	events[-1].pos = Vector2(rep.get("from", ship.position))
+	events[-1].pos = from_pos
 	events[-1].radius = 7.5
 	events[-1].blast_kind = "emp"
 	_record("blast", side, 0, 0)
-	events[-1].pos = Vector2(rep.get("to", ship.position))
+	events[-1].pos = to_pos
 	events[-1].radius = 8.5
 	events[-1].blast_kind = "emp"
 	return true
@@ -699,7 +710,7 @@ func _operate(ship: Dictionary, other: Dictionary, side: String, target: int) ->
 				continue
 			var base_interval := float(gun.stats.fire_interval) * float(gun.get("rail_reload_mult", 1.0)) * CombatSystems.factory_reload_mult(ship, gun.id, active_mode)
 			if gun.id == CombatSystems.CHAINGUN:
-				base_interval = lerpf(float(gun.stats.fire_interval), float(gun.stats.get("fire_interval_min", 0.09)), float(gun.get("chaingun_spin", 0.0))) * CombatSystems.factory_reload_mult(ship, gun.id, active_mode)
+				base_interval = CombatSystems.chaingun_fire_interval(float(gun.stats.fire_interval), float(gun.get("chaingun_spin", 0.0)), ship_oc, float(gun.stats.get("fire_interval_min", 0.05))) * CombatSystems.factory_reload_mult(ship, gun.id, active_mode)
 			base_interval *= float(oc_prof.get("fire_interval_mult", 1.0))
 			if eff_fire_mode == "alternating":
 				var alt_map: Dictionary = ship.get("_alt_gate", {})
