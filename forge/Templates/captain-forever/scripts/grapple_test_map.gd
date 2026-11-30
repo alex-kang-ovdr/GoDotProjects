@@ -989,7 +989,17 @@ func _draw() -> void:
 		var is_sel := (t == selected_target)
 		var col := Color("ffcf72") if is_sel else Color(0.65, 0.82, 0.95, 0.72)
 		if is_sel:
-			draw_arc(t.global_position, t.hull_bound_radius + 16.0, 0.0, TAU, 36, col, 2.2)
+			var g_stage := TrackingVisual.LockStage.TARGET_SET
+			var g_prog := 0.0
+			if grapple != null and is_instance_valid(grapple) and grapple.target_ship == t:
+				if grapple.connected:
+					g_stage = TrackingVisual.LockStage.LOCKED
+					g_prog = 1.0
+				elif grapple.hook_flying:
+					g_stage = TrackingVisual.LockStage.ACQUIRING
+					var total_d := maxf(player.global_position.distance_to(t.global_position), 1.0)
+					g_prog = clampf(player.global_position.distance_to(grapple.hook_position) / total_d, 0.05, 0.95)
+			TrackingVisual.draw_orbital_lock_reticle(self, t.global_position, t.hull_bound_radius, g_stage, g_prog, float(Time.get_ticks_msec()) * 0.001, ThemeDB.fallback_font, 0.0)
 		var info: Dictionary = target_roles.get(t, {})
 		var label_text := "%s [M:%.1f]" % [str(info.get("label", t.enemy_name)), t.mass]
 		if ThemeDB.fallback_font != null:
