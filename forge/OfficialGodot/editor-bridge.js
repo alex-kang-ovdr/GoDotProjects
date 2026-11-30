@@ -48,6 +48,7 @@
   const blenderDrawer = document.getElementById('blender-drawer');
   const portingDrawer = document.getElementById('porting-drawer');
   const shortsDrawer = document.getElementById('shorts-drawer');
+  const audioLabDrawer = document.getElementById('audio-lab-drawer');
   const actionButtons = document.querySelectorAll('#actions [data-action]');
   const pieAvatarToggleButton = document.getElementById('pie-avatar-toggle');
   const collaborationButton = document.querySelector('#actions [data-action="collaboration"]');
@@ -475,6 +476,7 @@
     const nextOpen = forceOpen === null ? blenderDrawer.hidden : Boolean(forceOpen);
     if (nextOpen && portingDrawer) portingDrawer.hidden = true;
     if (nextOpen && shortsDrawer) shortsDrawer.hidden = true;
+    if (nextOpen && audioLabDrawer) audioLabDrawer.hidden = true;
     if (nextOpen && !blenderDrawer.getAttribute('src')) {
       blenderDrawer.src = forgePath(`/OfficialGodot/blender-studio.html?embedded=1&project=${encodeURIComponent(projectId)}`);
     }
@@ -485,6 +487,7 @@
     const nextOpen = forceOpen === null ? portingDrawer.hidden : Boolean(forceOpen);
     if (nextOpen && blenderDrawer) blenderDrawer.hidden = true;
     if (nextOpen && shortsDrawer) shortsDrawer.hidden = true;
+    if (nextOpen && audioLabDrawer) audioLabDrawer.hidden = true;
     if (nextOpen && !portingDrawer.getAttribute('src')) {
       portingDrawer.src = forgePath(`/OfficialGodot/porting-studio.html?embedded=1&project=${encodeURIComponent(projectId)}`);
     }
@@ -495,11 +498,23 @@
     const nextOpen = forceOpen === null ? shortsDrawer.hidden : Boolean(forceOpen);
     if (nextOpen && blenderDrawer) blenderDrawer.hidden = true;
     if (nextOpen && portingDrawer) portingDrawer.hidden = true;
+    if (nextOpen && audioLabDrawer) audioLabDrawer.hidden = true;
     if (nextOpen && !shortsDrawer.getAttribute('src')) {
       const pname = encodeURIComponent(projectLabel?.textContent || '');
       shortsDrawer.src = forgePath(`/OfficialGodot/shorts-studio.html?embedded=1&project=${encodeURIComponent(projectId)}&projectName=${pname}`);
     }
     shortsDrawer.hidden = !nextOpen;
+  }
+  function toggleAudioLabDrawer(forceOpen = null) {
+    if (!audioLabDrawer) return;
+    const nextOpen = forceOpen === null ? audioLabDrawer.hidden : Boolean(forceOpen);
+    if (nextOpen && blenderDrawer) blenderDrawer.hidden = true;
+    if (nextOpen && portingDrawer) portingDrawer.hidden = true;
+    if (nextOpen && shortsDrawer) shortsDrawer.hidden = true;
+    if (nextOpen && !audioLabDrawer.getAttribute('src')) {
+      audioLabDrawer.src = forgePath(`/OfficialGodot/audio-lab.html?embedded=1&project=${encodeURIComponent(projectId)}`);
+    }
+    audioLabDrawer.hidden = !nextOpen;
   }
   function captureEditorCanvasFrame() {
     const activeCanvas = (gameOverlay && gameOverlay.style.display === 'block' && gameCanvas?.width > 0)
@@ -537,6 +552,10 @@
     }
     if (action === 'shorts') {
       toggleShortsDrawer();
+      return;
+    }
+    if (action === 'audio-lab') {
+      toggleAudioLabDrawer();
       return;
     }
     notify('activity', { kind: 'step', clickLabel: ({home:'내 프로젝트',versions:'버전 기록',publish:'배포',collaboration:'협업 현황'})[action] || button.textContent, x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight });
@@ -1241,6 +1260,12 @@
       }
       if (event.data.type === 'ported-project' && event.data.projectId) {
         showNotice(`AI 프로젝트 포팅이 완료되었습니다 (${event.data.projectName || event.data.projectId}).`);
+        return;
+      }
+    }
+    if (event.origin === origin && event.data?.source === 'playforge-audio-lab') {
+      if (event.data.type === 'close') {
+        toggleAudioLabDrawer(false);
         return;
       }
     }

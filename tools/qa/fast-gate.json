@@ -26,6 +26,7 @@
     "forge/Tests/playforge_agent_chat/record-agent-mcp.test.cjs",
     "forge/Tests/playforge_service/export-godot.test.cjs",
     "forge/Tests/playforge_shorts/shorts-pipeline.test.cjs",
+    "forge/Tests/playforge_audio_lab/contract.audio-lab-pipeline.test.cjs",
     "forge/Tests/playhub-draft-store.test.cjs",
     "forge/Tests/private-account-ui.test.cjs",
     "forge/Tests/private-cloud-sync.test.cjs",

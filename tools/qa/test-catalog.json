@@ -1793,6 +1793,19 @@
       "owner": "Hub-shorts"
     },
     {
+      "path": "forge/Tests/playforge_audio_lab/contract.audio-lab-pipeline.test.cjs",
+      "tier": "fast",
+      "suites": [
+        "component",
+        "forge"
+      ],
+      "envs": [
+        "local",
+        "dev"
+      ],
+      "owner": "Forge-AudioLab"
+    },
+    {
       "path": "forge/Tests/playhub-draft-store.test.cjs",
       "tier": "fast",
       "suites": [

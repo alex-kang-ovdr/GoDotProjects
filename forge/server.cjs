@@ -28,6 +28,7 @@ const { loadSealedAvatarBundle, resolveSealedAssetFile } = require('./Tools/avat
 const { createBlenderPipelineHandler } = require('./Tools/blender-pipeline/job-manager.cjs');
 const { createHubAgentBridge } = require('./Tools/hub-agent-bridge.cjs');
 const { createShortsPipelineHandler } = require('./Tools/shorts-pipeline/handler.cjs');
+const { createAudioLabHandler } = require('./Tools/audio-lab/audio-lab-manager.cjs');
 
 const root = fs.realpathSync(__dirname);
 const MAX_ACCOUNTS = 1024;
@@ -36,6 +37,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
   '.csv': 'text/csv; charset=utf-8',
+  '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.zip': 'application/zip' };
 const COMPRESSIBLE_EXTS = new Set(['.wasm', '.pck', '.js', '.css', '.html', '.svg', '.json']);
 const DEFAULT_HTTP_CACHE_MAX_BYTES = 256 * 1024 * 1024;
@@ -739,6 +741,20 @@ function createServer(options = {}) {
     env: serverEnv,
     storageDir: options.shortsStorageDir,
   });
+  const audioLabPipeline = createAudioLabHandler(root, {
+    env: serverEnv,
+    storageDir: options.audioLabStorageDir,
+    stabilityApiKey: options.stabilityApiKey,
+    elevenlabsApiKey: options.elevenlabsApiKey,
+    stabilityBaseUrl: options.stabilityBaseUrl,
+    elevenlabsBaseUrl: options.elevenlabsBaseUrl,
+    stabilityMode: options.stabilityMode,
+    elevenlabsMode: options.elevenlabsMode,
+    allowLoopbackMock: options.audioLabAllowLoopbackMock,
+    persistCredentials: options.audioLabPersistCredentials,
+    loadSavedCredentials: options.audioLabLoadSavedCredentials,
+    loadDotEnv: options.audioLabLoadDotEnv,
+  });
   const platform = hubAuth ? null : new PlatformStore(root, options.platformWorkspace);
   const platformApi = hubAuth ? null : createPlatformApi(platform, {
     buildMode: options.buildMode,
@@ -982,6 +998,12 @@ function createServer(options = {}) {
       } catch { return reply(404, 'Project not found'); }
     }
 
+    if ((routePath === '/audio-lab' || routePath === '/audio-lab/') && req.method === 'GET') {
+      const target = (basePath || '') + '/OfficialGodot/audio-lab.html';
+      res.writeHead(302, { Location: target, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+
     if (routePath.startsWith('/api/')) {
       req.url = requestUrl;
       if (!originAllowed(req)) return json(403, { ok: false, error: 'Foreign origin' });
@@ -1016,6 +1038,12 @@ function createServer(options = {}) {
           return json(403, { ok: false, error: EXECUTION_NOT_ALLOWED });
         }
         if (await shortsPipeline(req, res, parsedUrl)) return;
+      }
+      if (routePath === '/api/audio-lab' || routePath.startsWith('/api/audio-lab/')) {
+        if (routePath === '/api/audio-lab/jobs' && req.method === 'POST' && !executionAllowed(auth?.accountKey)) {
+          return json(403, { ok: false, error: EXECUTION_NOT_ALLOWED });
+        }
+        if (await audioLabPipeline(req, res, parsedUrl)) return;
       }
       const showcaseRoute = routePath.match(/^\/api\/platform-addon\/showcase\/([a-z0-9-]{1,40})$/);
       const sharedReplay = routePath === '/api/platform-addon/replay';
@@ -1404,6 +1432,7 @@ function createServer(options = {}) {
     internalApi?.close();
     agentChatProvider?.close();
     blenderPipeline?.close();
+    audioLabPipeline?.close();
     brawllabs.close();
     fortressWar.close();
     tappyChickenMmo.close();
