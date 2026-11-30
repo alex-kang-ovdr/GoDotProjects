@@ -346,8 +346,8 @@ func _run() -> void:
 	assert(CosmoteerAssets.get_part_texture("cosmo_heavy_laser") != null, "Cosmoteer heavy laser sprite must resolve")
 	assert(CosmoteerAssets.get_part_texture("cosmo_cannon_deck") != null, "Cosmoteer deck cannon sprite must resolve")
 	assert(builder.part_preview != null, "BuildMode must render a live part preview widget")
-	assert(builder.big_rotate_btn != null and builder.big_rotate_btn.custom_minimum_size.y >= 48.0, "BuildMode must provide a rotate button")
-	assert(builder.floating_rotate_btn != null and builder.floating_rotate_btn.custom_minimum_size.y >= 48.0, "BuildMode must provide a floating rotate button")
+	assert(builder.big_rotate_btn == null and builder.floating_rotate_btn == null, "Bottom big rotate button must be removed")
+	assert(builder._selected_part_rot_l_btn != null and builder._selected_part_rot_r_btn != null, "Selected part window must provide L회전 / R회전 buttons")
 	assert(builder._header_title_label != null and builder._header_title_label.text == "SCRAP TO STARSHIP", "BuildMode header must render SCRAP TO STARSHIP")
 	assert(builder._palette_filter_buttons.size() == 5, "BuildMode must render 5 category tabs (구조/무기/동력/추진/설비)")
 	assert(builder.palette_scroll != null and builder.palette_scroll.horizontal_enabled, "BuildMode part strip must use horizontal flick scroll")
@@ -2242,20 +2242,28 @@ func _run() -> void:
 		"Clicking empty canvas while deselected must not place a part")
 	assert(bm_v32.player.model.parts.size() == before_desel_cnt, "Part count unchanged while deselected")
 
-	# 33b. 덮어쓰기 OFF 상태에서도 떠있는 빈 공간에 설치 가능 + 마우스 오버 프리뷰 앵커 확인
+	# 33b. 덮어쓰기 OFF: 설치 가능 위치(녹색 인접 영역)에만 설치 가능 · 떠있는 빈 공간 차단 + 마우스 오버 프리뷰 확인
 	bm_v32.select_part_kind("cosmo_armor")
 	bm_v32.symmetry_enabled = false
 	bm_v32.overwrite_mode = false
 	var float_cell := Vector2i(8, 4)
 	bm_v32.set_mouse_hover_cell(float_cell, true)
-	assert(bm_v32.get_hover_preview_anchor() == float_cell,
-		"Mouse hover over installable floating empty cell must resolve preview anchor to %s (got %s)" % [str(float_cell), str(bm_v32.get_hover_preview_anchor())])
-	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(float_cell) * Balance.CELL), false, false),
-		"Floating empty space install must succeed even with overwrite_mode OFF")
-	assert(bm_v32.player.model.part_at(float_cell) != null and bm_v32.player.model.part_at(float_cell).kind == "cosmo_armor",
-		"Floating part must exist at (8,4)")
+	assert(bm_v32.get_hover_preview_anchor().x == 999,
+		"Overwrite OFF hover over disconnected floating cell must NOT show install preview (got %s)" % str(bm_v32.get_hover_preview_anchor()))
+	assert(not bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(float_cell) * Balance.CELL), false, false),
+		"Overwrite OFF must reject disconnected floating empty cell (8,4)")
+	assert(bm_v32.player.model.part_at(float_cell) == null, "No part placed at disconnected (8,4) with overwrite OFF")
+	# 인접 설치 가능 위치 (4, 0)에는 마우스 오버 프리뷰 & 설치 성공!
+	var adj_cell := Vector2i(4, 0)
+	bm_v32.set_mouse_hover_cell(adj_cell, true)
+	assert(bm_v32.get_hover_preview_anchor() == adj_cell,
+		"Overwrite OFF hover over adjacent installable cell (4,0) must resolve preview anchor")
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(adj_cell) * Balance.CELL), false, false),
+		"Overwrite OFF must succeed on valid adjacent installable cell (4,0)")
+	assert(bm_v32.player.model.part_at(adj_cell) != null and bm_v32.player.model.part_at(adj_cell).kind == "cosmo_armor",
+		"Installed part must exist at (4,0)")
 	# 기존 파츠 위에 덮어쓰기 OFF 마우스 오버 시 설치 불가 -> 프리뷰 앵커 비활성
-	bm_v32.set_mouse_hover_cell(float_cell, true)
+	bm_v32.set_mouse_hover_cell(adj_cell, true)
 	assert(bm_v32.get_hover_preview_anchor().x == 999,
 		"Mouse hover over occupied cell with overwrite OFF must NOT show install preview")
 
@@ -2279,19 +2287,17 @@ func _run() -> void:
 	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(exhaust_cell) * Balance.CELL), false, false),
 		"Overwrite ON must bypass exhaust keepout and force-install at (-2,-1)")
 	assert(bm_v32.player.model.part_at(exhaust_cell) != null, "Part must be force-installed inside exhaust zone")
-	# 덮어쓰기 ON 떠있는 빈 공간 (9, 5) 설치
+	# 덮어쓰기 ON 떠있는 빈 공간 (9, 5) 강제 설치
 	var float_ov := Vector2i(9, 5)
 	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(float_ov) * Balance.CELL), false, false),
-		"Overwrite ON must also install in floating empty space (9,5)")
+		"Overwrite ON must force-install in floating empty space (9,5)")
 	assert(bm_v32.player.model.part_at(float_ov) != null, "Floating part must exist at (9,5)")
-	# BuildMode 제거 시 떠있는 파츠가 자동 삭제되지 않아야 함
-	assert(bm_v32.player.model.part_at(float_cell) != null, "Previous floating part at (8,4) must stay intact")
 
 	# 33d. 코어 용량 부족 뱃지 (LOW_CORE) 및 추가 조종실 설치/해제 검증
 	bm_v32.overwrite_mode = false
 	bm_v32.select_part_kind("cosmo_armor")
 	for extra_i in range(10):
-		var ec := Vector2i(5 + extra_i, -5)
+		var ec := Vector2i(5 + extra_i, 0)
 		bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(ec) * Balance.CELL), false, false)
 	assert(bm_v32.player.model.is_core_capacity_exceeded(),
 		"Adding >20 non-core parts with single 1x1 cockpit must exceed core capacity (%d/%d)" % [bm_v32.player.model.core_usage(), bm_v32.player.model.core_capacity()])
@@ -2299,11 +2305,11 @@ func _run() -> void:
 	assert("LOW_CORE" in core_badges, "Control room must display LOW_CORE badge when core capacity exceeded (got %s)" % str(core_badges))
 	assert(bm_v32._stat_core_val != null and "⚠" in bm_v32._stat_core_val.text,
 		"Top telemetry core indicator must warn when core capacity exceeded (got '%s')" % (bm_v32._stat_core_val.text if bm_v32._stat_core_val != null else "null"))
-	# 2번째 조종실(cosmo_control_small, 용량 +50) 설치 -> 코어 용량 부족 해소 + 다중 코어 시 제거 허용
+	# 2번째 조종실(cosmo_control_small, 용량 +50)을 인접 위치 (5, 1)에 설치 -> 코어 용량 부족 해소 + 다중 코어 시 제거 허용
 	bm_v32.select_part_kind("cosmo_control_small")
-	var ctrl2_cell := Vector2i(6, 0)
+	var ctrl2_cell := Vector2i(5, 1)
 	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(ctrl2_cell) * Balance.CELL), false, false),
-		"Installing second control room (cosmo_control_small) must succeed")
+		"Installing second control room (cosmo_control_small) at adjacent (5,1) must succeed")
 	assert(not bm_v32.player.model.is_core_capacity_exceeded(),
 		"Second control room (+50 cap) must clear core capacity warning (%d/%d)" % [bm_v32.player.model.core_usage(), bm_v32.player.model.core_capacity()])
 	assert(not ("LOW_CORE" in bm_v32.player.interior.get_part_active_badges(starter_core)),
@@ -2389,40 +2395,47 @@ func _run() -> void:
 		"Overwrite ON centerline-straddling 2x2 install at (4,0) must succeed as single part")
 	assert(bm_v32.player.model.parts.size() == cnt_before_ov_center,
 		"Overwrite ON centerline-straddling 2x2 must replace only 1 part (no mirror twin)")
-	# 중심선과 겹치지 않는 외곽 위치 (6, 2) -> 정상 대칭 쌍 2개 설치!
+	# 중심선과 겹치지 않는 인접 외곽 위치 (1, 2) -> 정상 대칭 쌍 2개 설치!
 	bm_v32.overwrite_mode = false
-	var clean_mirror := bm_v32.compute_non_overlapping_mirror(probe_2x2, Vector2i(6, 2))
-	assert(bool(clean_mirror.valid), "Off-center 2x2 at (6,2) must have valid non-overlapping mirror")
+	var clean_mirror := bm_v32.compute_non_overlapping_mirror(probe_2x2, Vector2i(1, 2))
+	assert(bool(clean_mirror.valid), "Off-center 2x2 at (1,2) must have valid non-overlapping mirror")
 	var cnt_before_wing := bm_v32.player.model.parts.size()
-	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(6, 2) * Balance.CELL), false, false),
-		"Off-center 2x2 symmetric install at (6,2) must succeed")
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(1, 2) * Balance.CELL), false, false),
+		"Off-center adjacent 2x2 symmetric install at (1,2) must succeed")
 	assert(bm_v32.player.model.parts.size() == cnt_before_wing + 2,
 		"Non-overlapping 2x2 install with symmetry ON must place symmetric pair (+2 parts)")
 
-	# 35b. V33 공용 '선택된 파트 창' (파트 선택 공용 표시 · '재설치 우선' 텍스트 삭제 · 회전/취소 버튼 내장 · 재설치 후 유지)
+	# 35b. V34 공용 '선택된 파트 창': 하단 큰 회전 버튼 제거 · 취소 버튼 제거 · L회전/R회전 2버튼 · 아이콘 원본 크기 유지 · 각도 텍스트 미표시
+	assert(bm_v32.floating_rotate_btn == null and bm_v32.big_rotate_btn == null and bm_v32._bottom_action_panel.get_child_count() == 5,
+		"Bottom action bar must remove the big rotate button (5 buttons remaining)")
 	bm_v32.quarter_turn = 0
-	bm_v32.select_part_kind("cosmo_heavy_laser")
-	assert(bm_v32._reinstall_panel.visible and bm_v32._reinstall_card.kind == "cosmo_heavy_laser",
+	bm_v32.select_part_kind("cosmo_control_small")
+	assert(bm_v32._reinstall_panel.visible and bm_v32._reinstall_card.kind == "cosmo_control_small",
 		"Selecting a part from palette must show it in the unified selected part panel")
-	assert(bm_v32._selected_part_rotate_btn != null and bm_v32._reinstall_clear_btn != null,
-		"Unified selected part panel must contain built-in rotate and cancel buttons")
-	# '재설치 우선' 텍스트가 패널 내 어느 라벨에도 없어야 함
+	assert(is_equal_approx(bm_v32._reinstall_card.unit_px, bm_v32._palette_unit_cell_px()),
+		"Selected part panel icon must preserve full palette unit_px without shrinking (got %.1f vs %.1f)" % [bm_v32._reinstall_card.unit_px, bm_v32._palette_unit_cell_px()])
+	assert(bm_v32._selected_part_rot_l_btn != null and bm_v32._selected_part_rot_r_btn != null,
+		"Unified selected part panel must provide L회전 and R회전 buttons")
+	assert(not bm_v32._reinstall_rot_label.visible,
+		"Angle label next to part name must NOT be visible in selected part panel")
+	# '재설치 우선' 및 '취소' 버튼이 패널 내에 없어야 함
 	var panel_queue: Array[Node] = [bm_v32._reinstall_panel]
 	while not panel_queue.is_empty():
 		var pn: Node = panel_queue.pop_front()
-		if pn is Label:
-			assert(not ("재설치 우선" in (pn as Label).text),
-				"'재설치 우선' text must be removed from unified selected part panel")
+		if pn is Label and (pn as Label).visible:
+			assert(not ("재설치 우선" in (pn as Label).text) and not ("회전" in (pn as Label).text),
+				"Visible labels in selected part panel must not contain '재설치 우선' or angle text (got '%s')" % (pn as Label).text)
+		if pn is Button:
+			assert((pn as Button).text != "취소" and (pn as Button).text != "×",
+				"Cancel button must be removed from selected part panel")
 		for ch in pn.get_children():
 			panel_queue.append(ch)
-	# 내장 회전 버튼 클릭 -> 90° 회전 + 라벨 갱신
-	bm_v32._selected_part_rotate_btn.pressed.emit()
-	assert(bm_v32.get_active_place_turn() == 1 and bm_v32._reinstall_rot_label.text == "회전 90°",
-		"Built-in rotate button must rotate active part to 90° (got '%s')" % bm_v32._reinstall_rot_label.text)
-	# 내장 취소 버튼 클릭 -> 선택 해제 + 창 숨김
-	bm_v32._reinstall_clear_btn.pressed.emit()
-	assert(bm_v32.get_active_place_kind() == "" and not bm_v32._reinstall_panel.visible,
-		"Built-in cancel button must deselect active part and hide selected part panel")
+	# L회전 (-90°: 0 -> 3) & R회전 (+90°: 3 -> 0 -> 1) 검증
+	bm_v32._selected_part_rot_l_btn.pressed.emit()
+	assert(bm_v32.get_active_place_turn() == 3, "L회전 button must rotate counter-clockwise 0 -> 3 (got %d)" % bm_v32.get_active_place_turn())
+	bm_v32._selected_part_rot_r_btn.pressed.emit()
+	bm_v32._selected_part_rot_r_btn.pressed.emit()
+	assert(bm_v32.get_active_place_turn() == 1, "R회전 button x2 must rotate clockwise 3 -> 0 -> 1 (got %d)" % bm_v32.get_active_place_turn())
 
 	# 35c. V33 대형 원자로 (3x2) 파트 및 에셋 완전 삭제 검증
 	assert(not Balance.MODULES.has("cosmo_reactor_large"), "cosmo_reactor_large must be removed from Balance.MODULES")
