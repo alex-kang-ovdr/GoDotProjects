@@ -847,6 +847,43 @@ func _run() -> void:
 	sim.raiders.clear()
 	sim.map.fire_grid.clear()
 
+	# 12s. Phase 18 (morluto/rea) checks: REA catalog provenance & CIL constants, 5 GPU .gdshader files, REA SkyColorSet & ArmorUtility/TendUtility/Explosion formulas, FleckMaker particle lifecycle & 4 shader showcases
+	var rea_prov := RWorldReaVfxData.get_provenance_summary()
+	_check(RWorldReaVfxData.is_loaded() and int(rea_prov.get("inspected_types", 0)) >= 30 and int(rea_prov.get("decoded_constants", 0)) >= 70 and int(rea_prov.get("shader_uniform_ids", 0)) >= 60 and int(rea_prov.get("unity_shader_files", 0)) >= 200, "morluto/rea 역공학 카탈로그 로드 확인 (%d타입, %d CIL상수, %d ShaderPropertyIDs, %d Unity셰이더)" % [int(rea_prov.get("inspected_types", 0)), int(rea_prov.get("decoded_constants", 0)), int(rea_prov.get("shader_uniform_ids", 0)), int(rea_prov.get("unity_shader_files", 0))])
+
+	var sh_files := [
+		"res://shaders/rworld_sky_post.gdshader",
+		"res://shaders/rworld_water_ripple.gdshader",
+		"res://shaders/rworld_energy_shield.gdshader",
+		"res://shaders/rworld_fire_glow.gdshader",
+		"res://shaders/rworld_beam_shockwave.gdshader",
+	]
+	var sh_ok := 0
+	for sp in sh_files:
+		if ResourceLoader.exists(sp) and (load(sp) as Shader) != null:
+			sh_ok += 1
+	_check(sh_ok == 5, "REA 복원 Godot 4 GPU 셰이더 5종(.gdshader) 로드·컴파일 확인 (%d/5)" % sh_ok)
+
+	var sky_aurora := RWorldReaVfxData.sample_sky_color_set(22.5, "Aurora", "Clear")
+	var sky_heat := RWorldReaVfxData.sample_sky_color_set(15.0, "HeatWave", "Clear")
+	var arm_deflect := RWorldReaVfxData.apply_armor_reduction(40.0, 1.2, 0.2, 0.25)
+	var exp_edge := RWorldReaVfxData.calc_explosion_damage_at(100.0, 4.0, 4.0)
+	var tend_q := RWorldReaVfxData.calc_tend_quality(10, 1.6, false, true, 1.55)
+	_check(float(sky_aurora["aurora_strength"]) > 0.5 and float(sky_heat["heat_shimmer"]) > 0.5 and str(arm_deflect["outcome"]) == "deflected" and is_equal_approx(exp_edge, 20.0) and tend_q >= 1.2, "REA CIL 복원 공식 검증 (Aurora=%.2f, HeatShimmer=%.2f, Armor=%s, ExpEdge=%.1f, TendQ=%.2f)" % [float(sky_aurora["aurora_strength"]), float(sky_heat["heat_shimmer"]), str(arm_deflect["outcome"]), exp_edge, tend_q])
+
+	sim.flecks.clear()
+	var sc_a := sim.trigger_rea_shader_showcase("aurora_water")
+	var sc_b := sim.trigger_rea_shader_showcase("shield_orbital_beam")
+	var sc_c := sim.trigger_rea_shader_showcase("fire_glow_heatwave")
+	var fl_before := sim.flecks.size()
+	sim.step_ticks(30)
+	var rea_tel := sim.get_rea_telemetry()
+	_check(bool(sc_a.get("ok", false)) and bool(sc_b.get("ok", false)) and bool(sc_c.get("ok", false)) and fl_before >= 20 and bool(rea_tel.get("loaded", false)) and int(rea_tel.get("activeFires", 0)) >= 5, "REA 셰이더 4종 프리셋·FleckMaker 파티클 수명주기(%d개 생성)·실시간 텔레메트리 검증" % fl_before)
+	sim.env.game_condition = ""
+	sim.map.fire_grid.clear()
+	sim.flecks.clear()
+	sim.effects.clear()
+
 	# 13. Deterministic Save / Load JSON round-trip
 	var saved_json := JSON.stringify(sim.to_dict())
 	var clone := RWorldSimulation.new(1, 32, 24)

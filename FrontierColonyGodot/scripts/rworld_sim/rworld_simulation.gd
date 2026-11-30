@@ -89,6 +89,9 @@ var refugees: Array = []
 var animals: Array = []
 var projectiles: Array = []
 var effects: Array = []
+var flecks: Array = []
+var _vfx_rng: int = 987654321
+var rea_shader_enabled: bool = true
 var letters: Array = []
 var audio_events: Array = []
 var world_nodes: Array = []
@@ -584,6 +587,280 @@ func push_effect(kind: String, x: float, y: float, color: String = "#f2d49a", te
 	})
 	if effects.size() > 72:
 		effects.pop_front()
+	# Emit REA-reconstructed RimWorld.FleckMaker particles automatically on key combat/VFX events
+	match kind:
+		"explosion":
+			spawn_fleck("ExplosionFlash", x, y, 0.0, 0.0, clampf(radius * 0.45, 0.9, 2.2))
+			spawn_fleck_burst("Smoke", x, y, 5, 1.35, 0.45, 1.15)
+			spawn_fleck_burst("MicroSparks", x, y, 6, 2.2, 0.35, 1.0)
+			spawn_fleck_burst("FireGlow", x, y, 3, 0.85, 0.4, 1.05)
+		"antigrain_blast":
+			spawn_fleck("ExplosionFlash", x, y, 0.0, 0.0, 2.6)
+			spawn_fleck("CircleFlash", x, y, 0.0, 0.0, 2.4)
+			spawn_fleck_burst("FireGlow", x, y, 6, 1.6, 0.8, 1.55)
+			spawn_fleck_burst("Smoke", x, y, 7, 1.5, 0.9, 1.45)
+			spawn_fleck_burst("MicroSparks", x, y, 8, 2.8, 0.6, 1.25)
+		"orbital_beam":
+			spawn_fleck("BeamGlow", x, y, 0.0, -0.3, 1.75)
+			spawn_fleck("ExplosionFlash", x, y, 0.0, 0.0, 1.85)
+			spawn_fleck_burst("FireGlow", x, y, 5, 1.25, 0.75, 1.35)
+			spawn_fleck_burst("MicroSparks", x, y, 6, 2.4, 0.55, 1.2)
+		"emp_blast":
+			spawn_fleck("BlastEMP", x, y, 0.0, 0.0, 1.65)
+			spawn_fleck("CircleFlash", x, y, 0.0, 0.0, 1.45)
+			spawn_fleck_burst("ArcLargeEMP", x, y, 6, 1.9, 0.6, 1.15)
+		"lightning_strike":
+			spawn_fleck("ExplosionFlash", x, y, 0.0, 0.0, 1.45)
+			spawn_fleck_burst("ArcLargeEMP", x, y, 4, 1.6, 0.35, 1.1)
+			spawn_fleck_burst("MicroSparks", x, y, 5, 2.1, 0.3, 1.0)
+		"firefoam_burst":
+			spawn_fleck_burst("FirefoamBurst", x, y, 5, 1.2, 0.5, 1.15)
+		"smoke_burst":
+			spawn_fleck_burst("Smoke", x, y, 6, 1.1, 0.6, 1.45)
+
+
+func _vfx_randf() -> float:
+	_vfx_rng = (_vfx_rng * 1103515245 + 12345) & 0x7fffffff
+	return float(_vfx_rng) / 2147483647.0
+
+
+func spawn_fleck(def_name: String, x: float, y: float, vx: float = 0.0, vy: float = 0.0, scale_mult: float = 1.0, rot: float = 0.0) -> Dictionary:
+	var spec: Dictionary = RWorldReaVfxData.FLECK_SPECS.get(def_name, RWorldReaVfxData.FLECK_SPECS["Smoke"])
+	var fade_in := float(spec.get("fade_in", 0.05))
+	var solid := float(spec.get("solid", 0.2))
+	var fade_out := float(spec.get("fade_out", 0.5))
+	var total_life := maxf(0.15, fade_in + solid + fade_out)
+	var col: Color = spec.get("color", Color.WHITE)
+	var fl := {
+		"id": "flk_%d" % _vfx_rng,
+		"def": def_name,
+		"texture": str(spec.get("texture", "things/mote/airpuff.png")),
+		"shader": str(spec.get("shader", "alpha")),
+		"x": x,
+		"y": y,
+		"vx": vx,
+		"vy": vy,
+		"age": 0.0,
+		"life": total_life,
+		"fade_in": fade_in,
+		"solid": solid,
+		"fade_out": fade_out,
+		"scale": float(spec.get("scale", 1.0)) * scale_mult,
+		"growth": float(spec.get("growth", 0.3)) * scale_mult,
+		"rot": rot,
+		"rot_vel": (_vfx_randf() - 0.5) * 2.4,
+		"color": "#%s" % col.to_html(true),
+	}
+	flecks.append(fl)
+	if flecks.size() > 140:
+		flecks.pop_front()
+	return fl
+
+
+func spawn_fleck_burst(def_name: String, x: float, y: float, count: int = 4, speed: float = 1.4, spread: float = 0.45, scale_mult: float = 1.0) -> void:
+	var min_spd := RWorldReaVfxData.get_constant("Verse.FleckThrown.MinSpeed", 0.02)
+	for i in range(count):
+		var ang := (TAU * float(i) / maxf(1.0, float(count))) + (_vfx_randf() - 0.5) * 0.85
+		var spd := maxf(min_spd, speed * (0.45 + _vfx_randf() * 0.85))
+		var ox := (_vfx_randf() - 0.5) * spread * 2.0
+		var oy := (_vfx_randf() - 0.5) * spread * 2.0
+		spawn_fleck(def_name, x + ox, y + oy, cos(ang) * spd, sin(ang) * spd - 0.35, scale_mult * (0.8 + _vfx_randf() * 0.45), _vfx_randf() * TAU)
+
+
+func _step_flecks_tick() -> void:
+	var dt := 1.0 / float(RWorldClock.TICKS_PER_REAL_SECOND)
+	for i in range(flecks.size() - 1, -1, -1):
+		var fl: Dictionary = flecks[i]
+		var age := float(fl.get("age", 0.0)) + dt
+		var life := maxf(0.1, float(fl.get("life", 0.8)))
+		if age >= life:
+			flecks.remove_at(i)
+			continue
+		fl["age"] = age
+		fl["x"] = float(fl.get("x", 0.0)) + float(fl.get("vx", 0.0)) * dt
+		fl["y"] = float(fl.get("y", 0.0)) + float(fl.get("vy", 0.0)) * dt
+		fl["vx"] = float(fl.get("vx", 0.0)) * 0.965
+		fl["vy"] = float(fl.get("vy", 0.0)) * 0.965 - 0.008
+		fl["rot"] = float(fl.get("rot", 0.0)) + float(fl.get("rot_vel", 0.0)) * dt
+
+	# Ambient REA Fleck emitters (Fire smoke/sparks + River churning water) every 18 ticks
+	if clock.ticks_game % 18 == 0:
+		var emitted_fire := 0
+		var max_fire_fx := int(RWorldReaVfxData.get_constant("RimWorld.Fire.FireCountParticlesOff", 15.0))
+		for fi_idx in map.fire_grid.keys():
+			if emitted_fire >= mini(5, max_fire_fx):
+				break
+			var fc := map.cell_from_idx(int(fi_idx))
+			var f_ent: Dictionary = map.fire_grid[fi_idx]
+			var fsz := float(f_ent.get("size", 0.5))
+			if _vfx_randf() < 0.65:
+				spawn_fleck("Smoke", float(fc.x) + 0.5 + (_vfx_randf() - 0.5) * 0.3, float(fc.y) + 0.35, (_vfx_randf() - 0.5) * 0.35, -0.85, 0.72 + fsz * 0.35, _vfx_randf() * TAU)
+			if fsz >= RWorldReaVfxData.get_constant("RimWorld.Fire.MinSizeForSpark", 1.0) * 0.5 and _vfx_randf() < 0.55:
+				spawn_fleck("MicroSparks", float(fc.x) + 0.5, float(fc.y) + 0.45, (_vfx_randf() - 0.5) * 1.4, -1.35, 0.82, _vfx_randf() * TAU)
+			emitted_fire += 1
+		if env.game_condition == "HeatWave":
+			spawn_fleck("HeatShimmer", 11.0 + _vfx_randf() * 12.0, 9.0 + _vfx_randf() * 8.0, 0.15, -0.55, 1.35, 0.0)
+
+
+func _clear_rea_showcase_stage() -> void:
+	effects.clear()
+	flecks.clear()
+	map.fire_grid.clear()
+	for bi in map.buildings.keys().duplicate():
+		var b: Dictionary = map.buildings[bi]
+		var dn := str(b.get("defName", ""))
+		if bool(b.get("rea_showcase", false)) or (bool(b.get("hostile_mech", false)) and dn in ["ShieldGeneratorBullets", "ShieldGeneratorMortar"]):
+			map.buildings.erase(bi)
+
+
+func _set_clock_hour_of_day(target_hour: float) -> void:
+	# RWorldClock starts at 06:00 on tick 0, so offset by -6h
+	var cur_day := int(floor(float(clock.ticks_game) / float(RWorldClock.TICKS_PER_DAY)))
+	var rel_h := fposmod(target_hour - 6.0, 24.0)
+	clock.ticks_game = cur_day * RWorldClock.TICKS_PER_DAY + int(round(rel_h / 24.0 * float(RWorldClock.TICKS_PER_DAY)))
+
+
+func trigger_rea_shader_showcase(preset: String) -> Dictionary:
+	rea_shader_enabled = true
+	match preset:
+		"aurora_water":
+			_clear_rea_showcase_stage()
+			# Night sky (22:30) + REA GameCondition_Aurora + animated river water ripple GPU shader
+			_set_clock_hour_of_day(22.5)
+			env.game_condition = "Aurora"
+			map.update_glow_grid(RWorldReaVfxData.get_constant("RimWorld.GameCondition_Aurora.Glow", 0.25))
+			# Emit churning water flecks along the river cells
+			var river_fx := 0
+			for y in range(2, map.height - 2, 2):
+				for x in range(1, map.width - 1):
+					var td := str(map.terrain_grid[map.idx(Vector2i(x, y))])
+					if td.begins_with("Water") and river_fx < 12:
+						spawn_fleck("WaterSplash", float(x) + 0.5, float(y) + 0.5, 0.05, 0.35, 0.95, _vfx_randf() * TAU)
+						river_fx += 1
+						break
+			push_letter("positive", "REA 오로라·수면 셰이더", "REA 복원 SkyColorSet 오로라 + 수면 셰이더 가동!", "morluto/rea로 Assembly-CSharp.dll(1.6.9676.17735)에서 추출한 Verse.SkyManager(NightMaxCelGlow=0.10), GameCondition_Aurora(Glow=0.25, BaseBrightness=0.73), Custom/Terrain water.shader를 GPU 셰이더로 실시간 렌더링합니다.")
+			push_audio("trader")
+			return {"ok": true, "preset": preset, "condition": env.game_condition, "hour": clock.hour_of_day(), "flecks": flecks.size(), "message": "REA 오로라 커튼 + 수면 리플 GPU 셰이더 시연을 활성화했습니다!"}
+		"shield_orbital_beam":
+			_clear_rea_showcase_stage()
+			# Midday showcase (13:30): Shield Belts (CompShield) + Mech Shield Domes + Orbital PowerBeam plasma shaft & shockwave GPU shaders
+			_set_clock_hour_of_day(13.5)
+			env.game_condition = ""
+			map.update_glow_grid(clock.cur_sky_glow())
+			# Equip first 3 colonists with active Shield Belts near the east firing line
+			var shield_cells := [Vector2(17.5, 11.4), Vector2(17.5, 13.4), Vector2(18.6, 12.4)]
+			for i in range(mini(3, colonists.size())):
+				var c: Dictionary = colonists[i]
+				if not bool(c.get("dead", false)):
+					c["x"] = shield_cells[i].x
+					c["y"] = shield_cells[i].y
+					c["drafted"] = true
+					c["facing"] = "east"
+					c["shield_energy"] = 110.0
+					c["shield_max"] = 110.0
+			# Ensure Mech High & Low Shield Domes exist east of the colony
+			var dome1 := Vector2i(24, 10)
+			var dome2 := Vector2i(25, 14)
+			var b1 := _spawn_building(dome1, "ShieldGeneratorBullets", "Steel")
+			b1["hostile_mech"] = true
+			b1["rea_showcase"] = true
+			b1["shield_radius"] = 3.4
+			b1["emp_disabled_ticks"] = 0
+			var b2 := _spawn_building(dome2, "ShieldGeneratorMortar", "Steel")
+			b2["hostile_mech"] = true
+			b2["rea_showcase"] = true
+			b2["shield_radius"] = 3.8
+			b2["emp_disabled_ticks"] = 0
+			# Trigger Orbital PowerBeam GPU plasma shader + EMP shockwave + REA flecks
+			var beam_pos := Vector2(21.5, 12.5)
+			push_effect("orbital_beam", beam_pos.x, beam_pos.y, "#ffdf78", "★ REA 궤도 파워빔 (PowerBeam.Radius=15) ★", 2.4, 0.0, 0.0, 4.4)
+			push_effect("emp_blast", 24.5, 10.5, "#60e8ff", "⚡ REA 쉴드/EMP 굴절파", 2.0, 0.0, 0.0, 3.6)
+			spawn_fleck_burst("BeamGlow", beam_pos.x, beam_pos.y, 4, 0.6, 0.6, 1.55)
+			spawn_fleck_burst("CircleFlash", 24.5, 10.5, 3, 0.5, 0.4, 1.45)
+			spawn_fleck_burst("ArcLargeEMP", 25.5, 14.5, 5, 1.4, 0.8, 1.15)
+			push_letter("positive", "REA 쉴드·파워빔 셰이더", "REA 복원 헥스 쉴드 돔 + 궤도 파워빔 GPU 셰이더!", "RimWorld.CompShield(Jitter=8t) · Custom/Mote Psychic Skip Ring · Custom/Mote glow beam · RimWorld.PowerBeam(Radius=15, Fires/tick=4)을 실시간 GPU 셰이더와 Fleck 파티클로 복원했습니다.")
+			push_audio("orbital_beam")
+			return {"ok": true, "preset": preset, "flecks": flecks.size(), "effects": effects.size(), "message": "REA 에너지 쉴드 돔 + 궤도 파워빔 GPU 셰이더 시연을 발동했습니다!"}
+		"fire_glow_heatwave":
+			_clear_rea_showcase_stage()
+			# Afternoon HeatWave (15:00) UV thermal shimmer + additive turbulent GPU Fire Glow shader + Molotov & REA Fleck burst
+			_set_clock_hour_of_day(15.0)
+			env.game_condition = "HeatWave"
+			env.compute_outdoor_temp(clock)
+			map.update_glow_grid(clock.cur_sky_glow())
+			var fire_cells := [
+				Vector2i(19, 10), Vector2i(20, 10), Vector2i(21, 10),
+				Vector2i(18, 11), Vector2i(19, 11), Vector2i(20, 11), Vector2i(21, 11), Vector2i(22, 11),
+				Vector2i(19, 12), Vector2i(20, 12), Vector2i(21, 12), Vector2i(22, 12),
+				Vector2i(20, 13), Vector2i(21, 13),
+			]
+			for fc in fire_cells:
+				if map.in_bounds(fc):
+					var fci := map.idx(fc)
+					map.fire_grid[fci] = {"size": 1.45, "ticks_since_spark": 0}
+					spawn_fleck("FireGlow", float(fc.x) + 0.5, float(fc.y) + 0.45, (_vfx_randf() - 0.5) * 0.5, -0.95, 1.25, _vfx_randf() * TAU)
+					spawn_fleck("Smoke", float(fc.x) + 0.5, float(fc.y) + 0.25, (_vfx_randf() - 0.5) * 0.4, -1.15, 1.15, _vfx_randf() * TAU)
+					spawn_fleck("MicroSparks", float(fc.x) + 0.5, float(fc.y) + 0.45, (_vfx_randf() - 0.5) * 1.8, -1.65, 1.05, _vfx_randf() * TAU)
+			push_effect("explosion", 20.5, 11.8, "#ff7828", "🔥 REA 가산 화염 셰이더 & 열파 아지랑이!", 2.2, 0.0, 0.0, 3.8)
+			spawn_fleck_burst("HeatShimmer", 20.5, 11.8, 6, 0.9, 1.8, 1.65)
+			push_letter("warning", "REA 화염·열파 셰이더", "REA 복원 가산 화염 셰이더 + 열파(+17°C) 아지랑이!", "Custom/Mote glow distorted + Custom/MoteHeatDistortion + RimWorld.Fire(MaxFireSize=1.75, Growth=0.00055/t) + GameCondition_HeatWave(+17°C) GPU 셰이더와 FleckMaker 파티클을 실시간 실행 중입니다.")
+			push_audio("explosion")
+			return {"ok": true, "preset": preset, "condition": env.game_condition, "fires": map.fire_grid.size(), "flecks": flecks.size(), "message": "REA 가산 화염 + 열파 아지랑이 GPU 셰이더 시연을 발동했습니다!"}
+		"solarflare_emp_inspector":
+			_clear_rea_showcase_stage()
+			# Dusk SolarFlare (17:30) EMP scanline/chromatic distortion GPU shader + REA telemetry showcase
+			_set_clock_hour_of_day(17.5)
+			env.game_condition = "SolarFlare"
+			map.update_glow_grid(clock.cur_sky_glow())
+			push_effect("emp_blast", 16.5, 12.2, "#5ce8ff", "⚡ REA 태양풍 EMP 스캔라인·색수차 간섭!", 2.4, 0.0, 0.0, 4.8)
+			spawn_fleck_burst("BlastEMP", 16.5, 12.2, 5, 1.1, 1.6, 1.45)
+			spawn_fleck_burst("ArcLargeEMP", 16.5, 12.2, 10, 1.8, 2.5, 1.35)
+			push_letter("threat", "REA 태양풍 EMP 셰이더", "REA 복원 태양풍 EMP 스캔라인·색수차 셰이더!", "morluto/rea로 추출한 Assembly-CSharp.dll 33종 타입 · 72종 CIL 상수 · 68종 ShaderPropertyIDs · 218종 Unity 셰이더 분석 데이터로 EMP 간섭 효과를 GPU에서 렌더링합니다.")
+			push_audio("emp_blast")
+			return {"ok": true, "preset": preset, "condition": env.game_condition, "flecks": flecks.size(), "message": "REA 태양풍 EMP 스캔라인 셰이더 + 역공학 데이터 인스펙터를 활성화했습니다!"}
+		_:
+			env.game_condition = ""
+			return {"ok": true, "preset": "clear", "message": "REA 셰이더 프리셋을 기본 상태로 복원했습니다."}
+
+
+func get_rea_telemetry() -> Dictionary:
+	var prov := RWorldReaVfxData.get_provenance_summary()
+	var sky := RWorldReaVfxData.sample_sky_color_set(clock.hour_of_day(), env.game_condition, ecology.cur_weather)
+	return {
+		"loaded": RWorldReaVfxData.is_loaded(),
+		"shaderEnabled": rea_shader_enabled,
+		"provenance": prov,
+		"activeFlecks": flecks.size(),
+		"activeFires": map.fire_grid.size(),
+		"condition": env.game_condition,
+		"weather": ecology.cur_weather,
+		"hour": clock.hour_of_day(),
+		"skySample": {
+			"sunGlow": float(sky["sun_glow"]),
+			"saturation": float(sky["saturation"]),
+			"auroraStrength": float(sky["aurora_strength"]),
+			"toxicStrength": float(sky["toxic_strength"]),
+			"empStrength": float(sky["emp_strength"]),
+			"heatShimmer": float(sky["heat_shimmer"]),
+			"volcanicStrength": float(sky["volcanic_strength"]),
+		},
+		"verifiedConstants": {
+			"NightMaxCelGlow": RWorldReaVfxData.get_constant("Verse.SkyManager.NightMaxCelGlow", 0.1),
+			"DuskMaxCelGlow": RWorldReaVfxData.get_constant("Verse.SkyManager.DuskMaxCelGlow", 0.6),
+			"AuroraGlow": RWorldReaVfxData.get_constant("RimWorld.GameCondition_Aurora.Glow", 0.25),
+			"AuroraBaseBrightness": RWorldReaVfxData.get_constant("RimWorld.GameCondition_Aurora.BaseBrightness", 0.73),
+			"HeatWaveMaxTempOffset": RWorldReaVfxData.get_constant("RimWorld.GameCondition_HeatWave.MaxTempOffset", 17.0),
+			"VolcanicMaxTempOffset": RWorldReaVfxData.get_constant("RimWorld.GameCondition_VolcanicWinter.MaxTempOffset", -7.0),
+			"PowerBeamRadius": RWorldReaVfxData.get_constant("RimWorld.PowerBeam.Radius", 15.0),
+			"CompShieldJitterTicks": RWorldReaVfxData.get_constant("RimWorld.CompShield.JitterDurationTicks", 8.0),
+			"FireMaxSize": RWorldReaVfxData.get_constant("RimWorld.Fire.MaxFireSize", 1.75),
+			"ExplosionDamageEdge": RWorldReaVfxData.get_constant("Verse.Explosion.DamageFactorAtEdge", 0.2),
+			"ArmorMaxRating": RWorldReaVfxData.get_constant("Verse.ArmorUtility.MaxArmorRating", 2.0),
+			"ArmorDeflectFactor": RWorldReaVfxData.get_constant("Verse.ArmorUtility.DeflectThresholdFactor", 0.5),
+			"TendNoDoctorQuality": RWorldReaVfxData.get_constant("RimWorld.TendUtility.NoDoctorTendQuality", 0.75),
+			"StorytellerGlobalMax": RWorldReaVfxData.get_constant("RimWorld.StorytellerUtility.GlobalPointsMax", 10000.0),
+		},
+	}
 
 
 func push_audio(ev: String) -> void:
@@ -4640,6 +4917,7 @@ func step_ticks(count: int) -> void:
 		_step_projectiles_tick()
 		_step_drop_pods_tick()
 		_step_combat_tick()
+		_step_flecks_tick()
 
 		if clock.is_need_tick():
 			for p in colonists:

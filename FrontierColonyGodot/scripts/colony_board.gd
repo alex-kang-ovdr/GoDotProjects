@@ -262,12 +262,318 @@ var _defs_db: DefsDatabase
 var _def_tex_cache: Dictionary = {}
 var _rel_tex_cache: Dictionary = {}
 
+# REA GPU Shader Pipeline (morluto/rea reconstructed RimWorld shaders)
+var _rea_fx_layer: Control
+var _sky_post_rect: ColorRect
+var _sky_post_mat: ShaderMaterial
+var _sh_sky_post: Shader
+var _sh_water_ripple: Shader
+var _sh_energy_shield: Shader
+var _sh_fire_glow: Shader
+var _sh_beam_shockwave: Shader
+var _water_pool: Array[ColorRect] = []
+var _fire_pool: Array[ColorRect] = []
+var _shield_pool: Array[ColorRect] = []
+var _beam_pool: Array[ColorRect] = []
+
 
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_exited.connect(_on_mouse_exited)
-	resized.connect(queue_redraw)
+	resized.connect(_on_board_resized)
+	_init_rea_shader_pipeline()
+
+
+func _on_board_resized() -> void:
+	queue_redraw()
+	_sync_rea_gpu_shaders()
+
+
+func _init_rea_shader_pipeline() -> void:
+	_sh_sky_post = load("res://shaders/rworld_sky_post.gdshader") as Shader
+	_sh_water_ripple = load("res://shaders/rworld_water_ripple.gdshader") as Shader
+	_sh_energy_shield = load("res://shaders/rworld_energy_shield.gdshader") as Shader
+	_sh_fire_glow = load("res://shaders/rworld_fire_glow.gdshader") as Shader
+	_sh_beam_shockwave = load("res://shaders/rworld_beam_shockwave.gdshader") as Shader
+
+	_rea_fx_layer = Control.new()
+	_rea_fx_layer.name = "ReaGpuShaderLayer"
+	_rea_fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rea_fx_layer.clip_contents = true
+	_rea_fx_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_rea_fx_layer)
+
+	# 1. River water ripple shader quads (before sky post-process so sky color grades water too)
+	for i in range(6):
+		var wr := _make_shader_quad(_sh_water_ripple, "WaterRipple_%d" % i)
+		_water_pool.append(wr)
+
+	# 2. Screen-space SkyColorSet + Aurora + ToxicFallout + SolarFlare EMP + HeatWave shader
+	_sky_post_rect = ColorRect.new()
+	_sky_post_rect.name = "SkyPostShader"
+	_sky_post_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sky_post_rect.color = Color.WHITE
+	_sky_post_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	if _sh_sky_post != null:
+		_sky_post_mat = ShaderMaterial.new()
+		_sky_post_mat.shader = _sh_sky_post
+		_sky_post_rect.material = _sky_post_mat
+	_sky_post_rect.visible = false
+	_rea_fx_layer.add_child(_sky_post_rect)
+
+	# 3. Additive GPU Fire Glow pool (after sky post so flames glow brightly at night!)
+	for i in range(28):
+		_fire_pool.append(_make_shader_quad(_sh_fire_glow, "FireGlow_%d" % i))
+
+	# 4. Additive GPU Fresnel Hex Energy Shield & EMP Ring pool
+	for i in range(14):
+		_shield_pool.append(_make_shader_quad(_sh_energy_shield, "EnergyShield_%d" % i))
+
+	# 5. Additive GPU Orbital PowerBeam & Refractive Shockwave pool
+	for i in range(8):
+		_beam_pool.append(_make_shader_quad(_sh_beam_shockwave, "BeamShockwave_%d" % i))
+
+
+func _make_shader_quad(sh: Shader, qname: String) -> ColorRect:
+	var cr := ColorRect.new()
+	cr.name = qname
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cr.color = Color.WHITE
+	if sh != null:
+		var mat := ShaderMaterial.new()
+		mat.shader = sh
+		cr.material = mat
+	cr.visible = false
+	_rea_fx_layer.add_child(cr)
+	return cr
+
+
+func _hide_quad_pool(pool: Array[ColorRect]) -> void:
+	for q in pool:
+		q.visible = false
+
+
+func _sync_rea_gpu_shaders() -> void:
+	if _rea_fx_layer == null:
+		return
+	var rea_info: Dictionary = _state.get("rea", {}) if _state.get("rea") is Dictionary else {}
+	var enabled := _is_rworld() and not world_map_open and bool(rea_info.get("shaderEnabled", true))
+	if not enabled or size.x <= 1.0 or size.y <= 1.0:
+		_rea_fx_layer.visible = false
+		return
+	var tiles: Array = _state.get("tiles", [])
+	var dims := _dimensions()
+	if tiles.size() != dims.x * dims.y:
+		_rea_fx_layer.visible = false
+		return
+
+	_rea_fx_layer.visible = true
+	var scale := _scale()
+	var origin := size * 0.5 - _center * scale
+	var t_sec := _clock + float(_state.get("time", 0.0)) * 0.05
+
+	# A. Compute SkyColorSet from REA-reconstructed Verse.SkyManager + GameCondition_*
+	var hour := float(_state.get("hour", 12.0))
+	var cond := str(_state.get("gameCondition", ""))
+	var weather := str(_state.get("weather", "clear"))
+	var sky := RWorldReaVfxData.sample_sky_color_set(hour, cond, weather)
+	var needs_sky_post := (
+		float(sky["aurora_strength"]) > 0.01
+		or float(sky["toxic_strength"]) > 0.01
+		or float(sky["emp_strength"]) > 0.01
+		or float(sky["heat_shimmer"]) > 0.01
+		or float(sky["volcanic_strength"]) > 0.01
+		or float(sky["eclipse_strength"]) > 0.01
+		or float(sky["sun_glow"]) < 0.72
+		or weather != "clear"
+	)
+	if _sky_post_rect != null and _sky_post_mat != null:
+		_sky_post_rect.visible = needs_sky_post
+		if needs_sky_post:
+			_sky_post_mat.set_shader_parameter("sky_color", sky["sky_color"])
+			_sky_post_mat.set_shader_parameter("overlay_color", sky["overlay_color"])
+			_sky_post_mat.set_shader_parameter("saturation", float(sky["saturation"]))
+			_sky_post_mat.set_shader_parameter("aurora_strength", float(sky["aurora_strength"]))
+			_sky_post_mat.set_shader_parameter("toxic_strength", float(sky["toxic_strength"]))
+			_sky_post_mat.set_shader_parameter("emp_strength", float(sky["emp_strength"]))
+			_sky_post_mat.set_shader_parameter("heat_shimmer", float(sky["heat_shimmer"]))
+			_sky_post_mat.set_shader_parameter("volcanic_strength", float(sky["volcanic_strength"]))
+			_sky_post_mat.set_shader_parameter("game_seconds", t_sec)
+
+	# B. River Water Ripple GPU shader over contiguous water bounding bands
+	_hide_quad_pool(_water_pool)
+	var min_wx := dims.x
+	var max_wx := -1
+	var min_wy := dims.y
+	var max_wy := -1
+	for y in range(dims.y):
+		for x in range(dims.x):
+			var td := str(tiles[y * dims.x + x].get("terrainDef", ""))
+			if td.begins_with("Water"):
+				min_wx = mini(min_wx, x)
+				max_wx = maxi(max_wx, x)
+				min_wy = mini(min_wy, y)
+				max_wy = maxi(max_wy, y)
+	if max_wx >= min_wx and not _water_pool.is_empty():
+		var wq: ColorRect = _water_pool[0]
+		var w_pos := origin + Vector2(float(min_wx), float(min_wy)) * scale
+		var w_sz := Vector2(float(max_wx - min_wx + 1), float(max_wy - min_wy + 1)) * scale
+		wq.position = w_pos
+		wq.size = w_sz
+		var wmat := wq.material as ShaderMaterial
+		if wmat != null:
+			wmat.set_shader_parameter("game_seconds", t_sec)
+			wmat.set_shader_parameter("sun_glow", float(sky["sun_glow"]))
+		wq.visible = true
+
+	# C. Additive GPU Fire Glow shader quads over active fire cells
+	_hide_quad_pool(_fire_pool)
+	var fi_used := 0
+	for y in range(dims.y):
+		for x in range(dims.x):
+			if fi_used >= _fire_pool.size():
+				break
+			var f_sz := float(tiles[y * dims.x + x].get("fire", 0.0))
+			if f_sz > 0.05:
+				var fq: ColorRect = _fire_pool[fi_used]
+				var rad := (0.72 + clampf(f_sz, 0.2, 1.75) * 0.42) * scale
+				var ctr := origin + Vector2(float(x) + 0.5, float(y) + 0.42) * scale
+				fq.position = ctr - Vector2(rad, rad * 1.15)
+				fq.size = Vector2(rad * 2.0, rad * 2.15)
+				var fmat := fq.material as ShaderMaterial
+				if fmat != null:
+					fmat.set_shader_parameter("game_seconds", t_sec + float(x * 7 + y * 13) * 0.17)
+					fmat.set_shader_parameter("fire_intensity", clampf(0.75 + f_sz * 0.55, 0.5, 1.6))
+				fq.visible = true
+				fi_used += 1
+
+	# D. Additive GPU Fresnel Hex Energy Shield shader quads (Colonist Shield Belts, Mech Shield Domes, EMP Blasts)
+	_hide_quad_pool(_shield_pool)
+	var sh_used := 0
+	# 1) Mech Shield Generator Domes (Bullets / Mortar)
+	for y in range(dims.y):
+		for x in range(dims.x):
+			if sh_used >= _shield_pool.size():
+				break
+			var bld: Variant = tiles[y * dims.x + x].get("building")
+			if bld is Dictionary:
+				var bdn := str(bld.get("defName", ""))
+				if (bdn == "ShieldGeneratorBullets" or bdn == "ShieldGeneratorMortar") and int(bld.get("empDisabledTicks", 0)) <= 0:
+					var srad := float(bld.get("shieldRadius", 3.6)) * scale
+					var ctr := origin + Vector2(float(x) + 0.5, float(y) + 0.5) * scale
+					var sq: ColorRect = _shield_pool[sh_used]
+					sq.position = ctr - Vector2(srad, srad)
+					sq.size = Vector2(srad * 2.0, srad * 2.0)
+					var smat := sq.material as ShaderMaterial
+					if smat != null:
+						var is_high := bdn == "ShieldGeneratorMortar"
+						smat.set_shader_parameter("shield_color", Color(0.76, 0.34, 1.0, 0.85) if is_high else Color(0.24, 0.82, 1.0, 0.88))
+						smat.set_shader_parameter("rim_color", Color(0.95, 0.78, 1.0, 1.0) if is_high else Color(0.76, 0.98, 1.0, 1.0))
+						smat.set_shader_parameter("game_seconds", t_sec + float(sh_used) * 0.8)
+						smat.set_shader_parameter("pulse_intensity", 1.15)
+						smat.set_shader_parameter("hex_scale", 10.5)
+						smat.set_shader_parameter("ring_only", 0.0)
+					sq.visible = true
+					sh_used += 1
+	# 2) Colonist Personal Shield Belts (RimWorld.CompShield)
+	for c in _state.get("colonists", []):
+		if sh_used >= _shield_pool.size():
+			break
+		if not bool(c.get("dead", false)) and float(c.get("shieldEnergy", 0.0)) > 1.0:
+			var srad_c := 0.82 * scale
+			var ctr_c := origin + Vector2(float(c.get("x", 0.0)), float(c.get("y", 0.0))) * scale
+			var sq_c: ColorRect = _shield_pool[sh_used]
+			sq_c.position = ctr_c - Vector2(srad_c, srad_c)
+			sq_c.size = Vector2(srad_c * 2.0, srad_c * 2.0)
+			var smat_c := sq_c.material as ShaderMaterial
+			if smat_c != null:
+				smat_c.set_shader_parameter("shield_color", Color(0.28, 0.84, 1.0, 0.92))
+				smat_c.set_shader_parameter("rim_color", Color(0.84, 0.98, 1.0, 1.0))
+				smat_c.set_shader_parameter("game_seconds", t_sec + float(sh_used) * 0.5)
+				smat_c.set_shader_parameter("pulse_intensity", 1.25)
+				smat_c.set_shader_parameter("hex_scale", 5.5)
+				smat_c.set_shader_parameter("ring_only", 0.0)
+			sq_c.visible = true
+			sh_used += 1
+	# 3) EMP Blast expanding rings
+	for eff in _state.get("effects", []):
+		if sh_used >= _shield_pool.size():
+			break
+		if str(eff.get("kind", "")) == "emp_blast":
+			var prog := clampf(float(eff.get("age", 0.0)) / maxf(0.1, float(eff.get("life", 1.0))), 0.0, 1.0)
+			var erad := lerpf(1.2, float(eff.get("radius", 4.5)), prog) * scale
+			var ectr := origin + Vector2(float(eff.get("x", 0.0)), float(eff.get("y", 0.0))) * scale
+			var sq_e: ColorRect = _shield_pool[sh_used]
+			sq_e.position = ectr - Vector2(erad, erad)
+			sq_e.size = Vector2(erad * 2.0, erad * 2.0)
+			var smat_e := sq_e.material as ShaderMaterial
+			if smat_e != null:
+				smat_e.set_shader_parameter("shield_color", Color(0.32, 0.92, 1.0, (1.0 - prog * 0.55) * 0.95))
+				smat_e.set_shader_parameter("rim_color", Color(0.88, 1.0, 1.0, 1.0))
+				smat_e.set_shader_parameter("game_seconds", t_sec * 1.6)
+				smat_e.set_shader_parameter("pulse_intensity", 1.45)
+				smat_e.set_shader_parameter("hex_scale", 12.0)
+				smat_e.set_shader_parameter("ring_only", 1.0)
+			sq_e.visible = true
+			sh_used += 1
+
+	# E. Additive GPU Orbital PowerBeam & Shockwave Ring shader quads
+	_hide_quad_pool(_beam_pool)
+	var bm_used := 0
+	for eff in _state.get("effects", []):
+		if bm_used >= _beam_pool.size():
+			break
+		var ek := str(eff.get("kind", ""))
+		var prog := clampf(float(eff.get("age", 0.0)) / maxf(0.1, float(eff.get("life", 1.0))), 0.0, 1.0)
+		var fade := clampf(1.0 - prog * 0.55, 0.25, 1.0)
+		var ectr := origin + Vector2(float(eff.get("x", 0.0)), float(eff.get("y", 0.0))) * scale
+		if ek == "orbital_beam":
+			# Vertical orbital plasma shaft
+			var bq: ColorRect = _beam_pool[bm_used]
+			var bw := 3.6 * scale
+			var bh := maxf(ectr.y + 1.2 * scale, 12.0 * scale)
+			bq.position = Vector2(ectr.x - bw * 0.5, ectr.y - bh + 0.8 * scale)
+			bq.size = Vector2(bw, bh)
+			var bmat := bq.material as ShaderMaterial
+			if bmat != null:
+				bmat.set_shader_parameter("beam_core_color", Color(1.0, 0.98, 0.86, 1.0))
+				bmat.set_shader_parameter("beam_outer_color", Color(1.0, 0.62, 0.18, 0.95))
+				bmat.set_shader_parameter("game_seconds", t_sec)
+				bmat.set_shader_parameter("beam_intensity", 1.45 * fade)
+				bmat.set_shader_parameter("mode_shockwave", 0.0)
+			bq.visible = true
+			bm_used += 1
+			# Ground impact shockwave ring
+			if bm_used < _beam_pool.size():
+				var sq2: ColorRect = _beam_pool[bm_used]
+				var sr := lerpf(1.8, float(eff.get("radius", 4.4)), prog) * scale
+				sq2.position = ectr - Vector2(sr, sr)
+				sq2.size = Vector2(sr * 2.0, sr * 2.0)
+				var bmat2 := sq2.material as ShaderMaterial
+				if bmat2 != null:
+					bmat2.set_shader_parameter("beam_core_color", Color(1.0, 0.96, 0.76, 1.0))
+					bmat2.set_shader_parameter("beam_outer_color", Color(1.0, 0.58, 0.16, 0.92))
+					bmat2.set_shader_parameter("game_seconds", t_sec)
+					bmat2.set_shader_parameter("beam_intensity", 1.35 * fade)
+					bmat2.set_shader_parameter("mode_shockwave", 1.0)
+				sq2.visible = true
+				bm_used += 1
+		elif ek == "antigrain_blast" or ek == "explosion":
+			var sq3: ColorRect = _beam_pool[bm_used]
+			var sr3 := lerpf(1.2, float(eff.get("radius", 3.6)), prog) * scale
+			sq3.position = ectr - Vector2(sr3, sr3)
+			sq3.size = Vector2(sr3 * 2.0, sr3 * 2.0)
+			var bmat3 := sq3.material as ShaderMaterial
+			if bmat3 != null:
+				var is_ag := ek == "antigrain_blast"
+				bmat3.set_shader_parameter("beam_core_color", Color(1.0, 0.98, 0.88, 1.0))
+				bmat3.set_shader_parameter("beam_outer_color", Color(0.84, 0.48, 1.0, 0.92) if is_ag else Color(1.0, 0.52, 0.14, 0.88))
+				bmat3.set_shader_parameter("game_seconds", t_sec)
+				bmat3.set_shader_parameter("beam_intensity", (1.45 if is_ag else 1.15) * fade)
+				bmat3.set_shader_parameter("mode_shockwave", 1.0)
+			sq3.visible = true
+			bm_used += 1
 
 
 func _is_rworld() -> bool:
@@ -277,6 +583,7 @@ func _is_rworld() -> bool:
 func set_state(state: Dictionary) -> void:
 	_state = state
 	queue_redraw()
+	_sync_rea_gpu_shaders()
 
 
 func set_tool(tool: String) -> void:
@@ -385,6 +692,7 @@ func _process(delta: float) -> void:
 	if _clock >= _next_frame:
 		_next_frame = _clock + 0.05
 		queue_redraw()
+		_sync_rea_gpu_shaders()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -622,10 +930,11 @@ func _draw() -> void:
 		for dpod in _state.get("dropPods", []):
 			_draw_rworld_drop_pod(dpod)
 
-	# Pass 6: Combat, Explosion & Starship Launch Effects + Night Glow Pools + Room/Ancient Badges
+	# Pass 6: Combat, Explosion & Starship Launch Effects + REA FleckMaker Particles + Night Glow Pools + Room/Ancient Badges
 	if _is_rworld():
 		_draw_rworld_night_lights(tiles, dims, region)
 		_draw_rworld_ancient_and_room_badges()
+		_draw_rworld_flecks()
 	for effect in _state.get("effects", []):
 		_draw_effect(effect)
 
@@ -3062,6 +3371,75 @@ func _draw_pawn(actor: Dictionary, pos: Vector2, hostile: bool) -> void:
 	var max_health := float(actor.get("maxHp", 100.0))
 	if not actor.get("dead", false) and (health < max_health - 1.0 or hostile):
 		_bar(pos + Vector2(-0.26, -0.49), 0.52, health / maxf(1.0, max_health), Color("#d88869") if hostile else Color("#c6bc75"))
+
+
+var _mote_tex_cache: Dictionary = {}
+
+
+func _load_rw_mote_tex(rel_path: String) -> Texture2D:
+	if rel_path.is_empty():
+		return null
+	if _mote_tex_cache.has(rel_path):
+		return _mote_tex_cache[rel_path]
+	var raw_tex := _load_rw_tex(rel_path)
+	if raw_tex == null:
+		_mote_tex_cache[rel_path] = null
+		return null
+	var img := raw_tex.get_image()
+	if img != null and not img.is_empty():
+		var c0 := img.get_pixel(0, 0)
+		# Convert Unity additive black-background mote PNGs (alpha==1, rgb~0 at corner) to true luminance-alpha
+		if c0.a > 0.9 and maxf(c0.r, maxf(c0.g, c0.b)) < 0.08:
+			var conv := img.duplicate() as Image
+			if conv.get_format() != Image.FORMAT_RGBA8:
+				conv.convert(Image.FORMAT_RGBA8)
+			var w := conv.get_width()
+			var h := conv.get_height()
+			for py in range(h):
+				for px in range(w):
+					var px_col := conv.get_pixel(px, py)
+					var lum := maxf(px_col.r, maxf(px_col.g, px_col.b))
+					conv.set_pixel(px, py, Color(px_col.r, px_col.g, px_col.b, clampf(lum * 1.15, 0.0, 1.0)))
+			var out_tex := ImageTexture.create_from_image(conv)
+			_mote_tex_cache[rel_path] = out_tex
+			return out_tex
+	_mote_tex_cache[rel_path] = raw_tex
+	return raw_tex
+
+
+func _draw_rworld_flecks() -> void:
+	var flecks: Array = _state.get("flecks", [])
+	if flecks.is_empty():
+		return
+	var scale := _scale()
+	var origin := size * 0.5 - _center * scale
+	for fl in flecks:
+		if not (fl is Dictionary):
+			continue
+		var age := float(fl.get("age", 0.0))
+		var fade_in := maxf(0.01, float(fl.get("fade_in", 0.05)))
+		var solid := float(fl.get("solid", 0.2))
+		var fade_out := maxf(0.01, float(fl.get("fade_out", 0.5)))
+		var alpha_mult := 1.0
+		if age < fade_in:
+			alpha_mult = clampf(age / fade_in, 0.0, 1.0)
+		elif age > fade_in + solid:
+			alpha_mult = clampf(1.0 - (age - fade_in - solid) / fade_out, 0.0, 1.0)
+		if alpha_mult <= 0.02:
+			continue
+		var pos := Vector2(float(fl.get("x", 0.0)), float(fl.get("y", 0.0)))
+		var sz := float(fl.get("scale", 1.0)) + float(fl.get("growth", 0.3)) * age
+		var col := Color.from_string(str(fl.get("color", "#ffffffff")), Color.WHITE)
+		col.a *= alpha_mult
+		var tex := _load_rw_mote_tex(str(fl.get("texture", "")))
+		if tex != null:
+			var rot := float(fl.get("rot", 0.0))
+			var pixel_pos := origin + pos * scale
+			draw_set_transform(pixel_pos, rot, Vector2.ONE * scale)
+			draw_texture_rect(tex, Rect2(-sz * 0.5, -sz * 0.5, sz, sz), false, col)
+			draw_set_transform(origin, 0.0, Vector2.ONE * scale)
+		else:
+			draw_circle(pos, sz * 0.35, col, true, -1.0, true)
 
 
 func _draw_effect(effect: Dictionary) -> void:

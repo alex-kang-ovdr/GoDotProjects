@@ -240,6 +240,11 @@ func _create_interface() -> void:
 	menu_popup.add_item("석재 가공대 & 510 HP 화강암 불연 방벽 요새화! (R_world)", 70)
 	menu_popup.add_item("연쇄 산탄총·화염병·중형 기관단총 CQB 근접화력 분대! (R_world)", 71)
 	menu_popup.add_item("거친 부족민 대규모 인해전술 습격(7명)! (R_world)", 72)
+	menu_popup.add_separator()
+	menu_popup.add_item("REA GPU 셰이더: 오로라 SkyColorSet + 수면 리플 시연", 73)
+	menu_popup.add_item("REA GPU 셰이더: 헥스 에너지 쉴드 + 궤도 파워빔 시연", 74)
+	menu_popup.add_item("REA GPU 셰이더: 가산 화염 굴절 + 열파 아지랑이 + Fleck 시연", 75)
+	menu_popup.add_item("REA GPU 셰이더: 태양풍 EMP 간섭 + 역공학 인스펙터", 76)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -1137,6 +1142,46 @@ func _systems() -> void:
 			var gc_ko := str(gc_ko_map.get(gc_s, "정상"))
 			var ores_arr: Array = state.get("deepOres", [])
 			return "우주·기상: %s · 풍속 %d%% · 심층 광맥 %d칸\n황금 %d · 플라스틸 %d · 반물질탄 %d · 동맹지원 %d명\n최고 실내 인상도: %.0f점 · 고대 유적: %s" % [gc_ko, int(round(float(state.get("windIntensity", 0.85)) * 100.0)), ores_arr.size(), int(state.get("goldCount", 0)), int(state.get("plasteelCount", 0)), int(state.get("antigrainCount", 0)), (state.get("allies", []) as Array).size(), float(state.get("bestRoomImpressiveness", 0.0)), ad_ko], GREEN, 13)
+		# REA Reverse-Engineering Telemetry & Live GPU Shader Inspector Card
+		_live(panel_body, func() -> String:
+			var rea: Dictionary = state.get("rea", {}) if state.get("rea") is Dictionary else {}
+			var pv: Dictionary = rea.get("provenance", {}) if rea.get("provenance") is Dictionary else {}
+			var vc: Dictionary = rea.get("verifiedConstants", {}) if rea.get("verifiedConstants") is Dictionary else {}
+			var sk: Dictionary = rea.get("skySample", {}) if rea.get("skySample") is Dictionary else {}
+			var sh_on := "GPU ON" if bool(rea.get("shaderEnabled", true)) else "GPU OFF"
+			return "◆ morluto/rea v%s 역공학 복원 [%s] ◆\nDLL: %s v%s (증거 %d건)\n타입 %d · 필드 %d · 메서드 %d · 엣지 %d\nCIL 상수 %d · 유니폼 %d · Unity셰이더 %d\nFleck: %d개 · 화염: %d칸 · Glow %.2f · Sat %.2f\nNight=%.2f · Dusk=%.2f · Aurora=%.2f · BeamR=%.0f\nShield=%.0ft · FireMax=%.2f · Exp=%.2f · Armor=%.1f" % [
+				str(pv.get("tool_version", "7.0.0")),
+				sh_on,
+				str(pv.get("assembly_name", "Assembly-CSharp")),
+				str(pv.get("assembly_version", "1.6.9676.17735")),
+				int(pv.get("evidence_bundles", 6)),
+				int(pv.get("inspected_types", 33)),
+				int(pv.get("inspected_fields", 420)),
+				int(pv.get("inspected_methods", 413)),
+				int(pv.get("inspected_call_edges", 3461)),
+				int(pv.get("decoded_constants", 72)),
+				int(pv.get("shader_uniform_ids", 68)),
+				int(pv.get("unity_shader_files", 218)),
+				int(rea.get("activeFlecks", 0)),
+				int(rea.get("activeFires", 0)),
+				float(sk.get("sunGlow", 1.0)),
+				float(sk.get("saturation", 1.0)),
+				float(vc.get("NightMaxCelGlow", 0.1)),
+				float(vc.get("DuskMaxCelGlow", 0.6)),
+				float(vc.get("AuroraGlow", 0.25)),
+				float(vc.get("PowerBeamRadius", 15.0)),
+				float(vc.get("CompShieldJitterTicks", 8.0)),
+				float(vc.get("FireMaxSize", 1.75)),
+				float(vc.get("ExplosionDamageEdge", 0.2)),
+				float(vc.get("ArmorMaxRating", 2.0)),
+			], ACCENT, 12)
+		var r18_a := _row(panel_body, 5)
+		_button(r18_a, "오로라·수면", _command.bind("reaShowcase", {"preset": "aurora_water"}))
+		_button(r18_a, "쉴드·파워빔", _command.bind("reaShowcase", {"preset": "shield_orbital_beam"}))
+		_button(r18_a, "화염·열파", _command.bind("reaShowcase", {"preset": "fire_glow_heatwave"}))
+		var r18_b := _row(panel_body, 5)
+		_button(r18_b, "태양풍 EMP", _command.bind("reaShowcase", {"preset": "solarflare_emp_inspector"}))
+		_button(r18_b, "GPU 셰이더 토글", _command.bind("toggleReaShaders", {}))
 		var r17_hos := _row(panel_body, 5)
 		_button(r17_hos, "무균 병원(80W)", _command.bind("sterileHospital", {}))
 		_button(r17_hos, "석재가공·화강암벽", _command.bind("stonecutterFort", {}))
@@ -1921,6 +1966,30 @@ func _menu_action(id: int) -> void:
 		72:
 			if engine_mode == "rworld":
 				_command("tribalRaid", {"count": 7, "x": 26, "y": 13})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		73:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("reaShowcase", {"preset": "aurora_water"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		74:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("reaShowcase", {"preset": "shield_orbital_beam"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		75:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("reaShowcase", {"preset": "fire_glow_heatwave"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		76:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("reaShowcase", {"preset": "solarflare_emp_inspector"})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

@@ -852,6 +852,17 @@ func _exec_single(cmd_type: String, p: Dictionary) -> Dictionary:
 			if bool(tr_res.get("ok", false)):
 				_add_log("alert", "부족민 대규모 습격!", str(tr_res.get("message", "")))
 			return tr_res
+		"reaShowcase":
+			var preset := str(p.get("preset", "aurora_water"))
+			var rs_res := sim.trigger_rea_shader_showcase(preset)
+			if bool(rs_res.get("ok", false)):
+				_add_log("info", "REA 셰이더·연출 시연", str(rs_res.get("message", "")))
+			return rs_res
+		"toggleReaShaders":
+			sim.rea_shader_enabled = not sim.rea_shader_enabled
+			var st_txt := "활성화" if sim.rea_shader_enabled else "비활성화"
+			_add_log("info", "REA GPU 셰이더 전환", "REA GPU 셰이더 파이프라인을 %s했습니다." % st_txt)
+			return {"ok": true, "enabled": sim.rea_shader_enabled, "message": "REA GPU 셰이더: %s" % st_txt}
 		"disease":
 			var pid := str(p.get("id", ""))
 			if pid.is_empty() and not sim.colonists.is_empty():
@@ -1701,6 +1712,8 @@ func _build_snapshot() -> Dictionary:
 		"worldNodes": sim.world_nodes.duplicate(true),
 		"resources": res_counts,
 		"effects": sim.effects.duplicate(true),
+		"flecks": sim.flecks.duplicate(true),
+		"rea": sim.get_rea_telemetry(),
 		"audioEvents": sim.drain_audio_events(),
 		"logs": _logs,
 		"factions": factions_out,

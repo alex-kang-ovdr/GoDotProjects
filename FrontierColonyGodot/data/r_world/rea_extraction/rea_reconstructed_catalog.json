@@ -1,0 +1,2960 @@
+{
+  "schema_version": "rea_reconstructed_catalog_v1",
+  "tool": {
+    "name": "morluto/rea (rea-agents)",
+    "version": "7.0.0",
+    "source_repo": "https://github.com/morluto/rea"
+  },
+  "source_artifact": {
+    "root": "C:\\Temp\\R_world",
+    "assembly_name": "Assembly-CSharp",
+    "assembly_version": "1.6.9676.17735",
+    "assembly_sha256": "5cf1b5be399d5b1c9c56ca72c9d35b4ecf307feacf5859d04ac5a1aa5926356a",
+    "mvid": "61e41735-6189-4da4-9d21-0260257b5097",
+    "metadata_tables": {},
+    "desktop_entry_count": 0,
+    "desktop_snapshot_sha256": ""
+  },
+  "evidence_records": [
+    {
+      "bundle": "rea_desktop_manifest",
+      "operation": "inspect_desktop_application",
+      "evidence_id": "ev_36c0d826dba234bea1c4ae77ebf09b55dc4a39625909139074427b57d53242bd",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-artifact-graph",
+        "name": "REA safe artifact graph provider",
+        "version": "1"
+      }
+    },
+    {
+      "bundle": "rea_assembly_identity",
+      "operation": "inspect_managed_artifact",
+      "evidence_id": "ev_eb62d515bbec66cd621d2b718f0c8f2c279a73264b71257ec776900c2b400d94",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      }
+    },
+    {
+      "bundle": "rea_shaders_sky_weather",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_2c52e7c7894426ebf74a1786cf1f8709f794080af013729d78f18082dc64f18c",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [],
+      "type_count": 9,
+      "field_count": 225,
+      "method_count": 50,
+      "call_edge_count": 435
+    },
+    {
+      "bundle": "rea_vfx_effects",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_64c993238309102262d28e21246af274e088f6eeab8167066af0828fda5c653b",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [
+        "Verse.MoteMaker"
+      ],
+      "type_count": 7,
+      "field_count": 97,
+      "method_count": 137,
+      "call_edge_count": 1010
+    },
+    {
+      "bundle": "rea_game_logic",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_3f0636c729d48ad80d7b770338b246725414d64cdeb5898c54920c8e55ed84c7",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [
+        "RimWorld.ArmorUtility",
+        "Verse.DamageWorker_Bomb"
+      ],
+      "type_count": 7,
+      "field_count": 47,
+      "method_count": 112,
+      "call_edge_count": 1155
+    },
+    {
+      "bundle": "rea_extra_vfx_and_logic",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_3cf75f53062d0a6ad9d49150fbdefa0c18e1661b840cf6530e1e563edb1c2004",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [
+        "RimWorld.GameCondition_SolarFlare",
+        "RimWorld.GameCondition_Eclipse"
+      ],
+      "type_count": 10,
+      "field_count": 51,
+      "method_count": 114,
+      "call_edge_count": 861
+    }
+  ],
+  "summary": {
+    "inspected_types": 33,
+    "inspected_fields": 420,
+    "inspected_methods": 413,
+    "inspected_call_edges": 3461,
+    "inspected_user_strings": 316,
+    "decoded_constants": 72,
+    "unity_shader_files": 218,
+    "key_custom_shaders": 28,
+    "extracted_shader_paths": 63,
+    "extracted_shader_uniform_ids": 68
+  },
+  "shader_database_paths": [
+    "Map/Cutout",
+    "Map/CutoutHair",
+    "Map/CutoutPlant",
+    "Map/CutoutComplex",
+    "Map/CutoutComplexUI",
+    "Map/ExpandingIconUI",
+    "Map/CutoutComplexBlend",
+    "Map/CutoutSkinOverlay",
+    "Map/CutoutSkin",
+    "Map/Wound",
+    "Map/WoundSkin",
+    "Map/CutoutSkinOverride",
+    "Map/CutoutFlying",
+    "Map/CutoutFlying01",
+    "Map/FirefoamOverlay",
+    "Map/CutoutWithOverlay",
+    "Map/CutoutOverlay",
+    "Map/TerrainEdge",
+    "Map/Transparent",
+    "Map/TransparentPostLight",
+    "Map/TransparentPlant",
+    "Map/Mote",
+    "Map/MotePulse",
+    "Map/MoteGlow",
+    "Map/MoteGlowPulse",
+    "Map/MoteWater",
+    "Map/MoteGlowDistorted",
+    "Map/MoteGlowDistortBackground",
+    "Map/MoteProximityScannerRadius",
+    "Map/GasRotating",
+    "Map/TerrainHard",
+    "Map/TerrainFade",
+    "Map/TerrainFadeRough",
+    "Map/TerrainWater",
+    "Map/TerrainHardLinearBurn",
+    "Map/TerrainFadeLinearBurn",
+    "Map/TerrainFadeRoughLinearBurn",
+    "Map/PollutionCloud",
+    "Map/MapEdgeTerrain",
+    "World/WorldTerrain",
+    "World/WorldOcean",
+    "World/WorldOverlayCutout",
+    "World/WorldOverlayTransparent",
+    "World/WorldOverlayTransparentLit",
+    "World/WorldOverlayTransparentLitPollution",
+    "World/WorldOverlayAdditive",
+    "World/WorldOverlayAdditiveTwoSided",
+    "World/PlanetGlow",
+    "World/Clouds",
+    "Map/MetaOverlay",
+    "Map/MetaOverlayDesaturated",
+    "Map/SolidColor",
+    "Map/SolidColorBehind",
+    "Map/VertexColor",
+    "Map/RitualStencil",
+    "Misc/Invisible",
+    "Misc/Silhouette",
+    "Misc/Metalblood",
+    "Map/CaveExitRope",
+    "Map/BioferriteHarvester",
+    "Misc/GrayscaleGUI",
+    "Map/GravshipMaskMasked",
+    "Map/IndoorMaskMasked"
+  ],
+  "shader_property_ids": [
+    "_NoiseTex",
+    "_Color",
+    "_LightsourceShineIntensity",
+    "_LightsourceShineSizeReduction",
+    "_DayPercent",
+    "_PlanetSunLightDirection",
+    "_PlanetSunLightEnabled",
+    "_PlanetOrigin",
+    "_PlanetRadius",
+    "_GlowRadius",
+    "_CastVect",
+    "_GameSeconds",
+    "_ColorTwo",
+    "_SecondaryTex",
+    "_MaskTex",
+    "_MacroTex",
+    "_SwayHead",
+    "_ShockwaveSpan",
+    "_AgeSecs",
+    "_RandomPerObject",
+    "_RandomPerObjectOffsetRandom",
+    "_Rotation",
+    "_OverlayOpacity",
+    "_OverlayColor",
+    "_AgeSecsPausable",
+    "_Main_TexOffset",
+    "_Main_TexScale",
+    "_Mask_TexOffset",
+    "_Mask_TexScale",
+    "_ShockwaveColor",
+    "_WaterCastVectSun",
+    "_WaterCastVectMoon",
+    "_WaterOutputTex",
+    "_WaterOffsetTex",
+    "_WaterReflectionTex",
+    "_ShadowCompositeTex",
+    "_FallIntensity",
+    "_MainTex_ST",
+    "_SquashNStretch",
+    "_Working",
+    "_FadeTex",
+    "_FadeTexScrollSpeed",
+    "_ScrollSpeed",
+    "_FadeTexScale",
+    "_PollutedTex",
+    "_IsPolluted",
+    "_ToxGasTex",
+    "_RotGasTex",
+    "_DeadlifeDustTex",
+    "_DestructionStartAgeSecs",
+    "_pawnCenterWorld",
+    "_pawnDrawSizeWorld",
+    "_AlphaAddTex",
+    "_BurnTex",
+    "_BurnColor",
+    "_BurnScale",
+    "_PollutionTintColor",
+    "_MapSize",
+    "_SunsetColorRamp",
+    "_CloudTex",
+    "_FinalOpacityMult",
+    "_GameTime",
+    "_BackgroundModeEnabled",
+    "_Progress",
+    "_DrawPos",
+    "_Seed",
+    "_MainCameraScreenParams",
+    "_MainCameraVP"
+  ],
+  "vfx_string_literals": [
+    "Weather/FogOverlayWorld",
+    "Weather/RainOverlayWorld",
+    "Weather/SnowOverlayWorld",
+    "Called StartExplosion() on unspawned thing.",
+    "Explosion could not affect cell ",
+    "applyDamageToExplosionCellsNeighbors",
+    "preExplosionSpawnThingDef",
+    "preExplosionSpawnChance",
+    "preExplosionSpawnThingCount",
+    "postExplosionSpawnThingDef",
+    "postExplosionSpawnThingDefWater",
+    "postExplosionSpawnChance",
+    "postExplosionSpawnThingCount",
+    "postExplosionGasType",
+    "chanceToStartFire",
+    "postExplosionSpawnSingleThingDef",
+    "preExplosionSpawnSingleThingDef",
+    "Weather/LightningBolt",
+    "FireOn",
+    "FireSizeLower",
+    "thingsIgnoredByExplosion",
+    "Other/ShieldBubble"
+  ],
+  "key_unity_shaders": {
+    "Custom/FerroWave.shader": {
+      "shader_name": "Custom/FerroWave",
+      "queue": "Transparent",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/FirefoamOverlay.shader": {
+      "shader_name": "Custom/FirefoamOverlay",
+      "queue": "Transparent-100",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_MaskTex": {
+          "label": "Mask texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_Main_TexOffset": {
+          "label": "Main texcoord offset",
+          "type": "Vector",
+          "default": "(0,0,0,0)"
+        },
+        "_Main_TexScale": {
+          "label": "Main texcoord scale",
+          "type": "Vector",
+          "default": "(1,1,1,1)"
+        },
+        "_Mask_TexOffset": {
+          "label": "Mask texcoord offset",
+          "type": "Vector",
+          "default": "(0,0,0,0)"
+        },
+        "_Mask_TexScale": {
+          "label": "Mask texcoord scale",
+          "type": "Vector",
+          "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/Fog overlay.shader": {
+      "shader_name": "Custom/Fog overlay",
+      "queue": "Transparent+169",
+      "grab_pass": false,
+      "properties": {
+        "_Color": {
+          "label": "Lerping color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_TuningColor": {
+          "label": "Tuning color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_ColorScale": {
+          "label": "Color Scale",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_MainTex": {
+          "label": "Overlay texture",
+          "type": "2D",
+          "default": "\"\" { }"
+        },
+        "_MainTex2": {
+          "label": "Overlay texture 2",
+          "type": "2D",
+          "default": "\"\" { }"
+        }
+      }
+    },
+    "Custom/Fog overlay__2.shader": {
+      "shader_name": "Custom/Fog overlay",
+      "queue": "Transparent+169",
+      "grab_pass": false,
+      "properties": {
+        "_Color": {
+          "label": "Lerping color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_TuningColor": {
+          "label": "Tuning color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_ColorScale": {
+          "label": "Color Scale",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_MainTex": {
+          "label": "Overlay texture",
+          "type": "2D",
+          "default": "\"\" { }"
+        },
+        "_MainTex2": {
+          "label": "Overlay texture 2",
+          "type": "2D",
+          "default": "\"\" { }"
+        }
+      }
+    },
+    "Custom/Gas rotating.shader": {
+      "shader_name": "Custom/Gas rotating",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_ToxGasTex": {
+          "label": "tox gas tex",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_RotGasTex": {
+          "label": "Rot Gas tex",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_DeadlifeDustTex": {
+          "label": "Dead life dust tex",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AgeSecsPausable": {
+          "label": "AgeSecsPausable",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_RotationSpeed": {
+          "label": "RotationSpeed",
+          "type": "Float",
+          "default": "1.0"
+        }
+      }
+    },
+    "Custom/Gravship distortion.shader": {
+      "shader_name": "Custom/Gravship distortion",
+      "queue": "Transparent+178",
+      "grab_pass": true,
+      "properties": {
+        "_MainTex": {
+          "label": "Texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_NoiseTex": {
+          "label": "Noise Texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/GroundFog.shader": {
+      "shader_name": "Custom/GroundFog",
+      "queue": "Transparent+0",
+      "grab_pass": false,
+      "properties": {
+        "_Color": {
+          "label": "Lerping color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Overlay texture",
+          "type": "2D",
+          "default": "\"\" { }"
+        },
+        "_FlashAmt": {
+          "label": "FlashAmt",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_ScrollDir": {
+          "label": "ScrollDir",
+          "type": "Float",
+          "default": "1.0"
+        }
+      }
+    },
+    "Custom/Light overlay.shader": {
+      "shader_name": "Custom/Light overlay",
+      "queue": "Transparent+100",
+      "grab_pass": false,
+      "properties": {
+        "_Color": {
+          "label": "Sky light color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/Mote Psychic Skip Ring.shader": {
+      "shader_name": "Custom/Mote Psychic Skip Ring",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.05000000074505806"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_innerRingSize": {
+          "label": "innerRingSize",
+          "type": "Float",
+          "default": "0.6000000238418579"
+        },
+        "_outerRingSize": {
+          "label": "outerRingSize",
+          "type": "Float",
+          "default": "0.8999999761581421"
+        },
+        "_inTime": {
+          "label": "inTime",
+          "type": "Float",
+          "default": "0.4000000059604645"
+        },
+        "_solidTime": {
+          "label": "solidTime",
+          "type": "Float",
+          "default": "0.5"
+        },
+        "_outTime": {
+          "label": "outTime",
+          "type": "Float",
+          "default": "0.30000001192092896"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_AgeOffset": {
+          "label": "AgeOffset",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/Mote charging pulse.shader": {
+      "shader_name": "Custom/Mote charging pulse",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_DistortionTex": {
+          "label": "Distortion texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_NumFrames": {
+          "label": "NumFrames",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_FramesPerSec": {
+          "label": "FramesPerSec",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_Intensity": {
+          "label": "Intensity",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_DistortionScrollSpeed": {
+          "label": "DistortionScrollSpeed",
+          "type": "Vector",
+          "default": "(0.45,0.45,0,1)"
+        },
+        "_DistortionScale": {
+          "label": "DistortionScale",
+          "type": "Float",
+          "default": "1.0"
+        }
+      }
+    },
+    "Custom/Mote charging pulse__2.shader": {
+      "shader_name": "Custom/Mote charging pulse",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_RandomTex": {
+          "label": "Random texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_FlickerFrequency": {
+          "label": "FlickerFrequency",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_FlickerAmount": {
+          "label": "FlickerAmount",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_InnerCircleSize": {
+          "label": "InnerCircleSize",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_InnerCircleIntensity": {
+          "label": "InnerCircleSize",
+          "type": "Float",
+          "default": "0.20000000298023224"
+        },
+        "_InnerCircleShimmerAmount": {
+          "label": "InnerCircleShimmerAmount",
+          "type": "Float",
+          "default": "0.10000000149011612"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/Mote charging pulse__3.shader": {
+      "shader_name": "Custom/Mote charging pulse",
+      "queue": "Transparent-100",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_OpacityTex": {
+          "label": "Opacity texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_DistortionTex": {
+          "label": "Distortion texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_ChargeSpeed": {
+          "label": "ChargeSpeed",
+          "type": "Float",
+          "default": "1.399999976158142"
+        },
+        "_DistortionScrollSpeed": {
+          "label": "DistortionScrollSpeed",
+          "type": "Float",
+          "default": "0.44999998807907104"
+        },
+        "_DistortionIntensity": {
+          "label": "DistortionIntensity",
+          "type": "Float",
+          "default": "0.15000000596046448"
+        },
+        "_Delay": {
+          "label": "Delay",
+          "type": "Float",
+          "default": "0.15000000596046448"
+        }
+      }
+    },
+    "Custom/Mote glow beam.shader": {
+      "shader_name": "Custom/Mote glow beam",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_ExtraTexA": {
+          "label": "Extra texture A",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_ExtraTexB": {
+          "label": "Extra texture B",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_ScrollSpeedA": {
+          "label": "scrollSpeedA",
+          "type": "Float",
+          "default": "0.10000000149011612"
+        },
+        "_ScrollSpeedB": {
+          "label": "scrollSpeedA",
+          "type": "Float",
+          "default": "0.10000000149011612"
+        },
+        "_Intensity": {
+          "label": "Intensity",
+          "type": "Float",
+          "default": "0.10000000149011612"
+        }
+      }
+    },
+    "Custom/Mote glow circular scroling.shader": {
+      "shader_name": "Custom/Mote glow circular scroling",
+      "queue": "Transparent+151",
+      "grab_pass": true,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_MaskTex": {
+          "label": "Mask texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_ScrollSpeed": {
+          "label": "ScrollSpeed",
+          "type": "Float",
+          "default": "0.5"
+        },
+        "_ScrollScale": {
+          "label": "ScrollScale",
+          "type": "Vector",
+          "default": "(0.5,0.5,0,0)"
+        },
+        "_DistortionIntensity": {
+          "label": "DistortionIntensity",
+          "type": "Float",
+          "default": "0.5"
+        },
+        "_BrightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_DistortionTint": {
+          "label": "distortionTint",
+          "type": "Vector",
+          "default": "(0,0,0,0)"
+        }
+      }
+    },
+    "Custom/Mote glow distort background.shader": {
+      "shader_name": "Custom/Mote glow distort background",
+      "queue": "Transparent+151",
+      "grab_pass": true,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_DistortionTex": {
+          "label": "Distortion texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_Color2": {
+          "label": "Color2",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.03999999910593033"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        }
+      }
+    },
+    "Custom/Mote glow distort background__2.shader": {
+      "shader_name": "Custom/Mote glow distort background",
+      "queue": "Transparent+151",
+      "grab_pass": true,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_DistortionTex": {
+          "label": "Distortion texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_NoiseTex": {
+          "label": "Noise texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.03999999910593033"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_noiseIntensity": {
+          "label": "noiseIntensity",
+          "type": "Float",
+          "default": "2.0"
+        },
+        "_ageToNoiseRatio": {
+          "label": "ageToNoiseRatio",
+          "type": "Float",
+          "default": "100.0"
+        }
+      }
+    },
+    "Custom/Mote glow distorted.shader": {
+      "shader_name": "Custom/Mote glow distorted",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_DistortionTex": {
+          "label": "Distortion texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_distortionScrollSpeed": {
+          "label": "distortionScrollSpeed",
+          "type": "Vector",
+          "default": "(0.15,0.15,0,1)"
+        },
+        "_distortionScale": {
+          "label": "distortionScale",
+          "type": "Float",
+          "default": "0.20000000298023224"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.30000001192092896"
+        },
+        "_wordSpaceDistortionToggle": {
+          "label": "wordSpaceDistortionToggle",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_textureRepeatAmount": {
+          "label": "textureRepeatScale",
+          "type": "Vector",
+          "default": "(0,0,0,1)"
+        }
+      }
+    },
+    "Custom/Mote glow distorted__2.shader": {
+      "shader_name": "Custom/Mote glow distorted",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_DistortionTex": {
+          "label": "Distortion texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_distortionScrollSpeed": {
+          "label": "distortionScrollSpeed",
+          "type": "Vector",
+          "default": "(0.15,0.15,0,1)"
+        },
+        "_distortionScale": {
+          "label": "distortionScale",
+          "type": "Float",
+          "default": "0.20000000298023224"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.30000001192092896"
+        },
+        "_wordSpaceDistortionToggle": {
+          "label": "wordSpaceDistortionToggle",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_textureRepeatAmount": {
+          "label": "textureRepeatScale",
+          "type": "Vector",
+          "default": "(0,0,0,1)"
+        }
+      }
+    },
+    "Custom/Mote glow flicker.shader": {
+      "shader_name": "Custom/Mote glow flicker",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_NoiseTex": {
+          "label": "Noise texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_Color2": {
+          "label": "Color2",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MinOpacity": {
+          "label": "Min opacity",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_MaxOpacity": {
+          "label": "Max opacity",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_FlickerSpeed": {
+          "label": "Flicker speed",
+          "type": "Float",
+          "default": "1.0"
+        }
+      }
+    },
+    "Custom/Mote glow pulse.shader": {
+      "shader_name": "Custom/Mote glow pulse",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_Color2": {
+          "label": "Color2",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_Interval": {
+          "label": "Interval",
+          "type": "Float",
+          "default": "0.10000000149011612"
+        },
+        "_PulseMin": {
+          "label": "PulseMin",
+          "type": "Float",
+          "default": "-1.0"
+        },
+        "_PulseMax": {
+          "label": "PulseMax",
+          "type": "Float",
+          "default": "1.0"
+        }
+      }
+    },
+    "Custom/Mote glow.shader": {
+      "shader_name": "Custom/Mote glow",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_MaskTex": {
+          "label": "Mask texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_UnmaskedContribution": {
+          "label": "Unmasked contribution",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_Color2": {
+          "label": "Color2",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/Mote glow__2.shader": {
+      "shader_name": "Custom/Mote glow",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_Color2": {
+          "label": "Color2",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/MoteHeatDistortion.shader": {
+      "shader_name": "Custom/MoteHeatDistortion",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AgeSecs": {
+          "label": "_AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.03999999910593033"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        }
+      }
+    },
+    "Custom/PsychicDistortionRibbon.shader": {
+      "shader_name": "Custom/PsychicDistortionRibbon",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.05000000074505806"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_pulseSpeed": {
+          "label": "pulseSpeed",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/Rain overlay (no stencil).shader": {
+      "shader_name": "Custom/Rain overlay (no stencil)",
+      "queue": "Transparent+201",
+      "grab_pass": false,
+      "properties": {
+        "_Color": {
+          "label": "Lerping color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_TuningColor": {
+          "label": "Tuning color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Overlay texture",
+          "type": "2D",
+          "default": "\"\" { }"
+        },
+        "_MainTexColor": {
+          "label": "Overlay texture color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTexSpeed": {
+          "label": "Overlay speed",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_MainTex2": {
+          "label": "Overlay texture 2",
+          "type": "2D",
+          "default": "\"\" { }"
+        },
+        "_MainTex2Color": {
+          "label": "Overlay texture 2 color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex2Speed": {
+          "label": "Overlay speed 2",
+          "type": "Float",
+          "default": "1.0"
+        }
+      }
+    },
+    "Custom/Rain overlay.shader": {
+      "shader_name": "Custom/Rain overlay",
+      "queue": "Transparent+201",
+      "grab_pass": false,
+      "properties": {
+        "_Color": {
+          "label": "Lerping color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_TuningColor": {
+          "label": "Tuning color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Overlay texture",
+          "type": "2D",
+          "default": "\"\" { }"
+        },
+        "_MainTexColor": {
+          "label": "Overlay texture color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex2": {
+          "label": "Overlay texture 2",
+          "type": "2D",
+          "default": "\"\" { }"
+        },
+        "_MainTex2Color": {
+          "label": "Overlay texture 2 color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/Terrain water polluted.shader": {
+      "shader_name": "Custom/Terrain water polluted",
+      "queue": "Default",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_RippleTex": {
+          "label": "Ripple texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_BurnTex": {
+          "label": "Burn texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_BurnColor": {
+          "label": "BurnColor",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AlphaAddTex": {
+          "label": "Alpha add texture",
+          "type": "2D",
+          "default": "\"\" { }"
+        }
+      }
+    },
+    "Custom/Terrain water.shader": {
+      "shader_name": "Custom/Terrain water",
+      "queue": "Default",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_RippleTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_AlphaAddTex": {
+          "label": "Alpha add texture",
+          "type": "2D",
+          "default": "\"\" { }"
+        }
+      }
+    }
+  },
+  "decoded_constants": {
+    "Verse.SkyManager.NightMaxCelGlow": 0.10000000149011612,
+    "Verse.SkyManager.DuskMaxCelGlow": 0.6000000238418579,
+    "RimWorld.GameCondition_Aurora.MaxSunGlow": 0.5,
+    "RimWorld.GameCondition_Aurora.Glow": 0.25,
+    "RimWorld.GameCondition_Aurora.SkyColorStrength": 0.07500000298023224,
+    "RimWorld.GameCondition_Aurora.OverlayColorStrength": 0.02500000037252903,
+    "RimWorld.GameCondition_Aurora.BaseBrightness": 0.7300000190734863,
+    "RimWorld.GameCondition_Aurora.TransitionDurationTicks_NotPermanent": 280,
+    "RimWorld.GameCondition_Aurora.TransitionDurationTicks_Permanent": 3750,
+    "Verse.Explosion.DamageFactorAtEdge": 0.20000000298023224,
+    "RimWorld.PowerBeam.Radius": 15,
+    "RimWorld.PowerBeam.FiresStartedPerTick": 4,
+    "RimWorld.Fire.MinFireSize": 0.10000000149011612,
+    "RimWorld.Fire.MinSizeForSpark": 1,
+    "RimWorld.Fire.TicksBetweenSparksBase": 150,
+    "RimWorld.Fire.TicksBetweenSparksReductionPerFireSize": 40,
+    "RimWorld.Fire.MinTicksBetweenSparks": 75,
+    "RimWorld.Fire.MaxFireSize": 1.75,
+    "RimWorld.Fire.TicksToBurnFloor": 7500,
+    "RimWorld.Fire.ComplexCalcsInterval": 150,
+    "RimWorld.Fire.MinSizeForIgniteMovables": 0.4000000059604645,
+    "RimWorld.Fire.FireBaseGrowthPerTick": 0.0005499999970197678,
+    "RimWorld.Fire.SmokeIntervalRandomAddon": 10,
+    "RimWorld.Fire.BaseSkyExtinguishChance": 0.03999999910593033,
+    "RimWorld.Fire.BaseSkyExtinguishDamage": 10,
+    "RimWorld.Fire.VacuumExtinguishDamage": 20,
+    "RimWorld.Fire.HeatPerFireSizePerInterval": 160,
+    "RimWorld.Fire.HeatFactorWhenDoorPresent": 0.15000000596046448,
+    "RimWorld.Fire.SnowClearRadiusPerFireSize": 3,
+    "RimWorld.Fire.SnowClearDepthFactor": 0.10000000149011612,
+    "RimWorld.Fire.FireCountParticlesOff": 15,
+    "RimWorld.CompShield.MaxDamagedJitterDist": 0.05000000074505806,
+    "RimWorld.CompShield.JitterDurationTicks": 8,
+    "Verse.GenTemperature.VacuumTemperatureEqualizationFactor": 0.10000000149011612,
+    "RimWorld.TendUtility.NoMedicinePotency": 0.30000001192092896,
+    "RimWorld.TendUtility.NoMedicineQualityMax": 0.699999988079071,
+    "RimWorld.TendUtility.NoDoctorTendQuality": 0.75,
+    "RimWorld.TendUtility.SelfTendQualityFactor": 0.699999988079071,
+    "RimWorld.TendUtility.ChanceToDevelopBondRelationOnTended": 0.004000000189989805,
+    "RimWorld.StorytellerUtility.GlobalPointsMinRangeFloor": 35,
+    "RimWorld.StorytellerUtility.GlobalPointsMax": 10000,
+    "RimWorld.StorytellerUtility.BuildingWealthFactor": 0.5,
+    "RimWorld.StorytellerUtility.FixedWeathModeMaxThreatLevelInYears": 12,
+    "RimWorld.StorytellerUtility.PointsPerTameNonDownedCombatTrainableAnimalCombatPower": 0.07999999821186066,
+    "RimWorld.StorytellerUtility.PointsPerPlayerPawnFactorInContainer": 0.30000001192092896,
+    "RimWorld.StorytellerUtility.PointsPerPlayerPawnHealthSummaryLerpAmount": 0.6499999761581421,
+    "RimWorld.StorytellerUtility.PointsPerPlayerSlaveFactor": 0.75,
+    "RimWorld.StorytellerUtility.CaravanWealthPointsFactor": 0.699999988079071,
+    "RimWorld.StorytellerUtility.CaravanAnimalPointsFactor": 0.699999988079071,
+    "RimWorld.StorytellerUtility.GravshipWealthPointsFactor": 0.699999988079071,
+    "RimWorld.StorytellerUtility.ProgressScorePerWealth": 9.999999747378752e-05,
+    "RimWorld.StorytellerUtility.ProgressScorePerFreeColonist": 1,
+    "RimWorld.Need_Food.BaseFoodFallPerTick": 2.6666666599339806e-05,
+    "RimWorld.Need_Food.BaseMalnutritionSeverityPerDay": 0.453000009059906,
+    "RimWorld.Need_Food.BaseMalnutritionSeverityPerInterval": 0.0011325000086799264,
+    "Verse.FleckThrown.MinSpeed": 0.019999999552965164,
+    "Verse.FleckThrown.MinOrbitSpeed": 0.20000000298023224,
+    "Verse.ArmorUtility.MaxArmorRating": 2,
+    "Verse.ArmorUtility.DeflectThresholdFactor": 0.5,
+    "RimWorld.GameCondition_HeatWave.MaxTempOffset": 17,
+    "RimWorld.GameCondition_ToxicFallout.MaxSkyLerpFactor": 0.5,
+    "RimWorld.GameCondition_ToxicFallout.SkyGlow": 0.8500000238418579,
+    "RimWorld.GameCondition_ToxicFallout.PlantKillChance": 0.006500000134110451,
+    "RimWorld.GameCondition_ToxicFallout.CorpseRotProgressAdd": 3000,
+    "RimWorld.GameCondition_VolcanicWinter.MaxTempOffset": -7,
+    "RimWorld.GameCondition_VolcanicWinter.AnimalDensityImpact": 0.5,
+    "RimWorld.GameCondition_VolcanicWinter.SkyGlow": 0.550000011920929,
+    "RimWorld.GameCondition_VolcanicWinter.MaxSkyLerpFactor": 0.30000001192092896,
+    "RimWorld.GenCelestial.ShadowMaxLengthDay": 15,
+    "RimWorld.GenCelestial.ShadowMaxLengthNight": 15,
+    "RimWorld.GenCelestial.ShadowGlowLerpSpan": 0.15000000596046448,
+    "RimWorld.GenCelestial.ShadowDayNightThreshold": 0.6000000238418579
+  },
+  "types": {
+    "RimWorld.CompExplosive": {
+      "token": "0x02002c94",
+      "row_offset": 8014154,
+      "field_count": 9,
+      "method_count": 23,
+      "constants": {},
+      "key_fields": [
+        "wickStarted",
+        "wickTicksLeft",
+        "instigator",
+        "countdownTicksLeft",
+        "destroyedThroughDetonation",
+        "thingsIgnoredByExplosion",
+        "customExplosiveRadius",
+        "wickSoundSustainer",
+        "overlayBurningWick"
+      ],
+      "key_methods": [
+        "get_Props",
+        "get_StartWickThreshold",
+        "get_CanEverExplodeFromDamage",
+        "AddThingsIgnoredByExplosion",
+        "PostExposeData",
+        "PostSpawnSetup",
+        "CompTick",
+        "StartWickSustainer",
+        "EndWickSustainer",
+        "UpdateOverlays",
+        "PostDestroy",
+        "PostDeSpawn",
+        "PostPreApplyDamage",
+        "PostPostApplyDamage",
+        "StartWick",
+        "StopWick",
+        "ExplosiveRadius",
+        "Detonate",
+        "CanExplodeFromDamageType",
+        "CompInspectStringExtra",
+        "CompGetGizmosExtra",
+        ".ctor",
+        "<CompGetGizmosExtra>b__32_0"
+      ]
+    },
+    "RimWorld.CompShield": {
+      "token": "0x02002e29",
+      "row_offset": 8022254,
+      "field_count": 10,
+      "method_count": 29,
+      "constants": {
+        "MaxDamagedJitterDist": {
+          "value": 0.05000000074505806,
+          "element_type": "r4",
+          "raw_hex": "cdcc4c3d",
+          "token": "0x0400ad9d"
+        },
+        "JitterDurationTicks": {
+          "value": 8,
+          "element_type": "i4",
+          "raw_hex": "08000000",
+          "token": "0x0400ad9e"
+        }
+      },
+      "key_fields": [
+        "energy",
+        "ticksToReset",
+        "lastKeepDisplayTick",
+        "impactAngleVect",
+        "lastAbsorbDamageTick",
+        "MaxDamagedJitterDist",
+        "JitterDurationTicks",
+        "KeepDisplayingTicks",
+        "ApparelScorePerEnergyMax",
+        "BubbleMat"
+      ],
+      "key_methods": [
+        "get_Props",
+        "get_EnergyMax",
+        "get_EnergyGainPerTick",
+        "get_Energy",
+        "get_ShieldState",
+        "get_ShouldDisplay",
+        "get_PawnOwner",
+        "get_IsApparel",
+        "get_IsBuiltIn",
+        "PostExposeData",
+        "CompGetWornGizmosExtra",
+        "CompGetGizmosExtra",
+        "GetGizmos",
+        "CompGetSpecialApparelScoreOffset",
+        "CompTick",
+        "PostPreApplyDamage",
+        "KeepDisplaying",
+        "AbsorbedDamage",
+        "Break",
+        "Reset",
+        "CompDrawWornExtras",
+        "PostDraw",
+        "Draw",
+        "CompAllowVerbCast",
+        ".ctor",
+        ".cctor",
+        "<CompGetWornGizmosExtra>b__29_0",
+        "<>n__0",
+        "<>n__1"
+      ]
+    },
+    "RimWorld.Fire": {
+      "token": "0x02002af7",
+      "row_offset": 8005894,
+      "field_count": 30,
+      "method_count": 22,
+      "constants": {
+        "MinFireSize": {
+          "value": 0.10000000149011612,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3d",
+          "token": "0x0400a1d1"
+        },
+        "MinSizeForSpark": {
+          "value": 1,
+          "element_type": "r4",
+          "raw_hex": "0000803f",
+          "token": "0x0400a1d2"
+        },
+        "TicksBetweenSparksBase": {
+          "value": 150,
+          "element_type": "r4",
+          "raw_hex": "00001643",
+          "token": "0x0400a1d3"
+        },
+        "TicksBetweenSparksReductionPerFireSize": {
+          "value": 40,
+          "element_type": "r4",
+          "raw_hex": "00002042",
+          "token": "0x0400a1d4"
+        },
+        "MinTicksBetweenSparks": {
+          "value": 75,
+          "element_type": "r4",
+          "raw_hex": "00009642",
+          "token": "0x0400a1d5"
+        },
+        "MaxFireSize": {
+          "value": 1.75,
+          "element_type": "r4",
+          "raw_hex": "0000e03f",
+          "token": "0x0400a1d6"
+        },
+        "TicksToBurnFloor": {
+          "value": 7500,
+          "element_type": "i4",
+          "raw_hex": "4c1d0000",
+          "token": "0x0400a1d7"
+        },
+        "ComplexCalcsInterval": {
+          "value": 150,
+          "element_type": "i4",
+          "raw_hex": "96000000",
+          "token": "0x0400a1d8"
+        },
+        "MinSizeForIgniteMovables": {
+          "value": 0.4000000059604645,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3e",
+          "token": "0x0400a1d9"
+        },
+        "FireBaseGrowthPerTick": {
+          "value": 0.0005499999970197678,
+          "element_type": "r4",
+          "raw_hex": "e02d103a",
+          "token": "0x0400a1da"
+        },
+        "SmokeIntervalRandomAddon": {
+          "value": 10,
+          "element_type": "i4",
+          "raw_hex": "0a000000",
+          "token": "0x0400a1dc"
+        },
+        "BaseSkyExtinguishChance": {
+          "value": 0.03999999910593033,
+          "element_type": "r4",
+          "raw_hex": "0ad7233d",
+          "token": "0x0400a1dd"
+        },
+        "BaseSkyExtinguishDamage": {
+          "value": 10,
+          "element_type": "i4",
+          "raw_hex": "0a000000",
+          "token": "0x0400a1de"
+        },
+        "VacuumExtinguishDamage": {
+          "value": 20,
+          "element_type": "i4",
+          "raw_hex": "14000000",
+          "token": "0x0400a1df"
+        },
+        "HeatPerFireSizePerInterval": {
+          "value": 160,
+          "element_type": "r4",
+          "raw_hex": "00002043",
+          "token": "0x0400a1e0"
+        },
+        "HeatFactorWhenDoorPresent": {
+          "value": 0.15000000596046448,
+          "element_type": "r4",
+          "raw_hex": "9a99193e",
+          "token": "0x0400a1e1"
+        },
+        "SnowClearRadiusPerFireSize": {
+          "value": 3,
+          "element_type": "r4",
+          "raw_hex": "00004040",
+          "token": "0x0400a1e2"
+        },
+        "SnowClearDepthFactor": {
+          "value": 0.10000000149011612,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3d",
+          "token": "0x0400a1e3"
+        },
+        "FireCountParticlesOff": {
+          "value": 15,
+          "element_type": "i4",
+          "raw_hex": "0f000000",
+          "token": "0x0400a1e4"
+        }
+      },
+      "key_fields": [
+        "ticksSinceSpawn",
+        "fireSize",
+        "ticksSinceSpread",
+        "flammabilityMax",
+        "instigator",
+        "ticksUntilSmoke",
+        "sustainer",
+        "flammableList",
+        "fireCount",
+        "lastFireCountUpdateTick",
+        "MinFireSize",
+        "MinSizeForSpark",
+        "TicksBetweenSparksBase",
+        "TicksBetweenSparksReductionPerFireSize",
+        "MinTicksBetweenSparks",
+        "MaxFireSize",
+        "TicksToBurnFloor",
+        "ComplexCalcsInterval",
+        "MinSizeForIgniteMovables",
+        "FireBaseGrowthPerTick",
+        "SmokeIntervalRange",
+        "SmokeIntervalRandomAddon",
+        "BaseSkyExtinguishChance",
+        "BaseSkyExtinguishDamage",
+        "VacuumExtinguishDamage",
+        "HeatPerFireSizePerInterval",
+        "HeatFactorWhenDoorPresent",
+        "SnowClearRadiusPerFireSize",
+        "SnowClearDepthFactor",
+        "FireCountParticlesOff"
+      ],
+      "key_methods": [
+        "get_TicksSinceSpawn",
+        "get_Label",
+        "get_InspectStringAddon",
+        "get_SpreadInterval",
+        "get_UpdateRateTicks",
+        "ShouldBeLitNow",
+        "ExposeData",
+        "SpawnSetup",
+        "CurrentSize",
+        "DeSpawn",
+        "RecalcPathsOnAndAroundMe",
+        "AttachTo",
+        "Tick",
+        "TickInterval",
+        "SpawnSmokeParticles",
+        "DoComplexCalcs",
+        "TryBurnFloor",
+        "VulnerableToRain",
+        "DoFireDamage",
+        "TrySpread",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.FleckMaker": {
+      "token": "0x02003806",
+      "row_offset": 8072754,
+      "field_count": 0,
+      "method_count": 31,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "GetDataStatic",
+        "Static",
+        "Static",
+        "GetDataThrowMetaIcon",
+        "ThrowMetaIcon",
+        "GetDataAttachedOverlay",
+        "AttachedOverlay",
+        "ThrowShamblerParticles",
+        "ThrowMetaPuffs",
+        "ThrowMetaPuffs",
+        "ThrowMetaPuff",
+        "ThrowAirPuffUp",
+        "ThrowBreathPuff",
+        "ThrowDustPuff",
+        "ThrowDustPuff",
+        "ThrowDustPuffThick",
+        "ThrowTornadoDustPuff",
+        "ThrowSmoke",
+        "ThrowFireGlow",
+        "ThrowHeatGlow",
+        "ThrowMicroSparks",
+        "ThrowLightningGlow",
+        "PlaceFootprint",
+        "ThrowHorseshoe",
+        "ThrowStone",
+        "ThrowObjectAt",
+        "ThrowExplosionCell",
+        "ThrowExplosionInterior",
+        "WaterSplash",
+        "WaterRipple",
+        "ConnectingLine"
+      ]
+    },
+    "RimWorld.GameCondition_Aurora": {
+      "token": "0x02001d48",
+      "row_offset": 7935834,
+      "field_count": 11,
+      "method_count": 17,
+      "constants": {
+        "MaxSunGlow": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x04007483"
+        },
+        "Glow": {
+          "value": 0.25,
+          "element_type": "r4",
+          "raw_hex": "0000803e",
+          "token": "0x04007484"
+        },
+        "SkyColorStrength": {
+          "value": 0.07500000298023224,
+          "element_type": "r4",
+          "raw_hex": "9a99993d",
+          "token": "0x04007485"
+        },
+        "OverlayColorStrength": {
+          "value": 0.02500000037252903,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3c",
+          "token": "0x04007486"
+        },
+        "BaseBrightness": {
+          "value": 0.7300000190734863,
+          "element_type": "r4",
+          "raw_hex": "48e13a3f",
+          "token": "0x04007487"
+        },
+        "TransitionDurationTicks_NotPermanent": {
+          "value": 280,
+          "element_type": "i4",
+          "raw_hex": "18010000",
+          "token": "0x04007488"
+        },
+        "TransitionDurationTicks_Permanent": {
+          "value": 3750,
+          "element_type": "i4",
+          "raw_hex": "a60e0000",
+          "token": "0x04007489"
+        }
+      },
+      "key_fields": [
+        "curColorIndex",
+        "prevColorIndex",
+        "curColorTransition",
+        "MaxSunGlow",
+        "Glow",
+        "SkyColorStrength",
+        "OverlayColorStrength",
+        "BaseBrightness",
+        "TransitionDurationTicks_NotPermanent",
+        "TransitionDurationTicks_Permanent",
+        "Colors"
+      ],
+      "key_methods": [
+        "get_CurrentColor",
+        "get_TransitionDurationTicks",
+        "get_BrightInAllMaps",
+        "get_AlwaysDarkInAllMaps",
+        "get_TransitionTicks",
+        "ExposeData",
+        "Init",
+        "SkyGazeChanceFactor",
+        "SkyGazeJoyGainFactor",
+        "SkyTargetLerpFactor",
+        "SkyTarget",
+        "Brightness",
+        "GameConditionTick",
+        "GetNewColorIndex",
+        ".ctor",
+        ".cctor",
+        "<GetNewColorIndex>b__29_0"
+      ]
+    },
+    "RimWorld.GameCondition_HeatWave": {
+      "token": "0x02001d45",
+      "row_offset": 7935774,
+      "field_count": 1,
+      "method_count": 3,
+      "constants": {
+        "MaxTempOffset": {
+          "value": 17,
+          "element_type": "r4",
+          "raw_hex": "00008841",
+          "token": "0x0400747b"
+        }
+      },
+      "key_fields": [
+        "MaxTempOffset"
+      ],
+      "key_methods": [
+        "get_TransitionTicks",
+        "TemperatureOffset",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GameCondition_ToxicFallout": {
+      "token": "0x02001d62",
+      "row_offset": 7936354,
+      "field_count": 6,
+      "method_count": 13,
+      "constants": {
+        "MaxSkyLerpFactor": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x040074e2"
+        },
+        "SkyGlow": {
+          "value": 0.8500000238418579,
+          "element_type": "r4",
+          "raw_hex": "9a99593f",
+          "token": "0x040074e3"
+        },
+        "PlantKillChance": {
+          "value": 0.006500000134110451,
+          "element_type": "r4",
+          "raw_hex": "f4fdd43b",
+          "token": "0x040074e6"
+        },
+        "CorpseRotProgressAdd": {
+          "value": 3000,
+          "element_type": "r4",
+          "raw_hex": "00803b45",
+          "token": "0x040074e7"
+        }
+      },
+      "key_fields": [
+        "MaxSkyLerpFactor",
+        "SkyGlow",
+        "ToxicFalloutColors",
+        "overlays",
+        "PlantKillChance",
+        "CorpseRotProgressAdd"
+      ],
+      "key_methods": [
+        "get_TransitionTicks",
+        "Init",
+        "GameConditionTick",
+        "DoPawnsToxicDamage",
+        "DoCellSteadyEffects",
+        "GameConditionDraw",
+        "SkyTargetLerpFactor",
+        "SkyTarget",
+        "AnimalDensityFactor",
+        "PlantDensityFactor",
+        "AllowEnjoyableOutsideNow",
+        "SkyOverlays",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GameCondition_VolcanicWinter": {
+      "token": "0x02001d68",
+      "row_offset": 7936474,
+      "field_count": 5,
+      "method_count": 7,
+      "constants": {
+        "MaxTempOffset": {
+          "value": -7,
+          "element_type": "r4",
+          "raw_hex": "0000e0c0",
+          "token": "0x040074fd"
+        },
+        "AnimalDensityImpact": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x040074fe"
+        },
+        "SkyGlow": {
+          "value": 0.550000011920929,
+          "element_type": "r4",
+          "raw_hex": "cdcc0c3f",
+          "token": "0x040074ff"
+        },
+        "MaxSkyLerpFactor": {
+          "value": 0.30000001192092896,
+          "element_type": "r4",
+          "raw_hex": "9a99993e",
+          "token": "0x04007500"
+        }
+      },
+      "key_fields": [
+        "MaxTempOffset",
+        "AnimalDensityImpact",
+        "SkyGlow",
+        "MaxSkyLerpFactor",
+        "VolcanicWinterColors"
+      ],
+      "key_methods": [
+        "get_TransitionTicks",
+        "SkyTargetLerpFactor",
+        "SkyTarget",
+        "TemperatureOffset",
+        "AnimalDensityFactor",
+        "AllowEnjoyableOutsideNow",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GenCelestial": {
+      "token": "0x0200358f",
+      "row_offset": 8060134,
+      "field_count": 6,
+      "method_count": 16,
+      "constants": {
+        "ShadowMaxLengthDay": {
+          "value": 15,
+          "element_type": "r4",
+          "raw_hex": "00007041",
+          "token": "0x0400c7d1"
+        },
+        "ShadowMaxLengthNight": {
+          "value": 15,
+          "element_type": "r4",
+          "raw_hex": "00007041",
+          "token": "0x0400c7d2"
+        },
+        "ShadowGlowLerpSpan": {
+          "value": 0.15000000596046448,
+          "element_type": "r4",
+          "raw_hex": "9a99193e",
+          "token": "0x0400c7d3"
+        },
+        "ShadowDayNightThreshold": {
+          "value": 0.6000000238418579,
+          "element_type": "r4",
+          "raw_hex": "9a99193f",
+          "token": "0x0400c7d4"
+        }
+      },
+      "key_fields": [
+        "ShadowMaxLengthDay",
+        "ShadowMaxLengthNight",
+        "ShadowGlowLerpSpan",
+        "ShadowDayNightThreshold",
+        "SunPeekAroundDegreesFactorCurve",
+        "SunOffsetFractionFromLatitudeCurve"
+      ],
+      "key_methods": [
+        "get_TicksAbsForSunPosInWorldSpace",
+        "CurCelestialSunGlow",
+        "CelestialSunGlow",
+        "CelestialSunGlow",
+        "CurShadowStrength",
+        "GetLightSourceInfo",
+        "CurSunPositionInWorldSpace",
+        "IsDaytime",
+        "SunPosition",
+        "SunPositionUnmodified",
+        "CelestialSunGlowPercent",
+        "AverageGlow",
+        "SurfaceNormal",
+        "LogSunGlowForYear",
+        "LogSunAngleForYear",
+        ".cctor"
+      ]
+    },
+    "RimWorld.MoteMaker": {
+      "token": "0x02002b32",
+      "row_offset": 8007074,
+      "field_count": 1,
+      "method_count": 21,
+      "constants": {},
+      "key_fields": [
+        "UpRightPattern"
+      ],
+      "key_methods": [
+        "MakeStaticMote",
+        "MakeStaticMote",
+        "ThrowText",
+        "ThrowText",
+        "MakeStunOverlay",
+        "MakeInteractionOverlay",
+        "MakeInteractionOverlay",
+        "MakeAttachedOverlay",
+        "MakeColonistActionOverlay",
+        "ExistingMoteBubbleOn",
+        "MakeMoodThoughtBubble",
+        "MakeThoughtBubble",
+        "MakeInteractionBubble",
+        "MakeSpeechBubble",
+        "ThrowExplosionCell",
+        "ThrowExplosionInteriorMote",
+        "MakeBombardmentMote",
+        "MakePowerBeamMote",
+        "PlaceTempRoof",
+        "MakeConnectingLine",
+        ".cctor"
+      ]
+    },
+    "RimWorld.Need_Food": {
+      "token": "0x02002491",
+      "row_offset": 7973134,
+      "field_count": 5,
+      "method_count": 25,
+      "constants": {
+        "BaseFoodFallPerTick": {
+          "value": 2.6666666599339806e-05,
+          "element_type": "r4",
+          "raw_hex": "3bb2df37",
+          "token": "0x04008a95"
+        },
+        "BaseMalnutritionSeverityPerDay": {
+          "value": 0.453000009059906,
+          "element_type": "r4",
+          "raw_hex": "9eefe73e",
+          "token": "0x04008a96"
+        },
+        "BaseMalnutritionSeverityPerInterval": {
+          "value": 0.0011325000086799264,
+          "element_type": "r4",
+          "raw_hex": "6570943a",
+          "token": "0x04008a97"
+        }
+      },
+      "key_fields": [
+        "lastNonStarvingTick",
+        "BaseFoodFallPerTick",
+        "BaseMalnutritionSeverityPerDay",
+        "BaseMalnutritionSeverityPerInterval",
+        "platformComp"
+      ],
+      "key_methods": [
+        "get_Starving",
+        "get_PercentageThreshUrgentlyHungry",
+        "get_PercentageThreshHungry",
+        "get_NutritionBetweenHungryAndFed",
+        "get_PlatformTarget",
+        "get_CurCategory",
+        "get_FoodFallPerTick",
+        "get_TicksUntilHungryWhenFed",
+        "get_TicksUntilHungryWhenFedIgnoringMalnutrition",
+        "get_GUIChangeArrow",
+        "get_MaxLevel",
+        "get_NutritionWanted",
+        "get_TicksStarving",
+        "get_MalnutritionSeverityPerInterval",
+        "get_IsFrozen",
+        ".ctor",
+        "GainingFood",
+        "FoodFallPerTickAssumingCategory",
+        "NeedInterval",
+        "SetInitialLevel",
+        "OnNeedRemoved",
+        "GetTipString",
+        "DrawOnGUI",
+        "BaseHungerRate",
+        "ExposeData"
+      ]
+    },
+    "RimWorld.Need_Joy": {
+      "token": "0x02002496",
+      "row_offset": 7973234,
+      "field_count": 2,
+      "method_count": 10,
+      "constants": {},
+      "key_fields": [
+        "tolerances",
+        "lastGainTick"
+      ],
+      "key_methods": [
+        "get_CurCategory",
+        "get_FallPerInterval",
+        "get_GUIChangeArrow",
+        "get_GainingJoy",
+        ".ctor",
+        "ExposeData",
+        "SetInitialLevel",
+        "GainJoy",
+        "NeedInterval",
+        "GetTipString"
+      ]
+    },
+    "RimWorld.PowerBeam": {
+      "token": "0x02002ad1",
+      "row_offset": 8005134,
+      "field_count": 5,
+      "method_count": 7,
+      "constants": {
+        "Radius": {
+          "value": 15,
+          "element_type": "r4",
+          "raw_hex": "00007041",
+          "token": "0x0400a12a"
+        },
+        "FiresStartedPerTick": {
+          "value": 4,
+          "element_type": "i4",
+          "raw_hex": "04000000",
+          "token": "0x0400a12b"
+        }
+      },
+      "key_fields": [
+        "Radius",
+        "FiresStartedPerTick",
+        "FlameDamageAmountRange",
+        "CorpseFlameDamageAmountRange",
+        "tmpThings"
+      ],
+      "key_methods": [
+        "StartStrike",
+        "Tick",
+        "StartRandomFireAndDoFlameDamage",
+        ".ctor",
+        ".cctor",
+        "<StartRandomFireAndDoFlameDamage>b__7_0",
+        "<StartRandomFireAndDoFlameDamage>b__7_1"
+      ]
+    },
+    "RimWorld.QualityUtility": {
+      "token": "0x02002f20",
+      "row_offset": 8027194,
+      "field_count": 2,
+      "method_count": 22,
+      "constants": {},
+      "key_fields": [
+        "AllQualityCategories",
+        "<QualityCount>k__BackingField"
+      ],
+      "key_methods": [
+        "get_QualityCount",
+        ".cctor",
+        "TryGetQuality",
+        "GetLabel",
+        "GetLabelShort",
+        "FollowQualityThingFilter",
+        "GenerateQuality",
+        "GenerateQualityRandomEqualChance",
+        "GenerateQualityReward",
+        "GenerateQualityGift",
+        "GenerateQualitySuper",
+        "GenerateQualityTraderItem",
+        "GenerateQualityBaseGen",
+        "GenerateQualityGeneratingPawn",
+        "GenerateQualityCreatedByPawn",
+        "GenerateQualityCreatedByPawn",
+        "GenerateFromGaussian",
+        "AddLevels",
+        "SendCraftNotification",
+        "QualityGenerationData",
+        "DebugQualitiesStringSingle",
+        "DebugQualitiesString"
+      ]
+    },
+    "RimWorld.StorytellerUtility": {
+      "token": "0x02001e8e",
+      "row_offset": 7942354,
+      "field_count": 23,
+      "method_count": 13,
+      "constants": {
+        "GlobalPointsMinRangeFloor": {
+          "value": 35,
+          "element_type": "r4",
+          "raw_hex": "00000c42",
+          "token": "0x040077b7"
+        },
+        "GlobalPointsMax": {
+          "value": 10000,
+          "element_type": "r4",
+          "raw_hex": "00401c46",
+          "token": "0x040077b8"
+        },
+        "BuildingWealthFactor": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x040077b9"
+        },
+        "FixedWeathModeMaxThreatLevelInYears": {
+          "value": 12,
+          "element_type": "r4",
+          "raw_hex": "00004041",
+          "token": "0x040077bb"
+        },
+        "PointsPerTameNonDownedCombatTrainableAnimalCombatPower": {
+          "value": 0.07999999821186066,
+          "element_type": "r4",
+          "raw_hex": "0ad7a33d",
+          "token": "0x040077bd"
+        },
+        "PointsPerPlayerPawnFactorInContainer": {
+          "value": 0.30000001192092896,
+          "element_type": "r4",
+          "raw_hex": "9a99993e",
+          "token": "0x040077be"
+        },
+        "PointsPerPlayerPawnHealthSummaryLerpAmount": {
+          "value": 0.6499999761581421,
+          "element_type": "r4",
+          "raw_hex": "6666263f",
+          "token": "0x040077bf"
+        },
+        "PointsPerPlayerSlaveFactor": {
+          "value": 0.75,
+          "element_type": "r4",
+          "raw_hex": "0000403f",
+          "token": "0x040077c4"
+        },
+        "CaravanWealthPointsFactor": {
+          "value": 0.699999988079071,
+          "element_type": "r4",
+          "raw_hex": "3333333f",
+          "token": "0x040077c5"
+        },
+        "CaravanAnimalPointsFactor": {
+          "value": 0.699999988079071,
+          "element_type": "r4",
+          "raw_hex": "3333333f",
+          "token": "0x040077c6"
+        },
+        "GravshipWealthPointsFactor": {
+          "value": 0.699999988079071,
+          "element_type": "r4",
+          "raw_hex": "3333333f",
+          "token": "0x040077c7"
+        },
+        "ProgressScorePerWealth": {
+          "value": 9.999999747378752e-05,
+          "element_type": "r4",
+          "raw_hex": "17b7d138",
+          "token": "0x040077cb"
+        },
+        "ProgressScorePerFreeColonist": {
+          "value": 1,
+          "element_type": "r4",
+          "raw_hex": "0000803f",
+          "token": "0x040077cc"
+        }
+      },
+      "key_fields": [
+        "GlobalPointsMinRangeFloor",
+        "GlobalPointsMax",
+        "BuildingWealthFactor",
+        "PointsPerWealthCurve",
+        "FixedWeathModeMaxThreatLevelInYears",
+        "FixedWealthModeMapWealthFromTimeCurve",
+        "PointsPerTameNonDownedCombatTrainableAnimalCombatPower",
+        "PointsPerPlayerPawnFactorInContainer",
+        "PointsPerPlayerPawnHealthSummaryLerpAmount",
+        "PointsPerColonistByWealthCurve",
+        "PointsFactorForPawnAgeYearsCurve",
+        "PointsFactorForColonyMechsCurve",
+        "PointsFactorForColonySubhumanCurve",
+        "PointsPerPlayerSlaveFactor",
+        "CaravanWealthPointsFactor",
+        "CaravanAnimalPointsFactor",
+        "GravshipWealthPointsFactor",
+        "CaravanPointsRandomFactorRange",
+        "GravshipPointsRandomFactorRange",
+        "AllyIncidentFractionFromAllyFraction",
+        "ProgressScorePerWealth",
+        "ProgressScorePerFreeColonist",
+        "tmpOldStoryStates"
+      ],
+      "key_methods": [
+        "GlobalPointsMin",
+        "DefaultParmsNow",
+        "GetProgressScore",
+        "DefaultThreatPointsNow",
+        "DefaultSiteThreatPointsNow",
+        "AllyIncidentFraction",
+        "ShowFutureIncidentsDebugLogFloatMenu",
+        "DebugLogTestFutureIncidents",
+        "DebugLogTestFutureIncidents",
+        "DebugLogIncidentsInternal",
+        "DebugGetFutureIncidents",
+        "DebugLogTestIncidentTargets",
+        ".cctor"
+      ]
+    },
+    "RimWorld.TendUtility": {
+      "token": "0x020011dd",
+      "row_offset": 7877374,
+      "field_count": 8,
+      "method_count": 6,
+      "constants": {
+        "NoMedicinePotency": {
+          "value": 0.30000001192092896,
+          "element_type": "r4",
+          "raw_hex": "9a99993e",
+          "token": "0x04004e1a"
+        },
+        "NoMedicineQualityMax": {
+          "value": 0.699999988079071,
+          "element_type": "r4",
+          "raw_hex": "3333333f",
+          "token": "0x04004e1b"
+        },
+        "NoDoctorTendQuality": {
+          "value": 0.75,
+          "element_type": "r4",
+          "raw_hex": "0000403f",
+          "token": "0x04004e1c"
+        },
+        "SelfTendQualityFactor": {
+          "value": 0.699999988079071,
+          "element_type": "r4",
+          "raw_hex": "3333333f",
+          "token": "0x04004e1d"
+        },
+        "ChanceToDevelopBondRelationOnTended": {
+          "value": 0.004000000189989805,
+          "element_type": "r4",
+          "raw_hex": "6f12833b",
+          "token": "0x04004e1e"
+        }
+      },
+      "key_fields": [
+        "NoMedicinePotency",
+        "NoMedicineQualityMax",
+        "NoDoctorTendQuality",
+        "SelfTendQualityFactor",
+        "ChanceToDevelopBondRelationOnTended",
+        "tmpHediffsToTend",
+        "tmpHediffs",
+        "tmpHediffsWithTendPriority"
+      ],
+      "key_methods": [
+        "DoTend",
+        "CalculateBaseTendQuality",
+        "CalculateBaseTendQuality",
+        "GetOptimalHediffsToTendWithSingleTreatment",
+        "SortByTendPriority",
+        ".cctor"
+      ]
+    },
+    "RimWorld.WeatherEvent_LightningStrike": {
+      "token": "0x020021b7",
+      "row_offset": 7958534,
+      "field_count": 3,
+      "method_count": 6,
+      "constants": {},
+      "key_fields": [
+        "strikeLoc",
+        "boltMesh",
+        "LightningMat"
+      ],
+      "key_methods": [
+        ".ctor",
+        ".ctor",
+        "FireEvent",
+        "DoStrike",
+        "WeatherEventDraw",
+        ".cctor"
+      ]
+    },
+    "RimWorld.WeatherOverlay_Fallout": {
+      "token": "0x020021ca",
+      "row_offset": 7958914,
+      "field_count": 1,
+      "method_count": 2,
+      "constants": {},
+      "key_fields": [
+        "FalloutOverlayWorld"
+      ],
+      "key_methods": [
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.WeatherOverlay_Fog": {
+      "token": "0x020021c0",
+      "row_offset": 7958714,
+      "field_count": 1,
+      "method_count": 2,
+      "constants": {},
+      "key_fields": [
+        "FogOverlayWorld"
+      ],
+      "key_methods": [
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.WeatherOverlay_Rain": {
+      "token": "0x020021c5",
+      "row_offset": 7958814,
+      "field_count": 1,
+      "method_count": 2,
+      "constants": {},
+      "key_fields": [
+        "RainOverlayWorld"
+      ],
+      "key_methods": [
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.WeatherOverlay_SnowHard": {
+      "token": "0x020021c8",
+      "row_offset": 7958874,
+      "field_count": 1,
+      "method_count": 2,
+      "constants": {},
+      "key_fields": [
+        "SnowOverlayWorld"
+      ],
+      "key_methods": [
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "Verse.ArmorUtility": {
+      "token": "0x0200067f",
+      "row_offset": 7819174,
+      "field_count": 2,
+      "method_count": 2,
+      "constants": {
+        "MaxArmorRating": {
+          "value": 2,
+          "element_type": "r4",
+          "raw_hex": "00000040",
+          "token": "0x04002210"
+        },
+        "DeflectThresholdFactor": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x04002211"
+        }
+      },
+      "key_fields": [
+        "MaxArmorRating",
+        "DeflectThresholdFactor"
+      ],
+      "key_methods": [
+        "GetPostArmorDamage",
+        "ApplyArmor"
+      ]
+    },
+    "Verse.DamageWorker_AddInjury": {
+      "token": "0x0200066c",
+      "row_offset": 7818794,
+      "field_count": 0,
+      "method_count": 15,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "Apply",
+        "ApplyToPawn",
+        "ApplySmallPawnDamagePropagation",
+        "ApplyDamageToPart",
+        "ApplySpecialEffectsToPart",
+        "FinalizeAndAddInjury",
+        "FinalizeAndAddInjury",
+        "CheckDuplicateDamageToOuterParts",
+        "IsHeadshot",
+        "GetExactPartFromDamageInfo",
+        "ChooseHitPart",
+        "PlayWoundedVoiceSound",
+        "ReduceDamageToPreserveOutsideParts",
+        "ShouldReduceDamageToPreservePart",
+        ".ctor"
+      ]
+    },
+    "Verse.DamageWorker_Flame": {
+      "token": "0x02000676",
+      "row_offset": 7818994,
+      "field_count": 0,
+      "method_count": 3,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "Apply",
+        "ExplosionAffectCell",
+        ".ctor"
+      ]
+    },
+    "Verse.Explosion": {
+      "token": "0x02000883",
+      "row_offset": 7829494,
+      "field_count": 40,
+      "method_count": 19,
+      "constants": {
+        "DamageFactorAtEdge": {
+          "value": 0.20000000298023224,
+          "element_type": "r4",
+          "raw_hex": "cdcc4c3e",
+          "token": "0x0400299b"
+        }
+      },
+      "key_fields": [
+        "radius",
+        "damType",
+        "damAmount",
+        "armorPenetration",
+        "instigator",
+        "weapon",
+        "projectile",
+        "intendedTarget",
+        "applyDamageToExplosionCellsNeighbors",
+        "affectedAngle",
+        "preExplosionSpawnThingDef",
+        "preExplosionSpawnChance",
+        "preExplosionSpawnThingCount",
+        "postExplosionSpawnThingDef",
+        "postExplosionSpawnThingDefWater",
+        "postExplosionSpawnChance",
+        "postExplosionSpawnThingCount",
+        "postExplosionGasType",
+        "postExplosionGasAmount",
+        "postExplosionGasRadiusOverride",
+        "chanceToStartFire",
+        "flammabilityChanceCurve",
+        "damageFalloff",
+        "needLOSToCell1",
+        "needLOSToCell2",
+        "doVisualEffects",
+        "propagationSpeed",
+        "excludeRadius",
+        "doSoundEffects",
+        "screenShakeFactor",
+        "overrideCells",
+        "preExplosionSpawnSingleThingDef",
+        "postExplosionSpawnSingleThingDef",
+        "startTick",
+        "cellsToAffect"
+      ],
+      "key_methods": [
+        "SpawnSetup",
+        "DeSpawn",
+        "StartExplosion",
+        "Tick",
+        "ExplosionEnded",
+        "TrySpawnSingleThing",
+        "GetDamageAmountAt",
+        "GetArmorPenetrationAt",
+        "ExposeData",
+        "GetCellAffectTick",
+        "AffectCell",
+        "TrySpawnExplosionThing",
+        "PlayExplosionSound",
+        "AddCellsNeighbors",
+        "ShouldCellBeAffectedOnlyByDamage",
+        ".ctor",
+        ".cctor",
+        "<StartExplosion>b__41_0",
+        "<StartExplosion>b__41_2"
+      ]
+    },
+    "Verse.FleckStatic": {
+      "token": "0x0200040a",
+      "row_offset": 7806594,
+      "field_count": 14,
+      "method_count": 13,
+      "constants": {},
+      "key_fields": [
+        "def",
+        "map",
+        "position",
+        "exactRotation",
+        "originalScale",
+        "linearScale",
+        "curvedScale",
+        "instanceColor",
+        "solidTimeOverride",
+        "ageSecs",
+        "ageTicks",
+        "setupTick",
+        "spawnPosition",
+        "skidSpeedMultiplierPerTick"
+      ],
+      "key_methods": [
+        "get_SolidTime",
+        "get_DrawPos",
+        "get_Lifespan",
+        "get_EndOfLife",
+        "get_Alpha",
+        "get_ExactScale",
+        "get_AddedScale",
+        "Setup",
+        "TimeInterval",
+        "Draw",
+        "Draw",
+        "ForceSpawnTick",
+        "GetPosition"
+      ]
+    },
+    "Verse.FleckThrown": {
+      "token": "0x0200040d",
+      "row_offset": 7806654,
+      "field_count": 14,
+      "method_count": 18,
+      "constants": {
+        "MinSpeed": {
+          "value": 0.019999999552965164,
+          "element_type": "r4",
+          "raw_hex": "0ad7a33c",
+          "token": "0x0400174d"
+        },
+        "MinOrbitSpeed": {
+          "value": 0.20000000298023224,
+          "element_type": "r4",
+          "raw_hex": "cdcc4c3e",
+          "token": "0x0400174e"
+        }
+      },
+      "key_fields": [
+        "baseData",
+        "airTimeLeft",
+        "velocity",
+        "rotationRate",
+        "link",
+        "attacheeLastPosition",
+        "orbitSpeed",
+        "archHeight",
+        "archDuration",
+        "orbitSnapStrength",
+        "MinSpeed",
+        "MinOrbitSpeed",
+        "orbitDistance",
+        "orbitAccum"
+      ],
+      "key_methods": [
+        "get_Flying",
+        "get_Skidding",
+        "get_Orbiting",
+        "get_Arching",
+        "get_Velocity",
+        "set_Velocity",
+        "get_MoveAngle",
+        "set_MoveAngle",
+        "ApplyOrbit",
+        "get_Speed",
+        "set_Speed",
+        "Setup",
+        "TimeInterval",
+        "NextPosition",
+        "SetVelocity",
+        "Draw",
+        "WallHit",
+        "GetPosition"
+      ]
+    },
+    "Verse.GenExplosion": {
+      "token": "0x02000d05",
+      "row_offset": 7852574,
+      "field_count": 2,
+      "method_count": 6,
+      "constants": {},
+      "key_fields": [
+        "PawnNotifyCellCount",
+        "exploderOverlapRooms"
+      ],
+      "key_methods": [
+        "DoExplosion",
+        "CalculateNeededLOSToCells",
+        "RenderPredictedAreaOfEffect",
+        "NotifyNearbyPawnsOfDangerousExplosive",
+        ".cctor",
+        "<NotifyNearbyPawnsOfDangerousExplosive>g__CanNotifyPawn|5_0"
+      ]
+    },
+    "Verse.GenTemperature": {
+      "token": "0x02000536",
+      "row_offset": 7812594,
+      "field_count": 7,
+      "method_count": 33,
+      "constants": {
+        "VacuumTemperatureEqualizationFactor": {
+          "value": 0.10000000149011612,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3d",
+          "token": "0x04001d13"
+        }
+      },
+      "key_fields": [
+        "ColorSpotHot",
+        "ColorSpotCold",
+        "ColorRoomHot",
+        "ColorRoomCold",
+        "neighRooms",
+        "beqRooms",
+        "VacuumTemperatureEqualizationFactor"
+      ],
+      "key_methods": [
+        "AverageTemperatureAtTileForTwelfth",
+        "MinTemperatureAtTile",
+        "MaxTemperatureAtTile",
+        "ComfortableTemperatureRange",
+        "ComfortableTemperatureRange",
+        "ComfortableTemperatureRange",
+        "SafeTemperatureRange",
+        "SafeTemperatureRange",
+        "SafeTemperatureAtCell",
+        "ComfortableTemperatureAtCell",
+        "SafeTemperatureRange",
+        "GetTemperatureForCell",
+        "TryGetTemperatureForCell",
+        "TryGetDirectAirTemperatureForCell",
+        "TryGetAirTemperatureAroundThing",
+        "OffsetFromSunCycle",
+        "OffsetFromSeasonCycle",
+        "GetTemperatureFromSeasonAtTile",
+        "GetTemperatureAtTile",
+        "SeasonalShiftAmplitudeAt",
+        "TwelfthsInAverageTemperatureRange",
+        "EarliestTwelfthInAverageTemperatureRange",
+        "PushHeat",
+        "PushHeat",
+        "ControlTemperatureTempChange",
+        "EqualizeTemperaturesThroughBuilding",
+        "RotRateAtTemperature",
+        "FactionOwnsPassableRoomInTemperatureRange",
+        "GetAverageTemperatureLabel",
+        "CelsiusTo",
+        "CelsiusToOffset",
+        "ConvertTemperatureOffset",
+        ".cctor"
+      ]
+    },
+    "Verse.ShaderDatabase": {
+      "token": "0x02000160",
+      "row_offset": 7792954,
+      "field_count": 65,
+      "method_count": 8,
+      "constants": {},
+      "key_fields": [
+        "Cutout",
+        "CutoutHair",
+        "CutoutPlant",
+        "CutoutComplex",
+        "CutoutComplexUI",
+        "ExpandingIconUI",
+        "CutoutComplexBlend",
+        "CutoutSkinOverlay",
+        "CutoutSkin",
+        "Wound",
+        "WoundSkin",
+        "CutoutSkinColorOverride",
+        "CutoutFlying",
+        "CutoutFlying01",
+        "FirefoamOverlay",
+        "CutoutWithOverlay",
+        "CutoutOverlay",
+        "TerrainEdge",
+        "Transparent",
+        "TransparentPostLight",
+        "TransparentPlant",
+        "Mote",
+        "MotePulse",
+        "MoteGlow",
+        "MoteGlowPulse",
+        "MoteWater",
+        "MoteGlowDistorted",
+        "MoteGlowDistortBG",
+        "MoteProximityScannerRadius",
+        "GasRotating",
+        "TerrainHard",
+        "TerrainFade",
+        "TerrainFadeRough",
+        "TerrainWater",
+        "TerrainHardPolluted"
+      ],
+      "key_methods": [
+        "get_DefaultShader",
+        "LoadShader",
+        "LoadShader",
+        "LoadShader",
+        "LoadShader",
+        "TryGetUIShader",
+        "TryLoadShader",
+        ".cctor"
+      ]
+    },
+    "Verse.ShaderPropertyIDs": {
+      "token": "0x02000d49",
+      "row_offset": 7853934,
+      "field_count": 130,
+      "method_count": 1,
+      "constants": {},
+      "key_fields": [
+        "PlanetSunLightDirectionName",
+        "PlanetSunLightEnabledName",
+        "PlanetOriginName",
+        "PlanetRadiusName",
+        "GlowRadiusName",
+        "MapSunLightDirectionName",
+        "GameSecondsName",
+        "ColorName",
+        "ColorTwoName",
+        "SecondaryTexName",
+        "MaskTexName",
+        "MacroTexName",
+        "SwayHeadName",
+        "ShockwaveSpanName",
+        "AgeSecsName",
+        "RandomPerObjectName",
+        "RandomPerObjectOffsetRandomName",
+        "RotationName",
+        "OverlayOpacityName",
+        "OverlayColorName",
+        "AgeSecsPausableName",
+        "MainTextureOffsetName",
+        "MainTextureScaleName",
+        "MaskTextureOffsetName",
+        "MaskTextureScaleName",
+        "ShockwaveColorName",
+        "WaterCastVectSunName",
+        "WaterCastVectMoonName",
+        "WaterOutputTexName",
+        "WaterOffsetTexName",
+        "WaterReflectionTexName",
+        "ShadowCompositeTexName",
+        "FallIntensityName",
+        "MainTex_STName",
+        "SquashNStretchName"
+      ],
+      "key_methods": [
+        ".cctor"
+      ]
+    },
+    "Verse.SkyColorSet": {
+      "token": "0x02000261",
+      "row_offset": 7798094,
+      "field_count": 4,
+      "method_count": 4,
+      "constants": {},
+      "key_fields": [
+        "sky",
+        "shadow",
+        "overlay",
+        "saturation"
+      ],
+      "key_methods": [
+        ".ctor",
+        "Lerp",
+        "LerpDarken",
+        "ToString"
+      ]
+    },
+    "Verse.SkyManager": {
+      "token": "0x02000543",
+      "row_offset": 7812854,
+      "field_count": 11,
+      "method_count": 12,
+      "constants": {
+        "NightMaxCelGlow": {
+          "value": 0.10000000149011612,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3d",
+          "token": "0x04001d49"
+        },
+        "DuskMaxCelGlow": {
+          "value": 0.6000000238418579,
+          "element_type": "r4",
+          "raw_hex": "9a99193f",
+          "token": "0x04001d4a"
+        }
+      },
+      "key_fields": [
+        "map",
+        "curSkyGlowInt",
+        "curSky",
+        "tempOverlays",
+        "NightMaxCelGlow",
+        "DuskMaxCelGlow",
+        "FogOfWarBaseColor",
+        "tempAllGameConditionsAffectingMap",
+        "LightsourceShineIntensity",
+        "LightsourceShineSizeReduction",
+        "DayPercent"
+      ],
+      "key_methods": [
+        "get_CurSkyGlow",
+        "get_CurSky",
+        ".ctor",
+        "SkyManagerUpdate",
+        "ForceSetCurSkyGlow",
+        "UpdateOverlays",
+        "AddTempOverlay",
+        "SetSunShadowVector",
+        "CurrentSkyTarget",
+        "GetOverridenShadowVector",
+        "DebugString",
+        ".cctor"
+      ]
+    }
+  }
+}
