@@ -259,9 +259,9 @@ window.FF6BattleSim = (() => {
     };
 
     const MONSTERS = [
-      { name: '제국군 병사', path: 'Battle/Monster/MN_FF6_002/MN_FF6_002_C00.png', maxHp: 3200, def: 80, mdef: 110, eva: 0, meva: 0, boss: false },
-      { name: '마도 아머',   path: 'Battle/Monster/MN_FF6_064/MN_FF6_064_C00.png', maxHp: 5800, def: 110, mdef: 120, eva: 0, meva: 0, boss: false },
-      { name: '베히모스',    path: 'Battle/Monster/MN_FF6_030/MN_FF6_030_C00.png', maxHp: 8500, def: 120, mdef: 130, eva: 5, meva: 5, boss: true },
+      { name: '제국군 병사', path: 'Battle/Monster/MN_FF6_002/MN_FF6_002_C00.png', shadowTex: 'Battle/Monster/MN_FF6_002/MN_FF6_002_Shadow.png', maxHp: 3200, def: 80, mdef: 110, eva: 0, meva: 0, boss: false },
+      { name: '마도 아머',   path: 'Battle/Monster/MN_FF6_064/MN_FF6_064_C00.png', shadowTex: '', maxHp: 5800, def: 110, mdef: 120, eva: 0, meva: 0, boss: false },
+      { name: '베히모스',    path: 'Battle/Monster/MN_FF6_030/MN_FF6_030_C00.png', shadowTex: '', maxHp: 8500, def: 120, mdef: 130, eva: 5, meva: 5, boss: true },
     ];
 
     async function startSim() {
@@ -323,7 +323,7 @@ window.FF6BattleSim = (() => {
           : { x: 175, y: 168 };
         const maxHp = Math.min(9999, Math.round(m.maxHp * (lv / 40)));
         return {
-          name: m.name, img: V.loadImage(m.path), boss: m.boss,
+          name: m.name, img: V.loadImage(m.path), shadowTex: m.shadowTex || '', boss: m.boss,
           lv, atk: Math.round(20 + lv * 0.8), mag: Math.round(18 + lv * 0.7),
           def: m.def, mdef: m.mdef, eva: m.eva, meva: m.meva,
           weak: attrMode === 'weak' ? [attrId] : [],
@@ -640,6 +640,9 @@ window.FF6BattleSim = (() => {
             const sz = V.getUnitSpriteSize(en.img);
             const dw = sz.w;
             dh = sz.h;
+            if (effDissolve < 0.5) {
+              V.drawMonsterShadow(ctx, en.shadowTex, en.x + tmvX, en.y, en.y + dh / 2 - 4, -tmvY);
+            }
             if (!isAllyHeal && !isMonsterCast && rState.entityCut) {
               V.drawCutMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, rState.entityCut);
             } else if (effDissolve > 0.01) {
@@ -1251,7 +1254,7 @@ window.FF6BattleSim = (() => {
         return {
           uid: 'e' + idx, slot: idx, monsterId: m.id, isEnemy: true,
           name: m.ko, en: m.en, boss: m.boss, species: m.species,
-          img: V.loadImage(m.tex), aiName: m.ai, aiVM: null,
+          img: V.loadImage(m.tex), shadowTex: m.shadowTex || '', aiName: m.ai, aiVM: null,
           lv: m.lv, hp: m.hp, maxHp: m.hp, mp: m.mp, maxMp: m.mp,
           exp: m.exp, gil: m.gil,
           atk: m.atk, def: m.def, mag: m.mag, mdef: m.mdef,
@@ -1280,7 +1283,9 @@ window.FF6BattleSim = (() => {
         inventory: createInventory(),
         esperUsed: false,
         elapsedSec: 0,
+        introSec: 0,
         statusTickAcc: 0,
+        doomTickAcc: 0,
         status: 'fighting', // 'fighting' | 'victory' | 'defeat'
         readyQueue: [],      // hero slots whose ATB == 550
         activeHeroSlot: -1,
@@ -1300,8 +1305,9 @@ window.FF6BattleSim = (() => {
         lastHeroAction: null, // for Gogo Mimic!
       };
 
-      // Preload resident FF6 battle chimes & play authentic formation BGM!
+      // Preload resident FF6 battle chimes, play authentic encounter transition SE & formation BGM!
       if (AU) AU.preloadCommonBattleSe();
+      if (db.audioSys.seEncounter) playSe(db.audioSys.seEncounter, { vol: 0.65, label: '인카운터' });
       playBgm(fm.bgm || db.audioSys.bgmNormal, true);
       if (fm.id === 515 && db.audioSys.seKefkaLaugh) {
         // Authentic Kefka Boss Intro Laugh!
@@ -1645,10 +1651,37 @@ window.FF6BattleSim = (() => {
         return;
       }
 
+      // Advance battle encounter intro curtain regardless of ATB pause
+      if (battle.introSec < 0.6) battle.introSec += dt;
+
       // Advance ATB & Status Ticks if not paused
       if (!isAtbPaused()) {
         battle.elapsedSec += dt;
         battle.statusTickAcc += dt;
+        battle.doomTickAcc = (battle.doomTickAcc || 0) + dt;
+
+        // Authentic FF6 Doom (죽음의 선고) 1-second overhead countdown (10 -> 0 -> ef_ff6_death)!
+        if (battle.doomTickAcc >= 1.0) {
+          battle.doomTickAcc -= 1.0;
+          [...battle.party, ...battle.enemies].forEach((u) => {
+            if (u.hp <= 0 || !u.conds.has(F.COND.DOOM)) return;
+            if (u.doomCount == null) u.doomCount = 10;
+            u.doomCount = Math.max(0, u.doomCount - 1);
+            if (u.doomCount <= 0) {
+              u.conds.delete(F.COND.DOOM);
+              u.doomCount = null;
+              u.hp = 0;
+              u.conds.add(F.COND.KO);
+              spawnPopup(u, 'DOOM!', false, true, '선고 발동');
+              pushLog('죽음의 선고', `${u.name} 카운트 0 도달 → 전투불능!`);
+              V.loadVfxPrefab('ef_ff6_death').then((dpf) => {
+                if (!disposed && battle && dpf) {
+                  battle.vfxList.push(new V.VfxInstance(dpf, [{ x: u.x, y: u.y, w: 56, h: 56 }], { silent: false }));
+                }
+              });
+            }
+          });
+        }
 
         // Periodic status effects every 2.2s (Poison, Regen, Sap, Trance decay, Stop/Sleep expire)
         if (battle.statusTickAcc >= 2.2) {
@@ -2450,12 +2483,17 @@ window.FF6BattleSim = (() => {
         }
       }
 
-      // Reraise check on hero KO!
+      // Reraise check on hero KO (plays authentic Unity ef_ff6_reraise golden angel resurrection!)
       if (wasAlive && tg.hp <= 0 && tg.conds.has(F.COND.RERAISE)) {
         tg.conds.delete(F.COND.RERAISE);
         tg.hp = Math.max(1, Math.floor(tg.maxHp * 0.25));
         spawnPopup(tg, `+${tg.hp}`, true, true, '리레이즈 부활!');
         pushLog('리레이즈!', `${tg.name} 전투불능 직후 리레이즈로 부활!`);
+        V.loadVfxPrefab('ef_ff6_reraise').then((rpf) => {
+          if (!disposed && battle && rpf) {
+            battle.vfxList.push(new V.VfxInstance(rpf, [{ x: tg.x, y: tg.y, w: 53, h: 53 }], { casterAnchor: { x: tg.x, y: tg.y, w: 53, h: 53 }, silent: false }));
+          }
+        });
       }
 
       const subTag = res.crit ? 'CRITICAL!' : (res.resType === 'weak' ? '약점!' : (res.resType === 'absorb' ? '흡수' : (res.resType === 'half' ? '반감' : '')));
@@ -2555,6 +2593,9 @@ window.FF6BattleSim = (() => {
           const sz = V.getUnitSpriteSize(en.img);
           const dw = sz.w;
           const dh = sz.h;
+          if (effDissolve < 0.5) {
+            V.drawMonsterShadow(ctx, en.shadowTex, en.x + tmvX, en.y, en.y + dh / 2 - 4, -tmvY);
+          }
           if (isTargeted && rState.entityCut) {
             V.drawCutMonster(ctx, en.img, dx - dw / 2, dy - dh / 2, dw, dh, rState.entityCut);
           } else if (effDissolve > 0.01) {
@@ -2674,13 +2715,33 @@ window.FF6BattleSim = (() => {
       V.drawDiceOverlay(ctx, rState, activeTargets[0] || battle.enemies[0]);
       V.drawScreenPostFx(ctx, rState);
 
-      // 5. Screen flash
+      // 5. Screen flash + Authentic FF6 Battle Encounter Intro Curtain (encount_effect.csv!)
       if (battle.screenFlash > 0.02) {
         ctx.fillStyle = battle.screenFlashColor;
         ctx.globalAlpha = battle.screenFlash * 0.42;
         ctx.fillRect(0, 0, 640, 272);
         ctx.globalAlpha = 1;
       }
+      if (battle.introSec < 0.55) {
+        V.drawEncounterIntro(ctx, battle.introSec, battle.fm.boss);
+      }
+
+      // 5b. Overhead Doom Countdown digits above any doomed hero or monster!
+      [...battle.party, ...battle.enemies].forEach((u) => {
+        if (u.hp > 0 && u.conds.has(F.COND.DOOM)) {
+          const cnt = u.doomCount != null ? u.doomCount : 10;
+          ctx.save();
+          ctx.font = '900 16px Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#14040a';
+          const dy = Math.round(u.y - 36 + Math.sin(tSec * 8) * 2);
+          ctx.strokeText(String(cnt), Math.round(u.x), dy);
+          ctx.fillStyle = cnt <= 3 ? '#ef4444' : '#fda4af';
+          ctx.fillText(String(cnt), Math.round(u.x), dy);
+          ctx.restore();
+        }
+      });
 
       // 6. Pixel Damage Popups
       battle.popups.forEach((pp) => V.drawDamagePopup(ctx, pp));

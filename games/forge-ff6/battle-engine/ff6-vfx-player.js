@@ -104,6 +104,70 @@ window.FF6VfxPlayer = (() => {
   }
 
   /**
+   * Draw authentic FF6 Pixel Remaster per-monster ground shadow sprite (Battle/Monster/MN_FF6_*_Shadow.png)!
+   * Note: MN_FF6_*_Shadow.png shares the exact same canvas dimensions & pivot as MN_FF6_*_C00.png (drawn at centerY),
+   * while the fallback ellipse sits at feetY. Shrinks smoothly when lifted airborne (e.g. Sabin's Suplex!).
+   */
+  function drawMonsterShadow(ctx, shadowTexRel, x, centerY, feetY, liftPx) {
+    const lift = Math.max(0, liftPx || 0);
+    const sc = Math.max(0.42, 1 - lift / 260);
+    if (shadowTexRel) {
+      const sim = loadImage(shadowTexRel);
+      if (sim && sim.complete && sim.naturalWidth > 0) {
+        const dw = Math.round(sim.naturalWidth * BATTLE_SCALE * sc);
+        const dh = Math.round(sim.naturalHeight * BATTLE_SCALE * sc);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.28, 0.85 * sc);
+        ctx.drawImage(sim, Math.round(x - dw / 2), Math.round(centerY - dh / 2), dw, dh);
+        ctx.restore();
+        return;
+      }
+    }
+    const ey = feetY != null ? feetY : centerY + 20;
+    ctx.save();
+    ctx.fillStyle = `rgba(0,0,0,${(0.32 * sc).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.ellipse(Math.round(x), Math.round(ey), Math.round(24 * sc), Math.round(7 * sc), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /**
+   * Draw authentic FF6 Pixel Remaster battle encounter transition (encount_effect.csv: encount_screenscale / encount_boss).
+   * Plays a crisp 0.55s radial zoom-swirl + flash curtain as the battle stage reveals!
+   */
+  function drawEncounterIntro(ctx, elapsed, isBoss) {
+    if (elapsed < 0 || elapsed >= 0.55) return;
+    const p = elapsed / 0.55;
+    const fade = 1 - p * p;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, STAGE_W, STAGE_H);
+    ctx.clip();
+    // Swirling radial scanlines / speed lines collapsing outward from battle center
+    const cx = STAGE_W * 0.5, cy = STAGE_H * 0.5;
+    const spokes = isBoss ? 24 : 16;
+    ctx.strokeStyle = isBoss ? `rgba(255,90,90,${(fade * 0.65).toFixed(3)})` : `rgba(180,225,255,${(fade * 0.55).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.5, (1 - p) * 7);
+    const rotOff = p * (isBoss ? 2.4 : 1.5);
+    const rIn = p * 260;
+    const rOut = 420;
+    for (let i = 0; i < spokes; i++) {
+      const a = (i / spokes) * Math.PI * 2 + rotOff;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+      ctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+      ctx.stroke();
+    }
+    // Opening bright flash curtain fading out
+    ctx.fillStyle = isBoss
+      ? `rgba(255,210,190,${(Math.max(0, 1 - p * 1.45) * 0.85).toFixed(3)})`
+      : `rgba(240,248,255,${(Math.max(0, 1 - p * 1.55) * 0.85).toFixed(3)})`;
+    ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    ctx.restore();
+  }
+
+  /**
    * Return the authentic Unity Cast Aura prefab name for a given skill category or ability type.
    * Verified from APK bundles: ef_ff6_white (5 emitters), ef_ff6_black (5 emitters), ef_ff6_summon (15 emitters).
    */
@@ -303,7 +367,9 @@ window.FF6VfxPlayer = (() => {
     const mim = maskTexRel ? loadImage(maskTexRel) : null;
     const maskReady = !!(mim && mim.complete && mim.naturalWidth > 0);
     const disNoiseRel = (fx && fx.dissolve && fx.dissolve[2]) || '';
-    const nim = disNoiseRel ? loadImage(disNoiseRel) : null;
+    const uvNoiseRel = (fx && fx.noiseFx && fx.noiseFx[5]) || '';
+    const noiseTexRel = uvNoiseRel || disNoiseRel;
+    const nim = noiseTexRel ? loadImage(noiseTexRel) : null;
     const noiseReady = !!(nim && nim.complete && nim.naturalWidth > 0);
     const qr = Math.min(255, Math.max(0, Math.round((r * 255) / 24) * 24));
     const qg = Math.min(255, Math.max(0, Math.round((g * 255) / 24) * 24));
@@ -331,11 +397,15 @@ window.FF6VfxPlayer = (() => {
     const redLv = (fx && fx.reduce) ? fx.reduce : null;
     const mScrX = (fx && fx.maskScrollX) ? Math.floor((((fx.maskScrollX) % 1) + 1) % 1 * 6) : 0;
     const mScrY = (fx && fx.maskScrollY) ? Math.floor((((fx.maskScrollY) % 1) + 1) % 1 * 6) : 0;
-    if (isPolar || cutThr || hasDis || pixSc || hdrEm || redLv || mScrX || mScrY) {
+    const hasUvNoise = !!(fx && fx.noiseFx);
+    const nPhX = hasUvNoise ? Math.floor((((fx.noisePhaseX || 0) % 1) + 1) % 1 * 6) : 0;
+    const nPhY = hasUvNoise ? Math.floor((((fx.noisePhaseY || 0) % 1) + 1) % 1 * 6) : 0;
+    if (isPolar || cutThr || hasDis || pixSc || hdrEm || redLv || mScrX || mScrY || hasUvNoise) {
       fxKey = `|fx:${isPolar ? `p${Math.round((fx.tileX||1)*2)},${Math.round((fx.tileY||1)*2)},${polPhX},${polPhY}` : ''}` +
         `${cutThr ? `c${Math.round(cutThr*20)}` : ''}${hasDis ? `d${disStep}${noiseReady ? 'n' : ''}` : ''}` +
         `${pixSc ? `x${pixSc}` : ''}${hdrEm ? `e${Math.round(hdrEm[0]*4)},${Math.round(hdrEm[1]*4)}` : ''}` +
-        `${redLv ? `r${redLv[0]},${redLv[1]}` : ''}${(mScrX || mScrY) ? `ms${mScrX},${mScrY}` : ''}`;
+        `${redLv ? `r${redLv[0]},${redLv[1]}` : ''}${(mScrX || mScrY) ? `ms${mScrX},${mScrY}` : ''}` +
+        `${hasUvNoise ? `nf${Math.round(Math.abs(fx.noiseFx[0])*10)},${nPhX},${nPhY}${noiseReady ? 't' : ''}` : ''}`;
     }
     const sKey = subtract ? '|s:1' : '';
     const mKey = maskReady ? `|m:${maskTexRel}` : '';
@@ -420,13 +490,48 @@ window.FF6VfxPlayer = (() => {
         maskPx = mctx.getImageData(0, 0, w, h).data;
       }
       let noisePx = null;
-      if (hasDis && noiseReady) {
+      if ((hasDis || hasUvNoise) && noiseReady) {
         const nc = document.createElement('canvas');
         nc.width = w;
         nc.height = h;
         const nctx = nc.getContext('2d');
         nctx.drawImage(nim, 0, 0, w, h);
         noisePx = nctx.getImageData(0, 0, w, h).data;
+      }
+
+      // Schema v9: NOISE_ON UV heat-shimmer / plasma-turbulence displacement (Fire, Hellfire, Blizzaga, Ultima, Southern Cross, Death!)
+      if (hasUvNoise) {
+        const srcCopy = new Uint8ClampedArray(px);
+        const nScale = Math.abs(fx.noiseFx[0] || 0.25);
+        const dispPx = Math.min(w * 0.13, Math.max(1.5, nScale * w * 0.08));
+        const noffX = Math.round((nPhX / 6) * w);
+        const noffY = Math.round((nPhY / 6) * h);
+        const ntx = Math.max(1, Math.min(4, Math.round(fx.noiseFx[3] || 1)));
+        const nty = Math.max(1, Math.min(4, Math.round(fx.noiseFx[4] || 1)));
+        const phaseRad = (nPhX + nPhY) * 1.0472;
+        for (let oy = 0; oy < h; oy++) {
+          for (let ox = 0; ox < w; ox++) {
+            let dx, dy;
+            if (noisePx) {
+              const nx = ((ox * ntx + noffX) % w + w) % w;
+              const ny = ((oy * nty + noffY) % h + h) % h;
+              const ni = (ny * w + nx) * 4;
+              dx = ((noisePx[ni] - 128) / 128) * dispPx;
+              dy = ((noisePx[ni + 1] - 128) / 128) * dispPx;
+            } else {
+              dx = Math.sin(oy * 0.22 + phaseRad) * dispPx * 0.7;
+              dy = Math.cos(ox * 0.22 - phaseRad) * dispPx * 0.7;
+            }
+            const sx = Math.max(0, Math.min(w - 1, Math.round(ox + dx)));
+            const sy = Math.max(0, Math.min(h - 1, Math.round(oy + dy)));
+            const si = (sy * w + sx) * 4;
+            const di = (oy * w + ox) * 4;
+            px[di] = srcCopy[si];
+            px[di + 1] = srcCopy[si + 1];
+            px[di + 2] = srcCopy[si + 2];
+            px[di + 3] = srcCopy[si + 3];
+          }
+        }
       }
 
       const rf = qr / 255, gf = qg / 255, bf = qb / 255;
@@ -542,7 +647,7 @@ window.FF6VfxPlayer = (() => {
       // Fallback if canvas tainted
     }
 
-    if ((!maskTexRel || maskReady) && (!disNoiseRel || noiseReady)) {
+    if ((!maskTexRel || maskReady) && (!noiseTexRel || noiseReady)) {
       tintedCache.set(key, c);
     }
     return c;
@@ -1055,6 +1160,9 @@ window.FF6VfxPlayer = (() => {
         em: mat.em || null,
         reduce: mat.reduce || null,
         maskScroll: mat.maskScroll || null,
+        noiseFx: mat.noiseFx || null,
+        scaleAlpha: !!mat.scaleAlpha,
+        matFlipX: !!mat.flipX,
         scrollX: mat.scrollX || 0,
         scrollY: mat.scrollY || 0,
         tileX: mat.tileX || 1,
@@ -1916,7 +2024,7 @@ window.FF6VfxPlayer = (() => {
         const stCur = p.st && p.st.curState;
         const liveGw = (stCur && stCur.gw) ? stCur.gw : p.gradWhite;
         const liveUvOff = (stCur && stCur.uvOff) ? stCur.uvOff : null;
-        const hasV8Fx = p.polar || p.cutoff || p.dissolve || p.pixelate || p.em || p.reduce || p.maskScroll;
+        const hasV8Fx = p.polar || p.cutoff || p.dissolve || p.pixelate || p.em || p.reduce || p.maskScroll || p.noiseFx;
         const pFx = hasV8Fx ? {
           polar: p.polar,
           tileX: p.tileX,
@@ -1931,7 +2039,15 @@ window.FF6VfxPlayer = (() => {
           reduce: p.reduce,
           maskScrollX: p.maskScroll ? (p.maskScroll[0] * p.age) : 0,
           maskScrollY: p.maskScroll ? (p.maskScroll[1] * p.age) : 0,
+          noiseFx: p.noiseFx,
+          noisePhaseX: p.noiseFx ? (p.noiseFx[1] * p.age) : 0,
+          noisePhaseY: p.noiseFx ? (p.noiseFx[2] * p.age) : 0,
         } : null;
+        if (p.scaleAlpha) {
+          const saMul = 0.55 + 0.45 * alpha;
+          curW *= saMul;
+          curH *= saMul;
+        }
         const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive, p.gradBlack, liveGw, p.maskTex, p.alphaEdge, p.subtract, pFx);
         if (!tc) continue;
 
@@ -1950,7 +2066,7 @@ window.FF6VfxPlayer = (() => {
         if (p.additive && !p.subtract) ctx.globalCompositeOperation = 'lighter';
         ctx.translate(Math.round(px), Math.round(py));
         if (rotRad) ctx.rotate(rotRad);
-        const fx = (p.flip && p.flip[0] > 0.5) ? -1 : 1;
+        const fx = ((p.flip && p.flip[0] > 0.5) ? -1 : 1) * (p.matFlipX ? -1 : 1);
         const fy = (p.flip && p.flip[1] > 0.5) ? -1 : 1;
         if (fx < 0 || fy < 0) ctx.scale(fx, fy);
 
@@ -2552,6 +2668,8 @@ window.FF6VfxPlayer = (() => {
     HERO_START_VFX,
     getHeroStartVfxName,
     drawGroundShadow,
+    drawMonsterShadow,
+    drawEncounterIntro,
     drawBattleBackground,
     drawMultiSpriteOverlay,
     drawDiceOverlay,

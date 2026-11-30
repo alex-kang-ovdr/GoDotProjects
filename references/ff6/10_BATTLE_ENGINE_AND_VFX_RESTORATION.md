@@ -324,6 +324,38 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
   - `v10_slotprismflash.png`: 세쳐 `세븐스 플래시` `POLAR_ON` + 애니메이션 `_GradientWhiteColor` 무지개 와류 확인.
   - `v10_death_cutoff.png`: 티나 `데스` `CUTOFF_ON` + `PIXELATE_ON` 선명한 심청 보이드 소용돌이 확인.
 
+---
+
+## 13. 스키마 v9 `NOISE_ON` 실시간 UV 왜곡·몬스터 정본 바닥 그림자·781종 전체 VFX 직접 미리보기·리레이즈/선고/인카운터 전환 복원 (v11)
+
+### 13.1 APK 781종 번들 스키마 v9 및 몬스터 그림자·인카운터 사운드 추출
+- **`NOISE_ON` 실시간 UV 플라즈마/열기 왜곡 (`1,317`개 활성 이미터 / 전체의 19.8%)**:
+  - `_NoiseScale`, `_NoiseScrollX/Y`, `_NTileX/Y`, `_NoiseTex`를 `noiseFx`로 추출하고 `getTintedCanvas()`에서 6단계 위상 캐시 기반 UV 변위 패스를 구동 → `파이어`, `이프리트 지옥의 화염`, `블리자가`, `알테마`, `서던 크로스`, `데스`, `세븐스 플래시` 등의 화염·냉기·플라즈마가 원작처럼 유기적으로 일렁이도록 복원.
+- **`SCALE_WITH_ALPHA_ON` (`103`개 활성 이미터)** & **`_FlipX`** 추출·적용.
+- **몬스터 정본 바닥 그림자 스프라이트 (`MN_FF6_XXX_Shadow.png`, `315/508`종 매칭)**:
+  - `compile_battle_engine_db.py`에서 디스크에 존재하는 `83`종 고유 `MN_FF6_*_Shadow.png`를 팔레트 변형 포함 `315`종 몬스터(`shadowTex`)에 404 없이 자동 매핑.
+  - 본체 스프라이트와 동일한 캔버스 크기·피벗(`30×48` 등)으로 발밑 정밀 정렬(`drawMonsterShadow`)하고, 매슈 메테오 스트라이크(수플렉스) 공중 투척 시 지면에 고정된 채 고도에 비례해 축소되도록 구현.
+- **공식 인카운터 전환 SE (`encount_effect.csv` `se_asset_id=13` → `SWAV_ff0_se022_encount.wav`)**:
+  - `battle_engine_db.json`(`audioSys.seEncounter`)에 추가하고 모드 2 전투 시작 시 `0.55초` 방사형 줌-스월 전환 커튼(`drawEncounterIntro`, 보스전 적백 플래시 구분)과 동기화 재생.
+
+### 13.2 781종 전체 Unity VFX 직접 URL 미리보기 & 모드 2 리레이즈·죽음의 선고 복원
+- **781종 전수 직접 미리보기 (`app.js` `/?preview=ef_*`)**:
+  - 카탈로그 스킬 카드에 직접 연결되지 않은 보스기(`ef_ff6_southerncross`, `ef_ff6_lastbossend`, `ef_ff6_swichchadarnook1`)·무기 타격기(`ef_ff6_hitslashultima`, `ef_ff6_trailslash01*`)·보조기(`ef_ff6_reraise`) 등 **781종 Unity 프리팹 전부**를 `/?preview=<프리팹명>`으로 즉시 시뮬레이션·사운드 오디션 가능하도록 확장.
+- **모드 2 `ef_ff6_reraise` 부활 연출 & `COND.DOOM`(죽음의 선고) 카운트다운 (`battle-sim.js`)**:
+  - 리레이즈 발동 시 정본 `ef_ff6_reraise`(26이미터·황금 천사 스프라이트·`SWAV_ff6_se777_reraise`) 실시간 재생.
+  - `COND.DOOM` 적용 유닛 머리 위 `10 → 0` 실시간 카운트다운 숫자 렌더 및 `0` 도달 시 `ef_ff6_death` 처형 발동.
+
+### 13.3 v11 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: **`20/20` 통과** (`ef_ff6_southerncross`/`hitslashultima`/`reraise`/`lastbossend`/`esphellfire`/`blizzaga`, `MN_FF6_001/002_Shadow.png`, `SWAV_ff0_se022_encount.wav` 등).
+- **Headless Chrome V8 단위 테스트**: **`14/14 PASS`** (v11 신규 7종: 스키마 v9 `NOISE_ON`/`SCALE_WITH_ALPHA_ON` 추출, 픽셀 실측 `NOISE_ON` 위상 0 vs 0.5 변위 **`47,451px`**, 몬스터 정본 그림자 **`315/508`종** + 수플렉스 리프트 축소, `drawEncounterIntro` + `se022_encount`, `ef_ff6_reraise` 26이미터 활성, `ef_ff6_southerncross`/`ef_ff6_hitslashultima` 직접 프리팹 검증, 풀 캔버스 렌더 0오류 + v2~v10 전체 7개 통합 회귀).
+- **Headless Chrome 5종 시각 검수 (콘솔 오류 0건)**:
+  - `v11_southerncross_direct.png`: `/?preview=ef_ff6_southerncross` 직접 열기 + 109이미터 십자 태양광·`POLAR_ON`·`NOISE_ON` 확인.
+  - `v11_hitslashultima_direct.png`: `/?preview=ef_ff6_hitslashultima` 알테마 웨폰 직접 미리보기·`SWAV_ff6_se874_hitslashultima` 확인.
+  - `v11_reraise_direct.png`: 셀리스 머리 위 `ef_ff6_reraise` 황금 천사 + `SWAV_ff6_se777_reraise` 확인.
+  - `v11_esphellfire_noise.png`: 이프리트 지옥의 화염 `NOISE_ON` 열기 왜곡 화염구 + 래스터 파동 확인.
+  - `v11_battle_shadows.png`: 제국군 병사×2 발밑 정밀 정렬 `MN_FF6_002_Shadow.png` 그림자 + 방사형 인카운터 전환 연출 확인.
+
+
 
 
 

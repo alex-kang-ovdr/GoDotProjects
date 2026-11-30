@@ -429,11 +429,41 @@
       const previewParam = qp.get('preview');
       if (previewParam && window.FF6BattleSim) {
         const low = previewParam.toLowerCase();
-        const sk = catalog.skills.find((s) =>
+        let sk = catalog.skills.find((s) =>
           String(s.id) === previewParam ||
           (s.vfx_name && s.vfx_name.toLowerCase() === low) ||
           (s.name_en && s.name_en.toLowerCase() === low)
         );
+        // v11: Direct preview fallback for ALL 781 Unity ef_* prefabs (including Boss/Weapon/Event VFX like ef_ff6_southerncross, ef_ff6_lastbossend, ef_ff6_hitslashultima!)
+        if (!sk && /^ef_[a-z0-9_]+$/i.test(low)) {
+          try {
+            const pRes = await fetch(`/api/vfx/${encodeURIComponent(low)}.json`);
+            if (pRes.ok) {
+              const pf = await pRes.json();
+              const rawName = low.replace(/^ef_ff[06]_/i, '');
+              const prettyEn = rawName.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+              const isSelfOrHeal = /reraise|transform|runic|protect|shell|haste|regen|cure|stat|startaction/i.test(low);
+              const isWeapon = /hitslash|hitstab|hitkatana|hitbrush|hitclaw|trailslash|hitassassin/i.test(low);
+              sk = {
+                id: 0,
+                name_ko: prettyEn,
+                name_en: low,
+                cat: isWeapon ? 'weapon_vfx' : (/esp/i.test(low) ? 'esper' : (/dsp/i.test(low) ? 'desperation' : 'vfx_direct')),
+                cat_ko: isWeapon ? '무기 타격 VFX' : 'Unity VFX 직접 미리보기',
+                attr_ko: '무속성',
+                attr_id: 0,
+                power: 88,
+                mp: 0,
+                range_ko: isSelfOrHeal ? '아군 단일' : (pf.usageType === 1 ? '적 전체' : '적 단일'),
+                sys_ko: isSelfOrHeal ? '보조' : '공격',
+                vfx_name: low,
+                effect_name: low,
+                se_wav: (pf.audio && pf.audio.se1) || '',
+                se_wav2: (pf.audio && pf.audio.se2) || '',
+              };
+            }
+          } catch (_) {}
+        }
         const simt = Number(qp.get('simt')) || 0;
         if (sk) window.FF6BattleSim.open(sk, simt > 0 ? { jumpToSec: simt } : undefined);
       } else if (location.hash === '#battle' || qp.get('mode') === 'battle') {
