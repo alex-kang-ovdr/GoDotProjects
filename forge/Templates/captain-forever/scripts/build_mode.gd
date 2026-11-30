@@ -611,13 +611,13 @@ var _overwrite_btn_label: Label
 var _remove_btn: Button
 var _remove_btn_label: Label
 
-# 왼쪽 하단 '구조' 탭 위 공용 '선택된 파트 창' (파트 선택 · 장착해제/재설치 공용 + 회전/취소 버튼 내장)
+# 왼쪽 하단 '구조' 탭 위 공용 '선택된 파트 창' (파트 선택 · 장착해제/재설치 공용 + L회전/R회전 버튼 내장)
 var _reinstall_panel: PanelContainer
 var _reinstall_card: PartSlotCard
 var _reinstall_title_label: Label
 var _reinstall_rot_label: Label
-var _selected_part_rotate_btn: Button
-var _reinstall_clear_btn: Button
+var _selected_part_rot_l_btn: Button
+var _selected_part_rot_r_btn: Button
 
 # 우상단 ⚙ 통합 설정·도구·도안 드로어 (기존 set_open_drawer("tools"/"manage") 완벽 호환)
 var _settings_panel: PanelContainer
@@ -956,11 +956,8 @@ func _build_top_telemetry_pill() -> void:
 	_crew_legend_panel.add_child(_view_mode_legend_box)
 
 	for item in [
-		[Color("2ee89a"), "통로"],
-		[Color("38b6ff"), "접근"],
-		[Color("ff4f5e"), "불가"],
-		[Color("ffaa38"), "고립"],
-		[Color("5b6b82"), "장갑"],
+		[Color("2ee89a"), "이동 통로"],
+		[Color("38b6ff"), "접근 가능 구획"],
 	]:
 		var chip := HBoxContainer.new()
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1226,7 +1223,7 @@ func _build_bottom_mockup_dock() -> void:
 	_bottom_sym_btn = Button.new()
 	_bottom_sym_btn.custom_minimum_size = Vector2(0, 56)
 	_bottom_sym_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bottom_sym_btn.size_flags_stretch_ratio = 1.05
+	_bottom_sym_btn.size_flags_stretch_ratio = 1.15
 	_bottom_sym_btn.focus_mode = Control.FOCUS_NONE
 	_bottom_sym_btn.pressed.connect(toggle_symmetry)
 	var s_row := HBoxContainer.new()
@@ -1245,31 +1242,11 @@ func _build_bottom_mockup_dock() -> void:
 	_bottom_sym_btn.add_child(s_row)
 	act_row.add_child(_bottom_sym_btn)
 
-	# 4) 회전 (0°/90°/180°/270° 전용 · 45° 함체 상태 미고려)
-	floating_rotate_btn = Button.new()
-	floating_rotate_btn.custom_minimum_size = Vector2(0, 56)
-	floating_rotate_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	floating_rotate_btn.size_flags_stretch_ratio = 1.05
-	floating_rotate_btn.focus_mode = Control.FOCUS_NONE
-	floating_rotate_btn.pressed.connect(rotate_part)
-	_apply_button_box(floating_rotate_btn, Color(0.055, 0.118, 0.184, 0.96), Color(0.200, 0.420, 0.560, 0.95), 10, 6, 4, 2)
-	var rot_row := HBoxContainer.new()
-	rot_row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rot_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	rot_row.add_theme_constant_override("separation", 4)
-	rot_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rot_row.add_child(VectorIcon.new().setup("act_rotate", Color("e4f2ff"), Vector2(18, 18)))
-	_rotate_btn_label = Label.new()
-	_rotate_btn_label.text = "회전 0°"
-	_rotate_btn_label.clip_text = false
-	_rotate_btn_label.add_theme_font_size_override("font_size", 15)
-	_rotate_btn_label.add_theme_color_override("font_color", Color("eef8ff"))
-	rot_row.add_child(_rotate_btn_label)
-	floating_rotate_btn.add_child(rot_row)
-	big_rotate_btn = floating_rotate_btn
-	act_row.add_child(floating_rotate_btn)
+	# (하단 큰 회전 버튼 제거: 회전은 공용 선택된 파트 창 내 L회전/R회전으로 통합)
+	floating_rotate_btn = null
+	big_rotate_btn = null
 
-	# 5) 덮어쓰기 ON/OFF (제거 버튼 바로 왼쪽)
+	# 4) 덮어쓰기 ON/OFF (제거 버튼 바로 왼쪽)
 	_overwrite_btn = Button.new()
 	_overwrite_btn.custom_minimum_size = Vector2(0, 56)
 	_overwrite_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1346,43 +1323,43 @@ func _build_reinstall_floating_panel() -> void:
 	_reinstall_title_label = Label.new()
 	_reinstall_title_label.text = ""
 	_reinstall_title_label.clip_text = true
-	_reinstall_title_label.add_theme_font_size_override("font_size", 14)
+	_reinstall_title_label.add_theme_font_size_override("font_size", 15)
 	_reinstall_title_label.add_theme_color_override("font_color", Color("eef8ff"))
 	info_col.add_child(_reinstall_title_label)
 
+	# 파트이름 옆 각도 텍스트는 표시하지 않음 (회전 상태는 아이콘 자체 회전으로 직관화)
 	_reinstall_rot_label = Label.new()
 	_reinstall_rot_label.text = "회전 0°"
-	_reinstall_rot_label.clip_text = true
-	_reinstall_rot_label.add_theme_font_size_override("font_size", 12)
-	_reinstall_rot_label.add_theme_color_override("font_color", Color("ffd47a"))
+	_reinstall_rot_label.visible = false
 	info_col.add_child(_reinstall_rot_label)
+	_rotate_btn_label = _reinstall_rot_label
 
 	var btn_box := HBoxContainer.new()
 	btn_box.add_theme_constant_override("separation", 5)
 	btn_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hbox.add_child(btn_box)
 
-	_selected_part_rotate_btn = Button.new()
-	_selected_part_rotate_btn.text = "회전"
-	_selected_part_rotate_btn.custom_minimum_size = Vector2(46, 36)
-	_selected_part_rotate_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_selected_part_rotate_btn.focus_mode = Control.FOCUS_NONE
-	_selected_part_rotate_btn.add_theme_font_size_override("font_size", 13)
-	_selected_part_rotate_btn.add_theme_color_override("font_color", Color("e6f7ff"))
-	_apply_button_box(_selected_part_rotate_btn, Color(0.065, 0.155, 0.235, 0.96), Color("46d8ea"), 8, 6, 4, 1)
-	_selected_part_rotate_btn.pressed.connect(rotate_part)
-	btn_box.add_child(_selected_part_rotate_btn)
+	_selected_part_rot_l_btn = Button.new()
+	_selected_part_rot_l_btn.text = "L회전"
+	_selected_part_rot_l_btn.custom_minimum_size = Vector2(54, 36)
+	_selected_part_rot_l_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_selected_part_rot_l_btn.focus_mode = Control.FOCUS_NONE
+	_selected_part_rot_l_btn.add_theme_font_size_override("font_size", 13)
+	_selected_part_rot_l_btn.add_theme_color_override("font_color", Color("e6f7ff"))
+	_apply_button_box(_selected_part_rot_l_btn, Color(0.065, 0.155, 0.235, 0.96), Color("46d8ea"), 8, 6, 4, 1)
+	_selected_part_rot_l_btn.pressed.connect(func() -> void: rotate_part(-1))
+	btn_box.add_child(_selected_part_rot_l_btn)
 
-	_reinstall_clear_btn = Button.new()
-	_reinstall_clear_btn.text = "취소"
-	_reinstall_clear_btn.custom_minimum_size = Vector2(46, 36)
-	_reinstall_clear_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_reinstall_clear_btn.focus_mode = Control.FOCUS_NONE
-	_reinstall_clear_btn.add_theme_font_size_override("font_size", 13)
-	_reinstall_clear_btn.add_theme_color_override("font_color", Color("ffd4d8"))
-	_apply_button_box(_reinstall_clear_btn, Color(0.26, 0.08, 0.11, 0.95), Color("e05862"), 8, 6, 4, 1)
-	_reinstall_clear_btn.pressed.connect(cancel_selected_part)
-	btn_box.add_child(_reinstall_clear_btn)
+	_selected_part_rot_r_btn = Button.new()
+	_selected_part_rot_r_btn.text = "R회전"
+	_selected_part_rot_r_btn.custom_minimum_size = Vector2(54, 36)
+	_selected_part_rot_r_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_selected_part_rot_r_btn.focus_mode = Control.FOCUS_NONE
+	_selected_part_rot_r_btn.add_theme_font_size_override("font_size", 13)
+	_selected_part_rot_r_btn.add_theme_color_override("font_color", Color("e6f7ff"))
+	_apply_button_box(_selected_part_rot_r_btn, Color(0.065, 0.155, 0.235, 0.96), Color("46d8ea"), 8, 6, 4, 1)
+	_selected_part_rot_r_btn.pressed.connect(func() -> void: rotate_part(1))
+	btn_box.add_child(_selected_part_rot_r_btn)
 
 # ==============================================================================
 # 5. 우상단 ⚙ 설정 · 뷰 모드 · 도안 · 조립 도구 팝오버
@@ -1705,13 +1682,11 @@ func _sync_responsive_layout() -> void:
 		_refresh_palette_transforms()
 
 		var act_h := 50.0 if (not narrow or ultra_narrow) else 56.0
-		for ab in [_bottom_undo_btn, _bottom_redo_btn, _bottom_sym_btn, floating_rotate_btn, _overwrite_btn, _remove_btn]:
+		for ab in [_bottom_undo_btn, _bottom_redo_btn, _bottom_sym_btn, _overwrite_btn, _remove_btn]:
 			if ab != null:
 				ab.custom_minimum_size = Vector2(0, act_h)
 		if _bottom_sym_label != null:
 			_bottom_sym_label.add_theme_font_size_override("font_size", 12 if ultra_narrow else 15)
-		if _rotate_btn_label != null:
-			_rotate_btn_label.add_theme_font_size_override("font_size", 12 if ultra_narrow else 15)
 		if _overwrite_btn_label != null:
 			_overwrite_btn_label.add_theme_font_size_override("font_size", 11 if ultra_narrow else 14)
 		if _overwrite_btn_icon != null:
@@ -1719,12 +1694,13 @@ func _sync_responsive_layout() -> void:
 		if _remove_btn_label != null:
 			_remove_btn_label.add_theme_font_size_override("font_size", 13 if ultra_narrow else 15)
 
-	# 4b) 왼쪽 하단 '구조' 카테고리 탭 바로 위 공용 '선택된 파트 창' 배치
+	# 4b) 왼쪽 하단 '구조' 카테고리 탭 바로 위 공용 '선택된 파트 창' 배치 (아이콘 축소 없음 · L회전/R회전 내장)
 	if _reinstall_panel != null and _bottom_dock_panel != null:
 		var show_sel := (not get_active_place_kind().is_empty()) and not remove_mode and not is_modal_open() and not test_flight_active
 		_reinstall_panel.visible = show_sel
-		var rp_w := minf(296.0 if not ultra_narrow else 258.0, vp.x - 24.0)
-		var rp_h := 74.0
+		var card_sz := _reinstall_card.custom_minimum_size if _reinstall_card != null else Vector2(44.0, 44.0)
+		var rp_w := minf(maxf(296.0 if not ultra_narrow else 264.0, card_sz.x + (236.0 if not ultra_narrow else 206.0)), vp.x - 24.0)
+		var rp_h := maxf(68.0, card_sz.y + 18.0)
 		_reinstall_panel.anchor_left = _bottom_dock_panel.anchor_left
 		_reinstall_panel.anchor_right = _bottom_dock_panel.anchor_left
 		_reinstall_panel.offset_left = _bottom_dock_panel.offset_left
@@ -1733,10 +1709,10 @@ func _sync_responsive_layout() -> void:
 		_reinstall_panel.anchor_bottom = 1.0
 		_reinstall_panel.offset_bottom = _bottom_dock_panel.offset_top - 8.0
 		_reinstall_panel.offset_top = _reinstall_panel.offset_bottom - rp_h
-		var btn_w := 40.0 if ultra_narrow else 46.0
+		var btn_w := 46.0 if ultra_narrow else 54.0
 		var btn_h := 32.0 if ultra_narrow else 36.0
 		var btn_fsz := 12 if ultra_narrow else 13
-		for sb in [_selected_part_rotate_btn, _reinstall_clear_btn]:
+		for sb in [_selected_part_rot_l_btn, _selected_part_rot_r_btn]:
 			if sb != null:
 				sb.custom_minimum_size = Vector2(btn_w, btn_h)
 				sb.add_theme_font_size_override("font_size", btn_fsz)
@@ -2594,14 +2570,23 @@ func _sync_reinstall_badge() -> void:
 	if _reinstall_card != null:
 		_reinstall_card.kind = active_kind
 		_reinstall_card.selected = true
-		var r_span := PartSlotCard.compute_screen_span(active_kind, active_turn)
-		var max_dim := maxi(r_span.x, r_span.y)
-		var r_unit := 20.0 if max_dim <= 1 else (16.0 if max_dim == 2 else 12.0)
-		_reinstall_card.update_transform(active_turn, false, r_unit)
+		# 선택 파트 창 아이콘은 팔레트 원본 크기 그대로 유지 (축소 금지)
+		var full_unit := _palette_unit_cell_px()
+		_reinstall_card.update_transform(active_turn, false, full_unit)
+		if _bottom_dock_panel != null:
+			var vp := get_viewport_rect().size
+			var ultra_narrow := vp.x < 500.0
+			var card_sz := _reinstall_card.custom_minimum_size
+			var rp_w := minf(maxf(296.0 if not ultra_narrow else 264.0, card_sz.x + (236.0 if not ultra_narrow else 206.0)), vp.x - 24.0)
+			var rp_h := maxf(68.0, card_sz.y + 18.0)
+			_reinstall_panel.offset_right = _bottom_dock_panel.offset_left + rp_w
+			_reinstall_panel.offset_bottom = _bottom_dock_panel.offset_top - 8.0
+			_reinstall_panel.offset_top = _reinstall_panel.offset_bottom - rp_h
 	if _reinstall_title_label != null:
 		_reinstall_title_label.text = _part_display_title(active_kind)
 	if _reinstall_rot_label != null:
 		_reinstall_rot_label.text = "회전 %d°" % (active_turn * 90)
+		_reinstall_rot_label.visible = false
 
 func cancel_selected_part() -> void:
 	deselect_part()
@@ -2744,17 +2729,18 @@ func set_mouse_hover_cell(cell: Vector2i, active: bool = true) -> void:
 	_mouse_hover_active = active
 	queue_redraw()
 
-func rotate_part() -> void:
-	# 회전 버튼은 45° 함체 회전 상태를 고려하지 않고 순수 90° 단위로만 회전
+func rotate_part(step: int = 1) -> void:
+	# 회전 버튼(L회전=-1 / R회전=+1)은 45° 함체 회전 상태를 고려하지 않고 순수 90° 단위로만 회전
 	if has_reinstall_part():
-		reinstall_turn = posmod(reinstall_turn + 1, 4)
+		reinstall_turn = posmod(reinstall_turn + step, 4)
 		_last_picked_turn = reinstall_turn
 		_sync_reinstall_badge()
 	else:
-		quarter_turn = posmod(quarter_turn + 1, 4)
+		quarter_turn = posmod(quarter_turn + step, 4)
 	_sync_toggle_buttons()
 	_refresh_palette_transforms()
-	_status_msg = "재설치 파트 회전: %d°" % _current_rotation_display_deg() if has_reinstall_part() else "설치 파트 회전: %d°" % _current_rotation_display_deg()
+	var dir_lbl := "L회전" if step < 0 else "R회전"
+	_status_msg = "%s: %d°" % [dir_lbl, _current_rotation_display_deg()]
 	_update_preview_and_stats()
 	queue_redraw()
 
@@ -3319,21 +3305,21 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 		_update_preview_and_stats()
 		return false
 
-	# 빈 공간에는 인접하지 않고 떠있어도 설치 가능! (재설치 파트가 떠있으면 재설치가 최우선)
+	# 덮어쓰기 OFF: 설치 가능 위치(녹색 영역 · 함체 인접 + 비중복 + 비발화)에만 설치 가능!
 	var using_reinstall := has_reinstall_part()
 	var probe := player.model.make_part(place_kind, Vector2i.ZERO, place_turn)
-	var snap_cell := _resolve_free_place_anchor(world_pos, cell, probe, is_touch)
+	var snap_cell := _nearest_valid_socket(world_pos, probe, BalanceData.CELL * (0.95 if is_touch else 0.55))
 	var before_attach := _capture_snapshot()
 	# 대칭 모드에서 주 파트와 대칭 파트가 겹치면(중심선 넘침) 대칭 OFF처럼 단일 설치!
 	var mirror := compute_non_overlapping_mirror(probe, snap_cell)
-	if player.model.attach_free(probe, snap_cell):
+	if player.model.attach(probe, snap_cell):
 		var mirrored_ok := false
 		if bool(mirror.get("valid", false)):
 			var m_cell: Vector2i = mirror.cell
 			var m_turn: int = int(mirror.turn)
 			var m_probe := player.model.make_part(place_kind, Vector2i.ZERO, m_turn)
-			if player.model.can_place_free(m_probe, m_cell):
-				mirrored_ok = player.model.attach_free(m_probe, m_cell)
+			if player.model.can_place(m_probe, m_cell):
+				mirrored_ok = player.model.attach(m_probe, m_cell)
 		# 파트 설치 해제 후 재설치해도 선택된 파트 창은 그대로 해당 파트로 유지!
 		_reinstall_source_msec = -100000
 		_last_picked_cells.clear()
@@ -3350,7 +3336,7 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 	if player.model.would_block_exhaust(probe, snap_cell):
 		_status_msg = "발화 구역 · 추진기 배기 간섭으로 설치할 수 없습니다 (덮어쓰기 ON 시 강제 설치)"
 	else:
-		_status_msg = "겹치는 파츠가 있어 설치할 수 없습니다"
+		_status_msg = "설치 가능 위치(녹색 영역)에만 설치할 수 있습니다"
 	_update_preview_and_stats()
 	return false
 
@@ -3509,8 +3495,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ke.keycode == KEY_Y:
 			redo()
 			return
-		if ke.keycode == KEY_Q or ke.keycode == KEY_R:
-			rotate_part()
+		if ke.keycode == KEY_Q:
+			rotate_part(-1)
+		elif ke.keycode == KEY_R:
+			rotate_part(1)
 		elif ke.keycode == KEY_M:
 			toggle_symmetry()
 		elif ke.keycode == KEY_X:
@@ -3784,13 +3772,13 @@ func get_hover_preview_anchor() -> Vector2i:
 	if overwrite_mode:
 		var ov_anchor := _resolve_overwrite_anchor(_hover_cell, probe)
 		return ov_anchor if ov_anchor.x != 9999 else Vector2i(999, 999)
-	if player.model.can_place_free(probe, _hover_cell):
+	if player.model.can_place(probe, _hover_cell):
 		return _hover_cell
 	var probe_offsets := probe.cells()
 	if probe_offsets.size() > 1:
 		for off in probe_offsets:
 			var cand := _hover_cell - off
-			if player.model.can_place_free(probe, cand):
+			if player.model.can_place(probe, cand):
 				return cand
 	return Vector2i(999, 999)
 
@@ -4078,7 +4066,7 @@ func _draw() -> void:
 				if bool(mirror_hov.get("valid", false)):
 					var m_probe: PartData = mirror_hov.probe
 					var m_cell: Vector2i = mirror_hov.cell
-					var m_ok: bool = overwrite_mode or player.model.can_place_free(m_probe, m_cell)
+					var m_ok: bool = overwrite_mode or player.model.can_place(m_probe, m_cell)
 					if m_ok and overwrite_mode:
 						var prot_cells := _sole_core_protected_cells(active_kind)
 						for mc_chk in m_probe.cells():
@@ -4093,7 +4081,7 @@ func _draw() -> void:
 				if bool(mirror_sock.get("valid", false)):
 					var m_probe2: PartData = mirror_sock.probe
 					var m_cell2: Vector2i = mirror_sock.cell
-					if player.model.can_place_free(m_probe2, m_cell2):
+					if player.model.can_place(m_probe2, m_cell2):
 						_draw_cyan_socket_ghost(m_probe2, m_cell2, false)
 	else:
 		for p in player.model.parts:

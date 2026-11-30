@@ -1598,30 +1598,17 @@ func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2
 	var hs := cs * 0.47
 	var box_sz := Vector2(hs * 2.0, hs * 2.0)
 
-	# 1) 비통행 장갑/구조체 (강하게 어둡게 처리하여 이동 가능 영역과 선명히 대비)
+	# 1) 비통행·이동 불가 구역 (별도 경고 표시 없이 균일하게 어둡게만 처리하여 이동 가능 영역만 선명히 강조)
+	var dim_col := Color(0.02, 0.04, 0.09, 0.72)
 	for sc in (info.solid_cells as Array):
 		var cpos := Vector2(sc as Vector2i) * cs + offset
-		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.02, 0.04, 0.09, 0.74), true)
-		canvas.draw_rect(r, Color(0.24, 0.32, 0.44, 0.36), false, 1.0)
-		canvas.draw_line(r.position + Vector2(6, 6), r.end - Vector2(6, 6), Color(0.32, 0.40, 0.52, 0.24), 1.0)
-
-	# 2) 이동 불가 기능 구획 (어두운 배경 + 코랄 레드 경고 + 이동 불가 뱃지)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), box_sz), dim_col, true)
 	for uc in (info.unreachable_room_cells as Array):
 		var cpos := Vector2(uc as Vector2i) * cs + offset
-		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.10, 0.03, 0.05, 0.72), true)
-		canvas.draw_rect(r, Color(1.0, 0.38, 0.42, 0.90), false, 1.8)
-		canvas.draw_line(cpos + Vector2(-6, -6), cpos + Vector2(6, 6), Color(1.0, 0.52, 0.56, 0.85), 1.9)
-		canvas.draw_line(cpos + Vector2(-6, 6), cpos + Vector2(6, -6), Color(1.0, 0.52, 0.56, 0.85), 1.9)
-
-	# 3) 고립 복도 (어두운 배경 + 앰버 주황 경고)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), box_sz), dim_col, true)
 	for ic in (info.isolated_corridor_cells as Array):
 		var cpos := Vector2(ic as Vector2i) * cs + offset
-		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.12, 0.07, 0.02, 0.70), true)
-		canvas.draw_rect(r, Color(1.0, 0.78, 0.28, 0.92), false, 1.9)
-		canvas.draw_arc(cpos, 7.0, 0.0, TAU, 14, Color(1.0, 0.84, 0.38, 0.90), 1.9)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), box_sz), dim_col, true)
 
 	# 4) 접근 가능 기능 구획 (밝은 스카이 시안 강조)
 	for arc in (info.reachable_room_cells as Array):
@@ -1681,7 +1668,7 @@ func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2
 		var cp := Vector2(core_c as Vector2i) * cs + offset
 		canvas.draw_arc(cp, 12.5, 0.0, TAU, 20, Color("ffe27a"), 2.4)
 
-	# 9) 격벽/방화문 차단선 & 기존 격벽 비주얼
+	# 9) 기존 격벽 비주얼 유지 (이동 불가 차단선은 별도 표시하지 않음)
 	if not bulkheads.is_empty():
 		var valid_bhs: Dictionary = {}
 		for bk in bulkheads.keys():
@@ -1692,14 +1679,6 @@ func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2
 				continue
 			valid_bhs[bk] = bh
 		BulkheadVis.draw_edge_barriers(canvas, valid_bhs, cs, offset, true, true, "", null, false)
-	var b_edges: PackedVector2Array = info.blocked_edges
-	if not b_edges.is_empty():
-		var col_b := Color(1.0, 0.36, 0.30, 0.95)
-		if offset == Vector2.ZERO:
-			canvas.draw_multiline(b_edges, col_b, 4.0)
-		else:
-			for i in range(0, b_edges.size(), 2):
-				canvas.draw_line(b_edges[i] + offset, b_edges[i + 1] + offset, col_b, 4.0)
 
 	# 10) 생존 크루 위치 표시 (유효 셀 기준)
 	for c in crew:
