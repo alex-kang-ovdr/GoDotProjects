@@ -2681,6 +2681,65 @@ func _run() -> void:
 	bm_v41.queue_free()
 	await process_frame
 
+	# 42. 빌드 모드 설치 불가 위치 터치/마우스 드래그 패닝 + 단순 터치 시 파츠 선택 취소 검증
+	ShipModel.clear_saved_blueprint()
+	var bm_v42 := (load("res://scenes/build_mode.tscn") as PackedScene).instantiate() as BuildMode
+	root.add_child(bm_v42)
+	for _m42 in 4:
+		await process_frame
+	bm_v42.select_part_kind("cosmo_armor")
+	bm_v42.overwrite_mode = false
+	bm_v42.symmetry_enabled = false
+	var far_empty_world := bm_v42.player.to_global(Vector2(0.0, 9.0) * Balance.CELL)
+	var far_empty_scr := bm_v42._world_to_viewport(far_empty_world)
+	assert(bm_v42.is_world_pos_non_installable(far_empty_world, true),
+		"Far empty space must be non-installable with overwrite OFF")
+	# 42a. 설치 불가 위치 터치 드래그 -> 카메라 패닝 & 파츠 선택 유지
+	var off_before_pan := bm_v42.camera.offset
+	var td42 := InputEventScreenTouch.new()
+	td42.index = 0; td42.pressed = true; td42.position = far_empty_scr
+	bm_v42._unhandled_input(td42)
+	var dr42 := InputEventScreenDrag.new()
+	dr42.index = 0; dr42.position = far_empty_scr + Vector2(64.0, -40.0); dr42.relative = Vector2(64.0, -40.0)
+	bm_v42._unhandled_input(dr42)
+	var tu42 := InputEventScreenTouch.new()
+	tu42.index = 0; tu42.pressed = false; tu42.position = dr42.position
+	bm_v42._unhandled_input(tu42)
+	assert(bm_v42.camera.offset.distance_to(off_before_pan) > 35.0,
+		"Dragging from non-installable touch position must pan camera.offset (before=%s after=%s)" % [str(off_before_pan), str(bm_v42.camera.offset)])
+	assert(bm_v42.selected_kind == "cosmo_armor",
+		"Panning drag from non-installable position must preserve selected_kind (got '%s')" % bm_v42.selected_kind)
+	# 42b. 설치 불가 위치 단순 터치(드래그 없음) -> 파츠 선택 취소!
+	var tap_scr := bm_v42._world_to_viewport(bm_v42.player.to_global(Vector2(0.0, 9.0) * Balance.CELL))
+	var tap_d := InputEventScreenTouch.new()
+	tap_d.index = 0; tap_d.pressed = true; tap_d.position = tap_scr
+	var tap_u := InputEventScreenTouch.new()
+	tap_u.index = 0; tap_u.pressed = false; tap_u.position = tap_scr + Vector2(2.0, 1.0)
+	bm_v42._unhandled_input(tap_d)
+	bm_v42._unhandled_input(tap_u)
+	assert(bm_v42.selected_kind == "" and bm_v42.get_active_place_kind() == "",
+		"Short tap on non-installable empty space must deselect active part (got '%s')" % bm_v42.selected_kind)
+	# 42c. 선택 해제 상태에서도 빈 공간 터치 드래그로 카메라 패닝 가능!
+	var off_before_pan2 := bm_v42.camera.offset
+	var td42b := InputEventScreenTouch.new(); td42b.index = 0; td42b.pressed = true; td42b.position = tap_scr
+	var dr42b := InputEventScreenDrag.new(); dr42b.index = 0; dr42b.position = tap_scr + Vector2(-48.0, 32.0); dr42b.relative = Vector2(-48.0, 32.0)
+	var tu42b := InputEventScreenTouch.new(); tu42b.index = 0; tu42b.pressed = false; tu42b.position = dr42b.position
+	bm_v42._unhandled_input(td42b)
+	bm_v42._unhandled_input(dr42b)
+	bm_v42._unhandled_input(tu42b)
+	assert(bm_v42.camera.offset.distance_to(off_before_pan2) > 25.0,
+		"Dragging empty space while deselected must still pan camera")
+	# 42d. 좌클릭 마우스 단순 클릭(설치 불가) -> 선택 취소 / 드래그 -> 카메라 패닝
+	bm_v42.select_part_kind("cosmo_armor")
+	var m_scr := bm_v42._world_to_viewport(bm_v42.player.to_global(Vector2(0.0, 9.0) * Balance.CELL))
+	var md42 := InputEventMouseButton.new(); md42.button_index = MOUSE_BUTTON_LEFT; md42.pressed = true; md42.position = m_scr
+	var mu42 := InputEventMouseButton.new(); mu42.button_index = MOUSE_BUTTON_LEFT; mu42.pressed = false; mu42.position = m_scr
+	bm_v42._unhandled_input(md42)
+	bm_v42._unhandled_input(mu42)
+	assert(bm_v42.selected_kind == "", "Left-clicking non-installable area must deselect active part")
+	bm_v42.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()
