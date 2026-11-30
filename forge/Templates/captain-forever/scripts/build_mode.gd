@@ -2261,7 +2261,7 @@ func _push_undo_snapshot(snap: Dictionary) -> void:
 	_redo_stack.clear()
 	_sync_history_buttons()
 
-func _apply_snapshot(snap: Dictionary) -> void:
+func _apply_snapshot(snap: Dictionary, refit_camera: bool = false) -> void:
 	var raw_parts: Array = snap.get("parts", [])
 	var typed := BlueprintLibraryScript.to_typed_blueprint(raw_parts)
 	if typed.is_empty():
@@ -2280,13 +2280,19 @@ func _apply_snapshot(snap: Dictionary) -> void:
 	if player.interior != null:
 		player.interior.attach_model(player.model, true)
 		player.set_render_view_mode(view_mode)
-	if camera != null:
+	if refit_camera and camera != null:
 		fit_camera_to_ship()
 	ShipModel.save_player_blueprint(player.model)
 	_sync_toggle_buttons()
 	_refresh_palette_transforms()
 	_sync_history_buttons()
 	_update_preview_and_stats()
+
+func _rollback_accidental_touch_action() -> void:
+	if _undo_stack.is_empty():
+		return
+	var prev: Dictionary = _undo_stack.pop_back()
+	_apply_snapshot(prev, false)
 
 func undo() -> bool:
 	if _undo_stack.is_empty():
@@ -2295,7 +2301,7 @@ func undo() -> bool:
 		return false
 	_redo_stack.append(_capture_snapshot())
 	var prev: Dictionary = _undo_stack.pop_back()
-	_apply_snapshot(prev)
+	_apply_snapshot(prev, false)
 	_status_msg = "되돌리기 완료"
 	_update_preview_and_stats()
 	return true
@@ -2307,7 +2313,7 @@ func redo() -> bool:
 		return false
 	_undo_stack.append(_capture_snapshot())
 	var nxt: Dictionary = _redo_stack.pop_back()
-	_apply_snapshot(nxt)
+	_apply_snapshot(nxt, false)
 	_status_msg = "다시실행 완료"
 	_update_preview_and_stats()
 	return true
@@ -2324,7 +2330,7 @@ func load_blueprint_slot(slot_index: int) -> bool:
 	if data.is_empty():
 		return false
 	_push_undo_snapshot(_capture_snapshot())
-	_apply_snapshot(data)
+	_apply_snapshot(data, true)
 	_status_msg = "도안 로드 완료: [슬롯 %d] %s" % [slot_index, str(data.get("name", ""))]
 	_update_preview_and_stats()
 	return true
@@ -2334,7 +2340,7 @@ func load_preset(preset_id: String) -> bool:
 	if preset.is_empty():
 		return false
 	_push_undo_snapshot(_capture_snapshot())
-	_apply_snapshot(preset)
+	_apply_snapshot(preset, true)
 	_status_msg = "프리셋 로드 완료: %s" % str(preset.get("name", preset_id))
 	_update_preview_and_stats()
 	return true
@@ -2850,6 +2856,17 @@ func _zoom_camera_at_screen(target_z: float, screen_pos: Vector2) -> void:
 	set_camera_zoom(new_z)
 	camera.force_update_scroll()
 
+func _on_pinch_started_cleanup(second_finger_idx: int) -> void:
+	_sym_press_active = false
+	_dragging_sym_axis = false
+	_sym_drag_moved = false
+	if _remove_sweep_active:
+		end_remove_sweep()
+	# 2손가락 핀치 시작 직전 200ms 이내 첫 손가락의 의도치 않은 파츠 설치/제거를 카메라 유지한 채 롤백
+	if _last_touch_place_index != -1 and _last_touch_place_index != second_finger_idx and (Time.get_ticks_msec() - _last_touch_place_msec) <= 200 and _undo_stack.size() == _last_touch_place_undo_size:
+		_last_touch_place_index = -1
+		_rollback_accidental_touch_action()
+
 func _input(event: InputEvent) -> void:
 	# 터치 릴리스/취소는 UI 위에서 일어나도 항상 정리하여 잔류 유령 터치로 인한 화면 튐을 원천 차단
 	if event is InputEventScreenTouch:
@@ -2863,6 +2880,12 @@ func _input(event: InputEvent) -> void:
 				_sym_press_active = false
 				_dragging_sym_axis = false
 				_sym_drag_moved = false
+		elif not is_modal_open() and _pinch.touch_count() >= 1 and not _pinch.has_touch(st.index):
+			# 이미 1번 손가락이 캔버스에 닿아 있으면 2번 손가락 착지 시 즉시 핀치 쌍 고정 (UI 가장자리 착지에도 끊김·튐 없음)
+			if _pinch.on_touch_press(st.index, st.position):
+				_on_pinch_started_cleanup(st.index)
+				get_viewport().set_input_as_handled()
+				return
 	elif event is InputEventScreenDrag and not is_modal_open():
 		var sd := event as InputEventScreenDrag
 		if _pinch.is_two_finger_active() and _pinch.has_touch(sd.index):
@@ -3011,15 +3034,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			var became_pinch := _pinch.on_touch_press(st.index, st.position)
 			if became_pinch:
-				_sym_press_active = false
-				_dragging_sym_axis = false
-				_sym_drag_moved = false
-				if _remove_sweep_active:
-					end_remove_sweep()
-				# 2손가락 핀치 시작 직전 180ms 이내 첫 손가락의 의도치 않은 파츠 설치 롤백
-				if _last_touch_place_index != -1 and _last_touch_place_index != st.index and (Time.get_ticks_msec() - _last_touch_place_msec) <= 180 and _undo_stack.size() == _last_touch_place_undo_size:
-					_last_touch_place_index = -1
-					undo()
+				_on_pinch_started_cleanup(st.index)
 				return
 			if _pinch.is_in_grace():
 				return
@@ -3041,7 +3056,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var world_pos := _viewport_to_world(st.position)
 			_hover_cell = player.local_cell_at(world_pos)
 			if remove_mode:
-				begin_remove_sweep(world_pos, st.index)
+				var erased := begin_remove_sweep(world_pos, st.index)
+				if erased > 0:
+					_last_touch_place_msec = Time.get_ticks_msec()
+					_last_touch_place_index = st.index
+					_last_touch_place_undo_size = _undo_stack.size()
 			else:
 				var placed := try_interact_world(world_pos, false, true)
 				if placed:
