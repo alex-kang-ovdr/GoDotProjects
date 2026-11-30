@@ -1860,28 +1860,33 @@ function renderLiveCanvasStage() {
     }
   }
 
-  // Live beams (with authentic weapons/laser_contact.png 48x48 5-frame scorching flare!)
+  // Live beams (0x437b50 exact max(1,dmg)*6 width + 0x5b93c0 linear falloff + (-24,-33) laser_contact.png + 0x438c30 scorch!)
   const contactIm = getSpriteSync("weapons/laser_contact.png");
   for (const b of state.beams) {
     const u = Math.min(1, 1 - b.life / b.maxLife);
     const a = Math.min(1, (b.life / b.maxLife) * 1.4);
     const cx = b.s0x + (b.s1x - b.s0x) * u;
     const cy = b.s0y + (b.s1y - b.s0y) * u;
+    const rawDmg = Math.max(1, Number(b.eff?.stats?.damage || 1));
+    const bw = rawDmg * 6;
     ctx.save();
-    ctx.globalAlpha = a * 0.52;
+    ctx.globalAlpha = a * 0.30;
     ctx.strokeStyle = b.color;
-    ctx.lineWidth = 10;
+    ctx.lineWidth = bw * 1.45;
+    ctx.beginPath(); ctx.moveTo(b.ox, b.oy); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.globalAlpha = a * 0.64;
+    ctx.lineWidth = bw;
     ctx.beginPath(); ctx.moveTo(b.ox, b.oy); ctx.lineTo(cx, cy); ctx.stroke();
     ctx.globalAlpha = a;
     ctx.strokeStyle = "#fff8ee";
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = Math.max(2.4, bw * 0.34);
     ctx.beginPath(); ctx.moveTo(b.ox, b.oy); ctx.lineTo(cx, cy); ctx.stroke();
     ctx.strokeStyle = "#ff922e";
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = Math.max(3.0, Math.min(6.0, bw * 0.42));
     ctx.beginPath(); ctx.moveTo(b.s0x, b.s0y); ctx.lineTo(cx, cy); ctx.stroke();
     if (contactIm) {
       const cfr = Math.floor(state.simTime * 18) % 5;
-      ctx.drawImage(contactIm, cfr * 48, 0, 48, 48, cx - 24, cy - 24, 48, 48);
+      ctx.drawImage(contactIm, cfr * 48, 0, 48, 48, cx - 24, cy - 33, 48, 48);
     } else {
       ctx.fillStyle = "#ffe08a";
       ctx.beginPath(); ctx.arc(cx, cy, 8 * a, 0, Math.PI * 2); ctx.fill();

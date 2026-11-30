@@ -987,8 +987,11 @@ func _draw_weapon_preview() -> void:
 	var rrect := Rect2(t_center - Vector2(35, 35), Vector2(70, 70))
 	if target_shield_on and shield_bubble_up:
 		var br := 0.86 + 0.14 * sin(sim_time * 3.2)
-		draw_arc(t_center, SHIELD_DOME_RADIUS, 0, TAU, 40, Color(0.36, 0.84, 1.0, 0.68 * br), 3.4)
-		draw_circle(t_center, SHIELD_DOME_RADIUS - 1.5, Color(0.24, 0.68, 1.0, 0.12 * br))
+		# Authentic FTL 1.6 Shields::RenderShieldCore (0x631cb0): #e0b0ff ion tint when ionized, 0.4 + 0.6/3.5 base alpha
+		var sh_col := Color(0.878, 0.690, 1.0, 0.72 * br) if dummy_ion > 0 else Color(0.36, 0.84, 1.0, 0.68 * br)
+		var sh_fill := Color(0.78, 0.56, 1.0, 0.16 * br) if dummy_ion > 0 else Color(0.24, 0.68, 1.0, 0.14 * br)
+		draw_arc(t_center, SHIELD_DOME_RADIUS, 0, TAU, 40, sh_col, 3.6)
+		draw_circle(t_center, SHIELD_DOME_RADIUS - 1.5, sh_fill)
 	draw_rect(rrect, Color(0.84, 0.82, 0.76, 0.95), true)
 	draw_line(Vector2(t_center.x, rrect.position.y), Vector2(t_center.x, rrect.end.y), Color(0.55, 0.53, 0.49, 0.5), 1.0)
 	draw_line(Vector2(rrect.position.x, t_center.y), Vector2(rrect.end.x, t_center.y), Color(0.55, 0.53, 0.49, 0.5), 1.0)
@@ -1049,12 +1052,14 @@ func _resolve_preview_proj_sprite(bp: Dictionary, img_override: String = "") -> 
 func _draw_projectile_sheet_inspector(bp: Dictionary) -> void:
 	if str(bp.get("type", "")) == "BEAM":
 		var col: Color = bp.get("color", Color(1.0, 0.25, 0.15))
-		draw_line(Vector2(-130, 0), Vector2(130, 0), Color(col.r, col.g, col.b, 0.48), 14.0)
-		draw_line(Vector2(-130, 0), Vector2(130, 0), Color(1.0, 0.95, 0.88, 0.98), 4.5)
+		var bw := float(maxi(1, int(bp.get("damage", 1)))) * 6.0
+		draw_line(Vector2(-130, 0), Vector2(130, 0), Color(col.r, col.g, col.b, 0.34), bw * 1.45)
+		draw_line(Vector2(-130, 0), Vector2(130, 0), Color(col.r, col.g, col.b, 0.68), bw)
+		draw_line(Vector2(-130, 0), Vector2(130, 0), Color(1.0, 0.96, 0.90, 0.98), maxf(2.4, bw * 0.34))
 		var ctex := pkg.load_texture("weapons/laser_contact.png") if pkg != null else null
 		if ctex != null:
 			var cfr := int(sim_time * 18.0) % 5
-			draw_texture_rect_region(ctex, Rect2(Vector2(130 - 24, -24), Vector2(48, 48)), Rect2(float(cfr) * 48.0, 0.0, 48.0, 48.0))
+			draw_texture_rect_region(ctex, Rect2(Vector2(130.0 - 24.0, -33.0), Vector2(48, 48)), Rect2(float(cfr) * 48.0, 0.0, 48.0, 48.0))
 		return
 	var pinfo := _resolve_preview_proj_sprite(bp)
 	var tex: Texture2D = pinfo.get("tex", null)
@@ -1295,18 +1300,36 @@ func _draw_effect_or_augment_preview() -> void:
 
 func _draw_live_combat_fx() -> void:
 	var contact_tex: Texture2D = pkg.load_texture("weapons/laser_contact.png") if (pkg != null and pkg.is_loaded) else null
+	var smoke_tex: Texture2D = pkg.load_texture("effects/fire_smoke.png") if (pkg != null and pkg.is_loaded) else null
 	for b_v in live_beams:
 		var b: Dictionary = b_v
 		var u := clampf(1.0 - float(b.life) / maxf(0.01, float(b.max_life)), 0.0, 1.0)
 		var a := clampf(float(b.life) / maxf(0.01, float(b.max_life)) * 1.4, 0.0, 1.0)
 		var col: Color = b.color
 		var contact := (b.s0 as Vector2).lerp(b.s1 as Vector2, u)
-		draw_line(b.origin as Vector2, contact, Color(col.r, col.g, col.b, a * 0.48), 11.0)
-		draw_line(b.origin as Vector2, contact, Color(1.0, 0.95, 0.88, a), 3.6)
-		draw_line(b.s0 as Vector2, contact, Color(1.0, 0.55, 0.15, a * 0.85), 4.0)
+		var b_bp: Dictionary = b.get("bp", {})
+		var raw_dmg := maxi(1, int(b_bp.get("damage", 1)))
+		# Authentic FTL 1.6 BeamWeapon::OnRender (0x437b50) + GL_DrawLaser (0x5b93c0): width = max(1,dmg)*6 linear falloff!
+		var bw := float(raw_dmg) * 6.0
+		draw_line(b.origin as Vector2, contact, Color(col.r, col.g, col.b, a * 0.30), bw * 1.45)
+		draw_line(b.origin as Vector2, contact, Color(col.r, col.g, col.b, a * 0.62), bw)
+		draw_line(b.origin as Vector2, contact, Color(1.0, 0.96, 0.90, a), maxf(2.4, bw * 0.34))
+		draw_line(b.s0 as Vector2, contact, Color(1.0, 0.55, 0.15, a * 0.85), clampf(bw * 0.42, 3.0, 6.0))
+		if smoke_tex != null:
+			var sfw := float(smoke_tex.get_width()) / 7.0
+			var sfh := float(smoke_tex.get_height())
+			var sc_m := 0.50 if raw_dmg >= 2 else 0.40
+			for si in range(3):
+				var su := maxf(0.0, u - float(si) * 0.11)
+				if su > 0.02:
+					var sp_pos := (b.s0 as Vector2).lerp(b.s1 as Vector2, su)
+					var sfr := clampi(int((sim_time * 12.0 + float(si) * 2.0)) % 7, 0, 6)
+					var ssz := Vector2(sfw, sfh) * sc_m
+					draw_texture_rect_region(smoke_tex, Rect2(sp_pos - ssz * 0.5, ssz), Rect2(float(sfr) * sfw, 0.0, sfw, sfh), Color(1.0, 0.86, 0.72, a * 0.85))
 		if contact_tex != null:
 			var cfr := int(sim_time * 18.0) % 5
-			draw_texture_rect_region(contact_tex, Rect2(contact - Vector2(24, 24), Vector2(48, 48)), Rect2(float(cfr) * 48.0, 0.0, 48.0, 48.0), Color(1, 1, 1, a))
+			# Exact FTL 1.6 BeamWeapon::OnRender (0x437b50 line 126): offset (-24, -33)
+			draw_texture_rect_region(contact_tex, Rect2(contact - Vector2(24.0, 33.0), Vector2(48, 48)), Rect2(float(cfr) * 48.0, 0.0, 48.0, 48.0), Color(1, 1, 1, a))
 		else:
 			draw_circle(contact, 10.0 * a, Color(1.0, 0.9, 0.6, a))
 

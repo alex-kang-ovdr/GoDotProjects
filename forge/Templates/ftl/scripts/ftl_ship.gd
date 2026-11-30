@@ -122,11 +122,14 @@ var reactor_max: int = 8
 var shield_layers: int = 0
 var shield_max_layers: int = 0
 var shield_charge: float = 0.0
+var shield_ion_tint_timer: float = 0.0 # 0x631cb0: RGB(224,176,255) #e0b0ff ionized/pulsar shield tint
 var zoltan_shield: int = 0
 var zoltan_shield_max: int = 0
 var cloak_timer: float = 0.0
 var cloak_max_duration: float = 5.0
 var cloak_cooldown: float = 0.0
+var cloak_visual_alpha: float = 0.0 # Smooth 0..1 hologram phase transition (0x62f280)
+var pending_shield_events: Array = [] # {type: "pop"|"raise"|"zoltan_break"|"ion", pos_local: Vector2}
 var teleporter_cooldown: float = 0.0
 var hacking_target_room: int = -1
 var hacking_active_timer: float = 0.0
@@ -1785,6 +1788,9 @@ func step(delta: float, enemy_ship: FTLShip, in_combat: bool) -> void:
 		cloak_timer = maxf(0.0, cloak_timer - delta)
 	elif cloak_cooldown > 0.0:
 		cloak_cooldown = maxf(0.0, cloak_cooldown - delta)
+	cloak_visual_alpha = move_toward(cloak_visual_alpha, 1.0 if cloak_timer > 0.0 else 0.0, delta * 2.8)
+	if shield_ion_tint_timer > 0.0:
+		shield_ion_tint_timer = maxf(0.0, shield_ion_tint_timer - delta)
 
 	if teleporter_cooldown > 0.0:
 		teleporter_cooldown = maxf(0.0, teleporter_cooldown - delta)
@@ -1845,7 +1851,14 @@ func step(delta: float, enemy_ship: FTLShip, in_combat: bool) -> void:
 		shield_charge += (delta * layer_rate * mult) / 2.0
 		if shield_charge >= 1.0:
 			shield_charge = 0.0
+			var was_down := (shield_layers <= 0)
 			shield_layers += 1
+			pending_shield_events.append({
+				"type": "raise",
+				"pos_local": get_ship_bounds_local().get_center(),
+			})
+			if was_down:
+				pending_sfx.append("shieldsUp")
 			if sh_manned:
 				var sc2 := _get_crew_by_id(int(systems.shields.manned_by))
 				if not sc2.is_empty():
@@ -2877,6 +2890,13 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 		var z_dmg := (dmg * 2 if wtype == "BEAM" else dmg) + ion_dmg * 2
 		var absorb := maxi(1, z_dmg)
 		zoltan_shield = maxi(0, zoltan_shield - absorb)
+		if zoltan_shield <= 0:
+			pending_shield_events.append({"type": "zoltan_break", "pos_local": room_center})
+		elif ion_dmg > 0:
+			shield_ion_tint_timer = maxf(shield_ion_tint_timer, 1.8)
+			pending_shield_events.append({"type": "ion", "pos_local": room_center})
+		else:
+			pending_shield_events.append({"type": "impact", "pos_local": room_center})
 		pending_popups.append({"ship": self, "pos_local": room_center, "text": "ZOLTAN SHIELD", "color": Color("7eff8b")})
 		var zsnds: Array = weapon_bp.get("hitShieldSounds", [])
 		pending_sfx.append(str(zsnds[randi() % zsnds.size()]) if not zsnds.is_empty() else "hitShield1")
@@ -2887,6 +2907,7 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 		var net_shields := maxi(0, shield_layers - sp)
 		if dmg <= 0:
 			if net_shields > 0:
+				pending_shield_events.append({"type": "impact", "pos_local": room_center})
 				pending_popups.append({"ship": self, "pos_local": room_center, "text": "BLOCKED", "color": Color("65c8ff")})
 				var bsnds1: Array = weapon_bp.get("hitShieldSounds", [])
 				if not bsnds1.is_empty():
@@ -2895,6 +2916,7 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 		else:
 			var eff_dmg := dmg - net_shields
 			if eff_dmg <= 0:
+				pending_shield_events.append({"type": "impact", "pos_local": room_center})
 				pending_popups.append({"ship": self, "pos_local": room_center, "text": "BLOCKED", "color": Color("65c8ff")})
 				var bsnds2: Array = weapon_bp.get("hitShieldSounds", [])
 				if not bsnds2.is_empty():
@@ -2904,12 +2926,15 @@ func apply_projectile_impact(weapon_bp: Dictionary, target_room_id: int, attacke
 	elif wtype != "BOMB" and shield_layers > sp:
 		if ion_dmg > 0:
 			apply_ion_damage("shields", ion_dmg)
+			shield_ion_tint_timer = maxf(shield_ion_tint_timer, 1.8)
+			pending_shield_events.append({"type": "ion", "pos_local": room_center})
 			pending_popups.append({"ship": self, "pos_local": room_center, "text": "ION %d" % ion_dmg, "color": Color("5ce1ff")})
 			var isnds: Array = weapon_bp.get("hitShieldSounds", [])
 			pending_sfx.append(str(isnds[randi() % isnds.size()]) if not isnds.is_empty() else "ionHit1")
 			return "shield_ion"
 		shield_layers = maxi(0, shield_layers - 1)
 		shield_charge = 0.0
+		pending_shield_events.append({"type": "pop" if shield_layers <= 0 else "impact", "pos_local": room_center})
 		pending_popups.append({"ship": self, "pos_local": room_center, "text": "SHIELD", "color": Color("65c8ff")})
 		var ssnds: Array = weapon_bp.get("hitShieldSounds", [])
 		pending_sfx.append(str(ssnds[randi() % ssnds.size()]) if not ssnds.is_empty() else "hitShield1")
@@ -3063,6 +3088,8 @@ func apply_ion_damage(sname: String, amount: int) -> void:
 	var usable := get_system_usable_max(sname)
 	if int(s.power) > usable:
 		s.power = usable
+	if sname == "shields":
+		shield_ion_tint_timer = maxf(shield_ion_tint_timer, 1.8)
 	_enforce_weapon_drone_power()
 
 

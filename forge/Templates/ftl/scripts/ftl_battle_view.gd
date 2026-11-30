@@ -34,16 +34,47 @@ var screen_shake: float = 0.0
 var player_hit_flash: float = 0.0
 var enemy_hit_flash: float = 0.0
 
+# Binary-extracted (morluto/rea + Kuna) VFX & GPU shader state
+var pulsar_wave_prog: float = 0.0 # 0x41a000: 0 = idle, (0..1) = expanding EMP wave
+var pulsar_wave_active: bool = false
+var solar_flare_val: float = 0.0  # Solar flare radial heatwave intensity 0..1
+var storm_lightning_val: float = 0.0 # 0x41e1e0: 0.25s peak Ion Storm lightning flash
+var storm_lightning_timer: float = 4.5
+var storm_lightning_angle: float = 0.0 # 90-deg stepped rotation (0x41e1e0)
+var storm_lightning_pos: Vector2 = Vector2(640.0, 260.0)
+var jump_warp_prog: float = 0.0   # 0x493f70: FTL Jump hyperspace warp 0..1
+var jump_warp_active: bool = false
+var pending_ambient_sfx: Array[String] = []
+
+# Per-ship GPU shader state for Shields (0x632410 / 0x631cb0 / 0x631930)
+var _player_shield_fx_state: Dictionary = {"wipe_mode": 0.0, "wipe_prog": 0.0, "wipe_uv": Vector2(0.5, 0.5), "impact_uv": Vector2(0.85, 0.5), "impact_life": 0.0, "was_zoltan": false}
+var _enemy_shield_fx_state: Dictionary = {"wipe_mode": 0.0, "wipe_prog": 0.0, "wipe_uv": Vector2(0.5, 0.5), "impact_uv": Vector2(0.15, 0.5), "impact_life": 0.0, "was_zoltan": false}
+
+# GPU Shader resources & lightweight overlay nodes (WebGL2 & OpenGL3 compatible)
+var _shield_shader: Shader = null
+var _cloak_shader: Shader = null
+var _beam_shader: Shader = null
+var _space_vfx_shader: Shader = null
+var _player_shield_node: Sprite2D = null
+var _enemy_shield_node: Sprite2D = null
+var _player_cloak_node: Sprite2D = null
+var _enemy_cloak_node: Sprite2D = null
+var _beam_fx_pool: Array[ColorRect] = []
+var _space_vfx_rect: ColorRect = null
+var _gpu_nodes_ready: bool = false
+
 # Beam drag-line aiming state (in enemy ship local coordinates)
 var beam_drag_active: bool = false
 var beam_drag_start: Vector2 = Vector2.ZERO
 var beam_drag_end: Vector2 = Vector2.ZERO
 var beam_drag_rooms: Array[int] = []
 
-# Active projectiles, beams, ripples, explosions, teleports, popups
+# Active projectiles, beams, scorch puffs, ripples, explosions, destruction gibs, teleports, popups
 var projectiles: Array = [] # {from_ship, to_ship, bp, target_room, pos, start_pos, end_pos, t, dur}
-var beams: Array = []       # {origin_world, sweep_start_world, sweep_end_world, color, life, max_life}
-var explosions: Array = []  # {pos, life, max_life, radius}
+var beams: Array = []       # {origin_world, sweep_start_world, sweep_end_world, color, life, max_life, beam_length_px, zoltan_hit1, zoltan_hit2, scorch_accum, last_contact}
+var beam_scorch_puffs: Array = [] # 0x438c30: {pos, kind("fire_smoke"|"explosion"), scale, life, max_life}
+var explosions: Array = []  # {pos, life, max_life, radius, scale_mult}
+var destruction_fx: Array = [] # 0x493f70: {img_name, origin, scale, img_rect, bounds, is_player_side, timer, split_time, max_time, exploded_split, next_blast_t, gibs}
 var shield_hits: Array = [] # {ship, pos, life, max_life}
 var teleport_fx: Array = [] # {pos, incoming, life, max_life}
 var popups: Array = []      # {pos, text, color, life, max_life}
@@ -63,15 +94,166 @@ signal crew_clicked(crew_id: int)
 signal boarder_clicked(crew_id: int)
 
 
+func _ready() -> void:
+	_ensure_gpu_shader_nodes()
+
+
 func setup(p_pkg: FTLPkg, p_db: FTLDatabase) -> void:
 	pkg = p_pkg
 	db = p_db
+	_ensure_gpu_shader_nodes()
+
+
+func _ensure_gpu_shader_nodes() -> void:
+	if _gpu_nodes_ready:
+		return
+	_gpu_nodes_ready = true
+	if ResourceLoader.exists("res://shaders/ftl_shield_bubble.gdshader"):
+		_shield_shader = load("res://shaders/ftl_shield_bubble.gdshader") as Shader
+	if ResourceLoader.exists("res://shaders/ftl_cloak_phase.gdshader"):
+		_cloak_shader = load("res://shaders/ftl_cloak_phase.gdshader") as Shader
+	if ResourceLoader.exists("res://shaders/ftl_beam_energy.gdshader"):
+		_beam_shader = load("res://shaders/ftl_beam_energy.gdshader") as Shader
+	if ResourceLoader.exists("res://shaders/ftl_space_vfx.gdshader"):
+		_space_vfx_shader = load("res://shaders/ftl_space_vfx.gdshader") as Shader
+
+	if _shield_shader != null:
+		_player_shield_node = Sprite2D.new()
+		_player_shield_node.name = "PlayerShieldShaderFX"
+		_player_shield_node.centered = false
+		_player_shield_node.z_index = 1
+		_player_shield_node.visible = false
+		var psm := ShaderMaterial.new()
+		psm.shader = _shield_shader
+		_player_shield_node.material = psm
+		add_child(_player_shield_node)
+
+		_enemy_shield_node = Sprite2D.new()
+		_enemy_shield_node.name = "EnemyShieldShaderFX"
+		_enemy_shield_node.centered = false
+		_enemy_shield_node.z_index = 1
+		_enemy_shield_node.visible = false
+		var esm := ShaderMaterial.new()
+		esm.shader = _shield_shader
+		_enemy_shield_node.material = esm
+		add_child(_enemy_shield_node)
+
+	if _cloak_shader != null:
+		_player_cloak_node = Sprite2D.new()
+		_player_cloak_node.name = "PlayerCloakShaderFX"
+		_player_cloak_node.centered = false
+		_player_cloak_node.z_index = 1
+		_player_cloak_node.visible = false
+		var pcm := ShaderMaterial.new()
+		pcm.shader = _cloak_shader
+		_player_cloak_node.material = pcm
+		add_child(_player_cloak_node)
+
+		_enemy_cloak_node = Sprite2D.new()
+		_enemy_cloak_node.name = "EnemyCloakShaderFX"
+		_enemy_cloak_node.centered = false
+		_enemy_cloak_node.z_index = 1
+		_enemy_cloak_node.visible = false
+		var ecm := ShaderMaterial.new()
+		ecm.shader = _cloak_shader
+		_enemy_cloak_node.material = ecm
+		add_child(_enemy_cloak_node)
+
+	if _beam_shader != null:
+		for bi in range(6):
+			var br := ColorRect.new()
+			br.name = "BeamShaderFX_%d" % bi
+			br.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			br.z_index = 2
+			br.visible = false
+			var bmat := ShaderMaterial.new()
+			bmat.shader = _beam_shader
+			br.material = bmat
+			add_child(br)
+			_beam_fx_pool.append(br)
+
+	if _space_vfx_shader != null:
+		_space_vfx_rect = ColorRect.new()
+		_space_vfx_rect.name = "SpaceVfxShaderFX"
+		_space_vfx_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_space_vfx_rect.z_index = 3
+		_space_vfx_rect.position = Vector2.ZERO
+		_space_vfx_rect.size = Vector2(1280.0, 720.0)
+		_space_vfx_rect.visible = false
+		var svmat := ShaderMaterial.new()
+		svmat.shader = _space_vfx_shader
+		_space_vfx_rect.material = svmat
+		add_child(_space_vfx_rect)
+
+
+func trigger_pulsar_wave_fx() -> void:
+	# Authentic FTL 1.6 SpaceManager Pulsar EMP expanding shockwave (0x41a000)
+	pulsar_wave_active = true
+	pulsar_wave_prog = 0.005
+	screen_shake = maxf(screen_shake, 6.0)
+	pending_ambient_sfx.append("audio/waves/dlc/AESFX_Pulsar_Pulse.ogg")
+	_sync_gpu_shader_nodes()
+	queue_redraw()
+
+
+func trigger_solar_flare_fx() -> void:
+	# Authentic FTL 1.6 SpaceManager Solar Flare heatwave pulse
+	solar_flare_val = 1.0
+	screen_shake = maxf(screen_shake, 7.5)
+	_sync_gpu_shader_nodes()
+	queue_redraw()
+
+
+func trigger_lightning_fx() -> void:
+	# Authentic FTL 1.6 SpaceManager Ion Storm 90-degree lightning flash (0x41e1e0)
+	storm_lightning_val = 1.0
+	storm_lightning_angle = float(randi() % 4) * (PI * 0.5)
+	storm_lightning_pos = Vector2(randf_range(260.0, 1020.0), randf_range(120.0, 520.0))
+	pending_ambient_sfx.append("audio/waves/environment/bp_lightning%d_01.ogg" % (randi() % 4 + 1))
+	_sync_gpu_shader_nodes()
+	queue_redraw()
+
+
+func trigger_jump_warp_fx() -> void:
+	# Authentic FTL 1.6 ExplosionAnimation FTL Jump hyperspace streak & whiteout (0x493f70)
+	jump_warp_active = true
+	jump_warp_prog = 0.005
+	_sync_gpu_shader_nodes()
+	queue_redraw()
+
+
+func trigger_ship_destruction(ship: FTLShip) -> void:
+	# Authentic FTL 1.6 ExplosionAnimation (0x493f70): 1.5s chain explosions -> 3x giant 2.0x blasts + spinning hull gibs!
+	if ship == null:
+		return
+	var is_pl := (ship == player_ship)
+	var origin := _player_offset if is_pl else _enemy_offset
+	var sc := _player_scale if is_pl else _enemy_scale
+	var bounds := ship.get_ship_bounds_local()
+	var img_rect: Rect2 = ship.layout.get("img_rect", Rect2(-59, -103, 652, 418))
+	destruction_fx.append({
+		"img_name": ship.img_name,
+		"origin": origin,
+		"scale": sc,
+		"img_rect": img_rect,
+		"bounds": bounds,
+		"is_player_side": is_pl,
+		"timer": 0.0,
+		"split_time": 1.5,
+		"max_time": 3.6,
+		"exploded_split": false,
+		"next_blast_t": 0.05,
+		"gibs": [],
+	})
+	screen_shake = maxf(screen_shake, 9.0)
+	queue_redraw()
 
 
 func set_ships(p_player: FTLShip, p_enemy: FTLShip) -> void:
 	player_ship = p_player
 	enemy_ship = p_enemy
 	_recompute_transforms()
+	_sync_gpu_shader_nodes()
 	queue_redraw()
 
 
@@ -85,12 +267,21 @@ func set_backdrop(seed_val: int, nebula: bool, hazard: String) -> void:
 func clear_combat_fx() -> void:
 	projectiles.clear()
 	beams.clear()
+	beam_scorch_puffs.clear()
 	explosions.clear()
+	destruction_fx.clear()
 	shield_hits.clear()
 	teleport_fx.clear()
 	popups.clear()
 	beam_drag_active = false
 	beam_drag_rooms.clear()
+	_player_shield_fx_state.wipe_mode = 0.0
+	_player_shield_fx_state.wipe_prog = 0.0
+	_player_shield_fx_state.impact_life = 0.0
+	_enemy_shield_fx_state.wipe_mode = 0.0
+	_enemy_shield_fx_state.wipe_prog = 0.0
+	_enemy_shield_fx_state.impact_life = 0.0
+	_sync_gpu_shader_nodes()
 
 
 func spawn_shot(shot: Dictionary) -> void:
@@ -139,8 +330,13 @@ func spawn_shot(shot: Dictionary) -> void:
 			"origin_world": origin_world,
 			"sweep_start_world": sweep_start_w,
 			"sweep_end_world": sweep_end_w,
+			"beam_length_px": b_start_local.distance_to(b_end_local),
 			"hit_rooms": hit_rooms,
 			"applied_idx": 0,
+			"zoltan_hit1": false,
+			"zoltan_hit2": false,
+			"scorch_accum": 0.0,
+			"last_contact": sweep_start_w,
 			"color": bp.get("color", Color(1.0, 0.25, 0.15)),
 			"life": beam_dur,
 			"max_life": beam_dur,
@@ -284,8 +480,67 @@ func step_fx(delta: float) -> void:
 				"max_life": 0.65,
 			})
 		sh.pending_teleports.clear()
+		var st_ref: Dictionary = _player_shield_fx_state if sh == player_ship else _enemy_shield_fx_state
+		for sev in sh.pending_shield_events:
+			var etype := str(sev.get("type", "impact"))
+			var pos_loc: Vector2 = sev.get("pos_local", sh.get_ship_bounds_local().get_center())
+			var uv := _local_to_shield_uv(sh, pos_loc)
+			if etype == "pop":
+				st_ref.wipe_mode = 1.0
+				st_ref.wipe_prog = 0.01
+				st_ref.wipe_uv = uv
+				st_ref.was_zoltan = false
+				st_ref.impact_uv = uv
+				st_ref.impact_life = 1.0
+			elif etype == "zoltan_break":
+				st_ref.wipe_mode = 2.0
+				st_ref.wipe_prog = 0.01
+				st_ref.wipe_uv = uv
+				st_ref.was_zoltan = true
+				st_ref.impact_uv = uv
+				st_ref.impact_life = 1.0
+			elif etype == "raise":
+				st_ref.wipe_mode = 3.0
+				st_ref.wipe_prog = 0.01
+				st_ref.wipe_uv = Vector2(0.5, 0.5)
+				st_ref.was_zoltan = false
+			else:
+				st_ref.impact_uv = uv
+				st_ref.impact_life = 1.0
+		sh.pending_shield_events.clear()
+
+	# Advance GPU shader FX envelopes (even softly when paused for jump/shield wipe completion)
+	for st_ref in [_player_shield_fx_state, _enemy_shield_fx_state]:
+		if float(st_ref.wipe_mode) > 0.5:
+			st_ref.wipe_prog = float(st_ref.wipe_prog) + delta * 2.2
+			if float(st_ref.wipe_prog) >= 1.0:
+				st_ref.wipe_mode = 0.0
+				st_ref.wipe_prog = 0.0
+		if float(st_ref.impact_life) > 0.0:
+			st_ref.impact_life = maxf(0.0, float(st_ref.impact_life) - delta * 2.2)
+
+	if pulsar_wave_active:
+		pulsar_wave_prog += delta / 1.35
+		if pulsar_wave_prog >= 1.0:
+			pulsar_wave_prog = 0.0
+			pulsar_wave_active = false
+	if solar_flare_val > 0.0:
+		solar_flare_val = maxf(0.0, solar_flare_val - delta * 0.52)
+	if storm_lightning_val > 0.0:
+		storm_lightning_val = maxf(0.0, storm_lightning_val - delta * 2.4)
+	if jump_warp_active:
+		jump_warp_prog += delta / 1.05
+		if jump_warp_prog >= 1.0:
+			jump_warp_prog = 0.0
+			jump_warp_active = false
 
 	if not paused:
+		# Authentic FTL 1.6 Ion Storm periodic 90-deg lightning flashes (0x41e1e0: every 6.25..18.75s)
+		if hazard_kind == "ion_storm":
+			storm_lightning_timer -= delta
+			if storm_lightning_timer <= 0.0:
+				storm_lightning_timer = randf_range(6.25, 14.5)
+				trigger_lightning_fx()
 		# Advance projectiles (with sequential per-shot burst muzzle recoil/SFX, shield-surface stop, & miss fly-past!)
 		var alive_proj: Array = []
 		for p in projectiles:
@@ -358,7 +613,7 @@ func step_fx(delta: float) -> void:
 				alive_proj.append(p)
 		projectiles = alive_proj
 
-		# Progressive sweeping Beams (damage rooms sequentially as beam contact sweeps across them!)
+		# Progressive sweeping Beams (0x438880 Zoltan Dual-Hit at u=0.33 & u=0.80 when len>20 + 0x438c30 5px scorch trail!)
 		var alive_beams: Array = []
 		for b in beams:
 			b.life = float(b.life) - delta
@@ -368,19 +623,141 @@ func step_fx(delta: float) -> void:
 				b.origin_world = _weapon_mount_world(b_from, int(b.get("mount_idx", 0)), 0, b.get("weapon_ref", {}))
 			var max_l := maxf(0.01, float(b.max_life))
 			var u_b := clampf(1.0 - float(b.life) / max_l, 0.0, 1.0)
-			var hrooms: Array = b.get("hit_rooms", [])
-			var app_i := int(b.get("applied_idx", 0))
-			while app_i < hrooms.size() and u_b >= (float(app_i) + 0.12) / float(maxi(1, hrooms.size())):
-				if b_to != null and b_to.hull > 0:
-					var rid := int(hrooms[app_i])
-					var bres := b_to.apply_projectile_impact(b.bp, rid, b_from != null and b_from.has_augment("ZOLTAN_BYPASS"), b_from)
-					if bres in ["shield", "zoltan_shield"]:
-						shield_hits.append({"pos": (b.sweep_start_world as Vector2).lerp(b.sweep_end_world as Vector2, u_b), "life": 0.35, "max_life": 0.35})
-				app_i += 1
-			b["applied_idx"] = app_i
+			var contact_w: Vector2 = (b.sweep_start_world as Vector2).lerp(b.sweep_end_world as Vector2, u_b)
+			var b_bp: Dictionary = b.get("bp", {})
+
+			# Authentic FTL 1.6 BeamWeapon::Update (0x438880): hits Zoltan Super-Shield at u=0.33 AND u=0.80 if length > 20.0!
+			var zoltan_blocked := (b_to != null and b_to.hull > 0 and b_to.zoltan_shield > 0)
+			if zoltan_blocked:
+				var blen_px := float(b.get("beam_length_px", 60.0))
+				var z_rid := int(b.get("hit_rooms", [0])[0]) if not b.get("hit_rooms", []).is_empty() else 0
+				if u_b >= 0.33 and not bool(b.get("zoltan_hit1", false)):
+					b["zoltan_hit1"] = true
+					b_to.apply_projectile_impact(b_bp, z_rid, b_from != null and b_from.has_augment("ZOLTAN_BYPASS"), b_from)
+					shield_hits.append({"pos": contact_w, "life": 0.35, "max_life": 0.35})
+				if u_b >= 0.80 and not bool(b.get("zoltan_hit2", false)) and blen_px > 20.0 and b_to.zoltan_shield > 0:
+					b["zoltan_hit2"] = true
+					b_to.apply_projectile_impact(b_bp, z_rid, b_from != null and b_from.has_augment("ZOLTAN_BYPASS"), b_from)
+					shield_hits.append({"pos": contact_w, "life": 0.35, "max_life": 0.35})
+			else:
+				var hrooms: Array = b.get("hit_rooms", [])
+				var app_i := int(b.get("applied_idx", 0))
+				while app_i < hrooms.size() and u_b >= (float(app_i) + 0.12) / float(maxi(1, hrooms.size())):
+					if b_to != null and b_to.hull > 0:
+						var rid := int(hrooms[app_i])
+						var bres := b_to.apply_projectile_impact(b_bp, rid, b_from != null and b_from.has_augment("ZOLTAN_BYPASS"), b_from)
+						if bres in ["shield", "zoltan_shield"]:
+							shield_hits.append({"pos": contact_w, "life": 0.35, "max_life": 0.35})
+					app_i += 1
+				b["applied_idx"] = app_i
+
+			# Authentic FTL 1.6 BeamWeapon::UpdateSmoke (0x438c30): every 5.0px along sweep spawns fire_smoke (1-2 dmg) or explosion1 (3+ dmg)!
+			if b_to != null and b_to.hull > 0 and b_to.zoltan_shield <= 0 and not b_bp.is_empty():
+				var prev_c: Vector2 = b.get("last_contact", contact_w)
+				var step_px := contact_w.distance_to(prev_c)
+				b["last_contact"] = contact_w
+				var s_acc := float(b.get("scorch_accum", 0.0)) + step_px
+				var raw_dmg := int(b_bp.get("damage", 1))
+				var net_sh := maxi(0, b_to.shield_layers - int(b_bp.get("sp", 0)))
+				var pen_dmg := raw_dmg - net_sh
+				if pen_dmg > 0 and s_acc >= 5.0:
+					s_acc = fmod(s_acc, 5.0)
+					if pen_dmg >= 3:
+						beam_scorch_puffs.append({
+							"pos": contact_w + Vector2(randf_range(-4.0, 4.0), randf_range(-4.0, 4.0)),
+							"kind": "explosion",
+							"scale": 0.75,
+							"life": 0.38,
+							"max_life": 0.38,
+						})
+					else:
+						beam_scorch_puffs.append({
+							"pos": contact_w + Vector2(randf_range(-3.0, 3.0), randf_range(-3.0, 3.0)),
+							"kind": "fire_smoke",
+							"scale": 0.50 if pen_dmg == 2 else 0.40,
+							"life": 0.46,
+							"max_life": 0.46,
+						})
+				b["scorch_accum"] = s_acc
+
 			if float(b.life) > 0.0:
 				alive_beams.append(b)
 		beams = alive_beams
+
+		var alive_scorch: Array = []
+		for spf in beam_scorch_puffs:
+			spf.life = float(spf.life) - delta
+			if float(spf.life) > 0.0:
+				alive_scorch.append(spf)
+		beam_scorch_puffs = alive_scorch
+
+		# Authentic FTL 1.6 ExplosionAnimation (0x493f70): 1.5s chain explosions -> 3x giant 2.0x blasts + spinning hull gibs!
+		var alive_dest: Array = []
+		for df in destruction_fx:
+			df.timer = float(df.timer) + delta
+			var bnd: Rect2 = df.bounds
+			var orig: Vector2 = df.origin
+			var sc: float = float(df.scale)
+			if float(df.timer) < float(df.split_time):
+				df.next_blast_t = float(df.next_blast_t) - delta
+				if float(df.next_blast_t) <= 0.0:
+					df.next_blast_t = float(randi() % 9 + 1) * 0.05
+					var rp_loc := Vector2(randf_range(bnd.position.x, bnd.end.x), randf_range(bnd.position.y, bnd.end.y))
+					explosions.append({
+						"pos": orig + rp_loc * sc,
+						"life": 0.38,
+						"max_life": 0.38,
+						"radius": 28.0,
+						"scale_mult": 0.95,
+						"explosion_id": "",
+					})
+					screen_shake = minf(12.0, screen_shake + 2.8)
+			else:
+				if not bool(df.exploded_split):
+					df.exploded_split = true
+					screen_shake = 14.0
+					var center_w := orig + bnd.get_center() * sc
+					for gi in range(3):
+						var ang_b := float(gi) * (TAU / 3.0) + randf_range(-0.4, 0.4)
+						var off_b := Vector2(cos(ang_b), sin(ang_b)) * randf_range(42.0, 74.0)
+						explosions.append({
+							"pos": center_w + off_b,
+							"life": 0.62,
+							"max_life": 0.62,
+							"radius": 52.0,
+							"scale_mult": 2.0,
+							"explosion_id": "",
+						})
+					# Slice hull texture into 6 spinning, drifting gib fragments (3x2 grid)
+					var gibs: Array = []
+					var ir: Rect2 = df.img_rect
+					var cols := 3
+					var rows := 2
+					for gy in range(rows):
+						for gx in range(cols):
+							var u0 := float(gx) / float(cols)
+							var v0 := float(gy) / float(rows)
+							var uw := 1.0 / float(cols)
+							var vh := 1.0 / float(rows)
+							var cell_center_loc := ir.position + Vector2((u0 + uw * 0.5) * ir.size.x, (v0 + vh * 0.5) * ir.size.y)
+							var out_dir := (cell_center_loc - ir.get_center()).normalized()
+							if out_dir.length_squared() < 0.01:
+								out_dir = Vector2(1.0, 0.0).rotated(randf() * TAU)
+							gibs.append({
+								"uv_rect": Rect2(u0, v0, uw, vh),
+								"size_loc": Vector2(uw * ir.size.x, vh * ir.size.y),
+								"pos": orig + cell_center_loc * sc,
+								"vel": out_dir * randf_range(28.0, 76.0) + Vector2(randf_range(-16.0, 16.0), randf_range(-16.0, 16.0)),
+								"rot": 0.0,
+								"ang_vel": randf_range(-1.9, 1.9),
+							})
+					df.gibs = gibs
+				for g in df.gibs:
+					g.pos = (g.pos as Vector2) + (g.vel as Vector2) * delta
+					g.rot = float(g.rot) + float(g.ang_vel) * delta
+			if float(df.timer) < float(df.max_time):
+				alive_dest.append(df)
+		destruction_fx = alive_dest
 
 		var alive_ex: Array = []
 		for ex in explosions:
@@ -411,7 +788,179 @@ func step_fx(delta: float) -> void:
 				alive_pop.append(pop)
 		popups = alive_pop
 
+	_sync_gpu_shader_nodes()
 	queue_redraw()
+
+
+func _get_ship_shield_oval_local(ship: FTLShip) -> Rect2:
+	var bounds := ship.get_ship_bounds_local()
+	var ell: Dictionary = ship.layout.get("ellipse", {"rx": 320, "ry": 210, "ox": 0, "oy": 0})
+	var ec := bounds.get_center() + Vector2(float(ell.ox) * 0.25, float(ell.oy) * 0.25)
+	var rx := maxf(bounds.size.x * 0.64, float(ell.rx) * 0.85)
+	var ry := maxf(bounds.size.y * 0.74, float(ell.ry) * 0.85)
+	return Rect2(ec - Vector2(rx, ry), Vector2(rx * 2.0, ry * 2.0))
+
+
+func _local_to_shield_uv(ship: FTLShip, local_pt: Vector2) -> Vector2:
+	var oval := _get_ship_shield_oval_local(ship)
+	return Vector2(
+		clampf((local_pt.x - oval.position.x) / maxf(1.0, oval.size.x), 0.02, 0.98),
+		clampf((local_pt.y - oval.position.y) / maxf(1.0, oval.size.y), 0.02, 0.98)
+	)
+
+
+func _load_shield_tex(ship: FTLShip) -> Texture2D:
+	if pkg == null or not pkg.is_loaded or ship == null:
+		return null
+	var sh_tex := pkg.load_texture("ship/%s_shields1.png" % ship.img_name)
+	if sh_tex == null:
+		sh_tex = pkg.load_texture("ship/enemy_shields.png")
+	return sh_tex
+
+
+func _sync_gpu_shader_nodes() -> void:
+	var shake_off := Vector2(sin(anim_clock * 57.0), cos(anim_clock * 63.0)) * screen_shake if screen_shake > 0.1 else Vector2.ZERO
+	_sync_single_shield_node(_player_shield_node, player_ship, _player_offset + shake_off * 0.65, _player_scale, true, _player_shield_fx_state)
+	_sync_single_shield_node(_enemy_shield_node, enemy_ship, _enemy_offset + shake_off * 0.45, _enemy_scale, false, _enemy_shield_fx_state)
+	_sync_single_cloak_node(_player_cloak_node, player_ship, _player_offset + shake_off * 0.65, _player_scale, player_hit_flash, true)
+	_sync_single_cloak_node(_enemy_cloak_node, enemy_ship, _enemy_offset + shake_off * 0.45, _enemy_scale, enemy_hit_flash, false)
+
+	# Sync GPU beam energy shader quads (0x5b93c0 linear spine-to-edge falloff!)
+	var used_beams := 0
+	for b in beams:
+		if used_beams >= _beam_fx_pool.size():
+			break
+		var br: ColorRect = _beam_fx_pool[used_beams]
+		var max_l := maxf(0.01, float(b.max_life))
+		var u := clampf(1.0 - float(b.life) / max_l, 0.0, 1.0)
+		var a := clampf(float(b.life) / max_l * 1.4, 0.0, 1.0)
+		var contact: Vector2 = (b.sweep_start_world as Vector2).lerp(b.sweep_end_world as Vector2, u)
+		var orig_w: Vector2 = b.origin_world
+		var seg := contact - orig_w
+		var seg_len := seg.length()
+		if seg_len < 4.0:
+			continue
+		var b_bp: Dictionary = b.get("bp", {})
+		var raw_dmg := maxi(1, int(b_bp.get("damage", 1)))
+		# Exact FTL 1.6 BeamWeapon::OnRender (0x437b50): outer width = max(1, dmg) * 6 px (scaled slightly for visual presence)
+		var beam_w := float(raw_dmg) * 6.0 * 1.45
+		br.visible = true
+		br.position = orig_w - Vector2(0.0, beam_w * 0.5)
+		br.size = Vector2(seg_len, beam_w)
+		br.pivot_offset = Vector2(0.0, beam_w * 0.5)
+		br.rotation = seg.angle()
+		var bmat := br.material as ShaderMaterial
+		if bmat != null:
+			bmat.set_shader_parameter("beam_color", b.color)
+			bmat.set_shader_parameter("intensity", a)
+			bmat.set_shader_parameter("time_sec", anim_clock)
+		used_beams += 1
+	for ui in range(used_beams, _beam_fx_pool.size()):
+		_beam_fx_pool[ui].visible = false
+
+	# Sync full-screen Space VFX shader (Pulsar EMP wave, Solar Flare heatwave, Ion Storm flash, FTL Jump warp!)
+	if _space_vfx_rect != null:
+		var any_space := pulsar_wave_active or solar_flare_val > 0.005 or storm_lightning_val > 0.005 or jump_warp_active
+		_space_vfx_rect.visible = any_space
+		if any_space:
+			var vp := get_viewport_rect().size
+			if vp.x > 10.0 and vp.y > 10.0:
+				_space_vfx_rect.size = vp
+			var smat := _space_vfx_rect.material as ShaderMaterial
+			if smat != null:
+				smat.set_shader_parameter("time_sec", anim_clock)
+				smat.set_shader_parameter("pulsar_wave", pulsar_wave_prog if pulsar_wave_active else 0.0)
+				smat.set_shader_parameter("solar_flare", solar_flare_val)
+				smat.set_shader_parameter("storm_lightning", storm_lightning_val)
+				smat.set_shader_parameter("jump_warp", jump_warp_prog if jump_warp_active else 0.0)
+
+
+func _sync_single_shield_node(node: Sprite2D, ship: FTLShip, origin: Vector2, sc: float, is_player_side: bool, st: Dictionary) -> void:
+	if node == null:
+		return
+	var wiping := float(st.wipe_mode) > 0.5
+	var has_active := ship != null and ship.hull > 0 and (ship.shield_layers > 0 or ship.zoltan_shield > 0 or wiping)
+	if not has_active:
+		node.visible = false
+		return
+	var sh_tex := _load_shield_tex(ship)
+	if sh_tex == null:
+		node.visible = false
+		return
+	var oval := _get_ship_shield_oval_local(ship)
+	node.texture = sh_tex
+	node.position = origin + oval.position * sc
+	var tw := maxf(1.0, float(sh_tex.get_width()))
+	var th := maxf(1.0, float(sh_tex.get_height()))
+	node.scale = Vector2((oval.size.x * sc) / tw, (oval.size.y * sc) / th)
+	node.visible = true
+	var mat := node.material as ShaderMaterial
+	if mat != null:
+		var is_z := (ship.zoltan_shield > 0) or (wiping and bool(st.was_zoltan))
+		# Exact FTL 1.6 Shields::RenderShieldCore (0x631cb0): alpha = 0.4 + 0.6 * (layers / denom), denom = 3.5 player / 4.0 enemy
+		var denom := 3.5 if is_player_side else 4.0
+		var l_alpha := 0.55 + 0.35 * clampf(float(ship.zoltan_shield) / maxf(1.0, float(ship.zoltan_shield_max)), 0.0, 1.0) if is_z else (0.4 + 0.6 * clampf(float(maxi(1, ship.shield_layers)) / denom, 0.0, 1.0))
+		var base_col := Color(0.36, 0.98, 0.52, 1.0) if is_z else Color(0.38, 0.84, 1.0, 1.0)
+		var ion_m := clampf(ship.shield_ion_tint_timer / 1.2, 0.0, 1.0)
+		mat.set_shader_parameter("shield_color", base_col)
+		mat.set_shader_parameter("ion_mix", ion_m)
+		mat.set_shader_parameter("layer_alpha", l_alpha)
+		mat.set_shader_parameter("is_zoltan", 1.0 if is_z else 0.0)
+		mat.set_shader_parameter("time_sec", anim_clock)
+		mat.set_shader_parameter("wipe_mode", float(st.wipe_mode))
+		mat.set_shader_parameter("wipe_progress", float(st.wipe_prog))
+		mat.set_shader_parameter("wipe_origin_uv", st.wipe_uv)
+		mat.set_shader_parameter("impact_uv", st.impact_uv)
+		mat.set_shader_parameter("impact_life", float(st.impact_life))
+
+
+func _sync_single_cloak_node(node: Sprite2D, ship: FTLShip, origin: Vector2, sc: float, hit_fl: float, is_player_side: bool) -> void:
+	if node == null:
+		return
+	var dest_charge := 0.0
+	var dest_img := ""
+	var dest_rect := Rect2()
+	var dest_orig := origin
+	var dest_sc := sc
+	for df in destruction_fx:
+		if bool(df.is_player_side) == is_player_side and not bool(df.exploded_split):
+			dest_charge = clampf(float(df.timer) / maxf(0.1, float(df.split_time)), 0.0, 1.0)
+			dest_img = str(df.img_name)
+			dest_rect = df.img_rect
+			dest_orig = df.origin
+			dest_sc = float(df.scale)
+			break
+	var cloak_amt := 0.0 if (ship == null or ship.hull <= 0) else ship.cloak_visual_alpha
+	if cloak_amt <= 0.01 and dest_charge <= 0.01 and hit_fl <= 0.08:
+		node.visible = false
+		return
+	var tex: Texture2D = null
+	var rect := Rect2()
+	var use_orig := origin
+	var use_sc := sc
+	if dest_charge > 0.01:
+		tex = _load_ship_tex(dest_img, "base")
+		rect = dest_rect
+		use_orig = dest_orig
+		use_sc = dest_sc
+	elif ship != null:
+		tex = _load_ship_tex(ship.img_name, "cloak") if cloak_amt > 0.05 else _load_ship_tex(ship.img_name, "base")
+		if tex == null:
+			tex = _load_ship_tex(ship.img_name, "base")
+		rect = ship.layout.get("img_rect", Rect2(-59, -103, 652, 418))
+	if tex == null:
+		node.visible = false
+		return
+	node.texture = tex
+	node.position = use_orig + rect.position * use_sc
+	node.scale = Vector2((rect.size.x * use_sc) / maxf(1.0, float(tex.get_width())), (rect.size.y * use_sc) / maxf(1.0, float(tex.get_height())))
+	node.visible = true
+	var mat := node.material as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("cloak_amount", cloak_amt)
+		mat.set_shader_parameter("hit_flash", hit_fl)
+		mat.set_shader_parameter("shatter_charge", dest_charge)
+		mat.set_shader_parameter("time_sec", anim_clock)
 
 
 func _try_defense_drone_intercept(target_ship: FTLShip, world_pos: Vector2, proj_type: String = "MISSILES", attacker_ship: FTLShip = null) -> bool:
@@ -587,10 +1136,16 @@ func _draw() -> void:
 	if player_ship != null:
 		_draw_ship(player_ship, _player_offset + shake_off * 0.65, _player_scale, true)
 
-	# 3. Enemy target box & enemy ship
+	# 3. Enemy target box & enemy ship (or active ship destruction shatter/gibs 0x493f70!)
 	if enemy_ship != null and enemy_ship.hull > 0:
 		_draw_enemy_panel()
 		_draw_ship(enemy_ship, _enemy_offset + shake_off * 0.45, _enemy_scale, false)
+	elif not destruction_fx.is_empty():
+		draw_rect(ENEMY_BOX, Color(0.06, 0.08, 0.11, 0.72), true)
+		draw_rect(ENEMY_BOX, Color(0.78, 0.36, 0.24, 0.85), false, 2.0)
+
+	# 3b. Active ship destruction pre-shatter & spinning hull gibs (0x493f70)
+	_draw_destruction_fx()
 
 	# 4. Weapon targeting lines & reticles
 	_draw_targeting_overlays()
@@ -634,13 +1189,18 @@ func _draw_backdrop(vp: Vector2) -> void:
 		draw_rect(Rect2(Vector2.ZERO, vp), Color(0.32, 0.14, 0.42, 0.22))
 	if hazard_kind == "sun":
 		var sun_tex := pkg.load_texture("effects/glowing_star.png") if (pkg != null and pkg.is_loaded) else null
-		var pulse := 1.0 + 0.08 * sin(anim_clock * 2.8)
+		var pulse := 1.0 + 0.08 * sin(anim_clock * 2.8) + solar_flare_val * 0.35
 		if sun_tex != null:
 			var ssz := Vector2(180.0, 180.0) * pulse
 			draw_texture_rect(sun_tex, Rect2(Vector2(180.0, 125.0) - ssz * 0.5, ssz), false, Color(1.0, 0.92, 0.78, 0.95))
 		else:
 			draw_circle(Vector2(180.0, 110.0), 95.0 * pulse, Color(1.0, 0.48, 0.12, 0.25))
 			draw_circle(Vector2(180.0, 110.0), 46.0, Color(1.0, 0.85, 0.42, 0.82))
+		if solar_flare_val > 0.02 and pkg != null and pkg.is_loaded:
+			var flare_tex := pkg.load_texture("stars/planet_sun_flare.png")
+			if flare_tex != null:
+				var fsz := Vector2(260.0, 260.0) * (1.0 + (1.0 - solar_flare_val) * 0.65)
+				draw_texture_rect(flare_tex, Rect2(Vector2(180.0, 125.0) - fsz * 0.5, fsz), false, Color(1.0, 0.78, 0.38, solar_flare_val * 0.88))
 	elif hazard_kind == "asteroid":
 		for i in range(9):
 			var ax := fmod(anim_clock * (22.0 + float(i) * 4.0) + float(i * 173), vp.x + 80.0) - 40.0
@@ -655,19 +1215,45 @@ func _draw_backdrop(vp: Vector2) -> void:
 		var pulse := 0.4 + 0.4 * sin(anim_clock * 3.5)
 		var pb_tex := pkg.load_texture("effects/pulsar_backL.png") if (pkg != null and pkg.is_loaded) else null
 		var pf_tex := pkg.load_texture("effects/pulsar_frontL.png") if (pkg != null and pkg.is_loaded) else null
+		var pw_tex := pkg.load_texture("effects/pulsar_white.png") if (pkg != null and pkg.is_loaded) else null
 		if pb_tex != null and pf_tex != null:
 			var psz := Vector2(130.0, 130.0) * (0.95 + pulse * 0.25)
 			draw_texture_rect(pb_tex, Rect2(Vector2(690.0, 145.0) - psz * 0.5, psz), false, Color(0.55, 0.92, 1.0, 0.65))
 			draw_texture_rect(pf_tex, Rect2(Vector2(690.0, 145.0) - psz * 0.42, psz * 0.84), false, Color(0.9, 0.98, 1.0, 0.92))
+			if pw_tex != null and (pulsar_wave_active or pulse > 0.65):
+				var wa := (1.0 - pulsar_wave_prog) if pulsar_wave_active else (pulse - 0.65) * 2.2
+				draw_texture_rect(pw_tex, Rect2(Vector2(690.0, 145.0) - psz * 0.55, psz * 1.1), false, Color(1.0, 1.0, 1.0, clampf(wa, 0.0, 0.95)))
 		else:
 			draw_circle(Vector2(690.0, 140.0), 34.0 + pulse * 18.0, Color(0.35, 0.85, 1.0, 0.22))
 			draw_circle(Vector2(690.0, 140.0), 14.0, Color(0.75, 0.96, 1.0, 0.9))
 	elif hazard_kind == "ion_storm":
-		var flash := 0.08 + 0.10 * absf(sin(anim_clock * 5.2))
+		var flash := 0.08 + 0.10 * absf(sin(anim_clock * 5.2)) + storm_lightning_val * 0.25
 		draw_rect(Rect2(Vector2.ZERO, vp), Color(0.22, 0.55, 1.0, flash))
+		if storm_lightning_val > 0.04 and pkg != null and pkg.is_loaded:
+			var ltex := pkg.load_texture("stars/lightning.png")
+			if ltex != null:
+				draw_set_transform(storm_lightning_pos, storm_lightning_angle, Vector2.ONE)
+				var lsz := Vector2(float(ltex.get_width()), float(ltex.get_height())) * 0.85
+				draw_texture_rect(ltex, Rect2(-lsz * 0.5, lsz), false, Color(0.85, 0.96, 1.0, clampf(storm_lightning_val, 0.0, 1.0)))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		for i in range(4):
 			var lx := fmod(float(i * 317 + 120) + anim_clock * 24.0, vp.x)
 			draw_line(Vector2(lx, 70.0), Vector2(lx + sin(anim_clock * 9.0 + i) * 35.0, 220.0), Color(0.55, 0.88, 1.0, 0.35), 2.0)
+
+	# Authentic FTL hazard warning badge (warnings/danger_*.png)
+	if not hazard_kind.is_empty() and pkg != null and pkg.is_loaded:
+		var badge_map := {
+			"pulsar": "warnings/danger_pulsar.png",
+			"sun": "warnings/danger_star.png",
+			"ion_storm": "warnings/danger_storm.png",
+			"pds": "warnings/danger_pds.png",
+		}
+		var bpath := str(badge_map.get(hazard_kind, ""))
+		if not bpath.is_empty():
+			var btex := pkg.load_texture(bpath)
+			if btex != null:
+				var bp_a := 0.72 + 0.28 * absf(sin(anim_clock * 4.0))
+				draw_texture_rect(btex, Rect2(Vector2(742.0, 74.0), Vector2(46.0, 46.0)), false, Color(1, 1, 1, bp_a))
 
 
 func _draw_enemy_panel() -> void:
@@ -731,23 +1317,22 @@ func _draw_ship(ship: FTLShip, origin: Vector2, sc: float, is_player_side: bool)
 	var img_rect: Rect2 = ship.layout.get("img_rect", Rect2(-59, -103, 652, 418))
 	var floor_off: Vector2 = ship.layout.get("floor_offset", Vector2.ZERO)
 
-	# 1. Shield dome (authentic FTL shield PNG texture + breathing glow!)
-	if ship.shield_layers > 0 or ship.zoltan_shield > 0:
+	# 1. Shield dome (rendered by GPU shader ftl_shield_bubble.gdshader when active; fallback draw here if shader node hidden!)
+	var gpu_sh_node := _player_shield_node if is_player_side else _enemy_shield_node
+	var gpu_sh_active := (gpu_sh_node != null and gpu_sh_node.visible)
+	if not gpu_sh_active and (ship.shield_layers > 0 or ship.zoltan_shield > 0):
 		var breath := 0.88 + 0.12 * sin(anim_clock * 2.8)
-		var sh_color := Color(0.38, 0.98, 0.52, 0.58 * breath) if ship.zoltan_shield > 0 else Color(0.38, 0.82, 1.0, (0.38 + float(ship.shield_layers) * 0.11) * breath)
-		var ell: Dictionary = ship.layout.get("ellipse", {"rx": 320, "ry": 210, "ox": 0, "oy": 0})
-		var ec := bounds.get_center() + Vector2(float(ell.ox) * 0.25, float(ell.oy) * 0.25)
-		var rx := maxf(bounds.size.x * 0.64, float(ell.rx) * 0.85)
-		var ry := maxf(bounds.size.y * 0.74, float(ell.ry) * 0.85)
-		var sh_tex: Texture2D = null
-		if pkg != null and pkg.is_loaded:
-			sh_tex = pkg.load_texture("ship/%s_shields1.png" % ship.img_name)
-			if sh_tex == null:
-				sh_tex = pkg.load_texture("ship/enemy_shields.png")
+		var denom := 3.5 if is_player_side else 4.0
+		var l_alpha := 0.4 + 0.6 * clampf(float(ship.shield_layers) / denom, 0.0, 1.0)
+		var base_c := Color(0.38, 0.98, 0.52, 0.62 * breath) if ship.zoltan_shield > 0 else Color(0.38, 0.82, 1.0, l_alpha * breath)
+		if ship.shield_ion_tint_timer > 0.01:
+			base_c = base_c.lerp(Color(0.878, 0.690, 1.0, base_c.a), clampf(ship.shield_ion_tint_timer / 1.2, 0.0, 1.0))
+		var oval := _get_ship_shield_oval_local(ship)
+		var sh_tex := _load_shield_tex(ship)
 		if sh_tex != null:
-			draw_texture_rect(sh_tex, Rect2(ec - Vector2(rx, ry), Vector2(rx * 2.0, ry * 2.0)), false, sh_color)
+			draw_texture_rect(sh_tex, oval, false, base_c)
 		else:
-			_draw_ellipse_glow(ec, rx, ry, Color(sh_color.r, sh_color.g, sh_color.b, sh_color.a * 0.45))
+			_draw_ellipse_glow(oval.get_center(), oval.size.x * 0.5, oval.size.y * 0.5, Color(base_c.r, base_c.g, base_c.b, base_c.a * 0.45))
 
 	# 1b. Engine Thruster Exhaust Glow when engines powered
 	if ship.get_effective_system_power("engines") > 0 and ship.cloak_timer <= 0.0:
@@ -807,12 +1392,22 @@ func _draw_ship(ship: FTLShip, origin: Vector2, sc: float, is_player_side: bool)
 			var ly := rr.position.y + float(gy) * CELL
 			draw_line(Vector2(rr.position.x, ly), Vector2(rr.end.x, ly), Color(0.58, 0.56, 0.52, 0.45), 1.0)
 
-		# Low-O2 diagonal hazard stripes
+		# Low-O2 diagonal hazard stripes (authentic effects/low_o2_stripes_*.png from ftl.dat!)
 		if room_visible and o2 < 25.0:
-			for s_i in range(0, int(rr.size.x + rr.size.y), 14):
-				var p1 := Vector2(rr.position.x + float(s_i), rr.position.y)
-				var p2 := Vector2(rr.position.x, rr.position.y + float(s_i))
-				draw_line(p1.clamp(rr.position, rr.end), p2.clamp(rr.position, rr.end), Color(0.85, 0.15, 0.25, 0.35), 2.0)
+			var o2_tex: Texture2D = null
+			if pkg != null and pkg.is_loaded:
+				var o2_key := "effects/low_o2_stripes_%dx%d.png" % [clampi(int(r.w), 1, 2), clampi(int(r.h), 1, 2)]
+				o2_tex = pkg.load_texture(o2_key)
+				if o2_tex == null:
+					o2_tex = pkg.load_texture("effects/low_o2_stripes_2x2.png")
+			if o2_tex != null:
+				var o2_a := clampf((25.0 - o2) / 25.0, 0.25, 0.85) * (0.72 + 0.28 * sin(anim_clock * 5.0))
+				draw_texture_rect(o2_tex, rr, false, Color(1.0, 0.85, 0.85, o2_a))
+			else:
+				for s_i in range(0, int(rr.size.x + rr.size.y), 14):
+					var p1 := Vector2(rr.position.x + float(s_i), rr.position.y)
+					var p2 := Vector2(rr.position.x, rr.position.y + float(s_i))
+					draw_line(p1.clamp(rr.position, rr.end), p2.clamp(rr.position, rr.end), Color(0.85, 0.15, 0.25, 0.35), 2.0)
 
 		# Real room interior PNG overlay from ftl.dat.vanilla!
 		var sname := str(r.system)
@@ -887,11 +1482,18 @@ func _draw_ship(ship: FTLShip, origin: Vector2, sc: float, is_player_side: bool)
 			draw_circle(c.pos as Vector2, 9.0, Color(0.85, 0.42, 1.0, 0.65))
 			draw_arc(c.pos as Vector2, 11.0 + sin(anim_clock * 6.0) * 1.5, 0, TAU, 16, Color("e070ff"), 1.8)
 
-	# 8. Cloak shimmer
+	# 8. Cloak shimmer (GPU shader ftl_cloak_phase.gdshader handles hologram; also show authentic target_cloaked badge on enemy!)
+	var gpu_cl_node := _player_cloak_node if is_player_side else _enemy_cloak_node
 	if ship.cloak_timer > 0.0:
-		var cloak_tex := _load_ship_tex(ship.img_name, "cloak")
-		if cloak_tex != null:
-			draw_texture_rect(cloak_tex, img_rect, false, Color(0.65, 0.9, 1.0, 0.55))
+		if gpu_cl_node == null or not gpu_cl_node.visible:
+			var cloak_tex := _load_ship_tex(ship.img_name, "cloak")
+			if cloak_tex != null:
+				draw_texture_rect(cloak_tex, img_rect, false, Color(0.65, 0.9, 1.0, 0.55))
+		if not is_player_side and pkg != null and pkg.is_loaded:
+			var tc_tex := pkg.load_texture("warnings/target_cloaked.png")
+			if tc_tex != null:
+				var tc_sz := Vector2(float(tc_tex.get_width()), float(tc_tex.get_height())) * 0.85
+				draw_texture_rect(tc_tex, Rect2(bounds.get_center() - tc_sz * 0.5, tc_sz), false, Color(1, 1, 1, 0.85))
 
 	# 9. Orbiting drones (real original multi-layer FTL drone PNG sprites: base/off + on/charged/glow + gun + engine!)
 	for d in ship.drones:
@@ -1181,9 +1783,17 @@ func _draw_crew_member(c: Dictionary) -> void:
 			drew = true
 	if not drew:
 		_draw_procedural_crew(pos, c)
-	# Stun halo if stunned by Ion/Stun weapon
+	# Stun halo if stunned by Ion/Stun weapon (authentic effects/stun_burst2.png!)
 	if float(c.get("stun_timer", 0.0)) > 0.0:
-		draw_arc(pos + Vector2(0, -14), 7.0, 0, TAU, 14, Color("ffd54f"), 2.0)
+		var st_tex := pkg.load_texture("effects/stun_burst2.png") if (pkg != null and pkg.is_loaded) else null
+		if st_tex != null:
+			var st_frames := maxi(1, int(st_tex.get_width() / 32))
+			var st_fw := float(st_tex.get_width()) / float(st_frames)
+			var st_fh := float(st_tex.get_height())
+			var st_fr := int(anim_clock * 10.0) % st_frames
+			draw_texture_rect_region(st_tex, Rect2(pos + Vector2(-14, -22), Vector2(28, 28)), Rect2(float(st_fr) * st_fw, 0.0, st_fw, st_fh))
+		else:
+			draw_arc(pos + Vector2(0, -14), 7.0, 0, TAU, 14, Color("ffd54f"), 2.0)
 	# Crew HP bar right above head
 	var hp_ratio := clampf(float(c.hp) / maxf(1.0, float(c.max_hp)), 0.0, 1.0)
 	if hp_ratio < 0.995 or bool(c.selected) or not bool(c.is_player):
@@ -1286,21 +1896,92 @@ func _draw_targeting_overlays() -> void:
 					draw_string(font, c + Vector2(-46, -26), "DRAG BEAM LINE", HORIZONTAL_ALIGNMENT_CENTER, 96, 12, Color("ffd54f"))
 
 
+func _draw_destruction_fx() -> void:
+	# Authentic FTL 1.6 ExplosionAnimation (0x493f70): 0..1.5s pre-shatter hull -> 1.5..3.6s 6x spinning hull gibs fading out!
+	for df in destruction_fx:
+		var hull_tex: Texture2D = _load_ship_tex(str(df.img_name), "base")
+		var orig: Vector2 = df.origin
+		var sc: float = float(df.scale)
+		var ir: Rect2 = df.img_rect
+		if not bool(df.exploded_split):
+			# Pre-shatter jittering hull (GPU cloak/overload shader overlays golden cracks when available!)
+			var prog := clampf(float(df.timer) / maxf(0.1, float(df.split_time)), 0.0, 1.0)
+			var jit := Vector2(sin(anim_clock * 70.0), cos(anim_clock * 82.0)) * (2.5 * prog)
+			draw_set_transform(orig + jit, 0.0, Vector2(sc, sc))
+			var tint := Color.WHITE.lerp(Color(1.0, 0.72, 0.35, 1.0), prog * 0.65)
+			if hull_tex != null:
+				draw_texture_rect(hull_tex, ir, false, tint)
+			else:
+				draw_rect(df.bounds, Color(0.55, 0.38, 0.25, 0.88), true)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			var fade := clampf(1.0 - (float(df.timer) - float(df.split_time)) / maxf(0.1, float(df.max_time) - float(df.split_time)), 0.0, 1.0)
+			for g in df.gibs:
+				var gpos: Vector2 = g.pos
+				var grot: float = float(g.rot)
+				var gsz: Vector2 = (g.size_loc as Vector2) * sc
+				draw_set_transform(gpos, grot, Vector2.ONE)
+				if hull_tex != null:
+					var uvr: Rect2 = g.uv_rect
+					var src := Rect2(
+						uvr.position.x * float(hull_tex.get_width()),
+						uvr.position.y * float(hull_tex.get_height()),
+						uvr.size.x * float(hull_tex.get_width()),
+						uvr.size.y * float(hull_tex.get_height())
+					)
+					draw_texture_rect_region(hull_tex, Rect2(-gsz * 0.5, gsz), src, Color(0.85, 0.78, 0.72, fade))
+				else:
+					draw_rect(Rect2(-gsz * 0.35, gsz * 0.7), Color(0.5, 0.45, 0.42, fade), true)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _draw_combat_fx() -> void:
-	# Sweeping Beams (exact muzzle firePoint -> moving contact point + weapons/laser_contact.png spark!)
+	# 1. Beam scorch trail puffs (0x438c30: fire_smoke.png 7-frame for 1-2 dmg, explosion1 for 3+ dmg every 5.0px!)
+	var smoke_tex: Texture2D = pkg.load_texture("effects/fire_smoke.png") if (pkg != null and pkg.is_loaded) else null
+	var ex_small_tex: Texture2D = pkg.load_texture("effects/explosion_small1_strip9.png") if (pkg != null and pkg.is_loaded) else null
+	for spf in beam_scorch_puffs:
+		var ml := maxf(0.01, float(spf.max_life))
+		var su := clampf(1.0 - float(spf.life) / ml, 0.0, 1.0)
+		var sa := clampf(float(spf.life) / ml, 0.0, 1.0)
+		var sc_m := float(spf.get("scale", 0.45))
+		if str(spf.kind) == "explosion" and ex_small_tex != null:
+			var efw := float(ex_small_tex.get_width()) / 9.0
+			var efh := float(ex_small_tex.get_height())
+			var efr := clampi(int(su * 9.0), 0, 8)
+			var esz := Vector2(efw, efh) * sc_m
+			draw_texture_rect_region(ex_small_tex, Rect2((spf.pos as Vector2) - esz * 0.5, esz), Rect2(float(efr) * efw, 0.0, efw, efh), Color(1, 1, 1, sa))
+		elif smoke_tex != null:
+			var sfw := float(smoke_tex.get_width()) / 7.0
+			var sfh := float(smoke_tex.get_height())
+			var sfr := clampi(int(su * 7.0), 0, 6)
+			var ssz := Vector2(sfw, sfh) * sc_m
+			draw_texture_rect_region(smoke_tex, Rect2((spf.pos as Vector2) - ssz * 0.5, ssz), Rect2(float(sfr) * sfw, 0.0, sfw, sfh), Color(1.0, 0.85, 0.72, sa * 0.92))
+		else:
+			draw_circle(spf.pos as Vector2, 8.0 * sc_m, Color(1.0, 0.52, 0.16, sa * 0.65))
+
+	# 2. Sweeping Beams (0x437b50 exact max(1,dmg)*6 width + 0x5b93c0 GPU shader + exact (-24,-33) laser_contact.png!)
 	var contact_tex: Texture2D = pkg.load_texture("weapons/laser_contact.png") if (pkg != null and pkg.is_loaded) else null
+	var gpu_beam_active := not _beam_fx_pool.is_empty()
 	for b in beams:
 		var max_l := maxf(0.01, float(b.max_life))
 		var u := clampf(1.0 - float(b.life) / max_l, 0.0, 1.0)
 		var a := clampf(float(b.life) / max_l * 1.4, 0.0, 1.0)
 		var col: Color = b.color
 		var contact: Vector2 = (b.sweep_start_world as Vector2).lerp(b.sweep_end_world as Vector2, u)
-		draw_line(b.origin_world, contact, Color(col.r, col.g, col.b, a * 0.48), 11.0)
-		draw_line(b.origin_world, contact, Color(1.0, 0.95, 0.88, a), 3.6)
-		draw_line(b.sweep_start_world, contact, Color(1.0, 0.52, 0.15, a * 0.82), 4.0)
+		var b_bp: Dictionary = b.get("bp", {})
+		var raw_dmg := maxi(1, int(b_bp.get("damage", 1)))
+		var beam_w := float(raw_dmg) * 6.0
+		if not gpu_beam_active:
+			draw_line(b.origin_world, contact, Color(col.r, col.g, col.b, a * 0.32), beam_w * 1.35)
+			draw_line(b.origin_world, contact, Color(col.r, col.g, col.b, a * 0.62), beam_w)
+			draw_line(b.origin_world, contact, Color(1.0, 0.96, 0.90, a), maxf(2.4, beam_w * 0.34))
+		# Glowing cut-mark trail across hull between sweep_start and current contact
+		draw_line(b.sweep_start_world, contact, Color(1.0, 0.52, 0.15, a * 0.84), clampf(beam_w * 0.42, 3.0, 6.5))
+		draw_line(b.sweep_start_world, contact, Color(1.0, 0.92, 0.68, a * 0.72), 1.8)
 		if contact_tex != null:
 			var cfr := int(anim_clock * 18.0) % 5
-			draw_texture_rect_region(contact_tex, Rect2(contact - Vector2(24, 24), Vector2(48, 48)), Rect2(float(cfr) * 48.0, 0.0, 48.0, 48.0), Color(1, 1, 1, a))
+			# Exact FTL 1.6 BeamWeapon::OnRender (0x437b50 line 126): laser_contact offset (-24.0, -33.0)
+			draw_texture_rect_region(contact_tex, Rect2(contact - Vector2(24.0, 33.0), Vector2(48.0, 48.0)), Rect2(float(cfr) * 48.0, 0.0, 48.0, 48.0), Color(1, 1, 1, a))
 		else:
 			draw_circle(contact, 10.0 * a, Color(1.0, 0.88, 0.55, a))
 
@@ -1401,11 +2082,12 @@ func _draw_combat_fx() -> void:
 					fh = float(ex_tex.get_height())
 		if ex_tex != null:
 			var fr := clampi(int(u * float(frames)), 0, frames - 1)
-			var sz := Vector2(fw, fh)
+			var sm := float(ex.get("scale_mult", 1.0))
+			var sz := Vector2(fw, fh) * sm
 			draw_texture_rect_region(ex_tex, Rect2((ex.pos as Vector2) - sz * 0.5, sz), Rect2(float(fr) * fw, 0.0, fw, fh))
 		else:
 			var a := clampf(float(ex.life) / max_l, 0.0, 1.0)
-			var r := float(ex.radius) * (0.4 + u * 0.9)
+			var r := float(ex.radius) * float(ex.get("scale_mult", 1.0)) * (0.4 + u * 0.9)
 			draw_circle(ex.pos, r, Color(1.0, 0.45, 0.12, a * 0.65))
 			draw_circle(ex.pos, r * 0.55, Color(1.0, 0.92, 0.55, a * 0.9))
 

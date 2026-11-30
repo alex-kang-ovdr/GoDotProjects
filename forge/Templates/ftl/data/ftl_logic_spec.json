@@ -664,6 +664,56 @@
       "vtable_va": "0x90d9d4",
       "slot_count": 18,
       "on_loop_va": null
+    },
+    "13ConfirmWindow": {
+      "vtable_va": "0x90b1c0",
+      "slot_count": 17,
+      "on_loop_va": null
+    },
+    "13CrewBlueprint": {
+      "vtable_va": "0x90b248",
+      "slot_count": 6,
+      "on_loop_va": null
+    },
+    "13DroneStoreBox": {
+      "vtable_va": "0x90b2c4",
+      "slot_count": 16,
+      "on_loop_va": null
+    },
+    "13GenericButton": {
+      "vtable_va": "0x90b348",
+      "slot_count": 13,
+      "on_loop_va": null
+    },
+    "13ItemBlueprint": {
+      "vtable_va": "0x90b450",
+      "slot_count": 6,
+      "on_loop_va": null
+    },
+    "13ReactorButton": {
+      "vtable_va": "0x90b4bc",
+      "slot_count": 14,
+      "on_loop_va": null
+    },
+    "13ShipBlueprint": {
+      "vtable_va": "0x90b538",
+      "slot_count": 6,
+      "on_loop_va": null
+    },
+    "13WeaponControl": {
+      "vtable_va": "0x90b594",
+      "slot_count": 29,
+      "on_loop_va": null
+    },
+    "17CooldownSystemBox": {
+      "vtable_va": "0x90c4a4",
+      "slot_count": 22,
+      "on_loop_va": null
+    },
+    "6CEvent": {
+      "vtable_va": "0x90c9d4",
+      "slot_count": 25,
+      "on_loop_va": null
     }
   },
   "evasion": {
@@ -1592,5 +1642,112 @@
     "populatesDroneListLoad": true,
     "scalesCrewCountMinToMax": true,
     "installsOptionalSystemsBySector": true
+  },
+  "reaExtraction": {
+    "tool": "morluto/rea (rea-agents@7.0.0) + Kuna v1.1010",
+    "targetBinary": "FTLGame_orig.exe",
+    "targetSha256": "216ab7ec04af5c9c5d09c9c449d409a4cf0501e6c09c8cf252f650d5674d634c",
+    "totalVtablesDiscovered": 142,
+    "evidenceIds": {
+      "desktopApplication": "ev_3c235ce219fcdead4b1e549edd105e4def258a56bcee25f26ec3a5c6af0becd1",
+      "peImports": "ev_e0a2be66c60b033e0c898d23355d91582cda7b8701aacf90b3e2f5e1f2bc933b",
+      "peResources": "ev_8e210cea7818890ee7065a3bcccbaf6dc5d58bff31ade64dde3f2c3dd1a8ade8",
+      "gpuCodeObjects": "ev_778e58cfd22d1ead0466bffa2ef59bf57e7221c0d6aae31a4d684ab7ef5a7b66",
+      "objdumpSections": "ev_77c98f5c754411df0729ef2feb37bf03eef8d25df936c78e0e529d3becb06ef7"
+    },
+    "decompiledVfxAndLogicFunctions": [
+      "0x437b50 (BeamWeapon::OnRender)",
+      "0x438880 (BeamWeapon::OnLoop)",
+      "0x438c30 (BeamWeapon::ComputeDamage)",
+      "0x5b93c0 (GL_DrawLaser)",
+      "0x5b0fd0 (GL_SetStencilMode)",
+      "0x631930 (Shields::RenderDamage)",
+      "0x631cb0 (Shields::RenderShieldCore)",
+      "0x632410 (Shields::RenderBase)",
+      "0x6342b0 (Shields::OnLoop)",
+      "0x41a000 (SpaceManager::RenderPulsar)",
+      "0x41bf50 (SpaceManager::InitNebulaCloud)",
+      "0x41e1e0 (SpaceManager::OnLoop)",
+      "0x493f70 (ExplosionAnimation::Update)",
+      "0x62f280 (CloakingSystem::OnLoop)",
+      "0x62dc80 (HackingSystem::OnLoop)",
+      "0x648640 (TeleportSystem::OnLoop)",
+      "0x456980 (LaserBlast::OnRender)",
+      "0x44fde0 (BombProjectile::OnRender)",
+      "0x458be0 (PDSFire::OnRender)",
+      "0x456820 (Asteroid::OnRender)"
+    ]
+  },
+  "beamRendering": {
+    "sourceVa": "0x437b50, 0x438880, 0x438c30, 0x5b93c0",
+    "widthPerDamagePx": 6,
+    "rgbDivisor": 255.0,
+    "linearSpineToEdgeFalloff": true,
+    "stencilShieldPenetrationNarrowing": true,
+    "contactFlareSprite": "weapons/laser_contact.png",
+    "contactFlareOffsetPx": [
+      -24.0,
+      -33.0
+    ],
+    "scorchTrailStepPx": 5.0,
+    "scorchSmokeSprite": "effects/fire_smoke.png",
+    "scorchSmokeScaleByDamage": {
+      "1": 0.4,
+      "2": 0.5
+    },
+    "scorchSmokeOffsetMult": 17.0,
+    "scorchExplosionMinDamage": 3,
+    "scorchExplosionScale": 0.75,
+    "scorchExplosionOffsetPx": 12.75,
+    "superShieldDualHitProgress": [
+      0.33,
+      0.8
+    ],
+    "superShieldDualHitMinLength": 20.0
+  },
+  "shieldRendering": {
+    "sourceVa": "0x631930, 0x631cb0, 0x632410, 0x6342b0",
+    "playerLayerDenom": 3.5,
+    "enemyLayerDenom": 4.0,
+    "alphaBase": 0.4,
+    "alphaScale": 0.6,
+    "ionTintRgb": [
+      224,
+      176,
+      255
+    ],
+    "layerRechargeScaleDivisor": 6.0,
+    "stencilCollapseExpandFromHit": true,
+    "zoltanCollapseFadeRule": "u < 0.5 ? 1.0 : 1.0 - 2.0 * (u - 0.5)",
+    "hackedShieldDrainEnabled": true
+  },
+  "shipDestruction": {
+    "sourceVa": "0x493f70",
+    "preShatterDurationSec": 1.5,
+    "subBlastIntervalStepSec": 0.05,
+    "sfxIntervalStepSec": 0.3,
+    "maxSimultaneousBlasts": 25,
+    "shatterGiantBlastRange": [
+      2,
+      3
+    ],
+    "shatterGiantBlastScale": 2.0,
+    "shatterMinSpacingPx": 64,
+    "gibDriftAndSpin": true,
+    "jumpLeaveSfxProgress": 0.75
+  },
+  "spaceHazardsVfx": {
+    "sourceVa": "0x41a000, 0x41bf50, 0x41e1e0",
+    "nebulaCloudAlphaRise": 0.05,
+    "nebulaCloudAlphaHoldDecay": -0.002,
+    "nebulaCloudAlphaFadeOut": -0.04,
+    "ionStormLightningIntervalTicks": [
+      100,
+      300
+    ],
+    "ionStormLightningRotationStepDeg": 90,
+    "ionStormLightningFlashDurSec": 0.25,
+    "pulsarShockwaveAlphaRule": "1.0 - progress",
+    "solarFlareHeatwaveShader": "res://shaders/ftl_space_vfx.gdshader"
   }
 }

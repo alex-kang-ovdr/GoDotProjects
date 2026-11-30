@@ -1475,6 +1475,162 @@ func _run() -> void:
 		"Wave 14 Godot WebGL2 Loader: pre-gzipped wasm/pck, persistent iframe shell & ftl_godot_progress bridge verified",
 		"gz=%s bridge=%s" % [str(gz_ok), str(progress_bridge_ok)])
 
+	# Wave 15: morluto/rea + Kuna Binary Extraction & Restoration (142 C++ vtables, 4 GPU Shaders,
+	# Beam Dual-Hit vs Zoltan Super-Shield 0x438880 + 5px Scorch 0x438c30, Shield Stencil Wipe & #e0b0ff Ion Tint 0x631cb0/0x632410,
+	# Ship Destruction 1.5s Chain Blasts -> 6 Gibs 0x493f70, Pulsar/Solar/Lightning/Jump Space VFX 0x41a000/0x41e1e0)!
+	var w15_spec_raw := FileAccess.get_file_as_string("res://data/ftl_logic_spec.json")
+	var w15_spec_v: Variant = JSON.parse_string(w15_spec_raw)
+	var w15_spec: Dictionary = w15_spec_v if w15_spec_v is Dictionary else {}
+	var rea_ext: Dictionary = w15_spec.get("reaExtraction", {})
+	var beam_spec: Dictionary = w15_spec.get("beamRendering", {})
+	var shield_spec: Dictionary = w15_spec.get("shieldRendering", {})
+	var dest_spec: Dictionary = w15_spec.get("shipDestruction", {})
+	var haz_spec: Dictionary = w15_spec.get("spaceHazardsVfx", {})
+	var b_dual: Array = beam_spec.get("superShieldDualHitProgress", [])
+	var w15_data_ok := (
+		int(rea_ext.get("totalVtablesDiscovered", 0)) >= 142
+		and (w15_spec.get("vtables", {}) as Dictionary).size() >= 142
+		and (rea_ext.get("evidenceIds", {}) as Dictionary).size() >= 5
+		and int(beam_spec.get("widthPerDamagePx", 0)) == 6
+		and b_dual.size() == 2
+		and absf(float(b_dual[0]) - 0.33) < 0.01
+		and absf(float(b_dual[1]) - 0.80) < 0.01
+		and absf(float(shield_spec.get("playerLayerDenom", 0.0)) - 3.5) < 0.01
+		and absf(float(dest_spec.get("preShatterDurationSec", 0.0)) - 1.5) < 0.01
+		and int(haz_spec.get("ionStormLightningRotationStepDeg", 0)) == 90
+	)
+	_check(w15_data_ok,
+		"Wave 15 morluto/rea + Kuna Binary Spec: 142 C++ vtables, 5 REA evidence IDs & exact Beam/Shield/Destruction/Hazard tables",
+		"vtables=%d ev=%d keys=%d" % [int(rea_ext.get("totalVtablesDiscovered", 0)), (rea_ext.get("evidenceIds", {}) as Dictionary).size(), w15_spec.size()])
+
+	var sh_paths := [
+		"res://shaders/ftl_shield_bubble.gdshader",
+		"res://shaders/ftl_cloak_phase.gdshader",
+		"res://shaders/ftl_beam_energy.gdshader",
+		"res://shaders/ftl_space_vfx.gdshader",
+	]
+	var shaders_ok := true
+	for spath in sh_paths:
+		var sh_res_obj := load(spath) as Shader
+		if sh_res_obj == null or sh_res_obj.code.strip_edges().is_empty():
+			shaders_ok = false
+	var bv_nodes_ok: bool = (
+		inst.battle_view.get("_player_shield_node") != null
+		and inst.battle_view.get("_enemy_shield_node") != null
+		and inst.battle_view.get("_player_cloak_node") != null
+		and inst.battle_view.get("_space_vfx_rect") != null
+		and (inst.battle_view.get("_beam_fx_pool") as Array).size() >= 4
+	)
+	_check(shaders_ok and bv_nodes_ok,
+		"Wave 15 GPU Shaders (WebGL2/OpenGL3): 4 .gdshader files loaded & BattleView ShaderMaterial overlay nodes wired",
+		"shaders=%s nodes=%s" % [str(shaders_ok), str(bv_nodes_ok)])
+
+	# Wave 15 Beam Dual-Hit vs Zoltan Super-Shield (0x438880 u=0.33 & u=0.80 when len>20) + 5px fire_smoke scorch (0x438c30)
+	var w15_atk := FTLShip.new()
+	w15_atk.init_from_blueprint(inst.db, "PLAYER_SHIP_HARD", true, 0)
+	var w15_def := FTLShip.new()
+	w15_def.init_from_blueprint(inst.db, "REBEL_FAT", false, 2)
+	w15_def.god_mode = false
+	w15_def.zoltan_shield_max = 10
+	w15_def.zoltan_shield = 10
+	w15_def.shield_layers = 0
+	var b2_bp: Dictionary = inst.db.weapons.get("BEAM_2", {})
+	inst.battle_view.set_ships(w15_atk, w15_def)
+	inst.battle_view.clear_combat_fx()
+	inst.battle_view.paused = false
+	var r0_c := w15_def.get_room_center_local(int(w15_def.rooms[0].id))
+	inst.battle_view.spawn_shot({
+		"from_ship": w15_atk,
+		"to_ship": w15_def,
+		"weapon": {"id": "BEAM_2", "bp": b2_bp, "mount_idx": 0},
+		"weapon_idx": 0,
+		"target_room": int(w15_def.rooms[0].id),
+		"beam_start": r0_c,
+		"beam_end": r0_c + Vector2(85.0, 0.0),
+		"beam_rooms": [int(w15_def.rooms[0].id)],
+	})
+	var b_max_l := float(inst.battle_view.beams[0].max_life)
+	inst.battle_view.step_fx(b_max_l * 0.40) # Past u=0.33 -> 1st hit (2*2 = 4 dmg -> zoltan 10 -> 6)
+	var z_after_1 := w15_def.zoltan_shield
+	inst.battle_view.step_fx(b_max_l * 0.45) # Past u=0.80 -> 2nd hit (2*2 = 4 dmg -> zoltan 6 -> 2)
+	var z_after_2 := w15_def.zoltan_shield
+	# Now test 5px scorch trail when penetrating 0-shield hull
+	w15_def.zoltan_shield = 0
+	inst.battle_view.clear_combat_fx()
+	inst.battle_view.spawn_shot({
+		"from_ship": w15_atk,
+		"to_ship": w15_def,
+		"weapon": {"id": "BEAM_2", "bp": b2_bp, "mount_idx": 0},
+		"weapon_idx": 0,
+		"target_room": int(w15_def.rooms[0].id),
+		"beam_start": r0_c,
+		"beam_end": r0_c + Vector2(85.0, 0.0),
+		"beam_rooms": [int(w15_def.rooms[0].id)],
+	})
+	inst.battle_view.step_fx(0.18)
+	inst.battle_view.step_fx(0.18)
+	var scorch_cnt: int = inst.battle_view.beam_scorch_puffs.size()
+	_check(z_after_1 == 6 and z_after_2 == 2 and scorch_cnt >= 2,
+		"Wave 15 BeamWeapon Binary Logic: Zoltan Super-Shield dual-hit (0x438880 u=0.33/0.80: 10->6->2) & 5px scorch puffs (0x438c30)",
+		"zoltan=%d->%d scorch_puffs=%d" % [z_after_1, z_after_2, scorch_cnt])
+
+	# Wave 15 Shield Stencil Events (pop/zoltan_break/raise), #e0b0ff Ion Tint (0x631cb0) & Smooth Cloak Phase (0x62f280)
+	w15_def.shield_layers = 1
+	w15_def.shield_max_layers = 1
+	w15_def.systems.engines.power = 0
+	w15_def.shield_ion_tint_timer = 0.0
+	w15_def.pending_shield_events.clear()
+	w15_def.apply_ion_damage("shields", 1)
+	var ion_tint_ok := w15_def.shield_ion_tint_timer >= 1.5
+	w15_def.shield_layers = 1
+	w15_def.apply_projectile_impact(bl2_bp, int(w15_def.rooms[0].id))
+	inst.battle_view.step_fx(0.05)
+	var pop_wipe_ok := absf(float((inst.battle_view.get("_enemy_shield_fx_state") as Dictionary).get("wipe_mode", 0.0)) - 1.0) < 0.01
+	w15_def.zoltan_shield = 1
+	w15_def.apply_projectile_impact(bl2_bp, int(w15_def.rooms[0].id))
+	inst.battle_view.step_fx(0.05)
+	var zoltan_wipe_ok := absf(float((inst.battle_view.get("_enemy_shield_fx_state") as Dictionary).get("wipe_mode", 0.0)) - 2.0) < 0.01
+	w15_atk.cloak_timer = 5.0
+	w15_atk.cloak_visual_alpha = 0.0
+	w15_atk.step(0.25, w15_def, true)
+	var cloak_smooth_ok := w15_atk.cloak_visual_alpha > 0.50 and w15_atk.cloak_visual_alpha < 0.99
+	_check(ion_tint_ok and pop_wipe_ok and zoltan_wipe_ok and cloak_smooth_ok,
+		"Wave 15 Shield & Cloak Shaders: #e0b0ff ion tint (0x631cb0), peel-out pop/zoltan stencil wipes (0x632410) & smooth cloak phase",
+		"ion_t=%.2f pop=%s zoltan=%s cloak=%.2f" % [w15_def.shield_ion_tint_timer, str(pop_wipe_ok), str(zoltan_wipe_ok), w15_atk.cloak_visual_alpha])
+
+	# Wave 15 Ship Destruction 1.5s Chain Blasts -> 6 Gibs (0x493f70) + Pulsar/Solar/Lightning/Jump Space VFX (0x41a000/0x41e1e0)
+	inst.battle_view.clear_combat_fx()
+	inst.battle_view.trigger_ship_destruction(w15_def)
+	for _dt_i in range(7):
+		inst.battle_view.step_fx(0.1) # t = 0.7s < 1.5s
+	var pre_shatter_ok: bool = (
+		inst.battle_view.destruction_fx.size() == 1
+		and not bool(inst.battle_view.destruction_fx[0].exploded_split)
+		and not inst.battle_view.explosions.is_empty()
+	)
+	for _dt_j in range(10):
+		inst.battle_view.step_fx(0.1) # t = 1.7s >= 1.5s -> shatter!
+	var post_shatter_ok: bool = (
+		inst.battle_view.destruction_fx.size() == 1
+		and bool(inst.battle_view.destruction_fx[0].exploded_split)
+		and (inst.battle_view.destruction_fx[0].gibs as Array).size() == 6
+	)
+	inst.battle_view.pending_ambient_sfx.clear()
+	inst.battle_view.trigger_pulsar_wave_fx()
+	inst.battle_view.trigger_solar_flare_fx()
+	inst.battle_view.trigger_lightning_fx()
+	inst.battle_view.trigger_jump_warp_fx()
+	var space_fx_ok: bool = (
+		bool(inst.battle_view.pulsar_wave_active)
+		and float(inst.battle_view.solar_flare_val) >= 0.99
+		and float(inst.battle_view.storm_lightning_val) >= 0.99
+		and bool(inst.battle_view.jump_warp_active)
+		and inst.battle_view.pending_ambient_sfx.size() >= 2
+	)
+	_check(pre_shatter_ok and post_shatter_ok and space_fx_ok,
+		"Wave 15 Ship Destruction & Space Hazards: 1.5s chain blasts -> 6 spinning gibs (0x493f70) + Pulsar/Solar/Lightning/Jump VFX",
+		"pre=%s post=%s space=%s sfx=%d" % [str(pre_shatter_ok), str(post_shatter_ok), str(space_fx_ok), inst.battle_view.pending_ambient_sfx.size()])
+
 	if cat_inst.get("pkg") != null:
 		cat_inst.pkg.close()
 	cat_inst.queue_free()

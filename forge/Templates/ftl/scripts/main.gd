@@ -1222,6 +1222,10 @@ func _process(delta: float) -> void:
 		_check_combat_outcome()
 
 	battle_view.step_fx(delta)
+	if not battle_view.pending_ambient_sfx.is_empty():
+		for asnd in battle_view.pending_ambient_sfx:
+			audio.play_sfx(asnd)
+		battle_view.pending_ambient_sfx.clear()
 
 	_hud_accum += delta
 	if _hud_accum >= 0.1:
@@ -1262,6 +1266,8 @@ func _step_hazard(delta: float) -> void:
 		_banner("소행성대 충돌 주의!")
 	elif battle_view.hazard_kind == "sun":
 		hazard_timer = 20.0
+		battle_view.trigger_solar_flare_fx()
+		audio.play_sfx("solarFlare")
 		for sh in [player_ship, enemy_ship]:
 			if sh != null and sh.hull > 0 and not sh.rooms.is_empty():
 				if not sh.god_mode and sh.shield_layers <= 0 and sh.zoltan_shield <= 0:
@@ -1275,6 +1281,7 @@ func _step_hazard(delta: float) -> void:
 		_banner("태양 플레어 발생! 선체 과열 및 화재 주의!")
 	elif battle_view.hazard_kind == "pulsar":
 		hazard_timer = 15.0
+		battle_view.trigger_pulsar_wave_fx()
 		for sh in [player_ship, enemy_ship]:
 			if sh != null and sh.hull > 0:
 				var hit_sys: Array[String] = []
@@ -1423,6 +1430,8 @@ func _check_combat_outcome() -> void:
 		ships_defeated += 1
 		audio.set_combat(false)
 		audio.play_sfx("explosion")
+		if not dead_crew:
+			battle_view.trigger_ship_destruction(enemy_ship)
 
 		if was_boss and prev_phase < 3:
 			# Persist surviving Flagship crew count & AI state into next phase!
@@ -2392,6 +2401,7 @@ func _on_beacon_jump_requested(bid: int) -> void:
 	player_ship._clamp_reactor_power()
 	audio.play_sfx("jump")
 	battle_view.clear_combat_fx()
+	battle_view.trigger_jump_warp_fx()
 	battle_view.set_backdrop(bid + sector_map.current_sector_index * 31, bool(b.nebula), str(b.hazard))
 	_close_modal()
 	_save_run()
@@ -2407,6 +2417,7 @@ func _jump_next_sector(sector_idx: int, node_idx: int) -> void:
 	audio.play_sfx("jump")
 	audio.play_track(sector_map.current_sector_track, false)
 	battle_view.clear_combat_fx()
+	battle_view.trigger_jump_warp_fx()
 	battle_view.set_backdrop(sector_idx * 17, sector_map.current_sector_kind == "NEBULA", "")
 	_evaluate_run_achievements(false)
 	_close_modal()

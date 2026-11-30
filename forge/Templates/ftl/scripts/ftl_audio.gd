@@ -143,6 +143,10 @@ func play_sfx(sound_id: String, pitch_jitter: float = 0.04) -> void:
 		var rel: String = "audio/waves/" + str(info.get("file", ""))
 		stream = pkg.load_audio(rel)
 		vol_scale = clampf(float(info.get("volume", 7)) / 10.0, 0.1, 1.0) * sfx_volume
+	elif pkg != null and pkg.is_loaded and (sound_id.begins_with("audio/") or sound_id.ends_with(".ogg") or sound_id.ends_with(".wav")):
+		var rel_direct := sound_id if sound_id.begins_with("audio/") else ("audio/waves/" + sound_id)
+		stream = pkg.load_audio(rel_direct)
+		vol_scale = 0.85 * sfx_volume
 	if stream == null:
 		stream = FTLStandaloneAssets.get_procedural_sfx(sound_id)
 		vol_scale = 0.65 * sfx_volume
