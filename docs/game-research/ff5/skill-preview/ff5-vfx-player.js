@@ -1,18 +1,21 @@
 /**
- * Authentic FF5 Pixel Remaster Multi-Layer Canvas 2D VFX Choreography Engine (Phase 12 -> Phase 17 v4)
+ * Authentic FF5 Pixel Remaster Multi-Layer Canvas 2D VFX Choreography Engine (Phase 12 -> Phase 19 v6)
  *
- * Drives ALL 472 APK ef_*.bundle choreographies (339 battle + 133 event/field) with full Unity 2019.4 fidelity:
- *   - Hierarchical Unity Scene Graph + 158 decoded AnimationClips (764 keyframe tracks: m_LocalPosition,
+ * Drives ALL 478 APK Unity VFX choreographies (339 battle + 133 event/field + 6 encount_* bundles) with full Unity 2019.4 fidelity:
+ *   - Hierarchical Unity Scene Graph + 165 decoded AnimationClips (877 keyframe tracks: m_LocalPosition,
  *     m_LocalScale, localEulerAnglesRaw/m_LocalRotation, m_IsActive step-hold, SpriteRenderer m_Color/m_FlipX/m_Sprite,
- *     ParticleSystem EmissionModule.rateOverTime & startColor.a, Material _BaseOffsetX/Y)
+ *     ParticleSystem EmissionModule.rateOverTime, startColor.rgba, simulationSpeed, Material _BaseOffsetX/Y, _AEmission, _MOffsetX/Y, _DissolveOffset)
  *   - Sub-Prefab EffectPrefab usageType (1=Whole, 2=Return/Drain, 3=Shot Projectile, 4=Hit) & exact delayViewTime
  *   - 41 TrailRenderer ribbons (Holy 8-orb 600° spiral ribbons, Arrow/Axe/Ring projectile trails)
- *   - Shuriken ParticleSystem v4: StartSize3D, StretchedBillboard, render_mode=5 None suppression, UV flipbooks,
- *     ClampVelocityModule (513 drag/limit layers), SubModule (219 birth/death sub-emitters), NoiseModule (163),
- *     TrailModule (65 per-particle ribbons), ForceModule (34 external force curves), unified sorting_order interleaving
- *   - LastEffectMaster.shader offscreen baker + animated UV Scroll (_BaseScrollX/Y) + _EmisColor + DISSOLVE_ON (508)
- *   - Real pixel-displacement ReactitonType screen FX: SNES horizontal scanline Raster warp, Odin live Cutting stage slice,
- *     Mosaic pixelation, NegativePositive strobe, OverrideColor/HollowColor, CameraShake, DamageColor, MultiplicationColor
+ *   - Shuriken ParticleSystem v6: StartSize3D, StretchedBillboard, 179 indexed 3D Effect Mesh archetypes (466 layers),
+ *     render_mode=5 None suppression, UV flipbooks, Local vs World SimulationSpace, hollow ring (radiusThickness) & partial arc,
+ *     ClampVelocityModule, SubModule, NoiseModule, TrailModule, ForceModule, unified sorting_order interleaving
+ *   - LastEffectMaster.shader offscreen baker v6: POLAR_ON radial UV remap, NOISE_ON _NoiseTex pixel warp,
+ *     MASK_ON / MASK_SCROLL_ON, ALPHA_EDGE_ON, CUTOFF_ON, PIXELATE_ON, COLOR_REDUCTION_ON, ALPHA_REDUCTION_ON,
+ *     SCALE_WITH_ALPHA_ON, animated UV Scroll (_BaseScrollX/Y + _Tile), _EmisColor, DISSOLVE_ON
+ *   - Real pixel-displacement ReactitonType screen FX: exact EffectProperty RasterStatus (frequency/amplitude/speed),
+ *     Odin live Cutting stage slice, Mosaic pixelation, NegativePositive strobe, OverrideColor/HollowColor,
+ *     CameraShake, DamageColor, MultiplicationColor, Dissolve, live change_bg_id
  *   - Live Choreography Inspector API: slow-motion timeScale, pause/resume, layer solo/mute, deterministic timeline scrubbing & ±1f stepping
  */
 (() => {
@@ -277,11 +280,12 @@
     }
 
     /**
-     * Offscreen LastEffectMaster material baker (Phase 18 v5):
-     * Applies _GradientBlackColor -> _GradientWhiteColor luminance ramp,
-     * BASE_TO_ALPHA_ON brightness-to-alpha, MASK_ON (_MaskTex alpha/luma compositing),
-     * ALPHA_EDGE_ON (_AlphaEdgeColor glowing rim), CUTOFF_ON (crisp 16-bit silhouette),
-     * COLOR_REDUCTION_ON (4-bit palette quantize), PIXELATE_ON (blocky retro filter),
+     * Offscreen LastEffectMaster material baker (Phase 19 v6):
+     * Applies POLAR_ON Cartesian->Polar UV vortex remap, NOISE_ON _NoiseTex UV displacement,
+     * _GradientBlackColor -> _GradientWhiteColor luminance ramp, BASE_TO_ALPHA_ON brightness-to-alpha,
+     * MASK_ON (_MaskTex alpha/luma compositing), ALPHA_EDGE_ON (_AlphaEdgeColor glowing rim),
+     * CUTOFF_ON (crisp 16-bit silhouette), COLOR_REDUCTION_ON (4-bit palette quantize),
+     * ALPHA_REDUCTION_ON (4-step alpha quantize), PIXELATE_ON (blocky retro filter),
      * _EmisColor glow boost, and quantized tint!
      */
     getMaterialSurface(mat, tintRgb) {
@@ -303,6 +307,12 @@
       const maskImg = maskFile ? this.loadImg(maskFile) : null;
       const maskReady = !!(maskImg && maskImg.complete && maskImg.naturalWidth > 0);
       const needMask = !!maskFile;
+      const noiseFile = mat.nt || "";
+      const noiseImg = noiseFile ? this.loadImg(noiseFile) : null;
+      const noiseReady = !!(noiseImg && noiseImg.complete && noiseImg.naturalWidth > 0);
+      const needNoise = !!noiseFile;
+      const needPolar = !!mat.pol;
+      const needAlphaRed = !!mat.ar;
       const needEdge = !!(mat.ae && edgeCol);
       const needCutoff = !!mat.co;
       const needPixel = !!mat.px;
@@ -321,15 +331,21 @@
           ];
       const isWhiteTint = qTint[0] >= 0.99 && qTint[1] >= 0.99 && qTint[2] >= 0.99;
 
-      if (!needGrad && !needB2A && !needEmis && !needMask && !needEdge && !needCutoff && !needPixel && !needColRed && isWhiteTint) {
+      if (
+        !needGrad && !needB2A && !needEmis && !needMask && !needNoise &&
+        !needPolar && !needAlphaRed && !needEdge && !needCutoff && !needPixel && !needColRed && isWhiteTint
+      ) {
         return img;
       }
 
+      const allAuxReady = (!needMask || maskReady) && (!needNoise || noiseReady);
       const key =
         `${texFile}|${needB2A ? 1 : 0}|${needGrad ? quantizeColorKey(gb) + quantizeColorKey(gw) : 0}|` +
         `${needEmis ? quantizeColorKey(emis) : 0}|${maskReady ? maskFile : 0}|` +
+        `${noiseReady ? `${noiseFile}:${Math.round((mat.nsc || 0.25) * 10)}` : 0}|` +
+        `${needPolar ? 1 : 0}${needAlphaRed ? 1 : 0}|` +
         `${needEdge ? quantizeColorKey(edgeCol) : 0}|${needCutoff ? 1 : 0}${needPixel ? 1 : 0}${needColRed ? 1 : 0}|${quantizeColorKey(qTint)}`;
-      if ((!needMask || maskReady) && this.bakeCache.has(key)) return this.bakeCache.get(key);
+      if (allAuxReady && this.bakeCache.has(key)) return this.bakeCache.get(key);
 
       if (this.bakeCache.size >= MAX_BAKE_CACHE) {
         const firstKey = this.bakeCache.keys().next().value;
@@ -347,6 +363,7 @@
       try {
         const idata = c2.getImageData(0, 0, w, h);
         const d = idata.data;
+        const srcBuf = needPolar || noiseReady ? new Uint8ClampedArray(d) : null;
         let md = null;
         if (maskReady) {
           const mcv = document.createElement("canvas");
@@ -356,6 +373,16 @@
           mc2.drawImage(maskImg, 0, 0, w, h);
           md = mc2.getImageData(0, 0, w, h).data;
         }
+        let nd = null;
+        if (noiseReady) {
+          const ncv = document.createElement("canvas");
+          ncv.width = w;
+          ncv.height = h;
+          const nc2 = ncv.getContext("2d", { willReadFrequently: true });
+          nc2.drawImage(noiseImg, 0, 0, w, h);
+          nd = nc2.getImageData(0, 0, w, h).data;
+        }
+        const noiseDisp = noiseReady ? clamp((mat.nsc || 0.25) * 0.14, 0.015, 0.18) : 0;
         const c0 = gb || [0, 0, 0, 1];
         const c1 = gw || [1, 1, 1, 1];
         const tr = qTint[0];
@@ -367,11 +394,38 @@
         const edgeW = clamp(mat.aew || 0.28, 0.08, 0.85);
 
         for (let i = 0; i < d.length; i += 4) {
-          const r = d[i];
-          const g = d[i + 1];
-          const b = d[i + 2];
-          const a = d[i + 3];
-          if (a === 0) continue;
+          let r = d[i];
+          let g = d[i + 1];
+          let b = d[i + 2];
+          let a = d[i + 3];
+          if (srcBuf) {
+            const pxIdx = i >> 2;
+            const pxX = pxIdx % w;
+            const pxY = (pxIdx - pxX) / w;
+            let u = (pxX + 0.5) / w;
+            let v = (pxY + 0.5) / h;
+            if (needPolar) {
+              const dx = u - 0.5;
+              const dy = v - 0.5;
+              u = (Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1;
+              v = clamp(Math.hypot(dx, dy) * 2, 0, 0.9999);
+            }
+            if (nd) {
+              u = ((u + (nd[i] / 255 - 0.5) * noiseDisp) % 1 + 1) % 1;
+              v = ((v + (nd[i + 1] / 255 - 0.5) * noiseDisp) % 1 + 1) % 1;
+            }
+            const sx = clamp(Math.floor(u * w), 0, w - 1);
+            const sy = clamp(Math.floor(v * h), 0, h - 1);
+            const si = (sy * w + sx) << 2;
+            r = srcBuf[si];
+            g = srcBuf[si + 1];
+            b = srcBuf[si + 2];
+            a = srcBuf[si + 3];
+          }
+          if (a === 0) {
+            d[i + 3] = 0;
+            continue;
+          }
           const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
           let nr = r;
           let ng = g;
@@ -407,6 +461,9 @@
           if (needCutoff) {
             na = na < 76 ? 0 : Math.min(255, na * 1.25);
           }
+          if (needAlphaRed) {
+            na = Math.min(255, Math.round(na / 64) * 64);
+          }
           nr = clamp(Math.round(nr * tr), 0, 255);
           ng = clamp(Math.round(ng * tg), 0, 255);
           nb = clamp(Math.round(nb * tb), 0, 255);
@@ -441,7 +498,7 @@
         return img;
       }
 
-      if (!needMask || maskReady) {
+      if (allAuxReady) {
         this.bakeCache.set(key, cv);
       }
       return cv;
@@ -485,6 +542,12 @@
           flipX: null,
           rateOverride: null,
           pAlpha: null,
+          pRgb: null,
+          emisMult: 1,
+          mox: 0,
+          moy: 0,
+          disOff: null,
+          simSpdMult: 1,
           uvOx: 0,
           uvOy: 0,
           animSprite: null,
@@ -514,12 +577,18 @@
         nd.flipX = null;
         nd.rateOverride = null;
         nd.pAlpha = null;
+        nd.pRgb = null;
+        nd.emisMult = 1;
+        nd.mox = 0;
+        nd.moy = 0;
+        nd.disOff = null;
+        nd.simSpdMult = 1;
         nd.uvOx = 0;
         nd.uvOy = 0;
         nd.animSprite = null;
       }
 
-      // 2. Apply all AnimationClip tracks
+      // 2. Apply all AnimationClip tracks (Phase 19: 877 tracks including _AEmission, _MOffsetX/Y, _DissolveOffset, startColor.rgb, simulationSpeed!)
       const clips = inst.def.clips || [];
       for (const clip of clips) {
         const trks = clip.tr;
@@ -554,6 +623,20 @@
             nd.rateOverride = Math.max(0, evalKey1D(k, ct, false));
           } else if (prop === "p_alpha") {
             nd.pAlpha = clamp(evalKey1D(k, ct, false), 0, 1);
+          } else if (prop === "p_r" || prop === "p_g" || prop === "p_b") {
+            if (!nd.pRgb) nd.pRgb = [null, null, null];
+            const pi = prop === "p_r" ? 0 : prop === "p_g" ? 1 : 2;
+            nd.pRgb[pi] = clamp(evalKey1D(k, ct, false), 0, 1);
+          } else if (prop === "emis") {
+            nd.emisMult = clamp(evalKey1D(k, ct, false), 0, 4);
+          } else if (prop === "mox") {
+            nd.mox = evalKey1D(k, ct, false);
+          } else if (prop === "moy") {
+            nd.moy = evalKey1D(k, ct, false);
+          } else if (prop === "dis_off") {
+            nd.disOff = clamp(evalKey1D(k, ct, false), 0, 1);
+          } else if (prop === "sim_spd") {
+            nd.simSpdMult = clamp(evalKey1D(k, ct, false), 0.1, 4);
           } else if (prop === "uv_ox") {
             nd.uvOx = evalKey1D(k, ct, false);
           } else if (prop === "uv_oy") {
@@ -639,10 +722,11 @@
         return 0;
       }
 
-      // Pre-warm all referenced textures (ParticleSystems, Masks, Sprites, Trails, AnimationClip PPtr sprites)
+      // Pre-warm all referenced textures (ParticleSystems, Masks, Noise, Sprites, Trails, AnimationClip PPtr sprites)
       (def.ps || []).forEach((l) => {
         if (l.m?.t) this.loadImg(l.m.t);
         if (l.m?.mt) this.loadImg(l.m.mt);
+        if (l.m?.nt) this.loadImg(l.m.nt);
         if (l.uv?.sprites) l.uv.sprites.forEach((sp) => sp.tex_file && this.loadImg(sp.tex_file));
       });
       (def.spr || []).forEach((sl) => sl.t && this.loadImg(sl.t));
@@ -651,11 +735,12 @@
 
       const targets = opts.targets && opts.targets.length > 0 ? opts.targets : [{ x: 132, y: 118 }];
       const caster = opts.caster || { x: 388, y: 118, isEnemy: false };
-      const isSummon = (def.spr || []).length > 0 && def.an.startsWith("ef_ff5_");
+      const isEncount = def.an.startsWith("encount_");
+      const isSummon = !isEncount && (def.spr || []).length > 0 && def.an.startsWith("ef_ff5_");
       const hasWholeUsage =
         (def.ps || []).some((l) => l.u === 1 || l.cam >= 2) ||
         (def.spr || []).some((s) => s.u === 1);
-      const isWhole = hasWholeUsage || isSummon || !!opts.isAll || def.dur >= 2.8;
+      const isWhole = isEncount || hasWholeUsage || isSummon || !!opts.isAll || def.dur >= 2.8;
 
       // Detect shot duration from Hit sub-prefab delayViewTime (e.g. Arrow H00 dv=0.36s!)
       let shotDur = 0.36;
@@ -668,8 +753,8 @@
       const anchors = isWhole
         ? [
             {
-              x: isSummon ? STAGE_W * 0.5 : targets.reduce((s, t) => s + t.x, 0) / targets.length,
-              y: isSummon ? STAGE_H * 0.52 : targets.reduce((s, t) => s + t.y, 0) / targets.length - 6,
+              x: isSummon || isEncount ? STAGE_W * 0.5 : targets.reduce((s, t) => s + t.x, 0) / targets.length,
+              y: isSummon || isEncount ? STAGE_H * 0.52 : targets.reduce((s, t) => s + t.y, 0) / targets.length - 6,
             },
           ]
         : targets.slice(0, 5).map((t) => ({ x: t.x, y: t.y - 6 }));
@@ -712,6 +797,8 @@
             particles: [],
             activatedAt: l.a !== 0 ? (l.dv || 0) : -1,
             wasActive: false,
+            prevWorldX: null,
+            prevWorldY: null,
           };
           if (l.nid !== undefined && l.nid >= 0) {
             if (!layerByNid.has(l.nid)) layerByNid.set(l.nid, []);
@@ -784,6 +871,12 @@
           flipX: nd.flipX,
           rateOverride: nd.rateOverride,
           pAlpha: nd.pAlpha,
+          pRgb: nd.pRgb,
+          emisMult: nd.emisMult,
+          mox: nd.mox,
+          moy: nd.moy,
+          disOff: nd.disOff,
+          simSpdMult: nd.simSpdMult,
           uvOx: nd.uvOx,
           uvOy: nd.uvOy,
           animSprite: nd.animSprite,
@@ -800,6 +893,12 @@
         flipX: null,
         rateOverride: null,
         pAlpha: null,
+        pRgb: null,
+        emisMult: 1,
+        mox: 0,
+        moy: 0,
+        disOff: null,
+        simSpdMult: 1,
         uvOx: 0,
         uvOy: 0,
         animSprite: null,
@@ -873,10 +972,13 @@
         const rad = clamp((shp.radius || 0) * pxScale, 0, inst.isWhole ? 190 : 78);
         const sScaleX = Math.abs(shp.scale?.[0] ?? 1) || 1;
         const sScaleY = Math.abs(shp.scale?.[1] ?? 1) || 1;
+        const thick = clamp(shp.thick ?? 1, 0, 1);
+        const arcDeg = shp.arc > 0 && shp.arc < 360 ? shp.arc : 360;
+        const arcRad = (arcDeg * Math.PI) / 180;
         if (stype === 4 || stype === 8) {
           const halfAng = ((shp.angle || 25) * Math.PI) / 180;
           const a = -Math.PI / 2 + (Math.random() * 2 - 1) * halfAng + nodeRotRad;
-          const rr = Math.random() * rad;
+          const rr = lerp(1 - thick, 1, Math.random()) * rad;
           ox += Math.cos(a) * rr * 0.5;
           oy += Math.sin(a) * rr * 0.3;
           vx = Math.cos(a) * spd;
@@ -893,8 +995,12 @@
           ox += (Math.random() * 2 - 1) * Math.max(rad, 20);
           vy = -spd;
         } else {
-          const a = stype === 2 ? -Math.random() * Math.PI : Math.random() * Math.PI * 2;
-          const rr = Math.sqrt(Math.random()) * rad;
+          // Hollow ring (radiusThickness < 1.0: 1,157 layers) & partial arc (arc < 360°: 242 layers)!
+          const a =
+            stype === 2
+              ? -Math.random() * Math.min(Math.PI, arcRad)
+              : Math.random() * arcRad + (arcDeg < 359 ? nodeRotRad : 0);
+          const rr = lerp(1 - thick, 1, Math.sqrt(Math.random())) * rad;
           ox += Math.cos(a) * rr * clamp(sScaleX, 0.3, 2.2);
           oy += Math.sin(a) * rr * clamp(sScaleY, 0.3, 2.2);
           vx = Math.cos(a) * spd;
@@ -917,6 +1023,11 @@
       const rotVel = l.rol ? evalMinMaxScalar(l.rol, Math.random()) : 0;
       const grav = evalMinMaxScalar(l.grav, 0.5) * 95;
       const startCol = evalMinMaxColor(l.scol, clamp(layerT / Math.max(0.1, l.dur || 1), 0, 1), Math.random());
+      if (nodeSt.pRgb) {
+        if (nodeSt.pRgb[0] !== null) startCol[0] *= nodeSt.pRgb[0];
+        if (nodeSt.pRgb[1] !== null) startCol[1] *= nodeSt.pRgb[1];
+        if (nodeSt.pRgb[2] !== null) startCol[2] *= nodeSt.pRgb[2];
+      }
       if (nodeSt.pAlpha !== null) startCol[3] *= nodeSt.pAlpha;
 
       const px = baseAnchor.x + ox;
@@ -953,12 +1064,43 @@
       if (inst.scene) this.evaluateScene(inst);
       let anyAlive = false;
 
-      // 1. Update Shuriken ParticleSystems (Phase 17 v4: ClampVelocity, Noise, TrailModule, Force, SubModule!)
+      // 1. Update Shuriken ParticleSystems (Phase 19 v6: Local/World SimulationSpace, sim_spd, ClampVelocity, Noise, TrailModule, Force, SubModule!)
       for (const ls of inst.layers) {
         const l = ls.cfg;
-        const simDt = effDt * clamp(l.ss || 1, 0.25, 3.0);
         const nodeSt = this.getActiveNodeWorld(inst, l.nid, l.p, l.sc, l.rz, l.a);
+        const simDt = effDt * clamp((l.ss || 1) * (nodeSt.simSpdMult ?? 1), 0.15, 4.0);
         const subActive = inst.t >= (l.dv || 0) && nodeSt.wActive;
+
+        // Phase 19: Authentic Unity SimulationSpace (Local vs World):
+        // Local-space (!l.wsp && !l.subt) particles ride moving AnimationClip nodes & Shot projectiles;
+        // World-space (l.wsp === 1) particles detach and leave trails behind!
+        const curAnchor = this.getAnchorForUsage(inst, l.u, l.dv);
+        let curOX = nodeSt.wx * STAGE_SCALE;
+        let curOY = -nodeSt.wy * STAGE_SCALE;
+        if (!inst.hasAnimTracks) {
+          if (Math.abs(curOX) > STAGE_W * 0.55) curOX = clamp(curOX * 0.25, -STAGE_W * 0.45, STAGE_W * 0.45);
+          if (Math.abs(curOY) > STAGE_H * 0.55) curOY = clamp(curOY * 0.25, -STAGE_H * 0.45, STAGE_H * 0.45);
+        }
+        const curWX = curAnchor.x + curOX;
+        const curWY = curAnchor.y + curOY;
+        if (!l.wsp && !l.subt && ls.prevWorldX !== null && ls.particles.length > 0) {
+          const dxW = curWX - ls.prevWorldX;
+          const dyW = curWY - ls.prevWorldY;
+          if (Math.abs(dxW) > 0.01 || Math.abs(dyW) > 0.01) {
+            for (const pt of ls.particles) {
+              pt.x += dxW;
+              pt.y += dyW;
+              if (pt.trail) {
+                for (const tp of pt.trail) {
+                  tp.x += dxW;
+                  tp.y += dyW;
+                }
+              }
+            }
+          }
+        }
+        ls.prevWorldX = curWX;
+        ls.prevWorldY = curWY;
 
         // When an AnimationClip activates a previously-inactive GameObject (e.g. Bahamut beam_main at 1.333s,
         // Odin slash at 3.0s, Leviathan wave01..03 at 1.0/1.5/2.167s), start its particle clock right then!
@@ -1294,6 +1436,8 @@
       const tl = ts.cfg;
       const pts = ts.points;
       if (pts.length < 2) return;
+      const nodeSt = this.getActiveNodeWorld(inst, tl.nid, tl.p, [1, 1], 0, tl.a);
+      const emisMult = clamp(nodeSt.emisMult ?? 1, 0, 3.5);
       const lifeSec = Math.max(0.08, tl.t || 0.4);
       const isAdd = (tl.m?.b || "additive") === "additive";
       const baseCol = tl.m?.c?._Color || tl.m?.c?._TintColor || [1, 1, 1, 1];
@@ -1311,7 +1455,7 @@
         const frac = clamp((inst.t - p0.t) / lifeSec, 0, 1);
         const wMult = tl.wc && tl.wc.length > 0 ? evalFadeCurve(tl.wc, frac) : 1 - frac;
         const gc = tl.cg ? evalGradient(tl.cg, frac) : [1, 1, 1, 1 - frac];
-        const alpha = clamp(gc[3] * baseCol[3] * (1 - frac * 0.65), 0, 1);
+        const alpha = clamp(gc[3] * baseCol[3] * (1 - frac * 0.65) * (0.55 + 0.45 * emisMult), 0, 1);
         if (alpha <= 0.02) continue;
 
         const r = Math.round(clamp(gc[0] * baseCol[0], 0, 1) * 255);
@@ -1344,7 +1488,11 @@
       const isSub = mat.b === "subtract";
       const scroll = mat.sc || null;
       const hasScroll = !!(scroll && (Math.abs(scroll[0]) > 1e-4 || Math.abs(scroll[1]) > 1e-4));
+      const msc = mat.msc || null;
+      const nscr = mat.nscr || null;
       const nodeSt = this.getActiveNodeWorld(inst, l.nid, l.p, l.sc, l.rz, l.a);
+      const emisBoost = clamp(nodeSt.emisMult ?? 1, 0, 3.5);
+      const hasMaskMod = !!(msc || Math.abs(nodeSt.mox || 0) > 1e-3 || Math.abs(nodeSt.moy || 0) > 1e-3);
 
       ctx.save();
       ctx.globalCompositeOperation = isAdd ? "lighter" : isSub ? "multiply" : "source-over";
@@ -1356,14 +1504,23 @@
         const cr = pt.startCol[0] * colOver[0];
         const cg = pt.startCol[1] * colOver[1];
         const cb = pt.startCol[2] * colOver[2];
-        let ca = clamp(pt.startCol[3] * colOver[3], 0, 1);
+        let ca = clamp(pt.startCol[3] * colOver[3] * (emisBoost !== 1 ? 0.55 + 0.45 * emisBoost : 1), 0, 1);
 
-        // Phase 17: LastEffectMaster DISSOLVE_ON (508 layers) smooth threshold dissolve tail
+        // Phase 17+19: LastEffectMaster DISSOLVE_ON + animated _DissolveOffset curve
         let disScale = 1.0;
-        if (mat.dis && frac > 0.52) {
+        if (nodeSt.disOff !== null) {
+          const disFade = clamp(1 - nodeSt.disOff, 0, 1);
+          ca *= disFade;
+          disScale *= 0.86 + 0.14 * disFade;
+        } else if (mat.dis && frac > 0.52) {
           const disFade = clamp((1 - frac) / 0.48, 0, 1);
           ca *= disFade * disFade;
           disScale = 0.84 + 0.16 * disFade;
+        }
+        // Phase 19: MASK_SCROLL_ON / animated _MOffsetX/Y soft wipe shimmer
+        if (hasMaskMod) {
+          const mPh = (msc ? (msc[0] + msc[1]) * pt.age : 0) + (nodeSt.mox || 0) + (nodeSt.moy || 0);
+          ca *= clamp(0.74 + 0.26 * Math.cos(mPh * Math.PI), 0.35, 1.0);
         }
         if (ca <= 0.01) continue;
 
@@ -1393,7 +1550,9 @@
           ctx.restore();
         }
 
-        const szMult = (l.sol ? Math.max(0.02, evalCurveAt(l.sol, frac)) : 1) * disScale;
+        // Phase 19: SCALE_WITH_ALPHA_ON (117 layers) scales quad radius cleanly with alpha envelope
+        const swaMult = mat.swa ? clamp(0.35 + 0.65 * ca, 0.25, 1.0) : 1.0;
+        const szMult = (l.sol ? Math.max(0.02, evalCurveAt(l.sol, frac)) : 1) * disScale * swaMult;
         let drawW = clamp(pt.baseW * szMult, 2, 420);
         let drawH = clamp(pt.baseH * szMult, 2, 340);
         let drawRot = pt.rot;
@@ -1405,6 +1564,26 @@
             drawRot = Math.atan2(pt.vy, pt.vx) + Math.PI / 2;
             const stretch = clamp(Math.abs(l.lsc || 2.0) + (l.vsc || 0) * (spd / 55), 1.0, 9.0);
             drawH = clamp(drawH * stretch, 4, 320);
+          }
+        } else if (l.rm === 4 && l.mesh) {
+          // Phase 19: 3D Effect Mesh Particle archetype shaping (179 indexed meshes -> 466 layers!)
+          if (l.mesh === "cylinder" || l.mesh === "chain") {
+            drawH = clamp(drawH * 1.85, 6, 360);
+          } else if (l.mesh === "wave") {
+            drawW = clamp(drawW * 1.55, 6, 420);
+            drawH = clamp(drawH * 0.78, 4, 240);
+          } else if (l.mesh === "slash") {
+            drawW = clamp(drawW * 1.38, 6, 360);
+            drawH = clamp(drawH * 0.72, 4, 220);
+          } else if (l.mesh === "spike" || l.mesh === "cone") {
+            drawH = clamp(drawH * 1.6, 5, 320);
+            drawW = clamp(drawW * 0.78, 3, 220);
+          } else if (l.mesh === "ring" || l.mesh === "spiral") {
+            drawW = clamp(drawW * 1.15, 4, 380);
+            drawH = clamp(drawH * 1.15, 4, 340);
+          } else if (l.mesh === "dome") {
+            drawW = clamp(drawW * 1.25, 6, 380);
+            drawH = clamp(drawH * 0.92, 5, 280);
           }
         }
 
@@ -1453,12 +1632,14 @@
         if (surface && sw > 0 && sh > 0) {
           const tileX = mat.tl ? Math.max(1, Math.min(4, Math.round(mat.tl[0] || 1))) : 1;
           const tileY = mat.tl ? Math.max(1, Math.min(4, Math.round(mat.tl[1] || 1))) : 1;
-          if ((hasScroll || nodeSt.uvOx || nodeSt.uvOy) && (!uv.enabled || (uv.tiles_x <= 1 && uv.tiles_y <= 1))) {
-            // Animated tiled UV Scroll (LastEffectMaster _BaseScrollX / _BaseScrollY + _TileX/_TileY)!
+          if ((hasScroll || nscr || nodeSt.uvOx || nodeSt.uvOy) && (!uv.enabled || (uv.tiles_x <= 1 && uv.tiles_y <= 1))) {
+            // Animated tiled UV Scroll (LastEffectMaster _BaseScrollX / _BaseScrollY + _NoiseScroll + _TileX/_TileY)!
             const cellW = drawW / tileX;
             const cellH = drawH / tileY;
-            const uOff = (((scroll ? scroll[0] * pt.age : 0) + (nodeSt.uvOx || 0)) % 1 + 1) % 1;
-            const vOff = (((scroll ? -scroll[1] * pt.age : 0) + (nodeSt.uvOy || 0)) % 1 + 1) % 1;
+            const nOx = nscr ? nscr[0] * pt.age * 0.25 : 0;
+            const nOy = nscr ? -nscr[1] * pt.age * 0.25 : 0;
+            const uOff = (((scroll ? scroll[0] * pt.age : 0) + nOx + (nodeSt.uvOx || 0)) % 1 + 1) % 1;
+            const vOff = (((scroll ? -scroll[1] * pt.age : 0) + nOy + (nodeSt.uvOy || 0)) % 1 + 1) % 1;
             const oxPx = uOff * cellW;
             const oyPx = vOff * cellH;
             ctx.beginPath();
@@ -1479,6 +1660,11 @@
             }
           } else {
             ctx.drawImage(surface, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
+          }
+          // Phase 19: Animated _AEmission core glow boost pass when > 1.35
+          if (emisBoost > 1.35 && isAdd) {
+            ctx.globalAlpha = clamp(ca * (emisBoost - 1) * 0.35, 0, 0.55);
+            ctx.drawImage(surface, sx, sy, sw, sh, -drawW * 0.42, -drawH * 0.42, drawW * 0.84, drawH * 0.84);
           }
         } else {
           ctx.fillStyle = `rgb(${Math.round(cr * 255)}, ${Math.round(cg * 255)}, ${Math.round(cb * 255)})`;
@@ -1516,10 +1702,11 @@
       const lname = (sl.n || "").toLowerCase();
       const isAddGlow = lname.includes("add") || lname.includes("white") || sl.b === "additive";
 
-      // Resolve RGBA color: AnimationClip m_Color curves override static SpriteRenderer m_Color!
+      // Resolve RGBA color: AnimationClip m_Color & _AEmission curves override static SpriteRenderer m_Color!
       const baseC = sl.col || [1, 1, 1, 1];
       const animC = nodeSt.col;
-      let alpha = animC && animC[3] !== null ? animC[3] : baseC[3];
+      const emisBoost = clamp(nodeSt.emisMult ?? 1, 0, 3.5);
+      let alpha = (animC && animC[3] !== null ? animC[3] : baseC[3]) * (emisBoost !== 1 ? 0.55 + 0.45 * emisBoost : 1);
       const flipX = nodeSt.flipX !== null ? nodeSt.flipX : !!sl.fx;
 
       let dx = STAGE_W * 0.5;
@@ -1620,16 +1807,20 @@
             ctx.restore();
           }
         } else if (s.type_name === "Raster") {
-          // REAL SNES Mode-7 / horizontal scanline wave pixel displacement (Ifrit, Phoenix, Leviathan!)
+          // REAL SNES Mode-7 / horizontal scanline wave pixel displacement driven by exact EffectProperty RasterStatus (freq, amp_x, amp_y, speed)!
           const sctx = this._ensureFxScratch();
           if (sctx && ctx.canvas) {
             try {
               sctx.clearRect(0, 0, STAGE_W, STAGE_H);
               sctx.drawImage(ctx.canvas, 0, 0, STAGE_W, STAGE_H, 0, 0, STAGE_W, STAGE_H);
-              const amp = 5.5 * Math.max(0.35, w);
+              const rst = Array.isArray(s.raster) && s.raster.length >= 4 ? s.raster : null;
+              const freq = rst ? clamp((rst[0] || 0.15) * 0.75, 0.05, 0.42) : 0.16;
+              const ampBase = rst ? clamp(Math.max(Math.abs(rst[1] || 0), Math.abs(rst[2] || 0) * 0.6) * 2.2, 1.8, 12) : 5.5;
+              const spd = rst ? clamp((rst[3] || 2.0) * 4.2, 4, 28) : 17;
+              const amp = ampBase * Math.max(0.35, w);
               const stripH = 4;
               for (let y = 0; y < STAGE_H; y += stripH) {
-                const shift = Math.round(Math.sin(y * 0.16 + inst.t * 17) * amp);
+                const shift = Math.round(Math.sin(y * freq + inst.t * spd) * amp);
                 ctx.drawImage(this._fxScratch, 0, y, STAGE_W, stripH, shift, y, STAGE_W, stripH);
               }
             } catch (_e) {}

@@ -54,6 +54,8 @@
     blink: { txt: "분", bg: "#34b898" },
     regen: { txt: "Re", bg: "#29b859" },
     poison: { txt: "독", bg: "#8e33d4" },
+    venom: { txt: "맹", bg: "#6c24a8" },
+    blind: { txt: "암", bg: "#4a5368" },
     sleep: { txt: "수", bg: "#4e619e" },
     silence: { txt: "침", bg: "#7b5e8c" },
     confuse: { txt: "혼", bg: "#d44d8a" },
@@ -392,12 +394,15 @@
           .map((x) => `<option value="${x.an}">${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.tr ? ` TR:${x.tr}` : ""}${x.ac ? ` ANIM:${x.ac}` : ""}${x.sfx ? ` FX:${x.sfx}` : ""}${x.se ? ` SE:${x.se}` : ""} · ${x.dur}s)</option>`)
           .join("");
         const exOpts = extraIdx
-          .map((x) => `<option value="${x.an}">[이벤트] ${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.tr ? ` TR:${x.tr}` : ""}${x.ac ? ` ANIM:${x.ac}` : ""} · ${x.dur}s)</option>`)
+          .map((x) => {
+            const tag = x.an.startsWith("encount_") ? "[인카운터]" : "[이벤트]";
+            return `<option value="${x.an}">${tag} ${x.an} (PS:${x.ps}${x.spr ? ` SPR:${x.spr}` : ""}${x.tr ? ` TR:${x.tr}` : ""}${x.ac ? ` ANIM:${x.ac}` : ""} · ${x.dur}s)</option>`;
+          })
           .join("");
         this.selVfx.innerHTML =
           `<optgroup label="★ 대표 FF5 원작 연출 (${showcase.length}종)">${scOpts}</optgroup>` +
           `<optgroup label="전체 추출 전투 이펙트 (${allIdx.length}종)">${allOpts}</optgroup>` +
-          (extraIdx.length ? `<optgroup label="🌠 이벤트·필드 이펙트 (${extraIdx.length}종 · 472/472 완전복원)">${exOpts}</optgroup>` : "");
+          (extraIdx.length ? `<optgroup label="🌠 이벤트·필드·인카운터 VFX (${extraIdx.length}종 · 478/478 완전복원)">${exOpts}</optgroup>` : "");
         // Prefetch selected VFX's authentic SE WAV so clicking Play has 0ms audio latency
         this.selVfx.addEventListener("change", () => {
           const an = this.selVfx.value;
@@ -1408,6 +1413,7 @@
       this.loadImg(this.getBgPreset()?.src);
       this.loadImg(this.simData.sword_sprite);
       Object.values(this.simData.fx_sprites || {}).forEach((s) => this.loadImg(s));
+      Object.values(this.simData.condition_sprites || {}).forEach((s) => this.loadImg(s));
 
       this.units = { party, enemies };
       this.selectedEnemyIdx = enc.gimmick === "necrophobe" && enemies.length > 1 ? 1 : 0;
@@ -1441,7 +1447,20 @@
       this.particles = [];
       this.fxOverlays = [];
       this.popups = [];
-      if (this.vfxPlayer) this.vfxPlayer.clear();
+      if (this.vfxPlayer) {
+        this.vfxPlayer.clear();
+        if (withEncounterFx) {
+          const encVfxName = `encount_${this.encountType}`;
+          if (this.vfxPlayer.hasDef(encVfxName)) {
+            this.vfxPlayer.play(encVfxName, {
+              targets: [{ x: W * 0.5, y: STAGE_H * 0.5 }],
+              caster: { x: W * 0.5, y: STAGE_H * 0.5 },
+              isAll: true,
+              label: `인카운터 (${this.encountType})`,
+            });
+          }
+        }
+      }
       this.shakeTime = 0;
       this.flashAlpha = 0;
       this.dimAlpha = 0;
@@ -2271,12 +2290,16 @@
 
       psList.forEach((pl, idx) => {
         const m = pl.m || {};
+        const shp = pl.shp || {};
         const fl = [
           `ord:${pl.ord || 0}`,
           usageLabels[pl.u] || "",
           pl.dv > 0 ? `+${pl.dv}s` : "",
           pl.a === 0 ? "애니활성" : "",
-          pl.rm === 1 ? "스트레치" : pl.rm === 5 ? "None" : "",
+          pl.rm === 1 ? "스트레치" : pl.rm === 4 ? (pl.mesh ? `메쉬:${pl.mesh}` : "메쉬") : pl.rm === 5 ? "None" : "",
+          pl.wsp ? "월드" : "",
+          shp.enabled && shp.thick !== undefined && shp.thick < 0.99 ? "링" : "",
+          shp.enabled && shp.arc > 0 && shp.arc < 359 ? `호:${Math.round(shp.arc)}°` : "",
           pl.szy ? "3D크기" : "",
           pl.cv ? "드래그" : "",
           pl.ns ? "노이즈" : "",
@@ -2284,9 +2307,14 @@
           pl.frc ? "외력" : "",
           pl.subs ? `서브이미터(${pl.subs.length})` : "",
           pl.subt ? "서브타깃" : "",
+          m.nt ? "노이즈왜곡" : "",
+          m.pol ? "극좌표" : "",
           m.mt ? "마스크" : "",
+          m.msc ? "마스크스크롤" : "",
           m.ae ? "엣지발광" : "",
           m.co ? "컷오프" : "",
+          m.ar ? "감알파" : "",
+          m.swa ? "알파스케일" : "",
           m.px ? "픽셀화" : "",
           m.cr ? "감색" : "",
           m.tl ? `타일(${m.tl[0]}x${m.tl[1]})` : "",
@@ -2299,7 +2327,8 @@
       });
 
       sfxList.forEach((s, idx) => {
-        const fl = `delay:${s.delay}s · play:${s.play}s · target:${s.target}`;
+        const rstStr = Array.isArray(s.raster) && s.raster.length >= 4 ? ` · raster:${s.raster.join("/")}` : "";
+        const fl = `delay:${s.delay}s · play:${s.play}s · target:${s.target}${rstStr}`;
         addRow(`sfx:${idx}`, "vfx-tag-sfx", "FX", s.type_name || `fx_${idx}`, fl, "");
       });
 
@@ -3545,15 +3574,37 @@
           ctx.drawImage(img, Math.round(pc.x - 21), drawY, 42, 42);
           ctx.restore();
 
-          // Poison subtle violet pulse overlay
-          if (pc.hp > 0 && pc.statuses.has("poison") && Math.sin(nowSec * 7 + pc.idx) > 0.35) {
-            ctx.save();
-            ctx.globalCompositeOperation = "lighter";
-            ctx.fillStyle = "rgba(176, 82, 255, 0.28)";
-            ctx.beginPath();
-            ctx.arc(pc.x, pc.y + floatY, 15, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+          // Phase 19: Authentic condition_effect_assets_all Blind (dark sunglasses) & Poison/Venom (floating bubbles) PNG sprites!
+          if (pc.hp > 0 && pc.statuses.has("blind")) {
+            const blindSrc = this.simData.condition_sprites?.blind;
+            const blindImg = blindSrc ? this.loadImg(blindSrc) : null;
+            if (blindImg && blindImg.complete && blindImg.naturalWidth > 0) {
+              ctx.save();
+              ctx.imageSmoothingEnabled = false;
+              ctx.drawImage(blindImg, Math.round(pc.x - 10), drawY + 11, 20, 7);
+              ctx.restore();
+            }
+          }
+          if (pc.hp > 0 && (pc.statuses.has("poison") || pc.statuses.has("venom"))) {
+            const isVen = pc.statuses.has("venom");
+            const pSrc = this.simData.condition_sprites?.[isVen ? "venom" : "poison"];
+            const pImg = pSrc ? this.loadImg(pSrc) : null;
+            if (pImg && pImg.complete && pImg.naturalWidth > 0) {
+              const pPhase = (nowSec * 1.4 + pc.idx * 0.37) % 1;
+              ctx.save();
+              ctx.imageSmoothingEnabled = false;
+              ctx.globalAlpha = Math.sin(pPhase * Math.PI) * 0.92;
+              ctx.drawImage(pImg, Math.round(pc.x - 13), Math.round(drawY - 2 - pPhase * 12), 26, 26);
+              ctx.restore();
+            } else if (Math.sin(nowSec * 7 + pc.idx) > 0.35) {
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
+              ctx.fillStyle = "rgba(176, 82, 255, 0.28)";
+              ctx.beginPath();
+              ctx.arc(pc.x, pc.y + floatY, 15, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
           }
 
           // Sleep floating Zzz indicator

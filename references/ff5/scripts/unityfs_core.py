@@ -328,8 +328,76 @@ def encode_png(width: int, height: int, pixels: bytes, color_type: int, flip_y: 
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
 
 
+_ETC1_MOD = (
+    (2, 8, -2, -8),
+    (5, 17, -5, -17),
+    (9, 29, -9, -29),
+    (13, 42, -13, -42),
+    (18, 60, -18, -60),
+    (24, 80, -24, -80),
+    (33, 106, -33, -106),
+    (47, 183, -47, -183),
+)
+
+
+def _decode_etc1_rgb4(w: int, h: int, data: bytes) -> bytes:
+    """Pure-Python Khronos ETC1 (Unity TextureFormat 34 ETC_RGB4) -> RGB24 bytes."""
+    bw = (w + 3) // 4
+    bh = (h + 3) // 4
+    out = bytearray(w * h * 3)
+    off = 0
+    for by in range(bh):
+        for bx in range(bw):
+            if off + 8 > len(data):
+                break
+            hi, lo = struct.unpack_from(">II", data, off)
+            off += 8
+            diff = (hi >> 1) & 1
+            flip = hi & 1
+            t0 = _ETC1_MOD[(hi >> 5) & 7]
+            t1 = _ETC1_MOD[(hi >> 2) & 7]
+            if diff:
+                r0 = (hi >> 27) & 31
+                g0 = (hi >> 19) & 31
+                b0 = (hi >> 11) & 31
+                dr = ((hi >> 24) & 7) - (((hi >> 24) & 4) << 1)
+                dg = ((hi >> 16) & 7) - (((hi >> 16) & 4) << 1)
+                db = ((hi >> 8) & 7) - (((hi >> 8) & 4) << 1)
+                r1 = max(0, min(31, r0 + dr))
+                g1 = max(0, min(31, g0 + dg))
+                b1 = max(0, min(31, b0 + db))
+                c0 = ((r0 << 3) | (r0 >> 2), (g0 << 3) | (g0 >> 2), (b0 << 3) | (b0 >> 2))
+                c1 = ((r1 << 3) | (r1 >> 2), (g1 << 3) | (g1 >> 2), (b1 << 3) | (b1 >> 2))
+            else:
+                r0, r1 = (hi >> 28) & 15, (hi >> 24) & 15
+                g0, g1 = (hi >> 20) & 15, (hi >> 16) & 15
+                b0, b1 = (hi >> 12) & 15, (hi >> 8) & 15
+                c0 = ((r0 << 4) | r0, (g0 << 4) | g0, (b0 << 4) | b0)
+                c1 = ((r1 << 4) | r1, (g1 << 4) | g1, (b1 << 4) | b1)
+            for py in range(4):
+                y = by * 4 + py
+                if y >= h:
+                    continue
+                for px in range(4):
+                    x = bx * 4 + px
+                    if x >= w:
+                        continue
+                    idx = px * 4 + py
+                    lsb = (lo >> idx) & 1
+                    msb = (lo >> (idx + 16)) & 1
+                    sel = (msb << 1) | lsb
+                    sub = (py >= 2) if flip else (px >= 2)
+                    br, bg, bb = c1 if sub else c0
+                    mod = (t1 if sub else t0)[sel]
+                    o = (y * w + x) * 3
+                    out[o] = 0 if br + mod < 0 else 255 if br + mod > 255 else br + mod
+                    out[o + 1] = 0 if bg + mod < 0 else 255 if bg + mod > 255 else bg + mod
+                    out[o + 2] = 0 if bb + mod < 0 else 255 if bb + mod > 255 else bb + mod
+    return bytes(out)
+
+
 def texture_to_png(tex: Texture2DInfo, raw_bytes: bytes) -> Optional[bytes]:
-    """Convert uncompressed Unity Texture2D pixel bytes into PNG bytes if supported."""
+    """Convert Unity Texture2D pixel bytes into PNG bytes (RGBA32/RGB24/ARGB32/BGRA32/Alpha8/ETC_RGB4)."""
     fmt = tex.texture_format
     w, h = tex.width, tex.height
     if w <= 0 or h <= 0:
@@ -338,6 +406,9 @@ def texture_to_png(tex: Texture2DInfo, raw_bytes: bytes) -> Optional[bytes]:
         return encode_png(w, h, raw_bytes, color_type=6, flip_y=True)
     if fmt == 3:  # RGB24
         return encode_png(w, h, raw_bytes, color_type=2, flip_y=True)
+    if fmt == 34:  # ETC_RGB4 (Khronos ETC1)
+        rgb = _decode_etc1_rgb4(w, h, raw_bytes)
+        return encode_png(w, h, rgb, color_type=2, flip_y=True)
     if fmt == 1:  # Alpha8 -> grayscale
         return encode_png(w, h, raw_bytes, color_type=0, flip_y=True)
     if fmt == 5:  # ARGB32 -> RGBA32

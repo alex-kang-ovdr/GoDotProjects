@@ -17,7 +17,7 @@
         </div>
       </div>
       <div class="hero-actions">
-        <button id="openStudioBtn" type="button" class="studio-hero-btn" title="472종 원작 VFX · 536종 무클리핑 SE · 21곡 BGM 인터랙티브 스튜디오">🎬🔊 VFX·사운드 스튜디오</button>
+        <button id="openStudioBtn" type="button" class="studio-hero-btn" title="478종 원작 VFX(전투·이벤트·인카운터) · 536종 무클리핑 SE · 21곡 BGM 인터랙티브 스튜디오">🎬🔊 VFX·사운드 스튜디오</button>
         <div class="segmented" id="langToggle" role="group" aria-label="언어 표시">
           <button data-lang="ko" class="active">한국어</button>
           <button data-lang="both">한/영</button>
@@ -157,7 +157,7 @@
           </select>
         </div>
         <div class="sim-vfx-bar">
-          <span class="sim-vfx-label">✨ 원작 VFX·SE (472종)</span>
+          <span class="sim-vfx-label">✨ 원작 VFX·SE (478종)</span>
           <select id="simVfxSelect" aria-label="원작 VFX 연출 선택"></select>
           <button id="simPlayVfxBtn" type="button" class="ghost-btn compact-btn">✨ VFX+SE 재생</button>
           <button id="simStudioToggleBtn" type="button" class="ghost-btn compact-btn" title="VFX+SE 파형 타임라인 · 전체 536 SE · 21곡 BGM 주크박스">🎬🔊 스튜디오</button>
@@ -190,7 +190,7 @@
             <button id="studioPlaySeOnlyBtn" type="button" class="ghost-btn compact-btn">🔊 SE 큐만 재생</button>
             <button id="studioPlayCritBtn" type="button" class="ghost-btn compact-btn hidden">⚡ 크리티컬 SE</button>
             <label class="toggle-chip"><input type="checkbox" id="studioLoopVfxCheck" /><span>🔁 자동 반복</span></label>
-            <span id="studioTlMeta" class="studio-meta-pill">SEAD sabf_vol · 클리핑 0/536 · 472종 ef_*.bundle</span>
+            <span id="studioTlMeta" class="studio-meta-pill">SEAD sabf_vol · 클리핑 0/536 · 478종 Unity VFX</span>
           </div>
           <div id="studioTimelineBox" class="studio-timeline-box"></div>
         </div>
@@ -208,7 +208,7 @@
               <option value="0.25">프레임 분석 0.25x</option>
             </select>
             <button id="studioResetLayersBtn" type="button" class="ghost-btn compact-btn">👁 전체 레이어 표시</button>
-            <span id="studioLayerSummary" class="studio-meta-pill">Scene Graph · AnimationClip · Shuriken v4</span>
+            <span id="studioLayerSummary" class="studio-meta-pill">Scene Graph · AnimationClip (877) · Shuriken &amp; Shader v6</span>
           </div>
           <div class="studio-scrub-bar">
             <span class="studio-scrub-label">🎞 프레임 스크러버</span>
@@ -233,8 +233,8 @@
           <div id="studioBgmList" class="studio-bgm-grid"></div>
           <div class="studio-extra-vfx-wrap">
             <div class="studio-extra-head">
-              <span>🌠 추가 추출 이벤트·필드 VFX (133종 · 클릭 시 캔버스 즉시 재생)</span>
-              <input id="studioExtraVfxSearch" type="search" placeholder="이벤트 VFX 필터 (예: ff5_e, crystal)..." autocomplete="off" />
+              <span>🌠 추가 추출 이벤트·필드·인카운터 VFX (139종 · 클릭 시 캔버스 즉시 재생)</span>
+              <input id="studioExtraVfxSearch" type="search" placeholder="이벤트/인카운터 VFX 필터 (예: encount, ff5_e, crystal)..." autocomplete="off" />
             </div>
             <div id="studioExtraVfxList" class="studio-extra-vfx-list"></div>
           </div>

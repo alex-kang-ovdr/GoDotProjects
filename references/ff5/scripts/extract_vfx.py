@@ -358,8 +358,33 @@ def _minmax_gradient(mmg: Optional[dict]) -> Dict[str, Any]:
     }
 
 
-def _build_global_asset_indices(zf: zipfile.ZipFile) -> Tuple[Dict[int, str], Dict[int, dict], Dict[int, dict]]:
-    """Index shaders_assets_all and effects_textures_assets_all once."""
+def _classify_mesh_arch(mesh_name: str) -> str:
+    n = (mesh_name or "").lower()
+    if any(k in n for k in ("cylinder", "beam", "pillar", "ray", "laser", "line")):
+        return "cylinder"
+    if any(k in n for k in ("cone", "funnel", "fan")):
+        return "cone"
+    if any(k in n for k in ("dome", "sphere", "orb", "shield", "barrier")):
+        return "dome"
+    if any(k in n for k in ("wave", "tsunami", "water")):
+        return "wave"
+    if any(k in n for k in ("slash", "arc", "crescent", "cut", "blade", "sword")):
+        return "slash"
+    if any(k in n for k in ("spiral", "tornado", "vortex", "whirl")):
+        return "spiral"
+    if any(k in n for k in ("ring", "circle", "torus")):
+        return "ring"
+    if any(k in n for k in ("spike", "ice", "crystal", "kunai", "needle", "lance", "arrow", "spear")):
+        return "spike"
+    if any(k in n for k in ("rock", "crater", "cube", "stone", "meteor", "debris")):
+        return "rock"
+    if any(k in n for k in ("chain", "ribbon", "rope")):
+        return "chain"
+    return "plane"
+
+
+def _build_global_asset_indices(zf: zipfile.ZipFile) -> Tuple[Dict[int, str], Dict[int, dict], Dict[int, dict], Dict[int, dict]]:
+    """Index shaders_assets_all, effects_textures_assets_all, and effects_meshes_assets_all once."""
     # 1. Shaders
     sh_bn = next(n for n in zf.namelist() if "shaders_assets_all_" in n)
     st, nodes = ufs.decompress_unityfs(zf.read(sh_bn))
@@ -411,7 +436,20 @@ def _build_global_asset_indices(zf: zipfile.ZipFile) -> Tuple[Dict[int, str], Di
             "ppu": _r3(val.get("m_PixelsToUnits", 100.0)),
         }
 
-    return shader_map, tex_map, sprite_map
+    # 3. Effects meshes (179 3D Effect Meshes from effects_meshes_assets_all!)
+    mesh_map: Dict[int, dict] = {}
+    mesh_bn = next((n for n in zf.namelist() if "effects_meshes_assets_all_" in n), None)
+    if mesh_bn:
+        st_m, nodes_m = ufs.decompress_unityfs(zf.read(mesh_bn))
+        cab_m = st_m[nodes_m[0].offset : nodes_m[0].offset + nodes_m[0].size]
+        sf_m = ufs.parse_serialized_file(cab_m)
+        for o in sf_m.objects:
+            if o.class_id == 43:
+                mname, _ = ufs._read_aligned_string(cab_m, o.offset)
+                if mname:
+                    mesh_map[o.path_id] = {"name": mname, "arch": _classify_mesh_arch(mname)}
+
+    return shader_map, tex_map, sprite_map, mesh_map
 
 
 # Official Last.Battle.Effect / Global.ReactitonType enum (Token 0x0200173e)
@@ -447,6 +485,7 @@ for _attr_str in (
     "InitialModule.startColor.maxColor.r", "InitialModule.startColor.maxColor.g",
     "InitialModule.startColor.maxColor.b", "InitialModule.startColor.maxColor.a",
     "InitialModule.startSize.scalar", "InitialModule.startSpeed.scalar",
+    "simulationSpeed", "looping",
 ):
     _ANIM_ATTR_NAMES[zlib.crc32(_attr_str.encode("utf-8")) & 0xFFFFFFFF] = _attr_str
 
@@ -564,6 +603,7 @@ def _parse_material(
     ext_kind: Dict[int, str],
     shader_map: Dict[int, str],
     tex_map: Dict[int, dict],
+    local_tex_map: Optional[Dict[int, dict]] = None,
 ) -> dict:
     sh_pptr = mat_val.get("m_Shader", {})
     sh_name = ""
@@ -583,12 +623,15 @@ def _parse_material(
         fid, pid = tp.get("m_FileID", 0), tp.get("m_PathID", 0)
         if pid == 0:
             return None
+        if fid == 0 and local_tex_map and pid in local_tex_map:
+            return local_tex_map[pid]
         if ext_kind.get(fid) == "tex" and pid in tex_map:
             return tex_map[pid]
         return None
 
     main_t = _resolve_tex("_MainTex")
     mask_t = _resolve_tex("_MaskTex")
+    noise_t = _resolve_tex("_NoiseTex")
     kws = [k for k in mat_val.get("m_ShaderKeywords", "").split() if k]
     kw_set = set(kws)
 
@@ -620,6 +663,10 @@ def _parse_material(
 
     use_mask = ("MASK_ON" in kw_set or floats.get("_UseMask", 0.0) >= 0.5) and bool(mask_t)
     mask_scroll_on = "MASK_SCROLL_ON" in kw_set or floats.get("_MaskScroll", 0.0) >= 0.5
+    use_noise = ("NOISE_ON" in kw_set or floats.get("_UseNoise", 0.0) >= 0.5) and bool(noise_t)
+    polar_on = "POLAR_ON" in kw_set
+    alpha_red_on = "ALPHA_REDUCTION_ON" in kw_set
+    scale_alpha_on = "SCALE_WITH_ALPHA_ON" in kw_set
     alpha_edge = "ALPHA_EDGE_ON" in kw_set or floats.get("_AlphaEdge", 0.0) >= 0.5
     cutoff_on = "CUTOFF_ON" in kw_set
     pixelate_on = "PIXELATE_ON" in kw_set
@@ -638,6 +685,13 @@ def _parse_material(
         "mask_texture": mask_t["file"] if use_mask else "",
         "use_mask": use_mask,
         "mask_scroll": [_r3(floats.get("_MaskScrollX", 0.0)), _r3(floats.get("_MaskScrollY", 0.0))] if (use_mask and mask_scroll_on) else [0.0, 0.0],
+        "noise_texture": noise_t["file"] if use_noise else "",
+        "use_noise": use_noise,
+        "noise_scale": _r3(floats.get("_NoiseScale", 0.2)) if use_noise else 0.0,
+        "noise_scroll": [_r3(floats.get("_NoiseScrollX", 0.0)), _r3(floats.get("_NoiseScrollY", 0.0))] if use_noise else [0.0, 0.0],
+        "polar": polar_on,
+        "alpha_reduction": alpha_red_on,
+        "scale_with_alpha": scale_alpha_on,
         "blend": blend,
         "src_blend": src_b,
         "dst_blend": dst_b,
@@ -658,6 +712,69 @@ def _parse_material(
     }
 
 
+def _decode_bundle_textures_to_png(
+    st: bytes,
+    nodes: list,
+    cab: bytes,
+    out_dir: Optional[Path],
+    prefix_tag: str = "",
+) -> Tuple[Dict[int, dict], Dict[int, dict]]:
+    """Decode any embedded Texture2D (cid=28) & Sprite (cid=213) inside a self-contained bundle (e.g. encount_* / condition_effect)."""
+    ress_map = {nd.name: st[nd.offset : nd.offset + nd.size] for nd in nodes[1:]}
+    sf = ufs.parse_serialized_file(cab)
+    local_tex_map: Dict[int, dict] = {}
+    for o in sf.objects:
+        if o.class_id != 28:
+            continue
+        ti = ufs.parse_texture2d(cab, o)
+        if not ti.name or ti.name.lower() == "screenshot":
+            continue
+        raw = ti.image_data
+        if not raw and ti.stream_size > 0:
+            rn = Path(ti.stream_path).name
+            rb = ress_map.get(rn) or (next(iter(ress_map.values())) if ress_map else b"")
+            if rb and ti.stream_offset + ti.stream_size <= len(rb):
+                raw = rb[ti.stream_offset : ti.stream_offset + ti.stream_size]
+        fname = f"{prefix_tag}{ti.name}.png" if prefix_tag else f"{ti.name}.png"
+        if out_dir is not None and raw:
+            png_bytes = ufs.texture_to_png(ti, raw)
+            if png_bytes:
+                out_dir.mkdir(parents=True, exist_ok=True)
+                (out_dir / fname).write_bytes(png_bytes)
+        local_tex_map[o.path_id] = {
+            "name": ti.name,
+            "file": fname,
+            "w": ti.width,
+            "h": ti.height,
+            "fmt": ti.texture_format,
+        }
+
+    parsed_spr, _, _ = parse_serialized_with_typetree(cab, want_cids={213})
+    local_sprite_map: Dict[int, dict] = {}
+    for pid, (_cid, _nc, val) in parsed_spr.items():
+        rd = val.get("m_RD", {})
+        tex_pid = rd.get("texture", {}).get("m_PathID", 0)
+        rect = val.get("m_Rect", {})
+        tinfo = local_tex_map.get(tex_pid)
+        if not tinfo:
+            continue
+        local_sprite_map[pid] = {
+            "name": val.get("m_Name", ""),
+            "tex_name": tinfo["name"],
+            "tex_file": tinfo["file"],
+            "tex_w": tinfo["w"],
+            "tex_h": tinfo["h"],
+            "rect": [
+                _r3(rect.get("x", 0.0)),
+                _r3(rect.get("y", 0.0)),
+                _r3(rect.get("width", 0.0)),
+                _r3(rect.get("height", 0.0)),
+            ],
+            "ppu": _r3(val.get("m_PixelsToUnits", 100.0)),
+        }
+    return local_tex_map, local_sprite_map
+
+
 def extract_single_vfx_bundle(
     bundle_bytes: bytes,
     asset_name: str,
@@ -665,13 +782,20 @@ def extract_single_vfx_bundle(
     shader_map: Dict[int, str],
     tex_map: Dict[int, dict],
     sprite_map: Dict[int, dict],
+    mesh_map: Optional[Dict[int, dict]] = None,
+    local_tex_out_dir: Optional[Path] = None,
 ) -> dict:
-    """Extract complete deduplicated VFX choreography (v3: Scene Graph + AnimationClips + Trails + Size3D + SubPrefab delays)."""
+    """Extract complete deduplicated VFX choreography (v6: Shaders+Noise/Polar+179 Meshes+Ring/Arc+Local/World+831 AnimTracks+Encount)."""
     st, nodes = ufs.decompress_unityfs(bundle_bytes)
     cab = st[nodes[0].offset : nodes[0].offset + nodes[0].size]
 
     want = {1, 4, 21, 74, 91, 95, 96, 114, 198, 199, 212}
     objs, externals, container = parse_serialized_with_typetree(cab, want_cids=want)
+
+    local_tex_map: Dict[int, dict] = {}
+    local_sprite_map: Dict[int, dict] = {}
+    if local_tex_out_dir is not None:
+        local_tex_map, local_sprite_map = _decode_bundle_textures_to_png(st, nodes, cab, local_tex_out_dir)
 
     ext_kind: Dict[int, str] = {}
     for idx, e in enumerate(externals, start=1):
@@ -688,7 +812,7 @@ def extract_single_vfx_bundle(
     materials: Dict[int, dict] = {}
     for pid, (cid, _nc, val) in objs.items():
         if cid == 21:
-            materials[pid] = _parse_material(val, ext_kind, shader_map, tex_map)
+            materials[pid] = _parse_material(val, ext_kind, shader_map, tex_map, local_tex_map)
 
     # Pre-index AnimatorControllers (91) -> AnimationClip PathIDs (74)
     ctrl_to_clips: Dict[int, List[int]] = {}
@@ -716,10 +840,11 @@ def extract_single_vfx_bundle(
             gopid = val.get("m_GameObject", {}).get("m_PathID", 0)
             comp_by_go.setdefault(gopid, {}).setdefault(cid, []).append(pid)
 
-    # Find canonical root Transform: EffectPrefab.prefab if present, else all root transforms
+    # Find canonical root Transform: EffectPrefab.prefab or EncountPrefab.prefab if present, else all root transforms
     root_tfs: List[int] = []
     for pid, cpath in container.items():
-        if cpath.lower().endswith("/effectprefab.prefab") and pid in tf_by_go:
+        clow = cpath.lower()
+        if (clow.endswith("/effectprefab.prefab") or clow.endswith("/encountprefab.prefab")) and pid in tf_by_go:
             root_tfs = [tf_by_go[pid]]
             break
     if not root_tfs:
@@ -850,6 +975,15 @@ def extract_single_vfx_bundle(
                     elif rname == "Cutting":
                         sfx_entry["cutting_height"] = _r3(sh.get("CuttingHeight", 0.5))
                         sfx_entry["cutting_range"] = _r3(sh.get("CuttingRange", 0.0))
+                    elif rname == "Raster":
+                        rs = ep.get("rasterStatus", {}) if isinstance(ep.get("rasterStatus"), dict) else {}
+                        amp = rs.get("amplitude", {}) if isinstance(rs.get("amplitude"), dict) else {}
+                        sfx_entry["raster"] = [
+                            _r3(rs.get("frequency", 0.1)),
+                            _r3(amp.get("x", 3.0)),
+                            _r3(amp.get("y", 1.0)),
+                            _r3(rs.get("speed", 2.0)),
+                        ]
                     screen_fx.append(sfx_entry)
 
         nid = len(scene_nodes)
@@ -1004,17 +1138,29 @@ def extract_single_vfx_bundle(
                                     textures_used.add(sp_obj["tex_file"])
                     uv_info["sprites"] = uv_sprites
 
-            # Check shape module
+            # Check shape module (Phase 19: preserve exact radiusThickness hollow rings & partial arc!)
             shape_info: Dict[str, Any] = {"enabled": bool(sh.get("enabled", False))}
             if shape_info["enabled"]:
                 rad = sh.get("radius", {})
+                arc_raw = sh.get("arc", {})
+                arc_val = _r3(arc_raw.get("value", 360.0) if isinstance(arc_raw, dict) else float(arc_raw or 360.0))
+                r_thick = _r3(sh.get("radiusThickness", 1.0))
                 shape_info.update({
                     "type": int(sh.get("type", 0)),
                     "radius": _r3(rad.get("value", 1.0) if isinstance(rad, dict) else float(rad or 0.0)),
                     "angle": _r3(sh.get("angle", 25.0)),
                     "scale": _vec3(sh.get("m_Scale")),
                     "pos": _vec3(sh.get("m_Position")),
+                    "thick": r_thick,
+                    "arc": arc_val,
                 })
+
+            rm_val = int(psr.get("m_RenderMode", 0))
+            mesh_info = None
+            if rm_val == 4 and mesh_map:
+                mp = psr.get("m_Mesh", {})
+                if ext_kind.get(mp.get("m_FileID", 0)) == "mesh":
+                    mesh_info = mesh_map.get(mp.get("m_PathID", 0))
 
             is_size3d = bool(im.get("size3D", False))
             layer = {
@@ -1024,11 +1170,14 @@ def extract_single_vfx_bundle(
                 "usage_type": cur_usage,
                 "delay_view": cur_delay_v,
                 "camera_type": cur_cam,
+                "world_space": int(ps.get("moveWithTransform", 0)) == 1,
                 "pos": list(w_pos),
                 "scale": list(w_scl),
                 "rot_z": w_rot_z,
                 "sorting_order": int(psr.get("m_SortingOrder", 0)),
-                "render_mode": int(psr.get("m_RenderMode", 0)),
+                "render_mode": rm_val,
+                "mesh_name": mesh_info["name"] if mesh_info else "",
+                "mesh_arch": mesh_info["arch"] if mesh_info else "",
                 "length_scale": _r3(psr.get("m_LengthScale", 2.0)),
                 "velocity_scale": _r3(psr.get("m_VelocityScale", 0.0)),
                 "duration": dur,
@@ -1068,6 +1217,13 @@ def extract_single_vfx_bundle(
                     "mask_texture": mat_info.get("mask_texture", ""),
                     "use_mask": mat_info.get("use_mask", False),
                     "mask_scroll": mat_info.get("mask_scroll", [0.0, 0.0]),
+                    "noise_texture": mat_info.get("noise_texture", ""),
+                    "use_noise": mat_info.get("use_noise", False),
+                    "noise_scale": mat_info.get("noise_scale", 0.0),
+                    "noise_scroll": mat_info.get("noise_scroll", [0.0, 0.0]),
+                    "polar": mat_info.get("polar", False),
+                    "alpha_reduction": mat_info.get("alpha_reduction", False),
+                    "scale_with_alpha": mat_info.get("scale_with_alpha", False),
                     "tex_w": mat_info.get("tex_w", 0),
                     "tex_h": mat_info.get("tex_h", 0),
                     "blend": mat_info.get("blend", "additive"),
@@ -1088,6 +1244,8 @@ def extract_single_vfx_bundle(
             }
             if mat_info.get("mask_texture"):
                 textures_used.add(mat_info["mask_texture"])
+            if mat_info.get("noise_texture"):
+                textures_used.add(mat_info["noise_texture"])
             particle_layers.append(layer)
 
         # 3. SpriteRenderer (212) — Summon bodies, trails, coins, props!
@@ -1095,8 +1253,12 @@ def extract_single_vfx_bundle(
             _, _, sr = objs[sr_pid]
             sp_pptr = sr.get("m_Sprite", {})
             sp_obj = None
-            if ext_kind.get(sp_pptr.get("m_FileID", 0)) == "tex":
-                sp_obj = sprite_map.get(sp_pptr.get("m_PathID", 0))
+            sp_fid = sp_pptr.get("m_FileID", 0)
+            sp_pid = sp_pptr.get("m_PathID", 0)
+            if sp_fid == 0 and sp_pid in local_sprite_map:
+                sp_obj = local_sprite_map[sp_pid]
+            elif ext_kind.get(sp_fid) == "tex":
+                sp_obj = sprite_map.get(sp_pid)
             mat_info = {}
             for mp in sr.get("m_Materials", []):
                 mpid = mp.get("m_PathID", 0)
@@ -1304,9 +1466,20 @@ def extract_single_vfx_bundle(
                             "m_Color.a": "col_a",
                             "m_FlipX": "flip_x",
                             "EmissionModule.rateOverTime.scalar": "rate",
+                            "InitialModule.startColor.maxColor.r": "p_r",
+                            "InitialModule.startColor.maxColor.g": "p_g",
+                            "InitialModule.startColor.maxColor.b": "p_b",
                             "InitialModule.startColor.maxColor.a": "p_alpha",
+                            "simulationSpeed": "sim_spd",
                             "mat._BaseOffsetX": "uv_ox",
                             "mat._BaseOffsetY": "uv_oy",
+                            "mat._MOffsetX": "mox",
+                            "mat._MOffsetY": "moy",
+                            "mat._AEmission": "emis",
+                            "mat._DissolveOffset": "dis_off",
+                            "mat._Color.r": "col_r",
+                            "mat._Color.g": "col_g",
+                            "mat._Color.b": "col_b",
                             "mat._Color.a": "col_a",
                         }.get(aname)
                         if prop_alias:
@@ -1448,7 +1621,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
             }
 
     with zipfile.ZipFile(apk_path, "r") as zf:
-        shader_map, tex_map, sprite_map = _build_global_asset_indices(zf)
+        shader_map, tex_map, sprite_map, mesh_map = _build_global_asset_indices(zf)
         all_bundles = [n for n in zf.namelist() if n.startswith("assets/assetpack/") and n.endswith(".bundle")]
         bundle_by_prefix: Dict[str, str] = {}
         for bn in all_bundles:
@@ -1477,6 +1650,13 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         total_cutoff = 0
         total_pixelate = 0
         total_tile = 0
+        total_noise_shader = 0
+        total_polar = 0
+        total_alpha_red = 0
+        total_mesh_ps = 0
+        total_hollow_ring = 0
+        total_partial_arc = 0
+        total_world_space = 0
         all_textures: Counter = Counter()
         blend_counts: Counter = Counter()
         missing_bundles: List[str] = []
@@ -1494,6 +1674,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                 shader_map=shader_map,
                 tex_map=tex_map,
                 sprite_map=sprite_map,
+                mesh_map=mesh_map,
             )
             (effects_dir / f"{key}.json").write_text(
                 json.dumps(data, ensure_ascii=False, separators=(",", ":")),
@@ -1534,6 +1715,22 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                     total_cutoff += 1
                 if pl["material"].get("pixelate"):
                     total_pixelate += 1
+                if pl["material"].get("use_noise"):
+                    total_noise_shader += 1
+                if pl["material"].get("polar"):
+                    total_polar += 1
+                if pl["material"].get("alpha_reduction"):
+                    total_alpha_red += 1
+                if pl.get("render_mode") == 4:
+                    total_mesh_ps += 1
+                if pl.get("world_space"):
+                    total_world_space += 1
+                shp = pl.get("shape", {})
+                if shp.get("enabled"):
+                    if shp.get("thick", 1.0) < 0.99:
+                        total_hollow_ring += 1
+                    if 0 < shp.get("arc", 360.0) < 359.0:
+                        total_partial_arc += 1
                 tl_uv = pl["material"].get("tile", [1.0, 1.0])
                 if abs(tl_uv[0] - 1.0) > 1e-2 or abs(tl_uv[1] - 1.0) > 1e-2:
                     total_tile += 1
@@ -1576,6 +1773,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
                     shader_map=shader_map,
                     tex_map=tex_map,
                     sprite_map=sprite_map,
+                    mesh_map=mesh_map,
                 )
                 (extra_dir / f"{prefix}.json").write_text(
                     json.dumps(data, ensure_ascii=False, separators=(",", ":")),
@@ -1598,21 +1796,72 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
             except Exception as exc:
                 extra_effects[prefix] = {"error": str(exc)}
 
+        # Phase 19: Extract ALL 6 authentic encount_*.bundle Unity VFXs + decode their embedded textures + condition_effect PNGs!
+        encount_dir = out_dir / "effects_encount"
+        encount_dir.mkdir(parents=True, exist_ok=True)
+        vfx_tex_png_dir = out_dir.parent / "assets" / "effects" / "effects_textures_png"
+        encount_effects: Dict[str, dict] = {}
+        encount_tracks = 0
+        for prefix in sorted(bundle_by_prefix):
+            if not prefix.startswith("encount_"):
+                continue
+            bn = bundle_by_prefix[prefix]
+            try:
+                data = extract_single_vfx_bundle(
+                    zf.read(bn),
+                    asset_name=prefix,
+                    csv_meta={"ids": [], "canonical_name": prefix, "position_type": 8, "display_type": 1, "se_asset_id": 13, "se_asset_id_2": 0, "critical_se_asset_id": 0},
+                    shader_map=shader_map,
+                    tex_map=tex_map,
+                    sprite_map=sprite_map,
+                    mesh_map=mesh_map,
+                    local_tex_out_dir=vfx_tex_png_dir,
+                )
+                (encount_dir / f"{prefix}.json").write_text(
+                    json.dumps(data, ensure_ascii=False, separators=(",", ":")),
+                    encoding="utf-8",
+                )
+                ea = sum(len(ac.get("tracks", [])) for ac in data["anim_clips"])
+                encount_tracks += ea
+                encount_effects[prefix] = {
+                    "duration": data["duration"],
+                    "particle_layer_count": len(data["particle_layers"]),
+                    "sprite_layer_count": len(data["sprite_layers"]),
+                    "anim_clip_count": len(data["anim_clips"]),
+                    "anim_track_count": ea,
+                    "textures": data["textures"],
+                }
+            except Exception as exc:
+                encount_effects[prefix] = {"error": str(exc)}
+
+        # Decode authentic condition_effect_assets_all status PNGs (Blind, Poison, Venom)!
+        condition_pngs: List[str] = []
+        cond_bn = bundle_by_prefix.get("condition_effect")
+        if cond_bn:
+            st_c, nodes_c = ufs.decompress_unityfs(zf.read(cond_bn))
+            cab_c = st_c[nodes_c[0].offset : nodes_c[0].offset + nodes_c[0].size]
+            ctex_map, _ = _decode_bundle_textures_to_png(st_c, nodes_c, cab_c, vfx_tex_png_dir)
+            condition_pngs = sorted(v["file"] for v in ctex_map.values())
+
     elapsed = round(time.time() - t0, 2)
     summary = {
-        "schema": "ff5_vfx_choreography_v5",
+        "schema": "ff5_vfx_choreography_v6",
         "source_apk": apk_path.name,
         "csv_rows": len(id_to_asset),
         "unique_effects_extracted": len(catalog_effects),
         "extra_event_effects_extracted": len(extra_effects),
         "total_ef_bundles_extracted": len(catalog_effects) + len(extra_effects),
+        "encount_effects_extracted": len(encount_effects),
+        "total_vfx_bundles_extracted": len(catalog_effects) + len(extra_effects) + len(encount_effects),
+        "condition_effect_pngs": condition_pngs,
+        "indexed_effect_meshes": len(mesh_map),
         "missing_bundles": missing_bundles,
         "total_particle_layers": total_ps,
         "total_sprite_layers": total_spr,
         "total_trail_layers": total_trails + extra_trails,
         "total_screen_fx": total_sfx,
-        "total_anim_clips": total_clips + sum(e.get("anim_clip_count", 0) for e in extra_effects.values() if isinstance(e, dict)),
-        "total_anim_tracks": total_anim_tracks + extra_tracks,
+        "total_anim_clips": total_clips + sum(e.get("anim_clip_count", 0) for e in extra_effects.values() if isinstance(e, dict)) + sum(e.get("anim_clip_count", 0) for e in encount_effects.values() if isinstance(e, dict)),
+        "total_anim_tracks": total_anim_tracks + extra_tracks + encount_tracks,
         "total_size3d_layers": total_size3d,
         "total_scrolling_layers": total_scrolling,
         "total_clamp_vel_layers": total_clamp_vel,
@@ -1626,6 +1875,13 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         "total_cutoff_layers": total_cutoff,
         "total_pixelate_layers": total_pixelate,
         "total_tile_layers": total_tile,
+        "total_noise_shader_layers": total_noise_shader,
+        "total_polar_layers": total_polar,
+        "total_alpha_red_layers": total_alpha_red,
+        "total_mesh_particle_layers": total_mesh_ps,
+        "total_hollow_ring_layers": total_hollow_ring,
+        "total_partial_arc_layers": total_partial_arc,
+        "total_world_space_layers": total_world_space,
         "unique_textures_referenced": len(all_textures),
         "blend_modes": dict(blend_counts),
         "top_textures": all_textures.most_common(25),
@@ -1633,6 +1889,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
         "id_to_asset": {str(k): v for k, v in sorted(id_to_asset.items())},
         "effects": catalog_effects,
         "extra_effects": extra_effects,
+        "encount_effects": encount_effects,
     }
     (out_dir / "vfx_catalog.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2),
@@ -1642,7 +1899,7 @@ def extract_all_vfx(apk_path: Path, csv_path: Path, out_dir: Path) -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Extract all FF5 Pixel Remaster battle VFX choreographies (v4).")
+    ap = argparse.ArgumentParser(description="Extract all FF5 Pixel Remaster VFX choreographies (v6).")
     ap.add_argument("--apk", default=ufs.DEFAULT_APK_PATH)
     ap.add_argument("--csv", default=str(DEFAULT_CSV_PATH))
     ap.add_argument("--out", default=str(DEFAULT_OUT_DIR))
@@ -1650,9 +1907,9 @@ def main() -> None:
 
     res = extract_all_vfx(Path(args.apk), Path(args.csv), Path(args.out))
     print(f"[extract_vfx] Done in {res['elapsed_sec']}s (schema={res['schema']}):")
-    print(f"  Effects extracted : {res['unique_effects_extracted']} battle + {res['extra_event_effects_extracted']} event = {res['total_ef_bundles_extracted']}/472 (missing={len(res['missing_bundles'])})")
-    print(f"  Particle layers   : {res['total_particle_layers']} (size3D={res['total_size3d_layers']}, UV-scroll={res['total_scrolling_layers']}, drag={res['total_clamp_vel_layers']}, noise={res['total_noise_layers']}, pTrail={res['total_p_trail_layers']}, force={res['total_force_layers']}, subEmit={res['total_sub_emitter_layers']}, dissolve={res['total_dissolve_layers']}, mask={res['total_mask_layers']}, edge={res['total_alpha_edge_layers']}, cutoff={res['total_cutoff_layers']}, pixel={res['total_pixelate_layers']}, tile={res['total_tile_layers']})")
-    print(f"  Sprite / Trail    : {res['total_sprite_layers']} sprites, {res['total_trail_layers']} TrailRenderers")
+    print(f"  Effects extracted : {res['unique_effects_extracted']} battle + {res['extra_event_effects_extracted']} event + {res['encount_effects_extracted']} encount = {res['total_vfx_bundles_extracted']}/478 (missing={len(res['missing_bundles'])})")
+    print(f"  Particle layers   : {res['total_particle_layers']} (meshes={res['total_mesh_particle_layers']}/{res['indexed_effect_meshes']}idx, worldSpace={res['total_world_space_layers']}, ring={res['total_hollow_ring_layers']}, arc={res['total_partial_arc_layers']}, noiseShader={res['total_noise_shader_layers']}, polar={res['total_polar_layers']}, alphaRed={res['total_alpha_red_layers']})")
+    print(f"  Sprite / Trail    : {res['total_sprite_layers']} sprites, {res['total_trail_layers']} TrailRenderers | conditionPNGs={res['condition_effect_pngs']}")
     print(f"  Screen FX         : {res['total_screen_fx']}")
     print(f"  AnimationClips    : {res['total_anim_clips']} clips, {res['total_anim_tracks']} decoded keyframe tracks!")
     print(f"  Textures used     : {res['unique_textures_referenced']} unique PNGs")

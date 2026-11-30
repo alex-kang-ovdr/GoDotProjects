@@ -1327,6 +1327,10 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
         ("ef_ff5_zeninage", "🪙 동전 던지기 (사무라이)"),
         ("ef_ff0_curaga", "💚 케알가 (백마법)"),
         ("ef_ff0_fire", "🔥 파이어 (흑마법 Lv.1)"),
+        ("ef_ff5_graviga", "🌀 그라비가 (시공 · 극좌표 POLAR_ON 소용돌이)"),
+        ("ef_ff5_lastbossend", "🌌 네오 엑스데스 소멸 (최종보스 디졸브)"),
+        ("encount_bossec", "⚡ 차원의 틈 보스 인카운터 (실제 Unity VFX)"),
+        ("encount_dungeon", "💎 던전 파편 인카운터 (3D 7메쉬 파쇄)"),
     ]
     # Load Phase 13 + Phase 15 Authentic VFX Audio & Battle BGM manifest (artifacts/ff5/vfx/vfx_audio_manifest.json)
     vfx_audio_manifest_path = vfx_root / "vfx_audio_manifest.json"
@@ -1427,6 +1431,27 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 msc = m.get("mask_scroll", [0.0, 0.0])
                 if msc and (abs(msc[0]) > 1e-4 or abs(msc[1]) > 1e-4):
                     m_out["msc"] = msc
+            if m.get("use_noise") and m.get("noise_texture"):
+                nt_name = m["noise_texture"]
+                m_out["nt"] = nt_name
+                if nt_name not in vfx_textures_copied:
+                    sp_n = vfx_png_src / nt_name
+                    if sp_n.exists():
+                        dst_n = vfx_png_out / nt_name
+                        if not dst_n.exists() or dst_n.stat().st_size != sp_n.stat().st_size:
+                            shutil.copy2(sp_n, dst_n)
+                        vfx_textures_copied.add(nt_name)
+                if m.get("noise_scale", 0.0) > 0:
+                    m_out["nsc"] = m["noise_scale"]
+                nscr = m.get("noise_scroll", [0.0, 0.0])
+                if nscr and (abs(nscr[0]) > 1e-4 or abs(nscr[1]) > 1e-4):
+                    m_out["nscr"] = nscr
+            if m.get("polar"):
+                m_out["pol"] = 1
+            if m.get("alpha_reduction"):
+                m_out["ar"] = 1
+            if m.get("scale_with_alpha"):
+                m_out["swa"] = 1
             if m.get("alpha_edge"):
                 m_out["ae"] = 1
                 if m.get("edge_width", 0.0) > 0:
@@ -1481,6 +1506,12 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             if pl.get("render_mode") == 1:
                 ps_item["lsc"] = pl.get("length_scale", 2.0)
                 ps_item["vsc"] = pl.get("velocity_scale", 0.0)
+            if pl.get("render_mode") == 4 and pl.get("mesh_arch"):
+                ps_item["mesh"] = pl["mesh_arch"]
+                if pl.get("mesh_name"):
+                    ps_item["mn"] = pl["mesh_name"]
+            if pl.get("world_space"):
+                ps_item["wsp"] = 1
             if pl.get("clamp_vel"):
                 ps_item["cv"] = pl["clamp_vel"]
             if pl.get("noise"):
@@ -1633,6 +1664,33 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
                 vfx_bundle[an] = _compact_vfx(vd, is_extra=True)
                 vfx_extra_keys.add(an)
 
+    # Phase 19: Also bundle ALL 6 authentic encount_*.bundle Unity VFXs (472 + 6 = 478/478!)
+    vfx_encount_dir = vfx_root / "effects_encount"
+    vfx_encount_keys: Set[str] = set()
+    if vfx_encount_dir.exists():
+        for jf in sorted(vfx_encount_dir.glob("*.json")):
+            vd = json.loads(jf.read_text(encoding="utf-8"))
+            an = vd["asset_name"]
+            if an not in vfx_bundle:
+                vfx_bundle[an] = _compact_vfx(vd, is_extra=True)
+                vfx_extra_keys.add(an)
+                vfx_encount_keys.add(an)
+
+    # Phase 19: Bundle authentic condition_effect_assets_all Status Sprites (Blind, Poison, Venom)!
+    condition_sprites: Dict[str, str] = {}
+    for skey, fname in (
+        ("blind", "Common_Conditon_Effect_Blind.png"),
+        ("poison", "Common_Conditon_Effect_Poison.png"),
+        ("venom", "Common_Conditon_Effect_Venom.png"),
+    ):
+        sp_c = vfx_png_src / fname
+        if sp_c.exists():
+            dst_c = vfx_png_out / fname
+            if not dst_c.exists() or dst_c.stat().st_size != sp_c.stat().st_size:
+                shutil.copy2(sp_c, dst_c)
+            vfx_textures_copied.add(fname)
+            condition_sprites[skey] = f"sprites/vfx/{fname}"
+
     # Phase 15: Bundle ALL audible SEs (527/536 non-silent WAVs) for the full VFX & Sound Studio!
     se_group_counts: collections.Counter = collections.Counter()
     se_catalog_list: List[dict] = []
@@ -1746,6 +1804,7 @@ def build_catalog(data_root: Path, assets_root: Path, frontend_src: Path, out_di
             "armors": sim_armors,
             "chanting_vfx": p14.get("chanting_vfx", {}),
             "status_vfx": p14.get("status_vfx", {}),
+            "condition_sprites": condition_sprites,
             "random_tables": p14.get("random_tables", {}),
             "encounters": encounters_spec,
             "monsters": encounters_spec,  # backward-compatible alias
