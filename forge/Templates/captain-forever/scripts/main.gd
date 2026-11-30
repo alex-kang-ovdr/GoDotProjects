@@ -827,7 +827,7 @@ func fire_primary_at(target: Vector2) -> void:
 		if fired_sfx.is_empty():
 			fired_sfx = CosmoteerSfx.sfx_for_weapon_kind(str(shot.get("kind", "laser")))
 		if combat_fx != null and (s_idx % fx_stride == 0):
-			combat_fx.spawn_muzzle(shot.position, (shot.velocity as Vector2) - player.linear_velocity, shot.color, 1.0)
+			combat_fx.spawn_muzzle_for_shot(shot, (shot.velocity as Vector2) - player.linear_velocity)
 	if not fired_sfx.is_empty() and cosmo_sfx != null:
 		cosmo_sfx.play(fired_sfx)
 
@@ -846,7 +846,7 @@ func fire_missile_at(target: Vector2) -> void:
 	if cosmo_sfx != null:
 		cosmo_sfx.play("shot_missile")
 	if combat_fx != null:
-		combat_fx.spawn_muzzle(shot.position, (shot.velocity as Vector2) - player.linear_velocity, shot.color, 1.45)
+		combat_fx.spawn_muzzle_for_shot(shot, (shot.velocity as Vector2) - player.linear_velocity)
 
 func handle_hud_weapon(kind: String) -> void:
 	if gameplay_blocked() or player_destroyed: return
@@ -1038,8 +1038,15 @@ func update_enemy_combat() -> void:
 			narrative_events["first_hostile"] = true
 			queue_dialogue(NarrativeScript.entry("first_hostile"))
 		if enemy.can_fire_at_player() and enemy.ready_to_fire():
+			var e_sfx := ""
 			for shot in enemy.fire_primary_weapons(player.global_position):
 				spawn_projectile(shot)
+				if e_sfx.is_empty():
+					e_sfx = CosmoteerSfx.sfx_for_weapon_kind(str(shot.get("kind", "laser")))
+				if combat_fx != null:
+					combat_fx.spawn_muzzle_for_shot(shot, (shot.velocity as Vector2) - enemy.linear_velocity)
+			if not e_sfx.is_empty() and cosmo_sfx != null:
+				cosmo_sfx.play(e_sfx)
 	var nearest := selected_enemy()
 	if nearest != null and not nearest.is_attacking_player(): nearest = null
 	if nearest != null and not player.is_within_surface_range(nearest, 620.0):
@@ -1098,7 +1105,7 @@ func resolve_projectile_hits(delta: float = 0.0) -> void:
 		if cosmo_sfx != null and shield_blocked:
 			cosmo_sfx.play("shield_hit")
 		if combat_fx != null:
-			combat_fx.spawn_hit(impact_world, node.velocity, node.tint, shield_blocked, eff_dmg)
+			combat_fx.spawn_hit(impact_world, node.velocity, node.tint, shield_blocked, eff_dmg, node.hit_sprite)
 
 		# Cosmoteer 레일건/고돌파 탄종 장갑 관통(Over-Penetration): 잔여 운동에너지로 내부 모듈 연속 타격
 		if (node.kind == "railgun" or node.penetration > 7.0) and not shield_blocked and target.last_damage_leftover >= 2.0:

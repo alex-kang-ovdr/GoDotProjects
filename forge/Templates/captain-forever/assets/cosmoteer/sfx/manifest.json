@@ -1,10 +1,15 @@
 {
-  "count": 17,
+  "count": 23,
   "files": {
     "destroyed": {
       "file": "destroyed.txt",
       "wav_bytes": 52964,
       "sha256": "d9e98d4887a7c8f757393b57e5350509ec5dd47cecabd28bb1cdd309abaecb17"
+    },
+    "engine_room": {
+      "file": "engine_room.txt",
+      "wav_bytes": 52964,
+      "sha256": "4b6b2fdd3dfdb506ff9194ab17760090efb8353333d1a79fa7320659e6e651c8"
     },
     "fire_ignite": {
       "file": "fire_ignite.txt",
@@ -85,6 +90,31 @@
       "file": "shot_railgun.txt",
       "wav_bytes": 52964,
       "sha256": "ecf71f6799675b86623d624a42b5b984c2b66a46f13971795e87e8456fa0a739"
+    },
+    "thruster_boost": {
+      "file": "thruster_boost.txt",
+      "wav_bytes": 52964,
+      "sha256": "cd988d6b176fb4fa6de322db982da1a6ae14f154707366d185d6ceaaeef0d68a"
+    },
+    "thruster_huge": {
+      "file": "thruster_huge.txt",
+      "wav_bytes": 52964,
+      "sha256": "5b2beed71f44b603c3faeeac4ead57aef3ff024a44be50591a85da2b3ead592c"
+    },
+    "thruster_large": {
+      "file": "thruster_large.txt",
+      "wav_bytes": 52964,
+      "sha256": "9a811afb87a0a6dac43be9cbbe98191b158b3b97626084fe0dc6008c5a48a07d"
+    },
+    "thruster_med": {
+      "file": "thruster_med.txt",
+      "wav_bytes": 52964,
+      "sha256": "b99c55c00a99e510da7997daa12033e8b44999f9b83ed84022170868e9259a52"
+    },
+    "thruster_small": {
+      "file": "thruster_small.txt",
+      "wav_bytes": 52964,
+      "sha256": "da259665af67ef9cd5010d200d7b6b5fb025b02368bba72c00c103a081c2bc1b"
     }
   }
 }
