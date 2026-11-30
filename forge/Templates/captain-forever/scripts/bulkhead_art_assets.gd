@@ -169,16 +169,17 @@ static func get_door_textures(did: String = "") -> Dictionary:
 		"open_normal": _load_tex(str(meta.get("open_normal", ""))),
 	}
 
-## 레벨(1..3)에 따라 선택된 스타일 또는 기본 Lv1/2/3 스타일을 매핑해 반환
+## 레벨(1..3)에 따라 기본 스타일(B01/D01)은 Lv1→B01/D01, Lv2→B02/D02, Lv3→B03/D03로 자동 매핑하고,
+## 사용자가 커스텀 스타일(B04~B10, BH_01~12 등)을 명시 지정한 경우 해당 스타일을 유지한다.
 static func style_id_for_wall_level(level: int) -> String:
 	ensure_loaded()
-	if not active_bulkhead_id.is_empty() and _bulkhead_by_id.has(active_bulkhead_id):
+	if not active_bulkhead_id.is_empty() and active_bulkhead_id != "B01" and _bulkhead_by_id.has(active_bulkhead_id):
 		return active_bulkhead_id
 	return "B01" if level <= 1 else ("B02" if level == 2 else "B03")
 
 static func style_id_for_door_level(level: int) -> String:
 	ensure_loaded()
-	if not active_door_id.is_empty() and _door_by_id.has(active_door_id):
+	if not active_door_id.is_empty() and active_door_id != "D01" and _door_by_id.has(active_door_id):
 		return active_door_id
 	return "D01" if level <= 1 else ("D02" if level == 2 else "D03")
 

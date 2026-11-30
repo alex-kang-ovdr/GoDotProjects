@@ -2768,6 +2768,138 @@ func _run() -> void:
 	ccl43.queue_free()
 	await process_frame
 
+	# 44. 자동 격벽·방화문 설치 · 파트내 이동불가 영역(포신/배기노즐) 문 미설치 · 개수 비례 일괄 구입/업그레이드 검증
+	var bm44 := (load("res://scenes/build_mode.tscn") as PackedScene).instantiate() as BuildMode
+	root.add_child(bm44)
+	for _b44 in 3:
+		await process_frame
+	bm44.owned_credits = 20000
+	# 테스트 배치:
+	# - 중앙 통로 행 y=0: (-2,0) 복도, (-1,0) 복도, (0,0) 코어, (1,0) 복도, (2,0) 복도
+	# - 상단 무기: cosmo_heavy_laser at (1,-1) turn=0 -> (1,-1) 이동가능 후방 장전부, (2,-1) 이동불가 전방 포신!
+	# - 상단 추진기: cosmo_thruster_med at (-2,-1) turn=0 -> (-2,-1) 이동불가 후방 노즐, (-1,-1) 이동가능 전방 구동부!
+	# - 하단 고립 무기: cosmo_heavy_laser at (1,1) turn=2 -> (1,1) 이동가능 후방, (0,1) 이동불가 전방 포신!
+	# - 하단 장갑: cosmo_armor at (-1,1)
+	var bp44: Array[Dictionary] = [
+		{"kind": "cosmo_cockpit", "x": 0, "y": 0, "turn": 0},
+		{"kind": "cosmo_corridor", "x": 1, "y": 0, "turn": 0},
+		{"kind": "cosmo_corridor", "x": 2, "y": 0, "turn": 0},
+		{"kind": "cosmo_corridor", "x": -1, "y": 0, "turn": 0},
+		{"kind": "cosmo_corridor", "x": -2, "y": 0, "turn": 0},
+		{"kind": "cosmo_heavy_laser", "x": 1, "y": -1, "turn": 0},
+		{"kind": "cosmo_thruster_med", "x": -2, "y": -1, "turn": 0},
+		{"kind": "cosmo_armor", "x": -1, "y": 1, "turn": 0},
+		{"kind": "laser", "x": 1, "y": 1, "turn": 0},
+		{"kind": "laser", "x": 1, "y": 2, "turn": 0},
+	]
+	bm44._apply_snapshot({"diagonal_45": false, "parts": bp44, "wires": [], "cooling_pipes": [], "bulkheads": []})
+	await process_frame
+	var bh44 := bm44.player.interior.bulkheads
+	# (1,0) 복도 <-> (1,-1) 대형레이저 이동가능 후방 -> 방화문 자동 설치!
+	var ek_hl_walk := ShipInteriorSim.edge_key(Vector2i(1, 0), Vector2i(1, -1))
+	assert(bh44.has(ek_hl_walk) and str(bh44[ek_hl_walk].kind) == "door" and bool(bh44[ek_hl_walk].get("auto", false)),
+		"Corridor touching walkable breech of heavy laser must auto-install a fire door: %s" % str(bh44.get(ek_hl_walk, {})))
+	# (2,0) 복도 <-> (2,-1) 대형레이저 이동불가 전방 포신 -> 문 미설치, 격벽(firewall) 설치!
+	var ek_hl_blk := ShipInteriorSim.edge_key(Vector2i(2, 0), Vector2i(2, -1))
+	assert(bh44.has(ek_hl_blk) and str(bh44[ek_hl_blk].kind) == "firewall" and bool(bh44[ek_hl_blk].get("auto", false)),
+		"Corridor touching unwalkable barrel of heavy laser must NOT install a door (must install bulkhead): %s" % str(bh44.get(ek_hl_blk, {})))
+	# (-1,0) 복도 <-> (-1,-1) 중형추진기 이동가능 전방 구동부 -> 방화문 자동 설치!
+	var ek_th_walk := ShipInteriorSim.edge_key(Vector2i(-1, 0), Vector2i(-1, -1))
+	assert(bh44.has(ek_th_walk) and str(bh44[ek_th_walk].kind) == "door",
+		"Corridor touching walkable bay of med thruster must auto-install a fire door")
+	# (-2,0) 복도 <-> (-2,-1) 중형추진기 이동불가 후방 배기노즐 -> 문 미설치, 격벽(firewall) 설치!
+	var ek_th_blk := ShipInteriorSim.edge_key(Vector2i(-2, 0), Vector2i(-2, -1))
+	assert(bh44.has(ek_th_blk) and str(bh44[ek_th_blk].kind) == "firewall",
+		"Corridor touching unwalkable nozzle of med thruster must NOT install a door (must install bulkhead)")
+	# (-1,0) 복도 <-> (-1,1) 장갑 -> 문 미설치, 격벽 설치!
+	var ek_arm := ShipInteriorSim.edge_key(Vector2i(-1, 0), Vector2i(-1, 1))
+	assert(bh44.has(ek_arm) and str(bh44[ek_arm].kind) == "firewall",
+		"Corridor touching solid armor must install bulkhead, not door")
+	# (1,1) 레이저 <-> (1,2) 레이저 비통로 구획 간 경계 -> 격벽 자동 설치!
+	var ek_rm := ShipInteriorSim.edge_key(Vector2i(1, 1), Vector2i(1, 2))
+	assert(bh44.has(ek_rm) and str(bh44[ek_rm].kind) == "firewall",
+		"Boundary between non-corridor rooms must auto-install bulkhead")
+	# 순수 복도 간 (1,0):(2,0) 경계 -> 개방 통로 유지 (문/격벽 없음)
+	var ek_cor_cor := ShipInteriorSim.edge_key(Vector2i(1, 0), Vector2i(2, 0))
+	assert(not bh44.has(ek_cor_cor), "Pure corridor-to-corridor seam must remain open hallway")
+
+	# 이동 가능 영역 분류 검증: 포신 (2,-1) & 노즐 (-2,-1)은 part_blocked, 후방은 room_reachable, 연결된 대형레이저에 NO_ACCESS 오탐 금지!
+	var w44 := bm44.get_crew_walkability_summary()
+	var cs44: Dictionary = w44.cell_states
+	assert(str(cs44.get(Vector2i(1, -1), "")) == "room_reachable" and str(cs44.get(Vector2i(2, -1), "")) == "part_blocked",
+		"Heavy laser breech must be room_reachable and barrel must be part_blocked: got %s / %s" % [str(cs44.get(Vector2i(1, -1), "")), str(cs44.get(Vector2i(2, -1), ""))])
+	assert(str(cs44.get(Vector2i(-1, -1), "")) == "room_reachable" and str(cs44.get(Vector2i(-2, -1), "")) == "part_blocked",
+		"Med thruster bay must be room_reachable and nozzle must be part_blocked")
+
+	# 개수 비례 일괄 구입 업그레이드 검증 (격벽 Lv.1->2->3, 방화문 Lv.1->2->3 + 비용 비례 + Undo 복원)
+	var cnt44 := bm44.player.model.bulkhead_counts()
+	var w_cnt44 := int(cnt44.walls)
+	var d_cnt44 := int(cnt44.doors)
+	assert(w_cnt44 >= 4 and d_cnt44 >= 4, "Expected auto-installed walls (%d) and doors (%d)" % [w_cnt44, d_cnt44])
+	assert(bm44.player.model.next_bulkhead_upgrade_cost() == w_cnt44 * ShipModel.bulkhead_step_unit_cost(2),
+		"Bulkhead Lv.2 upgrade cost must scale strictly proportionally with wall count")
+	assert(bm44.player.model.next_fire_door_upgrade_cost() == d_cnt44 * ShipModel.fire_door_step_unit_cost(2),
+		"Fire door Lv.2 upgrade cost must scale strictly proportionally with door count")
+
+	# 파트 추가 시 자동 격벽/방화문 개수 증가 -> 업그레이드 가격도 정확히 비례 상승!
+	assert(bm44.player.model.attach(bm44.player.model.make_part("laser", Vector2i.ZERO, 0), Vector2i(2, 1)))
+	bm44._refresh_ship()
+	var cnt44_more := bm44.player.model.bulkhead_counts()
+	assert(int(cnt44_more.walls) == w_cnt44 + 1 and int(cnt44_more.doors) == d_cnt44 + 1,
+		"Adding laser adjacent to corridor(2,0) & laser(1,1) must auto-add +1 wall and +1 door")
+	var expected_w2_cost := int(cnt44_more.walls) * ShipModel.bulkhead_step_unit_cost(2)
+	var expected_d2_cost := int(cnt44_more.doors) * ShipModel.fire_door_step_unit_cost(2)
+	assert(bm44.player.model.next_bulkhead_upgrade_cost() == expected_w2_cost and bm44.player.model.next_fire_door_upgrade_cost() == expected_d2_cost,
+		"Auto-added walls/doors must immediately raise proportional bulk upgrade prices")
+
+	# 자금 부족 시 업그레이드 차단 확인
+	var cost_before_upg := bm44.player.model.total_credit_cost()
+	bm44.owned_credits = cost_before_upg + expected_w2_cost - 1
+	assert(not bm44.upgrade_all_bulkheads() and bm44.player.model.bulkhead_level == 1,
+		"Insufficient credits must block bulk bulkhead upgrade")
+
+	# 충분한 자금 -> 격벽 Lv.1->2->3 & 방화문 Lv.1->2->3 일괄 구입 업그레이드 + 전 개체 HP/등급 일괄 상승!
+	bm44.owned_credits = 20000
+	assert(bm44.upgrade_all_bulkheads(), "Bulk bulkhead Lv.2 upgrade must succeed")
+	assert(bm44.player.model.bulkhead_level == 2 and bm44.player.model.total_credit_cost() == cost_before_upg + expected_w2_cost,
+		"Bulk bulkhead Lv.2 must add exact proportional cost (%d)" % expected_w2_cost)
+	assert(int(bm44.player.interior.bulkheads[ek_hl_blk].level) == 2 and is_equal_approx(float(bm44.player.interior.bulkheads[ek_hl_blk].max_hp), 260.0),
+		"All bulkheads must upgrade to Lv.2 (260 HP)")
+	assert(bm44.upgrade_all_fire_doors(), "Bulk fire door Lv.2 upgrade must succeed")
+	assert(bm44.player.model.fire_door_level == 2 and bm44.player.model.total_credit_cost() == cost_before_upg + expected_w2_cost + expected_d2_cost,
+		"Bulk fire door Lv.2 must add exact proportional cost (%d)" % expected_d2_cost)
+	assert(int(bm44.player.interior.bulkheads[ek_hl_walk].level) == 2 and is_equal_approx(float(bm44.player.interior.bulkheads[ek_hl_walk].max_hp), 180.0),
+		"All fire doors must upgrade to Lv.2 (180 HP)")
+	assert(bm44.upgrade_all_bulkheads() and bm44.player.model.bulkhead_level == 3 and not bm44.upgrade_all_bulkheads(),
+		"Bulk bulkhead must upgrade to Lv.3 MAX and stop at MAX")
+	assert(bm44.upgrade_all_fire_doors() and bm44.player.model.fire_door_level == 3 and not bm44.upgrade_all_fire_doors(),
+		"Bulk fire door must upgrade to Lv.3 MAX and stop at MAX")
+	assert(is_equal_approx(float(bm44.player.interior.bulkheads[ek_hl_blk].max_hp), 420.0) and is_equal_approx(float(bm44.player.interior.bulkheads[ek_hl_walk].max_hp), 300.0),
+		"Lv.3 bulkheads (420 HP) and Lv.3 fire doors (300 HP) must apply across entire ship")
+	# Undo 시 방화문 Lv.3 -> Lv.2 롤백 확인
+	assert(bm44.undo() and bm44.player.model.fire_door_level == 2,
+		"Undo after bulk fire door upgrade must restore Lv.2")
+
+	# 전 해상도 무잘림 · 비겹침 감사 (1280x720, 720x1280, 580x1280, 390x844)
+	for vp44 in [Vector2i(1280, 720), Vector2i(720, 1280), Vector2i(580, 1280), Vector2i(390, 844)]:
+		bm44.mode_switcher.apply_orientation(vp44.x < vp44.y, false)
+		root.size = vp44
+		root.content_scale_size = vp44
+		bm44.mode_switcher._sync_dock_placement()
+		bm44.set_open_drawer("view")
+		bm44._sync_responsive_layout()
+		for _f44 in 2:
+			await process_frame
+		var vr44 := bm44.get_viewport_rect()
+		_assert_panels_inside_viewport(bm44, vr44, "BuildMode.V44(%s)" % str(vp44))
+		var bh_r := bm44._bulkhead_upgrade_panel.get_global_rect()
+		assert(not bh_r.intersects(bm44._zoom_panel.get_global_rect()), "Bulkhead upgrade panel must not overlap zoom rail at %s" % str(vp44))
+		assert(not bh_r.intersects(bm44._view_mode_panel.get_global_rect()), "Bulkhead upgrade panel must not overlap view popover at %s" % str(vp44))
+		assert(not bh_r.intersects(bm44._top_info_panel.get_global_rect()), "Bulkhead upgrade panel must not overlap top telemetry pill at %s" % str(vp44))
+		bm44.set_open_drawer("")
+	bm44.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()

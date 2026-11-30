@@ -6,18 +6,29 @@ const BalanceData = preload("res://scripts/balance.gd")
 const BLUEPRINT_SAVE_PATH := "user://player_ship_blueprint.json"
 const CARDINAL_AXES := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 const CORE_KINDS := ["cosmo_cockpit", "cosmo_control_small", "cosmo_control_med", "cosmo_control_large"]
+const BULKHEAD_MAX_LEVEL := 3
+const BULKHEAD_STEP_UNIT_COST := {1: 0, 2: 18, 3: 32}
+const FIRE_DOOR_STEP_UNIT_COST := {1: 0, 2: 24, 3: 42}
+const BULKHEAD_CUM_UNIT_COST := {1: 0, 2: 18, 3: 50}
+const FIRE_DOOR_CUM_UNIT_COST := {1: 0, 2: 24, 3: 66}
+const BULKHEAD_HP_BY_LEVEL := {1: 140.0, 2: 260.0, 3: 420.0}
+const FIRE_DOOR_HP_BY_LEVEL := {1: 90.0, 2: 180.0, 3: 300.0}
 
 static var saved_player_blueprint: Array[Dictionary] = []
 static var saved_player_wires: Dictionary = {}
 static var saved_player_cooling_pipes: Dictionary = {}
 static var saved_player_bulkheads: Dictionary = {}
+static var saved_player_bulkhead_level := 1
+static var saved_player_fire_door_level := 1
 static var saved_diagonal_45 := false
 static var _blueprint_disk_checked := false
 
 var parts: Array[PartData] = []
 var wires: Dictionary = {}         # Vector2i -> int (1=1kW, 2=2kW, 3=20kW)
 var cooling_pipes: Dictionary = {} # Vector2i -> int (1=일반 냉각관, 2=복사 냉각관)
-var bulkheads: Dictionary = {}     # String edge_key -> {a:Vector2i, b:Vector2i, kind:String, open:bool, locked:bool, hp:float, max_hp:float}
+var bulkheads: Dictionary = {}     # String edge_key -> {a:Vector2i, b:Vector2i, kind:String, level:int, auto:bool, open:bool, locked:bool, hp:float, max_hp:float}
+var bulkhead_level: int = 1        # 함선 전체 격벽(방화벽) 등급 (1..3, 개수 비례 일괄 구입 업그레이드)
+var fire_door_level: int = 1       # 함선 전체 방화문 등급 (1..3, 개수 비례 일괄 구입 업그레이드)
 var next_uid := 1
 var diagonal_45 := false
 
@@ -216,6 +227,8 @@ static func save_player_blueprint(source_model: ShipModel) -> void:
 	saved_player_wires = source_model.wires.duplicate(true)
 	saved_player_cooling_pipes = source_model.cooling_pipes.duplicate(true)
 	saved_player_bulkheads = source_model.bulkheads.duplicate(true)
+	saved_player_bulkhead_level = clampi(source_model.bulkhead_level, 1, BULKHEAD_MAX_LEVEL)
+	saved_player_fire_door_level = clampi(source_model.fire_door_level, 1, BULKHEAD_MAX_LEVEL)
 	saved_diagonal_45 = source_model.diagonal_45
 	var wire_arr: Array[Dictionary] = []
 	for wc in saved_player_wires.keys():
@@ -228,11 +241,14 @@ static func save_player_blueprint(source_model: ShipModel) -> void:
 	var bh_arr: Array[Dictionary] = []
 	for bk in saved_player_bulkheads.keys():
 		var bd: Dictionary = saved_player_bulkheads[bk]
+		if bool(bd.get("auto", false)):
+			continue
 		var ca: Vector2i = bd.get("a", Vector2i.ZERO)
 		var cb: Vector2i = bd.get("b", Vector2i.RIGHT)
 		bh_arr.append({
 			"ax": ca.x, "ay": ca.y, "bx": cb.x, "by": cb.y,
 			"kind": str(bd.get("kind", "door")),
+			"level": clampi(int(bd.get("level", 1)), 1, BULKHEAD_MAX_LEVEL),
 			"open": bool(bd.get("open", false)),
 			"locked": bool(bd.get("locked", false)),
 		})
@@ -240,6 +256,8 @@ static func save_player_blueprint(source_model: ShipModel) -> void:
 	if f != null:
 		f.store_string(JSON.stringify({
 			"diagonal_45": saved_diagonal_45,
+			"bulkhead_level": saved_player_bulkhead_level,
+			"fire_door_level": saved_player_fire_door_level,
 			"parts": saved_player_blueprint,
 			"wires": wire_arr,
 			"cooling_pipes": pipe_arr,
@@ -251,6 +269,8 @@ static func clear_saved_blueprint() -> void:
 	saved_player_wires.clear()
 	saved_player_cooling_pipes.clear()
 	saved_player_bulkheads.clear()
+	saved_player_bulkhead_level = 1
+	saved_player_fire_door_level = 1
 	saved_diagonal_45 = false
 	_blueprint_disk_checked = true
 	if FileAccess.file_exists(BLUEPRINT_SAVE_PATH):
@@ -269,6 +289,8 @@ static func _ensure_blueprint_loaded() -> void:
 	var arr: Array = []
 	if parsed is Dictionary:
 		saved_diagonal_45 = bool((parsed as Dictionary).get("diagonal_45", false))
+		saved_player_bulkhead_level = clampi(int((parsed as Dictionary).get("bulkhead_level", 1)), 1, BULKHEAD_MAX_LEVEL)
+		saved_player_fire_door_level = clampi(int((parsed as Dictionary).get("fire_door_level", 1)), 1, BULKHEAD_MAX_LEVEL)
 		var p_arr: Variant = (parsed as Dictionary).get("parts", [])
 		if p_arr is Array:
 			arr = p_arr
@@ -347,6 +369,9 @@ func add(kind: String, cell: Vector2i, turns: int = 0) -> PartData:
 
 func initialize_default_player() -> void:
 	parts.clear()
+	bulkheads.clear()
+	bulkhead_level = 1
+	fire_door_level = 1
 	next_uid = 1
 	var core := add("cosmo_cockpit", Vector2i.ZERO)
 	core.hp = float(BalanceData.PLAYER.core_hp)
@@ -370,9 +395,12 @@ func initialize_default_player() -> void:
 func initialize_player() -> void:
 	_ensure_blueprint_loaded()
 	diagonal_45 = saved_diagonal_45
+	bulkhead_level = clampi(saved_player_bulkhead_level, 1, BULKHEAD_MAX_LEVEL)
+	fire_door_level = clampi(saved_player_fire_door_level, 1, BULKHEAD_MAX_LEVEL)
 	if not saved_player_blueprint.is_empty():
 		restore_from_blueprint(saved_player_blueprint)
 		wires = saved_player_wires.duplicate(true)
+		bulkheads = saved_player_bulkheads.duplicate(true)
 		return
 	initialize_default_player()
 
@@ -549,10 +577,55 @@ func is_core_capacity_exceeded() -> bool:
 	_ensure_index()
 	return _cached_core_usage > _cached_core_capacity
 
+static func bulkhead_max_hp(kind: String, level: int) -> float:
+	var lv := clampi(level, 1, BULKHEAD_MAX_LEVEL)
+	if kind == "firewall" or kind == "wall":
+		return float(BULKHEAD_HP_BY_LEVEL.get(lv, 140.0))
+	return float(FIRE_DOOR_HP_BY_LEVEL.get(lv, 90.0))
+
+static func bulkhead_step_unit_cost(target_level: int) -> int:
+	return int(BULKHEAD_STEP_UNIT_COST.get(clampi(target_level, 1, BULKHEAD_MAX_LEVEL), 0))
+
+static func fire_door_step_unit_cost(target_level: int) -> int:
+	return int(FIRE_DOOR_STEP_UNIT_COST.get(clampi(target_level, 1, BULKHEAD_MAX_LEVEL), 0))
+
+func bulkhead_counts() -> Dictionary:
+	var walls := 0
+	var doors := 0
+	for bk in bulkheads.keys():
+		var bh: Dictionary = bulkheads[bk]
+		var knd := str(bh.get("kind", ""))
+		if knd == "firewall" or knd == "wall":
+			walls += 1
+		elif knd == "door" or knd == "fire_door":
+			doors += 1
+	return {"walls": walls, "doors": doors, "total": walls + doors}
+
+func next_bulkhead_upgrade_cost() -> int:
+	var cur := clampi(bulkhead_level, 1, BULKHEAD_MAX_LEVEL)
+	if cur >= BULKHEAD_MAX_LEVEL:
+		return 0
+	var cnt := int(bulkhead_counts().walls)
+	return cnt * bulkhead_step_unit_cost(cur + 1)
+
+func next_fire_door_upgrade_cost() -> int:
+	var cur := clampi(fire_door_level, 1, BULKHEAD_MAX_LEVEL)
+	if cur >= BULKHEAD_MAX_LEVEL:
+		return 0
+	var cnt := int(bulkhead_counts().doors)
+	return cnt * fire_door_step_unit_cost(cur + 1)
+
+func bulkhead_invested_cost() -> int:
+	var counts := bulkhead_counts()
+	var w_unit := int(BULKHEAD_CUM_UNIT_COST.get(clampi(bulkhead_level, 1, BULKHEAD_MAX_LEVEL), 0))
+	var d_unit := int(FIRE_DOOR_CUM_UNIT_COST.get(clampi(fire_door_level, 1, BULKHEAD_MAX_LEVEL), 0))
+	return int(counts.walls) * w_unit + int(counts.doors) * d_unit
+
 func total_credit_cost() -> int:
 	var total := 0
 	for p in parts:
 		total += BalanceData.part_credit_cost(p.kind)
+	total += bulkhead_invested_cost()
 	return total
 
 func _ensure_connectivity_cache() -> void:

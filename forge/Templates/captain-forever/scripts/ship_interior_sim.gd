@@ -18,6 +18,7 @@ const WIRE_SPECS := {
 	3: {"name": "대형 에너지 배관", "max_w": 20000.0, "max_hp": 140.0, "metal_kg": 150.0, "build_time": 3.2, "color": Color("ff6e52"), "width": 5.2},
 }
 
+const PURE_CORRIDOR_KINDS := ["cosmo_corridor", "cosmo_conveyor", "cosmo_airlock"]
 const CORRIDOR_KINDS := ["cosmo_corridor", "cosmo_conveyor", "cosmo_airlock", "cosmo_cockpit", "cosmo_control_small", "cosmo_control_med", "cosmo_control_large"]
 const SOLID_HULL_KINDS := [
 	"armor", "cosmo_armor", "cosmo_armor_2x1", "cosmo_armor_wedge", "cosmo_structure",
@@ -236,6 +237,7 @@ func attach_model(p_model: ShipModel, auto_seed_wires_and_crew: bool = true) -> 
 		auto_seed_cooling_loop()
 	if not incoming_bh.is_empty():
 		bulkheads = incoming_bh
+	auto_sync_bulkheads_and_doors(false)
 	sync_wires_to_model()
 	if auto_seed_wires_and_crew and crew.is_empty():
 		seed_default_crew()
@@ -1167,6 +1169,9 @@ func _step_energy_packets(dt: float, zoltan_uids: Array[int] = []) -> void:
 
 # ==================== 2. COSMOTEER CORRIDOR-ONLY PATHFINDING ====================
 
+static func is_pure_corridor_kind(kind: String) -> bool:
+	return kind in PURE_CORRIDOR_KINDS
+
 static func is_corridor_kind(kind: String) -> bool:
 	return kind in CORRIDOR_KINDS
 
@@ -1221,13 +1226,25 @@ func _compute_hull_tree(origin: Vector2i, for_enemy: bool = false) -> Dictionary
 			var nxt: Vector2i = cur + dir
 			if prev.has(nxt) or not cell_map.has(nxt):
 				continue
-			if not for_enemy and is_edge_blocking_friendly(cur, nxt):
+			if not for_enemy and _is_edge_blocking_hull_crawl(cur, nxt):
 				continue
 			if for_enemy and is_edge_blocking_enemy(cur, nxt):
 				continue
 			prev[nxt] = cur
 			queue.append(nxt)
 	return prev
+
+func _is_edge_blocking_hull_crawl(a: Vector2i, b: Vector2i) -> bool:
+	var key := edge_key(a, b)
+	if not bulkheads.has(key):
+		return false
+	var bh: Dictionary = bulkheads[key]
+	if float(bh.get("hp", 0.0)) <= 0.0:
+		return false
+	# 전용 복도가 없는 소형 기본함 외곽 수리 폴백에서는 자동 격벽은 정비 해치로 통과 허용, 수동 방화벽/잠긴 문만 차단
+	if bool(bh.get("auto", false)) and str(bh.get("kind", "")) == "firewall":
+		return false
+	return str(bh.get("kind", "")) == "firewall" or bool(bh.get("locked", false))
 
 func _is_cell_on_or_adjacent_to_part(cell: Vector2i, part: PartData, friendly: bool = true) -> bool:
 	if part == null:
@@ -1321,7 +1338,7 @@ func _find_repair_stand_and_path(origin: Vector2i, corridor_tree: Dictionary, hu
 		for pc3 in target_part.cells():
 			for dir3 in NEIGHBORS:
 				var adj3: Vector2i = pc3 + dir3
-				if not hull_tree.has(adj3) or is_edge_blocking_friendly(adj3, pc3):
+				if not hull_tree.has(adj3) or _is_edge_blocking_hull_crawl(adj3, pc3):
 					continue
 				if is_cell_claimed_by_team(adj3, true, ignore_crew_id):
 					continue
@@ -1476,6 +1493,8 @@ func compute_crew_walkability() -> Dictionary:
 			var ap: PartData = cell_map.get(adj, null)
 			if ap == null or is_corridor_kind(ap.kind) or is_solid_hull_kind(ap.kind):
 				continue
+			if not ap.is_cell_walkable(adj):
+				continue
 			if is_edge_blocking_friendly(rc, adj):
 				continue
 			var ek := edge_key(rc, adj)
@@ -1499,6 +1518,8 @@ func compute_crew_walkability() -> Dictionary:
 						var rnp: PartData = cell_map.get(rnxt, null)
 						if rnp == null or rnp.uid != ap.uid:
 							continue
+						if not rnp.is_cell_walkable(rnxt):
+							continue
 						if is_edge_blocking_friendly(rcur, rnxt):
 							continue
 						reachable_rooms[rnxt] = true
@@ -1511,6 +1532,7 @@ func compute_crew_walkability() -> Dictionary:
 	var reachable_room_cells: Array[Vector2i] = []
 	var isolated_corridor_cells: Array[Vector2i] = []
 	var unreachable_room_cells: Array[Vector2i] = []
+	var part_blocked_cells: Array[Vector2i] = []
 	var solid_cells: Array[Vector2i] = []
 	var corridor_edges := PackedVector2Array()
 	var blocked_edges := PackedVector2Array()
@@ -1535,6 +1557,9 @@ func compute_crew_walkability() -> Dictionary:
 				else:
 					cell_states[cell] = "isolated_corridor"
 					isolated_corridor_cells.append(cell)
+			elif not p.is_cell_walkable(cell):
+				cell_states[cell] = "part_blocked"
+				part_blocked_cells.append(cell)
 			else:
 				if reachable_rooms.has(cell):
 					cell_states[cell] = "room_reachable"
@@ -1574,6 +1599,7 @@ func compute_crew_walkability() -> Dictionary:
 		"reachable_room_cells": reachable_room_cells,
 		"isolated_corridor_cells": isolated_corridor_cells,
 		"unreachable_room_cells": unreachable_room_cells,
+		"part_blocked_cells": part_blocked_cells,
 		"solid_cells": solid_cells,
 		"corridor_edges": corridor_edges,
 		"entry_edges": entry_edges,
@@ -1584,6 +1610,7 @@ func compute_crew_walkability() -> Dictionary:
 		"reachable_room_count": reachable_room_cells.size(),
 		"isolated_count": isolated_corridor_cells.size(),
 		"unreachable_count": unreachable_room_cells.size(),
+		"part_blocked_count": part_blocked_cells.size(),
 		"solid_count": solid_cells.size(),
 		"total_cells": total_cells,
 	}
@@ -1603,6 +1630,12 @@ func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2
 	for sc in (info.solid_cells as Array):
 		var cpos := Vector2(sc as Vector2i) * cs + offset
 		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), box_sz), dim_col, true)
+	for pbc in (info.get("part_blocked_cells", []) as Array):
+		var cpos := Vector2(pbc as Vector2i) * cs + offset
+		var r_pb := Rect2(cpos - Vector2(hs, hs), box_sz)
+		canvas.draw_rect(r_pb, Color(0.08, 0.03, 0.05, 0.74), true)
+		canvas.draw_line(r_pb.position + Vector2(5, 5), r_pb.end - Vector2(5, 5), Color(0.92, 0.34, 0.38, 0.42), 1.6)
+		canvas.draw_line(Vector2(r_pb.end.x - 5, r_pb.position.y + 5), Vector2(r_pb.position.x + 5, r_pb.end.y - 5), Color(0.92, 0.34, 0.38, 0.42), 1.6)
 	for uc in (info.unreachable_room_cells as Array):
 		var cpos := Vector2(uc as Vector2i) * cs + offset
 		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), box_sz), dim_col, true)
@@ -1737,6 +1770,8 @@ func find_corridor_path(origin: Vector2i, goal: Vector2i, for_enemy: bool = fals
 			var nxt_p: PartData = cell_map.get(nxt, null)
 			if nxt_p == null:
 				continue
+			if not nxt_p.is_cell_walkable(nxt):
+				continue
 			if not for_enemy and is_edge_blocking_friendly(current, nxt):
 				continue
 			var nxt_uid := nxt_p.uid
@@ -1782,6 +1817,8 @@ func _compute_corridor_tree(origin: Vector2i, for_enemy: bool = false) -> Dictio
 			var np: PartData = cell_map.get(nxt, null)
 			if np == null:
 				continue
+			if not np.is_cell_walkable(nxt):
+				continue
 			if not for_enemy and is_edge_blocking_friendly(cur, nxt):
 				continue
 			var nxt_uid := np.uid
@@ -1810,7 +1847,7 @@ func _route_from_tree(prev_tree: Dictionary, origin: Vector2i, goal: Vector2i, f
 	# Goal is inside a non-corridor room: check if any cell of goal's room borders a corridor cell in prev_tree!
 	var cell_map := model.cell_to_part_map()
 	var goal_p: PartData = cell_map.get(goal, null)
-	if goal_p == null:
+	if goal_p == null or not goal_p.is_cell_walkable(goal):
 		return []
 	if goal_p.cells().size() == 1:
 		for dir in NEIGHBORS:
@@ -2099,6 +2136,8 @@ func find_free_part_cell_and_path(origin: Vector2i, reach_tree: Dictionary, targ
 	var best_cell := Vector2i(9999, 9999)
 	var best_path: Array[Vector2i] = []
 	for pc in target_part.cells():
+		if not target_part.is_cell_walkable(pc):
+			continue
 		if is_cell_claimed_by_team(pc, friendly, ignore_crew_id):
 			continue
 		if pc == origin:
@@ -2456,7 +2495,8 @@ func _step_crew_and_combat(dt: float) -> void:
 					var fekey := edge_key(c.cell as Vector2i, next_cell)
 					if bulkheads.has(fekey):
 						var fbh: Dictionary = bulkheads[fekey]
-						if (str(fbh.kind) == "firewall" or bool(fbh.locked)) and float(fbh.hp) > 0.0:
+						var allow_crawl_bypass := (not has_corridors) and bool(fbh.get("auto", false)) and str(fbh.kind) == "firewall" and str(c.get("job_kind", "")) in ["repair_part", "repair_wire"]
+						if not allow_crawl_bypass and (str(fbh.kind) == "firewall" or bool(fbh.locked)) and float(fbh.hp) > 0.0:
 							c.path = [] as Array[Vector2i]
 							c.next_cell = c.cell
 							c.step_t = 0.0
@@ -2503,11 +2543,12 @@ func _step_crew_and_combat(dt: float) -> void:
 				if can_chain:
 					if not bool(c.is_friendly) and is_edge_blocking_enemy(c.cell as Vector2i, cand_next):
 						can_chain = false
-					elif bool(c.is_friendly) and is_edge_blocking_friendly(c.cell as Vector2i, cand_next):
-						can_chain = false
 					elif bool(c.is_friendly):
 						var cekey := edge_key(c.cell as Vector2i, cand_next)
-						if bulkheads.has(cekey) and str(bulkheads[cekey].kind) == "door" and float(bulkheads[cekey].hp) > 0.0:
+						var c_allow_crawl := (not has_corridors) and bulkheads.has(cekey) and bool(bulkheads[cekey].get("auto", false)) and str(bulkheads[cekey].kind) == "firewall" and str(c.get("job_kind", "")) in ["repair_part", "repair_wire"]
+						if not c_allow_crawl and is_edge_blocking_friendly(c.cell as Vector2i, cand_next):
+							can_chain = false
+						elif bulkheads.has(cekey) and str(bulkheads[cekey].kind) == "door" and float(bulkheads[cekey].hp) > 0.0:
 							bulkheads[cekey].open = true
 							bulkheads[cekey].auto_close_t = 0.45
 				if not can_chain:
@@ -2738,9 +2779,13 @@ func _step_crew_and_combat(dt: float) -> void:
 		crew = alive_list
 	_crew_spatial_valid = false
 
-func _can_melee_step_cells(a: Vector2i, b: Vector2i) -> bool:
-	if is_edge_blocking_enemy(a, b):
-		return false
+func _can_melee_step_cells(a: Vector2i, b: Vector2i, attacker_friendly: bool = true) -> bool:
+	if attacker_friendly:
+		if is_edge_blocking_friendly(a, b):
+			return false
+	else:
+		if is_edge_blocking_enemy(a, b):
+			return false
 	var pa := model.part_at(a)
 	var pb := model.part_at(b)
 	if pa == null or pb == null or pa.hp <= 0.0 or pb.hp <= 0.0:
@@ -2748,7 +2793,7 @@ func _can_melee_step_cells(a: Vector2i, b: Vector2i) -> bool:
 	return pa.uid == pb.uid or is_corridor_kind(pa.kind) or is_corridor_kind(pb.kind)
 
 ## 함내 8방향(동일 방 + 상하좌우 4방향 + 대각 4방향) 근접 공격 가능 여부 판정 (두 코너 중 한쪽 이상 개방 시 대각 공격 허용)
-func can_crew_melee_cells(a: Vector2i, b: Vector2i) -> bool:
+func can_crew_melee_cells(a: Vector2i, b: Vector2i, attacker_friendly: bool = true) -> bool:
 	if model == null:
 		return false
 	var dx := b.x - a.x
@@ -2758,15 +2803,25 @@ func can_crew_melee_cells(a: Vector2i, b: Vector2i) -> bool:
 	if adx == 0 and ady == 0:
 		return true
 	if adx + ady == 1:
-		return _can_melee_step_cells(a, b)
+		return _can_melee_step_cells(a, b, attacker_friendly)
 	if adx == 1 and ady == 1:
 		var h_cell := Vector2i(a.x + dx, a.y)
-		if _can_melee_step_cells(a, h_cell) and _can_melee_step_cells(h_cell, b):
+		if _can_melee_step_cells(a, h_cell, attacker_friendly) and _can_melee_step_cells(h_cell, b, attacker_friendly):
 			return true
 		var v_cell := Vector2i(a.x, a.y + dy)
-		if _can_melee_step_cells(a, v_cell) and _can_melee_step_cells(v_cell, b):
+		if _can_melee_step_cells(a, v_cell, attacker_friendly) and _can_melee_step_cells(v_cell, b, attacker_friendly):
 			return true
 	return false
+
+func _open_unlocked_door_between(a: Vector2i, b: Vector2i) -> void:
+	if absi(a.x - b.x) + absi(a.y - b.y) != 1:
+		return
+	var ek := edge_key(a, b)
+	if bulkheads.has(ek):
+		var bh: Dictionary = bulkheads[ek]
+		if str(bh.get("kind", "")) == "door" and not bool(bh.get("locked", false)) and float(bh.get("hp", 0.0)) > 0.0:
+			bh.open = true
+			bh.auto_close_t = maxf(float(bh.get("auto_close_t", 0.0)), 0.55)
 
 func _find_hostile_for_crew(c: Dictionary, part_uid: int) -> Dictionary:
 	var my_friendly := bool(c.is_friendly)
@@ -2777,7 +2832,10 @@ func _find_hostile_for_crew(c: Dictionary, part_uid: int) -> Dictionary:
 			var same_p: Dictionary = opp_part_map[part_uid]
 			if float(same_p.hp) > 0.0:
 				var sp_cell: Vector2i = same_p.cell
-				if not (absi(sp_cell.x - my_cell.x) + absi(sp_cell.y - my_cell.y) == 1 and is_edge_blocking_enemy(my_cell, sp_cell)):
+				var blocked_same := (is_edge_blocking_friendly(my_cell, sp_cell) if my_friendly else is_edge_blocking_enemy(my_cell, sp_cell))
+				if not (absi(sp_cell.x - my_cell.x) + absi(sp_cell.y - my_cell.y) == 1 and blocked_same):
+					if my_friendly:
+						_open_unlocked_door_between(my_cell, sp_cell)
 					return same_p
 		var opp_cell_map := _crew_cell_e if my_friendly else _crew_cell_f
 		if opp_cell_map.is_empty():
@@ -2789,7 +2847,9 @@ func _find_hostile_for_crew(c: Dictionary, part_uid: int) -> Dictionary:
 			var cand: Dictionary = opp_cell_map[ncell]
 			if float(cand.hp) <= 0.0:
 				continue
-			if _can_melee_step_cells(my_cell, ncell):
+			if _can_melee_step_cells(my_cell, ncell, my_friendly):
+				if my_friendly:
+					_open_unlocked_door_between(my_cell, ncell)
 				return cand
 		# 대각 4방향 (8방향 근접 교전!)
 		for d_off in [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
@@ -2799,7 +2859,7 @@ func _find_hostile_for_crew(c: Dictionary, part_uid: int) -> Dictionary:
 			var dcand: Dictionary = opp_cell_map[dcell]
 			if float(dcand.hp) <= 0.0:
 				continue
-			if can_crew_melee_cells(my_cell, dcell):
+			if can_crew_melee_cells(my_cell, dcell, my_friendly):
 				return dcand
 		return {}
 	var best_adj: Dictionary = {}
@@ -2809,19 +2869,26 @@ func _find_hostile_for_crew(c: Dictionary, part_uid: int) -> Dictionary:
 			continue
 		var ocell: Vector2i = other.cell
 		var op := model.part_at(ocell)
-		if absi(ocell.x - my_cell.x) + absi(ocell.y - my_cell.y) == 1 and is_edge_blocking_enemy(my_cell, ocell):
+		var blocked_adj := (is_edge_blocking_friendly(my_cell, ocell) if my_friendly else is_edge_blocking_enemy(my_cell, ocell))
+		if absi(ocell.x - my_cell.x) + absi(ocell.y - my_cell.y) == 1 and blocked_adj:
 			continue
 		if op != null and op.uid == part_uid:
+			if my_friendly:
+				_open_unlocked_door_between(my_cell, ocell)
 			return other
 		var adx := absi(ocell.x - my_cell.x)
 		var ady := absi(ocell.y - my_cell.y)
 		if adx + ady == 1:
-			if _can_melee_step_cells(my_cell, ocell):
+			if _can_melee_step_cells(my_cell, ocell, my_friendly):
 				best_adj = other
 		elif adx == 1 and ady == 1 and best_diag.is_empty():
-			if can_crew_melee_cells(my_cell, ocell):
+			if can_crew_melee_cells(my_cell, ocell, my_friendly):
 				best_diag = other
-	return best_adj if not best_adj.is_empty() else best_diag
+	if not best_adj.is_empty():
+		if my_friendly:
+			_open_unlocked_door_between(my_cell, best_adj.cell as Vector2i)
+		return best_adj
+	return best_diag
 
 func _find_hostile_in_part(part_uid: int, my_friendly: bool) -> Dictionary:
 	if _crew_spatial_valid:
@@ -3121,6 +3188,145 @@ static func edge_key(a: Vector2i, b: Vector2i) -> String:
 		return "%d,%d:%d,%d" % [a.x, a.y, b.x, b.y]
 	return "%d,%d:%d,%d" % [b.x, b.y, a.x, a.y]
 
+## 함선 파트 배치에 맞춰 격벽(firewall)과 방화문(door)을 자동 설치·동기화한다:
+## - 통로(corridor/conveyor/airlock/core)와 인접 파트의 이동 가능 셀 경계에는 방화문(door) 자동 설치
+## - 통로가 파트 내부 이동 불가 영역(포신/배기노즐/방어막 투사부/장갑 등)에 붙은 경계에는 방화문을 설치하지 않고 격벽(firewall) 설치
+## - 비통로 구획 간 / 구획-장갑 경계에는 격벽(firewall) 자동 설치 (장갑-장갑, 순수 복도-순수 복도 경계는 개방 유지)
+## - 수동·프리셋 지정 경계(auto == false)는 보존하되, 함선 등급(bulkhead_level / fire_door_level)을 동기화한다.
+func auto_sync_bulkheads_and_doors(sync_to_model: bool = true) -> Dictionary:
+	if model == null:
+		return {"walls": 0, "doors": 0}
+	model._ensure_index()
+	var cell_map := model.cell_to_part_map()
+	var wall_lv := clampi(model.bulkhead_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var door_lv := clampi(model.fire_door_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var wall_mhp := ShipModel.bulkhead_max_hp("firewall", wall_lv)
+	var door_mhp := ShipModel.bulkhead_max_hp("door", door_lv)
+
+	# 1) 기존 자동 생성 경계 및 제거된 파트 경계 정리; 수동/프리셋 경계(auto == false)는 보존
+	var preserved: Dictionary = {}
+	for bk in bulkheads.keys():
+		var bh: Dictionary = bulkheads[bk]
+		if bool(bh.get("auto", false)):
+			continue
+		var ca: Vector2i = bh.get("a", Vector2i.ZERO)
+		var cb: Vector2i = bh.get("b", Vector2i.RIGHT)
+		var pa: PartData = cell_map.get(ca, null)
+		var pb: PartData = cell_map.get(cb, null)
+		if pa == null or pb == null or pa.uid == pb.uid:
+			continue
+		var knd := str(bh.get("kind", "door"))
+		var target_lv := wall_lv if (knd == "firewall" or knd == "wall") else door_lv
+		var target_mhp := wall_mhp if (knd == "firewall" or knd == "wall") else door_mhp
+		var old_mhp := maxf(1.0, float(bh.get("max_hp", target_mhp)))
+		var old_hp := float(bh.get("hp", target_mhp))
+		var hp_ratio := clampf(old_hp / old_mhp, 0.0, 1.0)
+		bh["level"] = target_lv
+		bh["auto"] = false
+		bh["max_hp"] = target_mhp
+		bh["hp"] = target_mhp * hp_ratio
+		if not bh.has("auto_close_t"):
+			bh["auto_close_t"] = 0.0
+		preserved[str(bk)] = bh
+
+	bulkheads = preserved
+
+	# 2) 서로 다른 파트가 직교 맞닿은 모든 내부 경계 스캔 -> 격벽 & 방화문 자동 설치
+	for cell_v in cell_map.keys():
+		var a: Vector2i = cell_v
+		var pa: PartData = cell_map[a]
+		if pa == null:
+			continue
+		for dir in [Vector2i.RIGHT, Vector2i.DOWN]:
+			var b: Vector2i = a + (dir as Vector2i)
+			var pb: PartData = cell_map.get(b, null)
+			if pb == null or pa.uid == pb.uid:
+				continue
+			var key := edge_key(a, b)
+			if bulkheads.has(key):
+				continue
+			var solid_a := is_solid_hull_kind(pa.kind)
+			var solid_b := is_solid_hull_kind(pb.kind)
+			if solid_a and solid_b:
+				continue
+			var pure_cor_a := is_pure_corridor_kind(pa.kind)
+			var pure_cor_b := is_pure_corridor_kind(pb.kind)
+			if pure_cor_a and pure_cor_b:
+				continue
+			var cor_a := is_corridor_kind(pa.kind)
+			var cor_b := is_corridor_kind(pb.kind)
+			var walk_a := (not solid_a) and pa.is_cell_walkable(a)
+			var walk_b := (not solid_b) and pb.is_cell_walkable(b)
+			var ca := a if (a.x < b.x or (a.x == b.x and a.y <= b.y)) else b
+			var cb := b if ca == a else a
+			if (cor_a or cor_b) and walk_a and walk_b:
+				# 통로에 연결된 이동 가능 경계 -> 방화문 자동 설치
+				bulkheads[key] = {
+					"a": ca,
+					"b": cb,
+					"kind": "door",
+					"level": door_lv,
+					"auto": true,
+					"open": false,
+					"locked": doors_master_locked,
+					"hp": door_mhp,
+					"max_hp": door_mhp,
+					"auto_close_t": 0.0,
+				}
+			else:
+				# 파트 내부 이동 불가 영역에 붙은 통로 또는 구획 간 벽면 -> 문 없이 격벽 자동 설치
+				bulkheads[key] = {
+					"a": ca,
+					"b": cb,
+					"kind": "firewall",
+					"level": wall_lv,
+					"auto": true,
+					"open": false,
+					"locked": true,
+					"hp": wall_mhp,
+					"max_hp": wall_mhp,
+					"auto_close_t": 0.0,
+				}
+
+	if sync_to_model:
+		sync_wires_to_model()
+	else:
+		_mark_interior_topology_dirty()
+	return model.bulkhead_counts() if sync_to_model else _count_local_bulkheads()
+
+func _count_local_bulkheads() -> Dictionary:
+	var walls := 0
+	var doors := 0
+	for bk in bulkheads.keys():
+		var bh: Dictionary = bulkheads[bk]
+		var knd := str(bh.get("kind", ""))
+		if knd == "firewall" or knd == "wall":
+			walls += 1
+		elif knd == "door" or knd == "fire_door":
+			doors += 1
+	return {"walls": walls, "doors": doors, "total": walls + doors}
+
+## 함선 전체 격벽/방화문 등급(model.bulkhead_level / model.fire_door_level)을 일괄 반영하고 내구도를 갱신한다.
+func apply_bulkhead_levels(full_heal: bool = true) -> void:
+	if model == null:
+		return
+	var wall_lv := clampi(model.bulkhead_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var door_lv := clampi(model.fire_door_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var wall_mhp := ShipModel.bulkhead_max_hp("firewall", wall_lv)
+	var door_mhp := ShipModel.bulkhead_max_hp("door", door_lv)
+	for bk in bulkheads.keys():
+		var bh: Dictionary = bulkheads[bk]
+		var knd := str(bh.get("kind", "door"))
+		var is_w := (knd == "firewall" or knd == "wall")
+		var lv := wall_lv if is_w else door_lv
+		var mhp := wall_mhp if is_w else door_mhp
+		var old_mhp := maxf(1.0, float(bh.get("max_hp", mhp)))
+		var ratio := 1.0 if full_heal else clampf(float(bh.get("hp", mhp)) / old_mhp, 0.0, 1.0)
+		bh["level"] = lv
+		bh["max_hp"] = mhp
+		bh["hp"] = mhp * ratio
+	sync_wires_to_model()
+
 func set_bulkhead(a: Vector2i, b: Vector2i, kind: String, is_open: bool = false, is_locked: bool = false) -> bool:
 	if abs(a.x - b.x) + abs(a.y - b.y) != 1:
 		return false
@@ -3131,11 +3337,16 @@ func set_bulkhead(a: Vector2i, b: Vector2i, kind: String, is_open: bool = false,
 		return true
 	var ca := a if (a.x < b.x or (a.x == b.x and a.y <= b.y)) else b
 	var cb := b if ca == a else a
-	var mhp := 220.0 if kind == "firewall" else 90.0
+	var lv := 1
+	if model != null:
+		lv = clampi(model.bulkhead_level if kind == "firewall" else model.fire_door_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var mhp := ShipModel.bulkhead_max_hp(kind, lv)
 	bulkheads[key] = {
 		"a": ca,
 		"b": cb,
 		"kind": kind,
+		"level": lv,
+		"auto": false,
 		"open": false if kind == "firewall" else is_open,
 		"locked": true if kind == "firewall" else is_locked,
 		"hp": mhp,
@@ -3230,10 +3441,11 @@ func edge_blast_mult(from_cell: Vector2i, to_cell: Vector2i) -> float:
 		if bulkheads.has(key):
 			var bh: Dictionary = bulkheads[key]
 			if float(bh.hp) > 0.0:
+				var blv := clampi(int(bh.get("level", 1)), 1, ShipModel.BULKHEAD_MAX_LEVEL)
 				if str(bh.kind) == "firewall":
-					mult *= 0.32
+					mult *= (0.35 if blv == 1 else (0.26 if blv == 2 else 0.18))
 				elif not bool(bh.open):
-					mult *= 0.62
+					mult *= (0.62 if blv == 1 else (0.50 if blv == 2 else 0.38))
 		cur = nxt
 	return mult
 
@@ -3896,11 +4108,22 @@ static func draw_status_badge(canvas: CanvasItem, badge_kind: String, pos: Vecto
 			canvas.draw_line(pos + Vector2(0.0, -3.2), pos + Vector2(0.0, 1.0), Color("1a050c"), 2.0, true)
 			canvas.draw_circle(pos + Vector2(0.0, 3.0), 1.15, Color("1a050c"))
 
-## 기본 빌드 모드 전용 클린 뱃지 렌더러 (환한 파트 아이콘 유지 + 1초 표시/0.5초 숨김 반복 · 다중 뱃지 순환 · 파괴 시 BROKEN 단독)
+## 기본 빌드 모드 전용 클린 뱃지 + 자동 설치 격벽/방화문 렌더러
 func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
 	if model == null:
 		return
 	model._ensure_index()
+	if not bulkheads.is_empty():
+		var valid_bhs: Dictionary = {}
+		for bk in bulkheads.keys():
+			var bh: Dictionary = bulkheads[bk]
+			if float(bh.get("hp", 0.0)) <= 0.0:
+				continue
+			if model.part_at(bh.a as Vector2i) == null or model.part_at(bh.b as Vector2i) == null:
+				continue
+			valid_bhs[bk] = bh
+		if not valid_bhs.is_empty():
+			BulkheadVis.draw_edge_barriers(canvas, valid_bhs, BalanceData.CELL, offset, true, true, "", null, false)
 	var badge_t := _resolve_badge_time(-1.0)
 	if not is_badge_visible_at(badge_t):
 		return

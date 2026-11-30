@@ -711,6 +711,8 @@ static func save_slot(index: int, display_name: String, model: ShipModel) -> Dic
 	var payload := {
 		"name": clean_name,
 		"diagonal_45": model.diagonal_45,
+		"bulkhead_level": clampi(model.bulkhead_level, 1, ShipModel.BULKHEAD_MAX_LEVEL),
+		"fire_door_level": clampi(model.fire_door_level, 1, ShipModel.BULKHEAD_MAX_LEVEL),
 		"parts": exported,
 	}
 	_slots[key] = payload
@@ -784,16 +786,20 @@ static func to_bulkheads_dict(raw_bh: Variant) -> Dictionary:
 				if abs(ca.x - cb.x) + abs(ca.y - cb.y) != 1:
 					continue
 				var knd := str(d.get("kind", "door"))
-				var mhp := 220.0 if knd == "firewall" else 90.0
+				var lv := clampi(int(d.get("level", 1)), 1, ShipModel.BULKHEAD_MAX_LEVEL)
+				var mhp := ShipModel.bulkhead_max_hp(knd, lv)
 				var key := canonical_edge_key(ca, cb)
 				out[key] = {
 					"a": ca,
 					"b": cb,
 					"kind": knd,
+					"level": lv,
+					"auto": bool(d.get("auto", false)),
 					"open": false if knd == "firewall" else bool(d.get("open", false)),
 					"locked": true if knd == "firewall" else bool(d.get("locked", false)),
 					"hp": mhp,
 					"max_hp": mhp,
+					"auto_close_t": 0.0,
 				}
 	elif raw_bh is Dictionary:
 		for k in (raw_bh as Dictionary).keys():

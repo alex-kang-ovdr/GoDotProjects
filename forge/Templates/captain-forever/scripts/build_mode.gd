@@ -606,6 +606,11 @@ var _view_mode_panel: PanelContainer
 var _view_mode_buttons: Dictionary = {}
 var _tools_view_buttons: Dictionary = {}
 
+# 좌상단 자동 격벽 · 방화문 개수 비례 일괄 구입/업그레이드 패널
+var _bulkhead_upgrade_panel: PanelContainer
+var _bulkhead_upg_btn: Button
+var _fire_door_upg_btn: Button
+
 # 하단 3단 고정 도크 (5분류 탭 + 가로 메탈릭 슬롯 스트립 + 5버튼 액션바)
 var _bottom_dock_panel: Control
 var _category_tabs_row: HBoxContainer
@@ -733,6 +738,7 @@ func _ready() -> void:
 	_build_header_app_bar()
 	_build_top_telemetry_pill()
 	_build_right_floating_rail()
+	_build_bulkhead_upgrade_panel()
 	_build_bottom_mockup_dock()
 	_build_reinstall_floating_panel()
 	_build_settings_drawer()
@@ -1140,6 +1146,151 @@ func _build_right_floating_rail() -> void:
 		vb.text = str(spec.label)
 		vm_row.add_child(vb)
 		_view_mode_buttons[vid] = vb
+
+# ==============================================================================
+# 3b. 좌상단 자동 격벽 · 방화문 개수 비례 일괄 구입/업그레이드 패널
+# ==============================================================================
+
+func _build_bulkhead_upgrade_panel() -> void:
+	_bulkhead_upgrade_panel = PanelContainer.new()
+	if _ui_theme != null:
+		_bulkhead_upgrade_panel.theme = _ui_theme
+	_bulkhead_upgrade_panel.add_theme_stylebox_override("panel", _make_panel_style(
+		Color(0.036, 0.074, 0.128, 0.92),
+		Color(0.20, 0.36, 0.52, 0.90),
+		10, 6, 5, 1
+	))
+	_ui_layer.add_child(_bulkhead_upgrade_panel)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	_bulkhead_upgrade_panel.add_child(col)
+
+	_bulkhead_upg_btn = _make_ctrl_btn(0, 34, func() -> void: upgrade_all_bulkheads(), 13)
+	_bulkhead_upg_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bulkhead_upg_btn.text = "격벽 Lv.1→2"
+	col.add_child(_bulkhead_upg_btn)
+
+	_fire_door_upg_btn = _make_ctrl_btn(0, 34, func() -> void: upgrade_all_fire_doors(), 13)
+	_fire_door_upg_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fire_door_upg_btn.text = "방화문 Lv.1→2"
+	col.add_child(_fire_door_upg_btn)
+
+func upgrade_all_bulkheads() -> bool:
+	if player == null or player.model == null or player.interior == null:
+		return false
+	player.interior.auto_sync_bulkheads_and_doors(true)
+	var cur_lv := clampi(player.model.bulkhead_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var counts := player.model.bulkhead_counts()
+	var wall_cnt := int(counts.walls)
+	if cur_lv >= ShipModel.BULKHEAD_MAX_LEVEL:
+		_status_msg = "격벽이 이미 최고 등급(Lv.%d)입니다" % cur_lv
+		_update_preview_and_stats()
+		return false
+	if wall_cnt <= 0:
+		_status_msg = "업그레이드할 자동 설치 격벽이 없습니다"
+		_update_preview_and_stats()
+		return false
+	var cost := player.model.next_bulkhead_upgrade_cost()
+	var remain := owned_credits - player.model.total_credit_cost()
+	if remain < cost:
+		_status_msg = "자금 부족: 격벽 %d개 Lv.%d 업그레이드 (%s CR 필요)" % [wall_cnt, cur_lv + 1, _format_credits(cost)]
+		_update_preview_and_stats()
+		return false
+	_push_undo_snapshot(_capture_snapshot())
+	player.model.bulkhead_level = cur_lv + 1
+	player.interior.apply_bulkhead_levels(true)
+	ShipModel.save_player_blueprint(player.model)
+	player.queue_redraw()
+	queue_redraw()
+	_status_msg = "격벽 일괄 업그레이드 완료: Lv.%d (%d개 · %s CR)" % [player.model.bulkhead_level, wall_cnt, _format_credits(cost)]
+	_update_preview_and_stats()
+	return true
+
+func upgrade_all_fire_doors() -> bool:
+	if player == null or player.model == null or player.interior == null:
+		return false
+	player.interior.auto_sync_bulkheads_and_doors(true)
+	var cur_lv := clampi(player.model.fire_door_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var counts := player.model.bulkhead_counts()
+	var door_cnt := int(counts.doors)
+	if cur_lv >= ShipModel.BULKHEAD_MAX_LEVEL:
+		_status_msg = "방화문이 이미 최고 등급(Lv.%d)입니다" % cur_lv
+		_update_preview_and_stats()
+		return false
+	if door_cnt <= 0:
+		_status_msg = "업그레이드할 자동 설치 방화문이 없습니다"
+		_update_preview_and_stats()
+		return false
+	var cost := player.model.next_fire_door_upgrade_cost()
+	var remain := owned_credits - player.model.total_credit_cost()
+	if remain < cost:
+		_status_msg = "자금 부족: 방화문 %d개 Lv.%d 업그레이드 (%s CR 필요)" % [door_cnt, cur_lv + 1, _format_credits(cost)]
+		_update_preview_and_stats()
+		return false
+	_push_undo_snapshot(_capture_snapshot())
+	player.model.fire_door_level = cur_lv + 1
+	player.interior.apply_bulkhead_levels(true)
+	ShipModel.save_player_blueprint(player.model)
+	player.queue_redraw()
+	queue_redraw()
+	_status_msg = "방화문 일괄 업그레이드 완료: Lv.%d (%d개 · %s CR)" % [player.model.fire_door_level, door_cnt, _format_credits(cost)]
+	_update_preview_and_stats()
+	return true
+
+func _sync_bulkhead_upgrade_panel() -> void:
+	if _bulkhead_upgrade_panel == null or player == null or player.model == null:
+		return
+	var counts := player.model.bulkhead_counts()
+	var w_cnt := int(counts.walls)
+	var d_cnt := int(counts.doors)
+	var w_lv := clampi(player.model.bulkhead_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var d_lv := clampi(player.model.fire_door_level, 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	var remain := owned_credits - player.model.total_credit_cost()
+
+	if _bulkhead_upg_btn != null:
+		if w_lv >= ShipModel.BULKHEAD_MAX_LEVEL:
+			_bulkhead_upg_btn.text = "격벽 Lv.%d MAX (%d개)" % [w_lv, w_cnt]
+			_bulkhead_upg_btn.disabled = true
+			_apply_button_box(_bulkhead_upg_btn, Color(0.16, 0.14, 0.06, 0.94), Color("e8b954"), 8, 7, 4, 1)
+			_bulkhead_upg_btn.add_theme_color_override("font_color", Color("ffe699"))
+		elif w_cnt <= 0:
+			_bulkhead_upg_btn.text = "격벽 Lv.%d (0개)" % w_lv
+			_bulkhead_upg_btn.disabled = true
+			_apply_button_box(_bulkhead_upg_btn, Color(0.06, 0.09, 0.14, 0.85), Color(0.24, 0.34, 0.45, 0.65), 8, 7, 4, 1)
+			_bulkhead_upg_btn.add_theme_color_override("font_color", Color("8da2b8"))
+		else:
+			var w_cost := player.model.next_bulkhead_upgrade_cost()
+			var can_afford_w := remain >= w_cost
+			_bulkhead_upg_btn.text = "격벽 Lv.%d→%d (%d개 · %s CR)" % [w_lv, w_lv + 1, w_cnt, _format_credits(w_cost)]
+			_bulkhead_upg_btn.disabled = false
+			var w_border := Color("7aa0c4") if w_lv == 1 else Color("e8b954")
+			if not can_afford_w:
+				w_border = Color("e0525a")
+			_apply_button_box(_bulkhead_upg_btn, Color(0.07, 0.14, 0.22, 0.96) if can_afford_w else Color(0.18, 0.07, 0.09, 0.94), w_border, 8, 7, 4, 1)
+			_bulkhead_upg_btn.add_theme_color_override("font_color", Color("e4f2ff") if can_afford_w else Color("ff9ca6"))
+
+	if _fire_door_upg_btn != null:
+		if d_lv >= ShipModel.BULKHEAD_MAX_LEVEL:
+			_fire_door_upg_btn.text = "방화문 Lv.%d MAX (%d개)" % [d_lv, d_cnt]
+			_fire_door_upg_btn.disabled = true
+			_apply_button_box(_fire_door_upg_btn, Color(0.18, 0.14, 0.05, 0.94), Color("ffd84d"), 8, 7, 4, 1)
+			_fire_door_upg_btn.add_theme_color_override("font_color", Color("ffea99"))
+		elif d_cnt <= 0:
+			_fire_door_upg_btn.text = "방화문 Lv.%d (0개)" % d_lv
+			_fire_door_upg_btn.disabled = true
+			_apply_button_box(_fire_door_upg_btn, Color(0.06, 0.09, 0.14, 0.85), Color(0.24, 0.34, 0.45, 0.65), 8, 7, 4, 1)
+			_fire_door_upg_btn.add_theme_color_override("font_color", Color("8da2b8"))
+		else:
+			var d_cost := player.model.next_fire_door_upgrade_cost()
+			var can_afford_d := remain >= d_cost
+			_fire_door_upg_btn.text = "방화문 Lv.%d→%d (%d개 · %s CR)" % [d_lv, d_lv + 1, d_cnt, _format_credits(d_cost)]
+			_fire_door_upg_btn.disabled = false
+			var d_border := Color("ff9638") if d_lv == 1 else Color("ffd84d")
+			if not can_afford_d:
+				d_border = Color("e0525a")
+			_apply_button_box(_fire_door_upg_btn, Color(0.14, 0.11, 0.06, 0.96) if can_afford_d else Color(0.18, 0.07, 0.09, 0.94), d_border, 8, 7, 4, 1)
+			_fire_door_upg_btn.add_theme_color_override("font_color", Color("fff0d4") if can_afford_d else Color("ff9ca6"))
 
 # ==============================================================================
 # 4. 하단 3단 시안 고정 도크 (5분류 탭 + 가로 메탈릭 슬롯 + 5버튼 액션바)
@@ -1723,6 +1874,26 @@ func _sync_responsive_layout() -> void:
 		_zoom_panel.offset_top = rail_top
 		_zoom_panel.offset_bottom = rail_top + 154.0
 
+	if _bulkhead_upgrade_panel != null:
+		_bulkhead_upgrade_panel.visible = not is_modal_open() and not test_flight_active and open_drawer not in ["tools", "manage"]
+		var bh_w := 234.0 if ultra_narrow else (250.0 if narrow else 264.0)
+		var bh_btn_h := 32.0 if ultra_narrow else 35.0
+		var bh_h := bh_btn_h * 2.0 + 18.0
+		var bh_top := pill_top + pill_h + (44.0 if has_top_legend else 10.0)
+		_bulkhead_upgrade_panel.anchor_left = 0.0
+		_bulkhead_upgrade_panel.anchor_right = 0.0
+		_bulkhead_upgrade_panel.anchor_top = 0.0
+		_bulkhead_upgrade_panel.anchor_bottom = 0.0
+		_bulkhead_upgrade_panel.offset_left = 10.0
+		_bulkhead_upgrade_panel.offset_right = 10.0 + bh_w
+		_bulkhead_upgrade_panel.offset_top = bh_top
+		_bulkhead_upgrade_panel.offset_bottom = bh_top + bh_h
+		for b_btn in [_bulkhead_upg_btn, _fire_door_upg_btn]:
+			if b_btn != null:
+				b_btn.custom_minimum_size = Vector2(0, bh_btn_h)
+				b_btn.add_theme_font_size_override("font_size", 11 if ultra_narrow else 13)
+		_sync_bulkhead_upgrade_panel()
+
 	if _view_mode_panel != null:
 		var vmp_w := minf(420.0, vp.x - 74.0)
 		_view_mode_panel.anchor_left = 1.0
@@ -2007,6 +2178,8 @@ func _sync_drawer_visibility() -> void:
 		_view_mode_panel.visible = (open_drawer == "view") and not is_modal_open()
 	if _zoom_panel != null:
 		_zoom_panel.visible = not settings_open and not is_modal_open()
+	if _bulkhead_upgrade_panel != null:
+		_bulkhead_upgrade_panel.visible = not settings_open and not is_modal_open() and not test_flight_active
 
 func _part_display_title(kind: String) -> String:
 	if TACTICAL_PART_TITLES.has(kind):
@@ -2534,6 +2707,8 @@ func _rebuild_catalog_table() -> void:
 func _capture_snapshot() -> Dictionary:
 	return {
 		"diagonal_45": player.model.diagonal_45,
+		"bulkhead_level": clampi(player.model.bulkhead_level, 1, ShipModel.BULKHEAD_MAX_LEVEL),
+		"fire_door_level": clampi(player.model.fire_door_level, 1, ShipModel.BULKHEAD_MAX_LEVEL),
 		"parts": player.model.export_blueprint(),
 		"wires": player.model.wires.duplicate(true),
 		"cooling_pipes": player.model.cooling_pipes.duplicate(true),
@@ -2553,6 +2728,8 @@ func _apply_snapshot(snap: Dictionary, refit_camera: bool = false) -> void:
 	if typed.is_empty():
 		return
 	player.model.diagonal_45 = bool(snap.get("diagonal_45", false))
+	player.model.bulkhead_level = clampi(int(snap.get("bulkhead_level", 1)), 1, ShipModel.BULKHEAD_MAX_LEVEL)
+	player.model.fire_door_level = clampi(int(snap.get("fire_door_level", 1)), 1, ShipModel.BULKHEAD_MAX_LEVEL)
 	player.model.restore_from_blueprint(typed)
 	var snap_wires := BlueprintLibraryScript.to_wires_dict(snap.get("wires", []))
 	if not snap_wires.is_empty():
@@ -2562,10 +2739,10 @@ func _apply_snapshot(snap: Dictionary, refit_camera: bool = false) -> void:
 	player.model.cooling_pipes = BlueprintLibraryScript.to_cooling_pipes_dict(snap.get("cooling_pipes", []))
 	player.model.bulkheads = BlueprintLibraryScript.to_bulkheads_dict(snap.get("bulkheads", []))
 	_apply_ship_build_rotation()
-	_refresh_ship()
 	if player.interior != null:
 		player.interior.attach_model(player.model, true)
 		player.set_render_view_mode(view_mode)
+	_refresh_ship()
 	if refit_camera and camera != null:
 		fit_camera_to_ship()
 	ShipModel.save_player_blueprint(player.model)
@@ -3027,6 +3204,7 @@ func _update_preview_and_stats() -> void:
 		]
 	if _status_label != null:
 		_status_label.text = _status_msg
+	_sync_bulkhead_upgrade_panel()
 
 # ==============================================================================
 # 월드 조립 상호작용
@@ -3526,7 +3704,7 @@ func _refresh_ship() -> void:
 	player.refresh_mass()
 	player.shield_layers = player.model.shield_capacity()
 	if player.interior != null:
-		player.interior._mark_interior_topology_dirty()
+		player.interior.auto_sync_bulkheads_and_doors(true)
 	player.rebuild_exhaust_particles()
 	player.rebuild_voxel_renderer()
 	player.queue_redraw()
@@ -3538,7 +3716,7 @@ func is_modal_open() -> bool:
 func _is_on_ui(screen_pos: Vector2) -> bool:
 	if is_modal_open():
 		return true
-	for ctrl in [_header_panel, _zoom_panel, _view_mode_panel, _bottom_dock_panel, _reinstall_panel, _settings_panel]:
+	for ctrl in [_header_panel, _zoom_panel, _bulkhead_upgrade_panel, _view_mode_panel, _bottom_dock_panel, _reinstall_panel, _settings_panel]:
 		if ctrl != null and ctrl.visible and ctrl.get_global_rect().has_point(screen_pos):
 			return true
 	if mode_switcher != null and mode_switcher.is_point_inside(screen_pos):
