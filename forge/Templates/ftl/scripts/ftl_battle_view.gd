@@ -103,6 +103,8 @@ func spawn_shot(shot: Dictionary) -> void:
 	var wtype := str(bp.get("type", "LASER"))
 	var shots := maxi(1, int(bp.get("shots", 1)))
 	var mount_idx := weapon_idx if weapon_idx >= 0 else int(w.get("mount_idx", 0))
+	if weapon_idx >= 0 and weapon_idx < from_ship.weapons.size():
+		from_ship.weapons[weapon_idx]["fire_shot_idx"] = 0
 	var origin_world := _weapon_mount_world(from_ship, mount_idx, 0, w)
 	var target_world := ship_local_to_world(to_ship, to_ship.get_room_center_local(target_room))
 
@@ -310,6 +312,7 @@ func step_fx(delta: float) -> void:
 					var wdict: Dictionary = {}
 					if widx >= 0 and widx < fship.weapons.size():
 						fship.weapons[widx].fire_anim = 1.0
+						fship.weapons[widx]["fire_shot_idx"] = int(p.get("shot_index", 1))
 						wdict = fship.weapons[widx]
 					var live_muz := _weapon_mount_world(fship, midx, int(p.get("shot_index", 0)), wdict)
 					p.start_pos = live_muz
@@ -991,7 +994,8 @@ func _draw_ship_weapons(ship: FTLShip, img_rect: Rect2, ship_origin: Vector2 = V
 					var frame := 0
 					if float(w.fire_anim) > 0.04:
 						var f_prog := clampf(1.0 - float(w.fire_anim), 0.0, 0.999)
-						frame = clampi(fire_f + int(floor(f_prog * float(maxi(1, total_f - fire_f)))), fire_f, total_f - 1)
+						var start_f := charged_f if int(w.get("fire_shot_idx", 0)) == 0 else fire_f
+						frame = clampi(start_f + int(floor(f_prog * float(maxi(1, total_f - start_f)))), start_f, total_f - 1)
 					elif bool(w.powered):
 						if delay_a > 0.01 and ratio < delay_a:
 							frame = 0

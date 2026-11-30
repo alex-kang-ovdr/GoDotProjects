@@ -369,9 +369,11 @@ func _parse_blueprints_xml(xml_text: String) -> void:
 					boost_amount = float(resolve_text(_child(boost_node, "amount"), "0"))
 					boost_count = int(resolve_text(_child(boost_node, "count"), "0"))
 				var charge_levels := maxi(1, int(resolve_text(_child(n, "chargeLevels"), "1")))
+				var wtype_str := resolve_text(_child(n, "type"), "LASER")
+				var def_spd_str := "5" if wtype_str == "BEAM" else ("35" if wtype_str == "MISSILES" else ("26" if wtype_str == "BURST" else "60"))
 				weapons[name] = {
 					"id": name,
-					"type": resolve_text(_child(n, "type"), "LASER"),
+					"type": wtype_str,
 					"title": resolve_text(_child(n, "title"), name),
 					"short": resolve_text(_child(n, "short"), resolve_text(_child(n, "title"), name)),
 					"desc": resolve_text(_child(n, "desc"), ""),
@@ -392,7 +394,7 @@ func _parse_blueprints_xml(xml_text: String) -> void:
 					"power": maxi(1, int(resolve_text(_child(n, "power"), "1"))),
 					"cost": int(resolve_text(_child(n, "cost"), "40")),
 					"rarity": int(resolve_text(_child(n, "rarity"), "1")),
-					"speed": float(resolve_text(_child(n, "speed"), "60")),
+					"speed": float(resolve_text(_child(n, "speed"), def_spd_str)),
 					"length": float(resolve_text(_child(n, "length"), "80")),
 					"radius": float(resolve_text(_child(n, "radius"), "0")),
 					"boostType": boost_type,

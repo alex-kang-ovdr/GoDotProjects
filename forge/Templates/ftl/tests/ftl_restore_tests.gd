@@ -1435,6 +1435,46 @@ func _run() -> void:
 		"Wave 13 Original Weapon SFX: XML hitShieldSounds/hitShipSounds & Live Web Catalog 36-file audio_bank verified",
 		"sh_sfx=%s hull_sfx=%s catalog_audio=%d" % [sh_sfx_id, hull_sfx_id, cat_audio_cnt])
 
+	# Wave 14: Authentic FTL 1.6 Weapon State Machine (Idle/Ready, Charging, Windup->Fire, Recoil, Offline -6s/s Drain & Retract, Damaged/Destroyed),
+	# Default 5.0x Time Acceleration (Adjustable), and Pre-gzipped Godot WebGL2 Progress Bridge!
+	var beam2_spd := float(inst.db.weapons.get("BEAM_2", {}).get("speed", 0.0))
+	var mis2_spd := float(inst.db.weapons.get("MISSILES_2", {}).get("speed", 0.0))
+	var bl2_spd := float(bl2_bp.get("speed", 0.0))
+	_check(absf(beam2_spd - 5.0) < 0.05 and absf(mis2_spd - 35.0) < 0.05 and absf(bl2_spd - 60.0) < 0.05,
+		"Wave 14 Per-Type Vanilla XML Speeds: BEAM=5.0, MISSILES=35.0, LASER=60.0",
+		"beam=%.1f mis=%.1f laser=%.1f" % [beam2_spd, mis2_spd, bl2_spd])
+
+	var default_5x_ok := absf(float(cat_inst.get("time_scale")) - 5.0) < 0.01
+	cat_inst.call("apply_state", {
+		"kind": "weapon:BOMB_1",
+		"item_type": "weapon",
+		"item_id": "BOMB_1",
+		"sim_state": "charge",
+		"time_scale": 5.0,
+	})
+	cat_inst._process(1.0) # 1.0s wall-clock * 5.0x = 5.0s XML charge on BOMB_1 (cooldown 13s)
+	var bomb_chg_5s := absf(float(cat_inst.get("charge_sec")) - 5.0) < 0.15 and absf(float(cat_inst.get("slide_progress")) - 1.0) < 0.02
+	# Switch to offline: verify -6.0s/sec backward drain & 0.25s slide retraction!
+	cat_inst.call("apply_state", {"sim_state": "offline", "time_scale": 1.0})
+	cat_inst._process(0.5) # 0.5s * 1.0x -> -3.0s charge drain (5.0 -> 2.0), slide 1.0 -> 0.0
+	var offline_drain_ok := absf(float(cat_inst.get("charge_sec")) - 2.0) < 0.2 and float(cat_inst.get("slide_progress")) <= 0.02
+	# Trigger BOMB_1 (cf=5, ff=16, len=17 -> windup_dur = 11/12 = 0.916s): verify windup holds bomb BEFORE fireFrame!
+	cat_inst.call("apply_state", {"sim_state": "idle", "time_scale": 1.0, "trigger_shot": true})
+	cat_inst._process(0.20) # Still in #5->#16 windup!
+	var windup_held := bool(cat_inst.get("firing_active")) and (cat_inst.get("live_projectiles") as Array).is_empty() and (cat_inst.get("pending_volley_shots") as Array).size() == 1
+	cat_inst._process(0.80) # Past fireFrame (#16) -> bomb spawned at target!
+	var fired_at_ff := (cat_inst.get("live_projectiles") as Array).size() == 1 and float(cat_inst.get("recoil_timer")) >= 0.0
+	_check(default_5x_ok and bomb_chg_5s and offline_drain_ok and windup_held and fired_at_ff,
+		"Wave 14 Weapon State Machine & 5x Time Scale: 5x default, XML cooldown charge, -6s/s offline drain+retract & #cf->#ff windup before fire",
+		"5x=%s chg=%s drain=%s windup=%s fire=%s" % [str(default_5x_ok), str(bomb_chg_5s), str(offline_drain_ok), str(windup_held), str(fired_at_ff)])
+
+	var cat_html_txt := FileAccess.get_file_as_string("res://offline_catalog/index.html")
+	var gz_ok := FileAccess.file_exists("res://offline_catalog/godot_preview/index.wasm.gz") and FileAccess.file_exists("res://offline_catalog/godot_preview/index.pck.gz")
+	var progress_bridge_ok := cat_html_txt.contains("ftl_godot_progress") and cat_html_txt.contains("timeScale: 5.0") and cat_html_txt.contains("ensureInspectorShellMounted")
+	_check(gz_ok and progress_bridge_ok,
+		"Wave 14 Godot WebGL2 Loader: pre-gzipped wasm/pck, persistent iframe shell & ftl_godot_progress bridge verified",
+		"gz=%s bridge=%s" % [str(gz_ok), str(progress_bridge_ok)])
+
 	if cat_inst.get("pkg") != null:
 		cat_inst.pkg.close()
 	cat_inst.queue_free()

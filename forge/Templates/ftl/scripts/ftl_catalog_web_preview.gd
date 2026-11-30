@@ -24,20 +24,38 @@ var selected_kind: String = "weapon:LASER_BURST_2"
 var item_type: String = "weapon" # weapon | drone | ship | system | crew | augment | effect
 var item_id: String = "LASER_BURST_2"
 var visual_layer: String = "composite" # composite | strip_sheet | projectile | hull_base | floor | cloak | shield | rooms_interior
-var sim_state: String = "idle" # offline | idle | charge | fire | damaged | destroyed | auto
+var sim_state: String = "fire" # fire | idle | charge | recoil | offline | damaged | destroyed | auto
 var sim_hp_pct: float = 100.0
+var time_scale: float = 5.0 # Default 5x FTL game-time acceleration (adjustable 0.25x ~ 12.0x)
 var show_gizmos: bool = true
 var target_shield_on: bool = true
 var boost_stacks_preview: int = 0
 var sound_enabled: bool = false
 var weapon_stat_overrides: Dictionary = {}
 
-# Live animation timers & firing range simulation
+# Authentic FTL 1.6 ProjectileFactory + WeaponAnimation hardware state machine
 var sim_time: float = 0.0
+var real_clock: float = 0.0
+var _last_sfx_msec: int = 0
+var charge_sec: float = 0.0
 var charge_ratio: float = 0.0
+var charge_stacks: int = 0
+var chain_stacks: int = 0
+var ready_hold_timer: float = 0.0
 var slide_progress: float = 1.0
-var fire_anim_timer: float = 0.0 # normalized 0..1 (0.25s per-shot fire_anim + recoil)
+var firing_active: bool = false
+var fire_elapsed: float = 0.0
+var fire_duration: float = 0.8
+var fire_windup_dur: float = 0.1
+var recoil_timer: float = 0.0
+var recoil_duration: float = 0.24
+var muzzle_flash_timer: float = 0.0
+var muzzle_shot_idx: int = 0
+var fire_anim_timer: float = 0.0 # normalized 0..1 recoil factor passed to compute_weapon_mount_geometry
 var destroy_flash: float = 0.0
+var spark_timer: float = 0.0
+var live_sparks: Array = []      # {pos, vel, life, max_life, smoke}
+var pending_volley_shots: Array = [] # {launch_at, shot_idx, is_flak, is_bomb, is_beam, image_override, is_fake, bp}
 var shield_bubble_up: bool = true
 var shield_recharge: float = 0.0
 var dummy_fires: int = 0
@@ -144,17 +162,28 @@ func apply_state(d: Dictionary) -> void:
 	target_shield_on = bool(d.get("target_shield_on", target_shield_on))
 	sound_enabled = bool(d.get("sound_enabled", sound_enabled))
 	boost_stacks_preview = int(d.get("boost_stacks", boost_stacks_preview))
+	if d.has("time_scale"):
+		time_scale = clampf(float(d.get("time_scale", time_scale)), 0.1, 20.0)
 
 	var wov_v: Variant = d.get("weapon_overrides", {})
 	if wov_v is Dictionary:
 		weapon_stat_overrides = wov_v
 
+	var prev_sim := sim_state
 	var new_sim := str(d.get("sim_state", sim_state))
 	var new_hp := clampf(float(d.get("sim_hp_pct", sim_hp_pct)), 0.0, 100.0)
 	if (new_sim == "destroyed" or new_hp <= 0.0) and sim_hp_pct > 0.0 and sim_state != "destroyed":
 		destroy_flash = 1.0
 	sim_state = new_sim
 	sim_hp_pct = new_hp
+
+	if sim_state == "idle" and prev_sim != "idle" and item_type == "weapon":
+		var ibp := _get_effective_weapon_bp()
+		charge_sec = _get_effective_cooldown_sec(ibp)
+		charge_ratio = 1.0
+		slide_progress = 1.0
+		firing_active = false
+		pending_volley_shots.clear()
 
 	if d.has("zoom"):
 		_set_zoom(float(d.get("zoom", _target_zoom)), false)
@@ -180,8 +209,18 @@ func _rebuild_preview_subject() -> void:
 	live_explosions.clear()
 	live_ripples.clear()
 	live_popups.clear()
+	live_sparks.clear()
+	pending_volley_shots.clear()
+	charge_sec = 0.0
 	charge_ratio = 0.0
-	slide_progress = 1.0
+	charge_stacks = 0
+	chain_stacks = 0
+	ready_hold_timer = 0.0
+	slide_progress = 0.0 if (sim_state in ["offline", "destroyed"]) else 1.0
+	firing_active = false
+	fire_elapsed = 0.0
+	recoil_timer = 0.0
+	muzzle_flash_timer = 0.0
 	fire_anim_timer = 0.0
 	dummy_fires = 0
 	dummy_breach = false
@@ -189,6 +228,10 @@ func _rebuild_preview_subject() -> void:
 	dummy_lockdown = 0.0
 	shield_bubble_up = target_shield_on
 	shield_recharge = 0.0
+	if item_type == "weapon" and sim_state == "idle":
+		var bp0 := _get_effective_weapon_bp()
+		charge_sec = _get_effective_cooldown_sec(bp0)
+		charge_ratio = 1.0
 
 	if item_type == "ship" and db != null and db.ships.has(item_id):
 		if _cached_ship_id != item_id or _cached_ship == null:
@@ -205,6 +248,28 @@ func _get_effective_weapon_bp() -> Dictionary:
 	for k in weapon_stat_overrides.keys():
 		bp[k] = weapon_stat_overrides[k]
 	return bp
+
+
+func _get_effective_cooldown_sec(bp: Dictionary) -> float:
+	var base_cd := maxf(0.5, float(bp.get("cooldown", 10.0)))
+	var btype := str(bp.get("boostType", ""))
+	if btype == "cooldown":
+		var eff_stacks := maxi(chain_stacks, boost_stacks_preview)
+		var bmax := maxi(0, int(bp.get("boostCount", 0)))
+		if bmax > 0:
+			eff_stacks = mini(eff_stacks, bmax)
+		var bamt := float(bp.get("boostAmount", 0.0))
+		base_cd = maxf(0.5, base_cd - float(eff_stacks) * bamt)
+	return base_cd
+
+
+func _resolve_wanim(bp: Dictionary) -> Dictionary:
+	if db == null:
+		return {}
+	var wart := str(bp.get("weaponArt", ""))
+	if not db.weapon_anims.has(wart) and wart == "crystal_shard":
+		wart = "crystal_burst_1"
+	return db.weapon_anims.get(wart, {})
 
 
 func _compute_preview_mount_geom(bp: Dictionary, shot_index: int = 0) -> Dictionary:
@@ -226,9 +291,13 @@ func _compute_preview_mount_geom(bp: Dictionary, shot_index: int = 0) -> Diction
 	return db.compute_weapon_mount_geometry(w_state, m_cfg, Rect2(Vector2.ZERO, Vector2(400, 300)), shot_index)
 
 
-func _play_sound_list(snd_list: Array, fallback_id: String = "") -> void:
+func _play_sound_list(snd_list: Array, fallback_id: String = "", ignore_throttle: bool = false) -> void:
 	if audio == null or db == null:
 		return
+	var now_ms := Time.get_ticks_msec()
+	if not ignore_throttle and now_ms - _last_sfx_msec < 65:
+		return
+	_last_sfx_msec = now_ms
 	if not snd_list.is_empty():
 		var sid := str(snd_list[randi() % snd_list.size()])
 		audio.play_sfx(sid)
@@ -242,7 +311,7 @@ func _play_item_sfx() -> void:
 	if item_type == "weapon" and db.weapons.has(item_id):
 		var bp := _get_effective_weapon_bp()
 		var ls: Array = bp.get("launchSounds", [])
-		_play_sound_list(ls)
+		_play_sound_list(ls, "", true)
 
 
 func _play_item_hit_sfx() -> void:
@@ -251,64 +320,81 @@ func _play_item_hit_sfx() -> void:
 	if item_type == "weapon" and db.weapons.has(item_id):
 		var bp := _get_effective_weapon_bp()
 		var hs: Array = bp.get("hitShipSounds", [])
-		_play_sound_list(hs, "hitHull1")
+		_play_sound_list(hs, "hitHull1", true)
 
 
 func trigger_single_volley() -> void:
 	if item_type != "weapon" or db == null or not db.weapons.has(item_id):
+		recoil_timer = recoil_duration
 		fire_anim_timer = 1.0
 		return
 	var bp := _get_effective_weapon_bp()
+	var wanim := _resolve_wanim(bp)
 	slide_progress = 1.0
-	fire_anim_timer = 1.0
+	pending_volley_shots.clear()
+
+	var max_ch := maxi(1, int(bp.get("chargeLevels", 1)))
+	var used_charges := maxi(1, maxi(charge_stacks, boost_stacks_preview + 1)) if max_ch > 1 else 1
+	used_charges = mini(used_charges, max_ch)
+	charge_sec = 0.0
 	charge_ratio = 0.0
-	if sound_enabled:
-		_play_item_sfx()
+	charge_stacks = 0
 
-	var geom := _compute_preview_mount_geom(bp, 0)
-	var muzzle: Vector2 = geom.get("muzzle_local", MOUNT_SEAM + Vector2(22.0, 0.0))
-	var target_center := TARGET_CENTER
+	var btype := str(bp.get("boostType", ""))
+	var bmax := int(bp.get("boostCount", 0))
+	if not btype.is_empty() and bmax > 0:
+		chain_stacks = mini(bmax, chain_stacks + 1)
+	if btype == "damage":
+		var eff_dmg_stacks := maxi(chain_stacks - 1, boost_stacks_preview)
+		bp["damage"] = int(bp.get("damage", 1)) + int(round(float(eff_dmg_stacks) * float(bp.get("boostAmount", 0.0))))
+
+	var total_f := maxi(1, int(wanim.get("length", 1)))
+	var cf := clampi(int(wanim.get("chargedFrame", 1)), 0, total_f - 1)
+	var ff := clampi(int(wanim.get("fireFrame", 2)), 0, total_f - 1)
+	var windup_f := maxi(0, ff - cf)
+	var total_fire_f := maxi(1, total_f - cf)
+
 	var wtype := str(bp.get("type", "LASER"))
-	var shots := maxi(1, int(bp.get("shots", 1)))
-	if int(bp.get("chargeLevels", 1)) > 1:
-		shots = maxi(shots, boost_stacks_preview + 1)
+	var shots := maxi(1, int(bp.get("shots", 1))) * used_charges
+	var is_flak := (wtype == "BURST" or float(bp.get("radius", 0.0)) > 0.0)
 
+	# Authentic WeaponAnimation::StartFire (0x460983) & SetFireTime (0x460470):
+	# Play chargedFrame -> fireFrame windup BEFORE spawning projectile at fireFrame, then fireFrame -> length-1 recoil!
+	firing_active = true
+	fire_elapsed = 0.0
 	if wtype == "BEAM":
 		var blen := clampf(float(bp.get("length", 80.0)), 40.0, 140.0)
-		live_beams.append({
-			"origin": muzzle,
-			"s0": target_center + Vector2(-26.0, -blen * 0.30),
-			"s1": target_center + Vector2(26.0, blen * 0.30),
-			"color": bp.get("color", Color(1.0, 0.25, 0.15)),
+		var bspd := maxf(3.0, float(bp.get("speed", 5.0)))
+		var sweep_dur := clampf(blen / (bspd * 16.0), 0.55, 2.2)
+		fire_windup_dur = 0.16 if windup_f > 0 else 0.02
+		fire_duration = fire_windup_dur + sweep_dur + 0.18
+		pending_volley_shots.append({
+			"launch_at": fire_windup_dur,
+			"shot_idx": 0,
+			"is_beam": true,
+			"is_bomb": false,
+			"is_flak": false,
+			"is_fake": false,
+			"sweep_dur": sweep_dur,
+			"image_override": "",
 			"bp": bp,
-			"hit_applied": false,
-			"life": 0.72,
-			"max_life": 0.72,
 		})
 		return
 
 	if wtype == "BOMB":
-		live_projectiles.append({
-			"pos": target_center,
-			"start_pos": target_center,
-			"end_pos": target_center,
-			"t": 0.0,
-			"dur": 0.55,
-			"bp": bp,
+		fire_duration = 1.0
+		fire_windup_dur = fire_duration * (float(windup_f) / float(total_fire_f))
+		pending_volley_shots.append({
+			"launch_at": fire_windup_dur,
+			"shot_idx": 0,
+			"is_beam": false,
 			"is_bomb": true,
+			"is_flak": false,
 			"is_fake": false,
-			"launched": true,
-			"shot_index": 0,
 			"image_override": "",
-			"spin_seed": 0.0,
+			"bp": bp,
 		})
 		return
-
-	var is_flak := (wtype == "BURST" or float(bp.get("radius", 0.0)) > 0.0)
-	var rad := clampf(float(bp.get("radius", 38.0)), 20.0, 52.0)
-	var spd := maxf(24.0, float(bp.get("speed", 60.0)))
-	var dist := muzzle.distance_to(target_center)
-	var dur := clampf(dist / (spd * 8.0), 0.24, 0.95)
 
 	var proj_specs: Array = bp.get("projectiles_list", [])
 	var spawn_entries: Array = []
@@ -330,33 +416,101 @@ func trigger_single_volley() -> void:
 		for _si in range(shots):
 			spawn_entries.append({"image": "", "is_fake": false})
 
+	var cadence := 0.025 if is_flak else 0.25
+	if spawn_entries.size() <= 1:
+		fire_duration = clampf(_get_effective_cooldown_sec(bp) * 0.45, 0.55, 1.0)
+		fire_windup_dur = fire_duration * (float(windup_f) / float(total_fire_f))
+	else:
+		fire_windup_dur = minf(0.22, 0.055 * float(windup_f)) if windup_f > 0 else 0.02
+		fire_duration = fire_windup_dur + float(spawn_entries.size() - 1) * cadence + 0.28
+
 	for i in range(spawn_entries.size()):
 		var ent: Dictionary = spawn_entries[i]
-		var end_p := target_center
-		if is_flak:
-			var ang := randf() * TAU
-			var rr := sqrt(randf()) * rad * 0.72
-			end_p = target_center + Vector2(cos(ang), sin(ang)) * rr
-		elif spawn_entries.size() > 1:
-			end_p = target_center + Vector2(randf_range(-10.0, 10.0), randf_range(-14.0, 14.0))
-		var shot_geom := _compute_preview_mount_geom(bp, i)
-		var shot_muzzle: Vector2 = shot_geom.get("muzzle_local", muzzle)
-		var delay_s := float(i) * (0.025 if is_flak else 0.25)
-		live_projectiles.append({
-			"pos": shot_muzzle,
-			"start_pos": shot_muzzle,
-			"end_pos": end_p,
-			"t": -delay_s,
-			"dur": dur,
-			"bp": bp,
+		pending_volley_shots.append({
+			"launch_at": fire_windup_dur + float(i) * cadence,
+			"shot_idx": i,
+			"is_beam": false,
 			"is_bomb": false,
-			"is_fake": bool(ent.get("is_fake", false)),
 			"is_flak": is_flak,
-			"launched": (i == 0),
-			"shot_index": i,
+			"is_fake": bool(ent.get("is_fake", false)),
 			"image_override": str(ent.get("image", "")),
-			"spin_seed": randf() * TAU,
+			"bp": bp,
 		})
+
+
+func _launch_scheduled_shot(sh: Dictionary, overshoot: float = 0.0) -> void:
+	var bp: Dictionary = sh.bp
+	var shot_idx := int(sh.get("shot_idx", 0))
+	var is_flak := bool(sh.get("is_flak", false))
+	var is_fake := bool(sh.get("is_fake", false))
+	var geom := _compute_preview_mount_geom(bp, shot_idx)
+	var muzzle: Vector2 = geom.get("muzzle_local", MOUNT_SEAM + Vector2(22.0, 0.0))
+
+	recoil_timer = recoil_duration
+	muzzle_flash_timer = 0.14
+	muzzle_shot_idx = shot_idx
+
+	if sound_enabled and (shot_idx == 0 or not is_flak) and not is_fake:
+		var ls: Array = bp.get("launchSounds", [])
+		_play_sound_list(ls)
+
+	if bool(sh.get("is_beam", false)):
+		var blen := clampf(float(bp.get("length", 80.0)), 40.0, 140.0)
+		var sdur := float(sh.get("sweep_dur", 0.85))
+		live_beams.append({
+			"origin": muzzle,
+			"s0": TARGET_CENTER + Vector2(-26.0, -blen * 0.30),
+			"s1": TARGET_CENTER + Vector2(26.0, blen * 0.30),
+			"color": bp.get("color", Color(1.0, 0.25, 0.15)),
+			"bp": bp,
+			"hit_applied": false,
+			"life": maxf(0.05, sdur - overshoot),
+			"max_life": sdur,
+			"just_spawned": true,
+		})
+		return
+
+	if bool(sh.get("is_bomb", false)):
+		live_projectiles.append({
+			"pos": TARGET_CENTER,
+			"start_pos": TARGET_CENTER,
+			"end_pos": TARGET_CENTER,
+			"t": clampf(overshoot, 0.0, 0.50),
+			"dur": 0.55,
+			"bp": bp,
+			"is_bomb": true,
+			"is_fake": false,
+			"image_override": "",
+			"spin_seed": 0.0,
+			"just_spawned": true,
+		})
+		return
+
+	var rad := clampf(float(bp.get("radius", 38.0)), 20.0, 52.0)
+	var spd := maxf(20.0, float(bp.get("speed", 60.0)))
+	# Authentic CFPS::SpeedFactor (16.0 px/s per XML speed unit across ~380px virtual combat gap)
+	var dur := clampf(380.0 / (spd * 16.0), 0.24, 1.15)
+	var end_p := TARGET_CENTER
+	if is_flak:
+		var ang := randf() * TAU
+		var rr := sqrt(randf()) * rad * 0.72
+		end_p = TARGET_CENTER + Vector2(cos(ang), sin(ang)) * rr
+	elif int(bp.get("shots", 1)) > 1:
+		end_p = TARGET_CENTER + Vector2(randf_range(-10.0, 10.0), randf_range(-14.0, 14.0))
+
+	live_projectiles.append({
+		"pos": muzzle,
+		"start_pos": muzzle,
+		"end_pos": end_p,
+		"t": clampf(overshoot, 0.0, dur * 0.4),
+		"dur": dur,
+		"bp": bp,
+		"is_bomb": false,
+		"is_fake": is_fake,
+		"image_override": str(sh.get("image_override", "")),
+		"spin_seed": randf() * TAU,
+		"just_spawned": true,
+	})
 
 
 func _apply_dummy_impact(bp: Dictionary, hit_pos: Vector2, is_fake: bool = false) -> void:
@@ -415,7 +569,9 @@ func _apply_dummy_impact(bp: Dictionary, hit_pos: Vector2, is_fake: bool = false
 
 func _process(delta: float) -> void:
 	_poll_js_bridge()
-	sim_time += delta
+	real_clock += delta
+	var sim_dt := delta * time_scale
+	sim_time += sim_dt
 
 	if cam != null:
 		var z := lerpf(cam.zoom.x, _target_zoom, clampf(delta * 14.0, 0.0, 1.0))
@@ -423,57 +579,141 @@ func _process(delta: float) -> void:
 
 	var eff_phase := _resolve_phase()
 	var powered := (eff_phase != "offline" and eff_phase != "destroyed" and sim_hp_pct > 0.0)
+	# Authentic WeaponAnimation::GetSlide (0x460600): 0.25s (4.0/sec) deploy/retract slide!
 	var target_slide := 1.0 if powered else 0.0
-	slide_progress = move_toward(slide_progress, target_slide, delta * 4.0)
+	slide_progress = move_toward(slide_progress, target_slide, sim_dt * 4.0)
 
-	if fire_anim_timer > 0.0:
-		fire_anim_timer = maxf(0.0, fire_anim_timer - delta * 4.0)
+	# Recoil envelope: sharp kickback in first 20% (~0.048s), hydraulic spring return over remaining 80% (~0.192s)!
+	if recoil_timer > 0.0:
+		recoil_timer = maxf(0.0, recoil_timer - sim_dt)
+		var rp := 1.0 - (recoil_timer / maxf(0.05, recoil_duration))
+		if rp < 0.20:
+			fire_anim_timer = clampf((rp / 0.20) * 0.5, 0.0, 0.5) # sin(0..PI/2) -> 0..1 kick!
+		else:
+			fire_anim_timer = clampf(0.5 + ((rp - 0.20) / 0.80) * 0.5, 0.5, 1.0) # sin(PI/2..PI) -> 1..0 spring return!
+	else:
+		fire_anim_timer = 0.0
+
+	if muzzle_flash_timer > 0.0:
+		muzzle_flash_timer = maxf(0.0, muzzle_flash_timer - sim_dt)
 	if destroy_flash > 0.0:
-		destroy_flash = maxf(0.0, destroy_flash - delta * 1.8)
+		destroy_flash = maxf(0.0, destroy_flash - delta * 2.2)
 	if dummy_lockdown > 0.0:
-		dummy_lockdown = maxf(0.0, dummy_lockdown - delta)
+		dummy_lockdown = maxf(0.0, dummy_lockdown - sim_dt)
 
+	# Authentic FTL Lv1 Shield recharge = 2.0s
 	if target_shield_on and not shield_bubble_up:
-		shield_recharge += delta
-		if shield_recharge >= 2.1:
+		shield_recharge += sim_dt
+		if shield_recharge >= 2.0:
 			shield_bubble_up = true
 			shield_recharge = 0.0
 	elif not target_shield_on:
 		shield_bubble_up = false
 
-	# Drive weapon charge & auto-fire cycle
-	if item_type == "weapon":
-		if eff_phase == "charge":
-			charge_ratio = fmod(sim_time * 0.62, 1.0)
-		elif eff_phase == "fire":
-			charge_ratio = minf(1.0, charge_ratio + delta * 1.05)
-			if charge_ratio >= 1.0 and fire_anim_timer <= 0.02 and live_projectiles.is_empty() and live_beams.is_empty():
-				trigger_single_volley()
-		elif eff_phase == "idle":
-			charge_ratio = 1.0
-		else:
-			charge_ratio = 0.0
+	# Damage / Destroyed mount sparks & smoke particles (WeaponAnimation @ 0x460ab4..0x460be3)
+	if eff_phase in ["damaged", "destroyed"]:
+		spark_timer -= delta
+		if spark_timer <= 0.0:
+			spark_timer = 0.07 if eff_phase == "destroyed" else 0.16
+			var sp_orig := MOUNT_SEAM + Vector2(randf_range(-6.0, 18.0), randf_range(-14.0, 14.0))
+			live_sparks.append({
+				"pos": sp_orig,
+				"vel": Vector2(randf_range(-42.0, 58.0), randf_range(-62.0, 28.0)),
+				"life": 0.34,
+				"max_life": 0.34,
+				"smoke": (randf() < 0.42),
+			})
 
-	# Step projectiles (0.25s per-shot stagger + shield-perimeter stop!)
+	# Authentic FTL 1.6 ProjectileFactory + WeaponAnimation weapon state machine!
+	if item_type == "weapon" and db != null and db.weapons.has(item_id):
+		var wbp := _get_effective_weapon_bp()
+		var eff_cd := _get_effective_cooldown_sec(wbp)
+		var max_ch := maxi(1, int(wbp.get("chargeLevels", 1)))
+
+		if not powered:
+			# 0x40ddcf: Unpowered weapons cancel firing & drain charge at exact -6.0s per second!
+			firing_active = false
+			pending_volley_shots.clear()
+			if charge_sec > 0.0:
+				charge_sec = maxf(0.0, charge_sec - sim_dt * 6.0)
+			elif charge_stacks > 0:
+				charge_stacks -= 1
+				charge_sec = maxf(0.0, eff_cd - sim_dt * 6.0)
+			else:
+				chain_stacks = 0
+			charge_ratio = clampf(charge_sec / eff_cd, 0.0, 1.0) if charge_stacks == 0 else 1.0
+		elif firing_active:
+			fire_elapsed += sim_dt
+			var still_pending: Array = []
+			for sh_v in pending_volley_shots:
+				var sh: Dictionary = sh_v
+				var lat := float(sh.get("launch_at", 0.0))
+				if fire_elapsed >= lat:
+					_launch_scheduled_shot(sh, maxf(0.0, fire_elapsed - lat))
+				else:
+					still_pending.append(sh)
+			pending_volley_shots = still_pending
+			if fire_elapsed >= fire_duration and pending_volley_shots.is_empty():
+				firing_active = false
+				fire_elapsed = 0.0
+		else:
+			if eff_phase == "idle":
+				# Ready / Armed hold at 100% chargedFrame!
+				if slide_progress >= 0.99:
+					charge_sec = minf(eff_cd, charge_sec + sim_dt * maxf(1.0, eff_cd * 1.5))
+					if max_ch > 1:
+						charge_stacks = max_ch
+				charge_ratio = clampf(charge_sec / eff_cd, 0.0, 1.0)
+			elif eff_phase == "charge":
+				# Real XML cooldown charging loop (holds 0.45s at 100% chargedFrame then restarts cleanly)
+				if charge_sec >= eff_cd:
+					ready_hold_timer += sim_dt
+					if ready_hold_timer >= 0.45:
+						ready_hold_timer = 0.0
+						charge_sec = 0.0
+						charge_stacks = 0
+				else:
+					charge_sec = minf(eff_cd, charge_sec + sim_dt)
+				charge_ratio = clampf(charge_sec / eff_cd, 0.0, 1.0)
+			elif eff_phase == "recoil":
+				# Rapidly showcase Ready -> Windup -> Fire -> Recoil -> Reset without full cooldown wait!
+				ready_hold_timer += sim_dt
+				charge_sec = eff_cd
+				charge_ratio = 1.0
+				if ready_hold_timer >= 0.35 and live_beams.is_empty():
+					ready_hold_timer = 0.0
+					trigger_single_volley()
+			else:
+				# "fire" (default combat loop) or "damaged" (powered with sparks): charge using real XML cooldown & auto-fire!
+				if max_ch > 1:
+					if charge_stacks < max_ch:
+						charge_sec += sim_dt
+						if charge_sec >= eff_cd:
+							charge_sec = 0.0
+							charge_stacks += 1
+						charge_ratio = 1.0 if charge_stacks >= max_ch else clampf(charge_sec / eff_cd, 0.0, 1.0)
+					else:
+						charge_ratio = 1.0
+						if eff_phase == "fire" and live_beams.is_empty():
+							trigger_single_volley()
+				else:
+					charge_sec = minf(eff_cd, charge_sec + sim_dt)
+					charge_ratio = clampf(charge_sec / eff_cd, 0.0, 1.0)
+					if eff_phase == "fire" and charge_sec >= eff_cd and live_beams.is_empty():
+						ready_hold_timer += sim_dt
+						if ready_hold_timer >= 0.12:
+							ready_hold_timer = 0.0
+							trigger_single_volley()
+
+	# Step projectiles
 	var next_proj: Array = []
 	for p_v in live_projectiles:
 		var p: Dictionary = p_v
-		p.t = float(p.t) + delta
-		if float(p.t) < 0.0:
-			next_proj.append(p)
-			continue
+		if bool(p.get("just_spawned", false)):
+			p["just_spawned"] = false
+		else:
+			p.t = float(p.t) + sim_dt
 		var p_bp: Dictionary = p.bp
-		if not bool(p.get("launched", true)):
-			p["launched"] = true
-			var s_idx := int(p.get("shot_index", 0))
-			var s_geom := _compute_preview_mount_geom(p_bp, s_idx)
-			var live_m: Vector2 = s_geom.get("muzzle_local", p.start_pos as Vector2)
-			p["start_pos"] = live_m
-			p["pos"] = live_m
-			fire_anim_timer = 1.0
-			if sound_enabled and not bool(p.get("is_flak", false)):
-				var ls: Array = p_bp.get("launchSounds", [])
-				_play_sound_list(ls)
 		var u := clampf(float(p.t) / maxf(0.05, float(p.dur)), 0.0, 1.0)
 		var cur_pos := (p.start_pos as Vector2).lerp(p.end_pos as Vector2, u)
 		p.pos = cur_pos
@@ -494,7 +734,10 @@ func _process(delta: float) -> void:
 	var next_beams: Array = []
 	for b_v in live_beams:
 		var b: Dictionary = b_v
-		b.life = float(b.life) - delta
+		if bool(b.get("just_spawned", false)):
+			b["just_spawned"] = false
+		else:
+			b.life = float(b.life) - sim_dt
 		var bu := clampf(1.0 - float(b.life) / maxf(0.01, float(b.max_life)), 0.0, 1.0)
 		if not bool(b.get("hit_applied", true)) and bu >= 0.35:
 			b["hit_applied"] = true
@@ -506,22 +749,31 @@ func _process(delta: float) -> void:
 
 	var next_ex: Array = []
 	for ex in live_explosions:
-		ex.life = float(ex.life) - delta
+		ex.life = float(ex.life) - sim_dt
 		if float(ex.life) > 0.0:
 			next_ex.append(ex)
 	live_explosions = next_ex
 
 	var next_rip: Array = []
 	for rp in live_ripples:
-		rp.life = float(rp.life) - delta
+		rp.life = float(rp.life) - sim_dt
 		if float(rp.life) > 0.0:
 			next_rip.append(rp)
 	live_ripples = next_rip
 
+	var next_sp: Array = []
+	for sp_v in live_sparks:
+		var spk: Dictionary = sp_v
+		spk.life = float(spk.life) - delta
+		spk.pos = (spk.pos as Vector2) + (spk.vel as Vector2) * delta
+		if float(spk.life) > 0.0:
+			next_sp.append(spk)
+	live_sparks = next_sp
+
 	var next_pop: Array = []
 	for pop in live_popups:
 		pop.life = float(pop.life) - delta
-		pop.pos = (pop.pos as Vector2) + Vector2(0, -22.0 * delta)
+		pop.pos = (pop.pos as Vector2) + Vector2(0, -24.0 * delta)
 		if float(pop.life) > 0.0:
 			next_pop.append(pop)
 	live_popups = next_pop
@@ -532,14 +784,17 @@ func _process(delta: float) -> void:
 func _resolve_phase() -> String:
 	if sim_state != "auto":
 		return sim_state
-	var c := fmod(sim_time, 8.0)
-	if c < 1.0:
+	# Auto tour using real wall-clock seconds so even at 5x/10x each state is clearly observable!
+	var c := fmod(real_clock, 12.0)
+	if c < 1.8:
 		return "offline"
-	elif c < 2.6:
+	elif c < 5.0:
 		return "charge"
-	elif c < 5.4:
+	elif c < 6.6:
+		return "idle"
+	elif c < 9.8:
 		return "fire"
-	elif c < 6.8:
+	elif c < 11.0:
 		return "damaged"
 	return "destroyed"
 
@@ -638,15 +893,23 @@ func _draw_weapon_preview() -> void:
 		var fh := float(geom.get("fh", sheet.get("fh", 60)))
 		var mp: Vector2 = wanim.get("mountPoint", Vector2(4.0, fh * 0.72))
 		var fp: Vector2 = wanim.get("firePoint", Vector2(fw * 0.5, fh * 0.22))
+		var fp_chg := float(wanim.get("firePointCharge", 0.0))
 		var total_f := maxi(1, int(wanim.get("length", 1)))
 		var cf := clampi(int(wanim.get("chargedFrame", 1)), 0, total_f - 1)
 		var ff := clampi(int(wanim.get("fireFrame", 2)), 0, total_f - 1)
 		var delay_a := float(wanim.get("delayChargeAnim", 0.0))
 		var frame := 0
-		if fire_anim_timer > 0.04:
-			var prog := clampf(1.0 - fire_anim_timer, 0.0, 0.999)
-			frame = clampi(ff + int(floor(prog * float(maxi(1, total_f - ff)))), ff, total_f - 1)
-		elif powered:
+		if firing_active:
+			# Authentic WeaponAnimation::StartFire (0x460983): chargedFrame -> fireFrame (windup) -> length-1 (recoil)!
+			if fire_elapsed < fire_windup_dur and ff > cf:
+				var wu := clampf(fire_elapsed / maxf(0.01, fire_windup_dur), 0.0, 0.999)
+				frame = clampi(cf + int(floor(wu * float(ff - cf))), cf, maxi(cf, ff - 1))
+			else:
+				var post_dur := maxf(0.05, fire_duration - fire_windup_dur)
+				var pu := clampf((fire_elapsed - fire_windup_dur) / post_dur, 0.0, 0.999)
+				frame = clampi(ff + int(floor(pu * float(maxi(1, total_f - ff)))), ff, total_f - 1)
+		elif charge_ratio > 0.001:
+			# Works both when powered AND when draining backward at 6.0s/s while unpowered!
 			if delay_a > 0.01 and charge_ratio < delay_a:
 				frame = 0
 			elif delay_a > 0.01:
@@ -665,13 +928,14 @@ func _draw_weapon_preview() -> void:
 		draw_texture_rect_region(tex, dst, Rect2(float(frame) * fw, 0.0, fw, fh), tint)
 
 		var cimg_path := str(wanim.get("chargeImage", ""))
-		if powered and charge_ratio > 0.05 and not cimg_path.is_empty():
+		if charge_ratio > 0.03 and not cimg_path.is_empty():
 			var ctex := pkg.load_texture(cimg_path)
 			if ctex != null:
 				draw_texture_rect(ctex, dst, false, Color(1, 1, 1, charge_ratio * 0.95))
 
 		var boost_id := str(wanim.get("boostAnim", ""))
-		if powered and boost_stacks_preview > 0 and not boost_id.is_empty() and db.anims.has(boost_id):
+		var eff_boost_stacks := maxi(maxi(chain_stacks, charge_stacks), boost_stacks_preview)
+		if powered and eff_boost_stacks > 0 and not boost_id.is_empty() and db.anims.has(boost_id):
 			var banim: Dictionary = db.anims[boost_id]
 			var bsheet: Dictionary = db.anim_sheets.get(str(banim.get("sheet", "")), {})
 			if not bsheet.is_empty():
@@ -680,14 +944,14 @@ func _draw_weapon_preview() -> void:
 					var bfw := float(bsheet.fw)
 					var bfh := float(bsheet.fh)
 					var blen := maxi(1, int(banim.get("length", 1)))
-					var bfr := clampi(boost_stacks_preview - 1, 0, blen - 1)
+					var bfr := clampi(eff_boost_stacks - 1, 0, blen - 1)
 					draw_texture_rect_region(btex, Rect2(-mp, Vector2(bfw, bfh)), Rect2(float(bfr) * bfw, 0.0, bfw, bfh))
 
-		if fire_anim_timer > 0.55 and str(bp.get("type", "")) != "BOMB":
-			var mf_a := clampf((fire_anim_timer - 0.55) / 0.45, 0.0, 1.0)
-			var mf_pos := fp - mp
-			draw_circle(mf_pos, 5.5 * mf_a + 1.5, Color(1.0, 0.85, 0.45, 0.72 * mf_a))
-			draw_circle(mf_pos, 2.5 * mf_a + 1.0, Color(1.0, 1.0, 1.0, 0.95 * mf_a))
+		if muzzle_flash_timer > 0.01 and str(bp.get("type", "")) != "BOMB":
+			var mf_a := clampf(muzzle_flash_timer / 0.14, 0.0, 1.0)
+			var mf_pos := (fp - mp) + Vector2(float(muzzle_shot_idx) * fp_chg, 0.0)
+			draw_circle(mf_pos, 6.2 * mf_a + 1.8, Color(1.0, 0.85, 0.45, 0.76 * mf_a))
+			draw_circle(mf_pos, 2.8 * mf_a + 1.0, Color(1.0, 1.0, 1.0, 0.96 * mf_a))
 
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -697,14 +961,25 @@ func _draw_weapon_preview() -> void:
 	draw_rect(Rect2(hull_plate.position + Vector2(0, 6), Vector2(36.0, 8.0)), Color("c84638"), true)
 	draw_rect(hull_plate, Color("5a8fb5"), false, 2.0)
 
+	# Electrical sparks & smoke puffs on damaged / destroyed mount!
+	for sp_v in live_sparks:
+		var spk: Dictionary = sp_v
+		var sa := clampf(float(spk.life) / maxf(0.01, float(spk.max_life)), 0.0, 1.0)
+		var spos := spk.pos as Vector2
+		if bool(spk.get("smoke", false)):
+			draw_circle(spos, 4.5 + (1.0 - sa) * 6.0, Color(0.32, 0.35, 0.40, sa * 0.45))
+		else:
+			draw_line(spos, spos - (spk.vel as Vector2).normalized() * 6.0, Color(1.0, 0.88, 0.35, sa), 1.8)
+
 	if show_gizmos:
 		draw_circle(anchor_pos, 2.8, Color("74f2ce"))
 		draw_circle(muzzle_pos, 3.0, Color("ff6e66"))
 
-	# Charge bar underneath turret
+	# Charge bar underneath turret (with multi-charge pips & drain tint!)
 	var cb := Rect2(MOUNT_SEAM + Vector2(-42.0, 48.0), Vector2(88.0, 7.0))
 	draw_rect(cb, Color(0.06, 0.11, 0.18, 0.92), true)
-	draw_rect(Rect2(cb.position, Vector2(cb.size.x * clampf(charge_ratio, 0.0, 1.0), cb.size.y)), Color("ffd175") if charge_ratio >= 0.99 else Color("6ef2ff"), true)
+	var bar_col := Color("ff7866") if not powered else (Color("ffd175") if charge_ratio >= 0.99 else Color("6ef2ff"))
+	draw_rect(Rect2(cb.position, Vector2(cb.size.x * clampf(charge_ratio, 0.0, 1.0), cb.size.y)), bar_col, true)
 	draw_rect(cb, Color("356c8e"), false, 1.2)
 
 	# Target room dummy on right (2x2 room = 70x70 + optional shield dome!)

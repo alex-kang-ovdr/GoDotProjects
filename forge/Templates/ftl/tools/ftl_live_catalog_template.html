@@ -510,6 +510,16 @@
     <span id="grid-zoom-lbl" class="zoom-val">1.00×</span>
 
     <span style="width:1px;height:18px;background:#245778;margin:0 6px;"></span>
+    <span class="style-bar-label">⏱ 시간 가속:</span>
+    <button class="style-pill" data-tscale="0.5" onclick="setTimeScale(0.5)">0.5×</button>
+    <button class="style-pill" data-tscale="1" onclick="setTimeScale(1.0)">1× 원작</button>
+    <button class="style-pill" data-tscale="2" onclick="setTimeScale(2.0)">2×</button>
+    <button class="style-pill active" data-tscale="5" onclick="setTimeScale(5.0)">5× 기본</button>
+    <button class="style-pill" data-tscale="10" onclick="setTimeScale(10.0)">10×</button>
+    <input id="top-tscale-slider" class="zoom-slider" style="width:96px;" type="range" min="0.25" max="12" step="0.25" value="5" oninput="setTimeScale(parseFloat(this.value))" />
+    <span id="top-tscale-lbl" class="zoom-val">5.00×</span>
+
+    <span style="width:1px;height:18px;background:#245778;margin:0 6px;"></span>
     <button class="style-pill active" id="top-sound-pill" onclick="toggleCatalogSound()">🔊 원작 사운드 ON</button>
   </div>
 
@@ -559,8 +569,12 @@ let state = window.state = {
   gridZoom: 1.0,
   previewZoom: 1.25,
   godotZoom: 1.25,
+  timeScale: 5.0, // 기본 시간 가속 5배 (0.25x ~ 12.0x 실시간 조절 가능)
   previewEngine: "2d", // "2d" (instant 60fps lossless pixel-art) | "godot" (Godot 4.7.2 WebGL2 iframe)
   godotReady: false,
+  godotLoadingStarted: false,
+  godotLoadPct: 0,
+  godotError: "",
   soundEnabled: true,
   visualLayer: "composite",
   showGizmos: true,
@@ -569,9 +583,26 @@ let state = window.state = {
   simState: "fire", // default live weapon firing showcase!
   simHpPct: 100,
   simTime: 0,
+  realClock: 0,
+  chargeSec: 0,
   chargeRatio: 0,
+  chargeStacks: 0,
+  chainStacks: 0,
+  readyHoldTimer: 0,
   slideProgress: 1.0,
-  fireAnim: 0, // normalized 0..1 (0.25s per-shot fire_anim + recoil)
+  firingActive: false,
+  fireElapsed: 0,
+  fireDuration: 0.8,
+  fireWindupDur: 0.1,
+  recoilTimer: 0,
+  recoilDuration: 0.24,
+  muzzleFlashTimer: 0,
+  muzzleShotIdx: 0,
+  fireAnim: 0, // normalized 0..1 recoil factor passed to computeCatalogWeaponGeom
+  currentWeaponFrame: 0,
+  pendingVolleyShots: [],
+  sparkTimer: 0,
+  sparks: [],
   shieldUp: true,
   shieldRecharge: 0,
   dummyFires: 0,
@@ -959,14 +990,70 @@ function resetSimRange() {
   state.explosions = [];
   state.ripples = [];
   state.popups = [];
+  state.sparks = [];
+  state.pendingVolleyShots = [];
+  state.chargeSec = 0;
   state.chargeRatio = 0;
+  state.chargeStacks = 0;
+  state.chainStacks = 0;
+  state.readyHoldTimer = 0;
+  state.firingActive = false;
+  state.fireElapsed = 0;
+  state.recoilTimer = 0;
+  state.muzzleFlashTimer = 0;
   state.fireAnim = 0;
+  state.currentWeaponFrame = 0;
+  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
+  const off = (state.simState === "offline" || state.simState === "destroyed" || state.simHpPct <= 0);
+  state.slideProgress = off ? 0.0 : 1.0;
+  if (p && p.item_type === "weapon" && state.simState === "idle") {
+    const eff = getEffectivePart(p);
+    state.chargeSec = getEffectiveCooldownSec(p, eff.stats);
+    state.chargeRatio = 1.0;
+    if ((eff.stats.chargeLevels || 1) > 1) state.chargeStacks = eff.stats.chargeLevels;
+  }
   state.shieldUp = state.targetShieldOn;
   state.shieldRecharge = 0;
   state.dummyFires = 0;
   state.dummyBreach = false;
   state.dummyIon = 0;
   state.dummyLockdown = 0;
+}
+
+function getEffectiveCooldownSec(p, s) {
+  let cd = Math.max(0.5, Number(s.cooldown) || 10.0);
+  if (p?.flags?.boostType === "cooldown") {
+    let st = Math.max(state.chainStacks, state.boostStacks);
+    const bmax = Math.max(0, Number(s.boostCount) || 0);
+    if (bmax > 0) st = Math.min(st, bmax);
+    cd = Math.max(0.5, cd - st * (Number(s.boostAmount) || 0));
+  }
+  return cd;
+}
+
+function setTimeScale(v) {
+  const num = Number(v);
+  if (Number.isNaN(num)) return;
+  state.timeScale = Math.max(0.25, Math.min(12.0, Math.round(num * 4) / 4));
+  syncTimeScaleUi();
+  pushStateToGodot({ time_scale: state.timeScale });
+}
+
+function syncTimeScaleUi() {
+  const topSl = document.getElementById("top-tscale-slider");
+  if (topSl) topSl.value = String(state.timeScale);
+  const topLbl = document.getElementById("top-tscale-lbl");
+  if (topLbl) topLbl.textContent = state.timeScale.toFixed(2) + "×";
+  document.querySelectorAll("#weapon-sub-bar .style-pill[data-tscale]").forEach(b => {
+    b.classList.toggle("active", Math.abs(parseFloat(b.dataset.tscale) - state.timeScale) < 0.03);
+  });
+  const inspSl = document.getElementById("state-tscale-slider");
+  if (inspSl) inspSl.value = String(state.timeScale);
+  const inspLbl = document.getElementById("state-tscale-lbl");
+  if (inspLbl) inspLbl.textContent = state.timeScale.toFixed(2) + "×";
+  document.querySelectorAll("#insp-tscale-pills .pill[data-tscale]").forEach(b => {
+    b.classList.toggle("active", Math.abs(parseFloat(b.dataset.tscale) - state.timeScale) < 0.03);
+  });
 }
 
 function escapeHtml(s) {
@@ -1146,7 +1233,7 @@ function computeCatalogWeaponGeom(an, slideProg, fireAnim, shotIdx = 0) {
   const fpCharge = an.firePointCharge || 0;
   // WeaponAnimation::GetSlide (0x460600) for rotate=true, slide="right" + per-shot recoil kickback!
   const retractX = -(1 - Math.max(0, Math.min(1, slideProg))) * (fh * 0.5);
-  const recoilX = -Math.sin(Math.max(0, Math.min(1, fireAnim)) * Math.PI) * 5.0;
+  const recoilX = -Math.sin(Math.max(0, Math.min(1, fireAnim)) * Math.PI) * 5.5;
   const anchorX = MOUNT_SEAM_X + retractX + recoilX;
   const anchorY = MOUNT_SEAM_Y;
   // Under translate(anchor) * rotate(+PI/2): local (sx - mpX, sy - mpY) -> stage (anchorX - (sy - mpY), anchorY + (sx - mpX))
@@ -1162,11 +1249,13 @@ function computeCatalogWeaponGeom(an, slideProg, fireAnim, shotIdx = 0) {
 
 function resolveSimPhase() {
   if (state.simState !== "auto") return state.simState;
-  const c = state.simTime % 8.2;
-  if (c < 1.0) return "offline";
-  if (c < 2.5) return "charge";
-  if (c < 5.6) return "fire";
-  if (c < 6.9) return "damaged";
+  // Auto showcase in real wall-clock seconds so 5x speed doesn't make state labels unreadable
+  const c = state.realClock % 12.0;
+  if (c < 1.6) return "offline";
+  if (c < 4.2) return "charge";
+  if (c < 5.6) return "idle";
+  if (c < 9.0) return "fire";
+  if (c < 10.6) return "damaged";
   return "destroyed";
 }
 
@@ -1181,52 +1270,90 @@ function triggerSingleShot(userInitiated = false) {
     syncStateUi();
   }
   state.slideProgress = 1.0;
-  state.fireAnim = 1.0;
-  state.chargeRatio = 0;
   pushStateToGodot({ trigger_shot: true });
 
-  if (p.item_type !== "weapon") return;
-  const eff = getEffectivePart(p);
-  const s = eff.stats;
-  const an = p.anim || {};
-  const geom0 = computeCatalogWeaponGeom(an, state.slideProgress, 0, 0);
-  const target = { x: TARGET_ROOM_X, y: TARGET_ROOM_Y };
-  const wtype = p.flags.wtype;
-  let shots = Math.max(1, Math.round(s.shots || 1));
-  if ((s.chargeLevels || 1) > 1) shots = Math.max(shots, state.boostStacks + 1);
+  if (p.item_type !== "weapon") {
+    state.recoilTimer = state.recoilDuration;
+    state.fireAnim = 0.5;
+    return;
+  }
 
-  playCatalogSfx(p.flags.launchSounds, 0.58, userInitiated);
+  const eff = getEffectivePart(p);
+  const s = Object.assign({}, eff.stats);
+  const an = p.anim || {};
+  const maxCh = Math.max(1, Math.round(s.chargeLevels || 1));
+  let usedCharges = maxCh > 1 ? Math.max(1, Math.max(state.chargeStacks, state.boostStacks + 1)) : 1;
+  usedCharges = Math.min(usedCharges, maxCh);
+
+  state.chargeSec = 0;
+  state.chargeRatio = 0;
+  state.chargeStacks = 0;
+  state.pendingVolleyShots = [];
+
+  const btype = p.flags.boostType || "";
+  const bmax = Math.max(0, Number(s.boostCount) || 0);
+  if (btype && bmax > 0) {
+    state.chainStacks = Math.min(bmax, state.chainStacks + 1);
+  }
+  if (btype === "damage") {
+    const effDmgStacks = Math.max(state.chainStacks - 1, state.boostStacks);
+    s.damage = (Number(s.damage) || 0) + Math.round(effDmgStacks * (Number(s.boostAmount) || 0));
+  }
+  const volleyEff = { part: p, stats: s };
+
+  const totalF = Math.max(1, an.length || 1);
+  const cf = Math.min(totalF - 1, Math.max(0, an.chargedFrame ?? 1));
+  const ff = Math.min(totalF - 1, Math.max(0, an.fireFrame ?? 2));
+  const windupF = Math.max(0, ff - cf);
+  const totalFireF = Math.max(1, totalF - cf);
+
+  const wtype = p.flags.wtype;
+  const shots = Math.max(1, Math.round(s.shots || 1)) * usedCharges;
+  const isFlak = (wtype === "BURST" || (s.radius || 0) > 0);
+
+  // Authentic WeaponAnimation::StartFire (0x460983) & SetFireTime (0x460470):
+  // Play #chargedFrame -> #fireFrame windup BEFORE spawning projectile at #fireFrame, then #fireFrame -> #length-1 recoil!
+  state.firingActive = true;
+  state.fireElapsed = 0;
 
   if (wtype === "BEAM") {
-    const blen = Math.max(40, Math.min(130, s.length || 80));
-    state.beams.push({
-      ox: geom0.muzzleX, oy: geom0.muzzleY,
-      s0x: target.x - 26, s0y: target.y - blen * 0.30,
-      s1x: target.x + 26, s1y: target.y + blen * 0.30,
-      color: p.flags.color || "#ff452e",
-      eff, hitApplied: false,
-      life: 0.72, maxLife: 0.72,
+    const blen = Math.max(40, Math.min(140, Number(s.length) || 80));
+    const bspd = Math.max(3, Number(s.speed) || 5);
+    const sweepDur = Math.max(0.55, Math.min(2.2, blen / (bspd * 16.0)));
+    state.fireWindupDur = windupF > 0 ? 0.16 : 0.02;
+    state.fireDuration = state.fireWindupDur + sweepDur + 0.18;
+    state.pendingVolleyShots.push({
+      launchAt: state.fireWindupDur,
+      shotIdx: 0,
+      isBeam: true,
+      isBomb: false,
+      isFlak: false,
+      isFake: false,
+      sweepDur,
+      pe: null,
+      eff: volleyEff,
+      userInitiated,
     });
     return;
   }
+
   if (wtype === "BOMB") {
-    state.projectiles.push({
-      sx: target.x, sy: target.y,
-      ex: target.x, ey: target.y,
-      x: target.x, y: target.y,
-      t: 0, dur: 0.55, eff, isBomb: true, isFake: false, launched: true, shotIdx: 0,
-      projSheet: p.sprites.proj_sheet,
-      projImgId: an.proj_img_id || "",
-      pfw: an.proj_fw || 35, pfh: an.proj_fh || 35,
-      plen: Math.max(1, an.proj_length || 9), ptime: an.proj_time || 0.35,
-      spinSeed: 0,
+    state.fireDuration = 1.0;
+    state.fireWindupDur = state.fireDuration * (windupF / totalFireF);
+    state.pendingVolleyShots.push({
+      launchAt: state.fireWindupDur,
+      shotIdx: 0,
+      isBeam: false,
+      isBomb: true,
+      isFlak: false,
+      isFake: false,
+      sweepDur: 0,
+      pe: null,
+      eff: volleyEff,
+      userInitiated,
     });
     return;
   }
-  const isFlak = (wtype === "BURST" || (s.radius || 0) > 0);
-  const rad = Math.max(20, Math.min(48, s.radius || 38));
-  const dist = Math.hypot(target.x - geom0.muzzleX, target.y - geom0.muzzleY);
-  const dur = Math.max(0.24, Math.min(0.95, dist / (Math.max(24, s.speed || 60) * 8.0)));
 
   const projList = an.projectiles_list || [];
   const spawnEntries = [];
@@ -1259,36 +1386,112 @@ function triggerSingleShot(userInitiated = false) {
     }
   }
 
+  const cadence = isFlak ? 0.025 : 0.25;
+  if (spawnEntries.length <= 1) {
+    state.fireDuration = Math.max(0.55, Math.min(1.0, getEffectiveCooldownSec(p, s) * 0.45));
+    state.fireWindupDur = state.fireDuration * (windupF / totalFireF);
+  } else {
+    state.fireWindupDur = windupF > 0 ? Math.min(0.22, 0.055 * windupF) : 0.02;
+    state.fireDuration = state.fireWindupDur + (spawnEntries.length - 1) * cadence + 0.28;
+  }
+
   for (let i = 0; i < spawnEntries.length; i++) {
     const pe = spawnEntries[i];
-    let ex = target.x, ey = target.y;
-    if (isFlak) {
-      const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * rad * 0.72;
-      ex += Math.cos(a) * r;
-      ey += Math.sin(a) * r;
-    } else if (spawnEntries.length > 1) {
-      ex += (Math.random() - 0.5) * 18;
-      ey += (Math.random() - 0.5) * 24;
-    }
-    const gShot = computeCatalogWeaponGeom(an, state.slideProgress, 0, i);
-    state.projectiles.push({
-      sx: gShot.muzzleX, sy: gShot.muzzleY,
-      ex, ey, x: gShot.muzzleX, y: gShot.muzzleY,
-      t: -i * (isFlak ? 0.025 : 0.25),
-      dur, eff, isBomb: false, isFlak,
-      isFake: Boolean(pe.fake),
-      launched: (i === 0),
+    state.pendingVolleyShots.push({
+      launchAt: state.fireWindupDur + i * cadence,
       shotIdx: i,
-      projSheet: pe.sheet || p.sprites.proj_sheet,
-      projImgId: pe.img_id || an.proj_img_id || "",
-      pfw: pe.fw || an.proj_fw || 20,
-      pfh: pe.fh || an.proj_fh || 20,
-      plen: Math.max(1, pe.length || an.proj_length || 1),
-      ptime: Math.max(0.12, pe.time || an.proj_time || 0.5),
-      spinSeed: Math.random() * Math.PI * 2,
+      totalEntries: spawnEntries.length,
+      isBeam: false,
+      isBomb: false,
+      isFlak,
+      isFake: Boolean(pe.fake),
+      sweepDur: 0,
+      pe,
+      eff: volleyEff,
+      userInitiated: userInitiated && i === 0,
     });
   }
+}
+
+function launchScheduledCatalogShot(sh, overshoot = 0) {
+  const eff = sh.eff;
+  const p = eff.part, s = eff.stats;
+  const an = p.anim || {};
+  const shotIdx = sh.shotIdx || 0;
+  const geom = computeCatalogWeaponGeom(an, state.slideProgress, 0, shotIdx);
+  const target = { x: TARGET_ROOM_X, y: TARGET_ROOM_Y };
+
+  state.recoilTimer = state.recoilDuration;
+  state.muzzleFlashTimer = 0.14;
+  state.muzzleShotIdx = shotIdx;
+
+  if ((shotIdx === 0 || !sh.isFlak) && !sh.isFake) {
+    playCatalogSfx(p.flags.launchSounds, 0.58, Boolean(sh.userInitiated));
+  }
+
+  if (sh.isBeam) {
+    const blen = Math.max(40, Math.min(140, Number(s.length) || 80));
+    const sdur = sh.sweepDur || 0.85;
+    state.beams.push({
+      ox: geom.muzzleX, oy: geom.muzzleY,
+      s0x: target.x - 26, s0y: target.y - blen * 0.30,
+      s1x: target.x + 26, s1y: target.y + blen * 0.30,
+      color: p.flags.color || "#ff452e",
+      eff, hitApplied: false,
+      life: Math.max(0.05, sdur - overshoot), maxLife: sdur,
+      justSpawned: true,
+    });
+    return;
+  }
+
+  if (sh.isBomb) {
+    state.projectiles.push({
+      sx: target.x, sy: target.y,
+      ex: target.x, ey: target.y,
+      x: target.x, y: target.y,
+      t: Math.min(0.50, Math.max(0, overshoot)), dur: 0.55, eff, isBomb: true, isFake: false, launched: true, shotIdx: 0,
+      projSheet: p.sprites.proj_sheet,
+      projImgId: an.proj_img_id || "",
+      pfw: an.proj_fw || 35, pfh: an.proj_fh || 35,
+      plen: Math.max(1, an.proj_length || 9), ptime: an.proj_time || 0.35,
+      spinSeed: 0,
+      justSpawned: true,
+    });
+    return;
+  }
+
+  const rad = Math.max(20, Math.min(52, Number(s.radius) || 38));
+  const spd = Math.max(20, Number(s.speed) || 60);
+  // Authentic CFPS::SpeedFactor (16.0 px/s per XML speed unit across ~380px virtual combat gap)
+  const dur = Math.max(0.24, Math.min(1.15, 380.0 / (spd * 16.0)));
+  let ex = target.x, ey = target.y;
+  if (sh.isFlak) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.sqrt(Math.random()) * rad * 0.72;
+    ex += Math.cos(a) * r;
+    ey += Math.sin(a) * r;
+  } else if ((sh.totalEntries || 1) > 1) {
+    ex += (Math.random() - 0.5) * 18;
+    ey += (Math.random() - 0.5) * 24;
+  }
+
+  const pe = sh.pe || {};
+  state.projectiles.push({
+    sx: geom.muzzleX, sy: geom.muzzleY,
+    ex, ey, x: geom.muzzleX, y: geom.muzzleY,
+    t: Math.min(dur * 0.4, Math.max(0, overshoot)), dur, eff, isBomb: false, isFlak: sh.isFlak,
+    isFake: Boolean(sh.isFake),
+    launched: true,
+    shotIdx,
+    projSheet: pe.sheet || p.sprites.proj_sheet,
+    projImgId: pe.img_id || an.proj_img_id || "",
+    pfw: pe.fw || an.proj_fw || 20,
+    pfh: pe.fh || an.proj_fh || 20,
+    plen: Math.max(1, pe.length || an.proj_length || 1),
+    ptime: Math.max(0.12, pe.time || an.proj_time || 0.5),
+    spinSeed: Math.random() * Math.PI * 2,
+    justSpawned: true,
+  });
 }
 
 function applyDummyImpact(eff, hx, hy, isFake = false) {
@@ -1351,56 +1554,152 @@ let _lastTs = performance.now();
 function tickLoop(now) {
   const dt = Math.min(0.05, Math.max(0.001, (now - _lastTs) / 1000));
   _lastTs = now;
-  state.simTime += dt;
+  state.realClock += dt;
+  const simDt = dt * state.timeScale;
+  state.simTime += simDt;
 
   const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
   const phase = resolveSimPhase();
   const powered = (phase !== "offline" && phase !== "destroyed" && state.simHpPct > 0);
   const targetSlide = powered ? 1.0 : 0.0;
-  if (state.slideProgress < targetSlide) state.slideProgress = Math.min(targetSlide, state.slideProgress + dt * 4.0);
-  else if (state.slideProgress > targetSlide) state.slideProgress = Math.max(targetSlide, state.slideProgress - dt * 4.0);
+  // Authentic WeaponAnimation::GetSlide (0x460600): 0.25s (4.0/s) deploy & retract slide!
+  if (state.slideProgress < targetSlide) state.slideProgress = Math.min(targetSlide, state.slideProgress + simDt * 4.0);
+  else if (state.slideProgress > targetSlide) state.slideProgress = Math.max(targetSlide, state.slideProgress - simDt * 4.0);
 
-  if (state.fireAnim > 0) state.fireAnim = Math.max(0, state.fireAnim - dt * 4.0);
-  if (state.dummyLockdown > 0) state.dummyLockdown = Math.max(0, state.dummyLockdown - dt);
+  // Sharp recoil envelope: 0.048s kickback (20%) + 0.192s hydraulic spring return (80%)
+  if (state.recoilTimer > 0) {
+    state.recoilTimer = Math.max(0, state.recoilTimer - simDt);
+    const rp = 1.0 - (state.recoilTimer / Math.max(0.05, state.recoilDuration));
+    if (rp < 0.20) state.fireAnim = Math.min(0.5, (rp / 0.20) * 0.5); // sin(0..PI/2) -> 0..1 kick
+    else state.fireAnim = Math.min(1.0, 0.5 + ((rp - 0.20) / 0.80) * 0.5); // sin(PI/2..PI) -> 1..0 return
+  } else {
+    state.fireAnim = 0;
+  }
 
+  if (state.muzzleFlashTimer > 0) state.muzzleFlashTimer = Math.max(0, state.muzzleFlashTimer - simDt);
+  if (state.dummyLockdown > 0) state.dummyLockdown = Math.max(0, state.dummyLockdown - simDt);
+
+  // Authentic FTL Lv1 Shield recharge = 2.0s
   if (state.targetShieldOn && !state.shieldUp) {
-    state.shieldRecharge += dt;
+    state.shieldRecharge += simDt;
     if (state.shieldRecharge >= 2.0) { state.shieldUp = true; state.shieldRecharge = 0; }
   } else if (!state.targetShieldOn) {
     state.shieldUp = false;
   }
 
+  // Damage / Destroyed mount sparks & smoke (WeaponAnimation @ 0x460ab4..0x460be3)
+  if (phase === "damaged" || phase === "destroyed") {
+    state.sparkTimer -= dt;
+    if (state.sparkTimer <= 0) {
+      state.sparkTimer = phase === "destroyed" ? 0.07 : 0.16;
+      state.sparks.push({
+        x: MOUNT_SEAM_X + (Math.random() * 24 - 6),
+        y: MOUNT_SEAM_Y + (Math.random() * 28 - 14),
+        vx: (Math.random() - 0.35) * 85,
+        vy: (Math.random() - 0.65) * 85,
+        life: 0.34, maxLife: 0.34,
+        smoke: Math.random() < 0.42,
+      });
+    }
+  }
+
+  // Authentic FTL 1.6 ProjectileFactory + WeaponAnimation weapon state machine!
   if (p && p.item_type === "weapon") {
-    if (phase === "charge") {
-      state.chargeRatio = (state.simTime * 0.65) % 1.0;
-    } else if (phase === "fire") {
-      state.chargeRatio = Math.min(1.0, state.chargeRatio + dt * 1.05);
-      if (state.chargeRatio >= 1.0 && state.fireAnim <= 0.02 && state.projectiles.length === 0 && state.beams.length === 0) {
-        triggerSingleShot(false);
+    const eff = getEffectivePart(p);
+    const effCd = getEffectiveCooldownSec(p, eff.stats);
+    const maxCh = Math.max(1, Math.round(eff.stats.chargeLevels || 1));
+
+    if (!powered) {
+      // 0x40ddcf: Unpowered weapons cancel firing & drain charge backward at exact -6.0s/sec!
+      state.firingActive = false;
+      state.pendingVolleyShots = [];
+      if (state.chargeSec > 0) {
+        state.chargeSec = Math.max(0, state.chargeSec - simDt * 6.0);
+      } else if (state.chargeStacks > 0) {
+        state.chargeStacks -= 1;
+        state.chargeSec = Math.max(0, effCd - simDt * 6.0);
+      } else {
+        state.chainStacks = 0;
       }
-    } else if (phase === "idle") {
-      state.chargeRatio = 1.0;
+      state.chargeRatio = state.chargeStacks > 0 ? 1.0 : Math.max(0, Math.min(1, state.chargeSec / effCd));
+    } else if (state.firingActive) {
+      state.fireElapsed += simDt;
+      const stillPending = [];
+      for (const sh of state.pendingVolleyShots) {
+        if (state.fireElapsed >= sh.launchAt) launchScheduledCatalogShot(sh, Math.max(0, state.fireElapsed - sh.launchAt));
+        else stillPending.push(sh);
+      }
+      state.pendingVolleyShots = stillPending;
+      if (state.fireElapsed >= state.fireDuration && state.pendingVolleyShots.length === 0) {
+        state.firingActive = false;
+        state.fireElapsed = 0;
+      }
     } else {
-      state.chargeRatio = 0.0;
+      if (phase === "idle") {
+        // Ready / Armed idle at 100% chargedFrame!
+        if (state.slideProgress >= 0.99) {
+          state.chargeSec = Math.min(effCd, state.chargeSec + simDt * Math.max(1.0, effCd * 1.5));
+          if (maxCh > 1) state.chargeStacks = maxCh;
+        }
+        state.chargeRatio = Math.max(0, Math.min(1, state.chargeSec / effCd));
+      } else if (phase === "charge") {
+        // Real XML cooldown charging loop (holds 0.45s at 100% chargedFrame then restarts cleanly)
+        if (state.chargeSec >= effCd) {
+          state.readyHoldTimer += simDt;
+          if (state.readyHoldTimer >= 0.45) {
+            state.readyHoldTimer = 0;
+            state.chargeSec = 0;
+            state.chargeStacks = 0;
+          }
+        } else {
+          state.chargeSec = Math.min(effCd, state.chargeSec + simDt);
+        }
+        state.chargeRatio = Math.max(0, Math.min(1, state.chargeSec / effCd));
+      } else if (phase === "recoil") {
+        // Showcase Ready -> Windup (#cf->#ff) -> Fire -> Recoil (#ff->#end) -> Reset without full cooldown wait!
+        state.readyHoldTimer += simDt;
+        state.chargeSec = effCd;
+        state.chargeRatio = 1.0;
+        if (state.readyHoldTimer >= 0.35 && state.beams.length === 0) {
+          state.readyHoldTimer = 0;
+          triggerSingleShot(false);
+        }
+      } else {
+        // "fire" (default combat loop) or "damaged" (powered with sparks): charge using real XML cooldown & auto-fire!
+        if (maxCh > 1) {
+          if (state.chargeStacks < maxCh) {
+            state.chargeSec += simDt;
+            if (state.chargeSec >= effCd) {
+              state.chargeSec = 0;
+              state.chargeStacks += 1;
+            }
+            state.chargeRatio = state.chargeStacks >= maxCh ? 1.0 : Math.max(0, Math.min(1, state.chargeSec / effCd));
+          } else {
+            state.chargeRatio = 1.0;
+            if (phase === "fire" && state.beams.length === 0) {
+              triggerSingleShot(false);
+            }
+          }
+        } else {
+          state.chargeSec = Math.min(effCd, state.chargeSec + simDt);
+          state.chargeRatio = Math.max(0, Math.min(1, state.chargeSec / effCd));
+          if (phase === "fire" && state.chargeSec >= effCd && state.beams.length === 0) {
+            state.readyHoldTimer += simDt;
+            if (state.readyHoldTimer >= 0.12) {
+              state.readyHoldTimer = 0;
+              triggerSingleShot(false);
+            }
+          }
+        }
+      }
     }
   }
 
   state.projectiles = state.projectiles.filter(pr => {
-    pr.t += dt;
+    if (pr.justSpawned) pr.justSpawned = false;
+    else pr.t += simDt;
     if (pr.t < 0) return true;
     const prPart = pr.eff.part;
-    if (!pr.launched) {
-      pr.launched = true;
-      const gLive = computeCatalogWeaponGeom(prPart.anim || {}, state.slideProgress, 0, pr.shotIdx || 0);
-      pr.sx = gLive.muzzleX;
-      pr.sy = gLive.muzzleY;
-      pr.x = gLive.muzzleX;
-      pr.y = gLive.muzzleY;
-      state.fireAnim = 1.0;
-      if (!pr.isFlak) {
-        playCatalogSfx(prPart.flags.launchSounds, 0.56);
-      }
-    }
     const u = Math.min(1, pr.t / Math.max(0.05, pr.dur));
     pr.x = pr.sx + (pr.ex - pr.sx) * u;
     pr.y = pr.sy + (pr.ey - pr.sy) * u;
@@ -1421,7 +1720,8 @@ function tickLoop(now) {
   });
 
   state.beams = state.beams.filter(b => {
-    b.life -= dt;
+    if (b.justSpawned) b.justSpawned = false;
+    else b.life -= simDt;
     const bu = Math.min(1, 1 - b.life / b.maxLife);
     if (!b.hitApplied && bu >= 0.35) {
       b.hitApplied = true;
@@ -1429,29 +1729,74 @@ function tickLoop(now) {
     }
     return b.life > 0;
   });
-  state.explosions = state.explosions.filter(ex => { ex.life -= dt; return ex.life > 0; });
-  state.ripples = state.ripples.filter(r => { r.life -= dt; return r.life > 0; });
-  state.popups = state.popups.filter(pp => { pp.life -= dt; pp.y -= 20 * dt; return pp.life > 0; });
+  state.explosions = state.explosions.filter(ex => { ex.life -= simDt; return ex.life > 0; });
+  state.ripples = state.ripples.filter(r => { r.life -= simDt; return r.life > 0; });
+  state.popups = state.popups.filter(pp => { pp.life -= dt * 1.3; pp.y -= 24 * dt; return pp.life > 0; });
+  state.sparks = state.sparks.filter(sp => {
+    sp.life -= dt;
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    sp.vy += 90 * dt;
+    return sp.life > 0;
+  });
 
-  updateLiveBadgeText(phase);
+  updateLiveBadgeText(phase, p);
   if (state.previewEngine === "2d" || !state.godotReady) {
     renderLiveCanvasStage();
   }
   requestAnimationFrame(tickLoop);
 }
 
-function updateLiveBadgeText(phase) {
+function describeWeaponLiveSubstate(phase, p) {
+  if (!p || p.item_type !== "weapon") {
+    if (phase === "offline") return { label: "꺼짐 · OFFLINE", tagCls: "state-live-tag off" };
+    if (phase === "damaged") return { label: `손상 · HP ${state.simHpPct}%`, tagCls: "state-live-tag dmg" };
+    if (phase === "destroyed") return { label: "파괴됨 · 0%", tagCls: "state-live-tag dmg" };
+    return { label: `${phase.toUpperCase()} · ${state.timeScale.toFixed(1)}×`, tagCls: "state-live-tag" };
+  }
+  const eff = getEffectivePart(p);
+  const effCd = getEffectiveCooldownSec(p, eff.stats);
+  const an = p.anim || {};
+  const cf = an.chargedFrame ?? 1;
+  const ff = an.fireFrame ?? 2;
+  const powered = (phase !== "offline" && phase !== "destroyed" && state.simHpPct > 0);
+
+  if (!powered) {
+    if (state.chargeSec > 0.02 || state.chargeStacks > 0) {
+      return {
+        label: `꺼짐·배수 (-6s/s) ${state.chargeSec.toFixed(1)}/${effCd.toFixed(1)}s`,
+        tagCls: "state-live-tag off",
+      };
+    }
+    if (state.slideProgress > 0.02) {
+      return { label: `꺼짐·수납 중 (${Math.round(state.slideProgress * 100)}%)`, tagCls: "state-live-tag off" };
+    }
+    return {
+      label: phase === "destroyed" ? "파괴됨·수납 (#0)" : "꺼짐·수납 대기 (#0)",
+      tagCls: phase === "destroyed" ? "state-live-tag dmg" : "state-live-tag off",
+    };
+  }
+  if (state.firingActive) {
+    if (state.fireElapsed < state.fireWindupDur) {
+      return { label: `발사준비 (#${cf}→#${ff}) · #${state.currentWeaponFrame}`, tagCls: "state-live-tag fire" };
+    }
+    return { label: `발사·반동 (#${ff}→#${Math.max(0, (an.length || 1) - 1)}) · #${state.currentWeaponFrame}`, tagCls: "state-live-tag fire" };
+  }
+  if (state.chargeRatio >= 0.999) {
+    return { label: `대기·완충 (#${cf}) · ${effCd.toFixed(1)}s`, tagCls: "state-live-tag" };
+  }
+  return {
+    label: `${phase === "damaged" ? "손상·충전" : "충전 중"} ${state.chargeSec.toFixed(1)}/${effCd.toFixed(1)}s (#${state.currentWeaponFrame})`,
+    tagCls: phase === "damaged" ? "state-live-tag dmg" : "state-live-tag",
+  };
+}
+
+function updateLiveBadgeText(phase, p) {
   const badge = document.getElementById("state-live-badge");
   if (!badge) return;
-  let txt = `IDLE · HP ${state.simHpPct}%`;
-  let cls = "state-live-tag";
-  if (phase === "offline") { txt = "OFFLINE · 미전력 수납"; cls += " off"; }
-  else if (phase === "charge") { txt = `CHARGING ${Math.round(state.chargeRatio * 100)}%`; }
-  else if (phase === "fire" || state.fireAnim > 0.05) { txt = state.fireAnim > 0.05 ? "FIRE! 총구발사·반동" : `AUTO-FIRE ${Math.round(state.chargeRatio * 100)}%`; cls += " fire"; }
-  else if (phase === "damaged") { txt = `DAMAGED · HP ${state.simHpPct}%`; cls += " dmg"; }
-  else if (phase === "destroyed") { txt = "DESTROYED · 0%"; cls += " dmg"; }
-  badge.textContent = txt;
-  badge.className = cls;
+  const info = describeWeaponLiveSubstate(phase, p);
+  badge.textContent = `${info.label} · ${state.timeScale.toFixed(1)}×`;
+  badge.className = info.tagCls;
 }
 
 function renderLiveCanvasStage() {
@@ -1479,7 +1824,7 @@ function renderLiveCanvasStage() {
   ctx.beginPath(); ctx.moveTo(12, 16); ctx.lineTo(12 + rLen, 16); ctx.moveTo(12, 12); ctx.lineTo(12, 20); ctx.moveTo(12 + rLen, 12); ctx.lineTo(12 + rLen, 20); ctx.stroke();
   ctx.fillStyle = "#6ef2ff";
   ctx.font = "600 10.5px ui-monospace, Consolas, monospace";
-  ctx.fillText(`1 TILE = 35px (${z.toFixed(2)}× · 1:1 픽셀비)`, 18 + rLen, 19);
+  ctx.fillText(`1 TILE = 35px (${z.toFixed(2)}× · 시간가속 ${state.timeScale.toFixed(2)}×)`, 18 + rLen, 19);
 
   ctx.save();
   ctx.translate(W * 0.5, H * 0.5 + 8);
@@ -1500,6 +1845,19 @@ function renderLiveCanvasStage() {
     drawCrewStage(ctx, eff, phase);
   } else {
     drawEffectOrAugmentStage(ctx, eff);
+  }
+
+  // Damage / Destroyed hardpoint sparks & smoke
+  for (const sp of state.sparks) {
+    const a = Math.max(0, sp.life / sp.maxLife);
+    if (sp.smoke) {
+      ctx.fillStyle = `rgba(115, 132, 148, ${(a * 0.45).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 3.5 + (1 - a) * 5.0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.strokeStyle = `rgba(255, 212, 92, ${a.toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(sp.x - sp.vx * 0.04, sp.y - sp.vy * 0.04); ctx.stroke();
+    }
   }
 
   // Live beams (with authentic weapons/laser_contact.png 48x48 5-frame scorching flare!)
@@ -1599,10 +1957,24 @@ function renderLiveCanvasStage() {
   }
   ctx.globalAlpha = 1;
   ctx.restore();
+
+  // Bottom-left authentic FTL state telemetry overlay
+  if (p.item_type === "weapon") {
+    const info = describeWeaponLiveSubstate(phase, p);
+    ctx.fillStyle = "rgba(5, 13, 24, 0.82)";
+    ctx.fillRect(8, H - 24, Math.min(W - 140, 272), 18);
+    ctx.strokeStyle = "rgba(62, 138, 184, 0.45)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(8, H - 24, Math.min(W - 140, 272), 18);
+    ctx.fillStyle = "#bfe6ff";
+    ctx.font = "600 10px ui-monospace, Consolas, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(info.label, 14, H - 11.5);
+  }
 }
 
 function drawWeaponStage(ctx, eff, phase, powered) {
-  const p = eff.part, an = p.anim;
+  const p = eff.part, an = p.anim, s = eff.stats;
   const im = getSpriteSync(p.sprites.sheet);
   if (!im) return;
 
@@ -1616,8 +1988,9 @@ function drawWeaponStage(ctx, eff, phase, powered) {
     const fw = (an.fw || im.width / len) * sc, fh = (an.fh || im.height) * sc;
     for (let i = 0; i < len; i++) {
       const x = -dw * 0.5 + i * fw;
-      ctx.strokeStyle = i === an.chargedFrame ? "#ffd175" : (i === an.fireFrame ? "#ff6e66" : "rgba(90,170,220,0.35)");
-      ctx.lineWidth = (i === an.chargedFrame || i === an.fireFrame) ? 2 : 1;
+      const isCur = (i === state.currentWeaponFrame);
+      ctx.strokeStyle = isCur ? "#74f2ce" : (i === an.chargedFrame ? "#ffd175" : (i === an.fireFrame ? "#ff6e66" : "rgba(90,170,220,0.35)"));
+      ctx.lineWidth = (isCur || i === an.chargedFrame || i === an.fireFrame) ? 2 : 1;
       ctx.strokeRect(x, -dh * 0.5, fw, fh);
       ctx.fillStyle = ctx.strokeStyle;
       ctx.font = "700 9.5px ui-monospace, monospace";
@@ -1653,21 +2026,33 @@ function drawWeaponStage(ctx, eff, phase, powered) {
   }
 
   // Firing range composite: 1:1 pixel weapon anchored at mountPoint BEHIND hull seam -> Right 2x2 target room!
-  const geom = computeCatalogWeaponGeom(an, state.slideProgress, state.fireAnim, 0);
+  const geom = computeCatalogWeaponGeom(an, state.slideProgress, state.fireAnim, state.muzzleShotIdx || 0);
   const { fw, fh, mpX, mpY, fpX, fpY, anchorX, anchorY, muzzleX, muzzleY } = geom;
   const len = Math.max(1, an.length || 1);
-  const cf = Math.min(len - 1, Math.max(0, an.chargedFrame || 1));
-  const ff = Math.min(len - 1, Math.max(0, an.fireFrame || 2));
+  const cf = Math.min(len - 1, Math.max(0, an.chargedFrame ?? 1));
+  const ff = Math.min(len - 1, Math.max(0, an.fireFrame ?? 2));
   const delayA = an.delayChargeAnim || 0;
+
+  // Authentic WeaponAnimation frame selection:
+  // - Firing Windup (0 .. fireWindupDur): #chargedFrame -> #fireFrame
+  // - Firing Recoil (fireWindupDur .. fireDuration): #fireFrame -> #length-1
+  // - Charging / Draining: #0 .. #chargedFrame (honoring <delayChargeAnim>)
   let frame = 0;
-  if (state.fireAnim > 0.04) {
-    const prog = Math.min(0.999, 1 - state.fireAnim);
-    frame = Math.min(len - 1, ff + Math.floor(prog * Math.max(1, len - ff)));
-  } else if (powered) {
+  if (state.firingActive) {
+    if (state.fireWindupDur > 0.005 && state.fireElapsed < state.fireWindupDur) {
+      const wu = Math.max(0, Math.min(0.999, state.fireElapsed / state.fireWindupDur));
+      frame = Math.min(len - 1, cf + Math.floor(wu * Math.max(1, ff - cf)));
+    } else {
+      const recDur = Math.max(0.05, state.fireDuration - state.fireWindupDur);
+      const ru = Math.max(0, Math.min(0.999, (state.fireElapsed - state.fireWindupDur) / recDur));
+      frame = Math.min(len - 1, ff + Math.floor(ru * Math.max(1, len - ff)));
+    }
+  } else if (state.chargeRatio > 0.001) {
     if (delayA > 0.01 && state.chargeRatio < delayA) frame = 0;
     else if (delayA > 0.01) frame = Math.min(len - 1, Math.floor(((state.chargeRatio - delayA) / Math.max(0.01, 1 - delayA)) * cf + 0.001));
     else frame = Math.min(len - 1, Math.floor(state.chargeRatio * cf + 0.001));
   }
+  state.currentWeaponFrame = frame;
 
   // 1. Draw weapon behind hull plate using exact mountPoint pivot & +90 deg rotation!
   ctx.save();
@@ -1676,23 +2061,26 @@ function drawWeaponStage(ctx, eff, phase, powered) {
   if (!powered) ctx.globalAlpha = 0.65;
   ctx.drawImage(im, frame * fw, 0, fw, fh, -mpX, -mpY, fw, fh);
   const glow = getSpriteSync(p.sprites.charge_glow);
-  if (powered && state.chargeRatio > 0.05 && glow) {
-    ctx.globalAlpha = state.chargeRatio * 0.94;
+  if (state.chargeRatio > 0.03 && glow && !state.firingActive) {
+    ctx.globalAlpha = state.chargeRatio * (powered ? 0.94 : 0.45);
     ctx.drawImage(glow, -mpX, -mpY, fw, fh);
   }
   ctx.globalAlpha = 1;
   const bsheet = getSpriteSync(p.sprites.boost_sheet);
-  if (powered && state.boostStacks > 0 && bsheet && an.boost_fw > 0) {
-    const bfr = Math.min(Math.max(0, (an.boost_length || 1) - 1), state.boostStacks - 1);
+  const effBoost = Math.max(state.chainStacks, state.chargeStacks, state.boostStacks);
+  if (powered && effBoost > 0 && bsheet && an.boost_fw > 0) {
+    const bfr = Math.min(Math.max(0, (an.boost_length || 1) - 1), effBoost - 1);
     ctx.drawImage(bsheet, bfr * an.boost_fw, 0, an.boost_fw, an.boost_fh, -mpX, -mpY, an.boost_fw, an.boost_fh);
   }
-  // Crisp muzzle flash at exact firePoint during shot launch!
-  if (state.fireAnim > 0.55 && p.flags.wtype !== "BOMB") {
-    const mfA = (state.fireAnim - 0.55) / 0.45;
-    ctx.fillStyle = `rgba(255, 218, 115, ${(0.72 * mfA).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(fpX - mpX, fpY - mpY, 5.5 * mfA + 1.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = `rgba(255, 255, 255, ${(0.95 * mfA).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(fpX - mpX, fpY - mpY, 2.5 * mfA + 1.0, 0, Math.PI * 2); ctx.fill();
+  // Crisp muzzle flash at exact firePoint + shotIdx * firePointCharge during shot launch!
+  if (state.muzzleFlashTimer > 0 && p.flags.wtype !== "BOMB") {
+    const mfA = Math.min(1, state.muzzleFlashTimer / 0.14);
+    const mfLocalX = (fpX - mpX) + (state.muzzleShotIdx || 0) * (an.firePointCharge || 0);
+    const mfLocalY = fpY - mpY;
+    ctx.fillStyle = `rgba(255, 218, 115, ${(0.76 * mfA).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(mfLocalX, mfLocalY, 5.8 * mfA + 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(255, 255, 255, ${(0.96 * mfA).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(mfLocalX, mfLocalY, 2.6 * mfA + 1.0, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 
@@ -1712,14 +2100,22 @@ function drawWeaponStage(ctx, eff, phase, powered) {
     ctx.beginPath(); ctx.arc(muzzleX, muzzleY, 3.0, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Charge bar
+  // Charge bar (supports multi-bar chargeLevels + unpowered amber drain!)
+  const maxCh = Math.max(1, Math.round(s.chargeLevels || 1));
   ctx.fillStyle = "#081321";
   ctx.fillRect(MOUNT_SEAM_X - 38, MOUNT_SEAM_Y + 44, 84, 6);
-  ctx.fillStyle = state.chargeRatio >= 0.99 ? "#ffd175" : "#6ef2ff";
+  const fillCol = !powered ? "#ff9c42" : (state.chargeRatio >= 0.99 ? "#ffd175" : "#6ef2ff");
+  ctx.fillStyle = fillCol;
   ctx.fillRect(MOUNT_SEAM_X - 37, MOUNT_SEAM_Y + 45, 82 * Math.min(1, state.chargeRatio), 4);
   ctx.strokeStyle = "#356c8e";
   ctx.lineWidth = 1;
   ctx.strokeRect(MOUNT_SEAM_X - 38, MOUNT_SEAM_Y + 44, 84, 6);
+  if (maxCh > 1) {
+    for (let ci = 0; ci < maxCh; ci++) {
+      ctx.fillStyle = ci < state.chargeStacks ? "#ffd175" : "#13293d";
+      ctx.fillRect(MOUNT_SEAM_X - 38 + ci * 15, MOUNT_SEAM_Y + 53, 12, 4);
+    }
+  }
 
   // Target dummy room (2x2 = 70x70) + Shield bubble
   const tx = TARGET_ROOM_X, ty = TARGET_ROOM_Y;
@@ -1941,6 +2337,26 @@ function drawEffectOrAugmentStage(ctx, eff) {
 }
 
 // ==================== GODOT 4.7.2 WEBGL2 BRIDGE ====================
+function getGodotPreviewUrl() {
+  const p = location.pathname || "/";
+  if (p.endsWith("/")) return p + "godot_preview/index.html";
+  if (p.endsWith(".html")) return p.replace(/[^/]+$/, "godot_preview/index.html");
+  return p + "/godot_preview/index.html";
+}
+
+function ensureGodotIframeLoaded() {
+  if (location.protocol === "file:") return;
+  const frame = document.getElementById("godot-preview-frame");
+  if (!frame) return;
+  if (!frame.dataset.loaded) {
+    frame.dataset.loaded = "1";
+    state.godotLoadingStarted = true;
+    state.godotError = "";
+    frame.src = getGodotPreviewUrl();
+    syncGodotToolbar();
+  }
+}
+
 function setPreviewEngine(eng) {
   if (eng === "godot" && location.protocol === "file:") {
     showToast("file:// 로컬 파일에서는 브라우저 보안상 WebGL WASM이 제한됩니다. HTTP/HTTPS 주소로 접속하면 Godot WebGL2가 작동합니다.");
@@ -1948,11 +2364,7 @@ function setPreviewEngine(eng) {
   }
   state.previewEngine = eng;
   if (eng === "godot") {
-    const frame = document.getElementById("godot-preview-frame");
-    if (frame && !frame.dataset.loaded) {
-      frame.dataset.loaded = "1";
-      frame.src = "godot_preview/index.html";
-    }
+    ensureGodotIframeLoaded();
   }
   syncGodotToolbar();
   pushStateToGodot();
@@ -1962,15 +2374,35 @@ function syncGodotToolbar() {
   const isG = state.previewEngine === "godot";
   const bG = document.getElementById("btn-engine-godot");
   const b2 = document.getElementById("btn-engine-2d");
-  if (bG) bG.className = "pill" + (isG ? " godot-on" : "");
+  if (bG) {
+    bG.className = "pill" + (isG ? " godot-on" : "");
+    if (state.godotReady) {
+      bG.textContent = "Godot WebGL ⚡ (준비됨)";
+    } else if (state.godotLoadingStarted && state.godotLoadPct > 0) {
+      bG.textContent = `Godot WebGL ⚡ (${state.godotLoadPct}%)`;
+    } else {
+      bG.textContent = "Godot WebGL ⚡";
+    }
+  }
   if (b2) b2.className = "pill" + (!isG ? " active" : "");
   const frame = document.getElementById("godot-preview-frame");
   if (frame) frame.classList.toggle("visible", isG && state.godotReady);
   const st = document.getElementById("godot-status-pill");
   if (st) {
-    st.textContent = isG
-      ? (state.godotReady ? `Godot 4.7.2 WebGL2 · ${state.godotZoom.toFixed(2)}×` : "Godot WebGL2 로딩 중 (2D 표시 중)...")
-      : `2D Canvas 원본 픽셀 · ${state.previewZoom.toFixed(2)}×`;
+    if (isG) {
+      if (state.godotReady) {
+        st.textContent = `Godot 4.7.2 WebGL2 · ${state.godotZoom.toFixed(2)}×`;
+      } else if (state.godotError) {
+        st.textContent = `WebGL 오류 (2D 표시 중): ${state.godotError.slice(0, 32)}`;
+      } else {
+        const pctTxt = state.godotLoadPct > 0 ? ` ${state.godotLoadPct}%` : "";
+        st.textContent = `Godot WebGL2 로딩${pctTxt} (2D 표시 중)...`;
+      }
+    } else {
+      st.textContent = state.godotReady
+        ? `2D 원본 · ${state.previewZoom.toFixed(2)}× (WebGL 대기완료)`
+        : `2D Canvas 원본 픽셀 · ${state.previewZoom.toFixed(2)}×`;
+    }
   }
   const zv = document.getElementById("btn-zoom-val");
   if (zv) zv.textContent = (isG ? state.godotZoom : state.previewZoom).toFixed(2) + "×";
@@ -1994,12 +2426,11 @@ function resetStageZoom() {
 }
 
 function pushStateToGodot(extra = {}) {
-  if (state.previewEngine !== "godot" || !state.godotReady) return;
+  if (!state.godotReady) return;
   const frame = document.getElementById("godot-preview-frame");
   if (!frame || !frame.contentWindow) return;
   const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
   if (!p) return;
-  const eff = getEffectivePart(p);
   const payload = Object.assign({
     kind: p.kind,
     item_type: p.item_type,
@@ -2007,9 +2438,10 @@ function pushStateToGodot(extra = {}) {
     visual_layer: state.visualLayer,
     sim_state: state.simState,
     sim_hp_pct: state.simHpPct,
+    time_scale: state.timeScale,
     show_gizmos: state.showGizmos,
     target_shield_on: state.targetShieldOn,
-    sound_enabled: state.soundEnabled,
+    sound_enabled: state.soundEnabled && state.previewEngine === "godot",
     boost_stacks: state.boostStacks,
     weapon_overrides: state.overrides[p.kind]?.stats || {},
     zoom: state.godotZoom,
@@ -2019,10 +2451,42 @@ function pushStateToGodot(extra = {}) {
 
 // ==================== INSPECTOR UI ====================
 function setSimState(st) {
+  const prev = state.simState;
   state.simState = st;
   if (st === "damaged") state.simHpPct = 33;
   else if (st === "destroyed") state.simHpPct = 0;
   else state.simHpPct = 100;
+
+  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
+  if (p && p.item_type === "weapon") {
+    const eff = getEffectivePart(p);
+    const effCd = getEffectiveCooldownSec(p, eff.stats);
+    if (st === "idle") {
+      state.firingActive = false;
+      state.pendingVolleyShots = [];
+      state.slideProgress = 1.0;
+      state.chargeSec = effCd;
+      state.chargeRatio = 1.0;
+      if ((eff.stats.chargeLevels || 1) > 1) state.chargeStacks = eff.stats.chargeLevels;
+    } else if (st === "offline" && prev !== "offline") {
+      // If currently at 0 charge, seed 100% charge so user immediately observes authentic -6.0s/s backward drain & retract!
+      if (state.chargeSec <= 0.05 && state.slideProgress >= 0.9) {
+        state.chargeSec = effCd;
+        state.chargeRatio = 1.0;
+      }
+    } else if (st === "charge") {
+      state.firingActive = false;
+      state.pendingVolleyShots = [];
+      state.chargeSec = 0;
+      state.chargeRatio = 0;
+      state.readyHoldTimer = 0;
+    } else if (st === "recoil") {
+      state.slideProgress = 1.0;
+      state.chargeSec = effCd;
+      state.chargeRatio = 1.0;
+      triggerSingleShot(true);
+    }
+  }
   syncStateUi();
   pushStateToGodot();
 }
@@ -2123,7 +2587,7 @@ function renderDerivedChips() {
     box.innerHTML = `
       <div class="d-chip"><div class="k">일제사격 총 피해 (Volley)</div><div class="v">${volley} Hull ${s.ion > 0 ? `+ ${s.ion} Ion` : ""}</div></div>
       <div class="d-chip"><div class="k">초당 화력 (DPS / 전력효율)</div><div class="v">${dps}/s (${effPwr}/⚡)</div></div>
-      <div class="d-chip"><div class="k">방어막 관통 / 탄약 소모</div><div class="v">SP ${s.sp} · 미사일 ${s.missiles}발</div></div>
+      <div class="d-chip"><div class="k">방어막 관통 / 탄속 / 탄약</div><div class="v">SP ${s.sp} · 속 ${s.speed || 60} · ☄${s.missiles}</div></div>
       <div class="d-chip"><div class="k">상태이상 확률</div><div class="v" style="font-size:11.5px;">${statusTxt}</div></div>
     `;
     return;
@@ -2152,6 +2616,7 @@ function slidersHtml(eff) {
     ["damage", "선체 피해 (damage)", -2, 10, 1],
     ["shots", "발사 탄수 (shots)", 1, 12, 1],
     ["cooldown", "장전 시간 (cooldown)", 1, 30, 0.5],
+    ["speed", "탄속/빔속도 (speed)", 3, 120, 1],
     ["power", "요구 전력 (power)", 1, 4, 1],
     ["ion", "이온 피해 (ion)", 0, 5, 1],
     ["sp", "실드 관통 (sp)", 0, 5, 1],
@@ -2190,25 +2655,10 @@ function renderInspectorSlidersSync(kind, key, num) {
   });
 }
 
-function renderInspector() {
-  const insp = document.getElementById("inspector");
-  if (!insp) return;
-  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
-  if (!p) return;
-  const eff = getEffectivePart(p);
-  const animMeta = p.anim
-    ? `시트 ${p.anim.w}×${p.anim.h}px (프레임 ${p.anim.fw}×${p.anim.fh}px · 총 ${p.anim.length}f · 충전 #${p.anim.chargedFrame} · 발사 #${p.anim.fireFrame} · Mount [${p.anim.mountPoint}] · Fire [${p.anim.firePoint}])`
-    : `원작 XML: ${p.source_xml}`;
-
+function ensureInspectorShellMounted(insp) {
+  if (document.getElementById("godot-preview-frame")) return;
   insp.innerHTML = `
-    <div class="insp-head">
-      <div>
-        <h2 class="insp-title">${escapeHtml(p.label)}</h2>
-        <div class="insp-sub">${escapeHtml(p.kind)} · ${escapeHtml(p.subtype_label)}</div>
-      </div>
-      <button class="btn danger" style="padding:4px 8px;font-size:11px;" onclick="resetPartOverrides('${p.kind}')">원작 복원</button>
-    </div>
-    <p style="margin:7px 0 0;font-size:12px;color:#beddf2;line-height:1.45;">${escapeHtml(p.description)}</p>
+    <div id="insp-top-meta"></div>
 
     <div class="preview-stage">
       <div class="godot-toolbar">
@@ -2219,7 +2669,7 @@ function renderInspector() {
         </div>
         <div style="display:flex;gap:3px;align-items:center;">
           <button class="pill" onclick="stepStageZoom(1/1.2)">−</button>
-          <button class="pill" id="btn-zoom-val" onclick="resetStageZoom()">1.00×</button>
+          <button class="pill" id="btn-zoom-val" onclick="resetStageZoom()">1.25×</button>
           <button class="pill" onclick="stepStageZoom(1.2)">+</button>
         </div>
       </div>
@@ -2230,22 +2680,33 @@ function renderInspector() {
         <div class="godot-hint">클릭/단발발사 ⚡ · 휠 줌</div>
       </div>
 
-      <div class="preview-controls" id="layer-pills">${layerPillsHtml(p)}</div>
+      <div class="preview-controls" id="layer-pills"></div>
 
       <div class="state-bar">
         <div class="state-bar-top">
-          <span class="state-bar-title">⚡ 실시간 상태 · 탄도 프리뷰</span>
+          <span class="state-bar-title">⚡ 원작 사양 상태 머신 · 모션·탄도</span>
           <span class="state-live-tag" id="state-live-badge">FIRE</span>
         </div>
         <div class="state-pills" id="state-pills">
-          <button class="pill" data-sim="offline" onclick="setSimState('offline')">비활성(OFF)</button>
-          <button class="pill" data-sim="idle" onclick="setSimState('idle')">대기(Idle)</button>
-          <button class="pill" data-sim="charge" onclick="setSimState('charge')">충전·가동</button>
-          <button class="pill" data-sim="fire" onclick="setSimState('fire')">연속 발사 🔥</button>
-          <button class="pill" data-sim="damaged" onclick="setSimState('damaged')">손상(33%)</button>
+          <button class="pill" data-sim="fire" onclick="setSimState('fire')">실전 연속 🔥</button>
+          <button class="pill" data-sim="idle" onclick="setSimState('idle')">대기(완충)</button>
+          <button class="pill" data-sim="charge" onclick="setSimState('charge')">충전 반복</button>
+          <button class="pill" data-sim="recoil" onclick="setSimState('recoil')">발사·반동</button>
+          <button class="pill" data-sim="offline" onclick="setSimState('offline')">꺼짐(수납·배수)</button>
+          <button class="pill" data-sim="damaged" onclick="setSimState('damaged')">손상(스파크)</button>
           <button class="pill" data-sim="destroyed" onclick="setSimState('destroyed')">파괴됨(0%)</button>
-          <button class="pill" data-sim="auto" onclick="setSimState('auto')">자동 시퀀스 ▶</button>
+          <button class="pill" data-sim="auto" onclick="setSimState('auto')">전체 순환 ▶</button>
           <button class="pill fire-shot" onclick="triggerSingleShot(true)">단발 발사 ⚡</button>
+        </div>
+        <div class="state-hp-row" id="insp-tscale-pills">
+          <span>⏱ 시간 가속</span>
+          <button class="pill" data-tscale="0.5" onclick="setTimeScale(0.5)">0.5×</button>
+          <button class="pill" data-tscale="1" onclick="setTimeScale(1.0)">1×</button>
+          <button class="pill" data-tscale="2" onclick="setTimeScale(2.0)">2×</button>
+          <button class="pill active" data-tscale="5" onclick="setTimeScale(5.0)">5×</button>
+          <button class="pill" data-tscale="10" onclick="setTimeScale(10.0)">10×</button>
+          <input id="state-tscale-slider" type="range" min="0.25" max="12" step="0.25" value="${state.timeScale}" oninput="setTimeScale(parseFloat(this.value))" />
+          <b id="state-tscale-lbl" style="min-width:42px;text-align:right;color:var(--edge-hi);">${state.timeScale.toFixed(2)}×</b>
         </div>
         <div class="state-hp-row">
           <span>시스템 내구도</span>
@@ -2255,33 +2716,72 @@ function renderInspector() {
       </div>
     </div>
 
-    <div class="section-title">✓ 원작 FTL PKG 에셋 복구 검증</div>
-    <div class="audit-box">
-      <div>상태: <b style="color:${p.audit_ok ? "var(--green)" : "var(--red)"};">${p.audit_ok ? "100% 원작 에셋 매칭 확인 (PKG & 내장 볼륨 일치)" : "점검 필요"}</b></div>
-      <div style="color:var(--soft);font-size:11px;">${escapeHtml(animMeta)}</div>
-      <div class="audit-files">${p.audit_files.map(escapeHtml).join("<br/>")}</div>
-    </div>
-
-    <div class="section-title">📊 파생 전투 지표 (실시간 계산)</div>
-    <div class="derived-box" id="derived-chips"></div>
-
-    <div class="section-title">🎛 실시간 파라미터 튜닝 (자동 저장 &amp; 게임 연동)</div>
-    <div id="sliders-wrap">${slidersHtml(eff)}</div>
-
-    <div class="export-box">
-      💡 내보낸 <b>ftl_weapon_overrides.json</b>을 <code>user://ftl_weapon_overrides.json</code> 경로에 두면 Godot 4.7.2 FTL 런타임(<code>FTLDatabase.load_user_weapon_overrides</code>)이 부팅 시 자동으로 스탯 오버라이드를 병합합니다.
-    </div>
+    <div id="insp-bottom-panels"></div>
   `;
 
-  syncGodotToolbar();
-  syncStateUi();
-  renderDerivedChips();
-  renderLiveCanvasStage();
   const pc = document.getElementById("preview-canvas");
   if (pc) {
     pc.onclick = () => triggerSingleShot(true);
     pc.onwheel = (ev) => { ev.preventDefault(); stepStageZoom(ev.deltaY < 0 ? 1.12 : 1 / 1.12); };
   }
+}
+
+function renderInspector() {
+  const insp = document.getElementById("inspector");
+  if (!insp) return;
+  const p = CATALOG_DATA.parts.find(x => x.kind === state.selectedKind);
+  if (!p) return;
+  ensureInspectorShellMounted(insp);
+
+  const eff = getEffectivePart(p);
+  const animMeta = p.anim
+    ? `시트 ${p.anim.w}×${p.anim.h}px (프레임 ${p.anim.fw}×${p.anim.fh}px · 총 ${p.anim.length}f · 충전 #${p.anim.chargedFrame} · 발사 #${p.anim.fireFrame} · Mount [${p.anim.mountPoint}] · Fire [${p.anim.firePoint}])`
+    : `원작 XML: ${p.source_xml}`;
+
+  const topMeta = document.getElementById("insp-top-meta");
+  if (topMeta) {
+    topMeta.innerHTML = `
+      <div class="insp-head">
+        <div>
+          <h2 class="insp-title">${escapeHtml(p.label)}</h2>
+          <div class="insp-sub">${escapeHtml(p.kind)} · ${escapeHtml(p.subtype_label)}</div>
+        </div>
+        <button class="btn danger" style="padding:4px 8px;font-size:11px;" onclick="resetPartOverrides('${p.kind}')">원작 복원</button>
+      </div>
+      <p style="margin:7px 0 0;font-size:12px;color:#beddf2;line-height:1.45;">${escapeHtml(p.description)}</p>
+    `;
+  }
+
+  const layerEl = document.getElementById("layer-pills");
+  if (layerEl) layerEl.innerHTML = layerPillsHtml(p);
+
+  const botEl = document.getElementById("insp-bottom-panels");
+  if (botEl) {
+    botEl.innerHTML = `
+      <div class="section-title">✓ 원작 FTL PKG 에셋 복구 검증</div>
+      <div class="audit-box">
+        <div>상태: <b style="color:${p.audit_ok ? "var(--green)" : "var(--red)"};">${p.audit_ok ? "100% 원작 에셋 매칭 확인 (PKG & 내장 볼륨 일치)" : "점검 필요"}</b></div>
+        <div style="color:var(--soft);font-size:11px;">${escapeHtml(animMeta)}</div>
+        <div class="audit-files">${p.audit_files.map(escapeHtml).join("<br/>")}</div>
+      </div>
+
+      <div class="section-title">📊 파생 전투 지표 (실시간 계산)</div>
+      <div class="derived-box" id="derived-chips"></div>
+
+      <div class="section-title">🎛 실시간 파라미터 튜닝 (자동 저장 &amp; 게임 연동)</div>
+      <div id="sliders-wrap">${slidersHtml(eff)}</div>
+
+      <div class="export-box">
+        💡 내보낸 <b>ftl_weapon_overrides.json</b>을 <code>user://ftl_weapon_overrides.json</code> 경로에 두면 Godot 4.7.2 FTL 런타임(<code>FTLDatabase.load_user_weapon_overrides</code>)이 부팅 시 자동으로 스탯 오버라이드를 병합합니다.
+      </div>
+    `;
+  }
+
+  syncGodotToolbar();
+  syncStateUi();
+  syncTimeScaleUi();
+  renderDerivedChips();
+  renderLiveCanvasStage();
 }
 
 // ==================== EXPORT / IMPORT ====================
@@ -2354,6 +2854,7 @@ async function init() {
   loadSavedState();
   setGridZoom(state.gridZoom);
   syncWeaponSubBar();
+  syncTimeScaleUi();
   renderSummary();
 
   // Preload all sprites in parallel for zero-flicker 60fps rendering
@@ -2366,10 +2867,22 @@ async function init() {
 
   window.addEventListener("message", (ev) => {
     if (!ev || !ev.data) return;
-    if (ev.data.type === "ftl_godot_ready") {
+    if (ev.data.type === "ftl_godot_progress") {
+      const cur = Number(ev.data.current) || 0;
+      const tot = Number(ev.data.total) || 71109422;
+      if (tot > 0) {
+        state.godotLoadPct = Math.max(state.godotLoadPct, Math.min(99, Math.round((cur / tot) * 100)));
+      }
+      syncGodotToolbar();
+    } else if (ev.data.type === "ftl_godot_ready") {
       state.godotReady = true;
+      state.godotLoadPct = 100;
+      state.godotError = "";
       syncGodotToolbar();
       pushStateToGodot({ reset_camera: true, zoom: state.godotZoom });
+    } else if (ev.data.type === "ftl_godot_error") {
+      state.godotError = String(ev.data.message || "WebGL 초기화 실패");
+      syncGodotToolbar();
     } else if (ev.data.type === "ftl_godot_zoom" && typeof ev.data.zoom === "number") {
       state.godotZoom = ev.data.zoom;
       syncGodotToolbar();
@@ -2387,6 +2900,11 @@ async function init() {
   renderGrid();
   renderInspector();
   requestAnimationFrame(tickLoop);
+
+  // Background-preload Godot 4.7.2 WebGL2 preview right after initial 2D render so switching is instant!
+  if (location.protocol !== "file:") {
+    setTimeout(ensureGodotIframeLoaded, 450);
+  }
 }
 
 init();

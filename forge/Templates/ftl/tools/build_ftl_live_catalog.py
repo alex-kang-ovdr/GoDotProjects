@@ -392,10 +392,12 @@ def build_catalog_payload() -> dict[str, Any]:
                 hit_snds = [(s.text or "").strip() for s in children_of(el, "hitShipSounds") if (s.text or "").strip()]
                 shield_snds = [(s.text or "").strip() for s in children_of(el, "hitShieldSounds") if (s.text or "").strip()]
                 miss_snds = [(s.text or "").strip() for s in children_of(el, "missSounds") if (s.text or "").strip()]
+                wtype_val = rtext(el.find("type"), "LASER")
+                def_spd = 5.0 if wtype_val == "BEAM" else (35.0 if wtype_val == "MISSILES" else (26.0 if wtype_val == "BURST" else 60.0))
                 weapons[nm] = {
                     "id": nm,
                     "source_xml": bf,
-                    "type": rtext(el.find("type"), "LASER"),
+                    "type": wtype_val,
                     "title": rtext(el.find("title"), nm),
                     "short": rtext(el.find("short"), rtext(el.find("title"), nm)),
                     "desc": rtext(el.find("desc"), ""),
@@ -416,7 +418,7 @@ def build_catalog_payload() -> dict[str, Any]:
                     "power": max(1, int(rfloat(el.find("power"), 1.0))),
                     "cost": int(rfloat(el.find("cost"), 40.0)),
                     "rarity": int(rfloat(el.find("rarity"), 0.0)),
-                    "speed": rfloat(el.find("speed"), 60.0),
+                    "speed": rfloat(el.find("speed"), def_spd),
                     "length": rfloat(el.find("length"), 80.0),
                     "radius": rfloat(el.find("radius"), 0.0),
                     "chargeLevels": max(1, int(rfloat(el.find("chargeLevels"), 1.0))),
