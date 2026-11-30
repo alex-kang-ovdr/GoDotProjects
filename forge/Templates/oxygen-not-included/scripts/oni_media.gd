@@ -361,7 +361,7 @@ static func get_media_summary() -> String:
 	var spr_n: int = kanim_building_idle.size() + kanim_dupes.size() + (0 if kanim_atmosuit_dupe.is_empty() else 1) + (0 if kanim_jetsuit_dupe.is_empty() else 1)
 	var sfx_n: int = sfx_streams.size()
 	var bgm_n: int = bgm_streams.size()
-	return "텍%d·셰22·KAnim%d·SFX%d·BGM%d" % [tex_n, spr_n, sfx_n, bgm_n]
+	return "텍%d·셰24·KAnim%d·SFX%d·BGM%d" % [tex_n, spr_n, sfx_n, bgm_n]
 
 static func get_complete_audit_lines() -> Array[String]:
 	ensure_loaded()
@@ -400,7 +400,7 @@ static func get_complete_audit_lines() -> Array[String]:
 		kanim_building_idle.size() + kanim_dupes.size() + (0 if kanim_atmosuit_dupe.is_empty() else 1) + (0 if kanim_jetsuit_dupe.is_empty() else 1),
 		int(rendering_inventory.get("kanim_textassets_total", 0)),
 	])
-	lines.append("[셰이더/머티리얼] Unity 셰이더 %d종 (Klei %d · GLSL 역컴파일 %d) · 머티리얼 %d종 (상수추출 %d) · FX텍스처 %d종 · Godot WebGL2 포팅 22종" % [
+	lines.append("[셰이더/머티리얼] Unity 셰이더 %d종 (Klei %d · GLSL 역컴파일 %d) · 머티리얼 %d종 (상수추출 %d) · FX텍스처 %d종 · Godot WebGL2 포팅 24종" % [
 		int(shaders_summary.get("shaders", 0)),
 		klei_shader_names.size(),
 		effect_shader_specs.size(),
@@ -515,10 +515,12 @@ static func get_codex_tab_lines(tab_id: String) -> Array[String]:
 			var fk := String(fk_v)
 			lines.append("• [음식] %s (%s)" % [String(fd[fk]), fk])
 	elif tab_id == "shaders":
-		lines.append("=== 원작 Unity 6 Klei 이펙트 셰이더 역공학 (%d GLSL · %d 머티리얼 · %d FX텍스처 · Godot WebGL2 22종) ===" % [
-			effect_shader_specs.size(), effect_materials.size(), shader_textures.size()
+		var rea_s: Dictionary = OniElements.get_rea_summary()
+		var rea_u: Array = rea_s.get("shader_uniforms", []) as Array
+		lines.append("=== 원작 Unity 6 Klei + morluto/rea 이펙트 셰이더 역공학 (%d GLSL · %d 머티리얼 · %d FX텍스처 · %d REA유니폼 · Godot WebGL2 24종) ===" % [
+			effect_shader_specs.size(), effect_materials.size(), shader_textures.size(), rea_u.size()
 		])
-		lines.append("★ 활성 Godot WebGL2 이펙트 셰이더 22종:")
+		lines.append("★ 활성 Godot WebGL2 이펙트 셰이더 24종:")
 		lines.append("  1) oni_space_sky.gdshader ← Klei/Stars + Klei/NorthernLights (stars_night/stars_travel/aurora_0/aurora_1)")
 		lines.append("  2) oni_backwall_array.gdshader ← Klei/BackWallArray + TiledWall (석고보드 진공기밀 + 열교환판 3x3 온도평형 격자)")
 		lines.append("  3) oni_gas_volume.gdshader ← Klei/GasTest + Klei/Flow + GridCompositor (gasSteam01 + skullgas)")
@@ -535,12 +537,14 @@ static func get_codex_tab_lines(tab_id: String) -> Array[String]:
 		lines.append(" 14) oni_portal_tuneup_fx.gdshader ← Klei/Sprite2DMask + portal_swirl/tuneup_spark (인쇄기 차원소용돌이·튠업+50%·미세영양2x·전선/논리브리지)")
 		lines.append(" 15) oni_reactor_hep_fx.gdshader ← Klei/AnimationSimple + tear_vortex/hep_projectile (바이오디젤·고체부스터 플룸·임무관제 빔·4kW변압/디멀티플렉서)")
 		lines.append(" 16) oni_campfire_mercury_fx.gdshader ← Klei/Biome/Unlit + campfire_ember/sublim_bubble (브래큰왁스·직조·재수화·진료/클리닉·복사/단열기체관·콘도)")
-		lines.append(" 17) oni_light_compositor.gdshader ← LightBufferCompositor + FogOfWar (동적 라이트맵·주야간)")
-		lines.append(" 18) oni_bloom_lights.gdshader ← PostFX/Blur 5탭 가우시안 블룸 + luma^3 동굴 먼지 + lightrays")
-		lines.append(" 19) oni_overlay_fx.gdshader ← Klei/Stipple(세균) + ScannerNetwork/SkyVisibility(해칭) + 방사선 파동")
-		lines.append(" 20) oni_area_visualizer.gdshader ← Klei/Area Visualizer + BuildingCell + RocketLaunchCondition")
-		lines.append(" 21) oni_conduit_flow.gdshader ← Klei/ConduitBall + SimDebugViewCompositor (배관·전선·논리선·컨베이어 펄스)")
-		lines.append(" 22) oni_atmosphere_fx.gdshader ← Hidden/ColorCorrection3DLut (cc_day_desat/cc_night 3D LUT)")
+		lines.append(" 17) oni_water_cubes_molten.gdshader ← [REA] WaterCubes(_MoltenMetalColor/_CursorWorldPosition) + SimDLL::UpdateLiquidPropertyTexture(0.45) + WorldDamage.leakEffect")
+		lines.append(" 18) oni_temp_blur_postfx.gdshader ← [REA] Klei/PostFX/Blur(_BlurredTemperature 5-tap) + LightBufferCompositor(_RadHaze Linger=4) + 과부하 6초 아크 스파크")
+		lines.append(" 19) oni_light_compositor.gdshader ← LightBufferCompositor + FogOfWar (동적 라이트맵·주야간)")
+		lines.append(" 20) oni_bloom_lights.gdshader ← PostFX/Blur 5탭 가우시안 블룸 + luma^3 동굴 먼지 + lightrays")
+		lines.append(" 21) oni_overlay_fx.gdshader ← Klei/Stipple(세균) + ScannerNetwork/SkyVisibility(해칭) + 방사선 파동")
+		lines.append(" 22) oni_area_visualizer.gdshader ← Klei/Area Visualizer + BuildingCell + RocketLaunchCondition")
+		lines.append(" 23) oni_conduit_flow.gdshader ← Klei/ConduitBall + SimDebugViewCompositor (배관·전선·논리선·컨베이어 펄스)")
+		lines.append(" 24) oni_atmosphere_fx.gdshader ← Hidden/ColorCorrection3DLut (cc_day_desat/cc_night 3D LUT)")
 		var tkeys: Array = shader_textures.keys()
 		tkeys.sort()
 		var tkeys_s: Array[String] = []
@@ -564,10 +568,19 @@ static func get_codex_tab_lines(tab_id: String) -> Array[String]:
 		var rec_cnt := 0
 		for rk_v in rec_st.keys():
 			rec_cnt += (rec_st[rk_v] as Array).size()
-		lines.append("=== Assembly-CSharp.dll CIL 역공학 추출 (%d TypeDef · %d 상수 · %d 건물) ===" % [
+		lines.append("=== Assembly-CSharp.dll + morluto/rea SimDLL.dll 네이티브 역공학 (%d TypeDef · %d 상수 · %d 건물) ===" % [
 			int(st.get("typedefs_total", 0)), int(st.get("constants_mapped", 0)),
 			int(st.get("buildings_extracted", 0))
 		])
+		var rea_c: Dictionary = OniElements.get_rea_summary()
+		if not rea_c.is_empty():
+			lines.append("• [morluto/rea@%s] SimDLL 익스포트 %d · P/Invoke %d · C++물리함수 %d · REA유니폼 %d (승화1.8kg·압축1.01x·동결80%%·과부하6초·방사잔류4·확산0.125)" % [
+				String(rea_c.get("rea_version", "7.0.0")),
+				(rea_c.get("simdll_exports", []) as Array).size(),
+				(rea_c.get("pinvoke_imports", []) as Array).size(),
+				int(rea_c.get("simdll_physics_functions_count", 65)),
+				(rea_c.get("shader_uniforms", []) as Array).size(),
+			])
 		lines.append("• 심층 카탈로그: 음식 %d종 · 간헐천 %d종 · 질병 %d종 · 방 %d종 · 레시피 %d종 · 작물 %d종 · 스킬 %d종" % [
 			OniElements.csharp_foods.size(), OniElements.csharp_geysers.size(),
 			OniElements.csharp_diseases.size(), r_ids.size(), rec_cnt,

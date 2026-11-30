@@ -135,6 +135,16 @@ var _campfire_mercury_tex: ImageTexture
 var _campfire_mercury_mat: ShaderMaterial
 var _campfire_mercury_sprite: Sprite2D
 
+var _water_cubes_img: Image
+var _water_cubes_tex: ImageTexture
+var _water_cubes_mat: ShaderMaterial
+var _water_cubes_sprite: Sprite2D
+
+var _temp_blur_img: Image
+var _temp_blur_tex: ImageTexture
+var _temp_blur_mat: ShaderMaterial
+var _temp_blur_sprite: Sprite2D
+
 var _terrain_fg_node: Node2D
 var _fg_node: Node2D
 var _conduit_fg_node: Node2D
@@ -176,6 +186,8 @@ func get_active_shader_materials() -> Dictionary:
 		"portal_tuneup_fx": _portal_tuneup_mat,
 		"reactor_hep_fx": _reactor_hep_mat,
 		"campfire_mercury_fx": _campfire_mercury_mat,
+		"water_cubes_molten": _water_cubes_mat,
+		"temp_blur_postfx": _temp_blur_mat,
 	}
 
 func _setup_render_layers() -> void:
@@ -493,6 +505,47 @@ func _setup_render_layers() -> void:
 		_campfire_mercury_sprite.material = _campfire_mercury_mat
 	add_child(_campfire_mercury_sprite)
 
+	# Layer 4f: [morluto/rea] WaterCubes(_MoltenMetalColor/_CursorWorldPosition) + SimDLL::UpdateLiquidPropertyTexture(0.45) + WorldDamage.leakEffect
+	_water_cubes_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_water_cubes_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_water_cubes_tex = ImageTexture.create_from_image(_water_cubes_img)
+	_water_cubes_sprite = Sprite2D.new()
+	_water_cubes_sprite.centered = false
+	_water_cubes_sprite.position = Vector2.ZERO
+	_water_cubes_sprite.scale = Vector2(ts_f, ts_f)
+	_water_cubes_sprite.texture = _water_cubes_tex
+	_water_cubes_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_water_cubes_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_water_cubes_sprite.z_index = 4
+	_water_cubes_mat = _load_shader_mat("res://shaders/oni_water_cubes_molten.gdshader")
+	if _water_cubes_mat != null:
+		_water_cubes_mat.set_shader_parameter("ember_tex", OniMedia.get_shader_texture("campfire_ember"))
+		_water_cubes_mat.set_shader_parameter("bubble_tex", OniMedia.get_shader_texture("sublim_bubble"))
+		_water_cubes_mat.set_shader_parameter("grid_size", Vector2(float(OniWorld.WIDTH), float(OniWorld.HEIGHT)))
+		_water_cubes_mat.set_shader_parameter("meniscus_offset", OniElements.get_simdll_const("liquid_prop_meniscus", 0.45))
+		_water_cubes_mat.set_shader_parameter("forced_alpha", OniElements.get_rea_managed_const("falling_water_forced_alpha", 0.749))
+		_water_cubes_sprite.material = _water_cubes_mat
+	add_child(_water_cubes_sprite)
+
+	# Layer 5f: [morluto/rea] Klei/PostFX/Blur(_BlurredTemperature 5-tap) + _RadHaze(Linger=4) + 6초 과부하 아크 스파크
+	_temp_blur_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_temp_blur_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_temp_blur_tex = ImageTexture.create_from_image(_temp_blur_img)
+	_temp_blur_sprite = Sprite2D.new()
+	_temp_blur_sprite.centered = false
+	_temp_blur_sprite.position = Vector2.ZERO
+	_temp_blur_sprite.scale = Vector2(ts_f, ts_f)
+	_temp_blur_sprite.texture = _temp_blur_tex
+	_temp_blur_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_temp_blur_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_temp_blur_sprite.z_index = 5
+	_temp_blur_mat = _load_shader_mat("res://shaders/oni_temp_blur_postfx.gdshader")
+	if _temp_blur_mat != null:
+		_temp_blur_mat.set_shader_parameter("noise_tex", OniMedia.get_shader_texture("normal_noise"))
+		_temp_blur_mat.set_shader_parameter("grid_size", Vector2(float(OniWorld.WIDTH), float(OniWorld.HEIGHT)))
+		_temp_blur_sprite.material = _temp_blur_mat
+	add_child(_temp_blur_sprite)
+
 	# Layer 6: GPU 실시간 2D 라이트맵 + FogOfWar 합성 (blend_mul)
 	_light_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
 	_light_img.fill(Color(1, 1, 1, 1))
@@ -710,6 +763,13 @@ func tick_fx(delta: float) -> void:
 
 	if _campfire_mercury_mat != null:
 		_campfire_mercury_mat.set_shader_parameter("sim_time", _anim_time)
+
+	if _water_cubes_mat != null:
+		_water_cubes_mat.set_shader_parameter("sim_time", _anim_time)
+		_water_cubes_mat.set_shader_parameter("cursor_world_pos", Vector2(float(hover_cell.x) + 0.5, float(hover_cell.y) + 0.5))
+
+	if _temp_blur_mat != null:
+		_temp_blur_mat.set_shader_parameter("sim_time", _anim_time)
 
 	var alive: Array[Dictionary] = []
 	for p: Dictionary in _fx_particles:
@@ -1508,6 +1568,40 @@ func _update_gpu_textures() -> void:
 				if cr_w > 0.0 or cg_w > 0.0 or cb_v > 0.0 or ca_w > 0.0:
 					_campfire_mercury_img.set_pixel(cx_w, cy_w, Color(cr_w, cg_w, cb_v, ca_w))
 		_campfire_mercury_tex.update(_campfire_mercury_img)
+
+	# 2q) [morluto/rea] WaterCubes 용융·메니스커스(0.45)·정수압 누수(WorldDamage.leakEffect)·승화(1.8kg) 필드
+	if _water_cubes_img != null and _water_cubes_tex != null:
+		_water_cubes_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		for wy_r in range(1, h - 1):
+			for wx_r in range(1, w - 1):
+				var wi_r := world.idx(wx_r, wy_r)
+				var lm_r := world.liquid_mass[wi_r]
+				var wr_r := clampf(lm_r / 1000.0, 0.0, 1.0) if lm_r > 20.0 else 0.0
+				var wg_r := 0.95 if (lm_r > 20.0 and (world.liquid_el[wi_r] == "Magma" or world.temp_c[wi_r] > 400.0)) else 0.0
+				var wb_r := clampf(world.pressure_damage[wi_r], 0.0, 1.0) if wi_r < world.pressure_damage.size() else 0.0
+				var wa_r := clampf(world.sublimation_fx[wi_r], 0.0, 1.0) if wi_r < world.sublimation_fx.size() else 0.0
+				if wr_r > 0.0 or wg_r > 0.0 or wb_r > 0.0 or wa_r > 0.0:
+					_water_cubes_img.set_pixel(wx_r, wy_r, Color(wr_r, wg_r, wb_r, wa_r))
+		_water_cubes_tex.update(_water_cubes_img)
+
+	# 2r) [morluto/rea] Klei/PostFX/Blur 5-tap 열기/냉기 아지랑이·잔류 방사선(Linger=4)·6초 과부하 아크·배경벽 림
+	if _temp_blur_img != null and _temp_blur_tex != null:
+		_temp_blur_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		for ty_r in range(1, h - 1):
+			for tx_r in range(1, w - 1):
+				var ti_r := world.idx(tx_r, ty_r)
+				var tc_r := world.temp_c[ti_r]
+				var tr_r := clampf((tc_r - 60.0) / 80.0, 0.0, 1.0) if tc_r > 60.0 else 0.0
+				var tg_r := clampf((0.0 - tc_r) / 35.0, 0.0, 1.0) if tc_r < 0.0 else 0.0
+				var tb_r := clampf(world.rads[ti_r] / 260.0, 0.0, 1.0) if world.rads[ti_r] > 18.0 else 0.0
+				var ta_r := 0.0
+				if world.overloaded_cells[ti_r] == 1 or (ti_r < world.wire_overload_time.size() and world.wire_overload_time[ti_r] > 0.2):
+					ta_r = 0.92
+				elif world.has_backwall[ti_r] > 0:
+					ta_r = 0.30
+				if tr_r > 0.0 or tg_r > 0.0 or tb_r > 0.0 or ta_r > 0.0:
+					_temp_blur_img.set_pixel(tx_r, ty_r, Color(tr_r, tg_r, tb_r, ta_r))
+		_temp_blur_tex.update(_temp_blur_img)
 
 func _biome_backwall_element(x: int, y: int) -> String:
 	if Vector2(x - 7, y - 14).length() < 6.8:

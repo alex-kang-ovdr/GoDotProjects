@@ -43,6 +43,9 @@ var eardrums_popped := false
 var wet_status := "" # "", "SOGGY", "SOPPING"
 var stress := 0.0
 var rad_dose := 0.0
+var rad_exposure_tier := 0 # 0=None, 1=Minor, 2=Major(5 vomits/cycle), 3=Extreme(10 vomits/cycle)
+var rad_vomits_per_cycle := 0
+var is_bionic := false
 var overjoyed := false
 var stress_breakdowns := 0
 var _trait_work_mult := 1.0
@@ -166,14 +169,28 @@ func step(world: OniWorld, dt: float) -> void:
 			suit_o2 = maxf(0.0, suit_o2 - 1.2 * dt)
 		breath = 100.0
 
-	# Assembly-CSharp.dll RadiationMonitor: 피폭량 누적 (특수복 66% 차폐) -> 100rad 이상 방사능 병
+	# morluto/rea Assembly-CSharp.dll RadiationMonitor: 4단계 피폭 등급(Minor/Major/Extreme + BionicTolerance)
+	# VOMITS_PER_CYCLE_MAJOR=5, VOMITS_PER_CYCLE_EXTREME=10, 특수복 66% 차폐
 	var rad_here := world.rads[ci]
 	if rad_here > 1.0:
 		var rad_shield := 0.34 if wearing_suit else 1.0
 		rad_dose = minf(900.0, rad_dose + (rad_here * rad_shield * dt) / 60.0)
 	else:
 		rad_dose = maxf(0.0, rad_dose - 0.15 * dt)
-	if rad_dose >= 100.0 and disease.is_empty():
+	var eff_rad := maxf(0.0, rad_dose - (100.0 if is_bionic else 0.0))
+	if eff_rad >= 600.0:
+		rad_exposure_tier = 3
+		rad_vomits_per_cycle = int(OniElements.get_rea_managed_const("radiation_vomits_extreme", 10.0))
+	elif eff_rad >= 300.0:
+		rad_exposure_tier = 2
+		rad_vomits_per_cycle = int(OniElements.get_rea_managed_const("radiation_vomits_major", 5.0))
+	elif eff_rad >= 100.0:
+		rad_exposure_tier = 1
+		rad_vomits_per_cycle = 1
+	else:
+		rad_exposure_tier = 0
+		rad_vomits_per_cycle = 0
+	if rad_exposure_tier >= 1 and disease.is_empty():
 		disease = "RadiationSickness"
 		disease_timer = 180.0
 

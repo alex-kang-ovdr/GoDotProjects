@@ -87,6 +87,9 @@ static var csharp_recipes: Dictionary = {}
 static var csharp_traits: Dictionary = {}
 static var csharp_physiology: Dictionary = {}
 static var csharp_tuning: Dictionary = {}
+static var rea_simdll_data: Dictionary = {}
+static var simdll_constants: Dictionary = {}
+static var rea_managed_constants: Dictionary = {}
 
 const BUILDING_COLORS := {
 	"tile": Color(0.60, 0.64, 0.70, 1.0),
@@ -1121,6 +1124,26 @@ static func ensure_loaded() -> void:
 			csharp_physiology = raw_cs["duplicant_physiology"]
 		if raw_cs.get("tuning", {}) is Dictionary:
 			csharp_tuning = raw_cs["tuning"]
+
+	var raw_rea: Variant = _load_json("res://data/rea_simdll_extracted.txt")
+	if raw_rea is Dictionary and not (raw_rea as Dictionary).is_empty():
+		rea_simdll_data = raw_rea
+		if raw_rea.get("simdll_constants", {}) is Dictionary:
+			simdll_constants = raw_rea["simdll_constants"]
+		if raw_rea.get("managed_constants", {}) is Dictionary:
+			rea_managed_constants = raw_rea["managed_constants"]
+
+static func get_simdll_const(key: String, default_val: float) -> float:
+	ensure_loaded()
+	return float(simdll_constants.get(key, default_val))
+
+static func get_rea_managed_const(key: String, default_val: float) -> float:
+	ensure_loaded()
+	return float(rea_managed_constants.get(key, default_val))
+
+static func get_rea_summary() -> Dictionary:
+	ensure_loaded()
+	return rea_simdll_data
 
 static func _load_json(res_path: String) -> Variant:
 	if not FileAccess.file_exists(res_path):

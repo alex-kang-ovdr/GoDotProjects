@@ -35,6 +35,11 @@ var colony_morale_bonus := 0
 var decor_val: PackedFloat32Array = PackedFloat32Array()
 var rads: PackedFloat32Array = PackedFloat32Array()
 var _rad_accum := 0.0
+var pressure_damage: PackedFloat32Array = PackedFloat32Array()
+var sublimation_fx: PackedFloat32Array = PackedFloat32Array()
+var wire_overload_time: PackedFloat32Array = PackedFloat32Array()
+var wire_hp: PackedFloat32Array = PackedFloat32Array()
+var wire_overload_damaged_count := 0
 var has_logic_wire: PackedByteArray = PackedByteArray()
 var logic_signal: PackedByteArray = PackedByteArray()
 var logic_buffer_timer: PackedFloat32Array = PackedFloat32Array()
@@ -268,6 +273,15 @@ func generate(p_seed := 73, p_preset := "") -> void:
 	rads.resize(total)
 	rads.fill(0.0)
 	_rad_accum = 0.0
+	pressure_damage.resize(total)
+	pressure_damage.fill(0.0)
+	sublimation_fx.resize(total)
+	sublimation_fx.fill(0.0)
+	wire_overload_time.resize(total)
+	wire_overload_time.fill(0.0)
+	wire_hp.resize(total)
+	wire_hp.fill(100.0)
+	wire_overload_damaged_count = 0
 	has_logic_wire.resize(total)
 	has_logic_wire.fill(0)
 	logic_signal.resize(total)
@@ -3604,6 +3618,15 @@ func _liquid_density(el: String) -> float:
 			return 950.0
 
 func _step_liquids() -> void:
+	# morluto/rea SimDLL::UpdateLiquid (1.01x 정수압 압축) + SimDLL::DoPressureBreak (0.10 벽체 균열 / 0.25 누수)
+	var comp_f := OniElements.get_simdll_const("liquid_compression_factor", 1.01)
+	var brk_dmg := OniElements.get_simdll_const("pressure_break_dmg", 0.10)
+	var brk_leak := OniElements.get_simdll_const("pressure_break_leak_frac", 0.25)
+	var full_kg := OniElements.get_simdll_const("liquid_full_mass_kg", 1000.0)
+	for pi_d in range(WIDTH * HEIGHT):
+		if pressure_damage[pi_d] > 0.0:
+			pressure_damage[pi_d] = maxf(0.0, pressure_damage[pi_d] - 0.015)
+
 	for y in range(HEIGHT - 2, 0, -1):
 		for x in range(1, WIDTH - 1):
 			var i := idx(x, y)
@@ -3620,7 +3643,9 @@ func _step_liquids() -> void:
 				var bi := idx(x, y + 1)
 				var bel := liquid_el[bi]
 				if liquid_mass[bi] < 1.0 or bel == lel or bel.is_empty():
-					var cap: float = maxf(0.0, 1000.0 - liquid_mass[bi])
+					# SimDLL::UpdateLiquid: 상부 액체 기둥이 있을 때 하부 셀은 1.01x 정수압 압축 허용
+					var max_b := full_kg * comp_f if m >= full_kg * 0.5 else full_kg
+					var cap: float = maxf(0.0, max_b - liquid_mass[bi])
 					if cap > 1.0:
 						var flow: float = minf(m, cap)
 						var tot_b := liquid_mass[bi] + flow
@@ -3659,6 +3684,35 @@ func _step_liquids() -> void:
 							liquid_mass[i] -= flow
 							liquid_mass[si] = tot_s
 							liquid_el[si] = lel
+			# SimDLL::DoPressureBreak: 과압 액체(>1150kg)가 인접 비보강 약한 벽체에 정수압 균열(0.10/틱) 및 파열 누수(25%) 유발
+			if liquid_mass[i] > full_kg * 1.15:
+				for wd: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+					var wx: int = x + wd.x
+					var wy: int = y + wd.y
+					if not in_bounds(wx, wy):
+						continue
+					var wi := idx(wx, wy)
+					var wb := building[wi]
+					if wb in ["bunker_tile", "metal_tile", "insulated_tile", "airflow_tile", "mesh_tile"]:
+						continue
+					var wsol := solid_el[wi]
+					if wsol in ["Obsidian", "Granite", "Neutronium", "Abyssalite"]:
+						continue
+					if wb == "tile" or wsol in ["SandStone", "Dirt", "Algae", "Sand"]:
+						pressure_damage[wi] = minf(1.0, pressure_damage[wi] + brk_dmg)
+						if pressure_damage[wi] >= 1.0:
+							var leak_m := liquid_mass[i] * brk_leak
+							liquid_mass[i] -= leak_m
+							if wb == "tile":
+								building[wi] = ""
+							else:
+								solid_el[wi] = ""
+								solid_mass[wi] = 0.0
+							liquid_el[wi] = lel
+							liquid_mass[wi] += leak_m
+							temp_c[wi] = temp_c[i]
+							pressure_damage[wi] = 0.55
+							break
 
 func _step_heat(dt: float) -> void:
 	# 원작 에너지 보존 열역학: 열용량 C = mass × SHC 기반 dQ 전달 (∑ C_i·ΔT_i = 0)
@@ -3788,10 +3842,16 @@ func _step_phase_change() -> void:
 					if gas_el[i] == "Vacuum" or gas_el[i] == "Steam":
 						gas_el[i] = "Steam"
 						gas_mass[i] += boil
-				elif liquid_mass[i] > 200.0 and t < wl - 1.0 and building[i].is_empty():
+				elif liquid_mass[i] > 20.0 and t < wl - OniElements.get_simdll_const("phase_buffer_k", 3.0) and building[i].is_empty():
+					# morluto/rea SimTemperatureTransfer.SIM_FREEZE_SPAWN_ORE_PERCENT = 0.80:
+					# 80%(800kg) 미만 액체 동결 시 고체 타일 매몰 대신 바닥 고체 잔해(Debris) 생성!
 					var freeze_el := "IgneousRock" if lel == "Magma" else ("DirtyIce" if lel == "DirtyWater" else "Ice")
-					solid_el[i] = freeze_el
-					solid_mass[i] = liquid_mass[i]
+					var ore_cut := OniElements.get_simdll_const("liquid_full_mass_kg", 1000.0) * OniElements.get_rea_managed_const("sim_freeze_spawn_ore_percent", 0.80)
+					if liquid_mass[i] >= ore_cut:
+						solid_el[i] = freeze_el
+						solid_mass[i] = liquid_mass[i]
+					else:
+						debris.append({"el": freeze_el, "kg": liquid_mass[i], "pos": Vector2i(x, y)})
 					liquid_mass[i] = 0.0
 					liquid_el[i] = ""
 			# 기체 -> 저온 응결 (Steam->Water 등)
@@ -3807,15 +3867,19 @@ func _step_phase_change() -> void:
 						gas_el[i] = "Vacuum"
 
 func _step_offgassing_and_germs(dt: float) -> void:
-	# 원작 승화/오프개싱(OxyRock->O2, SlimeMold/DirtyWater->PO2, BleachStone->Cl2) + 세균(식중독/점액폐균) 증식·소독
+	# morluto/rea SimDLL::DoSublimation(1.8kg 과압 상한) + SimDLL::Disease::UpdateCells(0.125 확산) + PostProcess(2^(-dt/HL))
 	var dirs: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1)]
+	var sub_cap := OniElements.get_simdll_const("sublimation_max_pressure_kg", 1.8)
+	var dis_diff := OniElements.get_simdll_const("disease_diffusion_scale", 0.125)
+	for si_f in range(WIDTH * HEIGHT):
+		if sublimation_fx[si_f] > 0.0:
+			sublimation_fx[si_f] = maxf(0.0, sublimation_fx[si_f] - 0.18 * dt)
 	for y in range(1, HEIGHT - 1):
 		for x in range(1, WIDTH - 1):
 			var i := idx(x, y)
 			var sol := solid_el[i]
 			if sol == "OxyRock" or sol == "SlimeMold" or sol == "BleachStone":
 				var emit_el := "Oxygen" if sol == "OxyRock" else ("ContaminatedOxygen" if sol == "SlimeMold" else "ChlorineGas")
-				var sub_cap := float(OniElements.csharp_mechanics.get("sublimate_max_pressure_kg", 1.8))
 				for d: Vector2i in dirs:
 					var nx: int = x + d.x
 					var ny: int = y + d.y
@@ -3825,6 +3889,7 @@ func _step_offgassing_and_germs(dt: float) -> void:
 							gas_el[ni] = emit_el
 							gas_mass[ni] += 0.025 * dt
 							solid_mass[i] = maxf(50.0, solid_mass[i] - 0.025 * dt)
+							sublimation_fx[ni] = 0.88
 							if sol == "SlimeMold":
 								germ_type[ni] = "SlimeLung"
 								germ_count[ni] = minf(200000.0, germ_count[ni] + 1800.0 * dt)
@@ -3884,7 +3949,7 @@ func _step_offgassing_and_germs(dt: float) -> void:
 						if not is_solid_cell(nx, ny):
 							var ni := idx(nx, ny)
 							if germ_count[ni] < gc * 0.6 and (germ_type[ni].is_empty() or germ_type[ni] == gt):
-								var share := (gc - germ_count[ni]) * 0.04 * dt
+								var share := (gc - germ_count[ni]) * clampf(dis_diff * dt, 0.0, 0.25)
 								germ_count[i] -= share
 								germ_count[ni] += share
 								germ_type[ni] = gt
@@ -3943,7 +4008,10 @@ func _recompute_decor() -> void:
 						decor_val[idx(dp_dec.cell.x + dx_sn, dp_dec.cell.y + dy_sn)] += 30.0
 
 func _recompute_radiation() -> void:
-	# 우주 태양 방사선(y=0..4, 벙커 타일/암반 차폐) + 씨근풀(Wheezewort) & 가상 플라네타륨 방사장 계산
+	# morluto/rea RadiationGridManager.RADIATION_LINGER_RATE=4 잔류 방사선 감쇠 + SimDLL RadiationEmitter
+	var linger_rate := maxf(1.0, OniElements.get_rea_managed_const("radiation_linger_rate", 4.0))
+	var keep_frac := 1.0 - (1.0 / linger_rate)
+	var prev_rads := rads.duplicate()
 	rads.fill(0.0)
 	for x in range(1, WIDTH - 1):
 		var beam := 260.0
@@ -3982,6 +4050,10 @@ func _recompute_radiation() -> void:
 							var d := sqrt(float(dx * dx + dy * dy))
 							if d <= 3.5:
 								rads[idx(nx, ny)] += emit * maxf(0.0, 1.0 - d / 3.8)
+	for ri_l in range(WIDTH * HEIGHT):
+		var dec_r := prev_rads[ri_l] * keep_frac
+		if dec_r >= 1.0 and dec_r > rads[ri_l]:
+			rads[ri_l] = dec_r
 
 func _is_logic_gate(b: String) -> bool:
 	return b in ["logic_and", "logic_or", "logic_not", "logic_xor", "logic_buffer", "logic_filter", "memory_toggle", "logic_counter", "logic_multiplexer", "logic_demultiplexer"]
@@ -6803,10 +6875,19 @@ func _step_power_and_machines(dt: float) -> void:
 			elif (transformer_cnt > 0 or large_transformer_cnt > 0) and has_hv_wire:
 				# PowerTransformerSmallConfig(1kW) & PowerTransformerConfig(4kW): 고전력 기간망 안전 강압 보호
 				net_limit_w = maxf(net_limit_w, 1000.0 + float(transformer_cnt) * 1000.0 + float(large_transformer_cnt) * 3000.0)
+			var ov_grace_s := OniElements.get_rea_managed_const("min_overload_time_for_damage_s", 6.0)
 			if net_consumed_w > net_limit_w:
 				circuit_overloaded = true
 				for ci_o: int in net:
 					overloaded_cells[ci_o] = 1
+					wire_overload_time[ci_o] += dt
+					if has_wire[ci_o] == 1 and wire_overload_time[ci_o] >= ov_grace_s:
+						wire_hp[ci_o] = maxf(0.0, wire_hp[ci_o] - 12.0 * dt)
+						wire_overload_damaged_count += 1
+			else:
+				for ci_ok: int in net:
+					if wire_overload_time[ci_ok] > 0.0:
+						wire_overload_time[ci_ok] = maxf(0.0, wire_overload_time[ci_ok] - dt * 1.5)
 
 			# Assembly-CSharp.dll SelfHeat + ExhaustHeat kDTU 발열 반영 및 무전력 상태 표기
 			for ci_h: int in net:
@@ -8806,6 +8887,8 @@ static func run_logic_self_test() -> Dictionary:
 		"res://shaders/oni_portal_tuneup_fx.gdshader",
 		"res://shaders/oni_reactor_hep_fx.gdshader",
 		"res://shaders/oni_campfire_mercury_fx.gdshader",
+		"res://shaders/oni_water_cubes_molten.gdshader",
+		"res://shaders/oni_temp_blur_postfx.gdshader",
 		"res://shaders/oni_light_compositor.gdshader",
 		"res://shaders/oni_bloom_lights.gdshader",
 		"res://shaders/oni_overlay_fx.gdshader",
@@ -8819,12 +8902,12 @@ static func run_logic_self_test() -> Dictionary:
 			var fx_sh_res: Variant = load(fx_sp)
 			if fx_sh_res is Shader:
 				fx_sh_ok += 1
-	if fx_tex_ok == 38 and OniMedia.effect_materials.size() >= 25 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 22:
+	if fx_tex_ok == 38 and OniMedia.effect_materials.size() >= 25 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 24:
 		passed += 1
-		details.append("PASS [45/75] Klei 이펙트 셰이더 완결 추출 (FX텍%d/38 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/22)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
+		details.append("PASS [45/80] Klei+REA 이펙트 셰이더 완결 추출 (FX텍%d/38 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/24)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
 	else:
 		failed += 1
-		details.append("FAIL [45/75] 이펙트 셰이더 검증 (tex=%d/38 mat=%d glsl=%d const=%s sh=%d/22)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
+		details.append("FAIL [45/80] 이펙트 셰이더 검증 (tex=%d/38 mat=%d glsl=%d const=%s sh=%d/24)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
 
 	# 46) ExteriorWall(석고보드 우주 진공 기밀) & ThermalBlock(열교환판 3x3 고전도 열평형·에너지 보존) 검증
 	var p16_w1 := OniWorld.new(73)
@@ -10413,5 +10496,187 @@ static func run_logic_self_test() -> Dictionary:
 	else:
 		failed += 1
 		details.append("FAIL [74/75] 진료/클리닉/동물콘도 (med=%s[rad=%.1f] condo=%s[%.2f/%.2f])" % [str(p21_med_ok), d_cln.rad_dose, str(p21_condo_ok), f_condo, f_plain])
+
+	# 75) morluto/rea WaterCubes·UpdateLiquidPropertyTexture(0.45 메니스커스)·FallingWater(FORCED_ALPHA=0.749)·Conduit(50x/±3K) 정합성 검증
+	var p22_men := OniElements.get_simdll_const("liquid_prop_meniscus", 0.0)
+	var p22_fa := OniElements.get_rea_managed_const("falling_water_forced_alpha", 0.0)
+	var p22_cs := OniElements.get_simdll_const("conduit_conductivity_scale", 0.0)
+	var p22_pb := OniElements.get_simdll_const("phase_buffer_k", 0.0)
+	var p22_sh_ok := absf(p22_men - 0.45) < 0.005 and absf(p22_fa - 0.749) < 0.005 and absf(p22_cs - 50.0) < 0.1 and absf(p22_pb - 3.0) < 0.01
+	if p22_sh_ok:
+		passed += 1
+		details.append("PASS [75/80] REA 셰이더·배관 물리 상수 (메니스커스%.2f · FallingWater알파%.3f · 배관전도%.0fx · ±%.0fK)" % [p22_men, p22_fa, p22_cs, p22_pb])
+	else:
+		failed += 1
+		details.append("FAIL [75/80] REA 셰이더상수 (men=%.2f fa=%.3f cs=%.0f pb=%.1f)" % [p22_men, p22_fa, p22_cs, p22_pb])
+
+	# 76) morluto/rea@7.0.0 + SimDLL.dll + Assembly-CSharp.dll 정본 Evidence 추출 데이터 무결성 검증
+	var p22_rea := OniElements.get_rea_summary()
+	var p22_exps: Array = p22_rea.get("simdll_exports", []) as Array
+	var p22_pvs: Array = p22_rea.get("pinvoke_imports", []) as Array
+	var p22_unifs: Array = p22_rea.get("shader_uniforms", []) as Array
+	var p22_data_ok := (
+		String(p22_rea.get("tool", "")) == "morluto/rea"
+		and p22_exps.size() >= 32
+		and p22_pvs.size() >= 16
+		and p22_unifs.size() >= 50
+		and absf(OniElements.get_simdll_const("sublimation_max_pressure_kg", 0.0) - 1.8) < 0.01
+		and absf(OniElements.get_simdll_const("liquid_compression_factor", 0.0) - 1.01) < 0.001
+		and absf(OniElements.get_simdll_const("disease_diffusion_scale", 0.0) - 0.125) < 0.001
+		and absf(OniElements.get_rea_managed_const("min_overload_time_for_damage_s", 0.0) - 6.0) < 0.01
+		and absf(OniElements.get_rea_managed_const("sim_freeze_spawn_ore_percent", 0.0) - 0.80) < 0.01
+		and int(OniElements.get_rea_managed_const("radiation_linger_rate", 0.0)) == 4
+	)
+	if p22_data_ok:
+		passed += 1
+		details.append("PASS [76/80] morluto/rea Evidence (SimDLL익스포트%d·PInvoke%d·유니폼%d·상수1.8kg/1.01x/0.80/6s/Linger4)" % [p22_exps.size(), p22_pvs.size(), p22_unifs.size()])
+	else:
+		failed += 1
+		details.append("FAIL [76/80] morluto/rea Evidence (exp=%d pv=%d u=%d)" % [p22_exps.size(), p22_pvs.size(), p22_unifs.size()])
+
+	# 77) SimDLL::DoSublimation(1.8kg 승화 과압차단) & SimTemperatureTransfer(80% 미만 동결→얼음 잔해 vs 80%↑ 고체 타일)
+	var p22_w1 := OniWorld.new(73)
+	p22_w1.debris.clear()
+	for x22_1: int in range(6, 20):
+		for y22_1: int in range(19, 25):
+			var c22_1 := p22_w1.idx(x22_1, y22_1)
+			p22_w1.solid_el[c22_1] = ""
+			p22_w1.solid_mass[c22_1] = 0.0
+			p22_w1.building[c22_1] = ""
+			p22_w1.liquid_mass[c22_1] = 0.0
+			p22_w1.gas_el[c22_1] = "Oxygen"
+			p22_w1.gas_mass[c22_1] = 0.5
+			p22_w1.temp_c[c22_1] = 20.0
+	# 저압(0.5kg) 옥시라이트 승화 vs 고압(2.0kg > 1.8kg) 승화 차단
+	p22_w1.solid_el[p22_w1.idx(8, 22)] = "OxyRock"
+	p22_w1.solid_mass[p22_w1.idx(8, 22)] = 400.0
+	p22_w1.solid_el[p22_w1.idx(12, 22)] = "OxyRock"
+	p22_w1.solid_mass[p22_w1.idx(12, 22)] = 400.0
+	for d22_hi: Vector2i in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1)]:
+		p22_w1.gas_mass[p22_w1.idx(12 + d22_hi.x, 22 + d22_hi.y)] = 2.0
+	p22_w1._step_offgassing_and_germs(4.0)
+	var p22_sub_ok := p22_w1.gas_mass[p22_w1.idx(8, 21)] > 0.55 and p22_w1.sublimation_fx[p22_w1.idx(8, 21)] > 0.5 and absf(p22_w1.gas_mass[p22_w1.idx(12, 21)] - 2.0) < 0.001
+	# 80% 동결 분기: 400kg(<800kg) 물 -> Ice 바닥 잔해, 900kg(>=800kg) 물 -> Ice 고체 타일
+	var p22_i_ore := p22_w1.idx(15, 22)
+	var p22_i_tile := p22_w1.idx(17, 22)
+	p22_w1.liquid_el[p22_i_ore] = "Water"
+	p22_w1.liquid_mass[p22_i_ore] = 400.0
+	p22_w1.temp_c[p22_i_ore] = -10.0
+	p22_w1.liquid_el[p22_i_tile] = "Water"
+	p22_w1.liquid_mass[p22_i_tile] = 900.0
+	p22_w1.temp_c[p22_i_tile] = -10.0
+	p22_w1._step_phase_change()
+	var p22_has_ice_deb := false
+	for db22: Dictionary in p22_w1.debris:
+		if String(db22.get("el", "")) == "Ice" and Vector2i(db22.get("pos", Vector2i.ZERO)) == Vector2i(15, 22):
+			p22_has_ice_deb = true
+			break
+	var p22_frz_ok := p22_w1.solid_el[p22_i_ore].is_empty() and p22_has_ice_deb and p22_w1.solid_el[p22_i_tile] == "Ice" and p22_w1.solid_mass[p22_i_tile] >= 890.0
+	if p22_sub_ok and p22_frz_ok:
+		passed += 1
+		details.append("PASS [77/80] SimDLL 승화상한(1.8kg 차단) & 80%% 동결분기(400kg→얼음잔해 / 900kg→고체타일)")
+	else:
+		failed += 1
+		details.append("FAIL [77/80] 승화/동결80%% (sub=%s frz=%s deb=%s)" % [str(p22_sub_ok), str(p22_frz_ok), str(p22_has_ice_deb)])
+
+	# 78) SimDLL::UpdateLiquid(1.01x 정수압 압축) + DoPressureBreak(약한 벽 균열 vs 벙커타일 면역) & ElectricalUtilityNetwork 6초 과부하 유예
+	var p22_w2 := OniWorld.new(73)
+	p22_w2.has_wire.fill(0)
+	for ci22_2: int in range(WIDTH * HEIGHT):
+		p22_w2.building[ci22_2] = ""
+	for x22_2: int in range(5, 22):
+		for y22_2: int in range(19, 25):
+			var c22_2 := p22_w2.idx(x22_2, y22_2)
+			p22_w2.solid_el[c22_2] = ""
+			p22_w2.solid_mass[c22_2] = 0.0
+			p22_w2.liquid_mass[c22_2] = 0.0
+	# 정수압 1.01x 압축 검증: (8,21)=900kg 위에서 (8,22)=950kg 아래로 흘러 1010kg 달성
+	p22_w2.building[p22_w2.idx(8, 23)] = "bunker_tile"
+	p22_w2.building[p22_w2.idx(7, 22)] = "bunker_tile"
+	p22_w2.building[p22_w2.idx(9, 22)] = "bunker_tile"
+	p22_w2.liquid_el[p22_w2.idx(8, 21)] = "Water"
+	p22_w2.liquid_mass[p22_w2.idx(8, 21)] = 900.0
+	p22_w2.liquid_el[p22_w2.idx(8, 22)] = "Water"
+	p22_w2.liquid_mass[p22_w2.idx(8, 22)] = 950.0
+	p22_w2._step_liquids()
+	var p22_comp_ok := p22_w2.liquid_mass[p22_w2.idx(8, 22)] >= 1009.0
+	# 과압 벽체 균열(DoPressureBreak): (12,22) 1500kg 물 -> 좌측 tile(11,22) 균열, 우측 bunker_tile(13,22) 무손상
+	p22_w2.building[p22_w2.idx(11, 22)] = "tile"
+	p22_w2.building[p22_w2.idx(13, 22)] = "bunker_tile"
+	p22_w2.building[p22_w2.idx(12, 23)] = "bunker_tile"
+	p22_w2.liquid_el[p22_w2.idx(12, 22)] = "Water"
+	p22_w2.liquid_mass[p22_w2.idx(12, 22)] = 1500.0
+	for _pb22 in range(4):
+		p22_w2._step_liquids()
+	var p22_brk_ok := p22_w2.pressure_damage[p22_w2.idx(11, 22)] >= 0.30 and p22_w2.pressure_damage[p22_w2.idx(13, 22)] == 0.0
+	# ElectricalUtilityNetwork 6.0s 과부하 유예 타이머: 3초 과부하=손상0 -> 7초 누적=손상 발생
+	for wx22: int in range(15, 20):
+		var wci22 := p22_w2.idx(wx22, 22)
+		p22_w2.has_wire[wci22] = 1
+		p22_w2.wire_tier[wci22] = 1
+		p22_w2.building_hp[wci22] = 100.0
+	p22_w2.building[p22_w2.idx(15, 22)] = "battery"
+	p22_w2.battery_j[p22_w2.idx(15, 22)] = 10000.0
+	p22_w2.building[p22_w2.idx(16, 22)] = "sun_lamp"
+	p22_w2.building[p22_w2.idx(17, 22)] = "sun_lamp" # 1920W > 1000W
+	p22_w2._step_power_and_machines(3.0)
+	var p22_ov_grace := p22_w2.circuit_overloaded and p22_w2.wire_overload_damaged_count == 0 and p22_w2.wire_hp[p22_w2.idx(16, 22)] >= 99.9
+	p22_w2.battery_j[p22_w2.idx(15, 22)] = 10000.0
+	p22_w2._step_power_and_machines(4.0) # 누적 7.0s >= 6.0s
+	var p22_ov_dmg := p22_w2.wire_overload_damaged_count > 0 and p22_w2.wire_hp[p22_w2.idx(16, 22)] < 99.0
+	if p22_comp_ok and p22_brk_ok and p22_ov_grace and p22_ov_dmg:
+		passed += 1
+		details.append("PASS [78/80] SimDLL 정수압(%.0fkg·1.01x/벽균열%.2f vs 벙커0) & 6초 과부하 유예(3s무손상→7s손상)" % [p22_w2.liquid_mass[p22_w2.idx(8, 22)], p22_w2.pressure_damage[p22_w2.idx(11, 22)]])
+	else:
+		failed += 1
+		details.append("FAIL [78/80] 정수압/과부하6초 (comp=%s[%.0f] brk=%s[%.2f] ov=%s/%s)" % [str(p22_comp_ok), p22_w2.liquid_mass[p22_w2.idx(8, 22)], str(p22_brk_ok), p22_w2.pressure_damage[p22_w2.idx(11, 22)], str(p22_ov_grace), str(p22_ov_dmg)])
+
+	# 79) RadiationGridManager(RADIATION_LINGER_RATE=4 잔류감쇠) + RadiationMonitor 4단계(Minor/Major 5/Extreme 10 + Bionic내성) + SimDLL Disease 0.125 확산
+	var p22_w3 := OniWorld.new(73)
+	for ci22_3: int in range(WIDTH * HEIGHT):
+		p22_w3.building[ci22_3] = ""
+	for x22_3: int in range(8, 20):
+		var c22_3 := p22_w3.idx(x22_3, 22)
+		p22_w3.solid_el[c22_3] = ""
+		p22_w3.solid_mass[c22_3] = 0.0
+		p22_w3.liquid_mass[c22_3] = 0.0
+		p22_w3.gas_el[c22_3] = "Oxygen"
+		p22_w3.gas_mass[c22_3] = 1.0
+	p22_w3.rads.fill(0.0)
+	p22_w3.building[p22_w3.idx(12, 22)] = "wheezewort"
+	p22_w3._recompute_radiation()
+	var p22_rad_on := p22_w3.rads[p22_w3.idx(12, 22)]
+	p22_w3.building[p22_w3.idx(12, 22)] = "" # 방출원 제거 후에도 LINGER_RATE=4 -> 75% 잔류!
+	p22_w3._recompute_radiation()
+	var p22_rad_linger := p22_w3.rads[p22_w3.idx(12, 22)]
+	var p22_lng_ok := p22_rad_on > 400.0 and absf((p22_rad_linger / p22_rad_on) - 0.75) < 0.02
+	var p22_d_maj := OniDuplicant.new(96, "중증피폭", Vector2i(14, 22), Color.WHITE, "조기 기상")
+	p22_d_maj.rad_dose = 350.0
+	p22_d_maj._repath_cooldown = 99.0
+	p22_d_maj.step(p22_w3, 0.1)
+	var p22_d_ext := OniDuplicant.new(97, "극한피폭", Vector2i(15, 22), Color.WHITE, "조기 기상")
+	p22_d_ext.rad_dose = 650.0
+	p22_d_ext._repath_cooldown = 99.0
+	p22_d_ext.step(p22_w3, 0.1)
+	var p22_d_bio := OniDuplicant.new(98, "바이오닉", Vector2i(16, 22), Color.WHITE, "조기 기상")
+	p22_d_bio.is_bionic = true
+	p22_d_bio.rad_dose = 150.0 # 바이오닉 +100rad 내성 -> eff 50rad -> tier 0!
+	p22_d_bio._repath_cooldown = 99.0
+	p22_d_bio.step(p22_w3, 0.1)
+	var p22_rmon_ok := p22_d_maj.rad_exposure_tier == 2 and p22_d_maj.rad_vomits_per_cycle == 5 and p22_d_ext.rad_exposure_tier == 3 and p22_d_ext.rad_vomits_per_cycle == 10 and p22_d_bio.rad_exposure_tier == 0
+	# Disease::UpdateCells 0.125 인접 확산
+	p22_w3.rads.fill(0.0)
+	p22_w3.germ_count.fill(0.0)
+	p22_w3.germ_type.fill("")
+	p22_w3.germ_type[p22_w3.idx(10, 22)] = "FoodPoisoning"
+	p22_w3.germ_count[p22_w3.idx(10, 22)] = 10000.0
+	p22_w3._step_offgassing_and_germs(1.0)
+	var p22_dis_ok := p22_w3.germ_count[p22_w3.idx(11, 22)] >= 1000.0
+	if p22_lng_ok and p22_rmon_ok and p22_dis_ok:
+		passed += 1
+		details.append("PASS [79/80] REA 방사잔류(%.0f→%.0frad, 75%%)·4단계피폭(Major5/Ext10/Bionic내성)·SimDLL 0.125 세균확산" % [p22_rad_on, p22_rad_linger])
+	else:
+		failed += 1
+		details.append("FAIL [79/80] 방사잔류/피폭/세균 (lng=%s[%.0f->%.0f] rmon=%s dis=%s[%.0f])" % [str(p22_lng_ok), p22_rad_on, p22_rad_linger, str(p22_rmon_ok), str(p22_dis_ok), p22_w3.germ_count[p22_w3.idx(11, 22)]])
 
 	return {"passed": passed, "failed": failed, "total": passed + failed, "details": details}
