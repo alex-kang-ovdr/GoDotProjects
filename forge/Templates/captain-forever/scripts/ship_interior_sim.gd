@@ -3928,7 +3928,192 @@ func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO)
 				var dpos := center + Vector2(-dot_span * 0.5 + float(di) * 4.4, STATUS_BADGE_RADIUS + 3.0)
 				canvas.draw_circle(dpos, 1.5 if di == cur_idx else 1.1, Color.WHITE if di == cur_idx else Color(0.70, 0.78, 0.88, 0.50))
 
-## 냉각 파이프 오버레이 전용 렌더러 (비냉각 구역 어둡게 + ONI 냉각 배관·냉각수 패킷·열원/라디에이터 강조, 승조원 없음)
+## 온도제어 16단계 열화상 그라데이션 팔레트 (0: 극저온 딥 블루 → 15: 고발열 딥 레드)
+const THERMAL_GRADIENT_16: Array[Color] = [
+	Color("0b2c8a"), # 0  ~ 0°C  극저온 (딥 블루)
+	Color("1146b8"), # 1  ~ 7°C  초저온 (코발트 블루)
+	Color("1864de"), # 2  ~ 14°C 매우 차가움 (블루)
+	Color("2084f5"), # 3  ~ 20°C 차가움 (스카이 블루)
+	Color("24a5f9"), # 4  ~ 27°C 시원함 (아이스 블루)
+	Color("28c7ee"), # 5  ~ 34°C 쾌적 저온 (시안)
+	Color("32dfcc"), # 6  ~ 40°C 안정 저온 (청록)
+	Color("4be89a"), # 7  ~ 47°C 안정 상온 (민트그린)
+	Color("7ee868"), # 8  ~ 54°C 미온 (라이트 그린)
+	Color("b6e446"), # 9  ~ 60°C 약발열 (옐로우그린)
+	Color("e4d936"), # 10 ~ 67°C 발열 주의 (옐로우)
+	Color("f7b72d"), # 11 ~ 74°C 중발열 (골드 오렌지)
+	Color("ff8f28"), # 12 ~ 80°C 고발열 (오렌지)
+	Color("ff6126"), # 13 ~ 87°C 과열 접근 (레드오렌지)
+	Color("f23228"), # 14 ~ 94°C 과열 위험 (크림슨)
+	Color("c91224"), # 15 ~100°C+ 임계 과열 (딥 레드)
+]
+
+static func thermal_step_index(temp_c: float, min_temp_c: float = 0.0, max_temp_c: float = 100.0) -> int:
+	var span := maxf(1.0, max_temp_c - min_temp_c)
+	var ratio := clampf((temp_c - min_temp_c) / span, 0.0, 1.0)
+	return clampi(int(floor(ratio * 15.999)), 0, 15)
+
+static func thermal_step_color(temp_c: float, alpha: float = 0.62) -> Color:
+	var c := THERMAL_GRADIENT_16[thermal_step_index(temp_c)]
+	return Color(c.r, c.g, c.b, alpha)
+
+static func _part_base_thermal_profile(part: PartData) -> Vector2:
+	# 반환: Vector2(기준 평형 온도 °C, 고정 가중치 0.15~0.85)
+	if part == null:
+		return Vector2(24.0, 0.25)
+	var kind := part.kind
+	var spec := part.spec()
+	# 1) 능동 냉각기 / 방열기 (차가운 청색 영역)
+	if kind == "oni_cooler" or kind == "cooler":
+		return Vector2(2.0, 0.82)
+	if kind == "cosmo_radiator" or kind == "cosmo_thermal_radiator":
+		return Vector2(8.0, 0.78)
+	# 2) 원자로 / 동력원 (고발열 적색 영역)
+	if kind == "cosmo_reactor_med":
+		return Vector2(98.0, 0.86)
+	if kind == "cosmo_reactor_small" or "reactor" in kind or kind == "power_core":
+		return Vector2(93.0, 0.84)
+	# 3) 추진기 (중~고발열 주황/적주황 영역)
+	var act := str(spec.get("actuator", ""))
+	if not act.is_empty():
+		var thr := float(spec.get("thrust", 0.0))
+		if "huge" in kind or thr >= 70.0:
+			return Vector2(94.0, 0.74)
+		if "large" in kind or "boost" in kind or thr >= 40.0:
+			return Vector2(88.0, 0.70)
+		if "med" in kind or thr >= 22.0:
+			return Vector2(80.0, 0.66)
+		return Vector2(72.0, 0.62)
+	# 4) 무장 (화기 발열량 기반 68~95°C)
+	if BalanceData.WEAPONS.has(kind):
+		var wspec: Dictionary = BalanceData.WEAPONS[kind]
+		var wh := float(wspec.get("heat", 10.0))
+		var base_wt := clampf(66.0 + wh * 1.85, 68.0, 95.0)
+		return Vector2(base_wt, 0.72)
+	if kind == "missile_launcher" or kind == "mini_missile_launcher" or kind == "railgun":
+		return Vector2(86.0, 0.70)
+	# 5) 방어막 · 조종실/코어
+	if kind == "cosmo_shield_large":
+		return Vector2(74.0, 0.56)
+	if kind == "cosmo_shield_small" or kind == "shield_generator":
+		return Vector2(62.0, 0.52)
+	if ShipModel.is_core_kind(kind):
+		return Vector2(46.0, 0.44)
+	# 6) 외장 장갑 · 구조물 (우주 복사 냉각으로 차가운 편)
+	if "armor" in kind or kind == "wedge" or kind == "block" or kind == "beam2" or kind == "cosmo_structure":
+		return Vector2(15.0, 0.24)
+	# 7) 복도 · 승조원실 · 창고 · 탄약고 등 일반 구획 (주변 열원/냉각원 전도에 민감)
+	return Vector2(26.0, 0.20)
+
+## 함선 전체 셀별 온도장 계산 (실시간 온도/화재 + 파트 발열·냉각 평형 + 4방향 열전도 확산 → 16단계 열화상)
+func compute_thermal_field() -> Dictionary:
+	var cell_temp: Dictionary = {} # Vector2i -> float (°C)
+	var cell_step: Dictionary = {} # Vector2i -> int (0..15)
+	if model == null:
+		return {"cell_temp": cell_temp, "cell_step": cell_step, "min_temp_c": 24.0, "max_temp_c": 24.0, "hot_cells": 0, "cold_cells": 0, "pipe_count": 0}
+	model._ensure_index()
+	var base_temp: Dictionary = {}
+	var anchor_w: Dictionary = {}
+	var pipe_count := 0
+
+	for p in model.parts:
+		var prof := _part_base_thermal_profile(p)
+		var bt := prof.x
+		var aw := prof.y
+		var live_t := float(part_temp_c.get(p.uid, 24.0))
+		var on_fire := part_fires.has(p.uid)
+		# 실시간 시뮬레이션/전투에서 과열 또는 강력 냉각이 진행 중이면 실제 온도를 강하게 반영
+		if on_fire:
+			bt = maxf(bt, 98.0)
+			aw = 0.88
+		elif live_t >= 70.0:
+			bt = maxf(bt, live_t)
+			aw = maxf(aw, 0.78)
+		elif live_t <= 14.0:
+			bt = minf(bt, live_t)
+			aw = maxf(aw, 0.76)
+		elif absf(live_t - 24.0) > 14.0:
+			bt = lerpf(bt, live_t, 0.55)
+		if p.hp <= 0.0:
+			bt = minf(bt, 18.0)
+			aw = 0.35
+
+		for pc in p.cells():
+			var c_bt := bt
+			var c_aw := aw
+			if cooling_pipes.has(pc):
+				pipe_count += 1
+				var ptier := int(cooling_pipes[pc])
+				var cool_pull := 24.0 if ptier >= 2 else 14.0
+				var cool_floor := 6.0 if ptier >= 2 else 12.0
+				c_bt = maxf(cool_floor, c_bt - cool_pull)
+				c_aw = maxf(c_aw, 0.50 if ptier >= 2 else 0.38)
+			base_temp[pc] = c_bt
+			anchor_w[pc] = c_aw
+			cell_temp[pc] = c_bt
+
+	# 4방향 공간 열전도 확산 (4회 반복 — 발열원 주변은 서서히 붉고, 냉각기·외곽은 푸르게 자연스러운 16단계 그라데이션 형성)
+	for _iter in 4:
+		var next_temp: Dictionary = {}
+		for c_v in cell_temp.keys():
+			var c: Vector2i = c_v
+			var cur: float = float(cell_temp[c])
+			var sum_nb := 0.0
+			var nb_cnt := 0
+			for dir in NEIGHBORS:
+				var nb: Vector2i = c + (dir as Vector2i)
+				if cell_temp.has(nb):
+					var cond := 1.0
+					var ek := edge_key(c, nb)
+					if bulkheads.has(ek):
+						var bh: Dictionary = bulkheads[ek]
+						if not bool(bh.get("open", false)):
+							cond = 0.35
+					sum_nb += float(cell_temp[nb]) * cond + cur * (1.0 - cond)
+					nb_cnt += 1
+			var diffused := cur
+			if nb_cnt > 0:
+				var avg_nb := sum_nb / float(nb_cnt)
+				diffused = lerpf(cur, avg_nb, 0.44)
+			# 우주 진공에 노출된 수동 외곽 장갑·구조물은 복사 냉각 효과 반영 (활성 열원/추진기는 열기 유지)
+			var bt_c: float = float(base_temp[c])
+			var aw_c: float = float(anchor_w[c])
+			var exposed := 4 - nb_cnt
+			if exposed > 0 and aw_c < 0.45:
+				diffused = lerpf(diffused, 8.0, float(exposed) * 0.045)
+			next_temp[c] = clampf(lerpf(diffused, bt_c, aw_c), 0.0, 105.0)
+		cell_temp = next_temp
+
+	var min_c := 999.0
+	var max_c := -999.0
+	var hot_cells := 0
+	var cold_cells := 0
+	for c_v in cell_temp.keys():
+		var c: Vector2i = c_v
+		var t_val: float = float(cell_temp[c])
+		var step_i := thermal_step_index(t_val, 0.0, 100.0)
+		cell_step[c] = step_i
+		min_c = minf(min_c, t_val)
+		max_c = maxf(max_c, t_val)
+		if step_i >= 12:
+			hot_cells += 1
+		elif step_i <= 4:
+			cold_cells += 1
+	if min_c > max_c:
+		min_c = 24.0
+		max_c = 24.0
+
+	return {
+		"cell_temp": cell_temp,
+		"cell_step": cell_step,
+		"min_temp_c": min_c,
+		"max_temp_c": max_c,
+		"hot_cells": hot_cells,
+		"cold_cells": cold_cells,
+		"pipe_count": pipe_count,
+	}
+
+## 온도제어 오버레이 전용 렌더러 (발열 높은 곳 적색 ~ 차가운 곳 청색 16단계 열화상 그라데이션 + 냉각 배관·냉각수 패킷)
 func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
 	if model == null:
 		return
@@ -3938,73 +4123,73 @@ func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZER
 		_rebuild_overlay_geometry(alive_sig)
 	var now_s := float(Time.get_ticks_msec()) * 0.001
 	var cs := BalanceData.CELL
-	var hs := cs * 0.47
+	var hs := cs * 0.49
 	var box_sz := Vector2(hs * 2.0, hs * 2.0)
 
-	# 1) 셀별 냉각/열 상태 음영 (비냉각 셀 어둡게, 냉각 파이프/냉각기/발열 파트 강조)
+	# 1) 셀별 16단계 청→적 온도 그라데이션 열화상 오버레이
+	var tf := compute_thermal_field()
+	var cell_step_map: Dictionary = tf.cell_step
+	var pulse := 0.5 + 0.5 * sin(now_s * 4.2)
 	for p in model.parts:
-		var spec := p.spec()
-		var is_cooler := (p.kind == "oni_cooler" or p.kind == "cooler" or p.kind == "cosmo_thermal_radiator")
-		var is_heat_src := (float(spec.get("heat", 0.0)) > 0.0 or float(spec.get("power_output", 0.0)) > 0.0 or str(spec.get("actuator", "")) != "" or str(spec.get("category", "")) == "weapon")
+		var is_cooler := (p.kind == "oni_cooler" or p.kind == "cooler" or p.kind == "cosmo_radiator" or p.kind == "cosmo_thermal_radiator")
 		for pc in p.cells():
 			var cpos := Vector2(pc) * cs + offset
 			var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-			var has_pipe := cooling_pipes.has(pc)
-			if is_cooler:
-				canvas.draw_rect(r, Color(0.10, 0.72, 0.96, 0.34), true)
-				canvas.draw_rect(r, Color(0.46, 0.96, 1.0, 0.95), false, 2.2)
-			elif has_pipe:
-				canvas.draw_rect(r, Color(0.08, 0.44, 0.68, 0.24), true)
-				canvas.draw_rect(r, Color(0.32, 0.88, 1.0, 0.72), false, 1.4)
-			elif is_heat_src:
-				canvas.draw_rect(r, Color(0.32, 0.12, 0.06, 0.44), true)
-				canvas.draw_rect(r, Color(1.0, 0.56, 0.28, 0.72), false, 1.4)
-			else:
-				canvas.draw_rect(r, Color(0.02, 0.04, 0.09, 0.66), true)
+			var step_i := int(cell_step_map.get(pc, 4))
+			var gcol: Color = THERMAL_GRADIENT_16[clampi(step_i, 0, 15)]
+			var fill_a := 0.54 + (0.14 if step_i >= 13 or step_i <= 2 else 0.0)
+			canvas.draw_rect(r, Color(gcol.r, gcol.g, gcol.b, fill_a), true)
+			# 고발열 구역(13~15단계) 내부 열기 코어 글로우 / 냉각기 서리 강조
+			if step_i >= 13:
+				var glow_r := cs * (0.28 + 0.05 * pulse)
+				canvas.draw_circle(cpos, glow_r, Color(1.0, 0.42, 0.24, 0.24 + 0.14 * pulse))
+			elif is_cooler:
+				canvas.draw_circle(cpos, cs * 0.30, Color(0.32, 0.86, 1.0, 0.26))
+			var border_c := gcol.lightened(0.28)
+			var bw := 2.0 if (step_i >= 13 or is_cooler) else 1.2
+			canvas.draw_rect(r, Color(border_c.r, border_c.g, border_c.b, 0.82 if bw > 1.5 else 0.52), false, bw)
 
-	# 2) ONI 냉각 파이프 강조 렌더링 (1티어 일반관 / 2티어 방열관 + 발광 코어)
+	# 2) ONI 냉각 파이프 오버레이 (열화상 위에서 배관 경로 및 냉각수 흐름 가독성 유지)
 	if not cooling_pipes.is_empty():
-		var glow1 := Color(0.24, 0.78, 1.0, 0.45)
-		var pcol1 := Color(0.42, 0.92, 1.0, 0.96)
-		var glow2 := Color(0.38, 0.96, 1.0, 0.55)
-		var pcol2 := Color(0.76, 0.99, 1.0, 1.0)
+		var glow1 := Color(0.18, 0.72, 1.0, 0.36)
+		var pcol1 := Color(0.56, 0.94, 1.0, 0.90)
+		var glow2 := Color(0.32, 0.94, 1.0, 0.48)
+		var pcol2 := Color(0.82, 0.99, 1.0, 0.96)
 		if offset == Vector2.ZERO:
 			if not _pipe_segs_t1.is_empty():
-				canvas.draw_multiline(_pipe_segs_t1, glow1, 6.2)
-				canvas.draw_multiline(_pipe_segs_t1, pcol1, 3.0)
+				canvas.draw_multiline(_pipe_segs_t1, glow1, 5.0)
+				canvas.draw_multiline(_pipe_segs_t1, pcol1, 2.4)
 			if not _pipe_segs_t2.is_empty():
-				canvas.draw_multiline(_pipe_segs_t2, glow2, 7.6)
-				canvas.draw_multiline(_pipe_segs_t2, pcol2, 3.8)
+				canvas.draw_multiline(_pipe_segs_t2, glow2, 6.2)
+				canvas.draw_multiline(_pipe_segs_t2, pcol2, 3.0)
 		else:
 			for i in range(0, _pipe_segs_t1.size(), 2):
-				canvas.draw_line(_pipe_segs_t1[i] + offset, _pipe_segs_t1[i + 1] + offset, glow1, 6.2)
-				canvas.draw_line(_pipe_segs_t1[i] + offset, _pipe_segs_t1[i + 1] + offset, pcol1, 3.0)
+				canvas.draw_line(_pipe_segs_t1[i] + offset, _pipe_segs_t1[i + 1] + offset, glow1, 5.0)
+				canvas.draw_line(_pipe_segs_t1[i] + offset, _pipe_segs_t1[i + 1] + offset, pcol1, 2.4)
 			for i in range(0, _pipe_segs_t2.size(), 2):
-				canvas.draw_line(_pipe_segs_t2[i] + offset, _pipe_segs_t2[i + 1] + offset, glow2, 7.6)
-				canvas.draw_line(_pipe_segs_t2[i] + offset, _pipe_segs_t2[i + 1] + offset, pcol2, 3.8)
-		# 파이프 노드 접합 점
+				canvas.draw_line(_pipe_segs_t2[i] + offset, _pipe_segs_t2[i + 1] + offset, glow2, 6.2)
+				canvas.draw_line(_pipe_segs_t2[i] + offset, _pipe_segs_t2[i + 1] + offset, pcol2, 3.0)
 		for pcell_v in cooling_pipes.keys():
 			var pcell: Vector2i = pcell_v
 			if model.part_at(pcell) == null:
 				continue
 			var ptier := int(cooling_pipes[pcell])
 			var np := Vector2(pcell) * cs + offset + Vector2(-4.0, 4.0)
-			canvas.draw_circle(np, 4.0 if ptier >= 2 else 3.1, pcol2 if ptier >= 2 else pcol1)
+			canvas.draw_circle(np, 3.4 if ptier >= 2 else 2.6, pcol2 if ptier >= 2 else pcol1)
 
-	# 3) 활성 냉각기/방열기 회전 링 & 냉각수 패킷 흐름
+	# 3) 활성 냉각기/방열기 회전 링 & 냉각수 패킷 흐름 (16단계 팔레트 연동)
 	for cp_part in _cooler_parts_cache:
 		if cp_part.hp > 0.0:
 			var cp_pos := cp_part.local_center_px() + offset
-			canvas.draw_arc(cp_pos, 13.0, now_s * 2.6, now_s * 2.6 + PI * 1.45, 16, Color("56f7ff"), 2.6)
-			canvas.draw_arc(cp_pos, 8.5, -now_s * 3.1, -now_s * 3.1 + PI * 1.15, 14, Color("c4fdff"), 1.8)
+			canvas.draw_arc(cp_pos, 13.0, now_s * 2.6, now_s * 2.6 + PI * 1.45, 16, Color("56f7ff"), 2.4)
+			canvas.draw_arc(cp_pos, 8.5, -now_s * 3.1, -now_s * 3.1 + PI * 1.15, 14, Color("c4fdff"), 1.6)
 	for pkt in coolant_packets:
 		var c_from := Vector2(pkt.cell as Vector2i) * cs + offset + Vector2(-4.0, 4.0)
 		var c_to := Vector2(pkt.next_cell as Vector2i) * cs + offset + Vector2(-4.0, 4.0)
 		var dpos := c_from.lerp(c_to, clampf(float(pkt.t), 0.0, 1.0))
-		var heat_r := clampf((float(pkt.temp_c) - 8.0) / 68.0, 0.0, 1.0)
-		var dcol := Color("46f8ff").lerp(Color("ff8438"), heat_r)
-		canvas.draw_circle(dpos, 5.2, dcol)
-		canvas.draw_circle(dpos, 2.4, Color.WHITE)
+		var dcol := thermal_step_color(float(pkt.temp_c), 0.98)
+		canvas.draw_circle(dpos, 4.8, dcol)
+		canvas.draw_circle(dpos, 2.1, Color.WHITE)
 
 	# 4) 파괴·과열 경고 뱃지 (1초 표시 / 0.5초 숨김 반복, 파괴 시 BROKEN 단독)
 	var badge_t_cool := _resolve_badge_time(-1.0)

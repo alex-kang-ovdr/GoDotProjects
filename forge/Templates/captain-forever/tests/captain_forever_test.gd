@@ -2486,6 +2486,38 @@ func _run() -> void:
 		"Outer badge callout must hide during 0.5s badge hide window (t=1.25)")
 	bm_v32.player.interior.badge_time_override = -1.0
 
+	# 37. V36 온도제어 오버레이 (기존 냉각관 -> 온도제어, 발열 적색 ~ 저온 청색 16단계 열화상 그라데이션) 검증
+	assert(ShipInteriorSim.THERMAL_GRADIENT_16.size() == 16,
+		"THERMAL_GRADIENT_16 must contain exactly 16 color steps (got %d)" % ShipInteriorSim.THERMAL_GRADIENT_16.size())
+	var cold_c0: Color = ShipInteriorSim.THERMAL_GRADIENT_16[0]
+	var hot_c15: Color = ShipInteriorSim.THERMAL_GRADIENT_16[15]
+	assert(cold_c0.b > cold_c0.r and hot_c15.r > hot_c15.b,
+		"Thermal gradient must run from cold blue (step 0) to hot red (step 15)")
+	for st_i in 16:
+		var sample_t := (float(st_i) + 0.5) * (100.0 / 16.0)
+		assert(ShipInteriorSim.thermal_step_index(sample_t, 0.0, 100.0) == st_i,
+			"thermal_step_index must map step %d cleanly" % st_i)
+	var cool_vm_btn: Button = bm_v32._view_mode_buttons.get("cooling", null)
+	assert(cool_vm_btn != null and (cool_vm_btn.text == "온도제어" or cool_vm_btn.text == "온도"),
+		"Cooling overlay button must be renamed to 온도제어 (got '%s')" % (cool_vm_btn.text if cool_vm_btn != null else "null"))
+	assert(bm_v32.load_preset("oni_ftl_flagship"), "Load oni_ftl_flagship for thermal field audit")
+	bm_v32.set_view_mode("thermal")
+	await process_frame
+	assert(bm_v32.view_mode == "cooling" and bm_v32._thermal_legend_box.visible and not bm_v32._view_mode_legend_box.visible,
+		"Temperature control overlay must show 16-step thermal legend and hide crew legend")
+	var tf_ship := bm_v32.player.interior.compute_thermal_field()
+	assert(float(tf_ship.max_temp_c) >= float(tf_ship.min_temp_c) + 35.0,
+		"Flagship thermal field must clearly separate hot and cold regions (min=%.1f max=%.1f)" % [float(tf_ship.min_temp_c), float(tf_ship.max_temp_c)])
+	assert(int(tf_ship.hot_cells) >= 2 and int(tf_ship.cold_cells) >= 2,
+		"Flagship thermal field must contain both hot (red) and cold (blue) cells (hot=%d cold=%d)" % [int(tf_ship.hot_cells), int(tf_ship.cold_cells)])
+	# 390x844 초협소 모바일에서 온도제어 16단계 범례 바 클리핑 0건 검증
+	root.size = Vector2i(390, 844)
+	root.content_scale_size = Vector2i(390, 844)
+	bm_v32._sync_responsive_layout()
+	await process_frame
+	await process_frame
+	_assert_panels_inside_viewport(bm_v32, Rect2(Vector2.ZERO, Vector2(390, 844)), "V36_thermal_390x844")
+
 	bm_v32.queue_free()
 	await process_frame
 
