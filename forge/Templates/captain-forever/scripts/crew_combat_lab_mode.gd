@@ -72,14 +72,34 @@ const BARRIER_SPECS := {
 }
 
 const SPECIES_ROSTER := [
-	{"id": "human", "name": "인간 (HUMAN)", "badge": "HP 100 · 공 1.0× · 균형"},
-	{"id": "mantis", "name": "맨티스 (MANTIS)", "badge": "HP 100 · 공 1.5× · 이속 1.2×"},
-	{"id": "rock", "name": "락맨 (ROCK)", "badge": "HP 150 · 화재면역 · 가스저항"},
-	{"id": "engi", "name": "엔지 (ENGI)", "badge": "HP 100 · 수리 2.0× · 공 0.5×"},
-	{"id": "zoltan", "name": "졸탄 (ZOLTAN)", "badge": "HP 70 · +300W · 사망자폭 15"},
-	{"id": "crystal", "name": "크리스탈 (CRYSTAL)", "badge": "HP 125 · 중장갑 · 가스저항"},
-	{"id": "lanius", "name": "라니우스 (LANIUS)", "badge": "HP 100 · 무산소·독가스 면역"},
-	{"id": "slug", "name": "슬러그 (SLUG)", "badge": "HP 100 · 공 1.0× · 기습탐지"},
+	# FTL 8종 (45×45 탑뷰 리마스터)
+	{"id": "human", "name": "인간 (HUMAN)", "badge": "FTL · HP 100 · 공 1.0× · 균형"},
+	{"id": "mantis", "name": "맨티스 (MANTIS)", "badge": "FTL · HP 100 · 공 1.5× · 이속 1.2×"},
+	{"id": "rock", "name": "락맨 (ROCK)", "badge": "FTL · HP 150 · 화재면역 · 가스저항"},
+	{"id": "engi", "name": "엔지 (ENGI)", "badge": "FTL · HP 100 · 수리 2.0× · 공 0.5×"},
+	{"id": "zoltan", "name": "졸탄 (ZOLTAN)", "badge": "FTL · HP 70 · +300W · 사망자폭 15"},
+	{"id": "crystal", "name": "크리스탈 (CRYSTAL)", "badge": "FTL · HP 125 · 중장갑 · 가스저항"},
+	{"id": "lanius", "name": "라니우스 (LANIUS)", "badge": "FTL · HP 100 · 무산소·독가스 면역"},
+	{"id": "slug", "name": "슬러그 (SLUG)", "badge": "FTL · HP 100 · 공 1.0× · 기습탐지"},
+	# LIVE A LIVE 8종 시안 (45×45 탑뷰)
+	{"id": "lal_pogo", "name": "[LAL] 포고", "badge": "LAL · HP 115 · 공 1.35× · 이속 1.15×"},
+	{"id": "lal_shifu", "name": "[LAL] 심산권 노사", "badge": "LAL · HP 105 · 공 1.40× · 이속 1.10×"},
+	{"id": "lal_oboromaru", "name": "[LAL] 오보로마루", "badge": "LAL · HP 95 · 공 1.35× · 이속 1.25×"},
+	{"id": "lal_sundown", "name": "[LAL] 선다운 키드", "badge": "LAL · HP 100 · 공 1.30× · 이속 1.10×"},
+	{"id": "lal_masaru", "name": "[LAL] 타카하라 마사루", "badge": "LAL · HP 135 · 공 1.35× · 화재면역"},
+	{"id": "lal_akira", "name": "[LAL] 타도코로 아키라", "badge": "LAL · HP 95 · 공 1.20× · 수리 1.30×"},
+	{"id": "lal_cube", "name": "[LAL] 큐브", "badge": "LAL · HP 110 · 수리 2.0× · 무산소 면역"},
+	{"id": "lal_oersted", "name": "[LAL] 올스테드", "badge": "LAL · HP 130 · 공 1.45× · 중장갑"},
+	# METAL SLUG 5종 시안 (45×45 탑뷰)
+	{"id": "ms_marco", "name": "[MS] 마르코", "badge": "MS · HP 110 · 공 1.30× · 수리 1.15×"},
+	{"id": "ms_tarma", "name": "[MS] 타마", "badge": "MS · HP 110 · 수리 1.60× · 공 1.15×"},
+	{"id": "ms_eri", "name": "[MS] 에리", "badge": "MS · HP 100 · 공 1.35× · 이속 1.15×"},
+	{"id": "ms_fio", "name": "[MS] 피오", "badge": "MS · HP 100 · 수리 1.35× · 공 1.25×"},
+	{"id": "ms_marspeople", "name": "[MS] 화성인", "badge": "MS · HP 90 · 무산소 · +150W"},
+	# FINAL FANTASY VI 3종 시안 (45×45 탑뷰)
+	{"id": "ff6_mog", "name": "[FF6] 모그", "badge": "FF6 · HP 105 · 이속 1.20× · 수리 1.40×"},
+	{"id": "ff6_lonewolf", "name": "[FF6] 늑대인간", "badge": "FF6 · HP 105 · 공 1.35× · 이속 1.25×"},
+	{"id": "ff6_ultros", "name": "[FF6] 울트로스", "badge": "FF6 · HP 145 · 공 1.30× · 화재면역"},
 ]
 
 const SLIDER_SPECS := [

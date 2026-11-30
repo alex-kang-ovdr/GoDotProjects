@@ -1070,7 +1070,7 @@ func _run() -> void:
 	var cc_lab := (load("res://scenes/crew_combat_lab_mode.tscn") as PackedScene).instantiate() as CrewCombatLabMode
 	root.add_child(cc_lab)
 	for _ccl in 2: await process_frame
-	assert(cc_lab.SPECIES_ROSTER.size() == 8, "CrewCombatLabMode must expose all 8 FTL crew species")
+	assert(cc_lab.SPECIES_ROSTER.size() == 24, "CrewCombatLabMode must expose all 24 PixelCrew V4 characters (8 FTL + 16 crossover)")
 
 	# 19a. 공격 우세 검증: 맨티스 3명 vs 엔지 1명 (격벽 개방, 의무실 OFF, 방어장갑 0%) -> 공격조 돌파 승리!
 	cc_lab.door_locked = false
@@ -2738,6 +2738,34 @@ func _run() -> void:
 	bm_v42._unhandled_input(mu42)
 	assert(bm_v42.selected_kind == "", "Left-clicking non-installable area must deselect active part")
 	bm_v42.queue_free()
+	await process_frame
+
+	# 43. PixelCrew V4 45×45 탑뷰 24종 캐릭터 시안(FTL 8 + LAL 8 + MS 5 + FF6 3) 통합 및 전투 실험실 검증
+	assert(FtlCrewAssets.loaded_sheet_count() >= 27,
+		"Must load all 24 PixelCrew V4 45x45 sheets + utility sheets (got %d)" % FtlCrewAssets.loaded_sheet_count())
+	for cid43 in FtlCrewAssets.ALL_CHARACTER_ORDER:
+		var sh43 := FtlCrewAssets.get_sheet(cid43)
+		assert(sh43 != null, "PixelCrew sheet missing for %s" % cid43)
+		var m43 := FtlCrewAssets.get_sheet_meta(cid43)
+		assert(int(m43.get("fw", 0)) == 45 and int(m43.get("fh", 0)) == 45,
+			"PixelCrew sheet %s must have 45x45 frame size (got %s)" % [cid43, str(m43)])
+		var ic43 := FtlCrewAssets.get_icon_atlas(cid43)
+		assert(ic43 != null and ic43.region.size == Vector2(45.0, 45.0),
+			"PixelCrew icon atlas for %s must be 45x45" % cid43)
+	var ccl43 := (load("res://scenes/crew_combat_lab_mode.tscn") as PackedScene).instantiate() as CrewCombatLabMode
+	root.add_child(ccl43)
+	for _c43 in 4:
+		await process_frame
+	assert(ccl43.SPECIES_ROSTER.size() == 24, "CrewCombatLabMode roster must expose all 24 character concepts (got %d)" % ccl43.SPECIES_ROSTER.size())
+	ccl43.editing_side = "defender"
+	ccl43.select_species_for_active_side("ms_marco")
+	ccl43.editing_side = "attacker"
+	ccl43.select_species_for_active_side("lal_oersted")
+	assert(ccl43.defender_species == "ms_marco" and ccl43.attacker_species == "lal_oersted",
+		"CrewCombatLabMode must support selecting PixelCrew crossover characters")
+	for _st43 in 8:
+		await physics_frame
+	ccl43.queue_free()
 	await process_frame
 
 	root.size = Vector2i(1280, 720)
