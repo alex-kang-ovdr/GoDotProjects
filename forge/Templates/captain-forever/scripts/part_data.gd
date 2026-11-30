@@ -6,8 +6,9 @@ const BalanceData = preload("res://scripts/balance.gd")
 var uid: int
 var kind: String:
 	set(value):
-		if kind != value:
-			kind = value
+		var norm := BalanceData.normalize_kind(value)
+		if kind != norm:
+			kind = norm
 			_spec_cached = false
 			_geom_dirty = true
 var cell: Vector2i:

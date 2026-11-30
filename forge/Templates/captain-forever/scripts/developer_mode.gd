@@ -395,7 +395,7 @@ func _part_matches_material(row: Dictionary, filter_index: int) -> bool:
 static func part_category(part_id: String, spec: Dictionary) -> String:
 	if part_id == "scrap":
 		return "scrap"
-	if part_id == "core":
+	if ShipModel.is_core_kind(part_id):
 		return "core"
 	if float(spec.get("force", 0.0)) > 0.0:
 		return "propulsion"

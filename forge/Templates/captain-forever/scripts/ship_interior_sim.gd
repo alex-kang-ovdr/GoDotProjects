@@ -18,7 +18,7 @@ const WIRE_SPECS := {
 	3: {"name": "대형 에너지 배관", "max_w": 20000.0, "max_hp": 140.0, "metal_kg": 150.0, "build_time": 3.2, "color": Color("ff6e52"), "width": 5.2},
 }
 
-const CORRIDOR_KINDS := ["cosmo_corridor", "cosmo_conveyor", "cosmo_airlock", "core"]
+const CORRIDOR_KINDS := ["cosmo_corridor", "cosmo_conveyor", "cosmo_airlock", "cosmo_cockpit", "cosmo_control_small", "cosmo_control_med", "cosmo_control_large"]
 const SOLID_HULL_KINDS := [
 	"armor", "cosmo_armor", "cosmo_armor_2x1", "cosmo_armor_wedge", "cosmo_structure",
 	"wedge", "wedge_long", "block", "beam2", "beam3", "beam4", "plate4", "scrap",
@@ -255,13 +255,15 @@ func log_event(msg: String) -> void:
 # ==================== 1. ONI POWER GRID ====================
 
 static func part_gen_watts(kind: String) -> float:
-	match kind:
-		"core": return 1100.0
+	match BalanceData.normalize_kind(kind):
+		"cosmo_cockpit": return 1100.0
+		"cosmo_control_small": return 1300.0
+		"cosmo_control_med": return 1800.0
+		"cosmo_control_large": return 2600.0
 		"cosmo_reactor_small": return 1200.0
 		"cosmo_reactor_med": return 2400.0
 		"cosmo_reactor_large": return 4800.0
 		"cosmo_engine_room": return 400.0
-		"cosmo_control_small": return 250.0
 	return 0.0
 
 static func part_load_watts(kind: String) -> float:
@@ -1426,16 +1428,18 @@ func compute_crew_walkability() -> Dictionary:
 	var cell_map := model.cell_to_part_map()
 	var cs := BalanceData.CELL
 
-	# 1) 시드(코어 우선, 없으면 첫 복도)로부터 연결된 복도 네트워크 BFS (망가진 복도도 이동 가능!)
+	# 1) 시드(조종실 코어 전체 우선, 없으면 첫 복도)로부터 연결된 복도 네트워크 BFS (망가진 복도도 이동 가능!)
 	var reachable_corridors: Dictionary = {}
 	var core_cells: Array[Vector2i] = []
 	var queue: Array[Vector2i] = []
-	var core_part := model.core_part()
-	if core_part != null:
-		for cc in core_part.cells():
-			core_cells.append(cc)
-			reachable_corridors[cc] = true
-			queue.append(cc)
+	var cores := model.core_parts()
+	if not cores.is_empty():
+		for cp in cores:
+			for cc in cp.cells():
+				core_cells.append(cc)
+				if not reachable_corridors.has(cc):
+					reachable_corridors[cc] = true
+					queue.append(cc)
 	else:
 		for p in model.parts:
 			if is_corridor_kind(p.kind):
@@ -2548,7 +2552,7 @@ func _step_crew_and_combat(dt: float) -> void:
 
 		# 3) Enemy Boarder AI (Sabotage current non-corridor module OR walk along corridors to vital module)
 		if not bool(c.is_friendly):
-			if not is_corridor_kind(cur_part.kind) or cur_part.kind == "core":
+			if not is_corridor_kind(cur_part.kind) or ShipModel.is_core_kind(cur_part.kind):
 				c.state = "sabotage"
 				var sab := float(sabotage_progress.get(cur_part.uid, 0.0)) + 0.32 * float(c.combat_mult) * dt
 				if sab >= 1.0:
@@ -2559,7 +2563,7 @@ func _step_crew_and_combat(dt: float) -> void:
 					log_event("FTL 사보타주! 침투조가 %s 및 배관 타격!" % cur_part.kind)
 				sabotage_progress[cur_part.uid] = sab
 				# Move on if heavily damaged (except core)
-				if cur_part.kind != "core" and cur_part.hp <= 6.0 and float(c.repath_cd) <= 0.0:
+				if not ShipModel.is_core_kind(cur_part.kind) and cur_part.hp <= 6.0 and float(c.repath_cd) <= 0.0:
 					_assign_boarder_target(c)
 					c.repath_cd = 1.2
 			elif float(c.repath_cd) <= 0.0:
@@ -2721,7 +2725,7 @@ func _step_crew_and_combat(dt: float) -> void:
 
 		# 5) FTL System Manning Bonus when idle inside intact functional powered room
 		if cur_part.hp > 0.0 and is_part_powered(cur_part.uid):
-			if cur_part.kind in ["core", "cosmo_control_small", "cosmo_engine_room"]:
+			if ShipModel.is_core_kind(cur_part.kind) or cur_part.kind == "cosmo_engine_room":
 				thrust_manning_mult = maxf(thrust_manning_mult, 1.12)
 				c.state = "man"
 				continue
@@ -2879,9 +2883,9 @@ func _assign_boarder_target(boarder: Dictionary) -> void:
 	var best_score := -1.0
 	var best_path: Array[Vector2i] = []
 	for p in model.parts:
-		if p.hp <= 0.0 or (is_corridor_kind(p.kind) and p.kind != "core"):
+		if p.hp <= 0.0 or (is_corridor_kind(p.kind) and not ShipModel.is_core_kind(p.kind)):
 			continue
-		var score := 100.0 if p.kind == "core" else (80.0 if "reactor" in p.kind else (70.0 if "shield" in p.kind else 50.0))
+		var score := 100.0 if ShipModel.is_core_kind(p.kind) else (80.0 if "reactor" in p.kind else (70.0 if "shield" in p.kind else 50.0))
 		if score <= best_score:
 			continue
 		var dest := find_free_part_cell_and_path(b_cell, reach_tree, p, false, b_id, true)
@@ -3056,7 +3060,7 @@ func _assign_friendly_chore(member: Dictionary) -> bool:
 		var is_broken_p := p.hp <= 0.0
 		var broken_bonus := 45.0 if is_broken_p else 0.0
 		var prio_w := 50.0
-		if p.kind == "core":
+		if ShipModel.is_core_kind(p.kind):
 			prio_w = 92.0 if (is_broken_p or p.hp < p.max_hp * 0.85) else 46.0
 		elif "reactor" in p.kind or "shield" in p.kind:
 			prio_w = 78.0
@@ -3362,7 +3366,7 @@ func auto_seed_cooling_loop() -> void:
 	destroyed_cooling_pipes.clear()
 	var key_cells: Array[Vector2i] = []
 	for p in model.parts:
-		if p.kind in ["oni_cooler", "cosmo_radiator", "core"] or "reactor" in p.kind or "ion_beam" in p.kind or "heavy_laser" in p.kind:
+		if p.kind in ["oni_cooler", "cosmo_radiator"] or ShipModel.is_core_kind(p.kind) or "reactor" in p.kind or "ion_beam" in p.kind or "heavy_laser" in p.kind:
 			key_cells.append(p.cell)
 	if key_cells.size() < 2:
 		return
@@ -3403,7 +3407,7 @@ static func _part_heat_rate(kind: String) -> float:
 		"cosmo_reactor_large": return 11.5
 		"cosmo_reactor_med": return 8.2
 		"cosmo_reactor_small": return 5.8
-		"core": return 2.4
+		"cosmo_cockpit", "cosmo_control_small", "cosmo_control_med", "cosmo_control_large": return 2.4
 		"cosmo_ion_beam", "cosmo_resonance_turret": return 6.2
 		"cosmo_heavy_laser", "railgun": return 4.6
 		"cosmo_shield_large": return 4.2
@@ -3622,7 +3626,7 @@ func detonate_reactor(reactor_uid: int) -> Dictionary:
 	for vp in victim_snapshot:
 		if vp.uid == reactor_uid:
 			continue
-		if vp.kind == "core":
+		if ShipModel.is_core_kind(vp.kind):
 			var cd := Vector2(rcell).distance_to(Vector2(vp.cell))
 			if cd <= rad_cells:
 				var cmult := edge_blast_mult(rcell, vp.cell)
@@ -3793,6 +3797,8 @@ func get_part_active_badges(part: PartData) -> Array[String]:
 	if part.hp <= 0.0 or str(part_status.get(part.uid, "")) == "BROKEN":
 		out.append("BROKEN")
 		return out
+	if model != null and ShipModel.is_core_kind(part.kind) and model.is_core_capacity_exceeded():
+		out.append("LOW_CORE")
 	if str(part_status.get(part.uid, "")) == "NO_POWER":
 		out.append("NO_POWER")
 	if weapon_mag.has(part.uid) and int(weapon_mag[part.uid]) <= 0:
@@ -3856,8 +3862,22 @@ static func draw_status_badge(canvas: CanvasItem, badge_kind: String, pos: Vecto
 			canvas.draw_line(pos + Vector2(0.0, 2.4), pos + Vector2(-2.2, 5.2), Color("ffd4d8"), 1.5, true)
 			canvas.draw_line(pos + Vector2(0.0, 2.4), pos + Vector2(2.2, 5.2), Color("ffd4d8"), 1.5, true)
 			canvas.draw_line(pos + Vector2(-5.2, -5.2), pos + Vector2(5.2, 5.2), Color("ff5c66"), 2.1, true)
+		"LOW_CORE":
+			# 코어 용량 부족 경고 뱃지 (고대비 크림슨 링 + 코어 다이아몬드 + ! 경고)
+			canvas.draw_circle(pos, r + 0.8, Color(0.20, 0.03, 0.09, 0.96))
+			canvas.draw_arc(pos, r + 0.8, 0.0, TAU, 18, Color("ff477e"), rw + 0.3)
+			var dia := PackedVector2Array([
+				pos + Vector2(0.0, -5.2),
+				pos + Vector2(5.2, 0.0),
+				pos + Vector2(0.0, 5.2),
+				pos + Vector2(-5.2, 0.0),
+			])
+			canvas.draw_colored_polygon(dia, Color("ff9e3d"))
+			canvas.draw_polyline(PackedVector2Array([dia[0], dia[1], dia[2], dia[3], dia[0]]), Color("fff2c4"), 1.1)
+			canvas.draw_line(pos + Vector2(0.0, -3.2), pos + Vector2(0.0, 1.0), Color("1a050c"), 2.0, true)
+			canvas.draw_circle(pos + Vector2(0.0, 3.0), 1.15, Color("1a050c"))
 
-## 기본 빌드 모드 전용 클린 뱃지 렌더러 (환한 파트 아이콘 유지 + 전력 없음 / 이동 불가 뱃지만 깔끔히 표시, 승조원·배관 없음)
+## 기본 빌드 모드 전용 클린 뱃지 렌더러 (환한 파트 아이콘 유지 + 전력 없음 / 이동 불가 / 조종실 코어 용량 부족 뱃지 표시, 승조원·배관 없음)
 func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
 	if model == null:
 		return
@@ -3868,9 +3888,14 @@ func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO)
 		blocked_cells[uc as Vector2i] = true
 	for ic in (walk_info.isolated_corridor_cells as Array):
 		blocked_cells[ic as Vector2i] = true
+	var low_core := model.is_core_capacity_exceeded()
 
 	for p in model.parts:
-		if p.kind == "core" or p.hp <= 0.0:
+		if p.hp <= 0.0:
+			continue
+		if ShipModel.is_core_kind(p.kind):
+			if low_core:
+				draw_status_badge(canvas, "LOW_CORE", p.local_center_px() + offset)
 			continue
 		var need_power := (str(part_status.get(p.uid, "")) == "NO_POWER")
 		var no_access := false
@@ -4144,7 +4169,9 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 		else:
 			var is_cycling := active_badges.size() > 1
 			var bpos := center
-			if primary_badge == "NO_POWER" and (show_power_grid or is_cycling or fmod(now_s, 1.2) < 0.75):
+			if primary_badge == "LOW_CORE":
+				draw_status_badge(canvas, "LOW_CORE", bpos)
+			elif primary_badge == "NO_POWER" and (show_power_grid or is_cycling or fmod(now_s, 1.2) < 0.75):
 				draw_status_badge(canvas, "NO_POWER", bpos)
 			elif primary_badge == "NO_AMMO":
 				draw_status_badge(canvas, "NO_AMMO", bpos)

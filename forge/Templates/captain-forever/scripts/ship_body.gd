@@ -452,7 +452,7 @@ func step_auto_navigation(target: Vector2, delta: float) -> String:
 func refresh_part_tuning() -> void:
 	for part in model.parts:
 		var updated_hp := float(part.spec().get("hp", part.max_hp))
-		if is_player and part.kind == "core":
+		if is_player and ShipModel.is_core_kind(part.kind):
 			updated_hp = maxf(updated_hp, float(BalanceData.PLAYER.core_hp))
 		part.max_hp = updated_hp
 		part.hp = updated_hp
@@ -1255,9 +1255,10 @@ func damage_part(part: PartData, damage: float, hit_velocity: Vector2 = Vector2.
 		apply_impulse(hit_velocity.normalized() * impulse_mag, (world_pt - global_position))
 
 	var pre_hp: float = part.hp
+	var is_core_part := ShipModel.is_core_kind(part.kind)
 	if pre_hp <= 0.0:
 		part.hp = 0.0
-		if part.kind != "core" and damage > 0.0:
+		if not is_core_part and damage > 0.0:
 			last_damage_leftover = damage * 0.85
 		return []
 	part.hp = maxf(0.0, part.hp - damage)
@@ -1272,13 +1273,13 @@ func damage_part(part: PartData, damage: float, hit_velocity: Vector2 = Vector2.
 		queue_redraw()
 		return []
 
-	if part.kind != "core" and damage > pre_hp:
+	if not is_core_part and damage > pre_hp:
 		last_damage_leftover = (damage - pre_hp) * 0.85
 
 	# 파괴된 파츠도 선체에서 떨어지지 않고 망가진 상태(hp = 0)로 붙어 있으며, 무기·배관·발전·방어막 등 기능만 정지된다.
 	part.hp = 0.0
 	model.mark_dirty()
-	if part.kind == "core":
+	if is_core_part:
 		break_shake = VisualData.STRUCTURE_BREAK_SHAKE
 		break_shake_time = 0.16
 		if interior != null:
@@ -1624,7 +1625,7 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 	# Pass 4 Dynamic: 애니메이션·회전 포탑·추진 플룸 버킷만 매 프레임 갱신 (정적 장갑/복도 200+ 파트 스킵)
 	var has_missile_ammo := model.ammo_total("missile") > 0
 	for part in _cached_dynamic_draw_parts:
-		if is_exterior_view and part.kind in ["core", "battery", "ammo_bay", "bullet_bay"]:
+		if is_exterior_view and (ShipModel.is_core_kind(part.kind) or part.kind in ["battery", "ammo_bay", "bullet_bay"]):
 			continue
 		_draw_cosmoteer_module_detail(part, shake, hull_cells, now_ms, has_missile_ammo)
 

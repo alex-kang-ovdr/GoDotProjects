@@ -2209,6 +2209,106 @@ func _run() -> void:
 	bm_pinch.queue_free()
 	await process_frame
 
+	# 33. V32 BuildMode UX: 빈 공간 팔레트 선택 해제 + 조종실=코어 + 코어 용량 부족 뱃지 + 떠있는 빈 공간 설치 + 덮어쓰기 강제설치/환불 + 마우스오버 프리뷰
+	var bm_v32 := BuildMode.new()
+	root.add_child(bm_v32)
+	await process_frame
+	await process_frame
+	assert(not Balance.MODULES.has("core"), "Legacy 'core' placeholder part must be removed from Balance.MODULES")
+	var starter_core := bm_v32.player.model.core_part()
+	assert(starter_core != null and starter_core.kind == "cosmo_cockpit" and ShipModel.is_core_kind(starter_core.kind),
+		"Starter ship core must be cosmo_cockpit control room (got %s)" % (starter_core.kind if starter_core != null else "null"))
+	assert(not bm_v32.player.model.can_remove_part(starter_core), "Last remaining control room must be protected from removal")
+	assert(not bm_v32.player.model.is_core_capacity_exceeded(), "Starter ship (14/20) must be within core capacity")
+
+	# 33a. 파트 목록 빈 공간 터치 시 선택 해제 (카드 외부 짧은 탭)
+	bm_v32.select_part_kind("cosmo_armor")
+	assert(bm_v32.selected_kind == "cosmo_armor", "Part selected before empty-space tap")
+	var empty_pt := bm_v32._strip_panel.get_global_rect().position + Vector2(6.0, 6.0)
+	var pe_down := InputEventMouseButton.new()
+	pe_down.button_index = MOUSE_BUTTON_LEFT; pe_down.pressed = true; pe_down.position = empty_pt; pe_down.global_position = empty_pt
+	var pe_up := InputEventMouseButton.new()
+	pe_up.button_index = MOUSE_BUTTON_LEFT; pe_up.pressed = false; pe_up.position = empty_pt; pe_up.global_position = empty_pt
+	bm_v32._on_palette_area_gui_input(pe_down)
+	bm_v32._on_palette_area_gui_input(pe_up)
+	assert(bm_v32.selected_kind == "" and bm_v32.get_active_place_kind() == "",
+		"Tapping empty space in palette list must deselect selected part (got '%s')" % bm_v32.selected_kind)
+	var before_desel_cnt := bm_v32.player.model.parts.size()
+	assert(not bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(8, 4) * Balance.CELL), false, false),
+		"Clicking empty canvas while deselected must not place a part")
+	assert(bm_v32.player.model.parts.size() == before_desel_cnt, "Part count unchanged while deselected")
+
+	# 33b. 덮어쓰기 OFF 상태에서도 떠있는 빈 공간에 설치 가능 + 마우스 오버 프리뷰 앵커 확인
+	bm_v32.select_part_kind("cosmo_armor")
+	bm_v32.symmetry_enabled = false
+	bm_v32.overwrite_mode = false
+	var float_cell := Vector2i(8, 4)
+	bm_v32.set_mouse_hover_cell(float_cell, true)
+	assert(bm_v32.get_hover_preview_anchor() == float_cell,
+		"Mouse hover over installable floating empty cell must resolve preview anchor to %s (got %s)" % [str(float_cell), str(bm_v32.get_hover_preview_anchor())])
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(float_cell) * Balance.CELL), false, false),
+		"Floating empty space install must succeed even with overwrite_mode OFF")
+	assert(bm_v32.player.model.part_at(float_cell) != null and bm_v32.player.model.part_at(float_cell).kind == "cosmo_armor",
+		"Floating part must exist at (8,4)")
+	# 기존 파츠 위에 덮어쓰기 OFF 마우스 오버 시 설치 불가 -> 프리뷰 앵커 비활성
+	bm_v32.set_mouse_hover_cell(float_cell, true)
+	assert(bm_v32.get_hover_preview_anchor().x == 999,
+		"Mouse hover over occupied cell with overwrite OFF must NOT show install preview")
+
+	# 33c. 덮어쓰기 ON: 설치 가능 여부 확인 없이 강제 설치 (기존 파츠 겹치면 삭제 + 환불 + 배기 구역·떠있는 빈 공간 모두 강제 설치)
+	bm_v32.toggle_overwrite_mode()
+	assert(bm_v32.overwrite_mode, "Overwrite mode turned ON")
+	bm_v32.select_part_kind("cosmo_heavy_laser")
+	var pre_refund_total := bm_v32.refund_credits_total
+	var overlap_target := Vector2i(1, 0) # starter armor at (1,0)
+	bm_v32.set_mouse_hover_cell(overlap_target, true)
+	assert(bm_v32.get_hover_preview_anchor() == overlap_target, "Overwrite ON hover over occupied cell must show preview")
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(overlap_target) * Balance.CELL), false, false),
+		"Overwrite ON must force-install over occupied cells without validity checks")
+	assert(bm_v32.last_refund_credits > 0 and bm_v32.refund_credits_total > pre_refund_total,
+		"Overwriting existing parts must refund credit cost (last=%d total=%d)" % [bm_v32.last_refund_credits, bm_v32.refund_credits_total])
+	assert(bm_v32.player.model.part_at(overlap_target) != null and bm_v32.player.model.part_at(overlap_target).kind == "cosmo_heavy_laser",
+		"Force-overwritten part must replace old part at (1,0)")
+	# 추진기 배기 구역 (-2,-1)에도 덮어쓰기 ON 강제 설치 가능!
+	bm_v32.select_part_kind("cosmo_armor")
+	var exhaust_cell := Vector2i(-2, -1)
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(exhaust_cell) * Balance.CELL), false, false),
+		"Overwrite ON must bypass exhaust keepout and force-install at (-2,-1)")
+	assert(bm_v32.player.model.part_at(exhaust_cell) != null, "Part must be force-installed inside exhaust zone")
+	# 덮어쓰기 ON 떠있는 빈 공간 (9, 5) 설치
+	var float_ov := Vector2i(9, 5)
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(float_ov) * Balance.CELL), false, false),
+		"Overwrite ON must also install in floating empty space (9,5)")
+	assert(bm_v32.player.model.part_at(float_ov) != null, "Floating part must exist at (9,5)")
+	# BuildMode 제거 시 떠있는 파츠가 자동 삭제되지 않아야 함
+	assert(bm_v32.player.model.part_at(float_cell) != null, "Previous floating part at (8,4) must stay intact")
+
+	# 33d. 코어 용량 부족 뱃지 (LOW_CORE) 및 추가 조종실 설치/해제 검증
+	bm_v32.overwrite_mode = false
+	bm_v32.select_part_kind("cosmo_armor")
+	for extra_i in range(10):
+		var ec := Vector2i(5 + extra_i, -5)
+		bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(ec) * Balance.CELL), false, false)
+	assert(bm_v32.player.model.is_core_capacity_exceeded(),
+		"Adding >20 non-core parts with single 1x1 cockpit must exceed core capacity (%d/%d)" % [bm_v32.player.model.core_usage(), bm_v32.player.model.core_capacity()])
+	var core_badges := bm_v32.player.interior.get_part_active_badges(starter_core)
+	assert("LOW_CORE" in core_badges, "Control room must display LOW_CORE badge when core capacity exceeded (got %s)" % str(core_badges))
+	assert(bm_v32._stat_core_val != null and "⚠" in bm_v32._stat_core_val.text,
+		"Top telemetry core indicator must warn when core capacity exceeded (got '%s')" % (bm_v32._stat_core_val.text if bm_v32._stat_core_val != null else "null"))
+	# 2번째 조종실(cosmo_control_small, 용량 +50) 설치 -> 코어 용량 부족 해소 + 다중 코어 시 제거 허용
+	bm_v32.select_part_kind("cosmo_control_small")
+	var ctrl2_cell := Vector2i(6, 0)
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(ctrl2_cell) * Balance.CELL), false, false),
+		"Installing second control room (cosmo_control_small) must succeed")
+	assert(not bm_v32.player.model.is_core_capacity_exceeded(),
+		"Second control room (+50 cap) must clear core capacity warning (%d/%d)" % [bm_v32.player.model.core_usage(), bm_v32.player.model.core_capacity()])
+	assert(not ("LOW_CORE" in bm_v32.player.interior.get_part_active_badges(starter_core)),
+		"LOW_CORE badge must clear once core capacity is sufficient")
+	assert(bm_v32.player.model.can_remove_part(starter_core),
+		"With 2 control rooms installed, removing one control room must be permitted")
+	bm_v32.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()
