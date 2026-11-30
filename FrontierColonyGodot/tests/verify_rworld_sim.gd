@@ -847,22 +847,15 @@ func _run() -> void:
 	sim.raiders.clear()
 	sim.map.fire_grid.clear()
 
-	# 12s. Phase 18 (morluto/rea) checks: REA catalog provenance & CIL constants, 5 GPU .gdshader files, REA SkyColorSet & ArmorUtility/TendUtility/Explosion formulas, FleckMaker particle lifecycle & 4 shader showcases
+	# 12s. Phase 18 (morluto/rea) final checks: 65 types / 158 CIL constants, 8 GPU .gdshader files, 20/20 (100%) CIL Parity Audit, SkyColorSet & Combat/Tend formulas, FleckMaker lifecycle & all 8 REA shader presets
 	var rea_prov := RWorldReaVfxData.get_provenance_summary()
-	_check(RWorldReaVfxData.is_loaded() and int(rea_prov.get("inspected_types", 0)) >= 30 and int(rea_prov.get("decoded_constants", 0)) >= 70 and int(rea_prov.get("shader_uniform_ids", 0)) >= 60 and int(rea_prov.get("unity_shader_files", 0)) >= 200, "morluto/rea 역공학 카탈로그 로드 확인 (%d타입, %d CIL상수, %d ShaderPropertyIDs, %d Unity셰이더)" % [int(rea_prov.get("inspected_types", 0)), int(rea_prov.get("decoded_constants", 0)), int(rea_prov.get("shader_uniform_ids", 0)), int(rea_prov.get("unity_shader_files", 0))])
+	_check(RWorldReaVfxData.is_loaded() and int(rea_prov.get("inspected_types", 0)) >= 65 and int(rea_prov.get("decoded_constants", 0)) >= 150 and int(rea_prov.get("shader_uniform_ids", 0)) >= 68 and int(rea_prov.get("unity_shader_files", 0)) >= 200 and str(rea_prov.get("status", "")) == "COMPLETED", "morluto/rea 최종 역공학 카탈로그 완료 확인 (%d타입, %d CIL상수, %d 유니폼, %d Unity셰이더)" % [int(rea_prov.get("inspected_types", 0)), int(rea_prov.get("decoded_constants", 0)), int(rea_prov.get("shader_uniform_ids", 0)), int(rea_prov.get("unity_shader_files", 0))])
 
-	var sh_files := [
-		"res://shaders/rworld_sky_post.gdshader",
-		"res://shaders/rworld_water_ripple.gdshader",
-		"res://shaders/rworld_energy_shield.gdshader",
-		"res://shaders/rworld_fire_glow.gdshader",
-		"res://shaders/rworld_beam_shockwave.gdshader",
-	]
 	var sh_ok := 0
-	for sp in sh_files:
+	for sp in RWorldReaVfxData.GODOT_SHADER_PATHS:
 		if ResourceLoader.exists(sp) and (load(sp) as Shader) != null:
 			sh_ok += 1
-	_check(sh_ok == 5, "REA 복원 Godot 4 GPU 셰이더 5종(.gdshader) 로드·컴파일 확인 (%d/5)" % sh_ok)
+	_check(sh_ok == 8, "REA 복원 Godot 4 GPU 셰이더 전체 8종(.gdshader) 로드·컴파일 확인 (%d/8)" % sh_ok)
 
 	var sky_aurora := RWorldReaVfxData.sample_sky_color_set(22.5, "Aurora", "Clear")
 	var sky_heat := RWorldReaVfxData.sample_sky_color_set(15.0, "HeatWave", "Clear")
@@ -870,6 +863,10 @@ func _run() -> void:
 	var exp_edge := RWorldReaVfxData.calc_explosion_damage_at(100.0, 4.0, 4.0)
 	var tend_q := RWorldReaVfxData.calc_tend_quality(10, 1.6, false, true, 1.55)
 	_check(float(sky_aurora["aurora_strength"]) > 0.5 and float(sky_heat["heat_shimmer"]) > 0.5 and str(arm_deflect["outcome"]) == "deflected" and is_equal_approx(exp_edge, 20.0) and tend_q >= 1.2, "REA CIL 복원 공식 검증 (Aurora=%.2f, HeatShimmer=%.2f, Armor=%s, ExpEdge=%.1f, TendQ=%.2f)" % [float(sky_aurora["aurora_strength"]), float(sky_heat["heat_shimmer"]), str(arm_deflect["outcome"]), exp_edge, tend_q])
+
+	var parity_res := RWorldReaVfxData.run_logic_parity_audit()
+	var parity_json := _load_json(RWorldReaVfxData.PARITY_REPORT_PATH)
+	_check(int(parity_res.get("passed", 0)) == int(parity_res.get("total", -1)) and int(parity_res.get("total", 0)) == 20 and int(parity_res.get("percent", 0)) == 100 and str(parity_json.get("status", "")) == "COMPLETED", "REA 최종 CIL 로직 패리티 감사 100%% 일치 (%d/%d) 및 rea_parity_report.json 검증" % [int(parity_res.get("passed", 0)), int(parity_res.get("total", 0))])
 
 	sim.flecks.clear()
 	var sc_a := sim.trigger_rea_shader_showcase("aurora_water")
@@ -879,7 +876,18 @@ func _run() -> void:
 	sim.step_ticks(30)
 	var rea_tel := sim.get_rea_telemetry()
 	_check(bool(sc_a.get("ok", false)) and bool(sc_b.get("ok", false)) and bool(sc_c.get("ok", false)) and fl_before >= 20 and bool(rea_tel.get("loaded", false)) and int(rea_tel.get("activeFires", 0)) >= 5, "REA 셰이더 4종 프리셋·FleckMaker 파티클 수명주기(%d개 생성)·실시간 텔레메트리 검증" % fl_before)
+
+	var sc_w := sim.trigger_rea_shader_showcase("weather_fog_gas")
+	var sc_p := sim.trigger_rea_shader_showcase("psychic_sun_shadow")
+	var sc_v := sim.trigger_rea_shader_showcase("volcanic_toxic")
+	var sc_aud := sim.trigger_rea_shader_showcase("parity_audit")
+	var aud_d: Dictionary = sc_aud.get("audit", {})
+	_check(bool(sc_w.get("ok", false)) and bool(sc_p.get("ok", false)) and bool(sc_v.get("ok", false)) and bool(sc_aud.get("ok", false)) and int(aud_d.get("percent", 0)) == 100, "REA 마무리 신규 셰이더 프리셋 4종(폭풍가스·정신파황혼·독성낙진·패리티감사 %d%%) 검증" % int(aud_d.get("percent", 0)))
+
+	sim.trigger_rea_shader_showcase("clear")
+	# Restore deterministic weather & clear showcase artifacts before save/load round-trip
 	sim.env.game_condition = ""
+	sim.ecology.cur_weather = "Clear"
 	sim.map.fire_grid.clear()
 	sim.flecks.clear()
 	sim.effects.clear()

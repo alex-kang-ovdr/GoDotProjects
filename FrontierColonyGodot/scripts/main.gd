@@ -245,6 +245,9 @@ func _create_interface() -> void:
 	menu_popup.add_item("REA GPU 셰이더: 헥스 에너지 쉴드 + 궤도 파워빔 시연", 74)
 	menu_popup.add_item("REA GPU 셰이더: 가산 화염 굴절 + 열파 아지랑이 + Fleck 시연", 75)
 	menu_popup.add_item("REA GPU 셰이더: 태양풍 EMP 간섭 + 역공학 인스펙터", 76)
+	menu_popup.add_item("REA GPU 셰이더: 폭풍우·안개·회전가스 셰이더 시연", 77)
+	menu_popup.add_item("REA GPU 셰이더: 정신파·원자로 공명파 + 황혼 태양광", 78)
+	menu_popup.add_item("REA 역공학 최종 완료: 8종 GPU 셰이더 & CIL 패리티 감사", 79)
 	menu_popup.id_pressed.connect(_menu_action)
 	_set_speed(0)
 
@@ -1148,20 +1151,24 @@ func _systems() -> void:
 			var pv: Dictionary = rea.get("provenance", {}) if rea.get("provenance") is Dictionary else {}
 			var vc: Dictionary = rea.get("verifiedConstants", {}) if rea.get("verifiedConstants") is Dictionary else {}
 			var sk: Dictionary = rea.get("skySample", {}) if rea.get("skySample") is Dictionary else {}
+			var pa: Dictionary = rea.get("parityAudit", {}) if rea.get("parityAudit") is Dictionary else {}
 			var sh_on := "GPU ON" if bool(rea.get("shaderEnabled", true)) else "GPU OFF"
-			return "◆ morluto/rea v%s 역공학 복원 [%s] ◆\nDLL: %s v%s (증거 %d건)\n타입 %d · 필드 %d · 메서드 %d · 엣지 %d\nCIL 상수 %d · 유니폼 %d · Unity셰이더 %d\nFleck: %d개 · 화염: %d칸 · Glow %.2f · Sat %.2f\nNight=%.2f · Dusk=%.2f · Aurora=%.2f · BeamR=%.0f\nShield=%.0ft · FireMax=%.2f · Exp=%.2f · Armor=%.1f" % [
+			return "◆ morluto/rea v%s 역공학 완료 [%s] ◆\nDLL: %s v%s (증거 %d건)\n타입 %d · 필드 %d · 메서드 %d · 엣지 %d\nCIL 상수 %d · 유니폼 %d · GPU셰이더 %d/8\nCIL 패리티 감사: %d/%d (%d%% 완전 일치)\nFleck: %d개 · 화염: %d칸 · Glow %.2f · Sat %.2f\nNight=%.2f · Dusk=%.2f · Aurora=%.2f · BeamR=%.0f\nShield=%.0ft · FireMax=%.2f · Exp=%.2f · Armor=%.1f" % [
 				str(pv.get("tool_version", "7.0.0")),
 				sh_on,
 				str(pv.get("assembly_name", "Assembly-CSharp")),
 				str(pv.get("assembly_version", "1.6.9676.17735")),
-				int(pv.get("evidence_bundles", 6)),
-				int(pv.get("inspected_types", 33)),
-				int(pv.get("inspected_fields", 420)),
-				int(pv.get("inspected_methods", 413)),
-				int(pv.get("inspected_call_edges", 3461)),
-				int(pv.get("decoded_constants", 72)),
-				int(pv.get("shader_uniform_ids", 68)),
-				int(pv.get("unity_shader_files", 218)),
+				int(pv.get("evidence_bundles", 9)),
+				int(pv.get("inspected_types", 65)),
+				int(pv.get("inspected_fields", 704)),
+				int(pv.get("inspected_methods", 1105)),
+				int(pv.get("inspected_call_edges", 9763)),
+				int(pv.get("decoded_constants", 158)),
+				int(pv.get("shader_uniform_ids", 70)),
+				int(pa.get("shaders", 8)),
+				int(pa.get("passed", 20)),
+				int(pa.get("total", 20)),
+				int(pa.get("percent", 100)),
 				int(rea.get("activeFlecks", 0)),
 				int(rea.get("activeFires", 0)),
 				float(sk.get("sunGlow", 1.0)),
@@ -1181,7 +1188,12 @@ func _systems() -> void:
 		_button(r18_a, "화염·열파", _command.bind("reaShowcase", {"preset": "fire_glow_heatwave"}))
 		var r18_b := _row(panel_body, 5)
 		_button(r18_b, "태양풍 EMP", _command.bind("reaShowcase", {"preset": "solarflare_emp_inspector"}))
-		_button(r18_b, "GPU 셰이더 토글", _command.bind("toggleReaShaders", {}))
+		_button(r18_b, "폭풍·가스", _command.bind("reaShowcase", {"preset": "weather_fog_gas"}))
+		_button(r18_b, "정신파·황혼", _command.bind("reaShowcase", {"preset": "psychic_sun_shadow"}))
+		var r18_c := _row(panel_body, 5)
+		_button(r18_c, "독성낙진", _command.bind("reaShowcase", {"preset": "volcanic_toxic"}))
+		_button(r18_c, "패리티 감사", _command.bind("reaShowcase", {"preset": "parity_audit"}))
+		_button(r18_c, "GPU 토글", _command.bind("toggleReaShaders", {}))
 		var r17_hos := _row(panel_body, 5)
 		_button(r17_hos, "무균 병원(80W)", _command.bind("sterileHospital", {}))
 		_button(r17_hos, "석재가공·화강암벽", _command.bind("stonecutterFort", {}))
@@ -1990,6 +2002,24 @@ func _menu_action(id: int) -> void:
 			if engine_mode == "rworld":
 				tabs.current_tab = 4
 				_command("reaShowcase", {"preset": "solarflare_emp_inspector"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		77:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("reaShowcase", {"preset": "weather_fog_gas"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		78:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("reaShowcase", {"preset": "psychic_sun_shadow"})
+			else:
+				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
+		79:
+			if engine_mode == "rworld":
+				tabs.current_tab = 4
+				_command("reaShowcase", {"preset": "parity_audit"})
 			else:
 				_notice("R_world 네이티브 모드에서만 사용할 수 있습니다.", ACCENT)
 

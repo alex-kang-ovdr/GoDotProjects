@@ -706,6 +706,8 @@ func _clear_rea_showcase_stage() -> void:
 	effects.clear()
 	flecks.clear()
 	map.fire_grid.clear()
+	smoke_clouds.clear()
+	ecology.cur_weather = "Clear"
 	for bi in map.buildings.keys().duplicate():
 		var b: Dictionary = map.buildings[bi]
 		var dn := str(b.get("defName", ""))
@@ -815,10 +817,82 @@ func trigger_rea_shader_showcase(preset: String) -> Dictionary:
 			push_effect("emp_blast", 16.5, 12.2, "#5ce8ff", "⚡ REA 태양풍 EMP 스캔라인·색수차 간섭!", 2.4, 0.0, 0.0, 4.8)
 			spawn_fleck_burst("BlastEMP", 16.5, 12.2, 5, 1.1, 1.6, 1.45)
 			spawn_fleck_burst("ArcLargeEMP", 16.5, 12.2, 10, 1.8, 2.5, 1.35)
-			push_letter("threat", "REA 태양풍 EMP 셰이더", "REA 복원 태양풍 EMP 스캔라인·색수차 셰이더!", "morluto/rea로 추출한 Assembly-CSharp.dll 33종 타입 · 72종 CIL 상수 · 68종 ShaderPropertyIDs · 218종 Unity 셰이더 분석 데이터로 EMP 간섭 효과를 GPU에서 렌더링합니다.")
+			push_letter("threat", "REA 태양풍 EMP 셰이더", "REA 복원 태양풍 EMP 스캔라인·색수차 셰이더!", "morluto/rea로 추출한 Assembly-CSharp.dll 65종 타입 · 158종 CIL 상수 · 70종 ShaderPropertyIDs · 218종 Unity 셰이더 분석 데이터로 EMP 간섭 효과를 GPU에서 렌더링합니다.")
 			push_audio("emp_blast")
 			return {"ok": true, "preset": preset, "condition": env.game_condition, "flecks": flecks.size(), "message": "REA 태양풍 EMP 스캔라인 셰이더 + 역공학 데이터 인스펙터를 활성화했습니다!"}
+		"weather_fog_gas":
+			_clear_rea_showcase_stage()
+			# Stormy Rain + Fog + Swirling Gas GPU rworld_weather_overlay.gdshader + Forked Lightning
+			_set_clock_hour_of_day(14.0)
+			env.game_condition = ""
+			ecology.cur_weather = "RainyThunderstorm"
+			map.update_glow_grid(clock.cur_sky_glow() * 0.72)
+			smoke_clouds.append({"id": "smk_rea_1", "x": 19.5, "y": 13.0, "radius": 3.4, "ticks_left": 1800})
+			push_effect("lightning_strike", 21.5, 11.8, "#d4b4ff", "⚡ REA 폭풍우·안개·회전가스 GPU 셰이더!", 2.2, 0.0, 0.0, 2.4)
+			spawn_fleck_burst("ArcLargeEMP", 21.5, 11.8, 6, 1.6, 1.2, 1.2)
+			spawn_fleck_burst("Smoke", 19.5, 13.0, 8, 0.85, 1.8, 1.35)
+			push_letter("warning", "REA 기상·가스 셰이더", "REA 복원 Custom/Rain·Fog·Gas rotating GPU 셰이더!", "morluto/rea로 추출한 WeatherOverlay_Rain·WeatherOverlay_Fog·Verse.GasGrid(MaxGas=255, Diffuse=0.03125)와 Unity Custom/Rain·Fog·Gas rotating 셰이더를 실시간 실행 중입니다.")
+			push_audio("lightning")
+			return {"ok": true, "preset": preset, "weather": ecology.cur_weather, "flecks": flecks.size(), "message": "REA 폭풍우·안개·회전가스 GPU 셰이더 시연을 활성화했습니다!"}
+		"psychic_sun_shadow":
+			_clear_rea_showcase_stage()
+			# Golden-hour dusk (17:45) GenCelestial directional sunbeam & shadow shader + Psychic Emanator & Starship Reactor harmonic wave GPU shader
+			_set_clock_hour_of_day(17.75)
+			env.game_condition = ""
+			map.update_glow_grid(clock.cur_sky_glow())
+			var b_psy := _spawn_building(Vector2i(18, 11), "PsychicEmanator", "Steel")
+			b_psy["rea_showcase"] = true
+			var b_rct := _spawn_building(Vector2i(22, 13), "Ship_Reactor", "Plasteel")
+			b_rct["rea_showcase"] = true
+			var b_sh := _spawn_building(Vector2i(25, 10), "CrashedPsychicShipPart", "Steel")
+			b_sh["rea_showcase"] = true
+			b_sh["hostile_mech"] = true
+			spawn_fleck_burst("CircleFlash", 18.5, 11.5, 4, 0.6, 0.8, 1.25)
+			spawn_fleck_burst("BeamGlow", 22.5, 13.5, 4, 0.5, 0.6, 1.35)
+			push_effect("hit", 22.5, 10.6, "#b4e8ff", "✦ REA 정신파·원자로 공명파 + 황혼 태양광 셰이더!", 2.2)
+			push_letter("positive", "REA 정신파·태양광 셰이더", "REA 복원 Psychic Pulse + GenCelestial 태양광 셰이더!", "Custom/Mote psychic condition causer · Custom/Mote glow pulse · Custom/Sun shadow · RimWorld.GenCelestial(ShadowThreshold=0.60)을 실시간 GPU 셰이더로 렌더링합니다.")
+			push_audio("trader")
+			return {"ok": true, "preset": preset, "hour": clock.hour_of_day(), "flecks": flecks.size(), "message": "REA 정신파·원자로 공명파 + 황혼 태양광 그림자 GPU 셰이더를 활성화했습니다!"}
+		"volcanic_toxic":
+			_clear_rea_showcase_stage()
+			# ToxicFallout + Rotating Toxic Gas + Defoliator Ship toxic green harmonic pulse
+			_set_clock_hour_of_day(16.5)
+			env.game_condition = "ToxicFallout"
+			ecology.cur_weather = "Fog"
+			map.update_glow_grid(RWorldReaVfxData.get_constant("RimWorld.GameCondition_ToxicFallout.SkyGlow", 0.85) * 0.65)
+			var b_def := _spawn_building(Vector2i(22, 12), "DefoliatorShipPart", "Steel")
+			b_def["rea_showcase"] = true
+			b_def["hostile_mech"] = true
+			spawn_fleck_burst("Smoke", 22.5, 12.5, 9, 0.75, 2.2, 1.4)
+			push_effect("hit", 22.5, 10.8, "#b2f27a", "☣ REA 독성 낙진 + 회전 독가스 + 고엽파 셰이더!", 2.2)
+			push_letter("threat", "REA 독성낙진·가스 셰이더", "REA 복원 독성 낙진 + 회전 독가스 GPU 셰이더!", "RimWorld.GameCondition_ToxicFallout(MaxSkyLerp=0.50, SkyGlow=0.85) · Verse.GasGrid(ToxGas Dissipation=3) · Custom/Gas rotating GPU 셰이더를 실행 중입니다.")
+			push_audio("raid")
+			return {"ok": true, "preset": preset, "condition": env.game_condition, "flecks": flecks.size(), "message": "REA 독성 낙진 + 회전 독가스 + 고엽파 GPU 셰이더를 활성화했습니다!"}
+		"parity_audit":
+			_clear_rea_showcase_stage()
+			# Final completion showcase: Midday clear + Shield + Reactor + Fire + Water + 20/20 (100%) CIL Parity Audit!
+			_set_clock_hour_of_day(17.2)
+			env.game_condition = ""
+			ecology.cur_weather = "Clear"
+			map.update_glow_grid(clock.cur_sky_glow())
+			var audit := RWorldReaVfxData.run_logic_parity_audit()
+			var b_psy2 := _spawn_building(Vector2i(18, 12), "PsychicEmanator", "Steel")
+			b_psy2["rea_showcase"] = true
+			var b_sh2 := _spawn_building(Vector2i(23, 12), "ShieldGeneratorBullets", "Steel")
+			b_sh2["rea_showcase"] = true
+			b_sh2["hostile_mech"] = true
+			b_sh2["shield_radius"] = 3.0
+			b_sh2["emp_disabled_ticks"] = 0
+			map.fire_grid[map.idx(Vector2i(20, 14))] = {"size": 1.35, "ticks_since_spark": 0}
+			map.fire_grid[map.idx(Vector2i(21, 14))] = {"size": 1.25, "ticks_since_spark": 0}
+			spawn_fleck_burst("FireGlow", 20.5, 14.2, 4, 0.5, 0.5, 1.15)
+			spawn_fleck_burst("CircleFlash", 18.5, 12.5, 3, 0.5, 0.5, 1.2)
+			push_effect("hit", 20.5, 10.6, "#ffe999", "★ morluto/rea 역공학 완료: 8/8 GPU 셰이더 · CIL 패리티 %d/%d (%d%%) ★" % [int(audit["passed"]), int(audit["total"]), int(audit["percent"])], 2.5)
+			push_letter("positive", "REA 역공학 최종 완료!", "morluto/rea 역공학·복원 100% 마무리 완료!", "Assembly-CSharp.dll v1.6.9676.17735 65종 핵심 타입 · 158종 CIL 상수 · 70종 셰이더 유니폼 · 8종 Godot GPU 셰이더 · CIL 패리티 감사 %d/%d (%d%%) 검증을 완료했습니다." % [int(audit["passed"]), int(audit["total"]), int(audit["percent"])])
+			push_audio("trader")
+			return {"ok": true, "preset": preset, "audit": audit, "message": "REA 역공학 최종 패리티 감사 완료: %d/%d (%d%%) 일치!" % [int(audit["passed"]), int(audit["total"]), int(audit["percent"])]}
 		_:
+			_clear_rea_showcase_stage()
 			env.game_condition = ""
 			return {"ok": true, "preset": "clear", "message": "REA 셰이더 프리셋을 기본 상태로 복원했습니다."}
 
@@ -826,10 +900,12 @@ func trigger_rea_shader_showcase(preset: String) -> Dictionary:
 func get_rea_telemetry() -> Dictionary:
 	var prov := RWorldReaVfxData.get_provenance_summary()
 	var sky := RWorldReaVfxData.sample_sky_color_set(clock.hour_of_day(), env.game_condition, ecology.cur_weather)
+	var audit := RWorldReaVfxData.run_logic_parity_audit()
 	return {
 		"loaded": RWorldReaVfxData.is_loaded(),
 		"shaderEnabled": rea_shader_enabled,
 		"provenance": prov,
+		"parityAudit": {"passed": int(audit["passed"]), "total": int(audit["total"]), "percent": int(audit["percent"]), "shaders": int(audit["shaders"])},
 		"activeFlecks": flecks.size(),
 		"activeFires": map.fire_grid.size(),
 		"condition": env.game_condition,

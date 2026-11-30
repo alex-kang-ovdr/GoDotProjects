@@ -1,5 +1,6 @@
 {
-  "schema_version": "rea_reconstructed_catalog_v1",
+  "schema_version": "rea_reconstructed_catalog_v2_final",
+  "status": "COMPLETED",
   "tool": {
     "name": "morluto/rea (rea-agents)",
     "version": "7.0.0",
@@ -109,20 +110,178 @@
       "field_count": 51,
       "method_count": 114,
       "call_edge_count": 861
+    },
+    {
+      "bundle": "rea_final_batch1_env",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_708608e5baa110e4ea07cd71f7c6dbf7c79ab460052aa9508bd23bed12065d8c",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [],
+      "type_count": 11,
+      "field_count": 69,
+      "method_count": 125,
+      "call_edge_count": 678
+    },
+    {
+      "bundle": "rea_final_batch2_combat",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_a89bebc12212a81f20dad8bedc23b9f66de85410c55c9023e621e0021b5878ea",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [],
+      "type_count": 10,
+      "field_count": 98,
+      "method_count": 200,
+      "call_edge_count": 2225
+    },
+    {
+      "bundle": "rea_final_batch3_colony",
+      "operation": "inspect_managed_members",
+      "evidence_id": "ev_509464d6930bf75c773490a84cab3dc8eb9208e772ea8cff2401373f77cea292",
+      "authority": "shipped-artifact",
+      "provider": {
+        "id": "rea-dotnet-static",
+        "name": "REA managed static analysis provider",
+        "version": "1"
+      },
+      "unmatched_type_names": [],
+      "type_count": 12,
+      "field_count": 117,
+      "method_count": 367,
+      "call_edge_count": 3399
     }
   ],
   "summary": {
-    "inspected_types": 33,
-    "inspected_fields": 420,
-    "inspected_methods": 413,
-    "inspected_call_edges": 3461,
-    "inspected_user_strings": 316,
-    "decoded_constants": 72,
+    "inspected_types": 65,
+    "inspected_fields": 704,
+    "inspected_methods": 1105,
+    "inspected_call_edges": 9763,
+    "inspected_user_strings": 652,
+    "decoded_constants": 158,
     "unity_shader_files": 218,
-    "key_custom_shaders": 28,
+    "key_custom_shaders": 40,
+    "reconstructed_godot_shaders": 8,
     "extracted_shader_paths": 63,
-    "extracted_shader_uniform_ids": 68
+    "extracted_shader_uniform_ids": 70
   },
+  "godot_shader_pipeline": [
+    {
+      "godot_shader": "res://shaders/rworld_sky_post.gdshader",
+      "unity_sources": [
+        "Custom/Light overlay.shader",
+        "Custom/MoteHeatDistortion.shader"
+      ],
+      "cil_sources": [
+        "Verse.SkyManager",
+        "Verse.SkyColorSet",
+        "RimWorld.GameCondition_Aurora",
+        "RimWorld.GameCondition_HeatWave",
+        "RimWorld.GameCondition_ToxicFallout",
+        "RimWorld.GameCondition_VolcanicWinter",
+        "RimWorld.GameCondition_NoSunlight",
+        "RimWorld.GameCondition_DisableElectricity"
+      ],
+      "role": "Screen-space SkyColorSet grading + Aurora curtains + ToxicFallout miasma + SolarFlare EMP scanline/chromatic + HeatWave shimmer + VolcanicWinter ash"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_water_ripple.gdshader",
+      "unity_sources": [
+        "Custom/Terrain water.shader",
+        "Custom/Terrain water polluted.shader"
+      ],
+      "cil_sources": [
+        "Verse.ShaderPropertyIDs",
+        "Verse.ShaderDatabase"
+      ],
+      "role": "Dual-scrolling river UV ripples, sunlit caustics, and shore foam highlights"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_energy_shield.gdshader",
+      "unity_sources": [
+        "Custom/Mote Psychic Skip Ring.shader",
+        "Custom/Mote glow distort background.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.CompShield"
+      ],
+      "role": "Fresnel hexagonal energy lattice for Colonist Shield Belts, Mech High/Low Shield Domes, and EMP blast rings"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_fire_glow.gdshader",
+      "unity_sources": [
+        "Custom/Mote glow distorted.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.Fire",
+        "Verse.DamageWorker_Flame"
+      ],
+      "role": "Additive upward turbulent flames, white-gold core, and radial heat halo"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_beam_shockwave.gdshader",
+      "unity_sources": [
+        "Custom/Mote glow beam.shader",
+        "Custom/Mote Psychic Skip Ring.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.PowerBeam",
+        "Verse.Explosion"
+      ],
+      "role": "Additive orbital PowerBeam plasma shaft and concentric Antigrain/Explosion shockwave rings"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_weather_overlay.gdshader",
+      "unity_sources": [
+        "Custom/Rain overlay.shader",
+        "Custom/Fog overlay.shader",
+        "Custom/Gas rotating.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.WeatherOverlay_Rain",
+        "RimWorld.WeatherOverlay_SnowHard",
+        "RimWorld.WeatherOverlay_Fog",
+        "RimWorld.WeatherOverlay_Fallout",
+        "Verse.GasGrid",
+        "Verse.SkyOverlay"
+      ],
+      "role": "GPU dual-layer parallax Rain streaks, Snow flakes, drifting Fog bank, and rotating Toxic/Rot Gas eddies"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_sun_shadow.gdshader",
+      "unity_sources": [
+        "Custom/Sun shadow.shader",
+        "Custom/Edge shadow.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.GenCelestial",
+        "Verse.SectionLayer_SunShadows",
+        "Verse.GlowGrid"
+      ],
+      "role": "Directional solar vector sunbeam shafts, shadow gradient, and edge vignette"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_psychic_pulse.gdshader",
+      "unity_sources": [
+        "Custom/Mote psychic condition causer.shader",
+        "Custom/Mote glow pulse.shader",
+        "Custom/Mote charging pulse.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.GameCondition_PsychicEmanation",
+        "Verse.CompGlower"
+      ],
+      "role": "Additive concentric harmonic warp waves for Psychic Emanator, Crashed Psychic/Defoliator Ship Parts, Starship Reactor, and Gloomlights"
+    }
+  ],
   "shader_database_paths": [
     "Map/Cutout",
     "Map/CutoutHair",
@@ -256,7 +415,9 @@
     "_DrawPos",
     "_Seed",
     "_MainCameraScreenParams",
-    "_MainCameraVP"
+    "_MainCameraVP",
+    "_MainTex",
+    "_MainTex2"
   ],
   "vfx_string_literals": [
     "Weather/FogOverlayWorld",
@@ -280,9 +441,27 @@
     "FireOn",
     "FireSizeLower",
     "thingsIgnoredByExplosion",
-    "Other/ShieldBubble"
+    "Other/ShieldBubble",
+    "TryDissipateGases",
+    "TryDiffuseGases",
+    "NoOverlayOverlay",
+    "forcedWeather",
+    "Weather/Sandstorm/CloudLayer",
+    "Weather/Sandstorm/ParticleLayer",
+    "BlindSmoke",
+    "Weather",
+    "holdFire",
+    "MessageTurretWontFireBecauseHoldFire",
+    "CannotFire",
+    "CanFireIn"
   ],
   "key_unity_shaders": {
+    "Custom/Edge shadow.shader": {
+      "shader_name": "Custom/Edge shadow",
+      "queue": "Transparent-50",
+      "grab_pass": false,
+      "properties": {}
+    },
     "Custom/FerroWave.shader": {
       "shader_name": "Custom/FerroWave",
       "queue": "Transparent",
@@ -344,6 +523,38 @@
           "label": "Mask texcoord scale",
           "type": "Vector",
           "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/Flashstorm Psychic.shader": {
+      "shader_name": "Custom/Flashstorm Psychic",
+      "queue": "Transparent+151",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_ExtraTex": {
+          "label": "Extra texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_SoftEdgeSize": {
+          "label": "SoftEdgeSize",
+          "type": "Float",
+          "default": "0.20000000298023224"
+        },
+        "_TextureScale": {
+          "label": "TextureScale",
+          "type": "Float",
+          "default": "1.0"
         }
       }
     },
@@ -519,6 +730,80 @@
         }
       }
     },
+    "Custom/Mote Psychic Skip Inner.shader": {
+      "shader_name": "Custom/Mote Psychic Skip Inner",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_innerRingSize": {
+          "label": "innerRingSize",
+          "type": "Float",
+          "default": "0.6000000238418579"
+        },
+        "_inTime": {
+          "label": "inTime",
+          "type": "Float",
+          "default": "0.4000000059604645"
+        },
+        "_solidTime": {
+          "label": "solidTime",
+          "type": "Float",
+          "default": "0.5"
+        },
+        "_outTime": {
+          "label": "outTime",
+          "type": "Float",
+          "default": "0.30000001192092896"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_AgeOffset": {
+          "label": "AgeOffset",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/Mote Psychic Skip Inner__2.shader": {
+      "shader_name": "Custom/Mote Psychic Skip Inner",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Noise": {
+          "label": "Noise",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
     "Custom/Mote Psychic Skip Ring.shader": {
       "shader_name": "Custom/Mote Psychic Skip Ring",
       "queue": "Transparent+152",
@@ -576,6 +861,179 @@
         },
         "_AgeOffset": {
           "label": "AgeOffset",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/Mote Psychic Warmup Neuroquake.shader": {
+      "shader_name": "Custom/Mote Psychic Warmup Neuroquake",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.05000000074505806"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_distortionTint": {
+          "label": "distortionTint",
+          "type": "Vector",
+          "default": "(0,0,0,0)"
+        },
+        "_pulseSpeed": {
+          "label": "pulseSpeed",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/Mote Psychic Warmup WordOf.shader": {
+      "shader_name": "Custom/Mote Psychic Warmup WordOf",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.05000000074505806"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_pulseSpeed": {
+          "label": "pulseSpeed",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/Mote Psychic Warmup WordOf__2.shader": {
+      "shader_name": "Custom/Mote Psychic Warmup WordOf",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_MaskTex": {
+          "label": "MaskTex",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_NoiseTex": {
+          "label": "NoiseTex",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_NoiseIntensity": {
+          "label": "NoiseIntensity",
+          "type": "Float",
+          "default": "0.10000000149011612"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.05000000074505806"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_desaturationIntensity": {
+          "label": "desaturationIntensity",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_pulseSpeed": {
+          "label": "pulseSpeed",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
+    "Custom/Mote Psychic Warmup WordOf__3.shader": {
+      "shader_name": "Custom/Mote Psychic Warmup WordOf",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.05000000074505806"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_pulseSpeed": {
+          "label": "pulseSpeed",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
           "type": "Float",
           "default": "0.0"
         }
@@ -1152,6 +1610,43 @@
         }
       }
     },
+    "Custom/Mote psychic condition causer.shader": {
+      "shader_name": "Custom/Mote psychic condition causer",
+      "queue": "Transparent+152",
+      "grab_pass": true,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"black\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_distortionIntensity": {
+          "label": "distortionIntensity",
+          "type": "Float",
+          "default": "0.05000000074505806"
+        },
+        "_distortionScale": {
+          "label": "distortionScale",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_brightnessMultiplier": {
+          "label": "brightnessMultiplier",
+          "type": "Float",
+          "default": "1.0"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        }
+      }
+    },
     "Custom/MoteHeatDistortion.shader": {
       "shader_name": "Custom/MoteHeatDistortion",
       "queue": "Transparent+152",
@@ -1218,6 +1713,43 @@
           "label": "AgeSecs",
           "type": "Float",
           "default": "0.0"
+        }
+      }
+    },
+    "Custom/PsychicRitualCandleMote.shader": {
+      "shader_name": "Custom/PsychicRitualCandleMote",
+      "queue": "Transparent+155",
+      "grab_pass": false,
+      "properties": {
+        "_MainTex": {
+          "label": "Main texture",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_Color": {
+          "label": "Color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_Color2": {
+          "label": "Color2",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        },
+        "_FlameTex": {
+          "label": "FlameTex",
+          "type": "2D",
+          "default": "\"white\" { }"
+        },
+        "_AgeSecs": {
+          "label": "AgeSecs",
+          "type": "Float",
+          "default": "0.0"
+        },
+        "_Interval": {
+          "label": "Interval",
+          "type": "Float",
+          "default": "0.10000000149011612"
         }
       }
     },
@@ -1300,6 +1832,30 @@
         },
         "_MainTex2Color": {
           "label": "Overlay texture 2 color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/Sun shadow fade.shader": {
+      "shader_name": "Custom/Sun shadow fade",
+      "queue": "Transparent+175",
+      "grab_pass": false,
+      "properties": {
+        "_Color": {
+          "label": "Sun shadow color",
+          "type": "Color",
+          "default": "(1,1,1,1)"
+        }
+      }
+    },
+    "Custom/Sun shadow.shader": {
+      "shader_name": "Custom/Sun shadow",
+      "queue": "Transparent+170",
+      "grab_pass": false,
+      "properties": {
+        "_Color": {
+          "label": "Sun shadow color",
           "type": "Color",
           "default": "(1,1,1,1)"
         }
@@ -1442,9 +1998,285 @@
     "RimWorld.GenCelestial.ShadowMaxLengthDay": 15,
     "RimWorld.GenCelestial.ShadowMaxLengthNight": 15,
     "RimWorld.GenCelestial.ShadowGlowLerpSpan": 0.15000000596046448,
-    "RimWorld.GenCelestial.ShadowDayNightThreshold": 0.6000000238418579
+    "RimWorld.GenCelestial.ShadowDayNightThreshold": 0.6000000238418579,
+    "Verse.GlowGrid.AlphaOfOverlit": 1,
+    "Verse.GlowGrid.GameGlowLitThreshold": 0.30000001192092896,
+    "Verse.GlowGrid.GameGlowOverlitThreshold": 0.8999999761581421,
+    "Verse.GlowGrid.GroundGameGlowFactor": 3.5999999046325684,
+    "Verse.GlowGrid.MaxGameGlowFromNonOverlitGroundLights": 0.5,
+    "Verse.GlowGrid.MaxLightRadius": 40,
+    "Verse.GlowGrid.MaxLightDiameter": 81,
+    "Verse.GlowGrid.MaxLightCells": 6561,
+    "Verse.GasGrid.MaxGasPerCell": 255,
+    "Verse.GasGrid.EstimatedMaxGasPerCell": 48,
+    "Verse.GasGrid.CellsToDissipatePerTickFactor": 0.015625,
+    "Verse.GasGrid.CellsToDiffusePerTickFactor": 0.03125,
+    "Verse.GasGrid.VacuumDissipatePerTickFactor": 25,
+    "Verse.GasGrid.MaxOverflowFloodfillRadius": 40,
+    "Verse.GasGrid.DissipationAmount_BlindSmoke": 4,
+    "Verse.GasGrid.DissipationAmount_ToxGas": 3,
+    "Verse.GasGrid.DissipationAmount_RotStink": 4,
+    "Verse.GasGrid.DissipationAmount_DeadlifeDust": 3,
+    "Verse.GasGrid.MinDiffusion": 17,
+    "Verse.GasGrid.AnyGasCheckIntervalTicks": 600,
+    "RimWorld.GameCondition_ColdSnap.MaxTempOffset": -20,
+    "RimWorld.GameCondition_PsychicEmanation.MaxPointsDroneLow": 800,
+    "RimWorld.GameCondition_PsychicEmanation.MaxPointsDroneMedium": 2000,
+    "Verse.TickManager.WorstAllowedFPS": 22,
+    "Verse.PathFinder.DefaultMoveTicksCardinal": 13,
+    "Verse.PathFinder.DefaultMoveTicksDiagonal": 18,
+    "Verse.PathFinder.DiagonalMoveFactor": 1.4142099618911743,
+    "Verse.PathFinder.HeuristicScaleAnimal": 1.75,
+    "Verse.Pawn_HealthTracker.CrawlingManipulationRequirement": 0.15000000596046448,
+    "Verse.Pawn_HealthTracker.CrawlingAgeRequirement": 8,
+    "Verse.CoverUtility.CoverPercent_Corner": 0.75,
+    "RimWorld.Building_TurretGun.TryStartShootSomethingIntervalTicks": 15,
+    "Verse.AI.MentalBreaker.CheckInterval": 150,
+    "Verse.AI.MentalBreaker.ExtremeBreakMTBDays": 0.5,
+    "Verse.AI.MentalBreaker.MajorBreakMTBDays": 0.800000011920929,
+    "Verse.AI.MentalBreaker.MinorBreakMTBDays": 4,
+    "Verse.AI.MentalBreaker.MinTicksBelowToBreak": 2000,
+    "Verse.AI.MentalBreaker.MinTicksSinceRecoveryToBreak": 15000,
+    "Verse.AI.MentalBreaker.MajorBreakMoodFraction": 0.5714285969734192,
+    "Verse.AI.MentalBreaker.ExtremeBreakMoodFraction": 0.1428571492433548,
+    "RimWorld.FoodUtility.FoodPoisoningStageInitial": 2,
+    "RimWorld.FoodUtility.FoodPoisoningStageMajor": 1,
+    "RimWorld.FoodUtility.FoodPoisoningStageRecovering": 0,
+    "RimWorld.FoodUtility.DefaultFoodSearchDanger": 2,
+    "RimWorld.CompPowerBattery.SelfDischargingWatts": 5,
+    "RimWorld.CompPowerTrader.PowerTurnedOnSignal": "PowerTurnedOn",
+    "RimWorld.CompPowerTrader.PowerTurnedOffSignal": "PowerTurnedOff",
+    "RimWorld.Need_Rest.FullSleepHours": 10.5,
+    "RimWorld.Need_Rest.BaseRestGainPerTick": 3.8095240597613156e-05,
+    "RimWorld.Need_Rest.BaseRestFallPerTick": 1.583333323651459e-05,
+    "RimWorld.Need_Rest.ThreshTired": 0.2800000011920929,
+    "RimWorld.Need_Rest.ThreshVeryTired": 0.14000000059604645,
+    "RimWorld.Need_Rest.DefaultFallAsleepMaxLevel": 0.75,
+    "RimWorld.Need_Rest.DefaultNaturalWakeThreshold": 1,
+    "RimWorld.Need_Rest.CanWakeThreshold": 0.20000000298023224,
+    "RimWorld.Need_Rest.BaseInvoluntarySleepMTBDays": 0.25,
+    "RimWorld.Building_Door.OpenTicks": 45,
+    "RimWorld.Building_Door.CloseDelayTicks": 110,
+    "RimWorld.Building_Door.ApproachCloseDelayTicks": 300,
+    "RimWorld.Building_Door.MaxTicksSinceFriendlyTouchToAutoClose": 120,
+    "RimWorld.Building_Door.PowerOffDoorOpenSpeedFactor": 0.25,
+    "RimWorld.Building_Door.VisualDoorOffsetStart": 0,
+    "RimWorld.Building_Door.VisualDoorOffsetEnd": 0.44999998807907104,
+    "RimWorld.Building_Door.NotifyFogGridDoorOpenPct": 0.4000000059604645,
+    "RimWorld.Building_Door.TicksOpenToBreach": 600,
+    "RimWorld.Plant.BaseGrowthPercent": 0.15000000596046448,
+    "RimWorld.Plant.BaseSownGrowthPercent": 9.999999747378752e-05,
+    "RimWorld.Plant.MinGrowthForAnimalIngestion": 0.10000000149011612,
+    "RimWorld.Plant.BaseDyingDamagePerTick": 0.004999999888241291,
+    "RimWorld.Plant.GridPosRandomnessFactor": 0.30000001192092896,
+    "RimWorld.Plant.TicksWithoutLightBeforeStartDying": 450000,
+    "RimWorld.Plant.LeaflessMinRecoveryTicks": 60000,
+    "RimWorld.Plant.DefaultMinGrowthTemperature": 0,
+    "RimWorld.Plant.DefaultMinOptimalGrowthTemperature": 6,
+    "RimWorld.Plant.DefaultMaxOptimalGrowthTemperature": 42,
+    "RimWorld.Plant.DefaultMaxGrowthTemperature": 58,
+    "RimWorld.Plant.MinLeaflessTemperatureOffset": -18,
+    "RimWorld.Plant.MaxLeaflessTemperatureOffset": -10,
+    "RimWorld.Plant.TopVerticesAltitudeBias": 0.10000000149011612,
+    "RimWorld.Plant.VacuumDamagePerTick": 1,
+    "RimWorld.CompTempControl.DefaultTargetTemperature": 21,
+    "RimWorld.TradeUtility.MinimumBuyPrice": 0.5,
+    "RimWorld.TradeUtility.MinimumSellPrice": 0.009999999776482582,
+    "RimWorld.TradeUtility.PriceFactorBuy_Global": 1.399999976158142,
+    "RimWorld.TradeUtility.PriceFactorSell_Global": 0.6000000238418579,
+    "RimWorld.StatWorker.IGNORE_CACHE": -1
   },
   "types": {
+    "RimWorld.Building_Door": {
+      "token": "0x02002a0e",
+      "row_offset": 8001234,
+      "field_count": 18,
+      "method_count": 48,
+      "constants": {
+        "OpenTicks": {
+          "value": 45,
+          "element_type": "r4",
+          "raw_hex": "00003442",
+          "token": "0x04009db8"
+        },
+        "CloseDelayTicks": {
+          "value": 110,
+          "element_type": "i4",
+          "raw_hex": "6e000000",
+          "token": "0x04009db9"
+        },
+        "ApproachCloseDelayTicks": {
+          "value": 300,
+          "element_type": "i4",
+          "raw_hex": "2c010000",
+          "token": "0x04009dba"
+        },
+        "MaxTicksSinceFriendlyTouchToAutoClose": {
+          "value": 120,
+          "element_type": "i4",
+          "raw_hex": "78000000",
+          "token": "0x04009dbb"
+        },
+        "PowerOffDoorOpenSpeedFactor": {
+          "value": 0.25,
+          "element_type": "r4",
+          "raw_hex": "0000803e",
+          "token": "0x04009dbc"
+        },
+        "VisualDoorOffsetStart": {
+          "value": 0,
+          "element_type": "r4",
+          "raw_hex": "00000000",
+          "token": "0x04009dbd"
+        },
+        "VisualDoorOffsetEnd": {
+          "value": 0.44999998807907104,
+          "element_type": "r4",
+          "raw_hex": "6666e63e",
+          "token": "0x04009dbe"
+        },
+        "NotifyFogGridDoorOpenPct": {
+          "value": 0.4000000059604645,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3e",
+          "token": "0x04009dbf"
+        },
+        "TicksOpenToBreach": {
+          "value": 600,
+          "element_type": "i4",
+          "raw_hex": "58020000",
+          "token": "0x04009dc0"
+        }
+      },
+      "key_fields": [
+        "powerComp",
+        "openInt",
+        "holdOpenInt",
+        "lastFriendlyTouchTick",
+        "ticksUntilClose",
+        "approachingPawn",
+        "ticksOpen",
+        "ticksSinceOpen",
+        "freePassageWhenClearedReachabilityCache",
+        "OpenTicks",
+        "CloseDelayTicks",
+        "ApproachCloseDelayTicks",
+        "MaxTicksSinceFriendlyTouchToAutoClose",
+        "PowerOffDoorOpenSpeedFactor",
+        "VisualDoorOffsetStart",
+        "VisualDoorOffsetEnd",
+        "NotifyFogGridDoorOpenPct",
+        "TicksOpenToBreach"
+      ],
+      "key_methods": [
+        "get_CloseDelayAdjusted",
+        "get_WillCloseSoonThreshold",
+        "get_Open",
+        "get_HoldOpen",
+        "get_CheckFaction",
+        "get_CanDrawMovers",
+        "get_ExchangeVacuum",
+        "get_TempEqualizeRate",
+        "get_FreePassage",
+        "get_TicksTillFullyOpened",
+        "get_WillCloseSoon",
+        "get_ContainmentBreached",
+        "get_BlockedOpenMomentary",
+        "get_AlwaysOpen",
+        "get_StuckOpen",
+        "get_DoorPowerOn",
+        "get_SlowsPawns",
+        "get_TicksToOpenNow",
+        "get_CanTryCloseAutomatically",
+        "get_FriendlyTouchedRecently",
+        "get_FireBulwark",
+        "get_OpenPct",
+        "PostMake",
+        "SpawnSetup",
+        "DeSpawn",
+        "ExposeData",
+        "SetFaction",
+        "Tick",
+        "CheckFriendlyTouched",
+        "Notify_PawnApproaching",
+        "CanPhysicallyPass",
+        "PawnCanOpen",
+        "BlocksPawn",
+        "DoorOpen",
+        "DoorTryClose"
+      ]
+    },
+    "RimWorld.Building_TurretGun": {
+      "token": "0x0200299b",
+      "row_offset": 7998934,
+      "field_count": 18,
+      "method_count": 48,
+      "constants": {
+        "TryStartShootSomethingIntervalTicks": {
+          "value": 15,
+          "element_type": "i4",
+          "raw_hex": "0f000000",
+          "token": "0x04009c1d"
+        }
+      },
+      "key_fields": [
+        "burstCooldownTicksLeft",
+        "burstWarmupTicksLeft",
+        "currentTargetInt",
+        "holdFire",
+        "burstActivated",
+        "gun",
+        "top",
+        "powerComp",
+        "dormantComp",
+        "initiatableComp",
+        "mannableComp",
+        "interactableComp",
+        "refuelableComp",
+        "progressBarEffecter",
+        "powerCellComp",
+        "hackableComp",
+        "TryStartShootSomethingIntervalTicks",
+        "ForcedTargetLineMat"
+      ],
+      "key_methods": [
+        "get_Active",
+        "get_GunCompEq",
+        "get_CurrentTarget",
+        "get_WarmingUp",
+        "get_AttackVerb",
+        "get_IsMannable",
+        "get_PlayerControlled",
+        "get_CanSetForcedTarget",
+        "get_CanToggleHoldFire",
+        "get_IsMortar",
+        "get_IsMortarOrProjectileFliesOverhead",
+        "get_IsActivable",
+        "get_HideForceTargetGizmo",
+        "get_Top",
+        "get_CanExtractShell",
+        "get_MannedByColonist",
+        "get_MannedByNonColonist",
+        ".ctor",
+        "PostMake",
+        "SpawnSetup",
+        "DeSpawn",
+        "ExposeData",
+        "ClaimableBy",
+        "OrderAttack",
+        "Tick",
+        "TryActivateBurst",
+        "TryStartShootSomething",
+        "TryFindNewTarget",
+        "TargSearcher",
+        "IsValidTarget",
+        "BeginBurst",
+        "BurstComplete",
+        "BurstCooldownTime",
+        "GetInspectString",
+        "DrawAt"
+      ]
+    },
     "RimWorld.CompExplosive": {
       "token": "0x02002c94",
       "row_offset": 8014154,
@@ -1486,6 +2318,140 @@
         "CompGetGizmosExtra",
         ".ctor",
         "<CompGetGizmosExtra>b__32_0"
+      ]
+    },
+    "RimWorld.CompPowerBattery": {
+      "token": "0x02002140",
+      "row_offset": 7956154,
+      "field_count": 3,
+      "method_count": 18,
+      "constants": {
+        "SelfDischargingWatts": {
+          "value": 5,
+          "element_type": "r4",
+          "raw_hex": "0000a040",
+          "token": "0x04008059"
+        }
+      },
+      "key_fields": [
+        "storedEnergy",
+        "stunnableComp",
+        "SelfDischargingWatts"
+      ],
+      "key_methods": [
+        "get_AmountCanAccept",
+        "get_StoredEnergy",
+        "get_StoredEnergyPct",
+        "get_Props",
+        "get_StunnedByEMP",
+        "PostSpawnSetup",
+        "PostExposeData",
+        "CompTick",
+        "AddEnergy",
+        "DrawPower",
+        "SetStoredEnergyPct",
+        "ReceiveCompSignal",
+        "CompInspectStringExtra",
+        "CompGetGizmosExtra",
+        ".ctor",
+        "<CompGetGizmosExtra>b__21_0",
+        "<CompGetGizmosExtra>b__21_1",
+        "<>n__0"
+      ]
+    },
+    "RimWorld.CompPowerTrader": {
+      "token": "0x02002156",
+      "row_offset": 7956594,
+      "field_count": 12,
+      "method_count": 25,
+      "constants": {
+        "PowerTurnedOnSignal": {
+          "value": "PowerTurnedOn",
+          "element_type": "string",
+          "raw_hex": "50006f007700650072005400750072006e00650064004f006e00",
+          "token": "0x040080d7"
+        },
+        "PowerTurnedOffSignal": {
+          "value": "PowerTurnedOff",
+          "element_type": "string",
+          "raw_hex": "50006f007700650072005400750072006e00650064004f0066006600",
+          "token": "0x040080d8"
+        }
+      },
+      "key_fields": [
+        "powerStartedAction",
+        "powerStoppedAction",
+        "powerOnInt",
+        "powerOutputInt",
+        "powerLastOutputted",
+        "sustainerPowered",
+        "flickableComp",
+        "stunnableComp",
+        "PowerTurnedOnSignal",
+        "PowerTurnedOffSignal",
+        "overlayPowerOff",
+        "overlayNeedsPower"
+      ],
+      "key_methods": [
+        "get_PowerOutput",
+        "set_PowerOutput",
+        "get_Off",
+        "get_EnergyOutputPerTick",
+        "get_PowerOn",
+        "set_PowerOn",
+        "get_DebugString",
+        "get_StunnedByEMP",
+        "ShouldBeLitNow",
+        "ReceiveCompSignal",
+        "PostSpawnSetup",
+        "PostDeSpawn",
+        "PostSwapMap",
+        "PostExposeData",
+        "UpdateOverlays",
+        "SetUpPowerVars",
+        "ResetPowerVars",
+        "LostConnectParent",
+        "CompInspectStringExtra",
+        "StartSustainerPoweredIfInactive",
+        "EndSustainerPoweredIfActive",
+        "CompGetGizmosExtra",
+        ".ctor",
+        "<CompGetGizmosExtra>b__39_0",
+        "<>n__0"
+      ]
+    },
+    "RimWorld.CompRottable": {
+      "token": "0x02002e0b",
+      "row_offset": 8021654,
+      "field_count": 2,
+      "method_count": 21,
+      "constants": {},
+      "key_fields": [
+        "rotProgressInt",
+        "disabled"
+      ],
+      "key_methods": [
+        "get_PropsRot",
+        "get_RotProgressPct",
+        "get_RotProgress",
+        "set_RotProgress",
+        "get_Stage",
+        "get_TicksUntilRotAtCurrentTemp",
+        "get_Active",
+        "PostExposeData",
+        "CompTickInterval",
+        "CompTickRare",
+        "TickInterval",
+        "ShouldTakeRotDamage",
+        "PreAbsorbStack",
+        "PostSplitOff",
+        "PostIngested",
+        "CompInspectStringExtra",
+        "ApproxTicksUntilRotWhenAtTempOfTile",
+        "TicksUntilRotAtTemp",
+        "StageChanged",
+        "RotImmediately",
+        ".ctor"
       ]
     },
     "RimWorld.CompShield": {
@@ -1549,6 +2515,42 @@
         "<CompGetWornGizmosExtra>b__29_0",
         "<>n__0",
         "<>n__1"
+      ]
+    },
+    "RimWorld.CompTempControl": {
+      "token": "0x02002e9a",
+      "row_offset": 8024514,
+      "field_count": 4,
+      "method_count": 14,
+      "constants": {
+        "DefaultTargetTemperature": {
+          "value": 21,
+          "element_type": "r4",
+          "raw_hex": "0000a841",
+          "token": "0x0400af4e"
+        }
+      },
+      "key_fields": [
+        "DefaultTargetTemperature",
+        "operatingAtHighPower",
+        "intPowerTrader",
+        "targetTemperature"
+      ],
+      "key_methods": [
+        "get_TargetTemperature",
+        "set_TargetTemperature",
+        "get_Props",
+        "get_PowerTrader",
+        "PostSpawnSetup",
+        "PostExposeData",
+        "RoundedToCurrentTempModeOffset",
+        "CompGetGizmosExtra",
+        "InterfaceChangeTargetTemperature",
+        "ThrowCurrentTemperatureText",
+        "CompInspectStringExtra",
+        ".ctor",
+        "<CompGetGizmosExtra>b__14_2",
+        "<>n__0"
       ]
     },
     "RimWorld.Fire": {
@@ -1733,12 +2735,11 @@
       "token": "0x02003806",
       "row_offset": 8072754,
       "field_count": 0,
-      "method_count": 31,
+      "method_count": 28,
       "constants": {},
       "key_fields": [],
       "key_methods": [
         "GetDataStatic",
-        "Static",
         "Static",
         "GetDataThrowMetaIcon",
         "ThrowMetaIcon",
@@ -1746,11 +2747,9 @@
         "AttachedOverlay",
         "ThrowShamblerParticles",
         "ThrowMetaPuffs",
-        "ThrowMetaPuffs",
         "ThrowMetaPuff",
         "ThrowAirPuffUp",
         "ThrowBreathPuff",
-        "ThrowDustPuff",
         "ThrowDustPuff",
         "ThrowDustPuffThick",
         "ThrowTornadoDustPuff",
@@ -1768,6 +2767,87 @@
         "WaterSplash",
         "WaterRipple",
         "ConnectingLine"
+      ]
+    },
+    "RimWorld.FoodUtility": {
+      "token": "0x02001116",
+      "row_offset": 7873394,
+      "field_count": 10,
+      "method_count": 63,
+      "constants": {
+        "FoodPoisoningStageInitial": {
+          "value": 2,
+          "element_type": "i4",
+          "raw_hex": "02000000",
+          "token": "0x04004b71"
+        },
+        "FoodPoisoningStageMajor": {
+          "value": 1,
+          "element_type": "i4",
+          "raw_hex": "01000000",
+          "token": "0x04004b72"
+        },
+        "FoodPoisoningStageRecovering": {
+          "value": 0,
+          "element_type": "i4",
+          "raw_hex": "00000000",
+          "token": "0x04004b73"
+        },
+        "DefaultFoodSearchDanger": {
+          "value": 2,
+          "element_type": "u1",
+          "raw_hex": "02",
+          "token": "0x04004b74"
+        }
+      },
+      "key_fields": [
+        "FoodPoisoningStageInitial",
+        "FoodPoisoningStageMajor",
+        "FoodPoisoningStageRecovering",
+        "DefaultFoodSearchDanger",
+        "filtered",
+        "FoodOptimalityEffectFromMoodCurve",
+        "tmpPredatorCandidates",
+        "ingestThoughts",
+        "extraIngestThoughtsFromTraits",
+        "ideoIngestThoughtsCache"
+      ],
+      "key_methods": [
+        "WillEat",
+        "FoodIsSuitable",
+        "DrugIsSuitable",
+        "HasVeneratedAnimalMeatOrCorpseIngredients",
+        "IsVeneratedAnimalMeatOrCorpseOrHasIngredients",
+        "InappropriateForTitle",
+        "TryFindBestFoodSourceFor",
+        "GetFinalIngestibleDef",
+        "BestFoodInInventory",
+        "GetMaxAmountToPickup",
+        "BestFoodSourceOnMap",
+        "GetMaxRegionsToScan",
+        "IsFoodSourceOnMapSociallyProper",
+        "FoodOptimality",
+        "SpawnedFoodSearchInnerScan",
+        "DebugFoodSearchFromMouse_Update",
+        "DebugFoodSearchFromMouse_OnGUI",
+        "BestPawnToHuntForPredator",
+        "IsAcceptablePreyFor",
+        "GetPreyScoreFor",
+        "IsPreyProtectedFromPredatorByFence",
+        "DebugDrawPredatorFoodSource",
+        "MoodFromIngesting",
+        "ThoughtsFromIngesting",
+        "AddIngestThoughtsFromIngredient",
+        "TryAddIngestThought",
+        "AddThoughtsFromIdeo",
+        "IsHumanlikeCorpseOrHumanlikeMeatOrIngredient",
+        "IsHumanlikeCorpseOrHumanlikeMeat",
+        "IsInsectCorpseOrInsectMeatIngredient",
+        "IsVeneratedAnimalMeatOrCorpse",
+        "GetMeatSourceCategory",
+        "GetMeatSourceCategoryFromCorpse",
+        "HasVegetarianRequiredPrecept",
+        "HasMeatEatingRequiredPrecept"
       ]
     },
     "RimWorld.GameCondition_Aurora": {
@@ -1852,6 +2932,57 @@
         "<GetNewColorIndex>b__29_0"
       ]
     },
+    "RimWorld.GameCondition_ColdSnap": {
+      "token": "0x02001d46",
+      "row_offset": 7935794,
+      "field_count": 1,
+      "method_count": 3,
+      "constants": {
+        "MaxTempOffset": {
+          "value": -20,
+          "element_type": "r4",
+          "raw_hex": "0000a0c1",
+          "token": "0x0400747c"
+        }
+      },
+      "key_fields": [
+        "MaxTempOffset"
+      ],
+      "key_methods": [
+        "get_TransitionTicks",
+        "TemperatureOffset",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GameCondition_DisableElectricity": {
+      "token": "0x02001d4d",
+      "row_offset": 7935934,
+      "field_count": 0,
+      "method_count": 2,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "get_ElectricityDisabled",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GameCondition_ForceWeather": {
+      "token": "0x02001d40",
+      "row_offset": 7935674,
+      "field_count": 1,
+      "method_count": 5,
+      "constants": {},
+      "key_fields": [
+        "weather"
+      ],
+      "key_methods": [
+        "Init",
+        "ExposeData",
+        "ForcedWeather",
+        "RandomizeSettings",
+        ".ctor"
+      ]
+    },
     "RimWorld.GameCondition_HeatWave": {
       "token": "0x02001d45",
       "row_offset": 7935774,
@@ -1871,6 +3002,58 @@
       "key_methods": [
         "get_TransitionTicks",
         "TemperatureOffset",
+        ".ctor"
+      ]
+    },
+    "RimWorld.GameCondition_NoSunlight": {
+      "token": "0x02001d5b",
+      "row_offset": 7936214,
+      "field_count": 1,
+      "method_count": 5,
+      "constants": {},
+      "key_fields": [
+        "EclipseSkyColors"
+      ],
+      "key_methods": [
+        "get_TransitionTicks",
+        "SkyTargetLerpFactor",
+        "SkyTarget",
+        ".ctor",
+        ".cctor"
+      ]
+    },
+    "RimWorld.GameCondition_PsychicEmanation": {
+      "token": "0x02001d60",
+      "row_offset": 7936314,
+      "field_count": 4,
+      "method_count": 7,
+      "constants": {
+        "MaxPointsDroneLow": {
+          "value": 800,
+          "element_type": "r4",
+          "raw_hex": "00004844",
+          "token": "0x040074e0"
+        },
+        "MaxPointsDroneMedium": {
+          "value": 2000,
+          "element_type": "r4",
+          "raw_hex": "0000fa44",
+          "token": "0x040074e1"
+        }
+      },
+      "key_fields": [
+        "gender",
+        "level",
+        "MaxPointsDroneLow",
+        "MaxPointsDroneMedium"
+      ],
+      "key_methods": [
+        "get_Label",
+        "get_LetterText",
+        "get_Description",
+        "PostMake",
+        "RandomizeSettings",
+        "ExposeData",
         ".ctor"
       ]
     },
@@ -1981,7 +3164,7 @@
       "token": "0x0200358f",
       "row_offset": 8060134,
       "field_count": 6,
-      "method_count": 16,
+      "method_count": 15,
       "constants": {
         "ShadowMaxLengthDay": {
           "value": 15,
@@ -2020,7 +3203,6 @@
         "get_TicksAbsForSunPosInWorldSpace",
         "CurCelestialSunGlow",
         "CelestialSunGlow",
-        "CelestialSunGlow",
         "CurShadowStrength",
         "GetLightSourceInfo",
         "CurSunPositionInWorldSpace",
@@ -2039,18 +3221,15 @@
       "token": "0x02002b32",
       "row_offset": 8007074,
       "field_count": 1,
-      "method_count": 21,
+      "method_count": 18,
       "constants": {},
       "key_fields": [
         "UpRightPattern"
       ],
       "key_methods": [
         "MakeStaticMote",
-        "MakeStaticMote",
-        "ThrowText",
         "ThrowText",
         "MakeStunOverlay",
-        "MakeInteractionOverlay",
         "MakeInteractionOverlay",
         "MakeAttachedOverlay",
         "MakeColonistActionOverlay",
@@ -2151,6 +3330,286 @@
         "GetTipString"
       ]
     },
+    "RimWorld.Need_Mood": {
+      "token": "0x0200249d",
+      "row_offset": 7973374,
+      "field_count": 5,
+      "method_count": 7,
+      "constants": {},
+      "key_fields": [
+        "thoughts",
+        "observer",
+        "recentMemory",
+        "lastInstantMoodCheckTick",
+        "lastInstantMood"
+      ],
+      "key_methods": [
+        "get_CurInstantLevel",
+        "get_MoodString",
+        ".ctor",
+        "ExposeData",
+        "NeedInterval",
+        "GetTipString",
+        "DrawOnGUI"
+      ]
+    },
+    "RimWorld.Need_Rest": {
+      "token": "0x020024a4",
+      "row_offset": 7973514,
+      "field_count": 12,
+      "method_count": 13,
+      "constants": {
+        "FullSleepHours": {
+          "value": 10.5,
+          "element_type": "r4",
+          "raw_hex": "00002841",
+          "token": "0x04008b03"
+        },
+        "BaseRestGainPerTick": {
+          "value": 3.8095240597613156e-05,
+          "element_type": "r4",
+          "raw_hex": "74c81f38",
+          "token": "0x04008b04"
+        },
+        "BaseRestFallPerTick": {
+          "value": 1.583333323651459e-05,
+          "element_type": "r4",
+          "raw_hex": "d3d18437",
+          "token": "0x04008b05"
+        },
+        "ThreshTired": {
+          "value": 0.2800000011920929,
+          "element_type": "r4",
+          "raw_hex": "295c8f3e",
+          "token": "0x04008b06"
+        },
+        "ThreshVeryTired": {
+          "value": 0.14000000059604645,
+          "element_type": "r4",
+          "raw_hex": "295c0f3e",
+          "token": "0x04008b07"
+        },
+        "DefaultFallAsleepMaxLevel": {
+          "value": 0.75,
+          "element_type": "r4",
+          "raw_hex": "0000403f",
+          "token": "0x04008b08"
+        },
+        "DefaultNaturalWakeThreshold": {
+          "value": 1,
+          "element_type": "r4",
+          "raw_hex": "0000803f",
+          "token": "0x04008b09"
+        },
+        "CanWakeThreshold": {
+          "value": 0.20000000298023224,
+          "element_type": "r4",
+          "raw_hex": "cdcc4c3e",
+          "token": "0x04008b0a"
+        },
+        "BaseInvoluntarySleepMTBDays": {
+          "value": 0.25,
+          "element_type": "r4",
+          "raw_hex": "0000803e",
+          "token": "0x04008b0b"
+        }
+      },
+      "key_fields": [
+        "lastRestTick",
+        "lastRestEffectiveness",
+        "ticksAtZero",
+        "FullSleepHours",
+        "BaseRestGainPerTick",
+        "BaseRestFallPerTick",
+        "ThreshTired",
+        "ThreshVeryTired",
+        "DefaultFallAsleepMaxLevel",
+        "DefaultNaturalWakeThreshold",
+        "CanWakeThreshold",
+        "BaseInvoluntarySleepMTBDays"
+      ],
+      "key_methods": [
+        "get_CurCategory",
+        "get_RestFallPerTick",
+        "get_RestFallFactor",
+        "get_GUIChangeArrow",
+        "get_TicksAtZero",
+        "get_Resting",
+        ".ctor",
+        "ExposeData",
+        "SetInitialLevel",
+        "NeedInterval",
+        "TickResting",
+        "ShouldInvoluntarySleepFromMTB",
+        "CanInvoluntarilySleep"
+      ]
+    },
+    "RimWorld.Plant": {
+      "token": "0x02002b44",
+      "row_offset": 8007434,
+      "field_count": 29,
+      "method_count": 64,
+      "constants": {
+        "BaseGrowthPercent": {
+          "value": 0.15000000596046448,
+          "element_type": "r4",
+          "raw_hex": "9a99193e",
+          "token": "0x0400a334"
+        },
+        "BaseSownGrowthPercent": {
+          "value": 9.999999747378752e-05,
+          "element_type": "r4",
+          "raw_hex": "17b7d138",
+          "token": "0x0400a335"
+        },
+        "MinGrowthForAnimalIngestion": {
+          "value": 0.10000000149011612,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3d",
+          "token": "0x0400a336"
+        },
+        "BaseDyingDamagePerTick": {
+          "value": 0.004999999888241291,
+          "element_type": "r4",
+          "raw_hex": "0ad7a33b",
+          "token": "0x0400a337"
+        },
+        "GridPosRandomnessFactor": {
+          "value": 0.30000001192092896,
+          "element_type": "r4",
+          "raw_hex": "9a99993e",
+          "token": "0x0400a338"
+        },
+        "TicksWithoutLightBeforeStartDying": {
+          "value": 450000,
+          "element_type": "i4",
+          "raw_hex": "d0dd0600",
+          "token": "0x0400a339"
+        },
+        "LeaflessMinRecoveryTicks": {
+          "value": 60000,
+          "element_type": "i4",
+          "raw_hex": "60ea0000",
+          "token": "0x0400a33a"
+        },
+        "DefaultMinGrowthTemperature": {
+          "value": 0,
+          "element_type": "r4",
+          "raw_hex": "00000000",
+          "token": "0x0400a33b"
+        },
+        "DefaultMinOptimalGrowthTemperature": {
+          "value": 6,
+          "element_type": "r4",
+          "raw_hex": "0000c040",
+          "token": "0x0400a33c"
+        },
+        "DefaultMaxOptimalGrowthTemperature": {
+          "value": 42,
+          "element_type": "r4",
+          "raw_hex": "00002842",
+          "token": "0x0400a33d"
+        },
+        "DefaultMaxGrowthTemperature": {
+          "value": 58,
+          "element_type": "r4",
+          "raw_hex": "00006842",
+          "token": "0x0400a33e"
+        },
+        "MinLeaflessTemperatureOffset": {
+          "value": -18,
+          "element_type": "r4",
+          "raw_hex": "000090c1",
+          "token": "0x0400a33f"
+        },
+        "MaxLeaflessTemperatureOffset": {
+          "value": -10,
+          "element_type": "r4",
+          "raw_hex": "000020c1",
+          "token": "0x0400a340"
+        },
+        "TopVerticesAltitudeBias": {
+          "value": 0.10000000149011612,
+          "element_type": "r4",
+          "raw_hex": "cdcccc3d",
+          "token": "0x0400a341"
+        },
+        "VacuumDamagePerTick": {
+          "value": 1,
+          "element_type": "r4",
+          "raw_hex": "0000803f",
+          "token": "0x0400a345"
+        }
+      },
+      "key_fields": [
+        "growthInt",
+        "ageInt",
+        "unlitTicks",
+        "madeLeaflessTick",
+        "sown",
+        "cachedLabelMouseover",
+        "workingColors",
+        "BaseGrowthPercent",
+        "BaseSownGrowthPercent",
+        "MinGrowthForAnimalIngestion",
+        "BaseDyingDamagePerTick",
+        "GridPosRandomnessFactor",
+        "TicksWithoutLightBeforeStartDying",
+        "LeaflessMinRecoveryTicks",
+        "DefaultMinGrowthTemperature",
+        "DefaultMinOptimalGrowthTemperature",
+        "DefaultMaxOptimalGrowthTemperature",
+        "DefaultMaxGrowthTemperature",
+        "MinLeaflessTemperatureOffset",
+        "MaxLeaflessTemperatureOffset",
+        "TopVerticesAltitudeBias",
+        "GraphicSowing",
+        "DyingDamagePerTickBecauseExposedToLight",
+        "PollutionDamagePerTickRange",
+        "VacuumDamagePerTick",
+        "CutAllBlightTex",
+        "LeafSpawnRadius",
+        "LeafSpawnYMin",
+        "LeafSpawnYMax"
+      ],
+      "key_methods": [
+        "get_Growth",
+        "set_Growth",
+        "get_Age",
+        "set_Age",
+        "get_HarvestableNow",
+        "get_HarvestableSoon",
+        "get_BlightableNow",
+        "get_Blight",
+        "get_Blighted",
+        "get_IngestibleNow",
+        "get_CurrentDyingDamagePerTick",
+        "get_DyingBecauseExposedToLight",
+        "get_DyingBecauseExposedToVacuum",
+        "get_DyingBecauseOfTerrainTags",
+        "get_Dying",
+        "get_Resting",
+        "get_GrowthRate",
+        "get_GrowthRateCalcDesc",
+        "get_GrowthPerTick",
+        "get_GrowthRateFactor_Fertility",
+        "get_GrowthRateFactor_Light",
+        "get_GrowthRateFactor_Temperature",
+        "get_GrowthRateFactor_NoxiousHaze",
+        "get_GrowthRateFactor_Drought",
+        "get_TicksUntilFullyGrown",
+        "get_GrowthPercentString",
+        "get_LabelMouseover",
+        "get_HasEnoughLightToGrow",
+        "get_LifeStage",
+        "get_Graphic",
+        "get_SnowOverlayGraphic",
+        "get_LeaflessNow",
+        "get_LeaflessTemperatureThresh",
+        "get_IsCrop",
+        "get_DyingFromPollution"
+      ]
+    },
     "RimWorld.PowerBeam": {
       "token": "0x02002ad1",
       "row_offset": 8005134,
@@ -2191,7 +3650,7 @@
       "token": "0x02002f20",
       "row_offset": 8027194,
       "field_count": 2,
-      "method_count": 22,
+      "method_count": 21,
       "constants": {},
       "key_fields": [
         "AllQualityCategories",
@@ -2213,7 +3672,6 @@
         "GenerateQualityBaseGen",
         "GenerateQualityGeneratingPawn",
         "GenerateQualityCreatedByPawn",
-        "GenerateQualityCreatedByPawn",
         "GenerateFromGaussian",
         "AddLevels",
         "SendCraftNotification",
@@ -2222,11 +3680,68 @@
         "DebugQualitiesString"
       ]
     },
+    "RimWorld.StatWorker": {
+      "token": "0x0200375d",
+      "row_offset": 8069374,
+      "field_count": 4,
+      "method_count": 35,
+      "constants": {
+        "IGNORE_CACHE": {
+          "value": -1,
+          "element_type": "i4",
+          "raw_hex": "ffffffff",
+          "token": "0x0400da0c"
+        }
+      },
+      "key_fields": [
+        "IGNORE_CACHE",
+        "temporaryStatCache",
+        "immutableStatCache",
+        "stat"
+      ],
+      "key_methods": [
+        "InitSetStat",
+        "SetCacheability",
+        "GetValue",
+        "GetValueAbstract",
+        "GetValueUnfinalized",
+        "GetExplanationUnfinalized",
+        "GetOffsetsAndFactorsExplanation",
+        "FinalizeValue",
+        "GetExplanationFinalizePart",
+        "GetAdditionalOffsetsAndFactorsExplanation",
+        "GetExplanationFull",
+        "ShouldShowFor",
+        "IsDisabledFor",
+        "GetStatDrawEntryLabel",
+        "InfoTextLineFromGear",
+        "StatOffsetFromGear",
+        "RelevantGear",
+        "GearAffectsStat",
+        "GearHasCompsThatAffectStat",
+        "GetBaseValueFor",
+        "ValueToStringFor",
+        "ValueToString",
+        "GetInfoCardHyperlinks",
+        "ScaleFactor",
+        "DisplayTradeStats",
+        "TryClearCache",
+        "ClearCacheForThing",
+        "DeleteStatCache",
+        ".ctor",
+        "<GetOffsetsAndFactorsExplanation>b__13_1",
+        "<GetOffsetsAndFactorsExplanation>b__13_3",
+        "<GetOffsetsAndFactorsExplanation>b__13_2",
+        "<GetOffsetsAndFactorsExplanation>b__13_4",
+        "<GetOffsetsAndFactorsExplanation>b__13_5",
+        "<GetOffsetsAndFactorsExplanation>b__13_6"
+      ]
+    },
     "RimWorld.StorytellerUtility": {
       "token": "0x02001e8e",
       "row_offset": 7942354,
       "field_count": 23,
-      "method_count": 13,
+      "method_count": 12,
       "constants": {
         "GlobalPointsMinRangeFloor": {
           "value": 35,
@@ -2341,7 +3856,6 @@
         "AllyIncidentFraction",
         "ShowFutureIncidentsDebugLogFloatMenu",
         "DebugLogTestFutureIncidents",
-        "DebugLogTestFutureIncidents",
         "DebugLogIncidentsInternal",
         "DebugGetFutureIncidents",
         "DebugLogTestIncidentTargets",
@@ -2352,7 +3866,7 @@
       "token": "0x020011dd",
       "row_offset": 7877374,
       "field_count": 8,
-      "method_count": 6,
+      "method_count": 5,
       "constants": {
         "NoMedicinePotency": {
           "value": 0.30000001192092896,
@@ -2398,17 +3912,72 @@
       "key_methods": [
         "DoTend",
         "CalculateBaseTendQuality",
-        "CalculateBaseTendQuality",
         "GetOptimalHediffsToTendWithSingleTreatment",
         "SortByTendPriority",
         ".cctor"
+      ]
+    },
+    "RimWorld.TradeUtility": {
+      "token": "0x02002fdc",
+      "row_offset": 8030954,
+      "field_count": 4,
+      "method_count": 16,
+      "constants": {
+        "MinimumBuyPrice": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x0400b365"
+        },
+        "MinimumSellPrice": {
+          "value": 0.009999999776482582,
+          "element_type": "r4",
+          "raw_hex": "0ad7233c",
+          "token": "0x0400b366"
+        },
+        "PriceFactorBuy_Global": {
+          "value": 1.399999976158142,
+          "element_type": "r4",
+          "raw_hex": "3333b33f",
+          "token": "0x0400b367"
+        },
+        "PriceFactorSell_Global": {
+          "value": 0.6000000238418579,
+          "element_type": "r4",
+          "raw_hex": "9a99193f",
+          "token": "0x0400b368"
+        }
+      },
+      "key_fields": [
+        "MinimumBuyPrice",
+        "MinimumSellPrice",
+        "PriceFactorBuy_Global",
+        "PriceFactorSell_Global"
+      ],
+      "key_methods": [
+        "EverPlayerSellable",
+        "PlayerSellableNow",
+        "SpawnDropPod",
+        "AllLaunchableThingsForTrade",
+        "AllSellableColonyPawns",
+        "ThingFromStockToMergeWith",
+        "LaunchThingsOfType",
+        "LaunchSilver",
+        "PlayerHomeMapWithMostLaunchableSilver",
+        "ColonyHasEnoughSilver",
+        "CheckInteractWithTradersTeachOpportunity",
+        "GetPricePlayerSell",
+        "GetPricePlayerBuy",
+        "TotalMarketValue",
+        "CheckGiveTraderQuest",
+        "ReceiveQuestFromTrader"
       ]
     },
     "RimWorld.WeatherEvent_LightningStrike": {
       "token": "0x020021b7",
       "row_offset": 7958534,
       "field_count": 3,
-      "method_count": 6,
+      "method_count": 5,
       "constants": {},
       "key_fields": [
         "strikeLoc",
@@ -2416,7 +3985,6 @@
         "LightningMat"
       ],
       "key_methods": [
-        ".ctor",
         ".ctor",
         "FireEvent",
         "DoStrike",
@@ -2466,6 +4034,30 @@
         ".cctor"
       ]
     },
+    "RimWorld.WeatherOverlay_SandHard": {
+      "token": "0x020021c6",
+      "row_offset": 7958834,
+      "field_count": 8,
+      "method_count": 5,
+      "constants": {},
+      "key_fields": [
+        "color",
+        "CloudLayer",
+        "ParticleLayer",
+        "speedCurve",
+        "panner0",
+        "panner1",
+        "panner2",
+        "panner3"
+      ],
+      "key_methods": [
+        "DrawOverlay",
+        "SetOverlayColor",
+        "TickOverlay",
+        ".ctor",
+        ".cctor"
+      ]
+    },
     "RimWorld.WeatherOverlay_SnowHard": {
       "token": "0x020021c8",
       "row_offset": 7958874,
@@ -2478,6 +4070,112 @@
       "key_methods": [
         ".ctor",
         ".cctor"
+      ]
+    },
+    "Verse.AI.MentalBreaker": {
+      "token": "0x02000f69",
+      "row_offset": 7864814,
+      "field_count": 14,
+      "method_count": 32,
+      "constants": {
+        "CheckInterval": {
+          "value": 150,
+          "element_type": "i4",
+          "raw_hex": "96000000",
+          "token": "0x0400466a"
+        },
+        "ExtremeBreakMTBDays": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x0400466b"
+        },
+        "MajorBreakMTBDays": {
+          "value": 0.800000011920929,
+          "element_type": "r4",
+          "raw_hex": "cdcc4c3f",
+          "token": "0x0400466c"
+        },
+        "MinorBreakMTBDays": {
+          "value": 4,
+          "element_type": "r4",
+          "raw_hex": "00008040",
+          "token": "0x0400466d"
+        },
+        "MinTicksBelowToBreak": {
+          "value": 2000,
+          "element_type": "i4",
+          "raw_hex": "d0070000",
+          "token": "0x0400466e"
+        },
+        "MinTicksSinceRecoveryToBreak": {
+          "value": 15000,
+          "element_type": "i4",
+          "raw_hex": "983a0000",
+          "token": "0x0400466f"
+        },
+        "MajorBreakMoodFraction": {
+          "value": 0.5714285969734192,
+          "element_type": "r4",
+          "raw_hex": "2549123f",
+          "token": "0x04004670"
+        },
+        "ExtremeBreakMoodFraction": {
+          "value": 0.1428571492433548,
+          "element_type": "r4",
+          "raw_hex": "2549123e",
+          "token": "0x04004671"
+        }
+      },
+      "key_fields": [
+        "pawn",
+        "ticksUntilCanDoMentalBreak",
+        "ticksBelowExtreme",
+        "ticksBelowMajor",
+        "ticksBelowMinor",
+        "CheckInterval",
+        "ExtremeBreakMTBDays",
+        "MajorBreakMTBDays",
+        "MinorBreakMTBDays",
+        "MinTicksBelowToBreak",
+        "MinTicksSinceRecoveryToBreak",
+        "MajorBreakMoodFraction",
+        "ExtremeBreakMoodFraction",
+        "tmpThoughts"
+      ],
+      "key_methods": [
+        "get_BreakThresholdExtreme",
+        "get_BreakThresholdMajor",
+        "get_BreakThresholdMinor",
+        "get_CanDoRandomMentalBreaks",
+        "get_BreakExtremeIsImminent",
+        "get_BreakMajorIsImminent",
+        "get_BreakMinorIsImminent",
+        "get_BreakExtremeIsApproaching",
+        "get_Blocked",
+        "get_CurMood",
+        "get_CurrentPossibleMoodBreaks",
+        "get_ChooseAnomalyBreak",
+        "get_CurrentDesiredMoodBreakIntensity",
+        ".ctor",
+        "Reset",
+        "ExposeData",
+        "GetBreaksForIntensity",
+        "MentalBreakerTickInterval",
+        "TestMoodMentalBreak",
+        "TryDoRandomMoodCausedMentalBreak",
+        "TryDoMentalBreak",
+        "TryGetRandomMentalBreak",
+        "CanHaveMentalBreak",
+        "RandomFinalStraw",
+        "Notify_RecoveredFromMentalState",
+        "MentalBreakThresholdFor",
+        "DebugString",
+        "LogPossibleMentalBreaks",
+        ".cctor",
+        "<TryDoRandomMoodCausedMentalBreak>b__46_0",
+        "<TryGetRandomMentalBreak>b__48_0",
+        "<DebugString>b__54_0"
       ]
     },
     "Verse.ArmorUtility": {
@@ -2508,11 +4206,79 @@
         "ApplyArmor"
       ]
     },
+    "Verse.CompGlower": {
+      "token": "0x02000415",
+      "row_offset": 7806814,
+      "field_count": 9,
+      "method_count": 23,
+      "constants": {},
+      "key_fields": [
+        "visibleColorTextfields",
+        "editableColorTextfields",
+        "visibleDebugColorTextfields",
+        "editableDebugColorTextfields",
+        "ColorClipboard",
+        "glowOnInt",
+        "glowColorOverride",
+        "glowRadiusOverride",
+        "tmpExtraGlowers"
+      ],
+      "key_methods": [
+        "get_Props",
+        "get_GlowColor",
+        "set_GlowColor",
+        "get_GlowRadius",
+        "set_GlowRadius",
+        "get_ShouldBeLitNow",
+        "get_Glows",
+        "get_HasGlowColorOverride",
+        "UpdateLit",
+        "ForceRegister",
+        "PostSpawnSetup",
+        "PostSwapMap",
+        "PostMapInit",
+        "RefreshGlower",
+        "ReceiveCompSignal",
+        "PostExposeData",
+        "PostDeSpawn",
+        "ExtraSelectedGlowers",
+        "CompGetGizmosExtra",
+        "SetGlowColorInternal",
+        ".ctor",
+        ".cctor",
+        "<>n__0"
+      ]
+    },
+    "Verse.CoverUtility": {
+      "token": "0x02000d66",
+      "row_offset": 7854514,
+      "field_count": 1,
+      "method_count": 6,
+      "constants": {
+        "CoverPercent_Corner": {
+          "value": 0.75,
+          "element_type": "r4",
+          "raw_hex": "0000403f",
+          "token": "0x04003faf"
+        }
+      },
+      "key_fields": [
+        "CoverPercent_Corner"
+      ],
+      "key_methods": [
+        "CalculateCoverGiverSet",
+        "CalculateOverallBlockChance",
+        "TryFindAdjustedCoverInCell",
+        "BaseBlockChance",
+        "TotalSurroundingCoverScore",
+        "ThingCovered"
+      ]
+    },
     "Verse.DamageWorker_AddInjury": {
       "token": "0x0200066c",
       "row_offset": 7818794,
       "field_count": 0,
-      "method_count": 15,
+      "method_count": 14,
       "constants": {},
       "key_fields": [],
       "key_methods": [
@@ -2522,7 +4288,6 @@
         "ApplyDamageToPart",
         "ApplySpecialEffectsToPart",
         "FinalizeAndAddInjury",
-        "FinalizeAndAddInjury",
         "CheckDuplicateDamageToOuterParts",
         "IsHeadshot",
         "GetExactPartFromDamageInfo",
@@ -2530,6 +4295,34 @@
         "PlayWoundedVoiceSound",
         "ReduceDamageToPreserveOutsideParts",
         "ShouldReduceDamageToPreservePart",
+        ".ctor"
+      ]
+    },
+    "Verse.DamageWorker_Blunt": {
+      "token": "0x02000670",
+      "row_offset": 7818874,
+      "field_count": 0,
+      "method_count": 5,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "ChooseHitPart",
+        "ApplySpecialEffectsToPart",
+        "StunChances",
+        "InSameBranch",
+        ".ctor"
+      ]
+    },
+    "Verse.DamageWorker_Cut": {
+      "token": "0x02000674",
+      "row_offset": 7818954,
+      "field_count": 0,
+      "method_count": 3,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "ChooseHitPart",
+        "ApplySpecialEffectsToPart",
         ".ctor"
       ]
     },
@@ -2543,6 +4336,18 @@
       "key_methods": [
         "Apply",
         "ExplosionAffectCell",
+        ".ctor"
+      ]
+    },
+    "Verse.DamageWorker_Frostbite": {
+      "token": "0x02000677",
+      "row_offset": 7819014,
+      "field_count": 0,
+      "method_count": 2,
+      "constants": {},
+      "key_fields": [],
+      "key_methods": [
+        "ApplySpecialEffectsToPart",
         ".ctor"
       ]
     },
@@ -2622,7 +4427,7 @@
       "token": "0x0200040a",
       "row_offset": 7806594,
       "field_count": 14,
-      "method_count": 13,
+      "method_count": 12,
       "constants": {},
       "key_fields": [
         "def",
@@ -2650,7 +4455,6 @@
         "get_AddedScale",
         "Setup",
         "TimeInterval",
-        "Draw",
         "Draw",
         "ForceSpawnTick",
         "GetPosition"
@@ -2712,6 +4516,138 @@
         "GetPosition"
       ]
     },
+    "Verse.GasGrid": {
+      "token": "0x0200042d",
+      "row_offset": 7807294,
+      "field_count": 20,
+      "method_count": 28,
+      "constants": {
+        "MaxGasPerCell": {
+          "value": 255,
+          "element_type": "i4",
+          "raw_hex": "ff000000",
+          "token": "0x040017db"
+        },
+        "EstimatedMaxGasPerCell": {
+          "value": 48,
+          "element_type": "i4",
+          "raw_hex": "30000000",
+          "token": "0x040017dc"
+        },
+        "CellsToDissipatePerTickFactor": {
+          "value": 0.015625,
+          "element_type": "r4",
+          "raw_hex": "0000803c",
+          "token": "0x040017dd"
+        },
+        "CellsToDiffusePerTickFactor": {
+          "value": 0.03125,
+          "element_type": "r4",
+          "raw_hex": "0000003d",
+          "token": "0x040017de"
+        },
+        "VacuumDissipatePerTickFactor": {
+          "value": 25,
+          "element_type": "r4",
+          "raw_hex": "0000c841",
+          "token": "0x040017df"
+        },
+        "MaxOverflowFloodfillRadius": {
+          "value": 40,
+          "element_type": "r4",
+          "raw_hex": "00002042",
+          "token": "0x040017e0"
+        },
+        "DissipationAmount_BlindSmoke": {
+          "value": 4,
+          "element_type": "i4",
+          "raw_hex": "04000000",
+          "token": "0x040017e1"
+        },
+        "DissipationAmount_ToxGas": {
+          "value": 3,
+          "element_type": "i4",
+          "raw_hex": "03000000",
+          "token": "0x040017e2"
+        },
+        "DissipationAmount_RotStink": {
+          "value": 4,
+          "element_type": "i4",
+          "raw_hex": "04000000",
+          "token": "0x040017e3"
+        },
+        "DissipationAmount_DeadlifeDust": {
+          "value": 3,
+          "element_type": "i4",
+          "raw_hex": "03000000",
+          "token": "0x040017e4"
+        },
+        "MinDiffusion": {
+          "value": 17,
+          "element_type": "i4",
+          "raw_hex": "11000000",
+          "token": "0x040017e5"
+        },
+        "AnyGasCheckIntervalTicks": {
+          "value": 600,
+          "element_type": "i4",
+          "raw_hex": "58020000",
+          "token": "0x040017e6"
+        }
+      },
+      "key_fields": [
+        "gasDensity",
+        "map",
+        "cycleIndexDiffusion",
+        "cycleIndexDissipation",
+        "cardinalDirections",
+        "cellsInRandomOrder",
+        "anyGasEverAdded",
+        "MaxGasPerCell",
+        "EstimatedMaxGasPerCell",
+        "CellsToDissipatePerTickFactor",
+        "CellsToDiffusePerTickFactor",
+        "VacuumDissipatePerTickFactor",
+        "MaxOverflowFloodfillRadius",
+        "DissipationAmount_BlindSmoke",
+        "DissipationAmount_ToxGas",
+        "DissipationAmount_RotStink",
+        "DissipationAmount_DeadlifeDust",
+        "MinDiffusion",
+        "AnyGasCheckIntervalTicks",
+        "beqCells"
+      ],
+      "key_methods": [
+        "get_CalculateGasEffects",
+        ".ctor",
+        "RecalculateEverHadGas",
+        "Tick",
+        "AnyGasAt",
+        "DensityAt",
+        "DensityPercentAt",
+        "AddGas",
+        "AdjustedDensity",
+        "DensitiesAt",
+        "Notify_ThingSpawned",
+        "GetDirect",
+        "SetDirect",
+        "Overflow",
+        "EstimateGasDiffusion",
+        "TryDissipateGases",
+        "TryDiffuseGases",
+        "TryDiffuseIndividualGas",
+        "GasCanMoveTo",
+        "EqualizeGasThroughBuilding",
+        "ClearCellUnsafe",
+        "Debug_ClearAll",
+        "Debug_FillAll",
+        "ExposeData",
+        ".cctor",
+        "<EqualizeGasThroughBuilding>g__VisitCell|46_0",
+        "<ExposeData>b__50_0",
+        "<ExposeData>b__50_1"
+      ]
+    },
     "Verse.GenExplosion": {
       "token": "0x02000d05",
       "row_offset": 7852574,
@@ -2735,7 +4671,7 @@
       "token": "0x02000536",
       "row_offset": 7812594,
       "field_count": 7,
-      "method_count": 33,
+      "method_count": 28,
       "constants": {
         "VacuumTemperatureEqualizationFactor": {
           "value": 0.10000000149011612,
@@ -2758,13 +4694,9 @@
         "MinTemperatureAtTile",
         "MaxTemperatureAtTile",
         "ComfortableTemperatureRange",
-        "ComfortableTemperatureRange",
-        "ComfortableTemperatureRange",
-        "SafeTemperatureRange",
         "SafeTemperatureRange",
         "SafeTemperatureAtCell",
         "ComfortableTemperatureAtCell",
-        "SafeTemperatureRange",
         "GetTemperatureForCell",
         "TryGetTemperatureForCell",
         "TryGetDirectAirTemperatureForCell",
@@ -2777,7 +4709,6 @@
         "TwelfthsInAverageTemperatureRange",
         "EarliestTwelfthInAverageTemperatureRange",
         "PushHeat",
-        "PushHeat",
         "ControlTemperatureTempChange",
         "EqualizeTemperaturesThroughBuilding",
         "RotRateAtTemperature",
@@ -2789,11 +4720,306 @@
         ".cctor"
       ]
     },
+    "Verse.GlowGrid": {
+      "token": "0x0200041d",
+      "row_offset": 7806974,
+      "field_count": 21,
+      "method_count": 19,
+      "constants": {
+        "AlphaOfOverlit": {
+          "value": 1,
+          "element_type": "i4",
+          "raw_hex": "01000000",
+          "token": "0x04001791"
+        },
+        "GameGlowLitThreshold": {
+          "value": 0.30000001192092896,
+          "element_type": "r4",
+          "raw_hex": "9a99993e",
+          "token": "0x04001792"
+        },
+        "GameGlowOverlitThreshold": {
+          "value": 0.8999999761581421,
+          "element_type": "r4",
+          "raw_hex": "6666663f",
+          "token": "0x04001793"
+        },
+        "GroundGameGlowFactor": {
+          "value": 3.5999999046325684,
+          "element_type": "r4",
+          "raw_hex": "66666640",
+          "token": "0x04001794"
+        },
+        "MaxGameGlowFromNonOverlitGroundLights": {
+          "value": 0.5,
+          "element_type": "r4",
+          "raw_hex": "0000003f",
+          "token": "0x04001795"
+        },
+        "MaxLightRadius": {
+          "value": 40,
+          "element_type": "i4",
+          "raw_hex": "28000000",
+          "token": "0x04001796"
+        },
+        "MaxLightDiameter": {
+          "value": 81,
+          "element_type": "i4",
+          "raw_hex": "51000000",
+          "token": "0x04001797"
+        },
+        "MaxLightCells": {
+          "value": 6561,
+          "element_type": "i4",
+          "raw_hex": "a1190000",
+          "token": "0x04001798"
+        }
+      },
+      "key_fields": [
+        "map",
+        "indices",
+        "glowPool",
+        "lights",
+        "lightBlockers",
+        "dirtyCells",
+        "accumulatedGlow",
+        "accumulatedGlowNoCavePlants",
+        "litGlowers",
+        "litTerrain",
+        "anyDirtyCell",
+        "anyDirtyLight",
+        "hasRunInitially",
+        "AlphaOfOverlit",
+        "GameGlowLitThreshold",
+        "GameGlowOverlitThreshold",
+        "GroundGameGlowFactor",
+        "MaxGameGlowFromNonOverlitGroundLights",
+        "MaxLightRadius",
+        "MaxLightDiameter",
+        "MaxLightCells"
+      ],
+      "key_methods": [
+        ".ctor",
+        "GetAccumulatedGlowAt",
+        "VisualGlowAt",
+        "GroundGlowAt",
+        "PsychGlowAt",
+        "PsychGlowAtGlow",
+        "RegisterGlower",
+        "DeRegisterGlower",
+        "GetGlowerIndex",
+        "RegisterTerrain",
+        "DeregisterTerrain",
+        "GlowGridUpdate_First",
+        "DirtyCell",
+        "LightBlockerAdded",
+        "LightBlockerRemoved",
+        "DirtyLightsAround",
+        "DevPrintLightIdsAffectingCell",
+        "DevDirtyRect",
+        "Dispose"
+      ]
+    },
+    "Verse.PathFinder": {
+      "token": "0x020005bc",
+      "row_offset": 7815274,
+      "field_count": 22,
+      "method_count": 31,
+      "constants": {
+        "DefaultMoveTicksCardinal": {
+          "value": 13,
+          "element_type": "i4",
+          "raw_hex": "0d000000",
+          "token": "0x04001f43"
+        },
+        "DefaultMoveTicksDiagonal": {
+          "value": 18,
+          "element_type": "i4",
+          "raw_hex": "12000000",
+          "token": "0x04001f44"
+        },
+        "DiagonalMoveFactor": {
+          "value": 1.4142099618911743,
+          "element_type": "r4",
+          "raw_hex": "d504b53f",
+          "token": "0x04001f45"
+        },
+        "HeuristicScaleAnimal": {
+          "value": 1.75,
+          "element_type": "r4",
+          "raw_hex": "0000e03f",
+          "token": "0x04001f46"
+        }
+      },
+      "key_fields": [
+        "map",
+        "mapData",
+        "batches",
+        "immediateBatch",
+        "workQueue",
+        "scheduledPathJobs",
+        "scheduledGridJobs",
+        "pathJobOutputs",
+        "pathUniqueStates",
+        "gridJobOutputs",
+        "gridJobLookup",
+        "tmpCurrentWork",
+        "disposed",
+        "DefaultMoveTicksCardinal",
+        "DefaultMoveTicksDiagonal",
+        "DiagonalMoveFactor",
+        "HeuristicScaleAnimal",
+        "HeuristicScaleAI",
+        "cachedProviders",
+        "cachedDoors",
+        "cachedPawns",
+        "cachedTick"
+      ],
+      "key_methods": [
+        "get_MapData",
+        ".ctor",
+        "PathFinderTick",
+        "ComputeWorkThisTick",
+        "FinalizeRecyclePathJobData",
+        "RecycleGridJobData",
+        "ScheduleBatchedPathJobs",
+        "GetDoorBlockedJob",
+        "ScheduleGridJobs",
+        "ScheduleGridJob",
+        "ForceCompleteScheduledJobs",
+        "EmitPath",
+        "GetOrCreateGridJobOutput",
+        "GetOrCreatePathJobUniqueState",
+        "GetOrCreatePathJobOutput",
+        "CreateRequest",
+        "PushRequest",
+        "DetermineHeuristicStrength",
+        "FindPathNow",
+        "ParameterizeDoorBlockedJob",
+        "EnsureDoorsPawnsCached",
+        "ParameterizePathJob",
+        "MakeDestination",
+        "CalculateDestinationRect",
+        "ResolveCanBash",
+        "LogPathfinderState",
+        "LogGridCellResult",
+        "OnDraw",
+        "OnGUI",
+        "Dispose",
+        ".cctor"
+      ]
+    },
+    "Verse.Pawn_HealthTracker": {
+      "token": "0x020007e2",
+      "row_offset": 7826274,
+      "field_count": 25,
+      "method_count": 54,
+      "constants": {
+        "CrawlingManipulationRequirement": {
+          "value": 0.15000000596046448,
+          "element_type": "r4",
+          "raw_hex": "9a99193e",
+          "token": "0x04002706"
+        },
+        "CrawlingAgeRequirement": {
+          "value": 8,
+          "element_type": "i4",
+          "raw_hex": "08000000",
+          "token": "0x04002707"
+        }
+      },
+      "key_fields": [
+        "CrawlingManipulationRequirement",
+        "CrawlingAgeRequirement",
+        "BloodFilthDropDistanceRangeFromBleedRate",
+        "pawn",
+        "healthState",
+        "woundedEffecter",
+        "deflectionEffecter",
+        "forceDowned",
+        "beCarriedByCaravanIfSick",
+        "killedByRitual",
+        "lastReceivedNeuralSuperchargeTick",
+        "overrideDeathOnDownedChance",
+        "lastSmearDropPos",
+        "isBeingKilled",
+        "couldCrawl",
+        "hediffSet",
+        "capacities",
+        "surgeryBills",
+        "summaryHealth",
+        "immunity",
+        "tmpMechInjuries",
+        "tmpHediffInjuries",
+        "tmpHediffMissing",
+        "tmpHediffs",
+        "tmpRemovedHediffs"
+      ],
+      "key_methods": [
+        "get_State",
+        "get_Downed",
+        "get_Dead",
+        "get_LethalDamageThreshold",
+        "get_CanBleed",
+        "get_InPainShock",
+        "get_CanCrawlOrMove",
+        "get_CanCrawl",
+        ".ctor",
+        "Reset",
+        "ExposeData",
+        "AddHediff",
+        "GetOrAddHediff",
+        "RemoveHediff",
+        "RemoveAllHediffs",
+        "Notify_HediffChanged",
+        "Notify_UsedVerb",
+        "Notify_Spawned",
+        "Notify_PawnCorpseDestroyed",
+        "PreApplyDamage",
+        "PostApplyDamage",
+        "RestorePart",
+        "RestorePartRecursiveInt",
+        "FactorForDamage",
+        "CheckForStateChange",
+        "ShouldBeDeathrestingOrInComa",
+        "get_DisabledWorkTypes",
+        "ShouldBeDowned",
+        "ShouldBeDead",
+        "ShouldBeDeadFromRequiredCapacity",
+        "ShouldBeDeadFromLethalDamageThreshold",
+        "WouldLosePartAfterAddingHediff",
+        "WouldDieAfterAddingHediff",
+        "WouldBeDownedAfterAddingHediff",
+        "SetDead"
+      ]
+    },
+    "Verse.SectionLayer_SunShadows": {
+      "token": "0x02000488",
+      "row_offset": 7809114,
+      "field_count": 3,
+      "method_count": 8,
+      "constants": {},
+      "key_fields": [
+        "LowVertexColor",
+        "frame",
+        "cachedRect"
+      ],
+      "key_methods": [
+        "get_Visible",
+        ".ctor",
+        "ShouldDrawDynamic",
+        "GetBoundaryRect",
+        "DrawLayer",
+        "Regenerate",
+        "GetSunShadowsViewRect",
+        ".cctor"
+      ]
+    },
     "Verse.ShaderDatabase": {
       "token": "0x02000160",
       "row_offset": 7792954,
       "field_count": 65,
-      "method_count": 8,
+      "method_count": 5,
       "constants": {},
       "key_fields": [
         "Cutout",
@@ -2834,9 +5060,6 @@
       ],
       "key_methods": [
         "get_DefaultShader",
-        "LoadShader",
-        "LoadShader",
-        "LoadShader",
         "LoadShader",
         "TryGetUIShader",
         "TryLoadShader",
@@ -2888,6 +5111,41 @@
       ],
       "key_methods": [
         ".cctor"
+      ]
+    },
+    "Verse.ShotReport": {
+      "token": "0x02000d6c",
+      "row_offset": 7854634,
+      "field_count": 12,
+      "method_count": 12,
+      "constants": {},
+      "key_fields": [
+        "target",
+        "distance",
+        "covers",
+        "coversOverallBlockChance",
+        "factorFromShooterAndDist",
+        "factorFromEquipment",
+        "factorFromTargetSize",
+        "factorFromWeather",
+        "forcedMissRadius",
+        "offsetFromDarkness",
+        "factorFromCoveringGas",
+        "shootLine"
+      ],
+      "key_methods": [
+        "get_FactorFromPosture",
+        "get_FactorFromExecution",
+        "get_AimOnTargetChance_StandardTarget",
+        "get_AimOnTargetChance_IgnoringPosture",
+        "get_AimOnTargetChance",
+        "get_PassCoverChance",
+        "get_TotalEstimatedHitChance",
+        "get_ShootLine",
+        "HitReportFor",
+        "HitFactorFromShooter",
+        "GetTextReadout",
+        "GetRandomCoverToMissInto"
       ]
     },
     "Verse.SkyColorSet": {
@@ -2954,6 +5212,96 @@
         "GetOverridenShadowVector",
         "DebugString",
         ".cctor"
+      ]
+    },
+    "Verse.SkyOverlay": {
+      "token": "0x02000546",
+      "row_offset": 7812914,
+      "field_count": 1,
+      "method_count": 10,
+      "constants": {},
+      "key_fields": [
+        "<ForcedOverlayColor>k__BackingField"
+      ],
+      "key_methods": [
+        "get_ForcedOverlayColor",
+        "set_ForcedOverlayColor",
+        "DrawWorldOverlay",
+        "DrawScreenOverlay",
+        "Reset",
+        "TickOverlay",
+        "DrawOverlay",
+        "SetOverlayColor",
+        "ToString",
+        ".ctor"
+      ]
+    },
+    "Verse.TickManager": {
+      "token": "0x02000350",
+      "row_offset": 7802874,
+      "field_count": 20,
+      "method_count": 30,
+      "constants": {
+        "WorstAllowedFPS": {
+          "value": 22,
+          "element_type": "r4",
+          "raw_hex": "0000b041",
+          "token": "0x04001432"
+        }
+      },
+      "key_fields": [
+        "UltraSpeedBoost",
+        "ticksGameInt",
+        "gameStartAbsTick",
+        "realTimeToTickThrough",
+        "curTimeSpeed",
+        "prePauseTimeSpeed",
+        "startingYearInt",
+        "clock",
+        "lastSettleTicksInt",
+        "tickListNormal",
+        "tickListRare",
+        "tickListLong",
+        "slower",
+        "lastAutoScreenshot",
+        "ticksThisFrame",
+        "rawTickTimeAverage",
+        "smoothedTickTimeAverage",
+        "WorstAllowedFPS",
+        "lastNothingHappeningCheckTick",
+        "nothingHappeningCached"
+      ],
+      "key_methods": [
+        "get_TicksGame",
+        "get_TicksAbs",
+        "get_TicksSinceSettle",
+        "get_SettleTick",
+        "get_StartingYear",
+        "get_TickRateMultiplier",
+        "get_TicksThisFrame",
+        "get_CurTimePerTick",
+        "get_Paused",
+        "get_ForcePaused",
+        "get_PlayerCanControl",
+        "get_NotPlaying",
+        "get_CurTimeSpeed",
+        "set_CurTimeSpeed",
+        "get_HasSettledNewColony",
+        "get_MeanTickTime",
+        "TogglePaused",
+        "Pause",
+        "NothingHappeningInGame",
+        "ExposeData",
+        "RegisterAllTickabilityFor",
+        "DeRegisterAllTickabilityFor",
+        "TickListFor",
+        "TickManagerUpdate",
+        "DoSingleTick",
+        "RemoveAllFromMap",
+        "DebugSetTicksGame",
+        "Notify_GeneratedPotentiallyHostileMap",
+        "ResetSettlementTicks",
+        ".ctor"
       ]
     }
   }

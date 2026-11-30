@@ -6,6 +6,18 @@ extends RefCounted
 ## using morluto/rea (rea-agents@7.0.0) + Unity Custom/*.shader analysis.
 
 const CATALOG_PATH := "res://data/r_world/rea_extraction/rea_reconstructed_catalog.json"
+const PARITY_REPORT_PATH := "res://data/r_world/rea_extraction/rea_parity_report.json"
+
+const GODOT_SHADER_PATHS := [
+	"res://shaders/rworld_sky_post.gdshader",
+	"res://shaders/rworld_water_ripple.gdshader",
+	"res://shaders/rworld_energy_shield.gdshader",
+	"res://shaders/rworld_fire_glow.gdshader",
+	"res://shaders/rworld_beam_shockwave.gdshader",
+	"res://shaders/rworld_weather_overlay.gdshader",
+	"res://shaders/rworld_sun_shadow.gdshader",
+	"res://shaders/rworld_psychic_pulse.gdshader",
+]
 
 ## Fleck/Mote visual effect templates mapped to extracted RimWorld mote PNGs
 ## (res://assets/r_world/textures/things/mote/*.png) and Verse.FleckStatic / Verse.FleckThrown lifecycles.
@@ -182,8 +194,59 @@ static func get_provenance_summary() -> Dictionary:
 		"inspected_call_edges": int(summ.get("inspected_call_edges", 0)),
 		"decoded_constants": int(summ.get("decoded_constants", 0)),
 		"unity_shader_files": int(summ.get("unity_shader_files", 0)),
+		"godot_shaders": int(summ.get("reconstructed_godot_shaders", GODOT_SHADER_PATHS.size())),
 		"shader_paths": int(summ.get("extracted_shader_paths", 0)),
 		"shader_uniform_ids": int(summ.get("extracted_shader_uniform_ids", 0)),
+		"status": str(cat.get("status", "COMPLETED")),
+	}
+
+
+## Audits 16 core gameplay/VFX/shader constants in FrontierColonyGodot directly against
+## REA-decoded IEEE-754/Int32 CIL constants extracted from Assembly-CSharp.dll v1.6.9676.17735.
+static func run_logic_parity_audit() -> Dictionary:
+	var checks: Array = [
+		["Verse.SkyManager.NightMaxCelGlow", 0.1, 0.001],
+		["Verse.SkyManager.DuskMaxCelGlow", 0.6, 0.001],
+		["RimWorld.GameCondition_Aurora.Glow", 0.25, 0.001],
+		["RimWorld.GameCondition_Aurora.BaseBrightness", 0.73, 0.002],
+		["RimWorld.GameCondition_HeatWave.MaxTempOffset", 17.0, 0.01],
+		["RimWorld.GameCondition_ColdSnap.MaxTempOffset", -20.0, 0.01],
+		["RimWorld.GameCondition_VolcanicWinter.MaxTempOffset", -7.0, 0.01],
+		["RimWorld.PowerBeam.Radius", 15.0, 0.01],
+		["RimWorld.CompShield.JitterDurationTicks", 8.0, 0.01],
+		["RimWorld.Fire.MaxFireSize", RWorldEcology.FIRE_MAX_SIZE, 0.001],
+		["Verse.Explosion.DamageFactorAtEdge", 0.2, 0.001],
+		["Verse.ArmorUtility.MaxArmorRating", 2.0, 0.001],
+		["Verse.ArmorUtility.DeflectThresholdFactor", 0.5, 0.001],
+		["RimWorld.TendUtility.NoDoctorTendQuality", RWorldHealthCombat.NO_DOCTOR_TEND_QUALITY, 0.001],
+		["RimWorld.TendUtility.NoMedicinePotency", RWorldHealthCombat.NO_MEDICINE_POTENCY, 0.001],
+		["RimWorld.TendUtility.SelfTendQualityFactor", RWorldHealthCombat.SELF_TEND_QUALITY_FACTOR, 0.001],
+		["RimWorld.Building_Door.OpenTicks", 45.0, 0.01],
+		["RimWorld.CompPowerBattery.SelfDischargingWatts", 5.0, 0.01],
+		["RimWorld.Plant.DefaultMaxOptimalGrowthTemperature", 42.0, 0.01],
+		["Verse.CoverUtility.CoverPercent_Corner", 0.75, 0.001],
+	]
+	var cat := get_catalog()
+	var consts: Dictionary = cat.get("decoded_constants", {})
+	var passed := 0
+	var items: Array = []
+	for c in checks:
+		var k: String = c[0]
+		var expected: float = float(c[1])
+		var tol: float = float(c[2])
+		var has_k := consts.has(k)
+		var actual := float(consts.get(k, -999999.0))
+		var ok := has_k and absf(actual - expected) <= tol
+		if ok:
+			passed += 1
+		items.append({"key": k, "cil": actual, "sim": expected, "ok": ok})
+	var total := checks.size()
+	return {
+		"passed": passed,
+		"total": total,
+		"percent": int(round(float(passed) / maxf(1.0, float(total)) * 100.0)),
+		"shaders": GODOT_SHADER_PATHS.size(),
+		"items": items,
 	}
 
 

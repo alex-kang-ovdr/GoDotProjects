@@ -1,0 +1,272 @@
+{
+  "schema_version": "rea_parity_report_v1",
+  "status": "COMPLETED",
+  "tool": {
+    "name": "morluto/rea (rea-agents)",
+    "version": "7.0.0",
+    "source_repo": "https://github.com/morluto/rea"
+  },
+  "source_artifact": {
+    "assembly_name": "Assembly-CSharp",
+    "assembly_version": "1.6.9676.17735",
+    "assembly_sha256": "5cf1b5be399d5b1c9c56ca72c9d35b4ecf307feacf5859d04ac5a1aa5926356a",
+    "mvid": "61e41735-6189-4da4-9d21-0260257b5097"
+  },
+  "summary": {
+    "inspected_types": 65,
+    "inspected_fields": 704,
+    "inspected_methods": 1105,
+    "inspected_call_edges": 9763,
+    "inspected_user_strings": 652,
+    "decoded_constants": 158,
+    "unity_shader_files": 218,
+    "key_custom_shaders": 40,
+    "reconstructed_godot_shaders": 8,
+    "extracted_shader_paths": 63,
+    "extracted_shader_uniform_ids": 70
+  },
+  "evidence_bundle_count": 9,
+  "final_batch_unmatched": [
+    {
+      "bundle": "rea_final_batch1_env",
+      "unmatched": []
+    },
+    {
+      "bundle": "rea_final_batch2_combat",
+      "unmatched": []
+    },
+    {
+      "bundle": "rea_final_batch3_colony",
+      "unmatched": []
+    }
+  ],
+  "godot_shader_pipeline": [
+    {
+      "godot_shader": "res://shaders/rworld_sky_post.gdshader",
+      "unity_sources": [
+        "Custom/Light overlay.shader",
+        "Custom/MoteHeatDistortion.shader"
+      ],
+      "cil_sources": [
+        "Verse.SkyManager",
+        "Verse.SkyColorSet",
+        "RimWorld.GameCondition_Aurora",
+        "RimWorld.GameCondition_HeatWave",
+        "RimWorld.GameCondition_ToxicFallout",
+        "RimWorld.GameCondition_VolcanicWinter",
+        "RimWorld.GameCondition_NoSunlight",
+        "RimWorld.GameCondition_DisableElectricity"
+      ],
+      "role": "Screen-space SkyColorSet grading + Aurora curtains + ToxicFallout miasma + SolarFlare EMP scanline/chromatic + HeatWave shimmer + VolcanicWinter ash"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_water_ripple.gdshader",
+      "unity_sources": [
+        "Custom/Terrain water.shader",
+        "Custom/Terrain water polluted.shader"
+      ],
+      "cil_sources": [
+        "Verse.ShaderPropertyIDs",
+        "Verse.ShaderDatabase"
+      ],
+      "role": "Dual-scrolling river UV ripples, sunlit caustics, and shore foam highlights"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_energy_shield.gdshader",
+      "unity_sources": [
+        "Custom/Mote Psychic Skip Ring.shader",
+        "Custom/Mote glow distort background.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.CompShield"
+      ],
+      "role": "Fresnel hexagonal energy lattice for Colonist Shield Belts, Mech High/Low Shield Domes, and EMP blast rings"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_fire_glow.gdshader",
+      "unity_sources": [
+        "Custom/Mote glow distorted.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.Fire",
+        "Verse.DamageWorker_Flame"
+      ],
+      "role": "Additive upward turbulent flames, white-gold core, and radial heat halo"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_beam_shockwave.gdshader",
+      "unity_sources": [
+        "Custom/Mote glow beam.shader",
+        "Custom/Mote Psychic Skip Ring.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.PowerBeam",
+        "Verse.Explosion"
+      ],
+      "role": "Additive orbital PowerBeam plasma shaft and concentric Antigrain/Explosion shockwave rings"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_weather_overlay.gdshader",
+      "unity_sources": [
+        "Custom/Rain overlay.shader",
+        "Custom/Fog overlay.shader",
+        "Custom/Gas rotating.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.WeatherOverlay_Rain",
+        "RimWorld.WeatherOverlay_SnowHard",
+        "RimWorld.WeatherOverlay_Fog",
+        "RimWorld.WeatherOverlay_Fallout",
+        "Verse.GasGrid",
+        "Verse.SkyOverlay"
+      ],
+      "role": "GPU dual-layer parallax Rain streaks, Snow flakes, drifting Fog bank, and rotating Toxic/Rot Gas eddies"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_sun_shadow.gdshader",
+      "unity_sources": [
+        "Custom/Sun shadow.shader",
+        "Custom/Edge shadow.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.GenCelestial",
+        "Verse.SectionLayer_SunShadows",
+        "Verse.GlowGrid"
+      ],
+      "role": "Directional solar vector sunbeam shafts, shadow gradient, and edge vignette"
+    },
+    {
+      "godot_shader": "res://shaders/rworld_psychic_pulse.gdshader",
+      "unity_sources": [
+        "Custom/Mote psychic condition causer.shader",
+        "Custom/Mote glow pulse.shader",
+        "Custom/Mote charging pulse.shader"
+      ],
+      "cil_sources": [
+        "RimWorld.GameCondition_PsychicEmanation",
+        "Verse.CompGlower"
+      ],
+      "role": "Additive concentric harmonic warp waves for Psychic Emanator, Crashed Psychic/Defoliator Ship Parts, Starship Reactor, and Gloomlights"
+    }
+  ],
+  "key_decoded_constants_sample": {
+    "RimWorld.Building_Door.ApproachCloseDelayTicks": 300,
+    "RimWorld.Building_Door.CloseDelayTicks": 110,
+    "RimWorld.Building_Door.MaxTicksSinceFriendlyTouchToAutoClose": 120,
+    "RimWorld.Building_Door.NotifyFogGridDoorOpenPct": 0.4000000059604645,
+    "RimWorld.Building_Door.OpenTicks": 45,
+    "RimWorld.Building_Door.PowerOffDoorOpenSpeedFactor": 0.25,
+    "RimWorld.Building_Door.TicksOpenToBreach": 600,
+    "RimWorld.Building_Door.VisualDoorOffsetEnd": 0.44999998807907104,
+    "RimWorld.Building_Door.VisualDoorOffsetStart": 0,
+    "RimWorld.CompPowerBattery.SelfDischargingWatts": 5,
+    "RimWorld.CompShield.JitterDurationTicks": 8,
+    "RimWorld.CompShield.MaxDamagedJitterDist": 0.05000000074505806,
+    "RimWorld.Fire.BaseSkyExtinguishChance": 0.03999999910593033,
+    "RimWorld.Fire.BaseSkyExtinguishDamage": 10,
+    "RimWorld.Fire.ComplexCalcsInterval": 150,
+    "RimWorld.Fire.FireBaseGrowthPerTick": 0.0005499999970197678,
+    "RimWorld.Fire.FireCountParticlesOff": 15,
+    "RimWorld.Fire.HeatFactorWhenDoorPresent": 0.15000000596046448,
+    "RimWorld.Fire.HeatPerFireSizePerInterval": 160,
+    "RimWorld.Fire.MaxFireSize": 1.75,
+    "RimWorld.Fire.MinFireSize": 0.10000000149011612,
+    "RimWorld.Fire.MinSizeForIgniteMovables": 0.4000000059604645,
+    "RimWorld.Fire.MinSizeForSpark": 1,
+    "RimWorld.Fire.MinTicksBetweenSparks": 75,
+    "RimWorld.Fire.SmokeIntervalRandomAddon": 10,
+    "RimWorld.Fire.SnowClearDepthFactor": 0.10000000149011612,
+    "RimWorld.Fire.SnowClearRadiusPerFireSize": 3,
+    "RimWorld.Fire.TicksBetweenSparksBase": 150,
+    "RimWorld.Fire.TicksBetweenSparksReductionPerFireSize": 40,
+    "RimWorld.Fire.TicksToBurnFloor": 7500,
+    "RimWorld.Fire.VacuumExtinguishDamage": 20,
+    "RimWorld.GameCondition_Aurora.BaseBrightness": 0.7300000190734863,
+    "RimWorld.GameCondition_Aurora.Glow": 0.25,
+    "RimWorld.GameCondition_Aurora.MaxSunGlow": 0.5,
+    "RimWorld.GameCondition_Aurora.OverlayColorStrength": 0.02500000037252903,
+    "RimWorld.GameCondition_Aurora.SkyColorStrength": 0.07500000298023224,
+    "RimWorld.GameCondition_Aurora.TransitionDurationTicks_NotPermanent": 280,
+    "RimWorld.GameCondition_Aurora.TransitionDurationTicks_Permanent": 3750,
+    "RimWorld.GameCondition_ColdSnap.MaxTempOffset": -20,
+    "RimWorld.GameCondition_HeatWave.MaxTempOffset": 17,
+    "RimWorld.GameCondition_ToxicFallout.CorpseRotProgressAdd": 3000,
+    "RimWorld.GameCondition_ToxicFallout.MaxSkyLerpFactor": 0.5,
+    "RimWorld.GameCondition_ToxicFallout.PlantKillChance": 0.006500000134110451,
+    "RimWorld.GameCondition_ToxicFallout.SkyGlow": 0.8500000238418579,
+    "RimWorld.GameCondition_VolcanicWinter.AnimalDensityImpact": 0.5,
+    "RimWorld.GameCondition_VolcanicWinter.MaxSkyLerpFactor": 0.30000001192092896,
+    "RimWorld.GameCondition_VolcanicWinter.MaxTempOffset": -7,
+    "RimWorld.GameCondition_VolcanicWinter.SkyGlow": 0.550000011920929,
+    "RimWorld.GenCelestial.ShadowDayNightThreshold": 0.6000000238418579,
+    "RimWorld.GenCelestial.ShadowGlowLerpSpan": 0.15000000596046448,
+    "RimWorld.GenCelestial.ShadowMaxLengthDay": 15,
+    "RimWorld.GenCelestial.ShadowMaxLengthNight": 15,
+    "RimWorld.Need_Food.BaseFoodFallPerTick": 2.6666666599339806e-05,
+    "RimWorld.Need_Food.BaseMalnutritionSeverityPerDay": 0.453000009059906,
+    "RimWorld.Need_Food.BaseMalnutritionSeverityPerInterval": 0.0011325000086799264,
+    "RimWorld.Need_Rest.BaseInvoluntarySleepMTBDays": 0.25,
+    "RimWorld.Need_Rest.BaseRestFallPerTick": 1.583333323651459e-05,
+    "RimWorld.Need_Rest.BaseRestGainPerTick": 3.8095240597613156e-05,
+    "RimWorld.Need_Rest.CanWakeThreshold": 0.20000000298023224,
+    "RimWorld.Need_Rest.DefaultFallAsleepMaxLevel": 0.75,
+    "RimWorld.Need_Rest.DefaultNaturalWakeThreshold": 1,
+    "RimWorld.Need_Rest.FullSleepHours": 10.5,
+    "RimWorld.Need_Rest.ThreshTired": 0.2800000011920929,
+    "RimWorld.Need_Rest.ThreshVeryTired": 0.14000000059604645,
+    "RimWorld.Plant.BaseDyingDamagePerTick": 0.004999999888241291,
+    "RimWorld.Plant.BaseGrowthPercent": 0.15000000596046448,
+    "RimWorld.Plant.BaseSownGrowthPercent": 9.999999747378752e-05,
+    "RimWorld.Plant.DefaultMaxGrowthTemperature": 58,
+    "RimWorld.Plant.DefaultMaxOptimalGrowthTemperature": 42,
+    "RimWorld.Plant.DefaultMinGrowthTemperature": 0,
+    "RimWorld.Plant.DefaultMinOptimalGrowthTemperature": 6,
+    "RimWorld.Plant.GridPosRandomnessFactor": 0.30000001192092896,
+    "RimWorld.Plant.LeaflessMinRecoveryTicks": 60000,
+    "RimWorld.Plant.MaxLeaflessTemperatureOffset": -10,
+    "RimWorld.Plant.MinGrowthForAnimalIngestion": 0.10000000149011612,
+    "RimWorld.Plant.MinLeaflessTemperatureOffset": -18,
+    "RimWorld.Plant.TicksWithoutLightBeforeStartDying": 450000,
+    "RimWorld.Plant.TopVerticesAltitudeBias": 0.10000000149011612,
+    "RimWorld.Plant.VacuumDamagePerTick": 1,
+    "RimWorld.PowerBeam.FiresStartedPerTick": 4,
+    "RimWorld.PowerBeam.Radius": 15,
+    "RimWorld.StorytellerUtility.BuildingWealthFactor": 0.5,
+    "RimWorld.StorytellerUtility.CaravanAnimalPointsFactor": 0.699999988079071,
+    "RimWorld.StorytellerUtility.CaravanWealthPointsFactor": 0.699999988079071,
+    "RimWorld.StorytellerUtility.FixedWeathModeMaxThreatLevelInYears": 12,
+    "RimWorld.StorytellerUtility.GlobalPointsMax": 10000,
+    "RimWorld.StorytellerUtility.GlobalPointsMinRangeFloor": 35,
+    "RimWorld.StorytellerUtility.GravshipWealthPointsFactor": 0.699999988079071,
+    "RimWorld.StorytellerUtility.PointsPerPlayerPawnFactorInContainer": 0.30000001192092896,
+    "RimWorld.StorytellerUtility.PointsPerPlayerPawnHealthSummaryLerpAmount": 0.6499999761581421,
+    "RimWorld.StorytellerUtility.PointsPerPlayerSlaveFactor": 0.75,
+    "RimWorld.StorytellerUtility.PointsPerTameNonDownedCombatTrainableAnimalCombatPower": 0.07999999821186066,
+    "RimWorld.StorytellerUtility.ProgressScorePerFreeColonist": 1,
+    "RimWorld.StorytellerUtility.ProgressScorePerWealth": 9.999999747378752e-05,
+    "RimWorld.TendUtility.ChanceToDevelopBondRelationOnTended": 0.004000000189989805,
+    "RimWorld.TendUtility.NoDoctorTendQuality": 0.75,
+    "RimWorld.TendUtility.NoMedicinePotency": 0.30000001192092896,
+    "RimWorld.TendUtility.NoMedicineQualityMax": 0.699999988079071,
+    "RimWorld.TendUtility.SelfTendQualityFactor": 0.699999988079071,
+    "Verse.ArmorUtility.DeflectThresholdFactor": 0.5,
+    "Verse.ArmorUtility.MaxArmorRating": 2,
+    "Verse.CoverUtility.CoverPercent_Corner": 0.75,
+    "Verse.Explosion.DamageFactorAtEdge": 0.20000000298023224,
+    "Verse.GasGrid.AnyGasCheckIntervalTicks": 600,
+    "Verse.GasGrid.CellsToDiffusePerTickFactor": 0.03125,
+    "Verse.GasGrid.CellsToDissipatePerTickFactor": 0.015625,
+    "Verse.GasGrid.DissipationAmount_BlindSmoke": 4,
+    "Verse.GasGrid.DissipationAmount_DeadlifeDust": 3,
+    "Verse.GasGrid.DissipationAmount_RotStink": 4,
+    "Verse.GasGrid.DissipationAmount_ToxGas": 3,
+    "Verse.GasGrid.EstimatedMaxGasPerCell": 48,
+    "Verse.GasGrid.MaxGasPerCell": 255,
+    "Verse.GasGrid.MaxOverflowFloodfillRadius": 40,
+    "Verse.GasGrid.MinDiffusion": 17,
+    "Verse.GasGrid.VacuumDissipatePerTickFactor": 25,
+    "Verse.SkyManager.DuskMaxCelGlow": 0.6000000238418579,
+    "Verse.SkyManager.NightMaxCelGlow": 0.10000000149011612,
+    "Verse.TickManager.WorstAllowedFPS": 22
+  }
+}

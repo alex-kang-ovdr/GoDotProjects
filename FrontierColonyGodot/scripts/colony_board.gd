@@ -262,19 +262,27 @@ var _defs_db: DefsDatabase
 var _def_tex_cache: Dictionary = {}
 var _rel_tex_cache: Dictionary = {}
 
-# REA GPU Shader Pipeline (morluto/rea reconstructed RimWorld shaders)
+# REA GPU Shader Pipeline (morluto/rea reconstructed 8 RimWorld GPU shaders)
 var _rea_fx_layer: Control
 var _sky_post_rect: ColorRect
 var _sky_post_mat: ShaderMaterial
+var _sun_shadow_rect: ColorRect
+var _sun_shadow_mat: ShaderMaterial
+var _weather_overlay_rect: ColorRect
+var _weather_overlay_mat: ShaderMaterial
 var _sh_sky_post: Shader
 var _sh_water_ripple: Shader
 var _sh_energy_shield: Shader
 var _sh_fire_glow: Shader
 var _sh_beam_shockwave: Shader
+var _sh_weather_overlay: Shader
+var _sh_sun_shadow: Shader
+var _sh_psychic_pulse: Shader
 var _water_pool: Array[ColorRect] = []
 var _fire_pool: Array[ColorRect] = []
 var _shield_pool: Array[ColorRect] = []
 var _beam_pool: Array[ColorRect] = []
+var _psychic_pool: Array[ColorRect] = []
 
 
 func _ready() -> void:
@@ -296,6 +304,9 @@ func _init_rea_shader_pipeline() -> void:
 	_sh_energy_shield = load("res://shaders/rworld_energy_shield.gdshader") as Shader
 	_sh_fire_glow = load("res://shaders/rworld_fire_glow.gdshader") as Shader
 	_sh_beam_shockwave = load("res://shaders/rworld_beam_shockwave.gdshader") as Shader
+	_sh_weather_overlay = load("res://shaders/rworld_weather_overlay.gdshader") as Shader
+	_sh_sun_shadow = load("res://shaders/rworld_sun_shadow.gdshader") as Shader
+	_sh_psychic_pulse = load("res://shaders/rworld_psychic_pulse.gdshader") as Shader
 
 	_rea_fx_layer = Control.new()
 	_rea_fx_layer.name = "ReaGpuShaderLayer"
@@ -322,6 +333,32 @@ func _init_rea_shader_pipeline() -> void:
 	_sky_post_rect.visible = false
 	_rea_fx_layer.add_child(_sky_post_rect)
 
+	# 2b. Directional GenCelestial Sun Shadow & Sunbeam Shafts overlay
+	_sun_shadow_rect = ColorRect.new()
+	_sun_shadow_rect.name = "SunShadowShader"
+	_sun_shadow_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sun_shadow_rect.color = Color.WHITE
+	_sun_shadow_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	if _sh_sun_shadow != null:
+		_sun_shadow_mat = ShaderMaterial.new()
+		_sun_shadow_mat.shader = _sh_sun_shadow
+		_sun_shadow_rect.material = _sun_shadow_mat
+	_sun_shadow_rect.visible = false
+	_rea_fx_layer.add_child(_sun_shadow_rect)
+
+	# 2c. GPU Dual-Scroll Weather (Rain / Snow / Fog) + Rotating Gas Overlay
+	_weather_overlay_rect = ColorRect.new()
+	_weather_overlay_rect.name = "WeatherGasShader"
+	_weather_overlay_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weather_overlay_rect.color = Color.WHITE
+	_weather_overlay_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	if _sh_weather_overlay != null:
+		_weather_overlay_mat = ShaderMaterial.new()
+		_weather_overlay_mat.shader = _sh_weather_overlay
+		_weather_overlay_rect.material = _weather_overlay_mat
+	_weather_overlay_rect.visible = false
+	_rea_fx_layer.add_child(_weather_overlay_rect)
+
 	# 3. Additive GPU Fire Glow pool (after sky post so flames glow brightly at night!)
 	for i in range(28):
 		_fire_pool.append(_make_shader_quad(_sh_fire_glow, "FireGlow_%d" % i))
@@ -333,6 +370,10 @@ func _init_rea_shader_pipeline() -> void:
 	# 5. Additive GPU Orbital PowerBeam & Refractive Shockwave pool
 	for i in range(8):
 		_beam_pool.append(_make_shader_quad(_sh_beam_shockwave, "BeamShockwave_%d" % i))
+
+	# 6. Additive GPU Psychic Emanator / Crashed Psychic Ship / Starship Reactor Harmonic Pulse pool
+	for i in range(10):
+		_psychic_pool.append(_make_shader_quad(_sh_psychic_pulse, "PsychicPulse_%d" % i))
 
 
 func _make_shader_quad(sh: Shader, qname: String) -> ColorRect:
@@ -400,6 +441,39 @@ func _sync_rea_gpu_shaders() -> void:
 			_sky_post_mat.set_shader_parameter("heat_shimmer", float(sky["heat_shimmer"]))
 			_sky_post_mat.set_shader_parameter("volcanic_strength", float(sky["volcanic_strength"]))
 			_sky_post_mat.set_shader_parameter("game_seconds", t_sec)
+
+	# A2. Directional GenCelestial Sun Shadow & Golden-Hour Shafts GPU shader
+	if _sun_shadow_rect != null and _sun_shadow_mat != null:
+		var sun_g := float(sky["sun_glow"])
+		var dusk_t := clampf(1.0 - absf(hour - 17.5) / 3.2, 0.0, 1.0)
+		var dawn_t := clampf(1.0 - absf(hour - 6.8) / 2.8, 0.0, 1.0)
+		var golden := maxf(dusk_t, dawn_t)
+		var show_sun := golden > 0.15 or float(sky["volcanic_strength"]) > 0.2 or float(sky["eclipse_strength"]) > 0.2
+		_sun_shadow_rect.visible = show_sun
+		if show_sun:
+			var s_ang := ((hour - 6.0) / 12.0) * PI - PI * 0.25
+			_sun_shadow_mat.set_shader_parameter("sun_angle", s_ang)
+			_sun_shadow_mat.set_shader_parameter("sun_glow", clampf(sun_g + golden * 0.35, 0.15, 1.0))
+			_sun_shadow_mat.set_shader_parameter("shadow_strength", clampf(0.35 + golden * 0.48 + float(sky["volcanic_strength"]) * 0.3, 0.2, 0.92))
+			_sun_shadow_mat.set_shader_parameter("sun_tint", Color(1.0, 0.78, 0.44, 1.0) if golden > 0.2 else Color(0.88, 0.92, 1.0, 1.0))
+			_sun_shadow_mat.set_shader_parameter("game_seconds", t_sec)
+
+	# A3. GPU Dual-Scroll Weather (Rain / Snow / Fog) + Rotating Gas Overlay shader
+	if _weather_overlay_rect != null and _weather_overlay_mat != null:
+		var w_low := weather.to_lower()
+		var rain_s := 0.92 if (w_low.contains("storm") or w_low.contains("rain")) else 0.0
+		var snow_s := 0.88 if w_low.contains("snow") else 0.0
+		var fog_s := 0.78 if (w_low.contains("fog") or w_low.contains("storm")) else (0.55 if cond == "VolcanicWinter" else 0.0)
+		var gas_s := 0.85 if cond == "ToxicFallout" else (0.62 if not (_state.get("smokeClouds", []) as Array).is_empty() else 0.0)
+		var show_w := rain_s > 0.01 or snow_s > 0.01 or fog_s > 0.01 or gas_s > 0.01
+		_weather_overlay_rect.visible = show_w
+		if show_w:
+			_weather_overlay_mat.set_shader_parameter("rain_strength", rain_s)
+			_weather_overlay_mat.set_shader_parameter("snow_strength", snow_s)
+			_weather_overlay_mat.set_shader_parameter("fog_strength", fog_s)
+			_weather_overlay_mat.set_shader_parameter("gas_strength", gas_s)
+			_weather_overlay_mat.set_shader_parameter("gas_color", Color(0.46, 0.86, 0.28, 0.88) if cond == "ToxicFallout" else Color(0.76, 0.82, 0.86, 0.72))
+			_weather_overlay_mat.set_shader_parameter("game_seconds", t_sec)
 
 	# B. River Water Ripple GPU shader over contiguous water bounding bands
 	_hide_quad_pool(_water_pool)
@@ -574,6 +648,50 @@ func _sync_rea_gpu_shaders() -> void:
 				bmat3.set_shader_parameter("mode_shockwave", 1.0)
 			sq3.visible = true
 			bm_used += 1
+
+	# F. Additive GPU Psychic Emanator / Crashed Psychic Ship / Defoliator / Starship Reactor Harmonic Pulse shader
+	_hide_quad_pool(_psychic_pool)
+	var ps_used := 0
+	for y in range(dims.y):
+		for x in range(dims.x):
+			if ps_used >= _psychic_pool.size():
+				break
+			var bld_p: Variant = tiles[y * dims.x + x].get("building")
+			if bld_p is Dictionary:
+				var pdn := str(bld_p.get("defName", ""))
+				if pdn in ["PsychicEmanator", "CrashedPsychicShipPart", "DefoliatorShipPart", "Ship_Reactor", "Gloomlight"]:
+					var prad := 2.9 * scale
+					var pcol1 := Color(0.56, 0.32, 1.0, 0.95)
+					var pcol2 := Color(0.32, 0.92, 1.0, 1.0)
+					if pdn == "Ship_Reactor":
+						prad = 3.4 * scale
+						pcol1 = Color(0.24, 0.78, 1.0, 0.95)
+						pcol2 = Color(1.0, 0.86, 0.42, 1.0)
+					elif pdn == "DefoliatorShipPart":
+						prad = 3.2 * scale
+						pcol1 = Color(0.46, 0.88, 0.24, 0.92)
+						pcol2 = Color(0.84, 0.96, 0.36, 1.0)
+					elif pdn == "CrashedPsychicShipPart":
+						prad = 3.6 * scale
+						pcol1 = Color(0.86, 0.26, 0.96, 0.95)
+						pcol2 = Color(1.0, 0.46, 0.72, 1.0)
+					elif pdn == "Gloomlight":
+						prad = 1.9 * scale
+						pcol1 = Color(0.28, 0.88, 0.74, 0.85)
+						pcol2 = Color(0.68, 1.0, 0.92, 1.0)
+					var pctr := origin + Vector2(float(x) + 0.5, float(y) + 0.5) * scale
+					var pq: ColorRect = _psychic_pool[ps_used]
+					pq.position = pctr - Vector2(prad, prad)
+					pq.size = Vector2(prad * 2.0, prad * 2.0)
+					var pmat := pq.material as ShaderMaterial
+					if pmat != null:
+						pmat.set_shader_parameter("primary_color", pcol1)
+						pmat.set_shader_parameter("accent_color", pcol2)
+						pmat.set_shader_parameter("game_seconds", t_sec + float(ps_used) * 0.7)
+						pmat.set_shader_parameter("pulse_speed", 2.3)
+						pmat.set_shader_parameter("intensity", 1.25)
+					pq.visible = true
+					ps_used += 1
 
 
 func _is_rworld() -> bool:

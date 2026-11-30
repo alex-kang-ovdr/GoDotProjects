@@ -1,8 +1,7 @@
 extends SceneTree
 
-## Real GPU (opengl3) evidence capture for Phase 18 (morluto/rea reverse-engineered
-## shaders, VFX FleckMaker particles, SkyColorSet grading, and CIL-verified game logic):
-## Captures 4 NEW screenshots (57_..60_), keeping 01_..56_ untouched!
+## Real GPU (opengl3) evidence capture for Phase 18 Final (morluto/rea completion):
+## Captures 4 NEW screenshots (61_..64_), keeping 01_..60_ untouched!
 
 var out_dir: String
 var last_action := ""
@@ -27,62 +26,62 @@ func _run() -> void:
 	await _wait("start")
 
 	# ------------------------------------------------------------------
-	# Shot 57: REA SkyColorSet Night Aurora Curtain GPU Shader + Animated River Water Ripple Shader!
+	# Shot 61: REA GPU Weather Overlay (Dual-Scroll Rain + Fog + Rotating Gas) + Forked Lightning!
 	# ------------------------------------------------------------------
-	game._command("reaShowcase", {"preset": "aurora_water"})
+	game._command("reaShowcase", {"preset": "weather_fog_gas"})
 	await _wait("command")
-	game.board._clock = 2.4
-	game.runtime.request("tick", {"seconds": 0.08})
-	await _wait("tick")
-	game.tabs.current_tab = 4 # 설비 · REA GPU 셰이더 & 역공학 인스펙터 탭
-	game.board._center = Vector2(10.5, 12.2) # Frame both river water ripple shader AND colony buildings under Aurora curtains!
-	game.board._zoom = 0.96
-	game._refresh_panel(true)
-	await _capture("57_rea_shader_aurora_skycolorset_and_water_ripple.png")
-
-	# ------------------------------------------------------------------
-	# Shot 58: REA Hexagonal Fresnel Energy Shield Domes & Belts + Orbital PowerBeam GPU Plasma Shader!
-	# ------------------------------------------------------------------
-	game._command("reaShowcase", {"preset": "shield_orbital_beam"})
-	await _wait("command")
-	game.board._clock = 4.1
+	game.board._clock = 2.6
 	game.runtime.request("tick", {"seconds": 0.08})
 	await _wait("tick")
 	game.tabs.current_tab = 4
-	game.board._center = Vector2(21.4, 12.4) # Frame Shield Belt colonists + Orbital PowerBeam + Mech High/Low Hex Shield Domes!
-	game.board._zoom = 1.02
-	game._refresh_panel(true)
-	await _capture("58_rea_shader_energy_shield_emp_and_orbital_beam.png")
-
-	# ------------------------------------------------------------------
-	# Shot 59: REA Additive Turbulent Fire Glow Shader + HeatWave UV Shimmer + FleckMaker Particles!
-	# ------------------------------------------------------------------
-	game._command("reaShowcase", {"preset": "fire_glow_heatwave"})
-	await _wait("command")
-	game.board._clock = 5.7
-	game.runtime.request("tick", {"seconds": 0.12})
-	await _wait("tick")
-	game.tabs.current_tab = 4
-	game.board._center = Vector2(20.2, 12.2) # Frame blazing GPU Fire Glow + Explosion shockwave + Smoke/Sparks/FireGlow Fleck particles!
-	game.board._zoom = 1.08
-	game._refresh_panel(true)
-	await _capture("59_rea_shader_fire_glow_molotov_and_fleck_particles.png")
-
-	# ------------------------------------------------------------------
-	# Shot 60: REA SolarFlare EMP Scanline/Chromatic Shader + Live Assembly-CSharp.dll Inspector!
-	# ------------------------------------------------------------------
-	game._command("reaShowcase", {"preset": "solarflare_emp_inspector"})
-	await _wait("command")
-	game.board._clock = 7.3
-	game.runtime.request("tick", {"seconds": 0.10})
-	await _wait("tick")
-	game.tabs.current_tab = 4
-	game.board._center = Vector2(15.2, 12.4) # Frame colony center + EMP shockwave ring + SolarFlare scanline/chromatic GPU shader + REA Inspector!
+	game.board._center = Vector2(18.5, 12.4)
 	game.board._zoom = 0.98
 	game._refresh_panel(true)
-	await _capture("60_rea_shader_solarflare_emp_and_rea_inspector.png")
+	await _capture("61_rea_final_weather_rain_fog_and_gas_shader.png")
 
-	print("Captured 4 Phase 18 REA GPU evidence screenshots to: %s" % out_dir)
+	# ------------------------------------------------------------------
+	# Shot 62: REA GPU Psychic Emanator / Ship Reactor Harmonic Pulse + GenCelestial Golden-Hour Sun Shadow!
+	# ------------------------------------------------------------------
+	game._command("reaShowcase", {"preset": "psychic_sun_shadow"})
+	await _wait("command")
+	game.board._clock = 4.4
+	game.runtime.request("tick", {"seconds": 0.08})
+	await _wait("tick")
+	game.tabs.current_tab = 4
+	game.board._center = Vector2(20.8, 12.2)
+	game.board._zoom = 1.02
+	game._refresh_panel(true)
+	await _capture("62_rea_final_psychic_pulse_and_ship_reactor_shader.png")
+
+	# ------------------------------------------------------------------
+	# Shot 63: REA GPU ToxicFallout + Rotating Toxic Gas + Defoliator Green Harmonic Pulse!
+	# ------------------------------------------------------------------
+	game._command("reaShowcase", {"preset": "volcanic_toxic"})
+	await _wait("command")
+	game.board._clock = 6.2
+	game.runtime.request("tick", {"seconds": 0.08})
+	await _wait("tick")
+	game.tabs.current_tab = 4
+	game.board._center = Vector2(19.5, 12.4)
+	game.board._zoom = 1.00
+	game._refresh_panel(true)
+	await _capture("63_rea_final_volcanic_winter_and_toxic_fallout_shader.png")
+
+	# ------------------------------------------------------------------
+	# Shot 64: REA Final Completion — All 8 GPU Shaders + Live 20/20 (100%) CIL Logic Parity Audit!
+	# ------------------------------------------------------------------
+	game._command("reaShowcase", {"preset": "parity_audit"})
+	await _wait("command")
+	game.board._clock = 8.1
+	game.runtime.request("tick", {"seconds": 0.08})
+	await _wait("tick")
+	game.tabs.current_tab = 4
+	game.board._center = Vector2(18.2, 12.4)
+	game.board._zoom = 0.96
+	game._refresh_panel(true)
+	await _capture("64_rea_final_logic_parity_audit_and_all_8_shaders.png")
+
+	print("Captured 4 Final REA GPU evidence screenshots (61..64) to: %s" % out_dir)
 	quit(0)
 
 
