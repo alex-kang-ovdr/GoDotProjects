@@ -145,6 +145,16 @@ var _temp_blur_tex: ImageTexture
 var _temp_blur_mat: ShaderMaterial
 var _temp_blur_sprite: Sprite2D
 
+var _light2d_cones_img: Image
+var _light2d_cones_tex: ImageTexture
+var _light2d_cones_mat: ShaderMaterial
+var _light2d_cones_sprite: Sprite2D
+
+var _simdebug_lut8_img: Image
+var _simdebug_lut8_tex: ImageTexture
+var _simdebug_lut8_mat: ShaderMaterial
+var _simdebug_lut8_sprite: Sprite2D
+
 var _terrain_fg_node: Node2D
 var _fg_node: Node2D
 var _conduit_fg_node: Node2D
@@ -188,6 +198,8 @@ func get_active_shader_materials() -> Dictionary:
 		"campfire_mercury_fx": _campfire_mercury_mat,
 		"water_cubes_molten": _water_cubes_mat,
 		"temp_blur_postfx": _temp_blur_mat,
+		"light2d_cones": _light2d_cones_mat,
+		"simdebug_lut8": _simdebug_lut8_mat,
 	}
 
 func _setup_render_layers() -> void:
@@ -546,6 +558,45 @@ func _setup_render_layers() -> void:
 		_temp_blur_sprite.material = _temp_blur_mat
 	add_child(_temp_blur_sprite)
 
+	# Layer 5g: [morluto/rea Wave2] Light2D(Falloff=0.5) + NuclearReactor(2400/4800rad) + HEPcollideFX + Bionic 충전링
+	_light2d_cones_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_light2d_cones_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_light2d_cones_tex = ImageTexture.create_from_image(_light2d_cones_img)
+	_light2d_cones_sprite = Sprite2D.new()
+	_light2d_cones_sprite.centered = false
+	_light2d_cones_sprite.position = Vector2.ZERO
+	_light2d_cones_sprite.scale = Vector2(ts_f, ts_f)
+	_light2d_cones_sprite.texture = _light2d_cones_tex
+	_light2d_cones_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_light2d_cones_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_light2d_cones_sprite.z_index = 5
+	_light2d_cones_mat = _load_shader_mat("res://shaders/oni_light2d_cones.gdshader")
+	if _light2d_cones_mat != null:
+		_light2d_cones_mat.set_shader_parameter("light_cone_tex", OniMedia.get_shader_texture("light_cone"))
+		_light2d_cones_mat.set_shader_parameter("sparkle_tex", OniMedia.get_shader_texture("sparkle_strip"))
+		_light2d_cones_mat.set_shader_parameter("grid_size", Vector2(float(OniWorld.WIDTH), float(OniWorld.HEIGHT)))
+		_light2d_cones_mat.set_shader_parameter("falloff_rate", OniElements.get_rea_managed_const("light_default_falloff_rate", 0.5))
+		_light2d_cones_sprite.material = _light2d_cones_mat
+	add_child(_light2d_cones_sprite)
+
+	# Layer 8d: [morluto/rea Wave2] SimDebugView 8-Stop GPU LUT(_Color0..7) + BuildingToBuildingHeatExchange(0.005)
+	_simdebug_lut8_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
+	_simdebug_lut8_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	_simdebug_lut8_tex = ImageTexture.create_from_image(_simdebug_lut8_img)
+	_simdebug_lut8_sprite = Sprite2D.new()
+	_simdebug_lut8_sprite.centered = false
+	_simdebug_lut8_sprite.position = Vector2.ZERO
+	_simdebug_lut8_sprite.scale = Vector2(ts_f, ts_f)
+	_simdebug_lut8_sprite.texture = _simdebug_lut8_tex
+	_simdebug_lut8_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_simdebug_lut8_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	_simdebug_lut8_sprite.z_index = 8
+	_simdebug_lut8_mat = _load_shader_mat("res://shaders/oni_simdebug_lut8.gdshader")
+	if _simdebug_lut8_mat != null:
+		_simdebug_lut8_mat.set_shader_parameter("grid_size", Vector2(float(OniWorld.WIDTH), float(OniWorld.HEIGHT)))
+		_simdebug_lut8_sprite.material = _simdebug_lut8_mat
+	add_child(_simdebug_lut8_sprite)
+
 	# Layer 6: GPU 실시간 2D 라이트맵 + FogOfWar 합성 (blend_mul)
 	_light_img = Image.create_empty(OniWorld.WIDTH, OniWorld.HEIGHT, false, Image.FORMAT_RGBA8)
 	_light_img.fill(Color(1, 1, 1, 1))
@@ -770,6 +821,14 @@ func tick_fx(delta: float) -> void:
 
 	if _temp_blur_mat != null:
 		_temp_blur_mat.set_shader_parameter("sim_time", _anim_time)
+
+	if _light2d_cones_mat != null:
+		_light2d_cones_mat.set_shader_parameter("sim_time", _anim_time)
+
+	if _simdebug_lut8_mat != null:
+		_simdebug_lut8_mat.set_shader_parameter("sim_time", _anim_time)
+		var lut_m := 1.0 if overlay_mode == "temp" else (2.0 if overlay_mode == "rad" else 0.0)
+		_simdebug_lut8_mat.set_shader_parameter("overlay_active", lut_m)
 
 	var alive: Array[Dictionary] = []
 	for p: Dictionary in _fx_particles:
@@ -1602,6 +1661,43 @@ func _update_gpu_textures() -> void:
 				if tr_r > 0.0 or tg_r > 0.0 or tb_r > 0.0 or ta_r > 0.0:
 					_temp_blur_img.set_pixel(tx_r, ty_r, Color(tr_r, tg_r, tb_r, ta_r))
 		_temp_blur_tex.update(_temp_blur_img)
+
+	# 2s) [morluto/rea Wave2] Light2D 콘·원자로(2400/4800rad)·HEPcollideFX·바이오닉 충전/윤활 필드
+	if _light2d_cones_img != null and _light2d_cones_tex != null:
+		_light2d_cones_img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		for ly_2 in range(1, h - 1):
+			for lx_2 in range(1, w - 1):
+				var li_2 := world.idx(lx_2, ly_2)
+				var lb_2 := world.building[li_2]
+				var lr_2 := 0.0
+				if lb_2 == "pod" or (world.machine_running[li_2] == 1 and lb_2 in ["ceiling_light", "sun_lamp"]):
+					lr_2 = 0.95 if lb_2 == "sun_lamp" else 0.72
+				var lg_2 := 0.0
+				if lb_2 == "nuclear_reactor":
+					var md_2 := li_2 < world.reactor_meltdown.size() and world.reactor_meltdown[li_2] == 1
+					lg_2 = 0.96 if md_2 else (0.58 if world.machine_running[li_2] == 1 else 0.30)
+				var lbl_2 := 0.85 if (lb_2 == "radbolt_gen" and world.machine_running[li_2] == 1) else 0.0
+				if lr_2 > 0.0 or lg_2 > 0.0 or lbl_2 > 0.0:
+					_light2d_cones_img.set_pixel(lx_2, ly_2, Color(lr_2, lg_2, lbl_2, 0.0))
+		for dp_b in world.duplicants:
+			if dp_b.is_bionic and world.in_bounds(dp_b.cell.x, dp_b.cell.y):
+				var cur_lc := _light2d_cones_img.get_pixel(dp_b.cell.x, dp_b.cell.y)
+				var ba_2 := 0.90 if not dp_b.bionic_lubrication_status.is_empty() else 0.55
+				_light2d_cones_img.set_pixel(dp_b.cell.x, dp_b.cell.y, Color(cur_lc.r, cur_lc.g, cur_lc.b, ba_2))
+		_light2d_cones_tex.update(_light2d_cones_img)
+
+	# 2t) [morluto/rea Wave2] SimDebugView 8-Stop GPU LUT(_Color0..7) + BuildingToBuildingHeatExchange(0.005)
+	if _simdebug_lut8_img != null and _simdebug_lut8_tex != null:
+		for sy_8 in range(h):
+			for sx_8 in range(w):
+				var si_8 := world.idx(sx_8, sy_8)
+				var tn_8 := clampf((world.temp_c[si_8] + 30.0) / 430.0, 0.0, 1.0)
+				var rn_8 := clampf(world.rads[si_8] / 600.0, 0.0, 1.0)
+				var b2b_8 := 0.0
+				if not world.building[si_8].is_empty() and sx_8 + 1 < w and not world.building[world.idx(sx_8 + 1, sy_8)].is_empty():
+					b2b_8 = clampf(absf(world.temp_c[si_8] - world.temp_c[world.idx(sx_8 + 1, sy_8)]) / 45.0, 0.0, 1.0)
+				_simdebug_lut8_img.set_pixel(sx_8, sy_8, Color(tn_8, b2b_8, rn_8, 1.0))
+		_simdebug_lut8_tex.update(_simdebug_lut8_img)
 
 func _biome_backwall_element(x: int, y: int) -> String:
 	if Vector2(x - 7, y - 14).length() < 6.8:

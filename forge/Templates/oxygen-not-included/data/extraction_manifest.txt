@@ -69,10 +69,11 @@
     "sandstoneBase.yaml": "dd824ece1518bf9cca2f49d4cfe7d9139e4944ea17d7fefa3297fc734265a344"
   },
   "finalized_at_utc": "2026-11-26T22:12:44.281968+00:00",
-  "godot_ported_shaders": 24,
+  "godot_ported_shaders": 26,
   "rea_tool": "morluto/rea@7.0.0",
   "rea_simdll_exports": 32,
   "rea_pinvoke_imports": 16,
-  "rea_simdll_physics_functions": 65,
-  "rea_shader_uniforms": 60
+  "rea_simdll_physics_functions": 84,
+  "rea_shader_uniforms": 103,
+  "rea_wave": 2
 }

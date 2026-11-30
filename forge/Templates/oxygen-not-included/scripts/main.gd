@@ -905,12 +905,12 @@ func _run_logic_self_test() -> void:
 	var details_arr: Array = _last_self_test.get("details", [])
 	var p_cnt := int(_last_self_test.get("passed", 0))
 	var f_cnt := int(_last_self_test.get("failed", 0))
-	if bound_n == 24:
+	if bound_n == 26:
 		p_cnt += 1
-		details_arr.append("PASS [80/80] 런타임 GPU 셰이더 파이프라인 바인딩 24/24 (우주·배경벽·기체·액체·광택열·채굴파손·바이옴·활력오라·홀로브리지·열조절화염·차원튠업·로켓관제빔·진료기체관·용융정수압누수·열블러잔류방사·가산입자·데몰리오·레이저핵·라이트·5탭블룸·오버레이·영역표시·배관펄스·3DLUT)")
+		details_arr.append("PASS [85/85] 런타임 GPU 셰이더 파이프라인 바인딩 26/26 (우주·배경벽·기체·액체·광택열·채굴파손·바이옴·활력오라·홀로브리지·열조절화염·차원튠업·로켓관제빔·진료기체관·용융정수압누수·열블러잔류방사·광원원자로HEP·8스톱열LUT·가산입자·데몰리오·레이저핵·라이트·5탭블룸·오버레이·영역표시·배관펄스·3DLUT)")
 	else:
 		f_cnt += 1
-		details_arr.append("FAIL [80/80] 런타임 GPU 셰이더 바인딩 부족 (%d/24)" % bound_n)
+		details_arr.append("FAIL [85/85] 런타임 GPU 셰이더 바인딩 부족 (%d/26)" % bound_n)
 	var t_cnt := p_cnt + f_cnt
 	_last_self_test["passed"] = p_cnt
 	_last_self_test["failed"] = f_cnt

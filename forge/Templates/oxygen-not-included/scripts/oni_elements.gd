@@ -90,6 +90,8 @@ static var csharp_tuning: Dictionary = {}
 static var rea_simdll_data: Dictionary = {}
 static var simdll_constants: Dictionary = {}
 static var rea_managed_constants: Dictionary = {}
+static var rea_nuclear_constants: Dictionary = {}
+static var rea_bionic_constants: Dictionary = {}
 
 const BUILDING_COLORS := {
 	"tile": Color(0.60, 0.64, 0.70, 1.0),
@@ -301,6 +303,7 @@ const BUILDING_COLORS := {
 	"large_transformer": Color(1.0, 0.76, 0.24, 1.0),
 	"logic_demultiplexer": Color(0.42, 0.96, 0.82, 1.0),
 	"critter_condo": Color(0.96, 0.64, 0.78, 1.0),
+	"nuclear_reactor": Color(0.24, 0.94, 0.86, 1.0),
 }
 
 static func ensure_loaded() -> void:
@@ -1071,6 +1074,12 @@ static func ensure_loaded() -> void:
 			"cost_element": "SandStone", "cost_kg": 200.0, "build_time": 2.2, "needs_floor": true,
 			"color": BUILDING_COLORS["critter_condo"],
 		},
+		"nuclear_reactor": {
+			"name_ko": "원자로(REA)", "cat": "power",
+			"desc": "농축 우라늄(0.0167kg/s)+냉각수(≥30kg) → 400°C 증기·2400rad·핵폐기물 (냉각수 고갈 시 3000K 노심용융 4800rad)",
+			"cost_element": "Steel", "cost_kg": 800.0, "build_time": 4.2, "needs_floor": true,
+			"color": BUILDING_COLORS["nuclear_reactor"],
+		},
 	}
 	for ek_v in extra_buildings.keys():
 		var ek := String(ek_v)
@@ -1132,6 +1141,10 @@ static func ensure_loaded() -> void:
 			simdll_constants = raw_rea["simdll_constants"]
 		if raw_rea.get("managed_constants", {}) is Dictionary:
 			rea_managed_constants = raw_rea["managed_constants"]
+		if raw_rea.get("nuclear_reactor_constants", {}) is Dictionary:
+			rea_nuclear_constants = raw_rea["nuclear_reactor_constants"]
+		if raw_rea.get("bionic_constants", {}) is Dictionary:
+			rea_bionic_constants = raw_rea["bionic_constants"]
 
 static func get_simdll_const(key: String, default_val: float) -> float:
 	ensure_loaded()
@@ -1140,6 +1153,14 @@ static func get_simdll_const(key: String, default_val: float) -> float:
 static func get_rea_managed_const(key: String, default_val: float) -> float:
 	ensure_loaded()
 	return float(rea_managed_constants.get(key, default_val))
+
+static func get_nuclear_const(key: String, default_val: float) -> float:
+	ensure_loaded()
+	return float(rea_nuclear_constants.get(key, default_val))
+
+static func get_bionic_const(key: String, default_val: float) -> float:
+	ensure_loaded()
+	return float(rea_bionic_constants.get(key, default_val))
 
 static func get_rea_summary() -> Dictionary:
 	ensure_loaded()

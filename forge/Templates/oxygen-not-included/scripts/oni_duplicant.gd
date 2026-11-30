@@ -46,6 +46,14 @@ var rad_dose := 0.0
 var rad_exposure_tier := 0 # 0=None, 1=Minor, 2=Major(5 vomits/cycle), 3=Extreme(10 vomits/cycle)
 var rad_vomits_per_cycle := 0
 var is_bionic := false
+var bionic_electrobanks := 4 # BionicBatteryMonitor: 4 기본, 최대 6 (+2 스킬)
+var bionic_power_j := 480000.0 # 4 x 120kJ, 200W 방전
+var bionic_oil_kg := 200.0 # BionicOilMonitor: 200kg / 6000s (10주기)
+var bionic_lubrication_status := "" # "", "NoLubricationMinor"(<20%), "NoLubricationMajor"(0)
+var bionic_o2_s := 2400.0 # BionicOxygenTankMonitor: 2400s (4주기), 85% 안전선
+var bionic_boosters := 0 # BionicUpgradesMonitor: 최대 8 슬롯
+var heat_immunity_timer := 0.0 # HeatImmunityMonitor (EFFECT_DURATION=5주기)
+var _scald_accum := 0.0
 var overjoyed := false
 var stress_breakdowns := 0
 var _trait_work_mult := 1.0
@@ -105,7 +113,15 @@ func work_speed_mult() -> float:
 	var stress_m := 0.85 if stress >= 60.0 else 1.0
 	var suit_m := 1.45 if wearing_jetsuit else (1.30 if wearing_suit else 1.0)
 	var joy_m := 1.35 if overjoyed else 1.0
-	return (1.0 + float(skill_level) * 0.25 + clampf(float(morale) * 0.03, 0.0, 0.35)) * sick_m * stress_m * suit_m * joy_m * _trait_work_mult
+	var bio_m := 1.0
+	if is_bionic:
+		var max_sl := int(OniElements.get_bionic_const("max_booster_slots", 8.0))
+		bio_m += float(clampi(bionic_boosters, 0, max_sl)) * 0.10
+		if bionic_lubrication_status == "NoLubricationMajor":
+			bio_m *= 0.60
+		elif bionic_lubrication_status == "NoLubricationMinor":
+			bio_m *= 0.82
+	return (1.0 + float(skill_level) * 0.25 + clampf(float(morale) * 0.03, 0.0, 0.35)) * sick_m * stress_m * suit_m * joy_m * bio_m * _trait_work_mult
 
 func get_disease_ko() -> String:
 	if disease == "SlimeLung":
@@ -271,17 +287,50 @@ func step(world: OniWorld, dt: float) -> void:
 		stress_delta += 0.9
 	else:
 		wet_status = ""
-	# Assembly-CSharp.dll ScaldingMonitor(>72°C) & HypothermiaMonitor(<0°C) 열생리학
+	# morluto/rea Wave 2 Bionic*Monitor (200W 파워뱅크 · 200kg/6000s 윤활유 · 2400s 내장산소탱크 · 8 부스터슬롯)
+	if is_bionic:
+		var b_watts := OniElements.get_bionic_const("default_watts", 200.0)
+		var b_max_eb := int(OniElements.get_bionic_const("max_electrobank_count", 6.0))
+		bionic_electrobanks = clampi(bionic_electrobanks, 1, b_max_eb)
+		bionic_power_j = maxf(0.0, bionic_power_j - b_watts * dt)
+		var oil_cap := OniElements.get_bionic_const("oil_capacity_kg", 200.0)
+		var oil_dur := maxf(1.0, OniElements.get_bionic_const("oil_tank_duration_s", 6000.0))
+		var oil_thr := OniElements.get_bionic_const("oil_refill_threshold", 0.20)
+		bionic_oil_kg = maxf(0.0, bionic_oil_kg - (oil_cap / oil_dur) * dt)
+		if bionic_oil_kg <= 0.01:
+			bionic_lubrication_status = "NoLubricationMajor"
+			stress_delta += 2.0
+		elif bionic_oil_kg < oil_cap * oil_thr:
+			bionic_lubrication_status = "NoLubricationMinor"
+			stress_delta += 0.8
+		else:
+			bionic_lubrication_status = ""
+		var o2_cap_s := OniElements.get_bionic_const("o2_tank_capacity_s", 2400.0)
+		bionic_o2_s = clampf(bionic_o2_s - dt, 0.0, o2_cap_s)
+		if bionic_o2_s > 0.0:
+			breath = 100.0
+
+	# morluto/rea Wave 2 ScaldingMonitor(SCALDING_DAMAGE_AMOUNT=10 / MIN_SCALD_INTERVAL=5s) & HeatImmunityMonitor
+	if heat_immunity_timer > 0.0:
+		heat_immunity_timer = maxf(0.0, heat_immunity_timer - dt)
 	var t_here := world.temp_c[ci]
-	if not wearing_suit and t_here > OniElements.get_scalding_c():
+	if not wearing_suit and heat_immunity_timer <= 0.0 and t_here > OniElements.get_scalding_c():
 		thermal_status = "SCALDING"
+		_scald_accum += dt
 		hp = maxf(1.0, hp - 3.5 * dt)
+		var scald_int := OniElements.get_rea_managed_const("min_scald_interval_s", 5.0)
+		var scald_dmg := OniElements.get_rea_managed_const("scalding_damage_amount", 10.0)
+		if _scald_accum >= scald_int:
+			_scald_accum -= scald_int
+			hp = maxf(1.0, hp - scald_dmg)
 		stress_delta += 9.5
 	elif not wearing_suit and warm_touch_timer <= 0.0 and t_here < OniElements.get_hypothermia_c():
 		thermal_status = "CHILLY"
+		_scald_accum = 0.0
 		stress_delta += 1.5
 	else:
 		thermal_status = ""
+		_scald_accum = 0.0
 		hp = minf(100.0, hp + (6.0 if state == "HEAL" else 0.5) * dt)
 	if state == "HEAL":
 		stress_delta = -8.5

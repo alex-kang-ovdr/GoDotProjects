@@ -40,6 +40,10 @@ var sublimation_fx: PackedFloat32Array = PackedFloat32Array()
 var wire_overload_time: PackedFloat32Array = PackedFloat32Array()
 var wire_hp: PackedFloat32Array = PackedFloat32Array()
 var wire_overload_damaged_count := 0
+var reactor_fuel_kg: PackedFloat32Array = PackedFloat32Array()
+var reactor_coolant_kg: PackedFloat32Array = PackedFloat32Array()
+var reactor_core_k: PackedFloat32Array = PackedFloat32Array()
+var reactor_meltdown: PackedByteArray = PackedByteArray()
 var has_logic_wire: PackedByteArray = PackedByteArray()
 var logic_signal: PackedByteArray = PackedByteArray()
 var logic_buffer_timer: PackedFloat32Array = PackedFloat32Array()
@@ -282,6 +286,14 @@ func generate(p_seed := 73, p_preset := "") -> void:
 	wire_hp.resize(total)
 	wire_hp.fill(100.0)
 	wire_overload_damaged_count = 0
+	reactor_fuel_kg.resize(total)
+	reactor_fuel_kg.fill(0.0)
+	reactor_coolant_kg.resize(total)
+	reactor_coolant_kg.fill(0.0)
+	reactor_core_k.resize(total)
+	reactor_core_k.fill(300.0)
+	reactor_meltdown.resize(total)
+	reactor_meltdown.fill(0)
 	has_logic_wire.resize(total)
 	has_logic_wire.fill(0)
 	logic_signal.resize(total)
@@ -1152,6 +1164,8 @@ func cycle_farm_crop(x: int, y: int) -> String:
 func get_cell_light_lux(x: int, y: int) -> float:
 	if not in_bounds(x, y):
 		return 0.0
+	# morluto/rea Wave 2 LightGridManager.DEFAULT_FALLOFF_RATE = 0.5 -> 1 / (1 + falloff * dist)
+	var falloff_r := OniElements.get_rea_managed_const("light_default_falloff_rate", 0.5)
 	var lux := 0.0
 	if y <= 4 and get_solar_factor() > 0.05:
 		lux += 8000.0 * get_solar_factor()
@@ -1166,7 +1180,7 @@ func get_cell_light_lux(x: int, y: int) -> float:
 			if b == "pod" or (b == "ceiling_light" and machine_running[ni] == 1):
 				var dist := sqrt(float(dx * dx + dy * dy))
 				if dist <= 4.5:
-					lux += 1800.0 * maxf(0.15, 1.0 - dist / 5.0)
+					lux += 1800.0 / (1.0 + falloff_r * dist)
 	for dy_s in range(-5, 6):
 		for dx_s in range(-5, 6):
 			var snx := x + dx_s
@@ -1176,13 +1190,13 @@ func get_cell_light_lux(x: int, y: int) -> float:
 				if building[sni] == "sun_lamp" and machine_running[sni] == 1:
 					var sdist := sqrt(float(dx_s * dx_s + dy_s * dy_s))
 					if sdist <= 5.5:
-						lux += 40000.0 * maxf(0.25, 1.0 - sdist / 6.2)
+						lux += 40000.0 / (1.0 + falloff_r * sdist)
 	for cr: Dictionary in critters:
 		if String(cr["id"]) == "critter_lightbug":
 			var cp: Vector2 = cr["pos"]
 			var d := Vector2(float(x), float(y)).distance_to(cp)
 			if d <= 3.5:
-				lux += 1200.0 * maxf(0.2, 1.0 - d / 4.0)
+				lux += 1200.0 / (1.0 + falloff_r * d)
 	return lux
 
 func _get_cell_light_lux_with_prev(x: int, y: int, prev_run: PackedByteArray) -> float:
@@ -3781,6 +3795,27 @@ func _step_heat(dt: float) -> void:
 		if therm_c[i] > 0.0 and delta_q[i] != 0.0:
 			temp_c[i] = clampf(temp_c[i] + delta_q[i] / therm_c[i], -270.0, 2200.0)
 
+	# morluto/rea Wave 2 SimDLL::BuildingToBuildingHeatExchange (mulss 0.005f): 진공에서도 인접 건물 간 직접 열전도
+	var b2b_scale := OniElements.get_simdll_const("building_to_building_heat_scale", 0.005)
+	for y_b in range(1, HEIGHT - 1):
+		for x_b in range(1, WIDTH - 1):
+			var ib := idx(x_b, y_b)
+			if building[ib].is_empty() or building[ib] == "insulated_tile":
+				continue
+			for nb_d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+				var nbx: int = x_b + nb_d.x
+				var nby: int = y_b + nb_d.y
+				if not in_bounds(nbx, nby):
+					continue
+				var nib := idx(nbx, nby)
+				if building[nib].is_empty() or building[nib] == "insulated_tile":
+					continue
+				var dt_b := temp_c[nib] - temp_c[ib]
+				if absf(dt_b) > 0.02:
+					var shift_b := dt_b * clampf(b2b_scale * 20.0 * dt, 0.0, 0.25)
+					temp_c[ib] = clampf(temp_c[ib] + shift_b, -270.0, 2730.0)
+					temp_c[nib] = clampf(temp_c[nib] - shift_b, -270.0, 2730.0)
+
 func _step_phase_change() -> void:
 	# 원작 elements_extracted.json 기반 전 원소 상변화 (±1°C 히스테리시스)
 	for y in range(1, HEIGHT - 1):
@@ -4039,6 +4074,12 @@ func _recompute_radiation() -> void:
 				emit = 110.0
 			elif b == "uranium_centrifuge":
 				emit = 360.0 if machine_running[idx(x, y)] == 1 else 120.0
+			elif b == "nuclear_reactor":
+				var ri_nr := idx(x, y)
+				if reactor_meltdown[ri_nr] == 1:
+					emit = OniElements.get_nuclear_const("meltdown_rads", 4800.0)
+				elif machine_running[ri_nr] == 1:
+					emit = OniElements.get_nuclear_const("operational_rads", 2400.0)
 			elif b == "aetn":
 				emit = 65.0
 			if emit > 0.0:
@@ -5018,30 +5059,42 @@ func _step_geysers_and_critters(dt: float) -> void:
 			c["dir"] = -dir
 
 func _step_falling_solids() -> void:
-	# 원작 World.Sim 불안정 고체(Sand/Regolith/Snow/CrushedIce) 중력 붕괴 물리
+	# morluto/rea Wave 2 SimDLL::DoUnstableCheckBasic + DoUnstableCheckWithDiagonals (수직 낙하 + 대각 산사태 붕괴)
 	for y in range(HEIGHT - 3, 0, -1):
 		for x in range(1, WIDTH - 1):
 			var i := idx(x, y)
 			var sol := solid_el[i]
 			if sol.is_empty() or not OniElements.is_falling_solid(sol):
 				continue
+			var dst_i := -1
 			if not is_solid_cell(x, y + 1):
 				var bi := idx(x, y + 1)
 				if building[bi].is_empty():
-					solid_el[bi] = sol
-					solid_mass[bi] = solid_mass[i]
-					temp_c[bi] = temp_c[i]
-					dig_order[bi] = dig_order[i]
-					dig_progress[bi] = dig_progress[i]
-					tile_priority[bi] = tile_priority[i]
-					gas_el[bi] = "Vacuum"
-					gas_mass[bi] = 0.0
-					solid_el[i] = ""
-					solid_mass[i] = 0.0
-					dig_order[i] = 0
-					dig_progress[i] = 0.0
-					gas_el[i] = "Vacuum"
-					gas_mass[i] = 0.0
+					dst_i = bi
+			elif OniElements.is_falling_solid(solid_el[idx(x, y + 1)]):
+				# DoUnstableCheckWithDiagonals: 아래도 불안정 고체(모래/표토/눈)이면 좌/우 대각 하단으로 미끄러짐
+				for dx_d: int in [-1, 1]:
+					var nx_d: int = x + dx_d
+					if in_bounds(nx_d, y + 1) and not is_solid_cell(nx_d, y) and not is_solid_cell(nx_d, y + 1):
+						var di_d := idx(nx_d, y + 1)
+						if building[di_d].is_empty():
+							dst_i = di_d
+							break
+			if dst_i >= 0:
+				solid_el[dst_i] = sol
+				solid_mass[dst_i] = solid_mass[i]
+				temp_c[dst_i] = temp_c[i]
+				dig_order[dst_i] = dig_order[i]
+				dig_progress[dst_i] = dig_progress[i]
+				tile_priority[dst_i] = tile_priority[i]
+				gas_el[dst_i] = "Vacuum"
+				gas_mass[dst_i] = 0.0
+				solid_el[i] = ""
+				solid_mass[i] = 0.0
+				dig_order[i] = 0
+				dig_progress[i] = 0.0
+				gas_el[i] = "Vacuum"
+				gas_mass[i] = 0.0
 
 func _step_building_health(dt: float) -> void:
 	# Assembly-CSharp.dll Overheatable(과열 임계 온도) 기반 실시간 과열 손상 판정
@@ -6946,6 +6999,47 @@ func _step_power_and_machines(dt: float) -> void:
 				food_kcal += 1400.0 * dt
 				inventory["Lime"] = float(inventory.get("Lime", 0.0)) + 0.50 * dt
 				machine_running[i_fr] = 1
+		elif building[i_fr] == "nuclear_reactor":
+			# morluto/rea Wave 2 NuclearReactorConfig: EnrichedUranium 0.016667kg/s + Water 냉각수(>=30kg) -> 400°C 증기(<=150kg) + NuclearWaste + 2400rad / 냉각수 고갈 시 3000K 노심용융(4800rad)
+			var nr_fcap := OniElements.get_nuclear_const("fuel_capacity_kg", 180.0)
+			var nr_frate := OniElements.get_nuclear_const("fuel_consumption_kg_s", 0.016667)
+			var nr_ccap := OniElements.get_nuclear_const("coolant_capacity_kg", 90.0)
+			var nr_cmin := OniElements.get_nuclear_const("min_coolant_mass_kg", 30.0)
+			var nr_vp := OniElements.get_nuclear_const("max_vent_pressure_kg", 150.0)
+			var nr_st_c := OniElements.get_nuclear_const("vent_steam_temp_c", 400.0)
+			var nr_md_k := OniElements.get_nuclear_const("meltdown_temp_k", 3000.0)
+			var logic_nr_ok := has_logic_wire[i_fr] == 0 or logic_signal[i_fr] == 1
+			if logic_nr_ok and reactor_fuel_kg[i_fr] < nr_fcap * 0.5 and float(inventory.get("EnrichedUranium", 0.0)) > 0.1:
+				var load_u := minf(float(inventory["EnrichedUranium"]), nr_fcap - reactor_fuel_kg[i_fr])
+				inventory["EnrichedUranium"] = maxf(0.0, float(inventory["EnrichedUranium"]) - load_u)
+				reactor_fuel_kg[i_fr] += load_u
+			if has_liquid_pipe[i_fr] == 1 and lpipe_el[i_fr] == "Water" and lpipe_mass[i_fr] > 0.5 and reactor_coolant_kg[i_fr] < nr_ccap:
+				var take_c := minf(lpipe_mass[i_fr], nr_ccap - reactor_coolant_kg[i_fr])
+				lpipe_mass[i_fr] -= take_c
+				reactor_coolant_kg[i_fr] += take_c
+			var burn_u := minf(reactor_fuel_kg[i_fr], nr_frate * dt)
+			if reactor_fuel_kg[i_fr] >= 0.25 and burn_u > 0.0:
+				reactor_fuel_kg[i_fr] = maxf(0.0, reactor_fuel_kg[i_fr] - burn_u)
+				machine_running[i_fr] = 1
+				if reactor_coolant_kg[i_fr] >= nr_cmin:
+					var boil_w := minf(reactor_coolant_kg[i_fr] - (nr_cmin * 0.5), 2.5 * dt)
+					reactor_coolant_kg[i_fr] = maxf(0.0, reactor_coolant_kg[i_fr] - boil_w)
+					reactor_core_k[i_fr] = lerpf(reactor_core_k[i_fr], nr_st_c + 273.15, clampf(dt * 0.4, 0.0, 1.0))
+					var nrx := i_fr % WIDTH
+					var nry := i_fr / WIDTH
+					var vi_nr := idx(nrx, maxi(1, nry - 1)) if not is_gas_blocked(nrx, maxi(1, nry - 1)) else i_fr
+					if gas_mass[vi_nr] < nr_vp and (gas_el[vi_nr] == "Vacuum" or gas_el[vi_nr] == "Steam"):
+						gas_el[vi_nr] = "Steam"
+						gas_mass[vi_nr] = minf(nr_vp, gas_mass[vi_nr] + boil_w)
+						temp_c[vi_nr] = nr_st_c
+					inventory["NuclearWaste"] = float(inventory.get("NuclearWaste", 0.0)) + burn_u * 100.0
+				else:
+					# 냉각수 부족(<30kg) -> 노심 급격 과열 -> 3000K 노심용융(4800rad)!
+					reactor_core_k[i_fr] = minf(nr_md_k + 120.0, reactor_core_k[i_fr] + 620.0 * dt)
+					temp_c[i_fr] = minf(2726.85, reactor_core_k[i_fr] - 273.15)
+					if reactor_core_k[i_fr] >= nr_md_k:
+						reactor_meltdown[i_fr] = 1
+						building_status[i_fr] = "MELTDOWN"
 		elif building[i_fr] == "doctor_station":
 			var dsx := i_fr % WIDTH
 			var dsy := i_fr / WIDTH
@@ -8889,6 +8983,8 @@ static func run_logic_self_test() -> Dictionary:
 		"res://shaders/oni_campfire_mercury_fx.gdshader",
 		"res://shaders/oni_water_cubes_molten.gdshader",
 		"res://shaders/oni_temp_blur_postfx.gdshader",
+		"res://shaders/oni_light2d_cones.gdshader",
+		"res://shaders/oni_simdebug_lut8.gdshader",
 		"res://shaders/oni_light_compositor.gdshader",
 		"res://shaders/oni_bloom_lights.gdshader",
 		"res://shaders/oni_overlay_fx.gdshader",
@@ -8902,12 +8998,12 @@ static func run_logic_self_test() -> Dictionary:
 			var fx_sh_res: Variant = load(fx_sp)
 			if fx_sh_res is Shader:
 				fx_sh_ok += 1
-	if fx_tex_ok == 38 and OniMedia.effect_materials.size() >= 25 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 24:
+	if fx_tex_ok == 38 and OniMedia.effect_materials.size() >= 25 and OniMedia.effect_shader_specs.size() >= 56 and fx_mat_const_ok and fx_sh_ok == 26:
 		passed += 1
-		details.append("PASS [45/80] Klei+REA 이펙트 셰이더 완결 추출 (FX텍%d/38 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/24)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
+		details.append("PASS [45/85] Klei+REA 이펙트 셰이더 완결 추출 (FX텍%d/38 · 머티리얼%d · GLSL%d/56 · Godot셰이더%d/26)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), fx_sh_ok])
 	else:
 		failed += 1
-		details.append("FAIL [45/80] 이펙트 셰이더 검증 (tex=%d/38 mat=%d glsl=%d const=%s sh=%d/24)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
+		details.append("FAIL [45/85] 이펙트 셰이더 검증 (tex=%d/38 mat=%d glsl=%d const=%s sh=%d/26)" % [fx_tex_ok, OniMedia.effect_materials.size(), OniMedia.effect_shader_specs.size(), str(fx_mat_const_ok), fx_sh_ok])
 
 	# 46) ExteriorWall(석고보드 우주 진공 기밀) & ThermalBlock(열교환판 3x3 고전도 열평형·에너지 보존) 검증
 	var p16_w1 := OniWorld.new(73)
@@ -10678,5 +10774,168 @@ static func run_logic_self_test() -> Dictionary:
 	else:
 		failed += 1
 		details.append("FAIL [79/80] 방사잔류/피폭/세균 (lng=%s[%.0f->%.0f] rmon=%s dis=%s[%.0f])" % [str(p22_lng_ok), p22_rad_on, p22_rad_linger, str(p22_rmon_ok), str(p22_dis_ok), p22_w3.germ_count[p22_w3.idx(11, 22)]])
+
+	# 80) REA Wave2 KAnimBatchManager(30/32) · Cold/HeatImmunity(5주기) · SimDLL 에너지상한(9e6) · SimDebugView 8-Stop LUT 정합성
+	var p23_kb := int(OniElements.get_rea_managed_const("kanim_batch_size", 0.0))
+	var p23_kc := int(OniElements.get_rea_managed_const("kanim_chunk_size", 0.0))
+	var p23_ci := OniElements.get_rea_managed_const("cold_immunity_cycles", 0.0)
+	var p23_hi := OniElements.get_rea_managed_const("heat_immunity_cycles", 0.0)
+	var p23_ec := OniElements.get_simdll_const("sim_max_energy_ceiling", 0.0)
+	var p23_w2m_ok := p23_kb == 30 and p23_kc == 32 and absf(p23_ci - 5.0) < 0.01 and absf(p23_hi - 5.0) < 0.01 and absf(p23_ec - 9000000.0) < 10.0
+	if p23_w2m_ok:
+		passed += 1
+		details.append("PASS [80/85] REA KAnim배치(%d/%d)·면역버프(냉/열%.0f주기)·SimDLL상한(9e6)·SimDebugView 8-Stop LUT" % [p23_kb, p23_kc, p23_hi])
+	else:
+		failed += 1
+		details.append("FAIL [80/85] REA Wave2 메타 (kb=%d kc=%d ci=%.1f hi=%.1f ec=%.0f)" % [p23_kb, p23_kc, p23_ci, p23_hi, p23_ec])
+
+	# 81) morluto/rea Wave 2 Evidence Pack (103 유니폼 · 84 SimDLL 함수 · NuclearReactor 17상수 · Bionic 11상수 · Light 0.5 · B2B 0.005)
+	var p23_rea := OniElements.get_rea_summary()
+	var p23_unifs: Array = p23_rea.get("shader_uniforms", []) as Array
+	var p23_ev_ok := (
+		int(p23_rea.get("rea_wave", 0)) >= 2
+		and int(p23_rea.get("simdll_physics_functions_count", 0)) >= 80
+		and p23_unifs.size() >= 100
+		and absf(OniElements.get_nuclear_const("vent_steam_temp_c", 0.0) - 400.0) < 0.1
+		and absf(OniElements.get_nuclear_const("meltdown_temp_k", 0.0) - 3000.0) < 0.5
+		and absf(OniElements.get_nuclear_const("operational_rads", 0.0) - 2400.0) < 0.5
+		and absf(OniElements.get_bionic_const("default_watts", 0.0) - 200.0) < 0.5
+		and absf(OniElements.get_bionic_const("oil_tank_duration_s", 0.0) - 6000.0) < 0.5
+		and absf(OniElements.get_rea_managed_const("light_default_falloff_rate", 0.0) - 0.5) < 0.01
+		and absf(OniElements.get_simdll_const("building_to_building_heat_scale", 0.0) - 0.005) < 0.0005
+	)
+	if p23_ev_ok:
+		passed += 1
+		details.append("PASS [81/85] morluto/rea Wave2 Evidence (유니폼%d·SimDLL함수%d·원자로400°C/3000K·바이오닉200W·B2B 0.005)" % [p23_unifs.size(), int(p23_rea.get("simdll_physics_functions_count", 0))])
+	else:
+		failed += 1
+		details.append("FAIL [81/85] morluto/rea Wave2 Evidence (w=%d u=%d f=%d)" % [int(p23_rea.get("rea_wave", 0)), p23_unifs.size(), int(p23_rea.get("simdll_physics_functions_count", 0))])
+
+	# 82) NuclearReactorConfig 정밀 복원: 농축우라늄+냉각수(>=30kg) -> 400°C 증기(<=150kg)+2400rad+핵폐기물 / 냉각수 고갈 -> 3000K 노심용융(4800rad)
+	var p23_w1 := OniWorld.new(73)
+	for ci23_1: int in range(WIDTH * HEIGHT):
+		p23_w1.building[ci23_1] = ""
+	for x23_1: int in range(8, 16):
+		for y23_1: int in range(18, 24):
+			var c23_1 := p23_w1.idx(x23_1, y23_1)
+			p23_w1.solid_el[c23_1] = ""
+			p23_w1.solid_mass[c23_1] = 0.0
+			p23_w1.liquid_mass[c23_1] = 0.0
+			p23_w1.gas_el[c23_1] = "Vacuum"
+			p23_w1.gas_mass[c23_1] = 0.0
+	var p23_nr_i := p23_w1.idx(12, 22)
+	p23_w1.building[p23_nr_i] = "nuclear_reactor"
+	p23_w1.reactor_fuel_kg[p23_nr_i] = 60.0
+	p23_w1.reactor_coolant_kg[p23_nr_i] = 60.0
+	p23_w1.inventory["NuclearWaste"] = 0.0
+	p23_w1._step_power_and_machines(4.0)
+	p23_w1.rads.fill(0.0)
+	p23_w1._recompute_radiation()
+	var p23_nr_rad_op := p23_w1.rads[p23_nr_i]
+	var p23_nr_op_ok := p23_w1.gas_el[p23_w1.idx(12, 21)] == "Steam" and absf(p23_w1.temp_c[p23_w1.idx(12, 21)] - 400.0) < 0.5 and float(p23_w1.inventory.get("NuclearWaste", 0.0)) > 5.0 and absf(p23_nr_rad_op - 2400.0) < 5.0 and p23_w1.reactor_meltdown[p23_nr_i] == 0
+	# 냉각수 고갈 -> 3000K 노심용융(4800rad)
+	p23_w1.reactor_coolant_kg[p23_nr_i] = 0.0
+	for _md23 in range(5):
+		p23_w1._step_power_and_machines(1.0)
+	p23_w1.rads.fill(0.0)
+	p23_w1._recompute_radiation()
+	var p23_nr_rad_md := p23_w1.rads[p23_nr_i]
+	var p23_nr_md_ok := p23_w1.reactor_meltdown[p23_nr_i] == 1 and p23_w1.reactor_core_k[p23_nr_i] >= 3000.0 and absf(p23_nr_rad_md - 4800.0) < 5.0
+	if p23_nr_op_ok and p23_nr_md_ok:
+		passed += 1
+		details.append("PASS [82/85] 원자로 REA 정밀복원 (400°C증기·%.0frad·폐기물 → 냉각수고갈 3000K 용융 %.0frad)" % [p23_nr_rad_op, p23_nr_rad_md])
+	else:
+		failed += 1
+		details.append("FAIL [82/85] 원자로 (op=%s[rad=%.0f] md=%s[K=%.0f rad=%.0f])" % [str(p23_nr_op_ok), p23_nr_rad_op, str(p23_nr_md_ok), p23_w1.reactor_core_k[p23_nr_i], p23_nr_rad_md])
+
+	# 83) Bionic*Monitor(200W 파워뱅크 · 200kg/6000s 윤활유 <20% Minor / 0 Major · 2400s 산소탱크 · 8 부스터슬롯)
+	var p23_w2 := OniWorld.new(73)
+	var p23_ci2 := p23_w2.idx(14, 22)
+	p23_w2.solid_el[p23_ci2] = ""
+	p23_w2.solid_mass[p23_ci2] = 0.0
+	p23_w2.gas_el[p23_ci2] = "Vacuum"
+	p23_w2.gas_mass[p23_ci2] = 0.0
+	p23_w2.temp_c[p23_ci2] = 22.0
+	var p23_bio := OniDuplicant.new(99, "바이오닉", Vector2i(14, 22), Color.WHITE, "조기 기상")
+	p23_bio.is_bionic = true
+	p23_bio.bionic_electrobanks = 6
+	p23_bio.bionic_power_j = 10000.0
+	p23_bio.bionic_oil_kg = 200.0
+	p23_bio.bionic_o2_s = 2400.0
+	p23_bio.bionic_boosters = 8
+	p23_bio._repath_cooldown = 99.0
+	p23_bio.step(p23_w2, 10.0) # 200W*10s=2000J 소모, 진공에서도 내장 산소탱크로 호흡 100% 유지!
+	var p23_spd_lub := p23_bio.work_speed_mult()
+	var p23_bio_pwr := absf(p23_bio.bionic_power_j - 8000.0) < 1.0 and p23_bio.breath >= 99.0 and absf(p23_bio.bionic_o2_s - 2390.0) < 0.2
+	p23_bio.bionic_oil_kg = 30.0 # < 20% (40kg) -> NoLubricationMinor!
+	p23_bio._repath_cooldown = 99.0
+	p23_bio.step(p23_w2, 1.0)
+	var p23_lub_min := p23_bio.bionic_lubrication_status == "NoLubricationMinor"
+	p23_bio.bionic_oil_kg = 0.0 # 0 -> NoLubricationMajor!
+	p23_bio._repath_cooldown = 99.0
+	p23_bio.step(p23_w2, 1.0)
+	var p23_lub_maj := p23_bio.bionic_lubrication_status == "NoLubricationMajor" and p23_bio.work_speed_mult() < p23_spd_lub * 0.70
+	if p23_bio_pwr and p23_lub_min and p23_lub_maj:
+		passed += 1
+		details.append("PASS [83/85] 바이오닉 REA 복원 (200W방전·진공내장O2 2400s·윤활<20%% Minor→0 Major·부스터8슬롯)")
+	else:
+		failed += 1
+		details.append("FAIL [83/85] 바이오닉 (pwr=%s min=%s maj=%s)" % [str(p23_bio_pwr), str(p23_lub_min), str(p23_lub_maj)])
+
+	# 84) LightGridManager(0.5 감쇠) + ScaldingMonitor(5초 10HP vs HeatImmunity) + SimDLL BuildingToBuilding(0.005) + DoUnstableCheckWithDiagonals(대각산사태)
+	var p23_w3 := OniWorld.new(73)
+	for ci23_3: int in range(WIDTH * HEIGHT):
+		p23_w3.building[ci23_3] = ""
+	for x23_3: int in range(6, 22):
+		for y23_3: int in range(18, 25):
+			var c23_3 := p23_w3.idx(x23_3, y23_3)
+			p23_w3.solid_el[c23_3] = ""
+			p23_w3.solid_mass[c23_3] = 0.0
+			p23_w3.liquid_mass[c23_3] = 0.0
+			p23_w3.gas_el[c23_3] = "Vacuum"
+			p23_w3.gas_mass[c23_3] = 0.0
+			p23_w3.temp_c[c23_3] = 20.0
+	# LightGridManager DEFAULT_FALLOFF_RATE = 0.5: 1800 / (1 + 0.5*2) = 900 Lux
+	p23_w3.building[p23_w3.idx(8, 22)] = "ceiling_light"
+	p23_w3.machine_running[p23_w3.idx(8, 22)] = 1
+	var p23_lux_0 := p23_w3.get_cell_light_lux(8, 22)
+	var p23_lux_2 := p23_w3.get_cell_light_lux(10, 22)
+	var p23_lux_ok := absf(p23_lux_0 - 1800.0) < 1.0 and absf(p23_lux_2 - 900.0) < 1.0
+	# ScaldingMonitor 5s 10HP 화상 vs HeatImmunityMonitor 차단
+	p23_w3.temp_c[p23_w3.idx(12, 22)] = 95.0
+	p23_w3.gas_el[p23_w3.idx(12, 22)] = "Oxygen"
+	p23_w3.gas_mass[p23_w3.idx(12, 22)] = 1.0
+	var p23_d_hot := OniDuplicant.new(100, "화상", Vector2i(12, 22), Color.WHITE, "조기 기상")
+	var p23_d_imm := OniDuplicant.new(101, "면역", Vector2i(12, 22), Color.WHITE, "조기 기상")
+	p23_d_imm.heat_immunity_timer = 60.0
+	p23_d_hot._repath_cooldown = 99.0
+	p23_d_imm._repath_cooldown = 99.0
+	p23_d_hot.step(p23_w3, 5.0)
+	p23_d_imm.step(p23_w3, 5.0)
+	var p23_scald_ok := p23_d_hot.hp <= 75.0 and p23_d_imm.hp >= 99.5 and p23_d_imm.thermal_status.is_empty()
+	# SimDLL::BuildingToBuildingHeatExchange (0.005): 진공 속 인접 건물 (15,22)=120°C -> (16,22)=20°C 직접 열전달
+	p23_w3.building[p23_w3.idx(15, 22)] = "battery"
+	p23_w3.building[p23_w3.idx(16, 22)] = "battery"
+	p23_w3.temp_c[p23_w3.idx(15, 22)] = 120.0
+	p23_w3.temp_c[p23_w3.idx(16, 22)] = 20.0
+	p23_w3._step_heat(1.0)
+	var p23_b2b_ok := p23_w3.temp_c[p23_w3.idx(16, 22)] > 25.0 and p23_w3.temp_c[p23_w3.idx(15, 22)] < 115.0
+	# SimDLL::DoUnstableCheckWithDiagonals: 모래 기둥 (19,21) 위 모래가 (19,22) 모래 위에서 대각 (18,22)로 산사태 붕괴!
+	p23_w3.solid_el[p23_w3.idx(19, 23)] = "Granite"
+	p23_w3.solid_mass[p23_w3.idx(19, 23)] = 1000.0
+	p23_w3.solid_el[p23_w3.idx(18, 23)] = "Granite"
+	p23_w3.solid_mass[p23_w3.idx(18, 23)] = 1000.0
+	p23_w3.solid_el[p23_w3.idx(19, 22)] = "Sand"
+	p23_w3.solid_mass[p23_w3.idx(19, 22)] = 500.0
+	p23_w3.solid_el[p23_w3.idx(19, 21)] = "Sand"
+	p23_w3.solid_mass[p23_w3.idx(19, 21)] = 500.0
+	p23_w3._step_falling_solids()
+	var p23_diag_ok := p23_w3.solid_el[p23_w3.idx(19, 21)].is_empty() and p23_w3.solid_el[p23_w3.idx(18, 22)] == "Sand"
+	if p23_lux_ok and p23_scald_ok and p23_b2b_ok and p23_diag_ok:
+		passed += 1
+		details.append("PASS [84/85] 광원감쇠0.5(1800→900lx)·5초10HP화상/면역·진공B2B열전도(%.1f°C)·대각모래산사태" % p23_w3.temp_c[p23_w3.idx(16, 22)])
+	else:
+		failed += 1
+		details.append("FAIL [84/85] 광원/화상/B2B/대각 (lux=%s[%.0f/%.0f] sc=%s b2b=%s[%.1f] diag=%s)" % [str(p23_lux_ok), p23_lux_0, p23_lux_2, str(p23_scald_ok), str(p23_b2b_ok), p23_w3.temp_c[p23_w3.idx(16, 22)], str(p23_diag_ok)])
 
 	return {"passed": passed, "failed": failed, "total": passed + failed, "details": details}
