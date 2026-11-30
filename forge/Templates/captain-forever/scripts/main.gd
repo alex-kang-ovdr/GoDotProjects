@@ -20,9 +20,11 @@ const CombatFxScript = preload("res://scripts/combat_fx.gd")
 const SonarPulseScript = preload("res://scripts/sonar_pulse.gd")
 const SonarResultPopupScript = preload("res://scripts/sonar_result_popup.gd")
 const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
+const UiScaleThemeScript = preload("res://scripts/ui_scale_theme.gd")
 const TouchPinchScript = preload("res://scripts/touch_pinch_helper.gd")
 
 var player: ShipBody
+var _lock_overlay_layer: Node2D
 var camera: Camera2D
 var held_part: PartData
 var held_tag := ""
@@ -43,6 +45,14 @@ var right_drag_start := Vector2.ZERO
 var rotating_view := false
 var target_marker := Vector2.ZERO
 var selected_target: EnemyShip
+const TARGET_LOCK_RANGE := 1450.0
+const TARGET_LOCK_HOLD_SET_SEC := 0.28
+const TARGET_LOCK_ACQUIRE_DURATION := 0.95
+var target_lock_stage: int = TrackingVisual.LockStage.NONE
+var target_lock_progress: float = 0.0
+var _target_lock_hold_timer: float = 0.0
+var _target_lock_flash_timer: float = 0.0
+var _target_lock_anim_time: float = 0.0
 var navigation_target := Vector2.ZERO
 var navigation_active := false
 var nav_fail_banner_timer := 0.0
@@ -125,6 +135,11 @@ func _ready() -> void:
 	combat_fx.name = "CombatFx"
 	combat_fx.z_index = 20
 	world_layer.add_child(combat_fx)
+	_lock_overlay_layer = Node2D.new()
+	_lock_overlay_layer.name = "TargetLockOverlay"
+	_lock_overlay_layer.z_index = 35
+	_lock_overlay_layer.draw.connect(_draw_target_lock_overlay)
+	world_layer.add_child(_lock_overlay_layer)
 	var canvas_layer := CanvasLayer.new()
 	add_child(canvas_layer)
 	hud = HudOverlayScript.new()
@@ -505,6 +520,7 @@ func _physics_process(delta: float) -> void:
 		streak_timer = maxf(0.0, streak_timer - delta)
 		if streak_timer <= 0.0:
 			kill_streak = 0
+	step_target_lock(delta)
 	if nav_fail_banner_timer > 0.0:
 		nav_fail_banner_timer = maxf(0.0, nav_fail_banner_timer - delta)
 	if overdrive_timer > 0.0:
@@ -724,20 +740,63 @@ func spawn_projectile(info: Dictionary) -> void:
 	world_layer.add_child(projectile)
 	projectile.setup(info)
 
+func reset_target_lock() -> void:
+	target_lock_stage = TrackingVisual.LockStage.NONE
+	target_lock_progress = 0.0
+	_target_lock_hold_timer = 0.0
+	_target_lock_flash_timer = 0.0
+
 func selected_enemy() -> EnemyShip:
 	if selected_target != null and is_instance_valid(selected_target) and selected_target.alive():
 		return selected_target
 	selected_target = null
+	reset_target_lock()
 	return null
 
 func select_target(enemy: EnemyShip) -> void:
 	if enemy == null or not is_instance_valid(enemy) or not enemy.alive():
 		return
-	if selected_target != enemy:
+	var changed := (selected_target != enemy)
+	if changed:
 		cancel_target_tracking()
+		target_lock_stage = TrackingVisual.LockStage.TARGET_SET
+		target_lock_progress = 0.0
+		_target_lock_hold_timer = TARGET_LOCK_HOLD_SET_SEC
+		_target_lock_flash_timer = 0.0
 	selected_target = enemy
 	target_marker = enemy.global_position
-	announce("TARGET LOCK · %s · 무기는 표적을 자동 조준합니다." % enemy.enemy_name)
+	announce("타겟 지정 · %s · 조준 시퀀스 시작" % enemy.enemy_name)
+
+func step_target_lock(delta: float) -> void:
+	_target_lock_anim_time += delta
+	if _target_lock_flash_timer > 0.0:
+		_target_lock_flash_timer = maxf(0.0, _target_lock_flash_timer - delta)
+	var target := selected_enemy()
+	if target == null or player == null or player_destroyed or player.is_destroying:
+		reset_target_lock()
+		return
+	var in_range := player.is_within_surface_range(target, TARGET_LOCK_RANGE)
+	if not in_range:
+		target_lock_progress = maxf(0.0, target_lock_progress - delta * 1.4)
+		target_lock_stage = TrackingVisual.LockStage.TARGET_SET if target_lock_progress <= 0.01 else TrackingVisual.LockStage.ACQUIRING
+		return
+	if _target_lock_hold_timer > 0.0:
+		_target_lock_hold_timer = maxf(0.0, _target_lock_hold_timer - delta)
+		target_lock_stage = TrackingVisual.LockStage.TARGET_SET
+		target_lock_progress = 0.0
+		return
+	var to_target := (target.global_position - player.global_position).normalized()
+	var facing := Vector2.RIGHT.rotated(player.rotation + player.forward_angle_offset())
+	var align_dot := clampf(facing.dot(to_target), -1.0, 1.0)
+	var speed_mult := lerpf(0.85, 1.35, (align_dot + 1.0) * 0.5)
+	target_lock_progress = minf(1.0, target_lock_progress + (delta / TARGET_LOCK_ACQUIRE_DURATION) * speed_mult)
+	if target_lock_progress >= 1.0:
+		if target_lock_stage != TrackingVisual.LockStage.LOCKED:
+			_target_lock_flash_timer = 0.36
+			announce("락온 성공 · %s · 사격 준비 완료" % target.enemy_name)
+		target_lock_stage = TrackingVisual.LockStage.LOCKED
+	else:
+		target_lock_stage = TrackingVisual.LockStage.ACQUIRING
 
 func weapon_aim_point() -> Vector2:
 	var target := selected_enemy()
@@ -883,7 +942,14 @@ func update_weapon_hud() -> void:
 		return
 	hud.holding_part = held_part != null
 	var target := selected_enemy()
-	hud.target_label = "TARGET · %s" % target.enemy_name if target != null else "TARGET · NONE"
+	if target == null:
+		hud.target_label = "TARGET · NONE"
+	elif target_lock_stage == TrackingVisual.LockStage.LOCKED:
+		hud.target_label = "락온 성공 · %s" % target.enemy_name
+	elif target_lock_stage == TrackingVisual.LockStage.ACQUIRING:
+		hud.target_label = "조준 중 %d%% · %s" % [clampi(roundi(target_lock_progress * 100.0), 1, 99), target.enemy_name]
+	else:
+		hud.target_label = "타겟 지정 · %s" % target.enemy_name
 	if navigation_active:
 		hud.navigation_label = "AUTO NAV · %dm" % roundi(player.hull_distance_to_world_point(navigation_target))
 	elif nav_fail_banner_timer > 0.0:
@@ -1174,6 +1240,7 @@ func destroy_enemy(enemy: EnemyShip) -> void:
 		cancel_target_tracking()
 	if enemy == selected_target:
 		selected_target = null
+		reset_target_lock()
 	enemies.erase(enemy)
 	if enemy == active_boss:
 		active_boss = null
@@ -1470,11 +1537,8 @@ func draw_world_markers() -> void:
 		draw_line(player.global_position, target_pos, Color(0.35, 0.96, 0.86, 0.36), 2.2, true)
 		draw_circle(target_pos, 5.0, Color(0.45, 1.0, 0.90, 0.55))
 	draw_target_tracking()
-	var locked_target := selected_enemy()
-	if locked_target != null:
-		var radius := locked_target.hull_bound_radius + 16.0
-		draw_arc(locked_target.global_position, radius, 0.0, TAU, 32, Color("ff927d"), 2.0, true)
-		draw_string(ThemeDB.fallback_font, locked_target.global_position + Vector2(-70, -radius - 12.0), "TARGET LOCK", HORIZONTAL_ALIGNMENT_CENTER, 140, 12, Color("ffcf98"))
+	if is_instance_valid(_lock_overlay_layer):
+		_lock_overlay_layer.queue_redraw()
 	if navigation_active:
 		draw_circle(navigation_target, 9.0, Color("82e7c6", 0.24))
 		draw_arc(navigation_target, 18.0, 0.0, TAU, 20, Color("82e7c6"), 1.5, true)
@@ -1485,6 +1549,25 @@ func draw_world_markers() -> void:
 		draw_circle(point, 32.0, Color("70ddff", 0.16))
 		draw_arc(point, 32.0, 0.0, TAU, 24, Color("70ddff"), 1.5, true)
 		draw_string(ThemeDB.fallback_font, point + Vector2(-85, -43), station.name, HORIZONTAL_ALIGNMENT_CENTER, 170, 12, Color("a8edff"))
+
+func _draw_target_lock_overlay() -> void:
+	if _lock_overlay_layer == null or developer_mode_active:
+		return
+	var locked_target := selected_enemy()
+	if locked_target == null:
+		return
+	var draw_stage := target_lock_stage if target_lock_stage >= TrackingVisual.LockStage.TARGET_SET else TrackingVisual.LockStage.TARGET_SET
+	var lock_font := UiScaleThemeScript.load_ui_font()
+	TrackingVisual.draw_orbital_lock_reticle(
+		_lock_overlay_layer,
+		locked_target.global_position,
+		locked_target.hull_bound_radius,
+		draw_stage,
+		target_lock_progress,
+		_target_lock_anim_time,
+		lock_font,
+		_target_lock_flash_timer
+	)
 
 func draw_target_tracking() -> void:
 	if not (tracking_order.active or (tracking_order.dragging and left_dragged)) or not tracking_order.valid(): return

@@ -2576,6 +2576,40 @@ func _run() -> void:
 	main_v38.queue_free()
 	await process_frame
 
+	# 39. V39 시안 B 통일 형태(조준 중 오비탈 레이더 링 기반 색상 전환) 3단계 락온 상태 머신 검증
+	var main_v39: Variant = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main_v39)
+	for _m39 in 4:
+		await process_frame
+	main_v39.spawn_enemy(1, "", "raider")
+	var lock_tgt: EnemyShip = main_v39.enemies[-1]
+	lock_tgt.global_position = main_v39.player.global_position + Vector2(360.0, 0.0)
+	main_v39.select_target(lock_tgt)
+	main_v39.update_weapon_hud()
+	assert(main_v39.target_lock_stage == 0 and is_equal_approx(main_v39.target_lock_progress, 0.0),
+		"Selecting a new target must start in stage 0 (TARGET_SET)")
+	assert("타겟 지정" in main_v39.hud.target_label, "HUD target_label must show '타겟 지정' at stage 0 (got '%s')" % main_v39.hud.target_label)
+	# 0.35초 경과 -> 2단계 조준 중 (ACQUIRING)
+	for _st1 in 24:
+		main_v39.step_target_lock(1.0 / 60.0)
+	main_v39.update_weapon_hud()
+	assert(main_v39.target_lock_stage == 1 and main_v39.target_lock_progress > 0.05 and main_v39.target_lock_progress < 1.0,
+		"Target lock must progress into stage 1 (ACQUIRING) after hold delay (stage=%d prog=%.2f)" % [main_v39.target_lock_stage, main_v39.target_lock_progress])
+	assert("조준 중" in main_v39.hud.target_label, "HUD target_label must show '조준 중' at stage 1 (got '%s')" % main_v39.hud.target_label)
+	# 추가 1.2초 경과 -> 3단계 락온 성공 (LOCKED)
+	for _st2 in 80:
+		main_v39.step_target_lock(1.0 / 60.0)
+	main_v39.update_weapon_hud()
+	assert(main_v39.target_lock_stage == 2 and is_equal_approx(main_v39.target_lock_progress, 1.0),
+		"Target lock must reach stage 2 (LOCKED, 100%%) (stage=%d prog=%.2f)" % [main_v39.target_lock_stage, main_v39.target_lock_progress])
+	assert("락온 성공" in main_v39.hud.target_label, "HUD target_label must show '락온 성공' at stage 2 (got '%s')" % main_v39.hud.target_label)
+	# 대상 파괴 시 락온 즉시 해제 (NONE)
+	main_v39.destroy_enemy(lock_tgt)
+	assert(main_v39.target_lock_stage == -1 and is_equal_approx(main_v39.target_lock_progress, 0.0),
+		"Destroying locked target must reset target_lock_stage to NONE")
+	main_v39.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()
