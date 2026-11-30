@@ -7,9 +7,9 @@ extends RefCounted
 ## - 정전식 터치 떼기 직전 스파이크(거리 급변/중점 순간이동) 및 동시 MagnifyGesture 중복 적용 차단
 
 const MIN_PINCH_DIST := 28.0
-const MIN_STEP_RATIO := 0.80
-const MAX_STEP_RATIO := 1.25
-const MAX_STEP_MID_JUMP := 140.0
+const MIN_STEP_RATIO := 0.55
+const MAX_STEP_RATIO := 1.80
+const MAX_STEP_MID_JUMP := 160.0
 const POST_PINCH_GRACE_MSEC := 140
 
 var touches: Dictionary = {}

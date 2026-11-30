@@ -2106,6 +2106,53 @@ func _run() -> void:
 		"Double-touch release (2->1->0) and trailing MagnifyGesture must not jump camera")
 	assert(bm_pinch._pinch.touch_count() == 0 and not bm_pinch._pinch.is_pinching(),
 		"All touches lifted must cleanly clear pinch state")
+	# (e) 핵심 회귀: 이미 줌인(1.85x)·팬(-95,62)된 상태에서 첫 손가락이 소켓 위에 착지한 직후 두 번째 손가락이 닿아도
+	#     우발적 설치만 롤백되고 카메라 줌·오프셋은 절대 리셋되지 않아야 함!
+	bm_pinch._pinch.last_pinch_end_msec = -100000
+	bm_pinch.set_camera_zoom(1.85)
+	bm_pinch.camera.offset = Vector2(-95.0, 62.0)
+	bm_pinch.camera.force_update_scroll()
+	var parts_before_p2 := bm_pinch.player.model.parts.size()
+	var redo_before_p2 := bm_pinch._redo_stack.size()
+	var cands_p2: Array[Vector2i] = bm_pinch._get_cached_candidates(PartData.new(0, bm_pinch.selected_kind, Vector2i.ZERO, bm_pinch.quarter_turn))
+	assert(not cands_p2.is_empty(), "BuildMode must have a valid attach candidate for pinch-start test")
+	var sock_screen := Vector2.ZERO
+	for cc_p2 in cands_p2:
+		var cand_scr := bm_pinch._world_to_viewport(bm_pinch.player.to_global(Vector2(cc_p2) * Balance.CELL))
+		if cand_scr.x > 80.0 and cand_scr.x < 1000.0 and cand_scr.y > 120.0 and cand_scr.y < 460.0 and not bm_pinch._is_on_ui(cand_scr):
+			sock_screen = cand_scr
+			break
+	assert(sock_screen != Vector2.ZERO, "Must find an on-screen non-UI build socket for pinch-start rollback test")
+	var p2_f0 := InputEventScreenTouch.new()
+	p2_f0.index = 0; p2_f0.pressed = true; p2_f0.position = sock_screen
+	bm_pinch._unhandled_input(p2_f0)
+	assert(bm_pinch.player.model.parts.size() > parts_before_p2, "First finger on socket places part before 2nd finger arrives")
+	var p2_f1 := InputEventScreenTouch.new()
+	p2_f1.index = 1; p2_f1.pressed = true; p2_f1.position = sock_screen + Vector2(140.0, 0.0)
+	bm_pinch._input(p2_f1)
+	assert(bm_pinch.player.model.parts.size() == parts_before_p2,
+		"Second finger landing within 200ms must rollback accidental part placement")
+	assert(bm_pinch._redo_stack.size() == redo_before_p2,
+		"Pinch rollback must not pollute redo stack")
+	assert(absf(bm_pinch.camera.zoom.x - 1.85) < 0.001 and bm_pinch.camera.offset.distance_to(Vector2(-95.0, 62.0)) < 0.01,
+		"Two-touch pinch start over socket must NEVER reset zoom or camera offset (got z=%.3f off=%s)" % [bm_pinch.camera.zoom.x, str(bm_pinch.camera.offset)])
+	# 이전 화면(1.85x, offset=-95,62)을 기준으로 연속 팬+줌아웃 시 중점 아래 월드 좌표 유지 검증
+	var mid2 := sock_screen + Vector2(70.0, 0.0)
+	var world_mid2_before: Vector2 = bm_pinch.camera.global_position + bm_pinch.camera.offset + (mid2 - vp_half) / bm_pinch.camera.zoom.x
+	var shift2 := Vector2(40.0, -30.0)
+	var d2_0 := InputEventScreenDrag.new(); d2_0.index = 0; d2_0.position = sock_screen + shift2 + Vector2(15.0, 0.0)
+	var d2_1 := InputEventScreenDrag.new(); d2_1.index = 1; d2_1.position = sock_screen + Vector2(140.0, 0.0) + shift2 + Vector2(-15.0, 0.0)
+	bm_pinch._unhandled_input(d2_0)
+	bm_pinch._unhandled_input(d2_1)
+	var mid2_after := mid2 + shift2
+	var world_mid2_after: Vector2 = bm_pinch.camera.global_position + bm_pinch.camera.offset + (mid2_after - vp_half) / bm_pinch.camera.zoom.x
+	assert(bm_pinch.camera.zoom.x < 1.80 and bm_pinch.camera.zoom.x > 1.35,
+		"Continuous pinch zoom-out from 1.85x must smoothly reduce zoom (got %.3f)" % bm_pinch.camera.zoom.x)
+	assert(world_mid2_after.distance_to(world_mid2_before) < 0.5,
+		"Continuous pinch pan+zoom from previous screen must keep world anchor glued (drift=%.3fpx)" % world_mid2_after.distance_to(world_mid2_before))
+	var p2_u0 := InputEventScreenTouch.new(); p2_u0.index = 0; p2_u0.pressed = false; p2_u0.position = d2_0.position
+	var p2_u1 := InputEventScreenTouch.new(); p2_u1.index = 1; p2_u1.pressed = false; p2_u1.position = d2_1.position
+	bm_pinch._input(p2_u1); bm_pinch._input(p2_u0)
 	bm_pinch.queue_free()
 	await process_frame
 

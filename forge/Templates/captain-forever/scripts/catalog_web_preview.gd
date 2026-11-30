@@ -140,6 +140,7 @@ var _light_touch_id: int = -1
 # JS Bridge polling state
 var _last_js_seq := -1
 var _last_reported_zoom := -1.0
+var _last_js_zoom := -1.0
 
 const THEME_TINTS := {
 	"terran_human": Color(1.0, 1.0, 1.0, 1.0),
@@ -523,9 +524,13 @@ func apply_preview_state(d: Dictionary) -> void:
 	normal_debug_on = bool(d.get("normal_debug_on", normal_debug_on))
 
 	if d.has("zoom"):
-		target_zoom = clampf(float(d.get("zoom", 1.0)) * BASE_FIT_ZOOM, min_zoom, max_zoom)
+		var incoming_zoom := float(d.get("zoom", 1.0))
+		if not _pinch.is_pinching() and not _pinch.is_in_grace() and absf(incoming_zoom - _last_js_zoom) > 0.005:
+			_last_js_zoom = incoming_zoom
+			target_zoom = clampf(incoming_zoom * BASE_FIT_ZOOM, min_zoom, max_zoom)
 	if bool(d.get("reset_camera", false)):
 		reset_camera()
+		_last_js_zoom = 1.0
 
 	if needs_rebuild:
 		_rebuild_part_visuals()
