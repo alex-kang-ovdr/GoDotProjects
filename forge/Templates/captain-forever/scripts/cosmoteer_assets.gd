@@ -43,7 +43,6 @@ const MODULE_TO_COSMO := {
 	# 전력·열
 	"cosmo_reactor_small": "cosmoteer.reactor_small",
 	"cosmo_reactor_med": "cosmoteer.reactor_med",
-	"cosmo_reactor_large": "cosmoteer.reactor_large",
 	"cosmo_power_storage": "cosmoteer.power_storage",
 	"cosmo_radiator": "cosmoteer.radiator",
 	# 지원·제어·통로

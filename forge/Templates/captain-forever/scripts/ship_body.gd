@@ -1646,7 +1646,9 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 				draw_line(brect.position + Vector2(4, 4), brect.end - Vector2(4, 4), Color(0.18, 0.07, 0.08, 0.88), 2.0)
 				draw_line(Vector2(brect.end.x - 4, brect.position.y + 4), Vector2(brect.position.x + 4, brect.end.y - 4), Color(0.18, 0.07, 0.08, 0.88), 2.0)
 			if interior == null or is_exterior_view:
-				ShipInteriorSim.draw_status_badge(self, "BROKEN", center)
+				var badge_t_ext := interior.badge_time_override if (interior != null and interior.badge_time_override >= 0.0) else (now_ms * 0.001)
+				if ShipInteriorSim.is_badge_visible_at(badge_t_ext):
+					ShipInteriorSim.draw_status_badge(self, "BROKEN", center)
 			continue
 		if hp_ratio < 0.78:
 			var seed_ang := float((part.uid * 53) % 360) * PI / 180.0

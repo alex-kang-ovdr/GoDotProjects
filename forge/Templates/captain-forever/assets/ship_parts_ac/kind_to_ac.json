@@ -40,7 +40,6 @@
   "rcs_thruster": "rcs_basic",
   "cosmo_reactor_small": "reactor_small",
   "cosmo_reactor_med": "reactor_medium",
-  "cosmo_reactor_large": "reactor_large",
   "cosmo_power_storage": "power_capacitor",
   "oni_cooler": "liquid_cooler",
   "cosmo_radiator": "radiator",

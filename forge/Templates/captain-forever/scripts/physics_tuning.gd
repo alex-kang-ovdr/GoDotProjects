@@ -74,12 +74,10 @@ const VOLATILE_EXPLOSION_DAMAGE := {
 	"cosmo_storage": 32.0,
 	"cosmo_reactor_small": 95.0,
 	"cosmo_reactor_med": 160.0,
-	"cosmo_reactor_large": 260.0,
 }
 const REACTOR_EXPLOSION_RADIUS_CELLS := {
 	"cosmo_reactor_small": 2.8,
 	"cosmo_reactor_med": 3.8,
-	"cosmo_reactor_large": 5.2,
 }
 const RAM_MIN_SPEED := 115.0
 const RAM_DAMAGE_PER_SPEED := 0.055

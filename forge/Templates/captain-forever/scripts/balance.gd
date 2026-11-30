@@ -148,7 +148,6 @@ const MODULES := {
 	# Cosmoteer 전력·열
 	"cosmo_reactor_small": {"label":"REACTOR S", "hp":26.0, "mass":2.6, "power":12.0, "fill":"224f59", "stroke":"7cf7e4", "cosmo_id":"cosmoteer.reactor_small", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(0,1), Vector2i(1,1)]},
 	"cosmo_reactor_med": {"label":"REACTOR M", "hp":36.0, "mass":3.8, "power":20.0, "fill":"245963", "stroke":"8effec", "cosmo_id":"cosmoteer.reactor_med", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(0,1), Vector2i(1,1)]},
-	"cosmo_reactor_large": {"label":"REACTOR L", "hp":52.0, "mass":5.6, "power":32.0, "fill":"26616e", "stroke":"a8fff2", "cosmo_id":"cosmoteer.reactor_large", "footprint":[Vector2i(0,0), Vector2i(1,0), Vector2i(2,0), Vector2i(0,1), Vector2i(1,1), Vector2i(2,1)]},
 	"cosmo_power_storage": {"label":"CAPACITOR", "hp":18.0, "mass":1.5, "power":6.0, "fill":"2d485c", "stroke":"90d8ff", "cosmo_id":"cosmoteer.power_storage", "footprint":[Vector2i(0,0), Vector2i(1,0)]},
 	"cosmo_radiator": {"label":"RADIATOR", "hp":16.0, "mass":1.3, "power":4.0, "fill":"543428", "stroke":"ff9b6e", "cosmo_id":"cosmoteer.radiator", "footprint":[Vector2i(0,0), Vector2i(1,0)]},
 	"oni_cooler": {"label":"AQUA COOLER", "hp":24.0, "mass":1.5, "power":-3.0, "fill":"144a66", "stroke":"42f5ff"},
@@ -176,7 +175,11 @@ const PART_TUNING_OVERRIDE_PATH := "user://part_tuning_overrides.csv"
 static var part_tuning_headers := PackedStringArray(["id", "display_name", "description", "hull", "shield", "power", "weapon_type", "thrust", "reverse_thrust", "rcs_thrust", "ammo_type", "ammo", "capacity", "coverage_mass", "weapon_display_name", "weapon_display_desc", "mass", "material", "grade", "grade_color", "design_theme", "theme_code", "themed_name"])
 
 static func normalize_kind(kind: String) -> String:
-	return "cosmo_cockpit" if kind == "core" else kind
+	if kind == "core":
+		return "cosmo_cockpit"
+	if kind == "cosmo_reactor_large":
+		return "cosmo_reactor_med"
+	return kind
 
 static func part_credit_cost(kind: String) -> int:
 	var norm := normalize_kind(kind)

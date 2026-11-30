@@ -1600,21 +1600,6 @@
       "battery_capacity": 16000.0,
       "shot_id": "missile_emp"
     },
-    "cosmoteer.reactor_large": {
-      "id": "cosmoteer.reactor_large",
-      "size": [
-        4,
-        4
-      ],
-      "max_health": 4000,
-      "name_en": "Large Reactor Core",
-      "description_en": "A power generator that produces triple-capacity plasma batteries needed to power many of the ship's systems.",
-      "source_file": "ships/terran/reactor_large/reactor_large.rules",
-      "shield_radius": 24.0,
-      "production_interval": 0.07407407407407407,
-      "battery_capacity": 24000.0,
-      "shot_id": "missile_emp"
-    },
     "cosmoteer.power_storage": {
       "id": "cosmoteer.power_storage",
       "size": [

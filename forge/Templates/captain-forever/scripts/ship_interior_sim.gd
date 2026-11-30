@@ -26,7 +26,9 @@ const SOLID_HULL_KINDS := [
 const NEIGHBORS := [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 const COMBAT_MASTERY_MULT := [1.0, 1.10, 1.20]
 const REPAIR_MASTERY_MULT := [1.0, 1.10, 1.20]
-const BADGE_CYCLE_INTERVAL_SEC := 1.1
+const BADGE_SHOW_DURATION_SEC := 1.0
+const BADGE_HIDE_DURATION_SEC := 0.5
+const BADGE_CYCLE_INTERVAL_SEC := BADGE_SHOW_DURATION_SEC + BADGE_HIDE_DURATION_SEC
 
 const CREW_NAMES := ["Kestrel", "Vance", "Sora", "Elena", "Marek", "Talia", "Dax", "Lyra", "Orin", "Juno"]
 
@@ -262,7 +264,6 @@ static func part_gen_watts(kind: String) -> float:
 		"cosmo_control_large": return 2600.0
 		"cosmo_reactor_small": return 1200.0
 		"cosmo_reactor_med": return 2400.0
-		"cosmo_reactor_large": return 4800.0
 		"cosmo_engine_room": return 400.0
 	return 0.0
 
@@ -3404,7 +3405,6 @@ func auto_seed_cooling_loop() -> void:
 
 static func _part_heat_rate(kind: String) -> float:
 	match kind:
-		"cosmo_reactor_large": return 11.5
 		"cosmo_reactor_med": return 8.2
 		"cosmo_reactor_small": return 5.8
 		"cosmo_cockpit", "cosmo_control_small", "cosmo_control_med", "cosmo_control_large": return 2.4
@@ -3606,8 +3606,8 @@ func detonate_reactor(reactor_uid: int) -> Dictionary:
 		return {}
 	var rcell := rpart.cell
 	var rkind := rpart.kind
-	var rad_cells := 5.2 if rkind == "cosmo_reactor_large" else (3.8 if rkind == "cosmo_reactor_med" else 2.8)
-	var peak_dmg := 340.0 if rkind == "cosmo_reactor_large" else (220.0 if rkind == "cosmo_reactor_med" else 145.0)
+	var rad_cells := 3.8 if rkind == "cosmo_reactor_med" else 2.8
+	var peak_dmg := 220.0 if rkind == "cosmo_reactor_med" else 145.0
 
 	for rc in rpart.cells():
 		wires.erase(rc)
@@ -3787,9 +3787,32 @@ func _rebuild_overlay_geometry(alive_sig: int) -> void:
 			_wire_arrow_segs.append(tip - dv * 5.2 - pv * 3.8)
 			_wire_arrow_segs.append(tip)
 
+## 뱃지 점멸 주기(1.0초 표시 + 0.5초 숨김 = 1.5초 슬롯) 중 현재 표시 구간인지 판별
+static func is_badge_visible_at(time_sec: float) -> bool:
+	return fposmod(time_sec, BADGE_CYCLE_INTERVAL_SEC) < BADGE_SHOW_DURATION_SEC
+
+## 뱃지 목록에서 시각 time_sec에 표시할 단일 뱃지 선택:
+## - 파괴(BROKEN)는 순환 없이 항상 BROKEN만 표시
+## - 여러 뱃지에 동시 해당 시 1.5초(1.0초 표시 + 0.5초 숨김) 슬롯 단위로 순환 반복
+## - apply_blink=true이면 각 슬롯의 뒤 0.5초([1.0, 1.5))에는 ""(숨김) 반환
+static func pick_cycled_badge(badges: Array[String], time_sec: float, apply_blink: bool = true) -> String:
+	if badges.is_empty():
+		return ""
+	if apply_blink and not is_badge_visible_at(time_sec):
+		return ""
+	if badges.size() == 1 or badges[0] == "BROKEN":
+		return badges[0]
+	var idx := posmod(int(floor(time_sec / BADGE_CYCLE_INTERVAL_SEC)), badges.size())
+	return badges[idx]
+
+func _resolve_badge_time(time_sec: float = -1.0) -> float:
+	if time_sec >= 0.0:
+		return time_sec
+	return badge_time_override if badge_time_override >= 0.0 else float(Time.get_ticks_msec()) * 0.001
+
 ## 파트에 활성화된 상태 뱃지 목록 반환:
 ## - 파괴됨(BROKEN)은 단독 최우선으로 ["BROKEN"]만 반환 (타 뱃지와 순환하지 않음)
-## - 파괴 외 상태(NO_POWER, NO_AMMO, OVERHEAT)는 동일 우선순위로 모두 수집하여 순환 표시에 사용
+## - 파괴 외 상태(LOW_CORE, NO_POWER, NO_AMMO, OVERHEAT)는 동일 우선순위로 모두 수집하여 순환 표시에 사용
 func get_part_active_badges(part: PartData) -> Array[String]:
 	var out: Array[String] = []
 	if part == null:
@@ -3807,20 +3830,37 @@ func get_part_active_badges(part: PartData) -> Array[String]:
 		out.append("OVERHEAT")
 	return out
 
-## 파트당 표시할 단일 상태 뱃지 반환:
-## - 파괴됨(BROKEN)이 항상 단독 최우선
-## - 그 외 동일 우선순위 뱃지가 2개 이상이면 BADGE_CYCLE_INTERVAL_SEC 주기로 1개씩 순환 표시
+## 빌드 클린 뷰용 활성 뱃지 목록 반환:
+## - 파괴 시 ["BROKEN"] 단독 (순환 없음)
+## - 조종실 코어 용량 초과 시 ["LOW_CORE"], 일반 파트는 NO_POWER / NO_ACCESS 동시 수집 후 순환
+func get_part_build_badges(part: PartData, blocked_cells: Dictionary = {}) -> Array[String]:
+	var out: Array[String] = []
+	if part == null:
+		return out
+	if part.hp <= 0.0 or str(part_status.get(part.uid, "")) == "BROKEN":
+		out.append("BROKEN")
+		return out
+	if model != null and ShipModel.is_core_kind(part.kind):
+		if model.is_core_capacity_exceeded():
+			out.append("LOW_CORE")
+		return out
+	if str(part_status.get(part.uid, "")) == "NO_POWER":
+		out.append("NO_POWER")
+	for pc in part.cells():
+		if blocked_cells.has(pc):
+			out.append("NO_ACCESS")
+			break
+	return out
+
+## 파트당 현재 순환 슬롯의 상태 뱃지 반환 (논리 상태 조회용, 0.5초 숨김 제외)
 func get_part_primary_badge(part: PartData, time_sec: float = -1.0) -> String:
 	var badges := get_part_active_badges(part)
-	if badges.is_empty():
-		return ""
-	if badges.size() == 1:
-		return badges[0]
-	var t := time_sec
-	if t < 0.0:
-		t = badge_time_override if badge_time_override >= 0.0 else float(Time.get_ticks_msec()) * 0.001
-	var idx := posmod(int(floor(t / BADGE_CYCLE_INTERVAL_SEC)), badges.size())
-	return badges[idx]
+	return pick_cycled_badge(badges, _resolve_badge_time(time_sec), false)
+
+## 파트당 실제 화면에 렌더링할 뱃지 반환 (1.0초 표시 / 0.5초 숨김 반복 · 다중 뱃지 순환 · 파괴 시 BROKEN 단독)
+func get_part_displayed_badge(part: PartData, time_sec: float = -1.0, build_clean: bool = false, blocked_cells: Dictionary = {}) -> String:
+	var badges := get_part_build_badges(part, blocked_cells) if build_clean else get_part_active_badges(part)
+	return pick_cycled_badge(badges, _resolve_badge_time(time_sec), true)
 
 const STATUS_BADGE_RADIUS := 7.6
 const STATUS_BADGE_RING_WIDTH := 1.8
@@ -3877,42 +3917,37 @@ static func draw_status_badge(canvas: CanvasItem, badge_kind: String, pos: Vecto
 			canvas.draw_line(pos + Vector2(0.0, -3.2), pos + Vector2(0.0, 1.0), Color("1a050c"), 2.0, true)
 			canvas.draw_circle(pos + Vector2(0.0, 3.0), 1.15, Color("1a050c"))
 
-## 기본 빌드 모드 전용 클린 뱃지 렌더러 (환한 파트 아이콘 유지 + 전력 없음 / 이동 불가 / 조종실 코어 용량 부족 뱃지 표시, 승조원·배관 없음)
+## 기본 빌드 모드 전용 클린 뱃지 렌더러 (환한 파트 아이콘 유지 + 1초 표시/0.5초 숨김 반복 · 다중 뱃지 순환 · 파괴 시 BROKEN 단독)
 func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
 	if model == null:
 		return
 	model._ensure_index()
+	var badge_t := _resolve_badge_time(-1.0)
+	if not is_badge_visible_at(badge_t):
+		return
 	var walk_info := compute_crew_walkability()
 	var blocked_cells: Dictionary = {}
 	for uc in (walk_info.unreachable_room_cells as Array):
 		blocked_cells[uc as Vector2i] = true
 	for ic in (walk_info.isolated_corridor_cells as Array):
 		blocked_cells[ic as Vector2i] = true
-	var low_core := model.is_core_capacity_exceeded()
 
 	for p in model.parts:
-		if p.hp <= 0.0:
+		var badges := get_part_build_badges(p, blocked_cells)
+		if badges.is_empty():
 			continue
-		if ShipModel.is_core_kind(p.kind):
-			if low_core:
-				draw_status_badge(canvas, "LOW_CORE", p.local_center_px() + offset)
-			continue
-		var need_power := (str(part_status.get(p.uid, "")) == "NO_POWER")
-		var no_access := false
-		for pc in p.cells():
-			if blocked_cells.has(pc):
-				no_access = true
-				break
-		if not need_power and not no_access:
+		var shown := pick_cycled_badge(badges, badge_t, true)
+		if shown.is_empty():
 			continue
 		var center := p.local_center_px() + offset
-		if need_power and no_access:
-			draw_status_badge(canvas, "NO_POWER", center + Vector2(-9.5, 0.0))
-			draw_status_badge(canvas, "NO_ACCESS", center + Vector2(9.5, 0.0))
-		elif need_power:
-			draw_status_badge(canvas, "NO_POWER", center)
-		else:
-			draw_status_badge(canvas, "NO_ACCESS", center)
+		draw_status_badge(canvas, shown, center)
+		if badges.size() > 1 and shown != "BROKEN":
+			var cur_idx := badges.find(shown)
+			var total_b := badges.size()
+			var dot_span := float(total_b - 1) * 4.4
+			for di in total_b:
+				var dpos := center + Vector2(-dot_span * 0.5 + float(di) * 4.4, STATUS_BADGE_RADIUS + 3.0)
+				canvas.draw_circle(dpos, 1.5 if di == cur_idx else 1.1, Color.WHITE if di == cur_idx else Color(0.70, 0.78, 0.88, 0.50))
 
 ## 냉각 파이프 오버레이 전용 렌더러 (비냉각 구역 어둡게 + ONI 냉각 배관·냉각수 패킷·열원/라디에이터 강조, 승조원 없음)
 func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
@@ -3992,12 +4027,14 @@ func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZER
 		canvas.draw_circle(dpos, 5.2, dcol)
 		canvas.draw_circle(dpos, 2.4, Color.WHITE)
 
-	# 4) 과열 경고 뱃지
-	for p in model.parts:
-		if p.hp <= 0.0:
-			continue
-		if float(part_temp_c.get(p.uid, 24.0)) >= 75.0:
-			draw_status_badge(canvas, "OVERHEAT", p.local_center_px() + offset)
+	# 4) 파괴·과열 경고 뱃지 (1초 표시 / 0.5초 숨김 반복, 파괴 시 BROKEN 단독)
+	var badge_t_cool := _resolve_badge_time(-1.0)
+	if is_badge_visible_at(badge_t_cool):
+		for p in model.parts:
+			if p.hp <= 0.0 or str(part_status.get(p.uid, "")) == "BROKEN":
+				draw_status_badge(canvas, "BROKEN", p.local_center_px() + offset)
+			elif float(part_temp_c.get(p.uid, 24.0)) >= 75.0:
+				draw_status_badge(canvas, "OVERHEAT", p.local_center_px() + offset)
 
 func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, show_power_grid: bool = false, crew_size: float = 28.0, show_crew: bool = true, show_cooling_grid: bool = true) -> void:
 	if model == null:
@@ -4152,38 +4189,31 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 		canvas.draw_rect(br, Color(0.05, 0.08, 0.14, 0.92), true)
 		canvas.draw_rect(Rect2(br.position, Vector2(30.0 * prog, 4.5)), Color("ffd866"), true)
 
-	# 3. Module Status Badges (파트당 1개 표시: BROKEN 단독 최우선 / 그 외 동일 우선순위 다중 뱃지 순환 표시)
-	var badge_t := badge_time_override if badge_time_override >= 0.0 else now_s
+	# 3. Module Status Badges (1초 표시 / 0.5초 숨김 반복 · 다중 뱃지 순환 · 파괴 시 순환 없이 BROKEN 단독)
+	var badge_t := _resolve_badge_time(-1.0)
+	var badge_vis := is_badge_visible_at(badge_t)
 	for p in model.parts:
 		var center := p.local_center_px() + offset
 		if part_fires.has(p.uid):
 			var fr := 8.0 + 5.0 * (float(part_fires[p.uid]) / 100.0) + 1.8 * sin(now_s * 12.0 + float(p.uid))
 			canvas.draw_circle(center, fr, Color(1.0, 0.36, 0.12, 0.55))
 			canvas.draw_circle(center + Vector2(0, -2), fr * 0.55, Color(1.0, 0.86, 0.32, 0.85))
+		if not badge_vis:
+			continue
 		var active_badges := get_part_active_badges(p)
 		if active_badges.is_empty():
 			continue
-		var primary_badge := get_part_primary_badge(p, badge_t)
-		if primary_badge == "BROKEN":
-			draw_status_badge(canvas, "BROKEN", center)
-		else:
-			var is_cycling := active_badges.size() > 1
-			var bpos := center
-			if primary_badge == "LOW_CORE":
-				draw_status_badge(canvas, "LOW_CORE", bpos)
-			elif primary_badge == "NO_POWER" and (show_power_grid or is_cycling or fmod(now_s, 1.2) < 0.75):
-				draw_status_badge(canvas, "NO_POWER", bpos)
-			elif primary_badge == "NO_AMMO":
-				draw_status_badge(canvas, "NO_AMMO", bpos)
-			elif primary_badge == "OVERHEAT":
-				draw_status_badge(canvas, "OVERHEAT", bpos)
-			if is_cycling:
-				var cur_idx := active_badges.find(primary_badge)
-				var total_b := active_badges.size()
-				var dot_span := float(total_b - 1) * 4.4
-				for di in total_b:
-					var dpos := bpos + Vector2(-dot_span * 0.5 + float(di) * 4.4, STATUS_BADGE_RADIUS + 3.0)
-					canvas.draw_circle(dpos, 1.5 if di == cur_idx else 1.1, Color.WHITE if di == cur_idx else Color(0.70, 0.78, 0.88, 0.50))
+		var displayed_badge := pick_cycled_badge(active_badges, badge_t, true)
+		if displayed_badge.is_empty():
+			continue
+		draw_status_badge(canvas, displayed_badge, center)
+		if active_badges.size() > 1 and displayed_badge != "BROKEN":
+			var cur_idx := active_badges.find(displayed_badge)
+			var total_b := active_badges.size()
+			var dot_span := float(total_b - 1) * 4.4
+			for di in total_b:
+				var dpos := center + Vector2(-dot_span * 0.5 + float(di) * 4.4, STATUS_BADGE_RADIUS + 3.0)
+				canvas.draw_circle(dpos, 1.5 if di == cur_idx else 1.1, Color.WHITE if di == cur_idx else Color(0.70, 0.78, 0.88, 0.50))
 
 	# 3b. Cosmoteer Reactor Meltdown Shockwaves
 	for ex in active_explosions:
