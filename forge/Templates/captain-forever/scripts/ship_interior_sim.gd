@@ -3191,7 +3191,7 @@ static func edge_key(a: Vector2i, b: Vector2i) -> String:
 ## 함선 파트 배치에 맞춰 격벽(firewall)과 방화문(door)을 자동 설치·동기화한다:
 ## - 통로(corridor/conveyor/airlock/core)와 인접 파트의 이동 가능 셀 경계에는 방화문(door) 자동 설치
 ## - 통로가 파트 내부 이동 불가 영역(포신/배기노즐/방어막 투사부/장갑 등)에 붙은 경계에는 방화문을 설치하지 않고 격벽(firewall) 설치
-## - 비통로 구획 간 / 구획-장갑 경계에는 격벽(firewall) 자동 설치 (장갑-장갑, 순수 복도-순수 복도 경계는 개방 유지)
+## - 비통로 구획 간 / 구획-장갑 경계 및 외부 우주 노출 부위(이동 가능 구획 외곽, 추진기 배기구 제외)에도 격벽(firewall) 자동 설치
 ## - 수동·프리셋 지정 경계(auto == false)는 보존하되, 함선 등급(bulkhead_level / fire_door_level)을 동기화한다.
 func auto_sync_bulkheads_and_doors(sync_to_model: bool = true) -> Dictionary:
 	if model == null:
@@ -3213,7 +3213,9 @@ func auto_sync_bulkheads_and_doors(sync_to_model: bool = true) -> Dictionary:
 		var cb: Vector2i = bh.get("b", Vector2i.RIGHT)
 		var pa: PartData = cell_map.get(ca, null)
 		var pb: PartData = cell_map.get(cb, null)
-		if pa == null or pb == null or pa.uid == pb.uid:
+		if pa == null and pb == null:
+			continue
+		if pa != null and pb != null and pa.uid == pb.uid:
 			continue
 		var knd := str(bh.get("kind", "door"))
 		var target_lv := wall_lv if (knd == "firewall" or knd == "wall") else door_lv
@@ -3231,21 +3233,60 @@ func auto_sync_bulkheads_and_doors(sync_to_model: bool = true) -> Dictionary:
 
 	bulkheads = preserved
 
-	# 2) 서로 다른 파트가 직교 맞닿은 모든 내부 경계 스캔 -> 격벽 & 방화문 자동 설치
+	# 추진기 배기구 방향 셀 캐시 (1x1 추진기 배기 분사구는 외곽 격벽으로 막지 않음)
+	var part_exhaust_cache: Dictionary = {} # uid -> Dictionary(Vector2i -> true)
+	for part in model.parts:
+		var act := str(part.spec().get("actuator", ""))
+		if act == "forward" or act == "reverse":
+			var ex_set: Dictionary = {}
+			for ec in model.exhaust_cells_for(part):
+				ex_set[ec] = true
+			part_exhaust_cache[part.uid] = ex_set
+
+	# 2) 내부 경계(서로 다른 파트 맞닿음) + 외부 노출 경계(이동 가능 구획이 우주 빈 공간과 맞닿음) 스캔 -> 격벽 & 방화문 자동 설치
 	for cell_v in cell_map.keys():
 		var a: Vector2i = cell_v
 		var pa: PartData = cell_map[a]
 		if pa == null:
 			continue
-		for dir in [Vector2i.RIGHT, Vector2i.DOWN]:
+		var solid_a := is_solid_hull_kind(pa.kind)
+		var walk_a := (not solid_a) and pa.is_cell_walkable(a)
+		for dir in NEIGHBORS:
 			var b: Vector2i = a + (dir as Vector2i)
 			var pb: PartData = cell_map.get(b, null)
-			if pb == null or pa.uid == pb.uid:
+			if pb == null:
+				# 외부 우주 노출 부위: 장갑 외곽·파트내 이동불가 돌출부(포신/배기노즐)·추진기 배기구 외 모든 내부 구획 외곽에 격벽 자동 설치!
+				if not walk_a:
+					continue
+				if part_exhaust_cache.has(pa.uid) and (part_exhaust_cache[pa.uid] as Dictionary).has(b):
+					continue
+				var ext_key := edge_key(a, b)
+				if bulkheads.has(ext_key):
+					continue
+				var eca := a if (a.x < b.x or (a.x == b.x and a.y <= b.y)) else b
+				var ecb := b if eca == a else a
+				bulkheads[ext_key] = {
+					"a": eca,
+					"b": ecb,
+					"kind": "firewall",
+					"level": wall_lv,
+					"auto": true,
+					"exterior": true,
+					"open": false,
+					"locked": true,
+					"hp": wall_mhp,
+					"max_hp": wall_mhp,
+					"auto_close_t": 0.0,
+				}
+				continue
+			# 내부 경계는 중복 방문 방지를 위해 RIGHT/DOWN 방향에서만 처리
+			if dir != Vector2i.RIGHT and dir != Vector2i.DOWN:
+				continue
+			if pa.uid == pb.uid:
 				continue
 			var key := edge_key(a, b)
 			if bulkheads.has(key):
 				continue
-			var solid_a := is_solid_hull_kind(pa.kind)
 			var solid_b := is_solid_hull_kind(pb.kind)
 			if solid_a and solid_b:
 				continue
@@ -3255,7 +3296,6 @@ func auto_sync_bulkheads_and_doors(sync_to_model: bool = true) -> Dictionary:
 				continue
 			var cor_a := is_corridor_kind(pa.kind)
 			var cor_b := is_corridor_kind(pb.kind)
-			var walk_a := (not solid_a) and pa.is_cell_walkable(a)
 			var walk_b := (not solid_b) and pb.is_cell_walkable(b)
 			var ca := a if (a.x < b.x or (a.x == b.x and a.y <= b.y)) else b
 			var cb := b if ca == a else a
@@ -4119,7 +4159,7 @@ func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO)
 			var bh: Dictionary = bulkheads[bk]
 			if float(bh.get("hp", 0.0)) <= 0.0:
 				continue
-			if model.part_at(bh.a as Vector2i) == null or model.part_at(bh.b as Vector2i) == null:
+			if model.part_at(bh.a as Vector2i) == null and model.part_at(bh.b as Vector2i) == null:
 				continue
 			valid_bhs[bk] = bh
 		if not valid_bhs.is_empty():

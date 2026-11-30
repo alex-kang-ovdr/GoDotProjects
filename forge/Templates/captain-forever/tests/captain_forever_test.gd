@@ -2823,6 +2823,25 @@ func _run() -> void:
 	var ek_cor_cor := ShipInteriorSim.edge_key(Vector2i(1, 0), Vector2i(2, 0))
 	assert(not bh44.has(ek_cor_cor), "Pure corridor-to-corridor seam must remain open hallway")
 
+	# 외부 우주 노출 부위 격벽 자동 설치 검증:
+	# - 이동 가능 내부 구획 외곽(복도 끝단 (2,0):(3,0), 레이저 외곽 (1,2):(1,3), 대형레이저 후방 상단 (1,-1):(1,-2)) -> 외부 격벽 자동 설치!
+	var ek_ext_cor := ShipInteriorSim.edge_key(Vector2i(2, 0), Vector2i(3, 0))
+	var ek_ext_lsr := ShipInteriorSim.edge_key(Vector2i(1, 2), Vector2i(1, 3))
+	var ek_ext_hl_breech := ShipInteriorSim.edge_key(Vector2i(1, -1), Vector2i(1, -2))
+	assert(bh44.has(ek_ext_cor) and str(bh44[ek_ext_cor].kind) == "firewall" and bool(bh44[ek_ext_cor].get("exterior", false)),
+		"Exterior exposed corridor edge must auto-install exterior bulkhead: %s" % str(bh44.get(ek_ext_cor, {})))
+	assert(bh44.has(ek_ext_lsr) and str(bh44[ek_ext_lsr].kind) == "firewall" and bool(bh44[ek_ext_lsr].get("exterior", false)),
+		"Exterior exposed room edge must auto-install exterior bulkhead")
+	assert(bh44.has(ek_ext_hl_breech) and str(bh44[ek_ext_hl_breech].kind) == "firewall" and bool(bh44[ek_ext_hl_breech].get("exterior", false)),
+		"Exterior exposed walkable breech of heavy laser must auto-install exterior bulkhead")
+	# - 외장 장갑 외곽(-1,1):(-1,2), 돌출 포신 외곽(2,-1):(3,-1), 추진기 배기구(-2,-1):(-3,-1)에는 불필요한 외곽 격벽 미설치!
+	assert(not bh44.has(ShipInteriorSim.edge_key(Vector2i(-1, 1), Vector2i(-1, 2))),
+		"Solid armor outer edge must not double-install exterior bulkhead")
+	assert(not bh44.has(ShipInteriorSim.edge_key(Vector2i(2, -1), Vector2i(3, -1))),
+		"Protruding weapon barrel tip must not be blocked by exterior bulkhead")
+	assert(not bh44.has(ShipInteriorSim.edge_key(Vector2i(-2, -1), Vector2i(-3, -1))),
+		"Thruster exhaust nozzle must not be sealed by exterior bulkhead")
+
 	# 이동 가능 영역 분류 검증: 포신 (2,-1) & 노즐 (-2,-1)은 part_blocked, 후방은 room_reachable, 연결된 대형레이저에 NO_ACCESS 오탐 금지!
 	var w44 := bm44.get_crew_walkability_summary()
 	var cs44: Dictionary = w44.cell_states
