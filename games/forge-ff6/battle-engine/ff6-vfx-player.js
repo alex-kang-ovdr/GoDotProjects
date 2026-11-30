@@ -296,12 +296,15 @@ window.FF6VfxPlayer = (() => {
     }
   }
 
-  // Create/fetch cached colorized + Square Enix 2-tone luminance gradient ramp + ALPHA_EDGE_ON + SUBTRACT_ON + _MaskTex alpha mask canvas!
-  function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive, gradBlack, gradWhite, maskTexRel, alphaEdge, subtract) {
+  // Create/fetch cached colorized + Square Enix 2-tone luminance gradient ramp + ALPHA_EDGE_ON + SUBTRACT_ON + POLAR_ON + CUTOFF_ON + DISSOLVE_ON + PIXELATE_ON + HDR Emission + Alpha/ColorReduction + _MaskTex alpha mask canvas!
+  function getTintedCanvas(relPath, r, g, b, baseToAlpha, additive, gradBlack, gradWhite, maskTexRel, alphaEdge, subtract, fx) {
     const im = loadImage(relPath);
     if (!im || !im.complete || !im.naturalWidth) return null;
     const mim = maskTexRel ? loadImage(maskTexRel) : null;
     const maskReady = !!(mim && mim.complete && mim.naturalWidth > 0);
+    const disNoiseRel = (fx && fx.dissolve && fx.dissolve[2]) || '';
+    const nim = disNoiseRel ? loadImage(disNoiseRel) : null;
+    const noiseReady = !!(nim && nim.complete && nim.naturalWidth > 0);
     const qr = Math.min(255, Math.max(0, Math.round((r * 255) / 24) * 24));
     const qg = Math.min(255, Math.max(0, Math.round((g * 255) / 24) * 24));
     const qb = Math.min(255, Math.max(0, Math.round((b * 255) / 24) * 24));
@@ -316,27 +319,97 @@ window.FF6VfxPlayer = (() => {
     if (alphaEdge && alphaEdge.length >= 5) {
       aeKey = `|ae:${Math.round(alphaEdge[0]*15)},${Math.round(alphaEdge[1]*15)},${Math.round(alphaEdge[2]*15)},${Math.round(alphaEdge[3]*10)},${Math.round(alphaEdge[4]*10)}`;
     }
+    let fxKey = '';
+    const isPolar = !!(fx && fx.polar);
+    const polPhX = isPolar ? Math.floor((((fx.scrollPhaseX || 0) % 1) + 1) % 1 * 8) : 0;
+    const polPhY = isPolar ? Math.floor((((fx.scrollPhaseY || 0) % 1) + 1) % 1 * 8) : 0;
+    const cutThr = (fx && fx.cutoff > 0.02) ? fx.cutoff : 0;
+    const hasDis = !!(fx && fx.dissolve);
+    const disStep = hasDis ? Math.max(0, Math.min(5, Math.floor((fx.dissolveProg || 0) * 6))) : 0;
+    const pixSc = (fx && fx.pixelate >= 4) ? fx.pixelate : 0;
+    const hdrEm = (fx && fx.em) ? fx.em : null;
+    const redLv = (fx && fx.reduce) ? fx.reduce : null;
+    const mScrX = (fx && fx.maskScrollX) ? Math.floor((((fx.maskScrollX) % 1) + 1) % 1 * 6) : 0;
+    const mScrY = (fx && fx.maskScrollY) ? Math.floor((((fx.maskScrollY) % 1) + 1) % 1 * 6) : 0;
+    if (isPolar || cutThr || hasDis || pixSc || hdrEm || redLv || mScrX || mScrY) {
+      fxKey = `|fx:${isPolar ? `p${Math.round((fx.tileX||1)*2)},${Math.round((fx.tileY||1)*2)},${polPhX},${polPhY}` : ''}` +
+        `${cutThr ? `c${Math.round(cutThr*20)}` : ''}${hasDis ? `d${disStep}${noiseReady ? 'n' : ''}` : ''}` +
+        `${pixSc ? `x${pixSc}` : ''}${hdrEm ? `e${Math.round(hdrEm[0]*4)},${Math.round(hdrEm[1]*4)}` : ''}` +
+        `${redLv ? `r${redLv[0]},${redLv[1]}` : ''}${(mScrX || mScrY) ? `ms${mScrX},${mScrY}` : ''}`;
+    }
     const sKey = subtract ? '|s:1' : '';
     const mKey = maskReady ? `|m:${maskTexRel}` : '';
-    const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}${gKey}${aeKey}${sKey}${mKey}`;
+    const key = `${relPath}|${qr},${qg},${qb}|${baseToAlpha ? 1 : 0}|${additive ? 1 : 0}${gKey}${aeKey}${sKey}${mKey}${fxKey}`;
     if (tintedCache.has(key)) return tintedCache.get(key);
 
-    if (tintedCache.size > 560) {
+    if (tintedCache.size > 720) {
       const firstKey = tintedCache.keys().next().value;
       tintedCache.delete(firstKey);
     }
 
-    const w = im.naturalWidth;
-    const h = im.naturalHeight;
+    const srcW = im.naturalWidth;
+    const srcH = im.naturalHeight;
+    const w = isPolar ? Math.min(srcW, 96) : srcW;
+    const h = isPolar ? Math.min(srcH, 96) : srcH;
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     const cctx = c.getContext('2d');
-    cctx.drawImage(im, 0, 0);
+    cctx.drawImage(im, 0, 0, w, h);
 
     try {
-      const idata = cctx.getImageData(0, 0, w, h);
-      const px = idata.data;
+      let idata = cctx.getImageData(0, 0, w, h);
+      let px = idata.data;
+
+      // Schema v8: POLAR_ON UV warp (Cartesian -> Polar ring/starburst/vortex on Protect, Haste, Grand Delta, Southern Cross, Meteor, Prismatic Flash!)
+      if (isPolar) {
+        const srcCopy = new Uint8ClampedArray(px);
+        const tX = Math.max(0.5, Math.min(24, (fx && fx.tileX) || 1));
+        const tY = Math.max(0.5, Math.min(12, (fx && fx.tileY) || 1));
+        const pOffX = polPhX / 8;
+        const pOffY = polPhY / 8;
+        const inv2Pi = 1 / (Math.PI * 2);
+        for (let oy = 0; oy < h; oy++) {
+          const ny = (oy + 0.5) / h - 0.5;
+          for (let ox = 0; ox < w; ox++) {
+            const nx = (ox + 0.5) / w - 0.5;
+            const rad = Math.hypot(nx, ny) * 2.0;
+            const di = (oy * w + ox) * 4;
+            if (rad >= 1.0) {
+              px[di] = 0; px[di + 1] = 0; px[di + 2] = 0; px[di + 3] = 0;
+              continue;
+            }
+            const theta = Math.atan2(ny, nx) * inv2Pi + 0.5;
+            const u = (((theta * tX + pOffX) % 1) + 1) % 1;
+            const v = (((rad * tY - pOffY) % 1) + 1) % 1;
+            const sx = Math.min(w - 1, Math.floor(u * w));
+            const sy = Math.min(h - 1, Math.floor(v * h));
+            const si = (sy * w + sx) * 4;
+            const edgeFade = rad > 0.84 ? (1 - rad) / 0.16 : 1.0;
+            px[di] = srcCopy[si];
+            px[di + 1] = srcCopy[si + 1];
+            px[di + 2] = srcCopy[si + 2];
+            px[di + 3] = Math.round(srcCopy[si + 3] * edgeFade);
+          }
+        }
+      } else if (pixSc >= 4 && pixSc < w) {
+        // Schema v8: PIXELATE_ON retro SNES pixel-art block quantization (Quake, Flood, Death, EspHellfire!)
+        const srcCopy = new Uint8ClampedArray(px);
+        const step = Math.max(2, Math.round(w / pixSc));
+        for (let oy = 0; oy < h; oy++) {
+          const sy = Math.min(h - 1, Math.floor(oy / step) * step);
+          for (let ox = 0; ox < w; ox++) {
+            const sx = Math.min(w - 1, Math.floor(ox / step) * step);
+            const si = (sy * w + sx) * 4;
+            const di = (oy * w + ox) * 4;
+            px[di] = srcCopy[si];
+            px[di + 1] = srcCopy[si + 1];
+            px[di + 2] = srcCopy[si + 2];
+            px[di + 3] = srcCopy[si + 3];
+          }
+        }
+      }
+
       let maskPx = null;
       if (maskReady) {
         const mc = document.createElement('canvas');
@@ -346,16 +419,32 @@ window.FF6VfxPlayer = (() => {
         mctx.drawImage(mim, 0, 0, w, h);
         maskPx = mctx.getImageData(0, 0, w, h).data;
       }
+      let noisePx = null;
+      if (hasDis && noiseReady) {
+        const nc = document.createElement('canvas');
+        nc.width = w;
+        nc.height = h;
+        const nctx = nc.getContext('2d');
+        nctx.drawImage(nim, 0, 0, w, h);
+        noisePx = nctx.getImageData(0, 0, w, h).data;
+      }
+
       const rf = qr / 255, gf = qg / 255, bf = qb / 255;
       const gb = gradBlack || [0, 0, 0];
       const gw = gradWhite || [1, 1, 1];
+      const emGain = hdrEm && hdrEm[0] > 0.15 ? (1 + Math.min(1.1, hdrEm[0] * 0.34)) : 1.0;
+      const aeGain = hdrEm && hdrEm[1] > 0.15 ? (1 + Math.min(1.2, hdrEm[1] * 0.28)) : 1.0;
       const hasAe = !!(alphaEdge && alphaEdge.length >= 5);
-      const aer = hasAe ? alphaEdge[0] * rf * 255 : 0;
-      const aeg = hasAe ? alphaEdge[1] * gf * 255 : 0;
-      const aeb = hasAe ? alphaEdge[2] * bf * 255 : 0;
+      const aer = hasAe ? Math.min(255, alphaEdge[0] * rf * 255 * aeGain) : 0;
+      const aeg = hasAe ? Math.min(255, alphaEdge[1] * gf * 255 * aeGain) : 0;
+      const aeb = hasAe ? Math.min(255, alphaEdge[2] * bf * 255 * aeGain) : 0;
       const aeMin = hasAe ? alphaEdge[3] : 0;
       const aeMax = hasAe ? alphaEdge[4] : 1;
       const aeSpan = aeMax - aeMin;
+      const disThr = hasDis ? Math.min(0.86, (disStep / 5) * 0.68 * Math.max(0.35, Math.min(1.0, (fx.dissolve[0] || 0.7)))) : 0;
+      const mOffPxX = mScrX ? Math.round((mScrX / 6) * w) : 0;
+      const mOffPxY = mScrY ? Math.round((mScrY / 6) * h) : 0;
+
       for (let i = 0; i < px.length; i += 4) {
         const sr = px[i], sg = px[i + 1], sb = px[i + 2], sa = px[i + 3];
         if (sa === 0) continue;
@@ -366,26 +455,25 @@ window.FF6VfxPlayer = (() => {
           const gr = gb[0] + (gw[0] - gb[0]) * t;
           const gg = gb[1] + (gw[1] - gb[1]) * t;
           const gbl = gb[2] + (gw[2] - gb[2]) * t;
-          px[i] = Math.min(255, Math.round(gr * rf * 255));
-          px[i + 1] = Math.min(255, Math.round(gg * gf * 255));
-          px[i + 2] = Math.min(255, Math.round(gbl * bf * 255));
+          px[i] = Math.min(255, Math.round(gr * rf * 255 * emGain));
+          px[i + 1] = Math.min(255, Math.round(gg * gf * 255 * emGain));
+          px[i + 2] = Math.min(255, Math.round(gbl * bf * 255 * emGain));
           if (baseToAlpha || additive || subtract) {
             px[i + 3] = Math.min(sa, Math.round(lum * 1.18));
           }
         } else if (baseToAlpha || additive || subtract) {
           const na = Math.min(sa, Math.round(lum * 1.15));
-          px[i] = Math.min(255, Math.round(sr * rf * 1.12));
-          px[i + 1] = Math.min(255, Math.round(sg * gf * 1.12));
-          px[i + 2] = Math.min(255, Math.round(sb * bf * 1.12));
+          px[i] = Math.min(255, Math.round(sr * rf * 1.12 * emGain));
+          px[i + 1] = Math.min(255, Math.round(sg * gf * 1.12 * emGain));
+          px[i + 2] = Math.min(255, Math.round(sb * bf * 1.12 * emGain));
           px[i + 3] = na;
         } else {
-          px[i] = Math.round(sr * rf);
-          px[i + 1] = Math.round(sg * gf);
-          px[i + 2] = Math.round(sb * bf);
+          px[i] = Math.min(255, Math.round(sr * rf * emGain));
+          px[i + 1] = Math.min(255, Math.round(sg * gf * emGain));
+          px[i + 2] = Math.min(255, Math.round(sb * bf * emGain));
         }
         if (hasAe) {
           // Square Enix Pixel Remaster ALPHA_EDGE_ON: smoothstep(_AlphaEdgeMin, _AlphaEdgeMax, aNorm)
-          // Colors the outer halo/rim with _AlphaEdgeColor while preserving bright hot white core (Runic, Ultima Weapon, Raise, Riot Blade!)
           const aNorm = (baseToAlpha || additive || subtract) ? Math.min(1, (lum / 255) * (sa / 255)) : (sa / 255);
           let et;
           if (aeSpan <= 0.001) {
@@ -406,8 +494,47 @@ window.FF6VfxPlayer = (() => {
           px[i + 3] = Math.min(220, Math.round(px[i + 3] * 0.72));
         }
         if (maskPx) {
-          const mlum = (maskPx[i] * 0.299 + maskPx[i + 1] * 0.587 + maskPx[i + 2] * 0.114) * (maskPx[i + 3] / 255);
+          let mi = i;
+          if (mOffPxX || mOffPxY) {
+            const pidx = i >> 2;
+            const mx = ((pidx % w) + mOffPxX) % w;
+            const my = (Math.floor(pidx / w) + mOffPxY) % h;
+            mi = (my * w + mx) * 4;
+          }
+          const mlum = (maskPx[mi] * 0.299 + maskPx[mi + 1] * 0.587 + maskPx[mi + 2] * 0.114) * (maskPx[mi + 3] / 255);
           px[i + 3] = Math.round(px[i + 3] * (mlum / 255));
+        }
+        if (cutThr > 0.02) {
+          // Schema v8: CUTOFF_ON crisp silhouette alpha threshold (Death, Meteor, Transform, Riot Blade!)
+          const ca = px[i + 3] / 255;
+          if (ca < cutThr) {
+            px[i + 3] = 0;
+          } else {
+            px[i + 3] = Math.min(255, Math.round(((ca - cutThr) / Math.max(0.05, 1 - cutThr)) * 255 * 1.35));
+          }
+        }
+        if (hasDis && disThr > 0.05 && px[i + 3] > 0) {
+          // Schema v8: DISSOLVE_ON erosion with glowing burn rim!
+          const nVal = noisePx ? ((noisePx[i] * 0.299 + noisePx[i + 1] * 0.587 + noisePx[i + 2] * 0.114) / 255) : (lum / 255);
+          if (nVal < disThr) {
+            px[i + 3] = 0;
+          } else if (nVal < disThr + 0.12) {
+            px[i] = Math.min(255, Math.round(px[i] * 1.35 + 24));
+            px[i + 1] = Math.min(255, Math.round(px[i + 1] * 1.25 + 16));
+            px[i + 2] = Math.min(255, Math.round(px[i + 2] * 1.25 + 12));
+          }
+        }
+        if (redLv && px[i + 3] > 0) {
+          // Schema v8: ALPHA_REDUCTION_ON / COLOR_REDUCTION_ON retro SNES stepped quantization!
+          if (redLv[0] >= 2) {
+            px[i + 3] = Math.min(255, Math.round((Math.floor((px[i + 3] / 255) * redLv[0]) / redLv[0]) * 255));
+          }
+          if (redLv[1] >= 2) {
+            const clv = redLv[1];
+            px[i] = Math.min(255, Math.round((Math.floor((px[i] / 255) * clv) / clv) * 255));
+            px[i + 1] = Math.min(255, Math.round((Math.floor((px[i + 1] / 255) * clv) / clv) * 255));
+            px[i + 2] = Math.min(255, Math.round((Math.floor((px[i + 2] / 255) * clv) / clv) * 255));
+          }
         }
       }
       cctx.putImageData(idata, 0, 0);
@@ -415,7 +542,7 @@ window.FF6VfxPlayer = (() => {
       // Fallback if canvas tainted
     }
 
-    if (!maskTexRel || maskReady) {
+    if ((!maskTexRel || maskReady) && (!disNoiseRel || noiseReady)) {
       tintedCache.set(key, c);
     }
     return c;
@@ -553,8 +680,24 @@ window.FF6VfxPlayer = (() => {
     return list.map((a) => applyPositionType(a, posType));
   }
 
+  function sampleVec3Track(track, t, fallback) {
+    if (!track || !track.length) return fallback;
+    if (t <= track[0][0]) return [track[0][1], track[0][2], track[0][3]];
+    const last = track[track.length - 1];
+    if (t >= last[0]) return [last[1], last[2], last[3]];
+    for (let i = 0; i < track.length - 1; i++) {
+      const a = track[i], b = track[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        const span = Math.max(0.0001, b[0] - a[0]);
+        const k = (t - a[0]) / span;
+        return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k];
+      }
+    }
+    return fallback;
+  }
+
   /**
-   * Evaluate live Unity Transform + active + alpha state of an emitter or sprite at time t.
+   * Evaluate live Unity Transform + active + alpha + Schema v8 RGB/Material shader curve state at time t.
    */
   function evalNodeState(node, t) {
     const an = node.anim;
@@ -563,6 +706,9 @@ window.FF6VfxPlayer = (() => {
     let rot = node.rot || 0;
     let active = node.active !== false;
     let alpha = 1.0;
+    let rgb = null;
+    let gw = null;
+    let uvOff = null;
 
     if (an) {
       const ct = Math.min(t, an.dur || t);
@@ -571,8 +717,11 @@ window.FF6VfxPlayer = (() => {
       if (an.rot) rot = sampleCurve(an.rot, ct, rot);
       if (an.active) active = sampleStepTrack(an.active, ct, active ? 1 : 0) >= 0.5;
       if (an.alpha) alpha = sampleCurve(an.alpha, ct, 1.0);
+      if (an.rgb) rgb = sampleVec3Track(an.rgb, ct, [1, 1, 1]);
+      if (an.gw) gw = sampleVec3Track(an.gw, ct, [1, 1, 1]);
+      if (an.uvOff) uvOff = sampleVec2Track(an.uvOff, ct, [0, 0]);
     }
-    return { x: pos[0], y: pos[1], sx: scale[0], sy: scale[1], rot, active, alpha };
+    return { x: pos[0], y: pos[1], sx: scale[0], sy: scale[1], rot, active, alpha, rgb, gw, uvOff };
   }
 
   /**
@@ -899,6 +1048,13 @@ window.FF6VfxPlayer = (() => {
         gradBlack: mat.gradBlack || null,
         gradWhite: mat.gradWhite || null,
         alphaEdge: mat.alphaEdge || null,
+        polar: !!mat.polar,
+        cutoff: mat.cutoff || 0,
+        dissolve: mat.dissolve || null,
+        pixelate: mat.pixelate || 0,
+        em: mat.em || null,
+        reduce: mat.reduce || null,
+        maskScroll: mat.maskScroll || null,
         scrollX: mat.scrollX || 0,
         scrollY: mat.scrollY || 0,
         tileX: mat.tileX || 1,
@@ -1456,6 +1612,21 @@ window.FF6VfxPlayer = (() => {
             height: r.cutH != null ? r.cutH : 0.5,
           };
           addLbl('수평 절단');
+        } else if (r.type === 15 && r.maxPos) {
+          // Gravija / MoveObject vertical gravity crush/lift
+          const lift = Math.sin(u * Math.PI);
+          out.targetMove = out.targetMove || { dx: 0, dy: 0 };
+          out.targetMove.dx += (r.maxPos[0] || 0) * lift * VFX_SCALE;
+          out.targetMove.dy -= (r.maxPos[1] || 0) * lift * VFX_SCALE;
+          addLbl('중력 압착');
+        } else if (r.type === 42) {
+          // SwitchSpriteIndex (Chadarnook / Boss phase form shift flash!)
+          out.entityFlash = { r: 1, g: 1, b: 1, weight: Math.min(0.85, Math.sin(u * Math.PI) * 0.85) };
+          addLbl('폼 전환');
+        } else if (r.type === 43) {
+          // MirageDive special flash/vanish choreo
+          out.entityFlash = { r: 0.75, g: 0.95, b: 1.0, weight: Math.min(0.65, fadeW * 0.65) };
+          addLbl('미라지 다이브');
         } else if (r.type === 22 && r.bgTex) {
           // ChangeBackGround (Mog's 8 Dances!)
           out.bgOverrideTex = r.bgTex;
@@ -1574,8 +1745,16 @@ window.FF6VfxPlayer = (() => {
           const drawX = Math.round(-w * piv[0]);
           const drawY = Math.round(-h * (1 - piv[1]));
           const spMat = sp.mat;
-          const spCanvas = spMat
-            ? getTintedCanvas(sp.tex, col[0], col[1], col[2], !!spMat.baseToAlpha, !!sp.additive && !spMat.subtract, spMat.gradBlack, spMat.gradWhite, null, spMat.alphaEdge, !!spMat.subtract)
+          const spR = col[0] * (cur.rgb ? cur.rgb[0] : 1);
+          const spG = col[1] * (cur.rgb ? cur.rgb[1] : 1);
+          const spB = col[2] * (cur.rgb ? cur.rgb[2] : 1);
+          const needTint = !!(spMat || cur.rgb || spR < 0.97 || spG < 0.97 || spB < 0.97);
+          const spFx = spMat ? {
+            polar: !!spMat.polar, cutoff: spMat.cutoff || 0, pixelate: spMat.pixelate || 0,
+            em: spMat.em || null, reduce: spMat.reduce || null,
+          } : null;
+          const spCanvas = needTint
+            ? getTintedCanvas(sp.tex, spR, spG, spB, !!(spMat && spMat.baseToAlpha), !!sp.additive && !(spMat && spMat.subtract), spMat && spMat.gradBlack, spMat && spMat.gradWhite, null, spMat && spMat.alphaEdge, !!(spMat && spMat.subtract), spFx)
             : im;
           if (spMat && spMat.subtract) ctx.globalCompositeOperation = 'source-over';
           if (spCanvas) {
@@ -1734,7 +1913,26 @@ window.FF6VfxPlayer = (() => {
         const alpha = Math.max(0, Math.min(1, rgba[3] * autoFade * emAlpha));
         if (alpha <= 0.01) continue;
 
-        const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive, p.gradBlack, p.gradWhite, p.maskTex, p.alphaEdge, p.subtract);
+        const stCur = p.st && p.st.curState;
+        const liveGw = (stCur && stCur.gw) ? stCur.gw : p.gradWhite;
+        const liveUvOff = (stCur && stCur.uvOff) ? stCur.uvOff : null;
+        const hasV8Fx = p.polar || p.cutoff || p.dissolve || p.pixelate || p.em || p.reduce || p.maskScroll;
+        const pFx = hasV8Fx ? {
+          polar: p.polar,
+          tileX: p.tileX,
+          tileY: p.tileY,
+          scrollPhaseX: p.polar ? (p.scrollX * p.age + (liveUvOff ? liveUvOff[0] : 0)) : 0,
+          scrollPhaseY: p.polar ? (p.scrollY * p.age + (liveUvOff ? liveUvOff[1] : 0)) : 0,
+          cutoff: p.cutoff,
+          dissolve: p.dissolve,
+          dissolveProg: p.dissolve ? u : 0,
+          pixelate: p.pixelate,
+          em: p.em,
+          reduce: p.reduce,
+          maskScrollX: p.maskScroll ? (p.maskScroll[0] * p.age) : 0,
+          maskScrollY: p.maskScroll ? (p.maskScroll[1] * p.age) : 0,
+        } : null;
+        const tc = getTintedCanvas(p.tex, rgba[0], rgba[1], rgba[2], p.baseToAlpha, p.additive, p.gradBlack, liveGw, p.maskTex, p.alphaEdge, p.subtract, pFx);
         if (!tc) continue;
 
         // StretchedBillboard (renderMode === 1): align to velocity vector & stretch along motion axis
@@ -1787,14 +1985,14 @@ window.FF6VfxPlayer = (() => {
           const cw = tc.width / tx;
           const ch = tc.height / ty;
           ctx.drawImage(tc, colIdx * cw, rowCur * ch, cw, ch, drawX, drawY, curW, curH);
-        } else if (Math.abs(p.scrollX) > 0.01 || Math.abs(p.scrollY) > 0.01 || p.tileX > 1.05 || p.tileY > 1.05) {
-          // Real-time Unity Shader UV Tiling & Scrolling (_BaseScrollX/Y, _TileX/Y)!
+        } else if (!p.polar && (Math.abs(p.scrollX) > 0.01 || Math.abs(p.scrollY) > 0.01 || p.tileX > 1.05 || p.tileY > 1.05 || (liveUvOff && (Math.abs(liveUvOff[0]) > 0.01 || Math.abs(liveUvOff[1]) > 0.01)))) {
+          // Real-time Unity Shader UV Tiling & Scrolling (_BaseScrollX/Y, _TileX/Y + AnimationClip _BaseOffsetX/Y!)
           const tX = Math.max(1, Math.min(4, Math.round(p.tileX || 1)));
           const tY = Math.max(1, Math.min(4, Math.round(p.tileY || 1)));
           const cellW = curW / tX;
           const cellH = curH / tY;
-          const offX = (((p.scrollX * p.age) % 1) + 1) % 1;
-          const offY = (((-p.scrollY * p.age) % 1) + 1) % 1;
+          const offX = (((p.scrollX * p.age + (liveUvOff ? liveUvOff[0] : 0)) % 1) + 1) % 1;
+          const offY = (((-(p.scrollY * p.age + (liveUvOff ? liveUvOff[1] : 0))) % 1) + 1) % 1;
           ctx.beginPath();
           ctx.rect(drawX, drawY, curW, curH);
           ctx.clip();

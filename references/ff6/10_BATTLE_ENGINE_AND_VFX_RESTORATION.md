@@ -296,6 +296,35 @@ Square Enix 바이너리 내 `CalcExecuteFF6.Log()` 문자열과 ARM64 명령어
   - `v9_dspstarprism.png`: 릴름(`BC_FF6_P009`) 시전 + `스타 프리즘` 황금 `ALPHA_EDGE_ON` 별빛·스크롤·래스터 파동 확인.
   - `v9_raise_alphaedge.png`: 셀리스 `레이즈` 황금/청색 `ALPHA_EDGE_ON` 천사광 + `SUBTRACT_ON` 대비 확인.
 
+---
+
+## 12. 스키마 v8 풀 커스텀 셰이더(`POLAR`·`CUTOFF`·`DISSOLVE`·`PIXELATE`·HDR)·`AnimationClip` 머티리얼 커브·100% 연출 리액션 복원 (v10)
+
+### 12.1 APK 781종 번들 스키마 v8 전수 추출 (`781/781` 오류 `0`건, 빈 프리팹 `1`건)
+- **Unity Custom Effect 셰이더 7종 풀 파이프라인 추출 및 `getTintedCanvas()` 실시간 구동**:
+  - **`POLAR_ON` (`132`개 활성 이미터)**: 직교 UV를 극좌표 `(각도×tileX + scrollX·t, 반지름×tileY - scrollY·t)`로 실시간 워프·원형 페더링(8단계 위상 캐시) → `그랜드 트라인(ef_ff6_granddelta)` 5분할 방사 빛줄기, `프로테스(ef_ff6_protect)` 원형 황금 보호막, `헤이스트(ef_ff6_haste)` 20갈래 성광, `세븐스 플래시(ef_ff6_slotprismflash)` 무지개 와류, `서던 크로스`·`메테오` 충격파 링을 원작 원형 기하로 복원.
+  - **`HDR _Emission / _AEmission` (`3,016`개 활성 이미터 / 전체의 45.4%)**: 코어 및 `ALPHA_EDGE_ON` 외곽 발광 강도를 HDR 게인으로 증폭.
+  - **`CUTOFF_ON` (`676`개 활성 이미터)**: `_CutOffThreshold` 기준 저알파 잔광 제거 및 선명한 픽셀아트 실루엣 복원(`ef_ff6_death`, `ef_ff6_meteor`, `ef_ff6_transform`, `ef_ff6_dspriotblade`).
+  - **`DISSOLVE_ON` (`463`개 활성 이미터)**: `_NoiseTex` 기반 수명 진행 침식 + 발광 연소 림(6단계 위상 캐시).
+  - **`PIXELATE_ON` (`138`개 활성 이미터)** · **`ALPHA/COLOR_REDUCTION_ON` (`130`개 활성 이미터)** · **`MASK_SCROLL_ON` (`181`개 머티리얼)**: SNES 레트로 픽셀 블록 양자화·단계적 팔레트 밴딩·마스크 스크롤 오프셋 적용.
+- **`AnimationClip` 미해독 CRC32 해시 12종 해독 및 `95`개 실시간 셰이더 커브 복원**:
+  - `SpriteRenderer` `m_Color.r/g/b`(`2526845255`/`4215373228`/`2334886179`, `65`개 스프라이트, 타이탄 `ef_ff6_espearthenwall` 등) → `anim.rgb` 실시간 색조 변조.
+  - `ParticleSystemRenderer` `material._GradientWhiteColor.r/g/b`(`0x4..0x6|0xf2ee8da`, `ef_ff6_slotprismflash` 무지개 색순환) → `anim.gw` 실시간 그라디언트 화이트 변조.
+  - `material._BaseOffsetX/Y`(`2281149706`/`2163254684`, `ef_ff6_hitkatanayellow` 등 `62`개 검기 와이프) → `anim.uvOff` 실시간 UV 스크롤.
+- **`EffectReactionInspector` 잔여 타입 전수 복원 (`29/29 = 100%` 커버리지 달성)**:
+  - `type=15`(`ef_ff6_gravija` 중력 압착/부양 `maxPos`), `type=42`(`ef_ff6_swichchadarnook1` 등 24종 보스 폼 전환 플래시), `type=43`(`ef_ff6_dspmiragedive` 로크 미라지 다이브) 추출·렌더 완료.
+
+### 12.2 v10 자동화 + 시각 실측 검증 결과
+- **HTTP 200 점검**: **`24/24` 통과** (`ef_ff6_protect`/`haste`/`granddelta`/`southerncross`/`meteor`/`death`/`quake`/`slotprismflash`/`hitkatanayellow`/`espearthenwall`/`gravija`/`swichchadarnook1`/`dspmiragedive` 등).
+- **Headless Chrome V8 단위 테스트**: **`15/15 PASS`** (v10 신규 8종 픽셀 실측 검증: `POLAR_ON` 모서리 투명`(0,0)`·내부 `2,304px`, `CUTOFF_ON` 저알파 헤이즈 `8,296 → 3,351px`, `DISSOLVE_ON` 수명 침식 `2,724 → 530px`, HDR `_Emission` 휘도 `21.6 → 29.1` + `PIXELATE_ON(96)` + `ALPHA_REDUCTION(32)`, 해독된 `AnimationClip` `sprRgb`/`prismGw`/`katanaUvOff`, `ReactionType 15/42/43`, 9종 스펠 풀 캔버스 렌더 0오류 + v2~v9 전체 7개 통합 회귀).
+- **Headless Chrome 5종 시각 검수 (콘솔 오류 0건)**:
+  - `v10_granddelta.png`: 스트라고스 `그랜드 트라인` 중앙 흑색 삼각형 + `POLAR_ON` 5분할 청백 방사광 확인.
+  - `v10_protect_polar.png`: 셀리스 `프로테스` `POLAR_ON` 원형 황금 보호막 + `ALPHA_REDUCTION_ON` + HDR 발광 확인.
+  - `v10_haste_polar.png`: 셀리스 `헤이스트` `POLAR_ON` 20갈래 적금 성광 + `유닛 발광` 확인.
+  - `v10_slotprismflash.png`: 세쳐 `세븐스 플래시` `POLAR_ON` + 애니메이션 `_GradientWhiteColor` 무지개 와류 확인.
+  - `v10_death_cutoff.png`: 티나 `데스` `CUTOFF_ON` + `PIXELATE_ON` 선명한 심청 보이드 소용돌이 확인.
+
+
 
 
 
