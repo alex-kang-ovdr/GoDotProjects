@@ -208,12 +208,100 @@ def decode_dds_to_rgba(
                 rgba[dst], rgba[dst + 1], rgba[dst + 2] = p0, p1, p2
             rgba[dst + 3] = 255 if opaque_alpha else p3
         fmt = "BGRA32" if is_bgra else "RGBA32"
+    elif bitcnt == 8:
+        n = width * height
+        for i in range(n):
+            v = payload[i]
+            dst = i * 4
+            rgba[dst] = v
+            rgba[dst + 1] = v
+            rgba[dst + 2] = v
+            rgba[dst + 3] = 255 if opaque_alpha else v
+        fmt = "L8/A8"
     else:
         raise ValueError(
             f"Unsupported DDS format in {dds_path.name}: flags={pf_flags:#x}, fourcc={fourcc!r}, bpp={bitcnt}"
         )
 
     return width, height, rgba, fmt
+
+
+def _resize_rgba_nearest(rgba: bytearray, sw: int, sh: int, dw: int, dh: int) -> bytearray:
+    if sw == dw and sh == dh:
+        return rgba
+    out = bytearray(dw * dh * 4)
+    for y in range(dh):
+        sy = min(sh - 1, (y * sh) // dh)
+        srow = sy * sw
+        drow = y * dw
+        for x in range(dw):
+            sx = min(sw - 1, (x * sw) // dw)
+            si = (srow + sx) * 4
+            di = (drow + x) * 4
+            out[di : di + 4] = rgba[si : si + 4]
+    return out
+
+
+def compose_vfx_rgba_png(
+    color_dds: Path | None,
+    alpha_dds: Path | None = None,
+    *,
+    blend_mode: int = 1,
+    max_dim: int = 512,
+) -> tuple[bytes, dict]:
+    """Compose a Blizzard VFX color DDS + optional alphaMask DDS into a transparent RGBA PNG.
+    Preserves true alpha masks (Storm_Streak02, CleanBeam_C, Storm_FrostSplat01, etc.) and
+    derives clean luminance alpha for additive/alpha-add fire/lightning sheets with opaque alpha.
+    """
+    if color_dds is None and alpha_dds is None:
+        raise ValueError("compose_vfx_rgba_png requires at least one DDS path")
+
+    if color_dds is not None:
+        w, h, rgba, fmt = decode_dds_to_rgba(color_dds, opaque_alpha=False)
+        src_name = color_dds.name
+    else:
+        w, h, a_rgba, fmt = decode_dds_to_rgba(alpha_dds, opaque_alpha=False)
+        src_name = alpha_dds.name
+        # Alpha-only VFX mask: tint white with mask luminance/alpha
+        rgba = bytearray(len(a_rgba))
+        has_var_alpha = any(a_rgba[i] < 250 for i in range(3, len(a_rgba), 4))
+        for i in range(0, len(a_rgba), 4):
+            lum = max(a_rgba[i], a_rgba[i + 1], a_rgba[i + 2])
+            a_val = a_rgba[i + 3] if has_var_alpha else lum
+            rgba[i] = max(lum, a_val)
+            rgba[i + 1] = max(lum, a_val)
+            rgba[i + 2] = max(lum, a_val)
+            rgba[i + 3] = a_val
+
+    if max(w, h) > max_dim:
+        scale = max_dim / max(w, h)
+        nw, nh = max(4, int(round(w * scale))), max(4, int(round(h * scale)))
+        rgba = _resize_rgba_nearest(rgba, w, h, nw, nh)
+        w, h = nw, nh
+
+    if color_dds is not None and alpha_dds is not None and alpha_dds != color_dds:
+        try:
+            aw, ah, a_rgba, _ = decode_dds_to_rgba(alpha_dds, opaque_alpha=False)
+            if aw != w or ah != h:
+                a_rgba = _resize_rgba_nearest(a_rgba, aw, ah, w, h)
+            has_var_a = any(a_rgba[i] < 250 for i in range(3, len(a_rgba), 4))
+            has_col_a = any(rgba[i] < 250 for i in range(3, len(rgba), 4))
+            for i in range(0, len(rgba), 4):
+                mask = a_rgba[i + 3] if has_var_a else max(a_rgba[i], a_rgba[i + 1], a_rgba[i + 2])
+                if has_col_a:
+                    rgba[i + 3] = (rgba[i + 3] * mask) // 255
+                else:
+                    rgba[i + 3] = mask
+        except Exception:
+            pass
+    elif blend_mode in (2, 3):
+        # Additive / AlphaAdd texture with all-opaque alpha -> derive clean luminance alpha
+        if not any(rgba[i] < 250 for i in range(3, len(rgba), 4)):
+            for i in range(0, len(rgba), 4):
+                rgba[i + 3] = max(rgba[i], rgba[i + 1], rgba[i + 2])
+
+    png = encode_png_rgba(w, h, rgba)
+    return png, {"src": src_name, "width": w, "height": h, "format": fmt, "png_bytes": len(png)}
 
 
 def convert_dds_to_png_bytes(
@@ -903,6 +991,7 @@ def convert_m3_to_glb(
                 return get_char_str(lref)
         return ""
 
+    blend_labels = {0: "Opaque", 1: "AlphaBlend", 2: "Add", 3: "AlphaAdd", 4: "Mod", 5: "Mod2x"}
     mat_defs: list[dict] = []
     if mat_idx is not None:
         _, m_off, m_cnt, m_ver = entries[mat_idx]
@@ -911,11 +1000,17 @@ def convert_m3_to_glb(
             base = m_off + m * m_stride
             name_ref = struct.unpack_from("<I", b, base + 4)[0] if base + 8 <= len(b) else 0
             mat_name = get_char_str(name_ref) or f"{m3_path.stem}_mat_{m}"
+            m_flags, m_blend = struct.unpack_from("<II", b, base + 16) if base + 24 <= len(b) else (0, 0)
             mat_defs.append(
                 {
                     "name": mat_name,
+                    "flags": m_flags,
+                    "blend": m_blend,
+                    "blend_name": blend_labels.get(m_blend, f"Mode_{m_blend}"),
                     "diff": read_layr_tex(base, 52),
                     "emis": read_layr_tex(base, 100),
+                    "alpha1": read_layr_tex(base, 148),
+                    "alpha2": read_layr_tex(base, 160),
                     "norm": read_layr_tex(base, 172),
                 }
             )
@@ -1002,6 +1097,29 @@ def convert_m3_to_glb(
         embedded_tex_names.append(f"{dds_path.name} ({meta['width']}x{meta['height']} {meta['format']})")
         return tex_idx
 
+    def embed_vfx_composed(color_rel: str, alpha_rel: str, blend_raw: int) -> int | None:
+        if not embed_textures or resolver is None:
+            return None
+        c_path = resolver.resolve(color_rel, m3_path) if color_rel else None
+        a_path = resolver.resolve(alpha_rel, m3_path) if alpha_rel else None
+        if c_path is None and a_path is None:
+            return None
+        key = (c_path or a_path, False, False) if (a_path is None and blend_raw not in (2, 3)) else (c_path, a_path, blend_raw)
+        if key in img_cache:
+            return img_cache[key]
+        try:
+            png_bytes, meta = compose_vfx_rgba_png(c_path, a_path, blend_mode=blend_raw, max_dim=512)
+        except Exception:
+            return None
+        bv_idx = add_buffer_view(png_bytes)
+        img_idx = len(images)
+        images.append({"bufferView": bv_idx, "mimeType": "image/png", "name": (c_path or a_path).stem})
+        tex_idx = len(textures)
+        textures.append({"sampler": 0, "source": img_idx})
+        img_cache[key] = tex_idx
+        embedded_tex_names.append(f"{meta['src']} ({meta['width']}x{meta['height']} VFX-{blend_labels.get(blend_raw, blend_raw)})")
+        return tex_idx
+
     matm_to_gltf: dict[int, int] = {}
 
     def get_gltf_material(matm_i: int | None) -> int:
@@ -1023,22 +1141,46 @@ def convert_m3_to_glb(
             "pbrMetallicRoughness": pbr,
         }
         if mat_def:
-            diff_tex_idx = embed_texture(mat_def["diff"], opaque_alpha=True)
-            emis_tex_idx = embed_texture(mat_def["emis"], opaque_alpha=True)
-            norm_tex_idx = embed_texture(mat_def["norm"], is_normal=True)
-            if diff_tex_idx is not None:
-                pbr["baseColorTexture"] = {"index": diff_tex_idx}
+            blend_raw = int(mat_def.get("blend", 0))
+            blend_name = mat_def.get("blend_name", "Opaque")
+            alpha_rel = mat_def.get("alpha1", "") or mat_def.get("alpha2", "")
+            is_vfx_translucent = blend_raw != 0 or bool(alpha_rel)
+
+            if is_vfx_translucent:
+                primary_rel = mat_def["diff"] or mat_def["emis"]
+                vfx_tex_idx = embed_vfx_composed(primary_rel, alpha_rel, blend_raw)
+                emis_tex_idx = embed_vfx_composed(mat_def["emis"], alpha_rel, blend_raw) if mat_def["emis"] else vfx_tex_idx
+                if vfx_tex_idx is not None:
+                    pbr["baseColorTexture"] = {"index": vfx_tex_idx}
                 pbr["baseColorFactor"] = [1.0, 1.0, 1.0, 1.0]
-            elif emis_tex_idx is not None:
-                pbr["baseColorTexture"] = {"index": emis_tex_idx}
-                pbr["baseColorFactor"] = [1.0, 1.0, 1.0, 1.0]
+                if emis_tex_idx is not None:
+                    mat_obj["emissiveTexture"] = {"index": emis_tex_idx}
+                    mat_obj["emissiveFactor"] = [1.0, 1.0, 1.0]
+                mat_obj["alphaMode"] = "BLEND"
+                mat_obj["doubleSided"] = True
+                mat_obj["extras"] = {
+                    "hos_blend": blend_name,
+                    "hos_blend_raw": blend_raw,
+                    "hos_mat_flags": hex(int(mat_def.get("flags", 0))),
+                }
             else:
-                pbr["baseColorFactor"] = [0.85, 0.85, 0.88, 1.0]
-            if emis_tex_idx is not None:
-                mat_obj["emissiveTexture"] = {"index": emis_tex_idx}
-                mat_obj["emissiveFactor"] = [0.85, 0.85, 0.85]
-            if norm_tex_idx is not None:
-                mat_obj["normalTexture"] = {"index": norm_tex_idx}
+                diff_tex_idx = embed_texture(mat_def["diff"], opaque_alpha=True)
+                emis_tex_idx = embed_texture(mat_def["emis"], opaque_alpha=True)
+                norm_tex_idx = embed_texture(mat_def["norm"], is_normal=True)
+                if diff_tex_idx is not None:
+                    pbr["baseColorTexture"] = {"index": diff_tex_idx}
+                    pbr["baseColorFactor"] = [1.0, 1.0, 1.0, 1.0]
+                elif emis_tex_idx is not None:
+                    pbr["baseColorTexture"] = {"index": emis_tex_idx}
+                    pbr["baseColorFactor"] = [1.0, 1.0, 1.0, 1.0]
+                else:
+                    pbr["baseColorFactor"] = [0.85, 0.85, 0.88, 1.0]
+                if emis_tex_idx is not None:
+                    mat_obj["emissiveTexture"] = {"index": emis_tex_idx}
+                    mat_obj["emissiveFactor"] = [0.85, 0.85, 0.85]
+                if norm_tex_idx is not None:
+                    mat_obj["normalTexture"] = {"index": norm_tex_idx}
+                mat_obj["extras"] = {"hos_blend": "Opaque", "hos_blend_raw": 0}
         else:
             pbr["baseColorFactor"] = [0.85, 0.85, 0.88, 1.0]
 

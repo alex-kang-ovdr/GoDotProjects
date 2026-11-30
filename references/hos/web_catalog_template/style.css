@@ -173,17 +173,41 @@ select, .search-input {
   background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(52, 211, 153, 0.3);
   font-size: 11.5px; color: #cbd5e1;
 }
-.dual-stage { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; align-items: stretch; }
+.dual-stage { display: grid; grid-template-columns: 1.08fr 1fr; gap: 12px; align-items: stretch; }
 .stage-3d-wrap {
   display: flex; flex-direction: column; background: #060a12;
   border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
 }
 .stage-3d-head {
-  display: flex; justify-content: space-between; align-items: center; padding: 6px 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 10px;
   background: rgba(15,23,42,0.92); border-bottom: 1px solid var(--border); font-size: 11.5px; font-weight: 700;
 }
-.stage-3d-canvas-box { position: relative; flex: 1; min-height: 260px; }
+.vfx-layer-bar {
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px;
+  background: rgba(10,16,32,0.92); border-bottom: 1px solid var(--border);
+}
+.vfx-layer-bar .chip { padding: 2px 8px; font-size: 10.5px; }
+.stage-3d-canvas-box { position: relative; flex: 1; min-height: 290px; }
 #choreo-3d-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.vfx-tex-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.vfx-tex-card {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+  font-size: 10.5px; max-width: 245px;
+}
+.vfx-tex-thumb {
+  width: 52px; height: 52px; flex-shrink: 0; border-radius: 6px;
+  border: 1px solid rgba(148,163,184,0.28); object-fit: contain;
+  background-color: #060a14;
+  background-image: linear-gradient(45deg, #0f172a 25%, transparent 25%),
+    linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #0f172a 75%),
+    linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+.vfx-tex-info { min-width: 0; overflow: hidden; }
+.vfx-tex-info .fn { color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .par-strip { display: flex; flex-wrap: wrap; gap: 8px; }
 .par-card {
   background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;

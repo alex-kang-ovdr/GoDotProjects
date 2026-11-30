@@ -55,6 +55,7 @@
       { lbl: '비주얼 연출 (CActor*)', val: s.actors.toLocaleString(), sub: 'On Terms -> Send 트리거' },
       { lbl: '원본 셰이더 (.fx)', val: s.shaders_fx, sub: `+ Godot .gdshader ${s.shaders_godot}종` },
       { lbl: '3D · VFX 모델 (.glb)', val: s.models_glb, sub: `스켈레탈 애니메이션 ${s.animations_glb}종` },
+      { lbl: 'VFX 스프라이트/스플랫 (.png)', val: s.vfx_textures_png || 0, sub: 'PAR_ 플립북 · PROJ · RIB_ 알파 합성' },
       { lbl: '사운드 이벤트 (CSound)', val: s.sounds_xml.toLocaleString(), sub: `즉시 재생 ${s.audio_playable}곡 (PCM16/OGG)` },
       { lbl: '변환 UI 아이콘 (.png)', val: s.icons_png, sub: 'DXT1/BGRA32 -> PNG' },
     ];
@@ -189,7 +190,10 @@
     $('viewer-overlay').classList.remove('hidden');
 
     try {
-      const anims = await glbViewer.loadGlb(m.glb_url);
+      const vfxBundle = (m.par_emitters?.length || m.proj_decals?.length || m.rib_emitters?.length || m.lights?.length)
+        ? { par_emitters: m.par_emitters || [], proj_decals: m.proj_decals || [], rib_emitters: m.rib_emitters || [], lights: m.lights || [] }
+        : null;
+      const anims = await glbViewer.loadVfxScene(m.glb_url, vfxBundle);
       if (anims === null) return; // Superseded cleanly by newer selection
       $('viewer-overlay').classList.add('hidden');
       const sel = $('anim-select');
@@ -238,6 +242,15 @@
       },
     });
 
+    $('vfx-layer-toggles').querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!choreo3dViewer) return;
+        const layer = btn.dataset.layer;
+        choreo3dViewer.layers[layer] = !choreo3dViewer.layers[layer];
+        btn.classList.toggle('active', choreo3dViewer.layers[layer]);
+      });
+    });
+
     $('btn-play-staging').addEventListener('click', () => {
       if (currentChoreo) previewChoreographySpec(currentChoreo, true);
     });
@@ -282,11 +295,20 @@
       ? DATA.choreographies
       : DATA.choreographies.filter(c => c.hero_ko === activeChoreoHero);
 
-    $('choreo-list').innerHTML = filtered.map(c => `
+    $('choreo-list').innerHTML = filtered.map(c => {
+      const tags = [
+        `PAR_ ${(c.par_emitters || []).length}`,
+        (c.proj_decals || []).length ? `PROJ ${c.proj_decals.length}` : '',
+        (c.rib_emitters || []).length ? `RIB_ ${c.rib_emitters.length}` : '',
+        (c.vfx_textures || []).length ? `TEX ${c.vfx_textures.length}` : '',
+        c.vfx_glb ? '3D' : '',
+      ].filter(Boolean).join(' · ');
+      return `
       <button class="list-item ${currentChoreo && currentChoreo.id === c.id ? 'active' : ''}" data-id="${esc(c.id)}">
         <div class="t"><span>${esc(c.hero_ko)} · ${esc(c.name_ko)}</span><span class="pill fel">${esc(c.slot)}</span></div>
-        <div class="s">DAG ${c.effect_dag.nodes.length} · 액터 ${c.actors.length} · PAR_ ${(c.par_emitters || []).length}${c.vfx_glb ? ' · 3D' : ''}</div>
-      </button>`).join('');
+        <div class="s">${esc(tags)}</div>
+      </button>`;
+    }).join('');
     $('choreo-list').querySelectorAll('.list-item').forEach(b => {
       b.addEventListener('click', () => selectChoreography(b.dataset.id, true));
     });
@@ -297,14 +319,25 @@
     // 1. Synchronous clean reset + immediate 2D PAR_ v24 visual + audio playback
     const sess = effectSandbox.play(c, { withSound });
 
-    // 2. Paired isolated 3D VFX (.glb) viewport
+    // 2. Paired isolated 3D VFX (.glb + PAR_ v24 flipbook + PROJ splats + RIB_ + LITE) viewport
     if (choreo3dViewer) {
-      if (c.vfx_glb) {
-        $('stage-3d-badge').textContent = c.vfx_glb.split('/').pop();
-        $('choreo-3d-overlay').textContent = '3D VFX 로딩 중...';
+      const hasVfx = Boolean(c.vfx_glb || c.par_emitters?.length || c.proj_decals?.length || c.rib_emitters?.length || c.lights?.length);
+      if (hasVfx) {
+        const badge = c.vfx_glb
+          ? c.vfx_glb.split('/').pop()
+          : `3D PAR_×${(c.par_emitters || []).length} / PROJ×${(c.proj_decals || []).length}`;
+        $('stage-3d-badge').textContent = badge;
+        $('choreo-3d-overlay').textContent = '3D VFX + 텍스처 로딩 중...';
         $('choreo-3d-overlay').classList.remove('hidden');
         try {
-          const anims = await choreo3dViewer.loadGlb(c.vfx_glb);
+          const bundle = {
+            par_emitters: c.par_emitters || [],
+            rib_emitters: c.rib_emitters || [],
+            proj_decals: c.proj_decals || [],
+            lights: c.lights || [],
+            palette: c.palette || ['#38bdf8', '#a5f3fc', '#0c253a'],
+          };
+          const anims = await choreo3dViewer.loadVfxScene(c.vfx_glb || '', bundle);
           if (anims === null || sess !== effectSandbox.sessionId) return;
           $('choreo-3d-overlay').classList.add('hidden');
         } catch (e) {
@@ -313,31 +346,74 @@
         }
       } else {
         choreo3dViewer.disposeModel();
-        $('stage-3d-badge').textContent = 'PAR_ ONLY';
-        $('choreo-3d-overlay').textContent = '순수 파티클/2D 연출 (이전 3D 메시 초기화 완료)';
+        $('stage-3d-badge').textContent = 'XML SYNTH';
+        $('choreo-3d-overlay').textContent = 'XML 기반 합성 미리보기 (이전 3D GPU 버퍼 초기화 완료)';
         $('choreo-3d-overlay').classList.remove('hidden');
       }
     }
   }
 
   function renderParEmitters(c) {
+    const texList = c.vfx_textures || [];
+    if (texList.length) {
+      $('vfx-tex-strip').innerHTML = texList.map(tx => {
+        const fb = (tx.flipbook && (tx.flipbook[0] > 1 || tx.flipbook[1] > 1)) ? ` · ${tx.flipbook[0]}x${tx.flipbook[1]} FB` : '';
+        return `
+          <div class="vfx-tex-card mono">
+            <img class="vfx-tex-thumb" src="${esc(tx.url)}" alt="${esc(tx.src_dds)}" loading="lazy" />
+            <div class="vfx-tex-info">
+              <div><span class="pill ${tx.role === 'PAR_' ? 'fel' : (tx.role === 'PROJ' ? 'purple' : 'amber')}">${esc(tx.role)}</span> <span class="pill">${esc(tx.blend)}${esc(fb)}</span></div>
+              <div class="fn" title="${esc(tx.src_dds)}">${esc(tx.src_dds)}</div>
+              <div class="muted">${tx.width}x${tx.height}${tx.alpha_dds ? ' + mask' : ''}</div>
+            </div>
+          </div>`;
+      }).join('');
+    } else {
+      $('vfx-tex-strip').innerHTML = '<div class="muted">추출된 별도 VFX 텍스처 없음 (XML 합성 미리보기)</div>';
+    }
+
     const list = c.par_emitters || [];
+    const ribs = c.rib_emitters || [];
+    const projs = c.proj_decals || [];
+    const lights = c.lights || [];
     const chunks = Object.entries(c.vfx_chunks || {}).map(([k, v]) => `<span class="pill purple">${esc(k)}: ${v}</span>`).join('');
-    if (!list.length) {
+    if (!list.length && !ribs.length && !projs.length && !lights.length) {
       $('par-emitter-strip').innerHTML = `<div class="muted">합성/스크립트 연출 (${chunks || 'XML CEffect/CActor 기반'})</div>`;
       return;
     }
-    $('par-emitter-strip').innerHTML = chunks + list.map(em => `
+    const parHtml = list.map(em => {
+      const fbStr = (em.flipbook && (em.flipbook[0] > 1 || em.flipbook[1] > 1)) ? ` · FB ${em.flipbook[0]}x${em.flipbook[1]}` : '';
+      return `
+        <div class="par-card mono">
+          <div><strong>PAR_[${em.index}]</strong> bone=${em.bone} · ${esc(em.blend || 'Alpha')}${esc(fbStr)}
+            <span class="swatch-row">
+              <span class="swatch" style="background:${esc(em.color_start)}" title="Start ${esc(em.color_start)}"></span>→
+              <span class="swatch" style="background:${esc(em.color_mid)}" title="Mid ${esc(em.color_mid)}"></span>→
+              <span class="swatch" style="background:${esc(em.color_end)}" title="End ${esc(em.color_end)}"></span>
+            </span>
+          </div>
+          <div class="muted">rate=${em.rate}/s · life=${em.lifespan[0]}~${em.lifespan[1]}s · spd=${em.speed[0]}~${em.speed[1]}</div>
+        </div>`;
+    }).join('');
+    const liteHtml = lights.map(lt => `
       <div class="par-card mono">
-        <div><strong>PAR_[${em.index}]</strong> bone=${em.bone} · mat=${em.matm}
-          <span class="swatch-row">
-            <span class="swatch" style="background:${esc(em.color_start)}" title="Start ${esc(em.color_start)}"></span>→
-            <span class="swatch" style="background:${esc(em.color_mid)}" title="Mid ${esc(em.color_mid)}"></span>→
-            <span class="swatch" style="background:${esc(em.color_end)}" title="End ${esc(em.color_end)}"></span>
-          </span>
+        <div><strong>LITE[${lt.index}]</strong> bone=${lt.bone}
+          <span class="swatch-row"><span class="swatch" style="background:${esc(lt.color)}" title="RGB ${esc(lt.color)}"></span> ${esc(lt.color)}</span>
         </div>
-        <div class="muted">rate=${em.rate}/s · life=${em.lifespan[0]}~${em.lifespan[1]}s · spd=${em.speed[0]}~${em.speed[1]} · sz=${em.size[0]}</div>
+        <div class="muted">RGB=(${lt.rgb.join(', ')})</div>
       </div>`).join('');
+    const projHtml = projs.slice(0, 3).map(pr => `
+      <div class="par-card mono">
+        <div><strong>PROJ[${pr.index}]</strong> bone=${pr.bone} · <span class="pill purple">${esc(pr.blend)}</span></div>
+        <div class="muted">${esc(pr.src_dds || pr.mat_name)}</div>
+      </div>`).join('');
+    const ribHtml = ribs.slice(0, 3).map(rb => `
+      <div class="par-card mono">
+        <div><strong>RIB_[${rb.index}]</strong> bone=${rb.bone} · <span class="pill amber">${esc(rb.blend)}</span></div>
+        <div class="muted">${esc(rb.src_dds || rb.mat_name)}</div>
+      </div>`).join('');
+
+    $('par-emitter-strip').innerHTML = chunks + parHtml + projHtml + ribHtml + liteHtml;
   }
 
   function selectChoreography(id, withSound = true) {
@@ -411,24 +487,34 @@
       edges.push({ from: row.id, to: lnk });
     }
 
+    // Match against any restored choreography VFX bundle when XML row belongs to a restored skill
+    const matchedChoreo = DATA.choreographies.find(c =>
+      idLow.includes(c.id.toLowerCase()) ||
+      (row.model && row.model.toLowerCase().includes(c.id.toLowerCase()))
+    );
+
     const spec = {
       id: row.id,
       hero_ko: kind === 'effect' ? 'CEffect' : 'CActor',
       name_ko: `${row.type} · ${row.id}`,
       slot: kind === 'effect' ? 'EFF' : 'ACT',
-      visual_archetype: arch,
-      palette,
-      vfx_glb: '',
-      sfx_launch: '',
-      sfx_impact: '',
-      icon_png: '',
+      visual_archetype: matchedChoreo ? matchedChoreo.visual_archetype : arch,
+      palette: matchedChoreo ? matchedChoreo.palette : palette,
+      vfx_glb: matchedChoreo ? matchedChoreo.vfx_glb : '',
+      sfx_launch: matchedChoreo ? matchedChoreo.sfx_launch : '',
+      sfx_impact: matchedChoreo ? matchedChoreo.sfx_impact : '',
+      icon_png: matchedChoreo ? matchedChoreo.icon_png : '',
       summary_ko: kind === 'effect'
         ? `[XML 즉시 미리보기] ${row.type} (${row.mod}) · 파라미터: ${JSON.stringify(row.params || {})}`
         : `[XML 즉시 미리보기] ${row.type} (${row.mod}) · 모델: ${row.model || '-'} · 사운드: ${row.sound || '-'}`,
       effect_dag: { nodes, edges },
       actors: kind === 'actor' ? [row] : [],
-      par_emitters: [],
-      vfx_chunks: {},
+      par_emitters: matchedChoreo ? (matchedChoreo.par_emitters || []) : [],
+      rib_emitters: matchedChoreo ? (matchedChoreo.rib_emitters || []) : [],
+      proj_decals: matchedChoreo ? (matchedChoreo.proj_decals || []) : [],
+      lights: matchedChoreo ? (matchedChoreo.lights || []) : [],
+      vfx_textures: matchedChoreo ? (matchedChoreo.vfx_textures || []) : [],
+      vfx_chunks: matchedChoreo ? (matchedChoreo.vfx_chunks || {}) : {},
     };
 
     document.querySelectorAll('#choreo-list .list-item.active').forEach(el => el.classList.remove('active'));

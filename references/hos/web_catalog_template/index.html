@@ -128,22 +128,31 @@
               <span id="isolation-text" class="mono">대기 중 — 항목 선택 시 이전 파티클·오디오·타이머·GPU 버퍼를 100% 초기화합니다.</span>
             </div>
             <div class="dual-stage">
-              <div class="stage-wrap">
-                <canvas id="staging-canvas" width="760" height="310"></canvas>
-                <div class="stage-legend" id="stage-phase">대기 중 — 좌측 목록에서 이펙트를 선택하세요</div>
-              </div>
               <div class="stage-3d-wrap">
                 <div class="stage-3d-head">
-                  <span>연결 3D VFX (.glb) 격리 프리뷰</span>
+                  <span>실제 3D VFX (.glb + PAR_ 플립북 + PROJ 스플랫 + RIB_ + LITE)</span>
                   <span id="stage-3d-badge" class="pill purple">-</span>
+                </div>
+                <div class="vfx-layer-bar" id="vfx-layer-toggles">
+                  <button class="chip active" data-layer="mesh">3D 메시</button>
+                  <button class="chip active" data-layer="par">PAR_ 파티클</button>
+                  <button class="chip active" data-layer="proj">PROJ 스플랫</button>
+                  <button class="chip active" data-layer="rib">RIB_ 리본</button>
+                  <button class="chip active" data-layer="lite">LITE 광원</button>
                 </div>
                 <div class="stage-3d-canvas-box">
                   <canvas id="choreo-3d-canvas"></canvas>
                   <div id="choreo-3d-overlay" class="overlay-msg">3D VFX 대기</div>
                 </div>
               </div>
+              <div class="stage-wrap">
+                <canvas id="staging-canvas" width="760" height="320"></canvas>
+                <div class="stage-legend" id="stage-phase">대기 중 — 좌측 목록에서 이펙트를 선택하세요</div>
+              </div>
             </div>
-            <div class="sub-head">추출된 Blizzard M3 PAR_ v24 파티클 이미터 파라미터</div>
+            <div class="sub-head">추출된 Blizzard VFX 스프라이트 · 플립북 · 스플랫 · 리본 텍스처 (.dds → 알파 합성 .png)</div>
+            <div id="vfx-tex-strip" class="vfx-tex-strip"></div>
+            <div class="sub-head">추출된 M3 PAR_ v24 이미터 · RIB_ 리본 · PROJ 데칼 · LITE 광원 파라미터</div>
             <div id="par-emitter-strip" class="par-strip"></div>
           </div>
           <div class="card">
