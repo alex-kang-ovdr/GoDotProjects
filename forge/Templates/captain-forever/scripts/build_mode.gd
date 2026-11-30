@@ -555,6 +555,13 @@ var _sym_press_screen := Vector2.ZERO
 var _sym_drag_moved := false
 var _dragging_sym_axis := false
 
+# 설치 불가 영역 터치/클릭 -> 드래그 시 카메라 패닝, 단순 탭 시 파츠 선택 취소
+var _non_inst_press_active := false
+var _non_inst_pointer := -99 # -1: 좌클릭 마우스, >=0: 터치 손가락 인덱스
+var _non_inst_press_screen := Vector2.ZERO
+var _non_inst_prev_screen := Vector2.ZERO
+var _non_inst_panning := false
+
 var _undo_stack: Array[Dictionary] = []
 var _redo_stack: Array[Dictionary] = []
 var _catalog_filter := "all"
@@ -3541,6 +3548,47 @@ func _is_on_ui(screen_pos: Vector2) -> bool:
 func _viewport_to_world(screen_pos: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform().affine_inverse() * screen_pos
 
+func _reset_non_inst_gesture() -> void:
+	_non_inst_press_active = false
+	_non_inst_pointer = -99
+	_non_inst_panning = false
+
+func is_world_pos_non_installable(world_pos: Vector2, is_touch: bool = false) -> bool:
+	if player == null or player.model == null or test_flight_active or is_modal_open() or remove_mode:
+		return false
+	var cell := player.local_cell_at(world_pos)
+	var existing_installed := player.model.part_at(cell)
+	var place_kind := get_active_place_kind()
+	var place_turn := get_active_place_turn()
+
+	# 덮어쓰기 ON: 파츠 미선택 빈 공간 또는 단독 코어 보호 셀(비코어 배치)만 설치 불가
+	if overwrite_mode:
+		if place_kind.is_empty():
+			return existing_installed == null
+		var prot := _sole_core_protected_cells(place_kind)
+		return prot.has(cell)
+
+	# 덮어쓰기 OFF:
+	# 1) 빠른 더블터치 제거 대기 위치는 설치 불가 패닝/취소 대상에서 제외
+	if has_reinstall_part() and (Time.get_ticks_msec() - _reinstall_source_msec) <= DOUBLE_TAP_REMOVE_MSEC:
+		var screen_pt := _world_to_viewport(world_pos)
+		var same_spot := (cell in _reinstall_source_cells) or screen_pt.distance_to(_reinstall_source_screen) <= 44.0
+		if same_spot and existing_installed == null:
+			return false
+
+	# 2) 기존 설치 파츠 위: 장착 해제 가능한 파츠는 픽업 유지, 불가한 단독 코어는 설치 불가 취급
+	if existing_installed != null:
+		return not player.model.can_remove_part(existing_installed)
+
+	# 3) 빈 공간 + 선택 파츠 없음 -> 설치 불가 (드래그 패닝 가능)
+	if place_kind.is_empty():
+		return true
+
+	# 4) 빈 공간 + 선택 파츠 있음 -> 유효 녹색 설치 슬롯(함체 인접 + 비중복 + 비발화)에 스냅 가능 여부 확인
+	var probe := player.model.make_part(place_kind, Vector2i.ZERO, place_turn)
+	var snap_cell := _nearest_valid_socket(world_pos, probe, BalanceData.CELL * (0.95 if is_touch else 0.55))
+	return not player.model.can_place(probe, snap_cell)
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_pinch.reset()
@@ -3548,6 +3596,7 @@ func _notification(what: int) -> void:
 		_sym_press_active = false
 		_dragging_sym_axis = false
 		_sym_drag_moved = false
+		_reset_non_inst_gesture()
 		_last_touch_place_index = -1
 		if _remove_sweep_active:
 			end_remove_sweep()
@@ -3582,6 +3631,7 @@ func _on_pinch_started_cleanup(second_finger_idx: int) -> void:
 	_sym_press_active = false
 	_dragging_sym_axis = false
 	_sym_drag_moved = false
+	_reset_non_inst_gesture()
 	if _remove_sweep_active:
 		end_remove_sweep()
 	# 2손가락 핀치 시작 직전 200ms 이내 첫 손가락의 의도치 않은 파츠 설치/제거를 카메라 유지한 채 롤백
@@ -3602,6 +3652,9 @@ func _input(event: InputEvent) -> void:
 				_sym_press_active = false
 				_dragging_sym_axis = false
 				_sym_drag_moved = false
+				_reset_non_inst_gesture()
+			elif _non_inst_press_active and _non_inst_pointer == st.index and (st.canceled or _non_inst_panning or _is_on_ui(st.position)):
+				_reset_non_inst_gesture()
 		elif not is_modal_open() and _pinch.touch_count() >= 1 and not _pinch.has_touch(st.index):
 			# 이미 1번 손가락이 캔버스에 닿아 있으면 2번 손가락 착지 시 즉시 핀치 쌍 고정 (UI 가장자리 착지에도 끊김·튐 없음)
 			if _pinch.on_touch_press(st.index, st.position):
@@ -3620,6 +3673,11 @@ func _input(event: InputEvent) -> void:
 			if _pinch.is_pinching():
 				get_viewport().set_input_as_handled()
 				return
+	elif event is InputEventMouseButton:
+		var mb_in := event as InputEventMouseButton
+		if mb_in.device != -1 and not mb_in.pressed and mb_in.button_index == MOUSE_BUTTON_LEFT:
+			if _non_inst_press_active and _non_inst_pointer == -1 and (_non_inst_panning or _is_on_ui(mb_in.position)):
+				_reset_non_inst_gesture()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouse and event.device == -1:
@@ -3695,6 +3753,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_hover_cell = player.local_cell_at(_viewport_to_world(mm.position))
 			queue_redraw()
 			return
+		if _non_inst_press_active and _non_inst_pointer == -1:
+			if not _non_inst_panning and mm.position.distance_to(_non_inst_press_screen) >= 6.0:
+				_non_inst_panning = true
+			if _non_inst_panning:
+				var delta_scr := mm.position - _non_inst_prev_screen
+				_non_inst_prev_screen = mm.position
+				camera.offset -= delta_scr / maxf(0.14, camera.zoom.x)
+				camera.force_update_scroll()
+				queue_redraw()
+				return
+			_non_inst_prev_screen = mm.position
 		if _pan_dragging:
 			camera.offset -= mm.relative / maxf(0.14, camera.zoom.x)
 			need_redraw = true
@@ -3727,6 +3796,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					_hover_cell = player.local_cell_at(mwp)
 					try_interact_world(mwp, false, false)
 				return
+			if _non_inst_press_active and _non_inst_pointer == -1 and mb.button_index == MOUSE_BUTTON_LEFT:
+				var was_panning := _non_inst_panning
+				_reset_non_inst_gesture()
+				if not was_panning and not get_active_place_kind().is_empty():
+					deselect_part()
+					_status_msg = "설치 불가 영역 클릭 · 파츠 선택 해제"
+					_update_preview_and_stats()
+				return
 			return
 		if _is_on_ui(mb.position):
 			return
@@ -3755,7 +3832,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			if remove_mode:
 				begin_remove_sweep(_viewport_to_world(mb.position), -1)
 				return
-			try_interact_world(_viewport_to_world(mb.position), false, false)
+			var m_world := _viewport_to_world(mb.position)
+			if is_world_pos_non_installable(m_world, false):
+				_non_inst_press_active = true
+				_non_inst_pointer = -1
+				_non_inst_press_screen = mb.position
+				_non_inst_prev_screen = mb.position
+				_non_inst_panning = false
+				return
+			try_interact_world(m_world, false, false)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			begin_remove_sweep(_viewport_to_world(mb.position), -1)
 	elif event is InputEventScreenTouch:
@@ -3793,6 +3878,13 @@ func _unhandled_input(event: InputEvent) -> void:
 					_last_touch_place_index = st.index
 					_last_touch_place_undo_size = _undo_stack.size()
 			else:
+				if is_world_pos_non_installable(world_pos, true):
+					_non_inst_press_active = true
+					_non_inst_pointer = st.index
+					_non_inst_press_screen = st.position
+					_non_inst_prev_screen = st.position
+					_non_inst_panning = false
+					return
 				var placed := try_interact_world(world_pos, false, true)
 				if placed:
 					_last_touch_place_msec = Time.get_ticks_msec()
@@ -3808,6 +3900,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_sym_press_active = false
 				_dragging_sym_axis = false
 				_sym_drag_moved = false
+				_reset_non_inst_gesture()
+				return
+			if _non_inst_press_active and _non_inst_pointer == st.index:
+				var was_panning := _non_inst_panning
+				_reset_non_inst_gesture()
+				if not st.canceled and not was_panning and not get_active_place_kind().is_empty():
+					deselect_part()
+					_status_msg = "설치 불가 영역 터치 · 파츠 선택 해제"
+					_update_preview_and_stats()
 				return
 			if _sym_press_active and _pinch.touch_count() == 0:
 				var was_arrow := _sym_press_arrow
@@ -3838,6 +3939,18 @@ func _unhandled_input(event: InputEvent) -> void:
 					_dragging_sym_axis = true
 				if _dragging_sym_axis:
 					set_symmetry_axis_from_world_x(_viewport_to_world(sd.position).x)
+				return
+			if _non_inst_press_active and _non_inst_pointer == sd.index:
+				if not _non_inst_panning and sd.position.distance_to(_non_inst_press_screen) >= 8.0:
+					_non_inst_panning = true
+				if _non_inst_panning:
+					var delta_scr := sd.position - _non_inst_prev_screen
+					_non_inst_prev_screen = sd.position
+					camera.offset -= delta_scr / maxf(0.14, camera.zoom.x)
+					camera.force_update_scroll()
+					queue_redraw()
+					return
+				_non_inst_prev_screen = sd.position
 				return
 			if remove_mode and not _is_on_ui(sd.position):
 				var wpos := _viewport_to_world(sd.position)
