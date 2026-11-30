@@ -46,6 +46,9 @@ var _cached_power_balance := 0.0
 var _cached_shield_cap := 0
 var _cached_core_capacity := 20
 var _cached_core_usage := 0
+var _connectivity_cache_rev := -1
+var _cached_primary_connected_uids: Dictionary = {}
+var _cached_disconnected_parts: Array[PartData] = []
 
 static func is_core_kind(kind: String) -> bool:
 	var normalized := BalanceData.normalize_kind(kind)
@@ -53,6 +56,7 @@ static func is_core_kind(kind: String) -> bool:
 
 func mark_dirty() -> void:
 	_index_dirty = true
+	_connectivity_cache_rev = -1
 	revision += 1
 
 func _ensure_index() -> void:
@@ -551,29 +555,99 @@ func total_credit_cost() -> int:
 		total += BalanceData.part_credit_cost(p.kind)
 	return total
 
-func connected_uids() -> Dictionary:
+func _ensure_connectivity_cache() -> void:
 	_ensure_index()
-	if _core_parts.is_empty():
-		return {}
-	var visited := {}
-	var queue: Array[int] = []
-	for cp in _core_parts:
-		visited[cp.uid] = true
-		queue.append(cp.uid)
-	var head := 0
-	while head < queue.size():
-		var uid: int = queue[head]
-		head += 1
-		var part: PartData = _uid_to_part.get(uid, null)
-		if part == null:
+	if _connectivity_cache_rev == revision:
+		return
+	_connectivity_cache_rev = revision
+	_cached_primary_connected_uids.clear()
+	_cached_disconnected_parts.clear()
+	if parts.is_empty():
+		return
+
+	# 모든 직교 연결 컴포넌트(섬)를 탐색해 주 함체(코어 포함 컴포넌트 중 최대 면적)를 판별한다.
+	# 코어(함교 등)가 공중에 따로 떠 있어도 주 함체와 연결되지 않았으면 미연결 파츠로 분류된다.
+	var visited_all: Dictionary = {}
+	var best_comp: Dictionary = {}
+	var best_has_core := false
+	var best_cells := -1
+	var best_parts := -1
+	var best_has_primary_ref := false
+	var best_dist := INF
+	var primary_ref_uid := _core_part_ref.uid if _core_part_ref != null else -1
+
+	for start_part in parts:
+		if visited_all.has(start_part.uid):
 			continue
-		for cell in part.cells():
-			for axis in CARDINAL_AXES:
-				var other_uid: int = int(_occupied_uid.get(cell + axis, -1))
-				if other_uid != -1 and not visited.has(other_uid):
-					visited[other_uid] = true
-					queue.append(other_uid)
-	return visited
+		var comp: Dictionary = {}
+		var queue: Array[int] = [start_part.uid]
+		comp[start_part.uid] = true
+		visited_all[start_part.uid] = true
+		var has_core := false
+		var has_primary_ref := false
+		var cell_sum := 0
+		var dist_min := INF
+		var head := 0
+		while head < queue.size():
+			var uid: int = queue[head]
+			head += 1
+			var part: PartData = _uid_to_part.get(uid, null)
+			if part == null:
+				continue
+			if is_core_kind(part.kind):
+				has_core = true
+			if uid == primary_ref_uid:
+				has_primary_ref = true
+			var pcells := part.cells()
+			cell_sum += pcells.size()
+			for cell in pcells:
+				dist_min = minf(dist_min, Vector2(cell).length())
+				for axis in CARDINAL_AXES:
+					var other_uid: int = int(_occupied_uid.get(cell + axis, -1))
+					if other_uid != -1 and not comp.has(other_uid):
+						comp[other_uid] = true
+						visited_all[other_uid] = true
+						queue.append(other_uid)
+		var is_better := false
+		if best_comp.is_empty():
+			is_better = true
+		elif has_core != best_has_core:
+			is_better = has_core
+		elif cell_sum != best_cells:
+			is_better = cell_sum > best_cells
+		elif comp.size() != best_parts:
+			is_better = comp.size() > best_parts
+		elif has_primary_ref != best_has_primary_ref:
+			is_better = has_primary_ref
+		elif dist_min < best_dist:
+			is_better = true
+		if is_better:
+			best_comp = comp
+			best_has_core = has_core
+			best_cells = cell_sum
+			best_parts = comp.size()
+			best_has_primary_ref = has_primary_ref
+			best_dist = dist_min
+
+	_cached_primary_connected_uids = best_comp
+	for p in parts:
+		if not _cached_primary_connected_uids.has(p.uid):
+			_cached_disconnected_parts.append(p)
+
+func primary_connected_uids() -> Dictionary:
+	_ensure_connectivity_cache()
+	return _cached_primary_connected_uids
+
+func disconnected_parts() -> Array[PartData]:
+	_ensure_connectivity_cache()
+	return _cached_disconnected_parts
+
+func is_part_connected(uid: int) -> bool:
+	_ensure_connectivity_cache()
+	return _cached_primary_connected_uids.has(uid)
+
+func connected_uids() -> Dictionary:
+	return primary_connected_uids()
 
 func detach_disconnected() -> Array[PartData]:
 	var connected := connected_uids()

@@ -506,6 +506,9 @@ class PartSlotCard extends Control:
 # ==============================================================================
 
 var world_layer: Node2D
+var _warning_overlay: Node2D = null
+var _callout_overlay: Node2D = null
+var _callout_queue: Array[Dictionary] = []
 var player: ShipBody
 var camera: Camera2D
 var mode_switcher: ModeSwitcher
@@ -701,6 +704,20 @@ func _ready() -> void:
 	camera.zoom = Vector2(1.06, 1.06)
 	camera.offset = Vector2(0.0, 14.0)
 	world_layer.add_child(camera)
+
+	# 미연결 파츠 적색 경고 오버레이 (정적 선체 z=-1 및 동적 포탑 z=0 위에 렌더, 콜아웃 z=10 아래)
+	_warning_overlay = Node2D.new()
+	_warning_overlay.name = "DisconnectedWarningOverlay"
+	_warning_overlay.z_index = 4
+	_warning_overlay.draw.connect(_draw_disconnected_warning_overlay)
+	world_layer.add_child(_warning_overlay)
+
+	# 월드 콜아웃 최상위 오버레이 (모든 파츠·경고 오버레이 위에 선명하게 표시)
+	_callout_overlay = Node2D.new()
+	_callout_overlay.name = "WorldCalloutOverlay"
+	_callout_overlay.z_index = 10
+	_callout_overlay.draw.connect(_draw_world_callout_overlay)
+	world_layer.add_child(_callout_overlay)
 
 	_ui_layer = CanvasLayer.new()
 	_ui_layer.layer = 50
@@ -3839,9 +3856,16 @@ func _physics_process(_delta: float) -> void:
 		player.apply_player_thrusters(maxf(fwd, 0.0), maxf(-fwd, 0.0), turn, strafe)
 		camera.global_position = player.global_position
 		queue_redraw()
-	elif camera.global_position != player.global_position:
-		camera.global_position = player.global_position
-		queue_redraw()
+		if _warning_overlay != null:
+			_warning_overlay.queue_redraw()
+		if _callout_overlay != null:
+			_callout_overlay.queue_redraw()
+	else:
+		if camera.global_position != player.global_position:
+			camera.global_position = player.global_position
+			queue_redraw()
+		if _warning_overlay != null and player != null and player.model != null and not player.model.disconnected_parts().is_empty():
+			_warning_overlay.queue_redraw()
 
 # ==============================================================================
 # 6. 시안 전술 캔버스 오버레이 (블루프린트 그리드 · 골드 전방선 · 시안 설치 슬롯 · 적색 발화 구역 콜아웃)
@@ -3881,13 +3905,22 @@ func _pick_display_socket(candidates: Array[Vector2i]) -> Vector2i:
 		return _hover_cell
 	if candidates.is_empty():
 		return Vector2i(999, 999)
-	# 기본 하이라이트: 우측 측면(screen +X => ship cell.y > 0, 중앙부 cell.x 근처) 슬롯을 우선 선택
+	# 기본 하이라이트: 주 함체(연결 파츠) 인접 우측 측면 슬롯을 최우선 선택 (미연결 파츠 주변으로 콜아웃이 튀지 않도록)
+	var conn_uids := player.model.primary_connected_uids()
 	var best := candidates[0]
 	var best_score := -999999.0
 	for c in candidates:
 		var world_p := player.to_global(Vector2(c) * BalanceData.CELL)
 		var rel := world_p - player.global_position
 		var score := rel.x * 1.6 - absf(rel.y) * 0.65
+		var adj_main := false
+		for ax in ShipModel.CARDINAL_AXES:
+			var nbp := player.model.part_at(c + ax)
+			if nbp != null and conn_uids.has(nbp.uid):
+				adj_main = true
+				break
+		if adj_main:
+			score += 2000.0
 		if score > best_score:
 			best_score = score
 			best = c
@@ -4049,6 +4082,8 @@ func pick_outer_badge_callout(avoid_world_pts: Array[Vector2] = []) -> Dictionar
 	var best: Dictionary = {}
 	var best_score := -999999.0
 	for p in player.model.parts:
+		if not player.model.is_part_connected(p.uid):
+			continue
 		var bkind := ""
 		if is_cooling:
 			if p.hp <= 0.0 or str(sim.part_status.get(p.uid, "")) == "BROKEN":
@@ -4083,8 +4118,37 @@ func pick_outer_badge_callout(avoid_world_pts: Array[Vector2] = []) -> Dictionar
 	return best
 
 func _draw_world_callout(anchor_world: Vector2, offset_px: Vector2, text: String, bg: Color, border: Color, text_col: Color, align_right: bool = false) -> void:
+	if _callout_overlay != null:
+		_callout_queue.append({
+			"anchor": anchor_world,
+			"offset": offset_px,
+			"text": text,
+			"bg": bg,
+			"border": border,
+			"text_col": text_col,
+			"align_right": align_right,
+		})
+	else:
+		_draw_world_callout_on(self, anchor_world, offset_px, text, bg, border, text_col, align_right)
+
+func _draw_world_callout_overlay() -> void:
+	if _callout_overlay == null or player == null or test_flight_active:
+		return
+	for item in _callout_queue:
+		_draw_world_callout_on(
+			_callout_overlay,
+			item.anchor as Vector2,
+			item.offset as Vector2,
+			str(item.text),
+			item.bg as Color,
+			item.border as Color,
+			item.text_col as Color,
+			bool(item.align_right)
+		)
+
+func _draw_world_callout_on(canvas: CanvasItem, anchor_world: Vector2, offset_px: Vector2, text: String, bg: Color, border: Color, text_col: Color, align_right: bool = false) -> void:
 	var font := _ui_font if _ui_font != null else ThemeDB.fallback_font
-	if font == null or camera == null:
+	if font == null or camera == null or canvas == null:
 		return
 	var inv_z := 1.0 / maxf(camera.zoom.x, 0.20)
 	var fsz := maxi(12, roundi(14.0 * clampf(inv_z, 0.75, 1.85)))
@@ -4112,8 +4176,8 @@ func _draw_world_callout(anchor_world: Vector2, offset_px: Vector2, text: String
 	if absf(anchor_world.x - box_rect.get_center().x) > box_sz.x * 0.55 and anchor_world.y >= box_rect.position.y - 16.0 * inv_z and anchor_world.y <= box_rect.end.y + 16.0 * inv_z:
 		target_edge = Vector2(box_rect.position.x if anchor_world.x < box_rect.position.x else box_rect.end.x, box_rect.get_center().y)
 
-	draw_line(anchor_world, target_edge, border, 1.9 * clampf(inv_z, 0.8, 1.6), true)
-	draw_circle(anchor_world, 2.6 * clampf(inv_z, 0.8, 1.6), border.lightened(0.2))
+	canvas.draw_line(anchor_world, target_edge, border, 1.9 * clampf(inv_z, 0.8, 1.6), true)
+	canvas.draw_circle(anchor_world, 2.6 * clampf(inv_z, 0.8, 1.6), border.lightened(0.2))
 
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
@@ -4124,10 +4188,81 @@ func _draw_world_callout(anchor_world: Vector2, offset_px: Vector2, text: String
 	sb.border_width_top = b_px
 	sb.border_width_bottom = b_px
 	sb.set_corner_radius_all(maxi(5, roundi(7.0 * clampf(inv_z, 0.8, 1.5))))
-	draw_style_box(sb, box_rect)
+	canvas.draw_style_box(sb, box_rect)
 
 	var baseline := box_rect.position + Vector2(pad.x, pad.y + font.get_ascent(fsz) - 1.0)
-	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, text_col)
+	canvas.draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, text_col)
+
+func _draw_disconnected_warning_overlay() -> void:
+	if _warning_overlay == null or player == null or player.model == null or test_flight_active:
+		return
+	var disc_parts: Array[PartData] = player.model.disconnected_parts()
+	if disc_parts.is_empty():
+		return
+
+	var cs := BalanceData.CELL
+	var half := cs * 0.5
+	var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.0065)
+	var disc_cells: Dictionary = {}
+	for dp in disc_parts:
+		for dc in dp.cells():
+			disc_cells[dc] = true
+
+	# 1) 선체 로컬 좌표계: 미연결 셀 전체에 붉은 경고 틴트 + 대각 경고 빗금 + 네온 적색 외곽선
+	_warning_overlay.draw_set_transform(player.global_position, player.global_rotation)
+	var fill_col := Color(0.94, 0.08, 0.14, 0.34 + 0.12 * pulse)
+	var hatch_col := Color(1.0, 0.30, 0.36, 0.44 + 0.10 * pulse)
+	var inner_line_col := Color(1.0, 0.28, 0.34, 0.46)
+	var outer_glow_col := Color(1.0, 0.18, 0.24, 0.32 + 0.20 * pulse)
+	var outer_border_col := Color(1.0, 0.22, 0.28, 0.96)
+
+	for dc_v in disc_cells.keys():
+		var dc: Vector2i = dc_v
+		var cpos := Vector2(dc) * cs
+		var rect := Rect2(cpos - Vector2.ONE * half, Vector2.ONE * cs)
+		_warning_overlay.draw_rect(rect, fill_col, true)
+		for s_i in [-12.0, -4.0, 4.0, 12.0]:
+			var sf := float(s_i)
+			var a := Vector2(clampf(rect.position.x + sf, rect.position.x + 2.0, rect.end.x - 2.0), rect.end.y - clampf(-sf, 2.0, cs - 2.0))
+			var b := Vector2(rect.end.x - clampf(-sf, 2.0, cs - 2.0), clampf(rect.position.y + sf, rect.position.y + 2.0, rect.end.y - 2.0))
+			_warning_overlay.draw_line(a, b, hatch_col, 1.5)
+		_warning_overlay.draw_rect(rect, inner_line_col, false, 1.1)
+
+	# 미연결 섬(연결 블록 그룹) 외곽 둘레에 굵은 붉은 발광 테두리 강조
+	var edge_specs := [
+		[Vector2i(0, -1), Vector2(-half, -half), Vector2(half, -half)],
+		[Vector2i(0, 1), Vector2(-half, half), Vector2(half, half)],
+		[Vector2i(-1, 0), Vector2(-half, -half), Vector2(-half, half)],
+		[Vector2i(1, 0), Vector2(half, -half), Vector2(half, half)],
+	]
+	for dc_v in disc_cells.keys():
+		var dc: Vector2i = dc_v
+		var cpos := Vector2(dc) * cs
+		for es in edge_specs:
+			var nb: Vector2i = dc + (es[0] as Vector2i)
+			if not disc_cells.has(nb):
+				var p1: Vector2 = cpos + (es[1] as Vector2)
+				var p2: Vector2 = cpos + (es[2] as Vector2)
+				_warning_overlay.draw_line(p1, p2, outer_glow_col, 6.4, true)
+				_warning_overlay.draw_line(p1, p2, outer_border_col, 2.8, true)
+
+	# 2) 월드 직립 좌표계: 각 미연결 파츠 중앙에 붉은 경고 삼각(!) 마크 표시
+	_warning_overlay.draw_set_transform(Vector2.ZERO, 0.0)
+	for dp in disc_parts:
+		var wpos := player.to_global(dp.local_center_px())
+		var pcells := dp.cells()
+		var tri_r := clampf(10.5 + sqrt(float(pcells.size())) * 2.2, 11.5, 18.0)
+		var tri := PackedVector2Array([
+			wpos + Vector2(0.0, -tri_r),
+			wpos + Vector2(tri_r * 0.96, tri_r * 0.78),
+			wpos + Vector2(-tri_r * 0.96, tri_r * 0.78),
+		])
+		var tri_closed := PackedVector2Array([tri[0], tri[1], tri[2], tri[0]])
+		_warning_overlay.draw_colored_polygon(tri, Color(0.24, 0.02, 0.05, 0.92))
+		_warning_overlay.draw_polyline(tri_closed, Color(1.0, 0.28, 0.34, 0.98), 2.2, true)
+		# 중앙 느낌표(!) 벡터 렌더링 (줌/회전 무관하게 선명 유지)
+		_warning_overlay.draw_line(wpos + Vector2(0.0, -tri_r * 0.42), wpos + Vector2(0.0, tri_r * 0.14), Color("fff0f2"), maxf(2.2, tri_r * 0.17), true)
+		_warning_overlay.draw_circle(wpos + Vector2(0.0, tri_r * 0.44), maxf(1.6, tri_r * 0.11), Color("fff0f2"))
 
 func _draw() -> void:
 	if player == null or test_flight_active:
@@ -4305,7 +4440,8 @@ func _draw() -> void:
 				draw_rect(rect, Color(1.0, 0.48, 0.52, 0.95 if is_h else 0.72), false, 2.2 if is_h else 1.4)
 	draw_set_transform(Vector2.ZERO, 0.0)
 
-	# 3) 화면 정렬 시안·적색 콜아웃 배지 ("설치 가능" / "재설치 가능" / "강제 덮어쓰기" / "발화 구역 · 설치 불가")
+	# 3) 화면 정렬 시안·적색 콜아웃 배지 ("설치 가능" / "재설치 가능" / "강제 덮어쓰기" / "발화 구역 · 설치 불가" / "연결 안 됨")
+	_callout_queue.clear()
 	var avoid_callout_pts: Array[Vector2] = []
 	if not remove_mode and active_socket.x != 999 and not get_active_place_kind().is_empty():
 		var sock_world := player.to_global(Vector2(active_socket) * cs)
@@ -4335,10 +4471,40 @@ func _draw() -> void:
 			Color("ffe0e2")
 		)
 
-	# 3b) 상태 뱃지 중 함선 외곽 대표 1개만 텍스트 설명 콜아웃 표시 ("이동 불가", "전력 없음", "코어 용량 부족", "파괴됨" 등)
+	# 3b) 미연결 파츠 붉은 경고 대표 콜아웃 ("연결 안 됨 · N개 파츠")
+	var disc_parts := player.model.disconnected_parts()
+	if not disc_parts.is_empty():
+		var best_dp: PartData = disc_parts[0]
+		var best_dp_score := -999999.0
+		for dp in disc_parts:
+			var dw := player.to_global(dp.local_center_px())
+			var drel := dw - origin
+			var dsc := float(dp.cells().size()) * 14.0 - drel.y * 0.35 + absf(drel.x) * 0.15
+			for av in avoid_callout_pts:
+				if dw.distance_to(av) < cs * 3.0:
+					dsc -= 180.0
+			if dsc > best_dp_score:
+				best_dp_score = dsc
+				best_dp = dp
+		var dp_world := player.to_global(best_dp.local_center_px())
+		avoid_callout_pts.append(dp_world)
+		var dp_left := (dp_world.x < origin.x - cs * 0.5)
+		var dp_text := ("연결 안 됨 · %d개 파츠" % disc_parts.size()) if disc_parts.size() > 1 else "연결 안 됨 · 함체 연결 필요"
+		_draw_world_callout(
+			dp_world + Vector2(0.0, -half * 0.95),
+			Vector2(-14.0, -48.0) if dp_left else Vector2(14.0, -48.0),
+			dp_text,
+			Color(0.22, 0.03, 0.06, 0.96),
+			Color("ff384c"),
+			Color("ffe6ea"),
+			dp_left
+		)
+
+	# 3c) 상태 뱃지 중 함선 외곽 대표 1개만 텍스트 설명 콜아웃 표시 ("이동 불가", "전력 없음", "코어 용량 부족", "파괴됨" 등)
 	var badge_callout := pick_outer_badge_callout(avoid_callout_pts)
 	if not badge_callout.is_empty():
 		var b_world: Vector2 = badge_callout.world_pos
+		avoid_callout_pts.append(b_world)
 		var go_left := (b_world.x <= origin.x + 1.0)
 		var anchor_pt := b_world + Vector2(-half * 0.65 if go_left else half * 0.65, 0.0)
 		var off_px := Vector2(-34.0, -14.0) if go_left else Vector2(34.0, -14.0)
@@ -4351,3 +4517,7 @@ func _draw() -> void:
 			badge_callout.fg as Color,
 			go_left
 		)
+	if _warning_overlay != null:
+		_warning_overlay.queue_redraw()
+	if _callout_overlay != null:
+		_callout_overlay.queue_redraw()

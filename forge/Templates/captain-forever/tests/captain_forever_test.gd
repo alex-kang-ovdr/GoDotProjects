@@ -2647,6 +2647,40 @@ func _run() -> void:
 	main_v40.queue_free()
 	await process_frame
 
+	# 41. 미연결 파츠 붉은 경고 오버레이 및 주 함체 연결 판별 검증 (일반 파츠 + 분리된 함교 코어 포함)
+	ShipModel.clear_saved_blueprint()
+	var bm_v41 := (load("res://scenes/build_mode.tscn") as PackedScene).instantiate() as BuildMode
+	root.add_child(bm_v41)
+	for _m41 in 4:
+		await process_frame
+	assert(bm_v41._warning_overlay != null and bm_v41._warning_overlay.z_index > 0,
+		"BuildMode must mount _warning_overlay above hull & turrets")
+	assert(bm_v41.player.model.disconnected_parts().is_empty(),
+		"Starter ship must initially have 0 disconnected parts")
+	# 1) 공중에 떨어진 일반 파츠 + 공중에 떨어진 BRIDGE 3x3 코어 추가
+	var float_armor := bm_v41.player.model.make_part("cosmo_armor", Vector2i(0, 7), 0)
+	var float_bridge := bm_v41.player.model.make_part("cosmo_control_med", Vector2i(-2, 10), 0)
+	bm_v41.player.model.force_attach(float_armor, Vector2i(0, 7))
+	bm_v41.player.model.force_attach(float_bridge, Vector2i(-2, 10))
+	bm_v41.player.refresh_mass()
+	var disc_v41 := bm_v41.player.model.disconnected_parts()
+	assert(disc_v41.size() == 2,
+		"Both disconnected armor AND floating Bridge 3x3 core must be flagged disconnected (got %d)" % disc_v41.size())
+	assert(not bm_v41.player.model.is_part_connected(float_armor.uid), "Floating armor must be disconnected")
+	assert(not bm_v41.player.model.is_part_connected(float_bridge.uid), "Floating Bridge 3x3 core must be disconnected")
+	assert(bm_v41.player.model.is_part_connected(bm_v41.player.model.core_part().uid), "Primary ship core must remain connected")
+	bm_v41.queue_redraw()
+	bm_v41._warning_overlay.queue_redraw()
+	await process_frame
+	# 2) 분리된 파츠 제거 시 미연결 경고 즉시 해제 확인
+	bm_v41.player.model.remove(float_armor.uid)
+	bm_v41.player.model.remove(float_bridge.uid)
+	bm_v41.player.refresh_mass()
+	assert(bm_v41.player.model.disconnected_parts().is_empty(),
+		"Removing disconnected islands must clear disconnected_parts() immediately")
+	bm_v41.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()
