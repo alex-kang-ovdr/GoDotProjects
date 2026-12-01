@@ -3271,6 +3271,60 @@ func _run() -> void:
 	bm49.queue_free()
 	await process_frame
 
+	# 50. V50 크루 이동 오버레이(전선·배관·포탑 숨김, 단색·도어 강조) & 원작 Cosmoteer 추진기 셰이더/노즐 장착 위치 검증
+	assert(not ShipBody.should_draw_turrets_in_view_mode("crew_walk"), "Turrets must be hidden in crew_walk overlay mode")
+	assert(ShipBody.should_draw_turrets_in_view_mode("interior") and ShipBody.should_draw_turrets_in_view_mode("exterior"),
+		"Turrets must remain visible in interior/exterior modes")
+	assert(not ShipBody.should_draw_conduits_in_view_mode("crew_walk", false, true),
+		"Wire/pipe conduits must be completely hidden in crew_walk mode")
+	assert(ShipBody.should_draw_conduits_in_view_mode("power", true, true),
+		"Power view mode must keep conduits enabled")
+
+	# 50b. 원작 추진기 돌출 박스 · 물리 노즐 장착 좌표 · 2방향 RCS 이중 노즐 · thruster_plume.gdshader GPU 플룸 연동 검증
+	assert((ShipBody.sprite_draw_box_cells("cosmo_thruster_med", Vector2(2, 1), 0).size_cells as Vector2).is_equal_approx(Vector2(1.0, 3.0)),
+		"cosmo_thruster_med must render at original 1x3 protruding aspect")
+	assert((ShipBody.sprite_draw_box_cells("cosmo_thruster_large", Vector2(2, 2), 0).size_cells as Vector2).is_equal_approx(Vector2(2.0, 3.0)),
+		"cosmo_thruster_large must render at original 2x3 protruding aspect")
+	var ship50 := ShipBody.new()
+	root.add_child(ship50)
+	var mdl50 := ShipModel.new()
+	mdl50.add("core", Vector2i(0, 0), 0)
+	var p_er := mdl50.add("cosmo_engine_room", Vector2i(-2, 0), 0)
+	var p_ts := mdl50.add("cosmo_thruster_small", Vector2i(-3, 0), 0)
+	var p_tm := mdl50.add("cosmo_thruster_med", Vector2i(-3, 1), 0)
+	var p_tb := mdl50.add("cosmo_thruster_boost", Vector2i(-3, -1), 0)
+	var p_t2 := mdl50.add("cosmo_thruster_2way", Vector2i(0, 1), 0)
+	ship50.model = mdl50
+	ship50.refresh_mass()
+	assert(p_er != null and ship50._is_thruster_engine_room_buffed(p_ts),
+		"Thruster adjacent to cosmo_engine_room must receive engine room shader buff")
+	var m_ts := ship50.thruster_nozzle_mounts(p_ts)
+	var m_tm := ship50.thruster_nozzle_mounts(p_tm)
+	var m_tb := ship50.thruster_nozzle_mounts(p_tb)
+	var m_t2 := ship50.thruster_nozzle_mounts(p_t2)
+	assert(m_ts.size() == 1 and (m_ts[0].dir_local as Vector2).is_equal_approx(Vector2.LEFT),
+		"cosmo_thruster_small turn=0 must exhaust -X from protruding aft nozzle")
+	assert(m_tm.size() == 1 and (m_tm[0].pos_local as Vector2).x < p_tm.local_center_px().x - Balance.CELL * 1.4,
+		"cosmo_thruster_med nozzle mount must sit at protruding bell lip (~1.62 cells aft of center)")
+	assert(m_tb.size() == 1 and (m_tb[0].pos_local as Vector2).x < p_tb.local_center_px().x - Balance.CELL * 1.9,
+		"cosmo_thruster_boost nozzle mount must sit at protruding afterburner bell lip (~2.15 cells aft of center)")
+	assert(m_t2.size() == 2 and ship50.rcs_thrust_directions(p_t2).size() == 2,
+		"cosmo_thruster_2way must expose exact 2 perpendicular physical nozzles and thrust vectors")
+	ship50.apply_player_thrusters(1.0, 0.0, 0.0, 0.0)
+	var vis_plumes := 0
+	for ps in ship50._plume_sprites:
+		if ps.visible:
+			vis_plumes += 1
+			assert(ps.material is ShaderMaterial and (ps.material as ShaderMaterial).shader != null,
+				"Active thruster plume sprite must bind thruster_plume.gdshader")
+	assert(vis_plumes >= 3, "Firing forward thrusters must activate GPU shader plumes on all forward nozzles (got %d)" % vis_plumes)
+	# crew_walk 모드 전환 시 추진기 플룸도 깔끔히 숨겨져야 함
+	ship50.set_render_view_mode("crew_walk")
+	for ps2 in ship50._plume_sprites:
+		assert(not ps2.visible, "Thruster shader plumes must hide in crew_walk overlay mode")
+	ship50.queue_free()
+	await process_frame
+
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	ShipModel.clear_saved_blueprint()

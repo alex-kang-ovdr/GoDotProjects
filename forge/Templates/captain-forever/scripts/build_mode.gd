@@ -1010,6 +1010,7 @@ func _build_top_telemetry_pill() -> void:
 	for item in [
 		[Color("2ee89a"), "이동 통로"],
 		[Color("38b6ff"), "접근 가능 구획"],
+		[Color("ffd24a"), "도어"],
 	]:
 		var chip := HBoxContainer.new()
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4383,7 +4384,7 @@ func _draw_part_hover_preview(probe: PartData, anchor_cell: Vector2i, primary: b
 	draw_set_transform(world_center, world_rot)
 	if tex != null:
 		draw_texture_rect(tex, Rect2(-draw_size * 0.5 + draw_offset, draw_size), false, dark_tint)
-		var turret_tex := CosmoteerAssetsScript.get_turret_texture(ghost.kind)
+		var turret_tex := CosmoteerAssetsScript.get_turret_texture(ghost.kind) if view_mode != "crew_walk" else null
 		if turret_tex != null:
 			var t_sc := ShipBodyScript.weapon_turret_scale_for_kind(ghost.kind)
 			var t_sz := turret_tex.get_size() * (cs * 0.96 * t_sc / 44.0)

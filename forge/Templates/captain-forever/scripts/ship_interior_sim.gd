@@ -1619,53 +1619,48 @@ func compute_crew_walkability() -> Dictionary:
 	return _cached_walkability
 
 ## 크루 이동 가능 영역 뷰모드 전용 오버레이 렌더러
+## V50: 전선·배관·연결선·테두리 제거 · 격벽 먼저 렌더 후 격벽 위로 사각형 테두리 없는 단색 강조 · 도어 위치 별도 색상 강조
 func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, crew_size: float = 26.0) -> void:
 	if model == null:
 		return
 	var info := compute_crew_walkability()
 	var cs := BalanceData.CELL
-	var hs := cs * 0.47
-	var box_sz := Vector2(hs * 2.0, hs * 2.0)
+	var hs := cs * 0.5
+	var full_sz := Vector2(cs, cs)
 
-	# 1) 비통행·이동 불가 구역 (별도 경고 표시 없이 균일하게 어둡게만 처리하여 이동 가능 영역만 선명히 강조)
+	# 1) 비통행·이동 불가 구역 (테두리·X표시 없이 균일하게 어둡게만 처리하여 이동 가능 영역만 선명히 대비)
 	var dim_col := Color(0.02, 0.04, 0.09, 0.72)
 	for sc in (info.solid_cells as Array):
 		var cpos := Vector2(sc as Vector2i) * cs + offset
-		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), box_sz), dim_col, true)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), full_sz), dim_col, true)
 	for pbc in (info.get("part_blocked_cells", []) as Array):
 		var cpos := Vector2(pbc as Vector2i) * cs + offset
-		var r_pb := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r_pb, Color(0.08, 0.03, 0.05, 0.74), true)
-		canvas.draw_line(r_pb.position + Vector2(5, 5), r_pb.end - Vector2(5, 5), Color(0.92, 0.34, 0.38, 0.42), 1.6)
-		canvas.draw_line(Vector2(r_pb.end.x - 5, r_pb.position.y + 5), Vector2(r_pb.position.x + 5, r_pb.end.y - 5), Color(0.92, 0.34, 0.38, 0.42), 1.6)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), full_sz), dim_col, true)
 	for uc in (info.unreachable_room_cells as Array):
 		var cpos := Vector2(uc as Vector2i) * cs + offset
-		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), box_sz), dim_col, true)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), full_sz), dim_col, true)
 	for ic in (info.isolated_corridor_cells as Array):
 		var cpos := Vector2(ic as Vector2i) * cs + offset
-		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), box_sz), dim_col, true)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), full_sz), dim_col, true)
 
-	# 4) 접근 가능 기능 구획 (밝은 스카이 시안 강조)
+	# 2) 격벽 비주얼을 영역 강조 아래에 먼저 렌더 (영역 강조가 격벽 위로 덮이도록)
+	draw_bulkheads_only(canvas, offset)
+
+	# 3) 이동 가능 영역 단색 강조 — 사각형 테두리 없이 단색 채움만으로 격벽 위에 덮어 표시
+	var room_fill := Color(0.24, 0.84, 1.0, 0.42)
 	for arc in (info.reachable_room_cells as Array):
 		var cpos := Vector2(arc as Vector2i) * cs + offset
-		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.24, 0.84, 1.0, 0.28), true)
-		canvas.draw_rect(r, Color(0.56, 0.96, 1.0, 0.94), false, 2.0)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), full_sz), room_fill, true)
 
-	# 5) 연결 통로 (환하게 빛나는 에메랄드 그린 강조)
+	var corridor_fill := Color(0.20, 0.96, 0.64, 0.46)
 	for cc in (info.corridor_cells as Array):
 		var cpos := Vector2(cc as Vector2i) * cs + offset
-		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.20, 0.96, 0.64, 0.36), true)
-		canvas.draw_rect(r, Color(0.48, 1.0, 0.80, 0.98), false, 2.3)
-		canvas.draw_circle(cpos, 3.2, Color(0.72, 1.0, 0.90, 0.94))
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), full_sz), corridor_fill, true)
 
-	# 6) 가속 컨베이어 통로 (아쿠아 시안 + 방향 화살표)
+	var conveyor_fill := Color(0.14, 0.94, 0.90, 0.48)
 	for cv in (info.conveyor_cells as Array):
 		var cpos := Vector2(cv.cell as Vector2i) * cs + offset
-		var r := Rect2(cpos - Vector2(hs, hs), box_sz)
-		canvas.draw_rect(r, Color(0.14, 0.94, 0.90, 0.42), true)
-		canvas.draw_rect(r, Color(0.50, 1.0, 0.98, 0.96), false, 2.2)
+		canvas.draw_rect(Rect2(cpos - Vector2(hs, hs), full_sz), conveyor_fill, true)
 		var rot := int(cv.turn)
 		var fdir := Vector2.UP
 		match rot:
@@ -1676,46 +1671,32 @@ func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2
 		for step_off: float in [-4.5, 4.5]:
 			var tip: Vector2 = cpos + fdir * (step_off + 3.5)
 			var tail: Vector2 = cpos + fdir * (step_off - 2.5)
-			canvas.draw_line(tail - perp * 5.5, tip, Color(0.92, 1.0, 1.0, 0.96), 2.2)
-			canvas.draw_line(tail + perp * 5.5, tip, Color(0.92, 1.0, 1.0, 0.96), 2.2)
+			canvas.draw_line(tail - perp * 5.5, tip, Color(0.92, 1.0, 1.0, 0.92), 2.0)
+			canvas.draw_line(tail + perp * 5.5, tip, Color(0.92, 1.0, 1.0, 0.92), 2.0)
 
-	# 7) 복도 연결 경로선 & 구획 진입구 틱 (단일 배치 드로우)
-	var c_edges: PackedVector2Array = info.corridor_edges
-	if not c_edges.is_empty():
-		var col_c := Color(0.45, 1.0, 0.78, 0.86)
-		if offset == Vector2.ZERO:
-			canvas.draw_multiline(c_edges, col_c, 3.2)
-		else:
-			for i in range(0, c_edges.size(), 2):
-				canvas.draw_line(c_edges[i] + offset, c_edges[i + 1] + offset, col_c, 3.2)
-
-	var e_edges: PackedVector2Array = info.entry_edges
-	if not e_edges.is_empty():
-		var col_e := Color(0.55, 0.92, 1.0, 0.92)
-		if offset == Vector2.ZERO:
-			canvas.draw_multiline(e_edges, col_e, 3.0)
-		else:
-			for i in range(0, e_edges.size(), 2):
-				canvas.draw_line(e_edges[i] + offset, e_edges[i + 1] + offset, col_e, 3.0)
-
-	# 8) 코어 기점 링
-	for core_c in (info.core_cells as Array):
-		var cp := Vector2(core_c as Vector2i) * cs + offset
-		canvas.draw_arc(cp, 12.5, 0.0, TAU, 20, Color("ffe27a"), 2.4)
-
-	# 9) 기존 격벽 비주얼 유지 (이동 불가 차단선은 별도 표시하지 않음)
+	# 4) 도어(방화문) 위치는 이동 영역·격벽 위에서 한눈에 구분되는 앰버 골드(잠금 시 적색)로 강조
 	if not bulkheads.is_empty():
-		var valid_bhs: Dictionary = {}
 		for bk in bulkheads.keys():
 			var bh: Dictionary = bulkheads[bk]
-			if float(bh.hp) <= 0.0:
+			if float(bh.get("hp", 0.0)) <= 0.0:
 				continue
-			if model.part_at(bh.a as Vector2i) == null and model.part_at(bh.b as Vector2i) == null:
+			if str(bh.get("kind", "")) != "door":
 				continue
-			valid_bhs[bk] = bh
-		BulkheadVis.draw_edge_barriers(canvas, valid_bhs, cs, offset, true, true, "", null, false)
+			var a: Vector2i = bh.a
+			var b: Vector2i = bh.b
+			if model.part_at(a) == null and model.part_at(b) == null:
+				continue
+			var emid := (Vector2(a) + Vector2(b)) * 0.5 * cs + offset
+			var ediff := b - a
+			var etan := Vector2(-float(ediff.y), float(ediff.x)) * (cs * 0.46)
+			var is_locked := bool(bh.get("locked", false))
+			var door_col := Color("ff5a52", 0.98) if is_locked else Color("ffd24a", 0.98)
+			var core_col := Color("ffd4cc", 0.95) if is_locked else Color("fff8cc", 0.96)
+			canvas.draw_line(emid - etan, emid + etan, Color(0.06, 0.04, 0.02, 0.85), 9.0)
+			canvas.draw_line(emid - etan, emid + etan, door_col, 6.2)
+			canvas.draw_line(emid - etan * 0.72, emid + etan * 0.72, core_col, 2.2)
 
-	# 10) 생존 크루 위치 표시 (유효 셀 기준)
+	# 5) 생존 크루 위치 표시 (유효 셀 기준)
 	for c in crew:
 		if float(c.hp) <= 0.0:
 			continue

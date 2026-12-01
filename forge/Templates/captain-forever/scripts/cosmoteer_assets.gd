@@ -7,8 +7,10 @@ const MOTION_JSON_PATH := "res://assets/cosmoteer/weapon_motions.json"
 
 static var _loaded := false
 static var _atlas_texture: Texture2D = null
+static var _atlas_image: Image = null
 static var _part_textures: Dictionary = {}   # cosmo_id -> {"cutaway": AtlasTexture, "roof": AtlasTexture, "turret": AtlasTexture}
 static var _sprite_textures: Dictionary = {} # key -> AtlasTexture
+static var _standalone_sprites: Dictionary = {} # key -> ImageTexture (셰이더 UV 0..1 / repeat_enable 전용)
 static var _motion_texture: Texture2D = null
 static var _motion_frames: Dictionary = {}   # frame_key -> AtlasTexture (107 authentic Cosmoteer weapon motion frames)
 
@@ -93,6 +95,7 @@ static func ensure_loaded() -> bool:
 	var err := img.load_webp_from_buffer(raw) if fmt == "webp" else img.load_png_from_buffer(raw)
 	if err != OK:
 		return false
+	_atlas_image = img
 	_atlas_texture = ImageTexture.create_from_image(img)
 	var parts_dict: Dictionary = meta.get("parts", {})
 	for pid in parts_dict:
@@ -231,6 +234,22 @@ static func get_sprite_texture(sprite_key: String) -> Texture2D:
 	ensure_loaded()
 	var tex: Variant = _sprite_textures.get(sprite_key, null)
 	return tex if tex is Texture2D else null
+
+## 셰이더 sampler2D 바인딩 전용: 아틀라스 서브영역을 독립 ImageTexture(UV 0..1, repeat_enable 호환)로 캐시 반환
+static func get_sprite_standalone_texture(sprite_key: String) -> Texture2D:
+	ensure_loaded()
+	if _standalone_sprites.has(sprite_key):
+		return _standalone_sprites[sprite_key] as Texture2D
+	var at_var: Variant = _sprite_textures.get(sprite_key, null)
+	if not (at_var is AtlasTexture) or _atlas_image == null:
+		return null
+	var region := Rect2i((at_var as AtlasTexture).region)
+	if region.size.x <= 0 or region.size.y <= 0:
+		return null
+	var sub_img := _atlas_image.get_region(region)
+	var standalone := ImageTexture.create_from_image(sub_img)
+	_standalone_sprites[sprite_key] = standalone
+	return standalone
 
 static func get_motion_frame(frame_key: String) -> Texture2D:
 	ensure_loaded()

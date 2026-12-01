@@ -10,6 +10,11 @@ const CosmoteerAssetsScript = preload("res://scripts/cosmoteer_assets.gd")
 
 static var _cached_flame_texture: Texture2D
 static var _cached_smoke_texture: Texture2D
+static var _cached_plume_shader: Shader
+static var _cached_plume_white_tex: Texture2D
+static var _cached_glow_add_mat: CanvasItemMaterial
+
+const THRUSTER_PLUME_SHADER_PATH := "res://assets/shaders/thruster_plume.gdshader"
 
 class StaticHullLayer extends Node2D:
 	var owner_ship: ShipBody
@@ -71,6 +76,10 @@ const DYNAMIC_DETAIL_KINDS := [
 	"cosmo_thruster_small", "cosmo_thruster_med", "cosmo_thruster_large", "cosmo_thruster_boost",
 ]
 var _static_hull_layer: StaticHullLayer
+var _thruster_plume_layer: Node2D
+var _thruster_glow_layer: Node2D
+var _plume_sprites: Array[Sprite2D] = []
+var _glow_sprites: Array[Sprite2D] = []
 var _cached_occupied: Dictionary = {}
 var _cached_cell_parts: Dictionary = {}
 var _cached_exhaust_blocked: Dictionary = {}
@@ -103,11 +112,21 @@ func _ready() -> void:
 	physics_material_override = PhysicsData.dynamic_material(PhysicsData.SHIP_ASTEROID_BOUNCE)
 	contact_monitor = true
 	max_contacts_reported = 12
+	_thruster_plume_layer = Node2D.new()
+	_thruster_plume_layer.name = "ThrusterPlumeLayer"
+	_thruster_plume_layer.show_behind_parent = true
+	_thruster_plume_layer.z_index = 0
+	add_child(_thruster_plume_layer)
 	_static_hull_layer = StaticHullLayer.new()
 	_static_hull_layer.name = "StaticHullLayer"
 	_static_hull_layer.owner_ship = self
-	_static_hull_layer.z_index = -1
+	_static_hull_layer.show_behind_parent = true
+	_static_hull_layer.z_index = 0
 	add_child(_static_hull_layer)
+	_thruster_glow_layer = Node2D.new()
+	_thruster_glow_layer.name = "ThrusterGlowLayer"
+	_thruster_glow_layer.z_index = 0
+	add_child(_thruster_glow_layer)
 	add_collision_shape()
 	if not VisualData.VOXEL_PART_TEXTURE_ATLAS.is_empty() and ResourceLoader.exists(VisualData.VOXEL_PART_TEXTURE_ATLAS, "Texture2D"):
 		voxel_texture = load(VisualData.VOXEL_PART_TEXTURE_ATLAS) as Texture2D
@@ -232,7 +251,18 @@ func set_render_view_mode(mode_id: String) -> void:
 	show_power_overlay = (next_mode == "power")
 	if interior != null and next_mode == "crew_walk":
 		interior._walkability_dirty = true
+	_sync_thruster_plume_nodes()
 	mark_hull_visual_dirty()
+
+static func should_draw_turrets_in_view_mode(mode_id: String) -> bool:
+	return mode_id != "crew_walk"
+
+static func should_draw_conduits_in_view_mode(mode_id: String, is_build_clean_flag: bool = false, is_power_ov: bool = false) -> bool:
+	if mode_id in ["exterior", "crew_walk", "cooling"]:
+		return false
+	if is_build_clean_flag and mode_id == "interior" and not is_power_ov:
+		return false
+	return true
 
 ## 그리디 2D 직사각형 병합: 360개 개별 셀 충돌체를 ~18~30개 무손실 직사각형으로 통합하여 물리 솔버 부하 90%+ 절감
 func _compute_merged_cell_boxes() -> Array[Rect2i]:
@@ -508,6 +538,8 @@ func _physics_process(delta: float) -> void:
 		break_shake = 0.0
 		if is_instance_valid(_static_hull_layer) and _static_hull_layer.position != Vector2.ZERO:
 			_static_hull_layer.position = Vector2.ZERO
+	if not active_exhausts.is_empty():
+		_sync_thruster_plume_nodes()
 	if shield_layers < shield_max_layers():
 		shield_recharge_left -= delta * pwr_eff * sh_manning
 		if shield_recharge_left <= 0.0:
@@ -846,6 +878,12 @@ func rcs_force_direction(part: PartData) -> Vector2:
 	return Vector2(-lever.y, lever.x).normalized()
 
 func rcs_thrust_directions(part: PartData) -> Array[Vector2]:
+	if part != null and part.kind == "cosmo_thruster_2way":
+		# 원작 Cosmoteer thruster_small_2way: 하단(+Y)과 우측(+X) 2개 물리 노즐의 정확히 반대 방향 추력 벡터
+		var sprite_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
+		var push_aft := Vector2(0.0, -1.0).rotated(sprite_rot)
+		var push_side := Vector2(-1.0, 0.0).rotated(sprite_rot)
+		return [push_aft, push_side]
 	var tangent := rcs_force_direction(part)
 	if tangent.length_squared() < 0.0001:
 		return []
@@ -998,17 +1036,309 @@ func particle_texture(smoke: bool) -> Texture2D:
 		_cached_flame_texture = tex
 	return tex
 
+## 원작 Cosmoteer 추진기별 노즐 장착 위치·플룸 규격·GPU 셰이더 색상 명세 (스프라이트 로컬 기준: -Y 전방, +Y 배기 후방)
+static func thruster_nozzle_spec(kind: String) -> Dictionary:
+	match kind:
+		"cosmo_thruster_small":
+			return {
+				"nozzles": [{"offset_cells": Vector2(0.0, 1.00), "dir_sprite": Vector2(0.0, 1.0)}],
+				"plume_len_cells": 1.70, "plume_wid_cells": 0.90, "glow_cells": 1.12,
+				"plume_key": "thruster_plume",
+				"hot": Color(1.0, 0.569, 0.110, 1.0), "cold": Color(0.969, 0.114, 0.0, 1.0), "center": Color(0.969, 1.0, 0.627, 1.0),
+				"base_buff": 0.0,
+			}
+		"cosmo_thruster_2way":
+			return {
+				"nozzles": [
+					{"offset_cells": Vector2(0.0, 1.00), "dir_sprite": Vector2(0.0, 1.0)},
+					{"offset_cells": Vector2(1.00, 0.0), "dir_sprite": Vector2(1.0, 0.0)},
+				],
+				"plume_len_cells": 1.48, "plume_wid_cells": 0.80, "glow_cells": 0.98,
+				"plume_key": "thruster_plume",
+				"hot": Color(1.0, 0.569, 0.110, 1.0), "cold": Color(0.969, 0.114, 0.0, 1.0), "center": Color(0.969, 1.0, 0.627, 1.0),
+				"base_buff": 0.0,
+			}
+		"cosmo_thruster_med":
+			return {
+				"nozzles": [{"offset_cells": Vector2(0.0, 1.62), "dir_sprite": Vector2(0.0, 1.0)}],
+				"plume_len_cells": 2.50, "plume_wid_cells": 1.18, "glow_cells": 1.38,
+				"plume_key": "thruster_plume_std",
+				"hot": Color(1.0, 0.569, 0.110, 1.0), "cold": Color(0.969, 0.114, 0.0, 1.0), "center": Color(0.969, 1.0, 0.627, 1.0),
+				"base_buff": 0.05,
+			}
+		"cosmo_thruster_large":
+			return {
+				"nozzles": [{"offset_cells": Vector2(0.0, 1.74), "dir_sprite": Vector2(0.0, 1.0)}],
+				"plume_len_cells": 3.30, "plume_wid_cells": 2.05, "glow_cells": 2.15,
+				"plume_key": "thruster_plume_std",
+				"hot": Color(1.0, 0.518, 0.094, 1.0), "cold": Color(0.92, 0.09, 0.0, 1.0), "center": Color(1.0, 0.98, 0.66, 1.0),
+				"base_buff": 0.12,
+			}
+		"cosmo_thruster_boost":
+			return {
+				"nozzles": [{"offset_cells": Vector2(0.0, 2.15), "dir_sprite": Vector2(0.0, 1.0)}],
+				"plume_len_cells": 3.70, "plume_wid_cells": 1.60, "glow_cells": 1.85,
+				"plume_key": "thruster_plume_boost",
+				"hot": Color(1.0, 0.68, 0.17, 1.0), "cold": Color(1.0, 0.24, 0.02, 1.0), "center": Color(1.0, 1.0, 0.92, 1.0),
+				"base_buff": 0.48,
+			}
+		"thruster":
+			return {
+				"nozzles": [{"offset_cells": Vector2(0.0, 0.64), "dir_sprite": Vector2(0.0, 1.0)}],
+				"plume_len_cells": 1.70, "plume_wid_cells": 0.88, "glow_cells": 1.08,
+				"plume_key": "thruster_plume",
+				"hot": Color(1.0, 0.569, 0.110, 1.0), "cold": Color(0.969, 0.114, 0.0, 1.0), "center": Color(0.969, 1.0, 0.627, 1.0),
+				"base_buff": 0.0,
+			}
+		"reverse_thruster":
+			return {
+				"nozzles": [{"offset_cells": Vector2(0.0, -0.64), "dir_sprite": Vector2(0.0, -1.0)}],
+				"plume_len_cells": 1.52, "plume_wid_cells": 0.82, "glow_cells": 0.98,
+				"plume_key": "thruster_plume",
+				"hot": Color(1.0, 0.68, 0.26, 1.0), "cold": Color(0.92, 0.24, 0.08, 1.0), "center": Color(1.0, 0.98, 0.72, 1.0),
+				"base_buff": 0.0,
+			}
+		"rcs_thruster":
+			return {
+				"nozzles": [],
+				"plume_len_cells": 1.05, "plume_wid_cells": 0.58, "glow_cells": 0.70,
+				"plume_key": "thruster_plume",
+				"hot": Color(1.0, 0.62, 0.16, 1.0), "cold": Color(0.94, 0.18, 0.02, 1.0), "center": Color(1.0, 0.99, 0.74, 1.0),
+				"base_buff": 0.0,
+			}
+	return {}
+
+## 함선 로컬 좌표계 기준 추진기 물리 노즐 출구 좌표·배기 방향 배열 반환
+func thruster_nozzle_mounts(part: PartData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if part == null:
+		return out
+	var spec := thruster_nozzle_spec(part.kind)
+	if spec.is_empty():
+		return out
+	var center_local := _part_geom_center_local(part)
+	var sprite_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
+	var cell_px := BalanceData.CELL * 0.96
+	for n_def in (spec.nozzles as Array):
+		var off_c: Vector2 = n_def.offset_cells
+		var dir_s: Vector2 = n_def.dir_sprite
+		var pos_l := center_local + (off_c * cell_px).rotated(sprite_rot)
+		var dir_l := dir_s.rotated(sprite_rot).normalized()
+		out.append({
+			"pos_local": pos_l,
+			"dir_local": dir_l,
+			"spec": spec,
+		})
+	return out
+
+func _is_thruster_engine_room_buffed(part: PartData) -> bool:
+	if part == null or _cached_cell_parts.is_empty():
+		return false
+	for pc in part.cells():
+		for ax in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var nb: PartData = _cached_cell_parts.get(pc + ax, null)
+			if nb != null and nb.hp > 0.0 and nb.kind == "cosmo_engine_room":
+				return true
+	return false
+
+static func _get_plume_shader() -> Shader:
+	if _cached_plume_shader == null and ResourceLoader.exists(THRUSTER_PLUME_SHADER_PATH, "Shader"):
+		_cached_plume_shader = load(THRUSTER_PLUME_SHADER_PATH) as Shader
+	return _cached_plume_shader
+
+static func _get_plume_white_tex() -> Texture2D:
+	if _cached_plume_white_tex == null:
+		var im := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		im.fill(Color.WHITE)
+		_cached_plume_white_tex = ImageTexture.create_from_image(im)
+	return _cached_plume_white_tex
+
+static func _get_glow_add_mat() -> CanvasItemMaterial:
+	if _cached_glow_add_mat == null:
+		_cached_glow_add_mat = CanvasItemMaterial.new()
+		_cached_glow_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_cached_glow_add_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _cached_glow_add_mat
+
+func _acquire_plume_sprite(idx: int) -> Sprite2D:
+	while _plume_sprites.size() <= idx:
+		var sp := Sprite2D.new()
+		sp.centered = false
+		var sh := _get_plume_shader()
+		if sh != null:
+			var sm := ShaderMaterial.new()
+			sm.shader = sh
+			var ntex := CosmoteerAssetsScript.get_sprite_standalone_texture("thruster_noise")
+			if ntex != null:
+				sm.set_shader_parameter("noise_tex", ntex)
+			sp.material = sm
+		sp.visible = false
+		_thruster_plume_layer.add_child(sp)
+		_plume_sprites.append(sp)
+	return _plume_sprites[idx]
+
+func _acquire_glow_sprite(idx: int) -> Sprite2D:
+	while _glow_sprites.size() <= idx:
+		var sp := Sprite2D.new()
+		sp.centered = true
+		sp.material = _get_glow_add_mat()
+		var gtex := CosmoteerAssetsScript.get_sprite_texture("thruster_nozzle_glow")
+		if gtex != null:
+			sp.texture = gtex
+		sp.visible = false
+		_thruster_glow_layer.add_child(sp)
+		_glow_sprites.append(sp)
+	return _glow_sprites[idx]
+
+func _sync_thruster_plume_nodes() -> void:
+	if not is_instance_valid(_thruster_plume_layer) or not is_instance_valid(_thruster_glow_layer):
+		return
+	var used_p := 0
+	var used_g := 0
+	var hide_all := is_destroying or render_view_mode == "crew_walk" or VisualData.USE_VOXEL_MESH_RENDERER or active_exhausts.is_empty()
+	if not hide_all:
+		var now_s := float(Time.get_ticks_msec()) * 0.001
+		var cell_px := BalanceData.CELL
+		var noise_tex := CosmoteerAssetsScript.get_sprite_standalone_texture("thruster_noise")
+		var glow_tex := CosmoteerAssetsScript.get_sprite_texture("thruster_nozzle_glow")
+		var all_thrusters: Array[PartData] = []
+		all_thrusters.append_array(_cached_linear_thrusters)
+		all_thrusters.append_array(_cached_rcs_thrusters)
+		for part in all_thrusters:
+			if part.hp <= 0.0 or not active_exhausts.has(part.uid):
+				continue
+			var exhaust_entry: Variant = active_exhausts.get(part.uid, null)
+			if not (exhaust_entry is Dictionary):
+				continue
+			var spec := thruster_nozzle_spec(part.kind)
+			if spec.is_empty():
+				continue
+			var jets: Array = exhaust_entry.get("jets", [exhaust_entry])
+			var mounts := thruster_nozzle_mounts(part)
+			var active_pairs: Array[Dictionary] = []
+			if mounts.is_empty():
+				# rcs_thruster 등 동적 포트
+				var c_loc := _part_geom_center_local(part)
+				for jet in jets:
+					if not (jet is Dictionary):
+						continue
+					var ji := float(jet.get("intensity", 0.0))
+					var jd: Vector2 = jet.get("direction", Vector2.ZERO)
+					if ji > 0.04 and jd.length_squared() > 0.01:
+						var jdn := jd.normalized()
+						active_pairs.append({"pos": c_loc + jdn * (cell_px * 0.34), "dir": jdn, "intensity": ji})
+			elif mounts.size() == 1:
+				var m0 := mounts[0]
+				var ji := float(exhaust_entry.get("intensity", 0.0))
+				if ji > 0.04:
+					active_pairs.append({"pos": m0.pos_local as Vector2, "dir": m0.dir_local as Vector2, "intensity": ji})
+			else:
+				# cosmo_thruster_2way 등 다중 물리 노즐: 활성 제트 방향과 일치하는 물리 노즐에만 점화
+				for m_item in mounts:
+					var mdir: Vector2 = m_item.dir_local
+					var best_int := 0.0
+					for jet in jets:
+						if not (jet is Dictionary):
+							continue
+						var jd: Vector2 = jet.get("direction", Vector2.ZERO)
+						if jd.length_squared() > 0.01:
+							var align := jd.normalized().dot(mdir)
+							if align > 0.35:
+								best_int = maxf(best_int, float(jet.get("intensity", 0.0)) * clampf(align, 0.5, 1.0))
+					if best_int > 0.04:
+						active_pairs.append({"pos": m_item.pos_local as Vector2, "dir": mdir, "intensity": best_int})
+
+			if active_pairs.is_empty():
+				continue
+			var is_blocked := bool(_cached_exhaust_blocked.get(part.uid, false))
+			var er_buff := 0.52 if _is_thruster_engine_room_buffed(part) else 0.0
+			var od_buff := 0.45 if overdrive_active else 0.0
+			var buff_amt := clampf(float(spec.base_buff) + er_buff + od_buff, 0.0, 1.0)
+			var plume_key := str(spec.plume_key)
+			var ptex := CosmoteerAssetsScript.get_sprite_standalone_texture(plume_key)
+			var use_tex_f := 1.0 if (ptex != null and noise_tex != null) else 0.0
+			var draw_tex: Texture2D = ptex if ptex != null else _get_plume_white_tex()
+			var tex_sz := draw_tex.get_size()
+			var hot_c: Color = spec.hot
+			var cold_c: Color = spec.cold
+			var center_c: Color = spec.center
+			if overdrive_active:
+				hot_c = hot_c.lerp(Color(1.0, 0.78, 0.25, 1.0), 0.45)
+				center_c = Color(1.0, 1.0, 0.96, 1.0)
+			for ap in active_pairs:
+				var p_pos: Vector2 = ap.pos
+				var p_dir: Vector2 = ap.dir
+				var p_int: float = clampf(float(ap.intensity), 0.0, 1.5)
+				var flicker := 0.93 + 0.10 * sin(now_s * 34.0 + float(part.uid) * 2.3 + float(used_p) * 1.7)
+				var len_scale := (0.48 + 0.62 * p_int) * (1.0 + buff_amt * 0.34) * (0.48 if is_blocked else 1.0) * flicker
+				var wid_scale := (0.76 + 0.28 * p_int) * (1.0 + buff_amt * 0.16)
+				var plen_px := float(spec.plume_len_cells) * cell_px * len_scale
+				var pwid_px := float(spec.plume_wid_cells) * cell_px * wid_scale
+
+				var sp := _acquire_plume_sprite(used_p)
+				used_p += 1
+				sp.texture = draw_tex
+				sp.offset = Vector2(0.0, -tex_sz.y * 0.5)
+				# 노즐 안쪽으로 3px 밀착 장착해 금속 노즐 립 아래에서 플룸이 빈틈없이 뿜어지도록 정렬
+				sp.position = p_pos - p_dir * 3.0
+				sp.rotation = p_dir.angle()
+				sp.scale = Vector2(plen_px / maxf(1.0, tex_sz.x), pwid_px / maxf(1.0, tex_sz.y))
+				if sp.material is ShaderMaterial:
+					var sm := sp.material as ShaderMaterial
+					sm.set_shader_parameter("hot_color", hot_c)
+					sm.set_shader_parameter("cold_color", cold_c)
+					sm.set_shader_parameter("center_color", center_c)
+					sm.set_shader_parameter("activation", clampf(p_int * (1.0 + buff_amt * 0.38), 0.0, 1.6))
+					sm.set_shader_parameter("buff_amount", buff_amt)
+					sm.set_shader_parameter("use_plume_tex", use_tex_f)
+					if ptex != null:
+						sm.set_shader_parameter("plume_tex", ptex)
+					if noise_tex != null:
+						sm.set_shader_parameter("noise_tex", noise_tex)
+				sp.visible = true
+
+				if glow_tex != null:
+					var gsp := _acquire_glow_sprite(used_g)
+					used_g += 1
+					gsp.texture = glow_tex
+					var g_px := float(spec.glow_cells) * cell_px * (0.78 + 0.32 * p_int) * (1.0 + buff_amt * 0.22)
+					var g_sz := glow_tex.get_size()
+					gsp.position = p_pos + p_dir * 2.5
+					gsp.scale = Vector2(g_px / maxf(1.0, g_sz.x), g_px / maxf(1.0, g_sz.y))
+					gsp.modulate = Color(hot_c.r, hot_c.g, hot_c.b, clampf((0.46 + 0.34 * p_int) * flicker, 0.0, 0.92))
+					gsp.visible = true
+
+	for pi in range(used_p, _plume_sprites.size()):
+		_plume_sprites[pi].visible = false
+	for gi in range(used_g, _glow_sprites.size()):
+		_glow_sprites[gi].visible = false
+
 func sync_exhaust_particles() -> void:
+	_sync_thruster_plume_nodes()
 	if exhaust_particles.is_empty():
 		return
 	for uid in exhaust_particles:
 		var entry: Dictionary = exhaust_particles[uid]
+		var part := model.part_by_uid(int(uid))
 		var exhaust: Dictionary = active_exhausts.get(uid, {})
 		var jets: Array = exhaust.get("jets", [exhaust] if not exhaust.is_empty() else [])
 		var nozzles: Array = entry.get("nozzles", [entry])
+		var mounts: Array[Dictionary] = thruster_nozzle_mounts(part) if part != null else ([] as Array[Dictionary])
 		for index in nozzles.size():
 			var jet: Dictionary = jets[index] if index < jets.size() else {}
-			sync_exhaust_nozzle(nozzles[index], jet)
+			var mount_override: Dictionary = {}
+			if not mounts.is_empty():
+				if mounts.size() == 1:
+					mount_override = mounts[0]
+				elif not jet.is_empty():
+					var jd: Vector2 = jet.get("direction", Vector2.ZERO)
+					var best_align := -2.0
+					for m_i in mounts:
+						var al := jd.normalized().dot(m_i.dir_local as Vector2) if jd.length_squared() > 0.01 else 0.0
+						if al > best_align:
+							best_align = al
+							mount_override = m_i
+			sync_exhaust_nozzle(nozzles[index], jet, mount_override)
 		entry.effect_visible = false
 		entry.effect_tier = 0
 		for nozzle in nozzles:
@@ -1016,10 +1346,10 @@ func sync_exhaust_particles() -> void:
 			entry.effect_tier = maxi(int(entry.effect_tier), int(nozzle.effect_tier))
 		exhaust_particles[uid] = entry
 
-func sync_exhaust_nozzle(entry: Dictionary, exhaust: Dictionary) -> void:
-	var direction: Vector2 = exhaust.get("direction", Vector2.LEFT)
+func sync_exhaust_nozzle(entry: Dictionary, exhaust: Dictionary, mount_override: Dictionary = {}) -> void:
+	var direction: Vector2 = mount_override.get("dir_local", exhaust.get("direction", Vector2.LEFT))
 	var tier := exhaust_effect_tier(float(exhaust.get("intensity", 0.0)))
-	var is_vis := tier > 0
+	var is_vis := tier > 0 and render_view_mode != "crew_walk"
 	var was_visible := bool(entry.get("effect_visible", false))
 	for particle in [entry.fire, entry.smoke]:
 		if not is_instance_valid(particle):
@@ -1030,7 +1360,10 @@ func sync_exhaust_nozzle(entry: Dictionary, exhaust: Dictionary) -> void:
 		particle.emitting = is_vis
 		if is_vis:
 			particle.direction = direction
-			particle.position = entry.base_position + direction * VisualData.THRUSTER_NOZZLE_OFFSET
+			if mount_override.has("pos_local"):
+				particle.position = (mount_override.pos_local as Vector2) + direction * 4.0
+			else:
+				particle.position = entry.base_position + direction * VisualData.THRUSTER_NOZZLE_OFFSET
 			configure_exhaust_particle(particle, particle == entry.smoke, tier)
 		else:
 			particle.position = entry.base_position
@@ -1056,7 +1389,7 @@ func configure_exhaust_particle(particle: CPUParticles2D, smoke: bool, tier: int
 	particle.initial_velocity_max = (68.0 if smoke else 180.0) * speed_scale
 	particle.scale_amount_min = (0.18 if smoke else 0.22) * size_scale
 	particle.scale_amount_max = (0.42 if smoke else 0.48) * size_scale
-	particle.modulate = Color(1.0, 1.0, 1.0, float(VisualData.THRUSTER_EFFECT_ALPHA[tier]))
+	particle.modulate = Color(1.0, 0.72, 0.34, float(VisualData.THRUSTER_EFFECT_ALPHA[tier]) * 0.78) if not smoke else Color(1.0, 1.0, 1.0, float(VisualData.THRUSTER_EFFECT_ALPHA[tier]))
 	particle.set_meta("effect_tier", tier)
 
 func module_force_offset(part: PartData) -> Vector2:
@@ -1543,9 +1876,13 @@ func _draw() -> void:
 	if is_instance_valid(_static_hull_layer):
 		_static_hull_layer.position = shake
 		_static_hull_layer.visible = not VisualData.USE_VOXEL_MESH_RENDERER
+	if is_instance_valid(_thruster_plume_layer):
+		_thruster_plume_layer.position = shake
+	if is_instance_valid(_thruster_glow_layer):
+		_thruster_glow_layer.position = shake
 	if is_instance_valid(voxel_renderer):
 		voxel_renderer.position = shake
-	if overdrive_active:
+	if overdrive_active and render_view_mode != "crew_walk":
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.014)
 		draw_arc(shake, hull_bound_radius + 7.0, 0.0, TAU, 28, Color(1.0, 0.82, 0.32, 0.34 + 0.22 * pulse), 2.8)
 
@@ -1562,7 +1899,8 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2(-16, 12), Vector2(32 * fraction, 3)), Color("82e7c6") if fraction > 0.5 else Color("ff927d"), true)
 			draw_set_transform(Vector2.ZERO)
 
-	_draw_directional_shields(shake)
+	if render_view_mode != "crew_walk":
+		_draw_directional_shields(shake)
 
 func _is_wedge_part(part: PartData) -> bool:
 	var shape_id := str(part.spec().get("shape", ""))
@@ -1588,7 +1926,7 @@ func _wedge_polygon_for_cell(cell: Vector2i, part: PartData, shake: Vector2, hul
 	return out
 
 static func sprite_draw_box_cells(kind: String, span_cells: Vector2, quarter_turn: int) -> Dictionary:
-	# 코스모티어 원작 physical_rect 규칙: 1칸 설치 파트라도 외부 돌출 노즐은 1칸을 넘어 렌더한다.
+	# 코스모티어 원작 physical_rect 규칙: 설치 풋프린트 너머 외부 돌출 노즐을 원작 비율로 렌더한다.
 	match kind:
 		"cosmo_thruster_2way":
 			# 원작 size=[2,2], physical_rect=[0,0,1,1] (좌상단 1x1 본체 + 우측/하단 2방향 돌출 노즐)
@@ -1597,8 +1935,14 @@ static func sprite_draw_box_cells(kind: String, span_cells: Vector2, quarter_tur
 			# 원작 size=[1,2], physical_rect=[0,0,1,1] (상단 1x1 본체 + 하단 1칸 돌출 노즐)
 			return {"size_cells": Vector2(1.0, 2.0), "offset_cells": Vector2(0.0, 0.5)}
 		"cosmo_thruster_med":
-			# 원작 size=[1,3], physical_rect=[0,0,1,2] (1x1 본체 + 후방 노즐 돌출)
-			return {"size_cells": Vector2(1.0, 1.5), "offset_cells": Vector2(0.0, 0.25)}
+			# 원작 size=[1,3], physical_rect=[0,0,1,2] (1x2 본체 + 하단 1칸 돌출 노즐)
+			return {"size_cells": Vector2(1.0, 3.0), "offset_cells": Vector2(0.0, 0.5)}
+		"cosmo_thruster_large":
+			# 원작 size=[2,3], physical_rect=[0,0,2,2] (2x2 본체 + 하단 1칸 돌출 대형 노즐)
+			return {"size_cells": Vector2(2.0, 3.0), "offset_cells": Vector2(0.0, 0.5)}
+		"cosmo_thruster_boost":
+			# 원작 size=[2,5], physical_rect=[0,0,2,3] (1x2 본체 + 하단 1.33칸 돌출 애프터버너 벨)
+			return {"size_cells": Vector2(1.15, 3.33), "offset_cells": Vector2(0.0, 0.665)}
 	var base_sz := Vector2(span_cells.y, span_cells.x) if (posmod(quarter_turn, 2) == 0) else span_cells
 	return {"size_cells": base_sz, "offset_cells": Vector2.ZERO}
 
@@ -1676,9 +2020,10 @@ func _draw_static_cosmoteer_hull(canvas: CanvasItem) -> void:
 						else:
 							canvas.draw_line(rect.position + Vector2(0, rect.size.y), rect.end, Color(0.03, 0.06, 0.10, 0.78), 1.2)
 
-	# Pass 2 Base: 전력 버스 도관 외피 (외장 지붕 뷰에서는 숨김)
+	# Pass 2 Base: 전력 버스 도관 외피 (외장·크루이동·온도제어 뷰에서는 전선/배관 오버레이 완전 숨김)
 	var is_exterior_view := (render_view_mode == "exterior")
-	if not is_exterior_view and not _cached_conduit_segments.is_empty():
+	var is_crew_walk_view := (render_view_mode == "crew_walk")
+	if should_draw_conduits_in_view_mode(render_view_mode, false, true) and not _cached_conduit_segments.is_empty():
 		canvas.draw_multiline(_cached_conduit_segments, Color(0.04, 0.08, 0.13, 0.65), 4.0)
 
 	# Pass 4: Cosmoteer 무기 에셋 스프라이트 오버레이 (interior/crew_walk/power=cutaway, exterior=roof + turret)
@@ -1826,10 +2171,11 @@ func _draw_hazard_strip_on(canvas: CanvasItem, rect: Rect2) -> void:
 func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 	var now_ms: float = float(Time.get_ticks_msec())
 
-	# Pass 2 Dynamic: 전력 버스 도관 맥동 (외장 뷰 및 기본 빌드 클린 뷰에서는 생략하여 파트 아이콘 환하게 유지)
+	# Pass 2 Dynamic: 전력 버스 도관 맥동 (외장·크루이동·온도제어·기본 빌드 클린 뷰에서는 전선/배관 완전 숨김)
 	var is_exterior_view := (render_view_mode == "exterior")
+	var is_crew_walk_view := (render_view_mode == "crew_walk")
 	var is_build_clean := build_clean_view and render_view_mode == "interior" and not show_power_overlay
-	if not is_exterior_view and not is_build_clean and render_view_mode != "cooling" and not _cached_conduit_segments.is_empty():
+	if should_draw_conduits_in_view_mode(render_view_mode, build_clean_view, show_power_overlay) and not _cached_conduit_segments.is_empty():
 		var pwr_eff: float = _cached_power_efficiency
 		var conduit_pulse: float = 0.55 + 0.45 * sin(now_ms * 0.007)
 		var bus_col := (Color("48e5ff") if is_player else Color("ff6280"))
@@ -1843,50 +2189,52 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 			draw_multiline(_cached_conduit_segments, Color(bus_col.r, bus_col.g, bus_col.b, bus_alpha), 1.5)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Pass 4A Dynamic: 데크 내부 동적 요소(코어·배터리·탄약고·추진 플룸)
+	# Pass 4A Dynamic: 데크 내부 동적 요소(코어·배터리·탄약고 — 크루 이동 뷰에서는 숨김)
 	var has_missile_ammo := model.ammo_total("missile") > 0
-	for part in _cached_dynamic_draw_parts:
-		if is_exterior_view and (ShipModel.is_core_kind(part.kind) or part.kind in ["battery", "ammo_bay", "bullet_bay"]):
-			continue
-		_draw_cosmoteer_module_detail(part, shake, hull_cells, now_ms, has_missile_ammo)
+	if not is_crew_walk_view:
+		for part in _cached_dynamic_draw_parts:
+			if is_exterior_view and (ShipModel.is_core_kind(part.kind) or part.kind in ["battery", "ammo_bay", "bullet_bay"]):
+				continue
+			_draw_cosmoteer_module_detail(part, shake, hull_cells, now_ms, has_missile_ammo)
 
 	# Pass 5: 파괴된 잔해 오버레이 · 국소 전투 손상 균열(Fracture Cracks) · 용융 균열광 · 손상 HP 바
 	var half_c := BalanceData.CELL * 0.5
 	var full_c := Vector2.ONE * BalanceData.CELL
-	for part in model.parts:
-		var hp_ratio := clampf(part.hp / maxf(part.max_hp, 1.0), 0.0, 1.0)
-		if hp_ratio >= 0.99:
-			continue
-		var center := module_local_center(part) + shake
-		if part.hp <= 0.0:
-			for bc in part.cells():
-				var bpos := Vector2(bc) * BalanceData.CELL + shake
-				var brect := Rect2(bpos - Vector2.ONE * (half_c - 1.5), full_c - Vector2.ONE * 3.0)
-				draw_rect(brect, Color(0.05, 0.03, 0.04, 0.72), true)
-				draw_rect(brect, Color(0.62, 0.16, 0.18, 0.85), false, 1.6)
-				draw_line(brect.position + Vector2(4, 4), brect.end - Vector2(4, 4), Color(0.18, 0.07, 0.08, 0.88), 2.0)
-				draw_line(Vector2(brect.end.x - 4, brect.position.y + 4), Vector2(brect.position.x + 4, brect.end.y - 4), Color(0.18, 0.07, 0.08, 0.88), 2.0)
-			if interior == null or is_exterior_view:
-				var badge_t_ext := interior.badge_time_override if (interior != null and interior.badge_time_override >= 0.0) else (now_ms * 0.001)
-				if ShipInteriorSim.is_badge_visible_at(badge_t_ext):
-					ShipInteriorSim.draw_status_badge(self, "BROKEN", center)
-			continue
-		if hp_ratio < 0.78:
-			var seed_ang := float((part.uid * 53) % 360) * PI / 180.0
-			var c1 := Vector2.from_angle(seed_ang) * 12.0
-			var c2 := Vector2.from_angle(seed_ang + 2.1) * 9.5
-			var crack_col := Color("ff6e38", 0.88) if hp_ratio < 0.40 else Color("070b12", 0.85)
-			draw_line(center - c1 * 0.6, center + Vector2(2.5, -1.5), crack_col, 1.8)
-			draw_line(center + Vector2(2.5, -1.5), center + c2, crack_col, 1.5)
-			if hp_ratio < 0.40:
-				draw_circle(center + Vector2(1.5, -1.0), 2.6, Color("ffae42", 0.75))
-		var bar_width := 28.0
-		draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width, 3.4)), Color(0.02, 0.04, 0.09, 0.88), true)
-		draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width * hp_ratio, 3.4)), Color("6ee7a4") if hp_ratio > 0.5 else Color("ff7866"), true)
+	if not is_crew_walk_view:
+		for part in model.parts:
+			var hp_ratio := clampf(part.hp / maxf(part.max_hp, 1.0), 0.0, 1.0)
+			if hp_ratio >= 0.99:
+				continue
+			var center := module_local_center(part) + shake
+			if part.hp <= 0.0:
+				for bc in part.cells():
+					var bpos := Vector2(bc) * BalanceData.CELL + shake
+					var brect := Rect2(bpos - Vector2.ONE * (half_c - 1.5), full_c - Vector2.ONE * 3.0)
+					draw_rect(brect, Color(0.05, 0.03, 0.04, 0.72), true)
+					draw_rect(brect, Color(0.62, 0.16, 0.18, 0.85), false, 1.6)
+					draw_line(brect.position + Vector2(4, 4), brect.end - Vector2(4, 4), Color(0.18, 0.07, 0.08, 0.88), 2.0)
+					draw_line(Vector2(brect.end.x - 4, brect.position.y + 4), Vector2(brect.position.x + 4, brect.end.y - 4), Color(0.18, 0.07, 0.08, 0.88), 2.0)
+				if interior == null or is_exterior_view:
+					var badge_t_ext := interior.badge_time_override if (interior != null and interior.badge_time_override >= 0.0) else (now_ms * 0.001)
+					if ShipInteriorSim.is_badge_visible_at(badge_t_ext):
+						ShipInteriorSim.draw_status_badge(self, "BROKEN", center)
+				continue
+			if hp_ratio < 0.78:
+				var seed_ang := float((part.uid * 53) % 360) * PI / 180.0
+				var c1 := Vector2.from_angle(seed_ang) * 12.0
+				var c2 := Vector2.from_angle(seed_ang + 2.1) * 9.5
+				var crack_col := Color("ff6e38", 0.88) if hp_ratio < 0.40 else Color("070b12", 0.85)
+				draw_line(center - c1 * 0.6, center + Vector2(2.5, -1.5), crack_col, 1.8)
+				draw_line(center + Vector2(2.5, -1.5), center + c2, crack_col, 1.5)
+				if hp_ratio < 0.40:
+					draw_circle(center + Vector2(1.5, -1.0), 2.6, Color("ffae42", 0.75))
+			var bar_width := 28.0
+			draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width, 3.4)), Color(0.02, 0.04, 0.09, 0.88), true)
+			draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width * hp_ratio, 3.4)), Color("6ee7a4") if hp_ratio > 0.5 else Color("ff7866"), true)
 
 	# Pass 6A: 내부 데크·격벽·방화문·배선·냉각관·승조원 (포탑 아래 레이어)
 	if interior != null and not is_exterior_view:
-		if render_view_mode == "crew_walk":
+		if is_crew_walk_view:
 			interior.draw_crew_walkability_overlay(self, shake, 26.0)
 		elif render_view_mode == "cooling":
 			interior.draw_cooling_pipe_overlay(self, shake, false)
@@ -1898,9 +2246,10 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 			var draw_cooling := not (hide_crew_in_power_overlay and is_power_view)
 			interior.draw_interior_overlays(self, shake, is_power_view, 26.0, draw_crew, draw_cooling, false)
 
-	# Pass 6B: 모든 무기 포탑·포신 오버레이 — 격벽·외벽 위로 덮이게 최상위 선체 레이어에 렌더!
-	for part in _cached_turret_draw_parts:
-		_draw_cosmoteer_module_detail(part, shake, hull_cells, now_ms, has_missile_ammo)
+	# Pass 6B: 모든 무기 포탑·포신 오버레이 — 격벽·외벽 위로 덮이되, 크루 이동 뷰(crew_walk)에서는 숨김!
+	if should_draw_turrets_in_view_mode(render_view_mode):
+		for part in _cached_turret_draw_parts:
+			_draw_cosmoteer_module_detail(part, shake, hull_cells, now_ms, has_missile_ammo)
 
 	# Pass 6C: 최상단 전경 경고 뱃지(전력없음·이동불가·파괴됨·과열·폭발파·수리바) — 포탑 위에서도 선명히 판독
 	if interior != null and not is_exterior_view:
@@ -1908,7 +2257,7 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 			interior.draw_cooling_foreground_badges(self, shake)
 		elif is_build_clean:
 			interior.draw_build_clean_badges(self, shake, false)
-		elif render_view_mode != "crew_walk":
+		elif not is_crew_walk_view:
 			interior.draw_interior_foreground_alerts(self, shake)
 
 func _draw_hazard_strip(rect: Rect2) -> void:
@@ -2151,40 +2500,9 @@ func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: 
 				var cy := -8.5 + float(floori(float(c_idx) / 3.0)) * 9.5
 				var c_col := Color("a8f0c0") if c_idx < lit else Color("223033")
 				draw_rect(Rect2(center + Vector2(cx, cy), Vector2(6.0, 7.0)), c_col, true)
-		"thruster", "reverse_thruster", "cosmo_thruster_small", "cosmo_thruster_med", "cosmo_thruster_large", "cosmo_thruster_boost":
-			var exhaust_entry: Variant = active_exhausts.get(part.uid, null)
-			var intensity := float(exhaust_entry.get("intensity", 0.0)) if exhaust_entry is Dictionary else 0.0
-			if intensity <= 0.04:
-				return
-			var center := module_local_center(part) + shake
-			var rot_rad := float(part.quarter_turn) * PI * 0.5
-			var is_rev := (part.kind == "reverse_thruster")
-			var exhaust_dir := Vector2.RIGHT.rotated(rot_rad) if is_rev else Vector2.LEFT.rotated(rot_rad)
-			var plume_dir: Vector2 = exhaust_entry.get("direction", exhaust_dir) if exhaust_entry is Dictionary else exhaust_dir
-			if plume_dir.length_squared() > 0.01:
-				var blocked := bool(_cached_exhaust_blocked.get(part.uid, false))
-				_draw_mach_plume(center + plume_dir * 24.5, plume_dir, intensity, is_rev, blocked, now_ms + float(part.uid) * 19.0)
-		"rcs_thruster":
-			var exhaust_entry: Variant = active_exhausts.get(part.uid, null)
-			if not (exhaust_entry is Dictionary):
-				return
-			var center := module_local_center(part) + shake
-			var jets: Array = exhaust_entry.get("jets", [exhaust_entry])
-			for jet in jets:
-				if not (jet is Dictionary):
-					continue
-				var j_int: float = float(jet.get("intensity", 0.0))
-				var j_dir: Vector2 = jet.get("direction", Vector2.ZERO)
-				if j_int > 0.04 and j_dir.length_squared() > 0.01:
-					var jp := Vector2(-j_dir.y, j_dir.x)
-					var j_len := 10.0 + 18.0 * j_int
-					var tri := PackedVector2Array([
-						center + j_dir * 12.0 + jp * 3.8,
-						center + j_dir * (12.0 + j_len),
-						center + j_dir * 12.0 - jp * 3.8,
-					])
-					draw_colored_polygon(tri, Color("7ef9ff", 0.72))
-					draw_circle(center + j_dir * 13.0, 2.8 * j_int + 1.2, Color.WHITE)
+		"thruster", "reverse_thruster", "rcs_thruster", "cosmo_thruster_small", "cosmo_thruster_med", "cosmo_thruster_large", "cosmo_thruster_boost", "cosmo_thruster_2way":
+			# V50: 원작 Cosmoteer thruster_plume.gdshader GPU 플룸 + thruster_nozzle_glow 노즐 립 정렬 레이어(_sync_thruster_plume_nodes)로 일괄 렌더한다.
+			return
 
 func _draw_mach_plume(nozzle_tip: Vector2, plume_dir: Vector2, intensity: float, is_reverse: bool, is_blocked: bool, phase_ms: float) -> void:
 	var perp := Vector2(-plume_dir.y, plume_dir.x)

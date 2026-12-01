@@ -111,11 +111,30 @@ const SLIDER_SPECS := [
 
 class ThrusterBenchCanvas extends Control:
 	var host: ThrusterLabMode = null
+	var _plume_sprite: Sprite2D = null
+	var _glow_sprite: Sprite2D = null
 
 	func _ready() -> void:
 		clip_contents = true
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		custom_minimum_size = Vector2(0, 175)
+		_plume_sprite = Sprite2D.new()
+		_plume_sprite.centered = false
+		_plume_sprite.visible = false
+		var sh := ShipBody._get_plume_shader()
+		if sh != null:
+			var sm := ShaderMaterial.new()
+			sm.shader = sh
+			var ntex := CosmoteerAssets.get_sprite_standalone_texture("thruster_noise")
+			if ntex != null:
+				sm.set_shader_parameter("noise_tex", ntex)
+			_plume_sprite.material = sm
+		add_child(_plume_sprite)
+		_glow_sprite = Sprite2D.new()
+		_glow_sprite.centered = true
+		_glow_sprite.visible = false
+		_glow_sprite.material = ShipBody._get_glow_add_mat()
+		add_child(_glow_sprite)
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("#050d17"), true)
@@ -208,43 +227,73 @@ class ThrusterBenchCanvas extends Control:
 				var warm := clampf((host.chamber_temp_c - 20.0) / 85.0, 0.0, 1.0) if seg >= 2 else 0.08
 				draw_circle(cp, 4.4, Color("#3cf6ff").lerp(Color("#ff8438"), warm))
 
-		# 4. Thruster Module & Dynamic Multi-Stage Mach Plume
+		# 4. Thruster Module & Authentic Cosmoteer GPU Shader Plume (thruster_plume.gdshader + nozzle lip alignment)
+		var tid := str(host.selected_thruster.id)
 		var th_r := Rect2(Vector2(noz_x - 32.0, cy - 32.0), Vector2(64.0, 64.0))
 		var heat_glow := clampf((host.chamber_temp_c - 65.0) / 55.0, 0.0, 1.0)
 		draw_rect(th_r, Color("#172b3a").lerp(Color("#5c1e18"), heat_glow), true)
-		var ttex := CosmoteerAssets.get_part_texture(str(host.selected_thruster.id), "cutaway")
+		var ttex := CosmoteerAssets.get_part_texture(tid, "cutaway")
+		var noz_tip := Vector2(th_r.end.x, cy)
 		if ttex != null:
+			var tsz := ttex.get_size()
+			var max_dim := maxf(tsz.x, maxf(tsz.y, 1.0))
+			var draw_w := 58.0 * (tsz.x / max_dim)
+			var draw_h := 58.0 * (tsz.y / max_dim)
 			draw_set_transform(th_r.get_center(), -PI * 0.5, Vector2.ONE)
-			draw_texture_rect(ttex, Rect2(-29, -29, 58, 58), false, Color.WHITE.lerp(Color(1.0, 0.62, 0.52), heat_glow))
+			draw_texture_rect(ttex, Rect2(-draw_w * 0.5, -draw_h * 0.5, draw_w, draw_h), false, Color.WHITE.lerp(Color(1.0, 0.62, 0.52), heat_glow))
 			draw_set_transform(Vector2.ZERO)
+			noz_tip = Vector2(th_r.get_center().x + draw_h * 0.44, cy)
 		draw_rect(th_r, RED if host.overheated else CYAN, false, 2.4)
 
 		var thrust_ratio := clampf(host.effective_thrust_n / 14000.0, 0.0, 1.45)
-		if thrust_ratio > 0.01:
-			var max_plume := maxf(65.0, size.x - noz_x - 50.0)
+		var tspec := ShipBody.thruster_nozzle_spec(tid)
+		if tspec.is_empty():
+			tspec = ShipBody.thruster_nozzle_spec("cosmo_thruster_med")
+		if thrust_ratio > 0.01 and _plume_sprite != null:
+			var max_plume := maxf(65.0, size.x - noz_tip.x - 16.0)
 			if host.exhaust_blocked:
 				max_plume = minf(max_plume, 54.0)
-			var plen := clampf(max_plume * (0.28 + 0.68 * thrust_ratio), 32.0, max_plume)
-			var pwid := 15.0 + 19.0 * thrust_ratio + 2.5 * sin(host.sim_time * 28.0)
-			var noz_tip := Vector2(th_r.end.x, cy)
-			var outer_col := Color("#ff7b38", 0.78) if (host.overheated or float(host.params.throttle_pct) > 105.0) else Color("#38b6ff", 0.76)
-			var inner_col := Color("#fff4c2", 0.96) if float(host.params.throttle_pct) > 105.0 else Color("#c8fbff", 0.95)
-			draw_colored_polygon(PackedVector2Array([
-				noz_tip + Vector2(0, -pwid),
-				noz_tip + Vector2(plen, 0),
-				noz_tip + Vector2(0, pwid),
-			]), outer_col)
-			draw_colored_polygon(PackedVector2Array([
-				noz_tip + Vector2(0, -pwid * 0.48),
-				noz_tip + Vector2(plen * 0.66, 0),
-				noz_tip + Vector2(0, pwid * 0.48),
-			]), inner_col)
-			for di in 3:
-				var dx := noz_tip.x + plen * (0.18 + float(di) * 0.20)
-				var dw := pwid * (0.36 - float(di) * 0.08)
-				draw_colored_polygon(PackedVector2Array([
-					Vector2(dx - 8.0, cy), Vector2(dx, cy - dw), Vector2(dx + 8.0, cy), Vector2(dx, cy + dw)
-				]), Color(1.0, 1.0, 1.0, 0.68))
+			var plen := clampf(max_plume * (0.30 + 0.68 * thrust_ratio), 36.0, max_plume)
+			var pwid := (36.0 + 38.0 * thrust_ratio) * (0.96 + 0.07 * sin(host.sim_time * 32.0))
+			var pkey := str(tspec.get("plume_key", "thruster_plume_std"))
+			var ptex := CosmoteerAssets.get_sprite_standalone_texture(pkey)
+			var ntex := CosmoteerAssets.get_sprite_standalone_texture("thruster_noise")
+			var draw_tex: Texture2D = ptex if ptex != null else ShipBody._get_plume_white_tex()
+			var dsz := draw_tex.get_size()
+			var buff_v := clampf(float(tspec.get("base_buff", 0.0)) + (0.55 if host.engine_room_boost else 0.0) + (0.35 if float(host.params.throttle_pct) > 105.0 else 0.0), 0.0, 1.0)
+			_plume_sprite.texture = draw_tex
+			_plume_sprite.offset = Vector2(0.0, -dsz.y * 0.5)
+			_plume_sprite.position = noz_tip - Vector2(3.0, 0.0)
+			_plume_sprite.rotation = 0.0
+			_plume_sprite.scale = Vector2(plen / maxf(1.0, dsz.x), pwid / maxf(1.0, dsz.y))
+			if _plume_sprite.material is ShaderMaterial:
+				var sm := _plume_sprite.material as ShaderMaterial
+				sm.set_shader_parameter("hot_color", tspec.get("hot", Color(1.0, 0.569, 0.110, 1.0)))
+				sm.set_shader_parameter("cold_color", tspec.get("cold", Color(0.969, 0.114, 0.0, 1.0)))
+				sm.set_shader_parameter("center_color", tspec.get("center", Color(0.969, 1.0, 0.627, 1.0)))
+				sm.set_shader_parameter("activation", clampf(thrust_ratio * 1.15, 0.0, 1.6))
+				sm.set_shader_parameter("buff_amount", buff_v)
+				sm.set_shader_parameter("use_plume_tex", 1.0 if (ptex != null and ntex != null) else 0.0)
+				if ptex != null:
+					sm.set_shader_parameter("plume_tex", ptex)
+				if ntex != null:
+					sm.set_shader_parameter("noise_tex", ntex)
+			_plume_sprite.visible = true
+			var gtex := CosmoteerAssets.get_sprite_texture("thruster_nozzle_glow")
+			if _glow_sprite != null and gtex != null:
+				var gsz := gtex.get_size()
+				var g_px := pwid * 0.92
+				var hc: Color = tspec.get("hot", Color(1.0, 0.569, 0.110, 1.0))
+				_glow_sprite.texture = gtex
+				_glow_sprite.position = noz_tip + Vector2(2.0, 0.0)
+				_glow_sprite.scale = Vector2(g_px / maxf(1.0, gsz.x), g_px / maxf(1.0, gsz.y))
+				_glow_sprite.modulate = Color(hc.r, hc.g, hc.b, clampf(0.55 + 0.35 * thrust_ratio, 0.0, 0.92))
+				_glow_sprite.visible = true
+		else:
+			if _plume_sprite != null:
+				_plume_sprite.visible = false
+			if _glow_sprite != null:
+				_glow_sprite.visible = false
 
 		if host.exhaust_blocked:
 			var blk_r := Rect2(Vector2(th_r.end.x + 56.0, cy - 44.0), Vector2(20.0, 88.0))
