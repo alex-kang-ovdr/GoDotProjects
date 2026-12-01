@@ -9,6 +9,7 @@ const ORIENTATION_SAVE_PATH := "user://screen_orientation.json"
 const MODES := [
 	{"id": "main", "label": "정식 맵", "scene": "res://scenes/main.tscn"},
 	{"id": "build", "label": "빌드 모드", "scene": "res://scenes/build_mode.tscn"},
+	{"id": "colony", "label": "콜로니 모드", "scene": "res://scenes/colony_mode.tscn"},
 	{"id": "interior_command", "label": "함내 관제", "scene": "res://scenes/interior_command_mode.tscn"},
 	{"id": "crew_combat_lab", "label": "승조원 전투실험", "scene": "res://scenes/crew_combat_lab_mode.tscn"},
 	{"id": "bulkhead_art_lab", "label": "격벽·도어 아트", "scene": "res://scenes/bulkhead_art_lab_mode.tscn"},
@@ -115,8 +116,8 @@ func _sync_dock_placement() -> void:
 		orientation_btn.add_theme_font_size_override("font_size", btn_fsz)
 
 	var dock_h := 84.0
-	if active_mode_id == "build":
-		# 빌드 모드는 상단 앱바(< 버튼)에서 모드 전환 팝업을 열며 하단 5버튼 액션바와 겹치지 않도록 도크 숨김
+	if active_mode_id == "build" or active_mode_id == "colony":
+		# 빌드/콜로니 모드는 상단 앱바(< 버튼)에서 모드 전환 팝업을 열며 하단 5버튼 액션바와 겹치지 않도록 도크 숨김
 		_panel.visible = false
 		_panel.anchor_left = 0.0
 		_panel.anchor_right = 0.0

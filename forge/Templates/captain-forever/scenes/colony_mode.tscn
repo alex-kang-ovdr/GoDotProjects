@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/colony_mode.gd" id="1_colony_mode"]
+
+[node name="ColonyMode" type="Node2D"]
+script = ExtResource("1_colony_mode")
