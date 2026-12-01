@@ -218,7 +218,37 @@ func _test_scene_build_ui_real_combat_and_perf() -> void:
 	var map_max := Vector2((float(ColonySimScript.GRID_W) - 0.5) * ColonySimScript.CELL, (float(ColonySimScript.GRID_H) - 0.5) * ColonySimScript.CELL)
 	_check(vis_w.has_point(map_min) and vis_w.has_point(map_max), "0F full 64x40 surface map must be 100% visible inside camera rect")
 	inst.select_enemy_target(enemy)
+	inst._sync_surface_combat_ui_mode(false)
 	_check(inst.selected_target_enemy == enemy and inst.target_lock_stage == TrackingVisual.LockStage.TARGET_SET, "Clicking enemy ship must activate TargetTrackingVisual TARGET_SET")
+	# 지표면 함선 교전 중 -> 빌드 UI 숨김 & 전투 모드 UI(HudOverlay) 자동 전환 검증!
+	_check(inst.is_surface_combat_active() and inst.combat_hud.visible and not inst._bottom_dock_panel.visible and not inst._reinstall_panel.visible, "Surface ship combat must switch Build UI to Combat Mode UI (HudOverlay)")
+	# 지하층(B1F) 전환 시 -> 전투 UI 숨김 & 빌드 UI 복귀 검증!
+	inst.switch_floor(-1)
+	_check(not inst.is_surface_combat_active() and not inst.combat_hud.visible and inst._bottom_dock_panel.visible, "Switching to B1F during 0F combat must show Build UI and hide Combat UI")
+	inst.switch_floor(0)
+	_check(inst.is_surface_combat_active() and inst.combat_hud.visible and not inst._bottom_dock_panel.visible, "Returning to 0F while enemies alive must immediately restore Combat Mode UI")
+
+	# 타격 시 데미지 입은 해당 파트만 국소 진동, 함선 전체 진동(break_shake)은 함선 완전 파괴 시에만 발동 검증!
+	var non_core_part: PartData = null
+	var e_core_ref := enemy.model.core_part()
+	for p in enemy.model.parts:
+		if p != e_core_ref:
+			non_core_part = p
+			break
+	_check(non_core_part != null, "Enemy ship must have non-core part for shake verification")
+	if non_core_part != null:
+		enemy.break_shake_time = 0.0
+		enemy.damage_part(non_core_part, 12.0, Vector2.RIGHT * 100.0, enemy.global_position, true, 0.0)
+		_check(enemy.part_hit_shake.has(non_core_part.uid) and enemy.break_shake_time <= 0.001, "Non-fatal part hit must shake ONLY the damaged part (break_shake_time == 0)")
+		enemy.damage_part(non_core_part, 9999.0, Vector2.RIGHT * 100.0, enemy.global_position, true, 0.0)
+		_check(enemy.part_hit_shake.has(non_core_part.uid) and enemy.break_shake_time <= 0.001, "Non-core part destruction must shake ONLY that part (no whole-ship break_shake)")
+		var test_ship := EnemyShip.new()
+		inst.combat_layer.add_child(test_ship)
+		test_ship.setup(1)
+		test_ship.break_shake_time = 0.0
+		test_ship.begin_destruction()
+		_check(test_ship.break_shake_time > 0.0 and test_ship.break_shake > 0.0, "Whole-ship break_shake must trigger ONLY on total ship destruction")
+		test_ship.queue_free()
 
 	var saw_projectile := false
 	for _f in 90:
@@ -229,8 +259,10 @@ func _test_scene_build_ui_real_combat_and_perf() -> void:
 	_check(saw_projectile, "Colony shared weapon buildings must fire real Projectile instances at preset EnemyShip")
 	_check(inst.target_lock_stage == TrackingVisual.LockStage.LOCKED or not is_instance_valid(enemy), "TargetTrackingVisual must progress to LOCKED (or enemy defeated)")
 
-	# 전투 정리 후 정상 상태 120프레임 성능 벤치마크
+	# 전투 종료(적 함대 전멸/초기화) 시 지표면 빌드 모드 UI 자동 복귀 검증!
 	inst.clear_combat_entities()
+	inst._sync_surface_combat_ui_mode(false)
+	_check(not inst.is_surface_combat_active() and not inst.combat_hud.visible and inst._bottom_dock_panel.visible, "Ending 0F ship combat must automatically restore Build Mode UI")
 	inst.sim.load_preset("biosphere_50")
 	inst.sim.auto_hazards_enabled = false
 	inst.switch_floor(0)

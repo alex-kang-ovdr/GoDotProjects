@@ -13,6 +13,7 @@ const RADAR_RANGE := 3600.0
 const RADAR_RADIUS := 78.0
 
 var input_enabled := true
+var colony_combat_mode := false # 콜로니 지표면 전투 모드 재사용 (이동 D-pad/스로틀 숨김 · 하단 전투 도크 전용)
 var clock_running := true
 var pause_label := ""
 var primary_held := false
@@ -146,19 +147,19 @@ func _update_throttle_from_point(point: Vector2) -> void:
 
 
 func flight_forward_strength() -> float:
-	if not input_enabled:
+	if not input_enabled or colony_combat_mode:
 		return 0.0
 	return maxf(0.0, throttle_value)
 
 
 func flight_reverse_strength() -> float:
-	if not input_enabled:
+	if not input_enabled or colony_combat_mode:
 		return 0.0
 	return maxf(0.0, -throttle_value)
 
 
 func flight_action_held(action: String) -> bool:
-	if not input_enabled:
+	if not input_enabled or colony_combat_mode:
 		return false
 	if _flight_mouse_action == action:
 		return true
@@ -182,7 +183,7 @@ func weapon_button_rects() -> Array[Dictionary]:
 	var h := 94.0
 	var y := vp.y - h - 10.0
 	var gap := 6.0
-	var start_x := 10.0 if narrow else 588.0
+	var start_x := 10.0 if narrow else (446.0 if colony_combat_mode else 588.0)
 	var end_x := vp.x - 10.0
 	var total_w := maxf(300.0, end_x - start_x)
 	var unit := (total_w - gap * 4.0) / 5.15
@@ -200,6 +201,25 @@ func weapon_button_rects() -> Array[Dictionary]:
 		{"kind": "missile", "rect": Rect2(Vector2(x_missile, y), Vector2(w_std, h))},
 		{"kind": "primary", "rect": Rect2(Vector2(x_primary, y), Vector2(w_primary, h))},
 	]
+
+func colony_status_card_rect() -> Rect2:
+	var vp := get_viewport_rect().size
+	if vp.x < 960.0:
+		return Rect2(10.0, vp.y - 196.0, minf(420.0, vp.x - 20.0), 86.0)
+	return Rect2(12.0, vp.y - 104.0, 424.0, 94.0)
+
+func is_point_over_hud(point: Vector2) -> bool:
+	if not visible:
+		return false
+	if colony_combat_mode and colony_status_card_rect().has_point(point):
+		return true
+	for entry in weapon_button_rects():
+		if Rect2(entry.rect).has_point(point):
+			return true
+	for item in expanded_group_item_rects():
+		if Rect2(item.rect).has_point(point):
+			return true
+	return false
 
 
 ## 선택된 하단 그룹의 상단 펼치기(Upward Popover) 2배 확대 버튼 목록
@@ -276,6 +296,8 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not visible:
+		return
 	if event is InputEventMouse and event.device == -1: return
 	if event is InputEventMouseMotion and _throttle_mouse_held:
 		_update_throttle_from_point(event.position)
@@ -385,7 +407,7 @@ func _input(event: InputEvent) -> void:
 		open_group = ""
 		queue_redraw()
 
-	if not input_enabled:
+	if not input_enabled or colony_combat_mode:
 		return
 	if throttle_stick_rect().has_point(point):
 		if event is InputEventScreenTouch:
@@ -427,6 +449,11 @@ func _rank_title() -> String:
 func _draw() -> void:
 	var font := UiTheme.load_ui_font()
 	if font == null:
+		return
+	if colony_combat_mode:
+		_draw_colony_combat_status_card(font)
+		draw_weapon_controls(font)
+		draw_expanded_group_drawer(font)
 		return
 	var vp := get_viewport_rect().size
 	var narrow := vp.x < 960.0
@@ -521,6 +548,40 @@ func _draw() -> void:
 	draw_flight_dpad(font)
 	draw_weapon_controls(font)
 	draw_expanded_group_drawer(font)
+
+
+func _draw_colony_combat_status_card(font: Font) -> void:
+	var card := colony_status_card_rect()
+	draw_rect(card, Color(0.02, 0.06, 0.13, 0.92), true)
+	draw_rect(card, Color("ff5c70", 0.78) if hostile_count > 0 else Color("38b6ff", 0.62), false, 2.0)
+	draw_rect(Rect2(card.position, Vector2(5.0, card.size.y)), Color("ff5c70") if hostile_count > 0 else Color("55f4ff"), true)
+
+	var lx := card.position.x + 14.0
+	var top_y := card.position.y + 24.0
+	var threat := "적함 %d척 교전 중" % hostile_count if hostile_count > 0 else "교전 종료"
+	draw_string(font, Vector2(lx, top_y), "지표면 요새 전투 모드 · %s" % threat, HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 104.0, 17, Color("ff8e9c") if hostile_count > 0 else Color("8ef8ff"))
+	draw_string(font, Vector2(card.end.x - 94.0, top_y), "격침 %d" % kills, HORIZONTAL_ALIGNMENT_RIGHT, 84.0, 16, Color("ffd36e"))
+
+	if ship != null:
+		var core := ship.model.core_part()
+		var hull_ratio := 0.0 if core == null else clampf(core.hp / maxf(core.max_hp, 1.0), 0.0, 1.0)
+		var bar_y := card.position.y + 38.0
+		draw_string(font, Vector2(lx, bar_y + 13.0), "선체 %d%%" % ceili(hull_ratio * 100.0), HORIZONTAL_ALIGNMENT_LEFT, 86.0, 15, Color("d8f0ff"))
+		var hull_bar := Rect2(lx + 82.0, bar_y + 1.0, 132.0, 13.0)
+		draw_rect(hull_bar, Color("0b1c2e"), true)
+		var hull_col := Color("55f4ff") if hull_ratio > 0.55 else (Color("ffb85c") if hull_ratio > 0.28 else Color("ff5c70"))
+		draw_rect(Rect2(hull_bar.position, Vector2(hull_bar.size.x * hull_ratio, hull_bar.size.y)), hull_col, true)
+		draw_rect(hull_bar, Color("7ad7ff", 0.65), false, 1.2)
+
+		var pip_ox := hull_bar.end.x + 12.0
+		draw_string(font, Vector2(pip_ox, bar_y + 13.0), "방어", HORIZONTAL_ALIGNMENT_LEFT, 36.0, 14, Color("8eeaff"))
+		for index in mini(6, int(BalanceData.SHIELD.max_layers)):
+			var p_rect := Rect2(Vector2(pip_ox + 38.0 + float(index) * 18.0, bar_y + 1.0), Vector2(14.0, 13.0))
+			draw_rect(p_rect, Color("48ceff") if index < ship.shield_layers else Color("11293d"), true)
+			draw_rect(p_rect, Color("9ce8ff", 0.75), false, 1.0)
+
+		var row3_y := card.position.y + 78.0
+		draw_string(font, Vector2(lx, row3_y), "%s · 발열 %d%% · 탄약 %d" % [target_label, roundi(ship.heat), missile_ammo], HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 24.0, 15, Color("c4e6ff"))
 
 
 func _draw_tactical_radar(font: Font) -> void:

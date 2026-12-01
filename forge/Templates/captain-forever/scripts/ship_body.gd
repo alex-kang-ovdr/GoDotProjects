@@ -33,6 +33,7 @@ var shield_layers := 0
 var shield_recharge_left := 0.0
 var break_shake := 0.0
 var break_shake_time := 0.0
+var part_hit_shake: Dictionary = {} # uid -> {"amp": float, "ttl": float, "max_ttl": float} (타격 시 해당 파트만 국소 진동!)
 var laser_cooldown := 0.0
 var missile_cooldown := 0.0
 var mini_missile_cooldown := 0.0
@@ -587,12 +588,19 @@ func _physics_process(delta: float) -> void:
 			shield_arc_flash.erase(uid)
 		else:
 			shield_arc_flash[uid] = next_flash
+	for uid in part_hit_shake.keys():
+		var rec: Dictionary = part_hit_shake[uid]
+		var next_ttl: float = float(rec.get("ttl", 0.0)) - delta
+		if next_ttl <= 0.0:
+			part_hit_shake.erase(uid)
+		else:
+			rec["ttl"] = next_ttl
 	if _cached_display_mode != VisualData.use_textured_design:
 		_cached_display_mode = VisualData.use_textured_design
 		mark_hull_visual_dirty()
 		return
 	_draw_accum += delta
-	var urgent := break_shake_time > 0.0 or anim_active or not weapon_recoil.is_empty() or not shield_arc_flash.is_empty()
+	var urgent := break_shake_time > 0.0 or anim_active or not weapon_recoil.is_empty() or not shield_arc_flash.is_empty() or not part_hit_shake.is_empty()
 	var interval := 0.033 if is_player else 0.066
 	if urgent or _draw_accum >= interval:
 		_draw_accum = 0.0
@@ -1785,6 +1793,13 @@ func damage_part(part: PartData, damage: float, hit_velocity: Vector2 = Vector2.
 			hit_cell = part.cell
 		interior.damage_energy_pipe_at(hit_cell, damage * 1.85, 0.85 if damage >= 24.0 else 0.0)
 	if part.hp > 0.0:
+		# 타격 시 데미지를 입은 해당 파트만 국소 진동 (함선 전체 진동은 완전 파괴 시에만 사용!)
+		if damage > 0.0:
+			part_hit_shake[part.uid] = {
+				"amp": clampf(2.2 + damage * 0.07, 2.2, 5.2),
+				"ttl": 0.16,
+				"max_ttl": 0.16,
+			}
 		if interior != null and damage > 0.0:
 			interior.notify_part_damaged(part)
 		queue_redraw()
@@ -1797,8 +1812,9 @@ func damage_part(part: PartData, damage: float, hit_velocity: Vector2 = Vector2.
 	part.hp = 0.0
 	model.mark_dirty()
 	if is_core_part:
-		break_shake = VisualData.STRUCTURE_BREAK_SHAKE
-		break_shake_time = 0.16
+		# 함선 완전 파괴(코어 HP 0) 시에만 함선 전체 진동 발동!
+		break_shake = VisualData.STRUCTURE_BREAK_SHAKE * 1.35
+		break_shake_time = 0.38
 		if interior != null:
 			interior._mark_interior_topology_dirty()
 			interior.step_power_grid(0.0)
@@ -1807,8 +1823,12 @@ func damage_part(part: PartData, damage: float, hit_velocity: Vector2 = Vector2.
 		queue_redraw()
 		return []
 
-	break_shake = VisualData.WEAPON_BREAK_SHAKE if part.kind in ["laser", "missile_launcher", "mini_missile_launcher", "machine_gun", "railgun"] else VisualData.STRUCTURE_BREAK_SHAKE
-	break_shake_time = 0.18
+	# 개별 파츠 파괴 시에도 해당 파트만 국소 진동 (함선 전체 진동 금지!)
+	part_hit_shake[part.uid] = {
+		"amp": VisualData.WEAPON_BREAK_SHAKE if part.kind in ["laser", "missile_launcher", "mini_missile_launcher", "machine_gun", "railgun"] else VisualData.STRUCTURE_BREAK_SHAKE,
+		"ttl": 0.20,
+		"max_ttl": 0.20,
+	}
 	if interior != null:
 		for rc in part.cells():
 			interior.damage_energy_pipe_at(rc, 999.0)
@@ -1865,10 +1885,25 @@ func begin_destruction() -> void:
 	if is_destroying:
 		return
 	is_destroying = true
+	# 함선 완전 파괴 시에만 함선 전체 진동 발동!
+	break_shake = VisualData.STRUCTURE_BREAK_SHAKE * 1.45
+	break_shake_time = 0.48
 	active_exhausts.clear()
 	sync_exhaust_particles()
 	# 파괴 연출 중에도 함선이 완전히 사라지기 전까지는 물리 충돌을 유지한다.
 	# (finish_ship_destruction 에서 최종 소멸 시 collision_layer/mask = 0 처리)
+
+func part_shake_offset(uid: int) -> Vector2:
+	if not part_hit_shake.has(uid):
+		return Vector2.ZERO
+	var rec: Dictionary = part_hit_shake[uid]
+	var ttl := float(rec.get("ttl", 0.0))
+	if ttl <= 0.0:
+		return Vector2.ZERO
+	var ratio := clampf(ttl / maxf(0.01, float(rec.get("max_ttl", 0.16))), 0.0, 1.0)
+	var amp := float(rec.get("amp", 3.0)) * ratio
+	var t := float(Time.get_ticks_msec())
+	return Vector2(sin(t * 0.19 + float(uid) * 1.7), cos(t * 0.25 + float(uid) * 2.3)) * amp
 
 func local_cell_at(world_point: Vector2) -> Vector2i:
 	var local := to_local(world_point)
@@ -2255,10 +2290,45 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 			var draw_cooling := not (hide_crew_in_power_overlay and is_power_view)
 			interior.draw_interior_overlays(self, shake, is_power_view, 26.0, draw_crew, draw_cooling, false)
 
+	# Pass 5.5: 타격 피격 파트 국소 진동 오버레이 (데미지 입은 해당 파트만 흔들림 + 충격 플래시!)
+	if not part_hit_shake.is_empty():
+		var view_tag_sh := "exterior" if is_exterior_view else "cutaway"
+		for uid_v in part_hit_shake.keys():
+			var uid := int(uid_v)
+			var h_part := model.part_by_uid(uid)
+			if h_part == null:
+				continue
+			var p_off := part_shake_offset(uid)
+			if p_off.length_squared() < 0.001:
+				continue
+			var rec: Dictionary = part_hit_shake[uid]
+			var flash_k := clampf(float(rec.get("ttl", 0.0)) / maxf(0.01, float(rec.get("max_ttl", 0.16))), 0.0, 1.0)
+			var cells := h_part.cells()
+			if cells.is_empty():
+				continue
+			var min_v := Vector2(INF, INF)
+			var max_v := Vector2(-INF, -INF)
+			for c in cells:
+				min_v.x = minf(min_v.x, float(c.x)); min_v.y = minf(min_v.y, float(c.y))
+				max_v.x = maxf(max_v.x, float(c.x)); max_v.y = maxf(max_v.y, float(c.y))
+			var center_local := ((min_v + max_v) * 0.5) * BalanceData.CELL + shake + p_off
+			var span_cells := Vector2(max_v.x - min_v.x + 1.0, max_v.y - min_v.y + 1.0)
+			var p_tex := CosmoteerAssetsScript.get_part_texture(h_part.kind, view_tag_sh)
+			if p_tex != null:
+				var sprite_rot := float(h_part.quarter_turn) * PI * 0.5 + PI * 0.5
+				var box_info := sprite_draw_box_cells(h_part.kind, span_cells, h_part.quarter_turn)
+				var draw_size: Vector2 = (box_info.size_cells as Vector2) * BalanceData.CELL * 0.96
+				var draw_offset: Vector2 = (box_info.offset_cells as Vector2) * BalanceData.CELL * 0.96
+				draw_set_transform(center_local, sprite_rot)
+				draw_texture_rect(p_tex, Rect2(-draw_size * 0.5 + draw_offset, draw_size), false, Color(1.0, 0.82 + 0.18 * (1.0 - flash_k), 0.72 + 0.28 * (1.0 - flash_k), 1.0))
+				draw_set_transform(Vector2.ZERO, 0.0)
+			var flash_rect := Rect2(center_local - span_cells * BalanceData.CELL * 0.48, span_cells * BalanceData.CELL * 0.96)
+			draw_rect(flash_rect, Color(1.0, 0.62, 0.36, 0.48 * flash_k), false, 2.0)
+
 	# Pass 6B: 모든 무기 포탑·포신 오버레이 — 격벽·외벽 위로 덮이되, 크루 이동 뷰(crew_walk)에서는 숨김!
 	if should_draw_turrets_in_view_mode(render_view_mode):
 		for part in _cached_turret_draw_parts:
-			_draw_cosmoteer_module_detail(part, shake, hull_cells, now_ms, has_missile_ammo)
+			_draw_cosmoteer_module_detail(part, shake + part_shake_offset(part.uid), hull_cells, now_ms, has_missile_ammo)
 
 	# Pass 6C: 최상단 전경 경고 뱃지(전력없음·이동불가·파괴됨·과열·폭발파·수리바) — 포탑 위에서도 선명히 판독
 	if interior != null and not is_exterior_view:

@@ -26,6 +26,7 @@ const CombatFxScript = preload("res://scripts/combat_fx.gd")
 const CosmoteerSfxScript = preload("res://scripts/cosmoteer_sfx.gd")
 const CosmoteerWeaponRigsScript = preload("res://scripts/cosmoteer_weapon_rigs.gd")
 const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
+const HudOverlayScript = preload("res://scripts/hud_overlay.gd")
 
 const MAX_UNDO_HISTORY := 50
 const SYMMETRY_CENTER_X := 32
@@ -403,8 +404,8 @@ class ColonyBuildingsLayer extends Node2D:
 			if owner_mode._ui_font != null and sim.building_at(sc, fz) == null:
 				draw_string(owner_mode._ui_font, spx + Vector2(-13.0, 4.0), "SHAFT", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("8cf4ff"))
 
-		# 3. 설치 가능 녹색 하이라이트 (현재 층 인접 슬롯만!)
-		if not owner_mode.remove_mode and not owner_mode.selected_kind.is_empty():
+		# 3. 설치 가능 녹색 하이라이트 (전투 모드 중에는 숨김, 건설 모드일 때만 표시!)
+		if not owner_mode.is_surface_combat_active() and not owner_mode.remove_mode and not owner_mode.selected_kind.is_empty():
 			for nb in sim.get_installable_slots(fz):
 				var r := Rect2(Vector2(nb) * cell - Vector2(cell * 0.5, cell * 0.5), Vector2(cell, cell))
 				draw_rect(r.grow(-3.0), Color(0.28, 0.94, 0.62, 0.14), true)
@@ -760,8 +761,10 @@ var dynamic_layer: ColonyDynamicLayer
 var combat_fx: CombatFxLayer
 var cosmo_sfx: CosmoteerSfx
 
-# 일반 전투모드 동일 실전 전투 상태 (SSOT CombatRuntime 공용 · 이동 조작만 없음!)
+# 일반 전투모드 동일 실전 전투 상태 (SSOT CombatRuntime + HudOverlay 공용 · 이동 조작만 없음!)
 var surface_colony_ship: ShipBody
+var combat_hud: HudOverlay
+var _surface_combat_ui_active: bool = false
 var active_enemies: Array[EnemyShip] = []
 var selected_target_enemy: EnemyShip = null
 var target_lock_stage: int = TrackingVisual.LockStage.NONE
@@ -927,6 +930,7 @@ func _ready() -> void:
 	_build_right_floating_rail()
 	_build_bottom_mockup_dock()
 	_build_reinstall_floating_panel()
+	_build_surface_combat_hud()
 	_build_settings_drawer()
 	_build_hazard_drawer()
 	_build_preset_modal()
@@ -937,6 +941,7 @@ func _ready() -> void:
 	switch_floor(0)
 	set_view_mode("interior")
 	_sync_action_bar_styles()
+	_sync_surface_combat_ui_mode(true)
 	_sync_retained_layers(true)
 	_refresh_telemetry_hud()
 	_sync_responsive_layout()
@@ -1018,12 +1023,13 @@ func _sync_retained_layers(force: bool = false) -> void:
 		if force:
 			terrain_layer.queue_redraw()
 	if buildings_layer != null:
-		var b_sig := "%d|%d|%s|%d|%d|%d|%d" % [
+		var b_sig := "%d|%d|%s|%d|%d|%d|%d|%d" % [
 			sim.active_floor, sim.revision, view_mode,
 			1 if symmetry_enabled else 0,
 			1 if remove_mode else 0,
 			1 if selected_kind.is_empty() else 0,
 			selected_installed_uid,
+			1 if is_surface_combat_active() else 0,
 		]
 		if force or b_sig != _last_bldg_sig:
 			_last_bldg_sig = b_sig
@@ -1041,6 +1047,7 @@ func _process(delta: float) -> void:
 			for _i in range(n):
 				spawn_preset_enemy_ship()
 	_step_colony_combat(delta)
+	_sync_surface_combat_ui_mode(false)
 	_sync_retained_layers(false)
 	if dynamic_layer != null and (sim.sim_speed > 0.0 or has_hover_cell or not active_enemies.is_empty()):
 		dynamic_layer.queue_redraw()
@@ -1359,7 +1366,105 @@ func _resolve_colony_projectiles(dt: float) -> void:
 # 입력 처리 (빌드 모드 UX + 전투 타겟 지정 클릭, 이동 조작 없음)
 # ==============================================================================
 
+func _build_surface_combat_hud() -> void:
+	combat_hud = HudOverlayScript.new()
+	combat_hud.colony_combat_mode = true
+	combat_hud.visible = false
+	combat_hud.input_enabled = false
+	combat_hud.ship = surface_colony_ship
+	combat_hud.z_index = 5
+	combat_hud.weapon_requested.connect(_on_combat_hud_weapon)
+	combat_hud.utility_requested.connect(_on_combat_hud_utility)
+	_ui_layer.add_child(combat_hud)
+
+func is_surface_combat_active() -> bool:
+	return sim != null and sim.active_floor == 0 and not active_enemies.is_empty()
+
+## 지표면(0F) 함선 교전 발생 시 빌드 모드 UI → 전투 모드 UI(HudOverlay SSOT) 자동 전환!
+## 교전 종료 또는 지하층(B1F/B2F) 전환 시 즉시 빌드 모드 UI로 자동 복귀!
+func _sync_surface_combat_ui_mode(force: bool = false) -> void:
+	if combat_hud == null or sim == null:
+		return
+	var combat_on := is_surface_combat_active()
+	if combat_on and surface_colony_ship != null:
+		combat_hud.ship = surface_colony_ship
+		combat_hud.hostile_count = active_enemies.size()
+		combat_hud.kills = sim.alien_ships_defeated
+		combat_hud.laser_ready = (surface_colony_ship.laser_cooldown <= 0.0 and surface_colony_ship.heat <= 100.0)
+		combat_hud.heat = surface_colony_ship.heat
+		combat_hud.missile_ammo = surface_colony_ship.model.ammo_total("missile")
+		combat_hud.missile_status = "AMMO %d / -2" % combat_hud.missile_ammo if surface_colony_ship.has_part("missile_launcher") else "NO RACK"
+		if selected_target_enemy != null and is_instance_valid(selected_target_enemy) and selected_target_enemy.alive():
+			if target_lock_stage == TrackingVisual.LockStage.LOCKED:
+				combat_hud.target_label = "락온 성공 · %s" % selected_target_enemy.enemy_name
+			elif target_lock_stage == TrackingVisual.LockStage.ACQUIRING:
+				combat_hud.target_label = "조준 중 %d%% · %s" % [clampi(roundi(target_lock_progress * 100.0), 1, 99), selected_target_enemy.enemy_name]
+			else:
+				combat_hud.target_label = "타겟 지정 · %s" % selected_target_enemy.enemy_name
+		else:
+			combat_hud.target_label = "적 함선 클릭 → 타겟 지정"
+
+	if not force and combat_on == _surface_combat_ui_active:
+		return
+	var was_combat := _surface_combat_ui_active
+	_surface_combat_ui_active = combat_on
+	if _bottom_dock_panel != null:
+		_bottom_dock_panel.visible = not combat_on
+	if _reinstall_panel != null:
+		_reinstall_panel.visible = (not combat_on) and (not selected_kind.is_empty()) and (not remove_mode)
+	combat_hud.visible = combat_on
+	combat_hud.input_enabled = combat_on
+	if not combat_on:
+		combat_hud.open_group = ""
+		combat_hud.primary_held = false
+	else:
+		clear_hover_preview()
+		_painting_left = false
+		selected_installed_uid = -1
+		if not force:
+			_show_toast("적 함대 교전 발생! 지표면 전투 모드 UI로 자동 전환")
+	if was_combat and not combat_on and not force and sim.active_floor == 0:
+		_show_toast("교전 종료 · 지표면 건설 모드 UI로 복귀")
+	_sync_header_subtitle()
+	_sync_responsive_layout()
+	fit_camera_to_colony()
+	_sync_retained_layers(true)
+
+func _on_combat_hud_weapon(kind: String) -> void:
+	if not is_surface_combat_active() or surface_colony_ship == null:
+		return
+	var tgt_e: EnemyShip = selected_target_enemy
+	if tgt_e == null or not is_instance_valid(tgt_e) or not tgt_e.alive():
+		if not active_enemies.is_empty() and is_instance_valid(active_enemies[0]):
+			tgt_e = active_enemies[0]
+	var aim_pt := tgt_e.global_position if tgt_e != null else get_global_mouse_position()
+	match kind:
+		"primary":
+			CombatRuntimeScript.fire_ship_primary(surface_colony_ship, aim_pt, combat_layer, combat_fx, cosmo_sfx, "player", true)
+		"missile":
+			if tgt_e != null:
+				CombatRuntimeScript.fire_ship_auto_missiles(surface_colony_ship, tgt_e, combat_layer, combat_fx, cosmo_sfx, true)
+		"sonar":
+			_show_toast("지표면 레이더 스캔 · 적함 %d척 추적 중" % active_enemies.size())
+		"overdrive":
+			surface_colony_ship.overdrive_active = not surface_colony_ship.overdrive_active
+			combat_hud.overdrive_active = surface_colony_ship.overdrive_active
+			_show_toast("요새 화력 오버드라이브 %s" % ("활성!" if surface_colony_ship.overdrive_active else "해제"))
+
+func _on_combat_hud_utility(action: String) -> void:
+	match action:
+		"power_grid":
+			set_view_mode("interior" if view_mode == "power" else "power")
+		"repair":
+			if surface_colony_ship != null:
+				surface_colony_ship.repair_all()
+				_show_toast("지표면 요새 긴급 수리 완료!")
+		"pause":
+			cycle_sim_speed()
+
 func _is_point_over_ui(screen_pos: Vector2) -> bool:
+	if combat_hud != null and combat_hud.is_point_over_hud(screen_pos):
+		return true
 	var panels: Array[Control] = [
 		_header_panel, _top_info_panel, _alert_bar_panel, _crew_legend_panel,
 		_left_quick_panel, _right_rail_panel, _view_mode_popup,
@@ -1452,6 +1557,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				if hit_enemy != null:
 					select_enemy_target(hit_enemy)
 					return
+				# 지표면 전투 모드 중에는 건설/제거 비활성화 (전투 타겟 지정 전용!)
+				if is_surface_combat_active():
+					return
 				_painting_left = true
 				_last_paint_cell = Vector2i(-999, -999)
 				var c := _screen_to_cell(mb.position)
@@ -1471,7 +1579,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if dynamic_layer != null:
 				dynamic_layer.queue_redraw()
 			return
-		if _is_point_over_ui(mm.position):
+		if _is_point_over_ui(mm.position) or is_surface_combat_active():
 			clear_hover_preview()
 			return
 		var c := _screen_to_cell(mm.position)
@@ -1628,7 +1736,7 @@ func deselect_building_kind() -> void:
 	_sync_retained_layers(false)
 
 func _refresh_selected_part_ui() -> void:
-	var has_sel := not selected_kind.is_empty() and not remove_mode
+	var has_sel := (not is_surface_combat_active()) and (not selected_kind.is_empty()) and (not remove_mode)
 	if _reinstall_panel != null:
 		_reinstall_panel.visible = has_sel
 	if not has_sel:
@@ -1694,6 +1802,7 @@ func switch_floor(floor_z: int) -> void:
 	sim.set_active_floor(target_z)
 	selected_installed_uid = -1
 	_sync_floor_button_styles()
+	_sync_surface_combat_ui_mode(true)
 	_sync_header_subtitle()
 	_sync_retained_layers(true)
 	fit_camera_to_colony()
@@ -1724,6 +1833,11 @@ func _sync_header_subtitle() -> void:
 	if _header_subtitle_label == null or sim == null:
 		return
 	var f_lbl := ColonySimScript.floor_label(sim.active_floor)
+	if is_surface_combat_active():
+		_header_subtitle_label.text = "%s · 전투 모드 (적함 %d척 교전 중)" % [f_lbl, active_enemies.size()]
+		_header_subtitle_label.add_theme_color_override("font_color", Color("ff7888"))
+		return
+	_header_subtitle_label.add_theme_color_override("font_color", Color("54d8ec"))
 	var vm_lbl := "콜로니 건설"
 	for row in ColonySimScript.VIEW_MODES:
 		if str(row.id) == view_mode:
@@ -1791,7 +1905,7 @@ func fit_camera_to_colony() -> void:
 	var left_m := 16.0 if portrait else 200.0
 	var right_m := 66.0 if portrait else 74.0
 	var top_m := 102.0
-	var bottom_m := 224.0
+	var bottom_m := 116.0 if is_surface_combat_active() else 224.0
 	var avail_w := maxf(240.0, vp.x - left_m - right_m)
 	var avail_h := maxf(180.0, vp.y - top_m - bottom_m)
 	var play_center := Vector2((left_m + (vp.x - right_m)) * 0.5, (top_m + (vp.y - bottom_m)) * 0.5)
@@ -2690,5 +2804,5 @@ func _sync_responsive_layout() -> void:
 
 	var toast_w := minf(vp.x - 40.0, 460.0)
 	_status_toast_panel.size = Vector2(toast_w, 34.0)
-	var toast_y := (_reinstall_panel.position.y - 42.0) if (_reinstall_panel != null and _reinstall_panel.visible) else (_bottom_dock_panel.position.y - 42.0)
+	var toast_y := (vp.y - 148.0) if is_surface_combat_active() else ((_reinstall_panel.position.y - 42.0) if (_reinstall_panel != null and _reinstall_panel.visible) else (_bottom_dock_panel.position.y - 42.0))
 	_status_toast_panel.position = Vector2((vp.x - toast_w) * 0.5, toast_y)
