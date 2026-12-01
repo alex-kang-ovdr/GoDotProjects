@@ -460,15 +460,9 @@ class ColonyBuildingsLayer extends Node2D:
 		var sim: ColonySimScript = owner_mode.sim
 		var fz := sim.active_floor
 		var cell := ColonySimScript.CELL
-		var world_h := float(ColonySimScript.GRID_H) * cell
 		var vm := owner_mode.view_mode
 
-		# 1. 대칭 축 안내선
-		if owner_mode.symmetry_enabled:
-			var sx := float(SYMMETRY_CENTER_X) * cell
-			draw_dashed_line(Vector2(sx, -cell * 0.5), Vector2(sx, world_h - cell * 0.5), Color(0.45, 0.92, 1.0, 0.44), 2.0, 10.0)
-
-		# 2. 0F↔B1F↔B2F 수직 갱도(Vertical Shafts) 3D 정렬 포털 표식
+		# 1. 0m~-100m 수직 갱도(Vertical Shafts) 3D 정렬 포털 표식 (콜로니 모드에서는 대칭 중심선 숨김)
 		for sc in sim.vertical_shafts:
 			var spx := Vector2(sc) * cell
 			var r_sh := Rect2(spx - Vector2(cell * 0.44, cell * 0.44), Vector2(cell * 0.88, cell * 0.88))
