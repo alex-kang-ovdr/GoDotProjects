@@ -45,6 +45,7 @@ var missile_range_multiplier := 1.0
 var shield_layer_bonus := 0
 var shield_recharge_reduction := 0.0
 var turret_target := Vector2.ZERO
+var allow_turret_aim_while_frozen := false
 var is_player := true
 var active_command_thrust := 0.0
 var active_exhausts: Dictionary = {}
@@ -555,46 +556,51 @@ func _physics_process(delta: float) -> void:
 		if shield_recharge_left <= 0.0:
 			shield_layers += 1
 			shield_recharge_left = maxf(float(BalanceData.SHIELD.min_recharge), float(BalanceData.SHIELD.base_recharge) - shield_recharge_reduction)
-	for uid in weapon_recoil.keys():
-		var next_rec: float = maxf(0.0, float(weapon_recoil[uid]) - delta * 5.8)
-		if next_rec <= 0.001:
-			weapon_recoil.erase(uid)
-		else:
-			weapon_recoil[uid] = next_rec
+	if not weapon_recoil.is_empty():
+		for uid in weapon_recoil.keys():
+			var next_rec: float = maxf(0.0, float(weapon_recoil[uid]) - delta * 5.8)
+			if next_rec <= 0.001:
+				weapon_recoil.erase(uid)
+			else:
+				weapon_recoil[uid] = next_rec
 	var anim_active := false
-	for uid in weapon_shot_age.keys():
-		var next_age: float = float(weapon_shot_age[uid]) + delta
-		if next_age >= 3.0:
-			weapon_shot_age.erase(uid)
-			weapon_barrel_age.erase(uid)
-		else:
-			weapon_shot_age[uid] = next_age
-			if next_age < 1.2:
+	if not weapon_shot_age.is_empty():
+		for uid in weapon_shot_age.keys():
+			var next_age: float = float(weapon_shot_age[uid]) + delta
+			if next_age >= 3.0:
+				weapon_shot_age.erase(uid)
+				weapon_barrel_age.erase(uid)
+			else:
+				weapon_shot_age[uid] = next_age
+				if next_age < 1.2:
+					anim_active = true
+				if weapon_barrel_age.has(uid):
+					var ba: Array = weapon_barrel_age[uid]
+					for bi in ba.size():
+						ba[bi] = minf(99.0, float(ba[bi]) + delta)
+	if not weapon_spin.is_empty():
+		for uid in weapon_spin.keys():
+			var next_sp: float = maxf(0.0, float(weapon_spin[uid]) - delta * 0.55)
+			if next_sp <= 0.005:
+				weapon_spin.erase(uid)
+			else:
+				weapon_spin[uid] = next_sp
 				anim_active = true
-			if weapon_barrel_age.has(uid):
-				var ba: Array = weapon_barrel_age[uid]
-				for bi in ba.size():
-					ba[bi] = minf(99.0, float(ba[bi]) + delta)
-	for uid in weapon_spin.keys():
-		var next_sp: float = maxf(0.0, float(weapon_spin[uid]) - delta * 0.55)
-		if next_sp <= 0.005:
-			weapon_spin.erase(uid)
-		else:
-			weapon_spin[uid] = next_sp
-			anim_active = true
-	for uid in shield_arc_flash.keys():
-		var next_flash: float = maxf(0.0, float(shield_arc_flash[uid]) - delta * 4.2)
-		if next_flash <= 0.001:
-			shield_arc_flash.erase(uid)
-		else:
-			shield_arc_flash[uid] = next_flash
-	for uid in part_hit_shake.keys():
-		var rec: Dictionary = part_hit_shake[uid]
-		var next_ttl: float = float(rec.get("ttl", 0.0)) - delta
-		if next_ttl <= 0.0:
-			part_hit_shake.erase(uid)
-		else:
-			rec["ttl"] = next_ttl
+	if not shield_arc_flash.is_empty():
+		for uid in shield_arc_flash.keys():
+			var next_flash: float = maxf(0.0, float(shield_arc_flash[uid]) - delta * 4.2)
+			if next_flash <= 0.001:
+				shield_arc_flash.erase(uid)
+			else:
+				shield_arc_flash[uid] = next_flash
+	if not part_hit_shake.is_empty():
+		for uid in part_hit_shake.keys():
+			var rec: Dictionary = part_hit_shake[uid]
+			var next_ttl: float = float(rec.get("ttl", 0.0)) - delta
+			if next_ttl <= 0.0:
+				part_hit_shake.erase(uid)
+			else:
+				rec["ttl"] = next_ttl
 	if _cached_display_mode != VisualData.use_textured_design:
 		_cached_display_mode = VisualData.use_textured_design
 		mark_hull_visual_dirty()
@@ -1493,6 +1499,24 @@ func railgun_chain_stats(launcher: PartData) -> Dictionary:
 		"penetration_bonus": float(accels) * 5.0 + (3.0 if has_loader else 0.0),
 	}
 
+func can_track_turret_target() -> bool:
+	return turret_target != Vector2.ZERO and (not freeze or allow_turret_aim_while_frozen)
+
+func get_part_drawn_turret_angle_local(part: PartData) -> float:
+	if part == null:
+		return 0.0
+	var default_aim := float(part.quarter_turn) * PI * 0.5
+	if not can_track_turret_target():
+		return default_aim
+	var rig := CosmoteerWeaponRigs.get_rig(part.kind)
+	var turret_scale := weapon_turret_scale_for_kind(part.kind)
+	var cell_px := BalanceData.CELL * 0.96 * turret_scale
+	var center_local := _part_geom_center_local(part)
+	var hull_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
+	var piv_off_calc: Vector2 = (rig.get("pivot", Vector2.ZERO) as Vector2) if not rig.is_empty() else Vector2.ZERO
+	var t_pivot_local := center_local + (piv_off_calc * cell_px).rotated(hull_rot)
+	return clamped_turret_aim_local(part, turret_target, t_pivot_local)
+
 func clamped_turret_aim_local(part: PartData, target_world: Vector2, pivot_local: Vector2 = Vector2.INF) -> float:
 	var default_aim := float(part.quarter_turn) * PI * 0.5
 	if target_world == Vector2.ZERO:
@@ -2356,7 +2380,7 @@ func _draw_cosmoteer_weapon_motion(part: PartData, shake: Vector2, now_ms: float
 	var piv_off_calc: Vector2 = (rig.get("pivot", Vector2.ZERO) as Vector2) if not rig.is_empty() else Vector2.ZERO
 	var t_pivot_local := center_local + (piv_off_calc * cell_px).rotated(hull_rot)
 	var aim_local := default_aim
-	if not freeze and turret_target != Vector2.ZERO:
+	if can_track_turret_target():
 		aim_local = clamped_turret_aim_local(part, turret_target, t_pivot_local)
 	var time_since_shot := float(weapon_shot_age.get(part.uid, 99.0))
 	var elapsed_t := now_ms * 0.001
@@ -2507,7 +2531,7 @@ func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: 
 				draw_rect(Rect2(center + Vector2(bx, -8.5), Vector2(5.2, 17.0)), Color("46f2c8", cell_glow), true)
 		"laser":
 			var center := module_local_center(part) + shake
-			var aim_local := float(part.quarter_turn) * PI * 0.5 if freeze else clamped_turret_aim_local(part, turret_target, center)
+			var aim_local := clamped_turret_aim_local(part, turret_target, center) if can_track_turret_target() else float(part.quarter_turn) * PI * 0.5
 			var recoil_amt: float = float(weapon_recoil.get(part.uid, 0.0))
 			var dir := Vector2.from_angle(aim_local)
 			var perp := Vector2(-dir.y, dir.x)
@@ -2520,7 +2544,7 @@ func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: 
 			draw_circle(center + kick, 4.2, Color("ffd1f6"))
 		"machine_gun":
 			var center := module_local_center(part) + shake
-			var aim_local := float(part.quarter_turn) * PI * 0.5 if freeze else clamped_turret_aim_local(part, turret_target, center)
+			var aim_local := clamped_turret_aim_local(part, turret_target, center) if can_track_turret_target() else float(part.quarter_turn) * PI * 0.5
 			var recoil_amt: float = float(weapon_recoil.get(part.uid, 0.0))
 			var dir := Vector2.from_angle(aim_local)
 			var perp := Vector2(-dir.y, dir.x)
@@ -2533,7 +2557,7 @@ func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: 
 			draw_circle(center + kick, 3.8, Color("ffe09e"))
 		"railgun":
 			var center := module_local_center(part) + shake
-			var aim_local := float(part.quarter_turn) * PI * 0.5 if freeze else clamped_turret_aim_local(part, turret_target, center)
+			var aim_local := clamped_turret_aim_local(part, turret_target, center) if can_track_turret_target() else float(part.quarter_turn) * PI * 0.5
 			var recoil_amt: float = float(weapon_recoil.get(part.uid, 0.0))
 			var dir := Vector2.from_angle(aim_local)
 			var perp := Vector2(-dir.y, dir.x)

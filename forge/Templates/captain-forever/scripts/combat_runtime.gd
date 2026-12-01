@@ -9,6 +9,7 @@ const PhysicsData = preload("res://scripts/physics_tuning.gd")
 const BlueprintLibraryScript = preload("res://scripts/blueprint_library.gd")
 const ProjectileScript = preload("res://scripts/projectile.gd")
 const CosmoteerSfxScript = preload("res://scripts/cosmoteer_sfx.gd")
+const SonarPulseScript = preload("res://scripts/sonar_pulse.gd")
 
 ## 엔진 · 추진기 · 하이퍼드라이브 판별 (지표면 콜로니 초거대 함선 프리셋에서 제거 대상)
 static func is_engine_or_thruster_kind(kind: String) -> bool:
@@ -291,3 +292,48 @@ static func nearest_enemy_at(enemies: Array, point: Vector2, max_range: float) -
 			candidate = enemy
 			best_squared = distance_squared
 	return candidate
+
+## 기준점에서 가장 가까운 생존 적 함선 선택 (Main & ColonyMode 공용 SSOT)
+static func pick_nearest_enemy(enemies: Array, origin: Vector2) -> EnemyShip:
+	var best: EnemyShip = null
+	var best_d2 := INF
+	for enemy_v in enemies:
+		if not (enemy_v is EnemyShip):
+			continue
+		var enemy: EnemyShip = enemy_v
+		if not is_instance_valid(enemy) or not enemy.alive():
+			continue
+		var d2 := enemy.global_position.distance_squared_to(origin)
+		if d2 < best_d2:
+			best_d2 = d2
+			best = enemy
+	return best
+
+## 원형 소나 파동 발신 및 결과 팝업 연동 (Main · ColonyMode · GrappleLab · SonarLab 공용 SSOT)
+static func launch_sonar_pulse(
+	prev_sonar: SonarPulse,
+	parent_layer: Node2D,
+	emitter: ShipBody,
+	ships: Array,
+	stations: Array = [],
+	salvage_nodes: Array = [],
+	custom_max_range: float = -1.0,
+	sonar_popup: SonarResultPopup = null,
+	on_detected: Callable = Callable(),
+	on_completed: Callable = Callable()
+) -> SonarPulse:
+	if prev_sonar != null and is_instance_valid(prev_sonar):
+		prev_sonar.queue_free()
+	if parent_layer == null or emitter == null or not is_instance_valid(emitter):
+		return null
+	var pulse: SonarPulse = SonarPulseScript.new()
+	parent_layer.add_child(pulse)
+	if on_detected.is_valid():
+		pulse.ship_detected.connect(on_detected)
+	pulse.scan_completed.connect(func(report: Dictionary) -> void:
+		if sonar_popup != null and is_instance_valid(sonar_popup):
+			sonar_popup.show_report(report)
+		if on_completed.is_valid():
+			on_completed.call(report))
+	pulse.launch(emitter, ships, stations, salvage_nodes, custom_max_range)
+	return pulse

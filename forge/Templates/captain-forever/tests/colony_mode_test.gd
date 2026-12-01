@@ -70,9 +70,42 @@ func _test_3floor_layers_geology_and_lighting() -> void:
 	var data_img := Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_RGBA8)
 	var fog_img := Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_R8)
 	var light_img := Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_RGB8)
-	sim.fill_gpu_floor_images(-1, data_img, fog_img, light_img)
+	var sheen_img := Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_RGBA8)
+	var t_gpu0 := Time.get_ticks_usec()
+	sim.fill_gpu_floor_images(-1, data_img, fog_img, light_img, sheen_img)
+	var gpu_fill_ms := float(Time.get_ticks_usec() - t_gpu0) / 1000.0
+	print("COLONY_GPU_FILL_BENCH B1F (64x40): %.3f ms" % gpu_fill_ms)
 	var center_light := light_img.get_pixel(ColonySimScript.CENTER_X, ColonySimScript.CENTER_Y)
 	_check(center_light.r + center_light.g + center_light.b > 0.5, "B1F central hub/shaft must emit dynamic 2D light")
+
+	# 탐색 안된 위치 설치 불가 + 설치 가능 타일(굴착/갱도)에만 설치 가능 규칙 검증!
+	_check(not sim.can_place("colony_corridor", Vector2i(1, 1), 0, false, -1), "Unexplored B1F corner must FORBID placement")
+	_check(sim.get_placement_block_reason("colony_corridor", Vector2i(1, 1), 0, false, -1) == "unexplored", "Unexplored placement block reason must be 'unexplored'")
+	var found_rock := Vector2i(-1, -1)
+	var t_b1: Dictionary = sim.floor_terrains[-1]
+	for y in range(ColonySimScript.GRID_H):
+		for x in range(ColonySimScript.GRID_W):
+			var c := Vector2i(x, y)
+			if sim.can_excavate_cell(c, -1):
+				found_rock = c
+				break
+		if found_rock.x >= 0:
+			break
+	_check(found_rock.x >= 0, "B1F must have explored adjacent solid rock cell available for excavation")
+	if found_rock.x >= 0:
+		_check(not sim.can_place("colony_corridor", found_rock, 0, false, -1), "Solid unexcavated rock tile must FORBID direct building placement")
+		_check(sim.get_placement_block_reason("colony_corridor", found_rock, 0, false, -1) == "not_buildable_tile", "Rock tile block reason must be 'not_buildable_tile'")
+		var dig_res := sim.excavate_cell(found_rock, -1)
+		_check(bool(dig_res.get("ok", false)) and str(t_b1.get(found_rock, "")) == "excavated", "excavate_cell must convert adjacent explored rock into buildable 'excavated' tile")
+		_check(sim.can_place("colony_corridor", found_rock, 0, false, -1), "After excavating rock tile, corridor must be placeable on that buildable tile")
+	var b1_slots := sim.get_installable_slots(-1)
+	_check(not b1_slots.is_empty(), "B1F must expose explored buildable installable slots")
+	var all_slots_valid := true
+	for sl in b1_slots:
+		if not sim.is_explored(sl, -1) or not sim.is_cell_buildable(sl, -1):
+			all_slots_valid = false
+			break
+	_check(all_slots_valid, "Every B1F installable slot must be BOTH explored AND buildable (no rock/unexplored leaks)")
 
 	# 지하층(B1F)에서는 지표 전용 무기/태양광 배치 불가 검증
 	_check(not sim.can_place("colony_flak_turret", Vector2i(12, 12), 0, false, -1), "Weapon turret must be surface-only (blocked on B1F)")
@@ -249,6 +282,39 @@ func _test_scene_build_ui_real_combat_and_perf() -> void:
 		test_ship.begin_destruction()
 		_check(test_ship.break_shake_time > 0.0 and test_ship.break_shake > 0.0, "Whole-ship break_shake must trigger ONLY on total ship destruction")
 		test_ship.queue_free()
+
+	# 콜로니 포탑 회전 검증 (freeze=true 고정 요새에서도 allow_turret_aim_while_frozen=true로 포탑 실시간 회전!)
+	_check(inst.surface_colony_ship.allow_turret_aim_while_frozen, "Surface colony ShipBody must allow turret rotation while frozen")
+	var sample_turret: PartData = null
+	for p in inst.surface_colony_ship.model.parts:
+		if inst.surface_colony_ship.weapon_firing_arc_deg(p.kind) >= 60.0 and (CosmoteerAssetsScript.get_turret_texture(p.kind) != null or p.kind in ["laser", "machine_gun", "railgun"]):
+			sample_turret = p
+			break
+	_check(sample_turret != null, "Surface colony fortress must have at least one rotatable turret weapon")
+	if sample_turret != null:
+		var ship_c := inst.surface_colony_ship.global_position
+		inst.surface_colony_ship.turret_target = ship_c + Vector2(600.0, -450.0)
+		var ang_ne := inst.surface_colony_ship.get_part_drawn_turret_angle_local(sample_turret)
+		inst.surface_colony_ship.turret_target = ship_c + Vector2(-600.0, 450.0)
+		var ang_sw := inst.surface_colony_ship.get_part_drawn_turret_angle_local(sample_turret)
+		_check(absf(angle_difference(ang_ne, ang_sw)) > 0.35, "Colony turret must rotate toward target angles (diff=%.3f rad)" % absf(angle_difference(ang_ne, ang_sw)))
+
+	# 콜로니 소나 발신 검증 (SSOT CombatRuntime.launch_sonar_pulse + SonarResultPopup!)
+	inst.sonar_cooldown = 0.0
+	var pulse := inst.trigger_sonar_pulse()
+	_check(pulse != null and is_instance_valid(pulse) and inst.active_sonar == pulse, "Colony trigger_sonar_pulse must spawn active SonarPulse on 0F")
+	if pulse != null:
+		for _sf in 90:
+			if not is_instance_valid(pulse) or pulse.completed:
+				break
+			pulse._physics_process(0.05)
+		_check(is_instance_valid(pulse) and pulse.completed and pulse.detected_ships.size() >= 1, "Colony SonarPulse must sweep and detect invading EnemyShips (%d)" % (pulse.detected_ships.size() if is_instance_valid(pulse) else -1))
+		_check(inst.sonar_popup != null and inst.sonar_popup.is_showing(), "Colony Sonar completion must display SonarResultPopup")
+		inst.sonar_popup.hide_popup()
+
+	# ONI 지하 자원 타일 아틀라스 + 셰이더 포팅 검증
+	_check(ColonyModeScript.OniUndergroundAtlasTex != null and ColonyModeScript.OniNormalNoiseTex != null, "Ported ONI underground atlas & normal_noise textures must load")
+	_check(inst.terrain_layer._sheen_sprite != null and inst.terrain_layer._sheen_mat != null, "Ported ONI tile_surface sheen shader layer must initialize")
 
 	var saw_projectile := false
 	for _f in 90:

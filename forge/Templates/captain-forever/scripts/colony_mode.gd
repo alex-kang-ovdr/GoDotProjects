@@ -17,6 +17,9 @@ const FtlCrewAssetsScript = preload("res://scripts/ftl_crew_assets.gd")
 const FlickScrollScript = preload("res://scripts/flick_scroll_container.gd")
 const UiTheme = preload("res://scripts/ui_scale_theme.gd")
 const OniTerrainShader = preload("res://shaders/oni_colony_terrain.gdshader")
+const OniTileSurfaceShader = preload("res://shaders/oni_tile_surface.gdshader")
+const OniUndergroundAtlasTex = preload("res://assets/colony/oni_underground_atlas.webp")
+const OniNormalNoiseTex = preload("res://assets/colony/oni_normal_noise.webp")
 const BlueprintLibraryScript = preload("res://scripts/blueprint_library.gd")
 const ShipBodyScript = preload("res://scripts/ship_body.gd")
 const EnemyShipScript = preload("res://scripts/enemy_ship.gd")
@@ -27,6 +30,8 @@ const CosmoteerSfxScript = preload("res://scripts/cosmoteer_sfx.gd")
 const CosmoteerWeaponRigsScript = preload("res://scripts/cosmoteer_weapon_rigs.gd")
 const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
 const HudOverlayScript = preload("res://scripts/hud_overlay.gd")
+const SonarPulseScript = preload("res://scripts/sonar_pulse.gd")
+const SonarResultPopupScript = preload("res://scripts/sonar_result_popup.gd")
 
 const MAX_UNDO_HISTORY := 50
 const SYMMETRY_CENTER_X := 32
@@ -303,11 +308,15 @@ class ColonyTerrainLayer extends Node2D:
 	var _data_img: Image
 	var _fog_img: Image
 	var _light_img: Image
+	var _sheen_img: Image
 	var _data_tex: ImageTexture
 	var _fog_tex: ImageTexture
 	var _light_tex: ImageTexture
+	var _sheen_tex: ImageTexture
 	var _base_tex: ImageTexture
 	var _mat: ShaderMaterial
+	var _sheen_sprite: Sprite2D
+	var _sheen_mat: ShaderMaterial
 	var _last_terrain_rev: int = -1
 	var _last_fog_rev: int = -1
 	var _last_bldg_rev: int = -1
@@ -319,9 +328,11 @@ class ColonyTerrainLayer extends Node2D:
 		_data_img = Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_RGBA8)
 		_fog_img = Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_R8)
 		_light_img = Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_RGB8)
+		_sheen_img = Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_RGBA8)
 		_data_tex = ImageTexture.create_from_image(_data_img)
 		_fog_tex = ImageTexture.create_from_image(_fog_img)
 		_light_tex = ImageTexture.create_from_image(_light_img)
+		_sheen_tex = ImageTexture.create_from_image(_sheen_img)
 		var white_img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
 		white_img.fill(Color.WHITE)
 		_base_tex = ImageTexture.create_from_image(white_img)
@@ -330,18 +341,40 @@ class ColonyTerrainLayer extends Node2D:
 		_mat.set_shader_parameter("data_tex", _data_tex)
 		_mat.set_shader_parameter("fog_tex", _fog_tex)
 		_mat.set_shader_parameter("light_tex", _light_tex)
+		_mat.set_shader_parameter("oni_atlas_tex", OniUndergroundAtlasTex)
+		_mat.set_shader_parameter("normal_noise_tex", OniNormalNoiseTex)
+		_mat.set_shader_parameter("use_oni_atlas", 1.0)
 		_mat.set_shader_parameter("grid_size", Vector2(float(ColonySimScript.GRID_W), float(ColonySimScript.GRID_H)))
 		material = _mat
+
+		# ONI 워크트리에서 포팅한 Klei/BatchedAnimationShine & Temperature 가산 광택·열기·결정 반짝임 패스
+		var cell := ColonySimScript.CELL
+		_sheen_mat = ShaderMaterial.new()
+		_sheen_mat.shader = OniTileSurfaceShader
+		_sheen_mat.set_shader_parameter("normal_noise_tex", OniNormalNoiseTex)
+		_sheen_mat.set_shader_parameter("grid_size", Vector2(float(ColonySimScript.GRID_W), float(ColonySimScript.GRID_H)))
+		_sheen_mat.set_shader_parameter("fx_opacity", 0.58)
+		_sheen_sprite = Sprite2D.new()
+		_sheen_sprite.name = "OniTileSurfaceSheen"
+		_sheen_sprite.centered = false
+		_sheen_sprite.position = Vector2(-cell * 0.5, -cell * 0.5)
+		_sheen_sprite.scale = Vector2(cell, cell)
+		_sheen_sprite.texture = _sheen_tex
+		_sheen_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_sheen_sprite.material = _sheen_mat
+		_sheen_sprite.z_index = 1
+		add_child(_sheen_sprite)
 
 	func sync_textures_if_dirty(sim: ColonySimScript, vm: String, force: bool = false) -> void:
 		if _mat == null or sim == null:
 			return
 		var need_upload := force or _last_floor_z != sim.active_floor or _last_terrain_rev != sim.terrain_revision or _last_fog_rev != sim.fog_revision or _last_bldg_rev != sim.revision
 		if need_upload:
-			sim.fill_gpu_floor_images(sim.active_floor, _data_img, _fog_img, _light_img)
+			sim.fill_gpu_floor_images(sim.active_floor, _data_img, _fog_img, _light_img, _sheen_img)
 			_data_tex.update(_data_img)
 			_fog_tex.update(_fog_img)
 			_light_tex.update(_light_img)
+			_sheen_tex.update(_sheen_img)
 			_last_floor_z = sim.active_floor
 			_last_terrain_rev = sim.terrain_revision
 			_last_fog_rev = sim.fog_revision
@@ -363,6 +396,12 @@ class ColonyTerrainLayer extends Node2D:
 		var tb := 1.0 if sim.thermal_event == "heatwave" else (-1.0 if sim.thermal_event == "coldsnap" else 0.0)
 		_mat.set_shader_parameter("thermal_bias", tb)
 		_mat.set_shader_parameter("sim_time", sim.sim_time)
+		if _sheen_sprite != null and _sheen_mat != null:
+			_sheen_sprite.visible = (sim.active_floor < 0)
+			if _sheen_sprite.visible:
+				_sheen_mat.set_shader_parameter("time_sec", sim.sim_time)
+				if owner_mode != null and owner_mode.camera != null:
+					_sheen_mat.set_shader_parameter("camera_world_pos", owner_mode.camera.position)
 
 	func _draw() -> void:
 		draw_count += 1
@@ -704,6 +743,12 @@ class ColonyDynamicLayer extends Node2D:
 			draw_rect(r, Color(1.0, 0.42, 0.48, 0.92), false, 2.2)
 			return
 		if owner_mode.selected_kind.is_empty():
+			if fz < 0 and sim.can_excavate_cell(hc, fz):
+				var r_dig := Rect2(Vector2(hc) * cell - Vector2(cell * 0.5, cell * 0.5), Vector2(cell, cell))
+				draw_rect(r_dig, Color(1.0, 0.78, 0.28, 0.24), true)
+				draw_rect(r_dig, Color(1.0, 0.86, 0.42, 0.92), false, 2.0)
+				if owner_mode._ui_font != null:
+					draw_string(owner_mode._ui_font, r_dig.position + Vector2(2.0, -5.0), "클릭: 굴착", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ffd878"))
 			return
 		var anchors: Array[Vector2i] = [hc]
 		if owner_mode.symmetry_enabled:
@@ -721,7 +766,8 @@ class ColonyDynamicLayer extends Node2D:
 			if tex == null and not std_k.is_empty():
 				tex = CosmoteerAssetsScript.get_part_texture(std_k, "cutaway")
 		for anc in anchors:
-			var ok := sim.can_place(owner_mode.selected_kind, anc, owner_mode.selected_turn, owner_mode.overwrite_enabled, fz)
+			var block_reason := sim.get_placement_block_reason(owner_mode.selected_kind, anc, owner_mode.selected_turn, owner_mode.overwrite_enabled, fz)
+			var ok := block_reason.is_empty()
 			var probe := ColonySimScript.Building.new(0, owner_mode.selected_kind, anc, owner_mode.selected_turn, sp, fz)
 			var pcells := probe.cells()
 			var min_c := Vector2i(999, 999)
@@ -744,6 +790,15 @@ class ColonyDynamicLayer extends Node2D:
 			else:
 				PartRenderUtil.draw_dummy_part_texture(self, sp, rect, pcells, min_c, cell, owner_mode._ui_font, 0.58)
 			draw_rect(rect, edge, false, 2.2)
+			if not ok and owner_mode._ui_font != null and anc == hc:
+				var reason_txt := "설치 불가"
+				match block_reason:
+					"unexplored": reason_txt = "미탐색 구역 · 설치 불가"
+					"not_buildable_tile": reason_txt = "설치 불가 타일 (암석 굴착 필요)"
+					"surface_only": reason_txt = "지표면(0F) 전용"
+					"occupied": reason_txt = "이미 시설 존재"
+					"engine_forbidden": reason_txt = "추진기 설치 불가"
+				draw_string(owner_mode._ui_font, rect.position + Vector2(0.0, -6.0), reason_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ff7a86"))
 
 
 # ==============================================================================
@@ -763,6 +818,10 @@ var cosmo_sfx: CosmoteerSfx
 
 # 일반 전투모드 동일 실전 전투 상태 (SSOT CombatRuntime + HudOverlay 공용 · 이동 조작만 없음!)
 var surface_colony_ship: ShipBody
+var active_sonar: SonarPulse
+var sonar_popup: SonarResultPopup
+var sonar_cooldown: float = 0.0
+var _sonar_quick_btn: Button
 var combat_hud: HudOverlay
 var _surface_combat_ui_active: bool = false
 var active_enemies: Array[EnemyShip] = []
@@ -922,6 +981,9 @@ func _ready() -> void:
 	if mode_switcher._panel != null:
 		mode_switcher._panel.visible = false
 
+	sonar_popup = SonarResultPopupScript.new()
+	add_child(sonar_popup)
+
 	_build_header_app_bar()
 	_build_top_telemetry_pill()
 	_build_hazard_alert_bar()
@@ -951,8 +1013,10 @@ func _ready() -> void:
 func _setup_surface_colony_ship() -> void:
 	surface_colony_ship = ShipBodyScript.new()
 	surface_colony_ship.name = "SurfaceColonyFortressShip"
+	surface_colony_ship.is_player = true
 	surface_colony_ship.freeze = true
 	surface_colony_ship.freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
+	surface_colony_ship.allow_turret_aim_while_frozen = true
 	surface_colony_ship.gravity_scale = 0.0
 	surface_colony_ship.collision_layer = 1
 	surface_colony_ship.collision_mask = 1
@@ -1023,8 +1087,8 @@ func _sync_retained_layers(force: bool = false) -> void:
 		if force:
 			terrain_layer.queue_redraw()
 	if buildings_layer != null:
-		var b_sig := "%d|%d|%s|%d|%d|%d|%d|%d" % [
-			sim.active_floor, sim.revision, view_mode,
+		var b_sig := "%d|%d|%d|%d|%s|%d|%d|%d|%d|%d" % [
+			sim.active_floor, sim.revision, sim.terrain_revision, sim.fog_revision, view_mode,
 			1 if symmetry_enabled else 0,
 			1 if remove_mode else 0,
 			1 if selected_kind.is_empty() else 0,
@@ -1039,6 +1103,8 @@ func _sync_retained_layers(force: bool = false) -> void:
 	sync_surface_colony_ship_from_sim(force)
 
 func _process(delta: float) -> void:
+	if sonar_cooldown > 0.0:
+		sonar_cooldown = maxf(0.0, sonar_cooldown - delta)
 	if sim != null:
 		sim.step(delta)
 		if sim.pending_fleet_spawns > 0:
@@ -1106,6 +1172,11 @@ func clear_combat_entities() -> void:
 	_toast_ttl = 0.0
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = false
+	if active_sonar != null and is_instance_valid(active_sonar):
+		active_sonar.queue_free()
+		active_sonar = null
+	if sonar_popup != null and is_instance_valid(sonar_popup):
+		sonar_popup.hide_popup()
 	if combat_layer != null:
 		for ch in combat_layer.get_children():
 			if ch is Projectile:
@@ -1229,39 +1300,38 @@ func _step_colony_combat(delta: float) -> void:
 				CombatRuntimeScript.resolve_ship_ramming_pair(ea, eb, _ram_cooldowns, combat_fx if audio_on else null, true)
 	_sync_sim_alien_fleet_summary()
 
-	# 2) 콜로니 초거대 요새(surface_colony_ship) 전 무기 일제 사격 (SSOT CombatRuntime!)
-	if sim.power_efficiency >= 0.35:
-		var primary_enemy: EnemyShip = selected_target_enemy
-		if primary_enemy == null or not is_instance_valid(primary_enemy) or not primary_enemy.alive():
-			primary_enemy = null
-			var best_ed := INF
-			for e in active_enemies:
-				if is_instance_valid(e) and e.alive():
-					var ed := e.global_position.distance_squared_to(center_px)
-					if ed < best_ed:
-						best_ed = ed
-						primary_enemy = e
+	# 2) 콜로니 초거대 요새(surface_colony_ship) 실시간 포탑 조준 회전 & 전 무기 일제 사격 (SSOT CombatRuntime!)
+	var primary_enemy: EnemyShip = selected_target_enemy
+	if primary_enemy == null or not is_instance_valid(primary_enemy) or not primary_enemy.alive():
+		primary_enemy = CombatRuntimeScript.pick_nearest_enemy(active_enemies, center_px)
 
-		var aim_pos := Vector2.ZERO
-		var has_target := false
+	var aim_pos := Vector2.ZERO
+	var has_target := false
+	if primary_enemy != null:
+		aim_pos = primary_enemy.global_position
+		has_target = true
+	elif not sim.active_meteors.is_empty():
+		aim_pos = sim.active_meteors[0].pos as Vector2
+		has_target = true
+	else:
+		for wa in sim.wild_aliens:
+			if int(wa.get("floor_z", 0)) == 0:
+				aim_pos = wa.pos as Vector2
+				has_target = true
+				break
+
+	# 포탑 회전은 전력/사격 쿨다운과 무관하게 항상 타겟(또는 0F 마우스 조준점)을 향해 부드럽게 추적한다!
+	if has_target:
+		surface_colony_ship.turret_target = aim_pos
+	elif sim.active_floor == 0 and get_viewport() != null:
+		var mouse_world := get_global_mouse_position()
+		if mouse_world != Vector2.ZERO:
+			surface_colony_ship.turret_target = mouse_world
+
+	if has_target and sim.power_efficiency >= 0.35:
+		CombatRuntimeScript.fire_ship_primary(surface_colony_ship, aim_pos, combat_layer, combat_fx if audio_on else null, cosmo_sfx, "player", audio_on)
 		if primary_enemy != null:
-			aim_pos = primary_enemy.global_position
-			has_target = true
-		elif not sim.active_meteors.is_empty():
-			aim_pos = sim.active_meteors[0].pos as Vector2
-			has_target = true
-		else:
-			for wa in sim.wild_aliens:
-				if int(wa.get("floor_z", 0)) == 0:
-					aim_pos = wa.pos as Vector2
-					has_target = true
-					break
-
-		if has_target:
-			surface_colony_ship.turret_target = aim_pos
-			CombatRuntimeScript.fire_ship_primary(surface_colony_ship, aim_pos, combat_layer, combat_fx if audio_on else null, cosmo_sfx, "player", audio_on)
-			if primary_enemy != null:
-				CombatRuntimeScript.fire_ship_auto_missiles(surface_colony_ship, primary_enemy, combat_layer, combat_fx if audio_on else null, cosmo_sfx, audio_on)
+			CombatRuntimeScript.fire_ship_auto_missiles(surface_colony_ship, primary_enemy, combat_layer, combat_fx if audio_on else null, cosmo_sfx, audio_on)
 
 	# 3) 실전 발사체 비행 및 명중 판정 (SSOT CombatRuntime!)
 	_resolve_colony_projectiles(dt)
@@ -1430,22 +1500,57 @@ func _sync_surface_combat_ui_mode(force: bool = false) -> void:
 	fit_camera_to_colony()
 	_sync_retained_layers(true)
 
+## 원형 소나 파동 발신 (일반 전투모드 SSOT CombatRuntime.launch_sonar_pulse 100% 공용!)
+func trigger_sonar_pulse() -> SonarPulse:
+	if sim == null or surface_colony_ship == null or combat_layer == null:
+		return null
+	if sim.active_floor != 0:
+		_show_toast("SONAR · 지표면(0F)에서만 소나 파동을 발신할 수 있습니다")
+		return null
+	if sonar_cooldown > 0.0:
+		_show_toast("SONAR · 재충전 중 (%.1fs)" % sonar_cooldown)
+		return null
+	sonar_cooldown = float(BalanceData.SONAR.cooldown)
+	var scan_range := maxf(float(BalanceData.SONAR.max_range), 2200.0)
+	var surface_landmarks: Array = []
+	for sc in sim.vertical_shafts:
+		surface_landmarks.append({
+			"id": "shaft_%d_%d" % [sc.x, sc.y],
+			"name": "수직 갱도 입구 (%d,%d)" % [sc.x, sc.y],
+			"position": Vector2(sc) * ColonySimScript.CELL,
+		})
+	active_sonar = CombatRuntimeScript.launch_sonar_pulse(
+		active_sonar,
+		combat_layer,
+		surface_colony_ship,
+		active_enemies,
+		surface_landmarks,
+		[],
+		scan_range,
+		sonar_popup,
+		func(ship: EnemyShip, entered_attack: bool) -> void:
+			if entered_attack:
+				_show_toast("SONAR ALERT · %s 적대 함선 탐지!" % ship.enemy_name)
+	)
+	_show_toast("SONAR PULSE · 지표면 원형 소나 파동 발신 (반경 %.0fm)" % scan_range)
+	return active_sonar
+
 func _on_combat_hud_weapon(kind: String) -> void:
 	if not is_surface_combat_active() or surface_colony_ship == null:
 		return
 	var tgt_e: EnemyShip = selected_target_enemy
 	if tgt_e == null or not is_instance_valid(tgt_e) or not tgt_e.alive():
-		if not active_enemies.is_empty() and is_instance_valid(active_enemies[0]):
-			tgt_e = active_enemies[0]
+		tgt_e = CombatRuntimeScript.pick_nearest_enemy(active_enemies, surface_colony_ship.global_position)
 	var aim_pt := tgt_e.global_position if tgt_e != null else get_global_mouse_position()
 	match kind:
 		"primary":
+			surface_colony_ship.turret_target = aim_pt
 			CombatRuntimeScript.fire_ship_primary(surface_colony_ship, aim_pt, combat_layer, combat_fx, cosmo_sfx, "player", true)
 		"missile":
 			if tgt_e != null:
 				CombatRuntimeScript.fire_ship_auto_missiles(surface_colony_ship, tgt_e, combat_layer, combat_fx, cosmo_sfx, true)
 		"sonar":
-			_show_toast("지표면 레이더 스캔 · 적함 %d척 추적 중" % active_enemies.size())
+			trigger_sonar_pulse()
 		"overdrive":
 			surface_colony_ship.overdrive_active = not surface_colony_ship.overdrive_active
 			combat_hud.overdrive_active = surface_colony_ship.overdrive_active
@@ -1464,6 +1569,8 @@ func _on_combat_hud_utility(action: String) -> void:
 
 func _is_point_over_ui(screen_pos: Vector2) -> bool:
 	if combat_hud != null and combat_hud.is_point_over_hud(screen_pos):
+		return true
+	if sonar_popup != null and sonar_popup.is_showing() and sonar_popup._panel != null and sonar_popup._panel.get_global_rect().has_point(screen_pos):
 		return true
 	var panels: Array[Control] = [
 		_header_panel, _top_info_panel, _alert_bar_panel, _crew_legend_panel,
@@ -1518,7 +1625,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		match k:
 			KEY_Q: rotate_selected(-1)
 			KEY_E, KEY_R: rotate_selected(1)
-			KEY_X: toggle_symmetry()
+			KEY_X:
+				if is_surface_combat_active():
+					trigger_sonar_pulse()
+				else:
+					toggle_symmetry()
 			KEY_F: toggle_overwrite()
 			KEY_DELETE, KEY_BACKSPACE: toggle_remove_mode()
 			KEY_ESCAPE: deselect_building_kind()
@@ -1671,6 +1782,20 @@ func _apply_primary_at_cell(c: Vector2i) -> void:
 				_sync_retained_layers(false)
 		else:
 			selected_installed_uid = -1
+			if fz < 0 and sim.can_excavate_cell(c, fz):
+				var dig_res := sim.excavate_cell(c, fz)
+				if bool(dig_res.get("ok", false)):
+					var gain_msg := "암석 굴착 완료 · 돌 +%.0f" % float(dig_res.get("stone", 0.0))
+					if float(dig_res.get("ore", 0.0)) > 0.0:
+						gain_msg += " · 광물 +%.0f" % float(dig_res.get("ore", 0.0))
+					if float(dig_res.get("water", 0.0)) > 0.0:
+						gain_msg += " · 물 +%.0f" % float(dig_res.get("water", 0.0))
+					_show_toast(gain_msg)
+					_sync_retained_layers(false)
+					_refresh_telemetry_hud()
+					if dynamic_layer != null:
+						dynamic_layer.queue_redraw()
+					return
 			_sync_retained_layers(false)
 		return
 
@@ -1685,6 +1810,12 @@ func _apply_primary_at_cell(c: Vector2i) -> void:
 			can_any = true
 			break
 	if not can_any:
+		var reason := sim.get_placement_block_reason(selected_kind, c, selected_turn, overwrite_enabled, fz)
+		match reason:
+			"unexplored": _show_toast("미탐색 구역에는 설치할 수 없습니다.")
+			"not_buildable_tile": _show_toast("설치 가능 타일에만 설치할 수 있습니다 (암석 굴착 필요).")
+			"surface_only": _show_toast("지표면(0F) 전용 시설입니다.")
+			"engine_forbidden": _show_toast("콜로니 요새에는 엔진·추진기를 설치할 수 없습니다.")
 		return
 	_push_undo_snapshot()
 	var placed := 0
@@ -1801,6 +1932,10 @@ func switch_floor(floor_z: int) -> void:
 	var target_z := clampi(floor_z, -2, 0)
 	sim.set_active_floor(target_z)
 	selected_installed_uid = -1
+	if target_z != 0 and sonar_popup != null and is_instance_valid(sonar_popup):
+		sonar_popup.hide_popup()
+	if _sonar_quick_btn != null:
+		_sonar_quick_btn.visible = (target_z == 0)
 	_sync_floor_button_styles()
 	_sync_surface_combat_ui_mode(true)
 	_sync_header_subtitle()
@@ -2132,10 +2267,12 @@ func _build_left_quick_bar() -> void:
 	_recruit_btn = _make_btn("+1 이주 (32/50)", Vector2(166, 30), recruit_one_colonist, 13, Color("13344a"), Color("4ed8ff"))
 	_speed_btn = _make_btn("배속 1x", Vector2(166, 28), cycle_sim_speed, 13, Color("11253a"), Color("3a6080"))
 	_preset_btn = _make_btn("프리셋·저장", Vector2(166, 28), _open_preset_modal, 13, Color("192b42"), Color("6c8eb5"))
+	_sonar_quick_btn = _make_btn("소나 발신 (X)", Vector2(166, 28), func() -> void: trigger_sonar_pulse(), 13, Color("123244"), Color("6ef2ff"))
 	_hazard_btn = _make_btn("위험요소 ⚠", Vector2(166, 28), func() -> void: _toggle_drawer("hazards"), 13, Color("3b1822"), Color("ff6e78"))
 	vb.add_child(_recruit_btn)
 	vb.add_child(_speed_btn)
 	vb.add_child(_preset_btn)
+	vb.add_child(_sonar_quick_btn)
 	vb.add_child(_hazard_btn)
 
 func _build_right_floating_rail() -> void:

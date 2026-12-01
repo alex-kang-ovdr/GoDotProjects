@@ -11,6 +11,7 @@ const CombatFxScript = preload("res://scripts/combat_fx.gd")
 const ProjectileScript = preload("res://scripts/projectile.gd")
 const SonarPulseScript = preload("res://scripts/sonar_pulse.gd")
 const SonarResultPopupScript = preload("res://scripts/sonar_result_popup.gd")
+const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
 const TrackingOrderScript = preload("res://scripts/target_tracking_order.gd")
 const TrackingVisual = preload("res://scripts/target_tracking_visual.gd")
 const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
@@ -562,23 +563,26 @@ func reset_arena() -> void:
 	_last_event_text = "아레나 초기화 완료"
 
 func trigger_sonar_pulse() -> void:
-	if active_sonar != null and is_instance_valid(active_sonar):
-		active_sonar.queue_free()
 	var scan_range := float(grapple_config.get("sonar_range", 1600.0))
-	active_sonar = SonarPulseScript.new()
-	world_layer.add_child(active_sonar)
-	active_sonar.ship_detected.connect(func(ship: EnemyShip, entered_attack: bool) -> void:
-		if entered_attack:
-			_last_event_text = "소나 탐지! %s 공격모드 전환!" % ship.enemy_name)
-	active_sonar.scan_completed.connect(func(report: Dictionary) -> void:
-		if sonar_popup != null and is_instance_valid(sonar_popup):
-			sonar_popup.show_report(report)
-		_last_event_text = "소나 완료 · 함선 %d척 (공격모드 %d / 상호탐지 %d건)" % [
-			(report.get("ships", []) as Array).size(),
-			int(report.get("hostile_count", 0)),
-			(report.get("mutual_pairs", []) as Array).size()
-		])
-	active_sonar.launch(player, targets, [], [], scan_range)
+	active_sonar = CombatRuntimeScript.launch_sonar_pulse(
+		active_sonar,
+		world_layer,
+		player,
+		targets,
+		[],
+		[],
+		scan_range,
+		sonar_popup,
+		func(ship: EnemyShip, entered_attack: bool) -> void:
+			if entered_attack:
+				_last_event_text = "소나 탐지! %s 공격모드 전환!" % ship.enemy_name,
+		func(report: Dictionary) -> void:
+			_last_event_text = "소나 완료 · 함선 %d척 (공격모드 %d / 상호탐지 %d건)" % [
+				(report.get("ships", []) as Array).size(),
+				int(report.get("hostile_count", 0)),
+				(report.get("mutual_pairs", []) as Array).size()
+			]
+	)
 	_last_event_text = "소나 파동 발신 중... (반경 %.0fpx)" % scan_range
 
 func _is_point_on_ui(screen_pos: Vector2) -> bool:

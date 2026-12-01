@@ -9,6 +9,7 @@ const EnemyShipScript = preload("res://scripts/enemy_ship.gd")
 const ProjectileScript = preload("res://scripts/projectile.gd")
 const SonarPulseScript = preload("res://scripts/sonar_pulse.gd")
 const SonarResultPopupScript = preload("res://scripts/sonar_result_popup.gd")
+const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
 const TrackingOrderScript = preload("res://scripts/target_tracking_order.gd")
 const TrackingVisual = preload("res://scripts/target_tracking_visual.gd")
 const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
@@ -218,14 +219,16 @@ func _sync_sonar_layout() -> void:
 	_touch_bar.offset_bottom = -10.0
 
 func trigger_sonar_pulse() -> void:
-	if active_sonar != null and is_instance_valid(active_sonar):
-		active_sonar.queue_free()
-	active_sonar = SonarPulseScript.new()
-	world_layer.add_child(active_sonar)
-	active_sonar.scan_completed.connect(func(report: Dictionary) -> void:
-		if sonar_popup != null and is_instance_valid(sonar_popup):
-			sonar_popup.show_report(report))
-	active_sonar.launch(player, ships, stations, [], sonar_range)
+	active_sonar = CombatRuntimeScript.launch_sonar_pulse(
+		active_sonar,
+		world_layer,
+		player,
+		ships,
+		stations,
+		[],
+		sonar_range,
+		sonar_popup
+	)
 
 func reset_sector() -> void:
 	if active_sonar != null and is_instance_valid(active_sonar):

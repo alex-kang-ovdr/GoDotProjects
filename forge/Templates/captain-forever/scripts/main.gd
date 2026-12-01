@@ -962,23 +962,26 @@ func trigger_sonar_pulse() -> void:
 		announce("SONAR · 재충전 중 (%.1fs)" % sonar_cooldown)
 		return
 	sonar_cooldown = float(BalanceData.SONAR.cooldown)
-	if active_sonar != null and is_instance_valid(active_sonar):
-		active_sonar.queue_free()
 	var salvage_nodes: Array = []
 	for child in world_layer.get_children():
 		if child is NeutralPart and is_instance_valid(child):
 			salvage_nodes.append(child)
-	active_sonar = SonarPulseScript.new()
-	world_layer.add_child(active_sonar)
-	active_sonar.ship_detected.connect(func(ship: EnemyShip, entered_attack: bool) -> void:
-		if entered_attack:
-			announce("SONAR ALERT · %s 적대 함선 공격모드 전환!" % ship.enemy_name)
-		_refresh_radar_blips())
-	active_sonar.scan_completed.connect(func(report: Dictionary) -> void:
-		if sonar_popup != null and is_instance_valid(sonar_popup):
-			sonar_popup.show_report(report)
-		_refresh_radar_blips())
-	active_sonar.launch(player, enemies, stations, salvage_nodes)
+	active_sonar = CombatRuntimeScript.launch_sonar_pulse(
+		active_sonar,
+		world_layer,
+		player,
+		enemies,
+		stations,
+		salvage_nodes,
+		-1.0,
+		sonar_popup,
+		func(ship: EnemyShip, entered_attack: bool) -> void:
+			if entered_attack:
+				announce("SONAR ALERT · %s 적대 함선 공격모드 전환!" % ship.enemy_name)
+			_refresh_radar_blips(),
+		func(_report: Dictionary) -> void:
+			_refresh_radar_blips()
+	)
 	announce("SONAR PULSE · 원형 소나 파동 발신 (반경 %.0fm)" % float(BalanceData.SONAR.max_range))
 
 func toggle_grapple() -> void:

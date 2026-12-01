@@ -417,6 +417,11 @@ var _work_targets_cache: Array[Vector2i] = []
 var _work_targets_rev: int = -1
 var _installable_slots_cache: Array[Vector2i] = []
 var _installable_slots_rev: int = -1
+var _installable_slots_terrain_rev: int = -1
+var _installable_slots_fog_rev: int = -1
+var _light_buf_r: PackedFloat32Array = PackedFloat32Array()
+var _light_buf_g: PackedFloat32Array = PackedFloat32Array()
+var _light_buf_b: PackedFloat32Array = PackedFloat32Array()
 
 # 자동 격벽 및 도어 (Edge Key -> Dictionary)
 var bulkheads: Dictionary = {}
@@ -835,8 +840,8 @@ func _carve_l_corridor(t_map: Dictionary, m_map: Dictionary, a: Vector2i, b: Vec
 		else:
 			cur.y += signi(b.y - cur.y)
 
-## GPU 셰이더용 36x24 데이터 · 시야 안개 · 동적 2D 컬러 조명 라이트맵 고속 갱신 (<0.15ms)
-func fill_gpu_floor_images(z: int, data_img: Image, fog_img: Image, light_img: Image) -> void:
+## GPU 셰이더용 64x40 데이터 · 시야 안개 · 동적 2D 컬러 조명 라이트맵 · ONI 표면 광택/열/빙하 마스크 고속 갱신 (Bounding-Box O(sum(r^2)))
+func fill_gpu_floor_images(z: int, data_img: Image, fog_img: Image, light_img: Image, sheen_img: Image = null) -> void:
 	if data_img == null or fog_img == null or light_img == null:
 		return
 	var t_map: Dictionary = floor_terrains.get(z, terrain)
@@ -848,16 +853,26 @@ func fill_gpu_floor_images(z: int, data_img: Image, fog_img: Image, light_img: I
 	}
 	var m_ids := {"iron": 1, "titanium": 2, "ice": 3, "uranium": 4, "geothermal": 5}
 
-	# 1) 동적 광원 목록 수집 (시설 조명 + 수직 갱도 채광 + 마그마/우라늄 자연 발광)
+	# 1) 동적 광원 목록 수집 + Bounding-Box 평면 버퍼 누적 (전수 64*40*60 루프 제거 -> 최대 10x 고속화!)
+	var total_cells := GRID_W * GRID_H
+	if _light_buf_r.size() != total_cells:
+		_light_buf_r.resize(total_cells)
+		_light_buf_g.resize(total_cells)
+		_light_buf_b.resize(total_cells)
+	_light_buf_r.fill(0.0)
+	_light_buf_g.fill(0.0)
+	_light_buf_b.fill(0.0)
+
 	var lights: Array[Dictionary] = []
 	for sc in vertical_shafts:
 		lights.append({"pos": Vector2(sc), "r": 5.5, "col": Color(0.55, 0.90, 1.0), "pwr": 0.95})
+	var pwr_scale := 0.85 if power_efficiency >= 0.35 else 0.30
 	for b in buildings:
 		if b.floor_z != z:
 			continue
 		var l_col := Color(0.95, 0.80, 0.56)
 		var l_rad := 4.4
-		var l_pwr := 0.85 if power_efficiency >= 0.35 else 0.30
+		var l_pwr := pwr_scale
 		match b.kind:
 			"colony_hub":
 				l_col = Color(0.60, 0.94, 1.0); l_rad = 7.5; l_pwr = 1.25
@@ -873,6 +888,34 @@ func fill_gpu_floor_images(z: int, data_img: Image, fog_img: Image, light_img: I
 				l_col = Color(0.96, 0.82, 0.58); l_rad = 3.8; l_pwr = 0.68
 		lights.append({"pos": Vector2(b.cell), "r": l_rad, "col": l_col, "pwr": l_pwr})
 
+	for lt in lights:
+		var lp: Vector2 = lt.pos
+		var rad: float = float(lt.r)
+		var rad2: float = rad * rad
+		var inv_rad: float = 1.0 / maxf(rad, 0.001)
+		var pwr: float = float(lt.pwr)
+		var lc: Color = lt.col
+		var min_x := maxi(0, int(floor(lp.x - rad)))
+		var max_x := mini(GRID_W - 1, int(ceil(lp.x + rad)))
+		var min_y := maxi(0, int(floor(lp.y - rad)))
+		var max_y := mini(GRID_H - 1, int(ceil(lp.y + rad)))
+		for ly in range(min_y, max_y + 1):
+			var dy := float(ly) - lp.y
+			var dy2 := dy * dy
+			var roff := ly * GRID_W
+			for lx in range(min_x, max_x + 1):
+				var dx := float(lx) - lp.x
+				var d2 := dx * dx + dy2
+				if d2 < rad2:
+					var att := 1.0 - sqrt(d2) * inv_rad
+					att = att * att * pwr
+					var idx := roff + lx
+					_light_buf_r[idx] += lc.r * att
+					_light_buf_g[idx] += lc.g * att
+					_light_buf_b[idx] += lc.b * att
+
+	var use_exp_arr := (z != 0 and fog_enabled and exp_arr.size() == total_cells)
+	var has_sheen := (sheen_img != null)
 	for y in range(GRID_H):
 		var row_off := y * GRID_W
 		for x in range(GRID_W):
@@ -884,30 +927,39 @@ func fill_gpu_floor_images(z: int, data_img: Image, fog_img: Image, light_img: I
 			if m_map.has(c) and not has_b_bool:
 				mid = int(m_ids.get(str((m_map[c] as Dictionary).get("kind", "")), 0))
 			var has_b: int = 255 if has_b_bool else 0
-			var exp_b: int = 255 if (z == 0 or not fog_enabled or exp_arr.size() != GRID_W * GRID_H or exp_arr[row_off + x] > 0) else 0
+			var idx := row_off + x
+			var is_exp := (not use_exp_arr) or (exp_arr[idx] > 0)
+			var exp_b: int = 255 if is_exp else 0
 			data_img.set_pixel(x, y, Color8(tid, mid, has_b, exp_b))
 			fog_img.set_pixel(x, y, Color8(exp_b, 0, 0, 255))
 
-			# 2D 방사형 컬러 조명 누적
-			var lr := 0.0
-			var lg := 0.0
-			var lb := 0.0
-			var pf := Vector2(float(x), float(y))
-			for lt in lights:
-				var d2 := pf.distance_squared_to(lt.pos as Vector2)
-				var rad: float = float(lt.r)
-				if d2 < rad * rad:
-					var att := 1.0 - sqrt(d2) / rad
-					att = att * att * float(lt.pwr)
-					var lc: Color = lt.col
-					lr += lc.r * att
-					lg += lc.g * att
-					lb += lc.b * att
+			var lr: float = _light_buf_r[idx]
+			var lg: float = _light_buf_g[idx]
+			var lb: float = _light_buf_b[idx]
 			if tk == "magma_core" or mid == 5:
 				lr += 0.65; lg += 0.22; lb += 0.05
 			elif mid == 4: # uranium bioluminescence
 				lr += 0.14; lg += 0.45; lb += 0.12
 			light_img.set_pixel(x, y, Color(clampf(lr, 0.0, 1.0), clampf(lg, 0.0, 1.0), clampf(lb, 0.0, 1.0), 1.0))
+
+			# ONI Klei/BatchedAnimationShine & Temperature 마스크 (R=금속 광맥 광택, G=마그마/지열 발광, B=빙하/어비설 결정 반짝임, A=영하 서리)
+			if has_sheen:
+				if not is_exp or z == 0 or tid == 7 or tid == 8:
+					sheen_img.set_pixel(x, y, Color8(0, 0, 0, 0))
+				else:
+					var sr := 0
+					var sg := 0
+					var sb := 0
+					var sa := 0
+					if mid == 1 or mid == 2 or mid == 5:
+						sr = 220
+					if tk == "magma_core" or mid == 5:
+						sg = 210
+					if tk == "ice_aquifer" or tk == "crystal_deep" or mid == 3:
+						sb = 215
+					if tk == "ice_aquifer" or mid == 3:
+						sa = 165
+					sheen_img.set_pixel(x, y, Color8(sr, sg, sb, sa))
 
 func fill_gpu_data_images(data_img: Image, fog_img: Image) -> void:
 	var dummy_light := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGB8)
@@ -988,25 +1040,114 @@ func get_explored_ratio(z: int = 999) -> float:
 			cnt += 1
 	return float(cnt) / float(exp_arr.size())
 
+## SSOT 설치 가능 타일 판정:
+## - 탐색 안 된(미탐사 Fog) 위치에는 설치 절대 불가
+## - 지하층(B1F/B2F): 굴착된 동굴 바닥(excavated) 또는 수직 갱도(shaft) 타일에만 설치 가능 (고체 암석 타일 직접 설치 불가)
+## - 지표면(0F): 마그마/미정리 운석암 제외, 일반 지표 타일에만 설치 가능
+func is_cell_buildable(c: Vector2i, z: int = 999) -> bool:
+	var fz := active_floor if z == 999 else z
+	if not is_in_bounds(c):
+		return false
+	if not is_explored(c, fz):
+		return false
+	var t_map: Dictionary = floor_terrains.get(fz, terrain)
+	var tk := str(t_map.get(c, "regolith"))
+	if fz < 0:
+		return tk == "excavated" or tk == "shaft"
+	return tk != "magma_core" and tk != "meteor_rock"
+
+## 지하층 암석 굴착 가능 판정 (탐색된 고체 암석 중 이미 굴착된 타일/갱도와 4방향 인접한 셀만 굴착 가능)
+func can_excavate_cell(c: Vector2i, z: int = 999) -> bool:
+	var fz := active_floor if z == 999 else z
+	if fz >= 0 or not is_in_bounds(c):
+		return false
+	if not is_explored(c, fz):
+		return false
+	if _cell_to_bldg.has(Vector3i(c.x, c.y, fz)):
+		return false
+	var t_map: Dictionary = floor_terrains.get(fz, terrain)
+	var tk := str(t_map.get(c, "regolith"))
+	if tk == "excavated" or tk == "shaft":
+		return false
+	for ax in CARDINAL_AXES:
+		var nb := c + ax
+		if not is_in_bounds(nb):
+			continue
+		var ntk := str(t_map.get(nb, ""))
+		if ntk == "excavated" or ntk == "shaft" or _cell_to_bldg.has(Vector3i(nb.x, nb.y, fz)):
+			return true
+	return false
+
+## 지하 고체 암석 1셀 굴착 -> 설치 가능 타일(excavated)로 전환 + 자원 채굴 + 시야 안개 확장
+func excavate_cell(c: Vector2i, z: int = 999) -> Dictionary:
+	var fz := active_floor if z == 999 else z
+	if not can_excavate_cell(c, fz):
+		return {"ok": false}
+	var t_map: Dictionary = floor_terrains.get(fz, terrain)
+	var m_map: Dictionary = floor_minerals.get(fz, minerals)
+	var tk := str(t_map.get(c, "regolith"))
+	var gained_stone := 24.0 if tk == "meteor_rock" else 10.0
+	var gained_ore := 0.0
+	var gained_water := 0.0
+	var mineral_kind := ""
+	stone_stock = minf(storage_cap, stone_stock + gained_stone)
+	if m_map.has(c):
+		var m: Dictionary = m_map[c]
+		mineral_kind = str(m.get("kind", ""))
+		var bonus := 26.0 if tk == "meteor_rock" else 18.0
+		if mineral_kind == "ice":
+			gained_water = bonus
+			water_stock = minf(storage_cap, water_stock + bonus)
+		else:
+			gained_ore = bonus
+			ore_stock = minf(storage_cap, ore_stock + bonus)
+		m_map.erase(c)
+	t_map[c] = "excavated"
+	terrain_revision += 1
+	reveal_circle(c, 4, fz)
+	_installable_slots_rev = -1
+	return {
+		"ok": true,
+		"terrain": tk,
+		"mineral": mineral_kind,
+		"stone": gained_stone,
+		"ore": gained_ore,
+		"water": gained_water,
+	}
+
 func get_installable_slots(z: int = 999) -> Array[Vector2i]:
 	var fz := active_floor if z == 999 else z
-	if fz == active_floor and _installable_slots_rev == revision:
+	if fz == active_floor and _installable_slots_rev == revision and _installable_slots_terrain_rev == terrain_revision and _installable_slots_fog_rev == fog_revision:
 		return _installable_slots_cache
 	var out: Array[Vector2i] = []
 	var seen: Dictionary = {}
-	for b in buildings:
-		if b.floor_z != fz:
-			continue
-		for c in b.cells():
-			for ax in CARDINAL_AXES:
-				var nb: Vector2i = c + ax
-				if seen.has(nb) or not is_in_bounds(nb) or _cell_to_bldg.has(Vector3i(nb.x, nb.y, fz)):
-					continue
-				seen[nb] = true
-				out.append(nb)
+	if fz < 0:
+		# 지하층(B1F/B2F): 탐색 완료 + 굴착된 설치 가능 타일(excavated/shaft) 중 미점유 셀만 하이라이트!
+		var t_map: Dictionary = floor_terrains.get(fz, terrain)
+		for c_v in t_map.keys():
+			var c: Vector2i = c_v
+			var tk := str(t_map[c])
+			if (tk == "excavated" or tk == "shaft") and not _cell_to_bldg.has(Vector3i(c.x, c.y, fz)) and is_explored(c, fz):
+				out.append(c)
+	else:
+		# 지표면(0F): 기존 요새 인접 설치 가능 타일 (빌드 모드 UX 동일)
+		for b in buildings:
+			if b.floor_z != fz:
+				continue
+			for c in b.cells():
+				for ax in CARDINAL_AXES:
+					var nb: Vector2i = c + ax
+					if seen.has(nb) or _cell_to_bldg.has(Vector3i(nb.x, nb.y, fz)):
+						continue
+					if not is_cell_buildable(nb, fz):
+						continue
+					seen[nb] = true
+					out.append(nb)
 	if fz == active_floor:
 		_installable_slots_cache = out
 		_installable_slots_rev = revision
+		_installable_slots_terrain_rev = terrain_revision
+		_installable_slots_fog_rev = fog_revision
 	return out
 
 func is_in_bounds(c: Vector2i) -> bool:
@@ -1033,42 +1174,35 @@ func can_remove_building(b: Building) -> bool:
 		return false
 	return true
 
-func can_place(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bool = false, z: int = 999) -> bool:
+## SSOT 설치 불가 사유 반환 ("" = 설치 가능)
+func get_placement_block_reason(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bool = false, z: int = 999) -> String:
 	var fz := active_floor if z == 999 else z
-	# 콜로니 모드는 이동 불가 고정 요새: 엔진·추진기 파트 배치 금지!
 	if CombatRuntimeScript.is_engine_or_thruster_kind(kind):
-		return false
+		return "engine_forbidden"
 	if not BUILDINGS.has(kind) and not BalanceData.MODULES.has(BalanceData.normalize_kind(kind)):
-		return false
+		return "unknown_kind"
 	var sp := building_spec(kind)
+	if bool(sp.get("surface_only", false)) and fz != 0:
+		return "surface_only"
 	var probe := Building.new(0, kind, anchor, turn, sp, fz)
 	var pcells := probe.cells()
-	var surface_only := bool(sp.get("surface_only", false))
-	if surface_only and fz != 0:
-		return false
-	var floor_bldgs := buildings_on_floor(fz)
-	var touches_existing := floor_bldgs.is_empty() or fz == 0
 	for c in pcells:
 		if not is_in_bounds(c):
-			return false
+			return "out_of_bounds"
+		if not is_explored(c, fz):
+			return "unexplored"
+		if not is_cell_buildable(c, fz):
+			return "not_buildable_tile"
 		var ex := building_at(c, fz)
 		if ex != null:
 			if not overwrite:
-				return false
+				return "occupied"
 			if not can_remove_building(ex) and not bool(sp.get("is_core", false)):
-				return false
-		if not touches_existing:
-			for ax in CARDINAL_AXES:
-				var nb := c + ax
-				if _cell_to_bldg.has(Vector3i(nb.x, nb.y, fz)):
-					touches_existing = true
-					break
-			# 지하층에서는 수직 갱도 주변이나 굴착 동굴 바닥에도 자유 설치 허용
-			var t_map: Dictionary = floor_terrains.get(fz, terrain)
-			var tk := str(t_map.get(c, ""))
-			if not touches_existing and (tk == "excavated" or tk == "shaft"):
-				touches_existing = true
-	return touches_existing or overwrite
+				return "protected_core"
+	return ""
+
+func can_place(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bool = false, z: int = 999) -> bool:
+	return get_placement_block_reason(kind, anchor, turn, overwrite, z).is_empty()
 
 func place_building(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bool = false, free_cost: bool = false, z: int = 999) -> Building:
 	var fz := active_floor if z == 999 else z
