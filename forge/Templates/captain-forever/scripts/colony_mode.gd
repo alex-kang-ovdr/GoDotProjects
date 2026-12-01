@@ -1,9 +1,11 @@
 class_name ColonyMode
 extends Node2D
 
-## 초초초초 대형 행성 내 콜로니 건설·거주·생산·생존·채굴 모드 (인구 50명 이내).
-## 빌드 모드와 동일한 설치 UX/UI(상단 앱바·텔레메트리·우측 줌/뷰 레일·하단 5카테고리 팔레트·선택 카드·5버튼 액션바)
-## + 7대 행성 위험요소(운석 낙하·야생 외계생물·지성 외계함대·질병·자원 부족·온도 관리·식량 부족)를 통합 제공한다.
+## 복층(1층 심층 코어 · 2층 지하 중층 · 3층 지표면) 48×30 행성 콜로니 모드 (최대 인구 50명).
+## - 빌드 모드와 동일한 설치 UX/UI + 표준 Balance.MODULES 파트 데이터 공유(SSOT)
+## - ONI 지질 타일 · 동굴 배경벽 · 시야 안개(Fog of War) 1-Draw-Call GPU 셰이더 통합
+## - 3계층 Retained 렌더링(Sky / ONI Terrain Shader / Static Buildings / Frustum-Culled Dynamic) 성능 최적화
+## - 7대 행성 위험요소(운석 낙하·야생 외계생물·지성 외계함대·질병·자원 부족·온도 관리·식량 부족)
 
 const ColonySimScript = preload("res://scripts/colony_sim.gd")
 const BuildModeScript = preload("res://scripts/build_mode.gd")
@@ -11,9 +13,10 @@ const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
 const CosmoteerAssetsScript = preload("res://scripts/cosmoteer_assets.gd")
 const FlickScrollScript = preload("res://scripts/flick_scroll_container.gd")
 const UiTheme = preload("res://scripts/ui_scale_theme.gd")
+const OniTerrainShader = preload("res://shaders/oni_colony_terrain.gdshader")
 
 const MAX_UNDO_HISTORY := 50
-const SYMMETRY_CENTER_X := 39
+const SYMMETRY_CENTER_X := 24
 
 # ==============================================================================
 # 건물 썸네일 프리뷰 캔버스 (선택 카드 & 팔레트 카드 공용)
@@ -69,25 +72,27 @@ class BuildingPreviewCanvas extends Control:
 
 
 # ==============================================================================
-# 행성 메가콜로니 & 7대 위험요소 2D 월드 렌더러
+# Layer 0: 정적 하늘·별·고리행성·3층 복층 경계선 (상태 변경 시에만 1회 리드로우)
 # ==============================================================================
 
-class ColonyWorldCanvas extends Node2D:
+class ColonySkyLayer extends Node2D:
 	var owner_mode: ColonyMode
 	var _star_pts: Array[Dictionary] = []
+	var draw_count: int = 0
 
 	func _init() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 80819
-		for _i in 120:
+		for _i in 72:
 			_star_pts.append({
-				"x": rng.randf_range(-200.0, float(ColonySimScript.GRID_W) * ColonySimScript.CELL + 200.0),
-				"y": rng.randf_range(-420.0, float(ColonySimScript.SURFACE_Y) * ColonySimScript.CELL - 24.0),
-				"r": rng.randf_range(0.9, 2.3),
-				"a": rng.randf_range(0.35, 0.95),
+				"x": rng.randf_range(-320.0, float(ColonySimScript.GRID_W) * ColonySimScript.CELL + 320.0),
+				"y": rng.randf_range(-360.0, float(ColonySimScript.SURFACE_Y) * ColonySimScript.CELL - 24.0),
+				"r": rng.randf_range(0.9, 2.2),
+				"a": rng.randf_range(0.35, 0.92),
 			})
 
 	func _draw() -> void:
+		draw_count += 1
 		if owner_mode == null or owner_mode.sim == null:
 			return
 		var sim: ColonySimScript = owner_mode.sim
@@ -95,89 +100,142 @@ class ColonyWorldCanvas extends Node2D:
 		var world_w := float(ColonySimScript.GRID_W) * cell
 		var world_h := float(ColonySimScript.GRID_H) * cell
 		var surf_px := float(ColonySimScript.SURFACE_Y) * cell
-		var vm := owner_mode.view_mode
-		var t := sim.sim_time
 
-		# 1. 행성 대기권 하늘 & 우주 배경
 		var sky_top := Color("050b16")
 		var sky_mid := Color("0c1c34")
 		var sky_hor := Color("1e3d5c")
 		if sim.thermal_event == "heatwave":
-			sky_hor = Color("4f241c")
+			sky_hor = Color("52251c")
 			sky_mid = Color("24141d")
 		elif sim.thermal_event == "coldsnap":
-			sky_hor = Color("164866")
+			sky_hor = Color("164a6a")
 			sky_mid = Color("0b233d")
-		draw_rect(Rect2(-480.0, -560.0, world_w + 960.0, surf_px + 580.0), sky_top, true)
-		draw_rect(Rect2(-480.0, -120.0, world_w + 960.0, surf_px + 140.0), sky_mid, true)
-		draw_rect(Rect2(-480.0, surf_px - 180.0, world_w + 960.0, 210.0), sky_hor * Color(1, 1, 1, 0.55), true)
+		draw_rect(Rect2(-640.0, -520.0, world_w + 1280.0, surf_px + 560.0), sky_top, true)
+		draw_rect(Rect2(-640.0, -100.0, world_w + 1280.0, surf_px + 120.0), sky_mid, true)
+		draw_rect(Rect2(-640.0, surf_px - 150.0, world_w + 1280.0, 175.0), sky_hor * Color(1, 1, 1, 0.55), true)
+		# 지하 바깥 여백 (ONI 딥 틸-잉크)
+		draw_rect(Rect2(-640.0, surf_px - cell * 0.5, world_w + 1280.0, world_h - surf_px + 640.0), Color("0a1921"), true)
+
 		for st in _star_pts:
-			var tw := 0.72 + 0.28 * sin(t * 1.8 + float(st.x) * 0.03)
-			draw_circle(Vector2(float(st.x), float(st.y)), float(st.r), Color(0.84, 0.94, 1.0, float(st.a) * tw))
-		# 원경 고리 행성
-		var moon_c := Vector2(world_w * 0.64, surf_px - 230.0)
-		draw_circle(moon_c, 68.0, Color(0.22, 0.36, 0.56, 0.55))
-		draw_circle(moon_c + Vector2(-12.0, -10.0), 58.0, Color(0.32, 0.54, 0.76, 0.32))
-		draw_arc(moon_c, 96.0, -0.35, PI + 0.35, 32, Color(0.54, 0.76, 0.94, 0.28), 4.0, true)
+			draw_circle(Vector2(float(st.x), float(st.y)), float(st.r), Color(0.84, 0.94, 1.0, float(st.a)))
+		var moon_c := Vector2(world_w * 0.70, surf_px - 180.0)
+		draw_circle(moon_c, 58.0, Color(0.22, 0.36, 0.56, 0.55))
+		draw_circle(moon_c + Vector2(-10.0, -8.0), 48.0, Color(0.32, 0.54, 0.76, 0.32))
+		draw_arc(moon_c, 82.0, -0.35, PI + 0.35, 28, Color(0.54, 0.76, 0.94, 0.28), 3.5, true)
 
-		# 2. 행성 지질 지층 (지표·현무암·빙하 대수층·심층 크리스탈·마그마 코어·운석암)
-		draw_rect(Rect2(-480.0, surf_px - cell * 0.5, world_w + 960.0, world_h - surf_px + 480.0), Color("16121a"), true)
-		var strata_colors := {
-			"regolith": Color("47362b"),
-			"basalt": Color("2a2f3d"),
-			"ice_aquifer": Color("1b4561"),
-			"crystal_deep": Color("282040"),
-			"magma_core": Color("4d1c16"),
-			"meteor_rock": Color("5e3e2c"),
-			"excavated": Color("101926"),
-		}
-		for y in range(ColonySimScript.GRID_H):
-			for x in range(ColonySimScript.GRID_W):
-				var c := Vector2i(x, y)
-				var tk := str(sim.terrain.get(c, "sky"))
-				if tk == "sky":
-					continue
-				var col: Color = strata_colors.get(tk, Color("2a2f3d"))
-				var r := Rect2(Vector2(c) * cell - Vector2(cell * 0.5, cell * 0.5), Vector2(cell, cell))
-				if vm == "mineral" and tk != "excavated":
-					col = col.darkened(0.32)
-				elif vm == "crew_walk" and tk != "excavated":
-					col = col.darkened(0.45)
-				draw_rect(r, col, true)
-				if tk == "meteor_rock":
-					draw_rect(r.grow(-3.0), Color("945a34"), false, 1.5)
-				elif tk == "magma_core" and ((x + y) % 3 == 0):
-					var glow := 0.24 + 0.14 * sin(t * 2.4 + float(x) * 0.7)
-					draw_rect(r.grow(-6.0), Color(1.0, 0.36, 0.12, glow), true)
-				elif tk == "excavated":
-					draw_rect(r, Color(0.16, 0.26, 0.38, 0.28), false, 1.0)
 
-				# 광맥 표시 (기본 모드에서는 은은한 광석 결정, 광맥 지도 모드에서는 강렬하게 강조!)
-				if sim.minerals.has(c) and sim.building_at(c) == null:
-					var m: Dictionary = sim.minerals[c]
-					var mk := str(m.get("kind", "iron"))
-					var mcol := _mineral_color(mk)
-					var alpha := 0.92 if vm == "mineral" else 0.52
-					var center := Vector2(c) * cell
-					var rad := (cell * 0.26) if vm == "mineral" else (cell * 0.16)
-					var dia := PackedVector2Array([
-						center + Vector2(0, -rad), center + Vector2(rad, 0),
-						center + Vector2(0, rad), center + Vector2(-rad, 0),
-					])
-					draw_colored_polygon(dia, Color(mcol.r, mcol.g, mcol.b, alpha))
-					if vm == "mineral":
-						draw_rect(r.grow(-2.0), Color(mcol.r, mcol.g, mcol.b, 0.45), false, 1.6)
+# ==============================================================================
+# Layer 1: ONI 지질 타일 · 동굴 배경 · 시야 Fog GPU 셰이더 1-Draw-Call 캔버스
+# ==============================================================================
 
-		# 3. 대칭 축 안내선 (대칭 모드 활성 시)
+class ColonyTerrainLayer extends Node2D:
+	var owner_mode: ColonyMode
+	var _data_img: Image
+	var _fog_img: Image
+	var _data_tex: ImageTexture
+	var _fog_tex: ImageTexture
+	var _base_tex: ImageTexture
+	var _mat: ShaderMaterial
+	var _last_terrain_rev: int = -1
+	var _last_fog_rev: int = -1
+	var _last_bldg_rev: int = -1
+	var upload_count: int = 0
+	var draw_count: int = 0
+
+	func setup_gpu_resources() -> void:
+		_data_img = Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_RGBA8)
+		_fog_img = Image.create(ColonySimScript.GRID_W, ColonySimScript.GRID_H, false, Image.FORMAT_R8)
+		_data_tex = ImageTexture.create_from_image(_data_img)
+		_fog_tex = ImageTexture.create_from_image(_fog_img)
+		var white_img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+		white_img.fill(Color.WHITE)
+		_base_tex = ImageTexture.create_from_image(white_img)
+		_mat = ShaderMaterial.new()
+		_mat.shader = OniTerrainShader
+		_mat.set_shader_parameter("data_tex", _data_tex)
+		_mat.set_shader_parameter("fog_tex", _fog_tex)
+		_mat.set_shader_parameter("grid_size", Vector2(float(ColonySimScript.GRID_W), float(ColonySimScript.GRID_H)))
+		_mat.set_shader_parameter("surface_y", float(ColonySimScript.SURFACE_Y))
+		material = _mat
+
+	func sync_textures_if_dirty(sim: ColonySimScript, vm: String, force: bool = false) -> void:
+		if _mat == null or sim == null:
+			return
+		var need_upload := force or _last_terrain_rev != sim.terrain_revision or _last_fog_rev != sim.fog_revision or _last_bldg_rev != sim.revision
+		if need_upload:
+			sim.fill_gpu_data_images(_data_img, _fog_img)
+			_data_tex.update(_data_img)
+			_fog_tex.update(_fog_img)
+			_last_terrain_rev = sim.terrain_revision
+			_last_fog_rev = sim.fog_revision
+			_last_bldg_rev = sim.revision
+			upload_count += 1
+		var vm_idx := 0
+		if vm == "crew_walk":
+			vm_idx = 1
+		elif vm == "power":
+			vm_idx = 2
+		elif vm == "thermal_o2":
+			vm_idx = 3
+		elif vm == "mineral":
+			vm_idx = 4
+		_mat.set_shader_parameter("view_mode", vm_idx)
+		_mat.set_shader_parameter("fog_enabled", 1.0 if sim.fog_enabled else 0.0)
+		var tb := 1.0 if sim.thermal_event == "heatwave" else (-1.0 if sim.thermal_event == "coldsnap" else 0.0)
+		_mat.set_shader_parameter("thermal_bias", tb)
+		_mat.set_shader_parameter("sim_time", sim.sim_time)
+
+	func _draw() -> void:
+		draw_count += 1
+		if _base_tex == null:
+			return
+		var cell := ColonySimScript.CELL
+		var r := Rect2(Vector2(-cell * 0.5, -cell * 0.5), Vector2(float(ColonySimScript.GRID_W) * cell, float(ColonySimScript.GRID_H) * cell))
+		# 1 SINGLE GPU DRAW CALL for all 1,440 ONI geological tiles + cavern backwall + Fog of War!
+		draw_texture_rect(_base_tex, r, false, Color.WHITE)
+
+
+# ==============================================================================
+# Layer 2: 정적 건물 · 격벽 · 도어 · 복층 층수 밴드 · 뷰 오버레이 (토폴로지 변경 시에만 리드로우!)
+# ==============================================================================
+
+class ColonyBuildingsLayer extends Node2D:
+	var owner_mode: ColonyMode
+	var draw_count: int = 0
+
+	func _draw() -> void:
+		draw_count += 1
+		if owner_mode == null or owner_mode.sim == null:
+			return
+		var sim: ColonySimScript = owner_mode.sim
+		var cell := ColonySimScript.CELL
+		var world_w := float(ColonySimScript.GRID_W) * cell
+		var world_h := float(ColonySimScript.GRID_H) * cell
+		var vm := owner_mode.view_mode
+
+		# 1. 복층 3개 층(3층 지표면 / 2층 지하 중층 / 1층 심층 코어) 은은한 층 구분선 및 표식
+		for fb in ColonySimScript.FLOOR_BANDS:
+			var y_line := (float(int(fb.y_min)) - 0.5) * cell
+			var fcol: Color = fb.color
+			draw_dashed_line(Vector2(-cell * 0.5, y_line), Vector2(world_w - cell * 0.5, y_line), Color(fcol.r, fcol.g, fcol.b, 0.24), 1.5, 12.0)
+			if owner_mode._ui_font != null:
+				var lbl := str(fb.label)
+				draw_string(owner_mode._ui_font, Vector2(cell * 0.4, y_line + 20.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(fcol.r, fcol.g, fcol.b, 0.78))
+				draw_string(owner_mode._ui_font, Vector2(world_w - cell * 4.5, y_line + 20.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(fcol.r, fcol.g, fcol.b, 0.78))
+
+		# 2. 대칭 축 안내선
 		if owner_mode.symmetry_enabled:
 			var sx := float(SYMMETRY_CENTER_X) * cell
 			draw_dashed_line(Vector2(sx, -80.0), Vector2(sx, world_h), Color(0.45, 0.92, 1.0, 0.48), 2.0, 10.0)
 
-		# 4. 설치 가능 녹색 하이라이트 (빌드 모드 동일 UX)
+		# 3. 설치 가능 녹색 하이라이트 (캐시된 인접 슬롯만 사용!)
 		if not owner_mode.remove_mode and not owner_mode.selected_kind.is_empty():
-			_draw_installable_slots(sim, cell)
+			for nb in sim.get_installable_slots():
+				var r := Rect2(Vector2(nb) * cell - Vector2(cell * 0.5, cell * 0.5), Vector2(cell, cell))
+				draw_rect(r.grow(-3.0), Color(0.28, 0.94, 0.62, 0.14), true)
+				draw_rect(r.grow(-3.0), Color(0.36, 0.98, 0.72, 0.36), false, 1.0)
 
-		# 5. 콜로니 건물 본체 (Cosmoteer 고화질 단면 텍스처 + 체력 바 + 방어막 돔 버블)
+		# 4. 콜로니 건물 본체 (Cosmoteer 고화질 단면 텍스처)
 		for b in sim.buildings:
 			var sp := b.spec()
 			var cs := b.cells()
@@ -208,24 +266,9 @@ class ColonyWorldCanvas extends Node2D:
 				draw_set_transform(center, float(b.quarter_turn) * PI * 0.5)
 				draw_texture_rect(tex, Rect2(-draw_sz * 0.5, draw_sz), false, tint)
 				draw_set_transform(Vector2.ZERO, 0.0)
-
 			draw_rect(rect.grow(-0.5), stroke_col * Color(1.0, 1.0, 1.0, 0.42), false, 1.2)
 
-			# 플라즈마 방어막 돔 에너지 아크 연출
-			if b.kind == "colony_shield_dome" and sim.power_efficiency >= 0.35 and vm != "crew_walk":
-				var sh_c := rect.get_center()
-				var pulse := 0.22 + 0.10 * sin(t * 3.0 + float(b.uid))
-				draw_arc(sh_c, cell * 4.4, PI, TAU, 36, Color(0.42, 0.95, 1.0, pulse + 0.22), 3.0, true)
-				draw_circle(sh_c, cell * 4.2, Color(0.32, 0.88, 1.0, pulse * 0.22))
-
-			# 건물 손상 HP 바
-			if b.hp < b.max_hp - 0.5:
-				var ratio := clampf(b.hp / maxf(1.0, b.max_hp), 0.0, 1.0)
-				var bar_r := Rect2(rect.position.x + 4.0, rect.position.y + 4.0, rect.size.x - 8.0, 5.0)
-				draw_rect(bar_r, Color(0.05, 0.07, 0.10, 0.85), true)
-				draw_rect(Rect2(bar_r.position, Vector2(bar_r.size.x * ratio, bar_r.size.y)), Color("ff5c66") if ratio < 0.4 else Color("ffd24a"), true)
-
-		# 6. 격벽·도어 & 뷰 모드별 오버레이
+		# 5. 격벽·도어 & 뷰 모드별 정적 오버레이
 		if vm == "crew_walk":
 			_draw_crew_walk_overlay_v51(sim, cell)
 		else:
@@ -235,47 +278,15 @@ class ColonyWorldCanvas extends Node2D:
 			elif vm == "thermal_o2":
 				_draw_thermal_o2_overlay(sim, cell)
 
-		# 7. 거주민 (최대 50명, 종족·역할·질병 감염 표시)
-		if vm != "power":
-			_draw_colonists(sim, t)
-
-		# 8. 7대 위험요소 실시간 엔티티 (낙하 운석 · 야생 외계생물 · 지성 외계함대 · 빔 · 로켓 · 폭발)
-		_draw_hazards_and_fx(sim, cell, t)
-
-		# 9. 마우스 호버 건물 설치/제거 미리보기 (유효 위치 호버 시에만 표시!)
-		_draw_hover_preview(sim, cell)
-
-	func _mineral_color(mk: String) -> Color:
-		match mk:
-			"iron": return Color("ffad5c")
-			"titanium": return Color("9cd6ff")
-			"ice": return Color("5ef2ff")
-			"uranium": return Color("7aff66")
-			"geothermal": return Color("ff5e36")
-		return Color("d6b2ff")
-
-	func _draw_installable_slots(sim: ColonySimScript, cell: float) -> void:
-		var drawn: Dictionary = {}
-		for b in sim.buildings:
-			for c in b.cells():
-				for ax in ColonySimScript.CARDINAL_AXES:
-					var nb: Vector2i = c + ax
-					if drawn.has(nb) or not sim.is_in_bounds(nb) or sim.building_at(nb) != null:
-						continue
-					drawn[nb] = true
-					var r := Rect2(Vector2(nb) * cell - Vector2(cell * 0.5, cell * 0.5), Vector2(cell, cell))
-					draw_rect(r.grow(-3.0), Color(0.28, 0.94, 0.62, 0.14), true)
-					draw_rect(r.grow(-3.0), Color(0.36, 0.98, 0.72, 0.36), false, 1.0)
-
 	func _draw_standard_bulkheads(sim: ColonySimScript, cell: float) -> void:
 		for bh_v in sim.bulkheads.values():
 			var bh: Dictionary = bh_v
 			var a: Vector2i = bh.a
 			var b: Vector2i = bh.b
 			var is_door := str(bh.get("kind", "")) == "door"
+			var mid := (Vector2(a) + Vector2(b)) * 0.5 * cell
 			var p0: Vector2
 			var p1: Vector2
-			var mid := (Vector2(a) + Vector2(b)) * 0.5 * cell
 			if a.x != b.x:
 				p0 = mid + Vector2(0.0, -cell * 0.46)
 				p1 = mid + Vector2(0.0, cell * 0.46)
@@ -283,16 +294,14 @@ class ColonyWorldCanvas extends Node2D:
 				p0 = mid + Vector2(-cell * 0.46, 0.0)
 				p1 = mid + Vector2(cell * 0.46, 0.0)
 			if is_door:
-				draw_line(p0, p1, Color(0.95, 0.80, 0.32, 0.75), 3.0, true)
+				draw_line(p0, p1, Color(0.95, 0.80, 0.32, 0.78), 3.0, true)
 			else:
 				draw_line(p0, p1, Color(0.46, 0.60, 0.76, 0.52), 2.2, true)
 
-	## V51 규칙 100% 준수: 격벽 위로 단색(테두리 없음) 이동 영역 + 도어 황금색 + 도어 없는 격벽 붉은색
 	func _draw_crew_walk_overlay_v51(sim: ColonySimScript, cell: float) -> void:
 		var walk := sim.compute_walkability()
 		var reachable_set: Dictionary = walk.reachable_set
 		var room_set: Dictionary = walk.reachable_room_set
-		# 1) 격벽 먼저(도어=황금색, 도어 없는 격벽=붉은색!)
 		for bh_v in sim.bulkheads.values():
 			var bh: Dictionary = bh_v
 			var a: Vector2i = bh.a
@@ -311,22 +320,16 @@ class ColonyWorldCanvas extends Node2D:
 				draw_line(p0, p1, Color("ffd24a"), 5.5, true)
 			else:
 				var touches_walk := reachable_set.has(a) or reachable_set.has(b) or room_set.has(a) or room_set.has(b)
-				var red_col := Color("ff4757") if touches_walk else Color("c83846")
-				draw_line(p0, p1, red_col, 4.4 if touches_walk else 3.2, true)
-		# 2) 이동 가능 영역을 격벽 위로 사각형 테두리 없이 단색 채우기
+				draw_line(p0, p1, Color("ff4757") if touches_walk else Color("c83846"), 4.4 if touches_walk else 3.2, true)
 		for c_v in (walk.corridor_cells as Array):
 			var c: Vector2i = c_v
-			var r := Rect2(Vector2(c) * cell - Vector2(cell * 0.44, cell * 0.44), Vector2(cell * 0.88, cell * 0.88))
-			draw_rect(r, Color(0.28, 0.96, 0.64, 0.46), true)
+			draw_rect(Rect2(Vector2(c) * cell - Vector2(cell * 0.44, cell * 0.44), Vector2(cell * 0.88, cell * 0.88)), Color(0.28, 0.96, 0.64, 0.46), true)
 		for c_v in (walk.reachable_room_cells as Array):
 			var c: Vector2i = c_v
-			var r := Rect2(Vector2(c) * cell - Vector2(cell * 0.44, cell * 0.44), Vector2(cell * 0.88, cell * 0.88))
-			draw_rect(r, Color(0.32, 0.78, 1.0, 0.40), true)
+			draw_rect(Rect2(Vector2(c) * cell - Vector2(cell * 0.44, cell * 0.44), Vector2(cell * 0.88, cell * 0.88)), Color(0.32, 0.78, 1.0, 0.40), true)
 		for c_v in (walk.unreachable_cells as Array):
 			var c: Vector2i = c_v
-			var r := Rect2(Vector2(c) * cell - Vector2(cell * 0.44, cell * 0.44), Vector2(cell * 0.88, cell * 0.88))
-			draw_rect(r, Color(1.0, 0.34, 0.38, 0.44), true)
-		# 3) 도어 위치는 격벽/단색 위로 선명한 황금색 마커 재강조
+			draw_rect(Rect2(Vector2(c) * cell - Vector2(cell * 0.44, cell * 0.44), Vector2(cell * 0.88, cell * 0.88)), Color(1.0, 0.34, 0.38, 0.44), true)
 		for bh_v in sim.bulkheads.values():
 			var bh: Dictionary = bh_v
 			if str(bh.get("kind", "")) != "door":
@@ -347,13 +350,11 @@ class ColonyWorldCanvas extends Node2D:
 			if pw > 0.0:
 				gens.append(center)
 				for c in b.cells():
-					var r := Rect2(Vector2(c) * cell - Vector2(cell * 0.46, cell * 0.46), Vector2(cell * 0.92, cell * 0.92))
-					draw_rect(r, Color(1.0, 0.84, 0.25, 0.42), true)
+					draw_rect(Rect2(Vector2(c) * cell - Vector2(cell * 0.46, cell * 0.46), Vector2(cell * 0.92, cell * 0.92)), Color(1.0, 0.84, 0.25, 0.42), true)
 			elif pw < 0.0:
 				consumers.append(center)
 				for c in b.cells():
-					var r := Rect2(Vector2(c) * cell - Vector2(cell * 0.46, cell * 0.46), Vector2(cell * 0.92, cell * 0.92))
-					draw_rect(r, Color(0.28, 0.78, 1.0, 0.34), true)
+					draw_rect(Rect2(Vector2(c) * cell - Vector2(cell * 0.46, cell * 0.46), Vector2(cell * 0.92, cell * 0.92)), Color(0.28, 0.78, 1.0, 0.34), true)
 		for cp in consumers:
 			var best_g := Vector2.ZERO
 			var best_d := INF
@@ -362,7 +363,7 @@ class ColonyWorldCanvas extends Node2D:
 				if d < best_d:
 					best_d = d
 					best_g = gp
-			if best_d < cell * 26.0:
+			if best_d < cell * 22.0:
 				draw_line(cp, best_g, Color(1.0, 0.86, 0.32, 0.35), 2.0, true)
 
 	func _draw_thermal_o2_overlay(sim: ColonySimScript, cell: float) -> void:
@@ -380,60 +381,104 @@ class ColonyWorldCanvas extends Node2D:
 			elif o2 > 0.0:
 				col = Color(0.34, 0.98, 0.76, 0.44)
 			for c in b.cells():
-				var r := Rect2(Vector2(c) * cell - Vector2(cell * 0.46, cell * 0.46), Vector2(cell * 0.92, cell * 0.92))
-				draw_rect(r, col, true)
+				draw_rect(Rect2(Vector2(c) * cell - Vector2(cell * 0.46, cell * 0.46), Vector2(cell * 0.92, cell * 0.92)), col, true)
 
-	func _draw_colonists(sim: ColonySimScript, t: float) -> void:
-		var species_cols := {
-			"human": Color("ffdcb4"),
-			"engi": Color("7ce8ff"),
-			"rock": Color("d99864"),
-			"zoltan": Color("86ff92"),
-			"slug": Color("e0b4ff"),
-			"mantis": Color("ff7c7c"),
-		}
-		for c_dict in sim.colonists:
-			var pos: Vector2 = c_dict.pos
-			var bob := sin(float(c_dict.anim_t) * 7.5) * 2.0 if str(c_dict.state) == "walk" else 0.0
-			var p := pos + Vector2(0.0, bob)
-			var body_col: Color = species_cols.get(str(c_dict.species), Color("ffdcb4"))
-			var is_sick := bool(c_dict.get("infected", false))
-			# 질병 감염 거주민 생물위험 링
-			if is_sick:
-				var pulse := 0.55 + 0.40 * sin(t * 7.0 + float(c_dict.id))
-				draw_arc(p, 11.5, 0.0, TAU, 18, Color(0.36, 1.0, 0.62, pulse), 2.4, true)
-			# 그림자 + 슈트 + 헤드 + 바이저
-			draw_circle(pos + Vector2(0.0, 6.0), 5.0, Color(0.0, 0.0, 0.0, 0.42))
-			draw_circle(p + Vector2(0.0, 2.0), 5.6, body_col.darkened(0.28))
-			draw_circle(p + Vector2(0.0, -3.5), 4.2, body_col)
-			draw_rect(Rect2(p + Vector2(-2.2, -5.0), Vector2(4.4, 2.2)), Color("42ecff"), true)
-			if is_sick:
-				draw_line(p + Vector2(6.0, -9.0), p + Vector2(10.0, -9.0), Color("5effa0"), 2.0)
-				draw_line(p + Vector2(8.0, -11.0), p + Vector2(8.0, -7.0), Color("5effa0"), 2.0)
 
-	func _draw_hazards_and_fx(sim: ColonySimScript, cell: float, t: float) -> void:
-		# 1) 낙하 운석 (불꽃 꼬리 + 암석/자원 코어 + 착탄 목표 레티클)
+# ==============================================================================
+# Layer 3: 카메라 컬링 적용 초경량 동적 엔티티 레이어 (거주민·위험요소·이펙트·호버)
+# ==============================================================================
+
+class ColonyDynamicLayer extends Node2D:
+	var owner_mode: ColonyMode
+	var draw_count: int = 0
+
+	func _mineral_color(mk: String) -> Color:
+		match mk:
+			"iron": return Color("ffad5c")
+			"titanium": return Color("9cd6ff")
+			"ice": return Color("5ef2ff")
+			"uranium": return Color("7aff66")
+			"geothermal": return Color("ff5e36")
+		return Color("d6b2ff")
+
+	func _draw() -> void:
+		draw_count += 1
+		if owner_mode == null or owner_mode.sim == null:
+			return
+		var sim: ColonySimScript = owner_mode.sim
+		var cell := ColonySimScript.CELL
+		var t := sim.sim_time
+		var vm := owner_mode.view_mode
+		var cull_rect := owner_mode.get_camera_world_cull_rect()
+
+		# 1. 방어막 돔 에너지 아크 (캐시된 돔만 순회!)
+		if sim.power_efficiency >= 0.35 and vm != "crew_walk":
+			for sd in sim._shield_domes_cache:
+				var sh_c := sd.local_center_px()
+				if not cull_rect.grow(cell * 5.0).has_point(sh_c):
+					continue
+				var pulse := 0.22 + 0.10 * sin(t * 3.0 + float(sd.uid))
+				draw_arc(sh_c, cell * 4.2, PI, TAU, 28, Color(0.42, 0.95, 1.0, pulse + 0.22), 2.8, true)
+				draw_circle(sh_c, cell * 4.0, Color(0.32, 0.88, 1.0, pulse * 0.18))
+
+		# 2. 손상된 건물 HP 바 (손상 건물만!)
+		for b in sim.buildings:
+			if b.hp >= b.max_hp - 0.5:
+				continue
+			var cp := b.local_center_px()
+			if not cull_rect.has_point(cp):
+				continue
+			var ratio := clampf(b.hp / maxf(1.0, b.max_hp), 0.0, 1.0)
+			var bar_r := Rect2(cp.x - 22.0, cp.y - 20.0, 44.0, 5.0)
+			draw_rect(bar_r, Color(0.05, 0.07, 0.10, 0.85), true)
+			draw_rect(Rect2(bar_r.position, Vector2(bar_r.size.x * ratio, bar_r.size.y)), Color("ff5c66") if ratio < 0.4 else Color("ffd24a"), true)
+
+		# 3. 거주민 (최대 50명, 카메라 컬링)
+		if vm != "power":
+			var species_cols := {
+				"human": Color("ffdcb4"), "engi": Color("7ce8ff"), "rock": Color("d99864"),
+				"zoltan": Color("86ff92"), "slug": Color("e0b4ff"), "mantis": Color("ff7c7c"),
+			}
+			for c_dict in sim.colonists:
+				var pos: Vector2 = c_dict.pos
+				if not cull_rect.has_point(pos):
+					continue
+				var bob := sin(float(c_dict.anim_t) * 7.5) * 2.0 if str(c_dict.state) == "walk" else 0.0
+				var p := pos + Vector2(0.0, bob)
+				var body_col: Color = species_cols.get(str(c_dict.species), Color("ffdcb4"))
+				var is_sick := bool(c_dict.get("infected", false))
+				if is_sick:
+					var pulse := 0.55 + 0.40 * sin(t * 7.0 + float(c_dict.id))
+					draw_arc(p, 11.5, 0.0, TAU, 14, Color(0.36, 1.0, 0.62, pulse), 2.4, true)
+				draw_circle(pos + Vector2(0.0, 6.0), 5.0, Color(0.0, 0.0, 0.0, 0.40))
+				draw_circle(p + Vector2(0.0, 2.0), 5.6, body_col.darkened(0.28))
+				draw_circle(p + Vector2(0.0, -3.5), 4.2, body_col)
+				draw_rect(Rect2(p + Vector2(-2.2, -5.0), Vector2(4.4, 2.2)), Color("42ecff"), true)
+				if is_sick:
+					draw_line(p + Vector2(6.0, -9.0), p + Vector2(10.0, -9.0), Color("5effa0"), 2.0)
+					draw_line(p + Vector2(8.0, -11.0), p + Vector2(8.0, -7.0), Color("5effa0"), 2.0)
+
+		# 4. 7대 행성 위험요소 엔티티 (운석 · 야생 외계생물 · 지성 외계함대 · 빔 · 로켓 · 폭발)
 		for m in sim.active_meteors:
 			var mp: Vector2 = m.pos
 			var mv: Vector2 = (m.vel as Vector2).normalized()
 			var rad := float(m.get("radius", 14.0))
 			var res_col := _mineral_color(str(m.get("payload_kind", "iron")))
-			var tail_end := mp - mv * 78.0
-			draw_line(mp, tail_end, Color(1.0, 0.46, 0.14, 0.42), rad * 1.45, true)
+			draw_line(mp, mp - mv * 78.0, Color(1.0, 0.46, 0.14, 0.42), rad * 1.45, true)
 			draw_line(mp, mp - mv * 46.0, Color(1.0, 0.82, 0.34, 0.82), rad * 0.80, true)
 			draw_circle(mp, rad, Color("5a3b2c"))
-			draw_arc(mp, rad, 0.0, TAU, 16, Color("ff9e42"), 2.4, true)
+			draw_arc(mp, rad, 0.0, TAU, 14, Color("ff9e42"), 2.4, true)
 			draw_circle(mp + Vector2(-3.0, -2.0), rad * 0.42, res_col)
-			# 지면 착탄 경고 타겟
 			var tgt_px := Vector2(m.target_cell as Vector2i) * cell
-			draw_arc(tgt_px, 18.0 + sin(t * 9.0) * 3.0, 0.0, TAU, 18, Color(1.0, 0.36, 0.24, 0.72), 2.0, true)
+			draw_arc(tgt_px, 18.0 + sin(t * 9.0) * 3.0, 0.0, TAU, 16, Color(1.0, 0.36, 0.24, 0.72), 2.0, true)
 
-		# 2) 야생 외계 생명체 (발광 생체 눈 + 다족 실루엣 + HP 바)
 		for wa in sim.wild_aliens:
 			var wp: Vector2 = wa.pos
+			if not cull_rect.has_point(wp):
+				continue
 			var wiggle := sin(float(wa.anim_t) * 9.0) * 3.0
 			draw_circle(wp, 13.0, Color(0.18, 0.48, 0.22, 0.92))
-			draw_arc(wp, 13.0, 0.0, TAU, 14, Color("a2ff5e"), 2.2, true)
+			draw_arc(wp, 13.0, 0.0, TAU, 12, Color("a2ff5e"), 2.2, true)
 			for side in [-1.0, 1.0]:
 				draw_line(wp + Vector2(side * 8.0, -4.0), wp + Vector2(side * 18.0, -10.0 + wiggle), Color("7ae64a"), 2.4, true)
 				draw_line(wp + Vector2(side * 8.0, 4.0), wp + Vector2(side * 18.0, 10.0 - wiggle), Color("7ae64a"), 2.4, true)
@@ -443,46 +488,41 @@ class ColonyWorldCanvas extends Node2D:
 			draw_rect(Rect2(wp + Vector2(-14.0, -22.0), Vector2(28.0, 4.0)), Color(0.05, 0.08, 0.12, 0.88), true)
 			draw_rect(Rect2(wp + Vector2(-14.0, -22.0), Vector2(28.0 * wr, 4.0)), Color("a2ff5e"), true)
 
-		# 3) 지성 외계 함대 (상공 궤도 외계 군함 + 실드 아크 + HP 바)
 		for ship in sim.alien_fleet:
 			var sp: Vector2 = ship.pos
 			var dir_x := 1.0 if float(ship.vx) >= 0.0 else -1.0
 			var hull := PackedVector2Array([
-				sp + Vector2(dir_x * 32.0, 0.0),
-				sp + Vector2(dir_x * 6.0, -14.0),
-				sp + Vector2(-dir_x * 26.0, -18.0),
-				sp + Vector2(-dir_x * 20.0, 0.0),
-				sp + Vector2(-dir_x * 26.0, 18.0),
-				sp + Vector2(dir_x * 6.0, 14.0),
+				sp + Vector2(dir_x * 32.0, 0.0), sp + Vector2(dir_x * 6.0, -14.0),
+				sp + Vector2(-dir_x * 26.0, -18.0), sp + Vector2(-dir_x * 20.0, 0.0),
+				sp + Vector2(-dir_x * 26.0, 18.0), sp + Vector2(dir_x * 6.0, 14.0),
 			])
 			draw_colored_polygon(hull, Color("442066"))
 			draw_polyline(hull + PackedVector2Array([hull[0]]), Color("df78ff"), 2.2, true)
 			draw_circle(sp + Vector2(dir_x * 6.0, 0.0), 6.0, Color("ff5ec4"))
 			if float(ship.get("shield", 0.0)) > 0.5:
-				draw_arc(sp, 36.0, 0.0, TAU, 24, Color(0.54, 0.88, 1.0, 0.52), 2.4, true)
+				draw_arc(sp, 36.0, 0.0, TAU, 20, Color(0.54, 0.88, 1.0, 0.52), 2.4, true)
 			var sr := clampf(float(ship.hp) / maxf(1.0, float(ship.max_hp)), 0.0, 1.0)
 			draw_rect(Rect2(sp + Vector2(-24.0, -28.0), Vector2(48.0, 5.0)), Color(0.05, 0.07, 0.12, 0.90), true)
 			draw_rect(Rect2(sp + Vector2(-24.0, -28.0), Vector2(48.0 * sr, 5.0)), Color("df78ff"), true)
 
-		# 4) 방공·포격·치료 빔
 		for bm in sim.active_beams:
 			var col: Color = bm.color
 			draw_line(bm.from as Vector2, bm.to as Vector2, Color(col.r, col.g, col.b, 0.34), 8.0, true)
 			draw_line(bm.from as Vector2, bm.to as Vector2, col, 2.8, true)
 
-		# 5) 궤도 화물 발사 로켓
 		for rk in sim.active_rockets:
 			var rp: Vector2 = rk.pos
 			draw_line(rp + Vector2(0.0, 14.0), rp + Vector2(0.0, 52.0), Color("ff9e42"), 7.0, true)
-			var rpoly := PackedVector2Array([rp + Vector2(0.0, -18.0), rp + Vector2(8.0, 12.0), rp + Vector2(-8.0, 12.0)])
-			draw_colored_polygon(rpoly, Color("e6f4ff"))
+			draw_colored_polygon(PackedVector2Array([rp + Vector2(0.0, -18.0), rp + Vector2(8.0, 12.0), rp + Vector2(-8.0, 12.0)]), Color("e6f4ff"))
 
-		# 6) 충격·폭발 파동 링
 		for imp in sim.active_impacts:
 			var ratio := clampf(float(imp.ttl) / maxf(0.01, float(imp.max_ttl)), 0.0, 1.0)
 			var r := float(imp.radius) * (1.35 - ratio * 0.75)
 			var col: Color = imp.color
-			draw_arc(imp.pos as Vector2, r, 0.0, TAU, 24, Color(col.r, col.g, col.b, ratio), 3.4, true)
+			draw_arc(imp.pos as Vector2, r, 0.0, TAU, 20, Color(col.r, col.g, col.b, ratio), 3.4, true)
+
+		# 5. 마우스 호버 건물 설치/제거 미리보기
+		_draw_hover_preview(sim, cell)
 
 	func _draw_hover_preview(sim: ColonySimScript, cell: float) -> void:
 		if not owner_mode.has_hover_cell:
@@ -502,13 +542,15 @@ class ColonyWorldCanvas extends Node2D:
 			return
 		var anchors: Array[Vector2i] = [hc]
 		if owner_mode.symmetry_enabled:
-			var mirror_x := SYMMETRY_CENTER_X * 2 - hc.x
-			var mc := Vector2i(mirror_x, hc.y)
+			var mc := Vector2i(SYMMETRY_CENTER_X * 2 - hc.x, hc.y)
 			if mc != hc:
 				anchors.append(mc)
+		var sp := ColonySimScript.building_spec(owner_mode.selected_kind)
+		var cosmo_id := str(sp.get("cosmo_id", ""))
+		var tex: Texture2D = CosmoteerAssetsScript.get_part_texture(cosmo_id, "cutaway") if not cosmo_id.is_empty() else null
 		for anc in anchors:
 			var can_put := sim.can_place(owner_mode.selected_kind, anc, owner_mode.selected_turn, owner_mode.overwrite_enabled)
-			var probe := ColonySimScript.Building.new(0, owner_mode.selected_kind, anc, owner_mode.selected_turn)
+			var probe := ColonySimScript.Building.new(0, owner_mode.selected_kind, anc, owner_mode.selected_turn, sp)
 			var cs := probe.cells()
 			var min_v := Vector2(INF, INF)
 			var max_v := Vector2(-INF, -INF)
@@ -518,8 +560,6 @@ class ColonyWorldCanvas extends Node2D:
 				max_v.x = maxf(max_v.x, float(c.x))
 				max_v.y = maxf(max_v.y, float(c.y))
 			var rect := Rect2((min_v - Vector2(0.5, 0.5)) * cell, (max_v - min_v + Vector2.ONE) * cell)
-			var cosmo_id := str(probe.spec().get("cosmo_id", ""))
-			var tex: Texture2D = CosmoteerAssetsScript.get_part_texture(cosmo_id, "cutaway") if not cosmo_id.is_empty() else null
 			var tint := Color(0.52, 0.88, 0.72, 0.72) if can_put else Color(0.95, 0.32, 0.36, 0.55)
 			if tex != null:
 				var center := rect.get_center()
@@ -531,8 +571,7 @@ class ColonyWorldCanvas extends Node2D:
 				draw_set_transform(Vector2.ZERO, 0.0)
 			else:
 				draw_rect(rect, tint, true)
-			var border_c := Color("4ef5a8") if can_put else Color("ff5c66")
-			draw_rect(rect, border_c, false, 2.4)
+			draw_rect(rect, Color("4ef5a8") if can_put else Color("ff5c66"), false, 2.4)
 
 
 # ==============================================================================
@@ -540,9 +579,19 @@ class ColonyWorldCanvas extends Node2D:
 # ==============================================================================
 
 var sim: ColonySimScript
-var world_canvas: ColonyWorldCanvas
+var sky_layer: ColonySkyLayer
+var terrain_layer: ColonyTerrainLayer
+var buildings_layer: ColonyBuildingsLayer
+var dynamic_layer: ColonyDynamicLayer
+var world_canvas: Node2D # 하위 호환 별칭 (dynamic_layer)
 var camera: Camera2D
 var mode_switcher: ModeSwitcher
+
+# Dirty 추적 캐시 (성능 최적화: 정적 레이어 불필요 리드로우 0회!)
+var _last_sky_weather: String = ""
+var _last_bldg_sig: String = ""
+var _last_alert_sig: String = "__init__"
+var alert_rebuild_count: int = 0
 
 # 빌드 모드 동일 편집 상태
 var selected_category: String = "habitat"
@@ -582,6 +631,7 @@ var _recruit_btn: Button
 var _speed_btn: Button
 var _preset_btn: Button
 var _hazard_btn: Button
+var _floor_buttons: Dictionary = {}
 var _right_rail_panel: PanelContainer
 var _view_mode_btn: Button
 var _view_mode_popup: PanelContainer
@@ -603,6 +653,7 @@ var _sym_btn: Button
 var _overwrite_btn: Button
 var _remove_btn: Button
 var _settings_drawer: PanelContainer
+var _fog_toggle_btn: Button
 var _hazard_drawer: PanelContainer
 var _preset_modal: PanelContainer
 var _preset_list_vbox: VBoxContainer
@@ -620,9 +671,27 @@ func _ready() -> void:
 	sim = ColonySimScript.new()
 	sim.load_preset("subterranean_megacity")
 
-	world_canvas = ColonyWorldCanvas.new()
-	world_canvas.owner_mode = self
-	add_child(world_canvas)
+	sky_layer = ColonySkyLayer.new()
+	sky_layer.owner_mode = self
+	sky_layer.z_index = 0
+	add_child(sky_layer)
+
+	terrain_layer = ColonyTerrainLayer.new()
+	terrain_layer.owner_mode = self
+	terrain_layer.z_index = 1
+	terrain_layer.setup_gpu_resources()
+	add_child(terrain_layer)
+
+	buildings_layer = ColonyBuildingsLayer.new()
+	buildings_layer.owner_mode = self
+	buildings_layer.z_index = 2
+	add_child(buildings_layer)
+
+	dynamic_layer = ColonyDynamicLayer.new()
+	dynamic_layer.owner_mode = self
+	dynamic_layer.z_index = 3
+	add_child(dynamic_layer)
+	world_canvas = dynamic_layer
 
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = false
@@ -659,6 +728,7 @@ func _ready() -> void:
 	_sync_action_bar_styles()
 	_sync_responsive_layout()
 	fit_camera_to_colony()
+	_sync_retained_layers(true)
 	_refresh_telemetry_hud()
 
 func _notification(what: int) -> void:
@@ -668,14 +738,39 @@ func _notification(what: int) -> void:
 func clear_hover_preview() -> void:
 	if has_hover_cell:
 		has_hover_cell = false
-		if world_canvas != null:
-			world_canvas.queue_redraw()
+		if dynamic_layer != null:
+			dynamic_layer.queue_redraw()
+
+func get_camera_world_cull_rect() -> Rect2:
+	if camera == null:
+		return Rect2(-400.0, -400.0, 3200.0, 2400.0)
+	var vp := get_viewport_rect().size if get_viewport() != null else Vector2(1280.0, 720.0)
+	var z := maxf(0.20, camera.zoom.x)
+	var half := (vp / z) * 0.5 + Vector2(160.0, 160.0)
+	return Rect2(camera.position - half, half * 2.0)
+
+func _sync_retained_layers(force: bool = false) -> void:
+	if sim == null:
+		return
+	if sky_layer != null and (force or _last_sky_weather != sim.thermal_event):
+		_last_sky_weather = sim.thermal_event
+		sky_layer.queue_redraw()
+	if terrain_layer != null:
+		terrain_layer.sync_textures_if_dirty(sim, view_mode, force)
+		if force:
+			terrain_layer.queue_redraw()
+	if buildings_layer != null:
+		var b_sig := "%d|%s|%d|%d|%d" % [sim.revision, view_mode, 1 if symmetry_enabled else 0, 1 if remove_mode else 0, 1 if selected_kind.is_empty() else 0]
+		if force or b_sig != _last_bldg_sig:
+			_last_bldg_sig = b_sig
+			buildings_layer.queue_redraw()
 
 func _process(delta: float) -> void:
 	if sim != null:
 		sim.step(delta)
-	if world_canvas != null:
-		world_canvas.queue_redraw()
+	_sync_retained_layers(false)
+	if dynamic_layer != null and (sim.sim_speed > 0.0 or has_hover_cell):
+		dynamic_layer.queue_redraw()
 	_hud_refresh_accum += delta
 	if _hud_refresh_accum >= 0.25:
 		_hud_refresh_accum = 0.0
@@ -708,7 +803,6 @@ func _screen_to_cell(screen_pos: Vector2) -> Vector2i:
 	return Vector2i(int(round(world_pos.x / ColonySimScript.CELL)), int(round(world_pos.y / ColonySimScript.CELL)))
 
 func _input(event: InputEvent) -> void:
-	# UI 위로 마우스가 들어가면 즉시 잔여 설치 미리보기 제거 (V49 규칙)
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
 		if _is_point_over_ui(mm.position):
@@ -727,28 +821,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		match k:
-			KEY_Q:
-				rotate_selected(-1)
-			KEY_E, KEY_R:
-				rotate_selected(1)
-			KEY_X:
-				toggle_symmetry()
-			KEY_F:
-				toggle_overwrite()
-			KEY_DELETE, KEY_BACKSPACE:
-				toggle_remove_mode()
-			KEY_SPACE:
-				cycle_sim_speed()
-			KEY_1:
-				set_view_mode("interior")
-			KEY_2:
-				set_view_mode("crew_walk")
-			KEY_3:
-				set_view_mode("power")
-			KEY_4:
-				set_view_mode("thermal_o2")
-			KEY_5:
-				set_view_mode("mineral")
+			KEY_Q: rotate_selected(-1)
+			KEY_E, KEY_R: rotate_selected(1)
+			KEY_X: toggle_symmetry()
+			KEY_F: toggle_overwrite()
+			KEY_DELETE, KEY_BACKSPACE: toggle_remove_mode()
+			KEY_SPACE: cycle_sim_speed()
+			KEY_1: set_view_mode("interior")
+			KEY_2: set_view_mode("crew_walk")
+			KEY_3: set_view_mode("power")
+			KEY_4: set_view_mode("thermal_o2")
+			KEY_5: set_view_mode("mineral")
 		return
 
 	if event is InputEventMouseButton:
@@ -786,6 +869,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var delta_px := (mm.position - _pan_last_pos) / maxf(0.15, camera.zoom.x)
 			camera.position -= delta_px
 			_pan_last_pos = mm.position
+			if dynamic_layer != null:
+				dynamic_layer.queue_redraw()
 			return
 		if _is_point_over_ui(mm.position):
 			clear_hover_preview()
@@ -795,11 +880,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		has_hover_cell = sim.is_in_bounds(c)
 		if _painting_left and c != _last_paint_cell:
 			_apply_primary_at_cell(c)
-		if world_canvas != null:
-			world_canvas.queue_redraw()
+		if dynamic_layer != null:
+			dynamic_layer.queue_redraw()
 
 # ==============================================================================
-# 건설 · 실행취소 · 대칭 · 덮어쓰기 · 제거 액션 (빌드 모드 동일 규격)
+# 건설 · 실행취소 · 대칭 · 덮어쓰기 · 제거 · 3층 카메라 포커스
 # ==============================================================================
 
 func _push_undo_snapshot() -> void:
@@ -816,6 +901,7 @@ func undo() -> bool:
 	var prev: Dictionary = _undo_stack.pop_back()
 	sim.restore_snapshot(prev, true)
 	_sync_action_bar_styles()
+	_sync_retained_layers(false)
 	_refresh_telemetry_hud()
 	return true
 
@@ -826,6 +912,7 @@ func redo() -> bool:
 	var nxt: Dictionary = _redo_stack.pop_back()
 	sim.restore_snapshot(nxt, true)
 	_sync_action_bar_styles()
+	_sync_retained_layers(false)
 	_refresh_telemetry_hud()
 	return true
 
@@ -846,6 +933,7 @@ func _apply_primary_at_cell(c: Vector2i) -> void:
 				if sim.remove_building(b.uid, true):
 					removed_any = true
 		if removed_any:
+			_sync_retained_layers(false)
 			_refresh_telemetry_hud()
 		return
 
@@ -870,9 +958,10 @@ func _apply_primary_at_cell(c: Vector2i) -> void:
 		_undo_stack.pop_back()
 		_show_toast("크레딧 부족 또는 설치 불가 위치입니다.")
 	else:
+		_sync_retained_layers(false)
 		_refresh_telemetry_hud()
-		if world_canvas != null:
-			world_canvas.queue_redraw()
+		if dynamic_layer != null:
+			dynamic_layer.queue_redraw()
 
 func select_category(cat_id: String) -> void:
 	selected_category = cat_id
@@ -883,34 +972,36 @@ func select_category(cat_id: String) -> void:
 	_sync_category_styles()
 
 func select_building_kind(kind: String, keep_hover: bool = false) -> void:
-	if not ColonySimScript.BUILDINGS.has(kind):
+	var sp := ColonySimScript.building_spec(kind)
+	if sp.is_empty():
 		return
 	selected_kind = kind
 	remove_mode = false
 	if not keep_hover:
 		clear_hover_preview()
-	var sp := ColonySimScript.building_spec(kind)
 	if _selected_preview != null:
 		_selected_preview.set_building(kind, selected_turn)
 	if _selected_name_label != null:
 		_selected_name_label.text = str(sp.get("name", kind))
 	if _selected_meta_label != null:
-		_selected_meta_label.text = "%d CR · %s" % [int(sp.get("cost", 0)), str(sp.get("summary", ""))]
+		var std_tag := str(sp.get("std_kind", ""))
+		var prefix := ("[%s] " % std_tag) if not std_tag.is_empty() else ""
+		_selected_meta_label.text = "%s%d CR · %s" % [prefix, int(sp.get("cost", 0)), str(sp.get("summary", ""))]
 	_sync_palette_selection()
 	_sync_action_bar_styles()
+	_sync_retained_layers(false)
 
 func rotate_selected(delta_turn: int) -> void:
 	selected_turn = posmod(selected_turn + delta_turn, 4)
 	if _selected_preview != null:
 		_selected_preview.set_building(selected_kind, selected_turn)
-	if world_canvas != null:
-		world_canvas.queue_redraw()
+	if dynamic_layer != null:
+		dynamic_layer.queue_redraw()
 
 func toggle_symmetry() -> void:
 	symmetry_enabled = not symmetry_enabled
 	_sync_action_bar_styles()
-	if world_canvas != null:
-		world_canvas.queue_redraw()
+	_sync_retained_layers(false)
 
 func toggle_overwrite() -> void:
 	overwrite_enabled = not overwrite_enabled
@@ -919,6 +1010,32 @@ func toggle_overwrite() -> void:
 func toggle_remove_mode() -> void:
 	remove_mode = not remove_mode
 	_sync_action_bar_styles()
+	_sync_retained_layers(false)
+
+func toggle_fog_of_war() -> void:
+	sim.fog_enabled = not sim.fog_enabled
+	sim.fog_revision += 1
+	if _fog_toggle_btn != null:
+		_fog_toggle_btn.text = "ONI 시야 안개: %s" % ("ON" if sim.fog_enabled else "OFF")
+	_sync_retained_layers(false)
+	_show_toast("ONI 시야 안개(Fog): %s" % ("켜짐" if sim.fog_enabled else "꺼짐"))
+
+func focus_floor(floor_num: int) -> void:
+	if camera == null:
+		return
+	var target_y := 9.0
+	if floor_num == 2:
+		target_y = 15.0
+	elif floor_num == 1:
+		target_y = 22.5
+	camera.position = Vector2(float(SYMMETRY_CENTER_X) * ColonySimScript.CELL, target_y * ColonySimScript.CELL)
+	camera.zoom = Vector2(0.92, 0.92)
+	for fn in _floor_buttons:
+		var fb: Button = _floor_buttons[fn]
+		var act := (int(fn) == floor_num)
+		_apply_btn_style(fb, Color("184660") if act else Color("0d1c2e"), Color("6ef2ff") if act else Color("2b4a68"), 8, 4, 3)
+	if dynamic_layer != null:
+		dynamic_layer.queue_redraw()
 
 func set_view_mode(vm: String) -> void:
 	view_mode = vm
@@ -935,8 +1052,9 @@ func set_view_mode(vm: String) -> void:
 		var btn: Button = _view_mode_buttons[k]
 		var active := (str(k) == vm)
 		_apply_btn_style(btn, Color("1a4361") if active else Color("0d1c2e"), Color("6ef2ff") if active else Color("2a4560"), 8)
-	if world_canvas != null:
-		world_canvas.queue_redraw()
+	_sync_retained_layers(false)
+	if dynamic_layer != null:
+		dynamic_layer.queue_redraw()
 
 func cycle_sim_speed() -> void:
 	if sim.sim_speed <= 0.01:
@@ -964,39 +1082,32 @@ func recruit_one_colonist() -> void:
 func zoom_by(factor: float) -> void:
 	if camera == null:
 		return
-	var nz := clampf(camera.zoom.x * factor, 0.28, 2.2)
+	var nz := clampf(camera.zoom.x * factor, 0.42, 2.2)
 	camera.zoom = Vector2(nz, nz)
+	if dynamic_layer != null:
+		dynamic_layer.queue_redraw()
 
 func fit_camera_to_colony() -> void:
 	if camera == null or sim == null:
 		return
-	if sim.buildings.is_empty():
-		camera.position = Vector2(float(SYMMETRY_CENTER_X), float(ColonySimScript.SURFACE_Y + 4)) * ColonySimScript.CELL
-		camera.zoom = Vector2(0.75, 0.75)
-		return
-	var min_p := Vector2(INF, INF)
-	var max_p := Vector2(-INF, -INF)
-	for b in sim.buildings:
-		for c in b.cells():
-			var p := Vector2(c) * ColonySimScript.CELL
-			min_p.x = minf(min_p.x, p.x)
-			min_p.y = minf(min_p.y, p.y)
-			max_p.x = maxf(max_p.x, p.x)
-			max_p.y = maxf(max_p.y, p.y)
-	camera.position = (min_p + max_p) * 0.5 + Vector2(0.0, 26.0)
+	var cell := ColonySimScript.CELL
+	camera.position = Vector2(float(SYMMETRY_CENTER_X) * cell, 15.8 * cell)
 	var vp := get_viewport_rect().size if get_viewport() != null else Vector2(1280.0, 720.0)
-	var span := (max_p - min_p) + Vector2(ColonySimScript.CELL * 8.0, ColonySimScript.CELL * 9.0)
-	var z := minf((vp.x - 160.0) / maxf(240.0, span.x), (vp.y - 290.0) / maxf(240.0, span.y))
-	z = clampf(z, 0.36, 1.05)
+	var span := Vector2(34.0 * cell, 22.0 * cell)
+	var z := minf((vp.x - 170.0) / span.x, (vp.y - 260.0) / span.y)
+	z = clampf(z, 0.56, 1.05)
 	camera.zoom = Vector2(z, z)
+	if dynamic_layer != null:
+		dynamic_layer.queue_redraw()
 
 func trigger_hazard_and_notify(kind: String) -> void:
 	var msg := sim.trigger_hazard(kind)
 	if not msg.is_empty():
 		_show_toast(msg)
+	_sync_retained_layers(false)
 	_refresh_telemetry_hud()
-	if world_canvas != null:
-		world_canvas.queue_redraw()
+	if dynamic_layer != null:
+		dynamic_layer.queue_redraw()
 
 func _show_toast(msg: String) -> void:
 	if _status_toast_label == null or _status_toast_panel == null:
@@ -1006,7 +1117,7 @@ func _show_toast(msg: String) -> void:
 	_toast_ttl = 3.2
 
 # ==============================================================================
-# UI 빌더 (빌드 모드와 동일한 스타일·구조·모바일 반응형 대응)
+# UI 빌더 (빌드 모드 동일 스타일 · 3층 복층 점프 · 제로 리빌드 알림 바)
 # ==============================================================================
 
 func _make_box(bg: Color, border: Color, radius: int = 10, pad_h: int = 10, pad_v: int = 6, bw: int = 1) -> StyleBoxFlat:
@@ -1079,7 +1190,7 @@ func _build_header_app_bar() -> void:
 	title_col.add_child(_header_title_label)
 
 	_header_subtitle_label = Label.new()
-	_header_subtitle_label.text = "콜로니 모드 · KEPLER-452B"
+	_header_subtitle_label.text = "콜로니 모드 · 3층 복층"
 	_header_subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_header_subtitle_label.add_theme_font_size_override("font_size", 14)
 	_header_subtitle_label.add_theme_color_override("font_color", Color("54d8ec"))
@@ -1170,17 +1281,28 @@ func _build_left_quick_bar() -> void:
 	_ui_layer.add_child(_left_quick_panel)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
+	vb.add_theme_constant_override("separation", 5)
 	_left_quick_panel.add_child(vb)
 
-	_recruit_btn = _make_btn("+1 이주민", Vector2(130, 34), recruit_one_colonist, 13, Color("13344a"), Color("4ed8ff"))
-	_speed_btn = _make_btn("배속 1x", Vector2(130, 34), cycle_sim_speed, 13, Color("11253a"), Color("3a6080"))
-	_preset_btn = _make_btn("프리셋·저장", Vector2(130, 34), _open_preset_modal, 13, Color("192b42"), Color("6c8eb5"))
-	_hazard_btn = _make_btn("위험요소 ⚠", Vector2(130, 34), func() -> void: _toggle_drawer("hazards"), 13, Color("3b1822"), Color("ff6e78"))
+	_recruit_btn = _make_btn("+1 이주 (32/50)", Vector2(132, 32), recruit_one_colonist, 13, Color("13344a"), Color("4ed8ff"))
+	_speed_btn = _make_btn("배속 1x", Vector2(132, 30), cycle_sim_speed, 13, Color("11253a"), Color("3a6080"))
+	_preset_btn = _make_btn("프리셋·저장", Vector2(132, 30), _open_preset_modal, 13, Color("192b42"), Color("6c8eb5"))
+	_hazard_btn = _make_btn("위험요소 ⚠", Vector2(132, 30), func() -> void: _toggle_drawer("hazards"), 13, Color("3b1822"), Color("ff6e78"))
 	vb.add_child(_recruit_btn)
 	vb.add_child(_speed_btn)
 	vb.add_child(_preset_btn)
 	vb.add_child(_hazard_btn)
+
+	# 3층(지표면) · 2층(중층) · 1층(코어) 복층 퀵 점프 버튼 바
+	var f_row := HBoxContainer.new()
+	f_row.add_theme_constant_override("separation", 4)
+	vb.add_child(f_row)
+	for fn in [3, 2, 1]:
+		var f_id: int = fn
+		var fb := _make_btn("%dF" % f_id, Vector2(40, 28), func() -> void: focus_floor(f_id), 12, Color("122a40"), Color("3e6c8c"))
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_floor_buttons[f_id] = fb
+		f_row.add_child(fb)
 
 func _build_right_zoom_view_rail() -> void:
 	_right_rail_panel = PanelContainer.new()
@@ -1217,7 +1339,6 @@ func _build_right_zoom_view_rail() -> void:
 		pvb.add_child(b)
 
 func _build_bottom_dock() -> void:
-	# 1) 플로팅 선택 건물 카드 (빌드 모드 동일: 프리뷰 + 이름/스펙 + L/R 회전)
 	_selected_card_panel = PanelContainer.new()
 	_selected_card_panel.theme = _ui_theme
 	_selected_card_panel.add_theme_stylebox_override("panel", _make_box(Color(0.036, 0.074, 0.130, 0.95), Color(0.22, 0.46, 0.66, 0.92), 12, 10, 8, 1))
@@ -1253,7 +1374,6 @@ func _build_bottom_dock() -> void:
 	rot_hb.add_child(_make_btn("↻ R", Vector2(48, 36), func() -> void: rotate_selected(1), 14, Color("133048"), Color("499bc2")))
 	shb.add_child(rot_hb)
 
-	# 2) 하단 메인 도크 (5카테고리 탭 + 가로 플릭 건물 팔레트 + 5버튼 액션바)
 	_bottom_dock_panel = PanelContainer.new()
 	_bottom_dock_panel.theme = _ui_theme
 	_bottom_dock_panel.add_theme_stylebox_override("panel", _make_box(Color(0.025, 0.052, 0.096, 0.96), Color(0.15, 0.27, 0.40, 0.94), 14, 10, 8, 1))
@@ -1387,24 +1507,27 @@ func _build_settings_drawer() -> void:
 	_settings_drawer.add_child(vb)
 
 	var hdr := Label.new()
-	hdr.text = "콜로니 도구 · 설정"
-	hdr.add_theme_font_size_override("font_size", 15)
+	hdr.text = "콜로니 도구 · ONI 시야 설정"
+	hdr.add_theme_font_size_override("font_size", 14)
 	hdr.add_theme_color_override("font_color", Color("7ceeff"))
 	vb.add_child(hdr)
 
-	vb.add_child(_make_btn("전체 콜로니 카메라 맞춤", Vector2(204, 34), func() -> void:
+	_fog_toggle_btn = _make_btn("ONI 시야 안개: ON", Vector2(204, 32), toggle_fog_of_war, 13, Color("13384a"), Color("5ae2ff"))
+	vb.add_child(_fog_toggle_btn)
+	vb.add_child(_make_btn("전체 3층 카메라 맞춤", Vector2(204, 32), func() -> void:
 		fit_camera_to_colony()
-		_set_open_drawer(""), 14))
-	vb.add_child(_make_btn("새 행성 지층 생성", Vector2(204, 34), func() -> void:
+		_set_open_drawer(""), 13))
+	vb.add_child(_make_btn("새 행성 지층 생성", Vector2(204, 32), func() -> void:
 		sim.planet_seed += 137
 		sim.load_preset("outpost_alpha")
 		fit_camera_to_colony()
+		_sync_retained_layers(true)
 		_refresh_telemetry_hud()
-		_set_open_drawer(""), 14))
-	vb.add_child(_make_btn("화면 가로/세로 전환", Vector2(204, 34), func() -> void:
+		_set_open_drawer(""), 13))
+	vb.add_child(_make_btn("화면 가로/세로 전환", Vector2(204, 32), func() -> void:
 		if mode_switcher != null:
 			mode_switcher.toggle_orientation()
-		_set_open_drawer(""), 14))
+		_set_open_drawer(""), 13))
 
 func _build_hazard_drawer() -> void:
 	_hazard_drawer = PanelContainer.new()
@@ -1449,9 +1572,10 @@ func _build_hazard_drawer() -> void:
 		sim.ore_stock = maxf(sim.ore_stock, 220.0)
 		sim.alloy_stock = maxf(sim.alloy_stock, 180.0)
 		sim.water_stock = maxf(sim.water_stock, 180.0)
+		_sync_retained_layers(false)
 		_show_toast("모든 위험요소가 해소되었습니다.")
 		_refresh_telemetry_hud()
-		_set_open_drawer(""), 13, Color("13382c"), Color("4ef5a8")))
+		_set_open_drawer(""), 12, Color("13382c"), Color("4ef5a8")))
 
 func _toggle_drawer(name_id: String) -> void:
 	_set_open_drawer("" if _open_drawer == name_id else name_id)
@@ -1476,7 +1600,7 @@ func _build_preset_modal() -> void:
 
 	var top := HBoxContainer.new()
 	var title := Label.new()
-	title.text = "콜로니 프리셋 · 내 저장 슬롯 (사용자 저장 상단 우선)"
+	title.text = "3층 복층 콜로니 프리셋 · 내 저장 슬롯"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 16)
 	title.add_theme_color_override("font_color", Color("7ceeff"))
@@ -1513,7 +1637,6 @@ func _open_preset_modal() -> void:
 func _rebuild_preset_modal_rows() -> void:
 	for ch in _preset_list_vbox.get_children():
 		ch.queue_free()
-	# 1) 사용자 저장 슬롯 상단 우선 배치 (빌드 모드 동일 규칙)
 	var slots := ColonySimScript.load_user_slots()
 	if not slots.is_empty():
 		var u_hdr := Label.new()
@@ -1533,6 +1656,7 @@ func _rebuild_preset_modal_rows() -> void:
 				_undo_stack.clear()
 				_redo_stack.clear()
 				fit_camera_to_colony()
+				_sync_retained_layers(true)
 				_refresh_telemetry_hud()
 				_preset_modal.visible = false
 				_show_toast("저장 슬롯 %d 불러오기 완료!" % sidx), 14, Color("16364d"), Color("ffd466"))
@@ -1543,9 +1667,8 @@ func _rebuild_preset_modal_rows() -> void:
 				_rebuild_preset_modal_rows(), 13, Color("471c24"), Color("ff6c78")))
 			_preset_list_vbox.add_child(row)
 
-	# 2) 기본 대형 콜로니 프리셋 3종
 	var b_hdr := Label.new()
-	b_hdr.text = "기본 메가 콜로니 프리셋"
+	b_hdr.text = "기본 3층 복층 콜로니 프리셋"
 	b_hdr.add_theme_font_size_override("font_size", 14)
 	b_hdr.add_theme_color_override("font_color", Color("7ceeff"))
 	_preset_list_vbox.add_child(b_hdr)
@@ -1556,6 +1679,7 @@ func _rebuild_preset_modal_rows() -> void:
 			_undo_stack.clear()
 			_redo_stack.clear()
 			fit_camera_to_colony()
+			_sync_retained_layers(true)
 			_refresh_telemetry_hud()
 			_preset_modal.visible = false
 			_show_toast("프리셋 '%s' 로드 완료!" % str(pr.name)), 13, Color("0f253b"), Color("3b6a94"))
@@ -1599,9 +1723,15 @@ func _refresh_telemetry_hud() -> void:
 	if _speed_btn != null:
 		_speed_btn.text = "일시정지 ❚❚" if sim.sim_speed <= 0.01 else ("배속 %.0fx" % sim.sim_speed)
 
-	# 7대 위험요소 실시간 알림 배너 갱신
+	# 7대 위험요소 알림 배너: 시그니처 변경 시에만 노드 재구성 (GC/레이아웃 낭비 0!)
 	var alerts := sim.get_active_hazard_alerts()
-	if _alert_bar_panel != null and _alert_bar_hbox != null:
+	var sig_parts := PackedStringArray()
+	for al in alerts:
+		sig_parts.append(str(al.label))
+	var sig := "|".join(sig_parts)
+	if sig != _last_alert_sig and _alert_bar_panel != null and _alert_bar_hbox != null:
+		_last_alert_sig = sig
+		alert_rebuild_count += 1
 		for ch in _alert_bar_hbox.get_children():
 			ch.queue_free()
 		_alert_bar_panel.visible = not alerts.is_empty()
@@ -1635,7 +1765,7 @@ func _sync_responsive_layout() -> void:
 	_crew_legend_panel.size = Vector2(leg_w, 28.0)
 	_crew_legend_panel.position = Vector2((vp.x - leg_w) * 0.5, header_h + 78.0)
 
-	_left_quick_panel.size = Vector2(148.0, 174.0)
+	_left_quick_panel.size = Vector2(148.0, 194.0)
 	_left_quick_panel.position = Vector2(10.0, header_h + 48.0 if portrait else header_h + 12.0)
 
 	_right_rail_panel.size = Vector2(56.0, 158.0)
@@ -1649,12 +1779,12 @@ func _sync_responsive_layout() -> void:
 	_bottom_dock_panel.size = Vector2(dock_w, dock_h)
 	_bottom_dock_panel.position = Vector2((vp.x - dock_w) * 0.5, vp.y - dock_h - 8.0)
 
-	var card_w := minf(dock_w, 460.0)
+	var card_w := minf(dock_w, 480.0)
 	var card_h := 72.0
 	_selected_card_panel.size = Vector2(card_w, card_h)
 	_selected_card_panel.position = Vector2(_bottom_dock_panel.position.x, _bottom_dock_panel.position.y - card_h - 6.0)
 
-	_settings_drawer.size = Vector2(226.0, 162.0)
+	_settings_drawer.size = Vector2(226.0, 196.0)
 	_settings_drawer.position = Vector2(vp.x - 236.0, header_h + 8.0)
 
 	_hazard_drawer.size = Vector2(332.0, 198.0)

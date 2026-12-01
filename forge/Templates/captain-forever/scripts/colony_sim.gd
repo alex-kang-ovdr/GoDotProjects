@@ -8,12 +8,54 @@ const BalanceData = preload("res://scripts/balance.gd")
 const ShipInteriorSimScript = preload("res://scripts/ship_interior_sim.gd")
 
 const CELL := 42.0
-const GRID_W := 80
-const GRID_H := 56
-const SURFACE_Y := 12
+const GRID_W := 48
+const GRID_H := 30
+const SURFACE_Y := 8
+const CENTER_X := 24
 const MAX_POPULATION := 50
 const SAVE_PATH := "user://colony_saves.json"
 const CARDINAL_AXES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+
+## 복층 구조 3개 층 대역 정의 (1층 심층 코어 · 2층 지하 중층 · 3층 지표면)
+const FLOOR_BANDS := [
+	{"floor": 3, "id": "surface", "label": "3층 (지표면)", "y_min": 6, "y_max": 11, "deck_y": 8, "color": Color("6ef2ff")},
+	{"floor": 2, "id": "mid", "label": "2층 (지하 중층)", "y_min": 12, "y_max": 19, "deck_y": 14, "color": Color("78f5a8")},
+	{"floor": 1, "id": "core", "label": "1층 (심층 코어)", "y_min": 20, "y_max": 29, "deck_y": 21, "color": Color("ff9e52")},
+]
+
+## 콜로니 건물 → 게임 표준 파트(Balance.MODULES) SSOT 공유 매핑
+const STANDARD_PART_LINK := {
+	"colony_corridor": "cosmo_corridor",
+	"colony_ladder": "cosmo_conveyor",
+	"colony_conveyor": "cosmo_conveyor",
+	"colony_airlock": "cosmo_airlock",
+	"colony_foundation": "cosmo_armor",
+	"colony_dome_glass": "cosmo_armor_2x1",
+	"colony_hub": "cosmo_control_med",
+	"colony_quarters": "cosmo_crew_quarters",
+	"colony_arcology": "cosmo_crew_quarters",
+	"colony_o2_gen": "cosmo_power_storage",
+	"colony_hydroponics": "cosmo_storage",
+	"colony_water_pump": "cosmo_storage",
+	"colony_medbay": "cosmo_control_small",
+	"colony_drill": "cosmo_mining_laser",
+	"colony_laser_miner": "cosmo_ion_beam",
+	"colony_smelter": "cosmo_storage",
+	"colony_factory": "cosmo_storage",
+	"colony_warehouse": "cosmo_storage",
+	"colony_launchpad": "cosmo_hyperdrive",
+	"colony_solar": "cosmo_radiator",
+	"colony_geothermal": "cosmo_engine_room",
+	"colony_reactor": "cosmo_reactor_small",
+	"colony_battery": "cosmo_power_storage",
+	"colony_radiator": "oni_cooler",
+	"colony_flak_turret": "cosmo_flak",
+	"colony_shield_dome": "cosmo_shield_large",
+	"colony_scanner": "cosmo_sensor_array",
+	"colony_comm_tower": "cosmo_control_small",
+}
+
+static var _resolved_spec_cache: Dictionary = {}
 
 const CATEGORIES := [
 	{"id": "structure", "label": "구조", "icon": "cat_structure"},
@@ -271,47 +313,52 @@ class Building:
 	var quarter_turn: int
 	var hp: float
 	var max_hp: float
+	var _cached_spec: Dictionary
+	var _cached_cells: Array[Vector2i]
+	var _cached_center_px: Vector2
 
-	func _init(p_uid: int, p_kind: String, p_cell: Vector2i, p_turn: int = 0) -> void:
+	func _init(p_uid: int, p_kind: String, p_cell: Vector2i, p_turn: int = 0, p_spec: Dictionary = {}) -> void:
 		uid = p_uid
 		kind = p_kind
 		cell = p_cell
 		quarter_turn = posmod(p_turn, 4)
-		var sp: Dictionary = spec()
-		max_hp = float(sp.get("hp", 100.0))
+		if not p_spec.is_empty():
+			_cached_spec = p_spec
+		elif BUILDINGS.has(kind):
+			_cached_spec = BUILDINGS[kind]
+		else:
+			_cached_spec = BalanceData.module_spec(kind)
+		max_hp = float(_cached_spec.get("hp", 100.0))
 		hp = max_hp
-
-	func spec() -> Dictionary:
-		return BUILDINGS.get(kind, BUILDINGS["colony_corridor"])
-
-	func cells() -> Array[Vector2i]:
-		var raw: Array = spec().get("footprint", [Vector2i.ZERO])
-		var out: Array[Vector2i] = []
-		var t := posmod(quarter_turn, 4)
+		var raw: Array = _cached_spec.get("footprint", [Vector2i.ZERO])
+		_cached_cells = []
+		var min_v := Vector2(INF, INF)
+		var max_v := Vector2(-INF, -INF)
 		for off_v in raw:
 			var off: Vector2i = off_v
 			var rot := off
-			if t == 1:
+			if quarter_turn == 1:
 				rot = Vector2i(-off.y, off.x)
-			elif t == 2:
+			elif quarter_turn == 2:
 				rot = Vector2i(-off.x, -off.y)
-			elif t == 3:
+			elif quarter_turn == 3:
 				rot = Vector2i(off.y, -off.x)
-			out.append(cell + rot)
-		return out
-
-	func local_center_px() -> Vector2:
-		var cs := cells()
-		if cs.is_empty():
-			return Vector2(cell) * CELL
-		var min_v := Vector2(INF, INF)
-		var max_v := Vector2(-INF, -INF)
-		for c in cs:
+			var c := cell + rot
+			_cached_cells.append(c)
 			min_v.x = minf(min_v.x, float(c.x))
 			min_v.y = minf(min_v.y, float(c.y))
 			max_v.x = maxf(max_v.x, float(c.x))
 			max_v.y = maxf(max_v.y, float(c.y))
-		return ((min_v + max_v) * 0.5) * CELL
+		_cached_center_px = (Vector2(cell) * CELL) if _cached_cells.is_empty() else (((min_v + max_v) * 0.5) * CELL)
+
+	func spec() -> Dictionary:
+		return _cached_spec
+
+	func cells() -> Array[Vector2i]:
+		return _cached_cells
+
+	func local_center_px() -> Vector2:
+		return _cached_center_px
 
 	func duplicate_building() -> Building:
 		var b := Building.new(uid, kind, cell, quarter_turn)
@@ -319,15 +366,49 @@ class Building:
 		b.max_hp = max_hp
 		return b
 
-# 행성 지형 및 광맥 상태
+# 행성 지형 · 광맥 · ONI 시야 안개(Fog of War) 상태
 var planet_seed: int = 42077
 var planet_name: String = "KEPLER-452B · 아레스 대분지"
-var terrain: Dictionary = {}   # Vector2i -> String ("sky", "regolith", "basalt", "ice_aquifer", "crystal_deep", "magma_core", "excavated")
+var terrain: Dictionary = {}   # Vector2i -> String ("sky", "regolith", "basalt", "ice_aquifer", "crystal_deep", "magma_core", "meteor_rock", "excavated")
 var minerals: Dictionary = {}  # Vector2i -> {"kind": "iron"|"titanium"|"ice"|"uranium"|"geothermal", "amount": float}
+var explored: PackedByteArray = PackedByteArray() # GRID_W * GRID_H: 0=미탐사 ONI 안개, 255=탐사 완료
+var fog_enabled: bool = true
+var terrain_revision: int = 0
+var fog_revision: int = 0
 var buildings: Array[Building] = []
 var _cell_to_bldg: Dictionary = {} # Vector2i -> Building
+var _uid_to_bldg: Dictionary = {}  # int -> Building (O(1) 조회)
 var _next_uid: int = 1
 var revision: int = 0
+
+# 성능 최적화 캐시 (토폴로지·지형 변경 시에만 재계산!)
+var _econ_cache_rev: int = -1
+var _econ_cache_terrain_rev: int = -1
+var _cached_p_sup: float = 0.0
+var _cached_p_dem: float = 0.0
+var _cached_o2_prod: float = 0.0
+var _cached_food_prod: float = 0.0
+var _cached_water_prod: float = 0.0
+var _cached_ore_prod: float = 0.0
+var _cached_ore_in: float = 0.0
+var _cached_alloy_out: float = 0.0
+var _cached_alloy_in: float = 0.0
+var _cached_cred_prod: float = 0.0
+var _cached_heat_sum: float = 0.0
+var _cached_house_sum: int = 0
+var _cached_stor_sum: float = 400.0
+var _cached_bat_sum: float = 60.0
+var _cached_def_sum: float = 0.0
+var _cached_morale_bonus: float = 0.0
+var _cached_thermal_ctrl: float = 0.0
+var _turrets_cache: Array[Building] = []
+var _shield_domes_cache: Array[Building] = []
+var _medbays_cache: Array[Building] = []
+var _launchpads_cache: Array[Building] = []
+var _work_targets_cache: Array[Vector2i] = []
+var _work_targets_rev: int = -1
+var _installable_slots_cache: Array[Vector2i] = []
+var _installable_slots_rev: int = -1
 
 # 자동 격벽 및 도어 (Edge Key -> Dictionary)
 var bulkheads: Dictionary = {}
@@ -411,18 +492,87 @@ const WILD_ALIEN_SPECIES := ["크롤러", "스파인 비스트", "심연 포식�
 const ALIEN_SHIP_CLASSES := ["레이더 초계정", "플라즈마 구축함", "궤도 폭격선"]
 const METEOR_RESOURCES := ["iron", "titanium", "ice", "uranium"]
 
+## 표준 파트 데이터(Balance.MODULES + part_tuning_runtime.txt) 공유 해석기 (SSOT)
+static func _resolve_spec_internal(kind: String) -> Dictionary:
+	if _resolved_spec_cache.has(kind):
+		return _resolved_spec_cache[kind] as Dictionary
+	var out: Dictionary = {}
+	if BUILDINGS.has(kind):
+		out = (BUILDINGS[kind] as Dictionary).duplicate(true)
+		var std_kind := str(STANDARD_PART_LINK.get(kind, ""))
+		if not std_kind.is_empty() and BalanceData.MODULES.has(std_kind):
+			var std_sp: Dictionary = BalanceData.module_spec(std_kind)
+			out["std_kind"] = std_kind
+			out["mass"] = float(std_sp.get("mass", 1.5))
+			out["grade"] = str(std_sp.get("grade", "common"))
+			out["material"] = str(std_sp.get("material", "standard"))
+			out["design_theme"] = str(std_sp.get("design_theme", "terran_human"))
+			out["shared_display_name"] = str(std_sp.get("display_name", std_kind))
+			# 표준 파트의 내구도·크레딧 기준 공유 (대형 멀티셀은 셀 수 비례 보정)
+			var std_hp := float(std_sp.get("hp", 40.0))
+			if std_hp > 0.0:
+				out["hp"] = maxf(std_hp, float(out.get("hp", std_hp)))
+			if not out.has("cosmo_id") or str(out.get("cosmo_id", "")).is_empty():
+				out["cosmo_id"] = str(std_sp.get("cosmo_id", ""))
+	elif BalanceData.MODULES.has(BalanceData.normalize_kind(kind)):
+		# 표준 Balance.MODULES 파트를 콜로니에 직접 배치할 때도 100% 공유 지원!
+		var norm := BalanceData.normalize_kind(kind)
+		var std_sp: Dictionary = BalanceData.module_spec(norm)
+		out = std_sp.duplicate(true)
+		out["std_kind"] = norm
+		out["name"] = str(std_sp.get("display_name", std_sp.get("label", norm)))
+		out["cost"] = BalanceData.part_credit_cost(norm)
+		out["footprint"] = std_sp.get("footprint", [Vector2i.ZERO])
+		out["walkable"] = (norm != "cosmo_armor" and norm != "cosmo_armor_2x1" and norm != "armor" and norm != "block")
+		out["is_corridor"] = (norm == "cosmo_corridor" or norm == "cosmo_conveyor" or norm == "cosmo_airlock" or bool(std_sp.get("is_core", false)))
+		if norm == "oni_cooler" or norm == "cosmo_radiator":
+			out["category"] = "power"
+			out["heat"] = -22.0
+			out["thermal_ctrl"] = 18.0
+			out["summary"] = "표준 공유 파트 · 열교환/냉각 제어"
+		elif norm == "cosmo_flak" or norm == "cosmo_pd" or not str(std_sp.get("weapon_type", "none")).is_empty() and str(std_sp.get("weapon_type", "none")) != "none":
+			out["category"] = "defense"
+			out["defense_rating"] = 18.0
+			out["summary"] = "표준 공유 방어 포탑 · 자동 요격"
+		elif int(std_sp.get("shield", 0)) > 0:
+			out["category"] = "defense"
+			out["defense_rating"] = 30.0
+			out["summary"] = "표준 공유 방어막 생성기"
+		elif norm == "cosmo_sensor_array":
+			out["category"] = "defense"
+			out["mine_mult_bonus"] = 0.15
+			out["summary"] = "표준 공유 센서 · 시야 안개 탐사 반경 +15"
+		elif norm == "cosmo_crew_quarters":
+			out["category"] = "habitat"
+			out["housing"] = 6
+			out["summary"] = "표준 공유 숙소 · 수용 +6"
+		else:
+			out["category"] = "structure"
+			out["summary"] = "표준 공유 함선·콜로니 파트"
+	else:
+		return _resolve_spec_internal("colony_corridor")
+	_resolved_spec_cache[kind] = out
+	return out
+
 static func building_spec(kind: String) -> Dictionary:
-	return BUILDINGS.get(kind, BUILDINGS["colony_corridor"])
+	return _resolve_spec_internal(kind)
 
 static func entries_for_category(cat_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for k in BUILDINGS.keys():
-		var sp: Dictionary = BUILDINGS[k]
+		var sp: Dictionary = _resolve_spec_internal(str(k))
 		if cat_id.is_empty() or str(sp.get("category", "")) == cat_id:
 			var row := sp.duplicate(true)
 			row["kind"] = str(k)
 			out.append(row)
 	return out
+
+static func floor_number_for_y(y: int) -> int:
+	if y <= 11:
+		return 3
+	if y <= 19:
+		return 2
+	return 1
 
 static func rotate_offset(off: Vector2i, turn: int) -> Vector2i:
 	var t := posmod(turn, 4)
@@ -448,45 +598,44 @@ func generate_planet(seed_val: int = 42077) -> void:
 	for y in range(GRID_H):
 		for x in range(GRID_W):
 			var c := Vector2i(x, y)
-			# 완만한 행성 지형 기복 (중앙 착륙 구역 x=32..48은 평탄하게 유지)
+			# 3층(지표면) 중앙 착륙 구역(x=14..34)은 평탄하게 유지, 양쪽 외곽만 완만한 언덕
 			var hill := 0
-			if x < 30 or x > 50:
-				hill = int(round(sin(float(x) * 0.22 + 0.7) * 1.4 + cos(float(x) * 0.09) * 0.8))
+			if x < 13 or x > 35:
+				hill = int(round(sin(float(x) * 0.30 + 0.7) * 1.1))
 			var surf := SURFACE_Y + hill
 			if y < surf:
 				terrain[c] = "sky"
-			elif y < surf + 6:
-				terrain[c] = "regolith"
-			elif y < 32:
-				terrain[c] = "basalt"
-			elif y < 46:
-				terrain[c] = "crystal_deep"
+			elif y <= 13:
+				terrain[c] = "regolith" # 3층 지표 ~ 2층 상단 (ONI 사암·표토)
+			elif y <= 19:
+				terrain[c] = "basalt"   # 2층 지하 중층 (ONI 현무암·화강암)
+			elif y <= 25:
+				terrain[c] = "crystal_deep" # 1층 상단 (ONI 어비설라이트·크리스탈)
 			else:
-				terrain[c] = "magma_core"
+				terrain[c] = "magma_core"   # 1층 최심층 (ONI 기반암·마그마 코어)
 
-	# 얼음 대수층 · 철/티타늄 광맥 · 우라늄 크리스탈 · 지열 간헐천 클러스터 배치
+	# 2층(중층) · 1층(심층 코어) 보증 광맥 및 절차적 클러스터 (48x30 밀도 최적화)
 	var vein_defs := [
-		# 초기 착륙지 주변 보증 광맥 (즉시 채굴 가능)
-		{"cx": 33, "cy": 18, "r": 3.2, "kind": "iron", "amt": 2600.0},
-		{"cx": 46, "cy": 18, "r": 3.2, "kind": "ice", "amt": 2400.0},
-		{"cx": 39, "cy": 24, "r": 3.5, "kind": "titanium", "amt": 3200.0},
-		{"cx": 34, "cy": 33, "r": 3.4, "kind": "uranium", "amt": 2800.0},
-		{"cx": 45, "cy": 34, "r": 3.4, "kind": "ice", "amt": 3000.0},
-		{"cx": 40, "cy": 47, "r": 4.2, "kind": "geothermal", "amt": 99999.0},
+		{"cx": 18, "cy": 13, "r": 2.6, "kind": "iron", "amt": 2600.0},
+		{"cx": 30, "cy": 13, "r": 2.6, "kind": "ice", "amt": 2400.0},
+		{"cx": 24, "cy": 18, "r": 2.8, "kind": "titanium", "amt": 3200.0},
+		{"cx": 16, "cy": 22, "r": 2.8, "kind": "uranium", "amt": 2800.0},
+		{"cx": 32, "cy": 22, "r": 2.8, "kind": "ice", "amt": 2800.0},
+		{"cx": 24, "cy": 27, "r": 3.4, "kind": "geothermal", "amt": 99999.0},
 	]
-	for _i in 36:
-		var rx := rng.randi_range(4, GRID_W - 5)
-		var ry := rng.randi_range(SURFACE_Y + 3, GRID_H - 3)
+	for _i in 18:
+		var rx := rng.randi_range(3, GRID_W - 4)
+		var ry := rng.randi_range(SURFACE_Y + 3, GRID_H - 2)
 		var mk := "iron"
-		if ry >= 46:
+		if ry >= 26:
 			mk = "geothermal"
-		elif ry >= 32:
-			mk = "uranium" if rng.randf() < 0.55 else "titanium"
-		elif ry >= 21:
-			mk = "ice" if rng.randf() < 0.42 else ("titanium" if rng.randf() < 0.5 else "iron")
+		elif ry >= 20:
+			mk = "uranium" if rng.randf() < 0.52 else "titanium"
+		elif ry >= 14:
+			mk = "ice" if rng.randf() < 0.44 else ("titanium" if rng.randf() < 0.45 else "iron")
 		vein_defs.append({
-			"cx": rx, "cy": ry, "r": rng.randf_range(2.2, 4.0), "kind": mk,
-			"amt": 99999.0 if mk == "geothermal" else rng.randf_range(1600.0, 3800.0),
+			"cx": rx, "cy": ry, "r": rng.randf_range(1.8, 3.0), "kind": mk,
+			"amt": 99999.0 if mk == "geothermal" else rng.randf_range(1500.0, 3400.0),
 		})
 	for vd in vein_defs:
 		var cx := int(vd.cx)
@@ -500,10 +649,123 @@ func generate_planet(seed_val: int = 42077) -> void:
 					continue
 				if str(terrain.get(p, "sky")) == "sky":
 					continue
-				if Vector2(dx, dy).length() <= rad + rng.randf_range(-0.35, 0.35):
+				if Vector2(dx, dy).length() <= rad + rng.randf_range(-0.32, 0.32):
 					minerals[p] = {"kind": str(vd.kind), "amount": float(vd.amt)}
 					if str(vd.kind) == "ice" and str(terrain[p]) != "magma_core":
 						terrain[p] = "ice_aquifer"
+	explored.resize(GRID_W * GRID_H)
+	explored.fill(0)
+	_reveal_sky_and_surface()
+	terrain_revision += 1
+	fog_revision += 1
+
+## ONI GPU 셰이더용 48x30 데이터·안개 텍스처 고속 갱신 (<0.1ms)
+func fill_gpu_data_images(data_img: Image, fog_img: Image) -> void:
+	if data_img == null or fog_img == null:
+		return
+	var t_ids := {
+		"sky": 0, "regolith": 1, "basalt": 2, "ice_aquifer": 3,
+		"crystal_deep": 4, "magma_core": 5, "meteor_rock": 6, "excavated": 7,
+	}
+	var m_ids := {"iron": 1, "titanium": 2, "ice": 3, "uranium": 4, "geothermal": 5}
+	for y in range(GRID_H):
+		var row_off := y * GRID_W
+		for x in range(GRID_W):
+			var c := Vector2i(x, y)
+			var tid: int = int(t_ids.get(str(terrain.get(c, "sky")), 1))
+			var mid: int = 0
+			if minerals.has(c) and not _cell_to_bldg.has(c):
+				mid = int(m_ids.get(str((minerals[c] as Dictionary).get("kind", "")), 0))
+			var has_b: int = 255 if _cell_to_bldg.has(c) else 0
+			var exp_b: int = 255 if (not fog_enabled or explored.size() != GRID_W * GRID_H or explored[row_off + x] > 0) else 0
+			data_img.set_pixel(x, y, Color8(tid, mid, has_b, exp_b))
+			fog_img.set_pixel(x, y, Color8(exp_b, 0, 0, 255))
+
+func _reveal_sky_and_surface() -> void:
+	if explored.size() != GRID_W * GRID_H:
+		explored.resize(GRID_W * GRID_H)
+		explored.fill(0)
+	for y in range(mini(GRID_H, SURFACE_Y + 3)):
+		var row_off := y * GRID_W
+		for x in range(GRID_W):
+			explored[row_off + x] = 255
+
+func is_explored(c: Vector2i) -> bool:
+	if not fog_enabled:
+		return true
+	if c.x < 0 or c.x >= GRID_W or c.y < 0 or c.y >= GRID_H:
+		return false
+	if explored.size() != GRID_W * GRID_H:
+		return true
+	return explored[c.y * GRID_W + c.x] > 0
+
+func reveal_circle(center: Vector2i, radius: int) -> bool:
+	if explored.size() != GRID_W * GRID_H:
+		explored.resize(GRID_W * GRID_H)
+		explored.fill(0)
+	var changed := false
+	var r2 := radius * radius
+	var min_y := maxi(0, center.y - radius)
+	var max_y := mini(GRID_H - 1, center.y + radius)
+	var min_x := maxi(0, center.x - radius)
+	var max_x := mini(GRID_W - 1, center.x + radius)
+	for y in range(min_y, max_y + 1):
+		var dy := y - center.y
+		var dy2 := dy * dy
+		var row_off := y * GRID_W
+		for x in range(min_x, max_x + 1):
+			var dx := x - center.x
+			if dx * dx + dy2 <= r2:
+				var idx := row_off + x
+				if explored[idx] == 0:
+					explored[idx] = 255
+					changed = true
+	if changed:
+		fog_revision += 1
+	return changed
+
+func rebuild_fog_visibility(reset_all: bool = false) -> void:
+	if reset_all:
+		explored.resize(GRID_W * GRID_H)
+		explored.fill(0)
+	_reveal_sky_and_surface()
+	for b in buildings:
+		var rad := 5
+		if b.kind == "colony_scanner":
+			rad = 15
+		elif b.kind == "colony_hub":
+			rad = 9
+		elif b.kind == "colony_laser_miner" or b.kind == "colony_drill":
+			rad = 7
+		reveal_circle(b.cell, rad)
+	for c_dict in colonists:
+		reveal_circle(c_dict.cell as Vector2i, 4)
+	fog_revision += 1
+
+func get_explored_ratio() -> float:
+	if explored.is_empty():
+		return 1.0
+	var cnt := 0
+	for v in explored:
+		if v > 0:
+			cnt += 1
+	return float(cnt) / float(explored.size())
+
+func get_installable_slots() -> Array[Vector2i]:
+	if _installable_slots_rev == revision:
+		return _installable_slots_cache
+	_installable_slots_cache.clear()
+	var seen: Dictionary = {}
+	for b in buildings:
+		for c in b.cells():
+			for ax in CARDINAL_AXES:
+				var nb: Vector2i = c + ax
+				if seen.has(nb) or not is_in_bounds(nb) or _cell_to_bldg.has(nb):
+					continue
+				seen[nb] = true
+				_installable_slots_cache.append(nb)
+	_installable_slots_rev = revision
+	return _installable_slots_cache
 
 func is_in_bounds(c: Vector2i) -> bool:
 	return c.x >= 0 and c.x < GRID_W and c.y >= 0 and c.y < GRID_H
@@ -512,10 +774,7 @@ func building_at(c: Vector2i) -> Building:
 	return _cell_to_bldg.get(c, null)
 
 func building_by_uid(uid: int) -> Building:
-	for b in buildings:
-		if b.uid == uid:
-			return b
-	return null
+	return _uid_to_bldg.get(uid, null)
 
 func hub_count() -> int:
 	var n := 0
@@ -532,11 +791,11 @@ func can_remove_building(b: Building) -> bool:
 	return true
 
 func can_place(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bool = false) -> bool:
-	if not BUILDINGS.has(kind):
+	if not BUILDINGS.has(kind) and not BalanceData.MODULES.has(BalanceData.normalize_kind(kind)):
 		return false
-	var probe := Building.new(0, kind, anchor, turn)
+	var sp := building_spec(kind)
+	var probe := Building.new(0, kind, anchor, turn, sp)
 	var pcells := probe.cells()
-	var sp := probe.spec()
 	var surface_only := bool(sp.get("surface_only", false))
 	var touches_existing := buildings.is_empty()
 	for c in pcells:
@@ -555,7 +814,7 @@ func can_place(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bool = 
 				if _cell_to_bldg.has(c + ax):
 					touches_existing = true
 					break
-			# 지표면 착륙층(SURFACE_Y - 1 .. SURFACE_Y + 1)은 독립 지표 설치도 허용
+			# 3층(지표면) 착륙 구역은 독립 지표 설치도 허용
 			if not touches_existing and c.y >= SURFACE_Y - 1 and c.y <= SURFACE_Y + 1 and str(terrain.get(c + Vector2i.DOWN, "sky")) != "sky":
 				touches_existing = true
 	return touches_existing or overwrite
@@ -567,7 +826,7 @@ func place_building(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bo
 	var c_cost := float(sp.get("cost", 20))
 	if not free_cost and credits < c_cost:
 		return null
-	var probe := Building.new(_next_uid, kind, anchor, turn)
+	var probe := Building.new(_next_uid, kind, anchor, turn, sp)
 	var pcells := probe.cells()
 	if overwrite:
 		var to_rm: Dictionary = {}
@@ -581,11 +840,12 @@ func place_building(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bo
 	if not free_cost:
 		credits = maxf(0.0, credits - c_cost)
 	buildings.append(probe)
+	_uid_to_bldg[probe.uid] = probe
+	var terrain_dirty := false
 	for c in pcells:
 		_cell_to_bldg[c] = probe
 		var t_kind := str(terrain.get(c, "sky"))
 		if t_kind != "sky":
-			# 지하/운석암 굴착 시 돌 + 광석/얼음 즉시 채굴 보너스!
 			if not free_cost:
 				stone_stock = minf(storage_cap, stone_stock + (24.0 if t_kind == "meteor_rock" else 8.0))
 			if minerals.has(c) and not free_cost:
@@ -595,7 +855,13 @@ func place_building(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bo
 					water_stock = minf(storage_cap, water_stock + bonus)
 				else:
 					ore_stock = minf(storage_cap, ore_stock + bonus)
-			terrain[c] = "excavated"
+			if t_kind != "excavated":
+				terrain[c] = "excavated"
+				terrain_dirty = true
+	if terrain_dirty:
+		terrain_revision += 1
+	var vis_r := 15 if (kind == "colony_scanner" or kind == "cosmo_sensor_array") else (9 if bool(sp.get("is_core", false)) else 5)
+	reveal_circle(anchor, vis_r)
 	_on_topology_changed()
 	return probe
 
@@ -608,7 +874,9 @@ func remove_building(uid: int, refund: bool = true) -> bool:
 	for c in target.cells():
 		if _cell_to_bldg.get(c, null) == target:
 			_cell_to_bldg.erase(c)
+	_uid_to_bldg.erase(target.uid)
 	buildings.erase(target)
+	terrain_revision += 1
 	_on_topology_changed()
 	return true
 
@@ -822,7 +1090,9 @@ func recruit_colonist(count: int = 1, ignore_housing: bool = false) -> int:
 		_recompute_economy_rates()
 	return added
 
-func _recompute_economy_rates() -> void:
+func _rebuild_static_economy_cache() -> void:
+	_econ_cache_rev = revision
+	_econ_cache_terrain_rev = terrain_revision
 	var p_sup := 0.0
 	var p_dem := 0.0
 	var o2_prod := 0.0
@@ -842,9 +1112,23 @@ func _recompute_economy_rates() -> void:
 	var mine_mult := 1.0
 	var thermal_ctrl := 0.0
 
+	_turrets_cache.clear()
+	_shield_domes_cache.clear()
+	_medbays_cache.clear()
+	_launchpads_cache.clear()
+
 	for b in buildings:
 		var sp := b.spec()
 		mine_mult += float(sp.get("mine_mult_bonus", 0.0))
+		if b.kind == "colony_flak_turret" or b.kind == "cosmo_flak" or b.kind == "cosmo_pd":
+			_turrets_cache.append(b)
+		elif b.kind == "colony_shield_dome" or b.kind == "cosmo_shield_large" or b.kind == "cosmo_shield_small":
+			_shield_domes_cache.append(b)
+			_turrets_cache.append(b)
+		elif b.kind == "colony_medbay":
+			_medbays_cache.append(b)
+		elif b.kind == "colony_launchpad":
+			_launchpads_cache.append(b)
 
 	for b in buildings:
 		var sp := b.spec()
@@ -853,16 +1137,16 @@ func _recompute_economy_rates() -> void:
 			p_sup += pw
 		elif pw < 0.0:
 			p_dem += -pw
-		# 지열 보너스 (심층 마그마 인접)
+		# 1층 최심층(y >= 24) 지열 보너스
 		if float(sp.get("geo_bonus", 0.0)) > 0.0:
 			var near_geo := false
 			for bc in b.cells():
-				if bc.y >= 44 or (minerals.has(bc) and str(minerals[bc].kind) == "geothermal"):
+				if bc.y >= 24 or (minerals.has(bc) and str(minerals[bc].kind) == "geothermal"):
 					near_geo = true
 					break
 				for d in CARDINAL_AXES:
 					var nb := bc + d
-					if nb.y >= 45 or (minerals.has(nb) and str(minerals[nb].kind) == "geothermal"):
+					if nb.y >= 25 or (minerals.has(nb) and str(minerals[nb].kind) == "geothermal"):
 						near_geo = true
 						break
 			if near_geo:
@@ -916,6 +1200,45 @@ func _recompute_economy_rates() -> void:
 			ore_prod += base_r * (0.45 + minf(2.2, float(veins_hit) * 0.22))
 			if ice_hit > 0:
 				water_prod += minf(12.0, float(ice_hit) * 1.4)
+
+	_cached_p_sup = p_sup
+	_cached_p_dem = p_dem
+	_cached_o2_prod = o2_prod
+	_cached_food_prod = food_prod
+	_cached_water_prod = water_prod
+	_cached_ore_prod = ore_prod
+	_cached_ore_in = ore_in_sum
+	_cached_alloy_out = alloy_out_sum
+	_cached_alloy_in = alloy_in_sum
+	_cached_cred_prod = cred_prod
+	_cached_heat_sum = heat_sum
+	_cached_house_sum = house_sum
+	_cached_stor_sum = stor_sum
+	_cached_bat_sum = bat_sum
+	_cached_def_sum = def_sum
+	_cached_morale_bonus = morale_bonus
+	_cached_thermal_ctrl = thermal_ctrl
+
+func _recompute_economy_rates() -> void:
+	if _econ_cache_rev != revision or _econ_cache_terrain_rev != terrain_revision:
+		_rebuild_static_economy_cache()
+	var p_sup := _cached_p_sup
+	var p_dem := _cached_p_dem
+	var o2_prod := _cached_o2_prod
+	var food_prod := _cached_food_prod
+	var water_prod := _cached_water_prod
+	var ore_prod := _cached_ore_prod
+	var ore_in_sum := _cached_ore_in
+	var alloy_out_sum := _cached_alloy_out
+	var alloy_in_sum := _cached_alloy_in
+	var cred_prod := _cached_cred_prod
+	var heat_sum := _cached_heat_sum
+	var house_sum := _cached_house_sum
+	var stor_sum := _cached_stor_sum
+	var bat_sum := _cached_bat_sum
+	var def_sum := _cached_def_sum
+	var morale_bonus := _cached_morale_bonus
+	var thermal_ctrl := _cached_thermal_ctrl
 
 	var pop_f := float(colonists.size())
 	var sick_n := 0
@@ -1083,8 +1406,8 @@ func _spawn_alien_fleet(count: int = 1) -> String:
 		last_cls = cls_name
 		var aid := _next_hazard_id
 		_next_hazard_id += 1
-		var start_x := float(39 + (-14 if i % 2 == 0 else 14) + _hazard_rng.randi_range(-4, 4)) * CELL
-		var orbit_y := float(SURFACE_Y - 5 - (i % 3)) * CELL
+		var start_x := float(CENTER_X + (-10 if i % 2 == 0 else 10) + _hazard_rng.randi_range(-3, 3)) * CELL
+		var orbit_y := float(SURFACE_Y - 4 - (i % 2)) * CELL
 		alien_fleet.append({
 			"id": aid,
 			"name": cls_name,
@@ -1211,9 +1534,8 @@ func get_active_hazard_alerts() -> Array[Dictionary]:
 	return alerts
 
 func _shield_damage_mult() -> float:
-	for b in buildings:
-		if b.kind == "colony_shield_dome" and power_efficiency >= 0.4:
-			return 0.20
+	if not _shield_domes_cache.is_empty() and power_efficiency >= 0.4:
+		return 0.20
 	return 1.0
 
 func _damage_building(b: Building, raw_dmg: float) -> void:
@@ -1245,6 +1567,8 @@ func _resolve_meteor_impact(m: Dictionary) -> void:
 		if off == Vector2i.ZERO or str(terrain.get(c, "sky")) != "sky":
 			terrain[c] = "meteor_rock"
 			minerals[c] = {"kind": res_kind, "amount": res_amt}
+	terrain_revision += 1
+	reveal_circle(tgt, 4)
 	# 지표에 떨어진 파편 일부는 즉시 회수 가능한 돌 + 랜덤 자원 보너스!
 	stone_stock = minf(storage_cap, stone_stock + st_amt * 0.5)
 	if res_kind == "ice":
@@ -1288,16 +1612,15 @@ func _step_hazards(dt: float) -> void:
 			if thermal_event == "none":
 				trigger_hazard("heatwave" if _hazard_rng.randf() < 0.5 else "coldsnap")
 
-	# 2) 방공 포탑 / 방어막 돔 자동 요격 (운석 → 외계 함대 → 야생 외계 생명체)
+	# 2) 방공 포탑 / 방어막 돔 자동 요격 (캐시된 포탑 목록만 순회!)
 	_turret_fire_cd = maxf(0.0, _turret_fire_cd - dt)
-	if _turret_fire_cd <= 0.0 and power_efficiency >= 0.35:
+	if _turret_fire_cd <= 0.0 and power_efficiency >= 0.35 and not _turrets_cache.is_empty():
 		var fired := false
-		for b in buildings:
-			if b.kind != "colony_flak_turret" and b.kind != "colony_shield_dome":
-				continue
+		for b in _turrets_cache:
+			var is_flak := (b.kind == "colony_flak_turret" or b.kind == "cosmo_flak" or b.kind == "cosmo_pd")
 			var fp := b.local_center_px()
-			var beam_col := Color("ffae52") if b.kind == "colony_flak_turret" else Color("6cf2ff")
-			var dmg := 34.0 if b.kind == "colony_flak_turret" else 18.0
+			var beam_col := Color("ffae52") if is_flak else Color("6cf2ff")
+			var dmg := 34.0 if is_flak else 18.0
 			# 우선순위 1: 낙하 운석
 			if not active_meteors.is_empty():
 				var m: Dictionary = active_meteors[0]
@@ -1404,9 +1727,9 @@ func _step_hazards(dt: float) -> void:
 		ship.anim_t = float(ship.anim_t) + dt
 		var sp_pos: Vector2 = ship.pos
 		sp_pos.x += float(ship.vx) * dt
-		if sp_pos.x < 14.0 * CELL:
+		if sp_pos.x < 6.0 * CELL:
 			ship.vx = absf(float(ship.vx))
-		elif sp_pos.x > float(GRID_W - 14) * CELL:
+		elif sp_pos.x > float(GRID_W - 6) * CELL:
 			ship.vx = -absf(float(ship.vx))
 		ship.pos = sp_pos
 		ship.fire_cd = maxf(0.0, float(ship.fire_cd) - dt)
@@ -1422,13 +1745,10 @@ func _step_hazards(dt: float) -> void:
 			active_beams.append({"from": sp_pos + Vector2(0.0, 12.0), "to": target_b.local_center_px(), "color": Color("e066ff"), "ttl": 0.42})
 			active_impacts.append({"pos": target_b.local_center_px(), "radius": 20.0, "color": Color("e066ff"), "ttl": 0.4, "max_ttl": 0.4})
 
-	# 6) 질병 진행·전파 및 의무동 자동 치료
-	var medbays: Array[Building] = []
-	for b in buildings:
-		if b.kind == "colony_medbay" and power_efficiency >= 0.35:
-			medbays.append(b)
+	# 6) 질병 진행·전파 및 의무동 자동 치료 (캐시된 의무동 목록 사용)
+	var has_medbay := not _medbays_cache.is_empty() and power_efficiency >= 0.35
 	_medbay_cure_cd = maxf(0.0, _medbay_cure_cd - dt)
-	var can_cure := not medbays.is_empty() and _medbay_cure_cd <= 0.0
+	var can_cure := has_medbay and _medbay_cure_cd <= 0.0
 	var cured_this_tick := false
 
 	for c_dict in colonists:
@@ -1440,7 +1760,7 @@ func _step_hazards(dt: float) -> void:
 			if can_cure and not cured_this_tick:
 				c_dict.disease_progress = float(c_dict.disease_progress) - 28.0
 				c_dict.hp = minf(float(c_dict.max_hp), float(c_dict.hp) + 18.0)
-				active_beams.append({"from": medbays[0].local_center_px(), "to": c_dict.pos as Vector2, "color": Color("5effb8"), "ttl": 0.35})
+				active_beams.append({"from": _medbays_cache[0].local_center_px(), "to": c_dict.pos as Vector2, "color": Color("5effb8"), "ttl": 0.35})
 				cured_this_tick = true
 				if float(c_dict.disease_progress) <= 0.0:
 					c_dict.infected = false
@@ -1450,8 +1770,7 @@ func _step_hazards(dt: float) -> void:
 					diseases_cured += 1
 					_push_hazard_log("disease", "%s 질병 완치! (의무동 치료)" % str(c_dict.name), Color("66ffbc"))
 		else:
-			# 건강 시 의무동/정상 상태면 체력 회복
-			var heal_rate := 2.5 if not medbays.is_empty() else 0.8
+			var heal_rate := 2.5 if has_medbay else 0.8
 			if starvation_active:
 				c_dict.hp = maxf(15.0, float(c_dict.hp) - 2.6 * dt)
 			elif thermal_state != "normal":
@@ -1505,13 +1824,16 @@ func step(delta: float) -> void:
 	var target_temp := clampf(raw_target_temp, -12.0, 68.0)
 	avg_temp_c = lerpf(avg_temp_c, target_temp, clampf(dt * 0.35, 0.0, 1.0))
 
-	# 2) 거주민(최대 50명) 자율 이동 및 작업 시뮬레이션
-	var work_targets: Array[Vector2i] = []
-	var walk := compute_walkability()
-	for rc in (walk.reachable_room_cells as Array):
-		work_targets.append(rc as Vector2i)
-	for cc in (walk.corridor_cells as Array):
-		work_targets.append(cc as Vector2i)
+	# 2) 거주민(최대 50명) 자율 이동 및 작업 시뮬레이션 (캐시된 work_targets 사용)
+	if _work_targets_rev != revision:
+		_work_targets_cache.clear()
+		var walk := compute_walkability()
+		for rc in (walk.reachable_room_cells as Array):
+			_work_targets_cache.append(rc as Vector2i)
+		for cc in (walk.corridor_cells as Array):
+			_work_targets_cache.append(cc as Vector2i)
+		_work_targets_rev = revision
+	var work_targets := _work_targets_cache
 
 	_repath_accum += dt
 	var allow_repath := _repath_accum >= 0.35
@@ -1588,10 +1910,8 @@ func step(delta: float) -> void:
 	_rocket_timer -= dt
 	if _rocket_timer <= 0.0:
 		_rocket_timer = 6.5
-		for b in buildings:
-			if b.kind == "colony_launchpad" and power_efficiency > 0.4:
-				active_rockets.append({"pos": b.local_center_px() + Vector2(0.0, -24.0), "vel": Vector2(0.0, -90.0), "ttl": 2.4})
-				break
+		if not _launchpads_cache.is_empty() and power_efficiency > 0.4:
+			active_rockets.append({"pos": _launchpads_cache[0].local_center_px() + Vector2(0.0, -24.0), "vel": Vector2(0.0, -90.0), "ttl": 2.4})
 
 func export_snapshot() -> Dictionary:
 	var b_list: Array[Dictionary] = []
@@ -1614,15 +1934,18 @@ func restore_snapshot(snap: Dictionary, keep_planet: bool = true) -> void:
 		generate_planet(int(snap.planet_seed))
 	buildings.clear()
 	_cell_to_bldg.clear()
+	_uid_to_bldg.clear()
 	colonists.clear()
 	clear_hazards()
 	_next_uid = 1
 	_next_colonist_id = 1
 	for row_v in (snap.get("buildings", []) as Array):
 		var row: Dictionary = row_v
-		var b := Building.new(_next_uid, str(row.kind), Vector2i(int(row.x), int(row.y)), int(row.get("turn", 0)))
+		var k := str(row.kind)
+		var b := Building.new(_next_uid, k, Vector2i(int(row.x), int(row.y)), int(row.get("turn", 0)), building_spec(k))
 		_next_uid += 1
 		buildings.append(b)
+		_uid_to_bldg[b.uid] = b
 		for c in b.cells():
 			_cell_to_bldg[c] = b
 			if str(terrain.get(c, "sky")) != "sky":
@@ -1633,29 +1956,31 @@ func restore_snapshot(snap: Dictionary, keep_planet: bool = true) -> void:
 	alloy_stock = float(snap.get("alloy_stock", 220.0))
 	food_stock = float(snap.get("food_stock", 180.0))
 	water_stock = float(snap.get("water_stock", 180.0))
+	terrain_revision += 1
 	_on_topology_changed()
 	var want_pop := mini(MAX_POPULATION, int(snap.get("population", 8)))
 	recruit_colonist(want_pop, true)
+	rebuild_fog_visibility(true)
 
-## 3종 대형 콜로니 프리셋 (초기 전초기지 10명 / 심층 채굴 메가시티 32명 / 완전 자급 바이오돔 50명)
+## 3종 복층(1층·2층·3층 지표면) 콜로니 프리셋 (48×30 고밀도 행성)
 static func get_presets() -> Array[Dictionary]:
 	return [
 		{
 			"id": "outpost_alpha",
-			"name": "초기 착륙 전초기지 (10명)",
-			"desc": "지표 태양광·사령부·수직 리프트·초기 철/빙하 채굴망",
+			"name": "3층 지표 전초기지 (10명)",
+			"desc": "3층 지표 태양광·사령부 + 2층 거주·초기 채굴 복층 구조",
 			"population": 10,
 		},
 		{
 			"id": "subterranean_megacity",
-			"name": "심층 채굴 메가시티 (32명)",
-			"desc": "지표 발사대부터 40층 심층 지열·레이저 채굴까지 다층 거대 콜로니",
+			"name": "3층 복층 메가시티 (32명)",
+			"desc": "3층 지표 방공/발사대 · 2층 거주/생산 · 1층 심층 채굴/지열 완비",
 			"population": 32,
 		},
 		{
 			"id": "biosphere_50",
-			"name": "완전 자급 바이오돔 (50명 MAX)",
-			"desc": "최대 인구 50명 수용 · 식량/산소/전력 흑자 · 궤도 방공망 완비",
+			"name": "완전 자급 3층 바이오돔 (50명 MAX)",
+			"desc": "최대 인구 50명 수용 · 1~3층 완전 자급 · ONI 심층 광맥 탐사망",
 			"population": 50,
 		},
 	]
@@ -1664,6 +1989,7 @@ func load_preset(preset_id: String) -> bool:
 	generate_planet(planet_seed)
 	buildings.clear()
 	_cell_to_bldg.clear()
+	_uid_to_bldg.clear()
 	colonists.clear()
 	clear_hazards()
 	hazard_log.clear()
@@ -1677,111 +2003,109 @@ func load_preset(preset_id: String) -> bool:
 	water_stock = 260.0
 	oxygen_pct = 99.0
 
-	var cx := 39
-	var sy := SURFACE_Y
+	var cx := CENTER_X  # 24
+	var sy := SURFACE_Y # 8 (3층 지표면 기준)
 
-	# 공통 핵심 사령부 & 지표 태양광/에어록
-	_force_add("colony_hub", Vector2i(cx - 1, sy), 0)
-	_force_add("colony_solar", Vector2i(cx - 5, sy - 1), 0)
-	_force_add("colony_solar", Vector2i(cx + 3, sy - 1), 0)
-	_force_add("colony_airlock", Vector2i(cx - 2, sy + 1), 0)
-	_force_add("colony_airlock", Vector2i(cx + 2, sy + 1), 0)
-
-	# 1층 거주·생존 윙 (y = sy+1..sy+2)
+	# === 3층 (지표면: y = 6..11) ===
+	_force_add("colony_hub", Vector2i(cx - 1, sy), 0)       # 3x3 (y=8..10)
+	_force_add("colony_solar", Vector2i(cx - 5, sy - 1), 0) # y=7
+	_force_add("colony_solar", Vector2i(cx + 3, sy - 1), 0) # y=7
+	_force_add("colony_airlock", Vector2i(cx - 2, sy + 1), 0) # y=9
+	_force_add("colony_airlock", Vector2i(cx + 2, sy + 1), 0) # y=9
 	for dx in [-6, -5, -4, -3, 3, 4, 5, 6]:
-		_force_add("colony_corridor", Vector2i(cx + dx, sy + 1), 0)
-	_force_add("colony_quarters", Vector2i(cx - 6, sy + 2), 0)
-	_force_add("colony_o2_gen", Vector2i(cx - 4, sy + 2), 0)
-	_force_add("colony_hydroponics", Vector2i(cx + 3, sy + 2), 0)
-	_force_add("colony_water_pump", Vector2i(cx + 6, sy + 2), 0)
+		_force_add("colony_corridor", Vector2i(cx + dx, sy + 1), 0) # y=9
+	_force_add("colony_quarters", Vector2i(cx - 6, sy + 2), 0)    # y=10..11
+	_force_add("colony_o2_gen", Vector2i(cx - 4, sy + 2), 0)      # y=10..11
+	_force_add("colony_hydroponics", Vector2i(cx + 3, sy + 2), 0) # y=10..11
+	_force_add("colony_water_pump", Vector2i(cx + 6, sy + 2), 0)  # y=10..11
 
-	# 중앙 수직 리프트 갱도 (지하 1~2층)
-	for dy in range(3, 9, 2):
-		_force_add("colony_ladder", Vector2i(cx, sy + dy), 0)
+	# === 2층 (지하 중층: y = 12..19) ===
+	_force_add("colony_ladder", Vector2i(cx, sy + 3), 0) # y=11..12
+	_force_add("colony_ladder", Vector2i(cx, sy + 5), 0) # y=13..14
 	for dx in range(-6, 8):
 		if dx != 0:
-			_force_add("colony_corridor", Vector2i(cx + dx, sy + 6), 0)
-	_force_add("colony_drill", Vector2i(cx - 6, sy + 7), 0)
-	_force_add("colony_smelter", Vector2i(cx - 3, sy + 7), 0)
-	_force_add("colony_warehouse", Vector2i(cx + 2, sy + 7), 0)
-	_force_add("colony_drill", Vector2i(cx + 5, sy + 7), 0)
+			_force_add("colony_corridor", Vector2i(cx + dx, sy + 6), 0) # y=14
+	_force_add("colony_drill", Vector2i(cx - 6, sy + 7), 0)     # y=15..16
+	_force_add("colony_smelter", Vector2i(cx - 3, sy + 7), 0)   # y=15..16
+	_force_add("colony_warehouse", Vector2i(cx + 2, sy + 7), 0) # y=15..16
+	_force_add("colony_drill", Vector2i(cx + 5, sy + 7), 0)     # y=15..16
 
 	var target_pop := 10
 	if preset_id == "subterranean_megacity" or preset_id == "biosphere_50":
 		target_pop = 32
-		# 지표 방공 포탑 · 궤도 화물 발사대 · 관측 돔 · 통신탑
-		_force_add("colony_launchpad", Vector2i(cx - 9, sy - 2), 0)
-		_force_add("colony_flak_turret", Vector2i(cx + 7, sy - 1), 0)
-		_force_add("colony_shield_dome", Vector2i(cx - 11, sy - 1), 0)
-		_force_add("colony_comm_tower", Vector2i(cx + 9, sy - 1), 0)
-		_force_add("colony_dome_glass", Vector2i(cx - 4, sy), 0)
-		_force_add("colony_dome_glass", Vector2i(cx + 3, sy), 0)
-
-		# 좌우 확장 거주동 & 의무실 & 배터리
+		# 3층(지표면) 확장: 궤도 발사대 · 방공 포탑 · 방어막 돔 · 통신탑 · 관측 유리 돔
+		_force_add("colony_launchpad", Vector2i(cx - 9, sy - 2), 0)   # y=6..8
+		_force_add("colony_flak_turret", Vector2i(cx + 7, sy - 1), 0) # y=7..8
+		_force_add("colony_shield_dome", Vector2i(cx - 11, sy - 1), 0)# y=7..8
+		_force_add("colony_comm_tower", Vector2i(cx + 9, sy - 1), 0)  # y=7..8
+		_force_add("colony_dome_glass", Vector2i(cx - 4, sy), 0)      # y=8
+		_force_add("colony_dome_glass", Vector2i(cx + 3, sy), 0)      # y=8
 		for dx in [-10, -9, -8, -7, 7, 8, 9, 10]:
-			_force_add("colony_corridor", Vector2i(cx + dx, sy + 1), 0)
-		_force_add("colony_arcology", Vector2i(cx - 10, sy + 2), 0)
-		_force_add("colony_medbay", Vector2i(cx + 8, sy + 2), 0)
-		_force_add("colony_radiator", Vector2i(cx - 12, sy + 1), 0)
-		_force_add("colony_radiator", Vector2i(cx + 11, sy + 1), 0)
+			_force_add("colony_corridor", Vector2i(cx + dx, sy + 1), 0) # y=9
+		_force_add("colony_arcology", Vector2i(cx - 10, sy + 2), 0)     # y=10..11
+		_force_add("colony_medbay", Vector2i(cx + 8, sy + 2), 0)        # y=10..11
+		_force_add("colony_radiator", Vector2i(cx - 12, sy + 1), 0)     # y=9
+		_force_add("colony_radiator", Vector2i(cx + 11, sy + 1), 0)     # y=9
 
-		# 3층 생산·수경·원자로 덱 (y = sy+11)
-		for dy in range(9, 17, 2):
-			_force_add("colony_ladder", Vector2i(cx, sy + dy), 0)
+		# 2층(지하 중층) 좌우 확장: 조립 공장 · 추가 수경농장 · 거주동 · 축전지
+		for dx in [-11, -10, -9, -8, -7, 8, 9, 10, 11]:
+			_force_add("colony_conveyor", Vector2i(cx + dx, sy + 6), 0) # y=14
+		_force_add("colony_factory", Vector2i(cx - 11, sy + 7), 0)      # y=15..16
+		_force_add("colony_arcology", Vector2i(cx + 8, sy + 7), 0)      # y=15..16
+		_force_add("colony_battery", Vector2i(cx - 8, sy + 7), 0)       # y=15..16
+
+		# === 1층 (심층 코어: y = 20..29) ===
+		_force_add("colony_ladder", Vector2i(cx, sy + 7), 0)  # y=15..16
+		_force_add("colony_ladder", Vector2i(cx, sy + 9), 0)  # y=17..18
+		_force_add("colony_ladder", Vector2i(cx, sy + 11), 0) # y=19..20
 		for dx in range(-10, 11):
 			if dx != 0:
-				_force_add("colony_conveyor", Vector2i(cx + dx, sy + 12), 0)
-		_force_add("colony_factory", Vector2i(cx - 9, sy + 13), 0)
-		_force_add("colony_hydroponics", Vector2i(cx - 5, sy + 13), 0)
-		_force_add("colony_reactor", Vector2i(cx + 2, sy + 13), 0)
-		_force_add("colony_battery", Vector2i(cx + 5, sy + 13), 0)
-		_force_add("colony_arcology", Vector2i(cx + 8, sy + 13), 0)
+				_force_add("colony_conveyor", Vector2i(cx + dx, sy + 12), 0) # y=20 (1층 메인 데크)
+		_force_add("colony_laser_miner", Vector2i(cx - 9, sy + 13), 0) # y=21..22
+		_force_add("colony_reactor", Vector2i(cx - 5, sy + 13), 0)     # y=21..22
+		_force_add("colony_scanner", Vector2i(cx - 3, sy + 13), 0)     # y=21..22
+		_force_add("colony_o2_gen", Vector2i(cx + 2, sy + 13), 0)      # y=21..22
+		_force_add("colony_hydroponics", Vector2i(cx + 5, sy + 13), 0) # y=21..22
+		_force_add("colony_laser_miner", Vector2i(cx + 8, sy + 13), 0) # y=21..22
 
-		# 4층 심층 채굴 덱 (y = sy+18)
-		for dy in range(17, 25, 2):
-			_force_add("colony_ladder", Vector2i(cx, sy + dy), 0)
-		for dx in range(-8, 9):
-			if dx != 0:
-				_force_add("colony_corridor", Vector2i(cx + dx, sy + 19), 0)
-		_force_add("colony_laser_miner", Vector2i(cx - 7, sy + 20), 0)
-		_force_add("colony_scanner", Vector2i(cx - 3, sy + 20), 0)
-		_force_add("colony_o2_gen", Vector2i(cx + 2, sy + 20), 0)
-		_force_add("colony_laser_miner", Vector2i(cx + 5, sy + 20), 0)
-
-		# 최심층 지열 발전 샤프트 (y = sy+25..34 -> 마그마층 직결!)
-		for dy in range(25, 35, 2):
-			_force_add("colony_ladder", Vector2i(cx, sy + dy), 0)
+		# 1층 최심층 마그마 지열 발전 데크 (y=24..26)
+		_force_add("colony_ladder", Vector2i(cx, sy + 13), 0) # y=21..22
+		_force_add("colony_ladder", Vector2i(cx, sy + 15), 0) # y=23..24
 		for dx in [-4, -3, -2, -1, 1, 2, 3, 4]:
-			_force_add("colony_corridor", Vector2i(cx + dx, sy + 34), 0)
-		_force_add("colony_geothermal", Vector2i(cx - 4, sy + 35), 0)
-		_force_add("colony_geothermal", Vector2i(cx + 2, sy + 35), 0)
+			_force_add("colony_corridor", Vector2i(cx + dx, sy + 16), 0) # y=24
+		_force_add("colony_geothermal", Vector2i(cx - 4, sy + 17), 0)    # y=25..26
+		_force_add("colony_geothermal", Vector2i(cx + 2, sy + 17), 0)    # y=25..26
 
 	if preset_id == "biosphere_50":
 		target_pop = MAX_POPULATION
-		# 50명 완전 수용을 위한 추가 거주동·농장·산소·방공 확장
+		# 50명 MAX 완전 수용을 위한 3층·2층·1층 양측 윙 확장
 		for dx in [-14, -13, -12, -11, 11, 12, 13, 14]:
-			_force_add("colony_corridor", Vector2i(cx + dx, sy + 6), 0)
-		_force_add("colony_arcology", Vector2i(cx - 14, sy + 7), 0)
-		_force_add("colony_arcology", Vector2i(cx + 11, sy + 7), 0)
-		_force_add("colony_hydroponics", Vector2i(cx - 10, sy + 7), 0)
-		_force_add("colony_o2_gen", Vector2i(cx + 8, sy + 7), 0)
-		_force_add("colony_launchpad", Vector2i(cx + 12, sy - 2), 0)
-		_force_add("colony_flak_turret", Vector2i(cx - 14, sy - 1), 0)
-		_force_add("colony_reactor", Vector2i(cx - 13, sy + 13), 0)
-		_force_add("colony_radiator", Vector2i(cx - 10, sy + 11), 0)
+			_force_add("colony_corridor", Vector2i(cx + dx, sy + 1), 0) # 3층 y=9
+		_force_add("colony_arcology", Vector2i(cx - 14, sy + 2), 0)     # 수용 +12
+		_force_add("colony_arcology", Vector2i(cx + 11, sy + 2), 0)     # 수용 +12
+		_force_add("colony_launchpad", Vector2i(cx + 12, sy - 2), 0)    # 3층 동측 발사대
+		_force_add("colony_flak_turret", Vector2i(cx - 14, sy - 1), 0)  # 3층 서측 방공포탑
+		for dx in [-14, -13, -12, 12, 13, 14]:
+			_force_add("colony_corridor", Vector2i(cx + dx, sy + 6), 0) # 2층 y=14
+		_force_add("colony_hydroponics", Vector2i(cx - 14, sy + 7), 0)
+		_force_add("colony_o2_gen", Vector2i(cx + 12, sy + 7), 0)
+		_force_add("colony_radiator", Vector2i(cx - 10, sy + 11), 0)    # 1층 상단 냉각
 		_force_add("colony_radiator", Vector2i(cx + 9, sy + 11), 0)
 
+	terrain_revision += 1
 	_on_topology_changed()
 	recruit_colonist(target_pop, true)
+	rebuild_fog_visibility(true)
 	return true
 
 func _force_add(kind: String, anchor: Vector2i, turn: int) -> void:
-	var b := Building.new(_next_uid, kind, anchor, turn)
+	var b := Building.new(_next_uid, kind, anchor, turn, building_spec(kind))
 	for c in b.cells():
 		if not is_in_bounds(c) or _cell_to_bldg.has(c):
 			return
 	_next_uid += 1
 	buildings.append(b)
+	_uid_to_bldg[b.uid] = b
 	for c in b.cells():
 		_cell_to_bldg[c] = b
 		if str(terrain.get(c, "sky")) != "sky":
