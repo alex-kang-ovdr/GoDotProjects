@@ -6,13 +6,15 @@ extends RefCounted
 
 const BalanceData = preload("res://scripts/balance.gd")
 const ShipInteriorSimScript = preload("res://scripts/ship_interior_sim.gd")
+const BlueprintLibraryScript = preload("res://scripts/blueprint_library.gd")
+const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
 
 const CELL := 42.0
-const GRID_W := 36
-const GRID_H := 24
-const SURFACE_Y := 12
-const CENTER_X := 18
-const CENTER_Y := 12
+const GRID_W := 64
+const GRID_H := 40
+const SURFACE_Y := 20
+const CENTER_X := 32
+const CENTER_Y := 20
 const MAX_POPULATION := 50
 const FLOOR_LEVELS: Array[int] = [0, -1, -2]
 const SAVE_PATH := "user://colony_saves.json"
@@ -540,20 +542,40 @@ static func _resolve_spec_internal(kind: String) -> Dictionary:
 			out["heat"] = -22.0
 			out["thermal_ctrl"] = 18.0
 			out["summary"] = "표준 공유 파트 · 열교환/냉각 제어"
-		elif norm == "cosmo_flak" or norm == "cosmo_pd" or norm == "missile_launcher" or (not str(std_sp.get("weapon_type", "none")).is_empty() and str(std_sp.get("weapon_type", "none")) != "none"):
+		elif norm == "cosmo_reactor_small" or norm == "cosmo_reactor_med" or norm == "cosmo_reactor_large":
+			out["category"] = "power"
+			out["power"] = 36.0 if norm == "cosmo_reactor_small" else (64.0 if norm == "cosmo_reactor_med" else 110.0)
+			out["heat"] = 12.0 if norm == "cosmo_reactor_small" else 20.0
+			out["summary"] = "표준 공유 원자로 · 대용량 전력 공급"
+		elif norm == "battery" or norm == "cosmo_power_storage":
+			out["category"] = "power"
+			out["battery_cap"] = 120.0
+			out["summary"] = "표준 공유 축전지 · 전력 버퍼"
+		elif norm == "cosmo_cockpit" or norm == "core" or norm == "cosmo_control_med" or norm == "cosmo_control_small":
+			out["category"] = "habitat"
+			out["is_core"] = (norm == "cosmo_cockpit" or norm == "core" or norm == "cosmo_control_med")
+			out["housing"] = 6
+			out["power"] = 24.0
+			out["o2"] = 14.0
+			out["food"] = 6.0
+			out["water"] = 6.0
+			out["storage"] = 300.0
+			out["summary"] = "표준 공유 사령부 · 코어/생존 지원"
+		elif norm == "cosmo_flak" or norm == "cosmo_pd" or norm == "missile_launcher" or norm == "mini_missile_launcher" or (not str(std_sp.get("weapon_type", "none")).is_empty() and str(std_sp.get("weapon_type", "none")) != "none"):
 			out["category"] = "defense"
 			out["surface_only"] = true
 			out["defense_rating"] = 18.0
 			out["summary"] = "지표 전용 · 표준 공유 무기 포탑 (실전 발사체)"
-		elif int(std_sp.get("shield", 0)) > 0:
+		elif int(std_sp.get("shield", 0)) > 0 or "shield" in norm:
 			out["category"] = "defense"
+			out["surface_only"] = true
 			out["defense_rating"] = 30.0
 			out["summary"] = "표준 공유 방어막 생성기"
 		elif norm == "cosmo_sensor_array":
 			out["category"] = "defense"
 			out["mine_mult_bonus"] = 0.15
 			out["summary"] = "표준 공유 센서 · 시야 안개 탐사 반경 +15"
-		elif norm == "cosmo_crew_quarters":
+		elif norm == "cosmo_crew_quarters" or norm == "cosmo_crew_bunk":
 			out["category"] = "habitat"
 			out["housing"] = 6
 			out["summary"] = "표준 공유 숙소 · 수용 +6"
@@ -660,9 +682,9 @@ func generate_planet(seed_val: int = 42077) -> void:
 	floor_explored.clear()
 	floor_rooms.clear()
 	vertical_shafts = [
-		Vector2i(CENTER_X, CENTER_Y),      # 중앙 메인 수직 리프트 갱도 (0층↔-1층↔-2층)
-		Vector2i(CENTER_X - 9, CENTER_Y),  # 서측 광산 수직 갱도
-		Vector2i(CENTER_X + 9, CENTER_Y),  # 동측 광산 수직 갱도
+		Vector2i(CENTER_X, CENTER_Y),       # 중앙 메인 수직 리프트 갱도 (0층↔-1층↔-2층)
+		Vector2i(CENTER_X - 14, CENTER_Y),  # 서측 광산 수직 갱도
+		Vector2i(CENTER_X + 14, CENTER_Y),  # 동측 광산 수직 갱도
 	]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_val
@@ -759,10 +781,10 @@ func _carve_dungeon_floor(z: int, rng: RandomNumberGenerator) -> void:
 		_carve_chamfered_room(t_map, m_map, r)
 
 	# 2) 추가 지하 동굴 포켓 시도 배치 (지하층의 ~75-85%는 빽빽한 ONI 암석으로 채우고, 3D 연결 자연 동굴만 조각!)
-	var attempts := 7 if z == -1 else 8
+	var attempts := 14 if z == -1 else 16
 	for _a in range(attempts):
-		var rw := rng.randi_range(3, 5)
-		var rh := rng.randi_range(3, 4)
+		var rw := rng.randi_range(4, 6)
+		var rh := rng.randi_range(3, 5)
 		var rx := rng.randi_range(3, GRID_W - rw - 4)
 		var ry := rng.randi_range(3, GRID_H - rh - 4)
 		var room := Rect2i(rx, ry, rw, rh)
@@ -1013,6 +1035,9 @@ func can_remove_building(b: Building) -> bool:
 
 func can_place(kind: String, anchor: Vector2i, turn: int = 0, overwrite: bool = false, z: int = 999) -> bool:
 	var fz := active_floor if z == 999 else z
+	# 콜로니 모드는 이동 불가 고정 요새: 엔진·추진기 파트 배치 금지!
+	if CombatRuntimeScript.is_engine_or_thruster_kind(kind):
+		return false
 	if not BUILDINGS.has(kind) and not BalanceData.MODULES.has(BalanceData.normalize_kind(kind)):
 		return false
 	var sp := building_spec(kind)
@@ -1512,9 +1537,9 @@ func _recompute_economy_rates() -> void:
 	# 7대 위험요소 상태 플래그 갱신 (자원 부족 · 식량 부족 · 온도 관리)
 	starvation_active = (food_stock <= 0.8 and colonists.size() > 0)
 	shortage_flags["power"] = (p_dem > 0.01 and power_efficiency < 0.85 and battery_stored <= 2.0)
-	shortage_flags["ore"] = (ore_stock < 20.0 and ore_net_rate <= 0.0)
-	shortage_flags["alloy"] = (alloy_stock < 15.0 and alloy_net_rate <= 0.0)
-	shortage_flags["water"] = (water_stock < 20.0 and water_net_rate <= 0.0)
+	shortage_flags["ore"] = (ore_stock < 15.0) or (ore_stock < 25.0 and ore_net_rate <= 0.0)
+	shortage_flags["alloy"] = (alloy_stock < 12.0) or (alloy_stock < 20.0 and alloy_net_rate <= 0.0)
+	shortage_flags["water"] = (water_stock < 15.0) or (water_stock < 25.0 and water_net_rate <= 0.0)
 	shortage_flags["oxygen"] = (oxygen_pct < 55.0 or (oxygen_pct < 75.0 and o2_net_rate < -0.5))
 	shortage_flags["food"] = starvation_active or (food_stock < 25.0 and food_net_rate < 0.0)
 	if avg_temp_c >= 38.0:
@@ -2275,86 +2300,79 @@ func load_preset(preset_id: String) -> bool:
 	water_stock = 260.0
 	oxygen_pct = 99.0
 
-	var cx := CENTER_X # 18
-	var cy := CENTER_Y # 12
+	var cx := CENTER_X
+	var cy := CENTER_Y
 
 	# =========================================================================
-	# 0층 (지상층 · 지표면 타일 전용): 사령부 · 태양광 · 방공 · 발사대 · 수직 갱도 입구
+	# 0층 (지표면): BlueprintLibrary 초거대 함선 프리셋 그대로 사용 (엔진·추진기만 제거!)
 	# =========================================================================
-	_force_add("colony_hub", Vector2i(cx - 1, cy - 3), 0, 0)       # 3x3 (y=9..11)
-	_force_add("colony_ladder", Vector2i(cx, cy), 0, 0)            # 1x2 중앙 수직 갱도 (18,12)
-	for dx in [-4, -3, -2, -1, 1, 2, 3, 4]:
-		_force_add("colony_corridor", Vector2i(cx + dx, cy), 0, 0)
-	_force_add("colony_airlock", Vector2i(cx - 5, cy), 0, 0)
-	_force_add("colony_airlock", Vector2i(cx + 5, cy), 0, 0)
-	_force_add("colony_solar", Vector2i(cx - 5, cy - 2), 0, 0)     # 3x1
-	_force_add("colony_solar", Vector2i(cx + 3, cy - 2), 0, 0)     # 3x1
-	_force_add("colony_quarters", Vector2i(cx - 4, cy + 1), 0, 0)  # 2x1 표준 파트
-	_force_add("colony_warehouse", Vector2i(cx + 2, cy + 1), 0, 0) # 2x2 표준 파트
+	var ship_preset_id := "colossal_dreadnought"
+	if preset_id == "outpost_alpha":
+		ship_preset_id = "colossal_carrier_bastion"
+	elif preset_id == "biosphere_50":
+		ship_preset_id = "super_behemoth_15x"
+	var ship_preset: Dictionary = BlueprintLibraryScript.get_preset_by_id(ship_preset_id)
+	if not ship_preset.is_empty():
+		var raw_parts: Array = ship_preset.get("parts", [])
+		for p_v in raw_parts:
+			var pd: Dictionary = p_v
+			var pk := str(pd.get("kind", "cosmo_armor"))
+			# 엔진 · 추진기 · 하이퍼드라이브 완전 제거!
+			if CombatRuntimeScript.is_engine_or_thruster_kind(pk):
+				continue
+			var anchor := Vector2i(cx + int(pd.get("x", 0)), cy + int(pd.get("y", 0)))
+			_force_add(pk, anchor, int(pd.get("turn", 0)), 0)
+	if buildings_on_floor(0).is_empty():
+		_force_add("colony_hub", Vector2i(cx - 1, cy - 1), 0, 0)
 
 	# =========================================================================
-	# -1층 (지하 1층 · ONI 지질 + 마인크래프트 던전 동굴): 거주·생존·제련·초기 채굴
+	# -1층 (B1F · ONI 암석 가득 + 3D 동굴): 거주·생존·제련·채굴
 	# =========================================================================
-	_force_add("colony_ladder", Vector2i(cx, cy), 0, -1)           # 0층과 수직 정렬 (18,12)!
+	_force_add("colony_ladder", Vector2i(cx, cy), 0, -1)
 	for dx in range(-6, 7):
 		if dx != 0:
 			_force_add("colony_corridor", Vector2i(cx + dx, cy), 0, -1)
-	_force_add("colony_quarters", Vector2i(cx - 6, cy - 1), 0, -1)    # 2x1
-	_force_add("colony_o2_gen", Vector2i(cx - 4, cy - 2), 0, -1)      # 2x2
-	_force_add("colony_hydroponics", Vector2i(cx + 2, cy - 2), 0, -1) # 3x2
-	_force_add("colony_water_pump", Vector2i(cx + 5, cy - 2), 0, -1)  # 2x2
-	_force_add("colony_drill", Vector2i(cx - 6, cy + 1), 0, -1)       # 2x1 표준 파트
-	_force_add("colony_smelter", Vector2i(cx - 3, cy + 1), 0, -1)     # 2x2
-	_force_add("colony_medbay", Vector2i(cx + 2, cy + 1), 0, -1)      # 2x2
-	_force_add("colony_drill", Vector2i(cx + 5, cy + 1), 0, -1)       # 2x1 표준 파트
+	_force_add("colony_quarters", Vector2i(cx - 6, cy - 1), 0, -1)
+	_force_add("colony_o2_gen", Vector2i(cx - 4, cy - 2), 0, -1)
+	_force_add("colony_hydroponics", Vector2i(cx + 2, cy - 2), 0, -1)
+	_force_add("colony_water_pump", Vector2i(cx + 5, cy - 2), 0, -1)
+	_force_add("colony_drill", Vector2i(cx - 6, cy + 1), 0, -1)
+	_force_add("colony_smelter", Vector2i(cx - 3, cy + 1), 0, -1)
+	_force_add("colony_medbay", Vector2i(cx + 2, cy + 1), 0, -1)
+	_force_add("colony_drill", Vector2i(cx + 5, cy + 1), 0, -1)
 
 	# =========================================================================
-	# -2층 (지하 2층 · ONI 심층 어비설라이트/마그마 코어): 수직 갱도 진입점
+	# -2층 (B2F · ONI 심층 어비설라이트/마그마 코어): 수직 갱도 진입점
 	# =========================================================================
-	_force_add("colony_ladder", Vector2i(cx, cy), 0, -2)              # -1층과 수직 정렬 (18,12)!
+	_force_add("colony_ladder", Vector2i(cx, cy), 0, -2)
 	for dx in [-3, -2, -1, 1, 2, 3]:
 		_force_add("colony_corridor", Vector2i(cx + dx, cy), 0, -2)
 
 	var target_pop := 10
 	if preset_id == "subterranean_megacity" or preset_id == "biosphere_50":
 		target_pop = 32
-		# 0층 (지상층) 방어·표준 무기 포탑·궤도 수출 확장
-		_force_add("colony_launchpad", Vector2i(cx - 8, cy - 2), 0, 0)    # 2x2
-		_force_add("colony_shield_dome", Vector2i(cx - 8, cy + 1), 0, 0)  # 2x2
-		_force_add("colony_flak_turret", Vector2i(cx + 6, cy - 2), 0, 0)  # 2x1 (cosmo_flak)
-		_force_add("laser", Vector2i(cx - 6, cy - 3), 0, 0)               # 표준 무기 laser 공유 배치!
-		_force_add("cosmo_pd", Vector2i(cx + 5, cy - 3), 0, 0)            # 표준 무기 cosmo_pd 공유 배치!
-		_force_add("colony_comm_tower", Vector2i(cx + 6, cy + 1), 0, 0)   # 2x2
-		_force_add("colony_dome_glass", Vector2i(cx - 4, cy - 4), 0, 0)   # 2x1
-		_force_add("colony_dome_glass", Vector2i(cx + 3, cy - 4), 0, 0)   # 2x1
-		_force_add("colony_radiator", Vector2i(cx - 2, cy + 2), 0, 0)     # 2x1
-		_force_add("colony_radiator", Vector2i(cx + 4, cy + 3), 0, 0)     # 2x1
-
-		# -1층 (지하 1층) 대형 거주동·공장·배터리 확장
+		# -1층 (B1F) 대형 거주동·공장·배터리 확장
 		for dx in [-9, -8, -7, 7, 8, 9]:
 			_force_add("colony_conveyor", Vector2i(cx + dx, cy), 0, -1)
-		_force_add("colony_arcology", Vector2i(cx - 9, cy - 2), 0, -1)    # 3x2 (+12)
-		_force_add("colony_factory", Vector2i(cx - 9, cy + 1), 0, -1)     # 3x2
-		_force_add("colony_arcology", Vector2i(cx + 7, cy - 2), 0, -1)    # 3x2 (+12)
-		_force_add("colony_battery", Vector2i(cx + 7, cy + 1), 0, -1)     # 2x1
+		_force_add("colony_arcology", Vector2i(cx - 9, cy - 2), 0, -1)
+		_force_add("colony_factory", Vector2i(cx - 9, cy + 1), 0, -1)
+		_force_add("colony_arcology", Vector2i(cx + 7, cy - 2), 0, -1)
+		_force_add("colony_battery", Vector2i(cx + 7, cy + 1), 0, -1)
 
-		# -2층 (지하 2층 심층 코어) 심층 레이저 채굴·핵융합 원자로·광맥 스캐너·마그마 지열
+		# -2층 (B2F 심층 코어) 심층 레이저 채굴·핵융합 원자로·광맥 스캐너·마그마 지열
 		for dx in [-8, -7, -6, -5, -4, 4, 5, 6, 7, 8]:
 			_force_add("colony_conveyor", Vector2i(cx + dx, cy), 0, -2)
-		_force_add("colony_laser_miner", Vector2i(cx - 8, cy - 1), 0, -2) # 2x1
-		_force_add("colony_reactor", Vector2i(cx - 5, cy - 2), 0, -2)     # 2x2
-		_force_add("colony_scanner", Vector2i(cx - 3, cy - 2), 0, -2)     # 2x2 (시야 반경 13!)
-		_force_add("colony_geothermal", Vector2i(cx + 2, cy - 2), 0, -2)  # 2x2
-		_force_add("colony_geothermal", Vector2i(cx + 5, cy - 2), 0, -2)  # 2x2
-		_force_add("colony_laser_miner", Vector2i(cx + 7, cy + 1), 0, -2) # 2x1
-		_force_add("colony_o2_gen", Vector2i(cx - 5, cy + 1), 0, -2)      # 2x2
-		_force_add("colony_hydroponics", Vector2i(cx + 2, cy + 1), 0, -2) # 3x2
+		_force_add("colony_laser_miner", Vector2i(cx - 8, cy - 1), 0, -2)
+		_force_add("colony_reactor", Vector2i(cx - 5, cy - 2), 0, -2)
+		_force_add("colony_scanner", Vector2i(cx - 3, cy - 2), 0, -2)
+		_force_add("colony_geothermal", Vector2i(cx + 2, cy - 2), 0, -2)
+		_force_add("colony_geothermal", Vector2i(cx + 5, cy - 2), 0, -2)
+		_force_add("colony_laser_miner", Vector2i(cx + 7, cy + 1), 0, -2)
+		_force_add("colony_o2_gen", Vector2i(cx - 5, cy + 1), 0, -2)
+		_force_add("colony_hydroponics", Vector2i(cx + 2, cy + 1), 0, -2)
 
 	if preset_id == "biosphere_50":
 		target_pop = MAX_POPULATION
-		# 50명 MAX 수용을 위한 3개 층 균형 증설
-		_force_add("colony_launchpad", Vector2i(cx + 9, cy - 2), 0, 0)
-		_force_add("colony_flak_turret", Vector2i(cx - 10, cy), 0, 0)
 		_force_add("colony_arcology", Vector2i(cx - 9, cy + 4), 0, -1)
 		_force_add("colony_arcology", Vector2i(cx + 6, cy + 4), 0, -1)
 		_force_add("colony_hydroponics", Vector2i(cx - 3, cy + 4), 0, -1)

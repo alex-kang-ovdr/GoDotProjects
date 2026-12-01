@@ -25,9 +25,10 @@ const TrackingVisual = preload("res://scripts/target_tracking_visual.gd")
 const CombatFxScript = preload("res://scripts/combat_fx.gd")
 const CosmoteerSfxScript = preload("res://scripts/cosmoteer_sfx.gd")
 const CosmoteerWeaponRigsScript = preload("res://scripts/cosmoteer_weapon_rigs.gd")
+const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
 
 const MAX_UNDO_HISTORY := 50
-const SYMMETRY_CENTER_X := 18
+const SYMMETRY_CENTER_X := 32
 const TARGET_LOCK_HOLD_SET_SEC := 0.25
 const TARGET_LOCK_ACQUIRE_DURATION := 0.85
 const ENEMY_PRESET_POOL := ["starter", "laser_destroyer", "deck_cruiser", "rail_sniper"]
@@ -409,11 +410,23 @@ class ColonyBuildingsLayer extends Node2D:
 				draw_rect(r.grow(-3.0), Color(0.28, 0.94, 0.62, 0.14), true)
 				draw_rect(r.grow(-3.0), Color(0.36, 0.98, 0.72, 0.36), false, 1.0)
 
-		# 4. 현재 층(active_floor) 건물만 렌더링 (원본 종횡비 고정 · 이미지 늘리기 0% · 더미 텍스처 지원!)
+		# 4. 현재 층(active_floor) 건물 렌더링
+		# 지표면(0F) 표준 파트(ShipBody)는 실전 surface_colony_ship(ShipBody)이 직접 렌더링하므로 중복 렌더 생략!
 		for b in sim.buildings:
 			if b.floor_z != fz:
 				continue
 			var sp := b.spec()
+			if fz == 0 and owner_mode.surface_colony_ship != null and not bool(sp.get("use_dummy_texture", false)) and not str(sp.get("std_kind", "")).is_empty():
+				if b.uid == owner_mode.selected_installed_uid:
+					var cs_sel := b.cells()
+					var mn_s := Vector2i(999, 999)
+					var mx_s := Vector2i(-999, -999)
+					for bc in cs_sel:
+						mn_s.x = mini(mn_s.x, bc.x); mn_s.y = mini(mn_s.y, bc.y)
+						mx_s.x = maxi(mx_s.x, bc.x); mx_s.y = maxi(mx_s.y, bc.y)
+					var r_sel := Rect2((Vector2(mn_s) - Vector2(0.5, 0.5)) * cell, Vector2(mx_s - mn_s + Vector2i.ONE) * cell)
+					draw_rect(r_sel.grow(2.0), Color("52e8ff"), false, 2.6)
+				continue
 			var cs := b.cells()
 			var min_c := Vector2i(999, 999)
 			var max_c := Vector2i(-999, -999)
@@ -747,8 +760,8 @@ var dynamic_layer: ColonyDynamicLayer
 var combat_fx: CombatFxLayer
 var cosmo_sfx: CosmoteerSfx
 
-# 일반 전투모드 동일 실전 전투 상태 (이동 조작만 없음!)
-var _colony_anchor_body: ShipBody
+# 일반 전투모드 동일 실전 전투 상태 (SSOT CombatRuntime 공용 · 이동 조작만 없음!)
+var surface_colony_ship: ShipBody
 var active_enemies: Array[EnemyShip] = []
 var selected_target_enemy: EnemyShip = null
 var target_lock_stage: int = TrackingVisual.LockStage.NONE
@@ -756,9 +769,9 @@ var target_lock_progress: float = 0.0
 var _target_lock_hold_timer: float = 0.0
 var _target_lock_flash_timer: float = 0.0
 var _target_lock_anim_time: float = 0.0
-var _weapon_cooldowns: Dictionary = {} # building uid -> float cooldown remaining
+var _ram_cooldowns: Dictionary = {}
+var _last_ship_sync_rev: int = -1
 var _enemy_spawn_cursor: int = 0
-var _enemy_fire_accum: float = 0.0
 
 var selected_category: String = "structure"
 var selected_kind: String = "colony_corridor"
@@ -884,7 +897,7 @@ func _ready() -> void:
 	cosmo_sfx = CosmoteerSfxScript.new()
 	add_child(cosmo_sfx)
 
-	_setup_colony_anchor_body()
+	_setup_surface_colony_ship()
 
 	dynamic_layer = ColonyDynamicLayer.new()
 	dynamic_layer.owner_mode = self
@@ -930,19 +943,52 @@ func _ready() -> void:
 	if get_viewport() != null and not get_viewport().size_changed.is_connected(_sync_responsive_layout):
 		get_viewport().size_changed.connect(_sync_responsive_layout)
 
-func _setup_colony_anchor_body() -> void:
-	_colony_anchor_body = ShipBodyScript.new()
-	_colony_anchor_body.name = "ColonyAnchorBody"
-	_colony_anchor_body.freeze = true
-	_colony_anchor_body.visible = false
-	_colony_anchor_body.collision_layer = 0
-	_colony_anchor_body.collision_mask = 0
-	_colony_anchor_body.position = Vector2(float(ColonySimScript.CENTER_X) * ColonySimScript.CELL, float(ColonySimScript.CENTER_Y) * ColonySimScript.CELL)
-	combat_layer.add_child(_colony_anchor_body)
-	var core := _colony_anchor_body.model.add("cosmo_cockpit", Vector2i.ZERO)
-	core.hp = 99999.0
-	core.max_hp = 99999.0
-	_colony_anchor_body.hull_bound_radius = 120.0
+func _setup_surface_colony_ship() -> void:
+	surface_colony_ship = ShipBodyScript.new()
+	surface_colony_ship.name = "SurfaceColonyFortressShip"
+	surface_colony_ship.freeze = true
+	surface_colony_ship.freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
+	surface_colony_ship.gravity_scale = 0.0
+	surface_colony_ship.collision_layer = 1
+	surface_colony_ship.collision_mask = 1
+	surface_colony_ship.contact_monitor = true
+	surface_colony_ship.max_contacts_reported = 16
+	surface_colony_ship.position = Vector2(float(ColonySimScript.CENTER_X) * ColonySimScript.CELL, float(ColonySimScript.CENTER_Y) * ColonySimScript.CELL)
+	combat_layer.add_child(surface_colony_ship)
+	sync_surface_colony_ship_from_sim(true)
+
+## sim.buildings_on_floor(0) ↔ 실전 고정 ShipBody(surface_colony_ship) 1:1 SSOT 동기화
+## 초거대 함선 프리셋(엔진·추진기 제거) 선체·충돌체·방어막·무기 포탑이 일반 전투모드와 100% 동일하게 동작한다!
+func sync_surface_colony_ship_from_sim(force: bool = false) -> void:
+	if surface_colony_ship == null or sim == null:
+		return
+	if not force and _last_ship_sync_rev == sim.revision:
+		return
+	_last_ship_sync_rev = sim.revision
+	surface_colony_ship.model.parts.clear()
+	surface_colony_ship.model.diagonal_45 = false
+	var cx := ColonySimScript.CENTER_X
+	var cy := ColonySimScript.CENTER_Y
+	for b in sim.buildings:
+		if b.floor_z != 0:
+			continue
+		var sp := b.spec()
+		var std_k := str(sp.get("std_kind", ""))
+		if std_k.is_empty() or CombatRuntimeScript.is_engine_or_thruster_kind(std_k):
+			continue
+		var local_c := Vector2i(b.cell.x - cx, b.cell.y - cy)
+		surface_colony_ship.model.add(std_k, local_c, b.quarter_turn)
+	if surface_colony_ship.model.core_part() == null:
+		surface_colony_ship.model.add("cosmo_cockpit", Vector2i.ZERO, 0)
+	surface_colony_ship.shield_layers = surface_colony_ship.model.shield_capacity()
+	surface_colony_ship.gravity_scale = 0.0
+	surface_colony_ship.collision_layer = 1
+	surface_colony_ship.collision_mask = 1
+	surface_colony_ship.render_view_mode = view_mode if view_mode in ["interior", "exterior", "crew_walk", "power", "cooling"] else "interior"
+	surface_colony_ship.refresh_mass()
+	surface_colony_ship.rebuild_exhaust_particles()
+	surface_colony_ship.rebuild_voxel_renderer()
+	surface_colony_ship.queue_redraw()
 
 func clear_hover_preview() -> void:
 	if has_hover_cell:
@@ -984,6 +1030,7 @@ func _sync_retained_layers(force: bool = false) -> void:
 			buildings_layer.queue_redraw()
 	if combat_layer != null:
 		combat_layer.visible = (sim.active_floor == 0)
+	sync_surface_colony_ship_from_sim(force)
 
 func _process(delta: float) -> void:
 	if sim != null:
@@ -1011,52 +1058,33 @@ func _process(delta: float) -> void:
 # ==============================================================================
 
 func spawn_preset_enemy_ship(preset_id: String = "") -> EnemyShip:
-	if combat_layer == null or _colony_anchor_body == null:
+	if combat_layer == null or surface_colony_ship == null:
 		return null
 	var presets := BlueprintLibraryScript.get_presets()
 	var chosen_id := preset_id
 	if chosen_id.is_empty():
 		chosen_id = ENEMY_PRESET_POOL[_enemy_spawn_cursor % ENEMY_PRESET_POOL.size()]
 		_enemy_spawn_cursor += 1
-	var preset: Dictionary = {}
-	for pr in presets:
-		if str(pr.get("id", "")) == chosen_id:
-			preset = pr
-			break
+	var preset: Dictionary = BlueprintLibraryScript.get_preset_by_id(chosen_id)
 	if preset.is_empty() and not presets.is_empty():
 		preset = presets[0]
 
 	var enemy := EnemyShipScript.new()
 	var cell := ColonySimScript.CELL
 	var side := -1.0 if (_enemy_spawn_cursor % 2 == 1) else 1.0
-	var spawn_x := float(ColonySimScript.CENTER_X) * cell + side * (cell * 11.5)
-	var spawn_y := float(4 + (_enemy_spawn_cursor % 3) * 4) * cell
+	var spawn_x := float(ColonySimScript.CENTER_X) * cell + side * (cell * 20.0)
+	var spawn_y := float(6 + (_enemy_spawn_cursor % 3) * 5) * cell
 	enemy.position = Vector2(spawn_x, spawn_y)
-	enemy.rotation = (Vector2(float(ColonySimScript.CENTER_X) * cell, float(ColonySimScript.CENTER_Y) * cell) - enemy.position).angle()
+	enemy.rotation = (surface_colony_ship.position - enemy.position).angle()
 	combat_layer.add_child(enemy)
 
-	# BlueprintLibrary 실제 함선 프리셋 그대로 조립 (일반 전투/빌드모드 표준 파트 100% 동일!)
+	# SSOT CombatRuntime으로 BlueprintLibrary 프리셋 그대로 조립 (일반 전투모드 100% 동일!)
 	enemy.setup(2 + (_enemy_spawn_cursor % 3), "", "aggressive")
-	enemy.model.parts.clear()
-	enemy.model.diagonal_45 = bool(preset.get("diagonal_45", false))
-	var parts_arr: Array = preset.get("parts", [])
-	for p_v in parts_arr:
-		var pd: Dictionary = p_v
-		var added := enemy.model.add(str(pd.get("kind", "armor")), Vector2i(int(pd.get("x", 0)), int(pd.get("y", 0))), int(pd.get("turn", 0)))
-		if added != null:
-			added.hp = added.max_hp * 0.72
-	var core := enemy.model.core_part()
-	if core == null:
-		core = enemy.model.add("cosmo_cockpit", Vector2i.ZERO)
+	CombatRuntimeScript.apply_blueprint_to_ship(enemy, preset, false, 0.78)
 	enemy.enemy_name = str(preset.get("name", "RAIDER")).split(" (")[0]
 	enemy.ship_class_label = "침공 프리셋 함선"
-	enemy.shield_layers = enemy.model.shield_capacity()
-	enemy.refresh_mass()
-	enemy.rebuild_exhaust_particles()
-	enemy.rebuild_voxel_renderer()
-	enemy.target_ship = _colony_anchor_body
+	enemy.target_ship = surface_colony_ship
 	enemy.begin_attack()
-	enemy.queue_redraw()
 	active_enemies.append(enemy)
 	_sync_sim_alien_fleet_summary()
 	return enemy
@@ -1116,17 +1144,7 @@ func select_enemy_target(enemy: EnemyShip) -> void:
 func nearest_enemy_at(world_point: Vector2, pad: float = 28.0) -> EnemyShip:
 	if sim == null or sim.active_floor != 0:
 		return null
-	var best: EnemyShip = null
-	var best_d := INF
-	for e in active_enemies:
-		if not is_instance_valid(e) or e.is_destroying or not e.alive():
-			continue
-		var r := maxf(36.0, e.hull_bound_radius) + pad
-		var d := e.global_position.distance_to(world_point)
-		if d <= r and d < best_d:
-			best_d = d
-			best = e
-	return best
+	return CombatRuntimeScript.nearest_enemy_at(active_enemies, world_point, pad)
 
 func _step_target_lock(delta: float) -> void:
 	_target_lock_anim_time += delta
@@ -1150,37 +1168,25 @@ func _step_target_lock(delta: float) -> void:
 	else:
 		target_lock_stage = TrackingVisual.LockStage.ACQUIRING
 
-func _spawn_colony_projectile(info: Dictionary) -> Projectile:
-	if combat_layer == null or info.is_empty():
-		return null
-	var proj: Projectile = ProjectileScript.new()
-	combat_layer.add_child(proj)
-	proj.setup(info)
-	return proj
-
-func _pick_surface_building_near(world_pos: Vector2) -> ColonySimScript.Building:
-	var best: ColonySimScript.Building = null
-	var best_d := INF
-	for b in sim.buildings:
-		if b.floor_z != 0:
-			continue
-		var d := b.local_center_px().distance_squared_to(world_pos)
-		if d < best_d:
-			best_d = d
-			best = b
-	return best
-
 func _step_colony_combat(delta: float) -> void:
-	if sim == null or delta <= 0.0:
+	if sim == null or surface_colony_ship == null or delta <= 0.0:
 		return
 	var dt := minf(delta, 0.08) * maxf(sim.sim_speed, 0.0)
 	_step_target_lock(delta)
 	if dt <= 0.0:
 		return
 
-	# 1) 살아있는 프리셋 적 함선 정리 및 0F 콜로니 구조물 공격 (일반 전투모드 fire_primary_weapons 재사용!)
-	var center_px := Vector2(float(ColonySimScript.CENTER_X) * ColonySimScript.CELL, float(ColonySimScript.CENTER_Y) * ColonySimScript.CELL)
-	_enemy_fire_accum += dt
+	var audio_on := (sim.active_floor == 0)
+	var center_px := surface_colony_ship.global_position
+
+	# 1) 충각 쿨다운 감소 + 함선 간(요새↔적함선, 적함선↔적함선) 실전 물리 충돌/충각 처리 (SSOT CombatRuntime!)
+	for rk in _ram_cooldowns.keys():
+		var left := float(_ram_cooldowns[rk]) - dt
+		if left <= 0.0:
+			_ram_cooldowns.erase(rk)
+		else:
+			_ram_cooldowns[rk] = left
+
 	for ei in range(active_enemies.size() - 1, -1, -1):
 		var enemy: EnemyShip = active_enemies[ei]
 		if not is_instance_valid(enemy) or not enemy.alive():
@@ -1189,33 +1195,34 @@ func _step_colony_combat(delta: float) -> void:
 				enemy.queue_free()
 			active_enemies.remove_at(ei)
 			continue
-		# 적 함선이 맵 밖으로 너무 벗어나지 않도록 0F 상공 선회 유지
+		# 적 함선이 대형 64×40 지표면 맵 밖으로 벗어나지 않도록 상공 선회 유지
 		var off := enemy.global_position - center_px
-		if off.length() > 740.0:
-			enemy.global_position = center_px + off.normalized() * 720.0
-		var tgt_b := _pick_surface_building_near(enemy.global_position)
-		if tgt_b != null and enemy.ready_to_fire():
-			var shots := enemy.fire_primary_weapons(tgt_b.local_center_px())
-			var played_sfx := ""
-			for shot in shots:
-				shot["team"] = "enemy"
-				_spawn_colony_projectile(shot)
-				if played_sfx.is_empty():
-					played_sfx = CosmoteerSfxScript.sfx_for_weapon_kind(str(shot.get("kind", "laser")))
-				if combat_fx != null:
-					combat_fx.spawn_muzzle_for_shot(shot, (shot.velocity as Vector2) - enemy.linear_velocity)
-			if not played_sfx.is_empty() and cosmo_sfx != null and sim.active_floor == 0:
-				cosmo_sfx.play(played_sfx)
+		if off.length() > 1240.0:
+			enemy.global_position = center_px + off.normalized() * 1200.0
+		# 적 함선 실전 주무장 사격 (SSOT CombatRuntime!)
+		if enemy.ready_to_fire():
+			CombatRuntimeScript.fire_ship_primary(enemy, center_px, combat_layer, combat_fx, cosmo_sfx, "enemy", audio_on)
+		# 콜로니 초거대 함선 요새 ↔ 적 함선 실전 충각 충돌 (일반 전투모드 100% 동일!)
+		var ram_res := CombatRuntimeScript.resolve_ship_ramming_pair(surface_colony_ship, enemy, _ram_cooldowns, combat_fx if audio_on else null, false)
+		if bool(ram_res.get("b_destroyed", false)):
+			sim.record_enemy_ship_killed(enemy.global_position, enemy.enemy_name)
+			if selected_target_enemy == enemy:
+				selected_target_enemy = null
+				_reset_target_lock()
+			active_enemies.remove_at(ei)
+			enemy.queue_free()
+			continue
+
+	# 적 함선 ↔ 적 함선 상호 충돌·충각 처리 (우주선끼리 충돌 그대로 적용!)
+	for i in range(active_enemies.size()):
+		for j in range(i + 1, active_enemies.size()):
+			var ea: EnemyShip = active_enemies[i]
+			var eb: EnemyShip = active_enemies[j]
+			if is_instance_valid(ea) and is_instance_valid(eb):
+				CombatRuntimeScript.resolve_ship_ramming_pair(ea, eb, _ram_cooldowns, combat_fx if audio_on else null, true)
 	_sync_sim_alien_fleet_summary()
 
-	# 2) 콜로니 무기 파트(Balance.WEAPONS 공유!) 실전 발사체(Projectile) 자동/지정 타겟 사격
-	for k in _weapon_cooldowns.keys():
-		var rem := float(_weapon_cooldowns[k]) - dt
-		if rem <= 0.0:
-			_weapon_cooldowns.erase(k)
-		else:
-			_weapon_cooldowns[k] = rem
-
+	# 2) 콜로니 초거대 요새(surface_colony_ship) 전 무기 일제 사격 (SSOT CombatRuntime!)
 	if sim.power_efficiency >= 0.35:
 		var primary_enemy: EnemyShip = selected_target_enemy
 		if primary_enemy == null or not is_instance_valid(primary_enemy) or not primary_enemy.alive():
@@ -1228,83 +1235,40 @@ func _step_colony_combat(delta: float) -> void:
 						best_ed = ed
 						primary_enemy = e
 
-		for wb in sim.get_weapon_buildings(0):
-			if _weapon_cooldowns.has(wb.uid):
-				continue
-			var wkind := ColonySimScript.weapon_kind_for_building(wb)
-			if wkind.is_empty():
-				continue
-			var wspec: Dictionary = BalanceData.weapon_spec(wkind)
-			var origin := wb.local_center_px()
-			var aim_pos := Vector2.ZERO
-			var aim_ship: EnemyShip = null
-			var has_target := false
+		var aim_pos := Vector2.ZERO
+		var has_target := false
+		if primary_enemy != null:
+			aim_pos = primary_enemy.global_position
+			has_target = true
+		elif not sim.active_meteors.is_empty():
+			aim_pos = sim.active_meteors[0].pos as Vector2
+			has_target = true
+		else:
+			for wa in sim.wild_aliens:
+				if int(wa.get("floor_z", 0)) == 0:
+					aim_pos = wa.pos as Vector2
+					has_target = true
+					break
 
+		if has_target:
+			surface_colony_ship.turret_target = aim_pos
+			CombatRuntimeScript.fire_ship_primary(surface_colony_ship, aim_pos, combat_layer, combat_fx if audio_on else null, cosmo_sfx, "player", audio_on)
 			if primary_enemy != null:
-				aim_pos = primary_enemy.global_position
-				aim_ship = primary_enemy
-				has_target = true
-			elif not sim.active_meteors.is_empty():
-				aim_pos = sim.active_meteors[0].pos as Vector2
-				has_target = true
-			else:
-				for wa in sim.wild_aliens:
-					if int(wa.get("floor_z", 0)) == 0:
-						aim_pos = wa.pos as Vector2
-						has_target = true
-						break
+				CombatRuntimeScript.fire_ship_auto_missiles(surface_colony_ship, primary_enemy, combat_layer, combat_fx if audio_on else null, cosmo_sfx, audio_on)
 
-			if not has_target:
-				continue
-
-			var dir := (aim_pos - origin).normalized()
-			if dir.length_squared() < 0.001:
-				dir = Vector2.RIGHT
-			var spd := float(wspec.get("speed", 760.0))
-			var dmg := float(wspec.get("damage", 16.0))
-			var rng := maxf(820.0, float(wspec.get("range", 820.0)))
-			var cd := maxf(0.18, float(wspec.get("cooldown", 0.55)))
-			var col_val: Variant = wspec.get("color", Color("6cf2ff"))
-			var pcol: Color = (col_val as Color) if (col_val is Color) else Color(str(col_val))
-			var is_guided := (wkind == "missile" or wkind == "mini_missile")
-			var shot_info := {
-				"position": origin + dir * 22.0,
-				"velocity": dir * spd,
-				"fire_dir": dir,
-				"color": pcol,
-				"damage": dmg,
-				"team": "player",
-				"kind": wkind,
-				"life": rng / maxf(120.0, spd),
-				"max_range": rng,
-				"guided": is_guided,
-				"target": aim_pos,
-				"target_ship": aim_ship,
-				"turn_speed": 3.2,
-				"shield_mult": float(wspec.get("shield_mult", 1.0)),
-				"penetration": float(wspec.get("penetration", 0.0)),
-				"shot_sprite": str(wspec.get("shot_sprite", "")),
-			}
-			_spawn_colony_projectile(shot_info)
-			_weapon_cooldowns[wb.uid] = cd
-			if combat_fx != null and sim.active_floor == 0:
-				combat_fx.spawn_muzzle_for_shot(shot_info, dir)
-			if cosmo_sfx != null and sim.active_floor == 0:
-				cosmo_sfx.play(CosmoteerSfxScript.sfx_for_weapon_kind(wkind))
-
-	# 3) 실전 발사체(Projectile) 비행 및 명중 판정 (일반 전투모드 resolve_projectile_hits 동일 로직!)
+	# 3) 실전 발사체 비행 및 명중 판정 (SSOT CombatRuntime!)
 	_resolve_colony_projectiles(dt)
 
 func _resolve_colony_projectiles(dt: float) -> void:
-	if combat_layer == null:
+	if combat_layer == null or surface_colony_ship == null:
 		return
+	var audio_on := (sim.active_floor == 0)
 	for node in combat_layer.get_children():
 		if not (node is Projectile) or node.is_queued_for_deletion():
 			continue
 		var proj := node as Projectile
 		proj.advance(dt)
 		if proj.team == "player":
-			# A) 프리셋 적 함선(EnemyShip) 파츠 실전 명중 판정!
 			var hit_ship: EnemyShip = null
 			var hit_part: PartData = null
 			var best_frac := INF
@@ -1317,18 +1281,10 @@ func _resolve_colony_projectiles(dt: float) -> void:
 					hit_ship = enemy
 					hit_part = hit.part
 			if hit_ship != null and hit_part != null:
-				var imp_pos := proj.previous_position.lerp(proj.global_position, clampf(best_frac, 0.0, 1.0))
-				var eff_dmg := proj.damage * (proj.shield_mult if hit_ship.shield_layers > 0 else 1.0)
-				hit_ship.damage_part(hit_part, eff_dmg, proj.velocity, imp_pos, false, clampf(eff_dmg * 2.0, 10.0, 120.0))
-				var sh_blk := hit_ship.last_hit_shield_absorbed
-				if combat_fx != null and sim.active_floor == 0:
-					combat_fx.spawn_hit(imp_pos, proj.velocity, proj.tint, sh_blk, eff_dmg, proj.hit_sprite)
-				if cosmo_sfx != null and sh_blk and sim.active_floor == 0:
-					cosmo_sfx.play("shield_hit")
-				var core := hit_ship.model.core_part()
-				if core == null or core.hp <= 0.0:
+				var res := CombatRuntimeScript.resolve_projectile_hit_on_ship(proj, hit_ship, hit_part, best_frac, combat_fx if audio_on else null, cosmo_sfx, audio_on)
+				if bool(res.get("core_destroyed", false)):
 					sim.record_enemy_ship_killed(hit_ship.global_position, hit_ship.enemy_name)
-					if cosmo_sfx != null and sim.active_floor == 0:
+					if audio_on and cosmo_sfx != null:
 						cosmo_sfx.play("destroyed")
 					if selected_target_enemy == hit_ship:
 						selected_target_enemy = null
@@ -1339,14 +1295,14 @@ func _resolve_colony_projectiles(dt: float) -> void:
 				proj.queue_free()
 				continue
 
-			# B) 낙하 운석 요격 판정
+			# 낙하 운석 요격 판정
 			var hit_meteor := false
 			for mi in range(sim.active_meteors.size() - 1, -1, -1):
 				var m: Dictionary = sim.active_meteors[mi]
 				var mp: Vector2 = m.pos
 				if proj.global_position.distance_to(mp) <= float(m.get("radius", 14.0)) + 16.0:
 					m.hp = float(m.hp) - proj.damage
-					if combat_fx != null and sim.active_floor == 0:
+					if audio_on and combat_fx != null:
 						combat_fx.spawn_hit(mp, proj.velocity, proj.tint, false, proj.damage, proj.hit_sprite)
 					if float(m.hp) <= 0.0:
 						sim.meteors_intercepted += 1
@@ -1363,7 +1319,7 @@ func _resolve_colony_projectiles(dt: float) -> void:
 			if hit_meteor:
 				continue
 
-			# C) 0F 야생 외계 생명체 요격 판정
+			# 0F 야생 외계 생명체 요격 판정
 			var hit_wa := false
 			for wi in range(sim.wild_aliens.size() - 1, -1, -1):
 				var wa: Dictionary = sim.wild_aliens[wi]
@@ -1372,7 +1328,7 @@ func _resolve_colony_projectiles(dt: float) -> void:
 				var wp: Vector2 = wa.pos
 				if proj.global_position.distance_to(wp) <= 22.0:
 					wa.hp = float(wa.hp) - proj.damage
-					if combat_fx != null and sim.active_floor == 0:
+					if audio_on and combat_fx != null:
 						combat_fx.spawn_hit(wp, proj.velocity, proj.tint, false, proj.damage, proj.hit_sprite)
 					if float(wa.hp) <= 0.0:
 						sim.wild_aliens_defeated += 1
@@ -1386,15 +1342,13 @@ func _resolve_colony_projectiles(dt: float) -> void:
 			if hit_wa:
 				continue
 		else:
-			# 적 함선 발사체 → 0F 콜로니 건물 명중 판정 (방어막 돔 80% 흡수!)
-			var hit_cell := Vector2i(int(round(proj.global_position.x / ColonySimScript.CELL)), int(round(proj.global_position.y / ColonySimScript.CELL)))
-			var hit_b := sim.building_at(hit_cell, 0)
-			if hit_b != null:
-				var shield_blk := sim.damage_building_public(hit_b, proj.damage)
-				if combat_fx != null and sim.active_floor == 0:
-					combat_fx.spawn_hit(proj.global_position, proj.velocity, proj.tint, shield_blk, proj.damage, proj.hit_sprite)
-				if cosmo_sfx != null and shield_blk and sim.active_floor == 0:
-					cosmo_sfx.play("shield_hit")
+			# 적 함선 발사체 → 콜로니 초거대 요새(surface_colony_ship) 실전 명중 판정 (SSOT CombatRuntime!)
+			var hit_c: Dictionary = surface_colony_ship.projectile_hit(proj.previous_position, proj.global_position)
+			if not hit_c.is_empty():
+				CombatRuntimeScript.resolve_projectile_hit_on_ship(proj, surface_colony_ship, hit_c.part, float(hit_c.fraction), combat_fx if audio_on else null, cosmo_sfx, audio_on)
+				var core_c := surface_colony_ship.model.core_part()
+				if core_c != null and core_c.hp < 10.0:
+					core_c.hp = 10.0
 				proj.queue_free()
 				continue
 
@@ -1742,6 +1696,7 @@ func switch_floor(floor_z: int) -> void:
 	_sync_floor_button_styles()
 	_sync_header_subtitle()
 	_sync_retained_layers(true)
+	fit_camera_to_colony()
 	if dynamic_layer != null:
 		dynamic_layer.queue_redraw()
 
@@ -1782,6 +1737,9 @@ func set_view_mode(vm: String) -> void:
 		_crew_legend_panel.visible = (vm == "crew_walk")
 	if _view_mode_popup != null:
 		_view_mode_popup.visible = false
+	if surface_colony_ship != null:
+		surface_colony_ship.render_view_mode = vm if vm in ["interior", "exterior", "crew_walk", "power", "cooling"] else "interior"
+		surface_colony_ship.queue_redraw()
 	_sync_header_subtitle()
 	for k in _view_mode_buttons:
 		var btn: Button = _view_mode_buttons[k]
@@ -1817,21 +1775,42 @@ func recruit_one_colonist() -> void:
 func zoom_by(factor: float) -> void:
 	if camera == null:
 		return
-	var nz := clampf(camera.zoom.x * factor, 0.45, 2.2)
+	var nz := clampf(camera.zoom.x * factor, 0.18, 2.2)
 	camera.zoom = Vector2(nz, nz)
 	if dynamic_layer != null:
 		dynamic_layer.queue_redraw()
 
+## 지표면(0F): 64×40 대형 맵 전체가 UI에 가려지지 않고 한 화면에 100% 다 보이게 광학 중심 맞춤!
+## 지하층(B1F/B2F): 중심 콜로니·동굴이 선명하게 보이도록 최적화 프레이밍 (줌아웃으로 64×40 전체 열람 가능)
 func fit_camera_to_colony() -> void:
 	if camera == null or sim == null:
 		return
 	var cell := ColonySimScript.CELL
-	camera.position = Vector2(float(ColonySimScript.CENTER_X) * cell, float(ColonySimScript.CENTER_Y) * cell)
 	var vp := get_viewport_rect().size if get_viewport() != null else Vector2(1280.0, 720.0)
-	var span := Vector2(30.0 * cell, 19.0 * cell)
-	var z := minf((vp.x - 160.0) / span.x, (vp.y - 290.0) / span.y)
-	z = clampf(z, 0.58, 1.05)
+	var portrait := vp.y > vp.x or vp.x < 920.0
+	var left_m := 16.0 if portrait else 200.0
+	var right_m := 66.0 if portrait else 74.0
+	var top_m := 102.0
+	var bottom_m := 224.0
+	var avail_w := maxf(240.0, vp.x - left_m - right_m)
+	var avail_h := maxf(180.0, vp.y - top_m - bottom_m)
+	var play_center := Vector2((left_m + (vp.x - right_m)) * 0.5, (top_m + (vp.y - bottom_m)) * 0.5)
+	var screen_center := vp * 0.5
+	var map_center := Vector2((float(ColonySimScript.GRID_W) - 1.0) * 0.5 * cell, (float(ColonySimScript.GRID_H) - 1.0) * 0.5 * cell)
+
+	var z := 0.35
+	if sim.active_floor == 0:
+		# 지표면(0F) 전체 64×40 맵 4모서리 전부 가시 영역 안에 100% 맞춤!
+		var full_w := float(ColonySimScript.GRID_W) * cell * 1.03
+		var full_h := float(ColonySimScript.GRID_H) * cell * 1.03
+		z = clampf(minf(avail_w / full_w, avail_h / full_h), 0.18, 1.25)
+	else:
+		# 지하층(B1F/B2F): 탐사된 콜로니·동굴 중심부가 선명하게 보이도록 맞춤
+		var sub_w := 34.0 * cell
+		var sub_h := 20.0 * cell
+		z = clampf(minf(avail_w / sub_w, avail_h / sub_h), 0.28, 0.95)
 	camera.zoom = Vector2(z, z)
+	camera.position = map_center - (play_center - screen_center) / z
 	if dynamic_layer != null:
 		dynamic_layer.queue_redraw()
 

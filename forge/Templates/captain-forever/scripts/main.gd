@@ -17,6 +17,7 @@ const ShipDestructionEffectScript = preload("res://scripts/ship_destruction_effe
 const TrackingOrderScript = preload("res://scripts/target_tracking_order.gd")
 const TrackingVisual = preload("res://scripts/target_tracking_visual.gd")
 const CombatFxScript = preload("res://scripts/combat_fx.gd")
+const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
 const SonarPulseScript = preload("res://scripts/sonar_pulse.gd")
 const SonarResultPopupScript = preload("res://scripts/sonar_result_popup.gd")
 const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
@@ -734,11 +735,7 @@ func cancel_held_part() -> void:
 	announce("회수 취소 · 복귀하거나 함선 옆에 내려놓았습니다.")
 
 func spawn_projectile(info: Dictionary) -> void:
-	if info.is_empty():
-		return
-	var projectile = ProjectileScript.new()
-	world_layer.add_child(projectile)
-	projectile.setup(info)
+	CombatRuntimeScript.spawn_projectile(world_layer, info)
 
 func reset_target_lock() -> void:
 	target_lock_stage = TrackingVisual.LockStage.NONE
@@ -816,20 +813,7 @@ func weapon_aim_point() -> Vector2:
 	return target.global_position
 
 func fire_primary_at(target: Vector2) -> void:
-	var fired_sfx := ""
-	var shots := player.fire_primary_weapons(target)
-	var fx_budget := 8
-	var fx_stride := maxi(1, int(ceili(float(shots.size()) / float(fx_budget))))
-	for s_idx in shots.size():
-		var shot: Dictionary = shots[s_idx]
-		shot.damage += player.weapon_damage_bonus
-		spawn_projectile(shot)
-		if fired_sfx.is_empty():
-			fired_sfx = CosmoteerSfx.sfx_for_weapon_kind(str(shot.get("kind", "laser")))
-		if combat_fx != null and (s_idx % fx_stride == 0):
-			combat_fx.spawn_muzzle_for_shot(shot, (shot.velocity as Vector2) - player.linear_velocity)
-	if not fired_sfx.is_empty() and cosmo_sfx != null:
-		cosmo_sfx.play(fired_sfx)
+	CombatRuntimeScript.fire_ship_primary(player, target, world_layer, combat_fx, cosmo_sfx, "", true)
 
 func fire_missile_at(target: Vector2) -> void:
 	target_marker = target
@@ -1038,15 +1022,7 @@ func update_enemy_combat() -> void:
 			narrative_events["first_hostile"] = true
 			queue_dialogue(NarrativeScript.entry("first_hostile"))
 		if enemy.can_fire_at_player() and enemy.ready_to_fire():
-			var e_sfx := ""
-			for shot in enemy.fire_primary_weapons(player.global_position):
-				spawn_projectile(shot)
-				if e_sfx.is_empty():
-					e_sfx = CosmoteerSfx.sfx_for_weapon_kind(str(shot.get("kind", "laser")))
-				if combat_fx != null:
-					combat_fx.spawn_muzzle_for_shot(shot, (shot.velocity as Vector2) - enemy.linear_velocity)
-			if not e_sfx.is_empty() and cosmo_sfx != null:
-				cosmo_sfx.play(e_sfx)
+			CombatRuntimeScript.fire_ship_primary(enemy, player.global_position, world_layer, combat_fx, cosmo_sfx, "", true)
 	var nearest := selected_enemy()
 	if nearest != null and not nearest.is_attacking_player(): nearest = null
 	if nearest != null and not player.is_within_surface_range(nearest, 620.0):
@@ -1097,46 +1073,11 @@ func resolve_projectile_hits(delta: float = 0.0) -> void:
 		if part == null or target == null:
 			if node.life <= 0.0: node.queue_free()
 			continue
-		var impact_world: Vector2 = node.previous_position.lerp(node.global_position, clampf(nearest_hit, 0.0, 1.0))
-		var impulse_mag: float = float(PhysicsData.PROJECTILE_IMPACT_IMPULSE.get(node.kind, clampf(node.damage * 2.8, 12.0, 150.0)))
-		var eff_dmg: float = node.damage * (node.shield_mult if target.shield_layers > 0 else 1.0)
-		var detached: Array[PartData] = target.damage_part(part, eff_dmg, node.velocity, impact_world, false, impulse_mag)
-		var shield_blocked: bool = target.last_hit_shield_absorbed
-		if cosmo_sfx != null and shield_blocked:
-			cosmo_sfx.play("shield_hit")
-		if combat_fx != null:
-			combat_fx.spawn_hit(impact_world, node.velocity, node.tint, shield_blocked, eff_dmg, node.hit_sprite)
-
-		# Cosmoteer 레일건/고돌파 탄종 장갑 관통(Over-Penetration): 잔여 운동에너지로 내부 모듈 연속 타격
-		if (node.kind == "railgun" or node.penetration > 7.0) and not shield_blocked and target.last_damage_leftover >= 2.0:
-			var step_vec: Vector2 = node.velocity.normalized() * (BalanceData.CELL * 0.88)
-			var pen_damage: float = target.last_damage_leftover
-			var prev_pt: Vector2 = impact_world
-			for pen_idx in range(1, PhysicsData.RAILGUN_MAX_PENETRATIONS):
-				var probe_world: Vector2 = impact_world + step_vec * float(pen_idx)
-				var inner_part: PartData = target.model.part_at(target.local_cell_at(probe_world))
-				if inner_part == null:
-					continue
-				var pen_detached: Array[PartData] = target.damage_part(inner_part, pen_damage, node.velocity, probe_world, true, impulse_mag * 0.35)
-				for item in pen_detached:
-					detached.append(item)
-				if combat_fx != null:
-					combat_fx.spawn_railgun_pierce(prev_pt, probe_world)
-					combat_fx.spawn_hit(probe_world, node.velocity, node.tint, false, pen_damage)
-				prev_pt = probe_world
-				pen_damage = target.last_damage_leftover
-				if pen_damage < 2.0:
-					break
-
-		# 휘발성 모듈(탄약고·배터리) 유폭 이펙트 방출
-		for blast in target.pop_volatile_blasts():
-			if combat_fx != null:
-				combat_fx.spawn_volatile_blast(blast.world_pos, str(blast.kind), float(blast.damage))
-
+		var hit_res := CombatRuntimeScript.resolve_projectile_hit_on_ship(node, target, part, nearest_hit, combat_fx, cosmo_sfx, true)
+		var detached: Array[PartData] = hit_res.detached
 		if target is EnemyShip and node.team == "player":
 			target.notify_attacked_by_player()
-		var core := target.model.core_part()
-		if core != null and core.hp <= 0.0:
+		if bool(hit_res.core_destroyed):
 			node.queue_free()
 			if target == player:
 				destroy_player_ship()
@@ -1149,20 +1090,7 @@ func resolve_projectile_hits(delta: float = 0.0) -> void:
 		node.queue_free()
 
 func _closest_hull_part(ship: ShipBody, world_target: Vector2) -> PartData:
-	var best_part: PartData = null
-	var best_d2 := INF
-	var fallback_part: PartData = null
-	var fallback_d2 := INF
-	for p in ship.model.parts:
-		var wp := ship.to_global(ship.module_local_center(p))
-		var d2 := wp.distance_squared_to(world_target)
-		if p.hp > 0.0 and d2 < best_d2:
-			best_d2 = d2
-			best_part = p
-		if d2 < fallback_d2:
-			fallback_d2 = d2
-			fallback_part = p
-	return best_part if best_part != null else fallback_part
+	return CombatRuntimeScript.closest_hull_part(ship, world_target)
 
 func _resolve_ship_ramming(delta: float) -> void:
 	for k in ram_cooldowns.keys():
@@ -1177,68 +1105,25 @@ func _resolve_ship_ramming(delta: float) -> void:
 		if not (enemy_var is EnemyShip):
 			continue
 		var enemy: EnemyShip = enemy_var
-		if not is_instance_valid(enemy) or enemy.is_destroying or not enemy.alive():
+		var res := CombatRuntimeScript.resolve_ship_ramming_pair(player, enemy, ram_cooldowns, combat_fx, true)
+		if res.is_empty():
 			continue
-		var key: int = enemy.get_instance_id()
-		if ram_cooldowns.has(key):
-			continue
-		if not player.is_within_surface_range(enemy, 6.0):
-			continue
-		var p_part: PartData = _closest_hull_part(player, enemy.global_position)
-		var e_part: PartData = _closest_hull_part(enemy, player.global_position)
-		if p_part == null or e_part == null:
-			continue
-		var p_pos: Vector2 = player.to_global(player.module_local_center(p_part))
-		var e_pos: Vector2 = enemy.to_global(enemy.module_local_center(e_part))
-		if p_pos.distance_squared_to(e_pos) > (BalanceData.CELL * 1.18) * (BalanceData.CELL * 1.18):
-			continue
-		var axis: Vector2 = (enemy.global_position - player.global_position).normalized()
-		var closing: float = (player.linear_velocity - enemy.linear_velocity).dot(axis)
-		if closing < PhysicsData.RAM_MIN_SPEED:
-			continue
-		ram_cooldowns[key] = 0.42
-		var mass_factor: float = clampf(sqrt(player.mass * enemy.mass) * 0.22, 0.65, 2.4)
-		var base_dmg: float = (closing - PhysicsData.RAM_MIN_SPEED) * PhysicsData.RAM_DAMAGE_PER_SPEED * mass_factor
-		var p_wedge: bool = p_part.kind in ["wedge", "wedge_long"]
-		var e_wedge: bool = e_part.kind in ["wedge", "wedge_long"]
-		var dmg_to_enemy: float = base_dmg * (PhysicsData.WEDGE_RAM_DAMAGE_MULT if p_wedge else 1.0) * (PhysicsData.WEDGE_SELF_DAMAGE_MULT if e_wedge else 1.0)
-		var dmg_to_player: float = base_dmg * (PhysicsData.WEDGE_SELF_DAMAGE_MULT if p_wedge else 1.0) * (PhysicsData.WEDGE_RAM_DAMAGE_MULT if e_wedge else 1.0)
-		var contact_pt: Vector2 = p_pos.lerp(e_pos, 0.5)
-		var e_detached: Array[PartData] = enemy.damage_part(e_part, dmg_to_enemy, axis * closing, contact_pt, true, closing * 0.35)
-		var p_detached: Array[PartData] = player.damage_part(p_part, dmg_to_player, -axis * closing, contact_pt, true, closing * 0.35)
 		enemy.notify_attacked_by_player()
-		if combat_fx != null:
-			combat_fx.spawn_hit(contact_pt, axis * closing, Color("ffd36e") if p_wedge else Color("ff9e7d"), false, dmg_to_enemy)
-			if p_wedge:
-				combat_fx.spawn_popup(contact_pt + Vector2(0, -22), "쐐기 충각!", Color("ffd36e"))
-		for blast in enemy.pop_volatile_blasts():
-			if combat_fx != null: combat_fx.spawn_volatile_blast(blast.world_pos, str(blast.kind), float(blast.damage))
-		for blast in player.pop_volatile_blasts():
-			if combat_fx != null: combat_fx.spawn_volatile_blast(blast.world_pos, str(blast.kind), float(blast.damage))
-		for loose in e_detached:
-			var lp: Vector2 = enemy.to_global(Vector2(loose.cell) * BalanceData.CELL)
-			spawn_salvage_data(loose, lp, "", debris_velocity_from_ship(enemy, lp, axis * closing), enemy.angular_velocity * PhysicsData.DEBRIS_ANGULAR_VELOCITY_TRANSFER, PhysicsData.DEBRIS_COLLISION_GRACE_SECONDS, enemy.rotation)
-		for loose in p_detached:
-			var lp2: Vector2 = player.to_global(Vector2(loose.cell) * BalanceData.CELL)
-			spawn_salvage_data(loose, lp2, "", debris_velocity_from_ship(player, lp2, -axis * closing), player.angular_velocity * PhysicsData.DEBRIS_ANGULAR_VELOCITY_TRANSFER, PhysicsData.DEBRIS_COLLISION_GRACE_SECONDS, player.rotation)
-		var e_core: PartData = enemy.model.core_part()
-		if e_core != null and e_core.hp <= 0.0:
+		var axis: Vector2 = res.axis
+		var closing: float = float(res.closing)
+		for loose in (res.b_detached as Array):
+			var lp: Vector2 = enemy.to_global(Vector2((loose as PartData).cell) * BalanceData.CELL)
+			spawn_salvage_data(loose as PartData, lp, "", debris_velocity_from_ship(enemy, lp, axis * closing), enemy.angular_velocity * PhysicsData.DEBRIS_ANGULAR_VELOCITY_TRANSFER, PhysicsData.DEBRIS_COLLISION_GRACE_SECONDS, enemy.rotation)
+		for loose in (res.a_detached as Array):
+			var lp2: Vector2 = player.to_global(Vector2((loose as PartData).cell) * BalanceData.CELL)
+			spawn_salvage_data(loose as PartData, lp2, "", debris_velocity_from_ship(player, lp2, -axis * closing), player.angular_velocity * PhysicsData.DEBRIS_ANGULAR_VELOCITY_TRANSFER, PhysicsData.DEBRIS_COLLISION_GRACE_SECONDS, player.rotation)
+		if bool(res.b_destroyed):
 			destroy_enemy(enemy)
-		var p_core: PartData = player.model.core_part()
-		if p_core != null and p_core.hp <= 0.0:
+		if bool(res.a_destroyed):
 			destroy_player_ship()
 
 func nearest_enemy_at(point: Vector2, max_range: float) -> EnemyShip:
-	var candidate: EnemyShip = null
-	var best_squared := INF
-	for enemy in enemies:
-		if not is_instance_valid(enemy) or not enemy.alive():
-			continue
-		var distance_squared := enemy.distance_squared_to_collision_box(point)
-		if distance_squared <= max_range * max_range and distance_squared < best_squared:
-			candidate = enemy
-			best_squared = distance_squared
-	return candidate
+	return CombatRuntimeScript.nearest_enemy_at(enemies, point, max_range)
 
 func destroy_enemy(enemy: EnemyShip) -> void:
 	if enemy == null or not is_instance_valid(enemy) or enemy.is_destroying:

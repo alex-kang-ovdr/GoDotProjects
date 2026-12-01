@@ -7,7 +7,7 @@ shader_type canvas_item;
 uniform sampler2D data_tex : filter_nearest, repeat_disable;
 uniform sampler2D fog_tex : filter_linear, repeat_disable;
 uniform sampler2D light_tex : filter_linear, repeat_disable;
-uniform vec2 grid_size = vec2(36.0, 24.0);
+uniform vec2 grid_size = vec2(64.0, 40.0);
 uniform float is_surface_floor = 1.0; // 1.0 = 0층 지상층(지표면 타일만), 0.0 = -1층/-2층(ONI 지하 타일)
 uniform float floor_depth = 0.0;      // 0.0 = 0층, 1.0 = -1층, 2.0 = -2층
 uniform float sim_time = 0.0;

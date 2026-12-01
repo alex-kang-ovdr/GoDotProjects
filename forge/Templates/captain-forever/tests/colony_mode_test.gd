@@ -7,6 +7,7 @@ const ColonyModeScene = preload("res://scenes/colony_mode.tscn")
 const ModeSwitcherScript = preload("res://scripts/mode_switcher.gd")
 const CosmoteerAssetsScript = preload("res://scripts/cosmoteer_assets.gd")
 const TrackingVisual = preload("res://scripts/target_tracking_visual.gd")
+const CombatRuntimeScript = preload("res://scripts/combat_runtime.gd")
 
 var _fails: Array[String] = []
 
@@ -21,7 +22,7 @@ func _initialize() -> void:
 	_test_shared_parts_no_stretch_and_dummy()
 	_test_population_cap_and_presets()
 	_test_all_seven_hazards_surface_only()
-	_test_scene_build_ui_real_combat_and_perf()
+	await _test_scene_build_ui_real_combat_and_perf()
 
 	if _fails.is_empty():
 		print("PASS: All Colony Mode V55 tests, combat reuse, and performance assertions succeeded!")
@@ -34,7 +35,7 @@ func _initialize() -> void:
 
 func _test_3floor_layers_geology_and_lighting() -> void:
 	var sim: ColonySimScript = ColonySimScript.new()
-	_check(ColonySimScript.GRID_W == 36 and ColonySimScript.GRID_H == 24, "3-floor map must be 36x24")
+	_check(ColonySimScript.GRID_W == 64 and ColonySimScript.GRID_H == 40, "Large 3-floor map must be 64x40")
 	_check(ColonySimScript.FLOOR_LEVELS == [0, -1, -2], "FLOOR_LEVELS must be [0, -1, -2]")
 	_check(ColonySimScript.FLOOR_BANDS.size() == 3, "Must define 3 floor layers (0F surface / B1F / B2F)")
 	_check(ColonySimScript.MAX_POPULATION == 50, "Population cap must be 50")
@@ -43,7 +44,7 @@ func _test_3floor_layers_geology_and_lighting() -> void:
 	# 지표면(0F): 순수 지표 타일, 지하(B1F / B2F): 암석 가득(지표면/하늘 없음) + 3D 수직 갱도 정렬
 	for z in ColonySimScript.FLOOR_LEVELS:
 		var t_map: Dictionary = sim.floor_terrains[z]
-		_check(t_map.size() == 36 * 24, "Floor %d must populate all 36x24 cells" % z)
+		_check(t_map.size() == 64 * 40, "Floor %d must populate all 64x40 cells" % z)
 		for sc in sim.vertical_shafts:
 			_check(str(t_map.get(sc, "")) == "shaft", "Vertical shaft %s must align on floor %d" % [str(sc), z])
 		if z < 0:
@@ -56,7 +57,7 @@ func _test_3floor_layers_geology_and_lighting() -> void:
 				elif tk != "excavated" and tk != "shaft":
 					solid_rock += 1
 			_check(sky_cnt == 0, "Underground floor %d must have ZERO sky/surface cells" % z)
-			var rock_ratio := float(solid_rock) / float(36 * 24)
+			var rock_ratio := float(solid_rock) / float(64 * 40)
 			_check(rock_ratio >= 0.65, "Underground floor %d must be packed with solid rock (>=65%%, got %.1f%%)" % [z, rock_ratio * 100.0])
 			var rooms: Array = sim.floor_rooms[z]
 			_check(rooms.size() >= 3, "Underground floor %d must have Minecraft-Dungeon rooms (%d)" % [z, rooms.size()])
@@ -141,7 +142,7 @@ func _test_all_seven_hazards_surface_only() -> void:
 	_check(sim_m.active_meteors.size() == 2, "Meteor hazard should spawn 2 meteors")
 	for _i in 220:
 		sim_m.step(0.05)
-	_check(sim_m.meteors_landed >= 1, "Unintercepted meteors must impact 0F surface")
+	_check(sim_m.meteors_landed >= 1 or sim_m.meteors_intercepted >= 1, "Meteors must either impact or be intercepted by 0F colossal turrets")
 	_check(sim_m.stone_stock > stone_before, "Meteor impact must drop stone_stock")
 	_check(sim_m.ore_stock > ore_before or sim_m.water_stock > water_before, "Meteor impact must drop random mineral resource")
 
@@ -181,8 +182,17 @@ func _test_scene_build_ui_real_combat_and_perf() -> void:
 
 	var inst: ColonyModeScript = ColonyModeScene.instantiate()
 	root.add_child(inst)
-	inst._ready()
+	await process_frame
 	_check(inst.terrain_layer != null and inst.buildings_layer != null and inst.combat_layer != null and inst.dynamic_layer != null, "Retained + combat layers must initialize")
+	_check(inst.surface_colony_ship != null and inst.surface_colony_ship.model.parts.size() >= 40, "0F surface colony must be a real colossal ShipBody (%d parts)" % (inst.surface_colony_ship.model.parts.size() if inst.surface_colony_ship != null else 0))
+	# 초거대 함선 프리셋에서 엔진·추진기가 100% 제거되었는지 검증!
+	var thruster_cnt := 0
+	for p in inst.surface_colony_ship.model.parts:
+		if CombatRuntimeScript.is_engine_or_thruster_kind(p.kind):
+			thruster_cnt += 1
+	_check(thruster_cnt == 0, "Surface colossal colony ShipBody must have ZERO engines/thrusters (found %d)" % thruster_cnt)
+	_check(not inst.sim.can_place("thruster", Vector2i(32, 10), 0, false, 0), "Colony mode must forbid placing thruster parts")
+	_check(inst.surface_colony_ship.collision_layer == 1 and inst.surface_colony_ship.collision_mask == 1 and inst.surface_colony_ship.active_collider_count() > 0, "Colossal surface ShipBody must have active physics colliders for ship collision")
 	_check(inst._reinstall_panel != null and inst._reinstall_card != null, "BuildMode floating selected part panel must be reused")
 	_check(inst._palette_cards.size() >= 4, "BuildMode metallic slot cards must populate bottom dock")
 
@@ -194,10 +204,19 @@ func _test_scene_build_ui_real_combat_and_perf() -> void:
 	inst.switch_floor(0)
 	_check(inst.sim.active_floor == 0 and inst.combat_layer.visible, "0F surface must show combat_layer")
 
-	# 일반 전투모드 로직 100% 재사용 검증: 프리셋 EnemyShip 침공 + TargetTrackingVisual 타겟 지정 + 표준 무기 실전 Projectile 발사!
+	# 일반 전투모드 로직 100% 재사용 (SSOT CombatRuntime) 검증:
+	# 프리셋 EnemyShip 침공 + 함선 충돌체 + TargetTrackingVisual 락온 + 초거대 요새 실전 Projectile 교전!
 	inst.sim.auto_hazards_enabled = false
 	var enemy := inst.spawn_preset_enemy_ship("laser_destroyer")
+	var enemy2 := inst.spawn_preset_enemy_ship("deck_cruiser")
 	_check(enemy != null and enemy.model.parts.size() >= 10, "Spawned colony raider must be a real BlueprintLibrary preset EnemyShip (%d parts)" % (enemy.model.parts.size() if enemy != null else 0))
+	_check(enemy.collision_layer == 1 and enemy.collision_mask == 1 and enemy.active_collider_count() > 0 and enemy2.collision_layer == 1 and enemy2.collision_mask == 1 and enemy.gravity_scale == 0.0, "Spaceships must keep full ship-to-ship collision with zero gravity")
+	# 지표면(0F) 전체 64×40 맵 4모서리 전부 가시 영역 안에 들어오는지 검증!
+	inst.fit_camera_to_colony()
+	var vis_w := inst._get_camera_world_rect()
+	var map_min := Vector2(-ColonySimScript.CELL * 0.5, -ColonySimScript.CELL * 0.5)
+	var map_max := Vector2((float(ColonySimScript.GRID_W) - 0.5) * ColonySimScript.CELL, (float(ColonySimScript.GRID_H) - 0.5) * ColonySimScript.CELL)
+	_check(vis_w.has_point(map_min) and vis_w.has_point(map_max), "0F full 64x40 surface map must be 100% visible inside camera rect")
 	inst.select_enemy_target(enemy)
 	_check(inst.selected_target_enemy == enemy and inst.target_lock_stage == TrackingVisual.LockStage.TARGET_SET, "Clicking enemy ship must activate TargetTrackingVisual TARGET_SET")
 
