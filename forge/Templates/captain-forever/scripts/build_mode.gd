@@ -1009,8 +1009,9 @@ func _build_top_telemetry_pill() -> void:
 
 	for item in [
 		[Color("2ee89a"), "이동 통로"],
-		[Color("38b6ff"), "접근 가능 구획"],
+		[Color("38b6ff"), "접근 구획"],
 		[Color("ffd24a"), "도어"],
+		[Color("ff4757"), "격벽(차단)"],
 	]:
 		var chip := HBoxContainer.new()
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1855,7 +1856,7 @@ func _sync_responsive_layout() -> void:
 			_crew_legend_panel.offset_left = 10.0
 			_crew_legend_panel.offset_right = -10.0
 		else:
-			var lw := minf(480.0, vp.x - 160.0)
+			var lw := minf(540.0, vp.x - 160.0)
 			_crew_legend_panel.anchor_left = 0.5
 			_crew_legend_panel.anchor_right = 0.5
 			_crew_legend_panel.offset_left = -lw * 0.5

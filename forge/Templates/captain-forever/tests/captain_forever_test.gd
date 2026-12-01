@@ -3322,6 +3322,21 @@ func _run() -> void:
 	ship50.set_render_view_mode("crew_walk")
 	for ps2 in ship50._plume_sprites:
 		assert(not ps2.visible, "Thruster shader plumes must hide in crew_walk overlay mode")
+	# 50c. V51 크루 이동 오버레이 도어 없는 격벽(붉은색) vs 도어(앰버 골드) 버킷 분류 검증
+	var sim51 := ShipInteriorSim.new()
+	var mdl51 := ShipModel.new()
+	mdl51.add("core", Vector2i(0, 0), 0)
+	mdl51.add("cosmo_corridor", Vector2i(1, 0), 0)
+	mdl51.add("cosmo_reactor_small", Vector2i(2, 0), 0)
+	sim51.attach_model(mdl51, false)
+	var b51 := sim51.get_crew_walk_overlay_barrier_buckets()
+	assert(not (b51.doors as Array).is_empty(), "Expected door entries in crew_walk barrier buckets")
+	assert(not (b51.doorless_walkable as Array).is_empty(),
+		"Expected doorless bulkheads bordering walkable cells to be classified for red highlight")
+	for d_bh in (b51.doors as Array):
+		assert(str(d_bh.get("kind", "")) == "door", "doors bucket must contain only doors")
+	for r_bh in (b51.doorless_walkable as Array):
+		assert(str(r_bh.get("kind", "")) != "door", "doorless_walkable bucket must contain only non-door bulkheads")
 	ship50.queue_free()
 	await process_frame
 

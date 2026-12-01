@@ -1618,8 +1618,39 @@ func compute_crew_walkability() -> Dictionary:
 	}
 	return _cached_walkability
 
+## 크루 이동 오버레이용 격벽·도어 분류 버킷 반환 (도어 없는 격벽=붉은색, 도어=앰버 골드)
+func get_crew_walk_overlay_barrier_buckets(walk_info: Dictionary = {}) -> Dictionary:
+	var doorless_walkable: Array[Dictionary] = []
+	var doorless_dim: Array[Dictionary] = []
+	var doors: Array[Dictionary] = []
+	if model == null or bulkheads.is_empty():
+		return {"doorless_walkable": doorless_walkable, "doorless_dim": doorless_dim, "doors": doors}
+	var info := walk_info if not walk_info.is_empty() else compute_crew_walkability()
+	var walkable_set: Dictionary = {}
+	for arc in (info.get("reachable_room_cells", []) as Array):
+		walkable_set[arc as Vector2i] = true
+	for cc in (info.get("corridor_cells", []) as Array):
+		walkable_set[cc as Vector2i] = true
+	for cv in (info.get("conveyor_cells", []) as Array):
+		walkable_set[cv.cell as Vector2i] = true
+	for bk in bulkheads.keys():
+		var bh: Dictionary = bulkheads[bk]
+		if float(bh.get("hp", 0.0)) <= 0.0:
+			continue
+		var a: Vector2i = bh.a
+		var b: Vector2i = bh.b
+		if model.part_at(a) == null and model.part_at(b) == null:
+			continue
+		if str(bh.get("kind", "")) == "door":
+			doors.append(bh)
+		elif walkable_set.has(a) or walkable_set.has(b):
+			doorless_walkable.append(bh)
+		else:
+			doorless_dim.append(bh)
+	return {"doorless_walkable": doorless_walkable, "doorless_dim": doorless_dim, "doors": doors}
+
 ## 크루 이동 가능 영역 뷰모드 전용 오버레이 렌더러
-## V50: 전선·배관·연결선·테두리 제거 · 격벽 먼저 렌더 후 격벽 위로 사각형 테두리 없는 단색 강조 · 도어 위치 별도 색상 강조
+## V51: 전선·배관·포탑 숨김 · 격벽 위 테두리 없는 단색 강조 · 도어 없는 격벽 붉은색 강조 · 도어 앰버 골드 강조
 func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, crew_size: float = 26.0) -> void:
 	if model == null:
 		return
@@ -1674,27 +1705,42 @@ func draw_crew_walkability_overlay(canvas: CanvasItem, offset: Vector2 = Vector2
 			canvas.draw_line(tail - perp * 5.5, tip, Color(0.92, 1.0, 1.0, 0.92), 2.0)
 			canvas.draw_line(tail + perp * 5.5, tip, Color(0.92, 1.0, 1.0, 0.92), 2.0)
 
-	# 4) 도어(방화문) 위치는 이동 영역·격벽 위에서 한눈에 구분되는 앰버 골드(잠금 시 적색)로 강조
-	if not bulkheads.is_empty():
-		for bk in bulkheads.keys():
-			var bh: Dictionary = bulkheads[bk]
-			if float(bh.get("hp", 0.0)) <= 0.0:
-				continue
-			if str(bh.get("kind", "")) != "door":
-				continue
-			var a: Vector2i = bh.a
-			var b: Vector2i = bh.b
-			if model.part_at(a) == null and model.part_at(b) == null:
-				continue
-			var emid := (Vector2(a) + Vector2(b)) * 0.5 * cs + offset
-			var ediff := b - a
-			var etan := Vector2(-float(ediff.y), float(ediff.x)) * (cs * 0.46)
-			var is_locked := bool(bh.get("locked", false))
-			var door_col := Color("ff5a52", 0.98) if is_locked else Color("ffd24a", 0.98)
-			var core_col := Color("ffd4cc", 0.95) if is_locked else Color("fff8cc", 0.96)
-			canvas.draw_line(emid - etan, emid + etan, Color(0.06, 0.04, 0.02, 0.85), 9.0)
-			canvas.draw_line(emid - etan, emid + etan, door_col, 6.2)
-			canvas.draw_line(emid - etan * 0.72, emid + etan * 0.72, core_col, 2.2)
+	# 4) 도어 없는 격벽(붉은색) & 도어(앰버 골드) 경계 강조
+	var buckets := get_crew_walk_overlay_barrier_buckets(info)
+	for bh_dim in (buckets.doorless_dim as Array):
+		var a: Vector2i = bh_dim.a
+		var b: Vector2i = bh_dim.b
+		var emid := (Vector2(a) + Vector2(b)) * 0.5 * cs + offset
+		var ediff := b - a
+		var etan := Vector2(-float(ediff.y), float(ediff.x)) * (cs * 0.48)
+		canvas.draw_line(emid - etan, emid + etan, Color(0.10, 0.02, 0.03, 0.55), 6.2)
+		canvas.draw_line(emid - etan, emid + etan, Color("c83846", 0.70), 3.8)
+
+	for bh_red in (buckets.doorless_walkable as Array):
+		var a: Vector2i = bh_red.a
+		var b: Vector2i = bh_red.b
+		var emid := (Vector2(a) + Vector2(b)) * 0.5 * cs + offset
+		var ediff := b - a
+		var etan := Vector2(-float(ediff.y), float(ediff.x)) * (cs * 0.48)
+		canvas.draw_line(emid - etan, emid + etan, Color(0.12, 0.02, 0.03, 0.88), 8.2)
+		canvas.draw_line(emid - etan, emid + etan, Color("ff4757", 0.96), 5.4)
+		canvas.draw_line(emid - etan * 0.78, emid + etan * 0.78, Color("ff9aa2", 0.72), 1.6)
+
+	for bh_door in (buckets.doors as Array):
+		var a: Vector2i = bh_door.a
+		var b: Vector2i = bh_door.b
+		var emid := (Vector2(a) + Vector2(b)) * 0.5 * cs + offset
+		var ediff := b - a
+		var etan := Vector2(-float(ediff.y), float(ediff.x)) * (cs * 0.46)
+		var is_locked := bool(bh_door.get("locked", false))
+		var door_col := Color("ff8c38", 0.98) if is_locked else Color("ffd24a", 0.98)
+		var core_col := Color("ffe6cc", 0.95) if is_locked else Color("fff8cc", 0.96)
+		canvas.draw_line(emid - etan, emid + etan, Color(0.06, 0.04, 0.02, 0.88), 9.0)
+		canvas.draw_line(emid - etan, emid + etan, door_col, 6.2)
+		canvas.draw_line(emid - etan * 0.72, emid + etan * 0.72, core_col, 2.2)
+		if is_locked:
+			canvas.draw_circle(emid, 3.6, Color("1a0606", 0.95))
+			canvas.draw_circle(emid, 2.0, Color("ffe8cc", 0.98))
 
 	# 5) 생존 크루 위치 표시 (유효 셀 기준)
 	for c in crew:
