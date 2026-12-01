@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23091423'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='none' stroke='%236ef2ff' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>FTL: Faster Than Light — 원작 시스템 아이콘 상태 일람표</title>
+<style>
+  :root {
+    --bg: #040a13;
+    --panel: #0a1524;
+    --panel-2: #0f1f33;
+    --border: #204261;
+    --border-hi: #48a9d6;
+    --text: #e6f2ff;
+    --soft: #8cb2d4;
+    --cyan: #6ef2ff;
+    --mint: #74f2ce;
+    --gold: #ffd175;
+    --red: #ff6e66;
+    --purple: #d87cff;
+    --cell-bg: #07111e;
+    --icon-sz: 52px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 20% 0%, #0b1c32 0%, #040a13 64%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+  img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  button, input, select { font: inherit; color: inherit; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(6, 14, 26, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 16.5px; color: var(--gold); }
+  .brand .sub { font-size: 11.5px; color: var(--soft); margin-top: 2px; }
+  .audit-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(116,242,206,0.12); border: 1px solid rgba(116,242,206,0.45);
+    color: var(--mint); font-size: 11px; font-weight: 700;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn {
+    background: #10243a; border: 1px solid var(--border);
+    color: var(--text); padding: 5px 10px; border-radius: 7px;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: 0.12s;
+  }
+  .btn:hover { background: #183656; border-color: var(--border-hi); }
+  .btn.active { background: #143f5c; border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 0 1px rgba(110,242,255,0.28); }
+  .btn.mint { background: rgba(116,242,206,0.14); border-color: rgba(116,242,206,0.55); color: var(--mint); }
+  .btn.gold { background: rgba(255,209,117,0.14); border-color: rgba(255,209,117,0.55); color: var(--gold); }
+  .btn.sm { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    background: rgba(10, 21, 36, 0.88);
+    border-bottom: 1px solid rgba(32, 66, 97, 0.7);
+  }
+  .toolbar .sep { width: 1px; height: 20px; background: var(--border); }
+  .toolbar .lbl { font-size: 11px; color: var(--soft); font-weight: 700; }
+  .search-input {
+    background: #07111e; border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 10px; font-size: 12px; width: 220px;
+  }
+  .search-input:focus { outline: none; border-color: var(--cyan); }
+  input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+
+  /* Main Layout: Matrix + Right Inspector */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 14px;
+    padding: 14px 16px 26px;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: rgba(10, 21, 36, 0.93);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .panel-title {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 0 10px; padding-bottom: 7px;
+    border-bottom: 1px solid rgba(32,66,97,0.7);
+    font-size: 13.5px; font-weight: 700; color: var(--cyan);
+  }
+
+  /* Matrix Table */
+  .matrix-scroll { overflow-x: auto; border: 1px solid #1b3855; border-radius: 9px; }
+  table.matrix {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 820px;
+  }
+  table.matrix th, table.matrix td {
+    border: 1px solid rgba(32, 66, 97, 0.55);
+    text-align: center;
+    vertical-align: middle;
+  }
+  table.matrix thead th {
+    background: #0c1b2e;
+    padding: 7px 5px;
+    position: sticky; top: 0; z-index: 5;
+  }
+  table.matrix thead th.col-sys {
+    left: 0; z-index: 8; text-align: left; padding-left: 10px; min-width: 168px;
+  }
+  .st-h-ko { font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .st-h-en { font-size: 10px; color: var(--soft); font-family: ui-monospace, Consolas, monospace; margin-top: 1px; }
+  .st-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  table.matrix td.sys-cell {
+    position: sticky; left: 0; z-index: 4;
+    background: #0b182a;
+    text-align: left; padding: 7px 10px;
+    min-width: 168px;
+    cursor: pointer;
+  }
+  table.matrix tr:hover td.sys-cell { background: #11243d; }
+  table.matrix tr.row-active td.sys-cell { background: #143252; border-right: 2px solid var(--cyan); }
+  .sys-name-ko { font-weight: 700; font-size: 12.5px; color: var(--text); }
+  .sys-name-en { font-size: 10.5px; color: var(--soft); font-family: ui-monospace, Consolas, monospace; }
+  .sys-badges { display: flex; gap: 4px; margin-top: 3px; align-items: center; }
+  .badge-main { font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: rgba(110,242,255,0.14); color: var(--cyan); }
+  .badge-sub  { font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: rgba(255,209,117,0.16); color: var(--gold); }
+  .badge-alt  { font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: rgba(216,124,255,0.16); color: var(--purple); }
+  .badge-lvl  { font-size: 9.5px; font-family: ui-monospace, monospace; color: var(--mint); }
+
+  td.icon-cell {
+    background: var(--cell-bg);
+    padding: 6px 4px;
+    cursor: pointer;
+    transition: 0.1s;
+    position: relative;
+  }
+  body.bg-checker td.icon-cell, body.bg-checker .spec-icon-box, body.bg-checker .sim-stage {
+    background-image:
+      linear-gradient(45deg, #1b2838 25%, transparent 25%),
+      linear-gradient(-45deg, #1b2838 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b2838 75%),
+      linear-gradient(-45deg, transparent 75%, #1b2838 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #101925;
+  }
+  body.bg-room td.icon-cell, body.bg-room .spec-icon-box {
+    background: #d5cfc0;
+  }
+  body.bg-black td.icon-cell, body.bg-black .spec-icon-box {
+    background: #000000;
+  }
+  td.icon-cell:hover { box-shadow: inset 0 0 0 2px rgba(110,242,255,0.65); }
+  td.icon-cell.selected { box-shadow: inset 0 0 0 2.5px var(--gold); }
+  td.icon-cell img {
+    width: var(--icon-sz); height: var(--icon-sz);
+    object-fit: contain; display: block; margin: 0 auto;
+  }
+  td.icon-cell.empty { color: #3d5670; font-size: 11px; cursor: default; }
+
+  /* Right Inspector & Live Composite Simulator */
+  .inspector-sticky { position: sticky; top: 68px; }
+  .sim-stage {
+    width: 100%; height: 210px;
+    background: #050c17;
+    border: 1px solid #285278;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; margin-bottom: 10px;
+  }
+  .sim-hud-tl {
+    position: absolute; top: 7px; left: 8px;
+    background: rgba(5,13,24,0.88); border: 1px solid rgba(72,169,214,0.45);
+    border-radius: 5px; padding: 2px 7px; font-family: ui-monospace, Consolas, monospace;
+    font-size: 10.5px; color: var(--cyan);
+  }
+  .sim-hud-br {
+    position: absolute; bottom: 7px; right: 8px;
+    background: rgba(5,13,24,0.88); border: 1px solid rgba(255,209,117,0.45);
+    border-radius: 5px; padding: 2px 7px; font-family: ui-monospace, Consolas, monospace;
+    font-size: 10.5px; color: var(--gold);
+  }
+  .ctrl-box {
+    background: #071120; border: 1px solid #1b3855; border-radius: 8px;
+    padding: 9px; margin-bottom: 9px;
+  }
+  .ctrl-title { font-size: 11px; font-weight: 700; color: var(--soft); margin-bottom: 6px; }
+  .pill-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .meta-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 6px; }
+  .meta-table td { padding: 4px 2px; border-bottom: 1px solid rgba(32,66,97,0.45); }
+  .meta-table td:first-child { color: var(--soft); width: 82px; }
+  .meta-table code { font-family: ui-monospace, Consolas, monospace; color: var(--mint); font-size: 11px; word-break: break-all; }
+
+  /* Special Icons Gallery */
+  .special-section { margin-top: 16px; }
+  .special-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .spec-card {
+    background: #081322; border: 1px solid #1d3b58; border-radius: 8px;
+    padding: 7px; text-align: center; cursor: pointer; transition: 0.12s;
+  }
+  .spec-card:hover { border-color: var(--cyan); background: #0e2036; }
+  .spec-icon-box {
+    height: 68px; border-radius: 6px; background: var(--cell-bg);
+    border: 1px solid rgba(36,78,112,0.5);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 5px;
+  }
+  .spec-icon-box img { max-width: 58px; max-height: 58px; object-fit: contain; }
+  .spec-lbl { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.25; }
+  .spec-dim { font-size: 9.5px; color: var(--soft); font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 90;
+    background: rgba(10, 32, 52, 0.96); border: 1px solid var(--mint);
+    color: var(--mint); padding: 8px 14px; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; opacity: 0; transform: translateY(10px);
+    transition: 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div>
+      <h1>⚡ FTL 원작 시스템 아이콘 상태 일람표</h1>
+      <div class="sub" id="top-summary">FTL 1.6 원작 img/icons/ 데이터 로딩 중...</div>
+    </div>
+    <span class="audit-pill" id="audit-pill">✓ 원작 234장 검증</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="../">← 무기·에셋 카탈로그</a>
+    <a class="btn" href="../crew_motion/">🧑‍🚀 캐릭터 모션 편집기</a>
+    <button class="btn mint" onclick="exportMatrixPng()">🖼 일람표 PNG 시트 저장</button>
+    <button class="btn gold" onclick="exportSpecJson()">💾 메타 JSON 저장</button>
+  </div>
+</header>
+
+<section class="toolbar">
+  <input class="search-input" id="sys-search" type="search" placeholder="시스템명·ID 검색 (예: 방어막, 해킹, cloaking...)" oninput="renderMatrix()">
+  <div class="sep"></div>
+  <span class="lbl">시스템 분류</span>
+  <button class="btn sm active" data-kind="all" onclick="setKindFilter('all')">전체 (17)</button>
+  <button class="btn sm" data-kind="main" onclick="setKindFilter('main')">주 시스템 (12)</button>
+  <button class="btn sm" data-kind="sub" onclick="setKindFilter('sub')">서브 시스템 (4)</button>
+  <button class="btn sm" data-kind="alt" onclick="setKindFilter('alt')">구형 대체 (1)</button>
+
+  <div class="sep"></div>
+  <span class="lbl">상태 열</span>
+  <button class="btn sm active" data-colgrp="all" onclick="setColGroup('all')">전체 12상태</button>
+  <button class="btn sm" data-colgrp="core" onclick="setColGroup('core')">핵심 6상태</button>
+  <button class="btn sm" data-colgrp="hover" onclick="setColGroup('hover')">기본 vs 강조(1/2)</button>
+  <button class="btn sm" data-colgrp="overlay" onclick="setColGroup('overlay')">선실 오버레이</button>
+
+  <div class="sep"></div>
+  <span class="lbl">배경</span>
+  <button class="btn sm active" data-bg="hud" onclick="setBgMode('hud')">HUD 다크</button>
+  <button class="btn sm" data-bg="room" onclick="setBgMode('room')">선실 바닥</button>
+  <button class="btn sm" data-bg="checker" onclick="setBgMode('checker')">체커보드</button>
+  <button class="btn sm" data-bg="black" onclick="setBgMode('black')">순수 검정</button>
+
+  <div class="sep"></div>
+  <span class="lbl">크기</span>
+  <input type="range" id="size-slider" min="32" max="80" step="4" value="52" style="width:84px;" oninput="setIconSize(Number(this.value))">
+  <span id="size-lbl" style="font-family:ui-monospace,monospace;font-size:11px;color:var(--cyan);">52px</span>
+</section>
+
+<main class="layout">
+  <div>
+    <!-- SECTION 1: Full System x State Matrix -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>1. 시스템별 12가지 원작 상태 아이콘 일람표 (클릭 시 우측 실시간 합성 인스펙터 반영)</span>
+        <span id="matrix-count-lbl" style="font-size:11px;color:var(--soft);">17행 × 12열</span>
+      </div>
+      <div class="matrix-scroll">
+        <table class="matrix" id="matrix-table"></table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Special Status & Locking Overlays -->
+    <section class="panel special-section">
+      <div class="panel-title">
+        <span>2. 특수 상태 · 해킹 · 화재 · 침투 · 이온/쿨다운 잠금 링 일람 (34종)</span>
+        <span style="font-size:11px;color:var(--soft);">클릭 시 PNG 다운로드 / 경로 복사</span>
+      </div>
+      <div id="special-galleries"></div>
+    </section>
+  </div>
+
+  <!-- RIGHT: Live Composite State Inspector -->
+  <aside class="panel inspector-sticky">
+    <div class="panel-title">
+      <span>🔍 실시간 상태 합성 인스펙터</span>
+      <span id="insp-sys-tag" style="font-size:11px;color:var(--gold);">shields</span>
+    </div>
+
+    <div class="sim-stage">
+      <canvas id="sim-canvas" width="240" height="200"></canvas>
+      <div class="sim-hud-tl" id="sim-hud-tl">s_shields_green1.png</div>
+      <div class="sim-hud-br" id="sim-hud-br">64×64</div>
+    </div>
+
+    <div class="ctrl-box">
+      <div class="ctrl-title">원작 상태 빠른 전환</div>
+      <div class="pill-grid" id="insp-state-pills"></div>
+    </div>
+
+    <div class="ctrl-box">
+      <div class="ctrl-title">인게임 복합 상태 오버레이 시뮬레이터</div>
+      <div class="pill-grid" style="margin-bottom:7px;">
+        <button class="btn sm" id="ov-hacked" onclick="toggleSimOv('hacked')">🟣 해킹 펄스</button>
+        <button class="btn sm" id="ov-fire" onclick="toggleSimOv('fire')">🔥 화재</button>
+        <button class="btn sm" id="ov-sabotage" onclick="toggleSimOv('sabotage')">⚠ 침투파괴</button>
+        <button class="btn sm" id="ov-glow" onclick="cycleSimGlow()">✨ 전력바 글로우</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+        <button class="btn sm" id="ov-ring" onclick="toggleSimLock('ring')">🔵 이온 링</button>
+        <button class="btn sm" id="ov-octa" onclick="toggleSimLock('octa')">⬜ 쿨다운 팔각</button>
+        <span style="font-size:11px;color:var(--soft);margin-left:auto;">단계</span>
+        <input type="range" id="lock-lvl-slider" min="1" max="9" step="1" value="5" style="width:74px;" oninput="setLockLevel(Number(this.value))">
+        <span id="lock-lvl-lbl" style="font-family:ui-monospace,monospace;font-size:11px;color:var(--cyan);">5</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="btn sm active" id="ov-roombg" onclick="toggleSimRoomBg()">🏠 선실 바닥 배경</button>
+        <button class="btn sm" onclick="clearSimOverlays()">↺ 오버레이 해제</button>
+      </div>
+    </div>
+
+    <div class="ctrl-box">
+      <div class="ctrl-title">선택 아이콘 상세 정보</div>
+      <div id="insp-desc" style="font-size:11.5px;color:#c9e3fa;margin-bottom:5px;"></div>
+      <table class="meta-table" id="insp-meta"></table>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn sm mint" style="flex:1;justify-content:center;" onclick="downloadSelectedIconPng()">⬇ 선택 PNG 저장</button>
+        <button class="btn sm" style="flex:1;justify-content:center;" onclick="copySelectedIconPath()">📋 경로 복사</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SYS_DATA = __FTL_SYSTEM_ICONS_DATA_JSON__;
+
+const STATE_DOT_COLOR = {
+  base: "#e6f2ff",
+  green1: "#4de86e", green2: "#9cffaa",
+  grey1: "#8d99a6",  grey2: "#c2ccd6",
+  orange1: "#ff9e38", orange2: "#ffc86b",
+  red1: "#ff4b4b",   red2: "#ff8c8c",
+  blue1: "#4ce0ff",
+  overlay: "#ffffff", overlay2: "#b7e4ff",
+};
+
+const imgCache = new Map();
+const state = {
+  kindFilter: "all",
+  colGroup: "all",
+  bgMode: "hud",
+  iconSize: 52,
+  selectedSysId: "shields",
+  selectedStateId: "green1",
+  simRoomBg: true,
+  simOverlays: {
+    hacked: false,
+    fire: false,
+    sabotage: false,
+    lockMode: "none", // "none" | "ring" | "octa"
+    lockLevel: 5,
+    glow: "none", // "none" | "green" | "blue" | "red"
+  },
+  clockSec: 0,
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function getImg(relPath) {
+  if (!relPath) return null;
+  if (imgCache.has(relPath)) return imgCache.get(relPath);
+  const uri = SYS_DATA.iconBank[relPath];
+  if (!uri) return null;
+  const im = new Image();
+  im.src = uri;
+  imgCache.set(relPath, im);
+  return im;
+}
+
+function preloadAll() {
+  return Promise.all(Object.entries(SYS_DATA.iconBank).map(([k, uri]) => new Promise(res => {
+    const im = new Image();
+    im.onload = () => { imgCache.set(k, im); res(); };
+    im.onerror = () => res();
+    im.src = uri;
+  })));
+}
+
+function getVisibleColumns() {
+  if (state.colGroup === "core") {
+    return SYS_DATA.stateColumns.filter(c => c.group === "core");
+  }
+  if (state.colGroup === "hover") {
+    return SYS_DATA.stateColumns.filter(c => ["green1","green2","grey1","grey2","orange1","orange2","red1","red2"].includes(c.id));
+  }
+  if (state.colGroup === "overlay") {
+    return SYS_DATA.stateColumns.filter(c => ["base","green1","overlay","overlay2"].includes(c.id));
+  }
+  return SYS_DATA.stateColumns;
+}
+
+function getVisibleSystems() {
+  const q = (document.getElementById("sys-search").value || "").trim().toLowerCase();
+  return SYS_DATA.systems.filter(s => {
+    if (state.kindFilter !== "all" && s.kind !== state.kindFilter) return false;
+    if (!q) return true;
+    return s.id.includes(q) || s.nameKo.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+  });
+}
+
+function renderSummary() {
+  const a = SYS_DATA.audit;
+  document.getElementById("top-summary").textContent =
+    `원작 아카이브(${a.sourceArchive}) img/icons/ 전체 ${a.totalPkgIcons}장 무손실 내장 · 정식 시스템 ${a.officialSystemsCount}종 × 12상태 + 구형 대체(weapons2) + 특수·잠금 오버레이 ${a.specialIconsCount}종`;
+  document.getElementById("audit-pill").textContent =
+    a.ok ? `✓ 원작 ${a.embeddedIconCount}장 100% 검증 (누락 0건)` : `⚠ 누락 ${a.missingIcons.length}건`;
+}
+
+function renderMatrix() {
+  const cols = getVisibleColumns();
+  const rows = getVisibleSystems();
+  document.getElementById("matrix-count-lbl").textContent = `${rows.length}시스템 × ${cols.length}상태`;
+
+  const thead = `
+    <thead>
+      <tr>
+        <th class="col-sys">시스템 (System)</th>
+        ${cols.map(c => `
+          <th title="${c.cond}">
+            <div class="st-h-ko"><span class="st-dot" style="background:${STATE_DOT_COLOR[c.id]}"></span>${c.labelKo}</div>
+            <div class="st-h-en">${c.id}</div>
+          </th>
+        `).join("")}
+      </tr>
+    </thead>
+  `;
+
+  const tbody = `
+    <tbody>
+      ${rows.map(sys => {
+        const rowAct = sys.id === state.selectedSysId ? "row-active" : "";
+        const badgeCls = sys.kind === "main" ? "badge-main" : (sys.kind === "sub" ? "badge-sub" : "badge-alt");
+        const badgeTxt = sys.kind === "main" ? "MAIN" : (sys.kind === "sub" ? "SUB" : "ALT");
+        return `
+          <tr class="${rowAct}">
+            <td class="sys-cell" onclick="selectSystemCell('${sys.id}', '${state.selectedStateId}')">
+              <div class="sys-name-ko">${sys.nameKo}</div>
+              <div class="sys-name-en">${sys.nameEn} · ${sys.id}</div>
+              <div class="sys-badges">
+                <span class="${badgeCls}">${badgeTxt}</span>
+                <span class="badge-lvl">Max Lv.${sys.maxLvl}</span>
+              </div>
+            </td>
+            ${cols.map(c => {
+              const info = sys.states[c.id];
+              if (!info) return `<td class="icon-cell empty">—</td>`;
+              const sel = (sys.id === state.selectedSysId && c.id === state.selectedStateId) ? "selected" : "";
+              const uri = SYS_DATA.iconBank[info.path];
+              return `
+                <td class="icon-cell ${sel}" title="${sys.nameKo} · ${c.labelKo} (${info.fullPath}, ${info.dims[0]}×${info.dims[1]})" onclick="selectSystemCell('${sys.id}', '${c.id}')">
+                  <img src="${uri}" alt="${sys.id}_${c.id}" loading="lazy">
+                </td>
+              `;
+            }).join("")}
+          </tr>
+        `;
+      }).join("")}
+    </tbody>
+  `;
+
+  document.getElementById("matrix-table").innerHTML = thead + tbody;
+}
+
+function renderSpecialGalleries() {
+  const wrap = document.getElementById("special-galleries");
+  wrap.innerHTML = SYS_DATA.specialGroups.map(grp => `
+    <div style="font-size:12px;font-weight:700;color:var(--gold);margin:8px 0 6px;">${grp.titleKo} (${grp.items.length}종)</div>
+    <div class="special-grid">
+      ${grp.items.map(it => `
+        <div class="spec-card" title="클릭 시 ${it.fullPath} 경로 복사" onclick="copyText('${it.fullPath}')">
+          <div class="spec-icon-box">
+            <img src="${SYS_DATA.iconBank[it.path]}" alt="${it.label}" loading="lazy">
+          </div>
+          <div class="spec-lbl">${it.label}</div>
+          <div class="spec-dim">${it.dims[0]}×${it.dims[1]} · ${it.path.split('/').pop()}</div>
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+}
+
+function getSelectedSystem() {
+  return SYS_DATA.systems.find(s => s.id === state.selectedSysId) || SYS_DATA.systems[0];
+}
+
+function selectSystemCell(sysId, stId) {
+  state.selectedSysId = sysId;
+  const sys = getSelectedSystem();
+  if (sys.states[stId]) {
+    state.selectedStateId = stId;
+  } else {
+    state.selectedStateId = Object.keys(sys.states).find(k => sys.states[k]) || "green1";
+  }
+  renderMatrix();
+  renderInspector();
+}
+
+function renderInspector() {
+  const sys = getSelectedSystem();
+  const stCol = SYS_DATA.stateColumns.find(c => c.id === state.selectedStateId) || SYS_DATA.stateColumns[1];
+  const info = sys.states[state.selectedStateId] || sys.states.green1;
+
+  document.getElementById("insp-sys-tag").textContent = `${sys.nameKo} (${sys.id})`;
+  document.getElementById("insp-desc").textContent = sys.desc;
+
+  document.getElementById("insp-state-pills").innerHTML = SYS_DATA.stateColumns.map(c => {
+    const has = Boolean(sys.states[c.id]);
+    const act = c.id === state.selectedStateId ? "active" : "";
+    return `<button class="btn sm ${act}" ${has ? "" : "disabled style='opacity:0.35;cursor:not-allowed;'"} onclick="selectSystemCell('${sys.id}', '${c.id}')"><span class="st-dot" style="background:${STATE_DOT_COLOR[c.id]}"></span>${c.labelKo}</button>`;
+  }).join("");
+
+  if (info) {
+    document.getElementById("sim-hud-tl").textContent = info.path.split("/").pop();
+    document.getElementById("sim-hud-br").textContent = `${info.dims[0]}×${info.dims[1]} · ${stCol.labelKo}`;
+    document.getElementById("insp-meta").innerHTML = `
+      <tr><td>파일 경로</td><td><code>${info.fullPath}</code></td></tr>
+      <tr><td>상태 코드</td><td><code>${stCol.id}</code> (${stCol.labelKo})</td></tr>
+      <tr><td>해상도</td><td><code>${info.dims[0]} × ${info.dims[1]} px</code></td></tr>
+      <tr><td>표시 조건</td><td>${stCol.cond}</td></tr>
+    `;
+  }
+}
+
+function drawSimCanvas() {
+  const cv = document.getElementById("sim-canvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const cx = W * 0.5, cy = H * 0.52;
+
+  // Optional room floor tile backdrop
+  if (state.simRoomBg) {
+    const isOverlay = state.selectedStateId === "overlay" || state.selectedStateId === "overlay2";
+    const boxSz = 128;
+    ctx.fillStyle = isOverlay ? "#d5cfc0" : "#0b1727";
+    ctx.fillRect(cx - boxSz * 0.5, cy - boxSz * 0.5, boxSz, boxSz);
+    ctx.strokeStyle = isOverlay ? "#383a40" : "#28557d";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(cx - boxSz * 0.5, cy - boxSz * 0.5, boxSz, boxSz);
+    if (isOverlay) {
+      ctx.strokeStyle = "rgba(90,85,78,0.45)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - boxSz * 0.5); ctx.lineTo(cx, cy + boxSz * 0.5);
+      ctx.moveTo(cx - boxSz * 0.5, cy); ctx.lineTo(cx + boxSz * 0.5, cy);
+      ctx.stroke();
+    }
+  }
+
+  // Bar glow behind icon
+  if (state.simOverlays.glow !== "none") {
+    const gMap = {
+      green: "icons/bar_backgroundglow.png",
+      blue: "icons/bar_backgroundglow_blue.png",
+      red: "icons/bar_backgroundglow_red.png",
+    };
+    const gim = getImg(gMap[state.simOverlays.glow]);
+    if (gim && gim.complete) {
+      const p = 0.78 + 0.22 * Math.sin(state.clockSec * 5.0);
+      ctx.globalAlpha = p;
+      ctx.drawImage(gim, cx - 64, cy - 64, 128, 128);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Main system icon
+  const sys = getSelectedSystem();
+  const info = sys.states[state.selectedStateId] || sys.states.green1;
+  if (info) {
+    const im = getImg(info.path);
+    if (im && im.complete) {
+      const sz = info.dims[0] <= 32 ? 96 : 128;
+      ctx.drawImage(im, cx - sz * 0.5, cy - sz * 0.5, sz, sz);
+    }
+  }
+
+  // Locking Ring / Octa Overlay
+  if (state.simOverlays.lockMode !== "none") {
+    const lvl = state.simOverlays.lockLevel;
+    const ringPath = state.simOverlays.lockMode === "ring"
+      ? `icons/locking/s_ring_${lvl}_base.png`
+      : `icons/locking/s_octa_${lvl}_base.png`;
+    const lockPath = state.simOverlays.lockMode === "ring"
+      ? "icons/locking/s_lock.png"
+      : "icons/locking/s_lock_white.png";
+    const rim = getImg(ringPath);
+    if (rim && rim.complete) ctx.drawImage(rim, cx - 64, cy - 64, 128, 128);
+    const lim = getImg(lockPath);
+    if (lim && lim.complete) ctx.drawImage(lim, cx + 18, cy + 12, 34, 40);
+  }
+
+  // Animated Hacking Pulse Overlay (s_hacked1..3)
+  if (state.simOverlays.hacked) {
+    const hIdx = (Math.floor(state.clockSec * 6) % 3) + 1;
+    const him = getImg(`icons/s_hacked${hIdx}.png`);
+    if (him && him.complete) {
+      ctx.drawImage(him, cx - 48, cy - 48, 96, 96);
+    }
+  }
+
+  // Fire & Sabotage Overlays
+  if (state.simOverlays.fire) {
+    const fim = getImg("icons/s_fire2.png");
+    if (fim && fim.complete) {
+      const bob = Math.sin(state.clockSec * 10) * 3;
+      ctx.drawImage(fim, cx - 60, cy - 58 + bob, 48, 48);
+    }
+  }
+  if (state.simOverlays.sabotage) {
+    const sim = getImg("icons/s_sabatoge.png");
+    if (sim && sim.complete) {
+      const pulse = 0.65 + 0.35 * Math.abs(Math.sin(state.clockSec * 7));
+      ctx.globalAlpha = pulse;
+      ctx.drawImage(sim, cx + 14, cy - 58, 48, 48);
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
+/* ==================== CONTROLS ==================== */
+function setKindFilter(k) {
+  state.kindFilter = k;
+  document.querySelectorAll("button[data-kind]").forEach(b => b.classList.toggle("active", b.dataset.kind === k));
+  renderMatrix();
+}
+
+function setColGroup(g) {
+  state.colGroup = g;
+  document.querySelectorAll("button[data-colgrp]").forEach(b => b.classList.toggle("active", b.dataset.colgrp === g));
+  renderMatrix();
+}
+
+function setBgMode(mode) {
+  state.bgMode = mode;
+  document.body.classList.remove("bg-checker", "bg-room", "bg-black");
+  if (mode === "checker") document.body.classList.add("bg-checker");
+  else if (mode === "room") document.body.classList.add("bg-room");
+  else if (mode === "black") document.body.classList.add("bg-black");
+  document.querySelectorAll("button[data-bg]").forEach(b => b.classList.toggle("active", b.dataset.bg === mode));
+}
+
+function setIconSize(px) {
+  state.iconSize = px;
+  document.documentElement.style.setProperty("--icon-sz", px + "px");
+  document.getElementById("size-lbl").textContent = px + "px";
+}
+
+function toggleSimOv(k) {
+  state.simOverlays[k] = !state.simOverlays[k];
+  document.getElementById(`ov-${k}`)?.classList.toggle("active", state.simOverlays[k]);
+}
+
+function toggleSimLock(mode) {
+  state.simOverlays.lockMode = state.simOverlays.lockMode === mode ? "none" : mode;
+  document.getElementById("ov-ring").classList.toggle("active", state.simOverlays.lockMode === "ring");
+  document.getElementById("ov-octa").classList.toggle("active", state.simOverlays.lockMode === "octa");
+}
+
+function setLockLevel(v) {
+  state.simOverlays.lockLevel = v;
+  document.getElementById("lock-lvl-lbl").textContent = String(v);
+}
+
+function cycleSimGlow() {
+  const order = ["none", "green", "blue", "red"];
+  const next = order[(order.indexOf(state.simOverlays.glow) + 1) % order.length];
+  state.simOverlays.glow = next;
+  const btn = document.getElementById("ov-glow");
+  btn.classList.toggle("active", next !== "none");
+  btn.textContent = next === "none" ? "✨ 전력바 글로우" : `✨ 글로우 (${next})`;
+}
+
+function toggleSimRoomBg() {
+  state.simRoomBg = !state.simRoomBg;
+  document.getElementById("ov-roombg").classList.toggle("active", state.simRoomBg);
+}
+
+function clearSimOverlays() {
+  state.simOverlays = { hacked: false, fire: false, sabotage: false, lockMode: "none", lockLevel: 5, glow: "none" };
+  ["ov-hacked","ov-fire","ov-sabotage","ov-ring","ov-octa","ov-glow"].forEach(id => document.getElementById(id)?.classList.remove("active"));
+  document.getElementById("ov-glow").textContent = "✨ 전력바 글로우";
+}
+
+function copyText(txt) {
+  navigator.clipboard?.writeText(txt).then(() => showToast(`복사 완료: ${txt}`));
+}
+
+function copySelectedIconPath() {
+  const sys = getSelectedSystem();
+  const info = sys.states[state.selectedStateId];
+  if (info) copyText(info.fullPath);
+}
+
+function downloadBlob(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadSelectedIconPng() {
+  const sys = getSelectedSystem();
+  const info = sys.states[state.selectedStateId];
+  if (!info) return;
+  const a = document.createElement("a");
+  a.href = SYS_DATA.iconBank[info.path];
+  a.download = info.path.split("/").pop();
+  document.body.appendChild(a); a.click(); a.remove();
+  showToast(`${info.path.split("/").pop()} 저장 완료!`);
+}
+
+function exportSpecJson() {
+  const out = {
+    audit: SYS_DATA.audit,
+    stateColumns: SYS_DATA.stateColumns,
+    systems: SYS_DATA.systems,
+    specialGroups: SYS_DATA.specialGroups,
+  };
+  downloadBlob("ftl_system_icons_matrix.json", new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+  showToast("ftl_system_icons_matrix.json 다운로드 완료!");
+}
+
+function exportMatrixPng() {
+  const cols = getVisibleColumns();
+  const rows = getVisibleSystems();
+  const labelW = 150, cellW = 72, cellH = 72, headerH = 42;
+  const cv = document.createElement("canvas");
+  cv.width = labelW + cols.length * cellW;
+  cv.height = headerH + rows.length * cellH;
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#060e1a";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  ctx.font = "700 12px system-ui, sans-serif";
+  ctx.fillStyle = "#6ef2ff";
+  ctx.textAlign = "left";
+  ctx.fillText("FTL SYSTEM", 12, 26);
+
+  ctx.textAlign = "center";
+  cols.forEach((c, ci) => {
+    ctx.fillStyle = "#e6f2ff";
+    ctx.fillText(c.id, labelW + ci * cellW + cellW * 0.5, 26);
+  });
+
+  rows.forEach((sys, ri) => {
+    const y = headerH + ri * cellH;
+    ctx.fillStyle = ri % 2 === 0 ? "#0a1626" : "#0d1b2f";
+    ctx.fillRect(0, y, cv.width, cellH);
+    ctx.fillStyle = "#ffd175";
+    ctx.textAlign = "left";
+    ctx.fillText(`${sys.nameKo}`, 12, y + 32);
+    ctx.fillStyle = "#8cb2d4";
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.fillText(sys.id, 12, y + 48);
+    ctx.font = "700 12px system-ui, sans-serif";
+
+    cols.forEach((c, ci) => {
+      const info = sys.states[c.id];
+      if (!info) return;
+      const im = getImg(info.path);
+      if (im && im.complete) {
+        const sz = Math.min(64, info.dims[0] <= 32 ? 48 : 64);
+        ctx.drawImage(im, labelW + ci * cellW + (cellW - sz) * 0.5, y + (cellH - sz) * 0.5, sz, sz);
+      }
+    });
+  });
+
+  cv.toBlob(blob => {
+    if (blob) {
+      downloadBlob("ftl_system_icons_state_matrix.png", blob);
+      showToast(`ftl_system_icons_state_matrix.png (${cv.width}×${cv.height}) 저장 완료!`);
+    }
+  });
+}
+
+let lastT = performance.now();
+function tick(now) {
+  state.clockSec += Math.min(0.1, (now - lastT) / 1000);
+  lastT = now;
+  drawSimCanvas();
+  requestAnimationFrame(tick);
+}
+
+window.SYS_DATA = SYS_DATA;
+window.state = state;
+window.selectSystemCell = selectSystemCell;
+window.toggleSimOv = toggleSimOv;
+window.toggleSimLock = toggleSimLock;
+window.setColGroup = setColGroup;
+window.setBgMode = setBgMode;
+
+preloadAll().then(() => {
+  renderSummary();
+  renderMatrix();
+  renderSpecialGalleries();
+  renderInspector();
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>

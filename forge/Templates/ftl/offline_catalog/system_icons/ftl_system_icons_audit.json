@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "sourceArchive": "ftl.dat.vanilla",
+  "totalPkgIcons": 234,
+  "embeddedIconCount": 234,
+  "officialSystemsCount": 16,
+  "totalSystemRows": 17,
+  "stateColumnCount": 12,
+  "systemStateIconsPresent": 200,
+  "specialIconsCount": 34,
+  "missingIcons": []
+}

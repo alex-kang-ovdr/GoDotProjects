@@ -1647,6 +1647,21 @@ func _run() -> void:
 		"Original FTL Crew Sprite Motion Editing Catalog Web Page: 13 characters, 279 XML motions, multi-layer sheets & 0 missing",
 		"chars=%d motions=%d sprites=%d audio=%d" % [int(crew_audit.get("characterCount", 0)), int(crew_audit.get("totalMotions", 0)), int(crew_audit.get("spriteBankCount", 0)), int(crew_audit.get("audioBankCount", 0))])
 
+	# System Icons State Matrix Web Page verification (234 original img/icons/*.png, 16 official systems x 12 states, 0 missing)
+	var sys_audit_raw := FileAccess.get_file_as_string("res://offline_catalog/system_icons/ftl_system_icons_audit.json")
+	var sys_audit_v: Variant = JSON.parse_string(sys_audit_raw)
+	var sys_audit: Dictionary = sys_audit_v if sys_audit_v is Dictionary else {}
+	var sys_icons_ok := (
+		FileAccess.file_exists("res://offline_catalog/system_icons/index.html")
+		and bool(sys_audit.get("ok", false))
+		and int(sys_audit.get("totalPkgIcons", 0)) >= 234
+		and int(sys_audit.get("officialSystemsCount", 0)) == 16
+		and (sys_audit.get("missingIcons", []) as Array).is_empty()
+	)
+	_check(sys_icons_ok,
+		"Original FTL System Icons State Matrix Web Page: 234 icons, 16 official systems x 12 states & 34 special overlays",
+		"icons=%d sys=%d cells=%d specials=%d" % [int(sys_audit.get("totalPkgIcons", 0)), int(sys_audit.get("officialSystemsCount", 0)), int(sys_audit.get("systemStateIconsPresent", 0)), int(sys_audit.get("specialIconsCount", 0))])
+
 	if cat_inst.get("pkg") != null:
 		cat_inst.pkg.close()
 	cat_inst.queue_free()
