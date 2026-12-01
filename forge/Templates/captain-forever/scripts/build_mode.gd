@@ -2363,8 +2363,89 @@ func _rebuild_blueprint_modal_list() -> void:
 	for c in _blueprint_content.get_children():
 		c.queue_free()
 
+	# 1) 내가 저장한 프리셋(사용자 도안 슬롯)을 맨 위에 우선 표시 (저장된 슬롯 -> 빈 슬롯 순)
+	var slots := BlueprintLibraryScript.list_slots()
+	var filled_slots: Array[Dictionary] = []
+	var empty_slots: Array[Dictionary] = []
+	for s in slots:
+		if bool(s.get("filled", false)):
+			filled_slots.append(s)
+		else:
+			empty_slots.append(s)
+	var ordered_slots: Array[Dictionary] = []
+	ordered_slots.append_array(filled_slots)
+	ordered_slots.append_array(empty_slots)
+
+	var sec_slots := Label.new()
+	sec_slots.name = "UserSlotsHeader"
+	sec_slots.text = "■ 내 저장 프리셋 (%d / %d칸)" % [filled_slots.size(), slots.size()]
+	sec_slots.add_theme_font_size_override("font_size", 21)
+	sec_slots.add_theme_color_override("font_color", Color("8ef8ff"))
+	_blueprint_content.add_child(sec_slots)
+
+	for slot in ordered_slots:
+		var idx := int(slot.get("index", 1))
+		var filled := bool(slot.get("filled", false))
+		var sname := str(slot.get("name", "슬롯 %d" % idx))
+		var scount := int(slot.get("part_count", 0))
+		var sdiag := bool(slot.get("diagonal_45", false))
+
+		var card := PanelContainer.new()
+		card.name = "UserSlotCard_%d" % idx
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
+		card.add_theme_stylebox_override("panel", _make_panel_style(
+			Color(0.07, 0.16, 0.26, 0.96) if filled else Color(0.05, 0.10, 0.17, 0.94),
+			Color(0.42, 0.88, 1.0, 0.85) if filled else Color(0.32, 0.58, 0.78, 0.62),
+			9, 8
+		))
+		_blueprint_content.add_child(card)
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		card.add_child(row)
+
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if filled:
+			lbl.text = "[슬롯 %d] %s · %d파트%s" % [idx, sname, scount, " · 45°" if sdiag else ""]
+			lbl.add_theme_color_override("font_color", Color("eaf8ff"))
+		else:
+			lbl.text = "[슬롯 %d] 비어 있음" % idx
+			lbl.add_theme_color_override("font_color", Color("7a9ab2"))
+		lbl.add_theme_font_size_override("font_size", 18)
+		row.add_child(lbl)
+
+		var save_b := _make_ctrl_btn(66, 44, func() -> void:
+			var custom := _blueprint_name_input.text if _blueprint_name_input != null else ""
+			save_blueprint_slot(idx, custom)
+			_rebuild_blueprint_modal_list(), 17)
+		save_b.text = "저장"
+		save_b.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(save_b)
+
+		var load_b := _make_ctrl_btn(66, 44, func() -> void:
+			if load_blueprint_slot(idx):
+				close_modals(), 17)
+		load_b.text = "로드"
+		load_b.disabled = not filled
+		load_b.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(load_b)
+
+		var del_b := _make_ctrl_btn(64, 44, func() -> void:
+			BlueprintLibraryScript.delete_slot(idx)
+			_status_msg = "도안 슬롯 %d 삭제 완료" % idx
+			_update_preview_and_stats()
+			_rebuild_blueprint_modal_list(), 17)
+		del_b.text = "삭제"
+		del_b.disabled = not filled
+		del_b.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(del_b)
+
+	# 2) 기본 제공 프리셋 함선 (13종)
 	var sec_presets := Label.new()
-	sec_presets.text = "■ 프리셋 함선 (13종)"
+	sec_presets.name = "BuiltinPresetsHeader"
+	sec_presets.text = "■ 기본 프리셋 함선 (13종)"
 	sec_presets.add_theme_font_size_override("font_size", 21)
 	sec_presets.add_theme_color_override("font_color", Color("ffd36e"))
 	_blueprint_content.add_child(sec_presets)
@@ -2411,66 +2492,6 @@ func _rebuild_blueprint_modal_list() -> void:
 		_apply_button_box(load_btn, Color(0.10, 0.34, 0.50, 0.96), Color(0.45, 0.94, 1.0, 0.96), 8, 6, 5, 2)
 		load_btn.add_theme_color_override("font_color", Color.WHITE)
 		row.add_child(load_btn)
-
-	var sec_slots := Label.new()
-	sec_slots.text = "■ 내 도안 저장 슬롯 (6칸)"
-	sec_slots.add_theme_font_size_override("font_size", 21)
-	sec_slots.add_theme_color_override("font_color", Color("8ef8ff"))
-	_blueprint_content.add_child(sec_slots)
-
-	for slot in BlueprintLibraryScript.list_slots():
-		var idx := int(slot.get("index", 1))
-		var filled := bool(slot.get("filled", false))
-		var sname := str(slot.get("name", "슬롯 %d" % idx))
-		var scount := int(slot.get("part_count", 0))
-		var sdiag := bool(slot.get("diagonal_45", false))
-
-		var card := PanelContainer.new()
-		card.mouse_filter = Control.MOUSE_FILTER_PASS
-		card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.05, 0.10, 0.17, 0.94), Color(0.32, 0.58, 0.78, 0.62), 9, 8))
-		_blueprint_content.add_child(card)
-
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
-		card.add_child(row)
-
-		var lbl := Label.new()
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if filled:
-			lbl.text = "[슬롯 %d] %s · %d파트%s" % [idx, sname, scount, " · 45°" if sdiag else ""]
-			lbl.add_theme_color_override("font_color", Color("eaf8ff"))
-		else:
-			lbl.text = "[슬롯 %d] 비어 있음" % idx
-			lbl.add_theme_color_override("font_color", Color("7a9ab2"))
-		lbl.add_theme_font_size_override("font_size", 18)
-		row.add_child(lbl)
-
-		var save_b := _make_ctrl_btn(66, 44, func() -> void:
-			var custom := _blueprint_name_input.text if _blueprint_name_input != null else ""
-			save_blueprint_slot(idx, custom)
-			_rebuild_blueprint_modal_list(), 17)
-		save_b.text = "저장"
-		save_b.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(save_b)
-
-		var load_b := _make_ctrl_btn(66, 44, func() -> void:
-			if load_blueprint_slot(idx):
-				close_modals(), 17)
-		load_b.text = "로드"
-		load_b.disabled = not filled
-		load_b.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(load_b)
-
-		var del_b := _make_ctrl_btn(64, 44, func() -> void:
-			BlueprintLibraryScript.delete_slot(idx)
-			_status_msg = "도안 슬롯 %d 삭제 완료" % idx
-			_update_preview_and_stats()
-			_rebuild_blueprint_modal_list(), 17)
-		del_b.text = "삭제"
-		del_b.disabled = not filled
-		del_b.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(del_b)
 
 # ==============================================================================
 # 모달 2: 파트 목록표 · 사용 유무 편집모드
@@ -3694,6 +3715,8 @@ func try_interact_world(world_pos: Vector2, is_right_click: bool = false, is_tou
 		return true
 	if player.model.would_block_exhaust(probe, snap_cell):
 		_status_msg = "발화 구역 · 추진기 배기 간섭으로 설치할 수 없습니다 (덮어쓰기 ON 시 강제 설치)"
+	elif player.model.would_block_weapon_muzzle(probe, snap_cell):
+		_status_msg = "무기 사선 · 무기 앞을 막아 설치할 수 없습니다 (덮어쓰기 ON 시 강제 설치)"
 	else:
 		_status_msg = "설치 가능 위치(녹색 영역)에만 설치할 수 있습니다"
 	_update_preview_and_stats()
@@ -4210,6 +4233,29 @@ func _collect_exhaust_danger_zones() -> Array[Dictionary]:
 					zones.append({"cell": ec, "dir": Vector2(ex_step), "step_idx": dist_i})
 	return zones
 
+func _collect_weapon_muzzle_danger_zones() -> Array[Dictionary]:
+	var zones: Array[Dictionary] = []
+	if player == null or player.model == null:
+		return zones
+	var occ := player.model.occupied()
+	var seen: Dictionary = {}
+	for part in player.model.parts:
+		if not ShipModel.is_forward_blocked_weapon_kind(part.kind):
+			continue
+		var fire_dir := Vector2.RIGHT.rotated(float(part.quarter_turn) * PI * 0.5)
+		var fire_step := Vector2i(roundi(fire_dir.x), roundi(fire_dir.y))
+		if fire_step == Vector2i.ZERO:
+			continue
+		var own := part.cells()
+		for base_c in own:
+			var front1: Vector2i = base_c + fire_step
+			if front1 in own or occ.has(front1):
+				continue
+			if not seen.has(front1):
+				seen[front1] = true
+				zones.append({"cell": front1, "dir": Vector2(fire_step), "step_idx": 1})
+	return zones
+
 func _pick_display_socket(candidates: Array[Vector2i]) -> Vector2i:
 	if not _last_picked_cells.is_empty() and selected_kind == _last_picked_kind and quarter_turn == _last_picked_turn:
 		if (_hover_cell in _last_picked_cells) and _cached_candidate_set.has(_last_picked_anchor):
@@ -4277,10 +4323,10 @@ func _draw_part_hover_preview(probe: PartData, anchor_cell: Vector2i, primary: b
 		max_v.y = maxf(max_v.y, float(c.y))
 	var center_local := ((min_v + max_v) * 0.5) * cs
 	var span_cells := Vector2(max_v.x - min_v.x + 1.0, max_v.y - min_v.y + 1.0)
-	var draw_size := span_cells * cs * 0.96
 	var sprite_rot := float(ghost.quarter_turn) * PI * 0.5 + PI * 0.5
-	if ghost.quarter_turn % 2 == 0:
-		draw_size = Vector2(span_cells.y, span_cells.x) * cs * 0.96
+	var box_info := ShipBodyScript.sprite_draw_box_cells(ghost.kind, span_cells, ghost.quarter_turn)
+	var draw_size: Vector2 = (box_info.size_cells as Vector2) * cs * 0.96
+	var draw_offset: Vector2 = (box_info.offset_cells as Vector2) * cs * 0.96
 
 	var alpha_mul := 1.0 if primary else 0.72
 	# 설치 가능 위치 마우스 오버: 실제 설치된 파츠 스프라이트를 약간 어둡게(0.64~0.76) 표시
@@ -4295,15 +4341,17 @@ func _draw_part_hover_preview(probe: PartData, anchor_cell: Vector2i, primary: b
 		var rect := Rect2(cpos - Vector2.ONE * (half * 0.96), Vector2.ONE * (cs * 0.96))
 		draw_rect(rect, Color(0.05, 0.08, 0.13, 0.58 * alpha_mul), true)
 
-	# 2) 실제 설치된 모습 스프라이트 (약간 어둡게 변조)
+	# 2) 실제 설치된 모습 스프라이트 (약간 어둡게 변조 · 돌출 노즐 및 포탑 원작 비율 반영)
 	var world_center := player.to_global(center_local)
 	var world_rot := player.global_rotation + sprite_rot
 	draw_set_transform(world_center, world_rot)
 	if tex != null:
-		draw_texture_rect(tex, Rect2(-draw_size * 0.5, draw_size), false, dark_tint)
+		draw_texture_rect(tex, Rect2(-draw_size * 0.5 + draw_offset, draw_size), false, dark_tint)
 		var turret_tex := CosmoteerAssetsScript.get_turret_texture(ghost.kind)
 		if turret_tex != null:
-			draw_texture_rect(turret_tex, Rect2(-draw_size * 0.5, draw_size), false, dark_tint)
+			var t_sc := ShipBodyScript.weapon_turret_scale_for_kind(ghost.kind)
+			var t_sz := turret_tex.get_size() * (cs * 0.96 * t_sc / 44.0)
+			draw_texture_rect(turret_tex, Rect2(-t_sz * 0.5, t_sz), false, dark_tint)
 	else:
 		PartSlotCard.draw_part_emblem(self, ghost.kind, Rect2(-draw_size * 0.5, draw_size))
 		draw_rect(Rect2(-draw_size * 0.5, draw_size), Color(0.03, 0.06, 0.10, 0.42), true)
@@ -4918,6 +4966,37 @@ func _draw() -> void:
 			best_ex_score = ex_score
 			exhaust_callout_cell = ecell
 
+	# 2b) 무기 전방 사선 차단 금지 구역 (앰버-적색 빗금 + 전방 화살표 · 무기 앞 설치 불가)
+	var exhaust_cell_set: Dictionary = {}
+	for ez2 in exhaust_zones:
+		exhaust_cell_set[ez2.cell] = true
+	var muzzle_zones := _collect_weapon_muzzle_danger_zones()
+	var muzzle_callout_cell := Vector2i(9999, 9999)
+	var best_mz_score := -999999.0
+	for mz in muzzle_zones:
+		var mcell: Vector2i = mz.cell
+		if exhaust_cell_set.has(mcell):
+			continue
+		var mdir: Vector2 = mz.dir
+		var mperp := Vector2(-mdir.y, mdir.x)
+		var mc_pos := Vector2(mcell) * cs
+		var mrect := Rect2(mc_pos - Vector2.ONE * half, Vector2.ONE * cs)
+		draw_rect(mrect, Color(0.84, 0.28, 0.10, 0.28), true)
+		for s_i in [-12.0, -4.0, 4.0, 12.0]:
+			var sf := float(s_i)
+			var a := Vector2(clampf(mrect.position.x + sf, mrect.position.x + 2.0, mrect.end.x - 2.0), mrect.end.y - clampf(-sf, 2.0, cs - 2.0))
+			var b := Vector2(mrect.end.x - clampf(-sf, 2.0, cs - 2.0), clampf(mrect.position.y + sf, mrect.position.y + 2.0, mrect.end.y - 2.0))
+			draw_line(a, b, Color(1.0, 0.56, 0.24, 0.42), 1.4)
+		draw_rect(mrect, Color(1.0, 0.54, 0.24, 0.82), false, 1.6)
+		var mtip := mc_pos + mdir * 6.5
+		var mtail := mc_pos - mdir * 2.0
+		draw_polyline(PackedVector2Array([mtail - mperp * 7.5, mtip, mtail + mperp * 7.5]), Color(1.0, 0.84, 0.54, 0.92), 2.1, true)
+		var w_mz := player.to_global(mc_pos)
+		var mz_score := -(w_mz.y - origin.y) * 1.4 + absf(w_mz.x - origin.x) * 0.45
+		if mz_score > best_mz_score:
+			best_mz_score = mz_score
+			muzzle_callout_cell = mcell
+
 	var active_socket := Vector2i(999, 999)
 	var hover_preview_anchor := Vector2i(999, 999)
 	if not remove_mode:
@@ -5047,6 +5126,20 @@ func _draw() -> void:
 			Color(0.145, 0.047, 0.078, 0.95),
 			Color("e24c56"),
 			Color("ffe0e2")
+		)
+
+	if muzzle_callout_cell.x != 9999:
+		var mz_world := player.to_global(Vector2(muzzle_callout_cell) * cs)
+		avoid_callout_pts.append(mz_world)
+		var mz_left := (mz_world.x < origin.x - 1.0)
+		_draw_world_callout(
+			mz_world + Vector2(-half * 0.75 if mz_left else half * 0.75, 0.0),
+			Vector2(-32.0, 8.0) if mz_left else Vector2(32.0, 8.0),
+			"무기 사선 · 설치 불가",
+			Color(0.20, 0.09, 0.03, 0.95),
+			Color("ff8c38"),
+			Color("ffe8cc"),
+			mz_left
 		)
 
 	# 3b) 미연결 파츠 붉은 경고 대표 콜아웃 ("연결 안 됨 · N개 파츠")

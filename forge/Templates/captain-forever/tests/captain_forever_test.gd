@@ -1376,9 +1376,9 @@ func _run() -> void:
 	assert(str(cs1.get(Vector2i(1, 2), "")) == "room_unreachable", "Laser at (1,2) behind non-corridor (1,1) must be unreachable")
 
 	# 우측에 복도 (2,0)->(2,1)->(2,2)를 추가 연결하면 (1,2)가 즉시 room_reachable로 전환되어야 함!
-	assert(bm_view.player.model.attach(bm_view.player.model.make_part("cosmo_corridor", Vector2i.ZERO, 0), Vector2i(2, 0)))
-	assert(bm_view.player.model.attach(bm_view.player.model.make_part("cosmo_conveyor", Vector2i.ZERO, 2), Vector2i(2, 1)))
-	assert(bm_view.player.model.attach(bm_view.player.model.make_part("cosmo_corridor", Vector2i.ZERO, 0), Vector2i(2, 2)))
+	assert(bm_view.player.model.force_attach(bm_view.player.model.make_part("cosmo_corridor", Vector2i.ZERO, 0), Vector2i(2, 0)))
+	assert(bm_view.player.model.force_attach(bm_view.player.model.make_part("cosmo_conveyor", Vector2i.ZERO, 2), Vector2i(2, 1)))
+	assert(bm_view.player.model.force_attach(bm_view.player.model.make_part("cosmo_corridor", Vector2i.ZERO, 0), Vector2i(2, 2)))
 	bm_view._refresh_ship()
 	var w2 := bm_view.get_crew_walkability_summary()
 	var cs2: Dictionary = w2.cell_states
@@ -2874,7 +2874,7 @@ func _run() -> void:
 		"Fire door Lv.2 upgrade cost must scale strictly proportionally with door count")
 
 	# 파트 추가 시 자동 격벽/방화문 개수 증가 -> 업그레이드 가격도 정확히 비례 상승!
-	assert(bm44.player.model.attach(bm44.player.model.make_part("laser", Vector2i.ZERO, 0), Vector2i(2, 1)))
+	assert(bm44.player.model.force_attach(bm44.player.model.make_part("laser", Vector2i.ZERO, 0), Vector2i(2, 1)))
 	bm44._refresh_ship()
 	var cnt44_more := bm44.player.model.bulkhead_counts()
 	assert(int(cnt44_more.walls) == w_cnt44 + 1 and int(cnt44_more.doors) == d_cnt44 + 1,
@@ -3017,6 +3017,93 @@ func _run() -> void:
 	assert(bm46.try_interact_world(w_stbd, false, true) and bm46.selected_installed_uid == -1 and bm46.player.model.part_at(Vector2i(1, 1)) == null,
 		"Tap 2 on same highlighted part unequips it via unified logic")
 	bm46.queue_free()
+	await process_frame
+
+	# 47. V47 포탑 원작 비율 스케일 · 2방향 자세제어 1칸 돌출 스프라이트 및 대칭 좌우 반전 · 내 저장 프리셋 상단 우선 · 무기 앞 설치 불가 검증
+	# 47a. 1칸 설치 파트(2방향 자세제어/소형 추진기)의 원작 physical_rect 돌출 스프라이트 및 포탑 스케일 검증
+	var box_2way := ShipBody.sprite_draw_box_cells("cosmo_thruster_2way", Vector2(1.0, 1.0), 0)
+	assert((box_2way.size_cells as Vector2) == Vector2(2.0, 2.0) and (box_2way.offset_cells as Vector2) == Vector2(0.5, 0.5),
+		"cosmo_thruster_2way must render as 2x2 protruding sprite anchored on 1x1 room cell")
+	var box_tsm := ShipBody.sprite_draw_box_cells("cosmo_thruster_small", Vector2(1.0, 1.0), 0)
+	assert((box_tsm.size_cells as Vector2) == Vector2(1.0, 2.0) and (box_tsm.offset_cells as Vector2) == Vector2(0.0, 0.5),
+		"cosmo_thruster_small must render as 1x2 protruding nozzle anchored on 1x1 room cell")
+	assert(ShipBody.weapon_turret_scale_for_kind("cosmo_cannon_deck") < 0.7 and ShipBody.weapon_turret_scale_for_kind("laser") < 0.8 and ShipBody.weapon_turret_scale_for_kind("cosmo_chaingun") < 0.7,
+		"Weapon turret scales must match our compact hull footprint proportions")
+
+	# 47b. 2방향 자세제어 대칭 좌우 반전 검증 (0°: 0<->1, 2<->3 / 45°: 0<->0, 1<->3, 2<->2)
+	assert(ShipModel.mirror_turn_for_kind("cosmo_thruster_2way", 0, false) == 1, "2way turn 0 must mirror to turn 1 in 0-deg symmetry")
+	assert(ShipModel.mirror_turn_for_kind("cosmo_thruster_2way", 1, false) == 0, "2way turn 1 must mirror to turn 0 in 0-deg symmetry")
+	assert(ShipModel.mirror_turn_for_kind("cosmo_thruster_2way", 2, false) == 3, "2way turn 2 must mirror to turn 3 in 0-deg symmetry")
+	assert(ShipModel.mirror_turn_for_kind("cosmo_thruster_2way", 3, false) == 2, "2way turn 3 must mirror to turn 2 in 0-deg symmetry")
+	assert(ShipModel.mirror_turn_for_kind("cosmo_thruster_2way", 1, true) == 3, "2way turn 1 must mirror to turn 3 in 45-deg symmetry")
+
+	var bm47 := BuildMode.new()
+	root.add_child(bm47)
+	await process_frame
+	bm47.reset_ship()
+	bm47.overwrite_mode = false
+	bm47.remove_mode = false
+	bm47.symmetry_enabled = true
+	bm47.set_symmetry_axis_step(0)
+	bm47.select_part_kind("cosmo_thruster_2way")
+	bm47.quarter_turn = 0
+	var w_2way := bm47.player.to_global(Vector2(-1, 2) * Balance.CELL)
+	assert(bm47.try_interact_world(w_2way, false, true), "Symmetric install of cosmo_thruster_2way at (-1,2) must succeed")
+	var p2w_stbd := bm47.player.model.part_at(Vector2i(-1, 2))
+	var p2w_port := bm47.player.model.part_at(Vector2i(-1, -2))
+	assert(p2w_stbd != null and p2w_stbd.kind == "cosmo_thruster_2way" and p2w_stbd.quarter_turn == 0 and p2w_stbd.cells().size() == 1,
+		"Primary 2way thruster must be 1x1 cell with turn=0")
+	assert(p2w_port != null and p2w_port.kind == "cosmo_thruster_2way" and p2w_port.quarter_turn == 1,
+		"Mirrored 2way thruster must flip left-right to turn=1")
+
+	# 47c. 무기 앞 차단 설치 불가 (would_block_weapon_muzzle + _collect_weapon_muzzle_danger_zones)
+	bm47.symmetry_enabled = false
+	bm47.select_part_kind("laser")
+	bm47.quarter_turn = 0 # +X 전방 조준
+	# (3,0)=ammo_bay 바로 앞 (4,0)에 laser 설치 가능 -> 그 앞 (5,0)은 무기 사선 차단 구역!
+	var w_lz := bm47.player.to_global(Vector2(4, 0) * Balance.CELL)
+	assert(bm47.try_interact_world(w_lz, false, true), "Installing forward laser at (4,0) with open front must succeed")
+	var arm_probe47 := bm47.player.model.make_part("cosmo_armor", Vector2i.ZERO, 0)
+	assert(bm47.player.model.would_block_weapon_muzzle(arm_probe47, Vector2i(5, 0)),
+		"Placing armor directly in front of laser at (5,0) must be detected as weapon muzzle block")
+	assert(not bm47.player.model.can_place(arm_probe47, Vector2i(5, 0)),
+		"can_place must reject placing part directly in front of a forward weapon")
+	# 새 무기를 기존 파츠 바로 뒤를 향해 설치하려 해도 차단!
+	var bad_lz := bm47.player.model.make_part("laser", Vector2i.ZERO, 2) # -X 후방 조준 -> (3,0)을 향해 쏘게 됨
+	assert(bm47.player.model.would_block_weapon_muzzle(bad_lz, Vector2i(4, 1)) == false,
+		"Laser at (4,1) aiming -X toward empty (3,1) is unobstructed")
+	var blocked_lz := bm47.player.model.make_part("laser", Vector2i.ZERO, 1) # +Y 우측 조준 -> (3,0)을 향해 (3,-1)에서 설치 시 차단!
+	assert(bm47.player.model.would_block_weapon_muzzle(blocked_lz, Vector2i(3, -1)),
+		"Placing a weapon aimed directly into existing hull cell (3,0) must be rejected")
+	var mz_zones := bm47._collect_weapon_muzzle_danger_zones()
+	var has_50 := false
+	for mz in mz_zones:
+		if (mz.cell as Vector2i) == Vector2i(5, 0):
+			has_50 = true
+	assert(has_50, "BuildMode must mark cell (5,0) in front of laser as weapon muzzle danger zone")
+
+	# 47d. 프리셋 로드/저장 모달에서 내가 저장한 프리셋이 기본 프리셋보다 먼저 상단에 표시되는지 검증
+	bm47.save_blueprint_slot(3, "내 테스트 함선")
+	bm47.open_blueprint_modal()
+	await process_frame
+	var hdr_user_idx := -1
+	var hdr_builtin_idx := -1
+	var first_slot_name := ""
+	for ch_i in range(bm47._blueprint_content.get_child_count()):
+		var ch_n := bm47._blueprint_content.get_child(ch_i)
+		if ch_n.name == "UserSlotsHeader":
+			hdr_user_idx = ch_i
+		elif ch_n.name == "BuiltinPresetsHeader":
+			hdr_builtin_idx = ch_i
+		elif first_slot_name.is_empty() and ch_n.name.begins_with("UserSlotCard_"):
+			first_slot_name = ch_n.name
+	assert(hdr_user_idx != -1 and hdr_builtin_idx != -1 and hdr_user_idx < hdr_builtin_idx,
+		"User saved presets section must appear ABOVE built-in presets (user=%d, builtin=%d)" % [hdr_user_idx, hdr_builtin_idx])
+	assert(first_slot_name == "UserSlotCard_3",
+		"Saved user preset slot (slot 3) must sort to the very top of user slots (got %s)" % first_slot_name)
+	BlueprintLibrary.delete_slot(3)
+	bm47.close_modals()
+	bm47.queue_free()
 	await process_frame
 
 	root.size = Vector2i(1280, 720)

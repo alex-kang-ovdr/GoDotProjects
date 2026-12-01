@@ -1505,6 +1505,48 @@ func _wedge_polygon_for_cell(cell: Vector2i, part: PartData, shake: Vector2, hul
 		out.append(center + pt.rotated(rot))
 	return out
 
+static func sprite_draw_box_cells(kind: String, span_cells: Vector2, quarter_turn: int) -> Dictionary:
+	# 코스모티어 원작 physical_rect 규칙: 1칸 설치 파트라도 외부 돌출 노즐은 1칸을 넘어 렌더한다.
+	match kind:
+		"cosmo_thruster_2way":
+			# 원작 size=[2,2], physical_rect=[0,0,1,1] (좌상단 1x1 본체 + 우측/하단 2방향 돌출 노즐)
+			return {"size_cells": Vector2(2.0, 2.0), "offset_cells": Vector2(0.5, 0.5)}
+		"cosmo_thruster_small":
+			# 원작 size=[1,2], physical_rect=[0,0,1,1] (상단 1x1 본체 + 하단 1칸 돌출 노즐)
+			return {"size_cells": Vector2(1.0, 2.0), "offset_cells": Vector2(0.0, 0.5)}
+		"cosmo_thruster_med":
+			# 원작 size=[1,3], physical_rect=[0,0,1,2] (1x1 본체 + 후방 노즐 돌출)
+			return {"size_cells": Vector2(1.0, 1.5), "offset_cells": Vector2(0.0, 0.25)}
+	var base_sz := Vector2(span_cells.y, span_cells.x) if (posmod(quarter_turn, 2) == 0) else span_cells
+	return {"size_cells": base_sz, "offset_cells": Vector2.ZERO}
+
+static func weapon_turret_scale_for_kind(kind: String) -> float:
+	# 우리 게임 축소 풋프린트 대비 원작 Cosmoteer 포탑 비율 정합
+	match kind:
+		"cosmo_cannon_deck":
+			return 0.58
+		"laser":
+			return 0.66
+		"cosmo_chaingun":
+			return 0.58
+		"railgun":
+			return 0.54
+		"cosmo_cannon_large":
+			return 0.72
+		"cosmo_heavy_laser":
+			return 0.72
+		"cosmo_flak":
+			return 0.68
+		"cosmo_resonance_turret":
+			return 0.70
+		"cosmo_disruptor", "cosmo_cannon_med", "machine_gun", "cosmo_mining_laser":
+			return 0.78
+		"cosmo_ion_beam":
+			return 0.75
+		"cosmo_pd":
+			return 0.85
+	return 1.0
+
 func _draw_static_cosmoteer_hull(canvas: CanvasItem) -> void:
 	if VisualData.USE_VOXEL_MESH_RENDERER or model == null or model.parts.is_empty():
 		return
@@ -1583,12 +1625,12 @@ func _draw_static_cosmoteer_hull(canvas: CanvasItem) -> void:
 			max_v.y = maxf(max_v.y, float(c.y))
 		var center_local := ((min_v + max_v) * 0.5) * BalanceData.CELL
 		var span_cells := Vector2(max_v.x - min_v.x + 1.0, max_v.y - min_v.y + 1.0)
-		var draw_size := span_cells * BalanceData.CELL * 0.96
 		var sprite_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
-		if part.quarter_turn % 2 == 0:
-			draw_size = Vector2(span_cells.y, span_cells.x) * BalanceData.CELL * 0.96
+		var box_info := sprite_draw_box_cells(part.kind, span_cells, part.quarter_turn)
+		var draw_size: Vector2 = (box_info.size_cells as Vector2) * BalanceData.CELL * 0.96
+		var draw_offset: Vector2 = (box_info.offset_cells as Vector2) * BalanceData.CELL * 0.96
 		canvas.draw_set_transform(center_local, sprite_rot)
-		canvas.draw_texture_rect(tex, Rect2(-draw_size * 0.5, draw_size), false)
+		canvas.draw_texture_rect(tex, Rect2(-draw_size * 0.5 + draw_offset, draw_size), false)
 		# 동적 107프레임 무기 모션 대상 파트는 Pass 4 동적 렌더러(_draw_cosmoteer_weapon_motion)가 회전·후퇴 애니메이션으로 그린다.
 		if not CosmoteerWeaponRigs.has_weapon_rig(part.kind):
 			var turret_tex := CosmoteerAssetsScript.get_turret_texture(part.kind)
@@ -1787,7 +1829,8 @@ func _draw_cosmoteer_weapon_motion(part: PartData, shake: Vector2, now_ms: float
 	if turret_tex == null and motion.is_empty():
 		return false
 	var rig := CosmoteerWeaponRigs.get_rig(part.kind)
-	var cell_px := BalanceData.CELL * 0.96
+	var turret_scale := weapon_turret_scale_for_kind(part.kind)
+	var cell_px := BalanceData.CELL * 0.96 * turret_scale
 	var center_local := _part_geom_center_local(part) + shake
 	var hull_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
 	var default_aim := float(part.quarter_turn) * PI * 0.5

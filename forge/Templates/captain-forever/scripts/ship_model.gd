@@ -45,7 +45,16 @@ var _core_part_ref: PartData = null
 var _core_parts: Array[PartData] = []
 var _exposed_perimeter: Array[Vector2i] = [] # 선체 외곽 빈 격자 목록
 var _exhaust_keepout_cells: Dictionary = {}  # Vector2i -> true (타 파트 배치 시 기존 추진기 배기를 막는 셀)
+var _weapon_muzzle_keepout_cells: Dictionary = {} # Vector2i -> true (타 파트 배치 시 기존 무기 전방 사선을 막는 셀)
 var _rcs_parts: Array[PartData] = []
+
+const DECK_TURRET_WEAPONS := ["cosmo_cannon_deck", "cosmo_resonance_turret"]
+
+static func is_forward_blocked_weapon_kind(kind: String) -> bool:
+	if kind.is_empty() or kind in DECK_TURRET_WEAPONS:
+		return false
+	var wkey := "missile" if kind == "missile_launcher" else ("mini_missile" if kind == "mini_missile_launcher" else kind)
+	return BalanceData.WEAPONS.has(wkey)
 var _cached_total_mass := 0.1
 var _cached_com := Vector2.ZERO
 var _cached_bound_radius := 24.0
@@ -89,6 +98,7 @@ func _ensure_index() -> void:
 	_core_parts.clear()
 	_exposed_perimeter.clear()
 	_exhaust_keepout_cells.clear()
+	_weapon_muzzle_keepout_cells.clear()
 	_rcs_parts.clear()
 
 	var mass_sum := 0.0
@@ -182,6 +192,10 @@ func _ensure_index() -> void:
 			for ex_c in exhaust_cells_for(part):
 				if int(_occupied_uid.get(ex_c, -1)) != part.uid:
 					_exhaust_keepout_cells[ex_c] = true
+		if is_forward_blocked_weapon_kind(part.kind):
+			for wc in weapon_muzzle_cells_for(part):
+				if int(_occupied_uid.get(wc, -1)) != part.uid:
+					_weapon_muzzle_keepout_cells[wc] = true
 
 static func mirror_cell(cell: Vector2i, is_diagonal: bool, axis_step: int = 0) -> Vector2i:
 	if is_diagonal:
@@ -194,8 +208,16 @@ static func mirror_turn(turn: int, is_diagonal: bool) -> int:
 		return posmod(3 - t, 4)
 	return posmod(4 - t, 4)
 
+static func mirror_turn_for_kind(kind: String, turn: int, is_diagonal: bool) -> int:
+	var t := posmod(turn, 4)
+	if kind == "cosmo_thruster_2way":
+		# L자형 2방향 자세제어: turn 0={우,하}, 1={하,좌}, 2={좌,상}, 3={상,우}
+		# 0° 좌우 반전: 0<->1, 2<->3 / 45° 대각 반전: 0<->0, 1<->3, 2<->2
+		return posmod(4 - t, 4) if is_diagonal else posmod(5 - t, 4)
+	return mirror_turn(t, is_diagonal)
+
 static func mirrored_placement(part: PartData, anchor: Vector2i, is_diagonal: bool, axis_step: int = 0) -> Dictionary:
-	var m_turn := mirror_turn(part.quarter_turn, is_diagonal)
+	var m_turn := mirror_turn_for_kind(part.kind, part.quarter_turn, is_diagonal)
 	var src := part.duplicate_part()
 	src.cell = anchor
 	var target_cells: Dictionary = {}
@@ -446,6 +468,8 @@ func can_place(part: PartData, at: Vector2i, ignored_uid: int = -1) -> bool:
 		return false
 	if would_block_exhaust(part, at, ignored_uid):
 		return false
+	if would_block_weapon_muzzle(part, at, ignored_uid):
+		return false
 	return true
 
 func attachment_candidates(part: PartData, ignored_uid: int = -1) -> Array[Vector2i]:
@@ -494,6 +518,8 @@ func can_place_free(part: PartData, at: Vector2i, ignored_uid: int = -1) -> bool
 		if map.has(p):
 			return false
 	if would_block_exhaust(part, at, ignored_uid):
+		return false
+	if would_block_weapon_muzzle(part, at, ignored_uid):
 		return false
 	return true
 
@@ -871,6 +897,70 @@ func would_block_exhaust(part: PartData, at: Vector2i, ignored_uid: int = -1) ->
 		if existing.uid == ignored_uid:
 			continue
 		if is_exhaust_blocked(existing, occ):
+			return true
+	return false
+
+func weapon_muzzle_cells_for(part: PartData) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if part == null or not is_forward_blocked_weapon_kind(part.kind):
+		return result
+	var fire_dir := Vector2.RIGHT.rotated(float(part.quarter_turn) * PI * 0.5)
+	var fire_step := Vector2i(roundi(fire_dir.x), roundi(fire_dir.y))
+	if fire_step == Vector2i.ZERO:
+		return result
+	var own := part.cells()
+	for cell in own:
+		var front: Vector2i = cell + fire_step
+		if not (front in own) and not (front in result):
+			result.append(front)
+	return result
+
+func is_weapon_muzzle_blocked(part: PartData, map_override: Dictionary = {}) -> bool:
+	if part == null or not is_forward_blocked_weapon_kind(part.kind):
+		return false
+	var occ := occupied() if map_override.is_empty() else map_override
+	for front in weapon_muzzle_cells_for(part):
+		var blocker_uid: int = int(occ.get(front, -1))
+		if blocker_uid != -1 and blocker_uid != part.uid:
+			return true
+	return false
+
+func would_block_weapon_muzzle(part: PartData, at: Vector2i, ignored_uid: int = -1) -> bool:
+	_ensure_index()
+	if ignored_uid == -1:
+		var delta := at - part.cell
+		var placed_set: Dictionary = {}
+		for base_c in part.cells():
+			var pc: Vector2i = base_c + delta
+			if _occupied_uid.has(pc):
+				return false
+			if _weapon_muzzle_keepout_cells.has(pc):
+				return true
+			placed_set[pc] = true
+		if is_forward_blocked_weapon_kind(part.kind):
+			var fire_dir := Vector2.RIGHT.rotated(float(part.quarter_turn) * PI * 0.5)
+			var fire_step := Vector2i(roundi(fire_dir.x), roundi(fire_dir.y))
+			if fire_step != Vector2i.ZERO:
+				for pc_var in placed_set.keys():
+					var front: Vector2i = (pc_var as Vector2i) + fire_step
+					if not placed_set.has(front) and _occupied_uid.has(front):
+						return true
+		return false
+
+	var clone := part.duplicate_part()
+	clone.uid = -999999
+	clone.cell = at
+	var occ := occupied(ignored_uid).duplicate()
+	for p in clone.cells():
+		if occ.has(p):
+			return false
+		occ[p] = clone.uid
+	if is_weapon_muzzle_blocked(clone, occ):
+		return true
+	for existing in parts:
+		if existing.uid == ignored_uid:
+			continue
+		if is_weapon_muzzle_blocked(existing, occ):
 			return true
 	return false
 
