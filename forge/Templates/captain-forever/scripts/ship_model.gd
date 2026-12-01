@@ -900,7 +900,9 @@ func would_block_exhaust(part: PartData, at: Vector2i, ignored_uid: int = -1) ->
 			return true
 	return false
 
-func weapon_muzzle_cells_for(part: PartData) -> Array[Vector2i]:
+const WEAPON_MUZZLE_KEEPOUT_DEPTH := 2
+
+func weapon_muzzle_cells_for(part: PartData, depth: int = WEAPON_MUZZLE_KEEPOUT_DEPTH) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if part == null or not is_forward_blocked_weapon_kind(part.kind):
 		return result
@@ -908,11 +910,15 @@ func weapon_muzzle_cells_for(part: PartData) -> Array[Vector2i]:
 	var fire_step := Vector2i(roundi(fire_dir.x), roundi(fire_dir.y))
 	if fire_step == Vector2i.ZERO:
 		return result
+	var max_d := maxi(1, depth)
 	var own := part.cells()
 	for cell in own:
-		var front: Vector2i = cell + fire_step
-		if not (front in own) and not (front in result):
-			result.append(front)
+		if (cell + fire_step) in own:
+			continue
+		for dist_i in range(1, max_d + 1):
+			var front: Vector2i = cell + fire_step * dist_i
+			if not (front in own) and not (front in result):
+				result.append(front)
 	return result
 
 func is_weapon_muzzle_blocked(part: PartData, map_override: Dictionary = {}) -> bool:
@@ -942,9 +948,13 @@ func would_block_weapon_muzzle(part: PartData, at: Vector2i, ignored_uid: int = 
 			var fire_step := Vector2i(roundi(fire_dir.x), roundi(fire_dir.y))
 			if fire_step != Vector2i.ZERO:
 				for pc_var in placed_set.keys():
-					var front: Vector2i = (pc_var as Vector2i) + fire_step
-					if not placed_set.has(front) and _occupied_uid.has(front):
-						return true
+					var pc_v: Vector2i = pc_var
+					if placed_set.has(pc_v + fire_step):
+						continue
+					for dist_i in range(1, WEAPON_MUZZLE_KEEPOUT_DEPTH + 1):
+						var front: Vector2i = pc_v + fire_step * dist_i
+						if not placed_set.has(front) and _occupied_uid.has(front):
+							return true
 		return false
 
 	var clone := part.duplicate_part()

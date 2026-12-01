@@ -4158,22 +4158,29 @@ static func draw_status_badge(canvas: CanvasItem, badge_kind: String, pos: Vecto
 			canvas.draw_line(pos + Vector2(0.0, -3.2), pos + Vector2(0.0, 1.0), Color("1a050c"), 2.0, true)
 			canvas.draw_circle(pos + Vector2(0.0, 3.0), 1.15, Color("1a050c"))
 
+## 유효 격벽·방화문만 단독 렌더 (포탑이 격벽 위로 덮이도록 분리 호출 지원)
+func draw_bulkheads_only(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
+	if model == null or bulkheads.is_empty():
+		return
+	model._ensure_index()
+	var valid_bhs: Dictionary = {}
+	for bk in bulkheads.keys():
+		var bh: Dictionary = bulkheads[bk]
+		if float(bh.get("hp", 0.0)) <= 0.0:
+			continue
+		if model.part_at(bh.a as Vector2i) == null and model.part_at(bh.b as Vector2i) == null:
+			continue
+		valid_bhs[bk] = bh
+	if not valid_bhs.is_empty():
+		BulkheadVis.draw_edge_barriers(canvas, valid_bhs, BalanceData.CELL, offset, true, true, "", null, false)
+
 ## 기본 빌드 모드 전용 클린 뱃지 + 자동 설치 격벽/방화문 렌더러
-func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
+func draw_build_clean_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, draw_bulkheads: bool = true) -> void:
 	if model == null:
 		return
 	model._ensure_index()
-	if not bulkheads.is_empty():
-		var valid_bhs: Dictionary = {}
-		for bk in bulkheads.keys():
-			var bh: Dictionary = bulkheads[bk]
-			if float(bh.get("hp", 0.0)) <= 0.0:
-				continue
-			if model.part_at(bh.a as Vector2i) == null and model.part_at(bh.b as Vector2i) == null:
-				continue
-			valid_bhs[bk] = bh
-		if not valid_bhs.is_empty():
-			BulkheadVis.draw_edge_barriers(canvas, valid_bhs, BalanceData.CELL, offset, true, true, "", null, false)
+	if draw_bulkheads:
+		draw_bulkheads_only(canvas, offset)
 	var badge_t := _resolve_badge_time(-1.0)
 	if not is_badge_visible_at(badge_t):
 		return
@@ -4387,7 +4394,7 @@ func compute_thermal_field() -> Dictionary:
 	}
 
 ## 온도제어 오버레이 전용 렌더러 (발열 높은 곳 적색 ~ 차가운 곳 청색 16단계 열화상 그라데이션 + 냉각 배관·냉각수 패킷)
-func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
+func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, draw_badges: bool = true) -> void:
 	if model == null:
 		return
 	model._ensure_index()
@@ -4465,6 +4472,12 @@ func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZER
 		canvas.draw_circle(dpos, 2.1, Color.WHITE)
 
 	# 4) 파괴·과열 경고 뱃지 (1초 표시 / 0.5초 숨김 반복, 파괴 시 BROKEN 단독)
+	if draw_badges:
+		draw_cooling_foreground_badges(canvas, offset)
+
+func draw_cooling_foreground_badges(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
+	if model == null:
+		return
 	var badge_t_cool := _resolve_badge_time(-1.0)
 	if is_badge_visible_at(badge_t_cool):
 		for p in model.parts:
@@ -4473,7 +4486,7 @@ func draw_cooling_pipe_overlay(canvas: CanvasItem, offset: Vector2 = Vector2.ZER
 			elif float(part_temp_c.get(p.uid, 24.0)) >= 75.0:
 				draw_status_badge(canvas, "OVERHEAT", p.local_center_px() + offset)
 
-func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, show_power_grid: bool = false, crew_size: float = 28.0, show_crew: bool = true, show_cooling_grid: bool = true) -> void:
+func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, show_power_grid: bool = false, crew_size: float = 28.0, show_crew: bool = true, show_cooling_grid: bool = true, draw_foreground_alerts: bool = true) -> void:
 	if model == null:
 		return
 	model._ensure_index()
@@ -4626,68 +4639,9 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 		canvas.draw_rect(br, Color(0.05, 0.08, 0.14, 0.92), true)
 		canvas.draw_rect(Rect2(br.position, Vector2(30.0 * prog, 4.5)), Color("ffd866"), true)
 
-	# 3. Module Status Badges (1초 표시 / 0.5초 숨김 반복 · 다중 뱃지 순환 · 파괴 시 순환 없이 BROKEN 단독)
-	var badge_t := _resolve_badge_time(-1.0)
-	var badge_vis := is_badge_visible_at(badge_t)
-	for p in model.parts:
-		var center := p.local_center_px() + offset
-		if part_fires.has(p.uid):
-			var fr := 8.0 + 5.0 * (float(part_fires[p.uid]) / 100.0) + 1.8 * sin(now_s * 12.0 + float(p.uid))
-			canvas.draw_circle(center, fr, Color(1.0, 0.36, 0.12, 0.55))
-			canvas.draw_circle(center + Vector2(0, -2), fr * 0.55, Color(1.0, 0.86, 0.32, 0.85))
-		if not badge_vis:
-			continue
-		var active_badges := get_part_active_badges(p)
-		if active_badges.is_empty():
-			continue
-		var displayed_badge := pick_cycled_badge(active_badges, badge_t, true)
-		if displayed_badge.is_empty():
-			continue
-		draw_status_badge(canvas, displayed_badge, center)
-		if active_badges.size() > 1 and displayed_badge != "BROKEN":
-			var cur_idx := active_badges.find(displayed_badge)
-			var total_b := active_badges.size()
-			var dot_span := float(total_b - 1) * 4.4
-			for di in total_b:
-				var dpos := center + Vector2(-dot_span * 0.5 + float(di) * 4.4, STATUS_BADGE_RADIUS + 3.0)
-				canvas.draw_circle(dpos, 1.5 if di == cur_idx else 1.1, Color.WHITE if di == cur_idx else Color(0.70, 0.78, 0.88, 0.50))
-
-	# 3b. Cosmoteer Reactor Meltdown Shockwaves
-	for ex in active_explosions:
-		var p_ratio := clampf(float(ex.t) / maxf(0.1, float(ex.dur)), 0.0, 1.0)
-		var ex_pos: Vector2 = Vector2(ex.pos) + offset
-		var ex_r := float(ex.radius_px) * (0.18 + 0.88 * ease(p_ratio, 0.35))
-		var ex_a := 1.0 - p_ratio
-		canvas.draw_circle(ex_pos, ex_r * 0.58, Color(1.0, 0.58, 0.18, 0.36 * ex_a))
-		canvas.draw_arc(ex_pos, ex_r, 0.0, TAU, 36, Color(1.0, 0.88, 0.42, 0.92 * ex_a), 5.0 * ex_a + 1.5)
-		canvas.draw_arc(ex_pos, ex_r * 0.72, 0.0, TAU, 28, Color(0.42, 0.95, 1.0, 0.75 * ex_a), 3.0 * ex_a + 1.0)
-
-	# 2b. Active Auto-Repair Progress Bars & Welding Sparks (전투 중 승조원 자동 수리 진행도 바 & 용접 아크)
-	if not repair_progress.is_empty():
-		for rkey_v in repair_progress.keys():
-			var rkey := str(rkey_v)
-			var rprog := clampf(float(repair_progress[rkey_v]), 0.0, 1.0)
-			var rpos := Vector2.ZERO
-			var rvalid := false
-			if rkey.begins_with("part:"):
-				var ruid := int(rkey.substr(5))
-				var rp := model.part_by_uid(ruid)
-				if rp != null and rp.hp < rp.max_hp - 0.1:
-					rpos = rp.local_center_px() + offset
-					rvalid = true
-			elif rkey.begins_with("wire:"):
-				var coords := rkey.substr(5).split(",")
-				if coords.size() == 2:
-					var wcell_r := Vector2i(int(coords[0]), int(coords[1]))
-					if model.part_at(wcell_r) != null:
-						rpos = Vector2(wcell_r) * BalanceData.CELL + offset
-						rvalid = true
-			if not rvalid:
-				continue
-			var rbar := Rect2(rpos + Vector2(-15.0, -16.5), Vector2(30.0, 4.4))
-			canvas.draw_rect(rbar, Color(0.03, 0.08, 0.12, 0.92), true)
-			canvas.draw_rect(Rect2(rbar.position, Vector2(30.0 * rprog, 4.4)), Color("46f2b4"), true)
-			canvas.draw_rect(rbar, Color(0.55, 1.0, 0.84, 0.85), false, 1.0)
+	# 3. 포탑 위 전경 경고(화재·상태 뱃지·원자로 폭발파·수리 진행도 바)
+	if draw_foreground_alerts:
+		draw_interior_foreground_alerts(canvas, offset)
 
 	# 4. Authentic FTL Crew Visuals
 	if not show_crew:
@@ -4740,3 +4694,68 @@ func draw_interior_overlays(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO, 
 			else:
 				canvas.draw_rect(Rect2(crate_pos - Vector2(4.5, 4.0), Vector2(9.0, 8.0)), Color("ffd252"), true)
 				canvas.draw_rect(Rect2(crate_pos - Vector2(4.5, 4.0), Vector2(9.0, 8.0)), Color("3b2408"), false, 1.2)
+
+## 포탑 렌더 이후 최상단 전경 경고(화재·상태 뱃지·원자로 폭발파·수리 진행도 바)
+func draw_interior_foreground_alerts(canvas: CanvasItem, offset: Vector2 = Vector2.ZERO) -> void:
+	if model == null:
+		return
+	var now_s := float(Time.get_ticks_msec()) * 0.001
+	var badge_t := _resolve_badge_time(-1.0)
+	var badge_vis := is_badge_visible_at(badge_t)
+	for p in model.parts:
+		var center := p.local_center_px() + offset
+		if part_fires.has(p.uid):
+			var fr := 8.0 + 5.0 * (float(part_fires[p.uid]) / 100.0) + 1.8 * sin(now_s * 12.0 + float(p.uid))
+			canvas.draw_circle(center, fr, Color(1.0, 0.36, 0.12, 0.55))
+			canvas.draw_circle(center + Vector2(0, -2), fr * 0.55, Color(1.0, 0.86, 0.32, 0.85))
+		if not badge_vis:
+			continue
+		var active_badges := get_part_active_badges(p)
+		if active_badges.is_empty():
+			continue
+		var displayed_badge := pick_cycled_badge(active_badges, badge_t, true)
+		if displayed_badge.is_empty():
+			continue
+		draw_status_badge(canvas, displayed_badge, center)
+		if active_badges.size() > 1 and displayed_badge != "BROKEN":
+			var cur_idx := active_badges.find(displayed_badge)
+			var total_b := active_badges.size()
+			var dot_span := float(total_b - 1) * 4.4
+			for di in total_b:
+				var dpos := center + Vector2(-dot_span * 0.5 + float(di) * 4.4, STATUS_BADGE_RADIUS + 3.0)
+				canvas.draw_circle(dpos, 1.5 if di == cur_idx else 1.1, Color.WHITE if di == cur_idx else Color(0.70, 0.78, 0.88, 0.50))
+
+	for ex in active_explosions:
+		var p_ratio := clampf(float(ex.t) / maxf(0.1, float(ex.dur)), 0.0, 1.0)
+		var ex_pos: Vector2 = Vector2(ex.pos) + offset
+		var ex_r := float(ex.radius_px) * (0.18 + 0.88 * ease(p_ratio, 0.35))
+		var ex_a := 1.0 - p_ratio
+		canvas.draw_circle(ex_pos, ex_r * 0.58, Color(1.0, 0.58, 0.18, 0.36 * ex_a))
+		canvas.draw_arc(ex_pos, ex_r, 0.0, TAU, 36, Color(1.0, 0.88, 0.42, 0.92 * ex_a), 5.0 * ex_a + 1.5)
+		canvas.draw_arc(ex_pos, ex_r * 0.72, 0.0, TAU, 28, Color(0.42, 0.95, 1.0, 0.75 * ex_a), 3.0 * ex_a + 1.0)
+
+	if not repair_progress.is_empty():
+		for rkey_v in repair_progress.keys():
+			var rkey := str(rkey_v)
+			var rprog := clampf(float(repair_progress[rkey_v]), 0.0, 1.0)
+			var rpos := Vector2.ZERO
+			var rvalid := false
+			if rkey.begins_with("part:"):
+				var ruid := int(rkey.substr(5))
+				var rp := model.part_by_uid(ruid)
+				if rp != null and rp.hp < rp.max_hp - 0.1:
+					rpos = rp.local_center_px() + offset
+					rvalid = true
+			elif rkey.begins_with("wire:"):
+				var coords := rkey.substr(5).split(",")
+				if coords.size() == 2:
+					var wcell_r := Vector2i(int(coords[0]), int(coords[1]))
+					if model.part_at(wcell_r) != null:
+						rpos = Vector2(wcell_r) * BalanceData.CELL + offset
+						rvalid = true
+			if not rvalid:
+				continue
+			var rbar := Rect2(rpos + Vector2(-15.0, -16.5), Vector2(30.0, 4.4))
+			canvas.draw_rect(rbar, Color(0.03, 0.08, 0.12, 0.92), true)
+			canvas.draw_rect(Rect2(rbar.position, Vector2(30.0 * rprog, 4.4)), Color("46f2b4"), true)
+			canvas.draw_rect(rbar, Color(0.55, 1.0, 0.84, 0.85), false, 1.0)

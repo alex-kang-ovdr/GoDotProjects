@@ -1486,14 +1486,18 @@ func _run() -> void:
 	assert(bm_ux.symmetry_axis_step == 2,
 		"Dragging symmetry axis +1.0 cell right must set symmetry_axis_step=2 (got %d)" % bm_ux.symmetry_axis_step)
 	# symmetry_axis_step = 1 (0.5칸 이음새 중심축: y=0 <-> y=1 대칭!) 검증
-	bm_ux.set_symmetry_axis_step(1)
+	# (4,1)은 mini_missile_launcher(2,1)의 2칸 전방 사선이므로, (4,0) 연장 후 사선 바깥 (5,0) <-> (5,1)에서 대칭 설치 검증!
 	bm_ux.select_part_kind("cosmo_armor")
-	assert(bm_ux.player.model.part_at(Vector2i(4, 0)) == null and bm_ux.player.model.part_at(Vector2i(4, 1)) == null)
-	# (3,0)에 인접한 (4,0)에 설치하면 1차로 (4,0)이 붙고, 0.5칸 중심축(step=1) 대칭점 (4,1)이 (4,0) 옆에 연쇄 대칭 설치됨!
-	var w_40 := bm_ux.player.to_global(Vector2(4, 0) * Balance.CELL)
-	assert(bm_ux.try_interact_world(w_40, false, true), "Attach at (4,0) must succeed")
-	assert(bm_ux.player.model.part_at(Vector2i(4, 0)) != null and bm_ux.player.model.part_at(Vector2i(4, 1)) != null,
-		"Shifted symmetry axis (step=1, y=0.5) must mirror (4,0) onto (4,1)")
+	bm_ux.symmetry_enabled = false
+	assert(bm_ux.try_interact_world(bm_ux.player.to_global(Vector2(4, 0) * Balance.CELL), false, true), "Bridge armor at (4,0) must succeed")
+	bm_ux.symmetry_enabled = true
+	bm_ux.set_symmetry_axis_step(1)
+	assert(bm_ux.player.model.part_at(Vector2i(5, 0)) == null and bm_ux.player.model.part_at(Vector2i(5, 1)) == null)
+	# (4,0)에 인접한 (5,0)에 설치하면 1차로 (5,0)이 붙고, 0.5칸 중심축(step=1) 대칭점 (5,1)이 (5,0) 옆에 연쇄 대칭 설치됨!
+	var w_50 := bm_ux.player.to_global(Vector2(5, 0) * Balance.CELL)
+	assert(bm_ux.try_interact_world(w_50, false, true), "Attach at (5,0) must succeed")
+	assert(bm_ux.player.model.part_at(Vector2i(5, 0)) != null and bm_ux.player.model.part_at(Vector2i(5, 1)) != null,
+		"Shifted symmetry axis (step=1, y=0.5) must mirror (5,0) onto (5,1)")
 
 	# (1) 제거 모드로 터치한 채 드래그만 해도 닿은 파츠가 연속 제거 & 단일 UNDO 복원 검증
 	assert(bm_ux.load_preset("oni_ftl_flagship"), "Load flagship for sweep-erase test")
@@ -2390,22 +2394,24 @@ func _run() -> void:
 		for off in probe_2x2.cells():
 			assert(g_vol_set.has(piv + off),
 				"Every footprint cell %s of pivot %s must be filled in green overlay" % [str(piv + off), str(piv)])
-	# 대칭 ON + 중심선(y=0)에 겹치는 위치 (4,0)에 2x2 설치 시도 -> 대칭 쌍 (4,-1)과 겹치므로 대칭 OFF처럼 단일 표시 & 단일 설치!
-	var overlap_mirror := bm_v32.compute_non_overlapping_mirror(probe_2x2, Vector2i(4, 0))
+	# 대칭 ON + 중심선(y=0)에 겹치는 위치 (5,0)에 2x2 설치 시도 ((4,1)은 2칸 무기 사선이므로 (4,0) 브릿지 연장 후 (5,0) 검증)
+	bm_v32.player.model.force_attach(bm_v32.player.model.make_part("cosmo_armor", Vector2i.ZERO, 0), Vector2i(4, 0))
+	bm_v32._refresh_ship()
+	var overlap_mirror := bm_v32.compute_non_overlapping_mirror(probe_2x2, Vector2i(5, 0))
 	assert(not bool(overlap_mirror.valid),
-		"Symmetry mirror overlapping primary across centerline at (4,0) must be disabled (treated as symmetry OFF)")
+		"Symmetry mirror overlapping primary across centerline at (5,0) must be disabled (treated as symmetry OFF)")
 	var cnt_before_center := bm_v32.player.model.parts.size()
-	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(4, 0) * Balance.CELL), false, false),
-		"Centerline-straddling 2x2 install at (4,0) must succeed as single part")
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(5, 0) * Balance.CELL), false, false),
+		"Centerline-straddling 2x2 install at (5,0) must succeed as single part")
 	assert(bm_v32.player.model.parts.size() == cnt_before_center + 1,
 		"Centerline-straddling 2x2 install must place ONLY 1 part like symmetry OFF (delta=%d)" % (bm_v32.player.model.parts.size() - cnt_before_center))
-	assert(bm_v32.player.model.part_at(Vector2i(4, -1)) == null,
-		"Overlapping mirrored twin must NOT be placed at (4,-1)")
-	# 덮어쓰기 ON에서도 중심선 겹침 위치 (4,0)은 단일 덮어쓰기 (대칭 쌍 미생성)
+	assert(bm_v32.player.model.part_at(Vector2i(5, -1)) == null,
+		"Overlapping mirrored twin must NOT be placed at (5,-1)")
+	# 덮어쓰기 ON에서도 중심선 겹침 위치 (5,0)은 단일 덮어쓰기 (대칭 쌍 미생성)
 	bm_v32.overwrite_mode = true
 	var cnt_before_ov_center := bm_v32.player.model.parts.size()
-	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(4, 0) * Balance.CELL), false, false),
-		"Overwrite ON centerline-straddling 2x2 install at (4,0) must succeed as single part")
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(5, 0) * Balance.CELL), false, false),
+		"Overwrite ON centerline-straddling 2x2 install at (5,0) must succeed as single part")
 	assert(bm_v32.player.model.parts.size() == cnt_before_ov_center,
 		"Overwrite ON centerline-straddling 2x2 must replace only 1 part (no mirror twin)")
 	# 중심선과 겹치지 않는 인접 외곽 위치 (0, 3) -> 정상 대칭 쌍 2개 설치!
@@ -3056,31 +3062,41 @@ func _run() -> void:
 	assert(p2w_port != null and p2w_port.kind == "cosmo_thruster_2way" and p2w_port.quarter_turn == 1,
 		"Mirrored 2way thruster must flip left-right to turn=1")
 
-	# 47c. 무기 앞 차단 설치 불가 (would_block_weapon_muzzle + _collect_weapon_muzzle_danger_zones)
+	# 47c. 무기 앞 2칸 사선 차단 설치 불가 (would_block_weapon_muzzle + _collect_weapon_muzzle_danger_zones)
 	bm47.symmetry_enabled = false
 	bm47.select_part_kind("laser")
 	bm47.quarter_turn = 0 # +X 전방 조준
-	# (3,0)=ammo_bay 바로 앞 (4,0)에 laser 설치 가능 -> 그 앞 (5,0)은 무기 사선 차단 구역!
+	# (3,0)=ammo_bay 바로 앞 (4,0)에 laser 설치 가능 -> 그 앞 1칸 (5,0) 및 2칸 (6,0) 모두 무기 사선 차단 구역!
 	var w_lz := bm47.player.to_global(Vector2(4, 0) * Balance.CELL)
 	assert(bm47.try_interact_world(w_lz, false, true), "Installing forward laser at (4,0) with open front must succeed")
 	var arm_probe47 := bm47.player.model.make_part("cosmo_armor", Vector2i.ZERO, 0)
 	assert(bm47.player.model.would_block_weapon_muzzle(arm_probe47, Vector2i(5, 0)),
-		"Placing armor directly in front of laser at (5,0) must be detected as weapon muzzle block")
+		"Placing armor 1 cell in front of laser at (5,0) must be detected as weapon muzzle block")
+	assert(bm47.player.model.would_block_weapon_muzzle(arm_probe47, Vector2i(6, 0)),
+		"Placing armor 2 cells in front of laser at (6,0) must ALSO be detected as weapon muzzle block")
 	assert(not bm47.player.model.can_place(arm_probe47, Vector2i(5, 0)),
-		"can_place must reject placing part directly in front of a forward weapon")
-	# 새 무기를 기존 파츠 바로 뒤를 향해 설치하려 해도 차단!
-	var bad_lz := bm47.player.model.make_part("laser", Vector2i.ZERO, 2) # -X 후방 조준 -> (3,0)을 향해 쏘게 됨
-	assert(bm47.player.model.would_block_weapon_muzzle(bad_lz, Vector2i(4, 1)) == false,
-		"Laser at (4,1) aiming -X toward empty (3,1) is unobstructed")
+		"can_place must reject placing part 1 cell in front of a forward weapon")
+	assert(not bm47.player.model.can_place(arm_probe47, Vector2i(6, 0)),
+		"can_place must reject placing part 2 cells in front of a forward weapon")
+	# 새 무기를 기존 파츠 2칸 앞을 향해 설치하려 해도 차단! (4,2)에서 -X 조준 시 1칸 앞(3,2)은 비었으나 2칸 앞(2,2)=reverse_thruster에 막힘!
+	var bad_lz_2ahead := bm47.player.model.make_part("laser", Vector2i.ZERO, 2) # -X 후방 조준 -> 2칸 앞 (2,2) 충돌
+	assert(bm47.player.model.would_block_weapon_muzzle(bad_lz_2ahead, Vector2i(4, 2)),
+		"Laser at (4,2) aiming -X toward obstacle 2 cells away at (2,2) must be rejected")
+	var open_lz := bm47.player.model.make_part("laser", Vector2i.ZERO, 1) # +Y 조준 -> (4,3), (4,4) 모두 비어 있음
+	assert(bm47.player.model.would_block_weapon_muzzle(open_lz, Vector2i(4, 2)) == false,
+		"Laser at (4,2) aiming +Y toward empty (4,3) & (4,4) is unobstructed")
 	var blocked_lz := bm47.player.model.make_part("laser", Vector2i.ZERO, 1) # +Y 우측 조준 -> (3,0)을 향해 (3,-1)에서 설치 시 차단!
 	assert(bm47.player.model.would_block_weapon_muzzle(blocked_lz, Vector2i(3, -1)),
 		"Placing a weapon aimed directly into existing hull cell (3,0) must be rejected")
 	var mz_zones := bm47._collect_weapon_muzzle_danger_zones()
 	var has_50 := false
+	var has_60 := false
 	for mz in mz_zones:
-		if (mz.cell as Vector2i) == Vector2i(5, 0):
+		if (mz.cell as Vector2i) == Vector2i(5, 0) and int(mz.step_idx) == 1:
 			has_50 = true
-	assert(has_50, "BuildMode must mark cell (5,0) in front of laser as weapon muzzle danger zone")
+		elif (mz.cell as Vector2i) == Vector2i(6, 0) and int(mz.step_idx) == 2:
+			has_60 = true
+	assert(has_50 and has_60, "BuildMode must mark BOTH 1-cell (5,0) and 2-cell (6,0) in front of laser as weapon muzzle danger zones")
 
 	# 47d. 프리셋 로드/저장 모달에서 내가 저장한 프리셋이 기본 프리셋보다 먼저 상단에 표시되는지 검증
 	bm47.save_blueprint_slot(3, "내 테스트 함선")
@@ -3197,6 +3213,62 @@ func _run() -> void:
 		"Non-firing exposed side (1,0)-(1,1) of walkable weapon must still have an auto exterior bulkhead")
 
 	ship48.queue_free()
+	await process_frame
+
+	# 49. V49 포탑 격벽 상단 렌더 레이어 분리 · 비호버 미리보기 미표시 · 무기 사선 2칸 앞 차단 검증
+	var ship49 := ShipBody.new()
+	root.add_child(ship49)
+	var mdl49 := ShipModel.new()
+	mdl49.add("core", Vector2i(0, 0), 0)
+	mdl49.add("cosmo_cannon_deck", Vector2i(1, 0), 0)
+	mdl49.add("cosmo_flak", Vector2i(1, -2), 0)
+	mdl49.add("laser", Vector2i(0, 1), 1)
+	ship49.model = mdl49
+	ship49.refresh_mass()
+	assert(ShipBody.is_turret_layer_kind("cosmo_cannon_deck") and ShipBody.is_turret_layer_kind("cosmo_flak") and ShipBody.is_turret_layer_kind("laser"),
+		"Weapon turrets must be classified into over-bulkhead turret draw layer")
+	assert(not ShipBody.is_turret_layer_kind("core") and not ShipBody.is_turret_layer_kind("cosmo_armor"),
+		"Non-weapon parts must remain below bulkhead layer")
+	assert(ship49._cached_turret_draw_parts.size() == 3,
+		"Expected 3 turret parts in _cached_turret_draw_parts (got %d)" % ship49._cached_turret_draw_parts.size())
+	for dp49 in ship49._cached_dynamic_draw_parts:
+		assert(not ShipBody.is_turret_layer_kind(dp49.kind),
+			"Turret part '%s' must NOT remain in pre-bulkhead _cached_dynamic_draw_parts" % dp49.kind)
+	ship49.queue_free()
+	await process_frame
+
+	# 49b. 선택 파트 마우스 비호버/UI 이동/파트 전환 시 설치된 모습 미리보기 미표시 검증
+	ShipModel.clear_saved_blueprint()
+	var bm49 := BuildMode.new()
+	root.add_child(bm49)
+	await process_frame
+	bm49.symmetry_enabled = false
+	bm49.overwrite_mode = false
+	bm49.select_part_kind("cosmo_armor")
+	assert(bm49.get_hover_preview_anchor().x == 999,
+		"Selecting a part without hovering an installable cell must NOT show installed-part preview")
+	# 유효 설치 가능 셀 (4,0)에 호버 -> 프리뷰 표시됨
+	bm49.set_mouse_hover_cell(Vector2i(4, 0), true)
+	assert(bm49.get_hover_preview_anchor() == Vector2i(4, 0),
+		"Hovering valid installable cell (4,0) must show preview")
+	# 마우스가 하단 팔레트 UI로 이동하면 _input()이 즉시 호버 해제 -> 미리보기 사라짐!
+	var ui_mm := InputEventMouseMotion.new()
+	ui_mm.device = 0
+	ui_mm.position = bm49._bottom_dock_panel.get_global_rect().get_center()
+	bm49._input(ui_mm)
+	assert(bm49.get_hover_preview_anchor().x == 999 and not bm49._mouse_hover_active,
+		"Moving mouse onto bottom UI palette must immediately clear hover preview")
+	# 호버 중 다른 파트를 선택해도 즉시 호버 해제 -> 선택 직후 미리보기 미표시!
+	bm49.set_mouse_hover_cell(Vector2i(4, 0), true)
+	bm49.select_part_kind("missile_launcher")
+	assert(bm49.get_hover_preview_anchor().x == 999 and not bm49._mouse_hover_active,
+		"Switching selected part must clear stale hover so preview does NOT appear until cursor hovers a valid slot")
+	# 창 바깥(WM_MOUSE_EXIT)으로 커서가 빠져나가도 즉시 호버 해제!
+	bm49.set_mouse_hover_cell(Vector2i(4, 0), true)
+	bm49._notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
+	assert(bm49.get_hover_preview_anchor().x == 999 and not bm49._mouse_hover_active,
+		"Mouse exiting window must clear hover preview")
+	bm49.queue_free()
 	await process_frame
 
 	root.size = Vector2i(1280, 720)

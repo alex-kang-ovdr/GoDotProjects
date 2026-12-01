@@ -80,6 +80,7 @@ var _cached_conduit_segments := PackedVector2Array()
 var _cached_linear_thrusters: Array[PartData] = []
 var _cached_rcs_thrusters: Array[PartData] = []
 var _cached_dynamic_draw_parts: Array[PartData] = []
+var _cached_turret_draw_parts: Array[PartData] = []
 var _cached_shield_parts: Array[PartData] = []
 var _cached_perimeter_hull_cells: Array[Vector2i] = []
 var _merged_collider_count := 0
@@ -153,6 +154,15 @@ func refresh_mass() -> void:
 	refresh_collision_box()
 	mark_hull_visual_dirty()
 
+static func is_turret_layer_kind(kind: String) -> bool:
+	if kind in ["laser", "machine_gun", "railgun", "missile_launcher", "mini_missile_launcher"]:
+		return true
+	if CosmoteerWeaponRigs.has_weapon_rig(kind):
+		return true
+	if CosmoteerAssetsScript.get_turret_texture(kind) != null:
+		return true
+	return false
+
 func _rebuild_model_caches() -> void:
 	_cached_occupied.clear()
 	_cached_cell_parts.clear()
@@ -160,6 +170,7 @@ func _rebuild_model_caches() -> void:
 	_cached_linear_thrusters.clear()
 	_cached_rcs_thrusters.clear()
 	_cached_dynamic_draw_parts.clear()
+	_cached_turret_draw_parts.clear()
 	_cached_shield_parts.clear()
 	_cached_perimeter_hull_cells.clear()
 	_cached_battery_count = 0.0
@@ -169,7 +180,9 @@ func _rebuild_model_caches() -> void:
 				_cached_battery_count += 1.0
 			if part.kind == "shield_generator":
 				_cached_shield_parts.append(part)
-		if part.kind in DYNAMIC_DETAIL_KINDS or CosmoteerWeaponRigs.has_weapon_rig(part.kind) or CosmoteerAssetsScript.get_turret_texture(part.kind) != null:
+		if is_turret_layer_kind(part.kind):
+			_cached_turret_draw_parts.append(part)
+		elif part.kind in DYNAMIC_DETAIL_KINDS:
 			_cached_dynamic_draw_parts.append(part)
 		var act := str(part.spec().get("actuator", ""))
 		if act == "forward" or act == "reverse":
@@ -1700,11 +1713,7 @@ func _draw_static_cosmoteer_hull(canvas: CanvasItem) -> void:
 		var draw_offset: Vector2 = (box_info.offset_cells as Vector2) * BalanceData.CELL * 0.96
 		canvas.draw_set_transform(center_local, sprite_rot)
 		canvas.draw_texture_rect(tex, Rect2(-draw_size * 0.5 + draw_offset, draw_size), false)
-		# 동적 107프레임 무기 모션 대상 파트는 Pass 4 동적 렌더러(_draw_cosmoteer_weapon_motion)가 회전·후퇴 애니메이션으로 그린다.
-		if not CosmoteerWeaponRigs.has_weapon_rig(part.kind):
-			var turret_tex := CosmoteerAssetsScript.get_turret_texture(part.kind)
-			if turret_tex != null:
-				canvas.draw_texture_rect(turret_tex, Rect2(-draw_size * 0.5, draw_size), false)
+		# 포탑·무기 오버레이는 격벽 위로 덮이도록 Pass 6B(_draw_weapon_turrets_layer)에서 일괄 렌더한다.
 		canvas.draw_set_transform(Vector2.ZERO, 0.0)
 
 	# Pass 3: 외곽 노출면에만 두꺼운 이중 베벨 건메탈 장갑 외벽(Hull Armor Rim)
@@ -1834,7 +1843,7 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 			draw_multiline(_cached_conduit_segments, Color(bus_col.r, bus_col.g, bus_col.b, bus_alpha), 1.5)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Pass 4 Dynamic: 애니메이션·회전 포탑·추진 플룸 버킷만 매 프레임 갱신 (정적 장갑/복도 200+ 파트 스킵)
+	# Pass 4A Dynamic: 데크 내부 동적 요소(코어·배터리·탄약고·추진 플룸)
 	var has_missile_ammo := model.ammo_total("missile") > 0
 	for part in _cached_dynamic_draw_parts:
 		if is_exterior_view and (ShipModel.is_core_kind(part.kind) or part.kind in ["battery", "ammo_bay", "bullet_bay"]):
@@ -1875,19 +1884,32 @@ func _draw_cosmoteer_ship(shake: Vector2, hull_cells: Dictionary) -> void:
 		draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width, 3.4)), Color(0.02, 0.04, 0.09, 0.88), true)
 		draw_rect(Rect2(center + Vector2(-bar_width * 0.5, 14.0), Vector2(bar_width * hp_ratio, 3.4)), Color("6ee7a4") if hp_ratio > 0.5 else Color("ff7866"), true)
 
-	# Pass 6: 뷰모드별 내부 오버레이 (외장=숨김, 기본 빌드=전력없음/이동불가 뱃지만, 크루이동=통행 강조/비통행 어둡게, 전력망=배선·승조원없음, 냉각관=냉각파이프·승조원없음)
+	# Pass 6A: 내부 데크·격벽·방화문·배선·냉각관·승조원 (포탑 아래 레이어)
 	if interior != null and not is_exterior_view:
 		if render_view_mode == "crew_walk":
 			interior.draw_crew_walkability_overlay(self, shake, 26.0)
 		elif render_view_mode == "cooling":
-			interior.draw_cooling_pipe_overlay(self, shake)
+			interior.draw_cooling_pipe_overlay(self, shake, false)
 		elif is_build_clean:
-			interior.draw_build_clean_badges(self, shake)
+			interior.draw_bulkheads_only(self, shake)
 		else:
 			var is_power_view := show_power_overlay or render_view_mode == "power"
 			var draw_crew := not (hide_crew_in_power_overlay and is_power_view)
 			var draw_cooling := not (hide_crew_in_power_overlay and is_power_view)
-			interior.draw_interior_overlays(self, shake, is_power_view, 26.0, draw_crew, draw_cooling)
+			interior.draw_interior_overlays(self, shake, is_power_view, 26.0, draw_crew, draw_cooling, false)
+
+	# Pass 6B: 모든 무기 포탑·포신 오버레이 — 격벽·외벽 위로 덮이게 최상위 선체 레이어에 렌더!
+	for part in _cached_turret_draw_parts:
+		_draw_cosmoteer_module_detail(part, shake, hull_cells, now_ms, has_missile_ammo)
+
+	# Pass 6C: 최상단 전경 경고 뱃지(전력없음·이동불가·파괴됨·과열·폭발파·수리바) — 포탑 위에서도 선명히 판독
+	if interior != null and not is_exterior_view:
+		if render_view_mode == "cooling":
+			interior.draw_cooling_foreground_badges(self, shake)
+		elif is_build_clean:
+			interior.draw_build_clean_badges(self, shake, false)
+		elif render_view_mode != "crew_walk":
+			interior.draw_interior_foreground_alerts(self, shake)
 
 func _draw_hazard_strip(rect: Rect2) -> void:
 	_draw_hazard_strip_on(self, rect)
@@ -2033,7 +2055,7 @@ func _draw_cosmoteer_weapon_motion(part: PartData, shake: Vector2, now_ms: float
 func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: Dictionary, now_ms: float, has_missile_ammo: bool = true) -> void:
 	if part.hp <= 0.0:
 		return
-	if CosmoteerWeaponRigs.has_weapon_rig(part.kind):
+	if CosmoteerWeaponRigs.has_weapon_rig(part.kind) or CosmoteerAssetsScript.get_turret_texture(part.kind) != null:
 		if _draw_cosmoteer_weapon_motion(part, shake, now_ms):
 			return
 	match part.kind:

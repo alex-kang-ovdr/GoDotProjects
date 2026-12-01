@@ -2171,6 +2171,7 @@ func toggle_drawer(name_id: String) -> void:
 
 func set_open_drawer(name_id: String) -> void:
 	open_drawer = name_id
+	clear_mouse_hover()
 	_sync_drawer_visibility()
 	_sync_responsive_layout()
 
@@ -2819,6 +2820,7 @@ func load_blueprint_slot(slot_index: int) -> bool:
 	if data.is_empty():
 		return false
 	clear_reinstall_part()
+	clear_mouse_hover()
 	_push_undo_snapshot(_capture_snapshot())
 	_apply_snapshot(data, true)
 	_status_msg = "도안 로드 완료: [슬롯 %d] %s" % [slot_index, str(data.get("name", ""))]
@@ -2830,6 +2832,7 @@ func load_preset(preset_id: String) -> bool:
 	if preset.is_empty():
 		return false
 	clear_reinstall_part()
+	clear_mouse_hover()
 	_push_undo_snapshot(_capture_snapshot())
 	_apply_snapshot(preset, true)
 	_status_msg = "프리셋 로드 완료: %s" % str(preset.get("name", preset_id))
@@ -2983,6 +2986,7 @@ func select_part_kind(kind: String) -> void:
 	selected_kind = kind
 	remove_mode = false
 	clear_reinstall_part()
+	clear_mouse_hover()
 	var rebuilt := false
 	for entry in PartCatalogScript.ENTRIES:
 		if str(entry.kind) == kind and str(entry.category) != _palette_filter:
@@ -3003,6 +3007,7 @@ func deselect_part() -> void:
 	remove_mode = false
 	end_remove_sweep()
 	clear_reinstall_part()
+	clear_mouse_hover()
 	_sync_toggle_buttons()
 	_refresh_palette_highlights()
 	_status_msg = "파트 선택 해제 (목록에서 파츠를 선택하세요)"
@@ -3044,10 +3049,24 @@ func _on_palette_area_gui_input(event: InputEvent) -> void:
 			if st.position.distance_to(_palette_empty_press_pos) < 12.0 and not _is_point_on_any_palette_card(st.position):
 				deselect_part()
 
+func clear_mouse_hover() -> void:
+	var changed := _mouse_hover_active or _hover_cell.x != 999
+	_mouse_hover_active = false
+	_hover_cell = Vector2i(999, 999)
+	if changed:
+		queue_redraw()
+		if _weapon_arc_overlay != null:
+			_weapon_arc_overlay.queue_redraw()
+
 func set_mouse_hover_cell(cell: Vector2i, active: bool = true) -> void:
+	if not active:
+		clear_mouse_hover()
+		return
 	_hover_cell = cell
-	_mouse_hover_active = active
+	_mouse_hover_active = true
 	queue_redraw()
+	if _weapon_arc_overlay != null:
+		_weapon_arc_overlay.queue_redraw()
 
 func rotate_part(step: int = 1) -> void:
 	# 회전 버튼(L회전=-1 / R회전=+1)은 45° 함체 회전 상태를 고려하지 않고 순수 90° 단위로만 회전
@@ -3127,6 +3146,7 @@ func toggle_test_flight() -> void:
 
 func reset_ship() -> void:
 	clear_reinstall_part()
+	clear_mouse_hover()
 	_push_undo_snapshot(_capture_snapshot())
 	player.model.diagonal_45 = false
 	player.model.initialize_default_player()
@@ -3764,7 +3784,7 @@ func is_modal_open() -> bool:
 func _is_on_ui(screen_pos: Vector2) -> bool:
 	if is_modal_open():
 		return true
-	for ctrl in [_header_panel, _zoom_panel, _bulkhead_upgrade_panel, _view_mode_panel, _bottom_dock_panel, _reinstall_panel, _settings_panel]:
+	for ctrl in [_header_panel, _top_info_panel, _crew_legend_panel, _zoom_panel, _bulkhead_upgrade_panel, _view_mode_panel, _bottom_dock_panel, _reinstall_panel, _settings_panel]:
 		if ctrl != null and ctrl.visible and ctrl.get_global_rect().has_point(screen_pos):
 			return true
 	if mode_switcher != null and mode_switcher.is_point_inside(screen_pos):
@@ -3809,7 +3829,10 @@ func is_world_pos_non_installable(world_pos: Vector2, is_touch: bool = false) ->
 	return not player.model.can_place(probe, snap_cell)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		clear_mouse_hover()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		clear_mouse_hover()
 		_pinch.reset()
 		_pan_dragging = false
 		_sym_press_active = false
@@ -3892,6 +3915,12 @@ func _input(event: InputEvent) -> void:
 			if _pinch.is_pinching():
 				get_viewport().set_input_as_handled()
 				return
+	elif event is InputEventMouseMotion:
+		var mm_in := event as InputEventMouseMotion
+		if mm_in.device != -1:
+			var on_ui := test_flight_active or is_modal_open() or _is_on_ui(mm_in.position)
+			if on_ui:
+				clear_mouse_hover()
 	elif event is InputEventMouseButton:
 		var mb_in := event as InputEventMouseButton
 		if mb_in.device != -1 and not mb_in.pressed and mb_in.button_index == MOUSE_BUTTON_LEFT:
@@ -3957,8 +3986,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		var need_redraw := false
 		var over_canvas := not _is_on_ui(mm.position)
-		if over_canvas != _mouse_hover_active:
-			_mouse_hover_active = over_canvas
+		if not over_canvas:
+			clear_mouse_hover()
+		elif not _mouse_hover_active:
+			_mouse_hover_active = true
 			need_redraw = true
 		if _sym_press_active:
 			if not _sym_drag_moved and mm.position.distance_to(_sym_press_screen) >= 7.0:
@@ -3993,6 +4024,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				need_redraw = true
 		if need_redraw:
 			queue_redraw()
+			if _weapon_arc_overlay != null:
+				_weapon_arc_overlay.queue_redraw()
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_MIDDLE:
@@ -4248,12 +4281,15 @@ func _collect_weapon_muzzle_danger_zones() -> Array[Dictionary]:
 			continue
 		var own := part.cells()
 		for base_c in own:
-			var front1: Vector2i = base_c + fire_step
-			if front1 in own or occ.has(front1):
+			if (base_c + fire_step) in own:
 				continue
-			if not seen.has(front1):
-				seen[front1] = true
-				zones.append({"cell": front1, "dir": Vector2(fire_step), "step_idx": 1})
+			for dist_i in range(1, ShipModel.WEAPON_MUZZLE_KEEPOUT_DEPTH + 1):
+				var mc: Vector2i = base_c + fire_step * dist_i
+				if occ.has(mc):
+					break
+				if not seen.has(mc):
+					seen[mc] = true
+					zones.append({"cell": mc, "dir": Vector2(fire_step), "step_idx": dist_i})
 	return zones
 
 func _pick_display_socket(candidates: Array[Vector2i]) -> Vector2i:
