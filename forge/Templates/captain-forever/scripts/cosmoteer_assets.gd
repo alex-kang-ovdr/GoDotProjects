@@ -28,6 +28,8 @@ const MODULE_TO_COSMO := {
 	"cosmo_resonance_turret": "cosmoteer.resonance_beam_turret",
 	"cosmo_tractor_beam": "cosmoteer.tractor_beam_emitter",
 	"railgun": "cosmoteer.railgun_launcher",
+	"cosmo_railgun_accelerator": "cosmoteer.railgun_accelerator",
+	"cosmo_railgun_loader": "cosmoteer.railgun_loader",
 	"missile_launcher": "cosmoteer.missile_launcher",
 	"mini_missile_launcher": "cosmoteer.missile_launcher",
 	"machine_gun": "cosmoteer.cannon_med",

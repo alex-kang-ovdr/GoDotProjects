@@ -409,8 +409,8 @@ func initialize_default_player() -> void:
 	add("rcs_thruster", Vector2i(0, -2))
 	add("rcs_thruster", Vector2i(0, 2))
 	add("shield_generator", Vector2i(2, 0))
-	add("reverse_thruster", Vector2i(2, -1))
-	add("reverse_thruster", Vector2i(2, 1))
+	add("reverse_thruster", Vector2i(2, -2))
+	add("reverse_thruster", Vector2i(2, 2))
 	add("ammo_bay", Vector2i(3, 0))
 	mark_dirty()
 

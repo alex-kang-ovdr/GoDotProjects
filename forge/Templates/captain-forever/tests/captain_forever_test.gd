@@ -726,8 +726,8 @@ func _run() -> void:
 	# 14b. Crew Physical Ammo & Missile Hauling (Electricity NEVER refills ballistic/missile weapons!)
 	var drained_cnt := csim.drain_all_weapon_mags()
 	assert(drained_cnt >= 2, "Colossal Dreadnought must have ballistic & missile weapons requiring physical resupply")
-	var mg_part: PartData = ic_mode.ship_model.part_at(Vector2i(3, -1))
-	assert(mg_part != null and not csim.consume_weapon_mag(mg_part.uid, 1), "Empty ballistic weapon magazine must block firing despite full 20kW power")
+	var mg_part: PartData = ic_mode.ship_model.part_at(Vector2i(5, -3))
+	assert(mg_part != null and mg_part.kind == "machine_gun" and not csim.consume_weapon_mag(mg_part.uid, 1), "Empty ballistic weapon magazine must block firing despite full 20kW power")
 	for _ht in 75:
 		csim.step(0.1)
 	assert(csim.ammo_deliveries >= 1, "FTL crew must walk to ammo/bullet depot via corridors and physically deliver consumables to weapon")
@@ -2408,13 +2408,13 @@ func _run() -> void:
 		"Overwrite ON centerline-straddling 2x2 install at (4,0) must succeed as single part")
 	assert(bm_v32.player.model.parts.size() == cnt_before_ov_center,
 		"Overwrite ON centerline-straddling 2x2 must replace only 1 part (no mirror twin)")
-	# 중심선과 겹치지 않는 인접 외곽 위치 (1, 2) -> 정상 대칭 쌍 2개 설치!
+	# 중심선과 겹치지 않는 인접 외곽 위치 (0, 3) -> 정상 대칭 쌍 2개 설치!
 	bm_v32.overwrite_mode = false
-	var clean_mirror := bm_v32.compute_non_overlapping_mirror(probe_2x2, Vector2i(1, 2))
-	assert(bool(clean_mirror.valid), "Off-center 2x2 at (1,2) must have valid non-overlapping mirror")
+	var clean_mirror := bm_v32.compute_non_overlapping_mirror(probe_2x2, Vector2i(0, 3))
+	assert(bool(clean_mirror.valid), "Off-center 2x2 at (0,3) must have valid non-overlapping mirror")
 	var cnt_before_wing := bm_v32.player.model.parts.size()
-	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(1, 2) * Balance.CELL), false, false),
-		"Off-center adjacent 2x2 symmetric install at (1,2) must succeed")
+	assert(bm_v32.try_interact_world(bm_v32.player.to_global(Vector2(0, 3) * Balance.CELL), false, false),
+		"Off-center adjacent 2x2 symmetric install at (0,3) must succeed")
 	assert(bm_v32.player.model.parts.size() == cnt_before_wing + 2,
 		"Non-overlapping 2x2 install with symmetry ON must place symmetric pair (+2 parts)")
 
@@ -3104,6 +3104,99 @@ func _run() -> void:
 	BlueprintLibrary.delete_slot(3)
 	bm47.close_modals()
 	bm47.queue_free()
+	await process_frame
+
+	# 48. V48 인게임 포탑 회전 각도 제한(firing_arc_deg) 클램프 및 발사 방향 일치 검증
+	var ship48 := ShipBody.new()
+	root.add_child(ship48)
+	ship48.global_position = Vector2.ZERO
+	ship48.global_rotation = 0.0
+	ship48.freeze = false
+	var mdl48 := ShipModel.new()
+	mdl48.add("core", Vector2i(0, 0), 0)
+	var p_flak := mdl48.add("cosmo_flak", Vector2i(1, 0), 0)        # 100 deg -> +/-50 deg
+	var p_deck := mdl48.add("cosmo_cannon_deck", Vector2i(1, 2), 0) # 270 deg -> +/-135 deg
+	var p_rail := mdl48.add("railgun", Vector2i(2, -3), 0)          # 2x2 launcher, 32 deg -> +/-16 deg
+	mdl48.add("cosmo_railgun_accelerator", Vector2i(0, -3), 0)      # 2x2 accelerator behind launcher
+	mdl48.add("cosmo_railgun_loader", Vector2i(-2, -3), 0)          # 2x2 loader behind accelerator
+	var p_side := mdl48.add("cosmo_cannon_med", Vector2i(-2, 2), 1) # turn=1 (+90 deg), 130 deg -> [+25, +155]
+	ship48.model = mdl48
+	ship48.refresh_mass()
+	await process_frame
+
+	var flak_piv := ship48._part_geom_center_local(p_flak)
+	# 내부 각도(+30°)는 정확히 추종
+	var aim_in := ship48.clamped_turret_aim_local(p_flak, ship48.to_global(flak_piv + Vector2.from_angle(deg_to_rad(30.0)) * 400.0), flak_piv)
+	assert(absf(rad_to_deg(aim_in) - 30.0) < 0.2, "Turret inside arc must track exact +30 deg (got %.2f)" % rad_to_deg(aim_in))
+	# 제한 각도 초과(+120° / -140°) 시 정확히 +50° / -50°에서 멈춰야 함!
+	var aim_pos := ship48.clamped_turret_aim_local(p_flak, ship48.to_global(flak_piv + Vector2.from_angle(deg_to_rad(120.0)) * 400.0), flak_piv)
+	var aim_neg := ship48.clamped_turret_aim_local(p_flak, ship48.to_global(flak_piv + Vector2.from_angle(deg_to_rad(-140.0)) * 400.0), flak_piv)
+	assert(absf(rad_to_deg(aim_pos) - 50.0) < 0.2, "Flak 100-deg turret must stop at +50 deg (got %.2f)" % rad_to_deg(aim_pos))
+	assert(absf(rad_to_deg(aim_neg) + 50.0) < 0.2, "Flak 100-deg turret must stop at -50 deg (got %.2f)" % rad_to_deg(aim_neg))
+
+	# 갑판포(270°) 후방(+170°/-170°) 조준 시 정확히 +/-135°에서 정지
+	var deck_piv := ship48._part_geom_center_local(p_deck)
+	var d_pos := ship48.clamped_turret_aim_local(p_deck, ship48.to_global(deck_piv + Vector2.from_angle(deg_to_rad(170.0)) * 400.0), deck_piv)
+	var d_neg := ship48.clamped_turret_aim_local(p_deck, ship48.to_global(deck_piv + Vector2.from_angle(deg_to_rad(-170.0)) * 400.0), deck_piv)
+	assert(absf(rad_to_deg(d_pos) - 135.0) < 0.2 and absf(rad_to_deg(d_neg) + 135.0) < 0.2,
+		"Deck cannon 270-deg turret must stop at +/-135 deg (got %.2f / %.2f)" % [rad_to_deg(d_pos), rad_to_deg(d_neg)])
+
+	# 레일건(32°) 우측(+90°) 조준 시 +16°에서 정지
+	var rail_piv := ship48._part_geom_center_local(p_rail)
+	var r_pos := ship48.clamped_turret_aim_local(p_rail, ship48.to_global(rail_piv + Vector2.from_angle(deg_to_rad(90.0)) * 400.0), rail_piv)
+	assert(absf(rad_to_deg(r_pos) - 16.0) < 0.2, "Railgun 32-deg turret must stop at +16 deg (got %.2f)" % rad_to_deg(r_pos))
+
+	# 90° 회전 설치된 측면 중형포(turn=1, 130° -> +25°~+155°): 전방(0°) 조준 시 +25°, 후방(180°) 조준 시 +155°에서 정지
+	var side_piv := ship48._part_geom_center_local(p_side)
+	var s_bow := ship48.clamped_turret_aim_local(p_side, ship48.to_global(side_piv + Vector2(400.0, 0.0)), side_piv)
+	var s_stn := ship48.clamped_turret_aim_local(p_side, ship48.to_global(side_piv + Vector2(-400.0, 0.0)), side_piv)
+	assert(absf(rad_to_deg(s_bow) - 25.0) < 0.2 and absf(rad_to_deg(s_stn) - 155.0) < 0.2,
+		"Rotated 130-deg side turret must clamp to [+25, +155] deg (got %.2f / %.2f)" % [rad_to_deg(s_bow), rad_to_deg(s_stn)])
+
+	# 실제 사격(fire_primary_weapons) 발사 벡터도 포탑 제한 각도 이내로 정확히 클램프됨!
+	ship48.laser_cooldown = 0.0
+	ship48.heat = 0.0
+	var rear_target := Vector2(-800.0, 120.0) # 후방 우측 (+171° 부근)
+	var shots48 := ship48.fire_primary_weapons(rear_target)
+	var checked_flak_shot := false
+	for sh48 in shots48:
+		if str(sh48.get("kind", "")) == "cosmo_flak":
+			var fdir: Vector2 = sh48.fire_dir
+			assert(absf(rad_to_deg(fdir.angle()) - 50.0) < 0.5,
+				"Flak projectile must exit along clamped +50 deg turret angle (got %.2f)" % rad_to_deg(fdir.angle()))
+			checked_flak_shot = true
+	assert(checked_flak_shot, "Expected clamped cosmo_flak shot from fire_primary_weapons")
+
+	# 48b. 레일건 3종 부품(발사구·가속기·장전기) 연쇄 보너스 & 멀티셀 고증(미사일·기관포·디스럽터·레일건) & 미사일 사격각(90°/60°, 360° 아님)
+	var rg_st := ship48.railgun_chain_stats(p_rail)
+	assert(int(rg_st.accelerators) == 1 and bool(rg_st.has_loader) and is_equal_approx(float(rg_st.damage_mult), 1.40),
+		"3-part railgun chain (loader -> accelerator -> launcher) must grant +40%% damage boost (got %s)" % str(rg_st))
+	assert(PartData.new(0, "missile_launcher", Vector2i.ZERO, 0).cells().size() == 4, "missile_launcher must be 2x2 (4 cells), not 1x1")
+	assert(PartData.new(0, "mini_missile_launcher", Vector2i.ZERO, 0).cells().size() == 2, "mini_missile_launcher must be 2x1 (2 cells), not 1x1")
+	assert(PartData.new(0, "machine_gun", Vector2i.ZERO, 0).cells().size() == 2, "machine_gun must be 2x1 (2 cells), not 1x1")
+	assert(PartData.new(0, "cosmo_disruptor", Vector2i.ZERO, 0).cells().size() == 2, "cosmo_disruptor must be 2x1 (2 cells), not 1x1")
+	assert(PartData.new(0, "railgun", Vector2i.ZERO, 0).cells().size() == 4, "railgun launcher must be 2x2 (4 cells)")
+	assert(PartData.new(0, "cosmo_railgun_accelerator", Vector2i.ZERO, 0).cells().size() == 4, "railgun accelerator must be 2x2 (4 cells)")
+	assert(PartData.new(0, "cosmo_railgun_loader", Vector2i.ZERO, 0).cells().size() == 4, "railgun loader must be 2x2 (4 cells)")
+	assert(is_equal_approx(BuildMode.get_weapon_firing_arc_deg("missile_launcher"), 90.0) and is_equal_approx(ShipBody.weapon_firing_arc_deg("missile_launcher"), 90.0),
+		"missile_launcher firing arc must be 90 deg (NOT 360 deg)")
+	assert(is_equal_approx(BuildMode.get_weapon_firing_arc_deg("mini_missile_launcher"), 60.0) and is_equal_approx(ShipBody.weapon_firing_arc_deg("mini_missile_launcher"), 60.0),
+		"mini_missile_launcher firing arc must be 60 deg (NOT 360 deg)")
+
+	# 48c. 무기 발사 방향으로는 외곽 격벽이 자동 설치되면 안됨!
+	var bh_m48 := ShipModel.new()
+	bh_m48.add("core", Vector2i(0, 0), 0)
+	bh_m48.add("laser", Vector2i(1, 0), 0) # +X 발사 -> (1,0):(2,0) 경계에는 격벽 미설치, 측면 (1,0):(1,-1)/(1,1)에는 외곽 격벽 설치!
+	var bh_sim48 := ShipInteriorSim.new()
+	bh_sim48.attach_model(bh_m48, false)
+	var front_key := ShipInteriorSim.edge_key(Vector2i(1, 0), Vector2i(2, 0))
+	var side_key := ShipInteriorSim.edge_key(Vector2i(1, 0), Vector2i(1, 1))
+	assert(not bh_sim48.bulkheads.has(front_key),
+		"Weapon firing face (1,0)-(2,0) must NEVER have an auto exterior bulkhead installed")
+	assert(bh_sim48.bulkheads.has(side_key),
+		"Non-firing exposed side (1,0)-(1,1) of walkable weapon must still have an auto exterior bulkhead")
+
+	ship48.queue_free()
 	await process_frame
 
 	root.size = Vector2i(1280, 720)

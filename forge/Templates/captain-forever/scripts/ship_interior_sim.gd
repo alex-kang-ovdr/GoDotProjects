@@ -280,6 +280,8 @@ static func part_load_watts(kind: String) -> float:
 		"cosmo_mining_laser": return 280.0
 		"cosmo_tractor_beam": return 440.0
 		"railgun": return 680.0
+		"cosmo_railgun_accelerator": return 320.0
+		"cosmo_railgun_loader": return 240.0
 		# 화학 추진 탄약·미사일 무기는 전력(W) 대신 승조원이 운반하는 실탄·미사일 소모품을 사용!
 		"cosmo_cannon_med", "cosmo_cannon_large", "cosmo_cannon_deck", "cosmo_chaingun", "cosmo_flak", "missile_launcher", "mini_missile_launcher", "machine_gun":
 			return 0.0
@@ -3233,8 +3235,9 @@ func auto_sync_bulkheads_and_doors(sync_to_model: bool = true) -> Dictionary:
 
 	bulkheads = preserved
 
-	# 추진기 배기구 방향 셀 캐시 (1x1 추진기 배기 분사구는 외곽 격벽으로 막지 않음)
+	# 추진기 배기구 방향 셀 및 무기 발사구 전방 셀 캐시 (배기구·무기 발사 방향은 외곽 격벽으로 막지 않음)
 	var part_exhaust_cache: Dictionary = {} # uid -> Dictionary(Vector2i -> true)
+	var part_muzzle_cache: Dictionary = {}  # uid -> Dictionary(Vector2i -> true)
 	for part in model.parts:
 		var act := str(part.spec().get("actuator", ""))
 		if act == "forward" or act == "reverse":
@@ -3242,6 +3245,11 @@ func auto_sync_bulkheads_and_doors(sync_to_model: bool = true) -> Dictionary:
 			for ec in model.exhaust_cells_for(part):
 				ex_set[ec] = true
 			part_exhaust_cache[part.uid] = ex_set
+		if ShipModel.is_forward_blocked_weapon_kind(part.kind):
+			var mz_set: Dictionary = {}
+			for mc in model.weapon_muzzle_cells_for(part):
+				mz_set[mc] = true
+			part_muzzle_cache[part.uid] = mz_set
 
 	# 2) 내부 경계(서로 다른 파트 맞닿음) + 외부 노출 경계(이동 가능 구획이 우주 빈 공간과 맞닿음) 스캔 -> 격벽 & 방화문 자동 설치
 	for cell_v in cell_map.keys():
@@ -3255,10 +3263,12 @@ func auto_sync_bulkheads_and_doors(sync_to_model: bool = true) -> Dictionary:
 			var b: Vector2i = a + (dir as Vector2i)
 			var pb: PartData = cell_map.get(b, null)
 			if pb == null:
-				# 외부 우주 노출 부위: 장갑 외곽·파트내 이동불가 돌출부(포신/배기노즐)·추진기 배기구 외 모든 내부 구획 외곽에 격벽 자동 설치!
+				# 외부 우주 노출 부위: 장갑 외곽·파트내 이동불가 돌출부(포신/배기노즐)·추진기 배기구·무기 발사 방향 외 모든 내부 구획 외곽에 격벽 자동 설치!
 				if not walk_a:
 					continue
 				if part_exhaust_cache.has(pa.uid) and (part_exhaust_cache[pa.uid] as Dictionary).has(b):
+					continue
+				if part_muzzle_cache.has(pa.uid) and (part_muzzle_cache[pa.uid] as Dictionary).has(b):
 					continue
 				var ext_key := edge_key(a, b)
 				if bulkheads.has(ext_key):

@@ -14,11 +14,18 @@ const SOLID_HULL_KINDS := [
 ## - 방어막/방열기: 전방 투사기·방열판(+X)은 이동 불가, 후방 제어부(0,y)만 이동 가능
 const PART_BLOCKED_LOCAL_CELLS := {
 	"cosmo_heavy_laser": [Vector2i(1, 0)],
+	"cosmo_disruptor": [Vector2i(1, 0)],
 	"cosmo_ion_beam": [Vector2i(1, 0)],
 	"cosmo_cannon_med": [Vector2i(1, 0)],
+	"machine_gun": [Vector2i(1, 0)],
 	"cosmo_chaingun": [Vector2i(1, 0)],
 	"cosmo_flak": [Vector2i(1, 0)],
 	"cosmo_mining_laser": [Vector2i(1, 0)],
+	"mini_missile_launcher": [Vector2i(1, 0)],
+	"missile_launcher": [Vector2i(1, 0), Vector2i(1, 1)],
+	"railgun": [Vector2i(1, 0), Vector2i(1, 1)],
+	"cosmo_railgun_accelerator": [Vector2i(1, 0), Vector2i(1, 1)],
+	"cosmo_railgun_loader": [Vector2i(1, 0), Vector2i(1, 1)],
 	"cosmo_cannon_large": [Vector2i(1, 0), Vector2i(1, 1)],
 	"cosmo_cannon_deck": [Vector2i(1, 0), Vector2i(1, 1)],
 	"cosmo_resonance_turret": [Vector2i(1, 0), Vector2i(1, 1)],

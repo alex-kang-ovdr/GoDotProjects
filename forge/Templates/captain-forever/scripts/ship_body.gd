@@ -1080,6 +1080,72 @@ func _part_geom_center_local(part: PartData) -> Vector2:
 		max_v.y = maxf(max_v.y, float(c.y))
 	return ((min_v + max_v) * 0.5) * BalanceData.CELL
 
+static func weapon_firing_arc_deg(kind: String) -> float:
+	var spec := BalanceData.weapon_spec(kind)
+	if spec.has("firing_arc_deg"):
+		return clampf(float(spec.get("firing_arc_deg", 120.0)), 0.0, 360.0)
+	var motion := CosmoteerWeaponRigs.get_weapon_motion(kind)
+	if motion.has("firing_arc_deg") and float(motion.get("firing_arc_deg", 0.0)) > 0.0:
+		return clampf(float(motion.get("firing_arc_deg", 120.0)), 0.0, 360.0)
+	if kind == "missile_launcher":
+		return 90.0
+	if kind == "mini_missile_launcher":
+		return 60.0
+	return 120.0
+
+func railgun_chain_stats(launcher: PartData) -> Dictionary:
+	var accels := 0
+	var has_loader := false
+	if launcher == null or launcher.kind != "railgun" or model == null:
+		return {"accelerators": 0, "has_loader": false, "damage_mult": 1.0, "speed_mult": 1.0, "penetration_bonus": 0.0}
+	var fire_dir := Vector2.RIGHT.rotated(float(launcher.quarter_turn) * PI * 0.5)
+	var back_step := Vector2i(roundi(-fire_dir.x), roundi(-fire_dir.y))
+	if back_step == Vector2i.ZERO:
+		return {"accelerators": 0, "has_loader": false, "damage_mult": 1.0, "speed_mult": 1.0, "penetration_bonus": 0.0}
+	var cur := launcher
+	var visited := {launcher.uid: true}
+	for _hop in 16:
+		var next_part: PartData = null
+		for c in cur.cells():
+			var probe_c: Vector2i = c + back_step
+			var nb := model.part_at(probe_c)
+			if nb != null and nb.hp > 0.0 and not visited.has(nb.uid) and nb.quarter_turn == launcher.quarter_turn:
+				if nb.kind == "cosmo_railgun_accelerator" or nb.kind == "cosmo_railgun_loader":
+					next_part = nb
+					break
+		if next_part == null:
+			break
+		visited[next_part.uid] = true
+		if next_part.kind == "cosmo_railgun_accelerator":
+			accels += 1
+			cur = next_part
+		elif next_part.kind == "cosmo_railgun_loader":
+			has_loader = true
+			break
+	return {
+		"accelerators": accels,
+		"has_loader": has_loader,
+		"damage_mult": 1.0 + float(accels) * 0.25 + (0.15 if has_loader else 0.0),
+		"speed_mult": 1.0 + float(accels) * 0.18 + (0.08 if has_loader else 0.0),
+		"penetration_bonus": float(accels) * 5.0 + (3.0 if has_loader else 0.0),
+	}
+
+func clamped_turret_aim_local(part: PartData, target_world: Vector2, pivot_local: Vector2 = Vector2.INF) -> float:
+	var default_aim := float(part.quarter_turn) * PI * 0.5
+	if target_world == Vector2.ZERO:
+		return default_aim
+	var piv := pivot_local if pivot_local.is_finite() else _part_geom_center_local(part)
+	var delta_vec := to_local(target_world) - piv
+	if delta_vec.length_squared() <= 1.0:
+		return default_aim
+	var desired_local := delta_vec.angle()
+	var arc_deg := weapon_firing_arc_deg(part.kind)
+	if arc_deg >= 359.5:
+		return desired_local
+	var half_arc := deg_to_rad(arc_deg * 0.5)
+	var diff := angle_difference(default_aim, desired_local)
+	return default_aim + clampf(diff, -half_arc, half_arc)
+
 func _record_weapon_fire_motion(part: PartData, target: Vector2) -> Dictionary:
 	var scnt: int = int(weapon_shot_count.get(part.uid, 0))
 	var bidx := posmod(scnt, 2)
@@ -1096,10 +1162,12 @@ func _record_weapon_fire_motion(part: PartData, target: Vector2) -> Dictionary:
 	var center_local := _part_geom_center_local(part)
 	var sprite_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
 	var piv_off: Vector2 = (rig.get("pivot", Vector2.ZERO) as Vector2) if not rig.is_empty() else Vector2.ZERO
-	var pivot_world := to_global(center_local + (piv_off * BalanceData.CELL).rotated(sprite_rot))
-	var shot_dir := pivot_world.direction_to(target) if pivot_world.distance_squared_to(target) > 1.0 else Vector2.RIGHT.rotated(rotation + float(part.quarter_turn) * PI * 0.5)
+	var pivot_local := center_local + (piv_off * BalanceData.CELL * weapon_turret_scale_for_kind(part.kind)).rotated(sprite_rot)
+	var pivot_world := to_global(pivot_local)
+	var aim_local := clamped_turret_aim_local(part, target, pivot_local)
+	var shot_dir := Vector2.RIGHT.rotated(global_rotation + aim_local)
 	var muzzle_fl := CosmoteerWeaponRigs.muzzle_local_offset(part.kind, scnt)
-	var muzzle_world := CosmoteerWeaponRigs.muzzle_world_from_pivot(pivot_world, shot_dir, muzzle_fl, BalanceData.CELL * 0.85) if not rig.is_empty() else pivot_world
+	var muzzle_world := CosmoteerWeaponRigs.muzzle_world_from_pivot(pivot_world, shot_dir, muzzle_fl, BalanceData.CELL * 0.85 * weapon_turret_scale_for_kind(part.kind)) if not rig.is_empty() else pivot_world
 	return {
 		"source": muzzle_world,
 		"dir": shot_dir,
@@ -1165,18 +1233,19 @@ func fire_primary_weapons(target: Vector2) -> Array[Dictionary]:
 		var source: Vector2 = m.source
 		var shot_dir: Vector2 = m.dir
 		var rig: Dictionary = m.rig
+		var rg_chain := railgun_chain_stats(part) if part.kind == "railgun" else {"damage_mult": 1.0, "speed_mult": 1.0, "penetration_bonus": 0.0}
 		_apply_weapon_recoil(part, shot_dir, part.kind)
 		result.append({
 			"position": source,
-			"velocity": linear_velocity + shot_dir * float(tuning.get("speed", 760.0)),
+			"velocity": linear_velocity + shot_dir * float(tuning.get("speed", 760.0)) * float(rg_chain.speed_mult),
 			"fire_dir": shot_dir,
-			"damage": float(tuning.get("damage", 4.0)),
+			"damage": float(tuning.get("damage", 4.0)) * float(rg_chain.damage_mult),
 			"color": Color("62e8ff") if part.kind == "railgun" else Color("ff9b52"),
 			"team": "player" if is_player else "enemy",
 			"kind": part.kind,
 			"life": float(tuning.get("life", 1.8)),
 			"shield_mult": float(tuning.get("shield_mult", 1.0)),
-			"penetration": float(tuning.get("penetration", 15.0 if part.kind == "railgun" else 0.0)),
+			"penetration": float(tuning.get("penetration", 15.0 if part.kind == "railgun" else 0.0)) + float(rg_chain.penetration_bonus),
 			"shot_sprite": str(rig.get("shot_sprite", tuning.get("shot_sprite", ""))),
 			"muzzle_sprite": str(rig.get("muzzle_sprite", "muzzle_railgun" if part.kind == "railgun" else "muzzle_cannon")),
 			"hit_sprite": str(rig.get("hit_sprite", "hit_railgun" if part.kind == "railgun" else "hit_cannon_med")),
@@ -1530,7 +1599,7 @@ static func weapon_turret_scale_for_kind(kind: String) -> float:
 		"cosmo_chaingun":
 			return 0.58
 		"railgun":
-			return 0.54
+			return 0.86
 		"cosmo_cannon_large":
 			return 0.72
 		"cosmo_heavy_laser":
@@ -1834,9 +1903,11 @@ func _draw_cosmoteer_weapon_motion(part: PartData, shake: Vector2, now_ms: float
 	var center_local := _part_geom_center_local(part) + shake
 	var hull_rot := float(part.quarter_turn) * PI * 0.5 + PI * 0.5
 	var default_aim := float(part.quarter_turn) * PI * 0.5
+	var piv_off_calc: Vector2 = (rig.get("pivot", Vector2.ZERO) as Vector2) if not rig.is_empty() else Vector2.ZERO
+	var t_pivot_local := center_local + (piv_off_calc * cell_px).rotated(hull_rot)
 	var aim_local := default_aim
 	if not freeze and turret_target != Vector2.ZERO:
-		aim_local = (to_local(turret_target) - center_local).angle()
+		aim_local = clamped_turret_aim_local(part, turret_target, t_pivot_local)
 	var time_since_shot := float(weapon_shot_age.get(part.uid, 99.0))
 	var elapsed_t := now_ms * 0.001
 	var mode := str(motion.get("motion_mode", ""))
@@ -1986,7 +2057,7 @@ func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: 
 				draw_rect(Rect2(center + Vector2(bx, -8.5), Vector2(5.2, 17.0)), Color("46f2c8", cell_glow), true)
 		"laser":
 			var center := module_local_center(part) + shake
-			var aim_local := (to_local(turret_target) - center).angle() if turret_target != Vector2.ZERO else 0.0
+			var aim_local := float(part.quarter_turn) * PI * 0.5 if freeze else clamped_turret_aim_local(part, turret_target, center)
 			var recoil_amt: float = float(weapon_recoil.get(part.uid, 0.0))
 			var dir := Vector2.from_angle(aim_local)
 			var perp := Vector2(-dir.y, dir.x)
@@ -1999,7 +2070,7 @@ func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: 
 			draw_circle(center + kick, 4.2, Color("ffd1f6"))
 		"machine_gun":
 			var center := module_local_center(part) + shake
-			var aim_local := (to_local(turret_target) - center).angle() if turret_target != Vector2.ZERO else 0.0
+			var aim_local := float(part.quarter_turn) * PI * 0.5 if freeze else clamped_turret_aim_local(part, turret_target, center)
 			var recoil_amt: float = float(weapon_recoil.get(part.uid, 0.0))
 			var dir := Vector2.from_angle(aim_local)
 			var perp := Vector2(-dir.y, dir.x)
@@ -2012,7 +2083,7 @@ func _draw_cosmoteer_module_detail(part: PartData, shake: Vector2, _hull_cells: 
 			draw_circle(center + kick, 3.8, Color("ffe09e"))
 		"railgun":
 			var center := module_local_center(part) + shake
-			var aim_local := (to_local(turret_target) - center).angle() if turret_target != Vector2.ZERO else 0.0
+			var aim_local := float(part.quarter_turn) * PI * 0.5 if freeze else clamped_turret_aim_local(part, turret_target, center)
 			var recoil_amt: float = float(weapon_recoil.get(part.uid, 0.0))
 			var dir := Vector2.from_angle(aim_local)
 			var perp := Vector2(-dir.y, dir.x)

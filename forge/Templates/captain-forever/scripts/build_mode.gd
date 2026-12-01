@@ -4569,8 +4569,10 @@ static func get_weapon_firing_arc_deg(kind: String) -> float:
 	var motion := CosmoteerWeaponRigs.get_weapon_motion(kind)
 	if motion.has("firing_arc_deg") and float(motion.get("firing_arc_deg", 0.0)) > 0.0:
 		return clampf(float(motion.get("firing_arc_deg", 120.0)), 12.0, 360.0)
+	if kind == "missile_launcher":
+		return 90.0
 	if kind == "mini_missile_launcher":
-		return 360.0
+		return 60.0
 	return 120.0
 
 static func get_weapon_arc_color(kind: String) -> Color:

@@ -16,7 +16,7 @@ const CATEGORIES := [
 const ENTRIES := [
 	# 무기 (Cosmoteer + 기본)
 	{"kind": "cosmo_heavy_laser", "label": "대형 레이저 (COSMO)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
-	{"kind": "cosmo_disruptor", "label": "디스럽터 EMP", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
+	{"kind": "cosmo_disruptor", "label": "디스럽터 EMP (2x1)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "cosmo_ion_beam", "label": "이온 빔 방사기", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "cosmo_cannon_med", "label": "중형 캐논 (2x1)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "cosmo_cannon_large", "label": "대형 캐논 (2x2)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
@@ -28,10 +28,12 @@ const ENTRIES := [
 	{"kind": "cosmo_resonance_turret", "label": "공명 빔 포탑", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "cosmo_tractor_beam", "label": "트랙터 빔 (2x2)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "laser", "label": "소형 레이저 (LZR)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
-	{"kind": "railgun", "label": "레일건 (RAIL)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
-	{"kind": "missile_launcher", "label": "미사일 발사대", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
-	{"kind": "machine_gun", "label": "기관포 (MG)", "category": "weapon", "source": "기본", "default_enabled": true},
-	{"kind": "mini_missile_launcher", "label": "소형 어뢰관", "category": "weapon", "source": "기본", "default_enabled": true},
+	{"kind": "railgun", "label": "레일건 발사구 (2x2)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
+	{"kind": "cosmo_railgun_accelerator", "label": "레일건 가속기 (2x2)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
+	{"kind": "cosmo_railgun_loader", "label": "레일건 장전기 (2x2)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
+	{"kind": "missile_launcher", "label": "미사일 발사대 (2x2)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
+	{"kind": "machine_gun", "label": "기관포 (MG · 2x1)", "category": "weapon", "source": "Cosmoteer", "default_enabled": true},
+	{"kind": "mini_missile_launcher", "label": "소형 어뢰관 (2x1)", "category": "weapon", "source": "기본", "default_enabled": true},
 	# 장갑·구조·방어
 	{"kind": "cosmo_armor", "label": "코스모 장갑 (1x1)", "category": "defense", "source": "Cosmoteer", "default_enabled": true},
 	{"kind": "cosmo_armor_2x1", "label": "코스모 장갑 (2x1)", "category": "defense", "source": "Cosmoteer", "default_enabled": true},

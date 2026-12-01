@@ -22,7 +22,7 @@ const EXTRA_STATS := {
 	"cosmoteer.cannon_med": {"shot_id": "bullet_med", "damage": 1100.0, "fire_interval": 1.15, "projectile_speed": 290.0, "range": 230.0, "firing_arc_deg": 130.0},
 	"cosmoteer.cannon_large": {"shot_id": "bullet_large", "damage": 2600.0, "fire_interval": 1.65, "projectile_speed": 220.0, "range": 240.0, "ignite_intensity": 0.35, "firing_arc_deg": 110.0},
 	"cosmoteer.cannon_deck": {"shot_id": "bullet_deck", "damage": 4200.0, "fire_interval": 2.2, "projectile_speed": 150.0, "range": 190.0, "aoe_radius": 3.2, "ignite_intensity": 0.55, "firing_arc_deg": 270.0},
-	"cosmoteer.missile_launcher": {"damage": 1800.0, "fire_interval": 2.4, "projectile_speed": 185.0, "range": 380.0, "aoe_radius": 4.2, "ignite_intensity": 0.55, "firing_arc_deg": 360.0},
+	"cosmoteer.missile_launcher": {"damage": 1800.0, "fire_interval": 2.4, "projectile_speed": 185.0, "range": 380.0, "aoe_radius": 4.2, "ignite_intensity": 0.55, "firing_arc_deg": 90.0},
 	"cosmoteer.disruptor": {"damage": 450.0, "fire_interval": 0.95, "projectile_speed": 360.0, "range": 270.0, "shield_damage_mult": 3.0, "firing_arc_deg": 180.0},
 	"cosmoteer.ion_beam_emitter": {"beam_dps": 2400.0, "fire_interval": 1.0, "projectile_speed": 1200.0, "range": 310.0, "ignite_intensity": 0.45, "firing_arc_deg": 45.0},
 	"cosmoteer.resonance_beam_turret": {"beam_dps": 3200.0, "fire_interval": 1.0, "projectile_speed": 1200.0, "range": 240.0, "ignite_intensity": 0.90, "firing_arc_deg": 220.0},
